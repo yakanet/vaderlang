@@ -259,7 +259,7 @@ consumer_subst :: fn(
         return new_substitution()
     }
     bound :: recorded_type_args(ctx, call, .Call, callee) else return null
-    concrete :: strip_distinct_each(bound)
+    concrete :: instance_types(bound)
     if !all_concrete(concrete) {
         return null
     }

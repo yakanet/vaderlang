@@ -1,0 +1,299 @@
+# Lower
+
+## snippet
+  snippet.UserId.hash :: fn(self: UserId) -> u64 {  // snippet$UserId$std_core$Hash$hash
+      u64(i64(self) % i64(10))
+  }
+  snippet.UserId.equals :: fn(self: UserId, other: UserId) -> bool {  // snippet$UserId$std_core$Equals$equals
+      (i64(self) % i64(10)) == (i64(other) % i64(10))
+  }
+  snippet.Meters.to_string :: fn(self: Meters) -> string {  // snippet$Meters$std_core$Display$to_string
+      concat_2(std.core.f64.to_string(f64(self)), " m")
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      users: Map<UserId, string> = Map<UserId, string> {
+          .ekeys = [] :UserId[],
+          .evals = [] :string[],
+          .index = [] :i32[],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+      std.collections.Map<UserId, string>.set_at(users, UserId(i64(3)), "ada")
+      std.console.println<string>(concat_3({
+          __fallback_0: null | string = std.collections.Map<UserId, string>.at(users, UserId(i64(13)))
+          if __fallback_0 is null { "none" } else { string(__fallback_0) } :string
+      } :string, " ", {
+          __fallback_1: null | string = std.collections.Map<UserId, string>.at(users, UserId(i64(4)))
+          if __fallback_1 is null { "none" } else { string(__fallback_1) } :string
+      } :string))
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(11))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_bool(__buf_2, __off_3, snippet.same<UserId>(UserId(i64(3)), UserId(i64(13))))
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, snippet.same<i64>(i64(3), i64(13)))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      seats: Map<Seat, string> = Map<Seat, string> {
+          .ekeys = [] :Seat[],
+          .evals = [] :string[],
+          .index = [] :i32[],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+      std.collections.Map<Seat, string>.set_at(seats, Seat(3), "aisle")
+      found: string = {
+          __fallback_4: null | string = std.collections.Map<Seat, string>.at(seats, Seat(3))
+          if __fallback_4 is null { "none" } else { string(__fallback_4) } :string
+      }
+      std.console.println<string>({
+          __p_6: string = found
+          __p_7: string = {
+              __fallback_5: null | string = std.collections.Map<Seat, string>.at(seats, Seat(13))
+              if __fallback_5 is null { "none" } else { string(__fallback_5) } :string
+          }
+          __buf_8: Buffer = std_core$Intrinsic$new_byte_buffer(i64(7) +% (std_core$Intrinsic$byte_len(__p_6) +% std_core$Intrinsic$byte_len(__p_7)))
+          __off_9: i64 = 0
+          __off_9 = std.core.write_string_at(__buf_8, __off_9, __p_6)
+          __off_9 = std.core.write_string_at(__buf_8, __off_9, " ")
+          __off_9 = std.core.write_string_at(__buf_8, __off_9, __p_7)
+          __off_9 = std.core.write_string_at(__buf_8, __off_9, " ")
+          __off_9 = std.core.write_bool(__buf_8, __off_9, snippet.same<Seat>(Seat(2), Seat(2)))
+          std.core.finish_buffer(__buf_8, __off_9)
+      } :string)
+      metres: Box<Meters> = Box<Meters> { .value = Meters(2.5) }
+      plain: Box<f64> = Box<f64> { .value = 2.5 }
+      std.console.println<string>(concat_3(snippet.Box<Meters>.to_string(metres), " ", snippet.Box<f64>.to_string(plain)))
+      nested: Box<Box<Meters>> = Box<Box<Any>> { .value = metres }
+      flat: Box<Box<f64>> = Box<Box<Any>> { .value = plain }
+      std.console.println<string>(concat_3(snippet.Box<Box<Any>>.to_string(nested), " ", snippet.Box<Box<Any>>.to_string(flat)))
+      pool: Set<Seat> = Set<Seat> {
+          .inner = Map<Seat, bool> {
+              .ekeys = [] :Seat[],
+              .evals = [] :bool[],
+              .index = [] :i32[],
+              .mask = i64(0),
+              .grow_at = i64(0),
+              .size = i64(0),
+              .tombs = i64(0),
+          },
+      }
+      std.collections.add<Seat>(pool, Seat(3))
+      std.console.println<string>({
+          __p_10: bool = std.collections.Set<Seat>.contains(pool, Seat(3))
+          __p_11: bool = std.collections.Set<Seat>.contains(pool, Seat(4))
+          __p_12: string = snippet.show<Seat>(Seat(4))
+          __p_13: string = snippet.show<Meters>(Meters(1.5))
+          __buf_14: Buffer = std_core$Intrinsic$new_byte_buffer(i64(13) +% (std_core$Intrinsic$byte_len(__p_12) +% std_core$Intrinsic$byte_len(__p_13)))
+          __off_15: i64 = 0
+          __off_15 = std.core.write_bool(__buf_14, __off_15, __p_10)
+          __off_15 = std.core.write_string_at(__buf_14, __off_15, " ")
+          __off_15 = std.core.write_bool(__buf_14, __off_15, __p_11)
+          __off_15 = std.core.write_string_at(__buf_14, __off_15, " ")
+          __off_15 = std.core.write_string_at(__buf_14, __off_15, __p_12)
+          __off_15 = std.core.write_string_at(__buf_14, __off_15, " ")
+          __off_15 = std.core.write_string_at(__buf_14, __off_15, __p_13)
+          std.core.finish_buffer(__buf_14, __off_15)
+      } :string)
+      std.console.println<string>({
+          __buf_16: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_17: i64 = 0
+          __off_17 = std.core.write_int(__buf_16, __off_17, snippet.order<Label>(Label("b"), Label("a")))
+          __off_17 = std.core.write_string_at(__buf_16, __off_17, " ")
+          __off_17 = std.core.write_int(__buf_16, __off_17, snippet.order<Seat>(Seat(1), Seat(2)))
+          std.core.finish_buffer(__buf_16, __off_17)
+      } :string)
+      return 0
+  }
+  snippet.Box<Meters> :: struct { value: Meters }  // snippet$Box__snippet_Meters
+  snippet.Box<Meters>.to_string :: fn(self: Box<Meters>) -> string {  // snippet$Box$std_core$Display$to_string__snippet_Meters
+      concat_3("box(", snippet.Meters.to_string(self.value), ")")
+  }
+  snippet.Box<f64> :: struct { value: f64 }  // snippet$Box__f64
+  snippet.Box<f64>.to_string :: fn(self: Box<f64>) -> string {  // snippet$Box$std_core$Display$to_string__f64
+      concat_3("box(", std.core.f64.to_string(self.value), ")")
+  }
+  snippet.Box<Box<Meters>> :: struct { value: Any }  // snippet$Box__snippet_Box_snippet_Meters_
+  snippet.Box<Box<Any>>.to_string :: fn(self: Box<Box<Any>>) -> string {  // snippet$Box$std_core$Display$to_string__Any
+      concat_3("box(", @vcall(std.core.Display.to_string, self.value), ")")
+  }
+  snippet.same<i64> :: fn(a: i64, b: i64) -> bool {  // snippet$same__i64
+      a == b
+  }
+  snippet.same<Seat> :: fn(a: Seat, b: Seat) -> bool {  // snippet$same__snippet_Seat
+      a == b
+  }
+  snippet.same<UserId> :: fn(a: UserId, b: UserId) -> bool {  // snippet$same__snippet_UserId
+      snippet.UserId.equals(a, b)
+  }
+  snippet.order<Label> :: fn(a: Label, b: Label) -> i32 {  // snippet$order__snippet$Label
+      std_core$Intrinsic$string_compare(a, b)
+  }
+  snippet.order<Seat> :: fn(a: Seat, b: Seat) -> i32 {  // snippet$order__snippet$Seat
+      std.core.i32.compare(a, b)
+  }
+  snippet.show<Meters> :: fn(x: Meters) -> string {  // snippet$show__snippet$Meters
+      snippet.Meters.to_string(x)
+  }
+  snippet.show<Seat> :: fn(x: Seat) -> string {  // snippet$show__snippet$Seat
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, x)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.Box<Box<Any>> :: struct { value: Any }  // snippet$Box__snippet_Box_Any_
+  snippet.Box<Any> :: struct { value: Any }  // snippet$Box__Any
+  snippet.Box<Box<f64>> :: struct { value: Any }  // snippet$Box__snippet_Box_f64_
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c2)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
+  vtable std.core.Display.to_string for Box<Box<Any>>  snippet.Box<Box<Any>>.to_string  // snippet$Box$std_core$Display$to_string__Any
+  vtable std.core.Display.to_string for Box<Meters>  snippet.Box<Meters>.to_string  // snippet$Box$std_core$Display$to_string__snippet_Meters
+  vtable std.core.Display.to_string for Box<f64>  snippet.Box<f64>.to_string  // snippet$Box$std_core$Display$to_string__f64
+  vtable std.core.Display.to_string for Meters  snippet.Meters.to_string  // snippet$Meters$std_core$Display$to_string
+  vtable std.core.Equals.equals for UserId  snippet.UserId.equals  // snippet$UserId$std_core$Equals$equals
+  vtable std.core.Hash.hash for UserId  snippet.UserId.hash  // snippet$UserId$std_core$Hash$hash
+
+## lowered in dependencies
+  std/collections
+    fn std.collections.Map<Seat, bool>.at  // std_collections$Map$std_core$Index$at__snippet_Seat__bool
+    fn std.collections.Map<Seat, bool>.contains  // std_collections$Map$std_core$Contains$contains__snippet_Seat__bool
+    fn std.collections.Map<Seat, bool>.into  // std_collections$Map$std_core$Into$into__snippet_Seat__bool
+    fn std.collections.Map<Seat, bool>.set_at  // std_collections$Map$std_core$IndexSet$set_at__snippet_Seat__bool
+    fn std.collections.Map<Seat, string>.at  // std_collections$Map$std_core$Index$at__snippet_Seat__string
+    fn std.collections.Map<Seat, string>.contains  // std_collections$Map$std_core$Contains$contains__snippet_Seat__string
+    fn std.collections.Map<Seat, string>.into  // std_collections$Map$std_core$Into$into__snippet_Seat__string
+    fn std.collections.Map<Seat, string>.set_at  // std_collections$Map$std_core$IndexSet$set_at__snippet_Seat__string
+    fn std.collections.Map<UserId, string>.at  // std_collections$Map$std_core$Index$at__snippet_UserId__string
+    fn std.collections.Map<UserId, string>.contains  // std_collections$Map$std_core$Contains$contains__snippet_UserId__string
+    fn std.collections.Map<UserId, string>.into  // std_collections$Map$std_core$Into$into__snippet_UserId__string
+    fn std.collections.Map<UserId, string>.set_at  // std_collections$Map$std_core$IndexSet$set_at__snippet_UserId__string
+    fn std.collections.Set<Seat>.contains  // std_collections$Set$std_core$Contains$contains__snippet_Seat
+    fn std.collections.Set<Seat>.into  // std_collections$Set$std_core$Into$into__snippet_Seat
+    fn std.collections.add<Seat>  // std_collections$add__snippet$Seat
+    fn std.collections.contains_key<Seat, bool>  // std_collections$contains_key__snippet$Seat__bool
+    fn std.collections.contains_key<Seat, string>  // std_collections$contains_key__snippet$Seat__string
+    fn std.collections.contains_key<UserId, string>  // std_collections$contains_key__snippet$UserId__string
+    fn std.collections.first_slot  // std_collections$first_slot
+    fn std.collections.get<Seat, bool>  // std_collections$get__snippet$Seat__bool
+    fn std.collections.get<Seat, string>  // std_collections$get__snippet$Seat__string
+    fn std.collections.get<UserId, string>  // std_collections$get__snippet$UserId__string
+    fn std.collections.grow_index<Seat, bool>  // std_collections$grow_index__snippet$Seat__bool
+    fn std.collections.grow_index<Seat, string>  // std_collections$grow_index__snippet$Seat__string
+    fn std.collections.grow_index<UserId, string>  // std_collections$grow_index__snippet$UserId__string
+    fn std.collections.next_slot  // std_collections$next_slot
+    fn std.collections.put<Seat, bool>  // std_collections$put__snippet$Seat__bool
+    fn std.collections.put<Seat, string>  // std_collections$put__snippet$Seat__string
+    fn std.collections.put<UserId, string>  // std_collections$put__snippet$UserId__string
+    fn std.collections.rehash<Seat, bool>  // std_collections$rehash__snippet$Seat__bool
+    fn std.collections.rehash<Seat, string>  // std_collections$rehash__snippet$Seat__string
+    fn std.collections.rehash<UserId, string>  // std_collections$rehash__snippet$UserId__string
+    fn std_collections$__gen_state_std_collections_0$Iterator$next
+    fn std_collections$__gen_state_std_collections_1$Iterator$next
+    fn std_collections$__gen_state_std_collections_2$Iterator$next
+    fn std_collections$__gen_state_std_collections_3$Iterator$next
+    struct std.collections.Map<Seat, bool>  // std_collections$Map__snippet_Seat__bool
+    struct std.collections.Map<Seat, string>  // std_collections$Map__snippet_Seat__string
+    struct std.collections.Map<UserId, string>  // std_collections$Map__snippet_UserId__string
+    struct std.collections.Set<Seat>  // std_collections$Set__snippet_Seat
+    struct std_collections$__gen_state_std_collections_0
+    struct std_collections$__gen_state_std_collections_1
+    struct std_collections$__gen_state_std_collections_2
+    struct std_collections$__gen_state_std_collections_3
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    const POW5_128: u64[]  data pool #0
+    fn std.core.b2u  // std_core$b2u
+    fn std.core.bool.to_string  // std_core$bool$Display$to_string
+    fn std.core.char.to_string  // std_core$char$Display$to_string
+    fn std.core.chosen  // std_core$chosen
+    fn std.core.decimal_exponent  // std_core$decimal_exponent
+    fn std.core.decimal_width  // std_core$decimal_width
+    fn std.core.f32.to_string  // std_core$f32$Display$to_string
+    fn std.core.f64.to_string  // std_core$f64$Display$to_string
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.floor_log10_pow2  // std_core$floor_log10_pow2
+    fn std.core.floor_log10_three_quarters_pow2  // std_core$floor_log10_three_quarters_pow2
+    fn std.core.floor_log2_pow10  // std_core$floor_log2_pow10
+    fn std.core.format_f32  // std_core$format_f32
+    fn std.core.format_f64  // std_core$format_f64
+    fn std.core.format_signed  // std_core$format_signed
+    fn std.core.format_unsigned  // std_core$format_unsigned
+    fn std.core.i16.to_string  // std_core$i16$Display$to_string
+    fn std.core.i32.compare  // std_core$i32$Comparable$compare
+    fn std.core.i32.hash  // std_core$i32$Hash$hash
+    fn std.core.i32.to_string  // std_core$i32$Display$to_string
+    fn std.core.i64.to_string  // std_core$i64$Display$to_string
+    fn std.core.i8.to_string  // std_core$i8$Display$to_string
+    fn std.core.insert_point  // std_core$insert_point
+    fn std.core.minus_shifted  // std_core$minus_shifted
+    fn std.core.null.to_string  // std_core$null$Display$to_string
+    fn std.core.plus_shifted  // std_core$plus_shifted
+    fn std.core.power_of_ten  // std_core$power_of_ten
+    fn std.core.render  // std_core$render
+    fn std.core.round_to_odd  // std_core$round_to_odd
+    fn std.core.round_to_odd_f32  // std_core$round_to_odd_f32
+    fn std.core.shifted  // std_core$shifted
+    fn std.core.shortest_between  // std_core$shortest_between
+    fn std.core.shortest_f32  // std_core$shortest_f32
+    fn std.core.shortest_f32_at  // std_core$shortest_f32_at
+    fn std.core.shortest_f64  // std_core$shortest_f64
+    fn std.core.shortest_f64_at  // std_core$shortest_f64_at
+    fn std.core.string.to_string  // std_core$string$Display$to_string
+    fn std.core.three_way  // std_core$three_way
+    fn std.core.u16.to_string  // std_core$u16$Display$to_string
+    fn std.core.u32.to_string  // std_core$u32$Display$to_string
+    fn std.core.u64.to_string  // std_core$u64$Display$to_string
+    fn std.core.u8.to_string  // std_core$u8$Display$to_string
+    fn std.core.umul128  // std_core$umul128
+    fn std.core.utf8_encode  // std_core$utf8_encode
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_decimal  // std_core$write_decimal
+    fn std.core.write_digits  // std_core$write_digits
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std.core.write_zeros  // std_core$write_zeros
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+    struct std.core.Stop  // std_core$Stop
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard

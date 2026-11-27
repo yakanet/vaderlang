@@ -1,0 +1,165 @@
+# Typecheck
+
+## tests/snippets/distinct_keeps_its_impls_in_a_generic
+  StructDecl     Box                  :: Box<T>
+  ConstDecl      Label                :: type
+  FnDecl         main                 :: fn() -> i32
+  ConstDecl      Meters               :: type
+  FnDecl         order                :: fn(T, T) -> i32
+  FnDecl         same                 :: fn(T, T) -> bool
+  ConstDecl      Seat                 :: type
+  FnDecl         show                 :: fn(T) -> string
+  ConstDecl      UserId               :: type
+  expr 13:31    CallExpr       :: u64
+  expr 13:31    IdentExpr      :: type
+  expr 13:35    BinaryExpr     :: i64
+  expr 13:35    CallExpr       :: i64
+  expr 13:35    IdentExpr      :: type
+  expr 13:39    IdentExpr      :: UserId
+  expr 16:49    BinaryExpr     :: bool
+  expr 16:49    BinaryExpr     :: i64
+  expr 16:49    CallExpr       :: i64
+  expr 16:49    IdentExpr      :: type
+  expr 16:53    IdentExpr      :: UserId
+  expr 16:67    BinaryExpr     :: i64
+  expr 16:67    CallExpr       :: i64
+  expr 16:67    IdentExpr      :: type
+  expr 16:71    IdentExpr      :: UserId
+  expr 21:39    StringLitExpr  :: string
+  expr 21:42    CallExpr       :: f64
+  expr 21:42    IdentExpr      :: type
+  expr 21:46    IdentExpr      :: Meters
+  expr 29:39    StringLitExpr  :: string
+  expr 29:46    FieldExpr      :: T
+  expr 29:46    IdentExpr      :: Box<T>
+  expr 32:45    BinaryExpr     :: bool
+  expr 32:45    IdentExpr      :: T
+  expr 32:50    IdentExpr      :: T
+  expr 33:49    CallExpr       :: i32
+  expr 33:49    FieldExpr      :: fn(T) -> i32
+  expr 33:49    IdentExpr      :: T
+  expr 33:59    IdentExpr      :: T
+  expr 34:42    StringLitExpr  :: string
+  expr 34:45    IdentExpr      :: T
+  expr 37:14    StructLitExpr  :: Map<UserId, string>
+  expr 38:11    CallExpr       :: UserId
+  expr 38:11    IdentExpr      :: type
+  expr 38:24    StringLitExpr  :: string
+  expr 38:5     IdentExpr      :: Map<UserId, string>
+  expr 39:13    StringLitExpr  :: string
+  expr 39:16    FallbackExpr   :: string
+  expr 39:16    IdentExpr      :: Map<UserId, string>
+  expr 39:16    IndexExpr      :: null | string
+  expr 39:22    CallExpr       :: UserId
+  expr 39:22    IdentExpr      :: type
+  expr 39:39    StringLitExpr  :: string
+  expr 39:49    FallbackExpr   :: string
+  expr 39:49    IdentExpr      :: Map<UserId, string>
+  expr 39:49    IndexExpr      :: null | string
+  expr 39:5     CallExpr       :: void
+  expr 39:5     IdentExpr      :: fn(T) -> void
+  expr 39:55    CallExpr       :: UserId
+  expr 39:55    IdentExpr      :: type
+  expr 39:71    StringLitExpr  :: string
+  expr 40:13    StringLitExpr  :: string
+  expr 40:16    CallExpr       :: bool
+  expr 40:16    IdentExpr      :: fn(T, T) -> bool
+  expr 40:21    CallExpr       :: UserId
+  expr 40:21    IdentExpr      :: type
+  expr 40:32    CallExpr       :: UserId
+  expr 40:32    IdentExpr      :: type
+  expr 40:47    CallExpr       :: bool
+  expr 40:47    IdentExpr      :: fn(T, T) -> bool
+  expr 40:5     CallExpr       :: void
+  expr 40:5     IdentExpr      :: fn(T) -> void
+  expr 40:52    CallExpr       :: i64
+  expr 40:52    IdentExpr      :: type
+  expr 40:60    CallExpr       :: i64
+  expr 40:60    IdentExpr      :: type
+  expr 41:14    StructLitExpr  :: Map<Seat, string>
+  expr 42:11    CallExpr       :: Seat
+  expr 42:11    IdentExpr      :: type
+  expr 42:22    StringLitExpr  :: string
+  expr 42:5     IdentExpr      :: Map<Seat, string>
+  expr 43:14    FallbackExpr   :: string
+  expr 43:14    IdentExpr      :: Map<Seat, string>
+  expr 43:14    IndexExpr      :: null | string
+  expr 43:20    CallExpr       :: Seat
+  expr 43:20    IdentExpr      :: type
+  expr 43:34    StringLitExpr  :: string
+  expr 44:13    StringLitExpr  :: string
+  expr 44:16    IdentExpr      :: string
+  expr 44:25    FallbackExpr   :: string
+  expr 44:25    IdentExpr      :: Map<Seat, string>
+  expr 44:25    IndexExpr      :: null | string
+  expr 44:31    CallExpr       :: Seat
+  expr 44:31    IdentExpr      :: type
+  expr 44:46    StringLitExpr  :: string
+  expr 44:5     CallExpr       :: void
+  expr 44:5     IdentExpr      :: fn(T) -> void
+  expr 44:56    CallExpr       :: bool
+  expr 44:56    IdentExpr      :: fn(T, T) -> bool
+  expr 44:61    CallExpr       :: Seat
+  expr 44:61    IdentExpr      :: type
+  expr 44:70    CallExpr       :: Seat
+  expr 44:70    IdentExpr      :: type
+  expr 45:15    StructLitExpr  :: Box<Meters>
+  expr 45:38    CallExpr       :: Meters
+  expr 45:38    IdentExpr      :: type
+  expr 46:14    StructLitExpr  :: Box<f64>
+  expr 47:13    StringLitExpr  :: string
+  expr 47:16    IdentExpr      :: Box<Meters>
+  expr 47:26    IdentExpr      :: Box<f64>
+  expr 47:5     CallExpr       :: void
+  expr 47:5     IdentExpr      :: fn(T) -> void
+  expr 48:15    StructLitExpr  :: Box<Box<Meters>>
+  expr 48:43    IdentExpr      :: Box<Meters>
+  expr 49:13    StructLitExpr  :: Box<Box<f64>>
+  expr 49:38    IdentExpr      :: Box<f64>
+  expr 50:13    StringLitExpr  :: string
+  expr 50:16    IdentExpr      :: Box<Box<Meters>>
+  expr 50:26    IdentExpr      :: Box<Box<f64>>
+  expr 50:5     CallExpr       :: void
+  expr 50:5     IdentExpr      :: fn(T) -> void
+  expr 51:13    StructLitExpr  :: Set<Seat>
+  expr 52:14    CallExpr       :: Seat
+  expr 52:14    IdentExpr      :: type
+  expr 52:5     CallExpr       :: bool
+  expr 52:5     FieldExpr      :: fn(Seat) -> bool
+  expr 52:5     IdentExpr      :: Set<Seat>
+  expr 53:13    StringLitExpr  :: string
+  expr 53:16    BinaryExpr     :: bool
+  expr 53:16    CallExpr       :: Seat
+  expr 53:16    IdentExpr      :: type
+  expr 53:27    IdentExpr      :: Set<Seat>
+  expr 53:35    BinaryExpr     :: bool
+  expr 53:35    CallExpr       :: Seat
+  expr 53:35    IdentExpr      :: type
+  expr 53:46    IdentExpr      :: Set<Seat>
+  expr 53:5     CallExpr       :: void
+  expr 53:5     IdentExpr      :: fn(T) -> void
+  expr 53:54    CallExpr       :: string
+  expr 53:54    IdentExpr      :: fn(T) -> string
+  expr 53:59    CallExpr       :: Seat
+  expr 53:59    IdentExpr      :: type
+  expr 53:71    CallExpr       :: string
+  expr 53:71    IdentExpr      :: fn(T) -> string
+  expr 53:76    CallExpr       :: Meters
+  expr 53:76    IdentExpr      :: type
+  expr 54:13    StringLitExpr  :: string
+  expr 54:16    CallExpr       :: i32
+  expr 54:16    IdentExpr      :: fn(T, T) -> i32
+  expr 54:22    CallExpr       :: Label
+  expr 54:22    IdentExpr      :: type
+  expr 54:28    StringLitExpr  :: string
+  expr 54:34    CallExpr       :: Label
+  expr 54:34    IdentExpr      :: type
+  expr 54:40    StringLitExpr  :: string
+  expr 54:49    CallExpr       :: i32
+  expr 54:49    IdentExpr      :: fn(T, T) -> i32
+  expr 54:5     CallExpr       :: void
+  expr 54:5     IdentExpr      :: fn(T) -> void
+  expr 54:55    CallExpr       :: Seat
+  expr 54:55    IdentExpr      :: type
+  expr 54:64    CallExpr       :: Seat
+  expr 54:64    IdentExpr      :: type

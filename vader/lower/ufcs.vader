@@ -151,8 +151,11 @@ method_target :: fn(
         return VirtualTarget { .trait_key = trait_key, .params = member_params(ctx, field) }
     }
     // `equals` on an enum is built in, and through a bound on a primitive or an
-    // enum it is the comparison itself.
-    if arity > 0 && kept_type_argument(receiver_type) != null && runs_builtin_equals(callee) {
+    // enum it is the comparison itself, as it is on a distinct that has no
+    // `Equals` of its own: `dispatch_receiver` leaves a distinct only when it has.
+    equals_on :: dispatch_receiver(ctx, receiver_type, EQUALS_TRAIT_KEY)
+    compares_in_place :: equals_on !is DistinctType && kept_type_argument(equals_on) != null
+    if arity > 0 && compares_in_place && runs_builtin_equals(callee) {
         return EQUALS_TARGET
     }
     member :: callee_target(ctx, callee, impl_lookup_type(surface, receiver_type))

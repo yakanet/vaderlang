@@ -231,9 +231,8 @@ materialize_shape :: fn(
     project: LoweredProject,
 ) -> LoweredStructField[] {
     owner_typed :: typed.modules[sym.module] else return []
-    // Distinct->backing, as `queue_generic_impl_receiver` does: distinct ends at
-    // lowering.
-    inst :: StructType { .symbol = sym, .args = strip_distinct_each(args) }
+    // The instance `queue_generic_impl_receiver` keys (`instance_types`).
+    inst :: StructType { .symbol = sym, .args = instance_types(args) }
     return materialize_struct_instance(inst, owner_typed, project_ctx, project)
 }
 

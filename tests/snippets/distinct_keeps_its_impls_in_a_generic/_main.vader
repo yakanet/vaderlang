@@ -1,0 +1,56 @@
+// A generic instance over a scalar distinct is its own, apart from its backing's:
+// its body reaches the distinct's impls (a map keyed by `UserId` hashes and
+// compares as `UserId` does, a `Box<Meters>` renders its metres), and falls back
+// to the backing's for a trait the distinct does not implement (`Seat`, `Label`).
+// `Box<Meters>` beside `Box<f64>`, nested or not, are two instances.
+module "snippet"
+
+import "std/collections"
+import "std/console"
+
+UserId :: i64
+UserId implements Hash {
+    hash :: fn(self) -> u64 = u64(i64(self) % 10)
+}
+UserId implements Equals {
+    equals :: fn(self, other: UserId) -> bool = i64(self) % 10 == i64(other) % 10
+}
+
+Meters :: f64
+Meters implements Display {
+    to_string :: fn(self) -> string = "${f64(self)} m"
+}
+
+Seat :: i32
+Label :: string
+
+Box :: struct<T> { value: T }
+Box<T> implements<T: Display> Display {
+    to_string :: fn(self) -> string = "box(${self.value})"
+}
+
+same :: fn<T: Equals>(a: T, b: T) -> bool = a == b
+order :: fn<T: Comparable>(a: T, b: T) -> i32 = a.compare(b)
+show :: fn<T: Display>(x: T) -> string = "${x}"
+
+main :: fn() -> i32 {
+    users :: Map<UserId, string> {}
+    users[UserId(3)] = "ada"
+    println("${users[UserId(13)] else "none"} ${users[UserId(4)] else "none"}")
+    println("${same(UserId(3), UserId(13))} ${same(i64(3), i64(13))}")
+    seats :: Map<Seat, string> {}
+    seats[Seat(3)] = "aisle"
+    found :: seats[Seat(3)] else "none"
+    println("${found} ${seats[Seat(13)] else "none"} ${same(Seat(2), Seat(2))}")
+    metres :: Box<Meters> { .value = Meters(2.5) }
+    plain :: Box<f64> { .value = 2.5 }
+    println("${metres} ${plain}")
+    nested :: Box<Box<Meters>> { .value = metres }
+    flat :: Box<Box<f64>> { .value = plain }
+    println("${nested} ${flat}")
+    pool :: Set<Seat> {}
+    pool.add(Seat(3))
+    println("${Seat(3) in pool} ${Seat(4) in pool} ${show(Seat(4))} ${show(Meters(1.5))}")
+    println("${order(Label("b"), Label("a"))} ${order(Seat(1), Seat(2))}")
+    return 0
+}

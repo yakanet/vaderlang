@@ -1,0 +1,10 @@
+# stdout
+ada none
+true false
+aisle none true
+box(2.5 m) box(2.5)
+box(box(2.5 m)) box(box(2.5))
+true false 4 1.5 m
+1 -1
+# exit
+0

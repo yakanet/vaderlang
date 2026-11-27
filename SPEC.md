@@ -583,6 +583,7 @@ A distinct type is held exactly as its backing type at run time.
 - A distinct combines only with itself and its backing. Any operator, `==` included, between two distinct types that are not one another's backing is an error: `Meters + Seconds`, although both are `i64`. A `Km :: Meters` combines with `Meters`. Against its backing, a distinct compares and computes as that backing (`path == ""`, `d < i64(3)`), or through its own impl (`Equals`, `Comparable`, operators) when it defines one.
 - `@alias Name :: <type>` is the exception: it declares a transparent alias of any type, `Name` and `<type>` being one type, never a newtype. On a constant whose value is not a type, `@alias` is an error.
 - Reflection follows the backing: `@size_of`, `@align_of` and `@type_kind` of a distinct give those of its backing.
+- In a generic, a type parameter bound to a distinct over a primitive, an integer range type or an enum runs the distinct's own impls, and its backing's for a trait the distinct does not implement: a `Map<UserId, string>` hashes and compares its keys as `UserId` does, a `Box<Meters>` renders through `Meters`' `Display`. A distinct over an object runs its backing's impls there.
 
 ### Default integer
 
@@ -1503,7 +1504,7 @@ Direction implements Display -> match self {
 }
 ```
 
-- In a generic, a `T` bound to an enum renders through the enum's `Display`, in a generic impl too (`Box<Direction>`). A generic function renders a `T` bound to a distinct type through the distinct's `Display`.
+- In a generic, a `T` bound to an enum renders through the enum's `Display`, in a generic impl too (`Box<Direction>`). A `T` bound to a distinct type over a primitive, an integer range type or an enum renders through the distinct's `Display`, in a generic impl too (`Box<Meters>`).
 - Interpolating a union that holds an array of enums, or a distinct type with a `Display` of its own, is an error, and so is interpolating an array of such unions: narrow first. A distinct type without its own `Display` renders through its backing type's, inside a union too.
 
 ---

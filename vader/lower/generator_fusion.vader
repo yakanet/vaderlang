@@ -248,13 +248,13 @@ trait_concrete_args :: fn(tt: TraitType, concrete: Type, ctx: FnLowerCtx) -> Typ
     return null
 }
 
-// Strip distinct wrappers off `args`, require all-concrete, then bind each type
-// parameter to its argument: the shared tail of every generator subst. Concrete
-// whatever the arguments: an inlined body is never shared, so erasing its
-// references would only lose the types its values have. Null when an argument
-// stays a free type parameter (the caller bails to the boxed path).
+// Key `args` as an instance does (`instance_types`), require all-concrete, then
+// bind each type parameter to its argument: the shared tail of every generator
+// subst. Concrete whatever the arguments: an inlined body is never shared, so
+// erasing its references would only lose the types its values have. Null when an
+// argument stays a free type parameter (the caller bails to the boxed path).
 subst_from_concrete :: fn(fn_decl: AST.FnDecl, owner_typed: TypedProgram, args: Type[]) -> Substitution | null {
-    concrete :: strip_distinct_each(args)
+    concrete :: instance_types(args)
     if !all_concrete(concrete) { return null }
     return build_concrete_subst(fn_decl.type_params, concrete, owner_typed)
 }
@@ -664,7 +664,7 @@ try_descend_into_gen_source :: fn(ctx: FnLowerCtx, expr: AST.Expr, span: Span) -
         return null
     }
     signature :: impl_member_signature(owner, decl) else return null
-    type_args :: strip_distinct_each(type_args_of(impl_receiver(entry, receiver)))
+    type_args :: instance_types(type_args_of(impl_receiver(entry, receiver)))
     if !all_concrete(type_args) {
         return null
     }

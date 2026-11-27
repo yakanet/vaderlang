@@ -1649,3 +1649,9 @@ The original TS-compiler bootstrap path was superseded by the C seed.
 ### Phase 2 (Self-hosting) leftovers: typecheck and lowering
 
 - [x] **Reject a union whose variants share a representation**, **closed 2026-11-27** (decided 2026-10-26): T3151 (`7bf5700aa`, `vader/front/typecheck/tag_dispatch.vader`) refuses a union of two variants carried as one run-time type: a range type beside its integer (`Hour | u8`), a distinct beside its backing (`Path | string`), two distincts over one backing (`Meters | Seconds`). Enums were refused too until a boxed enum carried its own type ([ADR 0187](./adr/0187-a-boxed-enum-carries-its-own-type.md)): `Color | u8` and `Fruit | Color` are unions like any other. Fixture: `tests/diag_corpus/typecheck/t3151_union_variants_share_tag`.
+
+## Archived from TODO.md, 2026-11-28
+
+### Priority: next up
+
+- [x] **A generic instance over a distinct runs the backing's impls**, **closed 2026-11-28** (found 2026-11-12): a `Map<UserId, i32>` whose `UserId :: i64` hashes and compares modulo 10 did not find `UserId(13)` after storing `UserId(3)`, because the instance was keyed with the distinct stripped (`rehash<i64, i32>`, calling `std.core.i64.hash`). A generic instance now keeps a distinct over a primitive, an enum or a machine integer as itself, and its body reaches the distinct's impls, its backing's for a trait the distinct does not implement ([ADR 0188](./adr/0188-a-generic-instance-keeps-a-scalar-distinct.md)). Snippet: `tests/snippets/distinct_keeps_its_impls_in_a_generic`.

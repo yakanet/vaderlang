@@ -297,23 +297,23 @@ call_site_fn_flavor :: fn(ctx: FnLowerCtx, fn_sym: Symbol, type_args: Type[]) ->
 }
 
 /// The type arguments an instance of `fn_sym` keys on (suffix, body subst,
-/// erasure). A distinct is its backing, before anything keys: it has no runtime
-/// identity, so an erased instance of its own would collide with the backing's.
-/// Except for a Mono instance, concrete and per mangle: there the distinct keeps
-/// its name, so a trait dispatched on it reaches the distinct's own impl.
+/// erasure), through `instance_types`: a distinct over a heap object is its
+/// backing, which a shared instance cannot tell apart at run time, a scalar
+/// distinct is kept. A Mono instance, concrete and per mangle, keeps every
+/// distinct, so a trait dispatched on it reaches the distinct's own impl.
 ///
 /// @param ctx     the fn-body context.
 /// @param fn_sym  the generic fn instantiated.
 /// @param args    its type arguments at the call, in declaration order.
 instance_type_args :: fn(ctx: FnLowerCtx, fn_sym: Symbol, args: Type[]) -> Type[] {
-    // With no distinct to strip, the flavor makes no difference.
+    // With no distinct to collapse, the flavor makes no difference.
     if !args.any_match((a) -> contains_distinct(a)) {
         return args
     }
     if call_site_fn_flavor(ctx, fn_sym, args) == .Mono {
         return args
     }
-    return strip_distinct_each(args)
+    return instance_types(args)
 }
 
 // The instance-mangle suffix a generic free-fn CALL SITE must use, matching the
