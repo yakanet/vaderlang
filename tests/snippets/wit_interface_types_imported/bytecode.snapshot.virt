@@ -998,6 +998,3 @@ end
 fn 14 wasi_0filesystem_types_10_23_20$ErrorCodeOther$std_core$Error$message (ref) -> string
   return.lit string.const 46   ; "other"
 end
-
-# Diagnostics
-[36:22] warning[W0016] the enum name adds nothing here, since the slot already pins it and the bare variant reads the same: write `.Directory`

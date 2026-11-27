@@ -33,6 +33,6 @@ main :: fn() -> i32 {
     println(describe(Fs.DescriptorTypeOther { .value = "door" }))
     no_entry :: Fs.ErrorCodeCase.NoEntry.message()
     println("${no_entry} ${Fs.ErrorCodeOther { .value = null }.message()}")
-    println(describe(Fs.DescriptorTypeCase.Directory))
+    println(describe(.Directory))
     return 0
 }

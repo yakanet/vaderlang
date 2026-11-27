@@ -665,16 +665,8 @@
                         {
                           "name": null,
                           "value": {
-                            "kind": "FieldExpr",
-                            "target": {
-                              "kind": "FieldExpr",
-                              "target": {
-                                "kind": "IdentExpr",
-                                "name": "Fs"
-                              },
-                              "field": "DescriptorTypeCase"
-                            },
-                            "field": "Directory"
+                            "kind": "DotVariantExpr",
+                            "variant": "Directory"
                           },
                           "spread": false
                         }
