@@ -29,11 +29,11 @@ import "json"
 /// @return             the serialized JSON, ready for `write_frame`.
 export encode_response :: fn(seq: i32, request_seq: i32, command: string, success: bool, body: JsonValue) -> string {
     obj :: Map<string, JsonValue> {}
-    obj["seq"]         = JsonNumber { .value = f64(seq) }
-    obj["type"]        = JsonString { .value = "response" }
-    obj["request_seq"] = JsonNumber { .value = f64(request_seq) }
-    obj["success"]     = JsonBool { .value = success }
-    obj["command"]     = JsonString { .value = command }
+    obj["seq"]         = JsonNumber(f64(seq))
+    obj["type"]        = JsonString("response")
+    obj["request_seq"] = JsonNumber(f64(request_seq))
+    obj["success"]     = JsonBool(success)
+    obj["command"]     = JsonString(command)
     obj["body"]        = body
     return stringify(JsonObject { .entries = obj })
 }
@@ -46,9 +46,9 @@ export encode_response :: fn(seq: i32, request_seq: i32, command: string, succes
 /// @return       the serialized JSON, ready for `write_frame`.
 export encode_event :: fn(seq: i32, event: string, body: JsonValue) -> string {
     obj :: Map<string, JsonValue> {}
-    obj["seq"]   = JsonNumber { .value = f64(seq) }
-    obj["type"]  = JsonString { .value = "event" }
-    obj["event"] = JsonString { .value = event }
+    obj["seq"]   = JsonNumber(f64(seq))
+    obj["type"]  = JsonString("event")
+    obj["event"] = JsonString(event)
     obj["body"]  = body
     return stringify(JsonObject { .entries = obj })
 }

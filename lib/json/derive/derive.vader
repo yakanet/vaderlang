@@ -207,13 +207,13 @@ value_expression :: fn(ty: AST.TypeExpr, access: string, siblings: string[]) -> 
         return null
     }
     if ty.name in NUMERIC_TYPES {
-        return "${JSON_ALIAS}.JsonNumber { .value = f64(${access}) }"
+        return "${JSON_ALIAS}.JsonNumber(f64(${access}))"
     }
     if ty.name == "string" {
-        return "${JSON_ALIAS}.JsonString { .value = ${access} }"
+        return "${JSON_ALIAS}.JsonString(${access})"
     }
     if ty.name == "bool" {
-        return "${JSON_ALIAS}.JsonBool { .value = ${access} }"
+        return "${JSON_ALIAS}.JsonBool(${access})"
     }
     if ty.name in siblings {
         return "${JSON_ALIAS}.ToJson.to_json_value(${access})"

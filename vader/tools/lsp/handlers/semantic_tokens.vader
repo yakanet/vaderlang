@@ -234,11 +234,11 @@ encode_delta :: fn(tokens: RawToken[]) -> JsonValue {
         delta_line :: r.line - previous_line
         delta_column := r.column
         if delta_line == 0 { delta_column = r.column - previous_column }
-        out.push(JsonNumber { .value = f64(delta_line) })
-        out.push(JsonNumber { .value = f64(delta_column) })
-        out.push(JsonNumber { .value = f64(r.length) })
-        out.push(JsonNumber { .value = f64(i32(r.token_type)) })
-        out.push(JsonNumber { .value = f64(r.modifiers) })
+        out.push(JsonNumber(f64(delta_line)))
+        out.push(JsonNumber(f64(delta_column)))
+        out.push(JsonNumber(f64(r.length)))
+        out.push(JsonNumber(f64(i32(r.token_type))))
+        out.push(JsonNumber(f64(r.modifiers)))
         previous_line = r.line
         previous_column = r.column
     }

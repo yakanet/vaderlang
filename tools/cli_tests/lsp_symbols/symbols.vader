@@ -39,7 +39,7 @@ target_at :: fn(links: JsonValue[], line: i64) -> string | null {
 }
 
 // The text of `value` when it is a string, an empty text otherwise.
-text_of :: fn(value: JsonValue) -> string = if value is JsonString { value.value } else { "" }
+text_of :: fn(value: JsonValue) -> string = if value is JsonString { string(value) } else { "" }
 
 // ---- tests ----------------------------------------------------------------
 

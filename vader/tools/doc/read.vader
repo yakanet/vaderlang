@@ -223,7 +223,7 @@ texts_at :: fn(value: JsonValue | null, key: string) -> string[] =
 number_at :: fn(value: JsonValue | null, key: string) -> i32 {
     found :: value_at(value, key)
     if found is JsonNumber {
-        return i32(found.value)
+        return i32(f64(found))
     }
     return 0
 }
@@ -231,13 +231,13 @@ number_at :: fn(value: JsonValue | null, key: string) -> i32 {
 // Whether the value under `key` of `value` is `true`.
 flag_at :: fn(value: JsonValue | null, key: string) -> bool {
     found :: value_at(value, key)
-    return found is JsonBool && found.value
+    return found is JsonBool && bool(found)
 }
 
 // The string `value` is, "" for any other value.
 string_of :: fn(value: JsonValue | null) -> string {
     if value is JsonString {
-        return value.value
+        return string(value)
     }
     return ""
 }

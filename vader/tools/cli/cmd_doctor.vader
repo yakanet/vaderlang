@@ -420,14 +420,14 @@ render_json :: fn(checks: Check[]) -> string {
     items: Json.JsonValue[]: []
     for c in checks {
         entry :: Map<string, Json.JsonValue> {}
-        entry["name"]    = Json.JsonString { .value = c.name }
-        entry["status"]  = Json.JsonString { .value = status_key(c.status) }
-        entry["summary"] = Json.JsonString { .value = c.summary }
-        entry["detail"]  = Json.JsonString { .value = c.detail }
+        entry["name"]    = Json.JsonString(c.name)
+        entry["status"]  = Json.JsonString(status_key(c.status))
+        entry["summary"] = Json.JsonString(c.summary)
+        entry["detail"]  = Json.JsonString(c.detail)
         items.push(Json.JsonObject { .entries = entry })
     }
     root :: Map<string, Json.JsonValue> {}
-    root["ok"]     = Json.JsonBool { .value = !has_failure(checks) }
+    root["ok"]     = Json.JsonBool(!has_failure(checks))
     root["checks"] = Json.JsonArray { .items = items }
     return Json.stringify(Json.JsonObject { .entries = root }, 2)
 }

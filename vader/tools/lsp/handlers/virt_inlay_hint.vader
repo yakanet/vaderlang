@@ -63,6 +63,6 @@ export handle_virt_inlay_hint :: fn(state: ServerState, params: JsonValue) -> st
 // space before it so it does not read as part of the operand.
 write_name_hint :: fn(sb: StringBuilder, line: i32, character: i32, label: string) -> void {
     sb.append("{\"position\":{\"line\":${line},\"character\":${character}},\"label\":")
-    sb.append(stringify(JsonString { .value = label }))
+    sb.append(stringify(JsonString(label)))
     sb.append(",\"paddingLeft\":true}")
 }

@@ -103,68 +103,68 @@ Event :: StageReport | CaseFailure | CaseDone | ProgramOutput
 // The request for `case`.
 request_record :: fn(case: Case) -> string {
     entries :: Map<string, JsonValue> {}
-    entries["case"] = JsonString { .value = case.name }
-    entries["dir"] = JsonString { .value = case.dir }
-    entries["entry"] = JsonString { .value = case.entry }
+    entries["case"] = JsonString(case.name)
+    entries["dir"] = JsonString(case.dir)
+    entries["entry"] = JsonString(case.entry)
     snapshot :: case.snapshot
     if snapshot != null {
-        entries["snapshot"] = JsonString { .value = snapshot }
+        entries["snapshot"] = JsonString(snapshot)
     }
     entries["modules"] = json_strings(case.modules)
     entries["stages"] = json_strings(case.phases)
-    entries["target"] = JsonString { .value = "${case.target}" }
+    entries["target"] = JsonString("${case.target}")
     if case.vm_from_build {
-        entries["vm_from"] = JsonString { .value = "build" }
+        entries["vm_from"] = JsonString("build")
     }
     expected :: case.expected_tasks
     if expected != null {
-        entries["expect"] = JsonString { .value = expected }
+        entries["expect"] = JsonString(expected)
     }
     return record(entries)
 }
 
 stage_record :: fn(case: string, report: StageReport) -> string {
     entries :: event_entries("stage", case)
-    entries["stage"] = JsonString { .value = report.phase }
-    entries["result"] = JsonString { .value = verdict_name(report.result) }
-    entries["duration_us"] = JsonNumber { .value = f64(report.duration_us) }
+    entries["stage"] = JsonString(report.phase)
+    entries["result"] = JsonString(verdict_name(report.result))
+    entries["duration_us"] = JsonNumber(f64(report.duration_us))
     detail :: report.detail
     if detail != null {
-        entries["detail"] = JsonString { .value = detail }
+        entries["detail"] = JsonString(detail)
     }
     return record(entries)
 }
 
 error_record :: fn(case: string, message: string) -> string {
     entries :: event_entries("error", case)
-    entries["message"] = JsonString { .value = message }
+    entries["message"] = JsonString(message)
     return record(entries)
 }
 
 output_record :: fn(case: string, stream: Stream, text: string) -> string {
     entries :: event_entries("output", case)
-    entries["stream"] = JsonString { .value = stream_name(stream) }
-    entries["text"] = JsonString { .value = text }
+    entries["stream"] = JsonString(stream_name(stream))
+    entries["text"] = JsonString(text)
     return record(entries)
 }
 
 done_record :: fn(case: string, duration_us: i64) -> string {
     entries :: event_entries("done", case)
-    entries["duration_us"] = JsonNumber { .value = f64(duration_us) }
+    entries["duration_us"] = JsonNumber(f64(duration_us))
     return record(entries)
 }
 
 event_entries :: fn(event: string, case: string) -> Map<string, JsonValue> {
     entries :: Map<string, JsonValue> {}
-    entries["event"] = JsonString { .value = event }
-    entries["case"] = JsonString { .value = case }
+    entries["event"] = JsonString(event)
+    entries["case"] = JsonString(case)
     return entries
 }
 
 json_strings :: fn(values: string[]) -> JsonArray {
     items: JsonValue[]: []
     for value in values {
-        items.push(JsonString { .value = value })
+        items.push(JsonString(value))
     }
     return JsonArray { .items = items }
 }

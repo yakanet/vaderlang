@@ -415,7 +415,7 @@ doc_uri :: fn(params: JsonValue) -> string {
                 is JsonObject -> {
                     uri :: td.entries["uri"]
                     @partial match uri {
-                        is JsonString -> { return uri.value }
+                        is JsonString -> { return string(uri) }
                         _ -> { return "" }
                     }
                 }

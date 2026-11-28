@@ -250,7 +250,7 @@ node_engines :: fn(template: string) -> string {
     if node !is Json.JsonString {
         return "*"
     }
-    return node.value
+    return string(node)
 }
 
 // Whether the Node `version`, as `node --version` writes it (`v22.19.0`), is

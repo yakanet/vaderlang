@@ -157,7 +157,7 @@ shown_at_origin :: fn(d: Diagnostic, origin: Related) -> Diagnostic {
 
 send_diagnostics :: fn(uri: string, items: JsonValue[]) -> void {
     params :: Map<string, JsonValue> {}
-    params["uri"]         = JsonString { .value = uri }
+    params["uri"]         = JsonString(uri)
     params["diagnostics"] = JsonArray { .items = items }
     write_frame(encode_notification("textDocument/publishDiagnostics", JsonObject { .entries = params }))
 }
@@ -167,15 +167,15 @@ send_diagnostics :: fn(uri: string, items: JsonValue[]) -> void {
 encode_diagnostic :: fn(d: Diagnostic, li: LineIndex) -> JsonValue {
     obj :: Map<string, JsonValue> {}
     obj["range"]    = range_json(span_to_range_json(d.primary, li))
-    obj["severity"] = JsonNumber { .value = f64(lsp_severity(d.severity)) }
-    obj["code"]     = JsonString { .value = d.code.id }
-    obj["source"]   = JsonString { .value = "vader" }
-    obj["message"]  = JsonString { .value = format_message(d) }
+    obj["severity"] = JsonNumber(f64(lsp_severity(d.severity)))
+    obj["code"]     = JsonString(d.code.id)
+    obj["source"]   = JsonString("vader")
+    obj["message"]  = JsonString(format_message(d))
     // LSP DiagnosticTag : fades dead code / strikes through deprecated refs so
     // the editor renders them softly instead of as a harsh warning squiggle.
     tag :: lsp_diag_tag(d.code.id)
     if tag > 0 {
-        obj["tags"] = JsonArray { .items = [JsonNumber { .value = f64(tag) }] }
+        obj["tags"] = JsonArray { .items = [JsonNumber(f64(tag))] }
     }
     return JsonObject { .entries = obj }
 }

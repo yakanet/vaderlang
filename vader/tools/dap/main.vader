@@ -335,12 +335,12 @@ stack_of :: fn(view: PauseView, thread_id: i32) -> ShownFrame[] {
 // the interpreter runs on one thread of the OS.
 emit_stopped :: fn(seq_cell: i32[], ctx: PauseCtx) -> void {
     body :: Map<string, JsonValue> {}
-    body["reason"]             = JsonString { .value = ctx.reason }
-    body["threadId"]           = JsonNumber { .value = f64(ctx.thread_id) }
-    body["allThreadsStopped"]  = JsonBool { .value = true }
+    body["reason"]             = JsonString(ctx.reason)
+    body["threadId"]           = JsonNumber(f64(ctx.thread_id))
+    body["allThreadsStopped"]  = JsonBool(true)
     if ctx.text != "" {
-        body["text"]        = JsonString { .value = ctx.text }
-        body["description"] = JsonString { .value = ctx.text }
+        body["text"]        = JsonString(ctx.text)
+        body["description"] = JsonString(ctx.text)
     }
     emit_event(seq_cell, "stopped", JsonObject { .entries = body })
 }
@@ -362,15 +362,15 @@ emit_event :: fn(seq_cell: i32[], event: string, body: JsonValue) -> void {
 // Emit an `output` event (`category` = "stdout" / "stderr", `text` = payload).
 emit_output :: fn(seq_cell: i32[], category: string, text: string) -> void {
     body :: Map<string, JsonValue> {}
-    body["category"] = JsonString { .value = category }
-    body["output"]   = JsonString { .value = text }
+    body["category"] = JsonString(category)
+    body["output"]   = JsonString(text)
     emit_event(seq_cell, "output", JsonObject { .entries = body })
 }
 
 // Emit an `exited` event carrying the program's exit code.
 emit_exited :: fn(seq_cell: i32[], code: i32) -> void {
     body :: Map<string, JsonValue> {}
-    body["exitCode"] = JsonNumber { .value = f64(code) }
+    body["exitCode"] = JsonNumber(f64(code))
     emit_event(seq_cell, "exited", JsonObject { .entries = body })
 }
 
@@ -380,10 +380,10 @@ emit_exited :: fn(seq_cell: i32[], code: i32) -> void {
 // `supportsConfigurationDoneRequest`, our run trigger.
 capabilities :: fn() -> JsonValue {
     m :: Map<string, JsonValue> {}
-    m["supportsConfigurationDoneRequest"] = JsonBool { .value = true }
+    m["supportsConfigurationDoneRequest"] = JsonBool(true)
     // Enables hover-over-a-variable (the editor sends `evaluate` with
     // context "hover" ; we resolve bare identifiers against the frame's locals).
-    m["supportsEvaluateForHovers"]        = JsonBool { .value = true }
+    m["supportsEvaluateForHovers"]        = JsonBool(true)
     return JsonObject { .entries = m }
 }
 
@@ -398,8 +398,8 @@ breakpoints_body :: fn(args: JsonValue) -> JsonValue {
     if requested is JsonArray {
         for item in requested.items {
             bp :: Map<string, JsonValue> {}
-            bp["verified"] = JsonBool { .value = true }
-            bp["line"]     = JsonNumber { .value = f64(get_number(item, "line")) }
+            bp["verified"] = JsonBool(true)
+            bp["line"]     = JsonNumber(f64(get_number(item, "line")))
             result.push(JsonObject { .entries = bp })
         }
     }
@@ -417,8 +417,8 @@ threads_body :: fn(threads: PauseThread[]) -> JsonValue {
     listed: JsonValue[]: []
     for thread in threads {
         t :: Map<string, JsonValue> {}
-        t["id"]   = JsonNumber { .value = f64(thread.id) }
-        t["name"] = JsonString { .value = thread.name }
+        t["id"]   = JsonNumber(f64(thread.id))
+        t["name"] = JsonString(thread.name)
         listed.push(JsonObject { .entries = t })
     }
     body :: Map<string, JsonValue> {}
@@ -434,19 +434,19 @@ stacktrace_body :: fn(view: PauseView, thread_id: i32) -> JsonValue {
     for entry in shown {
         f :: entry.frame
         src :: Map<string, JsonValue> {}
-        src["name"] = JsonString { .value = basename(f.file) }
-        src["path"] = JsonString { .value = f.file }
+        src["name"] = JsonString(basename(f.file))
+        src["path"] = JsonString(f.file)
         fr :: Map<string, JsonValue> {}
-        fr["id"]     = JsonNumber { .value = f64(entry.id) }
-        fr["name"]   = JsonString { .value = mangle_last_segment(f.function_name) }
-        fr["line"]   = JsonNumber { .value = f64(f.line) }
-        fr["column"] = JsonNumber { .value = f64(1) }
+        fr["id"]     = JsonNumber(f64(entry.id))
+        fr["name"]   = JsonString(mangle_last_segment(f.function_name))
+        fr["line"]   = JsonNumber(f64(f.line))
+        fr["column"] = JsonNumber(1.0)
         fr["source"] = JsonObject { .entries = src }
         frames_json.push(JsonObject { .entries = fr })
     }
     body :: Map<string, JsonValue> {}
     body["stackFrames"] = JsonArray { .items = frames_json }
-    body["totalFrames"] = JsonNumber { .value = f64(shown.len()) }
+    body["totalFrames"] = JsonNumber(f64(shown.len()))
     return JsonObject { .entries = body }
 }
 
@@ -454,9 +454,9 @@ stacktrace_body :: fn(view: PauseView, thread_id: i32) -> JsonValue {
 // `variablesReference` is the frame's id (see `PauseView`).
 scopes_body :: fn(frame_id: i32) -> JsonValue {
     scope :: Map<string, JsonValue> {}
-    scope["name"]               = JsonString { .value = "Locals" }
-    scope["variablesReference"] = JsonNumber { .value = f64(frame_id) }
-    scope["expensive"]          = JsonBool { .value = false }
+    scope["name"]               = JsonString("Locals")
+    scope["variablesReference"] = JsonNumber(f64(frame_id))
+    scope["expensive"]          = JsonBool(false)
     scopes: JsonValue[]: [JsonObject { .entries = scope }]
     body :: Map<string, JsonValue> {}
     body["scopes"] = JsonArray { .items = scopes }
@@ -478,9 +478,9 @@ variables_body :: fn(view: PauseView, reference: i32) -> JsonValue {
                 child_ref = mint_reference(view, pv.children)
             }
             v :: Map<string, JsonValue> {}
-            v["name"]               = JsonString { .value = pv.name }
-            v["value"]              = JsonString { .value = pv.value }
-            v["variablesReference"] = JsonNumber { .value = f64(child_ref) }
+            v["name"]               = JsonString(pv.name)
+            v["value"]              = JsonString(pv.value)
+            v["variablesReference"] = JsonNumber(f64(child_ref))
             vars.push(JsonObject { .entries = v })
         }
     }
@@ -503,8 +503,8 @@ evaluate_find :: fn(view: PauseView, frame_id: i32, expression: string) -> strin
 // The `evaluate` response body : the rendered value as a leaf (no children).
 evaluate_result :: fn(value: string) -> JsonValue {
     body :: Map<string, JsonValue> {}
-    body["result"]             = JsonString { .value = value }
-    body["variablesReference"] = JsonNumber { .value = f64(0) }
+    body["result"]             = JsonString(value)
+    body["variablesReference"] = JsonNumber(0.0)
     return JsonObject { .entries = body }
 }
 

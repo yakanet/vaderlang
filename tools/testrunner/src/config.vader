@@ -198,7 +198,7 @@ skipped_platforms :: fn(side: string, value: JsonValue | null, problems: string[
 // Push on `problems` that the entry at `path`, `value`, is no reason: a string
 // with more than blanks.
 check_reason :: fn(path: string, value: JsonValue, problems: string[]) -> void {
-    if value !is JsonString || value.value.trim().is_empty() {
+    if value !is JsonString || string(value).trim().is_empty() {
         problems.push("`${path}` is its reason, a non-empty string")
     }
 }

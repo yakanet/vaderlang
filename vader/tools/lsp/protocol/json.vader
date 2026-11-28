@@ -44,7 +44,7 @@ export get_string :: fn(v: JsonValue, key: string) -> string {
     // @partial: only a `JsonString` yields a string ; any other JSON variant
     // (number, bool, null, array, object) defaults to "".
     @partial match f {
-        is JsonString -> { return f.value }
+        is JsonString -> { return string(f) }
         _             -> { return "" }
     }
 }
@@ -56,7 +56,7 @@ export get_number :: fn(v: JsonValue, key: string) -> i32 {
     // @partial: only a `JsonNumber` yields a number ; any other JSON variant
     // (string, bool, null, array, object) defaults to 0.
     @partial match f {
-        is JsonNumber -> { return i32(f.value) }
+        is JsonNumber -> { return i32(f64(f)) }
         _             -> { return 0 }
     }
 }
@@ -68,7 +68,7 @@ export get_bool :: fn(v: JsonValue, key: string) -> bool {
     // @partial: only a `JsonBool` yields a bool ; any other JSON variant
     // (string, number, null, array, object) defaults to false.
     @partial match f {
-        is JsonBool -> { return f.value }
+        is JsonBool -> { return bool(f) }
         _           -> { return false }
     }
 }
@@ -77,7 +77,7 @@ export get_bool :: fn(v: JsonValue, key: string) -> bool {
 export string_array :: fn(items: string[]) -> JsonValue {
     out: JsonValue[]: []
     for s in items {
-        out.push(JsonString { .value = s })
+        out.push(JsonString(s))
     }
     return JsonArray { .items = out }
 }

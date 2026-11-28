@@ -209,8 +209,8 @@ markdown_hover :: fn(body: string) -> JsonValue {
 // A Markdown `MarkupContent` holding `body`.
 markup_json :: fn(body: string) -> JsonValue {
     markup :: Map<string, JsonValue> {}
-    markup["kind"]  = JsonString { .value = "markdown" }
-    markup["value"] = JsonString { .value = body }
+    markup["kind"]  = JsonString("markdown")
+    markup["value"] = JsonString(body)
     return JsonObject { .entries = markup }
 }
 

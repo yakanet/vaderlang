@@ -116,15 +116,15 @@ json_owner_text :: fn(j: JsonPackages, interface: JsonValue) -> string {
 // A type the JSON refers to: a primitive by its name, any other by its index.
 json_type_text :: fn(j: JsonPackages, reference: JsonValue) -> string {
     if reference is JsonString {
-        return reference.value
+        return string(reference)
     }
     if reference !is JsonNumber {
         return "_"
     }
-    t :: j.types[i64(reference.value)]
+    t :: j.types[i64(f64(reference))]
     kind :: member(t, "kind") else panic("a type without kind")
     if kind is JsonString {
-        return "${kind.value}:${json_qualified_name(j, t)}"
+        return "${string(kind)}:${json_qualified_name(j, t)}"
     }
     entry :: sole_entry(kind)
     key :: entry.key
@@ -238,7 +238,7 @@ json_function_text :: fn(j: JsonPackages, f: JsonValue) -> string {
 // `freestanding`, or `method:` and the resource of a method.
 json_kind_text :: fn(j: JsonPackages, kind: JsonValue) -> string {
     if kind is JsonString {
-        return kind.value
+        return string(kind)
     }
     entry :: sole_entry(kind)
     return "${entry.key}:${json_type_text(j, entry.value)}"

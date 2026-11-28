@@ -63,7 +63,7 @@ module_header :: fn(r: TestReporter, module: string, path: Path) -> void {
 module_failed :: fn(r: TestReporter, module: string, path: Path, message: string) -> void {
     if r.format == .Json {
         event :: module_event("error", module, path)
-        event["message"] = json_string(message)
+        event["message"] = JsonString(message)
         emit(event)
     }
 }
@@ -101,7 +101,7 @@ passed :: fn(r: TestReporter, t: DiscoveredTest, took: Duration) -> void {
 failed :: fn(r: TestReporter, t: DiscoveredTest, took: Duration, message: string) -> void {
     if r.format == .Json {
         event :: result_event("fail", t, took)
-        event["message"] = json_string(message)
+        event["message"] = JsonString(message)
         emit(event)
     } else {
         println("  ${TTY.red("FAIL")} ${t.display} ${duration_text(took)}")
@@ -141,15 +141,15 @@ failures_text :: fn(count: i32) -> string {
 // An event named `name`, its fields to come: `event` is its first key.
 new_event :: fn(name: string) -> Map<string, JsonValue> {
     event :: Map<string, JsonValue> {}
-    event["event"] = json_string(name)
+    event["event"] = JsonString(name)
     return event
 }
 
 // An event about the module `module`, compiled from `path`.
 module_event :: fn(name: string, module: string, path: Path) -> Map<string, JsonValue> {
     event :: new_event(name)
-    event["module"] = json_string(module)
-    event["path"] = json_string(normalized_path(path))
+    event["module"] = JsonString(module)
+    event["path"] = JsonString(normalized_path(path))
     return event
 }
 
@@ -158,9 +158,9 @@ module_event :: fn(name: string, module: string, path: Path) -> Map<string, Json
 // needs to go to it; `filter` is the `--filter` that keeps it alone.
 located_event :: fn(name: string, t: DiscoveredTest) -> Map<string, JsonValue> {
     event :: test_event(name, t)
-    event["file"] = json_string(normalized_path(t.path))
-    event["line"] = json_number(f64(t.line))
-    event["filter"] = json_string(exact_filter(t))
+    event["file"] = JsonString(normalized_path(t.path))
+    event["line"] = JsonNumber(f64(t.line))
+    event["filter"] = JsonString(exact_filter(t))
     return event
 }
 
@@ -175,26 +175,22 @@ result_event :: fn(name: string, t: DiscoveredTest, took: Duration) -> Map<strin
 // event names both.
 test_event :: fn(name: string, t: DiscoveredTest) -> Map<string, JsonValue> {
     event :: new_event(name)
-    event["module"] = json_string(t.module)
-    event["test"] = json_string(t.display)
+    event["module"] = JsonString(t.module)
+    event["test"] = JsonString(t.display)
     return event
 }
 
 summary_event :: fn(pass_count: i32, fail_count: i32, took: Duration) -> Map<string, JsonValue> {
     event :: new_event("summary")
-    event["total"] = json_number(f64(pass_count + fail_count))
-    event["pass"] = json_number(f64(pass_count))
-    event["fail"] = json_number(f64(fail_count))
+    event["total"] = JsonNumber(f64(pass_count + fail_count))
+    event["pass"] = JsonNumber(f64(pass_count))
+    event["fail"] = JsonNumber(f64(fail_count))
     event["duration_ms"] = milliseconds(took)
     return event
 }
 
-json_string :: fn(value: string) -> JsonValue = JsonString { .value = value }
-
-json_number :: fn(value: f64) -> JsonValue = JsonNumber { .value = value }
-
 // `took` in milliseconds, to the microsecond.
-milliseconds :: fn(took: Duration) -> JsonValue = json_number(f64(took.to_micros()) / 1000.0)
+milliseconds :: fn(took: Duration) -> JsonValue = JsonNumber(f64(took.to_micros()) / 1000.0)
 
 // The text of `event`: RS, the object on one line, a newline.
 event_text :: fn(event: Map<string, JsonValue>) -> string =

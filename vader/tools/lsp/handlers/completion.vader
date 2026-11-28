@@ -645,7 +645,7 @@ CompletionRank :: enum {
 // the editor orders proposals by their `sortText`.
 ranked :: fn(item: JsonObject, rank: CompletionRank, within: string = "") -> JsonObject {
     label :: string_member(item, "label") else ""
-    item.entries["sortText"] = JsonString { .value = "${i32(rank)}${within}${label}" }
+    item.entries["sortText"] = JsonString("${i32(rank)}${within}${label}")
     return item
 }
 
@@ -664,10 +664,10 @@ scope_ranked :: fn(item: JsonObject, d: DeclEntry, offset: i64) -> JsonObject {
 
 completion_item :: fn(label: string, kind: CompletionItemKind, detail: string) -> JsonObject {
     obj :: Map<string, JsonValue> {}
-    obj["label"] = JsonString { .value = label }
-    obj["kind"]  = JsonNumber { .value = f64(i32(kind)) }
+    obj["label"] = JsonString(label)
+    obj["kind"]  = JsonNumber(f64(i32(kind)))
     if detail.byte_len() > 0 {
-        obj["detail"] = JsonString { .value = detail }
+        obj["detail"] = JsonString(detail)
     }
     return JsonObject { .entries = obj }
 }
@@ -700,7 +700,7 @@ documented_item :: fn(
 
 completion_list :: fn(items: JsonValue[], incomplete: bool = false) -> JsonValue {
     obj :: Map<string, JsonValue> {}
-    obj["isIncomplete"] = JsonBool { .value = incomplete }
+    obj["isIncomplete"] = JsonBool(incomplete)
     obj["items"]        = JsonArray { .items = items }
     return JsonObject { .entries = obj }
 }

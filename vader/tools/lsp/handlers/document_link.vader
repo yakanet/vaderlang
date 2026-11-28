@@ -61,7 +61,7 @@ import_link :: fn(
     range :: path_string_range(imp, source, li) else return null
     obj :: Map<string, JsonValue> {}
     obj["range"]  = range_json(range)
-    obj["target"] = JsonString { .value = state.uri_of(file) }
+    obj["target"] = JsonString(state.uri_of(file))
     return JsonObject { .entries = obj }
 }
 

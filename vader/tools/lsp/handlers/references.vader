@@ -52,6 +52,6 @@ line_index_cached :: fn(state: ServerState, cache: Map<string, LineIndex>, path:
 include_declaration :: fn(params: JsonValue) -> bool {
     ctx :: get_field(params, "context")
     v :: get_field(ctx, "includeDeclaration")
-    if v is JsonBool { return v.value }
+    if v is JsonBool { return bool(v) }
     return true
 }

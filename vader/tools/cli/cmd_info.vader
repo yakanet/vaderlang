@@ -165,8 +165,8 @@ text_mark :: fn(p: ResolvedPath) -> string {
 // `resolved`.
 render_info_json :: fn(info: ProjectInfo) -> string {
     report :: Map<string, Json.JsonValue> {}
-    report["kind"] = Json.JsonString { .value = kind_of(info) }
-    report["root"] = Json.JsonString { .value = info.root.to_native() }
+    report["kind"] = Json.JsonString(kind_of(info))
+    report["root"] = Json.JsonString(info.root.to_native())
     write_manifest_json(report, info.manifest)
     report["resolved"] = resolution_json(resolve_paths(info))
     report["stages"] = stages_json(info.stages)
@@ -179,8 +179,8 @@ render_info_json :: fn(info: ProjectInfo) -> string {
 // profile.
 resolution_json :: fn(resolution: Resolution) -> Json.JsonValue {
     output :: Map<string, Json.JsonValue> {}
-    output["debug"] = Json.JsonString { .value = resolution.debug_output.to_native() }
-    output["release"] = Json.JsonString { .value = resolution.release_output.to_native() }
+    output["debug"] = Json.JsonString(resolution.debug_output.to_native())
+    output["release"] = Json.JsonString(resolution.release_output.to_native())
     out :: Map<string, Json.JsonValue> {}
     out["entries"] = paths_json(resolution.entries, "name")
     out["roots"] = paths_json(resolution.roots, "declared")
@@ -197,10 +197,10 @@ stages_json :: fn(stages: ListedStage[]) -> Json.JsonValue {
     items: Json.JsonValue[]: []
     for stage in stages {
         item :: Map<string, Json.JsonValue> {}
-        item["name"] = Json.JsonString { .value = stage.spec.name }
+        item["name"] = Json.JsonString(stage.spec.name)
         item["given"] = givens_json(stage.spec.given)
         item["generates"] = givens_json(stage.spec.generates)
-        item["bodies"] = Json.JsonBool { .value = stage.gives_bodies }
+        item["bodies"] = Json.JsonBool(stage.gives_bodies)
         items.push(Json.JsonObject { .entries = item })
     }
     return Json.JsonArray { .items = items }
@@ -213,10 +213,10 @@ givens_json :: fn(givens: Given[]) -> Json.JsonValue {
     for given in givens {
         item :: Map<string, Json.JsonValue> {}
         if given is DecoratedWith {
-            item["decorator"] = Json.JsonString { .value = DecoratorName(given.marker).text }
+            item["decorator"] = Json.JsonString(DecoratorName(given.marker).text)
         } else {
-            item["decorator"] = Json.JsonString { .value = given.name }
-            item["module"] = Json.JsonString { .value = given.module }
+            item["decorator"] = Json.JsonString(given.name)
+            item["module"] = Json.JsonString(given.module)
         }
         items.push(Json.JsonObject { .entries = item })
     }
@@ -228,11 +228,11 @@ paths_json :: fn(paths: ResolvedPath[], label: string) -> Json.JsonValue {
     items: Json.JsonValue[]: []
     for p in paths {
         item :: Map<string, Json.JsonValue> {}
-        item[label] = Json.JsonString { .value = p.declared }
-        item["path"] = Json.JsonString { .value = p.path.to_native() }
-        item["status"] = Json.JsonString { .value = status_of(p) }
+        item[label] = Json.JsonString(p.declared)
+        item["path"] = Json.JsonString(p.path.to_native())
+        item["status"] = Json.JsonString(status_of(p))
         if p.origin != null {
-            item["origin"] = Json.JsonString { .value = p.origin }
+            item["origin"] = Json.JsonString(p.origin)
         }
         items.push(Json.JsonObject { .entries = item })
     }
@@ -352,7 +352,7 @@ test_info_json_carries_the_project_in_the_shape_of_a_manifest :: fn() -> void {
         "kind,root,includePaths,entries,assets,resolved,stages",
     )
     kind :: parsed.entries["kind"]
-    assert(kind is Json.JsonString && kind.value == "driver", "a driven project says so")
+    assert(kind is Json.JsonString && kind == "driver", "a driven project says so")
 }
 
 @test

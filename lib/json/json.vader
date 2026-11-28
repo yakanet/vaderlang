@@ -25,19 +25,23 @@ import "std/numbers"
 
 /// Tagged union covering every JSON shape (`null`, `true`/`false`, numbers,
 /// strings, arrays, objects). Discriminated via `is JsonString` etc. in
-/// `match`. Numbers carry an `f64` ; precision past 2^53 is lost (a known
-/// limitation).
+/// `match`. A string, a number or a boolean is a distinct type over `string`,
+/// `f64` or `bool`, read back by conversion (`string(v)`); an array, an object
+/// and `null` are structs, read through their fields. Numbers carry an `f64` ;
+/// precision past 2^53 is lost (a known limitation).
 export JsonValue :: JsonString | JsonNumber | JsonBool | JsonNull | JsonArray | JsonObject
 
-/// JSON string variant: UTF-8 decoded, escape-resolved.
-export JsonString :: struct { value: string }
+/// JSON string variant: UTF-8 decoded, escape-resolved. `JsonString(s)` makes
+/// one, `string(v)` reads it.
+export JsonString :: string
 
 /// JSON number variant: `f64`. Integer-valued numbers round-trip
-/// through `to_compact_string` for cleaner output.
-export JsonNumber :: struct { value: f64 }
+/// through `to_compact_string` for cleaner output. `JsonNumber(x)` makes one,
+/// `f64(v)` reads it.
+export JsonNumber :: f64
 
-/// JSON `true`/`false`.
-export JsonBool :: struct { value: bool }
+/// JSON `true`/`false`. `JsonBool(b)` makes one, `bool(v)` reads it.
+export JsonBool :: bool
 
 /// JSON `null`. No payload.
 export JsonNull :: struct {}
@@ -134,7 +138,7 @@ parse_value :: fn(p: Parser, depth: i32) -> JsonValue | JsonError {
     c :: peek_byte(p)
     if c == '"' {
         s :: parse_string(p) else return s
-        return JsonString { .value = s }
+        return JsonString(s)
     }
     if c == '{' {
         obj :: parse_object(p, depth) else return obj
@@ -170,10 +174,10 @@ parse_null :: fn(p: Parser) -> JsonNull | JsonError {
 
 parse_bool :: fn(p: Parser) -> JsonBool | JsonError {
     if match_keyword(p, "true") {
-        return JsonBool { .value = true }
+        return JsonBool(true)
     }
     if match_keyword(p, "false") {
-        return JsonBool { .value = false }
+        return JsonBool(false)
     }
     return fail(p, "expected `true` or `false`")
 }
@@ -227,7 +231,7 @@ parse_number :: fn(p: Parser) -> JsonNumber | JsonError {
             // Bind to a typed local so the C emit unboxes the union value
             // (the trailing-match form keeps the box on the stack).
             n: f64: parsed
-            return JsonNumber { .value = n }
+            return JsonNumber(n)
         }
         is ParseError -> { return fail(p, "invalid number") }
     }
@@ -508,14 +512,14 @@ write_value :: fn(sb: StringBuilder, v: JsonValue, indent: i32, depth: i32) -> v
     match v {
         is JsonNull   -> { sb.append("null") }
         is JsonBool   -> {
-            if v.value {
+            if bool(v) {
                 sb.append("true")
             } else {
                 sb.append("false")
             }
         }
-        is JsonNumber -> { write_number(sb, v.value) }
-        is JsonString -> { write_string(sb, v.value, "\"") }
+        is JsonNumber -> { write_number(sb, f64(v)) }
+        is JsonString -> { write_string(sb, string(v), "\"") }
         is JsonArray  -> { write_array(sb, v, indent, depth) }
         is JsonObject -> { write_object(sb, v, indent, depth) }
     }
@@ -578,7 +582,7 @@ write_object :: fn(sb: StringBuilder, o: JsonObject, indent: i32, depth: i32) ->
 /// @param indent  spaces per nesting level; 0, the default, and below write the
 ///                smallest valid encoding.
 /// @example
-///   list :: JsonArray { .items = [JsonNumber { .value = 1.0 }, JsonNull {}] }
+///   list :: JsonArray { .items = [JsonNumber(1.0), JsonNull {}] }
 ///   stringify(list)      // "[1,null]"
 ///   stringify(list, 2)   // "[\n  1,\n  null\n]"
 export stringify :: fn(v: JsonValue, indent: i32 = 0) -> string {
@@ -622,7 +626,7 @@ export member :: fn(value: JsonValue, key: string) -> JsonValue | null {
 export string_member :: fn(value: JsonValue, key: string) -> string | null {
     found :: member(value, key)
     if found is JsonString {
-        return found.value
+        return string(found)
     }
     return null
 }
@@ -635,7 +639,7 @@ export string_member :: fn(value: JsonValue, key: string) -> string | null {
 export number_member :: fn(value: JsonValue, key: string) -> f64 | null {
     found :: member(value, key)
     if found is JsonNumber {
-        return found.value
+        return f64(found)
     }
     return null
 }
@@ -651,7 +655,7 @@ export strings_member :: fn(value: JsonValue, key: string) -> string[] {
     if found is JsonArray {
         for item in found.items {
             if item is JsonString {
-                out.push(item.value)
+                out.push(string(item))
             }
         }
     }
@@ -663,7 +667,7 @@ export strings_member :: fn(value: JsonValue, key: string) -> string[] {
 ///
 /// @param value  the value to read.
 /// @example
-///   strings_of(JsonArray { .items = [JsonString { .value = "a" }] })   // ["a"]
+///   strings_of(JsonArray { .items = [JsonString("a")] })   // ["a"]
 ///   strings_of(JsonArray { .items = [JsonNull {}] })                   // null
 export strings_of :: fn(value: JsonValue) -> string[] | null {
     if value !is JsonArray {
@@ -674,7 +678,7 @@ export strings_of :: fn(value: JsonValue) -> string[] | null {
         if item !is JsonString {
             return null
         }
-        out.push(item.value)
+        out.push(string(item))
     }
     return out
 }
@@ -719,7 +723,7 @@ export member_at :: fn(value: JsonValue, path: string[]) -> JsonValue | null {
 export string_at :: fn(value: JsonValue, path: string[]) -> string | null {
     found :: member_at(value, path)
     if found is JsonString {
-        return found.value
+        return string(found)
     }
     return null
 }
@@ -732,7 +736,7 @@ export string_at :: fn(value: JsonValue, path: string[]) -> string | null {
 export number_at :: fn(value: JsonValue, path: string[]) -> f64 | null {
     found :: member_at(value, path)
     if found is JsonNumber {
-        return found.value
+        return f64(found)
     }
     return null
 }
@@ -776,7 +780,7 @@ import "std/testing"
 expect_string :: fn(src: string, expected: string) -> void {
     parsed :: parse(src)
     if parsed is JsonString {
-        assert_eq(parsed.value, expected)
+        assert_eq(string(parsed), expected)
     } else {
         fail("expected JsonString")
     }
@@ -799,7 +803,7 @@ expect_error :: fn(src: string) -> void {
 expect_number :: fn(src: string, expected: f64) -> void {
     parsed :: parse(src)
     if parsed is JsonNumber {
-        assert_eq(parsed.value, expected)
+        assert_eq(f64(parsed), expected)
     } else {
         fail("expected JsonNumber")
     }
@@ -933,22 +937,22 @@ expect_number :: fn(src: string, expected: f64) -> void {
 }
 
 @test test_stringify_escapes_a_string :: fn() -> void {
-    v :: JsonString { .value = "a\"b\\c\nd\te\r\u{1}" }
+    v :: JsonString("a\"b\\c\nd\te\r\u{1}")
     assert_eq(stringify(v), "\"a\\\"b\\\\c\\nd\\te\\r\\u0001\"")
 }
 
 @test test_display_is_the_smallest_text :: fn() -> void {
-    list: JsonValue: JsonArray { .items = [JsonString { .value = "a" }, JsonNull {}] }
+    list: JsonValue: JsonArray { .items = [JsonString("a"), JsonNull {}] }
     assert_eq("${list}", "[\"a\",null]")
 }
 
 @test test_display_of_a_variant :: fn() -> void {
-    assert_eq("${JsonNumber { .value = 2.0 }}", "2")
+    assert_eq("${JsonNumber(2.0)}", "2")
 }
 
 @test test_stringify_keeps_multibyte_text :: fn() -> void {
-    assert_eq(stringify(JsonString { .value = "é\n你" }), "\"é\\n你\"")
-    assert_eq(stringify(JsonString { .value = "" }), "\"\"")
+    assert_eq(stringify(JsonString("é\n你")), "\"é\\n你\"")
+    assert_eq(stringify(JsonString("")), "\"\"")
 }
 
 @test test_stringify_object_in_insertion_order :: fn() -> void {

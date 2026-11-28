@@ -265,7 +265,7 @@ ast_as_json :: fn(dump: string) -> string {
     lines: JsonValue[]: []
     for line in halves.1.split("\n") {
         if line != "" {
-            lines.push(JsonString { .value = line })
+            lines.push(JsonString(line))
         }
     }
     ast :: nested(halves.0.trim())

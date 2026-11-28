@@ -20,12 +20,12 @@ type 17 scalar u32
 type 18 struct __Tuple_Array_u32_u32_6fc96a7e { _0:16,_1:17 }
 type 19 union 20,21,22,23,24,25,26
 type 20 struct json$JsonArray { items:39 }
-type 21 struct json$JsonBool { value:14 }
+type 21 nominal json$JsonBool bool
 type 22 struct json$JsonError { msg:2,pos:7 }
 type 23 struct json$JsonNull {  }
-type 24 struct json$JsonNumber { value:5 }
+type 24 nominal json$JsonNumber f64
 type 25 struct json$JsonObject { entries:40 }
-type 26 struct json$JsonString { value:2 }
+type 26 nominal json$JsonString string
 type 27 union 20,21,23,24,25,26
 type 28 struct json$Parser { src:2,pos:7 }
 type 29 struct std_string__builder$StringBuilder { parts:44 }
@@ -39,18 +39,15 @@ type 36 union 22,1
 type 37 union 0,2
 type 38 union 3,0
 type 39 array 27
-type 40 struct std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString { ekeys:44,evals:47,index:48,mask:7,grow_at:7,size:7,tombs:7 }
+type 40 struct std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString { ekeys:44,evals:39,index:45,mask:7,grow_at:7,size:7,tombs:7 }
 type 41 union 0,11
 type 42 union 5,43
 type 43 struct std_string$ParseError { msg:2 }
 type 44 array 2
-type 45 struct std_collections$Map__string__Any { ekeys:44,evals:47,index:48,mask:7,grow_at:7,size:7,tombs:7 }
-type 46 ref _
-type 47 array 46
-type 48 array 3
-type 49 array 8
-type 50 array 23
-type 51 array 9
+type 45 array 3
+type 46 array 8
+type 47 array 23
+type 48 array 9
 string 0 ": error: "
 string 1 ": "
 string 2 "null"
@@ -136,23 +133,36 @@ import 4 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe he
 impl 16 std_core$Mul
 impl 16 std_core$Div
 impl 29 std_core$Display
-impl 45 std_core$IndexSet
+impl 40 std_core$IndexSet
 impl 6 std_core$ByteAccess
 impl 20 std_core$Display
 impl 21 std_core$Display
+impl 21 std_core$Equals
 impl 22 std_core$Error
 impl 23 std_core$Display
 impl 24 std_core$Display
+impl 24 std_core$FloatBits
+impl 24 std_core$Equals
+impl 24 std_core$Add
+impl 24 std_core$Sub
+impl 24 std_core$Mul
+impl 24 std_core$Div
+impl 24 std_core$Zero
+impl 24 std_core$One
 impl 25 std_core$Display
 impl 26 std_core$Display
+impl 26 std_core$Equals
+impl 26 std_core$Hash
+impl 26 std_core$Comparable
+impl 26 std_core$Add
+impl 26 std_core$Mul
+impl 26 std_core$Index
+impl 26 std_core$Into
+impl 26 std_core$Contains
 impl 40 std_core$Index
-impl 40 std_core$IndexSet
 impl 40 std_core$Contains
 impl 40 std_core$Into
 impl 43 std_core$Error
-impl 45 std_core$Index
-impl 45 std_core$Contains
-impl 45 std_core$Into
 export main 1
 
 fn 0 snippet$show (string,string) -> void
@@ -1748,11 +1758,11 @@ fn 15 std_core$pf_product (i32,u64) -> (u64,u64)
   i32.checked_mul
   i32.to_i64
   local.set 3   ; idx
-  data.const 0 49   ; pool[0] u64[]
+  data.const 0 46   ; pool[0] u64[]
   local.get 3   ; idx
   load_slot_i64
   local.set 4   ; power_hi
-  data.const 0 49   ; pool[0] u64[]
+  data.const 0 46   ; pool[0] u64[]
   local.set 5   ; $data_const_11
   local.get 3   ; idx
   i64.const 1
@@ -3933,11 +3943,11 @@ fn 42 std_core$power_of_ten (i32) -> (u64,u64)
   local.get 1   ; $cast_4
   i64.checked_mul
   local.set 1   ; $cast_4
-  data.const 0 49   ; pool[0] u64[]
+  data.const 0 46   ; pool[0] u64[]
   local.get 1   ; $cast_4
   load_slot_i64
   local.set 2   ; high
-  data.const 0 49   ; pool[0] u64[]
+  data.const 0 46   ; pool[0] u64[]
   local.set 3   ; $data_const_10
   local.get 1   ; $cast_4
   i64.const 1
@@ -4655,7 +4665,7 @@ fn 61 json$parse_value (ref,i32) -> any
     end $L3
     local.get 3   ; __fallback_0
     ref.cast 2   ; string
-    struct.new 26   ; json$JsonString
+    retag 26   ; json$JsonString
     return
   end $L2
   local.get 2   ; c
@@ -4724,7 +4734,8 @@ fn 61 json$parse_value (ref,i32) -> any
       return
     end $L10
     local.get 3   ; __fallback_0
-    ref.cast 21   ; json$JsonBool
+    ref.cast 14   ; bool
+    retag 21   ; json$JsonBool
     return
   end $L9
   local.get 2   ; c
@@ -4777,7 +4788,8 @@ fn 61 json$parse_value (ref,i32) -> any
     return
   end $L15
   local.get 3   ; __fallback_0
-  ref.cast 24   ; json$JsonNumber
+  ref.cast 5   ; f64
+  retag 24   ; json$JsonNumber
   return
 end
 
@@ -4830,8 +4842,8 @@ fn 64 json$fail (ref,string) -> ref
 end
 
 fn 65 json$write_value (ref,any,i32,i32) -> void
-  local $field_13 f64
-  local $field_16 string
+  local $cast_13 f64
+  local $cast_16 string
   local $cast_19 ref
   local.get 1   ; arg 1
   type_check 23   ; json$JsonNull
@@ -4845,8 +4857,6 @@ fn 65 json$write_value (ref,any,i32,i32) -> void
   type_check 21   ; json$JsonBool
   if $L1 void
     local.get 1   ; arg 1
-    ref.cast 21   ; json$JsonBool
-    struct.get 21 0   ; json$JsonBool.value
     ref.cast 14   ; bool
     if $L2 void
       local.get 0   ; arg 0
@@ -4862,24 +4872,20 @@ fn 65 json$write_value (ref,any,i32,i32) -> void
     type_check 24   ; json$JsonNumber
     if $L3 void
       local.get 1   ; arg 1
-      ref.cast 24   ; json$JsonNumber
-      struct.get 24 0   ; json$JsonNumber.value
       ref.cast 5   ; f64
-      local.set 4   ; $field_13
+      local.set 4   ; $cast_13
       local.get 0   ; arg 0
-      local.get 4   ; $field_13
+      local.get 4   ; $cast_13
       call 77   ; json$write_number
     else
       local.get 1   ; arg 1
       type_check 26   ; json$JsonString
       if $L4 void
         local.get 1   ; arg 1
-        ref.cast 26   ; json$JsonString
-        struct.get 26 0   ; json$JsonString.value
         ref.cast 2   ; string
-        local.set 5   ; $field_16
+        local.set 5   ; $cast_16
         local.get 0   ; arg 0
-        local.get 5   ; $field_16
+        local.get 5   ; $cast_16
         string.const 40   ; "\""
         call 76   ; json$write_string
       else
@@ -5063,9 +5069,9 @@ fn 68 json$parse_object (ref,i32) -> any
   end $L0
   array.new 44 0   ; string[]
   local.set 4   ; $arr_10
-  array.new 47 0   ; ref[]
+  array.new 39 0   ; union[]
   local.set 5   ; $arr_11
-  array.new 48 0   ; i32[]
+  array.new 45 0   ; i32[]
   local.set 6   ; $arr_12
   local.get 4   ; $arr_10
   local.get 5   ; $arr_11
@@ -5074,7 +5080,7 @@ fn 68 json$parse_object (ref,i32) -> any
   i64.const 0
   i64.const 0
   i64.const 0
-  struct.new 45   ; std_collections$Map__string__Any
+  struct.new 40   ; std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString
   local.set 4   ; $arr_10
   local.get 0   ; arg 0
   call 62   ; json$skip_ws
@@ -5150,7 +5156,7 @@ fn 68 json$parse_object (ref,i32) -> any
       local.get 4   ; $arr_10
       local.get 7   ; key
       local.get 10   ; value
-      call 102   ; std_collections$Map$std_core$IndexSet$set_at__string__Any
+      call 102   ; std_collections$Map$std_core$IndexSet$set_at__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString
       local.get 0   ; arg 0
       call 62   ; json$skip_ws
       local.get 0   ; arg 0
@@ -5310,7 +5316,7 @@ fn 70 json$parse_bool (ref) -> any
   call 80   ; json$match_keyword
   if $L0 void
     bool.const true
-    struct.new 21   ; json$JsonBool
+    retag 21   ; json$JsonBool
     return
   end $L0
   local.get 0   ; arg 0
@@ -5324,7 +5330,7 @@ fn 70 json$parse_bool (ref) -> any
     return
   end $L1
   bool.const false
-  struct.new 21   ; json$JsonBool
+  retag 21   ; json$JsonBool
   return
 end
 
@@ -5339,9 +5345,9 @@ fn 71 json$parse_null (ref) -> any
     call 64   ; json$fail
     return
   end $L0
-  data.const 1 50   ; pool[1] json$JsonNull[]
+  data.const 1 47   ; pool[1] json$JsonNull[]
   i64.const 0
-  array.get 50 safe   ; json$JsonNull[]
+  array.get 47 safe   ; json$JsonNull[]
   return
 end
 
@@ -5589,7 +5595,7 @@ fn 72 json$parse_number (ref) -> any
   if $L30 void
     local.get 7   ; parsed
     ref.cast 5   ; f64
-    struct.new 24   ; json$JsonNumber
+    retag 24   ; json$JsonNumber
     return
   end $L30
   local.get 7   ; parsed
@@ -5631,7 +5637,7 @@ fn 74 json$write_object (ref,ref,i32,i32) -> void
   local $add_checked_33 i32
   local $add_checked_39 i32
   local.field 1 25 0   ; arg 1 json$JsonObject.entries
-  call 108   ; std_collections$len__string__Any
+  call 108   ; std_collections$len__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString
   i64.const 0
   i64.eq
   if $L0 void
@@ -7093,11 +7099,11 @@ fn 101 std_string__builder$byte_len (ref) -> i64
   return
 end
 
-fn 102 std_collections$Map$std_core$IndexSet$set_at__string__Any (ref,string,any) -> void
+fn 102 std_collections$Map$std_core$IndexSet$set_at__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString (ref,string,any) -> void
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 2   ; arg 2
-  call 107   ; std_collections$put__string__Any
+  call 107   ; std_collections$put__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString
   drop
   return
 end
@@ -7130,7 +7136,7 @@ fn 104 std_collections$next_slot (i64,u64,i64) -> i64
   return
 end
 
-fn 105 std_collections$rehash__string__Any (ref,i64) -> void
+fn 105 std_collections$rehash__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString (ref,i64) -> void
   local if_res i64
   local fresh ref
   local e i64
@@ -7149,7 +7155,7 @@ fn 105 std_collections$rehash__string__Any (ref,i64) -> void
     local.set 2   ; if_res
   end $L0
   local.get 2   ; if_res
-  array.reserve 48   ; i32[]
+  array.reserve 45   ; i32[]
   local.set 3   ; fresh
   i64.const 0
   local.set 2   ; if_res
@@ -7174,7 +7180,7 @@ fn 105 std_collections$rehash__string__Any (ref,i64) -> void
   local.set 2   ; if_res
   i64.const 0
   local.set 4   ; e
-  local.field 0 45 5   ; arg 0 std_collections$Map__string__Any.size
+  local.field 0 40 5   ; arg 0 std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.size
   ref.cast 7   ; i64
   local.set 5   ; __for_hi_1
   loop $L3 void
@@ -7182,7 +7188,7 @@ fn 105 std_collections$rehash__string__Any (ref,i64) -> void
     local.get 5   ; __for_hi_1
     i64.lt
     if $L4 void
-      local.field 0 45 0   ; arg 0 std_collections$Map__string__Any.ekeys
+      local.field 0 40 0   ; arg 0 std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.ekeys
       local.get 4   ; e
       array.get 44   ; string[]
       ref.cast 2   ; string
@@ -7228,10 +7234,10 @@ fn 105 std_collections$rehash__string__Any (ref,i64) -> void
   end $L3
   local.get 0   ; arg 0
   local.get 3   ; fresh
-  struct.set 45 2   ; std_collections$Map__string__Any.index
+  struct.set 40 2   ; std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.index
   local.get 0   ; arg 0
   local.get 2   ; if_res
-  struct.set 45 3   ; std_collections$Map__string__Any.mask
+  struct.set 40 3   ; std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.mask
   local.get 1   ; arg 1
   i64.const 4
   i64.div
@@ -7240,21 +7246,21 @@ fn 105 std_collections$rehash__string__Any (ref,i64) -> void
   local.set 2   ; if_res
   local.get 0   ; arg 0
   local.get 2   ; if_res
-  struct.set 45 4   ; std_collections$Map__string__Any.grow_at
+  struct.set 40 4   ; std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.grow_at
   local.get 0   ; arg 0
   i64.const 0
-  struct.set 45 6   ; std_collections$Map__string__Any.tombs
+  struct.set 40 6   ; std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.tombs
   return
 end
 
-fn 106 std_collections$grow_index__string__Any (ref) -> void
+fn 106 std_collections$grow_index__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString (ref) -> void
   local new_count i64
   local $mul_checked_5 i64
   local $mul_checked_7 i64
   i64.const 16
   local.set 1   ; new_count
   loop $L0 void
-    local.field 0 45 5   ; arg 0 std_collections$Map__string__Any.size
+    local.field 0 40 5   ; arg 0 std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.size
     ref.cast 7   ; i64
     i64.const 4
     i64.checked_mul
@@ -7276,11 +7282,11 @@ fn 106 std_collections$grow_index__string__Any (ref) -> void
   end $L0
   local.get 0   ; arg 0
   local.get 1   ; new_count
-  call 105   ; std_collections$rehash__string__Any
+  call 105   ; std_collections$rehash__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString
   return
 end
 
-fn 107 std_collections$put__string__Any (ref,string,any) -> bool
+fn 107 std_collections$put__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString (ref,string,any) -> bool
   local first_tomb i64
   local empty i64
   local perturb u64
@@ -7293,7 +7299,7 @@ fn 107 std_collections$put__string__Any (ref,string,any) -> bool
   local.set 3   ; first_tomb
   i64.const -1
   local.set 4   ; empty
-  local.field 0 45 2   ; arg 0 std_collections$Map__string__Any.index
+  local.field 0 40 2   ; arg 0 std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.index
   array.len
   i64.const 0
   i64.gt
@@ -7301,7 +7307,7 @@ fn 107 std_collections$put__string__Any (ref,string,any) -> bool
     local.get 1   ; arg 1
     string.hash
     local.set 5   ; perturb
-    local.field 0 45 3   ; arg 0 std_collections$Map__string__Any.mask
+    local.field 0 40 3   ; arg 0 std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.mask
     ref.cast 7   ; i64
     local.set 6   ; $field_13
     local.get 5   ; perturb
@@ -7309,7 +7315,7 @@ fn 107 std_collections$put__string__Any (ref,string,any) -> bool
     call 103   ; std_collections$first_slot
     local.set 6   ; $field_13
     loop $L1 void
-      local.field 0 45 2   ; arg 0 std_collections$Map__string__Any.index
+      local.field 0 40 2   ; arg 0 std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.index
       local.get 6   ; $field_13
       load_slot_i32
       local.tee 7   ; slot
@@ -7334,17 +7340,17 @@ fn 107 std_collections$put__string__Any (ref,string,any) -> bool
           i64.const 1
           i64.checked_sub
           local.set 8   ; ei
-          local.field 0 45 0   ; arg 0 std_collections$Map__string__Any.ekeys
+          local.field 0 40 0   ; arg 0 std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.ekeys
           local.get 8   ; ei
           array.get 44   ; string[]
           ref.cast 2   ; string
           local.get 1   ; arg 1
           string.eq
           if $L5 void
-            local.field 0 45 1   ; arg 0 std_collections$Map__string__Any.evals
+            local.field 0 40 1   ; arg 0 std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.evals
             local.get 8   ; ei
             local.get 2   ; arg 2
-            array.set 47   ; ref[]
+            array.set 39   ; union[]
             return.lit bool.const false
           end $L5
         end $L3
@@ -7352,7 +7358,7 @@ fn 107 std_collections$put__string__Any (ref,string,any) -> bool
         i64.const 5
         u64.shr
         local.set 5   ; perturb
-        local.field 0 45 3   ; arg 0 std_collections$Map__string__Any.mask
+        local.field 0 40 3   ; arg 0 std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.mask
         ref.cast 7   ; i64
         local.set 9   ; $field_36
         local.get 6   ; $field_13
@@ -7366,31 +7372,31 @@ fn 107 std_collections$put__string__Any (ref,string,any) -> bool
     local.get 6   ; $field_13
     local.set 4   ; empty
   end $L0
-  local.field 0 45 5   ; arg 0 std_collections$Map__string__Any.size
+  local.field 0 40 5   ; arg 0 std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.size
   ref.cast 7   ; i64
   local.set 6   ; $field_13
-  local.field 0 45 0   ; arg 0 std_collections$Map__string__Any.ekeys
+  local.field 0 40 0   ; arg 0 std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.ekeys
   array.len
   local.set 8   ; ei
   local.get 6   ; $field_13
   local.get 8   ; ei
   i64.lt
   if $L6 void
-    local.field 0 45 0   ; arg 0 std_collections$Map__string__Any.ekeys
+    local.field 0 40 0   ; arg 0 std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.ekeys
     local.get 6   ; $field_13
     local.get 1   ; arg 1
     array.set 44   ; string[]
-    local.field 0 45 1   ; arg 0 std_collections$Map__string__Any.evals
+    local.field 0 40 1   ; arg 0 std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.evals
     local.get 6   ; $field_13
     local.get 2   ; arg 2
-    array.set 47   ; ref[]
+    array.set 39   ; union[]
   else
-    local.field 0 45 0   ; arg 0 std_collections$Map__string__Any.ekeys
+    local.field 0 40 0   ; arg 0 std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.ekeys
     local.get 1   ; arg 1
     array.push 2   ; string
-    local.field 0 45 1   ; arg 0 std_collections$Map__string__Any.evals
+    local.field 0 40 1   ; arg 0 std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.evals
     local.get 2   ; arg 2
-    array.push 46   ; ref
+    array.push 27   ; union
   end $L6
   local.get 6   ; $field_13
   i64.const 1
@@ -7398,15 +7404,15 @@ fn 107 std_collections$put__string__Any (ref,string,any) -> bool
   local.set 8   ; ei
   local.get 0   ; arg 0
   local.get 8   ; ei
-  struct.set 45 5   ; std_collections$Map__string__Any.size
-  local.field 0 45 6   ; arg 0 std_collections$Map__string__Any.tombs
+  struct.set 40 5   ; std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.size
+  local.field 0 40 6   ; arg 0 std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.tombs
   ref.cast 7   ; i64
   local.set 8   ; ei
   local.get 6   ; $field_13
   local.get 8   ; ei
   i64.checked_add
   local.set 8   ; ei
-  local.field 0 45 4   ; arg 0 std_collections$Map__string__Any.grow_at
+  local.field 0 40 4   ; arg 0 std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.grow_at
   ref.cast 7   ; i64
   local.set 9   ; $field_36
   local.get 8   ; ei
@@ -7414,22 +7420,22 @@ fn 107 std_collections$put__string__Any (ref,string,any) -> bool
   i64.ge
   if $L7 void
     local.get 0   ; arg 0
-    call 106   ; std_collections$grow_index__string__Any
+    call 106   ; std_collections$grow_index__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString
     return.lit bool.const true
   end $L7
   local.get 3   ; first_tomb
   i64.const 0
   i64.ge
   if $L8 void
-    local.field 0 45 6   ; arg 0 std_collections$Map__string__Any.tombs
+    local.field 0 40 6   ; arg 0 std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.tombs
     ref.cast 7   ; i64
     i64.const 1
     i64.checked_sub
     local.set 8   ; ei
     local.get 0   ; arg 0
     local.get 8   ; ei
-    struct.set 45 6   ; std_collections$Map__string__Any.tombs
-    local.field 0 45 2   ; arg 0 std_collections$Map__string__Any.index
+    struct.set 40 6   ; std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.tombs
+    local.field 0 40 2   ; arg 0 std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.index
     local.set 10   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -7441,7 +7447,7 @@ fn 107 std_collections$put__string__Any (ref,string,any) -> bool
     local.get 7   ; slot
     store_slot_i32
   else
-    local.field 0 45 2   ; arg 0 std_collections$Map__string__Any.index
+    local.field 0 40 2   ; arg 0 std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.index
     local.set 10   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -7456,8 +7462,8 @@ fn 107 std_collections$put__string__Any (ref,string,any) -> bool
   return.lit bool.const true
 end
 
-fn 108 std_collections$len__string__Any (ref) -> i64
-  local.field 0 45 5   ; arg 0 std_collections$Map__string__Any.size
+fn 108 std_collections$len__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString (ref) -> i64
+  local.field 0 40 5   ; arg 0 std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString.size
   ref.cast 7   ; i64
   return
 end
@@ -7535,7 +7541,7 @@ fn 111 std_numbers$digits_in_base (u64,u64,bool) -> string
   if $L0 void
     return.lit string.const 74   ; "0"
   end $L0
-  array.new 51 0   ; char[]
+  array.new 48 0   ; char[]
   local.set 3   ; reversed
   local.get 0   ; arg 0
   local.set 4   ; x

@@ -4,8 +4,8 @@ module "app"
 // The body `json` gives `Address.to_json_value@8`: the function around it only holds it.
 late_body :: fn() -> void {
     entries :: Map<string, DerivedJson.JsonValue> {}
-    entries["city"] = DerivedJson.JsonString { .value = self.city }
-    entries["postal_code"] = DerivedJson.JsonNumber { .value = f64(self.zip) }
+    entries["city"] = DerivedJson.JsonString(self.city)
+    entries["postal_code"] = DerivedJson.JsonNumber(f64(self.zip))
     return DerivedJson.JsonObject { .entries = entries }
 }
 --- json/app.bodies/Person.to_json_value@13.vader
@@ -14,13 +14,13 @@ module "app"
 // The body `json` gives `Person.to_json_value@13`: the function around it only holds it.
 late_body :: fn() -> void {
     entries :: Map<string, DerivedJson.JsonValue> {}
-    entries["full_name"] = DerivedJson.JsonString { .value = self.name }
-    entries["age"] = DerivedJson.JsonNumber { .value = f64(self.age) }
-    entries["active"] = DerivedJson.JsonBool { .value = self.active }
+    entries["full_name"] = DerivedJson.JsonString(self.name)
+    entries["age"] = DerivedJson.JsonNumber(f64(self.age))
+    entries["active"] = DerivedJson.JsonBool(self.active)
     entries["home"] = DerivedJson.ToJson.to_json_value(self.home)
     items_tags: DerivedJson.JsonValue[]: []
     for element in self.tags {
-        items_tags.push(DerivedJson.JsonString { .value = element })
+        items_tags.push(DerivedJson.JsonString(element))
     }
     entries["tags"] = DerivedJson.JsonArray { .items = items_tags }
     return DerivedJson.JsonObject { .entries = entries }
@@ -46,8 +46,8 @@ module "geo"
 // The body `json` gives `Point.to_json_value@8`: the function around it only holds it.
 late_body :: fn() -> void {
     entries :: Map<string, DerivedJson.JsonValue> {}
-    entries["lat"] = DerivedJson.JsonNumber { .value = f64(self.lat) }
-    entries["lon"] = DerivedJson.JsonNumber { .value = f64(self.lon) }
+    entries["lat"] = DerivedJson.JsonNumber(f64(self.lat))
+    entries["lon"] = DerivedJson.JsonNumber(f64(self.lon))
     return DerivedJson.JsonObject { .entries = entries }
 }
 --- json/geo.vader

@@ -30,7 +30,7 @@ export frame :: fn(message: string) -> string =
 /// a path, a URI or the text of a document.
 ///
 /// @param text  the value.
-export quoted :: fn(text: string) -> string = stringify(JsonString { .value = text })
+export quoted :: fn(text: string) -> string = JsonString(text).stringify()
 
 /// The `file` URI of `path`, as the server spells it.
 ///

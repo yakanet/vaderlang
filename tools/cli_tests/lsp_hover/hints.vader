@@ -41,7 +41,7 @@ starting_with :: fn(hints: JsonValue[], prefix: string) -> JsonValue[] =
 flag :: fn(hint: JsonValue, key: string) -> bool {
     value :: member(hint, key) else JsonNull {}
     if value is JsonBool {
-        return value.value
+        return bool(value)
     }
     return false
 }

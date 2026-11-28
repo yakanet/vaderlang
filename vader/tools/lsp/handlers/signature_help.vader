@@ -58,8 +58,8 @@ export handle_signature_help :: fn(state: ServerState, params: JsonValue) -> Jso
 signature_help_of :: fn(sig: JsonValue, active: i64) -> JsonValue {
     obj :: Map<string, JsonValue> {}
     obj["signatures"]      = JsonArray { .items = [sig] }
-    obj["activeSignature"] = JsonNumber { .value = 0.0 }
-    obj["activeParameter"] = JsonNumber { .value = f64(active) }
+    obj["activeSignature"] = JsonNumber(0.0)
+    obj["activeParameter"] = JsonNumber(f64(active))
     return JsonObject { .entries = obj }
 }
 
@@ -80,11 +80,11 @@ decorator_signature :: fn(
         label :: format_field_head(source, info.decl).text
         labels.push(label)
         param :: Map<string, JsonValue> {}
-        param["label"] = JsonString { .value = label }
+        param["label"] = JsonString(label)
         params.push(JsonObject { .entries = param })
     }
     signature :: Map<string, JsonValue> {}
-    signature["label"] = JsonString { .value = "@${sym.name}(${labels.join(", ")})" }
+    signature["label"] = JsonString("@${sym.name}(${labels.join(", ")})")
     signature["parameters"] = JsonArray { .items = params }
     return signature_help_of(JsonObject { .entries = signature }, active_field(fields, args))
 }
@@ -103,11 +103,11 @@ build_signature :: fn(call: AST.CallExpr, typed: TypedProgram) -> JsonValue | nu
     for p in fn_decl.params {
         p_label :: render_param_label(p)
         p_obj :: Map<string, JsonValue> {}
-        p_obj["label"] = JsonString { .value = p_label }
+        p_obj["label"] = JsonString(p_label)
         params.push(JsonObject { .entries = p_obj })
     }
     obj :: Map<string, JsonValue> {}
-    obj["label"]      = JsonString { .value = label }
+    obj["label"]      = JsonString(label)
     obj["parameters"] = JsonArray { .items = params }
     return JsonObject { .entries = obj }
 }

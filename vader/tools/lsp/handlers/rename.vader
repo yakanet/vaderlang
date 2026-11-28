@@ -158,7 +158,7 @@ span_text :: fn(state: ServerState, sources: Map<string, string>, sp: Span) -> s
 rename_new_name :: fn(params: JsonValue) -> string {
     if params is JsonObject {
         v :: params.entries["newName"]
-        if v is JsonString { return v.value }
+        if v is JsonString { return string(v) }
     }
     return ""
 }
@@ -211,7 +211,7 @@ test_sites_to_rename_filters_by_text :: fn() -> void {
 @test
 test_rename_new_name_reads_param :: fn() -> void {
     inner :: Map<string, JsonValue> {}
-    inner["newName"] = JsonString { .value = "renamed" }
+    inner["newName"] = JsonString("renamed")
     params: JsonValue: JsonObject { .entries = inner }
     assert_eq(rename_new_name(params), "renamed")
     assert_eq(rename_new_name(JsonNull {}), "")

@@ -83,8 +83,8 @@ export line_start_offset :: fn(source: string, pos: i64) -> i64 {
 /// `{ line, character }`: a single LSP `Position`.
 export position_json :: fn(line: i32, character: i32) -> JsonValue {
     obj :: Map<string, JsonValue> {}
-    obj["line"]      = JsonNumber { .value = f64(line) }
-    obj["character"] = JsonNumber { .value = f64(character) }
+    obj["line"]      = JsonNumber(f64(line))
+    obj["character"] = JsonNumber(f64(character))
     return JsonObject { .entries = obj }
 }
 
@@ -103,14 +103,14 @@ export range_json :: fn(r: SpanRange) -> JsonValue {
 export edit_json :: fn(range: SpanRange, text: string) -> JsonValue {
     obj :: Map<string, JsonValue> {}
     obj["range"]   = range_json(range)
-    obj["newText"] = JsonString { .value = text }
+    obj["newText"] = JsonString(text)
     return JsonObject { .entries = obj }
 }
 
 /// `{ uri, range }`: an LSP `Location`.
 export location_json :: fn(uri: string, range: SpanRange) -> JsonValue {
     obj :: Map<string, JsonValue> {}
-    obj["uri"]   = JsonString { .value = uri }
+    obj["uri"]   = JsonString(uri)
     obj["range"] = range_json(range)
     return JsonObject { .entries = obj }
 }
@@ -149,7 +149,7 @@ location_link_json :: fn(
     if origin != null {
         obj["originSelectionRange"] = range_json(origin)
     }
-    obj["targetUri"]            = JsonString { .value = uri }
+    obj["targetUri"]            = JsonString(uri)
     obj["targetRange"]          = range_json(full)
     obj["targetSelectionRange"] = range_json(selection)
     return JsonObject { .entries = obj }

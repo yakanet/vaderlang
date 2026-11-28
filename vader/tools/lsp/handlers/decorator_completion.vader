@@ -103,8 +103,8 @@ decorator_item :: fn(typed: TypedProgram, sym: Symbol, slot: DecoratorSlot) -> J
     required :: declaration.fields.filter((f) -> f.default == null).collect()
     if required.len() > 0 {
         placeholders :: (0..<required.len()).map((i) -> "\${${i + 1}:${required[i].name}}").collect()
-        item.entries["insertText"] = JsonString { .value = "${sym.name}(${placeholders.join(", ")})" }
-        item.entries["insertTextFormat"] = JsonNumber { .value = 2.0 }
+        item.entries["insertText"] = JsonString("${sym.name}(${placeholders.join(", ")})")
+        item.entries["insertTextFormat"] = JsonNumber(2.0)
     }
     return item
 }
@@ -204,7 +204,7 @@ decorator_argument_items :: fn(state: ServerState, uri: string, idx: DocIndex, o
 // The item that writes the argument `name = `.
 named_argument_item :: fn(name: string, detail: string) -> JsonValue {
     item :: completion_item(name, .Field, detail)
-    item.entries["insertText"] = JsonString { .value = "${name} = " }
+    item.entries["insertText"] = JsonString("${name} = ")
     return ranked(item, .Field)
 }
 

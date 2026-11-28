@@ -48,6 +48,12 @@
 
 ## lowered in dependencies
   json
+    fn json$JsonBool$Equals$equals
+    fn json$JsonBool$Equals$equals$guard
+    fn json$JsonNumber$Equals$equals
+    fn json$JsonNumber$Equals$equals$guard
+    fn json$JsonString$Equals$equals
+    fn json$JsonString$Equals$equals$guard
     fn json.advance  // json$advance
     fn json.at_end  // json$at_end
     fn json.decode_unicode_escape  // json$decode_unicode_escape
@@ -75,12 +81,9 @@
     fn json.write_string  // json$write_string
     fn json.write_value  // json$write_value
     struct json.JsonArray  // json$JsonArray
-    struct json.JsonBool  // json$JsonBool
     struct json.JsonError  // json$JsonError
     struct json.JsonNull  // json$JsonNull
-    struct json.JsonNumber  // json$JsonNumber
     struct json.JsonObject  // json$JsonObject
-    struct json.JsonString  // json$JsonString
     struct json.Parser  // json$Parser
   std/ascii
     fn std.ascii.hex_value  // std_ascii$hex_value
@@ -88,20 +91,19 @@
     fn std.char.is_digit  // std_char$is_digit
     fn std.char.is_white_char  // std_char$is_white_char
   std/collections
-    fn std.collections.Map<string, Any>.at  // std_collections$Map$std_core$Index$at__string__Any
-    fn std.collections.Map<string, Any>.contains  // std_collections$Map$std_core$Contains$contains__string__Any
-    fn std.collections.Map<string, Any>.into  // std_collections$Map$std_core$Into$into__string__Any
-    fn std.collections.Map<string, Any>.set_at  // std_collections$Map$std_core$IndexSet$set_at__string__Any
-    fn std.collections.contains_key<string, Any>  // std_collections$contains_key__string__Any
+    fn std.collections.Map<string, JsonArray | JsonBool | JsonNull | JsonNumber | JsonObject | JsonString>.at  // std_collections$Map$std_core$Index$at__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString
+    fn std.collections.Map<string, JsonArray | JsonBool | JsonNull | JsonNumber | JsonObject | JsonString>.contains  // std_collections$Map$std_core$Contains$contains__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString
+    fn std.collections.Map<string, JsonArray | JsonBool | JsonNull | JsonNumber | JsonObject | JsonString>.into  // std_collections$Map$std_core$Into$into__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString
+    fn std.collections.Map<string, JsonArray | JsonBool | JsonNull | JsonNumber | JsonObject | JsonString>.set_at  // std_collections$Map$std_core$IndexSet$set_at__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString
+    fn std.collections.contains_key<string, JsonArray | JsonBool | JsonNull | JsonNumber | JsonObject | JsonString>  // std_collections$contains_key__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString
     fn std.collections.first_slot  // std_collections$first_slot
-    fn std.collections.get<string, Any>  // std_collections$get__string__Any
-    fn std.collections.grow_index<string, Any>  // std_collections$grow_index__string__Any
-    fn std.collections.len<string, JsonArray | JsonBool | JsonNull | JsonNumber | JsonObject | JsonString>  // std_collections$len__string__Any
+    fn std.collections.get<string, JsonArray | JsonBool | JsonNull | JsonNumber | JsonObject | JsonString>  // std_collections$get__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString
+    fn std.collections.grow_index<string, JsonArray | JsonBool | JsonNull | JsonNumber | JsonObject | JsonString>  // std_collections$grow_index__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString
+    fn std.collections.len<string, JsonArray | JsonBool | JsonNull | JsonNumber | JsonObject | JsonString>  // std_collections$len__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString
     fn std.collections.next_slot  // std_collections$next_slot
-    fn std.collections.put<string, Any>  // std_collections$put__string__Any
-    fn std.collections.rehash<string, Any>  // std_collections$rehash__string__Any
+    fn std.collections.put<string, JsonArray | JsonBool | JsonNull | JsonNumber | JsonObject | JsonString>  // std_collections$put__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString
+    fn std.collections.rehash<string, JsonArray | JsonBool | JsonNull | JsonNumber | JsonObject | JsonString>  // std_collections$rehash__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString
     fn std_collections$__gen_state_std_collections_0$Iterator$next
-    struct std.collections.Map<string, Any>  // std_collections$Map__string__Any
     struct std.collections.Map<string, JsonArray | JsonBool | JsonNull | JsonNumber | JsonObject | JsonString>  // std_collections$Map__string__json_JsonArray___json_JsonBool___json_JsonNull___json_JsonNumber___json_JsonObject___json_JsonString
     struct std_collections$__gen_state_std_collections_0
   std/console

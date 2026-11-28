@@ -69,8 +69,8 @@ code_action_json :: fn(r: ActionResult, uri: string, li: LineIndex) -> JsonValue
     workspace_edit["changes"] = JsonObject { .entries = changes }
 
     obj :: Map<string, JsonValue> {}
-    obj["title"] = JsonString { .value = r.title }
-    obj["kind"]  = JsonString { .value = r.kind }
+    obj["title"] = JsonString(r.title)
+    obj["kind"]  = JsonString(r.kind)
     obj["edit"]  = JsonObject { .entries = workspace_edit }
     return JsonObject { .entries = obj }
 }

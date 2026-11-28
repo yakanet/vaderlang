@@ -42,17 +42,17 @@ export handle_formatting :: fn(state: ServerState, params: JsonValue) -> JsonVal
 // the canonical "replace everything" range.
 full_doc_edit_json :: fn(src: string, formatted: string) -> JsonValue {
     start :: Map<string, JsonValue> {}
-    start["line"]      = JsonNumber { .value = 0.0 }
-    start["character"] = JsonNumber { .value = 0.0 }
+    start["line"]      = JsonNumber(0.0)
+    start["character"] = JsonNumber(0.0)
     end :: Map<string, JsonValue> {}
-    end["line"]        = JsonNumber { .value = f64(count_lines(src)) }
-    end["character"]   = JsonNumber { .value = 0.0 }
+    end["line"]        = JsonNumber(f64(count_lines(src)))
+    end["character"]   = JsonNumber(0.0)
     range :: Map<string, JsonValue> {}
     range["start"] = JsonObject { .entries = start }
     range["end"]   = JsonObject { .entries = end }
     obj :: Map<string, JsonValue> {}
     obj["range"]   = JsonObject { .entries = range }
-    obj["newText"] = JsonString { .value = formatted }
+    obj["newText"] = JsonString(formatted)
     return JsonObject { .entries = obj }
 }
 

@@ -120,8 +120,8 @@ outline_json :: fn(idx: DocIndex) -> JsonValue {
 // the editor reveals + selects on pick).
 symbol_json :: fn(e: DeclEntry, li: LineIndex, children: JsonValue[]) -> JsonValue {
     obj :: Map<string, JsonValue> {}
-    obj["name"]           = JsonString { .value = e.name }
-    obj["kind"]           = JsonNumber { .value = f64(symbol_kind(e.kind, e.owner)) }
+    obj["name"]           = JsonString(e.name)
+    obj["kind"]           = JsonNumber(f64(symbol_kind(e.kind, e.owner)))
     obj["range"]          = range_json(e.full_span.span_to_range_json(li))
     // The LSP requires `selectionRange ⊆ range`. A malformed `name_span` (a
     // synthetic decl whose name span sits outside its full span) would otherwise
@@ -133,7 +133,7 @@ symbol_json :: fn(e: DeclEntry, li: LineIndex, children: JsonValue[]) -> JsonVal
         obj["children"] = JsonArray { .items = children }
     }
     if e.owner.byte_len() > 0 {
-        obj["detail"] = JsonString { .value = e.owner }
+        obj["detail"] = JsonString(e.owner)
     }
     return JsonObject { .entries = obj }
 }

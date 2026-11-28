@@ -59,7 +59,7 @@ export is_json_null :: fn(v: JsonValue) -> bool = v is JsonNull
 /// notifications shouldn't get responses).
 export encode_response :: fn(id: JsonValue, result: JsonValue) -> string {
     obj :: Map<string, JsonValue> {}
-    obj["jsonrpc"] = JsonString { .value = "2.0" }
+    obj["jsonrpc"] = JsonString("2.0")
     obj["id"]      = id
     obj["result"]  = result
     return stringify(JsonObject { .entries = obj })
@@ -77,11 +77,11 @@ export encode_response_text :: fn(id: JsonValue, result: string) -> string =
 /// `code` is the JSON-RPC standard code (cf. SPEC §JSON-RPC error codes).
 export encode_error :: fn(id: JsonValue, code: i32, message: string) -> string {
     err_obj :: Map<string, JsonValue> {}
-    err_obj["code"]    = JsonNumber { .value = f64(code) }
-    err_obj["message"] = JsonString { .value = message }
+    err_obj["code"]    = JsonNumber(f64(code))
+    err_obj["message"] = JsonString(message)
 
     obj :: Map<string, JsonValue> {}
-    obj["jsonrpc"] = JsonString { .value = "2.0" }
+    obj["jsonrpc"] = JsonString("2.0")
     obj["id"]      = id
     obj["error"]   = JsonObject { .entries = err_obj }
     return stringify(JsonObject { .entries = obj })
@@ -97,8 +97,8 @@ export encode_method_not_found :: fn(id: JsonValue, method: string) -> string {
 /// etc.: anything the server emits unprompted.
 export encode_notification :: fn(method: string, params: JsonValue) -> string {
     obj :: Map<string, JsonValue> {}
-    obj["jsonrpc"] = JsonString { .value = "2.0" }
-    obj["method"]  = JsonString { .value = method }
+    obj["jsonrpc"] = JsonString("2.0")
+    obj["method"]  = JsonString(method)
     obj["params"]  = params
     return stringify(JsonObject { .entries = obj })
 }
@@ -109,9 +109,9 @@ export encode_notification :: fn(method: string, params: JsonValue) -> string {
 /// Used for `workspace/*/refresh` pushes after a rebuild.
 export encode_request :: fn(id: i64, method: string, params: JsonValue) -> string {
     obj :: Map<string, JsonValue> {}
-    obj["jsonrpc"] = JsonString { .value = "2.0" }
-    obj["id"]      = JsonNumber { .value = f64(id) }
-    obj["method"]  = JsonString { .value = method }
+    obj["jsonrpc"] = JsonString("2.0")
+    obj["id"]      = JsonNumber(f64(id))
+    obj["method"]  = JsonString(method)
     obj["params"]  = params
     return stringify(JsonObject { .entries = obj })
 }
@@ -135,7 +135,7 @@ obj_string :: fn(o: JsonObject, key: string) -> string {
     v :: o.entries[key]
     match v {
         is null       -> { return "" }
-        is JsonString -> { return v.value }
+        is JsonString -> { return string(v) }
         is JsonNumber -> { return "" }
         is JsonBool   -> { return "" }
         is JsonNull   -> { return "" }

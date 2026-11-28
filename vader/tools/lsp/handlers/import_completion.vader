@@ -259,7 +259,7 @@ path_item :: fn(module: string, replaced: SpanRange) -> JsonValue {
     item :: completion_item(module, .Module, "")
     edit :: Map<string, JsonValue> {}
     edit["range"] = range_json(replaced)
-    edit["newText"] = JsonString { .value = module }
+    edit["newText"] = JsonString(module)
     item.entries["textEdit"] = JsonObject { .entries = edit }
     return item
 }

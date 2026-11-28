@@ -45,7 +45,7 @@ doctor_json :: fn(
 is_ok :: fn(report: JsonValue) -> bool | null {
     ok :: member(report, "ok")
     if ok is JsonBool {
-        return ok.value
+        return bool(ok)
     }
     return null
 }

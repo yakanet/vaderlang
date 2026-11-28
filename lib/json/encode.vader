@@ -13,7 +13,7 @@ module "json"
 ///       degrees: f64
 ///   }
 ///   Celsius implements ToJson {
-///       to_json_value :: fn(self) -> JsonValue = JsonNumber { .value = self.degrees }
+///       to_json_value :: fn(self) -> JsonValue = JsonNumber(self.degrees)
 ///   }
 ///   Celsius { .degrees = 21.5 }.to_json()   // "21.5"
 export ToJson :: trait {

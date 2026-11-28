@@ -65,7 +65,7 @@ export handle_execute_command :: fn(state: ServerState, params: JsonValue) -> vo
     }
     uri :: arguments.items[0]
     if uri is JsonString {
-        state.show_document(uri.value, arguments.items[1])
+        state.show_document(string(uri), arguments.items[1])
     }
 }
 
@@ -141,7 +141,7 @@ interceptor_declared :: fn(project: LoadedProject, sym: Symbol) -> Interceptor {
 go_to_lens :: fn(state: ServerState, at: Span, title: string, target: Span, li: LineIndex) -> JsonValue {
     path :: target.start.file
     range :: range_json(target.span_to_range_json(state.line_index_for_path(path)))
-    arguments :: JsonArray { .items = [JsonString { .value = state.uri_of(path) }, range] }
+    arguments :: JsonArray { .items = [JsonString(state.uri_of(path)), range] }
     return lens_json(at, title, GO_TO_COMMAND, arguments, li)
 }
 
@@ -172,8 +172,8 @@ lens_json :: fn(
     li: LineIndex,
 ) -> JsonValue {
     command :: Map<string, JsonValue> {}
-    command["title"]     = JsonString { .value = title }
-    command["command"]   = JsonString { .value = name }
+    command["title"]     = JsonString(title)
+    command["command"]   = JsonString(name)
     command["arguments"] = arguments
     lens :: Map<string, JsonValue> {}
     lens["range"]   = range_json(span.span_to_range_json(li))
@@ -198,7 +198,7 @@ lenses_of :: fn(src: string) -> string[] {
         values :: get_field(command, "arguments")
         if values is JsonArray {
             for a in values.items.filter_is<JsonString>() {
-                arguments.push(a.value)
+                arguments.push(string(a))
             }
         }
         out.push("${line}:${get_string(command, "title")}:${arguments.join(" ")}")

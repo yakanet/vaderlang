@@ -119,12 +119,12 @@ hierarchy_item_json :: fn(
 ) -> JsonValue {
     li :: target.line_index_for(path)
     data :: Map<string, JsonValue> {}
-    data["entry"] = JsonString { .value = target.project.entry_path }
+    data["entry"] = JsonString(target.project.entry_path)
     obj :: Map<string, JsonValue> {}
-    obj["name"]           = JsonString { .value = decl.name }
-    obj["kind"]           = JsonNumber { .value = f64(kind) }
-    obj["detail"]         = JsonString { .value = detail }
-    obj["uri"]            = JsonString { .value = target.state.uri_of(path) }
+    obj["name"]           = JsonString(decl.name)
+    obj["kind"]           = JsonNumber(f64(kind))
+    obj["detail"]         = JsonString(detail)
+    obj["uri"]            = JsonString(target.state.uri_of(path))
     obj["range"]          = range_json(decl.full_span.span_to_range_json(li))
     obj["selectionRange"] = range_json(decl.name_span.span_to_range_json(li))
     obj["data"]           = JsonObject { .entries = data }

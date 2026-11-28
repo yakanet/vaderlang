@@ -672,9 +672,9 @@ export GO_TO_COMMAND :: "vader.goTo"
 /// @param selection  the range to select, as the protocol writes it.
 export show_document :: fn(self: ServerState, uri: string, selection: JsonValue) -> void {
     params :: Map<string, JsonValue> {}
-    params["uri"]       = JsonString { .value = uri }
+    params["uri"]       = JsonString(uri)
     params["selection"] = selection
-    params["takeFocus"] = JsonBool { .value = true }
+    params["takeFocus"] = JsonBool(true)
     send_request(self, "window/showDocument", JsonObject { .entries = params })
 }
 
@@ -686,7 +686,7 @@ export show_document :: fn(self: ServerState, uri: string, selection: JsonValue)
 /// @param edit   the `WorkspaceEdit`.
 export apply_workspace_edit :: fn(self: ServerState, label: string, edit: JsonValue) -> void {
     params :: Map<string, JsonValue> {}
-    params["label"] = JsonString { .value = label }
+    params["label"] = JsonString(label)
     params["edit"]  = edit
     send_request(self, "workspace/applyEdit", JsonObject { .entries = params })
 }
@@ -714,14 +714,14 @@ export register_file_watchers :: fn(self: ServerState) -> void {
     watchers: JsonValue[]: []
     for pattern in ["**/*.vader", "**/*.wit", "**/${MANIFEST_FILENAME}"] {
         watcher :: Map<string, JsonValue> {}
-        watcher["globPattern"] = JsonString { .value = pattern }
+        watcher["globPattern"] = JsonString(pattern)
         watchers.push(JsonObject { .entries = watcher })
     }
     options :: Map<string, JsonValue> {}
     options["watchers"] = JsonArray { .items = watchers }
     registration :: Map<string, JsonValue> {}
-    registration["id"]              = JsonString { .value = "vader-watched-files" }
-    registration["method"]          = JsonString { .value = "workspace/didChangeWatchedFiles" }
+    registration["id"]              = JsonString("vader-watched-files")
+    registration["method"]          = JsonString("workspace/didChangeWatchedFiles")
     registration["registerOptions"] = JsonObject { .entries = options }
     params :: Map<string, JsonValue> {}
     params["registrations"] = JsonArray { .items = [JsonObject { .entries = registration }] }
