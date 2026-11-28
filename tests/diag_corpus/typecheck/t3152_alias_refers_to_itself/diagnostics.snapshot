@@ -1,0 +1,3 @@
+[10:8] error[T3152] a type alias or a distinct type refers to itself: `Callback` names itself: route the recursion through a struct
+[13:8] error[T3152] a type alias or a distinct type refers to itself: `Wrapper` names itself: route the recursion through a struct
+[7:8] error[T3152] a type alias or a distinct type refers to itself: `Value` and `List` name one another: route the recursion through a struct

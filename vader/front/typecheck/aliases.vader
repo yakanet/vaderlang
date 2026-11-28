@@ -4,10 +4,14 @@ module "vader/front/typecheck"
 
 import "std/collections"
 import "std/iter"
+import "std/sort"
+import "std/string"
 AST :: import "toolchain/ast"
+import "toolchain/diagnostics"
 import "toolchain/span"
 import "vader/core/types"
 import "vader/front/resolver"
+import "vader/support/fixpoint"
 
 // Register every type alias of one module (explicit `T :: type ...` or implicit
 // `T :: <type-expr>`) into `resolved.alias_types` (across the project, BEFORE
@@ -80,7 +84,8 @@ register_alias :: fn(
 // module's pending aliases, the alias table being the project's, until a round
 // registers nothing. True when anything settled.
 settle_project_aliases :: fn(
-    per_module: Map<string, TypedProgram>, unsettled: Map<string, AST.Decl[]>,
+    per_module: Map<string, TypedProgram>,
+    unsettled: Map<string, AST.Decl[]>,
 ) -> bool {
     settled_any := false
     for {
@@ -136,7 +141,8 @@ settle_namespace_member_aliases :: fn(
 // that reads as a type, or a type or trait alias still unresolved. A const that
 // does not read as a type yet can only settle after one of those does.
 can_settle_now :: fn(
-    per_module: Map<string, TypedProgram>, unsettled: Map<string, AST.Decl[]>,
+    per_module: Map<string, TypedProgram>,
+    unsettled: Map<string, AST.Decl[]>,
 ) -> bool {
     for [id, pending] in unsettled {
         typed :: per_module[id] else continue
@@ -191,4 +197,125 @@ register_alias_const :: fn(cd: AST.ConstDecl, typed: TypedProgram) -> bool {
     // this cross-project pass is the authoritative writer of `alias_types`.
     typed.resolved.alias_types[sym.id] = alias_for(sym, aliased, cd)
     return true
+}
+
+// ---- alias cycles ---------------------------------------------------------
+
+// A settled type alias, its symbol and its right-hand side as the module that
+// declares it reads them.
+SettledAlias :: struct {
+    symbol: i32
+    name: string
+    name_span: Span
+    aliased: AST.Expr
+    resolved: ResolvedModule
+}
+
+// Report every type alias or distinct type of `order` that reaches itself
+// through its right-hand side (`Value :: List | i32` beside `List :: Value[]`),
+// once per cycle, at its first declaration. Runs once the aliases have settled.
+// A struct declares no alias, so a recursion through one is no cycle here.
+report_alias_cycles :: fn(
+    project: LoadedProject,
+    per_module: Map<string, TypedProgram>,
+    order: string[],
+    diags: Diagnostic[],
+) -> void {
+    aliases: SettledAlias[]: []
+    index_of :: Map<i32, i32> {}
+    for id in order {
+        loaded :: project.modules[id] else continue
+        typed :: per_module[id] else continue
+        for decl in concat_file_decls(loaded.module.files) {
+            alias :: settled_alias(decl, typed.resolved) else continue
+            index_of[alias.symbol] = i32(aliases.len())
+            aliases.push(alias)
+        }
+    }
+    successors: i32[][]: []
+    for alias in aliases {
+        successors.push(named_aliases(alias, index_of))
+    }
+    for component in components_bottom_up(Graph { .successors = successors }) {
+        if is_cycle(component, successors) {
+            diags.push(cycle_error(component.sort((a, b) -> a < b), aliases))
+        }
+    }
+}
+
+// `decl` as a settled alias, or null when it declares no alias that has settled:
+// one still pending reads as a constant, and its cycle is a cycle of constants.
+settled_alias :: fn(decl: AST.Decl, resolved: ResolvedModule) -> SettledAlias | null {
+    if decl is AST.TypeAliasDecl {
+        return settled_alias_of(decl.name, decl.name_span, decl.aliased, resolved)
+    }
+    if decl is AST.ConstDecl && decl.ty == null {
+        return settled_alias_of(decl.name, decl.name_span, decl.value, resolved)
+    }
+    return null
+}
+
+settled_alias_of :: fn(
+    name: string,
+    name_span: Span,
+    aliased: AST.Expr,
+    resolved: ResolvedModule,
+) -> SettledAlias | null {
+    sym :: symbol_declared_at(resolved, name_span) else return null
+    if resolved.alias_types[sym.id] is null {
+        return null
+    }
+    return SettledAlias {
+        .symbol = sym.id,
+        .name = name,
+        .name_span = name_span,
+        .aliased = aliased,
+        .resolved = resolved,
+    }
+}
+
+// The aliases the right-hand side of `alias` names, as indices of `index_of`.
+named_aliases :: fn(alias: SettledAlias, index_of: Map<i32, i32>) -> i32[] {
+    out: i32[]: []
+    AST.inspect(alias.aliased, (n) -> named_alias_step(n, alias.resolved, index_of, out))
+    return out
+}
+
+named_alias_step :: fn(
+    n: AST.Node,
+    resolved: ResolvedModule,
+    index_of: Map<i32, i32>,
+    out: i32[],
+) -> AST.Walk {
+    if n is AST.IdentExpr {
+        named :: resolved.idents[n.span.hash()] else return .Descend
+        target :: index_of[redirect_import(named, resolved).id] else return .Descend
+        out.push(target)
+    }
+    return .Descend
+}
+
+// Whether the strongly connected `component` is a cycle: more than one alias, or
+// one that names itself.
+is_cycle :: fn(component: i32[], successors: i32[][]) -> bool =
+    component.len() > 1 || successors[component[0]].index_of(component[0]) != null
+
+// The error for the cycle `members`, in declaration order, at the first one.
+cycle_error :: fn(members: i32[], aliases: SettledAlias[]) -> Diagnostic {
+    names: string[]: []
+    for member in members {
+        names.push("`${aliases[member].name}`")
+    }
+    first :: aliases[members[0]]
+    return typecheck_error(.AliasRefersToItself, first.name_span, cycle_detail(names))
+}
+
+// What the error says of the aliases `names`, which it takes the last one off.
+cycle_detail :: fn(names: string[]) -> string {
+    hint :: "route the recursion through a struct"
+    last :: names.remove_last() else return hint
+    if names.is_empty() {
+        return "${last} names itself: ${hint}"
+    }
+    return "${names.join(", ")} and ${last} name one another: ${hint}"
 }

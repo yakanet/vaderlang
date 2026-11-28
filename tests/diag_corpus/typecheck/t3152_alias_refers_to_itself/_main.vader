@@ -1,0 +1,20 @@
+// A type alias or a distinct type holds the type it names, so one that reaches
+// itself has no end: through a distinct over an array, a function type or a
+// type argument. `Tree` recurses through a struct, which is named by its symbol,
+// and is fine.
+module "snippet"
+
+export Value :: List | i32
+export List :: Value[]
+
+export Callback :: fn(Callback) -> void
+
+export Box :: struct<T> { item: T | null }
+export Wrapper :: Box<Wrapper>
+
+export Tree :: Node | i32
+export Node :: struct { children: Tree[] }
+
+main :: fn() -> i32 {
+    return 0
+}

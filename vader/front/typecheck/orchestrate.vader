@@ -197,6 +197,7 @@ check_project_modules :: fn(
     // during `declare_module` below, before `populate_external_types` builds
     // `namespace_exports`), and settle the aliases that name such a member.
     settle_namespace_member_aliases(project, wire_targets, per_module, unsettled, visible)
+    report_alias_cycles(project, per_module, order, diags)
     // Phase B : declare every decl (fn signatures, struct types, etc.)
     // across ALL files of the module. decl_types is Symbol.id-keyed and
     // the span-keyed tables (param_types / type_expr_types) are now

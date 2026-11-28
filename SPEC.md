@@ -555,6 +555,16 @@ Mapper<T> :: fn(T) -> T
 opt: Maybe<i32>: 42
 ```
 
+An alias that names itself, directly or through other aliases and distinct types, is an error: a recursive type goes through a struct.
+
+```vader
+Value :: List | i32          // error: `Value` names `List`, which names `Value`
+List  :: Value[]
+
+Tree :: Node | i32           // a struct on the way: allowed
+Node :: struct { children: Tree[] }
+```
+
 #### Distinct types
 
 `Name :: <type-expr>` declares a **distinct type**, a nominal newtype, when the right-hand side is a primitive other than `void` and `null`, an array (`u32[]`), a struct (`Rgb`) or a tuple (`[i32, i32]`). A union, an intersection or a function type on the right gives a transparent alias.
