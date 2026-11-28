@@ -465,3 +465,42 @@ export record_slot_type :: fn(ctx: EmitterCtx, index: i32, t: Type) -> void {
     }
     ctx.type_by_slot[index] = t
 }
+
+/// Renumber the indexes the table keeps of its own rows once a prune has made
+/// the rows dense: a pruned row leaves each of them, a kept one takes its new
+/// index. Every index into `types` the context holds for interning goes here, so
+/// that a row read after the prune (`nominal_at`) finds the type it now holds.
+///
+/// @param ctx    the emit context ; `type_key`, `type_hash` and `type_by_slot`
+///               are rewritten.
+/// @param remap  old row index -> new one, `-1` for a pruned row.
+export renumber_type_indexes :: fn(ctx: EmitterCtx, remap: i32[]) -> void {
+    keys :: Map<string, i32> {}
+    for [key, old_index] in ctx.type_key {
+        index :: remap_idx(remap, old_index)
+        if index >= 0 {
+            keys[key] = index
+        }
+    }
+    ctx.type_key = keys
+    hashes :: Map<u64, i32> {}
+    for [h, old_index] in ctx.type_hash {
+        index :: remap_idx(remap, old_index)
+        if index >= 0 {
+            hashes[h] = index
+        }
+    }
+    ctx.type_hash = hashes
+    slots: Type[]: []
+    for i in 0..<remap.len() {
+        if remap[i] >= 0 {
+            slots.push(recorded_slot_type(ctx, i))
+        }
+    }
+    ctx.type_by_slot = slots
+}
+
+// The type the row `index` was minted for ; `TY_NULL` past the recorded rows,
+// which `record_slot_type` pads to.
+recorded_slot_type :: fn(ctx: EmitterCtx, index: i64) -> Type =
+    if index < ctx.type_by_slot.len() { ctx.type_by_slot[index] } else { TY_NULL }

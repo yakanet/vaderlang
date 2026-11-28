@@ -51,6 +51,7 @@ impl 24 std_core$Contains
 impl 11 std_core$ByteAccess
 impl 22 std_core$Into
 impl 24 std_core$Into
+impl 29 std_core$Hash
 vtable std_core$Equals.equals 29 7
 vtable std_core$Equals.equals 14 13
 vtable std_core$Equals.equals 15 14

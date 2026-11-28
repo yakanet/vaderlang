@@ -43,6 +43,7 @@ impl 4 std_core$Equals
 impl 26 std_core$Equals
 impl 13 std_core$Equals
 impl 14 std_core$ByteAccess
+impl 26 std_core$Hash
 vtable std_core$Equals.equals 7 4
 vtable std_core$Equals.equals 2 9
 vtable std_core$Equals.equals 4 10

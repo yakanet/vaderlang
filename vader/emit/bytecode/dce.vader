@@ -354,13 +354,7 @@ export prune_unused_types :: fn(ctx: EmitterCtx, data_pool: BcDataEntry[]) -> Bc
     // Rewrite composite types' inner type indices.
     ctx.types = kept.map((t) -> remap_type(t, remap)).collect()
 
-    // Remap type_key entries: drop pruned slots, rewrite survivors.
-    new_type_key :: Map<string, i32> {}
-    for [key, old_idx] in ctx.type_key {
-        r :: remap_idx(remap, old_idx)
-        if r >= 0 { new_type_key[key] = r }
-    }
-    ctx.type_key = new_type_key
+    renumber_type_indexes(ctx, remap)
 
     // Rewrite every body op's type_index reference + signature types.
     for fn_ in ctx.functions {

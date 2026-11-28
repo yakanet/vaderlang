@@ -58,6 +58,9 @@
   snippet.seat_or :: fn(v: Seat | string) -> string {  // snippet$seat_or
       @vcall(std.core.Display.to_string, v)
   }
+  snippet.backing_rendered :: fn(p: null | Path, s: null | Seconds) -> string {  // snippet$backing_rendered
+      concat_3(@vcall(std.core.Display.to_string, p), " ", @vcall(std.core.Display.to_string, s))
+  }
   snippet.row_of :: fn(s: null | Seat) -> i32 {  // snippet$row_of
       {
           if ((s is Seat) && (Seat(s) >= 0)) && (Seat(s) <= 9) { 1 } else { 2 } :i32
@@ -68,6 +71,7 @@
       std.console.println<string>(concat_7(snippet.path_of(Path("/a")), " ", snippet.path_of("/a"), " ", snippet.unit_of(Meters(1.0)), " ", snippet.unit_of(Seconds(1.0))))
       std.console.println<string>(concat_7(snippet.render(Meters(3.0)), " ", snippet.render(null), " ", snippet.status(Code(404)), " ", snippet.seat_or(Seat(4))))
       std.console.println<string>(concat_3(std.core.f64.to_string(snippet.area_of(Side(3.0))), " ", std.core.f64.to_string(snippet.area_of(Sq { .s = 2.0 }))))
+      std.console.println<string>(snippet.backing_rendered(Path("/b"), Seconds(4.0)))
       a: f64 | Meters = Meters(1.0)
       b: f64 | Meters = Meters(1.0)
       c: f64 | Meters = 1.0

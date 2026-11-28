@@ -63,6 +63,8 @@ status :: fn(v: Code | null) -> string = "status ${v}"
 area_of :: fn(u: Sq | Side) -> f64 = u.area()
 same :: fn<T: Equals>(a: T, b: T) -> bool = a == b
 seat_or :: fn(v: Seat | string) -> string = "${v}"
+// `Path` and `Seconds` render through their backing's `Display`, in a box too.
+backing_rendered :: fn(p: Path | null, s: Seconds | null) -> string = "${p} ${s}"
 
 // @partial: the range covers no whole variant.
 row_of :: fn(s: Seat | null) -> i32 = @partial match s {
@@ -75,6 +77,7 @@ main :: fn() -> i32 {
     println("${path_of(Path("/a"))} ${path_of("/a")} ${unit_of(Meters(1.0))} ${unit_of(Seconds(1.0))}")
     println("${render(Meters(3.0))} ${render(null)} ${status(Code(404))} ${seat_or(Seat(4))}")
     println("${area_of(Side(3.0))} ${area_of(Sq { .s = 2.0 })}")
+    println(backing_rendered(Path("/b"), Seconds(4.0)))
     a: Meters | f64: Meters(1.0)
     b: Meters | f64: Meters(1.0)
     c: Meters | f64: 1.0

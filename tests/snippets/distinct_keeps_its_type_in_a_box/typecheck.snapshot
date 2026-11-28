@@ -2,6 +2,7 @@
 
 ## tests/snippets/distinct_keeps_its_type_in_a_box
   FnDecl         area_of              :: fn(Side | Sq) -> f64
+  FnDecl         backing_rendered     :: fn(null | Path, null | Seconds) -> string
   ConstDecl      Code                 :: type
   FnDecl         is_last              :: fn(Pace, i64, Monotonic) -> bool
   FnDecl         main                 :: fn() -> i32
@@ -87,139 +88,151 @@
   expr 64:50    IdentExpr      :: T
   expr 65:45    StringLitExpr  :: string
   expr 65:48    IdentExpr      :: Seat | string
-  expr 68:39    MatchExpr      :: i32
-  expr 68:54    IdentExpr      :: null | Seat
-  expr 74:13    StringLitExpr  :: string
-  expr 74:16    CallExpr       :: string
-  expr 74:16    IdentExpr      :: fn(f64 | Meters) -> string
-  expr 74:24    CallExpr       :: Meters
-  expr 74:24    IdentExpr      :: type
-  expr 74:40    CallExpr       :: string
-  expr 74:40    IdentExpr      :: fn(f64 | Meters) -> string
-  expr 74:5     CallExpr       :: void
-  expr 74:5     IdentExpr      :: fn(T) -> void
-  expr 75:13    StringLitExpr  :: string
-  expr 75:16    CallExpr       :: string
-  expr 75:16    IdentExpr      :: fn(Path | string) -> string
-  expr 75:24    CallExpr       :: Path
-  expr 75:24    IdentExpr      :: type
-  expr 75:29    StringLitExpr  :: string
-  expr 75:39    CallExpr       :: string
-  expr 75:39    IdentExpr      :: fn(Path | string) -> string
-  expr 75:47    StringLitExpr  :: string
-  expr 75:5     CallExpr       :: void
-  expr 75:5     IdentExpr      :: fn(T) -> void
-  expr 75:56    CallExpr       :: string
-  expr 75:56    IdentExpr      :: fn(Meters | Seconds) -> string
-  expr 75:64    CallExpr       :: Meters
-  expr 75:64    IdentExpr      :: type
-  expr 75:80    CallExpr       :: string
-  expr 75:80    IdentExpr      :: fn(Meters | Seconds) -> string
-  expr 75:88    CallExpr       :: Seconds
-  expr 75:88    IdentExpr      :: type
+  expr 67:71    StringLitExpr  :: string
+  expr 67:74    IdentExpr      :: null | Path
+  expr 67:79    IdentExpr      :: null | Seconds
+  expr 70:39    MatchExpr      :: i32
+  expr 70:54    IdentExpr      :: null | Seat
   expr 76:13    StringLitExpr  :: string
   expr 76:16    CallExpr       :: string
-  expr 76:16    IdentExpr      :: fn(Meters | null) -> string
-  expr 76:23    CallExpr       :: Meters
-  expr 76:23    IdentExpr      :: type
-  expr 76:39    CallExpr       :: string
-  expr 76:39    IdentExpr      :: fn(Meters | null) -> string
+  expr 76:16    IdentExpr      :: fn(f64 | Meters) -> string
+  expr 76:24    CallExpr       :: Meters
+  expr 76:24    IdentExpr      :: type
+  expr 76:40    CallExpr       :: string
+  expr 76:40    IdentExpr      :: fn(f64 | Meters) -> string
   expr 76:5     CallExpr       :: void
   expr 76:5     IdentExpr      :: fn(T) -> void
-  expr 76:55    CallExpr       :: string
-  expr 76:55    IdentExpr      :: fn(Code | null) -> string
-  expr 76:62    CallExpr       :: Code
-  expr 76:62    IdentExpr      :: type
-  expr 76:76    CallExpr       :: string
-  expr 76:76    IdentExpr      :: fn(Seat | string) -> string
-  expr 76:84    CallExpr       :: Seat
-  expr 76:84    IdentExpr      :: type
   expr 77:13    StringLitExpr  :: string
-  expr 77:16    CallExpr       :: f64
-  expr 77:16    IdentExpr      :: fn(Side | Sq) -> f64
-  expr 77:24    CallExpr       :: Side
+  expr 77:16    CallExpr       :: string
+  expr 77:16    IdentExpr      :: fn(Path | string) -> string
+  expr 77:24    CallExpr       :: Path
   expr 77:24    IdentExpr      :: type
-  expr 77:38    CallExpr       :: f64
-  expr 77:38    IdentExpr      :: fn(Side | Sq) -> f64
-  expr 77:46    StructLitExpr  :: Sq
+  expr 77:29    StringLitExpr  :: string
+  expr 77:39    CallExpr       :: string
+  expr 77:39    IdentExpr      :: fn(Path | string) -> string
+  expr 77:47    StringLitExpr  :: string
   expr 77:5     CallExpr       :: void
   expr 77:5     IdentExpr      :: fn(T) -> void
-  expr 78:22    CallExpr       :: Meters
-  expr 78:22    IdentExpr      :: type
-  expr 79:22    CallExpr       :: Meters
-  expr 79:22    IdentExpr      :: type
-  expr 81:13    StringLitExpr  :: string
-  expr 81:16    CallExpr       :: bool
-  expr 81:16    IdentExpr      :: fn(T, T) -> bool
-  expr 81:21    IdentExpr      :: f64 | Meters
-  expr 81:24    IdentExpr      :: f64 | Meters
-  expr 81:30    CallExpr       :: bool
-  expr 81:30    IdentExpr      :: fn(T, T) -> bool
-  expr 81:35    IdentExpr      :: f64 | Meters
-  expr 81:38    IdentExpr      :: f64 | Meters
-  expr 81:44    CallExpr       :: bool
-  expr 81:44    IdentExpr      :: fn(T, T) -> bool
-  expr 81:49    IdentExpr      :: f64 | Meters
-  expr 81:5     CallExpr       :: void
-  expr 81:5     IdentExpr      :: fn(T) -> void
-  expr 81:52    IdentExpr      :: f64 | Meters
-  expr 81:58    BinaryExpr     :: bool
-  expr 81:58    CallExpr       :: Meters
-  expr 81:58    IdentExpr      :: type
-  expr 82:20    CallExpr       :: Seat
-  expr 82:20    IdentExpr      :: type
-  expr 84:12    StructLitExpr  :: Set<i32 | Seat>
-  expr 85:13    IdentExpr      :: i32 | Seat
-  expr 85:5     CallExpr       :: bool
-  expr 85:5     FieldExpr      :: fn(i32 | Seat) -> bool
-  expr 85:5     IdentExpr      :: Set<i32 | Seat>
-  expr 86:13    IdentExpr      :: i32 | Seat
-  expr 86:5     CallExpr       :: bool
-  expr 86:5     FieldExpr      :: fn(i32 | Seat) -> bool
-  expr 86:5     IdentExpr      :: Set<i32 | Seat>
-  expr 87:13    StringLitExpr  :: string
-  expr 87:16    CallExpr       :: bool
-  expr 87:16    IdentExpr      :: fn(T, T) -> bool
-  expr 87:21    IdentExpr      :: i32 | Seat
-  expr 87:24    IdentExpr      :: i32 | Seat
-  expr 87:30    CallExpr       :: bool
-  expr 87:30    IdentExpr      :: fn(T, T) -> bool
-  expr 87:35    IdentExpr      :: i32 | Seat
-  expr 87:38    IdentExpr      :: i32 | Seat
-  expr 87:44    CallExpr       :: i64
-  expr 87:44    FieldExpr      :: fn() -> i64
-  expr 87:44    IdentExpr      :: Set<i32 | Seat>
-  expr 87:5     CallExpr       :: void
-  expr 87:5     IdentExpr      :: fn(T) -> void
-  expr 87:57    BinaryExpr     :: bool
-  expr 87:57    CallExpr       :: Seat
-  expr 87:57    IdentExpr      :: type
-  expr 87:68    IdentExpr      :: Set<i32 | Seat>
-  expr 88:13    StringLitExpr  :: string
-  expr 88:16    CallExpr       :: i32
-  expr 88:16    IdentExpr      :: fn(null | Seat) -> i32
-  expr 88:23    CallExpr       :: Seat
-  expr 88:23    IdentExpr      :: type
-  expr 88:35    CallExpr       :: i32
-  expr 88:35    IdentExpr      :: fn(null | Seat) -> i32
-  expr 88:42    CallExpr       :: Seat
-  expr 88:42    IdentExpr      :: type
-  expr 88:5     CallExpr       :: void
-  expr 88:5     IdentExpr      :: fn(T) -> void
-  expr 88:55    CallExpr       :: i32
-  expr 88:55    IdentExpr      :: fn(null | Seat) -> i32
-  expr 89:14    CallExpr       :: Monotonic
-  expr 89:14    IdentExpr      :: fn() -> Monotonic
+  expr 77:56    CallExpr       :: string
+  expr 77:56    IdentExpr      :: fn(Meters | Seconds) -> string
+  expr 77:64    CallExpr       :: Meters
+  expr 77:64    IdentExpr      :: type
+  expr 77:80    CallExpr       :: string
+  expr 77:80    IdentExpr      :: fn(Meters | Seconds) -> string
+  expr 77:88    CallExpr       :: Seconds
+  expr 77:88    IdentExpr      :: type
+  expr 78:13    StringLitExpr  :: string
+  expr 78:16    CallExpr       :: string
+  expr 78:16    IdentExpr      :: fn(Meters | null) -> string
+  expr 78:23    CallExpr       :: Meters
+  expr 78:23    IdentExpr      :: type
+  expr 78:39    CallExpr       :: string
+  expr 78:39    IdentExpr      :: fn(Meters | null) -> string
+  expr 78:5     CallExpr       :: void
+  expr 78:5     IdentExpr      :: fn(T) -> void
+  expr 78:55    CallExpr       :: string
+  expr 78:55    IdentExpr      :: fn(Code | null) -> string
+  expr 78:62    CallExpr       :: Code
+  expr 78:62    IdentExpr      :: type
+  expr 78:76    CallExpr       :: string
+  expr 78:76    IdentExpr      :: fn(Seat | string) -> string
+  expr 78:84    CallExpr       :: Seat
+  expr 78:84    IdentExpr      :: type
+  expr 79:13    StringLitExpr  :: string
+  expr 79:16    CallExpr       :: f64
+  expr 79:16    IdentExpr      :: fn(Side | Sq) -> f64
+  expr 79:24    CallExpr       :: Side
+  expr 79:24    IdentExpr      :: type
+  expr 79:38    CallExpr       :: f64
+  expr 79:38    IdentExpr      :: fn(Side | Sq) -> f64
+  expr 79:46    StructLitExpr  :: Sq
+  expr 79:5     CallExpr       :: void
+  expr 79:5     IdentExpr      :: fn(T) -> void
+  expr 80:13    CallExpr       :: string
+  expr 80:13    IdentExpr      :: fn(null | Path, null | Seconds) -> string
+  expr 80:30    CallExpr       :: Path
+  expr 80:30    IdentExpr      :: type
+  expr 80:35    StringLitExpr  :: string
+  expr 80:42    CallExpr       :: Seconds
+  expr 80:42    IdentExpr      :: type
+  expr 80:5     CallExpr       :: void
+  expr 80:5     IdentExpr      :: fn(T) -> void
+  expr 81:22    CallExpr       :: Meters
+  expr 81:22    IdentExpr      :: type
+  expr 82:22    CallExpr       :: Meters
+  expr 82:22    IdentExpr      :: type
+  expr 84:13    StringLitExpr  :: string
+  expr 84:16    CallExpr       :: bool
+  expr 84:16    IdentExpr      :: fn(T, T) -> bool
+  expr 84:21    IdentExpr      :: f64 | Meters
+  expr 84:24    IdentExpr      :: f64 | Meters
+  expr 84:30    CallExpr       :: bool
+  expr 84:30    IdentExpr      :: fn(T, T) -> bool
+  expr 84:35    IdentExpr      :: f64 | Meters
+  expr 84:38    IdentExpr      :: f64 | Meters
+  expr 84:44    CallExpr       :: bool
+  expr 84:44    IdentExpr      :: fn(T, T) -> bool
+  expr 84:49    IdentExpr      :: f64 | Meters
+  expr 84:5     CallExpr       :: void
+  expr 84:5     IdentExpr      :: fn(T) -> void
+  expr 84:52    IdentExpr      :: f64 | Meters
+  expr 84:58    BinaryExpr     :: bool
+  expr 84:58    CallExpr       :: Meters
+  expr 84:58    IdentExpr      :: type
+  expr 85:20    CallExpr       :: Seat
+  expr 85:20    IdentExpr      :: type
+  expr 87:12    StructLitExpr  :: Set<i32 | Seat>
+  expr 88:13    IdentExpr      :: i32 | Seat
+  expr 88:5     CallExpr       :: bool
+  expr 88:5     FieldExpr      :: fn(i32 | Seat) -> bool
+  expr 88:5     IdentExpr      :: Set<i32 | Seat>
+  expr 89:13    IdentExpr      :: i32 | Seat
+  expr 89:5     CallExpr       :: bool
+  expr 89:5     FieldExpr      :: fn(i32 | Seat) -> bool
+  expr 89:5     IdentExpr      :: Set<i32 | Seat>
   expr 90:13    StringLitExpr  :: string
   expr 90:16    CallExpr       :: bool
-  expr 90:16    IdentExpr      :: fn(Pace, i64, Monotonic) -> bool
-  expr 90:24    StructLitExpr  :: Pace
-  expr 90:36    IdentExpr      :: Monotonic
-  expr 90:46    CallExpr       :: bool
-  expr 90:46    IdentExpr      :: fn(Pace, i64, Monotonic) -> bool
+  expr 90:16    IdentExpr      :: fn(T, T) -> bool
+  expr 90:21    IdentExpr      :: i32 | Seat
+  expr 90:24    IdentExpr      :: i32 | Seat
+  expr 90:30    CallExpr       :: bool
+  expr 90:30    IdentExpr      :: fn(T, T) -> bool
+  expr 90:35    IdentExpr      :: i32 | Seat
+  expr 90:38    IdentExpr      :: i32 | Seat
+  expr 90:44    CallExpr       :: i64
+  expr 90:44    FieldExpr      :: fn() -> i64
+  expr 90:44    IdentExpr      :: Set<i32 | Seat>
   expr 90:5     CallExpr       :: void
   expr 90:5     IdentExpr      :: fn(T) -> void
-  expr 90:54    StructLitExpr  :: Pace
-  expr 90:73    CallExpr       :: Duration
-  expr 90:73    FieldExpr      :: fn() -> Duration
-  expr 90:92    IdentExpr      :: Monotonic
+  expr 90:57    BinaryExpr     :: bool
+  expr 90:57    CallExpr       :: Seat
+  expr 90:57    IdentExpr      :: type
+  expr 90:68    IdentExpr      :: Set<i32 | Seat>
+  expr 91:13    StringLitExpr  :: string
+  expr 91:16    CallExpr       :: i32
+  expr 91:16    IdentExpr      :: fn(null | Seat) -> i32
+  expr 91:23    CallExpr       :: Seat
+  expr 91:23    IdentExpr      :: type
+  expr 91:35    CallExpr       :: i32
+  expr 91:35    IdentExpr      :: fn(null | Seat) -> i32
+  expr 91:42    CallExpr       :: Seat
+  expr 91:42    IdentExpr      :: type
+  expr 91:5     CallExpr       :: void
+  expr 91:5     IdentExpr      :: fn(T) -> void
+  expr 91:55    CallExpr       :: i32
+  expr 91:55    IdentExpr      :: fn(null | Seat) -> i32
+  expr 92:14    CallExpr       :: Monotonic
+  expr 92:14    IdentExpr      :: fn() -> Monotonic
+  expr 93:13    StringLitExpr  :: string
+  expr 93:16    CallExpr       :: bool
+  expr 93:16    IdentExpr      :: fn(Pace, i64, Monotonic) -> bool
+  expr 93:24    StructLitExpr  :: Pace
+  expr 93:36    IdentExpr      :: Monotonic
+  expr 93:46    CallExpr       :: bool
+  expr 93:46    IdentExpr      :: fn(Pace, i64, Monotonic) -> bool
+  expr 93:5     CallExpr       :: void
+  expr 93:5     IdentExpr      :: fn(T) -> void
+  expr 93:54    StructLitExpr  :: Pace
+  expr 93:73    CallExpr       :: Duration
+  expr 93:73    FieldExpr      :: fn() -> Duration
+  expr 93:92    IdentExpr      :: Monotonic
