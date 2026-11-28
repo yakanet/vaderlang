@@ -28,12 +28,18 @@ import "vader/core/symbol"
 ///                    an alias, R2007 when it binds to nothing else that is a
 ///                    trait, R2016 when a short impl targets a trait with other
 ///                    than one required method ; all pushed onto `project.diags`.
+/// @param only        the modules whose impls are filled, by id ; every module
+///                    when null. A typecheck stage fills its own (`StageBase`).
 export materialize_impl_members :: fn(
     project: LoadedProject,
     name_index: Map<string, LoadedModule>,
     core_seed: Map<string, Symbol>,
+    only: Set<string> | null = null,
 ) -> void {
-    for [_, loaded] in project.modules {
+    for [id, loaded] in project.modules {
+        if only != null && !(id in only) {
+            continue
+        }
         for file in loaded.module.files {
             materialize_file_impl_members(project, loaded, file, name_index, core_seed)
         }

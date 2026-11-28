@@ -33,9 +33,16 @@ check_impl_coherence :: fn(
     project: LoadedProject,
     per_module: Map<string, TypedProgram>,
     diags: Diagnostic[],
+    below: Map<string, TypedProgram>,
 ) -> void {
     seen :: Set<string> {}
     by_base :: Map<string, ImplShape[]> {}
+    // The impls of the stages below come first, their conflicts reported there
+    // already: a conflict with one of this stage lands on this stage's impl.
+    discarded: Diagnostic[]: []
+    for [id, _] in below {
+        check_module_impl_coherence(id, project, below, seen, by_base, discarded)
+    }
     // Register every NON-entry module's impls (the `std/core` prelude + stdlib +
     // deps) first, then the entry module LAST. A user impl that duplicates a
     // prelude/stdlib one is then the *second* seen, so R2030 lands on the user's

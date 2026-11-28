@@ -84,8 +84,9 @@ register_generator_iter_impls :: fn(
     per_module: Map<string, TypedProgram>,
     impl_tables: ImplTables,
     factory: SymbolFactory,
+    base: StageBase,
 ) -> void {
-    states :: Map<u64, GeneratorState> {}
+    states :: base.generator_states.clone()
     for [_, owner] in per_module {
         sink: Diagnostic[]: []
         for [_, bucket] in owner.resolved.fn_overloads {
@@ -108,7 +109,10 @@ register_generator_iter_impls :: fn(
         tp.generator_states = states
     }
     iterator :: ITERATOR_TRAIT_KEY
-    for [_, state] in states {
+    for [key, state] in states {
+        if key in base.generator_states {
+            continue
+        }
         state_ty :: mk_struct(state.symbol, [])
         record_struct_trait(impl_tables, state_ty, iterator)
         record_struct_trait_args(impl_tables, state_ty, iterator, [state.element])

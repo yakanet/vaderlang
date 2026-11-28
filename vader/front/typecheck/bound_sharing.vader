@@ -15,12 +15,13 @@ import "vader/front/resolver"
 broadcast_type_param_bounds :: fn(
     per_module: Map<string, TypedProgram>,
     project: LoadedProject,
+    base: StageBase,
 ) -> void {
-    shared :: Map<i32, TypeParamBound> {}
+    shared :: base.type_param_bound_traits.clone()
     for [_, typed] in per_module {
         record_type_param_bounds(typed.resolved, shared)
     }
-    struct_bounds :: Map<i32, ArgBound[]> {}
+    struct_bounds :: base.struct_bounds.clone()
     for [_, typed] in per_module {
         record_struct_bounds(typed, shared, struct_bounds)
     }

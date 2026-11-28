@@ -33,16 +33,27 @@ SpreadExpansion :: struct {
     diags: Diagnostic[]
     /// The structs whose table holds their received fields already.
     done: Set<i32> = Set<i32> {}
+    /// The spreads a stage below expanded: their structs are done too.
+    settled: Map<i32, StructSpreads> = Map<i32, StructSpreads> {}
     /// The structs being expanded : reaching one again is a cycle.
     expanding: Set<i32> = Set<i32> {}
 }
 
 // Give every struct that spreads the fields of its bases, in the table every module
 // shares. `typed` is any module's program once `broadcast_struct_decls` and
-// `share_type_param_symbols` have run, or the module checked alone. Runs once : a
-// second run would take the received fields for written ones.
-expand_struct_spreads :: fn(typed: TypedProgram, diags: Diagnostic[]) -> void {
-    x :: SpreadExpansion { .typed = typed, .diags = diags }
+// `share_type_param_symbols` have run, or the module checked alone. Runs once per
+// struct : a second run would take the received fields for written ones, hence
+// `settled`, the spreads a stage below expanded already.
+expand_struct_spreads :: fn(
+    typed: TypedProgram,
+    diags: Diagnostic[],
+    settled: Map<i32, StructSpreads> = Map<i32, StructSpreads> {},
+) -> void {
+    x :: SpreadExpansion {
+        .typed = typed,
+        .diags = diags,
+        .settled = settled,
+    }
     for [struct_id, _] in typed.struct_spreads {
         x.expand(struct_id)
     }
@@ -50,7 +61,7 @@ expand_struct_spreads :: fn(typed: TypedProgram, diags: Diagnostic[]) -> void {
 
 // Rebuild the table of the struct `struct_id` with the fields its spreads give.
 expand :: fn(x: SpreadExpansion, struct_id: i32) -> void {
-    if struct_id in x.done {
+    if struct_id in x.done || struct_id in x.settled {
         return
     }
     spreads :: x.typed.struct_spreads[struct_id] else return

@@ -1,0 +1,116 @@
+// vader/front/typecheck/stage_base: what one stage of a typecheck hands the next.
+//
+// A project is typed in stages, each typing its own modules against what the
+// stages before it settled (`check_project_modules`, orchestrate.vader). The
+// command line types every module in one stage, over an empty base. The language
+// server types the modules a document imports once, then the document's module
+// over them at each edit: no module of that project imports the document's, so
+// the stage below never needs it.
+//
+// The tables every module of a stage shares are extended for the next stage,
+// never written: a stage starts from a `clone` of each, so the stage below keeps
+// typing as if the one above did not exist.
+
+module "vader/front/typecheck"
+
+import "std/collections"
+AST :: import "toolchain/ast"
+import "vader/core/symbol"
+import "vader/core/types"
+import "vader/front/resolver"
+
+/// The tables the stages before one settled, which it reads and extends.
+export StageBase :: struct {
+    /// The typed modules of the stages before, by module id: read, never written.
+    modules:                 Map<string, TypedProgram> = Map<string, TypedProgram> {}
+    impl_tables:             ImplTables = ImplTables {}
+    alias_types:             Map<i32, Type> = Map<i32, Type> {}
+    alias_params:            Map<i32, TypeParamType[]> = Map<i32, TypeParamType[]> {}
+    import_targets:          ImportTargetTable = ImportTargetTable {}
+    struct_decls:            Map<i32, AST.StructDecl> = Map<i32, AST.StructDecl> {}
+    struct_fields:           Map<i32, Map<string, StructFieldInfo>> =
+        Map<i32, Map<string, StructFieldInfo>> {}
+    struct_spreads:          Map<i32, StructSpreads> = Map<i32, StructSpreads> {}
+    type_param_symbols:      Map<u64, Symbol> = Map<u64, Symbol> {}
+    guards:                  SharedGuards = SharedGuards {}
+    trait_decls:             Map<i32, AST.TraitDecl> = Map<i32, AST.TraitDecl> {}
+    trait_decl_owners:       Map<i32, ResolvedModule> = Map<i32, ResolvedModule> {}
+    fn_decls:                Map<i32, AST.FnDecl> = Map<i32, AST.FnDecl> {}
+    type_param_bound_traits: Map<i32, TypeParamBound> = Map<i32, TypeParamBound> {}
+    struct_bounds:           Map<i32, ArgBound[]> = Map<i32, ArgBound[]> {}
+    generator_states:        Map<u64, GeneratorState> = Map<u64, GeneratorState> {}
+}
+
+/// Impl tables holding what `t` holds, which a later write to either leaves the
+/// other alone. The lazy `instances_apart` starts over: the tables it read move.
+///
+/// @param t  the impl tables of the stage below.
+export clone_impl_tables :: fn(t: ImplTables) -> ImplTables = ImplTables {
+    .impl_methods = clone_lists(t.impl_methods),
+    .impl_method_traits = clone_lists(t.impl_method_traits),
+    .struct_implemented_traits = clone_lists(t.struct_implemented_traits),
+    .struct_traits_by_sym = clone_lists(t.struct_traits_by_sym),
+    .struct_trait_args = clone_trait_args(t.struct_trait_args),
+    .impl_bounds = clone_lists(t.impl_bounds),
+    .instance_impl_bases = t.instance_impl_bases.clone(),
+    .has_structural_target = t.has_structural_target,
+    .iter_element_types = t.iter_element_types.clone(),
+    .index_target_types = t.index_target_types.clone(),
+    .index_key_types = t.index_key_types.clone(),
+    .index_set_key_types = t.index_set_key_types.clone(),
+    .index_set_value_types = t.index_set_value_types.clone(),
+    .default_returns = t.default_returns.clone(),
+}
+
+/// Contract tables holding what `g` holds, apart from it.
+///
+/// @param g  the shared guards of the stage below.
+export clone_guards :: fn(g: SharedGuards) -> SharedGuards = SharedGuards {
+    .owners = g.owners.clone(),
+    .returns = ContractTable { .contracts = g.returns.contracts.clone() },
+    .ensures = ContractTable { .contracts = g.ensures.contracts.clone() },
+}
+
+/// An import table holding what `t` holds, apart from it.
+///
+/// @param t  the import table of the stage below.
+export clone_import_targets :: fn(t: ImportTargetTable) -> ImportTargetTable = ImportTargetTable {
+    .symbol_targets = t.symbol_targets.clone(),
+    .namespace_targets = t.namespace_targets.clone(),
+}
+
+// A map of lists apart from `m`, each list copied: a stage appends to them.
+clone_lists :: fn<K: Hash & Equals, V>(m: Map<K, V[]>) -> Map<K, V[]> {
+    out :: Map<K, V[]> {}
+    for [k, list] in m {
+        out[k] = list.clone()
+    }
+    return out
+}
+
+clone_trait_args :: fn(
+    m: Map<string, Map<string, Type[][]>>,
+) -> Map<string, Map<string, Type[][]>> {
+    out :: Map<string, Map<string, Type[][]>> {}
+    for [k, by_trait] in m {
+        out[k] = clone_lists(by_trait)
+    }
+    return out
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_clone_impl_tables_keeps_the_stage_below_apart :: fn() -> void {
+    below :: ImplTables {}
+    below.struct_implemented_traits["Point"] = ["Display"]
+    above :: clone_impl_tables(below)
+    lists :: above.struct_implemented_traits["Point"] else []
+    lists.push("Equals")
+    above.struct_implemented_traits["Line"] = ["Display"]
+    assert_eq((below.struct_implemented_traits["Point"] else []).len(), 1)
+    assert_eq(below.struct_implemented_traits.len(), 1)
+    assert_eq((above.struct_implemented_traits["Point"] else []).len(), 2)
+}

@@ -27,11 +27,13 @@ ForwardingGraph :: struct {
 
 // Mark every function that hands its own type parameters to one observing them
 // (`TypedProgram.fn_observes_type_params`), in the module that lists its calls: the
-// one that walked its body, where `fn_instance_flavor` reads the mark.
+// one that walked its body, where `fn_instance_flavor` reads the mark. The marks
+// of the modules `visible` and not in `modules`, a stage below, are settled: they
+// seed the graph, and only `modules` are marked.
 propagate_type_param_observation :: fn(
-    modules: Map<string, TypedProgram>, diags: Diagnostic[],
+    modules: Map<string, TypedProgram>, diags: Diagnostic[], visible: Map<string, TypedProgram>,
 ) -> void {
-    forwarding :: forwarding_graph(modules) else return
+    forwarding :: forwarding_graph(modules, visible) else return
     solve_reachability(Graph { .successors = forwarding.successors }, forwarding.observing)
     for [_, typed] in modules {
         for [caller, _] in typed.call_sites.calls_in_fn {
@@ -72,15 +74,17 @@ reject_observing_impl_forwards :: fn(
     }
 }
 
-// The forwarding calls of `modules`, or null when no function observes its type
-// parameters by itself: then none does.
-forwarding_graph :: fn(modules: Map<string, TypedProgram>) -> ForwardingGraph | null {
+// The forwarding calls of `modules`, or null when no function of `seeds` observes
+// its type parameters: then none does.
+forwarding_graph :: fn(
+    modules: Map<string, TypedProgram>, seeds: Map<string, TypedProgram>,
+) -> ForwardingGraph | null {
     forwarding :: ForwardingGraph {
         .nodes = Map<i64, i32> {},
         .observing = [],
         .successors = [],
     }
-    for [_, typed] in modules {
+    for [_, typed] in seeds {
         for [id, _] in typed.fn_observes_type_params {
             node :: node_of(forwarding, id)
             forwarding.observing[node] = true

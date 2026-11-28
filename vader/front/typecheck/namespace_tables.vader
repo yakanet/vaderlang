@@ -54,13 +54,14 @@ share_namespace_member_types :: fn(
     targets: ImportTargetTable,
     project: LoadedProject,
     per_module: Map<string, TypedProgram>,
+    visible: Map<string, TypedProgram>,
 ) -> void {
     member_cache :: Map<string, Map<string, Type>> {}
     members :: Map<i32, Map<string, Type>> {}
     for [sym_id, mod_id] in targets.namespace_targets {
         members[sym_id] = member_cache.get_or_put_with(
             mod_id,
-            () -> build_namespace_type_members(mod_id, project, per_module),
+            () -> build_namespace_type_members(mod_id, project, visible),
         )
     }
     for [_, typed] in per_module {

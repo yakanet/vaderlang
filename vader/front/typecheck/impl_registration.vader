@@ -35,12 +35,15 @@ register_project_impls :: fn(
 
 // A call on its type fills an impl member's defaults in the caller's module, any
 // module of the project: their name resolutions travel to each (`import_defaults`).
-// Once every module copied its imports, so they travel with the types copied.
+// Once every module copied its imports, so they travel with the types copied. They
+// travel from every module `visible` into the modules of the stage: a stage below
+// never calls one above by name.
 publish_member_defaults :: fn(
     project: LoadedProject,
     per_module: Map<string, TypedProgram>,
+    visible: Map<string, TypedProgram>,
 ) -> void {
-    for [id, owner] in per_module {
+    for [id, owner] in visible {
         loaded :: project.modules[id] else continue
         for m in members_with_defaults(concat_file_decls(loaded.module.files)) {
             for [_, into] in per_module {

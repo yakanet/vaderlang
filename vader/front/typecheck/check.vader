@@ -28,6 +28,8 @@ export CheckResult :: struct {
     /// (`Map<K,V> implements IndexSet<K, V>`, etc.) are
     /// reachable. `others` keeps the legacy filter that skips std/.
     all_modules: Map<string, TypedProgram>
+    /// What a stage typed over this one reads and extends (`check_project_stage`).
+    stage: StageBase = StageBase {}
 }
 
 /// Type-check `program` (parsed + resolved against `resolved`), a module checked

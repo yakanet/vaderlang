@@ -27,8 +27,16 @@ export SymbolTarget :: struct {
 
 /// Wire every ImportBinding across every loaded module. Emits
 /// R2003 / R2008 on the binding's own span into `project.diags`.
-export wire_imports :: fn(project: LoadedProject) -> ImportTargetTable {
-    out :: ImportTargetTable {}
+///
+/// @param only  the modules whose bindings are wired, by id ; every module when
+///              null. A typecheck stage wires its own, into a copy of the table
+///              of the stage below.
+/// @param out   the table the bindings are added to.
+export wire_imports :: fn(
+    project: LoadedProject,
+    only: Set<string> | null = null,
+    out: ImportTargetTable = ImportTargetTable {},
+) -> ImportTargetTable {
     // One name -> id map for the whole project ; reused across every
     // module's import-path resolution. Hoisted out of the inner loop
     // so it's built once (O(N)) rather than per-module (O(N²)).
@@ -36,8 +44,10 @@ export wire_imports :: fn(project: LoadedProject) -> ImportTargetTable {
     for [_, lm] in project.modules {
         name_to_id[lm.module.module_name] = lm.module.id
     }
-    for [_, loaded] in project.modules {
-        wire_module(loaded, name_to_id, project, out)
+    for [id, loaded] in project.modules {
+        if only == null || id in only {
+            wire_module(loaded, name_to_id, project, out)
+        }
     }
     return out
 }

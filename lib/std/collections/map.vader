@@ -445,6 +445,26 @@ export len :: fn<K, V>(self: Map<K, V>) -> i64 = self.size
 /// True iff no entries have been inserted (or all were removed). O(1).
 export is_empty :: fn<K, V>(self: Map<K, V>) -> bool = self.size == 0
 
+/// A map holding the same entries, in the same order, which a later write to
+/// either leaves the other alone. The keys and values themselves are shared, not
+/// copied. O(entries).
+///
+/// @example
+///   a :: Map<string, i32> {}
+///   a["x"] = 1
+///   b :: a.clone()
+///   b["y"] = 2
+///   a.len()   // 1
+export clone :: fn<K: Hash & Equals, V>(self: Map<K, V>) -> Map<K, V> = Map<K, V> {
+    .ekeys = self.ekeys.clone(),
+    .evals = self.evals.clone(),
+    .index = self.index.clone(),
+    .mask = self.mask,
+    .grow_at = self.grow_at,
+    .size = self.size,
+    .tombs = self.tombs,
+}
+
 // Operator sugar: `m[key]` reads via Index, `m[key] = v` writes via
 // IndexSet, `key in m` dispatches via Contains. The impl bodies reuse `get` /
 // `put` / `contains_key`, so each impl restates the struct's `K: Hash & Equals`
@@ -763,4 +783,19 @@ test_map_keys_walk_allows_writing_present_keys :: fn() -> void {
     }
     assert_eq(m["a"] else 0, 10)
     assert_eq(m["b"] else 0, 20)
+}
+
+@test
+test_map_clone_keeps_entries_and_writes_apart :: fn() -> void {
+    a :: Map<string, i32> {}
+    a["x"] = 1
+    a["y"] = 2
+    a.remove("x")
+    b :: a.clone()
+    b["z"] = 3
+    a["y"] = 20
+    assert_eq(a.len(), 1)
+    assert_eq(b.len(), 2)
+    assert_eq(b["y"] else 0, 2)
+    assert_eq(a["z"] else 0, 0)
 }
