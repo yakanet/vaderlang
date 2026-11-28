@@ -205,7 +205,7 @@ decorator_argument_items :: fn(state: ServerState, uri: string, idx: DocIndex, o
 named_argument_item :: fn(name: string, detail: string) -> JsonValue {
     item :: completion_item(name, .Field, detail)
     item.entries["insertText"] = JsonString { .value = "${name} = " }
-    return item
+    return ranked(item, .Field)
 }
 
 /// The variants an argument may write after the leading dot at `dot`: in

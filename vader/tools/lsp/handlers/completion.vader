@@ -16,6 +16,7 @@ module "vader/tools/lsp/handlers"
 import "json"
 import "std/collections"
 import "std/iter"
+import "std/math"
 import "std/string"
 import "std/uri"
 import "vader/core/symbol"
@@ -90,13 +91,15 @@ export handle_completion :: fn(state: ServerState, params: JsonValue) -> JsonVal
             for d in visible_decls(idx, line, col) {
                 if seen[d.name] != null { continue }
                 seen[d.name] = true
-                items.push(completion_item(d.name, ci_kind(d.kind), decl_detail(d, ctx.decls, ctx.typed)))
+                item :: completion_item(d.name, ci_kind(d.kind), decl_detail(d, ctx.decls, ctx.typed))
+                items.push(scope_ranked(item, d, offset))
             }
 
             for imp in idx.imports {
                 if seen[imp.local] != null { continue }
                 seen[imp.local] = true
-                items.push(completion_item(imp.local, import_ci_kind(imp.local), "import \"${imp.path}\""))
+                item :: completion_item(imp.local, import_ci_kind(imp.local), "import \"${imp.path}\"")
+                items.push(ranked(item, .Imported))
             }
 
             for [alias, path] in idx.namespace_aliases {
@@ -104,7 +107,7 @@ export handle_completion :: fn(state: ServerState, params: JsonValue) -> JsonVal
                     continue
                 }
                 seen[alias] = true
-                items.push(completion_item(alias, .Module, "import \"${path}\""))
+                items.push(ranked(completion_item(alias, .Module, "import \"${path}\""), .Imported))
             }
 
             // Names a wildcard import brings into scope: the index records only
@@ -114,12 +117,12 @@ export handle_completion :: fn(state: ServerState, params: JsonValue) -> JsonVal
             for kw in KEYWORDS {
                 if seen[kw] != null { continue }
                 seen[kw] = true
-                items.push(completion_item(kw, .Keyword, ""))
+                items.push(ranked(completion_item(kw, .Keyword, ""), .Keyword))
             }
             // `module` is a soft keyword: recognised contextually by the parser,
             // not by the lexer keyword table, so it is not in `KEYWORDS`.
             if seen["module"] == null {
-                items.push(completion_item("module", .Keyword, ""))
+                items.push(ranked(completion_item("module", .Keyword, ""), .Keyword))
             }
 
             return completion_list(items)
@@ -186,7 +189,8 @@ append_wildcard_completions :: fn(
     for [path, sym] in wildcard_symbols(typed_project_for(state, fp), idx) {
         if seen[sym.name] != null { continue }
         seen[sym.name] = true
-        items.push(completion_item(sym.name, import_ci_kind(sym.name), "import \"${path}\""))
+        item :: completion_item(sym.name, import_ci_kind(sym.name), "import \"${path}\"")
+        items.push(ranked(item, .Imported))
     }
 }
 
@@ -307,7 +311,7 @@ member_completion :: fn(state: ServerState, uri: string, line0: i32, dot_col: i3
                 if seen[name] != null { continue }
                 seen[name] = true
                 // The field's resolved type is the completion detail (`body: BlockExpr`).
-                items.push(completion_item(name, .Field, display_type(field.ty)))
+                items.push(ranked(completion_item(name, .Field, display_type(field.ty)), .Field))
             }
         }
     }
@@ -320,7 +324,7 @@ member_completion :: fn(state: ServerState, uri: string, line0: i32, dot_col: i3
             continue
         }
         seen[name] = true
-        items.push(completion_item(name, .Method, display_type(method.ty)))
+        items.push(ranked(completion_item(name, .Method, display_type(method.ty)), .Member))
     }
 
     // Free-fn UFCS methods: a free `fn(self: T, ...)` called as `recv.f(...)`, e.g.
@@ -336,7 +340,7 @@ member_completion :: fn(state: ServerState, uri: string, line0: i32, dot_col: i3
         for um in ufcs_methods_for(recv_type, sf.program.file, cached.result.typed) {
             if seen[um.name] != null { continue }
             seen[um.name] = true
-            items.push(completion_item(um.name, .Method, display_type(um.curried)))
+            items.push(ranked(completion_item(um.name, .Method, display_type(um.curried)), .FreeFn))
         }
     }
 
@@ -346,7 +350,7 @@ member_completion :: fn(state: ServerState, uri: string, line0: i32, dot_col: i3
         for mname in typeparam_bound_method_names(recv_type, cached.result.typed) {
             if seen[mname] != null { continue }
             seen[mname] = true
-            items.push(completion_item(mname, .Method, ""))
+            items.push(ranked(completion_item(mname, .Method, ""), .Member))
         }
     }
 
@@ -740,6 +744,44 @@ import_ci_kind :: fn(name: string) -> CompletionItemKind {
         'A'..='Z' -> .Class
         _         -> .Function
     }
+}
+
+// Where a proposal is listed, nearest the cursor first.
+CompletionRank :: enum {
+    /// A field of the receiver, or of the struct or decorator written.
+    Field,
+    /// A member of an impl or a bound of the receiver's type.
+    Member,
+    /// A free fn whose first parameter takes the receiver.
+    FreeFn,
+    /// A parameter, a local, a `for` variable.
+    Binding,
+    /// A top-level declaration of the document.
+    Declaration,
+    /// A name an import brings.
+    Imported,
+    Keyword,
+}
+
+// `item` listed at `rank`, then by `within` among its rank, then by its label:
+// the editor orders proposals by their `sortText`.
+ranked :: fn(item: JsonObject, rank: CompletionRank, within: string = "") -> JsonObject {
+    label :: string_member(item, "label") else ""
+    item.entries["sortText"] = JsonString { .value = "${i32(rank)}${within}${label}" }
+    return item
+}
+
+// Digits a distance in bytes takes in a `sortText`, enough for any document.
+DISTANCE_DIGITS: i64: 10
+
+// A name in scope at the byte `offset`, ranked: a binding by how far its
+// declaration is from the cursor, the nearest first.
+scope_ranked :: fn(item: JsonObject, d: DeclEntry, offset: i64) -> JsonObject {
+    if !is_binding_kind(d.kind) {
+        return ranked(item, .Declaration)
+    }
+    distance :: abs(offset - d.name_span.start.offset)
+    return ranked(item, .Binding, "${distance}".pad_start(DISTANCE_DIGITS, '0'))
 }
 
 completion_item :: fn(label: string, kind: CompletionItemKind, detail: string) -> JsonObject {

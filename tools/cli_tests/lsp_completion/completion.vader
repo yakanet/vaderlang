@@ -34,6 +34,25 @@ item_named :: fn(result: JsonValue, label: string) -> JsonValue {
 detail_of :: fn(result: JsonValue, label: string) -> string =
     string_member(item_named(result, label), "detail") else "<none>"
 
+// The labels of the items of `result` in the order the editor lists them: by
+// `sortText`, the label when there is none.
+listed_labels :: fn(result: JsonValue) -> string[] {
+    keyed: [string, string][]: []
+    for item in array_at(result, ["items"]) {
+        label :: string_member(item, "label") else ""
+        keyed.push([string_member(item, "sortText") else label, label])
+    }
+    return sort(keyed, (a: [string, string], b: [string, string]) -> a.0 < b.0).map((k) -> k.1).collect()
+}
+
+// Whether `first` is listed before `second` in `result`.
+lists_before :: fn(result: JsonValue, first: string, second: string) -> bool {
+    order :: listed_labels(result)
+    at_first :: order.index_of(first) else return false
+    at_second :: order.index_of(second) else return false
+    return at_first < at_second
+}
+
 // Whether the completion list `result` offers `label`.
 offers :: fn(result: JsonValue, label: string) -> bool = labels_of(result).contains(label)
 
@@ -198,6 +217,39 @@ test_member_completion_lists_fields_and_methods :: fn() -> void {
     // A field is CompletionItemKind.Field (5), a method Method (2).
     assert_eq(int_at(item_named(list, "x"), ["kind"]), 5)
     assert_eq(int_at(item_named(list, "greet"), ["kind"]), 2)
+}
+
+// After a dot, what the receiver's type declares comes first: its fields, then
+// the members of its impls, then the free fns that take it.
+@test
+test_member_completion_lists_fields_then_impl_members_then_free_fns :: fn() -> void {
+    results :: drive(
+        "member_order",
+        MEMBER_SOURCE,
+        [complete_at(Spot { .line = 17, .character = 13 })],
+    )
+    list :: results[0]
+    order :: listed_labels(list).join(" ")
+    assert(lists_before(list, "y", "greet"), order)
+    assert(lists_before(list, "greet", "magnitude"), order)
+}
+
+// Without a dot, the nearest names come first: the locals, the nearest declared
+// first, then the module's declarations, then what an import brings, then the
+// keywords.
+@test
+test_completion_lists_the_nearest_names_first :: fn() -> void {
+    results :: drive(
+        "scope_order",
+        COMPLETION_SOURCE,
+        [complete_at(Spot { .line = 17, .character = 4 })],
+    )
+    list :: results[0]
+    order :: listed_labels(list).join(" ")
+    assert(lists_before(list, "y", "p"), order)
+    assert(lists_before(list, "p", "double"), order)
+    assert(lists_before(list, "double", "println"), order)
+    assert(lists_before(list, "println", "return"), order)
 }
 
 TRAILING_DOT_SOURCE :: r"""
