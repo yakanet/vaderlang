@@ -146,7 +146,7 @@ export create_dir :: fn(path: string) -> void | IOError {
     // and the re-test then asks about "the current directory ON DRIVE C:", a
     // per-drive notion that need not exist when the process works from another
     // drive (a CI runner on `D:\a\...` with a `C:` temp directory).
-    for i in path.to_path().root().as_string().byte_len()..<path.byte_len() {
+    for i in string(path.to_path().root()).byte_len()..<path.byte_len() {
         if path.byte_at(i) != '/' {
             continue
         }

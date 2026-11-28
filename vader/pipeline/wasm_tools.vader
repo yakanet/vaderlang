@@ -110,8 +110,8 @@ export optimize_core_module :: fn(core: u8[]) -> u8[] | WasmToolProblem {
         return WasmToolProblem { .message = "no folder for wasm-opt to work in: ${work.message()}" }
     }
     defer remove(work, RemoveOptions { .recursive = true })
-    input :: work.to_path().join("core.wasm").as_string()
-    output :: work.to_path().join("optimized.wasm").as_string()
+    input :: string(work.to_path().join("core.wasm"))
+    output :: string(work.to_path().join("optimized.wasm"))
     written :: write_file(input, core) else {
         return WasmToolProblem { .message = "cannot write `${input}`: ${written.message()}" }
     }

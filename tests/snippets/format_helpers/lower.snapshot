@@ -90,6 +90,8 @@
     fn std.numbers.hex_digit  // std_numbers$hex_digit
     fn std.numbers.to_bin  // std_numbers$to_bin
     fn std.numbers.to_hex  // std_numbers$to_hex
+    fn std_numbers$Notation$Equals$equals
+    fn std_numbers$Notation$Equals$equals$guard
     fn std_numbers$SignMode$Equals$equals
     fn std_numbers$SignMode$Equals$equals$guard
   std/string

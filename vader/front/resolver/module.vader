@@ -231,7 +231,7 @@ export join_path :: fn(base: string, seg: string) -> string {
 
 /// Directory portion of `path` (everything before the last `/`).
 /// Returns "" when no separator is present. Uses `std/path::parent`.
-export dir_of :: fn(path: string) -> string { return path.to_path().parent().as_string() }
+export dir_of :: fn(path: string) -> string { return string(path.to_path().parent()) }
 
 /// `path` made absolute against the working directory, the base a relative path
 /// is read from. On Windows a path from the root (`/x`) takes the drive of the
@@ -248,7 +248,7 @@ export absolute_path :: fn(path: string) -> string =
 /// @param path  a `/`- or `\`-separated path, relative to the working directory
 ///              or absolute.
 export normalized_path :: fn(path: string) -> string =
-    absolute_path(path.to_posix()).to_path().normalize().as_string()
+    absolute_path(path.to_posix()).to_path().normalize()
 
 /// The path a running program names `file` by: from the root of `project`, or of
 /// the working directory for a file compiled on its own; the whole path for a file

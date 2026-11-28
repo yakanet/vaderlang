@@ -80,14 +80,15 @@ export EMPTY_PATH :: Path("")
 
 // ---- accessors ------------------------------------------------------------
 
-/// Return the underlying string representation. Inverse of `to_path`.
-export as_string :: fn(self: Path) -> string = string(self)
+// A path flows into a `string` slot as its string, inverse of `to_path`; it
+// renders through `string`'s `Display`.
+Path implements Into<string> -> string(self)
 
 /// The path with the separator of the OS the program runs on, as `to_native`
 /// gives it for a string.
 ///
 /// @param self  a path in the canonical `/` form.
-export to_native :: fn(self: Path) -> string = self.as_string().to_native()
+export to_native :: fn(self: Path) -> string = string(self).to_native()
 
 /// The last segment: a file or directory name, without separator. Empty for a
 /// root and for the empty path; a `/` at the end is read past.
@@ -410,12 +411,21 @@ import "std/testing"
 
 @test test_to_path :: fn() -> void {
     p :: "a/b/c".to_path()
-    assert_eq(p.as_string(), "a/b/c")
+    assert_eq(string(p), "a/b/c")
+}
+
+@test test_path_display :: fn() -> void {
+    assert_eq("${"a/b/".to_path()}", "a/b")
+}
+
+@test test_path_display_in_a_union :: fn() -> void {
+    found: Path | null: "a/b".to_path()
+    assert_eq("${found}", "a/b")
 }
 
 @test test_empty_path :: fn() -> void {
     p :: EMPTY_PATH
-    assert_eq(p.as_string(), "")
+    assert_eq(string(p), "")
 }
 
 @test test_is_absolute :: fn() -> void {
@@ -426,11 +436,11 @@ import "std/testing"
 }
 
 @test test_parent :: fn() -> void {
-    assert_eq("a/b/c".to_path().parent().as_string(), "a/b")
-    assert_eq("a".to_path().parent().as_string(), "")
-    assert_eq("/usr/bin/cat".to_path().parent().as_string(), "/usr/bin")
-    assert_eq("/usr".to_path().parent().as_string(), "/")
-    assert_eq("/".to_path().parent().as_string(), "/")
+    assert_eq(string("a/b/c".to_path().parent()), "a/b")
+    assert_eq(string("a".to_path().parent()), "")
+    assert_eq(string("/usr/bin/cat".to_path().parent()), "/usr/bin")
+    assert_eq(string("/usr".to_path().parent()), "/")
+    assert_eq(string("/".to_path().parent()), "/")
 }
 
 @test test_filename :: fn() -> void {
@@ -441,17 +451,17 @@ import "std/testing"
 
 @test
 test_a_trailing_separator_is_read_past :: fn() -> void {
-    assert_eq("a/b/".to_path().as_string(), "a/b")
-    assert_eq("a//".to_path().as_string(), "a")
-    assert_eq("/".to_path().as_string(), "/")
+    assert_eq(string("a/b/".to_path()), "a/b")
+    assert_eq(string("a//".to_path()), "a")
+    assert_eq(string("/".to_path()), "/")
     assert_eq(filename_on("a/b/", .Linux), "b")
     assert_eq(parent_on("a/b/", .Linux), "a")
 }
 
 @test
 test_root :: fn() -> void {
-    assert_eq("/usr/bin".to_path().root().as_string(), "/")
-    assert_eq("src/main".to_path().root().as_string(), "")
+    assert_eq(string("/usr/bin".to_path().root()), "/")
+    assert_eq(string("src/main".to_path().root()), "")
 }
 
 @test
@@ -558,9 +568,9 @@ test_to_posix_on_each_os :: fn() -> void {
 }
 
 @test test_join :: fn() -> void {
-    assert_eq("a".to_path().join("b").as_string(), "a/b")
-    assert_eq("a/".to_path().join("b").as_string(), "a/b")
-    assert_eq(EMPTY_PATH.join("b").as_string(), "b")
+    assert_eq(string("a".to_path().join("b")), "a/b")
+    assert_eq(string("a/".to_path().join("b")), "a/b")
+    assert_eq(string(EMPTY_PATH.join("b")), "b")
 }
 
 @test test_starts_ends_with :: fn() -> void {

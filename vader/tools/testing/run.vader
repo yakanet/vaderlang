@@ -103,7 +103,7 @@ export lower_tests :: fn(
 export listed_tests :: fn(entry: TestEntry, diagnostics: Diagnostic[]) -> DiscoveredTest[] | null {
     programs: Program[]: []
     for file in entry_files(entry.path) {
-        path :: file.as_string()
+        path :: string(file)
         source :: read_file_string(path) else return null
         parsed :: parse_source(source, path)
         if parsed.errors.len() > 0 {

@@ -59,7 +59,7 @@ ProjectEntry :: struct {
 // why it names nothing to compile: 2 for an `--entry` (`selected`) that has
 // nothing to choose from, 1 otherwise.
 resolve_input :: fn(command: string, path: Path, selected: string) -> ProjectInput | i32 {
-    dir :: path.as_string()
+    dir :: string(path)
     if !is_dir(dir) {
         if selected != "" {
             eprintln("vader ${command}: `--entry` chooses among a project's entries, "

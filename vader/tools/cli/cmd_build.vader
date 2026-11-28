@@ -264,7 +264,7 @@ launch_line :: fn(binary: Path, target: Target | null) -> string[] | null {
     if target != null && is_wasm(target) {
         return wasmtime_line(binary)
     }
-    exe :: linked_binary(binary.as_string()) else {
+    exe :: linked_binary(binary) else {
         eprintln("vader ${RUN_COMMAND}: the build left no program at `${binary.to_native()}`")
         return null
     }
@@ -274,7 +274,7 @@ launch_line :: fn(binary: Path, target: Target | null) -> string[] | null {
 // `wasmtime run` on the component at `binary` (`wasmtime_command`); null after
 // saying the build left none. `cmd_build` checked wasmtime before compiling.
 wasmtime_line :: fn(binary: Path) -> string[] | null {
-    component :: binary.as_string()
+    component :: string(binary)
     if !exists(component) {
         eprintln("vader ${RUN_COMMAND}: the build left no component at `${binary.to_native()}`")
         return null
@@ -329,9 +329,9 @@ seed_target_list :: fn(seed_flag: string, no_split: bool) -> Target[] | null {
 // `.virt` for a bytecode dump.
 strip_input_suffix :: fn(file: Path) -> Path =
     if file.extension() == "virt" {
-        file.as_string().trim_suffix(".virt").to_path()
+        string(file).trim_suffix(".virt").to_path()
     } else {
-        file.as_string().trim_suffix(".vader").to_path()
+        string(file).trim_suffix(".vader").to_path()
     }
 
 // Build or check the `vader.json` project through the driver that file stands
@@ -410,7 +410,7 @@ ready_to_emit :: fn(b: CfgBytecode, command: string, file: Path) -> bool {
 
 // Read a `.virt` text dump and reconstruct its `BytecodeModule`, or say why not.
 virt_module :: fn(file: Path) -> BytecodeModule | null {
-    src :: read_file_string(file.as_string()) else {
+    src :: read_file_string(file) else {
         eprintln("vader build: cannot read ${file.to_native()}")
         return null
     }

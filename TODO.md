@@ -261,8 +261,6 @@ flat array in place of a map is worth ≤ 8 % once that lands.
 
 - [ ] **`JsonValue` has no `Display`** (noted 2026-10-21). `${json}` is T3018, and `stringify` (`lib/json/json.vader`) is the only spelling. A union dispatches through a trait all its variants implement (ADR 0047), so one `Display` impl per variant makes `${json}` work with no compiler change.
 
-- [ ] **`Path`, `Duration` and `Monotonic` print through their backing type** (noted 2026-10-21). `${d}` on a `Duration` gives `1500`, with no unit. Nothing blocks a `Display` of their own since a boxed scalar distinct carries its own type ([ADR 0189](./docs/adr/0189-a-boxed-scalar-distinct-carries-its-own-type.md)): an `X | null` renders through it. To write, then `Path.as_string` (`lib/std/path/path.vader`) can go.
-
 - [ ] **`std/bignum` (`BigInteger` / `BigDecimal`**) arbitrary precision. Use cases : JSON parsing without precision loss past 2^53, money/financial DSLs, crypto bignums. Pure Vader ~600-1000 LoC each. BigInteger first.
 
 - [ ] **`std/encoding` over `Buffer`: the consumer the multi-byte memory opcodes are waiting for** (noted 2026-07-27). `LoadI32`/`I64`/`F64` and their `Store*` twins are implemented end to end, VM (`vm/exec.vader`), C emit (`emit/c/buffers.vader` → `vader_buffer_load_i32`), dump, `.virt` reader, but NOTHING can mint them: a memory op only comes from a mangle match in `midir/select/intrinsics.vader`, and `std/core/buffer.vader`'s `ByteAccess` declares only `load_u8` / `store_u8` / `memory_copy` / `intern_string` / `write_string`. They are an ABI landed ahead of its surface; do not prune them as unreachable (an audit nearly did). Two constraints to settle before exposing anything:

@@ -385,7 +385,6 @@ static uint8_t std_io$errno_kind(int32_t l0);
 static vader_box_t std_io$failure_unless(bool l0, vader_string_t l1);
 static void* std_io$io_error_of(int32_t l0, vader_string_t l1);
 static void* std_io$last_io_error(vader_string_t l0);
-static vader_string_t std_path$as_string(vader_string_t l0);
 static bool std_path$is_ascii_letter(uint8_t l0);
 static vader_box_t std_path$next_separator(vader_string_t l0, int64_t l1);
 static int64_t std_path$prefix_length(vader_string_t l0, uint8_t l1);
@@ -1133,7 +1132,7 @@ static vader_string_t std_env$temp_dir(void) {
 static vader_string_t std_env$temp_dir_of(vader_box_t l0) {
 	vader_string_t l1;
 	vader_box_t l2;
-	vader_string_t t0, t1;
+	vader_string_t t0;
 	l2 = l0;
 	if (l2.tag == 0u) {
 		l1 = 0u;
@@ -1142,8 +1141,7 @@ static vader_string_t std_env$temp_dir_of(vader_box_t l0) {
 	}
 	if (!(l1 == 0u)) {
 		t0 = std_path$to_path(l1);
-		t1 = std_path$as_string(t0);
-		return t1;
+		return t0;
 	}
 	return 19u;
 }
@@ -1192,8 +1190,7 @@ static vader_box_t std_fs$create_dir(vader_string_t l0) {
 	}
 	t1 = std_path$to_path(l0);
 	t2 = std_path$root(t1);
-	t1 = std_path$as_string(t2);
-	l1 = (int64_t) vader_string_byte_len(t1);
+	l1 = (int64_t) vader_string_byte_len(t2);
 	l2 = (int64_t) vader_string_byte_len(l0);
 	while ((l1 < l2)) {
 		if (vader_string_byte_at(l0, (size_t) l1) != INT32_C(47)) {
@@ -2798,10 +2795,6 @@ static vader_string_t std_path$root(vader_string_t l0) {
 	l2 = vader_host_std_core$Runtime$current_os();
 	l3 = std_path$root_length(l1, l2);
 	return vader_string_byte_slice(l1, INT64_C(0), l3);
-}
-
-static vader_string_t std_path$as_string(vader_string_t l0) {
-	return l0;
 }
 
 static vader_string_t std_path$without_trailing_separators(vader_string_t l0, uint8_t l1) {

@@ -35,7 +35,7 @@ cmd_expand :: fn(args: string[]) -> i32 {
         return entry
     }
     include_path_flags :: given_include_paths(parsed)
-    loaded :: load_project(entry.file.as_string(), include_path_flags, entry.project_root)
+    loaded :: load_project(entry.file, include_path_flags, entry.project_root)
     if any_error_diag(loaded.diags) {
         eprintln(loaded.diags.dump_diagnostics_with_file())
         return 1

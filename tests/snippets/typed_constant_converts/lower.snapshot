@@ -141,6 +141,8 @@
     fn std_io$IOErrorKind$Equals$equals$guard
     struct std.io.IOError  // std_io$IOError
   std/numbers
+    fn std_numbers$Notation$Equals$equals
+    fn std_numbers$Notation$Equals$equals$guard
     fn std_numbers$SignMode$Equals$equals
     fn std_numbers$SignMode$Equals$equals$guard
   std/path

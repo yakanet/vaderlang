@@ -2,7 +2,7 @@
 
 ## snippet
   snippet.show_path :: fn(label: string, p: Path) -> void {  // snippet$show_path
-      std.console.println<string>(concat_3(label, "=", std.path.as_string(p)))
+      std.console.println<string>(concat_3(label, "=", p))
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       p: Path = std.path.to_path("src/parser/expr.ts")
@@ -120,7 +120,6 @@
     fn std_io$IOErrorKind$Equals$equals$guard
   std/path
     const EMPTY_PATH: Path  inline
-    fn std.path.as_string  // std_path$as_string
     fn std.path.ends_with  // std_path$ends_with
     fn std.path.extension  // std_path$extension
     fn std.path.extension_dot  // std_path$extension_dot

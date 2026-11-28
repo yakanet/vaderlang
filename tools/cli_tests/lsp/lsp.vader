@@ -194,7 +194,7 @@ export drive :: fn(
 export write_files :: fn(dir: string, files: [string, string][]) -> void {
     for file in files {
         path :: "${dir}/${file.0}"
-        assert_succeeds(create_dir(to_path(path).parent().as_string()))
+        assert_succeeds(create_dir(to_path(path).parent()))
         assert_succeeds(write_file(path, file.1))
     }
 }

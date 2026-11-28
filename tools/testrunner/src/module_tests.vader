@@ -26,7 +26,7 @@ TEST_ROOTS: string[]: ["lib", "vader", "tools"]
 find_module_tests :: fn(found: Discovery) -> void {
     for root in TEST_ROOTS {
         files :: discover_vader_files(root.to_path())
-        entries :: test_entries(root.to_path(), files, []).map((e) -> e.path.as_string())
+        entries :: test_entries(root.to_path(), files, []).map((e) -> string(e.path))
         for path in sort(entries.collect(), compare_ascending) {
             found.cases.push(
                 Case {
@@ -52,7 +52,7 @@ unwalked_tests :: fn(root: string, walked: Path[]) -> string[] | IOError {
     walker :: walk(root) else return walker
     known :: Set<string> {}
     for path in walked {
-        known.add(path.as_string())
+        known.add(string(path))
     }
     out: string[]: []
     for entry in walker {

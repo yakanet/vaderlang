@@ -72,7 +72,7 @@ export prepare_evaluated_project_with :: fn(
     // vader/support/profile.
     Prof.prof_begin(.Load)
     loaded :: load_project(
-        file.as_string(),
+        file,
         include_path_flags,
         project_root,
         view,

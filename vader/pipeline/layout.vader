@@ -105,13 +105,13 @@ export EXPANDED_DIR :: "build/expanded"
 /// @param project_root  the project of the entry, null for a file on its own.
 export write_expanded :: fn(b: CfgBytecode, file: Path, project_root: string | null) -> void {
     root :: expansion_root(file, project_root)
-    dir :: root.to_path().join(EXPANDED_DIR).normalize().as_string()
+    dir :: string(root.to_path().join(EXPANDED_DIR).normalize())
     written :: Map<string, string> {}
     names :: Set<string> {}
     for source in b.generated.sources {
         name :: expanded_name(source.file, root) else continue
         names.add(name)
-        path :: dir.to_path().join(name).as_string()
+        path :: string(dir.to_path().join(name))
         if !holds(path, source.content) && !write_text(path, source.content) {
             continue
         }
@@ -179,7 +179,7 @@ is_generated :: fn(path: string) -> bool {
 /// @param file          the entry.
 /// @param project_root  the project of the entry, null for a file on its own.
 export expansion_root :: fn(file: Path, project_root: string | null) -> string =
-    project_root else entry_folder_of(file.as_string())
+    project_root else entry_folder_of(file)
 
 /// The copy a build writes of the code parsed under `file`, absolute and
 /// normalised (`normalized_path`) when `root` is absolute: null for a file a
@@ -189,7 +189,7 @@ export expansion_root :: fn(file: Path, project_root: string | null) -> string =
 /// @param root  the folder the copies go under (`expansion_root`).
 export expanded_copy :: fn(file: string, root: string) -> string | null {
     name :: expanded_name(file, root) else return null
-    return normalized_path(root.to_path().join(EXPANDED_DIR).join(name).as_string())
+    return normalized_path(root.to_path().join(EXPANDED_DIR).join(name))
 }
 
 /// The folder whose `EXPANDED_DIR` holds the file `path`, null for a file
@@ -216,7 +216,7 @@ export holds :: fn(path: string, content: string) -> bool {
 /// @param content  what it holds once written.
 /// @return         false after saying it could not.
 export write_text :: fn(path: string, content: string) -> bool {
-    if !ensure_dir(path.to_path().parent().as_string()) {
+    if !ensure_dir(path.to_path().parent()) {
         return false
     }
     failed :: write_file(path, content) else {

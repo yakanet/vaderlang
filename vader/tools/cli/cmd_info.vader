@@ -38,7 +38,7 @@ cmd_info :: fn(args: string[]) -> i32 {
     if reject_extra_positionals("info", parsed) {
         return 1
     }
-    info :: project_info(action_input(parsed).as_string(), !parsed.bool_flag("no-driver-build"))
+    info :: project_info(action_input(parsed), !parsed.bool_flag("no-driver-build"))
     if info is i32 {
         return info
     }

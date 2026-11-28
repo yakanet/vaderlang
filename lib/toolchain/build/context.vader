@@ -181,7 +181,7 @@ export BuildTarget :: Protocol.BuildTarget
 // line is unknown (it is a behaviour, not a statement) but the faulty FILE never
 // is, and `empty_span` would render as `<synthetic>`, naming nothing.
 driver_span :: fn(ctx: BuildContext) -> Span =
-    file_head_span(Path(ctx.project_root).join(ctx.description_file).as_string())
+    file_head_span(Path(ctx.project_root).join(ctx.description_file))
 
 // ---- configuration --------------------------------------------------------
 

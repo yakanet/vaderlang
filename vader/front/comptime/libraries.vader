@@ -247,7 +247,7 @@ folder_beside :: fn(folder: string, relative: string) -> string {
 // `relative` resolved in `folder`, its `.` and `..` collapsed: two constants that
 // name one file by two spellings describe the same binary.
 path_beside :: fn(folder: string, relative: string) -> string =
-    join_path(folder, relative).to_path().normalize().as_string()
+    join_path(folder, relative).to_path().normalize()
 
 // The string field `name` of `value`, or null when it is absent or not a string.
 string_field :: fn(value: StructValue, name: string) -> string | null {

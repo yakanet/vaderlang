@@ -63,11 +63,11 @@ file_name :: fn(t: DiscoveredTest) -> string = t.path.filename()
 /// @param target  a folder, or a file.
 export discover_vader_files :: fn(target: Path) -> Path[] {
     out: Path[]: []
-    if !exists(target.as_string()) {
+    if !exists(target) {
         return out
     }
-    if is_dir(target.as_string()) {
-        walk_source_folders(target.as_string(), fn(_: string, files: string[]) {
+    if is_dir(target) {
+        walk_source_folders(target, fn(_: string, files: string[]) {
             for f in files {
                 out.push(f.to_path())
             }
@@ -99,7 +99,7 @@ pick_module_representatives :: fn(files: Path[], filters: TestFilter[]) -> TestE
     by_dir :: Map<string, Path[]> {}
     for f in files {
         // `parent()` yields "" for a bare filename, which the grouping keys as ".".
-        parent_dir :: f.parent().as_string()
+        parent_dir :: string(f.parent())
         d :: if parent_dir == "" { "." } else { parent_dir }
         by_dir.get_or_put_with(d, () -> []).push(f)
     }
@@ -148,7 +148,7 @@ group_representatives :: fn(
 ///
 /// @param entry  the path of a `TestEntry`.
 export entry_files :: fn(entry: Path) -> Path[] {
-    folder :: entry.as_string()
+    folder :: string(entry)
     if !is_dir(folder) {
         return [entry]
     }
@@ -163,14 +163,14 @@ export entry_files :: fn(entry: Path) -> Path[] {
 ///
 /// @param f  a `.vader` file.
 export file_facts :: fn(f: Path) -> FileFacts {
-    src :: read_file_string(f.as_string()) else {
+    src :: read_file_string(f) else {
         return FileFacts {
             .declared = "",
             .has_tests = true,
             .names_complete = false,
         }
     }
-    header :: parse_module_header(src, f.as_string())
+    header :: parse_module_header(src, f)
     declared :: if header is ModuleHeader { header.name } else { "" }
     return read_tests(declared, src)
 }
@@ -268,7 +268,7 @@ test_discovery_skips_the_folders_the_loader_skips :: fn() -> void {
     }
     found: string[]: []
     for p in discover_vader_files(root.to_path()) {
-        found.push(p.as_string())
+        found.push(p)
     }
     assert_eq(
         sort(found, compare_ascending).join(" "),
@@ -316,7 +316,7 @@ test_discovery_skips_the_folders_the_loader_skips :: fn() -> void {
     ]
     entries :: group_representatives("probe", group, facts)
     assert_eq(entries.len(), 1)
-    assert_eq(entries[0].path.as_string(), "probe")
+    assert_eq(string(entries[0].path), "probe")
 }
 
 @test test_an_imported_per_file_module_keeps_its_own_entry :: fn() -> void {

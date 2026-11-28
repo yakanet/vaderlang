@@ -84,7 +84,7 @@ FLAGS: FlagSpec[]: [
 // that belong to none.
 scratch_root :: fn() -> string {
     checkout :: current_working_directory().hash().to_hex()
-    return temp_dir().to_path().join("vader-testrunner-${checkout}").as_string()
+    return temp_dir().to_path().join("vader-testrunner-${checkout}")
 }
 
 // The folders the binary is built from.

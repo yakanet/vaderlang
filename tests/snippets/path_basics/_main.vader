@@ -4,7 +4,7 @@ import "std/console"
 import "std/path"
 
 export show_path :: fn(label: string, p: Path) -> void {
-    println("${label}=${p.as_string()}")
+    println("${label}=${p}")
 }
 
 main :: fn() -> i32 {

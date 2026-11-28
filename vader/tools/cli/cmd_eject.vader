@@ -36,7 +36,7 @@ cmd_eject :: fn(args: string[]) -> i32 {
     if reject_extra_positionals("eject", parsed) {
         return 1
     }
-    dir :: action_input(parsed).as_string()
+    dir :: string(action_input(parsed))
     manifest :: ejectable_manifest(dir) else return 1
     driver :: join_path(dir, DRIVER_FILENAME)
     written :: write_file(driver, render_driver(manifest)) else {

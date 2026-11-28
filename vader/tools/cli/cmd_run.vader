@@ -40,7 +40,7 @@ cmd_run :: fn(args: string[]) -> i32 {
 // program itself skips, then what follows it.
 program_arguments :: fn(parsed: ParsedArgs, path: Path) -> string[] {
     if parsed.positionals.is_empty() {
-        return [path.as_string()]
+        return [string(path)]
     }
     return parsed.positionals
 }
@@ -65,7 +65,7 @@ run_file :: fn(
 // `@extern`s, as a source run has. The exit code of its `main`, or 1 after
 // saying why it could not run.
 run_virt :: fn(path: Path, forward: string[]) -> i32 {
-    source :: read_file_string(path.as_string()) else {
+    source :: read_file_string(path) else {
         eprintln("vader run: cannot read ${path.to_native()}")
         return 1
     }

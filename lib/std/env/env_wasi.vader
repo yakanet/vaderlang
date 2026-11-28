@@ -64,5 +64,5 @@ current_working_directory :: fn() -> string = wasi_env().cwd
 @target(.Wasi)
 set_current_working_directory :: fn(path: string) -> void | IOError {
     env :: wasi_env()
-    env.cwd = env.cwd.to_path().join(path).normalize().as_string()
+    env.cwd = string(env.cwd.to_path().join(path).normalize())
 }

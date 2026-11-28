@@ -168,6 +168,10 @@ Instant implements Sub<Instant, Duration> -> Duration(i64(self) - i64(other))
 // interpolation and `println(instant)`.
 Instant implements Display -> format_iso8601(self)
 
+// A monotonic reading renders exactly, in nanoseconds: its epoch is opaque, so
+// only its distance to another reading means anything.
+Monotonic implements Display -> "${i64(self)} ns"
+
 // `monotonic + duration`: shift a Monotonic instant forward.
 Monotonic implements Add<Duration, Monotonic> -> Monotonic(i64(self) + i64(other))
 
@@ -175,6 +179,9 @@ Monotonic implements Add<Duration, Monotonic> -> Monotonic(i64(self) + i64(other
 // both default to `Self` (Duration).
 Duration implements Add -> Duration(i64(self) + i64(other))
 Duration implements Sub -> Duration(i64(self) - i64(other))
+
+// A duration renders in its most readable unit, as `format` gives it.
+Duration implements Display -> self.format()
 
 // ---- Duration accessors --------------------------------------------------
 
@@ -448,6 +455,19 @@ import "std/testing"
     assert_eq(millis(7).format(),      "7 ms")
     assert_eq(seconds(3).format(),     "3 s")
     assert_eq(nanos(-250).format(),    "-250 ns")
+}
+
+@test test_duration_display :: fn() -> void {
+    assert_eq("${millis(42)}", "42 ms")
+}
+
+@test test_duration_display_in_a_union :: fn() -> void {
+    timeout: Duration | null: seconds(3)
+    assert_eq("${timeout}", "3 s")
+}
+
+@test test_monotonic_display :: fn() -> void {
+    assert_eq("${Monotonic(1500)}", "1500 ns")
 }
 
 @test test_duration_accessors :: fn() -> void {

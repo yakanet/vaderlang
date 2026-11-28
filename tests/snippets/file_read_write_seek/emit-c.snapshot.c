@@ -367,7 +367,6 @@ static vader_box_t std_io$refill(void* l0);
 static void std_io$reserve(void* l0);
 static vader_box_t std_io$take_through(void* l0, uint8_t l1, int64_t l2);
 static int64_t std_math$min__i64(int64_t l0, int64_t l1);
-static vader_string_t std_path$as_string(vader_string_t l0);
 static bool std_path$is_ascii_letter(uint8_t l0);
 static vader_box_t std_path$next_separator(vader_string_t l0, int64_t l1);
 static int64_t std_path$prefix_length(vader_string_t l0, uint8_t l1);
@@ -1144,7 +1143,7 @@ static vader_string_t std_env$temp_dir(void) {
 static vader_string_t std_env$temp_dir_of(vader_box_t l0) {
 	vader_string_t l1;
 	vader_box_t l2;
-	vader_string_t t0, t1;
+	vader_string_t t0;
 	l2 = l0;
 	if (l2.tag == 0u) {
 		l1 = 0u;
@@ -1153,8 +1152,7 @@ static vader_string_t std_env$temp_dir_of(vader_box_t l0) {
 	}
 	if (!(l1 == 0u)) {
 		t0 = std_path$to_path(l1);
-		t1 = std_path$as_string(t0);
-		return t1;
+		return t0;
 	}
 	return 25u;
 }
@@ -2563,10 +2561,6 @@ static vader_string_t std_path$to_path(vader_string_t l0) {
 	l1 = vader_host_std_core$Runtime$current_os();
 	t1 = std_path$without_trailing_separators(l0, l1);
 	return t1;
-}
-
-static vader_string_t std_path$as_string(vader_string_t l0) {
-	return l0;
 }
 
 static vader_string_t std_path$without_trailing_separators(vader_string_t l0, uint8_t l1) {

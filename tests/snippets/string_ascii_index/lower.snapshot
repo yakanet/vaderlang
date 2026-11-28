@@ -218,6 +218,8 @@
     fn std_io$IOErrorKind$Equals$equals
     fn std_io$IOErrorKind$Equals$equals$guard
   std/numbers
+    fn std_numbers$Notation$Equals$equals
+    fn std_numbers$Notation$Equals$equals$guard
     fn std_numbers$SignMode$Equals$equals
     fn std_numbers$SignMode$Equals$equals$guard
   std/path

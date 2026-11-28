@@ -135,7 +135,6 @@ static bool std_core$is_empty__string(void* l0);
 static bool std_core$is_utf8_continuation(uint8_t l0);
 static int64_t std_core$write_bool(void* l0, int64_t l1, bool l2);
 static int64_t std_core$write_string_at(void* l0, int64_t l1, vader_string_t l2);
-static vader_string_t std_path$as_string(vader_string_t l0);
 static bool std_path$ends_with(vader_string_t l0, vader_string_t l1);
 static vader_string_t std_path$extension(vader_string_t l0);
 static vader_box_t std_path$extension_dot(vader_string_t l0);
@@ -241,13 +240,11 @@ static void vader_host_system_posix$sys_end_on_broken_pipe(void) {
 #pragma GCC diagnostic pop
 
 static void snippet$show_path(vader_string_t l0, vader_string_t l1) {
-	vader_string_t l2 = 0;
 	vader_string_t t0 = 0;
-	vader_string_t* gc_atom_roots[4] = { &l0, &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 0u, NULL, NULL, 0u, NULL, 4u, gc_atom_roots };
+	vader_string_t* gc_atom_roots[3] = { &l0, &l1, &t0 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 0u, NULL, NULL, 0u, NULL, 3u, gc_atom_roots };
 	vader_gc_top = &gc_frame;
-	l2 = std_path$as_string(l1);
-	t0 = concat_3(l0, 1u, l2);
+	t0 = concat_3(l0, 1u, l1);
 	std_console$println__string(t0);
 	{ vader_gc_top = gc_frame.prev; return; }
 }
@@ -684,10 +681,6 @@ static void std_console$println__string(vader_string_t l0) {
 	l1 = concat_2(l0, 46u);
 	std_console$write((uint8_t) 0, l1);
 	{ vader_gc_top = gc_frame.prev; return; }
-}
-
-static vader_string_t std_path$as_string(vader_string_t l0) {
-	return l0;
 }
 
 static vader_string_t std_path$to_path(vader_string_t l0) {

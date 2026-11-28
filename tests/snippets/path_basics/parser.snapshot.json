@@ -80,16 +80,8 @@
                     {
                       "kind": "interpolation",
                       "expr": {
-                        "kind": "CallExpr",
-                        "callee": {
-                          "kind": "FieldExpr",
-                          "target": {
-                            "kind": "IdentExpr",
-                            "name": "p"
-                          },
-                          "field": "as_string"
-                        },
-                        "args": []
+                        "kind": "IdentExpr",
+                        "name": "p"
                       }
                     }
                   ]

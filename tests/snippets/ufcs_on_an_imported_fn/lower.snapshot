@@ -154,10 +154,11 @@
     fn std_io$IOErrorKind$Equals$equals$guard
     struct std.io.IOError  // std_io$IOError
   std/numbers
+    fn std_numbers$Notation$Equals$equals
+    fn std_numbers$Notation$Equals$equals$guard
     fn std_numbers$SignMode$Equals$equals
     fn std_numbers$SignMode$Equals$equals$guard
   std/path
-    fn std.path.as_string  // std_path$as_string
     fn std.path.is_ascii_letter  // std_path$is_ascii_letter
     fn std.path.next_separator  // std_path$next_separator
     fn std.path.prefix_length  // std_path$prefix_length

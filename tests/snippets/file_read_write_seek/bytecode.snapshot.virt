@@ -944,7 +944,6 @@ fn 15 std_env$temp_dir_of (any) -> string
   else
     local.get 1   ; e
     call 65   ; std_path$to_path
-    call 66   ; std_path$as_string
     return
   end $L1
   return.lit string.const 25   ; "/tmp"
@@ -2748,7 +2747,7 @@ fn 61 std_io$BufferedReader$Reader$read (ref,ref) -> any
   local.set 3   ; $field_7
   local.get 2   ; $field_6
   local.get 3   ; $field_7
-  call 74   ; std_math$min__i64
+  call 73   ; std_math$min__i64
   local.set 2   ; $field_6
   local.field 0 40 3   ; arg 0 std_io$BufferedReader.buffer
   local.set 6   ; $field_28
@@ -2985,7 +2984,7 @@ fn 65 std_path$to_path (string) -> string
   local $call_4 u8
   local.get 0   ; arg 0
   string.const 38   ; "/"
-  call 72   ; std_string$ends_with
+  call 71   ; std_string$ends_with
   if $L0 void
   else
     local.get 0   ; arg 0
@@ -2995,16 +2994,11 @@ fn 65 std_path$to_path (string) -> string
   local.set 1   ; $call_4
   local.get 0   ; arg 0
   local.get 1   ; $call_4
-  call 67   ; std_path$without_trailing_separators
+  call 66   ; std_path$without_trailing_separators
   return
 end
 
-fn 66 std_path$as_string (string) -> string
-  local.get 0   ; arg 0
-  return
-end
-
-fn 67 std_path$without_trailing_separators (string,u8) -> string
+fn 66 std_path$without_trailing_separators (string,u8) -> string
   local n i64
   local $sub_checked_7 i64
   local $sub_checked_16 i64
@@ -3032,7 +3026,7 @@ fn 67 std_path$without_trailing_separators (string,u8) -> string
   end $L1
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 68   ; std_path$root_length
+  call 67   ; std_path$root_length
   local.set 3   ; $sub_checked_7
   block $L2 void
     loop $L3 void
@@ -3068,12 +3062,12 @@ fn 67 std_path$without_trailing_separators (string,u8) -> string
   return
 end
 
-fn 68 std_path$root_length (string,u8) -> i64
+fn 67 std_path$root_length (string,u8) -> i64
   local prefix i64
   local $call_4 i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 69   ; std_path$prefix_length
+  call 68   ; std_path$prefix_length
   local.set 2   ; prefix
   local.get 0   ; arg 0
   string.byte_len
@@ -3100,7 +3094,7 @@ fn 68 std_path$root_length (string,u8) -> i64
   return
 end
 
-fn 69 std_path$prefix_length (string,u8) -> i64
+fn 68 std_path$prefix_length (string,u8) -> i64
   local n i64
   local __fallback_0 any
   local $add_checked_39 i64
@@ -3119,7 +3113,7 @@ fn 69 std_path$prefix_length (string,u8) -> i64
     local.get 0   ; arg 0
     i64.const 0
     string.byte_at
-    call 70   ; std_path$is_ascii_letter
+    call 69   ; std_path$is_ascii_letter
     if $L2 void
       local.get 0   ; arg 0
       i64.const 1
@@ -3163,7 +3157,7 @@ fn 69 std_path$prefix_length (string,u8) -> i64
   end $L7
   local.get 0   ; arg 0
   i64.const 2
-  call 71   ; std_path$next_separator
+  call 70   ; std_path$next_separator
   local.tee 3   ; __fallback_0
   type_check 0   ; null
   if $L8 void
@@ -3177,7 +3171,7 @@ fn 69 std_path$prefix_length (string,u8) -> i64
   local.set 4   ; $add_checked_39
   local.get 0   ; arg 0
   local.get 4   ; $add_checked_39
-  call 71   ; std_path$next_separator
+  call 70   ; std_path$next_separator
   local.tee 3   ; __fallback_0
   type_check 0   ; null
   if $L9 void
@@ -3189,7 +3183,7 @@ fn 69 std_path$prefix_length (string,u8) -> i64
   return
 end
 
-fn 70 std_path$is_ascii_letter (u8) -> bool
+fn 69 std_path$is_ascii_letter (u8) -> bool
   local and_res bool
   local.get 0   ; arg 0
   i32.const 97
@@ -3223,7 +3217,7 @@ fn 70 std_path$is_ascii_letter (u8) -> bool
   return
 end
 
-fn 71 std_path$next_separator (string,i64) -> any
+fn 70 std_path$next_separator (string,i64) -> any
   local i i64
   local __for_hi_0 i64
   local.get 1   ; arg 1
@@ -3256,7 +3250,7 @@ fn 71 std_path$next_separator (string,i64) -> any
   return.lit null.const
 end
 
-fn 72 std_string$ends_with (string,string) -> bool
+fn 71 std_string$ends_with (string,string) -> bool
   local $call_2 i64
   local $call_3 i64
   local.get 1   ; arg 1
@@ -3283,13 +3277,13 @@ fn 72 std_string$ends_with (string,string) -> bool
     local.get 0   ; arg 0
     local.get 2   ; $call_2
     local.get 1   ; arg 1
-    call 73   ; std_string$matches_at
+    call 72   ; std_string$matches_at
     return
   end $L0
   return.lit bool.const false
 end
 
-fn 73 std_string$matches_at (string,i64,string) -> bool
+fn 72 std_string$matches_at (string,i64,string) -> bool
   local m i64
   local $call_5 i64
   local $add_checked_14 i64
@@ -3353,7 +3347,7 @@ fn 73 std_string$matches_at (string,i64,string) -> bool
   return.lit bool.const true
 end
 
-fn 74 std_math$min__i64 (i64,i64) -> i64
+fn 73 std_math$min__i64 (i64,i64) -> i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   i64.lt

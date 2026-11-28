@@ -42,7 +42,7 @@ cmd_lint :: fn(args: string[]) -> i32 {
         return entry
     }
     include_path_flags :: given_include_paths(parsed)
-    loaded :: load_project(entry.file.as_string(), include_path_flags, entry.project_root)
+    loaded :: load_project(entry.file, include_path_flags, entry.project_root)
     // A parse / import error leaves no trustworthy reference graph: surface it
     // and bail. (Type errors don't matter to a name-reachability walk, so the
     // load stage, not a full typecheck, is the right gate.)

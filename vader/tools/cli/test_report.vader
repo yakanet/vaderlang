@@ -149,7 +149,7 @@ new_event :: fn(name: string) -> Map<string, JsonValue> {
 module_event :: fn(name: string, module: string, path: Path) -> Map<string, JsonValue> {
     event :: new_event(name)
     event["module"] = json_string(module)
-    event["path"] = json_string(normalized_path(path.as_string()))
+    event["path"] = json_string(normalized_path(path))
     return event
 }
 
@@ -158,7 +158,7 @@ module_event :: fn(name: string, module: string, path: Path) -> Map<string, Json
 // needs to go to it; `filter` is the `--filter` that keeps it alone.
 located_event :: fn(name: string, t: DiscoveredTest) -> Map<string, JsonValue> {
     event :: test_event(name, t)
-    event["file"] = json_string(normalized_path(t.path.as_string()))
+    event["file"] = json_string(normalized_path(t.path))
     event["line"] = json_number(f64(t.line))
     event["filter"] = json_string(exact_filter(t))
     return event

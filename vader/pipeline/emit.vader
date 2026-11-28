@@ -337,7 +337,7 @@ export quote_include_dir :: fn(entry: Path) -> string = folder_of(entry)
 ///
 /// @param path  a file path, with `/` or the OS's own separators.
 export folder_of :: fn(path: Path) -> string {
-    parent :: canonicalise(path).parent().as_string()
+    parent :: string(canonicalise(path).parent())
     if parent == "" {
         return "."
     }
@@ -431,7 +431,7 @@ export cc_argv :: fn(
     argv.push_all(native.links)
     push_ldflags(argv, ldflags)
     argv.push("-o")
-    argv.push(out.as_string())
+    argv.push(out)
     push_os_link_flags(argv, os)
     return argv
 }
@@ -440,7 +440,7 @@ export cc_argv :: fn(
 ///
 /// @return 0 on success; 1 after printing why, so a caller can just propagate.
 export write_out :: fn(path: Path, content: u8[] | string) -> i32 {
-    wr :: write_file(path.as_string(), content) else {
+    wr :: write_file(path, content) else {
         eprintln("vader build: cannot write `${path.to_native()}`: ${wr.message()}")
         return 1
     }
@@ -555,7 +555,7 @@ export link_native :: fn(
     // Name the file that EXISTS, not the `-o` we asked for: on Windows they
     // differ, and naming one the user cannot find is worse than naming the
     // platform's own convention.
-    binary :: linked_binary(out.as_string()) else out.as_string()
+    binary :: linked_binary(out) else string(out)
     return NativeLink { .binary = binary, .c_file = c_file }
 }
 
@@ -629,14 +629,14 @@ export write_c_units :: fn(c_file: Path, c: CUnits) -> string[] | null {
     if write_out(c_file, c.main) != 0 {
         return null
     }
-    files :: [c_file.as_string()]
-    base :: c_file.as_string().trim_suffix(".c").to_path()
+    files :: [string(c_file)]
+    base :: string(c_file).trim_suffix(".c").to_path()
     for k in 0..<c.units.len() {
         unit :: unit_path(base, "", c.names[k])
         if write_out(unit, c.units[k]) != 0 {
             return null
         }
-        files.push(unit.as_string())
+        files.push(string(unit))
     }
     return files
 }

@@ -114,7 +114,7 @@ search_data :: fn(parsed: ParsedArgs, project: FileInput | null, home: string) -
     }
     compiler :: compiler_digest()
     dirs: string[]: []
-    if project != null && (project.project_root != null || action_file(parsed).as_string() != "") {
+    if project != null && (project.project_root != null || string(action_file(parsed)) != "") {
         inputs :: path_inputs(parsed, project, home, compiler)
         if inputs is i32 {
             return inputs
@@ -184,7 +184,7 @@ path_inputs :: fn(
     include_path_flags :: given_include_paths(parsed)
     return Doc.doc_inputs(
         scope,
-        project.file.as_string(),
+        project.file,
         include_path_flags,
         project.project_root,
         compiler,
@@ -193,7 +193,7 @@ path_inputs :: fn(
 
 // The folder `layout` names under `home`, normalized.
 data_dir :: fn(home: string, layout: string) -> string =
-    Path(join_path(home, layout)).normalize().as_string()
+    Path(join_path(home, layout)).normalize()
 
 // What bringing a set of data up to date said.
 Refreshed :: struct {
@@ -250,7 +250,7 @@ left_out_lines :: fn(left_out: string[]) -> string[] =
 // a driven project prepared first. Without a project, the synthetic entry of
 // `vader/tools/doc`. The exit code after saying why there is no entry.
 doc_project :: fn(parsed: ParsedArgs) -> FileInput | i32 {
-    path :: action_input(parsed).as_string()
+    path :: string(action_input(parsed))
     dir :: find_project_root(path) else {
         if parsed.string_flag("entry", "") != "" {
             eprintln(
@@ -266,7 +266,7 @@ doc_project :: fn(parsed: ParsedArgs) -> FileInput | i32 {
 
 // The path `vader doc` documents: its argument, the folder `home` without one.
 doc_path :: fn(parsed: ParsedArgs, home: string) -> string {
-    given :: action_file(parsed).as_string()
+    given :: string(action_file(parsed))
     if given == "" {
         return home
     }

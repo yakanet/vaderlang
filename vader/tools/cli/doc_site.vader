@@ -210,7 +210,7 @@ grammar_file :: fn(template: string) -> string | null {
     if exists(bundled) {
         return bundled
     }
-    shared :: Path(join_path(template, "../../${EDITOR_GRAMMAR_FILE}")).normalize().as_string()
+    shared :: string(Path(join_path(template, "../../${EDITOR_GRAMMAR_FILE}")).normalize())
     if exists(shared) {
         return shared
     }

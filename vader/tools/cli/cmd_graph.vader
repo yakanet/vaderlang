@@ -62,7 +62,7 @@ cmd_graph :: fn(args: string[]) -> i32 {
     include_all :: parsed.string_flag("scope", "project") == "all"
     include_path_flags :: given_include_paths(parsed)
 
-    loaded :: load_project(entry.file.as_string(), include_path_flags, entry.project_root)
+    loaded :: load_project(entry.file, include_path_flags, entry.project_root)
     // A parse or import error leaves a graph with edges missing: the one thing
     // this command exists to show. Surface it rather than draw a partial picture.
     if any_error_diag(loaded.diags) {

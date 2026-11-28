@@ -33,7 +33,7 @@ lexer_stage :: fn(input: DumpInput) -> StageOutput {
     if source is StageOutput {
         return source
     }
-    lexed :: tokenize(source, input.file.as_string())
+    lexed :: tokenize(source, input.file)
     return with_diags("${lexed.dump_tokens()}\n", lexed.errors)
 }
 
@@ -43,7 +43,7 @@ parser_stage :: fn(input: DumpInput) -> StageOutput {
     if source is StageOutput {
         return source
     }
-    parsed :: parse_source(source, input.file.as_string())
+    parsed :: parse_source(source, input.file)
     return with_diags("${dump_program(parsed.program)}\n", parsed.errors)
 }
 
@@ -57,7 +57,7 @@ resolver_stage :: fn(input: DumpInput) -> StageOutput {
 
 // The modules of `input`, loaded but not checked.
 loaded_project :: fn(input: DumpInput) -> LoadedProject = load_project(
-    input.file.as_string(),
+    input.file,
     input.include_paths,
     input.project_root,
     input.target,
@@ -138,7 +138,7 @@ effects_stage :: fn(input: DumpInput) -> StageOutput {
 // when `dump_types`. It is the check the LSP runs too, so the editor and these
 // dumps agree.
 checked :: fn(input: DumpInput, dump_types: bool) -> FileCheck = check_file(
-    input.file.as_string(),
+    input.file,
     Map<string, string> {},
     input.include_paths,
     input.project_root,

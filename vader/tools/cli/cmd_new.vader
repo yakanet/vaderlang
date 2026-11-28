@@ -91,7 +91,7 @@ cmd_new :: fn(args: string[]) -> i32 {
     if asking {
         intro("vader new ${VADER_VERSION}")
     }
-    chosen :: choose_target(parsed.action_file().as_string())
+    chosen :: choose_target(parsed.action_file())
         else return refuse(asking, unanswered(chosen))
     // Checked before the other questions: a name typed on the command line that
     // cannot take the project should not wait for two more answers to be refused.

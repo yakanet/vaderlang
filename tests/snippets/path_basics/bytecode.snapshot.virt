@@ -72,13 +72,9 @@ impl 4 std_core$ByteAccess
 export main 1
 
 fn 0 snippet$show_path (string,string) -> void
-  local $call_3 string
-  local.get 1   ; arg 1
-  call 16   ; std_path$as_string
-  local.set 2   ; $call_3
   local.get 0   ; arg 0
   string.const 0   ; "="
-  local.get 2   ; $call_3
+  local.get 1   ; arg 1
   call 2   ; concat_3
   call 15   ; std_console$println__string
   return
@@ -92,70 +88,70 @@ fn 1 snippet$main () -> i32
   local __off_1 i64
   local $eq_43 bool
   string.const 1   ; "src/parser/expr.ts"
-  call 17   ; std_path$to_path
+  call 16   ; std_path$to_path
   local.set 0   ; p
   string.const 2   ; "path"
   local.get 0   ; p
   call 0   ; snippet$show_path
   local.get 0   ; p
-  call 18   ; std_path$filename
+  call 17   ; std_path$filename
   local.set 1   ; $call_5
   string.const 3   ; "filename="
   local.get 1   ; $call_5
   call 3   ; concat_2
   call 15   ; std_console$println__string
   local.get 0   ; p
-  call 19   ; std_path$name
+  call 18   ; std_path$name
   local.set 1   ; $call_5
   string.const 4   ; "name="
   local.get 1   ; $call_5
   call 3   ; concat_2
   call 15   ; std_console$println__string
   local.get 0   ; p
-  call 20   ; std_path$extension
+  call 19   ; std_path$extension
   local.set 1   ; $call_5
   string.const 5   ; "extension="
   local.get 1   ; $call_5
   call 3   ; concat_2
   call 15   ; std_console$println__string
   local.get 0   ; p
-  call 21   ; std_path$parent
+  call 20   ; std_path$parent
   local.set 1   ; $call_5
   string.const 6   ; "parent"
   local.get 1   ; $call_5
   call 0   ; snippet$show_path
   local.get 0   ; p
-  call 21   ; std_path$parent
-  call 21   ; std_path$parent
+  call 20   ; std_path$parent
+  call 20   ; std_path$parent
   local.set 1   ; $call_5
   string.const 7   ; "grand"
   local.get 1   ; $call_5
   call 0   ; snippet$show_path
   string.const 8   ; "/usr/local/bin/vader"
-  call 17   ; std_path$to_path
+  call 16   ; std_path$to_path
   local.tee 1   ; $call_5
-  call 22   ; std_path$root
+  call 21   ; std_path$root
   local.set 2   ; $call_22
   string.const 9   ; "abs root="
   local.get 2   ; $call_22
   call 3   ; concat_2
   call 15   ; std_console$println__string
   local.get 1   ; $call_5
-  call 21   ; std_path$parent
+  call 20   ; std_path$parent
   local.set 2   ; $call_22
   string.const 10   ; "abs.parent"
   local.get 2   ; $call_22
   call 0   ; snippet$show_path
   local.get 1   ; $call_5
-  call 18   ; std_path$filename
-  call 17   ; std_path$to_path
+  call 17   ; std_path$filename
+  call 16   ; std_path$to_path
   local.set 2   ; $call_22
   string.const 11   ; "abs.filename"
   local.get 2   ; $call_22
   call 0   ; snippet$show_path
   local.get 1   ; $call_5
-  call 21   ; std_path$parent
-  call 21   ; std_path$parent
+  call 20   ; std_path$parent
+  call 20   ; std_path$parent
   local.set 1   ; $call_5
   string.const 12   ; "abs.parent.parent"
   local.get 1   ; $call_5
@@ -207,32 +203,32 @@ fn 1 snippet$main () -> i32
   call 4   ; std_core$finish_buffer
   call 15   ; std_console$println__string
   string.const 17   ; "/etc"
-  call 17   ; std_path$to_path
+  call 16   ; std_path$to_path
   string.const 18   ; "hosts"
-  call 23   ; std_path$join
+  call 22   ; std_path$join
   local.set 0   ; p
   string.const 16   ; "join"
   local.get 0   ; p
   call 0   ; snippet$show_path
   string.const 20   ; "/etc/"
-  call 17   ; std_path$to_path
+  call 16   ; std_path$to_path
   string.const 18   ; "hosts"
-  call 23   ; std_path$join
+  call 22   ; std_path$join
   local.set 0   ; p
   string.const 19   ; "join with sep"
   local.get 0   ; p
   call 0   ; snippet$show_path
   string.const 17   ; "/etc"
-  call 17   ; std_path$to_path
+  call 16   ; std_path$to_path
   string.const 22   ; "/var/log"
-  call 23   ; std_path$join
+  call 22   ; std_path$join
   local.set 0   ; p
   string.const 21   ; "join absolute"
   local.get 0   ; p
   call 0   ; snippet$show_path
   string.const 14   ; ""
   string.const 24   ; "foo"
-  call 23   ; std_path$join
+  call 22   ; std_path$join
   local.set 0   ; p
   string.const 23   ; "join empty base"
   local.get 0   ; p
@@ -248,14 +244,14 @@ fn 1 snippet$main () -> i32
   call 5   ; std_core$write_string_at
   local.set 4   ; __off_1
   string.const 26   ; "a/b/c"
-  call 17   ; std_path$to_path
+  call 16   ; std_path$to_path
   local.set 0   ; p
   string.const 27   ; "a/b"
-  call 17   ; std_path$to_path
+  call 16   ; std_path$to_path
   local.set 1   ; $call_5
   local.get 0   ; p
   local.get 1   ; $call_5
-  call 24   ; std_path$starts_with
+  call 23   ; std_path$starts_with
   local.set 5   ; $eq_43
   local.get 3   ; __buf_0
   local.get 4   ; __off_1
@@ -277,14 +273,14 @@ fn 1 snippet$main () -> i32
   call 5   ; std_core$write_string_at
   local.set 4   ; __off_1
   string.const 29   ; "a/bc"
-  call 17   ; std_path$to_path
+  call 16   ; std_path$to_path
   local.set 0   ; p
   string.const 27   ; "a/b"
-  call 17   ; std_path$to_path
+  call 16   ; std_path$to_path
   local.set 1   ; $call_5
   local.get 0   ; p
   local.get 1   ; $call_5
-  call 24   ; std_path$starts_with
+  call 23   ; std_path$starts_with
   local.set 5   ; $eq_43
   local.get 3   ; __buf_0
   local.get 4   ; __off_1
@@ -306,14 +302,14 @@ fn 1 snippet$main () -> i32
   call 5   ; std_core$write_string_at
   local.set 4   ; __off_1
   string.const 26   ; "a/b/c"
-  call 17   ; std_path$to_path
+  call 16   ; std_path$to_path
   local.set 0   ; p
   string.const 31   ; "b/c"
-  call 17   ; std_path$to_path
+  call 16   ; std_path$to_path
   local.set 1   ; $call_5
   local.get 0   ; p
   local.get 1   ; $call_5
-  call 25   ; std_path$ends_with
+  call 24   ; std_path$ends_with
   local.set 5   ; $eq_43
   local.get 3   ; __buf_0
   local.get 4   ; __off_1
@@ -335,14 +331,14 @@ fn 1 snippet$main () -> i32
   call 5   ; std_core$write_string_at
   local.set 4   ; __off_1
   string.const 26   ; "a/b/c"
-  call 17   ; std_path$to_path
+  call 16   ; std_path$to_path
   local.set 0   ; p
   string.const 33   ; "/c"
-  call 17   ; std_path$to_path
+  call 16   ; std_path$to_path
   local.set 1   ; $call_5
   local.get 0   ; p
   local.get 1   ; $call_5
-  call 25   ; std_path$ends_with
+  call 24   ; std_path$ends_with
   local.set 5   ; $eq_43
   local.get 3   ; __buf_0
   local.get 4   ; __off_1
@@ -354,36 +350,36 @@ fn 1 snippet$main () -> i32
   call 4   ; std_core$finish_buffer
   call 15   ; std_console$println__string
   string.const 35   ; "a/./b/../c"
-  call 17   ; std_path$to_path
-  call 26   ; std_path$normalize
+  call 16   ; std_path$to_path
+  call 25   ; std_path$normalize
   local.set 0   ; p
   string.const 34   ; "norm a/./b/../c"
   local.get 0   ; p
   call 0   ; snippet$show_path
   string.const 37   ; "/a/b/../c"
-  call 17   ; std_path$to_path
-  call 26   ; std_path$normalize
+  call 16   ; std_path$to_path
+  call 25   ; std_path$normalize
   local.set 0   ; p
   string.const 36   ; "norm /a/b/../c"
   local.get 0   ; p
   call 0   ; snippet$show_path
   string.const 39   ; ".."
-  call 17   ; std_path$to_path
-  call 26   ; std_path$normalize
+  call 16   ; std_path$to_path
+  call 25   ; std_path$normalize
   local.set 0   ; p
   string.const 38   ; "norm .."
   local.get 0   ; p
   call 0   ; snippet$show_path
   string.const 41   ; "./."
-  call 17   ; std_path$to_path
-  call 26   ; std_path$normalize
+  call 16   ; std_path$to_path
+  call 25   ; std_path$normalize
   local.set 0   ; p
   string.const 40   ; "norm ./."
   local.get 0   ; p
   call 0   ; snippet$show_path
   string.const 43   ; "/a//b"
-  call 17   ; std_path$to_path
-  call 26   ; std_path$normalize
+  call 16   ; std_path$to_path
+  call 25   ; std_path$normalize
   local.set 0   ; p
   string.const 42   ; "norm /a//b"
   local.get 0   ; p
@@ -982,16 +978,11 @@ fn 15 std_console$println__string (string) -> void
   return
 end
 
-fn 16 std_path$as_string (string) -> string
-  local.get 0   ; arg 0
-  return
-end
-
-fn 17 std_path$to_path (string) -> string
+fn 16 std_path$to_path (string) -> string
   local $call_4 u8
   local.get 0   ; arg 0
   string.const 47   ; "/"
-  call 40   ; std_string$ends_with
+  call 39   ; std_string$ends_with
   if $L0 void
   else
     local.get 0   ; arg 0
@@ -1001,11 +992,11 @@ fn 17 std_path$to_path (string) -> string
   local.set 1   ; $call_4
   local.get 0   ; arg 0
   local.get 1   ; $call_4
-  call 27   ; std_path$without_trailing_separators
+  call 26   ; std_path$without_trailing_separators
   return
 end
 
-fn 18 std_path$filename (string) -> string
+fn 17 std_path$filename (string) -> string
   local $cast_1 string
   local $call_2 u8
   local.get 0   ; arg 0
@@ -1014,18 +1005,18 @@ fn 18 std_path$filename (string) -> string
   local.set 2   ; $call_2
   local.get 1   ; $cast_1
   local.get 2   ; $call_2
-  call 28   ; std_path$filename_on
+  call 27   ; std_path$filename_on
   return
 end
 
-fn 19 std_path$name (string) -> string
+fn 18 std_path$name (string) -> string
   local fname string
   local idx i64
   local __fallback_0 any
   local.get 0   ; arg 0
-  call 18   ; std_path$filename
+  call 17   ; std_path$filename
   local.tee 1   ; fname
-  call 29   ; std_path$extension_dot
+  call 28   ; std_path$extension_dot
   local.tee 3   ; __fallback_0
   type_check 0   ; null
   if $L0 void
@@ -1042,15 +1033,15 @@ fn 19 std_path$name (string) -> string
   return
 end
 
-fn 20 std_path$extension (string) -> string
+fn 19 std_path$extension (string) -> string
   local fname string
   local __fallback_0 any
   local $add_checked_10 i64
   local $call_11 i64
   local.get 0   ; arg 0
-  call 18   ; std_path$filename
+  call 17   ; std_path$filename
   local.tee 1   ; fname
-  call 29   ; std_path$extension_dot
+  call 28   ; std_path$extension_dot
   local.tee 2   ; __fallback_0
   type_check 0   ; null
   if $L0 void
@@ -1071,7 +1062,7 @@ fn 20 std_path$extension (string) -> string
   return
 end
 
-fn 21 std_path$parent (string) -> string
+fn 20 std_path$parent (string) -> string
   local $cast_1 string
   local $call_2 u8
   local.get 0   ; arg 0
@@ -1080,11 +1071,11 @@ fn 21 std_path$parent (string) -> string
   local.set 2   ; $call_2
   local.get 1   ; $cast_1
   local.get 2   ; $call_2
-  call 30   ; std_path$parent_on
+  call 29   ; std_path$parent_on
   return
 end
 
-fn 22 std_path$root (string) -> string
+fn 21 std_path$root (string) -> string
   local s string
   local $call_4 u8
   local $call_5 i64
@@ -1094,7 +1085,7 @@ fn 22 std_path$root (string) -> string
   local.set 2   ; $call_4
   local.get 1   ; s
   local.get 2   ; $call_4
-  call 31   ; std_path$root_length
+  call 30   ; std_path$root_length
   local.set 3   ; $call_5
   local.get 1   ; s
   i64.const 0
@@ -1103,7 +1094,7 @@ fn 22 std_path$root (string) -> string
   return
 end
 
-fn 23 std_path$join (string,string) -> string
+fn 22 std_path$join (string,string) -> string
   local $cast_2 string
   local $call_3 u8
   local.get 0   ; arg 0
@@ -1113,11 +1104,11 @@ fn 23 std_path$join (string,string) -> string
   local.get 2   ; $cast_2
   local.get 1   ; arg 1
   local.get 3   ; $call_3
-  call 32   ; std_path$join_on
+  call 31   ; std_path$join_on
   return
 end
 
-fn 24 std_path$starts_with (string,string) -> bool
+fn 23 std_path$starts_with (string,string) -> bool
   local s string
   local pfx string
   local self_len i64
@@ -1128,7 +1119,7 @@ fn 24 std_path$starts_with (string,string) -> bool
   local.set 3   ; pfx
   local.get 2   ; s
   local.get 3   ; pfx
-  call 41   ; std_string$starts_with
+  call 40   ; std_string$starts_with
   if $L0 void
   else
     return.lit bool.const false
@@ -1170,7 +1161,7 @@ fn 24 std_path$starts_with (string,string) -> bool
   return
 end
 
-fn 25 std_path$ends_with (string,string) -> bool
+fn 24 std_path$ends_with (string,string) -> bool
   local s string
   local sfx string
   local self_len i64
@@ -1181,7 +1172,7 @@ fn 25 std_path$ends_with (string,string) -> bool
   local.set 3   ; sfx
   local.get 2   ; s
   local.get 3   ; sfx
-  call 40   ; std_string$ends_with
+  call 39   ; std_string$ends_with
   if $L0 void
   else
     return.lit bool.const false
@@ -1227,7 +1218,7 @@ fn 25 std_path$ends_with (string,string) -> bool
   return
 end
 
-fn 26 std_path$normalize (string) -> string
+fn 25 std_path$normalize (string) -> string
   local $cast_1 string
   local $call_2 u8
   local.get 0   ; arg 0
@@ -1236,11 +1227,11 @@ fn 26 std_path$normalize (string) -> string
   local.set 2   ; $call_2
   local.get 1   ; $cast_1
   local.get 2   ; $call_2
-  call 33   ; std_path$normalize_on
+  call 32   ; std_path$normalize_on
   return
 end
 
-fn 27 std_path$without_trailing_separators (string,u8) -> string
+fn 26 std_path$without_trailing_separators (string,u8) -> string
   local n i64
   local $sub_checked_7 i64
   local $sub_checked_16 i64
@@ -1268,7 +1259,7 @@ fn 27 std_path$without_trailing_separators (string,u8) -> string
   end $L1
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 31   ; std_path$root_length
+  call 30   ; std_path$root_length
   local.set 3   ; $sub_checked_7
   block $L2 void
     loop $L3 void
@@ -1304,21 +1295,21 @@ fn 27 std_path$without_trailing_separators (string,u8) -> string
   return
 end
 
-fn 28 std_path$filename_on (string,u8) -> string
+fn 27 std_path$filename_on (string,u8) -> string
   local path string
   local root i64
   local __fallback_0 any
   local $call_10 i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 27   ; std_path$without_trailing_separators
+  call 26   ; std_path$without_trailing_separators
   local.tee 2   ; path
   local.get 1   ; arg 1
-  call 31   ; std_path$root_length
+  call 30   ; std_path$root_length
   local.set 3   ; root
   local.get 2   ; path
   local.get 3   ; root
-  call 34   ; std_path$last_separator
+  call 33   ; std_path$last_separator
   local.tee 4   ; __fallback_0
   type_check 0   ; null
   if $L0 void
@@ -1346,28 +1337,28 @@ fn 28 std_path$filename_on (string,u8) -> string
   return
 end
 
-fn 29 std_path$extension_dot (string) -> any
+fn 28 std_path$extension_dot (string) -> any
   local.get 0   ; arg 0
   char.const 46
   i64.const 1
-  call 43   ; std_string$last_index_of
+  call 42   ; std_string$last_index_of
   return
 end
 
-fn 30 std_path$parent_on (string,u8) -> string
+fn 29 std_path$parent_on (string,u8) -> string
   local path string
   local root i64
   local __fallback_0 any
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 27   ; std_path$without_trailing_separators
+  call 26   ; std_path$without_trailing_separators
   local.tee 2   ; path
   local.get 1   ; arg 1
-  call 31   ; std_path$root_length
+  call 30   ; std_path$root_length
   local.set 3   ; root
   local.get 2   ; path
   local.get 3   ; root
-  call 34   ; std_path$last_separator
+  call 33   ; std_path$last_separator
   local.tee 4   ; __fallback_0
   type_check 0   ; null
   if $L0 void
@@ -1385,16 +1376,16 @@ fn 30 std_path$parent_on (string,u8) -> string
   local.get 3   ; root
   string.byte_slice
   local.get 1   ; arg 1
-  call 27   ; std_path$without_trailing_separators
+  call 26   ; std_path$without_trailing_separators
   return
 end
 
-fn 31 std_path$root_length (string,u8) -> i64
+fn 30 std_path$root_length (string,u8) -> i64
   local prefix i64
   local $call_4 i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 35   ; std_path$prefix_length
+  call 34   ; std_path$prefix_length
   local.set 2   ; prefix
   local.get 0   ; arg 0
   string.byte_len
@@ -1421,7 +1412,7 @@ fn 31 std_path$root_length (string,u8) -> i64
   return
 end
 
-fn 32 std_path$join_on (string,string,u8) -> string
+fn 31 std_path$join_on (string,string,u8) -> string
   local or_res bool
   local $call_15 i64
   local $call_25 i64
@@ -1431,12 +1422,12 @@ fn 32 std_path$join_on (string,string,u8) -> string
   if $L0 void
     local.get 0   ; arg 0
     local.get 2   ; arg 2
-    call 27   ; std_path$without_trailing_separators
+    call 26   ; std_path$without_trailing_separators
     return
   end $L0
   local.get 1   ; arg 1
   local.get 2   ; arg 2
-  call 35   ; std_path$prefix_length
+  call 34   ; std_path$prefix_length
   i64.const 0
   i64.gt
   if $L1 void
@@ -1445,23 +1436,23 @@ fn 32 std_path$join_on (string,string,u8) -> string
   else
     local.get 1   ; arg 1
     local.get 2   ; arg 2
-    call 36   ; std_path$is_absolute_on
+    call 35   ; std_path$is_absolute_on
     local.set 3   ; or_res
   end $L1
   local.get 3   ; or_res
   if $L2 void
     local.get 1   ; arg 1
     local.get 2   ; arg 2
-    call 27   ; std_path$without_trailing_separators
+    call 26   ; std_path$without_trailing_separators
     return
   end $L2
   local.get 1   ; arg 1
   string.const 47   ; "/"
-  call 41   ; std_string$starts_with
+  call 40   ; std_string$starts_with
   if $L3 void
     local.get 0   ; arg 0
     local.get 2   ; arg 2
-    call 35   ; std_path$prefix_length
+    call 34   ; std_path$prefix_length
     local.set 4   ; $call_15
     local.get 0   ; arg 0
     i64.const 0
@@ -1470,12 +1461,12 @@ fn 32 std_path$join_on (string,string,u8) -> string
     local.get 1   ; arg 1
     call 3   ; concat_2
     local.get 2   ; arg 2
-    call 27   ; std_path$without_trailing_separators
+    call 26   ; std_path$without_trailing_separators
     return
   end $L3
   local.get 0   ; arg 0
   string.const 47   ; "/"
-  call 40   ; std_string$ends_with
+  call 39   ; std_string$ends_with
   if $L4 void
     bool.const true
     local.set 3   ; or_res
@@ -1485,7 +1476,7 @@ fn 32 std_path$join_on (string,string,u8) -> string
     local.set 4   ; $call_15
     local.get 0   ; arg 0
     local.get 2   ; arg 2
-    call 35   ; std_path$prefix_length
+    call 34   ; std_path$prefix_length
     local.set 5   ; $call_25
     local.get 4   ; $call_15
     local.get 5   ; $call_25
@@ -1501,7 +1492,7 @@ fn 32 std_path$join_on (string,string,u8) -> string
     local.get 1   ; arg 1
     call 2   ; concat_3
     local.get 2   ; arg 2
-    call 27   ; std_path$without_trailing_separators
+    call 26   ; std_path$without_trailing_separators
     return
   end $L5
   string.const 47   ; "/"
@@ -1511,11 +1502,11 @@ fn 32 std_path$join_on (string,string,u8) -> string
   local.get 1   ; arg 1
   call 2   ; concat_3
   local.get 2   ; arg 2
-  call 27   ; std_path$without_trailing_separators
+  call 26   ; std_path$without_trailing_separators
   return
 end
 
-fn 33 std_path$normalize_on (string,u8) -> string
+fn 32 std_path$normalize_on (string,u8) -> string
   local n i64
   local root i64
   local anchored bool
@@ -1540,11 +1531,11 @@ fn 33 std_path$normalize_on (string,u8) -> string
   end $L0
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 31   ; std_path$root_length
+  call 30   ; std_path$root_length
   local.set 3   ; root
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 37   ; std_path$is_anchored
+  call 36   ; std_path$is_anchored
   local.set 4   ; anchored
   array.new 10 0   ; string[]
   local.set 5   ; kept
@@ -1557,7 +1548,7 @@ fn 33 std_path$normalize_on (string,u8) -> string
     if $L2 void
       local.get 0   ; arg 0
       local.get 6   ; start
-      call 38   ; std_path$next_separator
+      call 37   ; std_path$next_separator
       local.tee 8   ; __fallback_0
       type_check 0   ; null
       if $L3 void
@@ -1666,7 +1657,7 @@ fn 33 std_path$normalize_on (string,u8) -> string
   local.set 9   ; segment
   local.get 14   ; out
   local.get 9   ; segment
-  call 44   ; std_string__builder$append
+  call 43   ; std_string__builder$append
   i64.const 0
   local.set 2   ; n
   local.get 5   ; kept
@@ -1683,7 +1674,7 @@ fn 33 std_path$normalize_on (string,u8) -> string
       if $L15 void
         local.get 14   ; out
         string.const 47   ; "/"
-        call 44   ; std_string__builder$append
+        call 43   ; std_string__builder$append
       end $L15
       local.get 5   ; kept
       local.get 2   ; n
@@ -1692,7 +1683,7 @@ fn 33 std_path$normalize_on (string,u8) -> string
       local.set 9   ; segment
       local.get 14   ; out
       local.get 9   ; segment
-      call 44   ; std_string__builder$append
+      call 43   ; std_string__builder$append
       local.get 2   ; n
       i64.const 1
       i64.add
@@ -1701,11 +1692,11 @@ fn 33 std_path$normalize_on (string,u8) -> string
     end $L14
   end $L13
   local.get 14   ; out
-  call 45   ; std_string__builder$StringBuilder$std_core$Display$to_string
+  call 44   ; std_string__builder$StringBuilder$std_core$Display$to_string
   return
 end
 
-fn 34 std_path$last_separator (string,i64) -> any
+fn 33 std_path$last_separator (string,i64) -> any
   local i i64
   local.get 0   ; arg 0
   string.byte_len
@@ -1736,7 +1727,7 @@ fn 34 std_path$last_separator (string,i64) -> any
   return.lit null.const
 end
 
-fn 35 std_path$prefix_length (string,u8) -> i64
+fn 34 std_path$prefix_length (string,u8) -> i64
   local n i64
   local __fallback_0 any
   local $add_checked_39 i64
@@ -1755,7 +1746,7 @@ fn 35 std_path$prefix_length (string,u8) -> i64
     local.get 0   ; arg 0
     i64.const 0
     string.byte_at
-    call 39   ; std_path$is_ascii_letter
+    call 38   ; std_path$is_ascii_letter
     if $L2 void
       local.get 0   ; arg 0
       i64.const 1
@@ -1799,7 +1790,7 @@ fn 35 std_path$prefix_length (string,u8) -> i64
   end $L7
   local.get 0   ; arg 0
   i64.const 2
-  call 38   ; std_path$next_separator
+  call 37   ; std_path$next_separator
   local.tee 3   ; __fallback_0
   type_check 0   ; null
   if $L8 void
@@ -1813,7 +1804,7 @@ fn 35 std_path$prefix_length (string,u8) -> i64
   local.set 4   ; $add_checked_39
   local.get 0   ; arg 0
   local.get 4   ; $add_checked_39
-  call 38   ; std_path$next_separator
+  call 37   ; std_path$next_separator
   local.tee 3   ; __fallback_0
   type_check 0   ; null
   if $L9 void
@@ -1825,11 +1816,11 @@ fn 35 std_path$prefix_length (string,u8) -> i64
   return
 end
 
-fn 36 std_path$is_absolute_on (string,u8) -> bool
+fn 35 std_path$is_absolute_on (string,u8) -> bool
   local or_res bool
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 37   ; std_path$is_anchored
+  call 36   ; std_path$is_anchored
   if $L0 void
     local.get 1   ; arg 1
     i32.const 0
@@ -1840,7 +1831,7 @@ fn 36 std_path$is_absolute_on (string,u8) -> bool
     else
       local.get 0   ; arg 0
       local.get 1   ; arg 1
-      call 35   ; std_path$prefix_length
+      call 34   ; std_path$prefix_length
       i64.const 0
       i64.gt
       local.set 2   ; or_res
@@ -1851,16 +1842,16 @@ fn 36 std_path$is_absolute_on (string,u8) -> bool
   return.lit bool.const false
 end
 
-fn 37 std_path$is_anchored (string,u8) -> bool
+fn 36 std_path$is_anchored (string,u8) -> bool
   local root i64
   local and_res bool
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 31   ; std_path$root_length
+  call 30   ; std_path$root_length
   local.set 2   ; root
   local.get 0   ; arg 0
   string.const 47   ; "/"
-  call 41   ; std_string$starts_with
+  call 40   ; std_string$starts_with
   if $L0 void
     return.lit bool.const true
   end $L0
@@ -1886,7 +1877,7 @@ fn 37 std_path$is_anchored (string,u8) -> bool
   return
 end
 
-fn 38 std_path$next_separator (string,i64) -> any
+fn 37 std_path$next_separator (string,i64) -> any
   local i i64
   local __for_hi_0 i64
   local.get 1   ; arg 1
@@ -1919,7 +1910,7 @@ fn 38 std_path$next_separator (string,i64) -> any
   return.lit null.const
 end
 
-fn 39 std_path$is_ascii_letter (u8) -> bool
+fn 38 std_path$is_ascii_letter (u8) -> bool
   local and_res bool
   local.get 0   ; arg 0
   i32.const 97
@@ -1953,7 +1944,7 @@ fn 39 std_path$is_ascii_letter (u8) -> bool
   return
 end
 
-fn 40 std_string$ends_with (string,string) -> bool
+fn 39 std_string$ends_with (string,string) -> bool
   local $call_2 i64
   local $call_3 i64
   local.get 1   ; arg 1
@@ -1980,21 +1971,21 @@ fn 40 std_string$ends_with (string,string) -> bool
     local.get 0   ; arg 0
     local.get 2   ; $call_2
     local.get 1   ; arg 1
-    call 42   ; std_string$matches_at
+    call 41   ; std_string$matches_at
     return
   end $L0
   return.lit bool.const false
 end
 
-fn 41 std_string$starts_with (string,string) -> bool
+fn 40 std_string$starts_with (string,string) -> bool
   local.get 0   ; arg 0
   i64.const 0
   local.get 1   ; arg 1
-  call 42   ; std_string$matches_at
+  call 41   ; std_string$matches_at
   return
 end
 
-fn 42 std_string$matches_at (string,i64,string) -> bool
+fn 41 std_string$matches_at (string,i64,string) -> bool
   local m i64
   local $call_5 i64
   local $add_checked_14 i64
@@ -2058,7 +2049,7 @@ fn 42 std_string$matches_at (string,i64,string) -> bool
   return.lit bool.const true
 end
 
-fn 43 std_string$last_index_of (string,char,i64) -> any
+fn 42 std_string$last_index_of (string,char,i64) -> any
   local n i64
   local last any
   local i i64
@@ -2108,14 +2099,14 @@ fn 43 std_string$last_index_of (string,char,i64) -> any
   return
 end
 
-fn 44 std_string__builder$append (ref,string) -> void
+fn 43 std_string__builder$append (ref,string) -> void
   local.field 0 13 0   ; arg 0 std_string__builder$StringBuilder.parts
   local.get 1   ; arg 1
   array.push 2   ; string
   return
 end
 
-fn 45 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> string
+fn 44 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> string
   local n i64
   local buf ref
   local off i64
@@ -2143,7 +2134,7 @@ fn 45 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
     return
   end $L1
   local.get 0   ; arg 0
-  call 46   ; std_string__builder$byte_len
+  call 45   ; std_string__builder$byte_len
   local.tee 1   ; n
   buffer.new
   local.set 2   ; buf
@@ -2189,7 +2180,7 @@ fn 45 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
   return
 end
 
-fn 46 std_string__builder$byte_len (ref) -> i64
+fn 45 std_string__builder$byte_len (ref) -> i64
   local total i64
   local __for_arr_0 ref
   local __for_len_1 i64

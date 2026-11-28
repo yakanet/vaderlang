@@ -205,8 +205,6 @@
   expr 42:5     IdentExpr      :: fn(string, Path) -> void
   expr 7:13     StringLitExpr  :: string
   expr 7:16     IdentExpr      :: string
-  expr 7:25     CallExpr       :: string
-  expr 7:25     FieldExpr      :: fn() -> string
   expr 7:25     IdentExpr      :: Path
   expr 7:5      CallExpr       :: void
   expr 7:5      IdentExpr      :: fn(T) -> void

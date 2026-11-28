@@ -58,7 +58,7 @@ build_native_split :: fn(b: CfgBytecode, file: Path, out: Path, request: BuildRe
         unit :: c_units[k]
         obj :: object_of(objects, work, unit.path)
         obj_files.push(obj)
-        source :: unit.path.as_string()
+        source :: string(unit.path)
         argv :: cc_compile_argv(cc, source, obj, rt, release, flavour, quote_dir, native.includes)
         jobs.push(CompileJob {
             .index = k,
@@ -131,7 +131,7 @@ build_native_split :: fn(b: CfgBytecode, file: Path, out: Path, request: BuildRe
         return 1
     }
     // The file that exists, as the unsplit build reports it: `app.exe` on Windows.
-    linked :: linked_binary(out.as_string()) else out.as_string()
+    linked :: linked_binary(out) else string(out)
     Prof.end_program(out.filename())
     eprintln("vader build: wrote ${linked.to_native()}")
     return 0
@@ -169,7 +169,7 @@ compile_from :: fn(jobs: CompileJob[], next: AtomicInt) -> CompileOutcome[] {
 // The object `cc` compiles the unit `unit` to: its name under the C stem `work`,
 // placed under the object stem `objects` instead, with `.o` for `.c`.
 object_of :: fn(objects: Path, work: Path, unit: Path) -> string =
-    "${objects}${unit.as_string().trim_prefix(work.as_string()).trim_suffix(".c")}.o"
+    "${objects}${string(unit).trim_prefix(work).trim_suffix(".c")}.o"
 
 // The split C of a prepared program, its TUs including `<out>.split.h`.
 split_program :: fn(b: CfgBytecode, out: Path) -> CProgram {
@@ -308,7 +308,7 @@ cc_link_argv :: fn(
     argv.push_all(links)
     push_ldflags(argv, ldflags)
     argv.push("-o")
-    argv.push(out.as_string())
+    argv.push(out)
     push_os_link_flags(argv, os)
     return argv
 }

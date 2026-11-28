@@ -42,7 +42,7 @@ declares_extern :: fn(text: string) -> bool =
 
 // The module a file of `lib/` belongs to: its folder, from `lib/`.
 module_folder :: fn(file: string) -> string =
-    to_posix(file).trim_prefix("lib/").to_path().parent().as_string()
+    to_posix(file).trim_prefix("lib/").to_path().parent()
 
 // ---- tests ----------------------------------------------------------------
 

@@ -118,8 +118,8 @@ main :: fn(argv: string[]) -> i32 {
         println(thumbnail(frame, 48, 14))
         if out_dir != null {
             path :: to_path(out_dir) / "shot_${index + 1}.ppm"
-            written :: write_ppm(frame, path.as_string()) else {
-                eprintln("cannot write `${path.as_string()}`: ${written.message()}")
+            written :: write_ppm(frame, path) else {
+                eprintln("cannot write `${path}`: ${written.message()}")
                 return 1
             }
         }

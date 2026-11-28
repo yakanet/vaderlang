@@ -49,7 +49,7 @@ cmd_test :: fn(args: string[]) -> i32 {
         .listing = parsed.bool_flag("list"),
     }
     from_args :: parsed.action_file()
-    target :: if from_args.as_string() == "" { ".".to_path() } else { from_args }
+    target :: if string(from_args) == "" { ".".to_path() } else { from_args }
     files :: discover_vader_files(target)
     if files.len() == 0 {
         eprintln("vader test: no .vader files found under ${target.to_native()}")
@@ -58,7 +58,7 @@ cmd_test :: fn(args: string[]) -> i32 {
     entries :: test_entries(target, files, filters)
     // A folder to walk is not an entry: the project is the one above the target,
     // as for a file.
-    within :: file_within("test", target, find_project_root(target.as_string()))
+    within :: file_within("test", target, find_project_root(target))
     if within is i32 {
         return within
     }
@@ -154,7 +154,7 @@ cmd_test :: fn(args: string[]) -> i32 {
 kept_once :: fn(tests: DiscoveredTest[], filters: TestFilter[], seen: Set<string>) -> DiscoveredTest[] {
     kept: DiscoveredTest[]: []
     for t in tests {
-        if keeps(filters, t) && seen.add("${t.path.as_string()}:${t.line}") {
+        if keeps(filters, t) && seen.add("${t.path}:${t.line}") {
             kept.push(t)
         }
     }
