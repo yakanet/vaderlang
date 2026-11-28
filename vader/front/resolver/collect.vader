@@ -212,6 +212,16 @@ add_fn :: fn(self: CollectedModule, d: FnDecl, module_path: string, module_name:
     }
 }
 
+// The fix of W0011 on `d`: the import written without its empty list, when it
+// is the bare `import "p" {}` the warning names.
+bare_wildcard_fix :: fn(d: ImportDecl) -> Fix {
+    bare :: "import \"${d.path}\""
+    return Fix {
+        .title = "drop the empty list",
+        .edits = [Edit { .span = d.span, .new_text = bare, .expected = "import\"${d.path}\"{}" }],
+    }
+}
+
 // `d`, leading to where `sym` is declared, as `message` says, when that place is
 // known.
 leading_to :: fn(d: Diagnostic, sym: Symbol, message: string) -> Diagnostic {
@@ -283,7 +293,8 @@ collect_import :: fn(
             self.files[0].paths.push(d.path)
             // `import "p" {}`: an empty modifier list is just the bare wildcard.
             if b.names.len() == 0 {
-                diags.push(warning(.EmptyImportModifierList, d.span, "`${d.path}`"))
+                empty :: warning(.EmptyImportModifierList, d.span, "`${d.path}`")
+                diags.push(empty.with_fix(bare_wildcard_fix(d)))
             }
             excluded: string[]: []
             for n in b.names {

@@ -1,0 +1,100 @@
+// tools/cli_tests/fix/fix: `vader fix`, which applies the safe fixes the
+// diagnostics carry.
+//
+// Each test writes a project in a fresh folder, runs `vader fix` on it and reads
+// the files back: what a fix wrote, what it left as it was (a comment, a form
+// the rule does not expect), and that a second run finds nothing to fix.
+
+module "tools/cli_tests/fix"
+
+import "std/fs"
+import "std/string"
+import "tools/cli_tests/cli"
+
+// A program with one warning of each code that carries a fix, and a `:=` whose
+// operator a comment stands beside, which its fix must leave alone.
+WARNED :: """
+    module "main"
+
+    import "std/math"
+    import "std/string" {}
+
+    Color :: enum { Red, Green }
+
+    paint :: fn(c: Color) -> i32 = if c == .Red { 1 } else { 2 }
+
+    main :: fn() -> i32 {
+        total := 1
+        count: i32 = 2
+        kept /* why */ := 3
+        // a comment that stays
+        return total + count + kept + paint(Color.Red) + i32("ab".byte_len())
+    }
+    """
+
+FIXED :: """
+    module "main"
+
+    import "std/string"
+
+    Color :: enum { Red, Green }
+
+    paint :: fn(c: Color) -> i32 = if c == .Red { 1 } else { 2 }
+
+    main :: fn() -> i32 {
+        total :: 1
+        count: i32: 2
+        kept /* why */ := 3
+        // a comment that stays
+        return total + count + kept + paint(.Red) + i32("ab".byte_len())
+    }
+    """
+
+// A fresh folder `name` tells apart, holding `main.vader` with `source`.
+project :: fn(name: string, source: string) -> string {
+    dir :: scratch_dir("fix_${name}")
+    assert_succeeds(write_file("${dir}/main.vader", source))
+    return dir
+}
+
+// The text of `main.vader` in `dir`.
+main_text :: fn(dir: string) -> string = read_file_string("${dir}/main.vader") else ""
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_fix_applies_the_safe_fixes_and_leaves_the_rest_as_written :: fn() -> void {
+    dir :: project("all", WARNED)
+    fixed :: vader_in(dir, ["fix", "main.vader"])
+    assert_eq(fixed.exit, 0)
+    assert_eq(main_text(dir), FIXED)
+    assert("5 fixes applied in 1 file" in fixed.stdout, fixed.stdout)
+}
+
+@test
+test_fix_finds_nothing_left_to_fix_once_it_ran :: fn() -> void {
+    dir :: project("again", WARNED)
+    _ :: vader_in(dir, ["fix", "main.vader"])
+    again :: vader_in(dir, ["fix", "main.vader"])
+    assert_eq(again.exit, 0)
+    assert_eq(again.stdout.trim(), "nothing to fix")
+}
+
+@test
+test_fix_in_a_dry_run_says_what_it_would_do_and_writes_nothing :: fn() -> void {
+    dir :: project("dry", WARNED)
+    planned :: vader_in(dir, ["fix", "--dry-run", "main.vader"])
+    assert_eq(planned.exit, 0)
+    assert("would remove the import" in planned.stdout, planned.stdout)
+    assert_eq(main_text(dir), WARNED)
+}
+
+@test
+test_fix_only_applies_the_codes_it_is_given :: fn() -> void {
+    dir :: project("only", WARNED)
+    fixed :: vader_in(dir, ["fix", "--only=W0016", "main.vader"])
+    assert_eq(fixed.exit, 0)
+    assert_eq(main_text(dir), WARNED.replace_all("paint(Color.Red)", "paint(.Red)"))
+}

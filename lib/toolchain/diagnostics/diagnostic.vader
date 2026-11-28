@@ -26,9 +26,12 @@ export Diagnostic :: struct {
     // Optional detail appended to the canonical message at render time.
     detail:   string
     primary:  Span
-    /// The places the diagnostic leads to beside its own: the code a user wrote
-    /// that asked for the code the compiler wrote it points into.
+    /// The places the diagnostic leads to beside its own: the first declaration
+    /// of a duplicate, the code a user wrote that asked for the code the
+    /// compiler wrote it points into.
     related:  Related[] = []
+    /// The ways to make it go away, each an edit of the source (`fix.vader`).
+    fixes:    Fix[] = []
 }
 
 /// A place a diagnostic leads to, and why.

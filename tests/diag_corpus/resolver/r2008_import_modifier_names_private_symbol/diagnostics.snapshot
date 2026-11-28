@@ -1,2 +1,3 @@
 [5:1] warning[W0006] import is never used in its file: `snippet/lib`
+    fix: remove the import
 [5:24] error[R2008] symbol is not exported from its module: `secret_helper`

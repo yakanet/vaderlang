@@ -143,6 +143,9 @@ export ServerState :: struct {
     /// uri -> the files the last analysis of the document read, its own among
     /// them: saving one publishes the document again (`handle_did_save`).
     analysed_files:             Map<string, Set<string>> = Map<string, Set<string>> {}
+    /// uri -> the diagnostics last published for the document, whose fixes the
+    /// quick-fixes offer.
+    published:                  Map<string, Diagnostic[]> = Map<string, Diagnostic[]> {}
     /// The roots the host names, searched before a project's own: what the
     /// loader takes as `--include-paths`, for the index and the typed project
     /// alike : `--library-root` alone, when given. Empty otherwise, and the roots
@@ -673,6 +676,7 @@ drop_document :: fn(self: ServerState, uri: string) -> void {
     forget_layers_of_document(self, uri)
     self.dirty.remove(uri)
     self.analysed_files.remove(uri)
+    self.published.remove(uri)
     self.indices.remove(uri)
     clear_diagnostics_for_uri(uri)
 }

@@ -155,9 +155,11 @@ publish :: fn(self: ServerState, uri: string, file_path: string, diags: Diagnost
             }
         }
     }
+    published :: dedup_diagnostics(shown)
+    self.published[uri] = published
     items: JsonValue[]: []
-    for d in dedup_diagnostics(shown) {
-        items.push(encode_diagnostic(self, d, li))
+    for d in published {
+        items.push(diagnostic_json(self, d, li))
     }
     send_diagnostics(uri, items)
 }
@@ -172,6 +174,7 @@ shown_at_origin :: fn(d: Diagnostic, origin: Related) -> Diagnostic {
         .detail = detail,
         .primary = origin.span,
         .related = [],
+        .fixes = [],
     }
 }
 
@@ -192,7 +195,12 @@ related_json :: fn(self: ServerState, r: Related) -> JsonValue {
     return JsonObject { .entries = obj }
 }
 
-encode_diagnostic :: fn(self: ServerState, d: Diagnostic, li: LineIndex) -> JsonValue {
+/// `d` as an LSP `Diagnostic`: its range, severity, code, message, tags and
+/// related places.
+///
+/// @param d   the diagnostic.
+/// @param li  the index of the file it is published on.
+export diagnostic_json :: fn(self: ServerState, d: Diagnostic, li: LineIndex) -> JsonValue {
     obj :: Map<string, JsonValue> {}
     obj["range"]    = range_json(span_to_range_json(d.primary, li))
     obj["severity"] = JsonNumber(f64(lsp_severity(d.severity)))

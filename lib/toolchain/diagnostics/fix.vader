@@ -1,0 +1,301 @@
+// toolchain/diagnostics/fix: the correction a diagnostic carries, and the engine
+// that applies corrections to a text.
+//
+// A diagnostic that knows the edit making it go away carries it as a `Fix`: the
+// command line prints its title under the diagnostic, `vader fix` applies the
+// safe ones, and the language server offers each as a quick-fix. An edit names
+// the bytes it replaces by their span, so applying one never writes the code
+// around it again: comments and layout outside the span stay as they are.
+//
+// The rule that emits an edit may not see the text, only spans: an edit says
+// what its span must hold (`expected`), and whether it takes its lines whole.
+// Both are settled against the text when the edit is applied (`settle_edit`),
+// the same way for every consumer.
+
+module "toolchain/diagnostics"
+
+import "std/char"
+import "std/sort"
+import "std/string"
+import "std/string_builder"
+import "toolchain/span"
+
+/// One text replacement: the bytes `span` covers become `new_text`.
+export Edit :: struct {
+    span:        Span
+    new_text:    string
+    /// What `span` must hold, whitespace aside, for the edit to apply ; empty
+    /// for no check. A text that holds more than the rule expected there (a
+    /// comment), or that moved since, keeps its bytes.
+    expected:    string = ""
+    /// Take the lines the span covers whole, their line break included, when
+    /// nothing but whitespace stands on them beside the span: a declaration
+    /// removed leaves no blank line.
+    whole_lines: bool = false
+}
+
+/// Whether a fix may be applied without a person looking at it.
+export Applicability :: enum {
+    /// Keeps the meaning and compiles: `vader fix` applies it.
+    Safe,
+    /// Plausible, but a person chooses: offered in the editor, never applied
+    /// by `vader fix`.
+    Suggested,
+}
+
+/// One way to make a diagnostic go away ; its edits apply together or not at
+/// all.
+export Fix :: struct {
+    /// What it does, said to the user: "declare it with `::`".
+    title:         string
+    applicability: Applicability = .Safe
+    edits:         Edit[]
+}
+
+/// `d`, carrying `fix` after the fixes it has.
+///
+/// @param d    a diagnostic.
+/// @param fix  a way to make it go away.
+export with_fix :: fn(d: Diagnostic, fix: Fix) -> Diagnostic =
+    Diagnostic { ...d, .fixes = d.fixes + [fix] }
+
+/// The file every edit of `fix` names, or null when it has none or names several:
+/// a fix is applied to one file.
+///
+/// @param fix  a fix.
+export fix_file :: fn(fix: Fix) -> string | null {
+    if fix.edits.is_empty() {
+        return null
+    }
+    file :: fix.edits[0].span.start.file
+    for edit in fix.edits {
+        if edit.span.start.file != file {
+            return null
+        }
+    }
+    return file
+}
+
+/// An edit settled against a text: the bytes `[start, end)` become `new_text`.
+export SettledEdit :: struct {
+    start:    i64
+    end:      i64
+    new_text: string
+}
+
+/// `edit` against `text`, the source of its file: its span widened to whole
+/// lines when it asks for it, and null when its span falls outside the text or
+/// does not hold what it expects.
+///
+/// @param text  the text of the file the edit's span names.
+/// @param edit  the edit.
+export settle_edit :: fn(text: string, edit: Edit) -> SettledEdit | null {
+    start :: edit.span.start.offset
+    end :: edit.span.end.offset
+    if start < 0 || end < start || end > text.byte_len() {
+        return null
+    }
+    held :: text.byte_slice(start, end)
+    if !edit.expected.is_empty() && without_whitespace(held) != edit.expected {
+        return null
+    }
+    if edit.whole_lines {
+        widened :: whole_lines_of(text, start, end)
+        if widened != null {
+            return SettledEdit { ...widened, .new_text = edit.new_text }
+        }
+    }
+    return SettledEdit { .start = start, .end = end, .new_text = edit.new_text }
+}
+
+// The lines `[start, end)` covers, from the start of the first to past the line
+// break of the last, when nothing but whitespace stands on them beside it.
+whole_lines_of :: fn(text: string, start: i64, end: i64) -> SettledEdit | null {
+    from := start
+    for from > 0 && is_blank_byte(text.byte_at(from - 1)) {
+        from -= 1
+    }
+    if from > 0 && text.byte_at(from - 1) != '\n' {
+        return null
+    }
+    to := end
+    for to < text.byte_len() && is_blank_byte(text.byte_at(to)) {
+        to += 1
+    }
+    if to < text.byte_len() {
+        if text.byte_at(to) == '\r' {
+            to += 1
+        }
+        if to >= text.byte_len() || text.byte_at(to) != '\n' {
+            return null
+        }
+        to += 1
+    }
+    return SettledEdit { .start = from, .end = to, .new_text = "" }
+}
+
+// Whether `b` is a space or a tab: what may stand beside a span taken whole.
+is_blank_byte :: fn(b: u8) -> bool = b == ' ' || b == '\t'
+
+// `s` without its spaces, tabs and line breaks.
+without_whitespace :: fn(s: string) -> string = s.split_where(is_white_char).join("")
+
+/// What applying fixes to a text gave.
+export AppliedFixes :: struct {
+    text:    string
+    /// The fixes applied, in the order they were given.
+    applied: Fix[]
+    /// The fixes left out: an edit of theirs names another file, does not
+    /// settle, or overlaps an edit of a fix applied before. A new check offers
+    /// them again.
+    skipped: Fix[]
+}
+
+/// Apply `fixes` to `text`, the source of the file `file`, each one whole or not
+/// at all, the earlier winning where two overlap.
+///
+/// @param text   the source of `file`.
+/// @param file   the file the edits must name, as their spans spell it.
+/// @param fixes  the fixes, in the order they are tried.
+/// @example
+///   # import "toolchain/span"
+///   # at :: fn(o: i64) -> Position = Position { .file = "a.vader", .offset = o, .line = 1 }
+///   span :: Span { .start = at(2), .end = at(4) }
+///   edit :: Edit { .span = span, .new_text = "::", .expected = ":=" }
+///   fix :: Fix { .title = "declare it with `::`", .edits = [edit] }
+///   apply_fixes("x := 1", "a.vader", [fix]).text   // "x :: 1"
+export apply_fixes :: fn(text: string, file: string, fixes: Fix[]) -> AppliedFixes {
+    taken: SettledEdit[]: []
+    applied: Fix[]: []
+    skipped: Fix[]: []
+    for fix in fixes {
+        settled :: settle_fix(text, file, fix, taken) else {
+            skipped.push(fix)
+            continue
+        }
+        taken.push_all(settled)
+        applied.push(fix)
+    }
+    return AppliedFixes {
+        .text = with_edits(text, taken),
+        .applied = applied,
+        .skipped = skipped,
+    }
+}
+
+// The edits of `fix` settled against `text`, or null when one names another file
+// than `file`, does not settle, or overlaps one of `taken` or of the fix itself.
+settle_fix :: fn(
+    text: string, file: string, fix: Fix, taken: SettledEdit[],
+) -> SettledEdit[] | null {
+    if fix_file(fix) != file {
+        return null
+    }
+    out: SettledEdit[]: []
+    for edit in fix.edits {
+        settled :: settle_edit(text, edit) else return null
+        if overlaps_any(taken, settled) || overlaps_any(out, settled) {
+            return null
+        }
+        out.push(settled)
+    }
+    return out
+}
+
+// Whether `edit` overlaps one of `edits`.
+overlaps_any :: fn(edits: SettledEdit[], edit: SettledEdit) -> bool {
+    for e in edits {
+        if overlaps(e, edit) {
+            return true
+        }
+    }
+    return false
+}
+
+// Whether `a` and `b` touch the same bytes, or insert at the same place, where
+// their order would be a guess.
+overlaps :: fn(a: SettledEdit, b: SettledEdit) -> bool =
+    (a.start < b.end && b.start < a.end) || a.start == b.start
+
+// `text` with `edits`, none overlapping another, applied.
+with_edits :: fn(text: string, edits: SettledEdit[]) -> string {
+    sb :: StringBuilder {}
+    at: i64 = 0
+    for edit in sort(edits, (a, b) -> a.start < b.start) {
+        sb.append(text.byte_slice(at, edit.start))
+        sb.append(edit.new_text)
+        at = edit.end
+    }
+    sb.append(text.byte_slice(at, text.byte_len()))
+    return sb.to_string()
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+// The position of byte `offset` of `a.vader`, its line and column unread here.
+at_byte :: fn(offset: i64) -> Position = Position {
+    .file = "a.vader",
+    .offset = offset,
+    .line = 1,
+    .column = i32(offset) + 1,
+}
+
+// An edit of `a.vader` writing `new_text` over `[start, end)`.
+edit_of :: fn(start: i64, end: i64, new_text: string) -> Edit =
+    Edit { .span = Span { .start = at_byte(start), .end = at_byte(end) }, .new_text = new_text }
+
+fix_of :: fn(edits: Edit[]) -> Fix = Fix { .title = "fix", .edits = edits }
+
+@test
+test_apply_fixes_writes_each_edit_in_place :: fn() -> void {
+    fixes :: [fix_of([edit_of(4, 5, "E")]), fix_of([edit_of(1, 2, "")])]
+    applied :: apply_fixes("abcdef", "a.vader", fixes)
+    assert_eq(applied.text, "acdEf")
+    assert_eq(applied.applied.len(), 2)
+}
+
+@test
+test_apply_fixes_skips_a_fix_overlapping_an_earlier_one :: fn() -> void {
+    fixes :: [fix_of([edit_of(1, 4, "X")]), fix_of([edit_of(3, 5, "Y")])]
+    applied :: apply_fixes("abcdef", "a.vader", fixes)
+    assert_eq(applied.text, "aXef")
+    assert_eq(applied.skipped.len(), 1)
+}
+
+@test
+test_apply_fixes_keeps_a_fix_whole_or_leaves_it_out :: fn() -> void {
+    // Its second edit falls past the end of the text: its first one is not applied.
+    whole :: fix_of([edit_of(0, 1, "A"), edit_of(5, 9, "")])
+    applied :: apply_fixes("abc", "a.vader", [whole])
+    assert_eq(applied.text, "abc")
+    assert_eq(applied.skipped.len(), 1)
+}
+
+@test
+test_an_edit_applies_only_where_its_span_holds_what_it_expects :: fn() -> void {
+    expecting :: Edit { ...edit_of(1, 5, " :: "), .expected = ":=" }
+    assert_eq(apply_fixes("x := 1", "a.vader", [fix_of([expecting])]).text, "x :: 1")
+    commented :: Edit { ...edit_of(1, 11, " :: "), .expected = ":=" }
+    assert_eq(apply_fixes("x /*c*/ := 1", "a.vader", [fix_of([commented])]).text, "x /*c*/ := 1")
+}
+
+@test
+test_an_edit_on_whole_lines_takes_its_line_break :: fn() -> void {
+    text :: "a\n  import \"p\"\nb\n"
+    lines :: Edit { ...edit_of(4, 14, ""), .whole_lines = true }
+    assert_eq(apply_fixes(text, "a.vader", [fix_of([lines])]).text, "a\nb\n")
+    // Something else on the line: the span alone goes.
+    shared :: Edit { ...edit_of(0, 1, ""), .whole_lines = true }
+    assert_eq(apply_fixes("ab\n", "a.vader", [fix_of([shared])]).text, "b\n")
+}
+
+@test
+test_apply_fixes_leaves_a_fix_of_another_file_out :: fn() -> void {
+    elsewhere :: Edit {
+        .span = Span { .start = Position { ...at_byte(0), .file = "b.vader" }, .end = at_byte(1) },
+        .new_text = "",
+    }
+    assert_eq(apply_fixes("abc", "a.vader", [fix_of([elsewhere])]).skipped.len(), 1)
+}

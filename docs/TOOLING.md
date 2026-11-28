@@ -70,6 +70,15 @@ The C goes to `c/` beside the binary and the object files to `obj/` (none under 
 
 `vader lint [path]` runs the lints a build leaves out: the unused-export lint warns about an exported function no root of the project reaches.
 
+### `vader fix`
+
+`vader fix [path]` applies the fixes the diagnostics of a file, or of each entry of a project folder, carry (*Diagnostics*), then checks again, until none is left: a fix can bring another to light, such as an import its last use left unused. It edits only the files of the project, never code the compiler wrote, and an edit writes only the bytes it replaces, so comments and layout stay. An edit whose place holds more than the rule expected there (a comment beside a `:=`) is left out.
+
+- `--dry-run` says what the first round would fix, and writes nothing.
+- `--only=<codes>` applies only the fixes of these codes, comma-separated: `--only=W0006,W0015`.
+
+A round after which the program has an error it did not have puts its files back as they were, and names the code: that fix is a compiler bug. A project a `build.vader` drives is not supported yet.
+
 ### `vader fmt`
 
 `vader fmt [path...]` formats in place the given files and, recursively, the `.vader` files under the given folders (`.` by default), in one style with no configuration.
@@ -351,7 +360,7 @@ A native binary is debugged in C (lldb, gdb), where locals are compiler slots (`
 `vader lsp` runs the language server, JSON-RPC over standard input and output, on the compiler's own front end. It publishes its diagnostics and serves:
 
 - navigation: definition, type definition, implementation, references, highlights, call and type hierarchies, symbols, links on import paths;
-- editing: completion, signature help, rename, formatting (as `vader fmt`), selection and folding ranges, code actions (`match` / `if` conversion, UFCS rewrites, organize imports);
+- editing: completion, signature help, rename, formatting (as `vader fmt`), selection and folding ranges, code actions (the fixes of the diagnostics as quick-fixes, `match` / `if` conversion, UFCS rewrites, organize imports);
 - display: hover, semantic tokens, inlay hints;
 - tests: a code lens above each `@test` runs it, and one on the `module` line runs every test of the module.
 - interceptors: above an interceptor written on a function, one code lens leads to the declaration of its decorator and one to its `around` function.
@@ -381,7 +390,9 @@ Every compiler phase reports its problems as diagnostics (*Output*). A diagnosti
 - a **detail**, what this occurrence adds: types, names, counts;
 - a **span**, the source range it points at.
 
-A diagnostic in code the compiler wrote also leads to the code that asked for it: the function an interceptor wraps, the declaration a decorator such as `@displayable` writes for. There are no other secondary spans, notes or suggested fixes yet; some details say how to fix the problem:
+A diagnostic may also lead to **related places**: a duplicate declaration (`R2004`, `R2011`, `R2026`, `T3053`) to the first one, a diagnostic in code the compiler wrote to the code that asked for it (the function an interceptor wraps, the declaration a decorator such as `@displayable` writes for).
+
+A diagnostic may carry **fixes**, each the edits that make it go away: `vader fix` applies them, the language server offers them as quick-fixes. They exist for an unused import (`W0006`), an empty import modifier list (`W0011`), a `:=` nothing reassigns (`W0015`) and a needless enum prefix (`W0016`). Some details say how to fix the problem instead:
 
 - Modifying a frozen value (`T3070`), or lending one to a function that modifies it (`T3072`), names the value, what modifies it down the calls, and the copy to modify instead (a name bound to it, or a `bytes()` view's `.clone()`).
 - `x.f()`, whose `f` is in scope only through a namespace alias and accepts `x`, reports `T3078` instead of the generic member error, with the qualified call in its detail.
@@ -397,7 +408,8 @@ The command line prints one line per diagnostic:
 ```
 
 - The file is relative to the working directory when under it.
-- A diagnostic in code the compiler wrote is followed by an indented line, `[file:line:col] the code ... writes for ...`, naming the code that asked for it. The language server shows it there, the detail saying where it was found.
+- Each related place follows on an indented line, `[file:line:col] what it is`: `` `x` is first declared here ``, or for a diagnostic in code the compiler wrote, `the code ... writes for ...`. The language server sends them as related information, and shows a diagnostic in code the compiler wrote at the code that asked for it, the detail saying where it was found.
+- Each fix follows on an indented line, `fix: <what it does>` for one `vader fix` applies, `help: <what it does>` for one to choose in the editor.
 - Code the compiler writes as source (an interceptor's wrappers, what a decorator such as `@displayable` adds) has no file of its own. `vader build` and `vader run` write it under `build/expanded/<writer>/` of the project folder, or else the entry's, named after the file or module it was written for, and a diagnostic in it names that file. The body a body stage gives goes beside the code of its module, one file per function: `build/expanded/<stage>/<module>.bodies/<Type>.<name>@<line>.vader`, the line being the one of its declaration in the stage's file. The module of an imported WIT interface goes to `build/expanded/wit/`; of the interfaces the toolchain ships, only those whose functions the program calls are written. Each such file opens with a line `// Generated by vader (<writer>) for ...: do not edit`. A build removes, under `build/expanded/`, the files that open so, were written for a file or a module it loaded, and that it no longer writes; a file it did not write, or written for another entry, stays. `vader check` writes nothing, and names the code `<generated>:<writer>:<origin>`.
 - Lines and columns count from 1, columns in code points.
 - Lines are sorted by file and position, duplicates printed once. Past 100 lines, a last line counts the others.

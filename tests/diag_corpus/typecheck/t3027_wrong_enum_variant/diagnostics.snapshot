@@ -1,2 +1,3 @@
 [11:13] warning[W0016] the enum name adds nothing here, since the slot already pins it and the bare variant reads the same: write `.Red`
+    fix: drop the enum name
 [16:24] error[T3027] unknown enum variant: `Banana` is not a variant of Color

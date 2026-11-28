@@ -236,6 +236,7 @@ export server_capabilities :: fn(encoding: PositionEncoding) -> JsonValue {
     // file-level organize-imports source action. Advertise the kinds we emit so
     // clients can group / filter them (and surface "Organize Imports").
     ca_kinds: JsonValue[]: [
+        JsonString("quickfix"),
         JsonString("refactor.rewrite"),
         JsonString("source.organizeImports"),
     ]

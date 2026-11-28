@@ -341,6 +341,23 @@ FMT_FLAGS: FlagSpec[]: [
     },
 ]
 
+// `fix` applies what the check of an entry reports, so it takes the entry and
+// its search roots, and what restricts the fixes.
+FIX_FLAGS: FlagSpec[]: [
+    ENTRY_FLAG,
+    INCLUDE_PATHS_FLAG,
+    FlagSpec {
+        .name = "dry-run",
+        .kind = .Bool,
+        .help = "Say what the first round would fix, and write nothing",
+    },
+    FlagSpec {
+        .name = "only",
+        .help = "Apply only the fixes of these codes, comma-separated: `W0006,W0015`",
+        .value_name = "codes",
+    },
+]
+
 // The three shapes a project's build can take, DEFAULT FIRST: this array is also
 // what the interactive prompt offers, in this order, so the option under the
 // cursor is the one a bare `vader new` would have taken anyway.
@@ -457,6 +474,13 @@ export COMMANDS: CommandSpec[]: [
         .summary = "Type-check a file or a project without emitting, for any target",
         .usage = "[path]",
         .flags = CHECK_FLAGS,
+        .tail = .None,
+    },
+    CommandSpec {
+        .name = "fix",
+        .summary = "Apply the safe fixes the diagnostics of a file or a project carry",
+        .usage = "[path]",
+        .flags = FIX_FLAGS,
         .tail = .None,
     },
     CommandSpec {

@@ -10,12 +10,18 @@
 // Each registered action fires on the innermost node it applies to, so a single
 // request can surface several actions (match->if, if->match, UFCS, ...) when the
 // cursor sits inside nested convertible constructs.
+//
+// Before them come the quick-fixes: the fixes the diagnostics published for the
+// document carry (`toolchain/diagnostics/fix.vader`), settled against its text
+// as `vader fix` settles them.
 
 module "vader/tools/lsp/handlers"
 
 import "json"
 import "std/collections"
+import "std/string"
 import "std/uri"
+import "toolchain/diagnostics"
 import "vader/tools/lsp/protocol"
 import "vader/tools/lsp/analysis"
 import "vader/tools/lsp/actions"
@@ -43,6 +49,7 @@ export handle_code_action :: fn(state: ServerState, params: JsonValue) -> JsonVa
     li :: new_line_index(sf.content, state.position_encoding)
 
     items: JsonValue[]: []
+    items.push_all(quick_fixes(state, uri, params, sf.content, li))
     // Node-driven rewrites (match->if, if->match, UFCS) on the cursor's enclosing
     // expressions ; then file-level source actions (organize-imports), which
     // don't depend on the cursor sitting inside an expression.
@@ -58,19 +65,98 @@ export handle_code_action :: fn(state: ServerState, params: JsonValue) -> JsonVa
     return JsonArray { .items = items }
 }
 
+// The quick-fixes of the diagnostics published for `uri` whose lines the range of
+// `params` touches: one per fix whose edits all settle against `text`. None while
+// an edit of the document waits for its publication, since the fixes name the
+// text that was published, nor when the request asks for other kinds.
+quick_fixes :: fn(
+    state: ServerState, uri: string, params: JsonValue, text: string, li: LineIndex,
+) -> JsonValue[] {
+    out: JsonValue[]: []
+    if uri in state.dirty || !asks_for(params, "quickfix") {
+        return out
+    }
+    published :: state.published[uri] else return out
+    first :: range_field(params, "start", "line")
+    last :: range_field(params, "end", "line")
+    for d in published {
+        if d.primary.end.line - 1 < first || d.primary.start.line - 1 > last {
+            continue
+        }
+        if d.fixes.is_empty() {
+            continue
+        }
+        fixed :: diagnostic_json(state, d, li)
+        for fix in d.fixes {
+            action :: quick_fix_json(uri, fixed, fix, text, li) else continue
+            out.push(action)
+        }
+    }
+    return out
+}
+
+// Whether the request's `context.only`, when it names kinds, takes `kind`: a kind
+// it names, or one it names a prefix of.
+asks_for :: fn(params: JsonValue, kind: string) -> bool {
+    only :: get_field(get_field(params, "context"), "only")
+    if only !is JsonArray {
+        return true
+    }
+    for named in only.items {
+        if named is JsonString && kind.starts_with(string(named)) {
+            return true
+        }
+    }
+    return false
+}
+
+// `fix` of the diagnostic `fixed`, as the client reads it, as a `CodeAction` on
+// the document `uri`; null when an edit of it does not settle against `text`.
+quick_fix_json :: fn(
+    uri: string, fixed: JsonValue, fix: Fix, text: string, li: LineIndex,
+) -> JsonValue | null {
+    edits: JsonValue[]: []
+    for edit in fix.edits {
+        settled :: settle_edit(text, edit) else return null
+        edits.push(edit_json(settled_range(settled, li), settled.new_text))
+    }
+    obj :: code_action_of(fix.title, "quickfix", uri, edits)
+    obj["diagnostics"] = JsonArray { .items = [fixed] }
+    obj["isPreferred"] = JsonBool(fix.applicability == .Safe)
+    return JsonObject { .entries = obj }
+}
+
+// The range in the document of the bytes `edit` replaces.
+settled_range :: fn(edit: SettledEdit, li: LineIndex) -> SpanRange {
+    [start_line, start_character] :: li_position(li, edit.start)
+    [end_line, end_character] :: li_position(li, edit.end)
+    return SpanRange {
+        .start_line = start_line,
+        .start_character = start_character,
+        .end_line = end_line,
+        .end_character = end_character,
+    }
+}
+
 // Encode one `CodeAction` carrying a single-file `WorkspaceEdit` that replaces
 // the action's target span with its rewritten text.
 code_action_json :: fn(r: ActionResult, uri: string, li: LineIndex) -> JsonValue {
     edits: JsonValue[]: [edit_json(span_to_range_json(r.target_span, li), r.new_text)]
+    return JsonObject { .entries = code_action_of(r.title, r.kind, uri, edits) }
+}
+
+// The members of a `CodeAction` titled `title`, of the kind `kind`, whose edit
+// writes `edits` to the document `uri`.
+code_action_of :: fn(
+    title: string, kind: string, uri: string, edits: JsonValue[],
+) -> Map<string, JsonValue> {
     changes :: Map<string, JsonValue> {}
     changes[uri] = JsonArray { .items = edits }
-
     workspace_edit :: Map<string, JsonValue> {}
     workspace_edit["changes"] = JsonObject { .entries = changes }
-
     obj :: Map<string, JsonValue> {}
-    obj["title"] = JsonString(r.title)
-    obj["kind"]  = JsonString(r.kind)
+    obj["title"] = JsonString(title)
+    obj["kind"]  = JsonString(kind)
     obj["edit"]  = JsonObject { .entries = workspace_edit }
-    return JsonObject { .entries = obj }
+    return obj
 }

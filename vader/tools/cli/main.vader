@@ -50,6 +50,7 @@ main :: fn(argv: string[]) -> i32 {
         "lsp"                          -> cmd_lsp(action_args)
         "dap"                          -> cmd_dap(action_args)
         "check"                        -> cmd_check(action_args)
+        "fix"                          -> cmd_fix(action_args)
         "lint"                         -> cmd_lint(action_args)
         "graph"                        -> cmd_graph(action_args)
         "expand"                       -> cmd_expand(action_args)

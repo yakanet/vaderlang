@@ -1,0 +1,276 @@
+// vader/tools/cli/cmd_fix: apply the corrections the diagnostics carry.
+//
+// A diagnostic that knows the edit making it go away carries it (`Fix`, in
+// `toolchain/diagnostics`). `vader fix` checks the program as `vader check`
+// does, applies the safe fixes to the files of the project, and checks again,
+// until no fix is left: a fix can bring another to light, an import left unused
+// once its last use went. Each edit writes only the bytes its span names, so the
+// code around it keeps its comments and its layout.
+//
+// A round after which the program has an error it did not have puts every file
+// of that round back as it was: a fix that breaks the program is a bug of the
+// compiler, and the user is told which code to report.
+
+module "vader/tools/cli"
+
+import "cli"
+import "std/collections"
+import "std/console"
+import "std/fs"
+import "std/path"
+import "std/string"
+import "toolchain/diagnostics"
+import "vader/front/resolver"
+import "vader/pipeline"
+
+/// The most rounds of check and fix `vader fix` runs before it stops.
+MAX_FIX_ROUNDS: i32: 8
+
+/// `vader fix [--dry-run] [--only=<codes>] [path]`: apply the safe fixes the
+/// diagnostics of a file or a project carry.
+///
+/// @param args  positional args ; `args[0]` is the entry `.vader` file or a
+///              project folder.
+/// @return      0 once no fix is left, 1 when the input names nothing to check,
+///              a file cannot be written, or a fix broke the program, 2 on an
+///              `--entry` given with a file.
+export cmd_fix :: fn(args: string[]) -> i32 {
+    parsed :: parse_action("fix", args)
+    if parsed is i32 {
+        return parsed
+    }
+    if reject_extra_positionals("fix", parsed) {
+        return 1
+    }
+    input :: resolve_input("fix", action_input(parsed), parsed.string_flag("entry", ""))
+    if input is i32 {
+        return input
+    }
+    request :: FixRequest {
+        .include_path_flags = given_include_paths(parsed),
+        .only = listed_codes(parsed.string_flag("only", "")),
+        .dry_run = parsed.bool_flag("dry-run"),
+    }
+    match input {
+        is FileInput -> {
+            scope :: input.project_root else string(input.file.parent())
+            return fix_entries([input.file], input.project_root, scope, request)
+        }
+        is ManifestProject -> {
+            entries: Path[]: []
+            for entry in input.entries {
+                entries.push(entry.file)
+            }
+            return fix_entries(entries, input.dir, input.dir, request)
+        }
+        is DrivenProject -> {
+            eprintln("vader fix: a project a `build.vader` drives is not supported yet")
+            return 1
+        }
+    }
+}
+
+// What `vader fix` was asked, beside its input.
+FixRequest :: struct {
+    include_path_flags: string[]
+    /// The codes whose fixes apply, `--only` ; empty for every code.
+    only:               Set<string>
+    /// `--dry-run`: say what the first round would apply, and write nothing.
+    dry_run:            bool
+}
+
+// The codes `--only` lists, comma-separated.
+listed_codes :: fn(text: string) -> Set<string> {
+    codes :: Set<string> {}
+    for code in text.split(",") {
+        trimmed :: code.trim()
+        if !trimmed.is_empty() {
+            codes.add(trimmed)
+        }
+    }
+    return codes
+}
+
+// A round of fixes applied: the text each file it wrote had before, and the
+// error codes of the program before it, counted.
+FixRound :: struct {
+    originals: Map<string, string>
+    errors:    Map<string, i32>
+}
+
+// Check `entries` and apply their fixes to the files under `scope`, round after
+// round, until none is left.
+fix_entries :: fn(
+    entries: Path[], project_root: string | null, scope: string, request: FixRequest,
+) -> i32 {
+    root :: real_path(scope) else Path(scope)
+    applied := 0
+    files :: Set<string> {}
+    previous: FixRound | null = null
+    for round in 0..=MAX_FIX_ROUNDS {
+        diags :: checked_diagnostics(entries, project_root, request)
+        errors :: error_counts(diags)
+        if previous != null {
+            broken :: new_error(previous.errors, errors)
+            if broken != null {
+                restore(previous.originals)
+                eprintln("vader fix: a fix brought ${broken}, its files are put back: "
+                    + "please report it")
+                return 1
+            }
+        }
+        by_file :: fixes_by_file(diags, root, request)
+        if by_file.is_empty() || round == MAX_FIX_ROUNDS {
+            break
+        }
+        if request.dry_run {
+            print_planned(by_file, string(root))
+            return 0
+        }
+        written :: apply_round(by_file, string(root)) else return 1
+        if written.applied == 0 {
+            break
+        }
+        applied += written.applied
+        for [file, _] in written.originals {
+            files.add(file)
+        }
+        previous = FixRound { .originals = written.originals, .errors = errors }
+    }
+    println(fixed_summary(applied, files.len()))
+    return 0
+}
+
+// The diagnostics a check of `entries` reports, as `vader check` prints them.
+checked_diagnostics :: fn(
+    entries: Path[], project_root: string | null, request: FixRequest,
+) -> Diagnostic[] {
+    all: Diagnostic[]: []
+    for entry in entries {
+        le :: lower_to_entry_with(entry, request.include_path_flags, project_root)
+        all.push_all(le.pre_diags)
+        all.push_all(le.lower_diags)
+    }
+    return dedup_diagnostics(all)
+}
+
+// How many errors of each code `diags` holds.
+error_counts :: fn(diags: Diagnostic[]) -> Map<string, i32> {
+    counts :: Map<string, i32> {}
+    for d in diags {
+        if d.severity == .Error {
+            counts[d.code.id] = (counts[d.code.id] else 0) + 1
+        }
+    }
+    return counts
+}
+
+// A code with more errors in `after` than in `before`, or null.
+new_error :: fn(before: Map<string, i32>, after: Map<string, i32>) -> string | null {
+    for [code, count] in after {
+        if count > (before[code] else 0) {
+            return code
+        }
+    }
+    return null
+}
+
+// The safe fixes of `diags` that `request` keeps, by the file their edits name:
+// a fix naming a file outside `root`, code the compiler wrote, or more than one
+// file is left out.
+fixes_by_file :: fn(diags: Diagnostic[], root: Path, request: FixRequest) -> Map<string, Fix[]> {
+    out :: Map<string, Fix[]> {}
+    // Whether each file met lies under `root`, resolved once.
+    under :: Map<string, bool> {}
+    for d in diags {
+        if !request.only.is_empty() && !(d.code.id in request.only) {
+            continue
+        }
+        for fix in d.fixes {
+            file :: fix_file(fix) else continue
+            if fix.applicability != .Safe || is_generated_file(file) {
+                continue
+            }
+            if !under.get_or_put_with(file, () -> is_under(file, root)) {
+                continue
+            }
+            out.get_or_put_with(file, () -> []).push(fix)
+        }
+    }
+    return out
+}
+
+// Whether `file`, as a span spells it (relative to the working folder when the
+// input was), lies under the folder `root`, which `real_path` gave.
+is_under :: fn(file: string, root: Path) -> bool {
+    resolved :: real_path(file) else return false
+    return resolved != root && resolved.starts_with(root)
+}
+
+// What a round wrote.
+WrittenRound :: struct {
+    applied:   i32
+    originals: Map<string, string>
+}
+
+// Apply `by_file`, each file read and written once, and say what was written ;
+// null when a file could not be read or written, every file written so far put
+// back.
+apply_round :: fn(by_file: Map<string, Fix[]>, root: string) -> WrittenRound | null {
+    applied := 0
+    originals :: Map<string, string> {}
+    for [file, fixes] in by_file {
+        text :: read_file_string(file) else {
+            eprintln("vader fix: cannot read ${file}: ${text.message()}")
+            restore(originals)
+            return null
+        }
+        result :: apply_fixes(text, file, fixes)
+        if result.applied.is_empty() {
+            continue
+        }
+        written :: write_file(file, result.text) else {
+            eprintln("vader fix: cannot write ${file}: ${written.message()}")
+            restore(originals)
+            return null
+        }
+        originals[file] = text
+        applied += i32(result.applied.len())
+        for fix in result.applied {
+            println("${relative_to(file, root)}: ${fix.title}")
+        }
+    }
+    return WrittenRound { .applied = applied, .originals = originals }
+}
+
+// Write each file of `originals` back as it was.
+restore :: fn(originals: Map<string, string>) -> void {
+    for [file, text] in originals {
+        _ :: write_file(file, text)
+    }
+}
+
+// Print what a first round would apply, file by file.
+print_planned :: fn(by_file: Map<string, Fix[]>, root: string) -> void {
+    for [file, fixes] in by_file {
+        for fix in fixes {
+            println("${relative_to(file, root)}: would ${fix.title}")
+        }
+    }
+}
+
+// The last line of a run: how many fixes went into how many files.
+fixed_summary :: fn(applied: i32, files: i64) -> string {
+    if applied == 0 {
+        return "nothing to fix"
+    }
+    return "${counted(applied, "fix", "fixes")} applied in ${counted(files, "file", "files")}"
+}
+
+// `n` and the word it counts, `one` for a single one.
+counted :: fn(n: i64, one: string, many: string) -> string {
+    if n == 1 {
+        return "1 ${one}"
+    }
+    return "${n} ${many}"
+}

@@ -932,7 +932,9 @@ try_enum_variant_dispatch :: fn(
     // bare form to the first, and there the prefix is what disambiguates.
     inferred :: enum_for_bare_variant(expected, e.field, typed)
     if inferred !is null && typed.overloaded_arg_depth == 0 && equals_type(inferred, target_ty) {
-        diags.push(warning(.NeedlessEnumTypePrefix, e.span, "write `.${e.field}`"))
+        needless :: warning(.NeedlessEnumTypePrefix, e.span, "write `.${e.field}`")
+        bare :: Edit { .span = e.span, .new_text = ".${e.field}" }
+        diags.push(needless.with_fix(Fix { .title = "drop the enum name", .edits = [bare] }))
     }
     return target_ty
 }

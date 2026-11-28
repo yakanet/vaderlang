@@ -30,14 +30,19 @@ export dump_diagnostics :: fn(diags: Diagnostic[]) -> string = render_diagnostic
 
 /// Render `diags` as a `# Diagnostics` Markdown section, for a dump written in
 /// Markdown: one list item per diagnostic, each a code span, in the order and
-/// with the completeness of `dump_diagnostics`.
+/// with the completeness of `dump_diagnostics`. The lines under a diagnostic, its
+/// related places and its fixes, are items nested under it, a code span each.
 ///
 /// @param diags  the diagnostics to render.
 export markdown_diagnostics :: fn(diags: Diagnostic[]) -> string {
     sb :: StringBuilder {}
     sb.append("\n# Diagnostics\n")
     for d in dedup_diagnostics(sort(diags, diag_less)) {
-        sb.append("\n- ${code_span(diagnostic_line(d))}")
+        lines :: diagnostic_line(d).split("\n")
+        sb.append("\n- ${code_span(lines[0])}")
+        for i in 1..<lines.len() {
+            sb.append("\n    - ${code_span(lines[i].trim())}")
+        }
     }
     return sb.to_string()
 }
@@ -246,6 +251,16 @@ format_diagnostic :: fn(sb: StringBuilder, d: Diagnostic, channel: Channel) -> v
         s :: r.span.start
         sb.append("\n    [${shown_file(s.file, channel)}:${s.line}:${s.column}] ${r.message}")
     }
+    for f in d.fixes {
+        sb.append("\n    ${fix_label(f.applicability)}: ${f.title}")
+    }
+}
+
+// The word before a fix's title: `fix` for one `vader fix` applies, `help` for one
+// a person chooses.
+fix_label :: fn(applicability: Applicability) -> string = match applicability {
+    .Safe      -> "fix"
+    .Suggested -> "help"
 }
 
 // ---- tests ----------------------------------------------------------------

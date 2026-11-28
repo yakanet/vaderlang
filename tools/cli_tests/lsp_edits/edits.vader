@@ -1,5 +1,6 @@
 // tools/cli_tests/lsp_edits/edits: what the language server changes in the code:
-// the references of a name, a rename, and the refactors it offers as code actions.
+// the references of a name, a rename, the refactors it offers as code actions, and
+// the fixes the diagnostics carry, offered as quick-fixes.
 //
 // Each test opens one document of a fresh project and writes every request
 // before it reads an answer (`drive` of `tools/cli_tests/lsp`).
@@ -683,4 +684,25 @@ test_references_and_rename_follow_a_decorator_to_where_it_is_written :: fn() -> 
     assert_eq(starts(renamed).join(" "), sites)
     assert_names(src, renamed, "Route")
     assert(results[2] is JsonNull, stringify(results[2]))
+}
+
+QUICK_FIX_SOURCE :: r"""
+    module "lsp_test"
+
+    main :: fn() -> i32 {
+        total := 1
+        return total
+    }
+    """
+
+@test
+test_a_warning_offers_its_fix_as_a_quick_fix :: fn() -> void {
+    results :: drive("quick_fix", QUICK_FIX_SOURCE, [ask("textDocument/codeAction", 3, 4)])
+    fix :: action_titled(results[0], "declare it with `::`")
+    assert_eq(string_member(fix, "kind") else "", "quickfix")
+    assert_eq(stringify(member(fix, "isPreferred") else JsonNull {}), "true")
+    edits :: sole_file_edits(member(fix, "edit") else JsonNull {})
+    assert_eq(edits.len(), 1)
+    assert_eq(text_at(QUICK_FIX_SOURCE, member(edits[0], "range") else JsonNull {}), " := ")
+    assert_eq(string_member(edits[0], "newText") else "", " :: ")
 }

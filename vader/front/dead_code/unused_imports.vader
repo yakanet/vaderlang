@@ -96,7 +96,10 @@ export check_unused_imports :: fn(
                 if walked.runs_an_impl_of(d.path, imported) || loads_an_impl(project, by_name, loaded, d.path) {
                     continue
                 }
-                diags.push(warning(.UnusedImport, d.span, "`${d.path}`"))
+                unused :: warning(.UnusedImport, d.span, "`${d.path}`")
+                removal :: Edit { .span = d.span, .new_text = "", .whole_lines = true }
+                removed :: Fix { .title = "remove the import", .edits = [removal] }
+                diags.push(unused.with_fix(removed))
             }
         }
     }

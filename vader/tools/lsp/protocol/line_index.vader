@@ -127,6 +127,27 @@ count_units :: fn(source: string, from: i64, to: i64, encoding: PositionEncoding
 export li_character :: fn(li: LineIndex, line: i32, byte_offset: i64) -> i32 =
     character_in(li, line, byte_offset, li.encoding)
 
+/// The 0-based LSP `(line, character)` of the absolute byte offset `byte_offset`,
+/// for an offset no span carries a line for: what an edit settled against the text
+/// gives.
+/// @param li           the document index.
+/// @param byte_offset  absolute UTF-8 byte offset.
+/// @return             the line, then the character in the negotiated encoding.
+export li_position :: fn(li: LineIndex, byte_offset: i64) -> [i32, i32] {
+    low: i64 = 0
+    high: i64 = li.line_starts.len() - 1
+    for low < high {
+        middle :: (low + high + 1) / 2
+        if li.line_starts[middle] <= byte_offset {
+            low = middle
+        } else {
+            high = middle - 1
+        }
+    }
+    line :: i32(low)
+    return [line, li_character(li, line, byte_offset)]
+}
+
 /// The 1-based column a `Span` gives byte `byte_offset` of 0-based `line`: the
 /// codepoints before it on the line, plus one. The AST is searched by that column,
 /// whatever `character` unit the client negotiated.

@@ -764,7 +764,12 @@ walk_let :: fn(self: ResolveState, s: AST.LetStmt) -> void {
         }
     } else if bound.len() > 0 {
         // `_ := f()` binds nothing, so there is no name to name.
-        self.mutable_decls.push(MutableDecl { .syms = bound, .span = binding_span(s.binding) })
+        self.mutable_decls.push(MutableDecl {
+            .syms = bound,
+            .span = binding_span(s.binding),
+            .operator = operator_span(s),
+            .typed = s.ty != null,
+        })
     }
 }
 
@@ -879,6 +884,9 @@ walk_for :: fn(self: ResolveState, s: AST.ForStmt) -> void {
 MutableDecl :: struct {
     syms: Symbol[]
     span: Span
+    /// The `:=`, or the `=` after a type, with the spaces around it.
+    operator: Span
+    typed: bool
 }
 
 // Record what an assignment target rebinds : for W0015, for the loops around it
@@ -923,6 +931,27 @@ binding_span :: fn(b: AST.LetBinding) -> Span = match b {
     is AST.WildcardBinding -> b.span
 }
 
+// What lies between the left side of `s` (its binding, or its type) and its value.
+operator_span :: fn(s: AST.LetStmt) -> Span {
+    left :: if s.ty != null { s.ty.span } else { s.binding.span }
+    return Span { .start = left.end, .end = s.value.span.start }
+}
+
+// The fix of W0015 on `d`: its operator written as the immutable form's,
+// `x :: v` or `x: T: v`.
+immutable_fix :: fn(d: MutableDecl) -> Fix {
+    if d.typed {
+        return Fix {
+            .title = "declare it with `name: T: value`",
+            .edits = [Edit { .span = d.operator, .new_text = ": ", .expected = "=" }],
+        }
+    }
+    return Fix {
+        .title = "declare it with `::`",
+        .edits = [Edit { .span = d.operator, .new_text = " :: ", .expected = ":=" }],
+    }
+}
+
 // Every local, parameter and pattern binding the file declares that no assignment
 // rebinds.
 rebind_free_locals :: fn(self: ResolveState) -> Set<i32> {
@@ -949,7 +978,8 @@ report_unreassigned_mutables :: fn(self: ResolveState) -> void {
             names.push(sym.name)
         }
         joined :: names.join("`, `")
-        self.diags.push(warning(.MutableNeverReassigned, d.span, "`${joined}`"))
+        found :: warning(.MutableNeverReassigned, d.span, "`${joined}`")
+        self.diags.push(found.with_fix(immutable_fix(d)))
     }
 }
 
