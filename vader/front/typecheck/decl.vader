@@ -1249,6 +1249,11 @@ declare_fn_param :: fn(
     }
     written :: type_from_expr(ty, resolved, diags)
     record_param(typed, p, written)
+    // A default is checked where a call takes it: the slot of a `.Variant` one is
+    // recorded here too, for a signature no call takes yet.
+    if p.default_value is AST.DotVariantExpr {
+        typed.dot_variant_slots[p.default_value.id] = written
+    }
     return written
 }
 

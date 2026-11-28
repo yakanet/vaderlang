@@ -348,3 +348,22 @@ test_enum_completion_in_the_first_array_element :: fn() -> void {
     list :: completion_in("enum_first_array_element", FIRST_ARRAY_ELEMENT_ENUM_SOURCE, at.line, at.character)
     assert_offers(list, ["Red", "Green"])
 }
+
+// A slot of two enums offers the variants of both.
+UNION_SLOT_ENUM_SOURCE :: r"""
+    module "lsp_test"
+
+    Color :: enum { Red, Green }
+    Shape :: enum { Circle, Square }
+
+    pick :: fn() -> Color | Shape {
+        return .
+    }
+    """
+
+@test
+test_enum_completion_in_a_slot_of_two_enums :: fn() -> void {
+    at :: position_of(UNION_SLOT_ENUM_SOURCE, "return .", 8)
+    list :: completion_in("enum_union_slot", UNION_SLOT_ENUM_SOURCE, at.line, at.character)
+    assert_offers(list, ["Red", "Circle"])
+}

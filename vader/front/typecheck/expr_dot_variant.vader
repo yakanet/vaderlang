@@ -60,6 +60,7 @@ infer_dot_variant :: fn(
             "cannot infer enum type for `.${e.variant}` without context"))
         return TY_UNRESOLVED
     }
+    typed.dot_variant_slots[e.id] = expected
     found :: enum_for_bare_variant(expected, e.variant, typed)
     if found !is null {
         return found

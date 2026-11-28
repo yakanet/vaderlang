@@ -196,6 +196,7 @@ infer_match :: fn(
                 }
             }
             is AST.EnumVariantPattern -> {
+                typed.dot_variant_slots[pattern.id] = scrut_ty
                 // A variant in a PATTERN is checked exactly as one in an
                 // expression is (`expr_dot_variant`, same T3027): an arm naming
                 // a variant that does not exist would otherwise type-check,
@@ -241,6 +242,9 @@ infer_match :: fn(
                 }
             }
             is AST.OrPattern          -> {
+                for sub in pattern.patterns.filter_is<AST.EnumVariantPattern>() {
+                    typed.dot_variant_slots[sub.id] = scrut_ty
+                }
                 for sub in pattern.patterns.filter_is<AST.IsPattern>() {
                     tested :: pattern_type_of(sub.ty, typed, scratch_diags())
                     check_is_test_target(tested, sub.span, typed, diags)
