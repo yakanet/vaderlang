@@ -174,6 +174,29 @@ over the layer (`check_entry_over`).
   whole one, diagnostics and effects, and stops on a difference: the tests of the
   server run under it.
 
+### Moving files and folders
+
+A module is named by the place of its folder under a root (`module_of_folder` in
+`vader/front/resolver/walk.vader`, the inverse of what a walk of the roots names),
+so the server answers `workspace/willRenameFiles` with the edits that keep names in
+step (`vader/tools/lsp/handlers/file_operations.vader`). The client applies them
+before the move, so they name the files where they are.
+
+- A folder moved renames each module under it: its `module` lines and every import
+  of it under the roots, by text and the parser, with no typing. A namespace root
+  that names its folder as the plain roots do is left out first, or the moved
+  folder would keep its name.
+- A file moved to another folder joins that folder's module. The old module is
+  typed with the modules importing it, and the reference index tells which files
+  use a declaration across the move: they get an import of the new module, the
+  moved file one of the old, and its import of the new is dropped.
+- What no import repairs, a private declaration used across the move or a
+  namespace import, is told in one `window/showMessage` each, and the rest applies.
+  So is a move out of every root.
+- A file created empty gets the `module` line of its folder through
+  `workspace/applyEdit` on `didCreateFiles`: the edit of a `willCreateFiles` is
+  applied before the file exists.
+
 ## Lexer: interpolated strings
 
 The lexer emits a flat token stream for an interpolated string:

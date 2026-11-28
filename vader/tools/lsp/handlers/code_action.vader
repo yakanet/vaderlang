@@ -61,11 +61,7 @@ export handle_code_action :: fn(state: ServerState, params: JsonValue) -> JsonVa
 // Encode one `CodeAction` carrying a single-file `WorkspaceEdit` that replaces
 // the action's target span with its rewritten text.
 code_action_json :: fn(r: ActionResult, uri: string, li: LineIndex) -> JsonValue {
-    text_edit :: Map<string, JsonValue> {}
-    text_edit["range"]   = range_json(span_to_range_json(r.target_span, li))
-    text_edit["newText"] = JsonString { .value = r.new_text }
-
-    edits: JsonValue[]: [JsonObject { .entries = text_edit }]
+    edits: JsonValue[]: [edit_json(span_to_range_json(r.target_span, li), r.new_text)]
     changes :: Map<string, JsonValue> {}
     changes[uri] = JsonArray { .items = edits }
 

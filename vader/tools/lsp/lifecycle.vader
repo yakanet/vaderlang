@@ -35,6 +35,7 @@ export handle_initialize :: fn(state: ServerState, params: JsonValue) -> JsonVal
     state.definition_link_support = read_definition_link_support(params)
     state.inlay_refresh_support = read_inlay_refresh_support(params)
     state.watched_files_support = read_watched_files_support(params)
+    state.apply_edit_support = read_apply_edit_support(params)
     state.position_encoding = negotiate_position_encoding(params)
     root :: path_of_uri(get_string(params, "rootUri")) else null
     if root != null {
@@ -105,14 +106,21 @@ read_watched_files_support :: fn(params: JsonValue) -> bool {
     return get_bool(watched, "dynamicRegistration")
 }
 
+// Pull `capabilities.workspace.applyEdit`. `false` when absent: the server then
+// never sends `workspace/applyEdit`.
+read_apply_edit_support :: fn(params: JsonValue) -> bool {
+    caps :: params.get_field("capabilities")
+    return caps.get_field("workspace").get_bool("applyEdit")
+}
+
 // Pick the position encoding from the client's `general.positionEncodings`.
 // Vader is byte-native, so `utf-8` is preferred ; `utf-32` (codepoints) is the
 // next-cheapest ; otherwise fall back to `utf-16`, which the LSP spec also
 // mandates as the default when the client offers nothing.
 negotiate_position_encoding :: fn(params: JsonValue) -> PositionEncoding {
-    caps :: get_field(params, "capabilities")
-    general :: get_field(caps, "general")
-    offered :: get_field(general, "positionEncodings")
+    caps :: params.get_field("capabilities")
+    general :: caps.get_field("general")
+    offered :: general.get_field("positionEncodings")
     if json_array_has_string(offered, "utf-8")  { return .Utf8 }
     if json_array_has_string(offered, "utf-32") { return .Utf32 }
     return .Utf16
@@ -234,7 +242,39 @@ export server_capabilities :: fn(encoding: PositionEncoding) -> JsonValue {
     code_action_provider :: Map<string, JsonValue> {}
     code_action_provider["codeActionKinds"] = JsonArray { .items = ca_kinds }
     caps["codeActionProvider"] = JsonObject { .entries = code_action_provider }
+
+    // fileOperations : a module is named by its folder, so moving a `.vader`
+    // file or a folder renames modules (`handlers/file_operations`), and a file
+    // created takes the `module` line of its folder.
+    file_operations :: Map<string, JsonValue> {}
+    file_operations["willRename"] = file_operation_filters([
+        file_operation_filter("**/*.vader", "file"),
+        file_operation_filter("**", "folder"),
+    ])
+    file_operations["didCreate"] = file_operation_filters([file_operation_filter("**/*.vader", "file")])
+    workspace :: Map<string, JsonValue> {}
+    workspace["fileOperations"] = JsonObject { .entries = file_operations }
+    caps["workspace"] = JsonObject { .entries = workspace }
     return JsonObject { .entries = caps }
+}
+
+// The `FileOperationRegistrationOptions` of `filters`.
+file_operation_filters :: fn(filters: JsonValue[]) -> JsonValue {
+    options :: Map<string, JsonValue> {}
+    options["filters"] = JsonArray { .items = filters }
+    return JsonObject { .entries = options }
+}
+
+// A `FileOperationFilter` on the disk: the paths `glob` matches, of the kind
+// `matches` (`file` or `folder`).
+file_operation_filter :: fn(glob: string, matches: string) -> JsonValue {
+    pattern :: Map<string, JsonValue> {}
+    pattern["glob"]    = JsonString { .value = glob }
+    pattern["matches"] = JsonString { .value = matches }
+    filter :: Map<string, JsonValue> {}
+    filter["scheme"]  = JsonString { .value = "file" }
+    filter["pattern"] = JsonObject { .entries = pattern }
+    return JsonObject { .entries = filter }
 }
 
 // ---- tests ----------------------------------------------------------------

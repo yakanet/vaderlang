@@ -65,25 +65,34 @@ import_link :: fn(
     return JsonObject { .entries = obj }
 }
 
-// LSP range covering the path text inside the quotes of `import "<path>"`.
-// Module paths are ASCII, so the byte distance from the decl start equals the
-// column distance (no multi-byte codepoints before the path). Returns null when
-// no quote is found before the line ends (malformed import: parser recovery).
+// LSP range covering the path text inside the quotes of `import "<path>"`, or
+// null when no quote is found before the line ends (malformed import: parser
+// recovery).
 path_string_range :: fn(imp: ImportDecl, source: string, li: LineIndex) -> SpanRange | null {
+    sp :: path_span(imp, source) else return null
+    return sp.span_to_range_json(li)
+}
+
+// The span of the path text inside the quotes of `import "<path>"`, as
+// `path_interior` finds it. Module paths are ASCII, so the byte distance from
+// the decl start equals the column distance (no multi-byte codepoints before
+// the path).
+path_span :: fn(imp: ImportDecl, source: string) -> Span | null {
     [interior_off, end_off] :: path_interior(imp, source) else return null
     start_off :: imp.span.start.offset
     start_col :: imp.span.start.column + i32(interior_off - start_off)
-    sp :: Span {
+    return Span {
         .start = Position {
-            .file = imp.span.start.file, .offset = interior_off,
-            .line = imp.span.start.line, .column = start_col,
+            ...imp.span.start,
+            .offset = interior_off,
+            .column = start_col,
         },
         .end = Position {
-            .file = imp.span.start.file, .offset = end_off,
-            .line = imp.span.start.line, .column = start_col + i32(end_off - interior_off),
+            ...imp.span.start,
+            .offset = end_off,
+            .column = start_col + i32(end_off - interior_off),
         },
     }
-    return sp.span_to_range_json(li)
 }
 
 /// The bytes the path of `imp` takes inside its quotes: the opening quote is the

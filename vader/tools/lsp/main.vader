@@ -195,6 +195,10 @@ dispatch :: fn(state: A.ServerState, msg: JsonValue, shutdown_received: bool) ->
         A.handle_did_save(state, params)
         return .Continue
     }
+    if method == "workspace/didCreateFiles" {
+        H.handle_did_create_files(state, params)
+        return .Continue
+    }
     if method == "workspace/didChangeWatchedFiles" {
         A.handle_did_change_watched_files(state, params)
         return .Continue
@@ -355,6 +359,11 @@ dispatch :: fn(state: A.ServerState, msg: JsonValue, shutdown_received: bool) ->
         result :: H.handle_selection_range(state, params)
         P.write_frame(P.encode_response(id, result))
         P.log_info("selectionRange ${doc_uri(params)}")
+        return .Continue
+    }
+    if method == "workspace/willRenameFiles" {
+        P.write_frame(P.encode_response(id, H.handle_will_rename_files(state, params)))
+        P.log_info("willRenameFiles")
         return .Continue
     }
     if method == "workspace/symbol" {

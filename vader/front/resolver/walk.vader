@@ -8,6 +8,7 @@ module "vader/front/resolver"
 
 import "std/collections"
 import "std/fs"
+import "std/iter"
 import "std/string"
 
 /// How deep under a root a walk looks for module folders.
@@ -93,8 +94,91 @@ walk_folder :: fn(
 // a file name carries an extension and a module folder never does, and another
 // root is walked from itself.
 skips :: fn(entry: string, path: string, depth: i64, root_dirs: Set<string>) -> bool =
-    "." in entry || depth >= WALK_DEPTH_MAX || is_skipped_folder(entry, depth)
-        || path in root_dirs
+    !descends_into(entry, depth) || path in root_dirs
+
+// Whether a walk of a root goes down into the folder `entry`, `depth` levels under
+// it: not a file name, which carries an extension, nor a folder past the depth
+// bound or one `is_skipped_folder` keeps out.
+descends_into :: fn(entry: string, depth: i64) -> bool =
+    "." !in entry && depth < WALK_DEPTH_MAX && !is_skipped_folder(entry, depth)
+
+/// The module name an import gives the folder `folder`: the one the innermost of
+/// `roots` holding it names, the first of two roots of one folder winning, as
+/// `walk_module_folders` names it.
+///
+/// A namespace root that names its own folder as the plain roots do (the entry
+/// namespace of `module "geo"` in `<root>/geo`) adds no name, and is left out:
+/// the folder is then named by its place, and moving it renames it.
+///
+/// @param roots   the roots, as the loader searches them, absolute when
+///                `folder` is.
+/// @param folder  a folder, `/`-separated.
+/// @return        null when no root holds the folder, when it is a plain root
+///                itself, or when a walk stays out of it (a hidden folder, the
+///                build output).
+/// @example
+///   roots :: [IncludePath { .dir = "/p/lib", .prefix = "", .origin = .Build }]
+///   module_of_folder(roots, "/p/lib/std/io")   // "std/io"
+export module_of_folder :: fn(roots: IncludePath[], folder: string) -> string | null =
+    innermost_name(naming_roots(roots), folder)
+
+/// `roots` without the namespace roots that name their own folder as the plain
+/// roots do, which `module_of_folder` leaves out: a caller moving roots with a
+/// folder drops them first, or the moved folder would keep its old name.
+///
+/// @param roots  the roots, as the loader searches them.
+export naming_roots :: fn(roots: IncludePath[]) -> IncludePath[] {
+    plain :: roots.filter((root: IncludePath) -> root.prefix == "").collect()
+    names :: (root: IncludePath) ->
+        root.prefix == "" || innermost_name(plain, root.dir) != root.prefix
+    return roots.filter(names).collect()
+}
+
+// The name the innermost of `roots` holding `folder` gives it, the first of two
+// roots of one folder winning.
+innermost_name :: fn(roots: IncludePath[], folder: string) -> string | null {
+    trimmed :: folder.trim_suffix("/")
+    innermost: i64 = -1
+    name: string | null = null
+    for root in roots {
+        dir :: root.dir.trim_suffix("/")
+        rel :: relative_under(trimmed, dir) else continue
+        if dir.byte_len() > innermost {
+            innermost = dir.byte_len()
+            name = walked_name(root.prefix, rel)
+        }
+    }
+    return name
+}
+
+// The path of `folder` under `dir`, "" for `dir` itself, or null when `folder`
+// is not under it.
+relative_under :: fn(folder: string, dir: string) -> string | null {
+    if folder == dir {
+        return ""
+    }
+    if !folder.starts_with(dir + "/") {
+        return null
+    }
+    return folder.trim_prefix(dir + "/")
+}
+
+// The module name of the folder `rel` under a root of namespace `prefix`, or
+// null when a walk of that root never visits it with a name.
+walked_name :: fn(prefix: string, rel: string) -> string | null {
+    depth: i64 = 0
+    for entry in rel.split("/").filter((s: string) -> s.byte_len() > 0) {
+        if !descends_into(entry, depth) {
+            return null
+        }
+        depth += 1
+    }
+    name :: module_for(prefix, rel)
+    if name.byte_len() == 0 {
+        return null
+    }
+    return name
+}
 
 // The module name of a folder `rel` under a root whose namespace is `prefix`.
 module_for :: fn(prefix: string, rel: string) -> string {
@@ -117,9 +201,76 @@ is_skipped_folder :: fn(entry: string, depth: i64) -> bool {
 
 import "std/testing"
 
+// The name of `folder`, "" when it has none.
+named :: fn(roots: IncludePath[], folder: string) -> string =
+    module_of_folder(roots, folder) else ""
+
 @test
 test_module_for_prefix :: fn() -> void {
     assert_eq(module_for("", "vader/front/resolver"), "vader/front/resolver")
     assert_eq(module_for("main", "config"), "main/config")
     assert_eq(module_for("main", ""), "main")
+}
+
+@test
+test_module_of_folder_under_a_plain_root :: fn() -> void {
+    roots :: [IncludePath { .dir = "/p/lib", .prefix = "", .origin = .Build }]
+    assert_eq(named(roots, "/p/lib/std/io"), "std/io")
+}
+
+@test
+test_module_of_folder_under_a_namespace :: fn() -> void {
+    roots :: [IncludePath { .dir = "/p/app", .prefix = "main", .origin = .Build }]
+    assert_eq(named(roots, "/p/app"), "main")
+    assert_eq(named(roots, "/p/app/config/"), "main/config")
+}
+
+@test
+test_module_of_folder_takes_the_innermost_root :: fn() -> void {
+    roots :: [
+        IncludePath { .dir = "/p", .prefix = "", .origin = .Build },
+        IncludePath { .dir = "/p/lib", .prefix = "", .origin = .Build },
+    ]
+    assert_eq(named(roots, "/p/lib/std/io"), "std/io")
+    assert_eq(named(roots, "/p/src/app"), "src/app")
+}
+
+@test
+test_module_of_folder_names_no_folder_a_walk_skips :: fn() -> void {
+    roots :: [IncludePath { .dir = "/p", .prefix = "", .origin = .Build }]
+    assert(module_of_folder(roots, "/q/app") == null, "outside every root")
+    assert(module_of_folder(roots, "/p") == null, "a plain root itself")
+    assert(module_of_folder(roots, "/p/build/app") == null, "the build output")
+    assert(module_of_folder(roots, "/p/src/.cache") == null, "a hidden folder")
+    assert(module_of_folder(roots, "/prefix/app") == null, "a sibling sharing a prefix")
+}
+
+@test
+test_module_of_folder_leaves_out_a_namespace_its_place_names :: fn() -> void {
+    roots :: [
+        IncludePath { .dir = "/p/geo", .prefix = "geo", .origin = .Build },
+        IncludePath { .dir = "/p", .prefix = "", .origin = .Build },
+    ]
+    assert_eq(named(roots, "/p/geo"), "geo")
+    assert_eq(named(roots, "/p/shapes"), "shapes")
+    assert_eq(named(roots, "/p/geo/solid"), "geo/solid")
+}
+
+@test
+test_module_of_folder_keeps_a_namespace_its_place_does_not_name :: fn() -> void {
+    roots :: [
+        IncludePath { .dir = "/p/app", .prefix = "main", .origin = .Build },
+        IncludePath { .dir = "/p", .prefix = "", .origin = .Build },
+    ]
+    assert_eq(named(roots, "/p/app/config"), "main/config")
+    assert_eq(named(roots, "/p/other"), "other")
+}
+
+@test
+test_module_of_folder_takes_the_first_root_of_one_folder :: fn() -> void {
+    roots :: [
+        IncludePath { .dir = "/p", .prefix = "main", .origin = .Build },
+        IncludePath { .dir = "/p", .prefix = "", .origin = .Build },
+    ]
+    assert_eq(named(roots, "/p/other"), "main/other")
 }

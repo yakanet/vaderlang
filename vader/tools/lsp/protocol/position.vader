@@ -96,6 +96,17 @@ export range_json :: fn(r: SpanRange) -> JsonValue {
     return JsonObject { .entries = obj }
 }
 
+/// `{ range, newText }`: an LSP `TextEdit` writing `text` over `range`.
+///
+/// @param range  the text replaced, empty for an insertion.
+/// @param text   what replaces it, "" for a removal.
+export edit_json :: fn(range: SpanRange, text: string) -> JsonValue {
+    obj :: Map<string, JsonValue> {}
+    obj["range"]   = range_json(range)
+    obj["newText"] = JsonString { .value = text }
+    return JsonObject { .entries = obj }
+}
+
 /// `{ uri, range }`: an LSP `Location`.
 export location_json :: fn(uri: string, range: SpanRange) -> JsonValue {
     obj :: Map<string, JsonValue> {}

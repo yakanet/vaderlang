@@ -113,7 +113,7 @@ import_spelling :: fn(index: ReferenceIndex, key: i64) -> string {
     if module == CORE_MODULE {
         return ""
     }
-    return "\"" + module + "\""
+    return "\"${module}\""
 }
 
 // The source text `span` covers.
@@ -135,15 +135,44 @@ span_text :: fn(state: ServerState, span: Span) -> string =
 export modules_mentioning :: fn(
     state: ServerState, roots: IncludePath[], name: string, spelling: string,
     loaded: Map<string, LoadedModule>,
+) -> string[] =
+    // Nothing to learn from a module the document's project already holds.
+    modules_with_a_file(
+        state,
+        roots,
+        (module: string) -> module in loaded,
+        (text: string) -> mentions_word(text, name) && spelling in text,
+    )
+
+/// The modules under `roots`, other than `module`, with a file that spells
+/// `"module"`: those that may import it, named as `modules_mentioning` names
+/// them.
+///
+/// @param state   the server state, whose overlay is read before the disk.
+/// @param roots   the roots to search.
+/// @param module  the module imported.
+export modules_spelling :: fn(state: ServerState, roots: IncludePath[], module: string) -> string[] {
+    spelling :: "\"${module}\""
+    return modules_with_a_file(state, roots, (m: string) -> m == module, (text: string) -> spelling in text)
+}
+
+// The modules under `roots`, but those `skipped` keeps out, with a file whose
+// text `holds` accepts and which declares the module its folder maps to.
+modules_with_a_file :: fn(
+    state: ServerState, roots: IncludePath[], skipped: fn(string) -> bool, holds: fn(string) -> bool,
 ) -> string[] {
     found :: Set<string> {}
     walk_module_folders(roots, (module: string, files: string[]) -> {
-        // Nothing to learn from a module the document's project already holds.
-        if module in loaded || module in found {
+        if skipped(module) || module in found {
             return
         }
         for path in files {
-            if file_names(state, path, module, name, spelling) {
+            text :: state.source_for_path(path)
+            if !holds(text) {
+                continue
+            }
+            header :: parse_module_header(text, path) else continue
+            if header.name == module {
                 found.add(module)
                 return
             }
@@ -154,19 +183,6 @@ export modules_mentioning :: fn(
         out.push(module)
     }
     return out
-}
-
-// Whether the file at `path`, in the folder `module` maps to, mentions `name`,
-// holds `spelling`, and declares that module.
-file_names :: fn(
-    state: ServerState, path: string, module: string, name: string, spelling: string,
-) -> bool {
-    text :: state.source_for_path(path)
-    if !mentions_word(text, name) || spelling !in text {
-        return false
-    }
-    header :: parse_module_header(text, path) else return false
-    return header.name == module
 }
 
 /// Whether `text` holds `name` with no identifier character on either side.

@@ -163,6 +163,10 @@ export ServerState :: struct {
     /// the server can then ask to hear of the files changed outside the editor
     /// (`register_file_watchers`).
     watched_files_support:      bool
+    /// True when the client advertised `capabilities.workspace.applyEdit`: the
+    /// server can then edit a file it did not get a request about (the `module`
+    /// line of a file created, `handle_did_create_files`).
+    apply_edit_support:         bool = false
     /// Monotonic id for server-INITIATED requests (the `*/refresh` pushes, the
     /// watcher registration). The client's response is ignored, so uniqueness
     /// is the only requirement.
@@ -672,6 +676,19 @@ export show_document :: fn(self: ServerState, uri: string, selection: JsonValue)
     params["selection"] = selection
     params["takeFocus"] = JsonBool { .value = true }
     send_request(self, "window/showDocument", JsonObject { .entries = params })
+}
+
+/// Ask the client to apply `edit` (`workspace/applyEdit`), for a change no
+/// request of its own returns. The client's answer is not read: an edit it
+/// refuses leaves the files as they were.
+///
+/// @param label  what the edit does, for the client's undo stack.
+/// @param edit   the `WorkspaceEdit`.
+export apply_workspace_edit :: fn(self: ServerState, label: string, edit: JsonValue) -> void {
+    params :: Map<string, JsonValue> {}
+    params["label"] = JsonString { .value = label }
+    params["edit"]  = edit
+    send_request(self, "workspace/applyEdit", JsonObject { .entries = params })
 }
 
 // Send the client a request whose response nothing waits on.

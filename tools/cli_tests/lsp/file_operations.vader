@@ -1,0 +1,325 @@
+// tools/cli_tests/lsp/file_operations: a module is named by its folder, so the
+// server rewrites the names that follow a file or a folder the editor moves, and
+// gives a file created empty the `module` line of its folder.
+//
+// Each test applies the `WorkspaceEdit` of a `workspace/willRenameFiles` to the
+// files where they are before the move, as the client does, and reads the texts
+// it leaves.
+
+module "tools/cli_tests/lsp"
+
+import "json"
+import "std/abort"
+import "std/collections"
+import "std/fs"
+import "std/iter"
+import "std/sort"
+import "std/string"
+import "std/testing"
+import "std/uri"
+import "tools/cli_tests/cli"
+import "tools/cli_tests/rpc"
+
+// A project of the files `files`, as `name` tells apart.
+moved_project :: fn(name: string, files: [string, string][]) -> string {
+    dir :: scratch_dir("lsp_file_operations_${name}")
+    manifest: [string, string][]: [["vader.json", "{ \"name\": \"moves\" }\n"]]
+    write_files(dir, manifest + files)
+    return dir
+}
+
+// The edit `client` gets for moving `from` to `to`, both relative to `dir`.
+rename_edit :: fn(client: Client, dir: string, from: string, to: string) -> JsonValue {
+    old :: quoted(file_uri("${dir}/${from}"))
+    new :: quoted(file_uri("${dir}/${to}"))
+    return request(client, "workspace/willRenameFiles", """{"files":[{"oldUri":${old},"newUri":${new}}]}""")
+}
+
+// The text of each file `edit` changes, by its path relative to `dir`, once the
+// edit is applied to the file on the disk.
+applied :: fn(dir: string, edit: JsonValue) -> Map<string, string> {
+    out :: Map<string, string> {}
+    changes :: member(edit, "changes") else return out
+    if changes !is JsonObject {
+        return out
+    }
+    for [uri, list] in changes.entries {
+        path :: path_of_uri(uri) else panic("not a file URI: ${uri}")
+        text :: read_file_string(path) else panic("cannot read ${path}")
+        items :: if list is JsonArray {
+            list.items
+        } else {
+            []
+        }
+        out[path.trim_prefix(dir + "/")] = with_edits(text, items)
+    }
+    return out
+}
+
+// `text` with the `TextEdit`s `edits` applied, last position first. The texts of
+// these tests are ASCII, so a `character` is a byte.
+with_edits :: fn(text: string, edits: JsonValue[]) -> string {
+    starts: i64[]: [0]
+    for i in 0..<text.byte_len() {
+        if text.byte_at(i) == '\n' {
+            starts.push(i + 1)
+        }
+    }
+    sorted :: sort(
+        edits.clone(),
+        (a: JsonValue, b: JsonValue) -> offset_in(starts, a, "start") > offset_in(starts, b, "start"),
+    )
+    out := text
+    for edit in sorted {
+        start :: offset_in(starts, edit, "start")
+        end :: offset_in(starts, edit, "end")
+        new_text :: string_member(edit, "newText") else ""
+        out = out.byte_slice(0, start) + new_text + out.byte_slice(end, out.byte_len())
+    }
+    return out
+}
+
+// The byte offset of the position `which` (`start` or `end`) of the range of
+// `edit`, in a text whose lines start at `starts`.
+offset_in :: fn(starts: i64[], edit: JsonValue, which: string) -> i64 =
+    starts[int_at(edit, ["range", which, "line"])] + int_at(edit, ["range", which, "character"])
+
+// The warnings `client` showed from the position `from` of what it received on.
+shown_warnings :: fn(client: Client, from: i64) -> string {
+    out: string[]: []
+    for m in client.session.messages[from..<client.session.messages.len()] {
+        if string_member(m, "method") == "window/showMessage" {
+            out.push(string_member(member(m, "params") else JsonNull {}, "message") else "")
+        }
+    }
+    return out.join("\n")
+}
+
+// ---- folders ----------------------------------------------------------------
+
+GEO :: """
+    module "geo"
+
+    export side :: fn(x: i32) -> i32 = x * x
+    """
+
+SOLID :: """
+    module "geo/solid"
+
+    import "geo"
+
+    export cube :: fn(x: i32) -> i32 = side(x) * x
+    """
+
+GEO_APP :: """
+    module "app"
+
+    import "geo"
+    Solid :: import "geo/solid"
+    import "std/string"
+
+    main :: fn() -> i32 = side(2) + Solid.cube(2)
+    """
+
+@test
+test_a_folder_moved_renames_its_modules_and_their_imports :: fn() -> void {
+    dir :: moved_project("folder", [
+        ["geo/geo.vader", GEO],
+        ["geo/solid/solid.vader", SOLID],
+        ["app/app.vader", GEO_APP],
+    ])
+    client :: start_client(dir)
+    texts :: applied(dir, rename_edit(client, dir, "geo", "shapes"))
+    close_client(client)
+    assert_eq(texts["geo/geo.vader"] else "", GEO.replace("module \"geo\"", "module \"shapes\""))
+    assert_eq(
+        texts["geo/solid/solid.vader"] else "",
+        SOLID.replace("\"geo/solid\"", "\"shapes/solid\"").replace("import \"geo\"", "import \"shapes\""),
+    )
+    assert_eq(
+        texts["app/app.vader"] else "",
+        GEO_APP.replace("\"geo\"", "\"shapes\"").replace("\"geo/solid\"", "\"shapes/solid\""),
+    )
+    assert_eq(texts.len(), 3)
+}
+
+@test
+test_a_file_renamed_in_its_folder_changes_no_module :: fn() -> void {
+    dir :: moved_project("in_folder", [["geo/geo.vader", GEO], ["app/app.vader", GEO_APP]])
+    client :: start_client(dir)
+    edit :: rename_edit(client, dir, "geo/geo.vader", "geo/squares.vader")
+    close_client(client)
+    assert(edit is JsonNull, "no edit")
+}
+
+@test
+test_a_folder_moved_out_of_every_root_keeps_its_names :: fn() -> void {
+    dir :: moved_project("out_of_roots", [["geo/geo.vader", GEO], ["app/app.vader", GEO_APP]])
+    outside :: scratch_dir("lsp_file_operations_outside")
+    client :: start_client(dir)
+    from :: client.mark()
+    old :: quoted(file_uri("${dir}/geo"))
+    new :: quoted(file_uri("${outside}/geo"))
+    edit :: request(client, "workspace/willRenameFiles", """{"files":[{"oldUri":${old},"newUri":${new}}]}""")
+    warnings :: shown_warnings(client, from)
+    close_client(client)
+    assert(edit is JsonNull, "no edit")
+    assert("no module root holds" in warnings, "warned: ${warnings}")
+}
+
+// ---- files ------------------------------------------------------------------
+
+DOUBLE :: """
+    module "util"
+
+    export double :: fn(x: i32) -> i32 = x * 2
+    """
+
+QUAD :: """
+    module "util"
+
+    export quad :: fn(x: i32) -> i32 = double(double(x))
+    """
+
+UTIL_APP :: """
+    module "app"
+
+    import "util"
+
+    main :: fn() -> i32 = quad(1) + double(1)
+    """
+
+// A project where `util/quad.vader` uses `util/double.vader`, and `app` both.
+util_project :: fn(name: string, app: string = UTIL_APP) -> string =
+    moved_project(name, [
+        ["util/double.vader", DOUBLE],
+        ["util/quad.vader", QUAD],
+        ["app/app.vader", app],
+    ])
+
+@test
+test_a_file_moved_out_of_its_module_is_imported_by_its_users :: fn() -> void {
+    dir :: util_project("used")
+    client :: start_client(dir)
+    texts :: applied(dir, rename_edit(client, dir, "util/double.vader", "math/double.vader"))
+    close_client(client)
+    assert_eq(texts["util/double.vader"] else "", DOUBLE.replace("\"util\"", "\"math\""))
+    assert_eq(texts["util/quad.vader"] else "", QUAD.replace("module \"util\"\n", "module \"util\"\n\nimport \"math\"\n"))
+    assert_eq(texts["app/app.vader"] else "", UTIL_APP.replace("import \"util\"", "import \"math\"\nimport \"util\""))
+}
+
+@test
+test_a_file_moved_out_of_its_module_imports_what_stays :: fn() -> void {
+    dir :: util_project("user")
+    client :: start_client(dir)
+    texts :: applied(dir, rename_edit(client, dir, "util/quad.vader", "math/quad.vader"))
+    close_client(client)
+    assert_eq(texts["util/quad.vader"] else "", QUAD.replace("module \"util\"\n", "module \"math\"\n\nimport \"util\"\n"))
+    assert_eq(texts["app/app.vader"] else "", UTIL_APP.replace("import \"util\"", "import \"math\"\nimport \"util\""))
+    assert(texts["util/double.vader"] == null, "the file that stays is not touched")
+}
+
+@test
+test_a_file_moved_into_a_module_drops_its_import_of_it :: fn() -> void {
+    dir :: moved_project("into", [
+        ["util/double.vader", DOUBLE],
+        ["math/half.vader", "module \"math\"\n\nimport \"util\"\n\nexport half :: fn(x: i32) -> i32 = x / 2\n"],
+        ["calc/quarter.vader", "module \"calc\"\n\nimport \"math\"\n\nexport quarter :: fn(x: i32) -> i32 = half(half(x))\n"],
+    ])
+    client :: start_client(dir)
+    texts :: applied(dir, rename_edit(client, dir, "calc/quarter.vader", "math/quarter.vader"))
+    close_client(client)
+    assert_eq(
+        texts["calc/quarter.vader"] else "",
+        "module \"math\"\n\nexport quarter :: fn(x: i32) -> i32 = half(half(x))\n",
+    )
+}
+
+@test
+test_a_private_declaration_used_across_a_move_is_a_warning :: fn() -> void {
+    dir :: moved_project("private", [
+        ["util/double.vader", "module \"util\"\n\ntwice :: fn(x: i32) -> i32 = x * 2\n"],
+        ["util/quad.vader", "module \"util\"\n\nexport quad :: fn(x: i32) -> i32 = twice(twice(x))\n"],
+    ])
+    client :: start_client(dir)
+    from :: client.mark()
+    rename_edit(client, dir, "util/double.vader", "math/double.vader")
+    warnings :: shown_warnings(client, from)
+    close_client(client)
+    assert_eq(warnings, "private declarations used across the move, an error once moved: `twice` (double.vader)")
+}
+
+@test
+test_a_namespace_import_of_a_moved_file_is_a_warning :: fn() -> void {
+    app :: "module \"app\"\n\nU :: import \"util\"\n\nmain :: fn() -> i32 = U.double(1)\n"
+    dir :: util_project("namespace", app)
+    client :: start_client(dir)
+    from :: client.mark()
+    texts :: applied(dir, rename_edit(client, dir, "util/double.vader", "math/double.vader"))
+    warnings :: shown_warnings(client, from)
+    close_client(client)
+    assert(texts["app/app.vader"] == null, "the namespace import is left as it is")
+    assert_eq(warnings, "`app.vader` reaches `util` through an alias or a renaming: import `math` there by hand")
+}
+
+// ---- creation ---------------------------------------------------------------
+
+APPLY_EDIT :: """{"workspace":{"applyEdit":true}}"""
+
+// Whether `message` is a `workspace/applyEdit` request of the server.
+applies_an_edit :: fn(message: JsonValue) -> bool = string_member(message, "method") == "workspace/applyEdit"
+
+@test
+test_a_file_created_empty_gets_the_module_line_of_its_folder :: fn() -> void {
+    dir :: util_project("created")
+    write_files(dir, [["util/triple.vader", ""]])
+    client :: start_client(dir, APPLY_EDIT)
+    uri :: file_uri("${dir}/util/triple.vader")
+    client.send(notification("workspace/didCreateFiles", """{"files":[{"uri":${quoted(uri)}}]}"""))
+    asked :: client.awaited(applies_an_edit, "workspace/applyEdit")
+    close_client(client)
+    texts :: applied(dir, member(member(asked, "params") else JsonNull {}, "edit") else JsonNull {})
+    assert_eq(texts["util/triple.vader"] else "", "module \"util\"\n\n")
+}
+
+@test
+test_a_file_created_with_text_is_left_as_it_is :: fn() -> void {
+    dir :: util_project("created_with_text")
+    write_files(dir, [["util/triple.vader", "// notes\n"]])
+    client :: start_client(dir, APPLY_EDIT)
+    from :: client.mark()
+    uri :: file_uri("${dir}/util/triple.vader")
+    client.send(notification("workspace/didCreateFiles", """{"files":[{"uri":${quoted(uri)}}]}"""))
+    // Answered after the notification is handled: an edit would come first.
+    request(client, "workspace/symbol", """{"query":"quad"}""")
+    sent :: client.session.messages[from..<client.session.messages.len()]
+    close_client(client)
+    assert(!sent.any_match(applies_an_edit), "no edit")
+}
+
+@test
+test_a_document_reads_the_module_a_file_moved_to :: fn() -> void {
+    dir :: util_project("analysed")
+    client :: start_client(dir)
+    uri :: file_uri("${dir}/app/app.vader")
+    client.send(did_open(uri, UTIL_APP))
+    assert_eq(error_places(diagnostics_of(client, uri)), "")
+    texts :: applied(dir, rename_edit(client, dir, "util/double.vader", "math/double.vader"))
+    // The client writes what the edit changes, then moves the file.
+    for [path, text] in texts {
+        if path != "app/app.vader" {
+            write_file("${dir}/${path}", text) else panic("cannot write ${path}")
+        }
+    }
+    create_dir("${dir}/math") else panic("cannot create math/")
+    rename("${dir}/util/double.vader", "${dir}/math/double.vader") else panic("cannot move double.vader")
+    client.send(watched_changes([
+        [file_uri("${dir}/util/double.vader"), 3],
+        [file_uri("${dir}/math/double.vader"), 1],
+        [file_uri("${dir}/util/quad.vader"), 2],
+    ]))
+    app :: texts["app/app.vader"] else ""
+    places :: error_places(diagnostics_from_edit(client, uri, 2, app))
+    close_client(client)
+    assert_eq(places, "")
+}

@@ -130,27 +130,13 @@ in_signature :: fn(f: DeclEntry, offset: i64) -> bool {
 
 // `{ changes: { <uri>: TextEdit[] } }` grouping the edits by file.
 workspace_edit_json :: fn(edits: RefSite[], new_name: string, state: ServerState, li_cache: Map<string, LineIndex>) -> JsonValue {
-    by_uri :: Map<string, JsonValue[]> {}
+    by_path :: Map<string, JsonValue[]> {}
     for e in edits {
-        key :: state.uri_of(e.span.start.file)
-        te :: text_edit_json(e.span, new_name, state, li_cache)
-        by_uri.get_or_put_with(key, () -> []).push(te)
+        path :: e.span.start.file
+        range :: e.span.span_to_range_json(line_index_cached(state, li_cache, path))
+        by_path.get_or_put_with(path, () -> []).push(edit_json(range, new_name))
     }
-    changes :: Map<string, JsonValue> {}
-    for [key, arr] in by_uri {
-        changes[key] = JsonArray { .items = arr }
-    }
-    edit :: Map<string, JsonValue> {}
-    edit["changes"] = JsonObject { .entries = changes }
-    return JsonObject { .entries = edit }
-}
-
-text_edit_json :: fn(sp: Span, new_name: string, state: ServerState, li_cache: Map<string, LineIndex>) -> JsonValue {
-    obj :: Map<string, JsonValue> {}
-    li :: line_index_cached(state, li_cache, sp.start.file)
-    obj["range"]   = range_json(sp.span_to_range_json(li))
-    obj["newText"] = JsonString { .value = new_name }
-    return JsonObject { .entries = obj }
+    return workspace_edit_of(state, by_path)
 }
 
 // ---- source access -------------------------------------------------------

@@ -1,0 +1,513 @@
+// vader/tools/lsp/handlers/file_operations: `workspace/willRenameFiles` and
+// `workspace/didCreateFiles`, the module names that follow a file.
+//
+// A module is the set of files of one folder, named by where that folder sits
+// under a root (`module_of_folder`). Moving a folder renames the modules it
+// holds: the `module` lines of their files and every import naming them are
+// rewritten. Moving a file to another folder moves it to another module: its
+// `module` line takes the name of its new folder, and the project of its old
+// module, typed with the modules importing it, tells which files now need an
+// import of the new module and whether the file needs one of the old. What no
+// import repairs (a private declaration used across the move, a namespace
+// import of the old module) is shown to the user, and the rest applies.
+//
+// The edits name the files where they are before the move: the client applies
+// them first.
+//
+// A file created empty gets the `module` line of its folder, sent with
+// `workspace/applyEdit`: the edit a `willCreateFiles` returns is applied before
+// the file exists.
+
+module "vader/tools/lsp/handlers"
+
+import "json"
+import "std/collections"
+import "std/fs"
+import "std/iter"
+import "std/math"
+import "std/path"
+import "std/sort"
+import "std/string"
+import "std/uri"
+import "toolchain/ast"
+import "toolchain/parser"
+import "toolchain/span"
+import "vader/front/resolver"
+import "vader/tools/lsp/analysis"
+import "vader/tools/lsp/protocol"
+
+// ---- requests ---------------------------------------------------------------
+
+/// Resolve `workspace/willRenameFiles`: the edits that keep the modules of the
+/// moved files and folders named after their new place.
+///
+/// @param state   the server state.
+/// @param params  the request params (`files`, each an `oldUri` and a `newUri`).
+/// @return        a `WorkspaceEdit`, or null when no module changes name.
+export handle_will_rename_files :: fn(state: ServerState, params: JsonValue) -> JsonValue {
+    edits :: FileEdits {}
+    moves :: Map<string, FileMove> {}
+    for [old, new] in renamed_paths(params) {
+        if is_dir(old) {
+            rename_folder(state, edits, old, new)
+            continue
+        }
+        if old.ends_with(".vader") && dir_of(old) != dir_of(new) {
+            key :: "${dir_of(old)}\n${dir_of(new)}"
+            moves.get_or_put_with(key, () -> FileMove { .to = dir_of(new) }).files.push(old)
+        }
+    }
+    for [_, move] in moves {
+        move_files(state, edits, move)
+    }
+    for warning in edits.warnings {
+        show_warning(warning)
+    }
+    if edits.private_uses.len() > 0 {
+        show_warning(private_uses_warning(edits.private_uses))
+    }
+    if edits.changes.is_empty() {
+        return JsonNull {}
+    }
+    return workspace_edit_of(state, edits.changes)
+}
+
+/// Handle `workspace/didCreateFiles`: give each `.vader` file created empty the
+/// `module` line of its folder, through `workspace/applyEdit`. Nothing when the
+/// client cannot apply an edit it did not ask for, or for a file the folder of
+/// which no root names.
+///
+/// @param state   the server state.
+/// @param params  the notification params (`files`, each a `uri`).
+export handle_did_create_files :: fn(state: ServerState, params: JsonValue) -> void {
+    if !state.apply_edit_support {
+        return
+    }
+    changes :: Map<string, JsonValue[]> {}
+    for f in file_params(params) {
+        path :: uri_path(f, "uri") else continue
+        if !path.ends_with(".vader") || state.source_for_path(path).trim().byte_len() > 0 {
+            continue
+        }
+        name :: folder_module(state, path) else continue
+        changes[path] = [insertion_json(0, "module \"${name}\"\n\n")]
+    }
+    if changes.is_empty() {
+        return
+    }
+    state.apply_workspace_edit("Add the module line", workspace_edit_of(state, changes))
+}
+
+// The module of the folder of the file created at `path`: the one its other
+// files declare (the file is empty), else the one its place names.
+folder_module :: fn(state: ServerState, path: string) -> string | null {
+    folder :: dir_of(path)
+    declared :: declared_module(state, folder)
+    if declared != null {
+        return declared
+    }
+    return module_of_folder(roots_of(state, path).paths, folder)
+}
+
+// ---- edits ------------------------------------------------------------------
+
+// The edits of one request, by file, and what they leave broken.
+FileEdits :: struct {
+    /// file path -> its `TextEdit`s.
+    changes:  Map<string, JsonValue[]> = Map<string, JsonValue[]> {}
+    /// One sentence per problem, each once.
+    warnings: Set<string> = Set<string> {}
+    /// The private declarations used across a move, each `name` (file), told in
+    /// one warning: a file split in two can have dozens.
+    private_uses: Set<string> = Set<string> {}
+    /// file path -> its line index, built once per request.
+    lines:    Map<string, LineIndex> = Map<string, LineIndex> {}
+}
+
+// The files of one folder moved to the folder `to`.
+FileMove :: struct {
+    to:    string
+    files: string[] = []
+}
+
+// Replace the text `span` covers in its file with `text`.
+replace :: fn(edits: FileEdits, state: ServerState, span: Span, text: string) -> void {
+    path :: span.start.file
+    li :: line_index_cached(state, edits.lines, path)
+    push_edit(edits, path, edit_json(span.span_to_range_json(li), text))
+}
+
+// Push the `TextEdit` `edit` of the file at `path`.
+push_edit :: fn(edits: FileEdits, path: string, edit: JsonValue) -> void =
+    edits.changes.get_or_put_with(path, () -> []).push(edit)
+
+/// The `WorkspaceEdit` of `changes`, the `TextEdit`s of each file by its path.
+///
+/// @param state    names the URI of each file (`uri_of`).
+/// @param changes  file path -> its `TextEdit`s.
+export workspace_edit_of :: fn(state: ServerState, changes: Map<string, JsonValue[]>) -> JsonValue {
+    by_uri :: Map<string, JsonValue> {}
+    for [path, list] in changes {
+        by_uri[state.uri_of(path)] = JsonArray { .items = list }
+    }
+    edit :: Map<string, JsonValue> {}
+    edit["changes"] = JsonObject { .entries = by_uri }
+    return JsonObject { .entries = edit }
+}
+
+// ---- folders ----------------------------------------------------------------
+
+// Rename the modules of the folder `old` and of its sub-folders as the move to
+// `new` names them, or change nothing and warn when one of them would leave
+// every root or take the name of a module another folder provides.
+rename_folder :: fn(state: ServerState, edits: FileEdits, old: string, new: string) -> void {
+    roots :: naming_roots(roots_of(state, old).paths)
+    // A root inside the folder moves with it, and the names under it stay.
+    moved_root :: (root: IncludePath) -> IncludePath { ...root, .dir = moved_path(root.dir, old, new) }
+    moved :: roots.map(moved_root).collect()
+    folders: [string, string[]][]: []
+    walk_source_folders(old, (folder: string, files: string[]) -> folders.push([folder, files]))
+    renamed :: Map<string, string> {}
+    headers: [Span, string][]: []
+    for [folder, files] in folders {
+        name :: module_of_folder(roots, folder) else continue
+        target :: moved_path(folder, old, new)
+        new_name :: checked_name(state, edits, moved, roots, target, old) else return
+        if new_name == name {
+            continue
+        }
+        // A folder whose files declare another name provides no module to rename.
+        declaring: [Span, string][]: []
+        for path in files {
+            header :: parse_module_header(state.source_for_path(path), path) else continue
+            if header.name == name {
+                declaring.push([header.name_span, "\"${new_name}\""])
+            }
+        }
+        if declaring.len() > 0 {
+            headers.push_all(declaring)
+            renamed[name] = new_name
+        }
+    }
+    for [span, text] in headers {
+        replace(edits, state, span, text)
+    }
+    rewrite_imports(state, edits, roots, renamed)
+}
+
+// `path` once the folder `old` is at `new`: itself when it is not under `old`.
+moved_path :: fn(path: string, old: string, new: string) -> string {
+    if path == old || path.starts_with(old + "/") {
+        return new + path.trim_prefix(old)
+    }
+    return path
+}
+
+// The name `naming` gives the folder `folder` a move leads to, or null, with a
+// warning, when no root holds it or a folder `roots` reach provides that name
+// already. The folder `leaving` and those under it, which the move empties, do
+// not count.
+checked_name :: fn(
+    state: ServerState,
+    edits: FileEdits,
+    naming: IncludePath[],
+    roots: IncludePath[],
+    folder: string,
+    leaving: string,
+) -> string | null {
+    name :: module_of_folder(naming, folder) else {
+        edits.warnings.add("no module root holds `${folder}`: nothing is renamed")
+        return null
+    }
+    found :: module_named(state, name, roots)
+    if found != null && found.files.len() > 0 {
+        at :: dir_of(found.files[0])
+        if at != folder && moved_path(at, leaving, folder) == at {
+            edits.warnings.add("another folder provides `${name}`: nothing is renamed")
+            return null
+        }
+    }
+    return name
+}
+
+// Rewrite each import of a module `renamed` holds, under `roots`, to its new
+// name.
+rewrite_imports :: fn(
+    state: ServerState, edits: FileEdits, roots: IncludePath[], renamed: Map<string, string>,
+) -> void {
+    if renamed.is_empty() {
+        return
+    }
+    spellings :: renamed.keys().map((name: string) -> "\"${name}\"").collect()
+    walk_module_folders(roots, (_: string, files: string[]) -> {
+        for path in files {
+            text :: state.source_for_path(path)
+            if !spellings.any_match((s: string) -> s in text) {
+                continue
+            }
+            for d in parse_source(text, path).program.decls.filter_is<ImportDecl>() {
+                new_name :: renamed[d.path] else continue
+                span :: path_span(d, text) else continue
+                replace(edits, state, span, new_name)
+            }
+        }
+    })
+}
+
+// ---- files ------------------------------------------------------------------
+
+// Move the files of `move` to the module of their new folder: their `module`
+// lines, the imports of that module the files using them need, and the import of
+// the old module they need in turn.
+move_files :: fn(state: ServerState, edits: FileEdits, move: FileMove) -> void {
+    first :: move.files[0]
+    header :: parse_module_header(state.source_for_path(first), first) else return
+    from :: header.name
+    roots :: roots_of(state, first).paths
+    to :: target_module(state, edits, roots, move.to, dir_of(first)) else return
+    if to == from {
+        return
+    }
+    uses :: uses_across(state, edits, move, from, to, roots)
+    for path in move.files {
+        moved_file(state, edits, path, from, to, path in uses.of_the_old)
+    }
+    for path in uses.of_the_moved {
+        add_import(state, edits, path, to, from)
+    }
+}
+
+// The module the folder `folder` holds, or will hold once files move there from
+// `leaving`: the one its files declare, else the one `checked_name` gives it.
+target_module :: fn(
+    state: ServerState, edits: FileEdits, roots: IncludePath[], folder: string, leaving: string,
+) -> string | null {
+    declared :: declared_module(state, folder)
+    if declared != null {
+        return declared
+    }
+    return checked_name(state, edits, roots, roots, folder, leaving)
+}
+
+// The module the `.vader` files of `folder` declare, or null when none of them
+// declares one.
+declared_module :: fn(state: ServerState, folder: string) -> string | null {
+    entries :: read_dir(folder) else return null
+    for entry in entries {
+        path :: join_path(folder, entry)
+        if !entry.ends_with(".vader") {
+            continue
+        }
+        header :: parse_module_header(state.source_for_path(path), path) else continue
+        return header.name
+    }
+    return null
+}
+
+// What the files of a move use across it.
+UsesAcross :: struct {
+    /// The files outside the move that use an export of a moved file: they need
+    /// an import of the new module.
+    of_the_moved: Set<string> = Set<string> {}
+    /// The moved files that use an export of a file that stays: they need an
+    /// import of the old module.
+    of_the_old:   Set<string> = Set<string> {}
+}
+
+// Type the old module `from` with the modules importing it, and sort the uses
+// that cross the move. A private declaration used across it is a warning: no
+// import reaches it.
+uses_across :: fn(
+    state: ServerState,
+    edits: FileEdits,
+    move: FileMove,
+    from: string,
+    to: string,
+    roots: IncludePath[],
+) -> UsesAcross {
+    out :: UsesAcross {}
+    wide :: state.check_with_modules(move.files[0], modules_spelling(state, roots, from))
+    index :: build_reference_index(wide.project, wide.result)
+    moved :: Set<string> {}
+    moved.add_all(move.files)
+    staying :: module_file_paths(wide.project, from)
+    // A file of the target module sees the moved declarations without an import.
+    arriving :: module_file_paths(wide.project, to)
+    declared_in :: Map<i64, string> {}
+    for s in index.sites {
+        if s.is_decl {
+            declared_in[s.key] = s.span.start.file
+        }
+    }
+    for s in index.sites {
+        if s.is_decl || s.implicit {
+            continue
+        }
+        file :: s.span.start.file
+        at :: declared_in[s.key] else continue
+        crosses_out :: at in moved && file !in moved && file !in arriving
+        crosses_in :: file in moved && at in staying && at !in moved
+        if !crosses_out && !crosses_in {
+            continue
+        }
+        if s.key !in index.exports {
+            name :: s.span.text_in(state.source_for_path(file))
+            // A site that spells nothing (a synthesised node) names no declaration
+            // the user wrote.
+            if name.byte_len() > 0 {
+                edits.private_uses.add("`${name}` (${at.to_path().filename()})")
+            }
+            continue
+        }
+        if crosses_out {
+            out.of_the_moved.add(file)
+        } else {
+            out.of_the_old.add(file)
+        }
+    }
+    return out
+}
+
+// The paths of the files of the module `name` in `project`, empty when it is not
+// loaded.
+module_file_paths :: fn(project: LoadedProject, name: string) -> Set<string> {
+    out :: Set<string> {}
+    for [_, loaded] in project.modules {
+        if loaded.module.module_name == name {
+            for f in loaded.module.files {
+                out.add(f.path)
+            }
+        }
+    }
+    return out
+}
+
+/// How many private declarations a warning names before it counts the rest.
+PRIVATE_USES_SHOWN: i64: 5
+
+// The warning naming the private declarations `uses` lists, the first few by
+// name.
+private_uses_warning :: fn(uses: Set<string>) -> string {
+    listed: string[]: []
+    for use in uses {
+        listed.push(use)
+    }
+    names :: sort(listed, compare_ascending)
+    shown :: names[0..<min(names.len(), PRIVATE_USES_SHOWN)].join(", ")
+    rest :: names.len() - PRIVATE_USES_SHOWN
+    more :: if rest > 0 {
+        " and ${rest} more"
+    } else {
+        ""
+    }
+    return "private declarations used across the move, an error once moved: ${shown}${more}"
+}
+
+// Rewrite the `module` line of the moved file `path` from `from` to `to`, drop
+// its import of `to`, which would import its own module, and import `from` when
+// it uses a file that stays.
+moved_file :: fn(
+    state: ServerState, edits: FileEdits, path: string, from: string, to: string, needs_old: bool,
+) -> void {
+    text :: state.source_for_path(path)
+    program :: parse_source(text, path).program
+    header :: program.module
+    if header != null && header.name == from {
+        replace(edits, state, header.name_span, "\"${to}\"")
+    }
+    kept: Decl[]: []
+    for d in program.decls {
+        if d is ImportDecl && d.path == to {
+            push_edit(edits, path, line_removal(d.span, text))
+            continue
+        }
+        kept.push(d)
+    }
+    if needs_old && !imports(program, from) {
+        push_edit(edits, path, import_edit_in(Program { ...program, .decls = kept }, from))
+    }
+}
+
+// Import `module` in the file at `path`, which used it through its import of
+// `via`: a wildcard import of `via` is matched by one of `module`, and any other
+// form, whose names a plain import would not keep, is a warning.
+add_import :: fn(
+    state: ServerState, edits: FileEdits, path: string, module: string, via: string,
+) -> void {
+    program :: parse_source(state.source_for_path(path), path).program
+    if imports(program, module) {
+        return
+    }
+    if !declares(program, via) && !imports_whole(program, via) {
+        edits.warnings.add(
+            "`${path.to_path().filename()}` reaches `${via}` through an alias or a renaming: "
+                + "import `${module}` there by hand",
+        )
+        return
+    }
+    push_edit(edits, path, import_edit_in(program, module))
+}
+
+// Whether `program` imports `module`, under any form.
+imports :: fn(program: Program, module: string) -> bool =
+    program.decls.filter_is<ImportDecl>().any_match((d: ImportDecl) -> d.path == module)
+
+// Whether `program` imports `module` by a plain wildcard.
+imports_whole :: fn(program: Program, module: string) -> bool =
+    program.decls.filter_is<ImportDecl>().any_match(
+        (d: ImportDecl) -> d.path == module && d.binding is WildcardImport,
+    )
+
+// Whether `program` is a file of the module `module`.
+declares :: fn(program: Program, module: string) -> bool {
+    header :: program.module else return false
+    return header.name == module
+}
+
+// The `TextEdit` removing the whole lines `span` covers in `text`, with the blank
+// line after them when one comes before too: an import alone between two blank
+// lines goes with one of them.
+line_removal :: fn(span: Span, text: string) -> JsonValue {
+    lines :: text.split("\n")
+    first :: i64(span.start.line) - 1
+    after :: i64(span.end.line)
+    blank_around :: first > 0 && after < lines.len() && lines[first - 1] == "" && lines[after] == ""
+    end_line :: if blank_around {
+        span.end.line + 1
+    } else {
+        span.end.line
+    }
+    lines_removed :: SpanRange {
+        .start_line = span.start.line - 1,
+        .start_character = 0,
+        .end_line = end_line,
+        .end_character = 0,
+    }
+    return edit_json(lines_removed, "")
+}
+
+// ---- params -----------------------------------------------------------------
+
+// The `[old, new]` paths of a `RenameFilesParams`.
+renamed_paths :: fn(params: JsonValue) -> [string, string][] {
+    out: [string, string][]: []
+    for f in file_params(params) {
+        old :: uri_path(f, "oldUri") else continue
+        new :: uri_path(f, "newUri") else continue
+        out.push([old, new])
+    }
+    return out
+}
+
+// The `files` of the params of a file operation.
+file_params :: fn(params: JsonValue) -> JsonValue[] {
+    files :: params.get_field("files")
+    if files is JsonArray {
+        return files.items
+    }
+    return []
+}
+
+// The path of the URI `item` holds at `key`, null for no file.
+uri_path :: fn(item: JsonValue, key: string) -> string | null =
+    path_of_uri(canonical_uri(item.get_string(key))) else null

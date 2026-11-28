@@ -270,9 +270,16 @@ path_item :: fn(module: string, replaced: SpanRange) -> JsonValue {
 ///
 /// @param idx     the document's index.
 /// @param module  the module imported.
-export import_edit :: fn(idx: DocIndex, module: string) -> JsonValue {
+export import_edit :: fn(idx: DocIndex, module: string) -> JsonValue = import_edit_in(idx.program, module)
+
+/// The `TextEdit` adding `import "module"` to `program`, as `import_edit` places
+/// it.
+///
+/// @param program  the file, as parsed.
+/// @param module   the module imported.
+export import_edit_in :: fn(program: AST.Program, module: string) -> JsonValue {
     line :: "import \"${module}\"\n"
-    run :: import_run(idx.program.decls)
+    run :: import_run(program.decls)
     for d in run {
         if compare_ascending(module, d.path) {
             return insertion_json(d.span.start.line - 1, line)
@@ -281,7 +288,7 @@ export import_edit :: fn(idx: DocIndex, module: string) -> JsonValue {
     if run.len() > 0 {
         return insertion_json(run[run.len() - 1].span.end.line, line)
     }
-    header :: idx.program.module else return insertion_json(0, "${line}\n")
+    header :: program.module else return insertion_json(0, "${line}\n")
     return insertion_json(header.span.end.line, "\n${line}")
 }
 
@@ -293,8 +300,5 @@ insertion_json :: fn(line: i32, text: string) -> JsonValue {
         .end_line = line,
         .end_character = 0,
     }
-    obj :: Map<string, JsonValue> {}
-    obj["range"] = range_json(at)
-    obj["newText"] = JsonString { .value = text }
-    return JsonObject { .entries = obj }
+    return edit_json(at, text)
 }
