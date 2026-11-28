@@ -465,6 +465,24 @@ export clone :: fn<K: Hash & Equals, V>(self: Map<K, V>) -> Map<K, V> = Map<K, V
     .tombs = self.tombs,
 }
 
+/// A map of lists holding the same entries, each list copied: what appends to a
+/// list of either leaves the other alone. The elements themselves are shared.
+/// O(entries + elements).
+///
+/// @example
+///   a :: Map<string, i32[]> {}
+///   a["x"] = [1]
+///   b :: a.clone_lists()
+///   (b["x"] else []).push(2)
+///   (a["x"] else []).len()   // 1
+export clone_lists :: fn<K: Hash & Equals, V>(self: Map<K, V[]>) -> Map<K, V[]> {
+    out :: self.clone()
+    for [key, list] in self {
+        out[key] = list.clone()
+    }
+    return out
+}
+
 // Operator sugar: `m[key]` reads via Index, `m[key] = v` writes via
 // IndexSet, `key in m` dispatches via Contains. The impl bodies reuse `get` /
 // `put` / `contains_key`, so each impl restates the struct's `K: Hash & Equals`
@@ -783,6 +801,16 @@ test_map_keys_walk_allows_writing_present_keys :: fn() -> void {
     }
     assert_eq(m["a"] else 0, 10)
     assert_eq(m["b"] else 0, 20)
+}
+
+@test
+test_map_clone_lists_copies_each_list :: fn() -> void {
+    a :: Map<string, i32[]> {}
+    a["x"] = [1]
+    b :: a.clone_lists()
+    (b["x"] else []).push(2)
+    assert_eq((a["x"] else []).len(), 1)
+    assert_eq((b["x"] else []).len(), 2)
 }
 
 @test

@@ -23,6 +23,7 @@ import "std/sort"
 import "std/string"
 import "std/uri"
 import "toolchain/diagnostics"
+import "vader/front/dead_code"
 import "vader/front/resolver"
 import "vader/pipeline/check"
 
@@ -37,6 +38,9 @@ MAX_LAYERS: i64: 2
 export AnalysisLayer :: struct {
     project: LoadedProject
     checked: CheckedLayer
+    /// The names the modules of the layer write, which the unused-export lint
+    /// walks with those of the document (`lint_diagnostics`).
+    exports: ExportRefs
 }
 
 /// Load and typecheck the project of the document `entry_path`: over the layer of
@@ -60,9 +64,13 @@ export layered_check :: fn(self: ServerState, entry_path: string) -> FileCheck {
     if !reloads_entry(project) {
         self.layers.remove(entry_path)
         diags: Diagnostic[]: []
-        return file_check(project, check_project(project, diags, false), diags)
+        return file_check(project, check_project(project, diags, false, EDITOR_SCOPE), diags)
     }
-    layer :: AnalysisLayer { .project = project, .checked = check_layer(project) }
+    layer :: AnalysisLayer {
+        .project = project,
+        .checked = check_layer(project),
+        .exports = export_refs_of_project(project, project.entry),
+    }
     keep_layer(self, entry_path, layer)
     return verified(self, entry_path, checked_over(layer))
 }
@@ -128,7 +136,7 @@ keep_layer :: fn(self: ServerState, entry_path: string, layer: AnalysisLayer) ->
 // The analysis of the entry of `layer` over its dependencies.
 checked_over :: fn(layer: AnalysisLayer) -> FileCheck {
     diags: Diagnostic[]: []
-    return file_check(layer.project, check_entry_over(layer.project, layer.checked, diags), diags)
+    return file_check(layer.project, check_entry_over(layer.project, layer.checked, diags, EDITOR_SCOPE), diags)
 }
 
 // `layered`, once checked against the analysis in one stage when `VADER_LSP_VERIFY`
@@ -138,7 +146,7 @@ verified :: fn(self: ServerState, entry_path: string, layered: FileCheck) -> Fil
     if get_env("VADER_LSP_VERIFY") == null {
         return layered
     }
-    whole :: check_with_modules(self, entry_path, [])
+    whole :: check_with_modules(self, entry_path, [], EDITOR_SCOPE)
     entry :: layered.project.modules[layered.project.entry] else return layered
     files :: file_paths_of(entry)
     expected :: listed(whole.diags, files)
@@ -177,6 +185,47 @@ first_difference :: fn(layered: string, whole: string) -> string {
         }
     }
     return "${module}\n--- layered: ${a.len()} lines, whole: ${b.len()} lines"
+}
+
+/// The diagnostics of the lints of the project of `cached`: over the names its
+/// layer gathered and those of the document, when it has one.
+///
+/// @param cached  the analysis of a document.
+export lint_diagnostics :: fn(self: ServerState, cached: ProjectCache) -> Diagnostic[] {
+    refs :: layered_refs(self, cached) else return lint_project(cached.project)
+    return verified_lint(cached, lint_project(cached.project, refs))
+}
+
+// The names the layer of `cached` gathered and those of its document ; null for an
+// analysis with no layer.
+layered_refs :: fn(self: ServerState, cached: ProjectCache) -> ExportRefs | null {
+    if !cached.layered {
+        return null
+    }
+    layer :: self.layers[cached.entry_path] else return null
+    project :: cached.project
+    entry :: project.modules[project.entry] else return null
+    refs :: clone_export_refs(layer.exports)
+    refs.add_module(entry)
+    return refs
+}
+
+// `layered`, once checked against the lints of the whole project when
+// `VADER_LSP_VERIFY` is set: a difference in the entry's files stops the server.
+verified_lint :: fn(cached: ProjectCache, layered: Diagnostic[]) -> Diagnostic[] {
+    if get_env("VADER_LSP_VERIFY") == null {
+        return layered
+    }
+    project :: cached.project
+    entry :: project.modules[project.entry] else return layered
+    files :: file_paths_of(entry)
+    expected :: listed(lint_project(project), files)
+    got :: listed(layered, files)
+    if got != expected {
+        panic("the layered lint of `${cached.entry_path}` differs from the whole one\n"
+            + "--- layered\n${got}\n--- whole\n${expected}")
+    }
+    return layered
 }
 
 // The diagnostics of `diags` in `files`, one line each, sorted.

@@ -12,6 +12,9 @@ UncoveredUses implements CheckStage {
     describe :: fn(self) = CheckSpec { .name = "uncovered_uses" }
 
     run :: fn(self, input: Checked) -> Diagnostic[] {
+        if !input.program.uses_of_holes {
+            return []
+        }
         effects :: input.program.effects else return []
         result :: input.program.result else return []
         return Fx.uncovered_use_diagnostics(effects, result)

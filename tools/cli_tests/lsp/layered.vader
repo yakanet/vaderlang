@@ -13,6 +13,7 @@
 
 module "tools/cli_tests/lsp"
 
+import "json"
 import "std/abort"
 import "std/fs"
 import "std/string"
@@ -58,9 +59,13 @@ layered_project :: fn(name: string) -> string {
 }
 
 // A client on the project `dir` whose server checks every layered analysis
-// against a whole one, the document `app` open and free of errors.
+// against a whole one.
+verifying_client :: fn(dir: string) -> Client =
+    start_client(dir, options = RunOptions { .env = [["VADER_LSP_VERIFY", "1"]] })
+
+// `verifying_client`, the document `app` open and free of errors.
 opened_app :: fn(dir: string) -> Client {
-    client :: start_client(dir, options = RunOptions { .env = [["VADER_LSP_VERIFY", "1"]] })
+    client :: verifying_client(dir)
     uri :: app_uri(dir)
     client.send(did_open(uri, APP))
     assert_eq(error_places(diagnostics_of(client, uri)), "")
@@ -71,10 +76,15 @@ app_uri :: fn(dir: string) -> string = file_uri("${dir}/app/app.vader")
 
 // The errors of the publication for `uri` once `client` changed it to `text`, its
 // version `version`, as `error_places` gives them.
-edited :: fn(client: Client, uri: string, version: i64, text: string) -> string {
+edited :: fn(client: Client, uri: string, version: i64, text: string) -> string =
+    error_places(diagnostics_from_edit(client, uri, version, text))
+
+// The diagnostics of the publication for `uri` once `client` changed it to `text`,
+// its version `version`.
+diagnostics_from_edit :: fn(client: Client, uri: string, version: i64, text: string) -> JsonValue[] {
     changed :: mark(client)
     client.send(did_change(uri, version, text))
-    return error_places(diagnostics_of(client, uri, changed))
+    return diagnostics_of(client, uri, changed)
 }
 
 // ---- tests ----------------------------------------------------------------
@@ -161,6 +171,38 @@ test_a_document_of_the_prelude_is_typed_whole :: fn() -> void {
     client.send(did_open(uri, text))
     assert_eq(error_places(diagnostics_of(client, uri, opened)), "")
     assert_eq(edited(client, uri, 2, text + "\n"), "")
+    close_client(client)
+}
+
+@test
+test_a_use_of_a_declaration_with_no_body_for_the_host_shows_once_saved :: fn() -> void {
+    // The walk that finds it spans the whole program: an edit leaves it out, the
+    // opening and each save run it.
+    holed :: """
+        module "app"
+
+        import "shapes"
+
+        @target
+        platform_tag :: fn() -> i32
+
+        @target(.Wasi)
+        platform_tag :: fn() -> i32 = 1
+
+        main :: fn() -> i32 = platform_tag() + side_area(2)
+        """
+    dir :: layered_project("hole")
+    assert_succeeds(write_file("${dir}/app/app.vader", holed))
+    client :: verifying_client(dir)
+    uri :: app_uri(dir)
+    client.send(did_open(uri, holed))
+    assert_eq(error_places(coded(diagnostics_of(client, uri), "R2041")), "R2041@10")
+    edit :: holed + "\n"
+    assert_eq(error_places(coded(diagnostics_from_edit(client, uri, 2, edit), "R2041")), "")
+    assert_succeeds(write_file("${dir}/app/app.vader", edit))
+    saved :: mark(client)
+    client.send(did_save(uri))
+    assert_eq(error_places(coded(diagnostics_of(client, uri, saved), "R2041")), "R2041@10")
     close_client(client)
 }
 

@@ -14,7 +14,7 @@ UnusedImports implements CheckStage {
     run :: fn(self, input: Checked) -> Diagnostic[] {
         result :: input.program.result else return []
         out: Diagnostic[]: []
-        check_unused_imports(input.program.project, result, out)
+        check_unused_imports(input.program.project, result, out, input.program.shown)
         return out
     }
 }

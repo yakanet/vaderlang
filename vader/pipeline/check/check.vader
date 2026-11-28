@@ -36,35 +36,32 @@ export CheckedProject :: struct {
 /// @param diags       where the diagnostics go, the typecheck's first.
 /// @param dump_types  whether to fill the dump-only tables
 ///                    (`check_project_with_bodies`).
+/// @param scope       what the client keeps of the checks: all of them for a build.
 /// @return            the typed program and its effect summary.
 export check_project :: fn(
     project: LoadedProject,
     diags: Diagnostic[],
     dump_types: bool,
+    scope: CheckScope = CheckScope {},
 ) -> CheckedProject {
     result :: check_project_with_bodies(project, diags, dump_types)
     if !project.late_fns.is_empty() {
         provide_late_bodies(project, result, diags)
     }
-    return checked_with_effects(project, result, diags)
+    return checked_over(project, result, Fx.summarise_effects(project, result), diags, scope)
 }
 
-// Summarise the effects of a typed project and run the checks of a build over it.
-checked_with_effects :: fn(
-    project: LoadedProject,
-    result: CheckResult,
-    diags: Diagnostic[],
-) -> CheckedProject = checked_over(project, result, Fx.summarise_effects(project, result), diags)
-
-// Run the checks of a build over a typed project and its effects.
+// Run the checks of a build that `scope` keeps over a typed project and its
+// effects.
 checked_over :: fn(
     project: LoadedProject,
     result: CheckResult,
     effects: Fx.EffectSummary,
     diags: Diagnostic[],
+    scope: CheckScope,
 ) -> CheckedProject {
     input :: CheckInput {
-        .project = project,
+        ...scoped_input(project, scope),
         .result = result,
         .effects = effects,
     }
@@ -106,15 +103,17 @@ export check_layer :: fn(project: LoadedProject) -> CheckedLayer {
 ///                 typed or not (`reload_entry_module`).
 /// @param layer    what `check_layer` gave for `project`.
 /// @param diags    where the diagnostics go, the typecheck's first.
+/// @param scope    what the client keeps of the checks.
 export check_entry_over :: fn(
     project: LoadedProject,
     layer: CheckedLayer,
     diags: Diagnostic[],
+    scope: CheckScope = CheckScope {},
 ) -> CheckedProject {
     stage :: Set<string> {}
     stage.add(project.entry)
     result :: check_project_stage(project, diags, false, stage, layer.base)
-    return checked_over(project, result, Fx.summarise_over(layer.effects, project, result), diags)
+    return checked_over(project, result, Fx.summarise_over(layer.effects, project, result), diags, scope)
 }
 
 /// The typed project the comptime engine and the lowering read: every typed
@@ -186,6 +185,8 @@ export FileCheck :: struct {
 /// @param extra_seeds  modules to load and check beside what the entry imports
 ///                     (see `load_project_with_overlay`).
 /// @param under_test   the entry's module keeps its tests, as under `vader test`.
+/// @param scope        what the client keeps of the checks: all of them for the
+///                     command line.
 /// @return             the loaded project, the typed result, and the merged
 ///                     loader + typecheck diagnostics.
 export check_file :: fn(
@@ -197,13 +198,14 @@ export check_file :: fn(
     selection: Selection | null = null,
     extra_seeds: string[] = [],
     under_test: bool = false,
+    scope: CheckScope = CheckScope {},
 ) -> FileCheck {
     project :: load_project_with_overlay(
         entry_path, overlay, include_path_flags, project_root, selection, extra_seeds,
         under_test = under_test,
     )
     diags: Diagnostic[]: []
-    return file_check(project, check_project(project, diags, dump_types), diags)
+    return file_check(project, check_project(project, diags, dump_types, scope), diags)
 }
 
 /// The `FileCheck` of `project` once `checked`: the loader's diagnostics, then

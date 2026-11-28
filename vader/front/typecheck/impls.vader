@@ -106,11 +106,11 @@ build_impl_registry :: fn(
 ///
 /// @param r  the registry to copy.
 export clone_registry :: fn(r: ImplRegistry) -> ImplRegistry = ImplRegistry {
-    .by_target = clone_lists(r.by_target),
+    .by_target = r.by_target.clone_lists(),
     .by_decl = r.by_decl.clone(),
     .by_member = r.by_member.clone(),
     .all = r.all.clone(),
-    .by_base = clone_lists(r.by_base),
+    .by_base = r.by_base.clone_lists(),
     .specialized_args = r.specialized_args.clone(),
     .overloaded_bases = r.overloaded_bases.clone(),
 }

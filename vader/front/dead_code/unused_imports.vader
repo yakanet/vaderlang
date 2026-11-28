@@ -38,10 +38,13 @@ AST :: import "toolchain/ast"
 /// @param project  the loaded project.
 /// @param checked  its typed modules, for what each site runs.
 /// @param diags    sink for the W0006 warnings.
+/// @param shown    the modules whose imports are checked, by id ; null for every
+///                 one.
 export check_unused_imports :: fn(
     project: LoadedProject,
     checked: CheckResult,
     diags: Diagnostic[],
+    shown: Set<string> | null = null,
 ) -> void {
     by_name :: Map<string, LoadedModule> {}
     module_of_file :: Map<string, string> {}
@@ -55,7 +58,7 @@ export check_unused_imports :: fn(
         // The toolchain's modules are not the user's to lint ; and what looks
         // unused in a module cut to what the program reaches may be used by what
         // went, its tests among them.
-        if loaded.module.origin == .Toolchain || loaded.trimmed {
+        if loaded.module.origin == .Toolchain || loaded.trimmed || !is_shown(shown, id) {
             continue
         }
         typed :: checked.all_modules[id]
@@ -97,6 +100,14 @@ export check_unused_imports :: fn(
             }
         }
     }
+}
+
+// Whether the module `id` is among `shown`, every module being when it is null.
+is_shown :: fn(shown: Set<string> | null, id: string) -> bool {
+    if shown == null {
+        return true
+    }
+    return id in shown
 }
 
 // The names the declarations `decls` of one file write, its imports left out: a

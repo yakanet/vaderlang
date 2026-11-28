@@ -9,7 +9,7 @@
 // `impl` member, `@assert`); a PRIVATE top-level decl whose name is never reached
 // is dead -> W0007.
 //
-// `dead_exports` (W0012, at the bottom) reuses the very same collectors and BFS,
+// `dead_exports_in` (W0012, at the bottom) reuses the very same collectors and BFS,
 // but merges EVERY module's decls and drops the `export`-is-a-root clause, so a
 // public fn unreachable across the whole project, invisible to the per-module
 // W0007 and to a lowered-project DCE diff (lazy lowering never materialises it),
@@ -85,7 +85,7 @@ NamedDeclRefs :: struct {
 // returns its identity + refs ; for `impl` / `@assert` (whose refs are always
 // live) it seeds them into `seed_refs` and returns null ; imports reference no
 // in-module name and return null. The single source of truth for "what does a
-// decl reference", shared by `check_dead_code` (W0007) and `dead_exports`
+// decl reference", shared by `check_dead_code` (W0007) and `dead_exports_in`
 // (W0012) so the two can never drift a collection edge apart.
 collect_decl_refs :: fn(d: AST.Decl, seed_refs: string[]) -> NamedDeclRefs | null {
     return match d {
@@ -211,10 +211,53 @@ export DeadExport :: struct {
     name_span: Span
 }
 
-/// Report every `export`-keyword FUNCTION unreachable from the project's true
-/// roots: the `unused-export` lint (W0012).
+/// What the unused-export walk reads of some modules: the names each declaration
+/// references, the roots, and the exported functions it may flag. Gathered once
+/// for the modules an edit leaves alone (`export_refs_of_project`), and extended
+/// with the others.
+export ExportRefs :: struct {
+    refs_by_name: Map<string, string[]> = Map<string, string[]> {}
+    root_names: string[] = []
+    /// Names referenced by a declaration with no name of its own, or by a body
+    /// target selection discarded: reached as well.
+    seed_refs: string[] = []
+    flaggable: DeadExport[] = []
+    /// Whether one of the modules declares `main`, the root the walk starts from.
+    has_main: bool = false
+}
+
+/// Add the declarations `decls` and the discarded bodies `discarded` of a module.
 ///
-/// Pass the MERGED decls of every non-stdlib module, so a fn used by any module
+/// @param refs       what is gathered so far.
+/// @param decls      the module's top-level declarations.
+/// @param discarded  the bodies target selection discarded from it.
+export add_decls :: fn(refs: ExportRefs, decls: AST.Decl[], discarded: AST.FnDecl[] = []) -> void {
+    for d in decls {
+        nd :: collect_decl_refs(d, refs.seed_refs) else continue
+        register_refs(refs.refs_by_name, nd.name, nd.refs)
+        if is_wired_root(nd.decorators, nd.name) {
+            refs.root_names.push(nd.name)
+        } else if nd.is_fn && is_public(nd.visibility) {
+            // The only kind v1 flags : a plain public non-root fn. Its refs are
+            // registered above, so a REACHABLE one still keeps its callees live ;
+            // only an unreached one is reported. (A PRIVATE dead fn is W0007's
+            // job ; a public non-root type / const is registered but not flagged.)
+            refs.flaggable.push(DeadExport { .name = nd.name, .name_span = nd.name_span })
+        }
+    }
+    // Same seeding as W0007, and for the same reason: an export called only from
+    // a `@target(.Windows)` body is alive, and a build for another platform must
+    // not call it dead. Without this the fix landed for private declarations and
+    // left the public ones reporting a false positive.
+    for d in discarded {
+        collect_names(d, refs.seed_refs)
+    }
+}
+
+/// Report every `export`-keyword FUNCTION of `refs` unreachable from the
+/// project's true roots: the `unused-export` lint (W0012).
+///
+/// Gather the declarations of every non-stdlib module, so a fn used by any module
 /// counts as reached. Seeds the BFS with the wired roots only (`is_wired_root`),
 /// NOT plain exports, then flags each public non-root fn whose name no live
 /// decl reaches. Types / consts are registered (a live one can be a fn's sole
@@ -226,68 +269,87 @@ export DeadExport :: struct {
 /// / UFCS / value / generic-instantiation site, so a genuinely used export is
 /// never flagged.
 ///
-/// @param decls  the merged top-level decls of every non-stdlib module.
-/// @return       every dead exported fn, in the order encountered.
-dead_exports :: fn(decls: AST.Decl[], discarded: AST.FnDecl[] = []) -> DeadExport[] {
-    refs_by_name :: Map<string, string[]> {}
-    root_names: string[]: []
-    seed_refs: string[]: []
-    flaggable: DeadExport[]: []
-    for d in decls {
-        nd :: collect_decl_refs(d, seed_refs) else continue
-        register_refs(refs_by_name, nd.name, nd.refs)
-        if is_wired_root(nd.decorators, nd.name) {
-            root_names.push(nd.name)
-        } else if nd.is_fn && is_public(nd.visibility) {
-            // The only kind v1 flags : a plain public non-root fn. Its refs are
-            // registered above, so a REACHABLE one still keeps its callees live ;
-            // only an unreached one is reported. (A PRIVATE dead fn is W0007's
-            // job ; a public non-root type / const is registered but not flagged.)
-            flaggable.push(DeadExport { .name = nd.name, .name_span = nd.name_span })
-        }
-    }
-    // Same seeding as W0007, and for the same reason: an export called only from
-    // a `@target(.Windows)` body is alive, and a build for another platform must
-    // not call it dead. Without this the fix landed for private declarations and
-    // left the public ones reporting a false positive.
-    for d in discarded {
-        collect_names(d, seed_refs)
-    }
-    reachable :: bfs_reachable(root_names, seed_refs, refs_by_name)
-    out: DeadExport[]: []
-    for e in flaggable {
-        if e.name !in reachable {
-            out.push(e)
-        }
-    }
-    return out
+/// @param refs  what the walk reads of every non-stdlib module.
+/// @return      every dead exported fn, in the order gathered.
+export dead_exports_in :: fn(refs: ExportRefs) -> DeadExport[] {
+    reachable :: bfs_reachable(refs.root_names, refs.seed_refs, refs.refs_by_name)
+    return refs.flaggable.filter((e) -> e.name !in reachable).collect()
 }
+
+/// What `refs` gathered, apart from it: what is added to either leaves the other
+/// alone.
+///
+/// @param refs  the references to copy.
+export clone_export_refs :: fn(refs: ExportRefs) -> ExportRefs {
+    return ExportRefs {
+        .refs_by_name = refs.refs_by_name.clone_lists(),
+        .root_names = refs.root_names.clone(),
+        .seed_refs = refs.seed_refs.clone(),
+        .flaggable = refs.flaggable.clone(),
+        .has_main = refs.has_main,
+    }
+}
+
+/// What the unused-export walk reads of the modules of `project` the toolchain
+/// does not ship, but the one `skipped` names.
+///
+/// @param project  the loaded module graph.
+/// @param skipped  a module id left out, or null for none.
+export export_refs_of_project :: fn(project: LoadedProject, skipped: string | null = null) -> ExportRefs {
+    refs :: ExportRefs {}
+    for [id, lm] in project.modules {
+        if id != skipped {
+            refs.add_module(lm)
+        }
+    }
+    return refs
+}
+
+/// Add the module `lm` to `refs`, unless the toolchain ships it.
+///
+/// @param refs  what is gathered so far.
+/// @param lm    a loaded module.
+export add_module :: fn(refs: ExportRefs, lm: LoadedModule) -> void {
+    // Where a module came from, not what it is called: `lib/` hosts every
+    // namespace the toolchain ships, so a `std/` name test would put `json`,
+    // `regex` and `toolchain` inside a project's lint scope: reporting W0012 on
+    // every export the toolchain provides.
+    if lm.module.origin == .Toolchain {
+        return
+    }
+    decls :: concat_file_decls(lm.module.files)
+    if declares_main(decls) {
+        refs.has_main = true
+    }
+    refs.add_decls(decls, lm.discarded_bodies)
+}
+
+// Whether `decls` declare `main`.
+declares_main :: fn(decls: AST.Decl[]) -> bool =
+    decls.any_match((d) -> d is AST.FnDecl && d.name == "main")
 
 /// Whether a module of `project`, not one the toolchain ships, declares `main`:
 /// the root the unused-export walk starts from.
 ///
 /// @param project  the loaded module graph.
 export project_declares_main :: fn(project: LoadedProject) -> bool {
-    // Where a module came from, not what it is called: see `dead_exports_of_project`.
+    // Where a module came from, not what it is called: see `add_module`.
     for [_, lm] in project.modules {
-        if lm.module.origin == .Toolchain {
-            continue
-        }
-        decls :: concat_file_decls(lm.module.files)
-        if decls.any_match((d) -> d is AST.FnDecl && d.name == "main") {
+        if lm.module.origin != .Toolchain && declares_main(concat_file_decls(lm.module.files)) {
             return true
         }
     }
     return false
 }
 
-/// Run `dead_exports` over a loaded project : merge every non-stdlib module's
-/// decls, detect the `main` root, and lint. The single source of truth for
-/// "lint a loaded project", shared by `vader lint` (`vader/tools/cli`) and the LSP
-/// (`vader/tools/lsp/analysis`) so the stdlib filter and `main` detection never drift.
+/// Run `dead_exports_in` over what `refs` gathered of every non-stdlib module of
+/// a project (`export_refs_of_project`), its `main` detected. The single source
+/// of truth for "lint a loaded project", shared by `vader lint` (`vader/tools/cli`)
+/// and the LSP (`vader/tools/lsp/analysis`) so the stdlib filter and `main`
+/// detection never drift.
 ///
 /// Bodies target selection discarded are gathered from the same modules and fed
-/// in as reachability seeds, see `dead_exports`.
+/// in as reachability seeds, see `add_decls`.
 ///
 /// A project with no `main` (`project_declares_main`) has no reachability seed and
 /// yields no finding: a caller warns of the under-report instead. A build driver's
@@ -301,28 +363,13 @@ export project_declares_main :: fn(project: LoadedProject) -> bool {
 /// the project root, and there the compiler IS the project, where the lint must
 /// keep working.
 ///
-/// @param project  the loaded module graph (from `load_project` or the LSP cache).
-/// @return         the exported functions no root reaches.
-export dead_exports_of_project :: fn(project: LoadedProject) -> DeadExport[] {
-    if !project_declares_main(project) {
+/// @param refs  what the walk reads of the project.
+/// @return      the exported functions no root reaches.
+export dead_exports_gathered :: fn(refs: ExportRefs) -> DeadExport[] {
+    if !refs.has_main {
         return []
     }
-    all_decls: AST.Decl[]: []
-    all_discarded: AST.FnDecl[]: []
-    // Where a module came from, not what it is called: `lib/` hosts every
-    // namespace the toolchain ships, so a `std/` name test would put `json`,
-    // `regex` and `toolchain` inside a project's lint scope: reporting W0012 on
-    // every export the toolchain provides.
-    for [_, lm] in project.modules {
-        if lm.module.origin == .Toolchain {
-            continue
-        }
-        for d in lm.discarded_bodies {
-            all_discarded.push(d)
-        }
-        all_decls.push_all(concat_file_decls(lm.module.files))
-    }
-    return dead_exports(all_decls, all_discarded)
+    return dead_exports_in(refs)
 }
 
 /// Render one `DeadExport` as its W0012 warning.

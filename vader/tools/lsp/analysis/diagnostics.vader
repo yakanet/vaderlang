@@ -25,6 +25,8 @@ import "vader/pipeline"
 import "vader/pipeline/check"
 import "vader/tools/lsp/protocol"
 
+Fx :: import "vader/front/effects"
+
 /// Type-check the file at `uri`, evaluate its constants, and push the resulting
 /// diagnostics to the client. Non-file URIs and empty docs short-circuit to an empty
 /// array: the client clears any stale squiggles either way.
@@ -64,9 +66,12 @@ export publish_diagnostics_for_uri :: fn(
     checked :: CheckedProject { .result = cached.result, .effects = cached.effects }
     evaluated :: evaluate_checked(cached.project, checked, diags)
     if run_the_vm {
+        // The analysis leaves them out (`EDITOR_SCOPE`): their walk spans the
+        // whole program, too long for a keystroke.
+        diags.push_all(Fx.uncovered_use_diagnostics(cached.effects, cached.result))
         bake_values(self, file_path, cached, evaluated, diags)
     }
-    diags.push_all(lint_project(cached.project))
+    diags.push_all(lint_diagnostics(self, cached))
     link_generated_origins(diags, cached.project)
     publish(self, uri, file_path, diags)
 }

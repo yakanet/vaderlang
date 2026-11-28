@@ -13,6 +13,7 @@ import "std/collections"
 import "std/iter"
 import "toolchain/diagnostics"
 import "toolchain/stage"
+import "vader/front/dead_code"
 import "vader/front/resolver"
 import "vader/front/typecheck"
 Fx :: import "vader/front/effects"
@@ -26,6 +27,49 @@ CheckInput :: struct {
     project: LoadedProject
     result: CheckResult | null = null
     effects: Fx.EffectSummary | null = null
+    /// The modules whose diagnostics the client keeps, by id ; null for every one.
+    /// A check run per module runs on them alone.
+    shown: Set<string> | null = null
+    /// Whether to look for the uses of the declarations target selection left
+    /// without a body (R2041).
+    uses_of_holes: bool = true
+    /// The names every module writes, gathered beforehand (`ExportRefs`): the
+    /// unused-export check walks them instead of gathering them again.
+    exports: ExportRefs | null = null
+}
+
+/// What a client keeps of the checks.
+export CheckScope :: struct {
+    /// Keep the diagnostics of the entry's module alone, of the checks that run per
+    /// module: an editor shows those of the document.
+    entry_only: bool = false
+    /// Look for the uses of the declarations target selection left without a body
+    /// (R2041): their walk spans the whole program.
+    uses_of_holes: bool = true
+}
+
+/// What an editor keeps while the document is edited: the checks of its module,
+/// and no walk for R2041, which it runs once the document matches the disk.
+export EDITOR_SCOPE :: CheckScope { .entry_only = true, .uses_of_holes = false }
+
+/// The input of the checks of `project` that `scope` keeps.
+///
+/// @param project  the loaded project.
+/// @param scope    what the client keeps.
+scoped_input :: fn(project: LoadedProject, scope: CheckScope) -> CheckInput = CheckInput {
+    .project = project,
+    .shown = shown_by(project, scope),
+    .uses_of_holes = scope.uses_of_holes,
+}
+
+// The modules `scope` keeps the diagnostics of: the entry alone, or all (null).
+shown_by :: fn(project: LoadedProject, scope: CheckScope) -> Set<string> | null {
+    if !scope.entry_only {
+        return null
+    }
+    shown :: Set<string> {}
+    shown.add(project.entry)
+    return shown
 }
 
 /// What a command runs the checks for: each stage says which it serves.
@@ -111,9 +155,10 @@ needs_typing :: fn(stages: CheckStage[]) -> bool =
 /// as they need: no stage of `.Lint` needs types today, so nothing is typed.
 ///
 /// @param project  the loaded project.
-export lint_project :: fn(project: LoadedProject) -> Diagnostic[] {
+/// @param exports  the names its modules write, when the caller gathered them.
+export lint_project :: fn(project: LoadedProject, exports: ExportRefs | null = null) -> Diagnostic[] {
     stages :: active_stages(.Lint)
-    input :: input_for(project, stages)
+    input :: CheckInput { ...input_for(project, stages), .exports = exports }
     return run_checks(plan_checks(stages, input), input)
 }
 
@@ -139,7 +184,7 @@ plan_checks :: fn(stages: CheckStage[], input: CheckInput) -> Invocation[] {
     planned :: plan_stages(stages) else panic("check stages: ${planned.message}")
     plan: Invocation[]: []
     for stage in planned {
-        for key in keys_per(stage.describe().per, input.project) {
+        for key in keys_per(stage.describe().per, input) {
             plan.push(Invocation { .stage = stage, .key = key })
         }
     }
@@ -147,9 +192,16 @@ plan_checks :: fn(stages: CheckStage[], input: CheckInput) -> Invocation[] {
 }
 
 // The keys a check of grain `per` runs on, in the order it reports.
-keys_per :: fn(per: Grain, project: LoadedProject) -> StageKey[] = match per {
+keys_per :: fn(per: Grain, input: CheckInput) -> StageKey[] = match per {
     .Program -> [PROGRAM_KEY]
-    .Module  -> checked_modules(project).map((id) -> StageKey { .module = id }).collect()
+    .Module  -> shown_modules(input).map((id) -> StageKey { .module = id }).collect()
+}
+
+// The modules a check run per module reads, among those `input` shows.
+shown_modules :: fn(input: CheckInput) -> string[] {
+    all :: checked_modules(input.project)
+    shown :: input.shown else return all
+    return all.filter((id) -> id in shown).collect()
 }
 
 // The modules a check reads: the entry first, then every module not trimmed.

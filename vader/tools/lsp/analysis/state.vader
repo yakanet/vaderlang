@@ -365,12 +365,16 @@ export typed_project_for :: fn(self: ServerState, file_path: string) -> ProjectC
 /// @param self         the server state (carries the overlay).
 /// @param file_path    the entry file's filesystem path.
 /// @param extra_seeds  the modules to load beside what the entry imports.
+/// @param scope        what is kept of the checks: all of them by default.
 export check_with_modules :: fn(
-    self: ServerState, file_path: string, extra_seeds: string[],
+    self: ServerState,
+    file_path: string,
+    extra_seeds: string[],
+    scope: CheckScope = CheckScope {},
 ) -> FileCheck =
     check_file(
         file_path, doc_overlay(self), self.include_flags, project_of_document(file_path), false,
-        null, extra_seeds, under_test = true,
+        null, extra_seeds, under_test = true, scope = scope,
     )
 
 /// The navigation view for `file_path`, loaded once and cached.

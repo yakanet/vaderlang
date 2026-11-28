@@ -163,6 +163,10 @@ over the layer (`check_entry_over`).
   dispatch on a trait the document implements (`Skeleton.dispatches`), solves only
   them and what reaches them, then settles the views, frozen values, widenings and
   tasks in full (`summarise_over`).
+- The checks keep the document's module (`EDITOR_SCOPE`): those run per module
+  run on it alone. The walk for R2041, which spans the program, runs when the
+  document is opened or saved. The unused-export lint walks the names the layer
+  gathered once (`ExportRefs`) with the document's.
 - A changed import, a body a stage writes after the comptime, or a document of the
   prelude falls back to a whole analysis. A change to a file of a layer, or to the
   roots its project declares, drops the layer.

@@ -46,12 +46,12 @@ export StageBase :: struct {
 ///
 /// @param t  the impl tables of the stage below.
 export clone_impl_tables :: fn(t: ImplTables) -> ImplTables = ImplTables {
-    .impl_methods = clone_lists(t.impl_methods),
-    .impl_method_traits = clone_lists(t.impl_method_traits),
-    .struct_implemented_traits = clone_lists(t.struct_implemented_traits),
-    .struct_traits_by_sym = clone_lists(t.struct_traits_by_sym),
+    .impl_methods = t.impl_methods.clone_lists(),
+    .impl_method_traits = t.impl_method_traits.clone_lists(),
+    .struct_implemented_traits = t.struct_implemented_traits.clone_lists(),
+    .struct_traits_by_sym = t.struct_traits_by_sym.clone_lists(),
     .struct_trait_args = clone_trait_args(t.struct_trait_args),
-    .impl_bounds = clone_lists(t.impl_bounds),
+    .impl_bounds = t.impl_bounds.clone_lists(),
     .instance_impl_bases = t.instance_impl_bases.clone(),
     .has_structural_target = t.has_structural_target,
     .iter_element_types = t.iter_element_types.clone(),
@@ -79,24 +79,12 @@ export clone_import_targets :: fn(t: ImportTargetTable) -> ImportTargetTable = I
     .namespace_targets = t.namespace_targets.clone(),
 }
 
-/// A map of lists apart from `m`, each list copied: what appends to one leaves
-/// the other alone.
-///
-/// @param m  the map to copy.
-export clone_lists :: fn<K: Hash & Equals, V>(m: Map<K, V[]>) -> Map<K, V[]> {
-    out :: Map<K, V[]> {}
-    for [k, list] in m {
-        out[k] = list.clone()
-    }
-    return out
-}
-
 clone_trait_args :: fn(
     m: Map<string, Map<string, Type[][]>>,
 ) -> Map<string, Map<string, Type[][]>> {
     out :: Map<string, Map<string, Type[][]>> {}
     for [k, by_trait] in m {
-        out[k] = clone_lists(by_trait)
+        out[k] = by_trait.clone_lists()
     }
     return out
 }

@@ -112,7 +112,7 @@ clone_frozen :: fn(frozen: FrozenSites) -> FrozenSites = FrozenSites {
         .uses = frozen.fresh.uses.clone(),
         .constants = frozen.fresh.constants.clone(),
     },
-    .kept_by_constants = clone_lists(frozen.kept_by_constants),
+    .kept_by_constants = frozen.kept_by_constants.clone_lists(),
 }
 
 /// A root of a skeleton that the frozen checks decide: a use of a frozen value, or
