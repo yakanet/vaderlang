@@ -65,18 +65,22 @@ Interceptor :: struct {
 /// @param ids      numbers the declarations the wrapping adds.
 /// @param diags    where a misdeclared interceptor and a function it cannot wrap
 ///                 are reported.
+/// @param from     the first module of `modules` wrapped: those before it declare
+///                 interceptors and decorators, wrapped by an earlier call.
 intercept_functions :: fn(
     modules: DeferredModule[],
     project: string | null,
     ids: NodeIdFactory,
     diags: Diagnostic[],
+    from: i64 = 0,
 ) -> void {
     interceptors :: declared_interceptors(modules, diags)
     if interceptors.is_empty() {
         return
     }
     declared :: declared_decorators(modules)
-    for m in modules {
+    for at in from..<modules.len() {
+        m :: modules[at]
         glue_files: SourceFile[]: []
         for source in m.sources {
             glue :: wrap_file(source, m.found.name, project, interceptors, declared, ids, diags)

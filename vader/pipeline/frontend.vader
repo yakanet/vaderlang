@@ -135,9 +135,12 @@ export prepare_evaluated_project_with :: fn(
 bakes_own_values :: fn(loaded: LoadedProject, evaluated: EvaluatedProject, error_free: bool) -> bool =
     error_free && project_defers_a_value(loaded, evaluated)
 
-// Whether a module of the project itself, not one the toolchain ships, declares a
-// `@comptime` value left to the VM.
-project_defers_a_value :: fn(loaded: LoadedProject, evaluated: EvaluatedProject) -> bool {
+/// Whether a module of `loaded` itself, not one the toolchain ships, declares a
+/// `@comptime` value the tree-walk left to the VM (`bake_own_values_on_host`).
+///
+/// @param loaded     the loaded project.
+/// @param evaluated  its tree-walk evaluation.
+export project_defers_a_value :: fn(loaded: LoadedProject, evaluated: EvaluatedProject) -> bool {
     for decl in evaluated.vm_required {
         owner :: loaded.modules[decl.module_id] else continue
         if owner.module.origin == .Build {

@@ -1,0 +1,160 @@
+// vader/tools/lsp/analysis/layers: the dependencies of a document, typed once.
+//
+// The project the server analyses is rooted at the document (`analysis_entry`),
+// and no module of it imports the document's module: an edit of that module
+// changes nothing its dependencies see. So the dependencies are typed once, a
+// layer (`check_layer`), and kept; at each edit the document's module alone is
+// read again (`reload_entry_module`) and typed over them (`check_entry_over`).
+// A change to a file of a layer, or to the roots its project declares, drops it,
+// and the next analysis types it again.
+//
+// With `VADER_LSP_VERIFY` set, every layered analysis is checked against the
+// analysis in one stage, the server stopping on a difference: the oracle the
+// tests of the server run under.
+
+module "vader/tools/lsp/analysis"
+
+import "std/abort"
+import "std/collections"
+import "std/env"
+import "std/iter"
+import "std/sort"
+import "std/string"
+import "std/uri"
+import "toolchain/diagnostics"
+import "vader/front/resolver"
+import "vader/front/typecheck"
+import "vader/pipeline/check"
+
+/// The most layers the server keeps, one per slot of the typed cache: each holds
+/// a whole loaded and typed project.
+MAX_LAYERS: i64: 2
+
+/// The dependencies of a document typed once, and the project they belong to,
+/// whose entry module is read again at each edit.
+export AnalysisLayer :: struct {
+    project: LoadedProject
+    base:    StageBase
+}
+
+/// Load and typecheck the project of the document `entry_path`: over the layer of
+/// its dependencies an earlier analysis kept, when only the document's module
+/// changed since, and otherwise from a new load, keeping its layer for the next.
+///
+/// @param entry_path  the file the analysis starts at (`analysis_entry`).
+export layered_check :: fn(self: ServerState, entry_path: string) -> FileCheck {
+    overlay :: doc_overlay(self)
+    kept :: self.layers[entry_path]
+    if kept != null && reload_entry_module(kept.project, overlay) {
+        return verified(self, entry_path, checked_over(kept))
+    }
+    project :: load_project_with_overlay(
+        entry_path,
+        overlay,
+        self.include_flags,
+        project_of_document(entry_path),
+        under_test = true,
+    )
+    if !reloads_entry(project) {
+        self.layers.remove(entry_path)
+        diags: Diagnostic[]: []
+        return file_check(project, check_project(project, diags, false), diags)
+    }
+    layer :: AnalysisLayer { .project = project, .base = check_layer(project) }
+    keep_layer(self, entry_path, layer)
+    return verified(self, entry_path, checked_over(layer))
+}
+
+/// Drop the layers that read the file `path`: an edit of it, or its opening or
+/// closing, changes what they were typed from. The layer of the document's own
+/// module stays: that module is read again at each analysis.
+///
+/// @param path  a document's filesystem path.
+export forget_layers_reading :: fn(self: ServerState, path: string) -> void =
+    drop_layers(self, (_, layer) -> reads_below_entry(layer.project, path))
+
+/// Drop the layers whose entry sits inside the project `root`: they were loaded
+/// from the roots it declared, which changed.
+///
+/// @param root  the folder of a driven project.
+export forget_layers_inside :: fn(self: ServerState, root: string) -> void =
+    drop_layers(self, (entry, _) -> is_inside(entry, root))
+
+// Drop the layers `stale` takes, given the entry of each and the layer.
+drop_layers :: fn(self: ServerState, stale: fn(string, AnalysisLayer) -> bool) -> void {
+    dropped: string[]: []
+    for [entry, layer] in self.layers {
+        if stale(entry, layer) {
+            dropped.push(entry)
+        }
+    }
+    for entry in dropped {
+        self.layers.remove(entry)
+    }
+}
+
+// `forget_layers_reading` for the document `uri`.
+forget_layers_of_document :: fn(self: ServerState, uri: string) -> void {
+    path :: path_of_uri(uri) else return
+    forget_layers_reading(self, path)
+}
+
+// Whether a module of `project` other than its entry has the file `path`.
+reads_below_entry :: fn(project: LoadedProject, path: string) -> bool {
+    for [id, loaded] in project.modules {
+        if id == project.entry {
+            continue
+        }
+        if loaded.module.files.any_match((f) -> f.path == path) {
+            return true
+        }
+    }
+    return false
+}
+
+// Keep `layer` for `entry_path`, the oldest dropped past `MAX_LAYERS`.
+keep_layer :: fn(self: ServerState, entry_path: string, layer: AnalysisLayer) -> void {
+    self.layers.remove(entry_path)
+    if self.layers.len() >= MAX_LAYERS {
+        for oldest in self.layers.keys().take(1).collect() {
+            self.layers.remove(oldest)
+        }
+    }
+    self.layers[entry_path] = layer
+}
+
+// The analysis of the entry of `layer` over its dependencies.
+checked_over :: fn(layer: AnalysisLayer) -> FileCheck {
+    diags: Diagnostic[]: []
+    return file_check(layer.project, check_entry_over(layer.project, layer.base, diags), diags)
+}
+
+// `layered`, once checked against the analysis in one stage when `VADER_LSP_VERIFY`
+// is set: a difference in the diagnostics of the entry's files stops the server.
+verified :: fn(self: ServerState, entry_path: string, layered: FileCheck) -> FileCheck {
+    if get_env("VADER_LSP_VERIFY") == null {
+        return layered
+    }
+    whole :: check_with_modules(self, entry_path, [])
+    entry :: layered.project.modules[layered.project.entry] else return layered
+    files :: file_paths_of(entry)
+    expected :: listed(whole.diags, files)
+    got :: listed(layered.diags, files)
+    if got != expected {
+        panic("the layered analysis of `${entry_path}` differs from the whole one\n"
+            + "--- layered\n${got}\n--- whole\n${expected}")
+    }
+    return layered
+}
+
+// The diagnostics of `diags` in `files`, one line each, sorted.
+listed :: fn(diags: Diagnostic[], files: Set<string>) -> string {
+    lines: string[]: []
+    for d in dedup_diagnostics(diags) {
+        if d.primary.start.file in files {
+            start :: d.primary.start
+            lines.push("${d.code.id} ${start.line}:${start.column} ${d.detail}")
+        }
+    }
+    return sort(lines, compare_ascending).join("\n")
+}

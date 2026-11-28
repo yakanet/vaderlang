@@ -214,6 +214,7 @@ forget_project_analyses :: fn(self: ServerState, root: string) -> void {
     if self.usages != null && is_inside(self.usages.entry_path, root) {
         self.usages = null
     }
+    forget_layers_inside(self, root)
 }
 
 // Whether the file `path` sits inside the folder `root`.

@@ -83,6 +83,10 @@ export LoadedProject :: struct {
     uncovered:    UncoveredDecl[] = []
     /// Whether the load runs the tests of its entry.
     under_test:   bool = false
+    /// What the load knew once done, which reads the entry module again alone
+    /// (`reload_entry_module`).
+    @internal
+    state:        LoadState | null = null
 }
 
 /// Empty placeholder: used by test fixtures that construct downstream
@@ -316,9 +320,134 @@ export load_project_with_overlay :: fn(
                 .wit_interfaces = read_interfaces(ctx.module_server),
                 .uncovered = ctx.uncovered,
                 .under_test = under_test,
+                .state = ctx,
             }
         }
     }
+}
+
+/// Whether the entry module of `project` can be read again alone
+/// (`reload_entry_module`): not when a stage gives bodies after the comptime,
+/// which runs over the whole project.
+///
+/// @param project  a project `load_project_with_overlay` returned.
+export reloads_entry :: fn(project: LoadedProject) -> bool =
+    project.state != null && project.late_fns.is_empty()
+
+/// Read and collect the entry module of `project` again, from `overlay`, in place:
+/// what an editor needs after an edit of that module, which no other module of
+/// the project imports. The other modules stay as they are; the new nodes and
+/// symbols are numbered past every id the load gave, so none collides with theirs.
+///
+/// The source stages and the interceptors run on the entry again, with the
+/// decorators and interceptors every module of the load declares.
+///
+/// The reload cannot stand for a whole load, and leaves `project` as it was, when
+/// the entry's imports changed, its own or those of what a stage writes into it
+/// (a module would join or leave the load), or when the entry has functions a
+/// stage gives a body after the comptime. The caller then loads again.
+///
+/// @param project  a project `load_project_with_overlay` returned.
+/// @param overlay  filesystem path -> unsaved source text, read before the disk.
+/// @return         whether the entry was read again.
+export reload_entry_module :: fn(project: LoadedProject, overlay: Map<string, string>) -> bool {
+    ctx :: project.state else return false
+    if !reloads_entry(project) {
+        return false
+    }
+    old :: project.modules[project.entry] else return false
+    found :: ctx.index[old.module.module_name] else return false
+    diags: Diagnostic[]: []
+    before :: ctx.deferred
+    others :: before.filter((d) -> d.found.folder != project.entry).collect()
+    read_before :: ctx.overlay
+    ctx.overlay = overlay
+    ctx.diags = diags
+    ctx.deferred = []
+    ingest_module(ctx, found, read_and_parse(found.files, overlay, ctx.keep_docs))
+    read :: ctx.deferred.first()
+    if read == null || !same_imports(import_paths_of(read.sources), old.collected.import_paths) {
+        return restored(project, ctx, old, before, read_before)
+    }
+    reads :: others + [read]
+    at :: reads.len() - 1
+    bodies :: Set<string> {}
+    for stage in ctx.body_stages {
+        bodies.add(stage.describe().name)
+    }
+    run_source_stages(reads, at, ctx.source_stages, bodies, ctx.node_factory, diags)
+    if !read.late.is_empty() || !all_loaded(ctx, read.sources) {
+        return restored(project, ctx, old, before, read_before)
+    }
+    intercept_functions(reads, ctx.project_root, ctx.node_factory, diags, from = at)
+    ctx.deferred = reads
+    collected :: collect_files(
+        read.sources, read.found.folder, read.found.name, ctx.factory, ctx.index, ctx.bases,
+        diags,
+    )
+    ctx.modules[project.entry] = loaded_module(ctx, read, collected)
+    files :: file_paths_of(old)
+    kept :: project.diags.filter((d) -> !(d.primary.start.file in files)).collect()
+    kept.push_all(diags)
+    project.diags = kept
+    ctx.diags = kept
+    uncovered :: project.uncovered.filter((u) -> !(u.decl.span.start.file in files)).collect()
+    uncovered.push_all(read.uncovered)
+    project.uncovered = uncovered
+    ctx.uncovered = uncovered
+    return true
+}
+
+// Put back what a reload of the entry `old` changed in `ctx`, and say it failed.
+restored :: fn(
+    project: LoadedProject,
+    ctx: LoadState,
+    old: LoadedModule,
+    before: DeferredModule[],
+    read_before: Map<string, string>,
+) -> bool {
+    ctx.modules[project.entry] = old
+    ctx.deferred = before
+    ctx.diags = project.diags
+    ctx.overlay = read_before
+    return false
+}
+
+/// The paths of the files of `module`.
+///
+/// @param module  a module of a loaded project.
+export file_paths_of :: fn(module: LoadedModule) -> Set<string> {
+    paths :: Set<string> {}
+    for f in module.module.files {
+        paths.add(f.path)
+    }
+    return paths
+}
+
+// Whether every module `sources` import is loaded.
+all_loaded :: fn(ctx: LoadState, sources: SourceFile[]) -> bool {
+    for edge in import_paths_of(sources) {
+        found :: ctx.index[edge.path] else return false
+        if !has_module(ctx.modules, found.folder) {
+            return false
+        }
+    }
+    return true
+}
+
+// Whether two lists of import paths name the same modules.
+same_imports :: fn(a: ImportPath[], b: ImportPath[]) -> bool {
+    left :: imported_paths(a)
+    right :: imported_paths(b)
+    return left.len() == right.len() && b.all_match((edge) -> edge.path in left)
+}
+
+imported_paths :: fn(edges: ImportPath[]) -> Set<string> {
+    paths :: Set<string> {}
+    for edge in edges {
+        paths.add(edge.path)
+    }
+    return paths
 }
 
 // The target whose constants (`VADER_OS`, `VADER_ARCH`) a load under `view`

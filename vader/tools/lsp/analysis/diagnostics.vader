@@ -19,6 +19,7 @@ import "std/collections"
 import "json"
 import "std/uri"
 import "toolchain/diagnostics"
+import "vader/front/comptime"
 import "vader/front/resolver"
 import "vader/pipeline"
 import "vader/pipeline/check"
@@ -63,11 +64,38 @@ export publish_diagnostics_for_uri :: fn(
     checked :: CheckedProject { .result = cached.result, .effects = cached.effects }
     evaluated :: evaluate_checked(cached.project, checked, diags)
     if run_the_vm {
-        bake_own_values_on_host(cached.project, evaluated, diags)
+        bake_values(self, file_path, cached, evaluated, diags)
     }
     diags.push_all(lint_project(cached.project))
     link_generated_origins(diags, cached.project)
     publish(self, uri, file_path, diags)
+}
+
+// Bake the values the project of `cached` leaves to the VM, their errors into
+// `diags`. The VM lowers the project, which a layered analysis cannot serve: the
+// tables of its layer miss the entry's impls (`layers.vader`). Its values are
+// baked from an analysis in one stage then.
+bake_values :: fn(
+    self: ServerState,
+    file_path: string,
+    cached: ProjectCache,
+    evaluated: EvaluatedProject,
+    diags: Diagnostic[],
+) -> void {
+    if !cached.layered || !project_defers_a_value(cached.project, evaluated) {
+        bake_own_values_on_host(cached.project, evaluated, diags)
+        return
+    }
+    whole :: check_with_modules(self, analysis_entry(self, file_path), [])
+    seen: Diagnostic[]: []
+    seen.push_all(whole.diags)
+    checked :: CheckedProject { .result = whole.result, .effects = whole.effects }
+    whole_evaluated :: evaluate_checked(whole.project, checked, seen)
+    from :: seen.len()
+    bake_own_values_on_host(whole.project, whole_evaluated, seen)
+    for i in from..<seen.len() {
+        diags.push(seen[i])
+    }
 }
 
 /// Push an empty diagnostics array: clears any existing squiggles in
