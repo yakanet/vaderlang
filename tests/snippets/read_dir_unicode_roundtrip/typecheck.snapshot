@@ -4,8 +4,8 @@
   FnDecl         main                 :: fn() -> i32
   expr 16:13    StringLitExpr  :: string
   expr 17:13    StringLitExpr  :: string
-  expr 17:16    CallExpr       :: string
-  expr 17:16    IdentExpr      :: fn() -> string
+  expr 17:16    CallExpr       :: Path
+  expr 17:16    IdentExpr      :: fn() -> Path
   expr 17:30    IdentExpr      :: string
   expr 18:16    CallExpr       :: IOError | void
   expr 18:16    FallbackExpr   :: void
@@ -22,8 +22,8 @@
   expr 22:16    CallExpr       :: IOError | string[]
   expr 22:16    FallbackExpr   :: string[]
   expr 22:16    IdentExpr      :: fn(string) -> IOError | string[]
-  expr 22:25    CallExpr       :: string
-  expr 22:25    IdentExpr      :: fn() -> string
+  expr 22:25    CallExpr       :: Path
+  expr 22:25    IdentExpr      :: fn() -> Path
   expr 23:17    StringLitExpr  :: string
   expr 23:37    FieldExpr      :: string
   expr 23:37    IdentExpr      :: IOError
@@ -39,8 +39,8 @@
   expr 33:20    CallExpr       :: IOError | u8[]
   expr 33:20    IdentExpr      :: fn(string, i64) -> IOError | u8[]
   expr 33:36    StringLitExpr  :: string
-  expr 33:39    CallExpr       :: string
-  expr 33:39    IdentExpr      :: fn() -> string
+  expr 33:39    CallExpr       :: Path
+  expr 33:39    IdentExpr      :: fn() -> Path
   expr 33:53    IdentExpr      :: string
   expr 33:58    IdentExpr      :: i64
   expr 33:78    UnaryExpr      :: bool

@@ -403,7 +403,7 @@ test_a_file_on_its_own_is_named_from_the_working_directory :: fn() -> void {
 @test
 test_a_file_named_otherwise_replays_without_a_warning :: fn() -> void {
     project :: create_unique_dir(temp_dir(), "stage_records.") else panic("no temporary folder")
-    defer remove(project, RemoveOptions { .recursive = true })
+    defer remove(string(project), RemoveOptions { .recursive = true })
     source :: "module \"app\"\nP :: struct {}\n"
     record_echo(project, app_sources(source, join_path(project, "src/main.vader")), "x :: 1")
     generated :: replayed(project, app_sources(source, join_path(project, "src/./main.vader")))

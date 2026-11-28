@@ -135,6 +135,7 @@ static bool std_core$is_empty__string(void* l0);
 static bool std_core$is_utf8_continuation(uint8_t l0);
 static int64_t std_core$write_bool(void* l0, int64_t l1, bool l2);
 static int64_t std_core$write_string_at(void* l0, int64_t l1, vader_string_t l2);
+static vader_string_t std_path$Path$std_core$Div$div(vader_string_t l0, vader_string_t l1);
 static bool std_path$ends_with(vader_string_t l0, vader_string_t l1);
 static vader_string_t std_path$extension(vader_string_t l0);
 static vader_box_t std_path$extension_dot(vader_string_t l0);
@@ -143,7 +144,6 @@ static vader_string_t std_path$filename_on(vader_string_t l0, uint8_t l1);
 static bool std_path$is_absolute_on(vader_string_t l0, uint8_t l1);
 static bool std_path$is_anchored(vader_string_t l0, uint8_t l1);
 static bool std_path$is_ascii_letter(uint8_t l0);
-static vader_string_t std_path$join(vader_string_t l0, vader_string_t l1);
 static vader_string_t std_path$join_on(vader_string_t l0, vader_string_t l1, uint8_t l2);
 static vader_box_t std_path$last_separator(vader_string_t l0, int64_t l1);
 static vader_string_t std_path$name(vader_string_t l0);
@@ -306,15 +306,15 @@ static int32_t snippet$main(void) {
 	t0 = std_core$finish_buffer(l3, l4);
 	std_console$println__string(t0);
 	t0 = std_path$to_path(17u);
-	l0 = std_path$join(t0, 18u);
+	l0 = std_path$Path$std_core$Div$div(t0, 18u);
 	snippet$show_path(16u, l0);
 	t0 = std_path$to_path(20u);
-	l0 = std_path$join(t0, 18u);
+	l0 = std_path$Path$std_core$Div$div(t0, 18u);
 	snippet$show_path(19u, l0);
 	t0 = std_path$to_path(17u);
-	l0 = std_path$join(t0, 22u);
+	l0 = std_path$Path$std_core$Div$div(t0, 22u);
 	snippet$show_path(21u, l0);
-	l0 = std_path$join(0u, 24u);
+	l0 = std_path$Path$std_core$Div$div(0u, 24u);
 	snippet$show_path(23u, l0);
 	l3 = (void*) vader_buffer_new((size_t) INT64_C(28));
 	l4 = INT64_C(0);
@@ -755,19 +755,6 @@ static vader_string_t std_path$root(vader_string_t l0) {
 	return vader_string_byte_slice(l1, INT64_C(0), l3);
 }
 
-static vader_string_t std_path$join(vader_string_t l0, vader_string_t l1) {
-	vader_string_t l2 = 0;
-	uint8_t l3;
-	vader_string_t t0 = 0;
-	vader_string_t* gc_atom_roots[4] = { &l0, &l1, &l2, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 0u, NULL, NULL, 0u, NULL, 4u, gc_atom_roots };
-	vader_gc_top = &gc_frame;
-	l2 = l0;
-	l3 = vader_host_std_core$Runtime$current_os();
-	t0 = std_path$join_on(l2, l1, l3);
-	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
-}
-
 static bool std_path$starts_with(vader_string_t l0, vader_string_t l1) {
 	vader_string_t l2, l3;
 	int64_t l4, l5;
@@ -906,59 +893,6 @@ static int64_t std_path$root_length(vader_string_t l0, uint8_t l1) {
 		return l2;
 	}
 	return l2;
-}
-
-static vader_string_t std_path$join_on(vader_string_t l0, vader_string_t l1, uint8_t l2) {
-	bool l3;
-	int64_t l4, l5;
-	vader_string_t l6 = 0;
-	bool t0;
-	vader_string_t t1 = 0;
-	vader_string_t t3 = 0;
-	int64_t t2;
-	vader_string_t* gc_atom_roots[5] = { &l0, &l1, &l6, &t1, &t3 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 0u, NULL, NULL, 0u, NULL, 5u, gc_atom_roots };
-	vader_gc_top = &gc_frame;
-	t0 = std_core$is_empty_1(l1);
-	if (t0) {
-		t1 = std_path$without_trailing_separators(l0, l2);
-		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
-	}
-	t2 = std_path$prefix_length(l1, l2);
-	if ((t2 > INT64_C(0))) {
-		l3 = true;
-	} else {
-		l3 = std_path$is_absolute_on(l1, l2);
-	}
-	if (l3) {
-		t1 = std_path$without_trailing_separators(l1, l2);
-		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
-	}
-	t0 = std_string$starts_with(l1, 47u);
-	if (t0) {
-		l4 = std_path$prefix_length(l0, l2);
-		t1 = concat_2(vader_string_byte_slice(l0, INT64_C(0), l4), l1);
-		t3 = std_path$without_trailing_separators(t1, l2);
-		{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
-	}
-	t0 = std_string$ends_with(l0, 47u);
-	if (t0) {
-		l3 = true;
-	} else {
-		l4 = (int64_t) vader_string_byte_len(l0);
-		l5 = std_path$prefix_length(l0, l2);
-		l3 = l4 == l5;
-	}
-	if (l3) {
-		l6 = 0u;
-		t1 = concat_3(l0, l6, l1);
-		t3 = std_path$without_trailing_separators(t1, l2);
-		{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
-	}
-	l6 = 47u;
-	t1 = concat_3(l0, l6, l1);
-	t3 = std_path$without_trailing_separators(t1, l2);
-	{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 static vader_string_t std_path$normalize_on(vader_string_t l0, uint8_t l1) {
@@ -1127,23 +1061,6 @@ static int64_t std_path$prefix_length(vader_string_t l0, uint8_t l1) {
 	return t1;
 }
 
-static bool std_path$is_absolute_on(vader_string_t l0, uint8_t l1) {
-	bool l2;
-	bool t0;
-	int64_t t1;
-	t0 = std_path$is_anchored(l0, l1);
-	if (t0) {
-		if (l1 != INT32_C(0)) {
-			l2 = true;
-		} else {
-			t1 = std_path$prefix_length(l0, l1);
-			l2 = (t1 > INT64_C(0));
-		}
-		return l2;
-	}
-	return false;
-}
-
 static bool std_path$is_anchored(vader_string_t l0, uint8_t l1) {
 	int64_t l2;
 	bool l3;
@@ -1191,6 +1108,89 @@ static bool std_path$is_ascii_letter(uint8_t l0) {
 		l1 = false;
 	}
 	return l1;
+}
+
+static vader_string_t std_path$Path$std_core$Div$div(vader_string_t l0, vader_string_t l1) {
+	vader_string_t l2 = 0;
+	uint8_t l3;
+	vader_string_t t0 = 0;
+	vader_string_t* gc_atom_roots[4] = { &l0, &l1, &l2, &t0 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 0u, NULL, NULL, 0u, NULL, 4u, gc_atom_roots };
+	vader_gc_top = &gc_frame;
+	l2 = l0;
+	l3 = vader_host_std_core$Runtime$current_os();
+	t0 = std_path$join_on(l2, l1, l3);
+	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+}
+
+static vader_string_t std_path$join_on(vader_string_t l0, vader_string_t l1, uint8_t l2) {
+	bool l3;
+	int64_t l4, l5;
+	vader_string_t l6 = 0;
+	bool t0;
+	vader_string_t t1 = 0;
+	vader_string_t t3 = 0;
+	int64_t t2;
+	vader_string_t* gc_atom_roots[5] = { &l0, &l1, &l6, &t1, &t3 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 0u, NULL, NULL, 0u, NULL, 5u, gc_atom_roots };
+	vader_gc_top = &gc_frame;
+	t0 = std_core$is_empty_1(l1);
+	if (t0) {
+		t1 = std_path$without_trailing_separators(l0, l2);
+		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
+	}
+	t2 = std_path$prefix_length(l1, l2);
+	if ((t2 > INT64_C(0))) {
+		l3 = true;
+	} else {
+		l3 = std_path$is_absolute_on(l1, l2);
+	}
+	if (l3) {
+		t1 = std_path$without_trailing_separators(l1, l2);
+		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
+	}
+	t0 = std_string$starts_with(l1, 47u);
+	if (t0) {
+		l4 = std_path$prefix_length(l0, l2);
+		t1 = concat_2(vader_string_byte_slice(l0, INT64_C(0), l4), l1);
+		t3 = std_path$without_trailing_separators(t1, l2);
+		{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
+	}
+	t0 = std_string$ends_with(l0, 47u);
+	if (t0) {
+		l3 = true;
+	} else {
+		l4 = (int64_t) vader_string_byte_len(l0);
+		l5 = std_path$prefix_length(l0, l2);
+		l3 = l4 == l5;
+	}
+	if (l3) {
+		l6 = 0u;
+		t1 = concat_3(l0, l6, l1);
+		t3 = std_path$without_trailing_separators(t1, l2);
+		{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
+	}
+	l6 = 47u;
+	t1 = concat_3(l0, l6, l1);
+	t3 = std_path$without_trailing_separators(t1, l2);
+	{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
+}
+
+static bool std_path$is_absolute_on(vader_string_t l0, uint8_t l1) {
+	bool l2;
+	bool t0;
+	int64_t t1;
+	t0 = std_path$is_anchored(l0, l1);
+	if (t0) {
+		if (l1 != INT32_C(0)) {
+			l2 = true;
+		} else {
+			t1 = std_path$prefix_length(l0, l1);
+			l2 = (t1 > INT64_C(0));
+		}
+		return l2;
+	}
+	return false;
 }
 
 static bool std_string$ends_with(vader_string_t l0, vader_string_t l1) {

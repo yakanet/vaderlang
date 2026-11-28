@@ -281,7 +281,7 @@ export copy_tree :: fn(from: string, to: string) -> void | IOError {
 is_same_file :: fn(from: string, to: string) -> bool {
     source :: real_path(from)
     target :: real_path(to)
-    return source is string && target is string && source == target
+    return source !is IOError && target !is IOError && source == target
 }
 
 @target

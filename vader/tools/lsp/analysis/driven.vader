@@ -59,7 +59,7 @@ export ensure_described :: fn(self: ServerState, root: string) -> bool {
     if known.job == null && known.described_key != key {
         known.described_key = key
         started :: spawn_start([
-            current_executable_location(),
+            string(current_executable_location()),
             "info",
             "--json",
             "--no-driver-build",

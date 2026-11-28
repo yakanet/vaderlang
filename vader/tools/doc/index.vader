@@ -436,7 +436,7 @@ same_folder :: fn(a: string, b: string) -> bool {
     }
     real_a :: real_path(a)
     real_b :: real_path(b)
-    return real_a is string && real_b is string && real_a == real_b
+    return real_a is Path && real_b is Path && real_a == real_b
 }
 
 // `path` relative to the absolute folder `base` when it lies under it, absolute

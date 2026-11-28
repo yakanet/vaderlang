@@ -191,7 +191,7 @@ slashes :: fn(text: string) -> string = text.replace_all("\\", "/")
 // first: macOS reports `/private/var/...` for a `/var/...`.
 without_project :: fn(text: string, dir: string) -> string {
     real :: real_path(dir)
-    resolved :: if real is string { text.replace_all(to_posix(real), PROJECT) } else { text }
+    resolved :: if real is Path { text.replace_all(to_posix(real), PROJECT) } else { text }
     return resolved.replace_all(to_posix(dir), PROJECT)
 }
 

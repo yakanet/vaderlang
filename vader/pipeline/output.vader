@@ -268,7 +268,7 @@ export wasmtime_command :: fn(component: string) -> string[] = [
     "--dir",
     ".",
     "--dir",
-    temp_dir(),
+    string(temp_dir()),
     "-S",
     "inherit-env",
     component,

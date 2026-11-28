@@ -1252,7 +1252,7 @@ test_processor_count_platform_call_succeeds :: fn() -> void {
 // answers to `--version` does not matter.
 @test
 test_spawn_runs_a_child_in_each_task :: fn() -> void {
-    running :: current_executable_location()
+    running :string : current_executable_location()
     first :: launch(() -> spawn([running, "--version"]))
     second :: launch(() -> spawn([running, "--version"]))
     for r in join_all([first, second]) {
@@ -1267,7 +1267,7 @@ test_spawn_start_of_an_empty_argv_is_an_error :: fn() -> void {
 
 @test
 test_a_killed_child_polls_as_ended_by_a_signal :: fn() -> void {
-    child :: spawn_start([current_executable_location(), "--version"])
+    child :: spawn_start([string(current_executable_location()), "--version"])
     assert(child is ChildProcess, "the executable running the tests launches")
     if child is ChildProcess {
         child.kill()
@@ -1298,7 +1298,7 @@ last_component :: fn(path: string) -> string {
 
 @test
 test_a_child_starts_in_the_folder_its_options_name :: fn() -> void {
-    folder :: temp_dir()
+    folder :: string(temp_dir())
     printed :: spawn(working_directory_command(), SpawnOptions { .cwd = folder })
         else {
             fail(printed.msg)
@@ -1447,7 +1447,7 @@ test_write_input_of_a_child_that_reads_no_more_is_an_error :: fn() -> void {
 
 @test
 test_write_input_of_a_child_without_a_stdin_pipe_is_an_error :: fn() -> void {
-    child :: spawn_start([current_executable_location(), "--version"])
+    child :: spawn_start([string(current_executable_location()), "--version"])
     if child is ChildProcess {
         defer child.kill()
         assert(child.write_input("x".bytes()) is ProcessError, "spawn_start pipes no stdin")

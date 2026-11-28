@@ -9,8 +9,8 @@
   expr 31:11    StringLitExpr  :: string
   expr 32:18    StringLitExpr  :: string
   expr 36:13    StringLitExpr  :: string
-  expr 36:16    CallExpr       :: string
-  expr 36:16    IdentExpr      :: fn() -> string
+  expr 36:16    CallExpr       :: Path
+  expr 36:16    IdentExpr      :: fn() -> Path
   expr 372:60   StructLitExpr  :: RemoveOptions
   expr 37:14    CallExpr       :: IOError | void
   expr 37:14    FallbackExpr   :: void
@@ -43,8 +43,8 @@
   expr 51:16    CallExpr       :: CPointer | null
   expr 51:16    IdentExpr      :: fn(string, string) -> CPointer | null
   expr 51:24    StringLitExpr  :: string
-  expr 51:27    CallExpr       :: string
-  expr 51:27    IdentExpr      :: fn() -> string
+  expr 51:27    CallExpr       :: Path
+  expr 51:27    IdentExpr      :: fn() -> Path
   expr 51:68    StringLitExpr  :: string
   expr 52:11    IdentExpr      :: CPointer | null
   expr 52:5     MatchExpr      :: i32 | void

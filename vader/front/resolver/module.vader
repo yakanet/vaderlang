@@ -240,7 +240,7 @@ export dir_of :: fn(path: string) -> string { return string(path.to_path().paren
 /// @param path  a `/`-separated path; an absolute one is kept as it is, a
 ///              leading `./` dropped.
 export absolute_path :: fn(path: string) -> string =
-    string(current_working_directory().to_path().join(trim_prefix(path, "./")))
+    current_working_directory() / trim_prefix(path, "./")
 
 /// `path` absolute and normalized, `\` read as `/`: one spelling for a file,
 /// whatever the loader or the command line wrote.
@@ -291,7 +291,7 @@ export sidecar_root :: fn(subdir: string, marker: string) -> string | null {
     if home != null {
         return home
     }
-    candidate :: join_path(current_executable_location().dir_of(), subdir)
+    candidate :: join_path(current_executable_location().parent(), subdir)
     if exists(join_path(candidate, marker)) {
         return candidate
     }
@@ -383,7 +383,7 @@ test_normalized_path_reads_backslashes_as_slashes_on_windows :: fn() -> void {
 
 @test
 test_a_path_from_the_root_takes_the_working_drive :: fn() -> void {
-    cwd :: current_working_directory()
+    cwd :: string(current_working_directory())
     drive :: if current_os() == .Windows { cwd.byte_slice(0, 2) } else { "" }
     assert_eq(absolute_path("/x"), "${drive}/x")
 }

@@ -264,9 +264,9 @@ exists :: fn(path: string) -> bool = stat_of(path) != null
 // when the host names none, and normalized lexically, its links left as they
 // are.
 @target(.Wasi)
-real_path :: fn(path: string) -> string | IOError {
+real_path :: fn(path: string) -> Path | IOError {
     reached :: stat_at(path, true) else return reached
-    return string(current_working_directory().to_path().join(path).normalize())
+    return (current_working_directory() / path).normalize()
 }
 
 @target(.Wasi)

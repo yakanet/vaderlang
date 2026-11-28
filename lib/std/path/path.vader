@@ -75,7 +75,7 @@ export to_path :: fn(s: string) -> Path {
     return Path(without_trailing_separators(s, current_os()))
 }
 
-/// The empty path (`""`). Useful as an identity for `join` / as a default.
+/// The empty path (`""`). Useful as an identity for `/` and as a default.
 export EMPTY_PATH :: Path("")
 
 // ---- accessors ------------------------------------------------------------
@@ -268,19 +268,6 @@ is_ascii_letter :: fn(b: u8) -> bool = (b >= 'a' && b <= 'z') || (b >= 'A' && b 
 
 // ---- combinators ----------------------------------------------------------
 
-/// `other` appended to `self`, one `/` between them. An absolute `other`
-/// replaces `self` (Java `Path.resolve`). On Windows, an `other` from the root
-/// (`/x`) keeps the drive of `self`, and one with a drive alone (`D:x`)
-/// replaces it.
-/// @param self   the base path.
-/// @param other  the segment to append (may itself contain separators).
-/// @return       a fresh `Path`.
-/// @example
-///   "a".to_path().join("b/c")    // "a/b/c"
-///   "a".to_path().join("/etc")   // "/etc" on POSIX
-export join :: fn(self: Path, other: string) -> Path =
-    Path(join_on(string(self), other, current_os()))
-
 join_on :: fn(base: string, other: string, os: Os) -> string {
     if other.is_empty() {
         return without_trailing_separators(base, os)
@@ -299,10 +286,18 @@ join_on :: fn(base: string, other: string, os: Os) -> string {
     return without_trailing_separators(base + separator + other, os)
 }
 
-// `path / "child"`: operator sugar for `join`. The `/` mirrors the path
-// separator and reads naturally when building child paths.
+// `path / "child"`: the `/` mirrors the separator it writes.
 Path implements Div<string> {
-    div :: fn(self, other: string) -> Path = self.join(other)
+    /// `other` appended to `self`, one `/` between them. An absolute `other`
+    /// replaces `self` (Java `Path.resolve`). On Windows, an `other` from the root
+    /// (`/x`) keeps the drive of `self`, and one with a drive alone (`D:x`)
+    /// replaces it.
+    ///
+    /// @param other  the segment to append, which may itself hold separators.
+    /// @example
+    ///   "a".to_path() / "b/c"    // "a/b/c"
+    ///   "a".to_path() / "/etc"   // "/etc" on POSIX
+    div :: fn(self, other: string) -> Path = Path(join_on(string(self), other, current_os()))
 }
 
 // ---- predicates -----------------------------------------------------------
@@ -568,9 +563,9 @@ test_to_posix_on_each_os :: fn() -> void {
 }
 
 @test test_join :: fn() -> void {
-    assert_eq(string("a".to_path().join("b")), "a/b")
-    assert_eq(string("a/".to_path().join("b")), "a/b")
-    assert_eq(string(EMPTY_PATH.join("b")), "b")
+    assert_eq(string("a".to_path() / "b"), "a/b")
+    assert_eq(string("a/".to_path() / "b"), "a/b")
+    assert_eq(string(EMPTY_PATH / "b"), "b")
 }
 
 @test test_starts_ends_with :: fn() -> void {

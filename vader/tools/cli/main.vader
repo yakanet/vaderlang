@@ -108,7 +108,7 @@ action_file :: fn(parsed: ParsedArgs) -> Path =
 action_input :: fn(parsed: ParsedArgs) -> Path {
     given :: action_file(parsed)
     if given == "" {
-        return Path(current_working_directory())
+        return current_working_directory()
     }
     return given
 }

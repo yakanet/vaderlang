@@ -28,5 +28,5 @@
   expr 19:30    StringLitExpr  :: string
   expr 229:62   IdentExpr      :: i64
   expr 9:13     StringLitExpr  :: string
-  expr 9:16     CallExpr       :: string
-  expr 9:16     IdentExpr      :: fn() -> string
+  expr 9:16     CallExpr       :: Path
+  expr 9:16     IdentExpr      :: fn() -> Path

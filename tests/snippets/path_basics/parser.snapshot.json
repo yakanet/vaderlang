@@ -690,43 +690,34 @@
                   {
                     "name": null,
                     "value": {
-                      "kind": "CallExpr",
-                      "callee": {
-                        "kind": "FieldExpr",
-                        "target": {
-                          "kind": "CallExpr",
-                          "callee": {
-                            "kind": "FieldExpr",
-                            "target": {
-                              "kind": "StringLitExpr",
-                              "parts": [
-                                {
-                                  "kind": "text",
-                                  "value": "/etc"
-                                }
-                              ]
-                            },
-                            "field": "to_path"
-                          },
-                          "args": []
-                        },
-                        "field": "join"
-                      },
-                      "args": [
-                        {
-                          "name": null,
-                          "value": {
+                      "kind": "BinaryExpr",
+                      "op": "div",
+                      "left": {
+                        "kind": "CallExpr",
+                        "callee": {
+                          "kind": "FieldExpr",
+                          "target": {
                             "kind": "StringLitExpr",
                             "parts": [
                               {
                                 "kind": "text",
-                                "value": "hosts"
+                                "value": "/etc"
                               }
                             ]
                           },
-                          "spread": false
-                        }
-                      ]
+                          "field": "to_path"
+                        },
+                        "args": []
+                      },
+                      "right": {
+                        "kind": "StringLitExpr",
+                        "parts": [
+                          {
+                            "kind": "text",
+                            "value": "hosts"
+                          }
+                        ]
+                      }
                     },
                     "spread": false
                   }
@@ -758,43 +749,34 @@
                   {
                     "name": null,
                     "value": {
-                      "kind": "CallExpr",
-                      "callee": {
-                        "kind": "FieldExpr",
-                        "target": {
-                          "kind": "CallExpr",
-                          "callee": {
-                            "kind": "FieldExpr",
-                            "target": {
-                              "kind": "StringLitExpr",
-                              "parts": [
-                                {
-                                  "kind": "text",
-                                  "value": "/etc/"
-                                }
-                              ]
-                            },
-                            "field": "to_path"
-                          },
-                          "args": []
-                        },
-                        "field": "join"
-                      },
-                      "args": [
-                        {
-                          "name": null,
-                          "value": {
+                      "kind": "BinaryExpr",
+                      "op": "div",
+                      "left": {
+                        "kind": "CallExpr",
+                        "callee": {
+                          "kind": "FieldExpr",
+                          "target": {
                             "kind": "StringLitExpr",
                             "parts": [
                               {
                                 "kind": "text",
-                                "value": "hosts"
+                                "value": "/etc/"
                               }
                             ]
                           },
-                          "spread": false
-                        }
-                      ]
+                          "field": "to_path"
+                        },
+                        "args": []
+                      },
+                      "right": {
+                        "kind": "StringLitExpr",
+                        "parts": [
+                          {
+                            "kind": "text",
+                            "value": "hosts"
+                          }
+                        ]
+                      }
                     },
                     "spread": false
                   }
@@ -826,43 +808,34 @@
                   {
                     "name": null,
                     "value": {
-                      "kind": "CallExpr",
-                      "callee": {
-                        "kind": "FieldExpr",
-                        "target": {
-                          "kind": "CallExpr",
-                          "callee": {
-                            "kind": "FieldExpr",
-                            "target": {
-                              "kind": "StringLitExpr",
-                              "parts": [
-                                {
-                                  "kind": "text",
-                                  "value": "/etc"
-                                }
-                              ]
-                            },
-                            "field": "to_path"
-                          },
-                          "args": []
-                        },
-                        "field": "join"
-                      },
-                      "args": [
-                        {
-                          "name": null,
-                          "value": {
+                      "kind": "BinaryExpr",
+                      "op": "div",
+                      "left": {
+                        "kind": "CallExpr",
+                        "callee": {
+                          "kind": "FieldExpr",
+                          "target": {
                             "kind": "StringLitExpr",
                             "parts": [
                               {
                                 "kind": "text",
-                                "value": "/var/log"
+                                "value": "/etc"
                               }
                             ]
                           },
-                          "spread": false
-                        }
-                      ]
+                          "field": "to_path"
+                        },
+                        "args": []
+                      },
+                      "right": {
+                        "kind": "StringLitExpr",
+                        "parts": [
+                          {
+                            "kind": "text",
+                            "value": "/var/log"
+                          }
+                        ]
+                      }
                     },
                     "spread": false
                   }
@@ -894,30 +867,21 @@
                   {
                     "name": null,
                     "value": {
-                      "kind": "CallExpr",
-                      "callee": {
-                        "kind": "FieldExpr",
-                        "target": {
-                          "kind": "IdentExpr",
-                          "name": "EMPTY_PATH"
-                        },
-                        "field": "join"
+                      "kind": "BinaryExpr",
+                      "op": "div",
+                      "left": {
+                        "kind": "IdentExpr",
+                        "name": "EMPTY_PATH"
                       },
-                      "args": [
-                        {
-                          "name": null,
-                          "value": {
-                            "kind": "StringLitExpr",
-                            "parts": [
-                              {
-                                "kind": "text",
-                                "value": "foo"
-                              }
-                            ]
-                          },
-                          "spread": false
-                        }
-                      ]
+                      "right": {
+                        "kind": "StringLitExpr",
+                        "parts": [
+                          {
+                            "kind": "text",
+                            "value": "foo"
+                          }
+                        ]
+                      }
                     },
                     "spread": false
                   }

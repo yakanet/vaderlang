@@ -100,7 +100,7 @@ cmd_doctor :: fn(args: string[]) -> i32 {
 // The executable location is asked once, so the report cannot contradict itself:
 // it is both what the probes used and what the "looked under ..." messages name.
 collect_checks :: fn(cc: string) -> Check[] {
-    exe_dir :: current_executable_location().dir_of()
+    exe_dir :: current_executable_location().parent()
     // `$VADER_HOME` as set, and what it resolves to: asked once, because two
     // checks report on it and a report that contradicts itself about which probe
     // answered is worse than no report.

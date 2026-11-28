@@ -3,8 +3,8 @@
 ## tests/snippets/ufcs_on_an_imported_fn
   FnDecl         main                 :: fn() -> i32
   expr 14:13    StringLitExpr  :: string
-  expr 14:16    CallExpr       :: string
-  expr 14:16    IdentExpr      :: fn() -> string
+  expr 14:16    CallExpr       :: Path
+  expr 14:16    IdentExpr      :: fn() -> Path
   expr 15:14    CallExpr       :: IOError | void
   expr 15:14    FallbackExpr   :: void
   expr 15:14    IdentExpr      :: fn(string, string | u8[]) -> IOError | void

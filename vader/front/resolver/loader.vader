@@ -1059,7 +1059,7 @@ plain_root :: fn(dir: string, origin: ModuleOrigin) = IncludePath {
 export generated_root_for :: fn(project_root: string | null) -> string {
     anchor :: match project_root {
         is string -> project_root
-        is null   -> current_working_directory()
+        is null   -> string(current_working_directory())
     }
     candidate :: join_path(anchor, GENERATED_ROOT_DIR)
     if !is_dir(candidate) {

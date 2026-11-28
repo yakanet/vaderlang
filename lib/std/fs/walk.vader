@@ -115,8 +115,8 @@ push_entries :: fn(
 ) -> void {
     for listed_entry in sort(listed, by_name_descending) {
         pending.push(WalkEntry {
-            .path = string(dir.to_path().join(listed_entry.name)),
-            .relative = string(relative.to_path().join(listed_entry.name)),
+            .path = string(dir.to_path() / listed_entry.name),
+            .relative = string(relative.to_path() / listed_entry.name),
             .name = listed_entry.name,
             .kind = listed_entry.kind,
             .depth = depth,

@@ -138,7 +138,13 @@ impl 16 std_core$Div
 impl 29 std_core$Display
 impl 45 std_core$IndexSet
 impl 6 std_core$ByteAccess
+impl 20 std_core$Display
+impl 21 std_core$Display
 impl 22 std_core$Error
+impl 23 std_core$Display
+impl 24 std_core$Display
+impl 25 std_core$Display
+impl 26 std_core$Display
 impl 40 std_core$Index
 impl 40 std_core$IndexSet
 impl 40 std_core$Contains

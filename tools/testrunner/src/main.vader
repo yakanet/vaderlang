@@ -83,8 +83,8 @@ FLAGS: FlagSpec[]: [
 // checkout belongs to its project (its `vader.json`), and a case compiles files
 // that belong to none.
 scratch_root :: fn() -> string {
-    checkout :: current_working_directory().hash().to_hex()
-    return temp_dir().to_path().join("vader-testrunner-${checkout}")
+    checkout :: string(current_working_directory()).hash().to_hex()
+    return temp_dir() / "vader-testrunner-${checkout}"
 }
 
 // The folders the binary is built from.
@@ -227,7 +227,7 @@ runs_vader :: fn(case: Case) -> bool =
 
 // The argv of a worker: this binary, as a worker.
 worker_command :: fn(update: bool) -> string[] {
-    command :: [current_executable_location(), "--worker"]
+    command :: [string(current_executable_location()), "--worker"]
     if update {
         command.push("--update")
     }

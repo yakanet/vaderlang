@@ -592,7 +592,7 @@ absolute :: fn(path: string, os: Os) -> string {
     if kept {
         return path
     }
-    return string(current_working_directory().to_path().join(path))
+    return current_working_directory() / path
 }
 
 // `path` starting with `/`: a Windows drive path takes one before its letter,

@@ -86,39 +86,35 @@
   expr 26:5     CallExpr       :: void
   expr 26:5     IdentExpr      :: fn(T) -> void
   expr 28:15    StringLitExpr  :: string
-  expr 28:23    CallExpr       :: Path
+  expr 28:23    BinaryExpr     :: Path
   expr 28:23    CallExpr       :: Path
   expr 28:23    FieldExpr      :: fn() -> Path
-  expr 28:23    FieldExpr      :: fn(string) -> Path
   expr 28:23    StringLitExpr  :: string
-  expr 28:45    StringLitExpr  :: string
+  expr 28:42    StringLitExpr  :: string
   expr 28:5     CallExpr       :: void
   expr 28:5     IdentExpr      :: fn(string, Path) -> void
   expr 29:15    StringLitExpr  :: string
-  expr 29:32    CallExpr       :: Path
+  expr 29:32    BinaryExpr     :: Path
   expr 29:32    CallExpr       :: Path
   expr 29:32    FieldExpr      :: fn() -> Path
-  expr 29:32    FieldExpr      :: fn(string) -> Path
   expr 29:32    StringLitExpr  :: string
   expr 29:5     CallExpr       :: void
   expr 29:5     IdentExpr      :: fn(string, Path) -> void
-  expr 29:55    StringLitExpr  :: string
+  expr 29:52    StringLitExpr  :: string
   expr 30:15    StringLitExpr  :: string
-  expr 30:32    CallExpr       :: Path
+  expr 30:32    BinaryExpr     :: Path
   expr 30:32    CallExpr       :: Path
   expr 30:32    FieldExpr      :: fn() -> Path
-  expr 30:32    FieldExpr      :: fn(string) -> Path
   expr 30:32    StringLitExpr  :: string
   expr 30:5     CallExpr       :: void
   expr 30:5     IdentExpr      :: fn(string, Path) -> void
-  expr 30:54    StringLitExpr  :: string
+  expr 30:51    StringLitExpr  :: string
   expr 31:15    StringLitExpr  :: string
-  expr 31:34    CallExpr       :: Path
-  expr 31:34    FieldExpr      :: fn(string) -> Path
+  expr 31:34    BinaryExpr     :: Path
   expr 31:34    IdentExpr      :: Path
+  expr 31:47    StringLitExpr  :: string
   expr 31:5     CallExpr       :: void
   expr 31:5     IdentExpr      :: fn(string, Path) -> void
-  expr 31:50    StringLitExpr  :: string
   expr 33:13    StringLitExpr  :: string
   expr 33:39    CallExpr       :: Path
   expr 33:39    CallExpr       :: bool

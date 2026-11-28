@@ -195,13 +195,13 @@ UNIQUE_DIR_ATTEMPTS :: 64
 /// @example
 ///   # import "std/env"
 ///   work :: create_unique_dir(temp_dir(), "build.")   // ".../build.9f3a61c20b5d7e44"
-export create_unique_dir :: fn(parent: string, prefix: string) -> string | IOError {
+export create_unique_dir :: fn(parent: string, prefix: string) -> Path | IOError {
     made :: create_dir(parent) else return made
     seed :: u64(i64(monotonic()))
     for attempt in 0..<UNIQUE_DIR_ATTEMPTS {
         path :: "${parent}/${prefix}${scrambled(seed +% u64(attempt)).to_hex()}"
         if mkdir_new(path) {
-            return path
+            return path.to_path()
         }
         if !exists(path) {
             return IOError { .msg = "cannot create directory" }
@@ -320,20 +320,20 @@ FILETIME_UNIX_EPOCH_TICKS: i64: 116_444_736_000_000_000
 /// @error       `IOError` when `path` cannot be resolved: `NotFound` when it
 ///              does not exist.
 @target
-export real_path :: fn(path: string) -> string | IOError = NO_FILESYSTEM
+export real_path :: fn(path: string) -> Path | IOError = NO_FILESYSTEM
 
 @target(.Linux, .Darwin)
-real_path :: fn(path: string) -> string | IOError {
+real_path :: fn(path: string) -> Path | IOError {
     // `PATH_MAX` is 1024 on Darwin and 4096 on Linux.
     resolved: u8[]: [0] * 4096
     if sys_realpath(path, resolved) == null {
         return last_io_error("cannot resolve path")
     }
-    return up_to_nul(resolved)
+    return up_to_nul(resolved).to_path()
 }
 
 @target(.Windows)
-real_path :: fn(path: string) -> string | IOError {
+real_path :: fn(path: string) -> Path | IOError {
     // A handle that asks for no access, only to name the file.
     h :: create_file_w(to_wide(path), 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
                        null, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, null)
@@ -349,7 +349,7 @@ real_path :: fn(path: string) -> string | IOError {
     if n == 0 {
         return last_io_error("cannot resolve path")
     }
-    return to_posix(from_wide(buf, i32(n)))
+    return to_posix(from_wide(buf, i32(n))).to_path()
 }
 
 /// List the immediate entries of `path` in the order the system gives them,
@@ -475,7 +475,7 @@ test_create_unique_dir_gives_a_new_directory_each_time :: fn() -> void {
     }
     assert(first != second, "two names")
     assert(is_dir(first) && is_dir(second), "two directories")
-    assert(first.starts_with("${parent}/work."), first)
+    assert(string(first).starts_with("${parent}/work."), first)
     _ :: remove(parent, RemoveOptions { .recursive = true, .force = true })
 }
 
@@ -534,7 +534,7 @@ test_mkdir_new_refuses_a_name_that_exists :: fn() -> void {
 
 @test test_real_path_resolves_a_directory :: fn() -> void {
     dir :: real_path(temp_dir())
-    assert(dir is string && is_dir(dir), "the temp dir resolves to a directory")
+    assert(dir is Path && is_dir(dir), "the temp dir resolves to a directory")
 }
 
 @test test_real_path_of_a_missing_path :: fn() -> void {

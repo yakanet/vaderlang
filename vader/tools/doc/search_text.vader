@@ -139,7 +139,7 @@ place :: fn(ctx: TextCtx, e: IndexEntry, file: string, line: i32, column: i32) -
 
 // The file `file` of the data as the text names it.
 named_from_here :: fn(ctx: TextCtx, file: string) -> string {
-    whole :: string(ctx.base.to_path().join(file))
+    whole :: string(ctx.base.to_path() / file)
     return display_path(resolved(whole), ctx.here)
 }
 

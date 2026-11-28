@@ -3,8 +3,8 @@
 ## tests/snippets/unicode_path_roundtrip
   FnDecl         main                 :: fn() -> i32
   expr 13:13    StringLitExpr  :: string
-  expr 13:16    CallExpr       :: string
-  expr 13:16    IdentExpr      :: fn() -> string
+  expr 13:16    CallExpr       :: Path
+  expr 13:16    IdentExpr      :: fn() -> Path
   expr 14:16    CallExpr       :: IOError | void
   expr 14:16    FallbackExpr   :: void
   expr 14:16    IdentExpr      :: fn(string, string | u8[]) -> IOError | void

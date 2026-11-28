@@ -74,13 +74,13 @@ export build_ffi_adapters :: fn(
             .message = "cannot be written under `${adapters.to_native()}`: ${dir.message()}",
         }
     }
-    library :: dir.join_path(file)
-    built :: dir.join_path(BUILT_MARK)
+    library :: string(dir / file)
+    built :: string(dir / BUILT_MARK)
     // Kept out of the fingerprint: these flags refuse a library but never change
     // one, so the toolchain probe their spelling needs runs only when one compiles.
     argv :: flags + header_check_flags(cc_flavour(cc))
     for k in 0..<units.units.len() {
-        source :: dir.join_path("${units.names[k]}.c")
+        source :: string(dir / "${units.names[k]}.c")
         written :: write_file(source, units.units[k]) else {
             discard(dir)
             return AdapterBuildError { .message = "cannot be written to `${source.to_native()}`: ${written.message()}" }
@@ -180,7 +180,7 @@ fingerprint :: fn(units: AdapterUnits, flags: string[], links: string[], rt: str
         parts.push(units.names[k])
         parts.push(units.units[k])
     }
-    stamped: string[]: [current_executable_location()]
+    stamped: string[]: [string(current_executable_location())]
     stamped.push_all(links.filter((link) -> !link.starts_with("-")).collect())
     dirs: string[]: [rt, quote_dir]
     dirs.push_all(include_dirs(flags))

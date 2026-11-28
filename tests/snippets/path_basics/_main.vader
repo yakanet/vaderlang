@@ -25,10 +25,10 @@ main :: fn() -> i32 {
     println("empty is empty=${EMPTY_PATH == EMPTY_PATH}")
     println("p is empty=${p == EMPTY_PATH}")
 
-    show_path("join", "/etc".to_path().join("hosts"))
-    show_path("join with sep", "/etc/".to_path().join("hosts"))
-    show_path("join absolute", "/etc".to_path().join("/var/log"))
-    show_path("join empty base", EMPTY_PATH.join("foo"))
+    show_path("join", "/etc".to_path() / "hosts")
+    show_path("join with sep", "/etc/".to_path() / "hosts")
+    show_path("join absolute", "/etc".to_path() / "/var/log")
+    show_path("join empty base", EMPTY_PATH / "foo")
 
     println("a/b/c starts_with a/b: ${"a/b/c".to_path().starts_with("a/b".to_path())}")
     println("a/bc starts_with a/b: ${"a/bc".to_path().starts_with("a/b".to_path())}")
