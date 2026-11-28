@@ -26,8 +26,8 @@ export type_intern_key :: fn(t: Type) -> string = match t {
     // of two modules share. `reserve_struct` keys identically, so a referenced
     // struct dedupes with its reserved definition instead of minting an orphan
     // `ref`.
-    is StructType -> "Struct#${symbol_key(t.symbol)}<${argument_keys(t.args)}>"
-    is TraitType  -> "Trait#${symbol_key(t.symbol)}<${argument_keys(t.args)}>"
+    is StructType -> "Struct#${t.symbol.symbol_key()}<${t.args.argument_keys()}>"
+    is TraitType  -> "Trait#${t.symbol.symbol_key()}<${t.args.argument_keys()}>"
     // Enums lower to their `repr` primitive: share the bare primitive's slot.
     is EnumType      -> t.repr.name
     // Distinct (newtype) shares its backing primitive's slot, exactly like an
@@ -35,22 +35,22 @@ export type_intern_key :: fn(t: Type) -> string = match t {
     // backing's zero-cost representation end to end.
     is DistinctType   -> type_intern_key(t.backing)
     // A range rides its representation the same way.
-    is RangeType      -> storage_integer(t).name
-    is ArrayType      -> "Array<${type_intern_key(t.element)}>"
+    is RangeType      -> t.storage_integer().name
+    is ArrayType      -> "Array<${t.element.type_intern_key()}>"
     // A variant keys by the tag it is boxed under: an enum or a scalar distinct by
     // its declaration, so `Duration | null` and `i64 | null` are two rows.
-    is UnionType      -> "Union<${argument_keys(t.variants)}>"
-    is TupleType      -> "Tuple<${type_key_join(t.elements, "|")}>"
-    is FnType         -> "Fn(${type_key_join(t.params, ",")})->${type_intern_key(t.return_type)}"
-    is TypeParamType  -> display_type(t)
+    is UnionType      -> "Union<${t.variants.argument_keys()}>"
+    is TupleType      -> "Tuple<${t.elements.type_key_join("|")}>"
+    is FnType         -> "Fn(${t.params.type_key_join(",")})->${t.return_type.type_intern_key()}"
+    is TypeParamType  -> t.display_type()
     is InferVar       -> leaked_infer_var(t)
-    is TypeMetaType   -> display_type(t)
-    is SelfType       -> display_type(t)
-    is UnresolvedType -> display_type(t)
-    is FreeIntType    -> display_type(t)
-    is FreeCharType   -> display_type(t)
-    is FreeFloatType  -> display_type(t)
-    is NeverType      -> display_type(t)
+    is TypeMetaType   -> t.display_type()
+    is SelfType       -> t.display_type()
+    is UnresolvedType -> t.display_type()
+    is FreeIntType    -> t.display_type()
+    is FreeCharType   -> t.display_type()
+    is FreeFloatType  -> t.display_type()
+    is NeverType      -> t.display_type()
     is AnyType        -> "Any"
 }
 
