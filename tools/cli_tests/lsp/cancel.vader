@@ -1,0 +1,38 @@
+// tools/cli_tests/lsp/cancel: a request the client cancels before the server
+// reaches it is answered `RequestCancelled` and not computed, and the requests
+// around it are answered as usual.
+
+module "tools/cli_tests/lsp"
+
+import "json"
+import "std/iter"
+import "tools/cli_tests/cli"
+import "tools/cli_tests/rpc"
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_a_request_cancelled_in_its_burst_is_answered_cancelled :: fn() -> void {
+    dir :: scratch_dir("lsp_cancel")
+    source :: "module \"demo\"\n\nANSWER :: 42\n"
+    write_files(dir, [["a.vader", source]])
+    uri :: file_uri("${dir}/a.vader")
+    hover :: ask("textDocument/hover", 2, 0)
+    sent :: [
+        initialize(1, dir),
+        INITIALIZED,
+        did_open(uri, source),
+        query_request(5, uri, hover),
+        notification("$/cancelRequest", """{"id":5}"""),
+        query_request(6, uri, hover),
+        SHUTDOWN,
+        EXIT,
+    ]
+    answered :: exchange(server_args(), sent)
+    cancelled :: answered.filter((m: JsonValue) -> answers(m, 5)).collect()
+    assert_eq(cancelled.len(), 1)
+    assert_eq(int_at(cancelled[0], ["error", "code"]), -32800)
+    assert("ANSWER" in stringify(result_of(answered, 6)), "the next hover is computed")
+}

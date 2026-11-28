@@ -92,6 +92,11 @@ export encode_method_not_found :: fn(id: JsonValue, method: string) -> string {
     return encode_error(id, -32601, "Method not found: ${method}")
 }
 
+/// The answer to a request the client cancelled before the server reached it:
+/// `RequestCancelled`, code -32800 per the LSP spec.
+export encode_request_cancelled :: fn(id: JsonValue) -> string =
+    encode_error(id, -32800, "request cancelled")
+
 /// Encode a server-pushed notification : `{ jsonrpc, method, params }`,
 /// no `id`. Used for `window/logMessage`, `textDocument/publishDiagnostics`,
 /// etc.: anything the server emits unprompted.

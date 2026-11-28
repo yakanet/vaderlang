@@ -21,6 +21,7 @@ module "vader/tools/lsp"
 // exclusion until the seed knows overloads across wildcard imports. The argv
 // parse itself happens in `main_entry.vader` and in the CLI, not here.
 import "cli" { parse as _ }
+import "std/collections"
 import "std/console"
 import "json"
 P :: import "vader/tools/lsp/protocol"
@@ -73,17 +74,19 @@ export run_server :: fn(library_root: string) -> i32 {
         // itself, wait for one only so long, then look whether it answered.
         if !A.is_describing_any(state) || P.poll_pending(DESCRIBE_POLL_MS) {
             // The message, then the rest of its burst : every frame already
-            // queued is processed now. A run of `didChange` notifications (one
+            // queued is read, then processed. A run of `didChange` notifications (one
             // per keystroke) collapses into repeated dirty marks rather than one
-            // typecheck each.
-            for {
-                rc :: read_and_process(state, shutdown_received)
+            // typecheck each, and a request the burst cancels is not computed.
+            burst :: read_burst()
+            cancelled :: cancelled_requests(burst.messages)
+            for msg in burst.messages {
+                rc :: answer(state, msg, cancelled, shutdown_received)
                 if rc == .Exit         { return 0 }
                 if rc == .ExitAbnormal { return 1 }
                 if rc == .ShutdownRequested { shutdown_received = true }
-                if !P.poll_pending(0) {
-                    break
-                }
+            }
+            if burst.broken {
+                return 1
             }
         }
         A.poll_descriptions(state)
@@ -110,35 +113,72 @@ DESCRIBE_POLL_MS :: 100
 // burst of edits coalesces into a single typecheck once typing pauses.
 DEBOUNCE_MS :: 200
 
-// Read one frame (blocking) and process it. Transport errors (incl. EOF) map to
-// `ExitAbnormal` so the caller tears down. Shared by the blocking first read and
-// the non-blocking burst drain.
-read_and_process :: fn(state: A.ServerState, shutdown_received: bool) -> DispatchResult {
-    frame :: P.read_frame()
-    match frame {
-        is P.TransportError -> {
+// The messages of a burst: the first one waited for, then every one already
+// queued, each parsed.
+Burst :: struct {
+    messages: JsonValue[]
+    /// The input failed or ended: the server stops once the messages are
+    /// processed.
+    broken:   bool
+}
+
+// Read a burst: one frame (blocking), then every frame already queued.
+read_burst :: fn() -> Burst {
+    messages: JsonValue[]: []
+    for {
+        frame :: P.read_frame() else {
             eprintln("lsp: transport error, exiting")
-            return .ExitAbnormal
+            return Burst { .messages = messages, .broken = true }
         }
-        is string -> { return process_frame(state, frame, shutdown_received) }
+        message :: parsed_message(frame)
+        if message != null {
+            messages.push(message)
+        }
+        if !P.poll_pending(0) {
+            return Burst { .messages = messages, .broken = false }
+        }
     }
 }
 
-// Parse a frame body and dispatch it. JSON-RPC frames are always top-level
-// objects ; non-object payloads are protocol violations, dropped with a warning.
-process_frame :: fn(state: A.ServerState, body: string, shutdown_received: bool) -> DispatchResult {
+// Parse a frame body. JSON-RPC frames are always top-level objects ; non-object
+// payloads are protocol violations, dropped with a warning.
+parsed_message :: fn(body: string) -> JsonValue | null {
     msg :: parse(body)
     match msg {
-        is JsonObject -> { return dispatch(state, msg, shutdown_received) }
+        is JsonObject -> { return msg }
         is JsonError -> {
             eprintln("lsp: malformed JSON, dropping frame")
-            return .Continue
+            return null
         }
         is JsonString | JsonNumber | JsonBool | JsonNull | JsonArray -> {
             eprintln("lsp: top-level non-object payload, dropping")
-            return .Continue
+            return null
         }
     }
+}
+
+// The ids, as JSON text, of the requests a `$/cancelRequest` of `messages` names.
+cancelled_requests :: fn(messages: JsonValue[]) -> Set<string> {
+    out :: Set<string> {}
+    for msg in messages {
+        if P.method_name(msg) == "$/cancelRequest" {
+            out.add(stringify(P.get_field(P.params_value(msg), "id")))
+        }
+    }
+    return out
+}
+
+// Dispatch `msg`, unless it is a request the burst cancelled: that one is
+// answered `RequestCancelled` and not computed.
+answer :: fn(
+    state: A.ServerState, msg: JsonValue, cancelled: Set<string>, shutdown_received: bool,
+) -> DispatchResult {
+    id :: P.request_id(msg)
+    if P.method_name(msg) != "" && !P.is_json_null(id) && stringify(id) in cancelled {
+        P.write_frame(P.encode_request_cancelled(id))
+        return .Continue
+    }
+    return dispatch(state, msg, shutdown_received)
 }
 
 DispatchResult :: enum(u8) {
