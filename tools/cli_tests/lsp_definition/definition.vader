@@ -342,3 +342,54 @@ test_definition_into_a_sibling_file_reads_its_unsaved_text :: fn() -> void {
     )
     assert_eq(int_at(results[0], ["range", "start", "line"]), 6)
 }
+
+// Two overloads of one name: the index alone knows them by that name, the call
+// knows which one it runs.
+OVERLOADS_SOURCE :: r"""
+    module "lsptest"
+
+    /// Of a text.
+    digits :: fn(s: string) -> i32 = digits(s.bytes())
+
+    /// Of its bytes.
+    digits :: fn(b: u8[]) -> i32 = i32(b.len())
+    """
+
+// The call in the body of the `string` overload passes a `u8[]`: it runs the
+// overload below it, the one the click and the hover must name.
+@test
+test_definition_and_hover_on_an_overloaded_call_name_the_overload_it_runs :: fn() -> void {
+    call :: position_of(OVERLOADS_SOURCE, "digits(s.bytes", 2)
+    results :: drive(
+        "definition_overload",
+        OVERLOADS_SOURCE,
+        [ask_at("textDocument/definition", call), ask_at("textDocument/hover", call)],
+    )
+    assert_eq(range_at(results[0], ["range"]), "6:0-6:6")
+    hover :: string_at(results[1], ["contents", "value"]) else ""
+    assert("Of its bytes." in hover, hover)
+}
+
+// The overloads live in a sibling file of the module: the resolver knows them by
+// name only, the call knows which one it runs.
+@test
+test_definition_on_a_call_reaches_the_overload_a_sibling_file_declares :: fn() -> void {
+    source :: "module \"t\"\n\ncount :: fn(s: string) -> i32 = digits(s.bytes())\n"
+    sibling: [string, string][]: [
+        [
+            "digits.vader",
+            "module \"t\"\n\ndigits :: fn(s: string) -> i32 = 0\n\ndigits :: fn(b: u8[]) -> i32 = 1\n",
+        ],
+    ]
+    results :: drive(
+        "definition_sibling_overload",
+        source,
+        [ask_at("textDocument/definition", position_of(source, "digits(", 2))],
+        Project { .files = sibling },
+    )
+    assert(
+        (string_member(results[0], "uri") else "").ends_with("digits.vader"),
+        stringify(results[0]),
+    )
+    assert_eq(int_at(results[0], ["range", "start", "line"]), 4)
+}

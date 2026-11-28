@@ -51,45 +51,9 @@ export handle_definition :: fn(state: ServerState, params: JsonValue) -> JsonVal
                 origin :: idx.span_at(line, character)
                 return def_response(state, origin, uri, loop_target, loop_target, idx.line_index)
             }
-            // BEFORE the local index, and that ordering is the point: a
-            // same-file `b.cond` matches the first `cond` entry the document
-            // has, which is another struct's. The type lookup declines unless
-            // the cursor really follows a dot, so ordinary names are untouched.
-            after_dot :: cursor_follows_a_dot(idx, line, character)
-            by_type :: member_by_type(state, uri, idx, line, character)
-            if by_type != null {
-                origin_m :: idx.span_at(line, character)
-                return def_response(state, origin_m, by_type.uri, by_type.target.name_span, by_type.target.full_span, idx.line_index)
-            }
-            field :: decorator_field_at(state, uri, idx, line, character)
-            if field != null {
-                return def_response(
-                    state,
-                    idx.span_at(line, character),
-                    field.uri,
-                    field.target.name_span,
-                    field.target.full_span,
-                    idx.line_index,
-                )
-            }
-            entry :: idx.find_at(line, character)
-            match entry {
-                is DeclEntry  -> {
-                    origin :: idx.span_at(line, character)
-                    return def_response(state, origin, uri, entry.name_span, entry.full_span, idx.line_index)
-                }
-                is null -> {
-                    nm :: idx.name_at(line, character)
-                    origin :: idx.span_at(line, character)
-                    // By name: imports, siblings, wildcards, and finally any
-                    // member of that name. The typed lookup above already
-                    // declined: the receiver has no declaring symbol (an array,
-                    // a string), so its methods live on a built-in trait with no
-                    // type to key on.
-                    ext :: resolve(state, idx, nm, after_dot) else return JsonNull {}
-                    return def_response(state, origin, ext.uri, ext.target.name_span, ext.target.full_span, idx.line_index)
-                }
-            }
+            hit :: resolve_hit_at(state, uri, idx, line, character) else return JsonNull {}
+            origin :: idx.span_at(line, character)
+            return def_response(state, origin, hit.uri, hit.target.name_span, hit.target.full_span, idx.line_index)
         }
     }
 }
@@ -222,10 +186,36 @@ declaring_struct :: fn(typed: TypedProgram, sym: Symbol, name: string) -> Symbol
     return field.owner.symbol
 }
 
-// The fn typecheck chose for the member access `e`, a free fn, or the member of
-// the impl its arguments picked among several (`v.mul(2.0)`), as an entry of the
-// file that declares it ; null when it chose none, or when that declaration has
-// no source file to index (a generated impl).
+// The fn the call under the cursor runs, read off the typecheck: by name, the index
+// answers the first overload, and the resolver the first module that exports one.
+// Taken for a call only, and not for the one fn of the name the document declares,
+// which the index names alone. During an edit burst the typed project is the
+// previous text, as for `member_by_type`.
+chosen_overload :: fn(
+    state: ServerState, uri: string, index: DocIndex, line: i32, character: i32,
+) -> ExternalHit | null {
+    // The tokens first: the typed project costs a check of it.
+    name_span :: index.span_at(line, character) else return null
+    if !names_a_call(index.source, name_span) || follows_a_dot(index.source, name_span.start.offset) {
+        return null
+    }
+    if index.top_level_fn_count(index.name_at(line, character)) == 1 {
+        return null
+    }
+    file_path :: path_of_uri(uri) else return null
+    cursor :: typed_cursor(state, file_path, line, character) else return null
+    return chosen_member(state, cursor.typed, expr_under(cursor), cursor.decls, [cursor.line, cursor.column])
+}
+
+// Whether the name at `name_span` is called: an opening parenthesis follows it.
+names_a_call :: fn(source: string, name_span: Span) -> bool =
+    name_span.end.offset < source.byte_len() && source.byte_at(name_span.end.offset) == '('
+
+// The fn typecheck chose for the callee `e`: the fn a direct call runs, a free fn
+// a member access reaches, or the member of the impl its arguments picked among
+// several (`v.mul(2.0)`), as an entry of the file that declares it ; null when it
+// chose none, or when that declaration has no source file to index (a generated
+// impl).
 chosen_member :: fn(
     state: ServerState,
     typed: TypedProgram,
@@ -233,7 +223,7 @@ chosen_member :: fn(
     decls: AST.Decl[],
     cursor: [i32, i32],
 ) -> ExternalHit | null {
-    if e !is AST.FieldExpr {
+    if e !is AST.FieldExpr | AST.IdentExpr {
         return null
     }
     decl :: member_decl(typed, e, decls, cursor) else return null
@@ -255,13 +245,14 @@ chosen_member :: fn(
     }
 }
 
-// The declaration the typecheck chose for the member access `e` : a free fn by UFCS,
-// an impl member, both keyed by `e` itself and so answered for a method value too ;
-// else, when `e` is the callee of the call around the cursor, the declaration the
-// call recorded, which a member named through its trait has (`Intrinsic.byte_at`,
-// `Sized.len(b)`). That call is looked for last: it takes a walk of the file.
+// The declaration the typecheck chose for the callee `e` : the overload a direct
+// call picked, a free fn by UFCS, an impl member, all keyed by `e` itself and so
+// answered for a method value too ; else, when `e` is the callee of the call
+// around the cursor, the declaration the call recorded, which a member named
+// through its trait has (`Intrinsic.byte_at`, `Sized.len(b)`). That call is looked
+// for last: it takes a walk of the file.
 member_decl :: fn(
-    typed: TypedProgram, e: AST.FieldExpr, decls: AST.Decl[], cursor: [i32, i32],
+    typed: TypedProgram, e: AST.FieldExpr | AST.IdentExpr, decls: AST.Decl[], cursor: [i32, i32],
 ) -> AST.FnDecl | null {
     free :: chosen_decl(typed, e.id)
     if free != null {

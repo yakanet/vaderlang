@@ -670,6 +670,24 @@ export find_toplevel :: fn(idx: DocIndex, name: string) -> DeclEntry | null {
     return null
 }
 
+/// How many top-level fns of the document are named `name`, counted up to 2: one
+/// is the fn a call of the name runs, two or more are overloads it picks among.
+///
+/// @param idx   the document's index.
+/// @param name  the name of the fn.
+export top_level_fn_count :: fn(idx: DocIndex, name: string) -> i32 {
+    count: i32 = 0
+    for d in idx.decls {
+        if d.kind == .Fn && d.scope_span is null && d.name == name {
+            count += 1
+            if count == 2 {
+                break
+            }
+        }
+    }
+    return count
+}
+
 /// Like `find_toplevel`, but only an `export`ed decl matches. Used to resolve a
 /// name brought into scope by a bare `import "p"` wildcard, which exposes only
 /// `p`'s public surface, so goto-def / hover never lands on a private decl.

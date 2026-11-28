@@ -88,13 +88,15 @@ export handle_hover :: fn(state: ServerState, params: JsonValue) -> JsonValue {
 
 // Resolve the cursor position to a decl and the file declaring it : a local /
 // top-level one via the document index, or an imported one via the cross-file
-// resolver. Returns null when the cursor isn't on a resolvable name.
+// resolver. Returns null when the cursor isn't on a resolvable name. Goto-def
+// asks this too: a tooltip that documents another declaration than the jump is
+// confidently wrong.
 resolve_hit_at :: fn(state: ServerState, uri: string, idx: DocIndex, line: i32, character: i32) -> ExternalHit | null {
-    // The SAME member lookup goto-def uses, and in the same order. Without it
-    // the two disagreed on one token: Ctrl+click on `ctx.string_array_tag`
-    // landed on the field while the tooltip described the FUNCTION of that
-    // name. A tooltip that documents a different declaration than the jump is
-    // worse than no tooltip: it is confidently wrong.
+    // The typed lookups come BEFORE the document index, and that ordering is the
+    // point: a same-file `b.cond` matches the first `cond` entry the document
+    // has, which is another struct's, and an overloaded call the first overload.
+    // Each declines cheaply unless its shape is there (a dot, an argument name,
+    // a call), so ordinary names are untouched.
     by_type :: member_by_type(state, uri, idx, line, character)
     if by_type != null {
         return by_type
@@ -102,6 +104,10 @@ resolve_hit_at :: fn(state: ServerState, uri: string, idx: DocIndex, line: i32, 
     field :: decorator_field_at(state, uri, idx, line, character)
     if field != null {
         return field
+    }
+    overload :: chosen_overload(state, uri, idx, line, character)
+    if overload != null {
+        return overload
     }
     found :: idx.find_at(line, character)
     if found != null {
