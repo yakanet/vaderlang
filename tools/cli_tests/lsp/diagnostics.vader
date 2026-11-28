@@ -2,7 +2,8 @@
 // is given, unasked: the lints of dead code, a private declaration (W0007) and
 // an export nothing reaches (W0012), scoped to the document and faded, an error
 // in a test, what the evaluation at compile time reports (the values left to
-// the VM while the document matches the disk), and each diagnostic once.
+// the VM while the document matches the disk), each diagnostic once, and the
+// places a diagnostic leads to, as related information on its own document.
 
 module "tools/cli_tests/lsp"
 
@@ -182,4 +183,27 @@ test_the_server_publishes_each_diagnostic_once_as_the_command_prints_it :: fn() 
     assert(keys.len() > 0, "diagnostics")
     unique :: keys.filter((key) -> keys.filter((other) -> other == key).count() == 1).count()
     assert_eq(unique, keys.len())
+}
+
+@test
+test_a_duplicate_leads_to_the_first_declaration_from_its_own_document_only :: fn() -> void {
+    dir :: scratch_dir("lsp_diagnostics_related")
+    write_files(dir, [
+        ["a.vader", "module \"demo\"\n\nLIMIT :: 3\n"],
+        ["b.vader", "module \"demo\"\n\nLIMIT :: 4\n"],
+    ])
+    client :: start_client(dir)
+    first :: file_uri("${dir}/a.vader")
+    second :: file_uri("${dir}/b.vader")
+    client.send(did_open(first, "module \"demo\"\n\nLIMIT :: 3\n"))
+    assert_eq(codes(errors(diagnostics_of(client, first))), "")
+    client.send(did_open(second, "module \"demo\"\n\nLIMIT :: 4\n"))
+    duplicates :: coded(diagnostics_of(client, second), "R2026")
+    assert_eq(duplicates.len(), 1)
+    related :: array_at(duplicates[0], ["relatedInformation"])
+    assert_eq(related.len(), 1)
+    assert_eq(string_at(related[0], ["location", "uri"]) else "", first)
+    assert_eq(int_at(related[0], ["location", "range", "start", "line"]), 2)
+    assert_eq(string_member(related[0], "message") else "", "`LIMIT` is first declared here")
+    close_client(client)
 }

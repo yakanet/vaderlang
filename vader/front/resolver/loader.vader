@@ -1263,13 +1263,12 @@ merge_collected :: fn(dst: CollectedModule, src: CollectedModule, diags: Diagnos
                 is Span -> s
                 is null -> zero_span("")
             }
-            diags.push(
-                resolver_error(
-                    .DuplicateNonFnDeclInModule,
-                    span,
-                    "`${name}` already declared in a sibling file of this module",
-                ),
+            duplicate :: resolver_error(
+                .DuplicateNonFnDeclInModule,
+                span,
+                "`${name}` already declared in a sibling file of this module",
             )
+            diags.push(leading_to(duplicate, existing, "`${name}` is first declared here"))
         }
     }
     for [name, bucket] in src.fn_overloads {

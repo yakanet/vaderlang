@@ -1,1 +1,2 @@
 [9:1] error[T3053] function defined more than once with the same signature in a module: `foo` is already defined with the same signature in this module
+    [tests/diag_corpus/typecheck/t3053_duplicate_fn_definition/_main.vader:8:1] `foo` is first defined here

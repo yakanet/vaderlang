@@ -1,6 +1,8 @@
 [10:1] warning[W0007] declaration is never used in its module: `LIMIT` is never used
 [11:1] error[R2004] duplicate top-level symbol in module: `LIMIT` already declared in this module
+    [tests/diag_corpus/resolver/r2004_fn_collides_type_const/_main.vader:10:1] `LIMIT` is first declared here
 [11:1] warning[W0007] declaration is never used in its module: `LIMIT` is never used
 [7:1] warning[W0007] declaration is never used in its module: `Shape` is never used
 [8:1] error[R2004] duplicate top-level symbol in module: `Shape` already declared in this module
+    [tests/diag_corpus/resolver/r2004_fn_collides_type_const/_main.vader:7:1] `Shape` is first declared here
 [8:1] warning[W0007] declaration is never used in its module: `Shape` is never used

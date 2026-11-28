@@ -1,1 +1,2 @@
 [8:23] error[R2011] duplicate import binding: `Tidy`
+    [tests/diag_corpus/resolver/r2011_binding_takes_a_sibling_declaration_name/other.vader:3:1] `Tidy` is declared here

@@ -1,1 +1,2 @@
 [7:24] error[T3053] function defined more than once with the same signature in a module: `double` has the same signature as a function of this module
+    [tests/diag_corpus/typecheck/t3053_import_matches_a_sibling_fn/other.vader:3:1] `double` is defined here

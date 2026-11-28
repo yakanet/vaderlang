@@ -1,1 +1,2 @@
 [7:23] error[R2011] duplicate import binding: `p`
+    [tests/diag_corpus/resolver/r2011_duplicate_import_binding/_main.vader:6:24] `p` is first imported here

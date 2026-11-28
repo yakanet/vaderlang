@@ -1,1 +1,2 @@
 [6:1] error[R2004] duplicate top-level symbol in module: `foo` already declared in this module
+    [tests/diag_corpus/resolver/r2004_duplicate_top_level/_main.vader:5:1] `foo` is first declared here

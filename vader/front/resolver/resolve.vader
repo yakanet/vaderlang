@@ -333,7 +333,8 @@ binding_clashes :: fn(collected: CollectedModule, imports: FileImports) -> Diagn
         declared :: collected.symbols[name] else continue
         span :: binding.defined_at else continue
         if declared.kind != .Fn {
-            out.push(resolver_error(.DuplicateImportBinding, span, "`${name}`"))
+            clash :: resolver_error(.DuplicateImportBinding, span, "`${name}`")
+            out.push(leading_to(clash, declared, "`${name}` is declared here"))
         }
     }
     return out

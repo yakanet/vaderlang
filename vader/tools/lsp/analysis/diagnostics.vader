@@ -18,6 +18,7 @@
 module "vader/tools/lsp/analysis"
 
 import "std/collections"
+import "std/iter"
 import "json"
 import "std/uri"
 import "toolchain/diagnostics"
@@ -142,6 +143,11 @@ publish :: fn(self: ServerState, uri: string, file_path: string, diags: Diagnost
             shown.push(d)
             continue
         }
+        // Another file's diagnostic leads here only from code the compiler wrote:
+        // what else it relates to is shown with it, where it is.
+        if !is_generated_file(d.primary.start.file) {
+            continue
+        }
         for r in d.related {
             if r.span.start.file == analysed {
                 shown.push(shown_at_origin(d, r))
@@ -151,7 +157,7 @@ publish :: fn(self: ServerState, uri: string, file_path: string, diags: Diagnost
     }
     items: JsonValue[]: []
     for d in dedup_diagnostics(shown) {
-        items.push(encode_diagnostic(d, li))
+        items.push(encode_diagnostic(self, d, li))
     }
     send_diagnostics(uri, items)
 }
@@ -178,13 +184,25 @@ send_diagnostics :: fn(uri: string, items: JsonValue[]) -> void {
 
 // ---- encoding ------------------------------------------------------------
 
-encode_diagnostic :: fn(d: Diagnostic, li: LineIndex) -> JsonValue {
+// `{ location, message }`: an LSP `DiagnosticRelatedInformation`.
+related_json :: fn(self: ServerState, r: Related) -> JsonValue {
+    obj :: Map<string, JsonValue> {}
+    obj["location"] = self.span_location_json(r.span)
+    obj["message"]  = JsonString(r.message)
+    return JsonObject { .entries = obj }
+}
+
+encode_diagnostic :: fn(self: ServerState, d: Diagnostic, li: LineIndex) -> JsonValue {
     obj :: Map<string, JsonValue> {}
     obj["range"]    = range_json(span_to_range_json(d.primary, li))
     obj["severity"] = JsonNumber(f64(lsp_severity(d.severity)))
     obj["code"]     = JsonString(d.code.id)
     obj["source"]   = JsonString("vader")
     obj["message"]  = JsonString(format_message(d))
+    if !d.related.is_empty() {
+        related :: d.related.map((r) -> related_json(self, r)).collect()
+        obj["relatedInformation"] = JsonArray { .items = related }
+    }
     // LSP DiagnosticTag : fades dead code / strikes through deprecated refs so
     // the editor renders them softly instead of as a harsh warning squiggle.
     tag :: lsp_diag_tag(d.code.id)

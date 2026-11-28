@@ -1,1 +1,2 @@
 [3:1] error[R2026] duplicate non-fn declaration across files of the same module: `Point` already declared in a sibling file of this module
+    [tests/diag_corpus/resolver/r2026_struct_declared_in_two_files/_main.vader:5:1] `Point` is first declared here

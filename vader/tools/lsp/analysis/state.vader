@@ -11,6 +11,7 @@ import "std/collections"
 import "std/string"
 import "std/uri"
 import "toolchain/project"
+import "toolchain/span"
 import "vader/pipeline"
 import "vader/pipeline/check"
 import "vader/front/resolver"
@@ -434,6 +435,14 @@ export opened_path :: fn(self: ServerState, file: string) -> string =
 /// @param file  the file a span names.
 export uri_of :: fn(self: ServerState, file: string) -> string =
     self.opened_path(file).to_uri().to_string()
+
+/// `{ uri, range }`: the LSP `Location` of `span`, the range counted in the file
+/// it names.
+export span_location_json :: fn(self: ServerState, span: Span) -> JsonValue {
+    file :: span.start.file
+    range :: span_to_range_json(span, self.line_index_for_path(file))
+    return location_json(self.uri_of(file), range)
+}
 
 // The file a load for the document `path` starts at: for a copy of code the
 // compiler wrote, a file of the module the code joins, whose load writes it

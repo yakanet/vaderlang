@@ -65,10 +65,7 @@ export handle_implementation :: fn(state: ServerState, params: JsonValue) -> Jso
                 if sel == 0 {
                     continue
                 }
-                out.push(
-                    location_json(state.uri_of(d.name_span.start.file),
-                    d.name_span.span_to_range_json(state.line_index_for_path(d.name_span.start.file)))
-                )
+                out.push(state.span_location_json(d.name_span))
             }
         }
     }

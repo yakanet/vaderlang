@@ -6,6 +6,7 @@
 [main.vader:21:1] warning[W0007] declaration is never used in its module: `overlapping` is never used
 [main.vader:25:1] error[R2039] duplicate bare `@target` declaration: `overlapping` is already declared at main.vader:21
 [main.vader:25:1] error[T3053] function defined more than once with the same signature in a module: `overlapping` is already defined with the same signature in this module
+    [main.vader:21:1] `overlapping` is first defined here
 [main.vader:25:1] warning[W0007] declaration is never used in its module: `overlapping` is never used
 
 # Baked

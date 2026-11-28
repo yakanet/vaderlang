@@ -232,25 +232,26 @@ check_module_fn_redefinitions :: fn(
     }
     // Signature keys of the module's fns, by name, where there is something to
     // check : >=2 decls (a possible in-module redefinition) or a same-named import.
-    module_keys :: Map<string, Map<string, bool>> {}
+    // Each key maps to the name of the first fn that has it.
+    module_keys :: Map<string, Map<string, Span>> {}
     for [name, group] in by_name {
         if group.len() < 2 && !(name in imported_names) {
             continue
         }
-        seen :: Map<string, bool> {}
+        seen :: Map<string, Span> {}
         for fd in group {
             key :: fn_signature_key(fd, tp) else continue
             // A matching canonical signature key is a redefinition, not an overload.
-            if seen[key] != null {
-                diags.push(
-                    typecheck_error(
-                        .DuplicateFnDefinition,
-                        fd.span,
-                        "`${name}` is already defined with the same signature in this module",
-                    ),
+            first :: seen[key]
+            if first != null {
+                redefined :: typecheck_error(
+                    .DuplicateFnDefinition,
+                    fd.span,
+                    "`${name}` is already defined with the same signature in this module",
                 )
+                diags.push(first_defined_at(redefined, first, "`${name}` is first defined here"))
             } else {
-                seen[key] = true
+                seen[key] = fd.name_span
             }
         }
         module_keys[name] = seen
@@ -258,17 +259,19 @@ check_module_fn_redefinitions :: fn(
     // Reported on the import : it belongs to one file, the fn to the module.
     for sig in imported {
         keys :: module_keys[sig.local] else continue
-        if keys[sig.key] != null {
-            diags.push(
-                typecheck_error(
-                    .DuplicateFnDefinition,
-                    sig.span,
-                    "`${sig.local}` has the same signature as a function of this module",
-                ),
-            )
-        }
+        defined :: keys[sig.key] else continue
+        clash :: typecheck_error(
+            .DuplicateFnDefinition,
+            sig.span,
+            "`${sig.local}` has the same signature as a function of this module",
+        )
+        diags.push(first_defined_at(clash, defined, "`${sig.local}` is defined here"))
     }
 }
+
+// `d`, leading to `at`, as `message` says.
+first_defined_at :: fn(d: Diagnostic, at: Span, message: string) -> Diagnostic =
+    Diagnostic { ...d, .related = [Related { .span = at, .message = message }] }
 
 // An explicitly-imported free fn of a module : the local name its import binds,
 // the signature key of its target, and where the import is written.
