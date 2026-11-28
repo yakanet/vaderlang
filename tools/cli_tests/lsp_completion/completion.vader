@@ -105,6 +105,24 @@ test_completion_lists_in_scope_names_and_keywords :: fn() -> void {
     assert_eq(int_at(item_named(list, "double"), ["kind"]), 3)
 }
 
+// The literal of a struct in scope is offered with a placeholder per field, and a
+// keyword with the skeleton it opens.
+@test
+test_completion_offers_a_struct_literal_and_keyword_skeletons_as_snippets :: fn() -> void {
+    results :: drive(
+        "snippets",
+        COMPLETION_SOURCE,
+        [complete_at(Spot { .line = 17, .character = 4 })],
+    )
+    list :: results[0]
+    literal :: item_named(list, "Point {}")
+    assert_eq(string_member(literal, "insertText") else "", "Point { .x = \${1:x}, .y = \${2:y} }")
+    assert_eq(int_at(literal, ["insertTextFormat"]), 2)
+    assert_eq(string_member(literal, "filterText") else "", "Point")
+    skeleton :: string_member(item_named(list, "test"), "insertText") else ""
+    assert(skeleton.starts_with("@test\n"), skeleton)
+}
+
 // A module-declared entry with two unannotated locals: completion shows their
 // inferred type as detail, resolved through the typed project.
 LOCAL_TYPE_SOURCE :: r"""

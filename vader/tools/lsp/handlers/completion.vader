@@ -120,6 +120,7 @@ export handle_completion :: fn(state: ServerState, params: JsonValue) -> JsonVal
             // the paths, so their exports are enumerated here.
             append_wildcard_completions(state, file_path, idx, seen, items)
 
+            items.push_all(keyword_snippet_items(seen))
             for kw in KEYWORDS {
                 if seen[kw] != null { continue }
                 seen[kw] = true
@@ -129,6 +130,9 @@ export handle_completion :: fn(state: ServerState, params: JsonValue) -> JsonVal
             // not by the lexer keyword table, so it is not in `KEYWORDS`.
             if seen["module"] == null {
                 items.push(ranked(completion_item("module", .Keyword, ""), .Keyword))
+            }
+            if file_path != null {
+                items.push_all(struct_literal_items(typed_project_for(state, file_path), idx))
             }
 
             // What a library exports and the document does not import, filtered by
@@ -218,6 +222,23 @@ wildcard_symbols :: fn(cached: ProjectCache, idx: DocIndex) -> [string, Symbol][
             if Rs.wildcard_exposes(sym, dropped) {
                 out.push([path, sym])
             }
+        }
+    }
+    return out
+}
+
+// The symbols `keep` accepts among those the module of `idx` declares and those
+// its wildcard imports bring into scope.
+symbols_in_scope :: fn(cached: ProjectCache, idx: DocIndex, keep: fn(Symbol) -> bool) -> Symbol[] {
+    out: Symbol[]: []
+    for [_, sym] in cached.result.typed.resolved.declarations {
+        if keep(sym) {
+            out.push(sym)
+        }
+    }
+    for [_, sym] in wildcard_symbols(cached, idx) {
+        if keep(sym) {
+            out.push(sym)
         }
     }
     return out
@@ -588,6 +609,7 @@ CompletionItemKind :: enum(i32) {
     Enum      = 13,
     Keyword   = 14,
     Constant  = 21,
+    Snippet   = 15,
     Struct    = 22,
     // LSP §3.17 EnumMember. Distinct from `Enum`: one is the type, the other
     // is a value of it.

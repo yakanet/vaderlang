@@ -1,0 +1,107 @@
+// vader/tools/lsp/handlers/snippet_completion: the completions that write a
+// skeleton rather than a name: a declaration or a statement a keyword opens, and
+// the literal of a struct in scope with a placeholder per field it must write.
+//
+// Each is a snippet (`insertTextFormat = 2`): the client puts the cursor on the
+// first placeholder and tabs through the others. A tab in a body stands for one
+// level of indentation, which the client writes as its settings say, relative to
+// the line it inserts at.
+
+module "vader/tools/lsp/handlers"
+
+import "json"
+import "std/collections"
+import "std/iter"
+import "std/string"
+import "vader/core/symbol"
+import "vader/front/typecheck"
+import "vader/tools/lsp/analysis"
+
+// The skeletons a keyword opens: label, detail, body.
+KEYWORD_SNIPPETS: [string, string, string][]: [
+    ["fn", "function declaration", "\${1:name} :: fn(\${2}) -> \${3:void} {\n\t\$0\n}"],
+    ["test", "test function", "@test\ntest_\${1:subject} :: fn() -> void {\n\t\$0\n}"],
+    ["struct", "struct declaration", "\${1:Name} :: struct {\n\t\$0\n}"],
+    ["enum", "enum declaration", "\${1:Name} :: enum {\n\t\$0\n}"],
+    ["for", "for loop", "for \${1:item} in \${2:items} {\n\t\$0\n}"],
+    ["if", "if statement", "if \${1:condition} {\n\t\$0\n}"],
+    ["match", "match expression", "match \${1:value} {\n\t\${2:pattern} -> \$0\n}"],
+]
+
+// The literal of a struct holds its fields on one line up to this many, one per
+// line past it.
+INLINE_FIELDS: i64: 2
+
+/// The skeletons the keywords open, ranked with the keywords: each takes the
+/// place of its keyword, whose label it marks in `seen`.
+///
+/// @param seen  the labels already offered.
+export keyword_snippet_items :: fn(seen: Map<string, bool>) -> JsonValue[] {
+    items: JsonValue[]: []
+    for [label, detail, body] in KEYWORD_SNIPPETS {
+        if seen[label] != null {
+            continue
+        }
+        seen[label] = true
+        items.push(ranked(snippet_item(label, detail, body), .Keyword))
+    }
+    return items
+}
+
+/// The literal of each struct the document `idx` declares or imports by a
+/// wildcard, a placeholder for each field with no default.
+///
+/// @param cached  the typed project of the document.
+/// @param idx     the index of the document.
+export struct_literal_items :: fn(cached: ProjectCache, idx: DocIndex) -> JsonValue[] {
+    typed :: cached.result.typed
+    items: JsonValue[]: []
+    for sym in symbols_in_scope(cached, idx, (s) -> s.kind == .Struct && !s.is_decorator) {
+        fields :: typed.struct_fields[sym.id] else continue
+        required :: fields.values().filter((f) -> f.decl.default == null).map((f) -> f.decl.name).collect()
+        item :: snippet_item("${sym.name} {}", "struct literal", literal_body(sym.name, required))
+        item.entries["filterText"] = JsonString(sym.name)
+        items.push(ranked(item, .Declaration))
+    }
+    return items
+}
+
+// The snippet of a literal of `name` writing `fields`: on one line up to
+// `INLINE_FIELDS` of them, one per line with a trailing comma past it.
+literal_body :: fn(name: string, fields: string[]) -> string {
+    if fields.is_empty() {
+        return "${name} {}"
+    }
+    written :: (0..<fields.len()).map((i) -> ".${fields[i]} = ${placeholder(i + 1, fields[i])}").collect()
+    if fields.len() <= INLINE_FIELDS {
+        return "${name} { ${written.join(", ")} }"
+    }
+    return "${name} {\n\t${written.join(",\n\t")},\n}"
+}
+
+// The tab stop `n` of a snippet, `name` written there until the user types.
+placeholder :: fn(n: i64, name: string) -> string = "\${${n}:${name}}"
+
+// A completion item that inserts the snippet `body`.
+snippet_item :: fn(label: string, detail: string, body: string) -> JsonObject {
+    item :: completion_item(label, .Snippet, detail)
+    item.entries["insertText"] = JsonString(body)
+    item.entries["insertTextFormat"] = JsonNumber(2.0)
+    return item
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_a_struct_literal_holds_two_fields_inline_and_more_one_per_line :: fn() -> void {
+    assert_eq(literal_body("Span", ["start", "end"]), "Span { .start = \${1:start}, .end = \${2:end} }")
+    three :: literal_body("Token", ["kind", "text", "span"])
+    assert_eq(three, "Token {\n\t.kind = \${1:kind},\n\t.text = \${2:text},\n\t.span = \${3:span},\n}")
+}
+
+@test
+test_a_struct_with_every_field_defaulted_completes_to_an_empty_literal :: fn() -> void {
+    assert_eq(literal_body("StringBuilder", []), "StringBuilder {}")
+}

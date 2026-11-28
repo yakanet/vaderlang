@@ -67,16 +67,7 @@ decorators_in_scope :: fn(cached: ProjectCache, idx: DocIndex, alias: string | n
         return exported.filter((sym: Symbol) -> sym.is_decorator && sym.visibility == .Public).collect()
     }
     out: Symbol[]: cached.result.typed.compiler_decorator_symbols.values().collect()
-    for [_, sym] in cached.result.typed.resolved.declarations {
-        if sym.is_decorator {
-            out.push(sym)
-        }
-    }
-    for [_, sym] in wildcard_symbols(cached, idx) {
-        if sym.is_decorator {
-            out.push(sym)
-        }
-    }
+    out.push_all(symbols_in_scope(cached, idx, (sym) -> sym.is_decorator))
     return out
 }
 
@@ -102,7 +93,7 @@ decorator_item :: fn(typed: TypedProgram, sym: Symbol, slot: DecoratorSlot) -> J
     item :: completion_item(sym.name, .Struct, "decorator")
     required :: declaration.fields.filter((f) -> f.default == null).collect()
     if required.len() > 0 {
-        placeholders :: (0..<required.len()).map((i) -> "\${${i + 1}:${required[i].name}}").collect()
+        placeholders :: (0..<required.len()).map((i) -> placeholder(i + 1, required[i].name)).collect()
         item.entries["insertText"] = JsonString("${sym.name}(${placeholders.join(", ")})")
         item.entries["insertTextFormat"] = JsonNumber(2.0)
     }
