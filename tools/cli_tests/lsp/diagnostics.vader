@@ -1,8 +1,8 @@
 // tools/cli_tests/lsp/diagnostics: what the server publishes for a document it
 // is given, unasked: the lints of dead code, a private declaration (W0007) and
 // an export nothing reaches (W0012), scoped to the document and faded, an error
-// in a test, what the evaluation at compile time reports, and each diagnostic
-// once.
+// in a test, what the evaluation at compile time reports (the values left to
+// the VM while the document matches the disk), and each diagnostic once.
 
 module "tools/cli_tests/lsp"
 
@@ -125,6 +125,30 @@ test_the_server_publishes_a_division_by_zero_and_a_cycle_at_compile_time :: fn()
         export B: i32: @comptime A + 1
         """
     assert_eq(comptime_codes(diagnostics_for("comptime", source)), "C4005 C4009")
+}
+
+@test
+test_the_server_publishes_a_value_the_vm_fails_on_while_the_document_matches_the_disk :: fn() -> void {
+    // Indexing a string takes the VM: the tree-walk leaves `oob()` to it.
+    source :: """
+        module "snippet"
+        oob :: fn() -> char = "abc"[10]
+        export BAD: char: @comptime oob()
+        """
+    dir :: scratch_dir("lsp_diagnostics_vm_value")
+    file :: "${dir}/lint-me.vader"
+    assert_succeeds(write_file(file, source))
+    uri :: file_uri(file)
+    client :: start_client(dir)
+    client.send(did_open(uri, source))
+    assert_eq(comptime_codes(diagnostics_of(client, uri)), "C4002")
+    edited :: mark(client)
+    client.send(did_change(uri, 2, "${source}\n"))
+    assert_eq(comptime_codes(diagnostics_of(client, uri, edited)), "")
+    saved :: mark(client)
+    client.send(did_save(uri))
+    assert_eq(comptime_codes(diagnostics_of(client, uri, saved)), "C4002")
+    close_client(client)
 }
 
 @test

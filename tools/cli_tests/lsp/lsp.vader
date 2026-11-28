@@ -56,6 +56,26 @@ export did_open :: fn(uri: string, text: string) -> string {
     return notification("textDocument/didOpen", """{"textDocument":${document}}""")
 }
 
+/// The notification that replaces the text of the document `uri`.
+///
+/// @param uri      the URI of the document.
+/// @param version  its version after the change.
+/// @param text     what it holds in the editor now.
+export did_change :: fn(uri: string, version: i64, text: string) -> string {
+    document :: """{"uri":${quoted(uri)},"version":${version}}"""
+    changes :: """[{"text":${quoted(text)}}]"""
+    return notification(
+        "textDocument/didChange",
+        """{"textDocument":${document},"contentChanges":${changes}}""",
+    )
+}
+
+/// The notification that the document `uri` was saved.
+///
+/// @param uri  the URI of the document.
+export did_save :: fn(uri: string) -> string =
+    notification("textDocument/didSave", """{"textDocument":{"uri":${quoted(uri)}}}""")
+
 // Whether `message` publishes the diagnostics of the document `uri`.
 publishes_for :: fn(message: JsonValue, uri: string) -> bool =
     string_member(message, "method") == "textDocument/publishDiagnostics"

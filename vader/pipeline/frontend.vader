@@ -99,13 +99,6 @@ export prepare_evaluated_project_with :: fn(
     // program with front-end errors never reaches codegen, so nothing to bake.
     evaluated :: evaluate_checked(loaded, checked, comptime_diags)
     Prof.prof_end(.Comptime)
-    // Only bake when the project is error-free: front end AND comptime. The
-    // VM-backed baking stages the WHOLE project to bytecode ; on a front-end-
-    // errored program that ICEs on malformed IR, and on a program with a
-    // comptime error (e.g. a C4009 `@comptime` dependency cycle) the staging
-    // lower recurses on the un-baked cyclic consts and stack-overflows (SIGSEGV).
-    // A broken program never reaches codegen, so there is nothing to bake.
-    //
     // The values of the project are baked here, whether or not anything reads
     // them: a command that stops after the front end reports their errors. Those
     // of a dependency wait for the lowering to say which the program reads
@@ -114,7 +107,7 @@ export prepare_evaluated_project_with :: fn(
     front_end_ok :: !any_error_diag(loaded.diags)
         && !any_error_diag(resolver_diags)
         && !any_error_diag(typecheck_diags)
-    if front_end_ok && !any_error_diag(comptime_diags) && project_defers_a_value(loaded, evaluated) {
+    if bakes_own_values(loaded, evaluated, front_end_ok && !any_error_diag(comptime_diags)) {
         bake_deferred_values(
             file, include_path_flags, view, build, loaded, evaluated, null, comptime_diags,
         )
@@ -132,6 +125,15 @@ export prepare_evaluated_project_with :: fn(
         .build              = build,
     }
 }
+
+// Whether the values the project's own modules defer are baked, `error_free`
+// saying whether the front end and the comptime reported no error. Baking stages
+// the whole project to bytecode: a front-end error ICEs on the malformed IR, and
+// a comptime one (a C4009 dependency cycle) makes the staging lower recurse on
+// the un-baked cyclic constants until the stack overflows. A broken program never
+// reaches codegen, so there is nothing to bake.
+bakes_own_values :: fn(loaded: LoadedProject, evaluated: EvaluatedProject, error_free: bool) -> bool =
+    error_free && project_defers_a_value(loaded, evaluated)
 
 // Whether a module of the project itself, not one the toolchain ships, declares a
 // `@comptime` value left to the VM.
@@ -238,6 +240,28 @@ bake_with_own_bodies :: fn(
     Prof.prof_begin(.Comptime)
     resolve_vm_required_decls(loaded, evaluated.typed, evaluated, owners, diags)
     Prof.prof_end(.Comptime)
+}
+
+/// Bake on the VM the `@comptime` values the project's own modules defer, then
+/// evaluate the decorator uses waiting for them, with the bodies of the machine
+/// the compiler runs on. Nothing runs while `diags` holds an error.
+///
+/// @param evaluated  its tree-walk evaluation (`evaluate_checked`) ; the values
+///                   baked are written into it.
+/// @param diags      what the project reported so far ; receives what the VM
+///                   reports.
+/// @error            C4002 when a value panics or runs past its step budget,
+///                   C4016 when it calls a host a `@comptime` evaluation may not.
+export bake_own_values_on_host :: fn(
+    loaded: LoadedProject,
+    evaluated: EvaluatedProject,
+    diags: Diagnostic[],
+) -> void {
+    if !bakes_own_values(loaded, evaluated, !any_error_diag(diags)) {
+        return
+    }
+    bake_with_own_bodies(loaded, evaluated, null, diags)
+    evaluate_awaiting_decorator_uses(evaluated, null, diags)
 }
 
 /// Drain non-entry modules' `resolved.diags` (body-walker output)

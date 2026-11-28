@@ -2,8 +2,9 @@
 //
 // Runs the typechecker and the comptime tree-walk on a document and pushes the
 // resulting `Diagnostic[]` to the client as a server-initiated notification.
-// Wired from `state.vader` on `didOpen` / `didChange` ; cleared on
-// `didClose` by pushing an empty array.
+// Wired from `state.vader` on `didOpen` / `didChange` / `didSave` ; cleared on
+// `didClose` by pushing an empty array. On open and save the values the
+// tree-walk leaves to the VM are baked too.
 //
 // LSP §3.17.3 PublishDiagnosticsParams :
 //   { uri, diagnostics: Diagnostic[] }
@@ -19,13 +20,23 @@ import "json"
 import "std/uri"
 import "toolchain/diagnostics"
 import "vader/front/resolver"
+import "vader/pipeline"
 import "vader/pipeline/check"
 import "vader/tools/lsp/protocol"
 
 /// Type-check the file at `uri`, evaluate its constants, and push the resulting
 /// diagnostics to the client. Non-file URIs and empty docs short-circuit to an empty
 /// array: the client clears any stale squiggles either way.
-export publish_diagnostics_for_uri :: fn(self: ServerState, uri: string) -> void {
+///
+/// @param uri         the document to publish for.
+/// @param run_the_vm  also bake the values the tree-walk leaves to the VM. It runs
+///                    the user's code up to its step budget: only when the
+///                    document matches the disk, never on an edit.
+export publish_diagnostics_for_uri :: fn(
+    self: ServerState,
+    uri: string,
+    run_the_vm: bool = false,
+) -> void {
     file_path :: path_of_uri(uri) else {
         clear_diagnostics_for_uri(uri)
         return
@@ -50,7 +61,10 @@ export publish_diagnostics_for_uri :: fn(self: ServerState, uri: string) -> void
     diags: Diagnostic[]: []
     diags.push_all(cached.diags)
     checked :: CheckedProject { .result = cached.result, .effects = cached.effects }
-    evaluate_checked(cached.project, checked, diags)
+    evaluated :: evaluate_checked(cached.project, checked, diags)
+    if run_the_vm {
+        bake_own_values_on_host(cached.project, evaluated, diags)
+    }
     diags.push_all(lint_project(cached.project))
     link_generated_origins(diags, cached.project)
     publish(self, uri, file_path, diags)

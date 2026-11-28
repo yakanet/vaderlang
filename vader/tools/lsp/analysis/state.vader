@@ -521,15 +521,26 @@ export handle_did_open :: fn(self: ServerState, params: JsonValue) -> void {
     }
     self.indices[uri] = build_index(uri, text, self.position_encoding)
     forget_analyses(self)
-    publish_diagnostics_for_uri(self, uri)
+    publish_diagnostics_for_uri(self, uri, run_the_vm = true)
 }
 
 /// `textDocument/didSave` handler. A saved `build.vader` may declare other
 /// roots: its project describes itself again (`ensure_described`), its known
 /// roots serving meanwhile. Params shape : { textDocument: { uri } }
 export handle_did_save :: fn(self: ServerState, params: JsonValue) -> void {
-    path :: path_of_uri(position_uri(params)) else return
+    uri :: position_uri(params)
+    path :: path_of_uri(uri) else return
     describe_again_if_driver(self, path)
+    if !(uri in self.docs) || is_virt_uri(uri) {
+        return
+    }
+    // Only a document matching the disk bakes on the VM. A pending mark would
+    // publish it again without those values.
+    if uri in self.dirty {
+        self.dirty.remove(uri)
+        forget_analyses(self)
+    }
+    publish_diagnostics_for_uri(self, uri, run_the_vm = true)
 }
 
 // Have the project of `path` describe itself again when `path` is its
@@ -540,8 +551,8 @@ describe_again_if_driver :: fn(self: ServerState, path: string) -> void {
     }
 }
 
-// Forget the typed analyses: a document opened or closed changes what they
-// were built from.
+// Forget the typed analyses: a document opened, closed, or edited then saved
+// changes what they were built from.
 forget_analyses :: fn(self: ServerState) -> void {
     self.cache = null
     self.cache_prev = null
