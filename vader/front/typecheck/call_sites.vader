@@ -642,11 +642,12 @@ distinct_equality :: fn(t: DistinctType, typed: TypedProgram) -> Callee {
     return equality_callee(t.backing, t.backing, typed)
 }
 
-// The variants of `left` that `right` holds too : those a union `==` compares.
+// The variants of `left` that compare with one of `right` (`compares_with`) : those
+// a union `==` compares.
 shared_variants :: fn(left: Type, right: Type) -> Type[] {
     shared: Type[]: []
     for variant in union_variants(left) else [left] {
-        if counterpart(right, variant) != null {
+        if shares_variant(variant, right) {
             shared.push(variant)
         }
     }

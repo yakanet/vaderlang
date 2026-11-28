@@ -21,7 +21,7 @@
       "str"
   }
   snippet.same :: fn(a: i32 | i64, b: i32 | i64) -> bool {  // snippet$same
-      a == b
+      (((((a is i32) && (b is i32)) && (i32(a) == i32(b))) || (((a is i32) && (b is i64)) && (i32(a) == i64(b)))) || (((a is i64) && (b is i32)) && (i64(a) == i32(b)))) || (((a is i64) && (b is i64)) && (i64(a) == i64(b)))
   }
   snippet.__comptime_ZERO :: fn() -> i32 {  // snippet$__comptime_ZERO
       0
@@ -67,7 +67,7 @@
   snippet.__comptime_SAME :: fn() -> bool {  // snippet$__comptime_SAME
       snippet.same(i32(1), i64(1))
   }
-  snippet.SAME: bool: false  // snippet$SAME
+  snippet.SAME: bool: true  // snippet$SAME
   snippet.main :: fn() -> i32 {  // snippet$main
       zero: i32 = 0
       std.console.println<string>(concat_4("str int | ", snippet$pick_1("ab"), " ", snippet$pick(1)))
@@ -97,7 +97,7 @@
       std.console.println<string>({
           __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(13))
           __off_5: i64 = 0
-          __off_5 = std.core.write_bool(__buf_4, __off_5, false)
+          __off_5 = std.core.write_bool(__buf_4, __off_5, true)
           __off_5 = std.core.write_string_at(__buf_4, __off_5, " | ")
           __off_5 = std.core.write_bool(__buf_4, __off_5, snippet.same(i32(1), i64(1)))
           std.core.finish_buffer(__buf_4, __off_5)

@@ -166,7 +166,74 @@ static vader_string_t snippet$pick_1(vader_string_t l0) {
 }
 
 static bool snippet$same(vader_box_t l0, vader_box_t l1) {
-	return vader_box_eq(l0, l1);
+	bool l2, l5;
+	int32_t l3, l4;
+	int64_t l6, l7;
+	int32_t t0;
+	if (l0.tag == 2u) {
+		l2 = l1.tag == 2u;
+	} else {
+		l2 = false;
+	}
+	if (l2) {
+		l3 = ((int32_t) l0.payload.i);
+		l4 = ((int32_t) l1.payload.i);
+		l2 = l3 == l4;
+	} else {
+		l2 = false;
+	}
+	if (l2) {
+		l2 = true;
+	} else {
+		if (l0.tag == 2u) {
+			l5 = l1.tag == 5u;
+		} else {
+			l5 = false;
+		}
+		if (l5) {
+			t0 = ((int32_t) l0.payload.i);
+			l6 = ((int64_t) (int32_t) t0);
+			l7 = ((int64_t) l1.payload.i);
+			l5 = l6 == l7;
+		} else {
+			l5 = false;
+		}
+		l2 = l5;
+	}
+	if (l2) {
+		l2 = true;
+	} else {
+		if (l0.tag == 5u) {
+			l5 = l1.tag == 2u;
+		} else {
+			l5 = false;
+		}
+		if (l5) {
+			l6 = ((int64_t) l0.payload.i);
+			t0 = ((int32_t) l1.payload.i);
+			l7 = ((int64_t) (int32_t) t0);
+			l5 = l6 == l7;
+		} else {
+			l5 = false;
+		}
+		l2 = l5;
+	}
+	if (l2) {
+		return true;
+	}
+	if (l0.tag == 5u) {
+		l2 = l1.tag == 5u;
+	} else {
+		l2 = false;
+	}
+	if (l2) {
+		l6 = ((int64_t) l0.payload.i);
+		l7 = ((int64_t) l1.payload.i);
+		l2 = l6 == l7;
+	} else {
+		l2 = false;
+	}
+	return l2;
 }
 
 static vader_string_t __const_snippet$NAMED_PLAIN(void) {
@@ -257,7 +324,7 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t0);
 	l3 = (void*) vader_buffer_new((size_t) INT64_C(13));
 	l4 = INT64_C(0);
-	l4 = std_core$write_bool(l3, l4, false);
+	l4 = std_core$write_bool(l3, l4, true);
 	l4 = std_core$write_string_at(l3, l4, 7u);
 	l5 = snippet$same(vader_box_i32(2u, INT32_C(1)), vader_box_i64(5u, INT64_C(1)));
 	l4 = std_core$write_bool(l3, l4, l5);

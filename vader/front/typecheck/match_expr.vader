@@ -755,12 +755,12 @@ check_pattern_literal :: fn(
 ) -> void {
     alone :: check_expr(literal, null, typed, diags)
     if rest is NeverType {
-        repin_operand(literal, alone, scrut, typed, diags)
+        compared_operand(literal, alone, scrut, typed, diags)
         return
     }
-    got :: repin_operand(literal, alone, rest, typed, diags)
+    got :: compared_operand(literal, alone, rest, typed, diags)
     if counterpart(rest, got) == null && !equals_type(rest, scrut) {
-        whole :: repin_operand(literal, alone, scrut, typed, diags)
+        whole :: compared_operand(literal, alone, scrut, typed, diags)
         if counterpart(scrut, whole) != null {
             diags.push(
                 warning(

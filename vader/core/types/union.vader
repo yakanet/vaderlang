@@ -426,6 +426,33 @@ export counterpart :: fn(t: Type, variant: Type) -> Type | null {
     return null
 }
 
+/// Whether `==` compares a value of `a` with one of `b`: the same variant
+/// (`same_variant`), or two integer types one of which holds the other, which
+/// compare by value as they do outside a union (`i32 | i64` holding an `i64` 5 is
+/// equal to an `i32` 5).
+///
+/// @param a  a variant of one operand, or the operand itself.
+/// @param b  a variant of the other operand, or the operand itself.
+export compares_with :: fn(a: Type, b: Type) -> bool =
+    same_variant(a, b) || holds_integer(a, b) || holds_integer(b, a)
+
+/// The pairs of a variant of `left` and a variant of `right` that `==` compares
+/// (`compares_with`), each side read as its variants when it is a union.
+///
+/// @param left   one operand's type.
+/// @param right  the other operand's type.
+export compared_pairs :: fn(left: Type, right: Type) -> [Type, Type][] {
+    out: [Type, Type][]: []
+    for l in union_variants(left) else [left] {
+        for r in union_variants(right) else [right] {
+            if compares_with(l, r) {
+                out.push([l, r])
+            }
+        }
+    }
+    return out
+}
+
 /// Whether `t` is a union one of whose members is `void`, as the result of an
 /// operation that may fail with nothing to return.
 ///

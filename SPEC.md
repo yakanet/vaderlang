@@ -1599,7 +1599,7 @@ match x {                            // x: f64
 
 A literal (`42`, `'A'`, `"ok"`, `null`) matches a scalar value when `scrutinee == literal` holds, the literal typed as the right operand of that `==`:
 
-- a union compares by variant, and a float by IEEE 754;
+- a union compares by variant, an integer member by value, and a float by IEEE 754;
 - the literal is compared with what the arms above leave of the scrutinee;
 - a literal whose variant an arm above already took (`"a"` after `is string ->`) draws a warning.
 
@@ -2342,14 +2342,15 @@ Meters(5) == Seconds(5)         // error: two distinct types, though both are ov
 | Enum | By variant; every enum implements `Equals` and `Hash`. |
 | Distinct type | Its own `Equals` impl, else its backing's `==`. |
 | Tuple | Element by element (*Tuples*). |
-| Union (`A \| B`, `T \| null`) | The same variant, then that variant's `==`; `null == null`. |
+| Union (`A \| B`, `T \| null`) | The same variant, then that variant's `==`; two integer members by value; `null == null`. |
 | Type parameter | Through `Equals`, which its bound must name. |
 | Struct | Its `Equals` impl; without one, `==` is an error. |
 | Array | An error: use a named comparison (below), or `===` for identity. |
 | Trait value, function value | An error: narrow it first (`if d is Point`). |
 
 - For a type parameter, this holds when the parameter is a union variant too (`T | null == T`); only `x == null` needs no bound. `x in xs` needs the bound too: `T[]` implements `Contains<T>` only for `T: Equals`.
-- A union compares with another union or one of its members when the two sides share a variant, and each variant but `null` needs an `==` (the error names it).
+- A union compares with another union or one of its members when the two sides share a variant, or hold two integer types one of which holds the other, and each variant but `null` needs an `==` (the error names it).
+- A union compares as its contents: an integer member compares by value with an integer of another width, as two integers do outside a union. For `w: i32 | i64` holding an `i64` 5, `w == 5`, `w == x` with `x: i32` and `w == other` with `other: i32 | i64` holding an `i32` 5 all hold. A free literal is read at the widest member its value fits, so `small == 5` needs no conversion for `small: u8 | i16`. A float member, a distinct type and an enum keep their own rule: `5.0` in an `i32 | f64` and `Meters(5)` in a `Meters | i64` differ from `5`.
 - Comparing two integer types neither of which holds the other is an error (§4 *Implicit numeric coercion*). A distinct type compares with its own backing on either side (`"" == path` with `Path :: string`).
 
 For arrays of a `T: Equals` element, `std/core` names the comparisons:

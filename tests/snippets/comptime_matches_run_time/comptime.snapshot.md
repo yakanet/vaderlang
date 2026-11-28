@@ -7,7 +7,7 @@
 - `@comptime NAMED = "i32"`, vm
 - `@comptime PICKED = "str"`, tree-walk
 - `const PICKED_PLAIN = "int"`, folded
-- `@comptime SAME = false`, vm
+- `@comptime SAME = true`, vm
 - `@comptime SHOWN = "[1, 2]"`, vm
 - `@comptime TOP = "Blue"`, vm
 - `@comptime ZERO = 0_i32`, tree-walk

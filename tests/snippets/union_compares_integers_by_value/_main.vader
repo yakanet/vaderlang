@@ -1,0 +1,36 @@
+// A union compares as its contents: an integer member compares by value with an
+// integer of another width, as two integers do outside a union, whether the other
+// side is a literal, a variable, a constant or another union. A free literal is
+// read at the widest member its value fits. A float member, a distinct and an enum
+// keep their own rule.
+
+module "snippet"
+
+import "std/console"
+
+Meters :: i64
+
+wide :: fn() -> i32 | i64 = i64(5)
+small :: fn() -> u8 | i16 = i16(5)
+huge :: fn() -> i32 | i64 = i64(3_000_000_000)
+mixed :: fn() -> i32 | f64 = 5.0
+named :: fn() -> Meters | i64 = Meters(5)
+narrow :: fn() -> i32 | i64 = 5
+FIVE :: 5
+
+// @partial: an integer scrutinee, its other values fall through.
+spelled :: fn(v: i32 | i64) -> string = @partial match v {
+    5 -> "five"
+    _ -> "other"
+}
+
+main :: fn() -> i32 {
+    w :: wide()
+    x :: 5
+    b: i64: 5
+    println("${w == 5} ${w != 5} ${w == x} ${w == FIVE} ${w == b}")
+    println("${spelled(w)} ${spelled(narrow())}")
+    println("${small() == 5} ${huge() == 3_000_000_000} ${mixed() == 5} ${named() == 5}")
+    println("${wide() == narrow()} ${narrow() == 5}")
+    return 0
+}

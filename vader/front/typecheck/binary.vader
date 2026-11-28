@@ -15,10 +15,12 @@
 
 module "vader/front/typecheck"
 
+import "std/iter"
 import "toolchain/diagnostics"
 AST :: import "toolchain/ast"
 import "vader/core/symbol"
 import "vader/core/types"
+import "vader/support/integer"
 
 /// Type-check a `BinaryExpr`.
 infer_binary :: fn(
@@ -1146,16 +1148,8 @@ distinct_part_without_equality :: fn(t: DistinctType, typed: TypedProgram) -> Ty
     return part
 }
 
-// Whether `left` and `right` share a variant (`counterpart`), each read as its
-// variants when it is a union.
-shares_variant :: fn(left: Type, right: Type) -> bool {
-    for l in union_variants(left) else [left] {
-        if counterpart(right, l) != null {
-            return true
-        }
-    }
-    return false
-}
+// Whether a variant of `left` compares with one of `right` (`compared_pairs`).
+shares_variant :: fn(left: Type, right: Type) -> bool = compared_pairs(left, right).len() > 0
 
 // T3087 when `t` is a union whose variant with no tag of its own (`is_untagged`) sits
 // beside another non-null one : `==` tests which variant each side holds, and only
@@ -1509,8 +1503,53 @@ repinned_operands :: fn(
     if is_refinement(left) || is_refinement(right) {
         return [left, right]
     }
+    if classify(e.op) == .Equality {
+        compared_left :: compared_operand(e.left, left, right, typed, diags)
+        return [compared_left, compared_operand(e.right, right, compared_left, typed, diags)]
+    }
     pinned_left :: repin_operand(e.left, left, right, typed, diags)
     return [pinned_left, repin_operand(e.right, right, pinned_left, typed, diags)]
+}
+
+// `operand`, of type `got`, repinned against `other` as an operand of `==`: a free
+// integer literal facing a union at the member it is compared at
+// (`compared_literal_pin`), any other as `repin_operand` does.
+compared_operand :: fn(
+    operand: AST.Expr,
+    got: Type,
+    other: Type,
+    typed: TypedProgram,
+    diags: Diagnostic[],
+) -> Type {
+    if other is UnionType {
+        pin :: compared_literal_pin(operand, got, other)
+        if pin != null {
+            return check_expr(operand, pin, typed, diags)
+        }
+    }
+    return repin_operand(operand, got, other, typed, diags)
+}
+
+// The member of `u` a free integer literal compared with it is read at: of the
+// members its value fits, the one holding the others, so that each compares with
+// it by value (`compares_with`). Null when `operand` is no such literal, when no
+// member takes its value, or when none holds the others.
+compared_literal_pin :: fn(operand: AST.Expr, got: Type, u: UnionType) -> Type | null {
+    if operand !is AST.IntLitExpr || got !is FreeIntType {
+        return null
+    }
+    fitting: Type[]: []
+    for c in union_literal_candidates(got, u) {
+        if c is RangeType && literal_fits(operand.value, operand.negative, c.bounds) {
+            fitting.push(c)
+        }
+    }
+    for c in fitting {
+        if fitting.all_match((o) -> equals_type(o, c) || holds_integer(c, o)) {
+            return c
+        }
+    }
+    return null
 }
 
 // Re-check a free literal operand against a concrete counterpart so its recorded
