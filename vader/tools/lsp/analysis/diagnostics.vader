@@ -4,7 +4,9 @@
 // resulting `Diagnostic[]` to the client as a server-initiated notification.
 // Wired from `state.vader` on `didOpen` / `didChange` / `didSave` ; cleared on
 // `didClose` by pushing an empty array. On open and save the values the
-// tree-walk leaves to the VM are baked too.
+// tree-walk leaves to the VM are baked too. A save also publishes again the other
+// open documents whose analysis read the saved file: an error there may come or
+// go with it.
 //
 // LSP §3.17.3 PublishDiagnosticsParams :
 //   { uri, diagnostics: Diagnostic[] }
@@ -56,6 +58,7 @@ export publish_diagnostics_for_uri :: fn(
         return
     }
     cached :: typed_project_for(self, file_path)
+    self.analysed_files[uri] = files_of_project(cached.project)
     // What a build reports before it lowers (the typecheck with W0007, the comptime
     // tree-walk), then the opt-in project-wide lints the LSP surfaces but
     // `vader build` never runs (W0012 unused-export). The lint walks the already-loaded project graph (no reload) and
@@ -74,6 +77,17 @@ export publish_diagnostics_for_uri :: fn(
     diags.push_all(lint_diagnostics(self, cached))
     link_generated_origins(diags, cached.project)
     publish(self, uri, file_path, diags)
+}
+
+// The files of every module of `project`.
+files_of_project :: fn(project: LoadedProject) -> Set<string> {
+    files :: Set<string> {}
+    for [_, loaded] in project.modules {
+        for file in loaded.module.files {
+            files.add(file.path)
+        }
+    }
+    return files
 }
 
 // Bake the values the project of `cached` leaves to the VM, their errors into

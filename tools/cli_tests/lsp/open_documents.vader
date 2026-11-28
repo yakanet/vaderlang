@@ -5,8 +5,9 @@
 // `module` line is told so on itself, no request answers with another file's
 // data, a file changed outside the editor reaches the open documents once the
 // client reports it, an open document whose file is deleted leaves its module,
-// changes batched in one notification leave the document at the last one, and a
-// document is the same whichever way the client spells its URI. The session is
+// changes batched in one notification leave the document at the last one, a
+// document is the same whichever way the client spells its URI, and saving a
+// module publishes again the open documents that import it. The session is
 // driven one message at a time: what the test sends next depends on what the
 // server answered.
 
@@ -223,5 +224,23 @@ test_an_open_document_is_found_again_whichever_way_the_client_spells_its_uri :: 
     found :: request(client, "textDocument/definition", on_document(uri, position))
     assert_eq(string_member(found, "uri") else "", file_uri("${dir}/a.vader"))
     assert_eq(int_at(found, ["range", "start", "line"]), 2)
+    close_client(client)
+}
+
+@test
+test_saving_a_module_publishes_again_the_open_documents_that_import_it :: fn() -> void {
+    dir :: layered_project("open_importer")
+    client :: start_client(dir)
+    app :: app_uri(dir)
+    shapes :: file_uri("${dir}/shapes/shapes.vader")
+    client.send(did_open(app, APP))
+    assert_eq(error_places(diagnostics_of(client, app)), "")
+    client.send(did_open(shapes, SHAPES))
+    assert_eq(error_places(diagnostics_of(client, shapes)), "")
+    renamed :: SHAPES.replace_all("side_area", "square_area")
+    client.send(did_change(shapes, 2, renamed))
+    saved :: mark(client)
+    client.send(did_save(shapes))
+    assert_eq(error_places(diagnostics_of(client, app, saved)), "R2006@4")
     close_client(client)
 }
