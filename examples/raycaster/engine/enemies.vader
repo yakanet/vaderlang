@@ -59,12 +59,12 @@ QUARTERS: [f64, f64][]: [
 // A zombie waiting on the cell `(x, y)`, facing the way its cell picks, so that
 // neighbours seldom face alike.
 new_zombie :: fn(x: i32, y: i32) -> Enemy {
-    facing :: QUARTERS[i64((x + y) % 4)]
+    [fx, fy] :: QUARTERS[i64((x + y) % 4)]
     return Enemy {
         .x = f64(x) + 0.5,
         .y = f64(y) + 0.5,
-        .facing_x = facing.0,
-        .facing_y = facing.1,
+        .facing_x = fx,
+        .facing_y = fy,
     }
 }
 
