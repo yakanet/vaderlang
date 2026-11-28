@@ -1786,7 +1786,14 @@ export ufcs_methods_for :: fn(target_ty: Type, file: string, typed: TypedProgram
     return out
 }
 
-try_curry_receiver :: fn(ft: FnType, target_ty: Type, typed: TypedProgram) -> Type | null {
+/// The type of `ft` once its first parameter is bound to a receiver of type
+/// `target_ty`, as a UFCS call `recv.f(...)` sees it ; null when that parameter
+/// does not take the receiver.
+///
+/// @param ft         the fn's type.
+/// @param target_ty  the receiver's type, a type of `typed`'s load.
+/// @param typed      the module the call would be checked in.
+export try_curry_receiver :: fn(ft: FnType, target_ty: Type, typed: TypedProgram) -> Type | null {
     if ft.params.len() == 0 {
         return null
     }

@@ -11,6 +11,8 @@ import "std/collections"
 import "std/iter"
 import "std/sort"
 import "std/string"
+import "vader/core/types"
+import "vader/front/typecheck"
 import "vader/tools/lsp/actions"
 import "vader/tools/lsp/analysis"
 import "vader/tools/lsp/protocol"
@@ -37,27 +39,129 @@ export import_candidate_items :: fn(
         return []
     }
     universe :: universe_for(state, path) else return []
-    imported :: imported_modules(idx)
     wanted :: typed.to_lower()
     found: ImportCandidate[]: []
-    for module in universe.modules {
-        if module in imported {
+    for [module, library] in importable(universe, idx) {
+        if shadows_a_name_in_scope(library, seen) {
             continue
         }
-        exports :: universe.exports[module] else continue
-        if shadows_a_name_in_scope(exports, seen) {
-            continue
-        }
-        for exported in exports {
+        for exported in library.exports {
             if seen[exported.name] != null {
                 continue
             }
             score :: match_score(exported.name, exported.folded, typed, wanted)
             if score >= 0 {
-                found.push(ImportCandidate { .exported = exported, .module = module, .score = score })
+                found.push(ImportCandidate {
+                    .name = exported.name,
+                    .module = module,
+                    .kind = exported_kind(exported),
+                    .score = score,
+                })
             }
         }
     }
+    return candidate_items(idx, found)
+}
+
+/// The proposals of fns to import after `receiver.`: the exported fns of the modules
+/// the document does not import whose first parameter takes the receiver, as UFCS
+/// calls it, filtered by what is typed after the dot.
+///
+/// @param state      the server state, which keeps the typed libraries.
+/// @param file_path  the document's filesystem path.
+/// @param idx        the document's index.
+/// @param receiver   the receiver's type, in the document's load.
+/// @param typed      what is typed after the dot, "" for nothing.
+/// @param offered    the members already offered: never offered again.
+/// @param scope      the names in scope, as for `import_candidate_items`: asked
+///                   for only once a module offers a fn, as it takes a walk of
+///                   what the imports bring.
+export import_method_items :: fn(
+    state: ServerState,
+    file_path: string,
+    idx: DocIndex,
+    receiver: Type,
+    typed: string,
+    offered: Map<string, bool>,
+    scope: fn() -> Map<string, bool>,
+) -> JsonValue[] {
+    universe :: universe_for(state, file_path) else return []
+    target :: in_universe(universe, receiver) else return []
+    wanted :: typed.to_lower()
+    found: ImportCandidate[]: []
+    for [module, library] in importable(universe, idx) {
+        for [name, overloads] in library.fns {
+            if offered[name] != null {
+                continue
+            }
+            score :: typed_score(name, typed, wanted)
+            if score >= 0 && takes_receiver(overloads, target, universe.typed) {
+                found.push(ImportCandidate {
+                    .name = name,
+                    .module = module,
+                    .kind = .Method,
+                    .score = score,
+                })
+            }
+        }
+    }
+    if found.len() == 0 {
+        return []
+    }
+    names :: scope()
+    kept :: found.filter((c) -> !shadows_a_name_in_scope(universe.libraries[c.module], names)).collect()
+    return candidate_items(idx, kept)
+}
+
+// How `name` matches `typed`, as `match_score` ; 0 when nothing is typed.
+typed_score :: fn(name: string, typed: string, wanted: string) -> i32 {
+    if typed.byte_len() == 0 {
+        return 0
+    }
+    return match_score(name, name.to_lower(), typed, wanted)
+}
+
+// Whether one of `overloads` takes `target`, a type of the universe's load, as its
+// first parameter.
+takes_receiver :: fn(overloads: FnCandidate[], target: Type, typed: TypedProgram) -> bool {
+    for overload in overloads {
+        if try_curry_receiver(overload.ty, target, typed) != null {
+            return true
+        }
+    }
+    return false
+}
+
+// The libraries the document may import, by module name: not the ones it imports
+// already, nor its own.
+importable :: fn(universe: Universe, idx: DocIndex) -> [string, LibraryModule][] {
+    imported :: imported_modules(idx)
+    out: [string, LibraryModule][]: []
+    for module in universe.modules {
+        if module in imported {
+            continue
+        }
+        library :: universe.libraries[module] else continue
+        out.push([module, library])
+    }
+    return out
+}
+
+// The most proposals of names to import in one answer: the client asks again as
+// the name grows, the list then narrows.
+MAX_IMPORT_CANDIDATES: i64: 50
+
+// A name a module the document does not import exports, matching what is typed.
+ImportCandidate :: struct {
+    name: string
+    module: string
+    kind: CompletionItemKind
+    /// How well `name` matches, the lower the better (`match_score`).
+    score: i32
+}
+
+// The proposals of `found`, the best first, as many as one answer holds.
+candidate_items :: fn(idx: DocIndex, found: ImportCandidate[]) -> JsonValue[] {
     items: JsonValue[]: []
     for candidate in sort(found, ranks_first) {
         if items.len() == MAX_IMPORT_CANDIDATES {
@@ -68,37 +172,23 @@ export import_candidate_items :: fn(
     return items
 }
 
-// The most proposals of names to import in one answer: the client asks again as
-// the name grows, the list then narrows.
-MAX_IMPORT_CANDIDATES: i64: 50
-
-// An export that matches what is typed, from a module the document does not
-// import.
-ImportCandidate :: struct {
-    exported: LibraryExport
-    module: string
-    /// How well its name matches, the lower the better (`match_score`).
-    score: i32
-}
-
 // Whether `a` is listed before `b`: the better match, then the shorter name.
 ranks_first :: fn(a: ImportCandidate, b: ImportCandidate) -> bool {
     if a.score != b.score {
         return a.score < b.score
     }
-    return a.exported.name.byte_len() < b.exported.name.byte_len()
+    return a.name.byte_len() < b.name.byte_len()
 }
 
 // The proposal of `candidate`, with the edit that imports its module.
 candidate_item :: fn(idx: DocIndex, candidate: ImportCandidate) -> JsonValue {
-    name :: candidate.exported.name
-    item :: completion_item(name, candidate_kind(candidate.exported), "import \"${candidate.module}\"")
+    item :: completion_item(candidate.name, candidate.kind, "import \"${candidate.module}\"")
     edits: JsonValue[]: [import_edit(idx, candidate.module)]
     item.entries["additionalTextEdits"] = JsonArray { .items = edits }
     return ranked(item, .ToImport, "${candidate.score}")
 }
 
-candidate_kind :: fn(exported: LibraryExport) -> CompletionItemKind {
+exported_kind :: fn(exported: LibraryExport) -> CompletionItemKind {
     if exported.is_fn {
         return .Function
     }
@@ -115,10 +205,12 @@ imported_modules :: fn(idx: DocIndex) -> Set<string> {
     return out
 }
 
-// Whether `exports` hold a type or a constant named like a name in `seen`.
-shadows_a_name_in_scope :: fn(exports: LibraryExport[], seen: Map<string, bool>) -> bool {
-    for exported in exports {
-        if !exported.is_fn && seen[exported.name] != null {
+// Whether `library` exports a type or a constant named like a name in `scope`: its
+// import would make that name ambiguous.
+shadows_a_name_in_scope :: fn(library: LibraryModule | null, scope: Map<string, bool>) -> bool {
+    known :: library else return true
+    for exported in known.exports {
+        if !exported.is_fn && scope[exported.name] != null {
             return true
         }
     }

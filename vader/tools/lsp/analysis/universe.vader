@@ -31,7 +31,19 @@ export Universe :: struct {
     /// The candidate modules, by name, in the order the roots list them.
     modules: string[]
     /// What each module exports, by module name.
-    exports: Map<string, LibraryExport[]>
+    libraries: Map<string, LibraryModule>
+    /// The load that typed them: its symbols are the ones its types name.
+    loaded: LoadedProject
+    /// The typed entry that imports them.
+    typed: TypedProgram
+}
+
+/// What a library module exports.
+export LibraryModule :: struct {
+    /// Every name it exports.
+    exports: LibraryExport[]
+    /// Its exported fns, by name, every overload.
+    fns: Map<string, FnCandidate[]>
 }
 
 /// A name a library module exports.
@@ -80,16 +92,18 @@ export universe_for :: fn(state: ServerState, file_path: string) -> Universe | n
         .project = project,
         .stamps = stamps,
         .modules = modules,
-        .exports = exports_by_module_name(checked.project, checked.result.typed),
+        .libraries = libraries_by_name(checked.project, checked.result.typed),
+        .loaded = checked.project,
+        .typed = checked.result.typed,
     }
     state.universe = universe
     return universe
 }
 
-// The exports `typed` holds for each module of `project`, keyed by its name: the
-// table keys a module by its folder.
-exports_by_module_name :: fn(project: LoadedProject, typed: TypedProgram) -> Map<string, LibraryExport[]> {
-    out :: Map<string, LibraryExport[]> {}
+// What `typed` holds of each module of `project` an alias imports, keyed by the
+// module's name: its tables key a module by its folder.
+libraries_by_name :: fn(project: LoadedProject, typed: TypedProgram) -> Map<string, LibraryModule> {
+    out :: Map<string, LibraryModule> {}
     for [id, loaded] in project.modules {
         exports :: typed.namespace_exports[id] else continue
         listed: LibraryExport[]: []
@@ -100,7 +114,56 @@ exports_by_module_name :: fn(project: LoadedProject, typed: TypedProgram) -> Map
                 .is_fn = ty is FnType,
             })
         }
-        out[loaded.module.module_name] = listed
+        fns :: typed.namespace_fn_overloads[id] else Map<string, FnCandidate[]> {}
+        out[loaded.module.module_name] = LibraryModule { .exports = listed, .fns = fns }
+    }
+    return out
+}
+
+/// `t`, a type of another load, as this universe types it: a struct is found by
+/// its module and its name, a structural type is carried as it is. Null for a
+/// type the universe does not hold, or one no free fn of a library is matched
+/// against here (an enum, a distinct, a trait, a type parameter).
+///
+/// @param universe  the typed libraries.
+/// @param t         a type of the document's load.
+export in_universe :: fn(universe: Universe, t: Type) -> Type | null = match t {
+    is PrimitiveType | RangeType | FreeIntType | FreeFloatType | FreeCharType | NeverType | AnyType -> t
+    is StructType -> struct_in_universe(universe, t)
+    is ArrayType -> array_in_universe(universe, t)
+    is TupleType -> tuple_in_universe(universe, t)
+    is UnionType -> union_in_universe(universe, t)
+    is EnumType | DistinctType | TraitType | FnType | TypeParamType | TypeMetaType | SelfType
+        | UnresolvedType | InferVar -> null
+}
+
+struct_in_universe :: fn(universe: Universe, t: StructType) -> Type | null {
+    module :: universe.loaded.modules[t.symbol.module] else return null
+    symbol :: module.collected.symbols[t.symbol.name] else return null
+    args :: all_in_universe(universe, t.args) else return null
+    return StructType { .symbol = symbol, .args = args }
+}
+
+array_in_universe :: fn(universe: Universe, t: ArrayType) -> Type | null {
+    element :: in_universe(universe, t.element) else return null
+    return ArrayType { .element = element }
+}
+
+tuple_in_universe :: fn(universe: Universe, t: TupleType) -> Type | null {
+    elements :: all_in_universe(universe, t.elements) else return null
+    return TupleType { .elements = elements }
+}
+
+union_in_universe :: fn(universe: Universe, t: UnionType) -> Type | null {
+    variants :: all_in_universe(universe, t.variants) else return null
+    return UnionType { .variants = variants }
+}
+
+// Each of `types` in the universe ; null when one of them is not.
+all_in_universe :: fn(universe: Universe, types: Type[]) -> Type[] | null {
+    out: Type[]: []
+    for t in types {
+        out.push(in_universe(universe, t) else return null)
     }
     return out
 }

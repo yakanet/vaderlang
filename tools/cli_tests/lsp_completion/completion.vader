@@ -925,3 +925,58 @@ test_completion_does_not_import_a_module_twice :: fn() -> void {
     assert(offers(list, "parse_int"), shown(list))
     assert(import_edit_of(list, "parse_int") is JsonNull, stringify(item_named(list, "parse_int")))
 }
+
+RECEIVER_SOURCE :: r"""
+    module "lsp_test"
+
+    main :: fn() -> i32 {
+        s :: "  x  "
+        n :: 3
+        a :: s.tri
+        b :: n.tri
+        return 0
+    }
+    """
+
+// After a dot, a fn a library exports is offered when its first parameter takes
+// the receiver, with the import that brings it.
+@test
+test_member_completion_offers_a_library_fn_that_takes_the_receiver :: fn() -> void {
+    results :: drive(
+        "import_method",
+        RECEIVER_SOURCE,
+        [
+            complete_at(position_of(RECEIVER_SOURCE, "s.tri", 5)),
+            complete_at(position_of(RECEIVER_SOURCE, "n.tri", 5)),
+        ],
+    )
+    on_text :: results[0]
+    assert(offers(on_text, "trim"), shown(on_text))
+    assert_eq(int_at(item_named(on_text, "trim"), ["kind"]), 2)
+    assert_eq(edit_text(import_edit_of(on_text, "trim")), "\nimport \"std/string\"\n")
+    // An `i32` is no text.
+    assert(!offers(results[1], "trim"), shown(results[1]))
+}
+
+GENERIC_RECEIVER_SOURCE :: r"""
+    module "lsp_test"
+
+    main :: fn() -> i32 {
+        xs: i32[]: [3, 1, 2]
+        ys :: xs.sor
+        return 0
+    }
+    """
+
+// A generic fn is offered on any receiver its parameter takes: `sort` on an array.
+@test
+test_member_completion_offers_a_generic_library_fn_on_an_array :: fn() -> void {
+    results :: drive(
+        "import_generic_method",
+        GENERIC_RECEIVER_SOURCE,
+        [complete_at(position_of(GENERIC_RECEIVER_SOURCE, "xs.sor", 6))],
+    )
+    list :: results[0]
+    assert(offers(list, "sort"), shown(list))
+    assert_eq(detail_of(list, "sort"), "import \"std/sort\"")
+}
