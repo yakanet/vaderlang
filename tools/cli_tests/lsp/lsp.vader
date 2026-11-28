@@ -61,13 +61,29 @@ export did_open :: fn(uri: string, text: string) -> string {
 /// @param uri      the URI of the document.
 /// @param version  its version after the change.
 /// @param text     what it holds in the editor now.
-export did_change :: fn(uri: string, version: i64, text: string) -> string {
+export did_change :: fn(uri: string, version: i64, text: string) -> string =
+    did_change_by(uri, version, ["""{"text":${quoted(text)}}"""])
+
+/// The notification that applies `changes` to the document `uri`, in order.
+///
+/// @param uri      the URI of the document.
+/// @param version  its version after the changes.
+/// @param changes  each change, as JSON: a `ranged` one, or a whole text.
+export did_change_by :: fn(uri: string, version: i64, changes: string[]) -> string {
     document :: """{"uri":${quoted(uri)},"version":${version}}"""
-    changes :: """[{"text":${quoted(text)}}]"""
     return notification(
         "textDocument/didChange",
-        """{"textDocument":${document},"contentChanges":${changes}}""",
+        """{"textDocument":${document},"contentChanges":[${changes.join(",")}]}""",
     )
+}
+
+/// A change that replaces the text from `start` to `end` with `text`.
+///
+/// @param start  where the replaced text starts.
+/// @param end    where it ends.
+/// @param text   what takes its place.
+export ranged :: fn(start: Spot, end: Spot, text: string) -> string {
+    return """{"range":${range_json(start, end)},"text":${quoted(text)}}"""
 }
 
 /// The notification that the document `uri` was saved.
@@ -224,7 +240,7 @@ export write_files :: fn(dir: string, files: [string, string][]) -> void {
 query_request :: fn(id: i64, uri: string, query: Query) -> string {
     at :: spot_json(query.at)
     until :: query.until else query.at
-    range :: """{"start":${at},"end":${spot_json(until)}}"""
+    range :: range_json(query.at, until)
     document :: """{"uri":${quoted(uri)}}"""
     item :: """{"uri":${quoted(uri)},"selectionRange":{"start":${at},"end":${at}}}"""
     params :: [
@@ -243,6 +259,10 @@ query_request :: fn(id: i64, uri: string, query: Query) -> string {
 
 // `spot` as JSON.
 spot_json :: fn(spot: Spot) -> string = """{"line":${spot.line},"character":${spot.character}}"""
+
+// The range from `start` to `end` as JSON.
+range_json :: fn(start: Spot, end: Spot) -> string =
+    """{"start":${spot_json(start)},"end":${spot_json(end)}}"""
 
 /// The `result` of the answer to the request `id` among `messages`; a JSON null
 /// when none came.

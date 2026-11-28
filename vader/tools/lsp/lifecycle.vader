@@ -23,8 +23,8 @@ import "vader/tools/lsp/protocol"
 /// (today : `textDocument.definition.linkSupport`).
 ///
 /// Capabilities advertised :
-///   - `textDocumentSync` full (we replace the whole source on every
-///     `didChange`), with `save` notifications.
+///   - `textDocumentSync` incremental (a `didChange` sends the ranges it
+///     replaces), with `save` notifications.
 ///   - `semanticTokensProvider` with legend + `full = true`.
 ///   - `definitionProvider` + `hoverProvider`.
 ///
@@ -148,11 +148,11 @@ json_array_has_string :: fn(v: JsonValue, needle: string) -> bool {
 /// @param encoding  the negotiated position encoding, echoed back so the client
 ///                  counts `character` offsets in the same unit the server does.
 export server_capabilities :: fn(encoding: PositionEncoding) -> JsonValue {
-    // Full sync (`change: 1`), and `save` so that a saved `build.vader` has its
-    // project describe itself again (`handle_did_save`).
+    // Incremental sync (`change: 2`), and `save` so that a saved `build.vader`
+    // has its project describe itself again (`handle_did_save`).
     sync :: Map<string, JsonValue> {}
     sync["openClose"] = JsonBool(true)
-    sync["change"]    = JsonNumber(1.0)
+    sync["change"]    = JsonNumber(2.0)
     sync["save"]      = JsonObject { .entries = Map<string, JsonValue> {} }
     text_document_sync :: JsonObject { .entries = sync }
 

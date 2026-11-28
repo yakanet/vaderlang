@@ -608,10 +608,11 @@ forget_analyses :: fn(self: ServerState) -> void {
     self.usages = null
 }
 
-/// `textDocument/didChange` handler. With full-document sync the params
-/// look like `{ textDocument: { uri, version }, contentChanges: [ { text } ] }`.
-/// Each change carries the whole text and they apply in order: when a client
-/// batches several in one notification, the last one is the document.
+/// `textDocument/didChange` handler. The params look like
+/// `{ textDocument: { uri, version }, contentChanges: [ { range?, text } ] }`.
+/// The changes apply in order, each to the text the one before left: a change
+/// with a `range` replaces the text it covers, one without carries the whole
+/// document.
 export handle_did_change :: fn(self: ServerState, params: JsonValue) -> void {
     uri :: position_uri(params)
     if uri.byte_len() == 0 { return }
@@ -619,8 +620,10 @@ export handle_did_change :: fn(self: ServerState, params: JsonValue) -> void {
     if changes !is JsonArray {
         return
     }
-    latest :: changes.items.last() else return
-    text :: get_string(latest, "text")
+    text := self.docs[uri] else ""
+    for change in changes.items {
+        text = apply_change(text, change, self.position_encoding)
+    }
     self.docs[uri] = text
     if is_virt_uri(uri) {
         track_virt_document(self, uri, text)

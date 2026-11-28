@@ -15,6 +15,7 @@ module "vader/tools/lsp/protocol"
 
 import "json"
 import "std/collections"
+import "std/math"
 import "std/uri"
 import "toolchain/span"
 
@@ -209,8 +210,31 @@ export cursor_field :: fn(params: JsonValue, key: string) -> i32 {
 export range_field :: fn(params: JsonValue, bound: string, key: string) -> i32 =
     get_number(get_field(get_field(params, "range"), bound), key)
 
+/// `text` after the `didChange` entry `change`: the bytes its `range` covers,
+/// counted in `encoding`, replaced by its `text`, or its `text` alone when it has
+/// no range.
+///
+/// @param text      the document before the change.
+/// @param change    one entry of `contentChanges`.
+/// @param encoding  the negotiated `character` unit.
+export apply_change :: fn(text: string, change: JsonValue, encoding: PositionEncoding) -> string {
+    replacement :: get_string(change, "text")
+    if get_field(change, "range") is JsonNull {
+        return replacement
+    }
+    li :: new_line_index(text, encoding)
+    start :: range_offset(li, change, "start")
+    end :: max(start, range_offset(li, change, "end"))
+    return text.byte_slice(0, start) + replacement + text.byte_slice(end, text.byte_len())
+}
+
+// The byte offset the `bound` of `params.range` names.
+range_offset :: fn(li: LineIndex, params: JsonValue, bound: string) -> i64 =
+    li.li_offset(range_field(params, bound, "line"), range_field(params, bound, "character"))
+
 // ---- tests ----------------------------------------------------------------
 
+import "std/abort"
 import "std/testing"
 
 @test
@@ -273,4 +297,21 @@ test_canonical_uri_reads_a_drive_colon_however_escaped :: fn() -> void {
     }
     assert_eq(canonical_uri("file:///C%3A/x/a.vader"), "file:///c:/x/a.vader")
     assert_eq(canonical_uri("file:///c:/x/a.vader"), "file:///c:/x/a.vader")
+}
+
+// `text` after the change `json`, its positions in UTF-16 units.
+after_change :: fn(text: string, json: string) -> string =
+    apply_change(text, parse(json) else panic("bad change"), .Utf16)
+
+@test
+test_a_ranged_change_counts_its_characters_in_the_negotiated_encoding :: fn() -> void {
+    // The astral character takes two UTF-16 units: `:=` starts at character 5.
+    range :: """{"start":{"line":1,"character":5},"end":{"line":1,"character":7}}"""
+    edited :: after_change("a\n😀 x := 1\n", """{"range":${range},"text":"::"}""")
+    assert_eq(edited, "a\n😀 x :: 1\n")
+}
+
+@test
+test_a_change_without_a_range_is_the_whole_text :: fn() -> void {
+    assert_eq(after_change("old", """{"text":"new"}"""), "new")
 }
