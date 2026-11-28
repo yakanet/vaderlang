@@ -1,4 +1,5 @@
-// vader/tools/lsp/handlers/semantic_tokens: `textDocument/semanticTokens/full` handler.
+// vader/tools/lsp/handlers/semantic_tokens: the `textDocument/semanticTokens/*`
+// handlers, `full`, `full/delta` and `range`.
 //
 // LSP encodes semantic tokens as a flat `i32[]` array of 5-tuples :
 //
@@ -19,6 +20,8 @@ module "vader/tools/lsp/handlers"
 import "std/string"
 import "json"
 import "std/collections"
+import "std/iter"
+import "std/math"
 import "std/sort"
 import "toolchain/lexer"
 import "vader/tools/fmt"
@@ -28,20 +31,122 @@ AST :: import "toolchain/ast"
 
 // ---- handler --------------------------------------------------------------
 
-/// Handle `textDocument/semanticTokens/full`. Returns the JSON value to
-/// ship as the `result` field: either `{ data: [...] }` or `null` when
-/// the document is unknown / closed.
+/// Handle `textDocument/semanticTokens/full`: every token of the document, under a
+/// result id a later `full/delta` names.
+///
 /// @param state   shared server state.
 /// @param params  request params : `{ textDocument: { uri } }`.
-/// @return        `{ data: [...] }` or `null`.
+/// @return        `{ resultId, data }`, or `null` when the document is unknown or
+///                empty.
 export handle_semantic_tokens_full :: fn(state: ServerState, params: JsonValue) -> JsonValue {
-    idx :: state.index_for(position_uri(params)) else return JsonNull {}
-    if idx.source.byte_len() == 0 {
-        return JsonNull {}
+    uri :: position_uri(params)
+    data :: tokens_data(state, uri) else return JsonNull {}
+    return tokens_result(state, uri, data)
+}
+
+/// Handle `textDocument/semanticTokens/full/delta`: the edits that turn the tokens
+/// sent under `previousResultId` into the document's, or every token when that
+/// result is not the last one sent for the document.
+///
+/// @param state   shared server state.
+/// @param params  request params : `{ textDocument: { uri }, previousResultId }`.
+/// @return        `{ resultId, edits }`, `{ resultId, data }`, or `null` when the
+///                document is unknown or empty.
+export handle_semantic_tokens_delta :: fn(state: ServerState, params: JsonValue) -> JsonValue {
+    uri :: position_uri(params)
+    data :: tokens_data(state, uri) else return JsonNull {}
+    previous :: state.semantic_tokens_sent[uri]
+    if previous == null || previous.id != get_string(params, "previousResultId") {
+        return tokens_result(state, uri, data)
     }
+    edits: JsonValue[]: []
+    edit :: tokens_edit(previous.data, data)
+    if edit != null {
+        edits.push(edit)
+    }
+    return tokens_answer("edits", JsonArray { .items = edits }, remember_tokens(state, uri, data))
+}
+
+/// Handle `textDocument/semanticTokens/range`: the tokens of the lines the range
+/// covers, which a client asks for first on a large document.
+///
+/// @param state   shared server state.
+/// @param params  request params : `{ textDocument: { uri }, range }`.
+/// @return        `{ data }`, or `null` when the document is unknown or empty.
+export handle_semantic_tokens_range :: fn(state: ServerState, params: JsonValue) -> JsonValue {
+    idx :: live_index(state, position_uri(params)) else return JsonNull {}
+    first :: range_field(params, "start", "line")
+    last :: range_field(params, "end", "line")
+    shown :: document_tokens(idx).filter((t) -> t.line >= first && t.line <= last).collect()
+    return tokens_answer("data", numbers_json(encode_delta(shown)))
+}
+
+// The index of the document `uri`, or null when it is unknown or empty.
+live_index :: fn(state: ServerState, uri: string) -> DocIndex | null {
+    idx :: state.index_for(uri) else return null
+    if idx.source.byte_len() == 0 {
+        return null
+    }
+    return idx
+}
+
+// The encoded tokens of the document `uri`, or null when it is unknown or empty.
+tokens_data :: fn(state: ServerState, uri: string) -> i32[] | null {
+    idx :: live_index(state, uri) else return null
+    return encode_delta(document_tokens(idx))
+}
+
+// `{ resultId, data }` for the tokens `data` of the document `uri`, remembered.
+tokens_result :: fn(state: ServerState, uri: string, data: i32[]) -> JsonValue =
+    tokens_answer("data", numbers_json(data), remember_tokens(state, uri, data))
+
+// An answer carrying `value` at `key`, under the result id `id` when one is given.
+tokens_answer :: fn(key: string, value: JsonValue, id: string = "") -> JsonValue {
     result :: Map<string, JsonValue> {}
-    result["data"] = encode_delta(document_tokens(idx))
+    if !id.is_empty() {
+        result["resultId"] = JsonString(id)
+    }
+    result[key] = value
     return JsonObject { .entries = result }
+}
+
+// Remember `data` as the tokens last sent for `uri`, under a fresh result id.
+remember_tokens :: fn(state: ServerState, uri: string, data: i32[]) -> string {
+    state.semantic_tokens_results += 1
+    id :: "${state.semantic_tokens_results}"
+    state.semantic_tokens_sent[uri] = SentTokens { .id = id, .data = data }
+    return id
+}
+
+// The one edit that turns `before` into `after`: what lies between their common
+// head and their common tail. Null when they are equal.
+tokens_edit :: fn(before: i32[], after: i32[]) -> JsonValue | null {
+    shortest :: min(before.len(), after.len())
+    head: i64 = 0
+    for head < shortest && before[head] == after[head] {
+        head += 1
+    }
+    tail: i64 = 0
+    for tail < shortest - head && before[before.len() - 1 - tail] == after[after.len() - 1 - tail] {
+        tail += 1
+    }
+    if head == before.len() && head == after.len() {
+        return null
+    }
+    edit :: Map<string, JsonValue> {}
+    edit["start"] = JsonNumber(f64(head))
+    edit["deleteCount"] = JsonNumber(f64(before.len() - head - tail))
+    edit["data"] = numbers_json(after[head..<(after.len() - tail)])
+    return JsonObject { .entries = edit }
+}
+
+// `data` as a JSON array of numbers.
+numbers_json :: fn(data: i32[]) -> JsonValue {
+    items: JsonValue[]: []
+    for n in data {
+        items.push(JsonNumber(f64(n)))
+    }
+    return JsonArray { .items = items }
 }
 
 // ---- producer -------------------------------------------------------------
@@ -226,28 +331,28 @@ doc_tag_token :: fn(c: Comment, start: i64, end: i64, kind: TokenType) -> RawTok
 in_document_order :: fn(tokens: RawToken[]) -> RawToken[] =
     sort(tokens, (a, b) -> a.line < b.line || (a.line == b.line && a.column < b.column))
 
-encode_delta :: fn(tokens: RawToken[]) -> JsonValue {
-    out: JsonValue[]: []
+// `tokens`, in document order, as the 5-tuples the protocol carries.
+encode_delta :: fn(tokens: RawToken[]) -> i32[] {
+    out: i32[]: []
     previous_line: i32 = 0
     previous_column: i32 = 0
     for r in tokens {
         delta_line :: r.line - previous_line
         delta_column := r.column
         if delta_line == 0 { delta_column = r.column - previous_column }
-        out.push(JsonNumber(f64(delta_line)))
-        out.push(JsonNumber(f64(delta_column)))
-        out.push(JsonNumber(f64(r.length)))
-        out.push(JsonNumber(f64(i32(r.token_type))))
-        out.push(JsonNumber(f64(r.modifiers)))
+        out.push(delta_line)
+        out.push(delta_column)
+        out.push(r.length)
+        out.push(i32(r.token_type))
+        out.push(r.modifiers)
         previous_line = r.line
         previous_column = r.column
     }
-    return JsonArray { .items = out }
+    return out
 }
 
 // ---- tests ----------------------------------------------------------------
 
-import "std/iter"
 import "std/testing"
 
 // The tokens `handle_semantic_tokens_full` encodes, so tests can inspect classifications +
@@ -278,7 +383,7 @@ test_delta_column_is_relative_on_a_line_and_absolute_on_the_next :: fn() -> void
     keyword :: i32(TokenType.Keyword)
     readonly :: modifier_bit(.Readonly)
     expected :: "[0,4,1,${keyword},0,0,6,1,${keyword},0,1,2,1,${keyword},${readonly}]"
-    assert_eq(stringify(encode_delta(tokens)), expected)
+    assert_eq(stringify(numbers_json(encode_delta(tokens))), expected)
 }
 
 // The first documentation-modifier token of `kind` on `line`, `null` if none.
@@ -465,4 +570,20 @@ test_resolver_refines_param_use :: fn() -> void {
     assert_eq(toks.filter(t -> t.token_type == .Parameter).count(), 2)
 }
 
+// The edit `tokens_edit` gives from `before` to `after`, as JSON.
+edit_between :: fn(before: i32[], after: i32[]) -> string {
+    edit :: tokens_edit(before, after) else return "null"
+    return stringify(edit)
+}
 
+@test
+test_a_tokens_edit_replaces_what_lies_between_the_common_head_and_tail :: fn() -> void {
+    assert_eq(edit_between([1, 2, 3, 4], [1, 9, 9, 4]), """{"start":1,"deleteCount":2,"data":[9,9]}""")
+    assert_eq(edit_between([1, 2], [1, 2, 3]), """{"start":2,"deleteCount":0,"data":[3]}""")
+    assert_eq(edit_between([1, 1, 1], [1, 1]), """{"start":2,"deleteCount":1,"data":[]}""")
+}
+
+@test
+test_equal_tokens_need_no_edit :: fn() -> void {
+    assert_eq(edit_between([1, 2], [1, 2]), "null")
+}

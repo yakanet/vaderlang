@@ -91,6 +91,13 @@ export UnionCache :: struct {
     project:    LoadedProject
 }
 
+/// Semantic tokens sent for a document, under the result id they were sent with.
+export SentTokens :: struct {
+    id:   string
+    /// The 5-tuples, as the protocol carries them.
+    data: i32[]
+}
+
 /// One LSP server instance's document table. The single shared state is
 /// passed to every handler ; no globals.
 export ServerState :: struct {
@@ -146,6 +153,11 @@ export ServerState :: struct {
     /// uri -> the diagnostics last published for the document, whose fixes the
     /// quick-fixes offer.
     published:                  Map<string, Diagnostic[]> = Map<string, Diagnostic[]> {}
+    /// uri -> the semantic tokens last sent for the document, which a
+    /// `semanticTokens/full/delta` request diffs against.
+    semantic_tokens_sent:       Map<string, SentTokens> = Map<string, SentTokens> {}
+    /// How many semantic token results were sent: the last result id.
+    semantic_tokens_results:    i64 = 0
     /// The roots the host names, searched before a project's own: what the
     /// loader takes as `--include-paths`, for the index and the typed project
     /// alike : `--library-root` alone, when given. Empty otherwise, and the roots
@@ -680,6 +692,7 @@ drop_document :: fn(self: ServerState, uri: string) -> void {
     self.dirty.remove(uri)
     self.analysed_files.remove(uri)
     self.published.remove(uri)
+    self.semantic_tokens_sent.remove(uri)
     self.indices.remove(uri)
     clear_diagnostics_for_uri(uri)
 }

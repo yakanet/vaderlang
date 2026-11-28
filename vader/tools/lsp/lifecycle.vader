@@ -25,7 +25,7 @@ import "vader/tools/lsp/protocol"
 /// Capabilities advertised :
 ///   - `textDocumentSync` incremental (a `didChange` sends the ranges it
 ///     replaces), with `save` notifications.
-///   - `semanticTokensProvider` with legend + `full = true`.
+///   - `semanticTokensProvider` with legend, `full` with `delta`, and `range`.
 ///   - `definitionProvider` + `hoverProvider`.
 ///
 /// @param state   the server state: mutated to absorb the client's caps.
@@ -156,15 +156,18 @@ export server_capabilities :: fn(encoding: PositionEncoding) -> JsonValue {
     sync["save"]      = JsonObject { .entries = Map<string, JsonValue> {} }
     text_document_sync :: JsonObject { .entries = sync }
 
-    // semanticTokensProvider : we declare full-document tokenisation and
-    // omit `range` / `delta`.
+    // semanticTokensProvider : the whole document, its delta since the tokens
+    // last sent, and the lines of a range.
     legend :: Map<string, JsonValue> {}
     legend["tokenTypes"]     = string_array(TOKEN_TYPES)
     legend["tokenModifiers"] = string_array(TOKEN_MODIFIERS)
 
     semantic_provider :: Map<string, JsonValue> {}
     semantic_provider["legend"] = JsonObject { .entries = legend }
-    semantic_provider["full"]   = JsonBool(true)
+    full :: Map<string, JsonValue> {}
+    full["delta"] = JsonBool(true)
+    semantic_provider["full"]   = JsonObject { .entries = full }
+    semantic_provider["range"]  = JsonBool(true)
 
     caps :: Map<string, JsonValue> {}
     caps["positionEncoding"]        = JsonString(position_encoding_kind(encoding))

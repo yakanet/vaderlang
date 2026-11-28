@@ -1,0 +1,66 @@
+// tools/cli_tests/lsp/semantic_tokens: the semantic tokens of a document, sent
+// whole under a result id, then as the edits since that result once the
+// document changed, and for the lines of a range alone.
+
+module "tools/cli_tests/lsp"
+
+import "json"
+import "std/fs"
+import "std/string"
+import "tools/cli_tests/cli"
+import "tools/cli_tests/rpc"
+
+TOKENS_SOURCE :: "module \"demo\"\n\nA :: 1\nB :: 2\n"
+
+// The params of a semantic tokens request on the document `uri`, after `extra`.
+tokens_params :: fn(uri: string, extra: string = "") -> string =
+    """{"textDocument":{"uri":${quoted(uri)}}${extra}}"""
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_the_tokens_of_a_changed_document_come_as_the_edits_since_the_last_result :: fn() -> void {
+    dir :: scratch_dir("lsp_semantic_tokens_delta")
+    file :: "${dir}/a.vader"
+    assert_succeeds(write_file(file, TOKENS_SOURCE))
+    uri :: file_uri(file)
+    client :: start_client(dir)
+    client.send(did_open(uri, TOKENS_SOURCE))
+    whole :: request(client, "textDocument/semanticTokens/full", tokens_params(uri))
+    first_id :: string_member(whole, "resultId") else ""
+    assert(!first_id.is_empty(), stringify(whole))
+    // A third constant: the tokens of the first two stay, those of the third come.
+    edited :: mark(client)
+    client.send(did_change(uri, 2, "${TOKENS_SOURCE}C :: 3\n"))
+    _ :: diagnostics_of(client, uri, edited)
+    previous :: ""","previousResultId":${quoted(first_id)}"""
+    delta :: request(client, "textDocument/semanticTokens/full/delta", tokens_params(uri, previous))
+    assert(string_member(delta, "resultId") != first_id, stringify(delta))
+    edits :: array_at(delta, ["edits"])
+    assert_eq(edits.len(), 1)
+    assert_eq(int_at(edits[0], ["deleteCount"]), 0)
+    // A result id the server no longer holds: every token again.
+    stale :: ",\"previousResultId\":\"stale\""
+    again :: request(client, "textDocument/semanticTokens/full/delta", tokens_params(uri, stale))
+    assert(member(again, "data") != null, stringify(again))
+    close_client(client)
+}
+
+@test
+test_the_tokens_of_a_range_are_those_of_its_lines :: fn() -> void {
+    dir :: scratch_dir("lsp_semantic_tokens_range")
+    file :: "${dir}/a.vader"
+    assert_succeeds(write_file(file, TOKENS_SOURCE))
+    uri :: file_uri(file)
+    client :: start_client(dir)
+    client.send(did_open(uri, TOKENS_SOURCE))
+    // Line 3 alone, `B :: 2`: its operator and its number, the first at its own
+    // line from the start of the document.
+    range :: ""","range":{"start":{"line":3,"character":0},"end":{"line":3,"character":6}}"""
+    answer :: request(client, "textDocument/semanticTokens/range", tokens_params(uri, range))
+    data :: stringify(member(answer, "data") else JsonNull {})
+    assert(data.starts_with("[3,"), data)
+    close_client(client)
+}

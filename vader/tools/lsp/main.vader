@@ -270,6 +270,18 @@ dispatch :: fn(state: A.ServerState, msg: JsonValue, shutdown_received: bool) ->
         P.log_info("semanticTokens/full ${doc_uri(params)}")
         return .Continue
     }
+    if method == "textDocument/semanticTokens/full/delta" {
+        result :: H.handle_semantic_tokens_delta(state, params)
+        P.write_frame(P.encode_response(id, result))
+        P.log_info("semanticTokens/full/delta ${doc_uri(params)}")
+        return .Continue
+    }
+    if method == "textDocument/semanticTokens/range" {
+        result :: H.handle_semantic_tokens_range(state, params)
+        P.write_frame(P.encode_response(id, result))
+        P.log_info("semanticTokens/range ${doc_uri(params)}")
+        return .Continue
+    }
     if method == "textDocument/definition" {
         result :: H.handle_definition(state, params)
         P.write_frame(P.encode_response(id, result))
