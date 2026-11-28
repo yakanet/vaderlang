@@ -44,7 +44,7 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
  * Out-of-arena pointers are immortal to the GC (it never copies /
  * relocates them), so `data.const` boxes a zero-copy view. */
 static const VADER_ARRAY_STATIC_BUF(uint64_t, 1334) vader_data_0_buf = {
-	VADER_STATIC_BUF_HEADER(6u, 4u, 1334u),
+	VADER_STATIC_BUF_HEADER(10u, 4u, 1334u),
 	.slots = {
 		(uint64_t) UINT64_C(17218479456385750618), (uint64_t) UINT64_C(1242899115359157055),
 		(uint64_t) UINT64_C(10761549660241094136), (uint64_t) UINT64_C(5388497965526861063),
@@ -715,7 +715,7 @@ static const VADER_ARRAY_STATIC_BUF(uint64_t, 1334) vader_data_0_buf = {
 		(uint64_t) UINT64_C(11392378155556871081), (uint64_t) UINT64_C(7784369436827535057),
 	},
 };
-static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(12u, 1334u, &vader_data_0_buf);
+static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(16u, 1334u, &vader_data_0_buf);
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static vader_string_t snippet$annotate(vader_box_t l0);
@@ -754,29 +754,33 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[13] = {
+const vader_type_info_t vader_type_info_table[17] = {
 	[2] = { .slot_size = 16 },
 	[3] = { .slot_size = 8 },
 	[4] = { .slot_size = 4 },
 	[5] = { .slot_size = 4 },
-	[6] = { .slot_size = 8 },
-	[7] = { .slot_size = 1 },
-	[8] = {
+	[6] = { .slot_size = 16 },
+	[7] = { .slot_size = 8 },
+	[8] = { .slot_size = 4 },
+	[9] = { .slot_size = 4 },
+	[10] = { .slot_size = 8 },
+	[11] = { .slot_size = 1 },
+	[12] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
 		.slot_size = 8,
 	},
-	[9] = { .slot_size = 8 },
-	[10] = {
+	[13] = { .slot_size = 8 },
+	[14] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 11u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 15u,
 	},
-	[11] = { .slot_size = 1 },
-	[12] = {
+	[15] = { .slot_size = 1 },
+	[16] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 6u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 10u,
 	},
 };
-const size_t vader_type_info_count = 13;
+const size_t vader_type_info_count = 17;
 
 /* Headers named by `@c_header` or a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>
@@ -786,7 +790,7 @@ const size_t vader_type_info_count = 13;
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 10u, 11u);
+	return (void*) vader_string_bytes_view(a0, 14u, 15u);
 }
 
 static int64_t vader_host_system_posix$sys_write(int32_t a0, void* a1, int64_t a2) {
@@ -824,7 +828,7 @@ static vader_string_t snippet$describe(vader_box_t l0) {
 		vader_gc_top, 1u, 0u, gc_roots, NULL, 0u, NULL, 3u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	if ((l0.tag == 3u)) {
+	if (l0.tag == 3u) {
 		t0 = ((double) l0.payload.f);
 		t1 = std_core$f64$Display$to_string(t0);
 		t2 = concat_2(t1, 1u);
@@ -849,13 +853,13 @@ static vader_string_t snippet$annotate(vader_box_t l0) {
 		vader_gc_top, 1u, 0u, gc_roots, NULL, 0u, NULL, 3u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	if ((l0.tag == 3u)) {
+	if ((l0.tag == 7u)) {
 		t0 = ((double) l0.payload.f);
 		t1 = std_core$f64$Display$to_string(t0);
 		t2 = concat_2(t1, 1u);
 		{ vader_string_t __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if (!(l0.tag == 4u)) {
+	if (!(l0.tag == 8u)) {
 		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 	}
 	l1 = l0.payload.s;
@@ -872,9 +876,9 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t0);
 	t0 = snippet$describe(vader_box_string(4u, 4u));
 	std_console$println__string(t0);
-	t0 = snippet$annotate(vader_box_f64(3u, 18.0));
+	t0 = snippet$annotate(vader_box_f64(7u, 18.0));
 	std_console$println__string(t0);
-	t0 = snippet$annotate(vader_box_string(4u, 5u));
+	t0 = snippet$annotate(vader_box_string(8u, 5u));
 	std_console$println__string(t0);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }

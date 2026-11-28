@@ -176,6 +176,13 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
+  snippet$Id$Equals$equals :: fn(self: Id, other: Id) -> bool {
+      self == other
+  }
+  snippet$Id$Equals$equals$guard :: fn(self: Id, other: Any) -> bool {
+      (other is Id) && snippet$Id$Equals$equals(self, Id(other))
+  }
+  vtable std.core.Equals.equals for Id  snippet$Id$Equals$equals$guard
 
 ## lowered in dependencies
   std/console
@@ -206,3 +213,8 @@
     fn std_target$Arch$Equals$equals$guard
     fn std_target$Os$Equals$equals
     fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

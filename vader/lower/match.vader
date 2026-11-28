@@ -240,11 +240,11 @@ pattern_predicate :: fn(
             // i32(target) >= lower && ...`.
             lo :: lower_expr(ctx, pattern.lower)
             hi :: lower_expr(ctx, pattern.upper)
-            ordered :: lo.type
-            value :: narrow_target(target, target_type, ordered, span)
+            variant :: ordered_variant(target_type, lo.type)
+            value :: narrow_target(target, target_type, variant, span)
             hi_op :: if pattern.inclusive { LoweredBinaryOp.Lte } else { LoweredBinaryOp.Lt }
             parts: LoweredExpr[]: []
-            holds_test(target, target_type, ordered, span, parts)
+            holds_test(target, target_type, variant, span, parts)
             parts.push(
                 LoweredBinary {
                     .span = span,
@@ -278,6 +278,24 @@ pattern_predicate :: fn(
             return or_all(span, parts)
         }
     }
+}
+
+// The variant of `target_type` a range whose bounds are `ordered` tests: `ordered`
+// itself when the union holds it, else the distinct stored as it, which a box
+// tags under its own name (`has_nominal_tag`).
+ordered_variant :: fn(target_type: Type, ordered: Type) -> Type {
+    variants :: union_variants(target_type) else return ordered
+    for v in variants {
+        if equals_type(v, ordered) {
+            return v
+        }
+    }
+    for v in variants {
+        if equals_type(strip_distinct(v), ordered) {
+            return v
+        }
+    }
+    return ordered
 }
 
 is_true_literal :: fn(e: LoweredExpr) -> bool = e is LoweredBoolLit && e.value

@@ -35,7 +35,14 @@
       Celsius(f64(self) + f64(other))
   }
   snippet.units.Meters :: struct { v: i32 }  // snippet_units$Meters
+  snippet_units$Celsius$Equals$equals :: fn(self: Celsius, other: Celsius) -> bool {
+      self == other
+  }
+  snippet_units$Celsius$Equals$equals$guard :: fn(self: Celsius, other: Any) -> bool {
+      (other is Celsius) && snippet_units$Celsius$Equals$equals(self, Celsius(other))
+  }
   vtable std.core.Add.add for Celsius  snippet.units.Celsius.add  // snippet_units$Celsius$std_core$Add$add
+  vtable std.core.Equals.equals for Celsius  snippet_units$Celsius$Equals$equals$guard
   vtable std.core.Into.into for Meters  snippet.units.Meters.into  // snippet_units$Meters$std_core$Into$into
 
 ## lowered in dependencies
@@ -91,3 +98,8 @@
     fn std_target$Arch$Equals$equals$guard
     fn std_target$Os$Equals$equals
     fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

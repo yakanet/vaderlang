@@ -91,7 +91,7 @@ static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
 		{ 10u, 0u, { .obj = (void*) (struct vader_struct_std_io$IOError_t*) &vader_data_0_e0 } },
 	},
 };
-static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(15u, 1u, &vader_data_0_buf);
+static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(16u, 1u, &vader_data_0_buf);
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static int32_t snippet$main(void);
@@ -120,7 +120,7 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[16] = {
+const vader_type_info_t vader_type_info_table[19] = {
 	[2] = { .slot_size = 4 },
 	[3] = { .slot_size = 4 },
 	[4] = {
@@ -143,14 +143,17 @@ const vader_type_info_t vader_type_info_table[16] = {
 	},
 	[11] = { .slot_size = 16 },
 	[12] = { .slot_size = 16 },
-	[13] = { .slot_size = 8 },
+	[13] = { .slot_size = 4 },
 	[14] = { .slot_size = 8 },
-	[15] = {
+	[15] = { .slot_size = 8 },
+	[16] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 10u,
 	},
+	[17] = { .slot_size = 8 },
+	[18] = { .slot_size = 8 },
 };
-const size_t vader_type_info_count = 16;
+const size_t vader_type_info_count = 19;
 
 /* Headers named by `@c_header` or a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>
@@ -504,7 +507,7 @@ static vader_box_t std_console$read_ready(int64_t l0) {
 	l1 = (void*) _a1_arr;
 	l2 = INT32_C(0);
 	while ((l2 < INT32_C(3))) {
-		std_io$wait_readable(vader_box_i32(2u, INT32_C(0)));
+		std_io$wait_readable(vader_box_i32(13u, INT32_C(0)));
 		l3 = vader_host_system_posix$sys_read(INT32_C(0), l1, l0);
 		if ((l3 > INT64_C(0))) {
 			vader_array_t* _a2_arr = vader_array_slice((vader_array_t*) l1, (int64_t) INT64_C(0), (int64_t) l3);
@@ -629,16 +632,16 @@ static int64_t std_io$descriptor_word(vader_box_t l0) {
 	int32_t t0;
 	void* t1;
 	uint64_t t2;
-	if (l0.tag == 2u) {
+	if (l0.tag == 13u) {
 		t0 = ((int32_t) l0.payload.i);
 		l1 = ((int64_t) (int32_t) t0);
 		return l1;
 	}
-	if (l0.tag == 13u) {
+	if (l0.tag == 14u) {
 		t1 = ((void*) (intptr_t) l0.payload.i);
 		l1 = (int64_t) (void*) t1;
 	} else {
-		if (!(l0.tag == 14u)) {
+		if (!(l0.tag == 15u)) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
 		t2 = ((uint64_t) l0.payload.i);

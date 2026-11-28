@@ -105,6 +105,12 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
+  snippet$BlockId$Equals$equals :: fn(self: BlockId, other: BlockId) -> bool {
+      self == other
+  }
+  snippet$BlockId$Equals$equals$guard :: fn(self: BlockId, other: Any) -> bool {
+      (other is BlockId) && snippet$BlockId$Equals$equals(self, BlockId(other))
+  }
   vtable snippet.Shout.shout for [BlockId, i32]  snippet.[BlockId, i32].shout  // snippet$_snippet_BlockId__i32_$Shout$shout
   vtable snippet.Shout.shout for [Point, i32]  snippet$_snippet_mod__a_Point__i32_$Shout$shout
   vtable snippet.Shout.shout for [Point, i32]  snippet$_snippet_mod__b_Point__i32_$Shout$shout
@@ -114,6 +120,7 @@
   vtable snippet.Shout.shout for bool | string  snippet.bool | string.shout  // snippet$bool___string$Shout$shout
   vtable snippet.Shout.shout for fn(i32) -> i32  snippet.fn(i32) -> i32.shout  // snippet$fn_i32_____i32$Shout$shout
   vtable snippet.Shout.shout for fn(string) -> i32  snippet.fn(string) -> i32.shout  // snippet$fn_string_____i32$Shout$shout
+  vtable std.core.Equals.equals for BlockId  snippet$BlockId$Equals$equals$guard
 
 ## snippet/mod_a
   snippet.mod_a.Point :: struct { x: i32 }  // snippet_mod__a$Point
@@ -150,3 +157,8 @@
     fn std_target$Arch$Equals$equals$guard
     fn std_target$Os$Equals$equals
     fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

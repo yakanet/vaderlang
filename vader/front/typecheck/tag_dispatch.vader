@@ -31,8 +31,8 @@ import "vader/core/types"
 /// @error            T3032 when two traits offer `method` to every variant.
 /// @error            T3097 when a variant implements the trait more than once.
 /// @error            T3086 when a variant is boxed as its representation : a
-///                   distinct implementing the trait itself, an array of enums or of
-///                   such distincts.
+///                   distinct over an object implementing the trait itself, an
+///                   array of enums or of distincts.
 /// @error            T3098 as `trait_value_member`.
 union_trait_member :: fn(
     u: UnionType,
@@ -223,7 +223,7 @@ shared_argument :: fn(variants: Type[], per_variant: Type[][], i: i64) -> Type |
 }
 
 /// The first variant of `u` a box would carry as its representation : a distinct
-/// (its backing) implementing `trait_key` itself, whose dispatch would reach the
+/// over an object implementing `trait_key` itself, whose dispatch would reach the
 /// representation's impl ; or an array of an enum or a distinct, which takes the
 /// representation's array type and so shares its vtable rows. Null when every
 /// variant keeps its own.
@@ -238,7 +238,7 @@ variant_without_identity :: fn(
     for variant in u.variants {
         if variant is ArrayType {
             element :: lift_enum_placeholder(innermost_element(variant), typed)
-            if element is EnumType || boxes_as_representation(element) {
+            if has_nominal_tag(element) || boxes_as_representation(element) {
                 return nominal_symbol(element)
             }
             continue
@@ -253,14 +253,6 @@ variant_without_identity :: fn(
 
 innermost_element :: fn(t: Type) -> Type =
     if t is ArrayType { innermost_element(t.element) } else { t }
-
-// The symbol of an enum or a distinct.
-nominal_symbol :: fn(t: Type) -> Symbol | null {
-    if t is EnumType {
-        return t.symbol
-    }
-    return if t is DistinctType { t.symbol } else { null }
-}
 
 // The diagnostic a dispatch of `found` by the tag of a `u` cannot serve, or null.
 union_dispatch_refusal :: fn(

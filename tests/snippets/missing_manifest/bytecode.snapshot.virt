@@ -19,16 +19,17 @@ type 16 struct std_fs$OpenOptions { read:11,write:11,append:11,create:11,truncat
 type 17 union 18,13
 type 18 struct std_fs$File { handle:20,closed:11 }
 type 19 union 13,1
-type 20 union 3,21,22
-type 21 scalar pointer
-type 22 struct std_fs$WasiFile { descriptor:25,position:7,append:11,read:26,ended:11 }
-type 23 union 7,13
-type 24 union 3,21,13,22
-type 25 struct wasi_0filesystem_types_10_23_20$Descriptor { handle:3 }
-type 26 union 0,27
-type 27 struct std_fs$WasiRead { bytes:9,done:10 }
-type 28 fn () -> 1
-type 29 array 13
+type 20 union 21,22,23
+type 21 nominal system_posix$Fd i32
+type 22 nominal system_windows$Handle pointer
+type 23 struct std_fs$WasiFile { descriptor:26,position:7,append:11,read:27,ended:11 }
+type 24 union 7,13
+type 25 union 21,22,13,23
+type 26 struct wasi_0filesystem_types_10_23_20$Descriptor { handle:3 }
+type 27 union 0,28
+type 28 struct std_fs$WasiRead { bytes:9,done:10 }
+type 29 fn () -> 1
+type 30 array 13
 string 0 "unreadable ("
 string 1 " / "
 string 2 ")"
@@ -81,6 +82,17 @@ impl 13 std_core$Error
 impl 8 std_core$ByteAccess
 impl 18 std_io$Reader
 impl 18 std_io$Writer
+impl 21 std_core$Display
+impl 21 std_core$Equals
+impl 21 std_core$Hash
+impl 21 std_core$Comparable
+impl 21 std_core$Step
+impl 21 std_core$Add
+impl 21 std_core$Sub
+impl 21 std_core$Mul
+impl 21 std_core$Div
+impl 21 std_core$Zero
+impl 21 std_core$One
 vtable std_core$Error.message 13 33
 export main 2
 
@@ -455,7 +467,7 @@ fn 11 std_fs$read_file_bytes (string,i64) -> any
   ref.cast 18   ; std_fs$File
   local.tee 2   ; f
   struct.new 15   ; __defer_env_std_fs_1
-  make_closure 12 28   ; __defer_std_fs_0 fn
+  make_closure 12 29   ; __defer_std_fs_0 fn
   defer.push
   array.new 4 0   ; u8[]
   local.set 5   ; out
@@ -757,9 +769,9 @@ fn 19 std_fs$refusal_of (string,ref) -> any
   local.get 0   ; arg 0
   call 23   ; std_fs$has_nul
   if $L0 void
-    data.const 0 29   ; pool[0] std_io$IOError[]
+    data.const 0 30   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 29 safe   ; std_io$IOError[]
+    array.get 30 safe   ; std_io$IOError[]
     return
   end $L0
   local.field 1 16 1   ; arg 1 std_fs$OpenOptions.write
@@ -868,11 +880,11 @@ fn 20 std_fs$system_open (string,ref) -> any
       return
     end $L2
     local.get 2   ; $call_2
-    retag 3   ; i32
+    retag 21   ; system_posix$Fd
     return
   end $L1
   local.get 2   ; $call_2
-  retag 3   ; i32
+  retag 21   ; system_posix$Fd
   return
 end
 
@@ -894,7 +906,7 @@ end
 
 fn 22 std_fs$fd_of (any) -> i32
   local.get 0   ; arg 0
-  type_check 3   ; i32
+  type_check 21   ; system_posix$Fd
   if $L0 void
   else
     unreachable "@unreachable match: a variant the arms assert cannot occur was reached"

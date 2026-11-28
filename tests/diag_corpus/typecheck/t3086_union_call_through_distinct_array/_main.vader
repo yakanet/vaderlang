@@ -1,0 +1,29 @@
+// A union boxes an array of distincts as its backing's array, so a call dispatched
+// by the box's tag would reach the backing array's impl, not the distinct array's.
+// T3086, at the member.
+module "snippet"
+
+Shape :: trait {
+    area :: fn(self) -> f64
+}
+
+Sq :: struct {
+    s: f64
+}
+
+Sq implements Shape {
+    area :: fn(self) -> f64 = self.s
+}
+
+Side :: f64
+
+Side[] implements Shape {
+    area :: fn(self) -> f64 = f64(self.len())
+}
+
+area_of :: fn(u: Sq | Side[]) -> f64 = u.area()
+
+main :: fn() -> i32 {
+    area :: area_of(Sq { .s = 1.0 })
+    return if area > 0.0 { 0 } else { 1 }
+}

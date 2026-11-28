@@ -1,0 +1,92 @@
+// A scalar distinct keeps its type in a box: `is` tells `Meters` from `f64` and
+// from `Seconds`, a union holding it dispatches and renders through its own impls,
+// and a trait it does not implement is its backing's. Across two types `Equals`
+// answers false, as for two enums; written with both types known, `==` still
+// compares the distinct as its backing.
+module "snippet"
+
+import "std/collections"
+import "std/console"
+import "std/time"
+
+Meters :: f64
+Meters implements Display {
+    to_string :: fn(self) -> string = "${f64(self)} m"
+}
+Seconds :: f64
+Path :: string
+Seat :: i32
+
+// `Duration | null` beside `i64 | null`: two unions, each listing its own tag, so
+// the narrowed `lifetime` reads the duration it holds.
+Pace :: struct {
+    requests: i64 | null = null
+    lifetime: Duration | null = null
+}
+
+is_last :: fn(pace: Pace, taken: i64, began: Monotonic) -> bool {
+    most :: pace.requests
+    if most != null && taken >= most {
+        return true
+    }
+    lifetime :: pace.lifetime
+    return lifetime != null && began.since() >= lifetime
+}
+
+Code :: i32
+Code implements Display {
+    to_string :: fn(self) -> string = "code ${i32(self)}"
+}
+
+Shape :: trait {
+    area :: fn(self) -> f64
+}
+Sq :: struct {
+    s: f64
+}
+Sq implements Shape {
+    area :: fn(self) -> f64 = self.s
+}
+Side :: f64
+Side implements Shape {
+    area :: fn(self) -> f64 = f64(self) * f64(self)
+}
+
+name_of :: fn(v: Meters | f64) -> string = match v {
+    is Meters -> "meters ${v}"
+    is f64    -> "f64 ${v}"
+}
+path_of :: fn(v: Path | string) -> string = if v is Path { "path" } else { "string" }
+unit_of :: fn(v: Meters | Seconds) -> string = if v is Meters { "m" } else { "s" }
+render :: fn(v: Meters | null) -> string = "${v}"
+status :: fn(v: Code | null) -> string = "status ${v}"
+area_of :: fn(u: Sq | Side) -> f64 = u.area()
+same :: fn<T: Equals>(a: T, b: T) -> bool = a == b
+seat_or :: fn(v: Seat | string) -> string = "${v}"
+
+// @partial: the range covers no whole variant.
+row_of :: fn(s: Seat | null) -> i32 = @partial match s {
+    0..=9 -> 1
+    _     -> 2
+}
+
+main :: fn() -> i32 {
+    println("${name_of(Meters(2.0))} ${name_of(2.0)}")
+    println("${path_of(Path("/a"))} ${path_of("/a")} ${unit_of(Meters(1.0))} ${unit_of(Seconds(1.0))}")
+    println("${render(Meters(3.0))} ${render(null)} ${status(Code(404))} ${seat_or(Seat(4))}")
+    println("${area_of(Side(3.0))} ${area_of(Sq { .s = 2.0 })}")
+    a: Meters | f64: Meters(1.0)
+    b: Meters | f64: Meters(1.0)
+    c: Meters | f64: 1.0
+    println("${same(a, b)} ${same(a, c)} ${same(c, c)} ${Meters(1.0) == 1.0}")
+    p: Seat | i32: Seat(2)
+    q: Seat | i32: 2
+    bag :: Set<Seat | i32> {}
+    bag.add(p)
+    bag.add(q)
+    println("${same(p, p)} ${same(p, q)} ${bag.len()} ${Seat(2) in bag}")
+    println("${row_of(Seat(3))} ${row_of(Seat(30))} ${row_of(null)}")
+    began :: monotonic()
+    println("${is_last(Pace {}, 1, began)} ${is_last(Pace { .lifetime = 10.seconds() }, 1, began)}")
+    return 0
+}

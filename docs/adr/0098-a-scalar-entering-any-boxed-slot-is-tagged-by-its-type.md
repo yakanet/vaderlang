@@ -10,7 +10,8 @@ Amended (2026-10-20) by 0100: an enum type argument is kept, so the `K` of
 value, a union and the arguments of an indirect or a virtual call.
 
 Amended (2026-11-27) by 0187: a boxed enum is tagged with a row of its own, no
-longer its integer's.
+longer its integer's. Amended (2026-11-28) by 0189: so is a distinct over a
+primitive, an integer or an enum.
 
 ## Context
 

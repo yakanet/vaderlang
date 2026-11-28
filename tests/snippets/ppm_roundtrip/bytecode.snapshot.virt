@@ -21,23 +21,24 @@ type 18 struct __defer_env_std_fs_1 { cap_0:20 }
 type 19 union 20,16
 type 20 struct std_fs$File { handle:22,closed:12 }
 type 21 struct std_fs$OpenOptions { read:12,write:12,append:12,create:12,truncate:12,create_new:12 }
-type 22 union 2,23,24
-type 23 scalar pointer
-type 24 struct std_fs$WasiFile { descriptor:27,position:5,append:12,read:28,ended:12 }
-type 25 union 5,16
-type 26 union 2,23,16,24
-type 27 struct wasi_0filesystem_types_10_23_20$Descriptor { handle:2 }
-type 28 union 0,29
-type 29 struct std_fs$WasiRead { bytes:10,done:11 }
-type 30 struct images_ppm$Ppm { width:34,height:34,maxval:34,pixels:7 }
-type 31 union 32,7
-type 32 struct images_ppm$PpmError { msg:3 }
-type 33 union 30,32
-type 34 scalar u32
-type 35 struct images_ppm$ScanInt { value:34,pos:5,found:12 }
-type 36 ref std_core$Error
-type 37 fn () -> 1
-type 38 array 16
+type 22 union 23,24,25
+type 23 nominal system_posix$Fd i32
+type 24 nominal system_windows$Handle pointer
+type 25 struct std_fs$WasiFile { descriptor:28,position:5,append:12,read:29,ended:12 }
+type 26 union 5,16
+type 27 union 23,24,16,25
+type 28 struct wasi_0filesystem_types_10_23_20$Descriptor { handle:2 }
+type 29 union 0,30
+type 30 struct std_fs$WasiRead { bytes:10,done:11 }
+type 31 struct images_ppm$Ppm { width:35,height:35,maxval:35,pixels:7 }
+type 32 union 33,7
+type 33 struct images_ppm$PpmError { msg:3 }
+type 34 union 31,33
+type 35 scalar u32
+type 36 struct images_ppm$ScanInt { value:35,pos:5,found:12 }
+type 37 ref std_core$Error
+type 38 fn () -> 1
+type 39 array 16
 string 0 "/vader_ppm_roundtrip.ppm"
 string 1 "encode failed"
 string 2 "write failed: "
@@ -118,12 +119,23 @@ import 8 extern :vader_fd_kind system_posix$sys_fd_kind headers=vader.h result_t
 import 9 extern :vader_fd_size system_posix$sys_fd_size headers=vader.h result_type=5 param_types=2 param_c_out= param_by_address= (i32) -> i64
 import 10 extern :getenv system_libc$sys_getenv headers=<stdio.h>,<stdlib.h> result_type=13 param_types=3 param_c_out= param_by_address= (string) -> any
 impl 20 std_io$Writer
-impl 32 std_core$Error
-impl 30 std_core$Display
+impl 33 std_core$Error
+impl 31 std_core$Display
 impl 16 std_core$Error
 impl 4 std_core$ByteAccess
 impl 20 std_io$Reader
-vtable std_core$Error.message 32 42
+impl 23 std_core$Display
+impl 23 std_core$Equals
+impl 23 std_core$Hash
+impl 23 std_core$Comparable
+impl 23 std_core$Step
+impl 23 std_core$Add
+impl 23 std_core$Sub
+impl 23 std_core$Mul
+impl 23 std_core$Div
+impl 23 std_core$Zero
+impl 23 std_core$One
+vtable std_core$Error.message 33 42
 vtable std_core$Error.message 16 49
 export main 0
 
@@ -162,10 +174,10 @@ fn 0 snippet$main () -> i32
   i32.const 2
   i32.const 255
   local.get 1   ; px
-  struct.new 30   ; images_ppm$Ppm
+  struct.new 31   ; images_ppm$Ppm
   call 36   ; images_ppm$encode
   local.tee 3   ; __fallback_0
-  type_check 32   ; images_ppm$PpmError
+  type_check 33   ; images_ppm$PpmError
   if $L0 void
     string.const 1   ; "encode failed"
     call 11   ; std_console$println__string
@@ -180,7 +192,7 @@ fn 0 snippet$main () -> i32
   local.tee 3   ; __fallback_0
   local.set 4   ; wr
   local.get 3   ; __fallback_0
-  type_check 36   ; ref std_core$Error
+  type_check 37   ; ref std_core$Error
   if $L1 void
     local.get 4   ; wr
     virtual.call 1 std_core$Error.message -> string
@@ -216,22 +228,22 @@ fn 0 snippet$main () -> i32
   ref.cast 7   ; u8[]
   call 37   ; images_ppm$decode
   local.tee 3   ; __fallback_0
-  type_check 32   ; images_ppm$PpmError
+  type_check 33   ; images_ppm$PpmError
   if $L3 void
     string.const 6   ; "decode failed"
     call 11   ; std_console$println__string
     return.lit i32.const 1
   end $L3
   local.get 3   ; __fallback_0
-  ref.cast 30   ; images_ppm$Ppm
+  ref.cast 31   ; images_ppm$Ppm
   local.set 2   ; enc
-  local.field 2 30 0   ; enc images_ppm$Ppm.width
-  ref.cast 34   ; u32
+  local.field 2 31 0   ; enc images_ppm$Ppm.width
+  ref.cast 35   ; u32
   i32.const 2
   i32.eq
   if $L4 void
-    local.field 2 30 1   ; enc images_ppm$Ppm.height
-    ref.cast 34   ; u32
+    local.field 2 31 1   ; enc images_ppm$Ppm.height
+    ref.cast 35   ; u32
     i32.const 2
     i32.eq
     local.set 6   ; ok
@@ -241,8 +253,8 @@ fn 0 snippet$main () -> i32
   end $L4
   local.get 6   ; ok
   if $L5 void
-    local.field 2 30 2   ; enc images_ppm$Ppm.maxval
-    ref.cast 34   ; u32
+    local.field 2 31 2   ; enc images_ppm$Ppm.maxval
+    ref.cast 35   ; u32
     i32.const 255
     i32.eq
     local.set 7   ; and_res
@@ -252,7 +264,7 @@ fn 0 snippet$main () -> i32
   end $L5
   local.get 7   ; and_res
   if $L6 void
-    local.field 2 30 3   ; enc images_ppm$Ppm.pixels
+    local.field 2 31 3   ; enc images_ppm$Ppm.pixels
     array.len
     i64.const 12
     i64.eq
@@ -263,7 +275,7 @@ fn 0 snippet$main () -> i32
   end $L6
   i64.const 0
   local.set 8   ; i
-  local.field 2 30 3   ; enc images_ppm$Ppm.pixels
+  local.field 2 31 3   ; enc images_ppm$Ppm.pixels
   array.len
   local.set 9   ; __for_hi_4
   loop $L7 void
@@ -271,7 +283,7 @@ fn 0 snippet$main () -> i32
     local.get 9   ; __for_hi_4
     i64.lt
     if $L8 void
-      local.field 2 30 3   ; enc images_ppm$Ppm.pixels
+      local.field 2 31 3   ; enc images_ppm$Ppm.pixels
       local.get 8   ; i
       array.get 7   ; u8[]
       ref.cast 8   ; u8
@@ -880,7 +892,7 @@ fn 16 std_fs$read_file_bytes (string,i64) -> any
   ref.cast 20   ; std_fs$File
   local.tee 2   ; f
   struct.new 18   ; __defer_env_std_fs_1
-  make_closure 17 37   ; __defer_std_fs_0 fn
+  make_closure 17 38   ; __defer_std_fs_0 fn
   defer.push
   array.new 7 0   ; u8[]
   local.set 5   ; out
@@ -1214,9 +1226,9 @@ fn 26 std_fs$refusal_of (string,ref) -> any
   local.get 0   ; arg 0
   call 29   ; std_fs$has_nul
   if $L0 void
-    data.const 0 38   ; pool[0] std_io$IOError[]
+    data.const 0 39   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 38 safe   ; std_io$IOError[]
+    array.get 39 safe   ; std_io$IOError[]
     return
   end $L0
   local.field 1 21 1   ; arg 1 std_fs$OpenOptions.write
@@ -1325,17 +1337,17 @@ fn 27 std_fs$system_open (string,ref) -> any
       return
     end $L2
     local.get 2   ; $call_2
-    retag 2   ; i32
+    retag 23   ; system_posix$Fd
     return
   end $L1
   local.get 2   ; $call_2
-  retag 2   ; i32
+  retag 23   ; system_posix$Fd
   return
 end
 
 fn 28 std_fs$fd_of (any) -> i32
   local.get 0   ; arg 0
-  type_check 2   ; i32
+  type_check 23   ; system_posix$Fd
   if $L0 void
   else
     unreachable "@unreachable match: a variant the arms assert cannot occur was reached"
@@ -1462,9 +1474,9 @@ fn 34 std_fs$File$std_io$Writer$write (ref,any) -> any
   local.field 0 20 1   ; arg 0 std_fs$File.closed
   ref.cast 12   ; bool
   if $L0 void
-    data.const 1 38   ; pool[1] std_io$IOError[]
+    data.const 1 39   ; pool[1] std_io$IOError[]
     i64.const 0
-    array.get 38 safe   ; std_io$IOError[]
+    array.get 39 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 1   ; arg 1
@@ -1574,16 +1586,16 @@ fn 36 images_ppm$encode (ref) -> any
   local __off_5 i64
   local $len_78 i64
   local $call_82 ref
-  local.field 0 30 2   ; arg 0 images_ppm$Ppm.maxval
-  ref.cast 34   ; u32
+  local.field 0 31 2   ; arg 0 images_ppm$Ppm.maxval
+  ref.cast 35   ; u32
   i32.const 0
   i32.eq
   if $L0 void
     bool.const true
     local.set 1   ; or_res
   else
-    local.field 0 30 2   ; arg 0 images_ppm$Ppm.maxval
-    ref.cast 34   ; u32
+    local.field 0 31 2   ; arg 0 images_ppm$Ppm.maxval
+    ref.cast 35   ; u32
     i32.const 65535
     u32.gt
     local.set 1   ; or_res
@@ -1600,8 +1612,8 @@ fn 36 images_ppm$encode (ref) -> any
     string.const 25   ; "ppm: maxval must be in 1..=65535, got "
     call 4   ; std_core$write_string_at
     local.set 3   ; __off_1
-    local.field 0 30 2   ; arg 0 images_ppm$Ppm.maxval
-    ref.cast 34   ; u32
+    local.field 0 31 2   ; arg 0 images_ppm$Ppm.maxval
+    ref.cast 35   ; u32
     u32.to_i64
     local.set 4   ; $cast_18
     local.get 2   ; __buf_0
@@ -1612,19 +1624,19 @@ fn 36 images_ppm$encode (ref) -> any
     local.get 2   ; __buf_0
     local.get 3   ; __off_1
     call 3   ; std_core$finish_buffer
-    struct.new 32   ; images_ppm$PpmError
+    struct.new 33   ; images_ppm$PpmError
     return
   end $L1
-  local.field 0 30 2   ; arg 0 images_ppm$Ppm.maxval
-  ref.cast 34   ; u32
+  local.field 0 31 2   ; arg 0 images_ppm$Ppm.maxval
+  ref.cast 35   ; u32
   call 38   ; images_ppm$bytes_per_sample
   local.set 3   ; __off_1
-  local.field 0 30 0   ; arg 0 images_ppm$Ppm.width
-  ref.cast 34   ; u32
+  local.field 0 31 0   ; arg 0 images_ppm$Ppm.width
+  ref.cast 35   ; u32
   u32.to_i64
   local.set 5   ; $cast_26
-  local.field 0 30 1   ; arg 0 images_ppm$Ppm.height
-  ref.cast 34   ; u32
+  local.field 0 31 1   ; arg 0 images_ppm$Ppm.height
+  ref.cast 35   ; u32
   u32.to_i64
   local.set 6   ; $cast_28
   local.get 5   ; $cast_26
@@ -1635,7 +1647,7 @@ fn 36 images_ppm$encode (ref) -> any
   local.get 3   ; __off_1
   i64.checked_mul
   local.set 3   ; __off_1
-  local.field 0 30 3   ; arg 0 images_ppm$Ppm.pixels
+  local.field 0 31 3   ; arg 0 images_ppm$Ppm.pixels
   array.len
   local.get 3   ; __off_1
   i64.ne
@@ -1651,8 +1663,8 @@ fn 36 images_ppm$encode (ref) -> any
     string.const 28   ; "P6\n"
     call 4   ; std_core$write_string_at
     local.set 9   ; __off_5
-    local.field 0 30 0   ; arg 0 images_ppm$Ppm.width
-    ref.cast 34   ; u32
+    local.field 0 31 0   ; arg 0 images_ppm$Ppm.width
+    ref.cast 35   ; u32
     u32.to_i64
     local.set 4   ; $cast_18
     local.get 8   ; __buf_4
@@ -1665,8 +1677,8 @@ fn 36 images_ppm$encode (ref) -> any
     string.const 29   ; " "
     call 4   ; std_core$write_string_at
     local.set 9   ; __off_5
-    local.field 0 30 1   ; arg 0 images_ppm$Ppm.height
-    ref.cast 34   ; u32
+    local.field 0 31 1   ; arg 0 images_ppm$Ppm.height
+    ref.cast 35   ; u32
     u32.to_i64
     local.set 4   ; $cast_18
     local.get 8   ; __buf_4
@@ -1679,8 +1691,8 @@ fn 36 images_ppm$encode (ref) -> any
     string.const 9   ; "\n"
     call 4   ; std_core$write_string_at
     local.set 9   ; __off_5
-    local.field 0 30 2   ; arg 0 images_ppm$Ppm.maxval
-    ref.cast 34   ; u32
+    local.field 0 31 2   ; arg 0 images_ppm$Ppm.maxval
+    ref.cast 35   ; u32
     u32.to_i64
     local.set 4   ; $cast_18
     local.get 8   ; __buf_4
@@ -1699,7 +1711,7 @@ fn 36 images_ppm$encode (ref) -> any
     local.tee 7   ; header
     string.byte_len
     local.set 9   ; __off_5
-    local.field 0 30 3   ; arg 0 images_ppm$Ppm.pixels
+    local.field 0 31 3   ; arg 0 images_ppm$Ppm.pixels
     array.len
     local.set 10   ; $len_78
     local.get 9   ; __off_5
@@ -1713,7 +1725,7 @@ fn 36 images_ppm$encode (ref) -> any
     local.get 8   ; __buf_4
     local.get 11   ; $call_82
     array.push_all
-    local.field 0 30 3   ; arg 0 images_ppm$Ppm.pixels
+    local.field 0 31 3   ; arg 0 images_ppm$Ppm.pixels
     local.set 11   ; $call_82
     local.get 8   ; __buf_4
     local.get 11   ; $call_82
@@ -1731,7 +1743,7 @@ fn 36 images_ppm$encode (ref) -> any
   string.const 26   ; "ppm: pixels is "
   call 4   ; std_core$write_string_at
   local.set 5   ; $cast_26
-  local.field 0 30 3   ; arg 0 images_ppm$Ppm.pixels
+  local.field 0 31 3   ; arg 0 images_ppm$Ppm.pixels
   array.len
   local.set 6   ; $cast_28
   local.get 2   ; __buf_0
@@ -1752,7 +1764,7 @@ fn 36 images_ppm$encode (ref) -> any
   local.get 2   ; __buf_0
   local.get 5   ; $cast_26
   call 3   ; std_core$finish_buffer
-  struct.new 32   ; images_ppm$PpmError
+  struct.new 33   ; images_ppm$PpmError
   return
 end
 
@@ -1803,7 +1815,7 @@ fn 37 images_ppm$decode (ref) -> any
   local.get 1   ; or_res
   if $L2 void
     string.const 30   ; "ppm: not a P6 stream (bad magic)"
-    struct.new 32   ; images_ppm$PpmError
+    struct.new 33   ; images_ppm$PpmError
     return
   end $L2
   local.get 0   ; arg 0
@@ -1814,15 +1826,15 @@ fn 37 images_ppm$decode (ref) -> any
   local.get 2   ; p0
   call 40   ; images_ppm$scan_uint
   local.set 3   ; w
-  local.field 3 35 2   ; w images_ppm$ScanInt.found
+  local.field 3 36 2   ; w images_ppm$ScanInt.found
   ref.cast 12   ; bool
   if $L3 void
   else
     string.const 31   ; "ppm: missing or invalid width"
-    struct.new 32   ; images_ppm$PpmError
+    struct.new 33   ; images_ppm$PpmError
     return
   end $L3
-  local.field 3 35 1   ; w images_ppm$ScanInt.pos
+  local.field 3 36 1   ; w images_ppm$ScanInt.pos
   ref.cast 5   ; i64
   local.set 2   ; p0
   local.get 0   ; arg 0
@@ -1833,15 +1845,15 @@ fn 37 images_ppm$decode (ref) -> any
   local.get 2   ; p0
   call 40   ; images_ppm$scan_uint
   local.set 4   ; h
-  local.field 4 35 2   ; h images_ppm$ScanInt.found
+  local.field 4 36 2   ; h images_ppm$ScanInt.found
   ref.cast 12   ; bool
   if $L4 void
   else
     string.const 32   ; "ppm: missing or invalid height"
-    struct.new 32   ; images_ppm$PpmError
+    struct.new 33   ; images_ppm$PpmError
     return
   end $L4
-  local.field 4 35 1   ; h images_ppm$ScanInt.pos
+  local.field 4 36 1   ; h images_ppm$ScanInt.pos
   ref.cast 5   ; i64
   local.set 2   ; p0
   local.get 0   ; arg 0
@@ -1852,24 +1864,24 @@ fn 37 images_ppm$decode (ref) -> any
   local.get 2   ; p0
   call 40   ; images_ppm$scan_uint
   local.set 5   ; mv
-  local.field 5 35 2   ; mv images_ppm$ScanInt.found
+  local.field 5 36 2   ; mv images_ppm$ScanInt.found
   ref.cast 12   ; bool
   if $L5 void
   else
     string.const 33   ; "ppm: missing or invalid maxval"
-    struct.new 32   ; images_ppm$PpmError
+    struct.new 33   ; images_ppm$PpmError
     return
   end $L5
-  local.field 5 35 0   ; mv images_ppm$ScanInt.value
-  ref.cast 34   ; u32
+  local.field 5 36 0   ; mv images_ppm$ScanInt.value
+  ref.cast 35   ; u32
   i32.const 0
   i32.eq
   if $L6 void
     bool.const true
     local.set 1   ; or_res
   else
-    local.field 5 35 0   ; mv images_ppm$ScanInt.value
-    ref.cast 34   ; u32
+    local.field 5 36 0   ; mv images_ppm$ScanInt.value
+    ref.cast 35   ; u32
     i32.const 65535
     u32.gt
     local.set 1   ; or_res
@@ -1886,8 +1898,8 @@ fn 37 images_ppm$decode (ref) -> any
     string.const 25   ; "ppm: maxval must be in 1..=65535, got "
     call 4   ; std_core$write_string_at
     local.set 2   ; p0
-    local.field 5 35 0   ; mv images_ppm$ScanInt.value
-    ref.cast 34   ; u32
+    local.field 5 36 0   ; mv images_ppm$ScanInt.value
+    ref.cast 35   ; u32
     u32.to_i64
     local.set 7   ; $cast_59
     local.get 6   ; __buf_0
@@ -1898,10 +1910,10 @@ fn 37 images_ppm$decode (ref) -> any
     local.get 6   ; __buf_0
     local.get 2   ; p0
     call 3   ; std_core$finish_buffer
-    struct.new 32   ; images_ppm$PpmError
+    struct.new 33   ; images_ppm$PpmError
     return
   end $L7
-  local.field 5 35 1   ; mv images_ppm$ScanInt.pos
+  local.field 5 36 1   ; mv images_ppm$ScanInt.pos
   ref.cast 5   ; i64
   local.set 2   ; p0
   local.get 0   ; arg 0
@@ -1914,7 +1926,7 @@ fn 37 images_ppm$decode (ref) -> any
     bool.const true
     local.set 1   ; or_res
   else
-    local.field 5 35 1   ; mv images_ppm$ScanInt.pos
+    local.field 5 36 1   ; mv images_ppm$ScanInt.pos
     ref.cast 5   ; i64
     local.set 2   ; p0
     local.get 0   ; arg 0
@@ -1928,24 +1940,24 @@ fn 37 images_ppm$decode (ref) -> any
   local.get 1   ; or_res
   if $L9 void
     string.const 34   ; "ppm: missing whitespace after maxval"
-    struct.new 32   ; images_ppm$PpmError
+    struct.new 33   ; images_ppm$PpmError
     return
   end $L9
-  local.field 5 35 1   ; mv images_ppm$ScanInt.pos
+  local.field 5 36 1   ; mv images_ppm$ScanInt.pos
   ref.cast 5   ; i64
   i64.const 1
   i64.checked_add
   local.set 2   ; p0
-  local.field 5 35 0   ; mv images_ppm$ScanInt.value
-  ref.cast 34   ; u32
+  local.field 5 36 0   ; mv images_ppm$ScanInt.value
+  ref.cast 35   ; u32
   call 38   ; images_ppm$bytes_per_sample
   local.set 8   ; $len_64
-  local.field 3 35 0   ; w images_ppm$ScanInt.value
-  ref.cast 34   ; u32
+  local.field 3 36 0   ; w images_ppm$ScanInt.value
+  ref.cast 35   ; u32
   u32.to_i64
   local.set 9   ; $cast_82
-  local.field 4 35 0   ; h images_ppm$ScanInt.value
-  ref.cast 34   ; u32
+  local.field 4 36 0   ; h images_ppm$ScanInt.value
+  ref.cast 35   ; u32
   u32.to_i64
   local.set 10   ; $cast_84
   local.get 9   ; $cast_82
@@ -1979,20 +1991,20 @@ fn 37 images_ppm$decode (ref) -> any
     local.get 6   ; __buf_0
     local.get 11   ; $slice_110
     array.push_all
-    local.field 3 35 0   ; w images_ppm$ScanInt.value
-    ref.cast 34   ; u32
+    local.field 3 36 0   ; w images_ppm$ScanInt.value
+    ref.cast 35   ; u32
     local.set 12   ; $field_111
-    local.field 4 35 0   ; h images_ppm$ScanInt.value
-    ref.cast 34   ; u32
+    local.field 4 36 0   ; h images_ppm$ScanInt.value
+    ref.cast 35   ; u32
     local.set 13   ; $field_112
-    local.field 5 35 0   ; mv images_ppm$ScanInt.value
-    ref.cast 34   ; u32
+    local.field 5 36 0   ; mv images_ppm$ScanInt.value
+    ref.cast 35   ; u32
     local.set 14   ; $field_113
     local.get 12   ; $field_111
     local.get 13   ; $field_112
     local.get 14   ; $field_113
     local.get 6   ; __buf_0
-    struct.new 30   ; images_ppm$Ppm
+    struct.new 31   ; images_ppm$Ppm
     return
   end $L10
   i64.const 72
@@ -2023,7 +2035,7 @@ fn 37 images_ppm$decode (ref) -> any
   local.get 3   ; w
   local.get 2   ; p0
   call 3   ; std_core$finish_buffer
-  struct.new 32   ; images_ppm$PpmError
+  struct.new 33   ; images_ppm$PpmError
   return
 end
 
@@ -2153,7 +2165,7 @@ fn 40 images_ppm$scan_uint (ref,i64) -> ref
           local.get 4   ; v
           local.get 3   ; p
           bool.const false
-          struct.new 35   ; images_ppm$ScanInt
+          struct.new 36   ; images_ppm$ScanInt
           return
         end $L4
         local.get 4   ; v
@@ -2177,7 +2189,7 @@ fn 40 images_ppm$scan_uint (ref,i64) -> ref
   local.get 4   ; v
   local.get 3   ; p
   local.get 7   ; $gt_30
-  struct.new 35   ; images_ppm$ScanInt
+  struct.new 36   ; images_ppm$ScanInt
   return
 end
 
@@ -2236,7 +2248,7 @@ fn 41 images_ppm$is_ws_byte (u8) -> bool
 end
 
 fn 42 images_ppm$PpmError$std_core$Error$message (ref) -> string
-  local.field 0 32 0   ; arg 0 images_ppm$PpmError.msg
+  local.field 0 33 0   ; arg 0 images_ppm$PpmError.msg
   ref.cast 3   ; string
   return
 end
@@ -2250,8 +2262,8 @@ fn 43 images_ppm$Ppm$std_core$Display$to_string (ref) -> string
   local $call_19 i64
   local __buf_5 ref
   local $cast_27 u64
-  local.field 0 30 2   ; arg 0 images_ppm$Ppm.maxval
-  ref.cast 34   ; u32
+  local.field 0 31 2   ; arg 0 images_ppm$Ppm.maxval
+  ref.cast 35   ; u32
   call 38   ; images_ppm$bytes_per_sample
   i64.const 1
   i64.eq
@@ -2262,16 +2274,16 @@ fn 43 images_ppm$Ppm$std_core$Display$to_string (ref) -> string
     string.const 37   ; "16-bit"
     local.set 1   ; depth
   end $L0
-  local.field 0 30 0   ; arg 0 images_ppm$Ppm.width
-  ref.cast 34   ; u32
+  local.field 0 31 0   ; arg 0 images_ppm$Ppm.width
+  ref.cast 35   ; u32
   local.set 2   ; __p_0
-  local.field 0 30 1   ; arg 0 images_ppm$Ppm.height
-  ref.cast 34   ; u32
+  local.field 0 31 1   ; arg 0 images_ppm$Ppm.height
+  ref.cast 35   ; u32
   local.set 3   ; __p_1
-  local.field 0 30 2   ; arg 0 images_ppm$Ppm.maxval
-  ref.cast 34   ; u32
+  local.field 0 31 2   ; arg 0 images_ppm$Ppm.maxval
+  ref.cast 35   ; u32
   local.set 4   ; __p_2
-  local.field 0 30 3   ; arg 0 images_ppm$Ppm.pixels
+  local.field 0 31 3   ; arg 0 images_ppm$Ppm.pixels
   array.len
   local.set 5   ; __p_3
   local.get 1   ; depth

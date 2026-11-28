@@ -99,7 +99,7 @@ baked_value :: fn(ctx: EmitterCtx, el: LoweredExpr, boxed: bool) -> BcDataValue 
 
 // The tag a leaf of `t` boxed carries, when not its kind's: an enum's own.
 leaf_tag :: fn(ctx: EmitterCtx, t: Type, boxed: bool) -> i32 =
-    if boxed && t is EnumType { intern_box_tag(t, ctx) } else { -1 }
+    if boxed && has_nominal_tag(t) { intern_box_tag(t, ctx) } else { -1 }
 
 // Whether the field `name` of the struct `row` holds its value in a box.
 boxes_field :: fn(ctx: EmitterCtx, row: BcType, name: string) -> bool {

@@ -144,6 +144,8 @@
     fn std.path.starts_with  // std_path$starts_with
     fn std.path.to_path  // std_path$to_path
     fn std.path.without_trailing_separators  // std_path$without_trailing_separators
+    fn std_path$Path$Equals$equals
+    fn std_path$Path$Equals$equals$guard
   std/string
     fn std.string.ends_with  // std_string$ends_with
     fn std.string.last_index_of  // std_string$last_index_of
@@ -159,3 +161,8 @@
     fn std_target$Arch$Equals$equals$guard
     fn std_target$Os$Equals$equals
     fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

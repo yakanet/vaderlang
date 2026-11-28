@@ -222,18 +222,16 @@ export intern_type :: fn(t: Type, ctx: EmitterCtx) -> i32 {
     return new_index
 }
 
-/// The tag a value of `t` carries once boxed: the `BcNominal` row of an enum, the
-/// row `intern_type` gives any other type. An enum is still stored under its
-/// representation's row, so only what writes or tests a tag asks for this one.
+/// The tag a value of `t` carries once boxed: the `BcNominal` row of an enum or a
+/// scalar distinct (`has_nominal_tag`), the row `intern_type` gives any other type.
+/// Such a type is still stored under its representation's row, so only what writes
+/// or tests a tag asks for this one.
 ///
 /// @param t    the static type of the boxed value.
 /// @param ctx  the emit context.
 /// @return     the type-table index of the tag.
 export intern_box_tag :: fn(t: Type, ctx: EmitterCtx) -> i32 {
-    if t !is EnumType {
-        return intern_type(t, ctx)
-    }
-    name :: declaration_mangle(t.symbol.module_name, t.symbol.name)
+    name :: nominal_tag_name(t) else return intern_type(t, ctx)
     new_index :: i32(ctx.types.len())
     existing :: ctx.type_key.get_or_put(box_tag_key(t), new_index)
     if existing != new_index {
@@ -252,10 +250,17 @@ export intern_box_tag :: fn(t: Type, ctx: EmitterCtx) -> i32 {
 ///
 /// @param t  the static type of a boxed value.
 export box_tag_key :: fn(t: Type) -> string {
-    if t is EnumType {
-        return "nominal ${declaration_mangle(t.symbol.module_name, t.symbol.name)}"
+    name :: nominal_tag_name(t) else return type_intern_key(t)
+    return "nominal ${name}"
+}
+
+// The name of the `BcNominal` row of `t`, null when `t` has none (`has_nominal_tag`).
+nominal_tag_name :: fn(t: Type) -> string | null {
+    symbol :: nominal_symbol(t)
+    if symbol == null || !has_nominal_tag(t) {
+        return null
     }
-    return type_intern_key(t)
+    return declaration_mangle(symbol.module_name, symbol.name)
 }
 
 /// Intern a string literal into the module-wide pool. Returns the

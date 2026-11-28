@@ -21,18 +21,19 @@ type 18 struct std_fs$File { handle:22,closed:6 }
 type 19 union 15,7
 type 20 struct __defer_env_std_fs_1 { cap_0:18 }
 type 21 struct std_fs$OpenOptions { read:6,write:6,append:6,create:6,truncate:6,create_new:6 }
-type 22 union 2,23,24
-type 23 scalar pointer
-type 24 struct std_fs$WasiFile { descriptor:27,position:5,append:6,read:28,ended:6 }
-type 25 union 5,15
-type 26 union 2,23,15,24
-type 27 struct wasi_0filesystem_types_10_23_20$Descriptor { handle:2 }
-type 28 union 0,29
-type 29 struct std_fs$WasiRead { bytes:10,done:11 }
-type 30 union 31,1
-type 31 ref std_core$Error
-type 32 fn () -> 1
-type 33 array 15
+type 22 union 23,24,25
+type 23 nominal system_posix$Fd i32
+type 24 nominal system_windows$Handle pointer
+type 25 struct std_fs$WasiFile { descriptor:28,position:5,append:6,read:29,ended:6 }
+type 26 union 5,15
+type 27 union 23,24,15,25
+type 28 struct wasi_0filesystem_types_10_23_20$Descriptor { handle:2 }
+type 29 union 0,30
+type 30 struct std_fs$WasiRead { bytes:10,done:11 }
+type 31 union 32,1
+type 32 ref std_core$Error
+type 33 fn () -> 1
+type 34 array 15
 string 0 "/vader_io_roundtrip.txt"
 string 1 "hello from vader"
 string 2 "exists: "
@@ -98,6 +99,17 @@ impl 18 std_io$Writer
 impl 15 std_core$Error
 impl 4 std_core$ByteAccess
 impl 18 std_io$Reader
+impl 23 std_core$Display
+impl 23 std_core$Equals
+impl 23 std_core$Hash
+impl 23 std_core$Comparable
+impl 23 std_core$Step
+impl 23 std_core$Add
+impl 23 std_core$Sub
+impl 23 std_core$Mul
+impl 23 std_core$Div
+impl 23 std_core$Zero
+impl 23 std_core$One
 vtable std_core$Error.message 15 42
 export main 0
 
@@ -153,7 +165,7 @@ fn 0 snippet$main () -> i32
     return.lit i32.const 0
   end $L0
   local.get 4   ; contents
-  type_check 31   ; ref std_core$Error
+  type_check 32   ; ref std_core$Error
   if $L1 void
   else
     unreachable "non-exhaustive match (T3013 should have caught this)"
@@ -555,7 +567,7 @@ fn 18 std_fs$read_file_bytes (string,i64) -> any
   ref.cast 18   ; std_fs$File
   local.tee 2   ; f
   struct.new 20   ; __defer_env_std_fs_1
-  make_closure 19 32   ; __defer_std_fs_0 fn
+  make_closure 19 33   ; __defer_std_fs_0 fn
   defer.push
   array.new 7 0   ; u8[]
   local.set 5   ; out
@@ -857,9 +869,9 @@ fn 26 std_fs$refusal_of (string,ref) -> any
   local.get 0   ; arg 0
   call 29   ; std_fs$has_nul
   if $L0 void
-    data.const 0 33   ; pool[0] std_io$IOError[]
+    data.const 0 34   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 33 safe   ; std_io$IOError[]
+    array.get 34 safe   ; std_io$IOError[]
     return
   end $L0
   local.field 1 21 1   ; arg 1 std_fs$OpenOptions.write
@@ -968,17 +980,17 @@ fn 27 std_fs$system_open (string,ref) -> any
       return
     end $L2
     local.get 2   ; $call_2
-    retag 2   ; i32
+    retag 23   ; system_posix$Fd
     return
   end $L1
   local.get 2   ; $call_2
-  retag 2   ; i32
+  retag 23   ; system_posix$Fd
   return
 end
 
 fn 28 std_fs$fd_of (any) -> i32
   local.get 0   ; arg 0
-  type_check 2   ; i32
+  type_check 23   ; system_posix$Fd
   if $L0 void
   else
     unreachable "@unreachable match: a variant the arms assert cannot occur was reached"
@@ -1105,9 +1117,9 @@ fn 34 std_fs$File$std_io$Writer$write (ref,any) -> any
   local.field 0 18 1   ; arg 0 std_fs$File.closed
   ref.cast 6   ; bool
   if $L0 void
-    data.const 1 33   ; pool[1] std_io$IOError[]
+    data.const 1 34   ; pool[1] std_io$IOError[]
     i64.const 0
-    array.get 33 safe   ; std_io$IOError[]
+    array.get 34 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 1   ; arg 1
@@ -1208,7 +1220,7 @@ end
 fn 36 std_testing$assert_succeeds (any) -> void
   local $vcall_4 string
   local.get 0   ; arg 0
-  type_check 31   ; ref std_core$Error
+  type_check 32   ; ref std_core$Error
   if $L0 void
   else
     return

@@ -93,24 +93,26 @@ every instance of a declaration with an impl of the trait, whatever its type
 arguments, without checking the impl's bounds. And `is f32` and `is f64`
 both accept either tag. `TODO.md` lists both as bugs.
 
-A box holds an enum under an index of its own, which tests and trait calls read
-as the enum's: `is Color` is false for a `u8` or a `Fruit` that stores the same
-integer, and the enum's `Equals` answers `false` for a value of another type
-([ADR 0187](adr/0187-a-boxed-enum-carries-its-own-type.md)). An integer range type
-and a distinct type have no index of their own: a box holds a range under its
-integer's index, a distinct under its backing's (over a struct, an array, a tuple
-or a function, a distinct is the backing's object, header included). So `is`
-cannot tell `Hour` from `u8` in a `Hour | u8`, a union SPEC §4 *Unions* rejects,
-and a trait call on a boxed distinct reaches the representation's impl, the type's
-own impl only when the representation has none.
+A box holds an enum, or a distinct over a primitive, an integer or an enum, under
+an index of its own, which tests and trait calls read as that type's: `is Color`
+is false for a `u8` or a `Fruit` that stores the same integer, `is Meters` for an
+`f64`, and the type's `Equals` answers `false` for a value of another type
+([ADR 0187](adr/0187-a-boxed-enum-carries-its-own-type.md),
+[ADR 0189](adr/0189-a-boxed-scalar-distinct-carries-its-own-type.md)). A trait the
+type does not implement itself is its representation's: the index takes the
+representation's entry in that vtable. An integer range type and a distinct over
+an object have no index of their own: a box holds a range under its integer's
+index, and a distinct over a struct, an array, a tuple or a function is the
+backing's object, header included. So `is` cannot tell `Hour` from `u8` in a
+`Hour | u8`, a union SPEC §4 *Unions* rejects.
 
 On the VM, a union slot holds the member's own `Value`, whose variant is the tag;
 the native build of the VM stores a scalar `Value` without allocating
 ([ADR 0025](adr/0025-a-vm-scalar-rides-in-its-box.md)). That tag is coarser than the
 native one (one `I32Val` for any integer up to 32 bits), so a test on a union of
-integer widths can answer differently (`TODO.md`). An enum is the exception: the
-`retag` that boxes it wraps its integer in a `NominalVal` naming its index, and the
-cast back to the integer unwraps it, as does a call to a function that takes it
+integer widths can answer differently (`TODO.md`). A type with an index of its own
+is the exception: the `retag` that boxes it wraps its representation in a
+`NominalVal` naming that index, and the cast back to the representation unwraps it, as does a call to a function that takes it
 bare through a fn value or a trait. A struct or an array is tested by the index it
 carries.
 

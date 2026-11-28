@@ -4,7 +4,19 @@ type 1 scalar void
 type 2 array 3
 type 3 scalar i64
 type 4 scalar i32
-type 5 union 0,3
+type 5 union 0,6
+type 6 nominal snippet$UserId i64
+impl 6 std_core$Display
+impl 6 std_core$Equals
+impl 6 std_core$Hash
+impl 6 std_core$Comparable
+impl 6 std_core$Step
+impl 6 std_core$Add
+impl 6 std_core$Sub
+impl 6 std_core$Mul
+impl 6 std_core$Div
+impl 6 std_core$Zero
+impl 6 std_core$One
 export main 2
 
 fn 0 snippet$sum_ids (ref) -> i32
@@ -68,7 +80,7 @@ fn 2 snippet$main () -> i32
   array.new 2 2   ; i64[]
   local.set 0   ; ids
   i64.const 12
-  retag 3   ; i64
+  retag 6   ; snippet$UserId
   i32.const -1
   call 1   ; snippet$unwrap_or
   local.set 1   ; present

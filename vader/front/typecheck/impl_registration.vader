@@ -319,11 +319,14 @@ has_iterator_impl :: fn(tables: ImplTables, key: string) -> bool {
     return ITERATOR_TRAIT_KEY in traits
 }
 
-// Append `trait_key` to `m[key]`'s bucket unless already present.
-// Shared by the three trait-membership recorders (`record_impl_members` + both
-// maps of `record_struct_trait`), generic over the key type so the id-keyed and
-// base-keyed maps use one form.
-add_trait_unique :: fn<K: Hash & Equals>(
+/// Append `trait_key` to `m[key]`'s bucket unless already present: what every
+/// trait-membership recorder writes with, the id-keyed maps and the base-keyed
+/// ones alike.
+///
+/// @param m          a membership map.
+/// @param key        the implementing type's key in `m`.
+/// @param trait_key  the trait it implements.
+export add_trait_unique :: fn<K: Hash & Equals>(
     m: Map<K, string[]>, key: K, trait_key: string,
 ) -> void {
     bucket :: m.get_or_put_with(key, () -> [])

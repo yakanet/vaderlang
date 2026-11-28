@@ -27,6 +27,13 @@
       present: i32 = snippet.unwrap_or(UserId(i64(12)), -1)
       return snippet.sum_ids(ids) + present
   }
+  snippet$UserId$Equals$equals :: fn(self: UserId, other: UserId) -> bool {
+      self == other
+  }
+  snippet$UserId$Equals$equals$guard :: fn(self: UserId, other: Any) -> bool {
+      (other is UserId) && snippet$UserId$Equals$equals(self, UserId(other))
+  }
+  vtable std.core.Equals.equals for UserId  snippet$UserId$Equals$equals$guard
 
 ## lowered in dependencies
   std/core

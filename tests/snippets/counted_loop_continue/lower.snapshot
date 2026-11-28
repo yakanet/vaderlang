@@ -393,6 +393,11 @@
     fn std_target$Arch$Equals$equals$guard
     fn std_target$Os$Equals$equals
     fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
 
 # Diagnostics
 [126:12] warning[W0010] label on a loop that has an iteration variable: target it by its variable `r`

@@ -59,3 +59,7 @@
     fn std.time.seconds  // std_time$seconds
     fn std.time.to_millis  // std_time$to_millis
     fn std.time.to_seconds  // std_time$to_seconds
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

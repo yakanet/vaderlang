@@ -168,11 +168,35 @@
       std_core$Intrinsic$buffer_write_string(buf, c1, p2)
       std_core$Intrinsic$buffer_intern_string(buf, c2)
   }
+  snippet$Meters$Equals$equals :: fn(self: Meters, other: Meters) -> bool {
+      self == other
+  }
+  snippet$Label$Equals$equals :: fn(self: Label, other: Label) -> bool {
+      self == other
+  }
+  snippet$Seat$Equals$equals :: fn(self: Seat, other: Seat) -> bool {
+      self == other
+  }
+  snippet$UserId$std_core$Equals$equals$guard :: fn(self: UserId, other: Any) -> bool {
+      (other is UserId) && snippet.UserId.equals(self, UserId(other))
+  }
+  snippet$Meters$Equals$equals$guard :: fn(self: Meters, other: Any) -> bool {
+      (other is Meters) && snippet$Meters$Equals$equals(self, Meters(other))
+  }
+  snippet$Label$Equals$equals$guard :: fn(self: Label, other: Any) -> bool {
+      (other is Label) && snippet$Label$Equals$equals(self, Label(other))
+  }
+  snippet$Seat$Equals$equals$guard :: fn(self: Seat, other: Any) -> bool {
+      (other is Seat) && snippet$Seat$Equals$equals(self, Seat(other))
+  }
   vtable std.core.Display.to_string for Box<Box<Any>>  snippet.Box<Box<Any>>.to_string  // snippet$Box$std_core$Display$to_string__Any
   vtable std.core.Display.to_string for Box<Meters>  snippet.Box<Meters>.to_string  // snippet$Box$std_core$Display$to_string__snippet_Meters
   vtable std.core.Display.to_string for Box<f64>  snippet.Box<f64>.to_string  // snippet$Box$std_core$Display$to_string__f64
   vtable std.core.Display.to_string for Meters  snippet.Meters.to_string  // snippet$Meters$std_core$Display$to_string
-  vtable std.core.Equals.equals for UserId  snippet.UserId.equals  // snippet$UserId$std_core$Equals$equals
+  vtable std.core.Equals.equals for Label  snippet$Label$Equals$equals$guard
+  vtable std.core.Equals.equals for Meters  snippet$Meters$Equals$equals$guard
+  vtable std.core.Equals.equals for Seat  snippet$Seat$Equals$equals$guard
+  vtable std.core.Equals.equals for UserId  snippet$UserId$std_core$Equals$equals$guard
   vtable std.core.Hash.hash for UserId  snippet.UserId.hash  // snippet$UserId$std_core$Hash$hash
 
 ## lowered in dependencies
@@ -297,3 +321,8 @@
     fn std_target$Arch$Equals$equals$guard
     fn std_target$Os$Equals$equals
     fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

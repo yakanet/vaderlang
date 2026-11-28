@@ -1,0 +1,143 @@
+// vader/lower/nominal_equals: what a boxed enum or scalar distinct dispatches to.
+//
+// An enum implements `Equals` with no impl written (`has_builtin_impl`), and a
+// scalar distinct (`is_scalar_distinct`) without an `Equals` of its own compares
+// as its backing: where the type is known, `==` compares in place. Boxed, either
+// dispatches by its own tag (`has_nominal_tag`), so each gets the impl that
+// comparison is, `Color$Equals$equals`, which `guard_equals_slots` then guards as
+// it guards a written one. Every other trait it does not implement itself is its
+// representation's, which the vtable builder points its tag at
+// (`inherit_representation_entries`).
+//
+// Every enum and scalar distinct of the project gets one: the bytecode keeps only
+// those whose tag a box carries, the others reaching no vtable.
+
+module "vader/lower"
+
+import "std/collections"
+import "toolchain/span"
+import "vader/core/mangle"
+import "vader/core/mono"
+import "vader/core/symbol"
+import "vader/core/types"
+import "vader/front/typecheck"
+import "vader/lower/ir"
+
+/// Give every enum, and every scalar distinct with no `Equals` of its own, its
+/// `Equals` impl, see the file header. Runs before `guard_equals_slots`, which
+/// guards it.
+///
+/// @param project      the lowered project ; the module of each type gains its impl.
+/// @param project_ctx  reads the typed modules, mints the impls' symbols.
+nominal_equals_slots :: fn(project: LoweredProject, project_ctx: LowerProjectCtx) -> void {
+    for t in nominal_types(project_ctx) {
+        if t is DistinctType && project_ctx.impls.impls_for(t, EQUALS_TRAIT_KEY).len() > 0 {
+            continue
+        }
+        symbol :: nominal_symbol(t) else continue
+        push_to_module(project, home_of(project, symbol), nominal_equals_of(t, symbol, project_ctx))
+    }
+}
+
+/// Add to the trait membership of each scalar distinct the traits its backing
+/// implements and it does not: boxed under its own tag, it answers `is Trait` for
+/// them, as its value reaches their impls (`inherit_representation_entries`).
+///
+/// @param membership   the project's membership, by declaration symbol id.
+/// @param project_ctx  reads the typed modules and the impl registry.
+add_inherited_membership :: fn(
+    membership: Map<i32, string[]>,
+    project_ctx: LowerProjectCtx,
+) -> void {
+    for t in nominal_types(project_ctx) {
+        if t is DistinctType {
+            for trait_key in stored_traits(t.backing, membership, project_ctx) {
+                add_trait_unique(membership, t.symbol.id, trait_key)
+            }
+        }
+    }
+}
+
+// The traits a value stored as `t` implements, with or without an impl written.
+stored_traits :: fn(
+    t: Type,
+    membership: Map<i32, string[]>,
+    project_ctx: LowerProjectCtx,
+) -> string[] {
+    if t is EnumType {
+        return ENUM_BUILTIN_TRAITS + (membership[t.symbol.id] else [])
+    }
+    if t is DistinctType {
+        own :: membership[t.symbol.id] else []
+        return own + stored_traits(t.backing, membership, project_ctx)
+    }
+    out: string[]: []
+    for entry in project_ctx.impls.impls_on(impl_base_key(t)) {
+        out.push(entry.trait_key)
+    }
+    return out
+}
+
+// Every enum and scalar distinct the project declares, once each.
+nominal_types :: fn(project_ctx: LowerProjectCtx) -> Type[] {
+    seen :: Set<i32> {}
+    out: Type[]: []
+    for [_, typed] in project_ctx.typed.modules {
+        for [_, decl] in typed.enum_decls {
+            t :: declared_type_at(typed, decl.name_span)
+            if t is EnumType && seen.add(t.symbol.id) {
+                out.push(t)
+            }
+        }
+        for [id, t] in typed.resolved.alias_types {
+            if t is DistinctType && t.symbol.id == id && is_scalar_distinct(t) && seen.add(id) {
+                out.push(t)
+            }
+        }
+    }
+    return out
+}
+
+// The module that declares `symbol`, or the entry module when that one is not
+// lowered.
+home_of :: fn(project: LoweredProject, symbol: Symbol) -> string {
+    if project.modules[symbol.module] != null {
+        return symbol.module
+    }
+    return project.entry
+}
+
+// `self == other`, filling the `Equals.equals` slot of `t`.
+nominal_equals_of :: fn(t: Type, declared: Symbol, project_ctx: LowerProjectCtx) -> LoweredDecl {
+    span :: empty_span()
+    self_param :: guard_param("self", t, project_ctx)
+    other_param :: guard_param("other", t, project_ctx)
+    same :: equals_primop(
+        synth_ident(self_param.symbol, t, span),
+        synth_ident(other_param.symbol, t, span),
+        span,
+    )
+    name :: impl_member_mangle(declared.module_name, declared.name, TRAIT_EQUALS, METHOD_EQUALS)
+    symbol :: synthetic_symbol(next_project_synthetic_id(project_ctx), .Fn, name)
+    return LoweredFnDecl {
+        .mangled = name,
+        .params = [self_param, other_param],
+        .return_type = TY_BOOL,
+        .body = wrap_as_block(same, span),
+        .origin = MonoEntry {
+            .id = mint_mono_entry_id(project_ctx),
+            .is_main = false,
+            .mangled = name,
+            .decl = stub_decl_for(symbol),
+            .symbol = symbol,
+            .subst = new_substitution(),
+            .type_arguments = [],
+            .module = declared.module,
+            .vtable_slot = VtableSlot {
+                .trait_key = EQUALS_TRAIT_KEY,
+                .method = METHOD_EQUALS,
+                .instance_key = null,
+            },
+        },
+    }
+}

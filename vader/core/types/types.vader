@@ -994,8 +994,8 @@ export is_untagged :: fn(t: Type) -> bool {
 }
 
 /// Whether a boxed value of `t` is tagged as `t` itself, so a runtime `is t` tells it
-/// from a value of any other type. Not a distinct (`boxes_as_representation`), nor a
-/// type with no tag to test (`is_untagged`).
+/// from a value of any other type. Not a distinct over an object
+/// (`boxes_as_representation`), nor a type with no tag to test (`is_untagged`).
 ///
 /// @param t  the type of the value boxed.
 export carries_own_tag :: fn(t: Type) -> bool = match t {
@@ -1003,19 +1003,49 @@ export carries_own_tag :: fn(t: Type) -> bool = match t {
     is ArrayType | PrimitiveType | EnumType -> true
     // A machine integer's value is tagged as that integer.
     is RangeType -> is_machine_range(t)
-    is DistinctType | AnyType | TypeParamType | InferVar -> false
+    is DistinctType -> is_scalar_distinct(t)
+    is AnyType | TypeParamType | InferVar -> false
     // Never the receiver of an impl.
     is UnionType | TupleType | TraitType | FnType | SelfType | TypeMetaType -> false
     is NeverType | UnresolvedType | FreeIntType | FreeFloatType | FreeCharType -> false
 }
 
 /// Whether a boxed value of type `t` carries its representation's runtime type
-/// rather than its own : a distinct its backing's, an integer range its integer's.
-/// A trait dispatched on such a value reaches its own impl only where its type is
-/// known statically.
+/// rather than its own : a distinct over an object its backing's object, an integer
+/// range its integer's. A trait dispatched on such a value reaches its own impl
+/// only where its type is known statically.
 ///
 /// @param t  the type of the value boxed.
-export boxes_as_representation :: fn(t: Type) -> bool = t is DistinctType || is_refinement(t)
+export boxes_as_representation :: fn(t: Type) -> bool =
+    is_refinement(t) || t is DistinctType && !is_scalar_distinct(t)
+
+/// Whether a boxed value of `t` carries a type-table row of its own that names
+/// it: an enum or a scalar distinct (`is_scalar_distinct`), which are stored as
+/// their representation and boxed under their own name.
+///
+/// @param t  the type of the value boxed.
+export has_nominal_tag :: fn(t: Type) -> bool = t is EnumType || is_scalar_distinct(t)
+
+/// The declaration of an enum or a distinct ; null for any other type.
+///
+/// @param t  the type.
+export nominal_symbol :: fn(t: Type) -> Symbol | null {
+    if t is EnumType {
+        return t.symbol
+    }
+    return if t is DistinctType { t.symbol } else { null }
+}
+
+/// The type a value of `t` is stored as, one layer down: an enum's integer, a
+/// distinct's backing ; null for any other type.
+///
+/// @param t  the type.
+export stored_as :: fn(t: Type) -> Type | null {
+    if t is EnumType {
+        return machine_integer_type(t.repr)
+    }
+    return if t is DistinctType { t.backing } else { null }
+}
 
 // ---- tests ----------------------------------------------------------------
 

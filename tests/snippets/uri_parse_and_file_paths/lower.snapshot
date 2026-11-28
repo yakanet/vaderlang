@@ -86,6 +86,9 @@
   std/io
     fn std_io$IOErrorKind$Equals$equals
     fn std_io$IOErrorKind$Equals$equals$guard
+  std/path
+    fn std_path$Path$Equals$equals
+    fn std_path$Path$Equals$equals$guard
   std/string
     fn std.string.matches_at  // std_string$matches_at
     fn std.string.starts_with  // std_string$starts_with
@@ -102,6 +105,11 @@
     fn std_target$Arch$Equals$equals$guard
     fn std_target$Os$Equals$equals
     fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
   std/uri
     fn std.uri.Authority.to_string  // std_uri$Authority$std_core$Display$to_string
     fn std.uri.Uri.to_string  // std_uri$Uri$std_core$Display$to_string

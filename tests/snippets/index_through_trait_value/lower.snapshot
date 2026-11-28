@@ -193,3 +193,16 @@
     fn std_target$Arch$Equals$equals$guard
     fn std_target$Os$Equals$equals
     fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system_posix$Fd$Equals$equals
+    fn system_posix$Fd$Equals$equals$guard
+  system/windows
+    fn system_windows$PipeHandle$Equals$equals
+    fn system_windows$PipeHandle$Equals$equals$guard
+    fn system_windows$SocketHandle$Equals$equals
+    fn system_windows$SocketHandle$Equals$equals$guard

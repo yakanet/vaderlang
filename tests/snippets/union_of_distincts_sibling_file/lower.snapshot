@@ -35,6 +35,20 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
+  snippet$Celsius$Equals$equals :: fn(self: Celsius, other: Celsius) -> bool {
+      self == other
+  }
+  snippet$Label$Equals$equals :: fn(self: Label, other: Label) -> bool {
+      self == other
+  }
+  snippet$Celsius$Equals$equals$guard :: fn(self: Celsius, other: Any) -> bool {
+      (other is Celsius) && snippet$Celsius$Equals$equals(self, Celsius(other))
+  }
+  snippet$Label$Equals$equals$guard :: fn(self: Label, other: Any) -> bool {
+      (other is Label) && snippet$Label$Equals$equals(self, Label(other))
+  }
+  vtable std.core.Equals.equals for Celsius  snippet$Celsius$Equals$equals$guard
+  vtable std.core.Equals.equals for Label  snippet$Label$Equals$equals$guard
 
 ## lowered in dependencies
   std/console
@@ -85,3 +99,8 @@
     fn std_target$Arch$Equals$equals$guard
     fn std_target$Os$Equals$equals
     fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

@@ -221,43 +221,37 @@ settled_bound_member :: fn(
         }
     }
     dispatched :: dispatch_receiver(ctx, receiver, callee.trait_key)
-    own :: resolve_impl_member(ctx, dispatched, callee.trait_key, callee.member, callee.own_args)
-    if own != null || dispatched !is EnumType || callee.trait_key != HASH_TRAIT_KEY {
-        return own
-    }
-    // An enum's built-in `Hash` is its stored integer's ; its built-in `Equals` is
-    // the comparison itself, which the caller emits.
-    held :: machine_integer_type(dispatched.repr)
-    return resolve_impl_member(ctx, held, callee.trait_key, callee.member)
+    return resolve_impl_member(ctx, dispatched, callee.trait_key, callee.member, callee.own_args)
 }
 
-/// The type a member of `trait_key` runs on for `receiver`: a distinct that does
-/// not implement the trait itself runs its backing's. A generic instance keeps a
-/// scalar distinct (`instance_type`), so its body asks this.
+/// The type a member of `trait_key` runs on for `receiver`: a distinct or an enum
+/// that does not implement the trait itself runs its representation's, down to the
+/// integer, as its vtable row does. An enum's `Equals` is the comparison itself,
+/// which the caller emits. A generic instance keeps a scalar distinct
+/// (`instance_type`), so its body asks this.
 ///
 /// @param ctx        reads the impl registry.
 /// @param receiver   the receiver's type at this instance.
 /// @param trait_key  the trait the member belongs to.
 dispatch_receiver :: fn(ctx: FnLowerCtx, receiver: Type, trait_key: string) -> Type {
-    if receiver is DistinctType && ctx.project.impls.impls_for(receiver, trait_key).len() == 0 {
-        return dispatch_receiver(ctx, receiver.backing, trait_key)
+    below :: stored_as(receiver) else return receiver
+    if receiver is EnumType && trait_key == EQUALS_TRAIT_KEY {
+        return receiver
     }
-    return receiver
+    if ctx.project.impls.impls_for(receiver, trait_key).len() > 0 {
+        return receiver
+    }
+    return dispatch_receiver(ctx, below, trait_key)
 }
 
 // `receiver` as the impl `entry` is written for : a distinct reaches its backing's
 // impl through its backing, an enum its repr's.
 impl_receiver :: fn(entry: ImplEntry, receiver: Type) -> Type {
-    if receiver !is DistinctType | EnumType || impl_base_key(receiver) == entry.target {
+    if impl_base_key(receiver) == entry.target {
         return receiver
     }
-    if receiver is DistinctType {
-        return impl_receiver(entry, receiver.backing)
-    }
-    if receiver is EnumType {
-        return machine_integer_type(receiver.repr)
-    }
-    return receiver
+    below :: stored_as(receiver) else return receiver
+    return impl_receiver(entry, below)
 }
 
 /// Whether a site recorded as `callee` runs an `equals` the comparison primop

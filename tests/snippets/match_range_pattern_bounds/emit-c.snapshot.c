@@ -42,7 +42,7 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[14] = {
+const vader_type_info_t vader_type_info_table[15] = {
 	[2] = { .slot_size = 8 },
 	[3] = { .slot_size = 4 },
 	[4] = { .slot_size = 1 },
@@ -52,17 +52,18 @@ const vader_type_info_t vader_type_info_table[14] = {
 	[8] = { .slot_size = 16 },
 	[9] = { .slot_size = 4 },
 	[10] = { .slot_size = 16 },
-	[11] = {
+	[11] = { .slot_size = 8 },
+	[12] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
 		.slot_size = 8,
 	},
-	[12] = {
+	[13] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 4u,
 	},
-	[13] = { .slot_size = 1 },
+	[14] = { .slot_size = 1 },
 };
-const size_t vader_type_info_count = 14;
+const size_t vader_type_info_count = 15;
 
 /* Headers named by `@c_header` or a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>
@@ -72,7 +73,7 @@ const size_t vader_type_info_count = 14;
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 12u, 4u);
+	return (void*) vader_string_bytes_view(a0, 13u, 4u);
 }
 
 static int64_t vader_host_system_posix$sys_write(int32_t a0, void* a1, int64_t a2) {
@@ -268,7 +269,7 @@ static int32_t snippet$short(int64_t l0) {
 static int32_t snippet$maybe(vader_box_t l0) {
 	bool l1;
 	int64_t t0;
-	if (l0.tag == 2u) {
+	if (l0.tag == 11u) {
 		t0 = ((int64_t) l0.payload.i);
 		l1 = (t0 >= INT64_C(0));
 	} else {
@@ -401,7 +402,7 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t1);
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(62));
 	l1 = INT64_C(0);
-	t0 = snippet$maybe(vader_box_i64(2u, INT64_C(3)));
+	t0 = snippet$maybe(vader_box_i64(11u, INT64_C(3)));
 	l2 = ((int64_t) (int32_t) t0);
 	l1 = std_core$write_int(l0, l1, l2);
 	l1 = std_core$write_string_at(l0, l1, 1u);
@@ -409,7 +410,7 @@ static int32_t snippet$main(void) {
 	l2 = ((int64_t) (int32_t) t0);
 	l1 = std_core$write_int(l0, l1, l2);
 	l1 = std_core$write_string_at(l0, l1, 1u);
-	t0 = snippet$maybe(vader_box_i64(2u, INT64_C(30)));
+	t0 = snippet$maybe(vader_box_i64(11u, INT64_C(30)));
 	l2 = ((int64_t) (int32_t) t0);
 	l1 = std_core$write_int(l0, l1, l2);
 	t1 = std_core$finish_buffer(l0, l1);

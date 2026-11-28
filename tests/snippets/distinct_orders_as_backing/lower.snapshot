@@ -42,7 +42,14 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
+  snippet$Name$Equals$equals :: fn(self: Name, other: Name) -> bool {
+      self == other
+  }
+  snippet$Name$Equals$equals$guard :: fn(self: Name, other: Any) -> bool {
+      (other is Name) && snippet$Name$Equals$equals(self, Name(other))
+  }
   vtable std.core.Comparable.compare for Rgb  snippet.Rgb.compare  // snippet$Rgb$std_core$Comparable$compare
+  vtable std.core.Equals.equals for Name  snippet$Name$Equals$equals$guard
 
 ## lowered in dependencies
   std/console
@@ -73,3 +80,8 @@
     fn std_target$Arch$Equals$equals$guard
     fn std_target$Os$Equals$equals
     fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

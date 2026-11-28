@@ -11,15 +11,17 @@ type 8 array 7
 type 9 scalar bool
 type 10 array 11
 type 11 ref snippet$Shape
+type 12 nominal snippet$Square i32
 string 0 "\n"
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=8 param_types=4 param_c_out= param_by_address= (string) -> ref
 import 1 extern :write system_posix$sys_write headers=<unistd.h> result_type=6 param_types=2,8,6 param_c_out= param_by_address= (i32,ref,i64) -> i64
 import 2 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=2 () -> i32
 import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
+impl 12 snippet$Shape
 impl 3 snippet$Shape
 impl 5 std_core$ByteAccess
+vtable snippet$Shape.area 12 0
 vtable snippet$Shape.area 3 1
-vtable snippet$Shape.area 2 0
 export main 2
 
 fn 0 snippet$Square$Shape$area (i32) -> i32
@@ -65,7 +67,7 @@ fn 2 snippet$main () -> i32
   array.new 10 0   ; ref snippet$Shape[]
   local.tee 0   ; shapes
   i32.const 2
-  retag 2   ; i32
+  retag 12   ; snippet$Square
   array.push 11   ; ref snippet$Shape
   i32.const 10
   struct.new 3   ; snippet$Circle
@@ -76,7 +78,7 @@ fn 2 snippet$main () -> i32
   local.get 0   ; shapes
   i32.const 0
   i32.const 5
-  retag 2   ; i32
+  retag 12   ; snippet$Square
   array.set 10   ; ref snippet$Shape[]
   i32.const 4
   struct.new 3   ; snippet$Circle

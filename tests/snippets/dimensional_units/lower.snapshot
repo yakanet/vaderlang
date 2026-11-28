@@ -67,9 +67,37 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
+  snippet$Money$Equals$equals :: fn(self: Money, other: Money) -> bool {
+      self == other
+  }
+  snippet$Instant$Equals$equals :: fn(self: Instant, other: Instant) -> bool {
+      self == other
+  }
+  snippet$Duration$Equals$equals :: fn(self: Duration, other: Duration) -> bool {
+      self == other
+  }
+  snippet$Meters$Equals$equals :: fn(self: Meters, other: Meters) -> bool {
+      self == other
+  }
+  snippet$Money$Equals$equals$guard :: fn(self: Money, other: Any) -> bool {
+      (other is Money) && snippet$Money$Equals$equals(self, Money(other))
+  }
+  snippet$Instant$Equals$equals$guard :: fn(self: Instant, other: Any) -> bool {
+      (other is Instant) && snippet$Instant$Equals$equals(self, Instant(other))
+  }
+  snippet$Duration$Equals$equals$guard :: fn(self: Duration, other: Any) -> bool {
+      (other is Duration) && snippet$Duration$Equals$equals(self, Duration(other))
+  }
+  snippet$Meters$Equals$equals$guard :: fn(self: Meters, other: Any) -> bool {
+      (other is Meters) && snippet$Meters$Equals$equals(self, Meters(other))
+  }
   vtable std.core.Add.add for Instant  snippet.Instant.add  // snippet$Instant$std_core$Add$add
   vtable std.core.Add.add for Money  snippet.Money.add  // snippet$Money$std_core$Add$add
   vtable std.core.Comparable.compare for Money  snippet.Money.compare  // snippet$Money$std_core$Comparable$compare
+  vtable std.core.Equals.equals for Duration  snippet$Duration$Equals$equals$guard
+  vtable std.core.Equals.equals for Instant  snippet$Instant$Equals$equals$guard
+  vtable std.core.Equals.equals for Meters  snippet$Meters$Equals$equals$guard
+  vtable std.core.Equals.equals for Money  snippet$Money$Equals$equals$guard
   vtable std.core.Sub.sub for Instant  snippet.Instant.sub  // snippet$Instant$std_core$Sub$sub
 
 ## lowered in dependencies
@@ -101,3 +129,10 @@
     fn std_target$Arch$Equals$equals$guard
     fn std_target$Os$Equals$equals
     fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Instant$Equals$equals
+    fn std_time$Instant$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

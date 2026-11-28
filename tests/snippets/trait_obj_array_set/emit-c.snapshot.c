@@ -39,7 +39,7 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[12] = {
+const vader_type_info_t vader_type_info_table[13] = {
 	[2] = { .slot_size = 4 },
 	[3] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Circle_t),
@@ -62,8 +62,9 @@ const vader_type_info_t vader_type_info_table[12] = {
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 11u,
 	},
 	[11] = { .slot_size = 16 },
+	[12] = { .slot_size = 4 },
 };
-const size_t vader_type_info_count = 12;
+const size_t vader_type_info_count = 13;
 
 /* Headers named by `@c_header` or a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>
@@ -138,7 +139,7 @@ static int32_t snippet$main(void) {
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(10u, 0u, 0u, 11u);
 	l0 = (void*) _a0_arr;
-	vader_array_push((vader_array_t*) l0, vader_box_i32(2u, INT32_C(2)));
+	vader_array_push((vader_array_t*) l0, vader_box_i32(12u, INT32_C(2)));
 	vader_struct_snippet$Circle_t* _a1_obj = (vader_struct_snippet$Circle_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Circle_t));
 	vader_obj_header_init(_a1_obj, 3u);
 	_a1_obj->f_r = INT32_C(10);
@@ -147,7 +148,7 @@ static int32_t snippet$main(void) {
 	vader_array_t* _a2_slotarr = ((vader_array_t*) l0);
 	VADER_ARRAY_RESOLVE_BUF(_a2_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a2_slotarr, INT32_C(0))
-	vader_array_ref_store_box(_a2_slotarr->buf, vader_array_offset(_a2_slotarr) + (size_t) INT32_C(0), vader_box_i32(2u, INT32_C(5)));
+	vader_array_ref_store_box(_a2_slotarr->buf, vader_array_offset(_a2_slotarr) + (size_t) INT32_C(0), vader_box_i32(12u, INT32_C(5)));
 	VADER_WRITE_BARRIER(_a2_slotarr->buf);
 	vader_struct_snippet$Circle_t* _a3_obj = (vader_struct_snippet$Circle_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Circle_t));
 	vader_obj_header_init(_a3_obj, 3u);
@@ -335,8 +336,8 @@ static void std_console$println__string(vader_string_t l0) {
 /* vtable dispatchers */
 static int32_t snippet$Shape$area$$dispatch(vader_box_t recv) {
 	switch (recv.tag) {
+		case 12u: return snippet$Square$Shape$area(((int32_t) recv.payload.i));
 		case 3u: return snippet$Circle$Shape$area(recv.payload.obj);
-		case 2u: return snippet$Square$Shape$area(((int32_t) recv.payload.i));
 		default: vader_unreachable("vtable miss in snippet$Shape.area");
 	}
 	vader_unreachable("vtable miss in snippet$Shape.area");

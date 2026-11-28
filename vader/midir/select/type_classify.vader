@@ -37,7 +37,9 @@ export type_intern_key :: fn(t: Type) -> string = match t {
     // A range rides its representation the same way.
     is RangeType      -> storage_integer(t).name
     is ArrayType      -> "Array<${type_intern_key(t.element)}>"
-    is UnionType      -> "Union<${type_key_join(t.variants, "|")}>"
+    // A variant keys by the tag it is boxed under: an enum or a scalar distinct by
+    // its declaration, so `Duration | null` and `i64 | null` are two rows.
+    is UnionType      -> "Union<${argument_keys(t.variants)}>"
     is TupleType      -> "Tuple<${type_key_join(t.elements, "|")}>"
     is FnType         -> "Fn(${type_key_join(t.params, ",")})->${type_intern_key(t.return_type)}"
     is TypeParamType  -> display_type(t)
@@ -327,7 +329,7 @@ export type_intern_hash :: fn(t: Type) -> u64 = match t {
     is StructType     -> argument_hashes(mix64(mix64(FNV_OFFSET_64, 1), symbol_hash(t.symbol)), t.args)
     is TraitType      -> argument_hashes(mix64(mix64(FNV_OFFSET_64, 2), symbol_hash(t.symbol)), t.args)
     is ArrayType      -> mix64(mix64(FNV_OFFSET_64, 3), type_intern_hash(t.element))
-    is UnionType      -> type_args_hash(mix64(FNV_OFFSET_64, 4), t.variants)
+    is UnionType      -> argument_hashes(mix64(FNV_OFFSET_64, 4), t.variants)
     is TupleType      -> type_args_hash(mix64(FNV_OFFSET_64, 5), t.elements)
     is FnType         -> mix64(type_args_hash(mix64(FNV_OFFSET_64, 6), t.params), type_intern_hash(t.return_type))
 }
@@ -395,7 +397,7 @@ export same_intern_class :: fn(a: Type, b: Type) -> bool {
     if a is StructType { return b is StructType && same_symbol_class(a.symbol, b.symbol) && same_argument_list(a.args, b.args) }
     if a is TraitType  { return b is TraitType  && same_symbol_class(a.symbol, b.symbol) && same_argument_list(a.args, b.args) }
     if a is ArrayType  { return b is ArrayType  && same_intern_class(a.element, b.element) }
-    if a is UnionType  { return b is UnionType  && same_class_list(a.variants, b.variants) }
+    if a is UnionType  { return b is UnionType  && same_argument_list(a.variants, b.variants) }
     if a is TupleType  { return b is TupleType  && same_class_list(a.elements, b.elements) }
     if a is FnType {
         return b is FnType && same_class_list(a.params, b.params) && same_intern_class(a.return_type, b.return_type)

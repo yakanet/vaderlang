@@ -44,6 +44,27 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
+  snippet$Name$Equals$equals :: fn(self: Name, other: Name) -> bool {
+      self == other
+  }
+  snippet$Flag$Equals$equals :: fn(self: Flag, other: Flag) -> bool {
+      self == other
+  }
+  snippet$Count$Equals$equals :: fn(self: Count, other: Count) -> bool {
+      self == other
+  }
+  snippet$Name$Equals$equals$guard :: fn(self: Name, other: Any) -> bool {
+      (other is Name) && snippet$Name$Equals$equals(self, Name(other))
+  }
+  snippet$Flag$Equals$equals$guard :: fn(self: Flag, other: Any) -> bool {
+      (other is Flag) && snippet$Flag$Equals$equals(self, Flag(other))
+  }
+  snippet$Count$Equals$equals$guard :: fn(self: Count, other: Any) -> bool {
+      (other is Count) && snippet$Count$Equals$equals(self, Count(other))
+  }
+  vtable std.core.Equals.equals for Count  snippet$Count$Equals$equals$guard
+  vtable std.core.Equals.equals for Flag  snippet$Flag$Equals$equals$guard
+  vtable std.core.Equals.equals for Name  snippet$Name$Equals$equals$guard
 
 ## lowered in dependencies
   std/ascii
@@ -86,3 +107,8 @@
     fn std_target$Arch$Equals$equals$guard
     fn std_target$Os$Equals$equals
     fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

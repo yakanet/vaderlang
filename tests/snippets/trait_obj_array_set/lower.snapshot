@@ -40,8 +40,15 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
+  snippet$Square$Equals$equals :: fn(self: Square, other: Square) -> bool {
+      self == other
+  }
+  snippet$Square$Equals$equals$guard :: fn(self: Square, other: Any) -> bool {
+      (other is Square) && snippet$Square$Equals$equals(self, Square(other))
+  }
   vtable snippet.Shape.area for Circle  snippet.Circle.area  // snippet$Circle$Shape$area
   vtable snippet.Shape.area for Square  snippet.Square.area  // snippet$Square$Shape$area
+  vtable std.core.Equals.equals for Square  snippet$Square$Equals$equals$guard
 
 ## lowered in dependencies
   std/console
@@ -72,3 +79,8 @@
     fn std_target$Arch$Equals$equals$guard
     fn std_target$Os$Equals$equals
     fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

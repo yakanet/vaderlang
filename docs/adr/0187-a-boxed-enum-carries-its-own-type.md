@@ -6,6 +6,10 @@ Accepted (2026-11-27). Amends 0098: the tag of a boxed enum names the enum, no
 longer the integer that stores it. Range types and distinct types keep their
 representation's tag.
 
+Amended (2026-11-28) by 0189: a scalar distinct carries its own tag too, and a
+nominal row takes its representation's entry for every trait it does not
+implement, which replaces the special case for an enum's `Hash`.
+
 ## Context
 
 Under 0098 a scalar entering a boxed slot took the type-table row of its

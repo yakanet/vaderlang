@@ -49,7 +49,10 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
-  vtable std.core.Equals.equals for Path  snippet.Path.equals  // snippet$Path$std_core$Equals$equals
+  snippet$Path$std_core$Equals$equals$guard :: fn(self: Path, other: Any) -> bool {
+      (other is Path) && snippet.Path.equals(self, Path(other))
+  }
+  vtable std.core.Equals.equals for Path  snippet$Path$std_core$Equals$equals$guard
 
 ## lowered in dependencies
   std/console
@@ -80,3 +83,8 @@
     fn std_target$Arch$Equals$equals$guard
     fn std_target$Os$Equals$equals
     fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

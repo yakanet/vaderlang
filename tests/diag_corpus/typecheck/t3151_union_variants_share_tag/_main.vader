@@ -1,19 +1,23 @@
-// Two variants of a union carrying one run-time type (a distinct its backing, an
-// integer range its integer) could not be told apart; `kept_apart` mixes those
-// that can, enums included: an enum is carried as itself.
+// Two variants of a union carrying one run-time type (a distinct over an object its
+// backing's, an integer range its integer) could not be told apart; `kept_apart`
+// mixes those that can, enums and scalar distincts included: each is carried as
+// itself.
 module "snippet"
 
 export Fruit :: enum { Apple, Pear }
 export Color :: enum { Red, Green, Blue }
 export Wide :: enum(u16) { A, B }
 export Path :: string
+export Meters :: f64
+export Seconds :: f64
+export Bits :: u8[]
 export Hour :: Int in 0..=23
 export Point :: struct { x: i32 }
 
-export distinct_and_backing :: fn(v: Path | string) -> void {}
+export distinct_and_backing :: fn(v: Bits | u8[]) -> void {}
 export range_and_integer :: fn(v: Hour | u8) -> void {}
 
-export kept_apart :: fn(v: Fruit | Color | Wide | u8 | Point | string | null) -> void {}
+export kept_apart :: fn(v: Fruit | Color | Wide | u8 | Path | Meters | Seconds | Point | string | null) -> void {}
 
 main :: fn() -> i32 {
     return 0

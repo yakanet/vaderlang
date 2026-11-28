@@ -155,3 +155,8 @@
     fn std_target$Os$Equals$equals$guard
   std/testing
     fn std.testing.assert_lt<string>  // std_testing$assert_lt__string
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

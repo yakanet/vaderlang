@@ -71,13 +71,20 @@
   snippet.helper.triple :: fn(x: i32) -> i32 {  // snippet_helper$triple
       x * 3
   }
+  snippet_helper$Meters$Equals$equals :: fn(self: Meters, other: Meters) -> bool {
+      self == other
+  }
   snippet_helper$Color$Equals$equals :: fn(self: Color, other: Color) -> bool {
       self == other
+  }
+  snippet_helper$Meters$Equals$equals$guard :: fn(self: Meters, other: Any) -> bool {
+      (other is Meters) && snippet_helper$Meters$Equals$equals(self, Meters(other))
   }
   snippet_helper$Color$Equals$equals$guard :: fn(self: Color, other: Any) -> bool {
       (other is Color) && snippet_helper$Color$Equals$equals(self, Color(other))
   }
   vtable std.core.Equals.equals for Color  snippet_helper$Color$Equals$equals$guard
+  vtable std.core.Equals.equals for Meters  snippet_helper$Meters$Equals$equals$guard
 
 ## lowered in dependencies
   std/console
@@ -108,6 +115,11 @@
     fn std_target$Arch$Equals$equals$guard
     fn std_target$Os$Equals$equals
     fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
 
 # Diagnostics
 [27:13] warning[W0016] the enum name adds nothing here, since the slot already pins it and the bare variant reads the same: write `.Red`

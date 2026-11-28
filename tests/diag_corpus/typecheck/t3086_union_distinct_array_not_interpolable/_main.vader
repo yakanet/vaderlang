@@ -1,0 +1,21 @@
+// Interpolating a union that holds an array of distincts: T3086.
+//
+// The array is stored as its backing's, `i32[]`, so `"${v}"` would render each
+// element through `i32`'s `Display` and print the bare number where the
+// distinct's own `Display` says `code 404`. Narrowing first renders it through
+// its own.
+module "snippet"
+
+Code :: i32
+
+Code implements Display {
+    to_string :: fn(self) -> string = "code ${i32(self)}"
+}
+
+pick :: fn(found: bool) -> Code[] | null = if found { [Code(404)] } else { null }
+
+main :: fn() -> i32 {
+    v :: pick(true)
+    line :: "status ${v}"
+    return 0
+}

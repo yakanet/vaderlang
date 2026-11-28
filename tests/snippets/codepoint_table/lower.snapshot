@@ -225,6 +225,20 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
+  snippet$Glyph$Equals$equals :: fn(self: Glyph, other: Glyph) -> bool {
+      self == other
+  }
+  snippet$Code$Equals$equals :: fn(self: Code, other: Code) -> bool {
+      self == other
+  }
+  snippet$Glyph$Equals$equals$guard :: fn(self: Glyph, other: Any) -> bool {
+      (other is Glyph) && snippet$Glyph$Equals$equals(self, Glyph(other))
+  }
+  snippet$Code$Equals$equals$guard :: fn(self: Code, other: Any) -> bool {
+      (other is Code) && snippet$Code$Equals$equals(self, Code(other))
+  }
+  vtable std.core.Equals.equals for Code  snippet$Code$Equals$equals$guard
+  vtable std.core.Equals.equals for Glyph  snippet$Glyph$Equals$equals$guard
   vtable std.core.Into.into for Boxed  snippet.Boxed.into  // snippet$Boxed$std_core$Into$into
 
 ## lowered in dependencies
@@ -273,3 +287,8 @@
     fn std_target$Arch$Equals$equals$guard
     fn std_target$Os$Equals$equals
     fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

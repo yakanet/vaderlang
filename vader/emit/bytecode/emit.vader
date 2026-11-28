@@ -405,21 +405,29 @@ export emit_bytecode_from_cfg :: fn(cfg: CFGProject, module_name: string, opts: 
         // vtable-target rooting AND the impl-table type pinning below
         // can both gate on real virtual.call sites.
         used_vtable_keys :: Map<string, bool> {}
+        boxed :: Set<i32> {}
         for f in ctx.functions {
             for op in f.body {
                 if op is VirtualCall { used_vtable_keys[op.vtable_key] = true }
+                if op is Retag       { boxed.add(op.type_id) }
             }
         }
+        add_rows_boxed_outside_code(ctx, data_pool, boxed)
         vtable_roots: i32[]: []
         for ve in cfg.vtable_entries {
             used :: ve.row_traits.any_match(
                 (trait_name) -> used_vtable_keys[vtable_key(trait_name, ve.method_name)] is bool,
             )
             if !used { continue }
+            existing_t :: ctx.type_key[box_tag_key(ve.struct_type)]
+            // An impl reached through a nominal row is live only once a value is
+            // boxed under that row: a union naming the type mints the row alone.
+            if has_nominal_tag(ve.struct_type) && (existing_t !is i32 || existing_t !in boxed) {
+                continue
+            }
             // Pin the receiver struct type so structs only kept through an
             // impl row survive when the row's trait is actually dispatched
             // on.
-            existing_t :: ctx.type_key[box_tag_key(ve.struct_type)]
             if existing_t is i32 { ctx.pinned_types.push(existing_t) }
             root_idx :: resolve_fn_index(ve.fn_symbol, ctx)
             if root_idx != null { vtable_roots.push(root_idx) }
@@ -487,10 +495,9 @@ build_vtables_from_entries :: fn(entries: LoweredVtableEntry[], ctx: EmitterCtx)
     }
     rows_by_key :: Map<string, i64> {}
     out: VtableRow[]: []
-    hashed_as :: enum_tags_by_representation(ctx)
-    // A distinct boxes under its backing's tag, so its entry shares that type's
-    // slot : listed last, it only fills a slot the representation leaves empty: a
-    // boxed `u8` keeps rendering as a `u8`, on every backend.
+    // A distinct over an object boxes under its backing's tag, so its entry shares
+    // that type's slot : listed last, it only fills a slot the representation leaves
+    // empty: a boxed `u8` keeps rendering as a `u8`, on every backend.
     ordered: LoweredVtableEntry[]: []
     deferred: LoweredVtableEntry[]: []
     for ve in entries {
@@ -506,11 +513,6 @@ build_vtables_from_entries :: fn(entries: LoweredVtableEntry[], ctx: EmitterCtx)
         receiver_key :: box_tag_key(ve.struct_type)
         receiver_slot :: ctx.type_key[receiver_key]
         if receiver_slot !is i32 { continue }
-        receivers: i32[]: [receiver_slot]
-        // An enum's built-in `Hash` is its integer's.
-        if ve.trait_name == HASH_TRAIT_KEY {
-            receivers.push_all(hashed_as[receiver_key] else [])
-        }
         // No receiver-shape guard here, unlike the impl table: a vtable dispatches
         // on any receiver shape : `i32 implements Display` pins a `BcScalar`
         // slot, and requiring a struct drops those rows into a runtime
@@ -518,32 +520,85 @@ build_vtables_from_entries :: fn(entries: LoweredVtableEntry[], ctx: EmitterCtx)
         for trait_name in ve.row_traits {
             key :: vtable_key(trait_name, ve.method_name)
             if used_keys[key] is bool {
-                for receiver in receivers {
-                    add_vtable_entry(out, rows_by_key, key, receiver, fn_idx)
-                }
+                add_vtable_entry(out, rows_by_key, key, receiver_slot, fn_idx)
             }
         }
     }
+    inherit_representation_entries(ctx, out)
     return out
 }
 
-// The tags of the boxed enums, by the `type_key` of the integer each rides.
-enum_tags_by_representation :: fn(ctx: EmitterCtx) -> Map<string, i32[]> {
-    out :: Map<string, i32[]> {}
+// Add to `boxed` the rows a value is boxed under outside a `retag`: those a baked
+// leaf carries, or an import hands a lifted value under.
+add_rows_boxed_outside_code :: fn(
+    ctx: EmitterCtx,
+    data_pool: BcDataEntry[],
+    boxed: Set<i32>,
+) -> void {
+    for index in data_pool_type_roots(ctx, data_pool) {
+        boxed.add(index)
+    }
+    for imp in ctx.imports {
+        for index in imp.wit_types {
+            boxed.add(index)
+        }
+    }
+}
+
+// Give each nominal row, in every vtable row, the entry of the nearest row it is
+// stored as, when it has none of its own: an enum's `Hash` is its integer's, a
+// `Meters :: f64` with no `Display` of its own renders as an `f64`.
+inherit_representation_entries :: fn(ctx: EmitterCtx, rows: VtableRow[]) -> void {
+    chains :: Map<i32, i32[]> {}
     for i in 0..<ctx.types.len() {
-        enum_type :: enum_at(ctx, i32(i)) else continue
-        out.get_or_put_with(type_intern_key(enum_type), () -> []).push(i32(i))
+        held :: nominal_at(ctx, i32(i)) else continue
+        chains[i32(i)] = representation_chain(ctx, held)
+    }
+    if chains.is_empty() {
+        return
+    }
+    for row in rows {
+        by_receiver :: Map<i32, i32> {}
+        for entry in row.entries {
+            by_receiver[entry.receiver_type_index] = entry.fn_index
+        }
+        for [nominal, chain] in chains {
+            if nominal in by_receiver {
+                continue
+            }
+            for stored in chain {
+                fn_index :: by_receiver[stored] else continue
+                row.entries.push(
+                    BcVtableEntry { .receiver_type_index = nominal, .fn_index = fn_index },
+                )
+                break
+            }
+        }
+    }
+}
+
+// The rows a value of `t` is stored as, nearest first, that the table holds: an
+// enum's integer ; a distinct's backing, then what that one is stored as.
+representation_chain :: fn(ctx: EmitterCtx, t: Type) -> i32[] {
+    out: i32[]: []
+    current := t
+    for {
+        next :: stored_as(current) else break
+        row :: ctx.type_key[box_tag_key(next)]
+        if row is i32 {
+            out.push(row)
+        }
+        current = next
     }
     return out
 }
 
-// The enum behind the row `index`, when it is an enum's own.
-enum_at :: fn(ctx: EmitterCtx, index: i32) -> EnumType | null {
+// The enum or scalar distinct whose own row `index` is.
+nominal_at :: fn(ctx: EmitterCtx, index: i32) -> Type | null {
     if ctx.types[index] !is BcNominal || i64(index) >= ctx.type_by_slot.len() {
         return null
     }
-    t :: ctx.type_by_slot[index]
-    return if t is EnumType { t } else { null }
+    return ctx.type_by_slot[index]
 }
 
 // Give the row `key` of `out` the entry of `receiver_idx`, unless it holds one: of
@@ -622,15 +677,21 @@ build_impl_table_from_vtable :: fn(entries: LoweredVtableEntry[], membership: Ma
     return out
 }
 
-// The traits the declaration behind the row `index` implements: a struct's, or a
-// boxed enum's with its built-in ones.
+// The traits the declaration behind the row `index` implements: a struct's, a
+// boxed enum's with its built-in ones, or a boxed scalar distinct's, its
+// backing's included (`inherited_membership`).
 declared_traits_at :: fn(ctx: EmitterCtx, membership: Map<i32, string[]>, index: i32) -> string[] {
     row :: ctx.types[index]
     if row is BcStruct {
         return membership[row.symbol_id] else []
     }
-    enum_type :: enum_at(ctx, index) else return []
-    return ENUM_BUILTIN_TRAITS + (membership[enum_type.symbol.id] else [])
+    held :: nominal_at(ctx, index) else return []
+    symbol :: nominal_symbol(held) else return []
+    own :: membership[symbol.id] else []
+    if held is EnumType {
+        return ENUM_BUILTIN_TRAITS + own
+    }
+    return own
 }
 
 // ---- Per-fn structurer ----------------------------------------------------

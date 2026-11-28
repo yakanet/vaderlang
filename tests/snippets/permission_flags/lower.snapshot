@@ -63,6 +63,13 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
+  snippet$Permissions$Equals$equals :: fn(self: Permissions, other: Permissions) -> bool {
+      self == other
+  }
+  snippet$Permissions$Equals$equals$guard :: fn(self: Permissions, other: Any) -> bool {
+      (other is Permissions) && snippet$Permissions$Equals$equals(self, Permissions(other))
+  }
+  vtable std.core.Equals.equals for Permissions  snippet$Permissions$Equals$equals$guard
 
 ## lowered in dependencies
   std/console
@@ -94,3 +101,8 @@
     fn std_target$Arch$Equals$equals$guard
     fn std_target$Os$Equals$equals
     fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

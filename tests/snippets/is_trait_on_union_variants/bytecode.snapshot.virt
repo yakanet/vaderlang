@@ -93,6 +93,7 @@ vtable std_core$Display.to_string 8 29
 vtable std_core$Display.to_string 0 30
 vtable std_core$Display.to_string 28 31
 vtable std_core$Display.to_string 29 32
+vtable std_core$Display.to_string 4 23
 export main 10
 
 fn 0 snippet$kind (any) -> string

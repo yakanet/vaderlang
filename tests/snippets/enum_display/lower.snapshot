@@ -129,17 +129,24 @@
   snippet$Status$Equals$equals :: fn(self: Status, other: Status) -> bool {
       self == other
   }
+  snippet$Weight$Equals$equals :: fn(self: Weight, other: Weight) -> bool {
+      self == other
+  }
   snippet$Direction$Equals$equals$guard :: fn(self: Direction, other: Any) -> bool {
       (other is Direction) && snippet$Direction$Equals$equals(self, Direction(other))
   }
   snippet$Status$Equals$equals$guard :: fn(self: Status, other: Any) -> bool {
       (other is Status) && snippet$Status$Equals$equals(self, Status(other))
   }
+  snippet$Weight$Equals$equals$guard :: fn(self: Weight, other: Any) -> bool {
+      (other is Weight) && snippet$Weight$Equals$equals(self, Weight(other))
+  }
   vtable std.core.Display.to_string for Direction  snippet.Direction.to_string  // snippet$Direction$std_core$Display$to_string
   vtable std.core.Display.to_string for Status  snippet.Status.to_string  // snippet$Status$std_core$Display$to_string
   vtable std.core.Display.to_string for Weight  snippet.Weight.to_string  // snippet$Weight$std_core$Display$to_string
   vtable std.core.Equals.equals for Direction  snippet$Direction$Equals$equals$guard
   vtable std.core.Equals.equals for Status  snippet$Status$Equals$equals$guard
+  vtable std.core.Equals.equals for Weight  snippet$Weight$Equals$equals$guard
 
 ## lowered in dependencies
   std/console
@@ -215,3 +222,8 @@
     fn std_target$Arch$Equals$equals$guard
     fn std_target$Os$Equals$equals
     fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

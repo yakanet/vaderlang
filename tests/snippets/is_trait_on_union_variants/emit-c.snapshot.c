@@ -2519,6 +2519,7 @@ static vader_string_t std_core$Display$to_string$$dispatch(vader_box_t recv) {
 		case 0u: return std_core$null$Display$to_string(recv);
 		case 28u: return std_core$f32$Display$to_string(((float) recv.payload.f));
 		case 29u: return std_core$f64$Display$to_string(((double) recv.payload.f));
+		case 4u: return std_core$u8$Display$to_string(((uint8_t) recv.payload.i));
 		default: vader_unreachable("vtable miss in std_core$Display.to_string");
 	}
 	vader_unreachable("vtable miss in std_core$Display.to_string");

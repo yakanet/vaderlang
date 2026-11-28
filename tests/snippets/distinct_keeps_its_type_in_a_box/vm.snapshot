@@ -1,0 +1,11 @@
+# stdout
+meters 2.0 m f64 2.0
+path string m s
+3.0 m null status code 404 4
+9.0 2.0
+true false true true
+true false 2 true
+1 2 2
+false false
+# exit
+0

@@ -182,6 +182,8 @@
     fn std.path.root_length  // std_path$root_length
     fn std.path.to_path  // std_path$to_path
     fn std.path.without_trailing_separators  // std_path$without_trailing_separators
+    fn std_path$Path$Equals$equals
+    fn std_path$Path$Equals$equals$guard
   std/string
     fn std.string.ends_with  // std_string$ends_with
     fn std.string.matches_at  // std_string$matches_at
@@ -190,3 +192,18 @@
     fn std_target$Arch$Equals$equals$guard
     fn std_target$Os$Equals$equals
     fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    fn system_posix$Fd$Equals$equals
+    fn system_posix$Fd$Equals$equals$guard
+  system/windows
+    fn system_windows$Handle$Equals$equals
+    fn system_windows$Handle$Equals$equals$guard
+    fn system_windows$PipeHandle$Equals$equals
+    fn system_windows$PipeHandle$Equals$equals$guard
+    fn system_windows$SocketHandle$Equals$equals
+    fn system_windows$SocketHandle$Equals$equals$guard
