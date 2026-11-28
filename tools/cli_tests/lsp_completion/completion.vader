@@ -980,3 +980,29 @@ test_member_completion_offers_a_generic_library_fn_on_an_array :: fn() -> void {
     assert(offers(list, "sort"), shown(list))
     assert_eq(detail_of(list, "sort"), "import \"std/sort\"")
 }
+
+IMPORT_PATH_SOURCE :: r"""
+    module "lsp_test"
+
+    import "std/co"
+
+    main :: fn() -> i32 = 0
+    """
+
+// Inside the string of an `import`, the paths of the modules it can name.
+@test
+test_completion_in_an_import_offers_module_paths :: fn() -> void {
+    results :: drive(
+        "import_path",
+        IMPORT_PATH_SOURCE,
+        [complete_at(position_of(IMPORT_PATH_SOURCE, "std/co", 6))],
+    )
+    list :: results[0]
+    assert(offers(list, "std/console"), shown(list))
+    assert(offers(list, "std/collections"), shown(list))
+    assert(!offers(list, "main"), shown(list))
+    // The proposal writes the whole path over what is typed.
+    edit :: member_at(item_named(list, "std/console"), ["textEdit"]) else JsonNull {}
+    assert_eq(edit_text(edit), "std/console")
+    assert_eq(start_of(edit), "2:8")
+}

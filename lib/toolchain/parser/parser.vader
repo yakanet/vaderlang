@@ -3773,7 +3773,15 @@ parse_struct_lit_fields :: fn(p: Parser) -> CommaList<StructLitField | StructLit
                 .expr = spread_expr,
             })
         } else {
+            dotted :: p.check(.Dot)
             p.expect(.Dot, "`.` before struct literal field name")
+            // A dot whose name is not written yet, the editor's usual state: what
+            // follows it is not the field's, and the `}` closing the literal must
+            // be left to close it.
+            if dotted && !p.check(.Ident) {
+                p.expect(.Ident, "struct literal field name")
+                break
+            }
             name :: p.expect(.Ident, "struct literal field name")
             p.expect(.Assign, "`=` after struct literal field name")
             value :: p.parse_expr(0)
@@ -4802,4 +4810,16 @@ test_stage_written_signature_stays_a_declaration :: fn() -> void {
 test_empty_impl_body_has_no_member :: fn() -> void {
     decl :: only_decl("User implements Extension {}\n")
     assert(decl is ImplDecl && decl.members.is_empty(), "`{}` implements a trait that requires nothing")
+}
+
+@test
+test_a_nameless_field_dot_leaves_the_literal_closed :: fn() -> void {
+    // The editor's state while a key is being written: one error at the dot, and
+    // the `}` after it still closes the variant's data and then the enum.
+    src :: "module \"t\"\n" +
+        "Info :: struct { id: string, weight: i32 }\n" +
+        "Kind :: enum(Info) {\n" +
+        "    Light { .id = \"light\", . },\n" +
+        "}\n"
+    assert_eq(parse_error_count(src), 1)
 }

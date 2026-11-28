@@ -237,3 +237,114 @@ test_enum_completion_in_a_comparison_operand :: fn() -> void {
     assert_offers(list, ["Red", "Blue"])
     assert(!offers(list, "Light"), shown(list))
 }
+
+// A literal written one field per line: the dot opens a line, after the comma
+// that ends the one above.
+MULTI_LINE_STRUCT_LIT_SOURCE :: r"""
+    module "lsp_test"
+
+    Spec :: struct {
+        name: string
+        usage: string
+        doc: string
+    }
+
+    main :: fn() -> i32 {
+        s :: Spec {
+            .name = "a",
+            .
+        }
+        return 0
+    }
+    """
+
+@test
+test_completion_of_a_field_key_on_its_own_line :: fn() -> void {
+    list :: completion_in(
+        "struct_keys_multi_line",
+        MULTI_LINE_STRUCT_LIT_SOURCE,
+        11,
+        9,
+    )
+    assert_offers(list, ["usage", "doc"])
+}
+
+// The cursor after a whole field name, before its `=`: the keys still, which the
+// editor filters by what is typed.
+TYPED_KEY_STRUCT_LIT_SOURCE :: r"""
+    module "lsp_test"
+
+    Spec :: struct {
+        name: string
+        doc: string
+    }
+
+    main :: fn() -> i32 {
+        s :: Spec { .name = "a", .doc }
+        return 0
+    }
+    """
+
+@test
+test_completion_of_a_field_key_already_typed :: fn() -> void {
+    list :: completion_in(
+        "struct_keys_typed",
+        TYPED_KEY_STRUCT_LIT_SOURCE,
+        position_of(TYPED_KEY_STRUCT_LIT_SOURCE, ".doc", 4).line,
+        position_of(TYPED_KEY_STRUCT_LIT_SOURCE, ".doc", 4).character,
+    )
+    assert_offers(list, ["doc"])
+}
+
+// The data of a variant is a literal of its enum's data type.
+VARIANT_DATA_SOURCE :: r"""
+    module "lsp_test"
+
+    Info :: struct {
+        id: string
+        weight: i32
+    }
+
+    Kind :: enum(Info) {
+        Light { .id = "light", . },
+    }
+    """
+
+@test
+test_completion_of_a_field_key_in_the_data_of_a_variant :: fn() -> void {
+    at :: position_of(VARIANT_DATA_SOURCE, "\", . }", 4)
+    list :: completion_in("struct_keys_variant", VARIANT_DATA_SOURCE, at.line, at.character)
+    assert_offers(list, ["weight"])
+}
+
+// An element of an array literal: the expected type is the array's element.
+ARRAY_ELEMENT_ENUM_SOURCE :: r"""
+    module "lsp_test"
+
+    Color :: enum { Red, Green, Blue }
+
+    pick :: fn() -> Color[] = [.Red, .]
+    """
+
+@test
+test_enum_completion_in_an_array_element :: fn() -> void {
+    at :: position_of(ARRAY_ELEMENT_ENUM_SOURCE, ", .]", 3)
+    list :: completion_in("enum_array_element", ARRAY_ELEMENT_ENUM_SOURCE, at.line, at.character)
+    assert_offers(list, ["Green", "Blue"])
+}
+
+// The first element, before any comma.
+FIRST_ARRAY_ELEMENT_ENUM_SOURCE :: r"""
+    module "lsp_test"
+
+    Color :: enum { Red, Green, Blue }
+
+    pick :: fn() -> Color[] = [.Red]
+    """
+
+@test
+test_enum_completion_in_the_first_array_element :: fn() -> void {
+    at :: position_of(FIRST_ARRAY_ELEMENT_ENUM_SOURCE, "[.Red", 2)
+    list :: completion_in("enum_first_array_element", FIRST_ARRAY_ELEMENT_ENUM_SOURCE, at.line, at.character)
+    assert_offers(list, ["Red", "Green"])
+}

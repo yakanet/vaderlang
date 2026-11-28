@@ -11,7 +11,10 @@ import "std/collections"
 import "std/iter"
 import "std/sort"
 import "std/string"
+import "std/uri"
+import "vader/core/symbol"
 import "vader/core/types"
+import "vader/front/resolver"
 import "vader/front/typecheck"
 import "vader/tools/lsp/actions"
 import "vader/tools/lsp/analysis"
@@ -215,6 +218,50 @@ shadows_a_name_in_scope :: fn(library: LibraryModule | null, scope: Map<string, 
         }
     }
     return false
+}
+
+/// The paths an `import` can name, when the cursor is in the string of one: the
+/// modules under the document's search roots whose name starts with what is
+/// typed, each replacing the whole path ; null elsewhere.
+///
+/// @param state   the server state, which knows the search roots.
+/// @param uri     the document's URI.
+/// @param idx     the document's index.
+/// @param offset  the cursor, a byte offset into the document.
+export import_path_items :: fn(state: ServerState, uri: string, idx: DocIndex, offset: i64) -> JsonValue[] | null {
+    for d in import_run(idx.program.decls) {
+        [start, end] :: path_interior(d, idx.source) else continue
+        if offset < start || offset > end {
+            continue
+        }
+        path :: path_of_uri(uri) else return []
+        typed :: idx.source.byte_slice(start, offset)
+        line :: d.span.start.line - 1
+        replaced :: SpanRange {
+            .start_line = line,
+            .start_character = li_character(idx.line_index, line, start),
+            .end_line = line,
+            .end_character = li_character(idx.line_index, line, end),
+        }
+        items: JsonValue[]: []
+        walk_module_folders(roots_of(state, path).paths, (module: string, _: string[]) -> {
+            if module != CORE_MODULE && module != idx.module && module.starts_with(typed) {
+                items.push(path_item(module, replaced))
+            }
+        })
+        return items
+    }
+    return null
+}
+
+// The proposal of the path `module`, written over `replaced`.
+path_item :: fn(module: string, replaced: SpanRange) -> JsonValue {
+    item :: completion_item(module, .Module, "")
+    edit :: Map<string, JsonValue> {}
+    edit["range"] = range_json(replaced)
+    edit["newText"] = JsonString { .value = module }
+    item.entries["textEdit"] = JsonObject { .entries = edit }
+    return item
 }
 
 /// The edit that adds `import "module"` to the document: in its head block, before

@@ -47,6 +47,10 @@ export handle_completion :: fn(state: ServerState, params: JsonValue) -> JsonVal
 
             li :: idx.line_index
             offset :: li_offset(li, line0, char0)
+            paths :: import_path_items(state, uri, idx, offset)
+            if paths != null {
+                return completion_list(paths)
+            }
             if follows_at_sign(li.source, offset) {
                 declared :: declared_decorator_items(state, uri, idx, offset, null)
                 return completion_list(builtin_items() + declared)
@@ -409,13 +413,14 @@ is_leading_dot :: fn(source: string, dot_off: i64) -> bool {
     return true
 }
 
-// The source byte before the dot at byte `dot_off`, skipping whitespace ; 0 at
-// the start of input. Shared by the leading-dot classifiers.
+// The source byte before the dot at byte `dot_off`, skipping whitespace and line
+// ends: a literal written one field per line opens each with its dot ; 0 at the
+// start of input. Shared by the leading-dot classifiers.
 byte_before_dot :: fn(source: string, dot_off: i64) -> u8 {
     if dot_off == 0 { return 0 }
     i := dot_off - 1
-    for i > 0 {
-        if source.byte_at(i) == ' ' || source.byte_at(i) == '\t' { i = i - 1 } else { break }
+    for i > 0 && is_blank_byte(source.byte_at(i)) {
+        i -= 1
     }
     return source.byte_at(i)
 }
@@ -461,19 +466,44 @@ struct_lit_field_items :: fn(decls: AST.Decl[], typed: TypedProgram, line: i32, 
     chain :: enclosing_exprs(decls, line, col)
     for i in 0..<chain.len() {
         e :: chain[i]
+        // An element of an array a field holds (`S { .xs = [.A, .| ] }`): the comma
+        // before the dot is the array's.
+        if e is AST.SeqLitExpr {
+            return null
+        }
         if e is AST.StructLitExpr {
             t :: typed.expr_types[e.id]
             if t is StructType {
-                fields :: typed.struct_fields[t.symbol.id] else return null
-                items: JsonValue[]: []
-                for [name, field] in fields {
-                    items.push(completion_item(name, .Field, display_type(field.ty)))
-                }
-                return items
+                return field_items(typed, t)
             }
         }
     }
+    return variant_data_field_items(decls, typed, line, col)
+}
+
+// The fields of the data of an enum's variant, at a key's dot in the enum's body:
+// the block is a struct literal of the enum's data type ; null outside an enum.
+// A variant's span covers its name alone, so its block is not looked for: in an
+// enum, a key's dot can only sit in one.
+variant_data_field_items :: fn(decls: AST.Decl[], typed: TypedProgram, line: i32, col: i32) -> JsonValue[] | null {
+    for d in decls.filter_is<AST.EnumDecl>() {
+        if span_contains(d.span, line, col) {
+            data :: declared_enum_data(d, typed) else return null
+            return field_items(typed, data)
+        }
+    }
     return null
+}
+
+// The fields of `t`, each with its type as the detail ; null when the struct
+// records none.
+field_items :: fn(typed: TypedProgram, t: StructType) -> JsonValue[] | null {
+    fields :: typed.struct_fields[t.symbol.id] else return null
+    items: JsonValue[]: []
+    for [name, field] in fields {
+        items.push(completion_item(name, .Field, display_type(field.ty)))
+    }
+    return items
 }
 
 // The enum expected at a leading-dot position, or null. Tries the other operand
@@ -483,6 +513,11 @@ struct_lit_field_items :: fn(decls: AST.Decl[], typed: TypedProgram, line: i32, 
 // Lifts the placeholder a bare enum name resolves to (see lift_enum_placeholder)
 // into the real EnumType.
 expected_enum_at :: fn(decls: AST.Decl[], line: i32, col: i32, typed: TypedProgram) -> EnumType | null {
+    ae :: array_element_type_at(decls, line, col, typed)
+    if ae != null {
+        en :: as_enum_type(ae, typed)
+        if en != null { return en }
+    }
     co :: comparison_operand_type_at(decls, line, col, typed)
     if co != null {
         en :: as_enum_type(co, typed)
@@ -517,6 +552,21 @@ expected_enum_at :: fn(decls: AST.Decl[], line: i32, col: i32, typed: TypedProgr
     if se != null {
         en :: as_enum_type(se, typed)
         if en != null { return en }
+    }
+    return null
+}
+
+// An element of an array literal (`[.A, .|]`): the expected type is the array's
+// element, as the typecheck gives the array. Only the innermost literal counts.
+array_element_type_at :: fn(decls: AST.Decl[], line: i32, col: i32, typed: TypedProgram) -> Type | null {
+    for e in enclosing_exprs(decls, line, col) {
+        if e is AST.SeqLitExpr {
+            array :: typed.expr_types[e.id]
+            if array is ArrayType {
+                return array.element
+            }
+            return null
+        }
     }
     return null
 }
