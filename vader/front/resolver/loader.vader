@@ -994,6 +994,17 @@ project_include_paths :: fn(
     return roots
 }
 
+/// The roots a project imports libraries from: the host's `--include-paths`, the
+/// toolchain's library and the manifest's `includePaths` ; not the project's own
+/// folder, whose modules are its code.
+///
+/// @param project_root        the project's folder, or null for a file on its own.
+/// @param include_path_flags  the host's `--include-paths`.
+export library_roots :: fn(project_root: string | null, include_path_flags: string[]) -> IncludePath[] {
+    roots :: project_include_paths(project_root, manifest_at(project_root), include_path_flags)
+    return roots.filter((root) -> root.dir != project_root).collect()
+}
+
 /// The folder a manifest's `includePaths` entry names.
 ///
 /// One under `$VADER_HOME` is in the toolchain's own folder, the one holding

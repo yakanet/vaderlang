@@ -1,0 +1,161 @@
+// vader/tools/lsp/handlers/import_completion: the names the libraries export and
+// the document does not import yet, proposed with the import they need.
+//
+// The libraries are typed apart from the document (`universe_for`): their types
+// are not the document's, so a proposal is matched by its name alone.
+
+module "vader/tools/lsp/handlers"
+
+import "json"
+import "std/collections"
+import "std/iter"
+import "std/sort"
+import "std/string"
+import "vader/tools/lsp/actions"
+import "vader/tools/lsp/analysis"
+import "vader/tools/lsp/protocol"
+AST :: import "toolchain/ast"
+
+/// The proposals of names to import for the identifier the cursor at byte `offset`
+/// ends: the exports of the modules the document does not import whose name matches
+/// what is typed, best first, each with the edit that adds its import. None while
+/// nothing is typed: every export of every library would be offered.
+///
+/// @param state      the server state, which keeps the typed libraries.
+/// @param file_path  the document's filesystem path, null for an untitled buffer.
+/// @param idx        the document's index.
+/// @param offset     the cursor, a byte offset into the document.
+/// @param seen       the names already in scope: never offered again, and a
+///                   module exporting a type or a constant of one of them is not
+///                   offered at all, as its import would make the name ambiguous.
+export import_candidate_items :: fn(
+    state: ServerState, file_path: string | null, idx: DocIndex, offset: i64, seen: Map<string, bool>,
+) -> JsonValue[] {
+    path :: file_path else return []
+    typed :: idx.source.byte_slice(ident_start(idx.source, offset), offset)
+    if typed.byte_len() == 0 {
+        return []
+    }
+    universe :: universe_for(state, path) else return []
+    imported :: imported_modules(idx)
+    wanted :: typed.to_lower()
+    found: ImportCandidate[]: []
+    for module in universe.modules {
+        if module in imported {
+            continue
+        }
+        exports :: universe.exports[module] else continue
+        if shadows_a_name_in_scope(exports, seen) {
+            continue
+        }
+        for exported in exports {
+            if seen[exported.name] != null {
+                continue
+            }
+            score :: match_score(exported.name, exported.folded, typed, wanted)
+            if score >= 0 {
+                found.push(ImportCandidate { .exported = exported, .module = module, .score = score })
+            }
+        }
+    }
+    items: JsonValue[]: []
+    for candidate in sort(found, ranks_first) {
+        if items.len() == MAX_IMPORT_CANDIDATES {
+            break
+        }
+        items.push(candidate_item(idx, candidate))
+    }
+    return items
+}
+
+// The most proposals of names to import in one answer: the client asks again as
+// the name grows, the list then narrows.
+MAX_IMPORT_CANDIDATES: i64: 50
+
+// An export that matches what is typed, from a module the document does not
+// import.
+ImportCandidate :: struct {
+    exported: LibraryExport
+    module: string
+    /// How well its name matches, the lower the better (`match_score`).
+    score: i32
+}
+
+// Whether `a` is listed before `b`: the better match, then the shorter name.
+ranks_first :: fn(a: ImportCandidate, b: ImportCandidate) -> bool {
+    if a.score != b.score {
+        return a.score < b.score
+    }
+    return a.exported.name.byte_len() < b.exported.name.byte_len()
+}
+
+// The proposal of `candidate`, with the edit that imports its module.
+candidate_item :: fn(idx: DocIndex, candidate: ImportCandidate) -> JsonValue {
+    name :: candidate.exported.name
+    item :: completion_item(name, candidate_kind(candidate.exported), "import \"${candidate.module}\"")
+    edits: JsonValue[]: [import_edit(idx, candidate.module)]
+    item.entries["additionalTextEdits"] = JsonArray { .items = edits }
+    return ranked(item, .ToImport, "${candidate.score}")
+}
+
+candidate_kind :: fn(exported: LibraryExport) -> CompletionItemKind {
+    if exported.is_fn {
+        return .Function
+    }
+    return import_ci_kind(exported.name)
+}
+
+// The modules the document imports, under any form, and its own.
+imported_modules :: fn(idx: DocIndex) -> Set<string> {
+    out :: Set<string> {}
+    out.add(idx.module)
+    for d in idx.program.decls.filter_is<AST.ImportDecl>() {
+        out.add(d.path)
+    }
+    return out
+}
+
+// Whether `exports` hold a type or a constant named like a name in `seen`.
+shadows_a_name_in_scope :: fn(exports: LibraryExport[], seen: Map<string, bool>) -> bool {
+    for exported in exports {
+        if !exported.is_fn && seen[exported.name] != null {
+            return true
+        }
+    }
+    return false
+}
+
+/// The edit that adds `import "module"` to the document: in its head block, before
+/// the first import whose path sorts after it, else after the last one ; below the
+/// `module` line when the document imports nothing.
+///
+/// @param idx     the document's index.
+/// @param module  the module imported.
+export import_edit :: fn(idx: DocIndex, module: string) -> JsonValue {
+    line :: "import \"${module}\"\n"
+    run :: import_run(idx.program.decls)
+    for d in run {
+        if compare_ascending(module, d.path) {
+            return insertion_json(d.span.start.line - 1, line)
+        }
+    }
+    if run.len() > 0 {
+        return insertion_json(run[run.len() - 1].span.end.line, line)
+    }
+    header :: idx.program.module else return insertion_json(0, "${line}\n")
+    return insertion_json(header.span.end.line, "\n${line}")
+}
+
+// A `TextEdit` inserting `text` at the start of the 0-based `line`.
+insertion_json :: fn(line: i32, text: string) -> JsonValue {
+    at :: SpanRange {
+        .start_line = line,
+        .start_character = 0,
+        .end_line = line,
+        .end_character = 0,
+    }
+    obj :: Map<string, JsonValue> {}
+    obj["range"] = range_json(at)
+    obj["newText"] = JsonString { .value = text }
+    return JsonObject { .entries = obj }
+}

@@ -830,3 +830,98 @@ test_completion_inside_decorator_declaration_offers_places_and_the_option :: fn(
 
 // The labels of `result`, sorted, apart by a space.
 sorted_labels :: fn(result: JsonValue) -> string = sort(labels_of(result), compare_ascending).join(" ")
+
+// ---- names to import ------------------------------------------------------
+
+// The first edit the item labelled `label` of `result` makes beside its own.
+import_edit_of :: fn(result: JsonValue, label: string) -> JsonValue {
+    item :: item_named(result, label)
+    if member(item, "additionalTextEdits") == null {
+        return JsonNull {}
+    }
+    edits :: array_at(item, ["additionalTextEdits"])
+    if edits.len() == 0 {
+        return JsonNull {}
+    }
+    return edits[0]
+}
+
+// The text `edit` inserts.
+edit_text :: fn(edit: JsonValue) -> string = string_member(edit, "newText") else "<none>"
+
+NO_IMPORT_SOURCE :: r"""
+    module "lsp_test"
+
+    main :: fn() -> i32 {
+        n :: parse_in
+        return 0
+    }
+    """
+
+// A name no import brings is offered with the import that brings it, below the
+// `module` line when the document imports nothing yet.
+@test
+test_completion_offers_a_library_name_with_its_import :: fn() -> void {
+    results :: drive(
+        "import_none",
+        NO_IMPORT_SOURCE,
+        [complete_at(position_of(NO_IMPORT_SOURCE, "parse_in", 8))],
+    )
+    list :: results[0]
+    assert(offers(list, "parse_int"), shown(list))
+    assert_eq(detail_of(list, "parse_int"), "import \"std/string\"")
+    edit :: import_edit_of(list, "parse_int")
+    assert_eq(edit_text(edit), "\nimport \"std/string\"\n")
+    assert_eq(start_of(edit), "1:0")
+    // Filtered by what is typed: the client asks again as the name grows.
+    assert_eq(stringify(member_at(list, ["isIncomplete"]) else JsonNull {}), "true")
+}
+
+SORTED_IMPORTS_SOURCE :: r"""
+    module "lsp_test"
+
+    import "json"
+    import "std/testing"
+
+    main :: fn() -> i32 {
+        n :: parse_in
+        return 0
+    }
+    """
+
+// The import goes where the alphabetical order of the block puts it.
+@test
+test_the_import_a_completion_adds_keeps_the_block_sorted :: fn() -> void {
+    results :: drive(
+        "import_sorted",
+        SORTED_IMPORTS_SOURCE,
+        [complete_at(position_of(SORTED_IMPORTS_SOURCE, "parse_in", 8))],
+    )
+    edit :: import_edit_of(results[0], "parse_int")
+    assert_eq(edit_text(edit), "import \"std/string\"\n")
+    assert_eq(start_of(edit), "3:0")
+}
+
+IMPORTED_SOURCE :: r"""
+    module "lsp_test"
+
+    import "std/string"
+
+    main :: fn() -> i32 {
+        n :: parse_in
+        return 0
+    }
+    """
+
+// A module the document imports is not offered again: its names are in scope.
+@test
+test_completion_does_not_import_a_module_twice :: fn() -> void {
+    results :: drive(
+        "import_already",
+        IMPORTED_SOURCE,
+        [complete_at(position_of(IMPORTED_SOURCE, "parse_in", 8))],
+    )
+    list :: results[0]
+    assert(offers(list, "parse_int"), shown(list))
+    assert(import_edit_of(list, "parse_int") is JsonNull, stringify(item_named(list, "parse_int")))
+}

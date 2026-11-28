@@ -1,0 +1,152 @@
+// vader/tools/lsp/analysis/universe: the modules a document may import, typed,
+// for the completion that adds the import.
+//
+// The candidates are the modules under the roots a project imports libraries from
+// (`library_roots`): its `includePaths` and the toolchain's library, never its own
+// folder. They are typed together, through an entry no file holds that imports each
+// under an alias, once per project, and again only when one of their files changes
+// on the disk: the documents being edited do not move them.
+//
+// A type of this load is not one of the document's: the two loads mint their own
+// symbols, so a symbol of one is compared with the other's by module and name.
+
+module "vader/tools/lsp/analysis"
+
+import "std/collections"
+import "std/fs"
+import "std/path"
+import "std/string"
+import "vader/core/symbol"
+import "vader/core/types"
+import "vader/front/resolver"
+import "vader/front/typecheck"
+import "vader/pipeline/check"
+
+/// The modules of the libraries a project imports from, typed together.
+export Universe :: struct {
+    /// The project they are the libraries of, "" for a file on its own.
+    project: string
+    /// Each of their files, and its modification time when they were typed.
+    stamps: Map<string, i64>
+    /// The candidate modules, by name, in the order the roots list them.
+    modules: string[]
+    /// What each module exports, by module name.
+    exports: Map<string, LibraryExport[]>
+}
+
+/// A name a library module exports.
+export LibraryExport :: struct {
+    name: string
+    /// `name` in lowercase, which a lowercased query is compared with.
+    folded: string
+    /// Whether it names a fn: two wildcards bringing one fn overload it, where a
+    /// type or a constant becomes ambiguous.
+    is_fn: bool
+}
+
+/// The libraries of the project of `file_path`, typed: the cached ones while none
+/// of their files changed. Null when no library root holds a module.
+///
+/// @param state      the server state, which keeps the last universe.
+/// @param file_path  the document's filesystem path.
+export universe_for :: fn(state: ServerState, file_path: string) -> Universe | null {
+    project_root :: project_of_document(file_path)
+    project :: project_root else ""
+    stamps :: Map<string, i64> {}
+    modules: string[]: []
+    seen :: Set<string> {}
+    walk_module_folders(absolute_roots(library_roots(project_root, state.include_flags)), (module: string, files: string[]) -> {
+        // The prelude is in scope already: importing it is an error.
+        if module == CORE_MODULE || !seen.add(module) {
+            return
+        }
+        modules.push(module)
+        for file in files {
+            stamps[file] = modification_time(file) else 0
+        }
+    })
+    if modules.len() == 0 {
+        return null
+    }
+    kept :: state.universe
+    if kept != null && kept.project == project && same_stamps(kept.stamps, stamps) {
+        return kept
+    }
+    entry :: join_path(project_or_folder_of_document(file_path), UNIVERSE_ENTRY)
+    overlay :: Map<string, string> {}
+    overlay[entry] = universe_source(modules)
+    checked :: check_file(entry, overlay, state.include_flags, project_root, false)
+    universe :: Universe {
+        .project = project,
+        .stamps = stamps,
+        .modules = modules,
+        .exports = exports_by_module_name(checked.project, checked.result.typed),
+    }
+    state.universe = universe
+    return universe
+}
+
+// The exports `typed` holds for each module of `project`, keyed by its name: the
+// table keys a module by its folder.
+exports_by_module_name :: fn(project: LoadedProject, typed: TypedProgram) -> Map<string, LibraryExport[]> {
+    out :: Map<string, LibraryExport[]> {}
+    for [id, loaded] in project.modules {
+        exports :: typed.namespace_exports[id] else continue
+        listed: LibraryExport[]: []
+        for [name, ty] in exports {
+            listed.push(LibraryExport {
+                .name = name,
+                .folded = name.to_lower(),
+                .is_fn = ty is FnType,
+            })
+        }
+        out[loaded.module.module_name] = listed
+    }
+    return out
+}
+
+// Whether `a` and `b` stamp the same files at the same times.
+same_stamps :: fn(a: Map<string, i64>, b: Map<string, i64>) -> bool {
+    if a.len() != b.len() {
+        return false
+    }
+    for [file, time] in a {
+        if b[file] != time {
+            return false
+        }
+    }
+    return true
+}
+
+// Where the entry of a universe would live, under its project's folder: a hidden
+// folder of its own, since the loader reads every file of the entry's folder as
+// one module with it.
+UNIVERSE_ENTRY :: ".vader-lsp/universe.vader"
+
+// The name the entry of a universe declares, which no library takes.
+UNIVERSE_MODULE :: "lsp_universe"
+
+/// The text of the entry that imports each of `modules` under an alias of its
+/// own: an alias brings no name into scope, so no two of them clash.
+///
+/// @param modules  the modules imported, by name.
+export universe_source :: fn(modules: string[]) -> string {
+    lines: string[]: ["module \"${UNIVERSE_MODULE}\""]
+    for i in 0..<modules.len() {
+        lines.push("M${i} :: import \"${modules[i]}\"")
+    }
+    return lines.join("\n") + "\n"
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_universe_source_imports_each_module_under_an_alias :: fn() -> void {
+    assert_eq(
+        universe_source(["std/string", "json"]),
+        "module \"lsp_universe\"\nM0 :: import \"std/string\"\nM1 :: import \"json\"\n",
+    )
+}
+

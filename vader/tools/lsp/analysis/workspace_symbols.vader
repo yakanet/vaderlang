@@ -96,10 +96,15 @@ ranks_before :: fn(a: ScoredSymbol, b: ScoredSymbol) -> bool {
     return a.symbol.name.byte_len() < b.symbol.name.byte_len()
 }
 
-// How `name` matches `query` : 0 the same, 1 the same in another case, then case
-// aside 2 a prefix, 3 a part, 4 a prefix of each of its words in turn ; -1 no
-// match. `folded` and `wanted` are `name` and `query` in lowercase.
-match_score :: fn(name: string, folded: string, query: string, wanted: string) -> i32 {
+/// How `name` matches `query` : 0 the same, 1 the same in another case, then case
+/// aside 2 a prefix, 3 a part, 4 a prefix of each of its words in turn ; -1 no
+/// match.
+///
+/// @param name    the name a symbol has.
+/// @param folded  `name` in lowercase.
+/// @param query   what the user typed.
+/// @param wanted  `query` in lowercase.
+export match_score :: fn(name: string, folded: string, query: string, wanted: string) -> i32 {
     if name == query {
         return 0
     }

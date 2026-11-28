@@ -125,7 +125,11 @@ export handle_completion :: fn(state: ServerState, params: JsonValue) -> JsonVal
                 items.push(ranked(completion_item("module", .Keyword, ""), .Keyword))
             }
 
-            return completion_list(items)
+            // What a library exports and the document does not import, filtered by
+            // what is typed: the list is incomplete, the client asks again as the
+            // name grows.
+            to_import :: import_candidate_items(state, file_path, idx, offset, seen)
+            return completion_list(items + to_import, to_import.len() > 0)
         }
     }
 }
@@ -761,6 +765,8 @@ CompletionRank :: enum {
     /// A name an import brings.
     Imported,
     Keyword,
+    /// A name a library exports, with the import it needs.
+    ToImport,
 }
 
 // `item` listed at `rank`, then by `within` among its rank, then by its label:
@@ -820,9 +826,9 @@ documented_item :: fn(
     return item
 }
 
-completion_list :: fn(items: JsonValue[]) -> JsonValue {
+completion_list :: fn(items: JsonValue[], incomplete: bool = false) -> JsonValue {
     obj :: Map<string, JsonValue> {}
-    obj["isIncomplete"] = JsonBool { .value = false }
+    obj["isIncomplete"] = JsonBool { .value = incomplete }
     obj["items"]        = JsonArray { .items = items }
     return JsonObject { .entries = obj }
 }
