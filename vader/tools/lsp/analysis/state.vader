@@ -566,12 +566,12 @@ export handle_did_save :: fn(self: ServerState, params: JsonValue) -> void {
 }
 
 // Mark for a publish every other open document whose last analysis read the
-// file `path`, which the document `saved` holds: their diagnostics may move with
-// it. An edit marks only its own document, since each reader costs an analysis of
-// its own.
-mark_readers :: fn(self: ServerState, saved: string, path: string) -> void {
+// file `path`, the document `changed` having just saved it or handed it back to
+// the disk: their diagnostics may move with it. An edit marks only its own
+// document, since each reader costs an analysis of its own.
+mark_readers :: fn(self: ServerState, changed: string, path: string) -> void {
     for [uri, files] in self.analysed_files {
-        if uri != saved && files.contains(path) {
+        if uri != changed && files.contains(path) {
             self.dirty[uri] = true
         }
     }
@@ -623,11 +623,29 @@ export handle_did_change :: fn(self: ServerState, params: JsonValue) -> void {
 }
 
 /// `textDocument/didClose` handler. Drops the document and pushes an empty
-/// diagnostics array so the client clears any squiggles.
+/// diagnostics array so the client clears any squiggles. A document closed with
+/// edits it never saved hands its file back to the disk: the open documents that
+/// read it are published again, as after a save.
 export handle_did_close :: fn(self: ServerState, params: JsonValue) -> void {
     uri :: position_uri(params)
     if uri.byte_len() == 0 { return }
+    reverted :: differs_from_disk(self, uri)
     drop_document(self, uri)
+    path :: path_of_uri(uri) else return
+    if reverted {
+        mark_readers(self, uri, path)
+    }
+}
+
+// Whether the open document `uri` holds a text its file does not.
+differs_from_disk :: fn(self: ServerState, uri: string) -> bool {
+    if is_virt_uri(uri) {
+        return false
+    }
+    text :: self.docs[uri] else return false
+    path :: path_of_uri(uri) else return false
+    disk :: read_file_string(path) else return true
+    return text != disk
 }
 
 // Forget the document at `uri` and clear its diagnostics on the client.

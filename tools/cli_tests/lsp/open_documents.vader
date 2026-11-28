@@ -7,9 +7,9 @@
 // client reports it, an open document whose file is deleted leaves its module,
 // changes batched in one notification leave the document at the last one, a
 // document is the same whichever way the client spells its URI, and saving a
-// module publishes again the open documents that import it. The session is
-// driven one message at a time: what the test sends next depends on what the
-// server answered.
+// module, or closing it with edits never saved, publishes again the open
+// documents that import it. The session is driven one message at a time: what
+// the test sends next depends on what the server answered.
 
 module "tools/cli_tests/lsp"
 
@@ -242,5 +242,22 @@ test_saving_a_module_publishes_again_the_open_documents_that_import_it :: fn() -
     saved :: mark(client)
     client.send(did_save(shapes))
     assert_eq(error_places(diagnostics_of(client, app, saved)), "R2006@4")
+    close_client(client)
+}
+
+@test
+test_closing_a_module_never_saved_publishes_again_the_open_documents_that_import_it :: fn() -> void {
+    dir :: layered_project("closed_importer")
+    client :: start_client(dir)
+    app :: app_uri(dir)
+    shapes :: file_uri("${dir}/shapes/shapes.vader")
+    client.send(did_open(shapes, SHAPES))
+    assert_eq(error_places(diagnostics_of(client, shapes)), "")
+    client.send(did_change(shapes, 2, SHAPES.replace_all("side_area", "square_area")))
+    client.send(did_open(app, APP))
+    assert_eq(error_places(diagnostics_of(client, app)), "R2006@4")
+    closed :: mark(client)
+    client.send(notification("textDocument/didClose", on_document(shapes)))
+    assert_eq(error_places(diagnostics_of(client, app, closed)), "")
     close_client(client)
 }
