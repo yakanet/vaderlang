@@ -123,6 +123,9 @@ export ServerState :: struct {
     /// The folder the client opened, from `initialize` ; the working directory
     /// when it names none.
     workspace_root:             string
+    /// The folders the walks of the workspace listed (`walk_module_folders`), each
+    /// read again once an entry of it came or went.
+    folder_listings:            FolderListings = FolderListings {}
     /// path -> the symbols of a workspace file read from the disk, and its
     /// modification time then (`workspace_symbols`).
     symbols:                    Map<string, FileSymbols>

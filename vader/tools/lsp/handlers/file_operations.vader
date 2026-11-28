@@ -251,7 +251,7 @@ rewrite_imports :: fn(
                 replace(edits, state, span, new_name)
             }
         }
-    })
+    }, state.folder_listings)
 }
 
 // ---- files ------------------------------------------------------------------

@@ -76,7 +76,7 @@ export universe_for :: fn(state: ServerState, file_path: string) -> Universe | n
         for file in files {
             stamps[file] = modification_time(file) else 0
         }
-    })
+    }, state.folder_listings)
     if modules.len() == 0 {
         return null
     }

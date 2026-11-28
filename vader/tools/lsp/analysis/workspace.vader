@@ -177,7 +177,7 @@ modules_with_a_file :: fn(
                 return
             }
         }
-    })
+    }, state.folder_listings)
     out: string[]: []
     for module in found {
         out.push(module)

@@ -248,7 +248,7 @@ export import_path_items :: fn(state: ServerState, uri: string, idx: DocIndex, o
             if module != CORE_MODULE && module != idx.module && module.starts_with(typed) {
                 items.push(path_item(module, replaced))
             }
-        })
+        }, state.folder_listings)
         return items
     }
     return null

@@ -19,9 +19,15 @@ WALK_DEPTH_MAX: i64: 12
 /// another (`lib/` under the project root) is walked from itself, where its
 /// folders get their module names, and not again from the outer root.
 ///
-/// @param roots  the roots to walk, as the loader searches them.
-/// @param visit  called with each folder's module name and files.
-export walk_module_folders :: fn(roots: IncludePath[], visit: fn(string, string[]) -> void) -> void {
+/// @param roots     the roots to walk, as the loader searches them.
+/// @param visit     called with each folder's module name and files.
+/// @param listings  the folders an earlier walk listed, which this one lists
+///                  again only where an entry came or went.
+export walk_module_folders :: fn(
+    roots: IncludePath[],
+    visit: fn(string, string[]) -> void,
+    listings: FolderListings = FolderListings {},
+) -> void {
     // A folder two roots name (the library, from the manifest and from the
     // host) is walked once.
     root_dirs :: Set<string> {}
@@ -37,6 +43,7 @@ export walk_module_folders :: fn(roots: IncludePath[], visit: fn(string, string[
             "",
             0,
             root_dirs,
+            listings,
             fn(_: string, rel: string, files: string[]) {
                 module :: module_for(root.prefix, rel)
                 if module.byte_len() > 0 {
@@ -58,6 +65,7 @@ export walk_source_folders :: fn(dir: string, visit: fn(string, string[]) -> voi
         "",
         0,
         Set<string> {},
+        FolderListings {},
         (folder: string, _: string, files: string[]) -> visit(folder, files),
     )
 
@@ -68,26 +76,65 @@ walk_folder :: fn(
     rel: string,
     depth: i64,
     root_dirs: Set<string>,
+    listings: FolderListings,
     visit: fn(string, string, string[]) -> void,
 ) -> void {
-    entries :: read_dir(dir) else return
+    listing :: listing_of(dir, listings) else return
+    for entry in listing.folders {
+        path :: join_path(dir, entry)
+        if !skips(entry, path, depth, root_dirs) {
+            walk_folder(path, join_path(rel, entry), depth + 1, root_dirs, listings, visit)
+        }
+    }
+    if listing.files.len() > 0 {
+        visit(dir, rel, listing.files)
+    }
+}
+
+/// The folders walks listed, each with the time it was last modified: a walk that
+/// meets one again lists it again only once an entry of it came or went. A tool
+/// that walks at each request keeps one across its walks. A folder gone stays
+/// listed: walks of different roots share one, so none can tell it is gone.
+export FolderListings :: struct {
+    @internal
+    kept: Map<string, FolderListing> = Map<string, FolderListing> {}
+}
+
+// What a walk reads of a folder: its `.vader` files, and the folders under it
+// whose name carries no extension.
+FolderListing :: struct {
+    mtime:   i64
+    files:   string[]
+    folders: string[]
+}
+
+// The listing of `dir`, kept in `listings` while `dir` stays unmodified; null when
+// `dir` cannot be read. The time is read before the entries: a change between
+// the two leaves a time that differs at the next walk.
+listing_of :: fn(dir: string, listings: FolderListings) -> FolderListing | null {
+    mtime :: modification_time(dir) else return null
+    kept :: listings.kept[dir]
+    if kept != null && kept.mtime == mtime {
+        return kept
+    }
+    entries :: read_dir(dir) else return null
     files: string[]: []
+    folders: string[]: []
     for entry in entries {
         path :: join_path(dir, entry)
         if entry.ends_with(".vader") {
             files.push(path)
-            continue
-        }
-        if skips(entry, path, depth, root_dirs) {
-            continue
-        }
-        if is_dir(path) {
-            walk_folder(path, join_path(rel, entry), depth + 1, root_dirs, visit)
+        } else if "." !in entry && is_dir(path) {
+            folders.push(entry)
         }
     }
-    if files.len() > 0 {
-        visit(dir, rel, files)
+    listing :: FolderListing {
+        .mtime = mtime,
+        .files = files,
+        .folders = folders,
     }
+    listings.kept[dir] = listing
+    return listing
 }
 
 // Whether a walk stays out of `entry`, at `path`, `depth` levels under its root :
@@ -199,6 +246,8 @@ is_skipped_folder :: fn(entry: string, depth: i64) -> bool {
 
 // ---- tests ----------------------------------------------------------------
 
+import "std/abort"
+import "std/env"
 import "std/testing"
 
 // The name of `folder`, "" when it has none.
@@ -273,4 +322,27 @@ test_module_of_folder_takes_the_first_root_of_one_folder :: fn() -> void {
         IncludePath { .dir = "/p", .prefix = "", .origin = .Build },
     ]
     assert_eq(named(roots, "/p/other"), "main/other")
+}
+
+// The modules a walk of `root` meets, as `module:file count`, over `listings`.
+walked_modules :: fn(root: string, listings: FolderListings) -> string {
+    found: string[]: []
+    roots :: [IncludePath { .dir = root, .prefix = "", .origin = .Build }]
+    walk_module_folders(roots, (module: string, files: string[]) -> {
+        found.push("${module}:${files.len()}")
+    }, listings)
+    return found.join(" ")
+}
+
+@test
+test_a_walk_over_kept_listings_meets_a_file_or_folder_added_since :: fn() -> void {
+    root :: create_unique_dir(temp_dir(), "walk_listings.") else panic("no temporary folder")
+    assert_succeeds(create_dir(join_path(root, "geo")))
+    assert_succeeds(write_file(join_path(root, "geo/a.vader"), "module \"geo\"\n"))
+    listings :: FolderListings {}
+    assert_eq(walked_modules(root, listings), "geo:1")
+    assert_succeeds(write_file(join_path(root, "geo/b.vader"), "module \"geo\"\n"))
+    assert_succeeds(create_dir(join_path(root, "geo/shape")))
+    assert_succeeds(write_file(join_path(root, "geo/shape/c.vader"), "module \"geo/shape\"\n"))
+    assert_eq(walked_modules(root, listings), "geo/shape:1 geo:2")
 }

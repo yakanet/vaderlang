@@ -70,7 +70,7 @@ export find_workspace_symbols :: fn(
                 }
             }
         }
-    })
+    }, state.folder_listings)
     // A file the walk did not meet is gone, or out of the roots.
     state.symbols = kept
     ranked :: sort(scored, ranks_before)
