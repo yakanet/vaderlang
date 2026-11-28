@@ -328,11 +328,14 @@ export load_project_with_overlay :: fn(
 
 /// Whether the entry module of `project` can be read again alone
 /// (`reload_entry_module`): not when a stage gives bodies after the comptime,
-/// which runs over the whole project.
+/// which runs over the whole project, nor when the entry is the prelude, which
+/// every other module imports.
 ///
 /// @param project  a project `load_project_with_overlay` returned.
-export reloads_entry :: fn(project: LoadedProject) -> bool =
-    project.state != null && project.late_fns.is_empty()
+export reloads_entry :: fn(project: LoadedProject) -> bool {
+    ctx :: project.state else return false
+    return project.late_fns.is_empty() && ctx.prelude != project.entry
+}
 
 /// Read and collect the entry module of `project` again, from `overlay`, in place:
 /// what an editor needs after an edit of that module, which no other module of

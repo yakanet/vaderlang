@@ -464,6 +464,10 @@ call :: fn(
     called: i64 | null = null,
 ) -> i64 | null {
     c :: callee else return null
+    // A call of a parameter runs the function value it holds, never an impl.
+    if called == null {
+        ctx.s.dispatches.push_all(dispatched_traits(ctx.index, c))
+    }
     targets :: ctx.call_targets(c, called)
     if targets.len() == 0 {
         return null

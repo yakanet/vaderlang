@@ -11,6 +11,7 @@ module "vader/front/effects"
 
 import "std/collections"
 import "std/iter"
+import "std/sort"
 import "vader/front/resolver"
 import "vader/front/typecheck"
 import "vader/support/fixpoint"
@@ -41,56 +42,326 @@ export EffectSummary :: struct {
 ///
 /// @param project  the loaded project, whose declarations hold the bodies.
 /// @param checked  its typecheck, with every module's record of calls.
-export summarise_effects :: fn(project: LoadedProject, checked: CheckResult) -> EffectSummary {
-    index :: index_functions(project, checked.all_modules)
+export summarise_effects :: fn(project: LoadedProject, checked: CheckResult) -> EffectSummary =
+    settled(solved(index_functions(project, checked.all_modules)))
+
+/// What the summary of a project holds before it is settled, kept for a layer
+/// of the project: the summary of its entry over it (`summarise_over`) extends a
+/// copy, and the layer stays as it is.
+export EffectBase :: struct {
+    index: CalleeIndex
+    @internal
+    skeletons: Skeleton[] = []
+    /// Per node, one set per parameter: the smallest fixed point.
+    facts: ParamEffects[][]
+    successors: i32[][]
+    /// Per node, the strongly connected component of the call graph it is in.
+    components: i32[]
+    unsettled: i32[]
+    @internal
+    frozen: FrozenSites = FrozenSites {}
+    @internal
+    widenings: PendingWidening[] = []
+    /// Per node, the nodes that call it.
+    callers: i32[][] = []
+    /// Trait key -> the nodes whose calls may run the members of that trait's
+    /// impls (`Skeleton.dispatches`): an impl the entry adds changes their walk.
+    dispatching: Map<string, i32[]> = Map<string, i32[]> {}
+}
+
+/// The summary, before it is settled, of every module of `project` but its
+/// entry: the layer `summarise_over` types the entry's effects over.
+///
+/// @param project  the loaded project.
+/// @param checked  the typecheck of every module but the entry.
+export summarise_layer :: fn(project: LoadedProject, checked: CheckResult) -> EffectBase {
+    base :: solved(index_functions(project, checked.all_modules))
+    base.callers = callers_of(base.successors)
+    base.dispatching = dispatching_nodes(base.skeletons)
+    return base
+}
+
+/// Summarise every function of `project` from the summary of its layer: what
+/// `summarise_effects` gives. The entry's nodes are walked, and those of the layer
+/// whose calls may run an impl the entry adds walked again; they and every node
+/// that reaches them are solved again, the others kept as the layer solved them.
+///
+/// @param layer    what `summarise_layer` gave for every module but the entry.
+/// @param project  the loaded project, its entry read again since or not.
+/// @param checked  the typecheck of the entry over the layer.
+export summarise_over :: fn(
+    layer: EffectBase,
+    project: LoadedProject,
+    checked: CheckResult,
+) -> EffectSummary {
+    index :: extended_index(layer.index, project, checked.all_modules)
+    first :: layer.skeletons.len()
+    frozen :: clone_frozen(layer.frozen)
+    widenings :: layer.widenings.clone()
+    skeletons :: layer.skeletons.clone()
+    successors :: layer.successors.clone()
+    facts :: layer.facts.clone()
+    touched :: nodes_dispatching_on(layer, traits_implemented_after(index, layer.index.impls.all.len()))
+    walk_again(index, touched, skeletons, frozen, widenings)
+    for node in touched {
+        successors[node] = callee_nodes(skeletons[node])
+    }
+    walk_nodes(index, first, skeletons, facts, successors, frozen, widenings)
+    dirty :: dirty_nodes(layer, first, index.functions.len(), touched)
+    for node in dirty {
+        if node < first {
+            facts[node] = skeletons[node].params.filled(() -> ParamEffects {})
+        }
+    }
+    components :: layer.components.clone()
+    components.push_all((index.functions.len() - first).filled(() -> -1))
+    base :: EffectBase {
+        .index = index,
+        .skeletons = skeletons,
+        .facts = facts,
+        .successors = successors,
+        .components = components,
+        .unsettled = [],
+        .frozen = frozen,
+        .widenings = widenings,
+    }
+    solved_unsettled :: solve_nodes(base, dirty)
+    resolved :: Set<i32> {}
+    for node in dirty {
+        resolved.add(node)
+    }
+    base.unsettled.push_all(layer.unsettled.filter((n) -> n !in resolved).collect())
+    base.unsettled.push_all(solved_unsettled)
+    return settled(base)
+}
+
+// Walk every function of `index` into its skeleton and solve the facts.
+solved :: fn(index: CalleeIndex) -> EffectBase {
     frozen :: FrozenSites {}
     widenings: PendingWidening[]: []
     skeletons: Skeleton[]: []
     facts: ParamEffects[][]: []
     successors: i32[][]: []
-    for node in 0..<index.functions.len() {
+    walk_nodes(index, 0, skeletons, facts, successors, frozen, widenings)
+    graph :: Graph { .successors = successors }
+    base :: EffectBase {
+        .index = index,
+        .skeletons = skeletons,
+        .facts = facts,
+        .successors = successors,
+        .components = component_of_each_node(graph),
+        .unsettled = [],
+        .frozen = frozen,
+        .widenings = widenings,
+    }
+    base.unsettled = solve_with(base, graph, (node) -> node)
+    return base
+}
+
+// Walk the functions of `index` from the node `from` on into their skeletons, each
+// with its facts empty and the nodes its calls run.
+walk_nodes :: fn(
+    index: CalleeIndex,
+    from: i64,
+    skeletons: Skeleton[],
+    facts: ParamEffects[][],
+    successors: i32[][],
+    frozen: FrozenSites,
+    widenings: PendingWidening[],
+) -> void {
+    for node in from..<index.functions.len() {
         f :: index.functions[node]
         s :: skeleton_of(f.decl, f.typed, index, frozen, widenings, i32(node))
         skeletons.push(s)
         facts.push(s.params.filled(() -> ParamEffects {}))
         successors.push(callee_nodes(s))
     }
-    graph :: Graph { .successors = successors }
-    components :: component_of_each_node(graph)
+}
+
+// Solve the facts of `nodes`, every node calling one of them among them, the
+// others settled already: their components numbered past every node's. The
+// nodes whose component did not settle at the cap.
+solve_nodes :: fn(base: EffectBase, nodes: i32[]) -> i32[] {
+    local :: base.successors.len().filled(() -> -1)
+    for i in 0..<nodes.len() {
+        local[nodes[i]] = i32(i)
+    }
+    inner: i32[][]: []
+    for node in nodes {
+        inner.push(base.successors[node].filter((c) -> local[c] >= 0).map((c) -> local[c]).collect())
+    }
+    graph :: Graph { .successors = inner }
+    numbered :: component_of_each_node(graph)
+    past :: i32(base.successors.len())
+    for i in 0..<nodes.len() {
+        base.components[nodes[i]] = past + numbered[i]
+    }
+    return solve_with(base, graph, (i) -> nodes[i])
+}
+
+// Solve `graph`, whose node `i` is the node `node_of(i)` of `base`, and set the
+// facts of a component the cap stopped to any effects. The nodes it stopped.
+solve_with :: fn(base: EffectBase, graph: Graph, node_of: fn(i32) -> i32) -> i32[] {
+    facts :: base.facts
+    successors :: base.successors
     clock :: Clock {
         .grew_at = successors.len().filled(() -> 0),
         .evaluated_at = successors.len().filled(() -> 0),
     }
-    step :: (node: i32) -> {
+    step :: (i: i32) -> {
+        node :: node_of(i)
         if !clock.has_news(node, successors[node]) {
             return false
         }
-        ctx :: node_ctx(facts, index, components, node)
-        return clock.noted(node, settle(skeletons[node], ctx))
+        ctx :: node_ctx(facts, base.index, base.components, node)
+        return clock.noted(node, settle(base.skeletons[node], ctx))
     }
-    unsettled :: solve_bottom_up(graph, step, SWEEP_CAP)
-    for node in unsettled {
-        for i in 0..<facts[node].len() {
-            facts[node][i] = any_effects()
+    unsettled: i32[]: []
+    for i in solve_bottom_up(graph, step, SWEEP_CAP) {
+        node :: node_of(i)
+        unsettled.push(node)
+        for p in 0..<facts[node].len() {
+            facts[node][p] = any_effects()
         }
     }
-    spread_views(index, frozen, skeletons, facts, components, successors)
-    note_initialisers(index, frozen, widenings)
-    settled :: TraceCtx {
+    return unsettled
+}
+
+// Settle what the solved facts of `base` decide: the views, the frozen values,
+// the widened arguments and the tasks.
+settled :: fn(base: EffectBase) -> EffectSummary {
+    index :: base.index
+    frozen :: base.frozen
+    spread_views(index, frozen, base.skeletons, base.facts, base.components, base.successors)
+    note_initialisers(index, frozen, base.widenings)
+    trace :: TraceCtx {
         .index = index,
-        .skeletons = skeletons,
-        .facts = facts,
+        .skeletons = base.skeletons,
+        .facts = base.facts,
     }
-    settle_frozen(frozen, settled, components)
+    settle_frozen(frozen, trace, base.components)
     return EffectSummary {
         .index = index,
-        .facts = facts,
-        .unsettled = unsettled,
+        .facts = base.facts,
+        .unsettled = base.unsettled,
         .frozen = frozen.sites,
         .fresh = frozen.fresh,
-        .widenings = settle_widenings(widenings, facts, index),
-        .tasks = settle_tasks(index, skeletons, facts, components),
+        .widenings = settle_widenings(base.widenings, base.facts, index),
+        .tasks = settle_tasks(index, base.skeletons, base.facts, base.components),
     }
+}
+
+// Per node, the nodes whose calls run it.
+callers_of :: fn(successors: i32[][]) -> i32[][] {
+    callers: i32[][]: successors.len().filled(() -> [])
+    for node in 0..<successors.len() {
+        for callee in successors[node] {
+            callers[callee].push(i32(node))
+        }
+    }
+    return callers
+}
+
+// Trait key -> the nodes of `skeletons` whose calls may run its impls' members.
+dispatching_nodes :: fn(skeletons: Skeleton[]) -> Map<string, i32[]> {
+    out :: Map<string, i32[]> {}
+    for node in 0..<skeletons.len() {
+        seen :: Set<string> {}
+        for key in skeletons[node].dispatches {
+            if seen.add(key) {
+                out.get_or_put_with(key, () -> []).push(i32(node))
+            }
+        }
+    }
+    return out
+}
+
+// The keys of the traits the impls of `index` from the position `from` implement.
+traits_implemented_after :: fn(index: CalleeIndex, from: i64) -> Set<string> {
+    keys :: Set<string> {}
+    for i in from..<index.impls.all.len() {
+        keys.add(index.impls.all[i].trait_key)
+    }
+    return keys
+}
+
+// The nodes of `layer` whose calls may run a member of an impl of a trait of
+// `implemented`, in node order.
+nodes_dispatching_on :: fn(layer: EffectBase, implemented: Set<string>) -> i32[] {
+    found :: Set<i32> {}
+    nodes: i32[]: []
+    for key in implemented {
+        for node in layer.dispatching[key] else [] {
+            if found.add(node) {
+                nodes.push(node)
+            }
+        }
+    }
+    return sort(nodes, (a: i32, b: i32) -> a < b)
+}
+
+// Walk the nodes `nodes` of `index` again into `skeletons`, what their earlier walk
+// noted in `frozen` and `widenings` replaced by what this one notes. A walk with
+// more targets writes the kinds the earlier one wrote, and more; a walk notes no
+// fresh read and no constant use, which the settling decides.
+walk_again :: fn(
+    index: CalleeIndex,
+    nodes: i32[],
+    skeletons: Skeleton[],
+    frozen: FrozenSites,
+    widenings: PendingWidening[],
+) -> void {
+    again :: FrozenSites {}
+    noted: PendingWidening[]: []
+    walked :: Set<i32> {}
+    for node in nodes {
+        f :: index.functions[node]
+        skeletons[node] = skeleton_of(f.decl, f.typed, index, again, noted, node)
+        walked.add(node)
+    }
+    kept :: frozen.bodies.filter((b) -> b.node !in walked).collect()
+    frozen.bodies.clear()
+    frozen.bodies.push_all(kept)
+    frozen.bodies.push_all(again.bodies)
+    for key in again.written {
+        frozen.written.add(key)
+    }
+    others :: widenings.filter((w) -> w.node !in walked).collect()
+    widenings.clear()
+    widenings.push_all(others)
+    widenings.push_all(noted)
+}
+
+// The nodes the entry changes: its own, from `first` to `count`, those of the layer
+// `touched` names, and every node of the layer that calls one of those.
+dirty_nodes :: fn(layer: EffectBase, first: i64, count: i64, touched: i32[]) -> i32[] {
+    marked :: count.filled(() -> false)
+    out: i32[]: []
+    for node in first..<count {
+        marked[node] = true
+        out.push(i32(node))
+    }
+    for node in touched {
+        if !marked[node] {
+            marked[node] = true
+            out.push(node)
+        }
+    }
+    cursor: i64 = 0
+    for cursor < out.len() {
+        node :: out[cursor]
+        cursor += 1
+        if node >= first {
+            continue
+        }
+        for caller in layer.callers[node] {
+            if !marked[caller] {
+                marked[caller] = true
+                out.push(caller)
+            }
+        }
+    }
+    return out
 }
 
 // Walk what the program evaluates outside a function: each constant's initialiser

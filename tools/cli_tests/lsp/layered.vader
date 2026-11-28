@@ -3,14 +3,18 @@
 // analysis reports.
 //
 // Every session runs with `VADER_LSP_VERIFY`: the server checks each layered
-// analysis against the analysis in one stage, and stops on a difference, so a
-// publication that does not come is a layer that went wrong. The edits cover a
-// body, the surface of the document (an impl of a trait the layer declares), an
-// import added, which types the project anew, and a dependency open in the editor
-// and edited, which drops the layer.
+// analysis, its diagnostics and the effects of every function, against the
+// analysis in one stage, and stops on a difference, so a publication that does not
+// come is a layer that went wrong. The edits cover a body, the surface of the
+// document (an impl of a trait the layer declares, the only impl of one), an
+// import added, which types the project anew, a dependency open in the editor and
+// edited, which drops the layer, and a document of the prelude, which every module
+// imports and no layer can do without.
 
 module "tools/cli_tests/lsp"
 
+import "std/abort"
+import "std/fs"
 import "std/string"
 import "tools/cli_tests/cli"
 import "tools/cli_tests/rpc"
@@ -25,6 +29,12 @@ SHAPES :: """
     export side_area :: fn(side: i32) -> i32 = side * side
 
     export describe :: fn(s: Shape) -> i32 = s.area()
+
+    export Grow :: trait {
+        grow :: fn(self, xs: i32[]) -> void
+    }
+
+    export grow_all :: fn(g: Grow, xs: i32[]) -> void = g.grow(xs)
     """
 
 APP :: """
@@ -105,6 +115,52 @@ test_an_impl_in_the_document_of_a_trait_of_the_layer_is_seen :: fn() -> void {
     assert_eq(edited(client, uri, 2, square), "")
     unimplemented :: square.replace_all("Square implements Shape", "Square implements Display")
     assert(edited(client, uri, 3, unimplemented) != "", "`Square` no longer a `Shape`")
+    close_client(client)
+}
+
+@test
+test_the_only_impl_of_a_trait_of_the_layer_changes_what_its_callers_do :: fn() -> void {
+    // `grow_all` calls a member no impl of the layer has: once the document adds
+    // one, it resizes what it is lent.
+    dir :: layered_project("only_impl")
+    client :: opened_app(dir)
+    uri :: app_uri(dir)
+    grower :: """
+        module "app"
+
+        import "shapes"
+
+        Pusher :: struct {}
+
+        Pusher implements Grow {
+            grow :: fn(self, xs: i32[]) -> void {
+                xs.push(1)
+            }
+        }
+
+        main :: fn() -> i32 {
+            xs: i32[]: []
+            grow_all(Pusher {}, xs)
+            return side_area(i32(xs.len()))
+        }
+        """
+    assert_eq(edited(client, uri, 2, grower), "")
+    assert_eq(edited(client, uri, 3, grower.replace_all("xs.push(1)", "xs.push(2)")), "")
+    close_client(client)
+}
+
+@test
+test_a_document_of_the_prelude_is_typed_whole :: fn() -> void {
+    // Every module imports the prelude: no layer of its project goes without it.
+    dir :: layered_project("prelude")
+    client :: opened_app(dir)
+    path :: "${toolchain_home()}/lib/std/core/source_location.vader"
+    uri :: file_uri(path)
+    text :: read_file_string(path) else panic(text.message())
+    opened :: mark(client)
+    client.send(did_open(uri, text))
+    assert_eq(error_places(diagnostics_of(client, uri, opened)), "")
+    assert_eq(edited(client, uri, 2, text + "\n"), "")
     close_client(client)
 }
 

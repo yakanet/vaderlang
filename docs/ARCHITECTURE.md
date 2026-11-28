@@ -147,6 +147,29 @@ the driver reports or emits until the driver's exit stops it, which prints the
 rest: a module emitted then is one no round writes. A `vader.json` is served by the
 same build, its driver standing in `vader` itself (`manifest_peer`).
 
+## The language server: a document over its layer
+
+The language server analyses the project rooted at the open document, so no other
+module of it imports the document's, the prelude aside. It types every other module
+once, a layer (`check_layer` in `vader/pipeline/check`), and keeps it; at each edit
+it reads the document's module again in place (`reload_entry_module`) and types it
+over the layer (`check_entry_over`).
+
+- The typecheck runs in stages (`check_project_stage`): a stage extends copies of
+  the tables of the stages below (`StageBase`) and never writes them. The command
+  line types every module in one stage over an empty base.
+- The effect summary of the layer is kept before it is settled (`EffectBase`). An
+  edit walks the document's functions, walks again those of the layer whose calls
+  dispatch on a trait the document implements (`Skeleton.dispatches`), solves only
+  them and what reaches them, then settles the views, frozen values, widenings and
+  tasks in full (`summarise_over`).
+- A changed import, a body a stage writes after the comptime, or a document of the
+  prelude falls back to a whole analysis. A change to a file of a layer, or to the
+  roots its project declares, drops the layer.
+- With `VADER_LSP_VERIFY` set, the server compares every layered analysis to the
+  whole one, diagnostics and effects, and stops on a difference: the tests of the
+  server run under it.
+
 ## Lexer: interpolated strings
 
 The lexer emits a flat token stream for an interpolated string:

@@ -28,6 +28,8 @@ AST :: import "toolchain/ast"
 
 /// The functions of a project: the nodes of the call graph, and what each
 /// function the compiler summarises without its body does.
+// A field that grows as the summary runs has its copy in `clone_index`: a spread
+// alone would share it with the layer the copy extends.
 export CalleeIndex :: struct {
     /// Per node, the function and the module that typed it.
     functions: Function[] = []
@@ -123,37 +125,104 @@ index_functions :: fn(
     project: LoadedProject, modules: Map<string, TypedProgram>,
 ) -> CalleeIndex {
     index :: CalleeIndex { .project = project }
+    note_holes(index, project)
+    for [id, loaded] in project.modules {
+        typed :: modules[id] else continue
+        index_module(index, loaded, typed, modules)
+    }
+    return index
+}
+
+// Note the declarations of `project` no body covers.
+note_holes :: fn(index: CalleeIndex, project: LoadedProject) -> void {
     for u in project.uncovered {
         index.holes.add(u.decl.id)
     }
-    for [id, loaded] in project.modules {
-        typed :: modules[id] else continue
-        for file in loaded.module.files {
-            index.impls.collect_impls(file.program.decls, typed.resolved, typed)
-            for d in file.program.decls {
-                match d {
-                    is AST.FnDecl     -> { index.register(d, typed) }
-                    is AST.ImplDecl   -> {
-                        for member in d.members {
-                            index.register_member(member, d, typed, modules)
-                        }
+}
+
+// Add the functions, impls, constants and defaults of the module `loaded`, typed
+// as `typed`, to `index`.
+index_module :: fn(
+    index: CalleeIndex,
+    loaded: LoadedModule,
+    typed: TypedProgram,
+    modules: Map<string, TypedProgram>,
+) -> void {
+    for file in loaded.module.files {
+        index.impls.collect_impls(file.program.decls, typed.resolved, typed)
+        for d in file.program.decls {
+            match d {
+                is AST.FnDecl     -> { index.register(d, typed) }
+                is AST.ImplDecl   -> {
+                    for member in d.members {
+                        index.register_member(member, d, typed, modules)
                     }
-                    is AST.ConstDecl  -> {
-                        sym :: loaded.collected.symbols[d.name] else continue
-                        index.constants.push(constant_initialiser(d, sym, typed))
-                    }
-                    is AST.StructDecl -> { index.register_defaults(d, typed) }
-                    is AST.EnumDecl   -> {
-                        data :: declared_enum_data(d, typed) else continue
-                        index.variant_data.add(data.symbol.id)
-                    }
-                    is AST.TraitDecl  -> { index.register_intrinsics(d, typed) }
-                    is AST.AssertDecl | AST.ImportDecl | AST.TypeAliasDecl -> {}
                 }
+                is AST.ConstDecl  -> {
+                    sym :: loaded.collected.symbols[d.name] else continue
+                    index.constants.push(constant_initialiser(d, sym, typed))
+                }
+                is AST.StructDecl -> { index.register_defaults(d, typed) }
+                is AST.EnumDecl   -> {
+                    data :: declared_enum_data(d, typed) else continue
+                    index.variant_data.add(data.symbol.id)
+                }
+                is AST.TraitDecl  -> { index.register_intrinsics(d, typed) }
+                is AST.AssertDecl | AST.ImportDecl | AST.TypeAliasDecl -> {}
             }
         }
     }
+}
+
+/// The index of a layer extended with the entry module of `project`: its nodes
+/// numbered after the layer's, which keep theirs. The layer's index is left as
+/// it was.
+///
+/// @param layer    the index of every module of `project` but its entry.
+/// @param project  the project, its entry read again since `layer` was built.
+/// @param modules  every typed module of `project`, its entry included.
+export extended_index :: fn(
+    layer: CalleeIndex,
+    project: LoadedProject,
+    modules: Map<string, TypedProgram>,
+) -> CalleeIndex {
+    index :: clone_index(layer)
+    note_holes(index, project)
+    entry :: project.modules[project.entry] else return index
+    typed :: modules[project.entry] else return index
+    index_module(index, entry, typed, modules)
     return index
+}
+
+// An index holding what `index` holds, apart from it, its cache of members empty:
+// the entry's impls add to the members of their traits.
+clone_index :: fn(index: CalleeIndex) -> CalleeIndex {
+    built_by :: Map<i32, Set<i32>> {}
+    for [node, builders] in index.built_by {
+        built_by[node] = builders.clone()
+    }
+    return CalleeIndex {
+        ...index,
+        .functions = index.functions.clone(),
+        .nodes = index.nodes.clone(),
+        .default_nodes = index.default_nodes.clone(),
+        .summarised = index.summarised.clone(),
+        .frozen_views = index.frozen_views.clone(),
+        .view_nodes = index.view_nodes.clone(),
+        .handing_nodes = index.handing_nodes.clone(),
+        .built_by = built_by,
+        .variant_data = index.variant_data.clone(),
+        .doors = index.doors.clone(),
+        .deep_copies = index.deep_copies.clone(),
+        .constants = index.constants.clone(),
+        .defaults = index.defaults.clone(),
+        .impls = clone_registry(index.impls),
+        .paths = clone_paths(index.paths),
+        .members = Map<string, CallTarget[]> {},
+        .unknown = index.unknown.clone(),
+        .intrinsics = index.intrinsics.clone(),
+        .holes = index.holes.clone(),
+    }
 }
 
 // The initialiser of the module constant `decl`.
@@ -408,6 +477,29 @@ direct_targets :: fn(index: CalleeIndex, callee: DirectFn) -> CallTarget[] {
     out: CallTarget[]: [own]
     out.push_all(index.member_targets(entry.trait_key, callee.decl.name))
     return out
+}
+
+/// The traits whose impls' members a call to `callee` may run: an impl of one
+/// added to the project gives the call one more target. Keep it in step with
+/// `targets_of`.
+///
+/// @param index   the project's functions.
+/// @param callee  what the record says the call invokes.
+dispatched_traits :: fn(index: CalleeIndex, callee: Callee) -> string[] = match callee {
+    is DirectFn    -> per_instance_trait(index, callee)
+    is BoundMember -> [callee.trait_key]
+    is TraitMember -> [callee.trait_key]
+    is EachOf      -> callee.callees.flat_map((c) -> dispatched_traits(index, c)).collect()
+    is Builtin | FnValue | ErroneousCallee | UnsettledCallee -> []
+}
+
+// The trait a direct call dispatches on at an instance (`direct_targets`).
+per_instance_trait :: fn(index: CalleeIndex, callee: DirectFn) -> string[] {
+    if !callee.per_instance {
+        return []
+    }
+    entry :: index.impls.member_entry(callee.decl) else return []
+    return [entry.trait_key]
 }
 
 each_targets :: fn(index: CalleeIndex, callees: Callee[]) -> CallTarget[] =

@@ -18,13 +18,15 @@ import "std/abort"
 import "std/collections"
 import "std/env"
 import "std/iter"
+import "std/math"
 import "std/sort"
 import "std/string"
 import "std/uri"
 import "toolchain/diagnostics"
 import "vader/front/resolver"
-import "vader/front/typecheck"
 import "vader/pipeline/check"
+
+Fx :: import "vader/front/effects"
 
 /// The most layers the server keeps, one per slot of the typed cache: each holds
 /// a whole loaded and typed project.
@@ -34,7 +36,7 @@ MAX_LAYERS: i64: 2
 /// whose entry module is read again at each edit.
 export AnalysisLayer :: struct {
     project: LoadedProject
-    base:    StageBase
+    checked: CheckedLayer
 }
 
 /// Load and typecheck the project of the document `entry_path`: over the layer of
@@ -60,7 +62,7 @@ export layered_check :: fn(self: ServerState, entry_path: string) -> FileCheck {
         diags: Diagnostic[]: []
         return file_check(project, check_project(project, diags, false), diags)
     }
-    layer :: AnalysisLayer { .project = project, .base = check_layer(project) }
+    layer :: AnalysisLayer { .project = project, .checked = check_layer(project) }
     keep_layer(self, entry_path, layer)
     return verified(self, entry_path, checked_over(layer))
 }
@@ -126,11 +128,12 @@ keep_layer :: fn(self: ServerState, entry_path: string, layer: AnalysisLayer) ->
 // The analysis of the entry of `layer` over its dependencies.
 checked_over :: fn(layer: AnalysisLayer) -> FileCheck {
     diags: Diagnostic[]: []
-    return file_check(layer.project, check_entry_over(layer.project, layer.base, diags), diags)
+    return file_check(layer.project, check_entry_over(layer.project, layer.checked, diags), diags)
 }
 
 // `layered`, once checked against the analysis in one stage when `VADER_LSP_VERIFY`
-// is set: a difference in the diagnostics of the entry's files stops the server.
+// is set: a difference in the diagnostics of the entry's files, or in the effects
+// of any function, stops the server.
 verified :: fn(self: ServerState, entry_path: string, layered: FileCheck) -> FileCheck {
     if get_env("VADER_LSP_VERIFY") == null {
         return layered
@@ -144,7 +147,36 @@ verified :: fn(self: ServerState, entry_path: string, layered: FileCheck) -> Fil
         panic("the layered analysis of `${entry_path}` differs from the whole one\n"
             + "--- layered\n${got}\n--- whole\n${expected}")
     }
+    scope :: layered.project.modules.values().map((m) -> m.module.display_path).collect()
+    layered_effects :: Fx.dump_effects(layered.effects, scope)
+    whole_effects :: Fx.dump_effects(whole.effects, scope)
+    if layered_effects != whole_effects {
+        panic("the layered effects of `${entry_path}` differ from the whole ones\n"
+            + first_difference(layered_effects, whole_effects))
+    }
     return layered
+}
+
+// The first line where `layered` and `whole` differ, under the module and the
+// function the dump last named, with each side's.
+first_difference :: fn(layered: string, whole: string) -> string {
+    a :: layered.split("\n")
+    b :: whole.split("\n")
+    shorter :: min(a.len(), b.len())
+    module: string = ""
+    function: string = ""
+    for i in 0..<shorter {
+        if a[i] != b[i] {
+            return "${module}\n${function}\nline ${i + 1}\n--- layered\n${a[i]}\n--- whole\n${b[i]}"
+        }
+        if a[i].starts_with("## ") {
+            module = a[i]
+        }
+        if a[i].starts_with("fn ") {
+            function = a[i]
+        }
+    }
+    return "${module}\n--- layered: ${a.len()} lines, whole: ${b.len()} lines"
 }
 
 // The diagnostics of `diags` in `files`, one line each, sorted.

@@ -56,6 +56,8 @@ export WideningSite :: struct {
 PendingWidening :: struct {
     site: WideningSite
     targets: CallTarget[]
+    /// The node whose walk noted it ; -1 for an initialiser.
+    node: i32 = -1
 }
 
 // `arg` fills parameter `param` of a call of `callee`, to one of `targets`: when
@@ -77,7 +79,11 @@ note_widened :: fn(
         .param = param,
         .verdict = .Covariant,
     }
-    ctx.widenings.push(PendingWidening { .site = site, .targets = targets })
+    ctx.widenings.push(PendingWidening {
+        .site = site,
+        .targets = targets,
+        .node = ctx.node,
+    })
 }
 
 /// Each widened argument with its verdict, decided against its callees' summaries.

@@ -71,6 +71,15 @@ export PathTable :: struct {
     step_ids: Map<string, i32> = first_step_ids()
 }
 
+/// A table naming what `t` names, which a later step named in either leaves the
+/// other alone.
+///
+/// @param t  the table to copy.
+export clone_paths :: fn(t: PathTable) -> PathTable = PathTable {
+    .step_names = t.step_names.clone(),
+    .step_ids = t.step_ids.clone(),
+}
+
 // The steps every table names from the start.
 first_step_ids :: fn() -> Map<string, i32> {
     ids :: Map<string, i32> {}

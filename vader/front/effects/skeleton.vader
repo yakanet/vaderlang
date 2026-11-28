@@ -162,6 +162,9 @@ Skeleton :: struct {
     /// marks at `held_marks` ; the task check follows it into the literal.
     held: Flow[] = []
     held_marks: i64[] = []
+    /// The traits whose impls' members its calls may run, a call that finds no
+    /// impl included: an impl added to one changes the walk.
+    dispatches: string[] = []
 }
 
 /// The skeleton of a function of `params` parameters, before its body is walked.

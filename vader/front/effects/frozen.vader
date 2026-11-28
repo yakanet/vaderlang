@@ -102,6 +102,19 @@ FrozenSites :: struct {
     kept_by_constants: Map<i32, ConstantUse[]> = Map<i32, ConstantUse[]> {}
 }
 
+// Frozen sites holding what `frozen` holds, which a later walk or settling of
+// either leaves the other alone.
+clone_frozen :: fn(frozen: FrozenSites) -> FrozenSites = FrozenSites {
+    .sites = frozen.sites.clone(),
+    .bodies = frozen.bodies.clone(),
+    .written = frozen.written.clone(),
+    .fresh = FreshReads {
+        .uses = frozen.fresh.uses.clone(),
+        .constants = frozen.fresh.constants.clone(),
+    },
+    .kept_by_constants = clone_lists(frozen.kept_by_constants),
+}
+
 /// A root of a skeleton that the frozen checks decide: a use of a frozen value, or
 /// a binding that would copy one. The records of a body are its extra roots in
 /// order: record `i` is root `params + i` (`root_record`).

@@ -79,8 +79,11 @@ export clone_import_targets :: fn(t: ImportTargetTable) -> ImportTargetTable = I
     .namespace_targets = t.namespace_targets.clone(),
 }
 
-// A map of lists apart from `m`, each list copied: a stage appends to them.
-clone_lists :: fn<K: Hash & Equals, V>(m: Map<K, V[]>) -> Map<K, V[]> {
+/// A map of lists apart from `m`, each list copied: what appends to one leaves
+/// the other alone.
+///
+/// @param m  the map to copy.
+export clone_lists :: fn<K: Hash & Equals, V>(m: Map<K, V[]>) -> Map<K, V[]> {
     out :: Map<K, V[]> {}
     for [k, list] in m {
         out[k] = list.clone()

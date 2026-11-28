@@ -163,6 +163,8 @@ built_views :: fn(ctx: WalkCtx, e: AST.StructLitExpr, held: i64 | null) -> i64 |
     if built !is StructType {
         return held
     }
+    // The `Iterator` impl of a type sits beside the type or the trait: a module
+    // that imports neither cannot add one to a literal the walk builds.
     step :: ctx.index.step_of(built) else return held
     node :: ctx.index.nodes[step.id] else return held
     if ctx.node >= 0 {

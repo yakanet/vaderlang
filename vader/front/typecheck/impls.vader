@@ -101,6 +101,20 @@ build_impl_registry :: fn(
     return reg
 }
 
+/// A registry holding the entries `r` holds, which a later `collect_impls` on
+/// either leaves the other alone.
+///
+/// @param r  the registry to copy.
+export clone_registry :: fn(r: ImplRegistry) -> ImplRegistry = ImplRegistry {
+    .by_target = clone_lists(r.by_target),
+    .by_decl = r.by_decl.clone(),
+    .by_member = r.by_member.clone(),
+    .all = r.all.clone(),
+    .by_base = clone_lists(r.by_base),
+    .specialized_args = r.specialized_args.clone(),
+    .overloaded_bases = r.overloaded_bases.clone(),
+}
+
 /// Register one entry per `ImplDecl` of `decls` whose trait name binds to a
 /// trait.
 ///
