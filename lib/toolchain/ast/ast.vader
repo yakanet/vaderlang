@@ -664,6 +664,8 @@ export StructField :: struct {
     span:       Span
     id:         i64 = UNASSIGNED_NODE_ID
     name:       string
+    /// Where `name` is written, without the `...` of a variadic field.
+    name_span:  Span
     ty:         TypeExpr
     visibility: Visibility
     // Optional default value used when a struct literal omits this field.

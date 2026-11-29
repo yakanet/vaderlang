@@ -15,8 +15,13 @@
 //   implicit reference, listed by find-references, never under the cursor nor
 //   renamed ;
 // - a declared decorator written, from the typecheck's `decorator_uses` ;
+// - a struct field, keyed by the declaration that writes it (`field_key`), a
+//   field a spread brings keyed by its base's : its declaration, every access
+//   `x.f`, every `.f = v` of a literal and every `{ .f = 1 }` of a pattern, the
+//   struct each reads from the type the typecheck gave its receiver ;
 // - every other identifier span from the body walker's `idents` : uses, and the
-//   name spans of locals / for- and pattern-bindings, which `resolved.symbols`
+//   name spans of locals / for- and pattern-bindings (the `f` of a shorthand
+//   `{ f }` included), which `resolved.symbols`
 //   (top-level only) does not hold, so a rename rewrites a local's binding too.
 //
 // Import bindings are followed to their export target (`wire_imports` +
@@ -30,6 +35,7 @@ module "vader/tools/lsp/analysis"
 import "std/collections"
 import "vader/front/resolver"
 import "vader/core/symbol"
+import "vader/core/types"
 import "vader/front/typecheck"
 AST :: import "toolchain/ast"
 Parse :: import "toolchain/parser"
@@ -88,6 +94,19 @@ export site_at :: fn(index: ReferenceIndex, file: string, line: i32, col: i32) -
 // The key of a function: its declaration's node id, apart from every symbol id.
 // Node ids and symbol ids are two numberings, so functions take the negative half.
 fn_key :: fn(decl: AST.FnDecl) -> i64 = -decl.id - 1
+
+// The first key of a struct field, past every symbol id (an `i32`) : a field is
+// keyed by its declaration's node id from there on.
+FIELD_KEYS: i64: 1 << 40
+
+// The key of the struct field `field`, apart from every symbol and function.
+field_key :: fn(field: AST.StructField) -> i64 = FIELD_KEYS + field.id
+
+/// Whether `key` keys a struct field (see `field_key`) : one no import brings, as
+/// it is reached through a value of its struct.
+///
+/// @param key  a target's key.
+export is_field_key :: fn(key: i64) -> bool = key >= FIELD_KEYS
 
 /// Whether `key` keys a function (see `fn_key`).
 ///
@@ -179,6 +198,11 @@ export build_reference_index :: fn(project: LoadedProject, result: CheckResult) 
             for d in f.program.decls {
                 collect_decl_idents(d, found)
             }
+            for d in f.program.decls {
+                if d is AST.StructDecl {
+                    add_field_declarations(index, d, mod)
+                }
+            }
             for m in found.members {
                 index.fixed.add(fn_key(m))
                 add_named(index, RefSite {
@@ -196,7 +220,14 @@ export build_reference_index :: fn(project: LoadedProject, result: CheckResult) 
                 }
                 if e is AST.FieldExpr {
                     add_namespace_member(index, typed, e)
+                    add_field_access(index, typed, e)
                 }
+                if e is AST.StructLitExpr {
+                    add_literal_fields(index, typed, e)
+                }
+            }
+            for tp in found.patterns {
+                add_pattern_fields(index, typed, tp)
             }
             for sp in found.spans {
                 if sp.hash() in index.named {
@@ -419,6 +450,92 @@ add_namespace_member :: fn(index: IndexBuilder, typed: TypedProgram, e: AST.Fiel
     add_named(index, RefSite { .span = e.field_span, .key = fn_key(decl) })
 }
 
+// ---- struct fields -----------------------------------------------------------
+
+// The declaration site of each field `d` writes. A field of a private struct is
+// named in its module alone ; one of the library's keeps its name. No field is in
+// `exports` : another module reaches it through a value, not an import.
+add_field_declarations :: fn(index: IndexBuilder, d: AST.StructDecl, mod: LoadedModule) -> void {
+    for field in d.fields {
+        key :: field_key(field)
+        if mod.module.origin == .Toolchain {
+            index.fixed.add(key)
+        }
+        if d.visibility == .Private {
+            index.confined.add(key)
+        }
+        add_named(index, RefSite {
+            .span = field.name_span,
+            .key = key,
+            .is_decl = true,
+        })
+    }
+}
+
+// `x.f` names the field `f` of the struct `x` holds, of each struct of a union.
+add_field_access :: fn(index: IndexBuilder, typed: TypedProgram, e: AST.FieldExpr) -> void {
+    receiver :: typed.expr_types[e.target.id] else return
+    add_field_site(index, typed, receiver, e.field, e.field_span)
+}
+
+// `T { .f = v }` names the field `f` of `T`.
+add_literal_fields :: fn(index: IndexBuilder, typed: TypedProgram, e: AST.StructLitExpr) -> void {
+    literal :: typed.expr_types[e.id] else return
+    for item in e.items {
+        if item is AST.StructLitField {
+            add_field_site(index, typed, literal, item.name, item.name_span)
+        }
+    }
+}
+
+// `{ .f = 1 }` names the field `f` of the struct the pattern reads. A shorthand
+// `{ f }` declares the binding `f` at that name, which keeps it.
+add_pattern_fields :: fn(index: IndexBuilder, typed: TypedProgram, tp: TypedPattern) -> void {
+    read :: typed.expr_types[tp.typed_by.id] else return
+    for item in tp.pattern.fields {
+        bound :: item.value
+        if bound is AST.PatternBinding && bound.span.hash() == item.name_span.hash() {
+            continue
+        }
+        add_field_site(index, typed, read, item.name, item.name_span)
+    }
+}
+
+// The sites at `span` of the field `name` of the struct `t` is, or of each struct
+// of the union `t` is : one per field, those of a union sharing the span. A span
+// that already names another target keeps it.
+add_field_site :: fn(
+    index: IndexBuilder, typed: TypedProgram, t: Type, name: string, span: Span,
+) -> void {
+    fields :: fields_named(typed, t, name)
+    if fields.is_empty() || !index.named.add(span.hash()) {
+        return
+    }
+    for key in fields {
+        index.sites.push(RefSite { .span = span, .key = key })
+    }
+}
+
+// The keys of the field `name` of the struct `t` is, or of each struct of the
+// union `t` is, each once.
+fields_named :: fn(typed: TypedProgram, t: Type, name: string) -> i64[] {
+    out: i64[]: []
+    if t is UnionType {
+        for variant in t.variants {
+            for key in fields_named(typed, variant, name) {
+                if !out.contains(key) {
+                    out.push(key)
+                }
+            }
+        }
+        return out
+    }
+    st :: struct_backing(t) else return out
+    info :: struct_field_info(typed, st.symbol.id, name) else return out
+    out.push(field_key(info.decl))
+    return out
+}
+
 // ---- collectors (mirror ast_tokens.vader coverage) --------------------------
 //
 // Accumulate every identifier-bearing span : `IdentExpr` use-sites AND the
@@ -433,6 +550,14 @@ Collected :: struct {
     nodes: AST.Expr[] = []
     members: AST.FnDecl[] = []
     params: AST.FnParam[] = []
+    patterns: TypedPattern[] = []
+}
+
+// A `{ ... }` pattern, and the expression whose type is the struct it reads : the
+// type of its `is T`, else the scrutinee of its `match`.
+TypedPattern :: struct {
+    pattern: AST.StructPattern
+    typed_by: AST.Expr
 }
 
 collect_decl_idents :: fn(d: AST.Decl, out: Collected) -> void {
@@ -635,7 +760,7 @@ collect_expr :: fn(e: AST.Expr, out: Collected) -> void {
                 collect_binding(e.binding, out)
             }
             for arm in e.arms {
-                collect_pattern(arm.pattern, out)
+                collect_pattern(arm.pattern, e.scrutinee, out)
                 collect_opt_expr(arm.guard, out)
                 collect_expr(arm.body, out)
             }
@@ -691,16 +816,18 @@ collect_expr :: fn(e: AST.Expr, out: Collected) -> void {
     }
 }
 
-collect_pattern :: fn(p: AST.Pattern, out: Collected) -> void {
+// `typed_by` is the expression whose type a `{ ... }` pattern at `p` reads.
+collect_pattern :: fn(p: AST.Pattern, typed_by: AST.Expr, out: Collected) -> void {
     match p {
         is AST.IsPattern -> {
             collect_type(p.ty, out)
-            collect_opt_pattern(p.inner, out)
+            collect_opt_pattern(p.inner, p.ty, out)
         }
         is AST.StructPattern -> {
+            out.patterns.push(TypedPattern { .pattern = p, .typed_by = typed_by })
             for f in p.fields {
                 match lit :: f.value {
-                    is AST.PatternBinding -> {}
+                    is AST.PatternBinding -> { out.spans.push(lit.span) }
                     is AST.PatternLiteral -> { collect_expr(lit.value, out) }
                 }
             }
@@ -712,7 +839,7 @@ collect_pattern :: fn(p: AST.Pattern, out: Collected) -> void {
             collect_expr(p.lower, out)
             collect_expr(p.upper, out)
         }
-        is AST.OrPattern -> { for alt in p.patterns { collect_pattern(alt, out) } }
+        is AST.OrPattern -> { for alt in p.patterns { collect_pattern(alt, typed_by, out) } }
     }
 }
 
@@ -771,9 +898,9 @@ collect_opt_block :: fn(b: AST.BlockExpr | null, out: Collected) -> void {
     }
 }
 
-collect_opt_pattern :: fn(p: AST.Pattern | null, out: Collected) -> void {
+collect_opt_pattern :: fn(p: AST.Pattern | null, typed_by: AST.Expr, out: Collected) -> void {
     if p !is null {
-        collect_pattern(p, out)
+        collect_pattern(p, typed_by, out)
     }
 }
 

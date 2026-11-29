@@ -829,11 +829,8 @@ collect_decl :: fn(d: Decl, source: string, entries: DeclEntry[]) -> void {
             // goto-def has nothing to land on. Recorded at top level (no
             // `scope_span`): a field is reachable through any value of the
             // struct, not only inside its declaration.
-            // `f.span` twice: `StructField` records no separate name span, so
-            // the jump lands on the field's line and the highlight covers the
-            // whole declaration rather than just the name.
             for f in d.fields {
-                entries.push(top_entry(f.name, .Field, f.span, f.span, f, false, source, d.name))
+                entries.push(top_entry(f.name, .Field, f.name_span, f.span, f, false, source, d.name))
             }
         }
         is EnumDecl      -> {

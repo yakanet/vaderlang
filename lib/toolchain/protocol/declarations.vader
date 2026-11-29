@@ -157,6 +157,7 @@ write_struct :: fn(w: DeclWriter, d: AST.StructDecl) -> void {
 
 write_struct_field :: fn(w: DeclWriter, f: AST.StructField) -> void {
     w.write_span(f.span)
+    w.write_span(f.name_span)
     w.out.write_field(f.name)
     w.out.write_flag(f.visibility == .Public)
     w.write_expr(f.ty)
@@ -461,6 +462,7 @@ read_struct :: fn(d: DeclReader) -> AST.StructDecl | ProtocolError {
 
 read_struct_field :: fn(d: DeclReader) -> AST.StructField | ProtocolError {
     span :: d.read_span() else return span
+    name_span :: d.read_span() else return name_span
     name :: d.fields.read_field() else return name
     visibility :: d.read_visibility() else return visibility
     ty :: d.read_expr() else return ty
@@ -472,6 +474,7 @@ read_struct_field :: fn(d: DeclReader) -> AST.StructField | ProtocolError {
     return AST.StructField {
         .span = span,
         .name = name,
+        .name_span = name_span,
         .ty = ty,
         .visibility = visibility,
         .default = default_value,

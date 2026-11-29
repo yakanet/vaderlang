@@ -234,6 +234,7 @@ named_type :: fn(name: string) -> AST.TypeExpr = AST.IdentExpr {
 field_of :: fn(name: string, ty: AST.TypeExpr) -> AST.StructField = AST.StructField {
     .span = empty_span(),
     .name = name,
+    .name_span = empty_span(),
     .ty = ty,
     .visibility = .Public,
     .default = null,

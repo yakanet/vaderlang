@@ -340,7 +340,8 @@ uses_across :: fn(
         }
     }
     for s in index.sites {
-        if s.is_decl || s.implicit {
+        // A field travels with its struct, and no import brings one.
+        if s.is_decl || s.implicit || is_field_key(s.key) {
             continue
         }
         file :: s.span.start.file

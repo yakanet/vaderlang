@@ -265,6 +265,43 @@ test_find_usages_and_rename_reach_the_modules_importing_the_declarations :: fn()
     assert_eq(sorted(files_changed).join(" "), "app/app.vader shapes/shapes.vader")
 }
 
+FIELD_SOURCE :: r"""
+    module "lsptest"
+
+    Base :: struct { size: i32 }
+    Box :: struct {
+        ...Base
+        label: string
+    }
+
+    grow :: fn(b: Box) -> i32 = b.size + 1
+
+    main :: fn() -> i32 {
+        b :: Box { .size = 2, .label = "x" }
+        return match b {
+            is Box { size: 2 } -> grow(b)
+            _ -> 0
+        }
+    }
+    """
+
+// A field is found and renamed where it is declared, read, written in a literal
+// and matched in a pattern, a struct that spreads it included.
+@test
+test_find_usages_and_rename_of_a_struct_field :: fn() -> void {
+    results :: drive(
+        "field_usages",
+        FIELD_SOURCE,
+        [
+            ask("textDocument/references", 2, 17),
+            ask("textDocument/rename", 2, 17),
+        ],
+    )
+    where :: array_at(results[0], []).map((l) -> start_of(l)).collect()
+    assert_eq(sorted(where).join(" "), "11:16 13:17 2:17 8:30")
+    assert_eq(sole_file_edits(results[1]).len(), 4)
+}
+
 // The reference index is project-wide and flat, so a lookup by position alone
 // would match the first site anywhere covering that line and column: in a real
 // tree almost always another file. The query position is blank in the open file

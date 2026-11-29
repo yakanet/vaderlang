@@ -1520,6 +1520,7 @@ parse_struct_body :: fn(
         field :: StructField {
             .span       = p.span_of(start, p.peek_at(-1)),
             .name       = fname.text,
+            .name_span  = fname.span,
             .ty         = ftype,
             .visibility = field_visibility,
             .default    = fdefault,
