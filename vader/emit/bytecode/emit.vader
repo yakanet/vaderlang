@@ -391,9 +391,8 @@ export emit_bytecode_from_cfg :: fn(cfg: CFGProject, module_name: string, opts: 
     }
     // Pass 3: the rewrites of each function (`stages.vader`), gated by `opts.optimize`.
     if opts.optimize {
-        planned :: planned_bytecode_stages()
         for i in 0..<ctx.functions.len() {
-            ctx.functions[i] = run_bytecode_stages(planned, ctx.functions[i])
+            ctx.functions[i] = rewrite_function(ctx.functions[i])
         }
         // Pass 4: whole-program prunes on the EmitterCtx.
         // Order matters : functions -> imports -> data -> globals -> types so each pass's root

@@ -1,4 +1,4 @@
-// vader/emit/bytecode/stage_propagate: the `propagate` rewrite of a function.
+// vader/emit/bytecode/stage_propagate: the `propagate_constants` rewrite of a function.
 
 module "vader/emit/bytecode"
 
@@ -6,24 +6,14 @@ import "std/collections"
 import "vader/core/bytecode"
 
 // Inline the single-use constants, to fixpoint: each run only removes ops.
-PropagateStage :: struct {}
-
-PropagateStage implements BytecodeStage {
-    describe :: fn(self) = BytecodeSpec {
-        .name = "propagate",
-        .requires = [.SlotsDistinct],
-        .establishes = [.ConstsPropagated],
+propagate_constants :: fn(function: BcFunction) -> BcFunction {
+    current := function
+    previous_len: i64 = current.body.len() + 1
+    for current.body.len() < previous_len {
+        previous_len = current.body.len()
+        current = propagated_once(current)
     }
-
-    run :: fn(self, function: BcFunction) -> BcFunction {
-        current := function
-        previous_len: i64 = current.body.len() + 1
-        for current.body.len() < previous_len {
-            previous_len = current.body.len()
-            current = propagated_once(current)
-        }
-        return current
-    }
+    return current
 }
 
 // Propagate a constant op through a single-use primitive local.
@@ -43,7 +33,7 @@ PropagateStage implements BytecodeStage {
 //     whose val type matches the slot's val type.
 //   - The set's IP is strictly before the get's IP.
 //
-// After this pass the slot has 0 reads and 0 writes ; `dead_stores`
+// After this pass the slot has 0 reads and 0 writes ; `drop_dead_stores`
 // collects it.
 //
 // The numeric-narrowing case (emitting a `<from>.to_<slot>` convert at

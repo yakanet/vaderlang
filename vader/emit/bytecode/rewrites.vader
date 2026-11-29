@@ -3,7 +3,8 @@
 // Every rewrite that drops or folds ops remaps `jump_table` and `debug` in
 // lock-step with `body` (`remap_jump_table` / `remap_debug`): a branch target or a
 // `#line` that lags the rewrite is a silent mis-compile, not a cosmetic slip. The
-// rewrites themselves are the stages, one file each (`stage_*.vader`).
+// rewrites themselves are one file each (`stage_*.vader`), run in order by
+// `rewrite_function` (`stages.vader`).
 
 module "vader/emit/bytecode"
 
@@ -54,7 +55,7 @@ push_or_assign :: fn(items: Op[], sp: i64, value: Op) -> void {
 
 /// Rewrite `ArrayPush.cache_slot` through a slot renumbering, leaving every
 /// other op alone. The hint is a SLOT NUMBER, so every pass that renumbers slots
-/// has to carry it: `dead_stores` and `coalesce` are the two. A pass
+/// has to carry it: `drop_dead_stores` and `coalesce_slots` are the two. A pass
 /// that forgets leaves a stale number behind; the emitter checks the hint
 /// against the array it actually pops and declines to lift on a mismatch, so the
 /// cost of forgetting is a missed optimisation, not a miscompile.
