@@ -224,6 +224,28 @@ test_a_wasm_build_calls_a_function_of_an_imported_interface :: fn() -> void {
     assert(built.exit == 0, built.stderr)
 }
 
+// An import may leave out the version of its interface: the functions still take
+// their types from the package found.
+@test
+test_a_wasm_build_calls_an_interface_imported_without_its_version :: fn() -> void {
+    dir :: staged(
+        "wasm_interface_no_version",
+        """
+        module "main"
+
+        Random :: import "wasi:random/random"
+
+        main :: fn() -> i32 {
+            return i32(Random.get_random_bytes(4).len()) - 4
+        }
+        """,
+    )
+    no_cc: [string, string | null][]: [["CC", ""]]
+    argv :: ["build", "--target=wasi-wasm32", "--out=${dir}/main.wasm", "main.vader"]
+    built :: vader_in(dir, argv, no_cc)
+    assert(built.exit == 0, built.stderr)
+}
+
 // Two interfaces may each declare a function of one name: each keeps its own type,
 // a `u64` here, where the `now` of `system-clock` returns a record. Of the modules
 // of the interfaces, `build/expanded/` holds those whose functions the program

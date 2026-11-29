@@ -27,6 +27,7 @@ import "toolchain/ast"
 import "vader/front/resolver"
 import "vader/front/typecheck"
 import "vader/front/comptime"
+Bc :: import "vader/core/bytecode"
 import "vader/core/symbol"
 import "vader/core/wit"
 
@@ -486,11 +487,11 @@ wit_functions_of :: fn(
         if !is_wit_module_file(module.module.id) {
             continue
         }
-        interface :: loaded.wit_interfaces[module.module.display_path] else continue
         for decl in module_decls(module).filter_is<FnDecl>() {
-            if !(decl.id in interfaces) {
-                continue
-            }
+            declared :: interfaces[decl.id] else continue
+            // The interface the `@extern` names carries its version, which the
+            // import may leave out of the module's path.
+            interface :: loaded.wit_interfaces[Bc.qualified_interface_name(declared)] else continue
             symbol :: extern_symbol_of(decl)
             found :: interface.functions.find((f) -> f.name == symbol) else continue
             out[decl.id] = without_aliases(found.type)
