@@ -1091,13 +1091,15 @@ parse_signature_bc :: fn(line: string, types: BcType[]) -> BcSignature {
         for p in inner.split(",") {
             v :: vt_or_void(p.trim())
             params.push(v)
-            param_types.push(class_tag_of(types, v))
+            tag :: scalar_type_index(types, v) else 0
+            param_types.push(tag)
         }
     }
     results :: results_after_arrow(line)
     result_types: i32[]: []
     for r in results {
-        result_types.push(class_tag_of(types, r))
+        tag :: scalar_type_index(types, r) else 0
+        result_types.push(tag)
     }
     return BcSignature {
         .params      = params,
@@ -1138,20 +1140,6 @@ parse_local_decl_bc :: fn(cleaned: string) -> BcLocal {
 }
 
 // ---- small reconstruction helpers -----------------------------------------
-
-/// BcType index of the `BcScalar` whose stack class is `val`, or `0` when
-/// none is materialised. Local mirror of `emit/c::class_tag_of` (the VM does
-/// not import `vader/emit/c`). Ref/Any return `0`, harmless since
-/// `box_expr` boxes Ref/Any as bare values without a tag.
-class_tag_of :: fn(types: BcType[], val: ValType) -> i32 {
-    for i in 0..<types.len() {
-        t :: types[i]
-        if t is BcScalar {
-            if t.val == val { return i32(i) }
-        }
-    }
-    return 0
-}
 
 /// Strip the dump's `emit/virt::quote_ident` wrapping from a struct or trait name: a
 /// `"..."`-quoted name (`"std/core.Error"`) is unquoted, its escapes read back by

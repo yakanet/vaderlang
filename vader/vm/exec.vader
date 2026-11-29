@@ -1,6 +1,6 @@
 // vader/vm/exec: the VM's entry points and the ops it runs on boxed values.
 //
-// `exec_entry` (and `exec` / `exec_fn` / `exec_fn_value` / `exec_comptime_value`
+// `exec_entry` (and `exec` / `exec_fn` / `exec_comptime_value`
 // over it) hands a `VmState` to the register engine (`reg_exec.vader`). The
 // engine runs the ops it has no register form for through `apply_boxed`, on a
 // scratch `Frame` holding their operands as a small operand stack: the SoA
@@ -475,57 +475,38 @@ export exec_fn :: fn(state: VmState, mangled: string, args: Value[] = []) -> VmR
     return without_frames(after_entry(ran, "the test"))
 }
 
-/// Run the no-arg fn named `mangled` and return its full `Value`: what a host
-/// embedding the VM needs when the entry returns an array / struct / wide int,
-/// which `exec_fn`'s i32 `VmResult` cannot carry. Like `exec`, the run has no
-/// step budget and may call every host.
+/// Evaluate a `@comptime` value: the no-arg fn named `mangled` run for its full
+/// `Value`, under the build's rules. A run past `COMPTIME_STEP_BUDGET` steps
+/// traps instead of hanging the build, and so does a call to a host the build
+/// may not call (`comptime_refusal`) or a read or write of a global slot, which
+/// only a run of the program fills.
 ///
-/// @param state    the prepared VM state.
-/// @param mangled  the target fn's mangled name. Must take no arguments.
-/// @return         `ValueOk { value }` carrying the return value, or `Trap`
-///                 (no such fn, or a VM-level error during the run).
-export exec_fn_value :: fn(state: VmState, mangled: string) -> ValueResult {
-    outcome :: run_for_value(state, mangled, false)
-    if outcome is StackOverflow {
-        return outcome.trap
-    }
-    return outcome
-}
-
-/// Evaluate a `@comptime` value: `exec_fn_value` under the build's rules. A run
-/// past `COMPTIME_STEP_BUDGET` steps traps instead of hanging the build, and so
-/// does a call to a host the build may not call (`comptime_refusal`) or a read
-/// or write of a global slot, which only a run of the program fills.
+/// The return value is published into a 1-cell capture box threaded through
+/// `exec_entry`. The box is a live local across the run, so it (and the captured
+/// value once written) stays a GC root through any collection inside the loop.
 ///
 /// @param state    the prepared VM state.
 /// @param mangled  the fn computing the value. Must take no arguments.
 /// @return         `ValueOk { value }` carrying the value, `StackOverflow` for
 ///                 a call past `MAX_FRAME_DEPTH`, or `Trap` (no such fn, the
 ///                 budget, a refused host, a global slot, or a VM-level error).
-export exec_comptime_value :: fn(state: VmState, mangled: string) -> ValueResult | StackOverflow =
-    run_for_value(state, mangled, true)
+export exec_comptime_value :: fn(state: VmState, mangled: string) -> ValueResult | StackOverflow {
+    idx :: entry_named(state, mangled) else return idx
+    no_args: string[]: []
+    capture: Value[]: [zero_value()]
+    ran :: run_entry(state, idx, no_args, capture, true, null)
+    outcome :: after_entry(ran, "the evaluation")
+    if outcome is Trap | StackOverflow {
+        return outcome
+    }
+    return ValueOk { .value = capture[0] }
+}
 
 /// A run stopped by a call past `MAX_FRAME_DEPTH`.
 export StackOverflow :: struct {
     trap: Trap
     /// The functions on the call stack, outermost first.
     frames: string[]
-}
-
-// Run the no-arg fn named `mangled`, publishing its return value into a 1-cell
-// capture box threaded through `exec_entry`. The box is a live local across the
-// run, so it (and the captured value once written) stays a GC root through any
-// collection inside the loop.
-run_for_value :: fn(state: VmState, mangled: string, is_comptime: bool) -> ValueResult | StackOverflow {
-    idx :: entry_named(state, mangled) else return idx
-    no_args: string[]: []
-    capture: Value[]: [zero_value()]
-    ran :: run_entry(state, idx, no_args, capture, is_comptime, null)
-    outcome :: after_entry(ran, "the evaluation")
-    if outcome is Trap | StackOverflow {
-        return outcome
-    }
-    return ValueOk { .value = capture[0] }
 }
 
 // The index of the fn named `mangled`, or the trap of a name no fn carries.

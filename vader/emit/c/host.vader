@@ -92,7 +92,7 @@ synthesises_prototype :: fn(imp: BcImport) = imp.is_extern && imp.c_headers.len(
 /// @return      the unit's C source.
 emit_foreign_unit :: fn(ctx: EmitCtx, unit: string) -> string {
     imports :: imports_of_unit(ctx.module, unit)
-    printer :: CPrinter { .layout = ctx.layout }
+    printer :: CPrinter {}
     printer.emit_preamble("${GENERATED_C_BANNER} ${foreign_unit_banner(imports)}")
     emit_mirrored_struct_typedefs(ctx.module.types, ctx.struct_c_names, printer)
     emit_import_group(ctx, printer, imports)
@@ -948,10 +948,8 @@ shim_body :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
 
     // std/core strings: a view or a string the runtime allocates.
     .Bytes -> {
-        u8 :: class_index(types, .U8)
-        if u8 < 0 { return [trap("bytes: no u8 type")] }
-        u8arr :: array_tag(types, u8)
-        if u8arr < 0 { return [trap("bytes: no u8[] type")] }
+        u8 :: scalar_type_index(types, .U8) else return [trap("bytes: no u8 type")]
+        u8arr :: array_type_index(types, u8) else return [trap("bytes: no u8[] type")]
         view :: call("vader_string_bytes_view", [a0, unsigned(i64(u8arr)), unsigned(i64(u8))])
         return [CReturn { .value = cast("void*", view) }]
     }
@@ -1351,7 +1349,7 @@ forwarded_result :: fn(sig: BcSignature, types: BcType[], forwarded: CExpression
     if is_abi_nullable_pointer(types, result_type) {
         // Symmetric with the parameter side : a bare `void*` comes back, and
         // `NULL` becomes the union's null variant rather than a tagged pointer.
-        boxed :: box_expr(result, .Pointer, present_tag(types, .Pointer))
+        boxed :: box_expr(result, .Pointer, class_tag_of(types, .Pointer))
         return ForwardedResult {
             .capture = declaration("void*", "r", forwarded),
             .returned = null_or(result, boxed),
@@ -1360,7 +1358,7 @@ forwarded_result :: fn(sig: BcSignature, types: BcType[], forwarded: CExpression
     if is_abi_nullable_string(types, result_type) {
         // `char*` says "absent" with NULL; folding that onto `""` would lose the
         // distinction `getenv` rests on. Borrowed, like every returned string.
-        boxed :: box_call("i64", present_tag(types, .String), cast("int64_t", interned(result)))
+        boxed :: box_call("i64", class_tag_of(types, .String), cast("int64_t", interned(result)))
         return ForwardedResult {
             .capture = declaration("const char*", "r", forwarded),
             .settle = [declaration("vader_box_t", "out", null_or(result, boxed))],
@@ -1477,36 +1475,6 @@ extern_c_type :: fn(v: ValType) -> string {
 }
 
 // ---- tag lookups ----------------------------------------------------------
-
-/// BcType index of the scalar of class `val`, or `0` when it is absent. A shim
-/// referencing an absent tag only runs when the program actually uses that
-/// value, by which point the type is present.
-present_tag :: fn(types: BcType[], val: ValType) -> i32 {
-    tag :: class_index(types, val)
-    return if tag < 0 { 0 } else { tag }
-}
-
-/// BcType index of the scalar of class `val`, or `-1` when absent.
-class_index :: fn(types: BcType[], val: ValType) -> i32 {
-    for i in 0..<types.len() {
-        t :: types[i]
-        if t is BcScalar {
-            if t.val == val { return i32(i) }
-        }
-    }
-    return -1
-}
-
-/// BcType index of the array whose element is type `elem`, or `-1`.
-array_tag :: fn(types: BcType[], elem: i32) -> i32 {
-    for i in 0..<types.len() {
-        t :: types[i]
-        if t is BcArray {
-            if t.element == elem { return i32(i) }
-        }
-    }
-    return -1
-}
 
 // ---- tests ----------------------------------------------------------------
 

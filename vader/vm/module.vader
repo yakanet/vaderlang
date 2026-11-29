@@ -35,7 +35,7 @@ export VmState :: struct {
     string_array_type_id: i32
     /// The `u8[]` ArrayType index: stamped onto the array `bytes` materialises.
     u8_array_type_id: i32
-    /// `fn name -> index`, so `exec_fn` / `exec_fn_value` resolve an entry by
+    /// `fn name -> index`, so `exec_fn` / `exec_comptime_value` resolve an entry by
     /// one lookup instead of a linear string-compare scan. The comptime pass
     /// resolves one entry per staged decl, which made that scan O(decls x fns).
     fn_index_by_name: Map<string, i32>
@@ -150,7 +150,7 @@ import "std/testing"
 import "vader/emit/virt"
 import "vader/front/virt"
 
-// Round-trip a module read from `.virt` text through `write_virt` ->
+// Round-trip a module read from `.virt` text through `dump_bytecode` ->
 // `parse_virt_bc` and assert the copy execs to the same value : the
 // writer/reader pair is a behavioural identity.
 @test
@@ -167,7 +167,7 @@ test_virt_roundtrip :: fn() -> void {
     }
     assert(exec_value(original) == 82, "the parsed module should exec to 82")
 
-    round_tripped :: parse_virt_bc(write_virt(original)) else is VirtParseError {
+    round_tripped :: parse_virt_bc(dump_bytecode(original, bc.main_function_name(original))) else is VirtParseError {
         assert(false, "own dump should parse back: line "
             + "${round_tripped.line_number}: ${round_tripped.reason}")
         return
@@ -189,10 +189,10 @@ current_os_module :: fn() -> bc.BytecodeModule | null = parse_test_module("""
     """)
 
 @test
-test_exec_fn_value_calls_a_host_comptime_refuses :: fn() -> void {
+test_exec_fn_calls_a_host_comptime_refuses :: fn() -> void {
     module :: current_os_module() else return
     state :: prepared(module) else return
-    result :: exec_fn_value(state, "os")
+    result :: exec_fn(state, "os")
     if result is Trap {
         assert(false, "a plain run calls every host, got: ${result.message}")
     }

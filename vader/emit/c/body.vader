@@ -241,11 +241,9 @@ box_call :: fn(class: string, type_index: i32, value: CExpression) -> CExpressio
 /// @param val    the stack class to find a tag for.
 /// @return       the BcType index, or `0` if absent.
 export class_tag_of :: fn(types: BcType[], val: ValType) -> i32 {
-    for i in 0..<types.len() {
-        t :: types[i]
-        if t is BcScalar {
-            if t.val == val { return i32(i) }
-        }
+    exact :: scalar_type_index(types, val)
+    if exact != null {
+        return exact
     }
     // f32/f64 share the F64 box representation: an f32 value flows with class
     // F64 (there is no distinct F32 payload). If the exact class has no scalar

@@ -26,8 +26,7 @@ export Trap :: struct { message: string }
 
 Trap implements Error -> self.message
 
-/// Outcome of a value-returning entry run (`exec_fn_value`,
-/// `exec_comptime_value`): the callee's full return `Value` (an array / struct /
+/// Outcome of a value-returning entry run (`exec_comptime_value`): the callee's full return `Value` (an array / struct /
 /// wide int), not the i32 exit code `VmResult` carries.
 /// `Trap` is shared with `VmResult`.
 export ValueResult :: ValueOk | Trap
@@ -77,21 +76,8 @@ export bytes_to_value :: fn(s: string, type_id: i32) -> ArrayVal = ArrayVal {
 /// @param types  the running module's type table.
 /// @return       the `u8[]` ArrayType index, or 0 when absent.
 export find_u8_array_type_id :: fn(types: bc.BcType[]) -> i32 {
-    u8_idx: i32 = -1
-    for i in 0..<types.len() {
-        t :: types[i]
-        if t is bc.BcScalar {
-            if t.val == .U8 { u8_idx = i32(i) }
-        }
-    }
-    if u8_idx < 0 { return 0 }
-    for j in 0..<types.len() {
-        t :: types[j]
-        if t is bc.BcArray {
-            if t.element == u8_idx { return i32(j) }
-        }
-    }
-    return 0
+    u8_index :: bc.scalar_type_index(types, .U8) else return 0
+    return bc.array_type_index(types, u8_index) else 0
 }
 
 /// Short human-readable name of the value's variant: used by every
@@ -320,7 +306,7 @@ export value_ref_eq :: fn(a: Value, b: Value) -> bool = match a {
 HeapVal :: StructVal | ArrayVal | FnVal | ObjVal
 
 /// Type-check : does `v`'s runtime tag match `state.bc.types[type_id]` ?
-/// Returns `false` for `BcFn` (placeholder until ref/trait dispatch lands).
+/// Returns `false` for `BcFn`.
 export type_matches :: fn(state: VmState, v: Value, type_id: i32) -> bool {
     if type_id < 0 || i64(type_id) >= state.bc.types.len() { return false }
     type_decl :: state.bc.types[type_id]

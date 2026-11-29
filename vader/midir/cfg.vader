@@ -570,8 +570,7 @@ export InstrIntrinsic :: struct {
 
 /// Local-to-local copy. Surfaces in lowered constructs like
 /// `let x = y` where the RHS is already in a local: the converter
-/// emits a Move rather than synthesising a fresh tmp. SSA conversion
-/// elides moves entirely (rename instead).
+/// emits a Move rather than synthesising a fresh tmp.
 export InstrMove :: struct {
     span: Span
     dst:  LocalId

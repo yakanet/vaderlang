@@ -148,10 +148,6 @@ int32_t vader_current_os(void) {
     return 1;   /* Os.Linux */
 #elif defined(__APPLE__)
     return 2;   /* Os.Darwin */
-#elif defined(__wasi__)
-    return 3;   /* Os.Wasi */
-#elif defined(__wasm__)
-    return 4;   /* Os.Browser */
 #else
 #  error "vader_current_os: unsupported platform - add it to std/target::Os first"
 #endif
@@ -161,9 +157,7 @@ int32_t vader_current_os(void) {
  * build error for the same reason as the OS: guessing an architecture would be
  * wrong in the one place the answer is trusted. */
 int32_t vader_current_arch(void) {
-#if defined(__wasm32__) || defined(__wasm__)
-    return 2;   /* Arch.Wasm32 */
-#elif defined(__aarch64__) || defined(_M_ARM64)
+#if defined(__aarch64__) || defined(_M_ARM64)
     return 1;   /* Arch.Arm64 */
 #elif defined(__x86_64__) || defined(_M_X64)
     return 0;   /* Arch.X86_64 */

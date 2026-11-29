@@ -474,7 +474,7 @@ export record_slot_type :: fn(ctx: EmitterCtx, index: i32, t: Type) -> void {
 /// @param ctx    the emit context ; `type_key`, `type_hash` and `type_by_slot`
 ///               are rewritten.
 /// @param remap  old row index -> new one, `-1` for a pruned row.
-export renumber_type_indexes :: fn(ctx: EmitterCtx, remap: i32[]) -> void {
+renumber_type_indexes :: fn(ctx: EmitterCtx, remap: i32[]) -> void {
     keys :: Map<string, i32> {}
     for [key, old_index] in ctx.type_key {
         index :: remap_idx(remap, old_index)

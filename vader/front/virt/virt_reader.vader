@@ -247,7 +247,7 @@ parse_op_line :: fn(cleaned: string, head: string) -> Op | null {
         // `local.X`, `struct.X`, `data.X`, `fn.X`, `call.X`, `make_closure`
         // skip past the dotted block entirely: saving one slice on every
         // such line (the dominant share of `json_basics.virt`).
-        is_int :: is_int_width(width)
+        is_int :: is_int_name(width)
         is_f64 :: width == "f64"
         is_char_or_f32 :: width == "char" || width == "f32"
         if is_int || is_f64 || is_char_or_f32 {
@@ -396,7 +396,7 @@ parse_op_line :: fn(cleaned: string, head: string) -> Op | null {
 }
 
 /// Decode `<width>.<suffix>` into the matching integer op. `width` is
-/// already known to satisfy `is_int_width`. Wide widths (i64/u64) route
+/// already known to satisfy `is_int_name`. Wide widths (i64/u64) route
 /// to I64*; everything else collapses to I32* (the VM aliases narrow
 /// integer storage classes). `shr` splits on signedness: signed widths
 /// keep arithmetic shift, unsigned widths get the logical variant.
@@ -413,7 +413,7 @@ int_op_for :: fn(width: string, suffix: string) -> Op | null {
     // ops so values with the high bit set don't read as negative. add /
     // sub / mul / eq / ne / bitwise are signedness-agnostic on two's
     // complement and stay on the signed family.
-    is_unsigned :: is_unsigned_width(width)
+    is_unsigned :: is_unsigned_int_name(width)
     if is_wide {
         if suffix == "add" { return I64Add {} }
         if suffix == "sub" { return I64Sub {} }
@@ -528,23 +528,6 @@ parse_int_const_text :: fn(rest: string, width: string) -> Op | null {
     }
     return I64Const { .value = i64(parsed) }
 }
-
-/// True iff `width` is one of the 8 integer prefixes the VM recognises
-/// (`i8` / `i16` / `i32` / `i64` / `u8` / `u16` / `u32` / `u64`).
-/// `parse_op_line` and `int_op_for` read this to gate the `<width>.<verb>`
-/// dispatch.
-///
-/// @param width  the prefix candidate.
-/// @return       `true` for any of the 8 supported integer widths.
-is_int_width :: fn(width: string) -> bool = is_int_name(width)
-
-/// True iff `width` is one of the 4 unsigned integer prefixes. Used by
-/// `int_op_for` to route cmp / div / rem / shr to the U* family so the
-/// signedness is respected.
-///
-/// @param width  the prefix candidate.
-/// @return       `true` for `u8` / `u16` / `u32` / `u64`.
-is_unsigned_width :: fn(width: string) -> bool = is_unsigned_int_name(width)
 
 /// Strip `prefix` from `line`, trim, and parse the rest as a base-10
 /// integer. The five op-with-int parsers below all delegate here so the

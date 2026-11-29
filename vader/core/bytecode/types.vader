@@ -397,6 +397,36 @@ export BcField :: struct {
     type_index: i32
 }
 
+/// Index of the scalar of stack class `val` in `types`, or `null` when the table
+/// holds none.
+///
+/// @param types  a module's type table.
+/// @param val    the stack class looked for.
+export scalar_type_index :: fn(types: BcType[], val: ValType) -> i32 | null {
+    for i in 0..<types.len() {
+        t :: types[i]
+        if t is BcScalar && t.val == val {
+            return i32(i)
+        }
+    }
+    return null
+}
+
+/// Index of the array whose element is the type `element` in `types`, or `null`
+/// when the table holds none.
+///
+/// @param types    a module's type table.
+/// @param element  the index of the element type.
+export array_type_index :: fn(types: BcType[], element: i32) -> i32 | null {
+    for i in 0..<types.len() {
+        t :: types[i]
+        if t is BcArray && t.element == element {
+            return i32(i)
+        }
+    }
+    return null
+}
+
 /// Index of the `BcStruct` declared by `symbol_id` in `types`, or `-1` when absent.
 /// The first match : the instances of a generic struct share one symbol id, and a
 /// baked value must name the same slot in every backend.
@@ -416,23 +446,8 @@ export struct_symbol_type_index :: fn(types: BcType[], symbol_id: i32) -> i32 {
 /// @param types  the module's type table.
 /// @return       the index, 0 when the table holds no `string` or no `string[]`.
 export find_string_array_type_id :: fn(types: BcType[]) -> i32 {
-    string_index: i32 = -1
-    for i in 0..<types.len() {
-        t :: types[i]
-        if t is BcScalar && t.val == .String {
-            string_index = i32(i)
-        }
-    }
-    if string_index < 0 {
-        return 0
-    }
-    for i in 0..<types.len() {
-        t :: types[i]
-        if t is BcArray && t.element == string_index {
-            return i32(i)
-        }
-    }
-    return 0
+    string_index :: scalar_type_index(types, .String) else return 0
+    return array_type_index(types, string_index) else 0
 }
 
 /// The `BcStruct` at `type_index`, or `null` when the slot holds anything else or

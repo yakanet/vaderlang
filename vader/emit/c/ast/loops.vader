@@ -360,7 +360,7 @@ loop_scope :: fn(body: CStatement[]) -> CStatement = CScope {
 structured :: fn(root: CBlock) -> string {
     structure_loops(root)
     printer :: CPrinter { .layout = SPACED }
-    printer.print_block(root, 0)
+    printer.write_block(root, 0)
     return printer.printed_text()
 }
 

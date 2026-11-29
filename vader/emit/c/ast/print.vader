@@ -53,17 +53,6 @@ append_line :: fn(out: CPrinter, text: string) -> void {
     out.end_line()
 }
 
-/// Print `block`'s statements, one per line, `depth` levels deep.
-///
-/// @param printer  receives the text.
-/// @param block    the statements to print.
-/// @param depth    the indentation level of `block`'s own lines.
-export print_block :: fn(printer: CPrinter, block: CBlock, depth: i32) -> void = write_block(
-    printer,
-    block,
-    depth,
-)
-
 /// Print `section` : its comment then its items, a blank line away from the
 /// section before: nothing at all when it has no item. A function stands
 /// apart from its neighbours.
@@ -820,7 +809,7 @@ test_print_block_indents_an_if :: fn() -> void {
         ],
     }
     printer :: CPrinter { .layout = SPACED }
-    printer.print_block(root, 1)
+    printer.write_block(root, 1)
     assert_eq(printer.printed_text(), "    if (a) {\n        x = 1;\n    }\n")
 }
 
@@ -847,7 +836,7 @@ test_print_block_folds_an_else_if_chain :: fn() -> void {
         ],
     }
     printer :: CPrinter { .layout = SPACED }
-    printer.print_block(root, 1)
+    printer.write_block(root, 1)
     assert_eq(
         printer.printed_text(),
         [
@@ -883,7 +872,7 @@ test_print_block_keeps_an_arm_with_two_statements :: fn() -> void {
         ],
     }
     printer :: CPrinter { .layout = SPACED }
-    printer.print_block(root, 1)
+    printer.write_block(root, 1)
     assert_eq(
         printer.printed_text(),
         "    if (a) {\n    } else {\n        t0 = f();\n        if (t0) {\n        }\n    }\n",
@@ -908,7 +897,7 @@ test_print_block_keeps_both_labels_apart :: fn() -> void {
         ],
     }
     printer :: CPrinter { .layout = SPACED }
-    printer.print_block(root, 1)
+    printer.write_block(root, 1)
     assert_eq(
         printer.printed_text(),
         "    if (a) {\n    } else {\n        if (b) {\n        } end_7: ;\n    } end_3: ;\n",
@@ -934,7 +923,7 @@ test_print_block_writes_trailing_directives_below_the_closer :: fn() -> void {
         ],
     }
     printer :: CPrinter { .layout = SPACED }
-    printer.print_block(root, 1)
+    printer.write_block(root, 1)
     assert_eq(
         printer.printed_text(),
         [
@@ -981,7 +970,7 @@ test_print_block_spells_every_return :: fn() -> void {
         ],
     }
     printer :: CPrinter { .layout = SPACED }
-    printer.print_block(root, 0)
+    printer.write_block(root, 0)
     assert_eq(
         printer.printed_text(),
         [
@@ -1064,7 +1053,7 @@ test_print_block_spells_declarations :: fn() -> void {
         ],
     }
     printer :: CPrinter { .layout = SPACED }
-    printer.print_block(root, 0)
+    printer.write_block(root, 0)
     assert_eq(printer.printed_text(), "int32_t l1, l2 = 0;\nvoid* roots[2] = { &l1, NULL };\n")
 }
 
@@ -1074,7 +1063,7 @@ test_print_block_spells_a_compound_assignment :: fn() -> void {
         .body = [CAssign { .target = verbatim("n"), .value = verbatim("1"), .operator = .Add }],
     }
     printer :: CPrinter { .layout = SPACED }
-    printer.print_block(root, 0)
+    printer.write_block(root, 0)
     assert_eq(printer.printed_text(), "n += 1;\n")
 }
 
@@ -1102,7 +1091,7 @@ test_print_block_spells_a_switch :: fn() -> void {
         .default_body = [effect],
     }
     printer :: CPrinter { .layout = SPACED }
-    printer.print_block(CBlock { .body = [switch_node] }, 0)
+    printer.write_block(CBlock { .body = [switch_node] }, 0)
     assert_eq(
         printer.printed_text(),
         [
@@ -1221,7 +1210,7 @@ test_indent_is_depth_times_the_layout_indent :: fn() -> void {
 @test
 test_print_block_ends_its_lines_as_the_layout_says :: fn() -> void {
     printer :: CPrinter { .layout = CPrintLayout { .newline = "\r\n" } }
-    printer.print_block(CBlock { .body = [assigned("x", "1"), assigned("y", "2")] }, 0)
+    printer.write_block(CBlock { .body = [assigned("x", "1"), assigned("y", "2")] }, 0)
     assert_eq(printer.printed_text(), "x = 1;\r\ny = 2;\r\n")
 }
 

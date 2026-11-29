@@ -268,32 +268,7 @@ export is_scalar_class :: fn(v: ValType) -> bool = !is_ref_class(v) && v != .Voi
 /// @param t  the slot's type.
 export is_boxed_slot :: fn(t: Type) -> bool = val_type_of_type(t) == .Any
 
-// ---- tests ----------------------------------------------------------------
-
-import "std/testing"
-
-@test test_val_type_of_type_integer :: fn() -> void {
-    v :: val_type_of_type(TY_I32)
-    match v {
-        .I32 -> {}
-        _    -> assert_eq("expected I32", "")
-    }
-}
-
-@test test_val_type_of_type_unknown_primitive_degrades_to_any :: fn() -> void {
-    v :: val_type_of_type(mk_primitive("madeup"))
-    match v {
-        .Any -> {}
-        _    -> assert_eq("expected Any", "")
-    }
-}
-
-@test test_type_intern_key_integer_uses_its_name :: fn() -> void {
-    key :: type_intern_key(TY_I32)
-    assert_eq(key, "i32")
-}
-
-// ---- POC : structural hash key ---------------------------------------------
+// ---- structural hash key --------------------------------------------------
 
 FNV_OFFSET_64: u64: 0xCBF2_9CE4_8422_2325
 FNV_PRIME_64:  u64: 0x100_0000_01B3
@@ -453,4 +428,29 @@ same_argument_class :: fn(a: Type, b: Type) -> bool {
         return left is EnumType && right is EnumType && same_symbol_class(left.symbol, right.symbol)
     }
     return same_intern_class(a, b)
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test test_val_type_of_type_integer :: fn() -> void {
+    v :: val_type_of_type(TY_I32)
+    match v {
+        .I32 -> {}
+        _    -> assert_eq("expected I32", "")
+    }
+}
+
+@test test_val_type_of_type_unknown_primitive_degrades_to_any :: fn() -> void {
+    v :: val_type_of_type(mk_primitive("madeup"))
+    match v {
+        .Any -> {}
+        _    -> assert_eq("expected Any", "")
+    }
+}
+
+@test test_type_intern_key_integer_uses_its_name :: fn() -> void {
+    key :: type_intern_key(TY_I32)
+    assert_eq(key, "i32")
 }

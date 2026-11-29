@@ -1,8 +1,7 @@
 // vader/emit/virt/dump: `BytecodeModule` -> `.virt` text.
 //
 // `dump_bytecode` writes the `.virt` form `parse_virt_bc` reads back, data pool
-// included ; `write_virt` is the same with the entry named from the module's
-// `is_main` function. `dump_bytecode_annotated` adds `;` comments naming what
+// included. `dump_bytecode_annotated` adds `;` comments naming what
 // each index points at, which the reader strips.
 //
 // Output shape (per fn) :
@@ -730,7 +729,7 @@ write_indent :: fn(sb: StringBuilder, depth: i32) -> void {
 }
 
 /// Render an op as its `.virt`-style name + operands (when any): human-readable
-/// debug output, not the round-trippable form (`write_virt`).
+/// debug output, not the round-trippable form (`dump_bytecode`).
 convert_target_name :: fn(t: ConvertTarget) -> string = match t {
     .I32  -> "i32"
     .I64  -> "i64"
@@ -1086,14 +1085,6 @@ type_label_at :: fn(module: BytecodeModule, type_id: i32, depth: i32) -> string 
         is BcFn        -> "fn"
     }
 }
-
-/// Render a `BytecodeModule` as `.virt` text. Resolves the entry directive from
-/// the module's `is_main` fn so the dump is self-contained (round-trips through
-/// `parse_virt_bc`), then defers to `dump_bytecode`.
-///
-/// @param module  the bytecode module to serialise.
-/// @return        the `.virt` text dump (canonical form, trailing newline).
-export write_virt :: fn(module: BytecodeModule) -> string = dump_bytecode(module, main_function_name(module))
 
 // ` safe` after an array access the producer proved in bounds: the native
 // backend then skips the check.

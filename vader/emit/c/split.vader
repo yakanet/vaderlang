@@ -163,7 +163,7 @@ export emit_c_split :: fn(m: BytecodeModule, opts: CEmitOptions, header_name: st
     )
 
     // ---- shared header : every cross-TU declaration -----------------------
-    header :: CPrinter { .layout = ctx.layout }
+    header :: CPrinter {}
     header.emit_preamble("${GENERATED_C_BANNER} Shared declarations.")
     ctx.emit_struct_typedefs(header)
     ctx.emit_fn_sig_typedefs(header)
@@ -176,7 +176,7 @@ export emit_c_split :: fn(m: BytecodeModule, opts: CEmitOptions, header_name: st
     // this file a target can change, and keeping them inline in the shared one
     // forced a whole 6000-line copy per target the moment a binding diverged.
     // The shims of the foreign units are only declared there (`foreign_unit_of`).
-    imports :: CPrinter { .layout = ctx.layout }
+    imports :: CPrinter {}
     imports.print_section(CSection {
         .comment = ["${GENERATED_C_BANNER} Foreign imports."],
         .items = [CInclude { .path = "vader.h" }],
@@ -189,7 +189,7 @@ export emit_c_split :: fn(m: BytecodeModule, opts: CEmitOptions, header_name: st
     ctx.emit_data_global_externs(header)
 
     // ---- globals TU : the data-global definitions -------------------------
-    globals :: including(header_name, ctx.layout)
+    globals :: including(header_name)
     // Re-emits `#define VADER_COMPTIME_ATOM_COUNT` too. Both sides count
     // `ctx.atom_table`, so the redefinition is identical by construction (and
     // stays silent) rather than by the two pools happening to match.
@@ -202,7 +202,7 @@ export emit_c_split :: fn(m: BytecodeModule, opts: CEmitOptions, header_name: st
     usage :: scan_fn_value_usage(m.functions)
     units: string[]: []
     for k in 0..<buckets.len() {
-        unit :: including(header_name, ctx.layout)
+        unit :: including(header_name)
         // Prototypes for this unit's OWN internal functions: the shared header
         // carries only the external ones, and a `static` definition needs a
         // `static` declaration ahead of any mutually-recursive use.
@@ -233,8 +233,8 @@ export emit_c_split :: fn(m: BytecodeModule, opts: CEmitOptions, header_name: st
 }
 
 // A printer opening a unit that reads the shared header.
-including :: fn(header_name: string, layout: CPrintLayout) -> CPrinter {
-    printer :: CPrinter { .layout = layout }
+including :: fn(header_name: string) -> CPrinter {
+    printer :: CPrinter {}
     printer.print_item(CInclude { .path = header_name })
     return printer
 }

@@ -6,9 +6,8 @@ import "vader/core/bytecode"
 
 // Peephole over a fn's `body` :
 //   - Rule 1 : `LocalSet N ; LocalGet N` -> `LocalTee N`.
-//   - Rule 2 : `<num>.<cmp> ; BoolNot` -> `<num>.<inverse cmp>` (NYI).
-//   - Rule 3 : `BoolConst X ; BoolNot` -> `BoolConst !X`.
-//   - Rule 4 : `BoolNot ; BoolNot` -> ε.
+//   - Rule 2 : `BoolConst X ; BoolNot` -> `BoolConst !X`.
+//   - Rule 3 : `BoolNot ; BoolNot` -> nothing.
 //
 // Branch-target safety holds because Vader's `br` / `br_if` use label-stack
 // relative depths, and `mark_jump_targets` keeps any op a branch lands on from
@@ -95,7 +94,7 @@ PeepholeStage implements BytecodeStage {
                 }
             }
 
-            // Rules 3 / 4 on BoolNot fold.
+            // Rules 2 / 3 on BoolNot fold.
             if op is BoolNot {
                 if out_len > 0 {
                     top_idx :: out_len - 1

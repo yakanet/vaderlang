@@ -218,8 +218,6 @@ ElementOffsets :: struct {
     end: i32
 }
 
-element_offsets :: fn(t: WitTuple) -> ElementOffsets = sequence_offsets(t.elements)
-
 // Where each of `types`, laid one after the other, starts, and where the last ends.
 sequence_offsets :: fn(types: WitType[]) -> ElementOffsets {
     starts: i32[]: []
@@ -414,7 +412,7 @@ test_a_tuple_of_two_handles_comes_back_through_the_memory :: fn() -> void {
         ],
     }
     assert_eq(size_of(t), 8)
-    assert_eq(element_offsets(t).starts[1], 4)
+    assert_eq(sequence_offsets(t.elements).starts[1], 4)
     f :: WitFunction { .params = [], .result = t }
     flat :: flat_type_of(f, "read-via-stream") else panic("a tuple flattens")
     assert(
@@ -433,7 +431,7 @@ test_an_async_call_returns_its_state_and_takes_room_for_its_result :: fn() -> vo
 @test
 test_a_tuple_aligns_each_element :: fn() -> void {
     t :: WitTuple { .elements = [.U8, .U64, .U16] }
-    assert_eq(element_offsets(t).starts[1], 8)
+    assert_eq(sequence_offsets(t.elements).starts[1], 8)
     assert_eq(size_of(t), 24)
     assert_eq(alignment_of(t), 8)
 }

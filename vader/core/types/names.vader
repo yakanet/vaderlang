@@ -117,12 +117,6 @@ export is_reference_name :: fn(name: string) -> bool {
 /// Whether `name` spells a machine integer (`machine_integer_named`).
 export is_int_name :: fn(name: string) -> bool = machine_integer_named(name) != null
 
-/// Whether `name` spells a signed machine integer.
-export is_signed_int_name :: fn(name: string) -> bool {
-    m :: machine_integer_named(name) else return false
-    return m.is_signed
-}
-
 /// Whether `name` spells an unsigned machine integer.
 export is_unsigned_int_name :: fn(name: string) -> bool {
     m :: machine_integer_named(name) else return false
@@ -364,7 +358,7 @@ test_is_scalar_type_name :: fn() -> void {
 @test
 test_primitive_meta_partition :: fn() -> void {
     assert(is_int_name("u64") && is_unsigned_int_name("u64"), "u64 is unsigned int")
-    assert(is_signed_int_name("i64") && !is_unsigned_int_name("i64"), "i64 is signed int")
+    assert(is_int_name("i64") && !is_unsigned_int_name("i64"), "i64 is signed int")
     assert(is_float_name("f32") && !is_int_name("f32"), "f32 is float not int")
     assert(!is_numeric_name("char") && !is_numeric_name("string"), "char/string not numeric")
     // An atom id, not the retired `{ptr, len}` fat pointer.
