@@ -68,7 +68,7 @@
 [18:5-18:12 ] Ident              "println"
 [18:12-18:13] LParen             "("
 [18:13-18:14] StringBegin        "\""
-[18:14-18:16] InterpolationOpen  "${"
+[18:14-18:16] InterpolationOpen  "\${"
 [18:16-18:22] Ident              "launch"
 [18:22-18:23] LParen             "("
 [18:23-18:24] LParen             "("

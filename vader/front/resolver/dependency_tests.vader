@@ -15,7 +15,6 @@ module "vader/front/resolver"
 
 import "std/collections"
 import "std/iter"
-import "toolchain/project"
 import "vader/front/reach"
 AST :: import "toolchain/ast"
 
@@ -53,7 +52,9 @@ export without_tests :: fn(files: SourceFile[], module_name: string) -> Untested
                 register_refs(refs_by_name, name, refs)
                 if is_test(d) {
                     test_names.push(name)
-                } else if is_surface(d, name, module_name) {
+                } else if is_module_root(
+                    AST.decl_is_public(d), AST.decl_decorators(d), name, module_name,
+                ) {
                     root_names.push(name)
                 }
                 continue
@@ -111,38 +112,15 @@ declared_name :: fn(d: AST.Decl) -> string | null = match d {
 declares_type :: fn(d: AST.Decl) -> bool =
     d is AST.StructDecl || d is AST.EnumDecl || d is AST.TypeAliasDecl
 
-// Whether the named declaration `d`, not a test, is reached from outside the
-// module: exported, an entry point, or wired to the host.
-is_surface :: fn(d: AST.Decl, name: string, module_name: string) -> bool {
-    decorators :: AST.decl_decorators(d)
-    return AST.decl_is_public(d) || is_wired_root(decorators, name)
-        || module_name == DRIVER_MODULE && name == DRIVER_ENTRY
-}
-
 // The private type of the module the impl `d` is written for, null for an impl
 // of any other type and for a declaration that is not an impl.
 private_type_of :: fn(d: AST.Decl, private_types: Set<string>) -> string | null {
     if d !is AST.ImplDecl {
         return null
     }
-    owner :: type_head_name(d.for_type) else return null
+    owner :: AST.impl_type_name(d) else return null
     if owner in private_types {
         return owner
-    }
-    return null
-}
-
-// The name a written type starts with: `Box` for `Box` and for `Box<T>`, null
-// for a type with no name of its own (an array, a tuple, a function).
-type_head_name :: fn(written: AST.TypeExpr) -> string | null {
-    if written is AST.IdentExpr {
-        return written.name
-    }
-    if written is AST.GenericInstExpr {
-        callee :: written.callee
-        if callee is AST.IdentExpr {
-            return callee.name
-        }
     }
     return null
 }

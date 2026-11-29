@@ -164,19 +164,6 @@ record_type_param_bound :: fn(
     }
 }
 
-/// The `trait_key`s of the traits `bound` names: one, or an `A & B` chain.
-///
-/// @param bound     a type parameter's bound.
-/// @param resolved  the module that declares the type parameter.
-/// @param out       receives one key per trait, left to right.
-export collect_bound_traits :: fn(bound: AST.Expr, resolved: ResolvedModule, out: string[]) -> void {
-    traits: TraitType[]: []
-    collect_bound_trait_types(bound, resolved, traits)
-    for t in traits {
-        out.push(trait_key_of(t.symbol))
-    }
-}
-
 // Whether `bound` names `Int`, alone or in an `A & B` chain.
 bound_names_int :: fn(bound: AST.Expr, resolved: ResolvedModule) -> bool {
     if bound is AST.BinaryExpr && bound.op == .BitAnd {

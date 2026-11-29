@@ -91,7 +91,7 @@
 [18:12-18:13] LParen             "("
 [18:13-18:14] StringBegin        "\""
 [18:14-18:15] StringPart         "[" ="["
-[18:15-18:17] InterpolationOpen  "${"
+[18:15-18:17] InterpolationOpen  "\${"
 [18:17-18:18] Ident              "e"
 [18:18-18:19] InterpolationClose "}"
 [18:19-18:20] StringPart         "]" ="]"

@@ -434,7 +434,7 @@ stacktrace_body :: fn(view: PauseView, thread_id: i32) -> JsonValue {
     for entry in shown {
         f :: entry.frame
         src :: Map<string, JsonValue> {}
-        src["name"] = JsonString(basename(f.file))
+        src["name"] = JsonString(to_path(f.file).filename())
         src["path"] = JsonString(f.file)
         fr :: Map<string, JsonValue> {}
         fr["id"]     = JsonNumber(f64(entry.id))
@@ -517,9 +517,3 @@ stop_line :: fn(message: string) -> string {
     return "vader: trap: ${message}"
 }
 
-// Final path segment (`/a/b/c.vader` -> `c.vader`) for the `source.name`.
-basename :: fn(path: string) -> string {
-    parts :: path.split("/")
-    if parts.len() == 0 { return path }
-    return parts[parts.len() - 1]
-}

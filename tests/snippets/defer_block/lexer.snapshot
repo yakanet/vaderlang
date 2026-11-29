@@ -130,7 +130,7 @@
 [37:12-37:13] LParen             "("
 [37:13-37:14] StringBegin        "\""
 [37:14-37:34] StringPart         "value trailing: got " ="value trailing: got "
-[37:34-37:36] InterpolationOpen  "${"
+[37:34-37:36] InterpolationOpen  "\${"
 [37:36-37:50] Ident              "value_trailing"
 [37:50-37:51] LParen             "("
 [37:51-37:52] RParen             ")"

@@ -79,7 +79,7 @@
 [20:36-20:37] Assign             "="
 [20:38-20:39] StringBegin        "\""
 [20:39-20:44] StringPart         "user " ="user "
-[20:44-20:46] InterpolationOpen  "${"
+[20:44-20:46] InterpolationOpen  "\${"
 [20:46-20:48] Ident              "id"
 [20:48-20:49] InterpolationClose "}"
 [20:49-20:50] StringEnd          "\""

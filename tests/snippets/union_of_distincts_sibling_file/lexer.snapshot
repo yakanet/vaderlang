@@ -28,7 +28,7 @@
 [12:8-12:15 ] Ident              "Celsius"
 [12:16-12:18] Arrow              "->"
 [12:19-12:20] StringBegin        "\""
-[12:20-12:22] InterpolationOpen  "${"
+[12:20-12:22] InterpolationOpen  "\${"
 [12:22-12:25] Ident              "f64"
 [12:25-12:26] LParen             "("
 [12:26-12:27] Ident              "r"

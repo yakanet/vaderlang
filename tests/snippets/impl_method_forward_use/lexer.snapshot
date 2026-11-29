@@ -86,7 +86,7 @@
 [31:12-31:13] LParen             "("
 [31:13-31:14] StringBegin        "\""
 [31:14-31:21] StringPart         "bumped=" ="bumped="
-[31:21-31:23] InterpolationOpen  "${"
+[31:21-31:23] InterpolationOpen  "\${"
 [31:23-31:26] Ident              "run"
 [31:26-31:27] LParen             "("
 [31:27-31:34] Ident              "Counter"

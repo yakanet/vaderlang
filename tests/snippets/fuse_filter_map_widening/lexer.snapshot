@@ -97,7 +97,7 @@
 [24:12-24:13] LParen             "("
 [24:13-24:14] StringBegin        "\""
 [24:14-24:45] StringPart         "fuse_filter_map_widening total=" ="fuse_filter_map_widening total="
-[24:45-24:47] InterpolationOpen  "${"
+[24:45-24:47] InterpolationOpen  "\${"
 [24:47-24:52] Ident              "total"
 [24:52-24:53] InterpolationClose "}"
 [24:53-24:54] StringEnd          "\""

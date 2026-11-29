@@ -46,7 +46,7 @@
 [16:12-16:13] LParen             "("
 [16:13-16:14] StringBegin        "\""
 [16:14-16:15] StringPart         "[" ="["
-[16:15-16:17] InterpolationOpen  "${"
+[16:15-16:17] InterpolationOpen  "\${"
 [16:17-16:18] StringBegin        "\""
 [16:18-16:19] StringPart         "x" ="x"
 [16:19-16:20] StringEnd          "\""
@@ -54,7 +54,7 @@
 [16:23-16:24] IntLit             "0" =0n
 [16:24-16:25] InterpolationClose "}"
 [16:25-16:27] StringPart         "][" ="]["
-[16:27-16:29] InterpolationOpen  "${"
+[16:27-16:29] InterpolationOpen  "\${"
 [16:29-16:30] StringBegin        "\""
 [16:30-16:31] StringPart         "x" ="x"
 [16:31-16:32] StringEnd          "\""
@@ -63,7 +63,7 @@
 [16:36-16:37] IntLit             "1" =1n
 [16:37-16:38] InterpolationClose "}"
 [16:38-16:40] StringPart         "][" ="]["
-[16:40-16:42] InterpolationOpen  "${"
+[16:40-16:42] InterpolationOpen  "\${"
 [16:42-16:43] StringBegin        "\""
 [16:43-16:44] StringEnd          "\""
 [16:45-16:46] Star               "*"

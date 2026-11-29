@@ -117,7 +117,7 @@
 [20:16-20:17] LParen             "("
 [20:17-20:18] StringBegin        "\""
 [20:18-20:26] StringPart         "value = " ="value = "
-[20:26-20:28] InterpolationOpen  "${"
+[20:26-20:28] InterpolationOpen  "\${"
 [20:28-20:34] Ident              "cursor"
 [20:34-20:35] Dot                "."
 [20:35-20:40] Ident              "value"

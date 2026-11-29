@@ -1,7 +1,7 @@
 // vader/pipeline/backend: lower -> bytecode, as a callable unit.
 //
-// `lower_to_entry` runs the front end and lowers; `prepare_cfg_bytecode_with` carries
-// that through prune, the CFG passes (`vader/midir/pipeline`) and the bytecode
+// `lower_to_entry_with` runs the front end and lowers; `prepare_cfg_bytecode_from`
+// carries that through prune, the CFG passes (`vader/midir/pipeline`) and the bytecode
 // emitter; `flush_build_diags` prints what they reported and says whether the
 // result may be emitted. With them, the small helpers the chain reaches for
 // (`entry_main_name`, `gather_pipeline_diags`, `in_scope_diag_files`,
@@ -194,25 +194,13 @@ export LoweredEntry :: struct {
     generated: GeneratedCode = GeneratedCode {}
 }
 
-/// Run load -> typecheck -> comptime -> lower, resolve the entry-fn name and
-/// harvest the diagnostics, then return: letting the `EvaluatedPipeline` and
-/// its per-module `Map` side-tables leave scope before the caller's
-/// CFG -> bytecode tail. This is the live-set lever for `vader run` and
-/// `dump --stage=bytecode|c` : the typecheck-era maps no longer coexist with
-/// the emitter's own tables at the memory peak.
-///
-/// @param keep_frames  a call to a function that only forwards to a primitive
-///                     operation stays a call (`begin_lowering`): the debugger's.
-export lower_to_entry :: fn(
-    file: Path,
-    project_root: string | null,
-    keep_frames: bool = false,
-) -> LoweredEntry = lower_to_entry_with(file, [], project_root, keep_frames = keep_frames)
-
 /// Front end + lower, in one call.
 ///
 /// The convenience over `lower_to_entry_from`: a caller with only a path, and no
-/// reason to hold the evaluated pipeline itself.
+/// reason to hold the evaluated pipeline itself. The `EvaluatedPipeline` and its
+/// per-module side tables leave scope before the caller's CFG -> bytecode tail,
+/// so the typecheck-era maps never coexist with the emitter's tables at the
+/// memory peak.
 ///
 /// @param file                entry source.
 /// @param include_path_flags  extra module search roots.
@@ -220,20 +208,16 @@ export lower_to_entry :: fn(
 ///                            on its own (`search_roots`).
 /// @param target              platform to lower for ; this machine when null.
 /// @param verify              run the IR verifiers between passes (`--verify`).
-/// @param under_test          the entry is lowered to run its tests: every other
-///                            module is loaded without its own.
 /// @param keep_frames         a call to a function that only forwards to a
 ///                            primitive operation stays a call (`begin_lowering`).
 /// @param build               how the build is made, which `VADER_BUILD` holds.
 export lower_to_entry_with :: fn(
     file: Path, include_path_flags: string[], project_root: string | null,
-    target: Target | null = null, verify: bool = false, under_test: bool = false,
-    keep_frames: bool = false, build: Build = .Debug,
+    target: Target | null = null, verify: bool = false, keep_frames: bool = false,
+    build: Build = .Debug,
 ) -> LoweredEntry =
     lower_to_entry_from(
-        prepare_evaluated_project_with(
-            file, include_path_flags, project_root, target, under_test, build = build,
-        ),
+        prepare_evaluated_project_with(file, include_path_flags, project_root, target, build = build),
         verify,
         keep_frames,
     )
@@ -310,10 +294,10 @@ lower_evaluated :: fn(
     return finish_lowering(lowering, diags)
 }
 
-/// Result of `prepare_cfg_bytecode_with`: the canonical bytecode module plus
+/// Result of `prepare_cfg_bytecode_from`: the canonical bytecode module plus
 /// the bits the caller still needs for diagnostics + entry resolution.
 export CfgBytecode :: struct {
-    /// Entry-fn mangle (`...$main`), resolved inside `lower_to_entry`.
+    /// Entry-fn mangle (`...$main`), resolved inside `lower_to_entry_from`.
     entry:       string
     /// Loader + resolver + typecheck + comptime diags, canonical order.
     pre_diags:   Diagnostic[]
@@ -331,35 +315,6 @@ export CfgBytecode :: struct {
     /// program that never loads the scheduler.
     exit_threads: string = ""
 }
-
-/// Front end + lower + prune -> CFG -> bytecode, in one call.
-///
-/// @param file                entry source.
-/// @param want_debug          populate the per-op debug table (kept only when
-///                            the C emit will keep `#line`).
-/// @param include_path_flags  extra module search roots.
-/// @param project_root        the project the entry belongs to, null for a file
-///                            on its own (`search_roots`).
-/// @param target              platform to build for ; this machine when null.
-/// @param verify              run the IR verifiers between passes (`--verify`).
-/// @param prove_bounds        mark the accesses the range analysis proves in
-///                            bounds.
-/// @param verify_bounds       keep the check of each access `prove_bounds`
-///                            marks (`CfgBytecode.verify_bounds`).
-/// @param build               how the build is made, which `VADER_BUILD` holds.
-export prepare_cfg_bytecode_with :: fn(
-    file: Path, want_debug: bool, include_path_flags: string[], project_root: string | null,
-    target: Target | null = null, verify: bool = false, prove_bounds: bool = false,
-    verify_bounds: bool = false, build: Build = .Debug,
-) -> CfgBytecode =
-    prepare_cfg_bytecode_from(
-        lower_to_entry_with(file, include_path_flags, project_root, target, verify, build = build),
-        file,
-        want_debug,
-        verify,
-        prove_bounds,
-        verify_bounds,
-    )
 
 // Whether the module `id` of `project` holds a function, once pruned.
 holds_a_function :: fn(project: LoweredProject, id: string) -> bool {

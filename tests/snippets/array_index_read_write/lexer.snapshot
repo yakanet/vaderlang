@@ -51,21 +51,21 @@
 [14:12-14:13] LParen             "("
 [14:13-14:14] StringBegin        "\""
 [14:14-14:17] StringPart         "xs=" ="xs="
-[14:17-14:19] InterpolationOpen  "${"
+[14:17-14:19] InterpolationOpen  "\${"
 [14:19-14:21] Ident              "xs"
 [14:21-14:22] LBracket           "["
 [14:22-14:23] IntLit             "0" =0n
 [14:23-14:24] RBracket           "]"
 [14:24-14:25] InterpolationClose "}"
 [14:25-14:26] StringPart         "," =","
-[14:26-14:28] InterpolationOpen  "${"
+[14:26-14:28] InterpolationOpen  "\${"
 [14:28-14:30] Ident              "xs"
 [14:30-14:31] LBracket           "["
 [14:31-14:32] IntLit             "1" =1n
 [14:32-14:33] RBracket           "]"
 [14:33-14:34] InterpolationClose "}"
 [14:34-14:35] StringPart         "," =","
-[14:35-14:37] InterpolationOpen  "${"
+[14:35-14:37] InterpolationOpen  "\${"
 [14:37-14:39] Ident              "xs"
 [14:39-14:40] LBracket           "["
 [14:40-14:41] IntLit             "2" =2n
@@ -107,7 +107,7 @@
 [19:12-19:13] LParen             "("
 [19:13-19:14] StringBegin        "\""
 [19:14-19:18] StringPart         "ls2=" ="ls2="
-[19:18-19:20] InterpolationOpen  "${"
+[19:18-19:20] InterpolationOpen  "\${"
 [19:20-19:22] Ident              "ls"
 [19:22-19:23] LBracket           "["
 [19:23-19:24] IntLit             "2" =2n
@@ -144,7 +144,7 @@
 [24:12-24:13] LParen             "("
 [24:13-24:14] StringBegin        "\""
 [24:14-24:18] StringPart         "fs0=" ="fs0="
-[24:18-24:20] InterpolationOpen  "${"
+[24:18-24:20] InterpolationOpen  "\${"
 [24:20-24:22] Ident              "fs"
 [24:22-24:23] LBracket           "["
 [24:23-24:24] IntLit             "0" =0n
@@ -168,14 +168,14 @@
 [28:12-28:13] LParen             "("
 [28:13-28:14] StringBegin        "\""
 [28:14-28:19] StringPart         "view=" ="view="
-[28:19-28:21] InterpolationOpen  "${"
+[28:19-28:21] InterpolationOpen  "\${"
 [28:21-28:25] Ident              "view"
 [28:25-28:26] LBracket           "["
 [28:26-28:27] IntLit             "0" =0n
 [28:27-28:28] RBracket           "]"
 [28:28-28:29] InterpolationClose "}"
 [28:29-28:30] StringPart         "," =","
-[28:30-28:32] InterpolationOpen  "${"
+[28:30-28:32] InterpolationOpen  "\${"
 [28:32-28:36] Ident              "view"
 [28:36-28:37] LBracket           "["
 [28:37-28:38] IntLit             "1" =1n
@@ -214,7 +214,7 @@
 [33:12-33:13] LParen             "("
 [33:13-33:14] StringBegin        "\""
 [33:14-33:18] StringPart         "ss0=" ="ss0="
-[33:18-33:20] InterpolationOpen  "${"
+[33:18-33:20] InterpolationOpen  "\${"
 [33:20-33:22] Ident              "ss"
 [33:22-33:23] LBracket           "["
 [33:23-33:24] IntLit             "0" =0n

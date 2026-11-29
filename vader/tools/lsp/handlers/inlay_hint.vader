@@ -20,6 +20,7 @@
 
 module "vader/tools/lsp/handlers"
 
+import "std/ascii"
 import "std/collections"
 import "json"
 import "std/string"
@@ -395,7 +396,7 @@ anchor_before_token :: fn(
 ) -> HintAnchor | null {
     off := start.offset
     line: i32 = start.line - 1
-    for off > 0 && off <= content.byte_len() && is_layout_byte(content.byte_at(off - 1)) {
+    for off > 0 && off <= content.byte_len() && is_white_byte(content.byte_at(off - 1)) {
         off -= 1
         if content.byte_at(off) == '\n' {
             line -= 1
@@ -413,8 +414,6 @@ anchor_at :: fn(li: LineIndex, pos: Position) -> HintAnchor {
     line :: pos.line - 1
     return HintAnchor { .line = line, .character = li_character(li, line, pos.offset) }
 }
-
-is_layout_byte :: fn(b: u8) -> bool = b == ' ' || b == '\t' || b == '\n' || b == '\r'
 
 /// Which side of a hint gets the editor's spacing: a type nested in an operator
 /// hugs both neighbours, a return type stands before its separator, a discard

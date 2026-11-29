@@ -131,7 +131,7 @@
 [24:9-24:16 ] Ident              "println"
 [24:16-24:17] LParen             "("
 [24:17-24:18] StringBegin        "\""
-[24:18-24:20] InterpolationOpen  "${"
+[24:18-24:20] InterpolationOpen  "\${"
 [24:20-24:21] Ident              "r"
 [24:21-24:22] InterpolationClose "}"
 [24:22-24:23] StringEnd          "\""

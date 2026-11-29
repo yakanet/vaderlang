@@ -62,8 +62,8 @@ export prepare_evaluated_project_with :: fn(
     keep_docs: bool = false,
     build: Build = .Debug,
 ) -> EvaluatedPipeline {
-    // Per-pass profiling brackets (here + in lower_to_entry_with /
-    // prepare_cfg_bytecode_with / the C emit of `output.vader`). `prof_begin` / `prof_end` are
+    // Per-pass profiling brackets (here + in lower_to_entry_from /
+    // prepare_cfg_bytecode_from / the C emit of `output.vader`). `prof_begin` / `prof_end` are
     // no-ops (one cached env check + early return) unless $VADER_PROFILE is
     // set, in which case the runtime accumulates the per-pass wall / RSS / GC
     // table dumped at the end of the compile. Kept in the pipeline so the
@@ -76,8 +76,8 @@ export prepare_evaluated_project_with :: fn(
         include_path_flags,
         project_root,
         view,
-        under_test,
-        only_reached,
+        under_test = under_test,
+        only_reached = only_reached,
         keep_docs = keep_docs,
         build = build,
     )

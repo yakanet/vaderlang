@@ -159,7 +159,7 @@
 [32:12-32:13] LParen             "("
 [32:13-32:14] StringBegin        "\""
 [32:14-32:18] StringPart         "BAD " ="BAD "
-[32:18-32:20] InterpolationOpen  "${"
+[32:18-32:20] InterpolationOpen  "\${"
 [32:20-32:21] Ident              "r"
 [32:21-32:22] InterpolationClose "}"
 [32:22-32:23] StringEnd          "\""

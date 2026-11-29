@@ -27,7 +27,7 @@
 [9:12-9:13  ] LParen             "("
 [9:13-9:14  ] StringBegin        "\""
 [9:14-9:19  ] StringPart         "argc=" ="argc="
-[9:19-9:21  ] InterpolationOpen  "${"
+[9:19-9:21  ] InterpolationOpen  "\${"
 [9:21-9:25  ] Ident              "argv"
 [9:25-9:26  ] Dot                "."
 [9:26-9:29  ] Ident              "len"

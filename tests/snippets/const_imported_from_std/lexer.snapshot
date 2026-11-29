@@ -26,7 +26,7 @@
 [13:5-13:12 ] Ident              "println"
 [13:12-13:13] LParen             "("
 [13:13-13:14] StringBegin        "\""
-[13:14-13:16] InterpolationOpen  "${"
+[13:14-13:16] InterpolationOpen  "\${"
 [13:16-13:18] Ident              "PI"
 [13:18-13:19] InterpolationClose "}"
 [13:19-13:20] StringEnd          "\""
@@ -35,7 +35,7 @@
 [14:5-14:12 ] Ident              "println"
 [14:12-14:13] LParen             "("
 [14:13-14:14] StringBegin        "\""
-[14:14-14:16] InterpolationOpen  "${"
+[14:14-14:16] InterpolationOpen  "\${"
 [14:16-14:18] Ident              "PI"
 [14:19-14:20] Star               "*"
 [14:21-14:24] FloatLit           "2.0" =2.0

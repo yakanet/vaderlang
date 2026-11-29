@@ -157,7 +157,7 @@
 [29:9-29:16 ] Ident              "println"
 [29:16-29:17] LParen             "("
 [29:17-29:18] StringBegin        "\""
-[29:18-29:20] InterpolationOpen  "${"
+[29:18-29:20] InterpolationOpen  "\${"
 [29:20-29:21] Ident              "s"
 [29:21-29:22] Dot                "."
 [29:22-29:26] Ident              "area"

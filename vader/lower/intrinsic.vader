@@ -136,9 +136,9 @@ try_fold_part_count :: fn(
 ) -> LoweredExpr | null {
     ty :: single_type_argument(ctx, intrinsic) else return null
     count :: if intrinsic.intrinsic == .FieldCount {
-        lower_field_count(ctx, ty)
+        type_field_count(ty, ctx.typed)
     } else {
-        lower_variant_count(ty)
+        type_variant_count(ty)
     }
     return LoweredIntLit { .span = intrinsic.span, .type = type, .value = count }
 }
@@ -227,25 +227,8 @@ fold_integer_bound :: fn(ctx: FnLowerCtx, intrinsic: IntrinsicCallExpr, type: Ty
     }
 }
 
-// `@field_count` / `@variant_count` / `@field_index` folds: count the parts of
-// a structured type (fields for Struct/Tuple, variants for Union/Enum) or the
-// 0-based position of a named field. Mirror of the comptime intrinsics so the
-// same value lands whether the call is folded at comptime or here.
-lower_field_count :: fn(ctx: FnLowerCtx, t: Type) -> i64 {
-    if t is StructType {
-        fields :: ctx.typed.struct_fields[t.symbol.id] else return 0
-        return fields.len()
-    }
-    if t is TupleType { return t.elements.len() }
-    return 0
-}
-
-lower_variant_count :: fn(t: Type) -> i64 {
-    if t is UnionType { return t.variants.len() }
-    if t is EnumType { return t.indices.len() }
-    return 0
-}
-
+// `@field_index` fold: the 0-based position of a named field, as the comptime
+// intrinsic answers it.
 try_fold_field_index :: fn(ctx: FnLowerCtx, intrinsic: IntrinsicCallExpr, type: Type) -> LoweredExpr | null {
     if intrinsic.args.len() != 2 { return null }
     arg_or_null :: resolve_intrinsic_type_arg(ctx, intrinsic.args[0]) else return null

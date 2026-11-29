@@ -104,12 +104,6 @@ lookup_in :: fn(sym: Symbol, table: Map<u64, Type>) -> Type {
     return ty
 }
 
-/// `decl_types` is keyed by `Symbol.id`. Used by `lookup_decl`.
-lookup_decl_in :: fn(sym: Symbol, table: Map<i32, Type>) -> Type {
-    ty :: table[sym.id] else return TY_UNRESOLVED
-    return ty
-}
-
 // The type of the function `sym`, its return settled first when its body gives it
 // (`settle_return`).
 settled_fn_type :: fn(sym: Symbol, typed: TypedProgram) -> Type {
@@ -117,24 +111,18 @@ settled_fn_type :: fn(sym: Symbol, typed: TypedProgram) -> Type {
     return lookup_decl(sym, typed)
 }
 
-/// Lookup with cross-module fallback : when the local `decl_types`
-/// misses (the symbol lives in another module), consult
-/// `typed.external_types` keyed by Symbol.id. When `sym.module` is
-/// a different module than the entry's, skip the local lookup entirely:
-/// `decl_types` is span-keyed (`line:col`) and two top-level decls at
-/// the same line:col in different files (e.g. entry's `JsonNumber` at
-/// L30:8 vs std/testing's `fail` at L30:8) would otherwise collide.
+/// The type of the declaration `sym`: from `decl_types` when `sym` belongs to
+/// this module and is resolved there, else from `external_types`. Both are keyed
+/// by `Symbol.id`.
 lookup_decl :: fn(sym: Symbol, typed: TypedProgram) -> Type {
-    if sym.module != typed.resolved.path {
-        ext :: typed.external_types[sym.id] else return TY_UNRESOLVED
-        return ext
+    if sym.module == typed.resolved.path {
+        local :: typed.decl_types[sym.id] else TY_UNRESOLVED
+        if local !is UnresolvedType {
+            return local
+        }
     }
-    local :: lookup_decl_in(sym, typed.decl_types)
-    if local is UnresolvedType {
-        ext :: typed.external_types[sym.id] else return TY_UNRESOLVED
-        return ext
-    }
-    return local
+    ext :: typed.external_types[sym.id] else return TY_UNRESOLVED
+    return ext
 }
 
 

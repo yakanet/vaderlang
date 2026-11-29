@@ -130,7 +130,7 @@
 [37:12-37:13] LParen             "("
 [37:13-37:14] StringBegin        "\""
 [37:14-37:31] StringPart         "const === const: " ="const === const: "
-[37:31-37:33] InterpolationOpen  "${"
+[37:31-37:33] InterpolationOpen  "\${"
 [37:33-37:37] Ident              "pick"
 [37:37-37:38] LParen             "("
 [37:38-37:39] IntLit             "0" =0n
@@ -145,7 +145,7 @@
 [38:12-38:13] LParen             "("
 [38:13-38:14] StringBegin        "\""
 [38:14-38:31] StringPart         "fresh === const: " ="fresh === const: "
-[38:31-38:33] InterpolationOpen  "${"
+[38:31-38:33] InterpolationOpen  "\${"
 [38:33-38:37] Ident              "pick"
 [38:37-38:38] LParen             "("
 [38:38-38:39] IntLit             "1" =1n
@@ -160,7 +160,7 @@
 [39:12-39:13] LParen             "("
 [39:13-39:14] StringBegin        "\""
 [39:14-39:29] StringPart         "null === null: " ="null === null: "
-[39:29-39:31] InterpolationOpen  "${"
+[39:29-39:31] InterpolationOpen  "\${"
 [39:31-39:35] Ident              "pick"
 [39:35-39:36] LParen             "("
 [39:36-39:37] IntLit             "3" =3n
@@ -178,7 +178,7 @@
 [40:12-40:13] LParen             "("
 [40:13-40:14] StringBegin        "\""
 [40:14-40:32] StringPart         "square !== const: " ="square !== const: "
-[40:32-40:34] InterpolationOpen  "${"
+[40:32-40:34] InterpolationOpen  "\${"
 [40:34-40:38] Ident              "pick"
 [40:38-40:39] LParen             "("
 [40:39-40:40] IntLit             "2" =2n

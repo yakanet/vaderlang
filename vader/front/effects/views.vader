@@ -197,7 +197,7 @@ handed_views :: fn(ctx: WalkCtx, at: Span, label: string) -> i64 {
 // the trait or through an impl.
 is_iterator_step :: fn(index: CalleeIndex, callee: Callee) -> bool = match callee {
     is TraitMember | BoundMember -> {
-        callee.trait_key == index.iterator_key && callee.member == METHOD_NEXT
+        callee.trait_key == ITERATOR_TRAIT_KEY && callee.member == METHOD_NEXT
     }
     is DirectFn -> index.steps_iterator(callee.decl)
     is FnValue | EachOf | Builtin | ErroneousCallee | UnsettledCallee -> false
@@ -209,12 +209,12 @@ steps_iterator :: fn(index: CalleeIndex, decl: AST.FnDecl) -> bool {
         return false
     }
     entry :: index.impls.member_entry(decl) else return false
-    return entry.trait_key == index.iterator_key
+    return entry.trait_key == ITERATOR_TRAIT_KEY
 }
 
 // The `next` of `built`'s `Iterator` impl ; null when it has none.
 step_of :: fn(index: CalleeIndex, built: StructType) -> AST.FnDecl | null {
-    entries :: index.impls.impls_for(built, index.iterator_key)
+    entries :: index.impls.impls_for(built, ITERATOR_TRAIT_KEY)
     if entries.is_empty() {
         return null
     }

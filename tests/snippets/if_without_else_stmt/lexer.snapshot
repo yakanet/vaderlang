@@ -24,7 +24,7 @@
 [12:5-12:11 ] KwReturn           "return"
 [12:12-12:13] StringBegin        "\""
 [12:13-12:17] StringPart         "ok: " ="ok: "
-[12:17-12:19] InterpolationOpen  "${"
+[12:17-12:19] InterpolationOpen  "\${"
 [12:19-12:20] Ident              "s"
 [12:20-12:21] InterpolationClose "}"
 [12:21-12:22] StringEnd          "\""

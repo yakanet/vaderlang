@@ -101,7 +101,7 @@
 [21:12-21:13] LParen             "("
 [21:13-21:14] StringBegin        "\""
 [21:14-21:22] StringPart         "delta = " ="delta = "
-[21:22-21:24] InterpolationOpen  "${"
+[21:22-21:24] InterpolationOpen  "\${"
 [21:24-21:29] Ident              "delta"
 [21:29-21:30] InterpolationClose "}"
 [21:30-21:31] StringEnd          "\""

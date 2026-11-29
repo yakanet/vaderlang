@@ -45,7 +45,7 @@
 [17:5-17:12 ] Ident              "println"
 [17:12-17:13] LParen             "("
 [17:13-17:14] StringBegin        "\""
-[17:14-17:16] InterpolationOpen  "${"
+[17:14-17:16] InterpolationOpen  "\${"
 [17:16-17:19] Ident              "add"
 [17:19-17:20] LParen             "("
 [17:20-17:21] IntLit             "5" =5n
@@ -57,7 +57,7 @@
 [18:5-18:12 ] Ident              "println"
 [18:12-18:13] LParen             "("
 [18:13-18:14] StringBegin        "\""
-[18:14-18:16] InterpolationOpen  "${"
+[18:14-18:16] InterpolationOpen  "\${"
 [18:16-18:19] Ident              "add"
 [18:19-18:20] LParen             "("
 [18:20-18:22] IntLit             "90" =90n

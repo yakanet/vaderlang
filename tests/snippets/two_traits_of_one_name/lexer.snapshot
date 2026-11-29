@@ -39,7 +39,7 @@
 [12:36-12:37] Assign             "="
 [12:38-12:39] StringBegin        "\""
 [12:39-12:41] StringPart         "a " ="a "
-[12:41-12:43] InterpolationOpen  "${"
+[12:41-12:43] InterpolationOpen  "\${"
 [12:43-12:47] KwSelf             "self"
 [12:47-12:48] Dot                "."
 [12:48-12:49] Ident              "x"

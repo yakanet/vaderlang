@@ -72,12 +72,17 @@ intrinsic_field_count :: fn(expr: AST.IntrinsicCallExpr, context: ComptimeContex
     if expr.args.len() != 1 { return REPORTED_BY_TYPECHECK }
     arg_type :: resolve_type_arg(expr.args[0], context)
         else return arg_error(expr, "field_count: argument is not a type")
-    return ok(int_val_typed(type_field_count(arg_type, context), "i64"))
+    return ok(int_val_typed(type_field_count(arg_type, context.typed), "i64"))
 }
 
-type_field_count :: fn(t: Type, context: ComptimeContext) -> i64 {
+/// What `@field_count(t)` folds to, at comptime and in the lowering alike: the
+/// fields of a struct, the elements of a tuple, 0 for any other type.
+///
+/// @param t      the type counted.
+/// @param typed  the module whose struct table holds `t`'s fields.
+export type_field_count :: fn(t: Type, typed: TypedProgram) -> i64 {
     if t is StructType {
-        fields :: context.typed.struct_fields[t.symbol.id] else return 0
+        fields :: typed.struct_fields[t.symbol.id] else return 0
         return fields.len()
     }
     if t is TupleType { return t.elements.len() }
@@ -92,7 +97,11 @@ intrinsic_variant_count :: fn(expr: AST.IntrinsicCallExpr, context: ComptimeCont
     return ok(int_val_typed(type_variant_count(arg_type), "i64"))
 }
 
-type_variant_count :: fn(t: Type) -> i64 {
+/// What `@variant_count(t)` folds to: the variants of a union or an enum, 0 for
+/// any other type.
+///
+/// @param t  the type counted.
+export type_variant_count :: fn(t: Type) -> i64 {
     if t is UnionType { return t.variants.len() }
     if t is EnumType { return t.indices.len() }
     return 0

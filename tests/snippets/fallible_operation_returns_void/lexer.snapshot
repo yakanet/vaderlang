@@ -190,7 +190,7 @@
 [44:16-44:18] Arrow              "->"
 [44:19-44:20] StringBegin        "\""
 [44:20-44:29] StringPart         "refused: " ="refused: "
-[44:29-44:31] InterpolationOpen  "${"
+[44:29-44:31] InterpolationOpen  "\${"
 [44:31-44:38] Ident              "outcome"
 [44:38-44:39] Dot                "."
 [44:39-44:45] Ident              "reason"

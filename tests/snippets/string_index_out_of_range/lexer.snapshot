@@ -40,7 +40,7 @@
 [14:5-14:12 ] Ident              "println"
 [14:12-14:13] LParen             "("
 [14:13-14:14] StringBegin        "\""
-[14:14-14:16] InterpolationOpen  "${"
+[14:14-14:16] InterpolationOpen  "\${"
 [14:16-14:19] Ident              "i32"
 [14:19-14:20] LParen             "("
 [14:20-14:22] Ident              "ch"

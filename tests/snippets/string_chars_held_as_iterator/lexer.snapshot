@@ -57,7 +57,7 @@
 [17:5-17:12 ] Ident              "println"
 [17:12-17:13] LParen             "("
 [17:13-17:14] StringBegin        "\""
-[17:14-17:16] InterpolationOpen  "${"
+[17:14-17:16] InterpolationOpen  "\${"
 [17:16-17:21] Ident              "count"
 [17:21-17:22] InterpolationClose "}"
 [17:22-17:23] StringEnd          "\""

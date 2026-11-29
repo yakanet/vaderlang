@@ -37,7 +37,7 @@
 [15:9-15:11 ] DeclConst          "::"
 [15:12-16:1 ] StringBegin        "\"\"\"\n"
 [16:1-16:8  ] StringPart         "count: " ="count: "
-[16:8-16:10 ] InterpolationOpen  "${"
+[16:8-16:10 ] InterpolationOpen  "\${"
 [16:10-16:11] Ident              "n"
 [16:11-16:12] InterpolationClose "}"
 [16:12-18:1 ] StringPart         "\ndone\n" ="\ndone\n"

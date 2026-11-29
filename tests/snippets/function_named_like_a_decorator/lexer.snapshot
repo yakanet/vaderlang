@@ -34,7 +34,7 @@
 [10:37-10:38] Assign             "="
 [10:39-10:40] StringBegin        "\""
 [10:40-10:41] StringPart         "@" ="@"
-[10:41-10:43] InterpolationOpen  "${"
+[10:41-10:43] InterpolationOpen  "\${"
 [10:43-10:47] Ident              "name"
 [10:47-10:48] InterpolationClose "}"
 [10:48-10:49] StringEnd          "\""
@@ -87,7 +87,7 @@
 [19:5-19:12 ] Ident              "println"
 [19:12-19:13] LParen             "("
 [19:13-19:14] StringBegin        "\""
-[19:14-19:16] InterpolationOpen  "${"
+[19:14-19:16] InterpolationOpen  "\${"
 [19:16-19:23] Ident              "partial"
 [19:23-19:24] LParen             "("
 [19:24-19:25] IntLit             "1" =1n

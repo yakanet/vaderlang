@@ -140,15 +140,8 @@ typed_project_of :: fn(result: CheckResult, fresh: FreshReads) -> TypedProject {
     project.modules[result.typed.resolved.path] = result.typed
     // Every typed module the orchestrator built (entry, imports, std/*), so the
     // passes that query impls by trait see the ones std defines.
-    if !result.all_modules.is_empty() {
-        for [module_id, module_typed] in result.all_modules {
-            project.modules[module_id] = module_typed
-        }
-        return project
-    }
-    // A single-module shortcut fills only `others`, which skips std/*.
-    for other in result.others {
-        project.modules[other.resolved.path] = other
+    for [module_id, module_typed] in result.all_modules {
+        project.modules[module_id] = module_typed
     }
     return project
 }
@@ -189,12 +182,11 @@ export FileCheck :: struct {
 ///
 /// @param entry_path   the entry file's filesystem path.
 /// @param overlay      filesystem path -> unsaved source text, consulted before
-///                     the disk ; pass an empty map for on-disk CLI behaviour
-///                     (`load_project_with_overlay(p, {})` ≡ `load_project(p)`).
+///                     the disk ; an empty map reads the disk alone.
 /// @param project_root the project the entry belongs to, null for a file on its
 ///                     own (`search_roots`).
 /// @param extra_seeds  modules to load and check beside what the entry imports
-///                     (see `load_project_with_overlay`).
+///                     (see `load_project`).
 /// @param under_test   the entry's module keeps its tests, as under `vader test`.
 /// @param scope        what the client keeps of the checks: all of them for the
 ///                     command line.
@@ -211,8 +203,9 @@ export check_file :: fn(
     under_test: bool = false,
     scope: CheckScope = CheckScope {},
 ) -> FileCheck {
-    project :: load_project_with_overlay(
-        entry_path, overlay, include_path_flags, project_root, selection, extra_seeds,
+    project :: load_project(
+        entry_path, include_path_flags, project_root, selection, extra_seeds,
+        overlay = overlay,
         under_test = under_test,
     )
     diags: Diagnostic[]: []

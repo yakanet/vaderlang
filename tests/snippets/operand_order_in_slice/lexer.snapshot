@@ -244,7 +244,7 @@
 [34:12-34:13] LParen             "("
 [34:13-34:14] StringBegin        "\""
 [34:14-34:21] StringPart         "slice: " ="slice: "
-[34:21-34:23] InterpolationOpen  "${"
+[34:21-34:23] InterpolationOpen  "\${"
 [34:23-34:27] Ident              "part"
 [34:27-34:28] Dot                "."
 [34:28-34:31] Ident              "len"

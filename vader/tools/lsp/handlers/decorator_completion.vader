@@ -15,6 +15,7 @@ module "vader/tools/lsp/handlers"
 
 import "json"
 import "std/abort"
+import "std/ascii"
 import "std/collections"
 import "std/iter"
 import "std/string"
@@ -364,14 +365,11 @@ decorator_alias_before :: fn(source: string, offset: i64) -> string | null {
     if alias < 1 || alias == name - 1 || source.byte_at(alias - 1) != '@' {
         return null
     }
-    if alias >= 2 && !is_blank_byte(source.byte_at(alias - 2)) {
+    if alias >= 2 && !is_white_byte(source.byte_at(alias - 2)) {
         return null
     }
     return source.byte_slice(alias, name - 1)
 }
-
-// A space, a tab or a line break.
-is_blank_byte :: fn(b: u8) -> bool = b == ' ' || b == '\t' || b == '\n' || b == '\r'
 
 // ---- tests ----------------------------------------------------------------
 

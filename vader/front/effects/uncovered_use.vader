@@ -413,7 +413,7 @@ uses_of_holes :: fn(source: string, under_test: bool = false) -> Diagnostic[] {
     overlay[entry] = "module \"main\"\n\n@target\nhole :: fn() -> i32\n\n@target(.Linux)\n"
         + "hole :: fn() -> i32 = 1\n\n" + source
     wasi :: Target { .os = .Wasi, .arch = .Wasm32 }
-    project :: load_project_with_overlay(entry, overlay, [], null, wasi, under_test = under_test)
+    project :: load_project(entry, selection = wasi, overlay = overlay, under_test = under_test)
     diags: Diagnostic[]: []
     diags.push_all(project.diags)
     result :: check_project_with_bodies(project, diags, false)

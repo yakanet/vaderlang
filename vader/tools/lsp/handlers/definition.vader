@@ -30,6 +30,7 @@ import "toolchain/span"
 AST :: import "toolchain/ast"
 import "std/string"
 import "vader/front/resolver"
+import "vader/support/text"
 
 /// Resolve goto-def for the position carried in `params`. Returns
 /// `LocationLink[]` (when `linkSupport`) or a bare `Location`, or
@@ -274,11 +275,8 @@ member_decl :: fn(
 // names: `Add`, `Contains`, `Display`, `Into`, `Mul`. The functions on arrays
 // (`len`, `push`, ...) are free ones, which `chosen_member` answers before.
 //
-// Read off the PROJECT's own decls rather than `CheckResult.impls`: that
-// registry is built from the entry module's declarations alone
-// (`orchestrate.vader`, `build_impl_registry(concat_file_decls(entry...))`), so
-// the blanket impl in `std/core` is absent from it for every user file. The
-// completion handler documents the same gap on the same table.
+// Read off the PROJECT's own decls: the blanket impl sits in `std/core`, outside
+// every user file.
 //
 // EVERY array-targeted impl is tried, not the first found: only one declares the
 // member being asked about. Without it the lookup falls through to the
@@ -356,16 +354,13 @@ alias_before :: fn(index: DocIndex, offset: i64) -> string | null {
         }
         // The match must be the WHOLE receiver: `MyAST.Foo` must not match an
         // alias called `AST`.
-        if start > 0 && is_word_byte(source.byte_at(start - 1)) {
+        if start > 0 && is_ident_byte(source.byte_at(start - 1)) {
             continue
         }
         return path
     }
     return null
 }
-
-is_word_byte :: fn(b: u8) -> bool = (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z')
-    || (b >= '0' && b <= '9') || b == '_'
 
 // Whether `offset` starts a member access: the byte immediately before it is a
 // `.`, and that dot stands alone.

@@ -26,7 +26,7 @@
 [13:5-13:12 ] Ident              "println"
 [13:12-13:13] LParen             "("
 [13:13-13:14] StringBegin        "\""
-[13:14-13:16] InterpolationOpen  "${"
+[13:14-13:16] InterpolationOpen  "\${"
 [13:16-13:19] Ident              "Box"
 [13:19-13:20] Lt                 "<"
 [13:20-13:23] Ident              "i32"

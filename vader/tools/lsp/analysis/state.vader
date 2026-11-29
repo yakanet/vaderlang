@@ -423,9 +423,10 @@ export union_project_for :: fn(self: ServerState, file_path: string) -> LoadedPr
             return cached.project
         }
     }
-    project :: load_project_with_overlay(
-        entry_path, doc_overlay(self), self.include_flags, project_of_document(entry_path),
-        AllTargets {}, under_test = true,
+    project :: load_project(
+        entry_path, self.include_flags, project_of_document(entry_path), AllTargets {},
+        overlay = doc_overlay(self),
+        under_test = true,
     )
     self.union_cache = UnionCache { .entry_path = entry_path, .project = project }
     return project

@@ -117,7 +117,7 @@ default_thunk :: fn(
         default_ctx.subst,
         own_type,
     )
-    thunk_ctx.blocks.push(new_block_ctx(true, null))
+    thunk_ctx.blocks.push(BlockCtx {})
     // The lambdas the body lifts belong with the thunk, not with the window of
     // whatever body first reached it.
     synth :: project.synth_decls

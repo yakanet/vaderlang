@@ -14,6 +14,7 @@
 module "vader/tools/lsp/handlers"
 
 import "json"
+import "std/ascii"
 import "std/collections"
 import "std/iter"
 import "std/math"
@@ -440,7 +441,7 @@ is_leading_dot :: fn(source: string, dot_off: i64) -> bool {
 byte_before_dot :: fn(source: string, dot_off: i64) -> u8 {
     if dot_off == 0 { return 0 }
     i := dot_off - 1
-    for i > 0 && is_blank_byte(source.byte_at(i)) {
+    for i > 0 && is_white_byte(source.byte_at(i)) {
         i -= 1
     }
     return source.byte_at(i)

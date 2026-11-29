@@ -354,6 +354,7 @@ encode_delta :: fn(tokens: RawToken[]) -> i32[] {
 // ---- tests ----------------------------------------------------------------
 
 import "std/testing"
+import "toolchain/span"
 
 // The tokens `handle_semantic_tokens_full` encodes, so tests can inspect classifications +
 // overlaps. The colocated tests assert codepoint-equivalent columns, so index in
@@ -528,7 +529,7 @@ test_module_const_carries_static_readonly :: fn() -> void {
 test_yield_const_classified_as_keyword :: fn() -> void {
     // Regression: `yield` / `const` were the two keywords the old if-cascade
     // forgot, leaving them uncoloured. The exhaustive `match` now covers them.
-    sp :: empty_file_span("t.vader")
+    sp :: file_head_span("t.vader")
     yield_type :: classify_token(make_token(.KwYield, "yield", sp))
     assert(yield_type == TokenType.Keyword, "`yield` is a keyword")
     const_type :: classify_token(make_token(.KwConst, "const", sp))

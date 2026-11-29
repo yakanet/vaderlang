@@ -127,7 +127,7 @@
 [30:41-30:42] Assign             "="
 [30:43-30:44] StringBegin        "\""
 [30:44-30:45] StringPart         "<" ="<"
-[30:45-30:47] InterpolationOpen  "${"
+[30:45-30:47] InterpolationOpen  "\${"
 [30:47-30:48] Ident              "x"
 [30:48-30:49] InterpolationClose "}"
 [30:49-30:50] StringPart         ">" =">"

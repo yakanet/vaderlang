@@ -50,7 +50,7 @@
 [12:12-12:13] LParen             "("
 [12:13-12:14] StringBegin        "\""
 [12:14-12:25] StringPart         "sum 1..5 = " ="sum 1..5 = "
-[12:25-12:27] InterpolationOpen  "${"
+[12:25-12:27] InterpolationOpen  "\${"
 [12:27-12:30] Ident              "sum"
 [12:30-12:31] InterpolationClose "}"
 [12:31-12:32] StringEnd          "\""

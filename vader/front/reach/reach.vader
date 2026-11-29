@@ -11,6 +11,7 @@ module "vader/front/reach"
 
 import "std/collections"
 import "std/iter"
+import "toolchain/project"
 AST :: import "toolchain/ast"
 
 // ---- names ----------------------------------------------------------------
@@ -120,6 +121,28 @@ export is_wired_root :: fn(decorators: AST.Decorator[], name: string) -> bool {
     }
     return decorators.any_match(wires_a_root)
 }
+
+/// Whether a declaration of the module `module_name` is reached from outside it:
+/// public, wired to the host (`is_wired_root`), or a build driver's entry.
+///
+/// `build` in `build.vader` is an entry point exactly as `main` is: reserved by
+/// NAME in its module, with no decorator to mark it. Its only caller is the shim
+/// `vader build` writes beside it and removes afterwards, so from the module's own
+/// point of view nothing reaches it. The test sits HERE and not in
+/// `is_wired_root` because only a per-module walk has a module name to test: W0012
+/// merges every module's decls, so the same test there would root a fn named
+/// `build` in any module at all.
+///
+/// @param public       whether the declaration is exported.
+/// @param decorators   the decorators of the declaration.
+/// @param name         the name it declares.
+/// @param module_name  the module that declares it.
+export is_module_root :: fn(
+    public: bool,
+    decorators: AST.Decorator[],
+    name: string,
+    module_name: string,
+) -> bool = public || is_wired_root(decorators, name) || module_name == DRIVER_MODULE && name == DRIVER_ENTRY
 
 // Whether `dec` wires its declaration to the host, or exempts it.
 wires_a_root :: fn(dec: AST.Decorator) -> bool {

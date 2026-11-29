@@ -101,7 +101,7 @@
 [28:12-28:13] LParen             "("
 [28:13-28:14] StringBegin        "\""
 [28:14-28:34] StringPart         "nothing beyond ten: " ="nothing beyond ten: "
-[28:34-28:36] InterpolationOpen  "${"
+[28:34-28:36] InterpolationOpen  "\${"
 [28:36-28:42] Ident              "BEYOND"
 [28:43-28:45] Eq                 "=="
 [28:46-28:50] KwNull             "null"

@@ -60,11 +60,11 @@ export DocCheck :: struct {
 ///                its project.
 /// @return        the load of the entry, the modules of the scope seeded.
 export check_scope :: fn(inputs: DocInputs) -> DocCheck {
-    project :: load_project_with_overlay(
+    project :: load_project(
         inputs.entry,
-        doc_overlay(),
         inputs.include_path_flags,
         inputs.project_root,
+        overlay = doc_overlay(),
         extra_seeds = inputs.scope.map((m: DiscoveredModule) -> m.name).collect(),
         keep_docs = true,
     )

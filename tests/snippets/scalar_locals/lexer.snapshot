@@ -79,14 +79,14 @@
 [21:5-21:12 ] Ident              "println"
 [21:12-21:13] LParen             "("
 [21:13-21:14] StringBegin        "\""
-[21:14-21:16] InterpolationOpen  "${"
+[21:14-21:16] InterpolationOpen  "\${"
 [21:16-21:25] Ident              "tee_reuse"
 [21:25-21:26] LParen             "("
 [21:26-21:27] IntLit             "4" =4n
 [21:27-21:28] RParen             ")"
 [21:28-21:29] InterpolationClose "}"
 [21:29-21:30] StringPart         " " =" "
-[21:30-21:32] InterpolationOpen  "${"
+[21:30-21:32] InterpolationOpen  "\${"
 [21:32-21:42] Ident              "fold_chain"
 [21:42-21:43] LParen             "("
 [21:43-21:44] IntLit             "3" =3n

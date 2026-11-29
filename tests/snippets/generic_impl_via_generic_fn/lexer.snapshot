@@ -119,7 +119,7 @@
 [24:5-24:12 ] Ident              "println"
 [24:12-24:13] LParen             "("
 [24:13-24:14] StringBegin        "\""
-[24:14-24:16] InterpolationOpen  "${"
+[24:14-24:16] InterpolationOpen  "\${"
 [24:16-24:17] Ident              "v"
 [24:17-24:18] InterpolationClose "}"
 [24:18-24:19] StringEnd          "\""

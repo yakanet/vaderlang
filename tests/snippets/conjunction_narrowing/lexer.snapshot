@@ -56,7 +56,7 @@
 [21:9-21:15 ] KwReturn           "return"
 [21:16-21:17] StringBegin        "\""
 [21:17-21:26] StringPart         "circle r=" ="circle r="
-[21:26-21:28] InterpolationOpen  "${"
+[21:26-21:28] InterpolationOpen  "\${"
 [21:28-21:33] Ident              "shape"
 [21:33-21:34] Dot                "."
 [21:34-21:40] Ident              "radius"

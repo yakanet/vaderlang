@@ -63,7 +63,7 @@
 [20:33-20:34] Assign             "="
 [20:35-20:36] StringBegin        "\""
 [20:36-20:41] StringPart         "ints " ="ints "
-[20:41-20:43] InterpolationOpen  "${"
+[20:41-20:43] InterpolationOpen  "\${"
 [20:43-20:47] KwSelf             "self"
 [20:47-20:48] Dot                "."
 [20:48-20:49] IntLit             "0" =0n
@@ -92,7 +92,7 @@
 [24:33-24:34] Assign             "="
 [24:35-24:36] StringBegin        "\""
 [24:36-24:44] StringPart         "strings " ="strings "
-[24:44-24:46] InterpolationOpen  "${"
+[24:44-24:46] InterpolationOpen  "\${"
 [24:46-24:50] KwSelf             "self"
 [24:50-24:51] Dot                "."
 [24:51-24:52] IntLit             "0" =0n
@@ -121,7 +121,7 @@
 [28:33-28:34] Assign             "="
 [28:35-28:36] StringBegin        "\""
 [28:36-28:43] StringPart         "blocks " ="blocks "
-[28:43-28:45] InterpolationOpen  "${"
+[28:43-28:45] InterpolationOpen  "\${"
 [28:45-28:49] KwSelf             "self"
 [28:49-28:50] Dot                "."
 [28:50-28:51] IntLit             "1" =1n
@@ -151,7 +151,7 @@
 [32:33-32:34] Assign             "="
 [32:35-32:36] StringBegin        "\""
 [32:36-32:43] StringPart         "int fn " ="int fn "
-[32:43-32:45] InterpolationOpen  "${"
+[32:43-32:45] InterpolationOpen  "\${"
 [32:45-32:49] KwSelf             "self"
 [32:49-32:50] LParen             "("
 [32:50-32:51] IntLit             "1" =1n
@@ -182,7 +182,7 @@
 [36:33-36:34] Assign             "="
 [36:35-36:36] StringBegin        "\""
 [36:36-36:46] StringPart         "string fn " ="string fn "
-[36:46-36:48] InterpolationOpen  "${"
+[36:46-36:48] InterpolationOpen  "\${"
 [36:48-36:52] KwSelf             "self"
 [36:52-36:53] LParen             "("
 [36:53-36:54] StringBegin        "\""
@@ -260,7 +260,7 @@
 [48:33-48:34] Assign             "="
 [48:35-48:36] StringBegin        "\""
 [48:36-48:38] StringPart         "a " ="a "
-[48:38-48:40] InterpolationOpen  "${"
+[48:38-48:40] InterpolationOpen  "\${"
 [48:40-48:44] KwSelf             "self"
 [48:44-48:45] Dot                "."
 [48:45-48:46] IntLit             "0" =0n
@@ -268,7 +268,7 @@
 [48:47-48:48] Ident              "x"
 [48:48-48:49] InterpolationClose "}"
 [48:49-48:50] StringPart         " " =" "
-[48:50-48:52] InterpolationOpen  "${"
+[48:50-48:52] InterpolationOpen  "\${"
 [48:52-48:56] KwSelf             "self"
 [48:56-48:57] Dot                "."
 [48:57-48:58] IntLit             "1" =1n
@@ -299,7 +299,7 @@
 [52:33-52:34] Assign             "="
 [52:35-52:36] StringBegin        "\""
 [52:36-52:38] StringPart         "b " ="b "
-[52:38-52:40] InterpolationOpen  "${"
+[52:38-52:40] InterpolationOpen  "\${"
 [52:40-52:44] KwSelf             "self"
 [52:44-52:45] Dot                "."
 [52:45-52:46] IntLit             "0" =0n
@@ -307,7 +307,7 @@
 [52:47-52:52] Ident              "label"
 [52:52-52:53] InterpolationClose "}"
 [52:53-52:54] StringPart         " " =" "
-[52:54-52:56] InterpolationOpen  "${"
+[52:54-52:56] InterpolationOpen  "\${"
 [52:56-52:60] KwSelf             "self"
 [52:60-52:61] Dot                "."
 [52:61-52:62] IntLit             "1" =1n

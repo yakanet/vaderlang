@@ -997,56 +997,16 @@ export new_typed_project :: fn(fresh: FreshReads) -> TypedProject = TypedProject
 /// Test helper: empty TypedProgram bound to a synthetic resolved module.
 /// Avoids re-running the parser+resolver pipeline for tests that only
 /// need to exercise the side-table writes.
-export empty_typed_program :: fn() -> TypedProgram {
-    rm :: ResolvedModule {
-        .path = "test",
-        .display_path = "test",
-        .symbols = [],
-        .idents = Map<u64, Symbol> {},
-        .immutable_locals = Map<i32, ConstLocal> {},
-        .fn_overloads = Map<string, Symbol[]> {},
-        .declarations = Map<u64, Symbol> {},
-        .imports_to = Map<i32, Symbol> {},
-        .alias_types = Map<i32, Type> {},
-        .alias_params = Map<i32, TypeParamType[]> {},
-        .type_param_bounds = Map<i32, AST.Expr> {},
-        .diags = [],
-        .deprecated_messages = Map<i32, string> {},
-        .namespace_member_types = Map<i32, Map<string, Type>> {},
-        .namespace_private_members = Map<i32, Map<string, bool>> {},
-        .namespace_member_symbols = Map<i32, Map<string, Symbol>> {},
-    }
-    return new_typed_program(rm)
-}
+export empty_typed_program :: fn() -> TypedProgram =
+    new_typed_program(ResolvedModule { .path = "test", .display_path = "test" })
 
 // ---- tests ----------------------------------------------------------------
 
 import "std/testing"
 
-fresh_module :: fn() -> ResolvedModule {
-    return ResolvedModule {
-        .path = "test",
-        .display_path = "test",
-        .symbols = [],
-        .idents = Map<u64, Symbol> {},
-        .immutable_locals = Map<i32, ConstLocal> {},
-        .fn_overloads = Map<string, Symbol[]> {},
-        .declarations = Map<u64, Symbol> {},
-        .imports_to = Map<i32, Symbol> {},
-        .alias_types = Map<i32, Type> {},
-        .alias_params = Map<i32, TypeParamType[]> {},
-        .type_param_bounds = Map<i32, AST.Expr> {},
-        .diags = [],
-        .deprecated_messages = Map<i32, string> {},
-        .namespace_member_types = Map<i32, Map<string, Type>> {},
-        .namespace_private_members = Map<i32, Map<string, bool>> {},
-        .namespace_member_symbols = Map<i32, Map<string, Symbol>> {},
-    }
-}
-
 @test
 test_new_typed_program_has_empty_tables :: fn() -> void {
-    tp :: new_typed_program(fresh_module())
+    tp :: empty_typed_program()
     assert_eq(tp.expr_types.len(), 0)
     assert_eq(tp.local_types.len(), 0)
     assert_eq(tp.decl_types.len(), 0)
@@ -1056,7 +1016,7 @@ test_new_typed_program_has_empty_tables :: fn() -> void {
 
 @test
 test_typed_program_stores_and_recovers_type :: fn() -> void {
-    tp :: new_typed_program(fresh_module())
+    tp :: empty_typed_program()
     tp.expr_types[42] = TY_I32
     hit :: tp.expr_types[42] else return assert(false, "expected to recover the stored type")
     assert(equals_type(hit, TY_I32), "the stored type comes back")

@@ -450,27 +450,12 @@ new_lower_project_ctx :: fn(evaluated: EvaluatedProject, loaded: LoadedProject, 
 
 /// Per-block bookkeeping. `defers` is filled by every `DeferStmt`
 /// encountered in source order ; every block-exit edge replays it in
-/// reverse. `is_fn_root` is true for the body of the enclosing fn, `loop_id`
-/// set on the body of a loop: both fields drive `break` / `continue` /
-/// `return` defer replay semantics.
+/// reverse.
 BlockCtx :: struct {
-    defers:     Stmt[]
-    is_fn_root: bool
+    defers: Stmt[] = []
     /// The `ForStmt.id` of the loop this block is the body of; null for any
     /// other block. A jump drains defers up to the body of the loop it targets.
-    loop_id:    i64 | null
-}
-
-/// Construct a fresh `BlockCtx` with no defers.
-/// @param is_fn_root  true when this block is the enclosing fn body.
-/// @param loop_id     the loop this block is the body of; null for any other.
-/// @return            a fresh block context.
-new_block_ctx :: fn(is_fn_root: bool, loop_id: i64 | null) -> BlockCtx {
-    return BlockCtx {
-        .defers     = [],
-        .is_fn_root = is_fn_root,
-        .loop_id    = loop_id,
-    }
+    loop_id: i64 | null = null
 }
 
 // ---- Lifted-fn context ----------------------------------------------------
@@ -675,25 +660,9 @@ EnumTableKind :: enum { Data, Values }
 
 import "std/testing"
 
-@test test_new_lower_project_ctx_is_empty :: fn() -> void {
-    typed :: new_typed_project(FreshReads {})
-    evaluated :: new_evaluated_project(typed)
-    project :: new_lower_project_ctx(evaluated, empty_loaded_project(), typed)
-    assert_eq(project.core_symbols.len(), 0)
-    assert_eq(project.synth_decls.len(), 0)
-    assert_eq(project.next_synthetic_id, -1)
-    assert_eq(project.diags.len(), 0)
-}
-
 @test test_new_closure_analysis_is_empty :: fn() -> void {
     analysis :: new_closure_analysis()
     assert_eq(analysis.cell_symbols.len(), 0)
     assert_eq(analysis.lambda_captures.len(), 0)
 }
 
-@test test_new_block_ctx_sets_flags :: fn() -> void {
-    block :: new_block_ctx(true, null)
-    assert(block.is_fn_root, "expected is_fn_root to be true")
-    assert(block.loop_id == null, "expected no loop id")
-    assert_eq(block.defers.len(), 0)
-}

@@ -56,7 +56,7 @@
 [16:33-16:34] Assign             "="
 [16:35-16:36] StringBegin        "\""
 [16:36-16:40] StringPart         "cat " ="cat "
-[16:40-16:42] InterpolationOpen  "${"
+[16:40-16:42] InterpolationOpen  "\${"
 [16:42-16:46] KwSelf             "self"
 [16:46-16:47] Dot                "."
 [16:47-16:51] Ident              "name"

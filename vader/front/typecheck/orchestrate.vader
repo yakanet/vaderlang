@@ -16,7 +16,6 @@ import "std/collections"
 AST :: import "toolchain/ast"
 import "toolchain/diagnostics"
 import "vader/core/symbol"
-import "vader/core/types"
 import "vader/front/resolver"
 
 /// Multi-module typecheck. Types the entry module fully, then
@@ -110,7 +109,6 @@ stage_order :: fn(project: LoadedProject, stage: Set<string> | null) -> string[]
 // The result of a stage that typed no module of its own.
 empty_stage :: fn(project: LoadedProject, base: StageBase) -> CheckResult = CheckResult {
     .typed = empty_fallback(project),
-    .impls = empty_impls(),
     .others = [],
     .all_modules = base.modules,
     .stage = base,
@@ -334,7 +332,6 @@ check_project_modules :: fn(
     if entry_typed == null || entry_loaded == null {
         return CheckResult {
             .typed = first_typed,
-            .impls = empty_impls(),
             .others = [],
             .all_modules = visible,
             .stage = above,
@@ -345,17 +342,11 @@ check_project_modules :: fn(
     for d in entry_typed.resolved.diags {
         diags.push(d)
     }
-    impls :: build_impl_registry(
-        concat_file_decls(entry_loaded.module.files),
-        entry_typed.resolved,
-        entry_typed,
-    )
     // Every directly-imported non-stdlib module gets its own `## <path>`
     // section in the dump.
     others: TypedProgram[]: collect_direct_imports(entry_loaded, project, visible)
     return CheckResult {
         .typed = entry_typed,
-        .impls = impls,
         .others = others,
         .all_modules = visible,
         .stage = above,
@@ -472,33 +463,10 @@ collect_direct_imports :: fn(
     return out
 }
 
-empty_impls :: fn() -> ImplRegistry { return ImplRegistry {} }
-
 empty_fallback :: fn(project: LoadedProject) -> TypedProgram {
-    loaded :: project.modules[project.entry] else return new_typed_program(synth_resolved())
+    loaded :: project.modules[project.entry] else return new_typed_program(ResolvedModule { .path = "", .display_path = "" })
     rm :: resolve_module(loaded.module.files[0].program, project.entry, project.factory)
     return new_typed_program(rm)
-}
-
-synth_resolved :: fn() -> ResolvedModule {
-    return ResolvedModule {
-        .path = "",
-        .display_path = "",
-        .symbols = [],
-        .idents = Map<u64, Symbol> {},
-        .immutable_locals = Map<i32, ConstLocal> {},
-        .fn_overloads = Map<string, Symbol[]> {},
-        .declarations = Map<u64, Symbol> {},
-        .imports_to = Map<i32, Symbol> {},
-        .alias_types = Map<i32, Type> {},
-        .alias_params = Map<i32, TypeParamType[]> {},
-        .type_param_bounds = Map<i32, AST.Expr> {},
-        .diags = [],
-        .deprecated_messages = Map<i32, string> {},
-        .namespace_member_types = Map<i32, Map<string, Type>> {},
-        .namespace_private_members = Map<i32, Map<string, bool>> {},
-        .namespace_member_symbols = Map<i32, Map<string, Symbol>> {},
-    }
 }
 
 /// For every Symbol id appearing in `import_targets` as a

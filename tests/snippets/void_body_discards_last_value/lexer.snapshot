@@ -327,7 +327,7 @@
 [61:12-61:13] LParen             "("
 [61:13-61:14] StringBegin        "\""
 [61:14-61:20] StringPart         "tally=" ="tally="
-[61:20-61:22] InterpolationOpen  "${"
+[61:20-61:22] InterpolationOpen  "\${"
 [61:22-61:23] Ident              "t"
 [61:23-61:24] Dot                "."
 [61:24-61:25] Ident              "n"

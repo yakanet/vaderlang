@@ -78,14 +78,14 @@ run_source :: fn(
     include_path_flags: string[],
     project_root: string | null,
 ) -> i32 {
-    // `lower_to_entry` drops the typed/evaluated/loaded pipeline (its per-module
+    // `lower_to_entry_with` drops the typed/evaluated/loaded pipeline (its per-module
     // side-table maps dominate the live set) before this CFG -> bytecode tail:
     // the lowered IR carries its own `Type`s, so emit never revisits the
     // typed-AST tables.
     le :: lower_to_entry_with(file, include_path_flags, project_root)
     prepared :: prepare_cfg_bytecode_from(le, file, false)
     module :: prepared.module
-    // Report errors and bail before executing, as `build` does : `lower_to_entry`
+    // Report errors and bail before executing, as `build` does : `lower_to_entry_with`
     // returns an empty lowered project on a front-end error (it won't lower a
     // rejected program), which would otherwise reach the VM as a "no entry
     // function" trap that buries the real diagnostic ; and a lowering or CFG error

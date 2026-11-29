@@ -3,13 +3,11 @@
 // Shared records for module resolution : `DiscoveredModule` (a resolved
 // module's name + folder + file paths) and `FolderBucket` (the per-folder
 // accumulator `lazy::scan_folder` builds while header-parsing a folder's
-// `.vader` files). The eager scoped-root scanner that once lived here was
-// replaced by `lazy.vader`'s import-driven (path-mapping) resolution.
+// `.vader` files).
 
 module "vader/front/resolver"
 
 import "std/collections"
-import "toolchain/span"
 
 /// A resolved module : its declared name, its folder, and its `.vader` file
 /// paths. Files are parsed lazily by the loader on visit, not stashed as
@@ -31,7 +29,6 @@ export DiscoveredModule :: struct {
 /// first file declares its module ; later files in the same folder must match
 /// it (else R2022).
 FolderBucket :: struct {
-    name:            string
-    first_decl_span: Span
-    files:           string[]
+    name:  string
+    files: string[]
 }

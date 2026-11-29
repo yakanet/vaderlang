@@ -314,7 +314,7 @@ reach_key :: fn(d: AST.Decl, dependency_types: Set<string>) -> string | null {
     if d !is AST.ImplDecl {
         return declared_name(d)
     }
-    owner :: type_head_name(d.for_type)
+    owner :: AST.impl_type_name(d)
     if owner != null && owner in dependency_types {
         return owner
     }
@@ -350,7 +350,7 @@ names_left :: fn(left: Reached) -> string {
     names: string[]: []
     for d in left.files[0].program.decls {
         if d is AST.ImplDecl {
-            names.push("${type_head_name(d.for_type) else "_"}:${AST.impl_trait_name(d)}")
+            names.push("${AST.impl_type_name(d) else "_"}:${AST.impl_trait_name(d)}")
             continue
         }
         names.push(declared_name(d) else continue)

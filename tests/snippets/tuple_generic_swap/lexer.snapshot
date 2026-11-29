@@ -73,13 +73,13 @@
 [14:12-14:13] LParen             "("
 [14:13-14:14] StringBegin        "\""
 [14:14-14:20] StringPart         "first=" ="first="
-[14:20-14:22] InterpolationOpen  "${"
+[14:20-14:22] InterpolationOpen  "\${"
 [14:22-14:23] Ident              "s"
 [14:23-14:24] Dot                "."
 [14:24-14:25] IntLit             "0" =0n
 [14:25-14:26] InterpolationClose "}"
 [14:26-14:34] StringPart         " second=" =" second="
-[14:34-14:36] InterpolationOpen  "${"
+[14:34-14:36] InterpolationOpen  "\${"
 [14:36-14:37] Ident              "s"
 [14:37-14:38] Dot                "."
 [14:38-14:39] IntLit             "1" =1n

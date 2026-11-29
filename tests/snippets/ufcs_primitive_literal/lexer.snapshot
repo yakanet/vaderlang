@@ -26,7 +26,7 @@
 [16:5-16:12 ] Ident              "println"
 [16:12-16:13] LParen             "("
 [16:13-16:14] StringBegin        "\""
-[16:14-16:16] InterpolationOpen  "${"
+[16:14-16:16] InterpolationOpen  "\${"
 [16:16-16:18] IntLit             "50" =50n
 [16:18-16:19] Dot                "."
 [16:19-16:25] Ident              "millis"
@@ -43,7 +43,7 @@
 [17:5-17:12 ] Ident              "println"
 [17:12-17:13] LParen             "("
 [17:13-17:14] StringBegin        "\""
-[17:14-17:16] InterpolationOpen  "${"
+[17:14-17:16] InterpolationOpen  "\${"
 [17:16-17:18] IntLit             "60" =60n
 [17:18-17:19] Dot                "."
 [17:19-17:26] Ident              "seconds"

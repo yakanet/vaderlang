@@ -48,7 +48,7 @@
 [18:5-18:9  ] Ident              "todo"
 [18:9-18:10 ] LParen             "("
 [18:10-18:11] StringBegin        "\""
-[18:11-18:13] InterpolationOpen  "${"
+[18:11-18:13] InterpolationOpen  "\${"
 [18:13-18:17] Ident              "mode"
 [18:17-18:18] InterpolationClose "}"
 [18:18-18:32] StringPart         " mode dispatch" =" mode dispatch"

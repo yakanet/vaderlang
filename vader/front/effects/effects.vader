@@ -247,7 +247,7 @@ settled :: fn(base: EffectBase) -> EffectSummary {
         .frozen = frozen.sites,
         .fresh = frozen.fresh,
         .widenings = settle_widenings(base.widenings, base.facts, index),
-        .tasks = settle_tasks(index, base.skeletons, base.facts, base.components),
+        .tasks = settle_tasks(index, base.skeletons, base.facts, base.components, base.successors),
     }
 }
 

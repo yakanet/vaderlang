@@ -86,7 +86,7 @@
 [15:9-15:16 ] Ident              "println"
 [15:16-15:17] LParen             "("
 [15:17-15:18] StringBegin        "\""
-[15:18-15:20] InterpolationOpen  "${"
+[15:18-15:20] InterpolationOpen  "\${"
 [15:20-15:21] Ident              "v"
 [15:21-15:22] InterpolationClose "}"
 [15:22-15:23] StringEnd          "\""

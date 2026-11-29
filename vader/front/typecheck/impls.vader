@@ -62,7 +62,7 @@ export ImplEntry :: struct {
     overload_suffix: string = ""
 }
 
-/// Project-wide registry. Built once by `build_impl_registry` ; queried
+/// Project-wide registry. Filled by `collect_impls` ; queried
 /// by the typechecker and the lowerer.
 export ImplRegistry :: struct {
     /// Entries keyed `"${target}::${trait_key}"`: several when concrete
@@ -84,21 +84,6 @@ export ImplRegistry :: struct {
     /// `target` of every base two impls of one trait cover whole (`Vec2 implements
     /// Mul<f64>` beside `Mul<Vec2>`), see `is_specialized_arg`.
     overloaded_bases: Set<string> = Set<string> {}
-}
-
-/// Harvest the `ImplDecl`s of `program_decls` into a fresh registry.
-///
-/// @param program_decls  one module's declarations.
-/// @param resolved       that module.
-/// @param typed          that module typed, when it is: see `collect_impls`.
-build_impl_registry :: fn(
-    program_decls: Decl[],
-    resolved: ResolvedModule,
-    typed: TypedProgram | null = null,
-) -> ImplRegistry {
-    reg :: ImplRegistry {}
-    reg.collect_impls(program_decls, resolved, typed)
-    return reg
 }
 
 /// A registry holding the entries `r` holds, which a later `collect_impls` on
@@ -564,7 +549,9 @@ build_test_registry :: fn(src: string) -> ImplRegistry {
     parsed :: parse_source(src, "t.vader")
     factory :: SymbolFactory {}
     rm :: resolve_module(parsed.program, "t", factory)
-    return build_impl_registry(parsed.program.decls, rm)
+    reg :: ImplRegistry {}
+    reg.collect_impls(parsed.program.decls, rm)
+    return reg
 }
 
 @test
@@ -588,7 +575,8 @@ Point implements Display -> "point"
     parsed :: parse_source(src, "t.vader")
     factory :: SymbolFactory {}
     rm :: resolve_module(parsed.program, "t", factory)
-    reg :: build_impl_registry(parsed.program.decls, rm)
+    reg :: ImplRegistry {}
+    reg.collect_impls(parsed.program.decls, rm)
     // Pull the two symbols by name to query the registry.
     point :: lookup_named(rm, "Point")
     disp :: lookup_named(rm, "Display")

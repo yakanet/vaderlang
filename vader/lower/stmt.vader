@@ -28,7 +28,7 @@ lower_block :: fn(
     ctx: FnLowerCtx, block: BlockExpr, is_fn_root: bool, loop_id: i64 | null,
 ) -> LoweredBlock {
     entry_depth :: ctx.blocks.len()
-    ctx.blocks.push(new_block_ctx(is_fn_root, loop_id))
+    ctx.blocks.push(BlockCtx { .loop_id = loop_id })
     stmts: LoweredStmt[]: []
     for stmt in block.stmts {
         lower_stmt_into(ctx, stmt, stmts)

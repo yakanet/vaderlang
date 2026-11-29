@@ -115,12 +115,14 @@ export TaskFaultKind :: enum {
 /// @param skeletons   each node's skeleton.
 /// @param facts       the settled summary.
 /// @param components  each node's component of the call graph.
+/// @param successors  each node's callees.
 /// @return            the faults, empty for a program that launches no task.
 settle_tasks :: fn(
     index: CalleeIndex,
     skeletons: Skeleton[],
     facts: ParamEffects[][],
     components: i32[],
+    successors: i32[][],
 ) -> TaskFault[] {
     ctx :: TaskCtx {
         .index = index,
@@ -135,7 +137,7 @@ settle_tasks :: fn(
         return []
     }
     ctx.note_singletons()
-    callers :: callers_of(skeletons)
+    callers :: callers_of(successors)
     ctx.fn_nodes = fn_nodes_of(index)
     ctx.runs = ctx.settle_runs(callers)
     ctx.kept_into = ctx.settle_kept_into(callers)
@@ -194,17 +196,6 @@ note_singletons :: fn(ctx: TaskCtx) -> void {
             ctx.singleton_nodes.push(i32(node))
         }
     }
-}
-
-// Per node, the nodes whose body calls it.
-callers_of :: fn(skeletons: Skeleton[]) -> i32[][] {
-    out: i32[][]: skeletons.len().filled(() -> [])
-    for node in 0..<skeletons.len() {
-        for callee in callee_nodes(skeletons[node]) {
-            out[callee].push(i32(node))
-        }
-    }
-    return out
 }
 
 // ---- bodies ---------------------------------------------------------------

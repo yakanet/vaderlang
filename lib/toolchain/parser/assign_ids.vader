@@ -11,7 +11,7 @@
 module "toolchain/parser"
 
 /// Mints a unique `i64` id per call. One factory serves the whole project
-/// (`load_project_with_overlay`), and what `materialize.vader` synthesises
+/// (`load_project`), and what `materialize.vader` synthesises
 /// draws from it too, so no two nodes of a project share an id.
 export NodeIdFactory :: struct { next: i64 }
 

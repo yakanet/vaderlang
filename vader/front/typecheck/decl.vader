@@ -1047,7 +1047,7 @@ is_extern_abi_type :: fn(t: Type, is_return: bool) -> bool {
             // no other nullable scalar. And `string | null` as a RESULT: a C
             // function returning a `char*` says "absent" with NULL, and folding
             // that onto `""` would lose the distinction `getenv` rests on.
-            return is_nullable_pointer(t) || (is_return && is_nullable_string(t))
+            return is_null_beside(t, "CPointer") || (is_return && is_null_beside(t, "string"))
         }
         is ArrayType     -> {
             // A borrowed array crosses as ONE bare pointer; a length, when the
@@ -1117,63 +1117,29 @@ is_unmarshalled_scalar :: fn(t: Type, is_return: bool) -> bool {
     return true
 }
 
-/// True when `t` is `string | null`: the shape a C function returning a
-/// `char*` needs to say "absent" rather than "empty".
+/// True when `t` is exactly `name | null`, a distinct over `name` included:
+/// `Handle | null` with `Handle :: CPointer` is the ABI shape of `CPointer | null`.
 ///
-/// @param t  the candidate type.
-/// @return   whether it is exactly `string | null`.
-is_nullable_string :: fn(t: Type) -> bool {
-    if t !is UnionType {
-        return false
-    }
-    if t.variants.len() != 2 {
+/// The union keeps its ordinary in-Vader representation (a boxed `Any`); the
+/// shim converts it at the boundary, as it converts a `vader_string_t` atom id
+/// to a `const char*`.
+///
+/// @param t     the candidate slot type.
+/// @param name  the primitive beside `null`: `CPointer`, or `string`.
+is_null_beside :: fn(t: Type, name: string) -> bool {
+    if t !is UnionType || t.variants.len() != 2 {
         return false
     }
     has_null := false
-    has_str := false
+    has_name := false
     for v in t.variants {
         bare :: strip_distinct(v)
         if bare is PrimitiveType {
-            if bare.name == "null"   { has_null = true }
-            if bare.name == "string" { has_str = true }
+            if bare.name == "null" { has_null = true }
+            if bare.name == name   { has_name = true }
         }
     }
-    return has_null && has_str
-}
-
-/// True when `t` is exactly `CPointer | null`: the ABI shape of a nullable
-/// foreign pointer, and the only union that crosses the C boundary.
-///
-/// The union keeps its ordinary in-Vader representation (a boxed `Any`); the
-/// shim converts it at the boundary, exactly as it already converts a
-/// `vader_string_t` atom id to a `const char*`. Nothing about how Vader
-/// represents unions changes.
-///
-/// @param t  the candidate slot type.
-/// @return   whether it is the nullable-pointer shape.
-is_nullable_pointer :: fn(t: Type) -> bool {
-    if t is UnionType {
-        if t.variants.len() != 2 {
-            return false
-        }
-        has_null := false
-        has_ptr := false
-        for v in t.variants {
-            // `Handle | null` with `Handle :: CPointer` is the same ABI shape as
-            // `CPointer | null`, see through the newtype.
-            bare :: strip_distinct(v)
-            if bare is PrimitiveType {
-                if bare.name == "null" {
-                    has_null = true
-                }
-                if bare.name == "CPointer" {
-                    has_ptr = true
-                }
-            }
-        }
-        return has_null && has_ptr
-    }
-    return false
+    return has_null && has_name
 }
 
 /// True when `t` may be the element of an `@extern` array parameter: a

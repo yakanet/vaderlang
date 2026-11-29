@@ -292,7 +292,7 @@ scan_folder :: fn(dir: string, overlay: Map<string, string>, diags: Diagnostic[]
     if raw.len() == 0 { return null }
     files_here :: source_files_in(dir, raw)
     if files_here.len() == 0 { return null }
-    bucket :: FolderBucket { .name = "", .first_decl_span = empty_span(), .files = [] }
+    bucket :: FolderBucket { .name = "", .files = [] }
     for path in files_here {
         content :: read_with_overlay(overlay, path)
         if content == "" { continue }
@@ -305,7 +305,6 @@ scan_folder :: fn(dir: string, overlay: Map<string, string>, diags: Diagnostic[]
             is ModuleHeader -> {
                 if bucket.name == "" {
                     bucket.name = header.name
-                    bucket.first_decl_span = header.name_span
                 } else {
                     if header.name != bucket.name {
                         diags.push(resolver_error(.MixedModuleNamesInFolder, header.name_span,

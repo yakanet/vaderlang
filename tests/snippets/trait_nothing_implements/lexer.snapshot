@@ -114,7 +114,7 @@
 [25:12-25:13] LParen             "("
 [25:13-25:14] StringBegin        "\""
 [25:14-25:20] StringPart         "total " ="total "
-[25:20-25:22] InterpolationOpen  "${"
+[25:20-25:22] InterpolationOpen  "\${"
 [25:22-25:26] Ident              "tell"
 [25:26-25:27] LParen             "("
 [25:27-25:33] Ident              "nobody"

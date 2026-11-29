@@ -204,7 +204,7 @@
 [42:49-42:50] LBrace             "{"
 [42:51-42:52] StringBegin        "\""
 [42:52-42:57] StringPart         "text " ="text "
-[42:57-42:59] InterpolationOpen  "${"
+[42:57-42:59] InterpolationOpen  "\${"
 [42:59-42:60] Ident              "x"
 [42:60-42:61] InterpolationClose "}"
 [42:61-42:62] StringEnd          "\""

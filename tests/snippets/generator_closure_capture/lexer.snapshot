@@ -98,7 +98,7 @@
 [20:5-20:12 ] Ident              "println"
 [20:12-20:13] LParen             "("
 [20:13-20:14] StringBegin        "\""
-[20:14-20:16] InterpolationOpen  "${"
+[20:14-20:16] InterpolationOpen  "\${"
 [20:16-20:21] Ident              "total"
 [20:21-20:22] InterpolationClose "}"
 [20:22-20:23] StringEnd          "\""

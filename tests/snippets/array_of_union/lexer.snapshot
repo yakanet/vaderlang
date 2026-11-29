@@ -90,7 +90,7 @@
 [14:12-14:13] LParen             "("
 [14:13-14:14] StringBegin        "\""
 [14:14-14:20] StringPart         "len = " ="len = "
-[14:20-14:22] InterpolationOpen  "${"
+[14:20-14:22] InterpolationOpen  "\${"
 [14:22-14:25] Ident              "arr"
 [14:25-14:26] Dot                "."
 [14:26-14:29] Ident              "len"

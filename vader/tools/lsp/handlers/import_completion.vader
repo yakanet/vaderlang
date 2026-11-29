@@ -186,7 +186,7 @@ ranks_first :: fn(a: ImportCandidate, b: ImportCandidate) -> bool {
 // The proposal of `candidate`, with the edit that imports its module.
 candidate_item :: fn(idx: DocIndex, candidate: ImportCandidate) -> JsonValue {
     item :: completion_item(candidate.name, candidate.kind, "import \"${candidate.module}\"")
-    edits: JsonValue[]: [import_edit(idx, candidate.module)]
+    edits: JsonValue[]: [import_edit(idx.program, candidate.module)]
     item.entries["additionalTextEdits"] = JsonArray { .items = edits }
     return ranked(item, .ToImport, "${candidate.score}")
 }
@@ -264,20 +264,13 @@ path_item :: fn(module: string, replaced: SpanRange) -> JsonValue {
     return item
 }
 
-/// The edit that adds `import "module"` to the document: in its head block, before
+/// The `TextEdit` adding `import "module"` to `program`: in its head block, before
 /// the first import whose path sorts after it, else after the last one ; below the
-/// `module` line when the document imports nothing.
-///
-/// @param idx     the document's index.
-/// @param module  the module imported.
-export import_edit :: fn(idx: DocIndex, module: string) -> JsonValue = import_edit_in(idx.program, module)
-
-/// The `TextEdit` adding `import "module"` to `program`, as `import_edit` places
-/// it.
+/// `module` line when the file imports nothing.
 ///
 /// @param program  the file, as parsed.
 /// @param module   the module imported.
-export import_edit_in :: fn(program: AST.Program, module: string) -> JsonValue {
+export import_edit :: fn(program: AST.Program, module: string) -> JsonValue {
     line :: "import \"${module}\"\n"
     run :: import_run(program.decls)
     for d in run {

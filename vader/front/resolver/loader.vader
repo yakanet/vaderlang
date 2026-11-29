@@ -36,21 +36,6 @@ import "vader/support/target"
 import "toolchain/span"
 import "toolchain/stage"
 
-/// Synthetic 1:1 span anchored on a file path. Used by R2001 when the
-/// entry folder lies outside every scoped root: there is no source-
-/// level token to point at, so the span just records the file.
-///
-/// TODO consolidate with `toolchain/lexer/token::empty_file_span(file)` and
-/// `toolchain/span::empty_span()` (no-arg, synthetic file). Same
-/// shape, three callers, no shared definition: Vader's overload
-/// resolution picks the no-arg variant when both are in scope which
-/// blocks naive reuse. Land a single `empty_span(file: string)` in
-/// `toolchain/span` and migrate every caller.
-zero_span :: fn(path: string) = Span {
-    .start = Position { .file = path, .offset = 0, .line = 1, .column = 1 },
-    .end   = Position { .file = path, .offset = 0, .line = 1, .column = 1 },
-}
-
 /// Output of one project load : the entry module's id, the full set
 /// of modules keyed by id, and the shared symbol factory used to
 /// mint every Symbol across modules (so ids stay globally unique).
@@ -89,18 +74,6 @@ export LoadedProject :: struct {
     state:        LoadState | null = null
 }
 
-/// Empty placeholder: used by test fixtures that construct downstream
-/// project contexts without going through `load_project`.
-export empty_loaded_project :: fn() -> LoadedProject {
-    return LoadedProject {
-        .entry        = "",
-        .modules      = Map<string, LoadedModule> {},
-        .factory      = SymbolFactory {},
-        .project_root = null,
-        .diags        = [],
-    }
-}
-
 /// One module after parse + collect (top-level symbols minted but
 /// body-walker / typecheck haven't run yet). `node_id_factory` is
 /// shared with `materialize.vader` so the members it declares in this
@@ -132,10 +105,26 @@ export LoadedModule :: struct {
 
 /// Build the module graph rooted at `entry_path`. Returns the loaded
 /// project ; callers feed it to `resolve_project` / `check_project`.
-/// Reads every module from disk.
 ///
+/// Every module file is read from `overlay` before the disk. The LSP passes its
+/// didOpen/didChange buffers so typed features (hover, diagnostics, ...) reflect
+/// unsaved edits ; the CLI leaves it empty. Module discovery reads it too
+/// (`scan_folder`): an open document joins the module of its folder before it is
+/// ever saved, under the header its buffer declares.
+///
+/// @param entry_path    the entry file's path.
 /// @param project_root  the project the entry belongs to (`search_roots`),
 ///                      null for a file compiled on its own.
+/// @param extra_seeds   modules to load beside what the entry imports, named as
+///                      an import names them ; one no root holds is skipped. The
+///                      LSP's find-usages loads the modules that import the
+///                      entry's this way. A load that names none loads what it
+///                      always did, in the same order.
+/// @param overlay       filesystem path -> current source text ; consulted
+///                      before the disk, to discover modules and to parse them.
+/// @param keep_docs     parse with the vaderdoc of every declaration
+///                      (`parse_source_with_docs`), for a reader of the docs ; a
+///                      build leaves it off and pays nothing for them.
 /// @param under_test    the entry is loaded to run its tests: every other module
 ///                      is loaded without its own, the project's included.
 /// @param only_reached  a dependency keeps the declarations the program reaches
@@ -145,60 +134,11 @@ export LoadedModule :: struct {
 /// @param build         how the build is made, which `VADER_BUILD` holds.
 export load_project :: fn(
     entry_path: string,
-    include_path_flags: string[],
-    project_root: string | null,
-    selection: Selection | null = null,
-    under_test: bool = false,
-    only_reached: bool = false,
-    keep_docs: bool = false,
-    build: Build = .Debug,
-) -> LoadedProject = load_project_with_overlay(
-    entry_path,
-    Map<string, string> {},
-    include_path_flags,
-    project_root,
-    selection,
-    keep_docs = keep_docs,
-    under_test = under_test,
-    only_reached = only_reached,
-    build = build
-)
-
-/// Like `load_project`, but consults an in-memory `overlay` (filesystem path
-/// -> current source text) before the disk for every module file. The LSP
-/// passes its didOpen/didChange buffer so typed features (hover, diagnostics,
-/// ...) reflect unsaved edits instead of the last-saved file ; the CLI calls
-/// `load_project` (empty overlay, disk-only).
-///
-/// Module discovery reads it too (`scan_folder`): an open document joins the
-/// module of its folder before it is ever saved, under the header its buffer
-/// declares.
-///
-/// @param entry_path   the entry file's path.
-/// @param overlay      filesystem path -> current source text ; consulted
-///                     before the disk, to discover modules and to parse them.
-/// @param project_root  the project the entry belongs to (`search_roots`),
-///                      null for a file compiled on its own.
-/// @param extra_seeds  modules to load beside what the entry imports, named as
-///                     an import names them ; one no root holds is skipped. The
-///                     LSP's find-usages loads the modules that import the
-///                     entry's this way. A load that names none loads what it
-///                     always did, in the same order.
-/// @param keep_docs    parse with the vaderdoc of every declaration
-///                     (`parse_source_with_docs`), for a reader of the docs ; a
-///                     build leaves it off and pays nothing for them.
-/// @param under_test   the entry is loaded to run its tests: every other module
-///                     is loaded without its own, the project's included.
-/// @param only_reached a dependency keeps the declarations the program reaches
-///                     by name, and no other (see `load_project`).
-/// @param build        how the build is made, which `VADER_BUILD` holds.
-export load_project_with_overlay :: fn(
-    entry_path: string,
-    overlay: Map<string, string>,
-    include_path_flags: string[],
-    project_root: string | null,
+    include_path_flags: string[] = [],
+    project_root: string | null = null,
     selection: Selection | null = null,
     extra_seeds: string[] = [],
+    overlay: Map<string, string> = Map<string, string> {},
     keep_docs: bool = false,
     under_test: bool = false,
     only_reached: bool = false,
@@ -243,7 +183,7 @@ export load_project_with_overlay :: fn(
             entry_folder :: entry_folder_of(entry)
             // The class is "module not found", but the fix is a line the
             // developer has to write, so the detail says which line and where.
-            loader_diags.push(resolver_error(.ModuleNotFound, zero_span(entry),
+            loader_diags.push(resolver_error(.ModuleNotFound, file_head_span(entry),
                 "no `.vader` file in `${entry_folder.to_native()}` has a `module` declaration ; "
                     + "add one above the imports, e.g. `module \"main\"`"))
             return LoadedProject {
@@ -331,7 +271,7 @@ export load_project_with_overlay :: fn(
 /// which runs over the whole project, nor when the entry is the prelude, which
 /// every other module imports.
 ///
-/// @param project  a project `load_project_with_overlay` returned.
+/// @param project  a project `load_project` returned.
 export reloads_entry :: fn(project: LoadedProject) -> bool {
     ctx :: project.state else return false
     return project.late_fns.is_empty() && ctx.prelude != project.entry
@@ -350,7 +290,7 @@ export reloads_entry :: fn(project: LoadedProject) -> bool {
 /// (a module would join or leave the load), or when the entry has functions a
 /// stage gives a body after the comptime. The caller then loads again.
 ///
-/// @param project  a project `load_project_with_overlay` returned.
+/// @param project  a project `load_project` returned.
 /// @param overlay  filesystem path -> unsaved source text, read before the disk.
 /// @return         whether the entry was read again.
 export reload_entry_module :: fn(project: LoadedProject, overlay: Map<string, string>) -> bool {
@@ -1331,7 +1271,7 @@ merge_collected :: fn(dst: CollectedModule, src: CollectedModule, diags: Diagnos
         if existing.kind != .Fn || sym.kind != .Fn {
             span :: match s :: sym.defined_at {
                 is Span -> s
-                is null -> zero_span("")
+                is null -> file_head_span("")
             }
             duplicate :: resolver_error(
                 .DuplicateNonFnDeclInModule,
@@ -1468,7 +1408,7 @@ test_load_keeps_docs_when_asked :: fn() -> void {
     entry :: "/no/such/vader_doc_project/main.vader"
     overlay :: Map<string, string> {}
     overlay[entry] = "module \"main\"\n\n/// Say one.\nexport one :: fn() -> i32 = 1\n"
-    project :: load_project_with_overlay(entry, overlay, [], null, keep_docs = true)
+    project :: load_project(entry, overlay = overlay, keep_docs = true)
     assert_eq(entry_doc(project), "Say one.")
 }
 

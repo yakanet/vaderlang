@@ -86,7 +86,7 @@
 [16:33-16:34] Assign             "="
 [16:35-16:36] StringBegin        "\""
 [16:36-16:38] StringPart         "w:" ="w:"
-[16:38-16:40] InterpolationOpen  "${"
+[16:38-16:40] InterpolationOpen  "\${"
 [16:40-16:44] KwSelf             "self"
 [16:44-16:45] Dot                "."
 [16:45-16:49] Ident              "base"

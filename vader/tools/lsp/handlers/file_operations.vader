@@ -424,7 +424,7 @@ moved_file :: fn(
         kept.push(d)
     }
     if needs_old && !imports(program, from) {
-        push_edit(edits, path, import_edit_in(Program { ...program, .decls = kept }, from))
+        push_edit(edits, path, import_edit(Program { ...program, .decls = kept }, from))
     }
 }
 
@@ -445,7 +445,7 @@ add_import :: fn(
         )
         return
     }
-    push_edit(edits, path, import_edit_in(program, module))
+    push_edit(edits, path, import_edit(program, module))
 }
 
 // Whether `program` imports `module`, under any form.

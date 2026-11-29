@@ -64,7 +64,7 @@
 [16:5-16:12 ] Ident              "println"
 [16:12-16:13] LParen             "("
 [16:13-16:14] StringBegin        "\""
-[16:14-16:16] InterpolationOpen  "${"
+[16:14-16:16] InterpolationOpen  "\${"
 [16:16-16:20] Ident              "take"
 [16:20-16:21] LParen             "("
 [16:21-16:22] Ident              "f"

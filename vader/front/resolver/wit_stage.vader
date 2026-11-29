@@ -201,7 +201,7 @@ two_folders :: fn(name: string, found: PackageFolder[]) -> Diagnostic {
     } else {
         "`${name}` is in `${first.path}` and in `${second}`"
     }
-    return resolver_error(.WitPackageInTwoRoots, zero_span(second), detail)
+    return resolver_error(.WitPackageInTwoRoots, file_head_span(second), detail)
 }
 
 wit_diagnostic :: fn(error: WitError) -> Diagnostic {

@@ -283,7 +283,7 @@
 [51:5-51:12 ] Ident              "println"
 [51:12-51:13] LParen             "("
 [51:13-51:14] StringBegin        "\""
-[51:14-51:16] InterpolationOpen  "${"
+[51:14-51:16] InterpolationOpen  "\${"
 [51:16-51:23] Ident              "run_all"
 [51:23-51:24] LParen             "("
 [51:24-51:31] Ident              "numbers"
@@ -312,7 +312,7 @@
 [53:5-53:12 ] Ident              "println"
 [53:12-53:13] LParen             "("
 [53:13-53:14] StringBegin        "\""
-[53:14-53:16] InterpolationOpen  "${"
+[53:14-53:16] InterpolationOpen  "\${"
 [53:16-53:21] Ident              "lists"
 [53:21-53:22] LBracket           "["
 [53:22-53:23] IntLit             "0" =0n

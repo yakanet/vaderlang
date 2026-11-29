@@ -182,7 +182,7 @@
 [44:12-44:13] LParen             "("
 [44:13-44:14] StringBegin        "\""
 [44:14-44:26] StringPart         "fingerprint " ="fingerprint "
-[44:26-44:28] InterpolationOpen  "${"
+[44:26-44:28] InterpolationOpen  "\${"
 [44:28-44:42] Ident              "fingerprint_of"
 [44:42-44:43] LParen             "("
 [44:43-44:46] Ident              "Tag"

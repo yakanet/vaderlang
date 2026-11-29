@@ -11,7 +11,6 @@ module "vader/lower"
 import "std/collections"
 import "vader/core/symbol"
 import "vader/core/types"
-import "vader/front/typecheck"
 
 /// Resolve a `std/core` symbol by name from the project's cache.
 /// @param ctx   the fn-body context.
@@ -57,17 +56,4 @@ find_core_trait :: fn(ctx: LowerProjectCtx, name: string) -> Symbol | null {
             return raw
         }
     }
-}
-
-// ---- tests ----------------------------------------------------------------
-
-import "std/testing"
-import "vader/front/comptime"
-import "vader/front/resolver"
-
-@test test_lookup_core_symbol_missing_returns_null :: fn() -> void {
-    typed :: new_typed_project(FreshReads {})
-    project :: new_lower_project_ctx(new_evaluated_project(typed), empty_loaded_project(), typed)
-    // No symbols pre-seeded: every lookup should miss.
-    assert(find_core_trait(project, "Display") is null, "expected miss to return null")
 }

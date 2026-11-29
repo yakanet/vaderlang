@@ -38,28 +38,6 @@ export sanitise_ident :: fn(raw: string) -> string {
     return "${sb}"
 }
 
-/// JSON-style simple escape : wrap `s` in double quotes and escape `"`, `\`,
-/// `\n`, `\t`, `\r`. Walks by codepoint so multi-byte UTF-8 passes through
-/// unchanged (byte-walking would synthesise U+FFFD on continuation bytes).
-/// Used by the lexer dump.
-///
-/// @param s  the raw string to quote.
-/// @return   `s` wrapped in `"..."` with the five C/JSON escapes applied.
-export quote_simple :: fn(s: string) -> string {
-    sb :: StringBuilder {}
-    sb.append_char('"')
-    for c in s {
-        if c == '"' { sb.append("\\\"") }
-        else if c == '\\' { sb.append("\\\\") }
-        else if c == '\n' { sb.append("\\n") }
-        else if c == '\t' { sb.append("\\t") }
-        else if c == '\r' { sb.append("\\r") }
-        else { sb.append_char(c) }
-    }
-    sb.append_char('"')
-    return sb.to_string()
-}
-
 /// True when `display_path` falls within the dump scope `scope`: it equals a
 /// scope entry or is a submodule of one (`M` or `M/...`). The IR dumps
 /// (`dump --stage=...`) render only in-scope modules ; the scope defaults to the

@@ -35,7 +35,7 @@
 [15:5-15:9  ] Ident              "full"
 [15:10-15:12] DeclConst          "::"
 [15:13-15:14] StringBegin        "\""
-[15:14-15:16] InterpolationOpen  "${"
+[15:14-15:16] InterpolationOpen  "\${"
 [15:16-15:24] Ident              "greeting"
 [15:24-15:25] InterpolationClose "}"
 [15:25-15:26] StringPart         "!" ="!"

@@ -54,7 +54,7 @@
 [19:42-19:46] Ident              "text"
 [19:47-19:48] Assign             "="
 [19:49-19:50] StringBegin        "\""
-[19:50-19:52] InterpolationOpen  "${"
+[19:50-19:52] InterpolationOpen  "\${"
 [19:52-19:56] KwSelf             "self"
 [19:56-19:57] Dot                "."
 [19:57-19:62] Ident              "value"

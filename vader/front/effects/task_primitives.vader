@@ -280,7 +280,7 @@ primitive_read :: fn(primitives: string, name: string) -> TaskPrimitive | Malfor
     entry :: "/no/such/vader_task_primitives/main.vader"
     overlay :: Map<string, string> {}
     overlay[entry] = primitives_module(primitives)
-    project :: load_project_with_overlay(entry, overlay, [], null)
+    project :: load_project(entry, overlay = overlay)
     diags: Diagnostic[]: []
     diags.push_all(project.diags)
     result :: check_project_with_bodies(project, diags, false)

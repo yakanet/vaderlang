@@ -54,11 +54,11 @@ export layered_check :: fn(self: ServerState, entry_path: string) -> FileCheck {
     if kept != null && reload_entry_module(kept.project, overlay) {
         return verified(self, entry_path, checked_over(kept))
     }
-    project :: load_project_with_overlay(
+    project :: load_project(
         entry_path,
-        overlay,
         self.include_flags,
         project_of_document(entry_path),
+        overlay = overlay,
         under_test = true,
     )
     if !reloads_entry(project) {
