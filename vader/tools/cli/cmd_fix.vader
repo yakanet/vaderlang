@@ -53,7 +53,7 @@ export cmd_fix :: fn(args: string[]) -> i32 {
     }
     match input {
         is FileInput -> {
-            scope :: input.project_root else string(input.file.parent())
+            scope :: input.project_root else string(input.file.containing_folder())
             return fix_entries([input.file], input.project_root, scope, request)
         }
         is ManifestProject -> {

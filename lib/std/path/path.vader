@@ -115,6 +115,18 @@ filename_on :: fn(s: string, os: Os) -> string {
 ///   "a".to_path().parent()              // ""
 export parent :: fn(self: Path) -> Path = Path(parent_on(string(self), current_os()))
 
+/// The folder holding `self`: its `parent()`, but `.` for a relative path of one
+/// segment, whose parent is the empty path. For a path that must name a folder to
+/// list or resolve.
+/// @param self  the path receiver.
+/// @example
+///   "src/main.vader".to_path().containing_folder()   // "src"
+///   "main.vader".to_path().containing_folder()       // "."
+export containing_folder :: fn(self: Path) -> Path {
+    parent :: self.parent()
+    return if parent == "" { Path(".") } else { parent }
+}
+
 parent_on :: fn(s: string, os: Os) -> string {
     path :: without_trailing_separators(s, os)
     root :: root_length(path, os)
@@ -304,12 +316,16 @@ Path implements Div<string> {
 
 /// True when `self` starts with `prefix` on a segment boundary, so
 /// `/foo/bar` starts with `/foo` but `/foobar` does NOT. Useful for
-/// "is this under that directory" checks.
+/// "is this under that directory" checks. The empty path, which has no
+/// segment, starts every path.
 /// @param self    the path receiver.
 /// @param prefix  the candidate prefix path.
 export starts_with :: fn(self: Path, prefix: Path) -> bool {
     s :: string(self)
     pfx :: string(prefix)
+    if pfx.is_empty() {
+        return true
+    }
     if !s.str_starts_with(pfx) {
         return false
     }
@@ -320,19 +336,22 @@ export starts_with :: fn(self: Path, prefix: Path) -> bool {
     }
     // Boundary check: next char in self must be a separator, or prefix must
     // itself end on one.
-    if !pfx.is_empty() && pfx.byte_at(prefix_len - 1) == '/' {
+    if pfx.byte_at(prefix_len - 1) == '/' {
         return true
     }
     return s.byte_at(prefix_len) == '/'
 }
 
 /// True when `self` ends with `suffix` on a segment boundary. Same
-/// segment-aware rule as `starts_with`.
+/// segment-aware rule as `starts_with`: the empty path ends every path.
 /// @param self    the path receiver.
 /// @param suffix  the candidate suffix path.
 export ends_with :: fn(self: Path, suffix: Path) -> bool {
     s :: string(self)
     sfx :: string(suffix)
+    if sfx.is_empty() {
+        return true
+    }
     if !s.str_ends_with(sfx) {
         return false
     }
@@ -342,7 +361,7 @@ export ends_with :: fn(self: Path, suffix: Path) -> bool {
         return true
     }
     cut :: self_len - suffix_len
-    if !sfx.is_empty() && sfx.byte_at(0) == '/' {
+    if sfx.byte_at(0) == '/' {
         return true
     }
     return s.byte_at(cut - 1) == '/'
@@ -591,6 +610,20 @@ test_to_posix_on_each_os :: fn() -> void {
 test_starts_with_a_prefix_beyond_ascii :: fn() -> void {
     assert("café/x".to_path().starts_with("café".to_path()), "a segment boundary after `é`")
     assert(!"cafés/x".to_path().starts_with("café".to_path()), "no boundary inside a name")
+}
+
+@test
+test_containing_folder_of_a_bare_name_is_the_current_one :: fn() -> void {
+    assert_eq(string("main.vader".to_path().containing_folder()), ".")
+    assert_eq(string("src/main.vader".to_path().containing_folder()), "src")
+}
+
+@test
+test_the_empty_path_starts_and_ends_every_path :: fn() -> void {
+    for p in ["/usr/bin", "C:/dev", "a/b"] {
+        assert(p.to_path().starts_with("".to_path()), "${p} starts with the empty path")
+        assert(p.to_path().ends_with("".to_path()), "${p} ends with the empty path")
+    }
 }
 
 @test

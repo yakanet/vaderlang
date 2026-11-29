@@ -1105,15 +1105,20 @@ fn 22 std_path$starts_with (string,string) -> bool
   local.get 0   ; arg 0
   local.set 2   ; s
   local.get 1   ; arg 1
-  local.set 3   ; pfx
+  local.tee 3   ; pfx
+  call 7   ; std_core$is_empty_1
+  if $L0 void
+    bool.const true
+    return
+  end $L0
   local.get 2   ; s
   local.get 3   ; pfx
   call 40   ; std_string$starts_with
-  if $L0 void
+  if $L1 void
   else
     bool.const false
     return
-  end $L0
+  end $L1
   local.get 2   ; s
   string.byte_len
   local.set 4   ; self_len
@@ -1123,33 +1128,29 @@ fn 22 std_path$starts_with (string,string) -> bool
   local.get 4   ; self_len
   local.get 5   ; prefix_len
   i64.eq
-  if $L1 void
+  if $L2 void
     bool.const true
     return
-  end $L1
-  local.get 3   ; pfx
-  call 7   ; std_core$is_empty_1
-  if $L2 void
-  else
-    local.get 5   ; prefix_len
-    i64.const 1
-    i64.checked_sub
-    local.set 4   ; self_len
-    local.get 3   ; pfx
-    local.get 4   ; self_len
-    string.byte_at
-    i32.const 47
-    i32.eq
-    if $L3 void
-      bool.const true
-      return
-    end $L3
   end $L2
-  local.get 2   ; s
   local.get 5   ; prefix_len
+  i64.const 1
+  i64.checked_sub
+  local.set 4   ; self_len
+  local.get 3   ; pfx
+  local.get 4   ; self_len
   string.byte_at
   i32.const 47
   i32.eq
+  if $L3 void
+  else
+    local.get 2   ; s
+    local.get 5   ; prefix_len
+    string.byte_at
+    i32.const 47
+    i32.eq
+    return
+  end $L3
+  bool.const true
   return
 end
 
@@ -1161,15 +1162,20 @@ fn 23 std_path$ends_with (string,string) -> bool
   local.get 0   ; arg 0
   local.set 2   ; s
   local.get 1   ; arg 1
-  local.set 3   ; sfx
+  local.tee 3   ; sfx
+  call 7   ; std_core$is_empty_1
+  if $L0 void
+    bool.const true
+    return
+  end $L0
   local.get 2   ; s
   local.get 3   ; sfx
   call 39   ; std_string$ends_with
-  if $L0 void
+  if $L1 void
   else
     bool.const false
     return
-  end $L0
+  end $L1
   local.get 2   ; s
   string.byte_len
   local.set 4   ; self_len
@@ -1179,37 +1185,33 @@ fn 23 std_path$ends_with (string,string) -> bool
   local.get 4   ; self_len
   local.get 5   ; suffix_len
   i64.eq
-  if $L1 void
+  if $L2 void
     bool.const true
     return
-  end $L1
+  end $L2
   local.get 4   ; self_len
   local.get 5   ; suffix_len
   i64.checked_sub
   local.set 4   ; self_len
   local.get 3   ; sfx
-  call 7   ; std_core$is_empty_1
-  if $L2 void
-  else
-    local.get 3   ; sfx
-    i64.const 0
-    string.byte_at
-    i32.const 47
-    i32.eq
-    if $L3 void
-      bool.const true
-      return
-    end $L3
-  end $L2
-  local.get 4   ; self_len
-  i64.const 1
-  i64.checked_sub
-  local.set 4   ; self_len
-  local.get 2   ; s
-  local.get 4   ; self_len
+  i64.const 0
   string.byte_at
   i32.const 47
   i32.eq
+  if $L3 void
+  else
+    local.get 4   ; self_len
+    i64.const 1
+    i64.checked_sub
+    local.set 4   ; self_len
+    local.get 2   ; s
+    local.get 4   ; self_len
+    string.byte_at
+    i32.const 47
+    i32.eq
+    return
+  end $L3
+  bool.const true
   return
 end
 

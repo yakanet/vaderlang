@@ -130,6 +130,8 @@ static bool std_string$matches_at(vader_string_t l0, int64_t l1, vader_string_t 
 static bool std_string$starts_with(vader_string_t l0, vader_string_t l1);
 static vader_string_t std_string$to_lower(vader_string_t l0);
 static uint32_t std_string$to_lower_cp(uint32_t l0);
+static vader_string_t std_string$to_upper(vader_string_t l0);
+static uint32_t std_string$to_upper_cp(uint32_t l0);
 static vader_string_t std_string__builder$StringBuilder$std_core$Display$to_string(void* l0);
 static void std_string__builder$append(void* l0, vader_string_t l1);
 static void std_string__builder$append_char(void* l0, uint32_t l1);
@@ -162,6 +164,7 @@ static void std_uri$push_escape(void* l0, uint8_t l1);
 static void std_uri$push_hex_escape(void* l0, uint8_t l1);
 static int64_t std_uri$scheme_length(vader_string_t l0);
 static vader_box_t std_uri$to_path(void* l0);
+static vader_string_t std_uri$with_upper_drive(vader_string_t l0);
 
 typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 typedef vader_box_t (*vader_fn_erased_sig_1_t)(void* env, vader_box_t a0);
@@ -1119,7 +1122,8 @@ static vader_box_t std_uri$file_path(void* l0, uint8_t l1) {
 		if (t2) {
 			t2 = std_uri$has_drive(l5);
 			if (t2) {
-				{ vader_box_t __vret = vader_box_string(3u, l5); vader_gc_top = gc_frame.prev; return __vret; }
+				t0 = std_uri$with_upper_drive(l5);
+				{ vader_box_t __vret = vader_box_string(3u, t0); vader_gc_top = gc_frame.prev; return __vret; }
 			}
 			{ vader_box_t __vret = vader_box_string(3u, l2); vader_gc_top = gc_frame.prev; return __vret; }
 		}
@@ -1418,6 +1422,21 @@ static bool std_uri$has_drive(vader_string_t l0) {
 		return vader_string_byte_at(l0, (size_t) INT64_C(1)) == INT32_C(58);
 	}
 	return false;
+}
+
+static vader_string_t std_uri$with_upper_drive(vader_string_t l0) {
+	vader_string_t l1 = 0;
+	vader_string_t l3 = 0;
+	int64_t l2;
+	vader_string_t t0 = 0;
+	vader_string_t* gc_atom_roots[4] = { &l0, &l1, &l3, &t0 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 0u, NULL, NULL, 0u, NULL, 4u, gc_atom_roots };
+	vader_gc_top = &gc_frame;
+	l1 = std_string$to_upper(vader_string_byte_slice(l0, INT64_C(0), INT64_C(1)));
+	l2 = (int64_t) vader_string_byte_len(l0);
+	l3 = vader_string_byte_slice(l0, INT64_C(1), l2);
+	t0 = concat_2(l1, l3);
+	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 static vader_box_t std_uri$byte_offset_of(vader_string_t l0, uint8_t l1, int64_t l2, int64_t l3) {
@@ -2039,6 +2058,132 @@ static bool std_string$starts_with(vader_string_t l0, vader_string_t l1) {
 	bool t0;
 	t0 = std_string$matches_at(l0, INT64_C(0), l1);
 	return t0;
+}
+
+static vader_string_t std_string$to_upper(vader_string_t l0) {
+	void* l1 = NULL;
+	vader_string_t l2 = 0;
+	int64_t l3, l4, l10, l15;
+	uint8_t l5;
+	uint32_t l6, l9, l12;
+	bool l7, l11, l13;
+	uint32_t l8, l14;
+	void* t0 = NULL;
+	uint32_t t1;
+	int64_t t2;
+	vader_string_t t3 = 0;
+	void** gc_raw_roots[2] = { &l1, &t0 };
+	vader_string_t* gc_atom_roots[3] = { &l0, &l2, &t3 };
+	vader_gc_frame_t gc_frame = {
+		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+	};
+	vader_gc_top = &gc_frame;
+	vader_array_t* _a0_arr = vader_array_new(24u, 0u, 0u, 3u);
+	t0 = (void*) _a0_arr;
+	vader_struct_std_string__builder$StringBuilder_t* _a1_obj = (vader_struct_std_string__builder$StringBuilder_t*) vader_gc_alloc(sizeof(vader_struct_std_string__builder$StringBuilder_t));
+	vader_obj_header_init(_a1_obj, 23u);
+	_a1_obj->f_parts = t0;
+	l1 = (void*) _a1_obj;
+	l2 = l0;
+	l3 = INT64_C(0);
+	for (;;) {
+		l4 = (int64_t) vader_string_byte_len(l2);
+		if ((l3 < l4)) {
+			l5 = vader_string_byte_at(l2, (size_t) l3);
+			if ((l5 < INT32_C(128))) {
+				l3 = vader_chk_add(i64, l3, INT64_C(1));
+				l6 = std_string$to_upper_cp((uint32_t) (int32_t) ((int32_t) (uint32_t) ((uint32_t) (uint8_t) l5)));
+				if ((l6 > INT32_C(55295))) {
+					if ((l6 < INT32_C(57344))) {
+						l7 = true;
+					} else {
+						l7 = (l6 > INT32_C(1114111));
+					}
+					if (l7) {
+						vader_unreachable("value out of range: no Unicode scalar value");
+					}
+				}
+				l8 = ((uint32_t) (uint32_t) l6);
+				std_string__builder$append_char(l1, l8);
+				continue;
+			}
+			std_core$decode_tail(l2, l5, l3, &t1, &t2);
+			l15 = t2;
+			l9 = t1;
+			l10 = l15;
+			l3 = vader_chk_add(i64, l3, l10);
+			if ((l9 > INT32_C(55295))) {
+				if ((l9 < INT32_C(57344))) {
+					l11 = true;
+				} else {
+					l11 = (l9 > INT32_C(1114111));
+				}
+				if (l11) {
+					vader_unreachable("value out of range: no Unicode scalar value");
+				}
+			}
+			l12 = std_string$to_upper_cp((uint32_t) (int32_t) ((int32_t) (uint32_t) ((uint32_t) (uint32_t) l9)));
+			if ((l12 > INT32_C(55295))) {
+				if ((l12 < INT32_C(57344))) {
+					l13 = true;
+				} else {
+					l13 = (l12 > INT32_C(1114111));
+				}
+				if (l13) {
+					vader_unreachable("value out of range: no Unicode scalar value");
+				}
+			}
+			l14 = ((uint32_t) (uint32_t) l12);
+			std_string__builder$append_char(l1, l14);
+			continue;
+		}
+		break;
+	}
+	t3 = std_string__builder$StringBuilder$std_core$Display$to_string(l1);
+	{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
+}
+
+static uint32_t std_string$to_upper_cp(uint32_t l0) {
+	uint32_t l1;
+	bool l2;
+	int32_t t0, t1;
+	if ((l0 >= INT32_C(97))) {
+		l2 = (l0 <= INT32_C(122));
+	} else {
+		l2 = false;
+	}
+	if (l2) {
+		t0 = vader_chk_sub(u8, (((int32_t) (uint32_t) l0) & INT32_C(255)), INT32_C(32));
+		t1 = t0;
+		l1 = (uint32_t) (int32_t) t1;
+		return l1;
+	}
+	if ((l0 >= INT32_C(224))) {
+		l2 = (l0 <= INT32_C(246));
+	} else {
+		l2 = false;
+	}
+	if (l2) {
+		t0 = vader_chk_sub(u8, (((int32_t) (uint32_t) l0) & INT32_C(255)), INT32_C(32));
+		t1 = t0;
+		l1 = (uint32_t) (int32_t) t1;
+	} else {
+		if ((l0 >= INT32_C(248))) {
+			l2 = (l0 <= INT32_C(254));
+		} else {
+			l2 = false;
+		}
+		if (l2) {
+			t0 = vader_chk_sub(u8, (((int32_t) (uint32_t) l0) & INT32_C(255)), INT32_C(32));
+			t1 = t0;
+			l1 = (uint32_t) (int32_t) t1;
+		} else if (l0 == INT32_C(255)) {
+			l1 = (uint32_t) 376;
+		} else {
+			l1 = l0;
+		}
+	}
+	return l1;
 }
 
 static void std_string__builder$append_char(void* l0, uint32_t l1) {

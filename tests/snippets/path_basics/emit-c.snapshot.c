@@ -761,6 +761,10 @@ static bool std_path$starts_with(vader_string_t l0, vader_string_t l1) {
 	bool t0;
 	l2 = l0;
 	l3 = l1;
+	t0 = std_core$is_empty_1(l3);
+	if (t0) {
+		return true;
+	}
 	t0 = std_string$starts_with(l2, l3);
 	if (!(t0)) {
 		return false;
@@ -770,14 +774,11 @@ static bool std_path$starts_with(vader_string_t l0, vader_string_t l1) {
 	if (l4 == l5) {
 		return true;
 	}
-	t0 = std_core$is_empty_1(l3);
-	if (!(t0)) {
-		l4 = vader_chk_sub(i64, l5, INT64_C(1));
-		if (vader_string_byte_at(l3, (size_t) l4) == INT32_C(47)) {
-			return true;
-		}
+	l4 = vader_chk_sub(i64, l5, INT64_C(1));
+	if (!(vader_string_byte_at(l3, (size_t) l4) == INT32_C(47))) {
+		return vader_string_byte_at(l2, (size_t) l5) == INT32_C(47);
 	}
-	return vader_string_byte_at(l2, (size_t) l5) == INT32_C(47);
+	return true;
 }
 
 static bool std_path$ends_with(vader_string_t l0, vader_string_t l1) {
@@ -786,6 +787,10 @@ static bool std_path$ends_with(vader_string_t l0, vader_string_t l1) {
 	bool t0;
 	l2 = l0;
 	l3 = l1;
+	t0 = std_core$is_empty_1(l3);
+	if (t0) {
+		return true;
+	}
 	t0 = std_string$ends_with(l2, l3);
 	if (!(t0)) {
 		return false;
@@ -796,14 +801,11 @@ static bool std_path$ends_with(vader_string_t l0, vader_string_t l1) {
 		return true;
 	}
 	l4 = vader_chk_sub(i64, l4, l5);
-	t0 = std_core$is_empty_1(l3);
-	if (!(t0)) {
-		if (vader_string_byte_at(l3, (size_t) INT64_C(0)) == INT32_C(47)) {
-			return true;
-		}
+	if (!(vader_string_byte_at(l3, (size_t) INT64_C(0)) == INT32_C(47))) {
+		l4 = vader_chk_sub(i64, l4, INT64_C(1));
+		return vader_string_byte_at(l2, (size_t) l4) == INT32_C(47);
 	}
-	l4 = vader_chk_sub(i64, l4, INT64_C(1));
-	return vader_string_byte_at(l2, (size_t) l4) == INT32_C(47);
+	return true;
 }
 
 static vader_string_t std_path$normalize(vader_string_t l0) {

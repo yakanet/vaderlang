@@ -530,7 +530,8 @@ export percent_decode :: fn(text: string) -> string {
 export to_uri :: fn(path: string) -> Uri = path.file_uri(current_os())
 
 /// The file path `uri` names, `/`-separated: `/home/me/notes.txt`; on Windows
-/// a drive path (`c:/dir/x`) or a UNC one (`//server/share/x`).
+/// a drive path, its letter in upper case as the OS writes it (`C:/dir/x`), or a
+/// UNC one (`//server/share/x`).
 ///
 /// @param uri  a `file` URI.
 /// @error      `UriError` when `uri` names no local file: a scheme other than
@@ -604,6 +605,10 @@ rooted :: fn(path: string, os: Os) -> string {
     return path
 }
 
+// `path` with its drive letter in upper case, as the OS writes it: `C:/x`.
+with_upper_drive :: fn(path: string) -> string =
+    path.byte_slice(0, 1).to_upper() + path.byte_slice(1, path.byte_len())
+
 // Whether `path` opens with a drive letter and its colon: `c:`.
 has_drive :: fn(path: string) -> bool =
     path.byte_len() >= 2 && is_letter(path.byte_at(0)) && path.byte_at(1) == ':'
@@ -638,7 +643,7 @@ file_path :: fn(uri: Uri, os: Os) -> string | UriError {
     }
     after_slash :: decoded.byte_slice(1, decoded.byte_len())
     if os == .Windows && decoded.starts_with("/") && after_slash.has_drive() {
-        return after_slash
+        return after_slash.with_upper_drive()
     }
     return decoded
 }
@@ -798,10 +803,15 @@ path_of :: fn(text: string, os: Os) -> string {
 test_file_path_of_a_uri :: fn() -> void {
     assert_eq(path_of("file:///home/me/my%20notes.txt", .Linux), "/home/me/my notes.txt")
     assert_eq(path_of("file://localhost/etc/hosts", .Linux), "/etc/hosts")
-    assert_eq(path_of("file:///c%3A/dev/x.vader", .Windows), "c:/dev/x.vader")
-    assert_eq(path_of("file:///c:/dev/x.vader", .Windows), "c:/dev/x.vader")
+    assert_eq(path_of("file:///c%3A/dev/x.vader", .Windows), "C:/dev/x.vader")
+    assert_eq(path_of("file:///c:/dev/x.vader", .Windows), "C:/dev/x.vader")
     assert_eq(path_of("file://server/share/x", .Windows), "//server/share/x")
     assert_eq(path_of("file://localhost", .Windows), "/")
+}
+
+@test
+test_a_drive_path_comes_back_from_its_uri_as_it_went :: fn() -> void {
+    assert_eq(path_of("${file_uri("C:/dev/x.vader", .Windows)}", .Windows), "C:/dev/x.vader")
 }
 
 @test

@@ -98,10 +98,7 @@ export test_entries :: fn(target: Path, files: Path[], filters: TestFilter[]) ->
 pick_module_representatives :: fn(files: Path[], filters: TestFilter[]) -> TestEntry[] {
     by_dir :: Map<string, Path[]> {}
     for f in files {
-        // `parent()` yields "" for a bare filename, which the grouping keys as ".".
-        parent_dir :: string(f.parent())
-        d :: if parent_dir == "" { "." } else { parent_dir }
-        by_dir.get_or_put_with(d, () -> []).push(f)
+        by_dir.get_or_put_with(string(f.containing_folder()), () -> []).push(f)
     }
     out: TestEntry[]: []
     for [d, group] in by_dir {
