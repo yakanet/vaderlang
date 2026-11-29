@@ -89,14 +89,14 @@ export prepare_evaluated_project_with :: fn(
     Prof.prof_end(.Typecheck)
     comptime_diags: Diagnostic[]: []
     Prof.prof_begin(.Comptime)
-    // The tree-walk `evaluate_project` always runs : it does the `@comptime`
-    // dependency ordering (source of the C4009 cycle diagnostic), folds
-    // tree-walkable `@comptime` decls, and force-loads std/core. Only the
-    // VM-backed baking is gated on front-end errors: it emits the WHOLE project
-    // to bytecode and runs it, which ICEs on the unresolved / malformed IR of a
-    // front-end-errored program (a single prelude `@comptime` like std/core's
-    // parse-float table would otherwise ICE every errored user compile). A
-    // program with front-end errors never reaches codegen, so nothing to bake.
+    // The tree-walk `evaluate_project` always runs : it finds the `@comptime`
+    // cycles (C4009), folds tree-walkable `@comptime` decls, and force-loads
+    // std/core. Only the VM-backed baking is gated on front-end errors: it emits
+    // the WHOLE project to bytecode and runs it, which ICEs on the unresolved /
+    // malformed IR of a front-end-errored program (a single prelude `@comptime`
+    // like std/core's parse-float table would otherwise ICE every errored user
+    // compile). A program with front-end errors never reaches codegen, so
+    // nothing to bake.
     evaluated :: evaluate_checked(loaded, checked, comptime_diags)
     Prof.prof_end(.Comptime)
     // The values of the project are baked here, whether or not anything reads

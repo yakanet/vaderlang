@@ -1,7 +1,7 @@
 // vader/front/comptime/check: comptime orchestrator entry point.
 //
-// Drives the tree-walk evaluator over every module's `@comptime const` decls in
-// topological order, then over every other constant, accumulating values into
+// Drives the tree-walk evaluator over every module's `@comptime const` decls,
+// then over every other constant, accumulating values into
 // `EvaluatedProgram.comptime_decls` keyed by Symbol id. The second walk reaches
 // the whole project, so a constant reading another module's constant, or naming
 // a variant, folds too.
@@ -79,10 +79,10 @@ evaluate_module_decls :: fn(
     module_id: string, constants: ProjectConstants, diags: Diagnostic[],
 ) -> void {
     typed :: program.typed
-    order :: sort_comptime_decls(decls, typed)
-    for diagnostic in order.cycle_diags { diags.push(diagnostic) }
     context :: module_context(program, constants)
-    for decl in order.order {
+    // Source order: a constant evaluates the ones it reads on demand, and a cycle
+    // is found there (`evaluate_declared`).
+    for decl in decls.filter_is<AST.ConstDecl>().filter((d) -> AST.is_comptime_const(d)) {
         symbol :: symbol_declared_at(typed.resolved, decl.name_span)
         // On a cycle another `@comptime` constant met, which reported it.
         if symbol != null && symbol.id in constants.cycles {

@@ -14,8 +14,7 @@ ComptimeContext :: struct {
     /// `resolved.symbols`) plus the decl type tables.
     typed:    TypedProgram
     /// `Symbol.id -> ComptimeValue` for already-evaluated `@comptime` decls in the
-    /// current module ; built up as `evaluate_module_decls` walks the topo-sorted
-    /// order.
+    /// current module ; built up as `evaluate_module_decls` walks them.
     bindings: Map<i32, ComptimeValue>
     /// Current evaluator nesting depth. Bounds the tree-walk recursion so a
     /// cyclic / non-terminating comptime expression reports C4001 instead of
