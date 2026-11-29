@@ -11,6 +11,7 @@
 module "vader/pipeline/check"
 
 import "std/collections"
+import "std/env"
 import "std/iter"
 import "toolchain/diagnostics"
 import "vader/front/comptime"
@@ -44,11 +45,21 @@ export check_project :: fn(
     dump_types: bool,
     scope: CheckScope = CheckScope {},
 ) -> CheckedProject {
-    result :: check_project_with_bodies(project, diags, dump_types)
+    result :: typed_project(project, diags, dump_types)
     if !project.late_fns.is_empty() {
         provide_late_bodies(project, result, diags)
     }
     return checked_over(project, result, Fx.summarise_effects(project, result), diags, scope)
+}
+
+// `project` typed in one stage, or one module at a time when `VADER_CHECK_BY_MODULE`
+// is set and no function waits for the comptime to get its body: the typing a
+// cache of typed modules does, which the whole suite checks under that variable.
+typed_project :: fn(project: LoadedProject, diags: Diagnostic[], dump_types: bool) -> CheckResult {
+    if get_env("VADER_CHECK_BY_MODULE") != null && project.late_fns.is_empty() {
+        return check_project_by_module(project, diags, dump_types)
+    }
+    return check_project_with_bodies(project, diags, dump_types)
 }
 
 // Run the checks of a build that `scope` keeps over a typed project and its

@@ -54,17 +54,42 @@ export check_project_stage :: fn(
     dump_types: bool,
     stage: Set<string> | null,
     base: StageBase,
+) -> CheckResult = check_seeded_stage(project, project_seed(project), diags, dump_types, stage, base)
+
+// What every stage of a project reads of the project as a whole, built once.
+ProjectSeed :: struct {
+    /// The core symbols every per-module resolve gets, so the body walker fires
+    /// R2006 on an unresolved name instead of deferring to the typecheck.
+    core_seed: Map<string, Symbol>
+    mod_index: Map<string, LoadedModule>
+}
+
+// The seed of `project`'s stages.
+project_seed :: fn(project: LoadedProject) -> ProjectSeed =
+    ProjectSeed { .core_seed = build_core_seed(project), .mod_index = module_index_by_name(project) }
+
+// `check_project_stage` over the seed of the project, which its stages share.
+check_seeded_stage :: fn(
+    project: LoadedProject,
+    seed: ProjectSeed,
+    diags: Diagnostic[],
+    dump_types: bool,
+    stage: Set<string> | null,
+    base: StageBase,
 ) -> CheckResult {
-    // Build the core_symbols seed once: every per-module resolve gets the same map so
-    // the body-walker can fire R2006 unconditionally on unresolved idents instead of
-    // deferring to typecheck.
-    core_seed :: build_core_seed(project)
-    mod_index :: module_index_by_name(project)
     // First, fill every impl with the members its trait implies, so the resolver
     // walks their bodies with `self` / `other` / ... properly bound. It reports into
     // `project.diags`.
-    materialize_impl_members(project, mod_index, core_seed, stage)
-    return check_project_modules(project, diags, dump_types, core_seed, mod_index, stage, base)
+    materialize_impl_members(project, seed.mod_index, seed.core_seed, stage)
+    return check_project_modules(
+        project,
+        diags,
+        dump_types,
+        seed.core_seed,
+        seed.mod_index,
+        stage,
+        base,
+    )
 }
 
 // The modules of `stage` in the order they are typed: the entry first, then the
@@ -276,7 +301,7 @@ check_project_modules :: fn(
     // deferred: only fully-concrete receivers are checked.)
     check_impl_coherence(project, per_module, diags, base.modules)
     // No two functions in a module may share name + signature (a redefinition).
-    check_fn_redefinitions(project, per_module, diags)
+    check_fn_redefinitions(project, per_module, visible, diags)
     // Direction A : register each `generator`'s synthetic `<fn>$State implements
     // Iterator<U>` in the shared impl tables, before the full body walks: a chained
     // combinator's receiver is the prior combinator's concrete `$genstate_<fn>`
@@ -360,6 +385,28 @@ stage_tables :: fn(
     .type_param_bound_traits = typed.type_param_bound_traits,
     .struct_bounds = typed.struct_bounds,
     .generator_states = typed.generator_states,
+}
+
+// Give `typed` the tables of `base`, the inverse of `stage_tables`: each module
+// of a project typed one module at a time takes the tables of the whole project,
+// as the modules of one stage share theirs.
+share_stage_tables :: fn(typed: TypedProgram, base: StageBase, imports_to: Map<i32, Symbol>) -> void {
+    typed.impl_tables = base.impl_tables
+    typed.resolved.alias_types = base.alias_types
+    typed.resolved.alias_params = base.alias_params
+    typed.import_targets = base.import_targets
+    typed.resolved.imports_to = imports_to
+    typed.struct_decls = base.struct_decls
+    typed.struct_fields = base.struct_fields
+    typed.struct_spreads = base.struct_spreads
+    typed.type_param_symbols = base.type_param_symbols
+    typed.shared_guards = base.guards
+    typed.trait_decls = base.trait_decls
+    typed.trait_decl_owners = base.trait_decl_owners
+    typed.fn_decls = base.fn_decls
+    typed.type_param_bound_traits = base.type_param_bound_traits
+    typed.struct_bounds = base.struct_bounds
+    typed.generator_states = base.generator_states
 }
 
 // Register every module's type aliases, in the order of `per_module` (the entry's

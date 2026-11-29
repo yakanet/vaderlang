@@ -804,6 +804,76 @@ detect_import_cycles :: fn(
     }
 }
 
+/// The modules each module of `project` reads, by id: those its imports name,
+/// the prelude, and every module the load added that no import reaches from the
+/// entry (the baked build constants, what a seed or a stage loaded), which any
+/// module may read without naming it. A module's typing reads its dependencies
+/// alone: the impls it may use are declared in the module of their type or of
+/// their trait, both among them.
+///
+/// @param project  a loaded project.
+/// @return         by module id, the ids of its dependencies, itself left out.
+export module_dependencies :: fn(project: LoadedProject) -> Map<string, string[]> {
+    imported :: Map<string, string[]> {}
+    for [id, lm] in project.modules {
+        targets: string[]: []
+        for edge in lm.collected.import_paths {
+            target :: imported_module(project, edge.path) else continue
+            if target != id && target in project.modules && !targets.contains(target) {
+                targets.push(target)
+            }
+        }
+        imported[id] = targets
+    }
+    reached :: reached_from(project.entry, imported)
+    implicit: string[]: []
+    prelude :: prelude_of(project)
+    for [id, _] in project.modules {
+        if !(id in reached) || id == prelude {
+            implicit.push(id)
+        }
+    }
+    out :: Map<string, string[]> {}
+    for [id, targets] in imported {
+        all :: targets.clone()
+        for other in implicit {
+            if other != id && !all.contains(other) {
+                all.push(other)
+            }
+        }
+        out[id] = all
+    }
+    return out
+}
+
+// The id of the prelude's module, "" in a load with no standard library.
+prelude_of :: fn(project: LoadedProject) -> string {
+    state :: project.state else return ""
+    return state.prelude else ""
+}
+
+// The id of the module the import `path` names, as the load resolved it.
+imported_module :: fn(project: LoadedProject, path: string) -> string | null {
+    state :: project.state else return null
+    found :: state.index[path] else return null
+    return found.folder
+}
+
+// The modules `edges` reaches from `start`, `start` included.
+reached_from :: fn(start: string, edges: Map<string, string[]>) -> Set<string> {
+    seen :: Set<string> {}
+    pending: string[]: [start]
+    for !pending.is_empty() {
+        id :: pending.remove_last() else break
+        if id in seen {
+            continue
+        }
+        seen.add(id)
+        pending.push_all(edges[id] else [])
+    }
+    return seen
+}
+
 walk_import_cycle :: fn(
     id: string, modules: Map<string, LoadedModule>,
     index: Map<string, DiscoveredModule>,

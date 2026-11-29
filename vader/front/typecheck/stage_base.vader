@@ -9,7 +9,9 @@
 //
 // The tables every module of a stage shares are extended for the next stage,
 // never written: a stage starts from a `clone` of each, so the stage below keeps
-// typing as if the one above did not exist.
+// typing as if the one above did not exist. What a stage added is its
+// contribution (`contribution_of`): the base of a module typed alone is the
+// contributions of its dependencies, added up (`module_stages.vader`).
 
 module "vader/front/typecheck"
 
@@ -89,8 +91,177 @@ clone_trait_args :: fn(
     return out
 }
 
+// ---- contributions --------------------------------------------------------
+
+/// What a stage added to `before`, its base, to make `after`.
+///
+/// @param after   the base a stage over it takes (`CheckResult.stage`).
+/// @param before  the base it was typed over.
+export contribution_of :: fn(after: StageBase, before: StageBase) -> StageBase = StageBase {
+    .modules = added(after.modules, before.modules),
+    .impl_tables = impl_tables_added(after.impl_tables, before.impl_tables),
+    .alias_types = added(after.alias_types, before.alias_types),
+    .alias_params = added(after.alias_params, before.alias_params),
+    .import_targets = import_targets_added(after.import_targets, before.import_targets),
+    .struct_decls = added(after.struct_decls, before.struct_decls),
+    .struct_fields = added(after.struct_fields, before.struct_fields),
+    .struct_spreads = added(after.struct_spreads, before.struct_spreads),
+    .type_param_symbols = added(after.type_param_symbols, before.type_param_symbols),
+    .guards = guards_added(after.guards, before.guards),
+    .trait_decls = added(after.trait_decls, before.trait_decls),
+    .trait_decl_owners = added(after.trait_decl_owners, before.trait_decl_owners),
+    .fn_decls = added(after.fn_decls, before.fn_decls),
+    .type_param_bound_traits = added(after.type_param_bound_traits, before.type_param_bound_traits),
+    .struct_bounds = added(after.struct_bounds, before.struct_bounds),
+    .generator_states = added(after.generator_states, before.generator_states),
+}
+
+/// Add the contribution `c` to `base`, which then holds what it held and what the
+/// stage of `c` added, each list its elements after those it had.
+///
+/// @param base  the base being composed.
+/// @param c     a contribution (`contribution_of`).
+export add_contribution :: fn(base: StageBase, c: StageBase) -> void {
+    merge(base.modules, c.modules)
+    add_impl_tables(base.impl_tables, c.impl_tables)
+    merge(base.alias_types, c.alias_types)
+    merge(base.alias_params, c.alias_params)
+    merge(base.import_targets.symbol_targets, c.import_targets.symbol_targets)
+    merge(base.import_targets.namespace_targets, c.import_targets.namespace_targets)
+    merge(base.struct_decls, c.struct_decls)
+    merge(base.struct_fields, c.struct_fields)
+    merge(base.struct_spreads, c.struct_spreads)
+    merge(base.type_param_symbols, c.type_param_symbols)
+    merge(base.guards.owners, c.guards.owners)
+    merge(base.guards.returns.contracts, c.guards.returns.contracts)
+    merge(base.guards.ensures.contracts, c.guards.ensures.contracts)
+    merge(base.trait_decls, c.trait_decls)
+    merge(base.trait_decl_owners, c.trait_decl_owners)
+    merge(base.fn_decls, c.fn_decls)
+    merge(base.type_param_bound_traits, c.type_param_bound_traits)
+    merge(base.struct_bounds, c.struct_bounds)
+    merge(base.generator_states, c.generator_states)
+}
+
+// What a stage added to the import table `before` to make `after`.
+import_targets_added :: fn(
+    after: ImportTargetTable, before: ImportTargetTable,
+) -> ImportTargetTable = ImportTargetTable {
+    .symbol_targets = added(after.symbol_targets, before.symbol_targets),
+    .namespace_targets = added(after.namespace_targets, before.namespace_targets),
+}
+
+// What a stage added to the contract tables `before` to make `after`.
+guards_added :: fn(after: SharedGuards, before: SharedGuards) -> SharedGuards = SharedGuards {
+    .owners = added(after.owners, before.owners),
+    .returns = ContractTable { .contracts = added(after.returns.contracts, before.returns.contracts) },
+    .ensures = ContractTable { .contracts = added(after.ensures.contracts, before.ensures.contracts) },
+}
+
+// What a stage added to the impl tables `before` to make `after`.
+impl_tables_added :: fn(after: ImplTables, before: ImplTables) -> ImplTables {
+    trait_args :: Map<string, Map<string, Type[][]>> {}
+    for [key, by_trait] in after.struct_trait_args {
+        grown :: appended(by_trait, before.struct_trait_args[key] else Map<string, Type[][]> {})
+        if !grown.is_empty() {
+            trait_args[key] = grown
+        }
+    }
+    bases :: Set<string> {}
+    for b in after.instance_impl_bases {
+        if !(b in before.instance_impl_bases) {
+            bases.add(b)
+        }
+    }
+    return ImplTables {
+        .impl_methods = appended(after.impl_methods, before.impl_methods),
+        .impl_method_traits = appended(after.impl_method_traits, before.impl_method_traits),
+        .struct_implemented_traits =
+            appended(after.struct_implemented_traits, before.struct_implemented_traits),
+        .struct_traits_by_sym = appended(after.struct_traits_by_sym, before.struct_traits_by_sym),
+        .struct_trait_args = trait_args,
+        .impl_bounds = appended(after.impl_bounds, before.impl_bounds),
+        .instance_impl_bases = bases,
+        .has_structural_target = after.has_structural_target,
+        .iter_element_types = added(after.iter_element_types, before.iter_element_types),
+        .index_target_types = added(after.index_target_types, before.index_target_types),
+        .index_key_types = added(after.index_key_types, before.index_key_types),
+        .index_set_key_types = added(after.index_set_key_types, before.index_set_key_types),
+        .index_set_value_types = added(after.index_set_value_types, before.index_set_value_types),
+        .default_returns = added(after.default_returns, before.default_returns),
+    }
+}
+
+// Add the impl tables `c` added to `into`.
+add_impl_tables :: fn(into: ImplTables, c: ImplTables) -> void {
+    append_lists(into.impl_methods, c.impl_methods)
+    append_lists(into.impl_method_traits, c.impl_method_traits)
+    append_lists(into.struct_implemented_traits, c.struct_implemented_traits)
+    append_lists(into.struct_traits_by_sym, c.struct_traits_by_sym)
+    for [key, by_trait] in c.struct_trait_args {
+        held :: into.struct_trait_args[key] else Map<string, Type[][]> {}
+        append_lists(held, by_trait)
+        into.struct_trait_args[key] = held
+    }
+    append_lists(into.impl_bounds, c.impl_bounds)
+    for b in c.instance_impl_bases {
+        into.instance_impl_bases.add(b)
+    }
+    into.has_structural_target = into.has_structural_target || c.has_structural_target
+    merge(into.iter_element_types, c.iter_element_types)
+    merge(into.index_target_types, c.index_target_types)
+    merge(into.index_key_types, c.index_key_types)
+    merge(into.index_set_key_types, c.index_set_key_types)
+    merge(into.index_set_value_types, c.index_set_value_types)
+    merge(into.default_returns, c.default_returns)
+}
+
+// The entries of `after` whose key `before` lacks.
+added :: fn<K: Hash & Equals, V>(after: Map<K, V>, before: Map<K, V>) -> Map<K, V> {
+    out :: Map<K, V> {}
+    for [key, value] in after {
+        if !(key in before) {
+            out[key] = value
+        }
+    }
+    return out
+}
+
+// The elements each list of `after` holds past those its list in `before` holds.
+appended :: fn<K: Hash & Equals, V>(after: Map<K, V[]>, before: Map<K, V[]>) -> Map<K, V[]> {
+    out :: Map<K, V[]> {}
+    for [key, list] in after {
+        had :: (before[key] else []).len()
+        if list.len() > had {
+            out[key] = list[had..<list.len()].clone()
+        }
+    }
+    return out
+}
+
+// Put every entry of `from` in `into`.
+merge :: fn<K: Hash & Equals, V>(into: Map<K, V>, from: Map<K, V>) -> void {
+    for [key, value] in from {
+        into[key] = value
+    }
+}
+
+// Append each list of `from` to the list of its key in `into`. A list `into`
+// lacks is copied: `into` never holds a list of `from`, which another base reads.
+append_lists :: fn<K: Hash & Equals, V>(into: Map<K, V[]>, from: Map<K, V[]>) -> void {
+    for [key, list] in from {
+        held :: into[key]
+        if held == null {
+            into[key] = list.clone()
+        } else {
+            held.push_all(list)
+        }
+    }
+}
+
 // ---- tests ----------------------------------------------------------------
 
+import "std/string"
 import "std/testing"
 
 @test
@@ -104,4 +275,26 @@ test_clone_impl_tables_keeps_the_stage_below_apart :: fn() -> void {
     assert_eq((below.struct_implemented_traits["Point"] else []).len(), 1)
     assert_eq(below.struct_implemented_traits.len(), 1)
     assert_eq((above.struct_implemented_traits["Point"] else []).len(), 2)
+}
+
+// The traits `base` records for the type `key`, space-separated.
+traits_of :: fn(base: StageBase, key: string) -> string =
+    (base.impl_tables.struct_implemented_traits[key] else []).join(" ")
+
+@test
+test_a_contribution_added_to_its_base_gives_the_stage_back :: fn() -> void {
+    below :: StageBase {}
+    below.impl_tables.struct_implemented_traits["Point"] = ["Display"]
+    above :: StageBase { ...below, .impl_tables = clone_impl_tables(below.impl_tables) }
+    (above.impl_tables.struct_implemented_traits["Point"] else []).push("Equals")
+    above.impl_tables.struct_implemented_traits["Line"] = ["Display"]
+    contribution :: contribution_of(above, below)
+    assert_eq(traits_of(contribution, "Point"), "Equals")
+    composed :: StageBase {}
+    add_contribution(composed, contribution_of(below, StageBase {}))
+    add_contribution(composed, contribution)
+    assert_eq(traits_of(composed, "Point"), "Display Equals")
+    assert_eq(traits_of(composed, "Line"), "Display")
+    // Composing never writes a list of a contribution, which other bases read.
+    assert_eq((below.impl_tables.struct_implemented_traits["Point"] else []).len(), 1)
 }

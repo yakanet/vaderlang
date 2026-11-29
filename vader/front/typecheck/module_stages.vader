@@ -1,0 +1,114 @@
+// vader/front/typecheck/module_stages: a project typed one module at a time.
+//
+// A module's typing reads its dependencies alone (`module_dependencies`): the
+// impls it may use are declared in the module of their type or of their trait,
+// both among them. So each strongly connected group of modules (one module but
+// around the prelude) is a stage of its own, typed over the base its
+// dependencies make, and what the stage adds to that base is the group's
+// contribution. The base of a group is the contributions of the groups below it,
+// those of its dependencies alone, composed in the order they were typed: a
+// change to a module leaves the contributions of the modules it does not reach
+// valid, which is what a cache of typed modules keeps.
+//
+// The tables of a base only grow from one stage to the next: a contribution is
+// the keys a stage added and, for a table of lists, the elements it appended to
+// each list (`contribution_of`, `stage_base.vader`).
+
+module "vader/front/typecheck"
+
+import "std/collections"
+import "toolchain/diagnostics"
+import "vader/front/resolver"
+import "vader/support/fixpoint"
+
+/// Type `project` one group of modules at a time, each over the contributions of
+/// its dependencies, the entry's last.
+///
+/// @param project     the loaded project ; no function of it waits for the
+///                    comptime to get its body.
+/// @param diags       receives the diagnostics of every stage.
+/// @param dump_types  fill the dump-only tables (`dump --stage=typed-ast`).
+/// @return            the result of the entry's stage, as `check_project_with_bodies`
+///                    gives it.
+export check_project_by_module :: fn(
+    project: LoadedProject, diags: Diagnostic[], dump_types: bool,
+) -> CheckResult {
+    ids: string[]: []
+    position :: Map<string, i32> {}
+    for [id, _] in project.modules {
+        position[id] = i32(ids.len())
+        ids.push(id)
+    }
+    dependencies :: module_dependencies(project)
+    successors: i32[][]: []
+    for id in ids {
+        reads: i32[]: []
+        named :: dependencies[id] else []
+        for d in named {
+            reads.push(position[d] else continue)
+        }
+        successors.push(reads)
+    }
+    groups :: components_bottom_up(Graph { .successors = successors })
+    group_of :: [0] * ids.len()
+    for g in 0..<groups.len() {
+        for node in groups[g] {
+            group_of[node] = i32(g)
+        }
+    }
+    seed :: project_seed(project)
+    contributions: StageBase[]: []
+    entry_result: CheckResult | null = null
+    for g in 0..<groups.len() {
+        below :: groups_below(groups[g], successors, group_of)
+        base :: StageBase {}
+        for h in 0..<g {
+            if i32(h) in below {
+                add_contribution(base, contributions[h])
+            }
+        }
+        stage :: Set<string> {}
+        for node in groups[g] {
+            stage.add(ids[node])
+        }
+        checked :: check_seeded_stage(project, seed, diags, dump_types, stage, base)
+        contributions.push(contribution_of(checked.stage, base))
+        if project.entry in stage {
+            entry_result = checked
+        }
+    }
+    result :: entry_result else return check_project_with_bodies(project, diags, dump_types)
+    whole :: StageBase {}
+    for c in contributions {
+        add_contribution(whole, c)
+    }
+    // What a module was typed against stays its dependencies'; what reads the
+    // program whole after the typing (the lowering, which dispatches a trait
+    // call to every impl of the program) finds every impl from any module.
+    imports_to :: resolver_imports(whole.import_targets)
+    for [_, typed] in result.all_modules {
+        share_stage_tables(typed, whole, imports_to)
+    }
+    return CheckResult { ...result, .stage = whole }
+}
+
+// The groups the modules `members` reach through their dependencies, their own
+// left out.
+groups_below :: fn(members: i32[], successors: i32[][], group_of: i32[]) -> Set<i32> {
+    own :: group_of[members[0]]
+    out :: Set<i32> {}
+    seen :: Set<i32> {}
+    pending: i32[]: members.clone()
+    for !pending.is_empty() {
+        node :: pending.remove_last() else break
+        if node in seen {
+            continue
+        }
+        seen.add(node)
+        if group_of[node] != own {
+            out.add(group_of[node])
+        }
+        pending.push_all(successors[node])
+    }
+    return out
+}

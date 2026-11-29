@@ -197,10 +197,11 @@ conflict_detail :: fn(decl: AST.ImplDecl, for_ty: Type) -> string {
 check_fn_redefinitions :: fn(
     project: LoadedProject,
     per_module: Map<string, TypedProgram>,
+    visible: Map<string, TypedProgram>,
     diags: Diagnostic[],
 ) -> void {
     for [id, _] in project.modules {
-        check_module_fn_redefinitions(id, project, per_module, diags)
+        check_module_fn_redefinitions(id, project, per_module, visible, diags)
     }
 }
 
@@ -208,6 +209,7 @@ check_module_fn_redefinitions :: fn(
     id: string,
     project: LoadedProject,
     per_module: Map<string, TypedProgram>,
+    visible: Map<string, TypedProgram>,
     diags: Diagnostic[],
 ) -> void {
     tp :: per_module[id] else return
@@ -225,7 +227,7 @@ check_module_fn_redefinitions :: fn(
     // The module's EXPLICITLY-imported free fns: a module fn with the SAME name
     // AND signature as one of them would otherwise silently shadow it
     // (resolver-modules-3, CASE C).
-    imported :: imported_fn_sigs(loaded, tp, per_module)
+    imported :: imported_fn_sigs(loaded, tp, visible)
     imported_names :: Set<string> {}
     for sig in imported {
         imported_names.add(sig.local)
@@ -293,7 +295,7 @@ ImportedFnSig :: struct {
 imported_fn_sigs :: fn(
     loaded: LoadedModule,
     tp: TypedProgram,
-    per_module: Map<string, TypedProgram>,
+    visible: Map<string, TypedProgram>,
 ) -> ImportedFnSig[] {
     out: ImportedFnSig[]: []
     targets :: tp.import_targets
@@ -306,7 +308,7 @@ imported_fn_sigs :: fn(
         }
         // namespace import, not a free-fn binding
         st :: targets.symbol_targets[sym_id] else continue
-        owner :: per_module[st.module_id] else continue
+        owner :: visible[st.module_id] else continue
         ty :: owner.decl_types[st.symbol.id]
         if ty is FnType {
             out.push(ImportedFnSig {
