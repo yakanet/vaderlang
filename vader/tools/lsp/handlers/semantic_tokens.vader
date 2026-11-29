@@ -448,6 +448,17 @@ test_literals_emit_no_token :: fn() -> void {
     assert(toks.len() > 0, "the token pass still produces tokens")
 }
 
+// An expression inside `${}` is painted like any other: `x` at column 34 is the
+// parameter, `len` at column 36 the function the call names.
+@test
+test_interpolated_expression_is_painted :: fn() -> void {
+    toks :: build_sorted_for_test("f :: fn(x: string) -> string = \"\${x.len()}\"\n", "file:///t.vader")
+    parameter :: toks.find(t -> t.line == 0 && t.column == 34)
+    assert(parameter != null && parameter.token_type == .Parameter, "`x` is a parameter")
+    callee :: toks.find(t -> t.line == 0 && t.column == 36)
+    assert(callee != null && callee.token_type == .Function, "`len` is a function")
+}
+
 // Doc-comment tags carry source columns, not within-comment byte offsets : an
 // indented `/// @param x` (a trait-method doc) places `@param` at the comment's
 // column + `/// ` (4 + 4 = 8) and `x` at 15.

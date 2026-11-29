@@ -5,9 +5,10 @@
 // literals, comments, and operators ; this module fills in the last gap:
 // identifiers. Two phases :
 //
-//   1. Positional walk : attribute a role by AST position (callee of
-//      CallExpr -> Function, TypeExpr slot -> Type, decl name -> matching
-//      kind, ...). Catches declaration sites + structural roles.
+//   1. Positional walk : `AST.inspect` reaches every node, and a parent gives
+//      the expressions it holds their role (callee of a CallExpr -> Function,
+//      a type slot -> Type, decl name -> matching kind, ...). Catches
+//      declaration sites + structural roles.
 //   2. Resolver refinement : run `vader/front/resolver/body` to map every
 //      IdentExpr to its bound Symbol, then override Phase-1 tokens
 //      whose span matches a resolved ident with the symbol's actual
@@ -17,6 +18,7 @@
 module "vader/tools/lsp/handlers"
 
 import "std/collections"
+import "std/iter"
 AST :: import "toolchain/ast"
 import "vader/front/resolver"
 import "vader/core/symbol"
@@ -25,37 +27,37 @@ import "vader/tools/lsp/analysis"
 import "vader/tools/lsp/protocol"
 import "toolchain/span"
 
-// The canonical primitives paint as `Type`, minus `null` (a keyword, coloured
-// elsewhere) plus `type` (the metatype). Derives from `vader/core/types` so a new
-// primitive is picked up automatically.
-/// Primitive type names recognised by the lexer / typechecker but not as
-/// individual keywords. When an `IdentExpr` carries one of these names in
-/// expression position (`i32(x)` cast, `i32.MAX` field access, ...) we
-/// paint it `Type` instead of the positional `Variable` default. Order
-/// doesn't matter: keep alphabetised for human scanning.
+/// Whether `name` is a primitive type: an `IdentExpr` carrying one in expression
+/// position (`i32(x)` cast, `i32.MAX` field access, ...) paints as `Type` instead
+/// of the positional `Variable` default. The scalars of `vader/core/types`, minus
+/// `null` (a keyword, coloured elsewhere), plus `type` (the metatype).
 is_primitive_type_name :: fn(name: string) -> bool =
     (is_scalar_type_name(name) && name != "null") || name == "type"
 
 /// Walk every AST node of the document `idx` holds, pushing a `RawToken` for
-/// each identifier. The walk runs in two phases: the AST walker tags every
-/// ident by position, then the resolver-refinement pass overrides
+/// each identifier. The walk runs in two phases: `AST.inspect` and the `Painter`
+/// tag every ident by position, then the resolver-refinement pass overrides
 /// tokens whose ident resolves to a Symbol with a kind that Phase 1
 /// couldn't infer (most notably Param vs Local).
 collect_ast_idents :: fn(idx: DocIndex, out: RawToken[]) -> void {
     program :: idx.program
-    // Soft keyword : `module "..."` on the first non-trivial line is
-    // not a `Kw*` token at the lexer level (it stays an Ident). Surface
-    // the keyword colour here, anchored at the start of the parsed
-    // `AST.ModuleDecl`.
-    match md :: program.module {
-        is null           -> {}
-        is AST.ModuleDecl -> {
-            walk_decorators(md.decorators, out)
-            push_name_token(out, md.span.start, 0, "module", .Keyword)
+    painter :: Painter { .out = out }
+    visit :: (n: AST.Node) -> paint(painter, n)
+    md :: program.module
+    if md != null {
+        paint_decorators(painter, md.decorators)
+        for deco in md.decorators {
+            for a in deco.args {
+                AST.inspect(a.value, visit)
+            }
         }
+        // Soft keyword : `module "..."` on the first non-trivial line is not a
+        // `Kw*` token at the lexer level (it stays an Ident). Surface the keyword
+        // colour here, anchored at the start of the parsed `AST.ModuleDecl`.
+        push_name_token(out, md.span.start, 0, "module", .Keyword)
     }
     for d in program.decls {
-        walk_decl(d, out)
+        AST.inspect(d, visit)
     }
     refine_via_resolver(idx, out)
 }
@@ -164,463 +166,316 @@ push_name_token :: fn(out: RawToken[], start: Position, prefix: i32, name: strin
     })
 }
 
-// Optional-arm helpers. Vader's `match` over a union doesn't auto-cover all
-// variants of an inner union (e.g. `match x : Expr | null { is Expr -> ... }`
-// doesn't fire: `is Expr` isn't a one-arm match on the underlying ~30
-// variants). We funnel `TypeExpr | null` / `Expr | null` / `Pattern | null`
-// through these helpers so each call site stays a single line and the null
-// narrowing happens once.
+// ---- positional walk ------------------------------------------------------
 
-walk_opt_type :: fn(t: AST.Expr | null, out: RawToken[]) -> void {
-    if t !is null {
-        walk_type_expr(t, out)
+// What an expression stands for in the slot its parent holds it in: what the
+// parent knows and the expression alone does not.
+Role :: enum {
+    // A value: an identifier paints as a variable.
+    Value,
+    // A type: its topmost identifier names a type.
+    Type,
+    // The callee of a call: its name paints as a function.
+    Callee,
+    // Painted by someone else: a decorator's qualifier, which the decorator
+    // token covers, and a `@comptime` argument, which its helper paints.
+    Hidden,
+}
+
+// The walk's state: the tokens pushed so far, and the role a parent gave each
+// expression it holds, keyed by the expression's span. `inspect`
+// visits a parent before its children, so the role is set when the child comes.
+Painter :: struct {
+    out:   RawToken[]
+    roles: Map<Span, Role> = Map<Span, Role> {}
+}
+
+hold :: fn(p: Painter, e: AST.Expr | null, role: Role) -> void {
+    if e != null {
+        p.roles[e.span] = role
     }
 }
 
-walk_opt_expr :: fn(e: AST.Expr | null, out: RawToken[]) -> void {
-    if e !is null {
-        walk_expr(e, out)
+hold_all :: fn(p: Painter, es: AST.Expr[], role: Role) -> void {
+    for e in es {
+        hold(p, e, role)
     }
 }
 
-walk_opt_pattern :: fn(p: AST.Pattern | null, out: RawToken[]) -> void {
-    if p !is null {
-        walk_pattern(p, out)
+role_of :: fn(p: Painter, e: AST.Expr) -> Role = p.roles[e.span] else .Value
+
+paint :: fn(p: Painter, n: AST.Node) -> AST.Walk {
+    match n {
+        is AST.Expr    -> { return paint_expr(p, n) }
+        is AST.Decl    -> { return paint_decl(p, n) }
+        is AST.Stmt    -> { paint_stmt(p, n) }
+        is AST.Pattern -> { paint_pattern(p, n) }
     }
+    return .Descend
 }
 
-// ---- decl walkers ---------------------------------------------------------
+// ---- declarations ---------------------------------------------------------
 
-walk_decl :: fn(d: AST.Decl, out: RawToken[]) -> void {
+paint_decl :: fn(p: Painter, d: AST.Decl) -> AST.Walk {
     match d {
-        is AST.ImportDecl    -> { walk_import_decl(d, out) }
-        is AST.FnDecl        -> { walk_fn_decl(d, out) }
-        is AST.StructDecl    -> { walk_struct_decl(d, out) }
-        is AST.EnumDecl      -> { walk_enum_decl(d, out) }
-        is AST.TraitDecl     -> { walk_trait_decl(d, out) }
-        is AST.ImplDecl      -> { walk_impl_decl(d, out) }
-        is AST.TypeAliasDecl -> { walk_type_alias(d, out) }
+        is AST.ImportDecl    -> { paint_import(p, d) }
+        is AST.FnDecl        -> { paint_fn(p, d) }
+        is AST.StructDecl    -> { paint_struct(p, d) }
+        is AST.EnumDecl      -> { paint_enum(p, d) }
+        is AST.TraitDecl     -> {
+            paint_decorators(p, d.decorators)
+            push_span(p.out, d.name_span, .Type)
+            paint_type_params(p, d.type_params)
+            hold(p, d.requires, .Type)
+        }
+        is AST.ImplDecl      -> {
+            paint_decorators(p, d.decorators)
+            paint_type_params(p, d.type_params)
+            hold(p, d.for_type, .Type)
+            hold(p, d.implemented, .Type)
+        }
+        is AST.TypeAliasDecl -> {
+            paint_decorators(p, d.decorators)
+            push_span(p.out, d.name_span, .Type)
+            paint_type_params(p, d.type_params)
+            hold(p, d.aliased, .Type)
+        }
         is AST.ConstDecl     -> {
             // The hidden constant of a decorator's `@comptime` argument: its
             // helper paints what was written.
-            if !d.comptime_synthetic {
-                walk_const_decl(d, out)
+            if d.comptime_synthetic {
+                return .Skip
             }
+            paint_decorators(p, d.decorators)
+            push_span(p.out, d.name_span, .Variable)
+            hold(p, d.ty, .Type)
         }
-        is AST.AssertDecl    -> {
-            walk_decorators(d.decorators, out)
-            walk_expr(d.condition, out)
-        }
+        is AST.AssertDecl    -> { paint_decorators(p, d.decorators) }
     }
+    return .Descend
 }
 
-walk_decorators :: fn(ds: AST.Decorator[], out: RawToken[]) -> void {
+paint_decorators :: fn(p: Painter, ds: AST.Decorator[]) -> void {
     for deco in ds {
         // `deco.span` covers `@name(args)` whole ; tag only `@name` (or
-        // `@Alias.name`) so the argument tokens (walked below) don't sit inside a
-        // Decorator token.
-        push_span(out, Span { .start = deco.span.start, .end = deco.name_span.end }, .Decorator)
+        // `@Alias.name`) so the argument tokens don't sit inside a Decorator token.
+        push_span(p.out, Span { .start = deco.span.start, .end = deco.name_span.end }, .Decorator)
+        hold(p, deco.qualifier, .Hidden)
         for a in deco.args {
-            // A `@comptime` argument is painted by its helper, a declaration of
-            // its own.
             if a.comptime_body != null {
-                continue
-            }
-            walk_expr(a.value, out)
-        }
-    }
-}
-
-walk_type_params :: fn(ps: AST.TypeParam[], out: RawToken[]) -> void {
-    for p in ps {
-        push_span(out, p.span, .Type)
-        walk_opt_type(p.bound, out)
-    }
-}
-
-walk_import_decl :: fn(d: AST.ImportDecl, out: RawToken[]) -> void {
-    walk_decorators(d.decorators, out)
-    match dest :: d.binding {
-        is AST.NamedNamespaceImport -> {}
-        is AST.WildcardImport       -> {}
-        is AST.DestructureImport    -> {
-            for n in dest.names {
-                // A modifier names an export of the module, dropped from the
-                // wildcard or rebound under its alias. Whether it is a fn or a
-                // type is not known here: default to Variable.
-                push_span(out, n.span, .Variable)
+                hold(p, a.value, .Hidden)
             }
         }
     }
 }
 
-walk_fn_decl :: fn(d: AST.FnDecl, out: RawToken[]) -> void {
-    walk_decorators(d.decorators, out)
-    push_span(out, d.name_span, .Function)
-    walk_type_params(d.type_params, out)
-    for p in d.params { walk_fn_param(p, out) }
-    walk_opt_type(d.return_type, out)
-    walk_opt_block(d.body, out)
-}
-
-walk_opt_block :: fn(b: AST.BlockExpr | null, out: RawToken[]) -> void {
-    if b !is null {
-        walk_block(b, out)
+paint_type_params :: fn(p: Painter, ps: AST.TypeParam[]) -> void {
+    for tp in ps {
+        push_span(p.out, tp.span, .Type)
+        hold(p, tp.bound, .Type)
+        hold(p, tp.default, .Type)
     }
 }
 
-walk_fn_param :: fn(p: AST.FnParam, out: RawToken[]) -> void {
-    walk_decorators(p.decorators, out)
-    push_span(out, p.name_span, .Parameter)
-    walk_opt_type(p.ty, out)
-    walk_opt_expr(p.default_value, out)
+paint_import :: fn(p: Painter, d: AST.ImportDecl) -> void {
+    paint_decorators(p, d.decorators)
+    if d.binding is AST.DestructureImport {
+        for name in d.binding.names {
+            // A modifier names an export of the module, dropped from the
+            // wildcard or rebound under its alias. Whether it is a fn or a type
+            // is not known here: default to Variable.
+            push_span(p.out, name.span, .Variable)
+        }
+    }
 }
 
-walk_struct_decl :: fn(d: AST.StructDecl, out: RawToken[]) -> void {
-    walk_decorators(d.decorators, out)
-    push_span(out, d.name_span, .Type)
-    walk_type_params(d.type_params, out)
-    for f in d.fields { walk_struct_field(f, out) }
+paint_fn :: fn(p: Painter, d: AST.FnDecl) -> void {
+    paint_decorators(p, d.decorators)
+    push_span(p.out, d.name_span, .Function)
+    paint_type_params(p, d.type_params)
+    paint_params(p, d.params)
+    hold(p, d.return_type, .Type)
+}
+
+paint_params :: fn(p: Painter, params: AST.FnParam[]) -> void {
+    for param in params {
+        paint_decorators(p, param.decorators)
+        push_span(p.out, param.name_span, .Parameter)
+        hold(p, param.ty, .Type)
+    }
+}
+
+paint_struct :: fn(p: Painter, d: AST.StructDecl) -> void {
+    paint_decorators(p, d.decorators)
+    push_span(p.out, d.name_span, .Type)
+    paint_type_params(p, d.type_params)
+    for f in d.fields {
+        paint_decorators(p, f.decorators)
+        // `f.span` runs through the type annotation (`x: i32`) ; tag only the
+        // field name so the type token doesn't overlap it.
+        push_name_token(p.out, f.span.start, 0, f.name, .Property)
+        hold(p, f.ty, .Type)
+    }
     for spread in d.spreads {
-        walk_type_expr(spread.base, out)
-    }
-    for a in d.decorator_args else [] {
-        walk_expr(a.value, out)
+        hold(p, spread.base, .Type)
     }
 }
 
-walk_struct_field :: fn(f: AST.StructField, out: RawToken[]) -> void {
-    walk_decorators(f.decorators, out)
-    // `f.span` runs through the type annotation (`x: i32`) ; tag only the
-    // field name so the type token below doesn't overlap it.
-    push_name_token(out, f.span.start, 0, f.name, .Property)
-    walk_type_expr(f.ty, out)
-    walk_opt_expr(f.default, out)
-}
-
-walk_enum_decl :: fn(d: AST.EnumDecl, out: RawToken[]) -> void {
-    walk_decorators(d.decorators, out)
-    push_span(out, d.name_span, .Type)
-    for h in d.header { walk_type_expr(h, out) }
+paint_enum :: fn(p: Painter, d: AST.EnumDecl) -> void {
+    paint_decorators(p, d.decorators)
+    push_span(p.out, d.name_span, .Type)
+    hold_all(p, d.header, .Type)
     for v in d.variants {
-        walk_decorators(v.decorators, out)
-        push_span(out, v.span, .EnumMember)
-        if v.data !is null {
-            walk_struct_lit_items(v.data, out)
-        }
+        paint_decorators(p, v.decorators)
+        push_span(p.out, v.span, .EnumMember)
+        paint_field_names(p, v.data else [])
     }
 }
 
-walk_trait_decl :: fn(d: AST.TraitDecl, out: RawToken[]) -> void {
-    walk_decorators(d.decorators, out)
-    push_span(out, d.name_span, .Type)
-    walk_type_params(d.type_params, out)
-    walk_opt_type(d.requires, out)
-    for m in d.members { walk_fn_decl(m, out) }
-}
-
-walk_impl_decl :: fn(d: AST.ImplDecl, out: RawToken[]) -> void {
-    walk_decorators(d.decorators, out)
-    walk_type_params(d.type_params, out)
-    walk_type_expr(d.for_type, out)
-    walk_type_expr(d.implemented, out)
-    for m in d.members { walk_fn_decl(m, out) }
-}
-
-walk_type_alias :: fn(d: AST.TypeAliasDecl, out: RawToken[]) -> void {
-    walk_decorators(d.decorators, out)
-    push_span(out, d.name_span, .Type)
-    walk_type_params(d.type_params, out)
-    walk_type_expr(d.aliased, out)
-}
-
-walk_const_decl :: fn(d: AST.ConstDecl, out: RawToken[]) -> void {
-    walk_decorators(d.decorators, out)
-    push_span(out, d.name_span, .Variable)
-    walk_opt_type(d.ty, out)
-    walk_expr(d.value, out)
-}
-
-// ---- stmt walkers ---------------------------------------------------------
-
-walk_stmt :: fn(s: AST.Stmt, out: RawToken[]) -> void {
-    match s {
-        is AST.LetStmt               -> { walk_let(s, out) }
-        is AST.AssignStmt            -> {
-            walk_expr(s.target, out)
-            walk_expr(s.value, out)
-        }
-        is AST.DestructureAssignStmt -> {
-            for place in AST.assign_places(s) {
-                walk_expr(place, out)
-            }
-            walk_expr(s.value, out)
-        }
-        is AST.ExprStmt              -> { walk_expr(s.expr, out) }
-        is AST.ReturnStmt            -> { walk_opt_expr(s.value, out) }
-        is AST.YieldStmt             -> { walk_expr(s.value, out) }
-        is AST.ForStmt               -> { walk_for(s, out) }
-        is AST.BreakStmt             -> {}
-        is AST.ContinueStmt          -> {}
-        is AST.DeferStmt             -> { walk_defer(s, out) }
+paint_field_names :: fn(p: Painter, items: AST.StructLitItem[]) -> void {
+    for field in items.filter_is<AST.StructLitField>() {
+        push_span(p.out, field.name_span, .Property)
     }
 }
 
-walk_let :: fn(s: AST.LetStmt, out: RawToken[]) -> void {
-    walk_binding(s.binding, out)
-    walk_opt_type(s.ty, out)
-    walk_expr(s.value, out)
-}
+// ---- statements and patterns ----------------------------------------------
 
-walk_binding :: fn(b: AST.LetBinding, out: RawToken[]) -> void {
-    match b {
-        is AST.SimpleBinding -> { push_span(out, b.name_span, .Variable) }
-        is AST.TupleBinding -> { for e in b.elements { walk_binding(e, out) } }
-        is AST.WildcardBinding -> {}
-        is AST.RestBinding -> { push_span(out, b.span, .Variable) }
-    }
-}
-
-walk_for :: fn(s: AST.ForStmt, out: RawToken[]) -> void {
-    match w :: s.form {
-        is AST.InfiniteFor -> {}
-        is AST.WhileFor    -> { walk_expr(w.cond, out) }
-        is AST.InFor       -> {
-            match nv :: w.loop_var {
-                is AST.NamedVar       -> { push_span(out, nv.span, .Variable) }
-                is AST.DestructureVar -> { walk_binding(nv.pattern, out) }
+paint_stmt :: fn(p: Painter, s: AST.Stmt) -> void {
+    if s is AST.LetStmt {
+        paint_binding(p, s.binding)
+        hold(p, s.ty, .Type)
+    } else if s is AST.ForStmt {
+        form :: s.form
+        if form is AST.InFor {
+            match var :: form.loop_var {
+                is AST.NamedVar       -> { push_span(p.out, var.span, .Variable) }
+                is AST.DestructureVar -> { paint_binding(p, var.pattern) }
                 is AST.DiscardVar     -> {}
             }
-            walk_expr(w.iter, out)
         }
     }
-    walk_block(s.body, out)
 }
 
-walk_defer :: fn(s: AST.DeferStmt, out: RawToken[]) -> void {
-    match x :: s.body {
-        is AST.DeferStmtBody  -> { walk_stmt(x.stmt, out) }
-        is AST.DeferBlockBody -> { walk_block(x.block, out) }
+paint_binding :: fn(p: Painter, b: AST.LetBinding) -> void {
+    match b {
+        is AST.SimpleBinding   -> { push_span(p.out, b.name_span, .Variable) }
+        is AST.TupleBinding    -> { for e in b.elements { paint_binding(p, e) } }
+        is AST.WildcardBinding -> {}
+        is AST.RestBinding     -> { push_span(p.out, b.span, .Variable) }
     }
 }
 
-walk_block :: fn(b: AST.BlockExpr, out: RawToken[]) -> void {
-    for s in b.stmts { walk_stmt(s, out) }
-    walk_opt_expr(b.trailing, out)
+paint_pattern :: fn(p: Painter, pattern: AST.Pattern) -> void {
+    match pattern {
+        is AST.IsPattern          -> { hold(p, pattern.ty, .Type) }
+        is AST.StructPattern      -> {
+            for f in pattern.fields {
+                push_span(p.out, f.name_span, .Variable)
+            }
+        }
+        is AST.EnumVariantPattern -> { push_span(p.out, pattern.span, .EnumMember) }
+        _                         -> {}
+    }
 }
 
-// ---- expr walkers ---------------------------------------------------------
+// ---- expressions ----------------------------------------------------------
 
-// Expressions in value position. `IdentExpr` defaults to Variable here ;
-// the `CallExpr` walker upgrades its callee ident to Function.
-walk_expr :: fn(e: AST.Expr, out: RawToken[]) -> void {
+paint_expr :: fn(p: Painter, e: AST.Expr) -> AST.Walk {
+    match role_of(p, e) {
+        .Hidden -> { return .Skip }
+        .Type   -> { paint_type(p, e) }
+        .Callee -> { paint_callee(p, e) }
+        .Value  -> { paint_value(p, e) }
+    }
+    return .Descend
+}
+
+// An expression in a type slot. The forms only a type takes (`Box<T>`, `fn(A) -> B`,
+// `T[]`) paint alike in either slot, so `paint_value` holds them; a form a type
+// does not take (a literal, a range) is painted as a value too.
+paint_type :: fn(p: Painter, e: AST.Expr) -> void {
     match e {
-        is AST.FallbackExpr -> {
-            walk_expr(e.left, out)
+        is AST.IdentExpr       -> { push_span(p.out, e.span, .Type) }
+        is AST.CallExpr        -> {
+            // `Map<K, V>` in type position parses as a call: the callee is a
+            // type, the arguments are types.
+            hold(p, e.callee, .Type)
+            for a in e.args {
+                hold(p, a.value, .Type)
+            }
+        }
+        // `pkg.Type`: the receiver is a module namespace, the field a type.
+        is AST.FieldExpr       -> { push_span(p.out, e.field_span, .Type) }
+        is AST.BinaryExpr      -> {
+            hold(p, e.left, .Type)
+            hold(p, e.right, .Type)
+        }
+        _                      -> { paint_value(p, e) }
+    }
+}
+
+// The callee of a call. A primitive's name is a cast (`i32(x)`), a type.
+paint_callee :: fn(p: Painter, e: AST.Expr) -> void {
+    match e {
+        is AST.IdentExpr -> { push_span(p.out, e.span, name_kind(e.name, .Function)) }
+        is AST.FieldExpr -> { push_span(p.out, e.field_span, .Function) }
+        _                -> { paint_value(p, e) }
+    }
+}
+
+// `.Type` for a primitive's name, `otherwise` for any other.
+name_kind :: fn(name: string, otherwise: TokenType) -> TokenType {
+    if name.is_primitive_type_name() {
+        return .Type
+    }
+    return otherwise
+}
+
+paint_value :: fn(p: Painter, e: AST.Expr) -> void {
+    match e {
+        // A primitive in value position (`i32.MAX`) is a type.
+        is AST.IdentExpr         -> { push_span(p.out, e.span, name_kind(e.name, .Variable)) }
+        is AST.CallExpr          -> {
+            hold(p, e.callee, .Callee)
+            hold_all(p, e.type_args, .Type)
+        }
+        // Field READ. `Mode.Fast` and `Ns.CONST` are FieldExprs too: telling
+        // them apart needs the target's resolved type, which this walk doesn't
+        // have. Clients colour property and enum member from the same family.
+        is AST.FieldExpr         -> { push_span(p.out, e.field_span, .Property) }
+        is AST.FallbackExpr      -> {
             for c in e.clauses {
-                if c.test != null {
-                    walk_type_expr(c.test, out)
-                }
-                inner :: AST.fallback_body_expr(c.body)
-                if inner != null {
-                    walk_expr(inner, out)
-                }
+                hold(p, c.test, .Type)
             }
         }
-        is AST.IdentExpr -> {
-            // Primitives in value position (the receiver of a TypeMeta
-            // method call, e.g. `i32.MAX`) paint as Type instead of the
-            // catch-all Variable.
-            if e.name.is_primitive_type_name() {
-                push_span(out, e.span, .Type)
-            } else {
-                push_span(out, e.span, .Variable)
+        is AST.MatchExpr         -> {
+            if e.binding != null {
+                paint_binding(p, e.binding)
             }
         }
-        is AST.CallExpr  -> { walk_call(e, out) }
-        is AST.FieldExpr -> {
-            walk_expr(e.target, out)
-            // Field READ. `Mode.Fast` and `Ns.CONST` are also FieldExprs and land
-            // here rather than on `EnumMember` / a const: telling them apart needs
-            // the target's resolved type, which this walker doesn't have. Clients
-            // colour property and enum-member from the same family (LSP4IJ maps them
-            // to `INSTANCE_FIELD` / `STATIC_FIELD`), so the two are visually alike.
-            push_span(out, e.field_span, .Property)
+        is AST.LambdaExpr        -> {
+            paint_params(p, e.params)
+            hold(p, e.return_type, .Type)
         }
-        is AST.IndexExpr -> {
-            walk_expr(e.target, out)
-            walk_expr(e.index, out)
+        is AST.StructLitExpr     -> {
+            hold(p, e.type_name, .Type)
+            paint_field_names(p, e.items)
         }
-        is AST.UnaryExpr  -> { walk_expr(e.operand, out) }
-        is AST.BinaryExpr -> {
-            walk_expr(e.left, out)
-            walk_expr(e.right, out)
+        is AST.CastExpr          -> { hold(p, e.target, .Type) }
+        is AST.GenericInstExpr   -> {
+            hold(p, e.callee, .Type)
+            hold_all(p, e.type_args, .Type)
         }
-        is AST.IfExpr        -> { walk_if(e, out) }
-        is AST.MatchExpr     -> { walk_match(e, out) }
-        is AST.BlockExpr     -> { walk_block(e, out) }
-        is AST.LambdaExpr    -> { walk_lambda(e, out) }
-        is AST.StructLitExpr -> { walk_struct_lit(e, out) }
-        is AST.SeqLitExpr    -> { for it in e.elements { walk_expr(it, out) } }
-        is AST.RangeExpr     -> {
-            walk_expr(e.lower, out)
-            walk_expr(e.upper, out)
-        }
-        is AST.CastExpr  -> {
-            walk_expr(e.value, out)
-            walk_type_expr(e.target, out)
-        }
-        is AST.GenericInstExpr -> {
-            walk_type_expr(e.callee, out)
-            for a in e.type_args { walk_type_expr(a, out) }
-        }
+        // `@name` paints as a decorator, as `@test` and `@extern` do.
         is AST.IntrinsicCallExpr -> {
-            // Tag `@name` as Decorator so intrinsics colour like decorators
-            // (`@test`, `@extern`) rather than falling through uncoloured.
-            push_name_token(out, e.span.start, 1, AST.intrinsic_name(e.intrinsic), .Decorator)
-            for a in e.args { walk_expr(a, out) }
+            push_name_token(p.out, e.span.start, 1, AST.intrinsic_name(e.intrinsic), .Decorator)
         }
-        is AST.DotVariantExpr -> { push_span(out, e.span, .EnumMember) }
-        is AST.FnTypeExpr     -> {
-            for p in e.params { walk_type_expr(p, out) }
-            walk_opt_type(e.return_type, out)
+        is AST.DotVariantExpr    -> { push_span(p.out, e.span, .EnumMember) }
+        is AST.FnTypeExpr        -> {
+            hold_all(p, e.params, .Type)
+            hold(p, e.return_type, .Type)
         }
-        is AST.ArrayTypeExpr   -> { walk_type_expr(e.element, out) }
-        // Literals carry no identifiers worth tagging.
-        is AST.IntLitExpr   -> {}
-        is AST.FloatLitExpr -> {}
-        is AST.BoolLitExpr  -> {}
-        is AST.NullLitExpr  -> {}
-        is AST.CharLitExpr  -> {}
-        is AST.StringLitExpr -> {}
-    }
-}
-
-walk_call :: fn(c: AST.CallExpr, out: RawToken[]) -> void {
-    // Upgrade the callee's bare-ident position to Function, unless the
-    // ident names a primitive type, in which case the call is a cast
-    // (`i32(x)`, `i64(n)`) and the callee is a type.
-    match callee :: c.callee {
-        is AST.IdentExpr -> {
-            if callee.name.is_primitive_type_name() {
-                push_span(out, callee.span, .Type)
-            } else {
-                push_span(out, callee.span, .Function)
-            }
-        }
-        is AST.FieldExpr -> {
-            walk_expr(callee.target, out)
-            push_span(out, callee.field_span, .Function)
-        }
-        _                -> { walk_expr(c.callee, out) }
-    }
-    for t in c.type_args { walk_type_expr(t, out) }
-    for a in c.args { walk_expr(a.value, out) }
-}
-
-walk_if :: fn(e: AST.IfExpr, out: RawToken[]) -> void {
-    walk_expr(e.cond, out)
-    walk_block(e.then_block, out)
-    match x :: e.else_branch {
-        is null            -> {}
-        is AST.IfElseIf    -> { walk_if(x.branch, out) }
-        is AST.IfElseBlock -> { walk_block(x.block, out) }
-    }
-}
-
-walk_match :: fn(e: AST.MatchExpr, out: RawToken[]) -> void {
-    if e.binding != null {
-        walk_binding(e.binding, out)
-    }
-    walk_expr(e.scrutinee, out)
-    for arm in e.arms {
-        walk_pattern(arm.pattern, out)
-        walk_opt_expr(arm.guard, out)
-        walk_expr(arm.body, out)
-    }
-}
-
-walk_pattern :: fn(p: AST.Pattern, out: RawToken[]) -> void {
-    match p {
-        is AST.IsPattern -> {
-            walk_type_expr(p.ty, out)
-            walk_opt_pattern(p.inner, out)
-        }
-        is AST.StructPattern -> {
-            for f in p.fields {
-                push_span(out, f.name_span, .Variable)
-                match lit :: f.value {
-                    is AST.PatternBinding -> {}
-                    is AST.PatternLiteral -> { walk_expr(lit.value, out) }
-                }
-            }
-        }
-        is AST.WildcardPattern    -> {}
-        is AST.EnumVariantPattern -> { push_span(out, p.span, .EnumMember) }
-        is AST.LiteralPattern     -> { walk_expr(p.value, out) }
-        is AST.RangePattern       -> {
-            walk_expr(p.lower, out)
-            walk_expr(p.upper, out)
-        }
-        is AST.OrPattern -> { for alt in p.patterns { walk_pattern(alt, out) } }
-    }
-}
-
-walk_lambda :: fn(l: AST.LambdaExpr, out: RawToken[]) -> void {
-    for p in l.params { walk_fn_param(p, out) }
-    walk_opt_type(l.return_type, out)
-    walk_block(l.body, out)
-}
-
-walk_struct_lit :: fn(s: AST.StructLitExpr, out: RawToken[]) -> void {
-    walk_type_expr(s.type_name, out)
-    walk_struct_lit_items(s.items, out)
-}
-
-walk_struct_lit_items :: fn(items: AST.StructLitItem[], out: RawToken[]) -> void {
-    for it in items {
-        if it is AST.StructLitField {
-            push_span(out, it.name_span, .Property)
-            walk_expr(it.value, out)
-        } else {
-            walk_expr(it.expr, out)
-        }
-    }
-}
-
-// Expressions in TYPE position : the topmost identifier names a type, not a
-// value. Generic argument lists recurse through `walk_type_expr` so nested
-// `Map<string, List<i32>>` paints each layer with Type colour.
-walk_type_expr :: fn(e: AST.Expr, out: RawToken[]) -> void {
-    match e {
-        is AST.IdentExpr       -> { push_span(out, e.span, .Type) }
-        is AST.GenericInstExpr -> {
-            walk_type_expr(e.callee, out)
-            for a in e.type_args { walk_type_expr(a, out) }
-        }
-        is AST.CallExpr -> {
-            // `Map<K, V>` in type position parses as a call ; the callee is
-            // a type, the args are types.
-            walk_type_expr(e.callee, out)
-            for a in e.args { walk_type_expr(a.value, out) }
-        }
-        is AST.FieldExpr -> {
-            // `pkg.Type`: walk receiver in value position (it's a module
-            // namespace) and the field as Type.
-            walk_expr(e.target, out)
-            push_span(out, e.field_span, .Type)
-        }
-        is AST.BinaryExpr -> {
-            walk_type_expr(e.left, out)
-            walk_type_expr(e.right, out)
-        }
-        is AST.FnTypeExpr -> {
-            for p in e.params { walk_type_expr(p, out) }
-            walk_opt_type(e.return_type, out)
-        }
-        is AST.ArrayTypeExpr   -> { walk_type_expr(e.element, out) }
-        // Anything else, literal in a type position (`null`, `0..<N` etc.),
-        // defer to the value walker so spans still get classified.
-        _ -> { walk_expr(e, out) }
+        is AST.ArrayTypeExpr     -> { hold(p, e.element, .Type) }
+        _                        -> {}
     }
 }
