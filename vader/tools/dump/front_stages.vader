@@ -47,12 +47,18 @@ parser_stage :: fn(input: DumpInput) -> StageOutput {
     return with_diags("${dump_program(parsed.program)}\n", parsed.errors)
 }
 
-// The symbols of each module in scope, then the diagnostics of the loader and
-// of the resolver.
+// The symbols of each module in scope, as the check resolved them, then the
+// diagnostics.
 resolver_stage :: fn(input: DumpInput) -> StageOutput {
-    project :: input.loaded_project()
-    resolved :: resolve_loaded_project(project, dump_scope(input.modules, project))
-    return with_diags("${dump_project(resolved)}\n", project.diags + resolver_diags(resolved))
+    fc :: input.checked(false)
+    scope :: entry_scope(input, fc)
+    modules: ResolvedModule[]: []
+    for [_, typed] in fc.result.all_modules {
+        if module_in_scope(typed.resolved.display_path, scope) {
+            modules.push(typed.resolved)
+        }
+    }
+    return with_diags("${dump_project(ResolvedProject { .modules = modules })}\n", fc.diags)
 }
 
 // The modules of `input`, loaded but not checked.
@@ -62,49 +68,6 @@ loaded_project :: fn(input: DumpInput) -> LoadedProject = load_project(
     input.project_root,
     input.target,
 )
-
-// Resolve every loaded module. The modules out of `scope` stay loaded for the
-// imports that reach them, but are not resolved here.
-resolve_loaded_project :: fn(project: LoadedProject, scope: string[]) -> ResolvedProject {
-    core_seed :: build_core_seed(project)
-    mod_index :: module_index_by_name(project)
-    materialize_impl_members(project, mod_index, core_seed)
-    modules: ResolvedModule[]: []
-    resolved_by_id :: Map<string, ResolvedModule> {}
-    for [id, lm] in project.modules {
-        if !module_in_scope(lm.module.display_path, scope) {
-            continue
-        }
-        rm :: resolve_module_files(
-            lm.module.files,
-            lm.module.files[0].path,
-            lm.module.display_path,
-            project.factory,
-            lm.collected,
-            mod_index,
-            core_seed,
-        )
-        modules.push(rm)
-        resolved_by_id[id] = rm
-    }
-    wire_targets :: wire_imports(project)
-    // The orphan rule reads the import bindings `wire_imports` redirects to the
-    // module that owns each target, so it runs after it.
-    for [id, lm] in project.modules {
-        rm :: resolved_by_id[id] else continue
-        run_orphan_rule_check_for_module(lm, id, rm.idents, wire_targets, rm.diags)
-    }
-    return ResolvedProject { .modules = modules }
-}
-
-// The diagnostics of the body walks, module by module.
-resolver_diags :: fn(resolved: ResolvedProject) -> Diagnostic[] {
-    all: Diagnostic[]: []
-    for m in resolved.modules {
-        all.push_all(m.diags)
-    }
-    return all
-}
 
 // The type of each declaration and typed expression of the modules in scope,
 // then the diagnostics.
