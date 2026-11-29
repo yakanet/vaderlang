@@ -94,8 +94,11 @@ wider_view :: fn(
     return ReferenceView { .index = wide_index, .sites = sites_of(wide_index, again.key) }
 }
 
-// The sites of `index` whose target is `key`.
-sites_of :: fn(index: ReferenceIndex, key: i64) -> RefSite[] {
+/// The sites of `index` whose target is `key`.
+///
+/// @param index  the references of a project.
+/// @param key    a target's key (`RefSite.key`).
+export sites_of :: fn(index: ReferenceIndex, key: i64) -> RefSite[] {
     out: RefSite[]: []
     for s in index.sites {
         if s.key == key {

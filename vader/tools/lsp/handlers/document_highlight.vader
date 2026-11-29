@@ -1,59 +1,41 @@
 // vader/tools/lsp/handlers/document_highlight: `textDocument/documentHighlight` handler.
 //
-// Highlights every occurrence of the identifier under the cursor within the
-// open file (the soft highlight an editor paints when the caret rests on a
-// name). Scans the per-document token stream (indexer.vader's `DocIndex.tokens`)
-// for `Ident` tokens whose text matches the name under the cursor.
-//
-// v1 is name-based, not scope-aware : it highlights every same-named identifier
-// in the file, which is what the common case (a local, a top-level fn) wants.
-// Read/write classification and scope-precise matching need the typed reference
-// index (a follow-up): until then we emit kind-less Text highlights.
-//
-// Reuses `range_json` / `span_to_range_json` / `position_*` from
-// `vader/tools/lsp/protocol` and the per-document index from `vader/tools/lsp/analysis`.
+// Highlights, in the open file, every site of the target under the cursor (the
+// soft highlight an editor paints when the caret rests on a name). The sites
+// are those find-references lists (`analysis/reference_index`), kept to the
+// file : a local shadowing another of its name, or a field named like a
+// variable, is a target of its own. A site that runs the target without naming
+// it (`a + b` running `add`) is not highlighted, as no name stands there.
+// Highlights carry no read / write kind : the index does not tell them apart.
 
 module "vader/tools/lsp/handlers"
 
 import "json"
 import "std/collections"
+import "std/uri"
 import "vader/tools/lsp/protocol"
 import "vader/tools/lsp/analysis"
 import "toolchain/span"
 
-/// Build the `DocumentHighlight[]` response for the identifier at the position
+/// Build the `DocumentHighlight[]` response for the name at the position
 /// carried in `params` (`{ textDocument: { uri }, position }`).
 ///
 /// @param params  request params carrying `textDocument.uri` + `position`.
 /// @return        a `DocumentHighlight[]` JSON array, or `null` when the cursor
-///                isn't on an identifier / the document was never indexed.
+///                is not on a name the reference index records.
 export handle_document_highlight :: fn(state: ServerState, params: JsonValue) -> JsonValue {
-    uri :: position_uri(params)
-    idx :: state.index_for(uri)
-    match idx {
-        is null     -> { return JsonNull {} }
-        is DocIndex -> {
-            name :: idx.name_at(position_line(params), position_character(params))
-            if name == "" { return JsonNull {} }
-            return highlight_json(ident_occurrences(idx, name), idx.line_index)
-        }
-    }
-}
-
-/// Spans of every identifier token in the document whose text is `name`.
-ident_occurrences :: fn(idx: DocIndex, name: string) -> Span[] {
-    out: Span[]: []
-    for t in idx.tokens {
-        if t.kind == .Ident {
-            if t.text == name { out.push(t.span) }
-        }
-    }
-    return out
-}
-
-highlight_json :: fn(spans: Span[], li: LineIndex) -> JsonValue {
+    file_path :: path_of_uri(position_uri(params)) else return JsonNull {}
+    index :: reference_index_of(typed_project_for(state, file_path))
+    file :: state.analysed_path(file_path)
+    [line, column] :: state.span_point(file_path, position_line(params), position_character(params))
+    target :: site_at(index, file, line, column) else return JsonNull {}
+    li :: state.line_index_for_path(file)
     items: JsonValue[]: []
-    for sp in spans { items.push(highlight_item_json(sp, li)) }
+    for s in sites_of(index, target.key) {
+        if !s.implicit && s.span.start.file == file {
+            items.push(highlight_item_json(s.span, li))
+        }
+    }
     return JsonArray { .items = items }
 }
 
@@ -63,27 +45,3 @@ highlight_item_json :: fn(sp: Span, li: LineIndex) -> JsonValue {
     return JsonObject { .entries = obj }
 }
 
-// ---- tests ----------------------------------------------------------------
-
-import "std/testing"
-
-@test
-test_ident_occurrences_counts_all_sites :: fn() -> void {
-    src :: """
-add :: fn(a: i32, b: i32) -> i32 {
-    return a + b
-}
-main :: fn() -> i32 {
-    return add(add(1, 2), 3)
-}
-"""
-    idx :: build_index("t.vader", src, .Utf16)
-    // `add` : the decl name + two call sites = 3 identifier tokens.
-    assert_eq(ident_occurrences(idx, "add").len(), 3)
-}
-
-@test
-test_ident_occurrences_none_for_unknown :: fn() -> void {
-    idx :: build_index("t.vader", "x :: 1\n", .Utf16)
-    assert_eq(ident_occurrences(idx, "nonexistent").len(), 0)
-}

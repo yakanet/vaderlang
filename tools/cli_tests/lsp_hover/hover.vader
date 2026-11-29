@@ -534,6 +534,34 @@ test_signature_help_writes_each_parameter_as_declared :: fn() -> void {
     assert_eq(int_at(results[0], ["activeParameter"]), 1)
 }
 
+SHADOWED_SOURCE :: r"""
+    module "lsptest"
+
+    count :: fn(x: i32) -> i32 = x + 1
+
+    main :: fn() -> i32 {
+        x :: 2
+        return count(x) + x
+    }
+    """
+
+// The highlight of a local covers its own sites, not those of a parameter of
+// another function that bears its name.
+@test
+test_highlight_keeps_to_the_target_under_the_cursor :: fn() -> void {
+    src :: SHADOWED_SOURCE
+    results :: drive(
+        "highlight_shadowed",
+        src,
+        [ask_at("textDocument/documentHighlight", position_of(src, "x :: 2", 0))],
+    )
+    lines: string[]: []
+    for h in array_at(results[0], []) {
+        lines.push("${int_at(h, ["range", "start", "line"])}")
+    }
+    assert_eq(lines.join(","), "5,6,6")
+}
+
 // The legend index of each kind of token the server colours.
 TOKEN_KEYWORD: i64: 5
 TOKEN_NUMBER: i64: 7
