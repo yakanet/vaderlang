@@ -10,6 +10,7 @@ import "std/collections"
 import "std/fs"
 import "std/iter"
 import "std/string"
+import "std/time"
 
 /// How deep under a root a walk looks for module folders.
 WALK_DEPTH_MAX: i64: 12
@@ -106,15 +107,24 @@ FolderListing :: struct {
     mtime:   i64
     files:   string[]
     folders: string[]
+    /// Listed once its time was older than `SETTLED_AFTER`: an entry added since
+    /// moves the time on. A listing taken sooner is listed again at the next walk.
+    settled: bool
 }
+
+// How old a folder's time must be, in nanoseconds, for a listing to trust it: a
+// filesystem keeps times by a clock tick (some 15 ms under Windows, two seconds on
+// FAT), and an entry added within the tick the listing was taken in leaves the
+// time as it was.
+SETTLED_AFTER: i64: 2_000_000_000
 
 // The listing of `dir`, kept in `listings` while `dir` stays unmodified; null when
 // `dir` cannot be read. The time is read before the entries: a change between
-// the two leaves a time that differs at the next walk.
+// the two leaves a time that differs at the next walk, or one too recent to trust.
 listing_of :: fn(dir: string, listings: FolderListings) -> FolderListing | null {
     mtime :: modification_time(dir) else return null
     kept :: listings.kept[dir]
-    if kept != null && kept.mtime == mtime {
+    if kept != null && kept.settled && kept.mtime == mtime {
         return kept
     }
     entries :: read_dir(dir) else return null
@@ -132,6 +142,7 @@ listing_of :: fn(dir: string, listings: FolderListings) -> FolderListing | null 
         .mtime = mtime,
         .files = files,
         .folders = folders,
+        .settled = now().to_unix_nanos() - mtime >= SETTLED_AFTER,
     }
     listings.kept[dir] = listing
     return listing
