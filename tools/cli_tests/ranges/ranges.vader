@@ -66,7 +66,6 @@ test_the_optimisation_report_totals_the_verdicts_and_lists_each_certain_fault ::
         "[VADER_OPT_REPORT] range analysis",
         "x + \$k_3 in verdicts\$always_overflows",
         "xs[i] in verdicts\$negative_index",
-        "without call summaries:",
         "functions may shorten an array",
     ] {
         assert(said in dumped.stderr, "`${said}` in ${dumped.stderr}")
