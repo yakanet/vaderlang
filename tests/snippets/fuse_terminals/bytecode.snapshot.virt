@@ -649,7 +649,8 @@ fn 0 snippet$main () -> i32
   if $L35 void
     string.const 14   ; "find miss:     none"
     call 25   ; std_console$println__string
-    return.lit i32.const 0
+    i32.const 0
+    return
   end $L35
   i64.const 35
   buffer.new
@@ -674,7 +675,8 @@ fn 0 snippet$main () -> i32
   local.get 3   ; __fuse_len_0
   call 18   ; std_core$finish_buffer
   call 25   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 __lambda_snippet_0 (i32) -> i32
@@ -1040,7 +1042,8 @@ fn 22 std_console$write (u8,string) -> void
 end
 
 fn 23 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 24 std_console$write_bytes (u8,ref,i64) -> i32

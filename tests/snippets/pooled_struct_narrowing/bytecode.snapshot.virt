@@ -47,8 +47,8 @@ fn 0 snippet$find (string) -> any
       local.get 1   ; __for_arr_0
       local.get 3   ; __for_i_2
       array.get 11   ; snippet$Spec[]
-      local.set 4   ; s
-      local.field 4 4 0   ; s snippet$Spec.name
+      local.tee 4   ; s
+      struct.get 4 0   ; snippet$Spec.name
       ref.cast 2   ; string
       local.get 0   ; arg 0
       string.eq
@@ -63,7 +63,8 @@ fn 0 snippet$find (string) -> any
       br $L0
     end $L1
   end $L0
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 1 snippet$describe (string) -> string
@@ -156,9 +157,11 @@ fn 2 snippet$main () -> i32
     local.get 1   ; $field_13
     call 3   ; concat_2
     call 10   ; std_console$println__string
-    return.lit i32.const 0
+    i32.const 0
+    return
   end $L0
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 3 concat_2 (string,string) -> string
@@ -389,7 +392,8 @@ fn 7 std_console$write (u8,string) -> void
 end
 
 fn 8 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 9 std_console$write_bytes (u8,ref,i64) -> i32

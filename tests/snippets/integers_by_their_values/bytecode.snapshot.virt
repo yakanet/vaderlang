@@ -32,11 +32,13 @@ impl 9 std_core$ByteAccess
 export main 9
 
 fn 0 snippet$pick (u8) -> string
-  return.lit string.const 0   ; "hour"
+  string.const 0   ; "hour"
+  return
 end
 
 fn 1 snippet$pick_1 (u8) -> string
-  return.lit string.const 1   ; "byte"
+  string.const 1   ; "byte"
+  return
 end
 
 fn 2 snippet$walk (u8,u8) -> i32
@@ -153,7 +155,8 @@ fn 7 snippet$rebound (i64) -> i64
   local.tee 1   ; x
   struct.new 7   ; __lambda_env_snippet_1
   local.set 2   ; read
-  local.field 1 12 0   ; x $Cell_i64_2ae1af19.value
+  local.get 1   ; x
+  struct.get 12 0   ; $Cell_i64_2ae1af19.value
   local.tee 3   ; __in_x_1
   i64.const 0
   i64.ge
@@ -582,11 +585,13 @@ fn 9 snippet$main () -> i32
   local.get 2   ; n
   call 15   ; std_core$finish_buffer
   call 23   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 10 __lambda_snippet_0 (ref) -> i64
-  local.field 0 7 0   ; arg 0 __lambda_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 7 0   ; __lambda_env_snippet_1.cap_0
   struct.get 12 0   ; $Cell_i64_2ae1af19.value
   return
 end
@@ -968,7 +973,8 @@ fn 20 std_console$write (u8,string) -> void
 end
 
 fn 21 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 22 std_console$write_bytes (u8,ref,i64) -> i32

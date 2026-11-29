@@ -131,7 +131,8 @@ fn 0 snippet$main () -> i32
   local.get 6   ; d
   virtual.call 3 snippet_shapes$Drawable.draw -> string
   call 14   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 concat_2 (string,string) -> string
@@ -320,7 +321,8 @@ fn 5 std_core$string$Mul$mul (string,i64) -> string
   end $L0
   local.get 2   ; or_res
   if $L1 void
-    return.lit string.const 6   ; ""
+    string.const 6   ; ""
+    return
   end $L1
   local.get 0   ; arg 0
   string.byte_len
@@ -372,7 +374,8 @@ fn 5 std_core$string$Mul$mul (string,i64) -> string
 end
 
 fn 6 snippet_shapes$ending_mark () -> string
-  return.lit string.const 7   ; "."
+  string.const 7   ; "."
+  return
 end
 
 fn 7 snippet_shapes$Square$Drawable$draw (ref,i32,string) -> string
@@ -390,7 +393,8 @@ fn 7 snippet_shapes$Square$Drawable$draw (ref,i32,string) -> string
   string.const 8   ; "["
   call 3   ; std_core$write_string_at
   local.set 4   ; __off_1
-  local.field 0 9 0   ; arg 0 snippet_shapes$Square.side
+  local.get 0   ; arg 0
+  struct.get 9 0   ; snippet_shapes$Square.side
   ref.cast 2   ; i32
   i32.to_i64
   local.set 5   ; $cast_11
@@ -422,10 +426,12 @@ end
 fn 8 snippet_shapes$Square$Drawable$scaled (ref,i64) -> i64
   local $field_2 i32
   local $field_3 i32
-  local.field 0 9 0   ; arg 0 snippet_shapes$Square.side
+  local.get 0   ; arg 0
+  struct.get 9 0   ; snippet_shapes$Square.side
   ref.cast 2   ; i32
   local.set 2   ; $field_2
-  local.field 0 9 0   ; arg 0 snippet_shapes$Square.side
+  local.get 0   ; arg 0
+  struct.get 9 0   ; snippet_shapes$Square.side
   ref.cast 2   ; i32
   local.set 3   ; $field_3
   local.get 2   ; $field_2
@@ -477,7 +483,8 @@ fn 10 snippet_shapes$Square$Drawable$locate (ref,any) -> string
     call 2   ; std_core$finish_buffer
     return
   end $L0
-  return.lit string.const 10   ; "nowhere"
+  string.const 10   ; "nowhere"
+  return
 end
 
 fn 11 std_console$write (u8,string) -> void
@@ -543,7 +550,8 @@ fn 11 std_console$write (u8,string) -> void
 end
 
 fn 12 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 13 std_console$write_bytes (u8,ref,i64) -> i32

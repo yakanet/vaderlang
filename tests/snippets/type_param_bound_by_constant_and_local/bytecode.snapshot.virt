@@ -78,10 +78,11 @@ fn 2 snippet$main () -> i32
   local.get 1   ; $idx_5
   local.get 4   ; $const_init_16
   call 4   ; snippet$pair__i32__
-  local.set 4   ; $const_init_16
-  local.field 4 14 0   ; $const_init_16 __Tuple_Array_i32_Array_i32__40b28492._0
+  local.tee 4   ; $const_init_16
+  struct.get 14 0   ; __Tuple_Array_i32_Array_i32__40b28492._0
   local.set 5   ; p
-  local.field 4 14 1   ; $const_init_16 __Tuple_Array_i32_Array_i32__40b28492._1
+  local.get 4   ; $const_init_16
+  struct.get 14 1   ; __Tuple_Array_i32_Array_i32__40b28492._1
   local.set 4   ; $const_init_16
   local.get 1   ; $idx_5
   i32.const 4
@@ -91,7 +92,8 @@ fn 2 snippet$main () -> i32
   local.set 6   ; __buf_1
   i64.const 0
   local.set 7   ; __off_2
-  local.field 0 7 0   ; local snippet$Cfg.n
+  local.get 0   ; local
+  struct.get 7 0   ; snippet$Cfg.n
   ref.cast 3   ; i32
   i32.to_i64
   local.set 8   ; $cast_30
@@ -169,7 +171,8 @@ fn 2 snippet$main () -> i32
   local.get 7   ; __off_2
   call 6   ; std_core$finish_buffer
   call 12   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 3 snippet$pick__i32__ (any,any) -> any
@@ -412,7 +415,8 @@ fn 9 std_console$write (u8,string) -> void
 end
 
 fn 10 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 11 std_console$write_bytes (u8,ref,i64) -> i32

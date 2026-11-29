@@ -94,7 +94,8 @@ fn 1 snippet$main () -> i32
   i32.const 3
   call 7   ; snippet$add
   call 29   ; std_console$println__i32
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 snippet$fib$$layer () -> ref
@@ -136,9 +137,11 @@ fn 3 snippet$fib (i64) -> i64
     call 2   ; snippet$fib$$layer
     local.set 1   ; layer
   end $L0
-  local.field 1 4 0   ; layer snippet$fib$$Layer.state
+  local.get 1   ; layer
+  struct.get 4 0   ; snippet$fib$$Layer.state
   local.set 2   ; $field_7
-  local.field 1 4 1   ; layer snippet$fib$$Layer.site
+  local.get 1   ; layer
+  struct.get 4 1   ; snippet$fib$$Layer.site
   local.set 1   ; layer
   fn.ref 11 14   ; __lambda_snippet_0 fn
   local.set 3   ; $fn_ref_9
@@ -189,9 +192,11 @@ fn 5 snippet$fib$$proceed2 (i64) -> i64
     call 4   ; snippet$fib$$layer2
     local.set 1   ; layer
   end $L0
-  local.field 1 5 0   ; layer snippet$fib$$Layer2.state
+  local.get 1   ; layer
+  struct.get 5 0   ; snippet$fib$$Layer2.state
   local.set 2   ; $field_7
-  local.field 1 5 1   ; layer snippet$fib$$Layer2.site
+  local.get 1   ; layer
+  struct.get 5 1   ; snippet$fib$$Layer2.site
   local.set 1   ; layer
   fn.ref 13 14   ; __lambda_snippet_1 fn
   local.set 3   ; $fn_ref_9
@@ -243,9 +248,11 @@ fn 7 snippet$add (i32,i32) -> i32
     call 6   ; snippet$add$$layer
     local.set 2   ; layer
   end $L0
-  local.field 2 6 0   ; layer snippet$add$$Layer.state
+  local.get 2   ; layer
+  struct.get 6 0   ; snippet$add$$Layer.state
   local.set 3   ; $field_8
-  local.field 2 6 1   ; layer snippet$add$$Layer.site
+  local.get 2   ; layer
+  struct.get 6 1   ; snippet$add$$Layer.site
   local.set 2   ; layer
   local.get 0   ; arg 0
   local.get 1   ; arg 1
@@ -301,9 +308,11 @@ fn 9 snippet$add$$proceed2 (i32,i32) -> i32
     call 8   ; snippet$add$$layer2
     local.set 2   ; layer
   end $L0
-  local.field 2 7 0   ; layer snippet$add$$Layer2.state
+  local.get 2   ; layer
+  struct.get 7 0   ; snippet$add$$Layer2.state
   local.set 3   ; $field_8
-  local.field 2 7 1   ; layer snippet$add$$Layer2.site
+  local.get 2   ; layer
+  struct.get 7 1   ; snippet$add$$Layer2.site
   local.set 2   ; layer
   local.get 0   ; arg 0
   local.get 1   ; arg 1
@@ -405,10 +414,12 @@ end
 fn 15 __lambda_snippet_2 (ref) -> i32
   local $field_1 i32
   local $field_2 i32
-  local.field 0 8 0   ; arg 0 __Tuple_i32_i32_3103e027._0
+  local.get 0   ; arg 0
+  struct.get 8 0   ; __Tuple_i32_i32_3103e027._0
   ref.cast 3   ; i32
   local.set 1   ; $field_1
-  local.field 0 8 1   ; arg 0 __Tuple_i32_i32_3103e027._1
+  local.get 0   ; arg 0
+  struct.get 8 1   ; __Tuple_i32_i32_3103e027._1
   ref.cast 3   ; i32
   local.set 2   ; $field_2
   local.get 1   ; $field_1
@@ -443,10 +454,12 @@ end
 fn 17 __lambda_snippet_3 (ref) -> i32
   local $field_1 i32
   local $field_2 i32
-  local.field 0 8 0   ; arg 0 __Tuple_i32_i32_3103e027._0
+  local.get 0   ; arg 0
+  struct.get 8 0   ; __Tuple_i32_i32_3103e027._0
   ref.cast 3   ; i32
   local.set 1   ; $field_1
-  local.field 0 8 1   ; arg 0 __Tuple_i32_i32_3103e027._1
+  local.get 0   ; arg 0
+  struct.get 8 1   ; __Tuple_i32_i32_3103e027._1
   ref.cast 3   ; i32
   local.set 2   ; $field_2
   local.get 1   ; $field_1
@@ -461,7 +474,8 @@ fn 18 snippet$traced__Any__i32 (ref,ref,any,ref) -> i32
   local $call_12 i64
   local __buf_1 ref
   local $cast_23 i64
-  local.field 1 10 0   ; arg 1 std_core$Site__snippet_Traced.function
+  local.get 1   ; arg 1
+  struct.get 10 0   ; std_core$Site__snippet_Traced.function
   ref.cast 18   ; string
   local.set 4   ; $field_5
   string.const 4   ; "traced: enter "
@@ -472,7 +486,8 @@ fn 18 snippet$traced__Any__i32 (ref,ref,any,ref) -> i32
   local.get 3   ; arg 3
   call.indirect 12   ; fn
   local.set 5   ; result
-  local.field 1 10 0   ; arg 1 std_core$Site__snippet_Traced.function
+  local.get 1   ; arg 1
+  struct.get 10 0   ; std_core$Site__snippet_Traced.function
   ref.cast 18   ; string
   local.tee 4   ; $field_5
   string.byte_len
@@ -520,7 +535,8 @@ fn 19 snippet$traced__i64__i64 (ref,ref,i64,ref) -> i64
   local result i64
   local $call_12 i64
   local __buf_1 ref
-  local.field 1 10 0   ; arg 1 std_core$Site__snippet_Traced.function
+  local.get 1   ; arg 1
+  struct.get 10 0   ; std_core$Site__snippet_Traced.function
   ref.cast 18   ; string
   local.set 4   ; $field_5
   string.const 4   ; "traced: enter "
@@ -532,7 +548,8 @@ fn 19 snippet$traced__i64__i64 (ref,ref,i64,ref) -> i64
   local.get 3   ; arg 3
   call.indirect 14   ; fn
   local.set 5   ; result
-  local.field 1 10 0   ; arg 1 std_core$Site__snippet_Traced.function
+  local.get 1   ; arg 1
+  struct.get 10 0   ; std_core$Site__snippet_Traced.function
   ref.cast 18   ; string
   local.tee 4   ; $field_5
   string.byte_len
@@ -577,7 +594,8 @@ fn 20 snippet$counted__Any__i32 (ref,ref,any,ref) -> i32
   local __p_1 string
   local $call_12 i64
   local __buf_2 ref
-  local.field 0 15 0   ; arg 0 snippet$Count__Any__i32.calls
+  local.get 0   ; arg 0
+  struct.get 15 0   ; snippet$Count__Any__i32.calls
   ref.cast 2   ; i64
   i64.const 1
   i64.checked_add
@@ -585,10 +603,12 @@ fn 20 snippet$counted__Any__i32 (ref,ref,any,ref) -> i32
   local.get 0   ; arg 0
   local.get 4   ; $add_checked_6
   struct.set 15 0   ; snippet$Count__Any__i32.calls
-  local.field 0 15 0   ; arg 0 snippet$Count__Any__i32.calls
+  local.get 0   ; arg 0
+  struct.get 15 0   ; snippet$Count__Any__i32.calls
   ref.cast 2   ; i64
   local.set 4   ; $add_checked_6
-  local.field 1 16 0   ; arg 1 std_core$Site__snippet_Counted.function
+  local.get 1   ; arg 1
+  struct.get 16 0   ; std_core$Site__snippet_Counted.function
   ref.cast 18   ; string
   local.tee 5   ; __p_1
   string.byte_len
@@ -635,7 +655,8 @@ fn 21 snippet$counted__i64__i64 (ref,ref,i64,ref) -> i64
   local __p_1 string
   local $call_12 i64
   local __buf_2 ref
-  local.field 0 17 0   ; arg 0 snippet$Count__i64__i64.calls
+  local.get 0   ; arg 0
+  struct.get 17 0   ; snippet$Count__i64__i64.calls
   ref.cast 2   ; i64
   i64.const 1
   i64.checked_add
@@ -643,10 +664,12 @@ fn 21 snippet$counted__i64__i64 (ref,ref,i64,ref) -> i64
   local.get 0   ; arg 0
   local.get 4   ; $add_checked_6
   struct.set 17 0   ; snippet$Count__i64__i64.calls
-  local.field 0 17 0   ; arg 0 snippet$Count__i64__i64.calls
+  local.get 0   ; arg 0
+  struct.get 17 0   ; snippet$Count__i64__i64.calls
   ref.cast 2   ; i64
   local.set 4   ; $add_checked_6
-  local.field 1 16 0   ; arg 1 std_core$Site__snippet_Counted.function
+  local.get 1   ; arg 1
+  struct.get 16 0   ; std_core$Site__snippet_Counted.function
   ref.cast 18   ; string
   local.tee 5   ; __p_1
   string.byte_len
@@ -917,7 +940,8 @@ fn 26 std_console$write (u8,string) -> void
 end
 
 fn 27 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 28 std_console$write_bytes (u8,ref,i64) -> i32

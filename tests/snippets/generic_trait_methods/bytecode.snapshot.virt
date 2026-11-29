@@ -72,7 +72,8 @@ fn 0 snippet$main () -> i32
   f64.const 1.5 4609434218613702656
   call 7   ; snippet$$array$Conv$conv__string__f64
   call 18   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 snippet$Box$Conv$conv__i32 (ref,i32) -> string
@@ -81,7 +82,8 @@ fn 1 snippet$Box$Conv$conv__i32 (ref,i32) -> string
   local $call_7 i64
   local __buf_2 ref
   local $cast_13 i64
-  local.field 0 3 0   ; arg 0 snippet$Box.v
+  local.get 0   ; arg 0
+  struct.get 3 0   ; snippet$Box.v
   ref.cast 2   ; i32
   local.set 2   ; __p_0
   string.const 2   ; "i32"
@@ -135,7 +137,8 @@ fn 2 snippet$Box$Conv$conv__string (ref,string) -> string
   local $call_7 i64
   local __buf_2 ref
   local $cast_13 i64
-  local.field 0 3 0   ; arg 0 snippet$Box.v
+  local.get 0   ; arg 0
+  struct.get 3 0   ; snippet$Box.v
   ref.cast 2   ; i32
   local.set 2   ; __p_0
   string.const 4   ; "string"
@@ -189,7 +192,8 @@ fn 3 snippet$Box$Conv$conv__i64 (ref,i64) -> string
   local $call_7 i64
   local __buf_2 ref
   local $cast_13 i64
-  local.field 0 3 0   ; arg 0 snippet$Box.v
+  local.get 0   ; arg 0
+  struct.get 3 0   ; snippet$Box.v
   ref.cast 2   ; i32
   local.set 2   ; __p_0
   string.const 5   ; "i64"
@@ -245,7 +249,8 @@ fn 4 snippet$Box$Conv$make__bool (bool) -> ref
 end
 
 fn 5 snippet$Bag$Conv$conv__string__i32 (ref,i32) -> string
-  return.lit string.const 6   ; "string i32"
+  string.const 6   ; "string i32"
+  return
 end
 
 fn 6 snippet$$array$Conv$conv__i32__bool (ref,bool) -> string
@@ -376,7 +381,8 @@ fn 8 snippet$Box$Conv$conv__f64 (ref,f64) -> string
   local $call_7 i64
   local __buf_2 ref
   local $cast_13 i64
-  local.field 0 3 0   ; arg 0 snippet$Box.v
+  local.get 0   ; arg 0
+  struct.get 3 0   ; snippet$Box.v
   ref.cast 2   ; i32
   local.set 2   ; __p_0
   string.const 8   ; "f64"
@@ -659,7 +665,8 @@ fn 14 std_console$write (u8,string) -> void
 end
 
 fn 15 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 16 std_console$write_bytes (u8,ref,i64) -> i32

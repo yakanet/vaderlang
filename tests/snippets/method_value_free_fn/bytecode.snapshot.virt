@@ -57,7 +57,8 @@ fn 0 snippet$label (ref) -> string
   string.const 0   ; "("
   call 15   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 2 0   ; arg 0 snippet$Point.x
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Point.x
   ref.cast 4   ; i32
   i32.to_i64
   local.set 3   ; $cast_9
@@ -71,7 +72,8 @@ fn 0 snippet$label (ref) -> string
   string.const 1   ; ", "
   call 15   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 2 1   ; arg 0 snippet$Point.y
+  local.get 0   ; arg 0
+  struct.get 2 1   ; snippet$Point.y
   ref.cast 4   ; i32
   i32.to_i64
   local.set 3   ; $cast_9
@@ -94,12 +96,14 @@ end
 fn 1 snippet$scale (ref,i32) -> ref
   local $mul_checked_3 i32
   local $mul_checked_5 i32
-  local.field 0 2 0   ; arg 0 snippet$Point.x
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Point.x
   ref.cast 4   ; i32
   local.get 1   ; arg 1
   i32.checked_mul
   local.set 2   ; $mul_checked_3
-  local.field 0 2 1   ; arg 0 snippet$Point.y
+  local.get 0   ; arg 0
+  struct.get 2 1   ; snippet$Point.y
   ref.cast 4   ; i32
   local.get 1   ; arg 1
   i32.checked_mul
@@ -184,8 +188,7 @@ fn 4 snippet$main () -> i32
   struct.new 10   ; __method_env_snippet_7
   make_closure 8 5   ; __method_snippet_6 fn
   struct.new 13   ; snippet$Handler
-  local.set 1   ; show
-  local.field 1 13 0   ; show snippet$Handler.render
+  struct.get 13 0   ; snippet$Handler.render
   call.indirect 5   ; fn
   local.set 2   ; $call_10
   string.const 7   ; "field "
@@ -248,43 +251,50 @@ fn 4 snippet$main () -> i32
   local.get 2   ; $call_10
   call 13   ; concat_2
   call 22   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 5 __method_snippet_0 (ref,i32) -> ref
-  local.field 0 7 0   ; arg 0 __method_env_snippet_1.receiver
+  local.get 0   ; arg 0
+  struct.get 7 0   ; __method_env_snippet_1.receiver
   local.get 1   ; arg 1
   call 1   ; snippet$scale
   return
 end
 
 fn 6 __method_snippet_2 (ref) -> string
-  local.field 0 8 0   ; arg 0 __method_env_snippet_3.receiver
+  local.get 0   ; arg 0
+  struct.get 8 0   ; __method_env_snippet_3.receiver
   call 0   ; snippet$label
   return
 end
 
 fn 7 __method_snippet_4 (ref) -> string
-  local.field 0 9 0   ; arg 0 __method_env_snippet_5.receiver
+  local.get 0   ; arg 0
+  struct.get 9 0   ; __method_env_snippet_5.receiver
   call 0   ; snippet$label
   return
 end
 
 fn 8 __method_snippet_6 (ref) -> string
-  local.field 0 10 0   ; arg 0 __method_env_snippet_7.receiver
+  local.get 0   ; arg 0
+  struct.get 10 0   ; __method_env_snippet_7.receiver
   call 0   ; snippet$label
   return
 end
 
 fn 9 __method_snippet_8 (ref,i32) -> ref
-  local.field 0 11 0   ; arg 0 __method_env_snippet_9.receiver
+  local.get 0   ; arg 0
+  struct.get 11 0   ; __method_env_snippet_9.receiver
   local.get 1   ; arg 1
   call 1   ; snippet$scale
   return
 end
 
 fn 10 __method_snippet_10 (ref,string) -> string
-  local.field 0 12 0   ; arg 0 __method_env_snippet_11.receiver
+  local.get 0   ; arg 0
+  struct.get 12 0   ; __method_env_snippet_11.receiver
   ref.cast 4   ; i32
   local.get 1   ; arg 1
   call 11   ; snippet$tag__i32__string
@@ -726,7 +736,8 @@ fn 19 std_console$write (u8,string) -> void
 end
 
 fn 20 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 21 std_console$write_bytes (u8,ref,i64) -> i32

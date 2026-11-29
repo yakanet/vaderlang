@@ -210,7 +210,8 @@ fn 7 snippet$bump () -> void
     call 1   ; snippet$counter
     local.set 0   ; __place_operand_0
   end $L0
-  local.field 0 2 0   ; __place_operand_0 snippet$Counter.n
+  local.get 0   ; __place_operand_0
+  struct.get 2 0   ; snippet$Counter.n
   ref.cast 6   ; i32
   i32.const 1
   i32.checked_add
@@ -248,7 +249,8 @@ fn 7 snippet$bump () -> void
     call 1   ; snippet$counter
     local.set 4   ; if_res
   end $L2
-  local.field 4 2 0   ; if_res snippet$Counter.n
+  local.get 4   ; if_res
+  struct.get 2 0   ; snippet$Counter.n
   ref.cast 6   ; i32
   i32.to_i64
   local.set 5   ; $cast_29
@@ -334,7 +336,8 @@ fn 8 snippet$main () -> i32
     call 3   ; snippet$start
     local.set 0   ; __buf_0
   end $L2
-  local.field 0 2 0   ; __buf_0 snippet$Counter.n
+  local.get 0   ; __buf_0
+  struct.get 2 0   ; snippet$Counter.n
   ref.cast 6   ; i32
   i32.const 5
   i32.checked_add
@@ -352,7 +355,8 @@ fn 8 snippet$main () -> i32
     call 1   ; snippet$counter
     local.set 0   ; __buf_0
   end $L3
-  local.field 0 2 0   ; __buf_0 snippet$Counter.n
+  local.get 0   ; __buf_0
+  struct.get 2 0   ; snippet$Counter.n
   ref.cast 6   ; i32
   local.set 3   ; $add_checked_30
   global.get 2   ; log.state
@@ -439,7 +443,8 @@ fn 8 snippet$main () -> i32
     call 3   ; snippet$start
     local.set 7   ; if_res
   end $L6
-  local.field 7 2 0   ; if_res snippet$Counter.n
+  local.get 7   ; if_res
+  struct.get 2 0   ; snippet$Counter.n
   ref.cast 6   ; i32
   i32.to_i64
   local.set 5   ; $call_57
@@ -475,11 +480,13 @@ fn 8 snippet$main () -> i32
   if $L7 void
     global.get 7   ; greeting.instance
     call 23   ; std_console$println__string
-    return.lit i32.const 0
+    i32.const 0
+    return
   end $L7
   call 4   ; snippet$greeting
   call 23   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 9 snippet$counter$singleton () -> ref
@@ -501,13 +508,15 @@ fn 11 snippet$start$singleton () -> ref
 end
 
 fn 12 snippet$greeting$singleton () -> string
-  return.lit string.const 3   ; "hello singleton"
+  string.const 3   ; "hello singleton"
+  return
 end
 
 fn 13 snippet$probed$singleton () -> bool
   string.const 4   ; "probed"
   call 23   ; std_console$println__string
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 14 snippet$announce$singleton () -> void
@@ -761,7 +770,8 @@ fn 20 std_console$write (u8,string) -> void
 end
 
 fn 21 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 22 std_console$write_bytes (u8,ref,i64) -> i32

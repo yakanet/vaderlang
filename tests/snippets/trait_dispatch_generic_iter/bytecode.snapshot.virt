@@ -124,22 +124,26 @@ fn 1 snippet$main () -> i32
   local.get 3   ; __off_1
   call 5   ; std_core$finish_buffer
   call 11   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 snippet$Repeat$std_core$Iterator$next__i32 (ref) -> any
   local v i32
   local $sub_checked_11 i32
-  local.field 0 4 1   ; arg 0 snippet$Repeat__i32.remaining
+  local.get 0   ; arg 0
+  struct.get 4 1   ; snippet$Repeat__i32.remaining
   ref.cast 3   ; i32
   i32.const 0
   i32.le
   if $L0 void
   else
-    local.field 0 4 0   ; arg 0 snippet$Repeat__i32.value
+    local.get 0   ; arg 0
+    struct.get 4 0   ; snippet$Repeat__i32.value
     ref.cast 3   ; i32
     local.set 1   ; v
-    local.field 0 4 1   ; arg 0 snippet$Repeat__i32.remaining
+    local.get 0   ; arg 0
+    struct.get 4 1   ; snippet$Repeat__i32.remaining
     ref.cast 3   ; i32
     i32.const 1
     i32.checked_sub
@@ -158,14 +162,16 @@ fn 2 snippet$Repeat$std_core$Iterator$next__i32 (ref) -> any
 end
 
 fn 3 snippet$Once$std_core$Iterator$next__i32 (ref) -> any
-  local.field 0 7 1   ; arg 0 snippet$Once__i32.yielded
+  local.get 0   ; arg 0
+  struct.get 7 1   ; snippet$Once__i32.yielded
   ref.cast 9   ; bool
   if $L0 void
   else
     local.get 0   ; arg 0
     bool.const true
     struct.set 7 1   ; snippet$Once__i32.yielded
-    local.field 0 7 0   ; arg 0 snippet$Once__i32.value
+    local.get 0   ; arg 0
+    struct.get 7 0   ; snippet$Once__i32.value
     ref.cast 3   ; i32
     retag 3   ; i32
     return
@@ -404,7 +410,8 @@ fn 8 std_console$write (u8,string) -> void
 end
 
 fn 9 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 10 std_console$write_bytes (u8,ref,i64) -> i32

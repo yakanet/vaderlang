@@ -500,8 +500,8 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a19_obj, 2u);
 	_a19_obj->f_v = INT32_C(5);
 	t0 = (void*) _a19_obj;
-	l0 = snippet$Celsius$std_core$Into$into(t0);
-	l1 = ((vader_struct_snippet$Label_t*) l0)->f_text;
+	t2 = snippet$Celsius$std_core$Into$into(t0);
+	l1 = ((vader_struct_snippet$Label_t*) t2)->f_text;
 	t1 = concat_3(15u, l1, 6u);
 	std_console$println__string(t1);
 	vader_struct_snippet$Celsius_t* _a20_obj = (vader_struct_snippet$Celsius_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Celsius_t));

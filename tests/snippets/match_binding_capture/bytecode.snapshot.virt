@@ -162,11 +162,13 @@ fn 2 snippet$main () -> i32
   local.get 2   ; __off_1
   call 8   ; std_core$finish_buffer
   call 13   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 3 __lambda_snippet_0 (ref) -> i32
-  local.field 0 6 0   ; arg 0 __lambda_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 6 0   ; __lambda_env_snippet_1.cap_0
   ref.cast 3   ; i32
   i32.const 2
   i32.checked_mul
@@ -176,12 +178,14 @@ end
 fn 4 __lambda_snippet_2 (ref) -> i32
   local $field_3 i32
   local $field_6 i32
-  local.field 0 7 0   ; arg 0 __lambda_env_snippet_3.cap_0
+  local.get 0   ; arg 0
+  struct.get 7 0   ; __lambda_env_snippet_3.cap_0
   ref.cast 4   ; snippet$Point
   struct.get 4 0   ; snippet$Point.x
   ref.cast 3   ; i32
   local.set 1   ; $field_3
-  local.field 0 7 0   ; arg 0 __lambda_env_snippet_3.cap_0
+  local.get 0   ; arg 0
+  struct.get 7 0   ; __lambda_env_snippet_3.cap_0
   ref.cast 4   ; snippet$Point
   struct.get 4 1   ; snippet$Point.y
   ref.cast 3   ; i32
@@ -193,13 +197,15 @@ fn 4 __lambda_snippet_2 (ref) -> i32
 end
 
 fn 5 __lambda_snippet_4 (ref) -> i32
-  local.field 0 8 0   ; arg 0 __lambda_env_snippet_5.cap_0
+  local.get 0   ; arg 0
+  struct.get 8 0   ; __lambda_env_snippet_5.cap_0
   ref.cast 3   ; i32
   return
 end
 
 fn 6 __lambda_snippet_6 (ref) -> i32
-  local.field 0 9 0   ; arg 0 __lambda_env_snippet_7.cap_0
+  local.get 0   ; arg 0
+  struct.get 9 0   ; __lambda_env_snippet_7.cap_0
   ref.cast 4   ; snippet$Point
   struct.get 4 0   ; snippet$Point.x
   ref.cast 3   ; i32
@@ -419,7 +425,8 @@ fn 10 std_console$write (u8,string) -> void
 end
 
 fn 11 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 12 std_console$write_bytes (u8,ref,i64) -> i32

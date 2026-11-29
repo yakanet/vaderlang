@@ -210,7 +210,8 @@ fn 0 snippet$main () -> i32
   local.get 1   ; __off_2
   call 11   ; std_core$finish_buffer
   call 17   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 __defer_snippet_0 (ref) -> void
@@ -303,7 +304,8 @@ fn 5 __lambda_snippet_7 (i32) -> i32
 end
 
 fn 6 __lambda_snippet_10 (ref) -> i32
-  local.field 0 6 0   ; arg 0 __lambda_env_snippet_11.cap_0
+  local.get 0   ; arg 0
+  struct.get 6 0   ; __lambda_env_snippet_11.cap_0
   ref.cast 2   ; i32
   i32.const 1
   i32.checked_add
@@ -311,7 +313,8 @@ fn 6 __lambda_snippet_10 (ref) -> i32
 end
 
 fn 7 __lambda_snippet_8 (ref) -> i32
-  local.field 0 7 0   ; arg 0 __lambda_env_snippet_9.cap_0
+  local.get 0   ; arg 0
+  struct.get 7 0   ; __lambda_env_snippet_9.cap_0
   ref.cast 2   ; i32
   struct.new 6   ; __lambda_env_snippet_11
   call 6   ; __lambda_snippet_10
@@ -319,7 +322,8 @@ fn 7 __lambda_snippet_8 (ref) -> i32
 end
 
 fn 8 __lambda_snippet_14 (ref) -> i32
-  local.field 0 8 0   ; arg 0 __lambda_env_snippet_15.cap_0
+  local.get 0   ; arg 0
+  struct.get 8 0   ; __lambda_env_snippet_15.cap_0
   ref.cast 2   ; i32
   i32.const 2
   i32.checked_add
@@ -327,7 +331,8 @@ fn 8 __lambda_snippet_14 (ref) -> i32
 end
 
 fn 9 __lambda_snippet_12 (ref) -> i32
-  local.field 0 9 0   ; arg 0 __lambda_env_snippet_13.cap_0
+  local.get 0   ; arg 0
+  struct.get 9 0   ; __lambda_env_snippet_13.cap_0
   ref.cast 2   ; i32
   struct.new 8   ; __lambda_env_snippet_15
   call 8   ; __lambda_snippet_14
@@ -562,7 +567,8 @@ fn 14 std_console$write (u8,string) -> void
 end
 
 fn 15 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 16 std_console$write_bytes (u8,ref,i64) -> i32

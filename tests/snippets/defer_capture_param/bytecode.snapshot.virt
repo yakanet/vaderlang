@@ -107,7 +107,8 @@ fn 3 snippet$main () -> i32
   string.const 3   ; "counter.hits="
   call 9   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 4 0   ; counter snippet$Counter.hits
+  local.get 0   ; counter
+  struct.get 4 0   ; snippet$Counter.hits
   ref.cast 3   ; i64
   local.set 3   ; $field_14
   local.get 1   ; __buf_0
@@ -121,7 +122,8 @@ fn 3 snippet$main () -> i32
   call 14   ; std_console$println__string
   string.const 4   ; "world"
   call 2   ; snippet$make_greeter
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 4 __defer_snippet_0 (ref) -> void
@@ -129,7 +131,8 @@ fn 4 __defer_snippet_0 (ref) -> void
   local $call_4 i64
   local __buf_1 ref
   local $field_15 i64
-  local.field 0 6 0   ; arg 0 __defer_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 6 0   ; __defer_env_snippet_1.cap_0
   ref.cast 2   ; string
   local.tee 1   ; __p_0
   string.byte_len
@@ -156,7 +159,8 @@ fn 4 __defer_snippet_0 (ref) -> void
   string.const 6   ; " with code="
   call 9   ; std_core$write_string_at
   local.set 2   ; $call_4
-  local.field 0 6 1   ; arg 0 __defer_env_snippet_1.cap_1
+  local.get 0   ; arg 0
+  struct.get 6 1   ; __defer_env_snippet_1.cap_1
   ref.cast 3   ; i64
   local.set 4   ; $field_15
   local.get 3   ; __buf_1
@@ -175,13 +179,16 @@ fn 5 __defer_snippet_2 (ref) -> void
   local $field_1 ref
   local $field_3 i64
   local $field_4 i64
-  local.field 0 7 0   ; arg 0 __defer_env_snippet_3.cap_0
+  local.get 0   ; arg 0
+  struct.get 7 0   ; __defer_env_snippet_3.cap_0
   local.set 1   ; $field_1
-  local.field 0 7 0   ; arg 0 __defer_env_snippet_3.cap_0
+  local.get 0   ; arg 0
+  struct.get 7 0   ; __defer_env_snippet_3.cap_0
   struct.get 4 0   ; snippet$Counter.hits
   ref.cast 3   ; i64
   local.set 2   ; $field_3
-  local.field 0 7 1   ; arg 0 __defer_env_snippet_3.cap_1
+  local.get 0   ; arg 0
+  struct.get 7 1   ; __defer_env_snippet_3.cap_1
   ref.cast 3   ; i64
   local.set 3   ; $field_4
   local.get 2   ; $field_3
@@ -196,7 +203,8 @@ end
 
 fn 6 __lambda_snippet_4 (ref) -> void
   local $field_2 string
-  local.field 0 8 0   ; arg 0 __lambda_env_snippet_5.cap_0
+  local.get 0   ; arg 0
+  struct.get 8 0   ; __lambda_env_snippet_5.cap_0
   ref.cast 2   ; string
   local.set 1   ; $field_2
   string.const 7   ; "hello "
@@ -434,7 +442,8 @@ fn 11 std_console$write (u8,string) -> void
 end
 
 fn 12 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 13 std_console$write_bytes (u8,ref,i64) -> i32

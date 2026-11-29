@@ -36,7 +36,8 @@ vtable snippet_shelf$Named.name 2 0
 export main 1
 
 fn 0 snippet$Book$snippet_shelf$Named$name (ref) -> string
-  local.field 0 2 0   ; arg 0 snippet$Book.title
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Book.title
   ref.cast 3   ; string
   return
 end
@@ -116,18 +117,21 @@ fn 1 snippet$main () -> i32
   local.get 4   ; __off_1
   call 7   ; std_core$finish_buffer
   call 17   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 snippet$snippet_shelf$Sorted$Size$size__Any (ref) -> i64
-  local.field 0 5 0   ; arg 0 snippet_shelf$Sorted__Any.item
+  local.get 0   ; arg 0
+  struct.get 5 0   ; snippet_shelf$Sorted__Any.item
   virtual.call 1 snippet_shelf$Named.name -> string
   call 10   ; std_core$len_1
   return
 end
 
 fn 3 snippet$snippet_shelf$Sorted$Width$width__Any (ref) -> i64
-  local.field 0 5 0   ; arg 0 snippet_shelf$Sorted__Any.item
+  local.get 0   ; arg 0
+  struct.get 5 0   ; snippet_shelf$Sorted__Any.item
   virtual.call 1 snippet_shelf$Named.name -> string
   call 10   ; std_core$len_1
   i64.const 2
@@ -136,7 +140,8 @@ fn 3 snippet$snippet_shelf$Sorted$Width$width__Any (ref) -> i64
 end
 
 fn 4 snippet$Pair$Size$size__Any (ref) -> i64
-  local.field 0 7 0   ; arg 0 snippet$Pair__Any.left
+  local.get 0   ; arg 0
+  struct.get 7 0   ; snippet$Pair__Any.left
   virtual.call 1 snippet_shelf$Named.name -> string
   call 10   ; std_core$len_1
   return
@@ -795,7 +800,8 @@ fn 14 std_console$write (u8,string) -> void
 end
 
 fn 15 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 16 std_console$write_bytes (u8,ref,i64) -> i32

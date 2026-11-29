@@ -311,7 +311,8 @@ test_a_defer_runs_its_closure_through_the_table :: fn() -> void {
         Bc.FnRef { .function_index = 1, .type_id = 0 },
         Bc.DeferPush {},
         Bc.DeferPopExec { .count = 1 },
-        Bc.ReturnLit { .value = Bc.I32Const { .value = 0 } },
+        Bc.I32Const { .value = 0 },
+        Bc.Return {},
     ]
     program :: straight(body)
     program.types = [Bc.BcFn { .params = [], .return_type = 1 }, Bc.BcScalar { .val = .Void }]

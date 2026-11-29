@@ -48,7 +48,8 @@ fn 0 snippet$main () -> i32
   bool.const true
   struct.new_stack 4   ; snippet$Settings
   local.set 2   ; s3
-  local.field 0 4 0   ; s1 snippet$Settings.name
+  local.get 0   ; s1
+  struct.get 4 0   ; snippet$Settings.name
   ref.cast 3   ; string
   local.tee 3   ; __p_0
   string.byte_len
@@ -70,7 +71,8 @@ fn 0 snippet$main () -> i32
   string.const 3   ; ": timeout="
   call 3   ; std_core$write_string_at
   local.set 4   ; $call_18
-  local.field 0 4 1   ; s1 snippet$Settings.timeout
+  local.get 0   ; s1
+  struct.get 4 1   ; snippet$Settings.timeout
   ref.cast 2   ; i32
   i32.to_i64
   local.set 6   ; $cast_28
@@ -84,7 +86,8 @@ fn 0 snippet$main () -> i32
   string.const 4   ; " debug="
   call 3   ; std_core$write_string_at
   local.set 4   ; $call_18
-  local.field 0 4 2   ; s1 snippet$Settings.debug
+  local.get 0   ; s1
+  struct.get 4 2   ; snippet$Settings.debug
   ref.cast 5   ; bool
   local.set 7   ; $field_32
   local.get 5   ; __buf_1
@@ -96,7 +99,8 @@ fn 0 snippet$main () -> i32
   local.get 4   ; $call_18
   call 2   ; std_core$finish_buffer
   call 9   ; std_console$println__string
-  local.field 1 4 0   ; s2 snippet$Settings.name
+  local.get 1   ; s2
+  struct.get 4 0   ; snippet$Settings.name
   ref.cast 3   ; string
   local.tee 3   ; __p_0
   string.byte_len
@@ -118,7 +122,8 @@ fn 0 snippet$main () -> i32
   string.const 3   ; ": timeout="
   call 3   ; std_core$write_string_at
   local.set 4   ; $call_18
-  local.field 1 4 1   ; s2 snippet$Settings.timeout
+  local.get 1   ; s2
+  struct.get 4 1   ; snippet$Settings.timeout
   ref.cast 2   ; i32
   i32.to_i64
   local.set 6   ; $cast_28
@@ -132,7 +137,8 @@ fn 0 snippet$main () -> i32
   string.const 4   ; " debug="
   call 3   ; std_core$write_string_at
   local.set 4   ; $call_18
-  local.field 1 4 2   ; s2 snippet$Settings.debug
+  local.get 1   ; s2
+  struct.get 4 2   ; snippet$Settings.debug
   ref.cast 5   ; bool
   local.set 7   ; $field_32
   local.get 0   ; s1
@@ -144,7 +150,8 @@ fn 0 snippet$main () -> i32
   local.get 4   ; $call_18
   call 2   ; std_core$finish_buffer
   call 9   ; std_console$println__string
-  local.field 2 4 0   ; s3 snippet$Settings.name
+  local.get 2   ; s3
+  struct.get 4 0   ; snippet$Settings.name
   ref.cast 3   ; string
   local.tee 3   ; __p_0
   string.byte_len
@@ -166,7 +173,8 @@ fn 0 snippet$main () -> i32
   string.const 3   ; ": timeout="
   call 3   ; std_core$write_string_at
   local.set 4   ; $call_18
-  local.field 2 4 1   ; s3 snippet$Settings.timeout
+  local.get 2   ; s3
+  struct.get 4 1   ; snippet$Settings.timeout
   ref.cast 2   ; i32
   i32.to_i64
   local.set 6   ; $cast_28
@@ -180,7 +188,8 @@ fn 0 snippet$main () -> i32
   string.const 4   ; " debug="
   call 3   ; std_core$write_string_at
   local.set 4   ; $call_18
-  local.field 2 4 2   ; s3 snippet$Settings.debug
+  local.get 2   ; s3
+  struct.get 4 2   ; snippet$Settings.debug
   ref.cast 5   ; bool
   local.set 7   ; $field_32
   local.get 0   ; s1
@@ -192,7 +201,8 @@ fn 0 snippet$main () -> i32
   local.get 4   ; $call_18
   call 2   ; std_core$finish_buffer
   call 9   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 concat_2 (string,string) -> string
@@ -440,7 +450,8 @@ fn 6 std_console$write (u8,string) -> void
 end
 
 fn 7 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 8 std_console$write_bytes (u8,ref,i64) -> i32

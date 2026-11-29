@@ -31,10 +31,12 @@ fn 0 snippet$describe (ref) -> string
   local $call_6 i64
   local $call_7 i64
   local __buf_2 ref
-  local.field 0 2 1   ; arg 0 snippet$Route.method
+  local.get 0   ; arg 0
+  struct.get 2 1   ; snippet$Route.method
   ref.cast 3   ; string
   local.set 1   ; __p_0
-  local.field 0 2 0   ; arg 0 snippet$Route.path
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Route.path
   ref.cast 3   ; string
   local.set 2   ; __p_1
   local.get 1   ; __p_0
@@ -74,7 +76,8 @@ fn 0 snippet$describe (ref) -> string
   string.const 0   ; " "
   call 4   ; std_core$write_string_at
   local.set 3   ; $call_6
-  local.field 0 2 2   ; arg 0 snippet$Route.tags
+  local.get 0   ; arg 0
+  struct.get 2 2   ; snippet$Route.tags
   array.len
   local.set 4   ; $call_7
   local.get 5   ; __buf_2
@@ -108,7 +111,8 @@ fn 1 snippet$main () -> i32
   struct.new 2   ; snippet$Route
   call 0   ; snippet$describe
   call 9   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 concat_2 (string,string) -> string
@@ -339,7 +343,8 @@ fn 6 std_console$write (u8,string) -> void
 end
 
 fn 7 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 8 std_console$write_bytes (u8,ref,i64) -> i32

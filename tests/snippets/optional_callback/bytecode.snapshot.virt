@@ -105,16 +105,19 @@ end
 fn 3 snippet$press (ref) -> string
   local handler ref
   local __fallback_0 any
-  local.field 0 7 1   ; arg 0 snippet$Button.on_click
+  local.get 0   ; arg 0
+  struct.get 7 1   ; snippet$Button.on_click
   local.tee 2   ; __fallback_0
   type_check 0   ; null
   if $L0 void
-    return.lit string.const 0   ; "nothing"
+    string.const 0   ; "nothing"
+    return
   end $L0
   local.get 2   ; __fallback_0
   ref.cast 20   ; fn
   local.set 1   ; handler
-  local.field 0 7 0   ; arg 0 snippet$Button.label
+  local.get 0   ; arg 0
+  struct.get 7 0   ; snippet$Button.label
   ref.cast 8   ; string
   retag 8   ; string
   local.get 1   ; handler
@@ -143,7 +146,8 @@ fn 4 snippet$describe (any,i64) -> string
 end
 
 fn 5 snippet$Gauge$std_core$Add$add$1 (ref,f64) -> f64
-  local.field 0 12 0   ; arg 0 snippet$Gauge.level
+  local.get 0   ; arg 0
+  struct.get 12 0   ; snippet$Gauge.level
   ref.cast 2   ; i32
   i32.to_f64
   local.get 1   ; arg 1
@@ -286,7 +290,8 @@ fn 6 snippet$main () -> i32
   local.tee 1   ; doubled
   type_check 0   ; null
   if $L0 void
-    return.lit i32.const 0
+    i32.const 0
+    return
   end $L0
   local.get 1   ; doubled
   ref.cast 26   ; fn
@@ -301,12 +306,14 @@ fn 6 snippet$main () -> i32
   local.get 4   ; $call_49
   call 16   ; concat_2
   call 47   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 7 __lambda_snippet_0 (ref,i32) -> i32
   local $field_2 i32
-  local.field 0 14 0   ; arg 0 __lambda_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 14 0   ; __lambda_env_snippet_1.cap_0
   ref.cast 2   ; i32
   local.set 2   ; $field_2
   local.get 1   ; arg 1
@@ -393,7 +400,8 @@ fn 12 __lambda_snippet_6 (i64) -> string
 end
 
 fn 13 __method_snippet_7 (ref,f64) -> f64
-  local.field 0 15 0   ; arg 0 __method_env_snippet_8.receiver
+  local.get 0   ; arg 0
+  struct.get 15 0   ; __method_env_snippet_8.receiver
   local.get 1   ; arg 1
   call 5   ; snippet$Gauge$std_core$Add$add$1
   return
@@ -729,13 +737,16 @@ fn 22 std_core$format_f64 (f64) -> string
     i64.const 0
     i64.ne
     if $L1 void
-      return.lit string.const 15   ; "nan"
+      string.const 15   ; "nan"
+      return
     end $L1
     local.get 2   ; sign
     if $L2 void
-      return.lit string.const 16   ; "-inf"
+      string.const 16   ; "-inf"
+      return
     end $L2
-    return.lit string.const 17   ; "inf"
+    string.const 17   ; "inf"
+    return
   end $L0
   local.get 1   ; bits
   i64.const 0
@@ -747,9 +758,11 @@ fn 22 std_core$format_f64 (f64) -> string
     if $L4 void
       local.get 2   ; sign
       if $L5 void
-        return.lit string.const 18   ; "-0.0"
+        string.const 18   ; "-0.0"
+        return
       end $L5
-      return.lit string.const 19   ; "0.0"
+      string.const 19   ; "0.0"
+      return
     end $L4
   end $L3
   local.get 3   ; significand
@@ -1628,7 +1641,8 @@ fn 35 std_core$decimal_width (u64) -> i32
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L0
   i32.const 0
   local.set 1   ; width
@@ -1810,9 +1824,11 @@ end
 fn 41 std_core$b2u (bool) -> u64
   local.get 0   ; arg 0
   if $L0 void
-    return.lit i64.const 1
+    i64.const 1
+    return
   end $L0
-  return.lit i64.const 0
+  i64.const 0
+  return
 end
 
 fn 42 std_core$shifted (u64,u64) -> (u64,u64)
@@ -1941,7 +1957,8 @@ fn 44 std_console$write (u8,string) -> void
 end
 
 fn 45 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 46 std_console$write_bytes (u8,ref,i64) -> i32

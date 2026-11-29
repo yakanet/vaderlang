@@ -117,13 +117,13 @@ static vader_box_t snippet$parse(uint32_t l0) {
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	if (l0 == 78u) {
-		{ vader_box_t __vret = vader_box_i32(4u, INT32_C(0)); vader_gc_top = gc_frame.prev; return __vret; }
+		{ vader_gc_top = gc_frame.prev; return vader_box_i32(4u, INT32_C(0)); }
 	}
 	if (l0 == 69u) {
-		{ vader_box_t __vret = vader_box_i32(4u, INT32_C(1)); vader_gc_top = gc_frame.prev; return __vret; }
+		{ vader_gc_top = gc_frame.prev; return vader_box_i32(4u, INT32_C(1)); }
 	}
 	if (l0 == 83u) {
-		{ vader_box_t __vret = vader_box_i32(4u, INT32_C(2)); vader_gc_top = gc_frame.prev; return __vret; }
+		{ vader_gc_top = gc_frame.prev; return vader_box_i32(4u, INT32_C(2)); }
 	}
 	if (!(l0 == 87u)) {
 		vader_struct_std_string$ParseError_t* _a0_obj = (vader_struct_std_string$ParseError_t*) vader_gc_alloc(sizeof(vader_struct_std_string$ParseError_t));
@@ -132,7 +132,7 @@ static vader_box_t snippet$parse(uint32_t l0) {
 		t0 = (void*) _a0_obj;
 		{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	{ vader_box_t __vret = vader_box_i32(4u, INT32_C(3)); vader_gc_top = gc_frame.prev; return __vret; }
+	{ vader_gc_top = gc_frame.prev; return vader_box_i32(4u, INT32_C(3)); }
 }
 
 static vader_string_t snippet$dir_label(uint8_t l0) {

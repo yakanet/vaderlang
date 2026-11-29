@@ -65,13 +65,15 @@ fn 0 snippet$main () -> i32
   i64.const 3
   struct.new_stack 16   ; std_numbers$NumberFormat
   local.tee 0   ; common
-  local.set 1   ; __spread_0
-  local.field 1 16 0   ; __spread_0 std_numbers$NumberFormat.sign
+  local.tee 1   ; __spread_0
+  struct.get 16 0   ; std_numbers$NumberFormat.sign
   local.set 2   ; $field_7
-  local.field 1 16 1   ; __spread_0 std_numbers$NumberFormat.separator
+  local.get 1   ; __spread_0
+  struct.get 16 1   ; std_numbers$NumberFormat.separator
   ref.cast 3   ; string
   local.set 3   ; $field_8
-  local.field 1 16 2   ; __spread_0 std_numbers$NumberFormat.group
+  local.get 1   ; __spread_0
+  struct.get 16 2   ; std_numbers$NumberFormat.group
   ref.cast 4   ; i64
   local.set 4   ; $field_9
   local.get 2   ; $field_7
@@ -139,12 +141,15 @@ fn 0 snippet$main () -> i32
   local.get 1   ; __spread_0
   call 40   ; std_numbers$format_unsigned
   call 38   ; std_console$println__string
-  local.field 0 16 0   ; common std_numbers$NumberFormat.sign
+  local.get 0   ; common
+  struct.get 16 0   ; std_numbers$NumberFormat.sign
   local.set 2   ; $field_7
-  local.field 0 16 1   ; common std_numbers$NumberFormat.separator
+  local.get 0   ; common
+  struct.get 16 1   ; std_numbers$NumberFormat.separator
   ref.cast 3   ; string
   local.set 3   ; $field_8
-  local.field 0 16 2   ; common std_numbers$NumberFormat.group
+  local.get 0   ; common
+  struct.get 16 2   ; std_numbers$NumberFormat.group
   ref.cast 4   ; i64
   local.set 4   ; $field_9
   local.get 2   ; $field_7
@@ -198,7 +203,8 @@ fn 0 snippet$main () -> i32
   i64.const 2
   call 42   ; std_numbers$to_fixed
   call 38   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 concat_2 (string,string) -> string
@@ -1111,13 +1117,16 @@ fn 13 std_core$format_f64 (f64) -> string
     i64.const 0
     i64.ne
     if $L1 void
-      return.lit string.const 4   ; "nan"
+      string.const 4   ; "nan"
+      return
     end $L1
     local.get 2   ; sign
     if $L2 void
-      return.lit string.const 5   ; "-inf"
+      string.const 5   ; "-inf"
+      return
     end $L2
-    return.lit string.const 6   ; "inf"
+    string.const 6   ; "inf"
+    return
   end $L0
   local.get 1   ; bits
   i64.const 0
@@ -1129,9 +1138,11 @@ fn 13 std_core$format_f64 (f64) -> string
     if $L4 void
       local.get 2   ; sign
       if $L5 void
-        return.lit string.const 7   ; "-0.0"
+        string.const 7   ; "-0.0"
+        return
       end $L5
-      return.lit string.const 8   ; "0.0"
+      string.const 8   ; "0.0"
+      return
     end $L4
   end $L3
   local.get 3   ; significand
@@ -2010,7 +2021,8 @@ fn 26 std_core$decimal_width (u64) -> i32
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L0
   i32.const 0
   local.set 1   ; width
@@ -2192,9 +2204,11 @@ end
 fn 32 std_core$b2u (bool) -> u64
   local.get 0   ; arg 0
   if $L0 void
-    return.lit i64.const 1
+    i64.const 1
+    return
   end $L0
-  return.lit i64.const 0
+  i64.const 0
+  return
 end
 
 fn 33 std_core$shifted (u64,u64) -> (u64,u64)
@@ -2323,7 +2337,8 @@ fn 35 std_console$write (u8,string) -> void
 end
 
 fn 36 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 37 std_console$write_bytes (u8,ref,i64) -> i32
@@ -2427,7 +2442,8 @@ fn 41 std_numbers$format_1 (f64,ref) -> string
     call 12   ; std_core$f64$Display$to_string
     return
   end $L0
-  local.field 1 14 4   ; arg 1 std_numbers$DecimalFormat.decimals
+  local.get 1   ; arg 1
+  struct.get 14 4   ; std_numbers$DecimalFormat.decimals
   local.tee 2   ; __fallback_0
   type_check 0   ; null
   if $L1 void
@@ -2452,7 +2468,8 @@ fn 41 std_numbers$format_1 (f64,ref) -> string
   f64.const 0.0 0
   f64.lt
   if $L2 void
-    local.field 4 15 0   ; d std_numbers$DecimalDigits.digits
+    local.get 4   ; d
+    struct.get 15 0   ; std_numbers$DecimalDigits.digits
     ref.cast 3   ; string
     local.set 6   ; $field_19
     data.const 1 23   ; pool[1] std_numbers$DecimalDigits[]
@@ -2469,7 +2486,8 @@ fn 41 std_numbers$format_1 (f64,ref) -> string
     bool.const false
     local.set 5   ; and_res
   end $L2
-  local.field 1 14 0   ; arg 1 std_numbers$DecimalFormat.sign
+  local.get 1   ; arg 1
+  struct.get 14 0   ; std_numbers$DecimalFormat.sign
   local.set 8   ; $field_26
   local.get 5   ; and_res
   local.get 8   ; $field_26
@@ -2511,11 +2529,13 @@ fn 43 std_numbers$write_integer (u64,bool,ref) -> string
   local sign string
   local $call_15 string
   local $field_16 string
-  local.field 2 13 3   ; arg 2 std_numbers$IntFormat.base
+  local.get 2   ; arg 2
+  struct.get 13 3   ; std_numbers$IntFormat.base
   ref.cast 2   ; i32
   call 48   ; std_numbers$integer_base
   local.set 3   ; base
-  local.field 2 13 5   ; arg 2 std_numbers$IntFormat.uppercase
+  local.get 2   ; arg 2
+  struct.get 13 5   ; std_numbers$IntFormat.uppercase
   ref.cast 11   ; bool
   local.set 4   ; $field_6
   local.get 0   ; arg 0
@@ -2523,7 +2543,8 @@ fn 43 std_numbers$write_integer (u64,bool,ref) -> string
   local.get 4   ; $field_6
   call 49   ; std_numbers$digits_in_base
   local.set 5   ; $call_7
-  local.field 2 13 6   ; arg 2 std_numbers$IntFormat.digits
+  local.get 2   ; arg 2
+  struct.get 13 6   ; std_numbers$IntFormat.digits
   ref.cast 4   ; i64
   local.set 6   ; $field_8
   local.get 5   ; $call_7
@@ -2531,7 +2552,8 @@ fn 43 std_numbers$write_integer (u64,bool,ref) -> string
   char.const 48
   call 65   ; std_string$pad_start
   local.set 5   ; $call_7
-  local.field 2 13 0   ; arg 2 std_numbers$IntFormat.sign
+  local.get 2   ; arg 2
+  struct.get 13 0   ; std_numbers$IntFormat.sign
   local.set 7   ; $field_12
   local.get 1   ; arg 1
   local.get 7   ; $field_12
@@ -2541,10 +2563,12 @@ fn 43 std_numbers$write_integer (u64,bool,ref) -> string
   local.get 2   ; arg 2
   call 50   ; std_numbers$prefix_text
   local.set 9   ; $call_15
-  local.field 2 13 1   ; arg 2 std_numbers$IntFormat.separator
+  local.get 2   ; arg 2
+  struct.get 13 1   ; std_numbers$IntFormat.separator
   ref.cast 3   ; string
   local.set 10   ; $field_16
-  local.field 2 13 2   ; arg 2 std_numbers$IntFormat.group
+  local.get 2   ; arg 2
+  struct.get 13 2   ; std_numbers$IntFormat.group
   ref.cast 4   ; i64
   local.set 6   ; $field_8
   local.get 5   ; $call_7
@@ -2561,18 +2585,21 @@ end
 
 fn 44 std_numbers$rounded_for (ref,ref,i64) -> ref
   local $add_checked_9 i64
-  local.field 1 14 4   ; arg 1 std_numbers$DecimalFormat.decimals
+  local.get 1   ; arg 1
+  struct.get 14 4   ; std_numbers$DecimalFormat.decimals
   type_check 0   ; null
   if $L0 void
     local.get 0   ; arg 0
     return
   end $L0
-  local.field 1 14 3   ; arg 1 std_numbers$DecimalFormat.notation
+  local.get 1   ; arg 1
+  struct.get 14 3   ; std_numbers$DecimalFormat.notation
   i32.const 1
   i32.eq
   if $L1 void
   else
-    local.field 0 15 1   ; arg 0 std_numbers$DecimalDigits.point
+    local.get 0   ; arg 0
+    struct.get 15 1   ; std_numbers$DecimalDigits.point
     ref.cast 4   ; i64
     local.get 2   ; arg 2
     i64.checked_add
@@ -2614,11 +2641,12 @@ fn 45 std_numbers$shortest_digits (f64) -> ref
   end $L0
   local.get 3   ; __fallback_0
   ref.cast 19   ; __Tuple_string_string_66940ed4
-  local.set 2   ; cut
-  local.field 2 19 0   ; cut __Tuple_string_string_66940ed4._0
+  local.tee 2   ; cut
+  struct.get 19 0   ; __Tuple_string_string_66940ed4._0
   ref.cast 3   ; string
   local.set 1   ; text
-  local.field 2 19 1   ; cut __Tuple_string_string_66940ed4._1
+  local.get 2   ; cut
+  struct.get 19 1   ; __Tuple_string_string_66940ed4._1
   ref.cast 3   ; string
   call 54   ; std_numbers$exponent_value
   local.set 4   ; $call_15
@@ -2631,23 +2659,27 @@ end
 fn 46 std_numbers$sign_text (bool,u8) -> string
   local.get 0   ; arg 0
   if $L0 void
-    return.lit string.const 10   ; "-"
+    string.const 10   ; "-"
+    return
   end $L0
   local.get 1   ; arg 1
   i32.const 1
   i32.eq
   if $L1 void
   else
-    return.lit string.const 1   ; ""
+    string.const 1   ; ""
+    return
   end $L1
-  return.lit string.const 12   ; "+"
+  string.const 12   ; "+"
+  return
 end
 
 fn 47 std_numbers$notation_text (ref,ref,i64) -> string
   local $call_7 string
   local $field_8 string
   local $field_9 i64
-  local.field 1 14 3   ; arg 1 std_numbers$DecimalFormat.notation
+  local.get 1   ; arg 1
+  struct.get 14 3   ; std_numbers$DecimalFormat.notation
   i32.const 1
   i32.eq
   if $L0 void
@@ -2655,10 +2687,12 @@ fn 47 std_numbers$notation_text (ref,ref,i64) -> string
     local.get 0   ; arg 0
     call 57   ; std_numbers$integer_digits
     local.set 3   ; $call_7
-    local.field 1 14 1   ; arg 1 std_numbers$DecimalFormat.separator
+    local.get 1   ; arg 1
+    struct.get 14 1   ; std_numbers$DecimalFormat.separator
     ref.cast 3   ; string
     local.set 4   ; $field_8
-    local.field 1 14 2   ; arg 1 std_numbers$DecimalFormat.group
+    local.get 1   ; arg 1
+    struct.get 14 2   ; std_numbers$DecimalFormat.group
     ref.cast 4   ; i64
     local.set 5   ; $field_9
     local.get 3   ; $call_7
@@ -2686,7 +2720,8 @@ fn 48 std_numbers$integer_base (i32) -> u64
   i32.const 2
   i32.lt
   if $L0 void
-    return.lit i64.const 10
+    i64.const 10
+    return
   end $L0
   local.get 0   ; arg 0
   i32.const 36
@@ -2697,7 +2732,8 @@ fn 48 std_numbers$integer_base (i32) -> u64
     i32.to_i64
     return
   end $L1
-  return.lit i64.const 10
+  i64.const 10
+  return
 end
 
 fn 49 std_numbers$digits_in_base (u64,u64,bool) -> string
@@ -2712,7 +2748,8 @@ fn 49 std_numbers$digits_in_base (u64,u64,bool) -> string
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit string.const 13   ; "0"
+    string.const 13   ; "0"
+    return
   end $L0
   array.new 24 0   ; char[]
   local.set 3   ; reversed
@@ -2779,11 +2816,13 @@ end
 
 fn 50 std_numbers$prefix_text (u64,ref) -> string
   local if_res string
-  local.field 1 13 4   ; arg 1 std_numbers$IntFormat.prefix
+  local.get 1   ; arg 1
+  struct.get 13 4   ; std_numbers$IntFormat.prefix
   ref.cast 11   ; bool
   if $L0 void
   else
-    return.lit string.const 1   ; ""
+    string.const 1   ; ""
+    return
   end $L0
   local.get 0   ; arg 0
   i64.const 2
@@ -2905,7 +2944,8 @@ fn 52 std_numbers$round_at (ref,i64) -> ref
   local sb ref
   local $cast_52 char
   local $field_54 i64
-  local.field 0 15 0   ; arg 0 std_numbers$DecimalDigits.digits
+  local.get 0   ; arg 0
+  struct.get 15 0   ; std_numbers$DecimalDigits.digits
   ref.cast 3   ; string
   call.import 0   ; std_core$Runtime$bytes
   local.tee 2   ; b
@@ -2943,13 +2983,15 @@ fn 52 std_numbers$round_at (ref,i64) -> ref
       i32.const 53
       u32.lt
       if $L4 void
-        local.field 0 15 0   ; arg 0 std_numbers$DecimalDigits.digits
+        local.get 0   ; arg 0
+        struct.get 15 0   ; std_numbers$DecimalDigits.digits
         ref.cast 3   ; string
         i64.const 0
         local.get 1   ; arg 1
         string.byte_slice
         local.set 4   ; $call_23
-        local.field 0 15 1   ; arg 0 std_numbers$DecimalDigits.point
+        local.get 0   ; arg 0
+        struct.get 15 1   ; std_numbers$DecimalDigits.point
         ref.cast 4   ; i64
         local.set 3   ; $len_5
         local.get 4   ; $call_23
@@ -2993,7 +3035,8 @@ fn 52 std_numbers$round_at (ref,i64) -> ref
         array.new 21 0   ; string[]
         struct.new 20   ; std_string__builder$StringBuilder
         local.set 5   ; sb
-        local.field 0 15 0   ; arg 0 std_numbers$DecimalDigits.digits
+        local.get 0   ; arg 0
+        struct.get 15 0   ; std_numbers$DecimalDigits.digits
         ref.cast 3   ; string
         i64.const 0
         local.get 3   ; $len_5
@@ -3016,7 +3059,8 @@ fn 52 std_numbers$round_at (ref,i64) -> ref
         local.get 5   ; sb
         call 75   ; std_string__builder$StringBuilder$std_core$Display$to_string
         local.set 4   ; $call_23
-        local.field 0 15 1   ; arg 0 std_numbers$DecimalDigits.point
+        local.get 0   ; arg 0
+        struct.get 15 1   ; std_numbers$DecimalDigits.point
         ref.cast 4   ; i64
         local.set 7   ; $field_54
         local.get 4   ; $call_23
@@ -3024,7 +3068,8 @@ fn 52 std_numbers$round_at (ref,i64) -> ref
         struct.new 15   ; std_numbers$DecimalDigits
         return
       end $L9
-      local.field 0 15 1   ; arg 0 std_numbers$DecimalDigits.point
+      local.get 0   ; arg 0
+      struct.get 15 1   ; std_numbers$DecimalDigits.point
       ref.cast 4   ; i64
       i64.const 1
       i64.checked_add
@@ -3062,17 +3107,20 @@ fn 53 std_numbers$digits_of (string,i64) -> ref
     ref.cast 19   ; __Tuple_string_string_66940ed4
     local.set 2   ; sides
   end $L0
-  local.field 2 19 0   ; sides __Tuple_string_string_66940ed4._0
+  local.get 2   ; sides
+  struct.get 19 0   ; __Tuple_string_string_66940ed4._0
   ref.cast 3   ; string
   local.set 4   ; $field_10
-  local.field 2 19 1   ; sides __Tuple_string_string_66940ed4._1
+  local.get 2   ; sides
+  struct.get 19 1   ; __Tuple_string_string_66940ed4._1
   ref.cast 3   ; string
   local.set 5   ; $field_11
   local.get 4   ; $field_10
   local.get 5   ; $field_11
   call 1   ; concat_2
   local.set 4   ; $field_10
-  local.field 2 19 0   ; sides __Tuple_string_string_66940ed4._0
+  local.get 2   ; sides
+  struct.get 19 0   ; __Tuple_string_string_66940ed4._0
   ref.cast 3   ; string
   string.byte_len
   local.get 1   ; arg 1
@@ -3152,17 +3200,20 @@ fn 55 std_numbers$scientific_text (ref,i64) -> string
   local $call_25 i64
   local $call_26 i64
   local __buf_2 ref
-  local.field 0 15 0   ; arg 0 std_numbers$DecimalDigits.digits
+  local.get 0   ; arg 0
+  struct.get 15 0   ; std_numbers$DecimalDigits.digits
   ref.cast 3   ; string
   string.byte_len
   local.set 2   ; count
-  local.field 0 15 0   ; arg 0 std_numbers$DecimalDigits.digits
+  local.get 0   ; arg 0
+  struct.get 15 0   ; std_numbers$DecimalDigits.digits
   ref.cast 3   ; string
   i64.const 0
   i64.const 1
   string.byte_slice
   local.set 3   ; $call_8
-  local.field 0 15 0   ; arg 0 std_numbers$DecimalDigits.digits
+  local.get 0   ; arg 0
+  struct.get 15 0   ; std_numbers$DecimalDigits.digits
   ref.cast 3   ; string
   i64.const 1
   local.get 2   ; count
@@ -3173,7 +3224,8 @@ fn 55 std_numbers$scientific_text (ref,i64) -> string
   local.get 1   ; arg 1
   call 56   ; std_numbers$with_point
   local.set 3   ; $call_8
-  local.field 0 15 1   ; arg 0 std_numbers$DecimalDigits.point
+  local.get 0   ; arg 0
+  struct.get 15 1   ; std_numbers$DecimalDigits.point
   ref.cast 4   ; i64
   i64.const 1
   i64.checked_sub
@@ -3254,17 +3306,21 @@ fn 57 std_numbers$integer_digits (ref) -> string
   local $field_5 i64
   local $call_7 i64
   local $field_9 string
-  local.field 0 15 1   ; arg 0 std_numbers$DecimalDigits.point
+  local.get 0   ; arg 0
+  struct.get 15 1   ; std_numbers$DecimalDigits.point
   ref.cast 4   ; i64
   i64.const 0
   i64.le
   if $L0 void
-    return.lit string.const 13   ; "0"
+    string.const 13   ; "0"
+    return
   end $L0
-  local.field 0 15 1   ; arg 0 std_numbers$DecimalDigits.point
+  local.get 0   ; arg 0
+  struct.get 15 1   ; std_numbers$DecimalDigits.point
   ref.cast 4   ; i64
   local.set 1   ; $field_5
-  local.field 0 15 0   ; arg 0 std_numbers$DecimalDigits.digits
+  local.get 0   ; arg 0
+  struct.get 15 0   ; std_numbers$DecimalDigits.digits
   ref.cast 3   ; string
   string.byte_len
   local.set 2   ; $call_7
@@ -3273,10 +3329,12 @@ fn 57 std_numbers$integer_digits (ref) -> string
   i64.ge
   if $L1 void
   else
-    local.field 0 15 0   ; arg 0 std_numbers$DecimalDigits.digits
+    local.get 0   ; arg 0
+    struct.get 15 0   ; std_numbers$DecimalDigits.digits
     ref.cast 3   ; string
     local.set 3   ; $field_9
-    local.field 0 15 1   ; arg 0 std_numbers$DecimalDigits.point
+    local.get 0   ; arg 0
+    struct.get 15 1   ; std_numbers$DecimalDigits.point
     ref.cast 4   ; i64
     local.set 2   ; $call_7
     local.get 3   ; $field_9
@@ -3285,10 +3343,12 @@ fn 57 std_numbers$integer_digits (ref) -> string
     string.byte_slice
     return
   end $L1
-  local.field 0 15 0   ; arg 0 std_numbers$DecimalDigits.digits
+  local.get 0   ; arg 0
+  struct.get 15 0   ; std_numbers$DecimalDigits.digits
   ref.cast 3   ; string
   local.set 3   ; $field_9
-  local.field 0 15 1   ; arg 0 std_numbers$DecimalDigits.point
+  local.get 0   ; arg 0
+  struct.get 15 1   ; std_numbers$DecimalDigits.point
   ref.cast 4   ; i64
   local.set 1   ; $field_5
   local.get 3   ; $field_9
@@ -3302,27 +3362,33 @@ fn 58 std_numbers$fraction_digits (ref) -> string
   local count i64
   local $field_10 string
   local $field_11 i64
-  local.field 0 15 0   ; arg 0 std_numbers$DecimalDigits.digits
+  local.get 0   ; arg 0
+  struct.get 15 0   ; std_numbers$DecimalDigits.digits
   ref.cast 3   ; string
   string.byte_len
   local.set 1   ; count
-  local.field 0 15 1   ; arg 0 std_numbers$DecimalDigits.point
+  local.get 0   ; arg 0
+  struct.get 15 1   ; std_numbers$DecimalDigits.point
   ref.cast 4   ; i64
   local.get 1   ; count
   i64.ge
   if $L0 void
-    return.lit string.const 1   ; ""
+    string.const 1   ; ""
+    return
   end $L0
-  local.field 0 15 1   ; arg 0 std_numbers$DecimalDigits.point
+  local.get 0   ; arg 0
+  struct.get 15 1   ; std_numbers$DecimalDigits.point
   ref.cast 4   ; i64
   i64.const 0
   i64.lt
   if $L1 void
   else
-    local.field 0 15 0   ; arg 0 std_numbers$DecimalDigits.digits
+    local.get 0   ; arg 0
+    struct.get 15 0   ; std_numbers$DecimalDigits.digits
     ref.cast 3   ; string
     local.set 2   ; $field_10
-    local.field 0 15 1   ; arg 0 std_numbers$DecimalDigits.point
+    local.get 0   ; arg 0
+    struct.get 15 1   ; std_numbers$DecimalDigits.point
     ref.cast 4   ; i64
     local.set 3   ; $field_11
     local.get 2   ; $field_10
@@ -3331,10 +3397,12 @@ fn 58 std_numbers$fraction_digits (ref) -> string
     string.byte_slice
     return
   end $L1
-  local.field 0 15 0   ; arg 0 std_numbers$DecimalDigits.digits
+  local.get 0   ; arg 0
+  struct.get 15 0   ; std_numbers$DecimalDigits.digits
   ref.cast 3   ; string
   local.set 2   ; $field_10
-  local.field 0 15 1   ; arg 0 std_numbers$DecimalDigits.point
+  local.get 0   ; arg 0
+  struct.get 15 1   ; std_numbers$DecimalDigits.point
   ref.cast 4   ; i64
   local.set 3   ; $field_11
   local.get 1   ; count
@@ -3723,7 +3791,8 @@ fn 69 std_string$first_byte_offset (string,string) -> any
   local.get 2   ; n
   i64.gt
   if $L1 void
-    return.lit null.const
+    null.const
+    return
   end $L1
   local.get 1   ; arg 1
   i64.const 0
@@ -3765,7 +3834,8 @@ fn 69 std_string$first_byte_offset (string,string) -> any
       br $L2
     end $L3
   end $L2
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 70 std_string$cut_at (string,any,string) -> any
@@ -3808,7 +3878,8 @@ fn 70 std_string$cut_at (string,any,string) -> any
     struct.new 19   ; __Tuple_string_string_66940ed4
     return
   end $L0
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 71 std_string$pad_end (string,i64,char) -> string
@@ -3864,7 +3935,8 @@ fn 72 std_string$matches_at (string,i64,string) -> bool
   local.get 4   ; $call_5
   i64.gt
   if $L0 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L0
   local.get 0   ; arg 0
   string.byte_len
@@ -3875,7 +3947,8 @@ fn 72 std_string$matches_at (string,i64,string) -> bool
   local.get 4   ; $call_5
   i64.gt
   if $L1 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L1
   i64.const 0
   local.set 4   ; $call_5
@@ -3900,7 +3973,8 @@ fn 72 std_string$matches_at (string,i64,string) -> bool
       local.get 7   ; $call_16
       i32.ne
       if $L4 void
-        return.lit bool.const false
+        bool.const false
+        return
       end $L4
       local.get 4   ; $call_5
       i64.const 1
@@ -3909,13 +3983,15 @@ fn 72 std_string$matches_at (string,i64,string) -> bool
       br $L2
     end $L3
   end $L2
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 73 std_string__builder$append_char (ref,char) -> void
   local $field_2 ref
   local $call_4 string
-  local.field 0 20 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 20 0   ; std_string__builder$StringBuilder.parts
   local.set 2   ; $field_2
   local.get 1   ; arg 1
   call 8   ; std_core$utf8_encode
@@ -3928,7 +4004,8 @@ fn 73 std_string__builder$append_char (ref,char) -> void
 end
 
 fn 74 std_string__builder$append (ref,string) -> void
-  local.field 0 20 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 20 0   ; std_string__builder$StringBuilder.parts
   local.get 1   ; arg 1
   array.push 3   ; string
   return
@@ -3943,19 +4020,22 @@ fn 75 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
   local __for_i_2 i64
   local p string
   local $call_27 i64
-  local.field 0 20 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 20 0   ; std_string__builder$StringBuilder.parts
   array.len
   local.tee 1   ; n
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit string.const 1   ; ""
+    string.const 1   ; ""
+    return
   end $L0
   local.get 1   ; n
   i64.const 1
   i64.eq
   if $L1 void
-    local.field 0 20 0   ; arg 0 std_string__builder$StringBuilder.parts
+    local.get 0   ; arg 0
+    struct.get 20 0   ; std_string__builder$StringBuilder.parts
     i32.const 0
     array.get 21   ; string[]
     ref.cast 3   ; string
@@ -3968,7 +4048,8 @@ fn 75 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; off
-  local.field 0 20 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 20 0   ; std_string__builder$StringBuilder.parts
   local.tee 4   ; __for_arr_0
   array.len
   local.set 5   ; __for_len_1
@@ -4016,7 +4097,8 @@ fn 76 std_string__builder$byte_len (ref) -> i64
   local $call_12 i64
   i64.const 0
   local.set 1   ; total
-  local.field 0 20 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 20 0   ; std_string__builder$StringBuilder.parts
   local.tee 2   ; __for_arr_0
   array.len
   local.set 3   ; __for_len_1

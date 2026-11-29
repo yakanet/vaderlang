@@ -175,7 +175,8 @@ fn 0 snippet$main () -> i32
   i64.const 0
   i64.le
   if $L7 void
-    return.lit i32.const 0
+    i32.const 0
+    return
   end $L7
   i64.const 0
   local.set 2   ; i
@@ -244,7 +245,8 @@ fn 0 snippet$main () -> i32
       end $L10
     end $L9
   end $L8
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 concat_2 (string,string) -> string
@@ -475,7 +477,8 @@ fn 5 std_console$write (u8,string) -> void
 end
 
 fn 6 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 7 std_console$write_bytes (u8,ref,i64) -> i32

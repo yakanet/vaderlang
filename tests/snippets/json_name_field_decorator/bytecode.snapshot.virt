@@ -31,11 +31,12 @@ fn 0 snippet$main () -> i32
   string.const 0   ; "ada"
   string.const 1   ; ""
   struct.new_stack 4   ; snippet$User
-  local.set 0   ; u
-  local.field 0 4 0   ; u snippet$User.id
+  local.tee 0   ; u
+  struct.get 4 0   ; snippet$User.id
   ref.cast 2   ; i32
   local.set 1   ; __p_0
-  local.field 0 4 1   ; u snippet$User.name
+  local.get 0   ; u
+  struct.get 4 1   ; snippet$User.name
   ref.cast 3   ; string
   local.tee 2   ; __p_1
   string.byte_len
@@ -70,7 +71,8 @@ fn 0 snippet$main () -> i32
   string.const 2   ; " "
   call 3   ; std_core$write_string_at
   local.set 3   ; $call_10
-  local.field 0 4 2   ; u snippet$User.password
+  local.get 0   ; u
+  struct.get 4 2   ; snippet$User.password
   ref.cast 3   ; string
   string.byte_len
   local.set 5   ; $cast_16
@@ -83,7 +85,8 @@ fn 0 snippet$main () -> i32
   local.get 3   ; $call_10
   call 2   ; std_core$finish_buffer
   call 8   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 concat_2 (string,string) -> string
@@ -314,7 +317,8 @@ fn 5 std_console$write (u8,string) -> void
 end
 
 fn 6 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 7 std_console$write_bytes (u8,ref,i64) -> i32

@@ -37,16 +37,19 @@ fn 0 snippet$kind (string) -> string
   local.get 0   ; arg 0
   call 12   ; std_core$$array$Contains$contains__string
   if $L0 void
-    return.lit string.const 0   ; "number"
+    string.const 0   ; "number"
+    return
   end $L0
   data.const 1 6   ; pool[1] string[]
   local.get 0   ; arg 0
   call 12   ; std_core$$array$Contains$contains__string
   if $L1 void
   else
-    return.lit string.const 2   ; "other"
+    string.const 2   ; "other"
+    return
   end $L1
-  return.lit string.const 1   ; "name"
+  string.const 1   ; "name"
+  return
 end
 
 fn 1 snippet$count_numeric () -> i64
@@ -204,7 +207,8 @@ fn 5 snippet$main () -> i32
   local.get 4   ; $call_18
   call 9   ; std_core$finish_buffer
   call 18   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 6 concat_3 (string,string,string) -> string
@@ -500,7 +504,8 @@ fn 12 std_core$$array$Contains$contains__string (ref,string) -> bool
       local.get 1   ; arg 1
       string.eq
       if $L2 void
-        return.lit bool.const true
+        bool.const true
+        return
       end $L2
       local.get 4   ; __for_i_2
       i64.const 1
@@ -509,7 +514,8 @@ fn 12 std_core$$array$Contains$contains__string (ref,string) -> bool
       br $L0
     end $L1
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 13 std_core$i32$Display$to_string (i32) -> string
@@ -530,7 +536,8 @@ fn 14 std_core$format_signed (i64) -> string
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit string.const 9   ; "0"
+    string.const 9   ; "0"
+    return
   end $L0
   local.get 0   ; arg 0
   i64.const 0
@@ -691,7 +698,8 @@ fn 15 std_console$write (u8,string) -> void
 end
 
 fn 16 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 17 std_console$write_bytes (u8,ref,i64) -> i32

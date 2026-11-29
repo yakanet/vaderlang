@@ -308,10 +308,8 @@ parse_op_line :: fn(cleaned: string, head: string) -> Op | null {
     if head == "struct.new_stack" { return parse_struct_new_after(cleaned, "struct.new_stack ") }
     if head == "struct.new"       { return parse_struct_new_after(cleaned, "struct.new ") }
     if head == "struct.get"       { return parse_struct_get(cleaned) }
-    if head == "local.field"      { return parse_local_field(cleaned) }
     if head == "union.get"        { return parse_union_field_get(cleaned) }
     if head == "union.set"        { return parse_union_field_set(cleaned) }
-    if head == "return.lit"       { return parse_return_lit(cleaned) }
     if head == "struct.set_stack" { return parse_struct_set_after(cleaned, "struct.set_stack ") }
     if head == "struct.set"       { return parse_struct_set_after(cleaned, "struct.set ") }
     if head == "array.new"        { return parse_array_new(cleaned) }
@@ -340,8 +338,6 @@ parse_op_line :: fn(cleaned: string, head: string) -> Op | null {
     if head == "bool.const"     { return parse_bool_const(cleaned) }
     if head == "bool.eq"        { return BoolEq {} }
     if head == "bool.ne"        { return BoolNe {} }
-    if head == "bool.and"       { return BoolAnd {} }
-    if head == "bool.or"        { return BoolOr {} }
     if head == "bool.not"       { return BoolNot {} }
     if head == "char.const"     { return parse_char_const(cleaned) }
     if head == "string.eq"      { return StringEq {} }
@@ -791,41 +787,6 @@ parse_union_field_set :: fn(line: string) -> Op | null {
     return UnionFieldSet { .type_id = tid, .field_index = fi }
 }
 
-/// Parse `local.field SLOT TYPE FIELD`: three whitespace-separated
-/// non-negative integers after the `local.field ` prefix.
-///
-/// @param line  full line, leading whitespace already stripped.
-/// @return      a `LocalField` op on success, `null` on any parse error
-///              (missing space, non-integer token, ...).
-parse_local_field :: fn(line: string) -> Op | null {
-    rest :: line.trim_prefix("local.field ").trim()
-    s1 :: rest.index_of(' ') else return null
-    s2 :: rest.index_of(' ', s1 + 1) else return null
-    slot_str :: rest.byte_slice(0, s1).trim()
-    type_str :: rest.byte_slice(s1 + 1, s2).trim()
-    field_str :: rest.byte_slice(s2 + 1, rest.byte_len()).trim()
-    slot :: parse_int_in_base(slot_str, 10) else return null
-    tid :: parse_int_in_base(type_str, 10) else return null
-    fi :: parse_int_in_base(field_str, 10) else return null
-    return LocalField { .slot = i32(slot), .type_id = i32(tid), .field_index = i32(fi) }
-}
-
-/// Parse `return.lit <inner-const-op>`: the inner literal is parsed
-/// recursively through `parse_op_line`, then validated to be a const
-/// variant. Examples: `return.lit i32.const 42`, `return.lit bool.const true`,
-/// `return.lit string.const 0`, `return.lit null.const`.
-///
-/// @param line  full line, leading whitespace already stripped.
-/// @return      a `ReturnLit` op on success, `null` when the inner op
-///              isn't a recognised const-producing op.
-parse_return_lit :: fn(line: string) -> Op | null {
-    inner_raw :: line.trim_prefix("return.lit ").trim()
-    inner_head :: head_of(inner_raw)
-    inner_op :: parse_op_line(inner_raw, inner_head) else return null
-    const_inner :: const_op_of(inner_op) else return null
-    return ReturnLit { .value = const_inner }
-}
-
 parse_struct_set_after :: fn(line: string, prefix: string) -> Op | null {
     pair :: parse_int_pair_after_prefix(line, prefix) else return null
     [tid, fi] :: pair
@@ -956,11 +917,6 @@ one_of_each_op :: fn() -> Op[] = [
         .field_index = 2,
         .stack = false,
     },
-    LocalField {
-        .slot = 1,
-        .type_id = 15,
-        .field_index = 0,
-    },
     UnionFieldGet { .type_id = 16, .field_index = 1 },
     UnionFieldSet { .type_id = 17, .field_index = 1 },
     ArrayNew { .type_id = 18, .length = 3 },
@@ -1043,8 +999,6 @@ one_of_each_op :: fn() -> Op[] = [
     F64Ge {},
     BoolEq {},
     BoolNe {},
-    BoolAnd {},
-    BoolOr {},
     BoolNot {},
     StringEq {},
     StringNe {},
@@ -1065,7 +1019,6 @@ one_of_each_op :: fn() -> Op[] = [
     Branch {},
     BranchIf {},
     Return {},
-    ReturnLit { .value = I32Const { .value = 1 } },
     BufferNew {},
     LoadU8 {},
     LoadI32 {},

@@ -1134,13 +1134,13 @@ static int32_t snippet$main(void) {
 			t2 = vader_array_box_slots(_a17_slotarr->buf)[vader_array_offset(_a17_slotarr) + (size_t) l5];
 			t3 = t2.payload.s;
 			l17 = __lambda_snippet_8(t3);
-			if (l17 == 1u) goto end_652;
+			if (l17 == 1u) goto end_654;
 			t3 = concat_2(l17, 2u);
 			std_console$print__string(t3);
 			l5 = (l5 + INT64_C(1));
 		}
 		std_console$println__string(0u);
-	} end_652: ;
+	} end_654: ;
 	snippet$print_until_stop(vader_ref_box(l2));
 	vader_array_t* _a18_arr = vader_array_new(17u, 2u, 0u, 11u);
 	vader_array_box_slots(_a18_arr->buf)[vader_array_offset(_a18_arr) + 1u] = vader_box_string(11u, 14u);
@@ -1156,13 +1156,13 @@ static int32_t snippet$main(void) {
 			t2 = vader_array_box_slots(_a19_slotarr->buf)[vader_array_offset(_a19_slotarr) + (size_t) l5];
 			t3 = t2.payload.s;
 			l17 = __lambda_snippet_9(t3);
-			if (l17 == 1u) goto end_691;
+			if (l17 == 1u) goto end_693;
 			t3 = concat_2(l17, 2u);
 			std_console$print__string(t3);
 			l5 = (l5 + INT64_C(1));
 		}
 		std_console$println__string(0u);
-	} end_691: ;
+	} end_693: ;
 	l7 = std_core$$array$Into$into__i32(l0);
 	l2 = (void*) &vader_fn_static_snippet$tens;
 	t2 = std_iter$map__i32__Any(l7, l2);
@@ -1189,7 +1189,7 @@ static int32_t snippet$main(void) {
 				_a22_obj->f__0 = l13;
 				_a22_obj->f__1 = l18;
 				l8 = (void*) _a22_obj;
-				goto end_742;
+				goto end_744;
 			}
 			l1 = vader_chk_add(i32, l1, l13);
 			l12 = vader_chk_add(i32, l12, l18);
@@ -1200,7 +1200,7 @@ static int32_t snippet$main(void) {
 		_a24_obj->f__0 = l1;
 		_a24_obj->f__1 = l12;
 		l8 = (void*) _a24_obj;
-	} end_742: ;
+	} end_744: ;
 	l3 = l8;
 	snippet$pair_sum(vader_ref_box(l2), &t1, &t6);
 	l21 = t6;
@@ -1249,7 +1249,7 @@ static int32_t snippet$main(void) {
 				_a27_obj->f__0 = l13;
 				_a27_obj->f__1 = l18;
 				l8 = (void*) _a27_obj;
-				goto end_877;
+				goto end_881;
 			}
 			l1 = vader_chk_add(i32, l1, l13);
 			l12 = vader_chk_add(i32, l12, l18);
@@ -1260,7 +1260,7 @@ static int32_t snippet$main(void) {
 		_a29_obj->f__0 = l1;
 		_a29_obj->f__1 = l12;
 		l8 = (void*) _a29_obj;
-	} end_877: ;
+	} end_881: ;
 	l3 = l8;
 	snippet$pair_sum(vader_ref_box(l2), &t1, &t6);
 	l21 = t6;
@@ -1320,7 +1320,7 @@ static int32_t snippet$main(void) {
 					_a33_obj->f__0 = l13;
 					_a33_obj->f__1 = l18;
 					l8 = (void*) _a33_obj;
-					goto end_1018;
+					goto end_1024;
 				}
 				l1 = vader_chk_add(i32, l1, l13);
 				l12 = vader_chk_add(i32, l12, l18);
@@ -1332,7 +1332,7 @@ static int32_t snippet$main(void) {
 		_a35_obj->f__0 = l1;
 		_a35_obj->f__1 = l12;
 		l8 = (void*) _a35_obj;
-	} end_1018: ;
+	} end_1024: ;
 	l3 = l8;
 	snippet$pair_sum(vader_ref_box(l2), &t1, &t6);
 	l20 = t6;
@@ -1460,12 +1460,12 @@ static int32_t snippet$main(void) {
 				}
 				t1 = ((int32_t) l19.payload.i);
 				l14 = vader_box_i32(2u, t1);
-				goto end_1392;
+				goto end_1400;
 			}
 			break;
 		}
 		l14 = vader_box_obj(0u, NULL);
-	} end_1392: ;
+	} end_1400: ;
 	l7 = l14;
 	if (l7.tag == 0u) {
 		l1 = INT32_C(0);

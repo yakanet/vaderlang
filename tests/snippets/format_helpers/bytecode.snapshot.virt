@@ -173,7 +173,8 @@ fn 0 snippet$main () -> i32
   local.get 3   ; __off_1
   call 3   ; std_core$finish_buffer
   call 14   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 concat_3 (string,string,string) -> string
@@ -936,7 +937,8 @@ fn 11 std_console$write (u8,string) -> void
 end
 
 fn 12 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 13 std_console$write_bytes (u8,ref,i64) -> i32
@@ -1091,7 +1093,8 @@ fn 17 std_char$is_white_char (char) -> bool
   end $L1
   local.get 1   ; or_res
   if $L2 void
-    return.lit bool.const true
+    bool.const true
+    return
   end $L2
   local.get 0   ; arg 0
   char.const 13
@@ -1127,7 +1130,8 @@ fn 20 std_numbers$digits_in_base (u64,u64,bool) -> string
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit string.const 14   ; "0"
+    string.const 14   ; "0"
+    return
   end $L0
   array.new 14 0   ; char[]
   local.set 3   ; reversed
@@ -1336,7 +1340,8 @@ end
 fn 23 std_string__builder$append_char (ref,char) -> void
   local $field_2 ref
   local $call_4 string
-  local.field 0 12 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 12 0   ; std_string__builder$StringBuilder.parts
   local.set 2   ; $field_2
   local.get 1   ; arg 1
   call 9   ; std_core$utf8_encode
@@ -1349,7 +1354,8 @@ fn 23 std_string__builder$append_char (ref,char) -> void
 end
 
 fn 24 std_string__builder$append (ref,string) -> void
-  local.field 0 12 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 12 0   ; std_string__builder$StringBuilder.parts
   local.get 1   ; arg 1
   array.push 3   ; string
   return
@@ -1364,19 +1370,22 @@ fn 25 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
   local __for_i_2 i64
   local p string
   local $call_27 i64
-  local.field 0 12 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 12 0   ; std_string__builder$StringBuilder.parts
   array.len
   local.tee 1   ; n
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit string.const 15   ; ""
+    string.const 15   ; ""
+    return
   end $L0
   local.get 1   ; n
   i64.const 1
   i64.eq
   if $L1 void
-    local.field 0 12 0   ; arg 0 std_string__builder$StringBuilder.parts
+    local.get 0   ; arg 0
+    struct.get 12 0   ; std_string__builder$StringBuilder.parts
     i32.const 0
     array.get 13   ; string[]
     ref.cast 3   ; string
@@ -1389,7 +1398,8 @@ fn 25 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; off
-  local.field 0 12 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 12 0   ; std_string__builder$StringBuilder.parts
   local.tee 4   ; __for_arr_0
   array.len
   local.set 5   ; __for_len_1
@@ -1437,7 +1447,8 @@ fn 26 std_string__builder$byte_len (ref) -> i64
   local $call_12 i64
   i64.const 0
   local.set 1   ; total
-  local.field 0 12 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 12 0   ; std_string__builder$StringBuilder.parts
   local.tee 2   ; __for_arr_0
   array.len
   local.set 3   ; __for_len_1

@@ -112,10 +112,6 @@ Pop a value into local `<slot>`.
 ### `local.tee <slot>`
 Store the top of the stack into local `<slot>` without popping it.
 
-### `local.field <slot> <type> <field>`
-Push field `<field>` of the struct of type `<type>` held in local `<slot>`: a fused
-`local.get` + `struct.get`.
-
 ### `drop`
 Pop and discard the top of the stack.
 
@@ -146,9 +142,6 @@ Pop a condition; non-zero jumps as `br` does, zero falls through.
 
 ### `return`
 Return from the function, with the top of the stack as its result when it has one.
-
-### `return.lit <constant op>`
-Push a constant and return it: a fused `<type>.const …` + `return`.
 
 ### `unreachable` `unreachable "<reason>"`
 Trap. The compiler emits it where it proved control cannot arrive. The quoted reason,
@@ -410,12 +403,6 @@ Pop a number (or `char`) of type `<from>`, push it converted to `<to>`: `i32.to_
 
 ### `bool.not`
 Pop a bool, push its negation.
-
-### `bool.and`
-Pop two bools, push their AND. Both operands are already evaluated.
-
-### `bool.or`
-Pop two bools, push their OR. Both operands are already evaluated.
 
 ### `bool.eq`
 Pop two bools, push whether they are equal.

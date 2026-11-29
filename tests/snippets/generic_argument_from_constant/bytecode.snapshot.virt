@@ -43,7 +43,8 @@ fn 0 snippet$through_param (ref) -> i32
 end
 
 fn 1 snippet$double (ref) -> i32
-  local.field 0 2 0   ; arg 0 snippet$Point.x
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Point.x
   ref.cast 3   ; i32
   i32.const 2
   i32.checked_mul
@@ -164,11 +165,13 @@ fn 2 snippet$main () -> i32
   local.get 4   ; __fuse_len_0
   call 6   ; std_core$finish_buffer
   call 12   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 3 snippet$show__snippet_Point (any) -> i32
-  return.lit i32.const 1
+  i32.const 1
+  return
 end
 
 fn 4 snippet$wrap__snippet_Point (any) -> ref
@@ -405,7 +408,8 @@ fn 9 std_console$write (u8,string) -> void
 end
 
 fn 10 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 11 std_console$write_bytes (u8,ref,i64) -> i32

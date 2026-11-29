@@ -106,13 +106,14 @@ fn 4 snippet$struct_fields () -> i32
   local.get 1   ; $operand_2
   local.get 0   ; x
   struct.new_stack 5   ; snippet$Pair
-  local.set 2   ; p
-  local.field 2 5 0   ; p snippet$Pair.a
+  local.tee 2   ; p
+  struct.get 5 0   ; snippet$Pair.a
   ref.cast 2   ; i32
   i32.const 10
   i32.checked_mul
   local.set 0   ; x
-  local.field 2 5 1   ; p snippet$Pair.b
+  local.get 2   ; p
+  struct.get 5 1   ; snippet$Pair.b
   ref.cast 2   ; i32
   local.set 1   ; $operand_2
   local.get 0   ; x
@@ -167,12 +168,14 @@ fn 6 snippet$field_written () -> i32
   local.get 2   ; $operand_5
   i32.const 3
   struct.set_stack 5 0   ; snippet$Pair.a
-  local.field 0 5 0   ; first snippet$Pair.a
+  local.get 0   ; first
+  struct.get 5 0   ; snippet$Pair.a
   ref.cast 2   ; i32
   i32.const 10
   i32.checked_mul
   local.set 3   ; $mul_checked_12
-  local.field 1 5 0   ; p snippet$Pair.a
+  local.get 1   ; p
+  struct.get 5 0   ; snippet$Pair.a
   ref.cast 2   ; i32
   local.set 4   ; $field_13
   local.get 3   ; $mul_checked_12
@@ -207,7 +210,8 @@ fn 8 snippet$captured () -> i32
   local.tee 0   ; x
   struct.new 3   ; __lambda_env_snippet_1
   local.set 1   ; bump
-  local.field 0 13 0   ; x $Cell_i32_2af2b319.value
+  local.get 0   ; x
+  struct.get 13 0   ; $Cell_i32_2af2b319.value
   local.set 2   ; $cell_get_5
   local.get 1   ; bump
   call 10   ; __lambda_snippet_0
@@ -398,14 +402,17 @@ fn 9 snippet$main () -> i32
   local.get 1   ; __off_1
   call 12   ; std_core$finish_buffer
   call 18   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 10 __lambda_snippet_0 (ref) -> i32
-  local.field 0 3 0   ; arg 0 __lambda_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 3 0   ; __lambda_env_snippet_1.cap_0
   i32.const 5
   struct.set 13 0   ; $Cell_i32_2af2b319.value
-  local.field 0 3 0   ; arg 0 __lambda_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 3 0   ; __lambda_env_snippet_1.cap_0
   struct.get 13 0   ; $Cell_i32_2af2b319.value
   return
 end
@@ -638,7 +645,8 @@ fn 15 std_console$write (u8,string) -> void
 end
 
 fn 16 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 17 std_console$write_bytes (u8,ref,i64) -> i32

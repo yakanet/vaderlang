@@ -129,7 +129,8 @@ fn 0 snippet$main () -> i32
   call 19   ; std_task$sleep
   string.const 3   ; "main returns"
   call 18   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 __defer_snippet_1 (ref) -> void
@@ -381,16 +382,20 @@ fn 11 std_core$SourceLocation$Display$to_string (ref) -> string
   local $call_10 i64
   local $call_11 i64
   local __buf_4 ref
-  local.field 0 11 2   ; arg 0 std_core$SourceLocation.file
+  local.get 0   ; arg 0
+  struct.get 11 2   ; std_core$SourceLocation.file
   ref.cast 8   ; string
   local.set 1   ; __p_0
-  local.field 0 11 3   ; arg 0 std_core$SourceLocation.line
+  local.get 0   ; arg 0
+  struct.get 11 3   ; std_core$SourceLocation.line
   ref.cast 2   ; i32
   local.set 2   ; __p_1
-  local.field 0 11 4   ; arg 0 std_core$SourceLocation.column
+  local.get 0   ; arg 0
+  struct.get 11 4   ; std_core$SourceLocation.column
   ref.cast 2   ; i32
   local.set 3   ; __p_2
-  local.field 0 11 0   ; arg 0 std_core$SourceLocation.function
+  local.get 0   ; arg 0
+  struct.get 11 0   ; std_core$SourceLocation.function
   ref.cast 8   ; string
   local.set 4   ; __p_3
   local.get 1   ; __p_0
@@ -492,7 +497,8 @@ fn 12 std_core$index_of__i64 (ref,i64) -> any
       br $L0
     end $L1
   end $L0
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 13 std_core$remove_value__i64 (ref,i64) -> bool
@@ -506,7 +512,8 @@ fn 13 std_core$remove_value__i64 (ref,i64) -> bool
   local.tee 3   ; __fallback_0
   type_check 0   ; null
   if $L0 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L0
   local.get 3   ; __fallback_0
   ref.cast 10   ; i64
@@ -529,7 +536,8 @@ fn 13 std_core$remove_value__i64 (ref,i64) -> bool
   array.copy
   local.get 0   ; arg 0
   call 14   ; std_core$drop_last__i64
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 14 std_core$drop_last__i64 (ref) -> void
@@ -602,7 +610,8 @@ fn 15 std_console$write (u8,string) -> void
 end
 
 fn 16 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 17 std_console$write_bytes (u8,ref,i64) -> i32
@@ -724,7 +733,8 @@ fn 23 std_task$start_thread (ref,string) -> i64
     call 20   ; std_task$started
     local.set 2   ; s
   end $L0
-  local.field 2 18 0   ; s std_task$Started.count
+  local.get 2   ; s
+  struct.get 18 0   ; std_task$Started.count
   ref.cast 10   ; i64
   i64.const 1
   i64.checked_add
@@ -732,7 +742,8 @@ fn 23 std_task$start_thread (ref,string) -> i64
   local.get 2   ; s
   local.get 3   ; $add_checked_10
   struct.set 18 0   ; std_task$Started.count
-  local.field 2 18 0   ; s std_task$Started.count
+  local.get 2   ; s
+  struct.get 18 0   ; std_task$Started.count
   ref.cast 10   ; i64
   local.set 3   ; $add_checked_10
   local.get 0   ; arg 0
@@ -769,7 +780,8 @@ fn 24 std_task$launch__std_core_Cancelled___void (ref,any) -> ref
     call 20   ; std_task$started
     local.set 3   ; if_res
   end $L1
-  local.field 3 18 0   ; if_res std_task$Started.count
+  local.get 3   ; if_res
+  struct.get 18 0   ; std_task$Started.count
   ref.cast 10   ; i64
   i64.const 1
   i64.checked_add
@@ -802,9 +814,11 @@ end
 fn 25 __lambda_std_task_2 (ref) -> void
   local $field_1 ref
   local $field_2 ref
-  local.field 0 23 0   ; arg 0 __lambda_env_std_task_3.cap_0
+  local.get 0   ; arg 0
+  struct.get 23 0   ; __lambda_env_std_task_3.cap_0
   local.set 1   ; $field_1
-  local.field 0 23 1   ; arg 0 __lambda_env_std_task_3.cap_1
+  local.get 0   ; arg 0
+  struct.get 23 1   ; __lambda_env_std_task_3.cap_1
   local.set 2   ; $field_2
   local.get 1   ; $field_1
   local.get 2   ; $field_2
@@ -839,7 +853,8 @@ fn 26 std_task$launch__void (ref,any) -> ref
     call 20   ; std_task$started
     local.set 3   ; if_res
   end $L1
-  local.field 3 18 0   ; if_res std_task$Started.count
+  local.get 3   ; if_res
+  struct.get 18 0   ; std_task$Started.count
   ref.cast 10   ; i64
   i64.const 1
   i64.checked_add
@@ -872,9 +887,11 @@ end
 fn 27 __lambda_std_task_0 (ref) -> void
   local $field_1 ref
   local $field_2 ref
-  local.field 0 25 0   ; arg 0 __lambda_env_std_task_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 25 0   ; __lambda_env_std_task_1.cap_0
   local.set 1   ; $field_1
-  local.field 0 25 1   ; arg 0 __lambda_env_std_task_1.cap_1
+  local.get 0   ; arg 0
+  struct.get 25 1   ; __lambda_env_std_task_1.cap_1
   local.set 2   ; $field_2
   local.get 1   ; $field_1
   local.get 2   ; $field_2
@@ -892,7 +909,8 @@ fn 28 std_task$run__Any (ref,ref) -> void
   call.import 6   ; std_core$Runtime$is_cancelled
   if $L0 void
   else
-    local.field 0 22 3   ; arg 0 std_task$Task__Any.result
+    local.get 0   ; arg 0
+    struct.get 22 3   ; std_task$Task__Any.result
     local.set 2   ; $field_5
     local.get 1   ; arg 1
     call.indirect 19   ; fn
@@ -908,7 +926,8 @@ fn 28 std_task$run__Any (ref,ref) -> void
 end
 
 fn 29 __defer_std_task_10 (ref) -> void
-  local.field 0 26 0   ; arg 0 __defer_env_std_task_11.cap_0
+  local.get 0   ; arg 0
+  struct.get 26 0   ; __defer_env_std_task_11.cap_0
   call 32   ; std_task$end__Any
   return
 end
@@ -923,7 +942,8 @@ fn 30 std_task$run__void (ref,ref) -> void
   call.import 6   ; std_core$Runtime$is_cancelled
   if $L0 void
   else
-    local.field 0 24 3   ; arg 0 std_task$Task__void.result
+    local.get 0   ; arg 0
+    struct.get 24 3   ; std_task$Task__void.result
     local.set 2   ; $field_5
     local.get 1   ; arg 1
     call.indirect 17   ; fn
@@ -940,7 +960,8 @@ fn 30 std_task$run__void (ref,ref) -> void
 end
 
 fn 31 __defer_std_task_8 (ref) -> void
-  local.field 0 27 0   ; arg 0 __defer_env_std_task_9.cap_0
+  local.get 0   ; arg 0
+  struct.get 27 0   ; __defer_env_std_task_9.cap_0
   call 33   ; std_task$end__void
   return
 end
@@ -958,7 +979,8 @@ fn 32 std_task$end__Any (ref) -> void
   local.get 0   ; arg 0
   bool.const true
   struct.set 22 2   ; std_task$Task__Any.ended
-  local.field 0 22 4   ; arg 0 std_task$Task__Any.waiters
+  local.get 0   ; arg 0
+  struct.get 22 4   ; std_task$Task__Any.waiters
   local.tee 1   ; __for_arr_0
   array.len
   local.set 2   ; __for_len_1
@@ -972,8 +994,8 @@ fn 32 std_task$end__Any (ref) -> void
       local.get 1   ; __for_arr_0
       local.get 3   ; __for_i_2
       array.get 31   ; std_task$Waiter[]
-      local.set 4   ; waiter
-      local.field 4 32 1   ; waiter std_task$Waiter.group
+      local.tee 4   ; waiter
+      struct.get 32 1   ; std_task$Waiter.group
       local.tee 5   ; group
       type_check 0   ; null
       if $L2 void
@@ -982,14 +1004,16 @@ fn 32 std_task$end__Any (ref) -> void
         ref.cast 36   ; std_task$Group
         struct.get 36 0   ; std_task$Group.ended
         local.set 6   ; $field_15
-        local.field 4 32 2   ; waiter std_task$Waiter.index
+        local.get 4   ; waiter
+        struct.get 32 2   ; std_task$Waiter.index
         ref.cast 10   ; i64
         local.set 7   ; $field_16
         local.get 6   ; $field_15
         local.get 7   ; $field_16
         array.push 10   ; i64
       end $L2
-      local.field 4 32 0   ; waiter std_task$Waiter.thread
+      local.get 4   ; waiter
+      struct.get 32 0   ; std_task$Waiter.thread
       ref.cast 10   ; i64
       call.import 3   ; std_core$Runtime$wake
       local.get 3   ; __for_i_2
@@ -1016,7 +1040,8 @@ fn 33 std_task$end__void (ref) -> void
   local.get 0   ; arg 0
   bool.const true
   struct.set 24 2   ; std_task$Task__void.ended
-  local.field 0 24 4   ; arg 0 std_task$Task__void.waiters
+  local.get 0   ; arg 0
+  struct.get 24 4   ; std_task$Task__void.waiters
   local.tee 1   ; __for_arr_0
   array.len
   local.set 2   ; __for_len_1
@@ -1030,8 +1055,8 @@ fn 33 std_task$end__void (ref) -> void
       local.get 1   ; __for_arr_0
       local.get 3   ; __for_i_2
       array.get 31   ; std_task$Waiter[]
-      local.set 4   ; waiter
-      local.field 4 32 1   ; waiter std_task$Waiter.group
+      local.tee 4   ; waiter
+      struct.get 32 1   ; std_task$Waiter.group
       local.tee 5   ; group
       type_check 0   ; null
       if $L2 void
@@ -1040,14 +1065,16 @@ fn 33 std_task$end__void (ref) -> void
         ref.cast 36   ; std_task$Group
         struct.get 36 0   ; std_task$Group.ended
         local.set 6   ; $field_15
-        local.field 4 32 2   ; waiter std_task$Waiter.index
+        local.get 4   ; waiter
+        struct.get 32 2   ; std_task$Waiter.index
         ref.cast 10   ; i64
         local.set 7   ; $field_16
         local.get 6   ; $field_15
         local.get 7   ; $field_16
         array.push 10   ; i64
       end $L2
-      local.field 4 32 0   ; waiter std_task$Waiter.thread
+      local.get 4   ; waiter
+      struct.get 32 0   ; std_task$Waiter.thread
       ref.cast 10   ; i64
       call.import 3   ; std_core$Runtime$wake
       local.get 3   ; __for_i_2
@@ -1072,13 +1099,15 @@ fn 34 std_task$join__void (ref) -> any
   array.get 46 safe   ; __defer_env_std_task_5[]
   make_closure 35 17   ; __defer_std_task_4 fn
   defer.push
-  local.field 0 24 2   ; arg 0 std_task$Task__void.ended
+  local.get 0   ; arg 0
+  struct.get 24 2   ; std_task$Task__void.ended
   ref.cast 14   ; bool
   if $L0 void
   else
     call.import 5   ; std_core$Runtime$current_thread
     local.set 1   ; me
-    local.field 0 24 4   ; arg 0 std_task$Task__void.waiters
+    local.get 0   ; arg 0
+    struct.get 24 4   ; std_task$Task__void.waiters
     local.set 2   ; $field_8
     local.get 1   ; me
     null.const
@@ -1094,7 +1123,8 @@ fn 34 std_task$join__void (ref) -> any
     make_closure 36 17   ; __defer_std_task_6 fn
     defer.push
     loop $L1 void
-      local.field 0 24 2   ; arg 0 std_task$Task__void.ended
+      local.get 0   ; arg 0
+      struct.get 24 2   ; std_task$Task__void.ended
       ref.cast 14   ; bool
       if $L2 void
       else
@@ -1120,9 +1150,11 @@ end
 fn 36 __defer_std_task_6 (ref) -> void
   local $field_1 ref
   local $field_2 i64
-  local.field 0 29 0   ; arg 0 __defer_env_std_task_7.cap_0
+  local.get 0   ; arg 0
+  struct.get 29 0   ; __defer_env_std_task_7.cap_0
   local.set 1   ; $field_1
-  local.field 0 29 1   ; arg 0 __defer_env_std_task_7.cap_1
+  local.get 0   ; arg 0
+  struct.get 29 1   ; __defer_env_std_task_7.cap_1
   ref.cast 10   ; i64
   local.set 2   ; $field_2
   local.get 1   ; $field_1
@@ -1132,13 +1164,15 @@ fn 36 __defer_std_task_6 (ref) -> void
 end
 
 fn 37 std_task$outcome__void (ref) -> any
-  local.field 0 24 3   ; arg 0 std_task$Task__void.result
+  local.get 0   ; arg 0
+  struct.get 24 3   ; std_task$Task__void.result
   array.len
   i64.const 0
   i64.eq
   if $L0 void
   else
-    local.field 0 24 3   ; arg 0 std_task$Task__void.result
+    local.get 0   ; arg 0
+    struct.get 24 3   ; std_task$Task__void.result
     i32.const 0
     array.get 30   ; void[]
     drop
@@ -1157,7 +1191,8 @@ fn 38 std_task$stop_waiting__void (ref,i64) -> void
   local __for_hi_0 i64
   local $sub_checked_14 i64
   local $idx_15 ref
-  local.field 0 24 4   ; arg 0 std_task$Task__void.waiters
+  local.get 0   ; arg 0
+  struct.get 24 4   ; std_task$Task__void.waiters
   local.set 2   ; waiters
   i64.const 0
   local.set 3   ; i
@@ -1253,19 +1288,23 @@ fn 43 std_runtime_scheduler$run_gated (ref,ref) -> bool
   defer.push
   call.import 5   ; std_core$Runtime$current_thread
   local.set 2   ; me
-  local.field 0 38 0   ; arg 0 std_runtime_scheduler$InitGate.held
+  local.get 0   ; arg 0
+  struct.get 38 0   ; std_runtime_scheduler$InitGate.held
   ref.cast 14   ; bool
   if $L0 void
-    local.field 0 38 1   ; arg 0 std_runtime_scheduler$InitGate.owner
+    local.get 0   ; arg 0
+    struct.get 38 1   ; std_runtime_scheduler$InitGate.owner
     ref.cast 10   ; i64
     local.get 2   ; me
     i64.eq
     if $L1 void
       defer.pop_exec 1
-      return.lit bool.const false
+      bool.const false
+      return
     end $L1
   end $L0
-  local.field 0 38 0   ; arg 0 std_runtime_scheduler$InitGate.held
+  local.get 0   ; arg 0
+  struct.get 38 0   ; std_runtime_scheduler$InitGate.held
   ref.cast 14   ; bool
   if $L2 void
     local.get 0   ; arg 0
@@ -1285,7 +1324,8 @@ fn 43 std_runtime_scheduler$run_gated (ref,ref) -> bool
   local.get 1   ; arg 1
   call.indirect 17   ; fn
   defer.pop_exec 2
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 44 __defer_std_runtime_scheduler_0 (ref) -> void
@@ -1294,13 +1334,15 @@ fn 44 __defer_std_runtime_scheduler_0 (ref) -> void
 end
 
 fn 45 __defer_std_runtime_scheduler_2 (ref) -> void
-  local.field 0 40 0   ; arg 0 __defer_env_std_runtime_scheduler_3.cap_0
+  local.get 0   ; arg 0
+  struct.get 40 0   ; __defer_env_std_runtime_scheduler_3.cap_0
   call 48   ; std_runtime_scheduler$let_go
   return
 end
 
 fn 46 std_runtime_scheduler$await_gate (ref,i64) -> void
-  local.field 0 38 2   ; arg 0 std_runtime_scheduler$InitGate.waiters
+  local.get 0   ; arg 0
+  struct.get 38 2   ; std_runtime_scheduler$InitGate.waiters
   local.get 1   ; arg 1
   array.push 10   ; i64
   local.get 0   ; arg 0
@@ -1309,7 +1351,8 @@ fn 46 std_runtime_scheduler$await_gate (ref,i64) -> void
   make_closure 47 17   ; __defer_std_runtime_scheduler_4 fn
   defer.push
   loop $L0 void
-    local.field 0 38 0   ; arg 0 std_runtime_scheduler$InitGate.held
+    local.get 0   ; arg 0
+    struct.get 38 0   ; std_runtime_scheduler$InitGate.held
     ref.cast 14   ; bool
     if $L1 void
       call.import 2   ; std_core$Runtime$park
@@ -1323,10 +1366,12 @@ end
 fn 47 __defer_std_runtime_scheduler_4 (ref) -> void
   local $field_2 ref
   local $field_3 i64
-  local.field 0 41 0   ; arg 0 __defer_env_std_runtime_scheduler_5.cap_0
+  local.get 0   ; arg 0
+  struct.get 41 0   ; __defer_env_std_runtime_scheduler_5.cap_0
   struct.get 38 2   ; std_runtime_scheduler$InitGate.waiters
   local.set 1   ; $field_2
-  local.field 0 41 1   ; arg 0 __defer_env_std_runtime_scheduler_5.cap_1
+  local.get 0   ; arg 0
+  struct.get 41 1   ; __defer_env_std_runtime_scheduler_5.cap_1
   ref.cast 10   ; i64
   local.set 2   ; $field_3
   local.get 1   ; $field_2
@@ -1343,7 +1388,8 @@ fn 48 std_runtime_scheduler$let_go (ref) -> void
   local.get 0   ; arg 0
   bool.const false
   struct.set 38 0   ; std_runtime_scheduler$InitGate.held
-  local.field 0 38 2   ; arg 0 std_runtime_scheduler$InitGate.waiters
+  local.get 0   ; arg 0
+  struct.get 38 2   ; std_runtime_scheduler$InitGate.waiters
   local.tee 1   ; __for_arr_0
   array.len
   local.set 2   ; __for_len_1

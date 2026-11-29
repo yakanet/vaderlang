@@ -200,7 +200,8 @@ fn 2 snippet$main () -> i32
   string.const 6   ; "pair = "
   call 10   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 1 8 0   ; __buf_0 snippet$Pair__i32__i32.first
+  local.get 1   ; __buf_0
+  struct.get 8 0   ; snippet$Pair__i32__i32.first
   ref.cast 4   ; i32
   i32.to_i64
   local.set 3   ; $cast_10
@@ -214,7 +215,8 @@ fn 2 snippet$main () -> i32
   string.const 7   ; " "
   call 10   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 1 8 1   ; __buf_0 snippet$Pair__i32__i32.second
+  local.get 1   ; __buf_0
+  struct.get 8 1   ; snippet$Pair__i32__i32.second
   ref.cast 4   ; i32
   i32.to_i64
   local.set 3   ; $cast_10
@@ -240,7 +242,8 @@ fn 2 snippet$main () -> i32
   string.const 8   ; "box = "
   call 10   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 1 7 0   ; __buf_0 snippet$Box__i32.value
+  local.get 1   ; __buf_0
+  struct.get 7 0   ; snippet$Box__i32.value
   ref.cast 4   ; i32
   i32.to_i64
   local.set 3   ; $cast_10
@@ -266,7 +269,8 @@ fn 2 snippet$main () -> i32
   string.const 9   ; "nested = "
   call 10   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 1 6 0   ; __buf_0 snippet$Box__snippet_Box_i32_.value
+  local.get 1   ; __buf_0
+  struct.get 6 0   ; snippet$Box__snippet_Box_i32_.value
   struct.get 7 0   ; snippet$Box__i32.value
   ref.cast 4   ; i32
   i32.to_i64
@@ -301,7 +305,8 @@ fn 2 snippet$main () -> i32
   local.get 2   ; __off_1
   call 9   ; std_core$finish_buffer
   call 16   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 3 snippet$identity__i32 (i32) -> i32
@@ -588,7 +593,8 @@ fn 13 std_console$write (u8,string) -> void
 end
 
 fn 14 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 15 std_console$write_bytes (u8,ref,i64) -> i32

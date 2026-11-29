@@ -28,7 +28,8 @@ fn 0 snippet$pick (i32) -> any
   i32.const 0
   i32.eq
   if $L0 void
-    return.lit null.const
+    null.const
+    return
   end $L0
   local.get 0   ; arg 0
   i32.const 1
@@ -118,7 +119,8 @@ fn 1 snippet$main () -> i32
       br $L0
     end $L1
   end $L0
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 concat_2 (string,string) -> string
@@ -252,7 +254,8 @@ fn 6 std_console$write (u8,string) -> void
 end
 
 fn 7 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 8 std_console$write_bytes (u8,ref,i64) -> i32

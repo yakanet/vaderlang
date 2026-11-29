@@ -37,7 +37,8 @@ fn 0 snippet$lookup (i32) -> any
   i32.gt
   if $L0 void
   else
-    return.lit null.const
+    null.const
+    return
   end $L0
   local.get 0   ; arg 0
   i32.const 10
@@ -54,7 +55,8 @@ fn 1 snippet$open_thing (i32) -> any
   i32.const 0
   i32.eq
   if $L0 void
-    return.lit null.const
+    null.const
+    return
   end $L0
   local.get 0   ; arg 0
   i32.const 0
@@ -99,7 +101,8 @@ fn 2 snippet$bare (i32) -> string
   local.tee 1   ; __fallback_0
   type_check 13   ; union
   if $L0 void
-    return.lit string.const 2   ; "fallback"
+    string.const 2   ; "fallback"
+    return
   end $L0
   local.get 1   ; __fallback_0
   ref.cast 6   ; string
@@ -113,12 +116,14 @@ fn 3 snippet$chained (i32) -> string
   local.tee 1   ; __fallback_0
   type_check 0   ; null
   if $L0 void
-    return.lit string.const 3   ; "absent"
+    string.const 3   ; "absent"
+    return
   end $L0
   local.get 1   ; __fallback_0
   type_check 5   ; std_io$IOError
   if $L1 void
-    return.lit string.const 4   ; "failed"
+    string.const 4   ; "failed"
+    return
   end $L1
   local.get 1   ; __fallback_0
   ref.cast 6   ; string
@@ -132,7 +137,8 @@ fn 4 snippet$widened (i32) -> any
   local.tee 1   ; __fallback_0
   type_check 13   ; union
   if $L0 void
-    return.lit null.const
+    null.const
+    return
   end $L0
   local.get 1   ; __fallback_0
   ref.cast 6   ; string
@@ -147,7 +153,8 @@ fn 5 snippet$leave (i32) -> i32
   local.tee 1   ; __fallback_0
   type_check 0   ; null
   if $L0 void
-    return.lit i32.const -1
+    i32.const -1
+    return
   end $L0
   local.get 1   ; __fallback_0
   ref.cast 2   ; i32
@@ -233,7 +240,8 @@ fn 7 snippet$precedence (i32,bool) -> bool
     local.get 1   ; arg 1
     return
   end $L1
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 8 snippet$main () -> i32
@@ -416,7 +424,8 @@ fn 8 snippet$main () -> i32
   local.get 2   ; __off_1
   call 10   ; std_core$finish_buffer
   call 17   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 9 concat_2 (string,string) -> string
@@ -664,7 +673,8 @@ fn 14 std_console$write (u8,string) -> void
 end
 
 fn 15 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 16 std_console$write_bytes (u8,ref,i64) -> i32

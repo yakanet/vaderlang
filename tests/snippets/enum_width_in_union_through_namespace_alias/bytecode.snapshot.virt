@@ -110,7 +110,8 @@ fn 0 snippet$main () -> i32
       string.const 2   ; "found "
       call 3   ; std_core$write_string_at
       local.set 9   ; __off_4
-      local.field 1 12 0   ; got snippet_codes$Found.id
+      local.get 1   ; got
+      struct.get 12 0   ; snippet_codes$Found.id
       ref.cast 2   ; i32
       i32.to_i64
       local.set 10   ; $cast_37
@@ -130,7 +131,8 @@ fn 0 snippet$main () -> i32
       br $L0
     end $L1
   end $L0
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 concat_2 (string,string) -> string
@@ -361,7 +363,8 @@ fn 5 std_console$write (u8,string) -> void
 end
 
 fn 6 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 7 std_console$write_bytes (u8,ref,i64) -> i32

@@ -26,7 +26,8 @@ fn 0 snippet$maybe (bool) -> any
   local.get 0   ; arg 0
   if $L0 void
   else
-    return.lit null.const
+    null.const
+    return
   end $L0
   i32.const 7
   retag 4   ; i32
@@ -131,7 +132,8 @@ fn 2 snippet$main () -> i32
   local.get 1   ; __off_1
   call 6   ; std_core$finish_buffer
   call 11   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 3 snippet$pick__i32 (any,i32) -> i32
@@ -373,7 +375,8 @@ fn 8 std_console$write (u8,string) -> void
 end
 
 fn 9 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 10 std_console$write_bytes (u8,ref,i64) -> i32

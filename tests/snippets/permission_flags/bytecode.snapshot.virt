@@ -185,7 +185,8 @@ fn 0 snippet$main () -> i32
   local.get 3   ; __off_1
   call 2   ; std_core$finish_buffer
   call 10   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 concat_2 (string,string) -> string
@@ -358,7 +359,8 @@ fn 6 std_core$$array$Contains$contains__u8 (ref,u8) -> bool
       local.get 1   ; arg 1
       i32.eq
       if $L2 void
-        return.lit bool.const true
+        bool.const true
+        return
       end $L2
       local.get 4   ; __for_i_2
       i64.const 1
@@ -367,7 +369,8 @@ fn 6 std_core$$array$Contains$contains__u8 (ref,u8) -> bool
       br $L0
     end $L1
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 7 std_console$write (u8,string) -> void
@@ -433,7 +436,8 @@ fn 7 std_console$write (u8,string) -> void
 end
 
 fn 8 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 9 std_console$write_bytes (u8,ref,i64) -> i32

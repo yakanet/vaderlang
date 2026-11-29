@@ -29,7 +29,8 @@ fn 0 snippet$derive_print (ref) -> void
   local $call_7 i64
   local __buf_1 ref
   local $cast_17 i64
-  local.field 0 2 0   ; arg 0 snippet$User.name
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$User.name
   ref.cast 4   ; string
   local.set 1   ; $field_2
   string.const 0   ; "name: "
@@ -57,7 +58,8 @@ fn 0 snippet$derive_print (ref) -> void
   string.const 2   ; ": "
   call 4   ; std_core$write_string_at
   local.set 2   ; $call_7
-  local.field 0 2 1   ; arg 0 snippet$User.age
+  local.get 0   ; arg 0
+  struct.get 2 1   ; snippet$User.age
   ref.cast 3   ; i32
   i32.to_i64
   local.set 4   ; $cast_17
@@ -82,8 +84,8 @@ fn 1 snippet$main () -> i32
   string.const 3   ; "alice"
   i32.const 30
   struct.new 2   ; snippet$User
-  local.set 0   ; u
-  local.field 0 2 0   ; u snippet$User.name
+  local.tee 0   ; u
+  struct.get 2 0   ; snippet$User.name
   ref.cast 4   ; string
   local.tee 1   ; __p_0
   string.byte_len
@@ -110,7 +112,8 @@ fn 1 snippet$main () -> i32
   string.const 5   ; " ("
   call 4   ; std_core$write_string_at
   local.set 2   ; $call_7
-  local.field 0 2 1   ; u snippet$User.age
+  local.get 0   ; u
+  struct.get 2 1   ; snippet$User.age
   ref.cast 3   ; i32
   i32.to_i64
   local.set 4   ; $cast_19
@@ -130,7 +133,8 @@ fn 1 snippet$main () -> i32
   call 9   ; std_console$println__string
   local.get 0   ; u
   call 0   ; snippet$derive_print
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 concat_2 (string,string) -> string
@@ -361,7 +365,8 @@ fn 6 std_console$write (u8,string) -> void
 end
 
 fn 7 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 8 std_console$write_bytes (u8,ref,i64) -> i32

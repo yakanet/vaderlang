@@ -30,12 +30,14 @@ export main 1
 fn 0 snippet$Vec$std_core$Mul$mul (ref,i32) -> ref
   local $mul_checked_3 i32
   local $mul_checked_5 i32
-  local.field 0 2 0   ; arg 0 snippet$Vec.x
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Vec.x
   ref.cast 3   ; i32
   local.get 1   ; arg 1
   i32.checked_mul
   local.set 2   ; $mul_checked_3
-  local.field 0 2 1   ; arg 0 snippet$Vec.y
+  local.get 0   ; arg 0
+  struct.get 2 1   ; snippet$Vec.y
   ref.cast 3   ; i32
   local.get 1   ; arg 1
   i32.checked_mul
@@ -90,7 +92,8 @@ fn 1 snippet$main () -> i32
   call 2   ; snippet$repeat_twice__string
   call 8   ; std_core$$array$Display$to_string__string
   call 15   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 snippet$repeat_twice__string (ref) -> ref
@@ -529,7 +532,8 @@ fn 11 std_core$format_signed (i64) -> string
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit string.const 4   ; "0"
+    string.const 4   ; "0"
+    return
   end $L0
   local.get 0   ; arg 0
   i64.const 0
@@ -690,7 +694,8 @@ fn 12 std_console$write (u8,string) -> void
 end
 
 fn 13 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 14 std_console$write_bytes (u8,ref,i64) -> i32

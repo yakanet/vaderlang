@@ -21,19 +21,23 @@ impl 5 std_core$ByteAccess
 export main 4
 
 fn 0 snippet$min_i32 () -> i64
-  return.lit i64.const -2147483648
+  i64.const -2147483648
+  return
 end
 
 fn 1 snippet$near () -> i64
-  return.lit i64.const -2147483647
+  i64.const -2147483647
+  return
 end
 
 fn 2 snippet$over () -> i64
-  return.lit i64.const -2147483649
+  i64.const -2147483649
+  return
 end
 
 fn 3 snippet$big_pos () -> i64
-  return.lit i64.const 4294967296
+  i64.const 4294967296
+  return
 end
 
 fn 4 snippet$main () -> i32
@@ -97,7 +101,8 @@ fn 4 snippet$main () -> i32
   local.get 1   ; __off_1
   call 6   ; std_core$finish_buffer
   call 12   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 5 concat_2 (string,string) -> string
@@ -328,7 +333,8 @@ fn 9 std_console$write (u8,string) -> void
 end
 
 fn 10 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 11 std_console$write_bytes (u8,ref,i64) -> i32

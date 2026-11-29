@@ -48,7 +48,7 @@ is_inline_leaf :: fn(f: bc.BcFunction) -> bool {
     if f.is_main || n == 0 || n > MAX_INLINED_OPS + 1 || bc.bc_result_arity(f.signature) > 1 {
         return false
     }
-    if f.body[n - 1] !is bc.Return | bc.ReturnLit {
+    if f.body[n - 1] !is bc.Return {
         return false
     }
     // The caller resets the inlined locals once per call of its own, not once per
@@ -78,6 +78,7 @@ inlinable_op :: fn(op: bc.Op) -> bool {
         is bc.LocalGet | bc.LocalSet | bc.LocalTee | bc.Drop -> true
         is bc.CheckedArith | bc.CheckedNeg -> true
         is bc.I32Const | bc.I64Const | bc.F64Const | bc.BoolConst | bc.CharConst | bc.NullConst -> true
+        is bc.StringConst -> true
         is bc.Convert | bc.Retag -> true
         is bc.I32Add | bc.I32Sub | bc.I32Mul | bc.I32Neg | bc.I32BitNot | bc.I32BitAnd -> true
         is bc.I32BitOr | bc.I32BitXor | bc.I32Shl | bc.I32Shr | bc.I32ShrU -> true
@@ -89,7 +90,7 @@ inlinable_op :: fn(op: bc.Op) -> bool {
         is bc.U64Lt | bc.U64Le | bc.U64Gt | bc.U64Ge -> true
         is bc.F64Add | bc.F64Sub | bc.F64Mul | bc.F64Div | bc.F64Neg -> true
         is bc.F64Eq | bc.F64Ne | bc.F64Lt | bc.F64Le | bc.F64Gt | bc.F64Ge -> true
-        is bc.BoolEq | bc.BoolNe | bc.BoolAnd | bc.BoolOr | bc.BoolNot -> true
+        is bc.BoolEq | bc.BoolNe | bc.BoolNot -> true
         _ -> false
     }
 }
@@ -143,12 +144,6 @@ inline_into :: fn(functions: bc.BcFunction[], leaf: bool[], index: i64) -> bc.Bc
             for c in 0..<m - 1 {
                 out.push(relocated(callee.body[c], base))
                 debug.push(callee.debug[c])
-                source_pc.push(i32(pc))
-            }
-            last :: callee.body[m - 1]
-            if last is bc.ReturnLit {
-                out.push(last.value)
-                debug.push(here)
                 source_pc.push(i32(pc))
             }
             continue

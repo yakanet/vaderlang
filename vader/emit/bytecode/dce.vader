@@ -419,7 +419,6 @@ export type_index_of :: fn(op: Op) -> i32 = match op {
     is CallIndirect  -> op.type_id
     is MakeClosure   -> op.env_type_id
     is FnRef         -> op.type_id
-    is LocalField    -> op.type_id
     is ArraySlice    -> op.type_id
     is ArrayReserve  -> op.type_id
     is RefCast       -> op.type_id
@@ -439,9 +438,9 @@ TypelessOp :: Unreachable | I32Const | LocalGet | LocalSet | LocalTee | StringCo
     | U32Ge | I64Add | I64Sub | I64Mul | I64Div | I64Mod | I64Neg | I64Eq | I64Ne | I64Lt
     | I64Le | I64Gt | I64Ge | U64Div | U64Mod | U64Lt | U64Le | U64Gt | U64Ge | I64Shl | I64Shr
     | I64ShrU | I64BitAnd | I64BitOr | I64BitXor | I64BitNot | F64Add | F64Sub | F64Mul | F64Div
-    | F64Neg | F64Eq | F64Ne | F64Lt | F64Le | F64Gt | F64Ge | BoolEq | BoolNe | BoolAnd
-    | BoolOr | BoolNot | StringEq | StringNe | StringCompare | RefEq | RefNe | Drop
-    | Block | Loop | If | Else | End | Branch | BranchIf | Return | ReturnLit | BufferNew
+    | F64Neg | F64Eq | F64Ne | F64Lt | F64Le | F64Gt | F64Ge | BoolEq | BoolNe
+    | BoolNot | StringEq | StringNe | StringCompare | RefEq | RefNe | Drop
+    | Block | Loop | If | Else | End | Branch | BranchIf | Return | BufferNew
     | LoadU8 | LoadI32 | LoadI64 | LoadF64 | StoreU8 | StoreI32 | StoreI64 | StoreF64
     | LoadSlotI32 | LoadSlotI64 | LoadSlotF64 | StoreSlotI32 | StoreSlotI64 | StoreSlotF64
     | MemoryCopy | BufferToString | BufferWriteString | F64ToBits | BitsToF64 | F32ToBits
@@ -491,7 +490,6 @@ export remap_type_in_op :: fn(op: Op, remap: i32[]) -> Op = match op {
     is CallIndirect  -> CallIndirect { ...op, .type_id = remap_idx(remap, op.type_id) }
     is MakeClosure   -> MakeClosure { ...op, .env_type_id = remap_idx(remap, op.env_type_id) }
     is FnRef         -> FnRef { ...op, .type_id = remap_idx(remap, op.type_id) }
-    is LocalField    -> LocalField { ...op, .type_id = remap_idx(remap, op.type_id) }
     is ArraySlice    -> ArraySlice { ...op, .type_id = remap_idx(remap, op.type_id) }
     is ArrayReserve  -> ArrayReserve { ...op, .type_id = remap_idx(remap, op.type_id) }
     is RefCast       -> RefCast { ...op, .type_id = remap_idx(remap, op.type_id) }

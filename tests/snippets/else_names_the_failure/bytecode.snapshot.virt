@@ -37,7 +37,8 @@ fn 0 snippet$open_thing (i32) -> any
   i32.const 0
   i32.eq
   if $L0 void
-    return.lit null.const
+    null.const
+    return
   end $L0
   local.get 0   ; arg 0
   i32.const 0
@@ -106,7 +107,8 @@ fn 1 snippet$describe (i32) -> string
   local.get 1   ; __fallback_0
   type_check 0   ; null
   if $L0 void
-    return.lit string.const 2   ; "absent"
+    string.const 2   ; "absent"
+    return
   end $L0
   local.get 1   ; __fallback_0
   type_check 4   ; std_io$IOError
@@ -210,7 +212,8 @@ fn 4 snippet$main () -> i32
   i32.const 0
   call 3   ; snippet$typed
   call 14   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 5 __lambda_snippet_0 (ref) -> string
@@ -222,7 +225,8 @@ fn 5 __lambda_snippet_0 (ref) -> string
   local.set 1   ; __buf_0
   i64.const 0
   local.set 2   ; __off_1
-  local.field 0 6 0   ; arg 0 __lambda_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 6 0   ; __lambda_env_snippet_1.cap_0
   type_check 0   ; null
   local.set 3   ; $type_check_8
   local.get 1   ; __buf_0
@@ -481,7 +485,8 @@ fn 11 std_console$write (u8,string) -> void
 end
 
 fn 12 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 13 std_console$write_bytes (u8,ref,i64) -> i32

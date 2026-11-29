@@ -52,7 +52,8 @@ fn 0 snippet$main () -> i32
   call 26   ; snippet_circle$area
   call 2   ; std_core$f64$Display$to_string
   call 31   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 concat_2 (string,string) -> string
@@ -120,13 +121,16 @@ fn 3 std_core$format_f64 (f64) -> string
     i64.const 0
     i64.ne
     if $L1 void
-      return.lit string.const 0   ; "nan"
+      string.const 0   ; "nan"
+      return
     end $L1
     local.get 2   ; sign
     if $L2 void
-      return.lit string.const 1   ; "-inf"
+      string.const 1   ; "-inf"
+      return
     end $L2
-    return.lit string.const 2   ; "inf"
+    string.const 2   ; "inf"
+    return
   end $L0
   local.get 1   ; bits
   i64.const 0
@@ -138,9 +142,11 @@ fn 3 std_core$format_f64 (f64) -> string
     if $L4 void
       local.get 2   ; sign
       if $L5 void
-        return.lit string.const 3   ; "-0.0"
+        string.const 3   ; "-0.0"
+        return
       end $L5
-      return.lit string.const 4   ; "0.0"
+      string.const 4   ; "0.0"
+      return
     end $L4
   end $L3
   local.get 3   ; significand
@@ -1019,7 +1025,8 @@ fn 16 std_core$decimal_width (u64) -> i32
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L0
   i32.const 0
   local.set 1   ; width
@@ -1281,9 +1288,11 @@ end
 fn 23 std_core$b2u (bool) -> u64
   local.get 0   ; arg 0
   if $L0 void
-    return.lit i64.const 1
+    i64.const 1
+    return
   end $L0
-  return.lit i64.const 0
+  i64.const 0
+  return
 end
 
 fn 24 std_core$shifted (u64,u64) -> (u64,u64)
@@ -1352,14 +1361,16 @@ end
 fn 26 snippet_circle$area (ref,f64) -> f64
   local $field_2 f64
   local $field_4 f64
-  local.field 0 11 0   ; arg 0 snippet_circle$Circle.radius
+  local.get 0   ; arg 0
+  struct.get 11 0   ; snippet_circle$Circle.radius
   ref.cast 4   ; f64
   local.set 2   ; $field_2
   local.get 1   ; arg 1
   local.get 2   ; $field_2
   f64.mul
   local.set 2   ; $field_2
-  local.field 0 11 0   ; arg 0 snippet_circle$Circle.radius
+  local.get 0   ; arg 0
+  struct.get 11 0   ; snippet_circle$Circle.radius
   ref.cast 4   ; f64
   local.set 3   ; $field_4
   local.get 2   ; $field_2
@@ -1371,14 +1382,16 @@ end
 fn 27 snippet_square$area (ref,f64) -> f64
   local $field_2 f64
   local $field_4 f64
-  local.field 0 12 0   ; arg 0 snippet_square$Square.side
+  local.get 0   ; arg 0
+  struct.get 12 0   ; snippet_square$Square.side
   ref.cast 4   ; f64
   local.set 2   ; $field_2
   local.get 1   ; arg 1
   local.get 2   ; $field_2
   f64.mul
   local.set 2   ; $field_2
-  local.field 0 12 0   ; arg 0 snippet_square$Square.side
+  local.get 0   ; arg 0
+  struct.get 12 0   ; snippet_square$Square.side
   ref.cast 4   ; f64
   local.set 3   ; $field_4
   local.get 2   ; $field_2
@@ -1450,7 +1463,8 @@ fn 28 std_console$write (u8,string) -> void
 end
 
 fn 29 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 30 std_console$write_bytes (u8,ref,i64) -> i32

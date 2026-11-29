@@ -305,7 +305,8 @@ fn 0 snippet$main () -> i32
   local.get 4   ; __off_1
   call 2   ; std_core$finish_buffer
   call 25   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 concat_2 (string,string) -> string
@@ -498,7 +499,8 @@ fn 6 std_collections$Map$std_core$Contains$contains__string__bool (ref,string) -
 end
 
 fn 7 std_collections$Set$std_core$Contains$contains__string (ref,string) -> bool
-  local.field 0 11 0   ; arg 0 std_collections$Set__string.inner
+  local.get 0   ; arg 0
+  struct.get 11 0   ; std_collections$Set__string.inner
   local.get 1   ; arg 1
   call 6   ; std_collections$Map$std_core$Contains$contains__string__bool
   return
@@ -592,7 +594,8 @@ fn 12 std_collections$rehash__string__bool (ref,i64) -> void
   local.set 2   ; if_res
   i64.const 0
   local.set 4   ; e
-  local.field 0 10 5   ; arg 0 std_collections$Map__string__bool.size
+  local.get 0   ; arg 0
+  struct.get 10 5   ; std_collections$Map__string__bool.size
   ref.cast 5   ; i64
   local.set 5   ; __for_hi_1
   loop $L3 void
@@ -600,7 +603,8 @@ fn 12 std_collections$rehash__string__bool (ref,i64) -> void
     local.get 5   ; __for_hi_1
     i64.lt
     if $L4 void
-      local.field 0 10 0   ; arg 0 std_collections$Map__string__bool.ekeys
+      local.get 0   ; arg 0
+      struct.get 10 0   ; std_collections$Map__string__bool.ekeys
       local.get 4   ; e
       array.get 14   ; string[]
       ref.cast 3   ; string
@@ -709,7 +713,8 @@ fn 13 std_collections$rehash__string__i32 (ref,i64) -> void
   local.set 2   ; if_res
   i64.const 0
   local.set 4   ; e
-  local.field 0 12 5   ; arg 0 std_collections$Map__string__i32.size
+  local.get 0   ; arg 0
+  struct.get 12 5   ; std_collections$Map__string__i32.size
   ref.cast 5   ; i64
   local.set 5   ; __for_hi_1
   loop $L3 void
@@ -717,7 +722,8 @@ fn 13 std_collections$rehash__string__i32 (ref,i64) -> void
     local.get 5   ; __for_hi_1
     i64.lt
     if $L4 void
-      local.field 0 12 0   ; arg 0 std_collections$Map__string__i32.ekeys
+      local.get 0   ; arg 0
+      struct.get 12 0   ; std_collections$Map__string__i32.ekeys
       local.get 4   ; e
       array.get 14   ; string[]
       ref.cast 3   ; string
@@ -789,7 +795,8 @@ fn 14 std_collections$grow_index__string__bool (ref) -> void
   i64.const 16
   local.set 1   ; new_count
   loop $L0 void
-    local.field 0 10 5   ; arg 0 std_collections$Map__string__bool.size
+    local.get 0   ; arg 0
+    struct.get 10 5   ; std_collections$Map__string__bool.size
     ref.cast 5   ; i64
     i64.const 4
     i64.checked_mul
@@ -822,7 +829,8 @@ fn 15 std_collections$grow_index__string__i32 (ref) -> void
   i64.const 16
   local.set 1   ; new_count
   loop $L0 void
-    local.field 0 12 5   ; arg 0 std_collections$Map__string__i32.size
+    local.get 0   ; arg 0
+    struct.get 12 5   ; std_collections$Map__string__i32.size
     ref.cast 5   ; i64
     i64.const 4
     i64.checked_mul
@@ -861,7 +869,8 @@ fn 16 std_collections$put__string__bool (ref,string,bool) -> bool
   local.set 3   ; first_tomb
   i64.const -1
   local.set 4   ; empty
-  local.field 0 10 2   ; arg 0 std_collections$Map__string__bool.index
+  local.get 0   ; arg 0
+  struct.get 10 2   ; std_collections$Map__string__bool.index
   array.len
   i64.const 0
   i64.gt
@@ -869,7 +878,8 @@ fn 16 std_collections$put__string__bool (ref,string,bool) -> bool
     local.get 1   ; arg 1
     string.hash
     local.set 5   ; perturb
-    local.field 0 10 3   ; arg 0 std_collections$Map__string__bool.mask
+    local.get 0   ; arg 0
+    struct.get 10 3   ; std_collections$Map__string__bool.mask
     ref.cast 5   ; i64
     local.set 6   ; $field_13
     local.get 5   ; perturb
@@ -877,7 +887,8 @@ fn 16 std_collections$put__string__bool (ref,string,bool) -> bool
     call 10   ; std_collections$first_slot
     local.set 6   ; $field_13
     loop $L1 void
-      local.field 0 10 2   ; arg 0 std_collections$Map__string__bool.index
+      local.get 0   ; arg 0
+      struct.get 10 2   ; std_collections$Map__string__bool.index
       local.get 6   ; $field_13
       load_slot_i32
       local.tee 7   ; slot
@@ -902,25 +913,29 @@ fn 16 std_collections$put__string__bool (ref,string,bool) -> bool
           i64.const 1
           i64.checked_sub
           local.set 8   ; ei
-          local.field 0 10 0   ; arg 0 std_collections$Map__string__bool.ekeys
+          local.get 0   ; arg 0
+          struct.get 10 0   ; std_collections$Map__string__bool.ekeys
           local.get 8   ; ei
           array.get 14   ; string[]
           ref.cast 3   ; string
           local.get 1   ; arg 1
           string.eq
           if $L5 void
-            local.field 0 10 1   ; arg 0 std_collections$Map__string__bool.evals
+            local.get 0   ; arg 0
+            struct.get 10 1   ; std_collections$Map__string__bool.evals
             local.get 8   ; ei
             local.get 2   ; arg 2
             array.set 15   ; bool[]
-            return.lit bool.const false
+            bool.const false
+            return
           end $L5
         end $L3
         local.get 5   ; perturb
         i64.const 5
         u64.shr
         local.set 5   ; perturb
-        local.field 0 10 3   ; arg 0 std_collections$Map__string__bool.mask
+        local.get 0   ; arg 0
+        struct.get 10 3   ; std_collections$Map__string__bool.mask
         ref.cast 5   ; i64
         local.set 9   ; $field_36
         local.get 6   ; $field_13
@@ -934,29 +949,35 @@ fn 16 std_collections$put__string__bool (ref,string,bool) -> bool
     local.get 6   ; $field_13
     local.set 4   ; empty
   end $L0
-  local.field 0 10 5   ; arg 0 std_collections$Map__string__bool.size
+  local.get 0   ; arg 0
+  struct.get 10 5   ; std_collections$Map__string__bool.size
   ref.cast 5   ; i64
   local.set 6   ; $field_13
-  local.field 0 10 0   ; arg 0 std_collections$Map__string__bool.ekeys
+  local.get 0   ; arg 0
+  struct.get 10 0   ; std_collections$Map__string__bool.ekeys
   array.len
   local.set 8   ; ei
   local.get 6   ; $field_13
   local.get 8   ; ei
   i64.lt
   if $L6 void
-    local.field 0 10 0   ; arg 0 std_collections$Map__string__bool.ekeys
+    local.get 0   ; arg 0
+    struct.get 10 0   ; std_collections$Map__string__bool.ekeys
     local.get 6   ; $field_13
     local.get 1   ; arg 1
     array.set 14   ; string[]
-    local.field 0 10 1   ; arg 0 std_collections$Map__string__bool.evals
+    local.get 0   ; arg 0
+    struct.get 10 1   ; std_collections$Map__string__bool.evals
     local.get 6   ; $field_13
     local.get 2   ; arg 2
     array.set 15   ; bool[]
   else
-    local.field 0 10 0   ; arg 0 std_collections$Map__string__bool.ekeys
+    local.get 0   ; arg 0
+    struct.get 10 0   ; std_collections$Map__string__bool.ekeys
     local.get 1   ; arg 1
     array.push 3   ; string
-    local.field 0 10 1   ; arg 0 std_collections$Map__string__bool.evals
+    local.get 0   ; arg 0
+    struct.get 10 1   ; std_collections$Map__string__bool.evals
     local.get 2   ; arg 2
     array.push 6   ; bool
   end $L6
@@ -967,14 +988,16 @@ fn 16 std_collections$put__string__bool (ref,string,bool) -> bool
   local.get 0   ; arg 0
   local.get 8   ; ei
   struct.set 10 5   ; std_collections$Map__string__bool.size
-  local.field 0 10 6   ; arg 0 std_collections$Map__string__bool.tombs
+  local.get 0   ; arg 0
+  struct.get 10 6   ; std_collections$Map__string__bool.tombs
   ref.cast 5   ; i64
   local.set 8   ; ei
   local.get 6   ; $field_13
   local.get 8   ; ei
   i64.checked_add
   local.set 8   ; ei
-  local.field 0 10 4   ; arg 0 std_collections$Map__string__bool.grow_at
+  local.get 0   ; arg 0
+  struct.get 10 4   ; std_collections$Map__string__bool.grow_at
   ref.cast 5   ; i64
   local.set 9   ; $field_36
   local.get 8   ; ei
@@ -983,13 +1006,15 @@ fn 16 std_collections$put__string__bool (ref,string,bool) -> bool
   if $L7 void
     local.get 0   ; arg 0
     call 14   ; std_collections$grow_index__string__bool
-    return.lit bool.const true
+    bool.const true
+    return
   end $L7
   local.get 3   ; first_tomb
   i64.const 0
   i64.ge
   if $L8 void
-    local.field 0 10 6   ; arg 0 std_collections$Map__string__bool.tombs
+    local.get 0   ; arg 0
+    struct.get 10 6   ; std_collections$Map__string__bool.tombs
     ref.cast 5   ; i64
     i64.const 1
     i64.checked_sub
@@ -997,7 +1022,8 @@ fn 16 std_collections$put__string__bool (ref,string,bool) -> bool
     local.get 0   ; arg 0
     local.get 8   ; ei
     struct.set 10 6   ; std_collections$Map__string__bool.tombs
-    local.field 0 10 2   ; arg 0 std_collections$Map__string__bool.index
+    local.get 0   ; arg 0
+    struct.get 10 2   ; std_collections$Map__string__bool.index
     local.set 10   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -1009,7 +1035,8 @@ fn 16 std_collections$put__string__bool (ref,string,bool) -> bool
     local.get 7   ; slot
     store_slot_i32
   else
-    local.field 0 10 2   ; arg 0 std_collections$Map__string__bool.index
+    local.get 0   ; arg 0
+    struct.get 10 2   ; std_collections$Map__string__bool.index
     local.set 10   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -1021,7 +1048,8 @@ fn 16 std_collections$put__string__bool (ref,string,bool) -> bool
     local.get 7   ; slot
     store_slot_i32
   end $L8
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 17 std_collections$put__string__i32 (ref,string,i32) -> bool
@@ -1037,7 +1065,8 @@ fn 17 std_collections$put__string__i32 (ref,string,i32) -> bool
   local.set 3   ; first_tomb
   i64.const -1
   local.set 4   ; empty
-  local.field 0 12 2   ; arg 0 std_collections$Map__string__i32.index
+  local.get 0   ; arg 0
+  struct.get 12 2   ; std_collections$Map__string__i32.index
   array.len
   i64.const 0
   i64.gt
@@ -1045,7 +1074,8 @@ fn 17 std_collections$put__string__i32 (ref,string,i32) -> bool
     local.get 1   ; arg 1
     string.hash
     local.set 5   ; perturb
-    local.field 0 12 3   ; arg 0 std_collections$Map__string__i32.mask
+    local.get 0   ; arg 0
+    struct.get 12 3   ; std_collections$Map__string__i32.mask
     ref.cast 5   ; i64
     local.set 6   ; $field_13
     local.get 5   ; perturb
@@ -1053,7 +1083,8 @@ fn 17 std_collections$put__string__i32 (ref,string,i32) -> bool
     call 10   ; std_collections$first_slot
     local.set 6   ; $field_13
     loop $L1 void
-      local.field 0 12 2   ; arg 0 std_collections$Map__string__i32.index
+      local.get 0   ; arg 0
+      struct.get 12 2   ; std_collections$Map__string__i32.index
       local.get 6   ; $field_13
       load_slot_i32
       local.tee 7   ; slot
@@ -1078,25 +1109,29 @@ fn 17 std_collections$put__string__i32 (ref,string,i32) -> bool
           i64.const 1
           i64.checked_sub
           local.set 8   ; ei
-          local.field 0 12 0   ; arg 0 std_collections$Map__string__i32.ekeys
+          local.get 0   ; arg 0
+          struct.get 12 0   ; std_collections$Map__string__i32.ekeys
           local.get 8   ; ei
           array.get 14   ; string[]
           ref.cast 3   ; string
           local.get 1   ; arg 1
           string.eq
           if $L5 void
-            local.field 0 12 1   ; arg 0 std_collections$Map__string__i32.evals
+            local.get 0   ; arg 0
+            struct.get 12 1   ; std_collections$Map__string__i32.evals
             local.get 8   ; ei
             local.get 2   ; arg 2
             store_slot_i32
-            return.lit bool.const false
+            bool.const false
+            return
           end $L5
         end $L3
         local.get 5   ; perturb
         i64.const 5
         u64.shr
         local.set 5   ; perturb
-        local.field 0 12 3   ; arg 0 std_collections$Map__string__i32.mask
+        local.get 0   ; arg 0
+        struct.get 12 3   ; std_collections$Map__string__i32.mask
         ref.cast 5   ; i64
         local.set 9   ; $field_36
         local.get 6   ; $field_13
@@ -1110,29 +1145,35 @@ fn 17 std_collections$put__string__i32 (ref,string,i32) -> bool
     local.get 6   ; $field_13
     local.set 4   ; empty
   end $L0
-  local.field 0 12 5   ; arg 0 std_collections$Map__string__i32.size
+  local.get 0   ; arg 0
+  struct.get 12 5   ; std_collections$Map__string__i32.size
   ref.cast 5   ; i64
   local.set 6   ; $field_13
-  local.field 0 12 0   ; arg 0 std_collections$Map__string__i32.ekeys
+  local.get 0   ; arg 0
+  struct.get 12 0   ; std_collections$Map__string__i32.ekeys
   array.len
   local.set 8   ; ei
   local.get 6   ; $field_13
   local.get 8   ; ei
   i64.lt
   if $L6 void
-    local.field 0 12 0   ; arg 0 std_collections$Map__string__i32.ekeys
+    local.get 0   ; arg 0
+    struct.get 12 0   ; std_collections$Map__string__i32.ekeys
     local.get 6   ; $field_13
     local.get 1   ; arg 1
     array.set 14   ; string[]
-    local.field 0 12 1   ; arg 0 std_collections$Map__string__i32.evals
+    local.get 0   ; arg 0
+    struct.get 12 1   ; std_collections$Map__string__i32.evals
     local.get 6   ; $field_13
     local.get 2   ; arg 2
     store_slot_i32
   else
-    local.field 0 12 0   ; arg 0 std_collections$Map__string__i32.ekeys
+    local.get 0   ; arg 0
+    struct.get 12 0   ; std_collections$Map__string__i32.ekeys
     local.get 1   ; arg 1
     array.push 3   ; string
-    local.field 0 12 1   ; arg 0 std_collections$Map__string__i32.evals
+    local.get 0   ; arg 0
+    struct.get 12 1   ; std_collections$Map__string__i32.evals
     local.get 2   ; arg 2
     array.push 2   ; i32
   end $L6
@@ -1143,14 +1184,16 @@ fn 17 std_collections$put__string__i32 (ref,string,i32) -> bool
   local.get 0   ; arg 0
   local.get 8   ; ei
   struct.set 12 5   ; std_collections$Map__string__i32.size
-  local.field 0 12 6   ; arg 0 std_collections$Map__string__i32.tombs
+  local.get 0   ; arg 0
+  struct.get 12 6   ; std_collections$Map__string__i32.tombs
   ref.cast 5   ; i64
   local.set 8   ; ei
   local.get 6   ; $field_13
   local.get 8   ; ei
   i64.checked_add
   local.set 8   ; ei
-  local.field 0 12 4   ; arg 0 std_collections$Map__string__i32.grow_at
+  local.get 0   ; arg 0
+  struct.get 12 4   ; std_collections$Map__string__i32.grow_at
   ref.cast 5   ; i64
   local.set 9   ; $field_36
   local.get 8   ; ei
@@ -1159,13 +1202,15 @@ fn 17 std_collections$put__string__i32 (ref,string,i32) -> bool
   if $L7 void
     local.get 0   ; arg 0
     call 15   ; std_collections$grow_index__string__i32
-    return.lit bool.const true
+    bool.const true
+    return
   end $L7
   local.get 3   ; first_tomb
   i64.const 0
   i64.ge
   if $L8 void
-    local.field 0 12 6   ; arg 0 std_collections$Map__string__i32.tombs
+    local.get 0   ; arg 0
+    struct.get 12 6   ; std_collections$Map__string__i32.tombs
     ref.cast 5   ; i64
     i64.const 1
     i64.checked_sub
@@ -1173,7 +1218,8 @@ fn 17 std_collections$put__string__i32 (ref,string,i32) -> bool
     local.get 0   ; arg 0
     local.get 8   ; ei
     struct.set 12 6   ; std_collections$Map__string__i32.tombs
-    local.field 0 12 2   ; arg 0 std_collections$Map__string__i32.index
+    local.get 0   ; arg 0
+    struct.get 12 2   ; std_collections$Map__string__i32.index
     local.set 10   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -1185,7 +1231,8 @@ fn 17 std_collections$put__string__i32 (ref,string,i32) -> bool
     local.get 7   ; slot
     store_slot_i32
   else
-    local.field 0 12 2   ; arg 0 std_collections$Map__string__i32.index
+    local.get 0   ; arg 0
+    struct.get 12 2   ; std_collections$Map__string__i32.index
     local.set 10   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -1197,7 +1244,8 @@ fn 17 std_collections$put__string__i32 (ref,string,i32) -> bool
     local.get 7   ; slot
     store_slot_i32
   end $L8
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 18 std_collections$get__string__i32 (ref,string) -> any
@@ -1206,17 +1254,20 @@ fn 18 std_collections$get__string__i32 (ref,string) -> any
   local slot i32
   local ei i64
   local $field_31 i64
-  local.field 0 12 2   ; arg 0 std_collections$Map__string__i32.index
+  local.get 0   ; arg 0
+  struct.get 12 2   ; std_collections$Map__string__i32.index
   array.len
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit null.const
+    null.const
+    return
   end $L0
   local.get 1   ; arg 1
   string.hash
   local.set 2   ; perturb
-  local.field 0 12 3   ; arg 0 std_collections$Map__string__i32.mask
+  local.get 0   ; arg 0
+  struct.get 12 3   ; std_collections$Map__string__i32.mask
   ref.cast 5   ; i64
   local.set 3   ; $field_9
   local.get 2   ; perturb
@@ -1224,7 +1275,8 @@ fn 18 std_collections$get__string__i32 (ref,string) -> any
   call 10   ; std_collections$first_slot
   local.set 3   ; $field_9
   loop $L1 void
-    local.field 0 12 2   ; arg 0 std_collections$Map__string__i32.index
+    local.get 0   ; arg 0
+    struct.get 12 2   ; std_collections$Map__string__i32.index
     local.get 3   ; $field_9
     load_slot_i32
     local.tee 4   ; slot
@@ -1241,14 +1293,16 @@ fn 18 std_collections$get__string__i32 (ref,string) -> any
         i64.const 1
         i64.checked_sub
         local.set 5   ; ei
-        local.field 0 12 0   ; arg 0 std_collections$Map__string__i32.ekeys
+        local.get 0   ; arg 0
+        struct.get 12 0   ; std_collections$Map__string__i32.ekeys
         local.get 5   ; ei
         array.get 14   ; string[]
         ref.cast 3   ; string
         local.get 1   ; arg 1
         string.eq
         if $L4 void
-          local.field 0 12 1   ; arg 0 std_collections$Map__string__i32.evals
+          local.get 0   ; arg 0
+          struct.get 12 1   ; std_collections$Map__string__i32.evals
           local.get 5   ; ei
           load_slot_i32
           retag 2   ; i32
@@ -1259,7 +1313,8 @@ fn 18 std_collections$get__string__i32 (ref,string) -> any
       i64.const 5
       u64.shr
       local.set 2   ; perturb
-      local.field 0 12 3   ; arg 0 std_collections$Map__string__i32.mask
+      local.get 0   ; arg 0
+      struct.get 12 3   ; std_collections$Map__string__i32.mask
       ref.cast 5   ; i64
       local.set 6   ; $field_31
       local.get 3   ; $field_9
@@ -1270,7 +1325,8 @@ fn 18 std_collections$get__string__i32 (ref,string) -> any
       br $L1
     end $L2
   end $L1
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 19 std_collections$contains_key__string__bool (ref,string) -> bool
@@ -1279,17 +1335,20 @@ fn 19 std_collections$contains_key__string__bool (ref,string) -> bool
   local slot i32
   local ei i64
   local $field_30 i64
-  local.field 0 10 2   ; arg 0 std_collections$Map__string__bool.index
+  local.get 0   ; arg 0
+  struct.get 10 2   ; std_collections$Map__string__bool.index
   array.len
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L0
   local.get 1   ; arg 1
   string.hash
   local.set 2   ; perturb
-  local.field 0 10 3   ; arg 0 std_collections$Map__string__bool.mask
+  local.get 0   ; arg 0
+  struct.get 10 3   ; std_collections$Map__string__bool.mask
   ref.cast 5   ; i64
   local.set 3   ; $field_9
   local.get 2   ; perturb
@@ -1297,7 +1356,8 @@ fn 19 std_collections$contains_key__string__bool (ref,string) -> bool
   call 10   ; std_collections$first_slot
   local.set 3   ; $field_9
   loop $L1 void
-    local.field 0 10 2   ; arg 0 std_collections$Map__string__bool.index
+    local.get 0   ; arg 0
+    struct.get 10 2   ; std_collections$Map__string__bool.index
     local.get 3   ; $field_9
     load_slot_i32
     local.tee 4   ; slot
@@ -1314,21 +1374,24 @@ fn 19 std_collections$contains_key__string__bool (ref,string) -> bool
         i64.const 1
         i64.checked_sub
         local.set 5   ; ei
-        local.field 0 10 0   ; arg 0 std_collections$Map__string__bool.ekeys
+        local.get 0   ; arg 0
+        struct.get 10 0   ; std_collections$Map__string__bool.ekeys
         local.get 5   ; ei
         array.get 14   ; string[]
         ref.cast 3   ; string
         local.get 1   ; arg 1
         string.eq
         if $L4 void
-          return.lit bool.const true
+          bool.const true
+          return
         end $L4
       end $L3
       local.get 2   ; perturb
       i64.const 5
       u64.shr
       local.set 2   ; perturb
-      local.field 0 10 3   ; arg 0 std_collections$Map__string__bool.mask
+      local.get 0   ; arg 0
+      struct.get 10 3   ; std_collections$Map__string__bool.mask
       ref.cast 5   ; i64
       local.set 6   ; $field_30
       local.get 3   ; $field_9
@@ -1339,17 +1402,20 @@ fn 19 std_collections$contains_key__string__bool (ref,string) -> bool
       br $L1
     end $L2
   end $L1
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 20 std_collections$len__string__i32 (ref) -> i64
-  local.field 0 12 5   ; arg 0 std_collections$Map__string__i32.size
+  local.get 0   ; arg 0
+  struct.get 12 5   ; std_collections$Map__string__i32.size
   ref.cast 5   ; i64
   return
 end
 
 fn 21 std_collections$add__string (ref,string) -> bool
-  local.field 0 11 0   ; arg 0 std_collections$Set__string.inner
+  local.get 0   ; arg 0
+  struct.get 11 0   ; std_collections$Set__string.inner
   local.get 1   ; arg 1
   bool.const true
   call 16   ; std_collections$put__string__bool
@@ -1419,7 +1485,8 @@ fn 22 std_console$write (u8,string) -> void
 end
 
 fn 23 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 24 std_console$write_bytes (u8,ref,i64) -> i32

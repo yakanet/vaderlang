@@ -28,7 +28,8 @@ impl 10 std_core$ByteAccess
 export main 12
 
 fn 0 snippet$A$Widget$base (ref) -> i32
-  local.field 0 2 0   ; arg 0 snippet$A.a
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$A.a
   ref.cast 3   ; i32
   return
 end
@@ -113,7 +114,8 @@ fn 5 snippet$A$Widget$above (ref,ref) -> bool
 end
 
 fn 6 snippet$B$Widget$base (ref) -> i32
-  local.field 0 9 0   ; arg 0 snippet$B.b
+  local.get 0   ; arg 0
+  struct.get 9 0   ; snippet$B.b
   ref.cast 3   ; i32
   return
 end
@@ -329,11 +331,13 @@ fn 12 snippet$main () -> i32
   else
     string.const 4   ; "FAIL"
     call 20   ; std_console$println__string
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L12
   string.const 3   ; "all ok"
   call 20   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 13 concat_2 (string,string) -> string
@@ -564,7 +568,8 @@ fn 17 std_console$write (u8,string) -> void
 end
 
 fn 18 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 19 std_console$write_bytes (u8,ref,i64) -> i32

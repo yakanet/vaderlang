@@ -118,12 +118,14 @@ fn 3 snippet$main () -> i32
   local.get 2   ; __off_1
   call 9   ; std_core$finish_buffer
   call 15   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 4 __lambda_snippet_0 (ref,ref) -> i64
   local $field_2 ref
-  local.field 0 7 0   ; arg 0 __lambda_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 7 0   ; __lambda_env_snippet_1.cap_0
   local.set 2   ; $field_2
   local.get 1   ; arg 1
   local.get 2   ; $field_2
@@ -134,7 +136,8 @@ fn 4 __lambda_snippet_0 (ref,ref) -> i64
 end
 
 fn 5 __lambda_snippet_2 (ref) -> i64
-  local.field 0 3 0   ; arg 0 snippet$Request.path
+  local.get 0   ; arg 0
+  struct.get 3 0   ; snippet$Request.path
   ref.cast 8   ; string
   string.byte_len
   return
@@ -381,7 +384,8 @@ fn 12 std_console$write (u8,string) -> void
 end
 
 fn 13 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 14 std_console$write_bytes (u8,ref,i64) -> i32

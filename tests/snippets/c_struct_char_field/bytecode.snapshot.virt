@@ -36,8 +36,8 @@ fn 0 snippet$main () -> i32
   char.const 65
   i32.const 7
   struct.new 4   ; snippet$Pair
-  local.set 0   ; p
-  local.field 0 4 0   ; p snippet$Pair.quot
+  local.tee 0   ; p
+  struct.get 4 0   ; snippet$Pair.quot
   ref.cast 7   ; char
   call 6   ; std_core$char$Display$to_string
   local.tee 1   ; __p_0
@@ -65,7 +65,8 @@ fn 0 snippet$main () -> i32
   string.const 1   ; " rem="
   call 3   ; std_core$write_string_at
   local.set 2   ; $call_8
-  local.field 0 4 1   ; p snippet$Pair.rem
+  local.get 0   ; p
+  struct.get 4 1   ; snippet$Pair.rem
   ref.cast 2   ; i32
   i32.to_i64
   local.set 4   ; $cast_20
@@ -93,7 +94,8 @@ fn 0 snippet$main () -> i32
   string.const 2   ; "after quot="
   call 3   ; std_core$write_string_at
   local.set 2   ; $call_8
-  local.field 0 4 0   ; p snippet$Pair.quot
+  local.get 0   ; p
+  struct.get 4 0   ; snippet$Pair.quot
   ref.cast 7   ; char
   char.const 0
   i32.eq
@@ -108,7 +110,8 @@ fn 0 snippet$main () -> i32
   string.const 1   ; " rem="
   call 3   ; std_core$write_string_at
   local.set 2   ; $call_8
-  local.field 0 4 1   ; p snippet$Pair.rem
+  local.get 0   ; p
+  struct.get 4 1   ; snippet$Pair.rem
   ref.cast 2   ; i32
   i32.to_i64
   local.set 4   ; $cast_20
@@ -121,7 +124,8 @@ fn 0 snippet$main () -> i32
   local.get 2   ; $call_8
   call 2   ; std_core$finish_buffer
   call 11   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 concat_2 (string,string) -> string
@@ -545,7 +549,8 @@ fn 8 std_console$write (u8,string) -> void
 end
 
 fn 9 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 10 std_console$write_bytes (u8,ref,i64) -> i32

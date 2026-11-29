@@ -75,7 +75,8 @@ fn 0 snippet$Celsius$std_core$Into$into (ref) -> ref
   local.set 1   ; __buf_0
   i64.const 0
   local.set 2   ; __off_1
-  local.field 0 2 0   ; arg 0 snippet$Celsius.v
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Celsius.v
   ref.cast 9   ; i32
   i32.to_i64
   local.set 3   ; $cast_7
@@ -110,7 +111,8 @@ fn 1 snippet$Celsius$std_core$Into$into$1 (ref) -> string
   string.const 1   ; " "
   call 14   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 2 0   ; arg 0 snippet$Celsius.v
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Celsius.v
   ref.cast 9   ; i32
   i32.to_i64
   local.set 3   ; $cast_9
@@ -160,7 +162,8 @@ fn 4 snippet$apply (ref,ref) -> ref
 end
 
 fn 5 snippet$Box$Shower$show (ref,ref) -> string
-  local.field 1 3 0   ; arg 1 snippet$Label.text
+  local.get 1   ; arg 1
+  struct.get 3 0   ; snippet$Label.text
   ref.cast 4   ; string
   return
 end
@@ -189,8 +192,8 @@ fn 7 snippet$main () -> i32
   i32.const 3
   struct.new 2   ; snippet$Celsius
   call 0   ; snippet$Celsius$std_core$Into$into
-  local.set 0   ; l
-  local.field 0 3 0   ; l snippet$Label.text
+  local.tee 0   ; l
+  struct.get 3 0   ; snippet$Label.text
   ref.cast 4   ; string
   local.set 1   ; $field_7
   string.const 4   ; "assign ["
@@ -209,7 +212,8 @@ fn 7 snippet$main () -> i32
   local.get 2   ; h
   local.get 3   ; $call_16
   struct.set_stack 10 0   ; snippet$Holder.l
-  local.field 2 10 0   ; h snippet$Holder.l
+  local.get 2   ; h
+  struct.get 10 0   ; snippet$Holder.l
   struct.get 3 0   ; snippet$Label.text
   ref.cast 4   ; string
   local.set 1   ; $field_7
@@ -255,7 +259,8 @@ fn 7 snippet$main () -> i32
     ref.cast 3   ; snippet$Label
     local.set 2   ; h
   end $L0
-  local.field 2 3 0   ; h snippet$Label.text
+  local.get 2   ; h
+  struct.get 3 0   ; snippet$Label.text
   ref.cast 4   ; string
   local.set 1   ; $field_7
   string.const 9   ; "map ["
@@ -271,7 +276,8 @@ fn 7 snippet$main () -> i32
   local.set 0   ; l
   i32.const 1
   local.set 6   ; n
-  local.field 0 3 0   ; l snippet$Label.text
+  local.get 0   ; l
+  struct.get 3 0   ; snippet$Label.text
   ref.cast 4   ; string
   local.tee 1   ; $field_7
   string.byte_len
@@ -343,8 +349,7 @@ fn 7 snippet$main () -> i32
   i32.const 5
   struct.new 2   ; snippet$Celsius
   call 0   ; snippet$Celsius$std_core$Into$into
-  local.set 0   ; l
-  local.field 0 3 0   ; l snippet$Label.text
+  struct.get 3 0   ; snippet$Label.text
   ref.cast 4   ; string
   local.set 1   ; $field_7
   string.const 14   ; "yield ["
@@ -432,7 +437,8 @@ fn 7 snippet$main () -> i32
   string.const 5   ; "]"
   call 11   ; concat_3
   call 27   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 8 __lambda_snippet_0 (ref) -> ref
@@ -453,7 +459,8 @@ fn 9 snippet$through_bound__snippet_Box (ref,ref) -> string
 end
 
 fn 10 snippet$first__i32 (i32,ref) -> string
-  local.field 1 3 0   ; arg 1 snippet$Label.text
+  local.get 1   ; arg 1
+  struct.get 3 0   ; snippet$Label.text
   ref.cast 4   ; string
   return
 end
@@ -752,7 +759,8 @@ fn 20 std_collections$rehash__string__Any (ref,i64) -> void
   local.set 2   ; if_res
   i64.const 0
   local.set 4   ; e
-  local.field 0 16 5   ; arg 0 std_collections$Map__string__Any.size
+  local.get 0   ; arg 0
+  struct.get 16 5   ; std_collections$Map__string__Any.size
   ref.cast 12   ; i64
   local.set 5   ; __for_hi_1
   loop $L3 void
@@ -760,7 +768,8 @@ fn 20 std_collections$rehash__string__Any (ref,i64) -> void
     local.get 5   ; __for_hi_1
     i64.lt
     if $L4 void
-      local.field 0 16 0   ; arg 0 std_collections$Map__string__Any.ekeys
+      local.get 0   ; arg 0
+      struct.get 16 0   ; std_collections$Map__string__Any.ekeys
       local.get 4   ; e
       array.get 21   ; string[]
       ref.cast 4   ; string
@@ -832,7 +841,8 @@ fn 21 std_collections$grow_index__string__Any (ref) -> void
   i64.const 16
   local.set 1   ; new_count
   loop $L0 void
-    local.field 0 16 5   ; arg 0 std_collections$Map__string__Any.size
+    local.get 0   ; arg 0
+    struct.get 16 5   ; std_collections$Map__string__Any.size
     ref.cast 12   ; i64
     i64.const 4
     i64.checked_mul
@@ -871,7 +881,8 @@ fn 22 std_collections$put__string__Any (ref,string,any) -> bool
   local.set 3   ; first_tomb
   i64.const -1
   local.set 4   ; empty
-  local.field 0 16 2   ; arg 0 std_collections$Map__string__Any.index
+  local.get 0   ; arg 0
+  struct.get 16 2   ; std_collections$Map__string__Any.index
   array.len
   i64.const 0
   i64.gt
@@ -879,7 +890,8 @@ fn 22 std_collections$put__string__Any (ref,string,any) -> bool
     local.get 1   ; arg 1
     string.hash
     local.set 5   ; perturb
-    local.field 0 16 3   ; arg 0 std_collections$Map__string__Any.mask
+    local.get 0   ; arg 0
+    struct.get 16 3   ; std_collections$Map__string__Any.mask
     ref.cast 12   ; i64
     local.set 6   ; $field_13
     local.get 5   ; perturb
@@ -887,7 +899,8 @@ fn 22 std_collections$put__string__Any (ref,string,any) -> bool
     call 18   ; std_collections$first_slot
     local.set 6   ; $field_13
     loop $L1 void
-      local.field 0 16 2   ; arg 0 std_collections$Map__string__Any.index
+      local.get 0   ; arg 0
+      struct.get 16 2   ; std_collections$Map__string__Any.index
       local.get 6   ; $field_13
       load_slot_i32
       local.tee 7   ; slot
@@ -912,25 +925,29 @@ fn 22 std_collections$put__string__Any (ref,string,any) -> bool
           i64.const 1
           i64.checked_sub
           local.set 8   ; ei
-          local.field 0 16 0   ; arg 0 std_collections$Map__string__Any.ekeys
+          local.get 0   ; arg 0
+          struct.get 16 0   ; std_collections$Map__string__Any.ekeys
           local.get 8   ; ei
           array.get 21   ; string[]
           ref.cast 4   ; string
           local.get 1   ; arg 1
           string.eq
           if $L5 void
-            local.field 0 16 1   ; arg 0 std_collections$Map__string__Any.evals
+            local.get 0   ; arg 0
+            struct.get 16 1   ; std_collections$Map__string__Any.evals
             local.get 8   ; ei
             local.get 2   ; arg 2
             array.set 22   ; ref[]
-            return.lit bool.const false
+            bool.const false
+            return
           end $L5
         end $L3
         local.get 5   ; perturb
         i64.const 5
         u64.shr
         local.set 5   ; perturb
-        local.field 0 16 3   ; arg 0 std_collections$Map__string__Any.mask
+        local.get 0   ; arg 0
+        struct.get 16 3   ; std_collections$Map__string__Any.mask
         ref.cast 12   ; i64
         local.set 9   ; $field_36
         local.get 6   ; $field_13
@@ -944,29 +961,35 @@ fn 22 std_collections$put__string__Any (ref,string,any) -> bool
     local.get 6   ; $field_13
     local.set 4   ; empty
   end $L0
-  local.field 0 16 5   ; arg 0 std_collections$Map__string__Any.size
+  local.get 0   ; arg 0
+  struct.get 16 5   ; std_collections$Map__string__Any.size
   ref.cast 12   ; i64
   local.set 6   ; $field_13
-  local.field 0 16 0   ; arg 0 std_collections$Map__string__Any.ekeys
+  local.get 0   ; arg 0
+  struct.get 16 0   ; std_collections$Map__string__Any.ekeys
   array.len
   local.set 8   ; ei
   local.get 6   ; $field_13
   local.get 8   ; ei
   i64.lt
   if $L6 void
-    local.field 0 16 0   ; arg 0 std_collections$Map__string__Any.ekeys
+    local.get 0   ; arg 0
+    struct.get 16 0   ; std_collections$Map__string__Any.ekeys
     local.get 6   ; $field_13
     local.get 1   ; arg 1
     array.set 21   ; string[]
-    local.field 0 16 1   ; arg 0 std_collections$Map__string__Any.evals
+    local.get 0   ; arg 0
+    struct.get 16 1   ; std_collections$Map__string__Any.evals
     local.get 6   ; $field_13
     local.get 2   ; arg 2
     array.set 22   ; ref[]
   else
-    local.field 0 16 0   ; arg 0 std_collections$Map__string__Any.ekeys
+    local.get 0   ; arg 0
+    struct.get 16 0   ; std_collections$Map__string__Any.ekeys
     local.get 1   ; arg 1
     array.push 4   ; string
-    local.field 0 16 1   ; arg 0 std_collections$Map__string__Any.evals
+    local.get 0   ; arg 0
+    struct.get 16 1   ; std_collections$Map__string__Any.evals
     local.get 2   ; arg 2
     array.push 18   ; ref
   end $L6
@@ -977,14 +1000,16 @@ fn 22 std_collections$put__string__Any (ref,string,any) -> bool
   local.get 0   ; arg 0
   local.get 8   ; ei
   struct.set 16 5   ; std_collections$Map__string__Any.size
-  local.field 0 16 6   ; arg 0 std_collections$Map__string__Any.tombs
+  local.get 0   ; arg 0
+  struct.get 16 6   ; std_collections$Map__string__Any.tombs
   ref.cast 12   ; i64
   local.set 8   ; ei
   local.get 6   ; $field_13
   local.get 8   ; ei
   i64.checked_add
   local.set 8   ; ei
-  local.field 0 16 4   ; arg 0 std_collections$Map__string__Any.grow_at
+  local.get 0   ; arg 0
+  struct.get 16 4   ; std_collections$Map__string__Any.grow_at
   ref.cast 12   ; i64
   local.set 9   ; $field_36
   local.get 8   ; ei
@@ -993,13 +1018,15 @@ fn 22 std_collections$put__string__Any (ref,string,any) -> bool
   if $L7 void
     local.get 0   ; arg 0
     call 21   ; std_collections$grow_index__string__Any
-    return.lit bool.const true
+    bool.const true
+    return
   end $L7
   local.get 3   ; first_tomb
   i64.const 0
   i64.ge
   if $L8 void
-    local.field 0 16 6   ; arg 0 std_collections$Map__string__Any.tombs
+    local.get 0   ; arg 0
+    struct.get 16 6   ; std_collections$Map__string__Any.tombs
     ref.cast 12   ; i64
     i64.const 1
     i64.checked_sub
@@ -1007,7 +1034,8 @@ fn 22 std_collections$put__string__Any (ref,string,any) -> bool
     local.get 0   ; arg 0
     local.get 8   ; ei
     struct.set 16 6   ; std_collections$Map__string__Any.tombs
-    local.field 0 16 2   ; arg 0 std_collections$Map__string__Any.index
+    local.get 0   ; arg 0
+    struct.get 16 2   ; std_collections$Map__string__Any.index
     local.set 10   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -1019,7 +1047,8 @@ fn 22 std_collections$put__string__Any (ref,string,any) -> bool
     local.get 7   ; slot
     store_slot_i32
   else
-    local.field 0 16 2   ; arg 0 std_collections$Map__string__Any.index
+    local.get 0   ; arg 0
+    struct.get 16 2   ; std_collections$Map__string__Any.index
     local.set 10   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -1031,7 +1060,8 @@ fn 22 std_collections$put__string__Any (ref,string,any) -> bool
     local.get 7   ; slot
     store_slot_i32
   end $L8
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 23 std_collections$get__string__Any (ref,string) -> any
@@ -1040,17 +1070,20 @@ fn 23 std_collections$get__string__Any (ref,string) -> any
   local slot i32
   local ei i64
   local $field_31 i64
-  local.field 0 16 2   ; arg 0 std_collections$Map__string__Any.index
+  local.get 0   ; arg 0
+  struct.get 16 2   ; std_collections$Map__string__Any.index
   array.len
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit null.const
+    null.const
+    return
   end $L0
   local.get 1   ; arg 1
   string.hash
   local.set 2   ; perturb
-  local.field 0 16 3   ; arg 0 std_collections$Map__string__Any.mask
+  local.get 0   ; arg 0
+  struct.get 16 3   ; std_collections$Map__string__Any.mask
   ref.cast 12   ; i64
   local.set 3   ; $field_9
   local.get 2   ; perturb
@@ -1058,7 +1091,8 @@ fn 23 std_collections$get__string__Any (ref,string) -> any
   call 18   ; std_collections$first_slot
   local.set 3   ; $field_9
   loop $L1 void
-    local.field 0 16 2   ; arg 0 std_collections$Map__string__Any.index
+    local.get 0   ; arg 0
+    struct.get 16 2   ; std_collections$Map__string__Any.index
     local.get 3   ; $field_9
     load_slot_i32
     local.tee 4   ; slot
@@ -1075,14 +1109,16 @@ fn 23 std_collections$get__string__Any (ref,string) -> any
         i64.const 1
         i64.checked_sub
         local.set 5   ; ei
-        local.field 0 16 0   ; arg 0 std_collections$Map__string__Any.ekeys
+        local.get 0   ; arg 0
+        struct.get 16 0   ; std_collections$Map__string__Any.ekeys
         local.get 5   ; ei
         array.get 21   ; string[]
         ref.cast 4   ; string
         local.get 1   ; arg 1
         string.eq
         if $L4 void
-          local.field 0 16 1   ; arg 0 std_collections$Map__string__Any.evals
+          local.get 0   ; arg 0
+          struct.get 16 1   ; std_collections$Map__string__Any.evals
           local.get 5   ; ei
           array.get 22   ; ref[]
           return
@@ -1092,7 +1128,8 @@ fn 23 std_collections$get__string__Any (ref,string) -> any
       i64.const 5
       u64.shr
       local.set 2   ; perturb
-      local.field 0 16 3   ; arg 0 std_collections$Map__string__Any.mask
+      local.get 0   ; arg 0
+      struct.get 16 3   ; std_collections$Map__string__Any.mask
       ref.cast 12   ; i64
       local.set 6   ; $field_31
       local.get 3   ; $field_9
@@ -1103,7 +1140,8 @@ fn 23 std_collections$get__string__Any (ref,string) -> any
       br $L1
     end $L2
   end $L1
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 24 std_console$write (u8,string) -> void
@@ -1169,7 +1207,8 @@ fn 24 std_console$write (u8,string) -> void
 end
 
 fn 25 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 26 std_console$write_bytes (u8,ref,i64) -> i32
@@ -1313,7 +1352,8 @@ fn 29 std_ascii$is_white_byte (u8) -> bool
   end $L1
   local.get 1   ; or_res
   if $L2 void
-    return.lit bool.const true
+    bool.const true
+    return
   end $L2
   local.get 0   ; arg 0
   i32.const 13

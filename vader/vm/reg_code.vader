@@ -86,8 +86,6 @@ RegOp :: enum(i32) {
     GeF64
     EqBool
     NeBool
-    AndBool
-    OrBool
     NotBool
     // Checked `+` / `-` / `*` / negation (`CheckedArith`, `CheckedNeg`): r[a] <- r[b]
     // op r[c], or stop the run when the result leaves the integer type `kinds` gives

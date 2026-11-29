@@ -40,7 +40,8 @@ fn 0 snippet$main () -> i32
   local.set 2   ; __buf_0
   i64.const 0
   local.set 3   ; __off_1
-  local.field 0 6 0   ; a snippet$Box__snippet_Box_i32_.value
+  local.get 0   ; a
+  struct.get 6 0   ; snippet$Box__snippet_Box_i32_.value
   struct.get 4 0   ; snippet$Box__i32.value
   ref.cast 2   ; i32
   i32.to_i64
@@ -54,11 +55,13 @@ fn 0 snippet$main () -> i32
   local.get 3   ; __off_1
   call 8   ; std_core$finish_buffer
   call 13   ; std_console$println__string
-  local.field 1 7 0   ; b snippet$Box__snippet_Box_string_.value
+  local.get 1   ; b
+  struct.get 7 0   ; snippet$Box__snippet_Box_string_.value
   struct.get 5 0   ; snippet$Box__string.value
   ref.cast 3   ; string
   call 13   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 snippet$inner__i32 (i32) -> i32
@@ -312,7 +315,8 @@ fn 10 std_console$write (u8,string) -> void
 end
 
 fn 11 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 12 std_console$write_bytes (u8,ref,i64) -> i32

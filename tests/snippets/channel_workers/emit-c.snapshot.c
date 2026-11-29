@@ -1907,12 +1907,12 @@ static int32_t snippet$main(void) {
 					continue;
 				}
 				l15 = false;
-				goto end_302;
+				goto end_308;
 			}
 			break;
 		}
 		l15 = true;
-	} end_302: ;
+	} end_308: ;
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(23));
 	l6 = INT64_C(0);
 	l6 = std_core$write_string_at(l1, l6, 9u);

@@ -46,7 +46,8 @@ fn 0 snippet$work (string) -> i32
   local.get 0   ; arg 0
   call 12   ; concat_2
   call 18   ; std_console$println__string
-  return.lit i32.const 1
+  i32.const 1
+  return
 end
 
 fn 1 snippet$note (string) -> void
@@ -81,7 +82,8 @@ fn 3 snippet$returns_a_local () -> i32
   struct.new 6   ; __defer_env_snippet_3
   make_closure 8 16   ; __defer_snippet_2 fn
   defer.push
-  local.field 0 17 0   ; n $Cell_i32_2af2b319.value
+  local.get 0   ; n
+  struct.get 17 0   ; $Cell_i32_2af2b319.value
   local.set 1   ; __result_1
   defer.pop_exec 1
   local.get 1   ; __result_1
@@ -111,7 +113,8 @@ fn 5 snippet$returns_from_a_nested_block (bool) -> i32
   if $L0 void
   else
     defer.pop_exec 1
-    return.lit i32.const 0
+    i32.const 0
+    return
   end $L0
   data.const 3 20   ; pool[3] __defer_env_snippet_9[]
   i64.const 0
@@ -183,7 +186,8 @@ fn 6 snippet$main () -> i32
   local.get 1   ; __off_1
   call 13   ; std_core$finish_buffer
   call 18   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 7 __defer_snippet_0 (ref) -> void
@@ -193,7 +197,8 @@ fn 7 __defer_snippet_0 (ref) -> void
 end
 
 fn 8 __defer_snippet_2 (ref) -> void
-  local.field 0 6 0   ; arg 0 __defer_env_snippet_3.cap_0
+  local.get 0   ; arg 0
+  struct.get 6 0   ; __defer_env_snippet_3.cap_0
   i32.const 2
   struct.set 17 0   ; $Cell_i32_2af2b319.value
   return
@@ -430,7 +435,8 @@ fn 15 std_console$write (u8,string) -> void
 end
 
 fn 16 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 17 std_console$write_bytes (u8,ref,i64) -> i32

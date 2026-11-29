@@ -63,7 +63,8 @@ fn 2 snippet$main () -> i32
   string.const 0   ; "unwrapped: "
   call 5   ; std_core$write_string_at
   local.set 4   ; __off_1
-  local.field 0 2 0   ; a snippet$Gift.value
+  local.get 0   ; a
+  struct.get 2 0   ; snippet$Gift.value
   ref.cast 3   ; i32
   i32.to_i64
   local.set 5   ; $cast_15
@@ -77,7 +78,8 @@ fn 2 snippet$main () -> i32
   string.const 1   ; " scratch: "
   call 5   ; std_core$write_string_at
   local.set 4   ; __off_1
-  local.field 1 2 0   ; scratch snippet$Gift.value
+  local.get 1   ; scratch
+  struct.get 2 0   ; snippet$Gift.value
   ref.cast 3   ; i32
   i32.to_i64
   local.set 5   ; $cast_15
@@ -91,7 +93,8 @@ fn 2 snippet$main () -> i32
   string.const 2   ; " batch: "
   call 5   ; std_core$write_string_at
   local.set 4   ; __off_1
-  local.field 2 2 0   ; b snippet$Gift.value
+  local.get 2   ; b
+  struct.get 2 0   ; snippet$Gift.value
   ref.cast 3   ; i32
   i32.to_i64
   local.set 5   ; $cast_15
@@ -104,7 +107,8 @@ fn 2 snippet$main () -> i32
   local.get 4   ; __off_1
   call 4   ; std_core$finish_buffer
   call 10   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 3 concat_2 (string,string) -> string
@@ -335,7 +339,8 @@ fn 7 std_console$write (u8,string) -> void
 end
 
 fn 8 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 9 std_console$write_bytes (u8,ref,i64) -> i32

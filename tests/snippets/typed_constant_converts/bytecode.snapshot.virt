@@ -36,7 +36,8 @@ fn 0 snippet$Celsius$std_core$Into$into (ref) -> ref
   local.set 1   ; __buf_0
   i64.const 0
   local.set 2   ; __off_1
-  local.field 0 2 0   ; arg 0 snippet$Celsius.degrees
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Celsius.degrees
   ref.cast 5   ; i32
   i32.to_i64
   local.set 3   ; $cast_7
@@ -116,7 +117,8 @@ fn 4 snippet$main () -> i32
   struct.get 3 0   ; snippet$Label.text
   ref.cast 4   ; string
   call 13   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 5 concat_3 (string,string,string) -> string
@@ -388,7 +390,8 @@ fn 10 std_console$write (u8,string) -> void
 end
 
 fn 11 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 12 std_console$write_bytes (u8,ref,i64) -> i32

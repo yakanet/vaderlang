@@ -42,7 +42,8 @@ fn 1 snippet$Money$std_core$Comparable$compare (i64,i64) -> i32
   local.get 3   ; $cast_3
   i64.lt
   if $L0 void
-    return.lit i32.const -1
+    i32.const -1
+    return
   end $L0
   local.get 0   ; arg 0
   local.set 2   ; $cast_2
@@ -53,9 +54,11 @@ fn 1 snippet$Money$std_core$Comparable$compare (i64,i64) -> i32
   i64.gt
   if $L1 void
   else
-    return.lit i32.const 0
+    i32.const 0
+    return
   end $L1
-  return.lit i32.const 1
+  i32.const 1
+  return
 end
 
 fn 2 snippet$Instant$std_core$Sub$sub (i64,i64) -> i64
@@ -189,7 +192,8 @@ fn 4 snippet$main () -> i32
   local.get 1   ; b
   call 6   ; std_core$finish_buffer
   call 13   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 5 concat_2 (string,string) -> string
@@ -437,7 +441,8 @@ fn 10 std_console$write (u8,string) -> void
 end
 
 fn 11 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 12 std_console$write_bytes (u8,ref,i64) -> i32

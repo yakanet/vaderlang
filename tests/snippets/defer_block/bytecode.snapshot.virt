@@ -41,7 +41,8 @@ export main 3
 fn 0 snippet$compute () -> i32
   string.const 0   ; "value trailing: computed"
   call 15   ; std_console$println__string
-  return.lit i32.const 7
+  i32.const 7
+  return
 end
 
 fn 1 snippet$void_trailing () -> void
@@ -113,7 +114,8 @@ fn 3 snippet$main () -> i32
   call 9   ; std_core$finish_buffer
   call 15   ; std_console$println__string
   defer.pop_exec 1
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 4 __defer_snippet_0 (ref) -> void
@@ -368,7 +370,8 @@ fn 12 std_console$write (u8,string) -> void
 end
 
 fn 13 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 14 std_console$write_bytes (u8,ref,i64) -> i32

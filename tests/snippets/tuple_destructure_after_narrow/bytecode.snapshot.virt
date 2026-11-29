@@ -62,11 +62,12 @@ fn 1 snippet$main () -> i32
   else
     local.get 0   ; $call_1
     ref.cast 9   ; __Tuple_i32_i32_3103e027
-    local.set 1   ; __tup_0
-    local.field 1 9 0   ; __tup_0 __Tuple_i32_i32_3103e027._0
+    local.tee 1   ; __tup_0
+    struct.get 9 0   ; __Tuple_i32_i32_3103e027._0
     ref.cast 3   ; i32
     local.set 2   ; a
-    local.field 1 9 1   ; __tup_0 __Tuple_i32_i32_3103e027._1
+    local.get 1   ; __tup_0
+    struct.get 9 1   ; __Tuple_i32_i32_3103e027._1
     ref.cast 3   ; i32
     local.set 3   ; b
     i64.const 45
@@ -109,7 +110,8 @@ fn 1 snippet$main () -> i32
     i32.checked_add
     return
   end $L1
-  return.lit i32.const -1
+  i32.const -1
+  return
 end
 
 fn 2 concat_2 (string,string) -> string
@@ -340,7 +342,8 @@ fn 6 std_console$write (u8,string) -> void
 end
 
 fn 7 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 8 std_console$write_bytes (u8,ref,i64) -> i32

@@ -22,7 +22,8 @@ impl 6 std_core$ByteAccess
 export main 9
 
 fn 0 snippet$i32$Floor$lowest () -> i32
-  return.lit i32.const -5
+  i32.const -5
+  return
 end
 
 fn 1 snippet$i32$Floor$floor () -> i32
@@ -52,7 +53,8 @@ fn 5 snippet$Point$Floor$reset (ref) -> ref
 end
 
 fn 6 snippet$Day$Floor$lowest () -> u8
-  return.lit i32.const 1
+  i32.const 1
+  return
 end
 
 fn 7 snippet$Day$Floor$floor () -> u8
@@ -173,7 +175,8 @@ fn 9 snippet$main () -> i32
   local.get 2   ; __off_1
   call 11   ; std_core$finish_buffer
   call 18   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 10 concat_2 (string,string) -> string
@@ -421,7 +424,8 @@ fn 15 std_console$write (u8,string) -> void
 end
 
 fn 16 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 17 std_console$write_bytes (u8,ref,i64) -> i32

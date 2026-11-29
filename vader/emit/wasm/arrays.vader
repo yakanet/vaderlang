@@ -972,7 +972,8 @@ test_an_array_of_structs_stores_references :: fn() -> void {
         Bc.StructNew { .type_id = 3, .stack = false },
         Bc.ArrayNew { .type_id = 4, .length = 1 },
         Bc.Drop {},
-        Bc.ReturnLit { .value = Bc.I32Const { .value = 0 } },
+        Bc.I32Const { .value = 0 },
+        Bc.Return {},
     ]
     program :: program_over_arrays(body)
     wasm :: wasm_module_of(program, "") else panic(wasm.reason)
@@ -1019,7 +1020,8 @@ test_a_pool_array_is_built_once :: fn() -> void {
         Bc.Drop {},
         Bc.DataConst { .pool_index = 0, .type_id = 2 },
         Bc.Drop {},
-        Bc.ReturnLit { .value = Bc.I32Const { .value = 0 } },
+        Bc.I32Const { .value = 0 },
+        Bc.Return {},
     ]
     program :: program_over_arrays(body)
     program.data_pool = [Bc.BcPrimData { .kind = .U8, .items = [1, 2] }]
@@ -1036,7 +1038,8 @@ test_a_pool_read_at_two_types_shares_its_storage :: fn() -> void {
         Bc.Drop {},
         Bc.DataConst { .pool_index = 0, .type_id = 5 },
         Bc.Drop {},
-        Bc.ReturnLit { .value = Bc.I32Const { .value = 0 } },
+        Bc.I32Const { .value = 0 },
+        Bc.Return {},
     ]
     program :: program_over_arrays(body)
     program.data_pool = [Bc.BcPrimData { .kind = .U8, .items = [1, 2] }]
@@ -1055,7 +1058,8 @@ test_a_copy_widens_each_i32_integer :: fn() -> void {
         Bc.I32Const { .value = 0 },
         Bc.I32Const { .value = 1 },
         Bc.ArrayCopy {},
-        Bc.ReturnLit { .value = Bc.I32Const { .value = 0 } },
+        Bc.I32Const { .value = 0 },
+        Bc.Return {},
     ]
     wasm :: wasm_module_of(program_over_arrays(body), "") else panic(wasm.reason)
     plain :: wasm.functions[0].body.filter_is<Plain>().collect()

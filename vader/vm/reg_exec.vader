@@ -335,8 +335,6 @@ reg_call :: fn(
             .GeF64 -> { set_bool(bits, tags, base, operand_a(w), f64_of(bits, base, operand_b(w)) >= f64_of(bits, base, operand_c(w))) }
             .EqBool  -> { set_bool(bits, tags, base, operand_a(w), (bits_of(bits, base, operand_b(w)) != 0) == (bits_of(bits, base, operand_c(w)) != 0)) }
             .NeBool  -> { set_bool(bits, tags, base, operand_a(w), (bits_of(bits, base, operand_b(w)) != 0) != (bits_of(bits, base, operand_c(w)) != 0)) }
-            .AndBool -> { set_bool(bits, tags, base, operand_a(w), bits_of(bits, base, operand_b(w)) != 0 && bits_of(bits, base, operand_c(w)) != 0) }
-            .OrBool  -> { set_bool(bits, tags, base, operand_a(w), bits_of(bits, base, operand_b(w)) != 0 || bits_of(bits, base, operand_c(w)) != 0) }
             .NotBool -> { set_bool(bits, tags, base, operand_a(w), bits_of(bits, base, operand_b(w)) == 0) }
             .AddCheckedI32 -> {
                 sum :: checked_registers(.Add, .I32, bits, base, w) else return checked_trap(f.kinds[pc], .Add, f, pc)

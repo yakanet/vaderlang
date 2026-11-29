@@ -66,10 +66,12 @@ export main 4
 fn 0 snippet$Money$std_core$Add$add (ref,ref) -> ref
   local $field_2 i64
   local $field_3 i64
-  local.field 0 2 0   ; arg 0 snippet$Money.cents
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Money.cents
   ref.cast 8   ; i64
   local.set 2   ; $field_2
-  local.field 1 2 0   ; arg 1 snippet$Money.cents
+  local.get 1   ; arg 1
+  struct.get 2 0   ; snippet$Money.cents
   ref.cast 8   ; i64
   local.set 3   ; $field_3
   local.get 2   ; $field_2
@@ -82,10 +84,12 @@ end
 fn 1 snippet$Points$std_core$Add$add (ref,ref) -> ref
   local $field_2 i32
   local $field_3 i32
-  local.field 0 3 0   ; arg 0 snippet$Points.n
+  local.get 0   ; arg 0
+  struct.get 3 0   ; snippet$Points.n
   ref.cast 6   ; i32
   local.set 2   ; $field_2
-  local.field 1 3 0   ; arg 1 snippet$Points.n
+  local.get 1   ; arg 1
+  struct.get 3 0   ; snippet$Points.n
   ref.cast 6   ; i32
   local.set 3   ; $field_3
   local.get 2   ; $field_2
@@ -98,10 +102,12 @@ end
 fn 2 snippet$Grams$std_core$Add$add (ref,ref) -> ref
   local $field_2 i32
   local $field_3 i32
-  local.field 0 4 0   ; arg 0 snippet$Grams.g
+  local.get 0   ; arg 0
+  struct.get 4 0   ; snippet$Grams.g
   ref.cast 6   ; i32
   local.set 2   ; $field_2
-  local.field 1 4 0   ; arg 1 snippet$Grams.g
+  local.get 1   ; arg 1
+  struct.get 4 0   ; snippet$Grams.g
   ref.cast 6   ; i32
   local.set 3   ; $field_3
   local.get 2   ; $field_2
@@ -115,7 +121,8 @@ fn 3 snippet$Cfg$Sink$put (ref,ref) -> i32
   local.get 1   ; arg 1
   i32.const 9
   struct.set 5 0   ; snippet$Cfg.n
-  local.field 1 5 0   ; arg 1 snippet$Cfg.n
+  local.get 1   ; arg 1
+  struct.get 5 0   ; snippet$Cfg.n
   ref.cast 6   ; i32
   return
 end
@@ -360,7 +367,8 @@ fn 4 snippet$main () -> i32
   local.get 3   ; $call_12
   call 17   ; std_core$finish_buffer
   call 58   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 5 snippet$$array$Count$count__snippet_Money (ref,ref) -> i64
@@ -805,13 +813,16 @@ fn 33 std_core$format_f64 (f64) -> string
     i64.const 0
     i64.ne
     if $L1 void
-      return.lit string.const 8   ; "nan"
+      string.const 8   ; "nan"
+      return
     end $L1
     local.get 2   ; sign
     if $L2 void
-      return.lit string.const 9   ; "-inf"
+      string.const 9   ; "-inf"
+      return
     end $L2
-    return.lit string.const 10   ; "inf"
+    string.const 10   ; "inf"
+    return
   end $L0
   local.get 1   ; bits
   i64.const 0
@@ -823,9 +834,11 @@ fn 33 std_core$format_f64 (f64) -> string
     if $L4 void
       local.get 2   ; sign
       if $L5 void
-        return.lit string.const 11   ; "-0.0"
+        string.const 11   ; "-0.0"
+        return
       end $L5
-      return.lit string.const 12   ; "0.0"
+      string.const 12   ; "0.0"
+      return
     end $L4
   end $L3
   local.get 3   ; significand
@@ -1704,7 +1717,8 @@ fn 46 std_core$decimal_width (u64) -> i32
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L0
   i32.const 0
   local.set 1   ; width
@@ -1886,9 +1900,11 @@ end
 fn 52 std_core$b2u (bool) -> u64
   local.get 0   ; arg 0
   if $L0 void
-    return.lit i64.const 1
+    i64.const 1
+    return
   end $L0
-  return.lit i64.const 0
+  i64.const 0
+  return
 end
 
 fn 53 std_core$shifted (u64,u64) -> (u64,u64)
@@ -2017,7 +2033,8 @@ fn 55 std_console$write (u8,string) -> void
 end
 
 fn 56 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 57 std_console$write_bytes (u8,ref,i64) -> i32

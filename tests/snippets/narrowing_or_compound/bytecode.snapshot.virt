@@ -32,7 +32,8 @@ fn 0 snippet$null_or_positive (any) -> bool
   local.get 0   ; arg 0
   type_check 0   ; null
   if $L0 void
-    return.lit bool.const true
+    bool.const true
+    return
   end $L0
   local.get 0   ; arg 0
   ref.cast 3   ; snippet$P
@@ -52,7 +53,8 @@ fn 1 snippet$first_two (any,bool) -> i32
     type_check 7   ; snippet$B
     if $L1 void
     else
-      return.lit i32.const 0
+      i32.const 0
+      return
     end $L1
   end $L0
   local.get 1   ; arg 1
@@ -62,14 +64,16 @@ fn 1 snippet$first_two (any,bool) -> i32
     ref.cast 9   ; i32
     return
   end $L2
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 snippet$neither (any) -> string
   local.get 0   ; arg 0
   type_check 6   ; snippet$A
   if $L0 void
-    return.lit string.const 0   ; "-"
+    string.const 0   ; "-"
+    return
   end $L0
   local.get 0   ; arg 0
   type_check 7   ; snippet$B
@@ -81,7 +85,8 @@ fn 2 snippet$neither (any) -> string
     ref.cast 10   ; string
     return
   end $L1
-  return.lit string.const 0   ; "-"
+  string.const 0   ; "-"
+  return
 end
 
 fn 3 snippet$main () -> i32
@@ -201,7 +206,8 @@ fn 3 snippet$main () -> i32
   local.get 5   ; $call_55
   call 4   ; concat_3
   call 13   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 4 concat_3 (string,string,string) -> string
@@ -490,7 +496,8 @@ fn 10 std_console$write (u8,string) -> void
 end
 
 fn 11 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 12 std_console$write_bytes (u8,ref,i64) -> i32

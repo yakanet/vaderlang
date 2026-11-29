@@ -44,11 +44,12 @@ fn 0 snippet$main () -> i32
   local.get 1   ; info
   local.get 2   ; $cast_4
   array.get 11   ; snippet$StatusInfo[]
-  local.set 3   ; __data_0
-  local.field 3 4 0   ; __data_0 snippet$StatusInfo.code
+  local.tee 3   ; __data_0
+  struct.get 4 0   ; snippet$StatusInfo.code
   ref.cast 2   ; i32
   local.set 4   ; $field_7
-  local.field 3 4 1   ; __data_0 snippet$StatusInfo.reason
+  local.get 3   ; __data_0
+  struct.get 4 1   ; snippet$StatusInfo.reason
   ref.cast 3   ; string
   local.set 5   ; $field_8
   local.get 4   ; $field_7
@@ -65,25 +66,28 @@ fn 0 snippet$main () -> i32
   local.get 3   ; __data_0
   local.get 2   ; $cast_4
   array.get 11   ; snippet$StatusInfo[]
-  local.set 3   ; __data_0
-  local.field 3 4 0   ; __data_0 snippet$StatusInfo.code
+  local.tee 3   ; __data_0
+  struct.get 4 0   ; snippet$StatusInfo.code
   ref.cast 2   ; i32
   local.set 4   ; $field_7
-  local.field 3 4 1   ; __data_0 snippet$StatusInfo.reason
+  local.get 3   ; __data_0
+  struct.get 4 1   ; snippet$StatusInfo.reason
   ref.cast 3   ; string
   local.set 5   ; $field_8
   local.get 4   ; $field_7
   local.get 5   ; $field_8
   struct.new_stack 4   ; snippet$StatusInfo
   struct.new_stack 5   ; snippet$Holder
-  local.set 3   ; __data_0
-  local.field 3 5 0   ; __data_0 snippet$Holder.info
+  local.tee 3   ; __data_0
+  struct.get 5 0   ; snippet$Holder.info
   i32.const 7
   struct.set 4 0   ; snippet$StatusInfo.code
-  local.field 1 4 0   ; info snippet$StatusInfo.code
+  local.get 1   ; info
+  struct.get 4 0   ; snippet$StatusInfo.code
   ref.cast 2   ; i32
   local.set 4   ; $field_7
-  local.field 3 5 0   ; __data_0 snippet$Holder.info
+  local.get 3   ; __data_0
+  struct.get 5 0   ; snippet$Holder.info
   struct.get 4 0   ; snippet$StatusInfo.code
   ref.cast 2   ; i32
   local.set 6   ; __p_3
@@ -109,7 +113,8 @@ fn 0 snippet$main () -> i32
   struct.get 4 0   ; snippet$StatusInfo.code
   ref.cast 2   ; i32
   local.set 8   ; __p_5
-  local.field 1 4 1   ; info snippet$StatusInfo.reason
+  local.get 1   ; info
+  struct.get 4 1   ; snippet$StatusInfo.reason
   ref.cast 3   ; string
   local.tee 5   ; $field_8
   string.byte_len
@@ -182,7 +187,8 @@ fn 0 snippet$main () -> i32
   local.get 2   ; $cast_4
   call 2   ; std_core$finish_buffer
   call 8   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 concat_2 (string,string) -> string
@@ -413,7 +419,8 @@ fn 5 std_console$write (u8,string) -> void
 end
 
 fn 6 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 7 std_console$write_bytes (u8,ref,i64) -> i32

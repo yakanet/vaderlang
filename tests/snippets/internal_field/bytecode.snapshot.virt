@@ -21,7 +21,8 @@ export main 1
 
 fn 0 snippet$bump (ref) -> void
   local $add_checked_3 i32
-  local.field 0 2 1   ; arg 0 snippet$Counter.count
+  local.get 0   ; arg 0
+  struct.get 2 1   ; snippet$Counter.count
   ref.cast 3   ; i32
   i32.const 1
   i32.checked_add
@@ -47,7 +48,8 @@ fn 1 snippet$main () -> i32
   call 0   ; snippet$bump
   local.get 0   ; c
   call 0   ; snippet$bump
-  local.field 0 2 0   ; c snippet$Counter.label
+  local.get 0   ; c
+  struct.get 2 0   ; snippet$Counter.label
   ref.cast 4   ; string
   local.tee 1   ; __p_0
   string.byte_len
@@ -69,7 +71,8 @@ fn 1 snippet$main () -> i32
   string.const 1   ; ": "
   call 4   ; std_core$write_string_at
   local.set 2   ; $call_7
-  local.field 0 2 1   ; c snippet$Counter.count
+  local.get 0   ; c
+  struct.get 2 1   ; snippet$Counter.count
   ref.cast 3   ; i32
   i32.to_i64
   local.set 4   ; $cast_17
@@ -82,7 +85,8 @@ fn 1 snippet$main () -> i32
   local.get 2   ; $call_7
   call 3   ; std_core$finish_buffer
   call 9   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 concat_2 (string,string) -> string
@@ -313,7 +317,8 @@ fn 6 std_console$write (u8,string) -> void
 end
 
 fn 7 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 8 std_console$write_bytes (u8,ref,i64) -> i32

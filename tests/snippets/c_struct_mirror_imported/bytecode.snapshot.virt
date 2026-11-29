@@ -58,7 +58,8 @@ fn 0 snippet$main () -> i32
   string.const 1   ; ", revents "
   call 3   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 4 2   ; fds system_posix$Pollfd.revents
+  local.get 0   ; fds
+  struct.get 4 2   ; system_posix$Pollfd.revents
   ref.cast 11   ; i16
   i16.to_i64
   local.set 3   ; $cast_15
@@ -71,7 +72,8 @@ fn 0 snippet$main () -> i32
   local.get 2   ; __off_1
   call 2   ; std_core$finish_buffer
   call 8   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 concat_2 (string,string) -> string
@@ -302,7 +304,8 @@ fn 5 std_console$write (u8,string) -> void
 end
 
 fn 6 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 7 std_console$write_bytes (u8,ref,i64) -> i32

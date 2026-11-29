@@ -227,12 +227,14 @@ fn 2 snippet$main () -> i32
   call 8   ; __lambda_snippet_8
   i64.const 8
   call 8   ; __lambda_snippet_8
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 3 __lambda_snippet_0 (ref) -> void
   local $field_2 string
-  local.field 0 4 0   ; arg 0 __lambda_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 4 0   ; __lambda_env_snippet_1.cap_0
   ref.cast 10   ; string
   local.set 1   ; $field_2
   string.const 4   ; "thunk "
@@ -256,7 +258,8 @@ fn 4 __defer_snippet_2 (ref) -> void
   string.const 5   ; "range defer i="
   call 11   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 5 0   ; arg 0 __defer_env_snippet_3.cap_0
+  local.get 0   ; arg 0
+  struct.get 5 0   ; __defer_env_snippet_3.cap_0
   ref.cast 2   ; i32
   i32.to_i64
   local.set 3   ; $cast_9
@@ -286,7 +289,8 @@ fn 5 __lambda_snippet_4 (ref) -> void
   string.const 6   ; "mapped "
   call 11   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 6 0   ; arg 0 __lambda_env_snippet_5.cap_0
+  local.get 0   ; arg 0
+  struct.get 6 0   ; __lambda_env_snippet_5.cap_0
   ref.cast 2   ; i32
   i32.to_i64
   local.set 3   ; $cast_9
@@ -316,7 +320,8 @@ fn 6 __defer_snippet_6 (ref) -> void
   string.const 7   ; "filtered defer z="
   call 11   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 7 0   ; arg 0 __defer_env_snippet_7.cap_0
+  local.get 0   ; arg 0
+  struct.get 7 0   ; __defer_env_snippet_7.cap_0
   ref.cast 2   ; i32
   i32.to_i64
   local.set 3   ; $cast_9
@@ -346,7 +351,8 @@ fn 7 __lambda_snippet_9 (ref) -> void
   string.const 8   ; "nested n="
   call 11   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 8 0   ; arg 0 __lambda_env_snippet_10.cap_0
+  local.get 0   ; arg 0
+  struct.get 8 0   ; __lambda_env_snippet_10.cap_0
   ref.cast 9   ; i64
   local.set 3   ; $field_8
   local.get 1   ; __buf_0
@@ -596,7 +602,8 @@ fn 13 std_console$write (u8,string) -> void
 end
 
 fn 14 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 15 std_console$write_bytes (u8,ref,i64) -> i32

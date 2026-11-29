@@ -251,7 +251,8 @@ fn 0 snippet$main (ref) -> i32
   local.get 5   ; __off_1
   call 12   ; std_core$finish_buffer
   call 19   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 snippet$clamp_to__Int_in_0___23 (i64) -> u8
@@ -275,9 +276,11 @@ fn 1 snippet$clamp_to__Int_in_0___23 (i64) -> u8
   i64.lt
   if $L2 void
   else
-    return.lit i32.const 23
+    i32.const 23
+    return
   end $L2
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 snippet$clamp_to__Int_in_1___12 (i64) -> u8
@@ -301,9 +304,11 @@ fn 2 snippet$clamp_to__Int_in_1___12 (i64) -> u8
   i64.lt
   if $L2 void
   else
-    return.lit i32.const 12
+    i32.const 12
+    return
   end $L2
-  return.lit i32.const 1
+  i32.const 1
+  return
 end
 
 fn 3 snippet$clamp_to__u8 (i64) -> u8
@@ -327,9 +332,11 @@ fn 3 snippet$clamp_to__u8 (i64) -> u8
   i64.lt
   if $L2 void
   else
-    return.lit i32.const 255
+    i32.const 255
+    return
   end $L2
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 4 snippet$wrap_next__Int_in_0___23 (u8) -> u8
@@ -897,7 +904,8 @@ fn 16 std_console$write (u8,string) -> void
 end
 
 fn 17 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 18 std_console$write_bytes (u8,ref,i64) -> i32

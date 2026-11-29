@@ -33,7 +33,8 @@ fn 0 snippet$main () -> i32
   f64.const 2.5 4612811918334230528
   call 6   ; snippet$fill__f64
   call 13   ; std_console$println__i32
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 snippet$Bag$Make$make__f64 (i32) -> ref
@@ -86,11 +87,12 @@ fn 6 snippet$fill__f64 (f64) -> i32
   local b ref
   i32.const 1
   call 1   ; snippet$Bag$Make$make__f64
-  local.set 1   ; b
-  local.field 1 3 0   ; b snippet$Bag__f64.items
+  local.tee 1   ; b
+  struct.get 3 0   ; snippet$Bag__f64.items
   local.get 0   ; arg 0
   array.push 7   ; f64
-  local.field 1 3 0   ; b snippet$Bag__f64.items
+  local.get 1   ; b
+  struct.get 3 0   ; snippet$Bag__f64.items
   array.len
   i64.to_i32
   return
@@ -295,7 +297,8 @@ fn 10 std_console$write (u8,string) -> void
 end
 
 fn 11 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 12 std_console$write_bytes (u8,ref,i64) -> i32

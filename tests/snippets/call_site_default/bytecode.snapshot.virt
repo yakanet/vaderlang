@@ -107,7 +107,8 @@ fn 2 snippet$main () -> i32
   string.const 8   ; "passed by hand"
   null.const
   call 0   ; snippet$log
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 3 __lambda_snippet_0 () -> void
@@ -412,16 +413,20 @@ fn 10 std_core$SourceLocation$Display$to_string (ref) -> string
   local $call_10 i64
   local $call_11 i64
   local __buf_4 ref
-  local.field 0 4 2   ; arg 0 std_core$SourceLocation.file
+  local.get 0   ; arg 0
+  struct.get 4 2   ; std_core$SourceLocation.file
   ref.cast 2   ; string
   local.set 1   ; __p_0
-  local.field 0 4 3   ; arg 0 std_core$SourceLocation.line
+  local.get 0   ; arg 0
+  struct.get 4 3   ; std_core$SourceLocation.line
   ref.cast 5   ; i32
   local.set 2   ; __p_1
-  local.field 0 4 4   ; arg 0 std_core$SourceLocation.column
+  local.get 0   ; arg 0
+  struct.get 4 4   ; std_core$SourceLocation.column
   ref.cast 5   ; i32
   local.set 3   ; __p_2
-  local.field 0 4 0   ; arg 0 std_core$SourceLocation.function
+  local.get 0   ; arg 0
+  struct.get 4 0   ; std_core$SourceLocation.function
   ref.cast 2   ; string
   local.set 4   ; __p_3
   local.get 1   ; __p_0
@@ -556,7 +561,8 @@ fn 11 std_console$write (u8,string) -> void
 end
 
 fn 12 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 13 std_console$write_bytes (u8,ref,i64) -> i32

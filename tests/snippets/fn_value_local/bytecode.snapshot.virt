@@ -179,7 +179,8 @@ fn 5 snippet$main () -> i32
   string.const 3   ; "field: "
   call 8   ; std_core$write_string_at
   local.set 1   ; __off_1
-  local.field 0 5 0   ; __buf_0 snippet$Op.op
+  local.get 0   ; __buf_0
+  struct.get 5 0   ; snippet$Op.op
   local.set 0   ; __buf_0
   i32.const 4
   retag 2   ; i32
@@ -198,7 +199,8 @@ fn 5 snippet$main () -> i32
   local.get 1   ; __off_1
   call 7   ; std_core$finish_buffer
   call 13   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 6 concat_2 (string,string) -> string
@@ -429,7 +431,8 @@ fn 10 std_console$write (u8,string) -> void
 end
 
 fn 11 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 12 std_console$write_bytes (u8,ref,i64) -> i32

@@ -483,11 +483,12 @@ fn 3 snippet$main () -> i32
       local.get 0   ; __for_arr_0
       local.get 2   ; __for_i_2
       array.get 25   ; snippet$Holder[]
-      local.set 5   ; __buf_15
-      local.field 5 13 0   ; __buf_15 snippet$Holder.label
+      local.tee 5   ; __buf_15
+      struct.get 13 0   ; snippet$Holder.label
       ref.cast 4   ; string
       local.set 4   ; if_res
-      local.field 5 13 1   ; __buf_15 snippet$Holder.cell
+      local.get 5   ; __buf_15
+      struct.get 13 1   ; snippet$Holder.cell
       call 2   ; snippet$small
       local.set 8   ; $cast_73
       local.get 4   ; if_res
@@ -502,7 +503,8 @@ fn 3 snippet$main () -> i32
       br $L14
     end $L15
   end $L14
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 4 concat_2 (string,string) -> string
@@ -1020,13 +1022,16 @@ fn 14 std_core$format_f64 (f64) -> string
     i64.const 0
     i64.ne
     if $L1 void
-      return.lit string.const 12   ; "nan"
+      string.const 12   ; "nan"
+      return
     end $L1
     local.get 2   ; sign
     if $L2 void
-      return.lit string.const 13   ; "-inf"
+      string.const 13   ; "-inf"
+      return
     end $L2
-    return.lit string.const 14   ; "inf"
+    string.const 14   ; "inf"
+    return
   end $L0
   local.get 1   ; bits
   i64.const 0
@@ -1038,9 +1043,11 @@ fn 14 std_core$format_f64 (f64) -> string
     if $L4 void
       local.get 2   ; sign
       if $L5 void
-        return.lit string.const 15   ; "-0.0"
+        string.const 15   ; "-0.0"
+        return
       end $L5
-      return.lit string.const 16   ; "0.0"
+      string.const 16   ; "0.0"
+      return
     end $L4
   end $L3
   local.get 3   ; significand
@@ -1919,7 +1926,8 @@ fn 27 std_core$decimal_width (u64) -> i32
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L0
   i32.const 0
   local.set 1   ; width
@@ -2101,9 +2109,11 @@ end
 fn 33 std_core$b2u (bool) -> u64
   local.get 0   ; arg 0
   if $L0 void
-    return.lit i64.const 1
+    i64.const 1
+    return
   end $L0
-  return.lit i64.const 0
+  i64.const 0
+  return
 end
 
 fn 34 std_core$shifted (u64,u64) -> (u64,u64)
@@ -2232,7 +2242,8 @@ fn 36 std_console$write (u8,string) -> void
 end
 
 fn 37 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 38 std_console$write_bytes (u8,ref,i64) -> i32

@@ -78,7 +78,8 @@ fn 0 snippet$main () -> i32
   local.get 1   ; __off_1
   call 7   ; std_core$finish_buffer
   call 14   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 snippet$facts__i32 (i32) -> string
@@ -316,11 +317,13 @@ fn 3 snippet$facts__snippet_Point (ref) -> string
 end
 
 fn 4 snippet$size_of_value__i32 (i32) -> i64
-  return.lit i64.const 4
+  i64.const 4
+  return
 end
 
 fn 5 snippet$size_of_value__snippet_Point (ref) -> i64
-  return.lit i64.const 8
+  i64.const 8
+  return
 end
 
 fn 6 concat_2 (string,string) -> string
@@ -568,7 +571,8 @@ fn 11 std_console$write (u8,string) -> void
 end
 
 fn 12 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 13 std_console$write_bytes (u8,ref,i64) -> i32

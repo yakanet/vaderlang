@@ -617,7 +617,8 @@ fn 2 snippet$main () -> i32
     local.get 2   ; __off_1
     call 8   ; std_core$finish_buffer
     call 48   ; std_console$println__string
-    return.lit i32.const 0
+    i32.const 0
+    return
   end $L10
 end
 
@@ -630,7 +631,8 @@ end
 
 fn 4 __lambda_snippet_0 (ref,u8) -> bool
   local $field_2 u8
-  local.field 0 8 0   ; arg 0 __lambda_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 8 0   ; __lambda_env_snippet_1.cap_0
   local.set 2   ; $field_2
   local.get 1   ; arg 1
   local.get 2   ; $field_2
@@ -687,7 +689,8 @@ fn 7 snippet$Color$Equals$equals$guard (u8,any) -> bool
     call 6   ; snippet$Color$Equals$equals
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 8 std_core$finish_buffer (ref,i64) -> string
@@ -862,7 +865,8 @@ fn 13 std_core$i8$Equals$equals$guard (i8,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 14 std_core$i16$Equals$equals$guard (i16,any) -> bool
@@ -878,7 +882,8 @@ fn 14 std_core$i16$Equals$equals$guard (i16,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 15 std_core$i32$Equals$equals$guard (i32,any) -> bool
@@ -894,7 +899,8 @@ fn 15 std_core$i32$Equals$equals$guard (i32,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 16 std_core$i64$Equals$equals$guard (i64,any) -> bool
@@ -910,7 +916,8 @@ fn 16 std_core$i64$Equals$equals$guard (i64,any) -> bool
     i64.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 17 std_core$u8$Equals$equals$guard (u8,any) -> bool
@@ -926,7 +933,8 @@ fn 17 std_core$u8$Equals$equals$guard (u8,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 18 std_core$u16$Equals$equals$guard (u16,any) -> bool
@@ -942,7 +950,8 @@ fn 18 std_core$u16$Equals$equals$guard (u16,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 19 std_core$u32$Equals$equals$guard (u32,any) -> bool
@@ -958,7 +967,8 @@ fn 19 std_core$u32$Equals$equals$guard (u32,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 20 std_core$u64$Equals$equals$guard (u64,any) -> bool
@@ -974,7 +984,8 @@ fn 20 std_core$u64$Equals$equals$guard (u64,any) -> bool
     i64.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 21 std_core$f32$Equals$equals$guard (f32,any) -> bool
@@ -990,7 +1001,8 @@ fn 21 std_core$f32$Equals$equals$guard (f32,any) -> bool
     f64.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 22 std_core$f64$Equals$equals$guard (f64,any) -> bool
@@ -1006,7 +1018,8 @@ fn 22 std_core$f64$Equals$equals$guard (f64,any) -> bool
     f64.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 23 std_core$bool$Equals$equals$guard (bool,any) -> bool
@@ -1022,7 +1035,8 @@ fn 23 std_core$bool$Equals$equals$guard (bool,any) -> bool
     bool.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 24 std_core$char$Equals$equals$guard (char,any) -> bool
@@ -1038,7 +1052,8 @@ fn 24 std_core$char$Equals$equals$guard (char,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 25 std_core$string$Equals$equals$guard (string,any) -> bool
@@ -1054,7 +1069,8 @@ fn 25 std_core$string$Equals$equals$guard (string,any) -> bool
     string.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 26 std_collections$Map$std_core$Index$at__snippet_Color__i32 (ref,u8) -> any
@@ -1175,7 +1191,8 @@ fn 34 std_collections$rehash__snippet_Color__i32 (ref,i64) -> void
   local.set 2   ; if_res
   i64.const 0
   local.set 4   ; e
-  local.field 0 22 5   ; arg 0 std_collections$Map__snippet_Color__i32.size
+  local.get 0   ; arg 0
+  struct.get 22 5   ; std_collections$Map__snippet_Color__i32.size
   ref.cast 12   ; i64
   local.set 5   ; __for_hi_1
   loop $L3 void
@@ -1183,7 +1200,8 @@ fn 34 std_collections$rehash__snippet_Color__i32 (ref,i64) -> void
     local.get 5   ; __for_hi_1
     i64.lt
     if $L4 void
-      local.field 0 22 0   ; arg 0 std_collections$Map__snippet_Color__i32.ekeys
+      local.get 0   ; arg 0
+      struct.get 22 0   ; std_collections$Map__snippet_Color__i32.ekeys
       local.get 4   ; e
       array.get 21   ; u8[]
       call 12   ; std_core$u8$Hash$hash
@@ -1291,7 +1309,8 @@ fn 35 std_collections$rehash__snippet_HttpStatus__string (ref,i64) -> void
   local.set 2   ; if_res
   i64.const 0
   local.set 4   ; e
-  local.field 0 24 5   ; arg 0 std_collections$Map__snippet_HttpStatus__string.size
+  local.get 0   ; arg 0
+  struct.get 24 5   ; std_collections$Map__snippet_HttpStatus__string.size
   ref.cast 12   ; i64
   local.set 5   ; __for_hi_1
   loop $L3 void
@@ -1299,7 +1318,8 @@ fn 35 std_collections$rehash__snippet_HttpStatus__string (ref,i64) -> void
     local.get 5   ; __for_hi_1
     i64.lt
     if $L4 void
-      local.field 0 24 0   ; arg 0 std_collections$Map__snippet_HttpStatus__string.ekeys
+      local.get 0   ; arg 0
+      struct.get 24 0   ; std_collections$Map__snippet_HttpStatus__string.ekeys
       local.get 4   ; e
       array.get 21   ; u8[]
       call 12   ; std_core$u8$Hash$hash
@@ -1370,7 +1390,8 @@ fn 36 std_collections$grow_index__snippet_Color__i32 (ref) -> void
   i64.const 16
   local.set 1   ; new_count
   loop $L0 void
-    local.field 0 22 5   ; arg 0 std_collections$Map__snippet_Color__i32.size
+    local.get 0   ; arg 0
+    struct.get 22 5   ; std_collections$Map__snippet_Color__i32.size
     ref.cast 12   ; i64
     i64.const 4
     i64.checked_mul
@@ -1403,7 +1424,8 @@ fn 37 std_collections$grow_index__snippet_HttpStatus__string (ref) -> void
   i64.const 16
   local.set 1   ; new_count
   loop $L0 void
-    local.field 0 24 5   ; arg 0 std_collections$Map__snippet_HttpStatus__string.size
+    local.get 0   ; arg 0
+    struct.get 24 5   ; std_collections$Map__snippet_HttpStatus__string.size
     ref.cast 12   ; i64
     i64.const 4
     i64.checked_mul
@@ -1442,7 +1464,8 @@ fn 38 std_collections$put__snippet_Color__i32 (ref,u8,i32) -> bool
   local.set 3   ; first_tomb
   i64.const -1
   local.set 4   ; empty
-  local.field 0 22 2   ; arg 0 std_collections$Map__snippet_Color__i32.index
+  local.get 0   ; arg 0
+  struct.get 22 2   ; std_collections$Map__snippet_Color__i32.index
   array.len
   i64.const 0
   i64.gt
@@ -1450,7 +1473,8 @@ fn 38 std_collections$put__snippet_Color__i32 (ref,u8,i32) -> bool
     local.get 1   ; arg 1
     call 12   ; std_core$u8$Hash$hash
     local.set 5   ; perturb
-    local.field 0 22 3   ; arg 0 std_collections$Map__snippet_Color__i32.mask
+    local.get 0   ; arg 0
+    struct.get 22 3   ; std_collections$Map__snippet_Color__i32.mask
     ref.cast 12   ; i64
     local.set 6   ; $field_13
     local.get 5   ; perturb
@@ -1458,7 +1482,8 @@ fn 38 std_collections$put__snippet_Color__i32 (ref,u8,i32) -> bool
     call 32   ; std_collections$first_slot
     local.set 6   ; $field_13
     loop $L1 void
-      local.field 0 22 2   ; arg 0 std_collections$Map__snippet_Color__i32.index
+      local.get 0   ; arg 0
+      struct.get 22 2   ; std_collections$Map__snippet_Color__i32.index
       local.get 6   ; $field_13
       load_slot_i32
       local.tee 7   ; slot
@@ -1483,24 +1508,28 @@ fn 38 std_collections$put__snippet_Color__i32 (ref,u8,i32) -> bool
           i64.const 1
           i64.checked_sub
           local.set 8   ; ei
-          local.field 0 22 0   ; arg 0 std_collections$Map__snippet_Color__i32.ekeys
+          local.get 0   ; arg 0
+          struct.get 22 0   ; std_collections$Map__snippet_Color__i32.ekeys
           local.get 8   ; ei
           array.get 21   ; u8[]
           local.get 1   ; arg 1
           i32.eq
           if $L5 void
-            local.field 0 22 1   ; arg 0 std_collections$Map__snippet_Color__i32.evals
+            local.get 0   ; arg 0
+            struct.get 22 1   ; std_collections$Map__snippet_Color__i32.evals
             local.get 8   ; ei
             local.get 2   ; arg 2
             store_slot_i32
-            return.lit bool.const false
+            bool.const false
+            return
           end $L5
         end $L3
         local.get 5   ; perturb
         i64.const 5
         u64.shr
         local.set 5   ; perturb
-        local.field 0 22 3   ; arg 0 std_collections$Map__snippet_Color__i32.mask
+        local.get 0   ; arg 0
+        struct.get 22 3   ; std_collections$Map__snippet_Color__i32.mask
         ref.cast 12   ; i64
         local.set 9   ; $field_36
         local.get 6   ; $field_13
@@ -1514,29 +1543,35 @@ fn 38 std_collections$put__snippet_Color__i32 (ref,u8,i32) -> bool
     local.get 6   ; $field_13
     local.set 4   ; empty
   end $L0
-  local.field 0 22 5   ; arg 0 std_collections$Map__snippet_Color__i32.size
+  local.get 0   ; arg 0
+  struct.get 22 5   ; std_collections$Map__snippet_Color__i32.size
   ref.cast 12   ; i64
   local.set 6   ; $field_13
-  local.field 0 22 0   ; arg 0 std_collections$Map__snippet_Color__i32.ekeys
+  local.get 0   ; arg 0
+  struct.get 22 0   ; std_collections$Map__snippet_Color__i32.ekeys
   array.len
   local.set 8   ; ei
   local.get 6   ; $field_13
   local.get 8   ; ei
   i64.lt
   if $L6 void
-    local.field 0 22 0   ; arg 0 std_collections$Map__snippet_Color__i32.ekeys
+    local.get 0   ; arg 0
+    struct.get 22 0   ; std_collections$Map__snippet_Color__i32.ekeys
     local.get 6   ; $field_13
     local.get 1   ; arg 1
     array.set 21   ; u8[]
-    local.field 0 22 1   ; arg 0 std_collections$Map__snippet_Color__i32.evals
+    local.get 0   ; arg 0
+    struct.get 22 1   ; std_collections$Map__snippet_Color__i32.evals
     local.get 6   ; $field_13
     local.get 2   ; arg 2
     store_slot_i32
   else
-    local.field 0 22 0   ; arg 0 std_collections$Map__snippet_Color__i32.ekeys
+    local.get 0   ; arg 0
+    struct.get 22 0   ; std_collections$Map__snippet_Color__i32.ekeys
     local.get 1   ; arg 1
     array.push 6   ; u8
-    local.field 0 22 1   ; arg 0 std_collections$Map__snippet_Color__i32.evals
+    local.get 0   ; arg 0
+    struct.get 22 1   ; std_collections$Map__snippet_Color__i32.evals
     local.get 2   ; arg 2
     array.push 5   ; i32
   end $L6
@@ -1547,14 +1582,16 @@ fn 38 std_collections$put__snippet_Color__i32 (ref,u8,i32) -> bool
   local.get 0   ; arg 0
   local.get 8   ; ei
   struct.set 22 5   ; std_collections$Map__snippet_Color__i32.size
-  local.field 0 22 6   ; arg 0 std_collections$Map__snippet_Color__i32.tombs
+  local.get 0   ; arg 0
+  struct.get 22 6   ; std_collections$Map__snippet_Color__i32.tombs
   ref.cast 12   ; i64
   local.set 8   ; ei
   local.get 6   ; $field_13
   local.get 8   ; ei
   i64.checked_add
   local.set 8   ; ei
-  local.field 0 22 4   ; arg 0 std_collections$Map__snippet_Color__i32.grow_at
+  local.get 0   ; arg 0
+  struct.get 22 4   ; std_collections$Map__snippet_Color__i32.grow_at
   ref.cast 12   ; i64
   local.set 9   ; $field_36
   local.get 8   ; ei
@@ -1563,13 +1600,15 @@ fn 38 std_collections$put__snippet_Color__i32 (ref,u8,i32) -> bool
   if $L7 void
     local.get 0   ; arg 0
     call 36   ; std_collections$grow_index__snippet_Color__i32
-    return.lit bool.const true
+    bool.const true
+    return
   end $L7
   local.get 3   ; first_tomb
   i64.const 0
   i64.ge
   if $L8 void
-    local.field 0 22 6   ; arg 0 std_collections$Map__snippet_Color__i32.tombs
+    local.get 0   ; arg 0
+    struct.get 22 6   ; std_collections$Map__snippet_Color__i32.tombs
     ref.cast 12   ; i64
     i64.const 1
     i64.checked_sub
@@ -1577,7 +1616,8 @@ fn 38 std_collections$put__snippet_Color__i32 (ref,u8,i32) -> bool
     local.get 0   ; arg 0
     local.get 8   ; ei
     struct.set 22 6   ; std_collections$Map__snippet_Color__i32.tombs
-    local.field 0 22 2   ; arg 0 std_collections$Map__snippet_Color__i32.index
+    local.get 0   ; arg 0
+    struct.get 22 2   ; std_collections$Map__snippet_Color__i32.index
     local.set 10   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -1589,7 +1629,8 @@ fn 38 std_collections$put__snippet_Color__i32 (ref,u8,i32) -> bool
     local.get 7   ; slot
     store_slot_i32
   else
-    local.field 0 22 2   ; arg 0 std_collections$Map__snippet_Color__i32.index
+    local.get 0   ; arg 0
+    struct.get 22 2   ; std_collections$Map__snippet_Color__i32.index
     local.set 10   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -1601,7 +1642,8 @@ fn 38 std_collections$put__snippet_Color__i32 (ref,u8,i32) -> bool
     local.get 7   ; slot
     store_slot_i32
   end $L8
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 39 std_collections$put__snippet_HttpStatus__string (ref,u8,string) -> bool
@@ -1617,7 +1659,8 @@ fn 39 std_collections$put__snippet_HttpStatus__string (ref,u8,string) -> bool
   local.set 3   ; first_tomb
   i64.const -1
   local.set 4   ; empty
-  local.field 0 24 2   ; arg 0 std_collections$Map__snippet_HttpStatus__string.index
+  local.get 0   ; arg 0
+  struct.get 24 2   ; std_collections$Map__snippet_HttpStatus__string.index
   array.len
   i64.const 0
   i64.gt
@@ -1625,7 +1668,8 @@ fn 39 std_collections$put__snippet_HttpStatus__string (ref,u8,string) -> bool
     local.get 1   ; arg 1
     call 12   ; std_core$u8$Hash$hash
     local.set 5   ; perturb
-    local.field 0 24 3   ; arg 0 std_collections$Map__snippet_HttpStatus__string.mask
+    local.get 0   ; arg 0
+    struct.get 24 3   ; std_collections$Map__snippet_HttpStatus__string.mask
     ref.cast 12   ; i64
     local.set 6   ; $field_13
     local.get 5   ; perturb
@@ -1633,7 +1677,8 @@ fn 39 std_collections$put__snippet_HttpStatus__string (ref,u8,string) -> bool
     call 32   ; std_collections$first_slot
     local.set 6   ; $field_13
     loop $L1 void
-      local.field 0 24 2   ; arg 0 std_collections$Map__snippet_HttpStatus__string.index
+      local.get 0   ; arg 0
+      struct.get 24 2   ; std_collections$Map__snippet_HttpStatus__string.index
       local.get 6   ; $field_13
       load_slot_i32
       local.tee 7   ; slot
@@ -1658,24 +1703,28 @@ fn 39 std_collections$put__snippet_HttpStatus__string (ref,u8,string) -> bool
           i64.const 1
           i64.checked_sub
           local.set 8   ; ei
-          local.field 0 24 0   ; arg 0 std_collections$Map__snippet_HttpStatus__string.ekeys
+          local.get 0   ; arg 0
+          struct.get 24 0   ; std_collections$Map__snippet_HttpStatus__string.ekeys
           local.get 8   ; ei
           array.get 21   ; u8[]
           local.get 1   ; arg 1
           i32.eq
           if $L5 void
-            local.field 0 24 1   ; arg 0 std_collections$Map__snippet_HttpStatus__string.evals
+            local.get 0   ; arg 0
+            struct.get 24 1   ; std_collections$Map__snippet_HttpStatus__string.evals
             local.get 8   ; ei
             local.get 2   ; arg 2
             array.set 27   ; string[]
-            return.lit bool.const false
+            bool.const false
+            return
           end $L5
         end $L3
         local.get 5   ; perturb
         i64.const 5
         u64.shr
         local.set 5   ; perturb
-        local.field 0 24 3   ; arg 0 std_collections$Map__snippet_HttpStatus__string.mask
+        local.get 0   ; arg 0
+        struct.get 24 3   ; std_collections$Map__snippet_HttpStatus__string.mask
         ref.cast 12   ; i64
         local.set 9   ; $field_36
         local.get 6   ; $field_13
@@ -1689,29 +1738,35 @@ fn 39 std_collections$put__snippet_HttpStatus__string (ref,u8,string) -> bool
     local.get 6   ; $field_13
     local.set 4   ; empty
   end $L0
-  local.field 0 24 5   ; arg 0 std_collections$Map__snippet_HttpStatus__string.size
+  local.get 0   ; arg 0
+  struct.get 24 5   ; std_collections$Map__snippet_HttpStatus__string.size
   ref.cast 12   ; i64
   local.set 6   ; $field_13
-  local.field 0 24 0   ; arg 0 std_collections$Map__snippet_HttpStatus__string.ekeys
+  local.get 0   ; arg 0
+  struct.get 24 0   ; std_collections$Map__snippet_HttpStatus__string.ekeys
   array.len
   local.set 8   ; ei
   local.get 6   ; $field_13
   local.get 8   ; ei
   i64.lt
   if $L6 void
-    local.field 0 24 0   ; arg 0 std_collections$Map__snippet_HttpStatus__string.ekeys
+    local.get 0   ; arg 0
+    struct.get 24 0   ; std_collections$Map__snippet_HttpStatus__string.ekeys
     local.get 6   ; $field_13
     local.get 1   ; arg 1
     array.set 21   ; u8[]
-    local.field 0 24 1   ; arg 0 std_collections$Map__snippet_HttpStatus__string.evals
+    local.get 0   ; arg 0
+    struct.get 24 1   ; std_collections$Map__snippet_HttpStatus__string.evals
     local.get 6   ; $field_13
     local.get 2   ; arg 2
     array.set 27   ; string[]
   else
-    local.field 0 24 0   ; arg 0 std_collections$Map__snippet_HttpStatus__string.ekeys
+    local.get 0   ; arg 0
+    struct.get 24 0   ; std_collections$Map__snippet_HttpStatus__string.ekeys
     local.get 1   ; arg 1
     array.push 6   ; u8
-    local.field 0 24 1   ; arg 0 std_collections$Map__snippet_HttpStatus__string.evals
+    local.get 0   ; arg 0
+    struct.get 24 1   ; std_collections$Map__snippet_HttpStatus__string.evals
     local.get 2   ; arg 2
     array.push 9   ; string
   end $L6
@@ -1722,14 +1777,16 @@ fn 39 std_collections$put__snippet_HttpStatus__string (ref,u8,string) -> bool
   local.get 0   ; arg 0
   local.get 8   ; ei
   struct.set 24 5   ; std_collections$Map__snippet_HttpStatus__string.size
-  local.field 0 24 6   ; arg 0 std_collections$Map__snippet_HttpStatus__string.tombs
+  local.get 0   ; arg 0
+  struct.get 24 6   ; std_collections$Map__snippet_HttpStatus__string.tombs
   ref.cast 12   ; i64
   local.set 8   ; ei
   local.get 6   ; $field_13
   local.get 8   ; ei
   i64.checked_add
   local.set 8   ; ei
-  local.field 0 24 4   ; arg 0 std_collections$Map__snippet_HttpStatus__string.grow_at
+  local.get 0   ; arg 0
+  struct.get 24 4   ; std_collections$Map__snippet_HttpStatus__string.grow_at
   ref.cast 12   ; i64
   local.set 9   ; $field_36
   local.get 8   ; ei
@@ -1738,13 +1795,15 @@ fn 39 std_collections$put__snippet_HttpStatus__string (ref,u8,string) -> bool
   if $L7 void
     local.get 0   ; arg 0
     call 37   ; std_collections$grow_index__snippet_HttpStatus__string
-    return.lit bool.const true
+    bool.const true
+    return
   end $L7
   local.get 3   ; first_tomb
   i64.const 0
   i64.ge
   if $L8 void
-    local.field 0 24 6   ; arg 0 std_collections$Map__snippet_HttpStatus__string.tombs
+    local.get 0   ; arg 0
+    struct.get 24 6   ; std_collections$Map__snippet_HttpStatus__string.tombs
     ref.cast 12   ; i64
     i64.const 1
     i64.checked_sub
@@ -1752,7 +1811,8 @@ fn 39 std_collections$put__snippet_HttpStatus__string (ref,u8,string) -> bool
     local.get 0   ; arg 0
     local.get 8   ; ei
     struct.set 24 6   ; std_collections$Map__snippet_HttpStatus__string.tombs
-    local.field 0 24 2   ; arg 0 std_collections$Map__snippet_HttpStatus__string.index
+    local.get 0   ; arg 0
+    struct.get 24 2   ; std_collections$Map__snippet_HttpStatus__string.index
     local.set 10   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -1764,7 +1824,8 @@ fn 39 std_collections$put__snippet_HttpStatus__string (ref,u8,string) -> bool
     local.get 7   ; slot
     store_slot_i32
   else
-    local.field 0 24 2   ; arg 0 std_collections$Map__snippet_HttpStatus__string.index
+    local.get 0   ; arg 0
+    struct.get 24 2   ; std_collections$Map__snippet_HttpStatus__string.index
     local.set 10   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -1776,7 +1837,8 @@ fn 39 std_collections$put__snippet_HttpStatus__string (ref,u8,string) -> bool
     local.get 7   ; slot
     store_slot_i32
   end $L8
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 40 std_collections$get__snippet_Color__i32 (ref,u8) -> any
@@ -1785,17 +1847,20 @@ fn 40 std_collections$get__snippet_Color__i32 (ref,u8) -> any
   local slot i32
   local ei i64
   local $field_31 i64
-  local.field 0 22 2   ; arg 0 std_collections$Map__snippet_Color__i32.index
+  local.get 0   ; arg 0
+  struct.get 22 2   ; std_collections$Map__snippet_Color__i32.index
   array.len
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit null.const
+    null.const
+    return
   end $L0
   local.get 1   ; arg 1
   call 12   ; std_core$u8$Hash$hash
   local.set 2   ; perturb
-  local.field 0 22 3   ; arg 0 std_collections$Map__snippet_Color__i32.mask
+  local.get 0   ; arg 0
+  struct.get 22 3   ; std_collections$Map__snippet_Color__i32.mask
   ref.cast 12   ; i64
   local.set 3   ; $field_9
   local.get 2   ; perturb
@@ -1803,7 +1868,8 @@ fn 40 std_collections$get__snippet_Color__i32 (ref,u8) -> any
   call 32   ; std_collections$first_slot
   local.set 3   ; $field_9
   loop $L1 void
-    local.field 0 22 2   ; arg 0 std_collections$Map__snippet_Color__i32.index
+    local.get 0   ; arg 0
+    struct.get 22 2   ; std_collections$Map__snippet_Color__i32.index
     local.get 3   ; $field_9
     load_slot_i32
     local.tee 4   ; slot
@@ -1820,13 +1886,15 @@ fn 40 std_collections$get__snippet_Color__i32 (ref,u8) -> any
         i64.const 1
         i64.checked_sub
         local.set 5   ; ei
-        local.field 0 22 0   ; arg 0 std_collections$Map__snippet_Color__i32.ekeys
+        local.get 0   ; arg 0
+        struct.get 22 0   ; std_collections$Map__snippet_Color__i32.ekeys
         local.get 5   ; ei
         array.get 21   ; u8[]
         local.get 1   ; arg 1
         i32.eq
         if $L4 void
-          local.field 0 22 1   ; arg 0 std_collections$Map__snippet_Color__i32.evals
+          local.get 0   ; arg 0
+          struct.get 22 1   ; std_collections$Map__snippet_Color__i32.evals
           local.get 5   ; ei
           load_slot_i32
           retag 5   ; i32
@@ -1837,7 +1905,8 @@ fn 40 std_collections$get__snippet_Color__i32 (ref,u8) -> any
       i64.const 5
       u64.shr
       local.set 2   ; perturb
-      local.field 0 22 3   ; arg 0 std_collections$Map__snippet_Color__i32.mask
+      local.get 0   ; arg 0
+      struct.get 22 3   ; std_collections$Map__snippet_Color__i32.mask
       ref.cast 12   ; i64
       local.set 6   ; $field_31
       local.get 3   ; $field_9
@@ -1848,7 +1917,8 @@ fn 40 std_collections$get__snippet_Color__i32 (ref,u8) -> any
       br $L1
     end $L2
   end $L1
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 41 std_collections$get__snippet_HttpStatus__string (ref,u8) -> any
@@ -1857,17 +1927,20 @@ fn 41 std_collections$get__snippet_HttpStatus__string (ref,u8) -> any
   local slot i32
   local ei i64
   local $field_31 i64
-  local.field 0 24 2   ; arg 0 std_collections$Map__snippet_HttpStatus__string.index
+  local.get 0   ; arg 0
+  struct.get 24 2   ; std_collections$Map__snippet_HttpStatus__string.index
   array.len
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit null.const
+    null.const
+    return
   end $L0
   local.get 1   ; arg 1
   call 12   ; std_core$u8$Hash$hash
   local.set 2   ; perturb
-  local.field 0 24 3   ; arg 0 std_collections$Map__snippet_HttpStatus__string.mask
+  local.get 0   ; arg 0
+  struct.get 24 3   ; std_collections$Map__snippet_HttpStatus__string.mask
   ref.cast 12   ; i64
   local.set 3   ; $field_9
   local.get 2   ; perturb
@@ -1875,7 +1948,8 @@ fn 41 std_collections$get__snippet_HttpStatus__string (ref,u8) -> any
   call 32   ; std_collections$first_slot
   local.set 3   ; $field_9
   loop $L1 void
-    local.field 0 24 2   ; arg 0 std_collections$Map__snippet_HttpStatus__string.index
+    local.get 0   ; arg 0
+    struct.get 24 2   ; std_collections$Map__snippet_HttpStatus__string.index
     local.get 3   ; $field_9
     load_slot_i32
     local.tee 4   ; slot
@@ -1892,13 +1966,15 @@ fn 41 std_collections$get__snippet_HttpStatus__string (ref,u8) -> any
         i64.const 1
         i64.checked_sub
         local.set 5   ; ei
-        local.field 0 24 0   ; arg 0 std_collections$Map__snippet_HttpStatus__string.ekeys
+        local.get 0   ; arg 0
+        struct.get 24 0   ; std_collections$Map__snippet_HttpStatus__string.ekeys
         local.get 5   ; ei
         array.get 21   ; u8[]
         local.get 1   ; arg 1
         i32.eq
         if $L4 void
-          local.field 0 24 1   ; arg 0 std_collections$Map__snippet_HttpStatus__string.evals
+          local.get 0   ; arg 0
+          struct.get 24 1   ; std_collections$Map__snippet_HttpStatus__string.evals
           local.get 5   ; ei
           array.get 27   ; string[]
           ref.cast 9   ; string
@@ -1910,7 +1986,8 @@ fn 41 std_collections$get__snippet_HttpStatus__string (ref,u8) -> any
       i64.const 5
       u64.shr
       local.set 2   ; perturb
-      local.field 0 24 3   ; arg 0 std_collections$Map__snippet_HttpStatus__string.mask
+      local.get 0   ; arg 0
+      struct.get 24 3   ; std_collections$Map__snippet_HttpStatus__string.mask
       ref.cast 12   ; i64
       local.set 6   ; $field_31
       local.get 3   ; $field_9
@@ -1921,7 +1998,8 @@ fn 41 std_collections$get__snippet_HttpStatus__string (ref,u8) -> any
       br $L1
     end $L2
   end $L1
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 42 std_collections$contains_key__snippet_Color__i32 (ref,u8) -> bool
@@ -1930,17 +2008,20 @@ fn 42 std_collections$contains_key__snippet_Color__i32 (ref,u8) -> bool
   local slot i32
   local ei i64
   local $field_30 i64
-  local.field 0 22 2   ; arg 0 std_collections$Map__snippet_Color__i32.index
+  local.get 0   ; arg 0
+  struct.get 22 2   ; std_collections$Map__snippet_Color__i32.index
   array.len
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L0
   local.get 1   ; arg 1
   call 12   ; std_core$u8$Hash$hash
   local.set 2   ; perturb
-  local.field 0 22 3   ; arg 0 std_collections$Map__snippet_Color__i32.mask
+  local.get 0   ; arg 0
+  struct.get 22 3   ; std_collections$Map__snippet_Color__i32.mask
   ref.cast 12   ; i64
   local.set 3   ; $field_9
   local.get 2   ; perturb
@@ -1948,7 +2029,8 @@ fn 42 std_collections$contains_key__snippet_Color__i32 (ref,u8) -> bool
   call 32   ; std_collections$first_slot
   local.set 3   ; $field_9
   loop $L1 void
-    local.field 0 22 2   ; arg 0 std_collections$Map__snippet_Color__i32.index
+    local.get 0   ; arg 0
+    struct.get 22 2   ; std_collections$Map__snippet_Color__i32.index
     local.get 3   ; $field_9
     load_slot_i32
     local.tee 4   ; slot
@@ -1965,20 +2047,23 @@ fn 42 std_collections$contains_key__snippet_Color__i32 (ref,u8) -> bool
         i64.const 1
         i64.checked_sub
         local.set 5   ; ei
-        local.field 0 22 0   ; arg 0 std_collections$Map__snippet_Color__i32.ekeys
+        local.get 0   ; arg 0
+        struct.get 22 0   ; std_collections$Map__snippet_Color__i32.ekeys
         local.get 5   ; ei
         array.get 21   ; u8[]
         local.get 1   ; arg 1
         i32.eq
         if $L4 void
-          return.lit bool.const true
+          bool.const true
+          return
         end $L4
       end $L3
       local.get 2   ; perturb
       i64.const 5
       u64.shr
       local.set 2   ; perturb
-      local.field 0 22 3   ; arg 0 std_collections$Map__snippet_Color__i32.mask
+      local.get 0   ; arg 0
+      struct.get 22 3   ; std_collections$Map__snippet_Color__i32.mask
       ref.cast 12   ; i64
       local.set 6   ; $field_30
       local.get 3   ; $field_9
@@ -1989,7 +2074,8 @@ fn 42 std_collections$contains_key__snippet_Color__i32 (ref,u8) -> bool
       br $L1
     end $L2
   end $L1
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 43 std_collections$contains_key__snippet_HttpStatus__string (ref,u8) -> bool
@@ -1998,17 +2084,20 @@ fn 43 std_collections$contains_key__snippet_HttpStatus__string (ref,u8) -> bool
   local slot i32
   local ei i64
   local $field_30 i64
-  local.field 0 24 2   ; arg 0 std_collections$Map__snippet_HttpStatus__string.index
+  local.get 0   ; arg 0
+  struct.get 24 2   ; std_collections$Map__snippet_HttpStatus__string.index
   array.len
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L0
   local.get 1   ; arg 1
   call 12   ; std_core$u8$Hash$hash
   local.set 2   ; perturb
-  local.field 0 24 3   ; arg 0 std_collections$Map__snippet_HttpStatus__string.mask
+  local.get 0   ; arg 0
+  struct.get 24 3   ; std_collections$Map__snippet_HttpStatus__string.mask
   ref.cast 12   ; i64
   local.set 3   ; $field_9
   local.get 2   ; perturb
@@ -2016,7 +2105,8 @@ fn 43 std_collections$contains_key__snippet_HttpStatus__string (ref,u8) -> bool
   call 32   ; std_collections$first_slot
   local.set 3   ; $field_9
   loop $L1 void
-    local.field 0 24 2   ; arg 0 std_collections$Map__snippet_HttpStatus__string.index
+    local.get 0   ; arg 0
+    struct.get 24 2   ; std_collections$Map__snippet_HttpStatus__string.index
     local.get 3   ; $field_9
     load_slot_i32
     local.tee 4   ; slot
@@ -2033,20 +2123,23 @@ fn 43 std_collections$contains_key__snippet_HttpStatus__string (ref,u8) -> bool
         i64.const 1
         i64.checked_sub
         local.set 5   ; ei
-        local.field 0 24 0   ; arg 0 std_collections$Map__snippet_HttpStatus__string.ekeys
+        local.get 0   ; arg 0
+        struct.get 24 0   ; std_collections$Map__snippet_HttpStatus__string.ekeys
         local.get 5   ; ei
         array.get 21   ; u8[]
         local.get 1   ; arg 1
         i32.eq
         if $L4 void
-          return.lit bool.const true
+          bool.const true
+          return
         end $L4
       end $L3
       local.get 2   ; perturb
       i64.const 5
       u64.shr
       local.set 2   ; perturb
-      local.field 0 24 3   ; arg 0 std_collections$Map__snippet_HttpStatus__string.mask
+      local.get 0   ; arg 0
+      struct.get 24 3   ; std_collections$Map__snippet_HttpStatus__string.mask
       ref.cast 12   ; i64
       local.set 6   ; $field_30
       local.get 3   ; $field_9
@@ -2057,11 +2150,13 @@ fn 43 std_collections$contains_key__snippet_HttpStatus__string (ref,u8) -> bool
       br $L1
     end $L2
   end $L1
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 44 std_collections$len__snippet_HttpStatus__string (ref) -> i64
-  local.field 0 24 5   ; arg 0 std_collections$Map__snippet_HttpStatus__string.size
+  local.get 0   ; arg 0
+  struct.get 24 5   ; std_collections$Map__snippet_HttpStatus__string.size
   ref.cast 12   ; i64
   return
 end
@@ -2129,7 +2224,8 @@ fn 45 std_console$write (u8,string) -> void
 end
 
 fn 46 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 47 std_console$write_bytes (u8,ref,i64) -> i32
@@ -2221,7 +2317,8 @@ fn 51 std_string$first_byte_offset (string,string) -> any
   local.get 2   ; n
   i64.gt
   if $L1 void
-    return.lit null.const
+    null.const
+    return
   end $L1
   local.get 1   ; arg 1
   i64.const 0
@@ -2263,7 +2360,8 @@ fn 51 std_string$first_byte_offset (string,string) -> any
       br $L2
     end $L3
   end $L2
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 52 std_string$matches_at (string,i64,string) -> bool
@@ -2282,7 +2380,8 @@ fn 52 std_string$matches_at (string,i64,string) -> bool
   local.get 4   ; $call_5
   i64.gt
   if $L0 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L0
   local.get 0   ; arg 0
   string.byte_len
@@ -2293,7 +2392,8 @@ fn 52 std_string$matches_at (string,i64,string) -> bool
   local.get 4   ; $call_5
   i64.gt
   if $L1 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L1
   i64.const 0
   local.set 4   ; $call_5
@@ -2318,7 +2418,8 @@ fn 52 std_string$matches_at (string,i64,string) -> bool
       local.get 7   ; $call_16
       i32.ne
       if $L4 void
-        return.lit bool.const false
+        bool.const false
+        return
       end $L4
       local.get 4   ; $call_5
       i64.const 1
@@ -2327,5 +2428,6 @@ fn 52 std_string$matches_at (string,i64,string) -> bool
       br $L2
     end $L3
   end $L2
-  return.lit bool.const true
+  bool.const true
+  return
 end

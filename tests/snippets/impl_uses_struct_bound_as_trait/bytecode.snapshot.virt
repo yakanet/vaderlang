@@ -77,14 +77,16 @@ vtable std_core$Index.at 3 26
 export main 4
 
 fn 0 snippet$Book$Named$name (ref) -> string
-  local.field 0 2 0   ; arg 0 snippet$Book.title
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Book.title
   ref.cast 3   ; string
   return
 end
 
 fn 1 snippet$Book$std_core$Display$to_string (ref) -> string
   local $field_2 string
-  local.field 0 2 0   ; arg 0 snippet$Book.title
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Book.title
   ref.cast 3   ; string
   local.set 1   ; $field_2
   string.const 0   ; "book "
@@ -100,7 +102,8 @@ fn 2 snippet$label (any) -> string
 end
 
 fn 3 snippet$Row$std_core$Index$at (ref,i64) -> i64
-  local.field 0 5 0   ; arg 0 snippet$Row.cells
+  local.get 0   ; arg 0
+  struct.get 5 0   ; snippet$Row.cells
   local.get 1   ; arg 1
   load_slot_i64
   return
@@ -139,7 +142,8 @@ fn 4 snippet$main () -> i32
   local.get 2   ; __off_1
   call 9   ; std_core$finish_buffer
   call 65   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 5 snippet$Shelf$Size$show__Any (ref) -> string
@@ -147,12 +151,15 @@ fn 5 snippet$Shelf$Size$show__Any (ref) -> string
   local $vcall_4 string
   local $call_7 string
   local $vcall_9 string
-  local.field 0 8 0   ; arg 0 snippet$Shelf__Any.item
+  local.get 0   ; arg 0
+  struct.get 8 0   ; snippet$Shelf__Any.item
   local.set 1   ; widened
-  local.field 0 8 0   ; arg 0 snippet$Shelf__Any.item
+  local.get 0   ; arg 0
+  struct.get 8 0   ; snippet$Shelf__Any.item
   virtual.call 1 std_core$Display.to_string -> string
   local.set 2   ; $vcall_4
-  local.field 0 8 0   ; arg 0 snippet$Shelf__Any.item
+  local.get 0   ; arg 0
+  struct.get 8 0   ; snippet$Shelf__Any.item
   call 2   ; snippet$label
   local.set 3   ; $call_7
   local.get 1   ; widened
@@ -169,7 +176,8 @@ end
 
 fn 6 snippet$Grid$First$first__Any (ref) -> i64
   local $field_1 any
-  local.field 0 9 0   ; arg 0 snippet$Grid__Any.row
+  local.get 0   ; arg 0
+  struct.get 9 0   ; snippet$Grid__Any.row
   local.set 1   ; $field_1
   i64.const 0
   retag 6   ; i64
@@ -530,9 +538,11 @@ end
 fn 20 std_core$bool$Display$to_string (bool) -> string
   local.get 0   ; arg 0
   if $L0 void
-    return.lit string.const 3   ; "true"
+    string.const 3   ; "true"
+    return
   end $L0
-  return.lit string.const 4   ; "false"
+  string.const 4   ; "false"
+  return
 end
 
 fn 21 std_core$char$Display$to_string (char) -> string
@@ -548,7 +558,8 @@ fn 22 std_core$string$Display$to_string (string) -> string
 end
 
 fn 23 std_core$null$Display$to_string (null) -> string
-  return.lit string.const 5   ; "null"
+  string.const 5   ; "null"
+  return
 end
 
 fn 24 std_core$f32$Display$to_string (f32) -> string
@@ -596,7 +607,8 @@ fn 27 std_core$string$Index$at$1 (string,ref) -> string
   string.is_ascii
   if $L0 void
   else
-    local.field 1 25 0   ; arg 1 std_core$Range__i64.start
+    local.get 1   ; arg 1
+    struct.get 25 0   ; std_core$Range__i64.start
     ref.cast 6   ; i64
     local.set 2   ; $field_3
     local.get 0   ; arg 0
@@ -618,10 +630,12 @@ fn 27 std_core$string$Index$at$1 (string,ref) -> string
     string.byte_slice
     return
   end $L0
-  local.field 1 25 0   ; arg 1 std_core$Range__i64.start
+  local.get 1   ; arg 1
+  struct.get 25 0   ; std_core$Range__i64.start
   ref.cast 6   ; i64
   local.set 2   ; $field_3
-  local.field 1 25 0   ; arg 1 std_core$Range__i64.start
+  local.get 1   ; arg 1
+  struct.get 25 0   ; std_core$Range__i64.start
   ref.cast 6   ; i64
   local.set 3   ; $field_4
   local.get 1   ; arg 1
@@ -649,7 +663,8 @@ fn 28 std_core$format_signed (i64) -> string
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit string.const 6   ; "0"
+    string.const 6   ; "0"
+    return
   end $L0
   local.get 0   ; arg 0
   i64.const 0
@@ -758,7 +773,8 @@ fn 29 std_core$format_unsigned (u64) -> string
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit string.const 6   ; "0"
+    string.const 6   ; "0"
+    return
   end $L0
   i64.const 0
   local.set 1   ; ndigits
@@ -1024,13 +1040,16 @@ fn 31 std_core$format_f32 (f32) -> string
     i64.const 0
     i64.ne
     if $L1 void
-      return.lit string.const 7   ; "nan"
+      string.const 7   ; "nan"
+      return
     end $L1
     local.get 2   ; sign
     if $L2 void
-      return.lit string.const 8   ; "-inf"
+      string.const 8   ; "-inf"
+      return
     end $L2
-    return.lit string.const 9   ; "inf"
+    string.const 9   ; "inf"
+    return
   end $L0
   local.get 4   ; biased
   i64.const 0
@@ -1042,9 +1061,11 @@ fn 31 std_core$format_f32 (f32) -> string
     if $L4 void
       local.get 2   ; sign
       if $L5 void
-        return.lit string.const 10   ; "-0.0"
+        string.const 10   ; "-0.0"
+        return
       end $L5
-      return.lit string.const 11   ; "0.0"
+      string.const 11   ; "0.0"
+      return
     end $L4
   end $L3
   local.get 3   ; significand
@@ -1089,13 +1110,16 @@ fn 32 std_core$format_f64 (f64) -> string
     i64.const 0
     i64.ne
     if $L1 void
-      return.lit string.const 7   ; "nan"
+      string.const 7   ; "nan"
+      return
     end $L1
     local.get 2   ; sign
     if $L2 void
-      return.lit string.const 8   ; "-inf"
+      string.const 8   ; "-inf"
+      return
     end $L2
-    return.lit string.const 9   ; "inf"
+    string.const 9   ; "inf"
+    return
   end $L0
   local.get 1   ; bits
   i64.const 0
@@ -1107,9 +1131,11 @@ fn 32 std_core$format_f64 (f64) -> string
     if $L4 void
       local.get 2   ; sign
       if $L5 void
-        return.lit string.const 10   ; "-0.0"
+        string.const 10   ; "-0.0"
+        return
       end $L5
-      return.lit string.const 11   ; "0.0"
+      string.const 11   ; "0.0"
+      return
     end $L4
   end $L3
   local.get 3   ; significand
@@ -1247,10 +1273,12 @@ end
 fn 35 std_core$codepoint_count (ref) -> i64
   local end i64
   local $field_6 i64
-  local.field 0 25 1   ; arg 0 std_core$Range__i64.end
+  local.get 0   ; arg 0
+  struct.get 25 1   ; std_core$Range__i64.end
   ref.cast 6   ; i64
   local.set 1   ; end
-  local.field 0 25 2   ; arg 0 std_core$Range__i64.inclusive
+  local.get 0   ; arg 0
+  struct.get 25 2   ; std_core$Range__i64.inclusive
   ref.cast 21   ; bool
   if $L0 void
     local.get 1   ; end
@@ -1258,7 +1286,8 @@ fn 35 std_core$codepoint_count (ref) -> i64
     i64.checked_add
     local.set 1   ; end
   end $L0
-  local.field 0 25 0   ; arg 0 std_core$Range__i64.start
+  local.get 0   ; arg 0
+  struct.get 25 0   ; std_core$Range__i64.start
   ref.cast 6   ; i64
   local.set 2   ; $field_6
   local.get 1   ; end
@@ -1266,7 +1295,8 @@ fn 35 std_core$codepoint_count (ref) -> i64
   i64.lt
   if $L1 void
   else
-    local.field 0 25 0   ; arg 0 std_core$Range__i64.start
+    local.get 0   ; arg 0
+    struct.get 25 0   ; std_core$Range__i64.start
     ref.cast 6   ; i64
     local.set 2   ; $field_6
     local.get 1   ; end
@@ -1274,7 +1304,8 @@ fn 35 std_core$codepoint_count (ref) -> i64
     i64.checked_sub
     return
   end $L1
-  return.lit i64.const 0
+  i64.const 0
+  return
 end
 
 fn 36 std_core$shortest_f32 (u64,u64) -> (u64,i32)
@@ -2612,7 +2643,8 @@ fn 52 std_core$decimal_width (u64) -> i32
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L0
   i32.const 0
   local.set 1   ; width
@@ -2824,9 +2856,11 @@ end
 fn 59 std_core$b2u (bool) -> u64
   local.get 0   ; arg 0
   if $L0 void
-    return.lit i64.const 1
+    i64.const 1
+    return
   end $L0
-  return.lit i64.const 0
+  i64.const 0
+  return
 end
 
 fn 60 std_core$shifted (u64,u64) -> (u64,u64)
@@ -2955,7 +2989,8 @@ fn 62 std_console$write (u8,string) -> void
 end
 
 fn 63 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 64 std_console$write_bytes (u8,ref,i64) -> i32

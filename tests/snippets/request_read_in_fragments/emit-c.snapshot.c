@@ -1236,7 +1236,7 @@ static vader_box_t std_io$flush(void* l0) {
 		vader_array_clear((vader_array_t*) ((vader_struct_std_io$BufferedWriter_t*) l0)->f_buffer);
 		{ vader_box_t __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	{ vader_box_t __vret = vader_box_obj(1u, NULL); vader_gc_top = gc_frame.prev; return __vret; }
+	{ vader_gc_top = gc_frame.prev; return vader_box_obj(1u, NULL); }
 }
 
 static vader_box_t std_io$take_through(void* l0, uint8_t l1, int64_t l2) {
@@ -1448,7 +1448,7 @@ static vader_box_t std_io$BytesReader$Reader$read(void* l0, void* l1) {
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l1));
 	if (t0 == INT64_C(0)) {
-		{ vader_box_t __vret = vader_box_i64(11u, INT64_C(0)); vader_gc_top = gc_frame.prev; return __vret; }
+		{ vader_gc_top = gc_frame.prev; return vader_box_i64(11u, INT64_C(0)); }
 	}
 	l2 = std_io$bytes_of(((vader_struct_std_io$BytesReader_t*) l0)->f_content);
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -1477,7 +1477,7 @@ static vader_box_t std_io$BytesWriter$Writer$write(void* l0, vader_box_t l1) {
 	l2 = ((vader_struct_std_io$BytesWriter_t*) l0)->f_written;
 	l3 = std_io$bytes_of(l1);
 	vader_array_push_all((vader_array_t*) l2, (vader_array_t*) l3);
-	{ vader_box_t __vret = vader_box_obj(1u, NULL); vader_gc_top = gc_frame.prev; return __vret; }
+	{ vader_gc_top = gc_frame.prev; return vader_box_obj(1u, NULL); }
 }
 
 static vader_box_t std_io$FragmentedReader$Reader$read(void* l0, void* l1) {
@@ -1592,7 +1592,7 @@ static vader_box_t std_io$BufferedReader$Reader$read(void* l0, void* l1) {
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l1));
 	if (t0 == INT64_C(0)) {
-		{ vader_box_t __vret = vader_box_i64(11u, INT64_C(0)); vader_gc_top = gc_frame.prev; return __vret; }
+		{ vader_gc_top = gc_frame.prev; return vader_box_i64(11u, INT64_C(0)); }
 	}
 	l2 = ((vader_struct_std_io$BufferedReader_t*) l0)->f_next;
 	l3 = ((vader_struct_std_io$BufferedReader_t*) l0)->f_filled;
@@ -1655,7 +1655,7 @@ static vader_box_t std_io$BufferedWriter$Writer$write(void* l0, vader_box_t l1) 
 	l4 = ((vader_struct_std_io$BufferedWriter_t*) l0)->f_capacity;
 	if (!((l3 >= l4))) {
 		vader_array_push_all((vader_array_t*) ((vader_struct_std_io$BufferedWriter_t*) l0)->f_buffer, (vader_array_t*) l2);
-		{ vader_box_t __vret = vader_box_obj(1u, NULL); vader_gc_top = gc_frame.prev; return __vret; }
+		{ vader_gc_top = gc_frame.prev; return vader_box_obj(1u, NULL); }
 	}
 	l5 = ((vader_struct_std_io$BufferedWriter_t*) l0)->f_sink;
 	t1 = std_io$Writer$write$$dispatch(l5, vader_ref_box(l2));

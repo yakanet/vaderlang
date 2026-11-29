@@ -25,7 +25,6 @@ PeepholeStage implements BytecodeStage {
     }
 
     run :: fn(self, function: BcFunction) -> BcFunction {
-        multi_value :: bc_result_arity(function.signature) > 1
         body :: function.body
         n :: body.len()
         // Per-slot set / get / tee counts over the original body, for the Rule-1
@@ -92,24 +91,6 @@ PeepholeStage implements BytecodeStage {
                                 continue
                             }
                         }
-                    }
-                }
-            }
-
-            // Return.lit fold: `<const>.const X ; Return` -> `ReturnLit X`.
-            // Branches don't target the collapsed Return op (terminator) so
-            // depth-safety holds. Skipped on a scalarised return: `ReturnLit` carries
-            // ONE literal and the fold would keep the last value and drop the rest.
-            if op is Return && !multi_value {
-                cur_len :: out.len()
-                if cur_len > 0 {
-                    prev :: out[cur_len - 1]
-                    cv :: const_op_of(prev)
-                    if cv !is null {
-                        out[cur_len - 1] = ReturnLit { .value = cv }
-                        old_to_new[i] = i32(out_len - 1)
-                        i += 1
-                        continue
                     }
                 }
             }

@@ -71,9 +71,11 @@ fn 1 snippet$weekend_or_not (u8) -> string
   end $L0
   local.get 1   ; or_res
   if $L1 void
-    return.lit string.const 0   ; "weekend"
+    string.const 0   ; "weekend"
+    return
   end $L1
-  return.lit string.const 1   ; "weekday"
+  string.const 1   ; "weekday"
+  return
 end
 
 fn 2 snippet$label (u8) -> string
@@ -81,7 +83,8 @@ fn 2 snippet$label (u8) -> string
   i32.const 0
   i32.eq
   if $L0 void
-    return.lit string.const 2   ; "red"
+    string.const 2   ; "red"
+    return
   end $L0
   local.get 0   ; arg 0
   i32.const 1
@@ -90,7 +93,8 @@ fn 2 snippet$label (u8) -> string
   else
     unreachable "@unreachable match: a variant the arms assert cannot occur was reached"
   end $L1
-  return.lit string.const 3   ; "green"
+  string.const 3   ; "green"
+  return
 end
 
 fn 3 snippet$main () -> i32
@@ -132,7 +136,8 @@ fn 3 snippet$main () -> i32
   local.get 1   ; $call_5
   call 4   ; concat_4
   call 9   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 4 concat_4 (string,string,string,string) -> string
@@ -280,7 +285,8 @@ fn 6 std_console$write (u8,string) -> void
 end
 
 fn 7 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 8 std_console$write_bytes (u8,ref,i64) -> i32

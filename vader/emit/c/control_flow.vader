@@ -354,7 +354,8 @@ emit_call_result :: fn(s: FnState, call: CExpression, result: ValType) -> void {
 /// `return`: `return;` for a void result, else pop the value, coerce it
 /// to the result class via `coerce_expr`, and emit `return <value>;`. A
 /// framed fn pops its GC frame first : the value is snapshotted into a
-/// `__vret` temp before the pop, since it may read a frame-pinned local.
+/// `__vret` temp before the pop, since it may read a frame-pinned local. A
+/// literal reads none, so it is returned as it stands.
 /// An empty stack at a non-void return marks a dead trailing return (an
 /// already-terminated path) and emits a `vader_unreachable` trap instead.
 emit_return :: fn(s: FnState) -> void {
@@ -378,7 +379,8 @@ emit_return :: fn(s: FnState) -> void {
         return
     }
     v :: pop(s)
-    return_statement(s, CReturn { .value = coerced_as(s, v, result), .snapshot_type = c_type_for_val_bare(result) })
+    snapshot_type :: if v is StackLit { "" } else { c_type_for_val_bare(result) }
+    return_statement(s, CReturn { .value = coerced_as(s, v, result), .snapshot_type = snapshot_type })
 }
 
 // A multi-value return writes each value through its out-param and returns void.
@@ -406,17 +408,3 @@ emit_multi_return :: fn(s: FnState) -> void {
     return_statement(s, CReturn { .stores = stores })
 }
 
-/// `return.lit`: the fused `<T>.const X ; return`. A const can't read a
-/// frame-pinned local, so the framed form pops the frame inline (no
-/// `__vret` snapshot needed).
-emit_return_lit :: fn(s: FnState, value: Bc.ConstOp) -> void {
-    // Coerce the literal to the fn's result class : a boxed-result fn (e.g. an
-    // enum / union returned as `any`) needs the const boxed, not returned raw.
-    rv :: coerce_expr(
-        s.ctx.module.types,
-        const_lit_c(s.ctx, value),
-        const_val(value),
-        bc_single_result(s.function.signature),
-    )
-    return_statement(s, CReturn { .value = rv })
-}

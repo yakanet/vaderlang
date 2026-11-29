@@ -37,10 +37,12 @@ export main 8
 fn 0 snippet$Square$Shape$area (ref) -> i32
   local $field_1 i32
   local $field_2 i32
-  local.field 0 2 0   ; arg 0 snippet$Square.side
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Square.side
   ref.cast 3   ; i32
   local.set 1   ; $field_1
-  local.field 0 2 0   ; arg 0 snippet$Square.side
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Square.side
   ref.cast 3   ; i32
   local.set 2   ; $field_2
   local.get 1   ; $field_1
@@ -78,7 +80,8 @@ fn 3 snippet$Square$Shape$me (ref) -> ref
 end
 
 fn 4 snippet$Square$Shape$unit () -> i32
-  return.lit i32.const 1
+  i32.const 1
+  return
 end
 
 fn 5 snippet$Square$Shape$pick (ref,any) -> any
@@ -87,7 +90,8 @@ fn 5 snippet$Square$Shape$pick (ref,any) -> any
 end
 
 fn 6 snippet$Strip$Shape$twice (ref) -> i32
-  local.field 0 5 0   ; arg 0 snippet$Strip.length
+  local.get 0   ; arg 0
+  struct.get 5 0   ; snippet$Strip.length
   ref.cast 3   ; i32
   i32.const 10
   i32.checked_mul
@@ -322,7 +326,8 @@ fn 8 snippet$main () -> i32
   local.get 3   ; __off_1
   call 11   ; std_core$finish_buffer
   call 17   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 9 snippet$through_bound__snippet_Square (ref) -> i32
@@ -559,7 +564,8 @@ fn 14 std_console$write (u8,string) -> void
 end
 
 fn 15 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 16 std_console$write_bytes (u8,ref,i64) -> i32

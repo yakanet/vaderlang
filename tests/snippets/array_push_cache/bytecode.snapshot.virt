@@ -357,7 +357,8 @@ fn 7 snippet$early_return (ref) -> i32
       i32.const 0
       i32.lt
       if $L2 void
-        return.lit i32.const -1
+        i32.const -1
+        return
       end $L2
       local.get 1   ; out
       local.get 5   ; x
@@ -875,7 +876,8 @@ fn 12 snippet$widths (i32) -> string
 end
 
 fn 13 snippet$observed_length (ref) -> i32
-  local.field 0 6 0   ; arg 0 snippet$Holder.items
+  local.get 0   ; arg 0
+  struct.get 6 0   ; snippet$Holder.items
   array.len
   i64.to_i32
   return
@@ -889,8 +891,8 @@ fn 14 snippet$aliased (i32) -> i32
   local $call_11 i32
   array.new 3 0   ; i32[]
   struct.new 6   ; snippet$Holder
-  local.set 1   ; holder
-  local.field 1 6 0   ; holder snippet$Holder.items
+  local.tee 1   ; holder
+  struct.get 6 0   ; snippet$Holder.items
   local.set 2   ; out
   i32.const 0
   local.set 3   ; witness
@@ -2056,11 +2058,13 @@ fn 27 snippet$main () -> i32
   local.get 1   ; __off_1
   call 31   ; std_core$finish_buffer
   call 37   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 28 __lambda_snippet_0 (ref) -> i32
-  local.field 0 8 0   ; arg 0 __lambda_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 8 0   ; __lambda_env_snippet_1.cap_0
   array.len
   i64.to_i32
   return
@@ -2335,7 +2339,8 @@ fn 34 std_console$write (u8,string) -> void
 end
 
 fn 35 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 36 std_console$write_bytes (u8,ref,i64) -> i32

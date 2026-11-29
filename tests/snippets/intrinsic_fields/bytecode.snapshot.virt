@@ -72,8 +72,8 @@ fn 0 snippet$main () -> i32
       local.get 1   ; $struct_2
       local.get 5   ; __for_i_2
       array.get 11   ; std_core$Field[]
-      local.set 2   ; $struct_5
-      local.field 2 8 0   ; $struct_5 std_core$Field.name
+      local.tee 2   ; $struct_5
+      struct.get 8 0   ; std_core$Field.name
       ref.cast 3   ; string
       local.tee 6   ; __p_3
       string.byte_len
@@ -95,7 +95,8 @@ fn 0 snippet$main () -> i32
       string.const 3   ; " size="
       call 3   ; std_core$write_string_at
       local.set 8   ; __off_5
-      local.field 2 8 1   ; $struct_5 std_core$Field.type
+      local.get 2   ; $struct_5
+      struct.get 8 1   ; std_core$Field.type
       intrinsic size_of.type
       local.set 9   ; $intrinsic_31
       local.get 3   ; $struct_8
@@ -142,8 +143,8 @@ fn 0 snippet$main () -> i32
       local.get 1   ; $struct_2
       local.get 5   ; __for_i_2
       array.get 11   ; std_core$Field[]
-      local.set 2   ; $struct_5
-      local.field 2 8 0   ; $struct_5 std_core$Field.name
+      local.tee 2   ; $struct_5
+      struct.get 8 0   ; std_core$Field.name
       ref.cast 3   ; string
       local.tee 6   ; __p_3
       string.byte_len
@@ -170,7 +171,8 @@ fn 0 snippet$main () -> i32
       string.const 3   ; " size="
       call 3   ; std_core$write_string_at
       local.set 8   ; __off_5
-      local.field 2 8 1   ; $struct_5 std_core$Field.type
+      local.get 2   ; $struct_5
+      struct.get 8 1   ; std_core$Field.type
       intrinsic size_of.type
       local.set 9   ; $intrinsic_31
       local.get 3   ; $struct_8
@@ -189,7 +191,8 @@ fn 0 snippet$main () -> i32
       br $L2
     end $L3
   end $L2
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 concat_2 (string,string) -> string
@@ -420,7 +423,8 @@ fn 5 std_console$write (u8,string) -> void
 end
 
 fn 6 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 7 std_console$write_bytes (u8,ref,i64) -> i32

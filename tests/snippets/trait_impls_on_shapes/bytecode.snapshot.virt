@@ -57,7 +57,8 @@ fn 0 snippet$_i32__i32_$Shout$shout (ref) -> string
   string.const 0   ; "ints "
   call 14   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 2 0   ; arg 0 __Tuple_i32_i32_3103e027._0
+  local.get 0   ; arg 0
+  struct.get 2 0   ; __Tuple_i32_i32_3103e027._0
   ref.cast 3   ; i32
   i32.to_i64
   local.set 3   ; $cast_9
@@ -74,7 +75,8 @@ end
 
 fn 1 snippet$_string__i32_$Shout$shout (ref) -> string
   local $field_2 string
-  local.field 0 5 0   ; arg 0 __Tuple_string_i32_4ccf6d4f._0
+  local.get 0   ; arg 0
+  struct.get 5 0   ; __Tuple_string_i32_4ccf6d4f._0
   ref.cast 4   ; string
   local.set 1   ; $field_2
   string.const 1   ; "strings "
@@ -97,7 +99,8 @@ fn 2 snippet$_snippet_BlockId__i32_$Shout$shout (ref) -> string
   string.const 2   ; "blocks "
   call 14   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 2 1   ; arg 0 __Tuple_i32_i32_3103e027._1
+  local.get 0   ; arg 0
+  struct.get 2 1   ; __Tuple_i32_i32_3103e027._1
   ref.cast 3   ; i32
   i32.to_i64
   local.set 3   ; $cast_9
@@ -175,11 +178,13 @@ fn 4 snippet$fn_string_____i32$Shout$shout (ref) -> string
 end
 
 fn 5 snippet$bool___i32$Shout$shout (any) -> string
-  return.lit string.const 6   ; "int or bool"
+  string.const 6   ; "int or bool"
+  return
 end
 
 fn 6 snippet$bool___string$Shout$shout (any) -> string
-  return.lit string.const 7   ; "string or bool"
+  string.const 7   ; "string or bool"
+  return
 end
 
 fn 7 snippet$_snippet_mod__a_Point__i32_$Shout$shout (ref) -> string
@@ -196,7 +201,8 @@ fn 7 snippet$_snippet_mod__a_Point__i32_$Shout$shout (ref) -> string
   string.const 8   ; "a "
   call 14   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 11 0   ; arg 0 __Tuple_Struct_snippet_mod_a_Point_i32_cd8ba072._0
+  local.get 0   ; arg 0
+  struct.get 11 0   ; __Tuple_Struct_snippet_mod_a_Point_i32_cd8ba072._0
   struct.get 12 0   ; snippet_mod__a$Point.x
   ref.cast 3   ; i32
   i32.to_i64
@@ -211,7 +217,8 @@ fn 7 snippet$_snippet_mod__a_Point__i32_$Shout$shout (ref) -> string
   string.const 9   ; " "
   call 14   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 11 1   ; arg 0 __Tuple_Struct_snippet_mod_a_Point_i32_cd8ba072._1
+  local.get 0   ; arg 0
+  struct.get 11 1   ; __Tuple_Struct_snippet_mod_a_Point_i32_cd8ba072._1
   ref.cast 3   ; i32
   i32.to_i64
   local.set 3   ; $cast_10
@@ -231,7 +238,8 @@ fn 8 snippet$_snippet_mod__b_Point__i32_$Shout$shout (ref) -> string
   local $call_5 i64
   local __buf_1 ref
   local $cast_17 i64
-  local.field 0 13 0   ; arg 0 __Tuple_Struct_snippet_mod_b_Point_i32_c9416dd8._0
+  local.get 0   ; arg 0
+  struct.get 13 0   ; __Tuple_Struct_snippet_mod_b_Point_i32_c9416dd8._0
   struct.get 14 0   ; snippet_mod__b$Point.label
   ref.cast 4   ; string
   local.tee 1   ; __p_0
@@ -259,7 +267,8 @@ fn 8 snippet$_snippet_mod__b_Point__i32_$Shout$shout (ref) -> string
   string.const 9   ; " "
   call 14   ; std_core$write_string_at
   local.set 2   ; $call_5
-  local.field 0 13 1   ; arg 0 __Tuple_Struct_snippet_mod_b_Point_i32_c9416dd8._1
+  local.get 0   ; arg 0
+  struct.get 13 1   ; __Tuple_Struct_snippet_mod_b_Point_i32_c9416dd8._1
   ref.cast 3   ; i32
   i32.to_i64
   local.set 4   ; $cast_17
@@ -341,7 +350,8 @@ fn 9 snippet$main () -> i32
   local.get 6   ; string_or_bool
   call 6   ; snippet$bool___string$Shout$shout
   call 19   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 10 __lambda_snippet_0 (i32) -> i32
@@ -352,7 +362,8 @@ fn 10 __lambda_snippet_0 (i32) -> i32
 end
 
 fn 11 __lambda_snippet_1 (string) -> i32
-  return.lit i32.const 7
+  i32.const 7
+  return
 end
 
 fn 12 concat_2 (string,string) -> string
@@ -583,7 +594,8 @@ fn 16 std_console$write (u8,string) -> void
 end
 
 fn 17 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 18 std_console$write_bytes (u8,ref,i64) -> i32

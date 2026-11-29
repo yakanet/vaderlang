@@ -52,10 +52,12 @@ end
 fn 1 snippet$Sq$Shape$area (ref) -> i32
   local $field_1 i32
   local $field_2 i32
-  local.field 0 3 0   ; arg 0 snippet$Sq.side
+  local.get 0   ; arg 0
+  struct.get 3 0   ; snippet$Sq.side
   ref.cast 2   ; i32
   local.set 1   ; $field_1
-  local.field 0 3 0   ; arg 0 snippet$Sq.side
+  local.get 0   ; arg 0
+  struct.get 3 0   ; snippet$Sq.side
   ref.cast 2   ; i32
   local.set 2   ; $field_2
   local.get 1   ; $field_1
@@ -79,10 +81,12 @@ end
 fn 3 snippet$Rect$Shape$area (ref) -> i32
   local $field_1 i32
   local $field_2 i32
-  local.field 0 4 0   ; arg 0 snippet$Rect.w
+  local.get 0   ; arg 0
+  struct.get 4 0   ; snippet$Rect.w
   ref.cast 2   ; i32
   local.set 1   ; $field_1
-  local.field 0 4 1   ; arg 0 snippet$Rect.h
+  local.get 0   ; arg 0
+  struct.get 4 1   ; snippet$Rect.h
   ref.cast 2   ; i32
   local.set 2   ; $field_2
   local.get 1   ; $field_1
@@ -130,7 +134,8 @@ fn 7 snippet$is_zero (ref) -> bool
       i32.const 0
       i32.ne
       if $L2 void
-        return.lit bool.const false
+        bool.const false
+        return
       end $L2
       local.get 3   ; __for_i_2
       i64.const 1
@@ -139,7 +144,8 @@ fn 7 snippet$is_zero (ref) -> bool
       br $L0
     end $L1
   end $L0
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 8 snippet$areas (ref) -> i32
@@ -279,12 +285,14 @@ fn 9 snippet$main () -> i32
   local.set 0   ; s
   call 14   ; snippet$via_b__snippet_P
   local.set 1   ; r
-  local.field 0 5 0   ; s snippet$P.v
+  local.get 0   ; s
+  struct.get 5 0   ; snippet$P.v
   ref.cast 2   ; i32
   i32.const 10
   i32.checked_mul
   local.set 4   ; x
-  local.field 1 5 0   ; r snippet$P.v
+  local.get 1   ; r
+  struct.get 5 0   ; snippet$P.v
   ref.cast 2   ; i32
   local.set 8   ; $field_51
   local.get 4   ; x
@@ -372,7 +380,8 @@ fn 9 snippet$main () -> i32
   array.new 6 2   ; u32[]
   call 7   ; snippet$is_zero
   call 53   ; std_console$println__bool
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 10 __lambda_snippet_0 (ref,i32) -> i64
@@ -381,7 +390,8 @@ fn 10 __lambda_snippet_0 (ref,i32) -> i64
   local.get 1   ; arg 1
   i32.to_i64
   local.set 2   ; $cast_2
-  local.field 0 11 0   ; arg 0 __lambda_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 11 0   ; __lambda_env_snippet_1.cap_0
   ref.cast 12   ; i64
   local.set 3   ; $field_3
   local.get 2   ; $cast_2
@@ -681,19 +691,23 @@ fn 21 std_core$f64$Display$to_string (f64) -> string
 end
 
 fn 22 std_core$i64$Zero$zero () -> i64
-  return.lit i64.const 0
+  i64.const 0
+  return
 end
 
 fn 23 std_core$f64$Zero$zero () -> f64
-  return.lit f64.const 0.0 0
+  f64.const 0.0 0
+  return
 end
 
 fn 24 std_core$i32$One$one () -> i32
-  return.lit i32.const 1
+  i32.const 1
+  return
 end
 
 fn 25 std_core$f64$One$one () -> f64
-  return.lit f64.const 1.0 4607182418800017408
+  f64.const 1.0 4607182418800017408
+  return
 end
 
 fn 26 std_core$format_f64 (f64) -> string
@@ -726,13 +740,16 @@ fn 26 std_core$format_f64 (f64) -> string
     i64.const 0
     i64.ne
     if $L1 void
-      return.lit string.const 2   ; "nan"
+      string.const 2   ; "nan"
+      return
     end $L1
     local.get 2   ; sign
     if $L2 void
-      return.lit string.const 3   ; "-inf"
+      string.const 3   ; "-inf"
+      return
     end $L2
-    return.lit string.const 4   ; "inf"
+    string.const 4   ; "inf"
+    return
   end $L0
   local.get 1   ; bits
   i64.const 0
@@ -744,9 +761,11 @@ fn 26 std_core$format_f64 (f64) -> string
     if $L4 void
       local.get 2   ; sign
       if $L5 void
-        return.lit string.const 5   ; "-0.0"
+        string.const 5   ; "-0.0"
+        return
       end $L5
-      return.lit string.const 6   ; "0.0"
+      string.const 6   ; "0.0"
+      return
     end $L4
   end $L3
   local.get 3   ; significand
@@ -1625,7 +1644,8 @@ fn 39 std_core$decimal_width (u64) -> i32
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L0
   i32.const 0
   local.set 1   ; width
@@ -1807,9 +1827,11 @@ end
 fn 45 std_core$b2u (bool) -> u64
   local.get 0   ; arg 0
   if $L0 void
-    return.lit i64.const 1
+    i64.const 1
+    return
   end $L0
-  return.lit i64.const 0
+  i64.const 0
+  return
 end
 
 fn 46 std_core$shifted (u64,u64) -> (u64,u64)
@@ -1958,7 +1980,8 @@ fn 50 std_console$write (u8,string) -> void
 end
 
 fn 51 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 52 std_console$write_bytes (u8,ref,i64) -> i32

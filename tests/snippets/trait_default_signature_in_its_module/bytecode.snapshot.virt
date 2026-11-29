@@ -25,10 +25,12 @@ export main 4
 fn 0 snippet$Square$snippet_shapes$Shape$area (ref) -> i32
   local $field_1 i32
   local $field_2 i32
-  local.field 0 2 0   ; arg 0 snippet$Square.side
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Square.side
   ref.cast 3   ; i32
   local.set 1   ; $field_1
-  local.field 0 2 0   ; arg 0 snippet$Square.side
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Square.side
   ref.cast 3   ; i32
   local.set 2   ; $field_2
   local.get 1   ; $field_1
@@ -43,7 +45,8 @@ fn 1 snippet$Square$snippet_shapes$Shape$scaled (ref,ref) -> i32
   local.get 0   ; arg 0
   call 0   ; snippet$Square$snippet_shapes$Shape$area
   local.set 2   ; $call_2
-  local.field 1 4 0   ; arg 1 snippet_units$Factor.n
+  local.get 1   ; arg 1
+  struct.get 4 0   ; snippet_units$Factor.n
   ref.cast 3   ; i32
   local.set 3   ; $field_3
   local.get 2   ; $call_2
@@ -89,7 +92,8 @@ fn 4 snippet$main () -> i32
   string.const 0   ; "unit "
   call 7   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.field 1 4 0   ; u snippet_units$Factor.n
+  local.get 1   ; u
+  struct.get 4 0   ; snippet_units$Factor.n
   ref.cast 3   ; i32
   i32.to_i64
   local.set 4   ; $cast_13
@@ -151,7 +155,8 @@ fn 4 snippet$main () -> i32
   local.get 3   ; __off_1
   call 6   ; std_core$finish_buffer
   call 12   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 5 concat_2 (string,string) -> string
@@ -382,7 +387,8 @@ fn 9 std_console$write (u8,string) -> void
 end
 
 fn 10 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 11 std_console$write_bytes (u8,ref,i64) -> i32

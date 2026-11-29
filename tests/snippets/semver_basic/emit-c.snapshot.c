@@ -1122,7 +1122,7 @@ static vader_box_t semver$validate_sections(void* l0) {
 	}
 	l1 = ((vader_struct_semver$VersionSections_t*) l0)->f_build;
 	if (l1.tag == 0u) {
-		{ vader_box_t __vret = vader_box_obj(1u, NULL); vader_gc_top = gc_frame.prev; return __vret; }
+		{ vader_gc_top = gc_frame.prev; return vader_box_obj(1u, NULL); }
 	}
 	l2 = l1.payload.s;
 	l3 = (void*) &vader_fn_static_semver$validate_build_id;
@@ -1430,7 +1430,7 @@ static vader_box_t semver$validate_identifiers(vader_string_t l0, void* l1) {
 		}
 		l4 = (l4 + INT64_C(1));
 	}
-	{ vader_box_t __vret = vader_box_obj(1u, NULL); vader_gc_top = gc_frame.prev; return __vret; }
+	{ vader_gc_top = gc_frame.prev; return vader_box_obj(1u, NULL); }
 }
 
 static vader_box_t semver$validate_prerelease_id(vader_string_t l0) {
@@ -1468,11 +1468,11 @@ static vader_box_t semver$validate_prerelease_id(vader_string_t l0) {
 				t1 = (void*) _a2_obj;
 				{ vader_box_t __vret = vader_ref_box(t1); vader_gc_top = gc_frame.prev; return __vret; }
 			}
-			{ vader_box_t __vret = vader_box_obj(1u, NULL); vader_gc_top = gc_frame.prev; return __vret; }
+			{ vader_gc_top = gc_frame.prev; return vader_box_obj(1u, NULL); }
 		}
-		{ vader_box_t __vret = vader_box_obj(1u, NULL); vader_gc_top = gc_frame.prev; return __vret; }
+		{ vader_gc_top = gc_frame.prev; return vader_box_obj(1u, NULL); }
 	}
-	{ vader_box_t __vret = vader_box_obj(1u, NULL); vader_gc_top = gc_frame.prev; return __vret; }
+	{ vader_gc_top = gc_frame.prev; return vader_box_obj(1u, NULL); }
 }
 
 static vader_box_t semver$validate_build_id(vader_string_t l0) {
@@ -1500,7 +1500,7 @@ static vader_box_t semver$validate_build_id(vader_string_t l0) {
 		t1 = (void*) _a1_obj;
 		{ vader_box_t __vret = vader_ref_box(t1); vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	{ vader_box_t __vret = vader_box_obj(1u, NULL); vader_gc_top = gc_frame.prev; return __vret; }
+	{ vader_gc_top = gc_frame.prev; return vader_box_obj(1u, NULL); }
 }
 
 static bool semver$is_bare_operator(vader_string_t l0) {

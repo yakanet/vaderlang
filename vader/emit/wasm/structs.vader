@@ -729,7 +729,8 @@ test_a_field_write_keeps_the_value_aside :: fn() -> void {
         Bc.StructNew { .type_id = 1, .stack = false },
         Bc.I32Const { .value = 4 },
         Bc.StructSet { .type_id = 1, .field_index = 0, .stack = false },
-        Bc.ReturnLit { .value = Bc.I32Const { .value = 0 } },
+        Bc.I32Const { .value = 0 },
+        Bc.Return {},
     ]
     wasm :: wasm_module_of(program_over_structs(body), "") else panic(wasm.reason)
     main :: wasm.functions[0]

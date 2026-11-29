@@ -100,12 +100,14 @@ export main 20
 fn 0 snippet$Vec2$std_core$Mul$mul (ref,f64) -> ref
   local $mul_checked_3 f64
   local $mul_checked_5 f64
-  local.field 0 2 0   ; arg 0 snippet$Vec2.x
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Vec2.x
   ref.cast 3   ; f64
   local.get 1   ; arg 1
   f64.mul
   local.set 2   ; $mul_checked_3
-  local.field 0 2 1   ; arg 0 snippet$Vec2.y
+  local.get 0   ; arg 0
+  struct.get 2 1   ; snippet$Vec2.y
   ref.cast 3   ; f64
   local.get 1   ; arg 1
   f64.mul
@@ -120,20 +122,24 @@ fn 1 snippet$Vec2$std_core$Mul$mul$1 (ref,ref) -> ref
   local $field_2 f64
   local $field_3 f64
   local $field_6 f64
-  local.field 0 2 0   ; arg 0 snippet$Vec2.x
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Vec2.x
   ref.cast 3   ; f64
   local.set 2   ; $field_2
-  local.field 1 2 0   ; arg 1 snippet$Vec2.x
+  local.get 1   ; arg 1
+  struct.get 2 0   ; snippet$Vec2.x
   ref.cast 3   ; f64
   local.set 3   ; $field_3
   local.get 2   ; $field_2
   local.get 3   ; $field_3
   f64.mul
   local.set 2   ; $field_2
-  local.field 0 2 1   ; arg 0 snippet$Vec2.y
+  local.get 0   ; arg 0
+  struct.get 2 1   ; snippet$Vec2.y
   ref.cast 3   ; f64
   local.set 3   ; $field_3
-  local.field 1 2 1   ; arg 1 snippet$Vec2.y
+  local.get 1   ; arg 1
+  struct.get 2 1   ; snippet$Vec2.y
   ref.cast 3   ; f64
   local.set 4   ; $field_6
   local.get 3   ; $field_3
@@ -147,7 +153,8 @@ fn 1 snippet$Vec2$std_core$Mul$mul$1 (ref,ref) -> ref
 end
 
 fn 2 snippet$Grid$std_core$Index$at (ref,i32) -> i32
-  local.field 0 4 0   ; arg 0 snippet$Grid.cells
+  local.get 0   ; arg 0
+  struct.get 4 0   ; snippet$Grid.cells
   local.get 1   ; arg 1
   load_slot_i32
   return
@@ -155,7 +162,8 @@ end
 
 fn 3 snippet$Grid$std_core$Index$at$1 (ref,string) -> string
   local $idx_5 string
-  local.field 0 4 1   ; arg 0 snippet$Grid.names
+  local.get 0   ; arg 0
+  struct.get 4 1   ; snippet$Grid.names
   i32.const 0
   array.get 19   ; string[]
   ref.cast 6   ; string
@@ -168,7 +176,8 @@ fn 3 snippet$Grid$std_core$Index$at$1 (ref,string) -> string
 end
 
 fn 4 snippet$Grid$std_core$IndexSet$set_at (ref,i32,i32) -> void
-  local.field 0 4 0   ; arg 0 snippet$Grid.cells
+  local.get 0   ; arg 0
+  struct.get 4 0   ; snippet$Grid.cells
   local.get 1   ; arg 1
   local.get 2   ; arg 2
   store_slot_i32
@@ -178,7 +187,8 @@ end
 fn 5 snippet$Grid$std_core$IndexSet$set_at$1 (ref,string,string) -> void
   local $field_3 ref
   local $call_6 string
-  local.field 0 4 1   ; arg 0 snippet$Grid.names
+  local.get 0   ; arg 0
+  struct.get 4 1   ; snippet$Grid.names
   local.set 3   ; $field_3
   local.get 1   ; arg 1
   string.const 1   ; "="
@@ -194,7 +204,8 @@ end
 
 fn 6 snippet$Bag$std_core$Contains$contains (ref,i32) -> bool
   local $field_2 i32
-  local.field 0 7 0   ; arg 0 snippet$Bag.n
+  local.get 0   ; arg 0
+  struct.get 7 0   ; snippet$Bag.n
   ref.cast 5   ; i32
   local.set 2   ; $field_2
   local.get 1   ; arg 1
@@ -225,7 +236,8 @@ fn 9 snippet$Vec2$Make$make$1 (string) -> ref
 end
 
 fn 10 snippet$Vec2$Describe$tag (ref) -> string
-  return.lit string.const 3   ; "int"
+  string.const 3   ; "int"
+  return
 end
 
 fn 11 snippet$Vec2$Describe$describe (ref) -> string
@@ -241,7 +253,8 @@ fn 11 snippet$Vec2$Describe$describe (ref) -> string
 end
 
 fn 12 snippet$Vec2$Describe$tag$1 (ref) -> string
-  return.lit string.const 6   ; "str"
+  string.const 6   ; "str"
+  return
 end
 
 fn 13 snippet$Vec2$Describe$describe$1 (ref) -> string
@@ -270,7 +283,8 @@ fn 14 snippet$Mon$std_core$Into$into (ref) -> ref
   string.const 7   ; "m"
   call 34   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 9 0   ; arg 0 snippet$Mon.v
+  local.get 0   ; arg 0
+  struct.get 9 0   ; snippet$Mon.v
   ref.cast 5   ; i32
   i32.to_i64
   local.set 3   ; $cast_9
@@ -288,7 +302,8 @@ end
 
 fn 15 snippet$Mon$std_core$Into$into$1 (ref) -> ref
   local $field_2 i32
-  local.field 0 9 0   ; arg 0 snippet$Mon.v
+  local.get 0   ; arg 0
+  struct.get 9 0   ; snippet$Mon.v
   ref.cast 5   ; i32
   local.set 1   ; $field_2
   i32.const 100
@@ -299,14 +314,16 @@ fn 15 snippet$Mon$std_core$Into$into$1 (ref) -> ref
 end
 
 fn 16 snippet$Sheet$std_core$Index$at (ref,i32) -> i32
-  local.field 0 12 0   ; arg 0 snippet$Sheet.cells
+  local.get 0   ; arg 0
+  struct.get 12 0   ; snippet$Sheet.cells
   local.get 1   ; arg 1
   load_slot_i32
   return
 end
 
 fn 17 snippet$Sheet$std_core$IndexSet$set_at (ref,i32,i32) -> void
-  local.field 0 12 0   ; arg 0 snippet$Sheet.cells
+  local.get 0   ; arg 0
+  struct.get 12 0   ; snippet$Sheet.cells
   local.get 1   ; arg 1
   local.get 2   ; arg 2
   store_slot_i32
@@ -322,13 +339,15 @@ end
 
 fn 19 snippet$Counter$std_core$Iterator$next (ref) -> any
   local $add_checked_9 i32
-  local.field 0 13 0   ; arg 0 snippet$Counter.n
+  local.get 0   ; arg 0
+  struct.get 13 0   ; snippet$Counter.n
   ref.cast 5   ; i32
   i32.const 2
   i32.ge
   if $L0 void
   else
-    local.field 0 13 0   ; arg 0 snippet$Counter.n
+    local.get 0   ; arg 0
+    struct.get 13 0   ; snippet$Counter.n
     ref.cast 5   ; i32
     i32.const 1
     i32.checked_add
@@ -336,7 +355,8 @@ fn 19 snippet$Counter$std_core$Iterator$next (ref) -> any
     local.get 0   ; arg 0
     local.get 1   ; $add_checked_9
     struct.set 13 0   ; snippet$Counter.n
-    local.field 0 13 0   ; arg 0 snippet$Counter.n
+    local.get 0   ; arg 0
+    struct.get 13 0   ; snippet$Counter.n
     ref.cast 5   ; i32
     retag 5   ; i32
     return
@@ -381,19 +401,23 @@ fn 20 snippet$main () -> i32
   local.get 0   ; v
   call 26   ; snippet$twice__snippet_Vec2
   local.set 4   ; d
-  local.field 1 2 0   ; a snippet$Vec2.x
+  local.get 1   ; a
+  struct.get 2 0   ; snippet$Vec2.x
   ref.cast 3   ; f64
   call 38   ; std_core$f64$Display$to_string
   local.set 5   ; $call_15
-  local.field 2 2 1   ; b snippet$Vec2.y
+  local.get 2   ; b
+  struct.get 2 1   ; snippet$Vec2.y
   ref.cast 3   ; f64
   call 38   ; std_core$f64$Display$to_string
   local.set 6   ; $call_18
-  local.field 3 2 0   ; c snippet$Vec2.x
+  local.get 3   ; c
+  struct.get 2 0   ; snippet$Vec2.x
   ref.cast 3   ; f64
   call 38   ; std_core$f64$Display$to_string
   local.set 7   ; $call_21
-  local.field 4 2 0   ; d snippet$Vec2.x
+  local.get 4   ; d
+  struct.get 2 0   ; snippet$Vec2.x
   ref.cast 3   ; f64
   call 38   ; std_core$f64$Display$to_string
   local.set 8   ; $call_24
@@ -519,11 +543,13 @@ fn 20 snippet$main () -> i32
   string.const 14   ; "s"
   call 9   ; snippet$Vec2$Make$make$1
   local.set 2   ; b
-  local.field 1 2 0   ; a snippet$Vec2.x
+  local.get 1   ; a
+  struct.get 2 0   ; snippet$Vec2.x
   ref.cast 3   ; f64
   call 38   ; std_core$f64$Display$to_string
   local.set 5   ; $call_15
-  local.field 2 2 0   ; b snippet$Vec2.x
+  local.get 2   ; b
+  struct.get 2 0   ; snippet$Vec2.x
   ref.cast 3   ; f64
   call 38   ; std_core$f64$Display$to_string
   local.set 6   ; $call_18
@@ -550,10 +576,12 @@ fn 20 snippet$main () -> i32
   local.get 1   ; a
   call 14   ; snippet$Mon$std_core$Into$into
   local.set 1   ; a
-  local.field 2 11 0   ; b snippet$Tag.n
+  local.get 2   ; b
+  struct.get 11 0   ; snippet$Tag.n
   ref.cast 5   ; i32
   local.set 9   ; __p_0
-  local.field 1 10 0   ; a snippet$Label.s
+  local.get 1   ; a
+  struct.get 10 0   ; snippet$Label.s
   ref.cast 6   ; string
   local.tee 5   ; $call_15
   string.byte_len
@@ -645,7 +673,8 @@ fn 20 snippet$main () -> i32
   local.get 0   ; v
   call 24   ; snippet$Wrap$Show$show__snippet_Vec2
   local.set 6   ; $call_18
-  local.field 1 2 0   ; a snippet$Vec2.x
+  local.get 1   ; a
+  struct.get 2 0   ; snippet$Vec2.x
   ref.cast 3   ; f64
   call 38   ; std_core$f64$Display$to_string
   local.set 7   ; $call_21
@@ -711,20 +740,24 @@ fn 20 snippet$main () -> i32
   string.const 17   ; "z"
   struct.new_stack 20   ; snippet$Rec
   local.tee 0   ; v
-  local.set 1   ; a
-  local.field 1 20 2   ; a snippet$Rec.s
+  local.tee 1   ; a
+  struct.get 20 2   ; snippet$Rec.s
   ref.cast 6   ; string
   local.set 5   ; $call_15
-  local.field 1 20 3   ; a snippet$Rec.t
+  local.get 1   ; a
+  struct.get 20 3   ; snippet$Rec.t
   ref.cast 6   ; string
   local.set 6   ; $call_18
-  local.field 1 20 4   ; a snippet$Rec.u
+  local.get 1   ; a
+  struct.get 20 4   ; snippet$Rec.u
   ref.cast 6   ; string
   local.set 7   ; $call_21
-  local.field 0 20 0   ; v snippet$Rec.a
+  local.get 0   ; v
+  struct.get 20 0   ; snippet$Rec.a
   ref.cast 5   ; i32
   local.set 9   ; __p_0
-  local.field 0 20 1   ; v snippet$Rec.b
+  local.get 0   ; v
+  struct.get 20 1   ; snippet$Rec.b
   ref.cast 5   ; i32
   local.set 13   ; j
   local.get 5   ; $call_15
@@ -825,7 +858,8 @@ fn 20 snippet$main () -> i32
       br $L0
     end $L1
   end $L0
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 21 snippet$Pile$std_core$Add$add__i32 (ref,ref) -> ref
@@ -839,14 +873,16 @@ fn 22 snippet$Pile$std_core$Add$add__i32$1 (ref,f64) -> ref
 end
 
 fn 23 snippet$Wrap$Scale$scaled__snippet_Vec2 (ref) -> ref
-  local.field 0 17 0   ; arg 0 snippet$Wrap__snippet_Vec2.inner
+  local.get 0   ; arg 0
+  struct.get 17 0   ; snippet$Wrap__snippet_Vec2.inner
   f64.const 2.0 4611686018427387904
   call 0   ; snippet$Vec2$std_core$Mul$mul
   return
 end
 
 fn 24 snippet$Wrap$Show$show__snippet_Vec2 (ref) -> string
-  local.field 0 17 0   ; arg 0 snippet$Wrap__snippet_Vec2.inner
+  local.get 0   ; arg 0
+  struct.get 17 0   ; snippet$Wrap__snippet_Vec2.inner
   call 12   ; snippet$Vec2$Describe$tag$1
   return
 end
@@ -1369,13 +1405,16 @@ fn 39 std_core$format_f64 (f64) -> string
     i64.const 0
     i64.ne
     if $L1 void
-      return.lit string.const 21   ; "nan"
+      string.const 21   ; "nan"
+      return
     end $L1
     local.get 2   ; sign
     if $L2 void
-      return.lit string.const 22   ; "-inf"
+      string.const 22   ; "-inf"
+      return
     end $L2
-    return.lit string.const 23   ; "inf"
+    string.const 23   ; "inf"
+    return
   end $L0
   local.get 1   ; bits
   i64.const 0
@@ -1387,9 +1426,11 @@ fn 39 std_core$format_f64 (f64) -> string
     if $L4 void
       local.get 2   ; sign
       if $L5 void
-        return.lit string.const 24   ; "-0.0"
+        string.const 24   ; "-0.0"
+        return
       end $L5
-      return.lit string.const 25   ; "0.0"
+      string.const 25   ; "0.0"
+      return
     end $L4
   end $L3
   local.get 3   ; significand
@@ -2268,7 +2309,8 @@ fn 52 std_core$decimal_width (u64) -> i32
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L0
   i32.const 0
   local.set 1   ; width
@@ -2450,9 +2492,11 @@ end
 fn 58 std_core$b2u (bool) -> u64
   local.get 0   ; arg 0
   if $L0 void
-    return.lit i64.const 1
+    i64.const 1
+    return
   end $L0
-  return.lit i64.const 0
+  i64.const 0
+  return
 end
 
 fn 59 std_core$shifted (u64,u64) -> (u64,u64)
@@ -2581,7 +2625,8 @@ fn 61 std_console$write (u8,string) -> void
 end
 
 fn 62 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 63 std_console$write_bytes (u8,ref,i64) -> i32

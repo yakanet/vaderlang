@@ -31,7 +31,8 @@ fn 0 snippet$describe (any) -> string
   local.get 0   ; arg 0
   type_check 0   ; null
   if $L0 void
-    return.lit string.const 0   ; "null"
+    string.const 0   ; "null"
+    return
   end $L0
   local.get 0   ; arg 0
   type_check 3   ; snippet$Point
@@ -100,7 +101,8 @@ fn 1 snippet$main () -> i32
   null.const
   call 0   ; snippet$describe
   call 9   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 concat_2 (string,string) -> string
@@ -331,7 +333,8 @@ fn 6 std_console$write (u8,string) -> void
 end
 
 fn 7 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 8 std_console$write_bytes (u8,ref,i64) -> i32

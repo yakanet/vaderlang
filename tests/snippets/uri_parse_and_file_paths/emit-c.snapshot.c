@@ -1110,7 +1110,7 @@ static vader_box_t std_uri$file_path(void* l0, uint8_t l1) {
 		}
 	}
 	if (l2 == 0u) {
-		{ vader_box_t __vret = vader_box_string(3u, 22u); vader_gc_top = gc_frame.prev; return __vret; }
+		{ vader_gc_top = gc_frame.prev; return vader_box_string(3u, 22u); }
 	}
 	l6 = (int64_t) vader_string_byte_len(l2);
 	l5 = vader_string_byte_slice(l2, INT64_C(1), l6);

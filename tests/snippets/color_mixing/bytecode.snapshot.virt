@@ -25,10 +25,12 @@ fn 0 snippet$Color$std_core$Add$add (ref,ref) -> ref
   local $field_3 i32
   local $field_8 i32
   local $field_13 i32
-  local.field 0 2 0   ; arg 0 snippet$Rgb.r
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Rgb.r
   ref.cast 3   ; i32
   local.set 2   ; $field_2
-  local.field 1 2 0   ; arg 1 snippet$Rgb.r
+  local.get 1   ; arg 1
+  struct.get 2 0   ; snippet$Rgb.r
   ref.cast 3   ; i32
   local.set 3   ; $field_3
   local.get 2   ; $field_2
@@ -37,10 +39,12 @@ fn 0 snippet$Color$std_core$Add$add (ref,ref) -> ref
   i32.const 2
   i32.div
   local.set 2   ; $field_2
-  local.field 0 2 1   ; arg 0 snippet$Rgb.g
+  local.get 0   ; arg 0
+  struct.get 2 1   ; snippet$Rgb.g
   ref.cast 3   ; i32
   local.set 3   ; $field_3
-  local.field 1 2 1   ; arg 1 snippet$Rgb.g
+  local.get 1   ; arg 1
+  struct.get 2 1   ; snippet$Rgb.g
   ref.cast 3   ; i32
   local.set 4   ; $field_8
   local.get 3   ; $field_3
@@ -49,10 +53,12 @@ fn 0 snippet$Color$std_core$Add$add (ref,ref) -> ref
   i32.const 2
   i32.div
   local.set 3   ; $field_3
-  local.field 0 2 2   ; arg 0 snippet$Rgb.b
+  local.get 0   ; arg 0
+  struct.get 2 2   ; snippet$Rgb.b
   ref.cast 3   ; i32
   local.set 4   ; $field_8
-  local.field 1 2 2   ; arg 1 snippet$Rgb.b
+  local.get 1   ; arg 1
+  struct.get 2 2   ; snippet$Rgb.b
   ref.cast 3   ; i32
   local.set 5   ; $field_13
   local.get 4   ; $field_8
@@ -95,7 +101,8 @@ fn 1 snippet$main () -> i32
   local.set 2   ; __buf_0
   i64.const 0
   local.set 3   ; __off_1
-  local.field 1 2 0   ; blue snippet$Rgb.r
+  local.get 1   ; blue
+  struct.get 2 0   ; snippet$Rgb.r
   ref.cast 3   ; i32
   i32.to_i64
   local.set 4   ; $cast_18
@@ -109,7 +116,8 @@ fn 1 snippet$main () -> i32
   string.const 0   ; " "
   call 4   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.field 1 2 1   ; blue snippet$Rgb.g
+  local.get 1   ; blue
+  struct.get 2 1   ; snippet$Rgb.g
   ref.cast 3   ; i32
   i32.to_i64
   local.set 4   ; $cast_18
@@ -123,7 +131,8 @@ fn 1 snippet$main () -> i32
   string.const 0   ; " "
   call 4   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.field 1 2 2   ; blue snippet$Rgb.b
+  local.get 1   ; blue
+  struct.get 2 2   ; snippet$Rgb.b
   ref.cast 3   ; i32
   i32.to_i64
   local.set 4   ; $cast_18
@@ -221,7 +230,8 @@ fn 1 snippet$main () -> i32
   local.get 3   ; __off_1
   call 3   ; std_core$finish_buffer
   call 9   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 concat_2 (string,string) -> string
@@ -452,7 +462,8 @@ fn 6 std_console$write (u8,string) -> void
 end
 
 fn 7 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 8 std_console$write_bytes (u8,ref,i64) -> i32

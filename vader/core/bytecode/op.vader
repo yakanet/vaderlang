@@ -40,7 +40,6 @@ export Op :: Unreachable
     | StructNew
     | StructGet
     | StructSet
-    | LocalField
     | UnionFieldGet
     | UnionFieldSet
     | ArrayNew
@@ -123,8 +122,6 @@ export Op :: Unreachable
     | F64Ge
     | BoolEq
     | BoolNe
-    | BoolAnd
-    | BoolOr
     | BoolNot
     | StringEq
     | StringNe
@@ -140,7 +137,6 @@ export Op :: Unreachable
     | Branch
     | BranchIf
     | Return
-    | ReturnLit
     | BufferNew
     | LoadU8
     | LoadI32
@@ -314,9 +310,6 @@ export StructGet :: struct { type_id: i32, field_index: i32 }
 /// back. Mirrors `StructNew` in collapsing the heap/stack variants
 /// (`struct.set` / `struct.set_stack`) into one VM op.
 export StructSet :: struct { type_id: i32, field_index: i32, stack: bool }
-/// Fused `local.get N ; struct.get T F`. Reads `slots[slot]`, expects
-/// a `StructVal`, pushes its `fields[field_index]`.
-export LocalField :: struct { slot: i32, type_id: i32, field_index: i32 }
 /// Pop a value of the union type `type_id`, push field `field_index` : a field
 /// every variant of the union places at the same slot. The value may be any
 /// variant, so no backend reads it as one of them.
@@ -649,10 +642,6 @@ export U32Ge  :: struct {}
 export BoolEq :: struct {}
 /// Pop two bools ; push `BoolVal` (not equal).
 export BoolNe :: struct {}
-/// Pop two bools ; push `BoolVal` (logical AND).
-export BoolAnd :: struct {}
-/// Pop two bools ; push `BoolVal` (logical OR).
-export BoolOr :: struct {}
 /// Pop one bool ; push `BoolVal` (logical NOT).
 export BoolNot :: struct {}
 /// Pop two strings (left, right) ; push `BoolVal` for byte-equality.
@@ -710,10 +699,6 @@ export BranchIf :: struct {}
 /// (if any) becomes the value pushed onto the caller's stack ;
 /// the executor pops the current `Frame` and resumes the parent.
 export Return :: struct {}
-/// Fused `<T>.const X ; return`: pushes the literal then returns it.
-/// `value` is the inner const op (carried verbatim) so every backend
-/// inlines the right literal form.
-export ReturnLit :: struct { value: ConstOp }
 
 // ---- memory opcodes (Target ABI) ------------------------------------------
 //
@@ -721,8 +706,7 @@ export ReturnLit :: struct { value: ConstOp }
 // memory as `(GC-object-handle, integer-offset)`, never an absolute machine
 // address ; the real address is materialised transiently inside the opcode
 // (the C backend re-derives `(char*)obj + off` at the point of use, never
-// hoisted across a safepoint: a collection can move the object). Appended after
-// `ReturnLit` and never reshaped (the union tags are positional). The lowerer
+// hoisted across a safepoint: a collection can move the object). The lowerer
 // emits the `Buffer` ops mapped in `midir/select/intrinsics.vader`; the multi-byte
 // loads and stores have no trigger (see below). docs/RUNTIME.md describes what a
 // backend provides.
@@ -846,8 +830,8 @@ export F32ToBits :: struct {}
 /// Pops a `u32`, pushes the `f32`. NOT `f32(x)` (which widens the integer VALUE).
 export BitsToF32 :: struct {}
 
-/// Primitive literal-producing op carried by `ReturnLit`. Each variant
-/// produces exactly one `Value` push.
+/// Primitive literal-producing op. Each variant produces exactly one `Value`
+/// push.
 export ConstOp ::
     | I32Const
     | I64Const
@@ -858,8 +842,6 @@ export ConstOp ::
     | StringConst
 
 /// Narrow an `Op` to a `ConstOp` if it carries one, else `null`.
-/// Used by `ReturnLit`-aware code paths that need the inner literal
-/// without re-matching every callsite.
 ///
 /// @param o  the op to inspect.
 /// @return   the same op upcast to `ConstOp`, or `null` when `o` is

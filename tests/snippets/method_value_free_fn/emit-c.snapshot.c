@@ -393,8 +393,8 @@ static int32_t snippet$main(void) {
 	vader_struct_snippet$Handler_t* _a8_obj = (vader_struct_snippet$Handler_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Handler_t));
 	vader_obj_header_init(_a8_obj, 13u);
 	_a8_obj->f_render = t1;
-	l1 = (void*) _a8_obj;
-	vader_fn_t* _a9_fnobj = (vader_fn_t*) ((vader_struct_snippet$Handler_t*) l1)->f_render;
+	t1 = (void*) _a8_obj;
+	vader_fn_t* _a9_fnobj = (vader_fn_t*) ((vader_struct_snippet$Handler_t*) t1)->f_render;
 	t2 = ((vader_fn_erased_sig_0_t) _a9_fnobj->code)(_a9_fnobj->env);
 	l2 = t2.payload.s;
 	t0 = concat_2(8u, l2);

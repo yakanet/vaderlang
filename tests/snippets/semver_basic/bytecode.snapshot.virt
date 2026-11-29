@@ -151,7 +151,8 @@ fn 0 snippet$main () -> i32
         string.const 5   ; "1.5.0 in ^1.0.0"
         call 65   ; std_console$println__string
       end $L3
-      return.lit i32.const 0
+      i32.const 0
+      return
     end $L2
     local.get 3   ; __scrut_1
     type_check 13   ; std_string$ParseError
@@ -167,7 +168,8 @@ fn 0 snippet$main () -> i32
     local.get 5   ; $call_29
     call 2   ; concat_2
     call 66   ; std_console$eprintln__string
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L0
   local.get 0   ; __scrut_0
   type_check 13   ; std_string$ParseError
@@ -183,7 +185,8 @@ fn 0 snippet$main () -> i32
   local.get 5   ; $call_29
   call 2   ; concat_2
   call 66   ; std_console$eprintln__string
-  return.lit i32.const 1
+  i32.const 1
+  return
 end
 
 fn 1 snippet$parse_one (string) -> ref
@@ -925,8 +928,8 @@ fn 11 semver$parse (string) -> any
   end $L0
   local.get 0   ; arg 0
   call 13   ; semver$sections_of
-  local.set 1   ; sections
-  local.field 1 16 0   ; sections semver$VersionSections.core
+  local.tee 1   ; sections
+  struct.get 16 0   ; semver$VersionSections.core
   ref.cast 3   ; string
   call 14   ; semver$parse_core
   local.tee 3   ; __fallback_0
@@ -952,16 +955,20 @@ fn 11 semver$parse (string) -> any
     ref.cast 13   ; std_string$ParseError
     return
   end $L2
-  local.field 2 4 0   ; core semver$Version.major
+  local.get 2   ; core
+  struct.get 4 0   ; semver$Version.major
   ref.cast 2   ; i32
   local.set 5   ; $field_22
-  local.field 2 4 1   ; core semver$Version.minor
+  local.get 2   ; core
+  struct.get 4 1   ; semver$Version.minor
   ref.cast 2   ; i32
   local.set 6   ; $field_23
-  local.field 2 4 2   ; core semver$Version.patch
+  local.get 2   ; core
+  struct.get 4 2   ; semver$Version.patch
   ref.cast 2   ; i32
   local.set 7   ; $field_24
-  local.field 1 16 1   ; sections semver$VersionSections.prerelease
+  local.get 1   ; sections
+  struct.get 16 1   ; semver$VersionSections.prerelease
   local.tee 3   ; __fallback_0
   type_check 0   ; null
   if $L3 void
@@ -972,7 +979,8 @@ fn 11 semver$parse (string) -> any
     ref.cast 3   ; string
     local.set 8   ; if_res
   end $L3
-  local.field 1 16 2   ; sections semver$VersionSections.build
+  local.get 1   ; sections
+  struct.get 16 2   ; semver$VersionSections.build
   local.tee 3   ; __fallback_0
   type_check 0   ; null
   if $L4 void
@@ -1234,7 +1242,8 @@ fn 15 semver$validate_sections (ref) -> any
   local $cast_5 string
   local $fn_ref_6 ref
   local pre_error any
-  local.field 0 16 1   ; arg 0 semver$VersionSections.prerelease
+  local.get 0   ; arg 0
+  struct.get 16 1   ; semver$VersionSections.prerelease
   local.tee 1   ; pre
   type_check 0   ; null
   if $L0 void
@@ -1257,7 +1266,8 @@ fn 15 semver$validate_sections (ref) -> any
       return
     end $L1
   end $L0
-  local.field 0 16 2   ; arg 0 semver$VersionSections.build
+  local.get 0   ; arg 0
+  struct.get 16 2   ; semver$VersionSections.build
   local.tee 1   ; pre
   type_check 0   ; null
   if $L2 void
@@ -1543,7 +1553,8 @@ fn 18 semver$prerelease_dash (string) -> any
   local.tee 1   ; __fallback_0
   type_check 0   ; null
   if $L0 void
-    return.lit null.const
+    null.const
+    return
   end $L0
   local.get 1   ; __fallback_0
   ref.cast 6   ; i64
@@ -1557,7 +1568,8 @@ fn 18 semver$prerelease_dash (string) -> any
   local.tee 1   ; __fallback_0
   type_check 0   ; null
   if $L1 void
-    return.lit null.const
+    null.const
+    return
   end $L1
   local.get 1   ; __fallback_0
   ref.cast 6   ; i64
@@ -1743,7 +1755,8 @@ fn 23 semver$is_bare_operator (string) -> bool
   local.get 0   ; arg 0
   call 3   ; std_core$is_empty_1
   if $L0 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L0
   local.get 0   ; arg 0
   local.set 1   ; self
@@ -1776,7 +1789,8 @@ fn 23 semver$is_bare_operator (string) -> bool
         call 58   ; std_string$contains_char
         if $L4 void
         else
-          return.lit bool.const false
+          bool.const false
+          return
         end $L4
         br $L1
       end $L3
@@ -1821,12 +1835,14 @@ fn 23 semver$is_bare_operator (string) -> bool
       call 58   ; std_string$contains_char
       if $L8 void
       else
-        return.lit bool.const false
+        bool.const false
+        return
       end $L8
       br $L1
     end $L2
   end $L1
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 24 semver$parse_token (string) -> any
@@ -1996,35 +2012,42 @@ fn 24 semver$parse_token (string) -> any
   end $L11
   local.get 4   ; __fallback_0
   ref.cast 27   ; semver$PartialVersion
-  local.set 7   ; p
-  local.field 7 27 0   ; p semver$PartialVersion.major
+  local.tee 7   ; p
+  struct.get 27 0   ; semver$PartialVersion.major
   ref.cast 2   ; i32
   i32.const 0
   i32.ge
   if $L12 void
-    local.field 7 27 1   ; p semver$PartialVersion.minor
+    local.get 7   ; p
+    struct.get 27 1   ; semver$PartialVersion.minor
     ref.cast 2   ; i32
     i32.const 0
     i32.ge
     if $L13 void
-      local.field 7 27 2   ; p semver$PartialVersion.patch
+      local.get 7   ; p
+      struct.get 27 2   ; semver$PartialVersion.patch
       ref.cast 2   ; i32
       i32.const 0
       i32.ge
       if $L14 void
-        local.field 7 27 0   ; p semver$PartialVersion.major
+        local.get 7   ; p
+        struct.get 27 0   ; semver$PartialVersion.major
         ref.cast 2   ; i32
         local.set 8   ; $field_92
-        local.field 7 27 1   ; p semver$PartialVersion.minor
+        local.get 7   ; p
+        struct.get 27 1   ; semver$PartialVersion.minor
         ref.cast 2   ; i32
         local.set 9   ; $field_93
-        local.field 7 27 2   ; p semver$PartialVersion.patch
+        local.get 7   ; p
+        struct.get 27 2   ; semver$PartialVersion.patch
         ref.cast 2   ; i32
         local.set 10   ; $field_94
-        local.field 7 27 3   ; p semver$PartialVersion.prerelease
+        local.get 7   ; p
+        struct.get 27 3   ; semver$PartialVersion.prerelease
         ref.cast 3   ; string
         local.set 1   ; $call_16
-        local.field 7 27 4   ; p semver$PartialVersion.build
+        local.get 7   ; p
+        struct.get 27 4   ; semver$PartialVersion.build
         ref.cast 3   ; string
         local.set 6   ; $call_52
         local.get 8   ; $field_92
@@ -2081,8 +2104,8 @@ fn 25 semver$parse_partial (string) -> any
   end $L1
   local.get 0   ; arg 0
   call 13   ; semver$sections_of
-  local.set 1   ; sections
-  local.field 1 16 0   ; sections semver$VersionSections.core
+  local.tee 1   ; sections
+  struct.get 16 0   ; semver$VersionSections.core
   ref.cast 3   ; string
   string.const 12   ; "."
   call 50   ; std_string$split
@@ -2227,7 +2250,8 @@ fn 25 semver$parse_partial (string) -> any
     ref.cast 13   ; std_string$ParseError
     return
   end $L11
-  local.field 1 16 1   ; sections semver$VersionSections.prerelease
+  local.get 1   ; sections
+  struct.get 16 1   ; semver$VersionSections.prerelease
   local.tee 5   ; __fallback_0
   type_check 0   ; null
   if $L12 void
@@ -2241,7 +2265,8 @@ fn 25 semver$parse_partial (string) -> any
   local.get 3   ; result
   local.get 7   ; $call_41
   struct.set 27 3   ; semver$PartialVersion.prerelease
-  local.field 1 16 2   ; sections semver$VersionSections.build
+  local.get 1   ; sections
+  struct.get 16 2   ; semver$VersionSections.build
   local.tee 5   ; __fallback_0
   type_check 0   ; null
   if $L13 void
@@ -2276,7 +2301,8 @@ fn 26 semver$expand_hyphen (ref,ref) -> ref
   local.get 0   ; arg 0
   call 34   ; semver$partial_to_lower
   local.set 2   ; lo_v
-  local.field 1 27 0   ; arg 1 semver$PartialVersion.major
+  local.get 1   ; arg 1
+  struct.get 27 0   ; semver$PartialVersion.major
   ref.cast 2   ; i32
   i32.const 0
   i32.lt
@@ -2287,12 +2313,14 @@ fn 26 semver$expand_hyphen (ref,ref) -> ref
     array.new 24 1   ; semver$RangeTerm[]
     return
   end $L0
-  local.field 1 27 1   ; arg 1 semver$PartialVersion.minor
+  local.get 1   ; arg 1
+  struct.get 27 1   ; semver$PartialVersion.minor
   ref.cast 2   ; i32
   i32.const 0
   i32.lt
   if $L1 void
-    local.field 1 27 0   ; arg 1 semver$PartialVersion.major
+    local.get 1   ; arg 1
+    struct.get 27 0   ; semver$PartialVersion.major
     ref.cast 2   ; i32
     call 36   ; semver$bump_major
     local.set 3   ; $call_14
@@ -2301,7 +2329,8 @@ fn 26 semver$expand_hyphen (ref,ref) -> ref
     call 35   ; semver$bounded
     return
   end $L1
-  local.field 1 27 2   ; arg 1 semver$PartialVersion.patch
+  local.get 1   ; arg 1
+  struct.get 27 2   ; semver$PartialVersion.patch
   ref.cast 2   ; i32
   i32.const 0
   i32.lt
@@ -2311,19 +2340,24 @@ fn 26 semver$expand_hyphen (ref,ref) -> ref
     local.get 2   ; lo_v
     struct.new 25   ; semver$RangeTerm
     local.set 6   ; $struct_24
-    local.field 1 27 0   ; arg 1 semver$PartialVersion.major
+    local.get 1   ; arg 1
+    struct.get 27 0   ; semver$PartialVersion.major
     ref.cast 2   ; i32
     local.set 4   ; $field_19
-    local.field 1 27 1   ; arg 1 semver$PartialVersion.minor
+    local.get 1   ; arg 1
+    struct.get 27 1   ; semver$PartialVersion.minor
     ref.cast 2   ; i32
     local.set 5   ; $field_20
-    local.field 1 27 2   ; arg 1 semver$PartialVersion.patch
+    local.get 1   ; arg 1
+    struct.get 27 2   ; semver$PartialVersion.patch
     ref.cast 2   ; i32
     local.set 7   ; $field_28
-    local.field 1 27 3   ; arg 1 semver$PartialVersion.prerelease
+    local.get 1   ; arg 1
+    struct.get 27 3   ; semver$PartialVersion.prerelease
     ref.cast 3   ; string
     local.set 8   ; $field_29
-    local.field 1 27 4   ; arg 1 semver$PartialVersion.build
+    local.get 1   ; arg 1
+    struct.get 27 4   ; semver$PartialVersion.build
     ref.cast 3   ; string
     local.set 9   ; $field_30
     local.get 4   ; $field_19
@@ -2342,10 +2376,12 @@ fn 26 semver$expand_hyphen (ref,ref) -> ref
     array.new 24 2   ; semver$RangeTerm[]
     return
   end $L2
-  local.field 1 27 0   ; arg 1 semver$PartialVersion.major
+  local.get 1   ; arg 1
+  struct.get 27 0   ; semver$PartialVersion.major
   ref.cast 2   ; i32
   local.set 4   ; $field_19
-  local.field 1 27 1   ; arg 1 semver$PartialVersion.minor
+  local.get 1   ; arg 1
+  struct.get 27 1   ; semver$PartialVersion.minor
   ref.cast 2   ; i32
   local.set 5   ; $field_20
   local.get 4   ; $field_19
@@ -2370,7 +2406,8 @@ fn 27 semver$is_all_digits (string) -> bool
   local.get 0   ; arg 0
   call 3   ; std_core$is_empty_1
   if $L0 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L0
   local.get 0   ; arg 0
   local.set 1   ; self
@@ -2400,7 +2437,8 @@ fn 27 semver$is_all_digits (string) -> bool
         call 68   ; std_char$is_digit
         if $L4 void
         else
-          return.lit bool.const false
+          bool.const false
+          return
         end $L4
         br $L1
       end $L3
@@ -2442,12 +2480,14 @@ fn 27 semver$is_all_digits (string) -> bool
       call 68   ; std_char$is_digit
       if $L8 void
       else
-        return.lit bool.const false
+        bool.const false
+        return
       end $L8
       br $L1
     end $L2
   end $L1
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 28 semver$is_identifier_text (string) -> bool
@@ -2494,7 +2534,8 @@ fn 28 semver$is_identifier_text (string) -> bool
           char.const 45
           i32.ne
           if $L4 void
-            return.lit bool.const false
+            bool.const false
+            return
           end $L4
         end $L3
         br $L0
@@ -2542,13 +2583,15 @@ fn 28 semver$is_identifier_text (string) -> bool
         char.const 45
         i32.ne
         if $L9 void
-          return.lit bool.const false
+          bool.const false
+          return
         end $L9
       end $L8
       br $L0
     end $L1
   end $L0
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 29 semver$is_x_token (string) -> bool
@@ -2567,7 +2610,8 @@ fn 29 semver$is_x_token (string) -> bool
   end $L0
   local.get 1   ; or_res
   if $L1 void
-    return.lit bool.const true
+    bool.const true
+    return
   end $L1
   local.get 0   ; arg 0
   string.const 43   ; "*"
@@ -2583,7 +2627,8 @@ fn 30 semver$expand_xrange (ref) -> ref
   local.get 0   ; arg 0
   call 34   ; semver$partial_to_lower
   local.set 1   ; lo
-  local.field 0 27 0   ; arg 0 semver$PartialVersion.major
+  local.get 0   ; arg 0
+  struct.get 27 0   ; semver$PartialVersion.major
   ref.cast 2   ; i32
   i32.const 0
   i32.lt
@@ -2594,12 +2639,14 @@ fn 30 semver$expand_xrange (ref) -> ref
     array.new 24 1   ; semver$RangeTerm[]
     return
   end $L0
-  local.field 0 27 1   ; arg 0 semver$PartialVersion.minor
+  local.get 0   ; arg 0
+  struct.get 27 1   ; semver$PartialVersion.minor
   ref.cast 2   ; i32
   i32.const 0
   i32.lt
   if $L1 void
-    local.field 0 27 0   ; arg 0 semver$PartialVersion.major
+    local.get 0   ; arg 0
+    struct.get 27 0   ; semver$PartialVersion.major
     ref.cast 2   ; i32
     call 36   ; semver$bump_major
     local.set 2   ; upper
@@ -2608,10 +2655,12 @@ fn 30 semver$expand_xrange (ref) -> ref
     call 35   ; semver$bounded
     return
   end $L1
-  local.field 0 27 0   ; arg 0 semver$PartialVersion.major
+  local.get 0   ; arg 0
+  struct.get 27 0   ; semver$PartialVersion.major
   ref.cast 2   ; i32
   local.set 3   ; $field_15
-  local.field 0 27 1   ; arg 0 semver$PartialVersion.minor
+  local.get 0   ; arg 0
+  struct.get 27 1   ; semver$PartialVersion.minor
   ref.cast 2   ; i32
   local.set 4   ; $field_16
   local.get 3   ; $field_15
@@ -2682,24 +2731,28 @@ fn 33 semver$expand_tilde (ref) -> any
   local maj i32
   local upper any
   local $field_11 i32
-  local.field 0 27 0   ; arg 0 semver$PartialVersion.major
+  local.get 0   ; arg 0
+  struct.get 27 0   ; semver$PartialVersion.major
   ref.cast 2   ; i32
   i32.const 0
   i32.ge
   if $L0 void
-    local.field 0 27 0   ; arg 0 semver$PartialVersion.major
+    local.get 0   ; arg 0
+    struct.get 27 0   ; semver$PartialVersion.major
     ref.cast 2   ; i32
     local.set 1   ; maj
   else
     i32.const 0
     local.set 1   ; maj
   end $L0
-  local.field 0 27 1   ; arg 0 semver$PartialVersion.minor
+  local.get 0   ; arg 0
+  struct.get 27 1   ; semver$PartialVersion.minor
   ref.cast 2   ; i32
   i32.const 0
   i32.ge
   if $L1 void
-    local.field 0 27 1   ; arg 0 semver$PartialVersion.minor
+    local.get 0   ; arg 0
+    struct.get 27 1   ; semver$PartialVersion.minor
     ref.cast 2   ; i32
     local.set 3   ; $field_11
     local.get 1   ; maj
@@ -2728,46 +2781,54 @@ fn 34 semver$partial_to_lower (ref) -> ref
   local if_res i32
   local $field_19 string
   local $field_20 string
-  local.field 0 27 0   ; arg 0 semver$PartialVersion.major
+  local.get 0   ; arg 0
+  struct.get 27 0   ; semver$PartialVersion.major
   ref.cast 2   ; i32
   i32.const 0
   i32.ge
   if $L0 void
-    local.field 0 27 0   ; arg 0 semver$PartialVersion.major
+    local.get 0   ; arg 0
+    struct.get 27 0   ; semver$PartialVersion.major
     ref.cast 2   ; i32
     local.set 1   ; if_res
   else
     i32.const 0
     local.set 1   ; if_res
   end $L0
-  local.field 0 27 1   ; arg 0 semver$PartialVersion.minor
+  local.get 0   ; arg 0
+  struct.get 27 1   ; semver$PartialVersion.minor
   ref.cast 2   ; i32
   i32.const 0
   i32.ge
   if $L1 void
-    local.field 0 27 1   ; arg 0 semver$PartialVersion.minor
+    local.get 0   ; arg 0
+    struct.get 27 1   ; semver$PartialVersion.minor
     ref.cast 2   ; i32
     local.set 2   ; if_res
   else
     i32.const 0
     local.set 2   ; if_res
   end $L1
-  local.field 0 27 2   ; arg 0 semver$PartialVersion.patch
+  local.get 0   ; arg 0
+  struct.get 27 2   ; semver$PartialVersion.patch
   ref.cast 2   ; i32
   i32.const 0
   i32.ge
   if $L2 void
-    local.field 0 27 2   ; arg 0 semver$PartialVersion.patch
+    local.get 0   ; arg 0
+    struct.get 27 2   ; semver$PartialVersion.patch
     ref.cast 2   ; i32
     local.set 3   ; if_res
   else
     i32.const 0
     local.set 3   ; if_res
   end $L2
-  local.field 0 27 3   ; arg 0 semver$PartialVersion.prerelease
+  local.get 0   ; arg 0
+  struct.get 27 3   ; semver$PartialVersion.prerelease
   ref.cast 3   ; string
   local.set 4   ; $field_19
-  local.field 0 27 4   ; arg 0 semver$PartialVersion.build
+  local.get 0   ; arg 0
+  struct.get 27 4   ; semver$PartialVersion.build
   ref.cast 3   ; string
   local.set 5   ; $field_20
   local.get 1   ; if_res
@@ -2814,7 +2875,8 @@ fn 36 semver$bump_major (i32) -> any
   i32.const 2147483647
   i32.eq
   if $L0 void
-    return.lit null.const
+    null.const
+    return
   end $L0
   local.get 0   ; arg 0
   i32.const 1
@@ -2831,7 +2893,8 @@ fn 37 semver$bump_minor (i32,i32) -> any
   i32.const 2147483647
   i32.eq
   if $L0 void
-    return.lit null.const
+    null.const
+    return
   end $L0
   local.get 1   ; arg 1
   i32.const 1
@@ -2848,36 +2911,42 @@ fn 38 semver$caret_upper (ref) -> any
   local maj i32
   local min i32
   local pat i32
-  local.field 0 27 0   ; arg 0 semver$PartialVersion.major
+  local.get 0   ; arg 0
+  struct.get 27 0   ; semver$PartialVersion.major
   ref.cast 2   ; i32
   i32.const 0
   i32.ge
   if $L0 void
-    local.field 0 27 0   ; arg 0 semver$PartialVersion.major
+    local.get 0   ; arg 0
+    struct.get 27 0   ; semver$PartialVersion.major
     ref.cast 2   ; i32
     local.set 1   ; maj
   else
     i32.const 0
     local.set 1   ; maj
   end $L0
-  local.field 0 27 1   ; arg 0 semver$PartialVersion.minor
+  local.get 0   ; arg 0
+  struct.get 27 1   ; semver$PartialVersion.minor
   ref.cast 2   ; i32
   i32.const 0
   i32.ge
   if $L1 void
-    local.field 0 27 1   ; arg 0 semver$PartialVersion.minor
+    local.get 0   ; arg 0
+    struct.get 27 1   ; semver$PartialVersion.minor
     ref.cast 2   ; i32
     local.set 2   ; min
   else
     i32.const 0
     local.set 2   ; min
   end $L1
-  local.field 0 27 2   ; arg 0 semver$PartialVersion.patch
+  local.get 0   ; arg 0
+  struct.get 27 2   ; semver$PartialVersion.patch
   ref.cast 2   ; i32
   i32.const 0
   i32.ge
   if $L2 void
-    local.field 0 27 2   ; arg 0 semver$PartialVersion.patch
+    local.get 0   ; arg 0
+    struct.get 27 2   ; semver$PartialVersion.patch
     ref.cast 2   ; i32
     local.set 3   ; pat
   else
@@ -2923,7 +2992,8 @@ fn 40 semver$bump_patch (i32) -> any
   i32.const 2147483647
   i32.eq
   if $L0 void
-    return.lit null.const
+    null.const
+    return
   end $L0
   local.get 0   ; arg 0
   i32.const 1
@@ -2950,7 +3020,8 @@ fn 41 semver$Version$std_core$Display$to_string (ref) -> string
   local.set 2   ; __buf_0
   i64.const 0
   local.set 3   ; __off_1
-  local.field 0 4 0   ; arg 0 semver$Version.major
+  local.get 0   ; arg 0
+  struct.get 4 0   ; semver$Version.major
   ref.cast 2   ; i32
   i32.to_i64
   local.set 4   ; $cast_10
@@ -2964,7 +3035,8 @@ fn 41 semver$Version$std_core$Display$to_string (ref) -> string
   string.const 12   ; "."
   call 9   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.field 0 4 1   ; arg 0 semver$Version.minor
+  local.get 0   ; arg 0
+  struct.get 4 1   ; semver$Version.minor
   ref.cast 2   ; i32
   i32.to_i64
   local.set 4   ; $cast_10
@@ -2978,7 +3050,8 @@ fn 41 semver$Version$std_core$Display$to_string (ref) -> string
   string.const 12   ; "."
   call 9   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.field 0 4 2   ; arg 0 semver$Version.patch
+  local.get 0   ; arg 0
+  struct.get 4 2   ; semver$Version.patch
   ref.cast 2   ; i32
   i32.to_i64
   local.set 4   ; $cast_10
@@ -2994,7 +3067,8 @@ fn 41 semver$Version$std_core$Display$to_string (ref) -> string
   local.get 1   ; sb
   local.get 5   ; $call_22
   call 73   ; std_string__builder$append
-  local.field 0 4 3   ; arg 0 semver$Version.prerelease
+  local.get 0   ; arg 0
+  struct.get 4 3   ; semver$Version.prerelease
   ref.cast 3   ; string
   call 3   ; std_core$is_empty_1
   if $L0 void
@@ -3002,14 +3076,16 @@ fn 41 semver$Version$std_core$Display$to_string (ref) -> string
     local.get 1   ; sb
     string.const 16   ; "-"
     call 73   ; std_string__builder$append
-    local.field 0 4 3   ; arg 0 semver$Version.prerelease
+    local.get 0   ; arg 0
+    struct.get 4 3   ; semver$Version.prerelease
     ref.cast 3   ; string
     local.set 5   ; $call_22
     local.get 1   ; sb
     local.get 5   ; $call_22
     call 73   ; std_string__builder$append
   end $L0
-  local.field 0 4 4   ; arg 0 semver$Version.build
+  local.get 0   ; arg 0
+  struct.get 4 4   ; semver$Version.build
   ref.cast 3   ; string
   call 3   ; std_core$is_empty_1
   if $L1 void
@@ -3020,7 +3096,8 @@ fn 41 semver$Version$std_core$Display$to_string (ref) -> string
   local.get 1   ; sb
   string.const 11   ; "+"
   call 73   ; std_string__builder$append
-  local.field 0 4 4   ; arg 0 semver$Version.build
+  local.get 0   ; arg 0
+  struct.get 4 4   ; semver$Version.build
   ref.cast 3   ; string
   local.set 5   ; $call_22
   local.get 1   ; sb
@@ -3042,7 +3119,8 @@ fn 43 semver$VersionRange$std_core$Contains$contains (ref,ref) -> bool
   local __for_arr_0 ref
   local __for_len_1 i64
   local __for_i_2 i64
-  local.field 0 15 0   ; arg 0 semver$VersionRange.clauses
+  local.get 0   ; arg 0
+  struct.get 15 0   ; semver$VersionRange.clauses
   local.tee 2   ; __for_arr_0
   array.len
   local.set 3   ; __for_len_1
@@ -3059,7 +3137,8 @@ fn 43 semver$VersionRange$std_core$Contains$contains (ref,ref) -> bool
       local.get 1   ; arg 1
       call 45   ; semver$clause_contains
       if $L2 void
-        return.lit bool.const true
+        bool.const true
+        return
       end $L2
       local.get 4   ; __for_i_2
       i64.const 1
@@ -3068,7 +3147,8 @@ fn 43 semver$VersionRange$std_core$Contains$contains (ref,ref) -> bool
       br $L0
     end $L1
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 44 semver$compare_versions (ref,ref) -> i32
@@ -3078,83 +3158,103 @@ fn 44 semver$compare_versions (ref,ref) -> i32
   local b_empty bool
   local $field_35 string
   local $field_36 string
-  local.field 0 4 0   ; arg 0 semver$Version.major
+  local.get 0   ; arg 0
+  struct.get 4 0   ; semver$Version.major
   ref.cast 2   ; i32
   local.set 2   ; $field_2
-  local.field 1 4 0   ; arg 1 semver$Version.major
+  local.get 1   ; arg 1
+  struct.get 4 0   ; semver$Version.major
   ref.cast 2   ; i32
   local.set 3   ; $field_3
   local.get 2   ; $field_2
   local.get 3   ; $field_3
   i32.lt
   if $L0 void
-    return.lit i32.const -1
+    i32.const -1
+    return
   end $L0
-  local.field 0 4 0   ; arg 0 semver$Version.major
+  local.get 0   ; arg 0
+  struct.get 4 0   ; semver$Version.major
   ref.cast 2   ; i32
   local.set 2   ; $field_2
-  local.field 1 4 0   ; arg 1 semver$Version.major
+  local.get 1   ; arg 1
+  struct.get 4 0   ; semver$Version.major
   ref.cast 2   ; i32
   local.set 3   ; $field_3
   local.get 2   ; $field_2
   local.get 3   ; $field_3
   i32.gt
   if $L1 void
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L1
-  local.field 0 4 1   ; arg 0 semver$Version.minor
+  local.get 0   ; arg 0
+  struct.get 4 1   ; semver$Version.minor
   ref.cast 2   ; i32
   local.set 2   ; $field_2
-  local.field 1 4 1   ; arg 1 semver$Version.minor
+  local.get 1   ; arg 1
+  struct.get 4 1   ; semver$Version.minor
   ref.cast 2   ; i32
   local.set 3   ; $field_3
   local.get 2   ; $field_2
   local.get 3   ; $field_3
   i32.lt
   if $L2 void
-    return.lit i32.const -1
+    i32.const -1
+    return
   end $L2
-  local.field 0 4 1   ; arg 0 semver$Version.minor
+  local.get 0   ; arg 0
+  struct.get 4 1   ; semver$Version.minor
   ref.cast 2   ; i32
   local.set 2   ; $field_2
-  local.field 1 4 1   ; arg 1 semver$Version.minor
+  local.get 1   ; arg 1
+  struct.get 4 1   ; semver$Version.minor
   ref.cast 2   ; i32
   local.set 3   ; $field_3
   local.get 2   ; $field_2
   local.get 3   ; $field_3
   i32.gt
   if $L3 void
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L3
-  local.field 0 4 2   ; arg 0 semver$Version.patch
+  local.get 0   ; arg 0
+  struct.get 4 2   ; semver$Version.patch
   ref.cast 2   ; i32
   local.set 2   ; $field_2
-  local.field 1 4 2   ; arg 1 semver$Version.patch
+  local.get 1   ; arg 1
+  struct.get 4 2   ; semver$Version.patch
   ref.cast 2   ; i32
   local.set 3   ; $field_3
   local.get 2   ; $field_2
   local.get 3   ; $field_3
   i32.lt
   if $L4 void
-    return.lit i32.const -1
+    i32.const -1
+    return
   end $L4
-  local.field 0 4 2   ; arg 0 semver$Version.patch
+  local.get 0   ; arg 0
+  struct.get 4 2   ; semver$Version.patch
   ref.cast 2   ; i32
   local.set 2   ; $field_2
-  local.field 1 4 2   ; arg 1 semver$Version.patch
+  local.get 1   ; arg 1
+  struct.get 4 2   ; semver$Version.patch
   ref.cast 2   ; i32
   local.set 3   ; $field_3
   local.get 2   ; $field_2
   local.get 3   ; $field_3
   i32.gt
   if $L5 void
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L5
-  local.field 0 4 3   ; arg 0 semver$Version.prerelease
+  local.get 0   ; arg 0
+  struct.get 4 3   ; semver$Version.prerelease
   ref.cast 3   ; string
   call 3   ; std_core$is_empty_1
   local.set 4   ; a_empty
-  local.field 1 4 3   ; arg 1 semver$Version.prerelease
+  local.get 1   ; arg 1
+  struct.get 4 3   ; semver$Version.prerelease
   ref.cast 3   ; string
   call 3   ; std_core$is_empty_1
   local.set 5   ; b_empty
@@ -3162,20 +3262,24 @@ fn 44 semver$compare_versions (ref,ref) -> i32
   if $L6 void
     local.get 5   ; b_empty
     if $L7 void
-      return.lit i32.const 0
+      i32.const 0
+      return
     end $L7
   end $L6
   local.get 4   ; a_empty
   if $L8 void
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L8
   local.get 5   ; b_empty
   if $L9 void
   else
-    local.field 0 4 3   ; arg 0 semver$Version.prerelease
+    local.get 0   ; arg 0
+    struct.get 4 3   ; semver$Version.prerelease
     ref.cast 3   ; string
     local.set 6   ; $field_35
-    local.field 1 4 3   ; arg 1 semver$Version.prerelease
+    local.get 1   ; arg 1
+    struct.get 4 3   ; semver$Version.prerelease
     ref.cast 3   ; string
     local.set 7   ; $field_36
     local.get 6   ; $field_35
@@ -3183,7 +3287,8 @@ fn 44 semver$compare_versions (ref,ref) -> i32
     call 46   ; semver$compare_prerelease
     return
   end $L9
-  return.lit i32.const -1
+  i32.const -1
+  return
 end
 
 fn 45 semver$clause_contains (ref,ref) -> bool
@@ -3198,14 +3303,16 @@ fn 45 semver$clause_contains (ref,ref) -> bool
   local $field_21 i32
   local $field_23 i32
   local $field_24 i32
-  local.field 1 4 3   ; arg 1 semver$Version.prerelease
+  local.get 1   ; arg 1
+  struct.get 4 3   ; semver$Version.prerelease
   ref.cast 3   ; string
   call 3   ; std_core$is_empty_1
   if $L0 void
   else
     bool.const false
     local.set 2   ; ok
-    local.field 0 19 0   ; arg 0 semver$RangeClause.terms
+    local.get 0   ; arg 0
+    struct.get 19 0   ; semver$RangeClause.terms
     local.tee 3   ; __for_arr_0
     array.len
     local.set 4   ; __for_len_1
@@ -3221,38 +3328,44 @@ fn 45 semver$clause_contains (ref,ref) -> bool
           local.get 5   ; __for_i_2
           array.get 24   ; semver$RangeTerm[]
           struct.get 25 1   ; semver$RangeTerm.version
-          local.set 6   ; tv
-          local.field 6 4 0   ; tv semver$Version.major
+          local.tee 6   ; tv
+          struct.get 4 0   ; semver$Version.major
           ref.cast 2   ; i32
           local.set 7   ; $field_17
-          local.field 1 4 0   ; arg 1 semver$Version.major
+          local.get 1   ; arg 1
+          struct.get 4 0   ; semver$Version.major
           ref.cast 2   ; i32
           local.set 8   ; $field_18
           local.get 7   ; $field_17
           local.get 8   ; $field_18
           i32.eq
           if $L4 void
-            local.field 6 4 1   ; tv semver$Version.minor
+            local.get 6   ; tv
+            struct.get 4 1   ; semver$Version.minor
             ref.cast 2   ; i32
             local.set 9   ; $field_20
-            local.field 1 4 1   ; arg 1 semver$Version.minor
+            local.get 1   ; arg 1
+            struct.get 4 1   ; semver$Version.minor
             ref.cast 2   ; i32
             local.set 10   ; $field_21
             local.get 9   ; $field_20
             local.get 10   ; $field_21
             i32.eq
             if $L5 void
-              local.field 6 4 2   ; tv semver$Version.patch
+              local.get 6   ; tv
+              struct.get 4 2   ; semver$Version.patch
               ref.cast 2   ; i32
               local.set 11   ; $field_23
-              local.field 1 4 2   ; arg 1 semver$Version.patch
+              local.get 1   ; arg 1
+              struct.get 4 2   ; semver$Version.patch
               ref.cast 2   ; i32
               local.set 12   ; $field_24
               local.get 11   ; $field_23
               local.get 12   ; $field_24
               i32.eq
               if $L6 void
-                local.field 6 4 3   ; tv semver$Version.prerelease
+                local.get 6   ; tv
+                struct.get 4 3   ; semver$Version.prerelease
                 ref.cast 3   ; string
                 call 3   ; std_core$is_empty_1
                 if $L7 void
@@ -3275,10 +3388,12 @@ fn 45 semver$clause_contains (ref,ref) -> bool
     local.get 2   ; ok
     if $L8 void
     else
-      return.lit bool.const false
+      bool.const false
+      return
     end $L8
   end $L0
-  local.field 0 19 0   ; arg 0 semver$RangeClause.terms
+  local.get 0   ; arg 0
+  struct.get 19 0   ; semver$RangeClause.terms
   local.tee 3   ; __for_arr_0
   array.len
   local.set 4   ; __for_len_1
@@ -3296,7 +3411,8 @@ fn 45 semver$clause_contains (ref,ref) -> bool
       call 47   ; semver$term_satisfies
       if $L11 void
       else
-        return.lit bool.const false
+        bool.const false
+        return
       end $L11
       local.get 5   ; __for_i_2
       i64.const 1
@@ -3305,7 +3421,8 @@ fn 45 semver$clause_contains (ref,ref) -> bool
       br $L9
     end $L10
   end $L9
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 46 semver$compare_prerelease (string,string) -> i32
@@ -3380,29 +3497,34 @@ fn 46 semver$compare_prerelease (string,string) -> i32
   local.get 5   ; nb
   i64.lt
   if $L4 void
-    return.lit i32.const -1
+    i32.const -1
+    return
   end $L4
   local.get 4   ; na
   local.get 5   ; nb
   i64.gt
   if $L5 void
   else
-    return.lit i32.const 0
+    i32.const 0
+    return
   end $L5
-  return.lit i32.const 1
+  i32.const 1
+  return
 end
 
 fn 47 semver$term_satisfies (ref,ref) -> bool
   local $field_2 ref
   local cmp i32
   local __scrut_0 u8
-  local.field 0 25 1   ; arg 0 semver$RangeTerm.version
+  local.get 0   ; arg 0
+  struct.get 25 1   ; semver$RangeTerm.version
   local.set 2   ; $field_2
   local.get 1   ; arg 1
   local.get 2   ; $field_2
   call 44   ; semver$compare_versions
   local.set 3   ; cmp
-  local.field 0 25 0   ; arg 0 semver$RangeTerm.op
+  local.get 0   ; arg 0
+  struct.get 25 0   ; semver$RangeTerm.op
   local.tee 4   ; __scrut_0
   i32.const 0
   i32.eq
@@ -3474,7 +3596,8 @@ fn 48 semver$compare_id (string,string) -> i32
     local.get 3   ; b_num
     if $L1 void
     else
-      return.lit i32.const -1
+      i32.const -1
+      return
     end $L1
   end $L0
   local.get 3   ; b_num
@@ -3482,7 +3605,8 @@ fn 48 semver$compare_id (string,string) -> i32
     local.get 2   ; a_num
     if $L3 void
     else
-      return.lit i32.const 1
+      i32.const 1
+      return
     end $L3
   end $L2
   local.get 2   ; a_num
@@ -3513,7 +3637,8 @@ fn 48 semver$compare_id (string,string) -> i32
           local.get 9   ; $cast_17
           i32.lt
           if $L8 void
-            return.lit i32.const -1
+            i32.const -1
+            return
           end $L8
           local.get 5   ; va
           ref.cast 2   ; i32
@@ -3526,9 +3651,11 @@ fn 48 semver$compare_id (string,string) -> i32
           i32.gt
           if $L9 void
           else
-            return.lit i32.const 0
+            i32.const 0
+            return
           end $L9
-          return.lit i32.const 1
+          i32.const 1
+          return
         end $L7
         local.get 6   ; __scrut_1
         type_check 13   ; std_string$ParseError
@@ -3554,7 +3681,8 @@ fn 48 semver$compare_id (string,string) -> i32
       local.get 11   ; nb
       i64.lt
       if $L12 void
-        return.lit i32.const -1
+        i32.const -1
+        return
       end $L12
       local.get 10   ; na
       local.get 11   ; nb
@@ -3566,7 +3694,8 @@ fn 48 semver$compare_id (string,string) -> i32
         string.compare
         return
       end $L13
-      return.lit i32.const 1
+      i32.const 1
+      return
     end $L5
     local.get 0   ; arg 0
     local.get 1   ; arg 1
@@ -3805,7 +3934,8 @@ fn 52 std_string$matches_at (string,i64,string) -> bool
   local.get 4   ; $call_5
   i64.gt
   if $L0 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L0
   local.get 0   ; arg 0
   string.byte_len
@@ -3816,7 +3946,8 @@ fn 52 std_string$matches_at (string,i64,string) -> bool
   local.get 4   ; $call_5
   i64.gt
   if $L1 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L1
   i64.const 0
   local.set 4   ; $call_5
@@ -3841,7 +3972,8 @@ fn 52 std_string$matches_at (string,i64,string) -> bool
       local.get 7   ; $call_16
       i32.ne
       if $L4 void
-        return.lit bool.const false
+        bool.const false
+        return
       end $L4
       local.get 4   ; $call_5
       i64.const 1
@@ -3850,7 +3982,8 @@ fn 52 std_string$matches_at (string,i64,string) -> bool
       br $L2
     end $L3
   end $L2
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 53 std_string$split_where (string,ref) -> ref
@@ -4029,7 +4162,8 @@ fn 54 std_string$last_byte_offset (string,string) -> any
   local.get 2   ; n
   i64.gt
   if $L1 void
-    return.lit null.const
+    null.const
+    return
   end $L1
   local.get 1   ; arg 1
   i64.const 0
@@ -4067,7 +4201,8 @@ fn 54 std_string$last_byte_offset (string,string) -> any
       br $L2
     end $L3
   end $L2
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 55 std_string$cut_at (string,any,string) -> any
@@ -4110,7 +4245,8 @@ fn 55 std_string$cut_at (string,any,string) -> any
     struct.new 33   ; __Tuple_string_string_66940ed4
     return
   end $L0
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 56 std_string$index_of (string,char,i64) -> any
@@ -4151,7 +4287,8 @@ fn 56 std_string$index_of (string,char,i64) -> any
       br $L0
     end $L1
   end $L0
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 57 std_string$parse_int (string) -> any
@@ -4325,7 +4462,8 @@ fn 60 std_string$trim_prefix (string,string) -> string
 end
 
 fn 61 std_string$ParseError$std_core$Error$message (ref) -> string
-  local.field 0 13 0   ; arg 0 std_string$ParseError.msg
+  local.get 0   ; arg 0
+  struct.get 13 0   ; std_string$ParseError.msg
   ref.cast 3   ; string
   return
 end
@@ -4393,7 +4531,8 @@ fn 62 std_console$write (u8,string) -> void
 end
 
 fn 63 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 64 std_console$write_bytes (u8,ref,i64) -> i32
@@ -4485,7 +4624,8 @@ fn 67 std_char$is_white_char (char) -> bool
   end $L1
   local.get 1   ; or_res
   if $L2 void
-    return.lit bool.const true
+    bool.const true
+    return
   end $L2
   local.get 0   ; arg 0
   char.const 13
@@ -4503,14 +4643,16 @@ fn 68 std_char$is_digit (char) -> bool
     i32.le
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 69 std_char$is_alphanumeric (char) -> bool
   local.get 0   ; arg 0
   call 70   ; std_char$is_alpha
   if $L0 void
-    return.lit bool.const true
+    bool.const true
+    return
   end $L0
   local.get 0   ; arg 0
   call 68   ; std_char$is_digit
@@ -4533,7 +4675,8 @@ fn 70 std_char$is_alpha (char) -> bool
   end $L0
   local.get 1   ; and_res
   if $L1 void
-    return.lit bool.const true
+    bool.const true
+    return
   end $L1
   char.const 65
   local.get 0   ; arg 0
@@ -4554,7 +4697,8 @@ end
 fn 71 std_string__builder$append_char (ref,char) -> void
   local $field_2 ref
   local $call_4 string
-  local.field 0 35 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 35 0   ; std_string__builder$StringBuilder.parts
   local.set 2   ; $field_2
   local.get 1   ; arg 1
   call 7   ; std_core$utf8_encode
@@ -4575,19 +4719,22 @@ fn 72 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
   local __for_i_2 i64
   local p string
   local $call_27 i64
-  local.field 0 35 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 35 0   ; std_string__builder$StringBuilder.parts
   array.len
   local.tee 1   ; n
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit string.const 8   ; ""
+    string.const 8   ; ""
+    return
   end $L0
   local.get 1   ; n
   i64.const 1
   i64.eq
   if $L1 void
-    local.field 0 35 0   ; arg 0 std_string__builder$StringBuilder.parts
+    local.get 0   ; arg 0
+    struct.get 35 0   ; std_string__builder$StringBuilder.parts
     i32.const 0
     array.get 31   ; string[]
     ref.cast 3   ; string
@@ -4600,7 +4747,8 @@ fn 72 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; off
-  local.field 0 35 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 35 0   ; std_string__builder$StringBuilder.parts
   local.tee 4   ; __for_arr_0
   array.len
   local.set 5   ; __for_len_1
@@ -4641,7 +4789,8 @@ fn 72 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
 end
 
 fn 73 std_string__builder$append (ref,string) -> void
-  local.field 0 35 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 35 0   ; std_string__builder$StringBuilder.parts
   local.get 1   ; arg 1
   array.push 3   ; string
   return
@@ -4655,7 +4804,8 @@ fn 74 std_string__builder$byte_len (ref) -> i64
   local $call_12 i64
   i64.const 0
   local.set 1   ; total
-  local.field 0 35 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 35 0   ; std_string__builder$StringBuilder.parts
   local.tee 2   ; __for_arr_0
   array.len
   local.set 3   ; __for_len_1
@@ -4713,7 +4863,8 @@ fn 75 std_ascii$is_white_byte (u8) -> bool
   end $L1
   local.get 1   ; or_res
   if $L2 void
-    return.lit bool.const true
+    bool.const true
+    return
   end $L2
   local.get 0   ; arg 0
   i32.const 13

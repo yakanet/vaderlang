@@ -37,10 +37,12 @@ export main 1
 fn 0 snippet$Point$std_core$Equals$equals (ref,ref) -> bool
   local $field_2 i32
   local $field_3 i32
-  local.field 0 2 0   ; arg 0 snippet$Point.x
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Point.x
   ref.cast 4   ; i32
   local.set 2   ; $field_2
-  local.field 1 2 0   ; arg 1 snippet$Point.x
+  local.get 1   ; arg 1
+  struct.get 2 0   ; snippet$Point.x
   ref.cast 4   ; i32
   local.set 3   ; $field_3
   local.get 2   ; $field_2
@@ -337,7 +339,8 @@ fn 1 snippet$main () -> i32
   local.get 3   ; __off_1
   call 3   ; std_core$finish_buffer
   call 17   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 concat_2 (string,string) -> string
@@ -429,7 +432,8 @@ fn 6 std_core$$array$Contains$contains__i32 (ref,i32) -> bool
       local.get 1   ; arg 1
       i32.eq
       if $L2 void
-        return.lit bool.const true
+        bool.const true
+        return
       end $L2
       local.get 4   ; __for_i_2
       i64.const 1
@@ -438,7 +442,8 @@ fn 6 std_core$$array$Contains$contains__i32 (ref,i32) -> bool
       br $L0
     end $L1
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 7 std_core$content_equals__f64 (ref,ref) -> bool
@@ -456,7 +461,8 @@ fn 7 std_core$content_equals__f64 (ref,ref) -> bool
   local.get 3   ; $len_3
   i64.ne
   if $L0 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L0
   i64.const 0
   local.set 2   ; $len_2
@@ -480,7 +486,8 @@ fn 7 std_core$content_equals__f64 (ref,ref) -> bool
       local.get 5   ; $idx_12
       f64.ne
       if $L3 void
-        return.lit bool.const false
+        bool.const false
+        return
       end $L3
       local.get 2   ; $len_2
       i64.const 1
@@ -489,7 +496,8 @@ fn 7 std_core$content_equals__f64 (ref,ref) -> bool
       br $L1
     end $L2
   end $L1
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 8 std_core$content_equals__i32 (ref,ref) -> bool
@@ -507,7 +515,8 @@ fn 8 std_core$content_equals__i32 (ref,ref) -> bool
   local.get 3   ; $len_3
   i64.ne
   if $L0 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L0
   i64.const 0
   local.set 2   ; $len_2
@@ -531,7 +540,8 @@ fn 8 std_core$content_equals__i32 (ref,ref) -> bool
       local.get 5   ; $idx_12
       i32.ne
       if $L3 void
-        return.lit bool.const false
+        bool.const false
+        return
       end $L3
       local.get 2   ; $len_2
       i64.const 1
@@ -540,7 +550,8 @@ fn 8 std_core$content_equals__i32 (ref,ref) -> bool
       br $L1
     end $L2
   end $L1
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 9 std_core$content_equals__snippet_Point (ref,ref) -> bool
@@ -558,7 +569,8 @@ fn 9 std_core$content_equals__snippet_Point (ref,ref) -> bool
   local.get 3   ; $len_3
   i64.ne
   if $L0 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L0
   i64.const 0
   local.set 2   ; $len_2
@@ -583,7 +595,8 @@ fn 9 std_core$content_equals__snippet_Point (ref,ref) -> bool
       call 0   ; snippet$Point$std_core$Equals$equals
       if $L3 void
       else
-        return.lit bool.const false
+        bool.const false
+        return
       end $L3
       local.get 2   ; $len_2
       i64.const 1
@@ -592,7 +605,8 @@ fn 9 std_core$content_equals__snippet_Point (ref,ref) -> bool
       br $L1
     end $L2
   end $L1
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 10 std_core$is_permutation_of__i32 (ref,ref) -> bool
@@ -613,7 +627,8 @@ fn 10 std_core$is_permutation_of__i32 (ref,ref) -> bool
   local.get 3   ; $len_3
   i64.ne
   if $L0 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L0
   bool.const false
   array.new 12 1   ; bool[]
@@ -647,7 +662,8 @@ fn 10 std_core$is_permutation_of__i32 (ref,ref) -> bool
       local.tee 8   ; __fallback_3
       type_check 0   ; null
       if $L3 void
-        return.lit bool.const false
+        bool.const false
+        return
       end $L3
       local.get 8   ; __fallback_3
       ref.cast 7   ; i64
@@ -663,7 +679,8 @@ fn 10 std_core$is_permutation_of__i32 (ref,ref) -> bool
       br $L1
     end $L2
   end $L1
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 11 std_core$first_unmatched__i32 (ref,ref,i32) -> any
@@ -703,7 +720,8 @@ fn 11 std_core$first_unmatched__i32 (ref,ref,i32) -> any
       br $L0
     end $L1
   end $L0
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 12 std_core$contains_all__i32 (ref,ref) -> bool
@@ -731,7 +749,8 @@ fn 12 std_core$contains_all__i32 (ref,ref) -> bool
       call 6   ; std_core$$array$Contains$contains__i32
       if $L2 void
       else
-        return.lit bool.const false
+        bool.const false
+        return
       end $L2
       local.get 4   ; __for_i_2
       i64.const 1
@@ -740,7 +759,8 @@ fn 12 std_core$contains_all__i32 (ref,ref) -> bool
       br $L0
     end $L1
   end $L0
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 13 std_core$is_disjoint__i32 (ref,ref) -> bool
@@ -767,7 +787,8 @@ fn 13 std_core$is_disjoint__i32 (ref,ref) -> bool
       local.get 5   ; item
       call 6   ; std_core$$array$Contains$contains__i32
       if $L2 void
-        return.lit bool.const false
+        bool.const false
+        return
       end $L2
       local.get 4   ; __for_i_2
       i64.const 1
@@ -776,7 +797,8 @@ fn 13 std_core$is_disjoint__i32 (ref,ref) -> bool
       br $L0
     end $L1
   end $L0
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 14 std_console$write (u8,string) -> void
@@ -842,7 +864,8 @@ fn 14 std_console$write (u8,string) -> void
 end
 
 fn 15 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 16 std_console$write_bytes (u8,ref,i64) -> i32

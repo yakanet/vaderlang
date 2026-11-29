@@ -643,7 +643,8 @@ fn 0 snippet$main () -> i32
   string.const 25   ; "]"
   call 2   ; concat_3
   call 19   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 concat_2 (string,string) -> string
@@ -1343,7 +1344,8 @@ fn 12 std_core$string$Index$at$1 (string,ref) -> string
   string.is_ascii
   if $L0 void
   else
-    local.field 1 10 0   ; arg 1 std_core$Range__i64.start
+    local.get 1   ; arg 1
+    struct.get 10 0   ; std_core$Range__i64.start
     ref.cast 5   ; i64
     local.set 2   ; $field_3
     local.get 0   ; arg 0
@@ -1365,10 +1367,12 @@ fn 12 std_core$string$Index$at$1 (string,ref) -> string
     string.byte_slice
     return
   end $L0
-  local.field 1 10 0   ; arg 1 std_core$Range__i64.start
+  local.get 1   ; arg 1
+  struct.get 10 0   ; std_core$Range__i64.start
   ref.cast 5   ; i64
   local.set 2   ; $field_3
-  local.field 1 10 0   ; arg 1 std_core$Range__i64.start
+  local.get 1   ; arg 1
+  struct.get 10 0   ; std_core$Range__i64.start
   ref.cast 5   ; i64
   local.set 3   ; $field_4
   local.get 1   ; arg 1
@@ -1557,10 +1561,12 @@ end
 fn 14 std_core$codepoint_count (ref) -> i64
   local end i64
   local $field_6 i64
-  local.field 0 10 1   ; arg 0 std_core$Range__i64.end
+  local.get 0   ; arg 0
+  struct.get 10 1   ; std_core$Range__i64.end
   ref.cast 5   ; i64
   local.set 1   ; end
-  local.field 0 10 2   ; arg 0 std_core$Range__i64.inclusive
+  local.get 0   ; arg 0
+  struct.get 10 2   ; std_core$Range__i64.inclusive
   ref.cast 9   ; bool
   if $L0 void
     local.get 1   ; end
@@ -1568,7 +1574,8 @@ fn 14 std_core$codepoint_count (ref) -> i64
     i64.checked_add
     local.set 1   ; end
   end $L0
-  local.field 0 10 0   ; arg 0 std_core$Range__i64.start
+  local.get 0   ; arg 0
+  struct.get 10 0   ; std_core$Range__i64.start
   ref.cast 5   ; i64
   local.set 2   ; $field_6
   local.get 1   ; end
@@ -1576,7 +1583,8 @@ fn 14 std_core$codepoint_count (ref) -> i64
   i64.lt
   if $L1 void
   else
-    local.field 0 10 0   ; arg 0 std_core$Range__i64.start
+    local.get 0   ; arg 0
+    struct.get 10 0   ; std_core$Range__i64.start
     ref.cast 5   ; i64
     local.set 2   ; $field_6
     local.get 1   ; end
@@ -1584,7 +1592,8 @@ fn 14 std_core$codepoint_count (ref) -> i64
     i64.checked_sub
     return
   end $L1
-  return.lit i64.const 0
+  i64.const 0
+  return
 end
 
 fn 15 std_core$codepoint_offset (string,i64,i64) -> i64
@@ -1714,7 +1723,8 @@ fn 16 std_console$write (u8,string) -> void
 end
 
 fn 17 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 18 std_console$write_bytes (u8,ref,i64) -> i32
@@ -1783,22 +1793,26 @@ fn 21 std_string$codepoint_byte_len (char) -> i64
   i32.const 128
   u32.lt
   if $L0 void
-    return.lit i64.const 1
+    i64.const 1
+    return
   end $L0
   local.get 1   ; cp
   i32.const 2048
   u32.lt
   if $L1 void
-    return.lit i64.const 2
+    i64.const 2
+    return
   end $L1
   local.get 1   ; cp
   i32.const 65536
   u32.lt
   if $L2 void
   else
-    return.lit i64.const 4
+    i64.const 4
+    return
   end $L2
-  return.lit i64.const 3
+  i64.const 3
+  return
 end
 
 fn 22 std_string$StringChars$std_core$Iterator$next (ref) -> any
@@ -1808,10 +1822,12 @@ fn 22 std_string$StringChars$std_core$Iterator$next (ref) -> any
   local code u32
   local or_res bool
   local $call_elem_35 i64
-  local.field 0 13 1   ; arg 0 std_string$StringChars.cursor
+  local.get 0   ; arg 0
+  struct.get 13 1   ; std_string$StringChars.cursor
   ref.cast 5   ; i64
   local.set 1   ; i
-  local.field 0 13 0   ; arg 0 std_string$StringChars.s
+  local.get 0   ; arg 0
+  struct.get 13 0   ; std_string$StringChars.s
   ref.cast 3   ; string
   string.byte_len
   local.set 2   ; $call_4
@@ -1824,7 +1840,8 @@ fn 22 std_string$StringChars$std_core$Iterator$next (ref) -> any
     array.get 15 safe   ; std_core$Stop[]
     return
   end $L0
-  local.field 0 13 0   ; arg 0 std_string$StringChars.s
+  local.get 0   ; arg 0
+  struct.get 13 0   ; std_string$StringChars.s
   ref.cast 3   ; string
   local.get 1   ; i
   string.byte_at
@@ -1844,7 +1861,8 @@ fn 22 std_string$StringChars$std_core$Iterator$next (ref) -> any
     retag 6   ; char
     return
   end $L1
-  local.field 0 13 0   ; arg 0 std_string$StringChars.s
+  local.get 0   ; arg 0
+  struct.get 13 0   ; std_string$StringChars.s
   ref.cast 3   ; string
   local.get 3   ; b
   local.get 1   ; i

@@ -42,7 +42,8 @@ fn 0 snippet$describe (ref) -> string
   local __buf_1 ref
   local $cast_14 i64
   local $field_23 bool
-  local.field 0 2 3   ; arg 0 snippet$Report.title
+  local.get 0   ; arg 0
+  struct.get 2 3   ; snippet$Report.title
   ref.cast 3   ; string
   local.tee 1   ; __p_0
   string.byte_len
@@ -64,7 +65,8 @@ fn 0 snippet$describe (ref) -> string
   string.const 0   ; ": "
   call 5   ; std_core$write_string_at
   local.set 2   ; $call_4
-  local.field 0 2 0   ; arg 0 snippet$Report.width
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Report.width
   ref.cast 4   ; i32
   i32.to_i64
   local.set 4   ; $cast_14
@@ -78,7 +80,8 @@ fn 0 snippet$describe (ref) -> string
   string.const 1   ; " "
   call 5   ; std_core$write_string_at
   local.set 2   ; $call_4
-  local.field 0 2 1   ; arg 0 snippet$Report.indent
+  local.get 0   ; arg 0
+  struct.get 2 1   ; snippet$Report.indent
   ref.cast 4   ; i32
   i32.to_i64
   local.set 4   ; $cast_14
@@ -92,7 +95,8 @@ fn 0 snippet$describe (ref) -> string
   string.const 1   ; " "
   call 5   ; std_core$write_string_at
   local.set 2   ; $call_4
-  local.field 0 2 2   ; arg 0 snippet$Report.wrap
+  local.get 0   ; arg 0
+  struct.get 2 2   ; snippet$Report.wrap
   ref.cast 8   ; bool
   local.set 5   ; $field_23
   local.get 3   ; __buf_1
@@ -126,11 +130,12 @@ fn 1 snippet$main () -> i32
   struct.new_stack 7   ; snippet$Options
   local.set 1   ; options
   local.get 0   ; layout
-  local.set 2   ; __spread_0
-  local.field 2 19 0   ; __spread_0 snippet_layout$Layout.width
+  local.tee 2   ; __spread_0
+  struct.get 19 0   ; snippet_layout$Layout.width
   ref.cast 4   ; i32
   local.set 3   ; $field_10
-  local.field 2 19 1   ; __spread_0 snippet_layout$Layout.indent
+  local.get 2   ; __spread_0
+  struct.get 19 1   ; snippet_layout$Layout.indent
   ref.cast 4   ; i32
   local.set 4   ; $field_11
   local.get 3   ; $field_10
@@ -141,14 +146,16 @@ fn 1 snippet$main () -> i32
   call 0   ; snippet$describe
   call 11   ; std_console$println__string
   local.get 1   ; options
-  local.set 2   ; __spread_0
-  local.field 2 7 0   ; __spread_0 snippet$Options.width
+  local.tee 2   ; __spread_0
+  struct.get 7 0   ; snippet$Options.width
   ref.cast 4   ; i32
   local.set 3   ; $field_10
-  local.field 2 7 1   ; __spread_0 snippet$Options.indent
+  local.get 2   ; __spread_0
+  struct.get 7 1   ; snippet$Options.indent
   ref.cast 4   ; i32
   local.set 4   ; $field_11
-  local.field 2 7 2   ; __spread_0 snippet$Options.wrap
+  local.get 2   ; __spread_0
+  struct.get 7 2   ; snippet$Options.wrap
   ref.cast 8   ; bool
   local.set 5   ; $field_19
   local.get 3   ; $field_10
@@ -159,14 +166,16 @@ fn 1 snippet$main () -> i32
   call 0   ; snippet$describe
   call 11   ; std_console$println__string
   local.get 1   ; options
-  local.set 2   ; __spread_0
-  local.field 2 7 0   ; __spread_0 snippet$Options.width
+  local.tee 2   ; __spread_0
+  struct.get 7 0   ; snippet$Options.width
   ref.cast 4   ; i32
   local.set 3   ; $field_10
-  local.field 2 7 1   ; __spread_0 snippet$Options.indent
+  local.get 2   ; __spread_0
+  struct.get 7 1   ; snippet$Options.indent
   ref.cast 4   ; i32
   local.set 4   ; $field_11
-  local.field 2 7 2   ; __spread_0 snippet$Options.wrap
+  local.get 2   ; __spread_0
+  struct.get 7 2   ; snippet$Options.wrap
   ref.cast 8   ; bool
   local.set 5   ; $field_19
   local.get 3   ; $field_10
@@ -176,16 +185,20 @@ fn 1 snippet$main () -> i32
   struct.new_stack 2   ; snippet$Report
   local.tee 1   ; options
   local.set 2   ; __spread_0
-  local.field 0 19 0   ; layout snippet_layout$Layout.width
+  local.get 0   ; layout
+  struct.get 19 0   ; snippet_layout$Layout.width
   ref.cast 4   ; i32
   local.set 3   ; $field_10
-  local.field 0 19 1   ; layout snippet_layout$Layout.indent
+  local.get 0   ; layout
+  struct.get 19 1   ; snippet_layout$Layout.indent
   ref.cast 4   ; i32
   local.set 4   ; $field_11
-  local.field 2 2 2   ; __spread_0 snippet$Report.wrap
+  local.get 2   ; __spread_0
+  struct.get 2 2   ; snippet$Report.wrap
   ref.cast 8   ; bool
   local.set 5   ; $field_19
-  local.field 2 2 3   ; __spread_0 snippet$Report.title
+  local.get 2   ; __spread_0
+  struct.get 2 3   ; snippet$Report.title
   ref.cast 3   ; string
   local.set 6   ; $field_35
   local.get 3   ; $field_10
@@ -196,14 +209,16 @@ fn 1 snippet$main () -> i32
   call 0   ; snippet$describe
   call 11   ; std_console$println__string
   local.get 1   ; options
-  local.set 0   ; layout
-  local.field 0 2 0   ; layout snippet$Report.width
+  local.tee 0   ; layout
+  struct.get 2 0   ; snippet$Report.width
   ref.cast 4   ; i32
   local.set 3   ; $field_10
-  local.field 0 2 2   ; layout snippet$Report.wrap
+  local.get 0   ; layout
+  struct.get 2 2   ; snippet$Report.wrap
   ref.cast 8   ; bool
   local.set 5   ; $field_19
-  local.field 0 2 3   ; layout snippet$Report.title
+  local.get 0   ; layout
+  struct.get 2 3   ; snippet$Report.title
   ref.cast 3   ; string
   local.set 6   ; $field_35
   local.get 3   ; $field_10
@@ -218,10 +233,11 @@ fn 1 snippet$main () -> i32
   array.new 10 2   ; string[]
   i32.const 2
   struct.new_stack 9   ; snippet$Pair__string__
-  local.set 1   ; options
-  local.field 1 9 0   ; options snippet$Pair__string__.first
+  local.tee 1   ; options
+  struct.get 9 0   ; snippet$Pair__string__.first
   local.set 2   ; __spread_0
-  local.field 1 9 1   ; options snippet$Pair__string__.count
+  local.get 1   ; options
+  struct.get 9 1   ; snippet$Pair__string__.count
   ref.cast 4   ; i32
   local.set 3   ; $field_10
   local.get 2   ; __spread_0
@@ -234,7 +250,8 @@ fn 1 snippet$main () -> i32
   local.set 1   ; options
   i64.const 0
   local.set 7   ; __off_9
-  local.field 0 11 0   ; layout snippet$Chain__string.first
+  local.get 0   ; layout
+  struct.get 11 0   ; snippet$Chain__string.first
   array.len
   local.set 8   ; $len_63
   local.get 1   ; options
@@ -247,7 +264,8 @@ fn 1 snippet$main () -> i32
   string.const 1   ; " "
   call 5   ; std_core$write_string_at
   local.set 7   ; __off_9
-  local.field 0 11 1   ; layout snippet$Chain__string.count
+  local.get 0   ; layout
+  struct.get 11 1   ; snippet$Chain__string.count
   ref.cast 4   ; i32
   i32.to_i64
   local.set 8   ; $len_63
@@ -261,7 +279,8 @@ fn 1 snippet$main () -> i32
   string.const 1   ; " "
   call 5   ; std_core$write_string_at
   local.set 7   ; __off_9
-  local.field 0 11 2   ; layout snippet$Chain__string.depth
+  local.get 0   ; layout
+  struct.get 11 2   ; snippet$Chain__string.depth
   ref.cast 4   ; i32
   i32.to_i64
   local.set 8   ; $len_63
@@ -287,7 +306,8 @@ fn 1 snippet$main () -> i32
   local.set 1   ; options
   i64.const 0
   local.set 7   ; __off_9
-  local.field 0 6 0   ; layout snippet$Chain__i32.first
+  local.get 0   ; layout
+  struct.get 6 0   ; snippet$Chain__i32.first
   array.len
   local.set 8   ; $len_63
   local.get 1   ; options
@@ -300,7 +320,8 @@ fn 1 snippet$main () -> i32
   string.const 1   ; " "
   call 5   ; std_core$write_string_at
   local.set 7   ; __off_9
-  local.field 0 6 1   ; layout snippet$Chain__i32.count
+  local.get 0   ; layout
+  struct.get 6 1   ; snippet$Chain__i32.count
   ref.cast 4   ; i32
   i32.to_i64
   local.set 8   ; $len_63
@@ -314,7 +335,8 @@ fn 1 snippet$main () -> i32
   string.const 1   ; " "
   call 5   ; std_core$write_string_at
   local.set 7   ; __off_9
-  local.field 0 6 2   ; layout snippet$Chain__i32.depth
+  local.get 0   ; layout
+  struct.get 6 2   ; snippet$Chain__i32.depth
   ref.cast 4   ; i32
   i32.to_i64
   local.set 8   ; $len_63
@@ -327,7 +349,8 @@ fn 1 snippet$main () -> i32
   local.get 7   ; __off_9
   call 4   ; std_core$finish_buffer
   call 11   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 snippet$lift__i32 (ref) -> ref
@@ -335,10 +358,11 @@ fn 2 snippet$lift__i32 (ref) -> ref
   local $field_2 ref
   local $field_3 i32
   local.get 0   ; arg 0
-  local.set 1   ; __spread_0
-  local.field 1 5 0   ; __spread_0 snippet$Pair__i32__.first
+  local.tee 1   ; __spread_0
+  struct.get 5 0   ; snippet$Pair__i32__.first
   local.set 2   ; $field_2
-  local.field 1 5 1   ; __spread_0 snippet$Pair__i32__.count
+  local.get 1   ; __spread_0
+  struct.get 5 1   ; snippet$Pair__i32__.count
   ref.cast 4   ; i32
   local.set 3   ; $field_3
   local.get 2   ; $field_2
@@ -593,7 +617,8 @@ fn 8 std_console$write (u8,string) -> void
 end
 
 fn 9 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 10 std_console$write_bytes (u8,ref,i64) -> i32

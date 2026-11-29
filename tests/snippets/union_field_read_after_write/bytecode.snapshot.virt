@@ -116,7 +116,8 @@ fn 3 snippet$main () -> i32
   call 12   ; std_console$println__string
   local.get 0   ; dog
   call 2   ; snippet$birthday
-  local.field 0 2 0   ; dog snippet$Dog.name
+  local.get 0   ; dog
+  struct.get 2 0   ; snippet$Dog.name
   ref.cast 5   ; string
   local.tee 4   ; __p_2
   string.byte_len
@@ -138,7 +139,8 @@ fn 3 snippet$main () -> i32
   string.const 1   ; " "
   call 7   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 2 1   ; dog snippet$Dog.age
+  local.get 0   ; dog
+  struct.get 2 1   ; snippet$Dog.age
   ref.cast 6   ; i32
   i32.to_i64
   local.set 3   ; $cast_11
@@ -156,7 +158,8 @@ fn 3 snippet$main () -> i32
   struct.new 4   ; snippet$Cat
   local.tee 0   ; dog
   call 2   ; snippet$birthday
-  local.field 0 4 0   ; dog snippet$Cat.name
+  local.get 0   ; dog
+  struct.get 4 0   ; snippet$Cat.name
   ref.cast 5   ; string
   local.tee 4   ; __p_2
   string.byte_len
@@ -178,7 +181,8 @@ fn 3 snippet$main () -> i32
   string.const 1   ; " "
   call 7   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 4 1   ; dog snippet$Cat.age
+  local.get 0   ; dog
+  struct.get 4 1   ; snippet$Cat.age
   ref.cast 6   ; i32
   i32.to_i64
   local.set 3   ; $cast_11
@@ -191,7 +195,8 @@ fn 3 snippet$main () -> i32
   local.get 2   ; __off_1
   call 6   ; std_core$finish_buffer
   call 12   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 4 concat_3 (string,string,string) -> string
@@ -463,7 +468,8 @@ fn 9 std_console$write (u8,string) -> void
 end
 
 fn 10 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 11 std_console$write_bytes (u8,ref,i64) -> i32

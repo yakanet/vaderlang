@@ -2405,34 +2405,34 @@ static vader_string_t std_numbers$digits_in_base(uint64_t l0, uint64_t l1, bool 
 	vader_array_t* _a0_arr = vader_array_new(24u, 0u, 11u, 7u);
 	l3 = (void*) _a0_arr;
 	l4 = l0;
-	vader_array_t* _pc10_hdr = (vader_array_t*) l3;
-	size_t _pc10_len = vader_array_length(_pc10_hdr);
-	size_t _pc10_cap = vader_array_is_borrowed(_pc10_hdr) ? (size_t) 0 : vader_array_capacity(_pc10_hdr);
-	void* _pc10_slots = _pc10_hdr->buf->slots;
+	vader_array_t* _pc11_hdr = (vader_array_t*) l3;
+	size_t _pc11_len = vader_array_length(_pc11_hdr);
+	size_t _pc11_cap = vader_array_is_borrowed(_pc11_hdr) ? (size_t) 0 : vader_array_capacity(_pc11_hdr);
+	void* _pc11_slots = _pc11_hdr->buf->slots;
 	for (;;) {
 		if ((l4 > INT64_C(0))) {
 			t0 = vader_mod_u64(l4, l1);
 			l5 = std_numbers$digit_char(t0, l2);
-			if (VADER_LIKELY(_pc10_len < _pc10_cap)) {
-				((int32_t*) _pc10_slots)[_pc10_len] = (int32_t) ((int32_t) (uint32_t) l5);
-				_pc10_len += 1;
+			if (VADER_LIKELY(_pc11_len < _pc11_cap)) {
+				((int32_t*) _pc11_slots)[_pc11_len] = (int32_t) ((int32_t) (uint32_t) l5);
+				_pc11_len += 1;
 			} else {
-				vader_array_set_length(_pc10_hdr, _pc10_len);
-				if (_pc10_hdr->buf->length < _pc10_len) {
-					_pc10_hdr->buf->length = _pc10_len;
+				vader_array_set_length(_pc11_hdr, _pc11_len);
+				if (_pc11_hdr->buf->length < _pc11_len) {
+					_pc11_hdr->buf->length = _pc11_len;
 				}
 				vader_array_push_i32((vader_array_t*) l3, (int32_t) (uint32_t) l5);
-				_pc10_hdr = (vader_array_t*) l3;
-				_pc10_len = vader_array_length(_pc10_hdr);
-				_pc10_cap = vader_array_is_borrowed(_pc10_hdr) ? (size_t) 0 : vader_array_capacity(_pc10_hdr);
-				_pc10_slots = _pc10_hdr->buf->slots;
+				_pc11_hdr = (vader_array_t*) l3;
+				_pc11_len = vader_array_length(_pc11_hdr);
+				_pc11_cap = vader_array_is_borrowed(_pc11_hdr) ? (size_t) 0 : vader_array_capacity(_pc11_hdr);
+				_pc11_slots = _pc11_hdr->buf->slots;
 			}
 			l4 = vader_div_u64(l4, l1);
 			continue;
 		}
-		vader_array_set_length(_pc10_hdr, _pc10_len);
-		if (_pc10_hdr->buf->length < _pc10_len) {
-			_pc10_hdr->buf->length = _pc10_len;
+		vader_array_set_length(_pc11_hdr, _pc11_len);
+		if (_pc11_hdr->buf->length < _pc11_len) {
+			_pc11_hdr->buf->length = _pc11_len;
 		}
 		break;
 	}
@@ -2558,7 +2558,7 @@ static void* std_numbers$round_at(void* l0, int64_t l1) {
 				VADER_ARRAY_CHECK_INDEX(_a0_slotarr, INT32_C(0))
 				t1 = vader_array_read_u8(_a0_slotarr, vader_array_offset(_a0_slotarr) + (size_t) INT32_C(0), 9u);
 				t2 = ((uint8_t) t1.payload.i);
-				if ((t2 < INT32_C(53))) goto end_13;
+				if ((t2 < INT32_C(53))) goto end_14;
 			}
 			vader_array_t* _a1_slotarr = ((vader_array_t*) l2);
 			VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
@@ -2620,7 +2620,7 @@ static void* std_numbers$round_at(void* l0, int64_t l1) {
 			t3 = (void*) _a7_obj;
 			{ void* __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
 		}
-	} end_13: ;
+	} end_14: ;
 	t3 = (void*) &vader_data_1;
 	vader_array_t* _a8_slotarr = ((vader_array_t*) t3);
 	VADER_ARRAY_RESOLVE_BUF(_a8_slotarr)

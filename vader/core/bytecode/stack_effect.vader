@@ -34,7 +34,6 @@ export stack_effect :: fn(module: BytecodeModule, f: BcFunction, op: Op) -> Stac
         is LocalGet -> indexed_effect(op.slot, slots, 0, 1)
         is LocalSet -> indexed_effect(op.slot, slots, 1, 0)
         is LocalTee -> indexed_effect(op.slot, slots, 1, 1)
-        is LocalField -> indexed_effect(op.slot, slots, 0, 1)
         is StringConst -> indexed_effect(op.index, module.strings.len(), 0, 1)
         is DataConst -> indexed_effect(op.pool_index, module.data_pool.len(), 0, 1)
         is GlobalGet -> indexed_effect(op.index, module.globals.len(), 0, 1)
@@ -87,7 +86,7 @@ export stack_effect :: fn(module: BytecodeModule, f: BcFunction, op: Op) -> Stac
             | U64Mod | U64Lt | U64Le | U64Gt | U64Ge | I64Shl | I64Shr
             | I64ShrU | I64BitAnd | I64BitOr | I64BitXor | F64Add | F64Sub
             | F64Mul | F64Div | F64Eq | F64Ne | F64Lt | F64Le | F64Gt
-            | F64Ge | BoolEq | BoolNe | BoolAnd | BoolOr | StringEq | StringNe
+            | F64Ge | BoolEq | BoolNe | StringEq | StringNe
             | StringCompare | StringByteAt
             | RefEq | RefNe | ArrayGet | ArrayRepeat | LoadU8 | LoadI32
             | LoadI64 | LoadF64 | LoadSlotI32 | LoadSlotI64 | LoadSlotF64
@@ -101,7 +100,7 @@ export stack_effect :: fn(module: BytecodeModule, f: BcFunction, op: Op) -> Stac
         is Block | Loop | End | DeferPopExec -> effect(0, 0)
         is If | BranchIf -> StackEffect { .pops = 1, .pushes = 0, .flow = .Fork }
         is Else | Branch -> StackEffect { .pops = 0, .pushes = 0, .flow = .Jump }
-        is Return | ReturnLit | Unreachable -> StackEffect { .pops = 0, .pushes = 0, .flow = .Stop }
+        is Return | Unreachable -> StackEffect { .pops = 0, .pushes = 0, .flow = .Stop }
     }
 }
 

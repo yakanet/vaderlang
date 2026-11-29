@@ -59,7 +59,8 @@ fn 0 snippet$even (i32) -> any
     retag 2   ; i32
     return
   end $L0
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 1 snippet$below (i32,i32) -> any
@@ -71,7 +72,8 @@ fn 1 snippet$below (i32,i32) -> any
     retag 2   ; i32
     return
   end $L0
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 2 snippet$evens (i32) -> any
@@ -333,7 +335,8 @@ fn 7 snippet$main () -> i32
       br $L8
     end $L9
   end $L8
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 8 snippet$$genstate_evens$Iterator$next (ref) -> any
@@ -344,7 +347,8 @@ fn 8 snippet$$genstate_evens$Iterator$next (ref) -> any
   local if_res i32
   local $add_39 i32
   loop $L0 void
-    local.field 0 5 4   ; arg 0 snippet$$genstate_evens.state
+    local.get 0   ; arg 0
+    struct.get 5 4   ; snippet$$genstate_evens.state
     ref.cast 2   ; i32
     i32.const 0
     i32.eq
@@ -354,7 +358,8 @@ fn 8 snippet$$genstate_evens$Iterator$next (ref) -> any
       struct.set 5 4   ; snippet$$genstate_evens.state
       br $L0
     end $L1
-    local.field 0 5 4   ; arg 0 snippet$$genstate_evens.state
+    local.get 0   ; arg 0
+    struct.get 5 4   ; snippet$$genstate_evens.state
     ref.cast 2   ; i32
     i32.const 1
     i32.eq
@@ -363,15 +368,18 @@ fn 8 snippet$$genstate_evens$Iterator$next (ref) -> any
       i32.const 0
       struct.set 5 4   ; snippet$$genstate_evens.state
     else
-      local.field 0 5 4   ; arg 0 snippet$$genstate_evens.state
+      local.get 0   ; arg 0
+      struct.get 5 4   ; snippet$$genstate_evens.state
       ref.cast 2   ; i32
       i32.const 2
       i32.eq
       if $L3 void
-        local.field 0 5 1   ; arg 0 snippet$$genstate_evens.s1
+        local.get 0   ; arg 0
+        struct.get 5 1   ; snippet$$genstate_evens.s1
         ref.cast 2   ; i32
         local.set 1   ; $field_12
-        local.field 0 5 0   ; arg 0 snippet$$genstate_evens.s0
+        local.get 0   ; arg 0
+        struct.get 5 0   ; snippet$$genstate_evens.s0
         ref.cast 2   ; i32
         local.set 2   ; $field_13
         local.get 1   ; $field_12
@@ -387,12 +395,14 @@ fn 8 snippet$$genstate_evens$Iterator$next (ref) -> any
           struct.set 5 4   ; snippet$$genstate_evens.state
         end $L4
       else
-        local.field 0 5 4   ; arg 0 snippet$$genstate_evens.state
+        local.get 0   ; arg 0
+        struct.get 5 4   ; snippet$$genstate_evens.state
         ref.cast 2   ; i32
         i32.const 3
         i32.eq
         if $L5 void
-          local.field 0 5 1   ; arg 0 snippet$$genstate_evens.s1
+          local.get 0   ; arg 0
+          struct.get 5 1   ; snippet$$genstate_evens.s1
           ref.cast 2   ; i32
           i32.const 1
           i32.add
@@ -404,7 +414,8 @@ fn 8 snippet$$genstate_evens$Iterator$next (ref) -> any
           i32.const 2
           struct.set 5 4   ; snippet$$genstate_evens.state
         else
-          local.field 0 5 4   ; arg 0 snippet$$genstate_evens.state
+          local.get 0   ; arg 0
+          struct.get 5 4   ; snippet$$genstate_evens.state
           ref.cast 2   ; i32
           i32.const 4
           i32.eq
@@ -412,27 +423,32 @@ fn 8 snippet$$genstate_evens$Iterator$next (ref) -> any
             local.get 0   ; arg 0
             i32.const 3
             struct.set 5 4   ; snippet$$genstate_evens.state
-            local.field 0 5 2   ; arg 0 snippet$$genstate_evens.s2
+            local.get 0   ; arg 0
+            struct.get 5 2   ; snippet$$genstate_evens.s2
             ref.cast 2   ; i32
             retag 2   ; i32
             return
           end $L6
-          local.field 0 5 4   ; arg 0 snippet$$genstate_evens.state
+          local.get 0   ; arg 0
+          struct.get 5 4   ; snippet$$genstate_evens.state
           ref.cast 2   ; i32
           i32.const 5
           i32.eq
           if $L7 void
-            local.field 0 5 1   ; arg 0 snippet$$genstate_evens.s1
+            local.get 0   ; arg 0
+            struct.get 5 1   ; snippet$$genstate_evens.s1
             ref.cast 2   ; i32
             call 0   ; snippet$even
             local.set 4   ; $call_33
             local.get 0   ; arg 0
             local.get 4   ; $call_33
             struct.set 5 3   ; snippet$$genstate_evens.s3
-            local.field 0 5 3   ; arg 0 snippet$$genstate_evens.s3
+            local.get 0   ; arg 0
+            struct.get 5 3   ; snippet$$genstate_evens.s3
             type_check 0   ; null
             if $L8 void
-              local.field 0 5 1   ; arg 0 snippet$$genstate_evens.s1
+              local.get 0   ; arg 0
+              struct.get 5 1   ; snippet$$genstate_evens.s1
               ref.cast 2   ; i32
               i32.const 1
               i32.add
@@ -445,7 +461,8 @@ fn 8 snippet$$genstate_evens$Iterator$next (ref) -> any
               struct.set 5 4   ; snippet$$genstate_evens.state
               br $L0
             end $L8
-            local.field 0 5 3   ; arg 0 snippet$$genstate_evens.s3
+            local.get 0   ; arg 0
+            struct.get 5 3   ; snippet$$genstate_evens.s3
             ref.cast 2   ; i32
             local.set 5   ; if_res
             local.get 0   ; arg 0
@@ -455,7 +472,8 @@ fn 8 snippet$$genstate_evens$Iterator$next (ref) -> any
             i32.const 4
             struct.set 5 4   ; snippet$$genstate_evens.state
           else
-            local.field 0 5 4   ; arg 0 snippet$$genstate_evens.state
+            local.get 0   ; arg 0
+            struct.get 5 4   ; snippet$$genstate_evens.state
             ref.cast 2   ; i32
             i32.const 6
             i32.eq
@@ -490,7 +508,8 @@ fn 9 snippet$$genstate_evens_with_tail$Iterator$next (ref) -> any
   local $call_40 any
   local $add_46 i32
   loop $L0 void
-    local.field 0 8 3   ; arg 0 snippet$$genstate_evens_with_tail.state
+    local.get 0   ; arg 0
+    struct.get 8 3   ; snippet$$genstate_evens_with_tail.state
     ref.cast 2   ; i32
     i32.const 0
     i32.eq
@@ -500,7 +519,8 @@ fn 9 snippet$$genstate_evens_with_tail$Iterator$next (ref) -> any
       struct.set 8 3   ; snippet$$genstate_evens_with_tail.state
       br $L0
     end $L1
-    local.field 0 8 3   ; arg 0 snippet$$genstate_evens_with_tail.state
+    local.get 0   ; arg 0
+    struct.get 8 3   ; snippet$$genstate_evens_with_tail.state
     ref.cast 2   ; i32
     i32.const 1
     i32.eq
@@ -509,15 +529,18 @@ fn 9 snippet$$genstate_evens_with_tail$Iterator$next (ref) -> any
       i32.const 0
       struct.set 8 3   ; snippet$$genstate_evens_with_tail.state
     else
-      local.field 0 8 3   ; arg 0 snippet$$genstate_evens_with_tail.state
+      local.get 0   ; arg 0
+      struct.get 8 3   ; snippet$$genstate_evens_with_tail.state
       ref.cast 2   ; i32
       i32.const 2
       i32.eq
       if $L3 void
-        local.field 0 8 1   ; arg 0 snippet$$genstate_evens_with_tail.s1
+        local.get 0   ; arg 0
+        struct.get 8 1   ; snippet$$genstate_evens_with_tail.s1
         ref.cast 2   ; i32
         local.set 1   ; $field_12
-        local.field 0 8 0   ; arg 0 snippet$$genstate_evens_with_tail.s0
+        local.get 0   ; arg 0
+        struct.get 8 0   ; snippet$$genstate_evens_with_tail.s0
         ref.cast 2   ; i32
         local.set 2   ; $field_13
         local.get 1   ; $field_12
@@ -533,7 +556,8 @@ fn 9 snippet$$genstate_evens_with_tail$Iterator$next (ref) -> any
           struct.set 8 3   ; snippet$$genstate_evens_with_tail.state
         end $L4
       else
-        local.field 0 8 3   ; arg 0 snippet$$genstate_evens_with_tail.state
+        local.get 0   ; arg 0
+        struct.get 8 3   ; snippet$$genstate_evens_with_tail.state
         ref.cast 2   ; i32
         i32.const 3
         i32.eq
@@ -548,7 +572,8 @@ fn 9 snippet$$genstate_evens_with_tail$Iterator$next (ref) -> any
           string.const 5   ; "tail "
           call 15   ; std_core$write_string_at
           local.set 4   ; __off_2
-          local.field 0 8 1   ; arg 0 snippet$$genstate_evens_with_tail.s1
+          local.get 0   ; arg 0
+          struct.get 8 1   ; snippet$$genstate_evens_with_tail.s1
           ref.cast 2   ; i32
           i32.to_i64
           local.set 5   ; $cast_28
@@ -561,7 +586,8 @@ fn 9 snippet$$genstate_evens_with_tail$Iterator$next (ref) -> any
           local.get 4   ; __off_2
           call 14   ; std_core$finish_buffer
           call 20   ; std_console$println__string
-          local.field 0 8 1   ; arg 0 snippet$$genstate_evens_with_tail.s1
+          local.get 0   ; arg 0
+          struct.get 8 1   ; snippet$$genstate_evens_with_tail.s1
           ref.cast 2   ; i32
           i32.const 1
           i32.add
@@ -573,7 +599,8 @@ fn 9 snippet$$genstate_evens_with_tail$Iterator$next (ref) -> any
           i32.const 2
           struct.set 8 3   ; snippet$$genstate_evens_with_tail.state
         else
-          local.field 0 8 3   ; arg 0 snippet$$genstate_evens_with_tail.state
+          local.get 0   ; arg 0
+          struct.get 8 3   ; snippet$$genstate_evens_with_tail.state
           ref.cast 2   ; i32
           i32.const 4
           i32.eq
@@ -581,17 +608,20 @@ fn 9 snippet$$genstate_evens_with_tail$Iterator$next (ref) -> any
             local.get 0   ; arg 0
             i32.const 3
             struct.set 8 3   ; snippet$$genstate_evens_with_tail.state
-            local.field 0 8 1   ; arg 0 snippet$$genstate_evens_with_tail.s1
+            local.get 0   ; arg 0
+            struct.get 8 1   ; snippet$$genstate_evens_with_tail.s1
             ref.cast 2   ; i32
             call 0   ; snippet$even
             local.set 7   ; $call_40
             local.get 0   ; arg 0
             local.get 7   ; $call_40
             struct.set 8 2   ; snippet$$genstate_evens_with_tail.s2
-            local.field 0 8 2   ; arg 0 snippet$$genstate_evens_with_tail.s2
+            local.get 0   ; arg 0
+            struct.get 8 2   ; snippet$$genstate_evens_with_tail.s2
             type_check 0   ; null
             if $L7 void
-              local.field 0 8 1   ; arg 0 snippet$$genstate_evens_with_tail.s1
+              local.get 0   ; arg 0
+              struct.get 8 1   ; snippet$$genstate_evens_with_tail.s1
               ref.cast 2   ; i32
               i32.const 1
               i32.add
@@ -604,12 +634,14 @@ fn 9 snippet$$genstate_evens_with_tail$Iterator$next (ref) -> any
               struct.set 8 3   ; snippet$$genstate_evens_with_tail.state
               br $L0
             end $L7
-            local.field 0 8 2   ; arg 0 snippet$$genstate_evens_with_tail.s2
+            local.get 0   ; arg 0
+            struct.get 8 2   ; snippet$$genstate_evens_with_tail.s2
             ref.cast 2   ; i32
             retag 2   ; i32
             return
           end $L6
-          local.field 0 8 3   ; arg 0 snippet$$genstate_evens_with_tail.state
+          local.get 0   ; arg 0
+          struct.get 8 3   ; snippet$$genstate_evens_with_tail.state
           ref.cast 2   ; i32
           i32.const 5
           i32.eq
@@ -640,7 +672,8 @@ fn 10 snippet$$genstate_until_three$Iterator$next (ref) -> any
   local $call_39 any
   local if_res i32
   loop $L0 void
-    local.field 0 9 4   ; arg 0 snippet$$genstate_until_three.state
+    local.get 0   ; arg 0
+    struct.get 9 4   ; snippet$$genstate_until_three.state
     ref.cast 2   ; i32
     i32.const 0
     i32.eq
@@ -650,7 +683,8 @@ fn 10 snippet$$genstate_until_three$Iterator$next (ref) -> any
       struct.set 9 4   ; snippet$$genstate_until_three.state
       br $L0
     end $L1
-    local.field 0 9 4   ; arg 0 snippet$$genstate_until_three.state
+    local.get 0   ; arg 0
+    struct.get 9 4   ; snippet$$genstate_until_three.state
     ref.cast 2   ; i32
     i32.const 1
     i32.eq
@@ -662,7 +696,8 @@ fn 10 snippet$$genstate_until_three$Iterator$next (ref) -> any
       retag 2   ; i32
       return
     end $L2
-    local.field 0 9 4   ; arg 0 snippet$$genstate_until_three.state
+    local.get 0   ; arg 0
+    struct.get 9 4   ; snippet$$genstate_until_three.state
     ref.cast 2   ; i32
     i32.const 2
     i32.eq
@@ -671,15 +706,18 @@ fn 10 snippet$$genstate_until_three$Iterator$next (ref) -> any
       i32.const 1
       struct.set 9 4   ; snippet$$genstate_until_three.state
     else
-      local.field 0 9 4   ; arg 0 snippet$$genstate_until_three.state
+      local.get 0   ; arg 0
+      struct.get 9 4   ; snippet$$genstate_until_three.state
       ref.cast 2   ; i32
       i32.const 3
       i32.eq
       if $L4 void
-        local.field 0 9 1   ; arg 0 snippet$$genstate_until_three.s1
+        local.get 0   ; arg 0
+        struct.get 9 1   ; snippet$$genstate_until_three.s1
         ref.cast 2   ; i32
         local.set 1   ; $field_17
-        local.field 0 9 0   ; arg 0 snippet$$genstate_until_three.s0
+        local.get 0   ; arg 0
+        struct.get 9 0   ; snippet$$genstate_until_three.s0
         ref.cast 2   ; i32
         local.set 2   ; $field_18
         local.get 1   ; $field_17
@@ -695,12 +733,14 @@ fn 10 snippet$$genstate_until_three$Iterator$next (ref) -> any
           struct.set 9 4   ; snippet$$genstate_until_three.state
         end $L5
       else
-        local.field 0 9 4   ; arg 0 snippet$$genstate_until_three.state
+        local.get 0   ; arg 0
+        struct.get 9 4   ; snippet$$genstate_until_three.state
         ref.cast 2   ; i32
         i32.const 4
         i32.eq
         if $L6 void
-          local.field 0 9 1   ; arg 0 snippet$$genstate_until_three.s1
+          local.get 0   ; arg 0
+          struct.get 9 1   ; snippet$$genstate_until_three.s1
           ref.cast 2   ; i32
           i32.const 1
           i32.add
@@ -712,7 +752,8 @@ fn 10 snippet$$genstate_until_three$Iterator$next (ref) -> any
           i32.const 3
           struct.set 9 4   ; snippet$$genstate_until_three.state
         else
-          local.field 0 9 4   ; arg 0 snippet$$genstate_until_three.state
+          local.get 0   ; arg 0
+          struct.get 9 4   ; snippet$$genstate_until_three.state
           ref.cast 2   ; i32
           i32.const 5
           i32.eq
@@ -720,17 +761,20 @@ fn 10 snippet$$genstate_until_three$Iterator$next (ref) -> any
             local.get 0   ; arg 0
             i32.const 4
             struct.set 9 4   ; snippet$$genstate_until_three.state
-            local.field 0 9 2   ; arg 0 snippet$$genstate_until_three.s2
+            local.get 0   ; arg 0
+            struct.get 9 2   ; snippet$$genstate_until_three.s2
             ref.cast 2   ; i32
             retag 2   ; i32
             return
           end $L7
-          local.field 0 9 4   ; arg 0 snippet$$genstate_until_three.state
+          local.get 0   ; arg 0
+          struct.get 9 4   ; snippet$$genstate_until_three.state
           ref.cast 2   ; i32
           i32.const 6
           i32.eq
           if $L8 void
-            local.field 0 9 1   ; arg 0 snippet$$genstate_until_three.s1
+            local.get 0   ; arg 0
+            struct.get 9 1   ; snippet$$genstate_until_three.s1
             ref.cast 2   ; i32
             i32.const 3
             call 1   ; snippet$below
@@ -738,7 +782,8 @@ fn 10 snippet$$genstate_until_three$Iterator$next (ref) -> any
             local.get 0   ; arg 0
             local.get 4   ; $call_39
             struct.set 9 3   ; snippet$$genstate_until_three.s3
-            local.field 0 9 3   ; arg 0 snippet$$genstate_until_three.s3
+            local.get 0   ; arg 0
+            struct.get 9 3   ; snippet$$genstate_until_three.s3
             type_check 0   ; null
             if $L9 void
               local.get 0   ; arg 0
@@ -746,7 +791,8 @@ fn 10 snippet$$genstate_until_three$Iterator$next (ref) -> any
               struct.set 9 4   ; snippet$$genstate_until_three.state
               br $L0
             end $L9
-            local.field 0 9 3   ; arg 0 snippet$$genstate_until_three.s3
+            local.get 0   ; arg 0
+            struct.get 9 3   ; snippet$$genstate_until_three.s3
             ref.cast 2   ; i32
             local.set 5   ; if_res
             local.get 0   ; arg 0
@@ -756,7 +802,8 @@ fn 10 snippet$$genstate_until_three$Iterator$next (ref) -> any
             i32.const 5
             struct.set 9 4   ; snippet$$genstate_until_three.state
           else
-            local.field 0 9 4   ; arg 0 snippet$$genstate_until_three.state
+            local.get 0   ; arg 0
+            struct.get 9 4   ; snippet$$genstate_until_three.state
             ref.cast 2   ; i32
             i32.const 7
             i32.eq
@@ -788,7 +835,8 @@ fn 11 snippet$$genstate_stop_at_three$Iterator$next (ref) -> any
   local $call_39 any
   local if_res i32
   loop $L0 void
-    local.field 0 10 4   ; arg 0 snippet$$genstate_stop_at_three.state
+    local.get 0   ; arg 0
+    struct.get 10 4   ; snippet$$genstate_stop_at_three.state
     ref.cast 2   ; i32
     i32.const 0
     i32.eq
@@ -798,7 +846,8 @@ fn 11 snippet$$genstate_stop_at_three$Iterator$next (ref) -> any
       struct.set 10 4   ; snippet$$genstate_stop_at_three.state
       br $L0
     end $L1
-    local.field 0 10 4   ; arg 0 snippet$$genstate_stop_at_three.state
+    local.get 0   ; arg 0
+    struct.get 10 4   ; snippet$$genstate_stop_at_three.state
     ref.cast 2   ; i32
     i32.const 1
     i32.eq
@@ -810,7 +859,8 @@ fn 11 snippet$$genstate_stop_at_three$Iterator$next (ref) -> any
       retag 2   ; i32
       return
     end $L2
-    local.field 0 10 4   ; arg 0 snippet$$genstate_stop_at_three.state
+    local.get 0   ; arg 0
+    struct.get 10 4   ; snippet$$genstate_stop_at_three.state
     ref.cast 2   ; i32
     i32.const 2
     i32.eq
@@ -819,15 +869,18 @@ fn 11 snippet$$genstate_stop_at_three$Iterator$next (ref) -> any
       i32.const 1
       struct.set 10 4   ; snippet$$genstate_stop_at_three.state
     else
-      local.field 0 10 4   ; arg 0 snippet$$genstate_stop_at_three.state
+      local.get 0   ; arg 0
+      struct.get 10 4   ; snippet$$genstate_stop_at_three.state
       ref.cast 2   ; i32
       i32.const 3
       i32.eq
       if $L4 void
-        local.field 0 10 1   ; arg 0 snippet$$genstate_stop_at_three.s1
+        local.get 0   ; arg 0
+        struct.get 10 1   ; snippet$$genstate_stop_at_three.s1
         ref.cast 2   ; i32
         local.set 1   ; $field_17
-        local.field 0 10 0   ; arg 0 snippet$$genstate_stop_at_three.s0
+        local.get 0   ; arg 0
+        struct.get 10 0   ; snippet$$genstate_stop_at_three.s0
         ref.cast 2   ; i32
         local.set 2   ; $field_18
         local.get 1   ; $field_17
@@ -843,12 +896,14 @@ fn 11 snippet$$genstate_stop_at_three$Iterator$next (ref) -> any
           struct.set 10 4   ; snippet$$genstate_stop_at_three.state
         end $L5
       else
-        local.field 0 10 4   ; arg 0 snippet$$genstate_stop_at_three.state
+        local.get 0   ; arg 0
+        struct.get 10 4   ; snippet$$genstate_stop_at_three.state
         ref.cast 2   ; i32
         i32.const 4
         i32.eq
         if $L6 void
-          local.field 0 10 1   ; arg 0 snippet$$genstate_stop_at_three.s1
+          local.get 0   ; arg 0
+          struct.get 10 1   ; snippet$$genstate_stop_at_three.s1
           ref.cast 2   ; i32
           i32.const 1
           i32.add
@@ -860,7 +915,8 @@ fn 11 snippet$$genstate_stop_at_three$Iterator$next (ref) -> any
           i32.const 3
           struct.set 10 4   ; snippet$$genstate_stop_at_three.state
         else
-          local.field 0 10 4   ; arg 0 snippet$$genstate_stop_at_three.state
+          local.get 0   ; arg 0
+          struct.get 10 4   ; snippet$$genstate_stop_at_three.state
           ref.cast 2   ; i32
           i32.const 5
           i32.eq
@@ -868,17 +924,20 @@ fn 11 snippet$$genstate_stop_at_three$Iterator$next (ref) -> any
             local.get 0   ; arg 0
             i32.const 4
             struct.set 10 4   ; snippet$$genstate_stop_at_three.state
-            local.field 0 10 2   ; arg 0 snippet$$genstate_stop_at_three.s2
+            local.get 0   ; arg 0
+            struct.get 10 2   ; snippet$$genstate_stop_at_three.s2
             ref.cast 2   ; i32
             retag 2   ; i32
             return
           end $L7
-          local.field 0 10 4   ; arg 0 snippet$$genstate_stop_at_three.state
+          local.get 0   ; arg 0
+          struct.get 10 4   ; snippet$$genstate_stop_at_three.state
           ref.cast 2   ; i32
           i32.const 6
           i32.eq
           if $L8 void
-            local.field 0 10 1   ; arg 0 snippet$$genstate_stop_at_three.s1
+            local.get 0   ; arg 0
+            struct.get 10 1   ; snippet$$genstate_stop_at_three.s1
             ref.cast 2   ; i32
             i32.const 3
             call 1   ; snippet$below
@@ -886,7 +945,8 @@ fn 11 snippet$$genstate_stop_at_three$Iterator$next (ref) -> any
             local.get 0   ; arg 0
             local.get 4   ; $call_39
             struct.set 10 3   ; snippet$$genstate_stop_at_three.s3
-            local.field 0 10 3   ; arg 0 snippet$$genstate_stop_at_three.s3
+            local.get 0   ; arg 0
+            struct.get 10 3   ; snippet$$genstate_stop_at_three.s3
             type_check 0   ; null
             if $L9 void
               local.get 0   ; arg 0
@@ -897,7 +957,8 @@ fn 11 snippet$$genstate_stop_at_three$Iterator$next (ref) -> any
               array.get 23 safe   ; std_core$Stop[]
               return
             end $L9
-            local.field 0 10 3   ; arg 0 snippet$$genstate_stop_at_three.s3
+            local.get 0   ; arg 0
+            struct.get 10 3   ; snippet$$genstate_stop_at_three.s3
             ref.cast 2   ; i32
             local.set 5   ; if_res
             local.get 0   ; arg 0
@@ -907,7 +968,8 @@ fn 11 snippet$$genstate_stop_at_three$Iterator$next (ref) -> any
             i32.const 5
             struct.set 10 4   ; snippet$$genstate_stop_at_three.state
           else
-            local.field 0 10 4   ; arg 0 snippet$$genstate_stop_at_three.state
+            local.get 0   ; arg 0
+            struct.get 10 4   ; snippet$$genstate_stop_at_three.state
             ref.cast 2   ; i32
             i32.const 7
             i32.eq
@@ -945,7 +1007,8 @@ fn 12 snippet$$genstate_first_odd_above$Iterator$next (ref) -> any
   local $field_56 i32
   local $add_59 i32
   loop $L0 void
-    local.field 0 11 5   ; arg 0 snippet$$genstate_first_odd_above.state
+    local.get 0   ; arg 0
+    struct.get 11 5   ; snippet$$genstate_first_odd_above.state
     ref.cast 2   ; i32
     i32.const 0
     i32.eq
@@ -955,7 +1018,8 @@ fn 12 snippet$$genstate_first_odd_above$Iterator$next (ref) -> any
       struct.set 11 5   ; snippet$$genstate_first_odd_above.state
       br $L0
     end $L1
-    local.field 0 11 5   ; arg 0 snippet$$genstate_first_odd_above.state
+    local.get 0   ; arg 0
+    struct.get 11 5   ; snippet$$genstate_first_odd_above.state
     ref.cast 2   ; i32
     i32.const 1
     i32.eq
@@ -964,15 +1028,18 @@ fn 12 snippet$$genstate_first_odd_above$Iterator$next (ref) -> any
       i32.const 0
       struct.set 11 5   ; snippet$$genstate_first_odd_above.state
     else
-      local.field 0 11 5   ; arg 0 snippet$$genstate_first_odd_above.state
+      local.get 0   ; arg 0
+      struct.get 11 5   ; snippet$$genstate_first_odd_above.state
       ref.cast 2   ; i32
       i32.const 2
       i32.eq
       if $L3 void
-        local.field 0 11 1   ; arg 0 snippet$$genstate_first_odd_above.s1
+        local.get 0   ; arg 0
+        struct.get 11 1   ; snippet$$genstate_first_odd_above.s1
         ref.cast 2   ; i32
         local.set 1   ; $field_12
-        local.field 0 11 0   ; arg 0 snippet$$genstate_first_odd_above.s0
+        local.get 0   ; arg 0
+        struct.get 11 0   ; snippet$$genstate_first_odd_above.s0
         ref.cast 2   ; i32
         local.set 2   ; $field_13
         local.get 1   ; $field_12
@@ -988,12 +1055,14 @@ fn 12 snippet$$genstate_first_odd_above$Iterator$next (ref) -> any
           struct.set 11 5   ; snippet$$genstate_first_odd_above.state
         end $L4
       else
-        local.field 0 11 5   ; arg 0 snippet$$genstate_first_odd_above.state
+        local.get 0   ; arg 0
+        struct.get 11 5   ; snippet$$genstate_first_odd_above.state
         ref.cast 2   ; i32
         i32.const 3
         i32.eq
         if $L5 void
-          local.field 0 11 1   ; arg 0 snippet$$genstate_first_odd_above.s1
+          local.get 0   ; arg 0
+          struct.get 11 1   ; snippet$$genstate_first_odd_above.s1
           ref.cast 2   ; i32
           i32.const 1
           i32.add
@@ -1005,7 +1074,8 @@ fn 12 snippet$$genstate_first_odd_above$Iterator$next (ref) -> any
           i32.const 2
           struct.set 11 5   ; snippet$$genstate_first_odd_above.state
         else
-          local.field 0 11 5   ; arg 0 snippet$$genstate_first_odd_above.state
+          local.get 0   ; arg 0
+          struct.get 11 5   ; snippet$$genstate_first_odd_above.state
           ref.cast 2   ; i32
           i32.const 4
           i32.eq
@@ -1013,17 +1083,20 @@ fn 12 snippet$$genstate_first_odd_above$Iterator$next (ref) -> any
             local.get 0   ; arg 0
             i32.const 3
             struct.set 11 5   ; snippet$$genstate_first_odd_above.state
-            local.field 0 11 2   ; arg 0 snippet$$genstate_first_odd_above.s2
+            local.get 0   ; arg 0
+            struct.get 11 2   ; snippet$$genstate_first_odd_above.s2
             ref.cast 2   ; i32
             retag 2   ; i32
             return
           end $L6
-          local.field 0 11 5   ; arg 0 snippet$$genstate_first_odd_above.state
+          local.get 0   ; arg 0
+          struct.get 11 5   ; snippet$$genstate_first_odd_above.state
           ref.cast 2   ; i32
           i32.const 5
           i32.eq
           if $L7 void
-            local.field 0 11 1   ; arg 0 snippet$$genstate_first_odd_above.s1
+            local.get 0   ; arg 0
+            struct.get 11 1   ; snippet$$genstate_first_odd_above.s1
             ref.cast 2   ; i32
             i32.const 0
             i32.gt
@@ -1036,22 +1109,26 @@ fn 12 snippet$$genstate_first_odd_above$Iterator$next (ref) -> any
               struct.set 11 4   ; snippet$$genstate_first_odd_above.s4
               block $L9 void
                 loop $L10 void
-                  local.field 0 11 4   ; arg 0 snippet$$genstate_first_odd_above.s4
+                  local.get 0   ; arg 0
+                  struct.get 11 4   ; snippet$$genstate_first_odd_above.s4
                   ref.cast 2   ; i32
                   local.set 5   ; $field_38
-                  local.field 0 11 0   ; arg 0 snippet$$genstate_first_odd_above.s0
+                  local.get 0   ; arg 0
+                  struct.get 11 0   ; snippet$$genstate_first_odd_above.s0
                   ref.cast 2   ; i32
                   local.set 6   ; $field_39
                   local.get 5   ; $field_38
                   local.get 6   ; $field_39
                   i32.lt
                   if $L11 void
-                    local.field 0 11 1   ; arg 0 snippet$$genstate_first_odd_above.s1
+                    local.get 0   ; arg 0
+                    struct.get 11 1   ; snippet$$genstate_first_odd_above.s1
                     ref.cast 2   ; i32
                     i32.const 2
                     i32.eq
                     if $L12 void
-                      local.field 0 11 1   ; arg 0 snippet$$genstate_first_odd_above.s1
+                      local.get 0   ; arg 0
+                      struct.get 11 1   ; snippet$$genstate_first_odd_above.s1
                       ref.cast 2   ; i32
                       i32.const 1
                       i32.add
@@ -1064,24 +1141,28 @@ fn 12 snippet$$genstate_first_odd_above$Iterator$next (ref) -> any
                       struct.set 11 5   ; snippet$$genstate_first_odd_above.state
                       br $L0
                     end $L12
-                    local.field 0 11 4   ; arg 0 snippet$$genstate_first_odd_above.s4
+                    local.get 0   ; arg 0
+                    struct.get 11 4   ; snippet$$genstate_first_odd_above.s4
                     ref.cast 2   ; i32
                     local.set 8   ; $field_48
-                    local.field 0 11 1   ; arg 0 snippet$$genstate_first_odd_above.s1
+                    local.get 0   ; arg 0
+                    struct.get 11 1   ; snippet$$genstate_first_odd_above.s1
                     ref.cast 2   ; i32
                     local.set 9   ; $field_49
                     local.get 8   ; $field_48
                     local.get 9   ; $field_49
                     i32.gt
                     if $L13 void
-                      local.field 0 11 4   ; arg 0 snippet$$genstate_first_odd_above.s4
+                      local.get 0   ; arg 0
+                      struct.get 11 4   ; snippet$$genstate_first_odd_above.s4
                       ref.cast 2   ; i32
                       i32.const 2
                       i32.rem
                       i32.const 1
                       i32.eq
                       if $L14 void
-                        local.field 0 11 4   ; arg 0 snippet$$genstate_first_odd_above.s4
+                        local.get 0   ; arg 0
+                        struct.get 11 4   ; snippet$$genstate_first_odd_above.s4
                         ref.cast 2   ; i32
                         local.set 10   ; $field_56
                         local.get 0   ; arg 0
@@ -1090,7 +1171,8 @@ fn 12 snippet$$genstate_first_odd_above$Iterator$next (ref) -> any
                         br $L9
                       end $L14
                     end $L13
-                    local.field 0 11 4   ; arg 0 snippet$$genstate_first_odd_above.s4
+                    local.get 0   ; arg 0
+                    struct.get 11 4   ; snippet$$genstate_first_odd_above.s4
                     ref.cast 2   ; i32
                     i32.const 1
                     i32.add
@@ -1102,7 +1184,8 @@ fn 12 snippet$$genstate_first_odd_above$Iterator$next (ref) -> any
                   end $L11
                 end $L10
               end $L9
-              local.field 0 11 3   ; arg 0 snippet$$genstate_first_odd_above.s3
+              local.get 0   ; arg 0
+              struct.get 11 3   ; snippet$$genstate_first_odd_above.s3
               ref.cast 2   ; i32
               local.set 4   ; if_res
             else
@@ -1116,7 +1199,8 @@ fn 12 snippet$$genstate_first_odd_above$Iterator$next (ref) -> any
             i32.const 4
             struct.set 11 5   ; snippet$$genstate_first_odd_above.state
           else
-            local.field 0 11 5   ; arg 0 snippet$$genstate_first_odd_above.state
+            local.get 0   ; arg 0
+            struct.get 11 5   ; snippet$$genstate_first_odd_above.state
             ref.cast 2   ; i32
             i32.const 6
             i32.eq
@@ -1369,7 +1453,8 @@ fn 17 std_console$write (u8,string) -> void
 end
 
 fn 18 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 19 std_console$write_bytes (u8,ref,i64) -> i32

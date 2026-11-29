@@ -45,7 +45,8 @@ fn 0 snippet$is_vowel (char) -> bool
   end $L1
   local.get 1   ; or_res
   if $L2 void
-    return.lit bool.const true
+    bool.const true
+    return
   end $L2
   local.get 0   ; arg 0
   char.const 111
@@ -146,7 +147,8 @@ fn 1 snippet$main () -> i32
   end $L0
   local.get 0   ; vowels
   call 10   ; std_console$println__i32
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 std_core$decode_tail (string,u8,i64) -> (u32,i64)
@@ -641,7 +643,8 @@ fn 7 std_console$write (u8,string) -> void
 end
 
 fn 8 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 9 std_console$write_bytes (u8,ref,i64) -> i32

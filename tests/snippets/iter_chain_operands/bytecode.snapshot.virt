@@ -1050,12 +1050,14 @@ fn 5 snippet$main () -> i32
   local.get 3   ; __off_3
   call 10   ; std_core$finish_buffer
   call 18   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 6 __lambda_snippet_0 (ref,i32) -> i32
   local $field_2 i32
-  local.field 0 9 0   ; arg 0 __lambda_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 9 0   ; __lambda_env_snippet_1.cap_0
   ref.cast 4   ; i32
   local.set 2   ; $field_2
   local.get 1   ; arg 1
@@ -1066,7 +1068,8 @@ end
 
 fn 7 __lambda_snippet_2 (ref,i32) -> bool
   local $field_2 i32
-  local.field 0 10 0   ; arg 0 __lambda_env_snippet_3.cap_0
+  local.get 0   ; arg 0
+  struct.get 10 0   ; __lambda_env_snippet_3.cap_0
   ref.cast 4   ; i32
   local.set 2   ; $field_2
   local.get 1   ; arg 1
@@ -1109,7 +1112,8 @@ fn 9 std_core$Range$Iterator$next__i32 (ref) -> any
   local $field_7 i32
   local or_res bool
   local $call_19 i32
-  local.field 0 11 3   ; arg 0 std_core$Range__i32.done
+  local.get 0   ; arg 0
+  struct.get 11 3   ; std_core$Range__i32.done
   ref.cast 8   ; bool
   if $L0 void
     data.const 0 17   ; pool[0] std_core$Stop[]
@@ -1117,10 +1121,12 @@ fn 9 std_core$Range$Iterator$next__i32 (ref) -> any
     array.get 17 safe   ; std_core$Stop[]
     return
   end $L0
-  local.field 0 11 4   ; arg 0 std_core$Range__i32.cursor
+  local.get 0   ; arg 0
+  struct.get 11 4   ; std_core$Range__i32.cursor
   ref.cast 4   ; i32
   local.set 1   ; v
-  local.field 0 11 1   ; arg 0 std_core$Range__i32.end
+  local.get 0   ; arg 0
+  struct.get 11 1   ; std_core$Range__i32.end
   ref.cast 4   ; i32
   local.set 2   ; $field_7
   local.get 1   ; v
@@ -1138,14 +1144,16 @@ fn 9 std_core$Range$Iterator$next__i32 (ref) -> any
     retag 4   ; i32
     return
   end $L1
-  local.field 0 11 2   ; arg 0 std_core$Range__i32.inclusive
+  local.get 0   ; arg 0
+  struct.get 11 2   ; std_core$Range__i32.inclusive
   ref.cast 8   ; bool
   bool.not
   if $L2 void
     bool.const true
     local.set 3   ; or_res
   else
-    local.field 0 11 1   ; arg 0 std_core$Range__i32.end
+    local.get 0   ; arg 0
+    struct.get 11 1   ; std_core$Range__i32.end
     ref.cast 4   ; i32
     local.set 2   ; $field_7
     local.get 1   ; v
@@ -1392,7 +1400,8 @@ fn 15 std_console$write (u8,string) -> void
 end
 
 fn 16 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 17 std_console$write_bytes (u8,ref,i64) -> i32

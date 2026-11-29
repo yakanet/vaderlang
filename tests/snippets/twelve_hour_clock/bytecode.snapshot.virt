@@ -90,7 +90,8 @@ fn 1 snippet$twelve_hour (u8) -> u8
   i32.const 0
   i32.eq
   if $L0 void
-    return.lit i32.const 12
+    i32.const 12
+    return
   end $L0
   local.get 0   ; arg 0
   i32.const 12
@@ -107,19 +108,22 @@ fn 1 snippet$twelve_hour (u8) -> u8
 end
 
 fn 2 snippet$dial (ref) -> u8
-  local.field 0 4 0   ; arg 0 snippet$Clock.hour
+  local.get 0   ; arg 0
+  struct.get 4 0   ; snippet$Clock.hour
   ref.cast 2   ; u8
   i32.const 12
   u32.lt
   if $L0 void
   else
-    local.field 0 4 0   ; arg 0 snippet$Clock.hour
+    local.get 0   ; arg 0
+    struct.get 4 0   ; snippet$Clock.hour
     ref.cast 2   ; u8
     i32.const 12
     u8.checked_sub
     return
   end $L0
-  local.field 0 4 0   ; arg 0 snippet$Clock.hour
+  local.get 0   ; arg 0
+  struct.get 4 0   ; snippet$Clock.hour
   ref.cast 2   ; u8
   return
 end
@@ -137,9 +141,11 @@ fn 3 snippet$breakfast (u8) -> any
       retag 2   ; u8
       return
     end $L1
-    return.lit null.const
+    null.const
+    return
   end $L0
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 4 snippet$daylight (u8) -> any
@@ -147,7 +153,8 @@ fn 4 snippet$daylight (u8) -> any
   i32.const 6
   u32.lt
   if $L0 void
-    return.lit null.const
+    null.const
+    return
   end $L0
   local.get 0   ; arg 0
   i32.const 20
@@ -158,7 +165,8 @@ fn 4 snippet$daylight (u8) -> any
     retag 2   ; u8
     return
   end $L1
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 5 snippet$after_dark (u8) -> u8
@@ -178,7 +186,8 @@ fn 5 snippet$after_dark (u8) -> u8
   local.get 1   ; or_res
   if $L1 void
   else
-    return.lit i32.const 24
+    i32.const 24
+    return
   end $L1
   local.get 0   ; arg 0
   i32.const 1
@@ -576,7 +585,8 @@ fn 10 snippet$main () -> i32
   local.get 3   ; __off_1
   call 13   ; std_core$finish_buffer
   call 20   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 11 concat_3 (string,string,string) -> string
@@ -831,7 +841,8 @@ fn 17 std_console$write (u8,string) -> void
 end
 
 fn 18 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 19 std_console$write_bytes (u8,ref,i64) -> i32

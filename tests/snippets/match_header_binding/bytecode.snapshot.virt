@@ -105,7 +105,8 @@ fn 2 snippet$unwrap (ref) -> i32
   local $field_14 i32
   i32.const 7
   local.set 1   ; inner
-  local.field 0 6 0   ; arg 0 snippet$Box.inner
+  local.get 0   ; arg 0
+  struct.get 6 0   ; snippet$Box.inner
   local.tee 2   ; __scrut_0
   local.set 3   ; inner
   local.get 2   ; __scrut_0
@@ -247,7 +248,8 @@ fn 3 snippet$main () -> i32
   local.get 1   ; __off_1
   call 5   ; std_core$finish_buffer
   call 11   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 4 concat_2 (string,string) -> string
@@ -478,7 +480,8 @@ fn 8 std_console$write (u8,string) -> void
 end
 
 fn 9 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 10 std_console$write_bytes (u8,ref,i64) -> i32

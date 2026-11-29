@@ -125,7 +125,8 @@ fn 2 snippet$from_input (i64) -> string
     call 0   ; snippet$am
     return
   end $L1
-  return.lit string.const 4   ; "out of the morning"
+  string.const 4   ; "out of the morning"
+  return
 end
 
 fn 3 snippet$digit (u8) -> i32
@@ -150,7 +151,8 @@ fn 3 snippet$digit (u8) -> i32
     u8.to_i32
     return
   end $L1
-  return.lit i32.const -1
+  i32.const -1
+  return
 end
 
 fn 4 snippet$millis (u8) -> i64
@@ -167,13 +169,15 @@ fn 5 snippet$either (i64,u8,bool) -> i64
   i64.const 0
   i64.lt
   if $L0 void
-    return.lit i64.const -1
+    i64.const -1
+    return
   end $L0
   local.get 0   ; arg 0
   i64.const 23
   i64.gt
   if $L1 void
-    return.lit i64.const -1
+    i64.const -1
+    return
   end $L1
   local.get 2   ; arg 2
   if $L2 void
@@ -202,7 +206,8 @@ fn 6 snippet$doubled (i64,u8) -> i64
   i64.const 0
   i64.lt
   if $L0 void
-    return.lit i64.const -1
+    i64.const -1
+    return
   end $L0
   local.get 0   ; arg 0
   i64.const 23
@@ -238,7 +243,8 @@ fn 6 snippet$doubled (i64,u8) -> i64
     i64.checked_add
     return
   end $L1
-  return.lit i64.const -1
+  i64.const -1
+  return
 end
 
 fn 7 snippet$main (ref) -> i32
@@ -381,7 +387,8 @@ fn 7 snippet$main (ref) -> i32
   local.get 7   ; __off_1
   call 12   ; std_core$finish_buffer
   call 19   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 8 snippet$head__Int_in_0___23 (ref) -> u8
@@ -830,7 +837,8 @@ fn 16 std_console$write (u8,string) -> void
 end
 
 fn 17 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 18 std_console$write_bytes (u8,ref,i64) -> i32

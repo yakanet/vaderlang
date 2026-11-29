@@ -584,11 +584,6 @@ push_op :: fn(
             literal :: constant_of(ctx, op, function) else return literal
             out.push(literal)
         }
-        is Bc.ReturnLit -> {
-            literal :: constant_of(ctx, op.value, function) else return literal
-            out.push(literal)
-            out.push_plain(.Return)
-        }
         is Bc.LocalGet -> { out.push(LocalGet { .index = op.slot }) }
         is Bc.GlobalGet -> { out.push(GlobalGet { .index = op.index }) }
         is Bc.GlobalSet -> { out.push(GlobalSet { .index = op.index }) }
@@ -641,10 +636,6 @@ push_op :: fn(
             out.push(StructNew { .type_index = t })
         }
         is Bc.StructGet -> {
-            return push_field_read(ctx, out, op.type_id, op.field_index, function)
-        }
-        is Bc.LocalField -> {
-            out.push(LocalGet { .index = op.slot })
             return push_field_read(ctx, out, op.type_id, op.field_index, function)
         }
         is Bc.StructSet -> { return push_field_write(ctx, scratch, out, op, function) }
@@ -725,8 +716,6 @@ plain_op_of :: fn(op: Bc.Op) -> WasmOp | null = @partial match op {
     is Bc.I64ShrU     -> .I64ShrU
     is Bc.BoolEq      -> .I32Eq
     is Bc.BoolNe      -> .I32Ne
-    is Bc.BoolAnd     -> .I32And
-    is Bc.BoolOr      -> .I32Or
     is Bc.BoolNot     -> .I32Eqz
     // A string is an atom: two strings with the same bytes are the same atom.
     is Bc.StringEq    -> .I32Eq
@@ -1011,7 +1000,7 @@ straight :: fn(body: Bc.Op[]) -> Bc.BytecodeModule = program_of(body, [-1] * bod
 
 @test
 test_wasm_module_of_returns_a_constant :: fn() -> void {
-    program :: straight([Bc.ReturnLit { .value = Bc.I32Const { .value = 42 } }])
+    program :: straight([Bc.I32Const { .value = 42 }, Bc.Return {}])
     wasm :: wasm_module_of(program, "") else panic(wasm.reason)
     assert_eq(wasm.types.len(), 1)
     assert(
@@ -1027,7 +1016,7 @@ test_wasm_module_of_returns_a_constant :: fn() -> void {
 // `run` calls the entry and turns its code into the case of `result`.
 @test
 test_run_calls_the_entry_and_tests_its_code :: fn() -> void {
-    program :: straight([Bc.ReturnLit { .value = Bc.I32Const { .value = 0 } }])
+    program :: straight([Bc.I32Const { .value = 0 }, Bc.Return {}])
     wasm :: wasm_module_of(program, "") else panic(wasm.reason)
     run :: wasm.functions[wasm.exports[0].function_index].body
     call :: run[0]
@@ -1044,7 +1033,8 @@ test_an_interface_import_precedes_the_functions :: fn() -> void {
         [
             Bc.CallImport { .index = 0 },
             Bc.Drop {},
-            Bc.ReturnLit { .value = Bc.I32Const { .value = 0 } },
+            Bc.I32Const { .value = 0 },
+            Bc.Return {},
         ],
     )
     signature :: Bc.BcSignature {
@@ -1086,7 +1076,8 @@ test_two_declarations_of_a_function_share_its_import :: fn() -> void {
         [
             Bc.CallImport { .index = 1 },
             Bc.Drop {},
-            Bc.ReturnLit { .value = Bc.I32Const { .value = 0 } },
+            Bc.I32Const { .value = 0 },
+            Bc.Return {},
         ],
     )
     signature :: Bc.BcSignature {
@@ -1123,7 +1114,7 @@ test_two_declarations_of_a_function_share_its_import :: fn() -> void {
 // Two declarations of one function that disagree on its WIT type stop the build.
 @test
 test_two_declarations_of_a_function_agree_on_its_type :: fn() -> void {
-    program :: straight([Bc.ReturnLit { .value = Bc.I32Const { .value = 0 } }])
+    program :: straight([Bc.I32Const { .value = 0 }, Bc.Return {}])
     signature :: Bc.BcSignature {
         .params = [],
         .results = [.U64],
@@ -1155,7 +1146,7 @@ test_two_declarations_of_a_function_agree_on_its_type :: fn() -> void {
 
 @test
 test_an_entry_taking_argv_reads_get_arguments :: fn() -> void {
-    program :: straight([Bc.ReturnLit { .value = Bc.I32Const { .value = 0 } }])
+    program :: straight([Bc.I32Const { .value = 0 }, Bc.Return {}])
     program.functions[0].signature.params = [.Ref]
     program.types = [Bc.BcScalar { .val = .String }, Bc.BcArray { .element = 0 }]
     wasm :: wasm_module_of(program, "") else panic(wasm.reason)
@@ -1179,7 +1170,8 @@ test_a_bytecode_global_takes_the_first_global :: fn() -> void {
     body: Bc.Op[]: [
         Bc.GlobalGet { .index = 0 },
         Bc.Drop {},
-        Bc.ReturnLit { .value = Bc.I32Const { .value = 0 } },
+        Bc.I32Const { .value = 0 },
+        Bc.Return {},
     ]
     program :: straight(body)
     program.types = [Bc.BcScalar { .val = .I64 }]
@@ -1207,7 +1199,7 @@ test_a_scalar_passed_to_an_any_parameter_is_boxed :: fn() -> void {
         .name = "twice",
         .is_main = false,
         .signature = Bc.BcSignature { ...program.functions[0].signature, .params = [.Any] },
-        .body = [Bc.ReturnLit { .value = Bc.I32Const { .value = 0 } }],
+        .body = [Bc.I32Const { .value = 0 }, Bc.Return {}],
         .jump_table = [-1],
     }
     program.functions.push(twice)
@@ -1294,7 +1286,8 @@ test_branch_depth_of_a_loop_and_a_block :: fn() -> void {
         Bc.Branch {},
         Bc.End {},
         Bc.End {},
-        Bc.ReturnLit { .value = Bc.I32Const { .value = 0 } },
+        Bc.I32Const { .value = 0 },
+        Bc.Return {},
     ]
     jump_table: i32[]: [-1, -1, 1, -1, -1, -1, 9, -1, -1, -1]
     wasm :: wasm_module_of(program_of(body, jump_table), "") else panic(wasm.reason)

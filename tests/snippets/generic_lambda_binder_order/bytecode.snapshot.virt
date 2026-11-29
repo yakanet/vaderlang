@@ -75,7 +75,8 @@ fn 0 snippet$main () -> i32
   local.get 4   ; __off_1
   call 8   ; std_core$finish_buffer
   call 17   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 __lambda_snippet_0 () -> ref
@@ -793,7 +794,8 @@ fn 14 std_console$write (u8,string) -> void
 end
 
 fn 15 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 16 std_console$write_bytes (u8,ref,i64) -> i32

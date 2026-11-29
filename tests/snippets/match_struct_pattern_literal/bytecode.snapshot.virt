@@ -243,13 +243,14 @@ fn 1 snippet$main () -> i32
       local.tee 3   ; v
       string.const 7   ; "bob"
       struct.new_stack 7   ; snippet$P
-      local.set 4   ; p
-      local.field 4 7 0   ; p snippet$P.x
+      local.tee 4   ; p
+      struct.get 7 0   ; snippet$P.x
       ref.cast 6   ; i32
       i32.const 10
       i32.eq
       if $L2 void
-        local.field 4 7 1   ; p snippet$P.name
+        local.get 4   ; p
+        struct.get 7 1   ; snippet$P.name
         ref.cast 5   ; string
         local.tee 5   ; __p_5
         string.byte_len
@@ -359,7 +360,8 @@ fn 1 snippet$main () -> i32
   struct.new 4   ; snippet$Square
   call 0   ; snippet$describe
   call 10   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 concat_2 (string,string) -> string
@@ -670,7 +672,8 @@ fn 7 std_console$write (u8,string) -> void
 end
 
 fn 8 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 9 std_console$write_bytes (u8,ref,i64) -> i32

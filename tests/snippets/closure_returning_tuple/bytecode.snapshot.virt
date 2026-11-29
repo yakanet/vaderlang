@@ -30,11 +30,12 @@ fn 0 snippet$apply (ref,i32) -> (i32,i32)
   retag 3   ; i32
   local.get 0   ; arg 0
   call.indirect 2   ; fn
-  local.set 2   ; $call_ind_2
-  local.field 2 4 0   ; $call_ind_2 __Tuple_i32_i32_3103e027._0
+  local.tee 2   ; $call_ind_2
+  struct.get 4 0   ; __Tuple_i32_i32_3103e027._0
   ref.cast 3   ; i32
   local.set 3   ; $ret_elem_3
-  local.field 2 4 1   ; $call_ind_2 __Tuple_i32_i32_3103e027._1
+  local.get 2   ; $call_ind_2
+  struct.get 4 1   ; __Tuple_i32_i32_3103e027._1
   ref.cast 3   ; i32
   local.set 4   ; $ret_elem_4
   local.get 3   ; $ret_elem_3
@@ -51,8 +52,8 @@ fn 1 snippet$main () -> i32
   local $cast_21 i64
   i32.const 3
   struct.new 13   ; $Cell_i32_2af2b319
-  local.set 0   ; k
-  local.field 0 13 0   ; k $Cell_i32_2af2b319.value
+  local.tee 0   ; k
+  struct.get 13 0   ; $Cell_i32_2af2b319.value
   i32.const 1
   i32.checked_add
   local.set 1   ; $add_checked_5
@@ -96,20 +97,23 @@ fn 1 snippet$main () -> i32
   local.get 4   ; __off_3
   call 4   ; std_core$finish_buffer
   call 10   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 __lambda_snippet_0 (ref,i32) -> ref
   local $cell_get_3 i32
   local $cell_get_6 i32
-  local.field 0 5 0   ; arg 0 __lambda_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 5 0   ; __lambda_env_snippet_1.cap_0
   struct.get 13 0   ; $Cell_i32_2af2b319.value
   local.set 2   ; $cell_get_3
   local.get 1   ; arg 1
   local.get 2   ; $cell_get_3
   i32.checked_add
   local.set 2   ; $cell_get_3
-  local.field 0 5 0   ; arg 0 __lambda_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 5 0   ; __lambda_env_snippet_1.cap_0
   struct.get 13 0   ; $Cell_i32_2af2b319.value
   local.set 3   ; $cell_get_6
   local.get 1   ; arg 1
@@ -350,7 +354,8 @@ fn 7 std_console$write (u8,string) -> void
 end
 
 fn 8 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 9 std_console$write_bytes (u8,ref,i64) -> i32

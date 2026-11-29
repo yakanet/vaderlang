@@ -90,8 +90,8 @@ fn 0 snippet$main () -> i32
           local.get 1   ; $struct_5
           local.get 6   ; __for_i_2
           array.get 6   ; snippet$Decl[]
-          local.set 2   ; $struct_14
-          local.field 2 4 0   ; $struct_14 snippet$Decl.name
+          local.tee 2   ; $struct_14
+          struct.get 4 0   ; snippet$Decl.name
           ref.cast 3   ; string
           local.tee 7   ; __p_0
           string.byte_len
@@ -113,7 +113,8 @@ fn 0 snippet$main () -> i32
           string.const 3   ; "="
           call 3   ; std_core$write_string_at
           local.set 10   ; __off_2
-          local.field 2 4 1   ; $struct_14 snippet$Decl.id
+          local.get 2   ; $struct_14
+          struct.get 4 1   ; snippet$Decl.id
           ref.cast 2   ; i32
           i32.to_i64
           local.set 11   ; $cast_48
@@ -140,7 +141,8 @@ fn 0 snippet$main () -> i32
       br $L0
     end $L1
   end $L0
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 concat_2 (string,string) -> string
@@ -371,7 +373,8 @@ fn 5 std_console$write (u8,string) -> void
 end
 
 fn 6 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 7 std_console$write_bytes (u8,ref,i64) -> i32

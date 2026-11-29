@@ -14,9 +14,8 @@ Bc :: import "vader/core/bytecode"
 
 // ---- constants and locals -------------------------------------------------
 
-/// C source for a constant op: used both for the `return.lit` payload
-/// (`emit_return_lit`) and the const-push path (`push_const`). Exhaustive
-/// over the closed `ConstOp` union.
+/// C source for a constant op, pushed by `push_const`. Exhaustive over the
+/// closed `ConstOp` union.
 ///
 /// @param ctx  emit context: supplies the null primitive tag and the
 ///             string-literal atom ids.

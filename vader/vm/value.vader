@@ -232,7 +232,7 @@ export read_struct :: fn(v: Value, at_pc: i32, label: string) -> StructVal | Tra
 
 /// Unwrap `v` as a struct then read its `field_index`-th field. Combines
 /// the struct-tag check and the bounds check used by every field-read op
-/// (`struct.get`, `local.field`).
+/// (`struct.get`).
 ///
 /// @param v            the candidate `Value` (typically off the stack
 ///                     or out of `frame.slots`).
@@ -240,7 +240,7 @@ export read_struct :: fn(v: Value, at_pc: i32, label: string) -> StructVal | Tra
 ///                     `<` the unwrapped struct's field count.
 /// @param at_pc        pc of the op (recorded in the Trap message).
 /// @param label        short label used as the Trap-message prefix
-///                     (e.g. `"struct.get"`, `"local.field"`).
+///                     (e.g. `"struct.get"`).
 /// @return             the requested field value on success, or a `Trap`.
 /// @error              `v` isn't a struct, or `field_index` is out of range.
 export read_struct_field :: fn(v: Value, field_index: i32, at_pc: i32, label: string) -> Value | Trap {

@@ -53,13 +53,15 @@ fn 1 snippet$main (ref) -> i32
   i64.const 0
   i64.lt
   if $L0 void
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L0
   local.get 1   ; n
   i64.const 23
   i64.gt
   if $L1 void
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L1
   local.get 1   ; n
   i64.to_i32
@@ -280,19 +282,26 @@ fn 1 snippet$main (ref) -> i32
               local.get 1   ; n
               call 3   ; std_core$finish_buffer
               call 10   ; std_console$println__string
-              return.lit i32.const 0
+              i32.const 0
+              return
             end $L8
-            return.lit i32.const 3
+            i32.const 3
+            return
           end $L7
-          return.lit i32.const 3
+          i32.const 3
+          return
         end $L6
-        return.lit i32.const 3
+        i32.const 3
+        return
       end $L5
-      return.lit i32.const 3
+      i32.const 3
+      return
     end $L4
-    return.lit i32.const 2
+    i32.const 2
+    return
   end $L3
-  return.lit i32.const 2
+  i32.const 2
+  return
 end
 
 fn 2 concat_2 (string,string) -> string
@@ -603,7 +612,8 @@ fn 7 std_console$write (u8,string) -> void
 end
 
 fn 8 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 9 std_console$write_bytes (u8,ref,i64) -> i32

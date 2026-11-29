@@ -1387,7 +1387,8 @@ fn 5 snippet$main () -> i32
   local.get 1   ; $call_3
   call 11   ; std_core$finish_buffer
   call 18   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 6 snippet$counts$singleton () -> ref
@@ -1664,7 +1665,8 @@ fn 15 std_console$write (u8,string) -> void
 end
 
 fn 16 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 17 std_console$write_bytes (u8,ref,i64) -> i32

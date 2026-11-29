@@ -446,7 +446,8 @@ fn 1 snippet$main () -> i32
   string.const 17   ; "ant"
   string.const 18   ; "bee"
   call 24   ; std_testing$assert_lt__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 snippet$less__string (string,string) -> bool
@@ -936,7 +937,8 @@ fn 20 std_console$write (u8,string) -> void
 end
 
 fn 21 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 22 std_console$write_bytes (u8,ref,i64) -> i32

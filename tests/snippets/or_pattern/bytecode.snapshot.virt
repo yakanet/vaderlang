@@ -16,7 +16,8 @@ fn 0 snippet$can_go (u8) -> bool
   i32.const 2
   i32.eq
   if $L0 void
-    return.lit bool.const true
+    bool.const true
+    return
   end $L0
   local.get 0   ; arg 0
   i32.const 0
@@ -45,7 +46,8 @@ fn 0 snippet$can_go (u8) -> bool
   else
     unreachable "non-exhaustive match (T3013 should have caught this)"
   end $L3
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 1 snippet$points (i32) -> i32
@@ -107,7 +109,8 @@ fn 2 snippet$kind (any) -> i32
   local.get 0   ; arg 0
   type_check 7   ; union
   if $L0 void
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L0
   local.get 0   ; arg 0
   type_check 6   ; string
@@ -115,7 +118,8 @@ fn 2 snippet$kind (any) -> i32
   else
     unreachable "non-exhaustive match (T3013 should have caught this)"
   end $L1
-  return.lit i32.const 2
+  i32.const 2
+  return
 end
 
 fn 3 snippet$main () -> i32

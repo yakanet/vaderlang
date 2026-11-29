@@ -48,7 +48,8 @@ fn 0 snippet$greet (any) -> string
     call 6   ; concat_2
     return
   end $L0
-  return.lit string.const 1   ; "no animal"
+  string.const 1   ; "no animal"
+  return
 end
 
 fn 1 snippet$greet_v2 (any) -> string
@@ -66,7 +67,8 @@ fn 1 snippet$greet_v2 (any) -> string
     call 6   ; concat_2
     return
   end $L0
-  return.lit string.const 1   ; "no animal"
+  string.const 1   ; "no animal"
+  return
 end
 
 fn 2 snippet$greet_v3 (any) -> string
@@ -84,7 +86,8 @@ fn 2 snippet$greet_v3 (any) -> string
     call 6   ; concat_2
     return
   end $L0
-  return.lit string.const 4   ; "nada"
+  string.const 4   ; "nada"
+  return
 end
 
 fn 3 snippet$greet_v4 (any) -> string
@@ -102,7 +105,8 @@ fn 3 snippet$greet_v4 (any) -> string
     call 6   ; concat_2
     return
   end $L0
-  return.lit string.const 7   ; "missing"
+  string.const 7   ; "missing"
+  return
 end
 
 fn 4 snippet$combine (any,any) -> string
@@ -111,7 +115,8 @@ fn 4 snippet$combine (any,any) -> string
   local.get 0   ; arg 0
   type_check 0   ; null
   if $L0 void
-    return.lit string.const 8   ; "first missing"
+    string.const 8   ; "first missing"
+    return
   end $L0
   local.get 1   ; arg 1
   type_check 0   ; null
@@ -131,7 +136,8 @@ fn 4 snippet$combine (any,any) -> string
     call 7   ; concat_3
     return
   end $L1
-  return.lit string.const 9   ; "second missing"
+  string.const 9   ; "second missing"
+  return
 end
 
 fn 5 snippet$main () -> i32
@@ -184,7 +190,8 @@ fn 5 snippet$main () -> i32
   local.get 2   ; nothing
   call 4   ; snippet$combine
   call 11   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 6 concat_2 (string,string) -> string
@@ -320,7 +327,8 @@ fn 8 std_console$write (u8,string) -> void
 end
 
 fn 9 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 10 std_console$write_bytes (u8,ref,i64) -> i32

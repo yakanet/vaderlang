@@ -111,14 +111,17 @@ fn 2 snippet$describe_float (any) -> string
   end $L0
   local.get 1   ; and_res
   if $L1 void
-    return.lit string.const 4   ; "zero"
+    string.const 4   ; "zero"
+    return
   end $L1
-  return.lit string.const 3   ; "other"
+  string.const 3   ; "other"
+  return
 end
 
 fn 3 snippet$held (ref) -> string
   local if_res string
-  local.field 0 8 0   ; arg 0 snippet$Holder.v
+  local.get 0   ; arg 0
+  struct.get 8 0   ; snippet$Holder.v
   i64.const 5
   retag 5   ; i64
   ref.eq
@@ -127,7 +130,8 @@ fn 3 snippet$held (ref) -> string
     local.tee 1   ; if_res
     return
   end $L0
-  local.field 0 8 0   ; arg 0 snippet$Holder.v
+  local.get 0   ; arg 0
+  struct.get 8 0   ; snippet$Holder.v
   string.const 1   ; "a"
   retag 2   ; string
   ref.eq
@@ -144,10 +148,12 @@ end
 
 fn 4 snippet$measured (ref) -> string
   local and_res bool
-  local.field 0 9 0   ; arg 0 snippet$Measure.m
+  local.get 0   ; arg 0
+  struct.get 9 0   ; snippet$Measure.m
   type_check 7   ; f64
   if $L0 void
-    local.field 0 9 0   ; arg 0 snippet$Measure.m
+    local.get 0   ; arg 0
+    struct.get 9 0   ; snippet$Measure.m
     ref.cast 7   ; f64
     f64.const 0.0 0
     f64.eq
@@ -158,20 +164,25 @@ fn 4 snippet$measured (ref) -> string
   end $L0
   local.get 1   ; and_res
   if $L1 void
-    return.lit string.const 8   ; "measures zero"
+    string.const 8   ; "measures zero"
+    return
   end $L1
-  return.lit string.const 9   ; "measures other"
+  string.const 9   ; "measures other"
+  return
 end
 
 fn 5 snippet$boxed (ref) -> string
-  local.field 0 10 0   ; arg 0 snippet$Boxed__i64.v
+  local.get 0   ; arg 0
+  struct.get 10 0   ; snippet$Boxed__i64.v
   i64.const 5
   retag 5   ; i64
   ref.eq
   if $L0 void
-    return.lit string.const 10   ; "boxes five"
+    string.const 10   ; "boxes five"
+    return
   end $L0
-  return.lit string.const 11   ; "boxes other"
+  string.const 11   ; "boxes other"
+  return
 end
 
 fn 6 snippet$named (string) -> string
@@ -179,9 +190,11 @@ fn 6 snippet$named (string) -> string
   string.const 12   ; "readme"
   call 0   ; snippet$Path$std_core$Equals$equals
   if $L0 void
-    return.lit string.const 12   ; "readme"
+    string.const 12   ; "readme"
+    return
   end $L0
-  return.lit string.const 3   ; "other"
+  string.const 3   ; "other"
+  return
 end
 
 fn 7 snippet$shape (any) -> string
@@ -415,7 +428,8 @@ fn 8 snippet$main () -> i32
   local.get 0   ; five
   call 13   ; std_core$finish_buffer
   call 22   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 9 concat_5 (string,string,string,string,string) -> string
@@ -1206,7 +1220,8 @@ fn 19 std_console$write (u8,string) -> void
 end
 
 fn 20 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 21 std_console$write_bytes (u8,ref,i64) -> i32
@@ -1499,7 +1514,8 @@ end
 fn 25 std_string__builder$append_char (ref,char) -> void
   local $field_2 ref
   local $call_4 string
-  local.field 0 19 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 19 0   ; std_string__builder$StringBuilder.parts
   local.set 2   ; $field_2
   local.get 1   ; arg 1
   call 17   ; std_core$utf8_encode
@@ -1520,19 +1536,22 @@ fn 26 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
   local __for_i_2 i64
   local p string
   local $call_27 i64
-  local.field 0 19 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 19 0   ; std_string__builder$StringBuilder.parts
   array.len
   local.tee 1   ; n
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit string.const 24   ; ""
+    string.const 24   ; ""
+    return
   end $L0
   local.get 1   ; n
   i64.const 1
   i64.eq
   if $L1 void
-    local.field 0 19 0   ; arg 0 std_string__builder$StringBuilder.parts
+    local.get 0   ; arg 0
+    struct.get 19 0   ; std_string__builder$StringBuilder.parts
     i32.const 0
     array.get 20   ; string[]
     ref.cast 2   ; string
@@ -1545,7 +1564,8 @@ fn 26 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; off
-  local.field 0 19 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 19 0   ; std_string__builder$StringBuilder.parts
   local.tee 4   ; __for_arr_0
   array.len
   local.set 5   ; __for_len_1
@@ -1593,7 +1613,8 @@ fn 27 std_string__builder$byte_len (ref) -> i64
   local $call_12 i64
   i64.const 0
   local.set 1   ; total
-  local.field 0 19 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 19 0   ; std_string__builder$StringBuilder.parts
   local.tee 2   ; __for_arr_0
   array.len
   local.set 3   ; __for_len_1

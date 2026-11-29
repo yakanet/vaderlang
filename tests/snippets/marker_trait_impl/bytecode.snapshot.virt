@@ -31,7 +31,8 @@ fn 0 snippet$name_of (any) -> string
   type_check 5   ; snippet$User
   if $L0 void
   else
-    return.lit string.const 0   ; "?"
+    string.const 0   ; "?"
+    return
   end $L0
   local.get 0   ; arg 0
   ref.cast 5   ; snippet$User
@@ -57,7 +58,8 @@ fn 1 snippet$main () -> i32
   local.get 1   ; $call_7
   call 2   ; concat_3
   call 7   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 concat_3 (string,string,string) -> string
@@ -193,7 +195,8 @@ fn 4 std_console$write (u8,string) -> void
 end
 
 fn 5 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 6 std_console$write_bytes (u8,ref,i64) -> i32

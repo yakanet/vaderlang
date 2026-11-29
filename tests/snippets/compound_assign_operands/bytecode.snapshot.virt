@@ -88,14 +88,16 @@ fn 1 snippet$pick (ref) -> ref
 end
 
 fn 2 snippet$Cell$std_core$Index$at (ref,i64) -> i32
-  local.field 0 4 0   ; arg 0 snippet$Cell.slots
+  local.get 0   ; arg 0
+  struct.get 4 0   ; snippet$Cell.slots
   local.get 1   ; arg 1
   load_slot_i32
   return
 end
 
 fn 3 snippet$Cell$std_core$IndexSet$set_at (ref,i64,i32) -> void
-  local.field 0 4 0   ; arg 0 snippet$Cell.slots
+  local.get 0   ; arg 0
+  struct.get 4 0   ; snippet$Cell.slots
   local.get 1   ; arg 1
   local.get 2   ; arg 2
   store_slot_i32
@@ -124,14 +126,16 @@ fn 4 snippet$Shelf$std_core$Index$at (ref,i64) -> ref
   local.get 3   ; __off_1
   call 12   ; std_core$finish_buffer
   call 18   ; std_console$println__string
-  local.field 0 6 0   ; arg 0 snippet$Shelf.items
+  local.get 0   ; arg 0
+  struct.get 6 0   ; snippet$Shelf.items
   local.get 1   ; arg 1
   array.get 13   ; snippet$Counter[]
   return
 end
 
 fn 5 snippet$Two$Stepper$step (ref) -> i32
-  return.lit i32.const 2
+  i32.const 2
+  return
 end
 
 fn 6 snippet$Two$Stepper$advance (ref,ref) -> void
@@ -251,9 +255,11 @@ fn 7 snippet$main () -> i32
   i64.const 0
   call 0   ; snippet$slot
   local.set 1   ; __place_operand_0
-  local.field 3 11 0   ; __buf_1 snippet$Holder.items
+  local.get 3   ; __buf_1
+  struct.get 11 0   ; snippet$Holder.items
   local.set 5   ; $field_43
-  local.field 3 11 0   ; __buf_1 snippet$Holder.items
+  local.get 3   ; __buf_1
+  struct.get 11 0   ; snippet$Holder.items
   local.get 1   ; __place_operand_0
   load_slot_i32
   i32.const 7
@@ -273,7 +279,8 @@ fn 7 snippet$main () -> i32
   string.const 5   ; "holder = "
   call 13   ; std_core$write_string_at
   local.set 1   ; __place_operand_0
-  local.field 3 11 0   ; __buf_1 snippet$Holder.items
+  local.get 3   ; __buf_1
+  struct.get 11 0   ; snippet$Holder.items
   i32.const 0
   load_slot_i32
   i32.to_i64
@@ -288,7 +295,8 @@ fn 7 snippet$main () -> i32
   string.const 4   ; " "
   call 13   ; std_core$write_string_at
   local.set 1   ; __place_operand_0
-  local.field 3 11 0   ; __buf_1 snippet$Holder.items
+  local.get 3   ; __buf_1
+  struct.get 11 0   ; snippet$Holder.items
   i32.const 1
   load_slot_i32
   i32.to_i64
@@ -325,8 +333,8 @@ fn 7 snippet$main () -> i32
   local.get 3   ; __buf_1
   local.get 1   ; __place_operand_0
   array.get 19   ; snippet$Row[]
-  local.set 5   ; $field_43
-  local.field 5 12 0   ; $field_43 snippet$Row.cells
+  local.tee 5   ; $field_43
+  struct.get 12 0   ; snippet$Row.cells
   local.set 6   ; $field_85
   local.get 5   ; $field_43
   struct.get 12 0   ; snippet$Row.cells
@@ -383,8 +391,8 @@ fn 7 snippet$main () -> i32
   local.get 3   ; __buf_1
   local.get 1   ; __place_operand_0
   call 4   ; snippet$Shelf$std_core$Index$at
-  local.set 5   ; $field_43
-  local.field 5 3 0   ; $field_43 snippet$Counter.count
+  local.tee 5   ; $field_43
+  struct.get 3 0   ; snippet$Counter.count
   ref.cast 5   ; i32
   i32.const 10
   i32.checked_add
@@ -402,7 +410,8 @@ fn 7 snippet$main () -> i32
   string.const 7   ; "shelf = "
   call 13   ; std_core$write_string_at
   local.set 1   ; __place_operand_0
-  local.field 3 6 0   ; __buf_1 snippet$Shelf.items
+  local.get 3   ; __buf_1
+  struct.get 6 0   ; snippet$Shelf.items
   i32.const 1
   array.get 13   ; snippet$Counter[]
   struct.get 3 0   ; snippet$Counter.count
@@ -422,8 +431,8 @@ fn 7 snippet$main () -> i32
   struct.new 3   ; snippet$Counter
   local.tee 3   ; __buf_1
   call 1   ; snippet$pick
-  local.set 5   ; $field_43
-  local.field 5 3 0   ; $field_43 snippet$Counter.count
+  local.tee 5   ; $field_43
+  struct.get 3 0   ; snippet$Counter.count
   ref.cast 5   ; i32
   i32.const 3
   i32.checked_add
@@ -441,7 +450,8 @@ fn 7 snippet$main () -> i32
   string.const 8   ; "shared = "
   call 13   ; std_core$write_string_at
   local.set 1   ; __place_operand_0
-  local.field 3 3 0   ; __buf_1 snippet$Counter.count
+  local.get 3   ; __buf_1
+  struct.get 3 0   ; snippet$Counter.count
   ref.cast 5   ; i32
   i32.to_i64
   local.set 4   ; $cast_20
@@ -563,7 +573,8 @@ fn 7 snippet$main () -> i32
   local.tee 9   ; k
   struct.new 9   ; __lambda_env_snippet_1
   local.set 3   ; __buf_1
-  local.field 9 21 0   ; k $Cell_i64_2ae1af19.value
+  local.get 9   ; k
+  struct.get 21 0   ; $Cell_i64_2ae1af19.value
   local.set 1   ; __place_operand_0
   local.get 0   ; a
   local.get 1   ; __place_operand_0
@@ -620,7 +631,8 @@ fn 7 snippet$main () -> i32
   string.const 16   ; " k="
   call 13   ; std_core$write_string_at
   local.set 1   ; __place_operand_0
-  local.field 9 21 0   ; k $Cell_i64_2ae1af19.value
+  local.get 9   ; k
+  struct.get 21 0   ; $Cell_i64_2ae1af19.value
   local.set 4   ; $cast_20
   local.get 3   ; __buf_1
   local.get 1   ; __place_operand_0
@@ -700,14 +712,17 @@ fn 7 snippet$main () -> i32
   local.get 1   ; __place_operand_0
   call 12   ; std_core$finish_buffer
   call 18   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 8 __lambda_snippet_0 (ref) -> i32
-  local.field 0 9 0   ; arg 0 __lambda_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 9 0   ; __lambda_env_snippet_1.cap_0
   i64.const 2
   struct.set 21 0   ; $Cell_i64_2ae1af19.value
-  return.lit i32.const 1
+  i32.const 1
+  return
 end
 
 fn 9 snippet$bump_nth__snippet_Cell (ref,i64) -> void
@@ -1010,7 +1025,8 @@ fn 15 std_console$write (u8,string) -> void
 end
 
 fn 16 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 17 std_console$write_bytes (u8,ref,i64) -> i32

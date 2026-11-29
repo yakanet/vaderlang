@@ -157,11 +157,14 @@ fn 2 snippet$below_limit (i64) -> bool
         i64.gt
         return
       end $L2
-      return.lit bool.const false
+      bool.const false
+      return
     end $L1
-    return.lit bool.const false
+    bool.const false
+    return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 3 snippet$main () -> i32
@@ -246,7 +249,8 @@ fn 3 snippet$main () -> i32
   local.get 2   ; __off_1
   call 5   ; std_core$finish_buffer
   call 13   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 4 concat_2 (string,string) -> string
@@ -574,7 +578,8 @@ fn 10 std_console$write (u8,string) -> void
 end
 
 fn 11 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 12 std_console$write_bytes (u8,ref,i64) -> i32

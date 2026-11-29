@@ -457,7 +457,8 @@ fn 0 snippet$main () -> i32
   call 11   ; std_console$println__string
   string.const 31   ; "satisfies in a condition: i32 Add taken"
   call 11   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 concat_8 (string,string,string,string,string,string,string,string) -> string
@@ -847,7 +848,8 @@ fn 8 std_console$write (u8,string) -> void
 end
 
 fn 9 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 10 std_console$write_bytes (u8,ref,i64) -> i32

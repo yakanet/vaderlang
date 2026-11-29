@@ -1061,23 +1061,6 @@ apply_boxed :: fn(
             frame.sp = frame.sp - 1
             frame.pc = frame.pc + 1
         }
-        is bc.BoolAnd -> {
-            left :: read_bool(peek_val(frame, frame.sp - 2), frame.pc, "bool.and") else return left
-            right :: read_bool(peek_val(frame, frame.sp - 1), frame.pc, "bool.and")
-                else return right
-            frame.payload[frame.sp - 2] = if bool(left) && bool(right) { 1 } else { 0 }
-            frame.tag[frame.sp - 2] = .Bool
-            frame.sp = frame.sp - 1
-            frame.pc = frame.pc + 1
-        }
-        is bc.BoolOr -> {
-            left :: read_bool(peek_val(frame, frame.sp - 2), frame.pc, "bool.or") else return left
-            right :: read_bool(peek_val(frame, frame.sp - 1), frame.pc, "bool.or") else return right
-            frame.payload[frame.sp - 2] = if bool(left) || bool(right) { 1 } else { 0 }
-            frame.tag[frame.sp - 2] = .Bool
-            frame.sp = frame.sp - 1
-            frame.pc = frame.pc + 1
-        }
         is bc.BoolNot -> {
             operand :: read_bool(peek_val(frame, frame.sp - 1), frame.pc, "bool.not")
                 else return operand

@@ -49,7 +49,8 @@ fn 1 snippet$report (ref) -> void
   local __buf_0 ref
   local __off_1 i64
   local $cast_12 i64
-  local.field 0 4 0   ; arg 0 snippet$Bag.items
+  local.get 0   ; arg 0
+  struct.get 4 0   ; snippet$Bag.items
   type_check 0   ; null
   if $L0 void
     string.const 1   ; "not null: empty"
@@ -66,7 +67,8 @@ fn 1 snippet$report (ref) -> void
   string.const 0   ; "not null: count="
   call 11   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 4 0   ; arg 0 snippet$Bag.items
+  local.get 0   ; arg 0
+  struct.get 4 0   ; snippet$Bag.items
   call 0   ; snippet$count
   i32.to_i64
   local.set 3   ; $cast_12
@@ -83,64 +85,79 @@ fn 1 snippet$report (ref) -> void
 end
 
 fn 2 snippet$total (ref) -> i32
-  local.field 0 4 0   ; arg 0 snippet$Bag.items
+  local.get 0   ; arg 0
+  struct.get 4 0   ; snippet$Bag.items
   type_check 0   ; null
   if $L0 void
   else
-    local.field 0 4 0   ; arg 0 snippet$Bag.items
+    local.get 0   ; arg 0
+    struct.get 4 0   ; snippet$Bag.items
     call 0   ; snippet$count
     return
   end $L0
-  return.lit i32.const -1
+  i32.const -1
+  return
 end
 
 fn 3 snippet$convert (ref) -> i32
-  local.field 0 5 0   ; arg 0 snippet$Decl.body
+  local.get 0   ; arg 0
+  struct.get 5 0   ; snippet$Decl.body
   type_check 0   ; null
   if $L0 void
   else
-    local.field 0 5 0   ; arg 0 snippet$Decl.body
+    local.get 0   ; arg 0
+    struct.get 5 0   ; snippet$Decl.body
     struct.get 9 0   ; snippet$Block.span
     ref.cast 3   ; i32
     return
   end $L0
-  return.lit i32.const -1
+  i32.const -1
+  return
 end
 
 fn 4 snippet$span_if_block (ref) -> i32
-  local.field 0 5 0   ; arg 0 snippet$Decl.body
+  local.get 0   ; arg 0
+  struct.get 5 0   ; snippet$Decl.body
   type_check 9   ; snippet$Block
   if $L0 void
   else
-    return.lit i32.const -1
+    i32.const -1
+    return
   end $L0
-  local.field 0 5 0   ; arg 0 snippet$Decl.body
+  local.get 0   ; arg 0
+  struct.get 5 0   ; snippet$Decl.body
   struct.get 9 0   ; snippet$Block.span
   ref.cast 3   ; i32
   return
 end
 
 fn 5 snippet$span_if_present (ref) -> i32
-  local.field 0 5 0   ; arg 0 snippet$Decl.body
+  local.get 0   ; arg 0
+  struct.get 5 0   ; snippet$Decl.body
   type_check 0   ; null
   if $L0 void
   else
-    local.field 0 5 0   ; arg 0 snippet$Decl.body
+    local.get 0   ; arg 0
+    struct.get 5 0   ; snippet$Decl.body
     struct.get 9 0   ; snippet$Block.span
     ref.cast 3   ; i32
     return
   end $L0
-  return.lit i32.const -1
+  i32.const -1
+  return
 end
 
 fn 6 snippet$count_match (ref) -> i32
-  local.field 0 6 0   ; arg 0 snippet$Outer.inner
+  local.get 0   ; arg 0
+  struct.get 6 0   ; snippet$Outer.inner
   struct.get 11 0   ; snippet$Inner.flag
   type_check 0   ; null
   if $L0 void
-    return.lit i32.const 0
+    i32.const 0
+    return
   end $L0
-  local.field 0 6 0   ; arg 0 snippet$Outer.inner
+  local.get 0   ; arg 0
+  struct.get 6 0   ; snippet$Outer.inner
   struct.get 11 0   ; snippet$Inner.flag
   ref.cast 3   ; i32
   i32.const 1
@@ -149,17 +166,20 @@ fn 6 snippet$count_match (ref) -> i32
 end
 
 fn 7 snippet$unwrap (ref) -> i32
-  local.field 0 6 0   ; arg 0 snippet$Outer.inner
+  local.get 0   ; arg 0
+  struct.get 6 0   ; snippet$Outer.inner
   struct.get 11 0   ; snippet$Inner.flag
   type_check 0   ; null
   if $L0 void
   else
-    local.field 0 6 0   ; arg 0 snippet$Outer.inner
+    local.get 0   ; arg 0
+    struct.get 6 0   ; snippet$Outer.inner
     struct.get 11 0   ; snippet$Inner.flag
     ref.cast 3   ; i32
     return
   end $L0
-  return.lit i32.const -1
+  i32.const -1
+  return
 end
 
 fn 8 snippet$main () -> i32
@@ -218,7 +238,8 @@ fn 8 snippet$main () -> i32
   local.get 3   ; __off_1
   call 10   ; std_core$finish_buffer
   call 16   ; std_console$println__string
-  local.field 0 4 0   ; full snippet$Bag.items
+  local.get 0   ; full
+  struct.get 4 0   ; snippet$Bag.items
   type_check 0   ; null
   if $L0 void
     string.const 4   ; "match: empty"
@@ -234,7 +255,8 @@ fn 8 snippet$main () -> i32
     string.const 5   ; "match: count="
     call 11   ; std_core$write_string_at
     local.set 3   ; __off_1
-    local.field 0 4 0   ; full snippet$Bag.items
+    local.get 0   ; full
+    struct.get 4 0   ; snippet$Bag.items
     call 0   ; snippet$count
     i32.to_i64
     local.set 4   ; $cast_17
@@ -248,7 +270,8 @@ fn 8 snippet$main () -> i32
     call 10   ; std_core$finish_buffer
     call 16   ; std_console$println__string
   end $L0
-  local.field 1 4 0   ; empty snippet$Bag.items
+  local.get 1   ; empty
+  struct.get 4 0   ; snippet$Bag.items
   type_check 0   ; null
   if $L1 void
     string.const 4   ; "match: empty"
@@ -264,7 +287,8 @@ fn 8 snippet$main () -> i32
     string.const 5   ; "match: count="
     call 11   ; std_core$write_string_at
     local.set 3   ; __off_1
-    local.field 1 4 0   ; empty snippet$Bag.items
+    local.get 1   ; empty
+    struct.get 4 0   ; snippet$Bag.items
     call 0   ; snippet$count
     i32.to_i64
     local.set 4   ; $cast_17
@@ -481,7 +505,8 @@ fn 8 snippet$main () -> i32
   local.get 3   ; __off_1
   call 10   ; std_core$finish_buffer
   call 16   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 9 concat_2 (string,string) -> string
@@ -712,7 +737,8 @@ fn 13 std_console$write (u8,string) -> void
 end
 
 fn 14 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 15 std_console$write_bytes (u8,ref,i64) -> i32

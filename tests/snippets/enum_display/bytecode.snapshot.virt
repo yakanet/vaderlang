@@ -111,7 +111,8 @@ fn 1 snippet$maybe_direction (bool) -> any
     retag 6   ; snippet$Direction
     return
   end $L0
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 2 snippet$maybe_byte (bool) -> any
@@ -121,7 +122,8 @@ fn 2 snippet$maybe_byte (bool) -> any
     retag 2   ; u8
     return
   end $L0
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 3 snippet$main () -> i32
@@ -246,7 +248,8 @@ fn 3 snippet$main () -> i32
   local.get 1   ; $call_2
   call 13   ; concat_2
   call 66   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 4 snippet$Direction$std_core$Display$to_string (u8) -> string
@@ -293,7 +296,8 @@ fn 5 snippet$Status$std_core$Display$to_string (u8) -> string
   i32.const 0
   i32.eq
   if $L0 void
-    return.lit string.const 8   ; "Ok"
+    string.const 8   ; "Ok"
+    return
   end $L0
   local.get 0   ; arg 0
   i32.const 1
@@ -302,7 +306,8 @@ fn 5 snippet$Status$std_core$Display$to_string (u8) -> string
   else
     unreachable "non-exhaustive match (T3013 should have caught this)"
   end $L1
-  return.lit string.const 9   ; "Missing"
+  string.const 9   ; "Missing"
+  return
 end
 
 fn 6 snippet$show__snippet$Weight (u8) -> string
@@ -924,9 +929,11 @@ end
 fn 28 std_core$bool$Display$to_string (bool) -> string
   local.get 0   ; arg 0
   if $L0 void
-    return.lit string.const 16   ; "true"
+    string.const 16   ; "true"
+    return
   end $L0
-  return.lit string.const 17   ; "false"
+  string.const 17   ; "false"
+  return
 end
 
 fn 29 std_core$char$Display$to_string (char) -> string
@@ -942,7 +949,8 @@ fn 30 std_core$string$Display$to_string (string) -> string
 end
 
 fn 31 std_core$null$Display$to_string (null) -> string
-  return.lit string.const 18   ; "null"
+  string.const 18   ; "null"
+  return
 end
 
 fn 32 std_core$f32$Display$to_string (f32) -> string
@@ -968,7 +976,8 @@ fn 34 std_core$format_signed (i64) -> string
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit string.const 19   ; "0"
+    string.const 19   ; "0"
+    return
   end $L0
   local.get 0   ; arg 0
   i64.const 0
@@ -1077,7 +1086,8 @@ fn 35 std_core$format_unsigned (u64) -> string
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit string.const 19   ; "0"
+    string.const 19   ; "0"
+    return
   end $L0
   i64.const 0
   local.set 1   ; ndigits
@@ -1343,13 +1353,16 @@ fn 37 std_core$format_f32 (f32) -> string
     i64.const 0
     i64.ne
     if $L1 void
-      return.lit string.const 20   ; "nan"
+      string.const 20   ; "nan"
+      return
     end $L1
     local.get 2   ; sign
     if $L2 void
-      return.lit string.const 21   ; "-inf"
+      string.const 21   ; "-inf"
+      return
     end $L2
-    return.lit string.const 22   ; "inf"
+    string.const 22   ; "inf"
+    return
   end $L0
   local.get 4   ; biased
   i64.const 0
@@ -1361,9 +1374,11 @@ fn 37 std_core$format_f32 (f32) -> string
     if $L4 void
       local.get 2   ; sign
       if $L5 void
-        return.lit string.const 23   ; "-0.0"
+        string.const 23   ; "-0.0"
+        return
       end $L5
-      return.lit string.const 24   ; "0.0"
+      string.const 24   ; "0.0"
+      return
     end $L4
   end $L3
   local.get 3   ; significand
@@ -1408,13 +1423,16 @@ fn 38 std_core$format_f64 (f64) -> string
     i64.const 0
     i64.ne
     if $L1 void
-      return.lit string.const 20   ; "nan"
+      string.const 20   ; "nan"
+      return
     end $L1
     local.get 2   ; sign
     if $L2 void
-      return.lit string.const 21   ; "-inf"
+      string.const 21   ; "-inf"
+      return
     end $L2
-    return.lit string.const 22   ; "inf"
+    string.const 22   ; "inf"
+    return
   end $L0
   local.get 1   ; bits
   i64.const 0
@@ -1426,9 +1444,11 @@ fn 38 std_core$format_f64 (f64) -> string
     if $L4 void
       local.get 2   ; sign
       if $L5 void
-        return.lit string.const 23   ; "-0.0"
+        string.const 23   ; "-0.0"
+        return
       end $L5
-      return.lit string.const 24   ; "0.0"
+      string.const 24   ; "0.0"
+      return
     end $L4
   end $L3
   local.get 3   ; significand
@@ -2485,7 +2505,8 @@ fn 53 std_core$decimal_width (u64) -> i32
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L0
   i32.const 0
   local.set 1   ; width
@@ -2697,9 +2718,11 @@ end
 fn 60 std_core$b2u (bool) -> u64
   local.get 0   ; arg 0
   if $L0 void
-    return.lit i64.const 1
+    i64.const 1
+    return
   end $L0
-  return.lit i64.const 0
+  i64.const 0
+  return
 end
 
 fn 61 std_core$shifted (u64,u64) -> (u64,u64)
@@ -2828,7 +2851,8 @@ fn 63 std_console$write (u8,string) -> void
 end
 
 fn 64 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 65 std_console$write_bytes (u8,ref,i64) -> i32

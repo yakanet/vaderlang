@@ -41,9 +41,11 @@ fn 0 snippet$parse_hour (i64) -> any
       retag 4   ; u8
       return
     end $L1
-    return.lit null.const
+    null.const
+    return
   end $L0
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 1 snippet$hour_or_midnight (i64) -> u8
@@ -51,7 +53,8 @@ fn 1 snippet$hour_or_midnight (i64) -> u8
   i64.const 0
   i64.lt
   if $L0 void
-    return.lit i32.const 0
+    i32.const 0
+    return
   end $L0
   local.get 0   ; arg 0
   i64.const 23
@@ -64,7 +67,8 @@ fn 1 snippet$hour_or_midnight (i64) -> u8
     i32.bitand
     return
   end $L1
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 snippet$half_of_day (u8) -> string
@@ -133,15 +137,18 @@ fn 2 snippet$half_of_day (u8) -> string
 end
 
 fn 3 snippet$east_of_greenwich (ref) -> u8
-  local.field 0 6 0   ; arg 0 snippet$Reading.offset
+  local.get 0   ; arg 0
+  struct.get 6 0   ; snippet$Reading.offset
   ref.cast 8   ; i8
   i32.const 0
   i32.ge
   if $L0 void
   else
-    return.lit i32.const 0
+    i32.const 0
+    return
   end $L0
-  local.field 0 6 0   ; arg 0 snippet$Reading.offset
+  local.get 0   ; arg 0
+  struct.get 6 0   ; snippet$Reading.offset
   ref.cast 8   ; i8
   i8.to_i32
   i32.const 255
@@ -160,7 +167,8 @@ fn 4 snippet$wrapped (u8) -> u8
     u8.checked_add
     return
   end $L0
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 5 snippet$main () -> i32
@@ -388,7 +396,8 @@ fn 5 snippet$main () -> i32
   local.get 1   ; __off_2
   call 8   ; std_core$finish_buffer
   call 16   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 6 concat_3 (string,string,string) -> string
@@ -757,7 +766,8 @@ fn 13 std_console$write (u8,string) -> void
 end
 
 fn 14 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 15 std_console$write_bytes (u8,ref,i64) -> i32

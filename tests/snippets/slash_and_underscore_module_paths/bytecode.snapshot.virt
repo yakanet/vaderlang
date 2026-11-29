@@ -31,7 +31,8 @@ vtable snippet_kit$tags_Tag.tag 2 2
 export main 6
 
 fn 0 snippet$Badge$snippet_kit_tags$Tag$tag (ref) -> string
-  local.field 0 2 0   ; arg 0 snippet$Badge.name
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Badge.name
   ref.cast 3   ; string
   string.const 0   ; " from kit/tags"
   call 7   ; concat_2
@@ -39,7 +40,8 @@ fn 0 snippet$Badge$snippet_kit_tags$Tag$tag (ref) -> string
 end
 
 fn 1 snippet$Badge$snippet_kit__tags$Tag$tag (ref) -> string
-  local.field 0 2 0   ; arg 0 snippet$Badge.name
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Badge.name
   ref.cast 3   ; string
   string.const 1   ; " from kit_tags"
   call 7   ; concat_2
@@ -47,7 +49,8 @@ fn 1 snippet$Badge$snippet_kit__tags$Tag$tag (ref) -> string
 end
 
 fn 2 snippet$Badge$snippet_kit$tags_Tag$tag (ref) -> string
-  local.field 0 2 0   ; arg 0 snippet$Badge.name
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Badge.name
   ref.cast 3   ; string
   string.const 2   ; " from kit"
   call 7   ; concat_2
@@ -85,7 +88,8 @@ fn 6 snippet$main () -> i32
   local.get 0   ; badge
   call 5   ; snippet$via_kit
   call 11   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 7 concat_2 (string,string) -> string
@@ -180,7 +184,8 @@ fn 8 std_console$write (u8,string) -> void
 end
 
 fn 9 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 10 std_console$write_bytes (u8,ref,i64) -> i32

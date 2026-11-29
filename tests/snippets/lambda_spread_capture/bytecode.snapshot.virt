@@ -35,7 +35,8 @@ fn 0 snippet$main () -> i32
   local.set 1   ; __buf_1
   i64.const 0
   local.set 2   ; __off_2
-  local.field 0 4 0   ; q snippet$Point.x
+  local.get 0   ; q
+  struct.get 4 0   ; snippet$Point.x
   ref.cast 2   ; i32
   i32.to_i64
   local.set 3   ; $cast_14
@@ -49,7 +50,8 @@ fn 0 snippet$main () -> i32
   string.const 0   ; " "
   call 4   ; std_core$write_string_at
   local.set 2   ; __off_2
-  local.field 0 4 1   ; q snippet$Point.y
+  local.get 0   ; q
+  struct.get 4 1   ; snippet$Point.y
   ref.cast 2   ; i32
   i32.to_i64
   local.set 3   ; $cast_14
@@ -62,19 +64,19 @@ fn 0 snippet$main () -> i32
   local.get 2   ; __off_2
   call 3   ; std_core$finish_buffer
   call 9   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 __lambda_snippet_0 (ref) -> ref
-  local __spread_0 ref
   local $field_4 i32
-  local.field 0 3 0   ; arg 0 __lambda_env_snippet_1.cap_0
-  local.set 1   ; __spread_0
-  local.field 1 4 1   ; __spread_0 snippet$Point.y
+  local.get 0   ; arg 0
+  struct.get 3 0   ; __lambda_env_snippet_1.cap_0
+  struct.get 4 1   ; snippet$Point.y
   ref.cast 2   ; i32
-  local.set 2   ; $field_4
+  local.set 1   ; $field_4
   i32.const 10
-  local.get 2   ; $field_4
+  local.get 1   ; $field_4
   struct.new 4   ; snippet$Point
   return
 end
@@ -307,7 +309,8 @@ fn 6 std_console$write (u8,string) -> void
 end
 
 fn 7 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 8 std_console$write_bytes (u8,ref,i64) -> i32

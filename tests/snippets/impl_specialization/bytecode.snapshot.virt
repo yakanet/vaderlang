@@ -72,7 +72,8 @@ fn 1 snippet$fancy_or_plain (any) -> string
   type_check 21   ; ref snippet$Fancy
   if $L0 void
   else
-    return.lit string.const 0   ; "plain"
+    string.const 0   ; "plain"
+    return
   end $L0
   local.get 0   ; arg 0
   virtual.call 1 snippet$Fancy.fancy -> string
@@ -235,7 +236,8 @@ fn 2 snippet$main () -> i32
   local.get 4   ; $call_11
   call 29   ; concat_3
   call 37   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 3 snippet$Wrapper$Poke$poke__snippet_MonType$1 (ref) -> string
@@ -252,7 +254,8 @@ fn 3 snippet$Wrapper$Poke$poke__snippet_MonType$1 (ref) -> string
   string.const 4   ; "mon "
   call 32   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 5 0   ; arg 0 snippet$Wrapper__snippet_MonType.inner
+  local.get 0   ; arg 0
+  struct.get 5 0   ; snippet$Wrapper__snippet_MonType.inner
   struct.get 12 0   ; snippet$MonType.n
   ref.cast 7   ; i32
   i32.to_i64
@@ -269,7 +272,8 @@ fn 3 snippet$Wrapper$Poke$poke__snippet_MonType$1 (ref) -> string
 end
 
 fn 4 snippet$Wrapper$Tag$tag__snippet_MonType (ref) -> string
-  return.lit string.const 5   ; "tag"
+  string.const 5   ; "tag"
+  return
 end
 
 fn 5 snippet$Wrapper$Fancy$fancy__snippet_MonType (ref) -> string
@@ -286,7 +290,8 @@ fn 5 snippet$Wrapper$Fancy$fancy__snippet_MonType (ref) -> string
   string.const 6   ; "fancy "
   call 32   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 5 0   ; arg 0 snippet$Wrapper__snippet_MonType.inner
+  local.get 0   ; arg 0
+  struct.get 5 0   ; snippet$Wrapper__snippet_MonType.inner
   struct.get 12 0   ; snippet$MonType.n
   ref.cast 7   ; i32
   i32.to_i64
@@ -303,11 +308,13 @@ fn 5 snippet$Wrapper$Fancy$fancy__snippet_MonType (ref) -> string
 end
 
 fn 6 snippet$Wrapper$Poke$poke__Any (ref) -> string
-  return.lit string.const 7   ; "generic"
+  string.const 7   ; "generic"
+  return
 end
 
 fn 7 snippet$Wrapper$Poke$poke__string (ref) -> string
-  return.lit string.const 7   ; "generic"
+  string.const 7   ; "generic"
+  return
 end
 
 fn 8 snippet$Wrapper$Poke$poke__i32$2 (ref) -> string
@@ -324,7 +331,8 @@ fn 8 snippet$Wrapper$Poke$poke__i32$2 (ref) -> string
   string.const 8   ; "int "
   call 32   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 10 0   ; arg 0 snippet$Wrapper__i32.inner
+  local.get 0   ; arg 0
+  struct.get 10 0   ; snippet$Wrapper__i32.inner
   ref.cast 7   ; i32
   i32.to_i64
   local.set 3   ; $cast_9
@@ -340,7 +348,8 @@ fn 8 snippet$Wrapper$Poke$poke__i32$2 (ref) -> string
 end
 
 fn 9 snippet$Wrapper$Tag$tag__i32 (ref) -> string
-  return.lit string.const 5   ; "tag"
+  string.const 5   ; "tag"
+  return
 end
 
 fn 10 snippet$$array$Poke$poke__snippet_MonType (ref) -> string
@@ -985,7 +994,8 @@ fn 34 std_console$write (u8,string) -> void
 end
 
 fn 35 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 36 std_console$write_bytes (u8,ref,i64) -> i32

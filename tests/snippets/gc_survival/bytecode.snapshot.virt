@@ -79,15 +79,16 @@ fn 1 snippet$sum_chain (ref) -> i32
     else
       local.get 4   ; __fallback_0
       ref.cast 3   ; snippet$Node
-      local.set 3   ; node
-      local.field 3 3 0   ; node snippet$Node.value
+      local.tee 3   ; node
+      struct.get 3 0   ; snippet$Node.value
       ref.cast 2   ; i32
       local.set 5   ; $field_8
       local.get 1   ; sum
       local.get 5   ; $field_8
       i32.checked_add
       local.set 1   ; sum
-      local.field 3 3 1   ; node snippet$Node.next
+      local.get 3   ; node
+      struct.get 3 1   ; snippet$Node.next
       local.set 2   ; cur
       br $L0
     end $L1
@@ -137,7 +138,8 @@ fn 2 snippet$chain_survives () -> i32
     local.get 3   ; __off_1
     call 7   ; std_core$finish_buffer
     call 13   ; std_console$println__string
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L0
   local.get 0   ; head
   call 1   ; snippet$sum_chain
@@ -173,7 +175,8 @@ fn 2 snippet$chain_survives () -> i32
     local.get 6   ; __off_5
     call 7   ; std_core$finish_buffer
     call 13   ; std_console$println__string
-    return.lit i32.const 0
+    i32.const 0
+    return
   end $L1
   i64.const 76
   buffer.new
@@ -210,7 +213,8 @@ fn 2 snippet$chain_survives () -> i32
   local.get 1   ; before
   call 7   ; std_core$finish_buffer
   call 13   ; std_console$println__string
-  return.lit i32.const 2
+  i32.const 2
+  return
 end
 
 fn 3 snippet$chain_survives_three_collections () -> i32
@@ -256,7 +260,8 @@ fn 3 snippet$chain_survives_three_collections () -> i32
     local.get 3   ; __off_1
     call 7   ; std_core$finish_buffer
     call 13   ; std_console$println__string
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L0
   local.get 0   ; head
   call 1   ; snippet$sum_chain
@@ -292,7 +297,8 @@ fn 3 snippet$chain_survives_three_collections () -> i32
     local.get 6   ; __off_5
     call 7   ; std_core$finish_buffer
     call 13   ; std_console$println__string
-    return.lit i32.const 0
+    i32.const 0
+    return
   end $L1
   i64.const 85
   buffer.new
@@ -329,7 +335,8 @@ fn 3 snippet$chain_survives_three_collections () -> i32
   local.get 1   ; c1
   call 7   ; std_core$finish_buffer
   call 13   ; std_console$println__string
-  return.lit i32.const 2
+  i32.const 2
+  return
 end
 
 fn 4 snippet$array_survives () -> i32
@@ -390,7 +397,8 @@ fn 4 snippet$array_survives () -> i32
     local.get 4   ; __off_1
     call 7   ; std_core$finish_buffer
     call 13   ; std_console$println__string
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L2
   i32.const 0
   local.set 1   ; i
@@ -450,7 +458,8 @@ fn 4 snippet$array_survives () -> i32
     local.get 6   ; __off_8
     call 7   ; std_core$finish_buffer
     call 13   ; std_console$println__string
-    return.lit i32.const 0
+    i32.const 0
+    return
   end $L5
   i64.const 76
   buffer.new
@@ -487,7 +496,8 @@ fn 4 snippet$array_survives () -> i32
   local.get 2   ; before
   call 7   ; std_core$finish_buffer
   call 13   ; std_console$println__string
-  return.lit i32.const 2
+  i32.const 2
+  return
 end
 
 fn 5 snippet$main () -> i32
@@ -736,7 +746,8 @@ fn 10 std_console$write (u8,string) -> void
 end
 
 fn 11 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 12 std_console$write_bytes (u8,ref,i64) -> i32

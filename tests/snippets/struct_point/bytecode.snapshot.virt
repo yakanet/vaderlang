@@ -12,8 +12,8 @@ fn 0 snippet$main () -> i32
   i32.const 3
   i32.const 4
   struct.new_stack 3   ; snippet$Point
-  local.set 0   ; p
-  local.field 0 3 0   ; p snippet$Point.x
+  local.tee 0   ; p
+  struct.get 3 0   ; snippet$Point.x
   ref.cast 2   ; i32
   i32.const 10
   i32.checked_add
@@ -21,10 +21,12 @@ fn 0 snippet$main () -> i32
   local.get 0   ; p
   local.get 1   ; $add_checked_6
   struct.set_stack 3 0   ; snippet$Point.x
-  local.field 0 3 0   ; p snippet$Point.x
+  local.get 0   ; p
+  struct.get 3 0   ; snippet$Point.x
   ref.cast 2   ; i32
   local.set 1   ; $add_checked_6
-  local.field 0 3 1   ; p snippet$Point.y
+  local.get 0   ; p
+  struct.get 3 1   ; snippet$Point.y
   ref.cast 2   ; i32
   local.set 2   ; $field_8
   local.get 1   ; $add_checked_6

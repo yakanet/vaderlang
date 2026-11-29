@@ -181,7 +181,8 @@ fn 1 snippet$main () -> i32
   local.get 5   ; $call_50
   call 7   ; concat_2
   call 15   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 __lambda_snippet_0 (i32) -> i32
@@ -251,7 +252,8 @@ fn 4 __lambda_snippet_2 (ref) -> i32
 end
 
 fn 5 __lambda_snippet_4 (ref) -> i32
-  local.field 0 5 0   ; arg 0 __lambda_env_snippet_5.cap_0
+  local.get 0   ; arg 0
+  struct.get 5 0   ; __lambda_env_snippet_5.cap_0
   ref.cast 2   ; i32
   return
 end
@@ -557,7 +559,8 @@ fn 12 std_console$write (u8,string) -> void
 end
 
 fn 13 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 14 std_console$write_bytes (u8,ref,i64) -> i32
@@ -617,7 +620,8 @@ fn 16 snippet_labels$tagged (string) -> string
 end
 
 fn 17 snippet_labels$tag () -> string
-  return.lit string.const 11   ; "tagged"
+  string.const 11   ; "tagged"
+  return
 end
 
 fn 18 snippet_labels$salute (string,string) -> string
@@ -750,5 +754,6 @@ fn 25 snippet_util$turns (ref) -> string
 end
 
 fn 26 snippet_base$greeting () -> string
-  return.lit string.const 15   ; "hello"
+  string.const 15   ; "hello"
+  return
 end

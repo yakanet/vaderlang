@@ -127,7 +127,7 @@ static vader_box_t snippet$store(bool l0) {
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	if (!(l0)) {
-		{ vader_box_t __vret = vader_box_obj(1u, NULL); vader_gc_top = gc_frame.prev; return __vret; }
+		{ vader_gc_top = gc_frame.prev; return vader_box_obj(1u, NULL); }
 	}
 	vader_struct_snippet$Refused_t* _a0_obj = (vader_struct_snippet$Refused_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Refused_t));
 	vader_obj_header_init(_a0_obj, 4u);
@@ -153,7 +153,7 @@ static vader_box_t snippet$store_twice(bool l0) {
 	l2 = l1;
 	if (!(l1.tag == 4u)) {
 		std_console$println__string(2u);
-		{ vader_box_t __vret = vader_box_obj(1u, NULL); vader_gc_top = gc_frame.prev; return __vret; }
+		{ vader_gc_top = gc_frame.prev; return vader_box_obj(1u, NULL); }
 	}
 	t0 = l2.payload.obj;
 	{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }

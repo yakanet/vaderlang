@@ -48,7 +48,8 @@ fn 0 snippet$snippet_shapes__a$Point$Describe$describe (ref) -> string
   string.const 0   ; "a point at "
   call 9   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 2 0   ; arg 0 snippet_shapes__a$Point.x
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet_shapes__a$Point.x
   ref.cast 6   ; i32
   i32.to_i64
   local.set 3   ; $cast_9
@@ -65,7 +66,8 @@ end
 
 fn 1 snippet$snippet_shapes__b$Point$Describe$describe (ref) -> string
   local $field_2 string
-  local.field 0 4 0   ; arg 0 snippet_shapes__b$Point.name
+  local.get 0   ; arg 0
+  struct.get 4 0   ; snippet_shapes__b$Point.name
   ref.cast 3   ; string
   local.set 1   ; $field_2
   string.const 1   ; "a point named "
@@ -95,11 +97,13 @@ fn 3 snippet$main () -> i32
   call 17   ; snippet_shapes__b$make
   struct.new_stack 8   ; snippet$Box__Any
   local.set 1   ; b
-  local.field 0 11 0   ; a snippet$Box__snippet_shapes__a_Point.v
+  local.get 0   ; a
+  struct.get 11 0   ; snippet$Box__snippet_shapes__a_Point.v
   struct.get 2 0   ; snippet_shapes__a$Point.x
   ref.cast 6   ; i32
   local.set 2   ; __p_0
-  local.field 1 12 0   ; b snippet$Box__snippet_shapes__b_Point.v
+  local.get 1   ; b
+  struct.get 12 0   ; snippet$Box__snippet_shapes__b_Point.v
   struct.get 4 0   ; snippet_shapes__b$Point.name
   ref.cast 3   ; string
   local.tee 3   ; __p_1
@@ -140,11 +144,13 @@ fn 3 snippet$main () -> i32
   call 17   ; snippet_shapes__b$make
   call 4   ; snippet$wrap__snippet_shapes__a_Point
   local.set 1   ; b
-  local.field 0 11 0   ; a snippet$Box__snippet_shapes__a_Point.v
+  local.get 0   ; a
+  struct.get 11 0   ; snippet$Box__snippet_shapes__a_Point.v
   struct.get 2 0   ; snippet_shapes__a$Point.x
   ref.cast 6   ; i32
   local.set 2   ; __p_0
-  local.field 1 12 0   ; b snippet$Box__snippet_shapes__b_Point.v
+  local.get 1   ; b
+  struct.get 12 0   ; snippet$Box__snippet_shapes__b_Point.v
   struct.get 4 0   ; snippet_shapes__b$Point.name
   ref.cast 3   ; string
   local.tee 3   ; __p_1
@@ -225,7 +231,8 @@ fn 3 snippet$main () -> i32
   call 17   ; snippet_shapes__b$make
   call 2   ; snippet$show
   call 15   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 4 snippet$wrap__snippet_shapes__a_Point (any) -> ref
@@ -491,7 +498,8 @@ fn 12 std_console$write (u8,string) -> void
 end
 
 fn 13 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 14 std_console$write_bytes (u8,ref,i64) -> i32

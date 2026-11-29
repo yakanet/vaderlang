@@ -71,9 +71,11 @@ fn 0 snippet$pick (any) -> string
   end $L0
   local.get 1   ; and_res
   if $L1 void
-    return.lit string.const 0   ; "zero"
+    string.const 0   ; "zero"
+    return
   end $L1
-  return.lit string.const 1   ; "other"
+  string.const 1   ; "other"
+  return
 end
 
 fn 1 snippet$main () -> i32
@@ -560,7 +562,8 @@ fn 1 snippet$main () -> i32
   string.const 8   ; "nullable : "
   call 7   ; std_core$write_string_at
   local.set 6   ; __off_1
-  local.field 5 7 0   ; __buf_0 snippet$Holder.v
+  local.get 5   ; __buf_0
+  struct.get 7 0   ; snippet$Holder.v
   local.tee 2   ; u
   type_check 3   ; f64
   if $L20 void
@@ -583,7 +586,8 @@ fn 1 snippet$main () -> i32
   string.const 3   ; " "
   call 7   ; std_core$write_string_at
   local.set 6   ; __off_1
-  local.field 5 7 0   ; __buf_0 snippet$Holder.v
+  local.get 5   ; __buf_0
+  struct.get 7 0   ; snippet$Holder.v
   type_check 0   ; null
   bool.not
   local.set 7   ; and_res
@@ -627,7 +631,8 @@ fn 1 snippet$main () -> i32
   local.get 6   ; __off_1
   call 6   ; std_core$finish_buffer
   call 26   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 snippet$same__f64 (f64,f64) -> bool
@@ -671,7 +676,8 @@ fn 3 snippet$same__f64___string (any,any) -> bool
   end $L1
   local.get 2   ; and_res
   if $L2 void
-    return.lit bool.const true
+    bool.const true
+    return
   end $L2
   local.get 0   ; arg 0
   type_check 4   ; string
@@ -863,7 +869,8 @@ fn 9 std_core$$array$Contains$contains__f64___string (ref,any) -> bool
           local.get 7   ; $cast_13
           f64.eq
           if $L4 void
-            return.lit bool.const true
+            bool.const true
+            return
           end $L4
         end $L3
       end $L2
@@ -883,7 +890,8 @@ fn 9 std_core$$array$Contains$contains__f64___string (ref,any) -> bool
           local.get 9   ; $cast_18
           string.eq
           if $L7 void
-            return.lit bool.const true
+            bool.const true
+            return
           end $L7
         end $L6
       end $L5
@@ -894,7 +902,8 @@ fn 9 std_core$$array$Contains$contains__f64___string (ref,any) -> bool
       br $L0
     end $L1
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 10 std_core$i8$Equals$equals$guard (i8,any) -> bool
@@ -910,7 +919,8 @@ fn 10 std_core$i8$Equals$equals$guard (i8,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 11 std_core$i16$Equals$equals$guard (i16,any) -> bool
@@ -926,7 +936,8 @@ fn 11 std_core$i16$Equals$equals$guard (i16,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 12 std_core$i32$Equals$equals$guard (i32,any) -> bool
@@ -942,7 +953,8 @@ fn 12 std_core$i32$Equals$equals$guard (i32,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 13 std_core$i64$Equals$equals$guard (i64,any) -> bool
@@ -958,7 +970,8 @@ fn 13 std_core$i64$Equals$equals$guard (i64,any) -> bool
     i64.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 14 std_core$u8$Equals$equals$guard (u8,any) -> bool
@@ -974,7 +987,8 @@ fn 14 std_core$u8$Equals$equals$guard (u8,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 15 std_core$u16$Equals$equals$guard (u16,any) -> bool
@@ -990,7 +1004,8 @@ fn 15 std_core$u16$Equals$equals$guard (u16,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 16 std_core$u32$Equals$equals$guard (u32,any) -> bool
@@ -1006,7 +1021,8 @@ fn 16 std_core$u32$Equals$equals$guard (u32,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 17 std_core$u64$Equals$equals$guard (u64,any) -> bool
@@ -1022,7 +1038,8 @@ fn 17 std_core$u64$Equals$equals$guard (u64,any) -> bool
     i64.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 18 std_core$f32$Equals$equals$guard (f32,any) -> bool
@@ -1038,7 +1055,8 @@ fn 18 std_core$f32$Equals$equals$guard (f32,any) -> bool
     f64.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 19 std_core$f64$Equals$equals$guard (f64,any) -> bool
@@ -1054,7 +1072,8 @@ fn 19 std_core$f64$Equals$equals$guard (f64,any) -> bool
     f64.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 20 std_core$bool$Equals$equals$guard (bool,any) -> bool
@@ -1070,7 +1089,8 @@ fn 20 std_core$bool$Equals$equals$guard (bool,any) -> bool
     bool.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 21 std_core$char$Equals$equals$guard (char,any) -> bool
@@ -1086,7 +1106,8 @@ fn 21 std_core$char$Equals$equals$guard (char,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 22 std_core$string$Equals$equals$guard (string,any) -> bool
@@ -1102,7 +1123,8 @@ fn 22 std_core$string$Equals$equals$guard (string,any) -> bool
     string.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 23 std_console$write (u8,string) -> void
@@ -1168,7 +1190,8 @@ fn 23 std_console$write (u8,string) -> void
 end
 
 fn 24 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 25 std_console$write_bytes (u8,ref,i64) -> i32

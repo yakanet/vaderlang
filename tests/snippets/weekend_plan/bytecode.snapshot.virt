@@ -131,7 +131,8 @@ fn 5 snippet$is_sunday (u8) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 6 snippet$lie_in (u8) -> any
@@ -139,7 +140,8 @@ fn 6 snippet$lie_in (u8) -> any
   call 5   ; snippet$is_sunday
   if $L0 void
   else
-    return.lit null.const
+    null.const
+    return
   end $L0
   local.get 0   ; arg 0
   retag 2   ; u8
@@ -154,7 +156,8 @@ fn 7 snippet$both_off (u8,u8) -> bool
     call 4   ; snippet$is_weekend
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 8 snippet$shared_rest (u8,u8) -> string
@@ -165,7 +168,8 @@ fn 8 snippet$shared_rest (u8,u8) -> string
   call 7   ; snippet$both_off
   if $L0 void
   else
-    return.lit string.const 2   ; "apart"
+    string.const 2   ; "apart"
+    return
   end $L0
   local.get 0   ; arg 0
   call 0   ; snippet$rest
@@ -221,7 +225,8 @@ fn 12 snippet$greet (any) -> string
   call 11   ; snippet$has_name
   if $L0 void
   else
-    return.lit string.const 4   ; "hello"
+    string.const 4   ; "hello"
+    return
   end $L0
   local.get 0   ; arg 0
   ref.cast 3   ; string
@@ -394,7 +399,8 @@ fn 13 snippet$main () -> i32
   local.get 1   ; $call_4
   call 14   ; concat_3
   call 25   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 14 concat_3 (string,string,string) -> string
@@ -852,7 +858,8 @@ fn 22 std_console$write (u8,string) -> void
 end
 
 fn 23 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 24 std_console$write_bytes (u8,ref,i64) -> i32

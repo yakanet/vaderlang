@@ -87,32 +87,39 @@ fn 3 snippet$later (ref,ref) -> bool
   local $field_2 u8
   local $field_3 u8
   local and_res bool
-  local.field 0 5 0   ; arg 0 snippet$Clock.hour
+  local.get 0   ; arg 0
+  struct.get 5 0   ; snippet$Clock.hour
   ref.cast 2   ; u8
   local.set 2   ; $field_2
-  local.field 1 5 0   ; arg 1 snippet$Clock.hour
+  local.get 1   ; arg 1
+  struct.get 5 0   ; snippet$Clock.hour
   ref.cast 2   ; u8
   local.set 3   ; $field_3
   local.get 2   ; $field_2
   local.get 3   ; $field_3
   u32.gt
   if $L0 void
-    return.lit bool.const true
+    bool.const true
+    return
   end $L0
-  local.field 0 5 0   ; arg 0 snippet$Clock.hour
+  local.get 0   ; arg 0
+  struct.get 5 0   ; snippet$Clock.hour
   ref.cast 2   ; u8
   local.set 2   ; $field_2
-  local.field 1 5 0   ; arg 1 snippet$Clock.hour
+  local.get 1   ; arg 1
+  struct.get 5 0   ; snippet$Clock.hour
   ref.cast 2   ; u8
   local.set 3   ; $field_3
   local.get 2   ; $field_2
   local.get 3   ; $field_3
   i32.eq
   if $L1 void
-    local.field 0 5 1   ; arg 0 snippet$Clock.minute
+    local.get 0   ; arg 0
+    struct.get 5 1   ; snippet$Clock.minute
     ref.cast 2   ; u8
     local.set 2   ; $field_2
-    local.field 1 5 1   ; arg 1 snippet$Clock.minute
+    local.get 1   ; arg 1
+    struct.get 5 1   ; snippet$Clock.minute
     ref.cast 2   ; u8
     local.set 3   ; $field_3
     local.get 2   ; $field_2
@@ -305,7 +312,8 @@ fn 8 snippet$first_free (ref) -> any
       unreachable "value out of range: not in `Hour` (0..=23)"
     end $L1
   end $L0
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 9 snippet$main () -> i32
@@ -325,8 +333,8 @@ fn 9 snippet$main () -> i32
   i32.const 23
   i32.const 45
   struct.new 5   ; snippet$Clock
-  local.set 0   ; c
-  local.field 0 5 0   ; c snippet$Clock.hour
+  local.tee 0   ; c
+  struct.get 5 0   ; snippet$Clock.hour
   ref.cast 2   ; u8
   call 0   ; snippet$next_hour
   i32.const 5
@@ -337,7 +345,8 @@ fn 9 snippet$main () -> i32
   local.set 2   ; __buf_0
   i64.const 0
   local.set 3   ; __off_1
-  local.field 0 5 0   ; c snippet$Clock.hour
+  local.get 0   ; c
+  struct.get 5 0   ; snippet$Clock.hour
   ref.cast 2   ; u8
   u8.to_i64
   local.set 4   ; $cast_15
@@ -351,7 +360,8 @@ fn 9 snippet$main () -> i32
   string.const 4   ; ":"
   call 13   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.field 0 5 1   ; c snippet$Clock.minute
+  local.get 0   ; c
+  struct.get 5 1   ; snippet$Clock.minute
   ref.cast 2   ; u8
   u8.to_i64
   local.set 4   ; $cast_15
@@ -365,7 +375,8 @@ fn 9 snippet$main () -> i32
   string.const 5   ; " then "
   call 13   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.field 1 5 0   ; d snippet$Clock.hour
+  local.get 1   ; d
+  struct.get 5 0   ; snippet$Clock.hour
   ref.cast 2   ; u8
   u8.to_i64
   local.set 4   ; $cast_15
@@ -379,7 +390,8 @@ fn 9 snippet$main () -> i32
   string.const 4   ; ":"
   call 13   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.field 1 5 1   ; d snippet$Clock.minute
+  local.get 1   ; d
+  struct.get 5 1   ; snippet$Clock.minute
   ref.cast 2   ; u8
   u8.to_i64
   local.set 4   ; $cast_15
@@ -416,7 +428,8 @@ fn 9 snippet$main () -> i32
   string.const 7   ; "tokyo "
   call 13   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.field 0 5 0   ; c snippet$Clock.hour
+  local.get 0   ; c
+  struct.get 5 0   ; snippet$Clock.hour
   ref.cast 2   ; u8
   i32.const 9
   call 1   ; snippet$shifted
@@ -432,7 +445,8 @@ fn 9 snippet$main () -> i32
   string.const 8   ; ", honolulu "
   call 13   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.field 0 5 0   ; c snippet$Clock.hour
+  local.get 0   ; c
+  struct.get 5 0   ; snippet$Clock.hour
   ref.cast 2   ; u8
   i32.const -10
   call 1   ; snippet$shifted
@@ -496,7 +510,8 @@ fn 9 snippet$main () -> i32
   string.const 10   ; " "
   call 13   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.field 0 5 0   ; c snippet$Clock.hour
+  local.get 0   ; c
+  struct.get 5 0   ; snippet$Clock.hour
   ref.cast 2   ; u8
   u8.to_i32
   i16.checked_neg
@@ -647,7 +662,8 @@ fn 9 snippet$main () -> i32
   local.get 3   ; __off_1
   call 12   ; std_core$finish_buffer
   call 20   ; std_console$println__string
-  local.field 0 5 0   ; c snippet$Clock.hour
+  local.get 0   ; c
+  struct.get 5 0   ; snippet$Clock.hour
   ref.cast 2   ; u8
   i32.const 1
   u8.checked_add
@@ -678,7 +694,8 @@ fn 9 snippet$main () -> i32
   local.get 3   ; __off_1
   call 12   ; std_core$finish_buffer
   call 20   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 10 __lambda_snippet_0 (ref,u8) -> bool
@@ -687,7 +704,8 @@ fn 10 __lambda_snippet_0 (ref,u8) -> bool
   local.get 1   ; arg 1
   u8.to_i32
   local.set 2   ; $cast_2
-  local.field 0 10 0   ; arg 0 __lambda_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 10 0   ; __lambda_env_snippet_1.cap_0
   ref.cast 4   ; i32
   local.set 3   ; $field_3
   local.get 2   ; $cast_2
@@ -1021,7 +1039,8 @@ fn 17 std_console$write (u8,string) -> void
 end
 
 fn 18 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 19 std_console$write_bytes (u8,ref,i64) -> i32

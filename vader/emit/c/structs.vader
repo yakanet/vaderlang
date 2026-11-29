@@ -94,18 +94,6 @@ emit_struct_get :: fn(s: FnState, op: Bc.StructGet) -> void {
     push_struct_field(s, op.type_id, op.field_index, expression_of(obj), val_of(obj))
 }
 
-/// `local.field`: the fused `local.get N ; struct.get`. Push field
-/// `field_index` of the struct in slot `slot`.
-emit_local_field :: fn(s: FnState, op: Bc.LocalField) -> void {
-    push_struct_field(
-        s,
-        op.type_id,
-        op.field_index,
-        CLocal { .slot = op.slot },
-        slot_val_type(s.function, op.slot),
-    )
-}
-
 /// Push field `field_index` of struct type `type_index` read off `recv`
 /// (a raw `void*` when `recv_val` is `.Ref`, a `vader_box_t` when `.Any`)
 /// as a `StackExpr`: the dereference `((T*) recv)->f_<name>`, through
@@ -137,7 +125,7 @@ push_struct_field :: fn(
         // concrete layout: a `filter` erased over tuples reads the steps of a
         // concrete `indexed`. Vader erases the carrying array / result to a
         // bare `ref`, so the layout the value has only resurfaces HERE, at the
-        // field read (the `local.field` / `struct.get` op carries the type_id it
+        // field read (the `struct.get` op carries the type_id it
         // expects). Dispatch on the runtime tag : a value of the expected type
         // reads its layout directly ; a sibling reads the sibling's field and
         // box/unboxes it to the expected field's storage. Self-gating: a value
@@ -371,8 +359,8 @@ union_field_place :: fn(
 
 /// `ref.cast`: re-tag the top value to `type_id`'s storage class :
 /// box or unbox across the erasure boundary, else a plain C cast.
-/// Materialised into a fresh temp (the lowerer emits it after `local.field`
-/// to pin a field's type).
+/// Materialised into a fresh temp (the lowerer emits it after a field read to
+/// pin the field's type).
 emit_ref_cast :: fn(s: FnState, op: Bc.RefCast) -> void {
     v :: pop(s)
     target_val :: val_type_of_bc_type(s.ctx.module.types[op.type_id])

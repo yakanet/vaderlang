@@ -6,7 +6,8 @@ type 3 scalar i32
 export main 1
 
 fn 0 snippet$handle (ref) -> i32
-  local.field 0 2 0   ; arg 0 snippet$Box.v
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Box.v
   ref.cast 3   ; i32
   return
 end

@@ -19,11 +19,12 @@ fn 1 snippet$main () -> i32
   i32.const 3
   i32.const 4
   call 0   ; snippet$make
-  local.set 0   ; p
-  local.field 0 3 0   ; p snippet$Point.x
+  local.tee 0   ; p
+  struct.get 3 0   ; snippet$Point.x
   ref.cast 2   ; i32
   local.set 1   ; $field_4
-  local.field 0 3 1   ; p snippet$Point.y
+  local.get 0   ; p
+  struct.get 3 1   ; snippet$Point.y
   ref.cast 2   ; i32
   local.set 2   ; $field_5
   local.get 1   ; $field_4

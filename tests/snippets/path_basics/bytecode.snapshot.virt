@@ -384,7 +384,8 @@ fn 1 snippet$main () -> i32
   string.const 42   ; "norm /a//b"
   local.get 0   ; p
   call 0   ; snippet$show_path
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 concat_3 (string,string,string) -> string
@@ -924,7 +925,8 @@ fn 12 std_console$write (u8,string) -> void
 end
 
 fn 13 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 14 std_console$write_bytes (u8,ref,i64) -> i32
@@ -1045,7 +1047,8 @@ fn 19 std_path$extension (string) -> string
   local.tee 2   ; __fallback_0
   type_check 0   ; null
   if $L0 void
-    return.lit string.const 14   ; ""
+    string.const 14   ; ""
+    return
   end $L0
   local.get 2   ; __fallback_0
   ref.cast 5   ; i64
@@ -1108,7 +1111,8 @@ fn 22 std_path$starts_with (string,string) -> bool
   call 40   ; std_string$starts_with
   if $L0 void
   else
-    return.lit bool.const false
+    bool.const false
+    return
   end $L0
   local.get 2   ; s
   string.byte_len
@@ -1120,7 +1124,8 @@ fn 22 std_path$starts_with (string,string) -> bool
   local.get 5   ; prefix_len
   i64.eq
   if $L1 void
-    return.lit bool.const true
+    bool.const true
+    return
   end $L1
   local.get 3   ; pfx
   call 7   ; std_core$is_empty_1
@@ -1136,7 +1141,8 @@ fn 22 std_path$starts_with (string,string) -> bool
     i32.const 47
     i32.eq
     if $L3 void
-      return.lit bool.const true
+      bool.const true
+      return
     end $L3
   end $L2
   local.get 2   ; s
@@ -1161,7 +1167,8 @@ fn 23 std_path$ends_with (string,string) -> bool
   call 39   ; std_string$ends_with
   if $L0 void
   else
-    return.lit bool.const false
+    bool.const false
+    return
   end $L0
   local.get 2   ; s
   string.byte_len
@@ -1173,7 +1180,8 @@ fn 23 std_path$ends_with (string,string) -> bool
   local.get 5   ; suffix_len
   i64.eq
   if $L1 void
-    return.lit bool.const true
+    bool.const true
+    return
   end $L1
   local.get 4   ; self_len
   local.get 5   ; suffix_len
@@ -1189,7 +1197,8 @@ fn 23 std_path$ends_with (string,string) -> bool
     i32.const 47
     i32.eq
     if $L3 void
-      return.lit bool.const true
+      bool.const true
+      return
     end $L3
   end $L2
   local.get 4   ; self_len
@@ -1536,7 +1545,8 @@ fn 30 std_path$normalize_on (string,u8) -> string
     local.get 5   ; kept
     call 11   ; std_core$is_empty__string
     if $L12 void
-      return.lit string.const 48   ; "."
+      string.const 48   ; "."
+      return
     end $L12
   end $L11
   array.new 10 0   ; string[]
@@ -1616,7 +1626,8 @@ fn 31 std_path$last_separator (string,i64) -> any
       return
     end $L1
   end $L0
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 32 std_path$prefix_length (string,u8) -> i64
@@ -1627,7 +1638,8 @@ fn 32 std_path$prefix_length (string,u8) -> i64
   i32.const 0
   i32.ne
   if $L0 void
-    return.lit i64.const 0
+    i64.const 0
+    return
   end $L0
   local.get 0   ; arg 0
   string.byte_len
@@ -1646,7 +1658,8 @@ fn 32 std_path$prefix_length (string,u8) -> i64
       i32.const 58
       i32.eq
       if $L3 void
-        return.lit i64.const 2
+        i64.const 2
+        return
       end $L3
     end $L2
   end $L1
@@ -1654,7 +1667,8 @@ fn 32 std_path$prefix_length (string,u8) -> i64
   i64.const 3
   i64.lt
   if $L4 void
-    return.lit i64.const 0
+    i64.const 0
+    return
   end $L4
   local.get 0   ; arg 0
   i64.const 0
@@ -1662,7 +1676,8 @@ fn 32 std_path$prefix_length (string,u8) -> i64
   i32.const 47
   i32.ne
   if $L5 void
-    return.lit i64.const 0
+    i64.const 0
+    return
   end $L5
   local.get 0   ; arg 0
   i64.const 1
@@ -1670,7 +1685,8 @@ fn 32 std_path$prefix_length (string,u8) -> i64
   i32.const 47
   i32.ne
   if $L6 void
-    return.lit i64.const 0
+    i64.const 0
+    return
   end $L6
   local.get 0   ; arg 0
   i64.const 2
@@ -1678,7 +1694,8 @@ fn 32 std_path$prefix_length (string,u8) -> i64
   i32.const 47
   i32.eq
   if $L7 void
-    return.lit i64.const 0
+    i64.const 0
+    return
   end $L7
   local.get 0   ; arg 0
   i64.const 2
@@ -1719,7 +1736,8 @@ fn 33 std_path$is_anchored (string,u8) -> bool
   string.const 47   ; "/"
   call 40   ; std_string$starts_with
   if $L0 void
-    return.lit bool.const true
+    bool.const true
+    return
   end $L0
   local.get 2   ; root
   i64.const 0
@@ -1773,7 +1791,8 @@ fn 34 std_path$next_separator (string,i64) -> any
       br $L0
     end $L1
   end $L0
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 35 std_path$is_ascii_letter (u8) -> bool
@@ -1792,7 +1811,8 @@ fn 35 std_path$is_ascii_letter (u8) -> bool
   end $L0
   local.get 1   ; and_res
   if $L1 void
-    return.lit bool.const true
+    bool.const true
+    return
   end $L1
   local.get 0   ; arg 0
   i32.const 65
@@ -1941,7 +1961,8 @@ fn 38 std_path$is_absolute_on (string,u8) -> bool
     local.get 2   ; or_res
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 39 std_string$ends_with (string,string) -> bool
@@ -1974,7 +1995,8 @@ fn 39 std_string$ends_with (string,string) -> bool
     call 41   ; std_string$matches_at
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 40 std_string$starts_with (string,string) -> bool
@@ -2001,7 +2023,8 @@ fn 41 std_string$matches_at (string,i64,string) -> bool
   local.get 4   ; $call_5
   i64.gt
   if $L0 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L0
   local.get 0   ; arg 0
   string.byte_len
@@ -2012,7 +2035,8 @@ fn 41 std_string$matches_at (string,i64,string) -> bool
   local.get 4   ; $call_5
   i64.gt
   if $L1 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L1
   i64.const 0
   local.set 4   ; $call_5
@@ -2037,7 +2061,8 @@ fn 41 std_string$matches_at (string,i64,string) -> bool
       local.get 7   ; $call_16
       i32.ne
       if $L4 void
-        return.lit bool.const false
+        bool.const false
+        return
       end $L4
       local.get 4   ; $call_5
       i64.const 1
@@ -2046,7 +2071,8 @@ fn 41 std_string$matches_at (string,i64,string) -> bool
       br $L2
     end $L3
   end $L2
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 42 std_string$last_index_of (string,char,i64) -> any
@@ -2100,7 +2126,8 @@ fn 42 std_string$last_index_of (string,char,i64) -> any
 end
 
 fn 43 std_string__builder$append (ref,string) -> void
-  local.field 0 13 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 13 0   ; std_string__builder$StringBuilder.parts
   local.get 1   ; arg 1
   array.push 2   ; string
   return
@@ -2115,19 +2142,22 @@ fn 44 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
   local __for_i_2 i64
   local p string
   local $call_27 i64
-  local.field 0 13 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 13 0   ; std_string__builder$StringBuilder.parts
   array.len
   local.tee 1   ; n
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit string.const 14   ; ""
+    string.const 14   ; ""
+    return
   end $L0
   local.get 1   ; n
   i64.const 1
   i64.eq
   if $L1 void
-    local.field 0 13 0   ; arg 0 std_string__builder$StringBuilder.parts
+    local.get 0   ; arg 0
+    struct.get 13 0   ; std_string__builder$StringBuilder.parts
     i32.const 0
     array.get 10   ; string[]
     ref.cast 2   ; string
@@ -2140,7 +2170,8 @@ fn 44 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; off
-  local.field 0 13 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 13 0   ; std_string__builder$StringBuilder.parts
   local.tee 4   ; __for_arr_0
   array.len
   local.set 5   ; __for_len_1
@@ -2188,7 +2219,8 @@ fn 45 std_string__builder$byte_len (ref) -> i64
   local $call_12 i64
   i64.const 0
   local.set 1   ; total
-  local.field 0 13 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 13 0   ; std_string__builder$StringBuilder.parts
   local.tee 2   ; __for_arr_0
   array.len
   local.set 3   ; __for_len_1

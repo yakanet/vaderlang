@@ -86,7 +86,8 @@ fn 0 snippet$main () -> i32
   string.const 0   ; "div: quot="
   call 5   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 4 0   ; d snippet$Div.quot
+  local.get 0   ; d
+  struct.get 4 0   ; snippet$Div.quot
   ref.cast 2   ; i32
   i32.to_i64
   local.set 3   ; $cast_12
@@ -100,7 +101,8 @@ fn 0 snippet$main () -> i32
   string.const 1   ; " rem="
   call 5   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 4 1   ; d snippet$Div.rem
+  local.get 0   ; d
+  struct.get 4 1   ; snippet$Div.rem
   ref.cast 2   ; i32
   i32.to_i64
   local.set 3   ; $cast_12
@@ -130,7 +132,8 @@ fn 0 snippet$main () -> i32
   string.const 2   ; "rgba: "
   call 5   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 5 0   ; d snippet$Rgba.r
+  local.get 0   ; d
+  struct.get 5 0   ; snippet$Rgba.r
   ref.cast 11   ; u8
   u8.to_i64
   local.set 4   ; $cast_36
@@ -144,7 +147,8 @@ fn 0 snippet$main () -> i32
   string.const 3   ; " "
   call 5   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 5 1   ; d snippet$Rgba.g
+  local.get 0   ; d
+  struct.get 5 1   ; snippet$Rgba.g
   ref.cast 11   ; u8
   u8.to_i64
   local.set 4   ; $cast_36
@@ -158,7 +162,8 @@ fn 0 snippet$main () -> i32
   string.const 3   ; " "
   call 5   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 5 2   ; d snippet$Rgba.b
+  local.get 0   ; d
+  struct.get 5 2   ; snippet$Rgba.b
   ref.cast 11   ; u8
   u8.to_i64
   local.set 4   ; $cast_36
@@ -172,7 +177,8 @@ fn 0 snippet$main () -> i32
   string.const 3   ; " "
   call 5   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 5 3   ; d snippet$Rgba.a
+  local.get 0   ; d
+  struct.get 5 3   ; snippet$Rgba.a
   ref.cast 11   ; u8
   u8.to_i64
   local.set 4   ; $cast_36
@@ -212,12 +218,13 @@ fn 0 snippet$main () -> i32
   local.get 0   ; d
   local.get 5   ; $k_59
   call.import 3   ; snippet$vec2_scale
-  local.set 0   ; d
-  local.field 0 6 0   ; d snippet$Vec2.x
+  local.tee 0   ; d
+  struct.get 6 0   ; snippet$Vec2.x
   ref.cast 7   ; f32
   call 8   ; std_core$f32$Display$to_string
   local.set 7   ; $call_67
-  local.field 0 6 1   ; d snippet$Vec2.y
+  local.get 0   ; d
+  struct.get 6 1   ; snippet$Vec2.y
   ref.cast 7   ; f32
   call 8   ; std_core$f32$Display$to_string
   local.set 8   ; $call_70
@@ -240,7 +247,8 @@ fn 0 snippet$main () -> i32
   string.const 6   ; "texture: id="
   call 5   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 10 0   ; d snippet$Texture.id
+  local.get 0   ; d
+  struct.get 10 0   ; snippet$Texture.id
   ref.cast 9   ; u32
   u32.to_i64
   local.set 4   ; $cast_36
@@ -254,7 +262,8 @@ fn 0 snippet$main () -> i32
   string.const 3   ; " "
   call 5   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 10 1   ; d snippet$Texture.width
+  local.get 0   ; d
+  struct.get 10 1   ; snippet$Texture.width
   ref.cast 2   ; i32
   i32.to_i64
   local.set 3   ; $cast_12
@@ -268,7 +277,8 @@ fn 0 snippet$main () -> i32
   string.const 7   ; "x"
   call 5   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 10 2   ; d snippet$Texture.height
+  local.get 0   ; d
+  struct.get 10 2   ; snippet$Texture.height
   ref.cast 2   ; i32
   i32.to_i64
   local.set 3   ; $cast_12
@@ -282,7 +292,8 @@ fn 0 snippet$main () -> i32
   string.const 8   ; " mipmaps="
   call 5   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 10 3   ; d snippet$Texture.mipmaps
+  local.get 0   ; d
+  struct.get 10 3   ; snippet$Texture.mipmaps
   ref.cast 2   ; i32
   i32.to_i64
   local.set 3   ; $cast_12
@@ -296,7 +307,8 @@ fn 0 snippet$main () -> i32
   string.const 9   ; " format="
   call 5   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 10 4   ; d snippet$Texture.format
+  local.get 0   ; d
+  struct.get 10 4   ; snippet$Texture.format
   ref.cast 2   ; i32
   i32.to_i64
   local.set 3   ; $cast_12
@@ -357,23 +369,26 @@ fn 0 snippet$main () -> i32
   local.get 0   ; d
   local.get 5   ; $k_59
   call.import 4   ; snippet$box2_grow
-  local.set 1   ; __buf_0
-  local.field 1 8 0   ; __buf_0 snippet$Box2.origin
+  local.tee 1   ; __buf_0
+  struct.get 8 0   ; snippet$Box2.origin
   struct.get 6 0   ; snippet$Vec2.x
   ref.cast 7   ; f32
   call 8   ; std_core$f32$Display$to_string
   local.set 7   ; $call_67
-  local.field 1 8 0   ; __buf_0 snippet$Box2.origin
+  local.get 1   ; __buf_0
+  struct.get 8 0   ; snippet$Box2.origin
   struct.get 6 1   ; snippet$Vec2.y
   ref.cast 7   ; f32
   call 8   ; std_core$f32$Display$to_string
   local.set 8   ; $call_70
-  local.field 1 8 1   ; __buf_0 snippet$Box2.extent
+  local.get 1   ; __buf_0
+  struct.get 8 1   ; snippet$Box2.extent
   struct.get 6 0   ; snippet$Vec2.x
   ref.cast 7   ; f32
   call 8   ; std_core$f32$Display$to_string
   local.set 9   ; $call_139
-  local.field 1 8 1   ; __buf_0 snippet$Box2.extent
+  local.get 1   ; __buf_0
+  struct.get 8 1   ; snippet$Box2.extent
   struct.get 6 1   ; snippet$Vec2.y
   ref.cast 7   ; f32
   call 8   ; std_core$f32$Display$to_string
@@ -494,7 +509,8 @@ fn 0 snippet$main () -> i32
   local.get 3   ; $cast_12
   call 4   ; std_core$finish_buffer
   call 39   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 concat_4 (string,string,string,string) -> string
@@ -941,13 +957,16 @@ fn 10 std_core$format_f32 (f32) -> string
     i64.const 0
     i64.ne
     if $L1 void
-      return.lit string.const 15   ; "nan"
+      string.const 15   ; "nan"
+      return
     end $L1
     local.get 2   ; sign
     if $L2 void
-      return.lit string.const 16   ; "-inf"
+      string.const 16   ; "-inf"
+      return
     end $L2
-    return.lit string.const 17   ; "inf"
+    string.const 17   ; "inf"
+    return
   end $L0
   local.get 4   ; biased
   i64.const 0
@@ -959,9 +978,11 @@ fn 10 std_core$format_f32 (f32) -> string
     if $L4 void
       local.get 2   ; sign
       if $L5 void
-        return.lit string.const 18   ; "-0.0"
+        string.const 18   ; "-0.0"
+        return
       end $L5
-      return.lit string.const 19   ; "0.0"
+      string.const 19   ; "0.0"
+      return
     end $L4
   end $L3
   local.get 3   ; significand
@@ -1006,13 +1027,16 @@ fn 11 std_core$format_f64 (f64) -> string
     i64.const 0
     i64.ne
     if $L1 void
-      return.lit string.const 15   ; "nan"
+      string.const 15   ; "nan"
+      return
     end $L1
     local.get 2   ; sign
     if $L2 void
-      return.lit string.const 16   ; "-inf"
+      string.const 16   ; "-inf"
+      return
     end $L2
-    return.lit string.const 17   ; "inf"
+    string.const 17   ; "inf"
+    return
   end $L0
   local.get 1   ; bits
   i64.const 0
@@ -1024,9 +1048,11 @@ fn 11 std_core$format_f64 (f64) -> string
     if $L4 void
       local.get 2   ; sign
       if $L5 void
-        return.lit string.const 18   ; "-0.0"
+        string.const 18   ; "-0.0"
+        return
       end $L5
-      return.lit string.const 19   ; "0.0"
+      string.const 19   ; "0.0"
+      return
     end $L4
   end $L3
   local.get 3   ; significand
@@ -2083,7 +2109,8 @@ fn 26 std_core$decimal_width (u64) -> i32
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L0
   i32.const 0
   local.set 1   ; width
@@ -2295,9 +2322,11 @@ end
 fn 33 std_core$b2u (bool) -> u64
   local.get 0   ; arg 0
   if $L0 void
-    return.lit i64.const 1
+    i64.const 1
+    return
   end $L0
-  return.lit i64.const 0
+  i64.const 0
+  return
 end
 
 fn 34 std_core$shifted (u64,u64) -> (u64,u64)
@@ -2426,7 +2455,8 @@ fn 36 std_console$write (u8,string) -> void
 end
 
 fn 37 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 38 std_console$write_bytes (u8,ref,i64) -> i32

@@ -45,16 +45,19 @@ fn 2 snippet$name_of (u8) -> string
   i32.const 0
   i32.eq
   if $L0 void
-    return.lit string.const 1   ; "red"
+    string.const 1   ; "red"
+    return
   end $L0
   local.get 0   ; arg 0
   i32.const 1
   i32.eq
   if $L1 void
   else
-    return.lit string.const 3   ; "blue"
+    string.const 3   ; "blue"
+    return
   end $L1
-  return.lit string.const 2   ; "green"
+  string.const 2   ; "green"
+  return
 end
 
 fn 3 snippet$main () -> i32
@@ -64,11 +67,12 @@ fn 3 snippet$main () -> i32
   local $call_7 i64
   local back i32
   call 0   ; snippet$mk
-  local.set 0   ; b
-  local.field 0 2 0   ; b snippet$Budget.retries
+  local.tee 0   ; b
+  struct.get 2 0   ; snippet$Budget.retries
   ref.cast 6   ; i64
   local.set 1   ; __p_0
-  local.field 0 2 1   ; b snippet$Budget.label
+  local.get 0   ; b
+  struct.get 2 1   ; snippet$Budget.label
   ref.cast 5   ; string
   local.tee 2   ; __p_1
   string.byte_len
@@ -415,7 +419,8 @@ fn 8 std_console$write (u8,string) -> void
 end
 
 fn 9 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 10 std_console$write_bytes (u8,ref,i64) -> i32

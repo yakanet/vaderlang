@@ -117,7 +117,8 @@ fn 5 snippet$captured_local (string) -> string
   local.tee 1   ; s
   struct.new 4   ; __lambda_env_snippet_1
   local.set 2   ; peek
-  local.field 1 11 0   ; s $Cell_string_704be0d8.value
+  local.get 1   ; s
+  struct.get 11 0   ; $Cell_string_704be0d8.value
   string.const 8   ; "m"
   call 8   ; concat_2
   local.set 3   ; $call_7
@@ -127,14 +128,16 @@ fn 5 snippet$captured_local (string) -> string
   local.get 2   ; peek
   call 7   ; __lambda_snippet_0
   local.set 3   ; $call_7
-  local.field 1 11 0   ; s $Cell_string_704be0d8.value
+  local.get 1   ; s
+  struct.get 11 0   ; $Cell_string_704be0d8.value
   string.const 9   ; "n"
   call 8   ; concat_2
   local.set 4   ; $call_12
   local.get 1   ; s
   local.get 4   ; $call_12
   struct.set 11 0   ; $Cell_string_704be0d8.value
-  local.field 1 11 0   ; s $Cell_string_704be0d8.value
+  local.get 1   ; s
+  struct.get 11 0   ; $Cell_string_704be0d8.value
   string.const 10   ; "/"
   local.get 3   ; $call_7
   call 9   ; concat_3
@@ -162,11 +165,13 @@ fn 6 snippet$main () -> i32
   string.const 18   ; "k"
   call 5   ; snippet$captured_local
   call 14   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 7 __lambda_snippet_0 (ref) -> string
-  local.field 0 4 0   ; arg 0 __lambda_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 4 0   ; __lambda_env_snippet_1.cap_0
   struct.get 11 0   ; $Cell_string_704be0d8.value
   return
 end
@@ -357,7 +362,8 @@ fn 11 std_console$write (u8,string) -> void
 end
 
 fn 12 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 13 std_console$write_bytes (u8,ref,i64) -> i32

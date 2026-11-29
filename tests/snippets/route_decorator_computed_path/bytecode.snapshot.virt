@@ -19,11 +19,13 @@ impl 5 std_core$ByteAccess
 export main 2
 
 fn 0 snippet$show () -> string
-  return.lit string.const 0   ; "show"
+  string.const 0   ; "show"
+  return
 end
 
 fn 1 snippet$other () -> string
-  return.lit string.const 1   ; "other"
+  string.const 1   ; "other"
+  return
 end
 
 fn 2 snippet$main () -> i32
@@ -31,7 +33,8 @@ fn 2 snippet$main () -> i32
   call 7   ; std_console$println__string
   call 1   ; snippet$other
   call 7   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 3 concat_2 (string,string) -> string
@@ -126,7 +129,8 @@ fn 4 std_console$write (u8,string) -> void
 end
 
 fn 5 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 6 std_console$write_bytes (u8,ref,i64) -> i32

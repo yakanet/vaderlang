@@ -423,10 +423,10 @@ static void* snippet$over_field(void* l0) {
 	l2 = ((vader_struct_snippet$Bag_t*) l0)->f_items;
 	l3 = vader_array_length(((vader_array_t*) l2));
 	l4 = INT64_C(0);
-	vader_array_t* _pc10_hdr = (vader_array_t*) l1;
-	size_t _pc10_len = vader_array_length(_pc10_hdr);
-	size_t _pc10_cap = vader_array_is_borrowed(_pc10_hdr) ? (size_t) 0 : vader_array_capacity(_pc10_hdr);
-	void* _pc10_slots = _pc10_hdr->buf->slots;
+	vader_array_t* _pc12_hdr = (vader_array_t*) l1;
+	size_t _pc12_len = vader_array_length(_pc12_hdr);
+	size_t _pc12_cap = vader_array_is_borrowed(_pc12_hdr) ? (size_t) 0 : vader_array_capacity(_pc12_hdr);
+	void* _pc12_slots = _pc12_hdr->buf->slots;
 	for (;;) {
 		if ((l4 < l3)) {
 			vader_array_t* _a1_slotarr = ((vader_array_t*) l2);
@@ -434,26 +434,26 @@ static void* snippet$over_field(void* l0) {
 			VADER_ARRAY_CHECK_INDEX(_a1_slotarr, l4)
 			t1 = ((int32_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) l4];
 			l5 = snippet$square(t1);
-			if (VADER_LIKELY(_pc10_len < _pc10_cap)) {
-				((int64_t*) _pc10_slots)[_pc10_len] = (int64_t) (l5);
-				_pc10_len += 1;
+			if (VADER_LIKELY(_pc12_len < _pc12_cap)) {
+				((int64_t*) _pc12_slots)[_pc12_len] = (int64_t) (l5);
+				_pc12_len += 1;
 			} else {
-				vader_array_set_length(_pc10_hdr, _pc10_len);
-				if (_pc10_hdr->buf->length < _pc10_len) {
-					_pc10_hdr->buf->length = _pc10_len;
+				vader_array_set_length(_pc12_hdr, _pc12_len);
+				if (_pc12_hdr->buf->length < _pc12_len) {
+					_pc12_hdr->buf->length = _pc12_len;
 				}
 				vader_array_push_i64((vader_array_t*) l1, l5);
-				_pc10_hdr = (vader_array_t*) l1;
-				_pc10_len = vader_array_length(_pc10_hdr);
-				_pc10_cap = vader_array_is_borrowed(_pc10_hdr) ? (size_t) 0 : vader_array_capacity(_pc10_hdr);
-				_pc10_slots = _pc10_hdr->buf->slots;
+				_pc12_hdr = (vader_array_t*) l1;
+				_pc12_len = vader_array_length(_pc12_hdr);
+				_pc12_cap = vader_array_is_borrowed(_pc12_hdr) ? (size_t) 0 : vader_array_capacity(_pc12_hdr);
+				_pc12_slots = _pc12_hdr->buf->slots;
 			}
 			l4 = (l4 + INT64_C(1));
 			continue;
 		}
-		vader_array_set_length(_pc10_hdr, _pc10_len);
-		if (_pc10_hdr->buf->length < _pc10_len) {
-			_pc10_hdr->buf->length = _pc10_len;
+		vader_array_set_length(_pc12_hdr, _pc12_len);
+		if (_pc12_hdr->buf->length < _pc12_len) {
+			_pc12_hdr->buf->length = _pc12_len;
 		}
 		break;
 	}

@@ -357,7 +357,7 @@ static vader_box_t snippet_codes$look_up(int32_t l0) {
 		t0 = (void*) _a1_obj;
 		{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	{ vader_box_t __vret = vader_box_i32(10u, INT32_C(1)); vader_gc_top = gc_frame.prev; return __vret; }
+	{ vader_gc_top = gc_frame.prev; return vader_box_i32(10u, INT32_C(1)); }
 }
 
 int main(int argc, char** argv) {

@@ -23,7 +23,8 @@ export main 7
 
 fn 0 snippet$bump (ref,i32) -> bool
   local $add_checked_3 i32
-  local.field 0 2 0   ; arg 0 snippet$Tally.n
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Tally.n
   ref.cast 3   ; i32
   local.get 1   ; arg 1
   i32.checked_add
@@ -31,7 +32,8 @@ fn 0 snippet$bump (ref,i32) -> bool
   local.get 0   ; arg 0
   local.get 2   ; $add_checked_3
   struct.set 2 0   ; snippet$Tally.n
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 1 snippet$typed_void (ref,i32) -> void
@@ -112,7 +114,8 @@ fn 6 snippet$consumed (ref) -> void
       load_slot_i32
       call 5   ; snippet$twice
       local.set 5   ; x
-      local.field 2 2 0   ; t snippet$Tally.n
+      local.get 2   ; t
+      struct.get 2 0   ; snippet$Tally.n
       ref.cast 3   ; i32
       local.get 5   ; x
       i32.checked_add
@@ -170,7 +173,8 @@ fn 7 snippet$main () -> i32
   string.const 0   ; "tally="
   call 11   ; std_core$write_string_at
   local.set 2   ; __off_2
-  local.field 0 2 0   ; t snippet$Tally.n
+  local.get 0   ; t
+  struct.get 2 0   ; snippet$Tally.n
   ref.cast 3   ; i32
   i32.to_i64
   local.set 3   ; $cast_18
@@ -183,11 +187,13 @@ fn 7 snippet$main () -> i32
   local.get 2   ; __off_2
   call 10   ; std_core$finish_buffer
   call 16   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 8 __lambda_snippet_0 (ref,i32) -> void
-  local.field 0 6 0   ; arg 0 __lambda_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 6 0   ; __lambda_env_snippet_1.cap_0
   local.get 1   ; arg 1
   call 0   ; snippet$bump
   drop
@@ -422,7 +428,8 @@ fn 13 std_console$write (u8,string) -> void
 end
 
 fn 14 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 15 std_console$write_bytes (u8,ref,i64) -> i32

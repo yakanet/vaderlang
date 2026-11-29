@@ -34,7 +34,8 @@ fn 0 snippet$Cell$std_core$Index$at (ref,string) -> i32
   local __for_i_2 i64
   i32.const 0
   local.set 2   ; i
-  local.field 0 2 0   ; arg 0 snippet$Cell.keys
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Cell.keys
   local.tee 3   ; __for_arr_0
   array.len
   local.set 4   ; __for_len_1
@@ -52,7 +53,8 @@ fn 0 snippet$Cell$std_core$Index$at (ref,string) -> i32
       local.get 1   ; arg 1
       string.eq
       if $L2 void
-        local.field 0 2 1   ; arg 0 snippet$Cell.vals
+        local.get 0   ; arg 0
+        struct.get 2 1   ; snippet$Cell.vals
         local.get 2   ; i
         load_slot_i32
         return
@@ -68,7 +70,8 @@ fn 0 snippet$Cell$std_core$Index$at (ref,string) -> i32
       br $L0
     end $L1
   end $L0
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 snippet$Cell$std_core$IndexSet$set_at (ref,string,i32) -> void
@@ -78,7 +81,8 @@ fn 1 snippet$Cell$std_core$IndexSet$set_at (ref,string,i32) -> void
   local __for_i_2 i64
   i32.const 0
   local.set 3   ; i
-  local.field 0 2 0   ; arg 0 snippet$Cell.keys
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Cell.keys
   local.tee 4   ; __for_arr_0
   array.len
   local.set 5   ; __for_len_1
@@ -96,7 +100,8 @@ fn 1 snippet$Cell$std_core$IndexSet$set_at (ref,string,i32) -> void
       local.get 1   ; arg 1
       string.eq
       if $L2 void
-        local.field 0 2 1   ; arg 0 snippet$Cell.vals
+        local.get 0   ; arg 0
+        struct.get 2 1   ; snippet$Cell.vals
         local.get 3   ; i
         local.get 2   ; arg 2
         store_slot_i32
@@ -113,10 +118,12 @@ fn 1 snippet$Cell$std_core$IndexSet$set_at (ref,string,i32) -> void
       br $L0
     end $L1
   end $L0
-  local.field 0 2 0   ; arg 0 snippet$Cell.keys
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Cell.keys
   local.get 1   ; arg 1
   array.push 3   ; string
-  local.field 0 2 1   ; arg 0 snippet$Cell.vals
+  local.get 0   ; arg 0
+  struct.get 2 1   ; snippet$Cell.vals
   local.get 2   ; arg 2
   array.push 4   ; i32
   return
@@ -200,7 +207,8 @@ fn 2 snippet$main () -> i32
   local.get 2   ; __off_1
   call 4   ; std_core$finish_buffer
   call 10   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 3 concat_2 (string,string) -> string
@@ -431,7 +439,8 @@ fn 7 std_console$write (u8,string) -> void
 end
 
 fn 8 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 9 std_console$write_bytes (u8,ref,i64) -> i32

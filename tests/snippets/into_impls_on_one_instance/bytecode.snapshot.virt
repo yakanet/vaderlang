@@ -30,13 +30,15 @@ impl 9 std_core$ByteAccess
 export main 2
 
 fn 0 snippet$show (ref) -> string
-  local.field 0 2 0   ; arg 0 snippet$Label.s
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Label.s
   ref.cast 3   ; string
   return
 end
 
 fn 1 snippet$tag (ref) -> i32
-  local.field 0 4 0   ; arg 0 snippet$Tag.n
+  local.get 0   ; arg 0
+  struct.get 4 0   ; snippet$Tag.n
   ref.cast 5   ; i32
   return
 end
@@ -130,7 +132,8 @@ fn 2 snippet$main () -> i32
   local.get 2   ; __off_1
   call 8   ; std_core$finish_buffer
   call 14   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 3 snippet$Wrapper$std_core$Into$into__snippet_Mon (ref) -> ref
@@ -147,7 +150,8 @@ fn 3 snippet$Wrapper$std_core$Into$into__snippet_Mon (ref) -> ref
   string.const 0   ; "w="
   call 9   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 6 0   ; arg 0 snippet$Wrapper__snippet_Mon.x
+  local.get 0   ; arg 0
+  struct.get 6 0   ; snippet$Wrapper__snippet_Mon.x
   struct.get 8 0   ; snippet$Mon.v
   ref.cast 5   ; i32
   i32.to_i64
@@ -166,7 +170,8 @@ end
 
 fn 4 snippet$Wrapper$std_core$Into$into__snippet_Mon$1 (ref) -> ref
   local $field_3 i32
-  local.field 0 6 0   ; arg 0 snippet$Wrapper__snippet_Mon.x
+  local.get 0   ; arg 0
+  struct.get 6 0   ; snippet$Wrapper__snippet_Mon.x
   struct.get 8 0   ; snippet$Mon.v
   ref.cast 5   ; i32
   local.set 1   ; $field_3
@@ -447,7 +452,8 @@ fn 11 std_console$write (u8,string) -> void
 end
 
 fn 12 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 13 std_console$write_bytes (u8,ref,i64) -> i32

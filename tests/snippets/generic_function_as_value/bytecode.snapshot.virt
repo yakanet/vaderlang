@@ -131,7 +131,8 @@ fn 1 snippet$main () -> i32
   call 19   ; std_console$println__bool
   string.const 2   ; "through a module"
   call 21   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 __lambda_snippet_0 () -> bool
@@ -156,19 +157,23 @@ fn 5 snippet$id__string (string) -> string
 end
 
 fn 6 snippet$name_of__f64 (f64) -> string
-  return.lit string.const 3   ; "f64"
+  string.const 3   ; "f64"
+  return
 end
 
 fn 7 snippet$name_of__i32 (i32) -> string
-  return.lit string.const 4   ; "i32"
+  string.const 4   ; "i32"
+  return
 end
 
 fn 8 snippet$pair__bool__f64 (bool,f64) -> string
-  return.lit string.const 5   ; "bool f64"
+  string.const 5   ; "bool f64"
+  return
 end
 
 fn 9 snippet$pair__i64__string (i64,string) -> string
-  return.lit string.const 6   ; "i64 string"
+  string.const 6   ; "i64 string"
+  return
 end
 
 fn 10 snippet$twice__i32 (ref,i32) -> i32
@@ -427,7 +432,8 @@ fn 16 std_console$write (u8,string) -> void
 end
 
 fn 17 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 18 std_console$write_bytes (u8,ref,i64) -> i32

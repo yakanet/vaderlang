@@ -97,11 +97,12 @@ fn 3 snippet$main () -> i32
   local __off_31 i64
   local $cast_217 i64
   call 0   ; snippet$make_pair
-  local.set 0   ; p
-  local.field 0 2 0   ; p __Tuple_i32_string_d0b3dcb6._0
+  local.tee 0   ; p
+  struct.get 2 0   ; __Tuple_i32_string_d0b3dcb6._0
   ref.cast 3   ; i32
   local.set 1   ; __p_0
-  local.field 0 2 1   ; p __Tuple_i32_string_d0b3dcb6._1
+  local.get 0   ; p
+  struct.get 2 1   ; __Tuple_i32_string_d0b3dcb6._1
   ref.cast 4   ; string
   local.tee 2   ; __p_1
   string.byte_len
@@ -141,11 +142,12 @@ fn 3 snippet$main () -> i32
   call 5   ; std_core$finish_buffer
   call 12   ; std_console$println__string
   call 0   ; snippet$make_pair
-  local.set 0   ; p
-  local.field 0 2 0   ; p __Tuple_i32_string_d0b3dcb6._0
+  local.tee 0   ; p
+  struct.get 2 0   ; __Tuple_i32_string_d0b3dcb6._0
   ref.cast 3   ; i32
   local.set 1   ; __p_0
-  local.field 0 2 1   ; p __Tuple_i32_string_d0b3dcb6._1
+  local.get 0   ; p
+  struct.get 2 1   ; __Tuple_i32_string_d0b3dcb6._1
   ref.cast 4   ; string
   local.tee 2   ; __p_1
   string.byte_len
@@ -185,11 +187,12 @@ fn 3 snippet$main () -> i32
   call 5   ; std_core$finish_buffer
   call 12   ; std_console$println__string
   call 1   ; snippet$triple
-  local.set 0   ; p
-  local.field 0 5 0   ; p __Tuple_i32_string_bool_85577c40._0
+  local.tee 0   ; p
+  struct.get 5 0   ; __Tuple_i32_string_bool_85577c40._0
   ref.cast 3   ; i32
   local.set 1   ; __p_0
-  local.field 0 5 2   ; p __Tuple_i32_string_bool_85577c40._2
+  local.get 0   ; p
+  struct.get 5 2   ; __Tuple_i32_string_bool_85577c40._2
   ref.cast 6   ; bool
   local.set 5   ; c
   i64.const 40
@@ -225,16 +228,18 @@ fn 3 snippet$main () -> i32
   call 5   ; std_core$finish_buffer
   call 12   ; std_console$println__string
   call 2   ; snippet$make_record
-  local.set 0   ; p
-  local.field 0 7 0   ; p __Tuple_Tuple_i32_string_bool_9252dc35._0
+  local.tee 0   ; p
+  struct.get 7 0   ; __Tuple_Tuple_i32_string_bool_9252dc35._0
   struct.get 2 0   ; __Tuple_i32_string_d0b3dcb6._0
   ref.cast 3   ; i32
   local.set 1   ; __p_0
-  local.field 0 7 0   ; p __Tuple_Tuple_i32_string_bool_9252dc35._0
+  local.get 0   ; p
+  struct.get 7 0   ; __Tuple_Tuple_i32_string_bool_9252dc35._0
   struct.get 2 1   ; __Tuple_i32_string_d0b3dcb6._1
   ref.cast 4   ; string
   local.set 2   ; __p_1
-  local.field 0 7 1   ; p __Tuple_Tuple_i32_string_bool_9252dc35._1
+  local.get 0   ; p
+  struct.get 7 1   ; __Tuple_Tuple_i32_string_bool_9252dc35._1
   ref.cast 6   ; bool
   local.set 5   ; c
   local.get 2   ; __p_1
@@ -412,7 +417,8 @@ fn 3 snippet$main () -> i32
   string.const 17   ; "field: id="
   call 6   ; std_core$write_string_at
   local.set 3   ; $call_7
-  local.field 0 8 0   ; p snippet$Entry.id
+  local.get 0   ; p
+  struct.get 8 0   ; snippet$Entry.id
   ref.cast 3   ; i32
   i32.to_i64
   local.set 4   ; $cast_15
@@ -426,7 +432,8 @@ fn 3 snippet$main () -> i32
   string.const 18   ; " x="
   call 6   ; std_core$write_string_at
   local.set 3   ; $call_7
-  local.field 0 8 1   ; p snippet$Entry.coord
+  local.get 0   ; p
+  struct.get 8 1   ; snippet$Entry.coord
   struct.get 9 0   ; __Tuple_f64_f64_f199bf0b._0
   ref.cast 10   ; f64
   f64.const 3.5 4615063718147915776
@@ -442,7 +449,8 @@ fn 3 snippet$main () -> i32
   string.const 19   ; " y="
   call 6   ; std_core$write_string_at
   local.set 3   ; $call_7
-  local.field 0 8 1   ; p snippet$Entry.coord
+  local.get 0   ; p
+  struct.get 8 1   ; snippet$Entry.coord
   struct.get 9 1   ; __Tuple_f64_f64_f199bf0b._1
   ref.cast 10   ; f64
   f64.const 7.25 4619848792751996928
@@ -486,11 +494,12 @@ fn 3 snippet$main () -> i32
       local.get 0   ; p
       local.get 4   ; $cast_15
       array.get 15   ; __Tuple_i32_string_d0b3dcb6[]
-      local.set 6   ; __buf_23
-      local.field 6 2 0   ; __buf_23 __Tuple_i32_string_d0b3dcb6._0
+      local.tee 6   ; __buf_23
+      struct.get 2 0   ; __Tuple_i32_string_d0b3dcb6._0
       ref.cast 3   ; i32
       local.set 1   ; __p_0
-      local.field 6 2 1   ; __buf_23 __Tuple_i32_string_d0b3dcb6._1
+      local.get 6   ; __buf_23
+      struct.get 2 1   ; __Tuple_i32_string_d0b3dcb6._1
       ref.cast 4   ; string
       local.tee 2   ; __p_1
       string.byte_len
@@ -565,11 +574,12 @@ fn 3 snippet$main () -> i32
       local.get 0   ; p
       local.get 4   ; $cast_15
       array.get 17   ; __Tuple_string_i32_4ccf6d4f[]
-      local.set 6   ; __buf_23
-      local.field 6 16 0   ; __buf_23 __Tuple_string_i32_4ccf6d4f._0
+      local.tee 6   ; __buf_23
+      struct.get 16 0   ; __Tuple_string_i32_4ccf6d4f._0
       ref.cast 4   ; string
       local.set 2   ; __p_1
-      local.field 6 16 1   ; __buf_23 __Tuple_string_i32_4ccf6d4f._1
+      local.get 6   ; __buf_23
+      struct.get 16 1   ; __Tuple_string_i32_4ccf6d4f._1
       ref.cast 3   ; i32
       local.set 1   ; __p_0
       local.get 2   ; __p_1
@@ -701,7 +711,8 @@ fn 3 snippet$main () -> i32
   local.get 3   ; $call_7
   call 5   ; std_core$finish_buffer
   call 12   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 4 concat_2 (string,string) -> string
@@ -949,7 +960,8 @@ fn 9 std_console$write (u8,string) -> void
 end
 
 fn 10 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 11 std_console$write_bytes (u8,ref,i64) -> i32

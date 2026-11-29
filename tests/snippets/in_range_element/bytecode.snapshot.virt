@@ -67,7 +67,8 @@ fn 0 snippet$wide (i64) -> bool
     i64.le
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 1 snippet$byte (u8) -> bool
@@ -86,7 +87,8 @@ fn 1 snippet$byte (u8) -> bool
   end $L0
   local.get 1   ; and_res
   if $L1 void
-    return.lit bool.const true
+    bool.const true
+    return
   end $L1
   i32.const 200
   local.get 0   ; arg 0
@@ -136,7 +138,8 @@ fn 2 snippet$near (i64) -> bool
     bool.not
     return
   end $L1
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 3 snippet$blank (u8) -> bool
@@ -158,7 +161,8 @@ fn 4 snippet$is_digit (char) -> bool
     i32.le
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 5 snippet$is_alpha (char) -> bool
@@ -177,7 +181,8 @@ fn 5 snippet$is_alpha (char) -> bool
   end $L0
   local.get 1   ; and_res
   if $L1 void
-    return.lit bool.const true
+    bool.const true
+    return
   end $L1
   char.const 65
   local.get 0   ; arg 0
@@ -196,7 +201,8 @@ fn 5 snippet$is_alpha (char) -> bool
 end
 
 fn 6 snippet$Bag$std_core$Contains$contains (ref,i64) -> bool
-  local.field 0 6 0   ; arg 0 snippet$Bag.items
+  local.get 0   ; arg 0
+  struct.get 6 0   ; snippet$Bag.items
   local.get 1   ; arg 1
   call 18   ; std_core$$array$Contains$contains__i64
   return
@@ -208,7 +214,8 @@ fn 7 snippet$DigitSet$std_core$Contains$contains (ref,i32) -> bool
   i32.const 0
   i32.lt
   if $L0 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L0
   local.get 1   ; arg 1
   i32.const 9
@@ -219,7 +226,8 @@ fn 7 snippet$DigitSet$std_core$Contains$contains (ref,i32) -> bool
     local.get 1   ; arg 1
     i32.shl
     local.set 2   ; mask
-    local.field 0 7 0   ; arg 0 snippet$DigitSet.bits
+    local.get 0   ; arg 0
+    struct.get 7 0   ; snippet$DigitSet.bits
     ref.cast 8   ; i32
     local.get 2   ; mask
     i32.bitand
@@ -227,7 +235,8 @@ fn 7 snippet$DigitSet$std_core$Contains$contains (ref,i32) -> bool
     i32.ne
     return
   end $L1
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 8 snippet$has_big_value (any) -> bool
@@ -252,7 +261,8 @@ fn 9 snippet$listed (i64,i64) -> bool
     call 18   ; std_core$$array$Contains$contains__i64
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 10 snippet$main () -> i32
@@ -947,7 +957,8 @@ fn 10 snippet$main () -> i32
   local.get 3   ; __off_1
   call 14   ; std_core$finish_buffer
   call 23   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 11 snippet$has_big__snippet_Bag (ref) -> bool
@@ -989,20 +1000,24 @@ end
 fn 13 std_core$Range$Contains$contains__i64 (ref,i64) -> bool
   local $field_2 i64
   local $field_8 i64
-  local.field 0 12 0   ; arg 0 std_core$Range__i64.start
+  local.get 0   ; arg 0
+  struct.get 12 0   ; std_core$Range__i64.start
   ref.cast 2   ; i64
   local.set 2   ; $field_2
   local.get 1   ; arg 1
   local.get 2   ; $field_2
   i64.lt
   if $L0 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L0
-  local.field 0 12 2   ; arg 0 std_core$Range__i64.inclusive
+  local.get 0   ; arg 0
+  struct.get 12 2   ; std_core$Range__i64.inclusive
   ref.cast 3   ; bool
   if $L1 void
   else
-    local.field 0 12 1   ; arg 0 std_core$Range__i64.end
+    local.get 0   ; arg 0
+    struct.get 12 1   ; std_core$Range__i64.end
     ref.cast 2   ; i64
     local.set 3   ; $field_8
     local.get 1   ; arg 1
@@ -1010,7 +1025,8 @@ fn 13 std_core$Range$Contains$contains__i64 (ref,i64) -> bool
     i64.lt
     return
   end $L1
-  local.field 0 12 1   ; arg 0 std_core$Range__i64.end
+  local.get 0   ; arg 0
+  struct.get 12 1   ; std_core$Range__i64.end
   ref.cast 2   ; i64
   local.set 2   ; $field_2
   local.get 1   ; arg 1
@@ -1080,7 +1096,8 @@ fn 17 std_core$$array$Contains$contains__u8 (ref,u8) -> bool
       local.get 1   ; arg 1
       i32.eq
       if $L2 void
-        return.lit bool.const true
+        bool.const true
+        return
       end $L2
       local.get 4   ; __for_i_2
       i64.const 1
@@ -1089,7 +1106,8 @@ fn 17 std_core$$array$Contains$contains__u8 (ref,u8) -> bool
       br $L0
     end $L1
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 18 std_core$$array$Contains$contains__i64 (ref,i64) -> bool
@@ -1113,7 +1131,8 @@ fn 18 std_core$$array$Contains$contains__i64 (ref,i64) -> bool
       local.get 1   ; arg 1
       i64.eq
       if $L2 void
-        return.lit bool.const true
+        bool.const true
+        return
       end $L2
       local.get 4   ; __for_i_2
       i64.const 1
@@ -1122,7 +1141,8 @@ fn 18 std_core$$array$Contains$contains__i64 (ref,i64) -> bool
       br $L0
     end $L1
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 19 std_core$$array$Contains$contains__i32 (ref,i32) -> bool
@@ -1146,7 +1166,8 @@ fn 19 std_core$$array$Contains$contains__i32 (ref,i32) -> bool
       local.get 1   ; arg 1
       i32.eq
       if $L2 void
-        return.lit bool.const true
+        bool.const true
+        return
       end $L2
       local.get 4   ; __for_i_2
       i64.const 1
@@ -1155,7 +1176,8 @@ fn 19 std_core$$array$Contains$contains__i32 (ref,i32) -> bool
       br $L0
     end $L1
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 20 std_console$write (u8,string) -> void
@@ -1221,7 +1243,8 @@ fn 20 std_console$write (u8,string) -> void
 end
 
 fn 21 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 22 std_console$write_bytes (u8,ref,i64) -> i32
@@ -1313,7 +1336,8 @@ fn 26 std_string$first_byte_offset (string,string) -> any
   local.get 2   ; n
   i64.gt
   if $L1 void
-    return.lit null.const
+    null.const
+    return
   end $L1
   local.get 1   ; arg 1
   i64.const 0
@@ -1355,7 +1379,8 @@ fn 26 std_string$first_byte_offset (string,string) -> any
       br $L2
     end $L3
   end $L2
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 27 std_string$matches_at (string,i64,string) -> bool
@@ -1374,7 +1399,8 @@ fn 27 std_string$matches_at (string,i64,string) -> bool
   local.get 4   ; $call_5
   i64.gt
   if $L0 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L0
   local.get 0   ; arg 0
   string.byte_len
@@ -1385,7 +1411,8 @@ fn 27 std_string$matches_at (string,i64,string) -> bool
   local.get 4   ; $call_5
   i64.gt
   if $L1 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L1
   i64.const 0
   local.set 4   ; $call_5
@@ -1410,7 +1437,8 @@ fn 27 std_string$matches_at (string,i64,string) -> bool
       local.get 7   ; $call_16
       i32.ne
       if $L4 void
-        return.lit bool.const false
+        bool.const false
+        return
       end $L4
       local.get 4   ; $call_5
       i64.const 1
@@ -1419,5 +1447,6 @@ fn 27 std_string$matches_at (string,i64,string) -> bool
       br $L2
     end $L3
   end $L2
-  return.lit bool.const true
+  bool.const true
+  return
 end

@@ -30,7 +30,8 @@ fn 0 snippet$lookup (string) -> any
   string.eq
   if $L0 void
   else
-    return.lit null.const
+    null.const
+    return
   end $L0
   i32.const 42
   string.const 1   ; "match"
@@ -61,11 +62,12 @@ fn 1 snippet$main () -> i32
     end $L1
     local.get 0   ; a
     ref.cast 4   ; __Tuple_i32_string_d0b3dcb6
-    local.set 1   ; __tup_0
-    local.field 1 4 0   ; __tup_0 __Tuple_i32_string_d0b3dcb6._0
+    local.tee 1   ; __tup_0
+    struct.get 4 0   ; __Tuple_i32_string_d0b3dcb6._0
     ref.cast 5   ; i32
     local.set 2   ; n
-    local.field 1 4 1   ; __tup_0 __Tuple_i32_string_d0b3dcb6._1
+    local.get 1   ; __tup_0
+    struct.get 4 1   ; __Tuple_i32_string_d0b3dcb6._1
     ref.cast 2   ; string
     local.tee 3   ; __p_1
     string.byte_len
@@ -112,7 +114,8 @@ fn 1 snippet$main () -> i32
   if $L2 void
     string.const 2   ; "no result"
     call 9   ; std_console$println__string
-    return.lit i32.const 0
+    i32.const 0
+    return
   end $L2
   local.get 0   ; a
   type_check 4   ; __Tuple_i32_string_d0b3dcb6
@@ -122,11 +125,12 @@ fn 1 snippet$main () -> i32
   end $L3
   local.get 0   ; a
   ref.cast 4   ; __Tuple_i32_string_d0b3dcb6
-  local.set 1   ; __tup_0
-  local.field 1 4 0   ; __tup_0 __Tuple_i32_string_d0b3dcb6._0
+  local.tee 1   ; __tup_0
+  struct.get 4 0   ; __Tuple_i32_string_d0b3dcb6._0
   ref.cast 5   ; i32
   local.set 2   ; n
-  local.field 1 4 1   ; __tup_0 __Tuple_i32_string_d0b3dcb6._1
+  local.get 1   ; __tup_0
+  struct.get 4 1   ; __Tuple_i32_string_d0b3dcb6._1
   ref.cast 2   ; string
   local.tee 3   ; __p_1
   string.byte_len
@@ -165,7 +169,8 @@ fn 1 snippet$main () -> i32
   local.get 4   ; $call_14
   call 3   ; std_core$finish_buffer
   call 9   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 concat_2 (string,string) -> string
@@ -396,7 +401,8 @@ fn 6 std_console$write (u8,string) -> void
 end
 
 fn 7 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 8 std_console$write_bytes (u8,ref,i64) -> i32

@@ -104,8 +104,8 @@ fn 1 snippet$main () -> i32
       local.get 1   ; $const_init_2
       local.get 3   ; $len_10
       array.get 2   ; snippet$Item[]
-      local.set 4   ; it
-      local.field 4 3 0   ; it snippet$Item.name
+      local.tee 4   ; it
+      struct.get 3 0   ; snippet$Item.name
       ref.cast 5   ; string
       local.tee 5   ; __p_5
       string.byte_len
@@ -127,7 +127,8 @@ fn 1 snippet$main () -> i32
       string.const 4   ; " inner="
       call 4   ; std_core$write_string_at
       local.set 8   ; __off_7
-      local.field 4 3 1   ; it snippet$Item.inner
+      local.get 4   ; it
+      struct.get 3 1   ; snippet$Item.inner
       array.len
       local.set 9   ; $len_34
       local.get 7   ; __buf_6
@@ -183,7 +184,8 @@ fn 1 snippet$main () -> i32
   local.get 5   ; __p_5
   call 2   ; concat_2
   call 9   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 concat_2 (string,string) -> string
@@ -414,7 +416,8 @@ fn 6 std_console$write (u8,string) -> void
 end
 
 fn 7 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 8 std_console$write_bytes (u8,ref,i64) -> i32

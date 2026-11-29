@@ -53,14 +53,14 @@ fn 1 snippet$main () -> i32
   call 12   ; std_console$println__i64
   i64.const 1
   call 2   ; snippet$Bag$Make$make__f64__i64
-  local.set 0   ; b
-  local.field 0 5 0   ; b snippet$Bag__f64.items
+  local.tee 0   ; b
+  struct.get 5 0   ; snippet$Bag__f64.items
   f64.const 2.5 4612811918334230528
   array.push 10   ; f64
   i64.const 1
   call 2   ; snippet$Bag$Make$make__f64__i64
-  local.set 1   ; inferred
-  local.field 1 5 0   ; inferred snippet$Bag__f64.items
+  local.tee 1   ; inferred
+  struct.get 5 0   ; snippet$Bag__f64.items
   f64.const 1.5 4609434218613702656
   array.push 10   ; f64
   i64.const 41
@@ -68,7 +68,8 @@ fn 1 snippet$main () -> i32
   local.set 2   ; __buf_0
   i64.const 0
   local.set 3   ; __off_1
-  local.field 0 5 0   ; b snippet$Bag__f64.items
+  local.get 0   ; b
+  struct.get 5 0   ; snippet$Bag__f64.items
   array.len
   local.set 4   ; $len_26
   local.get 2   ; __buf_0
@@ -81,7 +82,8 @@ fn 1 snippet$main () -> i32
   string.const 1   ; " "
   call 7   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.field 1 5 0   ; inferred snippet$Bag__f64.items
+  local.get 1   ; inferred
+  struct.get 5 0   ; snippet$Bag__f64.items
   array.len
   local.set 4   ; $len_26
   local.get 2   ; __buf_0
@@ -98,7 +100,8 @@ fn 1 snippet$main () -> i32
   struct.get 3 0   ; snippet$Box__i64.v
   ref.cast 2   ; i64
   call 12   ; std_console$println__i64
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 snippet$Bag$Make$make__f64__i64 (i64) -> ref
@@ -108,11 +111,13 @@ fn 2 snippet$Bag$Make$make__f64__i64 (i64) -> ref
 end
 
 fn 3 snippet$widen__i64__string (i64,string) -> string
-  return.lit string.const 2   ; "i64 string"
+  string.const 2   ; "i64 string"
+  return
 end
 
 fn 4 snippet$widen__u8__bool (u8,bool) -> string
-  return.lit string.const 3   ; "u8 bool"
+  string.const 3   ; "u8 bool"
+  return
 end
 
 fn 5 concat_2 (string,string) -> string
@@ -343,7 +348,8 @@ fn 9 std_console$write (u8,string) -> void
 end
 
 fn 10 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 11 std_console$write_bytes (u8,ref,i64) -> i32

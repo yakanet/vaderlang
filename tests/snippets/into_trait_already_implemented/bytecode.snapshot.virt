@@ -31,7 +31,8 @@ export main 5
 
 fn 0 snippet$Cat$Named$label (ref) -> string
   local $field_2 string
-  local.field 0 2 0   ; arg 0 snippet$Cat.name
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Cat.name
   ref.cast 3   ; string
   local.set 1   ; $field_2
   string.const 0   ; "cat "
@@ -41,7 +42,8 @@ fn 0 snippet$Cat$Named$label (ref) -> string
 end
 
 fn 1 snippet$Stray$Named$label (ref) -> string
-  return.lit string.const 1   ; "stray"
+  string.const 1   ; "stray"
+  return
 end
 
 fn 2 snippet$Cat$std_core$Into$into (ref) -> any
@@ -83,7 +85,8 @@ fn 5 snippet$main () -> i32
   call 2   ; snippet$Cat$std_core$Into$into
   virtual.call 1 snippet$Named.label -> string
   call 10   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 6 concat_2 (string,string) -> string
@@ -178,7 +181,8 @@ fn 7 std_console$write (u8,string) -> void
 end
 
 fn 8 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 9 std_console$write_bytes (u8,ref,i64) -> i32

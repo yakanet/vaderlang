@@ -94,7 +94,8 @@ fn 2 snippet$Cells$std_core$Index$at (ref,i64) -> i32
 end
 
 fn 3 snippet$Log$std_core$Index$at (ref,i64) -> i32
-  return.lit i32.const -1
+  i32.const -1
+  return
 end
 
 fn 4 snippet$main () -> i32
@@ -282,7 +283,8 @@ fn 4 snippet$main () -> i32
   local.get 2   ; __off_1
   call 6   ; std_core$finish_buffer
   call 12   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 5 concat_2 (string,string) -> string
@@ -513,7 +515,8 @@ fn 9 std_console$write (u8,string) -> void
 end
 
 fn 10 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 11 std_console$write_bytes (u8,ref,i64) -> i32

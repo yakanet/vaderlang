@@ -47,7 +47,8 @@ export main 1
 
 fn 0 snippet$follow (ref) -> ref
   local __fallback_0 any
-  local.field 0 2 1   ; arg 0 snippet$Node.next
+  local.get 0   ; arg 0
+  struct.get 2 1   ; snippet$Node.next
   local.tee 1   ; __fallback_0
   type_check 0   ; null
   if $L0 void
@@ -94,13 +95,14 @@ fn 1 snippet$main () -> i32
   struct.new 6   ; snippet$Shape
   local.tee 0   ; p
   call.import 1   ; std_core$Runtime$deep_copy__snippet_Shape
-  local.set 1   ; $struct_7
-  local.field 1 6 1   ; $struct_7 snippet$Shape.corners
+  local.tee 1   ; $struct_7
+  struct.get 6 1   ; snippet$Shape.corners
   i32.const 0
   array.get 7   ; snippet$Point[]
   i32.const 9
   struct.set 5 0   ; snippet$Point.x
-  local.field 1 6 2   ; $struct_7 snippet$Shape.origin
+  local.get 1   ; $struct_7
+  struct.get 6 2   ; snippet$Shape.origin
   i32.const 8
   struct.set 5 1   ; snippet$Point.y
   i64.const 69
@@ -113,7 +115,8 @@ fn 1 snippet$main () -> i32
   string.const 1   ; "source "
   call 4   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.field 0 6 1   ; p snippet$Shape.corners
+  local.get 0   ; p
+  struct.get 6 1   ; snippet$Shape.corners
   i32.const 0
   array.get 7   ; snippet$Point[]
   struct.get 5 0   ; snippet$Point.x
@@ -130,7 +133,8 @@ fn 1 snippet$main () -> i32
   string.const 2   ; " "
   call 4   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.field 0 6 2   ; p snippet$Shape.origin
+  local.get 0   ; p
+  struct.get 6 2   ; snippet$Shape.origin
   struct.get 5 1   ; snippet$Point.y
   ref.cast 3   ; i32
   i32.to_i64
@@ -145,7 +149,8 @@ fn 1 snippet$main () -> i32
   string.const 2   ; " "
   call 4   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.field 0 6 1   ; p snippet$Shape.corners
+  local.get 0   ; p
+  struct.get 6 1   ; snippet$Shape.corners
   i32.const 1
   array.get 7   ; snippet$Point[]
   struct.get 5 0   ; snippet$Point.x
@@ -161,23 +166,27 @@ fn 1 snippet$main () -> i32
   local.get 3   ; __off_1
   call 3   ; std_core$finish_buffer
   call 11   ; std_console$println__string
-  local.field 1 6 1   ; $struct_7 snippet$Shape.corners
+  local.get 1   ; $struct_7
+  struct.get 6 1   ; snippet$Shape.corners
   i32.const 0
   array.get 7   ; snippet$Point[]
   struct.get 5 0   ; snippet$Point.x
   ref.cast 3   ; i32
   local.set 5   ; __p_2
-  local.field 1 6 3   ; $struct_7 snippet$Shape.alias
+  local.get 1   ; $struct_7
+  struct.get 6 3   ; snippet$Shape.alias
   struct.get 5 1   ; snippet$Point.y
   ref.cast 3   ; i32
   local.set 6   ; __p_3
-  local.field 1 6 1   ; $struct_7 snippet$Shape.corners
+  local.get 1   ; $struct_7
+  struct.get 6 1   ; snippet$Shape.corners
   i32.const 1
   array.get 7   ; snippet$Point[]
   struct.get 5 0   ; snippet$Point.x
   ref.cast 3   ; i32
   local.set 7   ; __p_4
-  local.field 1 6 0   ; $struct_7 snippet$Shape.name
+  local.get 1   ; $struct_7
+  struct.get 6 0   ; snippet$Shape.name
   ref.cast 4   ; string
   local.tee 8   ; __p_5
   string.byte_len
@@ -252,9 +261,11 @@ fn 1 snippet$main () -> i32
   string.const 4   ; "shared "
   call 4   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.field 1 6 3   ; $struct_7 snippet$Shape.alias
+  local.get 1   ; $struct_7
+  struct.get 6 3   ; snippet$Shape.alias
   local.set 9   ; $field_92
-  local.field 1 6 2   ; $struct_7 snippet$Shape.origin
+  local.get 1   ; $struct_7
+  struct.get 6 2   ; snippet$Shape.origin
   local.set 10   ; $field_93
   local.get 9   ; $field_92
   local.get 10   ; $field_93
@@ -270,11 +281,13 @@ fn 1 snippet$main () -> i32
   string.const 2   ; " "
   call 4   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.field 1 6 1   ; $struct_7 snippet$Shape.corners
+  local.get 1   ; $struct_7
+  struct.get 6 1   ; snippet$Shape.corners
   i32.const 0
   array.get 7   ; snippet$Point[]
   local.set 9   ; $field_92
-  local.field 1 6 2   ; $struct_7 snippet$Shape.origin
+  local.get 1   ; $struct_7
+  struct.get 6 2   ; snippet$Shape.origin
   local.set 10   ; $field_93
   local.get 9   ; $field_92
   local.get 10   ; $field_93
@@ -290,9 +303,11 @@ fn 1 snippet$main () -> i32
   string.const 2   ; " "
   call 4   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.field 1 6 2   ; $struct_7 snippet$Shape.origin
+  local.get 1   ; $struct_7
+  struct.get 6 2   ; snippet$Shape.origin
   local.set 1   ; $struct_7
-  local.field 0 6 2   ; p snippet$Shape.origin
+  local.get 0   ; p
+  struct.get 6 2   ; snippet$Shape.origin
   local.set 0   ; p
   local.get 1   ; $struct_7
   local.get 0   ; p
@@ -322,8 +337,8 @@ fn 1 snippet$main () -> i32
   call.import 2   ; std_core$Runtime$deep_copy__snippet_Node
   local.tee 2   ; __buf_0
   call 0   ; snippet$follow
-  local.set 9   ; $field_92
-  local.field 9 2 0   ; $field_92 snippet$Node.label
+  local.tee 9   ; $field_92
+  struct.get 2 0   ; snippet$Node.label
   ref.cast 4   ; string
   local.tee 8   ; __p_5
   string.byte_len
@@ -632,9 +647,11 @@ fn 1 snippet$main () -> i32
     local.get 3   ; __off_1
     call 3   ; std_core$finish_buffer
     call 11   ; std_console$println__string
-    return.lit i32.const 0
+    i32.const 0
+    return
   end $L1
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 concat_2 (string,string) -> string
@@ -962,7 +979,8 @@ fn 8 std_console$write (u8,string) -> void
 end
 
 fn 9 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 10 std_console$write_bytes (u8,ref,i64) -> i32

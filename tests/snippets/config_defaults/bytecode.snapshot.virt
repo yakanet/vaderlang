@@ -45,7 +45,8 @@ fn 0 snippet$setting (string) -> any
   string.eq
   if $L1 void
   else
-    return.lit null.const
+    null.const
+    return
   end $L1
   i32.const 25
   retag 4   ; i32
@@ -59,7 +60,8 @@ fn 1 snippet$resolve (string) -> i32
   local.tee 1   ; __fallback_0
   type_check 0   ; null
   if $L0 void
-    return.lit i32.const 0
+    i32.const 0
+    return
   end $L0
   local.get 1   ; __fallback_0
   ref.cast 4   ; i32
@@ -101,7 +103,8 @@ fn 2 snippet$first_present (ref) -> i32
       return
     end $L1
   end $L0
-  return.lit i32.const -1
+  i32.const -1
+  return
 end
 
 fn 3 snippet$sum_prefix (ref) -> i32
@@ -159,7 +162,8 @@ fn 4 snippet$required (string) -> i32
   local.tee 1   ; __fallback_0
   type_check 0   ; null
   if $L0 void
-    return.lit i32.const -1
+    i32.const -1
+    return
   end $L0
   local.get 1   ; __fallback_0
   ref.cast 4   ; i32
@@ -460,7 +464,8 @@ fn 6 snippet$main () -> i32
   local.get 1   ; __off_1
   call 8   ; std_core$finish_buffer
   call 14   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 7 concat_2 (string,string) -> string
@@ -691,7 +696,8 @@ fn 11 std_console$write (u8,string) -> void
 end
 
 fn 12 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 13 std_console$write_bytes (u8,ref,i64) -> i32

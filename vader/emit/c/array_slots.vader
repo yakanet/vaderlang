@@ -70,7 +70,7 @@ is_scope_opening :: fn(op: Bc.Op) -> bool = op is Bc.Block | Bc.Loop | Bc.If
 // just get added here. `LocalSet` / `LocalTee` never reach this: they invalidate
 // precisely upstream. Slot stores stay safe : every access re-reads `->buf`.
 is_cache_safe :: fn(op: Bc.Op) -> bool {
-    if op is Bc.LocalGet | Bc.LocalField | Bc.StructGet | Bc.UnionFieldGet                                                     { return true }
+    if op is Bc.LocalGet | Bc.StructGet | Bc.UnionFieldGet                                                                    { return true }
     if op is Bc.LoadSlotI32 | Bc.LoadSlotI64 | Bc.LoadSlotF64                                    { return true }
     if op is Bc.StoreSlotI32 | Bc.StoreSlotI64 | Bc.StoreSlotF64                               { return true }
     if op is Bc.ArrayGet | Bc.ArraySet | Bc.ArrayLen                                                                           { return true }
@@ -92,7 +92,7 @@ is_cache_safe :: fn(op: Bc.Op) -> bool {
     if op is Bc.BoolEq | Bc.BoolNe                     { return true }
     if op is Bc.StringEq | Bc.StringNe | Bc.StringCompare | Bc.RefEq | Bc.RefNe                                                { return true }
     if op is Bc.StringByteLen | Bc.StringByteAt | Bc.StringByteSlice | Bc.StringIsAscii | Bc.StringHash                        { return true }
-    if op is Bc.BoolAnd | Bc.BoolOr | Bc.BoolNot                                                                               { return true }
+    if op is Bc.BoolNot                                                                                                        { return true }
     if op is Bc.Convert | Bc.BitsToF32 | Bc.BitsToF64 | Bc.F32ToBits | Bc.F64ToBits | Bc.RefCast | Bc.Retag { return true }
     if op is Bc.Drop                                                                                                           { return true }
     return false

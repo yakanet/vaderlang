@@ -76,7 +76,8 @@ fn 2 snippet$Tally$Adder$add_all (ref,any) -> i32
   local __iter_0 any
   local __step_1 any
   local x i32
-  local.field 0 4 0   ; arg 0 snippet$Tally.base
+  local.get 0   ; arg 0
+  struct.get 4 0   ; snippet$Tally.base
   ref.cast 3   ; i32
   local.set 2   ; out
   local.get 1   ; arg 1
@@ -373,7 +374,8 @@ fn 3 snippet$main () -> i32
   local.get 6   ; __off_1
   call 5   ; std_core$finish_buffer
   call 13   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 4 concat_2 (string,string) -> string
@@ -558,7 +560,8 @@ fn 9 std_core$__gen_state_std_core_0$Iterator$next (ref) -> any
   local $field_29 i64
   local $len_36 i64
   loop $L0 void
-    local.field 0 9 3   ; arg 0 std_core$__gen_state_std_core_0.state
+    local.get 0   ; arg 0
+    struct.get 9 3   ; std_core$__gen_state_std_core_0.state
     ref.cast 3   ; i32
     i32.const 0
     i32.eq
@@ -568,7 +571,8 @@ fn 9 std_core$__gen_state_std_core_0$Iterator$next (ref) -> any
       struct.set 9 3   ; std_core$__gen_state_std_core_0.state
       br $L0
     end $L1
-    local.field 0 9 3   ; arg 0 std_core$__gen_state_std_core_0.state
+    local.get 0   ; arg 0
+    struct.get 9 3   ; std_core$__gen_state_std_core_0.state
     ref.cast 3   ; i32
     i32.const 1
     i32.eq
@@ -577,15 +581,18 @@ fn 9 std_core$__gen_state_std_core_0$Iterator$next (ref) -> any
       i32.const 0
       struct.set 9 3   ; std_core$__gen_state_std_core_0.state
     else
-      local.field 0 9 3   ; arg 0 std_core$__gen_state_std_core_0.state
+      local.get 0   ; arg 0
+      struct.get 9 3   ; std_core$__gen_state_std_core_0.state
       ref.cast 3   ; i32
       i32.const 2
       i32.eq
       if $L3 void
-        local.field 0 9 1   ; arg 0 std_core$__gen_state_std_core_0.s1
+        local.get 0   ; arg 0
+        struct.get 9 1   ; std_core$__gen_state_std_core_0.s1
         ref.cast 7   ; i64
         local.set 1   ; $field_12
-        local.field 0 9 2   ; arg 0 std_core$__gen_state_std_core_0.s2
+        local.get 0   ; arg 0
+        struct.get 9 2   ; std_core$__gen_state_std_core_0.s2
         ref.cast 7   ; i64
         local.set 2   ; $field_13
         local.get 1   ; $field_12
@@ -601,12 +608,14 @@ fn 9 std_core$__gen_state_std_core_0$Iterator$next (ref) -> any
           struct.set 9 3   ; std_core$__gen_state_std_core_0.state
         end $L4
       else
-        local.field 0 9 3   ; arg 0 std_core$__gen_state_std_core_0.state
+        local.get 0   ; arg 0
+        struct.get 9 3   ; std_core$__gen_state_std_core_0.state
         ref.cast 3   ; i32
         i32.const 3
         i32.eq
         if $L5 void
-          local.field 0 9 1   ; arg 0 std_core$__gen_state_std_core_0.s1
+          local.get 0   ; arg 0
+          struct.get 9 1   ; std_core$__gen_state_std_core_0.s1
           ref.cast 7   ; i64
           i64.const 1
           i64.add
@@ -618,7 +627,8 @@ fn 9 std_core$__gen_state_std_core_0$Iterator$next (ref) -> any
           i32.const 2
           struct.set 9 3   ; std_core$__gen_state_std_core_0.state
         else
-          local.field 0 9 3   ; arg 0 std_core$__gen_state_std_core_0.state
+          local.get 0   ; arg 0
+          struct.get 9 3   ; std_core$__gen_state_std_core_0.state
           ref.cast 3   ; i32
           i32.const 4
           i32.eq
@@ -626,9 +636,11 @@ fn 9 std_core$__gen_state_std_core_0$Iterator$next (ref) -> any
             local.get 0   ; arg 0
             i32.const 3
             struct.set 9 3   ; std_core$__gen_state_std_core_0.state
-            local.field 0 9 0   ; arg 0 std_core$__gen_state_std_core_0.s0
+            local.get 0   ; arg 0
+            struct.get 9 0   ; std_core$__gen_state_std_core_0.s0
             local.set 4   ; $field_28
-            local.field 0 9 1   ; arg 0 std_core$__gen_state_std_core_0.s1
+            local.get 0   ; arg 0
+            struct.get 9 1   ; std_core$__gen_state_std_core_0.s1
             ref.cast 7   ; i64
             local.set 5   ; $field_29
             local.get 4   ; $field_28
@@ -637,7 +649,8 @@ fn 9 std_core$__gen_state_std_core_0$Iterator$next (ref) -> any
             retag 3   ; i32
             return
           end $L6
-          local.field 0 9 3   ; arg 0 std_core$__gen_state_std_core_0.state
+          local.get 0   ; arg 0
+          struct.get 9 3   ; std_core$__gen_state_std_core_0.state
           ref.cast 3   ; i32
           i32.const 5
           i32.eq
@@ -651,7 +664,8 @@ fn 9 std_core$__gen_state_std_core_0$Iterator$next (ref) -> any
           local.get 0   ; arg 0
           i64.const 0
           struct.set 9 1   ; std_core$__gen_state_std_core_0.s1
-          local.field 0 9 0   ; arg 0 std_core$__gen_state_std_core_0.s0
+          local.get 0   ; arg 0
+          struct.get 9 0   ; std_core$__gen_state_std_core_0.s0
           array.len
           local.set 6   ; $len_36
           local.get 0   ; arg 0
@@ -730,7 +744,8 @@ fn 10 std_console$write (u8,string) -> void
 end
 
 fn 11 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 12 std_console$write_bytes (u8,ref,i64) -> i32

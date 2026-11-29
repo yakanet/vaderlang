@@ -105,9 +105,7 @@ translate_function :: fn(
             .virtuals  = [],
             .virtual_rows = [],
             .texts     = [],
-            // One past the deepest stack: `return.lit` materialises its constant
-            // above whatever the verifier counted.
-            .registers = stack_base + ft.deepest + 1,
+            .registers = stack_base + ft.deepest,
             .params    = f.signature.params.len(),
             .slots     = slots,
             .unwraps   = ridden != 0 && f.signature.params.any_match(is_scalar_parameter),
@@ -311,15 +309,6 @@ translate_op :: fn(module: bc.BytecodeModule, f: bc.BcFunction, ft: FunctionTags
                 push_register(t, base + i32(k))
             }
         }
-        is bc.ReturnLit -> {
-            c :: op.value
-            if c is bc.StringConst {
-                string_constant(module, t, pc, c)
-            } else {
-                push_constant(t, c)
-            }
-            emit(t, pc, .Return, operand(t, 1), 0, 0)
-        }
         is bc.CallImport -> {
             signature :: module.imports[op.index].signature
             flush(t, pc)
@@ -348,11 +337,6 @@ translate_op :: fn(module: bc.BytecodeModule, f: bc.BcFunction, ft: FunctionTags
         is bc.Unreachable -> {
             t.code.texts.push("reached unreachable: ${op.reason}")
             emit(t, pc, .Trap, i32(t.code.texts.len() - 1), 0, 0)
-        }
-        is bc.LocalField -> {
-            dst :: canonical(t, t.stack.len())
-            emit(t, pc, .GetField, dst, op.slot, op.field_index)
-            push_register(t, dst)
         }
         is bc.StructGet | bc.UnionFieldGet -> {
             obj :: operand(t, 1)
@@ -502,7 +486,7 @@ is_boxed :: fn(op: bc.Op) = op is bc.FnRef | bc.MakeClosure | bc.StructNew | bc.
     | bc.ArrayClear | bc.DataConst
     | bc.GlobalGet | bc.GlobalSet
     | bc.Convert | bc.SizeOfType | bc.I32Eq | bc.I32Ne | bc.BoolEq | bc.BoolNe
-    | bc.BoolAnd | bc.BoolOr | bc.BoolNot | bc.StringEq | bc.StringNe | bc.StringCompare
+    | bc.BoolNot | bc.StringEq | bc.StringNe | bc.StringCompare
     | bc.RefEq
     | bc.RefNe | bc.TypeCheck | bc.TypeConst | bc.BufferNew | bc.LoadU8 | bc.LoadI32 | bc.LoadI64
     | bc.LoadF64 | bc.StoreU8 | bc.StoreI32 | bc.StoreI64 | bc.StoreF64 | bc.MemoryCopy
@@ -572,8 +556,6 @@ binary_op :: fn(op: bc.Op, ft: FunctionTags, pc: i64) -> RegOp | null {
         is bc.F64Ge -> .GeF64
         is bc.BoolEq -> if operands_within(ft, pc, TAGS_BOOL) { .EqBool } else { null }
         is bc.BoolNe -> if operands_within(ft, pc, TAGS_BOOL) { .NeBool } else { null }
-        is bc.BoolAnd -> if operands_within(ft, pc, TAGS_BOOL) { .AndBool } else { null }
-        is bc.BoolOr -> if operands_within(ft, pc, TAGS_BOOL) { .OrBool } else { null }
         is bc.CheckedArith -> checked_register_op(op)
         _ -> null
     }
@@ -794,9 +776,7 @@ collect_constants :: fn(
     f: bc.BcFunction, consts: i64[], tags: StackTag[], indices: Map<Scalar, i64>,
 ) -> void {
     for op in f.body {
-        if op is bc.ReturnLit {
-            add_constant(op.value, consts, tags, indices)
-        } else if op is bc.I32Const | bc.I64Const | bc.F64Const | bc.BoolConst | bc.CharConst | bc.NullConst {
+        if op is bc.I32Const | bc.I64Const | bc.F64Const | bc.BoolConst | bc.CharConst | bc.NullConst {
             add_constant(op, consts, tags, indices)
         }
     }

@@ -1610,7 +1610,7 @@ static vader_box_t snippet$$genstate_outer_counts$Iterator$next(void* l0) {
 		t0 = ((vader_struct_snippet$$genstate_outer_counts_t*) l0)->f_state;
 		if (t0 == INT32_C(1)) {
 			((vader_struct_snippet$$genstate_outer_counts_t*) l0)->f_state = INT32_C(0);
-			{ vader_box_t __vret = vader_box_i32(2u, INT32_C(99)); vader_gc_top = gc_frame.prev; return __vret; }
+			{ vader_gc_top = gc_frame.prev; return vader_box_i32(2u, INT32_C(99)); }
 		}
 		t0 = ((vader_struct_snippet$$genstate_outer_counts_t*) l0)->f_state;
 		if (t0 == INT32_C(2)) {

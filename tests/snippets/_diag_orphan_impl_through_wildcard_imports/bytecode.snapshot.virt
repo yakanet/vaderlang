@@ -5,5 +5,6 @@ type 2 scalar i32
 export main 0
 
 fn 0 snippet$main () -> i32
-  return.lit i32.const 0
+  i32.const 0
+  return
 end

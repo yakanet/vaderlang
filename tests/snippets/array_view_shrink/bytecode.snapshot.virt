@@ -146,7 +146,8 @@ fn 2 snippet$print_nodes (string,ref) -> void
       string.const 0   ; " "
       call 7   ; std_core$write_string_at
       local.set 7   ; __off_4
-      local.field 5 4 0   ; n snippet$Node.v
+      local.get 5   ; n
+      struct.get 4 0   ; snippet$Node.v
       ref.cast 2   ; i32
       i32.to_i64
       local.set 8   ; $cast_18
@@ -270,7 +271,8 @@ fn 3 snippet$main () -> i32
   local.get 4   ; $call_35
   call 4   ; concat_4
   call 17   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 4 concat_4 (string,string,string,string) -> string
@@ -634,7 +636,8 @@ fn 12 std_core$format_signed (i64) -> string
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit string.const 11   ; "0"
+    string.const 11   ; "0"
+    return
   end $L0
   local.get 0   ; arg 0
   i64.const 0
@@ -795,7 +798,8 @@ fn 13 std_console$write (u8,string) -> void
 end
 
 fn 14 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 15 std_console$write_bytes (u8,ref,i64) -> i32

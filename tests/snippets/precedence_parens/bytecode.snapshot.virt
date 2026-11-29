@@ -67,7 +67,8 @@ fn 1 std_core$$array$Contains$contains__i32 (ref,i32) -> bool
       local.get 1   ; arg 1
       i32.eq
       if $L2 void
-        return.lit bool.const true
+        bool.const true
+        return
       end $L2
       local.get 4   ; __for_i_2
       i64.const 1
@@ -76,5 +77,6 @@ fn 1 std_core$$array$Contains$contains__i32 (ref,i32) -> bool
       br $L0
     end $L1
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end

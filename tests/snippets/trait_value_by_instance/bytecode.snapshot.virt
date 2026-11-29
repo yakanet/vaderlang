@@ -54,7 +54,8 @@ vtable snippet$Stage__i64__string.run 2 3
 export main 7
 
 fn 0 snippet$Codec$Stage$name (ref) -> string
-  return.lit string.const 0   ; "codec reads"
+  string.const 0   ; "codec reads"
+  return
 end
 
 fn 1 snippet$Codec$Stage$run (ref,string) -> i64
@@ -64,7 +65,8 @@ fn 1 snippet$Codec$Stage$run (ref,string) -> i64
 end
 
 fn 2 snippet$Codec$Stage$name$1 (ref) -> string
-  return.lit string.const 1   ; "codec writes"
+  string.const 1   ; "codec writes"
+  return
 end
 
 fn 3 snippet$Codec$Stage$run$1 (ref,i64) -> string
@@ -92,11 +94,13 @@ fn 3 snippet$Codec$Stage$run$1 (ref,i64) -> string
 end
 
 fn 4 snippet$Counter$Stage$name (ref) -> string
-  return.lit string.const 3   ; "counter"
+  string.const 3   ; "counter"
+  return
 end
 
 fn 5 snippet$Counter$Stage$run (ref,string) -> i64
-  return.lit i64.const 1
+  i64.const 1
+  return
 end
 
 fn 6 snippet$describe (any) -> string
@@ -104,9 +108,11 @@ fn 6 snippet$describe (any) -> string
   type_check 7   ; ref snippet$Stage__i64__string
   if $L0 void
   else
-    return.lit string.const 5   ; "a reader only"
+    string.const 5   ; "a reader only"
+    return
   end $L0
-  return.lit string.const 4   ; "a writer"
+  string.const 4   ; "a writer"
+  return
 end
 
 fn 7 snippet$main () -> i32
@@ -241,15 +247,18 @@ fn 7 snippet$main () -> i32
   array.get 16 safe   ; snippet$Counter[]
   call 6   ; snippet$describe
   call 18   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 8 snippet$Wrapper$Stage$name__string (ref) -> string
-  return.lit string.const 9   ; "wrapper"
+  string.const 9   ; "wrapper"
+  return
 end
 
 fn 9 snippet$Wrapper$Stage$run__string (ref,string) -> i64
-  return.lit i64.const 7
+  i64.const 7
+  return
 end
 
 fn 10 concat_3 (string,string,string) -> string
@@ -521,7 +530,8 @@ fn 15 std_console$write (u8,string) -> void
 end
 
 fn 16 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 17 std_console$write_bytes (u8,ref,i64) -> i32

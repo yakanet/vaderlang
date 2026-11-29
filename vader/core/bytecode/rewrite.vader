@@ -65,7 +65,6 @@ export slot_touched :: fn(op: Op) -> i32 {
     if op is LocalGet   { return op.slot }
     if op is LocalSet   { return op.slot }
     if op is LocalTee   { return op.slot }
-    if op is LocalField { return op.slot }
     return -1
 }
 
@@ -78,10 +77,5 @@ export with_remapped_slot :: fn(op: Op, new_slot: i32) -> Op {
     if op is LocalGet           { return LocalGet { .slot = new_slot } }
     if op is LocalSet           { return LocalSet { .slot = new_slot } }
     if op is LocalTee           { return LocalTee { .slot = new_slot } }
-    if op is LocalField {
-        return LocalField {
-            .slot = new_slot, .type_id = op.type_id, .field_index = op.field_index,
-        }
-    }
     return op
 }

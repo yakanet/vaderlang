@@ -19,13 +19,12 @@
 // take over. Same width-aliasing rule : narrow unsigned widths use
 // U32X, 64-bit unsigned widths use U64X.
 //
-// `and` / `or` : the lowerer explodes short-circuit binaries into
-// if/else, so `binary_op_for` returning `BoolAnd` / `BoolOr` is the
-// eager-eval safety net (no short-circuit guarantee here: diagnose
-// at the lower-side if a non-exploded And/Or reaches this fn).
+// `and` / `or` short-circuit : `midir/build.vader` turns them into branches,
+// so no op stands for them.
 
 module "vader/midir/select"
 
+import "std/abort"
 import "vader/core/bytecode"
 import "vader/lower/ir"
 
@@ -55,8 +54,7 @@ export binary_op_for :: fn(op: LoweredBinaryOp, lhs: ValType) -> Op = match op {
     .BitAnd     -> bit_op(lhs, "and")
     .BitOr      -> bit_op(lhs, "or")
     .BitXor     -> bit_op(lhs, "xor")
-    .And        -> BoolAnd {}
-    .Or         -> BoolOr {}
+    .And | .Or  -> panic("midir/select: `and` / `or` reached op selection, which `midir/build` turns into branches")
     .Eq         -> cmp_eq(lhs)
     .Neq        -> cmp_ne(lhs)
     .Lt         -> cmp_lt(lhs)

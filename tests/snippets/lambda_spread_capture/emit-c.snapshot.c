@@ -146,18 +146,16 @@ static int32_t snippet$main(void) {
 }
 
 static void* __lambda_snippet_0(void* l0) {
-	void* l1 = NULL;
-	int32_t l2;
+	int32_t l1;
 	void* t0 = NULL;
-	void** gc_raw_roots[3] = { &l0, &l1, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	void** gc_raw_roots[2] = { &l0, &t0 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	l1 = ((vader_struct___lambda_env_snippet_1_t*) l0)->f_cap_0;
-	l2 = ((vader_struct_snippet$Point_t*) l1)->f_y;
+	l1 = ((vader_struct_snippet$Point_t*) ((vader_struct___lambda_env_snippet_1_t*) l0)->f_cap_0)->f_y;
 	vader_struct_snippet$Point_t* _a0_obj = (vader_struct_snippet$Point_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Point_t));
 	vader_obj_header_init(_a0_obj, 4u);
 	_a0_obj->f_x = INT32_C(10);
-	_a0_obj->f_y = l2;
+	_a0_obj->f_y = l1;
 	t0 = (void*) _a0_obj;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }

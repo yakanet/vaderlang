@@ -96,9 +96,11 @@ end
 fn 1 snippet$wide_if (bool) -> i64
   local.get 0   ; arg 0
   if $L0 void
-    return.lit i64.const 1
+    i64.const 1
+    return
   end $L0
-  return.lit i64.const 9000000000
+  i64.const 9000000000
+  return
 end
 
 fn 2 snippet$arithmetic (any) -> u64
@@ -194,9 +196,11 @@ fn 3 snippet$optional (bool,bool) -> string
   ref.eq
   if $L3 void
   else
-    return.lit string.const 2   ; "other"
+    string.const 2   ; "other"
+    return
   end $L3
-  return.lit string.const 1   ; "null"
+  string.const 1   ; "null"
+  return
 end
 
 fn 4 snippet$beside_optional (bool,any) -> string
@@ -217,7 +221,8 @@ fn 4 snippet$beside_optional (bool,any) -> string
   type_check 6   ; u8
   if $L1 void
   else
-    return.lit string.const 2   ; "other"
+    string.const 2   ; "other"
+    return
   end $L1
   i64.const 23
   buffer.new
@@ -709,7 +714,8 @@ fn 6 snippet$main () -> i32
   local.get 2   ; $sub_checked_9
   call 10   ; std_core$finish_buffer
   call 17   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 7 concat_6 (string,string,string,string,string,string) -> string
@@ -1150,7 +1156,8 @@ fn 14 std_console$write (u8,string) -> void
 end
 
 fn 15 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 16 std_console$write_bytes (u8,ref,i64) -> i32

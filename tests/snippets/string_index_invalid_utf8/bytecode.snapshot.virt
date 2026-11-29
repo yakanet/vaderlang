@@ -178,7 +178,8 @@ fn 0 snippet$main () -> i32
   call 10   ; std_core$string$Index$at$1
   string.byte_len
   call 17   ; std_console$println__i64
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 std_core$len_1 (string) -> i64
@@ -849,7 +850,8 @@ fn 10 std_core$string$Index$at$1 (string,ref) -> string
   string.is_ascii
   if $L0 void
   else
-    local.field 1 11 0   ; arg 1 std_core$Range__i64.start
+    local.get 1   ; arg 1
+    struct.get 11 0   ; std_core$Range__i64.start
     ref.cast 4   ; i64
     local.set 2   ; $field_3
     local.get 0   ; arg 0
@@ -871,10 +873,12 @@ fn 10 std_core$string$Index$at$1 (string,ref) -> string
     string.byte_slice
     return
   end $L0
-  local.field 1 11 0   ; arg 1 std_core$Range__i64.start
+  local.get 1   ; arg 1
+  struct.get 11 0   ; std_core$Range__i64.start
   ref.cast 4   ; i64
   local.set 2   ; $field_3
-  local.field 1 11 0   ; arg 1 std_core$Range__i64.start
+  local.get 1   ; arg 1
+  struct.get 11 0   ; std_core$Range__i64.start
   ref.cast 4   ; i64
   local.set 3   ; $field_4
   local.get 1   ; arg 1
@@ -1014,10 +1018,12 @@ end
 fn 13 std_core$codepoint_count (ref) -> i64
   local end i64
   local $field_6 i64
-  local.field 0 11 1   ; arg 0 std_core$Range__i64.end
+  local.get 0   ; arg 0
+  struct.get 11 1   ; std_core$Range__i64.end
   ref.cast 4   ; i64
   local.set 1   ; end
-  local.field 0 11 2   ; arg 0 std_core$Range__i64.inclusive
+  local.get 0   ; arg 0
+  struct.get 11 2   ; std_core$Range__i64.inclusive
   ref.cast 9   ; bool
   if $L0 void
     local.get 1   ; end
@@ -1025,7 +1031,8 @@ fn 13 std_core$codepoint_count (ref) -> i64
     i64.checked_add
     local.set 1   ; end
   end $L0
-  local.field 0 11 0   ; arg 0 std_core$Range__i64.start
+  local.get 0   ; arg 0
+  struct.get 11 0   ; std_core$Range__i64.start
   ref.cast 4   ; i64
   local.set 2   ; $field_6
   local.get 1   ; end
@@ -1033,7 +1040,8 @@ fn 13 std_core$codepoint_count (ref) -> i64
   i64.lt
   if $L1 void
   else
-    local.field 0 11 0   ; arg 0 std_core$Range__i64.start
+    local.get 0   ; arg 0
+    struct.get 11 0   ; std_core$Range__i64.start
     ref.cast 4   ; i64
     local.set 2   ; $field_6
     local.get 1   ; end
@@ -1041,7 +1049,8 @@ fn 13 std_core$codepoint_count (ref) -> i64
     i64.checked_sub
     return
   end $L1
-  return.lit i64.const 0
+  i64.const 0
+  return
 end
 
 fn 14 std_console$write (u8,string) -> void
@@ -1107,7 +1116,8 @@ fn 14 std_console$write (u8,string) -> void
 end
 
 fn 15 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 16 std_console$write_bytes (u8,ref,i64) -> i32

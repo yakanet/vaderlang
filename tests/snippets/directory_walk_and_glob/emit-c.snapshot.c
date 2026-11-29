@@ -1833,7 +1833,7 @@ static vader_box_t std_fs$remove(vader_string_t l0, void* l1) {
 		if (((vader_struct_std_io$IOError_t*) t1)->f_kind == INT32_C(1)) {
 			t0 = ((vader_struct_std_fs$RemoveOptions_t*) l1)->f_force;
 			if (t0) {
-				{ vader_box_t __vret = vader_box_obj(1u, NULL); vader_gc_top = gc_frame.prev; return __vret; }
+				{ vader_gc_top = gc_frame.prev; return vader_box_obj(1u, NULL); }
 			}
 			{ vader_box_t __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
 		}
@@ -1908,7 +1908,7 @@ static vader_box_t std_fs$create_dir(vader_string_t l0) {
 		t0 = (void*) _a3_obj;
 		{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	{ vader_box_t __vret = vader_box_obj(1u, NULL); vader_gc_top = gc_frame.prev; return __vret; }
+	{ vader_gc_top = gc_frame.prev; return vader_box_obj(1u, NULL); }
 }
 
 static vader_box_t std_fs$write_file(vader_string_t l0, vader_box_t l1) {
@@ -2312,7 +2312,7 @@ static vader_box_t std_fs$close(void* l0) {
 		t1 = std_fs$system_close(((vader_struct_std_fs$File_t*) l0)->f_handle);
 		{ vader_box_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	{ vader_box_t __vret = vader_box_obj(1u, NULL); vader_gc_top = gc_frame.prev; return __vret; }
+	{ vader_gc_top = gc_frame.prev; return vader_box_obj(1u, NULL); }
 }
 
 static bool std_fs$by_name_descending(void* l0, void* l1) {
@@ -2490,7 +2490,7 @@ static vader_box_t std_fs$system_close(vader_box_t l0) {
 	t0 = std_fs$fd_of(l0);
 	t1 = vader_host_system_posix$sys_close(t0);
 	if (!(t1 != INT32_C(0))) {
-		{ vader_box_t __vret = vader_box_obj(1u, NULL); vader_gc_top = gc_frame.prev; return __vret; }
+		{ vader_gc_top = gc_frame.prev; return vader_box_obj(1u, NULL); }
 	}
 	t2 = std_io$last_io_error(31u);
 	{ vader_box_t __vret = vader_ref_box(t2); vader_gc_top = gc_frame.prev; return __vret; }
@@ -2601,14 +2601,14 @@ static vader_box_t std_fs$refusal_of(vader_string_t l0, void* l1) {
 		if (!(t0)) {
 			t0 = ((vader_struct_std_fs$OpenOptions_t*) l1)->f_create_new;
 			if (!(t0)) {
-				goto end_30;
+				goto end_33;
 			}
 		}
 		if (!(l2)) {
 			t1 = std_fs$invalid_options(34u);
 			{ vader_box_t __vret = vader_ref_box(t1); vader_gc_top = gc_frame.prev; return __vret; }
 		}
-	} end_30: ;
+	} end_33: ;
 	t0 = ((vader_struct_std_fs$OpenOptions_t*) l1)->f_truncate;
 	if (t0) {
 		t0 = ((vader_struct_std_fs$OpenOptions_t*) l1)->f_write;
@@ -2624,9 +2624,9 @@ static vader_box_t std_fs$refusal_of(vader_string_t l0, void* l1) {
 			t1 = std_fs$invalid_options(36u);
 			{ vader_box_t __vret = vader_ref_box(t1); vader_gc_top = gc_frame.prev; return __vret; }
 		}
-		{ vader_box_t __vret = vader_box_obj(1u, NULL); vader_gc_top = gc_frame.prev; return __vret; }
+		{ vader_gc_top = gc_frame.prev; return vader_box_obj(1u, NULL); }
 	}
-	{ vader_box_t __vret = vader_box_obj(1u, NULL); vader_gc_top = gc_frame.prev; return __vret; }
+	{ vader_gc_top = gc_frame.prev; return vader_box_obj(1u, NULL); }
 }
 
 static vader_box_t std_fs$system_open(vader_string_t l0, void* l1) {
@@ -2795,7 +2795,7 @@ static vader_box_t std_fs$File$std_io$Writer$write(void* l0, vader_box_t l1) {
 		}
 		break;
 	}
-	{ vader_box_t __vret = vader_box_obj(1u, NULL); vader_gc_top = gc_frame.prev; return __vret; }
+	{ vader_gc_top = gc_frame.prev; return vader_box_obj(1u, NULL); }
 }
 
 static vader_string_t std_fs$EntryKind$std_core$Display$to_string(uint8_t l0) {
@@ -2869,7 +2869,7 @@ static vader_box_t std_io$failure_unless(bool l0, vader_string_t l1) {
 		t0 = std_io$last_io_error(l1);
 		{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	{ vader_box_t __vret = vader_box_obj(1u, NULL); vader_gc_top = gc_frame.prev; return __vret; }
+	{ vader_gc_top = gc_frame.prev; return vader_box_obj(1u, NULL); }
 }
 
 static void* std_io$io_error_of(int32_t l0, vader_string_t l1) {

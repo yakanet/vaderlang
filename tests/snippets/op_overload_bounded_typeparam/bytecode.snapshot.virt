@@ -44,10 +44,12 @@ export main 2
 fn 0 snippet$V$std_core$Add$add (ref,ref) -> ref
   local $field_2 i32
   local $field_3 i32
-  local.field 0 2 0   ; arg 0 snippet$V.x
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$V.x
   ref.cast 3   ; i32
   local.set 2   ; $field_2
-  local.field 1 2 0   ; arg 1 snippet$V.x
+  local.get 1   ; arg 1
+  struct.get 2 0   ; snippet$V.x
   ref.cast 3   ; i32
   local.set 3   ; $field_3
   local.get 2   ; $field_2
@@ -60,10 +62,12 @@ end
 fn 1 snippet$V$std_core$Comparable$compare (ref,ref) -> i32
   local $field_2 i32
   local $field_3 i32
-  local.field 0 2 0   ; arg 0 snippet$V.x
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$V.x
   ref.cast 3   ; i32
   local.set 2   ; $field_2
-  local.field 1 2 0   ; arg 1 snippet$V.x
+  local.get 1   ; arg 1
+  struct.get 2 0   ; snippet$V.x
   ref.cast 3   ; i32
   local.set 3   ; $field_3
   local.get 2   ; $field_2
@@ -146,7 +150,8 @@ fn 2 snippet$main () -> i32
   i32.const 7
   call 11   ; snippet$matches__i32
   call 45   ; std_console$println__bool
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 3 snippet$total__f64 (ref) -> f64
@@ -760,7 +765,8 @@ fn 18 std_core$$array$Contains$contains__i32 (ref,i32) -> bool
       local.get 1   ; arg 1
       i32.eq
       if $L2 void
-        return.lit bool.const true
+        bool.const true
+        return
       end $L2
       local.get 4   ; __for_i_2
       i64.const 1
@@ -769,7 +775,8 @@ fn 18 std_core$$array$Contains$contains__i32 (ref,i32) -> bool
       br $L0
     end $L1
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 19 std_core$f64$Display$to_string (f64) -> string
@@ -808,13 +815,16 @@ fn 20 std_core$format_f64 (f64) -> string
     i64.const 0
     i64.ne
     if $L1 void
-      return.lit string.const 6   ; "nan"
+      string.const 6   ; "nan"
+      return
     end $L1
     local.get 2   ; sign
     if $L2 void
-      return.lit string.const 7   ; "-inf"
+      string.const 7   ; "-inf"
+      return
     end $L2
-    return.lit string.const 8   ; "inf"
+    string.const 8   ; "inf"
+    return
   end $L0
   local.get 1   ; bits
   i64.const 0
@@ -826,9 +836,11 @@ fn 20 std_core$format_f64 (f64) -> string
     if $L4 void
       local.get 2   ; sign
       if $L5 void
-        return.lit string.const 9   ; "-0.0"
+        string.const 9   ; "-0.0"
+        return
       end $L5
-      return.lit string.const 10   ; "0.0"
+      string.const 10   ; "0.0"
+      return
     end $L4
   end $L3
   local.get 3   ; significand
@@ -1707,7 +1719,8 @@ fn 33 std_core$decimal_width (u64) -> i32
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L0
   i32.const 0
   local.set 1   ; width
@@ -1889,9 +1902,11 @@ end
 fn 39 std_core$b2u (bool) -> u64
   local.get 0   ; arg 0
   if $L0 void
-    return.lit i64.const 1
+    i64.const 1
+    return
   end $L0
-  return.lit i64.const 0
+  i64.const 0
+  return
 end
 
 fn 40 std_core$shifted (u64,u64) -> (u64,u64)
@@ -2020,7 +2035,8 @@ fn 42 std_console$write (u8,string) -> void
 end
 
 fn 43 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 44 std_console$write_bytes (u8,ref,i64) -> i32

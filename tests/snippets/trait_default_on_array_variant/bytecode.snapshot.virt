@@ -25,7 +25,8 @@ vtable snippet$Sized.describe 6 4
 export main 3
 
 fn 0 snippet$A$Sized$size (ref) -> i32
-  local.field 0 2 0   ; arg 0 snippet$A.n
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$A.n
   ref.cast 3   ; i32
   return
 end
@@ -82,7 +83,8 @@ fn 3 snippet$main () -> i32
   array.new 6 2   ; i32[]
   call 4   ; snippet$$array$Sized$describe__i32
   call 13   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 4 snippet$$array$Sized$describe__i32 (ref) -> string
@@ -349,7 +351,8 @@ fn 10 std_console$write (u8,string) -> void
 end
 
 fn 11 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 12 std_console$write_bytes (u8,ref,i64) -> i32

@@ -43,8 +43,8 @@ export dump_bytecode :: fn(module: BytecodeModule, entry_mangled: string) -> str
 
 /// Like `dump_bytecode`, but appends a trailing `; comment` to each op that
 /// carries a table index, resolving it inline (the string literal behind
-/// `string.const`, the callee mangle behind `call`, the `local.field`'s
-/// receiver + field name, the type name behind `ref.cast`, ...).
+/// `string.const`, the callee mangle behind `call`, the field name
+/// behind `struct.get`, the type name behind `ref.cast`, ...).
 ///
 /// A human/AI-facing disassembly view: **not** round-trippable through
 /// `parse_virt_bc` (the comments aren't part of the grammar), so it's gated
@@ -649,7 +649,7 @@ write_body_with_scopes :: fn(sb: StringBuilder, module: BytecodeModule, function
             continue
         }
         write_indent(sb, depth)
-        refs: (OperandRef | null)[]: []
+        refs: OperandRef[]: []
         write_op_refs(sb, refs, op)
         if annotate {
             comment :: annotate_refs(module, function_decl, refs)
@@ -761,7 +761,7 @@ f64_const_operands :: fn(v: f64) -> string {
 /// @param out  the text being written.
 /// @param op   the op to print.
 export write_op :: fn(out: StringBuilder, op: Op) -> void {
-    refs: (OperandRef | null)[]: []
+    refs: OperandRef[]: []
     write_op_refs(out, refs, op)
 }
 
@@ -776,8 +776,8 @@ export write_op :: fn(out: StringBuilder, op: Op) -> void {
 // writes each operand's number from the `OperandRef` saying what it names and
 // pushes that ref onto `refs` : the text and the refs cannot disagree, and
 // `operand_refs` / `annotate_op` read the refs. `refs` gets one entry per
-// printed operand up to the last index: null for a word that names nothing.
-write_op_refs :: fn(out: StringBuilder, refs: (OperandRef | null)[], op: Op) -> void {
+// printed operand.
+write_op_refs :: fn(out: StringBuilder, refs: OperandRef[], op: Op) -> void {
     match op {
         is I32Const                 -> out.append("i32.const ${op.value}")
         is I64Const                 -> out.append("i64.const ${op.value}")
@@ -790,15 +790,7 @@ write_op_refs :: fn(out: StringBuilder, refs: (OperandRef | null)[], op: Op) -> 
         is LocalGet                 -> printed(out, refs, "local.get", [refer(.Local, op.slot)])
         is LocalSet                 -> printed(out, refs, "local.set", [refer(.Local, op.slot)])
         is LocalTee                 -> printed(out, refs, "local.tee", [refer(.Local, op.slot)])
-        is LocalField               -> printed(out, refs, "local.field", [
-            refer(.Local, op.slot), refer(.Type, op.type_id), refer_field(op.type_id, op.field_index),
-        ])
         is Return                   -> out.append("return")
-        is ReturnLit                -> {
-            out.append("return.lit ")
-            refs.push(null)
-            write_op_refs(out, refs, op.value)
-        }
         is Drop                     -> out.append("drop")
         is Call                     -> printed(out, refs, "call", [refer(.Function, op.function_index)])
         is CallImport               -> printed(out, refs, "call.import", [refer(.Import, op.index)])
@@ -934,8 +926,6 @@ write_op_refs :: fn(out: StringBuilder, refs: (OperandRef | null)[], op: Op) -> 
         is F64Ge                    -> out.append("f64.ge")
         is BoolEq                   -> out.append("bool.eq")
         is BoolNe                   -> out.append("bool.ne")
-        is BoolAnd                  -> out.append("bool.and")
-        is BoolOr                   -> out.append("bool.or")
         is StringEq                 -> out.append("string.eq")
         is StringNe                 -> out.append("string.ne")
         is StringCompare            -> out.append("string.compare")
@@ -998,16 +988,13 @@ export annotate_op :: fn(module: BytecodeModule, function: BcFunction, op: Op) -
 
 // The names `refs` point at, separated by blanks ; a field is glued to the
 // struct type before it (`json$JsonError.msg`).
-annotate_refs :: fn(module: BytecodeModule, function: BcFunction, refs: (OperandRef | null)[]) -> string {
+annotate_refs :: fn(module: BytecodeModule, function: BcFunction, refs: OperandRef[]) -> string {
     if refs.len() == 0 {
         return ""
     }
     sb :: StringBuilder {}
     empty := true
     for ref in refs {
-        if ref == null {
-            continue
-        }
         if ref.kind == .Field {
             sb.append(".")
         } else if !empty {

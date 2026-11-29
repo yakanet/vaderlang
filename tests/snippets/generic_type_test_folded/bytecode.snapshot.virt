@@ -95,11 +95,13 @@ fn 0 snippet$main () -> i32
   struct.new 7   ; snippet$Square
   call 2   ; snippet$side_in_loop__snippet_Square
   call 28   ; std_console$println__i32
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 snippet$side_in_loop__i32 (i32) -> i32
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 snippet$side_in_loop__snippet_Square (any) -> i32
@@ -126,7 +128,8 @@ fn 2 snippet$side_in_loop__snippet_Square (any) -> i32
 end
 
 fn 3 snippet$int_of__f64 (f64) -> i32
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 4 snippet$int_of__i32 (i32) -> i32
@@ -150,7 +153,8 @@ fn 5 snippet$int_of__snippet_Square (any) -> i32
   type_check 7   ; snippet$Square
   if $L1 void
   else
-    return.lit i32.const 0
+    i32.const 0
+    return
   end $L1
   local.get 0   ; arg 0
   ref.cast 7   ; snippet$Square
@@ -162,11 +166,13 @@ fn 5 snippet$int_of__snippet_Square (any) -> i32
 end
 
 fn 6 snippet$int_of__string (string) -> i32
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 7 snippet$side_or_zero__i32 (i32) -> i32
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 8 snippet$side_or_zero__snippet_Square (any) -> i32
@@ -174,7 +180,8 @@ fn 8 snippet$side_or_zero__snippet_Square (any) -> i32
   type_check 7   ; snippet$Square
   if $L0 void
   else
-    return.lit i32.const 0
+    i32.const 0
+    return
   end $L0
   local.get 0   ; arg 0
   ref.cast 7   ; snippet$Square
@@ -184,7 +191,8 @@ fn 8 snippet$side_or_zero__snippet_Square (any) -> i32
 end
 
 fn 9 snippet$measure__f64 (f64) -> i32
-  return.lit i32.const 2
+  i32.const 2
+  return
 end
 
 fn 10 snippet$measure__snippet_Circle (any) -> i32
@@ -236,7 +244,8 @@ fn 10 snippet$measure__snippet_Circle (any) -> i32
 end
 
 fn 11 snippet$is_big_square__i32 (i32) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 12 snippet$is_big_square__snippet_Square (any) -> bool
@@ -251,11 +260,13 @@ fn 12 snippet$is_big_square__snippet_Square (any) -> bool
     i32.gt
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 13 snippet$label__i32 (i32) -> string
-  return.lit string.const 1   ; "other"
+  string.const 1   ; "other"
+  return
 end
 
 fn 14 snippet$label__string (string) -> string
@@ -270,9 +281,11 @@ fn 15 snippet$side_if_positive__i32 (i32,i32) -> i32
   i32.const 0
   i32.gt
   if $L0 void
-    return.lit i32.const -1
+    i32.const -1
+    return
   end $L0
-  return.lit i32.const -1
+  i32.const -1
+  return
 end
 
 fn 16 snippet$side_if_positive__snippet_Square (any,i32) -> i32
@@ -289,9 +302,11 @@ fn 16 snippet$side_if_positive__snippet_Square (any,i32) -> i32
       ref.cast 2   ; i32
       return
     end $L1
-    return.lit i32.const -1
+    i32.const -1
+    return
   end $L0
-  return.lit i32.const -1
+  i32.const -1
+  return
 end
 
 fn 17 snippet$side_unless_negative__i32 (i32,i32) -> i32
@@ -299,9 +314,11 @@ fn 17 snippet$side_unless_negative__i32 (i32,i32) -> i32
   i32.const 0
   i32.lt
   if $L0 void
-    return.lit i32.const 0
+    i32.const 0
+    return
   end $L0
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 18 snippet$side_unless_negative__snippet_Square (any,i32) -> i32
@@ -309,7 +326,8 @@ fn 18 snippet$side_unless_negative__snippet_Square (any,i32) -> i32
   i32.const 0
   i32.lt
   if $L0 void
-    return.lit i32.const 0
+    i32.const 0
+    return
   end $L0
   local.get 0   ; arg 0
   type_check 7   ; snippet$Square
@@ -320,7 +338,8 @@ fn 18 snippet$side_unless_negative__snippet_Square (any,i32) -> i32
     ref.cast 2   ; i32
     return
   end $L1
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 19 concat_2 (string,string) -> string
@@ -568,7 +587,8 @@ fn 24 std_console$write (u8,string) -> void
 end
 
 fn 25 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 26 std_console$write_bytes (u8,ref,i64) -> i32

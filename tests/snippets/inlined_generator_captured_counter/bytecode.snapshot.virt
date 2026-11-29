@@ -41,7 +41,8 @@ fn 0 snippet$main () -> i32
     if $L1 void
       local.get 1   ; bump
       call 1   ; __lambda_snippet_gens_0
-      local.field 0 11 0   ; count $Cell_i32_2af2b319.value
+      local.get 0   ; count
+      struct.get 11 0   ; $Cell_i32_2af2b319.value
       local.set 3   ; v
       i64.const 20
       buffer.new
@@ -67,15 +68,18 @@ fn 0 snippet$main () -> i32
       br $L0
     end $L1
   end $L0
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 __lambda_snippet_gens_0 (ref) -> void
   local $field_1 any
   local $add_checked_5 i32
-  local.field 0 3 0   ; arg 0 __lambda_env_snippet_gens_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 3 0   ; __lambda_env_snippet_gens_1.cap_0
   local.set 1   ; $field_1
-  local.field 0 3 0   ; arg 0 __lambda_env_snippet_gens_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 3 0   ; __lambda_env_snippet_gens_1.cap_0
   struct.get 11 0   ; $Cell_i32_2af2b319.value
   i32.const 1
   i32.checked_add
@@ -299,7 +303,8 @@ fn 5 std_console$write (u8,string) -> void
 end
 
 fn 6 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 7 std_console$write_bytes (u8,ref,i64) -> i32

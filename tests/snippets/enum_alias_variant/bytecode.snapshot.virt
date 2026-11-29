@@ -26,7 +26,8 @@ fn 0 snippet$name (u8) -> string
   i32.const 0
   i32.eq
   if $L0 void
-    return.lit string.const 0   ; "round"
+    string.const 0   ; "round"
+    return
   end $L0
   local.get 0   ; arg 0
   i32.const 1
@@ -35,7 +36,8 @@ fn 0 snippet$name (u8) -> string
   else
     unreachable "non-exhaustive match (T3013 should have caught this)"
   end $L1
-  return.lit string.const 1   ; "square"
+  string.const 1   ; "square"
+  return
 end
 
 fn 1 snippet$rank (u8) -> i32
@@ -221,7 +223,8 @@ fn 2 snippet$main () -> i32
   local.get 4   ; $call_11
   call 4   ; std_core$finish_buffer
   call 11   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 3 concat_2 (string,string) -> string
@@ -469,7 +472,8 @@ fn 8 std_console$write (u8,string) -> void
 end
 
 fn 9 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 10 std_console$write_bytes (u8,ref,i64) -> i32

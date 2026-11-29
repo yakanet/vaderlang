@@ -46,7 +46,8 @@ fn 1 snippet$main () -> i32
   array.new 2 0   ; string[]
   struct.new_stack 5   ; snippet$Log
   local.set 1   ; b
-  local.field 0 5 0   ; a snippet$Log.lines
+  local.get 0   ; a
+  struct.get 5 0   ; snippet$Log.lines
   string.const 0   ; "first"
   array.push 3   ; string
   i64.const 55
@@ -59,7 +60,8 @@ fn 1 snippet$main () -> i32
   string.const 1   ; "two literals: "
   call 4   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.field 0 5 0   ; a snippet$Log.lines
+  local.get 0   ; a
+  struct.get 5 0   ; snippet$Log.lines
   array.len
   local.set 4   ; $len_16
   local.get 2   ; __buf_0
@@ -72,7 +74,8 @@ fn 1 snippet$main () -> i32
   string.const 2   ; " "
   call 4   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.field 1 5 0   ; b snippet$Log.lines
+  local.get 1   ; b
+  struct.get 5 0   ; snippet$Log.lines
   array.len
   local.set 4   ; $len_16
   local.get 2   ; __buf_0
@@ -160,7 +163,8 @@ fn 1 snippet$main () -> i32
   call 0   ; __const_snippet$NO_TAGS
   struct.new_stack 6   ; snippet$Tagged
   local.set 1   ; b
-  local.field 0 6 0   ; a snippet$Tagged.tags
+  local.get 0   ; a
+  struct.get 6 0   ; snippet$Tagged.tags
   string.const 5   ; "t"
   array.push 3   ; string
   i64.const 81
@@ -173,7 +177,8 @@ fn 1 snippet$main () -> i32
   string.const 6   ; "a module constant: "
   call 4   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.field 0 6 0   ; a snippet$Tagged.tags
+  local.get 0   ; a
+  struct.get 6 0   ; snippet$Tagged.tags
   array.len
   local.set 4   ; $len_16
   local.get 2   ; __buf_0
@@ -186,7 +191,8 @@ fn 1 snippet$main () -> i32
   string.const 2   ; " "
   call 4   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.field 1 6 0   ; b snippet$Tagged.tags
+  local.get 1   ; b
+  struct.get 6 0   ; snippet$Tagged.tags
   array.len
   local.set 4   ; $len_16
   local.get 2   ; __buf_0
@@ -211,7 +217,8 @@ fn 1 snippet$main () -> i32
   local.get 3   ; __off_1
   call 3   ; std_core$finish_buffer
   call 9   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 concat_2 (string,string) -> string
@@ -442,7 +449,8 @@ fn 6 std_console$write (u8,string) -> void
 end
 
 fn 7 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 8 std_console$write_bytes (u8,ref,i64) -> i32

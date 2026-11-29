@@ -10,7 +10,7 @@
 //
 // Tags come from the declared types the bytecode carries: a signature's `ValType`s
 // for parameters and results, the `type_id` on heap reads (`struct.get`,
-// `local.field`, `array.get`), the op itself for everything computed. A parameter
+// `array.get`), the op itself for everything computed. A parameter
 // holds what its type declares: callers push values of that type, and the host
 // hands an entry nothing else (`build_main_args`). A local starts `.Null`: `exec`
 // zeroes a callee's locals that way. What the bytecode declares `any`, `ref _` or
@@ -410,8 +410,8 @@ pushed_tags :: fn(ctx: TagContext, op: bc.Op, state: u8[], top: u8) -> u8 = matc
     is bc.BoolConst | bc.TypeCheck | bc.I32Eq | bc.I32Ne | bc.I32Lt | bc.I32Le | bc.I32Gt
      | bc.I32Ge | bc.U32Lt | bc.U32Le | bc.U32Gt | bc.U32Ge | bc.I64Eq | bc.I64Ne | bc.I64Lt
      | bc.I64Le | bc.I64Gt | bc.I64Ge | bc.U64Lt | bc.U64Le | bc.U64Gt | bc.U64Ge | bc.F64Eq
-     | bc.F64Ne | bc.F64Lt | bc.F64Le | bc.F64Gt | bc.F64Ge | bc.BoolEq | bc.BoolNe | bc.BoolAnd
-     | bc.BoolOr | bc.BoolNot | bc.StringEq | bc.StringNe | bc.RefEq | bc.RefNe -> TAGS_BOOL
+     | bc.F64Ne | bc.F64Lt | bc.F64Le | bc.F64Gt | bc.F64Ge | bc.BoolEq | bc.BoolNe
+     | bc.BoolNot | bc.StringEq | bc.StringNe | bc.RefEq | bc.RefNe -> TAGS_BOOL
     is bc.CharConst -> TAGS_CHAR
     is bc.NullConst -> TAGS_NULL
     is bc.StringByteLen | bc.StringHash -> tags_of_val(.I64)
@@ -436,7 +436,6 @@ pushed_tags :: fn(ctx: TagContext, op: bc.Op, state: u8[], top: u8) -> u8 = matc
         .Char -> TAGS_CHAR
     }
     is bc.StructGet | bc.UnionFieldGet -> field_tags(ctx, op.type_id, op.field_index)
-    is bc.LocalField -> field_tags(ctx, op.type_id, op.field_index)
     is bc.ArrayGet -> element_tags(ctx, op.type_id)
     is bc.GlobalGet -> global_tags(ctx, op.index)
     is bc.ArrayRemoveLast -> TAGS_ANY
@@ -453,7 +452,7 @@ pushed_tags :: fn(ctx: TagContext, op: bc.Op, state: u8[], top: u8) -> u8 = matc
      | bc.ArrayPushAll | bc.ArraySet | bc.StoreU8 | bc.StoreI32 | bc.StoreI64 | bc.StoreF64
      | bc.StoreSlotI32 | bc.StoreSlotI64 | bc.StoreSlotF64 | bc.BufferWriteString | bc.ArrayCopy
      | bc.MemoryCopy | bc.Drop | bc.ArrayClear | bc.DeferPush | bc.Block | bc.Loop | bc.End
-     | bc.DeferPopExec | bc.If | bc.BranchIf | bc.Else | bc.Branch | bc.Return | bc.ReturnLit
+     | bc.DeferPopExec | bc.If | bc.BranchIf | bc.Else | bc.Branch | bc.Return
      | bc.Unreachable | bc.GlobalSet -> 0
 }
 
@@ -469,7 +468,7 @@ global_tags :: fn(ctx: TagContext, index: i32) -> u8 {
 
 // The tags `op`'s arm accepts on the operand `back` places below the top, when the
 // arm tests that operand's tag ; `null` otherwise. Arms that read an operand
-// through a boxed `read_*` rather than a tag test (`convert`, `bool.and`, the
+// through a boxed `read_*` rather than a tag test (`convert`, `bool.not`, the
 // stored value of a `store*`) have no row. `i32.eq` / `i32.ne` also accept a
 // `.Null`, which they compare without reading bits.
 accepted_tags :: fn(op: bc.Op, back: i64) -> u8 | null = match op {
@@ -495,13 +494,13 @@ accepted_tags :: fn(op: bc.Op, back: i64) -> u8 | null = match op {
     is bc.Unreachable | bc.I32Const | bc.LocalGet | bc.LocalSet | bc.LocalTee | bc.StringConst
      | bc.NullConst | bc.VoidConst | bc.BoolConst | bc.CharConst | bc.F64Const | bc.I64Const | bc.CallImport
      | bc.Call | bc.FnRef | bc.MakeClosure | bc.CallIndirect | bc.VirtualCall | bc.StructNew
-     | bc.StructGet | bc.StructSet | bc.LocalField | bc.UnionFieldGet | bc.UnionFieldSet
+     | bc.StructGet | bc.StructSet | bc.UnionFieldGet | bc.UnionFieldSet
      | bc.ArrayNew | bc.ArrayPush | bc.ArrayLen
      | bc.ArraySlice | bc.DataConst | bc.RefCast | bc.Retag | bc.Convert | bc.TypeCheck
      | bc.TypeConst | bc.DeferPush | bc.DeferPopExec | bc.SizeOfType | bc.BoolEq | bc.BoolNe
-     | bc.BoolAnd | bc.BoolOr | bc.BoolNot | bc.StringEq | bc.StringNe | bc.StringCompare
+     | bc.BoolNot | bc.StringEq | bc.StringNe | bc.StringCompare
      | bc.RefEq | bc.RefNe | bc.Drop | bc.Block | bc.Loop | bc.If | bc.Else | bc.End | bc.Branch
-     | bc.BranchIf | bc.Return | bc.ReturnLit | bc.BufferNew | bc.LoadU8 | bc.LoadI32 | bc.LoadI64
+     | bc.BranchIf | bc.Return | bc.BufferNew | bc.LoadU8 | bc.LoadI32 | bc.LoadI64
      | bc.LoadF64 | bc.StoreU8 | bc.StoreI32 | bc.StoreI64 | bc.StoreF64 | bc.MemoryCopy
      | bc.BufferToString | bc.BufferWriteString | bc.F64ToBits | bc.BitsToF64 | bc.F32ToBits
      | bc.BitsToF32 | bc.ArrayReserve | bc.ArrayRepeat | bc.ArrayPushAll | bc.ArrayCopy

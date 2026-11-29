@@ -71,7 +71,7 @@ operand_line :: fn(listing: Virt.VirtListing, function: i64, k: i64, operand: i6
     if operand >= refs.len() {
         return null
     }
-    ref :: refs[operand] else return null
+    ref :: refs[operand]
     if ref.index < 0 {
         return null
     }

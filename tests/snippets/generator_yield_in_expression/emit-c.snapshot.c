@@ -875,7 +875,7 @@ static vader_box_t snippet$$genstate_classified$Iterator$next(void* l0) {
 									t0 = ((vader_struct_snippet$$genstate_classified_t*) l0)->f_state;
 									if (t0 == INT32_C(10)) {
 										((vader_struct_snippet$$genstate_classified_t*) l0)->f_state = INT32_C(9);
-										{ vader_box_t __vret = vader_box_i32(2u, INT32_C(-100)); vader_gc_top = gc_frame.prev; return __vret; }
+										{ vader_gc_top = gc_frame.prev; return vader_box_i32(2u, INT32_C(-100)); }
 									}
 									t0 = ((vader_struct_snippet$$genstate_classified_t*) l0)->f_state;
 									if (t0 == INT32_C(11)) {
@@ -1380,7 +1380,7 @@ static vader_box_t snippet$$genstate_written$Iterator$next(void* l0) {
 			t0 = ((vader_struct_snippet$$genstate_written_t*) l0)->f_state;
 			if (t0 == INT32_C(3)) {
 				((vader_struct_snippet$$genstate_written_t*) l0)->f_state = INT32_C(2);
-				{ vader_box_t __vret = vader_box_i32(2u, INT32_C(0)); vader_gc_top = gc_frame.prev; return __vret; }
+				{ vader_gc_top = gc_frame.prev; return vader_box_i32(2u, INT32_C(0)); }
 			}
 			t0 = ((vader_struct_snippet$$genstate_written_t*) l0)->f_state;
 			if (!(t0 == INT32_C(4))) {

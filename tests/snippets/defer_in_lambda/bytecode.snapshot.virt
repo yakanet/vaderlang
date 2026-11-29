@@ -71,7 +71,8 @@ fn 0 snippet$main () -> i32
   local.get 3   ; __off_3
   call 7   ; std_core$finish_buffer
   call 13   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 __defer_snippet_2 (ref) -> void
@@ -82,7 +83,8 @@ end
 
 fn 2 __defer_snippet_4 (ref) -> void
   local $field_2 string
-  local.field 0 4 0   ; arg 0 __defer_env_snippet_5.cap_0
+  local.get 0   ; arg 0
+  struct.get 4 0   ; __defer_env_snippet_5.cap_0
   ref.cast 8   ; string
   local.set 1   ; $field_2
   string.const 4   ; "uses outer "
@@ -98,7 +100,8 @@ fn 3 __lambda_snippet_0 (ref) -> void
   array.get 14 safe   ; __defer_env_snippet_3[]
   make_closure 1 15   ; __defer_snippet_2 fn
   defer.push
-  local.field 0 5 0   ; arg 0 __lambda_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 5 0   ; __lambda_env_snippet_1.cap_0
   ref.cast 8   ; string
   struct.new 4   ; __defer_env_snippet_5
   make_closure 2 15   ; __defer_snippet_4 fn
@@ -111,7 +114,8 @@ end
 
 fn 4 __defer_snippet_8 (ref) -> void
   local $field_2 string
-  local.field 0 6 0   ; arg 0 __defer_env_snippet_9.cap_0
+  local.get 0   ; arg 0
+  struct.get 6 0   ; __defer_env_snippet_9.cap_0
   ref.cast 8   ; string
   local.set 1   ; $field_2
   string.const 6   ; "panic defer in lambda saw "
@@ -125,20 +129,24 @@ fn 5 __lambda_snippet_6 (ref) -> i32
   local $field_5 i32
   local $field_6 i32
   local $field_7 i32
-  local.field 0 7 0   ; arg 0 __lambda_env_snippet_7.cap_0
+  local.get 0   ; arg 0
+  struct.get 7 0   ; __lambda_env_snippet_7.cap_0
   ref.cast 8   ; string
   struct.new 6   ; __defer_env_snippet_9
   make_closure 4 15   ; __defer_snippet_8 fn
   defer.push
   string.const 7   ; "about to boom"
   call 13   ; std_console$println__string
-  local.field 0 7 1   ; arg 0 __lambda_env_snippet_7.cap_1
+  local.get 0   ; arg 0
+  struct.get 7 1   ; __lambda_env_snippet_7.cap_1
   ref.cast 2   ; i32
   local.set 1   ; $field_5
-  local.field 0 7 1   ; arg 0 __lambda_env_snippet_7.cap_1
+  local.get 0   ; arg 0
+  struct.get 7 1   ; __lambda_env_snippet_7.cap_1
   ref.cast 2   ; i32
   local.set 2   ; $field_6
-  local.field 0 7 1   ; arg 0 __lambda_env_snippet_7.cap_1
+  local.get 0   ; arg 0
+  struct.get 7 1   ; __lambda_env_snippet_7.cap_1
   ref.cast 2   ; i32
   local.set 3   ; $field_7
   local.get 2   ; $field_6
@@ -382,7 +390,8 @@ fn 10 std_console$write (u8,string) -> void
 end
 
 fn 11 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 12 std_console$write_bytes (u8,ref,i64) -> i32

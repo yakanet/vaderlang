@@ -54,7 +54,8 @@ fn 2 snippet$pick_1 (i32,i32) -> i32
 end
 
 fn 3 snippet$scale (ref,i32,i32) -> i32
-  local.field 0 4 0   ; arg 0 snippet$Box.v
+  local.get 0   ; arg 0
+  struct.get 4 0   ; snippet$Box.v
   ref.cast 3   ; i32
   local.get 1   ; arg 1
   i32.checked_mul

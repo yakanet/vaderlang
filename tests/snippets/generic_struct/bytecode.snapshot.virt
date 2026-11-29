@@ -107,15 +107,18 @@ fn 0 snippet$main () -> i32
   local.get 2   ; __off_1
   call 5   ; std_core$finish_buffer
   call 11   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 snippet$Stack$Stackable$push__i32 (ref,i32) -> void
   local $add_checked_5 i32
-  local.field 0 3 0   ; arg 0 snippet$Stack__i32.data
+  local.get 0   ; arg 0
+  struct.get 3 0   ; snippet$Stack__i32.data
   local.get 1   ; arg 1
   array.push 2   ; i32
-  local.field 0 3 1   ; arg 0 snippet$Stack__i32.size
+  local.get 0   ; arg 0
+  struct.get 3 1   ; snippet$Stack__i32.size
   ref.cast 2   ; i32
   i32.const 1
   i32.checked_add
@@ -129,7 +132,8 @@ end
 fn 2 snippet$Stack$Stackable$pop__i32 (ref) -> i32
   local $sub_checked_3 i32
   local $field_4 ref
-  local.field 0 3 1   ; arg 0 snippet$Stack__i32.size
+  local.get 0   ; arg 0
+  struct.get 3 1   ; snippet$Stack__i32.size
   ref.cast 2   ; i32
   i32.const 1
   i32.checked_sub
@@ -137,9 +141,11 @@ fn 2 snippet$Stack$Stackable$pop__i32 (ref) -> i32
   local.get 0   ; arg 0
   local.get 1   ; $sub_checked_3
   struct.set 3 1   ; snippet$Stack__i32.size
-  local.field 0 3 0   ; arg 0 snippet$Stack__i32.data
+  local.get 0   ; arg 0
+  struct.get 3 0   ; snippet$Stack__i32.data
   local.set 2   ; $field_4
-  local.field 0 3 1   ; arg 0 snippet$Stack__i32.size
+  local.get 0   ; arg 0
+  struct.get 3 1   ; snippet$Stack__i32.size
   ref.cast 2   ; i32
   local.set 1   ; $sub_checked_3
   local.get 2   ; $field_4
@@ -149,7 +155,8 @@ fn 2 snippet$Stack$Stackable$pop__i32 (ref) -> i32
 end
 
 fn 3 snippet$Stack$Stackable$len__i32 (ref) -> i32
-  local.field 0 3 1   ; arg 0 snippet$Stack__i32.size
+  local.get 0   ; arg 0
+  struct.get 3 1   ; snippet$Stack__i32.size
   ref.cast 2   ; i32
   return
 end
@@ -382,7 +389,8 @@ fn 8 std_console$write (u8,string) -> void
 end
 
 fn 9 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 10 std_console$write_bytes (u8,ref,i64) -> i32

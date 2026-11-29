@@ -34,12 +34,12 @@ needs_frame :: fn(ctx: EmitCtx, fn_index: i32, function: BcFunction) -> bool {
 ///
 /// The shape is closed, and anything outside it is refused :
 ///
-/// 1. pure reads (`is_pure_read`), exactly as many as the safepoint takes, so
-///    the operand stack holds nothing else ;
+/// 1. pure reads (`is_pure_read`), leaving exactly as many values as the
+///    safepoint takes, so the operand stack holds nothing else ;
 /// 2. ONE safepoint : a `call` of a module function that leaves at most one
 ///    value, or an `array.push` ;
 /// 3. at most one `drop`, of the value that call left ;
-/// 4. then the end of the body, or a last `return` / `return.lit`.
+/// 4. then the end of the body, a last `return`, or a constant and a `return`.
 ///
 /// Nothing such a body reads after its safepoint is a slot of its own : what
 /// it returns is the callee's value or a literal, and the return coercion does
@@ -60,7 +60,7 @@ is_tail_forwarder :: fn(functions: BcFunction[], body: Bc.Op[]) -> bool {
     if reads == body.len() {
         return false
     }
-    arity :: safepoint_result_arity(functions, body[reads], reads) else return false
+    arity :: safepoint_result_arity(functions, body[reads], values_left(body, reads)) else return false
     after_safepoint :: reads + 1
     if arity == 1 && after_safepoint < body.len() && body[after_safepoint] is Bc.Drop {
         return returns_at(body, after_safepoint + 1)
@@ -78,9 +78,20 @@ leading_pure_reads :: fn(body: Bc.Op[]) -> i64 {
     return body.len()
 }
 
-// An op that pushes one value, and can neither collect nor write : a slot or
-// field read, or a constant.
-is_pure_read :: fn(op: Bc.Op) -> bool = op is Bc.LocalGet | Bc.LocalField || const_op_of(op) != null
+// An op that can neither collect nor write : a slot read or a constant, which
+// pushes one value, or a field read, which replaces the value under it.
+is_pure_read :: fn(op: Bc.Op) -> bool = op is Bc.LocalGet | Bc.StructGet || const_op_of(op) != null
+
+// How many values the first `reads` ops of `body`, all pure reads, leave.
+values_left :: fn(body: Bc.Op[], reads: i64) -> i64 {
+    values: i64 = 0
+    for i in 0..<reads {
+        if body[i] !is Bc.StructGet {
+            values += 1
+        }
+    }
+    return values
+}
 
 // How many values `op` leaves when it is a safepoint a forwarder may end on and
 // takes exactly `operands` values, `null` otherwise.
@@ -102,12 +113,13 @@ safepoint_result_arity :: fn(functions: BcFunction[], op: Bc.Op, operands: i64) 
     return null
 }
 
-// Whether the body ends at `at`, or with a `return` / `return.lit` there.
+// Whether the body ends at `at`, or with a `return` there, or with a constant
+// and a `return`.
 returns_at :: fn(body: Bc.Op[], at: i64) -> bool {
-    if at == body.len() {
-        return true
-    }
-    return at == body.len() - 1 && body[at] is Bc.Return | Bc.ReturnLit
+    rest :: body.len() - at
+    if rest == 0 { return true }
+    if rest == 1 { return body[at] is Bc.Return }
+    return rest == 2 && const_op_of(body[at]) != null && body[at + 1] is Bc.Return
 }
 
 // ---- tests ----------------------------------------------------------------
@@ -169,11 +181,8 @@ test_tail_forwarder_returns_the_callee_value :: fn() -> void {
 @test
 test_tail_forwarder_pushes_a_field_array :: fn() -> void {
     body: Bc.Op[]: [
-        Bc.LocalField {
-            .slot = 0,
-            .type_id = 5,
-            .field_index = 1,
-        },
+        Bc.LocalGet { .slot = 0 },
+        Bc.StructGet { .type_id = 5, .field_index = 1 },
         Bc.LocalGet { .slot = 1 },
         Bc.ArrayPush { .type_id = 7 },
     ]
@@ -201,9 +210,10 @@ test_tail_forwarder_returns_a_literal :: fn() -> void {
         Bc.LocalGet { .slot = 2 },
         Bc.Call { .function_index = 0 },
         Bc.Drop {},
-        Bc.ReturnLit { .value = Bc.BoolConst { .value = true } },
+        Bc.BoolConst { .value = true },
+        Bc.Return {},
     ]
-    assert(forwards(body), "`drop` then `return.lit`")
+    assert(forwards(body), "`drop` then a literal returned")
 }
 
 @test

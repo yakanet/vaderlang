@@ -140,7 +140,8 @@ fn 3 snippet$main () -> i32
   virtual.call 2 snippet$Stage.run -> ref
   call 7   ; std_core$$array$Display$to_string__string
   call 16   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 4 snippet$run_all__i32__i32 (ref,i32) -> ref
@@ -503,7 +504,8 @@ fn 12 std_core$format_signed (i64) -> string
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit string.const 6   ; "0"
+    string.const 6   ; "0"
+    return
   end $L0
   local.get 0   ; arg 0
   i64.const 0
@@ -664,7 +666,8 @@ fn 13 std_console$write (u8,string) -> void
 end
 
 fn 14 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 15 std_console$write_bytes (u8,ref,i64) -> i32

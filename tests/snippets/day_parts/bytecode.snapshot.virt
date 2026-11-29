@@ -127,7 +127,8 @@ fn 1 snippet$high_bit (u8) -> bool
   end $L0
   local.get 1   ; and_res
   if $L1 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L1
   local.get 0   ; arg 0
   i32.const 128
@@ -146,7 +147,8 @@ fn 1 snippet$high_bit (u8) -> bool
   else
     unreachable "non-exhaustive match (T3013 should have caught this)"
   end $L3
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 2 snippet$sign (i8) -> i32
@@ -500,7 +502,8 @@ fn 5 snippet$main (ref) -> i32
   local.get 3   ; $call_6
   call 7   ; concat_3
   call 16   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 6 concat_5 (string,string,string,string,string) -> string
@@ -854,7 +857,8 @@ fn 13 std_console$write (u8,string) -> void
 end
 
 fn 14 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 15 std_console$write_bytes (u8,ref,i64) -> i32

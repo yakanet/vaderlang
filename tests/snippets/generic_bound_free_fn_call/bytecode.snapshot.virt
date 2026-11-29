@@ -92,7 +92,8 @@ fn 0 snippet$P$std_core$Display$to_string (ref) -> string
   string.const 0   ; "P("
   call 19   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 2 0   ; arg 0 snippet$P.x
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$P.x
   ref.cast 6   ; i32
   i32.to_i64
   local.set 3   ; $cast_9
@@ -267,7 +268,8 @@ fn 3 snippet$main () -> i32
   local.get 2   ; __off_1
   call 18   ; std_core$finish_buffer
   call 70   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 4 snippet$shown_first__snippet_P (ref) -> string
@@ -395,7 +397,8 @@ fn 13 snippet$shown_later__snippet_P (ref) -> string
 end
 
 fn 14 __lambda_snippet_0 (ref) -> string
-  local.field 0 11 0   ; arg 0 __lambda_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 11 0   ; __lambda_env_snippet_1.cap_0
   call 1   ; snippet$show
   return
 end
@@ -475,7 +478,8 @@ fn 17 std_core$Range$Iterator$next__i32 (ref) -> any
   local $field_7 i32
   local or_res bool
   local $call_19 i32
-  local.field 0 8 3   ; arg 0 std_core$Range__i32.done
+  local.get 0   ; arg 0
+  struct.get 8 3   ; std_core$Range__i32.done
   ref.cast 21   ; bool
   if $L0 void
     data.const 1 26   ; pool[1] std_core$Stop[]
@@ -483,10 +487,12 @@ fn 17 std_core$Range$Iterator$next__i32 (ref) -> any
     array.get 26 safe   ; std_core$Stop[]
     return
   end $L0
-  local.field 0 8 4   ; arg 0 std_core$Range__i32.cursor
+  local.get 0   ; arg 0
+  struct.get 8 4   ; std_core$Range__i32.cursor
   ref.cast 6   ; i32
   local.set 1   ; v
-  local.field 0 8 1   ; arg 0 std_core$Range__i32.end
+  local.get 0   ; arg 0
+  struct.get 8 1   ; std_core$Range__i32.end
   ref.cast 6   ; i32
   local.set 2   ; $field_7
   local.get 1   ; v
@@ -504,14 +510,16 @@ fn 17 std_core$Range$Iterator$next__i32 (ref) -> any
     retag 6   ; i32
     return
   end $L1
-  local.field 0 8 2   ; arg 0 std_core$Range__i32.inclusive
+  local.get 0   ; arg 0
+  struct.get 8 2   ; std_core$Range__i32.inclusive
   ref.cast 21   ; bool
   bool.not
   if $L2 void
     bool.const true
     local.set 3   ; or_res
   else
-    local.field 0 8 1   ; arg 0 std_core$Range__i32.end
+    local.get 0   ; arg 0
+    struct.get 8 1   ; std_core$Range__i32.end
     ref.cast 6   ; i32
     local.set 2   ; $field_7
     local.get 1   ; v
@@ -808,9 +816,11 @@ end
 fn 30 std_core$bool$Display$to_string (bool) -> string
   local.get 0   ; arg 0
   if $L0 void
-    return.lit string.const 13   ; "true"
+    string.const 13   ; "true"
+    return
   end $L0
-  return.lit string.const 14   ; "false"
+  string.const 14   ; "false"
+  return
 end
 
 fn 31 std_core$char$Display$to_string (char) -> string
@@ -826,7 +836,8 @@ fn 32 std_core$string$Display$to_string (string) -> string
 end
 
 fn 33 std_core$null$Display$to_string (null) -> string
-  return.lit string.const 15   ; "null"
+  string.const 15   ; "null"
+  return
 end
 
 fn 34 std_core$f32$Display$to_string (f32) -> string
@@ -849,7 +860,8 @@ fn 36 std_core$i32$Step$step (i32) -> i32
 end
 
 fn 37 std_core$i32$Zero$zero () -> i32
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 38 std_core$format_signed (i64) -> string
@@ -863,7 +875,8 @@ fn 38 std_core$format_signed (i64) -> string
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit string.const 16   ; "0"
+    string.const 16   ; "0"
+    return
   end $L0
   local.get 0   ; arg 0
   i64.const 0
@@ -972,7 +985,8 @@ fn 39 std_core$format_unsigned (u64) -> string
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit string.const 16   ; "0"
+    string.const 16   ; "0"
+    return
   end $L0
   i64.const 0
   local.set 1   ; ndigits
@@ -1238,13 +1252,16 @@ fn 41 std_core$format_f32 (f32) -> string
     i64.const 0
     i64.ne
     if $L1 void
-      return.lit string.const 17   ; "nan"
+      string.const 17   ; "nan"
+      return
     end $L1
     local.get 2   ; sign
     if $L2 void
-      return.lit string.const 18   ; "-inf"
+      string.const 18   ; "-inf"
+      return
     end $L2
-    return.lit string.const 19   ; "inf"
+    string.const 19   ; "inf"
+    return
   end $L0
   local.get 4   ; biased
   i64.const 0
@@ -1256,9 +1273,11 @@ fn 41 std_core$format_f32 (f32) -> string
     if $L4 void
       local.get 2   ; sign
       if $L5 void
-        return.lit string.const 20   ; "-0.0"
+        string.const 20   ; "-0.0"
+        return
       end $L5
-      return.lit string.const 21   ; "0.0"
+      string.const 21   ; "0.0"
+      return
     end $L4
   end $L3
   local.get 3   ; significand
@@ -1303,13 +1322,16 @@ fn 42 std_core$format_f64 (f64) -> string
     i64.const 0
     i64.ne
     if $L1 void
-      return.lit string.const 17   ; "nan"
+      string.const 17   ; "nan"
+      return
     end $L1
     local.get 2   ; sign
     if $L2 void
-      return.lit string.const 18   ; "-inf"
+      string.const 18   ; "-inf"
+      return
     end $L2
-    return.lit string.const 19   ; "inf"
+    string.const 19   ; "inf"
+    return
   end $L0
   local.get 1   ; bits
   i64.const 0
@@ -1321,9 +1343,11 @@ fn 42 std_core$format_f64 (f64) -> string
     if $L4 void
       local.get 2   ; sign
       if $L5 void
-        return.lit string.const 20   ; "-0.0"
+        string.const 20   ; "-0.0"
+        return
       end $L5
-      return.lit string.const 21   ; "0.0"
+      string.const 21   ; "0.0"
+      return
     end $L4
   end $L3
   local.get 3   ; significand
@@ -2380,7 +2404,8 @@ fn 57 std_core$decimal_width (u64) -> i32
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L0
   i32.const 0
   local.set 1   ; width
@@ -2592,9 +2617,11 @@ end
 fn 64 std_core$b2u (bool) -> u64
   local.get 0   ; arg 0
   if $L0 void
-    return.lit i64.const 1
+    i64.const 1
+    return
   end $L0
-  return.lit i64.const 0
+  i64.const 0
+  return
 end
 
 fn 65 std_core$shifted (u64,u64) -> (u64,u64)
@@ -2723,7 +2750,8 @@ fn 67 std_console$write (u8,string) -> void
 end
 
 fn 68 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 69 std_console$write_bytes (u8,ref,i64) -> i32

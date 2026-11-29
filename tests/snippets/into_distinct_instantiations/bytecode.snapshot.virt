@@ -24,7 +24,8 @@ impl 7 std_core$ByteAccess
 export main 4
 
 fn 0 snippet$UserId$std_core$Into$into (ref) -> ref
-  local.field 0 2 0   ; arg 0 snippet$UserId.value
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$UserId.value
   ref.cast 6   ; i32
   struct.new 3   ; snippet$Box__i32
   return
@@ -44,7 +45,8 @@ fn 1 snippet$UserId$std_core$Into$into$1 (ref) -> ref
   string.const 0   ; "user_"
   call 7   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 2 0   ; arg 0 snippet$UserId.value
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$UserId.value
   ref.cast 6   ; i32
   i32.to_i64
   local.set 3   ; $cast_9
@@ -61,13 +63,15 @@ fn 1 snippet$UserId$std_core$Into$into$1 (ref) -> ref
 end
 
 fn 2 snippet$take_string (ref) -> string
-  local.field 0 4 0   ; arg 0 snippet$Box__string.value
+  local.get 0   ; arg 0
+  struct.get 4 0   ; snippet$Box__string.value
   ref.cast 5   ; string
   return
 end
 
 fn 3 snippet$take_int (ref) -> i32
-  local.field 0 3 0   ; arg 0 snippet$Box__i32.value
+  local.get 0   ; arg 0
+  struct.get 3 0   ; snippet$Box__i32.value
   ref.cast 6   ; i32
   i32.const 1
   i32.checked_add
@@ -104,7 +108,8 @@ fn 4 snippet$main () -> i32
   local.get 2   ; __off_1
   call 6   ; std_core$finish_buffer
   call 12   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 5 concat_2 (string,string) -> string
@@ -335,7 +340,8 @@ fn 9 std_console$write (u8,string) -> void
 end
 
 fn 10 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 11 std_console$write_bytes (u8,ref,i64) -> i32

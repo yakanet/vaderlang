@@ -39,7 +39,8 @@ fn 0 snippet$furry_name (any) -> string
   type_check 4   ; snippet$Dog
   if $L1 void
   else
-    return.lit string.const 0   ; "-"
+    string.const 0   ; "-"
+    return
   end $L1
   local.get 0   ; arg 0
   union.get 13 0   ; union.name
@@ -51,13 +52,15 @@ fn 1 snippet$tricks_of (any) -> i32
   local.get 0   ; arg 0
   type_check 3   ; snippet$Cat
   if $L0 void
-    return.lit i32.const 0
+    i32.const 0
+    return
   end $L0
   local.get 0   ; arg 0
   type_check 13   ; union
   if $L1 void
   else
-    return.lit i32.const -1
+    i32.const -1
+    return
   end $L1
   local.get 0   ; arg 0
   ref.cast 4   ; snippet$Dog
@@ -148,7 +151,8 @@ fn 2 snippet$main () -> i32
   local.get 7   ; __off_1
   call 5   ; std_core$finish_buffer
   call 11   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 3 concat_5 (string,string,string,string,string) -> string
@@ -444,7 +448,8 @@ fn 8 std_console$write (u8,string) -> void
 end
 
 fn 9 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 10 std_console$write_bytes (u8,ref,i64) -> i32

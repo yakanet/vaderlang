@@ -196,7 +196,8 @@ fn 2 snippet$main () -> i32
   local.get 5   ; __fuse_i_1
   call 4   ; std_core$finish_buffer
   call 12   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 3 concat_2 (string,string) -> string
@@ -720,7 +721,8 @@ fn 9 std_console$write (u8,string) -> void
 end
 
 fn 10 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 11 std_console$write_bytes (u8,ref,i64) -> i32
@@ -788,10 +790,12 @@ fn 14 std_string$StringChars$std_core$Iterator$next (ref) -> any
   local code u32
   local or_res bool
   local $call_elem_35 i64
-  local.field 0 12 1   ; arg 0 std_string$StringChars.cursor
+  local.get 0   ; arg 0
+  struct.get 12 1   ; std_string$StringChars.cursor
   ref.cast 5   ; i64
   local.set 1   ; i
-  local.field 0 12 0   ; arg 0 std_string$StringChars.s
+  local.get 0   ; arg 0
+  struct.get 12 0   ; std_string$StringChars.s
   ref.cast 4   ; string
   string.byte_len
   local.set 2   ; $call_4
@@ -804,7 +808,8 @@ fn 14 std_string$StringChars$std_core$Iterator$next (ref) -> any
     array.get 15 safe   ; std_core$Stop[]
     return
   end $L0
-  local.field 0 12 0   ; arg 0 std_string$StringChars.s
+  local.get 0   ; arg 0
+  struct.get 12 0   ; std_string$StringChars.s
   ref.cast 4   ; string
   local.get 1   ; i
   string.byte_at
@@ -824,7 +829,8 @@ fn 14 std_string$StringChars$std_core$Iterator$next (ref) -> any
     retag 2   ; char
     return
   end $L1
-  local.field 0 12 0   ; arg 0 std_string$StringChars.s
+  local.get 0   ; arg 0
+  struct.get 12 0   ; std_string$StringChars.s
   ref.cast 4   ; string
   local.get 3   ; b
   local.get 1   ; i

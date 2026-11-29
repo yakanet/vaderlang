@@ -263,7 +263,8 @@ fn 2 snippet$main () -> i32
   local.get 1   ; $call_3
   call 5   ; std_core$finish_buffer
   call 12   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 3 concat_2 (string,string) -> string
@@ -298,20 +299,24 @@ end
 fn 4 std_core$Range$Contains$contains__i32 (ref,i32) -> bool
   local $field_2 i32
   local $field_8 i32
-  local.field 0 4 0   ; arg 0 std_core$Range__i32.start
+  local.get 0   ; arg 0
+  struct.get 4 0   ; std_core$Range__i32.start
   ref.cast 2   ; i32
   local.set 2   ; $field_2
   local.get 1   ; arg 1
   local.get 2   ; $field_2
   i32.lt
   if $L0 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L0
-  local.field 0 4 2   ; arg 0 std_core$Range__i32.inclusive
+  local.get 0   ; arg 0
+  struct.get 4 2   ; std_core$Range__i32.inclusive
   ref.cast 5   ; bool
   if $L1 void
   else
-    local.field 0 4 1   ; arg 0 std_core$Range__i32.end
+    local.get 0   ; arg 0
+    struct.get 4 1   ; std_core$Range__i32.end
     ref.cast 2   ; i32
     local.set 3   ; $field_8
     local.get 1   ; arg 1
@@ -319,7 +324,8 @@ fn 4 std_core$Range$Contains$contains__i32 (ref,i32) -> bool
     i32.lt
     return
   end $L1
-  local.field 0 4 1   ; arg 0 std_core$Range__i32.end
+  local.get 0   ; arg 0
+  struct.get 4 1   ; std_core$Range__i32.end
   ref.cast 2   ; i32
   local.set 2   ; $field_2
   local.get 1   ; arg 1
@@ -544,7 +550,8 @@ fn 9 std_console$write (u8,string) -> void
 end
 
 fn 10 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 11 std_console$write_bytes (u8,ref,i64) -> i32

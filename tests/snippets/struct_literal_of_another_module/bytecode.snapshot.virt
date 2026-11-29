@@ -42,10 +42,11 @@ fn 0 snippet$main () -> i32
   call 11   ; snippet_util$describe
   call 9   ; std_console$println__string
   call 10   ; snippet_util$make
-  local.set 1   ; $call_3
-  local.field 1 9 0   ; $call_3 snippet_util$Config.level
+  local.tee 1   ; $call_3
+  struct.get 9 0   ; snippet_util$Config.level
   local.set 0   ; $field_1
-  local.field 1 9 1   ; $call_3 snippet_util$Config.label
+  local.get 1   ; $call_3
+  struct.get 9 1   ; snippet_util$Config.label
   local.set 1   ; $call_3
   local.get 0   ; $field_1
   local.get 1   ; $call_3
@@ -53,7 +54,8 @@ fn 0 snippet$main () -> i32
   struct.new 9   ; snippet_util$Config
   call 11   ; snippet_util$describe
   call 9   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 concat_2 (string,string) -> string
@@ -325,7 +327,8 @@ fn 6 std_console$write (u8,string) -> void
 end
 
 fn 7 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 8 std_console$write_bytes (u8,ref,i64) -> i32
@@ -398,7 +401,8 @@ fn 11 snippet_util$describe (ref) -> string
   local $call_19 i64
   local $call_20 i64
   local __buf_3 ref
-  local.field 0 9 0   ; arg 0 snippet_util$Config.level
+  local.get 0   ; arg 0
+  struct.get 9 0   ; snippet_util$Config.level
   local.tee 2   ; __scrut_0
   i32.const 0
   i32.eq
@@ -424,7 +428,8 @@ fn 11 snippet_util$describe (ref) -> string
       local.set 1   ; name
     end $L1
   end $L0
-  local.field 0 9 1   ; arg 0 snippet_util$Config.label
+  local.get 0   ; arg 0
+  struct.get 9 1   ; snippet_util$Config.label
   struct.get 10 0   ; snippet_base$Label.text
   ref.cast 3   ; string
   local.set 3   ; __p_2
@@ -465,7 +470,8 @@ fn 11 snippet_util$describe (ref) -> string
   string.const 6   ; " "
   call 4   ; std_core$write_string_at
   local.set 4   ; $call_19
-  local.field 0 9 2   ; arg 0 snippet_util$Config.count
+  local.get 0   ; arg 0
+  struct.get 9 2   ; snippet_util$Config.count
   ref.cast 5   ; i64
   local.set 5   ; $call_20
   local.get 6   ; __buf_3

@@ -18,9 +18,11 @@ fn 0 snippet$main () -> i32
 end
 
 fn 1 snippet_toolkit$draw () -> i32
-  return.lit i32.const 10
+  i32.const 10
+  return
 end
 
 fn 2 snippet_toolkit$compute_bounding_box () -> i32
-  return.lit i32.const 30
+  i32.const 30
+  return
 end

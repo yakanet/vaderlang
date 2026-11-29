@@ -967,7 +967,7 @@ import "std/testing"
 
 @test
 test_literals_take_atoms_in_order_each_once :: fn() -> void {
-    program :: straight([Bc.ReturnLit { .value = Bc.I32Const { .value = 0 } }])
+    program :: straight([Bc.I32Const { .value = 0 }, Bc.Return {}])
     program.strings = ["ab", "", "c", "ab"]
     literals :: literals_of(program)
     assert(literals.atom_of.content_equals([1, 0, 2, 1]), "the empty string is atom 0")
@@ -982,7 +982,8 @@ byte_len_program :: fn() -> Bc.BytecodeModule {
             Bc.StringConst { .index = 0 },
             Bc.StringByteLen {},
             Bc.Drop {},
-            Bc.ReturnLit { .value = Bc.I32Const { .value = 0 } },
+            Bc.I32Const { .value = 0 },
+            Bc.Return {},
         ],
     )
     program.strings = ["ab"]
@@ -1017,7 +1018,8 @@ test_a_string_made_at_run_time_builds_the_table :: fn() -> void {
         Bc.I64Const { .value = 2 },
         Bc.BufferToString {},
         Bc.Drop {},
-        Bc.ReturnLit { .value = Bc.I32Const { .value = 0 } },
+        Bc.I32Const { .value = 0 },
+        Bc.Return {},
     ]
     wasm :: wasm_module_of(straight(body), "") else panic(wasm.reason)
     assert_eq(wasm.data.len(), 0)
@@ -1027,7 +1029,7 @@ test_a_string_made_at_run_time_builds_the_table :: fn() -> void {
 
 @test
 test_a_program_without_strings_has_no_table :: fn() -> void {
-    wasm :: wasm_module_of(straight([Bc.ReturnLit { .value = Bc.I32Const { .value = 0 } }]), "")
+    wasm :: wasm_module_of(straight([Bc.I32Const { .value = 0 }, Bc.Return {}]), "")
         else panic(wasm.reason)
     assert_eq(wasm.data.len(), 0)
     assert_eq(wasm.globals.len(), 0)

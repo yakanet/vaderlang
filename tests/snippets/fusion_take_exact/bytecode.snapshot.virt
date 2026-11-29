@@ -126,7 +126,8 @@ fn 0 snippet$counting (i64) -> void
       end $L2
     end $L1
   end $L0
-  local.field 1 22 0   ; pulls $Cell_i32_2af2b319.value
+  local.get 1   ; pulls
+  struct.get 22 0   ; $Cell_i32_2af2b319.value
   local.set 9   ; fused
   local.get 1   ; pulls
   i32.const 0
@@ -184,7 +185,8 @@ fn 0 snippet$counting (i64) -> void
   string.const 2   ; " | "
   call 11   ; std_core$write_string_at
   local.set 5   ; n
-  local.field 1 22 0   ; pulls $Cell_i32_2af2b319.value
+  local.get 1   ; pulls
+  struct.get 22 0   ; $Cell_i32_2af2b319.value
   i32.to_i64
   local.set 6   ; i
   local.get 2   ; counted
@@ -552,15 +554,18 @@ fn 5 snippet$main () -> i32
   call 0   ; snippet$counting
   call 2   ; snippet$through_flat_map
   call 4   ; snippet$from_a_generator
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 6 __lambda_snippet_0 (ref,i32) -> i32
   local $field_2 any
   local $add_checked_6 i32
-  local.field 0 6 0   ; arg 0 __lambda_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 6 0   ; __lambda_env_snippet_1.cap_0
   local.set 2   ; $field_2
-  local.field 0 6 0   ; arg 0 __lambda_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 6 0   ; __lambda_env_snippet_1.cap_0
   struct.get 22 0   ; $Cell_i32_2af2b319.value
   i32.const 1
   i32.checked_add
@@ -580,7 +585,8 @@ fn 7 snippet$$genstate_produced$Iterator$next (ref) -> any
   local __off_1 i64
   local $cast_40 i64
   loop $L0 void
-    local.field 0 7 2   ; arg 0 snippet$$genstate_produced.state
+    local.get 0   ; arg 0
+    struct.get 7 2   ; snippet$$genstate_produced.state
     ref.cast 3   ; i32
     i32.const 0
     i32.eq
@@ -590,7 +596,8 @@ fn 7 snippet$$genstate_produced$Iterator$next (ref) -> any
       struct.set 7 2   ; snippet$$genstate_produced.state
       br $L0
     end $L1
-    local.field 0 7 2   ; arg 0 snippet$$genstate_produced.state
+    local.get 0   ; arg 0
+    struct.get 7 2   ; snippet$$genstate_produced.state
     ref.cast 3   ; i32
     i32.const 1
     i32.eq
@@ -599,15 +606,18 @@ fn 7 snippet$$genstate_produced$Iterator$next (ref) -> any
       i32.const 0
       struct.set 7 2   ; snippet$$genstate_produced.state
     else
-      local.field 0 7 2   ; arg 0 snippet$$genstate_produced.state
+      local.get 0   ; arg 0
+      struct.get 7 2   ; snippet$$genstate_produced.state
       ref.cast 3   ; i32
       i32.const 2
       i32.eq
       if $L3 void
-        local.field 0 7 1   ; arg 0 snippet$$genstate_produced.s1
+        local.get 0   ; arg 0
+        struct.get 7 1   ; snippet$$genstate_produced.s1
         ref.cast 3   ; i32
         local.set 1   ; $field_12
-        local.field 0 7 0   ; arg 0 snippet$$genstate_produced.s0
+        local.get 0   ; arg 0
+        struct.get 7 0   ; snippet$$genstate_produced.s0
         ref.cast 3   ; i32
         local.set 2   ; $field_13
         local.get 1   ; $field_12
@@ -623,12 +633,14 @@ fn 7 snippet$$genstate_produced$Iterator$next (ref) -> any
           struct.set 7 2   ; snippet$$genstate_produced.state
         end $L4
       else
-        local.field 0 7 2   ; arg 0 snippet$$genstate_produced.state
+        local.get 0   ; arg 0
+        struct.get 7 2   ; snippet$$genstate_produced.state
         ref.cast 3   ; i32
         i32.const 3
         i32.eq
         if $L5 void
-          local.field 0 7 1   ; arg 0 snippet$$genstate_produced.s1
+          local.get 0   ; arg 0
+          struct.get 7 1   ; snippet$$genstate_produced.s1
           ref.cast 3   ; i32
           i32.const 1
           i32.add
@@ -640,7 +652,8 @@ fn 7 snippet$$genstate_produced$Iterator$next (ref) -> any
           i32.const 2
           struct.set 7 2   ; snippet$$genstate_produced.state
         else
-          local.field 0 7 2   ; arg 0 snippet$$genstate_produced.state
+          local.get 0   ; arg 0
+          struct.get 7 2   ; snippet$$genstate_produced.state
           ref.cast 3   ; i32
           i32.const 4
           i32.eq
@@ -648,12 +661,14 @@ fn 7 snippet$$genstate_produced$Iterator$next (ref) -> any
             local.get 0   ; arg 0
             i32.const 3
             struct.set 7 2   ; snippet$$genstate_produced.state
-            local.field 0 7 1   ; arg 0 snippet$$genstate_produced.s1
+            local.get 0   ; arg 0
+            struct.get 7 1   ; snippet$$genstate_produced.s1
             ref.cast 3   ; i32
             retag 3   ; i32
             return
           end $L6
-          local.field 0 7 2   ; arg 0 snippet$$genstate_produced.state
+          local.get 0   ; arg 0
+          struct.get 7 2   ; snippet$$genstate_produced.state
           ref.cast 3   ; i32
           i32.const 5
           i32.eq
@@ -668,7 +683,8 @@ fn 7 snippet$$genstate_produced$Iterator$next (ref) -> any
             string.const 8   ; "  produce "
             call 11   ; std_core$write_string_at
             local.set 5   ; __off_1
-            local.field 0 7 1   ; arg 0 snippet$$genstate_produced.s1
+            local.get 0   ; arg 0
+            struct.get 7 1   ; snippet$$genstate_produced.s1
             ref.cast 3   ; i32
             i32.to_i64
             local.set 6   ; $cast_40
@@ -685,7 +701,8 @@ fn 7 snippet$$genstate_produced$Iterator$next (ref) -> any
             i32.const 4
             struct.set 7 2   ; snippet$$genstate_produced.state
           else
-            local.field 0 7 2   ; arg 0 snippet$$genstate_produced.state
+            local.get 0   ; arg 0
+            struct.get 7 2   ; snippet$$genstate_produced.state
             ref.cast 3   ; i32
             i32.const 6
             i32.eq
@@ -945,7 +962,8 @@ fn 14 std_core$__gen_state_std_core_0$Iterator$next (ref) -> any
   local $field_29 i64
   local $len_36 i64
   loop $L0 void
-    local.field 0 13 3   ; arg 0 std_core$__gen_state_std_core_0.state
+    local.get 0   ; arg 0
+    struct.get 13 3   ; std_core$__gen_state_std_core_0.state
     ref.cast 3   ; i32
     i32.const 0
     i32.eq
@@ -955,7 +973,8 @@ fn 14 std_core$__gen_state_std_core_0$Iterator$next (ref) -> any
       struct.set 13 3   ; std_core$__gen_state_std_core_0.state
       br $L0
     end $L1
-    local.field 0 13 3   ; arg 0 std_core$__gen_state_std_core_0.state
+    local.get 0   ; arg 0
+    struct.get 13 3   ; std_core$__gen_state_std_core_0.state
     ref.cast 3   ; i32
     i32.const 1
     i32.eq
@@ -964,15 +983,18 @@ fn 14 std_core$__gen_state_std_core_0$Iterator$next (ref) -> any
       i32.const 0
       struct.set 13 3   ; std_core$__gen_state_std_core_0.state
     else
-      local.field 0 13 3   ; arg 0 std_core$__gen_state_std_core_0.state
+      local.get 0   ; arg 0
+      struct.get 13 3   ; std_core$__gen_state_std_core_0.state
       ref.cast 3   ; i32
       i32.const 2
       i32.eq
       if $L3 void
-        local.field 0 13 1   ; arg 0 std_core$__gen_state_std_core_0.s1
+        local.get 0   ; arg 0
+        struct.get 13 1   ; std_core$__gen_state_std_core_0.s1
         ref.cast 2   ; i64
         local.set 1   ; $field_12
-        local.field 0 13 2   ; arg 0 std_core$__gen_state_std_core_0.s2
+        local.get 0   ; arg 0
+        struct.get 13 2   ; std_core$__gen_state_std_core_0.s2
         ref.cast 2   ; i64
         local.set 2   ; $field_13
         local.get 1   ; $field_12
@@ -988,12 +1010,14 @@ fn 14 std_core$__gen_state_std_core_0$Iterator$next (ref) -> any
           struct.set 13 3   ; std_core$__gen_state_std_core_0.state
         end $L4
       else
-        local.field 0 13 3   ; arg 0 std_core$__gen_state_std_core_0.state
+        local.get 0   ; arg 0
+        struct.get 13 3   ; std_core$__gen_state_std_core_0.state
         ref.cast 3   ; i32
         i32.const 3
         i32.eq
         if $L5 void
-          local.field 0 13 1   ; arg 0 std_core$__gen_state_std_core_0.s1
+          local.get 0   ; arg 0
+          struct.get 13 1   ; std_core$__gen_state_std_core_0.s1
           ref.cast 2   ; i64
           i64.const 1
           i64.add
@@ -1005,7 +1029,8 @@ fn 14 std_core$__gen_state_std_core_0$Iterator$next (ref) -> any
           i32.const 2
           struct.set 13 3   ; std_core$__gen_state_std_core_0.state
         else
-          local.field 0 13 3   ; arg 0 std_core$__gen_state_std_core_0.state
+          local.get 0   ; arg 0
+          struct.get 13 3   ; std_core$__gen_state_std_core_0.state
           ref.cast 3   ; i32
           i32.const 4
           i32.eq
@@ -1013,9 +1038,11 @@ fn 14 std_core$__gen_state_std_core_0$Iterator$next (ref) -> any
             local.get 0   ; arg 0
             i32.const 3
             struct.set 13 3   ; std_core$__gen_state_std_core_0.state
-            local.field 0 13 0   ; arg 0 std_core$__gen_state_std_core_0.s0
+            local.get 0   ; arg 0
+            struct.get 13 0   ; std_core$__gen_state_std_core_0.s0
             local.set 4   ; $field_28
-            local.field 0 13 1   ; arg 0 std_core$__gen_state_std_core_0.s1
+            local.get 0   ; arg 0
+            struct.get 13 1   ; std_core$__gen_state_std_core_0.s1
             ref.cast 2   ; i64
             local.set 5   ; $field_29
             local.get 4   ; $field_28
@@ -1024,7 +1051,8 @@ fn 14 std_core$__gen_state_std_core_0$Iterator$next (ref) -> any
             retag 3   ; i32
             return
           end $L6
-          local.field 0 13 3   ; arg 0 std_core$__gen_state_std_core_0.state
+          local.get 0   ; arg 0
+          struct.get 13 3   ; std_core$__gen_state_std_core_0.state
           ref.cast 3   ; i32
           i32.const 5
           i32.eq
@@ -1038,7 +1066,8 @@ fn 14 std_core$__gen_state_std_core_0$Iterator$next (ref) -> any
           local.get 0   ; arg 0
           i64.const 0
           struct.set 13 1   ; std_core$__gen_state_std_core_0.s1
-          local.field 0 13 0   ; arg 0 std_core$__gen_state_std_core_0.s0
+          local.get 0   ; arg 0
+          struct.get 13 0   ; std_core$__gen_state_std_core_0.s0
           array.len
           local.set 6   ; $len_36
           local.get 0   ; arg 0
@@ -1117,7 +1146,8 @@ fn 15 std_console$write (u8,string) -> void
 end
 
 fn 16 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 17 std_console$write_bytes (u8,ref,i64) -> i32
@@ -1209,7 +1239,8 @@ fn 20 std_iter$__gen_state_std_iter_2$Iterator$next (ref) -> any
   local $vcall_87 any
   local $field_92 any
   loop $L0 void
-    local.field 0 18 9   ; arg 0 std_iter$__gen_state_std_iter_2.state
+    local.get 0   ; arg 0
+    struct.get 18 9   ; std_iter$__gen_state_std_iter_2.state
     ref.cast 3   ; i32
     i32.const 0
     i32.eq
@@ -1219,7 +1250,8 @@ fn 20 std_iter$__gen_state_std_iter_2$Iterator$next (ref) -> any
       struct.set 18 9   ; std_iter$__gen_state_std_iter_2.state
       br $L0
     end $L1
-    local.field 0 18 9   ; arg 0 std_iter$__gen_state_std_iter_2.state
+    local.get 0   ; arg 0
+    struct.get 18 9   ; std_iter$__gen_state_std_iter_2.state
     ref.cast 3   ; i32
     i32.const 1
     i32.eq
@@ -1228,7 +1260,8 @@ fn 20 std_iter$__gen_state_std_iter_2$Iterator$next (ref) -> any
       i32.const 0
       struct.set 18 9   ; std_iter$__gen_state_std_iter_2.state
     else
-      local.field 0 18 9   ; arg 0 std_iter$__gen_state_std_iter_2.state
+      local.get 0   ; arg 0
+      struct.get 18 9   ; std_iter$__gen_state_std_iter_2.state
       ref.cast 3   ; i32
       i32.const 2
       i32.eq
@@ -1237,7 +1270,8 @@ fn 20 std_iter$__gen_state_std_iter_2$Iterator$next (ref) -> any
         i32.const 15
         struct.set 18 9   ; std_iter$__gen_state_std_iter_2.state
       else
-        local.field 0 18 9   ; arg 0 std_iter$__gen_state_std_iter_2.state
+        local.get 0   ; arg 0
+        struct.get 18 9   ; std_iter$__gen_state_std_iter_2.state
         ref.cast 3   ; i32
         i32.const 3
         i32.eq
@@ -1246,7 +1280,8 @@ fn 20 std_iter$__gen_state_std_iter_2$Iterator$next (ref) -> any
           i32.const 2
           struct.set 18 9   ; std_iter$__gen_state_std_iter_2.state
         else
-          local.field 0 18 9   ; arg 0 std_iter$__gen_state_std_iter_2.state
+          local.get 0   ; arg 0
+          struct.get 18 9   ; std_iter$__gen_state_std_iter_2.state
           ref.cast 3   ; i32
           i32.const 4
           i32.eq
@@ -1255,7 +1290,8 @@ fn 20 std_iter$__gen_state_std_iter_2$Iterator$next (ref) -> any
             i32.const 3
             struct.set 18 9   ; std_iter$__gen_state_std_iter_2.state
           else
-            local.field 0 18 9   ; arg 0 std_iter$__gen_state_std_iter_2.state
+            local.get 0   ; arg 0
+            struct.get 18 9   ; std_iter$__gen_state_std_iter_2.state
             ref.cast 3   ; i32
             i32.const 5
             i32.eq
@@ -1264,7 +1300,8 @@ fn 20 std_iter$__gen_state_std_iter_2$Iterator$next (ref) -> any
               i32.const 1
               struct.set 18 9   ; std_iter$__gen_state_std_iter_2.state
             else
-              local.field 0 18 9   ; arg 0 std_iter$__gen_state_std_iter_2.state
+              local.get 0   ; arg 0
+              struct.get 18 9   ; std_iter$__gen_state_std_iter_2.state
               ref.cast 3   ; i32
               i32.const 6
               i32.eq
@@ -1273,7 +1310,8 @@ fn 20 std_iter$__gen_state_std_iter_2$Iterator$next (ref) -> any
                 i32.const 3
                 struct.set 18 9   ; std_iter$__gen_state_std_iter_2.state
               else
-                local.field 0 18 9   ; arg 0 std_iter$__gen_state_std_iter_2.state
+                local.get 0   ; arg 0
+                struct.get 18 9   ; std_iter$__gen_state_std_iter_2.state
                 ref.cast 3   ; i32
                 i32.const 7
                 i32.eq
@@ -1282,15 +1320,18 @@ fn 20 std_iter$__gen_state_std_iter_2$Iterator$next (ref) -> any
                   i32.const 6
                   struct.set 18 9   ; std_iter$__gen_state_std_iter_2.state
                 else
-                  local.field 0 18 9   ; arg 0 std_iter$__gen_state_std_iter_2.state
+                  local.get 0   ; arg 0
+                  struct.get 18 9   ; std_iter$__gen_state_std_iter_2.state
                   ref.cast 3   ; i32
                   i32.const 8
                   i32.eq
                   if $L9 void
-                    local.field 0 18 7   ; arg 0 std_iter$__gen_state_std_iter_2.s7
+                    local.get 0   ; arg 0
+                    struct.get 18 7   ; std_iter$__gen_state_std_iter_2.s7
                     ref.cast 2   ; i64
                     local.set 1   ; $field_36
-                    local.field 0 18 6   ; arg 0 std_iter$__gen_state_std_iter_2.s6
+                    local.get 0   ; arg 0
+                    struct.get 18 6   ; std_iter$__gen_state_std_iter_2.s6
                     ref.cast 2   ; i64
                     local.set 2   ; $field_37
                     local.get 1   ; $field_36
@@ -1306,12 +1347,14 @@ fn 20 std_iter$__gen_state_std_iter_2$Iterator$next (ref) -> any
                       struct.set 18 9   ; std_iter$__gen_state_std_iter_2.state
                     end $L10
                   else
-                    local.field 0 18 9   ; arg 0 std_iter$__gen_state_std_iter_2.state
+                    local.get 0   ; arg 0
+                    struct.get 18 9   ; std_iter$__gen_state_std_iter_2.state
                     ref.cast 3   ; i32
                     i32.const 9
                     i32.eq
                     if $L11 void
-                      local.field 0 18 7   ; arg 0 std_iter$__gen_state_std_iter_2.s7
+                      local.get 0   ; arg 0
+                      struct.get 18 7   ; std_iter$__gen_state_std_iter_2.s7
                       ref.cast 2   ; i64
                       i64.const 1
                       i64.add
@@ -1323,7 +1366,8 @@ fn 20 std_iter$__gen_state_std_iter_2$Iterator$next (ref) -> any
                       i32.const 8
                       struct.set 18 9   ; std_iter$__gen_state_std_iter_2.state
                     else
-                      local.field 0 18 9   ; arg 0 std_iter$__gen_state_std_iter_2.state
+                      local.get 0   ; arg 0
+                      struct.get 18 9   ; std_iter$__gen_state_std_iter_2.state
                       ref.cast 3   ; i32
                       i32.const 10
                       i32.eq
@@ -1331,19 +1375,23 @@ fn 20 std_iter$__gen_state_std_iter_2$Iterator$next (ref) -> any
                         local.get 0   ; arg 0
                         i32.const 9
                         struct.set 18 9   ; std_iter$__gen_state_std_iter_2.state
-                        local.field 0 18 8   ; arg 0 std_iter$__gen_state_std_iter_2.s8
+                        local.get 0   ; arg 0
+                        struct.get 18 8   ; std_iter$__gen_state_std_iter_2.s8
                         ref.cast 3   ; i32
                         retag 3   ; i32
                         return
                       end $L12
-                      local.field 0 18 9   ; arg 0 std_iter$__gen_state_std_iter_2.state
+                      local.get 0   ; arg 0
+                      struct.get 18 9   ; std_iter$__gen_state_std_iter_2.state
                       ref.cast 3   ; i32
                       i32.const 11
                       i32.eq
                       if $L13 void
-                        local.field 0 18 5   ; arg 0 std_iter$__gen_state_std_iter_2.s5
+                        local.get 0   ; arg 0
+                        struct.get 18 5   ; std_iter$__gen_state_std_iter_2.s5
                         local.set 4   ; $field_56
-                        local.field 0 18 7   ; arg 0 std_iter$__gen_state_std_iter_2.s7
+                        local.get 0   ; arg 0
+                        struct.get 18 7   ; std_iter$__gen_state_std_iter_2.s7
                         ref.cast 2   ; i64
                         local.set 5   ; $field_57
                         local.get 4   ; $field_56
@@ -1357,14 +1405,17 @@ fn 20 std_iter$__gen_state_std_iter_2$Iterator$next (ref) -> any
                         i32.const 10
                         struct.set 18 9   ; std_iter$__gen_state_std_iter_2.state
                       else
-                        local.field 0 18 9   ; arg 0 std_iter$__gen_state_std_iter_2.state
+                        local.get 0   ; arg 0
+                        struct.get 18 9   ; std_iter$__gen_state_std_iter_2.state
                         ref.cast 3   ; i32
                         i32.const 12
                         i32.eq
                         if $L14 void
-                          local.field 0 18 1   ; arg 0 std_iter$__gen_state_std_iter_2.s1
+                          local.get 0   ; arg 0
+                          struct.get 18 1   ; std_iter$__gen_state_std_iter_2.s1
                           local.set 7   ; $field_63
-                          local.field 0 18 4   ; arg 0 std_iter$__gen_state_std_iter_2.s4
+                          local.get 0   ; arg 0
+                          struct.get 18 4   ; std_iter$__gen_state_std_iter_2.s4
                           ref.cast 3   ; i32
                           retag 3   ; i32
                           local.get 7   ; $field_63
@@ -1373,7 +1424,8 @@ fn 20 std_iter$__gen_state_std_iter_2$Iterator$next (ref) -> any
                           local.get 0   ; arg 0
                           local.get 8   ; $call_ind_65
                           struct.set 18 5   ; std_iter$__gen_state_std_iter_2.s5
-                          local.field 0 18 5   ; arg 0 std_iter$__gen_state_std_iter_2.s5
+                          local.get 0   ; arg 0
+                          struct.get 18 5   ; std_iter$__gen_state_std_iter_2.s5
                           array.len
                           local.set 9   ; $len_67
                           local.get 0   ; arg 0
@@ -1386,12 +1438,14 @@ fn 20 std_iter$__gen_state_std_iter_2$Iterator$next (ref) -> any
                           i32.const 8
                           struct.set 18 9   ; std_iter$__gen_state_std_iter_2.state
                         else
-                          local.field 0 18 9   ; arg 0 std_iter$__gen_state_std_iter_2.state
+                          local.get 0   ; arg 0
+                          struct.get 18 9   ; std_iter$__gen_state_std_iter_2.state
                           ref.cast 3   ; i32
                           i32.const 13
                           i32.eq
                           if $L15 void
-                            local.field 0 18 3   ; arg 0 std_iter$__gen_state_std_iter_2.s3
+                            local.get 0   ; arg 0
+                            struct.get 18 3   ; std_iter$__gen_state_std_iter_2.s3
                             ref.cast 3   ; i32
                             local.set 10   ; $cast_74
                             local.get 0   ; arg 0
@@ -1401,12 +1455,14 @@ fn 20 std_iter$__gen_state_std_iter_2$Iterator$next (ref) -> any
                             i32.const 12
                             struct.set 18 9   ; std_iter$__gen_state_std_iter_2.state
                           else
-                            local.field 0 18 9   ; arg 0 std_iter$__gen_state_std_iter_2.state
+                            local.get 0   ; arg 0
+                            struct.get 18 9   ; std_iter$__gen_state_std_iter_2.state
                             ref.cast 3   ; i32
                             i32.const 14
                             i32.eq
                             if $L16 void
-                              local.field 0 18 3   ; arg 0 std_iter$__gen_state_std_iter_2.s3
+                              local.get 0   ; arg 0
+                              struct.get 18 3   ; std_iter$__gen_state_std_iter_2.s3
                               type_check 9   ; std_core$Stop
                               if $L17 void
                                 local.get 0   ; arg 0
@@ -1418,12 +1474,14 @@ fn 20 std_iter$__gen_state_std_iter_2$Iterator$next (ref) -> any
                                 struct.set 18 9   ; std_iter$__gen_state_std_iter_2.state
                               end $L17
                             else
-                              local.field 0 18 9   ; arg 0 std_iter$__gen_state_std_iter_2.state
+                              local.get 0   ; arg 0
+                              struct.get 18 9   ; std_iter$__gen_state_std_iter_2.state
                               ref.cast 3   ; i32
                               i32.const 15
                               i32.eq
                               if $L18 void
-                                local.field 0 18 2   ; arg 0 std_iter$__gen_state_std_iter_2.s2
+                                local.get 0   ; arg 0
+                                struct.get 18 2   ; std_iter$__gen_state_std_iter_2.s2
                                 virtual.call 1 std_core$Iterator.next -> any
                                 local.set 11   ; $vcall_87
                                 local.get 0   ; arg 0
@@ -1433,7 +1491,8 @@ fn 20 std_iter$__gen_state_std_iter_2$Iterator$next (ref) -> any
                                 i32.const 14
                                 struct.set 18 9   ; std_iter$__gen_state_std_iter_2.state
                               else
-                                local.field 0 18 9   ; arg 0 std_iter$__gen_state_std_iter_2.state
+                                local.get 0   ; arg 0
+                                struct.get 18 9   ; std_iter$__gen_state_std_iter_2.state
                                 ref.cast 3   ; i32
                                 i32.const 16
                                 i32.eq
@@ -1444,7 +1503,8 @@ fn 20 std_iter$__gen_state_std_iter_2$Iterator$next (ref) -> any
                                   array.get 28 safe   ; std_core$Stop[]
                                   return
                                 end $L19
-                                local.field 0 18 0   ; arg 0 std_iter$__gen_state_std_iter_2.s0
+                                local.get 0   ; arg 0
+                                struct.get 18 0   ; std_iter$__gen_state_std_iter_2.s0
                                 local.set 12   ; $field_92
                                 local.get 0   ; arg 0
                                 local.get 12   ; $field_92
@@ -1493,7 +1553,8 @@ fn 22 std_iter$__gen_state_std_iter_0$Iterator$next (ref) -> any
   local $vcall_53 any
   local $field_58 any
   loop $L0 void
-    local.field 0 20 5   ; arg 0 std_iter$__gen_state_std_iter_0.state
+    local.get 0   ; arg 0
+    struct.get 20 5   ; std_iter$__gen_state_std_iter_0.state
     ref.cast 3   ; i32
     i32.const 0
     i32.eq
@@ -1503,7 +1564,8 @@ fn 22 std_iter$__gen_state_std_iter_0$Iterator$next (ref) -> any
       struct.set 20 5   ; std_iter$__gen_state_std_iter_0.state
       br $L0
     end $L1
-    local.field 0 20 5   ; arg 0 std_iter$__gen_state_std_iter_0.state
+    local.get 0   ; arg 0
+    struct.get 20 5   ; std_iter$__gen_state_std_iter_0.state
     ref.cast 3   ; i32
     i32.const 1
     i32.eq
@@ -1512,7 +1574,8 @@ fn 22 std_iter$__gen_state_std_iter_0$Iterator$next (ref) -> any
       i32.const 0
       struct.set 20 5   ; std_iter$__gen_state_std_iter_0.state
     else
-      local.field 0 20 5   ; arg 0 std_iter$__gen_state_std_iter_0.state
+      local.get 0   ; arg 0
+      struct.get 20 5   ; std_iter$__gen_state_std_iter_0.state
       ref.cast 3   ; i32
       i32.const 2
       i32.eq
@@ -1521,7 +1584,8 @@ fn 22 std_iter$__gen_state_std_iter_0$Iterator$next (ref) -> any
         i32.const 10
         struct.set 20 5   ; std_iter$__gen_state_std_iter_0.state
       else
-        local.field 0 20 5   ; arg 0 std_iter$__gen_state_std_iter_0.state
+        local.get 0   ; arg 0
+        struct.get 20 5   ; std_iter$__gen_state_std_iter_0.state
         ref.cast 3   ; i32
         i32.const 3
         i32.eq
@@ -1530,7 +1594,8 @@ fn 22 std_iter$__gen_state_std_iter_0$Iterator$next (ref) -> any
           i32.const 2
           struct.set 20 5   ; std_iter$__gen_state_std_iter_0.state
         else
-          local.field 0 20 5   ; arg 0 std_iter$__gen_state_std_iter_0.state
+          local.get 0   ; arg 0
+          struct.get 20 5   ; std_iter$__gen_state_std_iter_0.state
           ref.cast 3   ; i32
           i32.const 4
           i32.eq
@@ -1539,7 +1604,8 @@ fn 22 std_iter$__gen_state_std_iter_0$Iterator$next (ref) -> any
             i32.const 3
             struct.set 20 5   ; std_iter$__gen_state_std_iter_0.state
           else
-            local.field 0 20 5   ; arg 0 std_iter$__gen_state_std_iter_0.state
+            local.get 0   ; arg 0
+            struct.get 20 5   ; std_iter$__gen_state_std_iter_0.state
             ref.cast 3   ; i32
             i32.const 5
             i32.eq
@@ -1548,7 +1614,8 @@ fn 22 std_iter$__gen_state_std_iter_0$Iterator$next (ref) -> any
               i32.const 1
               struct.set 20 5   ; std_iter$__gen_state_std_iter_0.state
             else
-              local.field 0 20 5   ; arg 0 std_iter$__gen_state_std_iter_0.state
+              local.get 0   ; arg 0
+              struct.get 20 5   ; std_iter$__gen_state_std_iter_0.state
               ref.cast 3   ; i32
               i32.const 6
               i32.eq
@@ -1557,7 +1624,8 @@ fn 22 std_iter$__gen_state_std_iter_0$Iterator$next (ref) -> any
                 i32.const 3
                 struct.set 20 5   ; std_iter$__gen_state_std_iter_0.state
               else
-                local.field 0 20 5   ; arg 0 std_iter$__gen_state_std_iter_0.state
+                local.get 0   ; arg 0
+                struct.get 20 5   ; std_iter$__gen_state_std_iter_0.state
                 ref.cast 3   ; i32
                 i32.const 7
                 i32.eq
@@ -1565,9 +1633,11 @@ fn 22 std_iter$__gen_state_std_iter_0$Iterator$next (ref) -> any
                   local.get 0   ; arg 0
                   i32.const 6
                   struct.set 20 5   ; std_iter$__gen_state_std_iter_0.state
-                  local.field 0 20 1   ; arg 0 std_iter$__gen_state_std_iter_0.s1
+                  local.get 0   ; arg 0
+                  struct.get 20 1   ; std_iter$__gen_state_std_iter_0.s1
                   local.set 1   ; $field_33
-                  local.field 0 20 4   ; arg 0 std_iter$__gen_state_std_iter_0.s4
+                  local.get 0   ; arg 0
+                  struct.get 20 4   ; std_iter$__gen_state_std_iter_0.s4
                   ref.cast 3   ; i32
                   retag 3   ; i32
                   local.get 1   ; $field_33
@@ -1575,12 +1645,14 @@ fn 22 std_iter$__gen_state_std_iter_0$Iterator$next (ref) -> any
                   retag 3   ; i32
                   return
                 end $L8
-                local.field 0 20 5   ; arg 0 std_iter$__gen_state_std_iter_0.state
+                local.get 0   ; arg 0
+                struct.get 20 5   ; std_iter$__gen_state_std_iter_0.state
                 ref.cast 3   ; i32
                 i32.const 8
                 i32.eq
                 if $L9 void
-                  local.field 0 20 3   ; arg 0 std_iter$__gen_state_std_iter_0.s3
+                  local.get 0   ; arg 0
+                  struct.get 20 3   ; std_iter$__gen_state_std_iter_0.s3
                   ref.cast 3   ; i32
                   local.set 2   ; $cast_40
                   local.get 0   ; arg 0
@@ -1590,12 +1662,14 @@ fn 22 std_iter$__gen_state_std_iter_0$Iterator$next (ref) -> any
                   i32.const 7
                   struct.set 20 5   ; std_iter$__gen_state_std_iter_0.state
                 else
-                  local.field 0 20 5   ; arg 0 std_iter$__gen_state_std_iter_0.state
+                  local.get 0   ; arg 0
+                  struct.get 20 5   ; std_iter$__gen_state_std_iter_0.state
                   ref.cast 3   ; i32
                   i32.const 9
                   i32.eq
                   if $L10 void
-                    local.field 0 20 3   ; arg 0 std_iter$__gen_state_std_iter_0.s3
+                    local.get 0   ; arg 0
+                    struct.get 20 3   ; std_iter$__gen_state_std_iter_0.s3
                     type_check 9   ; std_core$Stop
                     if $L11 void
                       local.get 0   ; arg 0
@@ -1607,12 +1681,14 @@ fn 22 std_iter$__gen_state_std_iter_0$Iterator$next (ref) -> any
                       struct.set 20 5   ; std_iter$__gen_state_std_iter_0.state
                     end $L11
                   else
-                    local.field 0 20 5   ; arg 0 std_iter$__gen_state_std_iter_0.state
+                    local.get 0   ; arg 0
+                    struct.get 20 5   ; std_iter$__gen_state_std_iter_0.state
                     ref.cast 3   ; i32
                     i32.const 10
                     i32.eq
                     if $L12 void
-                      local.field 0 20 2   ; arg 0 std_iter$__gen_state_std_iter_0.s2
+                      local.get 0   ; arg 0
+                      struct.get 20 2   ; std_iter$__gen_state_std_iter_0.s2
                       virtual.call 1 std_core$Iterator.next -> any
                       local.set 3   ; $vcall_53
                       local.get 0   ; arg 0
@@ -1622,7 +1698,8 @@ fn 22 std_iter$__gen_state_std_iter_0$Iterator$next (ref) -> any
                       i32.const 9
                       struct.set 20 5   ; std_iter$__gen_state_std_iter_0.state
                     else
-                      local.field 0 20 5   ; arg 0 std_iter$__gen_state_std_iter_0.state
+                      local.get 0   ; arg 0
+                      struct.get 20 5   ; std_iter$__gen_state_std_iter_0.state
                       ref.cast 3   ; i32
                       i32.const 11
                       i32.eq
@@ -1633,7 +1710,8 @@ fn 22 std_iter$__gen_state_std_iter_0$Iterator$next (ref) -> any
                         array.get 28 safe   ; std_core$Stop[]
                         return
                       end $L13
-                      local.field 0 20 0   ; arg 0 std_iter$__gen_state_std_iter_0.s0
+                      local.get 0   ; arg 0
+                      struct.get 20 0   ; std_iter$__gen_state_std_iter_0.s0
                       local.set 4   ; $field_58
                       local.get 0   ; arg 0
                       local.get 4   ; $field_58
@@ -1680,7 +1758,8 @@ fn 24 std_iter$__gen_state_std_iter_1$Iterator$next (ref) -> any
   local $vcall_74 any
   local $field_79 any
   loop $L0 void
-    local.field 0 21 6   ; arg 0 std_iter$__gen_state_std_iter_1.state
+    local.get 0   ; arg 0
+    struct.get 21 6   ; std_iter$__gen_state_std_iter_1.state
     ref.cast 3   ; i32
     i32.const 0
     i32.eq
@@ -1690,7 +1769,8 @@ fn 24 std_iter$__gen_state_std_iter_1$Iterator$next (ref) -> any
       struct.set 21 6   ; std_iter$__gen_state_std_iter_1.state
       br $L0
     end $L1
-    local.field 0 21 6   ; arg 0 std_iter$__gen_state_std_iter_1.state
+    local.get 0   ; arg 0
+    struct.get 21 6   ; std_iter$__gen_state_std_iter_1.state
     ref.cast 3   ; i32
     i32.const 1
     i32.eq
@@ -1699,7 +1779,8 @@ fn 24 std_iter$__gen_state_std_iter_1$Iterator$next (ref) -> any
       i32.const 0
       struct.set 21 6   ; std_iter$__gen_state_std_iter_1.state
     else
-      local.field 0 21 6   ; arg 0 std_iter$__gen_state_std_iter_1.state
+      local.get 0   ; arg 0
+      struct.get 21 6   ; std_iter$__gen_state_std_iter_1.state
       ref.cast 3   ; i32
       i32.const 2
       i32.eq
@@ -1708,7 +1789,8 @@ fn 24 std_iter$__gen_state_std_iter_1$Iterator$next (ref) -> any
         i32.const 14
         struct.set 21 6   ; std_iter$__gen_state_std_iter_1.state
       else
-        local.field 0 21 6   ; arg 0 std_iter$__gen_state_std_iter_1.state
+        local.get 0   ; arg 0
+        struct.get 21 6   ; std_iter$__gen_state_std_iter_1.state
         ref.cast 3   ; i32
         i32.const 3
         i32.eq
@@ -1717,7 +1799,8 @@ fn 24 std_iter$__gen_state_std_iter_1$Iterator$next (ref) -> any
           i32.const 2
           struct.set 21 6   ; std_iter$__gen_state_std_iter_1.state
         else
-          local.field 0 21 6   ; arg 0 std_iter$__gen_state_std_iter_1.state
+          local.get 0   ; arg 0
+          struct.get 21 6   ; std_iter$__gen_state_std_iter_1.state
           ref.cast 3   ; i32
           i32.const 4
           i32.eq
@@ -1726,7 +1809,8 @@ fn 24 std_iter$__gen_state_std_iter_1$Iterator$next (ref) -> any
             i32.const 3
             struct.set 21 6   ; std_iter$__gen_state_std_iter_1.state
           else
-            local.field 0 21 6   ; arg 0 std_iter$__gen_state_std_iter_1.state
+            local.get 0   ; arg 0
+            struct.get 21 6   ; std_iter$__gen_state_std_iter_1.state
             ref.cast 3   ; i32
             i32.const 5
             i32.eq
@@ -1735,7 +1819,8 @@ fn 24 std_iter$__gen_state_std_iter_1$Iterator$next (ref) -> any
               i32.const 1
               struct.set 21 6   ; std_iter$__gen_state_std_iter_1.state
             else
-              local.field 0 21 6   ; arg 0 std_iter$__gen_state_std_iter_1.state
+              local.get 0   ; arg 0
+              struct.get 21 6   ; std_iter$__gen_state_std_iter_1.state
               ref.cast 3   ; i32
               i32.const 6
               i32.eq
@@ -1744,7 +1829,8 @@ fn 24 std_iter$__gen_state_std_iter_1$Iterator$next (ref) -> any
                 i32.const 3
                 struct.set 21 6   ; std_iter$__gen_state_std_iter_1.state
               else
-                local.field 0 21 6   ; arg 0 std_iter$__gen_state_std_iter_1.state
+                local.get 0   ; arg 0
+                struct.get 21 6   ; std_iter$__gen_state_std_iter_1.state
                 ref.cast 3   ; i32
                 i32.const 7
                 i32.eq
@@ -1753,7 +1839,8 @@ fn 24 std_iter$__gen_state_std_iter_1$Iterator$next (ref) -> any
                   i32.const 6
                   struct.set 21 6   ; std_iter$__gen_state_std_iter_1.state
                 else
-                  local.field 0 21 6   ; arg 0 std_iter$__gen_state_std_iter_1.state
+                  local.get 0   ; arg 0
+                  struct.get 21 6   ; std_iter$__gen_state_std_iter_1.state
                   ref.cast 3   ; i32
                   i32.const 8
                   i32.eq
@@ -1762,15 +1849,18 @@ fn 24 std_iter$__gen_state_std_iter_1$Iterator$next (ref) -> any
                     i32.const 1
                     struct.set 21 6   ; std_iter$__gen_state_std_iter_1.state
                   else
-                    local.field 0 21 6   ; arg 0 std_iter$__gen_state_std_iter_1.state
+                    local.get 0   ; arg 0
+                    struct.get 21 6   ; std_iter$__gen_state_std_iter_1.state
                     ref.cast 3   ; i32
                     i32.const 9
                     i32.eq
                     if $L10 void
-                      local.field 0 21 2   ; arg 0 std_iter$__gen_state_std_iter_1.s2
+                      local.get 0   ; arg 0
+                      struct.get 21 2   ; std_iter$__gen_state_std_iter_1.s2
                       ref.cast 2   ; i64
                       local.set 1   ; $field_40
-                      local.field 0 21 1   ; arg 0 std_iter$__gen_state_std_iter_1.s1
+                      local.get 0   ; arg 0
+                      struct.get 21 1   ; std_iter$__gen_state_std_iter_1.s1
                       ref.cast 2   ; i64
                       local.set 2   ; $field_41
                       local.get 1   ; $field_40
@@ -1786,12 +1876,14 @@ fn 24 std_iter$__gen_state_std_iter_1$Iterator$next (ref) -> any
                         struct.set 21 6   ; std_iter$__gen_state_std_iter_1.state
                       end $L11
                     else
-                      local.field 0 21 6   ; arg 0 std_iter$__gen_state_std_iter_1.state
+                      local.get 0   ; arg 0
+                      struct.get 21 6   ; std_iter$__gen_state_std_iter_1.state
                       ref.cast 3   ; i32
                       i32.const 10
                       i32.eq
                       if $L12 void
-                        local.field 0 21 2   ; arg 0 std_iter$__gen_state_std_iter_1.s2
+                        local.get 0   ; arg 0
+                        struct.get 21 2   ; std_iter$__gen_state_std_iter_1.s2
                         ref.cast 2   ; i64
                         i64.const 1
                         i64.checked_add
@@ -1803,7 +1895,8 @@ fn 24 std_iter$__gen_state_std_iter_1$Iterator$next (ref) -> any
                         i32.const 9
                         struct.set 21 6   ; std_iter$__gen_state_std_iter_1.state
                       else
-                        local.field 0 21 6   ; arg 0 std_iter$__gen_state_std_iter_1.state
+                        local.get 0   ; arg 0
+                        struct.get 21 6   ; std_iter$__gen_state_std_iter_1.state
                         ref.cast 3   ; i32
                         i32.const 11
                         i32.eq
@@ -1811,17 +1904,20 @@ fn 24 std_iter$__gen_state_std_iter_1$Iterator$next (ref) -> any
                           local.get 0   ; arg 0
                           i32.const 10
                           struct.set 21 6   ; std_iter$__gen_state_std_iter_1.state
-                          local.field 0 21 5   ; arg 0 std_iter$__gen_state_std_iter_1.s5
+                          local.get 0   ; arg 0
+                          struct.get 21 5   ; std_iter$__gen_state_std_iter_1.s5
                           ref.cast 3   ; i32
                           retag 3   ; i32
                           return
                         end $L13
-                        local.field 0 21 6   ; arg 0 std_iter$__gen_state_std_iter_1.state
+                        local.get 0   ; arg 0
+                        struct.get 21 6   ; std_iter$__gen_state_std_iter_1.state
                         ref.cast 3   ; i32
                         i32.const 12
                         i32.eq
                         if $L14 void
-                          local.field 0 21 4   ; arg 0 std_iter$__gen_state_std_iter_1.s4
+                          local.get 0   ; arg 0
+                          struct.get 21 4   ; std_iter$__gen_state_std_iter_1.s4
                           ref.cast 3   ; i32
                           local.set 4   ; $cast_61
                           local.get 0   ; arg 0
@@ -1831,12 +1927,14 @@ fn 24 std_iter$__gen_state_std_iter_1$Iterator$next (ref) -> any
                           i32.const 11
                           struct.set 21 6   ; std_iter$__gen_state_std_iter_1.state
                         else
-                          local.field 0 21 6   ; arg 0 std_iter$__gen_state_std_iter_1.state
+                          local.get 0   ; arg 0
+                          struct.get 21 6   ; std_iter$__gen_state_std_iter_1.state
                           ref.cast 3   ; i32
                           i32.const 13
                           i32.eq
                           if $L15 void
-                            local.field 0 21 4   ; arg 0 std_iter$__gen_state_std_iter_1.s4
+                            local.get 0   ; arg 0
+                            struct.get 21 4   ; std_iter$__gen_state_std_iter_1.s4
                             type_check 9   ; std_core$Stop
                             if $L16 void
                               local.get 0   ; arg 0
@@ -1848,12 +1946,14 @@ fn 24 std_iter$__gen_state_std_iter_1$Iterator$next (ref) -> any
                               struct.set 21 6   ; std_iter$__gen_state_std_iter_1.state
                             end $L16
                           else
-                            local.field 0 21 6   ; arg 0 std_iter$__gen_state_std_iter_1.state
+                            local.get 0   ; arg 0
+                            struct.get 21 6   ; std_iter$__gen_state_std_iter_1.state
                             ref.cast 3   ; i32
                             i32.const 14
                             i32.eq
                             if $L17 void
-                              local.field 0 21 3   ; arg 0 std_iter$__gen_state_std_iter_1.s3
+                              local.get 0   ; arg 0
+                              struct.get 21 3   ; std_iter$__gen_state_std_iter_1.s3
                               virtual.call 1 std_core$Iterator.next -> any
                               local.set 5   ; $vcall_74
                               local.get 0   ; arg 0
@@ -1863,12 +1963,14 @@ fn 24 std_iter$__gen_state_std_iter_1$Iterator$next (ref) -> any
                               i32.const 13
                               struct.set 21 6   ; std_iter$__gen_state_std_iter_1.state
                             else
-                              local.field 0 21 6   ; arg 0 std_iter$__gen_state_std_iter_1.state
+                              local.get 0   ; arg 0
+                              struct.get 21 6   ; std_iter$__gen_state_std_iter_1.state
                               ref.cast 3   ; i32
                               i32.const 15
                               i32.eq
                               if $L18 void
-                                local.field 0 21 0   ; arg 0 std_iter$__gen_state_std_iter_1.s0
+                                local.get 0   ; arg 0
+                                struct.get 21 0   ; std_iter$__gen_state_std_iter_1.s0
                                 local.set 6   ; $field_79
                                 local.get 0   ; arg 0
                                 local.get 6   ; $field_79
@@ -1877,7 +1979,8 @@ fn 24 std_iter$__gen_state_std_iter_1$Iterator$next (ref) -> any
                                 i32.const 2
                                 struct.set 21 6   ; std_iter$__gen_state_std_iter_1.state
                               else
-                                local.field 0 21 6   ; arg 0 std_iter$__gen_state_std_iter_1.state
+                                local.get 0   ; arg 0
+                                struct.get 21 6   ; std_iter$__gen_state_std_iter_1.state
                                 ref.cast 3   ; i32
                                 i32.const 16
                                 i32.eq
@@ -1889,7 +1992,8 @@ fn 24 std_iter$__gen_state_std_iter_1$Iterator$next (ref) -> any
                                   i32.const 15
                                   struct.set 21 6   ; std_iter$__gen_state_std_iter_1.state
                                 else
-                                  local.field 0 21 6   ; arg 0 std_iter$__gen_state_std_iter_1.state
+                                  local.get 0   ; arg 0
+                                  struct.get 21 6   ; std_iter$__gen_state_std_iter_1.state
                                   ref.cast 3   ; i32
                                   i32.const 17
                                   i32.eq
@@ -1898,7 +2002,8 @@ fn 24 std_iter$__gen_state_std_iter_1$Iterator$next (ref) -> any
                                     i32.const 16
                                     struct.set 21 6   ; std_iter$__gen_state_std_iter_1.state
                                   else
-                                    local.field 0 21 6   ; arg 0 std_iter$__gen_state_std_iter_1.state
+                                    local.get 0   ; arg 0
+                                    struct.get 21 6   ; std_iter$__gen_state_std_iter_1.state
                                     ref.cast 3   ; i32
                                     i32.const 18
                                     i32.eq
@@ -1911,7 +2016,8 @@ fn 24 std_iter$__gen_state_std_iter_1$Iterator$next (ref) -> any
                                       array.get 28 safe   ; std_core$Stop[]
                                       return
                                     end $L21
-                                    local.field 0 21 6   ; arg 0 std_iter$__gen_state_std_iter_1.state
+                                    local.get 0   ; arg 0
+                                    struct.get 21 6   ; std_iter$__gen_state_std_iter_1.state
                                     ref.cast 3   ; i32
                                     i32.const 19
                                     i32.eq
@@ -1922,7 +2028,8 @@ fn 24 std_iter$__gen_state_std_iter_1$Iterator$next (ref) -> any
                                       array.get 28 safe   ; std_core$Stop[]
                                       return
                                     end $L22
-                                    local.field 0 21 1   ; arg 0 std_iter$__gen_state_std_iter_1.s1
+                                    local.get 0   ; arg 0
+                                    struct.get 21 1   ; std_iter$__gen_state_std_iter_1.s1
                                     ref.cast 2   ; i64
                                     i64.const 0
                                     i64.le

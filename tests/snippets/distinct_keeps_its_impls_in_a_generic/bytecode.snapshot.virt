@@ -472,12 +472,14 @@ fn 3 snippet$main () -> i32
   local.get 6   ; __off_3
   call 16   ; std_core$finish_buffer
   call 91   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 4 snippet$Box$std_core$Display$to_string__snippet_Meters (ref) -> string
   local $call_3 string
-  local.field 0 8 0   ; arg 0 snippet$Box__snippet_Meters.value
+  local.get 0   ; arg 0
+  struct.get 8 0   ; snippet$Box__snippet_Meters.value
   call 2   ; snippet$Meters$std_core$Display$to_string
   local.set 1   ; $call_3
   string.const 7   ; "box("
@@ -489,7 +491,8 @@ end
 
 fn 5 snippet$Box$std_core$Display$to_string__f64 (ref) -> string
   local $call_3 string
-  local.field 0 9 0   ; arg 0 snippet$Box__f64.value
+  local.get 0   ; arg 0
+  struct.get 9 0   ; snippet$Box__f64.value
   ref.cast 5   ; f64
   call 34   ; std_core$f64$Display$to_string
   local.set 1   ; $call_3
@@ -502,7 +505,8 @@ end
 
 fn 6 snippet$Box$std_core$Display$to_string__Any (ref) -> string
   local $vcall_3 string
-  local.field 0 10 0   ; arg 0 snippet$Box__snippet_Box_Any_.value
+  local.get 0   ; arg 0
+  struct.get 10 0   ; snippet$Box__snippet_Box_Any_.value
   virtual.call 1 std_core$Display.to_string -> string
   local.set 1   ; $vcall_3
   string.const 7   ; "box("
@@ -936,9 +940,11 @@ end
 fn 29 std_core$bool$Display$to_string (bool) -> string
   local.get 0   ; arg 0
   if $L0 void
-    return.lit string.const 9   ; "true"
+    string.const 9   ; "true"
+    return
   end $L0
-  return.lit string.const 10   ; "false"
+  string.const 10   ; "false"
+  return
 end
 
 fn 30 std_core$char$Display$to_string (char) -> string
@@ -954,7 +960,8 @@ fn 31 std_core$string$Display$to_string (string) -> string
 end
 
 fn 32 std_core$null$Display$to_string (null) -> string
-  return.lit string.const 11   ; "null"
+  string.const 11   ; "null"
+  return
 end
 
 fn 33 std_core$f32$Display$to_string (f32) -> string
@@ -1003,7 +1010,8 @@ fn 37 std_core$format_signed (i64) -> string
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit string.const 12   ; "0"
+    string.const 12   ; "0"
+    return
   end $L0
   local.get 0   ; arg 0
   i64.const 0
@@ -1112,7 +1120,8 @@ fn 38 std_core$format_unsigned (u64) -> string
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit string.const 12   ; "0"
+    string.const 12   ; "0"
+    return
   end $L0
   i64.const 0
   local.set 1   ; ndigits
@@ -1378,13 +1387,16 @@ fn 40 std_core$format_f32 (f32) -> string
     i64.const 0
     i64.ne
     if $L1 void
-      return.lit string.const 13   ; "nan"
+      string.const 13   ; "nan"
+      return
     end $L1
     local.get 2   ; sign
     if $L2 void
-      return.lit string.const 14   ; "-inf"
+      string.const 14   ; "-inf"
+      return
     end $L2
-    return.lit string.const 15   ; "inf"
+    string.const 15   ; "inf"
+    return
   end $L0
   local.get 4   ; biased
   i64.const 0
@@ -1396,9 +1408,11 @@ fn 40 std_core$format_f32 (f32) -> string
     if $L4 void
       local.get 2   ; sign
       if $L5 void
-        return.lit string.const 16   ; "-0.0"
+        string.const 16   ; "-0.0"
+        return
       end $L5
-      return.lit string.const 17   ; "0.0"
+      string.const 17   ; "0.0"
+      return
     end $L4
   end $L3
   local.get 3   ; significand
@@ -1443,13 +1457,16 @@ fn 41 std_core$format_f64 (f64) -> string
     i64.const 0
     i64.ne
     if $L1 void
-      return.lit string.const 13   ; "nan"
+      string.const 13   ; "nan"
+      return
     end $L1
     local.get 2   ; sign
     if $L2 void
-      return.lit string.const 14   ; "-inf"
+      string.const 14   ; "-inf"
+      return
     end $L2
-    return.lit string.const 15   ; "inf"
+    string.const 15   ; "inf"
+    return
   end $L0
   local.get 1   ; bits
   i64.const 0
@@ -1461,9 +1478,11 @@ fn 41 std_core$format_f64 (f64) -> string
     if $L4 void
       local.get 2   ; sign
       if $L5 void
-        return.lit string.const 16   ; "-0.0"
+        string.const 16   ; "-0.0"
+        return
       end $L5
-      return.lit string.const 17   ; "0.0"
+      string.const 17   ; "0.0"
+      return
     end $L4
   end $L3
   local.get 3   ; significand
@@ -2540,7 +2559,8 @@ fn 57 std_core$decimal_width (u64) -> i32
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L0
   i32.const 0
   local.set 1   ; width
@@ -2752,9 +2772,11 @@ end
 fn 64 std_core$b2u (bool) -> u64
   local.get 0   ; arg 0
   if $L0 void
-    return.lit i64.const 1
+    i64.const 1
+    return
   end $L0
-  return.lit i64.const 0
+  i64.const 0
+  return
 end
 
 fn 65 std_core$shifted (u64,u64) -> (u64,u64)
@@ -2860,7 +2882,8 @@ fn 71 std_collections$Map$std_core$Contains$contains__snippet_Seat__bool (ref,i3
 end
 
 fn 72 std_collections$Set$std_core$Contains$contains__snippet_Seat (ref,i32) -> bool
-  local.field 0 27 0   ; arg 0 std_collections$Set__snippet_Seat.inner
+  local.get 0   ; arg 0
+  struct.get 27 0   ; std_collections$Set__snippet_Seat.inner
   local.get 1   ; arg 1
   call 71   ; std_collections$Map$std_core$Contains$contains__snippet_Seat__bool
   return
@@ -2938,7 +2961,8 @@ fn 75 std_collections$rehash__snippet$Seat__bool (ref,i64) -> void
   local.set 2   ; if_res
   i64.const 0
   local.set 4   ; e
-  local.field 0 26 5   ; arg 0 std_collections$Map__snippet_Seat__bool.size
+  local.get 0   ; arg 0
+  struct.get 26 5   ; std_collections$Map__snippet_Seat__bool.size
   ref.cast 2   ; i64
   local.set 5   ; __for_hi_1
   loop $L3 void
@@ -2946,7 +2970,8 @@ fn 75 std_collections$rehash__snippet$Seat__bool (ref,i64) -> void
     local.get 5   ; __for_hi_1
     i64.lt
     if $L4 void
-      local.field 0 26 0   ; arg 0 std_collections$Map__snippet_Seat__bool.ekeys
+      local.get 0   ; arg 0
+      struct.get 26 0   ; std_collections$Map__snippet_Seat__bool.ekeys
       local.get 4   ; e
       load_slot_i32
       call 35   ; std_core$i32$Hash$hash
@@ -3054,7 +3079,8 @@ fn 76 std_collections$rehash__snippet$Seat__string (ref,i64) -> void
   local.set 2   ; if_res
   i64.const 0
   local.set 4   ; e
-  local.field 0 25 5   ; arg 0 std_collections$Map__snippet_Seat__string.size
+  local.get 0   ; arg 0
+  struct.get 25 5   ; std_collections$Map__snippet_Seat__string.size
   ref.cast 2   ; i64
   local.set 5   ; __for_hi_1
   loop $L3 void
@@ -3062,7 +3088,8 @@ fn 76 std_collections$rehash__snippet$Seat__string (ref,i64) -> void
     local.get 5   ; __for_hi_1
     i64.lt
     if $L4 void
-      local.field 0 25 0   ; arg 0 std_collections$Map__snippet_Seat__string.ekeys
+      local.get 0   ; arg 0
+      struct.get 25 0   ; std_collections$Map__snippet_Seat__string.ekeys
       local.get 4   ; e
       load_slot_i32
       call 35   ; std_core$i32$Hash$hash
@@ -3170,7 +3197,8 @@ fn 77 std_collections$rehash__snippet$UserId__string (ref,i64) -> void
   local.set 2   ; if_res
   i64.const 0
   local.set 4   ; e
-  local.field 0 23 5   ; arg 0 std_collections$Map__snippet_UserId__string.size
+  local.get 0   ; arg 0
+  struct.get 23 5   ; std_collections$Map__snippet_UserId__string.size
   ref.cast 2   ; i64
   local.set 5   ; __for_hi_1
   loop $L3 void
@@ -3178,7 +3206,8 @@ fn 77 std_collections$rehash__snippet$UserId__string (ref,i64) -> void
     local.get 5   ; __for_hi_1
     i64.lt
     if $L4 void
-      local.field 0 23 0   ; arg 0 std_collections$Map__snippet_UserId__string.ekeys
+      local.get 0   ; arg 0
+      struct.get 23 0   ; std_collections$Map__snippet_UserId__string.ekeys
       local.get 4   ; e
       load_slot_i64
       call 0   ; snippet$UserId$std_core$Hash$hash
@@ -3249,7 +3278,8 @@ fn 78 std_collections$grow_index__snippet$Seat__bool (ref) -> void
   i64.const 16
   local.set 1   ; new_count
   loop $L0 void
-    local.field 0 26 5   ; arg 0 std_collections$Map__snippet_Seat__bool.size
+    local.get 0   ; arg 0
+    struct.get 26 5   ; std_collections$Map__snippet_Seat__bool.size
     ref.cast 2   ; i64
     i64.const 4
     i64.checked_mul
@@ -3282,7 +3312,8 @@ fn 79 std_collections$grow_index__snippet$Seat__string (ref) -> void
   i64.const 16
   local.set 1   ; new_count
   loop $L0 void
-    local.field 0 25 5   ; arg 0 std_collections$Map__snippet_Seat__string.size
+    local.get 0   ; arg 0
+    struct.get 25 5   ; std_collections$Map__snippet_Seat__string.size
     ref.cast 2   ; i64
     i64.const 4
     i64.checked_mul
@@ -3315,7 +3346,8 @@ fn 80 std_collections$grow_index__snippet$UserId__string (ref) -> void
   i64.const 16
   local.set 1   ; new_count
   loop $L0 void
-    local.field 0 23 5   ; arg 0 std_collections$Map__snippet_UserId__string.size
+    local.get 0   ; arg 0
+    struct.get 23 5   ; std_collections$Map__snippet_UserId__string.size
     ref.cast 2   ; i64
     i64.const 4
     i64.checked_mul
@@ -3354,7 +3386,8 @@ fn 81 std_collections$put__snippet$Seat__bool (ref,i32,bool) -> bool
   local.set 3   ; first_tomb
   i64.const -1
   local.set 4   ; empty
-  local.field 0 26 2   ; arg 0 std_collections$Map__snippet_Seat__bool.index
+  local.get 0   ; arg 0
+  struct.get 26 2   ; std_collections$Map__snippet_Seat__bool.index
   array.len
   i64.const 0
   i64.gt
@@ -3362,7 +3395,8 @@ fn 81 std_collections$put__snippet$Seat__bool (ref,i32,bool) -> bool
     local.get 1   ; arg 1
     call 35   ; std_core$i32$Hash$hash
     local.set 5   ; perturb
-    local.field 0 26 3   ; arg 0 std_collections$Map__snippet_Seat__bool.mask
+    local.get 0   ; arg 0
+    struct.get 26 3   ; std_collections$Map__snippet_Seat__bool.mask
     ref.cast 2   ; i64
     local.set 6   ; $field_13
     local.get 5   ; perturb
@@ -3370,7 +3404,8 @@ fn 81 std_collections$put__snippet$Seat__bool (ref,i32,bool) -> bool
     call 73   ; std_collections$first_slot
     local.set 6   ; $field_13
     loop $L1 void
-      local.field 0 26 2   ; arg 0 std_collections$Map__snippet_Seat__bool.index
+      local.get 0   ; arg 0
+      struct.get 26 2   ; std_collections$Map__snippet_Seat__bool.index
       local.get 6   ; $field_13
       load_slot_i32
       local.tee 7   ; slot
@@ -3395,24 +3430,28 @@ fn 81 std_collections$put__snippet$Seat__bool (ref,i32,bool) -> bool
           i64.const 1
           i64.checked_sub
           local.set 8   ; ei
-          local.field 0 26 0   ; arg 0 std_collections$Map__snippet_Seat__bool.ekeys
+          local.get 0   ; arg 0
+          struct.get 26 0   ; std_collections$Map__snippet_Seat__bool.ekeys
           local.get 8   ; ei
           load_slot_i32
           local.get 1   ; arg 1
           i32.eq
           if $L5 void
-            local.field 0 26 1   ; arg 0 std_collections$Map__snippet_Seat__bool.evals
+            local.get 0   ; arg 0
+            struct.get 26 1   ; std_collections$Map__snippet_Seat__bool.evals
             local.get 8   ; ei
             local.get 2   ; arg 2
             array.set 31   ; bool[]
-            return.lit bool.const false
+            bool.const false
+            return
           end $L5
         end $L3
         local.get 5   ; perturb
         i64.const 5
         u64.shr
         local.set 5   ; perturb
-        local.field 0 26 3   ; arg 0 std_collections$Map__snippet_Seat__bool.mask
+        local.get 0   ; arg 0
+        struct.get 26 3   ; std_collections$Map__snippet_Seat__bool.mask
         ref.cast 2   ; i64
         local.set 9   ; $field_36
         local.get 6   ; $field_13
@@ -3426,29 +3465,35 @@ fn 81 std_collections$put__snippet$Seat__bool (ref,i32,bool) -> bool
     local.get 6   ; $field_13
     local.set 4   ; empty
   end $L0
-  local.field 0 26 5   ; arg 0 std_collections$Map__snippet_Seat__bool.size
+  local.get 0   ; arg 0
+  struct.get 26 5   ; std_collections$Map__snippet_Seat__bool.size
   ref.cast 2   ; i64
   local.set 6   ; $field_13
-  local.field 0 26 0   ; arg 0 std_collections$Map__snippet_Seat__bool.ekeys
+  local.get 0   ; arg 0
+  struct.get 26 0   ; std_collections$Map__snippet_Seat__bool.ekeys
   array.len
   local.set 8   ; ei
   local.get 6   ; $field_13
   local.get 8   ; ei
   i64.lt
   if $L6 void
-    local.field 0 26 0   ; arg 0 std_collections$Map__snippet_Seat__bool.ekeys
+    local.get 0   ; arg 0
+    struct.get 26 0   ; std_collections$Map__snippet_Seat__bool.ekeys
     local.get 6   ; $field_13
     local.get 1   ; arg 1
     store_slot_i32
-    local.field 0 26 1   ; arg 0 std_collections$Map__snippet_Seat__bool.evals
+    local.get 0   ; arg 0
+    struct.get 26 1   ; std_collections$Map__snippet_Seat__bool.evals
     local.get 6   ; $field_13
     local.get 2   ; arg 2
     array.set 31   ; bool[]
   else
-    local.field 0 26 0   ; arg 0 std_collections$Map__snippet_Seat__bool.ekeys
+    local.get 0   ; arg 0
+    struct.get 26 0   ; std_collections$Map__snippet_Seat__bool.ekeys
     local.get 1   ; arg 1
     array.push 7   ; i32
-    local.field 0 26 1   ; arg 0 std_collections$Map__snippet_Seat__bool.evals
+    local.get 0   ; arg 0
+    struct.get 26 1   ; std_collections$Map__snippet_Seat__bool.evals
     local.get 2   ; arg 2
     array.push 4   ; bool
   end $L6
@@ -3459,14 +3504,16 @@ fn 81 std_collections$put__snippet$Seat__bool (ref,i32,bool) -> bool
   local.get 0   ; arg 0
   local.get 8   ; ei
   struct.set 26 5   ; std_collections$Map__snippet_Seat__bool.size
-  local.field 0 26 6   ; arg 0 std_collections$Map__snippet_Seat__bool.tombs
+  local.get 0   ; arg 0
+  struct.get 26 6   ; std_collections$Map__snippet_Seat__bool.tombs
   ref.cast 2   ; i64
   local.set 8   ; ei
   local.get 6   ; $field_13
   local.get 8   ; ei
   i64.checked_add
   local.set 8   ; ei
-  local.field 0 26 4   ; arg 0 std_collections$Map__snippet_Seat__bool.grow_at
+  local.get 0   ; arg 0
+  struct.get 26 4   ; std_collections$Map__snippet_Seat__bool.grow_at
   ref.cast 2   ; i64
   local.set 9   ; $field_36
   local.get 8   ; ei
@@ -3475,13 +3522,15 @@ fn 81 std_collections$put__snippet$Seat__bool (ref,i32,bool) -> bool
   if $L7 void
     local.get 0   ; arg 0
     call 78   ; std_collections$grow_index__snippet$Seat__bool
-    return.lit bool.const true
+    bool.const true
+    return
   end $L7
   local.get 3   ; first_tomb
   i64.const 0
   i64.ge
   if $L8 void
-    local.field 0 26 6   ; arg 0 std_collections$Map__snippet_Seat__bool.tombs
+    local.get 0   ; arg 0
+    struct.get 26 6   ; std_collections$Map__snippet_Seat__bool.tombs
     ref.cast 2   ; i64
     i64.const 1
     i64.checked_sub
@@ -3489,7 +3538,8 @@ fn 81 std_collections$put__snippet$Seat__bool (ref,i32,bool) -> bool
     local.get 0   ; arg 0
     local.get 8   ; ei
     struct.set 26 6   ; std_collections$Map__snippet_Seat__bool.tombs
-    local.field 0 26 2   ; arg 0 std_collections$Map__snippet_Seat__bool.index
+    local.get 0   ; arg 0
+    struct.get 26 2   ; std_collections$Map__snippet_Seat__bool.index
     local.set 10   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -3501,7 +3551,8 @@ fn 81 std_collections$put__snippet$Seat__bool (ref,i32,bool) -> bool
     local.get 7   ; slot
     store_slot_i32
   else
-    local.field 0 26 2   ; arg 0 std_collections$Map__snippet_Seat__bool.index
+    local.get 0   ; arg 0
+    struct.get 26 2   ; std_collections$Map__snippet_Seat__bool.index
     local.set 10   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -3513,7 +3564,8 @@ fn 81 std_collections$put__snippet$Seat__bool (ref,i32,bool) -> bool
     local.get 7   ; slot
     store_slot_i32
   end $L8
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 82 std_collections$put__snippet$Seat__string (ref,i32,string) -> bool
@@ -3529,7 +3581,8 @@ fn 82 std_collections$put__snippet$Seat__string (ref,i32,string) -> bool
   local.set 3   ; first_tomb
   i64.const -1
   local.set 4   ; empty
-  local.field 0 25 2   ; arg 0 std_collections$Map__snippet_Seat__string.index
+  local.get 0   ; arg 0
+  struct.get 25 2   ; std_collections$Map__snippet_Seat__string.index
   array.len
   i64.const 0
   i64.gt
@@ -3537,7 +3590,8 @@ fn 82 std_collections$put__snippet$Seat__string (ref,i32,string) -> bool
     local.get 1   ; arg 1
     call 35   ; std_core$i32$Hash$hash
     local.set 5   ; perturb
-    local.field 0 25 3   ; arg 0 std_collections$Map__snippet_Seat__string.mask
+    local.get 0   ; arg 0
+    struct.get 25 3   ; std_collections$Map__snippet_Seat__string.mask
     ref.cast 2   ; i64
     local.set 6   ; $field_13
     local.get 5   ; perturb
@@ -3545,7 +3599,8 @@ fn 82 std_collections$put__snippet$Seat__string (ref,i32,string) -> bool
     call 73   ; std_collections$first_slot
     local.set 6   ; $field_13
     loop $L1 void
-      local.field 0 25 2   ; arg 0 std_collections$Map__snippet_Seat__string.index
+      local.get 0   ; arg 0
+      struct.get 25 2   ; std_collections$Map__snippet_Seat__string.index
       local.get 6   ; $field_13
       load_slot_i32
       local.tee 7   ; slot
@@ -3570,24 +3625,28 @@ fn 82 std_collections$put__snippet$Seat__string (ref,i32,string) -> bool
           i64.const 1
           i64.checked_sub
           local.set 8   ; ei
-          local.field 0 25 0   ; arg 0 std_collections$Map__snippet_Seat__string.ekeys
+          local.get 0   ; arg 0
+          struct.get 25 0   ; std_collections$Map__snippet_Seat__string.ekeys
           local.get 8   ; ei
           load_slot_i32
           local.get 1   ; arg 1
           i32.eq
           if $L5 void
-            local.field 0 25 1   ; arg 0 std_collections$Map__snippet_Seat__string.evals
+            local.get 0   ; arg 0
+            struct.get 25 1   ; std_collections$Map__snippet_Seat__string.evals
             local.get 8   ; ei
             local.get 2   ; arg 2
             array.set 29   ; string[]
-            return.lit bool.const false
+            bool.const false
+            return
           end $L5
         end $L3
         local.get 5   ; perturb
         i64.const 5
         u64.shr
         local.set 5   ; perturb
-        local.field 0 25 3   ; arg 0 std_collections$Map__snippet_Seat__string.mask
+        local.get 0   ; arg 0
+        struct.get 25 3   ; std_collections$Map__snippet_Seat__string.mask
         ref.cast 2   ; i64
         local.set 9   ; $field_36
         local.get 6   ; $field_13
@@ -3601,29 +3660,35 @@ fn 82 std_collections$put__snippet$Seat__string (ref,i32,string) -> bool
     local.get 6   ; $field_13
     local.set 4   ; empty
   end $L0
-  local.field 0 25 5   ; arg 0 std_collections$Map__snippet_Seat__string.size
+  local.get 0   ; arg 0
+  struct.get 25 5   ; std_collections$Map__snippet_Seat__string.size
   ref.cast 2   ; i64
   local.set 6   ; $field_13
-  local.field 0 25 0   ; arg 0 std_collections$Map__snippet_Seat__string.ekeys
+  local.get 0   ; arg 0
+  struct.get 25 0   ; std_collections$Map__snippet_Seat__string.ekeys
   array.len
   local.set 8   ; ei
   local.get 6   ; $field_13
   local.get 8   ; ei
   i64.lt
   if $L6 void
-    local.field 0 25 0   ; arg 0 std_collections$Map__snippet_Seat__string.ekeys
+    local.get 0   ; arg 0
+    struct.get 25 0   ; std_collections$Map__snippet_Seat__string.ekeys
     local.get 6   ; $field_13
     local.get 1   ; arg 1
     store_slot_i32
-    local.field 0 25 1   ; arg 0 std_collections$Map__snippet_Seat__string.evals
+    local.get 0   ; arg 0
+    struct.get 25 1   ; std_collections$Map__snippet_Seat__string.evals
     local.get 6   ; $field_13
     local.get 2   ; arg 2
     array.set 29   ; string[]
   else
-    local.field 0 25 0   ; arg 0 std_collections$Map__snippet_Seat__string.ekeys
+    local.get 0   ; arg 0
+    struct.get 25 0   ; std_collections$Map__snippet_Seat__string.ekeys
     local.get 1   ; arg 1
     array.push 7   ; i32
-    local.field 0 25 1   ; arg 0 std_collections$Map__snippet_Seat__string.evals
+    local.get 0   ; arg 0
+    struct.get 25 1   ; std_collections$Map__snippet_Seat__string.evals
     local.get 2   ; arg 2
     array.push 6   ; string
   end $L6
@@ -3634,14 +3699,16 @@ fn 82 std_collections$put__snippet$Seat__string (ref,i32,string) -> bool
   local.get 0   ; arg 0
   local.get 8   ; ei
   struct.set 25 5   ; std_collections$Map__snippet_Seat__string.size
-  local.field 0 25 6   ; arg 0 std_collections$Map__snippet_Seat__string.tombs
+  local.get 0   ; arg 0
+  struct.get 25 6   ; std_collections$Map__snippet_Seat__string.tombs
   ref.cast 2   ; i64
   local.set 8   ; ei
   local.get 6   ; $field_13
   local.get 8   ; ei
   i64.checked_add
   local.set 8   ; ei
-  local.field 0 25 4   ; arg 0 std_collections$Map__snippet_Seat__string.grow_at
+  local.get 0   ; arg 0
+  struct.get 25 4   ; std_collections$Map__snippet_Seat__string.grow_at
   ref.cast 2   ; i64
   local.set 9   ; $field_36
   local.get 8   ; ei
@@ -3650,13 +3717,15 @@ fn 82 std_collections$put__snippet$Seat__string (ref,i32,string) -> bool
   if $L7 void
     local.get 0   ; arg 0
     call 79   ; std_collections$grow_index__snippet$Seat__string
-    return.lit bool.const true
+    bool.const true
+    return
   end $L7
   local.get 3   ; first_tomb
   i64.const 0
   i64.ge
   if $L8 void
-    local.field 0 25 6   ; arg 0 std_collections$Map__snippet_Seat__string.tombs
+    local.get 0   ; arg 0
+    struct.get 25 6   ; std_collections$Map__snippet_Seat__string.tombs
     ref.cast 2   ; i64
     i64.const 1
     i64.checked_sub
@@ -3664,7 +3733,8 @@ fn 82 std_collections$put__snippet$Seat__string (ref,i32,string) -> bool
     local.get 0   ; arg 0
     local.get 8   ; ei
     struct.set 25 6   ; std_collections$Map__snippet_Seat__string.tombs
-    local.field 0 25 2   ; arg 0 std_collections$Map__snippet_Seat__string.index
+    local.get 0   ; arg 0
+    struct.get 25 2   ; std_collections$Map__snippet_Seat__string.index
     local.set 10   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -3676,7 +3746,8 @@ fn 82 std_collections$put__snippet$Seat__string (ref,i32,string) -> bool
     local.get 7   ; slot
     store_slot_i32
   else
-    local.field 0 25 2   ; arg 0 std_collections$Map__snippet_Seat__string.index
+    local.get 0   ; arg 0
+    struct.get 25 2   ; std_collections$Map__snippet_Seat__string.index
     local.set 10   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -3688,7 +3759,8 @@ fn 82 std_collections$put__snippet$Seat__string (ref,i32,string) -> bool
     local.get 7   ; slot
     store_slot_i32
   end $L8
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 83 std_collections$put__snippet$UserId__string (ref,i64,string) -> bool
@@ -3704,7 +3776,8 @@ fn 83 std_collections$put__snippet$UserId__string (ref,i64,string) -> bool
   local.set 3   ; first_tomb
   i64.const -1
   local.set 4   ; empty
-  local.field 0 23 2   ; arg 0 std_collections$Map__snippet_UserId__string.index
+  local.get 0   ; arg 0
+  struct.get 23 2   ; std_collections$Map__snippet_UserId__string.index
   array.len
   i64.const 0
   i64.gt
@@ -3712,7 +3785,8 @@ fn 83 std_collections$put__snippet$UserId__string (ref,i64,string) -> bool
     local.get 1   ; arg 1
     call 0   ; snippet$UserId$std_core$Hash$hash
     local.set 5   ; perturb
-    local.field 0 23 3   ; arg 0 std_collections$Map__snippet_UserId__string.mask
+    local.get 0   ; arg 0
+    struct.get 23 3   ; std_collections$Map__snippet_UserId__string.mask
     ref.cast 2   ; i64
     local.set 6   ; $field_13
     local.get 5   ; perturb
@@ -3720,7 +3794,8 @@ fn 83 std_collections$put__snippet$UserId__string (ref,i64,string) -> bool
     call 73   ; std_collections$first_slot
     local.set 6   ; $field_13
     loop $L1 void
-      local.field 0 23 2   ; arg 0 std_collections$Map__snippet_UserId__string.index
+      local.get 0   ; arg 0
+      struct.get 23 2   ; std_collections$Map__snippet_UserId__string.index
       local.get 6   ; $field_13
       load_slot_i32
       local.tee 7   ; slot
@@ -3745,24 +3820,28 @@ fn 83 std_collections$put__snippet$UserId__string (ref,i64,string) -> bool
           i64.const 1
           i64.checked_sub
           local.set 8   ; ei
-          local.field 0 23 0   ; arg 0 std_collections$Map__snippet_UserId__string.ekeys
+          local.get 0   ; arg 0
+          struct.get 23 0   ; std_collections$Map__snippet_UserId__string.ekeys
           local.get 8   ; ei
           load_slot_i64
           local.get 1   ; arg 1
           call 1   ; snippet$UserId$std_core$Equals$equals
           if $L5 void
-            local.field 0 23 1   ; arg 0 std_collections$Map__snippet_UserId__string.evals
+            local.get 0   ; arg 0
+            struct.get 23 1   ; std_collections$Map__snippet_UserId__string.evals
             local.get 8   ; ei
             local.get 2   ; arg 2
             array.set 29   ; string[]
-            return.lit bool.const false
+            bool.const false
+            return
           end $L5
         end $L3
         local.get 5   ; perturb
         i64.const 5
         u64.shr
         local.set 5   ; perturb
-        local.field 0 23 3   ; arg 0 std_collections$Map__snippet_UserId__string.mask
+        local.get 0   ; arg 0
+        struct.get 23 3   ; std_collections$Map__snippet_UserId__string.mask
         ref.cast 2   ; i64
         local.set 9   ; $field_36
         local.get 6   ; $field_13
@@ -3776,29 +3855,35 @@ fn 83 std_collections$put__snippet$UserId__string (ref,i64,string) -> bool
     local.get 6   ; $field_13
     local.set 4   ; empty
   end $L0
-  local.field 0 23 5   ; arg 0 std_collections$Map__snippet_UserId__string.size
+  local.get 0   ; arg 0
+  struct.get 23 5   ; std_collections$Map__snippet_UserId__string.size
   ref.cast 2   ; i64
   local.set 6   ; $field_13
-  local.field 0 23 0   ; arg 0 std_collections$Map__snippet_UserId__string.ekeys
+  local.get 0   ; arg 0
+  struct.get 23 0   ; std_collections$Map__snippet_UserId__string.ekeys
   array.len
   local.set 8   ; ei
   local.get 6   ; $field_13
   local.get 8   ; ei
   i64.lt
   if $L6 void
-    local.field 0 23 0   ; arg 0 std_collections$Map__snippet_UserId__string.ekeys
+    local.get 0   ; arg 0
+    struct.get 23 0   ; std_collections$Map__snippet_UserId__string.ekeys
     local.get 6   ; $field_13
     local.get 1   ; arg 1
     store_slot_i64
-    local.field 0 23 1   ; arg 0 std_collections$Map__snippet_UserId__string.evals
+    local.get 0   ; arg 0
+    struct.get 23 1   ; std_collections$Map__snippet_UserId__string.evals
     local.get 6   ; $field_13
     local.get 2   ; arg 2
     array.set 29   ; string[]
   else
-    local.field 0 23 0   ; arg 0 std_collections$Map__snippet_UserId__string.ekeys
+    local.get 0   ; arg 0
+    struct.get 23 0   ; std_collections$Map__snippet_UserId__string.ekeys
     local.get 1   ; arg 1
     array.push 2   ; i64
-    local.field 0 23 1   ; arg 0 std_collections$Map__snippet_UserId__string.evals
+    local.get 0   ; arg 0
+    struct.get 23 1   ; std_collections$Map__snippet_UserId__string.evals
     local.get 2   ; arg 2
     array.push 6   ; string
   end $L6
@@ -3809,14 +3894,16 @@ fn 83 std_collections$put__snippet$UserId__string (ref,i64,string) -> bool
   local.get 0   ; arg 0
   local.get 8   ; ei
   struct.set 23 5   ; std_collections$Map__snippet_UserId__string.size
-  local.field 0 23 6   ; arg 0 std_collections$Map__snippet_UserId__string.tombs
+  local.get 0   ; arg 0
+  struct.get 23 6   ; std_collections$Map__snippet_UserId__string.tombs
   ref.cast 2   ; i64
   local.set 8   ; ei
   local.get 6   ; $field_13
   local.get 8   ; ei
   i64.checked_add
   local.set 8   ; ei
-  local.field 0 23 4   ; arg 0 std_collections$Map__snippet_UserId__string.grow_at
+  local.get 0   ; arg 0
+  struct.get 23 4   ; std_collections$Map__snippet_UserId__string.grow_at
   ref.cast 2   ; i64
   local.set 9   ; $field_36
   local.get 8   ; ei
@@ -3825,13 +3912,15 @@ fn 83 std_collections$put__snippet$UserId__string (ref,i64,string) -> bool
   if $L7 void
     local.get 0   ; arg 0
     call 80   ; std_collections$grow_index__snippet$UserId__string
-    return.lit bool.const true
+    bool.const true
+    return
   end $L7
   local.get 3   ; first_tomb
   i64.const 0
   i64.ge
   if $L8 void
-    local.field 0 23 6   ; arg 0 std_collections$Map__snippet_UserId__string.tombs
+    local.get 0   ; arg 0
+    struct.get 23 6   ; std_collections$Map__snippet_UserId__string.tombs
     ref.cast 2   ; i64
     i64.const 1
     i64.checked_sub
@@ -3839,7 +3928,8 @@ fn 83 std_collections$put__snippet$UserId__string (ref,i64,string) -> bool
     local.get 0   ; arg 0
     local.get 8   ; ei
     struct.set 23 6   ; std_collections$Map__snippet_UserId__string.tombs
-    local.field 0 23 2   ; arg 0 std_collections$Map__snippet_UserId__string.index
+    local.get 0   ; arg 0
+    struct.get 23 2   ; std_collections$Map__snippet_UserId__string.index
     local.set 10   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -3851,7 +3941,8 @@ fn 83 std_collections$put__snippet$UserId__string (ref,i64,string) -> bool
     local.get 7   ; slot
     store_slot_i32
   else
-    local.field 0 23 2   ; arg 0 std_collections$Map__snippet_UserId__string.index
+    local.get 0   ; arg 0
+    struct.get 23 2   ; std_collections$Map__snippet_UserId__string.index
     local.set 10   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -3863,7 +3954,8 @@ fn 83 std_collections$put__snippet$UserId__string (ref,i64,string) -> bool
     local.get 7   ; slot
     store_slot_i32
   end $L8
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 84 std_collections$get__snippet$Seat__string (ref,i32) -> any
@@ -3872,17 +3964,20 @@ fn 84 std_collections$get__snippet$Seat__string (ref,i32) -> any
   local slot i32
   local ei i64
   local $field_31 i64
-  local.field 0 25 2   ; arg 0 std_collections$Map__snippet_Seat__string.index
+  local.get 0   ; arg 0
+  struct.get 25 2   ; std_collections$Map__snippet_Seat__string.index
   array.len
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit null.const
+    null.const
+    return
   end $L0
   local.get 1   ; arg 1
   call 35   ; std_core$i32$Hash$hash
   local.set 2   ; perturb
-  local.field 0 25 3   ; arg 0 std_collections$Map__snippet_Seat__string.mask
+  local.get 0   ; arg 0
+  struct.get 25 3   ; std_collections$Map__snippet_Seat__string.mask
   ref.cast 2   ; i64
   local.set 3   ; $field_9
   local.get 2   ; perturb
@@ -3890,7 +3985,8 @@ fn 84 std_collections$get__snippet$Seat__string (ref,i32) -> any
   call 73   ; std_collections$first_slot
   local.set 3   ; $field_9
   loop $L1 void
-    local.field 0 25 2   ; arg 0 std_collections$Map__snippet_Seat__string.index
+    local.get 0   ; arg 0
+    struct.get 25 2   ; std_collections$Map__snippet_Seat__string.index
     local.get 3   ; $field_9
     load_slot_i32
     local.tee 4   ; slot
@@ -3907,13 +4003,15 @@ fn 84 std_collections$get__snippet$Seat__string (ref,i32) -> any
         i64.const 1
         i64.checked_sub
         local.set 5   ; ei
-        local.field 0 25 0   ; arg 0 std_collections$Map__snippet_Seat__string.ekeys
+        local.get 0   ; arg 0
+        struct.get 25 0   ; std_collections$Map__snippet_Seat__string.ekeys
         local.get 5   ; ei
         load_slot_i32
         local.get 1   ; arg 1
         i32.eq
         if $L4 void
-          local.field 0 25 1   ; arg 0 std_collections$Map__snippet_Seat__string.evals
+          local.get 0   ; arg 0
+          struct.get 25 1   ; std_collections$Map__snippet_Seat__string.evals
           local.get 5   ; ei
           array.get 29   ; string[]
           ref.cast 6   ; string
@@ -3925,7 +4023,8 @@ fn 84 std_collections$get__snippet$Seat__string (ref,i32) -> any
       i64.const 5
       u64.shr
       local.set 2   ; perturb
-      local.field 0 25 3   ; arg 0 std_collections$Map__snippet_Seat__string.mask
+      local.get 0   ; arg 0
+      struct.get 25 3   ; std_collections$Map__snippet_Seat__string.mask
       ref.cast 2   ; i64
       local.set 6   ; $field_31
       local.get 3   ; $field_9
@@ -3936,7 +4035,8 @@ fn 84 std_collections$get__snippet$Seat__string (ref,i32) -> any
       br $L1
     end $L2
   end $L1
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 85 std_collections$get__snippet$UserId__string (ref,i64) -> any
@@ -3945,17 +4045,20 @@ fn 85 std_collections$get__snippet$UserId__string (ref,i64) -> any
   local slot i32
   local ei i64
   local $field_31 i64
-  local.field 0 23 2   ; arg 0 std_collections$Map__snippet_UserId__string.index
+  local.get 0   ; arg 0
+  struct.get 23 2   ; std_collections$Map__snippet_UserId__string.index
   array.len
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit null.const
+    null.const
+    return
   end $L0
   local.get 1   ; arg 1
   call 0   ; snippet$UserId$std_core$Hash$hash
   local.set 2   ; perturb
-  local.field 0 23 3   ; arg 0 std_collections$Map__snippet_UserId__string.mask
+  local.get 0   ; arg 0
+  struct.get 23 3   ; std_collections$Map__snippet_UserId__string.mask
   ref.cast 2   ; i64
   local.set 3   ; $field_9
   local.get 2   ; perturb
@@ -3963,7 +4066,8 @@ fn 85 std_collections$get__snippet$UserId__string (ref,i64) -> any
   call 73   ; std_collections$first_slot
   local.set 3   ; $field_9
   loop $L1 void
-    local.field 0 23 2   ; arg 0 std_collections$Map__snippet_UserId__string.index
+    local.get 0   ; arg 0
+    struct.get 23 2   ; std_collections$Map__snippet_UserId__string.index
     local.get 3   ; $field_9
     load_slot_i32
     local.tee 4   ; slot
@@ -3980,13 +4084,15 @@ fn 85 std_collections$get__snippet$UserId__string (ref,i64) -> any
         i64.const 1
         i64.checked_sub
         local.set 5   ; ei
-        local.field 0 23 0   ; arg 0 std_collections$Map__snippet_UserId__string.ekeys
+        local.get 0   ; arg 0
+        struct.get 23 0   ; std_collections$Map__snippet_UserId__string.ekeys
         local.get 5   ; ei
         load_slot_i64
         local.get 1   ; arg 1
         call 1   ; snippet$UserId$std_core$Equals$equals
         if $L4 void
-          local.field 0 23 1   ; arg 0 std_collections$Map__snippet_UserId__string.evals
+          local.get 0   ; arg 0
+          struct.get 23 1   ; std_collections$Map__snippet_UserId__string.evals
           local.get 5   ; ei
           array.get 29   ; string[]
           ref.cast 6   ; string
@@ -3998,7 +4104,8 @@ fn 85 std_collections$get__snippet$UserId__string (ref,i64) -> any
       i64.const 5
       u64.shr
       local.set 2   ; perturb
-      local.field 0 23 3   ; arg 0 std_collections$Map__snippet_UserId__string.mask
+      local.get 0   ; arg 0
+      struct.get 23 3   ; std_collections$Map__snippet_UserId__string.mask
       ref.cast 2   ; i64
       local.set 6   ; $field_31
       local.get 3   ; $field_9
@@ -4009,7 +4116,8 @@ fn 85 std_collections$get__snippet$UserId__string (ref,i64) -> any
       br $L1
     end $L2
   end $L1
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 86 std_collections$contains_key__snippet$Seat__bool (ref,i32) -> bool
@@ -4018,17 +4126,20 @@ fn 86 std_collections$contains_key__snippet$Seat__bool (ref,i32) -> bool
   local slot i32
   local ei i64
   local $field_30 i64
-  local.field 0 26 2   ; arg 0 std_collections$Map__snippet_Seat__bool.index
+  local.get 0   ; arg 0
+  struct.get 26 2   ; std_collections$Map__snippet_Seat__bool.index
   array.len
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L0
   local.get 1   ; arg 1
   call 35   ; std_core$i32$Hash$hash
   local.set 2   ; perturb
-  local.field 0 26 3   ; arg 0 std_collections$Map__snippet_Seat__bool.mask
+  local.get 0   ; arg 0
+  struct.get 26 3   ; std_collections$Map__snippet_Seat__bool.mask
   ref.cast 2   ; i64
   local.set 3   ; $field_9
   local.get 2   ; perturb
@@ -4036,7 +4147,8 @@ fn 86 std_collections$contains_key__snippet$Seat__bool (ref,i32) -> bool
   call 73   ; std_collections$first_slot
   local.set 3   ; $field_9
   loop $L1 void
-    local.field 0 26 2   ; arg 0 std_collections$Map__snippet_Seat__bool.index
+    local.get 0   ; arg 0
+    struct.get 26 2   ; std_collections$Map__snippet_Seat__bool.index
     local.get 3   ; $field_9
     load_slot_i32
     local.tee 4   ; slot
@@ -4053,20 +4165,23 @@ fn 86 std_collections$contains_key__snippet$Seat__bool (ref,i32) -> bool
         i64.const 1
         i64.checked_sub
         local.set 5   ; ei
-        local.field 0 26 0   ; arg 0 std_collections$Map__snippet_Seat__bool.ekeys
+        local.get 0   ; arg 0
+        struct.get 26 0   ; std_collections$Map__snippet_Seat__bool.ekeys
         local.get 5   ; ei
         load_slot_i32
         local.get 1   ; arg 1
         i32.eq
         if $L4 void
-          return.lit bool.const true
+          bool.const true
+          return
         end $L4
       end $L3
       local.get 2   ; perturb
       i64.const 5
       u64.shr
       local.set 2   ; perturb
-      local.field 0 26 3   ; arg 0 std_collections$Map__snippet_Seat__bool.mask
+      local.get 0   ; arg 0
+      struct.get 26 3   ; std_collections$Map__snippet_Seat__bool.mask
       ref.cast 2   ; i64
       local.set 6   ; $field_30
       local.get 3   ; $field_9
@@ -4077,11 +4192,13 @@ fn 86 std_collections$contains_key__snippet$Seat__bool (ref,i32) -> bool
       br $L1
     end $L2
   end $L1
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 87 std_collections$add__snippet$Seat (ref,i32) -> bool
-  local.field 0 27 0   ; arg 0 std_collections$Set__snippet_Seat.inner
+  local.get 0   ; arg 0
+  struct.get 27 0   ; std_collections$Set__snippet_Seat.inner
   local.get 1   ; arg 1
   bool.const true
   call 81   ; std_collections$put__snippet$Seat__bool
@@ -4151,7 +4268,8 @@ fn 88 std_console$write (u8,string) -> void
 end
 
 fn 89 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 90 std_console$write_bytes (u8,ref,i64) -> i32

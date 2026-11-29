@@ -293,7 +293,8 @@ fn 1 snippet$main () -> i32
   local.get 2   ; __p_0
   call 3   ; concat_2
   call 13   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 snippet$HttpStatus$std_core$Display$to_string (u8) -> string
@@ -698,7 +699,8 @@ fn 10 std_console$write (u8,string) -> void
 end
 
 fn 11 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 12 std_console$write_bytes (u8,ref,i64) -> i32

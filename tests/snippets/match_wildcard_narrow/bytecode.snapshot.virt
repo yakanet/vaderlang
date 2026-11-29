@@ -32,7 +32,8 @@ fn 0 snippet$greet_wildcard (any) -> string
   local.get 0   ; arg 0
   type_check 0   ; null
   if $L0 void
-    return.lit string.const 0   ; "no pet"
+    string.const 0   ; "no pet"
+    return
   end $L0
   local.get 0   ; arg 0
   union.get 12 0   ; union.name
@@ -52,7 +53,8 @@ fn 1 snippet$greet_binding (any) -> string
   local.get 0   ; arg 0
   type_check 0   ; null
   if $L0 void
-    return.lit string.const 0   ; "no pet"
+    string.const 0   ; "no pet"
+    return
   end $L0
   local.get 1   ; pet
   union.get 12 0   ; union.name
@@ -87,7 +89,8 @@ fn 2 snippet$main () -> i32
   null.const
   call 1   ; snippet$greet_binding
   call 7   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 3 concat_2 (string,string) -> string
@@ -182,7 +185,8 @@ fn 4 std_console$write (u8,string) -> void
 end
 
 fn 5 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 6 std_console$write_bytes (u8,ref,i64) -> i32

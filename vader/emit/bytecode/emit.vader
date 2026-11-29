@@ -907,17 +907,6 @@ emit_return :: fn(ctx: FnEmitCfg, block_id: BlockId, t: TermReturn) -> void {
         }
         emit_return_retag(ctx, v, i, t.span)
     }
-    // `<const> + Return` fuses into `ReturnLit`. Only for a lone value:
-    // `ReturnLit` carries ONE literal, so on a scalarised return it would keep
-    // the last and drop the rest.
-    body :: ctx.slot.body
-    if body.len() > 0 && single != null {
-        cv :: const_op_of(body[body.len() - 1])
-        if cv !is null {
-            body[body.len() - 1] = ReturnLit { .value = cv }
-            return
-        }
-    }
     push_emit(ctx, Return {}, t.span)
 }
 
@@ -1076,7 +1065,7 @@ last_op_exits :: fn(ctx: FnEmitCfg) -> bool {
     body :: ctx.slot.body
     if body.len() == 0 { return false }
     last :: body[body.len() - 1]
-    return last is Return | ReturnLit | Branch
+    return last is Return | Branch
 }
 
 /// The type a closure's object header should carry.
@@ -1213,11 +1202,6 @@ emit_instr :: fn(ctx: FnEmitCfg, ins: Instruction, pos: i64) -> void {
         target_local :: ctx.fn_.locals[i64(ins.target)]
         target_type :: target_local.type
         type_index :: intern_type(target_type, ctx.project)
-        // Remember whether the scheduler elided our receiver get BEFORE
-        // emitting it ; if it did, the tail op belongs to the producer
-        // instruction, not us, and `try_fuse_local_field` would corrupt
-        // it.
-        skipped_receiver_get :: ctx.hints.skip_first_get.contains(pos)
         emit_first_get(ctx, pos, ins.target, ins.span)
         // No such struct field at emit time: an upstream pass produced a field
         // access that is not a real load. Fail loud, like the FnRef panic above
@@ -1227,16 +1211,7 @@ emit_instr :: fn(ctx: FnEmitCfg, ins: Instruction, pos: i64) -> void {
             else panic("emit/bytecode/emit: no field `${ins.field}` on `${display_type(target_type)}` (local ${ins.target} `${target_local.name}`) in '${ctx.fn_.mangled}'")
 
         field_index :: i32(field_slot)
-        // Fuse `local.get N ; struct.get T F` -> `local.field N T F`
-        // when the just-emitted op is the receiver's slot read.
-        fused := false
-        if !skipped_receiver_get {
-            fused = try_fuse_local_field(ctx, type_index, field_index)
-        }
-        if !fused {
-            get :: StructGet { .type_id = type_index, .field_index = field_index }
-            push_emit(ctx, get, ins.span)
-        }
+        push_emit(ctx, StructGet { .type_id = type_index, .field_index = field_index }, ins.span)
         // Unboxing cast : the BcStruct field stores a boxed `ref`
         // (vader_box_t) ; downstream typed ops expect the unboxed
         // primitive. Skip when the static field type is itself a ref-
@@ -1445,17 +1420,8 @@ emit_instr :: fn(ctx: FnEmitCfg, ins: Instruction, pos: i64) -> void {
     }
     if ins is InstrCellGet {
         cell_type_idx :: intern_cell_type(ins.value_type, ctx.project)
-        // See InstrFieldGet for the rationale on the `skipped_receiver_get`
-        // gate guarding the local.field fuse.
-        skipped_receiver_get :: ctx.hints.skip_first_get.contains(pos)
         emit_first_get(ctx, pos, ins.cell, ins.span)
-        fused := false
-        if !skipped_receiver_get {
-            fused = try_fuse_local_field(ctx, cell_type_idx, 0)
-        }
-        if !fused {
-            push_emit(ctx, StructGet { .type_id = cell_type_idx, .field_index = 0 }, ins.span)
-        }
+        push_emit(ctx, StructGet { .type_id = cell_type_idx, .field_index = 0 }, ins.span)
         emit_result(ctx, pos, ins.dst, ins.span)
         return
     }
@@ -1779,18 +1745,6 @@ pushed_element_type :: fn(target: Type, value: Type) -> Type {
 array_element_val_type :: fn(t: Type) -> ValType {
     if t is ArrayType { return val_type_of_type(t.element) }
     return .Any
-}
-
-// Pop the trailing `local.get N` from the body and replace with a fused
-// `local.field N type_id field_index`. Returns true iff fusion fired.
-try_fuse_local_field :: fn(ctx: FnEmitCfg, type_id: i32, field_index: i32) -> bool {
-    n :: ctx.slot.body.len()
-    if n == 0 { return false }
-    last :: ctx.slot.body[n - 1]
-    if last !is LocalGet { return false }
-    slot :: last.slot
-    ctx.slot.body[n - 1] = LocalField { .slot = slot, .type_id = type_id, .field_index = field_index }
-    return true
 }
 
 emit_set :: fn(ctx: FnEmitCfg, local_id: LocalId, span: Span) -> void {

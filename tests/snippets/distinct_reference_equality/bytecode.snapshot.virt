@@ -32,10 +32,12 @@ export main 2
 fn 0 snippet$Rgb$std_core$Equals$equals (ref,ref) -> bool
   local $field_2 i32
   local $field_3 i32
-  local.field 0 2 0   ; arg 0 snippet$Rgb.r
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Rgb.r
   ref.cast 5   ; i32
   local.set 2   ; $field_2
-  local.field 1 2 0   ; arg 1 snippet$Rgb.r
+  local.get 1   ; arg 1
+  struct.get 2 0   ; snippet$Rgb.r
   ref.cast 5   ; i32
   local.set 3   ; $field_3
   local.get 2   ; $field_2
@@ -178,7 +180,8 @@ fn 2 snippet$main () -> i32
   array.new 4 2   ; i32[]
   call 7   ; std_core$$array$Display$to_string__i32
   call 14   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 3 concat_2 (string,string) -> string
@@ -387,7 +390,8 @@ fn 9 std_core$format_signed (i64) -> string
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit string.const 6   ; "0"
+    string.const 6   ; "0"
+    return
   end $L0
   local.get 0   ; arg 0
   i64.const 0
@@ -500,7 +504,8 @@ fn 10 std_core$content_equals__i32 (ref,ref) -> bool
   local.get 3   ; $len_3
   i64.ne
   if $L0 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L0
   i64.const 0
   local.set 2   ; $len_2
@@ -524,7 +529,8 @@ fn 10 std_core$content_equals__i32 (ref,ref) -> bool
       local.get 5   ; $idx_12
       i32.ne
       if $L3 void
-        return.lit bool.const false
+        bool.const false
+        return
       end $L3
       local.get 2   ; $len_2
       i64.const 1
@@ -533,7 +539,8 @@ fn 10 std_core$content_equals__i32 (ref,ref) -> bool
       br $L1
     end $L2
   end $L1
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 11 std_console$write (u8,string) -> void
@@ -599,7 +606,8 @@ fn 11 std_console$write (u8,string) -> void
 end
 
 fn 12 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 13 std_console$write_bytes (u8,ref,i64) -> i32

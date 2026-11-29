@@ -225,7 +225,8 @@ program_over_pool :: fn(entry: Bc.BcDataEntry, type_id: i32) -> Bc.BytecodeModul
     body: Bc.Op[]: [
         Bc.DataConst { .pool_index = 0, .type_id = type_id },
         Bc.Drop {},
-        Bc.ReturnLit { .value = Bc.I32Const { .value = 0 } },
+        Bc.I32Const { .value = 0 },
+        Bc.Return {},
     ]
     program :: program_over_arrays(body)
     program.types.push_all([Bc.BcScalar { .val = .String }, Bc.BcArray { .element = 6 }])

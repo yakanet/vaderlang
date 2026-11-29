@@ -33,7 +33,8 @@ impl 13 std_core$ByteAccess
 export main 1
 
 fn 0 snippet$show (ref) -> void
-  local.field 0 2 0   ; arg 0 snippet$Label.s
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Label.s
   ref.cast 10   ; string
   call 14   ; std_console$println__string
   return
@@ -70,7 +71,8 @@ fn 1 snippet$main () -> i32
   local.set 1   ; __buf_0
   i64.const 0
   local.set 2   ; __off_1
-  local.field 0 9 0   ; h snippet$Holder__i32.item
+  local.get 0   ; h
+  struct.get 9 0   ; snippet$Holder__i32.item
   ref.cast 3   ; i32
   i32.to_i64
   local.set 3   ; $cast_23
@@ -83,7 +85,8 @@ fn 1 snippet$main () -> i32
   local.get 2   ; __off_1
   call 8   ; std_core$finish_buffer
   call 14   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 snippet$Wrapper$std_core$Into$into__i32 (ref) -> ref
@@ -100,7 +103,8 @@ fn 2 snippet$Wrapper$std_core$Into$into__i32 (ref) -> ref
   string.const 1   ; "w:"
   call 9   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 4 0   ; arg 0 snippet$Wrapper__i32.v
+  local.get 0   ; arg 0
+  struct.get 4 0   ; snippet$Wrapper__i32.v
   ref.cast 3   ; i32
   i32.to_i64
   local.set 3   ; $cast_9
@@ -118,7 +122,8 @@ end
 
 fn 3 snippet$Wrapper$std_core$Into$into__string (ref) -> ref
   local $field_2 string
-  local.field 0 5 0   ; arg 0 snippet$Wrapper__string.v
+  local.get 0   ; arg 0
+  struct.get 5 0   ; snippet$Wrapper__string.v
   ref.cast 10   ; string
   local.set 1   ; $field_2
   string.const 1   ; "w:"
@@ -142,7 +147,8 @@ fn 4 snippet$Wrapper$std_core$Into$into__snippet_Mon$1 (ref) -> ref
   string.const 2   ; "mon:"
   call 9   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 6 0   ; arg 0 snippet$Wrapper__snippet_Mon.v
+  local.get 0   ; arg 0
+  struct.get 6 0   ; snippet$Wrapper__snippet_Mon.v
   struct.get 11 0   ; snippet$Mon.n
   ref.cast 3   ; i32
   i32.to_i64
@@ -173,7 +179,8 @@ fn 5 snippet$Wrapper$std_core$Into$into__i64 (ref) -> ref
   string.const 1   ; "w:"
   call 9   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 7 0   ; arg 0 snippet$Wrapper__i64.v
+  local.get 0   ; arg 0
+  struct.get 7 0   ; snippet$Wrapper__i64.v
   ref.cast 12   ; i64
   local.set 3   ; $field_8
   local.get 1   ; __buf_0
@@ -189,7 +196,8 @@ fn 5 snippet$Wrapper$std_core$Into$into__i64 (ref) -> ref
 end
 
 fn 6 snippet$Plain$std_core$Into$into__i32 (ref) -> ref
-  local.field 0 8 0   ; arg 0 snippet$Plain__i32.v
+  local.get 0   ; arg 0
+  struct.get 8 0   ; snippet$Plain__i32.v
   ref.cast 3   ; i32
   struct.new 9   ; snippet$Holder__i32
   return
@@ -423,7 +431,8 @@ fn 11 std_console$write (u8,string) -> void
 end
 
 fn 12 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 13 std_console$write_bytes (u8,ref,i64) -> i32

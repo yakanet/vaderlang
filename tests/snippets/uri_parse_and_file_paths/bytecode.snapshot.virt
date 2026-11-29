@@ -144,9 +144,11 @@ fn 0 snippet$main () -> i32
       call 2   ; concat_2
       call 14   ; std_console$println__string
     end $L4
-    return.lit i32.const 0
+    i32.const 0
+    return
   end $L3
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 concat_4 (string,string,string,string) -> string
@@ -901,7 +903,8 @@ fn 10 std_core$index_of__u8 (ref,u8) -> any
       br $L0
     end $L1
   end $L0
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 11 std_console$write (u8,string) -> void
@@ -967,7 +970,8 @@ fn 11 std_console$write (u8,string) -> void
 end
 
 fn 12 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 13 std_console$write_bytes (u8,ref,i64) -> i32
@@ -1066,14 +1070,18 @@ fn 15 std_uri$parse_uri (string) -> any
   string.byte_slice
   call 45   ; std_string$to_lower
   local.set 6   ; $call_20
-  local.field 5 13 1   ; __spread_1 std_uri$Uri.authority
+  local.get 5   ; __spread_1
+  struct.get 13 1   ; std_uri$Uri.authority
   local.set 3   ; __fallback_0
-  local.field 5 13 2   ; __spread_1 std_uri$Uri.path
+  local.get 5   ; __spread_1
+  struct.get 13 2   ; std_uri$Uri.path
   ref.cast 3   ; string
   local.set 7   ; $field_22
-  local.field 5 13 3   ; __spread_1 std_uri$Uri.query
+  local.get 5   ; __spread_1
+  struct.get 13 3   ; std_uri$Uri.query
   local.set 4   ; parts
-  local.field 5 13 4   ; __spread_1 std_uri$Uri.fragment
+  local.get 5   ; __spread_1
+  struct.get 13 4   ; std_uri$Uri.fragment
   local.set 8   ; $field_24
   local.get 6   ; $call_20
   local.get 3   ; __fallback_0
@@ -1085,7 +1093,8 @@ fn 15 std_uri$parse_uri (string) -> any
 end
 
 fn 16 std_uri$decoded_path (ref) -> string
-  local.field 0 13 2   ; arg 0 std_uri$Uri.path
+  local.get 0   ; arg 0
+  struct.get 13 2   ; std_uri$Uri.path
   ref.cast 3   ; string
   call 20   ; std_uri$percent_decode
   return
@@ -1133,7 +1142,8 @@ fn 18 std_uri$scheme_length (string) -> i64
         i64.const 0
         i64.eq
         if $L4 void
-          return.lit i64.const 0
+          i64.const 0
+          return
         end $L4
         local.get 3   ; b
         call 43   ; std_ascii$is_digit_byte
@@ -1154,7 +1164,8 @@ fn 18 std_uri$scheme_length (string) -> i64
               i32.eq
               if $L8 void
               else
-                return.lit i64.const 0
+                i64.const 0
+                return
               end $L8
             end $L7
           end $L6
@@ -1167,7 +1178,8 @@ fn 18 std_uri$scheme_length (string) -> i64
       br $L0
     end $L1
   end $L0
-  return.lit i64.const 0
+  i64.const 0
+  return
 end
 
 fn 19 std_uri$parse_parts (string,i64) -> any
@@ -1420,12 +1432,14 @@ fn 21 std_uri$file_path (ref,u8) -> any
   local authority any
   local host string
   local $call_65 i64
-  local.field 0 13 0   ; arg 0 std_uri$Uri.scheme
+  local.get 0   ; arg 0
+  struct.get 13 0   ; std_uri$Uri.scheme
   ref.cast 3   ; string
   string.const 14   ; "file"
   string.ne
   if $L0 void
-    local.field 0 13 0   ; arg 0 std_uri$Uri.scheme
+    local.get 0   ; arg 0
+    struct.get 13 0   ; std_uri$Uri.scheme
     ref.cast 3   ; string
     local.set 2   ; $field_6
     string.const 15   ; "not a file URI: the scheme is `"
@@ -1436,14 +1450,16 @@ fn 21 std_uri$file_path (ref,u8) -> any
     struct.new 14   ; std_uri$UriError
     return
   end $L0
-  local.field 0 13 3   ; arg 0 std_uri$Uri.query
+  local.get 0   ; arg 0
+  struct.get 13 3   ; std_uri$Uri.query
   type_check 0   ; null
   bool.not
   if $L1 void
     bool.const true
     local.set 3   ; or_res
   else
-    local.field 0 13 4   ; arg 0 std_uri$Uri.fragment
+    local.get 0   ; arg 0
+    struct.get 13 4   ; std_uri$Uri.fragment
     type_check 0   ; null
     bool.not
     local.set 3   ; or_res
@@ -1455,7 +1471,8 @@ fn 21 std_uri$file_path (ref,u8) -> any
     struct.new 14   ; std_uri$UriError
     return
   end $L2
-  local.field 0 13 2   ; arg 0 std_uri$Uri.path
+  local.get 0   ; arg 0
+  struct.get 13 2   ; std_uri$Uri.path
   ref.cast 3   ; string
   local.get 1   ; arg 1
   call 29   ; std_uri$escapes_a_separator
@@ -1468,7 +1485,8 @@ fn 21 std_uri$file_path (ref,u8) -> any
   local.get 0   ; arg 0
   call 16   ; std_uri$decoded_path
   local.set 2   ; $field_6
-  local.field 0 13 1   ; arg 0 std_uri$Uri.authority
+  local.get 0   ; arg 0
+  struct.get 13 1   ; std_uri$Uri.authority
   local.tee 4   ; authority
   type_check 0   ; null
   if $L4 void
@@ -1590,7 +1608,8 @@ fn 22 std_uri$is_letter (u8) -> bool
   end $L0
   local.get 1   ; and_res
   if $L1 void
-    return.lit bool.const true
+    bool.const true
+    return
   end $L1
   local.get 0   ; arg 0
   i32.const 65
@@ -1853,7 +1872,8 @@ fn 25 std_uri$is_path_byte (u8) -> bool
   end $L2
   local.get 1   ; or_res
   if $L3 void
-    return.lit bool.const true
+    bool.const true
+    return
   end $L3
   local.get 0   ; arg 0
   i32.const 47
@@ -1938,7 +1958,8 @@ fn 27 std_uri$is_query_byte (u8) -> bool
   local.get 0   ; arg 0
   call 25   ; std_uri$is_path_byte
   if $L0 void
-    return.lit bool.const true
+    bool.const true
+    return
   end $L0
   local.get 0   ; arg 0
   i32.const 63
@@ -1957,7 +1978,8 @@ fn 28 std_uri$escape_at (string,i64,i64) -> any
   local.get 2   ; arg 2
   i64.ge
   if $L0 void
-    return.lit null.const
+    null.const
+    return
   end $L0
   local.get 1   ; arg 1
   i64.const 1
@@ -1970,7 +1992,8 @@ fn 28 std_uri$escape_at (string,i64,i64) -> any
   local.tee 5   ; __fallback_0
   type_check 0   ; null
   if $L1 void
-    return.lit null.const
+    null.const
+    return
   end $L1
   local.get 5   ; __fallback_0
   ref.cast 4   ; u8
@@ -1986,7 +2009,8 @@ fn 28 std_uri$escape_at (string,i64,i64) -> any
   local.tee 5   ; __fallback_0
   type_check 0   ; null
   if $L2 void
-    return.lit null.const
+    null.const
+    return
   end $L2
   local.get 5   ; __fallback_0
   ref.cast 4   ; u8
@@ -2029,14 +2053,16 @@ fn 29 std_uri$escapes_a_separator (string,u8) -> bool
         retag 4   ; u8
         ref.eq
         if $L3 void
-          return.lit bool.const true
+          bool.const true
+          return
         end $L3
         local.get 4   ; value
         i32.const 0
         retag 4   ; u8
         ref.eq
         if $L4 void
-          return.lit bool.const true
+          bool.const true
+          return
         end $L4
         local.get 1   ; arg 1
         i32.const 0
@@ -2047,7 +2073,8 @@ fn 29 std_uri$escapes_a_separator (string,u8) -> bool
           retag 4   ; u8
           ref.eq
           if $L6 void
-            return.lit bool.const true
+            bool.const true
+            return
           end $L6
         end $L5
       end $L2
@@ -2058,7 +2085,8 @@ fn 29 std_uri$escapes_a_separator (string,u8) -> bool
       br $L0
     end $L1
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 30 std_uri$has_drive (string) -> bool
@@ -2086,7 +2114,8 @@ fn 30 std_uri$has_drive (string) -> bool
     i32.eq
     return
   end $L1
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 31 std_uri$byte_offset_of (string,u8,i64,i64) -> any
@@ -2115,7 +2144,8 @@ fn 31 std_uri$byte_offset_of (string,u8,i64,i64) -> any
       br $L0
     end $L1
   end $L0
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 32 std_uri$is_userinfo_byte (u8) -> bool
@@ -2132,7 +2162,8 @@ fn 32 std_uri$is_userinfo_byte (u8) -> bool
   end $L0
   local.get 1   ; or_res
   if $L1 void
-    return.lit bool.const true
+    bool.const true
+    return
   end $L1
   local.get 0   ; arg 0
   i32.const 58
@@ -2168,7 +2199,8 @@ fn 33 std_uri$last_byte_offset_of (string,u8,i64,i64) -> any
       br $L0
     end $L1
   end $L0
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 34 std_uri$is_host_byte (u8) -> bool
@@ -2205,7 +2237,8 @@ fn 34 std_uri$is_host_byte (u8) -> bool
   end $L2
   local.get 1   ; or_res
   if $L3 void
-    return.lit bool.const true
+    bool.const true
+    return
   end $L3
   local.get 0   ; arg 0
   i32.const 93
@@ -2226,7 +2259,8 @@ fn 35 std_uri$parse_port (string,i64,i64) -> any
   i64.const 1
   i64.le
   if $L0 void
-    return.lit null.const
+    null.const
+    return
   end $L0
   i64.const 0
   local.set 3   ; value
@@ -2426,7 +2460,8 @@ fn 37 std_uri$is_unreserved (u8) -> bool
   end $L3
   local.get 1   ; or_res
   if $L4 void
-    return.lit bool.const true
+    bool.const true
+    return
   end $L4
   local.get 0   ; arg 0
   i32.const 126
@@ -2540,9 +2575,11 @@ fn 38 std_uri$is_sub_delimiter (u8) -> bool
   end $L9
   local.get 1   ; or_res
   if $L10 void
-    return.lit bool.const true
+    bool.const true
+    return
   end $L10
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 39 std_uri$push_escape (ref,u8) -> void
@@ -2601,7 +2638,8 @@ fn 41 std_uri$Uri$std_core$Display$to_string (ref) -> string
   array.new 24 0   ; string[]
   struct.new 23   ; std_string__builder$StringBuilder
   local.set 1   ; sb
-  local.field 0 13 0   ; arg 0 std_uri$Uri.scheme
+  local.get 0   ; arg 0
+  struct.get 13 0   ; std_uri$Uri.scheme
   ref.cast 3   ; string
   local.set 2   ; $field_4
   local.get 1   ; sb
@@ -2610,7 +2648,8 @@ fn 41 std_uri$Uri$std_core$Display$to_string (ref) -> string
   local.get 1   ; sb
   string.const 30   ; ":"
   call 51   ; std_string__builder$append
-  local.field 0 13 1   ; arg 0 std_uri$Uri.authority
+  local.get 0   ; arg 0
+  struct.get 13 1   ; std_uri$Uri.authority
   local.tee 3   ; authority
   type_check 0   ; null
   if $L0 void
@@ -2626,13 +2665,15 @@ fn 41 std_uri$Uri$std_core$Display$to_string (ref) -> string
     local.get 2   ; $field_4
     call 51   ; std_string__builder$append
   end $L0
-  local.field 0 13 2   ; arg 0 std_uri$Uri.path
+  local.get 0   ; arg 0
+  struct.get 13 2   ; std_uri$Uri.path
   ref.cast 3   ; string
   local.set 2   ; $field_4
   local.get 1   ; sb
   local.get 2   ; $field_4
   call 51   ; std_string__builder$append
-  local.field 0 13 3   ; arg 0 std_uri$Uri.query
+  local.get 0   ; arg 0
+  struct.get 13 3   ; std_uri$Uri.query
   local.tee 3   ; authority
   type_check 0   ; null
   if $L1 void
@@ -2647,7 +2688,8 @@ fn 41 std_uri$Uri$std_core$Display$to_string (ref) -> string
     local.get 2   ; $field_4
     call 51   ; std_string__builder$append
   end $L1
-  local.field 0 13 4   ; arg 0 std_uri$Uri.fragment
+  local.get 0   ; arg 0
+  struct.get 13 4   ; std_uri$Uri.fragment
   local.tee 3   ; authority
   type_check 0   ; null
   if $L2 void
@@ -2679,7 +2721,8 @@ fn 42 std_uri$Authority$std_core$Display$to_string (ref) -> string
   array.new 24 0   ; string[]
   struct.new 23   ; std_string__builder$StringBuilder
   local.set 1   ; sb
-  local.field 0 17 0   ; arg 0 std_uri$Authority.userinfo
+  local.get 0   ; arg 0
+  struct.get 17 0   ; std_uri$Authority.userinfo
   local.tee 2   ; userinfo
   type_check 0   ; null
   if $L0 void
@@ -2694,13 +2737,15 @@ fn 42 std_uri$Authority$std_core$Display$to_string (ref) -> string
     string.const 32   ; "@"
     call 51   ; std_string__builder$append
   end $L0
-  local.field 0 17 1   ; arg 0 std_uri$Authority.host
+  local.get 0   ; arg 0
+  struct.get 17 1   ; std_uri$Authority.host
   ref.cast 3   ; string
   local.set 3   ; $cast_7
   local.get 1   ; sb
   local.get 3   ; $cast_7
   call 51   ; std_string__builder$append
-  local.field 0 17 2   ; arg 0 std_uri$Authority.port
+  local.get 0   ; arg 0
+  struct.get 17 2   ; std_uri$Authority.port
   local.tee 2   ; userinfo
   type_check 0   ; null
   if $L1 void
@@ -2748,7 +2793,8 @@ fn 43 std_ascii$is_digit_byte (u8) -> bool
     u32.le
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 44 std_ascii$hex_value (u8) -> any
@@ -2990,7 +3036,8 @@ fn 46 std_string$matches_at (string,i64,string) -> bool
   local.get 4   ; $call_5
   i64.gt
   if $L0 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L0
   local.get 0   ; arg 0
   string.byte_len
@@ -3001,7 +3048,8 @@ fn 46 std_string$matches_at (string,i64,string) -> bool
   local.get 4   ; $call_5
   i64.gt
   if $L1 void
-    return.lit bool.const false
+    bool.const false
+    return
   end $L1
   i64.const 0
   local.set 4   ; $call_5
@@ -3026,7 +3074,8 @@ fn 46 std_string$matches_at (string,i64,string) -> bool
       local.get 7   ; $call_16
       i32.ne
       if $L4 void
-        return.lit bool.const false
+        bool.const false
+        return
       end $L4
       local.get 4   ; $call_5
       i64.const 1
@@ -3035,7 +3084,8 @@ fn 46 std_string$matches_at (string,i64,string) -> bool
       br $L2
     end $L3
   end $L2
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 47 std_string$to_lower_cp (u32) -> u32
@@ -3138,7 +3188,8 @@ end
 fn 49 std_string__builder$append_char (ref,char) -> void
   local $field_2 ref
   local $call_4 string
-  local.field 0 23 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 23 0   ; std_string__builder$StringBuilder.parts
   local.set 2   ; $field_2
   local.get 1   ; arg 1
   call 5   ; std_core$utf8_encode
@@ -3159,19 +3210,22 @@ fn 50 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
   local __for_i_2 i64
   local p string
   local $call_27 i64
-  local.field 0 23 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 23 0   ; std_string__builder$StringBuilder.parts
   array.len
   local.tee 1   ; n
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit string.const 13   ; ""
+    string.const 13   ; ""
+    return
   end $L0
   local.get 1   ; n
   i64.const 1
   i64.eq
   if $L1 void
-    local.field 0 23 0   ; arg 0 std_string__builder$StringBuilder.parts
+    local.get 0   ; arg 0
+    struct.get 23 0   ; std_string__builder$StringBuilder.parts
     i32.const 0
     array.get 24   ; string[]
     ref.cast 3   ; string
@@ -3184,7 +3238,8 @@ fn 50 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; off
-  local.field 0 23 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 23 0   ; std_string__builder$StringBuilder.parts
   local.tee 4   ; __for_arr_0
   array.len
   local.set 5   ; __for_len_1
@@ -3225,7 +3280,8 @@ fn 50 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
 end
 
 fn 51 std_string__builder$append (ref,string) -> void
-  local.field 0 23 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 23 0   ; std_string__builder$StringBuilder.parts
   local.get 1   ; arg 1
   array.push 3   ; string
   return
@@ -3239,7 +3295,8 @@ fn 52 std_string__builder$byte_len (ref) -> i64
   local $call_12 i64
   i64.const 0
   local.set 1   ; total
-  local.field 0 23 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 23 0   ; std_string__builder$StringBuilder.parts
   local.tee 2   ; __for_arr_0
   array.len
   local.set 3   ; __for_len_1

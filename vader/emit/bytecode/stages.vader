@@ -88,7 +88,6 @@ bytecode_stages :: fn() -> BytecodeStage[] = [
     PeepholeStage {},
     ConstFoldStage {},
     DeadStoresStage {},
-    ReturnLitStage {},
     CoalesceStage {},
     StripSelfCopiesStage {},
 ]
@@ -190,7 +189,7 @@ planned_names :: fn(stages: BytecodeStage[]) -> string {
 test_bytecode_plan_keeps_the_rewrites_in_their_order :: fn() -> void {
     assert_eq(
         planned_names(bytecode_stages()),
-        "propagate, peephole, const_fold, dead_stores, return_lit, coalesce, strip_self_copies",
+        "propagate, peephole, const_fold, dead_stores, coalesce, strip_self_copies",
     )
 }
 
@@ -207,7 +206,7 @@ test_bytecode_plan_holds_whatever_the_registered_order :: fn() -> void {
     }
     assert_eq(
         planned_names(reversed),
-        "propagate, peephole, const_fold, dead_stores, coalesce, strip_self_copies, return_lit",
+        "propagate, peephole, const_fold, dead_stores, coalesce, strip_self_copies",
     )
 }
 

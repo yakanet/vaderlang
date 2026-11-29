@@ -389,7 +389,8 @@ fn 6 snippet$main () -> i32
   array.get 30   ; union[]
   call 4   ; snippet$cell_of
   call 87   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 7 snippet$Color$std_core$Display$to_string (u8) -> string
@@ -428,7 +429,8 @@ fn 8 snippet$Fruit$std_core$Display$to_string (u8) -> string
   i32.const 0
   i32.eq
   if $L0 void
-    return.lit string.const 13   ; "Apple"
+    string.const 13   ; "Apple"
+    return
   end $L0
   local.get 0   ; arg 0
   i32.const 1
@@ -437,11 +439,13 @@ fn 8 snippet$Fruit$std_core$Display$to_string (u8) -> string
   else
     unreachable "non-exhaustive match (T3013 should have caught this)"
   end $L1
-  return.lit string.const 14   ; "Pear"
+  string.const 14   ; "Pear"
+  return
 end
 
 fn 9 __lambda_snippet_0 (ref) -> string
-  local.field 0 13 0   ; arg 0 __lambda_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 13 0   ; __lambda_env_snippet_1.cap_0
   retag 3   ; snippet$Color
   call 2   ; snippet$render
   return
@@ -544,7 +548,8 @@ fn 14 snippet$Color$Equals$equals$guard (u8,any) -> bool
     call 12   ; snippet$Color$Equals$equals
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 15 snippet$Fruit$Equals$equals$guard (u8,any) -> bool
@@ -560,7 +565,8 @@ fn 15 snippet$Fruit$Equals$equals$guard (u8,any) -> bool
     call 13   ; snippet$Fruit$Equals$equals
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 16 std_core$finish_buffer (ref,i64) -> string
@@ -739,9 +745,11 @@ end
 fn 28 std_core$bool$Display$to_string (bool) -> string
   local.get 0   ; arg 0
   if $L0 void
-    return.lit string.const 15   ; "true"
+    string.const 15   ; "true"
+    return
   end $L0
-  return.lit string.const 16   ; "false"
+  string.const 16   ; "false"
+  return
 end
 
 fn 29 std_core$char$Display$to_string (char) -> string
@@ -757,7 +765,8 @@ fn 30 std_core$string$Display$to_string (string) -> string
 end
 
 fn 31 std_core$null$Display$to_string (null) -> string
-  return.lit string.const 17   ; "null"
+  string.const 17   ; "null"
+  return
 end
 
 fn 32 std_core$f32$Display$to_string (f32) -> string
@@ -783,7 +792,8 @@ fn 34 std_core$format_signed (i64) -> string
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit string.const 18   ; "0"
+    string.const 18   ; "0"
+    return
   end $L0
   local.get 0   ; arg 0
   i64.const 0
@@ -892,7 +902,8 @@ fn 35 std_core$format_unsigned (u64) -> string
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit string.const 18   ; "0"
+    string.const 18   ; "0"
+    return
   end $L0
   i64.const 0
   local.set 1   ; ndigits
@@ -1158,13 +1169,16 @@ fn 37 std_core$format_f32 (f32) -> string
     i64.const 0
     i64.ne
     if $L1 void
-      return.lit string.const 19   ; "nan"
+      string.const 19   ; "nan"
+      return
     end $L1
     local.get 2   ; sign
     if $L2 void
-      return.lit string.const 20   ; "-inf"
+      string.const 20   ; "-inf"
+      return
     end $L2
-    return.lit string.const 21   ; "inf"
+    string.const 21   ; "inf"
+    return
   end $L0
   local.get 4   ; biased
   i64.const 0
@@ -1176,9 +1190,11 @@ fn 37 std_core$format_f32 (f32) -> string
     if $L4 void
       local.get 2   ; sign
       if $L5 void
-        return.lit string.const 22   ; "-0.0"
+        string.const 22   ; "-0.0"
+        return
       end $L5
-      return.lit string.const 23   ; "0.0"
+      string.const 23   ; "0.0"
+      return
     end $L4
   end $L3
   local.get 3   ; significand
@@ -1223,13 +1239,16 @@ fn 38 std_core$format_f64 (f64) -> string
     i64.const 0
     i64.ne
     if $L1 void
-      return.lit string.const 19   ; "nan"
+      string.const 19   ; "nan"
+      return
     end $L1
     local.get 2   ; sign
     if $L2 void
-      return.lit string.const 20   ; "-inf"
+      string.const 20   ; "-inf"
+      return
     end $L2
-    return.lit string.const 21   ; "inf"
+    string.const 21   ; "inf"
+    return
   end $L0
   local.get 1   ; bits
   i64.const 0
@@ -1241,9 +1260,11 @@ fn 38 std_core$format_f64 (f64) -> string
     if $L4 void
       local.get 2   ; sign
       if $L5 void
-        return.lit string.const 22   ; "-0.0"
+        string.const 22   ; "-0.0"
+        return
       end $L5
-      return.lit string.const 23   ; "0.0"
+      string.const 23   ; "0.0"
+      return
     end $L4
   end $L3
   local.get 3   ; significand
@@ -2300,7 +2321,8 @@ fn 53 std_core$decimal_width (u64) -> i32
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit i32.const 1
+    i32.const 1
+    return
   end $L0
   i32.const 0
   local.set 1   ; width
@@ -2512,9 +2534,11 @@ end
 fn 60 std_core$b2u (bool) -> u64
   local.get 0   ; arg 0
   if $L0 void
-    return.lit i64.const 1
+    i64.const 1
+    return
   end $L0
-  return.lit i64.const 0
+  i64.const 0
+  return
 end
 
 fn 61 std_core$shifted (u64,u64) -> (u64,u64)
@@ -2593,7 +2617,8 @@ fn 63 std_core$i8$Equals$equals$guard (i8,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 64 std_core$i16$Equals$equals$guard (i16,any) -> bool
@@ -2609,7 +2634,8 @@ fn 64 std_core$i16$Equals$equals$guard (i16,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 65 std_core$i32$Equals$equals$guard (i32,any) -> bool
@@ -2625,7 +2651,8 @@ fn 65 std_core$i32$Equals$equals$guard (i32,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 66 std_core$i64$Equals$equals$guard (i64,any) -> bool
@@ -2641,7 +2668,8 @@ fn 66 std_core$i64$Equals$equals$guard (i64,any) -> bool
     i64.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 67 std_core$u8$Equals$equals$guard (u8,any) -> bool
@@ -2657,7 +2685,8 @@ fn 67 std_core$u8$Equals$equals$guard (u8,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 68 std_core$u16$Equals$equals$guard (u16,any) -> bool
@@ -2673,7 +2702,8 @@ fn 68 std_core$u16$Equals$equals$guard (u16,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 69 std_core$u32$Equals$equals$guard (u32,any) -> bool
@@ -2689,7 +2719,8 @@ fn 69 std_core$u32$Equals$equals$guard (u32,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 70 std_core$u64$Equals$equals$guard (u64,any) -> bool
@@ -2705,7 +2736,8 @@ fn 70 std_core$u64$Equals$equals$guard (u64,any) -> bool
     i64.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 71 std_core$f32$Equals$equals$guard (f32,any) -> bool
@@ -2721,7 +2753,8 @@ fn 71 std_core$f32$Equals$equals$guard (f32,any) -> bool
     f64.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 72 std_core$f64$Equals$equals$guard (f64,any) -> bool
@@ -2737,7 +2770,8 @@ fn 72 std_core$f64$Equals$equals$guard (f64,any) -> bool
     f64.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 73 std_core$bool$Equals$equals$guard (bool,any) -> bool
@@ -2753,7 +2787,8 @@ fn 73 std_core$bool$Equals$equals$guard (bool,any) -> bool
     bool.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 74 std_core$char$Equals$equals$guard (char,any) -> bool
@@ -2769,7 +2804,8 @@ fn 74 std_core$char$Equals$equals$guard (char,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 75 std_core$string$Equals$equals$guard (string,any) -> bool
@@ -2785,7 +2821,8 @@ fn 75 std_core$string$Equals$equals$guard (string,any) -> bool
     string.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 76 std_collections$Map$std_core$Index$at__string__snippet_Color___string (ref,string) -> any
@@ -2876,7 +2913,8 @@ fn 80 std_collections$rehash__string__snippet_Color___string (ref,i64) -> void
   local.set 2   ; if_res
   i64.const 0
   local.set 4   ; e
-  local.field 0 27 5   ; arg 0 std_collections$Map__string__snippet_Color___string.size
+  local.get 0   ; arg 0
+  struct.get 27 5   ; std_collections$Map__string__snippet_Color___string.size
   ref.cast 17   ; i64
   local.set 5   ; __for_hi_1
   loop $L3 void
@@ -2884,7 +2922,8 @@ fn 80 std_collections$rehash__string__snippet_Color___string (ref,i64) -> void
     local.get 5   ; __for_hi_1
     i64.lt
     if $L4 void
-      local.field 0 27 0   ; arg 0 std_collections$Map__string__snippet_Color___string.ekeys
+      local.get 0   ; arg 0
+      struct.get 27 0   ; std_collections$Map__string__snippet_Color___string.ekeys
       local.get 4   ; e
       array.get 29   ; string[]
       ref.cast 5   ; string
@@ -2956,7 +2995,8 @@ fn 81 std_collections$grow_index__string__snippet_Color___string (ref) -> void
   i64.const 16
   local.set 1   ; new_count
   loop $L0 void
-    local.field 0 27 5   ; arg 0 std_collections$Map__string__snippet_Color___string.size
+    local.get 0   ; arg 0
+    struct.get 27 5   ; std_collections$Map__string__snippet_Color___string.size
     ref.cast 17   ; i64
     i64.const 4
     i64.checked_mul
@@ -2995,7 +3035,8 @@ fn 82 std_collections$put__string__snippet_Color___string (ref,string,any) -> bo
   local.set 3   ; first_tomb
   i64.const -1
   local.set 4   ; empty
-  local.field 0 27 2   ; arg 0 std_collections$Map__string__snippet_Color___string.index
+  local.get 0   ; arg 0
+  struct.get 27 2   ; std_collections$Map__string__snippet_Color___string.index
   array.len
   i64.const 0
   i64.gt
@@ -3003,7 +3044,8 @@ fn 82 std_collections$put__string__snippet_Color___string (ref,string,any) -> bo
     local.get 1   ; arg 1
     string.hash
     local.set 5   ; perturb
-    local.field 0 27 3   ; arg 0 std_collections$Map__string__snippet_Color___string.mask
+    local.get 0   ; arg 0
+    struct.get 27 3   ; std_collections$Map__string__snippet_Color___string.mask
     ref.cast 17   ; i64
     local.set 6   ; $field_13
     local.get 5   ; perturb
@@ -3011,7 +3053,8 @@ fn 82 std_collections$put__string__snippet_Color___string (ref,string,any) -> bo
     call 78   ; std_collections$first_slot
     local.set 6   ; $field_13
     loop $L1 void
-      local.field 0 27 2   ; arg 0 std_collections$Map__string__snippet_Color___string.index
+      local.get 0   ; arg 0
+      struct.get 27 2   ; std_collections$Map__string__snippet_Color___string.index
       local.get 6   ; $field_13
       load_slot_i32
       local.tee 7   ; slot
@@ -3036,25 +3079,29 @@ fn 82 std_collections$put__string__snippet_Color___string (ref,string,any) -> bo
           i64.const 1
           i64.checked_sub
           local.set 8   ; ei
-          local.field 0 27 0   ; arg 0 std_collections$Map__string__snippet_Color___string.ekeys
+          local.get 0   ; arg 0
+          struct.get 27 0   ; std_collections$Map__string__snippet_Color___string.ekeys
           local.get 8   ; ei
           array.get 29   ; string[]
           ref.cast 5   ; string
           local.get 1   ; arg 1
           string.eq
           if $L5 void
-            local.field 0 27 1   ; arg 0 std_collections$Map__string__snippet_Color___string.evals
+            local.get 0   ; arg 0
+            struct.get 27 1   ; std_collections$Map__string__snippet_Color___string.evals
             local.get 8   ; ei
             local.get 2   ; arg 2
             array.set 30   ; union[]
-            return.lit bool.const false
+            bool.const false
+            return
           end $L5
         end $L3
         local.get 5   ; perturb
         i64.const 5
         u64.shr
         local.set 5   ; perturb
-        local.field 0 27 3   ; arg 0 std_collections$Map__string__snippet_Color___string.mask
+        local.get 0   ; arg 0
+        struct.get 27 3   ; std_collections$Map__string__snippet_Color___string.mask
         ref.cast 17   ; i64
         local.set 9   ; $field_36
         local.get 6   ; $field_13
@@ -3068,29 +3115,35 @@ fn 82 std_collections$put__string__snippet_Color___string (ref,string,any) -> bo
     local.get 6   ; $field_13
     local.set 4   ; empty
   end $L0
-  local.field 0 27 5   ; arg 0 std_collections$Map__string__snippet_Color___string.size
+  local.get 0   ; arg 0
+  struct.get 27 5   ; std_collections$Map__string__snippet_Color___string.size
   ref.cast 17   ; i64
   local.set 6   ; $field_13
-  local.field 0 27 0   ; arg 0 std_collections$Map__string__snippet_Color___string.ekeys
+  local.get 0   ; arg 0
+  struct.get 27 0   ; std_collections$Map__string__snippet_Color___string.ekeys
   array.len
   local.set 8   ; ei
   local.get 6   ; $field_13
   local.get 8   ; ei
   i64.lt
   if $L6 void
-    local.field 0 27 0   ; arg 0 std_collections$Map__string__snippet_Color___string.ekeys
+    local.get 0   ; arg 0
+    struct.get 27 0   ; std_collections$Map__string__snippet_Color___string.ekeys
     local.get 6   ; $field_13
     local.get 1   ; arg 1
     array.set 29   ; string[]
-    local.field 0 27 1   ; arg 0 std_collections$Map__string__snippet_Color___string.evals
+    local.get 0   ; arg 0
+    struct.get 27 1   ; std_collections$Map__string__snippet_Color___string.evals
     local.get 6   ; $field_13
     local.get 2   ; arg 2
     array.set 30   ; union[]
   else
-    local.field 0 27 0   ; arg 0 std_collections$Map__string__snippet_Color___string.ekeys
+    local.get 0   ; arg 0
+    struct.get 27 0   ; std_collections$Map__string__snippet_Color___string.ekeys
     local.get 1   ; arg 1
     array.push 5   ; string
-    local.field 0 27 1   ; arg 0 std_collections$Map__string__snippet_Color___string.evals
+    local.get 0   ; arg 0
+    struct.get 27 1   ; std_collections$Map__string__snippet_Color___string.evals
     local.get 2   ; arg 2
     array.push 11   ; union
   end $L6
@@ -3101,14 +3154,16 @@ fn 82 std_collections$put__string__snippet_Color___string (ref,string,any) -> bo
   local.get 0   ; arg 0
   local.get 8   ; ei
   struct.set 27 5   ; std_collections$Map__string__snippet_Color___string.size
-  local.field 0 27 6   ; arg 0 std_collections$Map__string__snippet_Color___string.tombs
+  local.get 0   ; arg 0
+  struct.get 27 6   ; std_collections$Map__string__snippet_Color___string.tombs
   ref.cast 17   ; i64
   local.set 8   ; ei
   local.get 6   ; $field_13
   local.get 8   ; ei
   i64.checked_add
   local.set 8   ; ei
-  local.field 0 27 4   ; arg 0 std_collections$Map__string__snippet_Color___string.grow_at
+  local.get 0   ; arg 0
+  struct.get 27 4   ; std_collections$Map__string__snippet_Color___string.grow_at
   ref.cast 17   ; i64
   local.set 9   ; $field_36
   local.get 8   ; ei
@@ -3117,13 +3172,15 @@ fn 82 std_collections$put__string__snippet_Color___string (ref,string,any) -> bo
   if $L7 void
     local.get 0   ; arg 0
     call 81   ; std_collections$grow_index__string__snippet_Color___string
-    return.lit bool.const true
+    bool.const true
+    return
   end $L7
   local.get 3   ; first_tomb
   i64.const 0
   i64.ge
   if $L8 void
-    local.field 0 27 6   ; arg 0 std_collections$Map__string__snippet_Color___string.tombs
+    local.get 0   ; arg 0
+    struct.get 27 6   ; std_collections$Map__string__snippet_Color___string.tombs
     ref.cast 17   ; i64
     i64.const 1
     i64.checked_sub
@@ -3131,7 +3188,8 @@ fn 82 std_collections$put__string__snippet_Color___string (ref,string,any) -> bo
     local.get 0   ; arg 0
     local.get 8   ; ei
     struct.set 27 6   ; std_collections$Map__string__snippet_Color___string.tombs
-    local.field 0 27 2   ; arg 0 std_collections$Map__string__snippet_Color___string.index
+    local.get 0   ; arg 0
+    struct.get 27 2   ; std_collections$Map__string__snippet_Color___string.index
     local.set 10   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -3143,7 +3201,8 @@ fn 82 std_collections$put__string__snippet_Color___string (ref,string,any) -> bo
     local.get 7   ; slot
     store_slot_i32
   else
-    local.field 0 27 2   ; arg 0 std_collections$Map__string__snippet_Color___string.index
+    local.get 0   ; arg 0
+    struct.get 27 2   ; std_collections$Map__string__snippet_Color___string.index
     local.set 10   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -3155,7 +3214,8 @@ fn 82 std_collections$put__string__snippet_Color___string (ref,string,any) -> bo
     local.get 7   ; slot
     store_slot_i32
   end $L8
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 83 std_collections$get__string__snippet_Color___string (ref,string) -> any
@@ -3164,17 +3224,20 @@ fn 83 std_collections$get__string__snippet_Color___string (ref,string) -> any
   local slot i32
   local ei i64
   local $field_31 i64
-  local.field 0 27 2   ; arg 0 std_collections$Map__string__snippet_Color___string.index
+  local.get 0   ; arg 0
+  struct.get 27 2   ; std_collections$Map__string__snippet_Color___string.index
   array.len
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit null.const
+    null.const
+    return
   end $L0
   local.get 1   ; arg 1
   string.hash
   local.set 2   ; perturb
-  local.field 0 27 3   ; arg 0 std_collections$Map__string__snippet_Color___string.mask
+  local.get 0   ; arg 0
+  struct.get 27 3   ; std_collections$Map__string__snippet_Color___string.mask
   ref.cast 17   ; i64
   local.set 3   ; $field_9
   local.get 2   ; perturb
@@ -3182,7 +3245,8 @@ fn 83 std_collections$get__string__snippet_Color___string (ref,string) -> any
   call 78   ; std_collections$first_slot
   local.set 3   ; $field_9
   loop $L1 void
-    local.field 0 27 2   ; arg 0 std_collections$Map__string__snippet_Color___string.index
+    local.get 0   ; arg 0
+    struct.get 27 2   ; std_collections$Map__string__snippet_Color___string.index
     local.get 3   ; $field_9
     load_slot_i32
     local.tee 4   ; slot
@@ -3199,14 +3263,16 @@ fn 83 std_collections$get__string__snippet_Color___string (ref,string) -> any
         i64.const 1
         i64.checked_sub
         local.set 5   ; ei
-        local.field 0 27 0   ; arg 0 std_collections$Map__string__snippet_Color___string.ekeys
+        local.get 0   ; arg 0
+        struct.get 27 0   ; std_collections$Map__string__snippet_Color___string.ekeys
         local.get 5   ; ei
         array.get 29   ; string[]
         ref.cast 5   ; string
         local.get 1   ; arg 1
         string.eq
         if $L4 void
-          local.field 0 27 1   ; arg 0 std_collections$Map__string__snippet_Color___string.evals
+          local.get 0   ; arg 0
+          struct.get 27 1   ; std_collections$Map__string__snippet_Color___string.evals
           local.get 5   ; ei
           array.get 30   ; union[]
           return
@@ -3216,7 +3282,8 @@ fn 83 std_collections$get__string__snippet_Color___string (ref,string) -> any
       i64.const 5
       u64.shr
       local.set 2   ; perturb
-      local.field 0 27 3   ; arg 0 std_collections$Map__string__snippet_Color___string.mask
+      local.get 0   ; arg 0
+      struct.get 27 3   ; std_collections$Map__string__snippet_Color___string.mask
       ref.cast 17   ; i64
       local.set 6   ; $field_31
       local.get 3   ; $field_9
@@ -3227,7 +3294,8 @@ fn 83 std_collections$get__string__snippet_Color___string (ref,string) -> any
       br $L1
     end $L2
   end $L1
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 84 std_console$write (u8,string) -> void
@@ -3293,7 +3361,8 @@ fn 84 std_console$write (u8,string) -> void
 end
 
 fn 85 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 86 std_console$write_bytes (u8,ref,i64) -> i32

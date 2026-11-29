@@ -47,7 +47,8 @@ fn 2 snippet$if_form (any) -> i32
   local.get 0   ; arg 0
   local.get 1   ; $fn_ref_1
   call 1   ; snippet$apply
-  return.lit i32.const 1
+  i32.const 1
+  return
 end
 
 fn 3 snippet$match_form (any) -> i32
@@ -57,7 +58,8 @@ fn 3 snippet$match_form (any) -> i32
   local.get 0   ; arg 0
   local.get 1   ; cb
   call 1   ; snippet$apply
-  return.lit i32.const 2
+  i32.const 2
+  return
 end
 
 fn 4 snippet$defer_form (any) -> i32
@@ -66,7 +68,8 @@ fn 4 snippet$defer_form (any) -> i32
   make_closure 8 14   ; __defer_snippet_2 fn
   defer.push
   defer.pop_exec 1
-  return.lit i32.const 3
+  i32.const 3
+  return
 end
 
 fn 5 snippet$main () -> i32
@@ -145,7 +148,8 @@ fn 5 snippet$main () -> i32
   local.get 1   ; __off_1
   call 10   ; std_core$finish_buffer
   call 16   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 6 __lambda_snippet_0 (any) -> void
@@ -267,7 +271,8 @@ fn 8 __defer_snippet_2 (ref) -> void
   local __buf_0 ref
   local __off_1 i64
   local $cast_14 i64
-  local.field 0 7 0   ; arg 0 __defer_env_snippet_3.cap_0
+  local.get 0   ; arg 0
+  struct.get 7 0   ; __defer_env_snippet_3.cap_0
   call 0   ; snippet$unwrap
   local.tee 1   ; df
   type_check 3   ; snippet$Leaf
@@ -530,7 +535,8 @@ fn 13 std_console$write (u8,string) -> void
 end
 
 fn 14 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 15 std_console$write_bytes (u8,ref,i64) -> i32

@@ -499,7 +499,8 @@ fn 1 snippet$main () -> i32
   local.get 0   ; $call_9
   call 3   ; concat_5
   call 23   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 concat_10 (string,string,string,string,string,string,string,string,string,string) -> string
@@ -1333,7 +1334,8 @@ fn 15 std_core$string$Index$at$1 (string,ref) -> string
   string.is_ascii
   if $L0 void
   else
-    local.field 1 10 0   ; arg 1 std_core$Range__i64.start
+    local.get 1   ; arg 1
+    struct.get 10 0   ; std_core$Range__i64.start
     ref.cast 4   ; i64
     local.set 2   ; $field_3
     local.get 0   ; arg 0
@@ -1355,10 +1357,12 @@ fn 15 std_core$string$Index$at$1 (string,ref) -> string
     string.byte_slice
     return
   end $L0
-  local.field 1 10 0   ; arg 1 std_core$Range__i64.start
+  local.get 1   ; arg 1
+  struct.get 10 0   ; std_core$Range__i64.start
   ref.cast 4   ; i64
   local.set 2   ; $field_3
-  local.field 1 10 0   ; arg 1 std_core$Range__i64.start
+  local.get 1   ; arg 1
+  struct.get 10 0   ; std_core$Range__i64.start
   ref.cast 4   ; i64
   local.set 3   ; $field_4
   local.get 1   ; arg 1
@@ -1667,10 +1671,12 @@ end
 fn 19 std_core$codepoint_count (ref) -> i64
   local end i64
   local $field_6 i64
-  local.field 0 10 1   ; arg 0 std_core$Range__i64.end
+  local.get 0   ; arg 0
+  struct.get 10 1   ; std_core$Range__i64.end
   ref.cast 4   ; i64
   local.set 1   ; end
-  local.field 0 10 2   ; arg 0 std_core$Range__i64.inclusive
+  local.get 0   ; arg 0
+  struct.get 10 2   ; std_core$Range__i64.inclusive
   ref.cast 6   ; bool
   if $L0 void
     local.get 1   ; end
@@ -1678,7 +1684,8 @@ fn 19 std_core$codepoint_count (ref) -> i64
     i64.checked_add
     local.set 1   ; end
   end $L0
-  local.field 0 10 0   ; arg 0 std_core$Range__i64.start
+  local.get 0   ; arg 0
+  struct.get 10 0   ; std_core$Range__i64.start
   ref.cast 4   ; i64
   local.set 2   ; $field_6
   local.get 1   ; end
@@ -1686,7 +1693,8 @@ fn 19 std_core$codepoint_count (ref) -> i64
   i64.lt
   if $L1 void
   else
-    local.field 0 10 0   ; arg 0 std_core$Range__i64.start
+    local.get 0   ; arg 0
+    struct.get 10 0   ; std_core$Range__i64.start
     ref.cast 4   ; i64
     local.set 2   ; $field_6
     local.get 1   ; end
@@ -1694,7 +1702,8 @@ fn 19 std_core$codepoint_count (ref) -> i64
     i64.checked_sub
     return
   end $L1
-  return.lit i64.const 0
+  i64.const 0
+  return
 end
 
 fn 20 std_console$write (u8,string) -> void
@@ -1760,7 +1769,8 @@ fn 20 std_console$write (u8,string) -> void
 end
 
 fn 21 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 22 std_console$write_bytes (u8,ref,i64) -> i32
@@ -1861,7 +1871,8 @@ fn 24 std_string$join (ref,string) -> string
 end
 
 fn 25 std_string__builder$append (ref,string) -> void
-  local.field 0 13 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 13 0   ; std_string__builder$StringBuilder.parts
   local.get 1   ; arg 1
   array.push 2   ; string
   return
@@ -1876,19 +1887,22 @@ fn 26 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
   local __for_i_2 i64
   local p string
   local $call_27 i64
-  local.field 0 13 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 13 0   ; std_string__builder$StringBuilder.parts
   array.len
   local.tee 1   ; n
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit string.const 29   ; ""
+    string.const 29   ; ""
+    return
   end $L0
   local.get 1   ; n
   i64.const 1
   i64.eq
   if $L1 void
-    local.field 0 13 0   ; arg 0 std_string__builder$StringBuilder.parts
+    local.get 0   ; arg 0
+    struct.get 13 0   ; std_string__builder$StringBuilder.parts
     i32.const 0
     array.get 12   ; string[]
     ref.cast 2   ; string
@@ -1901,7 +1915,8 @@ fn 26 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; off
-  local.field 0 13 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 13 0   ; std_string__builder$StringBuilder.parts
   local.tee 4   ; __for_arr_0
   array.len
   local.set 5   ; __for_len_1
@@ -1949,7 +1964,8 @@ fn 27 std_string__builder$byte_len (ref) -> i64
   local $call_12 i64
   i64.const 0
   local.set 1   ; total
-  local.field 0 13 0   ; arg 0 std_string__builder$StringBuilder.parts
+  local.get 0   ; arg 0
+  struct.get 13 0   ; std_string__builder$StringBuilder.parts
   local.tee 2   ; __for_arr_0
   array.len
   local.set 3   ; __for_len_1

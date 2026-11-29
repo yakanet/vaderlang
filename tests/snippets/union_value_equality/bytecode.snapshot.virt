@@ -67,10 +67,12 @@ export main 3
 fn 0 snippet$Point$std_core$Equals$equals (ref,ref) -> bool
   local $field_2 i32
   local $field_3 i32
-  local.field 0 2 0   ; arg 0 snippet$Point.x
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Point.x
   ref.cast 6   ; i32
   local.set 2   ; $field_2
-  local.field 1 2 0   ; arg 1 snippet$Point.x
+  local.get 1   ; arg 1
+  struct.get 2 0   ; snippet$Point.x
   ref.cast 6   ; i32
   local.set 3   ; $field_3
   local.get 2   ; $field_2
@@ -82,10 +84,12 @@ end
 fn 1 snippet$Label$std_core$Equals$equals (ref,ref) -> bool
   local $field_2 string
   local $field_3 string
-  local.field 0 4 0   ; arg 0 snippet$Label.text
+  local.get 0   ; arg 0
+  struct.get 4 0   ; snippet$Label.text
   ref.cast 11   ; string
   local.set 2   ; $field_2
-  local.field 1 4 0   ; arg 1 snippet$Label.text
+  local.get 1   ; arg 1
+  struct.get 4 0   ; snippet$Label.text
   ref.cast 11   ; string
   local.set 3   ; $field_3
   local.get 2   ; $field_2
@@ -97,10 +101,12 @@ end
 fn 2 snippet$Pair$std_core$Equals$equals (ref,ref) -> bool
   local $field_2 i32
   local $field_3 i32
-  local.field 0 5 0   ; arg 0 __Tuple_i32_i32_3103e027._0
+  local.get 0   ; arg 0
+  struct.get 5 0   ; __Tuple_i32_i32_3103e027._0
   ref.cast 6   ; i32
   local.set 2   ; $field_2
-  local.field 1 5 0   ; arg 1 __Tuple_i32_i32_3103e027._0
+  local.get 1   ; arg 1
+  struct.get 5 0   ; __Tuple_i32_i32_3103e027._0
   ref.cast 6   ; i32
   local.set 3   ; $field_3
   local.get 2   ; $field_2
@@ -1108,14 +1114,17 @@ fn 3 snippet$main () -> i32
   local.get 8   ; __off_1
   call 12   ; std_core$finish_buffer
   call 31   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 4 snippet$Box$std_core$Equals$equals__Any (ref,ref) -> bool
   local $field_2 any
-  local.field 0 7 0   ; arg 0 snippet$Box__Any.value
+  local.get 0   ; arg 0
+  struct.get 7 0   ; snippet$Box__Any.value
   local.set 2   ; $field_2
-  local.field 1 7 0   ; arg 1 snippet$Box__Any.value
+  local.get 1   ; arg 1
+  struct.get 7 0   ; snippet$Box__Any.value
   local.get 2   ; $field_2
   virtual.call 2 std_core$Equals.equals -> bool
   return
@@ -1134,23 +1143,28 @@ fn 5 snippet$same_opt__snippet_Point (any,any) -> bool
     virtual.call 2 std_core$Equals.equals -> bool
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 6 snippet$same_pair__snippet_Point (ref,ref) -> bool
   local $field_2 any
   local $field_6 i32
   local $field_7 i32
-  local.field 0 10 0   ; arg 0 __Tuple_Any_i32_ad92e87f._0
+  local.get 0   ; arg 0
+  struct.get 10 0   ; __Tuple_Any_i32_ad92e87f._0
   local.set 2   ; $field_2
-  local.field 1 10 0   ; arg 1 __Tuple_Any_i32_ad92e87f._0
+  local.get 1   ; arg 1
+  struct.get 10 0   ; __Tuple_Any_i32_ad92e87f._0
   local.get 2   ; $field_2
   virtual.call 2 std_core$Equals.equals -> bool
   if $L0 void
-    local.field 0 10 1   ; arg 0 __Tuple_Any_i32_ad92e87f._1
+    local.get 0   ; arg 0
+    struct.get 10 1   ; __Tuple_Any_i32_ad92e87f._1
     ref.cast 6   ; i32
     local.set 3   ; $field_6
-    local.field 1 10 1   ; arg 1 __Tuple_Any_i32_ad92e87f._1
+    local.get 1   ; arg 1
+    struct.get 10 1   ; __Tuple_Any_i32_ad92e87f._1
     ref.cast 6   ; i32
     local.set 4   ; $field_7
     local.get 3   ; $field_6
@@ -1158,7 +1172,8 @@ fn 6 snippet$same_pair__snippet_Point (ref,ref) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 7 concat_2 (string,string) -> string
@@ -1210,7 +1225,8 @@ fn 9 snippet$Point$std_core$Equals$equals$guard (ref,any) -> bool
     call 0   ; snippet$Point$std_core$Equals$equals
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 10 snippet$Label$std_core$Equals$equals$guard (ref,any) -> bool
@@ -1226,7 +1242,8 @@ fn 10 snippet$Label$std_core$Equals$equals$guard (ref,any) -> bool
     call 1   ; snippet$Label$std_core$Equals$equals
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 11 snippet$Color$Equals$equals$guard (u8,any) -> bool
@@ -1242,7 +1259,8 @@ fn 11 snippet$Color$Equals$equals$guard (u8,any) -> bool
     call 8   ; snippet$Color$Equals$equals
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 12 std_core$finish_buffer (ref,i64) -> string
@@ -1297,7 +1315,8 @@ fn 15 std_core$i8$Equals$equals$guard (i8,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 16 std_core$i16$Equals$equals$guard (i16,any) -> bool
@@ -1313,7 +1332,8 @@ fn 16 std_core$i16$Equals$equals$guard (i16,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 17 std_core$i32$Equals$equals$guard (i32,any) -> bool
@@ -1329,7 +1349,8 @@ fn 17 std_core$i32$Equals$equals$guard (i32,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 18 std_core$i64$Equals$equals$guard (i64,any) -> bool
@@ -1345,7 +1366,8 @@ fn 18 std_core$i64$Equals$equals$guard (i64,any) -> bool
     i64.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 19 std_core$u8$Equals$equals$guard (u8,any) -> bool
@@ -1361,7 +1383,8 @@ fn 19 std_core$u8$Equals$equals$guard (u8,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 20 std_core$u16$Equals$equals$guard (u16,any) -> bool
@@ -1377,7 +1400,8 @@ fn 20 std_core$u16$Equals$equals$guard (u16,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 21 std_core$u32$Equals$equals$guard (u32,any) -> bool
@@ -1393,7 +1417,8 @@ fn 21 std_core$u32$Equals$equals$guard (u32,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 22 std_core$u64$Equals$equals$guard (u64,any) -> bool
@@ -1409,7 +1434,8 @@ fn 22 std_core$u64$Equals$equals$guard (u64,any) -> bool
     i64.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 23 std_core$f32$Equals$equals$guard (f32,any) -> bool
@@ -1425,7 +1451,8 @@ fn 23 std_core$f32$Equals$equals$guard (f32,any) -> bool
     f64.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 24 std_core$f64$Equals$equals$guard (f64,any) -> bool
@@ -1441,7 +1468,8 @@ fn 24 std_core$f64$Equals$equals$guard (f64,any) -> bool
     f64.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 25 std_core$bool$Equals$equals$guard (bool,any) -> bool
@@ -1457,7 +1485,8 @@ fn 25 std_core$bool$Equals$equals$guard (bool,any) -> bool
     bool.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 26 std_core$char$Equals$equals$guard (char,any) -> bool
@@ -1473,7 +1502,8 @@ fn 26 std_core$char$Equals$equals$guard (char,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 27 std_core$string$Equals$equals$guard (string,any) -> bool
@@ -1489,7 +1519,8 @@ fn 27 std_core$string$Equals$equals$guard (string,any) -> bool
     string.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 28 std_console$write (u8,string) -> void
@@ -1555,7 +1586,8 @@ fn 28 std_console$write (u8,string) -> void
 end
 
 fn 29 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 30 std_console$write_bytes (u8,ref,i64) -> i32

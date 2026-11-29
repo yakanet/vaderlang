@@ -39,10 +39,12 @@ fn 0 snippet$describe (ref) -> string
   local $call_8 i64
   local $call_9 i64
   local __buf_2 ref
-  local.field 0 2 0   ; arg 0 snippet$IntFormat.sign
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$IntFormat.sign
   call 1   ; snippet$describe_sign
   local.set 1   ; __p_0
-  local.field 0 2 1   ; arg 0 snippet$IntFormat.separator
+  local.get 0   ; arg 0
+  struct.get 2 1   ; snippet$IntFormat.separator
   ref.cast 3   ; string
   local.set 2   ; __p_1
   local.get 1   ; __p_0
@@ -82,7 +84,8 @@ fn 0 snippet$describe (ref) -> string
   string.const 1   ; "] "
   call 5   ; std_core$write_string_at
   local.set 3   ; $call_8
-  local.field 0 2 2   ; arg 0 snippet$IntFormat.width
+  local.get 0   ; arg 0
+  struct.get 2 2   ; snippet$IntFormat.width
   ref.cast 5   ; i32
   i32.to_i64
   local.set 4   ; $call_9
@@ -96,7 +99,8 @@ fn 0 snippet$describe (ref) -> string
   string.const 2   ; " "
   call 5   ; std_core$write_string_at
   local.set 3   ; $call_8
-  local.field 0 2 3   ; arg 0 snippet$IntFormat.base
+  local.get 0   ; arg 0
+  struct.get 2 3   ; snippet$IntFormat.base
   ref.cast 5   ; i32
   i32.to_i64
   local.set 4   ; $call_9
@@ -116,7 +120,8 @@ fn 1 snippet$describe_sign (u8) -> string
   i32.const 0
   i32.eq
   if $L0 void
-    return.lit string.const 3   ; "negative"
+    string.const 3   ; "negative"
+    return
   end $L0
   local.get 0   ; arg 0
   i32.const 1
@@ -125,7 +130,8 @@ fn 1 snippet$describe_sign (u8) -> string
   else
     unreachable "non-exhaustive match (T3013 should have caught this)"
   end $L1
-  return.lit string.const 4   ; "always"
+  string.const 4   ; "always"
+  return
 end
 
 fn 2 snippet$main () -> i32
@@ -176,17 +182,20 @@ fn 2 snippet$main () -> i32
   local.get 0   ; $arr_13
   local.get 3   ; $call_23
   struct.new 6   ; snippet$Pair__i32
-  local.set 0   ; $arr_13
-  local.field 0 6 1   ; $arr_13 snippet$Pair__i32.items
+  local.tee 0   ; $arr_13
+  struct.get 6 1   ; snippet$Pair__i32.items
   i32.const 3
   array.push 5   ; i32
-  local.field 0 6 0   ; $arr_13 snippet$Pair__i32.first
+  local.get 0   ; $arr_13
+  struct.get 6 0   ; snippet$Pair__i32.first
   ref.cast 5   ; i32
   local.set 4   ; __p_0
-  local.field 0 6 1   ; $arr_13 snippet$Pair__i32.items
+  local.get 0   ; $arr_13
+  struct.get 6 1   ; snippet$Pair__i32.items
   array.len
   local.set 2   ; __off_1
-  local.field 0 6 2   ; $arr_13 snippet$Pair__i32.label
+  local.get 0   ; $arr_13
+  struct.get 6 2   ; snippet$Pair__i32.label
   ref.cast 3   ; string
   local.tee 3   ; $call_23
   string.byte_len
@@ -260,8 +269,8 @@ fn 2 snippet$main () -> i32
   local.get 3   ; $call_23
   i32.const 0
   struct.new 8   ; snippet$Chain__string
-  local.set 0   ; $arr_13
-  local.field 0 8 1   ; $arr_13 snippet$Chain__string.items
+  local.tee 0   ; $arr_13
+  struct.get 8 1   ; snippet$Chain__string.items
   local.set 1   ; __buf_0
   string.const 9   ; "z"
   array.new 9 1   ; string[]
@@ -269,13 +278,16 @@ fn 2 snippet$main () -> i32
   local.get 1   ; __buf_0
   local.get 7   ; __buf_5
   array.push 9   ; string[]
-  local.field 0 8 0   ; $arr_13 snippet$Chain__string.first
+  local.get 0   ; $arr_13
+  struct.get 8 0   ; snippet$Chain__string.first
   array.len
   local.set 2   ; __off_1
-  local.field 0 8 1   ; $arr_13 snippet$Chain__string.items
+  local.get 0   ; $arr_13
+  struct.get 8 1   ; snippet$Chain__string.items
   array.len
   local.set 5   ; $call_36
-  local.field 0 8 1   ; $arr_13 snippet$Chain__string.items
+  local.get 0   ; $arr_13
+  struct.get 8 1   ; snippet$Chain__string.items
   i32.const 0
   array.get 10   ; string[][]
   i32.const 0
@@ -321,7 +333,8 @@ fn 2 snippet$main () -> i32
   string.const 2   ; " "
   call 5   ; std_core$write_string_at
   local.set 6   ; $cast_42
-  local.field 0 8 3   ; $arr_13 snippet$Chain__string.depth
+  local.get 0   ; $arr_13
+  struct.get 8 3   ; snippet$Chain__string.depth
   ref.cast 5   ; i32
   i32.to_i64
   local.set 2   ; __off_1
@@ -341,7 +354,8 @@ fn 2 snippet$main () -> i32
   local.set 1   ; __buf_0
   i64.const 0
   local.set 2   ; __off_1
-  local.field 0 14 0   ; $arr_13 snippet_formats$Revealed.shown
+  local.get 0   ; $arr_13
+  struct.get 14 0   ; snippet_formats$Revealed.shown
   ref.cast 5   ; i32
   i32.to_i64
   local.set 5   ; $call_36
@@ -355,7 +369,8 @@ fn 2 snippet$main () -> i32
   string.const 2   ; " "
   call 5   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 14 2   ; $arr_13 snippet_formats$Revealed.extra
+  local.get 0   ; $arr_13
+  struct.get 14 2   ; snippet_formats$Revealed.extra
   ref.cast 5   ; i32
   i32.to_i64
   local.set 5   ; $call_36
@@ -382,7 +397,8 @@ fn 2 snippet$main () -> i32
   local.get 2   ; __off_1
   call 4   ; std_core$finish_buffer
   call 12   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 3 concat_2 (string,string) -> string
@@ -559,7 +575,8 @@ fn 7 snippet_formats$make_revealed () -> ref
 end
 
 fn 8 snippet_formats$hidden_of (ref) -> i32
-  local.field 0 14 1   ; arg 0 snippet_formats$Revealed.hidden
+  local.get 0   ; arg 0
+  struct.get 14 1   ; snippet_formats$Revealed.hidden
   ref.cast 5   ; i32
   return
 end
@@ -627,7 +644,8 @@ fn 9 std_console$write (u8,string) -> void
 end
 
 fn 10 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 11 std_console$write_bytes (u8,ref,i64) -> i32

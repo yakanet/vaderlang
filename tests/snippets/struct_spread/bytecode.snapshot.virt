@@ -35,11 +35,12 @@ fn 0 snippet$main () -> i32
   i32.const 3
   struct.new_stack 4   ; snippet$P
   local.tee 0   ; base
-  local.set 1   ; upd
-  local.field 1 4 0   ; upd snippet$P.a
+  local.tee 1   ; upd
+  struct.get 4 0   ; snippet$P.a
   ref.cast 2   ; i32
   local.set 2   ; $field_7
-  local.field 1 4 2   ; upd snippet$P.c
+  local.get 1   ; upd
+  struct.get 4 2   ; snippet$P.c
   ref.cast 2   ; i32
   local.set 3   ; $field_9
   local.get 2   ; $field_7
@@ -57,7 +58,8 @@ fn 0 snippet$main () -> i32
   string.const 0   ; "base: a="
   call 3   ; std_core$write_string_at
   local.set 5   ; __off_2
-  local.field 0 4 0   ; base snippet$P.a
+  local.get 0   ; base
+  struct.get 4 0   ; snippet$P.a
   ref.cast 2   ; i32
   i32.to_i64
   local.set 6   ; $cast_19
@@ -71,7 +73,8 @@ fn 0 snippet$main () -> i32
   string.const 1   ; " b="
   call 3   ; std_core$write_string_at
   local.set 5   ; __off_2
-  local.field 0 4 1   ; base snippet$P.b
+  local.get 0   ; base
+  struct.get 4 1   ; snippet$P.b
   ref.cast 2   ; i32
   i32.to_i64
   local.set 6   ; $cast_19
@@ -85,7 +88,8 @@ fn 0 snippet$main () -> i32
   string.const 2   ; " c="
   call 3   ; std_core$write_string_at
   local.set 5   ; __off_2
-  local.field 0 4 2   ; base snippet$P.c
+  local.get 0   ; base
+  struct.get 4 2   ; snippet$P.c
   ref.cast 2   ; i32
   i32.to_i64
   local.set 6   ; $cast_19
@@ -108,7 +112,8 @@ fn 0 snippet$main () -> i32
   string.const 3   ; "upd:  a="
   call 3   ; std_core$write_string_at
   local.set 5   ; __off_2
-  local.field 1 4 0   ; upd snippet$P.a
+  local.get 1   ; upd
+  struct.get 4 0   ; snippet$P.a
   ref.cast 2   ; i32
   i32.to_i64
   local.set 6   ; $cast_19
@@ -122,7 +127,8 @@ fn 0 snippet$main () -> i32
   string.const 1   ; " b="
   call 3   ; std_core$write_string_at
   local.set 5   ; __off_2
-  local.field 1 4 1   ; upd snippet$P.b
+  local.get 1   ; upd
+  struct.get 4 1   ; snippet$P.b
   ref.cast 2   ; i32
   i32.to_i64
   local.set 6   ; $cast_19
@@ -136,7 +142,8 @@ fn 0 snippet$main () -> i32
   string.const 2   ; " c="
   call 3   ; std_core$write_string_at
   local.set 5   ; __off_2
-  local.field 1 4 2   ; upd snippet$P.c
+  local.get 1   ; upd
+  struct.get 4 2   ; snippet$P.c
   ref.cast 2   ; i32
   i32.to_i64
   local.set 6   ; $cast_19
@@ -153,11 +160,12 @@ fn 0 snippet$main () -> i32
   i32.const 20
   i32.const 30
   struct.new_stack 4   ; snippet$P
-  local.set 1   ; upd
-  local.field 1 4 0   ; upd snippet$P.a
+  local.tee 1   ; upd
+  struct.get 4 0   ; snippet$P.a
   ref.cast 2   ; i32
   local.set 2   ; $field_7
-  local.field 1 4 2   ; upd snippet$P.c
+  local.get 1   ; upd
+  struct.get 4 2   ; snippet$P.c
   ref.cast 2   ; i32
   local.set 3   ; $field_9
   local.get 2   ; $field_7
@@ -175,7 +183,8 @@ fn 0 snippet$main () -> i32
   string.const 4   ; "merged: a="
   call 3   ; std_core$write_string_at
   local.set 5   ; __off_2
-  local.field 0 4 0   ; base snippet$P.a
+  local.get 0   ; base
+  struct.get 4 0   ; snippet$P.a
   ref.cast 2   ; i32
   i32.to_i64
   local.set 6   ; $cast_19
@@ -189,7 +198,8 @@ fn 0 snippet$main () -> i32
   string.const 1   ; " b="
   call 3   ; std_core$write_string_at
   local.set 5   ; __off_2
-  local.field 0 4 1   ; base snippet$P.b
+  local.get 0   ; base
+  struct.get 4 1   ; snippet$P.b
   ref.cast 2   ; i32
   i32.to_i64
   local.set 6   ; $cast_19
@@ -203,7 +213,8 @@ fn 0 snippet$main () -> i32
   string.const 2   ; " c="
   call 3   ; std_core$write_string_at
   local.set 5   ; __off_2
-  local.field 0 4 2   ; base snippet$P.c
+  local.get 0   ; base
+  struct.get 4 2   ; snippet$P.c
   ref.cast 2   ; i32
   i32.to_i64
   local.set 6   ; $cast_19
@@ -216,7 +227,8 @@ fn 0 snippet$main () -> i32
   local.get 5   ; __off_2
   call 2   ; std_core$finish_buffer
   call 8   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 concat_2 (string,string) -> string
@@ -447,7 +459,8 @@ fn 5 std_console$write (u8,string) -> void
 end
 
 fn 6 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 7 std_console$write_bytes (u8,ref,i64) -> i32

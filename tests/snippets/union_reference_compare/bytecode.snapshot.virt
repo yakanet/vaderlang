@@ -50,7 +50,8 @@ fn 0 snippet$pick (i32) -> any
   i32.eq
   if $L2 void
   else
-    return.lit null.const
+    null.const
+    return
   end $L2
   i32.const 1
   struct.new 5   ; snippet$Square
@@ -169,7 +170,8 @@ fn 1 snippet$main () -> i32
   local.get 2   ; __off_1
   call 3   ; std_core$finish_buffer
   call 9   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 concat_2 (string,string) -> string
@@ -303,7 +305,8 @@ fn 6 std_console$write (u8,string) -> void
 end
 
 fn 7 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 8 std_console$write_bytes (u8,ref,i64) -> i32

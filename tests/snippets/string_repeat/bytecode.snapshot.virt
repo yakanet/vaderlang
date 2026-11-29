@@ -68,7 +68,8 @@ fn 0 snippet$main () -> i32
   string.const 8   ; "|"
   call 2   ; concat_2
   call 8   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 concat_7 (string,string,string,string,string,string,string) -> string
@@ -210,7 +211,8 @@ fn 3 std_core$string$Mul$mul (string,i64) -> string
   end $L0
   local.get 2   ; or_res
   if $L1 void
-    return.lit string.const 5   ; ""
+    string.const 5   ; ""
+    return
   end $L1
   local.get 0   ; arg 0
   string.byte_len
@@ -331,7 +333,8 @@ fn 5 std_console$write (u8,string) -> void
 end
 
 fn 6 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 7 std_console$write_bytes (u8,ref,i64) -> i32

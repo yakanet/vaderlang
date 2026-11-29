@@ -106,7 +106,8 @@ fn 0 snippet$main () -> i32
   if $L6 void
     string.const 5   ; "float ok"
     call 27   ; std_console$println__string
-    return.lit i32.const 0
+    i32.const 0
+    return
   end $L6
   local.get 0   ; __scrut_0
   type_check 19   ; std_string$ParseError
@@ -116,7 +117,8 @@ fn 0 snippet$main () -> i32
   end $L7
   string.const 6   ; "float err"
   call 27   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 1 concat_2 (string,string) -> string
@@ -201,30 +203,35 @@ fn 3 std_core$parse_f64 (string) -> any
   local.tee 2   ; __fallback_0
   type_check 0   ; null
   if $L0 void
-    return.lit null.const
+    null.const
+    return
   end $L0
   local.get 2   ; __fallback_0
   ref.cast 7   ; std_core$DecimalParts
-  local.set 1   ; parts
-  local.field 1 7 3   ; parts std_core$DecimalParts.too_many_digits
+  local.tee 1   ; parts
+  struct.get 7 3   ; std_core$DecimalParts.too_many_digits
   ref.cast 9   ; bool
   if $L1 void
-    local.field 1 7 0   ; parts std_core$DecimalParts.w
+    local.get 1   ; parts
+    struct.get 7 0   ; std_core$DecimalParts.w
     ref.cast 8   ; u64
     local.set 3   ; $field_8
-    local.field 1 7 1   ; parts std_core$DecimalParts.q
+    local.get 1   ; parts
+    struct.get 7 1   ; std_core$DecimalParts.q
     ref.cast 2   ; i32
     local.set 4   ; $field_9
     local.get 3   ; $field_8
     local.get 4   ; $field_9
     call 5   ; std_core$eisel_lemire
     local.set 3   ; $field_8
-    local.field 1 7 0   ; parts std_core$DecimalParts.w
+    local.get 1   ; parts
+    struct.get 7 0   ; std_core$DecimalParts.w
     ref.cast 8   ; u64
     i64.const 1
     u64.checked_add
     local.set 5   ; $add_checked_14
-    local.field 1 7 1   ; parts std_core$DecimalParts.q
+    local.get 1   ; parts
+    struct.get 7 1   ; std_core$DecimalParts.q
     ref.cast 2   ; i32
     local.set 4   ; $field_9
     local.get 5   ; $add_checked_14
@@ -235,7 +242,8 @@ fn 3 std_core$parse_f64 (string) -> any
     local.get 5   ; $add_checked_14
     i64.ne
     if $L2 void
-      local.field 1 7 2   ; parts std_core$DecimalParts.negative
+      local.get 1   ; parts
+      struct.get 7 2   ; std_core$DecimalParts.negative
       ref.cast 9   ; bool
       local.set 6   ; $field_19
       local.get 0   ; arg 0
@@ -245,17 +253,20 @@ fn 3 std_core$parse_f64 (string) -> any
       return
     end $L2
   end $L1
-  local.field 1 7 0   ; parts std_core$DecimalParts.w
+  local.get 1   ; parts
+  struct.get 7 0   ; std_core$DecimalParts.w
   ref.cast 8   ; u64
   local.set 3   ; $field_8
-  local.field 1 7 1   ; parts std_core$DecimalParts.q
+  local.get 1   ; parts
+  struct.get 7 1   ; std_core$DecimalParts.q
   ref.cast 2   ; i32
   local.set 4   ; $field_9
   local.get 3   ; $field_8
   local.get 4   ; $field_9
   call 5   ; std_core$eisel_lemire
   local.set 3   ; $field_8
-  local.field 1 7 2   ; parts std_core$DecimalParts.negative
+  local.get 1   ; parts
+  struct.get 7 2   ; std_core$DecimalParts.negative
   ref.cast 9   ; bool
   if $L3 void
     i64.const 1
@@ -295,7 +306,8 @@ fn 4 std_core$scan_decimal (string) -> any
   i64.const 0
   i64.eq
   if $L0 void
-    return.lit null.const
+    null.const
+    return
   end $L0
   i64.const 0
   local.set 2   ; i
@@ -487,7 +499,8 @@ fn 4 std_core$scan_decimal (string) -> any
   local.get 8   ; saw_digit
   if $L19 void
   else
-    return.lit null.const
+    null.const
+    return
   end $L19
   local.get 2   ; i
   local.get 1   ; n
@@ -567,7 +580,8 @@ fn 4 std_core$scan_decimal (string) -> any
     local.get 1   ; n
     i64.ge
     if $L27 void
-      return.lit null.const
+      null.const
+      return
     end $L27
     local.get 0   ; arg 0
     local.get 2   ; i
@@ -631,7 +645,8 @@ fn 4 std_core$scan_decimal (string) -> any
         local.set 6   ; q
       end $L34
     else
-      return.lit null.const
+      null.const
+      return
     end $L28
   end $L22
   local.get 2   ; i
@@ -646,7 +661,8 @@ fn 4 std_core$scan_decimal (string) -> any
     struct.new 7   ; std_core$DecimalParts
     return
   end $L35
-  return.lit null.const
+  null.const
+  return
 end
 
 fn 5 std_core$eisel_lemire (u64,i32) -> u64
@@ -673,7 +689,8 @@ fn 5 std_core$eisel_lemire (u64,i32) -> u64
   end $L0
   local.get 2   ; or_res
   if $L1 void
-    return.lit i64.const 0
+    i64.const 0
+    return
   end $L1
   local.get 1   ; arg 1
   i32.const 308
@@ -748,7 +765,8 @@ fn 5 std_core$eisel_lemire (u64,i32) -> u64
     i32.const 64
     i32.ge
     if $L4 void
-      return.lit i64.const 0
+      i64.const 0
+      return
     end $L4
     local.get 5   ; lz
     i32.checked_neg
@@ -939,27 +957,31 @@ fn 6 std_core$parse_f64_slow (string,bool) -> f64
     i64.const 0
     local.set 3   ; sign
   end $L0
-  local.field 2 11 0   ; p std_core$SlowParts.d
+  local.get 2   ; p
+  struct.get 11 0   ; std_core$SlowParts.d
   call 11   ; std_core$is_zero
   if $L1 void
     local.get 3   ; sign
     bits_to_f64
     return
   end $L1
-  local.field 2 11 0   ; p std_core$SlowParts.d
+  local.get 2   ; p
+  struct.get 11 0   ; std_core$SlowParts.d
   local.set 4   ; m
   i32.const 0
   local.set 5   ; b_exp
   bool.const false
   local.set 6   ; sticky
-  local.field 2 11 1   ; p std_core$SlowParts.e
+  local.get 2   ; p
+  struct.get 11 1   ; std_core$SlowParts.e
   ref.cast 2   ; i32
   i32.const 0
   i32.ge
   if $L2 void
     i32.const 0
     local.set 7   ; _k
-    local.field 2 11 1   ; p std_core$SlowParts.e
+    local.get 2   ; p
+    struct.get 11 1   ; std_core$SlowParts.e
     ref.cast 2   ; i32
     local.set 8   ; __for_hi_0
     loop $L3 void
@@ -978,11 +1000,13 @@ fn 6 std_core$parse_f64_slow (string,bool) -> f64
         br $L3
       end $L4
     end $L3
-    local.field 2 11 1   ; p std_core$SlowParts.e
+    local.get 2   ; p
+    struct.get 11 1   ; std_core$SlowParts.e
     ref.cast 2   ; i32
     local.set 5   ; b_exp
   else
-    local.field 2 11 1   ; p std_core$SlowParts.e
+    local.get 2   ; p
+    struct.get 11 1   ; std_core$SlowParts.e
     ref.cast 2   ; i32
     i32.checked_neg
     local.tee 7   ; _k
@@ -991,7 +1015,8 @@ fn 6 std_core$parse_f64_slow (string,bool) -> f64
     i32.const 64
     i32.checked_add
     local.set 8   ; __for_hi_0
-    local.field 2 11 0   ; p std_core$SlowParts.d
+    local.get 2   ; p
+    struct.get 11 0   ; std_core$SlowParts.d
     local.get 8   ; __for_hi_0
     call 12   ; std_core$shl
     local.set 4   ; m
@@ -1005,10 +1030,11 @@ fn 6 std_core$parse_f64_slow (string,bool) -> f64
         local.get 4   ; m
         i32.const 5
         call 23   ; std_core$BigInt$Div$div
-        local.set 10   ; __tup_1
-        local.field 10 15 0   ; __tup_1 __Tuple_Array_u32_u32_6fc96a7e._0
+        local.tee 10   ; __tup_1
+        struct.get 15 0   ; __Tuple_Array_u32_u32_6fc96a7e._0
         local.set 4   ; m
-        local.field 10 15 1   ; __tup_1 __Tuple_Array_u32_u32_6fc96a7e._1
+        local.get 10   ; __tup_1
+        struct.get 15 1   ; __Tuple_Array_u32_u32_6fc96a7e._1
         ref.cast 13   ; u32
         i32.const 0
         i32.ne
@@ -1023,7 +1049,8 @@ fn 6 std_core$parse_f64_slow (string,bool) -> f64
         br $L5
       end $L6
     end $L5
-    local.field 2 11 1   ; p std_core$SlowParts.e
+    local.get 2   ; p
+    struct.get 11 1   ; std_core$SlowParts.e
     ref.cast 2   ; i32
     local.get 8   ; __for_hi_0
     i32.checked_sub
@@ -1151,7 +1178,8 @@ fn 7 std_core$pf_is_digit (u8) -> bool
     u32.le
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 8 std_core$pf_clz64 (u64) -> i32
@@ -1606,7 +1634,8 @@ fn 11 std_core$is_zero (ref) -> bool
       i32.const 0
       i32.ne
       if $L2 void
-        return.lit bool.const false
+        bool.const false
+        return
       end $L2
       local.get 3   ; __for_i_2
       i64.const 1
@@ -1615,7 +1644,8 @@ fn 11 std_core$is_zero (ref) -> bool
       br $L0
     end $L1
   end $L0
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 12 std_core$shl (ref,i32) -> ref
@@ -1785,7 +1815,8 @@ fn 13 std_core$bit_len (ref) -> i32
       br $L0
     end $L1
   end $L0
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 14 std_core$sd_round_at (ref,i32,bool) -> u64
@@ -1876,9 +1907,11 @@ end
 fn 15 std_core$b2u (bool) -> u64
   local.get 0   ; arg 0
   if $L0 void
-    return.lit i64.const 1
+    i64.const 1
+    return
   end $L0
-  return.lit i64.const 0
+  i64.const 0
+  return
 end
 
 fn 16 std_core$umul128 (u64,u64) -> (u64,u64)
@@ -2201,7 +2234,8 @@ fn 20 std_core$any_below (ref,i32) -> bool
       i32.const 0
       i32.ne
       if $L2 void
-        return.lit bool.const true
+        bool.const true
+        return
       end $L2
       local.get 4   ; i
       i64.const 1
@@ -2234,11 +2268,14 @@ fn 20 std_core$any_below (ref,i32) -> bool
     i64.const 0
     i64.ne
     if $L4 void
-      return.lit bool.const true
+      bool.const true
+      return
     end $L4
-    return.lit bool.const false
+    bool.const false
+    return
   end $L3
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 21 std_core$limb (ref,i64) -> u64
@@ -2268,7 +2305,8 @@ fn 21 std_core$limb (ref,i64) -> u64
     u32.to_i64
     return
   end $L1
-  return.lit i64.const 0
+  i64.const 0
+  return
 end
 
 fn 22 std_core$BigInt$Mul$mul (ref,u32) -> ref
@@ -2443,7 +2481,8 @@ fn 24 std_console$write (u8,string) -> void
 end
 
 fn 25 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 26 std_console$write_bytes (u8,ref,i64) -> i32

@@ -35,20 +35,19 @@ export OperandRef :: struct {
 }
 
 /// The operands `write_op` prints after `op`'s name, in order, each with what it
-/// points at: null for a word that names nothing (the inner op name of a
-/// `return.lit`).
+/// points at.
 ///
 /// @param op  the op whose operands to describe.
 /// @return    one entry per printed operand, up to the last index ; empty for an
 ///            op whose operands point at nothing.
-export operand_refs :: fn(op: Op) -> (OperandRef | null)[] {
-    refs: (OperandRef | null)[]: []
+export operand_refs :: fn(op: Op) -> OperandRef[] {
+    refs: OperandRef[]: []
     write_op_refs(StringBuilder {}, refs, op)
     return refs
 }
 
 // Print `mnemonic` then the number of each operand, noting what each names.
-printed :: fn(out: StringBuilder, refs: (OperandRef | null)[], mnemonic: string, operands: OperandRef[]) -> void {
+printed :: fn(out: StringBuilder, refs: OperandRef[], mnemonic: string, operands: OperandRef[]) -> void {
     out.append(mnemonic)
     for operand in operands {
         out.append(" ${operand.index}")
@@ -72,13 +71,10 @@ import "std/testing"
 test_operand_refs_of_a_field_read :: fn() -> void {
     refs :: operand_refs(StructGet { .type_id = 7, .field_index = 2 })
     assert_eq(refs.len(), 2)
-    first :: refs[0] else {
-        assert(false, "the type operand points at the type table")
-        return
-    }
+    first :: refs[0]
     assert(first.kind == .Type && first.index == 7, "`struct.get 7 2` names type 7")
     second :: refs[1]
-    assert(second != null && second.kind == .Field && second.index == 2, "then field 2 of it")
+    assert(second.kind == .Field && second.index == 2, "then field 2 of it")
 }
 
 @test

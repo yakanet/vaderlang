@@ -220,7 +220,8 @@ fn 2 snippet$main () -> i32
   local.get 1   ; open
   call 5   ; std_core$finish_buffer
   call 13   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 3 concat_7 (string,string,string,string,string,string,string) -> string
@@ -663,7 +664,8 @@ fn 10 std_console$write (u8,string) -> void
 end
 
 fn 11 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 12 std_console$write_bytes (u8,ref,i64) -> i32

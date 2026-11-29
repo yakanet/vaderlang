@@ -51,7 +51,8 @@ fn 0 snippet$main () -> i32
 end
 
 fn 1 snippet$Box$Source$pull__i32 (ref) -> i32
-  local.field 0 3 0   ; arg 0 snippet$Box__i32.v
+  local.get 0   ; arg 0
+  struct.get 3 0   ; snippet$Box__i32.v
   ref.cast 2   ; i32
   return
 end
@@ -275,7 +276,8 @@ fn 6 std_console$write (u8,string) -> void
 end
 
 fn 7 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 8 std_console$write_bytes (u8,ref,i64) -> i32

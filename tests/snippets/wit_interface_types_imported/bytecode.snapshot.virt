@@ -160,7 +160,8 @@ fn 1 snippet$main () -> i32
   local.set 3   ; __buf_0
   i64.const 0
   local.set 4   ; __off_1
-  local.field 0 18 0   ; at wasi_0clocks_system_3clock_10_23_20$Instant.seconds
+  local.get 0   ; at
+  struct.get 18 0   ; wasi_0clocks_system_3clock_10_23_20$Instant.seconds
   ref.cast 8   ; i64
   local.set 5   ; $field_26
   local.get 3   ; __buf_0
@@ -173,7 +174,8 @@ fn 1 snippet$main () -> i32
   string.const 4   ; "."
   call 5   ; std_core$write_string_at
   local.set 4   ; __off_1
-  local.field 0 18 1   ; at wasi_0clocks_system_3clock_10_23_20$Instant.nanoseconds
+  local.get 0   ; at
+  struct.get 18 1   ; wasi_0clocks_system_3clock_10_23_20$Instant.nanoseconds
   ref.cast 19   ; u32
   u32.to_i64
   local.set 6   ; $cast_31
@@ -197,7 +199,8 @@ fn 1 snippet$main () -> i32
   string.const 5   ; " "
   call 5   ; std_core$write_string_at
   local.set 4   ; __off_1
-  local.field 1 15 0   ; flags wasi_0filesystem_types_10_23_20$DescriptorFlags.read
+  local.get 1   ; flags
+  struct.get 15 0   ; wasi_0filesystem_types_10_23_20$DescriptorFlags.read
   ref.cast 10   ; bool
   local.set 7   ; $field_38
   local.get 3   ; __buf_0
@@ -210,7 +213,8 @@ fn 1 snippet$main () -> i32
   string.const 5   ; " "
   call 5   ; std_core$write_string_at
   local.set 4   ; __off_1
-  local.field 1 15 1   ; flags wasi_0filesystem_types_10_23_20$DescriptorFlags.write
+  local.get 1   ; flags
+  struct.get 15 1   ; wasi_0filesystem_types_10_23_20$DescriptorFlags.write
   ref.cast 10   ; bool
   local.set 7   ; $field_38
   local.get 3   ; __buf_0
@@ -222,7 +226,8 @@ fn 1 snippet$main () -> i32
   local.get 4   ; __off_1
   call 4   ; std_core$finish_buffer
   call 12   ; std_console$println__string
-  local.field 2 16 0   ; stat wasi_0filesystem_types_10_23_20$DescriptorStat.type
+  local.get 2   ; stat
+  struct.get 16 0   ; wasi_0filesystem_types_10_23_20$DescriptorStat.type
   call 0   ; snippet$describe
   local.tee 8   ; __p_2
   string.byte_len
@@ -244,7 +249,8 @@ fn 1 snippet$main () -> i32
   string.const 5   ; " "
   call 5   ; std_core$write_string_at
   local.set 4   ; __off_1
-  local.field 2 16 2   ; stat wasi_0filesystem_types_10_23_20$DescriptorStat.size
+  local.get 2   ; stat
+  struct.get 16 2   ; wasi_0filesystem_types_10_23_20$DescriptorStat.size
   ref.cast 9   ; u64
   local.set 6   ; $cast_31
   local.get 0   ; at
@@ -277,7 +283,8 @@ fn 1 snippet$main () -> i32
   retag 3   ; wasi_0filesystem_types_10_23_20$DescriptorTypeCase
   call 0   ; snippet$describe
   call 12   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 2 concat_2 (string,string) -> string
@@ -646,7 +653,8 @@ fn 9 std_console$write (u8,string) -> void
 end
 
 fn 10 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 11 std_console$write_bytes (u8,ref,i64) -> i32
@@ -996,5 +1004,6 @@ fn 13 wasi_0filesystem_types_10_23_20$ErrorCodeCase$std_core$Error$message (u8) 
 end
 
 fn 14 wasi_0filesystem_types_10_23_20$ErrorCodeOther$std_core$Error$message (ref) -> string
-  return.lit string.const 46   ; "other"
+  string.const 46   ; "other"
+  return
 end

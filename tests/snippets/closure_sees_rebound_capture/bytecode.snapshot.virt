@@ -45,7 +45,8 @@ fn 0 snippet$reads_later (i32) -> i32
   local.tee 1   ; n
   struct.new 4   ; __lambda_env_snippet_1
   local.set 2   ; read
-  local.field 1 19 0   ; n $Cell_i32_2af2b319.value
+  local.get 1   ; n
+  struct.get 19 0   ; $Cell_i32_2af2b319.value
   i32.const 10
   i32.checked_add
   local.set 3   ; $add_checked_7
@@ -121,7 +122,8 @@ fn 2 snippet$main () -> i32
   string.const 1   ; "count "
   call 11   ; std_core$write_string_at
   local.set 1   ; __off_1
-  local.field 3 19 0   ; count $Cell_i32_2af2b319.value
+  local.get 3   ; count
+  struct.get 19 0   ; $Cell_i32_2af2b319.value
   i32.to_i64
   local.set 2   ; $cast_9
   local.get 0   ; __buf_0
@@ -194,18 +196,21 @@ fn 2 snippet$main () -> i32
       br $L0
     end $L1
   end $L0
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 3 __lambda_snippet_0 (ref) -> i32
-  local.field 0 4 0   ; arg 0 __lambda_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 4 0   ; __lambda_env_snippet_1.cap_0
   struct.get 19 0   ; $Cell_i32_2af2b319.value
   return
 end
 
 fn 4 __lambda_snippet_2 (ref,i32) -> i32
   local $cell_get_3 i32
-  local.field 0 5 0   ; arg 0 __lambda_env_snippet_3.cap_0
+  local.get 0   ; arg 0
+  struct.get 5 0   ; __lambda_env_snippet_3.cap_0
   struct.get 19 0   ; $Cell_i32_2af2b319.value
   local.set 2   ; $cell_get_3
   local.get 1   ; arg 1
@@ -221,7 +226,8 @@ fn 5 snippet$$genstate_stepped$Iterator$next (ref) -> any
   local $field_33 ref
   local $closure_46 ref
   loop $L0 void
-    local.field 0 6 3   ; arg 0 snippet$$genstate_stepped.state
+    local.get 0   ; arg 0
+    struct.get 6 3   ; snippet$$genstate_stepped.state
     ref.cast 2   ; i32
     i32.const 0
     i32.eq
@@ -231,7 +237,8 @@ fn 5 snippet$$genstate_stepped$Iterator$next (ref) -> any
       struct.set 6 3   ; snippet$$genstate_stepped.state
       br $L0
     end $L1
-    local.field 0 6 3   ; arg 0 snippet$$genstate_stepped.state
+    local.get 0   ; arg 0
+    struct.get 6 3   ; snippet$$genstate_stepped.state
     ref.cast 2   ; i32
     i32.const 1
     i32.eq
@@ -240,12 +247,14 @@ fn 5 snippet$$genstate_stepped$Iterator$next (ref) -> any
       i32.const 0
       struct.set 6 3   ; snippet$$genstate_stepped.state
     else
-      local.field 0 6 3   ; arg 0 snippet$$genstate_stepped.state
+      local.get 0   ; arg 0
+      struct.get 6 3   ; snippet$$genstate_stepped.state
       ref.cast 2   ; i32
       i32.const 2
       i32.eq
       if $L3 void
-        local.field 0 6 2   ; arg 0 snippet$$genstate_stepped.s2
+        local.get 0   ; arg 0
+        struct.get 6 2   ; snippet$$genstate_stepped.s2
         ref.cast 2   ; i32
         i32.const 3
         i32.lt
@@ -259,14 +268,17 @@ fn 5 snippet$$genstate_stepped$Iterator$next (ref) -> any
           struct.set 6 3   ; snippet$$genstate_stepped.state
         end $L4
       else
-        local.field 0 6 3   ; arg 0 snippet$$genstate_stepped.state
+        local.get 0   ; arg 0
+        struct.get 6 3   ; snippet$$genstate_stepped.state
         ref.cast 2   ; i32
         i32.const 3
         i32.eq
         if $L5 void
-          local.field 0 6 0   ; arg 0 snippet$$genstate_stepped.s0
+          local.get 0   ; arg 0
+          struct.get 6 0   ; snippet$$genstate_stepped.s0
           local.set 1   ; $field_20
-          local.field 0 6 0   ; arg 0 snippet$$genstate_stepped.s0
+          local.get 0   ; arg 0
+          struct.get 6 0   ; snippet$$genstate_stepped.s0
           struct.get 19 0   ; $Cell_i32_2af2b319.value
           i32.const 100
           i32.checked_add
@@ -274,7 +286,8 @@ fn 5 snippet$$genstate_stepped$Iterator$next (ref) -> any
           local.get 1   ; $field_20
           local.get 2   ; $add_checked_24
           struct.set 19 0   ; $Cell_i32_2af2b319.value
-          local.field 0 6 2   ; arg 0 snippet$$genstate_stepped.s2
+          local.get 0   ; arg 0
+          struct.get 6 2   ; snippet$$genstate_stepped.s2
           ref.cast 2   ; i32
           i32.const 1
           i32.add
@@ -286,7 +299,8 @@ fn 5 snippet$$genstate_stepped$Iterator$next (ref) -> any
           i32.const 2
           struct.set 6 3   ; snippet$$genstate_stepped.state
         else
-          local.field 0 6 3   ; arg 0 snippet$$genstate_stepped.state
+          local.get 0   ; arg 0
+          struct.get 6 3   ; snippet$$genstate_stepped.state
           ref.cast 2   ; i32
           i32.const 4
           i32.eq
@@ -294,9 +308,11 @@ fn 5 snippet$$genstate_stepped$Iterator$next (ref) -> any
             local.get 0   ; arg 0
             i32.const 3
             struct.set 6 3   ; snippet$$genstate_stepped.state
-            local.field 0 6 1   ; arg 0 snippet$$genstate_stepped.s1
+            local.get 0   ; arg 0
+            struct.get 6 1   ; snippet$$genstate_stepped.s1
             local.set 4   ; $field_33
-            local.field 0 6 2   ; arg 0 snippet$$genstate_stepped.s2
+            local.get 0   ; arg 0
+            struct.get 6 2   ; snippet$$genstate_stepped.s2
             ref.cast 2   ; i32
             retag 2   ; i32
             local.get 4   ; $field_33
@@ -304,7 +320,8 @@ fn 5 snippet$$genstate_stepped$Iterator$next (ref) -> any
             retag 2   ; i32
             return
           end $L6
-          local.field 0 6 3   ; arg 0 snippet$$genstate_stepped.state
+          local.get 0   ; arg 0
+          struct.get 6 3   ; snippet$$genstate_stepped.state
           ref.cast 2   ; i32
           i32.const 5
           i32.eq
@@ -316,7 +333,8 @@ fn 5 snippet$$genstate_stepped$Iterator$next (ref) -> any
             i32.const 2
             struct.set 6 3   ; snippet$$genstate_stepped.state
           else
-            local.field 0 6 3   ; arg 0 snippet$$genstate_stepped.state
+            local.get 0   ; arg 0
+            struct.get 6 3   ; snippet$$genstate_stepped.state
             ref.cast 2   ; i32
             i32.const 6
             i32.eq
@@ -327,7 +345,8 @@ fn 5 snippet$$genstate_stepped$Iterator$next (ref) -> any
               array.get 21 safe   ; std_core$Stop[]
               return
             end $L8
-            local.field 0 6 0   ; arg 0 snippet$$genstate_stepped.s0
+            local.get 0   ; arg 0
+            struct.get 6 0   ; snippet$$genstate_stepped.s0
             struct.new 5   ; __lambda_env_snippet_3
             make_closure 4 13   ; __lambda_snippet_2 fn
             local.set 5   ; $closure_46
@@ -348,9 +367,11 @@ end
 fn 6 __lambda_snippet_4 (ref) -> void
   local $field_1 any
   local $add_checked_5 i32
-  local.field 0 9 0   ; arg 0 __lambda_env_snippet_5.cap_0
+  local.get 0   ; arg 0
+  struct.get 9 0   ; __lambda_env_snippet_5.cap_0
   local.set 1   ; $field_1
-  local.field 0 9 0   ; arg 0 __lambda_env_snippet_5.cap_0
+  local.get 0   ; arg 0
+  struct.get 9 0   ; __lambda_env_snippet_5.cap_0
   struct.get 19 0   ; $Cell_i32_2af2b319.value
   i32.const 1
   i32.checked_add
@@ -362,7 +383,8 @@ fn 6 __lambda_snippet_4 (ref) -> void
 end
 
 fn 7 __lambda_snippet_7 (ref) -> i32
-  local.field 0 10 0   ; arg 0 __lambda_env_snippet_8.cap_0
+  local.get 0   ; arg 0
+  struct.get 10 0   ; __lambda_env_snippet_8.cap_0
   struct.get 19 0   ; $Cell_i32_2af2b319.value
   return
 end
@@ -376,7 +398,8 @@ fn 8 __lambda_snippet_6 (i32) -> i32
   local.tee 1   ; n
   struct.new 10   ; __lambda_env_snippet_8
   local.set 2   ; read
-  local.field 1 19 0   ; n $Cell_i32_2af2b319.value
+  local.get 1   ; n
+  struct.get 19 0   ; $Cell_i32_2af2b319.value
   i32.const 2
   i32.checked_mul
   local.set 3   ; $mul_checked_7
@@ -616,7 +639,8 @@ fn 13 std_console$write (u8,string) -> void
 end
 
 fn 14 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 15 std_console$write_bytes (u8,ref,i64) -> i32

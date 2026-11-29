@@ -117,7 +117,8 @@ fn 0 snippet$show_byte (any) -> string
     call 11   ; std_core$finish_buffer
     return
   end $L0
-  return.lit string.const 1   ; "text"
+  string.const 1   ; "text"
+  return
 end
 
 fn 1 snippet$show_word (any) -> string
@@ -151,7 +152,8 @@ fn 1 snippet$show_word (any) -> string
     call 11   ; std_core$finish_buffer
     return
   end $L0
-  return.lit string.const 1   ; "text"
+  string.const 1   ; "text"
+  return
 end
 
 fn 2 snippet$show_cell (any) -> string
@@ -186,7 +188,8 @@ fn 2 snippet$show_cell (any) -> string
     call 11   ; std_core$finish_buffer
     return
   end $L0
-  return.lit string.const 1   ; "text"
+  string.const 1   ; "text"
+  return
 end
 
 fn 3 snippet$nine () -> any
@@ -251,15 +254,16 @@ fn 6 snippet$main (ref) -> i32
   i32.const 8
   retag 4   ; u8
   struct.new 15   ; snippet$Holder
-  local.set 1   ; h
-  local.field 1 15 0   ; h snippet$Holder.b
+  local.tee 1   ; h
+  struct.get 15 0   ; snippet$Holder.b
   call 0   ; snippet$show_byte
   call 48   ; std_console$println__string
   local.get 1   ; h
   i32.const 10
   retag 4   ; u8
   struct.set 15 0   ; snippet$Holder.b
-  local.field 1 15 0   ; h snippet$Holder.b
+  local.get 1   ; h
+  struct.get 15 0   ; snippet$Holder.b
   call 0   ; snippet$show_byte
   call 48   ; std_console$println__string
   string.const 5   ; "s"
@@ -365,7 +369,8 @@ fn 6 snippet$main (ref) -> i32
   local.tee 2   ; local
   struct.new 12   ; __lambda_env_snippet_1
   call 7   ; __lambda_snippet_0
-  local.field 2 32 0   ; local $Cell_Union_string_u8__d0f53381.value
+  local.get 2   ; local
+  struct.get 32 0   ; $Cell_Union_string_u8__d0f53381.value
   call 0   ; snippet$show_byte
   call 48   ; std_console$println__string
   i32.const 1
@@ -418,11 +423,13 @@ fn 6 snippet$main (ref) -> i32
       br $L1
     end $L2
   end $L1
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 7 __lambda_snippet_0 (ref) -> void
-  local.field 0 12 0   ; arg 0 __lambda_env_snippet_1.cap_0
+  local.get 0   ; arg 0
+  struct.get 12 0   ; __lambda_env_snippet_1.cap_0
   i32.const 15
   retag 4   ; u8
   struct.set 32 0   ; $Cell_Union_string_u8__d0f53381.value
@@ -478,7 +485,8 @@ fn 10 snippet$Color$Equals$equals$guard (u8,any) -> bool
     call 9   ; snippet$Color$Equals$equals
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 11 std_core$finish_buffer (ref,i64) -> string
@@ -769,7 +777,8 @@ fn 25 std_core$i8$Equals$equals$guard (i8,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 26 std_core$i16$Equals$equals$guard (i16,any) -> bool
@@ -785,7 +794,8 @@ fn 26 std_core$i16$Equals$equals$guard (i16,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 27 std_core$i32$Equals$equals$guard (i32,any) -> bool
@@ -801,7 +811,8 @@ fn 27 std_core$i32$Equals$equals$guard (i32,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 28 std_core$i64$Equals$equals$guard (i64,any) -> bool
@@ -817,7 +828,8 @@ fn 28 std_core$i64$Equals$equals$guard (i64,any) -> bool
     i64.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 29 std_core$u8$Equals$equals$guard (u8,any) -> bool
@@ -833,7 +845,8 @@ fn 29 std_core$u8$Equals$equals$guard (u8,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 30 std_core$u16$Equals$equals$guard (u16,any) -> bool
@@ -849,7 +862,8 @@ fn 30 std_core$u16$Equals$equals$guard (u16,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 31 std_core$u32$Equals$equals$guard (u32,any) -> bool
@@ -865,7 +879,8 @@ fn 31 std_core$u32$Equals$equals$guard (u32,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 32 std_core$u64$Equals$equals$guard (u64,any) -> bool
@@ -881,7 +896,8 @@ fn 32 std_core$u64$Equals$equals$guard (u64,any) -> bool
     i64.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 33 std_core$f32$Equals$equals$guard (f32,any) -> bool
@@ -897,7 +913,8 @@ fn 33 std_core$f32$Equals$equals$guard (f32,any) -> bool
     f64.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 34 std_core$f64$Equals$equals$guard (f64,any) -> bool
@@ -913,7 +930,8 @@ fn 34 std_core$f64$Equals$equals$guard (f64,any) -> bool
     f64.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 35 std_core$bool$Equals$equals$guard (bool,any) -> bool
@@ -929,7 +947,8 @@ fn 35 std_core$bool$Equals$equals$guard (bool,any) -> bool
     bool.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 36 std_core$char$Equals$equals$guard (char,any) -> bool
@@ -945,7 +964,8 @@ fn 36 std_core$char$Equals$equals$guard (char,any) -> bool
     i32.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 37 std_core$string$Equals$equals$guard (string,any) -> bool
@@ -961,7 +981,8 @@ fn 37 std_core$string$Equals$equals$guard (string,any) -> bool
     string.eq
     return
   end $L0
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 38 std_collections$first_slot (u64,i64) -> i64
@@ -1036,7 +1057,8 @@ fn 40 std_collections$rehash__string___u8__bool (ref,i64) -> void
   local.set 2   ; if_res
   i64.const 0
   local.set 4   ; e
-  local.field 0 27 5   ; arg 0 std_collections$Map__string___u8__bool.size
+  local.get 0   ; arg 0
+  struct.get 27 5   ; std_collections$Map__string___u8__bool.size
   ref.cast 18   ; i64
   local.set 5   ; __for_hi_1
   loop $L3 void
@@ -1044,7 +1066,8 @@ fn 40 std_collections$rehash__string___u8__bool (ref,i64) -> void
     local.get 5   ; __for_hi_1
     i64.lt
     if $L4 void
-      local.field 0 27 0   ; arg 0 std_collections$Map__string___u8__bool.ekeys
+      local.get 0   ; arg 0
+      struct.get 27 0   ; std_collections$Map__string___u8__bool.ekeys
       local.get 4   ; e
       array.get 29   ; union[]
       virtual.call 1 std_core$Hash.hash -> u64
@@ -1115,7 +1138,8 @@ fn 41 std_collections$grow_index__string___u8__bool (ref) -> void
   i64.const 16
   local.set 1   ; new_count
   loop $L0 void
-    local.field 0 27 5   ; arg 0 std_collections$Map__string___u8__bool.size
+    local.get 0   ; arg 0
+    struct.get 27 5   ; std_collections$Map__string___u8__bool.size
     ref.cast 18   ; i64
     i64.const 4
     i64.checked_mul
@@ -1155,7 +1179,8 @@ fn 42 std_collections$put__string___u8__bool (ref,any,bool) -> bool
   local.set 3   ; first_tomb
   i64.const -1
   local.set 4   ; empty
-  local.field 0 27 2   ; arg 0 std_collections$Map__string___u8__bool.index
+  local.get 0   ; arg 0
+  struct.get 27 2   ; std_collections$Map__string___u8__bool.index
   array.len
   i64.const 0
   i64.gt
@@ -1163,7 +1188,8 @@ fn 42 std_collections$put__string___u8__bool (ref,any,bool) -> bool
     local.get 1   ; arg 1
     virtual.call 1 std_core$Hash.hash -> u64
     local.set 5   ; perturb
-    local.field 0 27 3   ; arg 0 std_collections$Map__string___u8__bool.mask
+    local.get 0   ; arg 0
+    struct.get 27 3   ; std_collections$Map__string___u8__bool.mask
     ref.cast 18   ; i64
     local.set 6   ; $field_13
     local.get 5   ; perturb
@@ -1171,7 +1197,8 @@ fn 42 std_collections$put__string___u8__bool (ref,any,bool) -> bool
     call 38   ; std_collections$first_slot
     local.set 6   ; $field_13
     loop $L1 void
-      local.field 0 27 2   ; arg 0 std_collections$Map__string___u8__bool.index
+      local.get 0   ; arg 0
+      struct.get 27 2   ; std_collections$Map__string___u8__bool.index
       local.get 6   ; $field_13
       load_slot_i32
       local.tee 7   ; slot
@@ -1196,7 +1223,8 @@ fn 42 std_collections$put__string___u8__bool (ref,any,bool) -> bool
           i64.const 1
           i64.checked_sub
           local.set 8   ; ei
-          local.field 0 27 0   ; arg 0 std_collections$Map__string___u8__bool.ekeys
+          local.get 0   ; arg 0
+          struct.get 27 0   ; std_collections$Map__string___u8__bool.ekeys
           local.get 8   ; ei
           array.get 29   ; union[]
           local.set 9   ; $idx_30
@@ -1204,18 +1232,21 @@ fn 42 std_collections$put__string___u8__bool (ref,any,bool) -> bool
           local.get 9   ; $idx_30
           virtual.call 2 std_core$Equals.equals -> bool
           if $L5 void
-            local.field 0 27 1   ; arg 0 std_collections$Map__string___u8__bool.evals
+            local.get 0   ; arg 0
+            struct.get 27 1   ; std_collections$Map__string___u8__bool.evals
             local.get 8   ; ei
             local.get 2   ; arg 2
             array.set 30   ; bool[]
-            return.lit bool.const false
+            bool.const false
+            return
           end $L5
         end $L3
         local.get 5   ; perturb
         i64.const 5
         u64.shr
         local.set 5   ; perturb
-        local.field 0 27 3   ; arg 0 std_collections$Map__string___u8__bool.mask
+        local.get 0   ; arg 0
+        struct.get 27 3   ; std_collections$Map__string___u8__bool.mask
         ref.cast 18   ; i64
         local.set 10   ; $field_36
         local.get 6   ; $field_13
@@ -1229,29 +1260,35 @@ fn 42 std_collections$put__string___u8__bool (ref,any,bool) -> bool
     local.get 6   ; $field_13
     local.set 4   ; empty
   end $L0
-  local.field 0 27 5   ; arg 0 std_collections$Map__string___u8__bool.size
+  local.get 0   ; arg 0
+  struct.get 27 5   ; std_collections$Map__string___u8__bool.size
   ref.cast 18   ; i64
   local.set 6   ; $field_13
-  local.field 0 27 0   ; arg 0 std_collections$Map__string___u8__bool.ekeys
+  local.get 0   ; arg 0
+  struct.get 27 0   ; std_collections$Map__string___u8__bool.ekeys
   array.len
   local.set 8   ; ei
   local.get 6   ; $field_13
   local.get 8   ; ei
   i64.lt
   if $L6 void
-    local.field 0 27 0   ; arg 0 std_collections$Map__string___u8__bool.ekeys
+    local.get 0   ; arg 0
+    struct.get 27 0   ; std_collections$Map__string___u8__bool.ekeys
     local.get 6   ; $field_13
     local.get 1   ; arg 1
     array.set 29   ; union[]
-    local.field 0 27 1   ; arg 0 std_collections$Map__string___u8__bool.evals
+    local.get 0   ; arg 0
+    struct.get 27 1   ; std_collections$Map__string___u8__bool.evals
     local.get 6   ; $field_13
     local.get 2   ; arg 2
     array.set 30   ; bool[]
   else
-    local.field 0 27 0   ; arg 0 std_collections$Map__string___u8__bool.ekeys
+    local.get 0   ; arg 0
+    struct.get 27 0   ; std_collections$Map__string___u8__bool.ekeys
     local.get 1   ; arg 1
     array.push 2   ; union
-    local.field 0 27 1   ; arg 0 std_collections$Map__string___u8__bool.evals
+    local.get 0   ; arg 0
+    struct.get 27 1   ; std_collections$Map__string___u8__bool.evals
     local.get 2   ; arg 2
     array.push 13   ; bool
   end $L6
@@ -1262,14 +1299,16 @@ fn 42 std_collections$put__string___u8__bool (ref,any,bool) -> bool
   local.get 0   ; arg 0
   local.get 8   ; ei
   struct.set 27 5   ; std_collections$Map__string___u8__bool.size
-  local.field 0 27 6   ; arg 0 std_collections$Map__string___u8__bool.tombs
+  local.get 0   ; arg 0
+  struct.get 27 6   ; std_collections$Map__string___u8__bool.tombs
   ref.cast 18   ; i64
   local.set 8   ; ei
   local.get 6   ; $field_13
   local.get 8   ; ei
   i64.checked_add
   local.set 8   ; ei
-  local.field 0 27 4   ; arg 0 std_collections$Map__string___u8__bool.grow_at
+  local.get 0   ; arg 0
+  struct.get 27 4   ; std_collections$Map__string___u8__bool.grow_at
   ref.cast 18   ; i64
   local.set 10   ; $field_36
   local.get 8   ; ei
@@ -1278,13 +1317,15 @@ fn 42 std_collections$put__string___u8__bool (ref,any,bool) -> bool
   if $L7 void
     local.get 0   ; arg 0
     call 41   ; std_collections$grow_index__string___u8__bool
-    return.lit bool.const true
+    bool.const true
+    return
   end $L7
   local.get 3   ; first_tomb
   i64.const 0
   i64.ge
   if $L8 void
-    local.field 0 27 6   ; arg 0 std_collections$Map__string___u8__bool.tombs
+    local.get 0   ; arg 0
+    struct.get 27 6   ; std_collections$Map__string___u8__bool.tombs
     ref.cast 18   ; i64
     i64.const 1
     i64.checked_sub
@@ -1292,7 +1333,8 @@ fn 42 std_collections$put__string___u8__bool (ref,any,bool) -> bool
     local.get 0   ; arg 0
     local.get 8   ; ei
     struct.set 27 6   ; std_collections$Map__string___u8__bool.tombs
-    local.field 0 27 2   ; arg 0 std_collections$Map__string___u8__bool.index
+    local.get 0   ; arg 0
+    struct.get 27 2   ; std_collections$Map__string___u8__bool.index
     local.set 11   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -1304,7 +1346,8 @@ fn 42 std_collections$put__string___u8__bool (ref,any,bool) -> bool
     local.get 7   ; slot
     store_slot_i32
   else
-    local.field 0 27 2   ; arg 0 std_collections$Map__string___u8__bool.index
+    local.get 0   ; arg 0
+    struct.get 27 2   ; std_collections$Map__string___u8__bool.index
     local.set 11   ; $field_58
     local.get 6   ; $field_13
     i64.const 1
@@ -1316,11 +1359,13 @@ fn 42 std_collections$put__string___u8__bool (ref,any,bool) -> bool
     local.get 7   ; slot
     store_slot_i32
   end $L8
-  return.lit bool.const true
+  bool.const true
+  return
 end
 
 fn 43 std_collections$add__string___u8 (ref,any) -> bool
-  local.field 0 28 0   ; arg 0 std_collections$Set__string___u8.inner
+  local.get 0   ; arg 0
+  struct.get 28 0   ; std_collections$Set__string___u8.inner
   local.get 1   ; arg 1
   bool.const true
   call 42   ; std_collections$put__string___u8__bool
@@ -1328,7 +1373,8 @@ fn 43 std_collections$add__string___u8 (ref,any) -> bool
 end
 
 fn 44 std_collections$len__string___u8 (ref) -> i64
-  local.field 0 28 0   ; arg 0 std_collections$Set__string___u8.inner
+  local.get 0   ; arg 0
+  struct.get 28 0   ; std_collections$Set__string___u8.inner
   struct.get 27 5   ; std_collections$Map__string___u8__bool.size
   ref.cast 18   ; i64
   return
@@ -1397,7 +1443,8 @@ fn 45 std_console$write (u8,string) -> void
 end
 
 fn 46 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 47 std_console$write_bytes (u8,ref,i64) -> i32
@@ -1482,5 +1529,6 @@ fn 49 snippet_bytes$describe (any) -> string
     call 11   ; std_core$finish_buffer
     return
   end $L0
-  return.lit string.const 10   ; "alias text"
+  string.const 10   ; "alias text"
+  return
 end

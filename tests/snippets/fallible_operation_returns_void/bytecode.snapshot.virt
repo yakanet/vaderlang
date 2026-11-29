@@ -76,7 +76,8 @@ fn 2 snippet$store_if (bool) -> any
   local.get 0   ; arg 0
   if $L0 void
   else
-    return.lit null.const
+    null.const
+    return
   end $L0
   bool.const false
   call 0   ; snippet$store
@@ -158,7 +159,8 @@ fn 5 snippet$main () -> i32
   void.const
   call 6   ; snippet$present__void
   call 14   ; std_console$println__bool
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 6 snippet$present__void (any) -> bool
@@ -299,7 +301,8 @@ fn 11 std_console$write (u8,string) -> void
 end
 
 fn 12 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 13 std_console$write_bytes (u8,ref,i64) -> i32

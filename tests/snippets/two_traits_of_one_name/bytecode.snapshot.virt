@@ -39,7 +39,8 @@ fn 0 snippet$Point$snippet_tr__a$Describe$describe (ref) -> string
   string.const 0   ; "a "
   call 7   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 2 0   ; arg 0 snippet$Point.x
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Point.x
   ref.cast 5   ; i32
   i32.to_i64
   local.set 3   ; $cast_9
@@ -70,7 +71,8 @@ fn 2 snippet$main () -> i32
   local.get 0   ; p
   call 4   ; snippet$show_b
   call 12   ; std_console$println__string
-  return.lit i32.const 0
+  i32.const 0
+  return
 end
 
 fn 3 snippet$Point$snippet_tr__b$Describe$describe (ref) -> string
@@ -87,7 +89,8 @@ fn 3 snippet$Point$snippet_tr__b$Describe$describe (ref) -> string
   string.const 1   ; "b "
   call 7   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.field 0 2 0   ; arg 0 snippet$Point.x
+  local.get 0   ; arg 0
+  struct.get 2 0   ; snippet$Point.x
   ref.cast 5   ; i32
   i32.to_i64
   local.set 3   ; $cast_9
@@ -336,7 +339,8 @@ fn 9 std_console$write (u8,string) -> void
 end
 
 fn 10 std_console$write_text (u8,string) -> bool
-  return.lit bool.const false
+  bool.const false
+  return
 end
 
 fn 11 std_console$write_bytes (u8,ref,i64) -> i32
