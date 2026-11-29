@@ -503,6 +503,39 @@ export is_scalar_at :: fn(types: BcType[], type_index: i32, class: ValType) -> b
     return t is BcScalar && t.val == class
 }
 
+/// The variant held as `val` beside `null` in the two-variant union at
+/// `type_index`: the tag a value of it is boxed under. A distinct over the class
+/// (`Handle :: CPointer`) is a variant of its own, a `BcNominal` held as its
+/// representation.
+///
+/// @param types       the module's type table.
+/// @param type_index  the slot, `-1` when absent.
+/// @param val         the class of the variant beside `null`.
+/// @return            the variant's index ; null when the slot is not such a union.
+export nullable_variant :: fn(types: BcType[], type_index: i32, val: ValType) -> i32 | null {
+    if type_index < 0 || i64(type_index) >= types.len() {
+        return null
+    }
+    u :: types[type_index]
+    if u !is BcUnion || u.variants.len() != 2 {
+        return null
+    }
+    has_null := false
+    found: i32 | null = null
+    for vi in u.variants {
+        if vi < 0 || i64(vi) >= types.len() {
+            continue
+        }
+        v :: types[vi]
+        if v is BcScalar && v.val == .Null {
+            has_null = true
+        } else if v is BcScalar | BcNominal && v.val == val {
+            found = vi
+        }
+    }
+    return if has_null { found } else { null }
+}
+
 /// The struct whose layout a field access on the union `union_index` reads : its
 /// first variant, which the typecheck makes agree with every other up to the field.
 ///

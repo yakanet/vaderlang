@@ -333,14 +333,18 @@ foreign_call_of :: fn(state: VmState, index: i32, at_pc: i32) -> ForeignCall | T
         }
     }
     result :: bc.bc_single_result(info.signature)
-    string_opt :: ffi_result_is_opt(types, result_type, .String)
+    // C says "absent" with NULL, and only the declared type says whether a zero
+    // word means that. The native shim reads it itself ; the VM calls the symbol
+    // directly, so it reads it here. Only for `string | null` and `CPointer | null`:
+    // for `i32 | null`, a 0 is a value.
+    string_opt :: bc.nullable_variant(types, result_type, .String) != null
     call :: ForeignCall {
         .callee = i64(callee),
         .through_adapter = adapter != 0,
         .result = result,
         .result_mirror = result_mirror,
         .result_class = u8(ffi_result_class(result, string_opt)),
-        .null_on_zero = string_opt || ffi_result_is_opt(types, result_type, .Pointer),
+        .null_on_zero = string_opt || bc.nullable_variant(types, result_type, .Pointer) != null,
     }
     state.foreign_calls[index] = call
     return call
@@ -686,49 +690,6 @@ ffi_result_class :: fn(result: bc.ValType, string_opt: bool) -> i32 {
         return FFI_STR
     }
     return FFI_WORD
-}
-
-/// Whether the result slot is `want | null`, a two-variant union whose other
-/// half is exactly `want`.
-///
-/// C says "absent" by returning NULL, and only the DECLARED type says whether a
-/// zero word means that. The native path never has to ask: its shim reads the
-/// sentinel (`r == NULL ? vader_box_null() : ...`). The VM calls the symbol
-/// through `dlsym`, so it owns that reading: without it a failed `fopen` came
-/// back as a pointer valued 0, `f == null` was false, and the next `fread`
-/// dereferenced it.
-///
-/// Only `string` and `pointer` are asked for: for `i32 | null` a returned 0 is
-/// a legitimate value, and collapsing it to `null` would corrupt the result.
-///
-/// @param types        the module type table.
-/// @param result_type  the result slot's BcType index.
-/// @param want         the non-`null` variant to match.
-/// @return             whether the slot is exactly `want | null`.
-ffi_result_is_opt :: fn(types: bc.BcType[], result_type: i32, want: bc.ValType) -> bool {
-    if result_type < 0 || i64(result_type) >= types.len() {
-        return false
-    }
-    u :: types[result_type]
-    if u !is bc.BcUnion {
-        return false
-    }
-    if u.variants.len() != 2 {
-        return false
-    }
-    has_null := false
-    has_want := false
-    for vi in u.variants {
-        if vi < 0 || i64(vi) >= types.len() {
-            continue
-        }
-        v :: types[vi]
-        if v is bc.BcScalar {
-            if v.val == .Null { has_null = true }
-            if v.val == want            { has_want = true }
-        }
-    }
-    return has_null && has_want
 }
 
 /// One array lent to a foreign call, and where its bytes sit in the flat buffer:

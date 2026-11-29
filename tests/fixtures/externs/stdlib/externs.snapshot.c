@@ -172,12 +172,12 @@ bool vader_input_pipe(void* read_end, void* write_end);  // system_windows$creat
 bool vader_overlapped_pipe(void* read_end, void* write_end);  // system_windows$create_watched_pipe
 void* vader_ptr_at(const void* base, int64_t i);  // system_windows$ptr_at
 int32_t vader_resolve(const char* host, void* out, int64_t capacity);  // system_windows$winsock_resolve
-vader_box_t vader_socket_event(int64_t socket);  // system_windows$follow_socket
+void* vader_socket_event(int64_t socket);  // system_windows$follow_socket
 void vader_socket_forget(int64_t socket);  // system_windows$forget_socket
 bool vader_stdin_await_reader(int32_t timeout_ms);  // system_windows$await_stdin_reader
 
 /* WS2_32 (system/windows), library ws2_32: <winsock2.h> */
-int32_t WSAEnumNetworkEvents(uint64_t socket, vader_box_t event, void* happened);  // system_windows$wsa_enum_network_events
+int32_t WSAEnumNetworkEvents(uint64_t socket, void* event, void* happened);  // system_windows$wsa_enum_network_events
 int32_t WSAEventSelect(uint64_t socket, void* event, int32_t events);  // system_windows$wsa_event_select
 int32_t WSAStartup(uint16_t version, void* data);  // system_windows$wsa_startup
 uint64_t accept(uint64_t socket, void* address, void* length);  // system_windows$winsock_accept

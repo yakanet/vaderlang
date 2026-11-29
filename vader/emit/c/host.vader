@@ -791,38 +791,8 @@ pointer_to :: fn(type: string, writes: bool) -> string = if writes {
 /// @param types       the module's BcType table.
 /// @param type_index  the slot's BcType index, or `-1` when absent.
 /// @return            whether the slot needs the null/pointer conversion.
-is_abi_nullable_pointer :: fn(types: BcType[], type_index: i32) -> bool {
-    if type_index < 0 {
-        return false
-    }
-    if type_index >= i32(types.len()) {
-        return false
-    }
-    u :: types[type_index]
-    if u is BcUnion {
-        if u.variants.len() != 2 {
-            return false
-        }
-        has_null := false
-        has_ptr := false
-        for vi in u.variants {
-            if vi < 0 || vi >= i32(types.len()) {
-                continue
-            }
-            v :: types[vi]
-            if v is BcScalar {
-                if v.val == .Null {
-                    has_null = true
-                }
-                if v.val == .Pointer {
-                    has_ptr = true
-                }
-            }
-        }
-        return has_null && has_ptr
-    }
-    return false
-}
+is_abi_nullable_pointer :: fn(types: BcType[], type_index: i32) -> bool =
+    nullable_variant(types, type_index, .Pointer) != null
 
 /// Whether the slot at `type_index` is `string | null`: the shape a C function
 /// returning a `char*` uses to say "absent" rather than "empty".
@@ -830,31 +800,8 @@ is_abi_nullable_pointer :: fn(types: BcType[], type_index: i32) -> bool {
 /// @param types       the module's BcType table.
 /// @param type_index  the slot's BcType index, or `-1` when absent.
 /// @return            whether the slot is exactly `string | null`.
-is_abi_nullable_string :: fn(types: BcType[], type_index: i32) -> bool {
-    if type_index < 0 || type_index >= i32(types.len()) {
-        return false
-    }
-    u :: types[type_index]
-    if u !is BcUnion {
-        return false
-    }
-    if u.variants.len() != 2 {
-        return false
-    }
-    has_null := false
-    has_str := false
-    for vi in u.variants {
-        if vi < 0 || vi >= i32(types.len()) {
-            continue
-        }
-        v :: types[vi]
-        if v is BcScalar {
-            if v.val == .Null   { has_null = true }
-            if v.val == .String { has_str = true }
-        }
-    }
-    return has_null && has_str
-}
+is_abi_nullable_string :: fn(types: BcType[], type_index: i32) -> bool =
+    nullable_variant(types, type_index, .String) != null
 
 /// True when the import slot at `type_index` is a primitive-element array:
 /// the shape `validate_extern_types` admits, and which crosses as ONE bare pointer.
@@ -1346,19 +1293,21 @@ forwarded_result :: fn(sig: BcSignature, types: BcType[], forwarded: CExpression
     if bc_single_result(sig) == .Void {
         return ForwardedResult { .capture = CExpressionStatement { .expression = forwarded } }
     }
-    if is_abi_nullable_pointer(types, result_type) {
+    pointer_tag :: nullable_variant(types, result_type, .Pointer)
+    if pointer_tag != null {
         // Symmetric with the parameter side : a bare `void*` comes back, and
         // `NULL` becomes the union's null variant rather than a tagged pointer.
-        boxed :: box_expr(result, .Pointer, class_tag_of(types, .Pointer))
+        boxed :: box_expr(result, .Pointer, pointer_tag)
         return ForwardedResult {
             .capture = declaration("void*", "r", forwarded),
             .returned = null_or(result, boxed),
         }
     }
-    if is_abi_nullable_string(types, result_type) {
+    string_tag :: nullable_variant(types, result_type, .String)
+    if string_tag != null {
         // `char*` says "absent" with NULL; folding that onto `""` would lose the
         // distinction `getenv` rests on. Borrowed, like every returned string.
-        boxed :: box_call("i64", class_tag_of(types, .String), cast("int64_t", interned(result)))
+        boxed :: box_call("i64", string_tag, cast("int64_t", interned(result)))
         return ForwardedResult {
             .capture = declaration("const char*", "r", forwarded),
             .settle = [declaration("vader_box_t", "out", null_or(result, boxed))],
