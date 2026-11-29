@@ -123,7 +123,12 @@ reject_untyped_member_params :: fn(d: AST.TraitDecl, diags: Diagnostic[]) -> voi
     }
 }
 
-lookup_trait_method :: fn(td: AST.TraitDecl | null, name: string) -> AST.FnDecl | null {
+/// The member `name` the trait `td` declares.
+///
+/// @param td    the trait, null when there is none to look in.
+/// @param name  the member's name.
+/// @return      the first member of that name, null when `td` declares none.
+export lookup_trait_method :: fn(td: AST.TraitDecl | null, name: string) -> AST.FnDecl | null {
     if td is null {
         return null
     }

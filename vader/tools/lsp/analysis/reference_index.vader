@@ -157,6 +157,7 @@ export cursor_in_span :: fn(sp: Span, line: i32, col: i32) -> bool {
 /// @return         a flat `ReferenceIndex` ready for `site_at`.
 export build_reference_index :: fn(project: LoadedProject, result: CheckResult) -> ReferenceIndex {
     table :: wire_imports(project)
+    traits :: traits_by_key(result)
     index :: IndexBuilder {}
     for [id, typed] in result.all_modules {
         mod :: project.modules[id] else continue
@@ -191,7 +192,7 @@ export build_reference_index :: fn(project: LoadedProject, result: CheckResult) 
                 .key = target_key(typed, use.symbol),
             })
         }
-        recorded :: recorded_fns(typed)
+        recorded :: recorded_fns(typed, traits)
         for f in mod.module.files {
             found :: Collected {}
             collect_decorators(AST.module_decorators(f.program), found)
@@ -349,11 +350,13 @@ RecordedFns :: struct {
 // tables rather than a lookup per role at every node. A member inherited from a
 // trait default refers to the default ; the helper of a `@comptime` value has no
 // source of its own, called where the value is declared.
-recorded_fns :: fn(typed: TypedProgram) -> Map<i64, RecordedFns> {
+recorded_fns :: fn(
+    typed: TypedProgram, traits: Map<string, AST.TraitDecl>,
+) -> Map<i64, RecordedFns> {
     out :: Map<i64, RecordedFns> {}
     for role in all_roles() {
         for [id, callee] in sites_of(typed.call_sites, role) {
-            for named in named_decls(callee) {
+            for named in callee_decls(callee, traits) {
                 decl :: AST.body_source(named)
                 if decl.materialized || decl.comptime_synthetic {
                     continue
@@ -364,6 +367,39 @@ recorded_fns :: fn(typed: TypedProgram) -> Map<i64, RecordedFns> {
                     .Reference           -> { at.referenced.push(decl) }
                     _                    -> { at.implicit.push(decl) }
                 }
+            }
+        }
+    }
+    return out
+}
+
+// The fns `callee` names : those `named_decls` gives, and for a member reached
+// through a trait (on a bounded `T`, on `self` in a default body, on a trait
+// value), the member that trait declares.
+callee_decls :: fn(callee: Callee, traits: Map<string, AST.TraitDecl>) -> AST.FnDecl[] {
+    if callee is BoundMember | TraitMember {
+        member :: lookup_trait_method(traits[callee.trait_key], callee.member) else return []
+        return [member]
+    }
+    if callee is EachOf {
+        out: AST.FnDecl[]: []
+        for part in callee.callees {
+            out.push_all(callee_decls(part, traits))
+        }
+        return out
+    }
+    return named_decls(callee)
+}
+
+// Every trait of the project, by the key a call through it records
+// (`trait_key_of`).
+traits_by_key :: fn(result: CheckResult) -> Map<string, AST.TraitDecl> {
+    out :: Map<string, AST.TraitDecl> {}
+    for [_, typed] in result.all_modules {
+        for [_, sym] in typed.resolved.declarations {
+            if sym.kind == .Trait {
+                decl :: typed.trait_decls[sym.id] else continue
+                out[trait_key_of(sym)] = decl
             }
         }
     }

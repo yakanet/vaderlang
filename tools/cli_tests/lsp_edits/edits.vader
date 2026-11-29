@@ -302,6 +302,38 @@ test_find_usages_and_rename_of_a_struct_field :: fn() -> void {
     assert_eq(sole_file_edits(results[1]).len(), 4)
 }
 
+TRAIT_CALL_SOURCE :: r"""
+    module "lsptest"
+
+    Shape :: trait {
+        size :: fn(self) -> i32
+        twice :: fn(self) -> i32 = self.size() * 2
+    }
+
+    measure :: fn<T: Shape>(x: T) -> i32 = x.size()
+
+    Square :: struct { side: i32 }
+
+    Square implements Shape {
+        size :: fn(self) -> i32 = self.side
+    }
+
+    main :: fn() -> i32 = measure(Square { .side = 3 })
+    """
+
+// A call through a trait, on `self` in a default body or on a bounded `T`, is a
+// use of the member the trait declares.
+@test
+test_find_usages_of_a_trait_member_reach_the_calls_through_the_trait :: fn() -> void {
+    results :: drive(
+        "trait_member_usages",
+        TRAIT_CALL_SOURCE,
+        [ask("textDocument/references", 3, 4)],
+    )
+    where :: array_at(results[0], []).map((l) -> start_of(l)).collect()
+    assert_eq(sorted(where).join(" "), "3:4 4:36 7:41")
+}
+
 // The reference index is project-wide and flat, so a lookup by position alone
 // would match the first site anywhere covering that line and column: in a real
 // tree almost always another file. The query position is blank in the open file
