@@ -1156,11 +1156,11 @@ test_an_entry_taking_argv_reads_get_arguments :: fn() -> void {
 
 @test
 test_wasm_module_of_names_an_unsupported_op :: fn() -> void {
-    body: Bc.Op[]: [Bc.LoadF64 {}, Bc.Return {}]
+    body: Bc.Op[]: [Bc.FnAddr { .function_index = 0 }, Bc.Return {}]
     failure :: wasm_module_of(straight(body), "")
-    assert(failure is WasmUnsupported, "a float read in a buffer is not translated yet")
+    assert(failure is WasmUnsupported, "the address of a function is not translated yet")
     if failure is WasmUnsupported {
-        assert(failure.reason.contains("load_f64"), "the reason names the op")
+        assert(failure.reason.contains("fn.addr"), "the reason names the op")
     }
 }
 

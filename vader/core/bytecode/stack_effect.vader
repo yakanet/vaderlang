@@ -88,11 +88,11 @@ export stack_effect :: fn(module: BytecodeModule, f: BcFunction, op: Op) -> Stac
             | F64Mul | F64Div | F64Eq | F64Ne | F64Lt | F64Le | F64Gt
             | F64Ge | BoolEq | BoolNe | StringEq | StringNe
             | StringCompare | StringByteAt
-            | RefEq | RefNe | ArrayGet | ArrayRepeat | LoadU8 | LoadI32
-            | LoadI64 | LoadF64 | LoadSlotI32 | LoadSlotI64 | LoadSlotF64
+            | RefEq | RefNe | ArrayGet | ArrayRepeat | LoadU8
+            | LoadSlotI32 | LoadSlotI64 | LoadSlotF64
             | BufferToString -> effect(2, 1)
         is StructSet | UnionFieldSet | ArrayPush | ArrayPushAll -> effect(2, 0)
-        is ArraySet | StoreU8 | StoreI32 | StoreI64 | StoreF64 | StoreSlotI32
+        is ArraySet | StoreU8 | StoreSlotI32
             | StoreSlotI64 | StoreSlotF64 | BufferWriteString -> effect(3, 0)
         is ArraySlice | StringByteSlice -> effect(3, 1)
         is ArrayCopy | MemoryCopy -> effect(5, 0)

@@ -441,7 +441,7 @@ TypelessOp :: Unreachable | I32Const | LocalGet | LocalSet | LocalTee | StringCo
     | F64Neg | F64Eq | F64Ne | F64Lt | F64Le | F64Gt | F64Ge | BoolEq | BoolNe
     | BoolNot | StringEq | StringNe | StringCompare | RefEq | RefNe | Drop
     | Block | Loop | If | Else | End | Branch | BranchIf | Return | BufferNew
-    | LoadU8 | LoadI32 | LoadI64 | LoadF64 | StoreU8 | StoreI32 | StoreI64 | StoreF64
+    | LoadU8 | StoreU8
     | LoadSlotI32 | LoadSlotI64 | LoadSlotF64 | StoreSlotI32 | StoreSlotI64 | StoreSlotF64
     | MemoryCopy | BufferToString | BufferWriteString | F64ToBits | BitsToF64 | F32ToBits
     | BitsToF32 | ArrayRepeat | ArrayPushAll | ArrayCopy | ArrayRemoveLast | ArrayClear | FnAddr

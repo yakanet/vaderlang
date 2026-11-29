@@ -2,7 +2,6 @@
 
 module "vader/emit/c"
 
-import "vader/core/bytecode"
 import "vader/emit/c/ast"
 
 /// `buffer.new`: allocate a fresh zeroed `vader_buffer_t` of the popped byte
@@ -17,11 +16,6 @@ emit_buffer_new :: fn(s: FnState) -> void {
     push_into_temporary(s, cast("void*", call("vader_buffer_new", [as_size(size)])), .Ref)
 }
 
-/// Shared body of the typed byte loads (`load_u8` / `load_i32` / `load_i64` /
-/// `load_f64`). Pops `obj` + `off`, re-derives the buffer pointer from its
-/// rooted slot (a collection can move the buffer, so the pointer is never
-/// cached across an allocating op), reads via `helper`, pushes the result with
-/// stack class `result`.
 /// `(vader_buffer_t*) <pointer>`: the buffer pointer behind a popped
 /// reference (raw or boxed), shared by the load / store / copy emitters.
 buffer_pointer :: fn(v: StackVal) -> CExpression = cast("vader_buffer_t*", object_pointer_of(v))
@@ -29,22 +23,27 @@ buffer_pointer :: fn(v: StackVal) -> CExpression = cast("vader_buffer_t*", objec
 // `(size_t) v`.
 as_size :: fn(value: StackVal) -> CExpression = cast("size_t", expression_of(value))
 
-emit_buffer_load :: fn(s: FnState, helper: string, result: ValType) -> void {
+/// `load_u8`: pop `obj` + `off` and push the byte. The buffer pointer is
+/// re-derived from its rooted slot: a collection can move the buffer, so the
+/// pointer is never cached across an allocating op.
+emit_buffer_load_u8 :: fn(s: FnState) -> void {
     off :: pop(s)
     obj :: pop(s)
-    push_into_temporary(s, call(helper, [buffer_pointer(obj), as_size(off)]), result)
+    push_into_temporary(s, call("vader_buffer_load_u8", [buffer_pointer(obj), as_size(off)]), .I32)
 }
 
-/// Shared body of the typed byte stores. Pops `obj` + `off` + `value` and
-/// writes `value` (cast to the C type `width`) via `helper`. No write
+/// `store_u8`: pop `obj` + `off` + `value` and write the byte. No write
 /// barrier: the byte region holds no references.
-emit_buffer_store :: fn(s: FnState, helper: string, width: string) -> void {
+emit_buffer_store_u8 :: fn(s: FnState) -> void {
     value :: pop(s)
     off :: pop(s)
     obj :: pop(s)
     evaluate(
         s,
-        call(helper, [buffer_pointer(obj), as_size(off), cast(width, expression_of(value))]),
+        call(
+            "vader_buffer_store_u8",
+            [buffer_pointer(obj), as_size(off), cast("uint8_t", expression_of(value))],
+        ),
     )
 }
 

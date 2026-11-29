@@ -372,13 +372,7 @@ parse_op_line :: fn(cleaned: string, head: string) -> Op | null {
     // shift every following pc).
     if head == "buffer.new"     { return BufferNew {} }
     if head == "load_u8"        { return LoadU8 {} }
-    if head == "load_i32"       { return LoadI32 {} }
-    if head == "load_i64"       { return LoadI64 {} }
-    if head == "load_f64"       { return LoadF64 {} }
     if head == "store_u8"       { return StoreU8 {} }
-    if head == "store_i32"      { return StoreI32 {} }
-    if head == "store_i64"      { return StoreI64 {} }
-    if head == "store_f64"      { return StoreF64 {} }
     if head == "load_slot_i32"  { return LoadSlotI32 { .bounds_safe = is_bounds_safe(cleaned) } }
     if head == "load_slot_i64"  { return LoadSlotI64 { .bounds_safe = is_bounds_safe(cleaned) } }
     if head == "load_slot_f64"  { return LoadSlotF64 { .bounds_safe = is_bounds_safe(cleaned) } }
@@ -1004,13 +998,7 @@ one_of_each_op :: fn() -> Op[] = [
     Return {},
     BufferNew {},
     LoadU8 {},
-    LoadI32 {},
-    LoadI64 {},
-    LoadF64 {},
     StoreU8 {},
-    StoreI32 {},
-    StoreI64 {},
-    StoreF64 {},
     LoadSlotI32 {},
     LoadSlotI64 {},
     LoadSlotF64 {},

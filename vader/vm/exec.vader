@@ -716,13 +716,12 @@ build_buffer :: fn(frame: Frame, handle_cell: i32[]) -> void | Trap {
     frame.pc = frame.pc + 1
 }
 
-/// Validate a byte-region access for the typed load/store ops: the offset must
-/// be non-negative and `[off, off + width)` must fall within `bytes_len`.
-/// Centralises the bounds logic + trap wording shared by `load_bytes_op` and
-/// `store_bytes_op` so the two stay in lockstep.
+/// Validate a byte-region access: the offset must be non-negative and
+/// `[off, off + width)` must fall within `bytes_len`. Every buffer op checks
+/// through it, so the bounds logic and the trap wording stay in lockstep.
 ///
 /// @param off        the raw signed offset popped off the stack.
-/// @param width      byte width of the access (1 / 4 / 8).
+/// @param width      number of bytes accessed.
 /// @param bytes_len  length of the object's inline byte region.
 /// @param label      op label for trap messages.
 /// @param pc         current program counter, for trap provenance.
@@ -758,44 +757,36 @@ stack_obj :: fn(frame: Frame, at: i64, op: string) -> ObjVal | Trap {
     return read_obj(v, frame.pc, "${op} receiver")
 }
 
-/// Shared front-half of the typed/byte loads (`load_u8` / `load_i32` /
-/// `load_i64`). Validates `obj, off` on the stack and bounds, then returns the
-/// `width` little-endian bytes at `off` as a zero-extended u64: the caller
-/// wraps it in the right `Value` and advances the stack/pc.
+/// Front half of `load_u8`. Validates `obj, off` on the stack and the bounds,
+/// then returns the byte at `off`: the arm wraps it in a `Value` and advances
+/// the stack and pc.
 ///
 /// @param frame  current top frame ; not mutated here (the arm overwrites
 ///               `stack[sp-2]` and drops one slot).
-/// @param width  byte width to read (1 / 4 / 8).
-/// @param label  op label for trap messages.
-/// @return       the raw value, or a `Trap` on underflow / bad obj / OOB.
-/// @error        fewer than 2 stack slots ; non-object receiver ; negative or
-///               out-of-range offset.
-load_bytes_op :: fn(frame: Frame, width: i64, label: string) -> u64 | Trap {
-    off_unwrap :: stack_i32(frame, frame.sp - 1, label, "offset") else return off_unwrap
-    obj_unwrap :: stack_obj(frame, frame.sp - 2, label) else return obj_unwrap
-    off :: check_byte_range(off_unwrap, width, obj_unwrap.bytes.len(), label, frame.pc)
+/// @error        a `Trap` on fewer than 2 stack slots, a non-object receiver,
+///               or a negative or out-of-range offset.
+load_byte_op :: fn(frame: Frame) -> u8 | Trap {
+    off_unwrap :: stack_i32(frame, frame.sp - 1, "load_u8", "offset") else return off_unwrap
+    obj_unwrap :: stack_obj(frame, frame.sp - 2, "load_u8") else return obj_unwrap
+    off :: check_byte_range(off_unwrap, 1, obj_unwrap.bytes.len(), "load_u8", frame.pc)
         else return off
-    return bc.read_le(obj_unwrap.bytes, off, width)
+    return obj_unwrap.bytes[off]
 }
 
-/// Shared body of the typed/byte stores (`store_u8` / `store_i32` /
-/// `store_i64`). The caller has already read the value off `stack[sp-1]` into
-/// `value` (the raw bit pattern) and guaranteed `sp >= 3`. Validates `obj`
-/// (sp-3) and `off` (sp-2), bounds-checks, writes `width` little-endian bytes,
-/// then drops the three operands and advances pc.
+/// Body of `store_u8`. The arm has already read the byte off `stack[sp-1]` and
+/// guaranteed `sp >= 3`. Validates `obj` (sp-3) and `off` (sp-2), bounds-checks,
+/// writes the byte, then drops the three operands and advances pc.
 ///
 /// @param frame  current top frame, mutated in place.
-/// @param width  byte width to write (1 / 4 / 8).
-/// @param value  the raw bit pattern whose low `width` bytes are stored.
-/// @param label  op label for trap messages.
-/// @error        a `Trap` on bad obj / OOB offset.
-/// @error        non-object receiver ; negative or out-of-range offset.
-store_bytes_op :: fn(frame: Frame, width: i64, value: u64, label: string) -> void | Trap {
-    off_unwrap :: stack_i32(frame, frame.sp - 2, label, "offset") else return off_unwrap
-    obj_unwrap :: stack_obj(frame, frame.sp - 3, label) else return obj_unwrap
-    off :: check_byte_range(off_unwrap, width, obj_unwrap.bytes.len(), label, frame.pc)
+/// @param value  the byte to store.
+/// @error        a `Trap` on a non-object receiver, or a negative or
+///               out-of-range offset.
+store_byte_op :: fn(frame: Frame, value: u8) -> void | Trap {
+    off_unwrap :: stack_i32(frame, frame.sp - 2, "store_u8", "offset") else return off_unwrap
+    obj_unwrap :: stack_obj(frame, frame.sp - 3, "store_u8") else return obj_unwrap
+    off :: check_byte_range(off_unwrap, 1, obj_unwrap.bytes.len(), "store_u8", frame.pc)
         else return off
-    bc.write_le(obj_unwrap.bytes, off, width, value)
+    obj_unwrap.bytes[off] = value
     frame.sp = frame.sp - 3
     frame.pc = frame.pc + 1
 }
@@ -1101,53 +1092,15 @@ apply_boxed :: fn(
             outcome :: build_buffer(frame, run.obj_handles) else return outcome
         }
         is bc.LoadU8 -> {
-            raw :: load_bytes_op(frame, 1, "load_u8") else return raw
-            frame.payload[frame.sp - 2] = i64(i32(raw))
+            byte :: load_byte_op(frame) else return byte
+            frame.payload[frame.sp - 2] = i64(byte)
             frame.tag[frame.sp - 2] = .I32
-            frame.sp = frame.sp - 1
-            frame.pc = frame.pc + 1
-        }
-        is bc.LoadI32 -> {
-            raw :: load_bytes_op(frame, 4, "load_i32") else return raw
-            frame.payload[frame.sp - 2] = i64(i32(raw))
-            frame.tag[frame.sp - 2] = .I32
-            frame.sp = frame.sp - 1
-            frame.pc = frame.pc + 1
-        }
-        is bc.LoadI64 -> {
-            raw :: load_bytes_op(frame, 8, "load_i64") else return raw
-            frame.payload[frame.sp - 2] = i64(raw)
-            frame.tag[frame.sp - 2] = .I64
-            frame.sp = frame.sp - 1
-            frame.pc = frame.pc + 1
-        }
-        is bc.LoadF64 -> {
-            raw :: load_bytes_op(frame, 8, "load_f64") else return raw
-            frame.payload[frame.sp - 2] = i64(((u64(raw)).from_bits()).to_bits())
-            frame.tag[frame.sp - 2] = .F64
             frame.sp = frame.sp - 1
             frame.pc = frame.pc + 1
         }
         is bc.StoreU8 -> {
             val_unwrap :: stack_i32(frame, frame.sp - 1, "store_u8", "value") else return val_unwrap
-            outcome :: store_bytes_op(frame, 1, u64(u8(val_unwrap)), "store_u8") else return outcome
-        }
-        is bc.StoreI32 -> {
-            val_unwrap :: stack_i32(frame, frame.sp - 1, "store_i32", "value")
-                else return val_unwrap
-            outcome :: store_bytes_op(frame, 4, u64(u32(val_unwrap)), "store_i32")
-                else return outcome
-        }
-        is bc.StoreI64 -> {
-            val_unwrap :: read_i64(peek_val(frame, frame.sp - 1), frame.pc, "store_i64 value")
-                else return val_unwrap
-            outcome :: store_bytes_op(frame, 8, u64(val_unwrap), "store_i64") else return outcome
-        }
-        is bc.StoreF64 -> {
-            val_unwrap :: read_f64(peek_val(frame, frame.sp - 1), frame.pc, "store_f64 value")
-                else return val_unwrap
-            outcome :: store_bytes_op(frame, 8, f64(val_unwrap).to_bits(), "store_f64")
-                else return outcome
+            outcome :: store_byte_op(frame, u8(val_unwrap)) else return outcome
         }
         is bc.MemoryCopy -> {
             outcome :: do_memory_copy(frame) else return outcome

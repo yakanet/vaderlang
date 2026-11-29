@@ -454,11 +454,11 @@ A buffer is a zero-filled byte region the GC moves; it is addressed as
 ### `buffer.new`
 Pop a size in bytes, push a new zero-filled buffer.
 
-### `load_u8` `load_i32` `load_i64` `load_f64`
-Pop a byte offset, then a buffer; push the value stored there.
+### `load_u8`
+Pop a byte offset, then a buffer; push the byte stored there.
 
-### `store_u8` `store_i32` `store_i64` `store_f64`
-Pop a value, a byte offset and a buffer; store the value there.
+### `store_u8`
+Pop a byte, a byte offset and a buffer; store the byte there.
 
 ### `memory_copy`
 Pop `n`, `src_off`, `src`, `dst_off` and `dst`; copy `n` bytes from `src` to `dst`.

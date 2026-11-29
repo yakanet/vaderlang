@@ -1,7 +1,7 @@
 ; tests/fixtures/membuf_gc.virt: a byte buffer survives a moving collection.
-; Hand-authored op stream (no .vader source lowers to the multi-byte memory opcodes).
-; main: buffer.new a buffer, store_i32 42, call garbage() 64x to force minor
-; collections that MOVE the rooted buffer, then load_i32 -> must still read 42.
+; Hand-authored op stream, so that nothing but the buffer is on the heap.
+; main: buffer.new a buffer, store_u8 42, call garbage() 64x to force minor
+; collections that MOVE the rooted buffer, then load_u8 -> must still read 42.
 ; garbage()'s buffer is rooted only for its call -> dead/collectible on return.
 ; Built by `vader build --emit=executable --release` (see tools/cli_tests/native).
 module membuf
@@ -21,7 +21,7 @@ fn 1 membuf$main () -> i32
   local.get 0
   i32.const 0
   i32.const 42
-  store_i32
+  store_u8
   call 0
   call 0
   call 0
@@ -88,7 +88,7 @@ fn 1 membuf$main () -> i32
   call 0
   local.get 0
   i32.const 0
-  load_i32
+  load_u8
   return
 end
 export main 1

@@ -1,21 +1,17 @@
 // vader/core/bytecode/byte_codec: little-endian byte <-> integer codec.
 //
-// The reference implementation of the Target ABI memory opcodes' byte
-// semantics (`load_i32` / `store_u8` / ... in `vader/vm/exec.vader`) AND the
-// decoder for the `.virt` data-pool hex blobs (`front/virt/virt_reader_bc.vader`).
-// Deliberately NOT stdlib : once the memory opcodes land, native-endian typed
-// access IS the opcode (a single per-target typed load), so a pure-Vader
-// shift-loop codec is exactly what they replace: it lives here only because
-// the VM can't dogfood the opcode it implements, and because the `.virt` text
-// format needs a host decoder. Explicit-endianness serialization is a future
-// `std/encoding` concern, built over `Buffer`, orthogonal to this file.
+// Reads and writes an integer of 1 to 8 bytes in a `u8[]`, least significant
+// byte first. Its readers: the decoder of the `.virt` data-pool hex blobs
+// (`front/virt/virt_reader_bc.vader`), the VM's marshalling of a C struct or a
+// C float across an FFI call (`vm/host.vader`), and the WASM encoder's `f64`
+// constants (`emit/wasm/encode.vader`).
 
 module "vader/core/bytecode"
 
 /// Read the low `width` bytes (little-endian) at `offset` as a zero-extended
-/// u64. `width` ∈ {1..8}. NOT bounds-checked: the caller validates
-/// `offset + width <= bytes.len()` (the memory-op arms surface a clean VM
-/// `Trap` ; the data-pool decoder pre-sizes from the blob length).
+/// u64. `width` is 1 to 8. NOT bounds-checked: the caller validates
+/// `offset + width <= bytes.len()` (the data-pool decoder pre-sizes from the
+/// blob length).
 ///
 /// @param bytes   the source byte array.
 /// @param offset  byte offset of the least-significant byte.

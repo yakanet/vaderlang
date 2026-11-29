@@ -637,7 +637,7 @@ export representation_of :: fn(v: Value) -> Value = if v is NominalVal { v.inner
 /// Heap object payload for the Target ABI memory opcodes (the VM backs a
 /// REAL byte-addressed heap). Splits the two disjoint regions an
 /// object holds : `bytes` is the raw inline primitive payload, addressed by
-/// BYTE OFFSET (`load_i32` / `store_u8` / ...) ; `slots` is the boxed reference
+/// BYTE OFFSET (`load_u8` / `store_u8`) ; `slots` is the boxed reference
 /// payload, addressed by SLOT INDEX (`load_slot` / `store_slot`: the fields a
 /// tracing GC follows). A `Buffer` (the first consumer) is all `bytes`,
 /// no `slots` ; a primitive struct is all `bytes` ; an array of references is

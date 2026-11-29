@@ -933,18 +933,11 @@ static inline vader_buffer_t* vader_buffer_new(size_t byte_count) {
     return b;
 }
 
-/* Byte-region load / store. `memcpy` (not a cast) for unaligned offsets. The
- * caller (c-emit) re-derives `b` from its rooted box on every op, so a GC move
- * between ops is picked up here: these helpers never allocate, so no move
- * happens within one. */
+/* Byte-region load / store. The caller (c-emit) re-derives `b` from its rooted
+ * box on every op, so a GC move between ops is picked up here: these helpers
+ * never allocate, so no move happens within one. */
 static inline uint8_t vader_buffer_load_u8(vader_buffer_t* b, size_t off) { return b->bytes[off]; }
 static inline void    vader_buffer_store_u8(vader_buffer_t* b, size_t off, uint8_t v) { b->bytes[off] = v; }
-static inline int32_t vader_buffer_load_i32(vader_buffer_t* b, size_t off) { int32_t v; memcpy(&v, b->bytes + off, 4); return v; }
-static inline void    vader_buffer_store_i32(vader_buffer_t* b, size_t off, int32_t v) { memcpy(b->bytes + off, &v, 4); }
-static inline int64_t vader_buffer_load_i64(vader_buffer_t* b, size_t off) { int64_t v; memcpy(&v, b->bytes + off, 8); return v; }
-static inline void    vader_buffer_store_i64(vader_buffer_t* b, size_t off, int64_t v) { memcpy(b->bytes + off, &v, 8); }
-static inline double  vader_buffer_load_f64(vader_buffer_t* b, size_t off) { double v; memcpy(&v, b->bytes + off, 8); return v; }
-static inline void    vader_buffer_store_f64(vader_buffer_t* b, size_t off, double v) { memcpy(b->bytes + off, &v, 8); }
 /* `memmove` not `memcpy` : a self-copy with overlapping ranges stays well
  * defined (matches the VM reference impl's snapshot semantics). */
 static inline void vader_buffer_memory_copy(vader_buffer_t* dst, size_t dst_off, vader_buffer_t* src, size_t src_off, size_t n) {

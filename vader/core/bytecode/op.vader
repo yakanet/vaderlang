@@ -139,13 +139,7 @@ export Op :: Unreachable
     | Return
     | BufferNew
     | LoadU8
-    | LoadI32
-    | LoadI64
-    | LoadF64
     | StoreU8
-    | StoreI32
-    | StoreI64
-    | StoreF64
     | LoadSlotI32
     | LoadSlotI64
     | LoadSlotF64
@@ -706,12 +700,11 @@ export Return :: struct {}
 // address ; the real address is materialised transiently inside the opcode
 // (the C backend re-derives `(char*)obj + off` at the point of use, never
 // hoisted across a safepoint: a collection can move the object). The lowerer
-// emits the `Buffer` ops mapped in `midir/select/intrinsics.vader`; the multi-byte
-// loads and stores have no trigger (see below). docs/RUNTIME.md describes what a
-// backend provides.
+// emits the `Buffer` ops mapped in `midir/select/intrinsics.vader`. docs/RUNTIME.md
+// describes what a backend provides.
 
 /// GC-allocate a zero-filled byte region of `size` bytes (popped) and push the
-/// handle. The CONSTRUCTOR of the Target ABI memory family: `Load*` / `Store*` /
+/// handle. The CONSTRUCTOR of the Target ABI memory family: `LoadU8` / `StoreU8` /
 /// `MemoryCopy` / `BufferToString` / `BufferWriteString` are its accessors.
 ///
 /// Carries no operand: the allocated object is always a `Buffer`, so its type is
@@ -725,58 +718,16 @@ export Return :: struct {}
 /// boxed reference through the header, so the two must agree.
 ///
 /// Emitted from the core library's buffer allocation only, `new_byte_buffer`,
-/// mapped in `midir/select/intrinsics.vader`. Its accessors have no Vader-level
-/// trigger at all; what exercises the whole family end to end, this op included,
-/// is the hand-authored `tests/fixtures/membuf_gc/membuf_gc.virt` (down to
-/// surviving a moving collection). A caller count alone therefore understates
-/// what removing any of them would break.
+/// mapped in `midir/select/intrinsics.vader`. That a buffer survives a moving
+/// collection is pinned by the hand-authored
+/// `tests/fixtures/membuf_gc/membuf_gc.virt`.
 export BufferNew :: struct {}
-
-// The multi-byte members of this family (`LoadI32` / `I64` / `F64` and their
-// `Store*` twins) are COMPLETE but have no way to fire: the VM executes them
-// (`vm/exec.vader`), the C emit lowers them onto `vader_buffer_load_i32` & co
-// (`emit/c/buffers.vader`), the dump writes them and the `.virt` reader parses
-// them back, but the only thing that MINTS a memory op is a member of `Intrinsic`
-// matched in `midir/select/intrinsics.vader`, and `Intrinsic` declares just
-// `buffer_load_u8` / `buffer_store_u8` / `buffer_memory_copy` /
-// `buffer_intern_string` / `buffer_write_string`. So nothing user-writable
-// reaches them. They are an ABI landed
-// ahead of its surface, NOT dead weight: do not prune them as unreachable.
-//
-// Their intended consumer is named in `core/bytecode/byte_codec.vader`'s header: a future
-// `std/encoding` built over `Buffer`. Two constraints to settle there first:
-//
-//   - ENDIANNESS must be explicit in the name (`load_i32_le` / `_be`), not left
-//     "native". WASM defines its linear memory as little-endian NORMATIVELY,
-//     while the C backend's `memcpy` follows the machine, so one "native" op
-//     means two different things across backends on a big-endian target. An
-//     explicit `_le` is the same instruction everywhere.
-//   - A `_be` accessor is CHEAP natively (`__builtin_bswap32`) and EXPENSIVE in
-//     WASM, which has no byteswap instruction at all: it costs shifts + masks,
-//     about what the pure-Vader shift loop already costs. Worth knowing before
-//     promising anyone a speed-up: SHA-256 is big-endian, MD5 little-endian.
-//
-// Everything else about the family maps 1:1 onto WASM (`i32.load`, `i64.store`,
-// `memory.copy`, ...), and WASM permits unaligned access, which matters because a
-// `Buffer` offset carries no alignment guarantee.
 
 /// Read one byte. Pops `obj, off` ; pushes the `u8` at byte offset `off`.
 export LoadU8 :: struct {}
-/// Read an `i32` at byte offset `off`. Pops `obj, off` ; pushes `i32`.
-export LoadI32 :: struct {}
-/// Read an `i64` at byte offset `off`. Pops `obj, off` ; pushes `i64`.
-export LoadI64 :: struct {}
-/// Read an `f64` at byte offset `off`. Pops `obj, off` ; pushes `f64`.
-export LoadF64 :: struct {}
 
 /// Write one byte. Pops `obj, off, v: u8`. No write-barrier (primitive).
 export StoreU8 :: struct {}
-/// Write an `i32` at byte offset `off`. Pops `obj, off, v: i32`. No barrier.
-export StoreI32 :: struct {}
-/// Write an `i64` at byte offset `off`. Pops `obj, off, v: i64`. No barrier.
-export StoreI64 :: struct {}
-/// Write an `f64` at byte offset `off`. Pops `obj, off, v: f64`. No barrier.
-export StoreF64 :: struct {}
 
 /// 4-byte signed read (`i32` / `u32` / `char` elements).
 /// `bounds_safe` : producer PROVED the index in range -> C backend skips the
@@ -819,7 +770,7 @@ export BufferWriteString :: struct {}
 export F64ToBits :: struct {}
 /// Inverse of `F64ToBits` : bit-reinterpret a `u64` bit pattern as an `f64`.
 /// Pops a `u64`, pushes the `f64`. NOT `f64(x)` (which widens the integer
-/// VALUE). The VM's `LoadF64` arm (`vm/exec.vader`) decodes its bytes with them.
+/// VALUE).
 export BitsToF64 :: struct {}
 /// `f32` -> raw IEEE 754 `u32` bit pattern (the 32-bit analogue of `F64ToBits`).
 /// Pops an `f32`, pushes the `u32`. NOT `u32(x)` (value truncation). Powers the

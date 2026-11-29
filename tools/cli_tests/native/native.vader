@@ -72,8 +72,8 @@ GATED_STDOUT :: "config starts\nconfig done\ncfg cfg cfg\npool starts\npool star
 
 // ---- a byte buffer and a moving collection --------------------------------
 
-// A `.virt` written by hand: the multi-byte memory operations have no Vader
-// form. It roots a buffer, stores 42, allocates garbage in a callee until minor
+// A `.virt` written by hand, so that nothing but the buffer is on the heap. It
+// roots a buffer, stores 42, allocates garbage in a callee until minor
 // collections move the buffer, and exits with what it reads back.
 MEMBUF :: "tests/fixtures/membuf_gc/membuf_gc.virt"
 
@@ -414,8 +414,8 @@ test_a_byte_buffer_emits_the_helpers_of_its_abi :: fn() -> void {
         else panic(built.message())
     c :: read_file_string(out) else panic(c.message())
     assert("(void*) vader_buffer_new(" in c, "the buffer is a raw reference")
-    assert("vader_buffer_store_i32(" in c, "a store helper")
-    assert("vader_buffer_load_i32(" in c, "a load helper")
+    assert("vader_buffer_store_u8(" in c, "a store helper")
+    assert("vader_buffer_load_u8(" in c, "a load helper")
 }
 
 @test
