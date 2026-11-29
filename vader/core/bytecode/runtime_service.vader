@@ -107,6 +107,10 @@ export RuntimeService :: enum(ServiceFacts) {
     // for. `VADER_OS` answers the latter and is a baked constant, not a service.
     TargetCurrentOs   { .member = "current_os", .during_call = .NothingMoves },
     TargetCurrentArch { .member = "current_arch", .during_call = .NothingMoves },
+    // std/env: the working directory of a `@comptime` evaluation, which the VM
+    // running it holds; a read makes a string.
+    ComptimeWorkingDirectory    { .member = "comptime_working_directory", .during_call = .MayCollect },
+    ComptimeSetWorkingDirectory { .member = "set_comptime_working_directory", .during_call = .NothingMoves },
     // vader/vm: dynamic foreign calls, the VM's answer to `@extern`. NOT in
     // `std/`: they amount to running arbitrary native code, conservatively a
     // safepoint. Foreign code is lent a buffer, never the header that holds its

@@ -26,6 +26,7 @@ import "std/collections"
 import "std/env"
 import "std/io"
 import "std/iter"
+import "std/path"
 import "std/string"
 import "toolchain/diagnostics"
 import "vader/front/resolver"
@@ -192,7 +193,9 @@ bake_decl :: fn(
     // so a relative path it reads names a file beside that file, wherever the
     // compiler was started.
     switched :: enter_source_folder(home, vr.span.start.file)
+    state.comptime_working_directory = source_folder(home, vr.span.start.file)
     outcome :: Vm.exec_comptime_value(state, mangle)
+    state.comptime_working_directory = null
     if switched {
         leave_source_folder(home)
     }
@@ -280,6 +283,11 @@ enter_source_folder :: fn(home: string, file: string) -> bool {
     }
     return set_current_working_directory(folder) is void
 }
+
+// The folder of `file`, which a relative path names under `home`, the working
+// directory of the compiler.
+source_folder :: fn(home: string, file: string) -> string =
+    string((home.to_path() / dir_of(file)).normalize())
 
 // Come back to `home`, where the compiler resolves its own relative paths
 // afterwards: failing to is fatal.

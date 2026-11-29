@@ -17,6 +17,7 @@
 module "vader/vm"
 
 bc :: import "vader/core/bytecode"
+Fs :: import "std/fs"
 
 // The register file and frame stack of one run.
 RegMachine :: struct {
@@ -1110,6 +1111,20 @@ serve_import :: fn(
     // The walk of a copy reads the type table, which `dispatch_import` is not given.
     if id == .DeepCopy {
         return deep_copy_value(state.bc.types, args[0], origin)
+    }
+    // The working directory of a `@comptime` evaluation is the state's.
+    if id == .ComptimeWorkingDirectory {
+        directory :: state.comptime_working_directory else return HostOk { .value = NullVal {} }
+        return HostOk { .value = StringVal(directory) }
+    }
+    if id == .ComptimeSetWorkingDirectory {
+        read :: read_string(args[0], origin, "set_comptime_working_directory") else return read
+        path :: string(read)
+        if !Fs.is_dir(path) {
+            return HostOk { .value = BoolVal(false) }
+        }
+        state.comptime_working_directory = path
+        return HostOk { .value = BoolVal(true) }
     }
     // A thread primitive by a thread of the host (`guest_threads.vader`).
     served :: serve_thread_primitive(state, m, id, args, origin, is_comptime) else is null {

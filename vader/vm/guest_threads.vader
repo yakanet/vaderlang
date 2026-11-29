@@ -87,7 +87,8 @@ serve_thread_primitive :: fn(
         | .WasmStreamRead | .WasmFutureWait | .WasmStreamDrop | .WasmFutureDrop | .WasmThreadNew
         | .WasmThreadSuspend | .WasmThreadResumeLater | .WasmThreadYield | .WasmThreadIndex
         | .WasmThreadExit | .AbortPanic | .TargetCurrentOs | .TargetCurrentArch | .FfiOpen
-        | .FfiOpenPath | .FfiSymbol | .FfiCall | .FfiCallFrame -> null
+        | .FfiOpenPath | .FfiSymbol | .FfiCall | .FfiCallFrame | .ComptimeWorkingDirectory
+        | .ComptimeSetWorkingDirectory -> null
 }
 
 // Start the guest function `args[0]` on a thread of the host, which a report

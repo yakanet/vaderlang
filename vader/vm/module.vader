@@ -62,6 +62,9 @@ export VmState :: struct {
     /// Where the program's standard streams go when the VM serves them itself
     /// (`program_io.vader`); null for the process's own descriptors.
     io: ProgramIo | null = null
+    /// The working directory of the `@comptime` evaluation running, which
+    /// `Runtime.comptime_working_directory` answers; null outside one.
+    comptime_working_directory: string | null = null
 }
 
 /// Verify a `BytecodeModule` and wrap it in the runtime `VmState` `exec`

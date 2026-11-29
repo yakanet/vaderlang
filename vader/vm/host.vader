@@ -151,8 +151,9 @@ export dispatch_import :: fn(
     }
     match id {
     // ---- std/string family ----------------------------------------------
-    // Served by `serve_import` (`reg_exec.vader`), which holds the type table.
-    .DeepCopy -> {}
+    // Served by `serve_import` (`reg_exec.vader`), which holds the type table
+    // and the working directory of a `@comptime` evaluation.
+    .DeepCopy | .ComptimeWorkingDirectory | .ComptimeSetWorkingDirectory -> {}
     .BytesToString -> {
         // bytes->string : the native interns the bytes verbatim (no UTF-8
         // validation): straight from the view a `s.bytes()` reads, else
@@ -1130,6 +1131,8 @@ comptime_refusal :: fn(id: bc.RuntimeService) -> string | null = match id {
     .WasmStreamRead | .WasmFutureWait | .WasmThreadNew | .WasmThreadSuspend | .WasmThreadResumeLater | .WasmThreadYield
         | .WasmThreadIndex | .WasmThreadExit | .WasmStreamDrop | .WasmFutureDrop -> null
     .AbortPanic -> null
+    // The evaluation's own working directory, which the process never sees.
+    .ComptimeWorkingDirectory | .ComptimeSetWorkingDirectory -> null
 }
 
 // ---- tests ----------------------------------------------------------------

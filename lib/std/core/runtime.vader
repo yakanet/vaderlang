@@ -120,6 +120,17 @@ export Runtime :: trait {
     /// The architecture the process runs on.
     current_arch :: fn() -> Arch
 
+    // ---- the comptime evaluation ------------------------------------------
+
+    /// The working directory of the `@comptime` evaluation running: the folder of
+    /// the file that declares the value, unless `set_comptime_working_directory`
+    /// moved it; null in any other run.
+    comptime_working_directory :: fn() -> string | null
+    /// Make `path`, absolute, the working directory of the `@comptime` evaluation
+    /// running, and of nothing else; false, nothing moved, when it names no
+    /// directory.
+    set_comptime_working_directory :: fn(path: string) -> bool
+
     // ---- component streams and futures ---------------------------------
 
     /// Up to `max` items of `stream`, `nanos` at most of waiting for them, a

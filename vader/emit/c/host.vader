@@ -970,6 +970,11 @@ shim_body :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
     }
     .TargetCurrentOs -> { return [returning("vader_current_os", [])] }
     .TargetCurrentArch -> { return [returning("vader_current_arch", [])] }
+    // std/env: no `@comptime` evaluation runs in a native program.
+    .ComptimeWorkingDirectory -> { return [returning("vader_box_null", [])] }
+    .ComptimeSetWorkingDirectory -> {
+        return [trap("set_comptime_working_directory: no @comptime evaluation runs here")]
+    }
     // A stream or a future of a component exists in a WASM build only: `system/wasi`
     // reaches these on WASI alone, so only a direct call of `Runtime` gets here.
     .WasmStreamRead | .WasmFutureWait | .WasmStreamDrop | .WasmFutureDrop -> {
