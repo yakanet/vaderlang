@@ -338,8 +338,7 @@ export ArrayGet :: struct { type_id: i32, bounds_safe: bool = false }
 /// Pop the new element value, an index, and an array ; mutate
 /// `array.elements[index]` in place. Statement-form, no push back.
 export ArraySet :: struct { type_id: i32, bounds_safe: bool = false }
-/// Pop an array, push its element count (approximated as an i32 ;
-/// our `Value` doesn't carry width tags).
+/// Pop an array, push its element count, an `i64`.
 export ArrayLen :: struct {}
 
 /// Zero-copy slice : pops `arr` / `lo` / `hi` from the stack ; pushes a

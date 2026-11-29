@@ -399,12 +399,12 @@ call_results :: fn(ctx: TagContext, op: bc.Op) -> bc.ValType[] | null {
 
 // What `op` pushes when it pushes one value and is not a call (`call_results`).
 pushed_tags :: fn(ctx: TagContext, op: bc.Op, state: u8[], top: u8) -> u8 = match op {
-    is bc.I32Const | bc.ArrayLen | bc.LoadU8 | bc.LoadI32 | bc.F32ToBits | bc.I32Add | bc.I32Sub
+    is bc.I32Const | bc.LoadU8 | bc.LoadI32 | bc.F32ToBits | bc.I32Add | bc.I32Sub
      | bc.I32Mul | bc.I32Div | bc.I32Mod | bc.I32BitAnd | bc.I32BitOr | bc.I32BitXor | bc.I32Shl
      | bc.I32Shr | bc.I32ShrU | bc.U32Div | bc.U32Mod | bc.I32Neg | bc.I32BitNot | bc.StringCompare -> TAGS_I32
-    is bc.I64Const | bc.SizeOfType | bc.LoadI64 | bc.F64ToBits | bc.I64Add | bc.I64Sub | bc.I64Mul
-     | bc.I64Div | bc.I64Mod | bc.U64Div | bc.U64Mod | bc.I64Shl | bc.I64Shr | bc.I64ShrU
-     | bc.I64BitAnd | bc.I64BitOr | bc.I64BitXor | bc.I64Neg | bc.I64BitNot -> TAGS_I64
+    is bc.I64Const | bc.ArrayLen | bc.SizeOfType | bc.LoadI64 | bc.F64ToBits | bc.I64Add | bc.I64Sub
+     | bc.I64Mul | bc.I64Div | bc.I64Mod | bc.U64Div | bc.U64Mod | bc.I64Shl | bc.I64Shr
+     | bc.I64ShrU | bc.I64BitAnd | bc.I64BitOr | bc.I64BitXor | bc.I64Neg | bc.I64BitNot -> TAGS_I64
     is bc.F64Const | bc.LoadF64 | bc.LoadSlotF64 | bc.BitsToF64 | bc.BitsToF32 | bc.F64Add
      | bc.F64Sub | bc.F64Mul | bc.F64Div | bc.F64Neg -> TAGS_F64
     is bc.BoolConst | bc.TypeCheck | bc.I32Eq | bc.I32Ne | bc.I32Lt | bc.I32Le | bc.I32Gt

@@ -632,7 +632,7 @@ reg_call :: fn(
                 at :: base + i64(operand_b(w))
                 array :: array_at(m, at)
                     else return receiver_trap(m, at, f, pc, "array.len", "array")
-                set_i32(bits, tags, base, operand_a(w), i32(element_count(array)))
+                set_i64(bits, tags, base, operand_a(w), element_count(array))
             }
             .Append -> {
                 at :: base + i64(operand_a(w))
