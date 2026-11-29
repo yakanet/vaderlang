@@ -1,0 +1,261 @@
+// vader/pipeline/check/shared: the analysis of the documents of a project over
+// one load and the groups of modules typed so far.
+//
+// The documents an editor holds open in a project share a load
+// (`vader/front/resolver/shared_load.vader`) and the typing of its modules
+// (`TypedModules`): a document is analysed over the modules it reads, the groups
+// of them no earlier analysis typed typed now, and the effects and the checks
+// run over its view. A module is typed once per read: when one changes, it is
+// read again, and every module that reads it loses its typing and is read again
+// before an analysis reads it.
+
+module "vader/pipeline/check"
+
+import "std/collections"
+import "std/iter"
+import "toolchain/diagnostics"
+import "vader/front/resolver"
+import "vader/front/typecheck"
+
+Fx :: import "vader/front/effects"
+
+/// What a server keeps of a project between two analyses.
+export SharedAnalysis :: struct {
+    /// The load the documents share.
+    load: LoadedProject
+    /// The groups of its modules typed so far.
+    typed: TypedModules = TypedModules {}
+    /// The modules that read a module read again since they were read: each is
+    /// read again before an analysis reads it.
+    stale: Set<string> = Set<string> {}
+    /// By document module, the summary of the effects of the rest of its view.
+    effects: Map<string, LayerEffects> = Map<string, LayerEffects> {}
+}
+
+/// The summary of the effects of every module of a document's view but its own
+/// group, before it is settled, and the groups it was made from (`layer_key`).
+export LayerEffects :: struct {
+    key: string
+    base: Fx.EffectBase
+}
+
+/// Analyse the document whose module is `id`: its typing over the groups kept,
+/// then the effects and the checks over the modules it reads.
+///
+/// @param id       the document's module, in the load (`add_document`).
+/// @param overlay  filesystem path -> unsaved source text, read before the disk.
+/// @param scope    what is kept of the checks.
+/// @return         the analysis, over the document's view of the load
+///                 (`document_view`) ; null when a module it reads could not be
+///                 read again, and the load is to be made again.
+export check_document :: fn(
+    self: SharedAnalysis,
+    id: string,
+    overlay: Map<string, string>,
+    scope: CheckScope = CheckScope {},
+) -> FileCheck | null {
+    read :: document_view(self.load, id)
+    stale :: read.modules.keys().filter((m) -> m in self.stale).collect()
+    for m in stale {
+        if !reload_module(self.load, m, overlay) {
+            return null
+        }
+        self.stale.remove(m)
+    }
+    view :: if stale.is_empty() { read } else { document_view(self.load, id) }
+    diags: Diagnostic[]: []
+    result :: check_view(view, self.typed, diags)
+    checked :: checked_over(view, result, summarised(self, view, result), diags, scope)
+    return file_check(view, checked, diags)
+}
+
+// The effects of `view`, typed as `result`: the document's module summarised over
+// the summary of the rest, kept while the rest stays typed as it is. A module
+// typed with others (the prelude's) is summarised with the rest.
+summarised :: fn(
+    self: SharedAnalysis,
+    view: LoadedProject,
+    result: CheckResult,
+) -> Fx.EffectSummary {
+    if !self.typed.typed_alone(view.entry) {
+        return Fx.summarise_effects(view, result)
+    }
+    key :: layer_key(view, self.typed)
+    kept :: self.effects[view.entry]
+    if kept != null && kept.key == key {
+        return Fx.summarise_over(kept.base, view, result)
+    }
+    base :: Fx.summarise_layer(view, layer_result(view, self.typed))
+    self.effects[view.entry] = LayerEffects { .key = key, .base = base }
+    return Fx.summarise_over(base, view, result)
+}
+
+/// Read the modules `ids` again, from `overlay`, and mark those that read them
+/// to be read again.
+///
+/// @param ids      module ids of the load.
+/// @param overlay  filesystem path -> unsaved source text, read before the disk.
+/// @return         whether they were read again ; when not, the load is to be
+///                 made again.
+export read_again :: fn(
+    self: SharedAnalysis,
+    ids: string[],
+    overlay: Map<string, string>,
+) -> bool {
+    for id in ids {
+        if !reload_module(self.load, id, overlay) {
+            return false
+        }
+        self.stale.remove(id)
+    }
+    readers_stale(self, ids)
+    return true
+}
+
+/// Add the document `entry_path` to the load (`add_document`).
+///
+/// @param entry_path          the document's file.
+/// @param include_path_flags  the roots the load was made with.
+/// @param overlay             filesystem path -> unsaved source text, read
+///                            before the disk.
+/// @return                    the document's module ; null when the load cannot
+///                            take it, and is left as it was.
+export join :: fn(
+    self: SharedAnalysis,
+    entry_path: string,
+    include_path_flags: string[],
+    overlay: Map<string, string>,
+) -> string | null {
+    id :: add_document(self.load, entry_path, include_path_flags, overlay) else return null
+    readers_stale(self, [id])
+    return id
+}
+
+/// Take the module `id` of a closed document out of the analyses: its tests out
+/// of the load (`remove_document`), the summary of the rest of its view dropped.
+///
+/// @param id       the module of the document closed.
+/// @param overlay  filesystem path -> unsaved source text, read before the disk.
+/// @return         whether the load stays usable ; when not, it is to be made
+///                 again.
+export leave :: fn(self: SharedAnalysis, id: string, overlay: Map<string, string>) -> bool {
+    self.effects.remove(id)
+    if !remove_document(self.load, id, overlay) {
+        return false
+    }
+    readers_stale(self, [id])
+    return true
+}
+
+// The modules `ids` were read again: forget their typing, and mark those that
+// read them to be read again.
+readers_stale :: fn(self: SharedAnalysis, ids: string[]) -> void {
+    readers :: readers_of(self.load, ids)
+    forget_typing(self.typed, ids)
+    forget_typing(self.typed, readers)
+    for reader in readers {
+        self.stale.add(reader)
+    }
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/abort"
+import "std/env"
+import "std/fs"
+import "std/path"
+import "std/sort"
+import "std/string"
+import "std/testing"
+
+// The diagnostics of `checked`, one line each, sorted.
+diagnostic_lines :: fn(checked: FileCheck) -> string {
+    lines: string[]: []
+    for d in dedup_diagnostics(checked.diags) {
+        start :: d.primary.start
+        lines.push("${d.code.id} ${start.file}:${start.line}:${start.column} ${d.detail}")
+    }
+    return sort(lines, compare_ascending).join("\n")
+}
+
+// A project of three modules written under `root`: `app` and `tool` import
+// `util`, each with an error, and `tool` imports a module no root holds.
+shared_files :: fn(root: string) -> Map<string, string> {
+    files :: Map<string, string> {}
+    files["${root}/app/main.vader"] = """
+        module "app"
+
+        import "util"
+
+        main :: fn() -> i32 = twice(2)
+
+        @test
+        test_app :: fn() -> void {
+            x: string: twice(1)
+        }
+        """
+    files["${root}/tool/main.vader"] = """
+        module "tool"
+
+        import "missing"
+        import "util"
+
+        run :: fn() -> string = twice(1)
+        """
+    files["${root}/util/util.vader"] = """
+        module "util"
+
+        export twice :: fn(x: i32) -> i32 = x * 2
+        """
+    for [path, text] in files {
+        assert_succeeds(create_dir(dir_of(path)))
+        assert_succeeds(write_file(path, text))
+    }
+    return files
+}
+
+// The diagnostics of the analysis of each document whose module is one of
+// `ids`, from `shared`, checked against those of the document's own load.
+checked_alike :: fn(
+    shared: SharedAnalysis,
+    root: string,
+    files: Map<string, string>,
+    ids: string[],
+) -> string[] {
+    seen: string[]: []
+    for id in ids {
+        checked :: check_document(shared, id, files, EDITOR_SCOPE) else panic("${id} is read again")
+        got :: diagnostic_lines(checked)
+        path :: "${id}/main.vader"
+        own :: check_file(path, files, [], root, false, under_test = true, scope = EDITOR_SCOPE)
+        assert_eq(got, diagnostic_lines(own))
+        seen.push(got)
+    }
+    return seen
+}
+
+@test
+test_the_documents_of_a_shared_analysis_are_checked_as_their_own_loads_check_them :: fn() -> void {
+    root :: join_path(temp_dir(), "vader_check_shared_analysis")
+    files :: shared_files(root)
+    load :: load_project("${root}/app/main.vader", [], root, overlay = files, under_test = true)
+    shared :: SharedAnalysis { .load = load }
+    tool :: shared.join("${root}/tool/main.vader", [], files) else ""
+    documents :: [shared.load.entry, tool]
+    first :: checked_alike(shared, root, files, documents)
+    assert(first[1].contains("R2001"), "the load's own diagnostics are the tool's")
+    typed :: shared.typed.typings
+    // Each document again: every group is kept.
+    _ :: checked_alike(shared, root, files, documents)
+    assert_eq(shared.typed.typings, typed)
+    // `util` changed: it and its readers are typed again, the rest is kept.
+    files["${root}/util/util.vader"] = """
+        module "util"
+
+        export twice :: fn(x: i32) -> string = "\${x}\${x}"
+        """
+    assert(read_again(shared, ["${root}/util"], files), "util is read again")
+    again :: checked_alike(shared, root, files, documents)
+    assert(again[0].contains("expected i32, got string"), "app reads util as edited")
+    assert_eq(shared.typed.typings, typed + 3)
+}

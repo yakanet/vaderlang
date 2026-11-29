@@ -1,15 +1,15 @@
-// tools/cli_tests/lsp/layered: the server types the dependencies of a document
-// once and the document over them at each edit, and reports what a whole
-// analysis reports.
+// tools/cli_tests/lsp/shared_projects: the open documents of a project share its
+// modules, each typed once until it or what it reads changes, and each document
+// is reported what an analysis of its own load reports.
 //
-// Every session runs with `VADER_LSP_VERIFY`: the server checks each layered
-// analysis, its diagnostics and the effects of every function, against the
-// analysis in one stage, and stops on a difference, so a publication that does not
-// come is a layer that went wrong. The edits cover a body, the surface of the
-// document (an impl of a trait the layer declares, the only impl of one), an
-// import added, which types the project anew, a dependency open in the editor and
-// edited, which drops the layer, and a document of the prelude, which every module
-// imports and no layer can do without.
+// Every session runs with `VADER_LSP_VERIFY`: the server checks each analysis,
+// its diagnostics and the effects of every function, against the analysis of the
+// document's own load, and stops on a difference, so a publication that does not
+// come is an analysis that went wrong. The edits cover a body, the surface of the
+// document (an impl of a trait it imports, the only impl of one), an import
+// added, which brings a module into the load, a dependency open in the editor and
+// edited, which its readers read again, and a document of the prelude, which
+// every module reads.
 
 module "tools/cli_tests/lsp"
 
@@ -48,18 +48,18 @@ APP :: """
 
 // A project of the modules `shapes` and `app`, the document `app` importing the
 // other, as `name` tells apart.
-layered_project :: fn(name: string) -> string {
-    dir :: scratch_dir("lsp_layered_${name}")
+shapes_project :: fn(name: string) -> string {
+    dir :: scratch_dir("lsp_shared_${name}")
     write_files(dir, [
-        ["vader.json", "{ \"name\": \"layered\" }\n"],
+        ["vader.json", "{ \"name\": \"shapes\" }\n"],
         ["shapes/shapes.vader", SHAPES],
         ["app/app.vader", APP],
     ])
     return dir
 }
 
-// A client on the project `dir` whose server checks every layered analysis
-// against a whole one.
+// A client on the project `dir` whose server checks every analysis against the
+// analysis of the document's own load.
 verifying_client :: fn(dir: string) -> Client =
     start_client(dir, options = RunOptions { .env = [["VADER_LSP_VERIFY", "1"]] })
 
@@ -92,8 +92,8 @@ diagnostics_from_edit :: fn(client: Client, uri: string, version: i64, text: str
 import "std/testing"
 
 @test
-test_an_edit_of_a_body_is_typed_over_the_layer_of_the_dependencies :: fn() -> void {
-    dir :: layered_project("body")
+test_an_edit_of_a_body_is_typed_over_the_modules_kept :: fn() -> void {
+    dir :: shapes_project("body")
     client :: opened_app(dir)
     uri :: app_uri(dir)
     broken :: APP.replace_all("side_area(2)", "side_area(\"two\")")
@@ -103,8 +103,8 @@ test_an_edit_of_a_body_is_typed_over_the_layer_of_the_dependencies :: fn() -> vo
 }
 
 @test
-test_an_impl_in_the_document_of_a_trait_of_the_layer_is_seen :: fn() -> void {
-    dir :: layered_project("impl")
+test_an_impl_in_the_document_of_a_trait_it_imports_is_seen :: fn() -> void {
+    dir :: shapes_project("impl")
     client :: opened_app(dir)
     uri :: app_uri(dir)
     square :: """
@@ -129,10 +129,10 @@ test_an_impl_in_the_document_of_a_trait_of_the_layer_is_seen :: fn() -> void {
 }
 
 @test
-test_the_only_impl_of_a_trait_of_the_layer_changes_what_its_callers_do :: fn() -> void {
-    // `grow_all` calls a member no impl of the layer has: once the document adds
+test_the_only_impl_of_an_imported_trait_changes_what_its_callers_do :: fn() -> void {
+    // `grow_all` calls a member no impl of `shapes` has: once the document adds
     // one, it resizes what it is lent.
-    dir :: layered_project("only_impl")
+    dir :: shapes_project("only_impl")
     client :: opened_app(dir)
     uri :: app_uri(dir)
     grower :: """
@@ -161,8 +161,8 @@ test_the_only_impl_of_a_trait_of_the_layer_changes_what_its_callers_do :: fn() -
 
 @test
 test_a_document_of_the_prelude_is_typed_whole :: fn() -> void {
-    // Every module imports the prelude: no layer of its project goes without it.
-    dir :: layered_project("prelude")
+    // Every module reads the prelude, which is typed with the modules it reads.
+    dir :: shapes_project("prelude")
     client :: opened_app(dir)
     path :: "${toolchain_home()}/lib/std/core/source_location.vader"
     uri :: file_uri(path)
@@ -191,7 +191,7 @@ test_a_use_of_a_declaration_with_no_body_for_the_host_shows_once_saved :: fn() -
 
         main :: fn() -> i32 = platform_tag() + side_area(2)
         """
-    dir :: layered_project("hole")
+    dir :: shapes_project("hole")
     assert_succeeds(write_file("${dir}/app/app.vader", holed))
     client :: verifying_client(dir)
     uri :: app_uri(dir)
@@ -207,8 +207,8 @@ test_a_use_of_a_declaration_with_no_body_for_the_host_shows_once_saved :: fn() -
 }
 
 @test
-test_an_import_added_to_the_document_types_the_project_anew :: fn() -> void {
-    dir :: layered_project("import")
+test_an_import_added_to_the_document_brings_its_module :: fn() -> void {
+    dir :: shapes_project("import")
     client :: opened_app(dir)
     uri :: app_uri(dir)
     with_string :: APP.replace_all("import \"shapes\"", "import \"shapes\"\nimport \"std/string\"")
@@ -219,15 +219,15 @@ test_an_import_added_to_the_document_types_the_project_anew :: fn() -> void {
 }
 
 @test
-test_an_edit_of_a_dependency_open_in_the_editor_drops_the_layer :: fn() -> void {
-    dir :: layered_project("dependency")
+test_an_edit_of_a_dependency_open_in_the_editor_types_its_readers_again :: fn() -> void {
+    dir :: shapes_project("dependency")
     client :: opened_app(dir)
     uri :: app_uri(dir)
     shapes_uri :: file_uri("${dir}/shapes/shapes.vader")
     opened :: mark(client)
     client.send(did_open(shapes_uri, SHAPES))
     assert_eq(error_places(diagnostics_of(client, shapes_uri, opened)), "")
-    // Typed again over the open `shapes`: the layer the edit below must drop.
+    // Typed over the open `shapes`, which the edit below reads again.
     assert_eq(edited(client, uri, 2, APP), "")
     renamed :: SHAPES.replace_all("side_area", "square_area")
     assert_eq(edited(client, shapes_uri, 2, renamed), "")

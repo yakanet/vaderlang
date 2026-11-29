@@ -50,9 +50,10 @@ export ProjectCache :: struct {
     /// The project's references, built on the first request that reads them
     /// (`reference_index_of`).
     references:        ReferenceIndex | null = null
-    /// Whether the entry was typed over a layer of its dependencies
-    /// (`layers.vader`), which nothing that lowers may read.
-    layered:           bool = false
+    /// Whether the entry was typed over what the server keeps of its project
+    /// (`shared_projects.vader`): each module holds the tables of the document's
+    /// view, which nothing that lowers may read.
+    shared:            bool = false
 }
 
 /// The references of `cached`, built once per cache entry : find-usages, rename
@@ -115,10 +116,10 @@ export ServerState :: struct {
     /// second slot is the same defect as a stale first one, twice as hard to
     /// notice.
     cache_prev:                 ProjectCache | null
-    /// entry path -> the dependencies of a document typed once, which its
-    /// module is typed over at each edit (`layers.vader`). At most
-    /// `MAX_LAYERS`.
-    layers:                     Map<string, AnalysisLayer> = Map<string, AnalysisLayer> {}
+    /// The folder of a project (or of a document of none) -> what its open
+    /// documents share: one load and the modules typed so far
+    /// (`shared_projects.vader`).
+    projects:                   Map<string, SharedProject> = Map<string, SharedProject> {}
     /// Last union (no-selection) load: the navigation view. Separate from
     /// `cache` because the cut happens at LOAD time: one `LoadedProject` cannot
     /// serve both the targeted diagnostics and the navigation over every body.
@@ -367,13 +368,13 @@ export typed_project_for :: fn(self: ServerState, file_path: string) -> ProjectC
     }
     // No extra seed, and `dump_types` off: the LSP reads expr_types (hover/defs)
     // but never the dump-only expr_kinds / node_spans tables.
-    fc :: layered_check(self, entry_path)
+    fc :: shared_check(self, entry_path)
     learn_expanded_copies(self, fc.project, entry_path)
     entry :: ProjectCache {
         .entry_path = entry_path, .project = fc.project, .result = fc.result, .effects = fc.effects,
         .diags = fc.diags,
         .module_name_index = module_index_by_name(fc.project),
-        .layered = entry_path in self.layers,
+        .shared = analysed_shared(self, entry_path),
     }
     self.cache_prev = self.cache
     self.cache = entry
@@ -568,7 +569,7 @@ export handle_did_open :: fn(self: ServerState, params: JsonValue) -> void {
     }
     self.indices[uri] = build_index(uri, text, self.position_encoding)
     forget_analyses(self)
-    forget_layers_of_document(self, uri)
+    note_changed_document(self, uri)
     publish_diagnostics_for_uri(self, uri, run_the_vm = true)
 }
 
@@ -643,7 +644,7 @@ export handle_did_change :: fn(self: ServerState, params: JsonValue) -> void {
         return
     }
     self.indices[uri] = build_index(uri, text, self.position_encoding)
-    forget_layers_of_document(self, uri)
+    note_changed_document(self, uri)
     // The sites of a find-usages moved with the text.
     self.usages = null
     // Debounced (see vader/tools/lsp/main.vader). Keep the now-stale typed
@@ -689,7 +690,7 @@ drop_document :: fn(self: ServerState, uri: string) -> void {
         return
     }
     forget_analyses(self)
-    forget_layers_of_document(self, uri)
+    close_shared_document(self, uri)
     self.dirty.remove(uri)
     self.analysed_files.remove(uri)
     self.published.remove(uri)
@@ -841,7 +842,7 @@ export handle_did_change_watched_files :: fn(self: ServerState, params: JsonValu
         return
     }
     forget_analyses(self)
-    self.layers.clear()
+    self.projects.clear()
     self.union_cache = null
     self.wit_stage = WitStage {}
     for [uri, _] in self.docs {

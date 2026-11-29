@@ -147,32 +147,41 @@ the driver reports or emits until the driver's exit stops it, which prints the
 rest: a module emitted then is one no round writes. A `vader.json` is served by the
 same build, its driver standing in `vader` itself (`manifest_peer`).
 
-## The language server: a document over its layer
+## The language server: the modules of a project, typed once
 
-The language server analyses the project rooted at the open document, so no other
-module of it imports the document's, the prelude aside. It types every other module
-once, a layer (`check_layer` in `vader/pipeline/check`), and keeps it; at each edit
-it reads the document's module again in place (`reload_entry_module`) and types it
-over the layer (`check_entry_over`).
+The open documents of a project share one load and the typing of its modules
+(ADR 0192). The server keeps them per project folder
+(`vader/tools/lsp/analysis/shared_projects.vader`, over `SharedAnalysis` in
+`vader/pipeline/check/shared.vader`).
 
-- The typecheck runs in stages (`check_project_stage`): a stage extends copies of
-  the tables of the stages below (`StageBase`) and never writes them. The command
-  line types every module in one stage over an empty base.
-- The effect summary of the layer is kept before it is settled (`EffectBase`). An
-  edit walks the document's functions, walks again those of the layer whose calls
-  dispatch on a trait the document implements (`Skeleton.dispatches`), solves only
-  them and what reaches them, then settles the views, frozen values, widenings and
-  tasks in full (`summarise_over`).
+- The load (`vader/front/resolver/shared_load.vader`): a document joins it at its
+  first analysis with its tests and its imports (`add_document`), when every
+  module it reads is, under its own roots, the one the load holds; any module is
+  read again in place (`reload_module`), its new ids past the load's. A document
+  is analysed over the modules it reads (`document_view`).
+- The typecheck runs in groups (`check_view` in `module_stages.vader`): the
+  strongly connected groups of the view, bottom up, each typed once per read of
+  its modules over the contributions of the groups it reads (`StageBase`), and
+  kept (`TypedModules`). The view gets copies of the typed modules holding the
+  tables of the whole view.
+- An edit, an opening or a closing marks the document's file; the next analysis
+  reads its module again, and the modules that read it lose their typing and are
+  read again before an analysis reads them. A file a module gains or loses makes
+  the load again.
+- The effect summary of the rest of a document's view is kept before it is
+  settled (`EffectBase`), while the groups it comes from stay typed as they are
+  (`layer_key`). An edit walks the document's functions, walks again those whose
+  calls dispatch on a trait the document implements (`Skeleton.dispatches`),
+  solves only them and what reaches them, then settles the views, frozen values,
+  widenings and tasks in full (`summarise_over`).
 - The checks keep the document's module (`EDITOR_SCOPE`): those run per module
   run on it alone. The walk for R2041, which spans the program, runs when the
-  document is opened or saved. The unused-export lint walks the names the layer
-  gathered once (`ExportRefs`) with the document's.
-- A changed import, a body a stage writes after the comptime, or a document of the
-  prelude falls back to a whole analysis. A change to a file of a layer, or to the
-  roots its project declares, drops the layer.
-- With `VADER_LSP_VERIFY` set, the server compares every layered analysis to the
-  whole one, diagnostics and effects, and stops on a difference: the tests of the
-  server run under it.
+  document is opened or saved.
+- A body a stage writes after the comptime, or a document whose imports resolve
+  otherwise than the load's, falls back to an analysis of its own load.
+- With `VADER_LSP_VERIFY` set, the server compares every analysis to the one of
+  the document's own load, diagnostics and effects, and stops on a difference:
+  the tests of the server run under it.
 
 ### Moving files and folders
 

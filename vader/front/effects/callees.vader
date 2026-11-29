@@ -184,7 +184,7 @@ export extended_index :: fn(
     project: LoadedProject,
     modules: Map<string, TypedProgram>,
 ) -> CalleeIndex {
-    index :: clone_index(layer)
+    index :: clone_index(layer, project)
     note_holes(index, project)
     entry :: project.modules[project.entry] else return index
     typed :: modules[project.entry] else return index
@@ -192,15 +192,16 @@ export extended_index :: fn(
     return index
 }
 
-// An index holding what `index` holds, apart from it, its cache of members empty:
-// the entry's impls add to the members of their traits.
-clone_index :: fn(index: CalleeIndex) -> CalleeIndex {
+// An index of `project` holding what `index` holds, apart from it, its cache of
+// members empty: the entry's impls add to the members of their traits.
+clone_index :: fn(index: CalleeIndex, project: LoadedProject) -> CalleeIndex {
     built_by :: Map<i32, Set<i32>> {}
     for [node, builders] in index.built_by {
         built_by[node] = builders.clone()
     }
     return CalleeIndex {
         ...index,
+        .project = project,
         .functions = index.functions.clone(),
         .nodes = index.nodes.clone(),
         .default_nodes = index.default_nodes.clone(),

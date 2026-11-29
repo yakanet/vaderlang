@@ -75,7 +75,7 @@ export publish_diagnostics_for_uri :: fn(
         diags.push_all(Fx.uncovered_use_diagnostics(cached.effects, cached.result))
         bake_values(self, file_path, cached, evaluated, diags)
     }
-    diags.push_all(lint_diagnostics(self, cached))
+    diags.push_all(lint_project(cached.project))
     link_generated_origins(diags, cached.project)
     publish(self, uri, file_path, diags)
 }
@@ -92,9 +92,10 @@ files_of_project :: fn(project: LoadedProject) -> Set<string> {
 }
 
 // Bake the values the project of `cached` leaves to the VM, their errors into
-// `diags`. The VM lowers the project, which a layered analysis cannot serve: the
-// tables of its layer miss the entry's impls (`layers.vader`). Its values are
-// baked from an analysis in one stage then.
+// `diags`. The VM lowers the project, which an analysis over what the server
+// keeps of a project cannot serve: its modules are shared with the other
+// documents (`shared_projects.vader`). Its values are baked from an analysis of
+// its own then.
 bake_values :: fn(
     self: ServerState,
     file_path: string,
@@ -102,7 +103,7 @@ bake_values :: fn(
     evaluated: EvaluatedProject,
     diags: Diagnostic[],
 ) -> void {
-    if !cached.layered || !project_defers_a_value(cached.project, evaluated) {
+    if !cached.shared || !project_defers_a_value(cached.project, evaluated) {
         bake_own_values_on_host(cached.project, evaluated, diags)
         return
     }

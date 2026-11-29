@@ -17,6 +17,9 @@
 module "vader/front/typecheck"
 
 import "std/collections"
+import "std/iter"
+import "std/sort"
+import "std/string"
 import "toolchain/diagnostics"
 import "vader/front/resolver"
 import "vader/support/fixpoint"
@@ -33,6 +36,252 @@ import "vader/support/fixpoint"
 export check_project_by_module :: fn(
     project: LoadedProject, diags: Diagnostic[], dump_types: bool,
 ) -> CheckResult {
+    graph :: module_groups(project)
+    seed :: project_seed(project)
+    contributions: StageBase[]: []
+    entry_result: CheckResult | null = null
+    for g in 0..<graph.groups.len() {
+        stage :: Set<string> {}
+        stage.add_all(graph.members(g))
+        base :: graph.base_of(g, contributions)
+        checked :: check_seeded_stage(project, seed, diags, dump_types, stage, base)
+        contributions.push(contribution_of(checked.stage, base))
+        if project.entry in stage {
+            entry_result = checked
+        }
+    }
+    result :: entry_result else return check_project_with_bodies(project, diags, dump_types)
+    whole :: composed(contributions)
+    // What a module was typed against stays its dependencies'; what reads the
+    // program whole after the typing (the lowering, which dispatches a trait
+    // call to every impl of the program) finds every impl from any module.
+    imports_to :: resolver_imports(whole.import_targets)
+    for [_, typed] in result.all_modules {
+        share_stage_tables(typed, whole, imports_to)
+    }
+    return CheckResult { ...result, .stage = whole }
+}
+
+/// The groups of modules a load typed, each once per read of its modules, kept
+/// from one analysis to the next (`check_view`).
+export TypedModules :: struct {
+    /// By module id, the group it was typed in.
+    groups: Map<string, TypedGroup> = Map<string, TypedGroup> {}
+    /// How many groups were typed: what the cache spares shows against it.
+    typings: i64 = 0
+}
+
+/// A group of modules typed together, over the contributions of its
+/// dependencies.
+export TypedGroup :: struct {
+    /// Its modules, by id.
+    members: string[]
+    /// What its stage added to the base of its dependencies.
+    contribution: StageBase
+    /// The modules its entry imports, as its stage typed them (`CheckResult.others`).
+    others: TypedProgram[]
+    /// What its typing reported.
+    diags: Diagnostic[]
+    /// Its rank among the groups the cache typed: another group, or the same
+    /// typed again, has another.
+    serial: i64
+}
+
+/// Forget the typing of the modules `ids`, each read again: with the group each
+/// was typed in.
+///
+/// @param ids  module ids.
+export forget_typing :: fn(self: TypedModules, ids: string[]) -> void {
+    for id in ids {
+        group :: self.groups[id] else continue
+        for member in group.members {
+            self.groups.remove(member)
+        }
+    }
+}
+
+/// Type the project of a document, `view`, over what `cache` keeps: each group of
+/// its modules the cache lacks is typed once, as the entry of its stage, and kept.
+/// A group is typed alike whichever document asks for it first.
+///
+/// Every module of the result is a copy holding the tables of the whole view,
+/// as one stage would give them (`share_stage_tables`): the cache keeps the
+/// tables of each group's own stage, which the next group reads.
+///
+/// @param view   the project of a document (`document_view`), its entry the
+///               document's module ; no function of it waits for the comptime
+///               to get its body.
+/// @param cache  the groups typed so far, which takes the groups typed now.
+/// @param diags  receives what the typing of the document's group reported.
+/// @return       the result of the document's group, with every module of the
+///               view.
+export check_view :: fn(
+    view: LoadedProject,
+    cache: TypedModules,
+    diags: Diagnostic[],
+) -> CheckResult {
+    graph :: module_groups(view)
+    seed: ProjectSeed | null = null
+    contributions: StageBase[]: []
+    entry_group: TypedGroup | null = null
+    for g in 0..<graph.groups.len() {
+        members :: graph.members(g)
+        group :: kept_group(cache, members) else {
+            sown :: seed else project_seed(view)
+            seed = sown
+            type_group(cache, view, sown, members, graph.base_of(g, contributions))
+        }
+        contributions.push(group.contribution)
+        if view.entry in members {
+            entry_group = group
+        }
+    }
+    group :: entry_group else return check_project_with_bodies(view, diags, false)
+    diags.push_all(group.diags)
+    whole :: composed(contributions)
+    copies :: copies_sharing(whole)
+    return CheckResult {
+        .typed = copies[view.entry] else empty_fallback(view),
+        .others = group.others.map((o) -> copies[o.resolved.path] else o).collect(),
+        .all_modules = copies,
+        .stage = whole,
+    }
+}
+
+/// Whether the module `id` was typed in a group of its own: no other module
+/// reads it and is read by it.
+///
+/// @param id  a module typed so far.
+export typed_alone :: fn(self: TypedModules, id: string) -> bool {
+    group :: self.groups[id] else return false
+    return group.members.len() == 1
+}
+
+/// The groups the typing of `view` rests on besides the document's own, as one
+/// key: it changes when one of them is typed again. What is derived from those
+/// groups alone, as the summary of their effects, holds while it does not.
+///
+/// @param view   the project of a document, typed (`check_view`).
+/// @param cache  the groups typed so far.
+export layer_key :: fn(view: LoadedProject, cache: TypedModules) -> string {
+    serials: i64[]: []
+    for [id, _] in view.modules {
+        group :: cache.groups[id] else continue
+        if !group.members.contains(view.entry) && !serials.contains(group.serial) {
+            serials.push(group.serial)
+        }
+    }
+    return sort(serials, (a, b) -> a < b).map((s) -> "${s}").collect().join(",")
+}
+
+/// The typing of every module of `view` but the document's group, each module a
+/// copy holding the tables of those groups: what the summary of their effects
+/// reads (`summarise_layer`).
+///
+/// @param view   the project of a document, typed (`check_view`).
+/// @param cache  the groups typed so far.
+export layer_result :: fn(view: LoadedProject, cache: TypedModules) -> CheckResult {
+    graph :: module_groups(view)
+    below :: StageBase {}
+    for g in 0..<graph.groups.len() {
+        members :: graph.members(g)
+        if members.contains(view.entry) {
+            continue
+        }
+        group :: kept_group(cache, members) else continue
+        add_contribution(below, group.contribution)
+    }
+    copies :: copies_sharing(below)
+    return CheckResult {
+        .typed = empty_fallback(view),
+        .others = [],
+        .all_modules = copies,
+        .stage = below,
+    }
+}
+
+// A copy of each module of `base` holding its tables (`share_stage_tables`),
+// which `base` holds then in their place.
+copies_sharing :: fn(base: StageBase) -> Map<string, TypedProgram> {
+    imports_to :: resolver_imports(base.import_targets)
+    copies :: Map<string, TypedProgram> {}
+    for [id, typed] in base.modules {
+        copy :: TypedProgram { ...typed, .resolved = ResolvedModule { ...typed.resolved } }
+        share_stage_tables(copy, base, imports_to)
+        copies[id] = copy
+    }
+    base.modules = copies
+    return copies
+}
+
+// The group of `members` as `cache` keeps it, null when it keeps none: one of
+// them was read again since, or the group is another.
+kept_group :: fn(cache: TypedModules, members: string[]) -> TypedGroup | null {
+    group :: cache.groups[members[0]] else return null
+    if group.members.len() != members.len() {
+        return null
+    }
+    return if members.all_match((m) -> group.members.contains(m)) { group } else { null }
+}
+
+// Type the modules `members` of `view` over `base`, the entry of `view` as the
+// entry of their stage when it is one of them, else the first of them, and keep
+// them in `cache`.
+type_group :: fn(
+    cache: TypedModules,
+    view: LoadedProject,
+    seed: ProjectSeed,
+    members: string[],
+    base: StageBase,
+) -> TypedGroup {
+    entry :: if view.entry in members { view.entry } else { members[0] }
+    stage :: Set<string> {}
+    stage.add_all(members)
+    // What the members' impls report as they are filled goes to `project.diags`.
+    project :: LoadedProject { ...view, .entry = entry, .diags = [] }
+    diags: Diagnostic[]: []
+    checked :: check_seeded_stage(project, seed, diags, false, stage, base)
+    diags.push_all(project.diags)
+    for member in members {
+        typed :: checked.all_modules[member] else continue
+        if member != entry {
+            diags.push_all(typed.resolved.diags)
+        }
+    }
+    group :: TypedGroup {
+        .members = members,
+        .contribution = contribution_of(checked.stage, base),
+        .others = checked.others,
+        .diags = diags,
+        .serial = cache.typings,
+    }
+    cache.typings += 1
+    for member in members {
+        cache.groups[member] = group
+    }
+    return group
+}
+
+// The base `contributions` make, composed in their order.
+composed :: fn(contributions: StageBase[]) -> StageBase {
+    whole :: StageBase {}
+    for c in contributions {
+        add_contribution(whole, c)
+    }
+    return whole
+}
+
+// The modules of a project grouped by strong connection, bottom up: each group
+// reads the groups before it alone.
+ModuleGroups :: struct {
+    ids: string[]
+    groups: i32[][]
+    successors: i32[][]
+    group_of: i32[]
+}
+
+// The groups of the modules of `project`.
+module_groups :: fn(project: LoadedProject) -> ModuleGroups {
     ids: string[]: []
     position :: Map<string, i32> {}
     for [id, _] in project.modules {
@@ -56,40 +305,29 @@ export check_project_by_module :: fn(
             group_of[node] = i32(g)
         }
     }
-    seed :: project_seed(project)
-    contributions: StageBase[]: []
-    entry_result: CheckResult | null = null
-    for g in 0..<groups.len() {
-        below :: groups_below(groups[g], successors, group_of)
-        base :: StageBase {}
-        for h in 0..<g {
-            if i32(h) in below {
-                add_contribution(base, contributions[h])
-            }
-        }
-        stage :: Set<string> {}
-        for node in groups[g] {
-            stage.add(ids[node])
-        }
-        checked :: check_seeded_stage(project, seed, diags, dump_types, stage, base)
-        contributions.push(contribution_of(checked.stage, base))
-        if project.entry in stage {
-            entry_result = checked
+    return ModuleGroups {
+        .ids = ids,
+        .groups = groups,
+        .successors = successors,
+        .group_of = group_of,
+    }
+}
+
+// The ids of the modules of the group `g`.
+members :: fn(self: ModuleGroups, g: i64) -> string[] =
+    self.groups[g].map((n) -> self.ids[n]).collect()
+
+// The base the group `g` is typed over: the contributions of the groups it reads,
+// of `contributions`, one per group before it.
+base_of :: fn(self: ModuleGroups, g: i64, contributions: StageBase[]) -> StageBase {
+    below :: groups_below(self.groups[g], self.successors, self.group_of)
+    base :: StageBase {}
+    for h in 0..<g {
+        if i32(h) in below {
+            add_contribution(base, contributions[h])
         }
     }
-    result :: entry_result else return check_project_with_bodies(project, diags, dump_types)
-    whole :: StageBase {}
-    for c in contributions {
-        add_contribution(whole, c)
-    }
-    // What a module was typed against stays its dependencies'; what reads the
-    // program whole after the typing (the lowering, which dispatches a trait
-    // call to every impl of the program) finds every impl from any module.
-    imports_to :: resolver_imports(whole.import_targets)
-    for [_, typed] in result.all_modules {
-        share_stage_tables(typed, whole, imports_to)
-    }
-    return CheckResult { ...result, .stage = whole }
+    return base
 }
 
 // The groups the modules `members` reach through their dependencies, their own

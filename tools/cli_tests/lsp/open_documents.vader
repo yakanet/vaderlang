@@ -229,7 +229,7 @@ test_an_open_document_is_found_again_whichever_way_the_client_spells_its_uri :: 
 
 @test
 test_saving_a_module_publishes_again_the_open_documents_that_import_it :: fn() -> void {
-    dir :: layered_project("open_importer")
+    dir :: shapes_project("open_importer")
     client :: start_client(dir)
     app :: app_uri(dir)
     shapes :: file_uri("${dir}/shapes/shapes.vader")
@@ -247,7 +247,7 @@ test_saving_a_module_publishes_again_the_open_documents_that_import_it :: fn() -
 
 @test
 test_closing_a_module_never_saved_publishes_again_the_open_documents_that_import_it :: fn() -> void {
-    dir :: layered_project("closed_importer")
+    dir :: shapes_project("closed_importer")
     client :: start_client(dir)
     app :: app_uri(dir)
     shapes :: file_uri("${dir}/shapes/shapes.vader")

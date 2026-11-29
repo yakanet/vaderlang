@@ -1,0 +1,256 @@
+// vader/tools/lsp/analysis/shared_projects: the analyses of the open documents
+// of a project, over one load and the modules typed so far.
+//
+// The documents of a project share what the server keeps of it
+// (`SharedAnalysis`, `vader/pipeline/check/shared.vader`): a document joins its
+// load at its first analysis, and is analysed over the modules it reads, the
+// ones an earlier analysis typed kept as they were. A file edited, opened or
+// closed is read again at the next analysis, and the modules that read it are
+// typed again; a file a module gains or loses, or a module that cannot be read
+// again alone, makes the load again.
+//
+// With `VADER_LSP_VERIFY` set, every analysis is checked against the analysis
+// of the document's own load, the server stopping on a difference: the oracle
+// the tests of the server run under.
+
+module "vader/tools/lsp/analysis"
+
+import "std/abort"
+import "std/collections"
+import "std/env"
+import "std/iter"
+import "std/math"
+import "std/path"
+import "std/sort"
+import "std/string"
+import "std/uri"
+import "toolchain/diagnostics"
+import "vader/front/resolver"
+import "vader/pipeline/check"
+
+Fx :: import "vader/front/effects"
+
+/// What the server keeps of a project, which its open documents share.
+export SharedProject :: struct {
+    analysis: SharedAnalysis
+    /// The path of each document analysed -> its module in the load.
+    documents: Map<string, string> = Map<string, string> {}
+    /// The files edited, opened or closed since the last analysis.
+    changed: Set<string> = Set<string> {}
+}
+
+/// Load and typecheck the project of the document `entry_path` over what the
+/// server keeps of its project, made when it keeps nothing or cannot use it: a
+/// project whose functions wait for the comptime to get their body, or a
+/// document that reads its modules otherwise than the load does, is analysed
+/// from a load of its own, which the server does not keep.
+///
+/// @param entry_path  the file the analysis starts at (`analysis_entry`).
+/// @return            the analysis ; `self.projects` holds the project of the
+///                    document when it was analysed over it.
+export shared_check :: fn(self: ServerState, entry_path: string) -> FileCheck {
+    overlay :: doc_overlay(self)
+    key :: project_or_folder_of_document(entry_path)
+    kept :: self.projects[key]
+    if kept != null {
+        checked :: kept_check(self, kept, entry_path, overlay)
+        if checked != null {
+            return verified(self, entry_path, checked)
+        }
+        self.projects.remove(key)
+    }
+    load :: load_project(
+        entry_path,
+        self.include_flags,
+        project_of_document(entry_path),
+        overlay = overlay,
+        under_test = true,
+    )
+    if !is_shareable(load) {
+        diags: Diagnostic[]: []
+        return file_check(load, check_project(load, diags, false, EDITOR_SCOPE), diags)
+    }
+    made :: SharedProject { .analysis = SharedAnalysis { .load = load } }
+    made.documents[entry_path] = load.entry
+    checked :: kept_check(self, made, entry_path, overlay)
+        else return check_with_modules(self, entry_path, [], EDITOR_SCOPE)
+    self.projects[key] = made
+    return verified(self, entry_path, checked)
+}
+
+// The analysis of the document `entry_path` over `project`, which it joins at
+// its first: one of its own load when the load cannot take it ; null when the
+// project is to be made again.
+kept_check :: fn(
+    self: ServerState,
+    project: SharedProject,
+    entry_path: string,
+    overlay: Map<string, string>,
+) -> FileCheck | null {
+    if !read_changes(project, overlay) {
+        return null
+    }
+    id :: joined(self, project, entry_path, overlay)
+        else return check_with_modules(self, entry_path, [], EDITOR_SCOPE)
+    return check_document(project.analysis, id, overlay, EDITOR_SCOPE)
+}
+
+/// Whether the analysis of the document `entry_path` was made over what the
+/// server keeps of its project.
+///
+/// @param entry_path  the file the analysis starts at.
+export analysed_shared :: fn(self: ServerState, entry_path: string) -> bool {
+    kept :: self.projects[project_or_folder_of_document(entry_path)] else return false
+    return entry_path in kept.documents
+}
+
+/// The document `uri` was edited or opened: its file is read again at the next
+/// analysis of each project.
+///
+/// @param uri  a document's URI.
+export note_changed_document :: fn(self: ServerState, uri: string) -> void {
+    path :: path_of_uri(uri) else return
+    for [_, project] in self.projects {
+        project.changed.add(path)
+    }
+}
+
+/// The document `uri` was closed: its module leaves the projects it was
+/// analysed in, with its tests, unless another open document is of it; a
+/// project with no document left goes. Its file is read again, from the disk.
+///
+/// @param uri  a document's URI, already out of `self.docs`.
+export close_shared_document :: fn(self: ServerState, uri: string) -> void {
+    path :: path_of_uri(uri) else return
+    overlay :: doc_overlay(self)
+    gone: string[]: []
+    for [key, project] in self.projects {
+        project.changed.add(path)
+        id :: project.documents[path] else continue
+        project.documents.remove(path)
+        if project.documents.is_empty() || !left_out(project, id, overlay) {
+            gone.push(key)
+        }
+    }
+    for key in gone {
+        self.projects.remove(key)
+    }
+}
+
+/// Forget the projects inside the folder `root`: they were loaded from the roots
+/// it declared, which changed.
+///
+/// @param root  the folder of a driven project.
+export forget_projects_inside :: fn(self: ServerState, root: string) -> void {
+    gone :: self.projects.keys().filter((key) -> is_inside(key, root)).collect()
+    for key in gone {
+        self.projects.remove(key)
+    }
+}
+
+// Take the tests of the module `id` out of `project`, unless another of its
+// documents is of `id`: whether the load stays usable.
+left_out :: fn(project: SharedProject, id: string, overlay: Map<string, string>) -> bool {
+    if project.documents.values().any_match((other) -> other == id) {
+        return true
+    }
+    return project.analysis.leave(id, overlay)
+}
+
+// The module of the document `entry_path` in `project`, joined at its first
+// analysis ; null when the load cannot take it.
+joined :: fn(
+    self: ServerState,
+    project: SharedProject,
+    entry_path: string,
+    overlay: Map<string, string>,
+) -> string | null {
+    known :: project.documents[entry_path]
+    if known != null {
+        return known
+    }
+    id :: project.analysis.join(entry_path, self.include_flags, overlay) else return null
+    project.documents[entry_path] = id
+    return id
+}
+
+// Read again the modules of the files `project` saw change: whether its load
+// stays usable. A file a module of it gains or loses changes what the module
+// is, which only a new load tells.
+read_changes :: fn(project: SharedProject, overlay: Map<string, string>) -> bool {
+    load :: project.analysis.load
+    ids: string[]: []
+    for path in project.changed {
+        id :: module_of_file(load, path) else {
+            if load.modules[dir_of(path)] != null {
+                return false
+            }
+            continue
+        }
+        if !ids.contains(id) {
+            ids.push(id)
+        }
+    }
+    project.changed.clear()
+    return read_again(project.analysis, ids, overlay)
+}
+
+// `shared`, once checked against the analysis of the document's own load when
+// `VADER_LSP_VERIFY` is set: a difference in the diagnostics of the entry's
+// files, or in the effects of any function, stops the server.
+verified :: fn(self: ServerState, entry_path: string, shared: FileCheck) -> FileCheck {
+    if get_env("VADER_LSP_VERIFY") == null {
+        return shared
+    }
+    whole :: check_with_modules(self, entry_path, [], EDITOR_SCOPE)
+    entry :: shared.project.modules[shared.project.entry] else return shared
+    files :: file_paths_of(entry)
+    expected :: listed(whole.diags, files)
+    got :: listed(shared.diags, files)
+    if got != expected {
+        panic("the shared analysis of `${entry_path}` differs from its own\n"
+            + "--- shared\n${got}\n--- own\n${expected}")
+    }
+    scope :: shared.project.modules.values().map((m) -> m.module.display_path).collect()
+    shared_effects :: Fx.dump_effects(shared.effects, scope)
+    whole_effects :: Fx.dump_effects(whole.effects, scope)
+    if shared_effects != whole_effects {
+        panic("the shared effects of `${entry_path}` differ from their own\n"
+            + first_difference(shared_effects, whole_effects))
+    }
+    return shared
+}
+
+// The first line where `shared` and `whole` differ, under the module and the
+// function the dump last named, with each side's.
+first_difference :: fn(shared: string, whole: string) -> string {
+    a :: shared.split("\n")
+    b :: whole.split("\n")
+    shorter :: min(a.len(), b.len())
+    module: string = ""
+    function: string = ""
+    for i in 0..<shorter {
+        if a[i] != b[i] {
+            return "${module}\n${function}\nline ${i + 1}\n--- shared\n${a[i]}\n--- own\n${b[i]}"
+        }
+        if a[i].starts_with("## ") {
+            module = a[i]
+        }
+        if a[i].starts_with("fn ") {
+            function = a[i]
+        }
+    }
+    return "${module}\n--- shared: ${a.len()} lines, own: ${b.len()} lines"
+}
+
+// The diagnostics of `diags` in `files`, one line each, sorted.
+listed :: fn(diags: Diagnostic[], files: Set<string>) -> string {
+    lines: string[]: []
+    for d in dedup_diagnostics(diags) {
+        if d.primary.start.file in files {
+            start :: d.primary.start
+            lines.push("${d.code.id} ${start.line}:${start.column} ${d.detail}")
+        }
+    }
+    return sort(lines, compare_ascending).join("\n")
+}

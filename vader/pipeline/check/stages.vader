@@ -13,7 +13,6 @@ import "std/collections"
 import "std/iter"
 import "toolchain/diagnostics"
 import "toolchain/stage"
-import "vader/front/dead_code"
 import "vader/front/resolver"
 import "vader/front/typecheck"
 Fx :: import "vader/front/effects"
@@ -33,9 +32,6 @@ CheckInput :: struct {
     /// Whether to look for the uses of the declarations target selection left
     /// without a body (R2041).
     uses_of_holes: bool = true
-    /// The names every module writes, gathered beforehand (`ExportRefs`): the
-    /// unused-export check walks them instead of gathering them again.
-    exports: ExportRefs | null = null
 }
 
 /// What a client keeps of the checks.
@@ -155,10 +151,9 @@ needs_typing :: fn(stages: CheckStage[]) -> bool =
 /// as they need: no stage of `.Lint` needs types today, so nothing is typed.
 ///
 /// @param project  the loaded project.
-/// @param exports  the names its modules write, when the caller gathered them.
-export lint_project :: fn(project: LoadedProject, exports: ExportRefs | null = null) -> Diagnostic[] {
+export lint_project :: fn(project: LoadedProject) -> Diagnostic[] {
     stages :: active_stages(.Lint)
-    input :: CheckInput { ...input_for(project, stages), .exports = exports }
+    input :: input_for(project, stages)
     return run_checks(plan_checks(stages, input), input)
 }
 

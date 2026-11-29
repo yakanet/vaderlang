@@ -193,9 +193,8 @@ export DeadExport :: struct {
 }
 
 /// What the unused-export walk reads of some modules: the names each declaration
-/// references, the roots, and the exported functions it may flag. Gathered once
-/// for the modules an edit leaves alone (`export_refs_of_project`), and extended
-/// with the others.
+/// references, the roots, and the exported functions it may flag
+/// (`export_refs_of_project`).
 export ExportRefs :: struct {
     refs_by_name: Map<string, string[]> = Map<string, string[]> {}
     root_names: string[] = []
@@ -207,12 +206,9 @@ export ExportRefs :: struct {
     has_main: bool = false
 }
 
-/// Add the declarations `decls` and the discarded bodies `discarded` of a module.
-///
-/// @param refs       what is gathered so far.
-/// @param decls      the module's top-level declarations.
-/// @param discarded  the bodies target selection discarded from it.
-export add_decls :: fn(refs: ExportRefs, decls: AST.Decl[], discarded: AST.FnDecl[] = []) -> void {
+// Add the declarations `decls` and the bodies target selection discarded from
+// their module, `discarded`, to `refs`.
+add_decls :: fn(refs: ExportRefs, decls: AST.Decl[], discarded: AST.FnDecl[] = []) -> void {
     for d in decls {
         nd :: collect_decl_refs(d, refs.seed_refs) else continue
         register_refs(refs.refs_by_name, nd.name, nd.refs)
@@ -278,40 +274,20 @@ export dead_exports_in :: fn(refs: ExportRefs) -> DeadExport[] {
     return refs.flaggable.filter((e) -> e.name !in reachable).collect()
 }
 
-/// What `refs` gathered, apart from it: what is added to either leaves the other
-/// alone.
-///
-/// @param refs  the references to copy.
-export clone_export_refs :: fn(refs: ExportRefs) -> ExportRefs {
-    return ExportRefs {
-        .refs_by_name = refs.refs_by_name.clone_lists(),
-        .root_names = refs.root_names.clone(),
-        .seed_refs = refs.seed_refs.clone(),
-        .flaggable = refs.flaggable.clone(),
-        .has_main = refs.has_main,
-    }
-}
-
 /// What the unused-export walk reads of the modules of `project` the toolchain
-/// does not ship, but the one `skipped` names.
+/// does not ship.
 ///
 /// @param project  the loaded module graph.
-/// @param skipped  a module id left out, or null for none.
-export export_refs_of_project :: fn(project: LoadedProject, skipped: string | null = null) -> ExportRefs {
+export export_refs_of_project :: fn(project: LoadedProject) -> ExportRefs {
     refs :: ExportRefs {}
-    for [id, lm] in project.modules {
-        if id != skipped {
-            refs.add_module(lm)
-        }
+    for [_, lm] in project.modules {
+        refs.add_module(lm)
     }
     return refs
 }
 
-/// Add the module `lm` to `refs`, unless the toolchain ships it.
-///
-/// @param refs  what is gathered so far.
-/// @param lm    a loaded module.
-export add_module :: fn(refs: ExportRefs, lm: LoadedModule) -> void {
+// Add the module `lm` to `refs`, unless the toolchain ships it.
+add_module :: fn(refs: ExportRefs, lm: LoadedModule) -> void {
     // Where a module came from, not what it is called: `lib/` hosts every
     // namespace the toolchain ships, so a `std/` name test would put `json`,
     // `regex` and `toolchain` inside a project's lint scope: reporting W0012 on

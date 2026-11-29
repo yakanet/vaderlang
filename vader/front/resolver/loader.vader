@@ -101,6 +101,11 @@ export LoadedModule :: struct {
     /// The trait of each impl among the declarations that went, as written: the
     /// module declares them, for a reader that asks what loading it brings.
     lost_impl_traits: string[] = []
+    /// What the load reported in the files of the module, its import cycles
+    /// aside (`LoadState.cycles`).
+    diags: Diagnostic[] = []
+    /// Its declarations no body covers for the target.
+    uncovered: UncoveredDecl[] = []
 }
 
 /// Build the module graph rooted at `entry_path`. Returns the loaded
@@ -249,7 +254,12 @@ export load_project :: fn(
             // what makes `run` / `test` / `lint` / `dump` / the LSP consistent.
             load_baked_target(ctx, bake_target, build)
             collect_deferred(ctx)
-            detect_import_cycles(modules, index, loader_diags)
+            owners :: owners_of_files(modules)
+            place_diagnostics(ctx, loader_diags, owners)
+            detect_cycles(ctx, owners)
+            for [_, found] in ctx.cycles {
+                loader_diags.push_all(found)
+            }
             return LoadedProject {
                 .entry = entry_module.folder,
                 .modules = modules,
@@ -459,6 +469,10 @@ LoadState :: struct {
     /// baked build constants and the module that names their types, the seeds
     /// the caller named (`module_dependencies`).
     implicit: Set<string> = Set<string> {}
+    /// The import cycles, by the module whose import closes each.
+    cycles: Map<string, Diagnostic[]> = Map<string, Diagnostic[]> {}
+    /// What the load reported in no file of a module.
+    unplaced: Diagnostic[] = []
 }
 
 // A module read and not yet collected: what `ingest_module` knew of it.
@@ -620,6 +634,47 @@ read_and_parse :: fn(
     return out
 }
 
+// Give each module of `ctx` the diagnostics of `diags` in its files, `owners` the
+// module of each file: those in no file of a module stay unplaced.
+place_diagnostics :: fn(
+    ctx: LoadState,
+    diags: Diagnostic[],
+    owners: Map<string, LoadedModule>,
+) -> void {
+    for d in diags {
+        owner :: owners[d.primary.start.file] else {
+            ctx.unplaced.push(d)
+            continue
+        }
+        owner.diags.push(d)
+    }
+}
+
+// The module of each file of `modules`, by path.
+owners_of_files :: fn(modules: Map<string, LoadedModule>) -> Map<string, LoadedModule> {
+    out :: Map<string, LoadedModule> {}
+    for [_, loaded] in modules {
+        for f in loaded.module.files {
+            out[f.path] = loaded
+        }
+    }
+    return out
+}
+
+// Find the import cycles of the modules of `ctx` again, each under the module
+// whose import closes it, `owners` the module of each file.
+detect_cycles :: fn(ctx: LoadState, owners: Map<string, LoadedModule>) -> void {
+    found: Diagnostic[]: []
+    detect_import_cycles(ctx.modules, ctx.index, found)
+    ctx.cycles = Map<string, Diagnostic[]> {}
+    for d in found {
+        owner :: owners[d.primary.start.file] else continue
+        cycles :: ctx.cycles[owner.module.id] else []
+        cycles.push(d)
+        ctx.cycles[owner.module.id] = cycles
+    }
+}
+
 // Detect import cycles once every module is loaded: R2005. The load BFS only
 // dedupes (a back-edge to an already-loaded module is silently dropped), so the
 // cycle is invisible there ; a separate three-colour DFS over the resolved
@@ -774,6 +829,7 @@ loaded_module :: fn(ctx: LoadState, read: DeferredModule, collected: CollectedMo
         .files_without_tests = read.files_without_tests,
         .trimmed = read.trimmed,
         .lost_impl_traits = read.lost_impl_traits,
+        .uncovered = read.uncovered,
         .module = Module {
             .id           = read.found.folder,
             // Display path is the module's declared name (`module "..."`),
