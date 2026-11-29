@@ -1,5 +1,22 @@
 #include "bootstrap.split.h"
 
+static bool system_posix$Fd$Equals$equals(int32_t l0, int32_t l1);
+
+static bool system_posix$Fd$Equals$equals(int32_t l0, int32_t l1) {
+	return l0 == l1;
+}
+
+bool system_posix$Fd$Equals$equals$guard(int32_t l0, vader_box_t l1) {
+	int32_t l2;
+	bool t0;
+	if (l1.tag == 646u) {
+		l2 = ((int32_t) l1.payload.i);
+		t0 = system_posix$Fd$Equals$equals(l0, l2);
+		return t0;
+	}
+	return false;
+}
+
 vader_string_t system_posix$up_to_nul(void* l0) {
 	int64_t l1, l2, l3;
 	vader_box_t t0 = vader_box_null();
@@ -19,7 +36,7 @@ vader_string_t system_posix$up_to_nul(void* l0) {
 	while ((l2 < l3)) {
 		vader_array_t* _a0_slotarr = ((vader_array_t*) l0);
 		VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
-		t0 = vader_array_read_u8(_a0_slotarr, vader_array_offset(_a0_slotarr) + (size_t) l2, 647u);
+		t0 = vader_array_read_u8(_a0_slotarr, vader_array_offset(_a0_slotarr) + (size_t) l2, 684u);
 		t1 = ((uint8_t) t0.payload.i);
 		if (t1 == INT32_C(0)) {
 			l1 = l2;

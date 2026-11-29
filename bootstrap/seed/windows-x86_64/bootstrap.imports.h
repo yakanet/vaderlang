@@ -8,7 +8,7 @@
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static inline void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 31u, 647u);
+	return (void*) vader_string_bytes_view(a0, 34u, 684u);
 }
 
 static inline vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {
@@ -31,8 +31,8 @@ static inline void vader_host_std_core$Runtime$count_allocations(void) {
 	vader_gc_count_allocations();
 }
 
-static inline int64_t vader_host_std_core$Runtime$spawn_thread(void* a0, int64_t a1) {
-	return vader_scheduler_spawn_numbered(a0, a1);
+static inline int64_t vader_host_std_core$Runtime$spawn_thread(void* a0, int64_t a1, vader_string_t a2) {
+	return vader_scheduler_spawn(a0, a1, a2);
 }
 
 static inline void vader_host_std_core$Runtime$park(void) {
@@ -179,6 +179,7 @@ extern bool vader_host_system_windows$query_performance_frequency(void* a0);
 
 void std_console$stderr_is_console$keep(void);
 void std_console$stdout_is_console$keep(void);
+bool system_windows$Handle$Equals$equals$guard(void* l0, vader_box_t l1);
 vader_string_t system_windows$from_wide(void* l0, int32_t l1);
 void* system_windows$to_wide(vader_string_t l0);
 

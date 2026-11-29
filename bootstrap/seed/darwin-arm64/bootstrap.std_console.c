@@ -1,8 +1,24 @@
 #include "bootstrap.split.h"
 
+static bool std_console$Stream$Equals$equals(uint8_t l0, uint8_t l1);
 static void std_console$write(uint8_t l0, vader_string_t l1);
 static int32_t std_console$write_bytes(uint8_t l0, void* l1, int64_t l2);
 static bool std_console$write_text(uint8_t l0, vader_string_t l1);
+
+static bool std_console$Stream$Equals$equals(uint8_t l0, uint8_t l1) {
+	return l0 == l1;
+}
+
+bool std_console$Stream$Equals$equals$guard(uint8_t l0, vader_box_t l1) {
+	uint8_t l2;
+	bool t0;
+	if (l1.tag == 644u) {
+		l2 = ((uint8_t) l1.payload.i);
+		t0 = std_console$Stream$Equals$equals(l0, l2);
+		return t0;
+	}
+	return false;
+}
 
 void std_console$eprintln__string(vader_string_t l0) {
 	vader_string_t l1 = 0;
