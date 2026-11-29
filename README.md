@@ -62,7 +62,7 @@ vader run shapes.vader
 - **Explicit nullability, no exceptions.** There is no implicit `null`: a value is nullable only as an explicit `T | null` union. Errors are values too, returned in a union with the success type. Both are checked (and narrowed) at compile time.
 - **No OOP, no boilerplate.** No classes, no inheritance. UFCS (`a.f(b)` ≡ `f(a, b)`) gives you method-call ergonomics over plain functions and structs.
 - **Metaprogramming without macros.** `@comptime` runs real Vader at compile time: no text substitution, no runtime reflection.
-- **Compiles to fast native code.** A C backend (`vader build`) produces native binaries backed by a precise generational GC; a bytecode VM (`vader run`) executes without a build step. WASM is on the roadmap.
+- **Compiles to fast native code.** A C backend (`vader build`) produces native binaries backed by a precise generational GC; a bytecode VM (`vader run`) executes without a build step. A WebAssembly emitter (`--target=wasi-wasm32`) translates part of the language so far.
 - **Self-hosted, reproducibly.** The compiler is written in Vader and compiles itself to a *byte-for-byte* fixed point. A committed C seed lets any machine with a C compiler rebuild the whole toolchain from source.
 
 > **Status: hobby project.** The backends run the examples end-to-end but are not battle-tested, treat Vader as an experiment, not a tool to build on yet. The compiler internals (frontend → midir CFG → bytecode → C) are documented in [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md).
@@ -214,7 +214,7 @@ vader dump -s typed-ast      examples/hello/hello.vader   # same, via the alias
 | `--emit=executable` | A native executable **plus** the intermediate C source (`<out>.c`)  | Default. Invokes `cc` (auto-detected). Runtime lives at `runtime/c/`. The `.c` is kept so it can be inspected/profiled. |
 | `--emit=c`      | Just the generated C source                                         | Drive the C compiler yourself, or stash the C as a snapshot.                                                         |
 | `--emit=bytecode-text` | Textual `.virt` bytecode                                          | Round-trippable: `vader run program.virt` re-executes without re-parsing.                                            |
-| `--target=browser-wasm32` | *(not yet implemented)*                                     | Direct WebAssembly emission with the WASM GC proposal. A `.wasm` module is `--emit=executable` for a wasm platform, not an artefact kind of its own. Planned, not started. |
+| `--target=wasi-wasm32` | A WebAssembly component, on Wasm GC                          | `wasmtime run` or `--run` runs it; no C compiler needed. A `.wasm` module is `--emit=executable` for a wasm platform, not an artefact kind of its own. The emitter translates part of the language so far, and names what stops a build. `browser-wasm32` is planned. |
 
 ```sh
 vader build --emit=executable --out=/tmp/foo foo.vader            # native binary + foo.c
@@ -265,7 +265,7 @@ bin/vwin test                       # push the tree, then the test runner with -
 
 Measured: a full bootstrap in the guest runs in **~80 s** on an M-series Mac (6 vCPU), against ~4 min for the bootstrap step alone on a GitHub runner. It builds `aarch64` with clang, so it covers OS behaviour rather than the `x86_64-w64-mingw32` codegen CI uses, see the directory's README for that distinction and the rest of the setup.
 
-Snapshot tests live under `tests/snippets/<name>/` (a `_main.vader` + one `*.snapshot` per stage); the runner's `--update` regenerates them, then `git diff` to review. Contributor conventions: the AST is never mutated (each phase produces side-tables keyed by node identity), every phase emits `Diagnostic`s rather than throwing (codes namespaced `L0`/`P1`/`R2`/`T3`/`C4`/`M5`/`H6`/`I7`/`W0`), and a single midir backbone feeds the VM, the C emitter, and the future WASM emitter. The architecture is documented in [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md).
+Snapshot tests live under `tests/snippets/<name>/` (a `_main.vader` + one `*.snapshot` per stage); the runner's `--update` regenerates them, then `git diff` to review. Contributor conventions: the AST is never mutated (each phase produces side-tables keyed by node identity), every phase emits `Diagnostic`s rather than throwing (codes namespaced `L0`/`P1`/`R2`/`T3`/`C4`/`M5`/`H6`/`I7`/`W0`), and a single midir backbone feeds the VM, the C emitter, and the WASM emitter. The architecture is documented in [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md).
 
 ### Releasing
 
@@ -282,7 +282,7 @@ The live, item-by-item roadmap is in [`TODO.md`](./TODO.md). High-level mileston
 | **0: Bootstrap** | Project scaffold, test runner, CLI stub | ✓ done |
 | **1: First compiler** | Full TypeScript pipeline: lexer → … → midir CFG → bytecode VM (`vader run`) + C emitter with a precise Cheney GC (`vader build`). Traits, tuples, typed enums, `@comptime`, `vader test`, `vader fmt`, and `std/` (io / string / math / collections / iter / sort / json / path / process / runtime / testing) all landed. | shipped |
 | **2: Self-hosting** | Port the compiler to Vader and reach the fixed point (the Vader-built compiler reproduces its own generated C byte-for-byte). The full pipeline is self-hosted, a committed C seed rebuilds the toolchain from a stock C compiler, and the legacy TypeScript `src/` has been retired. | ✓ done |
-| **3: Beyond self-hosting** | WASM emitter (bytecode → WASM with GC types), concurrency, networking, richer editor support, multi-platform CI. | pending |
+| **3: Beyond self-hosting** | WASM emitter (bytecode → WASM with GC types), concurrency, networking, richer editor support, multi-platform CI. | in progress |
 
 ## Further reading
 
