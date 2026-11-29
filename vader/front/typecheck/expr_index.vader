@@ -202,39 +202,9 @@ export index_route :: fn(target: Type, trait_key: string, typed: TypedProgram) -
 /// @return           the trait's arguments, empty for a trait without any ; null when
 ///                   no bound names the trait.
 param_trait_args :: fn(tp: TypeParamType, trait_key: string, typed: TypedProgram) -> Type[] | null {
-    own :: typed.resolved.type_param_bounds[tp.symbol.id]
-    if own != null {
-        args :: bounded_trait_args(own, trait_key, typed)
-        if args != null {
-            return args
-        }
-    }
-    shared :: typed.type_param_bound_traits[tp.symbol.id] else return null
-    found :: shared.traits.find((t) -> trait_key_of(t.symbol) == trait_key) else return null
+    bound :: typed.type_param_bound_traits[tp.symbol.id] else return null
+    found :: bound.traits.find((t) -> trait_key_of(t.symbol) == trait_key) else return null
     return found.args
-}
-
-/// The type args of a named trait carried by a TypeParam's bound (e.g.
-/// `Index<I, T>` / `IndexSet<I, V>` in `[C: Index<i64, T>]`), or null when the
-/// bound names no such trait. Walks `A & B` intersections the same way
-/// `bound_trait_declaring` (field.vader) does.
-bounded_trait_args :: fn(bound: AST.Expr, trait_key: string, typed: TypedProgram) -> Type[] | null {
-    if bound is AST.BinaryExpr {
-        if bound.op == .BitAnd {
-            l :: bounded_trait_args(bound.left, trait_key, typed)
-            if l != null {
-                return l
-            }
-            return bounded_trait_args(bound.right, trait_key, typed)
-        }
-    }
-    bound_ty :: type_from_expr(bound, typed.resolved, [])
-    if bound_ty is TraitType {
-        if trait_key_of(bound_ty.symbol) == trait_key {
-            return bound_ty.args
-        }
-    }
-    return null
 }
 
 /// The key type K `target[index]` takes through its own impl of `trait_key`, or null

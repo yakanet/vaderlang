@@ -579,15 +579,8 @@ type_member :: fn(owner: Type, name: string, file: string, typed: TypedProgram) 
 // The trait bounding `tp` that declares `name` : its own bound, or one its struct puts
 // on it when `tp` is an impl's (`Sorted<T> implements Size`, `type_param_bound_traits`).
 bound_declaring :: fn(tp: TypeParamType, name: string, typed: TypedProgram) -> TraitType | null {
-    own :: typed.resolved.type_param_bounds[tp.symbol.id]
-    if own != null {
-        found :: bound_trait_declaring(own, name, typed)
-        if found != null {
-            return found
-        }
-    }
-    shared :: typed.type_param_bound_traits[tp.symbol.id] else return null
-    return shared.traits.find((t) -> trait_member_decl(t, name, typed) != null)
+    bound :: typed.type_param_bound_traits[tp.symbol.id] else return null
+    return bound.traits.find((t) -> trait_member_decl(t, name, typed) != null)
 }
 
 // The member `name` of `trait_ty`, `Self` standing for `owner`.
@@ -620,28 +613,6 @@ builtin_equals_member :: fn(owner: Type, name: string, typed: TypedProgram) -> T
     }
     owner_trait :: TraitType { .symbol = sym, .args = [] }
     return trait_type_member(owner_trait, owner, name, typed)
-}
-
-// The trait of `bound` (an `A & B` walked left first) that declares `name`.
-bound_trait_declaring :: fn(
-    bound: AST.Expr,
-    name: string,
-    typed: TypedProgram,
-) -> TraitType | null {
-    if bound is AST.BinaryExpr {
-        if bound.op == .BitAnd {
-            left :: bound_trait_declaring(bound.left, name, typed)
-            if left != null {
-                return left
-            }
-            return bound_trait_declaring(bound.right, name, typed)
-        }
-    }
-    bound_ty :: type_from_expr(bound, typed.resolved, [])
-    if bound_ty is TraitType && trait_member_decl(bound_ty, name, typed) !is null {
-        return bound_ty
-    }
-    return null
 }
 
 // The declaration of `trait_ty`'s member `name`.
@@ -1923,31 +1894,11 @@ type_param_member_detail :: fn(tp: TypeParamType, field: string, typed: TypedPro
 /// @param typed  the module the receiver is written in.
 export typeparam_bound_method_names :: fn(tp: TypeParamType, typed: TypedProgram) -> string[] {
     out: string[]: []
-    own :: typed.resolved.type_param_bounds[tp.symbol.id]
-    if own != null {
-        collect_bound_method_names(own, typed, out)
-    }
-    shared :: typed.type_param_bound_traits[tp.symbol.id] else return out
-    for t in shared.traits {
+    bound :: typed.type_param_bound_traits[tp.symbol.id] else return out
+    for t in bound.traits {
         push_trait_member_names(t, typed, out)
     }
     return out
-}
-
-// Append every trait-method name reachable through `bound` (single trait or
-// `A & B`) into `out`. Mirrors `bound_trait_declaring`'s bound walk.
-collect_bound_method_names :: fn(bound: AST.Expr, typed: TypedProgram, out: string[]) -> void {
-    if bound is AST.BinaryExpr {
-        if bound.op == .BitAnd {
-            collect_bound_method_names(bound.left, typed, out)
-            collect_bound_method_names(bound.right, typed, out)
-            return
-        }
-    }
-    bound_ty :: type_from_expr(bound, typed.resolved, [])
-    if bound_ty is TraitType {
-        push_trait_member_names(bound_ty, typed, out)
-    }
 }
 
 // Append the name of every member `t` declares into `out`.
@@ -1986,6 +1937,21 @@ first_field_in_last_fn :: fn(src: string) -> FieldFixture {
         return FieldFixture { .typed = result.typed, .field = field }
     }
     return FieldFixture { .typed = result.typed, .field = null }
+}
+
+@test
+test_type_param_bound_names_each_method_once :: fn() -> void {
+    src :: """
+Shape :: trait {
+    area :: fn(self) -> f64
+}
+measure :: fn<T: Shape>(s: T) -> f64 { return s.area() }
+"""
+    fx :: first_field_in_last_fn(src)
+    sym :: fx.typed.resolved.idents.values().find((s) -> s.kind == .TypeParam)
+        else return assert(false, "expected the type parameter `T`")
+    names :: typeparam_bound_method_names(TypeParamType { .symbol = sym }, fx.typed)
+    assert_eq(names.join(","), "area")
 }
 
 @test

@@ -528,7 +528,7 @@ unmet_bound_detail :: fn(
 // no vtable carries.
 // A type still unknown here is not held against the bound.
 satisfies_bound :: fn(arg: Type, trait_key: string, typed: TypedProgram) -> bool = match arg {
-    is TypeParamType -> bound_names_trait(arg, trait_key, typed)
+    is TypeParamType -> param_trait_args(arg, trait_key, typed) != null
     is UnionType     -> (all_satisfy_bound(arg.variants, trait_key, typed)
         && (trait_key != EQUALS_TRAIT_KEY || untagged_beside_variant(arg) == null))
     is TraitType     -> trait_key_of(arg.symbol) == trait_key || struct_implements_trait(arg, trait_key, typed)
@@ -541,18 +541,6 @@ satisfies_bound :: fn(arg: Type, trait_key: string, typed: TypedProgram) -> bool
     is PrimitiveType | RangeType | StructType | EnumType | TupleType | FnType | TypeMetaType -> {
         struct_implements_trait(arg, trait_key, typed)
     }
-}
-
-// Whether `t`'s bound names `trait_key`, read from the project table, where a
-// parameter an impl borrows from its struct also carries the struct's bound.
-bound_names_trait :: fn(t: TypeParamType, trait_key: string, typed: TypedProgram) -> bool {
-    bound :: typed.type_param_bound_traits[t.symbol.id] else return false
-    for trait_ty in bound.traits {
-        if trait_key_of(trait_ty.symbol) == trait_key {
-            return true
-        }
-    }
-    return false
 }
 
 // A variant of `u` with no tag of its own (`is_untagged`) that sits beside another

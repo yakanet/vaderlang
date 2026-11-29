@@ -40,6 +40,7 @@ export check_module :: fn(
     diags: Diagnostic[],
 ) -> CheckResult {
     typed :: new_typed_program(resolved)
+    record_type_param_bounds(resolved, typed.type_param_bound_traits)
     declare_module(program.decls, resolved, typed, diags)
     expand_struct_spreads(typed, diags)
     validate_extern_types(typed, diags)
