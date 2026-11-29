@@ -15,7 +15,7 @@
   expr 21:34    IdentExpr      :: IOError
   expr 21:9     CallExpr       :: void
   expr 21:9     IdentExpr      :: fn(T) -> void
-  expr 229:62   IdentExpr      :: i64
+  expr 232:62   IdentExpr      :: i64
   expr 24:11    CallExpr       :: IOError | void
   expr 24:11    IdentExpr      :: fn(string, RemoveOptions) -> IOError | void
   expr 24:18    IdentExpr      :: string

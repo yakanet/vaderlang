@@ -86,6 +86,7 @@
     fn std.core.decode_tail  // std_core$decode_tail
     fn std.core.finish_buffer  // std_core$finish_buffer
     fn std.core.index_of<u8>  // std_core$index_of__u8
+    fn std.core.is_empty  // std_core$is_empty_1
     fn std.core.is_utf8_continuation  // std_core$is_utf8_continuation
     fn std.core.len  // std_core$len_1
     fn std.core.write_bool  // std_core$write_bool
@@ -116,6 +117,8 @@
     fn std.fs.create  // std_fs$create
     fn std.fs.fd_of  // std_fs$fd_of
     fn std.fs.has_nul  // std_fs$has_nul
+    fn std.fs.in_evaluation_directory  // std_fs$in_evaluation_directory
+    fn std.fs.in_working_directory  // std_fs$in_working_directory
     fn std.fs.invalid_options  // std_fs$invalid_options
     fn std.fs.is_a_directory  // std_fs$is_a_directory
     fn std.fs.kind_of  // std_fs$kind_of
@@ -168,7 +171,10 @@
     fn std_numbers$SignMode$Equals$equals
     fn std_numbers$SignMode$Equals$equals$guard
   std/path
+    fn std.path.is_absolute_on  // std_path$is_absolute_on
+    fn std.path.is_anchored  // std_path$is_anchored
     fn std.path.is_ascii_letter  // std_path$is_ascii_letter
+    fn std.path.join_on  // std_path$join_on
     fn std.path.next_separator  // std_path$next_separator
     fn std.path.prefix_length  // std_path$prefix_length
     fn std.path.root_length  // std_path$root_length
@@ -179,6 +185,7 @@
   std/string
     fn std.string.ends_with  // std_string$ends_with
     fn std.string.matches_at  // std_string$matches_at
+    fn std.string.starts_with  // std_string$starts_with
   std/target
     fn std_target$Arch$Equals$equals
     fn std_target$Arch$Equals$equals$guard

@@ -43,7 +43,7 @@
                   } :string)
                   if (entry.kind == EntryKind(1)) && self.options.descend(entry) {
                       listed: ListedEntry[] = {
-                          __fallback_1: IOError | ListedEntry[] = std.fs.list_dir(entry.path)
+                          __fallback_1: IOError | ListedEntry[] = std.fs.list_dir(std.fs.in_working_directory(entry.path))
                           listed: IOError | ListedEntry[] = __fallback_1
                           if __fallback_1 is IOError {
                               {
@@ -183,9 +183,10 @@
     fn std.fs.fd_of  // std_fs$fd_of
     fn std.fs.glob_files  // std_fs$glob_files
     fn std.fs.has_nul  // std_fs$has_nul
+    fn std.fs.in_evaluation_directory  // std_fs$in_evaluation_directory
+    fn std.fs.in_working_directory  // std_fs$in_working_directory
     fn std.fs.invalid_options  // std_fs$invalid_options
     fn std.fs.is_a_directory  // std_fs$is_a_directory
-    fn std.fs.is_dir  // std_fs$is_dir
     fn std.fs.kind_of  // std_fs$kind_of
     fn std.fs.kind_of_dirent  // std_fs$kind_of_dirent
     fn std.fs.link_flag  // std_fs$link_flag
@@ -200,6 +201,7 @@
     fn std.fs.remove_directory  // std_fs$remove_directory
     fn std.fs.stat_cells  // std_fs$stat_cells
     fn std.fs.system_close  // std_fs$system_close
+    fn std.fs.system_is_dir  // std_fs$system_is_dir
     fn std.fs.system_open  // std_fs$system_open
     fn std.fs.system_remove  // std_fs$system_remove
     fn std.fs.system_remove_directory  // std_fs$system_remove_directory

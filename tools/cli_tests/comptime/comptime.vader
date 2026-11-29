@@ -1,8 +1,8 @@
-// tools/cli_tests/comptime/comptime: a `@comptime` value is evaluated in the
-// folder of the file that declares it.
+// tools/cli_tests/comptime/comptime: a `@comptime` value is evaluated with the
+// folder of the file that declares it as its working directory.
 //
 // A relative path it reads names a file beside that source, wherever the
-// compiler was started, and the compiler's working directory comes back after.
+// compiler was started, and the compiler's own working directory never moves.
 // The source sits in `src/`, the compiler runs from the folder above, and the
 // path of the binary is relative: a working directory left in `src/` would put
 // it in the wrong place. The data holds what a text path would mangle (a NUL,
@@ -59,6 +59,35 @@ staged_reader :: fn(name: string) -> string {
     assert_succeeds(write_file("${dir}/src/main.vader", READER))
     return dir
 }
+
+// A program whose first `@comptime` value moves to `data/` and reads there,
+// and whose second reads beside the source again.
+MOVER :: r"""
+    module "main"
+
+    import "std/abort"
+    import "std/console"
+    import "std/env"
+    import "std/fs"
+
+    INNER :: @comptime {
+        moved :: set_current_working_directory("data")
+            else panic("cannot move: ${moved.message()}")
+        read :: read_file_string("inner.txt") else panic("cannot read: ${read.message()}")
+        return read
+    }
+
+    OUTER :: @comptime {
+        read :: read_file_string("outer.txt") else panic("cannot read: ${read.message()}")
+        return read
+    }
+
+    main :: fn() -> i32 {
+        println(INNER)
+        println(OUTER)
+        return 0
+    }
+    """
 
 // A module whose `@comptime` value reads `icon.bin` beside it, and says so.
 ASSETS :: r"""
@@ -179,6 +208,18 @@ test_a_comptime_read_names_a_file_beside_its_source_in_a_native_build :: fn() ->
     ran :: succeeded(run_command([executable_path("${dir}/out/main")], options))
         else panic(ran.message())
     assert_eq(ran.stdout, expected_output())
+}
+
+@test
+test_a_comptime_value_that_moves_its_working_directory_moves_itself_alone :: fn() -> void {
+    dir :: scratch_dir("comptime_mover")
+    assert_succeeds(create_dir("${dir}/src/data"))
+    assert_succeeds(write_file("${dir}/src/data/inner.txt", "inner"))
+    assert_succeeds(write_file("${dir}/src/outer.txt", "outer"))
+    assert_succeeds(write_file("${dir}/src/main.vader", MOVER))
+    ran :: vader_in(dir, ["run", "src/main.vader"])
+    assert_eq(ran.stderr, "")
+    assert_eq(ran.stdout, "inner\nouter\n")
 }
 
 @test

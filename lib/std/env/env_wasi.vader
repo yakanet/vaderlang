@@ -59,10 +59,10 @@ system_unset_env :: fn(name: string) -> void | IOError {
 current_executable_location :: fn() -> Path = Path(".")
 
 @target(.Wasi)
-current_working_directory :: fn() -> Path = wasi_env().cwd.to_path()
+system_current_working_directory :: fn() -> Path = wasi_env().cwd.to_path()
 
 @target(.Wasi)
-set_current_working_directory :: fn(path: string) -> void | IOError {
+system_set_current_working_directory :: fn(path: string) -> void | IOError {
     env :: wasi_env()
     env.cwd = string((env.cwd.to_path() / path).normalize())
 }

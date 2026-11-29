@@ -18,6 +18,7 @@ module "vader/vm"
 
 bc :: import "vader/core/bytecode"
 Fs :: import "std/fs"
+import "std/path"
 
 // The register file and frame stack of one run.
 RegMachine :: struct {
@@ -1119,7 +1120,8 @@ serve_import :: fn(
     }
     if id == .ComptimeSetWorkingDirectory {
         read :: read_string(args[0], origin, "set_comptime_working_directory") else return read
-        path :: string(read)
+        current :: state.comptime_working_directory else return HostOk { .value = BoolVal(false) }
+        path :: string((current.to_path() / string(read)).normalize())
         if !Fs.is_dir(path) {
             return HostOk { .value = BoolVal(false) }
         }

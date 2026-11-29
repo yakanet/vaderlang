@@ -1,9 +1,10 @@
 // std/fs/fs_wasi: the files of a WASI program, through `wasi:filesystem`.
 //
 // A WASI program reaches only the directories the host preopens. A path is
-// resolved as wasi-libc resolves it: under the preopened directory whose name
-// prefixes it by whole components, the longest and at a tie the latest, a
-// relative path under `.`.
+// resolved as wasi-libc resolves it: joined to the working directory of the
+// program (`in_working_directory`, before any body here sees it), then under
+// the preopened directory whose name prefixes it by whole components, the
+// longest and at a tie the latest, a relative path under `.`.
 // A file is the descriptor `open-at` returns, held by its `File` with its
 // position and the read under way: the stream `read-via-stream` opens at the
 // position on the first read, kept until it ends or a write or a seek moves the
@@ -258,25 +259,25 @@ nanoseconds_of :: fn(instant: WasiFs.Instant | null) -> i64 {
 }
 
 @target(.Wasi)
-exists :: fn(path: string) -> bool = stat_of(path) != null
+system_exists :: fn(path: string) -> bool = stat_of(path) != null
 
-// WASI has no `realpath`: the path is joined to the working directory, relative
-// when the host names none, and normalized lexically, its links left as they
-// are.
+// WASI has no `realpath`: the path, joined to the working directory and
+// normalized lexically, is kept with its links as they are; relative when the
+// host names no working directory.
 @target(.Wasi)
-real_path :: fn(path: string) -> Path | IOError {
+system_real_path :: fn(path: string) -> Path | IOError {
     reached :: stat_at(path, true) else return reached
-    return (current_working_directory() / path).normalize()
+    return path.to_path()
 }
 
 @target(.Wasi)
-is_dir :: fn(path: string) -> bool {
+system_is_dir :: fn(path: string) -> bool {
     stat :: stat_of(path) else return false
     return entry_kind_of(stat.type) == .Directory
 }
 
 @target(.Wasi)
-modification_time :: fn(path: string) -> i64 | IOError {
+system_modification_time :: fn(path: string) -> i64 | IOError {
     stat :: stat_at(path, true) else return stat
     return nanoseconds_of(stat.data_modification_timestamp)
 }
@@ -299,7 +300,8 @@ system_set_read_only :: fn(path: string, read_only: bool) -> void | IOError =
 // A directory above a preopened one is there, though the program cannot reach
 // it: `create_dir` passes it on the way to the one it creates.
 @target(.Wasi)
-mkdir_one :: fn(path: string) -> bool = mkdir_new(path) || is_dir(path) || holds_a_preopen(path)
+mkdir_one :: fn(path: string) -> bool =
+    mkdir_new(path) || system_is_dir(path) || holds_a_preopen(path)
 
 // Whether `path` is a directory above a preopened one.
 holds_a_preopen :: fn(path: string) -> bool {

@@ -4,9 +4,11 @@
 
 module "std/fs"
 
+import "std/env"
 import "std/io"
 import "std/numbers"
 import "std/path"
+import "std/target"
 import "std/time"
 import "system/posix"
 import "system/windows"
@@ -121,10 +123,10 @@ export write_file :: fn(path: string, content: u8[] | string) -> void | IOError 
 mkdir_one :: fn(path: string) -> bool = false
 
 @target(.Linux, .Darwin)
-mkdir_one :: fn(path: string) -> bool = sys_mkdir(path, 0o777) == 0 || is_dir(path)
+mkdir_one :: fn(path: string) -> bool = sys_mkdir(path, 0o777) == 0 || system_is_dir(path)
 
 @target(.Windows)
-mkdir_one :: fn(path: string) -> bool = create_directory(to_wide(path), null) || is_dir(path)
+mkdir_one :: fn(path: string) -> bool = create_directory(to_wide(path), null) || system_is_dir(path)
 
 /// Create `path` and every missing parent, the way `mkdir -p` does.
 ///
@@ -138,7 +140,8 @@ export create_dir :: fn(path: string) -> void | IOError {
     if path.byte_len() == 0 {
         return IOError { .msg = "empty path" }
     }
-    if path.byte_len() >= 4096 {
+    at :: in_working_directory(path)
+    if at.byte_len() >= 4096 {
         return IOError { .msg = "path too long" }
     }
     // Each prefix in turn after the root, skipping repeated separators. A root
@@ -146,18 +149,18 @@ export create_dir :: fn(path: string) -> void | IOError {
     // and the re-test then asks about "the current directory ON DRIVE C:", a
     // per-drive notion that need not exist when the process works from another
     // drive (a CI runner on `D:\a\...` with a `C:` temp directory).
-    for i in string(path.to_path().root()).byte_len()..<path.byte_len() {
-        if path.byte_at(i) != '/' {
+    for i in string(at.to_path().root()).byte_len()..<at.byte_len() {
+        if at.byte_at(i) != '/' {
             continue
         }
-        if path.byte_at(i - 1) == '/' {
+        if at.byte_at(i - 1) == '/' {
             continue
         }
-        if !mkdir_one(path.byte_slice(0, i)) {
+        if !mkdir_one(at.byte_slice(0, i)) {
             return IOError { .msg = "cannot create parent" }
         }
     }
-    if !mkdir_one(path) {
+    if !mkdir_one(at) {
         return IOError { .msg = "cannot create directory" }
     }
 }
@@ -200,7 +203,7 @@ export create_unique_dir :: fn(parent: string, prefix: string) -> Path | IOError
     seed :: u64(i64(monotonic()))
     for attempt in 0..<UNIQUE_DIR_ATTEMPTS {
         path :: "${parent}/${prefix}${scrambled(seed +% u64(attempt)).to_hex()}"
-        if mkdir_new(path) {
+        if mkdir_new(in_working_directory(path)) {
             return path.to_path()
         }
         if !exists(path) {
@@ -236,11 +239,13 @@ export read_file_string :: fn(path: string, max_bytes: i64 = READ_LIMIT_DEFAULT)
 /// @param path  filesystem path to probe.
 /// @return      `true` if the entry exists, `false` otherwise (including
 ///              on access errors).
+export exists :: fn(path: string) -> bool = system_exists(in_working_directory(path))
+
 @target
-export exists :: fn(path: string) -> bool = false
+system_exists :: fn(path: string) -> bool = false
 
 @target(.Linux, .Darwin)
-exists :: fn(path: string) -> bool = sys_access(path, F_OK) == 0
+system_exists :: fn(path: string) -> bool = sys_access(path, F_OK) == 0
 
 // The attribute query, NOT an open. The Windows CRT refuses to open a directory
 // as a file, so an `fopen`-shaped check reports every directory as missing,
@@ -248,7 +253,8 @@ exists :: fn(path: string) -> bool = sys_access(path, F_OK) == 0
 // (vader/front/resolver/discover.vader) guards on `exists(dir)` and bails before
 // indexing anything, and every compile on Windows then fails with R2001.
 @target(.Windows)
-exists :: fn(path: string) -> bool = get_file_attributes(to_wide(path)) != INVALID_FILE_ATTRIBUTES
+system_exists :: fn(path: string) -> bool =
+    get_file_attributes(to_wide(path)) != INVALID_FILE_ATTRIBUTES
 
 /// True iff `path` exists AND is a directory. Errors collapse to `false`.
 ///
@@ -257,16 +263,18 @@ exists :: fn(path: string) -> bool = get_file_attributes(to_wide(path)) != INVAL
 ///
 /// @param path  filesystem path to probe.
 /// @return      `true` iff `path` names a directory.
+export is_dir :: fn(path: string) -> bool = system_is_dir(in_working_directory(path))
+
 @target
-export is_dir :: fn(path: string) -> bool = false
+system_is_dir :: fn(path: string) -> bool = false
 
 // Through the runtime rather than a `struct stat` mirror, see
 // `lib/system/posix/posix.vader::sys_path_kind` for why no mirror can express it.
 @target(.Linux, .Darwin)
-is_dir :: fn(path: string) -> bool = sys_path_kind(path) == PATH_DIRECTORY
+system_is_dir :: fn(path: string) -> bool = sys_path_kind(path) == PATH_DIRECTORY
 
 @target(.Windows)
-is_dir :: fn(path: string) -> bool {
+system_is_dir :: fn(path: string) -> bool {
     attrs :: get_file_attributes(to_wide(path))
     if attrs == INVALID_FILE_ATTRIBUTES {
         return false
@@ -280,17 +288,20 @@ is_dir :: fn(path: string) -> bool {
 /// @param path  filesystem path to probe.
 /// @error       `IOError` when `path` cannot be probed : `NotFound` when it does
 ///              not exist.
+export modification_time :: fn(path: string) -> i64 | IOError =
+    system_modification_time(in_working_directory(path))
+
 @target
-export modification_time :: fn(path: string) -> i64 | IOError = NO_FILESYSTEM
+system_modification_time :: fn(path: string) -> i64 | IOError = NO_FILESYSTEM
 
 @target(.Linux, .Darwin)
-modification_time :: fn(path: string) -> i64 | IOError {
+system_modification_time :: fn(path: string) -> i64 | IOError {
     cells :: path.stat_cells(true) else return cells
     return cells[2]
 }
 
 @target(.Windows)
-modification_time :: fn(path: string) -> i64 | IOError {
+system_modification_time :: fn(path: string) -> i64 | IOError {
     data: u32[]: [0] * 9
     if !get_file_attributes_ex(to_wide(path), GET_FILE_EX_INFO_STANDARD, data) {
         return last_io_error("cannot probe file")
@@ -319,11 +330,14 @@ FILETIME_UNIX_EPOCH_TICKS: i64: 116_444_736_000_000_000
 /// @param path  an existing file or directory.
 /// @error       `IOError` when `path` cannot be resolved: `NotFound` when it
 ///              does not exist.
+export real_path :: fn(path: string) -> Path | IOError =
+    system_real_path(in_working_directory(path))
+
 @target
-export real_path :: fn(path: string) -> Path | IOError = NO_FILESYSTEM
+system_real_path :: fn(path: string) -> Path | IOError = NO_FILESYSTEM
 
 @target(.Linux, .Darwin)
-real_path :: fn(path: string) -> Path | IOError {
+system_real_path :: fn(path: string) -> Path | IOError {
     // `PATH_MAX` is 1024 on Darwin and 4096 on Linux.
     resolved: u8[]: [0] * 4096
     if sys_realpath(path, resolved) == null {
@@ -333,7 +347,7 @@ real_path :: fn(path: string) -> Path | IOError {
 }
 
 @target(.Windows)
-real_path :: fn(path: string) -> Path | IOError {
+system_real_path :: fn(path: string) -> Path | IOError {
     // A handle that asks for no access, only to name the file.
     h :: create_file_w(to_wide(path), 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
                        null, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, null)
@@ -364,7 +378,7 @@ export read_dir :: fn(path: string) -> string[] | IOError {
     if path.has_nul() {
         return NUL_IN_PATH
     }
-    listed :: path.list_dir() else return listed
+    listed :: in_working_directory(path).list_dir() else return listed
     names: string[]: []
     for entry in listed {
         names.push(entry.name)
@@ -457,10 +471,42 @@ list_dir :: fn(path: string) -> ListedEntry[] | IOError {
     return out
 }
 
+// ---- the working directory --------------------------------------------------
+
+// `path` as the platform reaches it from the working directory of the program
+// (`current_working_directory`): every path `std/fs` hands a platform body goes
+// through here. Natively the OS resolves a relative path against the directory
+// of the process, which is the program's outside a `@comptime` evaluation; an
+// evaluation's is the VM's to hold, so the path is joined to it. Each native
+// body names its OS, which an evaluation cannot ask for.
+@target
+in_working_directory :: fn(path: string) -> string
+
+@target(.Linux)
+in_working_directory :: fn(path: string) -> string = in_evaluation_directory(path, .Linux)
+
+@target(.Darwin)
+in_working_directory :: fn(path: string) -> string = in_evaluation_directory(path, .Darwin)
+
+@target(.Windows)
+in_working_directory :: fn(path: string) -> string = in_evaluation_directory(path, .Windows)
+
+// `path` joined to the working directory of the `@comptime` evaluation running,
+// as it is outside one.
+in_evaluation_directory :: fn(path: string, os: Os) -> string {
+    directory :: Runtime.comptime_working_directory() else return path
+    return join_on(directory, path, os)
+}
+
+// WASI has no directory of the process: a path is joined to the program's, and
+// normalized lexically to be matched against the preopened directories.
+@target(.Wasi)
+in_working_directory :: fn(path: string) -> string =
+    string((current_working_directory() / path).normalize())
+
 // ---- tests ----------------------------------------------------------------
 
 import "std/abort"
-import "std/env"
 import "std/string"
 import "std/testing"
 

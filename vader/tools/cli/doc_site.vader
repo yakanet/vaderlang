@@ -400,17 +400,8 @@ site_env :: fn(data: string, grammar: string, out: string) -> string | null {
     return lines.join("\n") + "\n"
 }
 
-// Run `argv` in the folder `dir`, on this process's streams, and come back to
-// the working directory.
-run_in :: fn(dir: string, argv: string[]) -> i32 | ProcessError {
-    home :: current_working_directory()
-    moved :: set_current_working_directory(dir)
-        else return ProcessError { .msg = "cannot enter `${dir.to_native()}`: ${moved.message()}" }
-    ran :: run_attached(argv)
-    back :: set_current_working_directory(home)
-        else return ProcessError { .msg = "cannot return to `${home.to_native()}`: ${back.message()}" }
-    return ran
-}
+// Run `argv` in the folder `dir`, on this process's streams.
+run_in :: fn(dir: string, argv: string[]) -> i32 | ProcessError = run_attached(argv, dir)
 
 // ---- tests ----------------------------------------------------------------
 

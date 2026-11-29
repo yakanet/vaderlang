@@ -26,6 +26,16 @@
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_intern_string(buf, c1)
   }
+  concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c2)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
 
 ## lowered in dependencies
   wasi:filesystem/types@0.3.0
@@ -42,6 +52,7 @@
     fn std_console$Stream$Equals$equals$guard
   std/core
     fn std.core.index_of<u8>  // std_core$index_of__u8
+    fn std.core.is_empty  // std_core$is_empty_1
     fn std_core$CollectorStatistic$Equals$equals
     fn std_core$CollectorStatistic$Equals$equals$guard
     fn std_core$DecoratorTarget$Equals$equals
@@ -58,6 +69,8 @@
     fn std.fs.close  // std_fs$close
     fn std.fs.fd_of  // std_fs$fd_of
     fn std.fs.has_nul  // std_fs$has_nul
+    fn std.fs.in_evaluation_directory  // std_fs$in_evaluation_directory
+    fn std.fs.in_working_directory  // std_fs$in_working_directory
     fn std.fs.invalid_options  // std_fs$invalid_options
     fn std.fs.is_a_directory  // std_fs$is_a_directory
     fn std.fs.open  // std_fs$open
@@ -92,8 +105,20 @@
     fn std_numbers$SignMode$Equals$equals
     fn std_numbers$SignMode$Equals$equals$guard
   std/path
+    fn std.path.is_absolute_on  // std_path$is_absolute_on
+    fn std.path.is_anchored  // std_path$is_anchored
+    fn std.path.is_ascii_letter  // std_path$is_ascii_letter
+    fn std.path.join_on  // std_path$join_on
+    fn std.path.next_separator  // std_path$next_separator
+    fn std.path.prefix_length  // std_path$prefix_length
+    fn std.path.root_length  // std_path$root_length
+    fn std.path.without_trailing_separators  // std_path$without_trailing_separators
     fn std_path$Path$Equals$equals
     fn std_path$Path$Equals$equals$guard
+  std/string
+    fn std.string.ends_with  // std_string$ends_with
+    fn std.string.matches_at  // std_string$matches_at
+    fn std.string.starts_with  // std_string$starts_with
   std/target
     fn std_target$Arch$Equals$equals
     fn std_target$Arch$Equals$equals$guard

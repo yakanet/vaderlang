@@ -64,7 +64,7 @@ export metadata :: fn(
     if path.has_nul() {
         return NUL_IN_PATH
     }
-    return path.system_metadata(options.follow_links)
+    return in_working_directory(path).system_metadata(options.follow_links)
 }
 
 /// Make `path` read-only, or writable again.
@@ -78,7 +78,7 @@ export set_read_only :: fn(path: string, read_only: bool) -> void | IOError {
     if path.has_nul() {
         return NUL_IN_PATH
     }
-    return path.system_set_read_only(read_only)
+    return in_working_directory(path).system_set_read_only(read_only)
 }
 
 @target
@@ -234,7 +234,7 @@ export rename :: fn(from: string, to: string) -> void | IOError {
     if from.has_nul() || to.has_nul() {
         return NUL_IN_PATH
     }
-    return from.system_rename(to)
+    return in_working_directory(from).system_rename(in_working_directory(to))
 }
 
 /// Copy the file at `from` to `to`, its permissions with it, replacing a file
@@ -252,7 +252,7 @@ export copy :: fn(from: string, to: string) -> void | IOError {
     if from.is_same_file(to) {
         return IOError { .msg = "copy onto itself", .kind = .InvalidInput }
     }
-    return from.system_copy(to)
+    return in_working_directory(from).system_copy(in_working_directory(to))
 }
 
 /// Copy the file or the directory at `from` to `to`, a directory with all it
@@ -373,7 +373,7 @@ export remove :: fn(path: string, options: RemoveOptions = RemoveOptions {}) -> 
     if path.has_nul() {
         return NUL_IN_PATH
     }
-    removed :: path.system_remove(options)
+    removed :: in_working_directory(path).system_remove(options)
     if removed is IOError && removed.kind == .NotFound && options.force {
         return
     }

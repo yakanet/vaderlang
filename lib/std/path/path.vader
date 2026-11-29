@@ -280,7 +280,18 @@ is_ascii_letter :: fn(b: u8) -> bool = (b >= 'a' && b <= 'z') || (b >= 'A' && b 
 
 // ---- combinators ----------------------------------------------------------
 
-join_on :: fn(base: string, other: string, os: Os) -> string {
+/// `other` joined to `base` under the path rules of `os`. `/` does the same for
+/// the OS the program runs on; this one is for a caller that knows the OS
+/// without asking it, as the body of one `@target` does, which a `@comptime`
+/// evaluation cannot ask.
+///
+/// @param base   the path `other` is relative to.
+/// @param other  the path joined: an absolute one, or a drive on Windows, wins.
+/// @param os     the OS whose paths these are.
+/// @example
+///   # import "std/target"
+///   join_on("C:/work", "/notes.txt", .Windows)   // "C:/notes.txt"
+export join_on :: fn(base: string, other: string, os: Os) -> string {
     if other.is_empty() {
         return without_trailing_separators(base, os)
     }

@@ -1157,21 +1157,22 @@ has_news :: fn(child: ChildProcess) -> bool =
 ///
 /// @param argv  the command line; `argv[0]` is the program, looked up on `PATH`
 ///              when it names no folder.
+/// @param cwd   the working directory of the child; this process's when null.
 /// @return      the child's exit code.
 /// @error       `ProcessError` when `argv` is empty, the program cannot be
 ///              launched, or a signal (an exception, on Windows) ended it.
 @target
-export run_attached :: fn(argv: string[]) -> i32 | ProcessError =
+export run_attached :: fn(argv: string[], cwd: string | null = null) -> i32 | ProcessError =
     ProcessError { .msg = "no process can be launched on this target" }
 
 @target(.Linux, .Darwin)
-run_attached :: fn(argv: string[]) -> i32 | ProcessError {
+run_attached :: fn(argv: string[], cwd: string | null = null) -> i32 | ProcessError {
     if argv.len() == 0 {
         return ProcessError { .msg = "nothing to run: empty argv" }
     }
     // No file action: the child keeps descriptors 0, 1 and 2 as they are here.
     actions: u8[]: [0] * SPAWN_ACTIONS_BYTES
-    if !init_actions(actions, null) {
+    if !init_actions(actions, cwd) {
         return cannot_launch(argv[0])
     }
     pid :: spawn_with(argv, actions, []) else return cannot_launch(argv[0])
@@ -1187,7 +1188,7 @@ run_attached :: fn(argv: string[]) -> i32 | ProcessError {
 }
 
 @target(.Windows)
-run_attached :: fn(argv: string[]) -> i32 | ProcessError {
+run_attached :: fn(argv: string[], cwd: string | null = null) -> i32 | ProcessError {
     if argv.len() == 0 {
         return ProcessError { .msg = "nothing to run: empty argv" }
     }
@@ -1204,7 +1205,7 @@ run_attached :: fn(argv: string[]) -> i32 | ProcessError {
         .dwProcessId = 0,
         .dwThreadId = 0,
     }
-    if !create_child(argv, SpawnOptions {}, si, pi) {
+    if !create_child(argv, SpawnOptions { .cwd = cwd }, si, pi) {
         return cannot_launch(argv[0])
     }
     close_handle(pi.hThread)

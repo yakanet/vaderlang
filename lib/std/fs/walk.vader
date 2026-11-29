@@ -74,7 +74,7 @@ export walk :: fn(root: string, options: WalkOptions = WalkOptions {}) -> Walker
     if root.has_nul() {
         return NUL_IN_PATH
     }
-    listed :: root.list_dir() else return listed
+    listed :: in_working_directory(root).list_dir() else return listed
     return Walker {
         .root = root,
         .options = options,
@@ -92,7 +92,7 @@ Walker implements Into<Iterator<WalkEntry>> {
             entry :: pending.remove_last() else break
             yield entry
             if entry.kind == .Directory && self.options.descend(entry) {
-                listed :: entry.path.list_dir() else {
+                listed :: in_working_directory(entry.path).list_dir() else {
                     self.errors.push(listed)
                     continue
                 }

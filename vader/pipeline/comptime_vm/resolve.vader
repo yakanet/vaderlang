@@ -21,10 +21,8 @@
 
 module "vader/pipeline/comptime_vm"
 
-import "std/abort"
 import "std/collections"
 import "std/env"
-import "std/io"
 import "std/iter"
 import "std/path"
 import "std/string"
@@ -192,13 +190,9 @@ bake_decl :: fn(
     // A `@comptime` value is evaluated in the folder of the file declaring it,
     // so a relative path it reads names a file beside that file, wherever the
     // compiler was started.
-    switched :: enter_source_folder(home, vr.span.start.file)
     state.comptime_working_directory = source_folder(home, vr.span.start.file)
     outcome :: Vm.exec_comptime_value(state, mangle)
     state.comptime_working_directory = null
-    if switched {
-        leave_source_folder(home)
-    }
     if outcome is Vm.StackOverflow {
         cycle :: reentered_callees(outcome.frames, by_callee)
         if cycle != null {
@@ -273,30 +267,10 @@ report_cycle :: fn(
     diags.push(comptime_error(.DependencyCycle, head.span, Ct.display_cycle(names)))
 }
 
-// Make the folder of `file` the working directory, and say whether it changed.
-// A file named without a folder sits in it already; a `home` of "." is a
-// working directory that could not be read, so nothing could come back to it.
-enter_source_folder :: fn(home: string, file: string) -> bool {
-    folder :: dir_of(file)
-    if home == "." || folder == "" {
-        return false
-    }
-    return set_current_working_directory(folder) is void
-}
-
 // The folder of `file`, which a relative path names under `home`, the working
 // directory of the compiler.
 source_folder :: fn(home: string, file: string) -> string =
     string((home.to_path() / dir_of(file)).normalize())
-
-// Come back to `home`, where the compiler resolves its own relative paths
-// afterwards: failing to is fatal.
-leave_source_folder :: fn(home: string) -> void {
-    back :: set_current_working_directory(home)
-    if back is IOError {
-        panic("cannot return to `${home}`: ${back.message()}")
-    }
-}
 
 // Lower the (still un-baked) project and run its CFG through the passes every
 // emit path runs (`build_optimised_cfg`), up to the CFG the bytecode is emitted

@@ -76,7 +76,7 @@ export File :: struct {
 ///   }
 export open :: fn(path: string, options: OpenOptions = OpenOptions {}) -> File | IOError {
     refusal :: refusal_of(path, options) else return refusal
-    handle :: system_open(path, options) else return handle
+    handle :: system_open(in_working_directory(path), options) else return handle
     return File { .handle = handle }
 }
 

@@ -97,6 +97,7 @@
   std/core
     fn std.core.finish_buffer  // std_core$finish_buffer
     fn std.core.index_of<u8>  // std_core$index_of__u8
+    fn std.core.is_empty  // std_core$is_empty_1
     fn std.core.write_bool  // std_core$write_bool
     fn std.core.write_int  // std_core$write_int
     fn std.core.write_string_at  // std_core$write_string_at
@@ -132,9 +133,10 @@
     fn std.fs.exists  // std_fs$exists
     fn std.fs.fd_of  // std_fs$fd_of
     fn std.fs.has_nul  // std_fs$has_nul
+    fn std.fs.in_evaluation_directory  // std_fs$in_evaluation_directory
+    fn std.fs.in_working_directory  // std_fs$in_working_directory
     fn std.fs.invalid_options  // std_fs$invalid_options
     fn std.fs.is_a_directory  // std_fs$is_a_directory
-    fn std.fs.is_dir  // std_fs$is_dir
     fn std.fs.is_same_file  // std_fs$is_same_file
     fn std.fs.kind_of  // std_fs$kind_of
     fn std.fs.kind_of_dirent  // std_fs$kind_of_dirent
@@ -155,9 +157,12 @@
     fn std.fs.stat_cells  // std_fs$stat_cells
     fn std.fs.system_close  // std_fs$system_close
     fn std.fs.system_copy  // std_fs$system_copy
+    fn std.fs.system_exists  // std_fs$system_exists
+    fn std.fs.system_is_dir  // std_fs$system_is_dir
     fn std.fs.system_metadata  // std_fs$system_metadata
     fn std.fs.system_open  // std_fs$system_open
     fn std.fs.system_read  // std_fs$system_read
+    fn std.fs.system_real_path  // std_fs$system_real_path
     fn std.fs.system_remove  // std_fs$system_remove
     fn std.fs.system_remove_directory  // std_fs$system_remove_directory
     fn std.fs.system_rename  // std_fs$system_rename
@@ -195,7 +200,10 @@
     fn std_numbers$SignMode$Equals$equals
     fn std_numbers$SignMode$Equals$equals$guard
   std/path
+    fn std.path.is_absolute_on  // std_path$is_absolute_on
+    fn std.path.is_anchored  // std_path$is_anchored
     fn std.path.is_ascii_letter  // std_path$is_ascii_letter
+    fn std.path.join_on  // std_path$join_on
     fn std.path.next_separator  // std_path$next_separator
     fn std.path.prefix_length  // std_path$prefix_length
     fn std.path.root  // std_path$root
@@ -207,6 +215,7 @@
   std/string
     fn std.string.ends_with  // std_string$ends_with
     fn std.string.matches_at  // std_string$matches_at
+    fn std.string.starts_with  // std_string$starts_with
   std/target
     fn std_target$Arch$Equals$equals
     fn std_target$Arch$Equals$equals$guard
