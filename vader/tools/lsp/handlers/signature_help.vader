@@ -15,6 +15,7 @@
 module "vader/tools/lsp/handlers"
 
 import "std/collections"
+import "std/iter"
 import "json"
 import "std/string"
 import "std/uri"
@@ -48,7 +49,7 @@ export handle_signature_help :: fn(state: ServerState, params: JsonValue) -> Jso
     [target_line, target_col] :: state.span_point(file_path, line, char)
     call :: find_enclosing_call(sf.program.decls, target_line, target_col) else return JsonNull {}
 
-    sig :: build_signature(call, result.typed) else return JsonNull {}
+    sig :: build_signature(state, call, result.typed) else return JsonNull {}
     active :: active_param_index(call, target_line, target_col) + receiver_slots(call, result.typed)
 
     return signature_help_of(sig, active)
@@ -73,20 +74,29 @@ decorator_signature :: fn(
     sym :: decorator_named(cached, idx, args) else return null
     fields :: decorator_fields(cached.result.typed, sym)
     labels: string[]: []
-    params: JsonValue[]: []
-    sources :: Map<string, DocIndex> {}
+    sources :: Map<string, string> {}
     for [_, info] in fields {
-        source :: doc_index_for(state, sources, info.decl.span.start.file).source
-        label :: format_field_head(source, info.decl).text
-        labels.push(label)
+        path :: info.decl.span.start.file
+        source :: sources.get_or_put_with(path, () -> state.source_for_path(path))
+        labels.push(format_field_head(source, info.decl).text)
+    }
+    signature :: signature_information("@${sym.name}", labels, "")
+    return signature_help_of(signature, active_field(fields, args))
+}
+
+// The SignatureInformation `name(p1, p2)tail`, one parameter per label: each
+// label is a substring of the signature's, as the protocol requires.
+signature_information :: fn(name: string, labels: string[], tail: string) -> JsonValue {
+    params: JsonValue[]: []
+    for label in labels {
         param :: Map<string, JsonValue> {}
         param["label"] = JsonString(label)
         params.push(JsonObject { .entries = param })
     }
-    signature :: Map<string, JsonValue> {}
-    signature["label"] = JsonString("@${sym.name}(${labels.join(", ")})")
-    signature["parameters"] = JsonArray { .items = params }
-    return signature_help_of(JsonObject { .entries = signature }, active_field(fields, args))
+    obj :: Map<string, JsonValue> {}
+    obj["label"]      = JsonString("${name}(${labels.join(", ")})${tail}")
+    obj["parameters"] = JsonArray { .items = params }
+    return JsonObject { .entries = obj }
 }
 
 // The `find_enclosing_call` cursor walker lives in
@@ -95,21 +105,21 @@ decorator_signature :: fn(
 // ---- signature lookup ----------------------------------------------------
 
 /// Resolve `call.callee` to its `FnDecl` and render it as a
-/// SignatureInformation. Returns `null` on miss (no fn behind the callee).
-build_signature :: fn(call: AST.CallExpr, typed: TypedProgram) -> JsonValue | null {
+/// SignatureInformation: `name(a: A, b: B = 1) -> R`, each parameter as its
+/// declaration writes it. Returns `null` on miss (no fn behind the callee).
+build_signature :: fn(
+    state: ServerState, call: AST.CallExpr, typed: TypedProgram,
+) -> JsonValue | null {
     fn_decl :: lookup_fn_decl(call, typed) else return null
-    label :: render_signature_label(fn_decl)
-    params: JsonValue[]: []
-    for p in fn_decl.params {
-        p_label :: render_param_label(p)
-        p_obj :: Map<string, JsonValue> {}
-        p_obj["label"] = JsonString(p_label)
-        params.push(JsonObject { .entries = p_obj })
-    }
-    obj :: Map<string, JsonValue> {}
-    obj["label"]      = JsonString(label)
-    obj["parameters"] = JsonArray { .items = params }
-    return JsonObject { .entries = obj }
+    source :: state.source_for_path(fn_decl.span.start.file)
+    labels :: fn_decl.params.map((fp) -> format_param_head(source, fp).text).collect()
+    return signature_information(fn_decl.name, labels, returned_suffix(source, fn_decl))
+}
+
+// ` -> R` as `fd` writes its return type, else "".
+returned_suffix :: fn(source: string, fd: AST.FnDecl) -> string {
+    returned :: fd.return_type else return ""
+    return " -> ${format_type_expr(source, returned)}"
 }
 
 // The declaration of the fn `call` calls: the one typecheck chose, which tells
@@ -141,68 +151,6 @@ receiver_slots :: fn(call: AST.CallExpr, typed: TypedProgram) -> i32 {
         return 1
     }
     return 0
-}
-
-render_signature_label :: fn(fd: AST.FnDecl) -> string {
-    out := "${fd.name}("
-    first := true
-    for p in fd.params {
-        if !first { out = out + ", " }
-        first = false
-        out = out + render_param_label(p)
-    }
-    out = out + ")"
-    if fd.return_type !is null {
-        out = out + " -> " + render_type_expr(fd.return_type)
-    }
-    return out
-}
-
-render_param_label :: fn(p: AST.FnParam) -> string {
-    if p.ty == null { return p.name }
-    return "${p.name}: ${render_type_expr(p.ty)}"
-}
-
-render_type_expr :: fn(e: AST.TypeExpr) -> string {
-    // @partial: only the renderable type-expr shapes are listed ; any other
-    // expression form a parser might surface in type position falls back to
-    // "?" so the caller still gets a label instead of failing.
-    @partial match e {
-        is AST.IdentExpr -> { return e.name }
-        is AST.GenericInstExpr -> {
-            base :: render_type_expr(e.callee)
-            args := ""
-            first := true
-            for a in e.type_args {
-                if !first { args = args + ", " }
-                first = false
-                args = args + render_type_expr(a)
-            }
-            return "${base}<${args}>"
-        }
-        is AST.ArrayTypeExpr -> { return "${render_type_expr(e.element)}[]" }
-        is AST.FnTypeExpr -> {
-            ps := ""
-            first := true
-            for p in e.params {
-                if !first { ps = ps + ", " }
-                first = false
-                ps = ps + render_type_expr(p)
-            }
-            ret := ""
-            if e.return_type !is null {
-                ret = " -> " + render_type_expr(e.return_type)
-            }
-            return "fn(${ps})${ret}"
-        }
-        is AST.BinaryExpr -> {
-            return "${render_type_expr(e.left)} | ${render_type_expr(e.right)}"
-        }
-        is AST.NullLitExpr -> { return "null" }
-        // Fallback for unsupported shapes: caller sees the label,
-        // doesn't fail.
-        _ -> { return "?" }
-    }
 }
 
 // ---- active-parameter computation ----------------------------------------

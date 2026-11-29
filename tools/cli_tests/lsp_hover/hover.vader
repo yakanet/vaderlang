@@ -507,6 +507,33 @@ test_signature_help_before_the_first_argument :: fn() -> void {
     assert_eq(int_at(results[0], ["activeParameter"]), 0)
 }
 
+WRITTEN_SIGNATURE_SOURCE :: r"""
+    module "lsptest"
+
+    widen :: fn(bounds: [i32, i32], step: i32 = 1) -> [i32, i32] = [bounds[0], bounds[1] + step]
+
+    main :: fn() -> i32 {
+        w :: widen([1, 2], 3)
+        return w[0]
+    }
+    """
+
+// Each parameter reads as its declaration writes it: a tuple type, a default.
+@test
+test_signature_help_writes_each_parameter_as_declared :: fn() -> void {
+    src :: WRITTEN_SIGNATURE_SOURCE
+    results :: drive(
+        "signature_written",
+        src,
+        [ask_at("textDocument/signatureHelp", position_of(src, "3)", 0))],
+    )
+    assert_eq(
+        signature_label(results[0]),
+        "widen(bounds: [i32, i32], step: i32 = 1) -> [i32, i32]",
+    )
+    assert_eq(int_at(results[0], ["activeParameter"]), 1)
+}
+
 // The legend index of each kind of token the server colours.
 TOKEN_KEYWORD: i64: 5
 TOKEN_NUMBER: i64: 7

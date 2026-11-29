@@ -106,6 +106,18 @@ export format_field_head :: fn(source: string, f: p.StructField) -> NamedText {
     return cut_head(h.finish_named(), HEAD_VALUE_MAX)
 }
 
+/// Render a fn parameter on one line as its declaration writes it : `name: T`,
+/// `name: T = default`, `@c_out buf: u8[]`, `...rest: T[]`.
+///
+/// @param source  the document the parameter's spans index into.
+/// @param fp      the parameter.
+/// @return        the head, cut past `HEAD_VALUE_MAX` bytes.
+export format_param_head :: fn(source: string, fp: p.FnParam) -> NamedText {
+    h :: head_printer(source)
+    h.emit_fn_param(fp)
+    return cut_head(h.finish_named(), HEAD_VALUE_MAX)
+}
+
 /// Render a spread of a struct body on one line : `...Base`, `...Box<T>`.
 ///
 /// @param source  the document the spread's spans index into.
