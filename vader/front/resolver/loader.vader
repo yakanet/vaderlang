@@ -68,8 +68,8 @@ export LoadedProject :: struct {
     uncovered:    UncoveredDecl[] = []
     /// Whether the load runs the tests of its entry.
     under_test:   bool = false
-    /// What the load knew once done, which reads the entry module again alone
-    /// (`reload_entry_module`).
+    /// What the load knew once done, which reads a module again alone
+    /// (`reload_module`) and adds the module of a document (`add_document`).
     @internal
     state:        LoadState | null = null
 }
@@ -203,7 +203,7 @@ export load_project :: fn(
                 .node_factory = new_node_id_factory(),
                 .selected_target = effective_target,
                 .keep_docs = keep_docs,
-                .tested = if under_test { entry_module.folder } else { null },
+                .tested = tested_folders(under_test, entry_module.folder),
                 .only_reached = only_reached,
                 .project_root = project,
                 .source_stages = planned_source_stages(project),
@@ -222,6 +222,7 @@ export load_project :: fn(
             core :: resolve_in(ctx, CORE_MODULE)
             if core is DiscoveredModule {
                 ctx.prelude = core.folder
+                ctx.implicit.add(core.folder)
                 if core.folder != entry_module.folder {
                     queue.push(core)
                 }
@@ -230,6 +231,7 @@ export load_project :: fn(
             extra_queue: DiscoveredModule[]: []
             for seed in extra_seeds {
                 found :: resolve_in(ctx, seed) else continue
+                ctx.implicit.add(found.folder)
                 extra_queue.push(found)
             }
             drain_load_queue(ctx, extra_queue)
@@ -266,96 +268,6 @@ export load_project :: fn(
     }
 }
 
-/// Whether the entry module of `project` can be read again alone
-/// (`reload_entry_module`): not when a stage gives bodies after the comptime,
-/// which runs over the whole project, nor when the entry is the prelude, which
-/// every other module imports.
-///
-/// @param project  a project `load_project` returned.
-export reloads_entry :: fn(project: LoadedProject) -> bool {
-    ctx :: project.state else return false
-    return project.late_fns.is_empty() && ctx.prelude != project.entry
-}
-
-/// Read and collect the entry module of `project` again, from `overlay`, in place:
-/// what an editor needs after an edit of that module, which no other module of
-/// the project imports. The other modules stay as they are; the new nodes and
-/// symbols are numbered past every id the load gave, so none collides with theirs.
-///
-/// The source stages and the interceptors run on the entry again, with the
-/// decorators and interceptors every module of the load declares.
-///
-/// The reload cannot stand for a whole load, and leaves `project` as it was, when
-/// the entry's imports changed, its own or those of what a stage writes into it
-/// (a module would join or leave the load), or when the entry has functions a
-/// stage gives a body after the comptime. The caller then loads again.
-///
-/// @param project  a project `load_project` returned.
-/// @param overlay  filesystem path -> unsaved source text, read before the disk.
-/// @return         whether the entry was read again.
-export reload_entry_module :: fn(project: LoadedProject, overlay: Map<string, string>) -> bool {
-    ctx :: project.state else return false
-    if !reloads_entry(project) {
-        return false
-    }
-    old :: project.modules[project.entry] else return false
-    found :: ctx.index[old.module.module_name] else return false
-    diags: Diagnostic[]: []
-    before :: ctx.deferred
-    others :: before.filter((d) -> d.found.folder != project.entry).collect()
-    read_before :: ctx.overlay
-    ctx.overlay = overlay
-    ctx.diags = diags
-    ctx.deferred = []
-    ingest_module(ctx, found, read_and_parse(found.files, overlay, ctx.keep_docs))
-    read :: ctx.deferred.first()
-    if read == null || !same_imports(import_paths_of(read.sources), old.collected.import_paths) {
-        return restored(project, ctx, old, before, read_before)
-    }
-    reads :: others + [read]
-    at :: reads.len() - 1
-    bodies :: Set<string> {}
-    for stage in ctx.body_stages {
-        bodies.add(stage.describe().name)
-    }
-    run_source_stages(reads, at, ctx.source_stages, bodies, ctx.node_factory, diags)
-    if !read.late.is_empty() || !all_loaded(ctx, read.sources) {
-        return restored(project, ctx, old, before, read_before)
-    }
-    intercept_functions(reads, ctx.project_root, ctx.node_factory, diags, from = at)
-    ctx.deferred = reads
-    collected :: collect_files(
-        read.sources, read.found.folder, read.found.name, ctx.factory, ctx.index, ctx.bases,
-        diags,
-    )
-    ctx.modules[project.entry] = loaded_module(ctx, read, collected)
-    files :: file_paths_of(old)
-    kept :: project.diags.filter((d) -> !(d.primary.start.file in files)).collect()
-    kept.push_all(diags)
-    project.diags = kept
-    ctx.diags = kept
-    uncovered :: project.uncovered.filter((u) -> !(u.decl.span.start.file in files)).collect()
-    uncovered.push_all(read.uncovered)
-    project.uncovered = uncovered
-    ctx.uncovered = uncovered
-    return true
-}
-
-// Put back what a reload of the entry `old` changed in `ctx`, and say it failed.
-restored :: fn(
-    project: LoadedProject,
-    ctx: LoadState,
-    old: LoadedModule,
-    before: DeferredModule[],
-    read_before: Map<string, string>,
-) -> bool {
-    ctx.modules[project.entry] = old
-    ctx.deferred = before
-    ctx.diags = project.diags
-    ctx.overlay = read_before
-    return false
-}
-
 /// The paths of the files of `module`.
 ///
 /// @param module  a module of a loaded project.
@@ -363,32 +275,6 @@ export file_paths_of :: fn(module: LoadedModule) -> Set<string> {
     paths :: Set<string> {}
     for f in module.module.files {
         paths.add(f.path)
-    }
-    return paths
-}
-
-// Whether every module `sources` import is loaded.
-all_loaded :: fn(ctx: LoadState, sources: SourceFile[]) -> bool {
-    for edge in import_paths_of(sources) {
-        found :: ctx.index[edge.path] else return false
-        if !has_module(ctx.modules, found.folder) {
-            return false
-        }
-    }
-    return true
-}
-
-// Whether two lists of import paths name the same modules.
-same_imports :: fn(a: ImportPath[], b: ImportPath[]) -> bool {
-    left :: imported_paths(a)
-    right :: imported_paths(b)
-    return left.len() == right.len() && b.all_match((edge) -> edge.path in left)
-}
-
-imported_paths :: fn(edges: ImportPath[]) -> Set<string> {
-    paths :: Set<string> {}
-    for edge in edges {
-        paths.add(edge.path)
     }
     return paths
 }
@@ -542,10 +428,10 @@ LoadState :: struct {
     /// DISABLED and let every `@target` body through to the type checker.
     selected_target: Target | null
     keep_docs: bool
-    /// The folder of the module loaded to run its tests, null in any other load:
-    /// every other module is loaded without its tests (`without_tests`). NO
-    /// default, for the reason `selected_target` has none.
-    tested: string | null
+    /// The folders of the modules loaded with their tests, empty in a load that
+    /// runs none: every other module is loaded without its tests
+    /// (`without_tests`). NO default, for the reason `selected_target` has none.
+    tested: Set<string>
     /// Whether a dependency keeps only what the program reaches.
     only_reached: bool
     /// The project the entry belongs to, `/`-separated; null for a file on its own.
@@ -569,6 +455,10 @@ LoadState :: struct {
     /// compiler reads its declarations by itself, with no source that writes
     /// their name, so `only_reached` never trims it.
     prelude: string | null = null
+    /// The modules any module may read without importing them: the prelude, the
+    /// baked build constants and the module that names their types, the seeds
+    /// the caller named (`module_dependencies`).
+    implicit: Set<string> = Set<string> {}
 }
 
 // A module read and not yet collected: what `ingest_module` knew of it.
@@ -596,6 +486,8 @@ resolve_in :: fn(ctx: LoadState, name: string) -> DiscoveredModule | null =
 // not, so that `VADER_OS` is available to a program that never imported anything.
 load_baked_target :: fn(ctx: LoadState, baked_for: Target, build: Build) -> void {
     std_target :: resolve_in(ctx, "std/target") else return
+    ctx.implicit.add(std_target.folder)
+    ctx.implicit.add(BAKED_FOLDER)
     if !has_module(ctx.modules, std_target.folder) {
         drain_load_queue(ctx, [std_target])
     }
@@ -745,11 +637,10 @@ detect_import_cycles :: fn(
 }
 
 /// The modules each module of `project` reads, by id: those its imports name,
-/// the prelude, and every module the load added that no import reaches from the
-/// entry (the baked build constants, what a seed or a stage loaded), which any
-/// module may read without naming it. A module's typing reads its dependencies
-/// alone: the impls it may use are declared in the module of their type or of
-/// their trait, both among them.
+/// and the modules any module may read without naming them (the prelude, the
+/// baked build constants, the seeds of the load). A module's typing reads its
+/// dependencies alone: the impls it may use are declared in the module of their
+/// type or of their trait, both among them.
 ///
 /// @param project  a loaded project.
 /// @return         by module id, the ids of its dependencies, itself left out.
@@ -765,14 +656,7 @@ export module_dependencies :: fn(project: LoadedProject) -> Map<string, string[]
         }
         imported[id] = targets
     }
-    reached :: reached_from(project.entry, imported)
-    implicit: string[]: []
-    prelude :: prelude_of(project)
-    for [id, _] in project.modules {
-        if !(id in reached) || id == prelude {
-            implicit.push(id)
-        }
-    }
+    implicit :: implicit_modules(project)
     out :: Map<string, string[]> {}
     for [id, targets] in imported {
         all :: targets.clone()
@@ -786,10 +670,11 @@ export module_dependencies :: fn(project: LoadedProject) -> Map<string, string[]
     return out
 }
 
-// The id of the prelude's module, "" in a load with no standard library.
-prelude_of :: fn(project: LoadedProject) -> string {
-    state :: project.state else return ""
-    return state.prelude else ""
+// The modules of `project` any module may read without importing them, in the
+// order they were loaded.
+implicit_modules :: fn(project: LoadedProject) -> string[] {
+    state :: project.state else return []
+    return project.modules.keys().filter((id) -> id in state.implicit).collect()
 }
 
 // The id of the module the import `path` names, as the load resolved it.
@@ -919,12 +804,14 @@ import_paths_of :: fn(sources: SourceFile[]) -> ImportPath[] {
     return paths
 }
 
-// Mint the symbols of the modules the load has read, in the order it read them,
-// once the source stages have written into them and the interceptors have
-// wrapped their functions. A load that keeps only what is reached first trims
-// each dependency to what the others reach.
-collect_deferred :: fn(ctx: LoadState) -> void {
-    if ctx.deferred.len() == 0 {
+// Mint the symbols of the modules the load has read from `from` on, in the
+// order it read them, once the source stages have written into them and the
+// interceptors have wrapped their functions: those before `from` were collected
+// by an earlier call, and only declare decorators and interceptors. A load that
+// keeps only what is reached first trims each dependency to what the others
+// reach.
+collect_deferred :: fn(ctx: LoadState, from: i64 = 0) -> void {
+    if ctx.deferred.len() <= from {
         return
     }
     bodies :: Set<string> {}
@@ -933,16 +820,16 @@ collect_deferred :: fn(ctx: LoadState) -> void {
     }
     // A module a stage's file imports joins the load, and the stages run on it in
     // turn, until no file a stage writes imports a module the load lacks.
-    first: i64 = 0
+    first: i64 = from
     for first < ctx.deferred.len() {
         end :: ctx.deferred.len()
         run_source_stages(ctx.deferred, first, ctx.source_stages, bodies, ctx.node_factory, ctx.diags)
         load_stage_imports(ctx, first, end)
         first = end
     }
-    intercept_functions(ctx.deferred, ctx.project_root, ctx.node_factory, ctx.diags)
+    intercept_functions(ctx.deferred, ctx.project_root, ctx.node_factory, ctx.diags, from = from)
     modules :: if ctx.only_reached { trimmed_to_reached(ctx) } else { ctx.deferred }
-    for read in modules {
+    for read in modules[from..<modules.len()] {
         ctx.uncovered.push_all(read.uncovered)
         ctx.late_fns.push_all(still_declared(read.late, read.sources))
         collected :: collect_files(
@@ -1021,17 +908,26 @@ trimmed_to_reached :: fn(ctx: LoadState) -> DeferredModule[] {
 // The files `read` of `m` as the load keeps them: without their tests, but in
 // the module whose tests it runs.
 tested_or_not :: fn(ctx: LoadState, m: DiscoveredModule, read: SourceFile[]) -> Untested {
-    if m.folder == ctx.tested {
+    if m.folder in ctx.tested {
         return Untested { .files = read }
     }
     return without_tests(read, m.name)
 }
 
+// The folders a load keeps the tests of: the entry's, when it runs them.
+tested_folders :: fn(under_test: bool, entry: string) -> Set<string> {
+    out :: Set<string> {}
+    if under_test {
+        out.add(entry)
+    }
+    return out
+}
+
 // Whether `m` keeps only what the others reach (`only_reached`): a module the
-// toolchain ships, and in a load that runs the tests of one module, every other;
-// never the prelude.
+// toolchain ships, and in a load that runs the tests of some modules, every
+// other; never the prelude.
 is_trimmed :: fn(ctx: LoadState, m: DiscoveredModule) -> bool =
-    (m.origin == .Toolchain || ctx.tested != null && m.folder != ctx.tested)
+    (m.origin == .Toolchain || !ctx.tested.is_empty() && !(m.folder in ctx.tested))
         && m.folder != ctx.prelude
 
 // Read `path`'s source, consulting the in-memory `overlay` (filesystem path ->

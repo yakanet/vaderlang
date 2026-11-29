@@ -228,3 +228,76 @@ export file_check :: fn(
     .effects = checked.effects,
     .diags = chain(project.diags, diags).collect(),
 }
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/env"
+import "std/fs"
+import "std/path"
+import "std/sort"
+import "std/string"
+import "std/testing"
+
+// The diagnostics of `checked`, one line each, sorted.
+diagnostic_lines :: fn(checked: FileCheck) -> string {
+    lines: string[]: []
+    for d in dedup_diagnostics(checked.diags) {
+        start :: d.primary.start
+        lines.push("${d.code.id} ${start.file}:${start.line}:${start.column} ${d.detail}")
+    }
+    return sort(lines, compare_ascending).join("\n")
+}
+
+@test
+test_a_document_of_a_shared_load_is_checked_as_its_own_load_checks_it :: fn() -> void {
+    root :: join_path(temp_dir(), "vader_check_shared_load")
+    files :: Map<string, string> {}
+    files["${root}/app/main.vader"] = """
+        module "app"
+
+        import "util"
+
+        main :: fn() -> i32 = twice(2)
+
+        @test
+        test_app :: fn() -> void {
+            x: string: twice(1)
+        }
+        """
+    files["${root}/tool/main.vader"] = """
+        module "tool"
+
+        import "util"
+
+        run :: fn() -> string = twice(1)
+        """
+    files["${root}/util/util.vader"] = """
+        module "util"
+
+        export twice :: fn(x: i32) -> i32 = x * 2
+        """
+    for [path, text] in files {
+        assert_succeeds(create_dir(dir_of(path)))
+        assert_succeeds(write_file(path, text))
+    }
+    shared :: load_project("${root}/app/main.vader", [], root, overlay = files, under_test = true)
+    tool :: add_document(shared, "${root}/tool/main.vader", [], files) else ""
+    files["${root}/util/util.vader"] = """
+        module "util"
+
+        export twice :: fn(x: i32) -> string = "\${x}\${x}"
+        """
+    assert(reload_module(shared, "${root}/util", files), "util is read again")
+    seen: string[]: []
+    documents :: [[shared.entry, "${root}/app/main.vader"], [tool, "${root}/tool/main.vader"]]
+    for [id, path] in documents {
+        view :: document_view(shared, id)
+        diags: Diagnostic[]: []
+        checked :: check_project(view, diags, false, EDITOR_SCOPE)
+        got :: diagnostic_lines(file_check(view, checked, diags))
+        own :: check_file(path, files, [], root, false, under_test = true, scope = EDITOR_SCOPE)
+        assert_eq(got, diagnostic_lines(own))
+        seen.push(got)
+    }
+    assert(seen[0].contains("expected i32, got string"), "app reads util as edited")
+}

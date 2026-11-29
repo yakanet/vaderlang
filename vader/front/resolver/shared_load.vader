@@ -1,0 +1,551 @@
+// vader/front/resolver/shared_load: one load, shared by the documents an editor
+// holds open in a project.
+//
+// A load numbers the nodes and mints the symbols of every module it reads, once.
+// The language server keeps one per project and folds the documents into it:
+// a document's module joins it with its tests and what it imports
+// (`add_document`), an edit reads its module again in place (`reload_module`),
+// and a document is analysed over the modules it reaches (`document_view`). The
+// modules no edit touched keep their ids, so what was computed from them stays
+// valid.
+//
+// The new nodes and symbols are numbered past every id the load gave, so none
+// collides with those of the modules that stay. The source stages and the
+// interceptors run on what is read again, with the decorators and interceptors
+// every module of the load declares; a module that declares other ones than it
+// did changes what they write into the others, and cannot be read again alone.
+
+module "vader/front/resolver"
+
+import "std/collections"
+import "std/iter"
+import "std/math"
+import "std/path"
+import "std/sort"
+import "std/string"
+import "toolchain/diagnostics"
+
+/// Add the module of the document `entry_path` to the load `project`: with its
+/// tests, and with the modules it imports that the load lacks.
+///
+/// The document joins a load made with the roots its own load would have, but
+/// for the namespace of its entry (`entry_namespace`), when the load finds its
+/// module where its own load would: the imports then resolve alike.
+///
+/// @param project             a load `load_project` returned, which other
+///                            documents share.
+/// @param entry_path          the document's file.
+/// @param include_path_flags  the roots the load was made with.
+/// @param overlay             filesystem path -> unsaved source text, read
+///                            before the disk.
+/// @return                    the id of the document's module ; null when the
+///                            load cannot take it (it resolves imports otherwise,
+///                            or what it reads would change other modules), and
+///                            `project` is left as it was.
+export add_document :: fn(
+    project: LoadedProject,
+    entry_path: string,
+    include_path_flags: string[],
+    overlay: Map<string, string>,
+) -> string | null {
+    ctx :: project.state else return null
+    if !project.late_fns.is_empty() {
+        return null
+    }
+    scan: Diagnostic[]: []
+    entry :: entry_path.to_posix()
+    roots :: search_roots(entry, include_path_flags, ctx.project_root, overlay, scan)
+    module :: roots.entry else return null
+    if roots_key(roots.paths) != roots_key(ctx.bases) {
+        return null
+    }
+    id :: module.folder
+    if id in ctx.tested && has_module(ctx.modules, id) {
+        return id
+    }
+    if has_module(ctx.modules, id) {
+        ctx.tested.add(id)
+        if reread(project, id, overlay, true) {
+            return id
+        }
+        ctx.tested.remove(id)
+        return null
+    }
+    change :: begin_change(project, ctx, overlay, null)
+    found :: resolve_in(ctx, module.name)
+    if found == null || found.folder != id {
+        abandoned(change)
+        return null
+    }
+    ctx.tested.add(id)
+    drain_load_queue(ctx, [found])
+    collect_deferred(ctx, change.from)
+    if !ctx.late_fns.is_empty() {
+        abandoned(change)
+        return null
+    }
+    commit(change)
+    return id
+}
+
+/// Take the tests of the module `id` out of the load `project`, its document
+/// closed: the module is read again without them.
+///
+/// @param project  a load `add_document` added the module to.
+/// @param id       the module's id.
+/// @param overlay  filesystem path -> unsaved source text, read before the disk.
+/// @return         whether the module was read again ; when not, the load is
+///                 to be made again.
+export remove_document :: fn(
+    project: LoadedProject,
+    id: string,
+    overlay: Map<string, string>,
+) -> bool {
+    ctx :: project.state else return false
+    if !(id in ctx.tested) {
+        return true
+    }
+    ctx.tested.remove(id)
+    return reread(project, id, overlay, true)
+}
+
+/// Read the module `id` of `project` again, from `overlay`, in place: what an
+/// editor needs after an edit of it. The modules its new imports name join the
+/// load; those it no longer imports stay.
+///
+/// @param project  a load `load_project` returned.
+/// @param id       the id of the module read again.
+/// @param overlay  filesystem path -> unsaved source text, read before the disk.
+/// @return         whether the module was read again ; when not, `project` is
+///                 left as it was and is to be loaded again: the module declares
+///                 other decorators or interceptors than it did, a stage gives
+///                 bodies after the comptime, or its files are gone.
+export reload_module :: fn(
+    project: LoadedProject,
+    id: string,
+    overlay: Map<string, string>,
+) -> bool = reread(project, id, overlay, true)
+
+/// Whether the entry module of `project` can be read again alone
+/// (`reload_entry_module`): not when a stage gives bodies after the comptime,
+/// which runs over the whole project, nor when the entry is the prelude, which
+/// every other module imports.
+///
+/// @param project  a project `load_project` returned.
+export reloads_entry :: fn(project: LoadedProject) -> bool {
+    ctx :: project.state else return false
+    return project.late_fns.is_empty() && ctx.prelude != project.entry
+}
+
+/// Read and collect the entry module of `project` again, from `overlay`, in place:
+/// what an editor needs after an edit of that module, which no other module of
+/// the project imports. The other modules stay as they are.
+///
+/// The reload cannot stand for a whole load, and leaves `project` as it was, when
+/// the entry's imports changed, its own or those of what a stage writes into it
+/// (a module would join or leave the load), or when `reload_module` could not
+/// read it again. The caller then loads again.
+///
+/// @param project  a project `load_project` returned.
+/// @param overlay  filesystem path -> unsaved source text, read before the disk.
+/// @return         whether the entry was read again.
+export reload_entry_module :: fn(project: LoadedProject, overlay: Map<string, string>) -> bool =
+    reloads_entry(project) && reread(project, project.entry, overlay, false)
+
+/// The project a document whose module is `id` is analysed in: the modules of
+/// `project` it reads, directly or not (`module_dependencies`), with their
+/// diagnostics, and `id` as its entry.
+///
+/// @param project  a load the document's module is in.
+/// @param id       the document's module.
+export document_view :: fn(project: LoadedProject, id: string) -> LoadedProject {
+    reads :: reached_from(id, module_dependencies(project))
+    modules :: Map<string, LoadedModule> {}
+    files :: Set<string> {}
+    for [m, loaded] in project.modules {
+        if m in reads {
+            modules[m] = loaded
+            for path in file_paths_of(loaded) {
+                files.add(path)
+            }
+        }
+    }
+    return LoadedProject {
+        ...project,
+        .entry = id,
+        .modules = modules,
+        .diags = project.diags.filter((d) -> d.primary.start.file in files).collect(),
+        .uncovered = project.uncovered.filter((u) -> u.decl.span.start.file in files).collect(),
+    }
+}
+
+// ---- reading a module again -------------------------------------------------
+
+// What a change to a load started from, to keep or to put back: the modules it
+// reads are those from `from` on in `deferred` of the load, and the load had
+// every other one.
+LoadChange :: struct {
+    project: LoadedProject
+    ctx: LoadState
+    /// The modules read and not yet collected, as they were.
+    deferred: DeferredModule[]
+    /// Where the modules the change reads start in `deferred` of the load.
+    from: i64
+    overlay: Map<string, string>
+    /// The modules whose tests the load kept.
+    tested: Set<string>
+    /// The module the change reads again, as it was, null when it reads new ones.
+    previous: LoadedModule | null
+}
+
+// Start a change of the load `ctx` of `project`, reading from `overlay` and the
+// module `previous` again, when not null: what it reads is reported apart, and
+// goes after the modules already read.
+begin_change :: fn(
+    project: LoadedProject,
+    ctx: LoadState,
+    overlay: Map<string, string>,
+    previous: LoadedModule | null,
+) -> LoadChange {
+    read_id :: if previous == null { "" } else { previous.module.id }
+    kept :: ctx.deferred.filter((d) -> d.found.folder != read_id).collect()
+    change :: LoadChange {
+        .project = project,
+        .ctx = ctx,
+        .deferred = ctx.deferred,
+        .from = kept.len(),
+        .overlay = ctx.overlay,
+        .tested = ctx.tested.clone(),
+        .previous = previous,
+    }
+    ctx.deferred = kept
+    ctx.overlay = overlay
+    ctx.diags = []
+    ctx.uncovered = []
+    return change
+}
+
+// Read the module `id` of `project` again from `overlay`, and the modules its new
+// imports name when `grow`, else none.
+reread :: fn(project: LoadedProject, id: string, overlay: Map<string, string>, grow: bool) -> bool {
+    ctx :: project.state else return false
+    if !project.late_fns.is_empty() {
+        return false
+    }
+    old :: project.modules[id] else return false
+    found :: ctx.index[old.module.module_name] else return false
+    previous :: read_of(ctx, id) else return false
+    change :: begin_change(project, ctx, overlay, old)
+    ingest_module(ctx, found, read_and_parse(found.files, overlay, ctx.keep_docs))
+    if ctx.deferred.len() <= change.from {
+        abandoned(change)
+        return false
+    }
+    read :: ctx.deferred[change.from]
+    if !same_imports(import_paths_of(read.sources), old.collected.import_paths) {
+        if !grow {
+            abandoned(change)
+            return false
+        }
+        drain_load_queue(ctx, imported_modules(ctx, read.sources))
+    }
+    if !declares_the_same(previous, read) {
+        abandoned(change)
+        return false
+    }
+    collect_deferred(ctx, change.from)
+    if !ctx.late_fns.is_empty() || !grow && ctx.deferred.len() != change.from + 1 {
+        abandoned(change)
+        return false
+    }
+    commit(change)
+    return true
+}
+
+// The module `id` as the load `ctx` read it.
+read_of :: fn(ctx: LoadState, id: string) -> DeferredModule | null {
+    for read in ctx.deferred {
+        if read.found.folder == id {
+            return read
+        }
+    }
+    return null
+}
+
+// The modules the imports of `sources` name, as the load resolved them.
+imported_modules :: fn(ctx: LoadState, sources: SourceFile[]) -> DiscoveredModule[] {
+    out: DiscoveredModule[]: []
+    for edge in import_paths_of(sources) {
+        out.push(ctx.index[edge.path] else continue)
+    }
+    return out
+}
+
+// Whether `after`, the module `before` read again, declares the decorators and
+// the interceptors it did: those decide what the stages and the interceptors
+// write into every module.
+declares_the_same :: fn(before: DeferredModule, after: DeferredModule) -> bool {
+    scratch: Diagnostic[]: []
+    return declared_text(before, scratch) == declared_text(after, scratch)
+}
+
+// The decorators and the interceptors `m` declares, one per line, sorted.
+declared_text :: fn(m: DeferredModule, diags: Diagnostic[]) -> string {
+    lines: string[]: []
+    for [_, names] in declared_decorators([m]) {
+        for name in names {
+            lines.push("decorator ${name}")
+        }
+    }
+    for i in declared_interceptors([m], diags) {
+        lines.push("interceptor ${i.origin.name} ${i.around} ${i.state}")
+    }
+    return sort(lines, compare_ascending).join("\n")
+}
+
+// Keep `change`: the diagnostics and the uncovered declarations of the files of
+// the module read again give way to what the change found, the import cycles are
+// found again, and the interfaces read again.
+commit :: fn(change: LoadChange) -> void {
+    project :: change.project
+    ctx :: change.ctx
+    previous :: change.previous
+    replaced :: if previous == null { Set<string> {} } else { file_paths_of(previous) }
+    cycle :: ResolverCode.ImportCycle.id
+    kept :: (d: Diagnostic) -> !(d.primary.start.file in replaced) && d.code.id != cycle
+    diags :: project.diags.filter(kept).collect()
+    diags.push_all(ctx.diags)
+    detect_import_cycles(ctx.modules, ctx.index, diags)
+    project.diags = diags
+    ctx.diags = diags
+    uncovered :: project.uncovered.filter((u) -> !(u.decl.span.start.file in replaced)).collect()
+    uncovered.push_all(ctx.uncovered)
+    project.uncovered = uncovered
+    ctx.uncovered = uncovered
+    project.wit_interfaces = read_interfaces(ctx.module_server)
+}
+
+// Put back what `change` did to its load.
+abandoned :: fn(change: LoadChange) -> void {
+    project :: change.project
+    ctx :: change.ctx
+    for i in change.from..<ctx.deferred.len() {
+        ctx.modules.remove(ctx.deferred[i].found.folder)
+    }
+    previous :: change.previous
+    if previous != null {
+        ctx.modules[previous.module.id] = previous
+    }
+    ctx.deferred = change.deferred
+    ctx.overlay = change.overlay
+    ctx.tested = change.tested
+    ctx.diags = project.diags
+    ctx.uncovered = project.uncovered
+    ctx.late_fns = []
+    project.late_fns = ctx.late_fns
+}
+
+// Whether two lists of import paths name the same modules.
+same_imports :: fn(a: ImportPath[], b: ImportPath[]) -> bool {
+    left :: imported_paths(a)
+    right :: imported_paths(b)
+    return left.len() == right.len() && b.all_match((edge) -> edge.path in left)
+}
+
+imported_paths :: fn(edges: ImportPath[]) -> Set<string> {
+    paths :: Set<string> {}
+    for edge in edges {
+        paths.add(edge.path)
+    }
+    return paths
+}
+
+// The roots `paths` of a load as one key, the namespace of its entry left out
+// (`include_paths` puts it first).
+roots_key :: fn(paths: IncludePath[]) -> string {
+    plain :: paths[min(1, paths.len())..<paths.len()]
+    return plain.map((p) -> "${p.dir}|${p.prefix}|${p.origin}|${p.merge}").collect().join("\n")
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/env"
+import "std/fs"
+import "std/testing"
+import "toolchain/ast"
+
+// A project of four modules written under a folder of its own, `name`, with
+// their texts as an editor holds them: `app` imports `util`, `tool` imports
+// `extra`, and each of `app` and `tool` has a test.
+SharedProject :: struct {
+    root: string
+    files: Map<string, string>
+}
+
+shared_project :: fn(name: string) -> SharedProject {
+    root :: join_path(temp_dir(), "vader_shared_load_${name}")
+    files :: Map<string, string> {}
+    files["${root}/app/main.vader"] = """
+        module "app"
+
+        import "util"
+
+        main :: fn() -> i32 = twice(2)
+
+        @test
+        test_app :: fn() -> void {}
+        """
+    files["${root}/tool/main.vader"] = """
+        module "tool"
+
+        import "extra"
+
+        run :: fn() -> i32 = more(1)
+
+        @test
+        test_tool :: fn() -> void {}
+        """
+    files["${root}/util/util.vader"] = """
+        module "util"
+
+        export twice :: fn(x: i32) -> i32 = x * 2
+        """
+    files["${root}/extra/extra.vader"] = """
+        module "extra"
+
+        export more :: fn(x: i32) -> i32 = x + 1
+        """
+    for [path, text] in files {
+        assert_succeeds(create_dir(dir_of(path)))
+        assert_succeeds(write_file(path, text))
+    }
+    return SharedProject { .root = root, .files = files }
+}
+
+// The load of `app`, which runs its tests.
+load_of_app :: fn(p: SharedProject) -> LoadedProject =
+    load_project("${p.root}/app/main.vader", [], p.root, overlay = p.files, under_test = true)
+
+// The functions the module `name` declares at the top of its files, sorted.
+declared_names :: fn(project: LoadedProject, p: SharedProject, name: string) -> string {
+    module :: project.modules["${p.root}/${name}"] else return "no module `${name}`"
+    names: string[]: []
+    for f in module.module.files {
+        for d in f.program.decls.filter_is<FnDecl>() {
+            names.push(d.name)
+        }
+    }
+    return sort(names, compare_ascending).join(" ")
+}
+
+// The id of the symbol `name` the module `module` declares, -1 when none.
+symbol_id :: fn(project: LoadedProject, p: SharedProject, module: string, name: string) -> i64 {
+    loaded :: project.modules["${p.root}/${module}"] else return -1
+    sym :: loaded.collected.symbols[name] else return -1
+    return i64(sym.id)
+}
+
+@test
+test_a_document_joins_a_load_with_its_tests_and_its_imports :: fn() -> void {
+    p :: shared_project("joins")
+    project :: load_of_app(p)
+    added :: add_document(project, "${p.root}/tool/main.vader", [], p.files) else "none"
+    assert_eq(added, "${p.root}/tool")
+    assert(declared_names(project, p, "tool").contains("test_tool"), "tool keeps its test")
+    assert(declared_names(project, p, "app").contains("test_app"), "app keeps its own")
+    assert_eq(declared_names(project, p, "extra"), "more")
+}
+
+@test
+test_a_document_of_another_root_does_not_join_a_load :: fn() -> void {
+    p :: shared_project("another_root")
+    elsewhere :: join_path(temp_dir(), "vader_shared_load_elsewhere/main.vader")
+    p.files[elsewhere] = "module \"elsewhere\"\n"
+    project :: load_of_app(p)
+    assert(add_document(project, elsewhere, [], p.files) == null, "another load takes it")
+}
+
+@test
+test_a_closed_document_leaves_its_tests :: fn() -> void {
+    p :: shared_project("closed")
+    project :: load_of_app(p)
+    tool :: add_document(project, "${p.root}/tool/main.vader", [], p.files) else ""
+    assert(remove_document(project, tool, p.files), "the module is read again")
+    assert_eq(declared_names(project, p, "tool"), "run")
+}
+
+@test
+test_a_module_read_again_keeps_the_ids_of_the_others :: fn() -> void {
+    p :: shared_project("keeps_ids")
+    project :: load_of_app(p)
+    main :: symbol_id(project, p, "app", "main")
+    twice :: symbol_id(project, p, "util", "twice")
+    p.files["${p.root}/util/util.vader"] = """
+        module "util"
+
+        export twice :: fn(x: i32) -> i32 = x + x
+        """
+    assert(reload_module(project, "${p.root}/util", p.files), "util is read again")
+    assert_eq(symbol_id(project, p, "app", "main"), main)
+    assert(symbol_id(project, p, "util", "twice") > twice, "a new id, past the others")
+}
+
+@test
+test_a_module_read_again_brings_what_it_now_imports :: fn() -> void {
+    p :: shared_project("brings")
+    project :: load_of_app(p)
+    p.files["${p.root}/util/util.vader"] = """
+        module "util"
+
+        import "extra"
+
+        export twice :: fn(x: i32) -> i32 = more(x) + x - 1
+        """
+    assert(reload_module(project, "${p.root}/util", p.files), "util is read again")
+    assert_eq(declared_names(project, p, "extra"), "more")
+}
+
+@test
+test_a_module_declaring_a_new_decorator_is_not_read_again :: fn() -> void {
+    p :: shared_project("decorator")
+    project :: load_of_app(p)
+    p.files["${p.root}/util/util.vader"] = """
+        module "util"
+
+        export Marked :: decorator {}
+
+        export twice :: fn(x: i32) -> i32 = x * 2
+        """
+    assert(!reload_module(project, "${p.root}/util", p.files), "the load is to be made again")
+    assert_eq(symbol_id(project, p, "util", "Marked"), -1)
+}
+
+@test
+test_the_entry_read_again_with_a_new_import_leaves_the_load_as_it_was :: fn() -> void {
+    p :: shared_project("entry_import")
+    project :: load_of_app(p)
+    count :: project.modules.len()
+    names :: declared_names(project, p, "app")
+    p.files["${p.root}/app/main.vader"] = """
+        module "app"
+
+        import "extra"
+
+        main :: fn() -> i32 = more(2)
+        """
+    assert(!reload_entry_module(project, p.files), "a module would join the load")
+    assert_eq(project.modules.len(), count)
+    assert_eq(declared_names(project, p, "app"), names)
+}
+
+@test
+test_the_view_of_a_document_holds_the_modules_it_reads :: fn() -> void {
+    p :: shared_project("view")
+    project :: load_of_app(p)
+    tool :: add_document(project, "${p.root}/tool/main.vader", [], p.files) else ""
+    view :: document_view(project, tool)
+    assert_eq(view.entry, tool)
+    assert(view.modules["${p.root}/extra"] != null, "tool imports extra")
+    assert(view.modules["${p.root}/app"] == null, "tool does not read app")
+    assert(view.modules["${p.root}/util"] == null, "nor util")
+}
