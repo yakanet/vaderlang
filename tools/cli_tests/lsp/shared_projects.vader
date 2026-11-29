@@ -292,3 +292,19 @@ test_the_tests_of_an_open_dependency_stay_out_of_its_readers :: fn() -> void {
     assert_eq(edited(client, uri, 2, APP + "\n"), "")
     close_client(client)
 }
+
+@test
+test_an_edit_of_an_open_dependency_publishes_its_open_readers_again :: fn() -> void {
+    dir :: shapes_project("background")
+    client :: opened_app(dir)
+    uri :: app_uri(dir)
+    shapes_uri :: file_uri("${dir}/shapes/shapes.vader")
+    opened :: mark(client)
+    client.send(did_open(shapes_uri, SHAPES))
+    assert_eq(error_places(diagnostics_of(client, shapes_uri, opened)), "")
+    renamed :: mark(client)
+    client.send(did_change(shapes_uri, 2, SHAPES.replace_all("side_area", "square_area")))
+    // `app` is left as it is: the server analyses it again once nothing waits.
+    assert_eq(error_places(diagnostics_of(client, uri, renamed)), "R2006@4")
+    close_client(client)
+}

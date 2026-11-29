@@ -123,25 +123,10 @@ export check_view :: fn(
     cache: TypedModules,
     diags: Diagnostic[],
 ) -> CheckResult {
-    graph :: module_groups(view)
-    seed: ProjectSeed | null = null
-    contributions: StageBase[]: []
-    entry_group: TypedGroup | null = null
-    for g in 0..<graph.groups.len() {
-        members :: graph.members(g)
-        group :: kept_group(cache, view, members) else {
-            sown :: seed else project_seed(view)
-            seed = sown
-            type_group(cache, view, sown, members, graph.base_of(g, contributions))
-        }
-        contributions.push(group.contribution)
-        if view.entry in members {
-            entry_group = group
-        }
-    }
-    group :: entry_group else return check_project_with_bodies(view, diags, false)
+    walk :: walk_groups(view, cache, null)
+    group :: walk.entry_group else return check_project_with_bodies(view, diags, false)
     diags.push_all(group.diags)
-    whole :: composed(contributions)
+    whole :: composed(walk.contributions)
     copies :: copies_sharing(whole)
     return CheckResult {
         .typed = copies[view.entry] else empty_fallback(view),
@@ -149,6 +134,52 @@ export check_view :: fn(
         .all_modules = copies,
         .stage = whole,
     }
+}
+
+/// Type the first group of `view`, bottom up, that `cache` lacks: one step of
+/// what `check_view` does, for a server that prepares the typing of a document
+/// while nothing else waits.
+///
+/// @param view   the project of a document (`document_view`).
+/// @param cache  the groups typed so far, which takes the one typed now.
+/// @return       whether a group was typed ; false when `cache` holds every
+///               group of the view.
+export type_next_group :: fn(view: LoadedProject, cache: TypedModules) -> bool =
+    walk_groups(view, cache, 1).typed > 0
+
+// What `walk_groups` saw.
+GroupWalk :: struct {
+    /// The contribution of each group walked, bottom up.
+    contributions: StageBase[] = []
+    /// The group of the view's entry, when the walk reached it.
+    entry_group: TypedGroup | null = null
+    /// How many groups the walk typed.
+    typed: i64 = 0
+}
+
+// Walk the groups of `view` bottom up, each typed when `cache` lacks it, the walk
+// stopping at the group it would type past `limit` typed, when not null.
+walk_groups :: fn(view: LoadedProject, cache: TypedModules, limit: i64 | null) -> GroupWalk {
+    graph :: module_groups(view)
+    walk :: GroupWalk {}
+    seed: ProjectSeed | null = null
+    for g in 0..<graph.groups.len() {
+        members :: graph.members(g)
+        group :: kept_group(cache, view, members) else {
+            if limit != null && walk.typed >= limit {
+                return walk
+            }
+            sown :: seed else project_seed(view)
+            seed = sown
+            walk.typed += 1
+            type_group(cache, view, sown, members, graph.base_of(g, walk.contributions))
+        }
+        walk.contributions.push(group.contribution)
+        if view.entry in members {
+            walk.entry_group = group
+        }
+    }
+    return walk
 }
 
 /// Whether the entry of `view` was typed in a group of its own: no other module

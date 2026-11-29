@@ -51,7 +51,7 @@ export SharedProject :: struct {
 export shared_check :: fn(self: ServerState, entry_path: string) -> FileCheck {
     overlay :: doc_overlay(self)
     key :: project_or_folder_of_document(entry_path)
-    kept :: self.projects[key]
+    kept :: refreshed(self, key, overlay)
     if kept != null {
         checked :: kept_check(self, kept, entry_path, overlay)
         if checked != null {
@@ -77,6 +77,18 @@ export shared_check :: fn(self: ServerState, entry_path: string) -> FileCheck {
     return verified(self, entry_path, checked)
 }
 
+// The project the server keeps under `key`, its changes marked to be read again
+// (`read_changes`) ; null when it keeps none, or the changes make it again, and
+// it is dropped.
+refreshed :: fn(self: ServerState, key: string, overlay: Map<string, string>) -> SharedProject | null {
+    kept :: self.projects[key] else return null
+    if !read_changes(kept, overlay) {
+        self.projects.remove(key)
+        return null
+    }
+    return kept
+}
+
 // The analysis of the document `entry_path` over `project`, which it joins at
 // its first: one of its own load when the load cannot take it ; null when the
 // project is to be made again.
@@ -86,12 +98,25 @@ kept_check :: fn(
     entry_path: string,
     overlay: Map<string, string>,
 ) -> FileCheck | null {
-    if !read_changes(project, overlay) {
-        return null
-    }
     id :: joined(self, project, entry_path, overlay)
         else return check_with_modules(self, entry_path, [], EDITOR_SCOPE)
     return check_document(project.analysis, id, overlay, EDITOR_SCOPE)
+}
+
+/// Do one step of what the next analysis of the open document `entry_path` does
+/// over what the server keeps of its project (`prepare_document`): a server runs
+/// it while nothing else waits. A project its changes make again is dropped, for
+/// the analysis to make.
+///
+/// @param entry_path  the file the analysis starts at (`analysis_entry`).
+/// @return            whether a step was done ; false when nothing is left to
+///                    prepare, or the document is not analysed over a project
+///                    the server keeps.
+export prepare_shared :: fn(self: ServerState, entry_path: string) -> bool {
+    overlay :: doc_overlay(self)
+    kept :: refreshed(self, project_or_folder_of_document(entry_path), overlay) else return false
+    id :: kept.documents[entry_path] else return false
+    return prepare_document(kept.analysis, id, overlay)
 }
 
 /// The document `uri` was edited or opened: its file is read again at the next

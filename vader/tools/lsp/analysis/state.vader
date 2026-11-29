@@ -144,6 +144,10 @@ export ServerState :: struct {
     /// vader/tools/lsp/main.vader). Decouples the per-keystroke typecheck from the
     /// quiescent-window typecheck: the whole point of the debounce.
     dirty:                      Map<string, bool>
+    /// The open documents an edit of another may have changed, in the order they
+    /// are analysed and published again while nothing else waits
+    /// (`run_background`).
+    background:                 string[] = []
     /// uri -> the files the last analysis of the document read, its own among
     /// them: saving one publishes the document again (`handle_did_save`).
     analysed_files:             Map<string, Set<string>> = Map<string, Set<string>> {}
@@ -591,14 +595,23 @@ export handle_did_save :: fn(self: ServerState, params: JsonValue) -> void {
 
 // Mark for a publish every other open document whose last analysis read the
 // file `path`, the document `changed` having just saved it or handed it back to
-// the disk: their diagnostics may move with it. An edit marks only its own
-// document, since each reader costs an analysis of its own.
+// the disk: their diagnostics may move with it. After an edit, they wait for the
+// background instead (`queue_readers`), since each costs an analysis of its own.
 mark_readers :: fn(self: ServerState, changed: string, path: string) -> void {
+    for uri in readers_of_file(self, changed, path) {
+        self.dirty[uri] = true
+    }
+}
+
+// The open documents but `changed` whose last analysis read the file `path`.
+readers_of_file :: fn(self: ServerState, changed: string, path: string) -> string[] {
+    readers: string[]: []
     for [uri, files] in self.analysed_files {
         if uri != changed && files.contains(path) {
-            self.dirty[uri] = true
+            readers.push(uri)
         }
     }
+    return readers
 }
 
 // Have the project of `path` describe itself again when `path` is its
@@ -615,6 +628,23 @@ forget_analyses :: fn(self: ServerState) -> void {
     self.cache = null
     self.cache_prev = null
     self.usages = null
+}
+
+// Forget the analyses whose entry `matches` says to: the typed ones, the
+// navigation view and the last find-usages. The others stay.
+forget_analyses_where :: fn(self: ServerState, matches: fn(string) -> bool) -> void {
+    if self.cache != null && matches(self.cache.entry_path) {
+        self.cache = null
+    }
+    if self.cache_prev != null && matches(self.cache_prev.entry_path) {
+        self.cache_prev = null
+    }
+    if self.union_cache != null && matches(self.union_cache.entry_path) {
+        self.union_cache = null
+    }
+    if self.usages != null && matches(self.usages.entry_path) {
+        self.usages = null
+    }
 }
 
 /// `textDocument/didChange` handler. The params look like
@@ -721,6 +751,7 @@ export flush_dirty_diagnostics :: fn(self: ServerState) -> void {
         self.cache = null
         self.cache_prev = null
         publish_diagnostics_for_uri(self, uris[i])
+        queue_readers(self, uris[i])
     }
     // The rebuild invalidates any inlay hints the client fetched against the
     // pre-edit source: most visibly right after a format edit, where every
@@ -868,6 +899,41 @@ touches_document :: fn(changed: string[], path: string) -> bool {
         }
     }
     return false
+}
+
+// Queue for `run_background` every other open document whose last analysis read
+// the file of the document `changed`.
+queue_readers :: fn(self: ServerState, changed: string) -> void {
+    path :: path_of_uri(changed) else return
+    for uri in readers_of_file(self, changed, path) {
+        if !self.background.contains(uri) {
+            self.background.push(uri)
+        }
+    }
+}
+
+/// Whether some open document waits to be analysed again while nothing else
+/// does (`run_background`).
+export has_background :: fn(self: ServerState) -> bool = !self.background.is_empty()
+
+/// Do one step of the work the documents of `background` wait for: prepare the
+/// analysis of the first (`prepare_shared`), and once it has nothing left to
+/// prepare, analyse and publish it. A document closed, or marked for a publish
+/// of its own, leaves the queue.
+export run_background :: fn(self: ServerState) -> void {
+    uri :: self.background[0]
+    path :: path_of_uri(uri)
+    if path is UriError || !(uri in self.docs) || uri in self.dirty {
+        _ :: self.background.remove_where((u) -> u == uri)
+        return
+    }
+    entry_path :: analysis_entry(self, path)
+    if prepare_shared(self, entry_path) {
+        return
+    }
+    _ :: self.background.remove_where((u) -> u == uri)
+    forget_analyses_where(self, (entry) -> entry == entry_path)
+    publish_diagnostics_for_uri(self, uri)
 }
 
 /// True iff a didChange has left some document's diagnostics pending a publish.

@@ -71,8 +71,9 @@ export run_server :: fn(library_root: string) -> i32 {
     shutdown_received := false
     for {
         // Block for the next message, then process it. While a driver describes
-        // itself, wait for one only so long, then look whether it answered.
-        if !A.is_describing_any(state) || P.poll_pending(DESCRIBE_POLL_MS) {
+        // itself, wait for one only so long, then look whether it answered ;
+        // while documents wait for the background, only look.
+        if message_ready(state) {
             // The message, then the rest of its burst : every frame already
             // queued is read, then processed. A run of `didChange` notifications (one
             // per keystroke) collapses into repeated dirty marks rather than one
@@ -100,8 +101,20 @@ export run_server :: fn(library_root: string) -> i32 {
             if !P.poll_pending(DEBOUNCE_MS) {
                 A.flush_dirty_diagnostics(state)
             }
+        } else if A.has_background(state) && !P.poll_pending(0) {
+            A.run_background(state)
         }
     }
+}
+
+// Whether to read the next message now: always when nothing else is to do,
+// within a short wait while a driver describes itself, and only one already
+// queued while documents wait for the background.
+message_ready :: fn(state: A.ServerState) -> bool {
+    if A.has_background(state) {
+        return P.poll_pending(0)
+    }
+    return !A.is_describing_any(state) || P.poll_pending(DESCRIBE_POLL_MS)
 }
 
 // Milliseconds the loop waits for a message while a driver describes itself,

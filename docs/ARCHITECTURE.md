@@ -172,6 +172,11 @@ The open documents of a project share one load and the typing of its modules
   types them. A file a module gains or loses makes the load again.
 - The `@comptime` values the VM bakes are baked over the document's view, when it
   is opened or saved.
+- While no message waits, the server works for the other open documents an edit
+  may have changed (`run_background` in `state.vader`), one step at a time
+  between two looks at its input: it reads again a module of their view, types a
+  group, summarises the effects of the rest of the view (`prepare_document`),
+  then analyses and publishes the document.
 - The effect summary of the rest of a document's view is kept before it is
   settled (`EffectBase`), while the groups it comes from stay typed as they are
   (`layer_key`). An edit walks the document's functions, walks again those whose

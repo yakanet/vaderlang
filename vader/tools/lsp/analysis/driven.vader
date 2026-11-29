@@ -202,18 +202,7 @@ settle :: fn(self: ServerState, root: string, known: DrivenProject, roots: strin
 // Forget the analyses whose entry sits inside the project `root`: they saw
 // other roots. Another project's stay.
 forget_project_analyses :: fn(self: ServerState, root: string) -> void {
-    if self.cache != null && is_inside(self.cache.entry_path, root) {
-        self.cache = null
-    }
-    if self.cache_prev != null && is_inside(self.cache_prev.entry_path, root) {
-        self.cache_prev = null
-    }
-    if self.union_cache != null && is_inside(self.union_cache.entry_path, root) {
-        self.union_cache = null
-    }
-    if self.usages != null && is_inside(self.usages.entry_path, root) {
-        self.usages = null
-    }
+    forget_analyses_where(self, (entry) -> is_inside(entry, root))
     forget_projects_inside(self, root)
 }
 

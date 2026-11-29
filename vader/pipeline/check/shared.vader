@@ -65,30 +65,46 @@ export check_document :: fn(
 }
 
 // The view of the document whose module is `id`, each module of it read again
-// that was to be, the typing of the reads it replaced forgotten ; null when one
-// could not be read again.
+// that was to be ; null when one could not be read again.
 fresh_view :: fn(self: SharedAnalysis, id: string, overlay: Map<string, string>) -> LoadedProject | null {
-    reread := false
-    if id in self.stale_tested {
-        if !reload_with_tests(self.load, id, overlay) {
-            return null
-        }
-        self.stale_tested.remove(id)
-        reread = true
+    tested :: id in self.stale_tested
+    if tested && !read_tested_again(self, id, overlay) {
+        return null
     }
     read :: document_view(self.load, id)
-    stale :: read.modules.keys().filter((m) -> m != id && m in self.stale).collect()
+    stale :: stale_in(self, read)
     for m in stale {
-        if !reload_module(self.load, m, overlay) {
+        if !read_module_again(self, m, overlay) {
             return null
         }
-        self.stale.remove(m)
     }
-    if stale.is_empty() && !reread {
+    if !tested && stale.is_empty() {
         return read
     }
     forget_dead_reads(self.typed, live_reads(self.load))
     return document_view(self.load, id)
+}
+
+// The modules of `view` but its entry that are to be read again.
+stale_in :: fn(self: SharedAnalysis, view: LoadedProject) -> string[] =
+    view.modules.keys().filter((m) -> m != view.entry && m in self.stale).collect()
+
+// Read the module `id` of a document again with its tests: whether it was.
+read_tested_again :: fn(self: SharedAnalysis, id: string, overlay: Map<string, string>) -> bool {
+    if !reload_with_tests(self.load, id, overlay) {
+        return false
+    }
+    self.stale_tested.remove(id)
+    return true
+}
+
+// Read the module `id` again without its tests: whether it was.
+read_module_again :: fn(self: SharedAnalysis, id: string, overlay: Map<string, string>) -> bool {
+    if !reload_module(self.load, id, overlay) {
+        return false
+    }
+    self.stale.remove(id)
+    return true
 }
 
 // The effects of `view`, typed as `result`: the document's module summarised over
@@ -102,14 +118,62 @@ summarised :: fn(
     if !self.typed.typed_alone(view) {
         return Fx.summarise_effects(view, result)
     }
+    return Fx.summarise_over(layer_of(self, view), view, result)
+}
+
+// The summary of the effects of the rest of `view`, made again when the one kept
+// was made from other groups.
+layer_of :: fn(self: SharedAnalysis, view: LoadedProject) -> Fx.EffectBase {
     key :: layer_key(view, self.typed)
-    kept :: self.effects[view.entry]
-    if kept != null && kept.key == key {
-        return Fx.summarise_over(kept.base, view, result)
-    }
+    return kept_layer(self, view, key) else made_layer(self, view, key)
+}
+
+// The summary of the effects of the rest of `view` kept, when it was made from the
+// groups `key` names (`layer_key`).
+kept_layer :: fn(self: SharedAnalysis, view: LoadedProject, key: string) -> Fx.EffectBase | null {
+    kept :: self.effects[view.entry] else return null
+    return if kept.key == key { kept.base } else { null }
+}
+
+// Summarise the effects of the rest of `view`, typed over the groups `key` names,
+// and keep the summary.
+made_layer :: fn(self: SharedAnalysis, view: LoadedProject, key: string) -> Fx.EffectBase {
     base :: Fx.summarise_layer(view, layer_result(view, self.typed))
     self.effects[view.entry] = LayerEffects { .key = key, .base = base }
-    return Fx.summarise_over(base, view, result)
+    return base
+}
+
+/// Do one step of what the next analysis of the document whose module is `id`
+/// does, for a server that prepares it while nothing else waits: read again a
+/// module of its view that is to be, type a group of it the cache lacks, or
+/// summarise the effects of the rest of it.
+///
+/// @param id       the document's module, in the load (`join`).
+/// @param overlay  filesystem path -> unsaved source text, read before the disk.
+/// @return         whether a step was done ; false when nothing is left to
+///                 prepare, or a module could not be read again, which the
+///                 analysis tells.
+export prepare_document :: fn(self: SharedAnalysis, id: string, overlay: Map<string, string>) -> bool {
+    view :: document_view(self.load, id)
+    stale :: stale_in(self, view)
+    if id in self.stale_tested || !stale.is_empty() {
+        read :: if id in self.stale_tested {
+            read_tested_again(self, id, overlay)
+        } else {
+            read_module_again(self, stale[0], overlay)
+        }
+        forget_dead_reads(self.typed, live_reads(self.load))
+        return read
+    }
+    if type_next_group(view, self.typed) {
+        return true
+    }
+    key :: layer_key(view, self.typed)
+    if !self.typed.typed_alone(view) || kept_layer(self, view, key) != null {
+        return false
+    }
+    _ :: made_layer(self, view, key)
+    return true
 }
 
 /// The modules `ids` changed: they and every module that reads them are to be
