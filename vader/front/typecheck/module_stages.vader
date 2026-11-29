@@ -65,8 +65,9 @@ export check_project_by_module :: fn(
 /// The groups of modules a load typed, each once per read of its modules, kept
 /// from one analysis to the next (`check_view`).
 export TypedModules :: struct {
-    /// By module id, the group it was typed in.
-    groups: Map<string, TypedGroup> = Map<string, TypedGroup> {}
+    /// By the read of each module (`LoadedModule.read`), the group it was typed
+    /// in: a group serves the views that hold the very reads it was typed from.
+    groups: Map<i64, TypedGroup> = Map<i64, TypedGroup> {}
     /// How many groups were typed: what the cache spares shows against it.
     typings: i64 = 0
 }
@@ -76,6 +77,8 @@ export TypedModules :: struct {
 export TypedGroup :: struct {
     /// Its modules, by id.
     members: string[]
+    /// The read of each, in the order of `members`.
+    reads: i64[]
     /// What its stage added to the base of its dependencies.
     contribution: StageBase
     /// The modules its entry imports, as its stage typed them (`CheckResult.others`).
@@ -87,15 +90,15 @@ export TypedGroup :: struct {
     serial: i64
 }
 
-/// Forget the typing of the modules `ids`, each read again: with the group each
-/// was typed in.
+/// Forget the groups typed from a read the load no longer holds.
 ///
-/// @param ids  module ids.
-export forget_typing :: fn(self: TypedModules, ids: string[]) -> void {
-    for id in ids {
-        group :: self.groups[id] else continue
-        for member in group.members {
-            self.groups.remove(member)
+/// @param live  the reads the load holds (`live_reads`).
+export forget_dead_reads :: fn(self: TypedModules, live: Set<i64>) -> void {
+    dead :: self.groups.keys().filter((read) -> read !in live).collect()
+    for read in dead {
+        group :: self.groups[read] else continue
+        for r in group.reads {
+            self.groups.remove(r)
         }
     }
 }
@@ -126,7 +129,7 @@ export check_view :: fn(
     entry_group: TypedGroup | null = null
     for g in 0..<graph.groups.len() {
         members :: graph.members(g)
-        group :: kept_group(cache, members) else {
+        group :: kept_group(cache, view, members) else {
             sown :: seed else project_seed(view)
             seed = sown
             type_group(cache, view, sown, members, graph.base_of(g, contributions))
@@ -148,14 +151,18 @@ export check_view :: fn(
     }
 }
 
-/// Whether the module `id` was typed in a group of its own: no other module
+/// Whether the entry of `view` was typed in a group of its own: no other module
 /// reads it and is read by it.
 ///
-/// @param id  a module typed so far.
-export typed_alone :: fn(self: TypedModules, id: string) -> bool {
-    group :: self.groups[id] else return false
+/// @param view  the project of a document, typed (`check_view`).
+export typed_alone :: fn(self: TypedModules, view: LoadedProject) -> bool {
+    group :: group_of(self, view, view.entry) else return false
     return group.members.len() == 1
 }
+
+// The group the module `id` of `view` was typed in, as the view reads it.
+group_of :: fn(cache: TypedModules, view: LoadedProject, id: string) -> TypedGroup | null =
+    cache.groups[read_in(view, id)]
 
 /// The groups the typing of `view` rests on besides the document's own, as one
 /// key: it changes when one of them is typed again. What is derived from those
@@ -166,7 +173,7 @@ export typed_alone :: fn(self: TypedModules, id: string) -> bool {
 export layer_key :: fn(view: LoadedProject, cache: TypedModules) -> string {
     serials: i64[]: []
     for [id, _] in view.modules {
-        group :: cache.groups[id] else continue
+        group :: group_of(cache, view, id) else continue
         if !group.members.contains(view.entry) && !serials.contains(group.serial) {
             serials.push(group.serial)
         }
@@ -188,7 +195,7 @@ export layer_result :: fn(view: LoadedProject, cache: TypedModules) -> CheckResu
         if members.contains(view.entry) {
             continue
         }
-        group :: kept_group(cache, members) else continue
+        group :: kept_group(cache, view, members) else continue
         add_contribution(below, group.contribution)
     }
     copies :: copies_sharing(below)
@@ -214,14 +221,22 @@ copies_sharing :: fn(base: StageBase) -> Map<string, TypedProgram> {
     return copies
 }
 
-// The group of `members` as `cache` keeps it, null when it keeps none: one of
-// them was read again since, or the group is another.
-kept_group :: fn(cache: TypedModules, members: string[]) -> TypedGroup | null {
-    group :: cache.groups[members[0]] else return null
-    if group.members.len() != members.len() {
+// The group of `members` as `cache` keeps it, typed from the reads `view` holds
+// of them ; null when it keeps none: one of them was read again since, or the
+// group is another.
+kept_group :: fn(cache: TypedModules, view: LoadedProject, members: string[]) -> TypedGroup | null {
+    group :: group_of(cache, view, members[0]) else return null
+    if group.reads.len() != members.len() {
         return null
     }
-    return if members.all_match((m) -> group.members.contains(m)) { group } else { null }
+    same :: members.all_match((m) -> group.reads.contains(read_in(view, m)))
+    return if same { group } else { null }
+}
+
+// The read of the module `id` that `view` holds, -1 when it holds none.
+read_in :: fn(view: LoadedProject, id: string) -> i64 {
+    loaded :: view.modules[id] else return -1
+    return loaded.read
 }
 
 // Type the modules `members` of `view` over `base`, the entry of `view` as the
@@ -250,14 +265,15 @@ type_group :: fn(
     }
     group :: TypedGroup {
         .members = members,
+        .reads = members.map((m) -> read_in(view, m)).collect(),
         .contribution = contribution_of(checked.stage, base),
         .others = checked.others,
         .diags = diags,
         .serial = cache.typings,
     }
     cache.typings += 1
-    for member in members {
-        cache.groups[member] = group
+    for read in group.reads {
+        cache.groups[read] = group
     }
     return group
 }

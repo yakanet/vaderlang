@@ -140,7 +140,7 @@ bakes_own_values :: fn(loaded: LoadedProject, evaluated: EvaluatedProject, error
 ///
 /// @param loaded     the loaded project.
 /// @param evaluated  its tree-walk evaluation.
-export project_defers_a_value :: fn(loaded: LoadedProject, evaluated: EvaluatedProject) -> bool {
+project_defers_a_value :: fn(loaded: LoadedProject, evaluated: EvaluatedProject) -> bool {
     for decl in evaluated.vm_required {
         owner :: loaded.modules[decl.module_id] else continue
         if owner.module.origin == .Build {

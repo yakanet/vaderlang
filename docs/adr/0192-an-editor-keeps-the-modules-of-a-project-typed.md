@@ -17,9 +17,11 @@ about 430 MB on the compiler.
 ## Decision
 
 - **One load per project, shared by its open documents**
-  (`vader/front/resolver/shared_load.vader`). A document joins it with its tests
-  and its imports; any module is read again in place, its nodes and symbols
-  numbered past every id the load gave, so the others keep theirs. A document
+  (`vader/front/resolver/shared_load.vader`). A document joins it with its
+  imports; any module is read again in place, its nodes and symbols numbered past
+  every id the load gave, so the others keep theirs. The load holds every module
+  without its tests, as the load of a document that reads it does, and a
+  document's module a second time with them, for the document's view alone. A document
   joins only when every module it reads is, under its own roots, the module the
   load holds. A module that declares other decorators or interceptors than it
   did, or a function that waits for the comptime to get its body, makes the load
@@ -27,7 +29,8 @@ about 430 MB on the compiler.
 - **The modules are typed one group at a time and kept** (`TypedModules`,
   `check_view`). A group of strongly connected modules (one module, but around
   the prelude) is typed over the contributions of the groups it reads, as the
-  entry of its stage, once per read of its modules. Typing writes into what was
+  entry of its stage, once per read of its modules: the cache keeps it by those
+  reads, so the two reads of a document's module have groups of their own. Typing writes into what was
   read: the members an impl inherits from its trait are added once and never
   again, and the resolver writes into the tree. So a module that changes is read
   again, and every module that reads it loses its typing and is read again before
@@ -41,7 +44,8 @@ about 430 MB on the compiler.
   (`summarise_layer`) and kept while the groups they come from stay typed as they
   are (`layer_key`); the document's module is summarised over them at each edit.
   A document of the prelude's group is summarised whole.
-- The checks, the comptime and the lints run over the view as before.
+- The checks, the comptime, the values the VM bakes and the lints run over the
+  view.
 - `VADER_LSP_VERIFY` checks every analysis against the analysis of the
   document's own load, diagnostics and effects.
 

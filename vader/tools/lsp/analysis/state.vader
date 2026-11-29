@@ -50,10 +50,6 @@ export ProjectCache :: struct {
     /// The project's references, built on the first request that reads them
     /// (`reference_index_of`).
     references:        ReferenceIndex | null = null
-    /// Whether the entry was typed over what the server keeps of its project
-    /// (`shared_projects.vader`): each module holds the tables of the document's
-    /// view, which nothing that lowers may read.
-    shared:            bool = false
 }
 
 /// The references of `cached`, built once per cache entry : find-usages, rename
@@ -374,7 +370,6 @@ export typed_project_for :: fn(self: ServerState, file_path: string) -> ProjectC
         .entry_path = entry_path, .project = fc.project, .result = fc.result, .effects = fc.effects,
         .diags = fc.diags,
         .module_name_index = module_index_by_name(fc.project),
-        .shared = analysed_shared(self, entry_path),
     }
     self.cache_prev = self.cache
     self.cache = entry

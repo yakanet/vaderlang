@@ -71,7 +71,6 @@ export shared_check :: fn(self: ServerState, entry_path: string) -> FileCheck {
         return file_check(load, check_project(load, diags, false, EDITOR_SCOPE), diags)
     }
     made :: SharedProject { .analysis = SharedAnalysis { .load = load } }
-    made.documents[entry_path] = load.entry
     checked :: kept_check(self, made, entry_path, overlay)
         else return check_with_modules(self, entry_path, [], EDITOR_SCOPE)
     self.projects[key] = made
@@ -95,15 +94,6 @@ kept_check :: fn(
     return check_document(project.analysis, id, overlay, EDITOR_SCOPE)
 }
 
-/// Whether the analysis of the document `entry_path` was made over what the
-/// server keeps of its project.
-///
-/// @param entry_path  the file the analysis starts at.
-export analysed_shared :: fn(self: ServerState, entry_path: string) -> bool {
-    kept :: self.projects[project_or_folder_of_document(entry_path)] else return false
-    return entry_path in kept.documents
-}
-
 /// The document `uri` was edited or opened: its file is read again at the next
 /// analysis of each project.
 ///
@@ -117,19 +107,21 @@ export note_changed_document :: fn(self: ServerState, uri: string) -> void {
 
 /// The document `uri` was closed: its module leaves the projects it was
 /// analysed in, with its tests, unless another open document is of it; a
-/// project with no document left goes. Its file is read again, from the disk.
+/// project with no document left goes. Its file is to be read again, from the
+/// disk.
 ///
 /// @param uri  a document's URI, already out of `self.docs`.
 export close_shared_document :: fn(self: ServerState, uri: string) -> void {
     path :: path_of_uri(uri) else return
-    overlay :: doc_overlay(self)
     gone: string[]: []
     for [key, project] in self.projects {
         project.changed.add(path)
         id :: project.documents[path] else continue
         project.documents.remove(path)
-        if project.documents.is_empty() || !left_out(project, id, overlay) {
+        if project.documents.is_empty() {
             gone.push(key)
+        } else if !project.documents.values().any_match((other) -> other == id) {
+            project.analysis.leave(id)
         }
     }
     for key in gone {
@@ -146,15 +138,6 @@ export forget_projects_inside :: fn(self: ServerState, root: string) -> void {
     for key in gone {
         self.projects.remove(key)
     }
-}
-
-// Take the tests of the module `id` out of `project`, unless another of its
-// documents is of `id`: whether the load stays usable.
-left_out :: fn(project: SharedProject, id: string, overlay: Map<string, string>) -> bool {
-    if project.documents.values().any_match((other) -> other == id) {
-        return true
-    }
-    return project.analysis.leave(id, overlay)
 }
 
 // The module of the document `entry_path` in `project`, joined at its first
@@ -174,13 +157,17 @@ joined :: fn(
     return id
 }
 
-// Read again the modules of the files `project` saw change: whether its load
-// stays usable. A file a module of it gains or loses changes what the module
-// is, which only a new load tells.
+// Mark to be read again the modules of the files `project` saw change, but
+// those whose text is the one they were read from: whether its load stays
+// usable. A file a module of it gains or loses changes what the module is,
+// which only a new load tells.
 read_changes :: fn(project: SharedProject, overlay: Map<string, string>) -> bool {
     load :: project.analysis.load
     ids: string[]: []
     for path in project.changed {
+        if reads_text_of(load, path, overlay) {
+            continue
+        }
         id :: module_of_file(load, path) else {
             if load.modules[dir_of(path)] != null {
                 return false
@@ -192,7 +179,8 @@ read_changes :: fn(project: SharedProject, overlay: Map<string, string>) -> bool
         }
     }
     project.changed.clear()
-    return read_again(project.analysis, ids, overlay)
+    mark_changed(project.analysis, ids)
+    return true
 }
 
 // `shared`, once checked against the analysis of the document's own load when

@@ -234,3 +234,61 @@ test_an_edit_of_a_dependency_open_in_the_editor_types_its_readers_again :: fn() 
     assert_eq(edited(client, uri, 3, APP), "R2006@4")
     close_client(client)
 }
+
+@test
+test_a_value_the_vm_bakes_calls_the_impls_of_the_document :: fn() -> void {
+    // `describe` dispatches to the impl the document declares, which indexes a
+    // string past its end: the VM bakes it, at the opening and at each save.
+    baked :: """
+        module "app"
+
+        import "shapes"
+
+        Square :: struct {
+            side: i32
+        }
+
+        Square implements Shape {
+            area :: fn(self) -> i32 = i32("abc"[self.side])
+        }
+
+        AREA: i32: @comptime describe(Square { .side = 10 })
+
+        main :: fn() -> i32 = AREA
+        """
+    dir :: shapes_project("baked")
+    assert_succeeds(write_file("${dir}/app/app.vader", baked))
+    client :: verifying_client(dir)
+    uri :: app_uri(dir)
+    client.send(did_open(uri, baked))
+    assert_eq(codes(diagnostics_of(client, uri)), "C4002")
+    saved :: mark(client)
+    client.send(did_save(uri))
+    assert_eq(codes(diagnostics_of(client, uri, saved)), "C4002")
+    close_client(client)
+}
+
+@test
+test_the_tests_of_an_open_dependency_stay_out_of_its_readers :: fn() -> void {
+    // `shapes` open is read with its test for its own document only: the server
+    // stops when the view of `app` differs from its own load, which reads
+    // `shapes` without it.
+    tested :: """
+        ${SHAPES}
+        @test
+        test_side_area :: fn() -> void {
+            area :: side_area(2)
+        }
+        """
+    dir :: shapes_project("tested_dependency")
+    shapes_path :: "${dir}/shapes/shapes.vader"
+    assert_succeeds(write_file(shapes_path, tested))
+    client :: opened_app(dir)
+    uri :: app_uri(dir)
+    shapes_uri :: file_uri(shapes_path)
+    opened :: mark(client)
+    client.send(did_open(shapes_uri, tested))
+    assert_eq(error_places(diagnostics_of(client, shapes_uri, opened)), "")
+    assert_eq(edited(client, uri, 2, APP + "\n"), "")
+    close_client(client)
+}

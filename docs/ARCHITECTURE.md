@@ -155,19 +155,23 @@ The open documents of a project share one load and the typing of its modules
 `vader/pipeline/check/shared.vader`).
 
 - The load (`vader/front/resolver/shared_load.vader`): a document joins it at its
-  first analysis with its tests and its imports (`add_document`), when every
-  module it reads is, under its own roots, the one the load holds; any module is
-  read again in place (`reload_module`), its new ids past the load's. A document
+  first analysis with its imports (`add_document`), when every module it reads
+  is, under its own roots, the one the load holds; any module is read again in
+  place (`reload_module`), its new ids past the load's. The load holds every
+  module without its tests, and a document's module a second time with them
+  (`LoadState.tested_reads`), which the document's view alone takes. A document
   is analysed over the modules it reads (`document_view`).
 - The typecheck runs in groups (`check_view` in `module_stages.vader`): the
   strongly connected groups of the view, bottom up, each typed once per read of
   its modules over the contributions of the groups it reads (`StageBase`), and
-  kept (`TypedModules`). The view gets copies of the typed modules holding the
-  tables of the whole view.
-- An edit, an opening or a closing marks the document's file; the next analysis
-  reads its module again, and the modules that read it lose their typing and are
-  read again before an analysis reads them. A file a module gains or loses makes
-  the load again.
+  kept (`TypedModules`) by the reads it was typed from (`LoadedModule.read`). The
+  view gets copies of the typed modules holding the tables of the whole view.
+- An edit, an opening or a closing marks the document's file, unless its module
+  was read from the text it has. The module and every module that reads it are
+  then to be read again, and an analysis reads again those of its view before it
+  types them. A file a module gains or loses makes the load again.
+- The `@comptime` values the VM bakes are baked over the document's view, when it
+  is opened or saved.
 - The effect summary of the rest of a document's view is kept before it is
   settled (`EffectBase`), while the groups it comes from stay typed as they are
   (`layer_key`). An edit walks the document's functions, walks again those whose

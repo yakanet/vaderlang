@@ -106,6 +106,9 @@ export LoadedModule :: struct {
     diags: Diagnostic[] = []
     /// Its declarations no body covers for the target.
     uncovered: UncoveredDecl[] = []
+    /// Its rank among the reads of the load that made it: a module read again,
+    /// or read with its tests beside its read without, has another.
+    read: i64 = 0
 }
 
 /// Build the module graph rooted at `entry_path`. Returns the loaded
@@ -473,6 +476,13 @@ LoadState :: struct {
     cycles: Map<string, Diagnostic[]> = Map<string, Diagnostic[]> {}
     /// What the load reported in no file of a module.
     unplaced: Diagnostic[] = []
+    /// How many modules the load read: the rank of the next read
+    /// (`LoadedModule.read`).
+    reads: i64 = 0
+    /// By module, its read with its tests, beside the read without them that
+    /// `modules` holds: the view of its document alone takes it
+    /// (`shared_load.vader`).
+    tested_reads: Map<string, LoadedModule> = Map<string, LoadedModule> {}
 }
 
 // A module read and not yet collected: what `ingest_module` knew of it.
@@ -822,8 +832,9 @@ ingest_module :: fn(ctx: LoadState, m: DiscoveredModule, files: ParsedFile[]) ->
 }
 
 // The loaded form of the module `read` and of what was collected from it.
-loaded_module :: fn(ctx: LoadState, read: DeferredModule, collected: CollectedModule) -> LoadedModule =
-    LoadedModule {
+loaded_module :: fn(ctx: LoadState, read: DeferredModule, collected: CollectedModule) -> LoadedModule {
+    ctx.reads += 1
+    return LoadedModule {
         .discarded_bodies = read.discarded_bodies,
         .target_decls = read.target_decls,
         .files_without_tests = read.files_without_tests,
@@ -844,7 +855,9 @@ loaded_module :: fn(ctx: LoadState, read: DeferredModule, collected: CollectedMo
         // Same project-global factory every module's parse used ; carried here
         // so materialised members mint past the project-global max.
         .node_id_factory = ctx.node_factory,
+        .read            = ctx.reads,
     }
+}
 
 // Every `import "path"` of `sources`, in source order.
 import_paths_of :: fn(sources: SourceFile[]) -> ImportPath[] {
