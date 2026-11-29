@@ -41,8 +41,7 @@ First, the default C compiler (*`vader build`*) compiles the adapters its `@exte
 
 - `executable`, the default: a native binary, through C;
 - `c`: the C only;
-- `bytecode-text`: a text bytecode module (`.virt`) beside the input, for `vader run`;
-- `bytecode`: a binary one (`.vir`) *(planned)*.
+- `bytecode-text`: a text bytecode module (`.virt`) beside the input, for `vader run`.
 
 Other common options:
 
@@ -198,7 +197,7 @@ x: f64
 
 ### `vader dump`
 
-`vader dump --stage=<stage> [path]` prints one stage of the pipeline ([`ARCHITECTURE.md`](ARCHITECTURE.md)). The stages, in order, are `lexer`, `ast`, `resolved-ast`, `typed-ast`, `callees`, `effects`, `evaluated-ast`, `lowered-ast`, `dced-ast`, `targets`, `cfg`, `ranges`, `bytecode`, `c`, `externs` and `wasm` *(planned)*. `ast` prints JSON and `evaluated-ast` Markdown; `vader dump --help` says what each prints. `externs` lists each `@extern` of the modules in scope, called or not, as the C prototype the compiler calls it through, to compare with the header of its library.
+`vader dump --stage=<stage> [path]` prints one stage of the pipeline ([`ARCHITECTURE.md`](ARCHITECTURE.md)). The stages, in order, are `lexer`, `ast`, `resolved-ast`, `typed-ast`, `callees`, `effects`, `evaluated-ast`, `lowered-ast`, `dced-ast`, `targets`, `cfg`, `ranges`, `bytecode`, `c` and `externs`. `ast` prints JSON and `evaluated-ast` Markdown; `vader dump --help` says what each prints. `externs` lists each `@extern` of the modules in scope, called or not, as the C prototype the compiler calls it through, to compare with the header of its library.
 
 `--target`, `--entry` and `--include-paths` work as for `run` and `build`.
 
@@ -212,10 +211,6 @@ x: f64
 `vader info [path]` describes a project folder without building: its entries, search roots and assets, and which of `vader.json` and `build.vader` declares them. Each path is shown absolute, marked `missing` when nothing is there, and a search root says whose modules its folder holds, `toolchain` or `project`; the output folder of each profile follows, then the source stages its `build.vader` plugs, in the order a load runs them, the compiler's own left out: each with the decorators it reads and writes, and `gives bodies` for one with a body stage of its name. `--json` prints them in the shape of a `vader.json`, with the `name` and `version` a `vader.json` gives, plus `kind` (`manifest` or `driver`), `root`, and `resolved`: each entry, search root and asset with its absolute `path` and `status` (`found` or `missing`), a found root with its `origin`, and the `output` folder of each profile; and `stages`, each with its `name`, the decorators it reads (`given`) and writes (`generates`), each a `decorator` and the `module` that declares it, none for the compiler's, and `bodies`, true for a stage with a body stage of its name. Under `--no-driver-build`, a driven project whose driver is not compiled exits with 3.
 
 `vader doctor` checks the toolchain (*Toolchain*), the C compiler `--cc` names, the wasmtime and wasm-opt a WebAssembly build runs (a warning when one is missing) and the environment (`$CC`, the runtime's variables of [`RUNTIME.md`](RUNTIME.md)), saying where it looked; the project is `vader info`'s. It exits with 1 on a failed check, 0 on a warning. `--json` prints `{ "ok": ..., "checks": [...] }`, each check with its `name`, `status`, `summary` and `detail`.
-
-### REPL *(planned)*
-
-A bare `vader` will start an interactive mode on the VM; today it says it is not implemented and exits with 2.
 
 ## Projects
 

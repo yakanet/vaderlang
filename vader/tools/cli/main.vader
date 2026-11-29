@@ -20,17 +20,14 @@ Prof :: import "vader/support/profile"
 import "vader/support/version"
 
 // Every invocation is `vader <action> <options>`: the action comes first and
-// owns the whole tail. There is no global option zone ahead of it: the old
-// `parse_global_opts` pass scanned all of argv and pulled its three flags out
-// from anywhere, which is how `vader run prog --allow-env` used to consume the
-// flag instead of forwarding it to the program.
+// owns the whole tail. There is no global option zone ahead of it.
 main :: fn(argv: string[]) -> i32 {
     // Prints nothing unless `$VADER_PROFILE` is set and a pass was bracketed.
     defer Prof.prof_dump()
     // argv[0] is the binary path ; meaningful args start at index 1.
     args :: argv[1..<argv.len()]
     if args.len() == 0 {
-        return cmd_repl()
+        return cmd_help([])
     }
 
     action :: args[0]
@@ -145,21 +142,6 @@ reject_extra_positionals :: fn(name: string, parsed: ParsedArgs) -> bool {
     eprintln("vader ${name}: unexpected argument \"${extra}\"")
     return true
 }
-
-// ----------------------------------------------------------- REPL / run / fmt / test
-
-
-
-// `forwarded_argv` is gone: the parser already hands back exactly the argv the
-// program wants: `positionals[0]` is the path (which the program skips as its
-// own argv[0]) and the rest is its tail, untouched.
-
-// Compile a `.vader` source through load -> typecheck -> comptime -> lower ->
-// CFG -> bytecode (the same path as `dump --stage=bytecode`), then execute
-// the result on the VM. The emitted `BytecodeModule` round-trips through
-// `dump_bytecode` / `parse_virt_bc`: the in-memory equivalent of
-// `vader dump --stage=bytecode ... | vader run`: preserving the exact `.virt`
-// behaviour the VM corpus is validated against.
 
 // Resolve the VM entry index for `vader run <file>`. The default entry is the
 // first `is_main` fn (`main_function_index`), which is blind to which file was

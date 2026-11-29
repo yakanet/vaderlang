@@ -91,11 +91,6 @@ cmd_build :: fn(args: string[]) -> i32 {
     target_flag :: parsed.string_flag("target", "")
     cc_flag :: parsed.string_flag("cc", "")
     emit :: parsed.string_flag("emit", "executable")
-    if emit == "bytecode" {
-        eprintln("vader build --emit=bytecode: not yet implemented; "
-            + "`--emit=bytecode-text` writes the text form")
-        return 2
-    }
     build_target: Target | null = null
     if target_flag != "" {
         parsed_target :: parse_target(target_flag) else {

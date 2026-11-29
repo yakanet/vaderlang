@@ -80,13 +80,13 @@ export dump_stage :: fn(input: DumpInput, stage: string) -> StageOutput = match 
     "c"             -> c_stage(input)
     "externs"       -> externs_stage(input)
     "targets"       -> targets_stage(input)
-    "wasm"          -> refused("vader dump: stage \"wasm\" not yet implemented")
     // `vader dump` refuses a name outside its stage list before it gets here:
     // from it, this arm is a listed stage with no arm above.
-    _               -> refused("vader dump: stage \"${stage}\" is declared but not wired")
+    _               -> StageOutput {
+        .err = "vader dump: stage \"${stage}\" is declared but not wired\n",
+        .code = 2,
+    }
 }
-
-refused :: fn(message: string) = StageOutput { .err = "${message}\n", .code = 2 }
 
 // ---- the front end of an input ---------------------------------------------
 

@@ -90,7 +90,7 @@ vader build --out=hello examples/hello/hello.vader && ./hello   # or compile to 
 
 Starting your own instead of running an example: `vader new my-app` writes what a project needs (by default a `vader.json`, `src/main.vader` and a `.gitignore`) and `vader doctor` reports whether the toolchain around it is sound.
 
-Inspect any compilation stage with [`vader dump`](#dump-stages), or emit textual IR with `vader build --emit=bytecode`.
+Inspect any compilation stage with [`vader dump`](#dump-stages), or emit textual IR with `vader build --emit=bytecode-text`.
 
 ---
 
@@ -162,12 +162,12 @@ Anything the action doesn't recognise is an error rather than a silently ignored
 
 | Command                                        | Status  | What it does                                                                                                                                                                                                                                                              |
 |------------------------------------------------|---------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `vader` *(no args)*                            | stub    | Will start a REPL. Not yet implemented. (`vader run` with no path runs the project of the working directory.)                                                                                                                                                                                                                 |
+| `vader` *(no args)*                            | ✓       | Print usage, as `vader help` does. (`vader run` with no path runs the project of the working directory.)                                                                                                                                                                                                                      |
 | `vader help [action]` / `version`              | ✓       | Print usage (overall, or one action in full) / version. `--help`, `-h`, `--version`, `-v` are accepted spellings.                                                                                                                                                                                                                                                    |
 | `vader new [name]`                             | ✓       | Scaffold a project: a `vader.json` (which declares the program in `entries`, so `vader build` and `vader run .` work in the folder), `src/main.vader` declaring `module "src"`, and a `.gitignore` for `build/`. With a name it creates that directory. `--build` picks what describes the build: `manifest` (default) writes a `vader.json`, `driver` writes a `build.vader` the project drives itself with, `none` writes neither; the three are exclusive. On a terminal, `vader new` asks for what the command line leaves out: where to create the project (Enter fills this folder), which build shape, and whether to `git init`; through a pipe it takes the documented defaults, so scripts and CI are unaffected. A flag in either spelling skips its question, so `--git=false` declines without being asked.                                |
 | `vader run [path] [args…]`                     | ✓       | Interpret a `.vader` source (within the project above it, if any), a `.virt` text bytecode dump, or the entry of a project folder (`--entry=<name>` among several) through the bytecode VM. Everything after `path` becomes the program's own argv. Stdout/stderr go to the host.                                                                                                                                                                                      |
 | `vader check [path] [--target=…]` | partial | Type-check a file, or each entry of a project folder, and report, emitting nothing. Needs no toolchain, so `--target=windows-x86_64` runs from any machine, which is what makes a body only another platform compiles verifiable at all. |
-| `vader build [path] [--emit=…] [--target=…] [--out=path]` | partial | A file, or a project folder (the current one with no argument): a folder is built by its `build.vader`, or from the `entries` of its `vader.json` into `build/<profile>-<target>/` (`--entry=<name>` picks one), with its `assets` copied beside the binaries. `--emit=executable` (default) writes a native binary, its C in `c/` beside it. `--emit=c` writes only the C. `--emit=bytecode-text` writes the textual `.virt` module; `--emit=bytecode`, the binary `.vir`, is *(not yet implemented)*. `--target=<os>-<arch>` names the platform, defaulting to this machine. |
+| `vader build [path] [--emit=…] [--target=…] [--out=path]` | partial | A file, or a project folder (the current one with no argument): a folder is built by its `build.vader`, or from the `entries` of its `vader.json` into `build/<profile>-<target>/` (`--entry=<name>` picks one), with its `assets` copied beside the binaries. `--emit=executable` (default) writes a native binary, its C in `c/` beside it. `--emit=c` writes only the C. `--emit=bytecode-text` writes the textual `.virt` module. `--target=<os>-<arch>` names the platform, defaulting to this machine. |
 | `vader fmt [path]`                             | partial | Opinionated formatter, no config. Written in Vader (`vader/tools/fmt/`), dispatched through the VM. Flags: `--check` (read-only, exits 1 on drift), `--stdout` (single-file). Default rewrites in place. Idempotent and parse-equivalent; not yet a byte-for-byte no-op on the stdlib. |
 | `vader test [path]`                            | ✓       | Discover and run `@test` functions under `[path]` (default cwd). Each runs as a separate VM entry; failures report message + source span. Name override: `@test("readable name") my_test :: fn() -> void { … }`. Exits non-zero on any failure.                            |
 | `vader dump --stage=<stage> <file>`            | ✓       | Run the frontend up to `<stage>` and print the result (JSON or text).                                                                                                                                                                                                     |
@@ -176,11 +176,7 @@ Anything the action doesn't recognise is an error rather than a silently ignored
 
 ### Common options
 
-Accepted by every action, after the action name. All three are **reserved**: parsed but not yet wired into any pass.
-
-- `--diagnostics=text|json`: render diagnostics for terminals (default) or as a stable JSON schema for tooling.
-- `--allow-env`: reserved; no effect yet (`@comptime` code may read the environment).
-- `--no-bytecode-opt`: disable bytecode peephole optimisations.
+Accepted by every action, after the action name: `--help` (`-h`), which prints the action's options.
 
 ### Short aliases
 

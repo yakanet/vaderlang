@@ -93,12 +93,12 @@ test_an_alias_and_a_value_after_a_space_are_the_same_flag :: fn() -> void {
 
 @test
 test_run_hands_on_everything_past_the_path_flags_included :: fn() -> void {
-    // `--allow-env` is a flag of the command itself, and it still reaches the
+    // `--help` is a flag of the command itself, and it still reaches the
     // program: past the path, the command reads nothing.
     file :: scratch_source("arguments_run_forwards", ECHO_ARGUMENTS)
-    ran :: vader(["run", file, "--allow-env", "-o", "out.txt", "extra"])
+    ran :: vader(["run", file, "--help", "-o", "out.txt", "extra"])
     assert_eq(ran.exit, 0)
-    assert_eq(ran.stdout, "--allow-env\n-o\nout.txt\nextra\n")
+    assert_eq(ran.stdout, "--help\n-o\nout.txt\nextra\n")
 }
 
 @test

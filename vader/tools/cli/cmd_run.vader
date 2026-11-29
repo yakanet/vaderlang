@@ -18,7 +18,7 @@ import "vader/vm"
 
 // The one forwarding action: the CLI reads flags up to the path, and everything
 // after it is the executed program's argv: verbatim, uninspected, `-o` and
-// `--allow-env` alike. No `--` needed:
+// `--help` alike. No `--` needed:
 //   vader run compiler.virt dump --stage=bytecode vader/tools/cli/main.vader
 // A `--` is still accepted, but as a zone-closer BEFORE the path, which is how a
 // path starting with a dash is named (`vader run -- -weird.vader`).
