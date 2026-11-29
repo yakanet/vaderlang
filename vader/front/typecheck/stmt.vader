@@ -77,19 +77,7 @@ check_block :: fn(
     // the narrowed shape. In reverse: a binding several guards narrowed gets back
     // what it had before the first, not what a later guard found.
     pop_narrows(divergent_narrows, typed)
-    // Don't clobber the trailing expression's `expr_kinds` entry:
-    // expression-bodied fns synthesise a BlockExpr around the trailing
-    // with overlapping spans, and the trailing's true kind (BinaryExpr
-    // / CallExpr / ...) is what callers want to see in the dump.
-    // The block and its trailing expression have distinct AST ids ; storing
-    // only when absent remains a defence in depth.
-    if typed.dump_types {
-        typed.expr_kinds.get_or_put(block.id, "BlockExpr")
-    }
-    stored :: typed.expr_types.put_absent(block.id, result) == null
-    if typed.dump_types && stored {
-        typed.node_spans[block.id] = block.span
-    }
+    typed.expr_types.put_absent(block.id, result)
     return result
 }
 

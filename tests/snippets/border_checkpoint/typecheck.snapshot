@@ -8,16 +8,22 @@
   FnDecl         wave_through         :: fn(i32 | string, bool) -> string
   expr 14:12    MatchExpr      :: string
   expr 14:18    IdentExpr      :: i32 | string
+  expr 15:12    IdentExpr      :: i32
   expr 15:19    BinaryExpr     :: bool
   expr 15:19    IdentExpr      :: i32
   expr 15:33    StringLitExpr  :: string
+  expr 16:12    IdentExpr      :: i32
   expr 16:33    StringLitExpr  :: string
+  expr 17:12    IdentExpr      :: string
   expr 17:33    IdentExpr      :: string
   expr 22:12    MatchExpr      :: string
   expr 22:18    IdentExpr      :: i32 | string
+  expr 23:12    IdentExpr      :: i32
   expr 23:19    IdentExpr      :: bool
   expr 23:30    StringLitExpr  :: string
+  expr 24:12    IdentExpr      :: i32
   expr 24:19    StringLitExpr  :: string
+  expr 25:12    IdentExpr      :: string
   expr 25:22    StringLitExpr  :: string
   expr 30:12    MatchExpr      :: string
   expr 30:18    IdentExpr      :: Lane

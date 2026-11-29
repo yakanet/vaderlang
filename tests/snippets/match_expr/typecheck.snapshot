@@ -3,6 +3,7 @@
 ## tests/snippets/match_expr
   FnDecl         classify             :: fn(i32 | null | string) -> string
   FnDecl         main                 :: fn() -> i32
+  expr 10:12    IdentExpr      :: null
   expr 10:20    StringLitExpr  :: string
   expr 15:13    StringLitExpr  :: string
   expr 15:16    CallExpr       :: string
@@ -18,8 +19,11 @@
   expr 15:65    IdentExpr      :: fn(i32 | null | string) -> string
   expr 6:12     MatchExpr      :: string
   expr 6:18     IdentExpr      :: i32 | null | string
+  expr 7:12     IdentExpr      :: i32
   expr 7:19     BinaryExpr     :: bool
   expr 7:19     IdentExpr      :: i32
   expr 7:28     StringLitExpr  :: string
+  expr 8:12     IdentExpr      :: i32
   expr 8:19     StringLitExpr  :: string
+  expr 9:12     IdentExpr      :: string
   expr 9:22     IdentExpr      :: string

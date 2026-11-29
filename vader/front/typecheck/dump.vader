@@ -13,8 +13,10 @@
 //       expr <loc:pad8>  <ExprKind:pad14> :: <type>
 //       ...
 //
-// The `expr` lines are sorted lexicographically after formatting so the
-// dump is stable regardless of the underlying side-table iteration order.
+// An `expr` line takes the kind and the position of the expression from the
+// module's syntax tree, and its type from `expr_types`. The lines are sorted
+// lexicographically after formatting, so the dump does not depend on the
+// iteration order of a map.
 // Literal variants (Int/Float/Bool/Null/Char) and BlockExpr are skipped.
 //
 // The `callees` section prints `vader dump --stage=callees`: every call site the
@@ -22,62 +24,90 @@
 
 module "vader/front/typecheck"
 
+import "std/collections"
 import "std/path"
 import "std/sort"
 import "std/string"
 import "std/string_builder"
+AST :: import "toolchain/ast"
 import "toolchain/span"
 import "vader/core/symbol"
 import "vader/core/types"
+import "vader/front/resolver"
 import "vader/support/text"
 
-/// Render a typed module and the non-entry typed modules `others`. Each module
-/// renders its own `## <path>` section with its own decls + exprs, sorted by
-/// module path so the entry doesn't always come first. Only modules in `scope`
-/// are rendered (the entry's subtree by default, `--module` to widen), so
-/// dependencies stay out. The header omits the `# Typecheck` banner when
-/// `with_banner = false`, so multi-module callers can compose without
-/// re-emitting it.
-export dump_program_with_others :: fn(
-    typed: TypedProgram,
-    with_banner: bool,
-    others: TypedProgram[],
+/// Render the typed modules of a project that `scope` selects, by path: each in
+/// its own `## <path>` section, its declarations, then its typed expressions.
+/// `scope` is the entry's subtree by default, `--module` to widen it, so the
+/// dependencies stay out.
+///
+/// @param project  the loaded project, whose files write the expressions.
+/// @param modules  every typed module of the project (`CheckResult.all_modules`).
+/// @param scope    the modules to render (`module_in_scope`).
+export dump_typed_project :: fn(
+    project: LoadedProject,
+    modules: Map<string, TypedProgram>,
     scope: string[],
 ) -> string {
     sb :: StringBuilder {}
-    if with_banner {
-        sb.append("# Typecheck")
-    }
-    for mod in modules_in_scope(typed, others, scope) {
-        sb.append("\n\n## ")
-        sb.append(mod.resolved.path)
-        for line in build_decl_lines(mod) {
-            sb.append("\n")
-            sb.append(line)
-        }
-        for line in build_expr_lines(mod) {
-            sb.append("\n")
-            sb.append(line)
-        }
+    sb.append("# Typecheck")
+    for m in modules_in_scope(project, modules, scope) {
+        sb.append(module_section(m))
     }
     return sb.to_string()
 }
 
+// A typed module of the dump, with the expressions its files write, by node id.
+DumpedModule :: struct {
+    typed: TypedProgram
+    exprs: Map<i64, AST.Expr>
+}
+
 // The modules of the project `scope` selects (`module_in_scope`), by path.
 modules_in_scope :: fn(
-    typed: TypedProgram,
-    others: TypedProgram[],
+    project: LoadedProject,
+    modules: Map<string, TypedProgram>,
     scope: string[],
-) -> TypedProgram[] {
-    modules :: [typed]
-    modules.push_all(others)
-    selected: TypedProgram[]: []
-    for m in sort(modules, (a, b) -> a.resolved.path < b.resolved.path) {
-        if module_in_scope(m.resolved.display_path, scope) {
-            selected.push(m)
+) -> DumpedModule[] {
+    selected: DumpedModule[]: []
+    for [id, typed] in modules {
+        loaded :: project.modules[id] else continue
+        if module_in_scope(typed.resolved.display_path, scope) {
+            exprs :: written_exprs(concat_file_decls(loaded.module.files))
+            selected.push(DumpedModule { .typed = typed, .exprs = exprs })
         }
     }
-    return selected
+    return sort(selected, (a, b) -> a.typed.resolved.path < b.typed.resolved.path)
+}
+
+// The expressions `decls` write, by node id.
+written_exprs :: fn(decls: AST.Decl[]) -> Map<i64, AST.Expr> {
+    out :: Map<i64, AST.Expr> {}
+    for d in decls {
+        AST.inspect(d, (n) -> {
+            if n is AST.Expr {
+                out[n.id] = n
+            }
+            return .Descend
+        })
+    }
+    return out
+}
+
+// `## <path>`, then the declarations of `m` and its typed expressions, a line each.
+module_section :: fn(m: DumpedModule) -> string {
+    sb :: StringBuilder {}
+    sb.append("\n\n## ")
+    sb.append(m.typed.resolved.path)
+    for line in build_decl_lines(m.typed) {
+        sb.append("\n")
+        sb.append(line)
+    }
+    for line in build_expr_lines(m) {
+        sb.append("\n")
+        sb.append(line)
+    }
+    return sb.to_string()
 }
 
 build_decl_lines :: fn(typed: TypedProgram) -> string[] {
@@ -123,31 +153,22 @@ sort_syms_by_name :: fn(syms: Symbol[]) -> Symbol[] {
     return sort(syms, (a: Symbol, b: Symbol) -> compare_ascending_ci(a.name, b.name))
 }
 
-build_expr_lines :: fn(typed: TypedProgram) -> string[] {
+// A line per expression of `m` the typecheck typed, its literals and blocks left
+// out.
+build_expr_lines :: fn(m: DumpedModule) -> string[] {
     out: string[]: []
-    for [id, kind] in typed.expr_kinds {
+    for [id, e] in m.exprs {
+        ty :: m.typed.expr_types[id] else continue
+        kind :: expr_kind_name(e)
         if is_skipped_kind(kind) {
             continue
         }
-        ty_str :: lookup_expr_type_str(typed, id)
-        loc :: start_loc_for_id(typed, id)
-        out.push("  expr ${loc.pad_end(8, ' ')} ${kind.pad_end(14, ' ')} :: ${ty_str}")
+        loc :: "${e.span.start.line}:${e.span.start.column}"
+        out.push("  expr ${loc.pad_end(8, ' ')} ${kind.pad_end(14, ' ')} :: ${display_type(ty)}")
     }
     // Byte-wise sort : case-insensitive would put `i32` before `Inner` ;
     // byte order keeps `Inner` first because `I` (0x49) < `i` (0x69).
     return sort(out, (a: string, b: string) -> compare_ascending(a, b))
-}
-
-// Look up the node's span via `node_spans` and render its start as
-// `line:col`.
-start_loc_for_id :: fn(typed: TypedProgram, id: i64) -> string {
-    s :: typed.node_spans[id] else return "undefined:undefined"
-    return "${s.start.line}:${s.start.column}"
-}
-
-lookup_expr_type_str :: fn(typed: TypedProgram, id: i64) -> string {
-    ty :: typed.expr_types[id] else return "?"
-    return display_type(ty)
 }
 
 SKIPPED_KINDS: string[]: [
@@ -192,32 +213,30 @@ lookup_decl_type :: fn(typed: TypedProgram, s: Symbol) -> string {
 /// The calls of the modules of `scope`, module by module: `vader dump
 /// --stage=callees`.
 ///
-/// @param typed   the entry module.
-/// @param others  every other module of the project.
-/// @param scope   the modules to render (`module_in_scope`).
+/// @param project  the loaded project, whose files write the sites.
+/// @param modules  every typed module of the project (`CheckResult.all_modules`).
+/// @param scope    the modules to render (`module_in_scope`).
 export dump_call_sites_project :: fn(
-    typed: TypedProgram,
-    others: TypedProgram[],
+    project: LoadedProject,
+    modules: Map<string, TypedProgram>,
     scope: string[],
 ) -> string {
     sb :: StringBuilder {}
     sb.append("# callees\n")
-    for m in modules_in_scope(typed, others, scope) {
-        sb.append("\n## ${m.resolved.display_path}\n")
+    for m in modules_in_scope(project, modules, scope) {
+        sb.append("\n## ${m.typed.resolved.display_path}\n")
         sb.append(dump_call_sites(m))
     }
     return sb.to_string()
 }
 
-// Every site of `typed`, one line each in source order, then the count of sites
-// the record could not settle. A site's position is its node's span, filed when
-// the typecheck ran with `dump_types`.
-dump_call_sites :: fn(typed: TypedProgram) -> string {
+// Every site of `m`, one line each in source order, then the count of sites the
+// record could not settle.
+dump_call_sites :: fn(m: DumpedModule) -> string {
     sites: DumpedSite[]: []
     for role in all_roles() {
-        for [id, callee] in sites_of(typed.call_sites, role) {
-            span :: typed.node_spans[id] else empty_span()
-            sites.push(DumpedSite { .span = span, .role = role, .callee = callee })
+        for [id, callee] in sites_of(m.typed.call_sites, role) {
+            sites.push(DumpedSite { .span = node_span(m, id), .role = role, .callee = callee })
         }
     }
     sb :: StringBuilder {}
@@ -231,6 +250,12 @@ dump_call_sites :: fn(typed: TypedProgram) -> string {
     }
     sb.append("  sites: ${sites.len()}, unsettled: ${unsettled}\n")
     return sb.to_string()
+}
+
+// Where the node `id` of `m` lies ; nowhere for a node no file writes.
+node_span :: fn(m: DumpedModule, id: i64) -> Span {
+    node :: m.exprs[id] else return empty_span()
+    return node.span
 }
 
 DumpedSite :: struct {
@@ -259,12 +284,6 @@ site_position :: fn(span: Span) -> string =
 import "std/testing"
 import "toolchain/diagnostics"
 import "toolchain/parser"
-import "vader/front/resolver"
-
-// A single typed module, always in scope (its own display path).
-dump_typed_program :: fn(typed: TypedProgram, with_banner: bool) -> string {
-    return dump_program_with_others(typed, with_banner, [], [typed.resolved.display_path])
-}
 
 dump_test :: fn(src: string) -> string {
     parsed :: parse_source(src, "t.vader")
@@ -272,7 +291,8 @@ dump_test :: fn(src: string) -> string {
     rm :: resolve_module(parsed.program, "t", factory)
     diags: Diagnostic[]: []
     result :: check_module(parsed.program, rm, diags)
-    return dump_typed_program(result.typed, true)
+    m :: DumpedModule { .typed = result.typed, .exprs = written_exprs(parsed.program.decls) }
+    return "# Typecheck${module_section(m)}"
 }
 
 @test

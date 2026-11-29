@@ -6,13 +6,17 @@
   expr 12:45    MatchExpr      :: string
   expr 12:51    IdentExpr      :: Go | Halt | null | Stop
   expr 13:17    StringLitExpr  :: string
+  expr 13:8     IdentExpr      :: Halt
   expr 14:17    StringLitExpr  :: string
   expr 14:25    FieldExpr      :: i32
   expr 14:25    IdentExpr      :: Stop
+  expr 14:8     IdentExpr      :: Stop
   expr 15:17    StringLitExpr  :: string
   expr 15:23    FieldExpr      :: i32
   expr 15:23    IdentExpr      :: Go
+  expr 15:8     IdentExpr      :: Go
   expr 16:17    StringLitExpr  :: string
+  expr 16:8     IdentExpr      :: null
   expr 20:13    CallExpr       :: string
   expr 20:13    IdentExpr      :: fn(Go | Halt | null | Stop) -> string
   expr 20:22    StructLitExpr  :: Halt

@@ -95,6 +95,10 @@
   expr 9:32     CallExpr       :: string
   expr 9:32     IdentExpr      :: fn(i32) -> string
 
+## tests/snippets/default_value_from_another_module/base
+  FnDecl         greeting             :: fn() -> string
+  expr 3:37     StringLitExpr  :: string
+
 ## tests/snippets/default_value_from_another_module/labels
   FnDecl         salute               :: fn(string, string) -> string
   FnDecl         tag                  :: fn() -> string

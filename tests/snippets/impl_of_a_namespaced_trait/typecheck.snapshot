@@ -12,12 +12,15 @@
   expr 20:10    StructLitExpr  :: Crate
   expr 21:14    StringLitExpr  :: string
   expr 21:17    CallExpr       :: i32
+  expr 21:17    FieldExpr      :: fn(Crate) -> i32
   expr 21:30    IdentExpr      :: Crate
   expr 21:36    CallExpr       :: i32
+  expr 21:36    FieldExpr      :: fn(Crate) -> i32
   expr 21:52    IdentExpr      :: Crate
   expr 22:13    StringLitExpr  :: string
   expr 22:16    IdentExpr      :: string
   expr 22:25    CallExpr       :: i32
+  expr 22:25    FieldExpr      :: fn(Crate, i32) -> i32
   expr 22:40    IdentExpr      :: Crate
   expr 22:49    CallExpr       :: i32
   expr 22:49    FieldExpr      :: fn(T[]) -> i32

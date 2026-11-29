@@ -10,8 +10,11 @@
   expr 13:71    MatchExpr      :: string
   expr 13:77    IdentExpr      :: Cancelled | TimeoutError | void
   expr 14:24    StringLitExpr  :: string
+  expr 14:8     IdentExpr      :: void
   expr 15:24    StringLitExpr  :: string
+  expr 15:8     IdentExpr      :: Cancelled
   expr 16:24    StringLitExpr  :: string
+  expr 16:8     IdentExpr      :: TimeoutError
   expr 20:12    CallExpr       :: Task<void>
   expr 20:12    IdentExpr      :: fn(fn() -> T, null | SourceLocation) -> Task<T>
   expr 20:19    IdentExpr      :: fn() -> void

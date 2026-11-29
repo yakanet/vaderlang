@@ -5,6 +5,7 @@
   FnDecl         pop                  :: fn(i32[]) -> void
   expr 11:33    IdentExpr      :: i32[]
   expr 11:5     CallExpr       :: i32 | null
+  expr 11:5     FieldExpr      :: fn(T[]) -> null | T
   expr 15:11    SeqLitExpr     :: i32[]
   expr 16:9     BinaryExpr     :: bool
   expr 16:9     CallExpr       :: i64

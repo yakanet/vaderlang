@@ -11,6 +11,8 @@
   expr 16:42    IdentExpr      :: Node | null
   expr 20:11    IdentExpr      :: Node | null
   expr 20:5     MatchExpr      :: Node | null
+  expr 21:12    IdentExpr      :: null
+  expr 22:12    IdentExpr      :: Node
   expr 22:20    IfExpr         :: Node | null
   expr 22:23    BinaryExpr     :: bool
   expr 22:23    FieldExpr      :: i32
@@ -24,6 +26,8 @@
   expr 22:67    IdentExpr      :: i32
   expr 27:11    IdentExpr      :: Node | null
   expr 27:5     MatchExpr      :: i32
+  expr 28:12    IdentExpr      :: null
+  expr 29:12    IdentExpr      :: Node
   expr 29:20    BinaryExpr     :: i32
   expr 29:24    CallExpr       :: i32
   expr 29:24    IdentExpr      :: fn(Node | null) -> i32
@@ -45,9 +49,11 @@
   expr 36:16    IdentExpr      :: fn(Node | null, i32) -> Node | null
   expr 36:21    IdentExpr      :: Node | null
   expr 36:5     MatchExpr      :: void
+  expr 37:12    IdentExpr      :: null
   expr 37:22    CallExpr       :: void
   expr 37:22    IdentExpr      :: fn(T) -> void
   expr 37:30    StringLitExpr  :: string
+  expr 38:12    IdentExpr      :: Node
   expr 38:22    CallExpr       :: void
   expr 38:22    IdentExpr      :: fn(T) -> void
   expr 38:30    StringLitExpr  :: string
@@ -57,9 +63,11 @@
   expr 40:16    IdentExpr      :: fn(Node | null, i32) -> Node | null
   expr 40:21    IdentExpr      :: Node | null
   expr 40:5     MatchExpr      :: void
+  expr 41:12    IdentExpr      :: null
   expr 41:22    CallExpr       :: void
   expr 41:22    IdentExpr      :: fn(T) -> void
   expr 41:30    StringLitExpr  :: string
+  expr 42:12    IdentExpr      :: Node
   expr 42:22    CallExpr       :: void
   expr 42:22    IdentExpr      :: fn(T) -> void
   expr 42:30    StringLitExpr  :: string

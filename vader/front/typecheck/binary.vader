@@ -126,16 +126,6 @@ right_typed_first :: fn(
 type_operand :: fn(e: AST.Expr, typed: TypedProgram, diags: Diagnostic[]) -> Type {
     t :: type_from_expr(e, typed.resolved, diags)
     typed.expr_types[e.id] = t
-    // `node_spans` / `expr_kinds` here are dump-only (the operand is a type, never
-    // lowered as a value). See `dump_types`.
-    if typed.dump_types {
-        typed.node_spans[e.id] = e.span
-        // Only IdentExpr's kind label is interesting at the dump level : the
-        // operand is almost always a type ident (`is i32`).
-        if e is AST.IdentExpr {
-            typed.expr_kinds[e.id] = "IdentExpr"
-        }
-    }
     return t
 }
 

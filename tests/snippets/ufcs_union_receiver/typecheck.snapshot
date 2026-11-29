@@ -9,20 +9,24 @@
   StructDecl     Square               :: Square
   expr 15:12    MatchExpr      :: string
   expr 15:18    IdentExpr      :: Circle | Square
+  expr 16:12    IdentExpr      :: Circle
   expr 16:22    StringLitExpr  :: string
   expr 16:32    FieldExpr      :: i32
   expr 16:32    IdentExpr      :: Circle
+  expr 17:12    IdentExpr      :: Square
   expr 17:22    StringLitExpr  :: string
   expr 17:32    FieldExpr      :: i32
   expr 17:32    IdentExpr      :: Square
   expr 22:12    MatchExpr      :: i32
   expr 22:18    IdentExpr      :: Circle | Square
+  expr 23:12    IdentExpr      :: Circle
   expr 23:22    BinaryExpr     :: i32
   expr 23:22    BinaryExpr     :: i32
   expr 23:22    FieldExpr      :: i32
   expr 23:22    IdentExpr      :: Circle
   expr 23:33    FieldExpr      :: i32
   expr 23:33    IdentExpr      :: Circle
+  expr 24:12    IdentExpr      :: Square
   expr 24:22    BinaryExpr     :: i32
   expr 24:22    FieldExpr      :: i32
   expr 24:22    IdentExpr      :: Square

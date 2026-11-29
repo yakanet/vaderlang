@@ -48,3 +48,6 @@
   expr 9:48     CallExpr       :: i32
   expr 9:48     FieldExpr      :: fn() -> i32
   expr 9:48     IdentExpr      :: Self
+
+## tests/snippets/trait_default_signature_in_its_module/units
+  StructDecl     Factor               :: Factor

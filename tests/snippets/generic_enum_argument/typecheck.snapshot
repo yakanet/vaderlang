@@ -120,6 +120,7 @@
   expr 63:16    IndexExpr      :: Display
   expr 63:40    BinaryExpr     :: bool
   expr 63:40    IdentExpr      :: Box<Color> | Box<Direction>
+  expr 63:48    GenericInstExpr :: Box<Color>
   expr 63:5     CallExpr       :: void
   expr 63:5     IdentExpr      :: fn(T) -> void
   expr 6:19     StringLitExpr  :: string

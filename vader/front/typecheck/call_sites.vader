@@ -311,9 +311,6 @@ record_site :: fn(typed: TypedProgram, node: AST.Expr, role: CallRole, callee: C
     if role == .Call && table.len() > filed {
         file_in_fn(typed, node.id)
     }
-    if typed.dump_types {
-        typed.node_spans[node.id] = node.span
-    }
 }
 
 // List the call `node` under the function being checked ; a module-level

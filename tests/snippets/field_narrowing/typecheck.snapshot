@@ -18,6 +18,7 @@
   expr 101:11   FieldExpr      :: i32[] | null
   expr 101:11   IdentExpr      :: Bag
   expr 101:5    MatchExpr      :: void
+  expr 102:12   IdentExpr      :: null
   expr 102:22   CallExpr       :: void
   expr 102:22   IdentExpr      :: fn(T) -> void
   expr 102:30   StringLitExpr  :: string
@@ -139,6 +140,7 @@
   expr 79:44    FieldExpr      :: Inner
   expr 79:44    FieldExpr      :: i32 | null
   expr 79:44    IdentExpr      :: Outer
+  expr 80:8     IdentExpr      :: null
   expr 81:16    BinaryExpr     :: i32
   expr 81:16    FieldExpr      :: Inner
   expr 81:16    FieldExpr      :: i32
@@ -172,6 +174,7 @@
   expr 97:11    FieldExpr      :: i32[] | null
   expr 97:11    IdentExpr      :: Bag
   expr 97:5     MatchExpr      :: void
+  expr 98:12    IdentExpr      :: null
   expr 98:22    CallExpr       :: void
   expr 98:22    IdentExpr      :: fn(T) -> void
   expr 98:30    StringLitExpr  :: string

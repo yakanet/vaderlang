@@ -22,8 +22,10 @@
   expr 21:21    StringLitExpr  :: string
   expr 23:13    MatchExpr      :: void
   expr 23:19    IdentExpr      :: Circle | Square
+  expr 24:20    IdentExpr      :: Circle
   expr 24:32    IdentExpr      :: string
   expr 24:39    StringLitExpr  :: string
+  expr 25:20    IdentExpr      :: Square
   expr 25:32    IdentExpr      :: string
   expr 25:39    StringLitExpr  :: string
   expr 27:14    IdentExpr      :: string

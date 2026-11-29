@@ -19,8 +19,10 @@
   expr 26:35    IdentExpr      :: i32
   expr 27:15    BinaryExpr     :: bool
   expr 27:15    IdentExpr      :: i32
+  expr 27:8     IdentExpr      :: i32
   expr 28:15    BinaryExpr     :: bool
   expr 28:15    IdentExpr      :: i32
+  expr 28:8     IdentExpr      :: i32
   expr 33:14    BinaryExpr     :: i32
   expr 33:14    CallExpr       :: i32
   expr 33:14    IdentExpr      :: fn(i32) -> i32

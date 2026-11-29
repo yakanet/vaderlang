@@ -22,7 +22,9 @@
   expr 21:16    IdentExpr      :: Self
   expr 23:34    MatchExpr      :: string
   expr 23:40    IdentExpr      :: Self
+  expr 24:12    IdentExpr      :: Square
   expr 24:22    StringLitExpr  :: string
+  expr 25:12    IdentExpr      :: i32
   expr 25:22    StringLitExpr  :: string
   expr 26:22    StringLitExpr  :: string
   expr 29:12    BinaryExpr     :: bool

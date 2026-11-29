@@ -23,14 +23,8 @@ import "vader/front/resolver"
 /// its top-level decl types (for cross-module ident lookup). Wires
 /// imports across the project and patches the entry's
 /// `import_targets` + `external_types`.
-/// `dump_types` populates the dump-only `expr_kinds` / `node_spans` side-tables
-/// (set only by `check_file` for `dump --stage=typed-ast`) ; build / run /
-/// bootstrap / LSP pass `false`, since nothing reads those tables there.
-export check_project_with_bodies :: fn(
-    project: LoadedProject,
-    diags: Diagnostic[],
-    dump_types: bool,
-) -> CheckResult = check_project_stage(project, diags, dump_types, null, StageBase {})
+export check_project_with_bodies :: fn(project: LoadedProject, diags: Diagnostic[]) -> CheckResult =
+    check_project_stage(project, diags, null, StageBase {})
 
 /// Resolve and type the modules `stage` of `project` against `base`, what the
 /// stages below typed (`stage_base.vader`). A stage never writes a table of its
@@ -41,8 +35,6 @@ export check_project_with_bodies :: fn(
 ///
 /// @param project     the loaded project.
 /// @param diags       receives the diagnostics of the modules of `stage`.
-/// @param dump_types  fill the dump-only tables (`check_file` for
-///                    `dump --stage=typed-ast`).
 /// @param stage       the modules this stage types, by id ; every module when null.
 /// @param base        the stages below ; `StageBase {}` for the first.
 /// @return            `all_modules` holds the modules of `base` and of `stage`;
@@ -50,10 +42,9 @@ export check_project_with_bodies :: fn(
 export check_project_stage :: fn(
     project: LoadedProject,
     diags: Diagnostic[],
-    dump_types: bool,
     stage: Set<string> | null,
     base: StageBase,
-) -> CheckResult = check_seeded_stage(project, project_seed(project), diags, dump_types, stage, base)
+) -> CheckResult = check_seeded_stage(project, project_seed(project), diags, stage, base)
 
 // What every stage of a project reads of the project as a whole, built once.
 ProjectSeed :: struct {
@@ -72,7 +63,6 @@ check_seeded_stage :: fn(
     project: LoadedProject,
     seed: ProjectSeed,
     diags: Diagnostic[],
-    dump_types: bool,
     stage: Set<string> | null,
     base: StageBase,
 ) -> CheckResult {
@@ -83,7 +73,6 @@ check_seeded_stage :: fn(
     return check_project_modules(
         project,
         diags,
-        dump_types,
         seed.core_seed,
         seed.mod_index,
         stage,
@@ -109,7 +98,6 @@ stage_order :: fn(project: LoadedProject, stage: Set<string> | null) -> string[]
 // The result of a stage that typed no module of its own.
 empty_stage :: fn(project: LoadedProject, base: StageBase) -> CheckResult = CheckResult {
     .typed = empty_fallback(project),
-    .others = [],
     .all_modules = base.modules,
     .stage = base,
 }
@@ -118,7 +106,6 @@ empty_stage :: fn(project: LoadedProject, base: StageBase) -> CheckResult = Chec
 check_project_modules :: fn(
     project: LoadedProject,
     diags: Diagnostic[],
-    dump_types: bool,
     core_seed: Map<string, Symbol>,
     mod_index: Map<string, LoadedModule>,
     stage: Set<string> | null,
@@ -153,7 +140,6 @@ check_project_modules :: fn(
         rm.alias_params = alias_params
         rm.late_bodies = late_bodies[id] else rm.late_bodies
         typed :: new_typed_program(rm)
-        typed.dump_types = dump_types
         typed.impl_tables = impl_tables
         per_module[id] = typed
     }
@@ -332,7 +318,6 @@ check_project_modules :: fn(
     if entry_typed == null || entry_loaded == null {
         return CheckResult {
             .typed = first_typed,
-            .others = [],
             .all_modules = visible,
             .stage = above,
         }
@@ -342,12 +327,8 @@ check_project_modules :: fn(
     for d in entry_typed.resolved.diags {
         diags.push(d)
     }
-    // Every directly-imported non-stdlib module gets its own `## <path>`
-    // section in the dump.
-    others: TypedProgram[]: collect_direct_imports(entry_loaded, project, visible)
     return CheckResult {
         .typed = entry_typed,
-        .others = others,
         .all_modules = visible,
         .stage = above,
     }
@@ -422,43 +403,6 @@ late_bodies_by_module :: fn(project: LoadedProject) -> Map<string, Set<i64>> {
         ids :: out[late.module] else Set<i64> {}
         ids.add(late.decl.id)
         out[late.module] = ids
-    }
-    return out
-}
-
-collect_direct_imports :: fn(
-    entry_loaded: LoadedModule,
-    project: LoadedProject,
-    per_module: Map<string, TypedProgram>,
-) -> TypedProgram[] {
-    out: TypedProgram[]: []
-    // The loader already resolved every import. A module imported as
-    // `import "path"` declares `module "path"` (module-system invariant), so
-    // map each loaded module's declared name to its id and look the import up
-    // there: using the loader's own result instead of re-resolving through the
-    // now-deleted parallel resolver (#11).
-    // Toolchain-shipped modules are filtered HERE rather than at the lookup: every
-    // value of this map is a key of `project.modules`, so a later `else null` read
-    // could not fail and only cost a second lookup per import.
-    //
-    // Excluded by where a module came FROM, never by a `std/` name prefix: `lib/`
-    // hosts every namespace the toolchain ships, so a `json` or `regex` import
-    // would drag in modules a prefix test kept out.
-    id_by_name :: Map<string, string> {}
-    for [id, lm] in project.modules {
-        if lm.module.origin == .Toolchain { continue }
-        id_by_name[lm.module.module_name] = id
-    }
-    seen :: Map<string, bool> {}
-    for edge in entry_loaded.collected.import_paths {
-        target_id :: id_by_name[edge.path] else continue
-        if target_id == project.entry { continue }
-        if seen[target_id] !is null   { continue }
-        seen[target_id] = true
-        tp :: per_module[target_id]
-        if tp !is null {
-            out.push(tp)
-        }
     }
     return out
 }

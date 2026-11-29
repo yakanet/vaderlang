@@ -11,11 +11,13 @@
   expr 15:42    DotVariantExpr :: DescriptorTypeCase
   expr 15:55    StringLitExpr  :: string
   expr 15:78    StringLitExpr  :: string
+  expr 15:8     FieldExpr      :: DescriptorTypeCase
   expr 16:34    StringLitExpr  :: string
   expr 16:43    FallbackExpr   :: string
   expr 16:43    FieldExpr      :: null | string
   expr 16:43    IdentExpr      :: DescriptorTypeOther
   expr 16:56    StringLitExpr  :: string
+  expr 16:8     FieldExpr      :: DescriptorTypeOther
   expr 20:11    StructLitExpr  :: Instant
   expr 22:14    StructLitExpr  :: DescriptorFlags
   expr 23:13    StructLitExpr  :: DescriptorStat

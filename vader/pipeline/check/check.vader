@@ -35,17 +35,14 @@ export CheckedProject :: struct {
 ///
 /// @param project     the loaded project.
 /// @param diags       where the diagnostics go, the typecheck's first.
-/// @param dump_types  whether to fill the dump-only tables
-///                    (`check_project_with_bodies`).
 /// @param scope       what the client keeps of the checks: all of them for a build.
 /// @return            the typed program and its effect summary.
 export check_project :: fn(
     project: LoadedProject,
     diags: Diagnostic[],
-    dump_types: bool,
     scope: CheckScope = CheckScope {},
 ) -> CheckedProject {
-    result :: typed_project(project, diags, dump_types)
+    result :: typed_project(project, diags)
     if !project.late_fns.is_empty() {
         provide_late_bodies(project, result, diags)
     }
@@ -55,11 +52,11 @@ export check_project :: fn(
 // `project` typed in one stage, or one module at a time when `VADER_CHECK_BY_MODULE`
 // is set and no function waits for the comptime to get its body: the typing a
 // cache of typed modules does, which the whole suite checks under that variable.
-typed_project :: fn(project: LoadedProject, diags: Diagnostic[], dump_types: bool) -> CheckResult {
+typed_project :: fn(project: LoadedProject, diags: Diagnostic[]) -> CheckResult {
     if get_env("VADER_CHECK_BY_MODULE") != null && project.late_fns.is_empty() {
-        return check_project_by_module(project, diags, dump_types)
+        return check_project_by_module(project, diags)
     }
-    return check_project_with_bodies(project, diags, dump_types)
+    return check_project_with_bodies(project, diags)
 }
 
 // Run the checks of a build that `scope` keeps over a typed project and its
@@ -150,7 +147,6 @@ export check_file :: fn(
     overlay: Map<string, string>,
     include_path_flags: string[],
     project_root: string | null,
-    dump_types: bool,
     selection: Selection | null = null,
     extra_seeds: string[] = [],
     under_test: bool = false,
@@ -162,7 +158,7 @@ export check_file :: fn(
         under_test = under_test,
     )
     diags: Diagnostic[]: []
-    return file_check(project, check_project(project, diags, dump_types, scope), diags)
+    return file_check(project, check_project(project, diags, scope), diags)
 }
 
 /// The `FileCheck` of `project` once `checked`: the loader's diagnostics, then

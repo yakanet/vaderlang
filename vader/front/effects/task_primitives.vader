@@ -283,7 +283,7 @@ primitive_read :: fn(primitives: string, name: string) -> TaskPrimitive | Malfor
     project :: load_project(entry, overlay = overlay)
     diags: Diagnostic[]: []
     diags.push_all(project.diags)
-    result :: check_project_with_bodies(project, diags, false)
+    result :: check_project_with_bodies(project, diags)
     for d in diags.filter((d) -> d.severity == .Error) {
         panic("the module should check: ${d.code.id} ${d.detail}")
     }

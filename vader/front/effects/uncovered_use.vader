@@ -416,7 +416,7 @@ uses_of_holes :: fn(source: string, under_test: bool = false) -> Diagnostic[] {
     project :: load_project(entry, selection = wasi, overlay = overlay, under_test = under_test)
     diags: Diagnostic[]: []
     diags.push_all(project.diags)
-    result :: check_project_with_bodies(project, diags, false)
+    result :: check_project_with_bodies(project, diags)
     for d in diags.filter((d) -> d.severity == .Error) {
         panic("the project should check: ${d.code.id} ${d.detail}")
     }

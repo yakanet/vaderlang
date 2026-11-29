@@ -28,12 +28,14 @@
   expr 41:24    StringLitExpr  :: string
   expr 42:11    IdentExpr      :: CPointer | null
   expr 42:5     MatchExpr      :: i32 | void
+  expr 43:12    IdentExpr      :: CPointer
   expr 44:13    CallExpr       :: void
   expr 44:13    IdentExpr      :: fn(T) -> void
   expr 44:21    StringLitExpr  :: string
   expr 45:13    CallExpr       :: i32
   expr 45:13    IdentExpr      :: fn(CPointer) -> i32
   expr 45:22    IdentExpr      :: CPointer
+  expr 47:12    IdentExpr      :: null
   expr 47:24    CallExpr       :: void
   expr 47:24    IdentExpr      :: fn(T) -> void
   expr 47:32    StringLitExpr  :: string
@@ -48,12 +50,14 @@
   expr 51:68    StringLitExpr  :: string
   expr 52:11    IdentExpr      :: CPointer | null
   expr 52:5     MatchExpr      :: i32 | void
+  expr 53:12    IdentExpr      :: CPointer
   expr 54:13    CallExpr       :: void
   expr 54:13    IdentExpr      :: fn(T) -> void
   expr 54:21    StringLitExpr  :: string
   expr 55:13    CallExpr       :: i32
   expr 55:13    IdentExpr      :: fn(CPointer) -> i32
   expr 55:22    IdentExpr      :: CPointer
+  expr 57:12    IdentExpr      :: null
   expr 57:24    CallExpr       :: void
   expr 57:24    IdentExpr      :: fn(T) -> void
   expr 57:32    StringLitExpr  :: string

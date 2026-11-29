@@ -27,12 +27,14 @@
   expr 29:16    IdentExpr      :: fn(A | string) -> Error | string
   expr 29:22    StringLitExpr  :: string
   expr 29:5     MatchExpr      :: void
+  expr 30:12    IdentExpr      :: Error
   expr 30:22    CallExpr       :: void
   expr 30:22    IdentExpr      :: fn(T) -> void
   expr 30:30    StringLitExpr  :: string
   expr 30:37    CallExpr       :: string
   expr 30:37    FieldExpr      :: fn() -> string
   expr 30:37    IdentExpr      :: Error
+  expr 31:12    IdentExpr      :: string
   expr 31:22    CallExpr       :: void
   expr 31:22    IdentExpr      :: fn(T) -> void
   expr 31:30    StringLitExpr  :: string

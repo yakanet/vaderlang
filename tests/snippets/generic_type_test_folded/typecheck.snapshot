@@ -34,8 +34,11 @@
   expr 30:12    IdentExpr      :: Square
   expr 33:33    MatchExpr      :: i32
   expr 33:39    IdentExpr      :: T
+  expr 34:8     IdentExpr      :: Square
   expr 35:30    BinaryExpr     :: i32
   expr 35:30    IdentExpr      :: i32
+  expr 35:8     IdentExpr      :: Square
+  expr 36:8     IdentExpr      :: f64
   expr 40:40    BinaryExpr     :: bool
   expr 40:40    BinaryExpr     :: bool
   expr 40:40    IdentExpr      :: T

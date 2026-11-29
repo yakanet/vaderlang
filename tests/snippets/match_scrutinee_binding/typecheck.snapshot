@@ -28,11 +28,14 @@
   expr 29:18    IdentExpr      :: Circle
   expr 29:29    FieldExpr      :: i32
   expr 29:29    IdentExpr      :: Circle
+  expr 29:8     IdentExpr      :: Circle
   expr 30:18    BinaryExpr     :: i32
   expr 30:18    FieldExpr      :: i32
   expr 30:18    IdentExpr      :: Square
   expr 30:27    FieldExpr      :: i32
   expr 30:27    IdentExpr      :: Square
+  expr 30:8     IdentExpr      :: Square
+  expr 31:8     IdentExpr      :: Point
   expr 35:36    MatchExpr      :: string
   expr 35:47    CallExpr       :: Circle | Point | Square
   expr 35:47    IdentExpr      :: fn(i32) -> Circle | Point | Square
@@ -41,9 +44,13 @@
   expr 36:18    FieldExpr      :: i32
   expr 36:18    IdentExpr      :: Circle
   expr 36:35    StringLitExpr  :: string
+  expr 36:8     IdentExpr      :: Circle
   expr 37:35    StringLitExpr  :: string
+  expr 37:8     IdentExpr      :: Circle
   expr 38:35    StringLitExpr  :: string
+  expr 38:8     IdentExpr      :: Square
   expr 39:35    StringLitExpr  :: string
+  expr 39:8     IdentExpr      :: Point
   expr 43:13    StringLitExpr  :: string
   expr 43:16    CallExpr       :: i32
   expr 43:16    IdentExpr      :: fn(i32) -> i32

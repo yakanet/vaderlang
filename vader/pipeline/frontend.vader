@@ -84,7 +84,7 @@ export prepare_evaluated_project_with :: fn(
     Prof.prof_end(.Load)
     typecheck_diags: Diagnostic[]: []
     Prof.prof_begin(.Typecheck)
-    checked :: check_project(loaded, typecheck_diags, false)
+    checked :: check_project(loaded, typecheck_diags)
     resolver_diags :: collect_body_diags(checked.result)
     Prof.prof_end(.Typecheck)
     comptime_diags: Diagnostic[]: []

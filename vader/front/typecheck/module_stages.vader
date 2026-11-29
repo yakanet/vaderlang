@@ -30,12 +30,9 @@ import "vader/support/fixpoint"
 /// @param project     the loaded project ; no function of it waits for the
 ///                    comptime to get its body.
 /// @param diags       receives the diagnostics of every stage.
-/// @param dump_types  fill the dump-only tables (`dump --stage=typed-ast`).
 /// @return            the result of the entry's stage, as `check_project_with_bodies`
 ///                    gives it.
-export check_project_by_module :: fn(
-    project: LoadedProject, diags: Diagnostic[], dump_types: bool,
-) -> CheckResult {
+export check_project_by_module :: fn(project: LoadedProject, diags: Diagnostic[]) -> CheckResult {
     graph :: module_groups(project)
     seed :: project_seed(project)
     contributions: StageBase[]: []
@@ -44,13 +41,13 @@ export check_project_by_module :: fn(
         stage :: Set<string> {}
         stage.add_all(graph.members(g))
         base :: graph.base_of(g, contributions)
-        checked :: check_seeded_stage(project, seed, diags, dump_types, stage, base)
+        checked :: check_seeded_stage(project, seed, diags, stage, base)
         contributions.push(contribution_of(checked.stage, base))
         if project.entry in stage {
             entry_result = checked
         }
     }
-    result :: entry_result else return check_project_with_bodies(project, diags, dump_types)
+    result :: entry_result else return check_project_with_bodies(project, diags)
     whole :: composed(contributions)
     // What a module was typed against stays its dependencies'; what reads the
     // program whole after the typing (the lowering, which dispatches a trait
@@ -81,8 +78,6 @@ export TypedGroup :: struct {
     reads: i64[]
     /// What its stage added to the base of its dependencies.
     contribution: StageBase
-    /// The modules its entry imports, as its stage typed them (`CheckResult.others`).
-    others: TypedProgram[]
     /// What its typing reported.
     diags: Diagnostic[]
     /// Its rank among the groups the cache typed: another group, or the same
@@ -124,13 +119,12 @@ export check_view :: fn(
     diags: Diagnostic[],
 ) -> CheckResult {
     walk :: walk_groups(view, cache, null)
-    group :: walk.entry_group else return check_project_with_bodies(view, diags, false)
+    group :: walk.entry_group else return check_project_with_bodies(view, diags)
     diags.push_all(group.diags)
     whole :: composed(walk.contributions)
     copies :: copies_sharing(whole)
     return CheckResult {
         .typed = copies[view.entry] else empty_fallback(view),
-        .others = group.others.map((o) -> copies[o.resolved.path] else o).collect(),
         .all_modules = copies,
         .stage = whole,
     }
@@ -232,7 +226,6 @@ export layer_result :: fn(view: LoadedProject, cache: TypedModules) -> CheckResu
     copies :: copies_sharing(below)
     return CheckResult {
         .typed = empty_fallback(view),
-        .others = [],
         .all_modules = copies,
         .stage = below,
     }
@@ -286,7 +279,7 @@ type_group :: fn(
     // What the members' impls report as they are filled goes to `project.diags`.
     project :: LoadedProject { ...view, .entry = entry, .diags = [] }
     diags: Diagnostic[]: []
-    checked :: check_seeded_stage(project, seed, diags, false, stage, base)
+    checked :: check_seeded_stage(project, seed, diags, stage, base)
     diags.push_all(project.diags)
     for member in members {
         typed :: checked.all_modules[member] else continue
@@ -298,7 +291,6 @@ type_group :: fn(
         .members = members,
         .reads = members.map((m) -> read_in(view, m)).collect(),
         .contribution = contribution_of(checked.stage, base),
-        .others = checked.others,
         .diags = diags,
         .serial = cache.typings,
     }

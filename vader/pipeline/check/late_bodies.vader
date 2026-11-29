@@ -231,7 +231,7 @@ checked_answer :: fn(bodies: BodyStage[], extra: string = "", imports: string = 
     overlay[entry] = ANSWER_SOURCE + extra
     register_project_stages(LATE_ROOT, [AnswerStage { .imports = imports }], bodies)
     defer forget_project_stages(LATE_ROOT)
-    return check_file(entry, overlay, [], LATE_ROOT, false)
+    return check_file(entry, overlay, [], LATE_ROOT)
 }
 
 // The ids of the diagnostics of `check`, joined.

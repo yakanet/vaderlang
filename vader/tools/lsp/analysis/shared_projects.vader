@@ -68,7 +68,7 @@ export shared_check :: fn(self: ServerState, entry_path: string) -> FileCheck {
     )
     if !is_shareable(load) {
         diags: Diagnostic[]: []
-        return file_check(load, check_project(load, diags, false, EDITOR_SCOPE), diags)
+        return file_check(load, check_project(load, diags, EDITOR_SCOPE), diags)
     }
     made :: SharedProject { .analysis = SharedAnalysis { .load = load } }
     checked :: kept_check(self, made, entry_path, overlay)

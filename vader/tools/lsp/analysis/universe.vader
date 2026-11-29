@@ -87,7 +87,7 @@ export universe_for :: fn(state: ServerState, file_path: string) -> Universe | n
     entry :: join_path(project_or_folder_of_document(file_path), UNIVERSE_ENTRY)
     overlay :: Map<string, string> {}
     overlay[entry] = universe_source(modules)
-    checked :: check_file(entry, overlay, state.include_flags, project_root, false)
+    checked :: check_file(entry, overlay, state.include_flags, project_root)
     universe :: Universe {
         .project = project,
         .stamps = stamps,

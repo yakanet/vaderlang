@@ -212,6 +212,7 @@
   expr 73:12    CallExpr       :: string
   expr 73:12    IdentExpr      :: fn(IOError | null | void) -> string
   expr 73:20    IdentExpr      :: IOError | null
+  expr 77:17    ArrayTypeExpr  :: u8[]
   expr 77:5     IfExpr         :: void
   expr 77:8     BinaryExpr     :: bool
   expr 77:8     IdentExpr      :: IOError | null | u8[]

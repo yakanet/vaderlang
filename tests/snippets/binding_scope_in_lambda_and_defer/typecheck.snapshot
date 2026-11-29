@@ -35,11 +35,13 @@
   expr 40:20    IdentExpr      :: fn(Leaf | Pair) -> Leaf | Pair
   expr 40:27    IdentExpr      :: Leaf | Pair
   expr 40:9     MatchExpr      :: void
+  expr 41:16    IdentExpr      :: Leaf
   expr 41:26    CallExpr       :: void
   expr 41:26    IdentExpr      :: fn(T) -> void
   expr 41:34    StringLitExpr  :: string
   expr 41:39    FieldExpr      :: i32
   expr 41:39    IdentExpr      :: Leaf
+  expr 42:16    IdentExpr      :: Pair
   expr 42:26    CallExpr       :: void
   expr 42:26    IdentExpr      :: fn(T) -> void
   expr 42:34    StringLitExpr  :: string

@@ -8,6 +8,7 @@
   FnDecl         main                 :: fn() -> i32
   expr 17:45    BinaryExpr     :: bool
   expr 17:45    IdentExpr      :: Cat | Dog | Fish
+  expr 17:50    BinaryExpr     :: Cat | Dog
   expr 20:13    StringLitExpr  :: string
   expr 20:16    CallExpr       :: bool
   expr 20:16    IdentExpr      :: fn(Cat | Dog | Fish) -> bool

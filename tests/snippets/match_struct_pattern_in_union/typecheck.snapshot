@@ -6,7 +6,9 @@
   StructDecl     Point                :: Point
   expr 14:12    MatchExpr      :: string
   expr 14:18    IdentExpr      :: null | Point
+  expr 15:12    IdentExpr      :: null
   expr 15:20    StringLitExpr  :: string
+  expr 16:12    IdentExpr      :: Point
   expr 16:30    StringLitExpr  :: string
   expr 16:34    IdentExpr      :: i32
   expr 16:40    IdentExpr      :: i32

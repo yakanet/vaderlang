@@ -4,6 +4,7 @@
   FnDecl         fill                 :: fn(i32[] | string[]) -> i64
   FnDecl         main                 :: fn() -> i32
   FnDecl         total                :: fn(i32[] | string[]) -> i64
+  expr 12:13    ArrayTypeExpr  :: i32[]
   expr 12:5     IfExpr         :: void
   expr 12:8     BinaryExpr     :: bool
   expr 12:8     IdentExpr      :: i32[] | string[]
@@ -23,6 +24,7 @@
   expr 18:12    CallExpr       :: i64
   expr 18:12    FieldExpr      :: fn() -> i64
   expr 18:12    IdentExpr      :: string[]
+  expr 23:13    ArrayTypeExpr  :: i32[]
   expr 23:5     IfExpr         :: void
   expr 23:8     BinaryExpr     :: bool
   expr 23:8     IdentExpr      :: i32[] | string[]

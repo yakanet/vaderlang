@@ -29,6 +29,7 @@
   expr 25:12    LambdaExpr     :: fn() -> i32
   expr 28:39    MatchExpr      :: i32
   expr 28:45    IdentExpr      :: i32 | Point
+  expr 29:8     IdentExpr      :: Point
   expr 30:16    LambdaExpr     :: fn() -> i32
   expr 30:22    BinaryExpr     :: i32
   expr 30:22    FieldExpr      :: i32
@@ -37,6 +38,7 @@
   expr 30:28    IdentExpr      :: Point
   expr 31:9     CallExpr       :: i32
   expr 31:9     IdentExpr      :: fn() -> i32
+  expr 33:8     IdentExpr      :: i32
   expr 34:18    LambdaExpr     :: fn() -> i32
   expr 34:24    BinaryExpr     :: i32
   expr 34:24    IdentExpr      :: i32

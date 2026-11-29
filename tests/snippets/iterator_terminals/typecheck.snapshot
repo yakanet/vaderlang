@@ -25,9 +25,11 @@
   expr 28:17    FieldExpr      :: fn() -> i32 | null
   expr 28:17    RangeExpr      :: Range<i32>
   expr 28:5     MatchExpr      :: void
+  expr 29:12    IdentExpr      :: i32
   expr 29:20    CallExpr       :: void
   expr 29:20    IdentExpr      :: fn(T) -> void
   expr 29:28    IdentExpr      :: i32
+  expr 30:12    IdentExpr      :: null
   expr 30:20    CallExpr       :: void
   expr 30:20    IdentExpr      :: fn(T) -> void
   expr 30:28    StringLitExpr  :: string

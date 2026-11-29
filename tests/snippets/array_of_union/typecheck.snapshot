@@ -21,9 +21,11 @@
   expr 15:13    IndexExpr      :: Node<i32> | null
   expr 16:11    IdentExpr      :: Node<i32> | null
   expr 16:5     MatchExpr      :: void
+  expr 17:12    IdentExpr      :: null
   expr 17:23    CallExpr       :: void
   expr 17:23    IdentExpr      :: fn(T) -> void
   expr 17:31    StringLitExpr  :: string
+  expr 18:12    GenericInstExpr :: Node<i32>
   expr 18:25    CallExpr       :: void
   expr 18:25    IdentExpr      :: fn(T) -> void
   expr 18:33    StringLitExpr  :: string

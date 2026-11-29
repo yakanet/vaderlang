@@ -30,22 +30,26 @@
   expr 34:15    StructLitExpr  :: Some
   expr 35:11    IdentExpr      :: None | Some
   expr 35:5     MatchExpr      :: void
+  expr 36:12    IdentExpr      :: Some
   expr 36:21    CallExpr       :: void
   expr 36:21    IdentExpr      :: fn(T) -> void
   expr 36:29    StringLitExpr  :: string
   expr 36:36    FieldExpr      :: i32
   expr 36:36    IdentExpr      :: Some
+  expr 37:12    IdentExpr      :: None
   expr 37:21    CallExpr       :: void
   expr 37:21    IdentExpr      :: fn(T) -> void
   expr 37:29    StringLitExpr  :: string
   expr 39:15    StructLitExpr  :: None
   expr 40:11    IdentExpr      :: None | Some
   expr 40:5     MatchExpr      :: void
+  expr 41:12    IdentExpr      :: Some
   expr 41:21    CallExpr       :: void
   expr 41:21    IdentExpr      :: fn(T) -> void
   expr 41:29    StringLitExpr  :: string
   expr 41:36    FieldExpr      :: i32
   expr 41:36    IdentExpr      :: Some
+  expr 42:12    IdentExpr      :: None
   expr 42:21    CallExpr       :: void
   expr 42:21    IdentExpr      :: fn(T) -> void
   expr 42:29    StringLitExpr  :: string

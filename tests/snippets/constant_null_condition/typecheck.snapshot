@@ -49,9 +49,11 @@
   expr 41:9     IdentExpr      :: fn(string) -> void
   expr 43:11    IdentExpr      :: null | Site
   expr 43:5     MatchExpr      :: void
+  expr 44:12    IdentExpr      :: null
   expr 44:20    CallExpr       :: void
   expr 44:20    IdentExpr      :: fn(T) -> void
   expr 44:28    StringLitExpr  :: string
+  expr 45:12    IdentExpr      :: Site
   expr 45:20    CallExpr       :: void
   expr 45:20    IdentExpr      :: fn(string) -> void
   expr 45:33    StringLitExpr  :: string

@@ -1,7 +1,7 @@
 // toolchain/parser/assign_ids: post-parse walker assigning unique IDs.
 //
 // Every AST node declares `id: i64 = UNASSIGNED_NODE_ID` so downstream
-// passes can key side-tables (`expr_types`, `expr_kinds`, ...) on a stable
+// passes can key side-tables (`expr_types`, `call_sites`, ...) on a stable
 // integer rather than on spans, which synthesised nodes share.
 //
 // This walker enumerates every variant of `Decl`, `Expr`, `Stmt`, `Pattern`,

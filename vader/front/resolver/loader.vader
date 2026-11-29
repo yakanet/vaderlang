@@ -1021,7 +1021,7 @@ read_buffer_or_disk :: fn(overlay: Map<string, string>, path: string) -> string 
 number_module_files :: fn(ctx: LoadState, files: ParsedFile[]) -> SourceFile[] {
     // ONE factory threaded across the WHOLE project, so AST node ids are
     // globally unique, not just module-unique: the side-tables keyed by raw
-    // node id (`expr_types` / `expr_kinds` / `node_spans`) may record a node of
+    // node id (`expr_types`, `call_sites`) may record a node of
     // another module, as Symbol ids are globally unique.
     out: SourceFile[]: []
     for f in files {

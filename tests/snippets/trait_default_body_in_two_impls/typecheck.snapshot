@@ -8,11 +8,14 @@
   StructDecl     Square               :: Square
   expr 15:51    MatchExpr      :: i32
   expr 15:57    IdentExpr      :: i32 | Square
+  expr 16:12    IdentExpr      :: Square
+  expr 17:12    IdentExpr      :: Square
   expr 17:34    BinaryExpr     :: i32
   expr 17:34    IdentExpr      :: i32
   expr 17:41    CallExpr       :: i32
   expr 17:41    FieldExpr      :: fn() -> i32
   expr 17:41    IdentExpr      :: Self
+  expr 18:12    IdentExpr      :: i32
   expr 18:34    IdentExpr      :: i32
   expr 22:23    IdentExpr      :: i32[][]
   expr 23:13    BinaryExpr     :: i32

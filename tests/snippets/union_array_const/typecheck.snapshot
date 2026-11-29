@@ -51,12 +51,16 @@
   expr 30:41    IdentExpr      :: bool | char | f64 | string
   expr 31:18    StringLitExpr  :: string
   expr 31:25    IdentExpr      :: f64
+  expr 31:8     IdentExpr      :: f64
   expr 32:18    StringLitExpr  :: string
   expr 32:26    IdentExpr      :: bool
+  expr 32:8     IdentExpr      :: bool
   expr 33:18    StringLitExpr  :: string
   expr 33:26    IdentExpr      :: char
+  expr 33:8     IdentExpr      :: char
   expr 34:18    StringLitExpr  :: string
   expr 34:28    IdentExpr      :: string
+  expr 34:8     IdentExpr      :: string
   expr 37:35    IfExpr         :: string
   expr 37:38    BinaryExpr     :: bool
   expr 37:38    IdentExpr      :: string | u8

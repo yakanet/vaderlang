@@ -26,26 +26,33 @@
   expr 51:10    StructLitExpr  :: Vec
   expr 52:13    StringLitExpr  :: string
   expr 52:16    CallExpr       :: i64
+  expr 52:16    FieldExpr      :: fn(i32[]) -> i64
   expr 52:28    IdentExpr      :: i32[]
   expr 52:35    CallExpr       :: i64
+  expr 52:35    FieldExpr      :: fn(i32[]) -> i64
   expr 52:45    IdentExpr      :: i32[]
   expr 52:5     CallExpr       :: void
   expr 52:5     IdentExpr      :: fn(T) -> void
   expr 52:52    CallExpr       :: string
+  expr 52:52    FieldExpr      :: fn(i32) -> string
   expr 53:13    StringLitExpr  :: string
   expr 53:16    CallExpr       :: Vec
   expr 53:16    FieldExpr      :: f64
+  expr 53:16    FieldExpr      :: fn(Vec, f64) -> Vec
   expr 53:24    IdentExpr      :: Vec
   expr 53:37    CallExpr       :: Vec
   expr 53:37    FieldExpr      :: f64
+  expr 53:37    FieldExpr      :: fn(Vec, Vec) -> Vec
   expr 53:45    IdentExpr      :: Vec
   expr 53:48    IdentExpr      :: Vec
   expr 53:5     CallExpr       :: void
   expr 53:5     IdentExpr      :: fn(T) -> void
   expr 53:56    CallExpr       :: string
+  expr 53:56    FieldExpr      :: fn(Vec) -> string
   expr 53:68    IdentExpr      :: Vec
   expr 54:13    StringLitExpr  :: string
   expr 54:16    CallExpr       :: i32
+  expr 54:16    FieldExpr      :: fn(i32) -> i32
   expr 54:5     CallExpr       :: void
   expr 54:5     IdentExpr      :: fn(T) -> void
 

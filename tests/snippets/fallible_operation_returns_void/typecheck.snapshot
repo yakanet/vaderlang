@@ -35,10 +35,13 @@
   expr 41:60    MatchExpr      :: string
   expr 41:66    IdentExpr      :: null | Refused | void
   expr 42:19    StringLitExpr  :: string
+  expr 42:8     IdentExpr      :: void
   expr 43:19    StringLitExpr  :: string
+  expr 43:8     IdentExpr      :: null
   expr 44:19    StringLitExpr  :: string
   expr 44:31    FieldExpr      :: string
   expr 44:31    IdentExpr      :: Refused
+  expr 44:8     IdentExpr      :: Refused
   expr 48:45    BinaryExpr     :: bool
   expr 48:45    IdentExpr      :: null | T
   expr 53:11    CallExpr       :: Refused | void

@@ -62,8 +62,10 @@
   expr 55:50    IdentExpr      :: f64 | Meters
   expr 56:18    StringLitExpr  :: string
   expr 56:28    IdentExpr      :: Meters
+  expr 56:8     IdentExpr      :: Meters
   expr 57:18    StringLitExpr  :: string
   expr 57:25    IdentExpr      :: f64
+  expr 57:8     IdentExpr      :: f64
   expr 59:45    IfExpr         :: string
   expr 59:48    BinaryExpr     :: bool
   expr 59:48    IdentExpr      :: Path | string

@@ -16,8 +16,10 @@
   expr 18:34    IdentExpr      :: u8
   expr 25:37    MatchExpr      :: i32
   expr 25:52    IdentExpr      :: i32 | null
+  expr 26:8     IdentExpr      :: null
   expr 32:39    MatchExpr      :: i32
   expr 32:54    IdentExpr      :: i64 | string
+  expr 35:8     IdentExpr      :: string
   expr 40:39    MatchExpr      :: i32
   expr 40:54    IdentExpr      :: char | null
   expr 45:33    MatchExpr      :: i32

@@ -41,9 +41,12 @@
   expr 49:12    StringLitExpr  :: string
   expr 52:34    MatchExpr      :: i32
   expr 52:40    IdentExpr      :: Shape
+  expr 53:8     IdentExpr      :: Square
   expr 54:30    BinaryExpr     :: i32
   expr 54:30    IdentExpr      :: i32
+  expr 54:8     IdentExpr      :: Square
   expr 55:30    IdentExpr      :: i32
+  expr 55:8     IdentExpr      :: i32
   expr 60:13    IdentExpr      :: Square
   expr 60:5     IfExpr         :: void
   expr 60:8     BinaryExpr     :: bool

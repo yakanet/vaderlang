@@ -50,7 +50,7 @@ parser_stage :: fn(input: DumpInput) -> StageOutput {
 // The symbols of each module in scope, as the check resolved them, then the
 // diagnostics.
 resolver_stage :: fn(input: DumpInput) -> StageOutput {
-    fc :: input.checked(false)
+    fc :: input.checked()
     scope :: entry_scope(input, fc)
     modules: ResolvedModule[]: []
     for [_, typed] in fc.result.all_modules {
@@ -72,40 +72,32 @@ loaded_project :: fn(input: DumpInput) -> LoadedProject = load_project(
 // The type of each declaration and typed expression of the modules in scope,
 // then the diagnostics.
 typecheck_stage :: fn(input: DumpInput) -> StageOutput {
-    fc :: input.checked(true)
-    typed :: dump_program_with_others(
-        fc.result.typed,
-        true,
-        fc.result.others,
-        entry_scope(input, fc),
-    )
+    fc :: input.checked()
+    typed :: dump_typed_project(fc.project, fc.result.all_modules, entry_scope(input, fc))
     return with_diags("${typed}\n", fc.diags)
 }
 
 // The callee of each call site of the modules in scope, then the diagnostics.
 callees_stage :: fn(input: DumpInput) -> StageOutput {
-    // `dump_types` records the span of each site, the position the dump prints.
-    fc :: input.checked(true)
-    sites :: dump_call_sites_project(fc.result.typed, fc.result.others, entry_scope(input, fc))
+    fc :: input.checked()
+    sites :: dump_call_sites_project(fc.project, fc.result.all_modules, entry_scope(input, fc))
     return with_diags(sites, fc.diags)
 }
 
 // The effect summary of each function of the modules in scope, then the
 // diagnostics.
 effects_stage :: fn(input: DumpInput) -> StageOutput {
-    fc :: input.checked(false)
+    fc :: input.checked()
     return with_diags(dump_effects(fc.effects, entry_scope(input, fc)), fc.diags)
 }
 
-// The load and typecheck of `input`, with the side tables of the typed dumps
-// when `dump_types`. It is the check the LSP runs too, so the editor and these
-// dumps agree.
-checked :: fn(input: DumpInput, dump_types: bool) -> FileCheck = check_file(
+// The load and typecheck of `input`. It is the check the LSP runs too, so the
+// editor and these dumps agree.
+checked :: fn(input: DumpInput) -> FileCheck = check_file(
     input.file,
     Map<string, string> {},
     input.include_paths,
     input.project_root,
-    dump_types,
     input.target,
 )
 

@@ -11,6 +11,8 @@
   expr 12:40    IdentExpr      :: i32
   expr 21:31    MatchExpr      :: i32
   expr 21:37    IdentExpr      :: bool | i32 | string
+  expr 22:8     BinaryExpr     :: bool | i32
+  expr 23:8     IdentExpr      :: string
   expr 27:13    IfExpr         :: {integer}
   expr 27:16    CallExpr       :: bool
   expr 27:16    IdentExpr      :: fn(Light) -> bool

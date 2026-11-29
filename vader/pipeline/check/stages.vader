@@ -163,7 +163,7 @@ input_for :: fn(project: LoadedProject, stages: CheckStage[]) -> CheckInput {
         return CheckInput { .project = project }
     }
     ignored: Diagnostic[]: []
-    result :: check_project_with_bodies(project, ignored, false)
+    result :: check_project_with_bodies(project, ignored)
     return CheckInput {
         .project = project,
         .result = result,

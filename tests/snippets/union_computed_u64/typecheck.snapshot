@@ -23,9 +23,11 @@
   expr 27:16    IdentExpr      :: fn(u64) -> Err | u64
   expr 27:22    IdentExpr      :: u64
   expr 27:5     MatchExpr      :: never
+  expr 28:12    IdentExpr      :: u64
   expr 28:28    CallExpr       :: i32
   expr 28:28    IdentExpr      :: type
   expr 28:32    IdentExpr      :: u64
+  expr 29:12    IdentExpr      :: Err
   expr 34:13    StringLitExpr  :: string
   expr 34:21    CallExpr       :: i32
   expr 34:21    IdentExpr      :: fn(u64) -> i32

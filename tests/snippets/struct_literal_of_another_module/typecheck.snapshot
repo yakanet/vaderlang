@@ -21,6 +21,13 @@
   expr 17:5     CallExpr       :: void
   expr 17:5     IdentExpr      :: fn(T) -> void
 
+## tests/snippets/struct_literal_of_another_module/base
+  StructDecl     Label                :: Label
+  EnumDecl       Level                :: Level
+  expr 8:33     StructLitExpr  :: Label
+  expr 8:49     StringLitExpr  :: string
+  expr 8:53     IdentExpr      :: string
+
 ## tests/snippets/struct_literal_of_another_module/util
   StructDecl     Config               :: Config
   FnDecl         describe             :: fn(Config) -> string

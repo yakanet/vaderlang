@@ -366,8 +366,6 @@ export typed_project_for :: fn(self: ServerState, file_path: string) -> ProjectC
             }
         }
     }
-    // No extra seed, and `dump_types` off: the LSP reads expr_types (hover/defs)
-    // but never the dump-only expr_kinds / node_spans tables.
     fc :: shared_check(self, entry_path)
     learn_expanded_copies(self, fc.project, entry_path)
     entry :: ProjectCache {
@@ -399,8 +397,8 @@ export check_with_modules :: fn(
     scope: CheckScope = CheckScope {},
 ) -> FileCheck =
     check_file(
-        file_path, doc_overlay(self), self.include_flags, project_of_document(file_path), false,
-        null, extra_seeds, under_test = true, scope = scope,
+        file_path, doc_overlay(self), self.include_flags, project_of_document(file_path), null,
+        extra_seeds, under_test = true, scope = scope,
     )
 
 /// The navigation view for `file_path`, loaded once and cached.

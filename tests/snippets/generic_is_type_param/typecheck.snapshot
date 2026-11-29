@@ -22,6 +22,7 @@
   expr 23:36    MatchExpr      :: string
   expr 23:42    IdentExpr      :: T
   expr 24:13    StringLitExpr  :: string
+  expr 24:8     IdentExpr      :: U
   expr 25:13    StringLitExpr  :: string
   expr 28:50    BinaryExpr     :: bool
   expr 28:50    IdentExpr      :: V

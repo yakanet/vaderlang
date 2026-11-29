@@ -23,6 +23,7 @@
   expr 24:5     IfExpr         :: void
   expr 24:8     BinaryExpr     :: bool
   expr 24:8     IdentExpr      :: Cat | Dog | Fish
+  expr 27:15    BinaryExpr     :: Cat | Dog
   expr 27:5     IfExpr         :: void
   expr 27:8     BinaryExpr     :: bool
   expr 27:8     IdentExpr      :: Dog | Fish

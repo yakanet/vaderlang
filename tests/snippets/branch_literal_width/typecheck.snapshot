@@ -60,8 +60,10 @@
   expr 106:5    IdentExpr      :: fn(T) -> void
   expr 18:10    MatchExpr      :: u8
   expr 18:16    IdentExpr      :: null | string
+  expr 19:12    IdentExpr      :: string
   expr 19:22    CallExpr       :: u8
   expr 19:22    IdentExpr      :: type
+  expr 20:12    IdentExpr      :: null
   expr 20:22    IfExpr         :: u8
   expr 20:25    IdentExpr      :: bool
   expr 22:16    IfExpr         :: u8
@@ -78,11 +80,13 @@
   expr 36:12    IdentExpr      :: i64
   expr 48:10    MatchExpr      :: u64
   expr 48:16    IdentExpr      :: Probe | Wide
+  expr 49:12    IdentExpr      :: Probe
   expr 49:22    BinaryExpr     :: u64
   expr 49:22    BinaryExpr     :: u64
   expr 49:34    IfExpr         :: u64
   expr 49:37    FieldExpr      :: bool
   expr 49:37    IdentExpr      :: Probe
+  expr 50:12    IdentExpr      :: Wide
   expr 50:21    FieldExpr      :: u64
   expr 50:21    IdentExpr      :: Wide
   expr 52:12    IdentExpr      :: u64

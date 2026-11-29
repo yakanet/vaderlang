@@ -7,6 +7,7 @@
   expr 16:36    IfExpr         :: i32
   expr 16:39    BinaryExpr     :: bool
   expr 16:39    IdentExpr      :: Circle | Square
+  expr 16:44    FieldExpr      :: Square
   expr 16:55    BinaryExpr     :: i32
   expr 16:59    FieldExpr      :: i32
   expr 16:59    IdentExpr      :: Square

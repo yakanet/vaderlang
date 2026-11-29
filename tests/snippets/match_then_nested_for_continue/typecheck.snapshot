@@ -9,9 +9,11 @@
   expr 23:14    SeqLitExpr     :: i32[]
   expr 25:11    IdentExpr      :: Pair | Wrap
   expr 25:5     MatchExpr      :: void
+  expr 26:12    IdentExpr      :: Pair
   expr 26:22    IdentExpr      :: i32
   expr 26:29    FieldExpr      :: i32
   expr 26:29    IdentExpr      :: Pair
+  expr 27:12    IdentExpr      :: Wrap
   expr 27:22    IdentExpr      :: i32
   expr 27:29    FieldExpr      :: i32
   expr 27:29    IdentExpr      :: Wrap

@@ -83,6 +83,7 @@
   expr 28:16    IdentExpr      :: fn(string, string) -> GlobError | IOError | string[]
   expr 28:27    IdentExpr      :: string
   expr 28:33    StringLitExpr  :: string
+  expr 29:19    ArrayTypeExpr  :: string[]
   expr 29:5     IfExpr         :: void
   expr 29:8     BinaryExpr     :: bool
   expr 29:8     IdentExpr      :: GlobError | IOError | string[]

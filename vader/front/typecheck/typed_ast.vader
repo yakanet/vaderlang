@@ -497,12 +497,6 @@ export TypedProgram :: struct {
     /// that consults one without the other is wrong. See `NarrowState`.
     narrow: NarrowState
 
-    /// AST kind label for each entry in `expr_types`, keyed by the
-    /// same `Expr.id`. Populated alongside `expr_types` from
-    /// `check_expr` ; consumed by `dump.vader` so the typed-ast dump
-    /// can label each expression line without re-walking the AST.
-    expr_kinds: Map<i64, string>
-
     /// Per-ImportBinding redirect table : `Symbol.id -> ImportTarget`.
     /// Populated by `vader/front/resolver/wire.vader::wire_imports` ; null
     /// for single-module pipelines where no wire pass ran. When set,
@@ -699,20 +693,6 @@ export TypedProgram :: struct {
     /// recursive expression path where the ctx arg is `null`) still
     /// validate against the fn's declared return type. Mutable.
     current_fn_ctx: FnContext | null
-
-    /// `AST.id -> Span` reverse lookup for the typed-ast dump's `line:col`
-    /// rendering (or `undefined:undefined` for a node it did not record). Populated
-    /// alongside `expr_kinds`, and, like it, only when `dump_types` is set
-    /// (see below) ; `expr_types` always populates, these two do not.
-    node_spans: Map<i64, Span>
-
-    /// When true, `record_expr` (+ the stmt / binary dump sites) populate the
-    /// dump-only side-tables `expr_kinds` / `node_spans`. Set only for a
-    /// `dump --stage=typed-ast` (through `check_file`) ; false on build / run /
-    /// LSP / every other dump stage, where those tables are never read, so
-    /// skipping the writes saves two map inserts per expression on every body
-    /// walk (the typecheck pass is the self-compile's biggest GC churner).
-    dump_types: bool
 
     /// Every `generator`'s state struct and element, keyed by the hash of its
     /// declaration's name span: one entry per declaration, so two overloads of a
@@ -952,7 +932,6 @@ new_typed_program :: fn(resolved: ResolvedModule) = TypedProgram {
     .fn_decls        = Map<i32, AST.FnDecl> {},
     .trait_decl_owners = Map<i32, ResolvedModule> {},
     .narrow          = NarrowState {},
-    .expr_kinds      = Map<i64, string> {},
     .import_targets  = null,
     .external_types  = Map<i32, Type> {},
     .namespace_exports = Map<string, Map<string, Type>> {},
@@ -974,8 +953,6 @@ new_typed_program :: fn(resolved: ResolvedModule) = TypedProgram {
     .struct_bounds = Map<i32, ArgBound[]> {},
     .struct_fields = Map<i32, Map<string, StructFieldInfo>> {},
     .current_fn_ctx  = null,
-    .node_spans      = Map<i64, Span> {},
-    .dump_types      = false,
     .generator_states = Map<u64, GeneratorState> {},
     .let_type_aliases = Map<i32, Type> {},
     .const_decls = Map<i32, AST.ConstDecl> {},

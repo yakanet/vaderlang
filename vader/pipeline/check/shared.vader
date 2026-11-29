@@ -288,7 +288,7 @@ checked_alike :: fn(
         checked :: check_document(shared, id, files, EDITOR_SCOPE) else panic("${id} is read again")
         got :: diagnostic_lines(checked)
         path :: "${id}/main.vader"
-        own :: check_file(path, files, [], root, false, under_test = true, scope = EDITOR_SCOPE)
+        own :: check_file(path, files, [], root, under_test = true, scope = EDITOR_SCOPE)
         assert_eq(got, diagnostic_lines(own))
         seen.push(got)
     }

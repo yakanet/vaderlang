@@ -11,11 +11,13 @@
   expr 12:27    IdentExpr      :: Spec<bool>
   expr 12:56    FieldExpr      :: bool
   expr 12:56    IdentExpr      :: Spec<bool>
+  expr 12:8     GenericInstExpr :: Spec<bool>
   expr 13:24    StringLitExpr  :: string
   expr 13:27    FieldExpr      :: string
   expr 13:27    IdentExpr      :: Spec<string>
   expr 13:60    FieldExpr      :: string
   expr 13:60    IdentExpr      :: Spec<string>
+  expr 13:8     GenericInstExpr :: Spec<string>
   expr 17:43    SeqLitExpr     :: (Spec<bool> | Spec<string>)[]
   expr 18:30    StringLitExpr  :: string
   expr 18:9     StructLitExpr  :: Spec<bool>
@@ -25,6 +27,7 @@
   expr 21:14    IdentExpr      :: (Spec<bool> | Spec<string>)[]
   expr 22:12    BinaryExpr     :: bool
   expr 22:12    IdentExpr      :: Spec<bool> | Spec<string>
+  expr 22:17    GenericInstExpr :: Spec<bool>
   expr 22:9     IfExpr         :: void
   expr 23:13    CallExpr       :: void
   expr 23:13    IdentExpr      :: fn(T) -> void
@@ -34,6 +37,7 @@
   expr 24:16    IfExpr         :: void
   expr 24:19    BinaryExpr     :: bool
   expr 24:19    IdentExpr      :: Spec<string>
+  expr 24:24    GenericInstExpr :: Spec<string>
   expr 25:13    CallExpr       :: void
   expr 25:13    IdentExpr      :: fn(T) -> void
   expr 25:21    StringLitExpr  :: string

@@ -70,7 +70,7 @@ export check_scope :: fn(inputs: DocInputs) -> DocCheck {
     )
     diags: Diagnostic[]: []
     diags.push_all(project.diags)
-    result :: Tc.check_project_with_bodies(project, diags, false)
+    result :: Tc.check_project_with_bodies(project, diags)
     diags.push_all(collect_body_diags(result))
     return DocCheck { .project = project, .typed = result.all_modules, .diags = diags }
 }

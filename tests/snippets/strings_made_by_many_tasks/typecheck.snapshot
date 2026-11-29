@@ -45,6 +45,7 @@
   expr 31:20    IdentExpr      :: Task<string[]>
   expr 32:12    BinaryExpr     :: bool
   expr 32:12    IdentExpr      :: Cancelled | string[]
+  expr 32:23    ArrayTypeExpr  :: string[]
   expr 32:9     IfExpr         :: void
   expr 33:13    CallExpr       :: void
   expr 33:13    FieldExpr      :: fn(string[]) -> void

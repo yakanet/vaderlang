@@ -19,10 +19,12 @@
   expr 16:34    IdentExpr      :: string
   expr 17:11    IdentExpr      :: IOError | string
   expr 17:5     MatchExpr      :: void
+  expr 18:12    IdentExpr      :: string
   expr 18:22    CallExpr       :: void
   expr 18:22    IdentExpr      :: fn(T) -> void
   expr 18:30    StringLitExpr  :: string
   expr 18:39    IdentExpr      :: string
+  expr 19:12    IdentExpr      :: Error
   expr 19:22    CallExpr       :: void
   expr 19:22    IdentExpr      :: fn(T) -> void
   expr 19:30    StringLitExpr  :: string
