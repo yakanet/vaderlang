@@ -1,6 +1,6 @@
-// An impl names its type parameters as it likes : apart from the struct's, in
-// another order, or through the receiver's arguments alone. Each parameter takes
-// the argument at its own position in the receiver the impl writes.
+// An impl names its type parameters as it likes : apart from the struct's, or in
+// another order. Each parameter takes the argument at its own position in the
+// receiver the impl writes.
 
 module "snippet"
 
@@ -42,7 +42,7 @@ Pair<L, R> implements<R, L> Labelled {
     label :: fn(self) -> string = "${@type_name(L)} then ${@type_name(R)}"
 }
 
-Box<W> implements Labelled {
+Box<W> implements<W> Labelled {
     label :: fn(self) -> string = "box of ${@type_name(W)}"
 }
 

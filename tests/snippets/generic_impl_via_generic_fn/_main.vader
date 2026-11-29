@@ -13,7 +13,7 @@ Source :: trait<T> {
 }
 
 Box :: struct<T> { v: T }
-Box<T> implements Source<T> {
+Box<T> implements<T> Source<T> {
     pull :: fn(self) -> T { return self.v }
 }
 

@@ -218,7 +218,7 @@ export for_in_element :: fn(iter_ty: Type, typed: TypedProgram) -> Type {
                     return TY_UNRESOLVED
                 }
             // The element is recorded in the struct's own parameters
-            // (`Range<T> implements Iterator<T>` records Range's `T`) : the
+            // (`Range<T> implements<T> Iterator<T>` records Range's `T`) : the
             // receiver's arguments take their place.
             return substitute_struct_args(elem, iter_ty, typed)
         }

@@ -733,7 +733,7 @@ coincides_with_any :: fn(lists: Type[][], args: Type[]) -> bool {
 
 /// The trait args for `t implements <trait>`, with a GENERIC impl's recorded
 /// args resolved against `t`'s concrete instance args. A generic impl records the
-/// impl's own type-params (`FilterIterator<T> implements Iterator<T>` -> `[T]`), so
+/// impl's own type-params (`FilterIterator<T> implements<T> Iterator<T>` -> `[T]`), so
 /// a concrete `FilterIterator<i32>` needs `[T]` substituted by `[i32]` (via the
 /// struct decl's `type_params` <-> the instance's `.args`). Returns the raw args
 /// when `t` isn't a struct instance or its decl is unavailable. Mirrors

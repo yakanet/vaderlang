@@ -577,7 +577,8 @@ type_member :: fn(owner: Type, name: string, file: string, typed: TypedProgram) 
 }
 
 // The trait bounding `tp` that declares `name` : its own bound, or one its struct puts
-// on it when `tp` is an impl's (`Sorted<T> implements Size`, `type_param_bound_traits`).
+// on it when `tp` is an impl's (`Sorted<T> implements<T> Size`,
+// `type_param_bound_traits`).
 bound_declaring :: fn(tp: TypeParamType, name: string, typed: TypedProgram) -> TraitType | null {
     bound :: typed.type_param_bound_traits[tp.symbol.id] else return null
     return bound.traits.find((t) -> trait_member_decl(t, name, typed) != null)
@@ -1546,7 +1547,7 @@ substitute_trait_typeparams :: fn(
     }
     impl_args :: lookup_struct_trait_args(target_ty, trait_key, typed) else return t
     // The impl args are recorded in the implementing struct's own parameters
-    // (`Range<T> implements Iterator<T>` records `[T]`, Range's). Resolve those
+    // (`Range<T> implements<T> Iterator<T>` records `[T]`, Range's). Resolve those
     // against the receiver's concrete args first, so `Range<i32>` gives `i32`.
     resolved_args: Type[]: []
     for a in impl_args {
@@ -1885,7 +1886,7 @@ type_param_member_detail :: fn(tp: TypeParamType, field: string, typed: TypedPro
 
 /// Method names declared by a type parameter's bound trait(s): a single trait
 /// or an `A & B` chain, and the traits its struct puts on it when the parameter
-/// is an impl's (`Shelf<T> implements Size`). For LSP completion on a
+/// is an impl's (`Shelf<T> implements<T> Size`). For LSP completion on a
 /// `t.<member>` receiver typed as that param (`t: T` where `T: Display` ->
 /// `to_string`). Empty when the param is unbound or its bound doesn't resolve to
 /// a trait ; a name two bounds declare comes twice.

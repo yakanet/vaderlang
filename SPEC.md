@@ -2074,11 +2074,11 @@ A type that is an `Iterator` and also converts into one is walked through its ow
 
 #### Bounded-generic impls
 
-An impl declares its own type parameters after `implements`, bounded as on a function (`<T: A & B>`), in scope across the whole impl, for-type and trait arguments included. Without a list (`Foo<T> implements Trait<T>`), `T` is borrowed from the struct head; with one, the impl's `T` is its own, its bounds holding in this impl only.
+A generic impl declares its type parameters after `implements`, bounded as on a function (`<T: A & B>`), in scope across the whole impl, for-type and trait arguments included. Its bounds hold in this impl only. A for-type argument the list does not declare is a name like any other: without a list, `Countdown<T> implements Iterator<T>` is an error unless a type named `T` is in scope.
 
 ```vader
-// Borrowing T from the struct head: no list after `implements`.
-Countdown<T> implements Iterator<T> {
+// An unbounded parameter: the list still declares it.
+Countdown<T> implements<T> Iterator<T> {
     next :: fn(self) -> T | Stop { /* ... */ }
 }
 
@@ -2101,7 +2101,7 @@ A bounded impl holds only for the arguments its bounds admit. With `Box<T> imple
 - A member of a bounded impl is reached only through an instance its bounds admit, in every form: with `Wrapper<T> implements<T: Bump> Poke`, `w.poke()` on a `Wrapper<Plain>` is an error, as are `for`, `w[i]`, `w[i] = v` and an operator through such an impl.
 - An `is Trait` test still matches by the type's base, whatever the bounds.
 
-A struct's bounds hold at its literal. With `Wrapper :: struct<T: Bump>`, `Wrapper<X> { ... }` is an error when `X` does not meet the bound; a type written elsewhere (`w: Wrapper<Plain>`) is not checked. An impl borrowing the struct's parameters (`Wrapper<T> implements Poke`) holds only for what the struct admits.
+A struct's bounds hold at its literal. With `Wrapper :: struct<T: Bump>`, `Wrapper<X> { ... }` is an error when `X` does not meet the bound; a type written elsewhere (`w: Wrapper<Plain>`) is not checked. An impl over the struct (`Wrapper<T> implements<T> Poke`) holds only for what the struct admits: its `T` takes the struct's bound.
 
 A generic function states the bounds it relies on: `fn<K>(m: Map<K, V>)` indexing `m` is an error without `K: Hash & Equals`. A generic struct literal without type arguments (`Box { .value = p }`) is typed `Box`, and its bounds are not checked.
 
@@ -2169,7 +2169,7 @@ Point implements Hash {
 }
 
 // Classic form: required for traits with two or more methods.
-Countdown<T> implements Iterator<T> {
+Countdown<T> implements<T> Iterator<T> {
     next :: fn(self) -> T | Stop { ... }
 }
 ```

@@ -1,0 +1,19 @@
+// An impl declares its type parameters in its `implements<...>` list: a name of
+// the for-type that the list does not declare is resolved like any other, and
+// `T` names nothing here. R2006 at each `T`; the members typed from it cascade.
+
+module "snippet"
+
+Source :: trait<V> {
+    pull :: fn(self) -> V
+}
+
+Box :: struct<T> {
+    v: T
+}
+
+Box<T> implements Source<T> {
+    pull :: fn(self) -> T = self.v
+}
+
+main :: fn() -> i32 = 0

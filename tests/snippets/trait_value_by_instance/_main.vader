@@ -40,7 +40,7 @@ Wrapper :: struct<T> {
     inner: T
 }
 
-Wrapper<T> implements Stage<T, i64> {
+Wrapper<T> implements<T> Stage<T, i64> {
     name :: fn(self) -> string = "wrapper"
     run :: fn(self, input: T) -> i64 = 7
 }

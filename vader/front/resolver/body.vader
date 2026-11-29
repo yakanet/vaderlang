@@ -544,11 +544,6 @@ walk_impl_decl :: fn(self: ResolveState, d: AST.ImplDecl) -> void {
     for tp in d.type_params {
         self.declare_type_param(tp)
     }
-    // Auto-bind type params from `for_type` when the impl head
-    // omits the explicit `[T]` block (e.g. `Stack<T> implements
-    // Trait<T>` without `implements<T> Trait<T>`). The args of a
-    // generic for_type that look like fresh idents become TypeParams.
-    self.auto_bind_for_type_params(d.for_type)
     self.walk_expr(d.for_type)
     for ta in AST.impl_trait_args(d) { self.walk_expr(ta) }
     // The symbol the trait's name binds to (a local trait, an import, or the
@@ -576,16 +571,6 @@ walk_impl_decl :: fn(self: ResolveState, d: AST.ImplDecl) -> void {
         self.walk_fn_decl(m)
     }
     self.scope.pop()
-}
-
-auto_bind_for_type_params :: fn(self: ResolveState, t: AST.TypeExpr) -> void {
-    if !(t is AST.GenericInstExpr) { return }
-    for arg in t.type_args.filter_is<AST.IdentExpr>() {
-        if self.scope.lookup(arg.name) is null {
-            sym :: self.mint_local(.TypeParam, arg.name, arg.span)
-            self.scope.bind(arg.name, sym)
-        }
-    }
 }
 
 walk_decorators :: fn(self: ResolveState, decs: AST.Decorator[]) -> void {

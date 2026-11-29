@@ -155,7 +155,12 @@
       },
       {
         "kind": "ImplDecl",
-        "typeParams": [],
+        "typeParams": [
+          {
+            "name": "T",
+            "bound": null
+          }
+        ],
         "forType": {
           "kind": "GenericInstExpr",
           "callee": {

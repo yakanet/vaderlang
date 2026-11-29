@@ -11,7 +11,7 @@ Cell :: struct<T> {
     value: T
 }
 
-Cell<T> implements Source<T> {
+Cell<T> implements<T> Source<T> {
     get :: fn(self) -> T = self.value
 }
 

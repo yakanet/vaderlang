@@ -588,7 +588,7 @@ STRUCT_BOUND_SOURCE :: r"""
         size :: fn(self) -> i64
     }
 
-    Shelf<T> implements Size {
+    Shelf<T> implements<T> Size {
         size :: fn(self) -> i64 {
             self.item.
             return 0

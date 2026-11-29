@@ -29,8 +29,8 @@ export ImplEntry :: struct {
     /// use the owning module so cross-module calls resolve to the same
     /// mangle the impl's lowered/surfaced decl is registered under.
     module: string = ""
-    /// True when the impl references >=1 type parameter (`Range<T>
-    /// implements<T> ...`, `Range<T> implements ...`). Mirrors
+    /// True when the impl declares a type parameter (`Range<T>
+    /// implements<T> ...`). Mirrors
     /// `is_empty_substitution(build_impl_mixed_subst(...))` in the lowerer
     /// (`lower/mono_struct.vader`) :
     /// generic impls erase their instance args to `Any` when mangling
@@ -260,7 +260,7 @@ collect_impl :: fn(
         .decl            = impl_,
         .trait_symbol    = trait_sym,
         .module          = resolved.display_path,
-        .is_generic      = impl_is_generic(impl_, resolved),
+        .is_generic      = impl_.type_params.len() > 0,
         .trait_key       = trait_key,
         .for_type        = for_type,
         .target          = target,
@@ -297,44 +297,10 @@ record_specialized_args :: fn(self: ImplRegistry, receiver: Type) -> void {
     }
 }
 
-/// True when the impl references >=1 type parameter. Mirrors the
-/// discriminator the lowerer's `build_impl_mixed_subst` computes : the
-/// `implements<T>` form (`impl_.type_params` non-empty) and the legacy
-/// `Foo<T> implements ...` form (a `for_type` arg that binds to a `TypeParam`)
-/// both count. Concrete instantiations (`Wrapper<i32> implements ...`) bind
-/// their for-type args to other declarations and return false.
-impl_is_generic :: fn(impl_: ImplDecl, resolved: ResolvedModule) -> bool {
-    if impl_.type_params.len() > 0 {
-        return true
-    }
-    gi :: impl_.for_type
-    if gi is GenericInstExpr {
-        for ta in gi.type_args {
-            bound :: resolved.idents[ta.span.hash()] else continue
-            if bound.kind == .TypeParam {
-                return true
-            }
-        }
-    }
-    return false
-}
-
-/// The parameters an impl declares : its `implements<...>`, and the fresh names its
-/// `for_type`'s arguments bind when it writes none (`Stack<T> implements Trait<T>`).
-/// An impl member's signature quantifies over them.
-export impl_type_params_of :: fn(impl_: ImplDecl, resolved: ResolvedModule) -> TypeParamType[] {
-    out :: quantifier_of(impl_.type_params, resolved)
-    gi :: impl_.for_type
-    if gi is GenericInstExpr {
-        for ta in gi.type_args {
-            bound :: resolved.idents[ta.span.hash()] else continue
-            if bound.kind == .TypeParam && !out.any_match((tp) -> tp.symbol.id == bound.id) {
-                out.push(TypeParamType { .symbol = bound })
-            }
-        }
-    }
-    return out
-}
+/// The parameters an impl declares in its `implements<...>`. An impl member's
+/// signature quantifies over them.
+export impl_type_params_of :: fn(impl_: ImplDecl, resolved: ResolvedModule) -> TypeParamType[] =
+    quantifier_of(impl_.type_params, resolved)
 
 // ---- query API ------------------------------------------------------------
 

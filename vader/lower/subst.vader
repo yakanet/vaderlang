@@ -161,7 +161,7 @@ impl_param_bindings :: fn(entry: ImplEntry, args: Type[]) -> Map<i32, Type> {
 /// Variant of `build_impl_subst` keeping the type args `kept_argument` keeps and
 /// erasing every other one to `Any` (see `keep_concrete_or_erase`). Every type
 /// parameter of a generic impl is mapped, so the substitution is empty exactly
-/// when the impl is concrete (`impl_is_generic`).
+/// when the impl is concrete (`ImplEntry.is_generic` false).
 build_impl_mixed_subst :: fn(
     impls: ImplRegistry, entry: ImplEntry, impl_typed: TypedProgram, args: Type[],
 ) -> Substitution {

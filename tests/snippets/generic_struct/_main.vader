@@ -14,7 +14,7 @@ export Stackable :: trait<T> {
     is_empty :: fn(self) -> bool
 }
 
-Stack<T> implements Stackable<T> {
+Stack<T> implements<T> Stackable<T> {
     push :: fn(self, value: T) -> void {
         self.data.push(value)
         self.size = self.size + 1

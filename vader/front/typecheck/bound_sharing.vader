@@ -66,9 +66,9 @@ record_struct_bounds :: fn(
     }
 }
 
-// An impl that borrows its struct's type parameters (`Wrapper<T> implements Poke`)
-// holds only for the instances the struct admits, so its `T` takes the struct's bound
-// at that position on top of its own : a literal or a member it reaches through `T`
+// An impl over a generic struct (`Wrapper<T> implements<T> Poke`) holds only for
+// the instances the struct admits, so its `T` takes the struct's bound at that
+// position on top of its own : a literal or a member it reaches through `T`
 // is then judged as the struct's own would be.
 inherit_struct_bounds :: fn(
     decls: AST.Decl[],

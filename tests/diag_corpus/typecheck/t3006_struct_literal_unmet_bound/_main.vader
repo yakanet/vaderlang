@@ -42,7 +42,7 @@ Wrapper :: struct<T: Bump> {
     inner: T
 }
 
-Wrapper<T> implements Remake {
+Wrapper<T> implements<T> Remake {
     remake :: fn(self) -> Self = Wrapper<T> { .inner = self.inner }
 }
 

@@ -1,0 +1,4 @@
+[15:26] error[R2006] unresolved identifier: `T`
+[15:5] error[R2006] unresolved identifier: `T`
+[16:25] error[R2006] unresolved identifier: `T`
+[16:5] error[T3034] recursive expression-bodied function requires an explicit `-> Type` annotation: `pull`

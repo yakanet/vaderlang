@@ -193,7 +193,7 @@ export index_route :: fn(target: Type, trait_key: string, typed: TypedProgram) -
 }
 
 /// The type args of the trait `trait_key` among the bounds of `tp` : its own bound,
-/// or one its struct puts on it when `tp` is an impl's (`Shelf<T> implements Size`,
+/// or one its struct puts on it when `tp` is an impl's (`Shelf<T> implements<T> Size`,
 /// `type_param_bound_traits`).
 ///
 /// @param tp         the type parameter.

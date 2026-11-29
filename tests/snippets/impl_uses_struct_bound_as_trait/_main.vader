@@ -1,8 +1,8 @@
 // An impl over a generic struct holds `T` to the bound the struct puts on it, for
-// every use of the trait and not only a member call: `Shelf<T> implements Size`
-// interpolates `self.item` (`Display`), widens it into a `Named` slot and passes it
-// to a `Named` parameter, and `Grid<C> implements First` indexes `self.row`
-// (`Index`).
+// every use of the trait and not only a member call: `Shelf<T> implements<T>
+// Size` interpolates `self.item` (`Display`), widens it into a `Named` slot and
+// passes it to a `Named` parameter, and `Grid<C> implements<C> First` indexes
+// `self.row` (`Index`).
 // Expected: prints "book dune dune dune" then "7", exits 0.
 
 module "snippet"
@@ -33,7 +33,7 @@ Size :: trait {
 
 label :: fn(n: Named) -> string = n.name()
 
-Shelf<T> implements Size {
+Shelf<T> implements<T> Size {
     show :: fn(self) -> string {
         widened: Named: self.item
         return "${self.item} ${label(self.item)} ${widened.name()}"
@@ -54,7 +54,7 @@ First :: trait {
     first :: fn(self) -> i64
 }
 
-Grid<C> implements First {
+Grid<C> implements<C> First {
     first :: fn(self) -> i64 = self.row[0]
 }
 
