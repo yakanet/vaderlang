@@ -67,7 +67,7 @@ decorators_in_scope :: fn(cached: ProjectCache, idx: DocIndex, alias: string | n
         return exported.filter((sym: Symbol) -> sym.is_decorator && sym.visibility == .Public).collect()
     }
     out: Symbol[]: cached.result.typed.compiler_decorator_symbols.values().collect()
-    out.push_all(symbols_in_scope(cached, idx, (sym) -> sym.is_decorator))
+    out.push_all(cached.symbols_in_scope(idx, (sym) -> sym.is_decorator))
     return out
 }
 
