@@ -113,6 +113,7 @@ translate :: fn(
                 .type_index = ctx.types.intern(signature),
                 .locals = locals,
                 .body = body,
+                .name = f.name,
             },
         )
     }
@@ -268,6 +269,7 @@ run_function :: fn(
         .type_index = ctx.types.intern(run_type),
         .locals = [],
         .body = body,
+        .name = RUN_EXPORT,
     }
 }
 

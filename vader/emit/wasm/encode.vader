@@ -55,11 +55,16 @@ export encode_module :: fn(m: WasmModule) -> u8[] {
     if m.data.len() > 0 {
         out.push_section(.Data, data_section(m.data))
     }
+    names :: name_section(m)
+    if names.len() > 0 {
+        out.push_section(.Custom, names)
+    }
     return out
 }
 
 // The sections of a module, numbered as the binary format numbers them.
 SectionId :: enum(u8) {
+    Custom    = 0,
     Type      = 1,
     Import    = 2,
     Function  = 3,
@@ -623,6 +628,44 @@ value_type_byte :: fn(t: WasmValType) -> u8 = match t {
     .EqRef -> 0x6D
 }
 
+// The name of the custom section `name_section` writes, and the id of its
+// subsection of function names.
+NAME_SECTION :: "name"
+FUNCTION_NAMES: u8: 1
+
+// The `name` custom section, whose function names a backtrace shows: each
+// import's as `module#name`, then each defined function that has one. Empty
+// when no function is named.
+name_section :: fn(m: WasmModule) -> u8[] {
+    entries: u8[]: []
+    count: i64 = 0
+    for i in 0..<m.imports.len() {
+        entries.push_count(i)
+        entries.push_name("${m.imports[i].module}#${m.imports[i].name}")
+        count += 1
+    }
+    for k in 0..<m.functions.len() {
+        name :: m.functions[k].name
+        if name == "" {
+            continue
+        }
+        entries.push_count(m.imports.len() + k)
+        entries.push_name(name)
+        count += 1
+    }
+    if count == 0 {
+        return []
+    }
+    function_names: u8[]: []
+    function_names.push_count(count)
+    function_names.push_all(entries)
+    out: u8[]: []
+    out.push_name(NAME_SECTION)
+    out.push(FUNCTION_NAMES)
+    out.push_sized(function_names)
+    return out
+}
+
 // A name is a vector of UTF-8 bytes.
 push_name :: fn(out: u8[], name: string) -> void {
     out.push_count(name.byte_len())
@@ -899,7 +942,33 @@ test_encode_module_imports_its_memory_first :: fn() -> void {
     expected.push_all([0x01, 0x61, 0x06, 0x6D, 0x65, 0x6D, 0x6F, 0x72, 0x79, 0x02, 0x00, 0x01])
     expected.push_all([0x01, 0x61, 0x01, 0x66, 0x00, 0x00])
     bytes :: encode_module(m)
-    assert_bytes(bytes[8 + 6..<bytes.len()], expected)
+    assert_bytes(bytes[8 + 6..<8 + 6 + expected.len()], expected)
+}
+
+@test
+test_a_named_function_is_numbered_past_the_imports :: fn() -> void {
+    m :: WasmModule {
+        .types = [WasmFuncType { .params = [], .results = [] }],
+        .imports = [WasmImport { .module = "a", .name = "f", .type_index = 0 }],
+        .functions = [
+            WasmFunction {
+                .type_index = 0,
+                .locals = [],
+                .body = [],
+            },
+            WasmFunction {
+                .type_index = 0,
+                .locals = [],
+                .body = [],
+                .name = "g",
+            },
+        ],
+        .exports = [],
+    }
+    expected: u8[]: [0x00, 0x10, 0x04, 'n', 'a', 'm', 'e', 0x01, 0x09, 0x02]
+    expected.push_all([0x00, 0x03, 'a', '#', 'f', 0x02, 0x01, 'g'])
+    bytes :: encode_module(m)
+    assert_bytes(bytes[bytes.len() - expected.len()..<bytes.len()], expected)
 }
 
 @test

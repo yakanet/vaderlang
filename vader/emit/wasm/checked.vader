@@ -49,6 +49,7 @@ define_helper :: fn(
         .type_index = ctx.types.intern(signature),
         .locals = locals,
         .body = body,
+        .name = key,
     }
     index :: ctx.first_helper + i32(ctx.helper_functions.len())
     ctx.helper_functions.push(helper)

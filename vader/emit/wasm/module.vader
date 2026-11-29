@@ -51,6 +51,8 @@ export WasmFunction :: struct {
     /// The instructions, without the `end` that closes the body: the encoder
     /// writes it.
     body: WasmInstr[]
+    /// The name a backtrace shows (`name_section`), `""` for none.
+    name: string = ""
 }
 
 /// A function the module imports. The imported functions come first in the
