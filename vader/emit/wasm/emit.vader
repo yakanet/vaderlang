@@ -446,6 +446,7 @@ body_of :: fn(ctx: ModuleCtx, scratch: Scratch, f: Bc.BcFunction) -> WasmInstr[]
     out: WasmInstr[]: []
     for pc in 0..<f.body.len() {
         op :: f.body[pc]
+        unboxed :: out.push_unboxed_operands(ctx, scratch, stack, f, op) else return unboxed
         match op {
             is Bc.Block | Bc.Loop | Bc.If -> {
                 anchors.push(if op is Bc.Loop { pc } else { ends[pc] })
@@ -509,6 +510,103 @@ push_consumed_as :: fn(
     if top == .EqRef && held != .EqRef {
         return out.push_adapted(ctx, .EqRef, class, held, function)
     }
+}
+
+// The operands `op` reads as scalars, out of their box where the stack holds one
+// as a reference: the field of a union narrowed by a test, which the bytecode
+// reads with no cast. Most ops find no reference within the two values they may
+// read, and pass before the op is classed.
+push_unboxed_operands :: fn(
+    out: WasmInstr[],
+    ctx: ModuleCtx,
+    scratch: Scratch,
+    stack: OperandStack,
+    f: Bc.BcFunction,
+    op: Bc.Op,
+) -> void | WasmUnsupported {
+    if !stack.live || !(stack.reference_at(0) || stack.reference_at(1)) {
+        return
+    }
+    held :: scalar_operand_type(op) else return
+    effect :: Bc.stack_effect(ctx.module, f, op) else return malformed(f, "an op names nothing")
+    deepest: i64 = -1
+    for depth in 0..<effect.pops {
+        if stack.reference_at(depth) {
+            deepest = depth
+        }
+    }
+    if deepest < 0 {
+        return
+    }
+    payload :: ctx.gc.of_payload[held] else panic("wasm: no box holds a `${held}`")
+    opened: WasmInstr[]: [
+        RefCast { .type_index = payload },
+        StructGet { .type_index = payload, .field_index = 0 },
+    ]
+    out.push_fixed_below(
+        scratch,
+        stack,
+        deepest,
+        (depth) -> instructions_if(stack.reference_at(depth), opened),
+    )
+}
+
+// Whether the value `depth` below the top is held as a reference.
+reference_at :: fn(stack: OperandStack, depth: i64) -> bool {
+    height :: stack.types.len()
+    return depth < height && stack.types[height - 1 - depth] == .EqRef
+}
+
+// `instructions` when `needed`, none otherwise.
+instructions_if :: fn(needed: bool, instructions: WasmInstr[]) -> WasmInstr[] = if needed {
+    instructions
+} else {
+    []
+}
+
+// Bring the value `deepest` below the top, and each above it, to the form `fix`
+// gives at its depth. The values above wait in scratch locals meanwhile: each in
+// the local of its type past those of the values above it.
+push_fixed_below :: fn(
+    out: WasmInstr[],
+    scratch: Scratch,
+    stack: OperandStack,
+    deepest: i64,
+    fix: fn(i64) -> WasmInstr[],
+) -> void {
+    height :: stack.types.len()
+    at :: (depth: i64) -> stack.types[height - 1 - depth]
+    kept: i32[]: []
+    for depth in 0..<deepest {
+        above :: (0..<depth).filter((d) -> at(d) == at(depth)).count()
+        kept.push(scratch.spill_local(at(depth), above))
+        out.push(LocalSet { .index = kept[depth] })
+    }
+    out.push_all(fix(deepest))
+    for back in 0..<deepest {
+        depth :: deepest - 1 - back
+        out.push(LocalGet { .index = kept[depth] })
+        out.push_all(fix(depth))
+    }
+}
+
+// How the operands of `op` are held when it reads them as scalars, null for an
+// op that reads none.
+//
+// @partial: every other op reads references, or casts what it reads itself.
+scalar_operand_type :: fn(op: Bc.Op) -> WasmValType | null = @partial match op {
+    is Bc.I32Add | Bc.I32Sub | Bc.I32Mul | Bc.I32Div | Bc.I32Mod | Bc.U32Div | Bc.U32Mod
+        | Bc.I32Eq | Bc.I32Ne | Bc.I32Lt | Bc.I32Le | Bc.I32Gt | Bc.I32Ge | Bc.U32Lt
+        | Bc.U32Le | Bc.U32Gt | Bc.U32Ge | Bc.I32BitAnd | Bc.I32BitOr | Bc.I32BitXor
+        | Bc.I32Shl | Bc.I32Shr | Bc.I32ShrU | Bc.I32Neg | Bc.I32BitNot | Bc.BoolEq
+        | Bc.BoolNe | Bc.BoolNot | Bc.StringEq | Bc.StringNe | Bc.If | Bc.BranchIf -> .I32
+    is Bc.I64Add | Bc.I64Sub | Bc.I64Mul | Bc.I64Div | Bc.I64Mod | Bc.U64Div | Bc.U64Mod
+        | Bc.I64Eq | Bc.I64Ne | Bc.I64Lt | Bc.I64Le | Bc.I64Gt | Bc.I64Ge | Bc.U64Lt
+        | Bc.U64Le | Bc.U64Gt | Bc.U64Ge | Bc.I64BitAnd | Bc.I64BitOr | Bc.I64BitXor
+        | Bc.I64Shl | Bc.I64Shr | Bc.I64ShrU | Bc.I64Neg | Bc.I64BitNot -> .I64
+    is Bc.F64Add | Bc.F64Sub | Bc.F64Mul | Bc.F64Div | Bc.F64Neg | Bc.F64Eq | Bc.F64Ne
+        | Bc.F64Lt | Bc.F64Le | Bc.F64Gt | Bc.F64Ge -> .F64
+    _ -> null
 }
 
 local_store :: fn(op: Bc.LocalSet | Bc.LocalTee) -> WasmInstr = if op is Bc.LocalSet {
@@ -1240,6 +1338,36 @@ test_an_any_stored_to_a_scalar_local_is_unboxed :: fn() -> void {
     store :: wasm.functions[0].body
     assert(store[1] is RefCast && store[2] is StructGet, "the box is read before the store")
     assert(store[3] is LocalSet, "then the local takes the `i32`")
+}
+
+// An `i32.eq` on the `any` a generic call returns, under a constant, opens the box
+// through the supertype of the boxes held as `i32`, whatever the class it was
+// made for: the constant waits in a local meanwhile.
+@test
+test_a_scalar_op_opens_a_boxed_operand_under_another :: fn() -> void {
+    body: Bc.Op[]: [
+        Bc.Call { .function_index = 1 },
+        Bc.I32Const { .value = 1 },
+        Bc.I32Eq {},
+        Bc.Return {},
+    ]
+    program :: straight(body)
+    anything :: Bc.BcFunction {
+        ...program.functions[0],
+        .name = "anything",
+        .is_main = false,
+        .signature = Bc.BcSignature { ...program.functions[0].signature, .results = [.Any] },
+        .body = [Bc.NullConst {}, Bc.Return {}],
+        .jump_table = [-1, -1],
+    }
+    program.functions.push(anything)
+    wasm :: wasm_module_of(program, "") else panic(wasm.reason)
+    payload :: gc_types_of(program).of_payload[.I32] else -1
+    compared :: wasm.functions[0].body
+    assert(compared[2] is LocalSet, "the constant waits in a local")
+    opened :: compared[3]
+    assert(opened is RefCast && opened.type_index == payload, "the box is cast to the supertype")
+    assert(compared[4] is StructGet && compared[5] is LocalGet, "then read, then the constant back")
 }
 
 // Two values of one type are one reference, made once.

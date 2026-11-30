@@ -365,15 +365,7 @@ record_handle_nodes :: fn(nodes: Map<i32, HeldNode>, n: HeldNode) -> void {
     }
 }
 
-is_byte_stream :: fn(t: WitType) -> bool {
-    if t !is WitStream {
-        return false
-    }
-    // Bound before the test: the WASM backend reads a field narrowed to an enum
-    // without unboxing it.
-    element :: t.element
-    return element is WitScalar && element == .U8
-}
+is_byte_stream :: fn(t: WitType) -> bool = t is WitStream && t.element is WitScalar && t.element == .U8
 
 // Whether `t` is the `future<result<_, error-code>>` of `wasi:filesystem/types`,
 // how a read or a write of a file ends.

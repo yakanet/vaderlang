@@ -10,6 +10,7 @@ module "vader/emit/wasm"
 
 /// A WASM value type. `EqRef` is `(ref null eq)`, what every Vader reference
 /// is held as: a struct, an array, a box, or null.
+@displayable
 export WasmValType :: enum { I32, I64, F32, F64, EqRef }
 
 /// A composite type of Wasm GC, in the recursion group.

@@ -335,22 +335,13 @@ push_widened :: fn(
     if deepest < 0 {
         return
     }
-    // The value at `depth` waits in the local of its type past those of the
-    // values above it.
-    kept: i32[]: []
-    for depth in 0..<deepest {
-        above :: (0..<depth).filter((d) -> at(d) == at(depth)).count()
-        kept.push(scratch.spill_local(at(depth), above))
-        out.push(LocalSet { .index = kept[depth] })
-    }
-    out.push(Plain { .op = .I64ExtendI32S })
-    for back in 0..<deepest {
-        depth :: deepest - 1 - back
-        out.push(LocalGet { .index = kept[depth] })
-        if depth in depths && at(depth) == .I32 {
-            out.push(Plain { .op = .I64ExtendI32S })
-        }
-    }
+    widen: WasmInstr[]: [Plain { .op = .I64ExtendI32S }]
+    out.push_fixed_below(
+        scratch,
+        stack,
+        deepest,
+        (depth) -> instructions_if(depth in depths && at(depth) == .I32, widen),
+    )
 }
 
 // The header of a new array of `length` elements, of the type `type_id`, its
