@@ -1,0 +1,378 @@
+// std/math/portable: the float functions of `std/math` computed in Vader, for a
+// target with no C math library.
+//
+// A WASI component links no libm: the `@target(.Wasi)` bodies of `math.vader`
+// call these, and so does a `@comptime` evaluation in the compiler built for
+// WASI, which runs those bodies. A sum written to round
+// (`x + TWO_TO_52 - TWO_TO_52`) must stay as written: the reordering of a float
+// sum changes its result.
+
+module "std/math"
+
+// ---- the bits of a double --------------------------------------------------
+
+SIGN_BIT: u64: 0x8000_0000_0000_0000
+EXPONENT_MASK: u64: 0x7FF
+MANTISSA_MASK: u64: 0x000F_FFFF_FFFF_FFFF
+ALL_BITS: u64: 0xFFFF_FFFF_FFFF_FFFF
+EXPONENT_BIAS: u64: 0x3FF
+LOW_32_BITS: u64: 0xFFFF_FFFF
+
+// From 2^52 on, the doubles are 1 apart: adding it then taking it away rounds
+// to an integer.
+TWO_TO_52: f64: ((EXPONENT_BIAS + 52) << 52).from_bits()
+TWO_TO_700: f64: ((EXPONENT_BIAS + 700) << 52).from_bits()
+TWO_TO_MINUS_700: f64: ((EXPONENT_BIAS - 700) << 52).from_bits()
+
+// The biased exponent of `bits`.
+exponent_of :: fn(bits: u64) -> u64 = (bits >> 52) & EXPONENT_MASK
+
+is_negative_bits :: fn(bits: u64) -> bool = bits >> 63 != 0
+
+// The NaN an invalid operation gives.
+invalid :: fn(x: f64) -> f64 = (x - x) / (x - x)
+
+// ---- rounding --------------------------------------------------------------
+
+portable_floor :: fn(x: f64) -> f64 {
+    bits :: x.to_bits()
+    exponent :: exponent_of(bits)
+    if exponent >= EXPONENT_BIAS + 52 || x == 0.0 {
+        return x
+    }
+    negative :: is_negative_bits(bits)
+    if exponent < EXPONENT_BIAS {
+        return if negative { -1.0 } else { 0.0 }
+    }
+    nearest :: nearest_integer(x, negative)
+    if nearest > x {
+        return nearest - 1.0
+    }
+    return nearest
+}
+
+portable_ceil :: fn(x: f64) -> f64 = -portable_floor(-x)
+
+// The integer nearest `x`, ties to even, for `|x| < 2^52`: `x` is moved by 2^52
+// away from zero, where the doubles are 1 apart.
+nearest_integer :: fn(x: f64, negative: bool) -> f64 {
+    if negative {
+        return x - TWO_TO_52 + TWO_TO_52
+    }
+    return x + TWO_TO_52 - TWO_TO_52
+}
+
+portable_trunc :: fn(x: f64) -> f64 {
+    bits :: x.to_bits()
+    shift: i64 = i64(exponent_of(bits)) - i64(EXPONENT_BIAS) + 12
+    if shift >= 52 + 12 {
+        return x
+    }
+    if shift < 12 {
+        shift = 1
+    }
+    fraction :: ALL_BITS >> u64(shift)
+    if bits & fraction == 0 {
+        return x
+    }
+    return (bits & ~fraction).from_bits()
+}
+
+// Ties away from zero.
+portable_round :: fn(x: f64) -> f64 {
+    bits :: x.to_bits()
+    exponent :: exponent_of(bits)
+    if exponent >= EXPONENT_BIAS + 52 {
+        return x
+    }
+    if exponent < EXPONENT_BIAS - 1 {
+        return 0.0 * x
+    }
+    negative :: is_negative_bits(bits)
+    magnitude :: if negative { -x } else { x }
+    nearest :: nearest_integer(magnitude, false)
+    rounded := nearest
+    if nearest - magnitude > 0.5 {
+        rounded = nearest - 1.0
+    } else if nearest - magnitude <= -0.5 {
+        rounded = nearest + 1.0
+    }
+    return if negative { -rounded } else { rounded }
+}
+
+// ---- square roots ----------------------------------------------------------
+
+// Correctly rounded, in integer arithmetic: a table gives 1/sqrt to 7 bits, two
+// iterations of Goldschmidt in 32 bits and one in 64 refine it, and the last bit
+// is decided by squaring the candidate.
+portable_sqrt :: fn(x: f64) -> f64 {
+    bits := x.to_bits()
+    top := bits >> 52
+    if top -% 1 >= 0x7FF - 1 {
+        // Below the smallest normal, an infinity or a NaN.
+        if bits *% 2 == 0 || bits == F64_INFINITY {
+            return x
+        }
+        if bits > F64_INFINITY {
+            return invalid(x)
+        }
+        // A subnormal, made normal.
+        bits = (x * TWO_TO_52).to_bits()
+        top = (bits >> 52) -% 52
+    }
+    // x = 4^e m, m in [1, 4) held in fixed point [2.62].
+    mantissa := (bits << 11) | SIGN_BIT
+    if top & 1 != 0 {
+        mantissa = mantissa >> 1
+    }
+    // Wraps for a subnormal, whose exponent went below 0.
+    top = (top +% EXPONENT_BIAS) >> 1
+    // `reciprocal` tends to 1/sqrt(m), `root` to sqrt(m), and `correction` to
+    // 1, by which both are scaled at each step.
+    reciprocal := u64(RECIPROCAL_SQRT_TABLE[i64((bits >> 46) & 127)]) << 16
+    root := multiply_high_32(mantissa >> 32, reciprocal)
+    correction := FIXED_THREE -% multiply_high_32(root, reciprocal)
+    reciprocal = multiply_high_32(reciprocal, correction) << 1
+    root = multiply_high_32(root, correction) << 1
+    correction = FIXED_THREE -% multiply_high_32(root, reciprocal)
+    reciprocal = multiply_high_32(reciprocal, correction) << 33
+    root = multiply_high_64(mantissa, reciprocal)
+    correction = (FIXED_THREE << 32) -% multiply_high_64(root, reciprocal)
+    root = (multiply_high_64(root, correction) -% 2) >> 9
+    // The nearest of root and root + 2^-52: compare (2^52 root + 0.5)^2 to
+    // 2^104 m.
+    below :: (mantissa << 42) -% root *% root
+    above :: root -% below
+    root = root +% (above >> 63)
+    return ((root & MANTISSA_MASK) | (top << 52)).from_bits()
+}
+
+// 3 in fixed point [2.30].
+FIXED_THREE: u64: 3 << 30
+
+// a b 2^-32, both taken on their low 32 bits.
+multiply_high_32 :: fn(a: u64, b: u64) -> u64 = ((a & LOW_32_BITS) * (b & LOW_32_BITS)) >> 32
+
+// a b 2^-64, less an error in [0, 3): `portable_sqrt` takes 2 off its root for
+// it, so this product is not to be made exact alone.
+multiply_high_64 :: fn(a: u64, b: u64) -> u64 {
+    a_high :: a >> 32
+    a_low :: a & LOW_32_BITS
+    b_high :: b >> 32
+    b_low :: b & LOW_32_BITS
+    return a_high * b_high +% ((a_high * b_low) >> 32) +% ((a_low * b_high) >> 32)
+}
+
+// 1/sqrt of [1, 4) in fixed point [0.16], by 7 bits of the operand: its
+// exponent's last bit and 6 bits of its mantissa. Entry `i` covers `[lo, hi)`,
+// of [2, 4) for the first 64 and of [1, 2) for the others, in steps of 1/64 of
+// the start, and holds round(2^17 / (sqrt(lo) + sqrt(hi))), the value of least
+// relative error over it. A table, not a `@comptime` value: computing it takes
+// `sqrt`, which reads it where no libm is.
+RECIPROCAL_SQRT_TABLE: u16[]: [
+    0xB451, 0xB2F0, 0xB196, 0xB044, 0xAEF9, 0xADB6, 0xAC79, 0xAB43,
+    0xAA14, 0xA8EB, 0xA7C8, 0xA6AA, 0xA592, 0xA480, 0xA373, 0xA26B,
+    0xA168, 0xA06A, 0x9F70, 0x9E7B, 0x9D8A, 0x9C9D, 0x9BB5, 0x9AD1,
+    0x99F0, 0x9913, 0x983A, 0x9765, 0x9693, 0x95C4, 0x94F8, 0x9430,
+    0x936B, 0x92A9, 0x91EA, 0x912E, 0x9075, 0x8FBE, 0x8F0A, 0x8E59,
+    0x8DAA, 0x8CFE, 0x8C54, 0x8BAC, 0x8B07, 0x8A64, 0x89C4, 0x8925,
+    0x8889, 0x87EE, 0x8756, 0x86C0, 0x862B, 0x8599, 0x8508, 0x8479,
+    0x83EC, 0x8361, 0x82D8, 0x8250, 0x81C9, 0x8145, 0x80C2, 0x8040,
+    0xFF02, 0xFD0E, 0xFB25, 0xF947, 0xF773, 0xF5AA, 0xF3EA, 0xF234,
+    0xF087, 0xEEE3, 0xED47, 0xEBB3, 0xEA27, 0xE8A3, 0xE727, 0xE5B2,
+    0xE443, 0xE2DC, 0xE17A, 0xE020, 0xDECB, 0xDD7D, 0xDC34, 0xDAF1,
+    0xD9B3, 0xD87B, 0xD748, 0xD61A, 0xD4F1, 0xD3CD, 0xD2AD, 0xD192,
+    0xD07B, 0xCF69, 0xCE5B, 0xCD51, 0xCC4A, 0xCB48, 0xCA4A, 0xC94F,
+    0xC858, 0xC764, 0xC674, 0xC587, 0xC49D, 0xC3B7, 0xC2D4, 0xC1F4,
+    0xC116, 0xC03C, 0xBF65, 0xBE90, 0xBDBE, 0xBCEF, 0xBC23, 0xBB59,
+    0xBA91, 0xB9CC, 0xB90A, 0xB84A, 0xB78C, 0xB6D0, 0xB617, 0xB560,
+]
+
+// ---- hypotenuses -----------------------------------------------------------
+
+// 2^27 + 1: multiplying by it splits a double into two halves of 26 bits.
+SPLIT: f64: 134217729.0
+
+portable_hypot :: fn(x: f64, y: f64) -> f64 {
+    // |x| >= |y|.
+    first := x.to_bits() & F64_MAGNITUDE
+    second := y.to_bits() & F64_MAGNITUDE
+    if first < second {
+        swapped :: first
+        first = second
+        second = swapped
+    }
+    first_exponent :: i64(exponent_of(first))
+    second_exponent :: i64(exponent_of(second))
+    larger := first.from_bits()
+    smaller := second.from_bits()
+    // hypot(inf, nan) is inf.
+    if second == F64_INFINITY {
+        return smaller
+    }
+    if first >= F64_INFINITY || second == 0 {
+        return larger
+    }
+    if first_exponent - second_exponent > 64 {
+        return larger + smaller
+    }
+    // Scaled so that no square overflows or underflows.
+    scale: f64 = 1.0
+    if first_exponent > i64(EXPONENT_BIAS) + 510 {
+        scale = TWO_TO_700
+        larger = larger * TWO_TO_MINUS_700
+        smaller = smaller * TWO_TO_MINUS_700
+    } else if second_exponent < i64(EXPONENT_BIAS) - 450 {
+        scale = TWO_TO_MINUS_700
+        larger = larger * TWO_TO_700
+        smaller = smaller * TWO_TO_700
+    }
+    sum :: square_error(smaller) + square_error(larger) + smaller * smaller + larger * larger
+    return scale * portable_sqrt(sum)
+}
+
+// x^2 - (x * x): what the rounded square leaves out.
+square_error :: fn(x: f64) -> f64 {
+    scaled :: x * SPLIT
+    high_half :: x - scaled + scaled
+    low_half :: x - high_half
+    square :: x * x
+    return high_half * high_half - square + 2.0 * high_half * low_half + low_half * low_half
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+// A double of every kind: zeros, subnormals, the bounds of the normals, the
+// infinities and a NaN, the halves an integer sits between, the exponents where
+// the integers end, then a sweep of bit patterns over the whole range.
+sample_doubles :: fn() -> f64[] {
+    bits: u64[]: [
+        0,
+        1,
+        MANTISSA_MASK,
+        0x0010_0000_0000_0000,
+        0x7FEF_FFFF_FFFF_FFFF,
+        F64_INFINITY,
+        0x7FF8_0000_0000_0000,
+    ]
+    mantissas: u64[]: [0, 1, 0x0008_0000_0000_0000, 0x0005_5555_5555_5555, MANTISSA_MASK]
+    for exponent in EXPONENT_BIAS - 32 ..= EXPONENT_BIAS + 64 {
+        for mantissa in mantissas {
+            bits.push((exponent << 52) | mantissa)
+        }
+    }
+    state: u64 = 0x9E37_79B9_7F4A_7C15
+    for _ in 0..<1000 {
+        state = state ^ (state << 13)
+        state = state ^ (state >> 7)
+        state = state ^ (state << 17)
+        bits.push(state)
+    }
+    out: f64[]: []
+    for b in bits {
+        out.push(b.from_bits())
+        out.push((b ^ SIGN_BIT).from_bits())
+    }
+    for k in -64..=64 {
+        out.push(f64(k) / 8.0)
+    }
+    return out
+}
+
+// Whether `a` and `b` are the same double, any NaN being the same as another.
+same_double :: fn(a: f64, b: f64) -> bool = a.to_bits() == b.to_bits() || (is_nan(a) && is_nan(b))
+
+// Whether `a` and `b`, of one sign, are at most one double apart: what a
+// function that is not correctly rounded may differ by from another.
+within_one_ulp :: fn(a: f64, b: f64) -> bool {
+    if same_double(a, b) {
+        return true
+    }
+    if is_negative_bits(a.to_bits()) != is_negative_bits(b.to_bits()) || is_nan(a) || is_nan(b) {
+        return false
+    }
+    low :: min(a.to_bits(), b.to_bits())
+    high :: max(a.to_bits(), b.to_bits())
+    return high - low <= 1
+}
+
+// The first of `samples` on which `computed` and `expected` differ, as text.
+first_difference :: fn(samples: f64[], computed: fn(f64) -> f64, expected: fn(f64) -> f64) -> string {
+    for x in samples {
+        if !same_double(computed(x), expected(x)) {
+            return "at ${x} (bits ${x.to_bits()}): ${computed(x)}, libm ${expected(x)}"
+        }
+    }
+    return ""
+}
+
+@test
+test_portable_floor_matches_libm :: fn() -> void {
+    assert_eq(first_difference(sample_doubles(), portable_floor, (x) -> floor(x)), "")
+}
+
+@test
+test_portable_ceil_matches_libm :: fn() -> void {
+    assert_eq(first_difference(sample_doubles(), portable_ceil, (x) -> ceil(x)), "")
+}
+
+@test
+test_portable_trunc_matches_libm :: fn() -> void {
+    assert_eq(first_difference(sample_doubles(), portable_trunc, (x) -> trunc(x)), "")
+}
+
+@test
+test_portable_round_matches_libm :: fn() -> void {
+    assert_eq(first_difference(sample_doubles(), portable_round, (x) -> round(x)), "")
+}
+
+@test
+test_portable_sqrt_matches_libm :: fn() -> void {
+    assert_eq(first_difference(sample_doubles(), portable_sqrt, (x) -> sqrt(x)), "")
+}
+
+@test
+test_portable_rounding_keeps_the_sign_and_the_ties :: fn() -> void {
+    assert_eq(portable_ceil(-0.5).to_bits(), SIGN_BIT)
+    assert_eq(portable_floor(-0.5), -1.0)
+    assert_eq(portable_round(0.49999999999999994), 0.0)
+    assert_eq(portable_round(-2.5), -3.0)
+    assert_eq(portable_trunc(-0.75).to_bits(), SIGN_BIT)
+}
+
+@test
+test_portable_sqrt_and_hypot_known_values :: fn() -> void {
+    assert_eq(portable_sqrt(2.0).to_bits(), 0x3FF6_A09E_667F_3BCD)
+    assert_eq(portable_hypot(3.0, 4.0), 5.0)
+    assert_eq(portable_hypot(-5.0, 12.0), 13.0)
+}
+
+@test
+test_reciprocal_sqrt_table_holds_the_value_of_least_error_over_each_interval :: fn() -> void {
+    for i in 0..<RECIPROCAL_SQRT_TABLE.len() {
+        start: f64: if i < 64 { 2.0 } else { 1.0 }
+        step :: f64(i % 64)
+        low :: start * (1.0 + step / 64.0)
+        high :: start * (1.0 + (step + 1.0) / 64.0)
+        expected :: round(131072.0 / (sqrt(low) + sqrt(high)))
+        entry :: RECIPROCAL_SQRT_TABLE[i]
+        assert(f64(entry) == expected, "entry ${i}: ${entry}, expected ${expected}")
+    }
+}
+
+// Pairs of every distance in exponent: each sample against one of its
+// neighbours, one of its own scale and one far away.
+@test
+test_portable_hypot_matches_libm :: fn() -> void {
+    samples :: sample_doubles()
+    for i in 0..<samples.len() {
+        x :: samples[i]
+        for y in [samples[(i + 1) % samples.len()], x * 0.75, samples[(i * 7 + 3) % samples.len()]] {
+            if !within_one_ulp(portable_hypot(x, y), hypot(x, y)) {
+                assert_eq("hypot(${x}, ${y}) = ${portable_hypot(x, y)}", "libm ${hypot(x, y)}")
+            }
+        }
+    }
+}

@@ -10,21 +10,36 @@ export E: f64: 2.718281828459045
 // ---- Float operations -----------------------------------------------------
 
 /// The C math library, declared by `<math.h>`. No library to open: every
-/// binary links libm, so the process has it.
+/// binary links libm, so the process has it. A WASM module has none: each
+/// function computes there in Vader (`portable.vader`).
 LIBM :: CLibrary { .name = "", .headers = ["<math.h>"] }
 
 /// Square root.
 /// @param x  non-negative finite input.
 /// @return   `sqrt(x)`. `NaN` when `x < 0`.
-@extern(LIBM, "sqrt")
+@target
 export sqrt :: fn(x: f64) -> f64
+
+@target(.Linux, .Darwin, .Windows)
+@extern(LIBM, "sqrt")
+sqrt :: fn(x: f64) -> f64
+
+@target(.Wasi, .Browser)
+sqrt :: fn(x: f64) -> f64 = portable_sqrt(x)
 
 /// Length of the hypotenuse, `sqrt(x * x + y * y)`, without the overflow or
 /// the underflow of the squares.
 /// @param x  one side.
 /// @param y  the other side.
-@extern(LIBM, "hypot")
+@target
 export hypot :: fn(x: f64, y: f64) -> f64
+
+@target(.Linux, .Darwin, .Windows)
+@extern(LIBM, "hypot")
+hypot :: fn(x: f64, y: f64) -> f64
+
+@target(.Wasi, .Browser)
+hypot :: fn(x: f64, y: f64) -> f64 = portable_hypot(x, y)
 
 /// Power: `x^n`. Both base and exponent are floats ; for integer exponents
 /// the caller is expected to cast.
@@ -35,17 +50,48 @@ export hypot :: fn(x: f64, y: f64) -> f64
 export pow :: fn(x: f64, n: f64) -> f64
 
 /// Largest integer `n` such that `n <= x`. `floor(-1.2)` -> `-2.0`.
-@extern(LIBM, "floor")
+@target
 export floor :: fn(x: f64) -> f64
+
+@target(.Linux, .Darwin, .Windows)
+@extern(LIBM, "floor")
+floor :: fn(x: f64) -> f64
+
+@target(.Wasi, .Browser)
+floor :: fn(x: f64) -> f64 = portable_floor(x)
+
 /// Smallest integer `n` such that `n >= x`. `ceil(-1.2)` -> `-1.0`.
-@extern(LIBM, "ceil")
+@target
 export ceil :: fn(x: f64) -> f64
+
+@target(.Linux, .Darwin, .Windows)
+@extern(LIBM, "ceil")
+ceil :: fn(x: f64) -> f64
+
+@target(.Wasi, .Browser)
+ceil :: fn(x: f64) -> f64 = portable_ceil(x)
+
 /// Round to the nearest integer, ties away from zero. `round(0.5)` -> `1.0`.
-@extern(LIBM, "round")
+@target
 export round :: fn(x: f64) -> f64
+
+@target(.Linux, .Darwin, .Windows)
+@extern(LIBM, "round")
+round :: fn(x: f64) -> f64
+
+@target(.Wasi, .Browser)
+round :: fn(x: f64) -> f64 = portable_round(x)
+
 /// The integer part of `x`, rounded toward zero: `trunc(-1.7)` is `-1.0`.
-@extern(LIBM, "trunc")
+@target
 export trunc :: fn(x: f64) -> f64
+
+@target(.Linux, .Darwin, .Windows)
+@extern(LIBM, "trunc")
+trunc :: fn(x: f64) -> f64
+
+@target(.Wasi, .Browser)
+trunc :: fn(x: f64) -> f64 = portable_trunc(x)
 
 // ---- Exponentials and logarithms ------------------------------------------
 

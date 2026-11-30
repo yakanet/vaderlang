@@ -23,6 +23,12 @@ std_env$system_unset_env <- lib/std/env/env.vader:166
 std_env$temp_dir <- lib/std/env/env.vader:328
 std_io$io_error_of <- lib/std/io/io.vader:145
 std_io$last_io_error <- lib/std/io/io.vader:121
+std_math$ceil <- (no body)
+std_math$floor <- (no body)
+std_math$hypot <- (no body)
+std_math$round <- (no body)
+std_math$sqrt <- (no body)
+std_math$trunc <- (no body)
 std_runtime_wait$wait_for <- lib/std/runtime/wait/wait.vader:42
 std_time$monotonic_ns <- lib/std/time/time.vader:85
 std_time$now_unix_ms <- lib/std/time/time.vader:53
