@@ -46,8 +46,15 @@ hypot :: fn(x: f64, y: f64) -> f64 = portable_hypot(x, y)
 /// @param x  base.
 /// @param n  exponent.
 /// @return   `x` raised to the `n`-th power.
-@extern(LIBM, "pow")
+@target
 export pow :: fn(x: f64, n: f64) -> f64
+
+@target(.Linux, .Darwin, .Windows)
+@extern(LIBM, "pow")
+pow :: fn(x: f64, n: f64) -> f64
+
+@target(.Wasi, .Browser)
+pow :: fn(x: f64, n: f64) -> f64 = portable_pow(x, n)
 
 /// Largest integer `n` such that `n <= x`. `floor(-1.2)` -> `-2.0`.
 @target
@@ -96,17 +103,48 @@ trunc :: fn(x: f64) -> f64 = portable_trunc(x)
 // ---- Exponentials and logarithms ------------------------------------------
 
 /// `e` raised to the power `x`.
-@extern(LIBM, "exp")
+@target
 export exp :: fn(x: f64) -> f64
+
+@target(.Linux, .Darwin, .Windows)
+@extern(LIBM, "exp")
+exp :: fn(x: f64) -> f64
+
+@target(.Wasi, .Browser)
+exp :: fn(x: f64) -> f64 = portable_exp(x)
+
 /// Natural logarithm of `x`: `NaN` when `x < 0`, `-inf` when `x` is zero.
-@extern(LIBM, "log")
+@target
 export log :: fn(x: f64) -> f64
+
+@target(.Linux, .Darwin, .Windows)
+@extern(LIBM, "log")
+log :: fn(x: f64) -> f64
+
+@target(.Wasi, .Browser)
+log :: fn(x: f64) -> f64 = portable_log(x)
+
 /// Base-2 logarithm of `x`: `NaN` when `x < 0`, `-inf` when `x` is zero.
-@extern(LIBM, "log2")
+@target
 export log2 :: fn(x: f64) -> f64
+
+@target(.Linux, .Darwin, .Windows)
+@extern(LIBM, "log2")
+log2 :: fn(x: f64) -> f64
+
+@target(.Wasi, .Browser)
+log2 :: fn(x: f64) -> f64 = portable_log2(x)
+
 /// Base-10 logarithm of `x`: `NaN` when `x < 0`, `-inf` when `x` is zero.
-@extern(LIBM, "log10")
+@target
 export log10 :: fn(x: f64) -> f64
+
+@target(.Linux, .Darwin, .Windows)
+@extern(LIBM, "log10")
+log10 :: fn(x: f64) -> f64
+
+@target(.Wasi, .Browser)
+log10 :: fn(x: f64) -> f64 = portable_log10(x)
 
 // ---- Trigonometry ---------------------------------------------------------
 

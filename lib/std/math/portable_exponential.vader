@@ -1,0 +1,543 @@
+// std/math/portable_exponential: `exp` and `pow` computed in Vader, for a target
+// with no C math library.
+//
+// `exp(x)` writes x as k ln2/128 + r, reads 2^(k/128) in a table and evaluates
+// exp(r) by a polynomial. `pow(x, y)` is exp(y log(x)), log(x) carried to about
+// 68 bits as a pair of doubles by a table of its own. The tables are those of
+// Arm's optimized-routines in musl (`LICENSE.md`).
+
+module "std/math"
+
+// ---- exponential -----------------------------------------------------------
+
+// 128/ln2, and -ln2/128 in two parts whose first holds few bits, so that
+// k ln2/128 is exact for every k the reduction meets.
+INVERSE_LN2_TIMES_128: f64: 184.6649652337873
+NEGATIVE_LN2_HIGH_OVER_128: f64: -0.005415212348111709
+NEGATIVE_LN2_LOW_OVER_128: f64: -1.2864023111638346e-14
+
+// 1.5 2^52: adding it rounds to an integer, which the low bits of the sum hold.
+ROUNDING_SHIFT: f64: 6755399441055744.0
+
+// exp(r) - 1 - r over r^2, by the coefficients of r^0 to r^3.
+EXP_C2: f64: 0.49999999999996786
+EXP_C3: f64: 0.16666666666665886
+EXP_C4: f64: 0.0416666808410674
+EXP_C5: f64: 0.008333335853059549
+
+portable_exp :: fn(x: f64) -> f64 {
+    bits :: x.to_bits()
+    if exponent_of(bits) == EXPONENT_MASK {
+        if bits == F64_INFINITY | SIGN_BIT {
+            return 0.0
+        }
+        return 1.0 + x
+    }
+    return scaled_exp(x, 0.0, false)
+}
+
+// exp(x + tail), negated when `negative`, for a finite `x` and |tail| < 2^-15 |x|.
+scaled_exp :: fn(x: f64, tail: f64, negative: bool) -> f64 {
+    x_bits :: x.to_bits()
+    top :: exponent_of(x_bits)
+    // Below 2^-54 the result is 1; from 2^9 on it is out of the normals, or
+    // near their ends, which `scaled_exp_out_of_range` handles.
+    if top -% 0x3C9 >= 0x8000_0000 {
+        near_one :: 1.0 + x
+        return if negative { -near_one } else { near_one }
+    }
+    if top >= 0x409 {
+        if is_negative_bits(x_bits) {
+            return if negative { NEGATIVE_ZERO } else { 0.0 }
+        }
+        return if negative { -INFINITY_VALUE } else { INFINITY_VALUE }
+    }
+    shifted :: INVERSE_LN2_TIMES_128 * x + ROUNDING_SHIFT
+    k_bits :: shifted.to_bits()
+    k :: shifted - ROUNDING_SHIFT
+    r :: x + k * NEGATIVE_LN2_HIGH_OVER_128 + k * NEGATIVE_LN2_LOW_OVER_128 + tail
+    index :: i64(2 * (k_bits & 127))
+    sign_bias: u64: if negative { SIGN_BIAS } else { 0 }
+    table_tail :: EXP_TABLE[index].from_bits()
+    scale_bits :: EXP_TABLE[index + 1] +% ((k_bits +% sign_bias) << 45)
+    r2 :: r * r
+    sum :: table_tail + r + r2 * (EXP_C2 + r * EXP_C3) + r2 * r2 * (EXP_C4 + r * EXP_C5)
+    if top == 0x408 {
+        return scaled_exp_out_of_range(sum, scale_bits, k_bits)
+    }
+    scale :: scale_bits.from_bits()
+    return scale + scale * sum
+}
+
+// Added to k in `scaled_exp`, it carries into the sign bit of the scale.
+SIGN_BIAS: u64: 0x800 << 7
+
+// scale (1 + sum) when it may overflow or fall below the normals: `k_bits`
+// holds k in its low 32 bits, and the exponent of `scale_bits` may have
+// wrapped into its sign.
+scaled_exp_out_of_range :: fn(sum: f64, scale_bits: u64, k_bits: u64) -> f64 {
+    if k_bits & 0x8000_0000 == 0 {
+        scale :: (scale_bits -% (1009 << 52)).from_bits()
+        return TWO_TO_1009 * (scale + scale * sum)
+    }
+    adjusted_bits :: scale_bits +% (1022 << 52)
+    scale :: adjusted_bits.from_bits()
+    result :: scale + scale * sum
+    if abs(result) >= 1.0 {
+        return TWO_TO_MINUS_1022 * result
+    }
+    // Rounded to its precision before the scaling makes it subnormal, so that
+    // it is not rounded twice.
+    one: f64: if result < 0.0 { -1.0 } else { 1.0 }
+    high :: one + result
+    low :: one - high + result + (scale - result + scale * sum)
+    rounded :: high + low - one
+    if rounded == 0.0 {
+        return TWO_TO_MINUS_1022 * (adjusted_bits & SIGN_BIT).from_bits()
+    }
+    return TWO_TO_MINUS_1022 * rounded
+}
+
+// 2^(k/128) ~ scale (1 + tail): entry 2k holds the bits of tail, entry 2k + 1
+// those of scale less k 2^45, which the caller adds back.
+EXP_TABLE: u64[]: [
+    0x0000_0000_0000_0000, 0x3FF0_0000_0000_0000, 0x3C9B_3B4F_1A88_BF6E, 0x3FEF_F63D_A9FB_3335,
+    0xBC71_6013_9CD8_DC5D, 0x3FEF_EC9A_3E77_8061, 0xBC90_5E7A_1087_66D1, 0x3FEF_E315_E86E_7F85,
+    0x3C8C_D252_3567_F613, 0x3FEF_D9B0_D315_8574, 0xBC8B_CE80_23F9_8EFA, 0x3FEF_D06B_29DD_F6DE,
+    0x3C60_F74E_61E6_C861, 0x3FEF_C745_1875_9BC8, 0x3C90_A3E4_5B33_D399, 0x3FEF_BE3E_CAC6_F383,
+    0x3C97_9AA6_5D83_7B6D, 0x3FEF_B558_6CF9_890F, 0x3C8E_B51A_92FD_EFFC, 0x3FEF_AC92_2B72_47F7,
+    0x3C3E_BE3D_702F_9CD1, 0x3FEF_A3EC_32D3_D1A2, 0xBC6A_0334_8990_6E0B, 0x3FEF_9B66_AFFE_D31B,
+    0xBC95_5652_2A2F_BD0E, 0x3FEF_9301_D012_5B51, 0xBC50_80EF_8C4E_EA55, 0x3FEF_8ABD_C06C_31CC,
+    0xBC91_C923_B9D5_F416, 0x3FEF_829A_AEA9_2DE0, 0x3C80_D3E3_E95C_55AF, 0x3FEF_7A98_C8A5_8E51,
+    0xBC80_1B15_EAA5_9348, 0x3FEF_72B8_3C7D_517B, 0xBC8F_1FF0_55DE_323D, 0x3FEF_6AF9_388C_8DEA,
+    0x3C8B_898C_3F13_53BF, 0x3FEF_635B_EB6F_CB75, 0xBC96_D99C_7611_EB26, 0x3FEF_5BE0_8404_5CD4,
+    0x3C9A_ECF7_3E3A_2F60, 0x3FEF_5487_3168_B9AA, 0xBC8F_E782_CB86_389D, 0x3FEF_4D50_22FC_D91D,
+    0x3C8A_6F41_44A6_C38D, 0x3FEF_463B_8862_8CD6, 0x3C80_7A05_B0E4_047D, 0x3FEF_3F49_917D_DC96,
+    0x3C96_8EFD_E3A8_A894, 0x3FEF_387A_6E75_6238, 0x3C87_5E18_F274_487D, 0x3FEF_31CE_4FB2_A63F,
+    0x3C80_472B_981F_E7F2, 0x3FEF_2B45_65E2_7CDD, 0xBC96_B87B_3F71_085E, 0x3FEF_24DF_E1F5_6381,
+    0x3C82_F7E1_6D09_AB31, 0x3FEF_1E9D_F51F_DEE1, 0xBC3D_219B_1A6F_BFFA, 0x3FEF_187F_D0DA_D990,
+    0x3C8B_3782_720C_0AB4, 0x3FEF_1285_A6E4_030B, 0x3C6E_1492_89CE_CB8F, 0x3FEF_0CAF_A93E_2F56,
+    0x3C83_4D75_4DB0_ABB6, 0x3FEF_06FE_0A31_B715, 0x3C86_4201_E2AC_744C, 0x3FEF_0170_FC4C_D831,
+    0x3C8F_DD39_5DD3_F84A, 0x3FEE_FC08_B264_16FF, 0xBC86_A380_3B8E_5B04, 0x3FEE_F6C5_5F92_9FF1,
+    0xBC92_4AED_CC4B_5068, 0x3FEE_F1A7_373A_A9CB, 0xBC99_07F8_1B51_2D8E, 0x3FEE_ECAE_6D05_D866,
+    0xBC71_D1E8_3E94_36D2, 0x3FEE_E7DB_34E5_9FF7, 0xBC99_1919_B3CE_1B15, 0x3FEE_E32D_C313_A8E5,
+    0x3C85_9F48_A72A_4C6D, 0x3FEE_DEA6_4C12_3422, 0xBC93_1260_7A28_698A, 0x3FEE_DA45_04AC_801C,
+    0xBC58_A78F_4817_895B, 0x3FEE_D60A_21F7_2E2A, 0xBC7C_2C9B_6749_9A1B, 0x3FEE_D1F5_D950_A897,
+    0x3C43_63ED_60C2_AC11, 0x3FEE_CE08_6061_892D, 0x3C96_6609_3B06_64EF, 0x3FEE_CA41_ED1D_0057,
+    0x3C6E_CCE1_DAA1_0379, 0x3FEE_C6A2_B5C1_3CD0, 0x3C93_FF8E_3F0F_1230, 0x3FEE_C32A_F0D7_D3DE,
+    0x3C76_90CE_BB7A_AFB0, 0x3FEE_BFDA_D536_2A27, 0x3C93_1DBD_EB54_E077, 0x3FEE_BCB2_99FD_DD0D,
+    0xBC8F_9434_0071_A38E, 0x3FEE_B9B2_769D_2CA7, 0xBC87_DECC_DC93_A349, 0x3FEE_B6DA_A2CF_6642,
+    0xBC78_DEC6_BD0F_385F, 0x3FEE_B42B_569D_4F82, 0xBC86_1246_EC7B_5CF6, 0x3FEE_B1A4_CA5D_920F,
+    0x3C93_3505_18FD_D78E, 0x3FEE_AF47_36B5_27DA, 0x3C7B_98B7_2F8A_9B05, 0x3FEE_AD12_D497_C7FD,
+    0x3C90_63E1_E21C_5409, 0x3FEE_AB07_DD48_5429, 0x3C34_C785_5019_C6EA, 0x3FEE_A926_8A59_46B7,
+    0x3C94_32E6_2B64_C035, 0x3FEE_A76F_15AD_2148, 0xBC8C_E44A_6199_769F, 0x3FEE_A5E1_B976_DC09,
+    0xBC8C_33C5_3BEF_4DA8, 0x3FEE_A47E_B03A_5585, 0xBC84_5378_892B_E9AE, 0x3FEE_A346_34CC_C320,
+    0xBC93_CEDD_7856_5858, 0x3FEE_A238_8255_2225, 0x3C57_10AA_807E_1964, 0x3FEE_A155_D44C_A973,
+    0xBC93_B3EF_BF5E_2228, 0x3FEE_A09E_667F_3BCD, 0xBC6A_12AD_8734_B982, 0x3FEE_A012_750B_DABF,
+    0xBC63_67EF_B86D_A9EE, 0x3FEE_9FB2_3C65_1A2F, 0xBC80_DC3D_54E0_8851, 0x3FEE_9F7D_F951_9484,
+    0xBC78_1F64_7E5A_3ECF, 0x3FEE_9F75_E8EC_5F74, 0xBC86_EE4A_C08B_7DB0, 0x3FEE_9F9A_48A5_8174,
+    0xBC86_1932_1E55_E68A, 0x3FEE_9FEB_5642_67C9, 0x3C90_9CCB_5E09_D4D3, 0x3FEE_A069_4FDE_5D3F,
+    0xBC7B_32DC_B94D_A51D, 0x3FEE_A114_73EB_0187, 0x3C94_ECFD_5467_C06B, 0x3FEE_A1ED_0130_C132,
+    0x3C65_EBE1_ABD6_6C55, 0x3FEE_A2F3_36CF_4E62, 0xBC88_A1C5_2FB3_CF42, 0x3FEE_A427_543E_1A12,
+    0xBC93_69B6_F13B_3734, 0x3FEE_A589_994C_CE13, 0xBC80_5E84_3A19_FF1E, 0x3FEE_A71A_4623_C7AD,
+    0xBC94_D450_D872_576E, 0x3FEE_A8D9_9B44_92ED, 0x3C90_AD67_5B0E_8A00, 0x3FEE_AAC7_D98A_6699,
+    0x3C8D_B72F_C1F0_EAB4, 0x3FEE_ACE5_422A_A0DB, 0xBC65_B660_9CC5_E7FF, 0x3FEE_AF32_16B5_448C,
+    0x3C7B_F683_59F3_5F44, 0x3FEE_B1AE_9915_7736, 0xBC93_091F_A71E_3D83, 0x3FEE_B45B_0B91_FFC6,
+    0xBC5D_A9B8_8B6C_1E29, 0x3FEE_B737_B0CD_C5E5, 0xBC6C_23F9_7C90_B959, 0x3FEE_BA44_CBC8_520F,
+    0xBC92_4343_22F4_F9AA, 0x3FEE_BD82_9FDE_4E50, 0xBC85_CA6C_D766_8E4B, 0x3FEE_C0F1_70CA_07BA,
+    0x3C71_AFFC_2B91_CE27, 0x3FEE_C491_82A3_F090, 0x3C6D_D235_E10A_73BB, 0x3FEE_C863_19E3_2323,
+    0xBC87_C504_2262_2263, 0x3FEE_CC66_7B5D_E565, 0x3C8B_1C86_E3E2_31D5, 0x3FEE_D09B_EC4A_2D33,
+    0xBC91_BBD1_D3BC_BB15, 0x3FEE_D503_B23E_255D, 0x3C90_CC31_9CEE_31D2, 0x3FEE_D99E_1330_B358,
+    0x3C84_6984_6E73_5AB3, 0x3FEE_DE6B_5579_FDBF, 0xBC82_DFCD_978E_9DB4, 0x3FEE_E36B_BFD3_F37A,
+    0x3C8C_1A77_92CB_3387, 0x3FEE_E89F_995A_D3AD, 0xBC90_7B8F_4AD1_D9FA, 0x3FEE_EE07_298D_B666,
+    0xBC55_C3D9_56DC_AEBA, 0x3FEE_F3A2_B84F_15FB, 0xBC90_A40E_3DA6_F640, 0x3FEE_F972_8DE5_593A,
+    0xBC68_D6F4_38AD_9334, 0x3FEE_FF76_F2FB_5E47, 0xBC91_EEE2_6B58_8A35, 0x3FEF_05B0_30A1_064A,
+    0x3C74_FFD7_0A5F_DDCD, 0x3FEF_0C1E_904B_C1D2, 0xBC91_BDFB_FA92_98AC, 0x3FEF_12C2_5BD7_1E09,
+    0x3C73_6EAE_30AF_0CB3, 0x3FEF_199B_DD85_529C, 0x3C8E_E332_5C9F_FD94, 0x3FEF_20AB_5FFF_D07A,
+    0x3C84_E08F_D109_59AC, 0x3FEF_27F1_2E57_D14B, 0x3C63_CDAF_384E_1A67, 0x3FEF_2F6D_9406_E7B5,
+    0x3C67_6B2C_6C92_1968, 0x3FEF_3720_DCEF_9069, 0xBC80_8A18_83CC_B5D2, 0x3FEF_3F0B_555D_C3FA,
+    0xBC8F_AD5D_3FFF_FA6F, 0x3FEF_472D_4A07_897C, 0xBC90_0DAE_3875_A949, 0x3FEF_4F87_080D_89F2,
+    0x3C74_A385_A63D_07A7, 0x3FEF_5818_DCFB_A487, 0xBC82_919E_2040_220F, 0x3FEF_60E3_16C9_8398,
+    0x3C8E_5A50_D5C1_92AC, 0x3FEF_69E6_03DB_3285, 0x3C84_3A59_AC01_6B4B, 0x3FEF_7321_F301_B460,
+    0xBC82_D521_07B4_3E1F, 0x3FEF_7C97_337B_9B5F, 0xBC89_2AB9_3B47_0DC9, 0x3FEF_8646_14F5_A129,
+    0x3C74_B604_603A_88D3, 0x3FEF_902E_E78B_3FF6, 0x3C83_C5EC_519D_7271, 0x3FEF_9A51_FBC7_4C83,
+    0xBC8F_F712_8FD3_91F0, 0x3FEF_A4AF_A2A4_90DA, 0xBC8D_AE98_E223_747D, 0x3FEF_AF48_2D8E_67F1,
+    0x3C8E_C3BC_41AA_2008, 0x3FEF_BA1B_EE61_5A27, 0x3C84_2B94_C3A9_EB32, 0x3FEF_C52B_376B_BA97,
+    0x3C8A_64A9_31D1_85EE, 0x3FEF_D076_5B6E_4540, 0xBC8E_37BA_E43B_E3ED, 0x3FEF_DBFD_AD9C_BE14,
+    0x3C77_893B_4D91_CD9D, 0x3FEF_E7C1_819E_90D8, 0x3C53_05C1_4160_CC89, 0x3FEF_F3C2_2B8F_71F1,
+]
+
+// ---- powers ----------------------------------------------------------------
+
+portable_pow :: fn(x: f64, y: f64) -> f64 {
+    x_bits :: x.to_bits()
+    // x below 2^-1022, negative, infinite or NaN, or |y| below 2^-65 or from
+    // 2^63 on.
+    if (x_bits >> 52) -% 1 >= 0x7FF - 1 || is_extreme_exponent(y.to_bits()) {
+        return power_off_the_normals(x, y)
+    }
+    return power_of_normal(x_bits, y, false)
+}
+
+is_extreme_exponent :: fn(y_bits: u64) -> bool = exponent_of(y_bits) -% 0x3BE >= 0x43E - 0x3BE
+
+// x^y when x is not a positive normal or |y| is very small or very large.
+power_off_the_normals :: fn(x: f64, y: f64) -> f64 {
+    x_bits :: x.to_bits()
+    y_bits :: y.to_bits()
+    if is_zero_infinity_or_nan(y_bits) {
+        return power_of_special_exponent(x, y)
+    }
+    if is_zero_infinity_or_nan(x_bits) {
+        square :: x * x
+        flips_sign :: is_negative_bits(x_bits) && integer_kind(y_bits) == .Odd
+        signed: f64: if flips_sign { -square } else { square }
+        return if is_negative_bits(y_bits) { 1.0 / signed } else { signed }
+    }
+    negative := false
+    magnitude := x_bits
+    if is_negative_bits(x_bits) {
+        kind :: integer_kind(y_bits)
+        if kind == .NotInteger {
+            return invalid(x)
+        }
+        negative = kind == .Odd
+        magnitude = x_bits & F64_MAGNITUDE
+    }
+    if is_extreme_exponent(y_bits) {
+        if magnitude == ONE_BITS {
+            return 1.0
+        }
+        // x^y ~ 1 + y log(x).
+        if exponent_of(y_bits) < 0x3BE {
+            return if magnitude > ONE_BITS { 1.0 + y } else { 1.0 - y }
+        }
+        if (magnitude > ONE_BITS) == !is_negative_bits(y_bits) {
+            return INFINITY_VALUE
+        }
+        return 0.0
+    }
+    if exponent_of(magnitude) == 0 {
+        magnitude = normalized_bits(magnitude.from_bits())
+    }
+    return power_of_normal(magnitude, y, negative)
+}
+
+// x^y when y is 0, an infinity or a NaN.
+power_of_special_exponent :: fn(x: f64, y: f64) -> f64 {
+    x_bits :: x.to_bits()
+    y_bits :: y.to_bits()
+    x_doubled :: x_bits *% 2
+    if y_bits *% 2 == 0 || x_bits == ONE_BITS {
+        return 1.0
+    }
+    if x_doubled > F64_INFINITY * 2 || y_bits *% 2 > F64_INFINITY * 2 {
+        return x + y
+    }
+    if x_doubled == ONE_BITS * 2 {
+        return 1.0
+    }
+    // |x| < 1 and y = inf, or |x| > 1 and y = -inf.
+    if (x_doubled < ONE_BITS * 2) == !is_negative_bits(y_bits) {
+        return 0.0
+    }
+    return y * y
+}
+
+is_zero_infinity_or_nan :: fn(bits: u64) -> bool = bits *% 2 -% 1 >= F64_INFINITY * 2 - 1
+
+IntegerKind :: enum {
+    NotInteger
+    Odd
+    Even
+}
+
+// Whether the non-zero finite double of `bits` is an integer, and of which parity.
+integer_kind :: fn(bits: u64) -> IntegerKind {
+    exponent :: exponent_of(bits)
+    if exponent < EXPONENT_BIAS {
+        return .NotInteger
+    }
+    if exponent > EXPONENT_BIAS + 52 {
+        return .Even
+    }
+    unit: u64: 1 << (EXPONENT_BIAS + 52 - exponent)
+    if bits & (unit - 1) != 0 {
+        return .NotInteger
+    }
+    if bits & unit != 0 {
+        return .Odd
+    }
+    return .Even
+}
+
+// The z of x = 2^k z start here: [OFFSET, 2 OFFSET) holds 1 away from its ends.
+POW_LOG_OFFSET: u64: 0x3FE6_9555_0000_0000
+
+// log(1 + r) - r by powers of r from r^2, the first being -1/2. The others are
+// scaled to the evaluation, which multiplies them by powers of -r^2/2.
+POW_LOG_C0: f64: -0.5
+POW_LOG_C1: f64: -0.6666666666666679
+POW_LOG_C2: f64: 0.5000000000000007
+POW_LOG_C3: f64: 0.7999999995323976
+POW_LOG_C4: f64: -0.6666666663487739
+POW_LOG_C5: f64: -1.142909628459501
+POW_LOG_C6: f64: 1.0000415263675542
+
+// The upper 37 bits of a double: a product of two such halves is exact.
+HIGH_37_BITS: u64: ALL_BITS << 27
+
+// x^y, negated when `negative`, for the bits of a positive normal x (or a
+// subnormal whose exponent went below the bias).
+power_of_normal :: fn(x_bits: u64, y: f64, negative: bool) -> f64 {
+    // log(x) as high + low to about 68 bits: x = 2^k z, z near the center c of
+    // a subinterval, log(x) = k ln2 + log(c) + log(1 + r), r = z/c - 1.
+    offset :: x_bits -% POW_LOG_OFFSET
+    index :: i64((offset >> 45) & 127)
+    k :: f64(signed_exponent(offset))
+    z_bits :: x_bits -% (offset & SIGN_AND_EXPONENT_BITS)
+    z :: z_bits.from_bits()
+    inverse_center :: POW_INVERSE_CENTER[index]
+    // r, exact, as a pair whose first half squares exactly.
+    z_high :: ((z_bits +% (1 << 31)) & HIGH_32_BITS).from_bits()
+    z_low :: z - z_high
+    r_high :: z_high * inverse_center - 1.0
+    r_low :: z_low * inverse_center
+    r :: r_high + r_low
+    exponent_and_center :: k * LN2_HIGH + POW_LOG_OF_CENTER[index]
+    with_r :: exponent_and_center + r
+    low_of_table :: k * LN2_LOW + POW_LOG_OF_CENTER_TAIL[index]
+    low_of_sum :: exponent_and_center - with_r + r
+    minus_half_r :: POW_LOG_C0 * r
+    minus_half_r2 :: r * minus_half_r
+    minus_half_r3 :: r * minus_half_r2
+    minus_half_r_high :: POW_LOG_C0 * r_high
+    minus_half_r_high2 :: r_high * minus_half_r_high
+    log_high :: with_r + minus_half_r_high2
+    low_of_square :: r_low * (minus_half_r + minus_half_r_high)
+    low_of_high :: with_r - log_high + minus_half_r_high2
+    top :: POW_LOG_C3 + r * POW_LOG_C4 + minus_half_r2 * (POW_LOG_C5 + r * POW_LOG_C6)
+    rest :: minus_half_r3 * (POW_LOG_C1 + r * POW_LOG_C2 + minus_half_r2 * top)
+    low :: low_of_table + low_of_sum + low_of_square + low_of_high + rest
+    log_rounded :: log_high + low
+    log_tail :: log_high - log_rounded + low
+    // y log(x) as a pair, each factor split so that the products are exact.
+    y_high :: (y.to_bits() & HIGH_37_BITS).from_bits()
+    y_low :: y - y_high
+    log_high_half :: (log_rounded.to_bits() & HIGH_37_BITS).from_bits()
+    log_low_half :: log_rounded - log_high_half + log_tail
+    product_high :: y_high * log_high_half
+    product_low :: y_low * log_high_half + y * log_low_half
+    return scaled_exp(product_high, product_low, negative)
+}
+
+// 1/c, log(c) and its tail for the centers c of the subintervals of
+// [OFFSET, 2 OFFSET), 1/c being a multiple of 1/128 or 1/256 so that z/c - 1 is
+// exact.
+POW_INVERSE_CENTER: f64[]: [
+    1.4140625, 1.40625, 1.3984375, 1.390625,
+    1.3828125, 1.375, 1.3671875, 1.359375,
+    1.3515625, 1.34375, 1.3359375, 1.3359375,
+    1.328125, 1.3203125, 1.3125, 1.3046875,
+    1.296875, 1.2890625, 1.2890625, 1.28125,
+    1.2734375, 1.265625, 1.2578125, 1.25,
+    1.25, 1.2421875, 1.234375, 1.2265625,
+    1.2265625, 1.21875, 1.2109375, 1.203125,
+    1.203125, 1.1953125, 1.1875, 1.1875,
+    1.1796875, 1.171875, 1.171875, 1.1640625,
+    1.15625, 1.1484375, 1.1484375, 1.140625,
+    1.140625, 1.1328125, 1.125, 1.125,
+    1.1171875, 1.109375, 1.109375, 1.1015625,
+    1.1015625, 1.09375, 1.0859375, 1.0859375,
+    1.078125, 1.078125, 1.0703125, 1.0625,
+    1.0625, 1.0546875, 1.0546875, 1.046875,
+    1.046875, 1.0390625, 1.0390625, 1.03125,
+    1.03125, 1.0234375, 1.015625, 1.015625,
+    1.0078125, 1.0078125, 1.0, 1.0,
+    0.9921875, 0.984375, 0.9765625, 0.96875,
+    0.9609375, 0.953125, 0.9453125, 0.94140625,
+    0.93359375, 0.92578125, 0.91796875, 0.9140625,
+    0.90625, 0.8984375, 0.89453125, 0.88671875,
+    0.8828125, 0.875, 0.87109375, 0.86328125,
+    0.859375, 0.8515625, 0.84765625, 0.83984375,
+    0.8359375, 0.83203125, 0.82421875, 0.8203125,
+    0.8125, 0.80859375, 0.8046875, 0.80078125,
+    0.79296875, 0.7890625, 0.78515625, 0.78125,
+    0.7734375, 0.76953125, 0.765625, 0.76171875,
+    0.7578125, 0.75390625, 0.74609375, 0.7421875,
+    0.73828125, 0.734375, 0.73046875, 0.7265625,
+    0.72265625, 0.71875, 0.71484375, 0.7109375,
+]
+POW_LOG_OF_CENTER: f64[]: [
+    -0.3464667673462145, -0.34092658697056777, -0.3353555419211034,
+    -0.3297532863724655, -0.32411946865420305, -0.31845373111855224,
+    -0.31275571000389846, -0.3070250352949415, -0.3012613305781997,
+    -0.2954642128938758, -0.28963329258306203, -0.28963329258306203,
+    -0.28376817313062475, -0.27786845100342816, -0.2719337154836694,
+    -0.2659635484970977, -0.25995752443691345, -0.25391520998095984,
+    -0.25391520998095984, -0.2478361639045943, -0.2417199368871934,
+    -0.23556607131274632, -0.22937410106487732, -0.22314355131425145,
+    -0.22314355131425145, -0.21687393830063684, -0.21056476910735,
+    -0.2042155414286526, -0.2042155414286526, -0.19782574332987224,
+    -0.19139485299967873, -0.18492233849406148, -0.18492233849406148,
+    -0.1784076574728033, -0.17185025692663203, -0.17185025692663203,
+    -0.1652495728952772, -0.15860503017665906, -0.15860503017665906,
+    -0.15191604202584585, -0.1451820098444614, -0.13840232285906495,
+    -0.13840232285906495, -0.131576357788731, -0.131576357788731,
+    -0.12470347850091912, -0.11778303565643, -0.11778303565643,
+    -0.11081436634026431, -0.10379679368168127, -0.10379679368168127,
+    -0.09672962645856842, -0.09672962645856842, -0.089612158689647,
+    -0.08244366921110213, -0.08244366921110213, -0.07522342123763792,
+    -0.07522342123763792, -0.06795066190852594, -0.06062462181648698,
+    -0.06062462181648698, -0.053244514518837605, -0.053244514518837605,
+    -0.045809536031242715, -0.045809536031242715, -0.038318864302141264,
+    -0.038318864302141264, -0.03077165866670839, -0.03077165866670839,
+    -0.023167059281490765, -0.015504186535963527, -0.015504186535963527,
+    -0.0077821404420319595, -0.0077821404420319595, 0.0,
+    0.0, 0.007843177461040796, 0.01574835696817445,
+    0.023716526617363343, 0.03174869831457272, 0.039845908547249564,
+    0.048009219186383234, 0.056239718322899535, 0.06038051098892083,
+    0.06871389254808946, 0.07711730334438016, 0.08559193033545398,
+    0.08985632912185793, 0.09844007281321865, 0.10709813555638448,
+    0.11145544092528326, 0.12022742699821265, 0.12464244520731427,
+    0.13353139262449076, 0.13800567301939282, 0.14701474296180095,
+    0.15154989812720032, 0.16068238169043525, 0.16528009093906348,
+    0.17453941635187675, 0.17920142945774842, 0.18388527877016259,
+    0.1933193110035063, 0.19806991376208316, 0.20763936477828793,
+    0.21245865121420593, 0.21730127569003344, 0.22216746534115828,
+    0.2319714654378231, 0.2369097470783572, 0.24187253642048745,
+    0.2468600779315011, 0.2569104137850218, 0.26197371574153294,
+    0.2670627852490952, 0.27217788591576664, 0.27731928541618345,
+    0.28248725557466514, 0.29290401643288533, 0.29815337231912054,
+    0.3034304294199046, 0.30873548164959175, 0.3140688276249648,
+    0.31943077076641657, 0.3248216194012912, 0.33024168687052224,
+    0.3356912916381134, 0.3411707574027787,
+]
+POW_LOG_OF_CENTER_TAIL: f64[]: [
+    5.929407345889625e-15, -2.544157440035963e-14, -3.443525940775045e-14,
+    -2.500123826022799e-15, -8.929337133850617e-15, 1.7625431312172662e-14,
+    1.5688303180062087e-15, 2.9655274673691784e-14, 3.7923164802093147e-14,
+    3.993416384387844e-14, 1.9352855826489123e-14, 1.9352855826489123e-14,
+    -1.9852665484979036e-14, -2.814323765595281e-14, 2.7643769993528702e-14,
+    -4.025092402293806e-14, -1.2621729398885316e-14, -3.600176732637335e-15,
+    -3.600176732637335e-15, 1.3029797173308663e-14, 4.8230289429940886e-14,
+    -2.0592242769647135e-14, 3.149265065191484e-14, 4.169796584527195e-14,
+    4.169796584527195e-14, 2.2477465222466186e-14, 3.6507188831790577e-16,
+    -3.827767260205414e-14, -3.827767260205414e-14, -4.7641388950792196e-14,
+    4.9278276214647115e-14, 4.9485167661250996e-14, 4.9485167661250996e-14,
+    -1.5003333854266542e-14, -2.7194441649495324e-14, -2.7194441649495324e-14,
+    -2.99659267292569e-14, 2.0472357800461955e-14, 2.0472357800461955e-14,
+    3.879296723063646e-15, -3.6506824353335045e-14, -5.4183331379008994e-14,
+    -5.4183331379008994e-14, 1.1729485484531301e-14, 1.1729485484531301e-14,
+    -3.811763084710266e-14, 4.654729747598445e-14, 4.654729747598445e-14,
+    -2.5799991283069902e-14, 3.7700471749674615e-14, 3.7700471749674615e-14,
+    1.7306161136093256e-14, 1.7306161136093256e-14, -4.012913552726574e-14,
+    2.7541708360737882e-14, 2.7541708360737882e-14, 5.0396178134370583e-14,
+    5.0396178134370583e-14, 1.8195060030168815e-14, 5.213620639136504e-14,
+    5.213620639136504e-14, 2.532168943117445e-14, 2.532168943117445e-14,
+    -5.148849572685811e-14, -5.148849572685811e-14, 4.6652946995830086e-15,
+    4.6652946995830086e-15, -4.529814257790929e-14, -4.529814257790929e-14,
+    -4.361324067851568e-14, -1.7274567499706107e-15, -1.7274567499706107e-15,
+    -2.298941004620351e-14, -2.298941004620351e-14, 0.0,
+    0.0, -1.4902732911301337e-14, -3.527980389655325e-14,
+    -4.730054772033249e-14, 7.580310369375161e-15, -4.9893776716773285e-14,
+    -2.262629393030674e-14, -2.345674491018699e-14, -1.3352588834854848e-14,
+    -3.765296820388875e-14, 5.1128335719851986e-14, -5.046674438470119e-14,
+    3.1218748807418837e-15, 3.3871241029241416e-14, -1.7376727386423858e-14,
+    3.957125899799804e-14, -5.2849453521890294e-14, -3.767012502308738e-14,
+    3.1859736349078334e-14, 5.0900642926060466e-14, 8.710783796122478e-15,
+    6.157896229122976e-16, 3.821577743916796e-14, 3.9440046718453496e-14,
+    2.2924522154618074e-14, -3.742530094732263e-14, -2.5223102140407338e-14,
+    -1.0320443688698849e-14, 1.0634128304268335e-14, -4.3425422595242564e-14,
+    -1.2527395755711364e-14, -5.204008743405884e-14, -3.979844515951702e-15,
+    -4.7955860343296286e-14, 5.015686013791602e-16, -7.252318953240293e-16,
+    2.4688324156011588e-14, 5.465121253624792e-15, 4.102651071698446e-14,
+    -4.996736502345936e-14, 4.903580708156347e-14, 5.089628039500759e-14,
+    1.1782016386565151e-14, 4.727452940514406e-14, -4.4204083338755686e-14,
+    1.548345993498083e-14, 2.1522127491642888e-14, 1.1054030169005386e-14,
+    -5.534326352070679e-14, -5.351646604259541e-14, 5.4612144489920215e-14,
+    2.8136969901227338e-14, -1.156568624616423e-14,
+]
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+// The doubles where `pow` has a rule of its own, with neighbours of 1 and of
+// an integer.
+SPECIAL_POW_OPERANDS: f64[]: [
+    0.0, -0.0, 1.0, -1.0, 0.5, -0.5, 2.0, -2.0, 3.0, -3.0, 1.0000000000000002,
+    0.9999999999999999, 2.5, 1e-310, -1e-310, 1e300, -1e300,
+]
+
+@test
+test_portable_exp_matches_libm :: fn() -> void {
+    samples :: sample_doubles()
+    for x in sweep(-746.0, 710.0, 6000) {
+        samples.push(x)
+    }
+    assert_eq(first_difference(samples, portable_exp, (x) -> exp(x), within_one_ulp), "")
+}
+
+@test
+test_portable_exp_known_values :: fn() -> void {
+    assert_eq(portable_exp(0.0), 1.0)
+    assert_eq(portable_exp(-INFINITY_VALUE), 0.0)
+    assert_eq(portable_exp(INFINITY_VALUE), INFINITY_VALUE)
+    assert_eq(portable_exp(710.0), INFINITY_VALUE)
+    assert_eq(portable_exp(-746.0), 0.0)
+}
+
+@test
+test_portable_pow_matches_libm_on_special_operands :: fn() -> void {
+    operands: f64[]: [INFINITY_VALUE, -INFINITY_VALUE, invalid(0.0)]
+    for x in SPECIAL_POW_OPERANDS {
+        operands.push(x)
+    }
+    bases: f64[]: []
+    exponents: f64[]: []
+    for x in operands {
+        for y in operands {
+            bases.push(x)
+            exponents.push(y)
+        }
+    }
+    libm :: (x: f64, y: f64) -> pow(x, y)
+    assert_eq(first_pair_difference(bases, exponents, portable_pow, libm, within_one_ulp), "")
+}
+
+@test
+test_portable_pow_matches_libm :: fn() -> void {
+    samples :: sweep(-4.0, 4.0, 161)
+    for x in sample_doubles() {
+        samples.push(x)
+    }
+    exponents :: sweep(-40.0, 40.0, 321)
+    for y in [0.5, -0.5, 1.0 / 3.0, 1e-20, 1e20, 1075.0, -1075.0] {
+        exponents.push(y)
+    }
+    bases: f64[]: []
+    paired: f64[]: []
+    for i in 0..<samples.len() {
+        for y in [exponents[i % exponents.len()], exponents[(i * 7 + 3) % exponents.len()]] {
+            bases.push(samples[i])
+            paired.push(y)
+        }
+    }
+    libm :: (x: f64, y: f64) -> pow(x, y)
+    assert_eq(first_pair_difference(bases, paired, portable_pow, libm, within_one_ulp), "")
+}
+
+@test
+test_portable_pow_keeps_its_exact_cases :: fn() -> void {
+    for x in sample_doubles() {
+        assert(same_double(portable_pow(x, 1.0), x), "pow(${x}, 1)")
+        assert_eq(portable_pow(x, 0.0), 1.0)
+    }
+    assert_eq(portable_pow(2.0, 10.0), 1024.0)
+    assert_eq(portable_pow(-2.0, 3.0), -8.0)
+    assert_eq(portable_pow(-0.0, 3.0).to_bits(), SIGN_BIT)
+    assert_eq(portable_pow(1.0, invalid(0.0)), 1.0)
+    assert_eq(portable_pow(0.0, -1.0), INFINITY_VALUE)
+    assert(is_nan(portable_pow(-8.0, 1.0 / 3.0)), "a negative base to a fraction is NaN")
+}

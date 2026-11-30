@@ -17,17 +17,34 @@ MANTISSA_MASK: u64: 0x000F_FFFF_FFFF_FFFF
 ALL_BITS: u64: 0xFFFF_FFFF_FFFF_FFFF
 EXPONENT_BIAS: u64: 0x3FF
 LOW_32_BITS: u64: 0xFFFF_FFFF
+HIGH_32_BITS: u64: ~LOW_32_BITS
+SIGN_AND_EXPONENT_BITS: u64: ~MANTISSA_MASK
+ONE_BITS: u64: EXPONENT_BIAS << 52
+
+INFINITY_VALUE: f64: F64_INFINITY.from_bits()
+NEGATIVE_ZERO: f64: SIGN_BIT.from_bits()
 
 // From 2^52 on, the doubles are 1 apart: adding it then taking it away rounds
 // to an integer.
 TWO_TO_52: f64: ((EXPONENT_BIAS + 52) << 52).from_bits()
+TWO_TO_27: f64: ((EXPONENT_BIAS + 27) << 52).from_bits()
+TWO_TO_54: f64: ((EXPONENT_BIAS + 54) << 52).from_bits()
 TWO_TO_700: f64: ((EXPONENT_BIAS + 700) << 52).from_bits()
+TWO_TO_1009: f64: ((EXPONENT_BIAS + 1009) << 52).from_bits()
 TWO_TO_MINUS_700: f64: ((EXPONENT_BIAS - 700) << 52).from_bits()
+TWO_TO_MINUS_1022: f64: ((EXPONENT_BIAS - 1022) << 52).from_bits()
 
 // The biased exponent of `bits`.
 exponent_of :: fn(bits: u64) -> u64 = (bits >> 52) & EXPONENT_MASK
 
 is_negative_bits :: fn(bits: u64) -> bool = bits >> 63 != 0
+
+// The top 12 bits of `bits` as a signed integer: the k of a value from which an
+// offset of exponent 0 was taken away.
+signed_exponent :: fn(bits: u64) -> i64 = i64((bits >> 52) ^ 0x800) - 0x800
+
+// The bits of a positive subnormal `x` made normal, its exponent going below 0.
+normalized_bits :: fn(x: f64) -> u64 = (x * TWO_TO_52).to_bits() -% (52 << 52)
 
 // The NaN an invalid operation gives.
 invalid :: fn(x: f64) -> f64 = (x - x) / (x - x)
@@ -278,6 +295,20 @@ sample_doubles :: fn() -> f64[] {
     for k in -64..=64 {
         out.push(f64(k) / 8.0)
     }
+    for shift in 0..<52 {
+        out.push(((1 << u64(shift)) | 1).from_bits())
+    }
+    return out
+}
+
+// `count` doubles evenly spread from `low` to `high`.
+sweep :: fn(low: f64, high: f64, count: i64) -> f64[] {
+    span :: high - low
+    last :: f64(count - 1)
+    out: f64[]: []
+    for i in 0..<count {
+        out.push(low + span * f64(i) / last)
+    }
     return out
 }
 
@@ -298,10 +329,16 @@ within_one_ulp :: fn(a: f64, b: f64) -> bool {
     return high - low <= 1
 }
 
-// The first of `samples` on which `computed` and `expected` differ, as text.
-first_difference :: fn(samples: f64[], computed: fn(f64) -> f64, expected: fn(f64) -> f64) -> string {
+// The first of `samples` on which `computed` and `expected` do not `agree`, as
+// text.
+first_difference :: fn(
+    samples: f64[],
+    computed: fn(f64) -> f64,
+    expected: fn(f64) -> f64,
+    agree: fn(f64, f64) -> bool,
+) -> string {
     for x in samples {
-        if !same_double(computed(x), expected(x)) {
+        if !agree(computed(x), expected(x)) {
             return "at ${x} (bits ${x.to_bits()}): ${computed(x)}, libm ${expected(x)}"
         }
     }
@@ -310,27 +347,27 @@ first_difference :: fn(samples: f64[], computed: fn(f64) -> f64, expected: fn(f6
 
 @test
 test_portable_floor_matches_libm :: fn() -> void {
-    assert_eq(first_difference(sample_doubles(), portable_floor, (x) -> floor(x)), "")
+    assert_eq(first_difference(sample_doubles(), portable_floor, (x) -> floor(x), same_double), "")
 }
 
 @test
 test_portable_ceil_matches_libm :: fn() -> void {
-    assert_eq(first_difference(sample_doubles(), portable_ceil, (x) -> ceil(x)), "")
+    assert_eq(first_difference(sample_doubles(), portable_ceil, (x) -> ceil(x), same_double), "")
 }
 
 @test
 test_portable_trunc_matches_libm :: fn() -> void {
-    assert_eq(first_difference(sample_doubles(), portable_trunc, (x) -> trunc(x)), "")
+    assert_eq(first_difference(sample_doubles(), portable_trunc, (x) -> trunc(x), same_double), "")
 }
 
 @test
 test_portable_round_matches_libm :: fn() -> void {
-    assert_eq(first_difference(sample_doubles(), portable_round, (x) -> round(x)), "")
+    assert_eq(first_difference(sample_doubles(), portable_round, (x) -> round(x), same_double), "")
 }
 
 @test
 test_portable_sqrt_matches_libm :: fn() -> void {
-    assert_eq(first_difference(sample_doubles(), portable_sqrt, (x) -> sqrt(x)), "")
+    assert_eq(first_difference(sample_doubles(), portable_sqrt, (x) -> sqrt(x), same_double), "")
 }
 
 @test
@@ -362,17 +399,41 @@ test_reciprocal_sqrt_table_holds_the_value_of_least_error_over_each_interval :: 
     }
 }
 
+// The first pair of `firsts` and `seconds` on which `computed` and `expected`
+// do not `agree`, as text.
+first_pair_difference :: fn(
+    firsts: f64[],
+    seconds: f64[],
+    computed: fn(f64, f64) -> f64,
+    expected: fn(f64, f64) -> f64,
+    agree: fn(f64, f64) -> bool,
+) -> string {
+    for i in 0..<firsts.len() {
+        x :: firsts[i]
+        y :: seconds[i]
+        if !agree(computed(x, y), expected(x, y)) {
+            return "at (${x}, ${y}): ${computed(x, y)}, libm ${expected(x, y)}"
+        }
+    }
+    return ""
+}
+
 // Pairs of every distance in exponent: each sample against one of its
 // neighbours, one of its own scale and one far away.
 @test
 test_portable_hypot_matches_libm :: fn() -> void {
     samples :: sample_doubles()
+    firsts: f64[]: []
+    seconds: f64[]: []
     for i in 0..<samples.len() {
         x :: samples[i]
-        for y in [samples[(i + 1) % samples.len()], x * 0.75, samples[(i * 7 + 3) % samples.len()]] {
-            if !within_one_ulp(portable_hypot(x, y), hypot(x, y)) {
-                assert_eq("hypot(${x}, ${y}) = ${portable_hypot(x, y)}", "libm ${hypot(x, y)}")
-            }
+        neighbour :: samples[(i + 1) % samples.len()]
+        far :: samples[(i * 7 + 3) % samples.len()]
+        for y in [neighbour, x * 0.75, far] {
+            firsts.push(x)
+            seconds.push(y)
         }
     }
+    libm :: (x: f64, y: f64) -> hypot(x, y)
+    assert_eq(first_pair_difference(firsts, seconds, portable_hypot, libm, within_one_ulp), "")
 }

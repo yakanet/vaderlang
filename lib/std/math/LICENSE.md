@@ -1,8 +1,7 @@
 The functions of `portable*.vader` are ported from the math library of musl
 (`src/math/`), which carries the notices below.
 
-musl as a whole, which covers `floor`, `ceil`, `trunc`, `round`, `sqrt` and
-`hypot`:
+musl as a whole, which covers every function:
 
     Copyright (c) 2005-2020 Rich Felker, et al.
 
@@ -24,3 +23,17 @@ musl as a whole, which covers `floor`, `ceil`, `trunc`, `round`, `sqrt` and
     CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
     TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
     SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+`exp`, `pow`, `log` and `log2`, from Arm's optimized-routines, add:
+
+    Copyright (c) 2018, Arm Limited.
+    SPDX-License-Identifier: MIT
+
+`log10`, from FreeBSD's msun, adds:
+
+    Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+
+    Developed at SunSoft, a Sun Microsystems, Inc. business.
+    Permission to use, copy, modify, and distribute this
+    software is freely granted, provided that this notice
+    is preserved.
