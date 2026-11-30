@@ -270,7 +270,7 @@ cmd_regenerate() {
     echo "RE-RUN THE SUITE before committing: this seed builds the stage0 that"
     echo "builds everything, so it changes the binary under test:"
     echo "  bootstrap/build.sh --dist"
-    echo "  (cd tools/testrunner && ../../build/vader build --release)"
+    echo "  build/vader build --release tools/testrunner"
     echo "  tools/testrunner/build/release-<host>/testrunner --only-failures"
     echo "then commit the bump separately:"
     echo "  git add bootstrap/seed"

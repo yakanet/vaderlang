@@ -86,7 +86,7 @@ cmd_build() {
 # the POSIX way, which PowerShell does not read.
 cmd_test() {
     cmd_sync
-    guest "Set-Item env:VADER_HOME $GUEST_REPO; Set-Location $GUEST_REPO/tools/testrunner; ../../build/vader.exe build --release; if (\$LASTEXITCODE -ne 0) { exit \$LASTEXITCODE }; Set-Location $GUEST_REPO; & (Get-Item tools/testrunner/build/release-*/testrunner.exe).FullName --only-failures $*"
+    guest "Set-Item env:VADER_HOME $GUEST_REPO; Set-Location $GUEST_REPO; ./build/vader.exe build --release tools/testrunner; if (\$LASTEXITCODE -ne 0) { exit \$LASTEXITCODE }; & (Get-Item tools/testrunner/build/release-*/testrunner.exe).FullName --only-failures $*"
 }
 
 case "${1:-}" in

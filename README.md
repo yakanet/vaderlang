@@ -244,7 +244,7 @@ Two editor plugins share one syntax grammar ([`editors/common/`](./editors/commo
 ## Development
 
 ```sh
-(cd tools/testrunner && ../../build/vader build --release)   # the test runner, once per change of the sources
+build/vader build --release tools/testrunner                # the test runner, once per change of the sources
 tools/testrunner/build/release-<host>/testrunner            # snippets, corpora, examples, driven projects and the @test of lib/, vader/, tools/
 tools/testrunner/build/release-<host>/testrunner --update   # refresh their snapshots after intentional output changes
 tools/testrunner/build/release-<host>/testrunner --only-failures   # print the cases that fail, not those that pass

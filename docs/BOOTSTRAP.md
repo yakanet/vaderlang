@@ -183,7 +183,7 @@ before the commit:
 ```sh
 bootstrap/seed.sh regenerate
 bootstrap/build.sh --dist
-(cd tools/testrunner && ../../build/vader build --release)
+build/vader build --release tools/testrunner
 tools/testrunner/build/release-<host>/testrunner --only-failures
 git add bootstrap/seed
 git commit -m 'chore(bootstrap): bump seed'

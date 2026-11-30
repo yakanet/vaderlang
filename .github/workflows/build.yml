@@ -75,7 +75,7 @@ jobs:
         env:
           VADER_HOME: ${{ github.workspace }}
         run: |
-          (cd tools/testrunner && ../../build/vader build --release)
+          build/vader build --release tools/testrunner
           tools/testrunner/build/release-*/testrunner --only-failures
 
   # The site of the language (`site/`), with the API reference of the library

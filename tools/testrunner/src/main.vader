@@ -113,7 +113,7 @@ main :: fn(argv: string[]) -> i32 {
     newer :: newer_source(current_executable_location(), SOURCES)
     if newer != null {
         eprintln("testrunner: `${newer}` is newer than this binary: rebuild it with")
-        eprintln("  (cd tools/testrunner && ../../build/vader build --release)")
+        eprintln("  build/vader build --release tools/testrunner")
         return 2
     }
     phases_arg :: parsed.string_flag("phases", "")
