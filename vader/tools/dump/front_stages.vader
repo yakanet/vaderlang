@@ -168,11 +168,14 @@ targets_stage :: fn(input: DumpInput) -> StageOutput {
 
 // Where the body of `fd` starts, relative to `cwd` like every diagnostic: a
 // stdlib body resolves through an absolute path, which a committed snapshot must
-// not hold.
+// not hold. An `@extern` has no body in Vader: C provides it.
 body_origin :: fn(fd: FnDecl, cwd: string) -> string {
     body :: fd.body
     if body is BlockExpr {
         return "${relative_to(body.span.start.file, cwd)}:${body.span.start.line}"
+    }
+    if has_compiler_decorator(fd.decorators, .Extern) {
+        return "(extern)"
     }
     return "(no body)"
 }
