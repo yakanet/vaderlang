@@ -4,8 +4,9 @@
 // `log` and `log2` write x as 2^k z, z near the center c of one of the
 // subintervals of a table, and add k ln2 (or k), log(c) and a polynomial in
 // z/c - 1; near 1 a longer polynomial in x - 1 avoids the cancellation. They
-// are Arm's optimized-routines in musl; `log10` is fdlibm's, through musl
-// (`LICENSE.md`).
+// are Arm's optimized-routines in musl; `log10` is fdlibm's, through musl.
+//
+// Ported from musl (MIT) and fdlibm (Sun).
 
 module "std/math"
 

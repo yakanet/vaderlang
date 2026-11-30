@@ -1,11 +1,12 @@
 // std/math/portable_trigonometry: `sin`, `cos` and `tan` computed in Vader, for
 // a target with no C math library.
 //
-// fdlibm's, through musl (`LICENSE.md`): x is reduced to n pi/2 + (high + low),
-// |high + low| <= pi/4, and a kernel polynomial evaluates the function of the
-// remainder that the quadrant n selects. The reduction subtracts pi/2 split in
-// three parts up to 2^20 pi/2, and multiplies by the bits of 2/pi it needs
-// beyond (Payne-Hanek).
+// x is reduced to n pi/2 + (high + low), |high + low| <= pi/4, and a kernel
+// polynomial evaluates the function of the remainder that the quadrant n
+// selects. The reduction subtracts pi/2 split in three parts up to 2^20 pi/2,
+// and multiplies by the bits of 2/pi it needs beyond (Payne-Hanek).
+//
+// Ported from musl (MIT) and fdlibm (Sun).
 
 module "std/math"
 

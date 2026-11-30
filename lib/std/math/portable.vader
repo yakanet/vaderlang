@@ -6,6 +6,8 @@
 // WASI, which runs those bodies. A sum written to round
 // (`x + TWO_TO_52 - TWO_TO_52`) must stay as written: the reordering of a float
 // sum changes its result.
+//
+// Ported from musl (MIT) and fdlibm (Sun).
 
 module "std/math"
 

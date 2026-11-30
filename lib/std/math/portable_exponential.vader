@@ -4,7 +4,9 @@
 // `exp(x)` writes x as k ln2/128 + r, reads 2^(k/128) in a table and evaluates
 // exp(r) by a polynomial. `pow(x, y)` is exp(y log(x)), log(x) carried to about
 // 68 bits as a pair of doubles by a table of its own. The tables are those of
-// Arm's optimized-routines in musl (`LICENSE.md`).
+// Arm's optimized-routines in musl.
+//
+// Ported from musl (MIT).
 
 module "std/math"
 

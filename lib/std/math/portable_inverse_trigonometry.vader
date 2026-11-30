@@ -1,10 +1,12 @@
 // std/math/portable_inverse_trigonometry: `asin`, `acos`, `atan` and `atan2`
 // computed in Vader, for a target with no C math library.
 //
-// fdlibm's, through musl (`LICENSE.md`): `asin` and `acos` evaluate a rational
-// function of x^2, from sqrt((1 - |x|)/2) beyond one half; `atan` reduces |x|
-// to one of five intervals around 0, 1/2, 1, 3/2 and infinity, whose arctangent
-// a table holds as a pair.
+// `asin` and `acos` evaluate a rational function of x^2, from
+// sqrt((1 - |x|)/2) beyond one half; `atan` reduces |x| to one of five
+// intervals around 0, 1/2, 1, 3/2 and infinity, whose arctangent a table holds
+// as a pair.
+//
+// Ported from musl (MIT) and fdlibm (Sun).
 
 module "std/math"
 
