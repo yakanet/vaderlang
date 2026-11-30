@@ -1,0 +1,540 @@
+// std/math/portable_trigonometry: `sin`, `cos` and `tan` computed in Vader, for
+// a target with no C math library.
+//
+// fdlibm's, through musl (`LICENSE.md`): x is reduced to n pi/2 + (high + low),
+// |high + low| <= pi/4, and a kernel polynomial evaluates the function of the
+// remainder that the quadrant n selects. The reduction subtracts pi/2 split in
+// three parts up to 2^20 pi/2, and multiplies by the bits of 2/pi it needs
+// beyond (Payne-Hanek).
+
+module "std/math"
+
+// ---- the three functions ---------------------------------------------------
+
+Trigonometric :: enum {
+    Sine
+    Cosine
+    Tangent
+}
+
+portable_sin :: fn(x: f64) -> f64 {
+    word :: magnitude_word(x)
+    if word <= 0x3FE9_21FB {
+        // Below 2^-26, sin(x) rounds to x.
+        if word < 0x3E50_0000 {
+            return x
+        }
+        return sine_kernel(x, 0.0, false)
+    }
+    if word >= 0x7FF0_0000 {
+        return invalid(x)
+    }
+    return reduced_trigonometric(x, word, .Sine)
+}
+
+portable_cos :: fn(x: f64) -> f64 {
+    word :: magnitude_word(x)
+    if word <= 0x3FE9_21FB {
+        // Below 2^-27 sqrt(2), cos(x) rounds to 1.
+        if word < 0x3E46_A09E {
+            return 1.0
+        }
+        return cosine_kernel(x, 0.0)
+    }
+    if word >= 0x7FF0_0000 {
+        return invalid(x)
+    }
+    return reduced_trigonometric(x, word, .Cosine)
+}
+
+portable_tan :: fn(x: f64) -> f64 {
+    word :: magnitude_word(x)
+    if word <= 0x3FE9_21FB {
+        // Below 2^-27, tan(x) rounds to x.
+        if word < 0x3E40_0000 {
+            return x
+        }
+        return tangent_kernel(x, 0.0, false)
+    }
+    if word >= 0x7FF0_0000 {
+        return invalid(x)
+    }
+    return reduced_trigonometric(x, word, .Tangent)
+}
+
+// `function` of n pi/2 + (high + low), by the kernel the quadrant n selects.
+quadrant_value :: fn(
+    function: Trigonometric,
+    quadrant: i64,
+    high: f64,
+    low: f64,
+) -> f64 = match function {
+    .Sine    -> sine_of_quadrant(quadrant, high, low)
+    .Cosine  -> sine_of_quadrant(quadrant + 1, high, low)
+    .Tangent -> tangent_kernel(high, low, quadrant & 1 != 0)
+}
+
+sine_of_quadrant :: fn(quadrant: i64, high: f64, low: f64) -> f64 = match quadrant & 3 {
+    0 -> sine_kernel(high, low, true)
+    1 -> cosine_kernel(high, low)
+    2 -> -sine_kernel(high, low, true)
+    _ -> -cosine_kernel(high, low)
+}
+
+// ---- kernels on [-pi/4, pi/4] ----------------------------------------------
+
+SINE_S1: f64: -0.16666666666666632
+SINE_S2: f64: 0.00833333333332249
+SINE_S3: f64: -0.0001984126982985795
+SINE_S4: f64: 2.7557313707070068e-06
+SINE_S5: f64: -2.5050760253406863e-08
+SINE_S6: f64: 1.58969099521155e-10
+
+// sin(x + y), y a tail below half an ulp of x, read only when `has_tail`.
+sine_kernel :: fn(x: f64, y: f64, has_tail: bool) -> f64 {
+    z :: x * x
+    w :: z * z
+    r :: SINE_S2 + z * (SINE_S3 + z * SINE_S4) + z * w * (SINE_S5 + z * SINE_S6)
+    v :: z * x
+    if !has_tail {
+        return x + v * (SINE_S1 + z * r)
+    }
+    return x - ((z * (0.5 * y - v * r) - y) - v * SINE_S1)
+}
+
+COSINE_C1: f64: 0.0416666666666666
+COSINE_C2: f64: -0.001388888888887411
+COSINE_C3: f64: 2.480158728947673e-05
+COSINE_C4: f64: -2.7557314351390663e-07
+COSINE_C5: f64: 2.087572321298175e-09
+COSINE_C6: f64: -1.1359647557788195e-11
+
+// cos(x + y), y a tail below half an ulp of x.
+cosine_kernel :: fn(x: f64, y: f64) -> f64 {
+    z :: x * x
+    w :: z * z
+    head :: z * (COSINE_C1 + z * (COSINE_C2 + z * COSINE_C3))
+    r :: head + w * w * (COSINE_C4 + z * (COSINE_C5 + z * COSINE_C6))
+    half_z :: 0.5 * z
+    rest :: 1.0 - half_z
+    return rest + (((1.0 - rest) - half_z) + (z * r - x * y))
+}
+
+// tan(x) = x + x^3 T0 + x^5 T1 + ...
+TANGENT_T0: f64: 0.3333333333333341
+TANGENT_T1: f64: 0.13333333333320124
+TANGENT_T2: f64: 0.05396825397622605
+TANGENT_T3: f64: 0.021869488294859542
+TANGENT_T4: f64: 0.0088632398235993
+TANGENT_T5: f64: 0.0035920791075913124
+TANGENT_T6: f64: 0.0014562094543252903
+TANGENT_T7: f64: 0.0005880412408202641
+TANGENT_T8: f64: 0.0002464631348184699
+TANGENT_T9: f64: 7.817944429395571e-05
+TANGENT_T10: f64: 7.140724913826082e-05
+TANGENT_T11: f64: -1.8558637485527546e-05
+TANGENT_T12: f64: 2.590730518636337e-05
+
+// pi/4 as a pair.
+PI_OVER_4: f64: 0.7853981633974483
+PI_OVER_4_LOW: f64: 3.061616997868383e-17
+
+// tan(x + y), or -1/tan(x + y) when `odd`.
+tangent_kernel :: fn(x: f64, y: f64, odd: bool) -> f64 {
+    // From 0.6744 on, tan(pi/4 - x) is evaluated instead.
+    if magnitude_word(x) >= 0x3FE5_9428 {
+        return tangent_near_pi_over_4(x, y, odd)
+    }
+    r :: tangent_rest(x, y)
+    w :: x + r
+    if !odd {
+        return w
+    }
+    // -1/(x + r) computed as a pair, the plain quotient being 2 ulps off.
+    w_high :: high_word_part(w)
+    v :: r - (w_high - x)
+    a :: -1.0 / w
+    a_high :: high_word_part(a)
+    return a_high + a * (1.0 + a_high * w_high + a_high * v)
+}
+
+tangent_near_pi_over_4 :: fn(x: f64, y: f64, odd: bool) -> f64 {
+    negative :: is_negative_bits(x.to_bits())
+    magnitude :: with_sign(x, negative)
+    tail :: with_sign(y, negative)
+    folded :: (PI_OVER_4 - magnitude) + (PI_OVER_4_LOW - tail)
+    r :: tangent_rest(folded, 0.0)
+    w :: folded + r
+    s: f64: if odd { -1.0 } else { 1.0 }
+    v :: s - 2.0 * (folded + (r - w * w / (w + s)))
+    return with_sign(v, negative)
+}
+
+// r of tan(x + y) ~ x + r.
+tangent_rest :: fn(x: f64, y: f64) -> f64 {
+    z :: x * x
+    w :: z * z
+    // The odd powers and the even ones, each a polynomial in x^4.
+    odd_tail :: TANGENT_T7 + w * (TANGENT_T9 + w * TANGENT_T11)
+    r :: TANGENT_T1 + w * (TANGENT_T3 + w * (TANGENT_T5 + w * odd_tail))
+    even_tail :: TANGENT_T8 + w * (TANGENT_T10 + w * TANGENT_T12)
+    v :: z * (TANGENT_T2 + w * (TANGENT_T4 + w * (TANGENT_T6 + w * even_tail)))
+    s :: z * x
+    return y + z * (s * (r + v) + y) + s * TANGENT_T0
+}
+
+// ---- reduction by pi/2 -----------------------------------------------------
+
+// 2/pi, and pi/2 in three parts of 33 bits each followed by its tail.
+INVERSE_PI_OVER_2: f64: 0.6366197723675814
+PI_OVER_2_FIRST: f64: 1.5707963267341256
+PI_OVER_2_FIRST_TAIL: f64: 6.077100506506192e-11
+PI_OVER_2_SECOND: f64: 6.077100506303966e-11
+PI_OVER_2_SECOND_TAIL: f64: 2.0222662487959506e-21
+PI_OVER_2_THIRD: f64: 2.0222662487111665e-21
+PI_OVER_2_THIRD_TAIL: f64: 8.4784276603689e-32
+
+// `function` of a finite x beyond pi/4, `word` its `magnitude_word`.
+reduced_trigonometric :: fn(x: f64, word: u64, function: Trigonometric) -> f64 {
+    if word >= 0x4139_21FB {
+        reduction :: reduce_large(x)
+        return quadrant_value(function, reduction.quadrant, reduction.high, reduction.low)
+    }
+    multiple :: short_multiple(word)
+    if multiple == 0.0 {
+        return medium_reduced(x, word, function)
+    }
+    // Up to 9pi/4, x - n pi/2 in one subtraction good to 85 bits.
+    signed_multiple :: with_sign(multiple, is_negative_bits(x.to_bits()))
+    z :: x - signed_multiple * PI_OVER_2_FIRST
+    high :: z - signed_multiple * PI_OVER_2_FIRST_TAIL
+    low :: (z - high) - signed_multiple * PI_OVER_2_FIRST_TAIL
+    return quadrant_value(function, i64(signed_multiple), high, low)
+}
+
+// The multiple of pi/2 nearest |x| for |x| up to 9pi/4, from the `word` of
+// |x|; 0 near pi/2, 2pi/2, 3pi/2 and 4pi/2, where the cancellation calls for
+// the medium reduction.
+short_multiple :: fn(word: u64) -> f64 {
+    if word <= 0x400F_6A7A {
+        if word & 0xF_FFFF == 0x9_21FB {
+            return 0.0
+        }
+        return if word <= 0x4002_D97C { 1.0 } else { 2.0 }
+    }
+    if word <= 0x4015_FDBC {
+        return if word == 0x4012_D97C { 0.0 } else { 3.0 }
+    }
+    if word <= 0x401C_463B {
+        return if word == 0x4019_21FB { 0.0 } else { 4.0 }
+    }
+    return 0.0
+}
+
+// `function` of x for |x| below 2^20 pi/2: x - n pi/2 with the parts of pi/2
+// it needs, one more each time the remainder loses bits to cancellation.
+// Rounding is to nearest, so the multiple never needs musl's correction for the
+// other rounding modes.
+medium_reduced :: fn(x: f64, word: u64, function: Trigonometric) -> f64 {
+    multiple :: x * INVERSE_PI_OVER_2 + ROUNDING_SHIFT - ROUNDING_SHIFT
+    r := x - multiple * PI_OVER_2_FIRST
+    w := multiple * PI_OVER_2_FIRST_TAIL
+    high := r - w
+    x_exponent :: i64(word >> 20)
+    if x_exponent - i64(exponent_of(high.to_bits())) > 16 {
+        t := r
+        w = multiple * PI_OVER_2_SECOND
+        r = t - w
+        w = multiple * PI_OVER_2_SECOND_TAIL - ((t - r) - w)
+        high = r - w
+        if x_exponent - i64(exponent_of(high.to_bits())) > 49 {
+            t = r
+            w = multiple * PI_OVER_2_THIRD
+            r = t - w
+            w = multiple * PI_OVER_2_THIRD_TAIL - ((t - r) - w)
+            high = r - w
+        }
+    }
+    low :: (r - high) - w
+    return quadrant_value(function, i64(multiple), high, low)
+}
+
+// ---- reduction of a large argument -----------------------------------------
+
+// x = quadrant pi/2 + (high + low), |high + low| <= pi/4.
+LargeReduction :: struct {
+    quadrant: i64
+    high: f64
+    low: f64
+}
+
+// The bits of 2/pi after the point, 24 to an entry: as many as the largest
+// double needs.
+TWO_OVER_PI_DIGITS: i64[]: [
+    0xA2F983, 0x6E4E44, 0x1529FC, 0x2757D1, 0xF534DD, 0xC0DB62, 0x95993C, 0x439041,
+    0xFE5163, 0xABDEBB, 0xC561B7, 0x246E3A, 0x424DD2, 0xE00649, 0x2EEA09, 0xD1921C,
+    0xFE1DEB, 0x1CB129, 0xA73EE8, 0x8235F5, 0x2EBB44, 0x84E99C, 0x7026B4, 0x5F7E41,
+    0x3991D6, 0x398353, 0x39F49C, 0x845F8B, 0xBDF928, 0x3B1FF8, 0x97FFDE, 0x05980F,
+    0xEF2F11, 0x8B5A0A, 0x6D1F6D, 0x367ECF, 0x27CB09, 0xB74F46, 0x3F669E, 0x5FEA2D,
+    0x7527BA, 0xC7EBE5, 0xF17B3D, 0x0739F7, 0x8A5292, 0xEA6BFB, 0x5FB11F, 0x8D5D08,
+    0x560330, 0x46FC7B, 0x6BABF0, 0xCFBC20, 0x9AF436, 0x1DA9E3, 0x91615E, 0xE61B08,
+    0x659985, 0x5F14A0, 0x68408D, 0xFFD880, 0x4D7327, 0x310606, 0x1556CA, 0x73A8C9,
+    0x60E27B, 0xC08C6B,
+]
+
+// pi/2 in parts of 24 bits.
+PI_OVER_2_PARTS: f64[]: [
+    1.570796251296997, 7.549789415861596e-08, 5.390302529957765e-15, 3.282003415807913e-22,
+    1.270655753080676e-29, 1.2293330898111133e-36, 2.7337005381646456e-44, 2.1674168387780482e-51,
+]
+
+// The terms of 2/pi multiplied beyond those x needs, for the precision of a
+// double, and the most terms a reduction holds.
+EXTRA_TERMS: i64: 4
+TERM_CAPACITY: i64: 20
+
+// x beyond 2^20 pi/2 reduced by pi/2: |x| written as three 24-bit digits
+// times 2^exponent, multiplied by the bits of 2/pi that reach the units.
+reduce_large :: fn(x: f64) -> LargeReduction {
+    bits :: x.to_bits()
+    z := ((bits & (ALL_BITS >> 12)) | ((EXPONENT_BIAS + 23) << 52)).from_bits()
+    digits: f64[]: [0.0, 0.0, 0.0]
+    for i in 0..<2 {
+        digits[i] = f64(i64(z))
+        z = (z - digits[i]) * TWO_TO_24
+    }
+    digits[2] = z
+    count: i64 = 3
+    for digits[count - 1] == 0.0 {
+        count -= 1
+    }
+    exponent :: i64(exponent_of(bits)) - i64(EXPONENT_BIAS + 23)
+    return reduce_digits(digits, count, exponent, is_negative_bits(bits))
+}
+
+// The reduction of the value of `digits` 2^exponent, `count` digits of 24
+// bits, the first non-zero, negated when `negative`.
+reduce_digits :: fn(digits: f64[], count: i64, exponent: i64, negative: bool) -> LargeReduction {
+    last_digit :: count - 1
+    // The entry of 2/pi from which the product reaches the units, and the
+    // exponent of the last product.
+    first_entry :: max((exponent - 3) / 24, 0)
+    scale := exponent - 24 * (first_entry + 1)
+    factors: f64[]: [0.0] * TERM_CAPACITY
+    for i in 0..=last_digit + EXTRA_TERMS {
+        entry :: first_entry - last_digit + i
+        factors[i] = if entry < 0 { 0.0 } else { f64(TWO_OVER_PI_DIGITS[entry]) }
+    }
+    products: f64[]: [0.0] * TERM_CAPACITY
+    for i in 0..=EXTRA_TERMS {
+        products[i] = digit_product(digits, last_digit, factors, i)
+    }
+    last_product := EXTRA_TERMS
+    integer_digits: i64[]: [0] * TERM_CAPACITY
+    quadrant: i64 = 0
+    // 0 below one half, else 1 or 2, the fraction being then 1 - z.
+    half: i64 = 0
+    z := 0.0
+    distilling := true
+    for distilling {
+        // The products as 24-bit integers, last first.
+        z = products[last_product]
+        for i in 0..<last_product {
+            whole :: f64(i64(TWO_TO_MINUS_24 * z))
+            integer_digits[i] = i64(z - TWO_TO_24 * whole)
+            z = products[last_product - 1 - i] + whole
+        }
+        z = z * power_of_two(scale)
+        z = z - 8.0 * portable_floor(z * 0.125)
+        quadrant = i64(z)
+        z = z - f64(quadrant)
+        half = 0
+        if scale > 0 {
+            carried :: integer_digits[last_product - 1] >> (24 - scale)
+            quadrant += carried
+            integer_digits[last_product - 1] -= carried << (24 - scale)
+            half = integer_digits[last_product - 1] >> (23 - scale)
+        } else if scale == 0 {
+            half = integer_digits[last_product - 1] >> 23
+        } else if z >= 0.5 {
+            half = 2
+        }
+        if half > 0 {
+            quadrant += 1
+            borrowed := false
+            for i in 0..<last_product {
+                digit :: integer_digits[i]
+                if borrowed {
+                    integer_digits[i] = 0xFF_FFFF - digit
+                } else if digit != 0 {
+                    borrowed = true
+                    integer_digits[i] = 0x100_0000 - digit
+                }
+            }
+            if scale == 1 {
+                integer_digits[last_product - 1] = integer_digits[last_product - 1] & 0x7F_FFFF
+            } else if scale == 2 {
+                integer_digits[last_product - 1] = integer_digits[last_product - 1] & 0x3F_FFFF
+            }
+            if half == 2 {
+                z = 1.0 - z
+                if borrowed {
+                    z = z - power_of_two(scale)
+                }
+            }
+        }
+        distilling = false
+        // A fraction that vanished on the digits taken: take more.
+        if z == 0.0 && are_zero(integer_digits, EXTRA_TERMS, last_product) {
+            added: i64 = 1
+            for integer_digits[EXTRA_TERMS - added] == 0 {
+                added += 1
+            }
+            for i in last_product + 1..=last_product + added {
+                factors[last_digit + i] = f64(TWO_OVER_PI_DIGITS[first_entry + i])
+                products[i] = digit_product(digits, last_digit, factors, i)
+            }
+            last_product += added
+            distilling = true
+        }
+    }
+    // Drop the zero digits, or split the fraction in 24-bit digits.
+    if z == 0.0 {
+        last_product -= 1
+        scale -= 24
+        for integer_digits[last_product] == 0 {
+            last_product -= 1
+            scale -= 24
+        }
+    } else {
+        z = z * power_of_two(-scale)
+        if z >= TWO_TO_24 {
+            whole :: f64(i64(TWO_TO_MINUS_24 * z))
+            integer_digits[last_product] = i64(z - TWO_TO_24 * whole)
+            last_product += 1
+            scale += 24
+            integer_digits[last_product] = i64(whole)
+        } else {
+            integer_digits[last_product] = i64(z)
+        }
+    }
+    // The fraction as doubles, then times pi/2.
+    weight := power_of_two(scale)
+    i := last_product
+    for i >= 0 {
+        products[i] = weight * f64(integer_digits[i])
+        weight = weight * TWO_TO_MINUS_24
+        i -= 1
+    }
+    times_pi: f64[]: [0.0] * TERM_CAPACITY
+    i = last_product
+    for i >= 0 {
+        sum := 0.0
+        k: i64 = 0
+        for k <= EXTRA_TERMS && k <= last_product - i {
+            sum += PI_OVER_2_PARTS[k] * products[i + k]
+            k += 1
+        }
+        times_pi[last_product - i] = sum
+        i -= 1
+    }
+    // Summed into a pair, smallest first.
+    high := 0.0
+    i = last_product
+    for i >= 0 {
+        high += times_pi[i]
+        i -= 1
+    }
+    low := times_pi[0] - high
+    for j in 1..=last_product {
+        low += times_pi[j]
+    }
+    // The remainder changes sign when the fraction was taken as 1 - z, and again
+    // for a negative x.
+    flipped :: (half != 0) != negative
+    quadrant_modulo_8 :: quadrant & 7
+    return LargeReduction {
+        .quadrant = if negative { -quadrant_modulo_8 } else { quadrant_modulo_8 },
+        .high = with_sign(high, flipped),
+        .low = with_sign(low, flipped),
+    }
+}
+
+// The product of `digits` and the factors of 2/pi that land on the term `i`.
+digit_product :: fn(digits: f64[], last_digit: i64, factors: f64[], i: i64) -> f64 {
+    sum := 0.0
+    for j in 0..=last_digit {
+        sum += digits[j] * factors[last_digit + i - j]
+    }
+    return sum
+}
+
+// Whether `digits` from `first` to `end` (excluded) are all zero: the fraction
+// then vanished on the terms taken.
+are_zero :: fn(digits: i64[], first: i64, end: i64) -> bool {
+    for i in first..<end {
+        if digits[i] != 0 {
+            return false
+        }
+    }
+    return true
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+// Every kind of double, with a sweep over a few turns, the neighbours of the
+// multiples of pi/2 where the reduction cancels, and large arguments.
+trigonometric_samples :: fn() -> f64[] {
+    samples :: sample_doubles()
+    for x in sweep(-20.0, 20.0, 4001) {
+        samples.push(x)
+    }
+    for k in 1..=200 {
+        multiple :: f64(k) * PI_OVER_2_HIGH
+        samples.push(multiple)
+        samples.push(-multiple)
+        samples.push((multiple.to_bits() + 1).from_bits())
+        samples.push((multiple.to_bits() - 1).from_bits())
+    }
+    large: f64[]: [
+        1e6, 1e9, 1e15, 1e22, 1e100, 1e300, 1.7976931348623157e308, 6.381956970095103e265,
+    ]
+    for x in large {
+        samples.push(x)
+        samples.push(-x)
+    }
+    return samples
+}
+
+@test
+test_portable_sin_matches_libm :: fn() -> void {
+    samples :: trigonometric_samples()
+    assert_eq(first_difference(samples, portable_sin, (x) -> sin(x), within_one_ulp), "")
+}
+
+@test
+test_portable_cos_matches_libm :: fn() -> void {
+    samples :: trigonometric_samples()
+    assert_eq(first_difference(samples, portable_cos, (x) -> cos(x), within_one_ulp), "")
+}
+
+// The tangent of a libm may stray past one ulp, so two results can differ by
+// two: the known values pin the correctly rounded one where they part.
+@test
+test_portable_tan_matches_libm :: fn() -> void {
+    samples :: trigonometric_samples()
+    within_two_ulps :: (a: f64, b: f64) -> within_ulps(a, b, 2)
+    assert_eq(first_difference(samples, portable_tan, (x) -> tan(x), within_two_ulps), "")
+}
+
+@test
+test_portable_trigonometry_known_values :: fn() -> void {
+    assert_eq(portable_sin(-0.0).to_bits(), SIGN_BIT)
+    assert_eq(portable_cos(0.0), 1.0)
+    assert_eq(portable_sin(1e22), -0.8522008497671888)
+    assert_eq(portable_tan(21845.333333333332), -3.6299682096515653)
+    assert(is_nan(portable_sin(INFINITY_VALUE)), "the sine of infinity is NaN")
+    assert(is_nan(portable_tan(invalid(0.0))), "the tangent of NaN is NaN")
+}

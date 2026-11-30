@@ -320,7 +320,7 @@ portable_log2 :: fn(x: f64) -> f64 {
     r :: (z - LOG2_CENTER_HIGH[index] - LOG2_CENTER_LOW[index]) * LOG2_INVERSE_CENTER[index]
     // r/ln2 as a pair, r split on its top 21 bits so that the first product is
     // exact.
-    r_high :: (r.to_bits() & HIGH_32_BITS).from_bits()
+    r_high :: high_word_part(r)
     r_low :: r - r_high
     scaled_high :: r_high * INVERSE_LN2_HIGH
     scaled_low :: r_low * INVERSE_LN2_HIGH + r * INVERSE_LN2_LOW
@@ -340,7 +340,7 @@ log2_near_one :: fn(x: f64) -> f64 {
         return 0.0
     }
     r :: x - 1.0
-    r_high :: (r.to_bits() & HIGH_32_BITS).from_bits()
+    r_high :: high_word_part(r)
     r_low :: r - r_high
     high :: r_high * INVERSE_LN2_HIGH
     scaled_low :: r_low * INVERSE_LN2_HIGH + r * INVERSE_LN2_LOW
@@ -492,7 +492,7 @@ portable_log10 :: fn(x: f64) -> f64 {
     odd :: z * (LOG10_C1 + w * (LOG10_C3 + w * (LOG10_C5 + w * LOG10_C7)))
     // high + low = f - f^2/2 + s (f^2/2 + odd + even) ~ log(1 + f), high on 21
     // bits.
-    high :: ((f - half_square).to_bits() & HIGH_32_BITS).from_bits()
+    high :: high_word_part(f - half_square)
     low :: f - high - half_square + s * (half_square + (odd + even))
     // log10(1 + f) + k log10(2), added in extra precision.
     value_high :: high * INVERSE_LN10_HIGH

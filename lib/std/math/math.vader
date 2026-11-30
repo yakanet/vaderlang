@@ -149,29 +149,84 @@ log10 :: fn(x: f64) -> f64 = portable_log10(x)
 // ---- Trigonometry ---------------------------------------------------------
 
 /// Sine of `x` in radians.
-@extern(LIBM, "sin")
+@target
 export sin :: fn(x: f64) -> f64
+
+@target(.Linux, .Darwin, .Windows)
+@extern(LIBM, "sin")
+sin :: fn(x: f64) -> f64
+
+@target(.Wasi, .Browser)
+sin :: fn(x: f64) -> f64 = portable_sin(x)
+
 /// Cosine of `x` in radians.
-@extern(LIBM, "cos")
+@target
 export cos :: fn(x: f64) -> f64
+
+@target(.Linux, .Darwin, .Windows)
+@extern(LIBM, "cos")
+cos :: fn(x: f64) -> f64
+
+@target(.Wasi, .Browser)
+cos :: fn(x: f64) -> f64 = portable_cos(x)
+
 /// Tangent of `x` in radians.
-@extern(LIBM, "tan")
+@target
 export tan :: fn(x: f64) -> f64
+
+@target(.Linux, .Darwin, .Windows)
+@extern(LIBM, "tan")
+tan :: fn(x: f64) -> f64
+
+@target(.Wasi, .Browser)
+tan :: fn(x: f64) -> f64 = portable_tan(x)
+
 /// Arc sine of `x`, in radians in `[-PI/2, PI/2]`: `NaN` outside `[-1, 1]`.
-@extern(LIBM, "asin")
+@target
 export asin :: fn(x: f64) -> f64
+
+@target(.Linux, .Darwin, .Windows)
+@extern(LIBM, "asin")
+asin :: fn(x: f64) -> f64
+
+@target(.Wasi, .Browser)
+asin :: fn(x: f64) -> f64 = portable_asin(x)
+
 /// Arc cosine of `x`, in radians in `[0, PI]`: `NaN` outside `[-1, 1]`.
-@extern(LIBM, "acos")
+@target
 export acos :: fn(x: f64) -> f64
+
+@target(.Linux, .Darwin, .Windows)
+@extern(LIBM, "acos")
+acos :: fn(x: f64) -> f64
+
+@target(.Wasi, .Browser)
+acos :: fn(x: f64) -> f64 = portable_acos(x)
+
 /// Arc tangent of `x`, in radians in `[-PI/2, PI/2]`.
-@extern(LIBM, "atan")
+@target
 export atan :: fn(x: f64) -> f64
+
+@target(.Linux, .Darwin, .Windows)
+@extern(LIBM, "atan")
+atan :: fn(x: f64) -> f64
+
+@target(.Wasi, .Browser)
+atan :: fn(x: f64) -> f64 = portable_atan(x)
+
 /// Angle of the point `(x, y)` from the positive x axis, in radians in
 /// `[-PI, PI]`: the arc tangent of `y / x`, in the quadrant of the point.
 /// @param y  the ordinate, the first argument as in C.
 /// @param x  the abscissa.
-@extern(LIBM, "atan2")
+@target
 export atan2 :: fn(y: f64, x: f64) -> f64
+
+@target(.Linux, .Darwin, .Windows)
+@extern(LIBM, "atan2")
+atan2 :: fn(y: f64, x: f64) -> f64
+
+@target(.Wasi, .Browser)
+atan2 :: fn(y: f64, x: f64) -> f64 = portable_atan2(y, x)
 
 // ---- Float classification -------------------------------------------------
 //

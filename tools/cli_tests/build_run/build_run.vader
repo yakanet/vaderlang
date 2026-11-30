@@ -445,12 +445,13 @@ test_a_wasm_build_reads_files_through_std_fs :: fn() -> void {
 }
 
 // The compiler builds for `wasi-wasm32`, whose `std` bodies hold state the host's
-// leave to the system, and under wasmtime it bakes a `@comptime` value that reads
-// a file: the evaluation calls `wasi:filesystem`, which the VM serves with the
-// compiler's own imports. `--run` lends the repository as `.`, where `VADER_HOME`
-// points, and the temporary folder under its own path.
+// leave to the system, and under wasmtime it bakes `@comptime` values that read a
+// file and call `std/math`: the file read calls `wasi:filesystem`, which the VM
+// serves with the compiler's own imports, and the math runs the Vader bodies of
+// WASI, there being no libm. `--run` lends the repository as `.`, where
+// `VADER_HOME` points, and the temporary folder under its own path.
 @test
-test_the_compiler_built_for_wasi_reads_a_file_at_comptime :: fn() -> void {
+test_the_compiler_built_for_wasi_evaluates_comptime_values :: fn() -> void {
     dir :: staged(
         "wasm_compiler_comptime",
         """
@@ -458,10 +459,13 @@ test_the_compiler_built_for_wasi_reads_a_file_at_comptime :: fn() -> void {
 
         import "std/abort"
         import "std/fs"
+        import "std/math"
 
         TEXT :: @comptime read_file_string("data.txt") else panic("no data")
+        SINE :: @comptime sin(1.0)
+        ROOT :: @comptime pow(2.0, 0.5)
 
-        main :: fn() -> i32 = i32(TEXT.byte_len())
+        main :: fn() -> i32 = i32(TEXT.byte_len()) + i32(SINE + ROOT)
         """,
     )
     assert_succeeds(write_file("${dir}/data.txt", "read at comptime"))
@@ -476,6 +480,8 @@ test_the_compiler_built_for_wasi_reads_a_file_at_comptime :: fn() -> void {
     ran :: vader_in(toolchain_home(), build + dump, [["VADER_HOME", "."]], 240.seconds())
     assert(ran.exit == 0, ran.stdout + ran.stderr)
     assert("`@comptime TEXT = \"read at comptime\"`" in ran.stdout, ran.stdout + ran.stderr)
+    assert("`@comptime SINE = 0.8414709848078965_f64`" in ran.stdout, ran.stdout + ran.stderr)
+    assert("`@comptime ROOT = 1.4142135623730951_f64`" in ran.stdout, ran.stdout + ran.stderr)
 }
 
 // Under WASI a relative path resolves against the working directory of the

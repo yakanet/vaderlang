@@ -121,7 +121,7 @@ wasmtime run -S p3 -W component-model-threading -W exceptions app.wasm
 
 The backend translates part of the language, and a build that meets the rest stops and names it. Beyond that:
 
-- a function of a C library (`@extern` of a `CLibrary`) does not build;
+- a function of a C library (`@extern` of a `CLibrary`) does not build, but `std/math` computes its own in Vader there;
 - `std/net` has no WASI body, so a program that opens a socket does not build;
 - `std/process` launches nothing;
 - the tasks run one at a time;

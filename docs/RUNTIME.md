@@ -625,7 +625,8 @@ reach `main` through the runtime too.
 written in Vader, `lib/system/posix/`, `darwin/` and `windows/`, which
 `std/console`, `std/env`, `std/fs`, `std/io`, `std/process`, `std/time` and
 `std/tty` select with `@target`; `std/math` takes
-`sqrt`, `pow` and the trigonometric functions from libm the same way. How each
+`sqrt`, `pow` and the trigonometric functions from libm the same way, and computes
+them in Vader on WASI, which has no libm (`lib/std/math/portable*.vader`). How each
 backend calls them is in [`ARCHITECTURE.md`](ARCHITECTURE.md), *Foreign calls*. A
 few accessors stay in the C runtime, for what a foreign call cannot express, such
 as a member of a C struct or `errno`

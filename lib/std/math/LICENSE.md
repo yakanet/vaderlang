@@ -29,7 +29,7 @@ musl as a whole, which covers every function:
     Copyright (c) 2018, Arm Limited.
     SPDX-License-Identifier: MIT
 
-`log10`, from FreeBSD's msun, adds:
+`log10` and the trigonometric functions, from FreeBSD's msun, add:
 
     Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
 

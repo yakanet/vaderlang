@@ -15,7 +15,12 @@ std_console$write_bytes <- lib/std/console/console.vader:78
 std_console$write_text <- lib/std/console/console.vader:101
 std_io$io_error_of <- lib/std/io/io.vader:149
 std_io$last_io_error <- lib/std/io/io.vader:124
+std_math$acos <- (extern)
+std_math$asin <- (extern)
+std_math$atan <- (extern)
+std_math$atan2 <- (extern)
 std_math$ceil <- (extern)
+std_math$cos <- (extern)
 std_math$exp <- (extern)
 std_math$floor <- (extern)
 std_math$hypot <- (extern)
@@ -24,7 +29,9 @@ std_math$log10 <- (extern)
 std_math$log2 <- (extern)
 std_math$pow <- (extern)
 std_math$round <- (extern)
+std_math$sin <- (extern)
 std_math$sqrt <- (extern)
+std_math$tan <- (extern)
 std_math$trunc <- (extern)
 std_runtime_wait$wait_for <- lib/std/runtime/wait/wait.vader:42
 std_time$monotonic_ns <- lib/std/time/time.vader:99

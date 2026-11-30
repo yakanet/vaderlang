@@ -44,13 +44,13 @@ scaled_exp :: fn(x: f64, tail: f64, negative: bool) -> f64 {
     // near their ends, which `scaled_exp_out_of_range` handles.
     if top -% 0x3C9 >= 0x8000_0000 {
         near_one :: 1.0 + x
-        return if negative { -near_one } else { near_one }
+        return with_sign(near_one, negative)
     }
     if top >= 0x409 {
         if is_negative_bits(x_bits) {
             return if negative { NEGATIVE_ZERO } else { 0.0 }
         }
-        return if negative { -INFINITY_VALUE } else { INFINITY_VALUE }
+        return with_sign(INFINITY_VALUE, negative)
     }
     shifted :: INVERSE_LN2_TIMES_128 * x + ROUNDING_SHIFT
     k_bits :: shifted.to_bits()

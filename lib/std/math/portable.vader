@@ -29,6 +29,8 @@ NEGATIVE_ZERO: f64: SIGN_BIT.from_bits()
 TWO_TO_52: f64: ((EXPONENT_BIAS + 52) << 52).from_bits()
 TWO_TO_27: f64: ((EXPONENT_BIAS + 27) << 52).from_bits()
 TWO_TO_54: f64: ((EXPONENT_BIAS + 54) << 52).from_bits()
+TWO_TO_24: f64: ((EXPONENT_BIAS + 24) << 52).from_bits()
+TWO_TO_MINUS_24: f64: ((EXPONENT_BIAS - 24) << 52).from_bits()
 TWO_TO_700: f64: ((EXPONENT_BIAS + 700) << 52).from_bits()
 TWO_TO_1009: f64: ((EXPONENT_BIAS + 1009) << 52).from_bits()
 TWO_TO_MINUS_700: f64: ((EXPONENT_BIAS - 700) << 52).from_bits()
@@ -45,6 +47,22 @@ signed_exponent :: fn(bits: u64) -> i64 = i64((bits >> 52) ^ 0x800) - 0x800
 
 // The bits of a positive subnormal `x` made normal, its exponent going below 0.
 normalized_bits :: fn(x: f64) -> u64 = (x * TWO_TO_52).to_bits() -% (52 << 52)
+
+// 2^exponent, for an exponent of the normals.
+power_of_two :: fn(exponent: i64) -> f64 = ((u64(exponent) +% EXPONENT_BIAS) << 52).from_bits()
+
+// The upper 32 bits of |x|: sign cleared, the exponent and 20 bits of mantissa.
+magnitude_word :: fn(x: f64) -> u64 = (x.to_bits() >> 32) & 0x7FFF_FFFF
+
+// x with its low 32 bits cleared: 21 bits of mantissa, whose products are exact.
+high_word_part :: fn(x: f64) -> f64 = (x.to_bits() & HIGH_32_BITS).from_bits()
+
+with_sign :: fn(magnitude: f64, negative: bool) -> f64 {
+    if negative {
+        return -magnitude
+    }
+    return magnitude
+}
 
 // The NaN an invalid operation gives.
 invalid :: fn(x: f64) -> f64 = (x - x) / (x - x)
@@ -315,9 +333,9 @@ sweep :: fn(low: f64, high: f64, count: i64) -> f64[] {
 // Whether `a` and `b` are the same double, any NaN being the same as another.
 same_double :: fn(a: f64, b: f64) -> bool = a.to_bits() == b.to_bits() || (is_nan(a) && is_nan(b))
 
-// Whether `a` and `b`, of one sign, are at most one double apart: what a
-// function that is not correctly rounded may differ by from another.
-within_one_ulp :: fn(a: f64, b: f64) -> bool {
+// Whether `a` and `b`, of one sign, are at most `limit` doubles apart: one is
+// what a function that is not correctly rounded may differ by from another.
+within_ulps :: fn(a: f64, b: f64, limit: u64) -> bool {
     if same_double(a, b) {
         return true
     }
@@ -326,8 +344,10 @@ within_one_ulp :: fn(a: f64, b: f64) -> bool {
     }
     low :: min(a.to_bits(), b.to_bits())
     high :: max(a.to_bits(), b.to_bits())
-    return high - low <= 1
+    return high - low <= limit
 }
+
+within_one_ulp :: fn(a: f64, b: f64) -> bool = within_ulps(a, b, 1)
 
 // The first of `samples` on which `computed` and `expected` do not `agree`, as
 // text.
