@@ -65,6 +65,10 @@ export VmState :: struct {
     /// The working directory of the `@comptime` evaluation running, which
     /// `Runtime.comptime_working_directory` answers; null outside one.
     comptime_working_directory: string | null = null
+    /// The stream or the future each type holds, in what the functions of WIT
+    /// interfaces return (`wit_host.vader`); null until one is first served.
+    @internal
+    wit_handles: Map<i32, HeldNode> | null = null
 }
 
 /// Verify a `BytecodeModule` and wrap it in the runtime `VmState` `exec`

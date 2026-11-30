@@ -393,7 +393,16 @@ export ends_with :: fn(self: Path, suffix: Path) -> bool {
 ///   "../foo".to_path().normalize()    // "../foo"
 export normalize :: fn(self: Path) -> Path = Path(normalize_on(string(self), current_os()))
 
-normalize_on :: fn(s: string, os: Os) -> string {
+/// `s` normalized under the path rules of `os`, as `normalize` does for the OS
+/// the program runs on: for a caller that knows the OS without asking it, as the
+/// body of one `@target` does, which a `@comptime` evaluation cannot ask.
+///
+/// @param s   the path, `/`-separated.
+/// @param os  the OS whose paths these are: it says what a root is.
+/// @example
+///   # import "std/target"
+///   normalize_on("C:/../x", .Windows)   // "C:/x"
+export normalize_on :: fn(s: string, os: Os) -> string {
     n :: s.byte_len()
     if n == 0 {
         return s

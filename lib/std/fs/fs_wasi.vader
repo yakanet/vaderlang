@@ -87,7 +87,9 @@ covers :: fn(prefix: string, path: string) -> bool {
     if prefix == "" {
         return !path.starts_with("/")
     }
-    return to_path(path).starts_with(to_path(prefix))
+    // `Path`, not `to_path`: trimming a trailing `/` asks for the OS, and
+    // `starts_with` already takes a prefix that ends with one.
+    return Path(path).starts_with(Path(prefix))
 }
 
 // A failure of `wasi:filesystem` as an `IOError`.
@@ -267,7 +269,7 @@ system_exists :: fn(path: string) -> bool = stat_of(path) != null
 @target(.Wasi)
 system_real_path :: fn(path: string) -> Path | IOError {
     reached :: stat_at(path, true) else return reached
-    return path.to_path()
+    return Path(path)
 }
 
 @target(.Wasi)

@@ -1128,6 +1128,13 @@ serve_import :: fn(
         state.comptime_working_directory = path
         return HostOk { .value = BoolVal(true) }
     }
+    // A stream or a future a function of an interface returned (`wit_host.vader`).
+    match id {
+        .WasmStreamRead | .WasmFutureWait | .WasmStreamDrop | .WasmFutureDrop -> {
+            return serve_wit_handle(state, id, info, args, origin)
+        }
+        _ -> {}
+    }
     // A thread primitive by a thread of the host (`guest_threads.vader`).
     served :: serve_thread_primitive(state, m, id, args, origin, is_comptime) else is null {
         return dispatch_import(

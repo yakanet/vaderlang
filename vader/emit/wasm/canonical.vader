@@ -403,7 +403,7 @@ push_load :: fn(a: Adapter, t: WitType, address: i32) -> i32 | WasmUnsupported {
     value :: a.result_local() else return value
     wit :: a.imp.wit else return no_lowering(t, a.function)
     result_type :: a.imp.signature.result_types[0]
-    load :: canonical_load(a.ctx, t, result_type, result_holders(a.imp, wit), a.function)
+    load :: canonical_load(a.ctx, t, result_type, result_holders(a.imp.wit_types, wit), a.function)
         else return load
     a.body.push(local_set(value, call(load, [local_get(address)])))
     return value

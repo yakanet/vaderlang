@@ -72,7 +72,7 @@ store_body :: fn(
 }
 
 // The types no store helper writes yet: they need the holders of their parts
-// (`canonical_holders.vader`), or a copy of their elements.
+// (`vader/core/wit/holders.vader`), or a copy of their elements.
 NotStoredYet :: WitList | WitResult | WitOption | WitVariant | WitStream | WitFuture
 
 // An unsigned integer of `bytes` bytes at the address.

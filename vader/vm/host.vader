@@ -151,9 +151,10 @@ export dispatch_import :: fn(
     }
     match id {
     // ---- std/string family ----------------------------------------------
-    // Served by `serve_import` (`reg_exec.vader`), which holds the type table
-    // and the working directory of a `@comptime` evaluation.
-    .DeepCopy | .ComptimeWorkingDirectory | .ComptimeSetWorkingDirectory -> {}
+    // Served by `serve_import` (`reg_exec.vader`), which holds the type table,
+    // the imports and the working directory of a `@comptime` evaluation.
+    .DeepCopy | .ComptimeWorkingDirectory | .ComptimeSetWorkingDirectory | .WasmStreamRead
+        | .WasmFutureWait | .WasmStreamDrop | .WasmFutureDrop -> {}
     .BytesToString -> {
         // bytes->string : the native interns the bytes verbatim (no UTF-8
         // validation): straight from the view a `s.bytes()` reads, else
@@ -196,11 +197,6 @@ export dispatch_import :: fn(
         | .SchedulerWatchExit | .WaitStop | .WaitFor -> {
         message :: "${info.mangled_name}: a thread primitive reached the host dispatch"
         return Trap { .message = message }
-    }
-    // A stream or a future of a component exists in a WASM build only: `system/wasi`
-    // reaches these on WASI alone, so only a direct call of `Runtime` gets here.
-    .WasmStreamRead | .WasmFutureWait | .WasmStreamDrop | .WasmFutureDrop -> {
-        return Trap { .message = "${info.mangled_name}: only a WASM build reads a component stream" }
     }
     // The threads of the component model exist in a WASM build only: the scheduler
     // reaches these on WASI alone, so only a direct call of `Runtime` gets here.
@@ -429,6 +425,10 @@ dispatch_extern :: fn(
     // A foreign call at comptime is allowed: SPEC §14 *Sandbox*. What the compiler
     // owes ITSELF is checked by `bootstrap/verify.sh` (stage1 == stage2), not
     // here.
+    // A function of a WIT interface has no symbol: the compiler serves it.
+    if info.wasm_interface != null {
+        return serve_wit_import(info, stack, arg_base, at_pc)
+    }
     types :: state.bc.types
     params :: info.signature.params
     // The VM sees no `print`, only the system calls beneath it: a standard stream

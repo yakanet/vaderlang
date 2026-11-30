@@ -1,0 +1,423 @@
+// vader/vm/wit_host: the functions of WIT interfaces that a program run by the
+// VM calls, served by the compiler's own imports of them.
+//
+// In the compiler built for WASI, a `@comptime` value runs the WASI bodies of
+// `std`, which call functions of WIT interfaces that no foreign call reaches.
+// The compiler and the program it runs are one instance of the component, so a
+// handle the host gave the compiler (a descriptor, a stream, a future) is one
+// the program may hold: it crosses as its integer. What is served is what
+// reading a file reaches; the rest of the interfaces traps, naming the function.
+//
+// The host takes a stream back once it ends, a future once it resolves, and the
+// compiler's copy of the handle then holds 0: the program's copy is set the
+// same, so a later `drop` of it does nothing.
+
+module "vader/vm"
+
+bc :: import "vader/core/bytecode"
+import "std/abort"
+import "std/collections"
+import "std/iter"
+import "vader/core/wit"
+Wasi :: import "system/wasi"
+WasiFs :: import "wasi:filesystem/types@0.3.0"
+WasiPreopens :: import "wasi:filesystem/preopens@0.3.0"
+
+FILESYSTEM_TYPES    :: "wasi:filesystem/types@0.3.0"
+FILESYSTEM_PREOPENS :: "wasi:filesystem/preopens@0.3.0"
+
+/// Serve the `@extern` `info` of a WIT interface, its arguments at
+/// `stack[arg_base ..]`.
+///
+/// @param info      the import, which names a `WasmInterface`.
+/// @param stack     the operand stack.
+/// @param arg_base  index of the first argument.
+/// @param at_pc     program counter, for trap messages.
+/// @return          the function's result, or a `Trap` when no function of an
+///                  interface can be served here.
+@target
+serve_wit_import :: fn(info: bc.BcImport, stack: Value[], arg_base: i64, at_pc: i32) -> HostCallResult =
+    wit_trap(info, at_pc, "only a WASM build serves a function of a WIT interface")
+
+@target(.Wasi)
+serve_wit_import :: fn(info: bc.BcImport, stack: Value[], arg_base: i64, at_pc: i32) -> HostCallResult {
+    interface :: info.wasm_interface else return wit_trap(info, at_pc, UNSERVED)
+    wit :: info.wit else return wit_trap(info, at_pc, UNSERVED)
+    // Every node a value is built for is then held (`held_type`).
+    if info.wit_types.len() != wit_roots(wit).map(wit_node_count).sum() {
+        return wit_trap(info, at_pc, "its import records no type for each part of its values")
+    }
+    call :: WitCall {
+        .info = info,
+        .wit = wit,
+        .stack = stack,
+        .arg_base = arg_base,
+        .at_pc = at_pc,
+    }
+    name :: bc.qualified_interface_name(interface)
+    if name == FILESYSTEM_PREOPENS && info.extern_name == "get-directories" {
+        return call.get_directories()
+    }
+    if name != FILESYSTEM_TYPES {
+        return call.unserved()
+    }
+    return match info.extern_name {
+        "[resource-drop]descriptor"          -> call.drop_descriptor()
+        "[method]descriptor.open-at"         -> call.open_at()
+        "[method]descriptor.stat"            -> call.stat()
+        "[method]descriptor.stat-at"         -> call.stat_at()
+        "[method]descriptor.read-via-stream" -> call.read_via_stream()
+        _                                    -> call.unserved()
+    }
+}
+
+/// Serve the `Runtime` service `id` on a stream or a future a function of an
+/// interface returned, the handle first in `args`.
+///
+/// @param state  the program, for the imports that say what the handle is.
+/// @param id     `WasmStreamRead`, `WasmFutureWait`, `WasmStreamDrop` or
+///               `WasmFutureDrop`.
+/// @param info   the import of the service, for trap messages.
+/// @param args   the arguments of the service.
+/// @param at_pc  program counter, for trap messages.
+/// @return       what the service returns, or a `Trap` when the handle is of a
+///               type the compiler cannot read.
+@target
+serve_wit_handle :: fn(
+    state: VmState,
+    id: bc.RuntimeService,
+    info: bc.BcImport,
+    args: Value[],
+    at_pc: i32,
+) -> HostCallResult = wit_trap(info, at_pc, "only a WASM build reads a component stream")
+
+@target(.Wasi)
+serve_wit_handle :: fn(
+    state: VmState,
+    id: bc.RuntimeService,
+    info: bc.BcImport,
+    args: Value[],
+    at_pc: i32,
+) -> HostCallResult {
+    label :: "${info.extern_name} handle"
+    held :: read_struct(args[0], at_pc, label) else return held
+    handle :: handle_of(held, at_pc, label) else return handle
+    node :: handle_nodes(state)[held.type_id] else {
+        return wit_trap(info, at_pc, "a handle no function of an interface returns")
+    }
+    if is_byte_stream(node.type) {
+        stream :: WasmReadable<u8> { .handle = handle }
+        served :: serve_byte_stream(state, id, stream, args, at_pc) else return served
+        held.fields[0] = I32Val(stream.handle)
+        return served
+    }
+    if is_filesystem_future(node.type) {
+        future :: WasmFuture<void | WasiFs.ErrorCode> { .handle = handle }
+        served :: serve_filesystem_future(id, future, node) else return served
+        held.fields[0] = I32Val(future.handle)
+        return served
+    }
+    unread :: "the compiler built for WASI cannot read a `${wit_type_text(node.type)}`"
+    return wit_trap(info, at_pc, unread)
+}
+
+// ---- the functions served -------------------------------------------------
+
+// A call of a function of an interface.
+WitCall :: struct {
+    info: bc.BcImport
+    wit: WitFunction
+    stack: Value[]
+    arg_base: i64
+    at_pc: i32
+}
+
+// A node of the WIT tree of a value, and the types that hold it and its parts.
+HeldNode :: struct {
+    type: WitType
+    holders: WitHolders
+}
+
+UNSERVED :: "the compiler built for WASI does not serve it"
+
+// A trap naming the import `info`, for `reason`.
+wit_trap :: fn(info: bc.BcImport, at_pc: i32, reason: string) -> Trap =
+    Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: ${reason}" }
+
+unserved :: fn(call: WitCall) -> Trap = wit_trap(call.info, call.at_pc, UNSERVED)
+
+child :: fn(n: HeldNode, k: i64) -> HeldNode = HeldNode {
+    .type = wit_children(n.type)[k],
+    .holders = child_holders(n.holders, n.type, k),
+}
+
+// The table was checked whole by `serve_wit_import`, and every node a value is
+// built for is held.
+held_type :: fn(n: HeldNode) -> i32 = holder_of(n.holders) else -1
+
+// Only called for a function that returns something.
+result_node :: fn(call: WitCall) -> HeldNode {
+    result :: call.wit.result else panic("`${call.info.extern_name}` returns nothing")
+    return HeldNode { .type = result, .holders = result_holders(call.info.wit_types, call.wit) }
+}
+
+arg :: fn(call: WitCall, i: i64) -> Value = call.stack[call.arg_base + i]
+
+arg_label :: fn(call: WitCall, i: i64) -> string = "${call.info.extern_name} argument ${i}"
+
+// The handle a resource, a stream or a future holds in its one field.
+handle_of :: fn(v: Value, at_pc: i32, label: string) -> i32 | Trap {
+    field :: read_struct_field(v, 0, at_pc, label) else return field
+    handle :: read_i32(field, at_pc, label) else return handle
+    return i32(handle)
+}
+
+descriptor_arg :: fn(call: WitCall, i: i64) -> WasiFs.Descriptor | Trap {
+    handle :: handle_of(call.arg(i), call.at_pc, call.arg_label(i)) else return handle
+    return WasiFs.Descriptor { .handle = handle }
+}
+
+// The flags the argument `i` is, in the order WIT declares them.
+flags_arg :: fn(call: WitCall, i: i64) -> bool[] | Trap {
+    label :: call.arg_label(i)
+    flags :: read_struct(call.arg(i), call.at_pc, label) else return flags
+    out: bool[]: []
+    for field in flags.fields {
+        set :: read_bool(field, call.at_pc, label) else return set
+        out.push(bool(set))
+    }
+    return out
+}
+
+path_flags_arg :: fn(call: WitCall, i: i64) -> WasiFs.PathFlags | Trap {
+    flags :: call.flags_arg(i) else return flags
+    return WasiFs.PathFlags { .symlink_follow = flags[0] }
+}
+
+string_arg :: fn(call: WitCall, i: i64) -> string | Trap {
+    s :: read_string(call.arg(i), call.at_pc, call.arg_label(i)) else return s
+    return string(s)
+}
+
+// `get-directories`: the preopened directories, each a descriptor and its name.
+get_directories :: fn(call: WitCall) -> HostCallResult {
+    list :: call.result_node()
+    pair :: list.child(0)
+    elements: Value[]: []
+    for entry in WasiPreopens.get_directories() {
+        fields: Value[]: [handle_value(entry.0.handle, pair.child(0)), StringVal(entry.1)]
+        elements.push(StructVal { .type_id = pair.held_type(), .fields = fields })
+    }
+    return HostOk { .value = ArrayVal { .type_id = list.held_type(), .elements = elements } }
+}
+
+drop_descriptor :: fn(call: WitCall) -> HostCallResult {
+    descriptor :: call.descriptor_arg(0) else return descriptor
+    WasiFs.drop(descriptor)
+    return HostOk { .value = NullVal {} }
+}
+
+// `open-at`: the descriptor of the file at a path under a directory.
+open_at :: fn(call: WitCall) -> HostCallResult {
+    directory :: call.descriptor_arg(0) else return directory
+    path_flags :: call.path_flags_arg(1) else return path_flags
+    path :: call.string_arg(2) else return path
+    open :: call.flags_arg(3) else return open
+    access :: call.flags_arg(4) else return access
+    open_flags :: WasiFs.OpenFlags {
+        .create = open[0],
+        .directory = open[1],
+        .exclusive = open[2],
+        .truncate = open[3],
+    }
+    descriptor_flags :: WasiFs.DescriptorFlags {
+        .read = access[0],
+        .write = access[1],
+        .file_integrity_sync = access[2],
+        .data_integrity_sync = access[3],
+        .requested_write_sync = access[4],
+        .mutate_directory = access[5],
+    }
+    result :: call.result_node()
+    opened :: WasiFs.open_at(directory, path_flags, path, open_flags, descriptor_flags)
+        else is WasiFs.ErrorCode { return HostOk { .value = error_value(opened, result.child(1)) } }
+    return HostOk { .value = handle_value(opened.handle, result.child(0)) }
+}
+
+stat :: fn(call: WitCall) -> HostCallResult {
+    descriptor :: call.descriptor_arg(0) else return descriptor
+    return HostOk { .value = stat_result(WasiFs.stat(descriptor), call.result_node()) }
+}
+
+stat_at :: fn(call: WitCall) -> HostCallResult {
+    directory :: call.descriptor_arg(0) else return directory
+    flags :: call.path_flags_arg(1) else return flags
+    path :: call.string_arg(2) else return path
+    return HostOk {
+        .value = stat_result(WasiFs.stat_at(directory, flags, path), call.result_node()),
+    }
+}
+
+// `read-via-stream`: the stream of a file's bytes from an offset, and the future
+// of how it ends.
+read_via_stream :: fn(call: WitCall) -> HostCallResult {
+    descriptor :: call.descriptor_arg(0) else return descriptor
+    offset :: read_i64(call.arg(1), call.at_pc, call.arg_label(1)) else return offset
+    [bytes, done] :: WasiFs.read_via_stream(descriptor, u64(offset))
+    pair :: call.result_node()
+    fields: Value[]: [
+        handle_value(bytes.handle, pair.child(0)),
+        handle_value(done.handle, pair.child(1)),
+    ]
+    return HostOk { .value = StructVal { .type_id = pair.held_type(), .fields = fields } }
+}
+
+// ---- the values returned --------------------------------------------------
+
+// The resource, the stream or the future that `handle` designates, held as `n`.
+handle_value :: fn(handle: i32, n: HeldNode) -> Value =
+    StructVal { .type_id = n.held_type(), .fields = [I32Val(handle)] }
+
+// What `stat` or `stat-at` returns, a `result` held as `n`.
+stat_result :: fn(stat: WasiFs.DescriptorStat | WasiFs.ErrorCode, n: HeldNode) -> Value {
+    if stat is WasiFs.ErrorCode {
+        return error_value(stat, n.child(1))
+    }
+    record :: n.child(0)
+    fields: Value[]: [
+        descriptor_type_value(stat.type, record.child(0)),
+        I64Val(i64(stat.link_count)),
+        I64Val(i64(stat.size)),
+        instant_value(stat.data_access_timestamp, record.child(3)),
+        instant_value(stat.data_modification_timestamp, record.child(4)),
+        instant_value(stat.status_change_timestamp, record.child(5)),
+    ]
+    return StructVal { .type_id = record.held_type(), .fields = fields }
+}
+
+// A `descriptor-type` and an `error-code` are variants held as `n`: their one
+// case that carries something, `other`, is the child 0 of `n`, and the others
+// are the enum `n` holds.
+descriptor_type_value :: fn(t: WasiFs.DescriptorType, n: HeldNode) -> Value {
+    if t is WasiFs.DescriptorTypeOther {
+        return other_value(t.value, n.child(0))
+    }
+    return bare_case_value(i32(t), n)
+}
+
+error_value :: fn(e: WasiFs.ErrorCode, n: HeldNode) -> Value {
+    if e is WasiFs.ErrorCodeOther {
+        return other_value(e.value, n.child(0))
+    }
+    return bare_case_value(i32(e), n)
+}
+
+bare_case_value :: fn(case: i32, n: HeldNode) -> Value =
+    NominalVal { .type_id = n.held_type(), .inner = I32Val(case) }
+
+// The case `other` of a variant, its `option<string>` held as `n`, which the
+// struct of the case holds.
+other_value :: fn(text: string | null, n: HeldNode) -> Value {
+    carried: Value: if text == null { NullVal {} } else { StringVal(text) }
+    return StructVal { .type_id = n.held_type(), .fields = [carried] }
+}
+
+// An `option<instant>` held as `n`.
+instant_value :: fn(instant: WasiFs.Instant | null, n: HeldNode) -> Value {
+    if instant == null {
+        return NullVal {}
+    }
+    fields: Value[]: [I64Val(instant.seconds), I32Val(i32(instant.nanoseconds))]
+    return StructVal { .type_id = n.child(0).held_type(), .fields = fields }
+}
+
+// ---- the streams and the futures ------------------------------------------
+
+// The stream or the future each type holds, in what the functions of interfaces
+// return, walked once per program.
+handle_nodes :: fn(state: VmState) -> Map<i32, HeldNode> {
+    known :: state.wit_handles
+    if known != null {
+        return known
+    }
+    nodes :: Map<i32, HeldNode> {}
+    for imp in state.bc.imports {
+        wit :: imp.wit else continue
+        result :: wit.result else continue
+        holders :: result_holders(imp.wit_types, wit)
+        record_handle_nodes(nodes, HeldNode { .type = result, .holders = holders })
+    }
+    state.wit_handles = nodes
+    return nodes
+}
+
+// The streams and the futures in the tree of `n`: `n` itself, or the elements of
+// a tuple, as a function returns them.
+record_handle_nodes :: fn(nodes: Map<i32, HeldNode>, n: HeldNode) -> void {
+    if n.type is WitStream | WitFuture {
+        nodes[n.held_type()] = n
+        return
+    }
+    if n.type is WitTuple {
+        for k in 0..<n.type.elements.len() {
+            record_handle_nodes(nodes, n.child(k))
+        }
+    }
+}
+
+is_byte_stream :: fn(t: WitType) -> bool {
+    if t !is WitStream {
+        return false
+    }
+    // Bound before the test: the WASM backend reads a field narrowed to an enum
+    // without unboxing it.
+    element :: t.element
+    return element is WitScalar && element == .U8
+}
+
+// Whether `t` is the `future<result<_, error-code>>` of `wasi:filesystem/types`,
+// how a read or a write of a file ends.
+is_filesystem_future :: fn(t: WitType) -> bool {
+    if t !is WitFuture {
+        return false
+    }
+    value :: t.value
+    if value !is WitResult || value.ok != null {
+        return false
+    }
+    error :: value.error
+    return error is WitVariant && error.name == "error-code" && wit_owner_text(error.owner) == FILESYSTEM_TYPES
+}
+
+serve_byte_stream :: fn(
+    state: VmState,
+    id: bc.RuntimeService,
+    stream: WasmReadable<u8>,
+    args: Value[],
+    at_pc: i32,
+) -> HostCallResult {
+    if id == .WasmStreamDrop {
+        Wasi.drop(stream)
+        return HostOk { .value = NullVal {} }
+    }
+    max :: read_i64(args[1], at_pc, "wasm_stream_read max") else return max
+    nanos :: read_i64(args[2], at_pc, "wasm_stream_read nanos") else return nanos
+    bytes :: Wasi.read(stream, i64(max), i64(nanos)) else return HostOk { .value = NullVal {} }
+    return HostOk { .value = bytes_to_value(bytes.bytes_to_string(), state.u8_array_type_id) }
+}
+
+// How a read or a write of a file ends, the future held as `n`.
+serve_filesystem_future :: fn(
+    id: bc.RuntimeService,
+    future: WasmFuture<void | WasiFs.ErrorCode>,
+    n: HeldNode,
+) -> HostCallResult {
+    if id == .WasmFutureDrop {
+        Wasi.drop(future)
+        return HostOk { .value = NullVal {} }
+    }
+    outcome :: Wasi.wait(future) else is WasiFs.ErrorCode {
+        return HostOk { .value = error_value(outcome, n.child(0).child(0)) }
+    }
+    return HostOk { .value = VoidVal {} }
+}

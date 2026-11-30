@@ -107,7 +107,7 @@ imported_functions :: fn(
         }
         result :: wit.result
         if result != null && imp.signature.result_types.len() > 0 {
-            holders :: result_holders(imp, wit)
+            holders :: result_holders(imp.wit_types, wit)
             out.record_handles(m.types, result, imp.signature.result_types[0], holders)
         }
     }

@@ -71,6 +71,9 @@ staged :: fn(name: string, source: string) -> string {
     return dir
 }
 
+// The entry of the compiler, from the root of the repository.
+CLI_ENTRY :: "vader/tools/cli/main.vader"
+
 // ---- tests ----------------------------------------------------------------
 
 import "std/testing"
@@ -441,15 +444,38 @@ test_a_wasm_build_reads_files_through_std_fs :: fn() -> void {
     assert_eq(run.stdout, "read true\ntrue\ntrue\ntrue true false\ntrue\ntrue true\n")
 }
 
-// The compiler builds for `wasi-wasm32`: the task check runs on the bodies `std`
-// selects for that target, which hold state the host's bodies leave to the
-// system (the working directory, the environment).
+// The compiler builds for `wasi-wasm32`, whose `std` bodies hold state the host's
+// leave to the system, and under wasmtime it bakes a `@comptime` value that reads
+// a file: the evaluation calls `wasi:filesystem`, which the VM serves with the
+// compiler's own imports. `--run` lends the repository as `.`, where `VADER_HOME`
+// points, and the temporary folder under its own path.
 @test
-test_the_compiler_builds_for_wasi :: fn() -> void {
+test_the_compiler_built_for_wasi_reads_a_file_at_comptime :: fn() -> void {
+    dir :: staged(
+        "wasm_compiler_comptime",
+        """
+        module "main"
+
+        import "std/abort"
+        import "std/fs"
+
+        TEXT :: @comptime read_file_string("data.txt") else panic("no data")
+
+        main :: fn() -> i32 = i32(TEXT.byte_len())
+        """,
+    )
+    assert_succeeds(write_file("${dir}/data.txt", "read at comptime"))
     out :: "${scratch_dir("compiler_for_wasi")}/vader.wasm"
-    args :: ["build", "--target=wasi-wasm32", "--out=${out}", "vader/tools/cli/main.vader"]
-    built :: vader_in(toolchain_home(), args, [], 120.seconds())
-    assert(built.exit == 0, built.stdout + built.stderr)
+    build :: ["build", "--target=wasi-wasm32", "--out=${out}"]
+    if !has_wasmtime() {
+        built :: vader_in(toolchain_home(), build + [CLI_ENTRY], [], 120.seconds())
+        assert(built.exit == 0, built.stdout + built.stderr)
+        return
+    }
+    dump :: ["--run", CLI_ENTRY, "dump", "--stage=evaluated-ast", "${dir}/main.vader"]
+    ran :: vader_in(toolchain_home(), build + dump, [["VADER_HOME", "."]], 240.seconds())
+    assert(ran.exit == 0, ran.stdout + ran.stderr)
+    assert("`@comptime TEXT = \"read at comptime\"`" in ran.stdout, ran.stdout + ran.stderr)
 }
 
 // Under WASI a relative path resolves against the working directory of the

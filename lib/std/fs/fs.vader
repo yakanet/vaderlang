@@ -502,7 +502,7 @@ in_evaluation_directory :: fn(path: string, os: Os) -> string {
 // normalized lexically to be matched against the preopened directories.
 @target(.Wasi)
 in_working_directory :: fn(path: string) -> string =
-    string((current_working_directory() / path).normalize())
+    normalize_on(join_on(string(current_working_directory()), path, .Wasi), .Wasi)
 
 // ---- tests ----------------------------------------------------------------
 

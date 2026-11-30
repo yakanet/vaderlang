@@ -23,7 +23,7 @@ import "vader/core/wit"
 // The helper reading a value of `t` held as the bytecode type `type_id`, null
 // when the bytecode erased the union holding it to a reference: a scalar then
 // takes the class its WIT type stores it as (`erased_class`). `holders` says
-// which variant of a union holds each part of the value (`canonical_holders`).
+// which variant of a union holds each part of the value (`vader/core/wit/holders.vader`).
 canonical_load :: fn(
     ctx: ModuleCtx,
     t: WitType,
