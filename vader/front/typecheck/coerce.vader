@@ -55,6 +55,39 @@ note_into :: fn(typed: TypedProgram, value: AST.Expr, source: Type, target: Type
     record_site(typed, value, .Into, conversion_callee(typed, source, target) else BUILTIN_CALLEE)
 }
 
+/// What a value of type `got` becomes through its `into` toward the base of `slot`,
+/// at `got`'s own arguments: `Iterator<[K, V]>` for a `Map<K, V>` toward an
+/// `Iterator<T>`. What a slot with type parameters binds them from, and the type a
+/// receiver no candidate takes as it is would have. Null when no `into` converts
+/// it, or its impl's bounds refuse `got`.
+///
+/// @param got   the converted value's type.
+/// @param slot  the type it converts into, its parameters erased or still open.
+into_result_type :: fn(got: Type, slot: Type, typed: TypedProgram) -> Type | null {
+    method :: into_impl_method(typed, got, slot) else return null
+    return into_return_type(typed, method, got)
+}
+
+/// `arg` as a candidate whose first parameter is `slot` sees it, when a call picks
+/// among candidates: itself, or once the pick comes to `Into` what its `into`
+/// toward `slot` returns.
+///
+/// @param arg         the first argument's type, or the receiver's.
+/// @param slot        the candidate's first parameter, its type parameters erased.
+/// @param converting  whether no candidate takes `arg` as it is.
+/// @return            null when `converting` and no `into` converts `arg`.
+argument_in_slot :: fn(
+    arg: Type,
+    slot: Type,
+    converting: bool,
+    typed: TypedProgram,
+) -> Type | null {
+    if !converting {
+        return arg
+    }
+    return into_result_type(arg, slot, typed)
+}
+
 try_array_to_iter :: fn(got: Type, expected: Type) -> bool {
     if got !is ArrayType {
         return false

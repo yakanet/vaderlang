@@ -677,6 +677,12 @@ try_free_fn_ufcs_dispatch :: fn(
     if converts_array_to_iterator(target_ty, first_param) {
         note_into(typed, e.target, target_ty, first_param)
     }
+    // Recorded as the type the `into` returns, not the param: a generic param binds
+    // its variables from it.
+    converted :: free_ufcs.converted
+    if converted != null {
+        note_into(typed, e.target, target_ty, converted)
+    }
     // Matched by shape, the receiver may have widened an array as an argument does
     // (`accepts_argument`). A parameter naming the callee's type parameters
     // waits for the call, which binds them.
@@ -687,7 +693,8 @@ try_free_fn_ufcs_dispatch :: fn(
     decl :: free_ufcs.winner.decl
     ft :: free_ufcs.winner.ty
     if typed.callee_field_id != e.id && decl != null && ft.type_params.len() > 0 {
-        return method_value_instance(e, decl, ft, target_ty, expected, typed, diags)
+        receiver :: converted else target_ty
+        return method_value_instance(e, decl, ft, receiver, expected, typed, diags)
     }
     note_callee(typed, e, direct_callee(decl, false))
     return free_ufcs.curried
@@ -1667,6 +1674,9 @@ UfcsResult :: struct {
     winner: FnCandidate
     /// An overload ranked level with `winner`, see `is_rival`.
     rival: FnCandidate | null = null
+    /// What the receiver becomes through its `Into` to fit `winner`; null when it
+    /// fits as it is.
+    converted: Type | null = null
 }
 
 try_free_fn_ufcs_with_first :: fn(
@@ -1675,28 +1685,50 @@ try_free_fn_ufcs_with_first :: fn(
     file: string,
     typed: TypedProgram,
 ) -> UfcsResult | null {
-    // Gather every overload whose first param accepts the receiver (curry
-    // succeeds), then keep the one with the highest `overload_rank` (call.vader,
-    // same module). Local and imported overloads rank together ; a strict `>`
-    // keeps the first among equals, so a local overload wins a tie over an
-    // imported one (locals come first). The imported half is the call site's
-    // FILE's, not the module's : two files of one module import different things
-    // (SPEC §"Modules").
+    candidates :: collect_overload_candidates(name, file, typed)
+    // `Into` is considered only when no candidate takes the receiver as it is.
+    as_is :: ranked_ufcs_candidate(candidates, target_ty, false, typed)
+    if as_is != null {
+        return as_is
+    }
+    return ranked_ufcs_candidate(candidates, target_ty, true, typed)
+}
+
+// Gather every overload whose first param accepts the receiver (curry succeeds),
+// then keep the one with the highest `overload_rank` (call.vader, same module).
+// Local and imported overloads rank together ; a strict `>` keeps the first among
+// equals, so a local overload wins a tie over an imported one (locals come first).
+// The imported half is the call site's FILE's, not the module's : two files of one
+// module import different things (SPEC §"Modules"). With `converting`, each
+// candidate sees what the receiver becomes through its `Into` toward the param.
+ranked_ufcs_candidate :: fn(
+    candidates: FnCandidate[],
+    target_ty: Type,
+    converting: bool,
+    typed: TypedProgram,
+) -> UfcsResult | null {
     best: UfcsResult | null = null
     rival: FnCandidate | null = null
     best_rank: i32 = -1
-    for candidate in collect_overload_candidates(name, file, typed) {
+    for candidate in candidates {
         ft :: candidate.ty
         if ft.params.len() == 0 {
             continue
         }
-        curried :: try_curry_receiver(ft, target_ty, typed) else continue
+        slot :: erase_type_params(ft.params[0])
+        receiver :: argument_in_slot(target_ty, slot, converting, typed) else continue
+        curried :: try_curry_receiver(ft, receiver, typed) else continue
         // The call's argument count is not known at the field: no arity rank, and
         // overloads of different arity are not reported as rivals.
-        rank :: overload_rank(target_ty, ft.params[0], false, typed)
+        rank :: overload_rank(receiver, ft.params[0], false, typed)
         same_arity :: best != null && best.winner.ty.params.len() == ft.params.len()
         if rank > best_rank {
-            best = UfcsResult { .curried = curried, .winner = candidate }
+            converted: Type | null: if converting { receiver } else { null }
+            best = UfcsResult {
+                .curried = curried,
+                .winner = candidate,
+                .converted = converted,
+            }
             best_rank = rank
             rival = null
         } else if rank == best_rank && same_arity && best != null
@@ -1717,9 +1749,10 @@ export UfcsMethod :: struct {
 }
 
 /// Every free function callable on `target_ty` via UFCS (first param fits the
-/// receiver), deduplicated by name. Enumerates the module's own overloads then
-/// the imported ones: the same two buckets `try_free_fn_ufcs_with_first`
-/// resolves a single call against, but surfaced as a list for completion.
+/// receiver, as it is or through its `Into`), deduplicated by name. Enumerates
+/// the module's own overloads then the imported ones: the same two buckets
+/// `try_free_fn_ufcs_with_first` resolves a single call against, but surfaced as
+/// a list for completion.
 ///
 /// @param target_ty  the receiver type the completion is being offered on.
 /// @param file       the file the completion fires in: imports are file-scoped,
@@ -1734,7 +1767,7 @@ export ufcs_methods_for :: fn(target_ty: Type, file: string, typed: TypedProgram
             if ft !is FnType {
                 continue
             }
-            curried :: try_curry_receiver(ft, target_ty, typed) else continue
+            curried :: curry_receiver_as_called(ft, target_ty, typed) else continue
             if seen[name] != null {
                 continue
             }
@@ -1750,7 +1783,7 @@ export ufcs_methods_for :: fn(target_ty: Type, file: string, typed: TypedProgram
                 continue
             }
             for candidate in fts {
-                curried :: try_curry_receiver(candidate.ty, target_ty, typed) else continue
+                curried :: curry_receiver_as_called(candidate.ty, target_ty, typed) else continue
                 seen[name] = true
                 out.push(UfcsMethod { .name = name, .curried = curried })
                 break
@@ -1758,6 +1791,18 @@ export ufcs_methods_for :: fn(target_ty: Type, file: string, typed: TypedProgram
         }
     }
     return out
+}
+
+// `ft` curried on a receiver of type `target_ty` as a call would take it: as it is,
+// else through its `Into` toward the first parameter.
+curry_receiver_as_called :: fn(ft: FnType, target_ty: Type, typed: TypedProgram) -> Type | null {
+    as_is :: try_curry_receiver(ft, target_ty, typed)
+    if as_is != null || ft.params.len() == 0 {
+        return as_is
+    }
+    slot :: erase_type_params(ft.params[0])
+    converted :: into_result_type(target_ty, slot, typed) else return null
+    return try_curry_receiver(ft, converted, typed)
 }
 
 /// The type of `ft` once its first parameter is bound to a receiver of type

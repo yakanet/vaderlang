@@ -223,6 +223,42 @@ unify_argument_infer :: fn(
 ) -> void {
     unify_infer(pattern, without_trait_arms(pattern, actual, typed), solutions, held)
     unify_struct_to_trait_infer(pattern, actual, typed, solutions, held)
+    unify_converted_infer(pattern, actual, typed, solutions, held)
+}
+
+// An argument reaching `pattern` only through its `Into` binds the variables of the
+// pattern from what its `into` returns: `count(m)` with `m: Map<K, V>` binds the `T`
+// of `Iterator<T>` to `[K, V]`. An array has its own conversion (`unify_infer`), and
+// a value of the pattern's base, or implementing its trait, converts through nothing.
+unify_converted_infer :: fn(
+    pattern: Type,
+    actual: Type,
+    typed: TypedProgram,
+    solutions: Map<i32, Type>,
+    held: Set<i32> | null,
+) -> void {
+    if !type_contains_infer_var(pattern) || actual is ArrayType || actual is TypeParamType {
+        return
+    }
+    declared :: declared_by(pattern) else return
+    own :: declared_by(actual)
+    if own != null && own.id == declared.id {
+        return
+    }
+    if pattern is TraitType && struct_implements_trait(actual, trait_key_of(declared), typed) {
+        return
+    }
+    converted :: into_result_type(actual, pattern, typed) else return
+    unify_infer(pattern, converted, solutions, held)
+}
+
+// The declaration a struct or a trait instantiates ; null for any other type.
+declared_by :: fn(t: Type) -> Symbol | null {
+    // @partial: only a struct or a trait has arguments an `into` can bind.
+    return @partial match t {
+        is StructType | TraitType -> t.symbol
+        _ -> null
+    }
 }
 
 // `actual` less the variants a trait arm of the union `pattern` admits, so that the

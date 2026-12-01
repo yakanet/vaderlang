@@ -55,9 +55,46 @@ pick_overload :: fn(
         return initial
     }
     arg0_ty :: check_expr(c.args[0].value, null, typed, [])
-    // Among candidates whose first param accepts arg0, pick the one with the
-    // highest `overload_rank`. Ties keep the first declared, unless
-    // `is_level_rival` says the order is all that separates them.
+    pick :: best_overload(c, candidates, arg0_ty, typed) else return initial
+    rival :: pick.rival
+    if rival != null {
+        diags.push(ambiguity_error(callee_name(callee), arg0_ty, pick.best, rival, callee.span))
+    }
+    return commit_overload_pick(pick.best, c, typed)
+}
+
+// The overload `pick_overload` settled on, and one ranked level with it.
+OverloadPick :: struct {
+    best: FnCandidate
+    rival: FnCandidate | null = null
+}
+
+// The overload `ranked_overload` finds for `arg0` as it is, else through its
+// `Into`: `Into` is considered only when no overload takes it as it is.
+best_overload :: fn(
+    c: AST.CallExpr,
+    candidates: FnCandidate[],
+    arg0: Type,
+    typed: TypedProgram,
+) -> OverloadPick | null {
+    as_is :: ranked_overload(c, candidates, arg0, false, typed)
+    if as_is != null {
+        return as_is
+    }
+    return ranked_overload(c, candidates, arg0, true, typed)
+}
+
+// Among the `candidates` whose first param accepts `arg0`, the one with the
+// highest `overload_rank`. Ties keep the first declared, unless `is_rival` says the
+// order is all that separates them. With `converting`, each candidate sees what
+// `arg0` becomes through its `Into` toward the param (`argument_in_slot`).
+ranked_overload :: fn(
+    c: AST.CallExpr,
+    candidates: FnCandidate[],
+    arg0: Type,
+    converting: bool,
+    typed: TypedProgram,
+) -> OverloadPick | null {
     best: FnCandidate | null = null
     rival: FnCandidate | null = null
     best_rank: i32 = -1
@@ -66,10 +103,12 @@ pick_overload :: fn(
         if ft.params.len() == 0 {
             continue
         }
-        if !accepts_argument(arg0_ty, erase_type_params(ft.params[0]), typed) {
+        slot :: erase_type_params(ft.params[0])
+        arg :: argument_in_slot(arg0, slot, converting, typed) else continue
+        if !accepts_argument(arg, slot, typed) {
             continue
         }
-        rank :: overload_rank(arg0_ty, ft.params[0], ft.params.len() == c.args.len(), typed)
+        rank :: overload_rank(arg, ft.params[0], ft.params.len() == c.args.len(), typed)
         if rank > best_rank {
             best = candidate
             best_rank = rank
@@ -78,13 +117,8 @@ pick_overload :: fn(
             rival = candidate
         }
     }
-    if best == null {
-        return initial
-    }
-    if rival != null {
-        diags.push(ambiguity_error(callee_name(callee), arg0_ty, best, rival, callee.span))
-    }
-    return commit_overload_pick(best, c, typed)
+    found :: best else return null
+    return OverloadPick { .best = found, .rival = rival }
 }
 
 // The overloads a call through `callee` picks among : those of a bare fn name in

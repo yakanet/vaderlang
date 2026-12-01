@@ -237,6 +237,37 @@ test_member_completion_lists_fields_and_methods :: fn() -> void {
     assert_eq(int_at(item_named(list, "greet"), ["kind"]), 2)
 }
 
+INTO_RECEIVER_SOURCE :: r"""
+    module "lsp_test"
+
+    Celsius :: struct { v: i32 }
+    Label :: struct { text: string }
+
+    Celsius implements Into<Label> {
+        into :: fn(self) -> Label = Label { .text = "${self.v}" }
+    }
+
+    shout :: fn(l: Label) -> string = l.text
+
+    main :: fn() -> i32 {
+        c :: Celsius { .v = 1 }
+        return c.v
+    }
+    """
+
+@test
+test_member_completion_offers_a_free_fn_reached_through_into :: fn() -> void {
+    // Line 13 is `    return c.v`: character 13 is a member access on `c`, which
+    // `shout` takes once converted into a `Label`.
+    results :: drive(
+        "member_into",
+        INTO_RECEIVER_SOURCE,
+        [complete_at(Spot { .line = 13, .character = 13 })],
+    )
+    list :: results[0]
+    assert(offers(list, "shout"), shown(list))
+}
+
 // After a dot, what the receiver's type declares comes first: its fields, then
 // the members of its impls, then the free fns that take it.
 @test

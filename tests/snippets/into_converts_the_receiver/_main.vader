@@ -1,0 +1,46 @@
+// A receiver no function takes as it is converts through its `into` toward the
+// first parameter of the function it calls, as an argument does: a struct into
+// another struct, a struct and a map into an `Iterator`, whose element then binds
+// the function's type parameter. The bare call converts its first argument the
+// same way, among overloads too (`count` has one on `T[]`, one on `Iterator<T>`).
+
+module "snippet"
+
+import "std/collections"
+import "std/console"
+import "std/iter"
+import "std/string"
+
+Celsius :: struct { v: i32 }
+Label :: struct { text: string }
+
+Celsius implements Into<Label> {
+    into :: fn(self) -> Label = Label { .text = "${self.v} degrees" }
+}
+
+shout :: fn(l: Label) -> string = l.text.to_upper()
+
+Bag :: struct { items: i32[] }
+
+Bag implements Into<Iterator<i32>> {
+    into :: fn(self) -> Iterator<i32> {
+        for x in self.items {
+            yield x
+        }
+    }
+}
+
+main :: fn() -> i32 {
+    c :: Celsius { .v = 21 }
+    println(c.shout())
+    b :: Bag { .items = [1, 2, 3] }
+    println(b.map(x -> "${x * 10}").collect().join(","))
+    println(b.count())
+    println(count(b))
+    counts :: Map<string, i32> {}
+    counts["a"] = 2
+    counts["b"] = 1
+    println(counts.map(e -> "${e.0}=${e.1}").collect().join(","))
+    println(counts.take(1).count())
+    return 0
+}

@@ -1,0 +1,251 @@
+# Lower
+
+## snippet
+  snippet.Celsius :: struct { v: i32 }  // snippet$Celsius
+  snippet.Label :: struct { text: string }  // snippet$Label
+  snippet.Celsius.into :: fn(self: Celsius) -> Label {  // snippet$Celsius$std_core$Into$into
+      Label {
+          .text = {
+              __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(28))
+              __off_1: i64 = 0
+              __off_1 = std.core.write_int(__buf_0, __off_1, self.v)
+              __off_1 = std.core.write_string_at(__buf_0, __off_1, " degrees")
+              std.core.finish_buffer(__buf_0, __off_1)
+          } :string,
+      }
+  }
+  snippet.shout :: fn(l: Label) -> string {  // snippet$shout
+      std.string.to_upper(l.text)
+  }
+  snippet.Bag :: struct { items: i32[] }  // snippet$Bag
+  snippet.Bag.into :: fn(self: Bag) -> Iterator<i32> {  // snippet$Bag$std_core$Into$into
+      return __gen_state_snippet_0 {
+          .s0 = self,
+          .s1 = null,
+          .s2 = i64(0),
+          .s3 = i64(0),
+          .s4 = 0,
+          .state = 6,
+      }
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      c: Celsius = Celsius { .v = 21 }
+      std.console.println<string>(snippet.shout(snippet.Celsius.into(c)))
+      b: Bag = Bag { .items = [1, 2, 3] :i32[] }
+      std.console.println<string>(std.string.join({
+          self: Iterator<i32> = snippet.Bag.into(b)
+          f: fn(i32) -> string = __lambda_snippet_1
+          out: string[] = [] :string[]
+          {
+              {
+                  __iter_0: Iterator<i32> = self
+                  for {
+                      __step_1: i32 | Stop = @vcall(std.core.Iterator.next, __iter_0)
+                      if __step_1 is Stop {
+                          break
+                      } else {
+                          x: i32 = i32(__step_1)
+                          x: string = __lambda_snippet_1(x)
+                          @array.push(out, x)
+                      }
+                  }
+              }
+          }
+          out
+      } :string[], ","))
+      std.console.println<i64>(std.iter.count<i32>(snippet.Bag.into(b)))
+      std.console.println<i64>(std.iter.count<i32>(snippet.Bag.into(b)))
+      counts: Map<string, i32> = Map<string, i32> {
+          .ekeys = [] :string[],
+          .evals = [] :i32[],
+          .index = [] :i32[],
+          .mask = i64(0),
+          .grow_at = i64(0),
+          .size = i64(0),
+          .tombs = i64(0),
+      }
+      std.collections.Map<string, i32>.set_at(counts, "a", 2)
+      std.collections.Map<string, i32>.set_at(counts, "b", 1)
+      std.console.println<string>(std.string.join({
+          self: Iterator<[string, i32]> = std.collections.Map<string, i32>.into(counts)
+          f: fn([string, i32]) -> string = __lambda_snippet_2
+          out: string[] = [] :string[]
+          {
+              {
+                  __iter_0: Iterator<[string, i32]> = self
+                  for {
+                      __step_1: [string, i32] | Stop = @vcall(std.core.Iterator.next, __iter_0)
+                      if __step_1 is Stop {
+                          break
+                      } else {
+                          x: [string, i32] = ([string, i32])(__step_1)
+                          x: string = __lambda_snippet_2(x)
+                          @array.push(out, x)
+                      }
+                  }
+              }
+          }
+          out
+      } :string[], ","))
+      std.console.println<i64>({
+          self: Iterator<[string, i32]> = std.collections.Map<string, i32>.into(counts)
+          n: i64 = 1
+          total: i64 = 0
+          {
+              $exit$i42: {
+                  if n <= i64(0) {
+                      break $exit$i42
+                  }
+                  i: i64 = 0
+                  {
+                      __iter_0: Iterator<[string, i32]> = self
+                      for {
+                          __step_1: [string, i32] | Stop = @vcall(std.core.Iterator.next, __iter_0)
+                          if __step_1 is Stop {
+                              break
+                          } else {
+                              x: [string, i32] = ([string, i32])(__step_1)
+                              _: [string, i32] = x
+                              total = total + i64(1)
+                              i = i + i64(1)
+                              if i >= n {
+                                  break
+                              }
+                          }
+                      }
+                  }
+              }
+          }
+          total
+      } :i64)
+      return 0
+  }
+  snippet$__gen_state_snippet_0 :: struct { s0: Bag, s1: i32[], s2: i64, s3: i64, s4: i32, state: i32 }
+  snippet$__gen_state_snippet_0$Iterator$next :: fn(self: __gen_state_snippet_0) -> i32 | Stop {
+      dispatch$: for {
+          if __self_3.state == 0 {
+              __self_3.state = -1
+          } else if __self_3.state == 1 {
+              __self_3.state = 0
+          } else if __self_3.state == 2 {
+              if __self_3.s3 < __self_3.s2 {
+                  __self_3.state = 5
+              } else {
+                  __self_3.state = 1
+              }
+          } else if __self_3.state == 3 {
+              __self_3.s3 = __self_3.s3 +% i64(1)
+              __self_3.state = 2
+          } else if __self_3.state == 4 {
+              __self_3.state = 3
+              return __self_3.s4
+          } else if __self_3.state == 5 {
+              __self_3.s4 = __self_3.s1[__self_3.s3]
+              __self_3.state = 4
+          } else if __self_3.state == 6 {
+              __self_3.s1 = __self_3.s0.items
+              __self_3.s2 = @array.len(__self_3.s1)
+              __self_3.s3 = 0
+              __self_3.state = 2
+          } else {
+              return Stop {}
+          }
+      }
+  }
+  __lambda_snippet_1 :: fn(x: i32) -> string {
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_int(__buf_0, __off_1, x * 10)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  __lambda_snippet_2 :: fn(e: [string, i32]) -> string {
+      {
+          __p_0: string = e._0
+          __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_0))
+          __off_2: i64 = 0
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, "=")
+          __off_2 = std.core.write_int(__buf_1, __off_2, e._1)
+          std.core.finish_buffer(__buf_1, __off_2)
+      } :string
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  vtable std.core.Into.into for Bag  snippet.Bag.into  // snippet$Bag$std_core$Into$into
+  vtable std.core.Into.into for Celsius  snippet.Celsius.into  // snippet$Celsius$std_core$Into$into
+  vtable std.core.Iterator.next for __gen_state_snippet_0  snippet$__gen_state_snippet_0$Iterator$next
+
+## lowered in dependencies
+  std/collections
+    fn std.collections.Map<string, i32>.at  // std_collections$Map$std_core$Index$at__string__i32
+    fn std.collections.Map<string, i32>.contains  // std_collections$Map$std_core$Contains$contains__string__i32
+    fn std.collections.Map<string, i32>.into  // std_collections$Map$std_core$Into$into__string__i32
+    fn std.collections.Map<string, i32>.set_at  // std_collections$Map$std_core$IndexSet$set_at__string__i32
+    fn std.collections.contains_key<string, i32>  // std_collections$contains_key__string__i32
+    fn std.collections.first_slot  // std_collections$first_slot
+    fn std.collections.get<string, i32>  // std_collections$get__string__i32
+    fn std.collections.grow_index<string, i32>  // std_collections$grow_index__string__i32
+    fn std.collections.next_slot  // std_collections$next_slot
+    fn std.collections.put<string, i32>  // std_collections$put__string__i32
+    fn std.collections.rehash<string, i32>  // std_collections$rehash__string__i32
+    fn std_collections$__gen_state_std_collections_0$Iterator$next
+    struct std.collections.Map<string, i32>  // std_collections$Map__string__i32
+    struct std_collections$__gen_state_std_collections_0
+  std/console
+    fn std.console.println<i64>  // std_console$println__i64
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.decode_tail  // std_core$decode_tail
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.is_utf8_continuation  // std_core$is_utf8_continuation
+    fn std.core.utf8_encode  // std_core$utf8_encode
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+    struct std.core.Stop  // std_core$Stop
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/iter
+    fn std.iter.count<i32>  // std_iter$count__i32
+  std/string
+    fn std.string.join  // std_string$join
+    fn std.string.to_upper  // std_string$to_upper
+    fn std.string.to_upper_cp  // std_string$to_upper_cp
+  std/string_builder
+    fn std.string_builder.StringBuilder.to_string  // std_string__builder$StringBuilder$std_core$Display$to_string
+    fn std.string_builder.append  // std_string__builder$append
+    fn std.string_builder.append_char  // std_string__builder$append_char
+    fn std.string_builder.byte_len  // std_string__builder$byte_len
+    struct std.string_builder.StringBuilder  // std_string__builder$StringBuilder
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
