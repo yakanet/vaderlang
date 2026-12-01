@@ -132,6 +132,47 @@ test_fmt_adds_no_line_break :: fn() -> void {
 }
 
 @test
+test_fmt_leaves_a_member_chain_broken_before_each_dot :: fn() -> void {
+    // A member written first on its line keeps it, one level deeper, with its call's
+    // arguments: the block of a lambda indents from the member's line.
+    fmt_leaves(r"""
+        module "t"
+
+        f :: fn(counts: i32[]) -> i32[] {
+            top :: counts.sort_by((n) -> -n)
+                // the two largest
+                .take(2)
+                .map(fn(n) {
+                    tens :: n / 10
+                    tens * 100
+                }) // hundreds
+                .collect()
+            return top
+        }
+
+        g :: fn(xs: i32[]) -> i32 = xs
+            .map((v) -> v + 1)
+            .fold(0, (acc, v) -> acc + v)
+        """)
+}
+
+@test
+test_fmt_indents_a_member_chain_one_level :: fn() -> void {
+    fmt_keeps("f :: fn() -> i32 = xs.a()\n            .b()\n  .c()", "= xs.a()\n    .b()\n    .c()")
+}
+
+@test
+test_fmt_measures_the_arguments_of_a_member_from_its_line :: fn() -> void {
+    // From the start of the chain, the arguments of `fold` would pass `MAX_LINE`.
+    fmt_leaves(r"""
+        module "t"
+
+        f :: fn(xs: i32[]) -> i32 = xs.map((v) -> v + 1000000).filter((v) -> v % 2 == 0)
+            .fold(0, (acc, v) -> acc + v * 1000 + v * 100 + v * 10 + v)
+        """)
+}
+
+@test
 test_fmt_lays_a_fitting_union_on_one_line :: fn() -> void {
     fmt_keeps("T ::\n    | A\n    | B", "T :: A | B")
 }

@@ -1,0 +1,78 @@
+// A line opening with `.name` continues the previous expression with that member,
+// so a chain of calls puts each link on a line of its own, a comment line in
+// between too. Among a match's arms a `.Variant` line still opens an arm, and after
+// an expression ending with `}` the line starts a new expression: the `.Star` after
+// the `if` in `pick` is the block's value.
+
+module "snippet"
+
+import "std/console"
+import "std/iter"
+import "std/sort"
+
+Kind :: enum { Plus, Minus, Star, Slash }
+
+Point :: struct { x: i32, y: i32 }
+
+symbol :: fn(k: Kind) -> string = match k {
+    .Plus -> "+"
+    .Minus -> "-"
+    .Star
+        | .Slash -> "*"
+}
+
+pick :: fn(k: Kind) -> Kind {
+    if k == .Plus {
+        return .Minus
+    }
+    .Star
+}
+
+total :: fn(xs: i32[]) -> i32 = xs
+    .map(v -> v + 1)
+    .fold(0, (acc, v) -> acc + v)
+
+point :: fn(n: i32) -> Point = Point {
+    .x = n,
+    .y = [n, 2 * n]
+        .map(v -> v * 10)
+        .fold(0, (acc, v) -> acc + v),
+}
+
+described :: fn(k: Kind) -> i32 = match k {
+    .Minus -> {
+        [1, 2, 3]
+            .map(v -> v * 2)
+            .fold(0, (acc, v) -> acc + v)
+    }
+    .Plus
+        | .Star
+        | .Slash -> 0
+}
+
+main :: fn() -> i32 {
+    counts :: [57, 43, 55, 76]
+    top :: counts
+        .sort_by(n -> -n)
+        // the two largest
+        .take(2)
+        .map(n -> {
+            tens :: n / 10
+            tens * 100
+        })
+        .collect()
+    println("${top}")
+    println(total([1, 2, 3]))
+    println(point(2).y)
+    println(symbol(pick(.Plus)))
+    println(symbol(pick(.Minus)))
+    println(described(.Minus))
+    label :: if top.len() == 2 {
+        "two"
+    }
+    else {
+        "other"
+    }
+    println(label)
+    return 0
+}

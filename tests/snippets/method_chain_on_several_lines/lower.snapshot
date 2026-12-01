@@ -1,0 +1,233 @@
+# Lower
+
+## snippet
+  snippet.Point :: struct { x: i32, y: i32 }  // snippet$Point
+  snippet.symbol :: fn(k: Kind) -> string {  // snippet$symbol
+      {
+          if k == Kind(0) {
+              "+"
+          } else if k == Kind(1) {
+              "-"
+          } else if (k == Kind(2)) || (k == Kind(3)) {
+              "*"
+          } else {
+              @unreachable("non-exhaustive match (T3013 should have caught this)")
+          } :string
+      } :string
+  }
+  snippet.pick :: fn(k: Kind) -> Kind {  // snippet$pick
+      if k == Kind(0) {
+          return Kind(1)
+      }
+      Kind(2)
+  }
+  snippet.total :: fn(xs: i32[]) -> i32 {  // snippet$total
+      {
+          __fuse_arr_0: i32[] = xs
+          f: fn(i32) -> i32 = __lambda_snippet_0
+          init: i32 = 0
+          f: fn(i32, i32) -> i32 = __lambda_snippet_1
+          acc: i32 = init
+          {
+              __fuse_len_0: i64 = @array.len(__fuse_arr_0)
+              __fuse_i_1: i64 = 0
+              for __fuse_i_1 < __fuse_len_0 {
+                  x: i32 = __fuse_arr_0[__fuse_i_1]
+                  x: i32 = __lambda_snippet_0(x)
+                  acc = __lambda_snippet_1(acc, x)
+              } @step {
+                  __fuse_i_1 = __fuse_i_1 +% i64(1)
+              }
+          }
+          acc
+      } :i32
+  }
+  snippet.point :: fn(n: i32) -> Point {  // snippet$point
+      Point {
+          .x = n,
+          .y = {
+              __fuse_arr_0: i32[] = [n, 2 * n] :i32[]
+              f: fn(i32) -> i32 = __lambda_snippet_2
+              init: i32 = 0
+              f: fn(i32, i32) -> i32 = __lambda_snippet_3
+              acc: i32 = init
+              {
+                  __fuse_len_0: i64 = @array.len(__fuse_arr_0)
+                  __fuse_i_1: i64 = 0
+                  for __fuse_i_1 < __fuse_len_0 {
+                      x: i32 = __fuse_arr_0[__fuse_i_1]
+                      x: i32 = __lambda_snippet_2(x)
+                      acc = __lambda_snippet_3(acc, x)
+                  } @step {
+                      __fuse_i_1 = __fuse_i_1 +% i64(1)
+                  }
+              }
+              acc
+          } :i32,
+      }
+  }
+  snippet.described :: fn(k: Kind) -> i32 {  // snippet$described
+      {
+          if k == Kind(1) {
+              {
+                  {
+                      __fuse_arr_0: i32[] = [1, 2, 3] :i32[]
+                      f: fn(i32) -> i32 = __lambda_snippet_4
+                      init: i32 = 0
+                      f: fn(i32, i32) -> i32 = __lambda_snippet_5
+                      acc: i32 = init
+                      {
+                          __fuse_len_0: i64 = @array.len(__fuse_arr_0)
+                          __fuse_i_1: i64 = 0
+                          for __fuse_i_1 < __fuse_len_0 {
+                              x: i32 = __fuse_arr_0[__fuse_i_1]
+                              x: i32 = __lambda_snippet_4(x)
+                              acc = __lambda_snippet_5(acc, x)
+                          } @step {
+                              __fuse_i_1 = __fuse_i_1 +% i64(1)
+                          }
+                      }
+                      acc
+                  } :i32
+              } :i32
+          } else if ((k == Kind(0)) || (k == Kind(2))) || (k == Kind(3)) {
+              0
+          } else {
+              @unreachable("non-exhaustive match (T3013 should have caught this)")
+          } :i32
+      } :i32
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      counts: i32[] = [57, 43, 55, 76] :i32[]
+      top: i32[] = {
+          __fuse_arr_0: i32[] = std.sort.sort_by<i32, i32>(std.core.i32[].into(counts), __lambda_snippet_6)
+          n: i64 = 2
+          f: fn(i32) -> i32 = __lambda_snippet_7
+          out: i32[] = [] :i32[]
+          {
+              $exit$i53: {
+                  if n <= i64(0) {
+                      break $exit$i53
+                  }
+                  i: i64 = 0
+                  __fuse_len_0: i64 = @array.len(__fuse_arr_0)
+                  __fuse_i_1: i64 = 0
+                  for __fuse_i_1 < __fuse_len_0 {
+                      x: i32 = __fuse_arr_0[__fuse_i_1]
+                      x: i32 = x
+                      x: i32 = __lambda_snippet_7(x)
+                      @array.push_cached(out, x)
+                      i = i + i64(1)
+                      if i >= n {
+                          break
+                      }
+                  } @step {
+                      __fuse_i_1 = __fuse_i_1 +% i64(1)
+                  }
+              }
+          }
+          out
+      }
+      std.console.println<string>(std.core.i32[].to_string(top))
+      std.console.println<i32>(snippet.total([1, 2, 3] :i32[]))
+      std.console.println<i32>(snippet.point(2).y)
+      std.console.println<string>(snippet.symbol(snippet.pick(Kind(0))))
+      std.console.println<string>(snippet.symbol(snippet.pick(Kind(1))))
+      std.console.println<i32>(snippet.described(Kind(1)))
+      label: string = if @array.len(top) == i64(2) { "two" } else { "other" }
+      std.console.println<string>(label)
+      return 0
+  }
+  __lambda_snippet_0 :: fn(v: i32) -> i32 {
+      v + 1
+  }
+  __lambda_snippet_1 :: fn(acc: i32, v: i32) -> i32 {
+      acc + v
+  }
+  __lambda_snippet_2 :: fn(v: i32) -> i32 {
+      v * 10
+  }
+  __lambda_snippet_3 :: fn(acc: i32, v: i32) -> i32 {
+      acc + v
+  }
+  __lambda_snippet_4 :: fn(v: i32) -> i32 {
+      v * 2
+  }
+  __lambda_snippet_5 :: fn(acc: i32, v: i32) -> i32 {
+      acc + v
+  }
+  __lambda_snippet_6 :: fn(n: i32) -> i32 {
+      -n
+  }
+  __lambda_snippet_7 :: fn(n: i32) -> i32 {
+      tens: i32 = n / 10
+      tens * 100
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  snippet$Kind$Equals$equals :: fn(self: Kind, other: Kind) -> bool {
+      self == other
+  }
+  snippet$Kind$Equals$equals$guard :: fn(self: Kind, other: Any) -> bool {
+      (other is Kind) && snippet$Kind$Equals$equals(self, Kind(other))
+  }
+  vtable std.core.Equals.equals for Kind  snippet$Kind$Equals$equals$guard
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<i32>  // std_console$println__i32
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.clone<i32>  // std_core$clone__i32
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.format_signed  // std_core$format_signed
+    fn std.core.i32.to_string  // std_core$i32$Display$to_string
+    fn std.core.i32[].into  // std_core$$array$Into$into__i32
+    fn std.core.i32[].to_string  // std_core$$array$Display$to_string__i32
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    fn std_core$__gen_state_std_core_0$Iterator$next
+    struct std.core.Buffer  // std_core$Buffer
+    struct std.core.Stop  // std_core$Stop
+    struct std_core$__gen_state_std_core_0
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/iter
+    fn std.iter.collect<i32>  // std_iter$collect__i32
+  std/sort
+    fn __lambda_std_sort_0
+    fn std.sort.insertion_sort_range<i32>  // std_sort$insertion_sort_range__i32
+    fn std.sort.merge_sort_range<i32>  // std_sort$merge_sort_range__i32
+    fn std.sort.sort<i32>  // std_sort$sort__i32
+    fn std.sort.sort_by<i32, i32>  // std_sort$sort_by__i32__i32
+    struct __lambda_env_std_sort_1
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

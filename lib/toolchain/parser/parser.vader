@@ -204,6 +204,10 @@ Parser :: struct {
     // The depth of a match-arm guard, where a bare lambda is not parsed: in
     // `is T if n > 0 -> body` the arrow belongs to the arm. -1 outside a guard.
     no_bare_lambda_at: i32 = -1
+    // The depth of a match's arms, where a line opening with `.` opens an arm
+    // instead of continuing the line before (`continues_with_member`). -1 outside
+    // a match.
+    no_dot_continuation_at: i32 = -1
     // The position of the token a parameter's default starts at, where `@call_site()`
     // is allowed: the default of a parameter is the one place it may be written. -1
     // outside a default, and once the `@call_site()` written there is read.
@@ -303,6 +307,20 @@ allows_struct_lit :: fn(p: Parser) -> bool = p.bracket_depth != p.no_struct_lit_
 
 // Whether a bare lambda parses here: anywhere but at a guard's own depth.
 allows_bare_lambda :: fn(p: Parser) -> bool = p.bracket_depth != p.no_bare_lambda_at
+
+// Whether the newline under the cursor is followed by `.name`, a member of `left`
+// on the next line (SPEC §3 *Newline-significant*): anywhere but at the depth of a
+// match's arms, and not after a block tail, as for a `(` or a `[` opening the next
+// line.
+continues_with_member :: fn(p: Parser, left: Expr) -> bool =
+    p.peek_at(1).kind == .Dot
+        && p.peek_at(2).kind == .Ident
+        && p.bracket_depth != p.no_dot_continuation_at
+        && !is_block_tail(left)
+
+// Whether `e` ends with the `}` of a block: an `if`, a `match`, a bare block. A `(`
+// or a `[` after it, or a `.name` line, starts a new statement.
+is_block_tail :: fn(e: Expr) -> bool = e is IfExpr || e is MatchExpr || e is BlockExpr
 
 /// True when the current position holds a closing `>` (real `Gt`, fresh
 /// `Shr`, or the synthetic second half of an already-split `Shr`).
@@ -3119,6 +3137,10 @@ parse_expr :: fn(p: Parser, min_bp: i32) -> Expr {
 
     for {
         t :: p.peek()
+        if t.kind == .Newline && postfix_bp(.Dot) >= min_bp && p.continues_with_member(left) {
+            p.advance()
+            continue
+        }
         pbp :: postfix_bp(t.kind)
         if pbp >= 0 && pbp >= min_bp {
             // Block-tail expressions (`if { ... }`, `match { ... }`, bare
@@ -3130,7 +3152,7 @@ parse_expr :: fn(p: Parser, min_bp: i32) -> Expr {
             // Test `t.kind` first so non-bracket postfix tokens (the
             // common case : `.field`, `?`, ...) skip the union check.
             bracketish :: t.kind == .LBracket || t.kind == .LParen
-            if bracketish && (left is IfExpr || left is MatchExpr || left is BlockExpr) { break }
+            if bracketish && is_block_tail(left) { break }
             left = p.parse_postfix(left, t)
             last_non_assoc_level = -1
             continue
@@ -3983,7 +4005,8 @@ parse_if_expr :: fn(p: Parser) -> IfExpr {
 
     then_block :: p.parse_block()
     else_branch: IfElse | null = null
-    p.skip_newlines()
+    // The lexer drops the newline before an `else`: any other line after the block
+    // starts a new expression, a `.name` one included.
     if p.match_kind(.KwElse) != null {
         p.skip_newlines()
         if p.check(.KwIf) {
@@ -4022,6 +4045,8 @@ parse_match_expr :: fn(p: Parser, partial: bool, unreachable: bool, opening: Spa
     )
 
     p.expect(.LBrace, "`{` to open match arms")
+    saved_continuation :: p.no_dot_continuation_at
+    p.no_dot_continuation_at = p.bracket_depth
     p.skip_newlines()
     arms: MatchArm[]: []
     for !p.check(.RBrace) && !p.check(.Eof) {
@@ -4029,6 +4054,7 @@ parse_match_expr :: fn(p: Parser, partial: bool, unreachable: bool, opening: Spa
         p.skip_newlines()
         if p.match_kind(.Comma) != null { p.skip_newlines() }
     }
+    p.no_dot_continuation_at = saved_continuation
     end :: p.expect(.RBrace, "`}` to close match")
     return MatchExpr {
         .span        = Span { .start = opening.start, .end = end.span.end },

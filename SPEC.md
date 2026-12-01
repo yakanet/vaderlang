@@ -441,15 +441,20 @@ Trailing commas are allowed in every comma-separated list: function arguments, f
 
 ### Newline-significant
 
-A newline ends a statement, except in these five cases, where it is ignored:
+A newline ends a statement, except in these six cases, where it is ignored:
 
 1. Inside an open `(` or `[`, and inside a `${...}` interpolation. Inside a `{ }` block, newlines still separate statements, even when the block is inside brackets (the body of a lambda passed as an argument).
 2. After an operator that still needs its operand: `+`, `-`, `*`, `/`, `%`, `<`, `<=`, `>`, `>=`, `==`, `!=`, `===`, `!==`, `&&`, `||`, `&`, `|`, `^`, `<<`, `>>`, `+%`, `-%`, `*%`, `else`, `..<`, `..=`, and the spread `...`. A newline after `!` is not ignored.
 3. After a comma.
 4. After a token that needs a right-hand side: `=`, `:`, `->`, `::`, `:=`, and the compound assignments `+=` `-=` `*=` `/=` `%=` `+%=` `-%=` `*%=`.
-5. Before an operator with no prefix form. When the next line starts with `+`, `*`, `/`, `%`, `+%`, `-%`, `*%`, `^`, `else`, `==`, `!=`, `===`, `!==`, `<`, `<=`, `<<`, `>`, `>=`, `>>`, `&&`, `||`, `&` or `|`, it continues the previous expression, in a `{ }` block too. Comment lines in between are skipped. A compound assignment (`+=`, `*=`, ...) does not continue the previous line, nor do `-`, `~`, `!` and `.`, which can start an expression.
+5. Before an operator with no prefix form. When the next line starts with `+`, `*`, `/`, `%`, `+%`, `-%`, `*%`, `^`, `else`, `==`, `!=`, `===`, `!==`, `<`, `<=`, `<<`, `>`, `>=`, `>>`, `&&`, `||`, `&` or `|`, it continues the previous expression, in a `{ }` block too. Comment lines in between are skipped. A compound assignment (`+=`, `*=`, ...) does not continue the previous line, nor do `-`, `~` and `!`, which can start an expression.
+6. Before a member. When the next line starts with `.` and a name, it continues the previous expression with that member, so a chain of calls can put each `.name(...)` on a line of its own. Comment lines in between are skipped. The newline still ends the expression in two places:
+   - among the arms of a `match`, where a `.Variant` line opens an arm. An arm body written in `{ }` is a block, where the rule applies again;
+   - after an expression that ends with `}`: an `if`, a `match`, a block.
 
-There is no backslash continuation: a `\` at the end of a line is a lexical error. To break a long expression, use parentheses or break before or after a binary operator.
+   A block whose value is a `.Variant` written on the line after another expression spells it `return .Variant`.
+
+There is no backslash continuation: a `\` at the end of a line is a lexical error. To break a long expression, use parentheses, break before or after a binary operator, or break before a member.
 
 ```vader
 // OK: break inside parens
@@ -476,6 +481,11 @@ label :: if verbose {
 }
 name :: first_name(user)
     else return "anonymous"
+
+// OK: break before a member
+top :: counts.sort_by(entry -> -entry.1)
+    .take(3)
+    .map(entry -> entry.0)
 
 // OK: break after comma
 list :: [
