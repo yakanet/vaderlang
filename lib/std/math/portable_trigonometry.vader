@@ -526,7 +526,6 @@ test_portable_cos_matches_libm :: fn() -> void {
 @test
 test_portable_tan_matches_libm :: fn() -> void {
     samples :: trigonometric_samples()
-    within_two_ulps :: (a: f64, b: f64) -> within_ulps(a, b, 2)
     assert_eq(first_difference(samples, portable_tan, (x) -> tan(x), within_two_ulps), "")
 }
 

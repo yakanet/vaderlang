@@ -532,10 +532,12 @@ test_portable_log2_matches_libm :: fn() -> void {
     assert_eq(first_difference(samples, portable_log2, (x) -> log2(x), within_one_ulp), "")
 }
 
+// The base 10 logarithm of a libm may stray past one ulp, so two results can
+// differ by two: the known values pin the correctly rounded one where they part.
 @test
 test_portable_log10_matches_libm :: fn() -> void {
     samples :: logarithm_samples()
-    assert_eq(first_difference(samples, portable_log10, (x) -> log10(x), within_one_ulp), "")
+    assert_eq(first_difference(samples, portable_log10, (x) -> log10(x), within_two_ulps), "")
 }
 
 @test
@@ -557,6 +559,7 @@ test_portable_log10_of_a_power_of_ten_is_its_exponent :: fn() -> void {
 test_portable_logarithms_known_values :: fn() -> void {
     assert_eq(portable_log(1.0), 0.0)
     assert_eq(portable_log10(1000.0), 3.0)
+    assert_eq(portable_log10(0.936125), -0.028666156405441734)
     assert_eq(portable_log(0.0), -INFINITY_VALUE)
     assert_eq(portable_log10(-0.0), -INFINITY_VALUE)
     assert(is_nan(portable_log2(-1.0)), "the logarithm of a negative number is NaN")

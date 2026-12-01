@@ -350,6 +350,7 @@ within_ulps :: fn(a: f64, b: f64, limit: u64) -> bool {
 }
 
 within_one_ulp :: fn(a: f64, b: f64) -> bool = within_ulps(a, b, 1)
+within_two_ulps :: fn(a: f64, b: f64) -> bool = within_ulps(a, b, 2)
 
 // The first of `samples` on which `computed` and `expected` do not `agree`, as
 // text.
