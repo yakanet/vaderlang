@@ -453,6 +453,14 @@ export opened_path :: fn(self: ServerState, file: string) -> string =
 export uri_of :: fn(self: ServerState, file: string) -> string =
     self.opened_path(file).to_uri().to_string()
 
+/// Whether the file `path` lies under the folder the client opened. A client
+/// may send the file operations of every project it holds open to the server of
+/// each: a file of another workspace is its own server's to edit.
+///
+/// @param path  a file's filesystem path.
+export in_workspace :: fn(self: ServerState, path: string) -> bool =
+    is_inside(path, self.workspace_root)
+
 /// `{ uri, range }`: the LSP `Location` of `span`, the range counted in the file
 /// it names.
 export span_location_json :: fn(self: ServerState, span: Span) -> JsonValue {

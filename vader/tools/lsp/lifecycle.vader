@@ -37,7 +37,9 @@ export handle_initialize :: fn(state: ServerState, params: JsonValue) -> JsonVal
     state.watched_files_support = read_watched_files_support(params)
     state.apply_edit_support = read_apply_edit_support(params)
     state.position_encoding = negotiate_position_encoding(params)
-    root :: path_of_uri(get_string(params, "rootUri")) else null
+    // Canonical as the paths of the requests are, which `in_workspace` compares
+    // with it: a Windows client may spell the drive in either case.
+    root :: path_of_uri(canonical_uri(get_string(params, "rootUri"))) else null
     if root != null {
         state.workspace_root = root
     }

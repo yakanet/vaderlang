@@ -269,6 +269,16 @@ APPLY_EDIT :: """{"workspace":{"applyEdit":true}}"""
 // Whether `message` is a `workspace/applyEdit` request of the server.
 applies_an_edit :: fn(message: JsonValue) -> bool = string_member(message, "method") == "workspace/applyEdit"
 
+// Whether the server of `client` asks for an edit once told the file `uri` was
+// created.
+edit_asked_on_create :: fn(client: Client, uri: string) -> bool {
+    from :: client.mark()
+    client.send(notification("workspace/didCreateFiles", """{"files":[{"uri":${quoted(uri)}}]}"""))
+    // Answered after the notification is handled: an edit would come first.
+    request(client, "workspace/symbol", """{"query":"quad"}""")
+    return client.session.messages[from..<client.session.messages.len()].any_match(applies_an_edit)
+}
+
 @test
 test_a_file_created_empty_gets_the_module_line_of_its_folder :: fn() -> void {
     dir :: util_project("created")
@@ -287,14 +297,30 @@ test_a_file_created_with_text_is_left_as_it_is :: fn() -> void {
     dir :: util_project("created_with_text")
     write_files(dir, [["util/triple.vader", "// notes\n"]])
     client :: start_client(dir, APPLY_EDIT)
-    from :: client.mark()
-    uri :: file_uri("${dir}/util/triple.vader")
-    client.send(notification("workspace/didCreateFiles", """{"files":[{"uri":${quoted(uri)}}]}"""))
-    // Answered after the notification is handled: an edit would come first.
-    request(client, "workspace/symbol", """{"query":"quad"}""")
-    sent :: client.session.messages[from..<client.session.messages.len()]
+    asked :: edit_asked_on_create(client, file_uri("${dir}/util/triple.vader"))
     close_client(client)
-    assert(!sent.any_match(applies_an_edit), "no edit")
+    assert(!asked, "no edit")
+}
+
+@test
+test_a_file_created_in_another_workspace_is_left_to_its_server :: fn() -> void {
+    dir :: util_project("created_served")
+    other :: util_project("created_elsewhere")
+    write_files(other, [["util/triple.vader", ""]])
+    client :: start_client(dir, APPLY_EDIT)
+    asked :: edit_asked_on_create(client, file_uri("${other}/util/triple.vader"))
+    close_client(client)
+    assert(!asked, "no edit")
+}
+
+@test
+test_a_file_moved_in_another_workspace_is_left_to_its_server :: fn() -> void {
+    dir :: util_project("moved_served")
+    other :: util_project("moved_elsewhere")
+    client :: start_client(dir)
+    edit :: rename_edit(client, other, "util/double.vader", "math/double.vader")
+    close_client(client)
+    assert(edit is JsonNull, "no edit")
 }
 
 @test

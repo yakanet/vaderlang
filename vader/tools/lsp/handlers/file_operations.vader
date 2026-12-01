@@ -39,7 +39,7 @@ import "vader/tools/lsp/protocol"
 // ---- requests ---------------------------------------------------------------
 
 /// Resolve `workspace/willRenameFiles`: the edits that keep the modules of the
-/// moved files and folders named after their new place.
+/// files and folders moved in the workspace named after their new place.
 ///
 /// @param state   the server state.
 /// @param params  the request params (`files`, each an `oldUri` and a `newUri`).
@@ -48,6 +48,9 @@ export handle_will_rename_files :: fn(state: ServerState, params: JsonValue) -> 
     edits :: FileEdits {}
     moves :: Map<string, FileMove> {}
     for [old, new] in renamed_paths(params) {
+        if !state.in_workspace(old) {
+            continue
+        }
         if is_dir(old) {
             rename_folder(state, edits, old, new)
             continue
@@ -74,8 +77,8 @@ export handle_will_rename_files :: fn(state: ServerState, params: JsonValue) -> 
 
 /// Handle `workspace/didCreateFiles`: give each `.vader` file created empty the
 /// `module` line of its folder, through `workspace/applyEdit`. Nothing when the
-/// client cannot apply an edit it did not ask for, or for a file the folder of
-/// which no root names.
+/// client cannot apply an edit it did not ask for, for a file outside the
+/// workspace, or for a file the folder of which no root names.
 ///
 /// @param state   the server state.
 /// @param params  the notification params (`files`, each a `uri`).
@@ -86,7 +89,10 @@ export handle_did_create_files :: fn(state: ServerState, params: JsonValue) -> v
     changes :: Map<string, JsonValue[]> {}
     for f in file_params(params) {
         path :: uri_path(f, "uri") else continue
-        if !path.ends_with(".vader") || state.source_for_path(path).trim().byte_len() > 0 {
+        if !path.ends_with(".vader") || !state.in_workspace(path) {
+            continue
+        }
+        if state.source_for_path(path).trim().byte_len() > 0 {
             continue
         }
         name :: folder_module(state, path) else continue
