@@ -4,24 +4,30 @@ type 1 scalar void
 type 2 scalar i32
 type 3 scalar string
 type 4 array 5
-type 5 scalar u8
-type 6 union 7,0
-type 7 scalar i64
-type 8 array 9
-type 9 struct std_env$EnvVar { name:3,value:3 }
-type 10 struct std_core$Buffer {  }
-type 11 scalar bool
-type 12 union 13,1
-type 13 struct std_io$IOError { msg:3,kind:5,code:2 }
-type 14 union 0,3
-type 15 union 16,1
-type 16 ref std_core$Error
-type 17 fn (9,9) -> 11
-type 18 array 19
-type 19 ref _
-type 20 fn (19,19) -> 11
-type 21 union 22,0
-type 22 struct __Tuple_string_string_66940ed4 { _0:3,_1:3 }
+type 5 struct std_env$EnvVar { name:3,value:3 }
+type 6 ref std_core$Iterator
+type 7 struct std_core$__gen_state_std_core_0 { s0:4,s1:13,s2:13,state:2 }
+type 8 union 5,9
+type 9 struct std_core$Stop {  }
+type 10 array 11
+type 11 scalar u8
+type 12 union 13,0
+type 13 scalar i64
+type 14 struct std_core$Buffer {  }
+type 15 scalar bool
+type 16 union 17,1
+type 17 struct std_io$IOError { msg:3,kind:11,code:2 }
+type 18 union 0,3
+type 19 union 20,1
+type 20 ref std_core$Error
+type 21 fn (5,5) -> 15
+type 22 array 23
+type 23 ref _
+type 24 fn (23,23) -> 15
+type 25 union 26,0
+type 26 struct __Tuple_string_string_66940ed4 { _0:3,_1:3 }
+type 27 array 9
+type 28 ref std_core$Iterator
 string 0 "VADER_SNIPPET_ENV"
 string 1 "first"
 string 2 "été"
@@ -85,18 +91,22 @@ string 59 "NotConnected"
 string 60 "TimedOut"
 string 61 "NoDescriptor"
 string 62 "assert_succeeds failed: "
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=4 param_types=3 param_c_out= param_by_address= (string) -> ref
+data 0 structs 9 0 1
+import 0 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=3 param_c_out= param_by_address= (string) -> ref
 import 1 panic std_core$Runtime$panic service=panic result_type=1 param_types=3 param_c_out= param_by_address= (string) -> void
-import 2 extern :write system_posix$sys_write headers=<unistd.h> result_type=7 param_types=2,4,7 param_c_out= param_by_address= (i32,ref,i64) -> i64
+import 2 extern :write system_posix$sys_write headers=<unistd.h> result_type=13 param_types=2,10,13 param_c_out= param_by_address= (i32,ref,i64) -> i64
 import 3 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=2 () -> i32
 import 4 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
-import 5 extern :vader_environ_entry system_posix$sys_environ_entry headers=vader.h result_type=14 param_types=7 param_c_out= param_by_address= (i64) -> any
+import 5 extern :vader_environ_entry system_posix$sys_environ_entry headers=vader.h result_type=18 param_types=13 param_c_out= param_by_address= (i64) -> any
 import 6 extern :setenv system_posix$sys_setenv headers=<stdlib.h> result_type=2 param_types=3,3,2 param_c_out= param_by_address= (string,string,i32) -> i32
 import 7 extern :unsetenv system_posix$sys_unsetenv headers=<stdlib.h> result_type=2 param_types=3 param_c_out= param_by_address= (string) -> i32
-import 8 extern :getenv system_libc$sys_getenv headers=<stdio.h>,<stdlib.h> result_type=14 param_types=3 param_c_out= param_by_address= (string) -> any
-impl 13 std_core$Error
-impl 10 std_core$ByteAccess
-vtable std_core$Error.message 13 25
+import 8 extern :getenv system_libc$sys_getenv headers=<stdio.h>,<stdlib.h> result_type=18 param_types=3 param_c_out= param_by_address= (string) -> any
+impl 4 std_core$Into
+impl 7 std_core$Iterator
+impl 17 std_core$Error
+impl 14 std_core$ByteAccess
+vtable std_core$Iterator.next 7 4
+vtable std_core$Error.message 17 27
 export main 0
 
 fn 0 snippet$main () -> i32
@@ -110,14 +120,14 @@ fn 0 snippet$main () -> i32
   string.const 0   ; "VADER_SNIPPET_ENV"
   local.tee 0   ; name
   string.const 1   ; "first"
-  call 9   ; std_env$set_env
-  call 27   ; std_testing$assert_succeeds
+  call 11   ; std_env$set_env
+  call 29   ; std_testing$assert_succeeds
   local.get 0   ; name
   string.const 2   ; "été"
-  call 9   ; std_env$set_env
-  call 27   ; std_testing$assert_succeeds
+  call 11   ; std_env$set_env
+  call 29   ; std_testing$assert_succeeds
   local.get 0   ; name
-  call 10   ; std_env$get_env
+  call 12   ; std_env$get_env
   local.tee 2   ; __fallback_0
   type_check 0   ; null
   if $L0 void
@@ -131,8 +141,8 @@ fn 0 snippet$main () -> i32
   string.const 4   ; "get: "
   local.get 1   ; value
   call 1   ; concat_2
-  call 8   ; std_console$println__string
-  call 11   ; std_env$env_vars
+  call 10   ; std_console$println__string
+  call 13   ; std_env$env_vars
   local.tee 3   ; __for_arr_1
   array.len
   local.set 4   ; __for_len_2
@@ -145,21 +155,21 @@ fn 0 snippet$main () -> i32
     if $L2 void
       local.get 3   ; __for_arr_1
       local.get 5   ; __for_i_3
-      array.get 8   ; std_env$EnvVar[]
+      array.get 4   ; std_env$EnvVar[]
       local.tee 6   ; v
-      struct.get 9 0   ; std_env$EnvVar.name
+      struct.get 5 0   ; std_env$EnvVar.name
       ref.cast 3   ; string
       local.get 0   ; name
       string.eq
       if $L3 void
         local.get 6   ; v
-        struct.get 9 1   ; std_env$EnvVar.value
+        struct.get 5 1   ; std_env$EnvVar.value
         ref.cast 3   ; string
         local.set 1   ; value
         string.const 5   ; "listed: "
         local.get 1   ; value
         call 1   ; concat_2
-        call 8   ; std_console$println__string
+        call 10   ; std_console$println__string
       end $L3
       local.get 5   ; __for_i_3
       i64.const 1
@@ -170,10 +180,10 @@ fn 0 snippet$main () -> i32
   end $L1
   local.get 0   ; name
   string.const 6   ; ""
-  call 9   ; std_env$set_env
-  call 27   ; std_testing$assert_succeeds
+  call 11   ; std_env$set_env
+  call 29   ; std_testing$assert_succeeds
   local.get 0   ; name
-  call 10   ; std_env$get_env
+  call 12   ; std_env$get_env
   local.tee 2   ; __fallback_0
   type_check 0   ; null
   if $L4 void
@@ -188,12 +198,12 @@ fn 0 snippet$main () -> i32
   local.get 1   ; value
   string.const 8   ; "]"
   call 2   ; concat_3
-  call 8   ; std_console$println__string
+  call 10   ; std_console$println__string
   local.get 0   ; name
-  call 12   ; std_env$unset_env
+  call 14   ; std_env$unset_env
   drop
   local.get 0   ; name
-  call 10   ; std_env$get_env
+  call 12   ; std_env$get_env
   local.tee 2   ; __fallback_0
   type_check 0   ; null
   if $L5 void
@@ -207,22 +217,22 @@ fn 0 snippet$main () -> i32
   string.const 9   ; "after unset: "
   local.get 0   ; name
   call 1   ; concat_2
-  call 8   ; std_console$println__string
+  call 10   ; std_console$println__string
   string.const 10   ; "A=B"
   string.const 11   ; "x"
-  call 9   ; std_env$set_env
+  call 11   ; std_env$set_env
   local.tee 2   ; __fallback_0
-  type_check 13   ; std_io$IOError
+  type_check 17   ; std_io$IOError
   if $L6 void
     local.get 2   ; __fallback_0
-    ref.cast 13   ; std_io$IOError
-    struct.get 13 1   ; std_io$IOError.kind
-    call 26   ; std_io$IOErrorKind$std_core$Display$to_string
+    ref.cast 17   ; std_io$IOError
+    struct.get 17 1   ; std_io$IOError.kind
+    call 28   ; std_io$IOErrorKind$std_core$Display$to_string
     local.set 0   ; name
     string.const 12   ; "refused: "
     local.get 0   ; name
     call 1   ; concat_2
-    call 8   ; std_console$println__string
+    call 10   ; std_console$println__string
     i32.const 0
     return
   end $L6
@@ -300,7 +310,144 @@ fn 2 concat_3 (string,string,string) -> string
   return
 end
 
-fn 3 std_core$index_of__u8 (ref,u8) -> any
+fn 3 std_core$$array$Into$into__std_env_EnvVar (ref) -> any
+  local.get 0   ; arg 0
+  i64.const 0
+  i64.const 0
+  i32.const 5
+  struct.new 7   ; std_core$__gen_state_std_core_0
+  return
+end
+
+fn 4 std_core$__gen_state_std_core_0$Iterator$next (ref) -> any
+  local $field_12 i64
+  local $field_13 i64
+  local $add_22 i64
+  local $field_28 ref
+  local $field_29 i64
+  local $len_36 i64
+  loop $L0 void
+    local.get 0   ; arg 0
+    struct.get 7 3   ; std_core$__gen_state_std_core_0.state
+    ref.cast 2   ; i32
+    i32.const 0
+    i32.eq
+    if $L1 void
+      local.get 0   ; arg 0
+      i32.const -1
+      struct.set 7 3   ; std_core$__gen_state_std_core_0.state
+      br $L0
+    end $L1
+    local.get 0   ; arg 0
+    struct.get 7 3   ; std_core$__gen_state_std_core_0.state
+    ref.cast 2   ; i32
+    i32.const 1
+    i32.eq
+    if $L2 void
+      local.get 0   ; arg 0
+      i32.const 0
+      struct.set 7 3   ; std_core$__gen_state_std_core_0.state
+    else
+      local.get 0   ; arg 0
+      struct.get 7 3   ; std_core$__gen_state_std_core_0.state
+      ref.cast 2   ; i32
+      i32.const 2
+      i32.eq
+      if $L3 void
+        local.get 0   ; arg 0
+        struct.get 7 1   ; std_core$__gen_state_std_core_0.s1
+        ref.cast 13   ; i64
+        local.set 1   ; $field_12
+        local.get 0   ; arg 0
+        struct.get 7 2   ; std_core$__gen_state_std_core_0.s2
+        ref.cast 13   ; i64
+        local.set 2   ; $field_13
+        local.get 1   ; $field_12
+        local.get 2   ; $field_13
+        i64.lt
+        if $L4 void
+          local.get 0   ; arg 0
+          i32.const 4
+          struct.set 7 3   ; std_core$__gen_state_std_core_0.state
+        else
+          local.get 0   ; arg 0
+          i32.const 1
+          struct.set 7 3   ; std_core$__gen_state_std_core_0.state
+        end $L4
+      else
+        local.get 0   ; arg 0
+        struct.get 7 3   ; std_core$__gen_state_std_core_0.state
+        ref.cast 2   ; i32
+        i32.const 3
+        i32.eq
+        if $L5 void
+          local.get 0   ; arg 0
+          struct.get 7 1   ; std_core$__gen_state_std_core_0.s1
+          ref.cast 13   ; i64
+          i64.const 1
+          i64.add
+          local.set 3   ; $add_22
+          local.get 0   ; arg 0
+          local.get 3   ; $add_22
+          struct.set 7 1   ; std_core$__gen_state_std_core_0.s1
+          local.get 0   ; arg 0
+          i32.const 2
+          struct.set 7 3   ; std_core$__gen_state_std_core_0.state
+        else
+          local.get 0   ; arg 0
+          struct.get 7 3   ; std_core$__gen_state_std_core_0.state
+          ref.cast 2   ; i32
+          i32.const 4
+          i32.eq
+          if $L6 void
+            local.get 0   ; arg 0
+            i32.const 3
+            struct.set 7 3   ; std_core$__gen_state_std_core_0.state
+            local.get 0   ; arg 0
+            struct.get 7 0   ; std_core$__gen_state_std_core_0.s0
+            local.set 4   ; $field_28
+            local.get 0   ; arg 0
+            struct.get 7 1   ; std_core$__gen_state_std_core_0.s1
+            ref.cast 13   ; i64
+            local.set 5   ; $field_29
+            local.get 4   ; $field_28
+            local.get 5   ; $field_29
+            array.get 4   ; std_env$EnvVar[]
+            return
+          end $L6
+          local.get 0   ; arg 0
+          struct.get 7 3   ; std_core$__gen_state_std_core_0.state
+          ref.cast 2   ; i32
+          i32.const 5
+          i32.eq
+          if $L7 void
+          else
+            data.const 0 27   ; pool[0] std_core$Stop[]
+            i64.const 0
+            array.get 27 safe   ; std_core$Stop[]
+            return
+          end $L7
+          local.get 0   ; arg 0
+          i64.const 0
+          struct.set 7 1   ; std_core$__gen_state_std_core_0.s1
+          local.get 0   ; arg 0
+          struct.get 7 0   ; std_core$__gen_state_std_core_0.s0
+          array.len
+          local.set 6   ; $len_36
+          local.get 0   ; arg 0
+          local.get 6   ; $len_36
+          struct.set 7 2   ; std_core$__gen_state_std_core_0.s2
+          local.get 0   ; arg 0
+          i32.const 2
+          struct.set 7 3   ; std_core$__gen_state_std_core_0.state
+        end $L5
+      end $L3
+    end $L2
+    br $L0
+  end $L0
+end
+
+fn 5 std_core$index_of__u8 (ref,u8) -> any
   local i i64
   local __for_hi_0 i64
   i64.const 0
@@ -315,13 +462,13 @@ fn 3 std_core$index_of__u8 (ref,u8) -> any
     if $L1 void
       local.get 0   ; arg 0
       local.get 2   ; i
-      array.get 4   ; u8[]
-      ref.cast 5   ; u8
+      array.get 10   ; u8[]
+      ref.cast 11   ; u8
       local.get 1   ; arg 1
       i32.eq
       if $L2 void
         local.get 2   ; i
-        retag 7   ; i64
+        retag 13   ; i64
         return
       end $L2
       local.get 2   ; i
@@ -335,11 +482,11 @@ fn 3 std_core$index_of__u8 (ref,u8) -> any
   return
 end
 
-fn 4 std_core$clone__std_env_EnvVar (ref) -> ref
+fn 6 std_core$clone__std_env_EnvVar (ref) -> ref
   local out ref
   local.get 0   ; arg 0
   array.len
-  array.reserve 8   ; std_env$EnvVar[]
+  array.reserve 4   ; std_env$EnvVar[]
   local.tee 1   ; out
   local.get 0   ; arg 0
   array.push_all
@@ -347,7 +494,7 @@ fn 4 std_core$clone__std_env_EnvVar (ref) -> ref
   return
 end
 
-fn 5 std_console$write (u8,string) -> void
+fn 7 std_console$write (u8,string) -> void
   local buf ref
   local sent i64
   local $len_7 i64
@@ -358,7 +505,7 @@ fn 5 std_console$write (u8,string) -> void
   local $cast_17 i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 6   ; std_console$write_text
+  call 8   ; std_console$write_text
   if $L0 void
     return
   end $L0
@@ -382,14 +529,14 @@ fn 5 std_console$write (u8,string) -> void
       local.get 2   ; buf
       local.get 3   ; sent
       local.get 5   ; $len_9
-      array.slice 4   ; u8[]
+      array.slice 10   ; u8[]
       local.tee 6   ; chunk
       array.len
       local.set 7   ; $len_12
       local.get 0   ; arg 0
       local.get 6   ; chunk
       local.get 7   ; $len_12
-      call 7   ; std_console$write_bytes
+      call 9   ; std_console$write_bytes
       local.tee 8   ; n
       i32.const 0
       i32.le
@@ -409,12 +556,12 @@ fn 5 std_console$write (u8,string) -> void
   return
 end
 
-fn 6 std_console$write_text (u8,string) -> bool
+fn 8 std_console$write_text (u8,string) -> bool
   bool.const false
   return
 end
 
-fn 7 std_console$write_bytes (u8,ref,i64) -> i32
+fn 9 std_console$write_bytes (u8,ref,i64) -> i32
   local fd i32
   local written i64
   local.get 0   ; arg 0
@@ -453,7 +600,7 @@ fn 7 std_console$write_bytes (u8,ref,i64) -> i32
   return
 end
 
-fn 8 std_console$println__string (string) -> void
+fn 10 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
   string.const 13   ; "\n"
@@ -461,46 +608,46 @@ fn 8 std_console$println__string (string) -> void
   local.set 1   ; $call_3
   i32.const 0
   local.get 1   ; $call_3
-  call 5   ; std_console$write
+  call 7   ; std_console$write
   return
 end
 
-fn 9 std_env$set_env (string,string) -> any
+fn 11 std_env$set_env (string,string) -> any
   local.get 0   ; arg 0
-  call 13   ; std_env$is_variable_name
+  call 15   ; std_env$is_variable_name
   if $L0 void
   else
     string.const 14   ; "name `"
     local.get 0   ; arg 0
     string.const 15   ; "`"
     call 2   ; concat_3
-    call 14   ; std_env$invalid_variable
+    call 16   ; std_env$invalid_variable
     return
   end $L0
   local.get 1   ; arg 1
   call.import 0   ; std_core$Runtime$bytes
   i32.const 0
-  call 3   ; std_core$index_of__u8
+  call 5   ; std_core$index_of__u8
   type_check 0   ; null
   if $L1 void
   else
     string.const 16   ; "value with a NUL byte"
-    call 14   ; std_env$invalid_variable
+    call 16   ; std_env$invalid_variable
     return
   end $L1
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 15   ; std_env$system_set_env
+  call 17   ; std_env$system_set_env
   return
 end
 
-fn 10 std_env$get_env (string) -> any
+fn 12 std_env$get_env (string) -> any
   local.get 0   ; arg 0
   call.import 8   ; system_libc$sys_getenv
   return
 end
 
-fn 11 std_env$env_vars () -> ref
+fn 13 std_env$env_vars () -> ref
   local vars ref
   local index i64
   local entry string
@@ -510,13 +657,13 @@ fn 11 std_env$env_vars () -> ref
   local $field_20 string
   local $field_21 string
   local $struct_22 ref
-  array.new 8 0   ; std_env$EnvVar[]
+  array.new 4 0   ; std_env$EnvVar[]
   local.set 0   ; vars
   i64.const 0
   local.set 1   ; index
   loop $L0 void
     local.get 1   ; index
-    call 16   ; std_env$system_environ_entry
+    call 18   ; std_env$system_environ_entry
     local.tee 3   ; __fallback_0
     type_check 0   ; null
     if $L1 void
@@ -530,16 +677,16 @@ fn 11 std_env$env_vars () -> ref
       local.set 1   ; index
       local.get 2   ; entry
       string.const 17   ; "="
-      call 31   ; std_string$split_first
+      call 33   ; std_string$split_first
       local.tee 5   ; __fallback_1
       type_check 0   ; null
       if $L2 void
         br $L0
       end $L2
       local.get 5   ; __fallback_1
-      ref.cast 22   ; __Tuple_string_string_66940ed4
+      ref.cast 26   ; __Tuple_string_string_66940ed4
       local.tee 4   ; parts
-      struct.get 22 0   ; __Tuple_string_string_66940ed4._0
+      struct.get 26 0   ; __Tuple_string_string_66940ed4._0
       ref.cast 3   ; string
       string.const 6   ; ""
       string.ne
@@ -548,49 +695,52 @@ fn 11 std_env$env_vars () -> ref
         br $L0
       end $L3
       local.get 4   ; parts
-      struct.get 22 0   ; __Tuple_string_string_66940ed4._0
+      struct.get 26 0   ; __Tuple_string_string_66940ed4._0
       ref.cast 3   ; string
       local.set 6   ; $field_20
       local.get 4   ; parts
-      struct.get 22 1   ; __Tuple_string_string_66940ed4._1
+      struct.get 26 1   ; __Tuple_string_string_66940ed4._1
       ref.cast 3   ; string
       local.set 7   ; $field_21
       local.get 6   ; $field_20
       local.get 7   ; $field_21
-      struct.new 9   ; std_env$EnvVar
+      struct.new 5   ; std_env$EnvVar
       local.set 8   ; $struct_22
       local.get 0   ; vars
       local.get 8   ; $struct_22
-      array.push 9   ; std_env$EnvVar
+      array.push 5   ; std_env$EnvVar
       br $L0
     end $L1
   end $L0
-  fn.ref 17 17   ; std_env$by_name fn
-  local.set 4   ; parts
   local.get 0   ; vars
-  local.get 4   ; parts
-  call 28   ; std_sort$sort__std_env_EnvVar
+  call 3   ; std_core$$array$Into$into__std_env_EnvVar
+  local.set 3   ; __fallback_0
+  fn.ref 19 21   ; std_env$by_name fn
+  local.set 0   ; vars
+  local.get 3   ; __fallback_0
+  local.get 0   ; vars
+  call 30   ; std_sort$sort__std_env_EnvVar
   return
 end
 
-fn 12 std_env$unset_env (string) -> any
+fn 14 std_env$unset_env (string) -> any
   local.get 0   ; arg 0
-  call 13   ; std_env$is_variable_name
+  call 15   ; std_env$is_variable_name
   if $L0 void
   else
     string.const 14   ; "name `"
     local.get 0   ; arg 0
     string.const 15   ; "`"
     call 2   ; concat_3
-    call 14   ; std_env$invalid_variable
+    call 16   ; std_env$invalid_variable
     return
   end $L0
   local.get 0   ; arg 0
-  call 18   ; std_env$system_unset_env
+  call 20   ; std_env$system_unset_env
   return
 end
 
-fn 13 std_env$is_variable_name (string) -> bool
+fn 15 std_env$is_variable_name (string) -> bool
   local and_res bool
   local.get 0   ; arg 0
   string.const 6   ; ""
@@ -599,7 +749,7 @@ fn 13 std_env$is_variable_name (string) -> bool
     local.get 0   ; arg 0
     call.import 0   ; std_core$Runtime$bytes
     i32.const 61
-    call 3   ; std_core$index_of__u8
+    call 5   ; std_core$index_of__u8
     type_check 0   ; null
     local.set 1   ; and_res
   else
@@ -611,7 +761,7 @@ fn 13 std_env$is_variable_name (string) -> bool
     local.get 0   ; arg 0
     call.import 0   ; std_core$Runtime$bytes
     i32.const 0
-    call 3   ; std_core$index_of__u8
+    call 5   ; std_core$index_of__u8
     type_check 0   ; null
     return
   end $L1
@@ -619,17 +769,17 @@ fn 13 std_env$is_variable_name (string) -> bool
   return
 end
 
-fn 14 std_env$invalid_variable (string) -> ref
+fn 16 std_env$invalid_variable (string) -> ref
   string.const 18   ; "invalid environment variable: "
   local.get 0   ; arg 0
   call 1   ; concat_2
   i32.const 10
   i32.const 0
-  struct.new 13   ; std_io$IOError
+  struct.new 17   ; std_io$IOError
   return
 end
 
-fn 15 std_env$system_set_env (string,string) -> any
+fn 17 std_env$system_set_env (string,string) -> any
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   i32.const 1
@@ -637,25 +787,25 @@ fn 15 std_env$system_set_env (string,string) -> any
   i32.const 0
   i32.eq
   string.const 19   ; "cannot set variable"
-  call 19   ; std_io$failure_unless
+  call 21   ; std_io$failure_unless
   return
 end
 
-fn 16 std_env$system_environ_entry (i64) -> any
+fn 18 std_env$system_environ_entry (i64) -> any
   local.get 0   ; arg 0
   call.import 5   ; system_posix$sys_environ_entry
   return
 end
 
-fn 17 std_env$by_name (ref,ref) -> bool
+fn 19 std_env$by_name (ref,ref) -> bool
   local $field_2 string
   local $field_3 string
   local.get 0   ; arg 0
-  struct.get 9 0   ; std_env$EnvVar.name
+  struct.get 5 0   ; std_env$EnvVar.name
   ref.cast 3   ; string
   local.set 2   ; $field_2
   local.get 1   ; arg 1
-  struct.get 9 0   ; std_env$EnvVar.name
+  struct.get 5 0   ; std_env$EnvVar.name
   ref.cast 3   ; string
   local.set 3   ; $field_3
   local.get 2   ; $field_2
@@ -666,58 +816,58 @@ fn 17 std_env$by_name (ref,ref) -> bool
   return
 end
 
-fn 18 std_env$system_unset_env (string) -> any
+fn 20 std_env$system_unset_env (string) -> any
   local.get 0   ; arg 0
   call.import 7   ; system_posix$sys_unsetenv
   i32.const 0
   i32.eq
   string.const 20   ; "cannot unset variable"
-  call 19   ; std_io$failure_unless
+  call 21   ; std_io$failure_unless
   return
 end
 
-fn 19 std_io$failure_unless (bool,string) -> any
+fn 21 std_io$failure_unless (bool,string) -> any
   local.get 0   ; arg 0
   if $L0 void
   else
     local.get 1   ; arg 1
-    call 20   ; std_io$last_io_error
+    call 22   ; std_io$last_io_error
     return
   end $L0
   void.const
   return
 end
 
-fn 20 std_io$last_io_error (string) -> ref
+fn 22 std_io$last_io_error (string) -> ref
   call.import 3   ; system_posix$sys_last_errno
   local.get 0   ; arg 0
-  call 21   ; std_io$io_error_of
+  call 23   ; std_io$io_error_of
   return
 end
 
-fn 21 std_io$io_error_of (i32,string) -> ref
+fn 23 std_io$io_error_of (i32,string) -> ref
   local $call_2 u8
   local.get 0   ; arg 0
-  call 23   ; std_io$errno_kind
+  call 25   ; std_io$errno_kind
   local.set 2   ; $call_2
   local.get 1   ; arg 1
   local.get 2   ; $call_2
   local.get 0   ; arg 0
-  call 22   ; std_io$classified_error
+  call 24   ; std_io$classified_error
   return
 end
 
-fn 22 std_io$classified_error (string,u8,i32) -> ref
+fn 24 std_io$classified_error (string,u8,i32) -> ref
   local.get 1   ; arg 1
   local.get 0   ; arg 0
-  call 24   ; std_io$describe_io_error_kind
+  call 26   ; std_io$describe_io_error_kind
   local.get 1   ; arg 1
   local.get 2   ; arg 2
-  struct.new 13   ; std_io$IOError
+  struct.new 17   ; std_io$IOError
   return
 end
 
-fn 23 std_io$errno_kind (i32) -> u8
+fn 25 std_io$errno_kind (i32) -> u8
   local.get 0   ; arg 0
   i32.const 2
   i32.eq
@@ -877,7 +1027,7 @@ fn 23 std_io$errno_kind (i32) -> u8
   return
 end
 
-fn 24 std_io$describe_io_error_kind (u8,string) -> string
+fn 26 std_io$describe_io_error_kind (u8,string) -> string
   local if_res string
   local.get 0   ; arg 0
   i32.const 1
@@ -1052,14 +1202,14 @@ fn 24 std_io$describe_io_error_kind (u8,string) -> string
   return
 end
 
-fn 25 std_io$IOError$std_core$Error$message (ref) -> string
+fn 27 std_io$IOError$std_core$Error$message (ref) -> string
   local.get 0   ; arg 0
-  struct.get 13 0   ; std_io$IOError.msg
+  struct.get 17 0   ; std_io$IOError.msg
   ref.cast 3   ; string
   return
 end
 
-fn 26 std_io$IOErrorKind$std_core$Display$to_string (u8) -> string
+fn 28 std_io$IOErrorKind$std_core$Display$to_string (u8) -> string
   local if_res string
   local.get 0   ; arg 0
   i32.const 0
@@ -1234,10 +1384,10 @@ fn 26 std_io$IOErrorKind$std_core$Display$to_string (u8) -> string
   return
 end
 
-fn 27 std_testing$assert_succeeds (any) -> void
+fn 29 std_testing$assert_succeeds (any) -> void
   local $vcall_4 string
   local.get 0   ; arg 0
-  type_check 16   ; ref std_core$Error
+  type_check 20   ; ref std_core$Error
   if $L0 void
   else
     return
@@ -1252,38 +1402,36 @@ fn 27 std_testing$assert_succeeds (any) -> void
   unreachable "a no-return call returned"
 end
 
-fn 28 std_sort$sort__std_env_EnvVar (ref,ref) -> ref
-  local n i64
+fn 30 std_sort$sort__std_env_EnvVar (any,ref) -> ref
   local out ref
+  local n i64
   local buf ref
   local.get 0   ; arg 0
+  call 37   ; std_iter$collect__std_env_EnvVar
+  local.tee 2   ; out
   array.len
-  local.set 2   ; n
-  local.get 0   ; arg 0
-  call 4   ; std_core$clone__std_env_EnvVar
-  local.set 3   ; out
-  local.get 2   ; n
+  local.tee 3   ; n
   i64.const 2
   i64.lt
   if $L0 void
   else
-    local.get 0   ; arg 0
-    call 4   ; std_core$clone__std_env_EnvVar
+    local.get 2   ; out
+    call 6   ; std_core$clone__std_env_EnvVar
     local.set 4   ; buf
-    local.get 3   ; out
+    local.get 2   ; out
     local.get 4   ; buf
     i64.const 0
-    local.get 2   ; n
+    local.get 3   ; n
     local.get 1   ; arg 1
-    call 29   ; std_sort$merge_sort_range__Any
-    local.get 3   ; out
+    call 31   ; std_sort$merge_sort_range__Any
+    local.get 2   ; out
     return
   end $L0
-  local.get 3   ; out
+  local.get 2   ; out
   return
 end
 
-fn 29 std_sort$merge_sort_range__Any (ref,ref,i64,i64,ref) -> void
+fn 31 std_sort$merge_sort_range__Any (ref,ref,i64,i64,ref) -> void
   local n i64
   local i i64
   local $idx_17 any
@@ -1311,7 +1459,7 @@ fn 29 std_sort$merge_sort_range__Any (ref,ref,i64,i64,ref) -> void
     local.get 2   ; arg 2
     local.get 3   ; arg 3
     local.get 4   ; arg 4
-    call 30   ; std_sort$insertion_sort_range__Any
+    call 32   ; std_sort$insertion_sort_range__Any
     return
   end $L1
   local.get 5   ; n
@@ -1327,13 +1475,13 @@ fn 29 std_sort$merge_sort_range__Any (ref,ref,i64,i64,ref) -> void
   local.get 2   ; arg 2
   local.get 5   ; n
   local.get 4   ; arg 4
-  call 29   ; std_sort$merge_sort_range__Any
+  call 31   ; std_sort$merge_sort_range__Any
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   local.get 5   ; n
   local.get 3   ; arg 3
   local.get 4   ; arg 4
-  call 29   ; std_sort$merge_sort_range__Any
+  call 31   ; std_sort$merge_sort_range__Any
   local.get 2   ; arg 2
   local.set 6   ; i
   loop $L2 void
@@ -1343,12 +1491,12 @@ fn 29 std_sort$merge_sort_range__Any (ref,ref,i64,i64,ref) -> void
     if $L3 void
       local.get 0   ; arg 0
       local.get 6   ; i
-      array.get 18   ; ref[]
+      array.get 22   ; ref[]
       local.set 7   ; $idx_17
       local.get 1   ; arg 1
       local.get 6   ; i
       local.get 7   ; $idx_17
-      array.set 18   ; ref[]
+      array.set 22   ; ref[]
       local.get 6   ; i
       i64.const 1
       i64.add
@@ -1373,12 +1521,12 @@ fn 29 std_sort$merge_sort_range__Any (ref,ref,i64,i64,ref) -> void
       if $L6 void
         local.get 1   ; arg 1
         local.get 8   ; b
-        array.get 18   ; ref[]
+        array.get 22   ; ref[]
         local.set 7   ; $idx_17
         local.get 0   ; arg 0
         local.get 9   ; k
         local.get 7   ; $idx_17
-        array.set 18   ; ref[]
+        array.set 22   ; ref[]
         local.get 8   ; b
         i64.const 1
         i64.checked_add
@@ -1390,12 +1538,12 @@ fn 29 std_sort$merge_sort_range__Any (ref,ref,i64,i64,ref) -> void
         if $L7 void
           local.get 1   ; arg 1
           local.get 6   ; i
-          array.get 18   ; ref[]
+          array.get 22   ; ref[]
           local.set 10   ; $idx_29
           local.get 0   ; arg 0
           local.get 9   ; k
           local.get 10   ; $idx_29
-          array.set 18   ; ref[]
+          array.set 22   ; ref[]
           local.get 6   ; i
           i64.const 1
           i64.checked_add
@@ -1403,25 +1551,25 @@ fn 29 std_sort$merge_sort_range__Any (ref,ref,i64,i64,ref) -> void
         else
           local.get 1   ; arg 1
           local.get 8   ; b
-          array.get 18   ; ref[]
+          array.get 22   ; ref[]
           local.set 11   ; $idx_32
           local.get 1   ; arg 1
           local.get 6   ; i
-          array.get 18   ; ref[]
+          array.get 22   ; ref[]
           local.set 12   ; $idx_33
           local.get 11   ; $idx_32
           local.get 12   ; $idx_33
           local.get 4   ; arg 4
-          call.indirect 20   ; fn
+          call.indirect 24   ; fn
           if $L8 void
             local.get 1   ; arg 1
             local.get 8   ; b
-            array.get 18   ; ref[]
+            array.get 22   ; ref[]
             local.set 13   ; $idx_35
             local.get 0   ; arg 0
             local.get 9   ; k
             local.get 13   ; $idx_35
-            array.set 18   ; ref[]
+            array.set 22   ; ref[]
             local.get 8   ; b
             i64.const 1
             i64.checked_add
@@ -1429,12 +1577,12 @@ fn 29 std_sort$merge_sort_range__Any (ref,ref,i64,i64,ref) -> void
           else
             local.get 1   ; arg 1
             local.get 6   ; i
-            array.get 18   ; ref[]
+            array.get 22   ; ref[]
             local.set 14   ; $idx_38
             local.get 0   ; arg 0
             local.get 9   ; k
             local.get 14   ; $idx_38
-            array.set 18   ; ref[]
+            array.set 22   ; ref[]
             local.get 6   ; i
             i64.const 1
             i64.checked_add
@@ -1452,7 +1600,7 @@ fn 29 std_sort$merge_sort_range__Any (ref,ref,i64,i64,ref) -> void
   return
 end
 
-fn 30 std_sort$insertion_sort_range__Any (ref,i64,i64,ref) -> void
+fn 32 std_sort$insertion_sort_range__Any (ref,i64,i64,ref) -> void
   local i i64
   local x any
   local j i64
@@ -1471,7 +1619,7 @@ fn 30 std_sort$insertion_sort_range__Any (ref,i64,i64,ref) -> void
     if $L1 void
       local.get 0   ; arg 0
       local.get 4   ; i
-      array.get 18   ; ref[]
+      array.get 22   ; ref[]
       local.set 5   ; x
       local.get 4   ; i
       local.set 6   ; j
@@ -1487,12 +1635,12 @@ fn 30 std_sort$insertion_sort_range__Any (ref,i64,i64,ref) -> void
             local.set 7   ; $sub_checked_13
             local.get 0   ; arg 0
             local.get 7   ; $sub_checked_13
-            array.get 18   ; ref[]
+            array.get 22   ; ref[]
             local.set 8   ; $idx_14
             local.get 5   ; x
             local.get 8   ; $idx_14
             local.get 3   ; arg 3
-            call.indirect 20   ; fn
+            call.indirect 24   ; fn
             if $L5 void
             else
               br $L2
@@ -1503,12 +1651,12 @@ fn 30 std_sort$insertion_sort_range__Any (ref,i64,i64,ref) -> void
             local.set 9   ; $sub_checked_17
             local.get 0   ; arg 0
             local.get 9   ; $sub_checked_17
-            array.get 18   ; ref[]
+            array.get 22   ; ref[]
             local.set 10   ; $idx_18
             local.get 0   ; arg 0
             local.get 6   ; j
             local.get 10   ; $idx_18
-            array.set 18   ; ref[]
+            array.set 22   ; ref[]
             local.get 6   ; j
             i64.const 1
             i64.checked_sub
@@ -1520,7 +1668,7 @@ fn 30 std_sort$insertion_sort_range__Any (ref,i64,i64,ref) -> void
       local.get 0   ; arg 0
       local.get 6   ; j
       local.get 5   ; x
-      array.set 18   ; ref[]
+      array.set 22   ; ref[]
       local.get 4   ; i
       i64.const 1
       i64.add
@@ -1531,20 +1679,20 @@ fn 30 std_sort$insertion_sort_range__Any (ref,i64,i64,ref) -> void
   return
 end
 
-fn 31 std_string$split_first (string,string) -> any
+fn 33 std_string$split_first (string,string) -> any
   local $call_2 any
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 32   ; std_string$first_byte_offset
+  call 34   ; std_string$first_byte_offset
   local.set 2   ; $call_2
   local.get 0   ; arg 0
   local.get 2   ; $call_2
   local.get 1   ; arg 1
-  call 33   ; std_string$cut_at
+  call 35   ; std_string$cut_at
   return
 end
 
-fn 32 std_string$first_byte_offset (string,string) -> any
+fn 34 std_string$first_byte_offset (string,string) -> any
   local n i64
   local m i64
   local first u8
@@ -1559,7 +1707,7 @@ fn 32 std_string$first_byte_offset (string,string) -> any
   i64.eq
   if $L0 void
     i64.const 0
-    retag 7   ; i64
+    retag 13   ; i64
     return
   end $L0
   local.get 3   ; m
@@ -1595,10 +1743,10 @@ fn 32 std_string$first_byte_offset (string,string) -> any
         local.get 0   ; arg 0
         local.get 5   ; i
         local.get 1   ; arg 1
-        call 34   ; std_string$matches_at
+        call 36   ; std_string$matches_at
         if $L5 void
           local.get 5   ; i
-          retag 7   ; i64
+          retag 13   ; i64
           return
         end $L5
       end $L4
@@ -1613,7 +1761,7 @@ fn 32 std_string$first_byte_offset (string,string) -> any
   return
 end
 
-fn 33 std_string$cut_at (string,any,string) -> any
+fn 35 std_string$cut_at (string,any,string) -> any
   local $cast_6 i64
   local $call_7 string
   local $call_9 i64
@@ -1623,7 +1771,7 @@ fn 33 std_string$cut_at (string,any,string) -> any
   if $L0 void
   else
     local.get 1   ; arg 1
-    ref.cast 7   ; i64
+    ref.cast 13   ; i64
     local.set 3   ; $cast_6
     local.get 0   ; arg 0
     i64.const 0
@@ -1631,7 +1779,7 @@ fn 33 std_string$cut_at (string,any,string) -> any
     string.byte_slice
     local.set 4   ; $call_7
     local.get 1   ; arg 1
-    ref.cast 7   ; i64
+    ref.cast 13   ; i64
     local.set 3   ; $cast_6
     local.get 2   ; arg 2
     string.byte_len
@@ -1650,14 +1798,14 @@ fn 33 std_string$cut_at (string,any,string) -> any
     local.set 6   ; $call_12
     local.get 4   ; $call_7
     local.get 6   ; $call_12
-    struct.new 22   ; __Tuple_string_string_66940ed4
+    struct.new 26   ; __Tuple_string_string_66940ed4
     return
   end $L0
   null.const
   return
 end
 
-fn 34 std_string$matches_at (string,i64,string) -> bool
+fn 36 std_string$matches_at (string,i64,string) -> bool
   local m i64
   local $call_5 i64
   local $add_checked_14 i64
@@ -1722,5 +1870,34 @@ fn 34 std_string$matches_at (string,i64,string) -> bool
     end $L3
   end $L2
   bool.const true
+  return
+end
+
+fn 37 std_iter$collect__std_env_EnvVar (any) -> ref
+  local out ref
+  local __iter_0 any
+  local __step_1 any
+  local x ref
+  array.new 4 0   ; std_env$EnvVar[]
+  local.set 1   ; out
+  local.get 0   ; arg 0
+  local.set 2   ; __iter_0
+  loop $L0 void
+    local.get 2   ; __iter_0
+    virtual.call 1 std_core$Iterator.next -> any
+    local.tee 3   ; __step_1
+    type_check 9   ; std_core$Stop
+    if $L1 void
+    else
+      local.get 3   ; __step_1
+      ref.cast 5   ; std_env$EnvVar
+      local.set 4   ; x
+      local.get 1   ; out
+      local.get 4   ; x
+      array.push 5   ; std_env$EnvVar
+      br $L0
+    end $L1
+  end $L0
+  local.get 1   ; out
   return
 end

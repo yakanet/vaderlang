@@ -1,33 +1,55 @@
-// std/sort: comparator-based sort on `T[]` arrays.
+// std/sort: sort the elements of an array or an iterator, by a comparator or by
+// a key.
 //
-// Stable, O(n log n). Returns a freshly-allocated sorted copy ; the input
-// array is never mutated. Internally a top-down merge sort with an
-// insertion-sort cutoff for sub-ranges of length <= 16 (avoids the merge
-// overhead: same cutoff Java's TimSort uses by default).
+// Stable, O(n log n). Returns a freshly-allocated sorted array ; an input array
+// is never mutated. Internally a top-down merge sort with an insertion-sort
+// cutoff for sub-ranges of length <= 16 (avoids the merge overhead: same cutoff
+// Java's TimSort uses by default).
 
 module "std/sort"
 
-/// Return a fresh array containing `arr`'s elements in sorted order. The
-/// input is never mutated. Equal elements keep their input order, so the
-/// sort is stable. Complexity O(n log n) (top-down merge sort with an
-/// insertion-sort fallback below `INSERTION_CUTOFF` items).
+import "std/iter"
+
+/// Return a fresh array containing the elements of `items` in sorted order.
+/// Equal elements keep their input order, so the sort is stable. Complexity
+/// O(n log n) (top-down merge sort with an insertion-sort fallback below
+/// `INSERTION_CUTOFF` items).
 ///
-/// @param arr      the input array. Untouched ; the returned array is a new allocation.
+/// @param items    the elements, an array or any iterator. An array is left
+///                 untouched ; the returned array is a new allocation.
 /// @param compare  strict predicate : `compare(a, b)` is `true` iff `a` must
 ///                 come strictly before `b` in the result. Reflexivity
 ///                 (`compare(x, x) == false`) is required for stability.
 /// @return         a new array with the same elements in sorted order.
-export sort :: fn<T>(arr: T[], compare: fn(T, T) -> bool) -> T[] {
-    n :: arr.len()
-    out :: arr.clone()
-    if n < 2 { return out }
+/// @example
+///   [3, 1, 2].sort((a, b) -> a > b)   // [3, 2, 1]
+export sort :: fn<T>(items: Iterator<T>, compare: fn(T, T) -> bool) -> T[] {
+    out :: items.collect()
+    n :: out.len()
+    if n < 2 {
+        return out
+    }
     // Scratch buffer pre-sized to n. Every merge overwrites these slots
     // before reading them, so the initial values are placeholders solely to
     // make `buf[i] = ...` land in-bounds.
-    buf :: arr.clone()
+    buf :: out.clone()
     merge_sort_range(out, buf, 0, n, compare)
     return out
 }
+
+/// Return a fresh array containing the elements of `items` ordered by the key
+/// `key` gives each, least first. Equal keys keep their input order, so the sort
+/// is stable. `key` runs at each comparison.
+///
+/// @param items  the elements, an array or any iterator. An array is left
+///               untouched ; the returned array is a new allocation.
+/// @param key    the value each element is ordered by.
+/// @return       a new array with the same elements in key order.
+/// @example
+///   ["pear", "fig", "apple"].sort_by(s -> s.byte_len())   // ["fig", "pear", "apple"]
+///   [3, 1, 2].sort_by(x -> -x)                           // [3, 2, 1]
+export sort_by :: fn<T, K: Comparable>(items: Iterator<T>, key: fn(T) -> K) -> T[] =
+    sort(items, (a, b) -> key(a) < key(b))
 
 INSERTION_CUTOFF: i64: 16
 
@@ -85,8 +107,9 @@ insertion_sort_range :: fn<T>(arr: T[], lo: i64, hi: i64, compare: fn(T, T) -> b
 
 // ---------------------------------------------------------------------- tests
 
-import "std/testing"
+import "std/collections"
 import "std/string"
+import "std/testing"
 
 @test test_sort_i32_asc :: fn() -> void {
     out :: sort([3, 1, 4, 1, 5, 9, 2, 6, 5, 3], (a: i32, b: i32) -> a < b)
@@ -148,4 +171,32 @@ import "std/string"
     for i in 0..<out.len() {
         assert_eq(out[i], i32(i) + 1)
     }
+}
+
+@test
+test_sort_takes_an_iterator :: fn() -> void {
+    out :: (1..=4).map(x -> x * 3 % 5).sort((a, b) -> a < b)
+    assert_eq("${out}", "[1, 2, 3, 4]")
+}
+
+@test
+test_sort_by_orders_by_the_key :: fn() -> void {
+    out :: ["pear", "fig", "apple"].sort_by(s -> s.byte_len())
+    assert_eq("${out}", "[fig, pear, apple]")
+}
+
+@test
+test_sort_by_keeps_the_order_of_equal_keys :: fn() -> void {
+    out :: [[1, "a"], [0, "b"], [1, "c"], [0, "d"]].sort_by(p -> p.0)
+    assert_eq(out.map(p -> p.1).collect().join(""), "bdac")
+}
+
+@test
+test_sort_by_reads_a_map_entry :: fn() -> void {
+    counts :: Map<string, i32> {}
+    counts["a"] = 1
+    counts["b"] = 3
+    counts["c"] = 2
+    top :: counts.sort_by(e -> -e.1).take(2)
+    assert_eq(top.map(e -> e.0).collect().join(""), "bc")
 }

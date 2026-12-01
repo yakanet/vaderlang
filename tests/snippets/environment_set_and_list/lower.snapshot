@@ -69,6 +69,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
+    fn std.core.EnvVar[].into  // std_core$$array$Into$into__std_env_EnvVar
     fn std.core.clone<EnvVar>  // std_core$clone__std_env_EnvVar
     fn std.core.index_of<u8>  // std_core$index_of__u8
     fn std_core$CollectorStatistic$Equals$equals
@@ -77,7 +78,10 @@
     fn std_core$DecoratorTarget$Equals$equals$guard
     fn std_core$Readiness$Equals$equals
     fn std_core$Readiness$Equals$equals$guard
+    fn std_core$__gen_state_std_core_0$Iterator$next
     struct std.core.Buffer  // std_core$Buffer
+    struct std.core.Stop  // std_core$Stop
+    struct std_core$__gen_state_std_core_0
   std/env
     fn std.env.by_name  // std_env$by_name
     fn std.env.env_vars  // std_env$env_vars
@@ -102,6 +106,8 @@
     fn std_io$IOErrorKind$Equals$equals
     fn std_io$IOErrorKind$Equals$equals$guard
     struct std.io.IOError  // std_io$IOError
+  std/iter
+    fn std.iter.collect<EnvVar>  // std_iter$collect__std_env_EnvVar
   std/path
     fn std_path$Path$Equals$equals
     fn std_path$Path$Equals$equals$guard

@@ -149,7 +149,7 @@
           }
           out
       }
-      std.console.println<string>(concat_2("logged ", std.string.join(std.sort.sort<string>(jobs, __lambda_snippet_8), " ")))
+      std.console.println<string>(concat_2("logged ", std.string.join(std.sort.sort<string>(std.core.string[].into(jobs), __lambda_snippet_8), " ")))
       named: bool = {
           __fuse_arr_13: string[] = entries
           pred: __lambda_env_snippet_10 = __lambda_env_snippet_10 { .cap_0 = names }
@@ -317,6 +317,7 @@
     fn std.core.shortest_f64  // std_core$shortest_f64
     fn std.core.shortest_f64_at  // std_core$shortest_f64_at
     fn std.core.string.to_string  // std_core$string$Display$to_string
+    fn std.core.string[].into  // std_core$$array$Into$into__string
     fn std.core.u16.to_string  // std_core$u16$Display$to_string
     fn std.core.u32.to_string  // std_core$u32$Display$to_string
     fn std.core.u64.to_string  // std_core$u64$Display$to_string
@@ -336,14 +337,18 @@
     fn std_core$DecoratorTarget$Equals$equals$guard
     fn std_core$Readiness$Equals$equals
     fn std_core$Readiness$Equals$equals$guard
+    fn std_core$__gen_state_std_core_0$Iterator$next
     fn std_core$i64$Zero$zero
     struct std.core.Buffer  // std_core$Buffer
     struct std.core.Cancelled  // std_core$Cancelled
     struct std.core.SourceLocation  // std_core$SourceLocation
     struct std.core.Stop  // std_core$Stop
+    struct std_core$__gen_state_std_core_0
   std/io
     fn std_io$IOErrorKind$Equals$equals
     fn std_io$IOErrorKind$Equals$equals$guard
+  std/iter
+    fn std.iter.collect<string>  // std_iter$collect__string
   std/runtime/scheduler
     fn __defer_std_runtime_scheduler_0
     fn __defer_std_runtime_scheduler_2

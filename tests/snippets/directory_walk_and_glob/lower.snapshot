@@ -141,6 +141,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
+    fn std.core.ListedEntry[].into  // std_core$$array$Into$into__std_fs_ListedEntry
     fn std.core.char.to_string  // std_core$char$Display$to_string
     fn std.core.clone<ListedEntry>  // std_core$clone__std_fs_ListedEntry
     fn std.core.clone<string>  // std_core$clone__string
@@ -149,6 +150,7 @@
     fn std.core.index_of<u8>  // std_core$index_of__u8
     fn std.core.is_empty  // std_core$is_empty_1
     fn std.core.is_utf8_continuation  // std_core$is_utf8_continuation
+    fn std.core.string[].into  // std_core$$array$Into$into__string
     fn std.core.utf8_encode  // std_core$utf8_encode
     fn std.core.write_bool  // std_core$write_bool
     fn std.core.write_int  // std_core$write_int
@@ -160,10 +162,14 @@
     fn std_core$DecoratorTarget$Equals$equals$guard
     fn std_core$Readiness$Equals$equals
     fn std_core$Readiness$Equals$equals$guard
+    fn std_core$__gen_state_std_core_0$Iterator$next
+    fn std_core$__gen_state_std_core_1$Iterator$next
     struct std.core.Buffer  // std_core$Buffer
     struct std.core.Stop  // std_core$Stop
     struct std.core.WasmFuture<ErrorCodeCase | ErrorCodeOther | void>  // std_core$WasmFuture__wasi_0filesystem_types_10_23_20_ErrorCodeCase___wasi_0filesystem_types_10_23_20_ErrorCodeOther___void
     struct std.core.WasmReadable<u8>  // std_core$WasmReadable__u8
+    struct std_core$__gen_state_std_core_0
+    struct std_core$__gen_state_std_core_1
   std/env
     fn std.env.get_env  // std_env$get_env
     fn std.env.temp_dir  // std_env$temp_dir
@@ -262,6 +268,9 @@
     fn std_io$IOErrorKind$Equals$equals
     fn std_io$IOErrorKind$Equals$equals$guard
     struct std.io.IOError  // std_io$IOError
+  std/iter
+    fn std.iter.collect<ListedEntry>  // std_iter$collect__std_fs_ListedEntry
+    fn std.iter.collect<string>  // std_iter$collect__string
   std/numbers
     fn std_numbers$Notation$Equals$equals
     fn std_numbers$Notation$Equals$equals$guard

@@ -123,7 +123,7 @@
   expr 57:23    CallExpr       :: string
   expr 57:23    CallExpr       :: string[]
   expr 57:23    FieldExpr      :: fn(string) -> string
-  expr 57:23    IdentExpr      :: fn(T[], fn(T, T) -> bool) -> T[]
+  expr 57:23    IdentExpr      :: fn(Iterator<T>, fn(T, T) -> bool) -> T[]
   expr 57:28    IdentExpr      :: string[]
   expr 57:34    LambdaExpr     :: fn(string, string) -> bool
   expr 57:44    BinaryExpr     :: bool
