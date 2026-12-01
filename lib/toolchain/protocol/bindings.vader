@@ -40,6 +40,12 @@ write_binding :: fn(w: DeclWriter, b: AST.LetBinding) -> void {
     }
 }
 
+// The pattern of a destructured parameter: its span, then its elements.
+write_parameter_pattern :: fn(w: DeclWriter, b: AST.TupleBinding) -> void {
+    w.write_span(b.span)
+    w.write_list(b.elements, write_binding)
+}
+
 write_target :: fn(w: DeclWriter, t: AST.AssignTarget) -> void {
     match t {
         is AST.PlaceTarget    -> {
@@ -99,6 +105,11 @@ read_simple_binding :: fn(d: DeclReader, span: Span) -> AST.SimpleBinding | Prot
         .name = name,
         .name_span = name_span,
     }
+}
+
+read_parameter_pattern :: fn(d: DeclReader) -> AST.TupleBinding | ProtocolError {
+    span :: d.read_span() else return span
+    return d.read_tuple_binding(span)
 }
 
 read_tuple_binding :: fn(d: DeclReader, span: Span) -> AST.TupleBinding | ProtocolError {

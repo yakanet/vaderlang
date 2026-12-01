@@ -300,7 +300,11 @@ paint_fn :: fn(p: Painter, d: AST.FnDecl) -> void {
 paint_params :: fn(p: Painter, params: AST.FnParam[]) -> void {
     for param in params {
         paint_decorators(p, param.decorators)
-        push_span(p.out, param.name_span, .Parameter)
+        if param.pattern is AST.TupleBinding {
+            paint_binding(p, param.pattern)
+        } else {
+            push_span(p.out, param.name_span, .Parameter)
+        }
         hold(p, param.ty, .Type)
     }
 }

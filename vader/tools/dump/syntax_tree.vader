@@ -291,6 +291,11 @@ write_fn_param :: fn(sb: StringBuilder, p: FnParam, level: i32) -> void {
         sb.entry(false, level + 1, "decorators")
         sb.write_decorators(p.decorators, level + 1)
     }
+    pattern :: p.pattern
+    if pattern != null {
+        sb.entry(false, level + 1, "pattern")
+        sb.write_let_binding(pattern, level + 1)
+    }
     sb.close_obj(level)
 }
 

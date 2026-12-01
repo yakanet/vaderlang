@@ -725,7 +725,10 @@ emit_fn_param :: fn(self: Printer, fp: p.FnParam) -> void {
         self.write(" ")
     }
     if fp.variadic { self.write("...") }
-    self.write(fp.name)
+    match pattern :: fp.pattern {
+        is null           -> self.write(fp.name)
+        is p.TupleBinding -> self.emit_let_binding(pattern)
+    }
     self.emit_type_expr_with_prefix(": ", fp.ty)
     self.emit_expr_with_prefix(" = ", fp.default_value)
 }
@@ -2737,7 +2740,12 @@ emit_lambda :: fn(self: Printer, x: p.LambdaExpr) -> void {
     // lambda with an explicit return type keep the `fn(p) -> T { ... }` form.
     if !x.is_expression_bodied && x.return_type is null && x.body.stmts.len() == 0
         && x.body.trailing != null {
-        self.emit_fn_params(x.params, x.trailing_comma, self.params_bounds(x.params_span))
+        // A lone destructured parameter is delimited already: `[k, v] -> v`.
+        if lone_pattern_param(x.params) {
+            self.emit_fn_param(x.params[0])
+        } else {
+            self.emit_fn_params(x.params, x.trailing_comma, self.params_bounds(x.params_span))
+        }
         self.write(" ->")
         self.emit_expression_body(x.body.trailing)
         return
@@ -2747,6 +2755,10 @@ emit_lambda :: fn(self: Printer, x: p.LambdaExpr) -> void {
     self.emit_type_expr_with_prefix(" -> ", x.return_type)
     self.emit_fn_body(x.body, x.is_expression_bodied)
 }
+
+// Whether `params` is one destructured parameter with no type written.
+lone_pattern_param :: fn(params: p.FnParam[]) -> bool =
+    params.len() == 1 && params[0].pattern != null && params[0].ty == null
 
 // ---- aggregates ----
 

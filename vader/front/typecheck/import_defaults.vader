@@ -81,6 +81,8 @@ copy_node_resolutions :: fn(n: AST.Node, from: TypedProgram, into: TypedProgram)
         is AST.LambdaExpr -> {
             for p in n.params {
                 copy_span(p.span, from, into)
+                pattern :: p.pattern else continue
+                copy_binding_resolutions(pattern, from, into)
             }
         }
         is AST.StructPattern -> {

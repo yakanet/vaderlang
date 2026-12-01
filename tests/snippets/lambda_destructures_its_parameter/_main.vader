@@ -1,0 +1,42 @@
+// A lambda's parameter written `[k, v]` destructures what the lambda is called
+// with, as a declaration would: a tuple, an array, a struct through its
+// `Into<[...]>`, nested, with `_` skipping an element. The names are the body's
+// locals, which a closure in the body captures like any other.
+
+module "snippet"
+
+import "std/collections"
+import "std/console"
+import "std/iter"
+import "std/sort"
+
+Pair :: struct { name: string, count: i32 }
+
+Pair implements Into<[string, i32]> -> [self.name, self.count]
+
+main :: fn() -> i32 {
+    counts :: Map<string, i32> {}
+    for word in ["a", "b", "a", "c", "a", "b"] {
+        counts[word] = (counts[word] else 0) + 1
+    }
+    top :: counts.sort_by([_, count] -> -count)
+    println("${top.map([name, _] -> name).collect()}")
+    println(counts.fold(0, (total, [_, count]) -> total + count))
+    labels :: counts
+        .map([name, count] -> {
+            label :: "${name}=${count}"
+            label
+        })
+        .collect()
+    println("${labels}")
+    typed :: [["x", 1], ["y", 2]].map(([n, c]: [string, i32]) -> "${n}${c}").collect()
+    println("${typed}")
+    println("${[[1, [2, 3]], [4, [5, 6]]].map([a, [b, _]] -> a + b).collect()}")
+    offset :: 100
+    println("${[[1, 2]].map([a, b] -> a + b + offset).collect()}")
+    println("${[Pair { .name = "p", .count = 7 }].map([n, c] -> "${n}:${c}").collect()}")
+    products :: [[1, 2], [3, 4]].map([a, b] -> () -> a * b).collect()
+    println(products[1]())
+    println("${[[5, 2]].map(fn([a, b]) -> i32 { return a - b }).collect()}")
+    return 0
+}

@@ -1,0 +1,2 @@
+[10:5] error[T3081] value cannot be destructured into this many elements: cannot destructure `[string, i32]` into 3 elements
+[12:24] error[T3081] value cannot be destructured into this many elements: cannot destructure `[string, i32]` into 3 elements

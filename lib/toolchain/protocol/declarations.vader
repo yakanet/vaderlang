@@ -198,6 +198,7 @@ write_param :: fn(w: DeclWriter, p: AST.FnParam) -> void {
     w.write_optional_expr(p.default_value)
     w.out.write_flag(p.variadic)
     w.write_decorators(p.decorators)
+    w.write_optional(p.pattern, write_parameter_pattern)
 }
 
 write_enum :: fn(w: DeclWriter, d: AST.EnumDecl) -> void {
@@ -533,6 +534,9 @@ read_param :: fn(d: DeclReader) -> AST.FnParam | ProtocolError {
     }
     variadic :: d.fields.read_flag() else return variadic
     decorators :: d.read_decorators() else return decorators
+    pattern :: d.read_optional(read_parameter_pattern) else is ProtocolError {
+        return pattern
+    }
     return AST.FnParam {
         .span = span,
         .name = name,
@@ -541,6 +545,7 @@ read_param :: fn(d: DeclReader) -> AST.FnParam | ProtocolError {
         .default_value = default_value,
         .variadic = variadic,
         .decorators = decorators,
+        .pattern = pattern,
     }
 }
 

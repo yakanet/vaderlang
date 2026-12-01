@@ -1277,6 +1277,7 @@ parse_fn_decl :: fn(p: Parser, decorators: Decorator[], visibility: Visibility, 
     p.advance()  // `fn`
     type_params :: p.parse_angle_type_params()
     sig :: p.parse_fn_signature_params()
+    p.reject_destructured_parameters(sig.params)
     return_type: TypeExpr | null = null
     if p.match_kind(.Arrow) != null { return_type = p.parse_type() }
     tail :: p.parse_fn_body_tail()
@@ -1345,6 +1346,7 @@ parse_fn_decl_inside_trait :: fn(p: Parser) -> FnDecl | null {
     p.advance()              // `fn`
     type_params :: p.parse_angle_type_params()
     sig :: p.parse_fn_signature_params()
+    p.reject_destructured_parameters(sig.params)
     return_type: TypeExpr | null = null
     if p.match_kind(.Arrow) != null { return_type = p.parse_type() }
     tail :: p.parse_fn_body_tail()
@@ -1417,7 +1419,19 @@ parse_fn_signature_params :: fn(p: Parser) -> FnSignature {
                 is_variadic = true
             }
 
-            if !p.check(.KwSelf) && !p.check(.Ident) {
+            // A lambda's parameter may destructure (`[k, v]`): it names nothing then.
+            name := "_"
+            name_span := p.peek().span
+            pattern: TupleBinding | null = null
+            if !is_variadic && p.check(.LBracket) {
+                written :: p.parse_tuple_binding()
+                name_span = written.span
+                pattern = written
+            } else if p.check(.KwSelf) || p.check(.Ident) {
+                name_tok :: p.advance()
+                name = name_tok.text
+                name_span = name_tok.span
+            } else {
                 t :: p.peek()
                 p.error(.ExpectedToken, t.span, "expected parameter name (got ${describe_token(t)})")
                 for !p.check(.Comma) && !p.check(.RParen) && !p.check(.Eof) {
@@ -1425,7 +1439,6 @@ parse_fn_signature_params :: fn(p: Parser) -> FnSignature {
                 }
                 continue
             }
-            param_name_tok :: p.advance()
 
             ty: TypeExpr | null = null
             if p.match_kind(.Colon) != null {
@@ -1447,12 +1460,13 @@ parse_fn_signature_params :: fn(p: Parser) -> FnSignature {
 
             params.push(FnParam {
                 .span          = p.span_of(start_tok, p.peek_at(-1)),
-                .name          = param_name_tok.text,
-                .name_span     = param_name_tok.span,
+                .name          = name,
+                .name_span     = name_span,
                 .ty            = ty,
                 .default_value = default_value,
                 .variadic      = is_variadic,
                 .decorators    = param_decorators,
+                .pattern       = pattern,
             })
         }
     }
@@ -2634,43 +2648,7 @@ parse_tuple_let :: fn(p: Parser) -> LetStmt {
 
 parse_let_binding :: fn(p: Parser) -> LetBinding {
     if p.check(.LBracket) {
-        start :: p.advance()
-        p.skip_newlines()
-        elements: LetBinding[]: []
-        if !p.check(.RBracket) {
-            for {
-                p.skip_newlines()
-                if p.check(.RBracket) { break }
-                sub_start :: p.peek()
-                if p.match_kind(.DotDotDot) != null {
-                    name_tok :: p.expect(.Ident, "name after `...` in destructure pattern")
-                    elements.push(RestBinding {
-                        .span      = p.span_of(sub_start, name_tok),
-                        .name      = name_tok.text,
-                        .name_span = name_tok.span,
-                    })
-                } else {
-                    elements.push(p.parse_let_binding())
-                }
-                p.skip_newlines()
-                if p.match_kind(.Comma) == null { break }
-                p.skip_newlines()
-            }
-        }
-        end :: p.expect(.RBracket, "`]` to close destructure pattern")
-        if elements.len() < 2 {
-            p.error(.DestructureTooFewElements, p.span_of(start, end), "a declaration takes at least two")
-        }
-        for i in 1..<elements.len() {
-            rest :: elements[i - 1]
-            if rest is RestBinding {
-                p.error(.RestNotLast, rest.span, "")
-            }
-        }
-        return TupleBinding {
-            .span     = p.span_of(start, end),
-            .elements = elements,
-        }
+        return p.parse_tuple_binding()
     }
     if p.check(.Ident) && p.peek().text == "_" {
         tok :: p.advance()
@@ -2681,6 +2659,47 @@ parse_let_binding :: fn(p: Parser) -> LetBinding {
         .span      = tok.span,
         .name      = tok.text,
         .name_span = tok.span,
+    }
+}
+
+// A destructuring pattern, `[a, [b, _], ...rest]`, the `[` under the cursor.
+parse_tuple_binding :: fn(p: Parser) -> TupleBinding {
+    start :: p.advance()
+    p.skip_newlines()
+    elements: LetBinding[]: []
+    if !p.check(.RBracket) {
+        for {
+            p.skip_newlines()
+            if p.check(.RBracket) { break }
+            sub_start :: p.peek()
+            if p.match_kind(.DotDotDot) != null {
+                name_tok :: p.expect(.Ident, "name after `...` in destructure pattern")
+                elements.push(RestBinding {
+                    .span      = p.span_of(sub_start, name_tok),
+                    .name      = name_tok.text,
+                    .name_span = name_tok.span,
+                })
+            } else {
+                elements.push(p.parse_let_binding())
+            }
+            p.skip_newlines()
+            if p.match_kind(.Comma) == null { break }
+            p.skip_newlines()
+        }
+    }
+    end :: p.expect(.RBracket, "`]` to close destructure pattern")
+    if elements.len() < 2 {
+        p.error(.DestructureTooFewElements, p.span_of(start, end), "a declaration takes at least two")
+    }
+    for i in 1..<elements.len() {
+        rest :: elements[i - 1]
+        if rest is RestBinding {
+            p.error(.RestNotLast, rest.span, "")
+        }
+    }
+    return TupleBinding {
+        .span     = p.span_of(start, end),
+        .elements = elements,
     }
 }
 
@@ -3342,7 +3361,7 @@ parse_prefix :: fn(p: Parser) -> Expr {
         if p.allows_bare_lambda() && p.peek_lambda_without_fn() { return p.parse_lambda_without_fn() }
         return p.parse_paren()
     }
-    if t.kind == .LBracket    { return p.parse_seq_lit() }
+    if t.kind == .LBracket    { return p.parse_bracket_primary() }
     if t.kind == .LBrace      { return p.parse_block() }
     if t.kind == .Minus || t.kind == .Bang || t.kind == .Tilde {
         p.advance()
@@ -3877,7 +3896,6 @@ parse_lambda_without_fn :: fn(p: Parser) -> LambdaExpr {
 // Tail-parse `-> body` after a bare IdentExpr consumed by parse_prefix.
 // Builds the single-param lambda with the ident as a typeless FnParam.
 parse_single_param_lambda_tail :: fn(p: Parser, param_ident: IdentExpr) -> LambdaExpr {
-    p.advance()  // ->
     param :: FnParam {
         .span          = param_ident.span,
         .name          = param_ident.name,
@@ -3888,14 +3906,64 @@ parse_single_param_lambda_tail :: fn(p: Parser, param_ident: IdentExpr) -> Lambd
         // `x -> expr` has no room for one.
         .decorators    = [],
     }
+    return p.parse_lambda_of_one_param(param)
+}
+
+// A `[`: a sequence literal, or the pattern of a lambda's one parameter when `->`
+// follows its `]` (`[k, v] -> v`), anywhere a bare lambda parses.
+parse_bracket_primary :: fn(p: Parser) -> Expr {
+    if !p.allows_bare_lambda() || !p.opens_pattern_lambda() {
+        return p.parse_seq_lit()
+    }
+    pattern :: p.parse_tuple_binding()
+    p.skip_newlines()
+    param :: FnParam {
+        .span          = pattern.span,
+        .name          = "_",
+        .name_span     = pattern.span,
+        .ty            = null,
+        .default_value = null,
+        .variadic      = false,
+        .decorators    = [],
+        .pattern       = pattern,
+    }
+    return p.parse_lambda_of_one_param(param)
+}
+
+// Whether the `[` under the cursor opens a pattern followed by `->`. A pattern starts
+// with a name, a nested pattern or a `...rest`, which spares a literal table the scan
+// to its `]`.
+opens_pattern_lambda :: fn(p: Parser) -> bool {
+    first :: p.peek_at(1).kind
+    if first != .Ident && first != .LBracket && first != .DotDotDot {
+        return false
+    }
+    return p.kind_after_bracket_group() == .Arrow
+}
+
+// `-> body` after the parameter of a lambda written without parentheses.
+parse_lambda_of_one_param :: fn(p: Parser, param: FnParam) -> LambdaExpr {
+    p.advance()  // ->
     body_expr :: p.parse_expr(0)
     body :: wrap_as_block(body_expr)
     return LambdaExpr {
-        .span        = Span { .start = param_ident.span.start, .end = body.span.end },
+        .span        = Span { .start = param.span.start, .end = body.span.end },
         .params      = [param],
-        .params_span = param_ident.span,
+        .params_span = param.span,
         .return_type = null,
         .body        = body,
+    }
+}
+
+// A named function's parameter names itself, which a call may pass an argument by.
+reject_destructured_parameters :: fn(p: Parser, params: FnParam[]) -> void {
+    for param in params {
+        pattern :: param.pattern else continue
+        p.error(
+            .DestructuredNamedParameter,
+            pattern.span,
+            "name it, then destructure it in the body: `[a, b] :: pair`",
+        )
     }
 }
 

@@ -1044,7 +1044,7 @@ println(pair.1)      // answer
 
 ### Destructuring
 
-A local declaration (`::` or `:=`) destructures a tuple. Patterns nest, and `_` skips an element.
+A local declaration (`::` or `:=`) destructures a tuple. Patterns nest, and `_` skips an element. A pattern of another arity than the tuple is an error.
 
 ```vader
 [k, v] := key_value()                  // mutable bindings
@@ -1052,6 +1052,8 @@ A local declaration (`::` or `:=`) destructures a tuple. Patterns nest, and `_` 
 [a, _, c] :: triple()                  // ignore middle slot
 [[x, y], z] :: nested_pair()           // nested destructure
 ```
+
+The loop variable of a `for` (§7 *`for` (universal loop)*) and the parameter of a lambda (§6 *Closures / lambdas*) destructure the same way, with the same patterns.
 
 A `match` arm does not destructure (`[a, b] ->` is a parse error): it tests the tuple type, and its body destructures what it narrowed:
 
@@ -2662,6 +2664,14 @@ items.map(x -> {
 ```
 
 A parameter written without a type takes it from the function type of the slot the lambda fills (§6 *Function values*). Leaving it out with no such slot is an error. A parameter of a lambda, or of an anonymous function literal, takes no default: a call through a function type passes every argument, so writing one is an error.
+
+A parameter of a lambda, or of an anonymous function literal, may be a destructuring pattern (§4 *Destructuring*): its names are locals of the body. A lone pattern needs no parentheses. A parameter of a named function cannot be one, since a call may pass an argument by its name.
+
+```vader
+counts.sort_by([_, count] -> -count)
+counts.fold(0, (total, [_, count]) -> total + count)
+pairs.map(([name, n]: [string, i32]) -> "${name}=${n}")
+```
 
 The `->` form has no place for a return type: the type comes from the slot the lambda fills (a parameter, a field, a typed declaration) or from its body. To write the return type, use an anonymous function literal `fn(params) -> R { body }` or `fn(params) -> R = expr`, which is allowed wherever a value is expected and means the same thing, or a named function:
 

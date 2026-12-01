@@ -61,7 +61,12 @@ infer_lambda :: fn(
     expected_fn :: slot_fn_type(expected)
     param_types: Type[]: []
     for i in 0..<e.params.len() {
-        param_types.push(infer_param(e.params[i], i, expected_fn, typed, diags))
+        param :: e.params[i]
+        t :: infer_param(param, i, expected_fn, typed, diags)
+        param_types.push(t)
+        // A destructured parameter types its leaves as a declaration would.
+        pattern :: param.pattern else continue
+        assign_binding_types(pattern, t, typed, diags)
     }
     expected_ret :: pick_return(e.return_type, expected_fn, typed.resolved, diags)
     ctx_return :: pick_ctx_return(expected_ret)
@@ -138,10 +143,14 @@ infer_param :: fn(
         _ -> {}
     }
     diags.push(typecheck_error(.FnSignatureMustBeAnnotated, p.span,
-        "lambda parameter `${p.name}` cannot be inferred"))
+        "${described_param(p)} cannot be inferred"))
     typed.param_types[p.span.hash()] = TY_UNRESOLVED
     return TY_UNRESOLVED
 }
+
+// A lambda's parameter as a diagnostic names it.
+described_param :: fn(p: AST.FnParam) -> string =
+    if p.pattern != null { "the destructured lambda parameter" } else { "lambda parameter `${p.name}`" }
 
 pick_return :: fn(
     annot: AST.TypeExpr | null, expected_fn: FnType | null,

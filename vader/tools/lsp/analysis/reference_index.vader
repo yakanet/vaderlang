@@ -804,7 +804,12 @@ collect_expr :: fn(e: AST.Expr, out: Collected) -> void {
         is AST.BlockExpr  -> { collect_block(e, out) }
         is AST.LambdaExpr -> {
             for p in e.params {
-                out.params.push(p)
+                // A destructured parameter names nothing but its leaves.
+                if p.pattern is AST.TupleBinding {
+                    collect_binding(p.pattern, out)
+                } else {
+                    out.params.push(p)
+                }
                 collect_opt_type(p.ty, out)
                 collect_opt_expr(p.default_value, out)
             }

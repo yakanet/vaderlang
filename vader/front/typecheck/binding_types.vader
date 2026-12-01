@@ -50,8 +50,9 @@ assign_tuple :: fn(
             return
         }
         if tup.elements.len() != tb.elements.len() {
-            // Best-effort : Unresolved on each leaf, the resolver-
-            // emitted shape error already surfaces upstream.
+            diags.push(typecheck_error(
+                .CannotDestructure, tb.span,
+                "cannot destructure `${display_type(declared)}` into ${tb.elements.len()} elements"))
             for leaf in tb.elements {
                 assign_binding_types(leaf, TY_UNRESOLVED, typed, diags)
             }

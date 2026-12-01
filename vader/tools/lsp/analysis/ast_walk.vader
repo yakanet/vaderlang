@@ -228,14 +228,16 @@ binding_step :: fn(n: AST.Node, typed: TypedProgram, st: FindBindingState) -> AS
     is AST.FnDecl -> own_code(n)
     is AST.LetStmt -> found_binding(binding_type_at(n.binding, n.value, typed, st.line, st.col), st)
     is AST.MatchExpr -> header_binding(n, typed, st)
+    is AST.ForStmt -> found_binding(loop_leaf_type_at(n, typed, st.line, st.col), st)
+    is AST.LambdaExpr -> found_binding(parameter_leaf_type_at(n, typed, st.line, st.col), st)
     is AST.ImportDecl | AST.StructDecl | AST.EnumDecl | AST.TraitDecl | AST.ImplDecl
         | AST.TypeAliasDecl | AST.ConstDecl | AST.AssertDecl | AST.AssignStmt
         | AST.DestructureAssignStmt | AST.ExprStmt | AST.ReturnStmt | AST.YieldStmt
-        | AST.ForStmt | AST.BreakStmt | AST.ContinueStmt | AST.DeferStmt
+        | AST.BreakStmt | AST.ContinueStmt | AST.DeferStmt
         | AST.IntLitExpr | AST.FloatLitExpr | AST.BoolLitExpr | AST.NullLitExpr | AST.CharLitExpr
         | AST.StringLitExpr | AST.IdentExpr | AST.DotVariantExpr | AST.CallExpr | AST.FieldExpr
         | AST.IndexExpr | AST.UnaryExpr | AST.BinaryExpr | AST.FallbackExpr | AST.IfExpr
-        | AST.BlockExpr | AST.LambdaExpr | AST.StructLitExpr | AST.SeqLitExpr | AST.RangeExpr
+        | AST.BlockExpr | AST.StructLitExpr | AST.SeqLitExpr | AST.RangeExpr
         | AST.CastExpr | AST.GenericInstExpr | AST.IntrinsicCallExpr | AST.FnTypeExpr
         | AST.ArrayTypeExpr | AST.Pattern -> .Descend
 }
@@ -271,28 +273,65 @@ binding_type_at :: fn(
     line: i32,
     col: i32,
 ) -> Type | null {
+    if b !is AST.SimpleBinding {
+        return leaf_type_at(b, typed, line, col)
+    }
+    if span_contains(b.name_span, line, col) {
+        return typed.expr_types[value.id]
+    }
+    return null
+}
+
+// The type of the name under the cursor in the pattern of a `for [k, v]` loop.
+loop_leaf_type_at :: fn(f: AST.ForStmt, typed: TypedProgram, line: i32, col: i32) -> Type | null {
+    form :: f.form
+    if form !is AST.InFor {
+        return null
+    }
+    variable :: form.loop_var
+    if variable !is AST.DestructureVar {
+        return null
+    }
+    return leaf_type_at(variable.pattern, typed, line, col)
+}
+
+// The type of the name under the cursor in the pattern of a parameter of `l`.
+parameter_leaf_type_at :: fn(l: AST.LambdaExpr, typed: TypedProgram, line: i32, col: i32) -> Type | null {
+    for p in l.params {
+        pattern :: p.pattern else continue
+        found :: leaf_type_at(pattern, typed, line, col)
+        if found != null {
+            return found
+        }
+    }
+    return null
+}
+
+// The type of the name under the cursor in a destructuring pattern: its own, which
+// the typecheck records apart from the value it destructures.
+leaf_type_at :: fn(b: AST.LetBinding, typed: TypedProgram, line: i32, col: i32) -> Type | null {
     match b {
         is AST.SimpleBinding   -> {
             if span_contains(b.name_span, line, col) {
-                return typed.expr_types[value.id]
+                return typed.local_types[b.name_span.hash()]
             }
         }
+        // Keyed by the whole span, not `name_span`: `assign_binding_types` writes
+        // it so, and the `...` makes the two start at different columns.
         is AST.RestBinding     -> {
-            // Keyed by the whole span, not `name_span`: `assign_binding_types`
-            // writes it so, and the `...` makes the two start at different columns.
             if span_contains(b.name_span, line, col) {
                 return typed.local_types[b.span.hash()]
             }
         }
         is AST.TupleBinding    -> {
             for element in b.elements {
-                found :: binding_type_at(element, value, typed, line, col)
+                found :: leaf_type_at(element, typed, line, col)
                 if found != null {
                     return found
                 }
             }
         }
-        // `_ :: e` binds no name to hover.
+        // `_` binds no name to hover.
         is AST.WildcardBinding -> {}
     }
     return null

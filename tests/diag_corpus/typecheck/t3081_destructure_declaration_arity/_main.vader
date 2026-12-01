@@ -1,0 +1,14 @@
+// A tuple's arity is known, so a declaration, a loop variable or a lambda's
+// parameter that destructures it into another number of names is refused.
+module "snippet"
+
+import "std/collections"
+import "std/iter"
+
+main :: fn() -> i32 {
+    pair: [string, i32]: ["a", 1]
+    [name, count, extra] :: pair
+    counts :: Map<string, i32> {}
+    keys :: counts.map([key, value, more] -> key).collect()
+    return 0
+}

@@ -173,6 +173,26 @@ test_fmt_measures_the_arguments_of_a_member_from_its_line :: fn() -> void {
 }
 
 @test
+test_fmt_leaves_a_destructured_lambda_parameter :: fn() -> void {
+    // A lone one keeps no parentheses: its brackets delimit it already.
+    fmt_leaves(r"""
+        module "t"
+
+        f :: fn(m: Map<string, i32>) -> i32 {
+            top :: m.sort_by([_, count] -> -count)
+            total :: m.fold(0, (acc, [_, count]) -> acc + count)
+            typed :: m.map(([k, v]: [string, i32]) -> k)
+            nested :: xs.map([a, [b, _]] -> a + b)
+            labels :: m.map(fn([name, count]) {
+                label :: "${name}=${count}"
+                label
+            })
+            return total
+        }
+        """)
+}
+
+@test
 test_fmt_lays_a_fitting_union_on_one_line :: fn() -> void {
     fmt_keeps("T ::\n    | A\n    | B", "T :: A | B")
 }

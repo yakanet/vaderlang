@@ -591,6 +591,9 @@ export FnParam :: struct {
     variadic:      bool
     /// Decorators written before the parameter (`@c_out tv: TimeVal`).
     decorators:    Decorator[]
+    /// The pattern of a lambda's parameter written `[k, v]`, whose leaves the body
+    /// sees. `name` is then `_` and `name_span` the pattern's.
+    pattern:       TupleBinding | null = null
 }
 
 // ---- Struct ---------------------------------------------------------------

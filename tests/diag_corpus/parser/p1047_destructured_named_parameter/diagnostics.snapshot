@@ -1,0 +1,1 @@
+[5:11] error[P1047] a parameter of a named function does not destructure: name it, then destructure it in the body: `[a, b] :: pair`

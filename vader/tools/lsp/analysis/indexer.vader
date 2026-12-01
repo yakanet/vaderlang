@@ -1026,6 +1026,11 @@ index_fn_body :: fn(f: FnDecl, source: string, entries: DeclEntry[]) -> void {
 
 index_params :: fn(ps: FnParam[], scope: Span, source: string, entries: DeclEntry[]) -> void {
     for p in ps {
+        // A destructured parameter names nothing but its leaves.
+        if p.pattern is TupleBinding {
+            collect_let_binding(p.pattern, scope, source, "", entries)
+            continue
+        }
         sig :: param_signature_slice(p.span, p.name, source)
         entries.push(binding_entry(p.name, .Param, p.name_span, scope, sig))
     }

@@ -531,6 +531,7 @@ EXPRESSIONS :: r"""
     CHOICE :: if BOOL { 1 } else if !BOOL { 2 } else { 3 }
     BLOCK :: { 1 }
     SQUARE :: [fn(x: i64) -> i64 { return x * x }]
+    SECOND :: ([_, b]: [i64, i64]) -> b
     POINT :: Point { .x = 1, ...ORIGIN }
     SPAN :: 0..<10
     WIDE :: i64(INT)
@@ -557,6 +558,12 @@ test_every_form_of_an_expression_reads_back_as_written :: fn() -> void {
     back :: crossed(EXPRESSIONS)
     assert_eq(back.len(), parsed.program.decls.len())
     assert_eq(encode_declarations(back), encode_declarations(parsed.program.decls))
+}
+
+@test
+test_a_destructured_parameter_crosses_with_its_pattern :: fn() -> void {
+    second :: crossed_value("SECOND")
+    assert(second is AST.LambdaExpr && second.params[0].pattern != null, "the pattern is lost")
 }
 
 @test

@@ -337,6 +337,8 @@ process_lambda :: fn(lambda: AST.LambdaExpr, w: BodyWalk) -> AST.Walk {
     scope :: Set<i32> {}
     for p in lambda.params {
         add_symbol_at(p.span, scope, w.ctx.symbol_index)
+        pattern :: p.pattern else continue
+        add_local_to_scope(pattern, scope, w.ctx.symbol_index)
     }
     captures :: collect_captures(lambda.body, scope, w)
     w.ctx.analysis.lambda_captures[capture_key(w.ctx.typed.resolved.path, lambda.id)] = captures

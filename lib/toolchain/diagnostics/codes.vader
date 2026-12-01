@@ -211,6 +211,7 @@ export ParserCode :: enum(CodeInfo) {
     CallSiteOutsideDefault     { .id = "P1044", .message = "`@call_site()` is only the default of a parameter" },
     LambdaParameterDefault     { .id = "P1045", .message = "a parameter of a lambda takes no default" },
     TraitMemberDefault         { .id = "P1046", .message = "a member of a trait takes no default" },
+    DestructuredNamedParameter { .id = "P1047", .message = "a parameter of a named function does not destructure" },
 }
 
 // R-codes belong to the resolver pass (name-binding).

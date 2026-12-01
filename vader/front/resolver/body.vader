@@ -249,6 +249,9 @@ bind_local_checked :: fn(self: ResolveState, kind: SymbolKind, name: string, spa
 bind_param :: fn(self: ResolveState, p: AST.FnParam) -> void {
     self.warn_collision(p.name, p.name_span)
     self.idents[p.span.hash()] = self.bind_local(.Param, p.name, p.span)
+    // A lambda's destructured parameter declares its leaves for the body.
+    pattern :: p.pattern else return
+    self.bind_let_binding(pattern, [])
 }
 
 // Push W0009 or W0008 when `name`, about to be bound at `at`, collides with a

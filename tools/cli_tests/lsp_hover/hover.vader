@@ -23,6 +23,7 @@ signature_label :: fn(result: JsonValue) -> string {
 
 // ---- tests ----------------------------------------------------------------
 
+import "std/iter"
 import "std/testing"
 
 WRAPPED_SOURCE :: r"""
@@ -228,6 +229,41 @@ test_hover_on_a_local_shows_its_binding_form :: fn() -> void {
     )
     shown :: hover_value(results[0])
     assert("```\ny :: x * 2\n```" in shown, shown)
+}
+
+DESTRUCTURED_PARAMETER_SOURCE :: r"""
+    module "lsptest"
+
+    import "std/collections"
+    import "std/iter"
+    import "std/sort"
+
+    main :: fn() -> i32 {
+        counts :: Map<string, i32> {}
+        top :: counts.sort_by([_, total] -> -total)
+        for [word, seen] in counts {}
+        pair: [string, i64]: ["a", 1]
+        [label, size] :: pair
+        return 0
+    }
+    """
+
+// Each name a pattern declares shows its own type: in a lambda's parameter, at the
+// pattern and where the body reads it, in a loop's variable, in a declaration.
+@test
+test_hover_on_a_destructured_name_shows_its_own_type :: fn() -> void {
+    source :: DESTRUCTURED_PARAMETER_SOURCE
+    names: string[]: ["total]", "total)", "seen]", "size]"]
+    types: string[]: ["total: i32", "total: i32", "seen: i32", "size: i64"]
+    results :: drive(
+        "hover_destructured_name",
+        source,
+        names.map((name) -> ask_at("textDocument/hover", position_of(source, name))).collect(),
+    )
+    shown :: results.map((result) -> hover_value(result)).collect()
+    for i in 0..<shown.len() {
+        assert(types[i] in shown[i], shown.join(" | "))
+    }
 }
 
 GENERATOR_LOCAL_SOURCE :: r"""

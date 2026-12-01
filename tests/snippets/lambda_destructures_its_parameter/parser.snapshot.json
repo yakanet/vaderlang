@@ -1,0 +1,1484 @@
+{
+  "ast": {
+    "kind": "Program",
+    "module": {
+      "kind": "ModuleDecl",
+      "name": "snippet"
+    },
+    "decls": [
+      {
+        "kind": "ImportDecl",
+        "path": "std/collections",
+        "binding": {
+          "kind": "wildcard"
+        },
+        "decorators": []
+      },
+      {
+        "kind": "ImportDecl",
+        "path": "std/console",
+        "binding": {
+          "kind": "wildcard"
+        },
+        "decorators": []
+      },
+      {
+        "kind": "ImportDecl",
+        "path": "std/iter",
+        "binding": {
+          "kind": "wildcard"
+        },
+        "decorators": []
+      },
+      {
+        "kind": "ImportDecl",
+        "path": "std/sort",
+        "binding": {
+          "kind": "wildcard"
+        },
+        "decorators": []
+      },
+      {
+        "kind": "StructDecl",
+        "name": "Pair",
+        "visibility": "private",
+        "typeParams": [],
+        "fields": [
+          {
+            "name": "name",
+            "type": {
+              "kind": "IdentExpr",
+              "name": "string"
+            },
+            "visibility": "public",
+            "default": null
+          },
+          {
+            "name": "count",
+            "type": {
+              "kind": "IdentExpr",
+              "name": "i32"
+            },
+            "visibility": "public",
+            "default": null
+          }
+        ],
+        "decorators": []
+      },
+      {
+        "kind": "ImplDecl",
+        "typeParams": [],
+        "forType": {
+          "kind": "IdentExpr",
+          "name": "Pair"
+        },
+        "implemented": {
+          "kind": "GenericInstExpr",
+          "callee": {
+            "kind": "IdentExpr",
+            "name": "Into"
+          },
+          "typeArgs": [
+            {
+              "kind": "SeqLitExpr",
+              "elements": [
+                {
+                  "kind": "IdentExpr",
+                  "name": "string"
+                },
+                {
+                  "kind": "IdentExpr",
+                  "name": "i32"
+                }
+              ]
+            }
+          ]
+        },
+        "members": [
+          {
+            "kind": "FnDecl",
+            "name": "",
+            "visibility": "public",
+            "typeParams": [],
+            "params": [],
+            "returnType": null,
+            "body": {
+              "kind": "BlockExpr",
+              "stmts": [],
+              "trailing": {
+                "kind": "SeqLitExpr",
+                "elements": [
+                  {
+                    "kind": "FieldExpr",
+                    "target": {
+                      "kind": "IdentExpr",
+                      "name": "self"
+                    },
+                    "field": "name"
+                  },
+                  {
+                    "kind": "FieldExpr",
+                    "target": {
+                      "kind": "IdentExpr",
+                      "name": "self"
+                    },
+                    "field": "count"
+                  }
+                ]
+              }
+            },
+            "decorators": [],
+            "samSynthetic": true
+          }
+        ],
+        "decorators": []
+      },
+      {
+        "kind": "FnDecl",
+        "name": "main",
+        "visibility": "private",
+        "typeParams": [],
+        "params": [],
+        "returnType": {
+          "kind": "IdentExpr",
+          "name": "i32"
+        },
+        "body": {
+          "kind": "BlockExpr",
+          "stmts": [
+            {
+              "kind": "LetStmt",
+              "mutable": false,
+              "binding": {
+                "kind": "SimpleBinding",
+                "name": "counts"
+              },
+              "type": null,
+              "value": {
+                "kind": "StructLitExpr",
+                "typeName": {
+                  "kind": "GenericInstExpr",
+                  "callee": {
+                    "kind": "IdentExpr",
+                    "name": "Map"
+                  },
+                  "typeArgs": [
+                    {
+                      "kind": "IdentExpr",
+                      "name": "string"
+                    },
+                    {
+                      "kind": "IdentExpr",
+                      "name": "i32"
+                    }
+                  ]
+                },
+                "items": []
+              }
+            },
+            {
+              "kind": "ForStmt",
+              "label": null,
+              "form": {
+                "kind": "in",
+                "binding": "word",
+                "iter": {
+                  "kind": "SeqLitExpr",
+                  "elements": [
+                    {
+                      "kind": "StringLitExpr",
+                      "parts": [
+                        {
+                          "kind": "text",
+                          "value": "a"
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "StringLitExpr",
+                      "parts": [
+                        {
+                          "kind": "text",
+                          "value": "b"
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "StringLitExpr",
+                      "parts": [
+                        {
+                          "kind": "text",
+                          "value": "a"
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "StringLitExpr",
+                      "parts": [
+                        {
+                          "kind": "text",
+                          "value": "c"
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "StringLitExpr",
+                      "parts": [
+                        {
+                          "kind": "text",
+                          "value": "a"
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "StringLitExpr",
+                      "parts": [
+                        {
+                          "kind": "text",
+                          "value": "b"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "body": {
+                "kind": "BlockExpr",
+                "stmts": [
+                  {
+                    "kind": "AssignStmt",
+                    "target": {
+                      "kind": "IndexExpr",
+                      "target": {
+                        "kind": "IdentExpr",
+                        "name": "counts"
+                      },
+                      "index": {
+                        "kind": "IdentExpr",
+                        "name": "word"
+                      }
+                    },
+                    "value": {
+                      "kind": "BinaryExpr",
+                      "op": "add",
+                      "left": {
+                        "kind": "FallbackExpr",
+                        "left": {
+                          "kind": "IndexExpr",
+                          "target": {
+                            "kind": "IdentExpr",
+                            "name": "counts"
+                          },
+                          "index": {
+                            "kind": "IdentExpr",
+                            "name": "word"
+                          }
+                        },
+                        "clauses": [
+                          {
+                            "test": null,
+                            "body": {
+                              "kind": "IntLitExpr",
+                              "value": "0n"
+                            }
+                          }
+                        ]
+                      },
+                      "right": {
+                        "kind": "IntLitExpr",
+                        "value": "1n"
+                      }
+                    }
+                  }
+                ],
+                "trailing": null
+              },
+              "isComptime": false
+            },
+            {
+              "kind": "LetStmt",
+              "mutable": false,
+              "binding": {
+                "kind": "SimpleBinding",
+                "name": "top"
+              },
+              "type": null,
+              "value": {
+                "kind": "CallExpr",
+                "callee": {
+                  "kind": "FieldExpr",
+                  "target": {
+                    "kind": "IdentExpr",
+                    "name": "counts"
+                  },
+                  "field": "sort_by"
+                },
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "LambdaExpr",
+                      "params": [
+                        {
+                          "name": "_",
+                          "type": null,
+                          "defaultValue": null,
+                          "variadic": false,
+                          "pattern": {
+                            "kind": "TupleBinding",
+                            "elements": [
+                              {
+                                "kind": "WildcardBinding"
+                              },
+                              {
+                                "kind": "SimpleBinding",
+                                "name": "count"
+                              }
+                            ]
+                          }
+                        }
+                      ],
+                      "returnType": null,
+                      "body": {
+                        "kind": "BlockExpr",
+                        "stmts": [],
+                        "trailing": {
+                          "kind": "UnaryExpr",
+                          "op": "neg",
+                          "operand": {
+                            "kind": "IdentExpr",
+                            "name": "count"
+                          }
+                        }
+                      }
+                    },
+                    "spread": false
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "ExprStmt",
+              "expr": {
+                "kind": "CallExpr",
+                "callee": {
+                  "kind": "IdentExpr",
+                  "name": "println"
+                },
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "StringLitExpr",
+                      "parts": [
+                        {
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "CallExpr",
+                            "callee": {
+                              "kind": "FieldExpr",
+                              "target": {
+                                "kind": "CallExpr",
+                                "callee": {
+                                  "kind": "FieldExpr",
+                                  "target": {
+                                    "kind": "IdentExpr",
+                                    "name": "top"
+                                  },
+                                  "field": "map"
+                                },
+                                "args": [
+                                  {
+                                    "name": null,
+                                    "value": {
+                                      "kind": "LambdaExpr",
+                                      "params": [
+                                        {
+                                          "name": "_",
+                                          "type": null,
+                                          "defaultValue": null,
+                                          "variadic": false,
+                                          "pattern": {
+                                            "kind": "TupleBinding",
+                                            "elements": [
+                                              {
+                                                "kind": "SimpleBinding",
+                                                "name": "name"
+                                              },
+                                              {
+                                                "kind": "WildcardBinding"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      ],
+                                      "returnType": null,
+                                      "body": {
+                                        "kind": "BlockExpr",
+                                        "stmts": [],
+                                        "trailing": {
+                                          "kind": "IdentExpr",
+                                          "name": "name"
+                                        }
+                                      }
+                                    },
+                                    "spread": false
+                                  }
+                                ]
+                              },
+                              "field": "collect"
+                            },
+                            "args": []
+                          }
+                        }
+                      ]
+                    },
+                    "spread": false
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "ExprStmt",
+              "expr": {
+                "kind": "CallExpr",
+                "callee": {
+                  "kind": "IdentExpr",
+                  "name": "println"
+                },
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "CallExpr",
+                      "callee": {
+                        "kind": "FieldExpr",
+                        "target": {
+                          "kind": "IdentExpr",
+                          "name": "counts"
+                        },
+                        "field": "fold"
+                      },
+                      "args": [
+                        {
+                          "name": null,
+                          "value": {
+                            "kind": "IntLitExpr",
+                            "value": "0n"
+                          },
+                          "spread": false
+                        },
+                        {
+                          "name": null,
+                          "value": {
+                            "kind": "LambdaExpr",
+                            "params": [
+                              {
+                                "name": "total",
+                                "type": null,
+                                "defaultValue": null,
+                                "variadic": false
+                              },
+                              {
+                                "name": "_",
+                                "type": null,
+                                "defaultValue": null,
+                                "variadic": false,
+                                "pattern": {
+                                  "kind": "TupleBinding",
+                                  "elements": [
+                                    {
+                                      "kind": "WildcardBinding"
+                                    },
+                                    {
+                                      "kind": "SimpleBinding",
+                                      "name": "count"
+                                    }
+                                  ]
+                                }
+                              }
+                            ],
+                            "returnType": null,
+                            "body": {
+                              "kind": "BlockExpr",
+                              "stmts": [],
+                              "trailing": {
+                                "kind": "BinaryExpr",
+                                "op": "add",
+                                "left": {
+                                  "kind": "IdentExpr",
+                                  "name": "total"
+                                },
+                                "right": {
+                                  "kind": "IdentExpr",
+                                  "name": "count"
+                                }
+                              }
+                            }
+                          },
+                          "spread": false
+                        }
+                      ]
+                    },
+                    "spread": false
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "LetStmt",
+              "mutable": false,
+              "binding": {
+                "kind": "SimpleBinding",
+                "name": "labels"
+              },
+              "type": null,
+              "value": {
+                "kind": "CallExpr",
+                "callee": {
+                  "kind": "FieldExpr",
+                  "target": {
+                    "kind": "CallExpr",
+                    "callee": {
+                      "kind": "FieldExpr",
+                      "target": {
+                        "kind": "IdentExpr",
+                        "name": "counts"
+                      },
+                      "field": "map"
+                    },
+                    "args": [
+                      {
+                        "name": null,
+                        "value": {
+                          "kind": "LambdaExpr",
+                          "params": [
+                            {
+                              "name": "_",
+                              "type": null,
+                              "defaultValue": null,
+                              "variadic": false,
+                              "pattern": {
+                                "kind": "TupleBinding",
+                                "elements": [
+                                  {
+                                    "kind": "SimpleBinding",
+                                    "name": "name"
+                                  },
+                                  {
+                                    "kind": "SimpleBinding",
+                                    "name": "count"
+                                  }
+                                ]
+                              }
+                            }
+                          ],
+                          "returnType": null,
+                          "body": {
+                            "kind": "BlockExpr",
+                            "stmts": [
+                              {
+                                "kind": "LetStmt",
+                                "mutable": false,
+                                "binding": {
+                                  "kind": "SimpleBinding",
+                                  "name": "label"
+                                },
+                                "type": null,
+                                "value": {
+                                  "kind": "StringLitExpr",
+                                  "parts": [
+                                    {
+                                      "kind": "interpolation",
+                                      "expr": {
+                                        "kind": "IdentExpr",
+                                        "name": "name"
+                                      }
+                                    },
+                                    {
+                                      "kind": "text",
+                                      "value": "="
+                                    },
+                                    {
+                                      "kind": "interpolation",
+                                      "expr": {
+                                        "kind": "IdentExpr",
+                                        "name": "count"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ],
+                            "trailing": {
+                              "kind": "IdentExpr",
+                              "name": "label"
+                            }
+                          }
+                        },
+                        "spread": false
+                      }
+                    ]
+                  },
+                  "field": "collect"
+                },
+                "args": []
+              }
+            },
+            {
+              "kind": "ExprStmt",
+              "expr": {
+                "kind": "CallExpr",
+                "callee": {
+                  "kind": "IdentExpr",
+                  "name": "println"
+                },
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "StringLitExpr",
+                      "parts": [
+                        {
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "IdentExpr",
+                            "name": "labels"
+                          }
+                        }
+                      ]
+                    },
+                    "spread": false
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "LetStmt",
+              "mutable": false,
+              "binding": {
+                "kind": "SimpleBinding",
+                "name": "typed"
+              },
+              "type": null,
+              "value": {
+                "kind": "CallExpr",
+                "callee": {
+                  "kind": "FieldExpr",
+                  "target": {
+                    "kind": "CallExpr",
+                    "callee": {
+                      "kind": "FieldExpr",
+                      "target": {
+                        "kind": "SeqLitExpr",
+                        "elements": [
+                          {
+                            "kind": "SeqLitExpr",
+                            "elements": [
+                              {
+                                "kind": "StringLitExpr",
+                                "parts": [
+                                  {
+                                    "kind": "text",
+                                    "value": "x"
+                                  }
+                                ]
+                              },
+                              {
+                                "kind": "IntLitExpr",
+                                "value": "1n"
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "SeqLitExpr",
+                            "elements": [
+                              {
+                                "kind": "StringLitExpr",
+                                "parts": [
+                                  {
+                                    "kind": "text",
+                                    "value": "y"
+                                  }
+                                ]
+                              },
+                              {
+                                "kind": "IntLitExpr",
+                                "value": "2n"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "field": "map"
+                    },
+                    "args": [
+                      {
+                        "name": null,
+                        "value": {
+                          "kind": "LambdaExpr",
+                          "params": [
+                            {
+                              "name": "_",
+                              "type": {
+                                "kind": "SeqLitExpr",
+                                "elements": [
+                                  {
+                                    "kind": "IdentExpr",
+                                    "name": "string"
+                                  },
+                                  {
+                                    "kind": "IdentExpr",
+                                    "name": "i32"
+                                  }
+                                ]
+                              },
+                              "defaultValue": null,
+                              "variadic": false,
+                              "pattern": {
+                                "kind": "TupleBinding",
+                                "elements": [
+                                  {
+                                    "kind": "SimpleBinding",
+                                    "name": "n"
+                                  },
+                                  {
+                                    "kind": "SimpleBinding",
+                                    "name": "c"
+                                  }
+                                ]
+                              }
+                            }
+                          ],
+                          "returnType": null,
+                          "body": {
+                            "kind": "BlockExpr",
+                            "stmts": [],
+                            "trailing": {
+                              "kind": "StringLitExpr",
+                              "parts": [
+                                {
+                                  "kind": "interpolation",
+                                  "expr": {
+                                    "kind": "IdentExpr",
+                                    "name": "n"
+                                  }
+                                },
+                                {
+                                  "kind": "interpolation",
+                                  "expr": {
+                                    "kind": "IdentExpr",
+                                    "name": "c"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        "spread": false
+                      }
+                    ]
+                  },
+                  "field": "collect"
+                },
+                "args": []
+              }
+            },
+            {
+              "kind": "ExprStmt",
+              "expr": {
+                "kind": "CallExpr",
+                "callee": {
+                  "kind": "IdentExpr",
+                  "name": "println"
+                },
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "StringLitExpr",
+                      "parts": [
+                        {
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "IdentExpr",
+                            "name": "typed"
+                          }
+                        }
+                      ]
+                    },
+                    "spread": false
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "ExprStmt",
+              "expr": {
+                "kind": "CallExpr",
+                "callee": {
+                  "kind": "IdentExpr",
+                  "name": "println"
+                },
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "StringLitExpr",
+                      "parts": [
+                        {
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "CallExpr",
+                            "callee": {
+                              "kind": "FieldExpr",
+                              "target": {
+                                "kind": "CallExpr",
+                                "callee": {
+                                  "kind": "FieldExpr",
+                                  "target": {
+                                    "kind": "SeqLitExpr",
+                                    "elements": [
+                                      {
+                                        "kind": "SeqLitExpr",
+                                        "elements": [
+                                          {
+                                            "kind": "IntLitExpr",
+                                            "value": "1n"
+                                          },
+                                          {
+                                            "kind": "SeqLitExpr",
+                                            "elements": [
+                                              {
+                                                "kind": "IntLitExpr",
+                                                "value": "2n"
+                                              },
+                                              {
+                                                "kind": "IntLitExpr",
+                                                "value": "3n"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "kind": "SeqLitExpr",
+                                        "elements": [
+                                          {
+                                            "kind": "IntLitExpr",
+                                            "value": "4n"
+                                          },
+                                          {
+                                            "kind": "SeqLitExpr",
+                                            "elements": [
+                                              {
+                                                "kind": "IntLitExpr",
+                                                "value": "5n"
+                                              },
+                                              {
+                                                "kind": "IntLitExpr",
+                                                "value": "6n"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  "field": "map"
+                                },
+                                "args": [
+                                  {
+                                    "name": null,
+                                    "value": {
+                                      "kind": "LambdaExpr",
+                                      "params": [
+                                        {
+                                          "name": "_",
+                                          "type": null,
+                                          "defaultValue": null,
+                                          "variadic": false,
+                                          "pattern": {
+                                            "kind": "TupleBinding",
+                                            "elements": [
+                                              {
+                                                "kind": "SimpleBinding",
+                                                "name": "a"
+                                              },
+                                              {
+                                                "kind": "TupleBinding",
+                                                "elements": [
+                                                  {
+                                                    "kind": "SimpleBinding",
+                                                    "name": "b"
+                                                  },
+                                                  {
+                                                    "kind": "WildcardBinding"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      ],
+                                      "returnType": null,
+                                      "body": {
+                                        "kind": "BlockExpr",
+                                        "stmts": [],
+                                        "trailing": {
+                                          "kind": "BinaryExpr",
+                                          "op": "add",
+                                          "left": {
+                                            "kind": "IdentExpr",
+                                            "name": "a"
+                                          },
+                                          "right": {
+                                            "kind": "IdentExpr",
+                                            "name": "b"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "spread": false
+                                  }
+                                ]
+                              },
+                              "field": "collect"
+                            },
+                            "args": []
+                          }
+                        }
+                      ]
+                    },
+                    "spread": false
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "LetStmt",
+              "mutable": false,
+              "binding": {
+                "kind": "SimpleBinding",
+                "name": "offset"
+              },
+              "type": null,
+              "value": {
+                "kind": "IntLitExpr",
+                "value": "100n"
+              }
+            },
+            {
+              "kind": "ExprStmt",
+              "expr": {
+                "kind": "CallExpr",
+                "callee": {
+                  "kind": "IdentExpr",
+                  "name": "println"
+                },
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "StringLitExpr",
+                      "parts": [
+                        {
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "CallExpr",
+                            "callee": {
+                              "kind": "FieldExpr",
+                              "target": {
+                                "kind": "CallExpr",
+                                "callee": {
+                                  "kind": "FieldExpr",
+                                  "target": {
+                                    "kind": "SeqLitExpr",
+                                    "elements": [
+                                      {
+                                        "kind": "SeqLitExpr",
+                                        "elements": [
+                                          {
+                                            "kind": "IntLitExpr",
+                                            "value": "1n"
+                                          },
+                                          {
+                                            "kind": "IntLitExpr",
+                                            "value": "2n"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  "field": "map"
+                                },
+                                "args": [
+                                  {
+                                    "name": null,
+                                    "value": {
+                                      "kind": "LambdaExpr",
+                                      "params": [
+                                        {
+                                          "name": "_",
+                                          "type": null,
+                                          "defaultValue": null,
+                                          "variadic": false,
+                                          "pattern": {
+                                            "kind": "TupleBinding",
+                                            "elements": [
+                                              {
+                                                "kind": "SimpleBinding",
+                                                "name": "a"
+                                              },
+                                              {
+                                                "kind": "SimpleBinding",
+                                                "name": "b"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      ],
+                                      "returnType": null,
+                                      "body": {
+                                        "kind": "BlockExpr",
+                                        "stmts": [],
+                                        "trailing": {
+                                          "kind": "BinaryExpr",
+                                          "op": "add",
+                                          "left": {
+                                            "kind": "BinaryExpr",
+                                            "op": "add",
+                                            "left": {
+                                              "kind": "IdentExpr",
+                                              "name": "a"
+                                            },
+                                            "right": {
+                                              "kind": "IdentExpr",
+                                              "name": "b"
+                                            }
+                                          },
+                                          "right": {
+                                            "kind": "IdentExpr",
+                                            "name": "offset"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "spread": false
+                                  }
+                                ]
+                              },
+                              "field": "collect"
+                            },
+                            "args": []
+                          }
+                        }
+                      ]
+                    },
+                    "spread": false
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "ExprStmt",
+              "expr": {
+                "kind": "CallExpr",
+                "callee": {
+                  "kind": "IdentExpr",
+                  "name": "println"
+                },
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "StringLitExpr",
+                      "parts": [
+                        {
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "CallExpr",
+                            "callee": {
+                              "kind": "FieldExpr",
+                              "target": {
+                                "kind": "CallExpr",
+                                "callee": {
+                                  "kind": "FieldExpr",
+                                  "target": {
+                                    "kind": "SeqLitExpr",
+                                    "elements": [
+                                      {
+                                        "kind": "StructLitExpr",
+                                        "typeName": {
+                                          "kind": "IdentExpr",
+                                          "name": "Pair"
+                                        },
+                                        "items": [
+                                          {
+                                            "kind": "field",
+                                            "name": "name",
+                                            "value": {
+                                              "kind": "StringLitExpr",
+                                              "parts": [
+                                                {
+                                                  "kind": "text",
+                                                  "value": "p"
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "kind": "field",
+                                            "name": "count",
+                                            "value": {
+                                              "kind": "IntLitExpr",
+                                              "value": "7n"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  "field": "map"
+                                },
+                                "args": [
+                                  {
+                                    "name": null,
+                                    "value": {
+                                      "kind": "LambdaExpr",
+                                      "params": [
+                                        {
+                                          "name": "_",
+                                          "type": null,
+                                          "defaultValue": null,
+                                          "variadic": false,
+                                          "pattern": {
+                                            "kind": "TupleBinding",
+                                            "elements": [
+                                              {
+                                                "kind": "SimpleBinding",
+                                                "name": "n"
+                                              },
+                                              {
+                                                "kind": "SimpleBinding",
+                                                "name": "c"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      ],
+                                      "returnType": null,
+                                      "body": {
+                                        "kind": "BlockExpr",
+                                        "stmts": [],
+                                        "trailing": {
+                                          "kind": "StringLitExpr",
+                                          "parts": [
+                                            {
+                                              "kind": "interpolation",
+                                              "expr": {
+                                                "kind": "IdentExpr",
+                                                "name": "n"
+                                              }
+                                            },
+                                            {
+                                              "kind": "text",
+                                              "value": ":"
+                                            },
+                                            {
+                                              "kind": "interpolation",
+                                              "expr": {
+                                                "kind": "IdentExpr",
+                                                "name": "c"
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "spread": false
+                                  }
+                                ]
+                              },
+                              "field": "collect"
+                            },
+                            "args": []
+                          }
+                        }
+                      ]
+                    },
+                    "spread": false
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "LetStmt",
+              "mutable": false,
+              "binding": {
+                "kind": "SimpleBinding",
+                "name": "products"
+              },
+              "type": null,
+              "value": {
+                "kind": "CallExpr",
+                "callee": {
+                  "kind": "FieldExpr",
+                  "target": {
+                    "kind": "CallExpr",
+                    "callee": {
+                      "kind": "FieldExpr",
+                      "target": {
+                        "kind": "SeqLitExpr",
+                        "elements": [
+                          {
+                            "kind": "SeqLitExpr",
+                            "elements": [
+                              {
+                                "kind": "IntLitExpr",
+                                "value": "1n"
+                              },
+                              {
+                                "kind": "IntLitExpr",
+                                "value": "2n"
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "SeqLitExpr",
+                            "elements": [
+                              {
+                                "kind": "IntLitExpr",
+                                "value": "3n"
+                              },
+                              {
+                                "kind": "IntLitExpr",
+                                "value": "4n"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "field": "map"
+                    },
+                    "args": [
+                      {
+                        "name": null,
+                        "value": {
+                          "kind": "LambdaExpr",
+                          "params": [
+                            {
+                              "name": "_",
+                              "type": null,
+                              "defaultValue": null,
+                              "variadic": false,
+                              "pattern": {
+                                "kind": "TupleBinding",
+                                "elements": [
+                                  {
+                                    "kind": "SimpleBinding",
+                                    "name": "a"
+                                  },
+                                  {
+                                    "kind": "SimpleBinding",
+                                    "name": "b"
+                                  }
+                                ]
+                              }
+                            }
+                          ],
+                          "returnType": null,
+                          "body": {
+                            "kind": "BlockExpr",
+                            "stmts": [],
+                            "trailing": {
+                              "kind": "LambdaExpr",
+                              "params": [],
+                              "returnType": null,
+                              "body": {
+                                "kind": "BlockExpr",
+                                "stmts": [],
+                                "trailing": {
+                                  "kind": "BinaryExpr",
+                                  "op": "mul",
+                                  "left": {
+                                    "kind": "IdentExpr",
+                                    "name": "a"
+                                  },
+                                  "right": {
+                                    "kind": "IdentExpr",
+                                    "name": "b"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "spread": false
+                      }
+                    ]
+                  },
+                  "field": "collect"
+                },
+                "args": []
+              }
+            },
+            {
+              "kind": "ExprStmt",
+              "expr": {
+                "kind": "CallExpr",
+                "callee": {
+                  "kind": "IdentExpr",
+                  "name": "println"
+                },
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "CallExpr",
+                      "callee": {
+                        "kind": "IndexExpr",
+                        "target": {
+                          "kind": "IdentExpr",
+                          "name": "products"
+                        },
+                        "index": {
+                          "kind": "IntLitExpr",
+                          "value": "1n"
+                        }
+                      },
+                      "args": []
+                    },
+                    "spread": false
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "ExprStmt",
+              "expr": {
+                "kind": "CallExpr",
+                "callee": {
+                  "kind": "IdentExpr",
+                  "name": "println"
+                },
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "StringLitExpr",
+                      "parts": [
+                        {
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "CallExpr",
+                            "callee": {
+                              "kind": "FieldExpr",
+                              "target": {
+                                "kind": "CallExpr",
+                                "callee": {
+                                  "kind": "FieldExpr",
+                                  "target": {
+                                    "kind": "SeqLitExpr",
+                                    "elements": [
+                                      {
+                                        "kind": "SeqLitExpr",
+                                        "elements": [
+                                          {
+                                            "kind": "IntLitExpr",
+                                            "value": "5n"
+                                          },
+                                          {
+                                            "kind": "IntLitExpr",
+                                            "value": "2n"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  "field": "map"
+                                },
+                                "args": [
+                                  {
+                                    "name": null,
+                                    "value": {
+                                      "kind": "LambdaExpr",
+                                      "params": [
+                                        {
+                                          "name": "_",
+                                          "type": null,
+                                          "defaultValue": null,
+                                          "variadic": false,
+                                          "pattern": {
+                                            "kind": "TupleBinding",
+                                            "elements": [
+                                              {
+                                                "kind": "SimpleBinding",
+                                                "name": "a"
+                                              },
+                                              {
+                                                "kind": "SimpleBinding",
+                                                "name": "b"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      ],
+                                      "returnType": {
+                                        "kind": "IdentExpr",
+                                        "name": "i32"
+                                      },
+                                      "body": {
+                                        "kind": "BlockExpr",
+                                        "stmts": [
+                                          {
+                                            "kind": "ReturnStmt",
+                                            "value": {
+                                              "kind": "BinaryExpr",
+                                              "op": "sub",
+                                              "left": {
+                                                "kind": "IdentExpr",
+                                                "name": "a"
+                                              },
+                                              "right": {
+                                                "kind": "IdentExpr",
+                                                "name": "b"
+                                              }
+                                            }
+                                          }
+                                        ],
+                                        "trailing": null
+                                      }
+                                    },
+                                    "spread": false
+                                  }
+                                ]
+                              },
+                              "field": "collect"
+                            },
+                            "args": []
+                          }
+                        }
+                      ]
+                    },
+                    "spread": false
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "ReturnStmt",
+              "value": {
+                "kind": "IntLitExpr",
+                "value": "0n"
+              }
+            }
+          ],
+          "trailing": null
+        },
+        "decorators": []
+      }
+    ]
+  },
+  "diagnostics": []
+}

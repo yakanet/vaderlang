@@ -1,0 +1,7 @@
+// A call may pass an argument by the name of the parameter it fills, so only a
+// lambda's parameter destructures: a named function's is P1047.
+module "snippet"
+
+sum :: fn([a, b]: [i32, i32]) -> i32 = a + b
+
+main :: fn() -> i32 = sum([1, 2])

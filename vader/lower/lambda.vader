@@ -73,7 +73,10 @@ lower_lambda :: fn(ctx: FnLowerCtx, lambda: AST.LambdaExpr) -> LoweredExpr {
 lift_fn :: fn(
     lifted_ctx: FnLowerCtx, symbol: Symbol, lambda: AST.LambdaExpr, params: LoweredParam[],
 ) -> LoweredFnDecl {
-    raw_body :: lower_block(lifted_ctx, lambda.body, true, null)
+    stmts :: destructured_params(lifted_ctx, lambda.params)
+    lowered :: lower_block(lifted_ctx, lambda.body, true, null)
+    stmts.push_all(lowered.stmts)
+    raw_body :: LoweredBlock { ...lowered, .stmts = stmts }
     // A lambda's OWN param can itself be captured by a further-nested lambda ;
     // cell-promote it at the lifted fn's entry, exactly as `lower_fn_body` does
     // for a top-level fn. (Captures FROM the outer scope route through the env,
@@ -83,6 +86,19 @@ lift_fn :: fn(
         .mangled = symbol.name, .params = params, .return_type = lifted_ctx.return_type,
         .body = body, .origin = lifted_ctx.entry,
     }
+}
+
+// The leaves of the destructured parameters among `params`, bound to their
+// elements as a `for [k, v]` loop binds its own: what the body opens with.
+destructured_params :: fn(ctx: FnLowerCtx, params: AST.FnParam[]) -> LoweredStmt[] {
+    out: LoweredStmt[]: []
+    for param in params {
+        pattern :: param.pattern else continue
+        symbol :: lookup_local_symbol(ctx.project, ctx.typed.resolved, param.span) else continue
+        type :: ctx.types.param_type(param)
+        out.push_all(emit_for_pattern_destructure(ctx, pattern, symbol, type, param.span))
+    }
+    return out
 }
 
 // Recover the closure-analysis capture list for `lambda`. Falls back

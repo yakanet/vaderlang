@@ -355,7 +355,11 @@ lambda_value :: fn(ctx: WalkCtx, l: AST.LambdaExpr) -> i64 | null {
         ctx.binds_lambda_params = false
         for p in l.params {
             sym :: ctx.typed.resolved.idents[p.span.hash()] else continue
-            bound.push(ctx.local_slot(sym, p.span))
+            slot :: ctx.local_slot(sym, p.span)
+            bound.push(slot)
+            // A destructured parameter's leaves hold its elements, as a loop's do.
+            pattern :: p.pattern else continue
+            ctx.bind(pattern, slot)
         }
     }
     ctx.lambda_depth += 1
