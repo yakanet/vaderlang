@@ -7,7 +7,8 @@
 // edits (we never reformat an unparseable buffer).
 //
 // Reuses `position_uri` from `vader/tools/lsp/protocol` and `ServerState.source_for`
-// from `vader/tools/lsp/analysis`. Range formatting + on-type formatting are follow-ups.
+// from `vader/tools/lsp/analysis`. Range formatting is a follow-up ; on-type
+// formatting re-indents a closing bracket (`on_type_formatting.vader`).
 
 module "vader/tools/lsp/handlers"
 

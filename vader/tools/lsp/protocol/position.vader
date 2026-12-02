@@ -79,6 +79,20 @@ export line_start_offset :: fn(source: string, pos: i64) -> i64 {
     return 0
 }
 
+/// The width of the indentation of the line holding byte `offset`, in bytes.
+export line_indent :: fn(source: string, offset: i64) -> i32 {
+    start :: line_start_offset(source, offset)
+    end := start
+    for end < source.byte_len() && (source.byte_at(end) == ' ' || source.byte_at(end) == '\t') {
+        end += 1
+    }
+    return i32(end - start)
+}
+
+/// Whether nothing but indentation stands before byte `offset` on its line.
+export opens_its_line :: fn(source: string, offset: i64) -> bool =
+    offset - line_start_offset(source, offset) <= i64(line_indent(source, offset))
+
 // ---- JSON encoders --------------------------------------------------------
 
 /// `{ line, character }`: a single LSP `Position`.

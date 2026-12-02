@@ -355,6 +355,12 @@ dispatch :: fn(state: A.ServerState, msg: JsonValue, shutdown_received: bool) ->
         P.log_info("formatting ${doc_uri(params)}")
         return .Continue
     }
+    if method == "textDocument/onTypeFormatting" {
+        result :: H.handle_on_type_formatting(state, params)
+        P.write_frame(P.encode_response(id, result))
+        P.log_info("onTypeFormatting ${doc_uri(params)}")
+        return .Continue
+    }
     if method == "textDocument/documentLink" {
         result :: H.handle_document_link(state, params)
         P.write_frame(P.encode_response(id, result))

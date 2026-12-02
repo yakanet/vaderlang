@@ -186,6 +186,12 @@ export server_capabilities :: fn(encoding: PositionEncoding) -> JsonValue {
     caps["foldingRangeProvider"]    = JsonBool(true)
     caps["documentHighlightProvider"] = JsonBool(true)
     caps["documentFormattingProvider"] = JsonBool(true)
+    // documentOnTypeFormattingProvider : a closing bracket typed alone on its
+    // line takes the indentation of the line that opened it.
+    on_type :: Map<string, JsonValue> {}
+    on_type["firstTriggerCharacter"] = JsonString("}")
+    on_type["moreTriggerCharacter"] = JsonArray { .items = [JsonString(")"), JsonString("]")] }
+    caps["documentOnTypeFormattingProvider"] = JsonObject { .entries = on_type }
 
     // documentLinkProvider : import-path links. We resolve every link
     // eagerly in the response, so no `documentLink/resolve` round-trip.

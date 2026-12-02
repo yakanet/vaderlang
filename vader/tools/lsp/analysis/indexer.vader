@@ -408,8 +408,13 @@ export names_a_decorator_argument :: fn(idx: DocIndex, line: i32, character: i32
     return false
 }
 
-// The index of the bracket left open around `tokens[at]`, -1 at the top level.
-enclosing_open :: fn(tokens: Token[], at: i64) -> i64 {
+/// The index of the bracket left open around `tokens[at]`: the opening bracket
+/// of `tokens[at]` when it closes one.
+///
+/// @param tokens  a document's tokens, in source order.
+/// @param at      the index of the token the bracket encloses.
+/// @return        the index of the bracket, -1 at the top level.
+export enclosing_open :: fn(tokens: Token[], at: i64) -> i64 {
     depth := 0
     j := at - 1
     for j >= 0 {
@@ -534,8 +539,12 @@ argument_variant :: fn(tokens: Token[], start: i64, end: i64) -> string | null {
     return null
 }
 
-// The number of tokens that end at or before byte `offset`: tokens are sorted.
-tokens_before :: fn(tokens: Token[], offset: i64) -> i64 {
+/// The number of tokens that end at or before byte `offset`: the index of the
+/// token starting at `offset`, when one does.
+///
+/// @param tokens  a document's tokens, in source order.
+/// @param offset  a byte offset in the document.
+export tokens_before :: fn(tokens: Token[], offset: i64) -> i64 {
     low: i64 = 0
     high: i64 = tokens.len()
     for low < high {

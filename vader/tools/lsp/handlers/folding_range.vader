@@ -6,11 +6,16 @@
 // covers more than one line is one collapsible region. One-line decls and
 // intra-file bindings are skipped. Nested blocks (if / for / match bodies) and
 // import groups are a follow-up: this v1 covers the high-value decl bodies.
+//
+// A region ends on the line before a closing bracket alone on its line: a
+// client folds whole lines, so that line stays visible, and some clients look
+// for the bracket after the region's last line to show `{...}`.
 
 module "vader/tools/lsp/handlers"
 
 import "json"
 import "std/collections"
+import "toolchain/span"
 import "vader/tools/lsp/protocol"
 import "vader/tools/lsp/analysis"
 
@@ -25,25 +30,51 @@ export handle_folding_range :: fn(state: ServerState, params: JsonValue) -> Json
     idx :: state.index_for(uri)
     match idx {
         is null     -> { return JsonArray { .items = [] } }
-        is DocIndex -> { return folding_range_json(foldable_decls(idx)) }
+        is DocIndex -> { return folding_range_json(folds(idx)) }
     }
 }
 
-/// File-wide declarations whose body spans more than one line: the regions an
-/// editor can collapse. One-line decls (`MAX :: 10`) and scoped intra-file
-/// bindings are skipped.
-foldable_decls :: fn(idx: DocIndex) -> DeclEntry[] {
-    out: DeclEntry[]: []
+// The 1-based first and last lines of a collapsible region.
+Fold :: struct {
+    first: i32
+    last: i32
+}
+
+// The regions of the file-wide declarations whose body spans more than one
+// line. One-line decls (`MAX :: 10`) and scoped intra-file bindings are skipped.
+folds :: fn(idx: DocIndex) -> Fold[] {
+    out: Fold[]: []
     for d in idx.decls {
-        if d.scope_span != null { continue }
-        if d.full_span.end.line > d.full_span.start.line { out.push(d) }
+        if d.scope_span != null {
+            continue
+        }
+        last :: last_folded_line(idx.source, d.full_span)
+        if last > d.full_span.start.line {
+            out.push(Fold { .first = d.full_span.start.line, .last = last })
+        }
     }
     return out
 }
 
-folding_range_json :: fn(entries: DeclEntry[]) -> JsonValue {
+// The last line the region of `span` hides.
+last_folded_line :: fn(source: string, span: Span) -> i32 =
+    if ends_on_a_lone_bracket(source, span) { span.end.line - 1 } else { span.end.line }
+
+// Whether `span` ends on a closing bracket with nothing before it on its line.
+ends_on_a_lone_bracket :: fn(source: string, span: Span) -> bool {
+    closing :: span.end.offset - 1
+    bracket :: source.byte_at(closing)
+    if bracket != '}' && bracket != ')' && bracket != ']' {
+        return false
+    }
+    return opens_its_line(source, closing)
+}
+
+folding_range_json :: fn(regions: Fold[]) -> JsonValue {
     items: JsonValue[]: []
-    for e in entries { items.push(fold_json(e)) }
+    for f in regions {
+        items.push(fold_json(f))
+    }
     return JsonArray { .items = items }
 }
 
@@ -51,10 +82,10 @@ folding_range_json :: fn(entries: DeclEntry[]) -> JsonValue {
 // omit `kind`: the default (no kind) renders as a generic region, right for
 // declaration bodies (`comment` / `imports` / `region` kinds are for the
 // follow-up that folds those).
-fold_json :: fn(e: DeclEntry) -> JsonValue {
+fold_json :: fn(f: Fold) -> JsonValue {
     obj :: Map<string, JsonValue> {}
-    obj["startLine"] = JsonNumber(f64(e.full_span.start.line - 1))
-    obj["endLine"]   = JsonNumber(f64(e.full_span.end.line - 1))
+    obj["startLine"] = JsonNumber(f64(f.first - 1))
+    obj["endLine"]   = JsonNumber(f64(f.last - 1))
     return JsonObject { .entries = obj }
 }
 
@@ -63,7 +94,7 @@ fold_json :: fn(e: DeclEntry) -> JsonValue {
 import "std/testing"
 
 @test
-test_foldable_decls_multiline_only :: fn() -> void {
+test_folds_multiline_only :: fn() -> void {
     src :: """
 add :: fn(a: i32, b: i32) -> i32 {
     return a + b
@@ -77,13 +108,12 @@ Point :: struct {
 }
 """
     idx :: build_index("t.vader", src, .Utf16)
-    folds :: foldable_decls(idx)
     // `add` (3-line fn) + `Point` (4-line struct) fold ; `MAX` (one line) doesn't.
-    assert_eq(folds.len(), 2)
+    assert_eq(folds(idx).len(), 2)
 }
 
 @test
-test_foldable_decls_skips_single_line :: fn() -> void {
+test_folds_skips_single_line :: fn() -> void {
     src :: """
 A :: 1
 B :: 2
@@ -91,5 +121,38 @@ greet :: fn() -> i32 = 0
 """
     idx :: build_index("t.vader", src, .Utf16)
     // All three are one-liners: nothing to fold.
-    assert_eq(foldable_decls(idx).len(), 0)
+    assert_eq(folds(idx).len(), 0)
+}
+
+@test
+test_a_fold_leaves_its_closing_brace_visible :: fn() -> void {
+    src :: """
+parse :: fn(input: string) -> i32 {
+    for c in input {
+        println(c)
+    }
+    return 0
+}
+"""
+    region :: folds(build_index("t.vader", src, .Utf16))[0]
+    assert_eq(region.last, 5)
+}
+
+@test
+test_a_fold_without_a_closing_brace_keeps_its_last_line :: fn() -> void {
+    src :: """
+distance :: fn(from: i32, to: i32) -> i32 =
+    to - from
+"""
+    region :: folds(build_index("t.vader", src, .Utf16))[0]
+    assert_eq(region.last, 2)
+}
+
+@test
+test_a_body_of_two_lines_does_not_fold :: fn() -> void {
+    src :: """
+Empty :: struct {
+}
+"""
+    assert_eq(folds(build_index("t.vader", src, .Utf16)).len(), 0)
 }

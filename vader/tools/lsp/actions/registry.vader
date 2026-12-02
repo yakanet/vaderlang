@@ -149,16 +149,6 @@ export render_rewrite :: fn(source: string, rewritten: AST.Expr) -> string = rei
     line_indent(source, rewritten.span.start.offset),
 )
 
-// The width of the indentation of the line holding byte `offset`.
-line_indent :: fn(source: string, offset: i64) -> i32 {
-    start :: line_start_offset(source, offset)
-    end := start
-    for end < source.byte_len() && (source.byte_at(end) == ' ' || source.byte_at(end) == '\t') {
-        end += 1
-    }
-    return i32(end - start)
-}
-
 // A rendering from column 0, every line after the first indented by `indent`
 // spaces : the indentation of the line it lands on.
 reindent :: fn(text: string, indent: i32) -> string {

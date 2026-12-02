@@ -1,0 +1,111 @@
+// vader/tools/lsp/handlers/on_type_formatting: `textDocument/onTypeFormatting`
+// handler.
+//
+// A closing bracket typed alone on its line takes the indentation of the line
+// holding the bracket it closes. The brackets pair on the document's tokens, so
+// one in a string or a comment counts for nothing, and a buffer that does not
+// parse yet still answers. It is the `decreaseIndentPattern` of
+// `editors/common/language-configuration.json`, for a client that does not
+// apply that pattern as the bracket is typed.
+
+module "vader/tools/lsp/handlers"
+
+import "json"
+import "toolchain/lexer"
+import "vader/tools/lsp/analysis"
+import "vader/tools/lsp/protocol"
+
+/// Build the `TextEdit[]` response for a character typed at the position in
+/// `params` (`{ textDocument: { uri }, position, ch }`).
+///
+/// @param params  request params carrying `textDocument.uri` and `position`,
+///                the position just after the typed character.
+/// @return        a `TextEdit[]` setting the indentation of a closing bracket
+///                typed alone on its line ; empty when it has none to change.
+export handle_on_type_formatting :: fn(state: ServerState, params: JsonValue) -> JsonValue {
+    none :: JsonArray { .items = [] }
+    idx :: state.index_for(position_uri(params)) else return none
+    line :: position_line(params)
+    // The typed bracket is one unit wide in every position encoding.
+    column :: position_character(params) - 1
+    closing :: li_offset(idx.line_index, line, column)
+    indent :: closing_bracket_indent(idx.source, idx.tokens, closing) else return none
+    if idx.source.byte_slice(line_start_offset(idx.source, closing), closing) == indent {
+        return none
+    }
+    range :: SpanRange {
+        .start_line = line,
+        .start_character = 0,
+        .end_line = line,
+        .end_character = column,
+    }
+    return JsonArray { .items = [edit_json(range, indent)] }
+}
+
+// The indentation of the line holding the bracket the one at byte `closing`
+// closes ; null when that bracket shares its line with other text, or closes
+// nothing.
+closing_bracket_indent :: fn(source: string, tokens: Token[], closing: i64) -> string | null {
+    if closing < 0 || !opens_its_line(source, closing) {
+        return null
+    }
+    opening :: opening_bracket(tokens, closing) else return null
+    start :: line_start_offset(source, opening)
+    return source.byte_slice(start, start + i64(line_indent(source, opening)))
+}
+
+// The offset of the bracket the closing bracket token at byte `closing` closes.
+opening_bracket :: fn(tokens: Token[], closing: i64) -> i64 | null {
+    at :: tokens_before(tokens, closing)
+    if at == tokens.len() || tokens[at].span.start.offset != closing {
+        return null
+    }
+    kind :: tokens[at].kind
+    if kind != .RBrace && kind != .RParen && kind != .RBracket {
+        return null
+    }
+    open :: enclosing_open(tokens, at)
+    if open < 0 {
+        return null
+    }
+    return tokens[open].span.start.offset
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+// The indentation a closing bracket typed last in `source` takes ; `"kept"`
+// when its line keeps its own.
+indent_of_last_bracket :: fn(source: string) -> string {
+    idx :: build_index("t.vader", source, .Utf16)
+    return closing_bracket_indent(idx.source, idx.tokens, source.byte_len() - 1) else "kept"
+}
+
+@test
+test_a_closing_brace_takes_the_indentation_of_its_opening_line :: fn() -> void {
+    source :: "f :: fn() {\n    for c in input {\n        }"
+    assert_eq(indent_of_last_bracket(source), "    ")
+}
+
+@test
+test_a_closing_brace_after_text_keeps_its_indentation :: fn() -> void {
+    assert_eq(indent_of_last_bracket("f :: fn() {\n    x }"), "kept")
+}
+
+@test
+test_a_brace_in_a_string_does_not_open_a_block :: fn() -> void {
+    source :: "f :: fn() {\n    s :: \"{\"\n        }"
+    assert_eq(indent_of_last_bracket(source), "")
+}
+
+@test
+test_a_closing_bracket_aligns_with_the_line_of_its_call :: fn() -> void {
+    source :: "x :: [\n    call(\n        1,\n        )"
+    assert_eq(indent_of_last_bracket(source), "    ")
+}
+
+@test
+test_a_closing_brace_that_closes_nothing_is_left_alone :: fn() -> void {
+    assert_eq(indent_of_last_bracket("    }"), "kept")
+}
