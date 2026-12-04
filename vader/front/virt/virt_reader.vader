@@ -267,8 +267,7 @@ parse_op_line :: fn(cleaned: string, head: string) -> Op | null {
             // used to be relabelled into dedicated `IntToChar` / `CharToInt` ops
             // here, so a program run from a `.virt` executed a different
             // implementation than the same program run from memory, and the two
-            // did not accept the same inputs. `f32` stays a valid from-type for
-            // forward compatibility even though the emit doesn't produce it.
+            // did not accept the same inputs.
             if suffix.starts_with("to_") {
                 target :: suffix.trim_prefix("to_")
                 if is_numeric_name(target) || target == "char" { return parse_convert(cleaned, dot) }
@@ -290,6 +289,12 @@ parse_op_line :: fn(cleaned: string, head: string) -> Op | null {
                 if suffix == "le"  { return F64Le {} }
                 if suffix == "gt"  { return F64Gt {} }
                 if suffix == "ge"  { return F64Ge {} }
+            }
+            if width == "f32" {
+                if suffix == "add" { return F32Add {} }
+                if suffix == "sub" { return F32Sub {} }
+                if suffix == "mul" { return F32Mul {} }
+                if suffix == "div" { return F32Div {} }
             }
         }
     }
@@ -553,7 +558,7 @@ parse_convert :: fn(cleaned: string, dot: i64) -> Op {
 
 /// Collapse a target width to its `ConvertTarget` storage class. Every
 /// integer width below 64 bits collapses to `I32` ; `i64` / `u64` map
-/// to `I64` ; floats to `F64` ; `char` to `Char`.
+/// to `I64` ; `f64` to `F64`, `f32` to `F32` ; `char` to `Char`.
 ///
 /// @param width  the target width literal (`i32`, `f64`, `char`, ...).
 /// @return       the matching `ConvertTarget`.
@@ -974,6 +979,10 @@ one_of_each_op :: fn() -> Op[] = [
     F64Le {},
     F64Gt {},
     F64Ge {},
+    F32Add {},
+    F32Sub {},
+    F32Mul {},
+    F32Div {},
     BoolEq {},
     BoolNe {},
     BoolNot {},

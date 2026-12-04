@@ -26,7 +26,7 @@ The C layouts below are excerpts of `runtime/c/vader.h`, the authority.
 | Vader type | Native (C) | VM |
 |---|---|---|
 | `i8` ... `i64`, `u8` ... `u64` | the C integer of that width, `int8_t` ... `uint64_t` | `I32Val` up to 32 bits, `I64Val` beyond |
-| `f32`, `f64` | `float`, `double` | `F64Val` |
+| `f32`, `f64` | `float`, `double` | `F64Val`, an `f32` holding an `f32` value |
 | `bool` | `bool` | `BoolVal` |
 | `char` | `uint32_t`, the codepoint | `CharVal` |
 | enum | the narrowest integer its values fit in, or the width it declares (SPEC §4) | that integer, in a `NominalVal` once boxed |
@@ -54,6 +54,11 @@ values are consecutive, and otherwise indexes a second table.
 On the VM, an unsigned integer up to 32 bits rides in its `I32Val` as its bits. A
 value of 8 or 16 bits is narrowed where it is stored (a local, a field, a return),
 an unsigned one reinterpreted where it is printed or widened.
+
+An `f32` computes at its own precision on every backend. The VM and WASM hold it
+as an `f64`, and round the result of each `+`, `-`, `*` and `/`, each conversion to
+`f32` and each literal to the nearest `f32`; rounding an `f64` result of two `f32`
+operands gives the `f32` result exactly. Native code computes on `float`.
 
 ## Boxes and tags
 
@@ -588,9 +593,10 @@ program; a WASM backend, when one exists, starts from this list.
 
 **The opcode set**, `vader/core/bytecode/op.vader`:
 
-- arithmetic in three classes: 32-bit integers, which every narrower integer
-  type uses too; 64-bit integers; 64-bit floats, which `f32` uses too; and the
-  checked `+`, `-` and `*` on integers;
+- arithmetic in four classes: 32-bit integers, which every narrower integer
+  type uses too; 64-bit integers; 64-bit floats; `f32`, whose `+`, `-`, `*` and
+  `/` round to `f32` while its negation and comparisons use the 64-bit ones; and
+  the checked `+`, `-` and `*` on integers;
 - constants, locals and globals;
 - calls: direct, to an import, through a function value, on a trait receiver;
 - structs, unions, arrays, type tests, conversions, `defer`;

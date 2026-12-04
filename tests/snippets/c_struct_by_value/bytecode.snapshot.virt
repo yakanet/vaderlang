@@ -417,7 +417,7 @@ fn 0 snippet$main () -> i32
       i32.div
       i32.const 4
       i32.rem
-      i32.to_f64
+      i32.to_f32
       local.set 5   ; $k_59
       local.get 0   ; d
       local.get 5   ; $k_59

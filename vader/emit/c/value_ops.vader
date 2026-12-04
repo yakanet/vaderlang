@@ -113,6 +113,24 @@ push_binop :: fn(s: FnState, op: CBinaryOperator, val: ValType) -> void = push_e
     binary_expression(s, op, val),
 )
 
+/// Push an `f32` operation computed on `float` operands, so C rounds its result
+/// to `f32` as the VM does: a `double` operand, a literal say, would otherwise
+/// carry the operation to `double`.
+push_f32_binop :: fn(s: FnState, op: CBinaryOperator) -> void {
+    right :: pop(s)
+    left :: pop(s)
+    push_expr(s, .F32, CParenthesized { .inner = binary(op, f32_operand(s, left), f32_operand(s, right)) })
+}
+
+// `value` as a `float`: cast unless its class is `F32` already.
+f32_operand :: fn(s: FnState, value: StackVal) -> CExpression {
+    read :: operand_as(s, value, .F32)
+    if val_of(value) == .F32 {
+        return read
+    }
+    return cast("float", read)
+}
+
 /// Push a shift whose count keeps its low 5 bits, 6 at a 64-bit `val`, as the
 /// comptime fold takes it : C leaves a count past the width undefined, and folds a
 /// constant one to anything. A literal count already within the width is left as
@@ -344,7 +362,7 @@ div_mod_helper :: fn(op: CBinaryOperator, val: ValType) -> string | null = @part
 /// its unsigned C type changes how 64-bit constants render and breaks the
 /// bootstrap's fixed point.
 ///
-/// @param target_val  the result stack class (`I32`/`I64`/`F64`/`Char`).
+/// @param target_val  the result stack class (`I32`/`I64`/`F64`/`F32`/`Char`).
 /// @param from_name   the op's recorded source type name (`"u32"`, `"i64"`,
 ///                    ...).
 emit_convert :: fn(s: FnState, target_val: ValType, from_name: string) -> void {
@@ -372,10 +390,10 @@ source_class :: fn(stack_val: ValType, target_val: ValType, from_name: string) -
     if !from_name.starts_with("u") {
         return stack_val
     }
-    if stack_val == .I32 && (target_val == .I64 || target_val == .F64) {
+    if stack_val == .I32 && (target_val == .I64 || is_float_val(target_val)) {
         return .U32
     }
-    if stack_val == .I64 && target_val == .F64 {
+    if stack_val == .I64 && is_float_val(target_val) {
         return .U64
     }
     return stack_val
@@ -400,6 +418,7 @@ convert_target_val :: fn(t: Bc.ConvertTarget) -> ValType = match t {
     .I32  -> .I32
     .I64  -> .I64
     .F64  -> .F64
+    .F32  -> .F32
     .Char -> .Char
 }
 

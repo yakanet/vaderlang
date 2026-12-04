@@ -1,0 +1,39 @@
+// An `f32` computes at its own precision on every backend: each `+`, `-`, `*`
+// and `/` rounds to `f32`, so does a literal and a conversion, and a chain of
+// them gives the same digits whether the value is held in a local, a field, an
+// array or a return. A 64-bit integer rounds to `f32` once, from the integer.
+
+module "snippet"
+
+import "std/console"
+
+Holder :: struct {
+    v: f32
+}
+
+third :: fn(x: f32) -> f32 = x / 3.0
+
+chain :: fn(a: f32, b: f32, c: f32) -> f32 = a * b + c / a - b
+
+main :: fn() -> i32 {
+    tenth: f32: 0.1
+    println("${f64(tenth)}")
+
+    held :: Holder { .v = third(1.0) }
+    println("${f64(held.v)}")
+
+    thirds: f32[]: [third(2.0)]
+    println("${f64(thirds[0])}")
+
+    println("${f64(chain(0.7, 1.3, 2.9))}")
+
+    past_mantissa: i64: 16777217
+    println("${f64(f32(past_mantissa))}")
+
+    wide: f64: 0.1
+    println("${f64(f32(wide))}")
+
+    largest: u64: 18446744073709551615
+    println("${f64(f32(largest))}")
+    return 0
+}

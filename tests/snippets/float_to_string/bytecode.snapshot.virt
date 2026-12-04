@@ -137,19 +137,19 @@ fn 0 snippet$main () -> i32
   local.get 6   ; $call_56
   call 2   ; concat_5
   call 37   ; std_console$println__string
-  f64.const 1e-45 3933566627244108473
+  f64.const 1.401298464324817e-45 3936146074321813504
   call 5   ; std_core$f32$Display$to_string
   local.set 3   ; $call_37
-  f64.const 1e-44 3948684364170478951
+  f64.const 9.80908925027372e-45 3948530973297082368
   call 5   ; std_core$f32$Display$to_string
   local.set 4   ; $call_42
   f64.const 16777216.0 4715268809856909312
   call 5   ; std_core$f32$Display$to_string
   local.set 6   ; $call_56
-  f64.const 0.1 4591870180066957722
+  f64.const 0.10000000149011612 4591870180174331904
   call 5   ; std_core$f32$Display$to_string
   local.set 7   ; $call_81
-  f64.const 3.4028235e+38 5183643170655547384
+  f64.const 3.4028234663852886e+38 5183643170566569984
   call 5   ; std_core$f32$Display$to_string
   local.set 8   ; $call_85
   local.get 3   ; $call_37

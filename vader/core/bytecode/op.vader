@@ -120,6 +120,10 @@ export Op :: Unreachable
     | F64Le
     | F64Gt
     | F64Ge
+    | F32Add
+    | F32Sub
+    | F32Mul
+    | F32Div
     | BoolEq
     | BoolNe
     | BoolNot
@@ -426,11 +430,14 @@ export Convert :: struct {
 
 /// Storage class for a numeric conversion target. Mirrors the VM's
 /// runtime tagging : every 8/16/32-bit integer collapses to `I32Val`,
-/// every 64-bit-wide integer to `I64Val`, every float to `F64Val`.
+/// every 64-bit-wide integer to `I64Val`, every float to `F64Val`, an `f32`
+/// rounded to its own precision.
 export ConvertTarget :: enum(u8) {
     I32
     I64
     F64
+    /// An `f64` holding the source rounded to `f32`.
+    F32
     Char
 }
 
@@ -448,7 +455,7 @@ export convert_target_of :: fn(v: ValType) -> ConvertTarget | null = match v {
     .U32   -> .I32
     .I64   -> .I64
     .U64   -> .I64
-    .F32   -> .F64
+    .F32   -> .F32
     .F64   -> .F64
     .Char  -> .Char
     .Bool  -> null
@@ -585,6 +592,17 @@ export F64Le :: struct {}
 export F64Gt :: struct {}
 /// Pop two f64 (left, right) ; push `BoolVal` for `left >= right`.
 export F64Ge :: struct {}
+/// Pop two `f32` (left, right) ; push `left + right` rounded to `f32`. An `f32`
+/// rides the stack as an `f64` holding an `f32` value: computing in `f64` then
+/// rounding gives the `f32` result exactly for `+`, `-`, `*` and `/`. Negation
+/// and comparisons are exact, so the `F64` ops serve them.
+export F32Add :: struct {}
+/// Pop two `f32` (left, right) ; push `left - right` rounded to `f32`.
+export F32Sub :: struct {}
+/// Pop two `f32` (left, right) ; push `left * right` rounded to `f32`.
+export F32Mul :: struct {}
+/// Pop two `f32` (left, right) ; push `left / right` rounded to `f32`.
+export F32Div :: struct {}
 
 // The seven ops below are width-aliased : every integer-width sibling
 // (`i8.neg`, `u32.bitand`, ...) collapses onto its `I32X` variant

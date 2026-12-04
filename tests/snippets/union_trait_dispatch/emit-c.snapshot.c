@@ -1821,7 +1821,7 @@ static uint64_t std_core$u64$Add$add(uint64_t l0, uint64_t l1) {
 }
 
 static float std_core$f32$Add$add(float l0, float l1) {
-	return (float) (double) (l0 + l1);
+	return (l0 + l1);
 }
 
 static double std_core$f64$Add$add(double l0, double l1) {

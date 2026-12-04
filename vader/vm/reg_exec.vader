@@ -328,6 +328,10 @@ reg_call :: fn(
             .SubF64 -> { set_f64(bits, tags, base, operand_a(w), f64_of(bits, base, operand_b(w)) - f64_of(bits, base, operand_c(w))) }
             .MulF64 -> { set_f64(bits, tags, base, operand_a(w), f64_of(bits, base, operand_b(w)) * f64_of(bits, base, operand_c(w))) }
             .DivF64 -> { set_f64(bits, tags, base, operand_a(w), f64_of(bits, base, operand_b(w)) / f64_of(bits, base, operand_c(w))) }
+            .AddF32 -> { set_f64(bits, tags, base, operand_a(w), round_to_f32(f64_of(bits, base, operand_b(w)) + f64_of(bits, base, operand_c(w)))) }
+            .SubF32 -> { set_f64(bits, tags, base, operand_a(w), round_to_f32(f64_of(bits, base, operand_b(w)) - f64_of(bits, base, operand_c(w)))) }
+            .MulF32 -> { set_f64(bits, tags, base, operand_a(w), round_to_f32(f64_of(bits, base, operand_b(w)) * f64_of(bits, base, operand_c(w)))) }
+            .DivF32 -> { set_f64(bits, tags, base, operand_a(w), round_to_f32(f64_of(bits, base, operand_b(w)) / f64_of(bits, base, operand_c(w)))) }
             .NegF64 -> { set_f64(bits, tags, base, operand_a(w), -f64_of(bits, base, operand_b(w))) }
             .EqF64 -> { set_bool(bits, tags, base, operand_a(w), f64_of(bits, base, operand_b(w)) == f64_of(bits, base, operand_c(w))) }
             .NeF64 -> { set_bool(bits, tags, base, operand_a(w), f64_of(bits, base, operand_b(w)) != f64_of(bits, base, operand_c(w))) }

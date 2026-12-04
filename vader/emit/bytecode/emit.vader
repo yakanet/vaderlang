@@ -1645,6 +1645,9 @@ find_struct_field_index :: fn(ctx: EmitterCtx, type_index: i32, field_name: stri
 no_common_field :: fn(ctx: FnEmitCfg, field: string, union_type: Type) -> string =
     "emit/bytecode/emit: no common field `${field}` on `${display_type(union_type)}` in '${ctx.fn_.mangled}'"
 
+// A float literal at the precision of its class: an `f32` holds the nearest `f32`.
+float_at :: fn(class: ValType, value: f64) -> f64 = if class == .F32 { f64(f32(value)) } else { value }
+
 emit_const_instr :: fn(ctx: FnEmitCfg, c: InstrConst, pos: i64) -> void {
     v :: c.value
     if v is ConstInt {
@@ -1654,7 +1657,7 @@ emit_const_instr :: fn(ctx: FnEmitCfg, c: InstrConst, pos: i64) -> void {
             push_emit(ctx, I32Const { .value = i32(v.value) }, c.span)
         }
     } else if v is ConstFloat {
-        push_emit(ctx, F64Const { .value = v.value }, c.span)
+        push_emit(ctx, F64Const { .value = float_at(val_type_of_type(c.type), v.value) }, c.span)
     } else if v is ConstBool {
         push_emit(ctx, BoolConst { .value = v.value }, c.span)
     } else if v is ConstChar {

@@ -81,6 +81,7 @@ is_cache_safe :: fn(op: Bc.Op) -> bool {
     if op is Bc.I64Add | Bc.I64Sub | Bc.I64Mul | Bc.I64Div | Bc.I64Mod | Bc.I64Neg                                             { return true }
     if op is Bc.CheckedArith | Bc.CheckedNeg                                                                                   { return true }
     if op is Bc.F64Add | Bc.F64Sub | Bc.F64Mul | Bc.F64Div | Bc.F64Neg                                                         { return true }
+    if op is Bc.F32Add | Bc.F32Sub | Bc.F32Mul | Bc.F32Div                                                                     { return true }
     if op is Bc.U32Div | Bc.U32Mod | Bc.U64Div | Bc.U64Mod                                                                     { return true }
     if op is Bc.I32BitAnd | Bc.I32BitOr | Bc.I32BitXor | Bc.I32BitNot | Bc.I32Shl | Bc.I32Shr | Bc.I32ShrU                     { return true }
     if op is Bc.I64BitAnd | Bc.I64BitOr | Bc.I64BitXor | Bc.I64BitNot | Bc.I64Shl | Bc.I64Shr | Bc.I64ShrU                     { return true }

@@ -1101,7 +1101,6 @@ static int32_t snippet$main(void) {
 	int64_t t4;
 	float t5;
 	uint32_t t6;
-	double t8;
 	void** gc_raw_roots[4] = { &l0, &l1, &l12, &t2 };
 	vader_string_t* gc_atom_roots[5] = { &l7, &l8, &l9, &l10, &t1 };
 	vader_gc_frame_t gc_frame = {
@@ -1243,8 +1242,7 @@ static int32_t snippet$main(void) {
 	while ((l11 < INT32_C(200000))) {
 		t0 = vader_div_i32(l11, INT32_C(1000));
 		t7 = vader_mod_i32(t0, INT32_C(4));
-		t8 = ((double) (int32_t) t7);
-		l5 = (float) (double) t8;
+		l5 = ((float) (int32_t) t7);
 		l12 = vader_host_snippet$box2_grow(l0, l5);
 		t0 = vader_mod_i32(l11, INT32_C(1000));
 		if (t0 == INT32_C(0)) {

@@ -548,6 +548,10 @@ binary_op :: fn(op: bc.Op, ft: FunctionTags, pc: i64) -> RegOp | null {
         is bc.F64Sub -> .SubF64
         is bc.F64Mul -> .MulF64
         is bc.F64Div -> .DivF64
+        is bc.F32Add -> .AddF32
+        is bc.F32Sub -> .SubF32
+        is bc.F32Mul -> .MulF32
+        is bc.F32Div -> .DivF32
         is bc.F64Eq -> .EqF64
         is bc.F64Ne -> .NeF64
         is bc.F64Lt -> .LtF64

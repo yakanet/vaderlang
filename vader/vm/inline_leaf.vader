@@ -89,6 +89,7 @@ inlinable_op :: fn(op: bc.Op) -> bool {
         is bc.I64Eq | bc.I64Ne | bc.I64Lt | bc.I64Le | bc.I64Gt | bc.I64Ge -> true
         is bc.U64Lt | bc.U64Le | bc.U64Gt | bc.U64Ge -> true
         is bc.F64Add | bc.F64Sub | bc.F64Mul | bc.F64Div | bc.F64Neg -> true
+        is bc.F32Add | bc.F32Sub | bc.F32Mul | bc.F32Div -> true
         is bc.F64Eq | bc.F64Ne | bc.F64Lt | bc.F64Le | bc.F64Gt | bc.F64Ge -> true
         is bc.BoolEq | bc.BoolNe | bc.BoolNot -> true
         _ -> false

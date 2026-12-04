@@ -98,7 +98,8 @@ pushed_types :: fn(
             | Bc.I64ShrU | Bc.U64Div | Bc.U64Mod | Bc.FnAddr | Bc.StringByteLen
             | Bc.StringHash -> [.I64]
         is Bc.F64Const | Bc.LoadSlotF64 | Bc.BitsToF64 | Bc.BitsToF32 | Bc.F64Add
-            | Bc.F64Sub | Bc.F64Mul | Bc.F64Div | Bc.F64Neg -> [.F64]
+            | Bc.F64Sub | Bc.F64Mul | Bc.F64Div | Bc.F64Neg | Bc.F32Add | Bc.F32Sub
+            | Bc.F32Mul | Bc.F32Div -> [.F64]
             is Bc.NullConst | Bc.VoidConst | Bc.DataConst | Bc.TypeConst | Bc.FnRef
             | Bc.MakeClosure | Bc.StructNew | Bc.ArrayNew | Bc.ArrayReserve | Bc.ArrayRepeat
             | Bc.ArraySlice | Bc.ArrayRemoveLast | Bc.BufferNew | Bc.Retag -> [.EqRef]
@@ -129,7 +130,7 @@ pushed_types :: fn(
 converted_type :: fn(target: Bc.ConvertTarget) -> WasmValType = match target {
     .I32 | .Char -> .I32
     .I64         -> .I64
-    .F64         -> .F64
+    .F64 | .F32  -> .F64
 }
 
 single :: fn(t: WasmValType | WasmUnsupported) -> WasmValType[] | WasmUnsupported {

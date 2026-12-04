@@ -406,7 +406,8 @@ pushed_tags :: fn(ctx: TagContext, op: bc.Op, state: u8[], top: u8) -> u8 = matc
      | bc.I64Mul | bc.I64Div | bc.I64Mod | bc.U64Div | bc.U64Mod | bc.I64Shl | bc.I64Shr
      | bc.I64ShrU | bc.I64BitAnd | bc.I64BitOr | bc.I64BitXor | bc.I64Neg | bc.I64BitNot -> TAGS_I64
     is bc.F64Const | bc.LoadSlotF64 | bc.BitsToF64 | bc.BitsToF32 | bc.F64Add
-     | bc.F64Sub | bc.F64Mul | bc.F64Div | bc.F64Neg -> TAGS_F64
+     | bc.F64Sub | bc.F64Mul | bc.F64Div | bc.F64Neg | bc.F32Add | bc.F32Sub | bc.F32Mul
+     | bc.F32Div -> TAGS_F64
     is bc.BoolConst | bc.TypeCheck | bc.I32Eq | bc.I32Ne | bc.I32Lt | bc.I32Le | bc.I32Gt
      | bc.I32Ge | bc.U32Lt | bc.U32Le | bc.U32Gt | bc.U32Ge | bc.I64Eq | bc.I64Ne | bc.I64Lt
      | bc.I64Le | bc.I64Gt | bc.I64Ge | bc.U64Lt | bc.U64Le | bc.U64Gt | bc.U64Ge | bc.F64Eq
@@ -432,8 +433,8 @@ pushed_tags :: fn(ctx: TagContext, op: bc.Op, state: u8[], top: u8) -> u8 = matc
     is bc.Convert -> match op.target {
         .I32  -> TAGS_I32
         .I64  -> TAGS_I64
-        .F64  -> TAGS_F64
-        .Char -> TAGS_CHAR
+        .F64 | .F32 -> TAGS_F64
+        .Char       -> TAGS_CHAR
     }
     is bc.StructGet | bc.UnionFieldGet -> field_tags(ctx, op.type_id, op.field_index)
     is bc.ArrayGet -> element_tags(ctx, op.type_id)
@@ -483,7 +484,7 @@ accepted_tags :: fn(op: bc.Op, back: i64) -> u8 | null = match op {
      | bc.I64BitXor -> TAGS_I64_OPERAND
     is bc.I64Neg | bc.I64BitNot -> if back == 1 { TAGS_I64_OPERAND } else { null }
     is bc.F64Add | bc.F64Sub | bc.F64Mul | bc.F64Div | bc.F64Eq | bc.F64Ne | bc.F64Lt | bc.F64Le
-     | bc.F64Gt | bc.F64Ge -> TAGS_F64
+     | bc.F64Gt | bc.F64Ge | bc.F32Add | bc.F32Sub | bc.F32Mul | bc.F32Div -> TAGS_F64
     is bc.F64Neg -> if back == 1 { TAGS_F64 } else { null }
     is bc.CheckedArith -> integer_operand_tags(op.kind)
     is bc.CheckedNeg -> if back == 1 { integer_operand_tags(op.kind) } else { null }

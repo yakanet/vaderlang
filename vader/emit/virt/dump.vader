@@ -733,6 +733,7 @@ convert_target_name :: fn(t: ConvertTarget) -> string = match t {
     .I32  -> "i32"
     .I64  -> "i64"
     .F64  -> "f64"
+    .F32  -> "f32"
     .Char -> "char"
 }
 
@@ -922,6 +923,10 @@ write_op_refs :: fn(out: StringBuilder, refs: OperandRef[], op: Op) -> void {
         is F64Le                    -> out.append("f64.le")
         is F64Gt                    -> out.append("f64.gt")
         is F64Ge                    -> out.append("f64.ge")
+        is F32Add                   -> out.append("f32.add")
+        is F32Sub                   -> out.append("f32.sub")
+        is F32Mul                   -> out.append("f32.mul")
+        is F32Div                   -> out.append("f32.div")
         is BoolEq                   -> out.append("bool.eq")
         is BoolNe                   -> out.append("bool.ne")
         is StringEq                 -> out.append("string.eq")

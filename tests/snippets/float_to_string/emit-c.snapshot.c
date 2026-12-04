@@ -887,11 +887,11 @@ static int32_t snippet$main(void) {
 	l6 = std_core$f64$Display$to_string(2.2250738585072014e-308);
 	t1 = concat_5(l3, 3u, l4, 3u, l6);
 	std_console$println__string(t1);
-	l3 = std_core$f32$Display$to_string((float) (double) 1e-45);
-	l4 = std_core$f32$Display$to_string((float) (double) 1e-44);
+	l3 = std_core$f32$Display$to_string((float) (double) 1.401298464324817e-45);
+	l4 = std_core$f32$Display$to_string((float) (double) 9.80908925027372e-45);
 	l6 = std_core$f32$Display$to_string((float) (double) 16777216.0);
-	l7 = std_core$f32$Display$to_string((float) (double) 0.1);
-	l8 = std_core$f32$Display$to_string((float) (double) 3.4028235e+38);
+	l7 = std_core$f32$Display$to_string((float) (double) 0.10000000149011612);
+	l8 = std_core$f32$Display$to_string((float) (double) 3.4028234663852886e+38);
 	t1 = concat_9(l3, 3u, l4, 3u, l6, 3u, l7, 3u, l8);
 	std_console$println__string(t1);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }

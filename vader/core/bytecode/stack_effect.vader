@@ -86,7 +86,8 @@ export stack_effect :: fn(module: BytecodeModule, f: BcFunction, op: Op) -> Stac
             | U64Mod | U64Lt | U64Le | U64Gt | U64Ge | I64Shl | I64Shr
             | I64ShrU | I64BitAnd | I64BitOr | I64BitXor | F64Add | F64Sub
             | F64Mul | F64Div | F64Eq | F64Ne | F64Lt | F64Le | F64Gt
-            | F64Ge | BoolEq | BoolNe | StringEq | StringNe
+            | F64Ge | F32Add | F32Sub | F32Mul | F32Div | BoolEq | BoolNe
+            | StringEq | StringNe
             | StringCompare | StringByteAt
             | RefEq | RefNe | ArrayGet | ArrayRepeat | LoadU8
             | LoadSlotI32 | LoadSlotI64 | LoadSlotF64

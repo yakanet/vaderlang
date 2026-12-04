@@ -368,6 +368,11 @@ Pop two floats (left, right); push `left / right`.
 ### `f64.neg`
 Pop a float, push its negation.
 
+### `f32.add`, `f32.sub`, `f32.mul`, `f32.div`
+Pop two `f32` (left, right); push the result rounded to `f32`. An `f32` rides the
+stack as a float holding an `f32` value; negation and comparisons go through the
+`f64` ops, which are exact on it.
+
 ### `f64.eq`
 Pop two floats, push whether they are equal. `nan` equals nothing.
 
@@ -398,6 +403,7 @@ Pop a bit pattern (`u64` / `u32`), push the float it encodes.
 ### `<from>.to_<to>`
 Pop a number (or `char`) of type `<from>`, push it converted to `<to>`: `i32.to_i64`,
 `u64.to_i32`, `i64.to_f64`, `u32.to_char`, …
+A conversion to `f32` rounds to the nearest `f32` and pushes it as a float.
 
 ## Booleans
 

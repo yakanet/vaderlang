@@ -153,6 +153,10 @@ export convert_value :: fn(v: Value, target: ConvertTarget, from_name: string, a
         n :: read_numeric_as_f64(nv, at_pc) else return n
         return F64Val(n)
     }
+    if target == .F32 {
+        n :: read_numeric_as_f32(nv, is_unsigned_source(from_name), at_pc) else return n
+        return F64Val(f64(n))
+    }
     if nv is CharVal { return nv }
     n :: read_numeric_as_i64(nv, at_pc) else return n
     return CharVal(char(u32(n)))
@@ -182,6 +186,21 @@ read_numeric_as_f64 :: fn(v: Value, at_pc: i32) -> f64 | Trap {
         _ -> Trap { .message = "convert at pc=${at_pc}: cannot read ${describe_value_tag(v)} as f64" }
     }
 }
+
+// The nearest `f32` to `v`. A 64-bit integer rounds once, from itself: through
+// an `f64` first it would round twice. Every other numeric value is exact as an
+// `f64`.
+read_numeric_as_f32 :: fn(v: Value, unsigned: bool, at_pc: i32) -> f32 | Trap {
+    if v is I64Val {
+        return if unsigned { f32(u64(i64(v))) } else { f32(i64(v)) }
+    }
+    n :: read_numeric_as_f64(v, at_pc) else return n
+    return f32(n)
+}
+
+// `value` rounded to the nearest `f32`, kept as an `f64`: how the VM holds an
+// `f32`.
+round_to_f32 :: fn(value: f64) -> f64 = f64(f32(value))
 
 /// Unwrap an `i32` from a `Value`. Accepts `CharVal` (codepoint) and
 /// `I64Val` (truncating to the bottom 32 bits) transparently: both no-op

@@ -77,6 +77,10 @@ RegOp :: enum(i32) {
     SubF64
     MulF64
     DivF64
+    AddF32
+    SubF32
+    MulF32
+    DivF32
     NegF64
     EqF64
     NeF64

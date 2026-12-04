@@ -79,9 +79,15 @@ export unary_op_for :: fn(op: LoweredUnaryOp, operand: ValType) -> Op = match op
 
 // ---- arithmetic ----------------------------------------------------------
 
-// Generic arith dispatcher : picks the I32 / I64 / F64 family based on
+// Generic arith dispatcher : picks the I32 / I64 / F32 / F64 family based on
 // width-aliasing, then maps the `op` token to the concrete variant.
 arith_op :: fn(lhs: ValType, op: string) -> Op {
+    if lhs == .F32 {
+        if op == "add" { return F32Add {} }
+        if op == "sub" { return F32Sub {} }
+        if op == "mul" { return F32Mul {} }
+        return F32Div {}
+    }
     if is_float_val(lhs) {
         if op == "add" { return F64Add {} }
         if op == "sub" { return F64Sub {} }
@@ -355,6 +361,12 @@ import "std/testing"
 @test test_add_f64_is_not_checked :: fn() -> void {
     op :: binary_op_for(.AddChecked, .F64)
     assert(op is F64Add, "f64 + is F64Add")
+}
+
+@test test_f32_arithmetic_rounds_to_f32 :: fn() -> void {
+    assert(binary_op_for(.AddChecked, .F32) is F32Add, "f32 + is F32Add")
+    assert(binary_op_for(.Div, .F32) is F32Div, "f32 / is F32Div")
+    assert(binary_op_for(.Lt, .F32) is F64Lt, "an f32 comparison is exact in f64")
 }
 
 @test test_neg_i64_is_checked :: fn() -> void {

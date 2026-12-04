@@ -843,7 +843,7 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t0);
 	l2 = std_core$f64$Display$to_string(3.14);
 	l3 = std_core$f64$Display$to_string(1.5e-10);
-	l4 = std_core$f32$Display$to_string((float) (double) 3.14);
+	l4 = std_core$f32$Display$to_string((float) (double) 3.140000104904175);
 	l5 = std_core$f64$Display$to_string(0.5);
 	l1 = (int64_t) vader_string_byte_len(l2);
 	l6 = (int64_t) vader_string_byte_len(l3);

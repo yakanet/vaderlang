@@ -723,13 +723,13 @@ fn 12 snippet$widths (i32) -> string
     i32.lt
     if $L8 void
       local.get 3   ; i
-      i32.to_f64
+      i32.to_f32
       local.set 8   ; $cast_41
       f64.const 1.5 4609434218613702656
       local.set 9   ; $k_42
       local.get 8   ; $cast_41
       local.get 9   ; $k_42
-      f64.mul
+      f32.mul
       local.set 10   ; $mul_checked_43
       local.get 7   ; floats
       local.get 10   ; $mul_checked_43
@@ -820,7 +820,7 @@ fn 12 snippet$widths (i32) -> string
       local.set 9   ; $k_42
       local.get 8   ; $cast_41
       local.get 9   ; $k_42
-      f64.add
+      f32.add
       local.set 8   ; $cast_41
       local.get 11   ; __for_i_2
       i64.const 1

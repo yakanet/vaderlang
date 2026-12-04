@@ -1258,7 +1258,7 @@ end
 fn 54 std_core$f32$Add$add (f32,f32) -> f32
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  f64.add
+  f32.add
   return
 end
 
