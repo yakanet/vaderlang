@@ -15,8 +15,8 @@ and struct declarations. The program also has:
 
 - a string pool: each string literal is stored once, and a `const` refers to it by
   index;
-- a data pool: constant arrays, built before the program runs. A constant struct is
-  stored as an array of one element;
+- a data pool: constant values, built before the program runs. A constant struct
+  is stored as an array of one element;
 - global slots: storage that outlives every call, used for `@singleton`;
 - the vtables: for each type, the function serving each trait method.
 

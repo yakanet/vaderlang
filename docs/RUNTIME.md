@@ -358,23 +358,26 @@ are an array of `Value`.
 A module constant has no storage at run time:
 
 - a scalar is folded into the code;
-- an array or a struct the compiler can build at compile time is baked into the
-  **data pool**: in C, a `const` static (header, buffer and elements) outside the
-  heap, which the collector treats as immortal; on the VM, a value
-  built once when the module loads. A struct is baked as a one-element array, and
-  only when the constant is declared at the struct's own type;
+- a value the compiler computes is baked into the **data pool**, whatever its
+  shape (arrays, structs, generic structs, tuples, maps, `null` leaves): in C, a
+  `const` static (header, buffer and elements) outside the heap, which the
+  collector treats as immortal; on the VM, a value built once when the module
+  loads. A struct is baked as a one-element array, at the type of its value
+  ([ADR 0196](adr/0196-a-constant-is-data-the-code-never-grows-with-its-value.md));
 - a value that calls a function becomes a function, `__const_<name>`, that
   builds it and stops the program if the constant is read again before it
   returns, which only a function the value calls can do
   ([ADR 0119](adr/0119-a-constant-read-while-its-value-is-computed-stops-the-program.md));
-- a large array the compiler cannot bake becomes such a function too, without the
-  stop;
-- anything else is rebuilt where it is read.
+- an array or a struct the compiler cannot bake (one holding a function value)
+  becomes such a function too, without the stop;
+- anything else, a value of fixed size, is rebuilt where it is read.
 
 Every read of a baked constant shares that one value, except a read whose value a
 write could reach: one that is stored, returned, handed to a function value, or
-bound to a name that is written. Such a read gets a fresh value from an accessor
-function, unless nothing in the program writes a value of a type it can reach.
+bound to a name that is written. Such a read copies the baked value with
+`deep_copy`, unless nothing in the program writes a value of a type it can reach.
+A flat value, a struct with no reference or an array of scalars, is copied with
+one allocation and a block copy.
 
 ## Memory
 

@@ -4,6 +4,10 @@
 
 Accepted (2026-11-25). Builds on 0119 for the constants left to the run time.
 
+Amended by [0196](0196-a-constant-is-data-the-code-never-grows-with-its-value.md):
+a plain constant whose value holds a struct is folded too, and read from the data
+pool.
+
 ## Context
 
 `MODE :: Mode.Fast` and `DEBUG :: VADER_OS != .Windows` were read at run time, so
