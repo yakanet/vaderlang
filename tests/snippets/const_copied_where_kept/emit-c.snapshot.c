@@ -153,19 +153,31 @@ static void* __const_snippet$STARTS(void) {
 	void** gc_raw_roots[3] = { &l0, &l1, &t0 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	l0 = __const_snippet$START();
-	l1 = __const_snippet$START();
-	vader_array_t* _a0_arr = vader_array_new(5u, 2u, 13u, 2u);
-	((void**) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = l1;
-	((void**) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = l0;
-	t0 = (void*) _a0_arr;
+	vader_struct_snippet$Counter_t* _a0_obj = (vader_struct_snippet$Counter_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Counter_t));
+	vader_obj_header_init(_a0_obj, 2u);
+	_a0_obj->f_n = INT32_C(1);
+	l0 = (void*) _a0_obj;
+	vader_struct_snippet$Counter_t* _a1_obj = (vader_struct_snippet$Counter_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Counter_t));
+	vader_obj_header_init(_a1_obj, 2u);
+	_a1_obj->f_n = INT32_C(1);
+	l1 = (void*) _a1_obj;
+	vader_array_t* _a2_arr = vader_array_new(5u, 2u, 13u, 2u);
+	((void**) _a2_arr->buf->slots)[vader_array_offset(_a2_arr) + 1u] = l1;
+	((void**) _a2_arr->buf->slots)[vader_array_offset(_a2_arr) + 0u] = l0;
+	t0 = (void*) _a2_arr;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 static void* __const_snippet$ALIAS(void) {
-	void* t0;
-	t0 = __const_snippet$START();
-	return t0;
+	void* t0 = NULL;
+	void** gc_raw_roots[1] = { &t0 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_top = &gc_frame;
+	vader_struct_snippet$Counter_t* _a0_obj = (vader_struct_snippet$Counter_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Counter_t));
+	vader_obj_header_init(_a0_obj, 2u);
+	_a0_obj->f_n = INT32_C(1);
+	t0 = (void*) _a0_obj;
+	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 static void* snippet$start(void) {

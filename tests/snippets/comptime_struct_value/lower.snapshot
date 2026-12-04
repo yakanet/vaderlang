@@ -3,11 +3,11 @@
 ## snippet
   storage
     const CARD: Card  data pool #0, element 0
-    const LABELS: Label[]  data pool #1
-    const PAIR: [i32, string]  data pool #4, element 0
-    const SLOT: Slot  data pool #3, element 0
-    const SQUARE: Box<i64> | null  inline
-    const WORD_BOX: Box<string>  data pool #2, element 0
+    const LABELS: Label[]  data pool #2
+    const PAIR: [i32, string]  data pool #5, element 0
+    const SLOT: Slot  data pool #4, element 0
+    const SQUARE: Box<i64> | null  data pool #1, element 0
+    const WORD_BOX: Box<string>  data pool #3, element 0
   snippet.Label :: struct { text: string, hue: Color }  // snippet$Label
   snippet.Card :: struct { label: Label, weights: u8[], either: i32 | string, big: u64 }  // snippet$Card
   snippet.Slot :: struct { hour: null | u8, note: string }  // snippet$Slot
@@ -113,7 +113,6 @@
   snippet.__comptime_SQUARE :: fn() -> Box<i64> | null {  // snippet$__comptime_SQUARE
       snippet.first_wide_square()
   }
-  snippet.SQUARE: Box<i64> | null: Box<i64> { .item = i64(5000000000) }  // snippet$SQUARE
   snippet.__comptime_LABELS :: fn() -> Label[] {  // snippet$__comptime_LABELS
       snippet.build_labels()
   }
@@ -250,7 +249,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #5
+    const POW5_128: u64[]  data pool #6
     fn std.core.b2u  // std_core$b2u
     fn std.core.bool.to_string  // std_core$bool$Display$to_string
     fn std.core.char.to_string  // std_core$char$Display$to_string

@@ -35,20 +35,23 @@ fn 1 __const_snippet$PRIMES () -> ref
 end
 
 fn 2 __const_snippet$STARTS () -> ref
-  local $const_init_0 ref
-  local $const_init_1 ref
-  call 0   ; __const_snippet$START
-  local.set 0   ; $const_init_0
-  call 0   ; __const_snippet$START
-  local.set 1   ; $const_init_1
-  local.get 0   ; $const_init_0
-  local.get 1   ; $const_init_1
+  local $struct_1 ref
+  local $struct_3 ref
+  i32.const 1
+  struct.new 2   ; snippet$Counter
+  local.set 0   ; $struct_1
+  i32.const 1
+  struct.new 2   ; snippet$Counter
+  local.set 1   ; $struct_3
+  local.get 0   ; $struct_1
+  local.get 1   ; $struct_3
   array.new 5 2   ; snippet$Counter[]
   return
 end
 
 fn 3 __const_snippet$ALIAS () -> ref
-  call 0   ; __const_snippet$START
+  i32.const 1
+  struct.new 2   ; snippet$Counter
   return
 end
 

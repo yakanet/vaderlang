@@ -260,7 +260,7 @@ LowerProjectCtx :: struct {
     /// its read sites: `build_ident` then emits `unreachable`, truncating
     /// the caller. `materialize_nongeneric_imported_consts` lowers one
     /// `LoweredConstDecl` per harvested symbol so `inline_consts` handles it
-    /// like any user const (scalar -> inline, bulky array -> fn-wrap accessor).
+    /// like any user const.
     /// Keyed by `const_symbol.id` for dedup ; queued in discovery order for a
     /// deterministic dump.
     nongeneric_imported_consts:      Set<i32>

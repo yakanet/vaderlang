@@ -9,9 +9,9 @@
 //   - data pool : an array literal whose elements are all bakeable (primitives,
 //     strings, `null`, or struct and tuple literals, `try_data_pool`), or a
 //     bakeable struct or tuple literal, pooled as the single element of an
-//     aggregate entry and read as `pool[k][0]` (`try_pool_struct`). A constant
-//     the literal names is written out as its value first (`written_out`).
-//     Registered once in `project.data_pool`
+//     aggregate entry and read as `pool[k][0]` (`try_pool_struct`). Each is
+//     pooled at the type of its value, which a constant declared at a union
+//     holds too. Registered once in `project.data_pool`
 //     and read back via a `data.const` op, so the value exists in one place
 //     instead of being rebuilt. A use that reads the constant fresh calls an
 //     accessor that builds it again (`const_fresh_wrap`).
@@ -21,41 +21,35 @@
 //     program holds whether it is. Not in the lowering the comptime VM runs, which
 //     refuses global slots: there a cycle is a run past its frame limit, which its
 //     driver reports (ADR 0118).
-//   - fn-wrap : an array literal of `FN_WRAP_MIN_ELEMENTS`+ elements, struct or
-//     string ones the data pool can't hold. The const decl is REPLACED IN PLACE
-//     by a synthetic 0-arg accessor fn
-//     `__const_<name>` returning the literal ; each reference lowers to one
-//     `call` instead of re-emitting the whole literal. In-place replacement
-//     keeps the accessor at the const's fn-table position so emission order
-//     stays stable.
-//   - inline  : everything else (scalars, small lists, a struct literal that is
-//     not bakeable). The value is recorded verbatim and `build_ident` re-builds
+//   - accessor : an array or struct literal the data pool can't hold (a leaf that
+//     is no constant, such as a function value, or a constant the comptime
+//     has not computed). The const decl is REPLACED IN PLACE by a synthetic
+//     0-arg accessor fn `__const_<name>` returning the literal ; each reference
+//     lowers to one `call`, so the code of a read never grows with the literal.
+//     In-place replacement keeps the accessor at the const's fn-table position
+//     so emission order stays stable.
+//   - inline  : everything else, a value of fixed size (a scalar, a function
+//     value, a call). The value is recorded verbatim and `build_ident` re-builds
 //     it at each read site. Scalars normally fold earlier in
 //     `expr.vader::lower_ident` ; recording them here is a safety net for
 //     any reference that didn't fold.
 //
-// A module const is frozen at every level, so the data pool is the default route
-// (`KEYWORDS`, `TOKEN_TYPES`, ...), and fn-wrap is reached only by consts whose
-// elements aren't bakeable.
+// The comptime computes a constant written as a literal, so its value reaches
+// this pass with no name left in it: the data pool is the default route.
 
 module "vader/lower"
 
 import "std/collections"
-import "std/iter"
 import "vader/core/mono"
 import "vader/core/symbol"
 import "vader/core/types"
 import "vader/front/typecheck"
 import "vader/lower/ir"
 
-// Break-even point : the `call` at each read site is cheaper than re-emitting
-// `2 * N` ops to rebuild the literal once N passes this threshold.
-FN_WRAP_MIN_ELEMENTS: i64: 4
-
 /// Classify every const decl in `project`, record its read-site routing on
 /// `project.const_inline`, `const_fn_wrap` and `const_fresh_wrap`, and its route
-/// on `project.const_routes`, replacing fn-wrapped const decls with their
-/// synthetic accessor fns. Mutates `project` in place.
+/// on `project.const_routes`, replacing the const decls read through an accessor
+/// with their synthetic accessor fns. Mutates `project` in place.
 ///
 /// @param project      the lowered project ; its `modules` + const maps are mutated.
 /// @param project_ctx  the working ctx : accessor fns mint their ids from its live
@@ -65,7 +59,6 @@ FN_WRAP_MIN_ELEMENTS: i64: 4
 ///                     positive, so the negative synthetic range never touches them.
 /// @param guards       whether a constant whose value runs code is guarded.
 inline_consts :: fn(project: LoweredProject, project_ctx: LowerProjectCtx, guards: bool) -> void {
-    values :: constant_values(project)
     for module_id in project.modules.keys() {
         m :: project.modules[module_id] else continue
         new_decls: LoweredDecl[]: []
@@ -74,7 +67,7 @@ inline_consts :: fn(project: LoweredProject, project_ctx: LowerProjectCtx, guard
             if d is LoweredConstDecl {
                 sym :: d.origin.symbol
                 if sym is Symbol {
-                    storage :: store_const(project, project_ctx, d, sym, guards, new_decls, values)
+                    storage :: store_const(project, project_ctx, d, sym, guards, new_decls)
                     project.const_routes.push(ConstRoute {
                         .symbol = sym,
                         .type = d.type,
@@ -98,23 +91,8 @@ inline_consts :: fn(project: LoweredProject, project_ctx: LowerProjectCtx, guard
     }
 }
 
-// The value of every module constant of `project`, by symbol id.
-constant_values :: fn(project: LoweredProject) -> Map<i32, LoweredExpr> {
-    values :: Map<i32, LoweredExpr> {}
-    for m in project.modules.values() {
-        for d in m.decls.filter_is<LoweredConstDecl>() {
-            sym :: d.origin.symbol
-            if sym is Symbol {
-                values[sym.id] = d.value
-            }
-        }
-    }
-    return values
-}
-
 // Store `d` in the first bucket that takes it, appending to `decls` the accessor
-// it needs, and say which. `values` holds the value of every module constant, by
-// symbol id, which a literal naming one writes out to pool.
+// it needs, and say which.
 store_const :: fn(
     project: LoweredProject,
     project_ctx: LowerProjectCtx,
@@ -122,14 +100,10 @@ store_const :: fn(
     sym: Symbol,
     guards: bool,
     decls: LoweredDecl[],
-    values: Map<i32, LoweredExpr>,
 ) -> ConstStorage {
-    // Data-pool bucket : a bakeable array or struct literal is materialised once
-    // into `.rodata` (native) / a data segment (wasm) / an in-memory const buffer
-    // (VM), and every read site sharing it lowers to a `data.const` view.
-    // Takes priority over fn-wrap, which would `array.new` + refill at each call.
-    // What is not bakeable falls through.
-    pooled :: pool(d, sym, project, values)
+    // The buckets in the order the header gives: data pool, guarded, accessor,
+    // inline.
+    pooled :: pool(d, sym, project)
     if pooled != null {
         // A use that must not share the pooled value calls an accessor that
         // builds it again.
@@ -145,7 +119,7 @@ store_const :: fn(
         accessor :: add_accessor(project_ctx, d, sym, body, decls, project.const_fn_wrap)
         return AccessorConst { .accessor = accessor }
     }
-    if should_fn_wrap(d.value) {
+    if d.value is LoweredArrayLit || d.value is LoweredStructLit {
         accessor :: add_accessor(project_ctx, d, sym, value_block(d), decls, project.const_fn_wrap)
         return AccessorConst { .accessor = accessor }
     }
@@ -263,89 +237,17 @@ value_block :: fn(d: LoweredConstDecl) -> LoweredBlock = LoweredBlock {
 }
 
 // `d` in the data pool : an array literal as an entry, a struct literal as the
-// single element of one ; null when it does not pool. The constants its literal
-// names are written out first (`written_out`).
-pool :: fn(
-    d: LoweredConstDecl, sym: Symbol, project: LoweredProject, values: Map<i32, LoweredExpr>,
-) -> PooledConst | null {
-    baked :: written_out_decl(d, values)
-    array :: try_data_pool(baked, sym, project) else return try_pool_struct(baked, sym, project)
+// single element of one ; null when it does not pool.
+pool :: fn(d: LoweredConstDecl, sym: Symbol, project: LoweredProject) -> PooledConst | null {
+    array :: try_data_pool(d, sym, project) else return try_pool_struct(d, sym, project)
     return array
-}
-
-// `d` with the constants its literal names written out, or `d` itself when it
-// names none: a large table is then not copied.
-written_out_decl :: fn(d: LoweredConstDecl, values: Map<i32, LoweredExpr>) -> LoweredConstDecl {
-    if !names_a_constant(d.value, values) {
-        return d
-    }
-    return LoweredConstDecl { ...d, .value = written_out(d.value, values, Set<i32> {}) }
-}
-
-// Whether a literal of `value` names a module constant.
-names_a_constant :: fn(value: LoweredExpr, values: Map<i32, LoweredExpr>) -> bool {
-    // @partial: only a literal holds other values.
-    return @partial match value {
-        is LoweredIdent     -> value.symbol.id in values
-        is LoweredArrayLit  -> value.elements.any_match((e) -> names_a_constant(e, values))
-        is LoweredStructLit -> value.fields.any_match((f) -> names_a_constant(f.value, values))
-        _                   -> false
-    }
-}
-
-// `value` with each module constant its literals name replaced by that constant's
-// value. A constant is frozen at every level, so its value holds what the name
-// reads, a fresh read included. `naming` holds the constants being written out:
-// one a cycle would reach again stays a name, which does not pool.
-written_out :: fn(value: LoweredExpr, values: Map<i32, LoweredExpr>, naming: Set<i32>) -> LoweredExpr {
-    // @partial: only a literal holds other values, the rest is kept as it is.
-    return @partial match value {
-        is LoweredIdent     -> written_out_constant(value, values, naming)
-        is LoweredArrayLit  -> LoweredArrayLit {
-            ...value,
-            .elements = value.elements.map((e) -> written_out(e, values, naming)).collect(),
-        }
-        is LoweredStructLit -> LoweredStructLit {
-            ...value,
-            .fields = value.fields.map((f) -> written_out_field(f, values, naming)).collect(),
-        }
-        _                   -> value
-    }
-}
-
-written_out_field :: fn(
-    field: LoweredStructLitField, values: Map<i32, LoweredExpr>, naming: Set<i32>,
-) -> LoweredStructLitField = LoweredStructLitField {
-    ...field,
-    .value = written_out(field.value, values, naming),
-}
-
-written_out_constant :: fn(
-    name: LoweredIdent, values: Map<i32, LoweredExpr>, naming: Set<i32>,
-) -> LoweredExpr {
-    id :: name.symbol.id
-    constant :: values[id] else return name
-    if !naming.add(id) {
-        return name
-    }
-    out :: written_out(constant, values, naming)
-    naming.remove(id)
-    return out
-}
-
-// fn-wrap eligibility : a bulky array literal. Smaller arrays + every other
-// shape (scalars, non-bakeable struct literals) route through the inline bucket.
-should_fn_wrap :: fn(value: LoweredExpr) -> bool {
-    if value is LoweredArrayLit { return value.elements.len() >= FN_WRAP_MIN_ELEMENTS }
-    return false
 }
 
 // Route an array constant into the project data pool : register a
 // `DataPoolEntry`, point the const's read sites at a `LoweredDataConst` (via
 // `const_inline`, which `build_ident` rebuilds as the `data.const` op), and
-// report success so the caller drops the decl. Returns false for a shape it
-// cannot pool (an element that is not bakeable, a non-array), which keeps the
-// fn-wrap / inline buckets.
+// say where it went, so the caller drops the decl. Null for a value that is no
+// array literal, or holds an element that is not bakeable.
 //
 // Poolable elements : integer / char / bool / float literals (each reduced to an
 // `i64` bit pattern), string literals (kept verbatim), `null`, and struct and
@@ -353,49 +255,39 @@ should_fn_wrap :: fn(value: LoweredExpr) -> bool {
 try_data_pool :: fn(
     cd: LoweredConstDecl, symbol: Symbol, project: LoweredProject,
 ) -> PooledConst | null {
-    arr_type :: cd.type
-    if arr_type is ArrayType {
-        lit :: pool_literal_of(cd.value)
-        if lit is LoweredArrayLit {
-            element_type_name :: representation_name(arr_type.element)
-            entry :: render_data_pool_entry(lit, element_type_name)
-            if entry != null {
-                pool_index :: project.data_pool.len()
-                project.data_pool.push(entry)
-                project.const_inline[symbol.id] = LoweredDataConst {
-                    .span = lit.span, .type = cd.type, .pool_index = pool_index,
-                }
-                return PooledConst { .pool_index = pool_index }
-            }
-        }
+    lit :: pool_literal_of(cd.value) else return null
+    array :: array_backing(lit.type) else return null
+    entry :: render_data_pool_entry(lit, representation_name(array.element)) else return null
+    pool_index :: project.data_pool.len()
+    project.data_pool.push(entry)
+    project.const_inline[symbol.id] = LoweredDataConst {
+        .span = lit.span, .type = lit.type, .pool_index = pool_index,
     }
-    return null
+    return PooledConst { .pool_index = pool_index }
 }
 
 // Route a bakeable struct const into the data pool, as the single element of an
 // aggregate entry : every read becomes `pool[k][0]`, a pointer to one static
 // object. Sound only because a module const is frozen at every level (the effect
 // summary reports a write into one, T3070 / T3072), so nothing can write into the
-// shared `.rodata` object. A const whose declared type is not the struct or tuple
-// itself (`X: Value: ...`) keeps the inline bucket: its reads must carry the
-// declared type.
+// shared `.rodata` object.
 try_pool_struct :: fn(
     cd: LoweredConstDecl, symbol: Symbol, project: LoweredProject,
 ) -> PooledConst | null {
-    if !is_struct_or_tuple(cd.type) || cd.value !is LoweredStructLit {
+    value :: cd.value
+    if value !is LoweredStructLit || !is_struct_or_tuple(value.type) {
         return null
     }
-    span :: cd.value.span
-    pool_type :: mk_array(cd.type)
+    span :: value.span
     wrapped :: LoweredArrayLit {
         .span     = span,
-        .type     = pool_type,
-        .elements = [cd.value],
+        .type     = mk_array(value.type),
+        .elements = [value],
     }
-    entry :: render_data_pool_entry(wrapped, display_type(cd.type)) else return null
+    entry :: render_data_pool_entry(wrapped, display_type(value.type)) else return null
     pool_index :: project.data_pool.len()
     project.data_pool.push(entry)
-    project.const_inline[symbol.id] = mk_pooled_struct_read(cd.type, pool_index, span)
+    project.const_inline[symbol.id] = mk_pooled_struct_read(value.type, pool_index, span)
     return PooledConst { .pool_index = pool_index, .element = true }
 }
 
@@ -403,8 +295,8 @@ try_pool_struct :: fn(
 //
 // `[0] * 4` lowers to an `array.repeat` intrinsic over a literal LHS and a literal
 // count, which is the idiomatic way to declare a fixed-size table. A non-constant
-// count, or anything else, returns null and takes the fn-wrap / inline bucket.
-pool_literal_of :: fn(value: LoweredExpr) -> LoweredExpr | null {
+// count, or anything else, returns null and takes the accessor / inline bucket.
+pool_literal_of :: fn(value: LoweredExpr) -> LoweredArrayLit | null {
     if value is LoweredArrayLit { return value }
     if value is LoweredIntrinsicCall {
         if value.name != INTRINSIC_ARRAY_REPEAT || value.args.len() != 2 {
@@ -456,7 +348,7 @@ render_data_pool_entry :: fn(lit: LoweredArrayLit, element_name: string) -> Data
 
 // Recursive bakeability gate. Mirrors `emit/bytecode::baked_value` exactly :
 // a node accepted here must be convertible there. Anything not a constant
-// literal / struct / tuple / array falls through to fn-wrap.
+// literal / struct / tuple / array falls through to the accessor.
 is_bakeable_array :: fn(lit: LoweredArrayLit) -> bool {
     for el in lit.elements {
         if !is_bakeable_value(el) { return false }
@@ -487,8 +379,9 @@ is_bakeable_struct :: fn(s: LoweredStructLit) -> bool {
     return true
 }
 
-// The types the data pool holds one object of: a struct and a tuple.
-is_struct_or_tuple :: fn(t: Type) = t is StructType || t is TupleType
+// The types the data pool holds one object of: a struct and a tuple, a distinct
+// one included.
+is_struct_or_tuple :: fn(t: Type) = struct_backing(t) != null || tuple_backing(t) != null
 
 // Collect every element's string value, or null when any element isn't a plain
 // string literal (interpolation lowers to a builder, never reaching here).
@@ -520,7 +413,8 @@ render_data_items :: fn(lit: LoweredArrayLit, element_name: string) -> i64[] | n
 // and the emitter panics on the dangling `__const_*` callee.) The lowered DCE
 // seeds every accessor as a root ;
 // `midir/build.vader::build_ident` emits each const reference as a 0-arg `call`
-// to this symbol, looked up through `project.const_fn_wrap[const symbol id]`.
+// to this symbol, looked up through `project.const_fn_wrap[const symbol id]`
+// (`const_fresh_wrap` for a read that needs its own copy).
 const_accessor_symbol :: fn(orig_sym: Symbol, synth_id: i32) -> Symbol = Symbol {
     .id         = synth_id,
     .kind       = .Fn,

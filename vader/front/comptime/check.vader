@@ -137,8 +137,7 @@ evaluate_declared :: fn(decl: AST.ConstDecl, symbol: Symbol | null, context: Com
 
 // Fold every constant of the module written without `@comptime` whose value the
 // tree-walk computes, so the lowerer inlines it at its reads. One it cannot
-// compute is left to the run time, silently: such a constant promises nothing.
-// So is a value holding a struct, which the lowering builds from its source. A
+// compute is left to the run time, silently: such a constant promises nothing. A
 // value that overflows or divides by zero is an error instead: every read of the
 // constant would stop the program. It is reported by the first constant whose
 // evaluation meets it, a later one reading the same constant gives up silently.
@@ -169,9 +168,6 @@ fold_plain_constants :: fn(
             }
             continue
         }
-        if holds_struct(value) {
-            continue
-        }
         program.comptime_decls[symbol.id] = value
         program.routes[symbol.id] = .Folded
     }
@@ -181,9 +177,6 @@ fold_plain_constants :: fn(
 // any constant of the compiler or of `lib/`, so only a computation nobody asked
 // the build for crosses it.
 COSTLY_CONSTANT_STEPS: i64: 100_000
-
-holds_struct :: fn(value: ComptimeValue) -> bool =
-    value is StructValue || value is ArrayValue && value.elements.any_match(holds_struct)
 
 // Build a `VmRequiredDecl` when a deferred `@comptime` decl's RHS is a stageable
 // nullary call `f()` ; returns null for any other shape (the caller keeps the

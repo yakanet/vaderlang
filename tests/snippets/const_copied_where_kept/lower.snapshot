@@ -14,10 +14,10 @@
       [2, 3, 5] :i32[]
   }
   __const_snippet$STARTS :: fn() -> Counter[] {
-      [@fresh(snippet.START), @fresh(snippet.START)] :Counter[]
+      [Counter { .n = 1 }, Counter { .n = 1 }] :Counter[]
   }
   __const_snippet$ALIAS :: fn() -> Counter {
-      @fresh(snippet.START)
+      Counter { .n = 1 }
   }
   snippet.start :: fn() -> Counter {  // snippet$start
       @fresh(snippet.START)
