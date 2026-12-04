@@ -27,9 +27,9 @@ reduce_data_pool :: fn(entries: BcDataEntry[], types: BcType[], type_ids: i32[])
     return out
 }
 
-// Materialise one recursive baked value into a VM `Value`. Struct identity is
-// resolved from `symbol_id` against the module type table ; a nested array
-// carries its own type_id, which a trait value or a union dispatches on.
+// Materialise one recursive baked value into a VM `Value`. A struct and a nested
+// array carry the row of their own type, which `is` tests, a trait value and a
+// union dispatch on.
 bc_value_to_vm :: fn(v: BcDataValue, types: BcType[]) -> Value {
     if v is BcValStr { return StringVal(v.value) }
     if v is BcValPrim {
@@ -43,7 +43,7 @@ bc_value_to_vm :: fn(v: BcDataValue, types: BcType[]) -> Value {
     if v is BcValStruct {
         fields: Value[]: []
         for f in v.fields { fields.push(bc_value_to_vm(f, types)) }
-        return StructVal { .type_id = type_id_for_symbol(types, v.symbol_id), .fields = fields }
+        return StructVal { .type_id = v.type_id, .fields = fields }
     }
     if v is BcValArray {
         elems: Value[]: []
@@ -51,15 +51,6 @@ bc_value_to_vm :: fn(v: BcDataValue, types: BcType[]) -> Value {
         return ArrayVal { .type_id = v.type_id, .elements = elems }
     }
     return I32Val(0)
-}
-
-// Type-table index of the `BcStruct` declared by `symbol_id`, or 0 when absent.
-// The `type_id` IS load-bearing: `type_check` compares it, so a baked struct with
-// the wrong one fails every `is` test. A `.virt`-parsed table resolves because each
-// struct's `symbol_id` is its own index (`parse_type_decl_bc`).
-type_id_for_symbol :: fn(types: BcType[], symbol_id: i32) -> i32 {
-    index :: struct_symbol_type_index(types, symbol_id)
-    return if index < 0 { 0 } else { index }
 }
 
 // Reinterpret an element's raw `u64` bit pattern per its `ArrayKind`, as the

@@ -1,0 +1,67 @@
+// tools/cli_tests/constants/constants: the code a program holds for a module
+// constant does not grow with the constant.
+//
+// Each test compiles one program for a constant of 40 elements and of 400, and
+// compares the instructions of their bytecode, which both backends take their
+// code from. The data pool sits on `data` lines, outside every `fn ... end`
+// block: a constant held as data leaves the count alone, a constant rebuilt by
+// code makes it grow with its size.
+
+module "tools/cli_tests/constants"
+
+import "std/string"
+import "tools/cli_tests/cli"
+
+// The instructions of the functions the bytecode of `source` holds: the lines
+// between a `fn` header and its `end`.
+instructions_of :: fn(name: string, source: string) -> i64 {
+    file :: scratch_source("constants_${name}", source)
+    dumped :: vader_in(toolchain_home(), ["dump", "--stage=bytecode", file])
+    assert(dumped.exit == 0 && "error[" !in dumped.stdout, dumped.stdout + dumped.stderr)
+    count: i64 = 0
+    inside := false
+    for line in dumped.stdout.lines() {
+        if line.starts_with("fn ") {
+            inside = true
+        } else if line == "end" {
+            inside = false
+        } else if inside {
+            count += 1
+        }
+    }
+    return count
+}
+
+// Fails unless the program `shape` writes holds as many instructions for a
+// constant of 400 elements as for one of 40.
+assert_code_ignores_size :: fn(name: string, shape: fn(i64) -> string) -> void {
+    assert_eq(instructions_of("${name}_400", shape(400)), instructions_of("${name}_40", shape(40)))
+}
+
+// `program` with `SIZE` replaced by `size`.
+sized :: fn(program: string, size: i64) -> string = program.replace_all("SIZE", "${size}")
+
+// A table of booleans, read twice.
+POOLED_TABLE :: r"""
+    module "main"
+
+    import "std/console"
+    import "std/iter"
+
+    CELLS :: @comptime (0..<SIZE).map(r -> (0..<8).map(c -> (r + c) % 3 == 0).collect()).collect()
+
+    main :: fn() -> i32 {
+        println("${CELLS.len()}")
+        println("${CELLS[0].len()}")
+        return 0
+    }
+    """
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_a_constant_in_the_data_pool_costs_no_code_per_element :: fn() -> void {
+    assert_code_ignores_size("pooled", (size) -> sized(POOLED_TABLE, size))
+}

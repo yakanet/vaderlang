@@ -361,9 +361,8 @@ render_data_pool_entry :: fn(lit: LoweredArrayLit, element_name: string) -> Data
         return PrimDataPoolEntry { .element_type_name = element_name, .items = rendered }
     }
     // Aggregate (struct / nested-array elements) : bakeable only when every leaf
-    // is a constant literal and every struct is a named, non-generic struct (its
-    // symbol-id keys the baked value ; the bytecode emitter recurses over the same
-    // literal).
+    // is a constant literal and every struct is a named, non-generic struct (the
+    // bytecode emitter recurses over the same literal).
     if is_bakeable_array(lit) {
         return AggregateDataPoolEntry { .literal = lit }
     }
@@ -391,10 +390,7 @@ is_bakeable_value :: fn(el: LoweredExpr) -> bool {
     return false
 }
 
-// A named, non-generic struct literal whose fields are all bakeable. Tuples
-// (`TupleType`) and generic instances are rejected: the baked struct is resolved
-// at the backend by `symbol_id` alone, which a tuple lacks and a generic shares
-// across monomorphized instances.
+// A named, non-generic struct literal whose fields are all bakeable.
 is_bakeable_struct :: fn(s: LoweredStructLit) -> bool {
     st :: s.type
     if st is StructType {

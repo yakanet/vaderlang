@@ -18,7 +18,7 @@ string 2 "reserve inventory"
 string 3 "refund "
 string 4 "release hold"
 string 5 "\n"
-data 0 agg 1 struct 4 0
+data 0 structs 4 0 1
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=9 param_types=5 param_c_out= param_by_address= (string) -> ref
 import 1 panic std_core$Runtime$panic service=panic result_type=1 param_types=5 param_c_out= param_by_address= (string) -> void
 import 2 extern :write system_posix$sys_write headers=<unistd.h> result_type=7 param_types=2,9,7 param_c_out= param_by_address= (i32,ref,i64) -> i64

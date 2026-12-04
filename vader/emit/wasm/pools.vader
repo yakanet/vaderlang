@@ -134,7 +134,7 @@ baked_struct :: fn(
     function: string,
 ) -> WasmExpression | WasmUnsupported {
     types :: ctx.module.types
-    index :: Bc.struct_symbol_type_index(types, value.symbol_id)
+    index :: value.type_id
     declared :: Bc.struct_at(types, index) else {
         return WasmUnsupported { .reason = "`${function}`: a pooled struct out of the table" }
     }
@@ -245,15 +245,8 @@ test_a_pool_of_strings_stores_their_atoms :: fn() -> void {
 
 @test
 test_a_pool_of_structs_builds_each_struct :: fn() -> void {
-    point :: Bc.BcValStruct {
-        .symbol_id = 5,
-        .fields = [Bc.BcValPrim { .kind = .I32, .bits = 3 }],
-    }
+    point :: Bc.BcValStruct { .type_id = 3, .fields = [Bc.BcValPrim { .kind = .I32, .bits = 3 }] }
     program :: program_over_pool(Bc.BcAggregateData { .elements = [point, point] }, 4)
-    program.types[3] = Bc.BcStruct {
-        ...Bc.struct_at(program.types, 3) else panic("A"),
-        .symbol_id = 5,
-    }
     wasm :: wasm_module_of(program, "") else panic(wasm.reason)
     a :: gc_types_of(program).of_struct[3] else -1
     built :: storage_body(wasm).filter_is<StructNew>().filter((s) -> s.type_index == a).count()

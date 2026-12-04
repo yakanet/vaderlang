@@ -63,7 +63,7 @@ dump_bytecode_impl :: fn(module: BytecodeModule, entry_mangled: string, annotate
     sb.append("module ${module.name}\n")
     write_types(sb, module.types)
     write_strings(sb, module.strings)
-    write_data_pool(sb, module.data_pool, module.strings, module.types)
+    write_data_pool(sb, module.data_pool, module.strings)
     write_globals(sb, module.globals)
     write_imports(sb, module.imports)
     write_impl_table(sb, module.impl_table)
@@ -97,7 +97,7 @@ write_types :: fn(sb: StringBuilder, types: BcType[]) -> void {
 // Round-trips through `front/virt/virt_reader_bc::parse_data_decl_bc` so the VM reconstructs
 // the pool ; without this the `.virt` carries `data.const N` ops with no backing
 // entry (pool_index out of range).
-write_data_pool :: fn(sb: StringBuilder, data_pool: BcDataEntry[], strings: string[], types: BcType[]) -> void {
+write_data_pool :: fn(sb: StringBuilder, data_pool: BcDataEntry[], strings: string[]) -> void {
     // Only aggregate entries reference the pool via `strref` ; skip the index
     // build for pools without one (`string[]` / primitive tables) so a dump
     // over a large `module.strings` stays free.
@@ -122,44 +122,41 @@ write_data_pool :: fn(sb: StringBuilder, data_pool: BcDataEntry[], strings: stri
             //   data N agg <count> <value>...
             // where <value> is `<kind> <hex>` (primitive) | `str "..."` | `strref <i>` |
             //   `struct <typeidx> <nfields> <value>...` | `array <typeidx> <n> <value>...`.
-            // A struct is named by its TYPE INDEX, not its symbol id: the `type` lines
-            // carry no symbol id, so an id would name nothing once read back.
             out :: StringBuilder {}
             hs :: homogeneous_struct(e)
-            if hs.symbol_id >= 0 {
-                at :: struct_symbol_type_index(types, hs.symbol_id)
-                out.append("data ${i} structs ${at} ${hs.nfields} ${e.elements.len()}")
+            if hs.type_id >= 0 {
+                out.append("data ${i} structs ${hs.type_id} ${hs.nfields} ${e.elements.len()}")
                 for v in e.elements {
-                    if v is BcValStruct { for f in v.fields { write_data_value(out, f, str_index, types) } }
+                    if v is BcValStruct { for f in v.fields { write_data_value(out, f, str_index) } }
                 }
             } else {
                 out.append("data ${i} agg ${e.elements.len()}")
-                for v in e.elements { write_data_value(out, v, str_index, types) }
+                for v in e.elements { write_data_value(out, v, str_index) }
             }
             sb.append("${out}\n")
         }
     }
 }
 
-// Result of the homogeneity probe : `symbol_id >= 0` (with its `nfields`) when
-// every element is a `BcValStruct` sharing that `symbol_id` (so the array is
-// homogeneous and the header can hoist both once) else `symbol_id = -1`.
+// Result of the homogeneity probe : `type_id >= 0` (with its `nfields`) when
+// every element is a `BcValStruct` of that type (so the array is homogeneous and
+// the header can hoist both once) else `type_id = -1`.
 HomogeneousAgg :: struct {
-    symbol_id: i32
-    nfields:   i32
+    type_id: i32
+    nfields: i32
 }
 
-HETEROGENEOUS :: HomogeneousAgg { .symbol_id = -1, .nfields = 0 }
+HETEROGENEOUS :: HomogeneousAgg { .type_id = -1, .nfields = 0 }
 
-// Same symbol_id => same struct decl => same field count, so one probe yields both.
+// Same type => same field count, so one probe yields both.
 homogeneous_struct :: fn(ad: BcAggregateData) -> HomogeneousAgg {
     if ad.elements.len() == 0 { return HETEROGENEOUS }
     first :: ad.elements[0]
     if first is BcValStruct {
         for e in ad.elements {
-            if e is BcValStruct { if e.symbol_id != first.symbol_id { return HETEROGENEOUS } } else { return HETEROGENEOUS }
+            if e is BcValStruct { if e.type_id != first.type_id { return HETEROGENEOUS } } else { return HETEROGENEOUS }
         }
-        return HomogeneousAgg { .symbol_id = first.symbol_id, .nfields = i32(first.fields.len()) }
+        return HomogeneousAgg { .type_id = first.type_id, .nfields = i32(first.fields.len()) }
     }
     return HETEROGENEOUS
 }
@@ -181,7 +178,7 @@ build_string_index :: fn(strings: string[]) -> Map<string, i32> {
 
 // Serialise one recursive baked value into the count-prefixed `.virt` form.
 write_data_value :: fn(
-    out: StringBuilder, v: BcDataValue, str_index: Map<string, i32>, types: BcType[],
+    out: StringBuilder, v: BcDataValue, str_index: Map<string, i32>,
 ) -> void {
     if v is BcValPrim {
         // No `prim` tag : a primitive leaf is `<kind> <hex>`. The kind name
@@ -199,11 +196,11 @@ write_data_value :: fn(
             out.append(" str ${quote_string(v.value)}")
         }
     } else if v is BcValStruct {
-        out.append(" struct ${struct_symbol_type_index(types, v.symbol_id)} ${v.fields.len()}")
-        for f in v.fields { write_data_value(out, f, str_index, types) }
+        out.append(" struct ${v.type_id} ${v.fields.len()}")
+        for f in v.fields { write_data_value(out, f, str_index) }
     } else if v is BcValArray {
         out.append(" array ${v.type_id} ${v.elements.len()}")
-        for e in v.elements { write_data_value(out, e, str_index, types) }
+        for e in v.elements { write_data_value(out, e, str_index) }
     }
 }
 

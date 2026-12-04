@@ -59,11 +59,11 @@ string 8 ", in `"
 string 9 "`"
 string 10 "\n"
 string 11 ""
-data 0 agg 1 struct 22 0
+data 0 structs 22 0 1
 data 1 structs 3 0 1
-data 2 agg 1 struct 24 0
-data 3 agg 1 struct 27 0
-data 4 agg 1 struct 40 0
+data 2 structs 24 0 1
+data 3 structs 27 0 1
+data 4 structs 40 0 1
 global 0 6 std/task started.state
 global 1 16 std/task started.instance
 global 2 38 std/task started.gate

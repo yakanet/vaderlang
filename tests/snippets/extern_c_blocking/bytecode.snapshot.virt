@@ -71,9 +71,9 @@ string 16 ""
 string 17 "remove_first: the queue is empty"
 string 18 "<string.h>"
 data 0 structs 5 0 1
-data 1 agg 1 struct 31 0
+data 1 structs 31 0 1
 data 2 structs 20 0 1
-data 3 agg 1 struct 42 0
+data 3 structs 42 0 1
 global 0 2 std/task started.state
 global 1 21 std/task started.instance
 global 2 40 std/task started.gate

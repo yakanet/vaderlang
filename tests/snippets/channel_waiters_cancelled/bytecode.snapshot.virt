@@ -84,12 +84,12 @@ string 12 ""
 string 13 "remove_first: the queue is empty"
 data 0 structs 21 0 1
 data 1 structs 7 0 1
-data 2 agg 1 struct 37 0
-data 3 agg 1 struct 40 0
+data 2 structs 37 0 1
+data 3 structs 40 0 1
 data 4 structs 20 0 1
-data 5 agg 1 struct 42 0
-data 6 agg 1 struct 43 0
-data 7 agg 1 struct 53 0
+data 5 structs 42 0 1
+data 6 structs 43 0 1
+data 7 structs 53 0 1
 global 0 4 std/task started.state
 global 1 23 std/task started.instance
 global 2 51 std/task started.gate

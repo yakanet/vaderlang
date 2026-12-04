@@ -333,7 +333,7 @@ export prune_unused_types :: fn(ctx: EmitterCtx, data_pool: BcDataEntry[]) -> Bc
     for [_, pins] in ctx.pinned_types_by_fn {
         for p in pins { roots.push(p) }
     }
-    roots.push_all(data_pool_type_roots(ctx, data_pool))
+    roots.push_all(data_pool_type_roots(data_pool))
     for r in roots { visit_type(r, ctx, reachable) }
 
     if reachable.len() == ctx.types.len() { return data_pool }

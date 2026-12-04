@@ -342,11 +342,13 @@ export BcValStr :: struct {
     value: string
 }
 
-/// A struct (or tuple) value. `symbol_id` keys the struct decl ; the backend
-/// finds the `BcStruct` in `module.types` with this `symbol_id`. `fields` are in
-/// declared order, parallel to the struct's field list.
+/// A struct (or tuple) value. `fields` are in declared order, parallel to the
+/// struct's field list.
 export BcValStruct :: struct {
-    symbol_id: i32
+    /// The `BcStruct` row of the value's own type in `module.types`: an instance
+    /// of a generic struct, or a tuple, has a row of its own, where a symbol id
+    /// would name every instance at once.
+    type_id: i32
     fields: BcDataValue[]
 }
 
@@ -425,19 +427,6 @@ export array_type_index :: fn(types: BcType[], element: i32) -> i32 | null {
         }
     }
     return null
-}
-
-/// Index of the `BcStruct` declared by `symbol_id` in `types`, or `-1` when absent.
-/// The first match : the instances of a generic struct share one symbol id, and a
-/// baked value must name the same slot in every backend.
-export struct_symbol_type_index :: fn(types: BcType[], symbol_id: i32) -> i32 {
-    for i in 0..<types.len() {
-        t :: types[i]
-        if t is BcStruct {
-            if t.symbol_id == symbol_id { return i32(i) }
-        }
-    }
-    return -1
 }
 
 /// Index of the `string[]` `BcArray` in `types`: the type an array of strings the

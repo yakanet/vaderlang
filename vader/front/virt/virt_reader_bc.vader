@@ -406,8 +406,8 @@ parse_type_decl_bc :: fn(cleaned: string, types: BcType[]) -> void | DirectiveEr
 
     if rest.starts_with("struct ") {
         parsed :: parse_struct_type_bc(rest) else is DirectiveError { return parsed }
-        // Its index is its identity here: the data section names a baked struct
-        // by type index, and `type_id_for_symbol` resolves it against this field.
+        // A `type` line carries no symbol id: its index stands in for one, so that
+        // two structs never share it.
         types.push(BcStruct {
             .name      = parsed.name,
             .fields    = parsed.fields,
@@ -951,15 +951,15 @@ parse_agg_decl :: fn(payload: string, strings: string[]) -> BcAggregateData {
     return BcAggregateData { .elements = elements }
 }
 
-// Parse the compact homogeneous-struct form `<symid> <nfields> <count> <field>...`
-// (the dumper's `structs` header). Every element is a `BcValStruct` with the
-// hoisted `symid` ; its `nfields` field values are read flat from the stream.
+// Parse the compact homogeneous-struct form `<typeidx> <nfields> <count> <field>...`
+// (the dumper's `structs` header). Every element is a `BcValStruct` of the
+// hoisted type ; its `nfields` field values are read flat from the stream.
 parse_structs_decl :: fn(payload: string, strings: string[]) -> BcAggregateData {
     tokens :: tokenize_agg(payload)
     if tokens.len() < 3 {
         return BcAggregateData { .elements = [] }
     }
-    symbol_id :: token_to_int(tokens[0])
+    type_id :: token_to_int(tokens[0])
     nfields :: token_to_int(tokens[1])
     count :: token_to_int(tokens[2])
     pos: i32[]: [3]
@@ -967,7 +967,7 @@ parse_structs_decl :: fn(payload: string, strings: string[]) -> BcAggregateData 
     for _ in 0..<count {
         fields: BcDataValue[]: []
         for _ in 0..<nfields { fields.push(parse_data_value(tokens, pos, strings)) }
-        elements.push(BcValStruct { .symbol_id = symbol_id, .fields = fields })
+        elements.push(BcValStruct { .type_id = type_id, .fields = fields })
     }
     return BcAggregateData { .elements = elements }
 }
@@ -983,11 +983,11 @@ parse_data_value :: fn(tokens: string[], pos: i32[], strings: string[]) -> BcDat
         return BcValStr { .value = value }
     }
     if tag == "struct" {
-        symbol_id :: token_to_int(take_token(tokens, pos))
+        type_id :: token_to_int(take_token(tokens, pos))
         nfields :: token_to_int(take_token(tokens, pos))
         fields: BcDataValue[]: []
         for _ in 0..<nfields { fields.push(parse_data_value(tokens, pos, strings)) }
-        return BcValStruct { .symbol_id = symbol_id, .fields = fields }
+        return BcValStruct { .type_id = type_id, .fields = fields }
     }
     if tag == "array" {
         type_id :: token_to_int(take_token(tokens, pos))

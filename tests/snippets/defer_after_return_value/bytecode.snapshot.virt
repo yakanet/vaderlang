@@ -30,10 +30,10 @@ string 6 "defer void"
 string 7 "defer outer"
 string 8 "defer inner"
 string 9 "\n"
-data 0 agg 1 struct 5 0
-data 1 agg 1 struct 7 0
-data 2 agg 1 struct 8 0
-data 3 agg 1 struct 9 0
+data 0 structs 5 0 1
+data 1 structs 7 0 1
+data 2 structs 8 0 1
+data 3 structs 9 0 1
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=14 param_types=2 param_c_out= param_by_address= (string) -> ref
 import 1 extern :write system_posix$sys_write headers=<unistd.h> result_type=12 param_types=3,14,12 param_c_out= param_by_address= (i32,ref,i64) -> i64
 import 2 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=3 () -> i32

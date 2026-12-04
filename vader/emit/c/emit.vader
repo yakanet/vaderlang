@@ -856,7 +856,7 @@ emit_data_value :: fn(
     if v is BcValPrim { return data_slot(v.kind, v.bits) }
     if v is BcValStr { return unsigned(i64(atom_for(atom_of, v.value))) }
     if v is BcValStruct {
-        type_id :: type_id_for_struct_symbol(ctx.module.types, v.symbol_id)
+        type_id :: v.type_id
         type :: "struct ${ctx.struct_c_names[type_id]}"
         members: CExpression[]: [object_header(unsigned(i64(type_id)))]
         bcs :: ctx.module.types[type_id]
@@ -967,15 +967,7 @@ box_slot :: fn(
     if v is BcValPrim {
         return boxed_scalar(prim_tag(types, v), v.kind, v.bits)
     }
-    return boxed_object(baked_object_tag(types, v), emit_data_value(ctx, items, v, name, atom_of))
-}
-
-// Type-table index a baked struct or nested array carries as its header tag.
-baked_object_tag :: fn(types: BcType[], v: BcValStruct | BcValArray) -> i32 {
-    if v is BcValArray {
-        return v.type_id
-    }
-    return type_id_for_struct_symbol(types, v.symbol_id)
+    return boxed_object(v.type_id, emit_data_value(ctx, items, v, name, atom_of))
 }
 
 // The tag a boxed baked number carries: an enum's own (`BcValPrim.tag`), else
@@ -1030,18 +1022,6 @@ element_storage_kind :: fn(elements: BcDataValue[]) -> ArrayKind {
     p :: elements[0]
     if p is BcValPrim { return p.kind }
     return .Boxed
-}
-
-// Type-table index of the `BcStruct` declared by `symbol_id`. Load-bearing here
-// (it picks the static's C struct type + header tag), and a baked struct is
-// always declared in the same module, so a miss is an upstream bug, not a
-// degraded-to-primitive-0 silent corruption.
-type_id_for_struct_symbol :: fn(types: BcType[], symbol_id: i32) -> i32 {
-    index :: struct_symbol_type_index(types, symbol_id)
-    if index < 0 {
-        panic("c_emit: baked struct symbol_id ${symbol_id} not in the module type table")
-    }
-    return index
 }
 
 // One primitive-element `.rodata` buffer + array header. Concrete-typed slots so

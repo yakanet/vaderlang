@@ -10,7 +10,6 @@
 module "vader/emit/bytecode"
 
 import "std/abort"
-import "std/collections"
 import "std/iter"
 import "vader/core/bytecode"
 import "vader/core/types"
@@ -72,12 +71,13 @@ baked_value :: fn(ctx: EmitterCtx, el: LoweredExpr, boxed: bool) -> BcDataValue 
         return BcValStr { .value = el.value }
     }
     if el is LoweredStructLit {
-        row :: ctx.types[intern_type(el.type, ctx)]
+        type_id :: intern_type(el.type, ctx)
+        row :: ctx.types[type_id]
         fields: BcDataValue[]: []
         for f in el.fields {
             fields.push(baked_value(ctx, f.value, boxes_field(ctx, row, f.name)))
         }
-        return BcValStruct { .symbol_id = struct_symbol_id(el.type), .fields = fields }
+        return BcValStruct { .type_id = type_id, .fields = fields }
     }
     if el is LoweredArrayLit {
         elements: BcDataValue[]: []
@@ -114,54 +114,36 @@ boxes_field :: fn(ctx: EmitterCtx, row: BcType, name: string) -> bool {
     return false
 }
 
-// `symbol_id` of a named struct type (the producer rejects non-`StructType`s).
-struct_symbol_id :: fn(t: Type) -> i32 {
-    if t is StructType {
-        return t.symbol.id
-    }
-    return -1
-}
-
-/// Every type a baked value names, for the type prune to keep: a struct by the
-/// symbol id it is keyed on, a nested array by its own index.
+/// Every type a baked value names, for the type prune to keep: the row of each
+/// struct and nested array, and the tag of each boxed enum.
 ///
 /// The `data.const` that reads an entry roots only the entry's own array type,
 /// and that may be no more than a `ref` (`SHAPES: Shape[]` types under a trait).
 ///
-/// @param ctx        the emit context, whose type table resolves the symbol ids.
 /// @param data_pool  the entries some `data.const` still reads.
-data_pool_type_roots :: fn(ctx: EmitterCtx, data_pool: BcDataEntry[]) -> i32[] {
+data_pool_type_roots :: fn(data_pool: BcDataEntry[]) -> i32[] {
     roots: i32[]: []
-    symbol_ids :: Set<i32> {}
     for entry in data_pool.filter_is<BcAggregateData>() {
         for v in entry.elements {
-            collect_baked_types(v, roots, symbol_ids)
-        }
-    }
-    for symbol_id in symbol_ids {
-        index :: struct_symbol_type_index(ctx.types, symbol_id)
-        if index >= 0 {
-            roots.push(index)
+            collect_baked_types(v, roots)
         }
     }
     return roots
 }
 
-// The nested array indices go straight into `arrays` ; the struct symbol ids are
-// gathered first, each one costing a scan of the type table to resolve.
-collect_baked_types :: fn(v: BcDataValue, arrays: i32[], symbol_ids: Set<i32>) -> void {
+collect_baked_types :: fn(v: BcDataValue, roots: i32[]) -> void {
     if v is BcValStruct {
-        symbol_ids.add(v.symbol_id)
+        roots.push(v.type_id)
         for f in v.fields {
-            collect_baked_types(f, arrays, symbol_ids)
+            collect_baked_types(f, roots)
         }
     } else if v is BcValArray {
-        arrays.push(v.type_id)
+        roots.push(v.type_id)
         for e in v.elements {
-            collect_baked_types(e, arrays, symbol_ids)
+            collect_baked_types(e, roots)
         }
     } else if v is BcValPrim && v.tag >= 0 {
-        arrays.push(v.tag)
+        roots.push(v.tag)
     }
 }
 
@@ -183,10 +165,13 @@ remap_data_entry :: fn(entry: BcDataEntry, remap: i32[]) -> BcDataEntry {
 remap_data_values :: fn(values: BcDataValue[], remap: i32[]) -> BcDataValue[] =
     values.map((v) -> remap_data_value(v, remap)).collect()
 
-// Names both fields of `BcValArray` rather than spreading it: each one is
-// renumbered, so a field added later has to be decided here.
+// Names both fields of `BcValStruct` and `BcValArray` rather than spreading them:
+// each one is renumbered, so a field added later has to be decided here.
 remap_data_value :: fn(v: BcDataValue, remap: i32[]) -> BcDataValue = match v {
-    is BcValStruct          -> BcValStruct { ...v, .fields = remap_data_values(v.fields, remap) }
+    is BcValStruct          -> BcValStruct {
+        .type_id = remap_idx(remap, v.type_id),
+        .fields = remap_data_values(v.fields, remap),
+    }
     is BcValArray           -> BcValArray {
         .type_id = remap_idx(remap, v.type_id),
         .elements = remap_data_values(v.elements, remap),

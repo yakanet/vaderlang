@@ -50,9 +50,9 @@ string 9 ", in `"
 string 10 "`"
 string 11 "\n"
 string 12 ""
-data 0 agg 1 struct 22 0
+data 0 structs 22 0 1
 data 1 structs 14 0 1
-data 2 agg 1 struct 31 0
+data 2 structs 31 0 1
 global 0 4 std/task started.state
 global 1 15 std/task started.instance
 global 2 29 std/task started.gate

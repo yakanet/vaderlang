@@ -30,7 +30,7 @@ string 6 "c runs on a thread of its own: "
 string 7 "true"
 string 8 "false"
 string 9 "\n"
-data 0 agg 1 struct 17 0
+data 0 structs 17 0 1
 global 0 6 snippet joiner.state
 global 1 2 snippet joiner.instance
 global 2 15 snippet joiner.gate

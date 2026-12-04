@@ -534,7 +534,7 @@ add_rows_boxed_outside_code :: fn(
     data_pool: BcDataEntry[],
     boxed: Set<i32>,
 ) -> void {
-    for index in data_pool_type_roots(ctx, data_pool) {
+    for index in data_pool_type_roots(data_pool) {
         boxed.add(index)
     }
     for imp in ctx.imports {
