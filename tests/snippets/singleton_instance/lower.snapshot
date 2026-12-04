@@ -2,7 +2,7 @@
 
 ## snippet
   storage
-    const DEFAULT: Counter  data pool #0, element 0, built again by __const_snippet$DEFAULT for a use that reads it fresh
+    const DEFAULT: Counter  data pool #0, element 0, copied by __copy__snippet_Counter for a use that reads it fresh
     global #0 i32  counter.state
     global #1 Counter  counter.instance
     global #2 i32  log.state
@@ -15,9 +15,7 @@
     global #9 bool  probed.instance
     global #10 i32  announce.state
   snippet.Counter :: struct { n: i32 }  // snippet$Counter
-  __const_snippet$DEFAULT :: fn() -> Counter {
-      Counter { .n = 10 }
-  }
+  __copy__snippet_Counter :: fn(value: Counter) -> Counter
   snippet.counter :: fn() -> Counter {  // snippet$counter
       if @global(0) == 2 {
           return @global(1)

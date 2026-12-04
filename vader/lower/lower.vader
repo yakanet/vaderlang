@@ -329,9 +329,9 @@ export finish_lowering :: fn(lowering: Lowering, diags: Diagnostic[]) -> Lowered
     // dispatch (the `.map(f).filter(p)` iterator-fusion regression). The direct
     // calls it produces are what `push_cache_tag` needs to see a pure callback.
     devirtualize_fn_refs(project)
-    // Route non-scalar const decls to their read sites : bulky array consts
-    // become synthetic `__const_<name>` accessor fns (resolved by a `call` in
-    // `build_ident`), every other const is recorded for inline rebuild. Runs
+    // Route const decls to their read sites : the data pool, a synthetic
+    // `__const_<name>` accessor fn (resolved by a `call` in `build_ident`), or
+    // an inline rebuild (`inline_consts`). Runs
     // last so it sees every materialised decl. It mints its accessor ids from
     // the SAME live `next_synthetic_id` counter (via `project_ctx`) so they
     // never collide with a lowering-synthetic fn-decl id (lambda / defer /

@@ -83,8 +83,15 @@ variant_value :: fn(enum_type: EnumType, variant: string, span: Span) -> EvalRes
 }
 
 // `Os.Darwin` names a variant through its type ; `s.name` reads a field of a
-// struct value.
+// struct value ; `Lsp.LSP_FLAGS` reads a constant through a namespace alias.
 evaluate_field :: fn(expr: AST.FieldExpr, context: ComptimeContext) -> EvalResult {
+    member :: namespace_member(expr, context)
+    if member != null {
+        constant :: evaluate_project_const(member, context, expr.span)
+        if constant != null {
+            return constant
+        }
+    }
     target :: evaluate_expr(expr.target, context)
     value :: target.value else return target
     if value is TypeValue {
@@ -98,6 +105,19 @@ evaluate_field :: fn(expr: AST.FieldExpr, context: ComptimeContext) -> EvalResul
         return ok(field)
     }
     return vm_required(expr.span, "field of a value that is not a struct")
+}
+
+// The declaration `expr` names through a namespace alias (`Alias.NAME`) ; null
+// when its target is no alias.
+namespace_member :: fn(expr: AST.FieldExpr, context: ComptimeContext) -> Symbol | null {
+    alias :: expr.target
+    if alias !is AST.IdentExpr {
+        return null
+    }
+    resolved :: context.typed.resolved
+    symbol :: resolved.idents[alias.span.hash()] else return null
+    members :: resolved.namespace_member_symbols[symbol.id] else return null
+    return members[expr.field]
 }
 
 // The first arm whose pattern holds gives the value. A guard, a header name, or

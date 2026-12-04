@@ -328,7 +328,7 @@ ref_expr :: fn(
         // gets pruned and the bytecode emit hits the defensive `Return` stub when it
         // tries to resolve the fn-index.
         //
-        // Consts need no arm here: a fn-wrapped const's accessor carries a FRESH
+        // Consts need no arm here: a const's accessor carries a FRESH
         // synthetic id and the mangle `__const_<mangled>`
         // (`inline_consts::const_accessor_symbol`), so nothing reachable from a
         // const ident would match it. The DCE seeds those accessors as roots

@@ -2,15 +2,10 @@
 
 ## snippet
   storage
-    const LEFT: Item[]  data pool #0, built again by __const_snippet$LEFT for a use that reads it fresh
-    const RIGHT: Item[]  data pool #1, built again by __const_snippet$RIGHT for a use that reads it fresh
+    const LEFT: Item[]  data pool #0, copied by __copy__snippet_Item__ for a use that reads it fresh
+    const RIGHT: Item[]  data pool #1, copied by __copy__snippet_Item__ for a use that reads it fresh
   snippet.Item :: struct { name: string, inner: string[] }  // snippet$Item
-  __const_snippet$LEFT :: fn() -> Item[] {
-      [Item { .name = "a", .inner = ["x"] :string[] }] :Item[]
-  }
-  __const_snippet$RIGHT :: fn() -> Item[] {
-      [Item { .name = "b", .inner = [] :string[] }] :Item[]
-  }
+  __copy__snippet_Item__ :: fn(value: Item[]) -> Item[]
   snippet.main :: fn() -> i32 {  // snippet$main
       a: i32[] = [1, 2] :i32[]
       b: i32[] = [3] :i32[]

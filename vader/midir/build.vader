@@ -28,16 +28,16 @@ import "std/abort"
 ProjectCtx :: struct {
     strings:      string[]
     string_index: Map<string, i32>
-    /// Const symbol id -> accessor fn (fn-wrap bucket), forwarded from the
+    /// Const symbol id -> accessor fn (`accessor` bucket), forwarded from the
     /// `LoweredProject` so `build_ident` can lower a const reference to a
     /// `call` on its synthetic `__const_<name>` fn.
     const_fn_wrap: Map<i32, ConstFnWrap>
     /// Const symbol id -> lowered value (inline bucket): `build_ident`
     /// re-builds it at each read site.
     const_inline:  Map<i32, LoweredExpr>
-    /// Const symbol id -> the accessor that builds a const of the data pool again
-    /// (`LoweredProject.const_fresh_wrap`).
-    const_fresh_wrap: Map<i32, ConstFnWrap>
+    /// Const symbol id -> the function that copies a const of the data pool
+    /// (`LoweredProject.const_fresh_copy`).
+    const_fresh_copy: Map<i32, ConstFnWrap>
     /// `@extern` fn symbol id -> the indices of its CALLBACK parameters.
     ///
     /// Read off the DECLARATION, not off the callee expression's recorded type:
@@ -97,7 +97,7 @@ new_project_ctx :: fn(lp: LoweredProject, diags: Diagnostic[]) -> ProjectCtx {
         .string_index = Map<string, i32> {},
         .const_fn_wrap = lp.const_fn_wrap,
         .const_inline  = lp.const_inline,
-        .const_fresh_wrap = lp.const_fresh_wrap,
+        .const_fresh_copy = lp.const_fresh_copy,
         .extern_callbacks = externs,
         .diags            = diags,
         .globals          = lp.globals,
@@ -795,10 +795,11 @@ build_ident :: fn(fn_ctx: FnCtx, e: LoweredIdent) -> LocalId | null {
 // declaration gives it : a function reference, or a module constant. A constant
 // arrives at its declared type, so a read the typecheck narrowed still takes the
 // variant out of it (`stored_slot`). The `inline_consts` pass routed every
-// non-scalar const either to a synthetic accessor fn (fn-wrap) or to an inlined
-// value. A fn-wrapped const lowers to a 0-arg `call` ; an inline const re-builds
-// its value here. (Scalar consts usually fold in `lower_ident` upstream, but the
-// inline map catches any that didn't.)
+// const to the data pool, a synthetic accessor fn or an inlined value. A const
+// read through an accessor lowers to a 0-arg `call` ; any other re-builds its
+// value here, a pooled one as a read of the pool, which a fresh read passes to
+// the function that copies it. (Scalar consts usually fold in `lower_ident`
+// upstream, but the inline map catches any that didn't.)
 build_module_ident :: fn(fn_ctx: FnCtx, e: LoweredIdent) -> LocalId | null {
     if e.symbol.kind == .Fn {
         dst :: fresh_tmp(fn_ctx, "fn_ref", e.type)
@@ -807,8 +808,14 @@ build_module_ident :: fn(fn_ctx: FnCtx, e: LoweredIdent) -> LocalId | null {
         })
         return dst
     }
-    wrap :: const_accessor(fn_ctx, e)
-    if wrap is ConstFnWrap {
+    if e.fresh {
+        copy :: fn_ctx.project.const_fresh_copy[e.symbol.id]
+        if copy != null {
+            return build_const_copy(fn_ctx, e, copy)
+        }
+    }
+    wrap :: fn_ctx.project.const_fn_wrap[e.symbol.id]
+    if wrap != null {
         dst :: fresh_tmp(fn_ctx, "const_init", wrap.call_type)
         no_args: LocalId[]: []
         emit(fn_ctx, InstrCall {
@@ -828,17 +835,21 @@ build_module_ident :: fn(fn_ctx: FnCtx, e: LoweredIdent) -> LocalId | null {
     return build_unreachable_type(fn_ctx, e.type, e.span, "unresolved ident ${e.symbol.name}")
 }
 
-// The accessor a read of const `e` calls: for a use that must not share a value of
-// the data pool, the one that builds it again ; otherwise the const's own, when
-// the lowering wrapped it.
-const_accessor :: fn(fn_ctx: FnCtx, e: LoweredIdent) -> ConstFnWrap | null {
-    if e.fresh {
-        fresh :: fn_ctx.project.const_fresh_wrap[e.symbol.id]
-        if fresh != null {
-            return fresh
-        }
-    }
-    return fn_ctx.project.const_fn_wrap[e.symbol.id]
+// A read of the pooled const `e` by a use that must not share it: the pooled value,
+// passed to the function `copy` that copies it.
+build_const_copy :: fn(fn_ctx: FnCtx, e: LoweredIdent, copy: ConstFnWrap) -> LocalId | null {
+    pooled :: fn_ctx.project.const_inline[e.symbol.id]
+        else return build_unreachable_type(fn_ctx, e.type, e.span, "pooled const ${e.symbol.name}")
+    source :: build_expr(fn_ctx, pooled) else return null
+    dst :: fresh_tmp(fn_ctx, "const_copy", copy.call_type)
+    emit(fn_ctx, InstrCall {
+        .dsts = [dst],
+        .callee = copy.fn_symbol,
+        .args = [source],
+        .type = copy.call_type,
+        .span = e.span,
+    })
+    return dst
 }
 
 build_call :: fn(fn_ctx: FnCtx, e: LoweredCall) -> LocalId | null {

@@ -57,9 +57,9 @@ export PooledConst :: struct {
     pool_index: i64
     /// A struct, the single element of its entry ; an array is the entry itself.
     element: bool = false
-    /// The accessor building it again, for a use that reads it fresh
+    /// The function that copies it, for a use that reads it fresh
     /// (`LoweredIdent.fresh`).
-    rebuilt_by: string | null = null
+    copied_by: string | null = null
 }
 
 /// A constant an accessor builds at each read.
@@ -138,16 +138,15 @@ export data_item_bits :: fn(el: LoweredExpr, element_name: string) -> i64 | null
     return null
 }
 
-/// A module-level const routed to a synthetic 0-arg accessor fn by the
-/// `inline_consts` pass. References to the const lower to `call <fn_symbol>`
-/// (CFG `build_ident`) instead of re-emitting the whole literal at every
-/// read site.
+/// A function the `inline_consts` pass synthesizes for the reads of a const:
+/// its 0-arg accessor, or the function that copies its pooled value. A read
+/// lowers to `call <fn_symbol>` (CFG `build_ident`) instead of re-emitting the
+/// whole literal.
 export ConstFnWrap :: struct {
-    /// The synthesized accessor fn's symbol: its negative id is what the
-    /// emitted `call` resolves through (`function_index_by_symbol_id`).
+    /// The synthesized fn's symbol: its negative id is what the emitted `call`
+    /// resolves through (`function_index_by_symbol_id`).
     fn_symbol: Symbol
-    /// The const's declared type: the accessor's return type and the
-    /// `call` result type.
+    /// The fn's return type, the `call` result type.
     call_type: Type
 }
 
@@ -179,19 +178,21 @@ export LoweredProject :: struct {
     /// The type that holds each node of the trees of those functions, by the same
     /// key (`wit_types_of`, `vader/lower/wit_types.vader`).
     wit_types:      Map<i64, (Type | null)[]> = Map<i64, (Type | null)[]> {}
-    /// Const symbol id -> accessor fn, populated by `inline_consts` for
-    /// bulky array consts (`fn-wrap` bucket). `build_ident` emits a 0-arg
-    /// `call` to the accessor. The accessor carries a fresh synthetic id, so the
-    /// DCE seeds it as a root (`vader/lower/dce`).
+    /// Const symbol id -> accessor fn, populated by `inline_consts` for a
+    /// value that runs code or a literal the data pool refuses (`accessor`
+    /// bucket). `build_ident` emits a 0-arg `call` to the accessor. The
+    /// accessor carries a fresh synthetic id, so the DCE seeds it as a root
+    /// (`vader/lower/dce`).
     const_fn_wrap:  Map<i32, ConstFnWrap>
     /// Const symbol id -> lowered value, populated by `inline_consts` for
-    /// every other (non-fn-wrapped) const. `build_ident` re-builds the
-    /// value at each read site (`inline` bucket). Scalars also land here as
-    /// a safety net for any reference `lower_ident` didn't fold.
+    /// every other const, a pooled one as a read of the pool. `build_ident`
+    /// re-builds the value at each read site. Scalars also land here as a
+    /// safety net for any reference `lower_ident` didn't fold.
     const_inline:   Map<i32, LoweredExpr>
-    /// Const symbol id -> the accessor that builds a const of the data pool again,
-    /// for the uses that read a fresh value of it (`LoweredIdent.fresh`).
-    const_fresh_wrap: Map<i32, ConstFnWrap> = Map<i32, ConstFnWrap> {}
+    /// Const symbol id -> the function that copies a const of the data pool, the
+    /// runtime's `deep_copy` taking the pooled value, for the uses that read a
+    /// fresh value of it (`LoweredIdent.fresh`).
+    const_fresh_copy: Map<i32, ConstFnWrap> = Map<i32, ConstFnWrap> {}
     /// The storage of every module constant, in the order `inline_consts` met
     /// them. Read by the lowered dump.
     const_routes: ConstRoute[] = []

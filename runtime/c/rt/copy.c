@@ -14,7 +14,10 @@
  * starts over once: the copies the first walk made are garbage, which the major
  * frees. A copy is born marked for the current epoch, as a promoted object is,
  * and a reference it keeps to a young object (a kept shared struct) marks its
- * card, as the write barrier would. */
+ * card, as the write barrier would.
+ *
+ * A flat value, which holds no reference, needs no walk: its copy is its bytes,
+ * allocated in young as any new object (`vader_copy_flat`). */
 
 #include "internal.h"
 
@@ -245,9 +248,61 @@ static bool vader_copy_close(vader_copy_t* c) {
     return !c->full;
 }
 
+/* Whether the object `obj` holds no reference: a struct with no reference field,
+ * or an array of scalars. A shared struct is not flat: it is kept, not copied. */
+static int vader_copy_is_flat(void* obj) {
+    uint32_t type_index = ((vader_obj_header_t*) obj)->type_index;
+    if (type_index >= vader_type_info_count) return 0;
+    const vader_type_info_t* info = &vader_type_info_table[type_index];
+    if (info->kind == VADER_TYPE_KIND_STRUCT) {
+        return info->ptr_count == 0u && info->ref_count == 0u
+            && (info->flags & VADER_TYPE_FLAG_SHARED) == 0u;
+    }
+    if (info->kind != VADER_TYPE_KIND_ARRAY) return 0;
+    vader_array_t* a = vader_array_resolve((vader_array_t*) obj);
+    if (vader_array_is_borrowed(a)) return 1;
+    vader_array_resolve_buf(a);
+    uint8_t kind = a->buf->element_kind;
+    return kind != VADER_ARRAY_KIND_BOXED && kind != VADER_ARRAY_KIND_REF;
+}
+
+/* The copy of the flat object `*slot` holds: its bytes in a new object of the
+ * young generation, as any other allocation, since nothing it holds needs a
+ * copy of its own. `*slot` is a root: an allocation may move the source. */
+static void* vader_copy_flat(vader_box_t* slot) {
+    vader_obj_header_t* header = (vader_obj_header_t*) slot->payload.obj;
+    uint32_t type_index = header->type_index;
+    const vader_type_info_t* info = &vader_type_info_table[type_index];
+    if (info->kind == VADER_TYPE_KIND_STRUCT) {
+        size_t bytes = vader_obj_bytes(info->size);
+        void* copy = vader_gc_alloc(bytes);
+        memcpy(copy, slot->payload.obj, bytes);
+        vader_obj_header_init(copy, type_index);
+        return copy;
+    }
+    uint8_t kind;
+    uint32_t tag;
+    size_t element_size;
+    vader_array_t* source = vader_array_resolve((vader_array_t*) slot->payload.obj);
+    vader_array_src_region(source, 0, &kind, &tag, &element_size);
+    size_t length = vader_array_length(source);
+    vader_array_t* copy = vader_array_new(type_index, length, kind, tag);
+    source = vader_array_resolve((vader_array_t*) slot->payload.obj);
+    const uint8_t* data = vader_array_src_region(source, 0, &kind, &tag, &element_size);
+    if (length > 0u) memcpy(copy->buf->slots, data, length * element_size);
+    return copy;
+}
+
 vader_box_t vader_deep_copy_box(vader_box_t value) {
     VADER_GC_PUSH1(value);
     if (VADER_UNLIKELY(!g_gc_initialized)) vader_gc_init();
+    if (value.tag != VADER_TYPE_INDEX_BUFFER && vader_box_holds_object(value)
+        && value.payload.obj != NULL && vader_copy_is_flat(value.payload.obj)) {
+        vader_box_t copy = value;
+        copy.payload.obj = vader_copy_flat(&value);
+        VADER_GC_POP();
+        return copy;
+    }
     vader_old_maybe_major();
     vader_box_t copy = value;
     for (int attempt = 0;; attempt++) {

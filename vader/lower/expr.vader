@@ -261,8 +261,8 @@ lower_ident :: fn(ctx: FnLowerCtx, ident: IdentExpr, type: Type) -> LoweredExpr 
             // Scalar const inlining : when a `const` decl carries a
             // comptime-baked scalar (int / float / bool / char / string /
             // null), substitute its value at every use site. Compound
-            // values (arrays, structs) are deferred: they'd need
-            // data-pool / fn-wrap routing for byte-parity. Also covers
+            // values (arrays, structs) are deferred to `inline_consts`,
+            // which routes them to the data pool or an accessor. Also covers
             // param / import-binding symbols when the resolver chained the
             // ident to the original const symbol via aliasing.
             folded :: fold_const_symbol(ctx, symbol, type, ident.span)

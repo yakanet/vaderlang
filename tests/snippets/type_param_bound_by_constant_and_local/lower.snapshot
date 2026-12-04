@@ -3,11 +3,9 @@
 ## snippet
   storage
     const CFG: Cfg  data pool #0, element 0
-    const LIST: i32[]  data pool #1, built again by __const_snippet$LIST for a use that reads it fresh
+    const LIST: i32[]  data pool #1, copied by __copy__i32__ for a use that reads it fresh
   snippet.Cfg :: struct { n: i32 }  // snippet$Cfg
-  __const_snippet$LIST :: fn() -> i32[] {
-      [10, 20] :i32[]
-  }
+  __copy__i32__ :: fn(value: i32[]) -> i32[]
   snippet.make :: fn() -> i32[] {  // snippet$make
       [1, 2, 3] :i32[]
   }

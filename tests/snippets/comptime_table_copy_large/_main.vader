@@ -1,6 +1,6 @@
-// A `@comptime` table that the program writes into is copied at its binding, the
-// copy built from all its elements in one op: 300 of them here, more than an
-// 8-bit count holds.
+// A `@comptime` table that the program writes into is copied at its binding: one
+// call of the runtime copies its image in the data pool, whatever its size (300
+// elements here, more than an 8-bit count holds).
 
 module "snippet"
 

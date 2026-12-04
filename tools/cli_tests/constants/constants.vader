@@ -120,6 +120,23 @@ TUPLES :: r"""
     }
     """
 
+// A table a use writes into, so the use reads its own copy.
+COPIED_TABLE :: r"""
+    module "main"
+
+    import "std/console"
+    import "std/iter"
+
+    VALUES: i32[]: @comptime (0..<SIZE).collect()
+
+    main :: fn() -> i32 {
+        values :: VALUES
+        values.push(1)
+        println("${values.len()}")
+        return 0
+    }
+    """
+
 // A map.
 MAP :: r"""
     module "main"
@@ -207,6 +224,11 @@ test_a_constant_of_tuples_costs_no_code_per_element :: fn() -> void {
 @test
 test_a_constant_naming_another_costs_no_code_per_element :: fn() -> void {
     assert_code_ignores_size("naming", naming_another)
+}
+
+@test
+test_a_copy_of_a_constant_costs_no_code_per_element :: fn() -> void {
+    assert_code_ignores_size("copy", (size) -> sized(COPIED_TABLE, size))
 }
 
 @test

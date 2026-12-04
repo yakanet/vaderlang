@@ -74,7 +74,6 @@ static vader_gc_frame_t vader_global_frame = {
 	NULL, 0u, 3u, NULL, vader_global_raw_roots, 0u, NULL, 1u, vader_global_atom_roots,
 };
 
-static void* __const_snippet$DEFAULT(void);
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static void snippet$announce(void);
 static void snippet$announce$singleton(void);
@@ -139,6 +138,10 @@ const size_t vader_type_info_count = 12;
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
+static void* vader_host___copy__snippet_Counter(void* a0) {
+	return vader_deep_copy_ref(a0);
+}
+
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
 	return (void*) vader_string_bytes_view(a0, 10u, 9u);
 }
@@ -166,18 +169,6 @@ static void vader_host_system_posix$sys_end_on_broken_pipe(void) {
 }
 
 #pragma GCC diagnostic pop
-
-static void* __const_snippet$DEFAULT(void) {
-	void* t0 = NULL;
-	void** gc_raw_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
-	vader_gc_top = &gc_frame;
-	vader_struct_snippet$Counter_t* _a0_obj = (vader_struct_snippet$Counter_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Counter_t));
-	vader_obj_header_init(_a0_obj, 2u);
-	_a0_obj->f_n = INT32_C(10);
-	t0 = (void*) _a0_obj;
-	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
-}
 
 static void* snippet$counter(void) {
 	int32_t t0;
@@ -501,9 +492,17 @@ static void* snippet$log$singleton(void) {
 }
 
 static void* snippet$start$singleton(void) {
-	void* t0;
-	t0 = __const_snippet$DEFAULT();
-	return t0;
+	void* t0 = NULL;
+	void* t1 = NULL;
+	void** gc_raw_roots[2] = { &t0, &t1 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_top = &gc_frame;
+	t0 = (void*) &vader_data_0;
+	vader_array_t* _a0_slotarr = ((vader_array_t*) t0);
+	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
+	t0 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) INT64_C(0));
+	t1 = vader_host___copy__snippet_Counter(t0);
+	{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 static vader_string_t snippet$greeting$singleton(void) {

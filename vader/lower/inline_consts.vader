@@ -11,10 +11,11 @@
 //     bakeable struct or tuple literal, pooled as the single element of an
 //     aggregate entry and read as `pool[k][0]` (`try_pool_struct`). Each is
 //     pooled at the type of its value, which a constant declared at a union
-//     holds too. Registered once in `project.data_pool`
-//     and read back via a `data.const` op, so the value exists in one place
-//     instead of being rebuilt. A use that reads the constant fresh calls an
-//     accessor that builds it again (`const_fresh_wrap`).
+//     holds too. Registered once in `project.data_pool` and read back via a
+//     `data.const` op, so the value exists in one place. A use that reads the
+//     constant fresh copies the
+//     pooled value through the runtime's `deep_copy` (`const_fresh_copy`): one
+//     call, whatever the size of the value.
 //   - guarded : a value that runs code (`expr_runs_code`) is built by an accessor
 //     `__const_<name>` that stops the program when the constant is read while its
 //     value is computed, by a function the value calls. A global slot of the
@@ -39,6 +40,8 @@
 
 module "vader/lower"
 
+Bc :: import "vader/core/bytecode"
+import "std/abort"
 import "std/collections"
 import "vader/core/mono"
 import "vader/core/symbol"
@@ -47,7 +50,7 @@ import "vader/front/typecheck"
 import "vader/lower/ir"
 
 /// Classify every const decl in `project`, record its read-site routing on
-/// `project.const_inline`, `const_fn_wrap` and `const_fresh_wrap`, and its route
+/// `project.const_inline`, `const_fn_wrap` and `const_fresh_copy`, and its route
 /// on `project.const_routes`, replacing the const decls read through an accessor
 /// with their synthetic accessor fns. Mutates `project` in place.
 ///
@@ -59,6 +62,7 @@ import "vader/lower/ir"
 ///                     positive, so the negative synthetic range never touches them.
 /// @param guards       whether a constant whose value runs code is guarded.
 inline_consts :: fn(project: LoweredProject, project_ctx: LowerProjectCtx, guards: bool) -> void {
+    copies_by_name :: Map<string, ConstFnWrap> {}
     for module_id in project.modules.keys() {
         m :: project.modules[module_id] else continue
         new_decls: LoweredDecl[]: []
@@ -67,7 +71,7 @@ inline_consts :: fn(project: LoweredProject, project_ctx: LowerProjectCtx, guard
             if d is LoweredConstDecl {
                 sym :: d.origin.symbol
                 if sym is Symbol {
-                    storage :: store_const(project, project_ctx, d, sym, guards, new_decls)
+                    storage :: store_const(project, project_ctx, d, sym, guards, new_decls, copies_by_name)
                     project.const_routes.push(ConstRoute {
                         .symbol = sym,
                         .type = d.type,
@@ -92,7 +96,8 @@ inline_consts :: fn(project: LoweredProject, project_ctx: LowerProjectCtx, guard
 }
 
 // Store `d` in the first bucket that takes it, appending to `decls` the accessor
-// it needs, and say which.
+// it needs, and say which. `copies_by_name` holds the copy functions minted so far
+// (`add_copy`).
 store_const :: fn(
     project: LoweredProject,
     project_ctx: LowerProjectCtx,
@@ -100,17 +105,16 @@ store_const :: fn(
     sym: Symbol,
     guards: bool,
     decls: LoweredDecl[],
+    copies_by_name: Map<string, ConstFnWrap>,
 ) -> ConstStorage {
     // The buckets in the order the header gives: data pool, guarded, accessor,
     // inline.
     pooled :: pool(d, sym, project)
     if pooled != null {
-        // A use that must not share the pooled value calls an accessor that
-        // builds it again.
+        // A use that must not share the pooled value copies it.
         if sym.id in project_ctx.typed.fresh.constants {
-            pooled.rebuilt_by = add_accessor(
-                project_ctx, d, sym, value_block(d), decls, project.const_fresh_wrap,
-            )
+            read :: project.const_inline[sym.id] else panic("a pooled const has its read")
+            pooled.copied_by = add_copy(project, project_ctx, d, sym, read.type, decls, copies_by_name)
         }
         return pooled
     }
@@ -125,6 +129,49 @@ store_const :: fn(
     }
     project.const_inline[sym.id] = d.value
     return InlineConst {}
+}
+
+// The function a fresh read of `d` calls on its pooled value, of type `type`: the
+// runtime's `deep_copy`, which copies every object the value reaches. One serves
+// every constant of a type: minted, and appended to `decls`, by the first,
+// registered in `const_fresh_copy` for each. Its mangled name.
+//
+// `deep_copy` stops the program on a function value and keeps a struct tasks
+// share: neither is bakeable (`is_bakeable_value`), so a pooled value copies
+// whole.
+add_copy :: fn(
+    project: LoweredProject,
+    project_ctx: LowerProjectCtx,
+    d: LoweredConstDecl,
+    sym: Symbol,
+    type: Type,
+    decls: LoweredDecl[],
+    copies_by_name: Map<string, ConstFnWrap>,
+) -> string {
+    mangled :: "__copy${mono_suffix([type])}"
+    known :: copies_by_name[mangled]
+    if known != null {
+        project.const_fresh_copy[sym.id] = known
+        return mangled
+    }
+    fn_symbol :: Symbol {
+        ...const_accessor_symbol(sym, next_project_synthetic_id(project_ctx)),
+        .name = mangled,
+    }
+    wrap :: ConstFnWrap { .fn_symbol = fn_symbol, .call_type = type }
+    copies_by_name[mangled] = wrap
+    project.const_fresh_copy[sym.id] = wrap
+    value :: synthetic_symbol(next_project_synthetic_id(project_ctx), .Param, "value")
+    copy :: LoweredFnDecl {
+        .mangled     = mangled,
+        .params      = [LoweredParam { .name = value.name, .symbol = value, .type = type }],
+        .return_type = type,
+        .body        = null,
+        .origin      = accessor_entry(d, fn_symbol),
+        .intrinsic   = Bc.service_member(.DeepCopy),
+    }
+    decls.push(copy)
+    return mangled
 }
 
 // Mint the accessor that builds `d` with `body`, register it in `wraps` and append
@@ -413,8 +460,8 @@ render_data_items :: fn(lit: LoweredArrayLit, element_name: string) -> i64[] | n
 // and the emitter panics on the dangling `__const_*` callee.) The lowered DCE
 // seeds every accessor as a root ;
 // `midir/build.vader::build_ident` emits each const reference as a 0-arg `call`
-// to this symbol, looked up through `project.const_fn_wrap[const symbol id]`
-// (`const_fresh_wrap` for a read that needs its own copy).
+// to this symbol, looked up through `project.const_fn_wrap[const symbol id]`. The
+// function that copies a pooled const takes one of these symbols too (`add_copy`).
 const_accessor_symbol :: fn(orig_sym: Symbol, synth_id: i32) -> Symbol = Symbol {
     .id         = synth_id,
     .kind       = .Fn,
@@ -429,22 +476,25 @@ const_accessor_symbol :: fn(orig_sym: Symbol, synth_id: i32) -> Symbol = Symbol 
 // reuses the const's MonoEntry with the symbol swapped for the `fn_symbol` built by
 // `const_accessor_symbol`.
 synthesize_const_fn :: fn(cd: LoweredConstDecl, fn_symbol: Symbol, body: LoweredBlock) -> LoweredFnDecl {
-    synth_entry :: MonoEntry {
-        .id             = cd.origin.id,
-        .is_main        = false,
-        .mangled        = cd.origin.mangled,
-        .decl           = cd.origin.decl,
-        .symbol         = fn_symbol,
-        .subst          = cd.origin.subst,
-        .type_arguments = cd.origin.type_arguments,
-        .module         = cd.origin.module,
-    }
     no_params: LoweredParam[]: []
     return LoweredFnDecl {
         .mangled     = "__const_${cd.mangled}",
         .params      = no_params,
         .return_type = cd.type,
         .body        = body,
-        .origin      = synth_entry,
+        .origin      = accessor_entry(cd, fn_symbol),
     }
+}
+
+// The origin of a function synthesized for `cd`: the const's MonoEntry with the
+// symbol swapped for `fn_symbol`.
+accessor_entry :: fn(cd: LoweredConstDecl, fn_symbol: Symbol) -> MonoEntry = MonoEntry {
+    .id             = cd.origin.id,
+    .is_main        = false,
+    .mangled        = cd.origin.mangled,
+    .decl           = cd.origin.decl,
+    .symbol         = fn_symbol,
+    .subst          = cd.origin.subst,
+    .type_arguments = cd.origin.type_arguments,
+    .module         = cd.origin.module,
 }

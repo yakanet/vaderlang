@@ -43,8 +43,8 @@ pooled_text :: fn(pooled: PooledConst) -> string {
     if pooled.element {
         place = "${place}, element 0"
     }
-    rebuilt_by :: pooled.rebuilt_by else return place
-    return "${place}, built again by ${rebuilt_by} for a use that reads it fresh"
+    copied_by :: pooled.copied_by else return place
+    return "${place}, copied by ${copied_by} for a use that reads it fresh"
 }
 
 // The vtable rows the module's functions fill.

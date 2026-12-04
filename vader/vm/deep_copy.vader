@@ -6,7 +6,8 @@
 // copied source is marked in place, as a collector forwards an object: its
 // `type_id` becomes the opposite of its copy's rank, minus one, until the walk
 // ends and `restore` puts it back, trap or not. A struct of `std/task` that tasks
-// share is kept, not copied (`BcStruct.shared`).
+// share is kept, not copied (`BcStruct.shared`). A struct that holds no heap
+// value needs no walk (`flat_copy`).
 
 module "vader/vm"
 
@@ -20,6 +21,10 @@ bc :: import "vader/core/bytecode"
 /// @param at_pc  where the call is, for the trap.
 /// @return       the copy, or a `Trap` when `v` reaches a function value.
 export deep_copy_value :: fn(types: bc.BcType[], v: Value, at_pc: i32) -> HostCallResult {
+    flat :: flat_copy(types, v)
+    if flat != null {
+        return HostOk { .value = flat }
+    }
     walk :: CopyWalk { .types = types, .at_pc = at_pc }
     outcome :: walk.copy_all(v)
     walk.restore()
@@ -27,6 +32,24 @@ export deep_copy_value :: fn(types: bc.BcType[], v: Value, at_pc: i32) -> HostCa
         return outcome
     }
     return HostOk { .value = outcome }
+}
+
+// The copy of a struct that holds no heap value, which needs no walk: its fields
+// copied as they are. Null for any other value.
+flat_copy :: fn(types: bc.BcType[], v: Value) -> Value | null {
+    if v !is StructVal {
+        return null
+    }
+    entry :: types[v.type_id]
+    if entry is bc.BcStruct && entry.shared {
+        return null
+    }
+    for field in v.fields {
+        if field is StructVal | ArrayVal | ObjVal | FnVal {
+            return null
+        }
+    }
+    return StructVal { .type_id = v.type_id, .fields = v.fields.clone() }
 }
 
 // The state of one copy.

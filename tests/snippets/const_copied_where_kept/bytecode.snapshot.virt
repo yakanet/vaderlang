@@ -1,9 +1,9 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 struct snippet$Counter { n:4 }
-type 3 array 4
-type 4 scalar i32
+type 2 struct snippet$Counter { n:3 }
+type 3 scalar i32
+type 4 array 3
 type 5 array 2
 type 6 struct std_core$Buffer {  }
 type 7 scalar i64
@@ -12,81 +12,60 @@ type 9 scalar u8
 type 10 array 9
 type 11 scalar bool
 string 0 "\n"
-data 0 i32 hex"020000000300000005000000"
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=8 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$sys_write headers=<unistd.h> result_type=7 param_types=4,10,7 param_c_out= param_by_address= (i32,ref,i64) -> i64
-import 2 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=4 () -> i32
-import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
+data 0 structs 2 1 1 i32 01000000
+data 1 i32 hex"020000000300000005000000"
+data 2 structs 2 1 2 i32 01000000 i32 01000000
+data 3 structs 2 1 1 i32 01000000
+import 0 __copy__snippet_Counter __copy__snippet_Counter service=deep_copy result_type=2 param_types=2 param_c_out= param_by_address= (ref) -> ref
+import 1 __copy__i32__ __copy__i32__ service=deep_copy result_type=4 param_types=4 param_c_out= param_by_address= (ref) -> ref
+import 2 __copy__snippet_Counter__ __copy__snippet_Counter__ service=deep_copy result_type=5 param_types=5 param_c_out= param_by_address= (ref) -> ref
+import 3 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=8 param_c_out= param_by_address= (string) -> ref
+import 4 extern :write system_posix$sys_write headers=<unistd.h> result_type=7 param_types=3,10,7 param_c_out= param_by_address= (i32,ref,i64) -> i64
+import 5 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=3 () -> i32
+import 6 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
 impl 6 std_core$ByteAccess
-export main 10
+export main 6
 
-fn 0 __const_snippet$START () -> ref
-  i32.const 1
-  struct.new 2   ; snippet$Counter
+fn 0 snippet$start () -> ref
+  data.const 0 5   ; pool[0] snippet$Counter[]
+  i64.const 0
+  array.get 5 safe   ; snippet$Counter[]
+  call.import 0   ; __copy__snippet_Counter
   return
 end
 
-fn 1 __const_snippet$PRIMES () -> ref
-  i32.const 2
-  i32.const 3
-  i32.const 5
-  array.new 3 3   ; i32[]
-  return
-end
-
-fn 2 __const_snippet$STARTS () -> ref
-  local $struct_1 ref
-  local $struct_3 ref
-  i32.const 1
-  struct.new 2   ; snippet$Counter
-  local.set 0   ; $struct_1
-  i32.const 1
-  struct.new 2   ; snippet$Counter
-  local.set 1   ; $struct_3
-  local.get 0   ; $struct_1
-  local.get 1   ; $struct_3
-  array.new 5 2   ; snippet$Counter[]
-  return
-end
-
-fn 3 __const_snippet$ALIAS () -> ref
-  i32.const 1
-  struct.new 2   ; snippet$Counter
-  return
-end
-
-fn 4 snippet$start () -> ref
-  call 0   ; __const_snippet$START
-  return
-end
-
-fn 5 snippet$first_prime () -> i32
-  data.const 0 3   ; pool[0] i32[]
+fn 1 snippet$first_prime () -> i32
+  data.const 1 4   ; pool[1] i32[]
   i32.const 0
   load_slot_i32
   return
 end
 
-fn 6 snippet$primes () -> ref
-  call 1   ; __const_snippet$PRIMES
+fn 2 snippet$primes () -> ref
+  data.const 1 4   ; pool[1] i32[]
+  call.import 1   ; __copy__i32__
   return
 end
 
-fn 7 snippet$starts () -> ref
-  call 2   ; __const_snippet$STARTS
+fn 3 snippet$starts () -> ref
+  data.const 2 5   ; pool[2] snippet$Counter[]
+  call.import 2   ; __copy__snippet_Counter__
   return
 end
 
-fn 8 snippet$alias () -> ref
-  call 3   ; __const_snippet$ALIAS
+fn 4 snippet$alias () -> ref
+  data.const 3 5   ; pool[3] snippet$Counter[]
+  i64.const 0
+  array.get 5 safe   ; snippet$Counter[]
+  call.import 0   ; __copy__snippet_Counter
   return
 end
 
-fn 9 snippet$bump (ref) -> void
+fn 5 snippet$bump (ref) -> void
   local $add_checked_3 i32
   local.get 0   ; arg 0
   struct.get 2 0   ; snippet$Counter.n
-  ref.cast 4   ; i32
+  ref.cast 3   ; i32
   i32.const 1
   i32.checked_add
   local.set 1   ; $add_checked_3
@@ -96,44 +75,44 @@ fn 9 snippet$bump (ref) -> void
   return
 end
 
-fn 10 snippet$main () -> i32
+fn 6 snippet$main () -> i32
   local c ref
   i32.const 5
   struct.new 2   ; snippet$Counter
   local.tee 0   ; c
-  call 9   ; snippet$bump
+  call 5   ; snippet$bump
   local.get 0   ; c
   struct.get 2 0   ; snippet$Counter.n
-  ref.cast 4   ; i32
-  call 17   ; std_console$println__i32
-  call 4   ; snippet$start
+  ref.cast 3   ; i32
+  call 13   ; std_console$println__i32
+  call 0   ; snippet$start
   struct.get 2 0   ; snippet$Counter.n
-  ref.cast 4   ; i32
-  call 17   ; std_console$println__i32
-  call 5   ; snippet$first_prime
-  call 17   ; std_console$println__i32
-  call 6   ; snippet$primes
+  ref.cast 3   ; i32
+  call 13   ; std_console$println__i32
+  call 1   ; snippet$first_prime
+  call 13   ; std_console$println__i32
+  call 2   ; snippet$primes
   array.len
-  call 18   ; std_console$println__i64
-  call 7   ; snippet$starts
+  call 14   ; std_console$println__i64
+  call 3   ; snippet$starts
   array.len
-  call 18   ; std_console$println__i64
-  call 8   ; snippet$alias
+  call 14   ; std_console$println__i64
+  call 4   ; snippet$alias
   struct.get 2 0   ; snippet$Counter.n
-  ref.cast 4   ; i32
-  call 17   ; std_console$println__i32
+  ref.cast 3   ; i32
+  call 13   ; std_console$println__i32
   i32.const 0
   return
 end
 
-fn 11 std_core$finish_buffer (ref,i64) -> string
+fn 7 std_core$finish_buffer (ref,i64) -> string
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   buffer_to_string
   return
 end
 
-fn 12 std_core$write_string_at (ref,i64,string) -> i64
+fn 8 std_core$write_string_at (ref,i64,string) -> i64
   local $call_3 i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
@@ -148,7 +127,7 @@ fn 12 std_core$write_string_at (ref,i64,string) -> i64
   return
 end
 
-fn 13 std_core$write_int (ref,i64,i64) -> i64
+fn 9 std_core$write_int (ref,i64,i64) -> i64
   local neg bool
   local ndigits i64
   local m i64
@@ -262,7 +241,7 @@ fn 13 std_core$write_int (ref,i64,i64) -> i64
   return
 end
 
-fn 14 std_console$write (u8,string) -> void
+fn 10 std_console$write (u8,string) -> void
   local buf ref
   local sent i64
   local $len_7 i64
@@ -273,12 +252,12 @@ fn 14 std_console$write (u8,string) -> void
   local $cast_17 i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 15   ; std_console$write_text
+  call 11   ; std_console$write_text
   if $L0 void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 0   ; std_core$Runtime$bytes
+  call.import 3   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -304,7 +283,7 @@ fn 14 std_console$write (u8,string) -> void
       local.get 0   ; arg 0
       local.get 6   ; chunk
       local.get 7   ; $len_12
-      call 16   ; std_console$write_bytes
+      call 12   ; std_console$write_bytes
       local.tee 8   ; n
       i32.const 0
       i32.le
@@ -324,12 +303,12 @@ fn 14 std_console$write (u8,string) -> void
   return
 end
 
-fn 15 std_console$write_text (u8,string) -> bool
+fn 11 std_console$write_text (u8,string) -> bool
   bool.const false
   return
 end
 
-fn 16 std_console$write_bytes (u8,ref,i64) -> i32
+fn 12 std_console$write_bytes (u8,ref,i64) -> i32
   local fd i32
   local written i64
   local.get 0   ; arg 0
@@ -345,16 +324,16 @@ fn 16 std_console$write_bytes (u8,ref,i64) -> i32
   local.get 3   ; fd
   local.get 1   ; arg 1
   local.get 2   ; arg 2
-  call.import 1   ; system_posix$sys_write
+  call.import 4   ; system_posix$sys_write
   local.tee 4   ; written
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 2   ; system_posix$sys_last_errno
+    call.import 5   ; system_posix$sys_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 3   ; system_posix$sys_end_on_broken_pipe
+      call.import 6   ; system_posix$sys_end_on_broken_pipe
       local.get 4   ; written
       i64.to_i32
       return
@@ -368,7 +347,7 @@ fn 16 std_console$write_bytes (u8,ref,i64) -> i32
   return
 end
 
-fn 17 std_console$println__i32 (i32) -> void
+fn 13 std_console$println__i32 (i32) -> void
   local __buf_0 ref
   local __off_1 i64
   local $cast_7 i64
@@ -384,24 +363,24 @@ fn 17 std_console$println__i32 (i32) -> void
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
   local.get 3   ; $cast_7
-  call 13   ; std_core$write_int
+  call 9   ; std_core$write_int
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
   string.const 0   ; "\n"
-  call 12   ; std_core$write_string_at
+  call 8   ; std_core$write_string_at
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
-  call 11   ; std_core$finish_buffer
+  call 7   ; std_core$finish_buffer
   local.set 4   ; $call_11
   i32.const 0
   local.get 4   ; $call_11
-  call 14   ; std_console$write
+  call 10   ; std_console$write
   return
 end
 
-fn 18 std_console$println__i64 (i64) -> void
+fn 14 std_console$println__i64 (i64) -> void
   local __buf_0 ref
   local __off_1 i64
   local $call_10 string
@@ -413,19 +392,19 @@ fn 18 std_console$println__i64 (i64) -> void
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
   local.get 0   ; arg 0
-  call 13   ; std_core$write_int
+  call 9   ; std_core$write_int
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
   string.const 0   ; "\n"
-  call 12   ; std_core$write_string_at
+  call 8   ; std_core$write_string_at
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
-  call 11   ; std_core$finish_buffer
+  call 7   ; std_core$finish_buffer
   local.set 3   ; $call_10
   i32.const 0
   local.get 3   ; $call_10
-  call 14   ; std_console$write
+  call 10   ; std_console$write
   return
 end

@@ -3,10 +3,11 @@
 ## snippet
   storage
     const BOX: Box<f64>  data pool #0, element 0
-    const ITEMS: Item[]  data pool #2
-    const METRE: Unit  data pool #3, element 0
-    const PAIR: [i32, string]  data pool #1, element 0
-    const ROWS: Row[]  data pool #4
+    const CIRCLE: Box<f64>  data pool #1, element 0
+    const ITEMS: Item[]  data pool #3
+    const METRE: Unit  data pool #4, element 0
+    const PAIR: [i32, string]  data pool #2, element 0
+    const ROWS: Row[]  data pool #5
   snippet.Item :: struct { code: i32, parent: null | string }  // snippet$Item
   snippet.Unit :: struct { name: string, scale: i32 }  // snippet$Unit
   snippet.Row :: struct { code: i32, unit: Unit }  // snippet$Row
@@ -33,47 +34,56 @@
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       std.console.println<string>(concat_3(snippet.BOX.label, " ", std.core.f64.to_string(snippet.BOX.value)))
-      __tup_0: [i32, string] = snippet.PAIR
-      number: i32 = __tup_0._0
-      word: string = __tup_0._1
       std.console.println<string>({
-          __p_1: string = word
-          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_1))
-          __off_3: i64 = 0
-          __off_3 = std.core.write_int(__buf_2, __off_3, number)
-          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
-          __off_3 = std.core.write_string_at(__buf_2, __off_3, __p_1)
-          std.core.finish_buffer(__buf_2, __off_3)
+          __p_0: string = snippet.CIRCLE.label
+          __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(6) +% std_core$Intrinsic$byte_len(__p_0))
+          __off_2: i64 = 0
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
+          __off_2 = std.core.write_string_at(__buf_1, __off_2, " ")
+          __off_2 = std.core.write_bool(__buf_1, __off_2, snippet.CIRCLE.value > 3.14)
+          std.core.finish_buffer(__buf_1, __off_2)
+      } :string)
+      __tup_3: [i32, string] = snippet.PAIR
+      number: i32 = __tup_3._0
+      word: string = __tup_3._1
+      std.console.println<string>({
+          __p_4: string = word
+          __buf_5: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_4))
+          __off_6: i64 = 0
+          __off_6 = std.core.write_int(__buf_5, __off_6, number)
+          __off_6 = std.core.write_string_at(__buf_5, __off_6, " ")
+          __off_6 = std.core.write_string_at(__buf_5, __off_6, __p_4)
+          std.core.finish_buffer(__buf_5, __off_6)
       } :string)
       {
-          __for_arr_4: Item[] = snippet.ITEMS
-          __for_len_5: i64 = @array.len(__for_arr_4)
-          __for_i_6: i64 = 0
-          for __for_i_6 < __for_len_5 {
-              item: Item = __for_arr_4[__for_i_6]
-              std.console.println<string>(snippet.describe(item))
-          } @step {
-              __for_i_6 = __for_i_6 +% i64(1)
-          }
-      }
-      {
-          __for_arr_7: Row[] = snippet.ROWS
+          __for_arr_7: Item[] = snippet.ITEMS
           __for_len_8: i64 = @array.len(__for_arr_7)
           __for_i_9: i64 = 0
           for __for_i_9 < __for_len_8 {
-              row: Row = __for_arr_7[__for_i_9]
-              std.console.println<string>({
-                  __p_10: i32 = row.code
-                  __p_11: string = row.unit.name
-                  __buf_12: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_11))
-                  __off_13: i64 = 0
-                  __off_13 = std.core.write_int(__buf_12, __off_13, __p_10)
-                  __off_13 = std.core.write_string_at(__buf_12, __off_13, " ")
-                  __off_13 = std.core.write_string_at(__buf_12, __off_13, __p_11)
-                  std.core.finish_buffer(__buf_12, __off_13)
-              } :string)
+              item: Item = __for_arr_7[__for_i_9]
+              std.console.println<string>(snippet.describe(item))
           } @step {
               __for_i_9 = __for_i_9 +% i64(1)
+          }
+      }
+      {
+          __for_arr_10: Row[] = snippet.ROWS
+          __for_len_11: i64 = @array.len(__for_arr_10)
+          __for_i_12: i64 = 0
+          for __for_i_12 < __for_len_11 {
+              row: Row = __for_arr_10[__for_i_12]
+              std.console.println<string>({
+                  __p_13: i32 = row.code
+                  __p_14: string = row.unit.name
+                  __buf_15: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_14))
+                  __off_16: i64 = 0
+                  __off_16 = std.core.write_int(__buf_15, __off_16, __p_13)
+                  __off_16 = std.core.write_string_at(__buf_15, __off_16, " ")
+                  __off_16 = std.core.write_string_at(__buf_15, __off_16, __p_14)
+                  std.core.finish_buffer(__buf_15, __off_16)
+              } :string)
+          } @step {
+              __for_i_12 = __for_i_12 +% i64(1)
           }
       }
       return 0
@@ -107,7 +117,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #5
+    const POW5_128: u64[]  data pool #6
     fn std.core.b2u  // std_core$b2u
     fn std.core.chosen  // std_core$chosen
     fn std.core.decimal_exponent  // std_core$decimal_exponent

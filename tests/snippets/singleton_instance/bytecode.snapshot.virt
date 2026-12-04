@@ -32,20 +32,15 @@ global 7 4 snippet greeting.instance
 global 8 6 snippet probed.state
 global 9 5 snippet probed.instance
 global 10 6 snippet announce.state
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=4 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$sys_write headers=<unistd.h> result_type=8 param_types=6,10,8 param_c_out= param_by_address= (i32,ref,i64) -> i64
-import 2 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=6 () -> i32
-import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
+import 0 __copy__snippet_Counter __copy__snippet_Counter service=deep_copy result_type=2 param_types=2 param_c_out= param_by_address= (ref) -> ref
+import 1 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=4 param_c_out= param_by_address= (string) -> ref
+import 2 extern :write system_posix$sys_write headers=<unistd.h> result_type=8 param_types=6,10,8 param_c_out= param_by_address= (i32,ref,i64) -> i64
+import 3 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=6 () -> i32
+import 4 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
 impl 7 std_core$ByteAccess
-export main 8
+export main 7
 
-fn 0 __const_snippet$DEFAULT () -> ref
-  i32.const 10
-  struct.new 2   ; snippet$Counter
-  return
-end
-
-fn 1 snippet$counter () -> ref
+fn 0 snippet$counter () -> ref
   global.get 0   ; counter.state
   i32.const 2
   i32.eq
@@ -60,7 +55,7 @@ fn 1 snippet$counter () -> ref
   else
     i32.const 1
     global.set 0   ; counter.state
-    call 9   ; snippet$counter$singleton
+    call 8   ; snippet$counter$singleton
     global.set 1   ; counter.instance
     i32.const 2
     global.set 0   ; counter.state
@@ -70,7 +65,7 @@ fn 1 snippet$counter () -> ref
   unreachable "singleton `counter` called while it initialises"
 end
 
-fn 2 snippet$log () -> ref
+fn 1 snippet$log () -> ref
   global.get 2   ; log.state
   i32.const 2
   i32.eq
@@ -85,7 +80,7 @@ fn 2 snippet$log () -> ref
   else
     i32.const 1
     global.set 2   ; log.state
-    call 10   ; snippet$log$singleton
+    call 9   ; snippet$log$singleton
     global.set 3   ; log.instance
     i32.const 2
     global.set 2   ; log.state
@@ -95,7 +90,7 @@ fn 2 snippet$log () -> ref
   unreachable "singleton `log` called while it initialises"
 end
 
-fn 3 snippet$start () -> ref
+fn 2 snippet$start () -> ref
   global.get 4   ; start.state
   i32.const 2
   i32.eq
@@ -110,7 +105,7 @@ fn 3 snippet$start () -> ref
   else
     i32.const 1
     global.set 4   ; start.state
-    call 11   ; snippet$start$singleton
+    call 10   ; snippet$start$singleton
     global.set 5   ; start.instance
     i32.const 2
     global.set 4   ; start.state
@@ -120,7 +115,7 @@ fn 3 snippet$start () -> ref
   unreachable "singleton `start` called while it initialises"
 end
 
-fn 4 snippet$greeting () -> string
+fn 3 snippet$greeting () -> string
   global.get 6   ; greeting.state
   i32.const 2
   i32.eq
@@ -135,7 +130,7 @@ fn 4 snippet$greeting () -> string
   else
     i32.const 1
     global.set 6   ; greeting.state
-    call 12   ; snippet$greeting$singleton
+    call 11   ; snippet$greeting$singleton
     global.set 7   ; greeting.instance
     i32.const 2
     global.set 6   ; greeting.state
@@ -145,7 +140,7 @@ fn 4 snippet$greeting () -> string
   unreachable "singleton `greeting` called while it initialises"
 end
 
-fn 5 snippet$probed () -> bool
+fn 4 snippet$probed () -> bool
   global.get 8   ; probed.state
   i32.const 2
   i32.eq
@@ -160,7 +155,7 @@ fn 5 snippet$probed () -> bool
   else
     i32.const 1
     global.set 8   ; probed.state
-    call 13   ; snippet$probed$singleton
+    call 12   ; snippet$probed$singleton
     global.set 9   ; probed.instance
     i32.const 2
     global.set 8   ; probed.state
@@ -170,7 +165,7 @@ fn 5 snippet$probed () -> bool
   unreachable "singleton `probed` called while it initialises"
 end
 
-fn 6 snippet$announce () -> void
+fn 5 snippet$announce () -> void
   global.get 10   ; announce.state
   i32.const 2
   i32.eq
@@ -184,7 +179,7 @@ fn 6 snippet$announce () -> void
   else
     i32.const 1
     global.set 10   ; announce.state
-    call 14   ; snippet$announce$singleton
+    call 13   ; snippet$announce$singleton
     i32.const 2
     global.set 10   ; announce.state
     return
@@ -192,7 +187,7 @@ fn 6 snippet$announce () -> void
   unreachable "singleton `announce` called while it initialises"
 end
 
-fn 7 snippet$bump () -> void
+fn 6 snippet$bump () -> void
   local __place_operand_0 ref
   local $add_checked_8 i32
   local __buf_1 ref
@@ -207,7 +202,7 @@ fn 7 snippet$bump () -> void
     global.get 1   ; counter.instance
     local.set 0   ; __place_operand_0
   else
-    call 1   ; snippet$counter
+    call 0   ; snippet$counter
     local.set 0   ; __place_operand_0
   end $L0
   local.get 0   ; __place_operand_0
@@ -226,7 +221,7 @@ fn 7 snippet$bump () -> void
     global.get 3   ; log.instance
     local.set 0   ; __place_operand_0
   else
-    call 2   ; snippet$log
+    call 1   ; snippet$log
     local.set 0   ; __place_operand_0
   end $L1
   i64.const 25
@@ -237,7 +232,7 @@ fn 7 snippet$bump () -> void
   local.get 2   ; __buf_1
   local.get 3   ; __off_2
   string.const 0   ; "bump "
-  call 17   ; std_core$write_string_at
+  call 16   ; std_core$write_string_at
   local.set 3   ; __off_2
   global.get 0   ; counter.state
   i32.const 2
@@ -246,7 +241,7 @@ fn 7 snippet$bump () -> void
     global.get 1   ; counter.instance
     local.set 4   ; if_res
   else
-    call 1   ; snippet$counter
+    call 0   ; snippet$counter
     local.set 4   ; if_res
   end $L2
   local.get 4   ; if_res
@@ -257,11 +252,11 @@ fn 7 snippet$bump () -> void
   local.get 2   ; __buf_1
   local.get 3   ; __off_2
   local.get 5   ; $cast_29
-  call 18   ; std_core$write_int
+  call 17   ; std_core$write_int
   local.set 3   ; __off_2
   local.get 2   ; __buf_1
   local.get 3   ; __off_2
-  call 16   ; std_core$finish_buffer
+  call 15   ; std_core$finish_buffer
   local.set 6   ; $call_31
   local.get 0   ; __place_operand_0
   local.get 6   ; $call_31
@@ -269,7 +264,7 @@ fn 7 snippet$bump () -> void
   return
 end
 
-fn 8 snippet$main () -> i32
+fn 7 snippet$main () -> i32
   local __buf_0 ref
   local __off_1 i64
   local if_res bool
@@ -278,8 +273,8 @@ fn 8 snippet$main () -> i32
   local $call_57 i64
   local $cast_63 i64
   local if_res ref
-  call 6   ; snippet$announce
-  call 6   ; snippet$announce
+  call 5   ; snippet$announce
+  call 5   ; snippet$announce
   i64.const 11
   buffer.new
   local.set 0   ; __buf_0
@@ -292,18 +287,18 @@ fn 8 snippet$main () -> i32
     global.get 9   ; probed.instance
     local.set 2   ; if_res
   else
-    call 5   ; snippet$probed
+    call 4   ; snippet$probed
     local.set 2   ; if_res
   end $L0
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
   local.get 2   ; if_res
-  call 19   ; std_core$write_bool
+  call 18   ; std_core$write_bool
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
   string.const 1   ; " "
-  call 17   ; std_core$write_string_at
+  call 16   ; std_core$write_string_at
   local.set 1   ; __off_1
   global.get 8   ; probed.state
   i32.const 2
@@ -312,20 +307,20 @@ fn 8 snippet$main () -> i32
     global.get 9   ; probed.instance
     local.set 2   ; if_res
   else
-    call 5   ; snippet$probed
+    call 4   ; snippet$probed
     local.set 2   ; if_res
   end $L1
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
   local.get 2   ; if_res
-  call 19   ; std_core$write_bool
+  call 18   ; std_core$write_bool
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
-  call 16   ; std_core$finish_buffer
-  call 23   ; std_console$println__string
-  call 7   ; snippet$bump
-  call 7   ; snippet$bump
+  call 15   ; std_core$finish_buffer
+  call 22   ; std_console$println__string
+  call 6   ; snippet$bump
+  call 6   ; snippet$bump
   global.get 4   ; start.state
   i32.const 2
   i32.eq
@@ -333,7 +328,7 @@ fn 8 snippet$main () -> i32
     global.get 5   ; start.instance
     local.set 0   ; __buf_0
   else
-    call 3   ; snippet$start
+    call 2   ; snippet$start
     local.set 0   ; __buf_0
   end $L2
   local.get 0   ; __buf_0
@@ -352,7 +347,7 @@ fn 8 snippet$main () -> i32
     global.get 1   ; counter.instance
     local.set 0   ; __buf_0
   else
-    call 1   ; snippet$counter
+    call 0   ; snippet$counter
     local.set 0   ; __buf_0
   end $L3
   local.get 0   ; __buf_0
@@ -366,7 +361,7 @@ fn 8 snippet$main () -> i32
     global.get 3   ; log.instance
     local.set 0   ; __buf_0
   else
-    call 2   ; snippet$log
+    call 1   ; snippet$log
     local.set 0   ; __buf_0
   end $L4
   local.get 0   ; __buf_0
@@ -379,7 +374,7 @@ fn 8 snippet$main () -> i32
     global.get 3   ; log.instance
     local.set 0   ; __buf_0
   else
-    call 2   ; snippet$log
+    call 1   ; snippet$log
     local.set 0   ; __buf_0
   end $L5
   local.get 0   ; __buf_0
@@ -402,32 +397,32 @@ fn 8 snippet$main () -> i32
   local.get 0   ; __buf_0
   local.get 5   ; $call_57
   local.get 6   ; $cast_63
-  call 18   ; std_core$write_int
+  call 17   ; std_core$write_int
   local.set 5   ; $call_57
   local.get 0   ; __buf_0
   local.get 5   ; $call_57
   string.const 1   ; " "
-  call 17   ; std_core$write_string_at
+  call 16   ; std_core$write_string_at
   local.set 5   ; $call_57
   local.get 0   ; __buf_0
   local.get 5   ; $call_57
   local.get 1   ; __off_1
-  call 18   ; std_core$write_int
+  call 17   ; std_core$write_int
   local.set 5   ; $call_57
   local.get 0   ; __buf_0
   local.get 5   ; $call_57
   string.const 1   ; " "
-  call 17   ; std_core$write_string_at
+  call 16   ; std_core$write_string_at
   local.set 5   ; $call_57
   local.get 0   ; __buf_0
   local.get 5   ; $call_57
   local.get 4   ; __p_5
-  call 17   ; std_core$write_string_at
+  call 16   ; std_core$write_string_at
   local.set 5   ; $call_57
   local.get 0   ; __buf_0
   local.get 5   ; $call_57
-  call 16   ; std_core$finish_buffer
-  call 23   ; std_console$println__string
+  call 15   ; std_core$finish_buffer
+  call 22   ; std_console$println__string
   i64.const 41
   buffer.new
   local.set 0   ; __buf_0
@@ -440,7 +435,7 @@ fn 8 snippet$main () -> i32
     global.get 5   ; start.instance
     local.set 7   ; if_res
   else
-    call 3   ; snippet$start
+    call 2   ; snippet$start
     local.set 7   ; if_res
   end $L6
   local.get 7   ; if_res
@@ -451,12 +446,12 @@ fn 8 snippet$main () -> i32
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
   local.get 5   ; $call_57
-  call 18   ; std_core$write_int
+  call 17   ; std_core$write_int
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
   string.const 1   ; " "
-  call 17   ; std_core$write_string_at
+  call 16   ; std_core$write_string_at
   local.set 1   ; __off_1
   data.const 0 11   ; pool[0] snippet$Counter[]
   i64.const 0
@@ -468,64 +463,67 @@ fn 8 snippet$main () -> i32
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
   local.get 5   ; $call_57
-  call 18   ; std_core$write_int
+  call 17   ; std_core$write_int
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
-  call 16   ; std_core$finish_buffer
-  call 23   ; std_console$println__string
+  call 15   ; std_core$finish_buffer
+  call 22   ; std_console$println__string
   global.get 6   ; greeting.state
   i32.const 2
   i32.eq
   if $L7 void
     global.get 7   ; greeting.instance
-    call 23   ; std_console$println__string
+    call 22   ; std_console$println__string
     i32.const 0
     return
   end $L7
-  call 4   ; snippet$greeting
-  call 23   ; std_console$println__string
+  call 3   ; snippet$greeting
+  call 22   ; std_console$println__string
   i32.const 0
   return
 end
 
-fn 9 snippet$counter$singleton () -> ref
+fn 8 snippet$counter$singleton () -> ref
   string.const 2   ; "counter built"
-  call 23   ; std_console$println__string
+  call 22   ; std_console$println__string
   i32.const 0
   struct.new 2   ; snippet$Counter
   return
 end
 
-fn 10 snippet$log$singleton () -> ref
+fn 9 snippet$log$singleton () -> ref
   array.new 3 0   ; string[]
   return
 end
 
-fn 11 snippet$start$singleton () -> ref
-  call 0   ; __const_snippet$DEFAULT
+fn 10 snippet$start$singleton () -> ref
+  data.const 0 11   ; pool[0] snippet$Counter[]
+  i64.const 0
+  array.get 11 safe   ; snippet$Counter[]
+  call.import 0   ; __copy__snippet_Counter
   return
 end
 
-fn 12 snippet$greeting$singleton () -> string
+fn 11 snippet$greeting$singleton () -> string
   string.const 3   ; "hello singleton"
   return
 end
 
-fn 13 snippet$probed$singleton () -> bool
+fn 12 snippet$probed$singleton () -> bool
   string.const 4   ; "probed"
-  call 23   ; std_console$println__string
+  call 22   ; std_console$println__string
   bool.const true
   return
 end
 
-fn 14 snippet$announce$singleton () -> void
+fn 13 snippet$announce$singleton () -> void
   string.const 5   ; "announced"
-  call 23   ; std_console$println__string
+  call 22   ; std_console$println__string
   return
 end
 
-fn 15 concat_2 (string,string) -> string
+fn 14 concat_2 (string,string) -> string
   local c0 i64
   local $call_4 i64
   local buf ref
@@ -554,14 +552,14 @@ fn 15 concat_2 (string,string) -> string
   return
 end
 
-fn 16 std_core$finish_buffer (ref,i64) -> string
+fn 15 std_core$finish_buffer (ref,i64) -> string
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   buffer_to_string
   return
 end
 
-fn 17 std_core$write_string_at (ref,i64,string) -> i64
+fn 16 std_core$write_string_at (ref,i64,string) -> i64
   local $call_3 i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
@@ -576,7 +574,7 @@ fn 17 std_core$write_string_at (ref,i64,string) -> i64
   return
 end
 
-fn 18 std_core$write_int (ref,i64,i64) -> i64
+fn 17 std_core$write_int (ref,i64,i64) -> i64
   local neg bool
   local ndigits i64
   local m i64
@@ -690,24 +688,24 @@ fn 18 std_core$write_int (ref,i64,i64) -> i64
   return
 end
 
-fn 19 std_core$write_bool (ref,i64,bool) -> i64
+fn 18 std_core$write_bool (ref,i64,bool) -> i64
   local.get 2   ; arg 2
   if $L0 void
   else
     local.get 0   ; arg 0
     local.get 1   ; arg 1
     string.const 7   ; "false"
-    call 17   ; std_core$write_string_at
+    call 16   ; std_core$write_string_at
     return
   end $L0
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   string.const 6   ; "true"
-  call 17   ; std_core$write_string_at
+  call 16   ; std_core$write_string_at
   return
 end
 
-fn 20 std_console$write (u8,string) -> void
+fn 19 std_console$write (u8,string) -> void
   local buf ref
   local sent i64
   local $len_7 i64
@@ -718,12 +716,12 @@ fn 20 std_console$write (u8,string) -> void
   local $cast_17 i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 21   ; std_console$write_text
+  call 20   ; std_console$write_text
   if $L0 void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 0   ; std_core$Runtime$bytes
+  call.import 1   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -749,7 +747,7 @@ fn 20 std_console$write (u8,string) -> void
       local.get 0   ; arg 0
       local.get 6   ; chunk
       local.get 7   ; $len_12
-      call 22   ; std_console$write_bytes
+      call 21   ; std_console$write_bytes
       local.tee 8   ; n
       i32.const 0
       i32.le
@@ -769,12 +767,12 @@ fn 20 std_console$write (u8,string) -> void
   return
 end
 
-fn 21 std_console$write_text (u8,string) -> bool
+fn 20 std_console$write_text (u8,string) -> bool
   bool.const false
   return
 end
 
-fn 22 std_console$write_bytes (u8,ref,i64) -> i32
+fn 21 std_console$write_bytes (u8,ref,i64) -> i32
   local fd i32
   local written i64
   local.get 0   ; arg 0
@@ -790,16 +788,16 @@ fn 22 std_console$write_bytes (u8,ref,i64) -> i32
   local.get 3   ; fd
   local.get 1   ; arg 1
   local.get 2   ; arg 2
-  call.import 1   ; system_posix$sys_write
+  call.import 2   ; system_posix$sys_write
   local.tee 4   ; written
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 2   ; system_posix$sys_last_errno
+    call.import 3   ; system_posix$sys_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 3   ; system_posix$sys_end_on_broken_pipe
+      call.import 4   ; system_posix$sys_end_on_broken_pipe
       local.get 4   ; written
       i64.to_i32
       return
@@ -813,14 +811,14 @@ fn 22 std_console$write_bytes (u8,ref,i64) -> i32
   return
 end
 
-fn 23 std_console$println__string (string) -> void
+fn 22 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
   string.const 8   ; "\n"
-  call 15   ; concat_2
+  call 14   ; concat_2
   local.set 1   ; $call_3
   i32.const 0
   local.get 1   ; $call_3
-  call 20   ; std_console$write
+  call 19   ; std_console$write
   return
 end

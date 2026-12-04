@@ -2,12 +2,10 @@
 
 ## snippet
   storage
-    const ITEMS: Item[]  data pool #0, built again by __const_snippet$ITEMS for a use that reads it fresh
+    const ITEMS: Item[]  data pool #0, copied by __copy__snippet_Item__ for a use that reads it fresh
   snippet.Inner :: struct { tag: string }  // snippet$Inner
   snippet.Item :: struct { name: string, inner: Inner[] }  // snippet$Item
-  __const_snippet$ITEMS :: fn() -> Item[] {
-      [Item { .name = "first", .inner = [Inner { .tag = "a" }] :Inner[] }, Item { .name = "second", .inner = [] :Inner[] }] :Item[]
-  }
+  __copy__snippet_Item__ :: fn(value: Item[]) -> Item[]
   snippet.main :: fn() -> i32 {  // snippet$main
       dst: Item[] = [] :Item[]
       @array.push_all(dst, @fresh(snippet.ITEMS))

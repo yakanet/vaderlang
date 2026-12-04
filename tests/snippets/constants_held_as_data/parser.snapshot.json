@@ -15,6 +15,15 @@
         "decorators": []
       },
       {
+        "kind": "ImportDecl",
+        "path": "std/math",
+        "binding": {
+          "kind": "named-namespace",
+          "name": "Math"
+        },
+        "decorators": []
+      },
+      {
         "kind": "StructDecl",
         "name": "Box",
         "visibility": "private",
@@ -173,6 +182,56 @@
                   {
                     "kind": "text",
                     "value": "box"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "decorators": []
+      },
+      {
+        "kind": "ConstDecl",
+        "name": "CIRCLE",
+        "visibility": "private",
+        "type": null,
+        "value": {
+          "kind": "StructLitExpr",
+          "typeName": {
+            "kind": "GenericInstExpr",
+            "callee": {
+              "kind": "IdentExpr",
+              "name": "Box"
+            },
+            "typeArgs": [
+              {
+                "kind": "IdentExpr",
+                "name": "f64"
+              }
+            ]
+          },
+          "items": [
+            {
+              "kind": "field",
+              "name": "value",
+              "value": {
+                "kind": "FieldExpr",
+                "target": {
+                  "kind": "IdentExpr",
+                  "name": "Math"
+                },
+                "field": "PI"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "value": {
+                "kind": "StringLitExpr",
+                "parts": [
+                  {
+                    "kind": "text",
+                    "value": "circle"
                   }
                 ]
               }
@@ -559,6 +618,61 @@
                               "name": "BOX"
                             },
                             "field": "value"
+                          }
+                        }
+                      ]
+                    },
+                    "spread": false
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "ExprStmt",
+              "expr": {
+                "kind": "CallExpr",
+                "callee": {
+                  "kind": "IdentExpr",
+                  "name": "println"
+                },
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "StringLitExpr",
+                      "parts": [
+                        {
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "FieldExpr",
+                            "target": {
+                              "kind": "IdentExpr",
+                              "name": "CIRCLE"
+                            },
+                            "field": "label"
+                          }
+                        },
+                        {
+                          "kind": "text",
+                          "value": " "
+                        },
+                        {
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "BinaryExpr",
+                            "op": "gt",
+                            "left": {
+                              "kind": "FieldExpr",
+                              "target": {
+                                "kind": "IdentExpr",
+                                "name": "CIRCLE"
+                              },
+                              "field": "value"
+                            },
+                            "right": {
+                              "kind": "FloatLitExpr",
+                              "value": 3.14
+                            }
                           }
                         }
                       ]

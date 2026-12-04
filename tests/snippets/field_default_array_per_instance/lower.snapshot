@@ -2,10 +2,8 @@
 
 ## snippet
   storage
-    const NO_TAGS: string[]  data pool #0, built again by __const_snippet$NO_TAGS for a use that reads it fresh
-  __const_snippet$NO_TAGS :: fn() -> string[] {
-      [] :string[]
-  }
+    const NO_TAGS: string[]  data pool #0, copied by __copy__string__ for a use that reads it fresh
+  __copy__string__ :: fn(value: string[]) -> string[]
   snippet.Log :: struct { lines: string[] }  // snippet$Log
   snippet.Tagged :: struct { tags: string[] }  // snippet$Tagged
   snippet.main :: fn() -> i32 {  // snippet$main
