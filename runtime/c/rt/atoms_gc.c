@@ -185,6 +185,7 @@ static void vader_atom_sweep(void) {
         if (e->parent == 0 && e->data != NULL && e->len > 0) {
             free((void*) e->data);
         }
+        g_atom_live_bytes -= vader_atom_held_bytes(e->parent, e->len);
         e->parent        = 0;
         e->parent_offset = 0;
         e->len           = 0;

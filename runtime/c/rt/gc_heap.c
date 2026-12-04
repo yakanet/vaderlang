@@ -54,7 +54,11 @@ static char*  g_old_committed = NULL;   /* end of the committed prefix, >= g_old
 static char*  g_old_block_end = NULL;   /* g_old_block + reservation capacity */
 static size_t g_old_capacity  = 0;      /* reservation size in bytes (== the cap) */
 static size_t g_old_live_bytes = 0;     /* slot bytes held by live old objects (accumulates the workers' reports; recomputed exact at sweep) */
-static size_t g_old_live_after_major = 0;  /* g_old_live_bytes right after the last sweep: the reclamation-trigger baseline */
+/* What the atoms minted at run time hold outside the heap: an entry each, and the
+ * bytes of those that own theirs. Only a major frees them, so they weigh on its
+ * trigger as the old generation does. */
+static size_t g_atom_live_bytes = 0;
+static size_t g_live_after_major = 0;  /* old and atom bytes right after the last major: the reclamation-trigger baseline */
 static int    g_old_alloc_failed_at_cap = 0;  /* set when a carve hit the cap with no region to reuse */
 
 /* By class, the regions with room that no worker allocates in, linked by
@@ -666,7 +670,7 @@ void vader_gc_init(void) {
     memset(g_old_large_bins, 0, sizeof g_old_large_bins);
     g_old_large_top_bin = 0;
     g_old_live_bytes = 0;
-    g_old_live_after_major = 0;
+    g_live_after_major = 0;
     g_mark_value     = 1u;
 
     /* A card table covers the whole reservation, one byte per VADER_CARD_BYTES.
@@ -711,7 +715,7 @@ void vader_gc_shutdown(void) {
     g_old_region_table = NULL;
     g_old_region_count = g_old_region_limit = g_old_region_committed = 0;
     g_old_block = g_old_bump = g_old_committed = g_old_block_end = NULL;
-    g_old_capacity = g_old_live_bytes = g_old_live_after_major = 0;
+    g_old_capacity = g_old_live_bytes = g_live_after_major = 0;
     memset(g_old_large_bins, 0, sizeof g_old_large_bins);
     g_old_large_top_bin = 0;
     memset(g_old_pools, 0, sizeof g_old_pools);
@@ -789,14 +793,15 @@ static void vader_young_grow_for(vader_worker_t* w, size_t aligned) {
  * allocator (a safe point: not re-entrant into a collect). The slab never
  * compacts, so without this the old footprint would equal the TOTAL promotion
  * volume (dead never swept) instead of the live set. Fire a major (which
- * sweeps dead old) once the old footprint has grown past
- * `live_after_last_major x HEADROOM`, never below VADER_GC_OLD_MAJOR_FLOOR (so
- * small programs never major). */
+ * sweeps dead old, and the dead atoms) once the old footprint and the atoms'
+ * have grown past `live_after_last_major x HEADROOM`, never below
+ * VADER_GC_OLD_MAJOR_FLOOR (so small programs never major). */
 static void vader_old_maybe_major(void) {
-    size_t threshold = g_old_live_after_major
+    size_t atoms = __atomic_load_n(&g_atom_live_bytes, __ATOMIC_RELAXED);
+    size_t threshold = g_live_after_major
         * (size_t) VADER_GC_OLD_HEADROOM_NUM / (size_t) VADER_GC_OLD_HEADROOM_DEN;
     if (threshold < (size_t) VADER_GC_OLD_MAJOR_FLOOR) threshold = (size_t) VADER_GC_OLD_MAJOR_FLOOR;
-    if (vader_old_live() > threshold) {
+    if (vader_old_live() + atoms > threshold) {
         vader_major_collect();
     }
 }

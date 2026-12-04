@@ -170,6 +170,7 @@ void vader_atom_shutdown(void) {
     atomic_store_explicit(&g_atoms.index, 0u, memory_order_relaxed);
     free(g_atoms.free_list);
     vader_atom_entries      = NULL;
+    g_atom_live_bytes       = 0;
     g_atoms.free_list       = NULL;
     g_atoms.count           = 0;
     g_atoms.capacity        = 0;
@@ -592,6 +593,14 @@ static vader_atom_t vader_atom_alloc_slot(void) {
     return g_atoms.count++;
 }
 
+/* What an atom minted at run time holds outside the heap, counted in
+ * `g_atom_live_bytes`: its entry, and its bytes when it owns them (`parent` 0). */
+static size_t vader_atom_held_bytes(vader_atom_t parent, size_t len) {
+    size_t held = sizeof(vader_atom_entry_t);
+    if (parent == 0) held += len + 1u;
+    return held;
+}
+
 /* Write every field of the entry of atom `a`. */
 static void vader_atom_entry_set(vader_atom_t a, vader_atom_t parent, size_t parent_offset,
                                  const char* data, size_t len, vader_u16_t flags, uint64_t hash) {
@@ -610,16 +619,20 @@ static void vader_atom_entry_set(vader_atom_t a, vader_atom_t parent, size_t par
  * a tombstone again, as the sweep expects of the ids a thread holds, and given
  * back to this thread. */
 static vader_atom_t vader_atom_install(vader_atom_t a, uint64_t hash, const char* data, size_t len) {
-    if (!vader_atom_pooled()) {
+    vader_atom_t found = a;
+    if (vader_atom_pooled()) {
+        found = vader_atom_publish(a, hash, data, len);
+    } else {
         vader_atom_index_add(a, hash);
-        return a;
     }
-    vader_atom_t found = vader_atom_publish(a, hash, data, len);
     if (found != a) {
         vader_atom_entry_set(a, 0, 0, NULL, 0, 0, 0);
         t_atom_ids[t_atom_ids_len++] = a;
+        return found;
     }
-    return found;
+    const vader_atom_entry_t* e = &vader_atom_entries[a];
+    __atomic_fetch_add(&g_atom_live_bytes, vader_atom_held_bytes(e->parent, e->len), __ATOMIC_RELAXED);
+    return a;
 }
 
 /* ---- public intern API --------------------------------------------------- */

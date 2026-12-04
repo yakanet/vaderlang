@@ -1026,7 +1026,6 @@ void vader_major_collect(void) {
      * marked now, or freed. */
     vader_old_sweep();
     for (size_t i = 0; i < g_worker_count; i++) g_workers[i]->monitor_born_len = 0u;
-    g_old_live_after_major = g_old_live_bytes;   /* reclamation-trigger baseline */
     vader_gc_old_histogram();
 
     /* The card table stays as it is. Step 1's minor left a card dirty exactly
@@ -1036,6 +1035,7 @@ void vader_major_collect(void) {
     w->cycle = VADER_CYCLE_NONE;
     w->counts.collections++;
     vader_atom_gc_collect();
+    g_live_after_major = g_old_live_bytes + g_atom_live_bytes;   /* reclamation-trigger baseline */
     vader_gc_resume_world();
 }
 

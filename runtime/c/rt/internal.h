@@ -68,7 +68,8 @@ static char* g_old_block;
 static char* g_old_bump;
 static size_t g_old_capacity;
 static size_t g_old_live_bytes;
-static size_t g_old_live_after_major;
+static size_t g_live_after_major;
+static size_t g_atom_live_bytes;
 static vader_old_region_t* g_old_region_table;
 static size_t g_old_region_count;
 static int g_gc_initialized;
@@ -285,6 +286,7 @@ static void vader_atom_pool_start(vader_u32_t workers);
 static vader_atom_index_t* vader_atom_index_current(void);
 static void vader_atom_index_put(vader_atom_index_t* index, vader_atom_t a, uint64_t hash);
 static void vader_atom_index_free(vader_atom_index_t* index);
+static size_t vader_atom_held_bytes(vader_atom_t parent, size_t len);
 
 /* ---- arrays.c ------------------------------------------------------------ */
 
