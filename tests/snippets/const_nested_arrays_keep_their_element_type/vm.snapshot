@@ -1,0 +1,10 @@
+# stdout
+5
+i32 1
+string a
+i32 2
+5 1.5
+7
+true
+# exit
+0

@@ -1,0 +1,51 @@
+// A constant's nested array is laid out as an array of its type built at run time
+// is: the element type decides how its slots are stored, never the elements it
+// happens to hold. An empty `i32[]` is packed, so a copy takes a push; an
+// `(i32 | string)[]` whose first element is an `i32` still boxes its strings; a
+// `(Point | null)[]` holds plain references.
+
+module "snippet"
+
+import "std/console"
+
+Point :: struct { x: i32, y: i32 }
+
+Shelf :: struct {
+    mixed:  (i32 | string)[]
+    empty:  i32[]
+    floats: f64[]
+    points: (Point | null)[]
+}
+
+GRID: i32[][]: [[], [1, 2]]
+
+SHELF :: Shelf {
+    .mixed = [1, "a", 2],
+    .empty = [],
+    .floats = [],
+    .points = [Point { .x = 3, .y = 4 }, null],
+}
+
+describe :: fn(c: i32 | string) -> string = if c is string { "string ${c}" } else { "i32 ${c}" }
+
+main :: fn() -> i32 {
+    grid :: GRID
+    grid[0].push(3)
+    println("${grid[0][0] + grid[1][1]}")
+
+    for c in SHELF.mixed {
+        println(describe(c))
+    }
+
+    shelf :: SHELF
+    shelf.empty.push(5)
+    shelf.floats.push(1.5)
+    println("${shelf.empty[0]} ${shelf.floats[0]}")
+
+    first :: SHELF.points[0]
+    if first != null {
+        println("${first.x + first.y}")
+    }
+    println("${SHELF.points[1] == null}")
+    return 0
+}

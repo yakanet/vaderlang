@@ -1,0 +1,88 @@
+# Typecheck
+
+## tests/snippets/const_nested_arrays_keep_their_element_type
+  FnDecl         describe             :: fn(i32 | string) -> string
+  ConstDecl      GRID                 :: i32[][]
+  FnDecl         main                 :: fn() -> i32
+  StructDecl     Point                :: Point
+  ConstDecl      SHELF                :: Shelf
+  StructDecl     Shelf                :: Shelf
+  expr 20:16    SeqLitExpr     :: i32[][]
+  expr 20:17    SeqLitExpr     :: i32[]
+  expr 20:21    SeqLitExpr     :: i32[]
+  expr 22:10    StructLitExpr  :: Shelf
+  expr 23:14    SeqLitExpr     :: (i32 | string)[]
+  expr 23:18    StringLitExpr  :: string
+  expr 24:14    SeqLitExpr     :: i32[]
+  expr 25:15    SeqLitExpr     :: f64[]
+  expr 26:15    SeqLitExpr     :: (null | Point)[]
+  expr 26:16    StructLitExpr  :: Point
+  expr 29:45    IfExpr         :: string
+  expr 29:48    BinaryExpr     :: bool
+  expr 29:48    IdentExpr      :: i32 | string
+  expr 29:53    IdentExpr      :: string
+  expr 29:62    StringLitExpr  :: string
+  expr 29:72    IdentExpr      :: string
+  expr 29:85    StringLitExpr  :: string
+  expr 29:92    IdentExpr      :: i32
+  expr 32:13    IdentExpr      :: i32[][]
+  expr 33:5     CallExpr       :: void
+  expr 33:5     FieldExpr      :: fn(i32) -> void
+  expr 33:5     IdentExpr      :: i32[][]
+  expr 33:5     IndexExpr      :: i32[]
+  expr 34:13    StringLitExpr  :: string
+  expr 34:16    BinaryExpr     :: i32
+  expr 34:16    IdentExpr      :: i32[][]
+  expr 34:16    IndexExpr      :: i32
+  expr 34:16    IndexExpr      :: i32[]
+  expr 34:29    IdentExpr      :: i32[][]
+  expr 34:29    IndexExpr      :: i32
+  expr 34:29    IndexExpr      :: i32[]
+  expr 34:5     CallExpr       :: void
+  expr 34:5     IdentExpr      :: fn(T) -> void
+  expr 36:14    FieldExpr      :: (i32 | string)[]
+  expr 36:14    IdentExpr      :: Shelf
+  expr 37:17    CallExpr       :: string
+  expr 37:17    IdentExpr      :: fn(i32 | string) -> string
+  expr 37:26    IdentExpr      :: i32 | string
+  expr 37:9     CallExpr       :: void
+  expr 37:9     IdentExpr      :: fn(T) -> void
+  expr 40:14    IdentExpr      :: Shelf
+  expr 41:5     CallExpr       :: void
+  expr 41:5     FieldExpr      :: fn(i32) -> void
+  expr 41:5     FieldExpr      :: i32[]
+  expr 41:5     IdentExpr      :: Shelf
+  expr 42:5     CallExpr       :: void
+  expr 42:5     FieldExpr      :: f64[]
+  expr 42:5     FieldExpr      :: fn(f64) -> void
+  expr 42:5     IdentExpr      :: Shelf
+  expr 43:13    StringLitExpr  :: string
+  expr 43:16    FieldExpr      :: i32[]
+  expr 43:16    IdentExpr      :: Shelf
+  expr 43:16    IndexExpr      :: i32
+  expr 43:34    FieldExpr      :: f64[]
+  expr 43:34    IdentExpr      :: Shelf
+  expr 43:34    IndexExpr      :: f64
+  expr 43:5     CallExpr       :: void
+  expr 43:5     IdentExpr      :: fn(T) -> void
+  expr 45:14    FieldExpr      :: (null | Point)[]
+  expr 45:14    IdentExpr      :: Shelf
+  expr 45:14    IndexExpr      :: null | Point
+  expr 46:5     IfExpr         :: void
+  expr 46:8     BinaryExpr     :: bool
+  expr 46:8     IdentExpr      :: null | Point
+  expr 47:17    StringLitExpr  :: string
+  expr 47:20    BinaryExpr     :: i32
+  expr 47:20    FieldExpr      :: i32
+  expr 47:20    IdentExpr      :: Point
+  expr 47:30    FieldExpr      :: i32
+  expr 47:30    IdentExpr      :: Point
+  expr 47:9     CallExpr       :: void
+  expr 47:9     IdentExpr      :: fn(T) -> void
+  expr 49:13    StringLitExpr  :: string
+  expr 49:16    BinaryExpr     :: bool
+  expr 49:16    FieldExpr      :: (null | Point)[]
+  expr 49:16    IdentExpr      :: Shelf
+  expr 49:16    IndexExpr      :: null | Point
+  expr 49:5     CallExpr       :: void
+  expr 49:5     IdentExpr      :: fn(T) -> void

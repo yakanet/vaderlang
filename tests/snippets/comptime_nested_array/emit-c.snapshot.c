@@ -93,12 +93,12 @@ static const VADER_ARRAY_STATIC_BUF(int32_t, 2) vader_data_0_e0_f1_x2_buf = {
 	VADER_STATIC_BUF_HEADER(7u, 7u, 2u), .slots = { (int32_t) UINT64_C(2), (int32_t) UINT64_C(20) },
 };
 static const vader_array_t vader_data_0_e0_f1_x2 = VADER_STATIC_ARRAY(10u, 2u, &vader_data_0_e0_f1_x2_buf);
-static const VADER_ARRAY_STATIC_BUF(vader_box_t, 3) vader_data_0_e0_f1_buf = {
-	VADER_STATIC_BUF_HEADER(10u, 0u, 3u),
+static const VADER_ARRAY_STATIC_BUF(void*, 3) vader_data_0_e0_f1_buf = {
+	VADER_STATIC_BUF_HEADER(10u, 13u, 3u),
 	.slots = {
-		{ 10u, 0u, { .obj = (void*) (vader_array_t*) &vader_data_0_e0_f1_x0 } },
-		{ 10u, 0u, { .obj = (void*) (vader_array_t*) &vader_data_0_e0_f1_x1 } },
-		{ 10u, 0u, { .obj = (void*) (vader_array_t*) &vader_data_0_e0_f1_x2 } },
+		(void*) (vader_array_t*) &vader_data_0_e0_f1_x0,
+		(void*) (vader_array_t*) &vader_data_0_e0_f1_x1,
+		(void*) (vader_array_t*) &vader_data_0_e0_f1_x2,
 	},
 };
 static const vader_array_t vader_data_0_e0_f1 = VADER_STATIC_ARRAY(9u, 3u, &vader_data_0_e0_f1_buf);

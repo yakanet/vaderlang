@@ -890,8 +890,9 @@ emit_data_value :: fn(
     return number(0)
 }
 
-// A nested array field (e.g. a struct's `T[]` field). Primitive-element arrays
-// inline concrete-typed slots ; otherwise a boxed slot buffer of element statics.
+// A nested array field (e.g. a struct's `T[]` field). Its slots are those an
+// array of its type built at run time has: the element type decides them, never
+// the elements, so an empty `i32[]` is packed and an `(i32 | string)[]` boxed.
 emit_nested_array :: fn(
     ctx: EmitCtx,
     items: CTopLevel[],
@@ -900,26 +901,43 @@ emit_nested_array :: fn(
     atom_of: Map<string,
     i32>,
 ) -> CExpression {
-    // The storage kind comes from the elements, prim leaves at the width they are
-    // stored in.
-    kind :: element_storage_kind(a.elements)
+    types :: ctx.module.types
+    element_tag :: array_element_tag(types, a.type_id)
+    kind :: array_kind_of(types[element_tag], types)
     array :: PoolArray {
         .name = name,
         .storage = global_storage(ctx.split),
         .type_id = a.type_id,
-        .element_tag = array_element_tag(ctx.module.types, a.type_id),
+        .element_tag = element_tag,
     }
     slots: CExpression[]: []
     for k in 0..<a.elements.len() {
-        element :: a.elements[k]
-        if kind == .Boxed {
-            slots.push(box_slot(ctx, items, element, "${name}_x${k}", atom_of))
-        } else if element is BcValPrim {
-            slots.push(data_slot(kind, element.bits))
-        }
+        slots.push(nested_slot(ctx, items, kind, a.elements[k], "${name}_x${k}", atom_of))
     }
     push_pool_array(items, array, c_type_for_array_kind(kind), kind, slots)
     return cast("vader_array_t*", address_of(verbatim(name)))
+}
+
+// One slot of a nested array whose elements are stored as `kind`.
+nested_slot :: fn(
+    ctx: EmitCtx,
+    items: CTopLevel[],
+    kind: ArrayKind,
+    element: BcDataValue,
+    name: string,
+    atom_of: Map<string,
+    i32>,
+) -> CExpression {
+    if kind == .Boxed {
+        return box_slot(ctx, items, element, name, atom_of)
+    }
+    if kind == .Ref {
+        return cast("void*", emit_data_value(ctx, items, element, name, atom_of))
+    }
+    if element is BcValPrim {
+        return data_slot(kind, element.bits)
+    }
+    panic("c_emit: a `${array_kind_name(kind)}` array holds a baked value of another kind")
 }
 
 // One struct field initialiser. Primitive fields inline their literal, string
@@ -1019,15 +1037,6 @@ boxed_string :: fn(tag: i32, atom: i32) -> CExpression = initializer_list([
     unsigned(i64(tag)), ZERO, initializer_list([designated(".s", unsigned(i64(atom)))]),
 ])
 
-// Storage kind of an array's elements: the first element's prim kind (enum/prim
-// arrays store at the repr width), or Boxed for struct / string / array elements.
-element_storage_kind :: fn(elements: BcDataValue[]) -> ArrayKind {
-    if elements.len() == 0 { return .Boxed }
-    p :: elements[0]
-    if p is BcValPrim { return p.kind }
-    return .Boxed
-}
-
 // One primitive-element `.rodata` buffer + array header. Concrete-typed slots so
 // the initialiser is a plain C aggregate.
 emit_prim_data_entry :: fn(items: CTopLevel[], array: PoolArray, pd: BcPrimData) -> void {
@@ -1092,8 +1101,7 @@ data_slot :: fn(kind: ArrayKind, bits: u64) -> CExpression {
     return cast(type, call("UINT64_C", [verbatim("${bits}")]))
 }
 
-// C slot type for a primitive `ArrayKind`. Mirrors `vader_array_element_size`
-// widths ; `Boxed` never reaches here (data pool is primitive-only).
+// C slot type for an `ArrayKind`. Mirrors `vader_array_element_size` widths.
 c_type_for_array_kind :: fn(k: ArrayKind) -> string = match k {
     .U8    -> "uint8_t"
     .U16   -> "uint16_t"
