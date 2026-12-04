@@ -37,7 +37,7 @@ evaluate_binary_expr :: fn(expr: AST.BinaryExpr, context: ComptimeContext) -> Ev
     // against, and the width the wrapping and bitwise operators wrap at, so a
     // comptime fold matches the run time. Empty string: unknown / non-integer,
     // never truncated (wide dtoa / crypto tables must keep full 64-bit precision).
-    rname :: resolved_int_name(context, expr.id)
+    rname :: resolved_primitive_name(context, expr.id)
     // The shift amount is masked to the width first : native `<<` on `int32_t`
     // masks to 5 bits (int64_t to 6), so `1 << 33` runs as `1 << 1`. Without
     // this the i64 tree-walk shift would compute `1 << 33` then wrap to 0.
@@ -100,7 +100,7 @@ numbers_of_two_types :: fn(left: ComptimeValue, right: ComptimeValue) -> bool {
 // `+`, `-` or `*` on two integers, checked at the width it folds at: an overflow
 // is an error, as it would stop the run.
 checked_int :: fn(expr: AST.BinaryExpr, left: IntValue, right: IntValue, rname: string) -> EvalResult {
-    type_name :: result_type_name(left, rname)
+    type_name :: result_type_name(left.type_name, rname)
     bits :: int_bits_of(type_name)
     value :: checked_int_op(expr.op, bits, is_unsigned_int_name(type_name), left.value, right.value)
     return checked_result(expr.span, value, type_name)
@@ -184,7 +184,7 @@ combine_binary :: fn(
 evaluate_unary_expr :: fn(expr: AST.UnaryExpr, context: ComptimeContext) -> EvalResult {
     inner :: evaluate_expr(expr.operand, context)
     operand :: inner.value else return inner
-    rname :: resolved_int_name(context, expr.id)
+    rname :: resolved_primitive_name(context, expr.id)
     combined :: match expr.op {
         .Neg    -> unary_neg(expr, operand, rname)
         .Not    -> unary_not(expr, operand)
@@ -202,17 +202,17 @@ evaluate_unary_expr :: fn(expr: AST.UnaryExpr, context: ComptimeContext) -> Eval
 normalize_int_result :: fn(r: EvalResult, rname: string) -> EvalResult {
     iv :: r.value
     if iv is IntValue {
-        return ok(int_val_typed(wrap_to_width(iv.value, rname), result_type_name(iv, rname)))
+        return ok(int_val_typed(wrap_to_width(iv.value, rname), result_type_name(iv.type_name, rname)))
     }
     return r
 }
 
-// The node's resolved width names the result, else the operand's own type does.
-result_type_name :: fn(iv: IntValue, rname: string) -> string {
+// The node's resolved type names the result, else the operand's own type does.
+result_type_name :: fn(own: string, rname: string) -> string {
     if rname != "" {
         return rname
     }
-    return iv.type_name
+    return own
 }
 
 /// `v` wrapped to the integer type `type_name`, kept in that type's range so a
@@ -261,7 +261,7 @@ shift_amount_mask :: fn(rname: string) -> i64 {
 
 // Primitive name of the node's resolved type, or "" when the typechecker left
 // no entry / the type isn't a bare primitive (both => don't wrap).
-resolved_int_name :: fn(context: ComptimeContext, expr_id: i64) -> string {
+resolved_primitive_name :: fn(context: ComptimeContext, expr_id: i64) -> string {
     t :: context.typed.expr_types[expr_id]
     name :: primitive_name(t)
     if name != "" {
@@ -301,7 +301,8 @@ arithmetic :: fn(
         return checked_int(expr, left, right, rname)
     }
     if left is FloatValue && right is FloatValue {
-        return ok(float_val_typed(float_arith(expr.op, left.value, right.value), left.type_name))
+        name :: result_type_name(left.type_name, rname)
+        return ok(float_val_typed(float_arith(expr.op, left.value, right.value), name))
     }
     return type_mismatch(expr, "operand kinds disagree for arithmetic op")
 }
@@ -450,7 +451,7 @@ unary_neg :: fn(expr: AST.UnaryExpr, inner: ComptimeValue, rname: string) -> Eva
     // @partial: only Int / Float negate; every other value kind is a type mismatch.
     @partial match inner {
         is IntValue   -> {
-            type_name :: result_type_name(inner, rname)
+            type_name :: result_type_name(inner.type_name, rname)
             bits :: int_bits_of(type_name)
             negated :: checked_negation(bits, is_unsigned_int_name(type_name), inner.value)
             return checked_result(expr.span, negated, type_name)

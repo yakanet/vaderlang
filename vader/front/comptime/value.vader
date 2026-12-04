@@ -112,18 +112,16 @@ export int_val_typed :: fn(value: i64, type_name: string) -> ComptimeValue {
     return IntValue { .value = value, .type_name = type_name }
 }
 
-/// Build a `FloatValue` with the canonical default type name `f64`.
-/// @param value      the float value (any IEEE-754 width).
-/// @return           the wrapped comptime value.
-float_val :: fn(value: f64) -> ComptimeValue {
-    return FloatValue { .value = value, .type_name = "f64" }
-}
-
-/// Build a `FloatValue` with an explicit primitive name (`f32` / `f64`).
+/// Build a `FloatValue` with an explicit primitive name (`f32` / `f64`). An
+/// `f32` holds the nearest `f32`, as it does at run time, so a fold rounds at
+/// every step the run rounds at.
 /// @param value      the float value.
 /// @param type_name  the typechecker-resolved primitive name.
 /// @return           the wrapped comptime value.
 export float_val_typed :: fn(value: f64, type_name: string) -> ComptimeValue {
+    if type_name == "f32" {
+        return FloatValue { .value = f64(f32(value)), .type_name = type_name }
+    }
     return FloatValue { .value = value, .type_name = type_name }
 }
 

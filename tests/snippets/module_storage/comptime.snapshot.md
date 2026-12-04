@@ -7,7 +7,7 @@
 - `const LIMITS = [10_i32, 20_i32, 30_i32]`, folded
 - `const MAX = 42_i32`, folded
 - `const MODE = Mode.Fast`, folded
-- `const NARROW = [0.25_f64, 0.5_f64]`, folded
+- `const NARROW = [0.25_f32, 0.5_f32]`, folded
 - `const ORIGIN = Spec { .code = 0_i32, .name = "origin" }`, folded
 - `const PAIR = [i32, string] { ._0 = 7_i32, ._1 = "seven" }`, folded
 - `const RULES = [Rule { .modes = [Mode.Small], .name = "size_of", .result = "i64" }, Rule { .modes = [Mode.Fast, Mode.Small], .name = "cast", .result = "T" }]`, folded

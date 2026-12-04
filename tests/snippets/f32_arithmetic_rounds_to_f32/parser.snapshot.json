@@ -33,6 +33,50 @@
         "decorators": []
       },
       {
+        "kind": "ConstDecl",
+        "name": "BIG",
+        "visibility": "private",
+        "type": {
+          "kind": "IdentExpr",
+          "name": "f32"
+        },
+        "value": {
+          "kind": "FloatLitExpr",
+          "value": 16777216
+        },
+        "decorators": []
+      },
+      {
+        "kind": "ConstDecl",
+        "name": "FOLDED",
+        "visibility": "private",
+        "type": {
+          "kind": "IdentExpr",
+          "name": "f32"
+        },
+        "value": {
+          "kind": "BinaryExpr",
+          "op": "add",
+          "left": {
+            "kind": "BinaryExpr",
+            "op": "add",
+            "left": {
+              "kind": "IdentExpr",
+              "name": "BIG"
+            },
+            "right": {
+              "kind": "FloatLitExpr",
+              "value": 1
+            }
+          },
+          "right": {
+            "kind": "FloatLitExpr",
+            "value": 1
+          }
+        },
+        "decorators": []
+      },
+      {
         "kind": "FnDecl",
         "name": "third",
         "visibility": "private",
@@ -65,6 +109,53 @@
             "right": {
               "kind": "FloatLitExpr",
               "value": 3
+            }
+          }
+        },
+        "decorators": [],
+        "isExpressionBodied": true
+      },
+      {
+        "kind": "FnDecl",
+        "name": "grow",
+        "visibility": "private",
+        "typeParams": [],
+        "params": [
+          {
+            "name": "x",
+            "type": {
+              "kind": "IdentExpr",
+              "name": "f32"
+            },
+            "defaultValue": null,
+            "variadic": false
+          }
+        ],
+        "returnType": {
+          "kind": "IdentExpr",
+          "name": "f32"
+        },
+        "body": {
+          "kind": "BlockExpr",
+          "stmts": [],
+          "trailing": {
+            "kind": "BinaryExpr",
+            "op": "add",
+            "left": {
+              "kind": "BinaryExpr",
+              "op": "add",
+              "left": {
+                "kind": "IdentExpr",
+                "name": "x"
+              },
+              "right": {
+                "kind": "FloatLitExpr",
+                "value": 1
+              }
+            },
+            "right": {
+              "kind": "FloatLitExpr",
+              "value": 1
             }
           }
         },
@@ -654,6 +745,84 @@
                                       "value": {
                                         "kind": "IdentExpr",
                                         "name": "largest"
+                                      },
+                                      "spread": false
+                                    }
+                                  ]
+                                },
+                                "spread": false
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    "spread": false
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "ExprStmt",
+              "expr": {
+                "kind": "CallExpr",
+                "callee": {
+                  "kind": "IdentExpr",
+                  "name": "println"
+                },
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "StringLitExpr",
+                      "parts": [
+                        {
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "CallExpr",
+                            "callee": {
+                              "kind": "IdentExpr",
+                              "name": "f64"
+                            },
+                            "args": [
+                              {
+                                "name": null,
+                                "value": {
+                                  "kind": "IdentExpr",
+                                  "name": "FOLDED"
+                                },
+                                "spread": false
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "kind": "text",
+                          "value": " "
+                        },
+                        {
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "CallExpr",
+                            "callee": {
+                              "kind": "IdentExpr",
+                              "name": "f64"
+                            },
+                            "args": [
+                              {
+                                "name": null,
+                                "value": {
+                                  "kind": "CallExpr",
+                                  "callee": {
+                                    "kind": "IdentExpr",
+                                    "name": "grow"
+                                  },
+                                  "args": [
+                                    {
+                                      "name": null,
+                                      "value": {
+                                        "kind": "IdentExpr",
+                                        "name": "BIG"
                                       },
                                       "spread": false
                                     }

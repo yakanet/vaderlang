@@ -1,7 +1,8 @@
 // An `f32` computes at its own precision on every backend: each `+`, `-`, `*`
 // and `/` rounds to `f32`, so does a literal and a conversion, and a chain of
 // them gives the same digits whether the value is held in a local, a field, an
-// array or a return. A 64-bit integer rounds to `f32` once, from the integer.
+// array or a return, or folded at compile time. A 64-bit integer rounds to `f32`
+// once, from the integer.
 
 module "snippet"
 
@@ -11,7 +12,13 @@ Holder :: struct {
     v: f32
 }
 
+// Past 2^24 an `f32` steps by 2: each `+ 1.0` rounds back down.
+BIG: f32: 16777216.0
+FOLDED: f32: BIG + 1.0 + 1.0
+
 third :: fn(x: f32) -> f32 = x / 3.0
+
+grow :: fn(x: f32) -> f32 = x + 1.0 + 1.0
 
 chain :: fn(a: f32, b: f32, c: f32) -> f32 = a * b + c / a - b
 
@@ -35,5 +42,7 @@ main :: fn() -> i32 {
 
     largest: u64: 18446744073709551615
     println("${f64(f32(largest))}")
+
+    println("${f64(FOLDED)} ${f64(grow(BIG))}")
     return 0
 }

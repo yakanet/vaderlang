@@ -1,9 +1,17 @@
 # Lower
 
 ## snippet
+  storage
+    const BIG: f32  inline
+    const FOLDED: f32  inline
   snippet.Holder :: struct { v: f32 }  // snippet$Holder
+  snippet.BIG: f32: 16777216.0  // snippet$BIG
+  snippet.FOLDED: f32: 16777216.0  // snippet$FOLDED
   snippet.third :: fn(x: f32) -> f32 {  // snippet$third
       x / f32(3.0)
+  }
+  snippet.grow :: fn(x: f32) -> f32 {  // snippet$grow
+      (x + f32(1.0)) + f32(1.0)
   }
   snippet.chain :: fn(a: f32, b: f32, c: f32) -> f32 {  // snippet$chain
       ((a * b) + (c / a)) - b
@@ -22,7 +30,18 @@
       std.console.println<string>(std.core.f64.to_string(f64(f32(wide))))
       largest: u64 = 18446744073709551615
       std.console.println<string>(std.core.f64.to_string(f64(f32(largest))))
+      std.console.println<string>(concat_3(std.core.f64.to_string(f64(f32(16777216.0))), " ", std.core.f64.to_string(f64(snippet.grow(f32(16777216.0))))))
       return 0
+  }
+  concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c2)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_intern_string(buf, c2)
   }
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)

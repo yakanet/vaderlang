@@ -12,5 +12,5 @@
 - `const h = 100_u32`, folded
 - `const i = 3.14_f64`, folded
 - `const j = 1.5e-10_f64`, folded
-- `const k = 3.14_f64`, folded
+- `const k = 3.140000104904175_f32`, folded
 - `const l = 0.5_f64`, folded

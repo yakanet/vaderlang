@@ -48,7 +48,7 @@ evaluate_expr :: fn(expr: AST.Expr, context: ComptimeContext) -> EvalResult {
     // variant is intentionally routed to `vm_required`.
     result :: @partial match expr {
         is AST.IntLitExpr        -> evaluate_int_lit(expr, context)
-        is AST.FloatLitExpr      -> evaluate_float_lit(expr)
+        is AST.FloatLitExpr      -> evaluate_float_lit(expr, context)
         is AST.BoolLitExpr       -> evaluate_bool_lit(expr)
         is AST.CharLitExpr       -> evaluate_char_lit(expr)
         is AST.NullLitExpr       -> evaluate_null_lit(expr)

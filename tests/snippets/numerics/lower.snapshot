@@ -24,7 +24,7 @@
   snippet.h: u32: 100  // snippet$h
   snippet.i: f64: 3.14  // snippet$i
   snippet.j: f64: 1.5e-10  // snippet$j
-  snippet.k: f32: 3.14  // snippet$k
+  snippet.k: f32: 3.140000104904175  // snippet$k
   snippet.l: f64: 0.5  // snippet$l
   snippet.main :: fn() -> i32 {  // snippet$main
       std.console.println<string>({
@@ -46,7 +46,7 @@
       std.console.println<string>({
           __p_2: string = std.core.f64.to_string(3.14)
           __p_3: string = std.core.f64.to_string(1.5e-10)
-          __p_4: string = std.core.f32.to_string(f32(3.14))
+          __p_4: string = std.core.f32.to_string(f32(3.140000104904175))
           __p_5: string = std.core.f64.to_string(0.5)
           __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(45) +% (((std_core$Intrinsic$byte_len(__p_2) +% std_core$Intrinsic$byte_len(__p_3)) +% std_core$Intrinsic$byte_len(__p_4)) +% std_core$Intrinsic$byte_len(__p_5)))
           __off_7: i64 = 0
