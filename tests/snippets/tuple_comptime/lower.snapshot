@@ -2,21 +2,18 @@
 
 ## snippet
   storage
-    const DIM: [i32, i32]  inline
+    const DIM: [i32, i32]  data pool #0, element 0
     const FAR: i64  inline
-    const ORIGIN: [f64, f64, string]  inline
+    const ORIGIN: [f64, f64, string]  data pool #1, element 0
     const REACH: Reach  inline
-    const SPAN: [i64, i32]  inline
+    const SPAN: [i64, i32]  data pool #2, element 0
   snippet.__comptime_DIM :: fn() -> [i32, i32] {  // snippet$__comptime_DIM
       [10, 20] :[i32, i32]
   }
-  snippet.DIM: [i32, i32]: [10, 20] :[i32, i32]  // snippet$DIM
   snippet.__comptime_ORIGIN :: fn() -> [f64, f64, string] {  // snippet$__comptime_ORIGIN
       [0.0, 0.0, "origin"] :[f64, f64, string]
   }
-  snippet.ORIGIN: [f64, f64, string]: [0.0, 0.0, "origin"] :[f64, f64, string]  // snippet$ORIGIN
   snippet.FAR: i64: 5000000000  // snippet$FAR
-  snippet.SPAN: [i64, i32]: [i64(5000000000), 3] :[i64, i32]  // snippet$SPAN
   snippet.REACH: Reach: Reach { ._0 = i64(5000000000), ._1 = 4 }  // snippet$REACH
   snippet.main :: fn() -> i32 {  // snippet$main
       std.console.println<string>({
@@ -86,7 +83,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #0
+    const POW5_128: u64[]  data pool #3
     fn std.core.b2u  // std_core$b2u
     fn std.core.chosen  // std_core$chosen
     fn std.core.decimal_exponent  // std_core$decimal_exponent

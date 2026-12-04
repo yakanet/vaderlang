@@ -325,7 +325,7 @@ export BcAggregateData :: struct {
 
 /// A single recursive baked value: the element of a `BcAggregateData` or a field
 /// of a `BcValStruct` / element of a `BcValArray`.
-export BcDataValue :: BcValPrim | BcValStr | BcValStruct | BcValArray
+export BcDataValue :: BcValPrim | BcValStr | BcValNull | BcValStruct | BcValArray
 
 /// A primitive leaf: a raw `u64` bit pattern at the element's natural width.
 export BcValPrim :: struct {
@@ -341,6 +341,9 @@ export BcValPrim :: struct {
 export BcValStr :: struct {
     value: string
 }
+
+/// A `null` leaf: the value of a field or an element whose type admits `null`.
+export BcValNull :: struct {}
 
 /// A struct (or tuple) value. `fields` are in declared order, parallel to the
 /// struct's field list.

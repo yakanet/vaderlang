@@ -32,6 +32,7 @@ reduce_data_pool :: fn(entries: BcDataEntry[], types: BcType[], type_ids: i32[])
 // union dispatch on.
 bc_value_to_vm :: fn(v: BcDataValue, types: BcType[]) -> Value {
     if v is BcValStr { return StringVal(v.value) }
+    if v is BcValNull { return NullVal {} }
     if v is BcValPrim {
         value :: value_from_bits(v.kind, v.bits)
         // An enum held in a box (`BcValPrim.tag`).

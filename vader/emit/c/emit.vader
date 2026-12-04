@@ -855,6 +855,7 @@ emit_data_value :: fn(
 ) -> CExpression {
     if v is BcValPrim { return data_slot(v.kind, v.bits) }
     if v is BcValStr { return unsigned(i64(atom_for(atom_of, v.value))) }
+    if v is BcValNull { return NULL_POINTER }
     if v is BcValStruct {
         type_id :: v.type_id
         type :: "struct ${ctx.struct_c_names[type_id]}"
@@ -966,6 +967,9 @@ box_slot :: fn(
     }
     if v is BcValPrim {
         return boxed_scalar(prim_tag(types, v), v.kind, v.bits)
+    }
+    if v is BcValNull {
+        return boxed_object(ctx.null_tag, NULL_POINTER)
     }
     return boxed_object(v.type_id, emit_data_value(ctx, items, v, name, atom_of))
 }

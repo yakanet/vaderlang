@@ -10,6 +10,7 @@
 module "tools/cli_tests/constants"
 
 import "std/string"
+import "std/string_builder"
 import "tools/cli_tests/cli"
 
 // The instructions of the functions the bytecode of `source` holds: the lines
@@ -57,6 +58,128 @@ POOLED_TABLE :: r"""
     }
     """
 
+// The same table in a generic struct, read twice.
+GENERIC_STRUCT :: r"""
+    module "main"
+
+    import "std/console"
+    import "std/iter"
+
+    Grid :: struct<T> {
+        cells: T[][]
+    }
+
+    GRID :: @comptime Grid<bool> {
+        .cells = (0..<SIZE).map(r -> (0..<8).map(c -> (r + c) % 3 == 0).collect()).collect(),
+    }
+
+    main :: fn() -> i32 {
+        println("${GRID.cells.len()}")
+        println("${GRID.cells[0].len()}")
+        return 0
+    }
+    """
+
+// A table of structs, half of them holding a `null`.
+NULL_FIELDS :: r"""
+    module "main"
+
+    import "std/console"
+    import "std/iter"
+
+    Item :: struct {
+        code: i32
+        parent: string | null
+    }
+
+    ITEMS: Item[]: @comptime (0..<SIZE)
+        .map(i -> Item { .code = i, .parent = if i % 2 == 0 { null } else { "p" } })
+        .collect()
+
+    main :: fn() -> i32 {
+        println("${ITEMS.len()}")
+        println("${ITEMS[1].code}")
+        return 0
+    }
+    """
+
+// A table of tuples.
+TUPLES :: r"""
+    module "main"
+
+    import "std/console"
+    import "std/iter"
+
+    PAIRS: [i32, string][]: @comptime (0..<SIZE).map(i -> [i, "x"]).collect()
+
+    main :: fn() -> i32 {
+        println("${PAIRS.len()}")
+        [code, _] :: PAIRS[1]
+        println("${code}")
+        return 0
+    }
+    """
+
+// A map.
+MAP :: r"""
+    module "main"
+
+    import "std/collections"
+    import "std/console"
+
+    SQUARES :: @comptime {
+        squares :: Map<i32, i32> {}
+        for i in 0..<SIZE {
+            squares[i] = i * i
+        }
+        return squares
+    }
+
+    main :: fn() -> i32 {
+        println("${SQUARES.len()}")
+        println("${SQUARES[3] else 0}")
+        return 0
+    }
+    """
+
+// A table written as a literal whose elements name another constant: a value the
+// comptime computes holds no name any more, so this one is written out.
+naming_another :: fn(size: i64) -> string {
+    out :: StringBuilder {}
+    out.append(r"""
+        module "main"
+
+        import "std/console"
+
+        Unit :: struct {
+            name: string
+            scale: i32
+        }
+
+        Row :: struct {
+            code: i32
+            unit: Unit
+        }
+
+        UNIT :: Unit { .name = "metre", .scale = 1 }
+
+        ROWS: Row[]: [
+        """)
+    for i in 0..<size {
+        out.append("    Row { .code = ${i}, .unit = UNIT },\n")
+    }
+    out.append(r"""
+        ]
+
+        main :: fn() -> i32 {
+            println("${ROWS.len()}")
+            println("${ROWS[1].unit.name}")
+            return 0
+        }
+        """)
+    return out.to_string()
+}
+
 // ---- tests ----------------------------------------------------------------
 
 import "std/testing"
@@ -64,4 +187,29 @@ import "std/testing"
 @test
 test_a_constant_in_the_data_pool_costs_no_code_per_element :: fn() -> void {
     assert_code_ignores_size("pooled", (size) -> sized(POOLED_TABLE, size))
+}
+
+@test
+test_a_constant_of_a_generic_struct_costs_no_code_per_element :: fn() -> void {
+    assert_code_ignores_size("generic", (size) -> sized(GENERIC_STRUCT, size))
+}
+
+@test
+test_a_constant_holding_null_costs_no_code_per_element :: fn() -> void {
+    assert_code_ignores_size("null", (size) -> sized(NULL_FIELDS, size))
+}
+
+@test
+test_a_constant_of_tuples_costs_no_code_per_element :: fn() -> void {
+    assert_code_ignores_size("tuples", (size) -> sized(TUPLES, size))
+}
+
+@test
+test_a_constant_naming_another_costs_no_code_per_element :: fn() -> void {
+    assert_code_ignores_size("naming", naming_another)
+}
+
+@test
+test_a_constant_map_costs_no_code_per_element :: fn() -> void {
+    assert_code_ignores_size("map", (size) -> sized(MAP, size))
 }

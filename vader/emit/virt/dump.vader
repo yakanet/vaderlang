@@ -195,6 +195,8 @@ write_data_value :: fn(
         } else {
             out.append(" str ${quote_string(v.value)}")
         }
+    } else if v is BcValNull {
+        out.append(" null")
     } else if v is BcValStruct {
         out.append(" struct ${v.type_id} ${v.fields.len()}")
         for f in v.fields { write_data_value(out, f, str_index) }

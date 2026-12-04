@@ -9,7 +9,7 @@
     const MODE: Mode  inline
     const NARROW: f32[]  data pool #3
     const ORIGIN: Spec  data pool #6, element 0
-    const PAIR: [i32, string]  inline
+    const PAIR: [i32, string]  data pool #8, element 0
     const RULES: Rule[]  data pool #7
     const SPECS: Spec[]  data pool #5
     const TRICKY: string[]  data pool #4
@@ -27,7 +27,6 @@
   snippet.MAX: i32: 42  // snippet$MAX
   snippet.GREETING: string: "hello"  // snippet$GREETING
   snippet.MODE: Mode: 0  // snippet$MODE
-  snippet.PAIR: [i32, string]: [7, "seven"] :[i32, string]  // snippet$PAIR
   snippet.counts :: fn() -> i32[] {  // snippet$counts
       if @global(0) == 2 {
           return @global(1)

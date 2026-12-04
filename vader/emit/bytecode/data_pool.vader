@@ -70,6 +70,9 @@ baked_value :: fn(ctx: EmitterCtx, el: LoweredExpr, boxed: bool) -> BcDataValue 
         intern_string(el.value, ctx)
         return BcValStr { .value = el.value }
     }
+    if el is LoweredNullLit {
+        return BcValNull {}
+    }
     if el is LoweredStructLit {
         type_id :: intern_type(el.type, ctx)
         row :: ctx.types[type_id]
@@ -177,7 +180,7 @@ remap_data_value :: fn(v: BcDataValue, remap: i32[]) -> BcDataValue = match v {
         .elements = remap_data_values(v.elements, remap),
     }
     is BcValPrim            -> BcValPrim { ...v, .tag = remapped_tag(remap, v.tag) }
-    is BcValStr             -> v
+    is BcValStr | BcValNull -> v
 }
 
 remapped_tag :: fn(remap: i32[], tag: i32) -> i32 =

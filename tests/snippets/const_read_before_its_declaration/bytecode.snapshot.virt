@@ -15,6 +15,7 @@ string 0 " "
 string 1 "visit "
 string 2 "\n"
 data 0 structs 3 1 1 i32 07000000
+data 1 structs 3 1 1 i32 07000000
 global 0 2 snippet MADE.state
 global 1 2 snippet BUILT.state
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=6 param_c_out= param_by_address= (string) -> ref
@@ -28,26 +29,23 @@ export main 0
 fn 0 snippet$main () -> i32
   local __buf_0 ref
   local __off_1 i64
-  local $cast_12 i64
-  local $fn_ref_45 ref
+  local $cast_9 i64
+  local $fn_ref_42 ref
   i64.const 104
   buffer.new
   local.set 0   ; __buf_0
   i64.const 0
   local.set 1   ; __off_1
   data.const 0 4   ; pool[0] snippet$Inner[]
-  i64.const 0
-  array.get 4 safe   ; snippet$Inner[]
-  array.new 4 1   ; snippet$Inner[]
   i32.const 0
   array.get 4   ; snippet$Inner[]
   struct.get 3 0   ; snippet$Inner.n
   ref.cast 2   ; i32
   i32.to_i64
-  local.set 2   ; $cast_12
+  local.set 2   ; $cast_9
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
-  local.get 2   ; $cast_12
+  local.get 2   ; $cast_9
   call 10   ; std_core$write_int
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
@@ -69,10 +67,10 @@ fn 0 snippet$main () -> i32
   struct.get 3 0   ; snippet$Inner.n
   ref.cast 2   ; i32
   i32.to_i64
-  local.set 2   ; $cast_12
+  local.set 2   ; $cast_9
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
-  local.get 2   ; $cast_12
+  local.get 2   ; $cast_9
   call 10   ; std_core$write_int
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
@@ -87,10 +85,10 @@ fn 0 snippet$main () -> i32
   struct.get 3 0   ; snippet$Inner.n
   ref.cast 2   ; i32
   i32.to_i64
-  local.set 2   ; $cast_12
+  local.set 2   ; $cast_9
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
-  local.get 2   ; $cast_12
+  local.get 2   ; $cast_9
   call 10   ; std_core$write_int
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
@@ -104,24 +102,24 @@ fn 0 snippet$main () -> i32
   struct.get 3 0   ; snippet$Inner.n
   ref.cast 2   ; i32
   i32.to_i64
-  local.set 2   ; $cast_12
+  local.set 2   ; $cast_9
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
-  local.get 2   ; $cast_12
+  local.get 2   ; $cast_9
   call 10   ; std_core$write_int
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
   call 8   ; std_core$finish_buffer
   call 14   ; std_console$println__string
-  data.const 0 4   ; pool[0] snippet$Inner[]
+  data.const 1 4   ; pool[1] snippet$Inner[]
   i64.const 0
   array.get 4 safe   ; snippet$Inner[]
   local.set 0   ; __buf_0
   fn.ref 6 5   ; __lambda_snippet_0 fn
-  local.set 3   ; $fn_ref_45
+  local.set 3   ; $fn_ref_42
   local.get 0   ; __buf_0
-  local.get 3   ; $fn_ref_45
+  local.get 3   ; $fn_ref_42
   call 5   ; snippet$Inner$Visit$visit
   i32.const 0
   return

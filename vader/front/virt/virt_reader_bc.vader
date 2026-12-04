@@ -977,6 +977,7 @@ parse_structs_decl :: fn(payload: string, strings: string[]) -> BcAggregateData 
 parse_data_value :: fn(tokens: string[], pos: i32[], strings: string[]) -> BcDataValue {
     tag :: take_token(tokens, pos)
     if tag == "str" { return BcValStr { .value = take_token(tokens, pos) } }
+    if tag == "null" { return BcValNull {} }
     if tag == "strref" {
         idx :: token_to_int(take_token(tokens, pos))
         value :: if idx >= 0 && i64(idx) < strings.len() { strings[idx] } else { "" }

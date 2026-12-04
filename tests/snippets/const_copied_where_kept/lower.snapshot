@@ -2,10 +2,10 @@
 
 ## snippet
   storage
-    const ALIAS: Counter  inline
+    const ALIAS: Counter  data pool #3, element 0, built again by __const_snippet$ALIAS for a use that reads it fresh
     const PRIMES: i32[]  data pool #1, built again by __const_snippet$PRIMES for a use that reads it fresh
     const START: Counter  data pool #0, element 0, built again by __const_snippet$START for a use that reads it fresh
-    const STARTS: Counter[]  inline
+    const STARTS: Counter[]  data pool #2, built again by __const_snippet$STARTS for a use that reads it fresh
   snippet.Counter :: struct { n: i32 }  // snippet$Counter
   __const_snippet$START :: fn() -> Counter {
       Counter { .n = 1 }
@@ -13,8 +13,12 @@
   __const_snippet$PRIMES :: fn() -> i32[] {
       [2, 3, 5] :i32[]
   }
-  snippet.STARTS: Counter[]: [@fresh(snippet.START), @fresh(snippet.START)] :Counter[]  // snippet$STARTS
-  snippet.ALIAS: Counter: @fresh(snippet.START)  // snippet$ALIAS
+  __const_snippet$STARTS :: fn() -> Counter[] {
+      [@fresh(snippet.START), @fresh(snippet.START)] :Counter[]
+  }
+  __const_snippet$ALIAS :: fn() -> Counter {
+      @fresh(snippet.START)
+  }
   snippet.start :: fn() -> Counter {  // snippet$start
       @fresh(snippet.START)
   }

@@ -4,10 +4,10 @@
   storage
     const CARD: Card  data pool #0, element 0
     const LABELS: Label[]  data pool #1
-    const PAIR: [i32, string]  inline
-    const SLOT: Slot  data pool #2, element 0
+    const PAIR: [i32, string]  data pool #4, element 0
+    const SLOT: Slot  data pool #3, element 0
     const SQUARE: Box<i64> | null  inline
-    const WORD_BOX: Box<string>  inline
+    const WORD_BOX: Box<string>  data pool #2, element 0
   snippet.Label :: struct { text: string, hue: Color }  // snippet$Label
   snippet.Card :: struct { label: Label, weights: u8[], either: i32 | string, big: u64 }  // snippet$Card
   snippet.Slot :: struct { hour: null | u8, note: string }  // snippet$Slot
@@ -120,14 +120,12 @@
   snippet.__comptime_WORD_BOX :: fn() -> Box<string> {  // snippet$__comptime_WORD_BOX
       snippet.build_word_box()
   }
-  snippet.WORD_BOX: Box<string>: Box<string> { .item = "012" }  // snippet$WORD_BOX
   snippet.__comptime_SLOT :: fn() -> Slot {  // snippet$__comptime_SLOT
       snippet.build_slot()
   }
   snippet.__comptime_PAIR :: fn() -> [i32, string] {  // snippet$__comptime_PAIR
       snippet.build_pair()
   }
-  snippet.PAIR: [i32, string]: [6, "six"] :[i32, string]  // snippet$PAIR
   snippet.show :: fn(d: Display) -> string {  // snippet$show
       @vcall(std.core.Display.to_string, d)
   }
@@ -252,7 +250,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #3
+    const POW5_128: u64[]  data pool #5
     fn std.core.b2u  // std_core$b2u
     fn std.core.bool.to_string  // std_core$bool$Display$to_string
     fn std.core.char.to_string  // std_core$char$Display$to_string

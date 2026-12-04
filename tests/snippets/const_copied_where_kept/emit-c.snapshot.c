@@ -33,8 +33,10 @@ static const VADER_ARRAY_STATIC_BUF(int32_t, 3) vader_data_0_buf = {
 };
 static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(3u, 3u, &vader_data_0_buf);
 
+static void* __const_snippet$ALIAS(void);
 static void* __const_snippet$PRIMES(void);
 static void* __const_snippet$START(void);
+static void* __const_snippet$STARTS(void);
 static void* snippet$alias(void);
 static void snippet$bump(void* l0);
 static int32_t snippet$first_prime(void);
@@ -144,6 +146,28 @@ static void* __const_snippet$PRIMES(void) {
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
+static void* __const_snippet$STARTS(void) {
+	void* l0 = NULL;
+	void* l1 = NULL;
+	void* t0 = NULL;
+	void** gc_raw_roots[3] = { &l0, &l1, &t0 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_top = &gc_frame;
+	l0 = __const_snippet$START();
+	l1 = __const_snippet$START();
+	vader_array_t* _a0_arr = vader_array_new(5u, 2u, 13u, 2u);
+	((void**) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = l1;
+	((void**) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = l0;
+	t0 = (void*) _a0_arr;
+	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+}
+
+static void* __const_snippet$ALIAS(void) {
+	void* t0;
+	t0 = __const_snippet$START();
+	return t0;
+}
+
 static void* snippet$start(void) {
 	void* t0;
 	t0 = __const_snippet$START();
@@ -168,24 +192,14 @@ static void* snippet$primes(void) {
 }
 
 static void* snippet$starts(void) {
-	void* l0 = NULL;
-	void* l1 = NULL;
-	void* t0 = NULL;
-	void** gc_raw_roots[3] = { &l0, &l1, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
-	vader_gc_top = &gc_frame;
-	l0 = __const_snippet$START();
-	l1 = __const_snippet$START();
-	vader_array_t* _a0_arr = vader_array_new(5u, 2u, 13u, 2u);
-	((void**) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = l1;
-	((void**) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = l0;
-	t0 = (void*) _a0_arr;
-	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	void* t0;
+	t0 = __const_snippet$STARTS();
+	return t0;
 }
 
 static void* snippet$alias(void) {
 	void* t0;
-	t0 = __const_snippet$START();
+	t0 = __const_snippet$ALIAS();
 	return t0;
 }
 

@@ -3,10 +3,10 @@
 ## snippet
   storage
     const BUILT: Inner[]  accessor __const_snippet$BUILT
-    const INNERS: Inner[]  inline
+    const INNERS: Inner[]  data pool #0
     const MADE: Inner  accessor __const_snippet$MADE
     const MADE_LIST: Inner[]  inline
-    const ONE: Inner  data pool #0, element 0
+    const ONE: Inner  data pool #1, element 0
     const TOTAL: i32  inline
     global #0 i32  MADE.state
     global #1 i32  BUILT.state
@@ -29,7 +29,6 @@
       snippet.Inner.visit(snippet.ONE, __lambda_snippet_0)
       return 0
   }
-  snippet.INNERS: Inner[]: [snippet.ONE] :Inner[]  // snippet$INNERS
   snippet.TOTAL: i32: 8  // snippet$TOTAL
   snippet.MADE_LIST: Inner[]: [snippet.MADE] :Inner[]  // snippet$MADE_LIST
   __const_snippet$MADE :: fn() -> Inner {

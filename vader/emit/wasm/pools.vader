@@ -112,6 +112,7 @@ baked_value :: fn(
         )
     }
     is Bc.BcValStr    -> ctx.baked_string(value.value, held, function)
+    is Bc.BcValNull   -> ref_null()
     is Bc.BcValStruct -> ctx.baked_struct(value, function)
     is Bc.BcValArray  -> ctx.baked_array(value, function)
 }

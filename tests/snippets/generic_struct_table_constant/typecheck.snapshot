@@ -1,0 +1,36 @@
+# Typecheck
+
+## tests/snippets/generic_struct_table_constant
+  FnDecl         lookup               :: fn(string) -> i32
+  FnDecl         main                 :: fn() -> i32
+  StructDecl     Spec                 :: Spec<T>
+  ConstDecl      SPECS                :: Spec<i32>[]
+  expr 15:21    SeqLitExpr     :: Spec<i32>[]
+  expr 16:25    StringLitExpr  :: string
+  expr 16:5     StructLitExpr  :: Spec<i32>
+  expr 17:25    StringLitExpr  :: string
+  expr 17:5     StructLitExpr  :: Spec<i32>
+  expr 18:25    StringLitExpr  :: string
+  expr 18:5     StructLitExpr  :: Spec<i32>
+  expr 19:25    StringLitExpr  :: string
+  expr 19:5     StructLitExpr  :: Spec<i32>
+  expr 23:14    IdentExpr      :: Spec<i32>[]
+  expr 24:12    BinaryExpr     :: bool
+  expr 24:12    FieldExpr      :: string
+  expr 24:12    IdentExpr      :: Spec<i32>
+  expr 24:22    IdentExpr      :: string
+  expr 24:36    FieldExpr      :: i32
+  expr 24:36    IdentExpr      :: Spec<i32>
+  expr 24:9     IfExpr         :: void
+  expr 30:13    StringLitExpr  :: string
+  expr 30:22    CallExpr       :: i32
+  expr 30:22    IdentExpr      :: fn(string) -> i32
+  expr 30:29    StringLitExpr  :: string
+  expr 30:5     CallExpr       :: void
+  expr 30:5     IdentExpr      :: fn(T) -> void
+  expr 31:13    StringLitExpr  :: string
+  expr 31:24    CallExpr       :: i32
+  expr 31:24    IdentExpr      :: fn(string) -> i32
+  expr 31:31    StringLitExpr  :: string
+  expr 31:5     CallExpr       :: void
+  expr 31:5     IdentExpr      :: fn(T) -> void

@@ -1,0 +1,58 @@
+// tests/snippets/constants_held_as_data: module constants of every shape the data
+// pool holds, read in place. A generic struct, a tuple, a field holding `null`, a
+// table whose elements name another constant: each is one static object of the
+// C, which a read points at, and none is rebuilt where it is read.
+
+module "snippet"
+
+import "std/console"
+
+Box :: struct<T> {
+    value: T
+    label: string
+}
+
+Item :: struct {
+    code: i32
+    parent: string | null
+}
+
+Unit :: struct {
+    name: string
+    scale: i32
+}
+
+Row :: struct {
+    code: i32
+    unit: Unit
+}
+
+BOX :: Box<f64> { .value = 2.5, .label = "box" }
+
+PAIR: [i32, string]: [7, "seven"]
+
+ITEMS: Item[]: [Item { .code = 1, .parent = null }, Item { .code = 2, .parent = "one" }]
+
+METRE :: Unit { .name = "metre", .scale = 1 }
+
+ROWS: Row[]: [Row { .code = 1, .unit = METRE }, Row { .code = 2, .unit = METRE }]
+
+describe :: fn(item: Item) -> string {
+    if item.parent == null {
+        return "${item.code} has no parent"
+    }
+    return "${item.code} under ${item.parent}"
+}
+
+main :: fn() -> i32 {
+    println("${BOX.label} ${BOX.value}")
+    [number, word] :: PAIR
+    println("${number} ${word}")
+    for item in ITEMS {
+        println(describe(item))
+    }
+    for row in ROWS {
+        println("${row.code} ${row.unit.name}")
+    }
+    return 0
+}

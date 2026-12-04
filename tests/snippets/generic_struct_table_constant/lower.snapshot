@@ -2,10 +2,7 @@
 
 ## snippet
   storage
-    const SPECS: Spec<i32>[]  accessor __const_snippet$SPECS
-  __const_snippet$SPECS :: fn() -> Spec<i32>[] {
-      [Spec<i32> { .name = "alpha", .code = 10 }, Spec<i32> { .name = "beta", .code = 20 }, Spec<i32> { .name = "gamma", .code = 30 }, Spec<i32> { .name = "delta", .code = 40 }] :Spec<i32>[]
-  }
+    const SPECS: Spec<i32>[]  data pool #0
   snippet.lookup :: fn(name: string) -> i32 {  // snippet$lookup
       {
           __for_arr_0: Spec<i32>[] = snippet.SPECS
