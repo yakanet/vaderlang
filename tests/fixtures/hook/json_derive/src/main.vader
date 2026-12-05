@@ -36,6 +36,21 @@ Person :: struct {
     token:  string = "secret"
 }
 
+// Its own fields and those `...Address` brings, in the order it writes them.
+@json
+Office :: struct {
+    name:  string
+    ...Address
+    floor: i32
+}
+
+headquarters :: fn() = Office {
+    .name  = "HQ",
+    .city  = "Lyon",
+    .zip   = 69001,
+    .floor = 3,
+}
+
 main :: fn() -> i32 {
     p :: Person {
         .name   = "A\"B",
@@ -45,6 +60,7 @@ main :: fn() -> i32 {
         .tags   = ["x", "y"],
     }
     println(p.to_json())
+    println(headquarters().to_json())
     return 0
 }
 
@@ -96,6 +112,11 @@ test_a_field_is_renamed_or_skipped_as_its_decorator_says :: fn() -> void {
     text :: p.to_json()
     assert(text.contains("\"full_name\":\"Ada\""), text)
     assert(!text.contains("secret"), text)
+}
+
+@test
+test_a_spread_struct_serialises_the_fields_its_base_brings :: fn() -> void {
+    assert_eq(headquarters().to_json(), "{\"name\":\"HQ\",\"city\":\"Lyon\",\"postal_code\":69001,\"floor\":3}")
 }
 
 @test

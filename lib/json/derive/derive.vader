@@ -28,7 +28,9 @@ import "toolchain/stage"
 /// The impl is written into the struct's own module. The mapping reads each
 /// field's type as written: a number, a `string`, a `bool`, a struct of the same
 /// module marked `@json` (through its own impl), or an array of one of them. Any
-/// other field is reported, and left out. A field takes the key `@json_name`
+/// other field is reported, and left out. A `...Base` brings the fields of its
+/// base, a struct of the same module; a base of another module, or a generic one,
+/// is reported, its fields left out. A field takes the key `@json_name`
 /// gives, its name otherwise, and `@json_skip` leaves it out. The key is the value
 /// of the argument, computed at compile time when it is written `@comptime`.
 ///
@@ -72,7 +74,8 @@ JsonDerive implements BodyStage {
     // The struct names are collected before any body is written, so a field whose
     // type is a sibling struct is recognised as one however the files order them.
     run :: fn(self, input: BodyRequest) -> Body {
-        structs :: json_structs(input.declarations)
+        module_structs :: input.declarations.filter_is<AST.StructDecl>().collect()
+        structs :: module_structs.filter(is_json_struct).collect()
         target :: implementing_type(input.owner)
         marked :: structs.find((s) -> s.name == target) else {
             unknown :: hook_error(
@@ -84,7 +87,7 @@ JsonDerive implements BodyStage {
         }
         reports: Diagnostic[]: []
         out :: StringBuilder {}
-        write_body(out, reports, marked, structs.map((s) -> s.name).collect())
+        write_body(out, reports, marked, structs.map((s) -> s.name).collect(), module_structs)
         return Body { .text = out.to_string(), .diagnostics = reports }
     }
 }
@@ -130,20 +133,63 @@ write_signature :: fn(out: StringBuilder, s: AST.StructDecl) -> void {
     out.append("}\n")
 }
 
-// The body of `to_json_value` for `s`, a block.
+// The body of `to_json_value` for `s`, a block. A `...Base` of `s` names one of
+// `module_structs`.
 write_body :: fn(
     out: StringBuilder,
     reports: Diagnostic[],
     s: AST.StructDecl,
     siblings: string[],
+    module_structs: AST.StructDecl[],
 ) -> void {
     out.append("{\n")
     out.append("    entries :: Map<string, ${JSON_ALIAS}.JsonValue> {}\n")
-    for f in s.fields {
+    for f in held_fields(reports, s, module_structs) {
         write_field(out, reports, f, siblings)
     }
     out.append("    return ${JSON_ALIAS}.JsonObject { .entries = entries }\n")
     out.append("}")
+}
+
+// The fields `s` holds, in the order it writes them: its own, and those each
+// `...Base` brings. A base the stage cannot read, a struct of another module or a
+// generic one, is reported at its spread: its fields would go missing unseen.
+held_fields :: fn(
+    reports: Diagnostic[],
+    s: AST.StructDecl,
+    module_structs: AST.StructDecl[],
+) -> AST.StructField[] {
+    out: AST.StructField[]: []
+    for member in AST.struct_members(s) {
+        if member is AST.StructField {
+            out.push(member)
+            continue
+        }
+        base :: spread_base(member, module_structs) else {
+            reports.push(hook_error(
+                .HookReport,
+                member.span,
+                "`json/derive` reads the fields of a struct of the same module, not generic",
+            ))
+            continue
+        }
+        out.push_all(held_fields(reports, base, module_structs))
+    }
+    return out
+}
+
+// The struct among `module_structs` that `spread` names, null for one of another
+// module or a generic one.
+spread_base :: fn(
+    spread: AST.StructSpread,
+    module_structs: AST.StructDecl[],
+) -> AST.StructDecl | null {
+    written :: spread.base
+    if written !is AST.IdentExpr {
+        return null
+    }
+    name :: written.name
+    return module_structs.find((d) -> d.name == name && d.type_params.len() == 0)
 }
 
 // The statements of `to_json_value` that put one field into `entries`. A field
@@ -223,6 +269,7 @@ value_expression :: fn(ty: AST.TypeExpr, access: string, siblings: string[]) -> 
 
 // ---- tests ----------------------------------------------------------------
 
+import "std/string"
 import "std/testing"
 
 named_type :: fn(name: string) -> AST.TypeExpr = AST.IdentExpr {
@@ -309,4 +356,43 @@ test_write_field_reports_an_unmapped_field :: fn() -> void {
     assert_eq(out.to_string(), "")
     assert_eq(reports.len(), 1)
     assert_eq(reports[0].code.id, "H6004")
+}
+
+struct_of :: fn(name: string, fields: AST.StructField[]) -> AST.StructDecl = AST.StructDecl {
+    .span = empty_span(),
+    .name = name,
+    .name_span = empty_span(),
+    .visibility = .Public,
+    .type_params = [],
+    .fields = fields,
+    .decorators = [],
+}
+
+spread_of :: fn(base: string, at: i64) -> AST.StructSpread = AST.StructSpread {
+    .span = empty_span(),
+    .base = named_type(base),
+    .at = at,
+}
+
+@test
+test_a_spread_brings_the_fields_of_its_base_where_it_is_written :: fn() -> void {
+    reports: Diagnostic[]: []
+    base :: struct_of("Address", [field_of("city", named_type("string"))])
+    office :: struct_of(
+        "Office",
+        [field_of("name", named_type("string")), field_of("floor", named_type("i32"))],
+    )
+    office.spreads = [spread_of("Address", 1)]
+    names :: held_fields(reports, office, [base, office]).map((f) -> f.name).collect()
+    assert_eq(names.join(","), "name,city,floor")
+    assert_eq(reports.len(), 0)
+}
+
+@test
+test_a_spread_of_a_struct_it_cannot_read_is_reported :: fn() -> void {
+    reports: Diagnostic[]: []
+    office :: struct_of("Office", [field_of("name", named_type("string"))])
+    office.spreads = [spread_of("Elsewhere", 1)]
+    assert_eq(held_fields(reports, office, [office]).len(), 1)
+    assert_eq(reports.len(), 1)
 }
