@@ -252,7 +252,9 @@ A native array is two objects: a header, which a `T[]` slot points at, and a
 buffer holding the elements. A new array allocates both as one block, or as two
 objects under a monitor, where it is born in the old generation and each object
 takes a slot of its own; a `push` that outgrows the buffer allocates a larger one
-and points the header at it.
+and points the header at it. An array created empty allocates its header alone,
+over an empty buffer of capacity 0 shared by every array of its element kind and
+tag, built once outside the heap: its first `push` allocates the buffer of its own.
 
 ```c
 typedef struct {

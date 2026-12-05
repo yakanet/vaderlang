@@ -471,6 +471,9 @@ typedef enum {
     VADER_ARRAY_KIND_REF   = 13,
 } vader_array_kind_t;
 
+/* How many element kinds there are: `VADER_ARRAY_KIND_REF` is the last. */
+#define VADER_ARRAY_KIND_COUNT (VADER_ARRAY_KIND_REF + 1)
+
 static inline size_t vader_array_element_size(uint8_t kind) {
     switch (kind) {
         case VADER_ARRAY_KIND_BOXED: return sizeof(vader_box_t);
@@ -1596,9 +1599,9 @@ typedef struct {
     uint8_t             flags;         /* VADER_TYPE_FLAG_*, in padding too */
     const uint16_t*     string_offsets;/* byte offsets of raw vader_string_t fields */
     /* Byte offsets of fields holding a raw `void*` to a concrete object, scanned
-     * via `vader_gc_scan_raw`: a struct's `.Ref` fields (struct, array, tuple, fn;
-     * `vader/emit/c/body.vader::val_type_of_bc_type`), an array's `buf`, a fn's
-     * `env`. A union, `T | null` included, is a `vader_box_t` field in
+     * via `vader_gc_scan_raw`: a struct's `.Ref` fields (struct, array, tuple, fn,
+     * a union of those and `null`; `vader/core/bytecode::class_of_row`), an
+     * array's `buf`, a fn's `env`. Any other union is a `vader_box_t` field in
      * `ptr_offsets`. */
     uint16_t            ref_count;
     const uint16_t*     ref_offsets;

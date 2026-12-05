@@ -14,6 +14,25 @@ static size_t vader_array_buf_bytes(size_t capacity, uint8_t element_kind) {
     return sizeof(vader_array_buf_t) + capacity * vader_array_element_size(element_kind);
 }
 
+/* Write the header of the buffer `buf`, wherever it was allocated. */
+static void vader_array_buf_init(vader_array_buf_t* buf, size_t capacity, size_t length, uint8_t element_kind, uint32_t element_tag) {
+    vader_obj_header_init(buf, VADER_TYPE_INDEX_ARRAY_BUF);
+    buf->capacity     = capacity;
+    buf->length       = length;
+    buf->element_kind = element_kind;
+    buf->element_tag  = element_tag;
+}
+
+/* An array header of no element over `buf`, alone in a slot of its own. */
+static vader_array_t* vader_array_alloc_header(uint32_t type_index, vader_array_buf_t* buf) {
+    vader_array_t* a = (vader_array_t*) vader_gc_alloc_slot_aligned(vader_gc_align(sizeof(vader_array_t)));
+    vader_obj_header_init(a, type_index);
+    vader_array_set_extent(a, 0, 0);
+    a->offset = 0;
+    a->buf    = buf;
+    return a;
+}
+
 /* Allocate a fresh array buffer of `capacity` slots with the ARRAY_BUF
  * sentinel as its type tag: the GC scan loop dispatches on that to walk
  * `length` slots dynamically. The struct itself plus its trailing slot
@@ -21,11 +40,7 @@ static size_t vader_array_buf_bytes(size_t capacity, uint8_t element_kind) {
 static vader_array_buf_t* vader_array_buf_alloc(size_t capacity, uint8_t element_kind, uint32_t element_tag) {
     size_t bytes = vader_array_buf_bytes(capacity, element_kind);
     vader_array_buf_t* buf = (vader_array_buf_t*) vader_gc_alloc_slot_aligned(bytes);
-    vader_obj_header_init(buf, VADER_TYPE_INDEX_ARRAY_BUF);
-    buf->capacity     = capacity;
-    buf->length       = 0;
-    buf->element_kind = element_kind;
-    buf->element_tag  = element_tag;
+    vader_array_buf_init(buf, capacity, 0, element_kind, element_tag);
     return buf;
 }
 
@@ -33,9 +48,45 @@ static vader_array_buf_t* vader_array_buf_alloc(size_t capacity, uint8_t element
  * with the array construction ops further down. */
 static vader_array_t* vader_array_alloc_cap(uint32_t type_index, size_t length, size_t capacity, uint8_t element_kind, uint32_t element_tag);
 
+/* The immortal empty buffer of the element kind `kind` and tag `tag`, built on
+ * first use outside the heap: every array created empty with these points at
+ * it. Its capacity is 0, so no append writes into it (each one copies to a
+ * buffer of its own first) and a shrink only rewrites its length to 0. The
+ * collector skips it, as it skips every address outside its arenas. NULL for a
+ * tag past the type table, which then takes a buffer of its own. */
+static vader_array_buf_t* vader_array_empty_buf(uint8_t kind, uint32_t tag) {
+    static vader_array_buf_t** table = NULL;
+    if (tag >= vader_type_info_count || kind >= VADER_ARRAY_KIND_COUNT) return NULL;
+    vader_array_buf_t** bufs = __atomic_load_n(&table, __ATOMIC_ACQUIRE);
+    if (VADER_UNLIKELY(bufs == NULL)) {
+        vader_array_buf_t** fresh = (vader_array_buf_t**) calloc(vader_type_info_count * VADER_ARRAY_KIND_COUNT, sizeof(*fresh));
+        if (fresh == NULL) return NULL;
+        if (!__atomic_compare_exchange_n(&table, &bufs, fresh, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) {
+            free(fresh);
+        } else {
+            bufs = fresh;
+        }
+    }
+    vader_array_buf_t** slot = &bufs[(size_t) tag * VADER_ARRAY_KIND_COUNT + kind];
+    vader_array_buf_t* buf = __atomic_load_n(slot, __ATOMIC_ACQUIRE);
+    if (VADER_LIKELY(buf != NULL)) return buf;
+    vader_array_buf_t* made = (vader_array_buf_t*) calloc(1, sizeof(vader_array_buf_t));
+    if (made == NULL) return NULL;
+    vader_array_buf_init(made, 0, 0, kind, tag);
+    if (!__atomic_compare_exchange_n(slot, &buf, made, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) {
+        free(made);
+        return buf;
+    }
+    return made;
+}
+
 vader_array_t* vader_array_new(uint32_t type_index, size_t length, uint8_t element_kind, uint32_t element_tag) {
-    /* `cap = length`, or 4 for an empty array. The single-block alloc + GC-orphan
-     * rationale lives on `vader_array_alloc_cap`. */
+    if (length == 0) {
+        vader_array_buf_t* empty = vader_array_empty_buf(element_kind, element_tag);
+        if (empty != NULL) return vader_array_alloc_header(type_index, empty);
+    }
+    /* `cap = length`, or 4 for an empty array with no shared buffer. The
+     * single-block alloc + GC-orphan rationale lives on `vader_array_alloc_cap`. */
     return vader_array_alloc_cap(type_index, length, length > 0 ? length : 4, element_kind, element_tag);
 }
 
@@ -252,11 +303,7 @@ static vader_array_t* vader_array_alloc_cap(uint32_t type_index, size_t length, 
          * object takes a slot of its own. A major may stop the second
          * allocation: the header is whole and rooted by then, since the
          * conservative scan passes over a slot whose header is not written. */
-        a = (vader_array_t*) vader_gc_alloc_slot_aligned(struct_bytes);
-        vader_obj_header_init(a, type_index);
-        vader_array_set_extent(a, 0, 0);
-        a->offset = 0;
-        a->buf    = NULL;
+        a = vader_array_alloc_header(type_index, NULL);
         void** roots[1] = { (void**) &a };
         VADER_GC_PUSH_RAW(frame, roots, 1);
         buf = (vader_array_buf_t*) vader_gc_alloc_slot_aligned(buf_bytes);
@@ -270,11 +317,7 @@ static vader_array_t* vader_array_alloc_cap(uint32_t type_index, size_t length, 
     vader_array_set_extent(a, length, capacity);
     a->offset   = 0;
     a->buf      = buf;
-    vader_obj_header_init(buf, VADER_TYPE_INDEX_ARRAY_BUF);
-    buf->capacity     = capacity;
-    buf->length       = length;
-    buf->element_kind = element_kind;
-    buf->element_tag  = element_tag;
+    vader_array_buf_init(buf, capacity, length, element_kind, element_tag);
     return a;
 }
 
