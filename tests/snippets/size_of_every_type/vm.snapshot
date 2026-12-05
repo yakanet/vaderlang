@@ -26,6 +26,7 @@ Either 16/8
 MaybePoint 8/8
 Display 16/8
 Point | null 8 LocalMaybe 8
+PointAlias | null 8
 f_i8 1
 f_i16 2
 f_i32 4

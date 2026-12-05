@@ -171,6 +171,17 @@
         "decorators": []
       },
       {
+        "kind": "ConstDecl",
+        "name": "PointAlias",
+        "visibility": "private",
+        "type": null,
+        "value": {
+          "kind": "IdentExpr",
+          "name": "Point"
+        },
+        "decorators": []
+      },
+      {
         "kind": "StructDecl",
         "name": "Every",
         "visibility": "private",
@@ -1943,6 +1954,51 @@
                               {
                                 "kind": "IdentExpr",
                                 "name": "LocalMaybe"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    "spread": false
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "ExprStmt",
+              "expr": {
+                "kind": "CallExpr",
+                "callee": {
+                  "kind": "IdentExpr",
+                  "name": "println"
+                },
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "StringLitExpr",
+                      "parts": [
+                        {
+                          "kind": "text",
+                          "value": "PointAlias | null "
+                        },
+                        {
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "IntrinsicCallExpr",
+                            "name": "size_of",
+                            "args": [
+                              {
+                                "kind": "BinaryExpr",
+                                "op": "bitor",
+                                "left": {
+                                  "kind": "IdentExpr",
+                                  "name": "PointAlias"
+                                },
+                                "right": {
+                                  "kind": "NullLitExpr"
+                                }
                               }
                             ]
                           }

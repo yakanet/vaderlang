@@ -247,23 +247,30 @@
           __off_53 = std.core.write_int(__buf_52, __off_53, i64(8))
           std.core.finish_buffer(__buf_52, __off_53)
       } :string)
+      std.console.println<string>({
+          __buf_54: Buffer = std_core$Intrinsic$new_byte_buffer(i64(38))
+          __off_55: i64 = 0
+          __off_55 = std.core.write_string_at(__buf_54, __off_55, "PointAlias | null ")
+          __off_55 = std.core.write_int(__buf_54, __off_55, i64(8))
+          std.core.finish_buffer(__buf_54, __off_55)
+      } :string)
       {
-          __for_arr_54: Field[] = [Field { .name = "f_i8", .type = @type(i8) }, Field { .name = "f_i16", .type = @type(i16) }, Field { .name = "f_i32", .type = @type(i32) }, Field { .name = "f_i64", .type = @type(i64) }, Field { .name = "f_u8", .type = @type(u8) }, Field { .name = "f_u16", .type = @type(u16) }, Field { .name = "f_u32", .type = @type(u32) }, Field { .name = "f_u64", .type = @type(u64) }, Field { .name = "f_f32", .type = @type(f32) }, Field { .name = "f_f64", .type = @type(f64) }, Field { .name = "f_bool", .type = @type(bool) }, Field { .name = "f_char", .type = @type(char) }, Field { .name = "f_string", .type = @type(string) }, Field { .name = "f_pointer", .type = @type(CPointer | null) }, Field { .name = "f_hour", .type = @type(Hour) }, Field { .name = "f_color", .type = @type(Color) }, Field { .name = "f_wide", .type = @type(Wide) }, Field { .name = "f_meters", .type = @type(Meters) }, Field { .name = "f_point", .type = @type(Point) }, Field { .name = "f_array", .type = @type(i32[]) }, Field { .name = "f_pair", .type = @type(Pair) }, Field { .name = "f_fn", .type = @type(fn(i32) -> i32) }, Field { .name = "f_either", .type = @type(i32 | string) }, Field { .name = "f_maybe", .type = @type(null | Point) }, Field { .name = "f_display", .type = @type(Display) }] :Field[]
-          __for_len_55: i64 = @array.len(__for_arr_54)
-          __for_i_56: i64 = 0
-          for __for_i_56 < __for_len_55 {
-              f: Field = __for_arr_54[__for_i_56]
+          __for_arr_56: Field[] = [Field { .name = "f_i8", .type = @type(i8) }, Field { .name = "f_i16", .type = @type(i16) }, Field { .name = "f_i32", .type = @type(i32) }, Field { .name = "f_i64", .type = @type(i64) }, Field { .name = "f_u8", .type = @type(u8) }, Field { .name = "f_u16", .type = @type(u16) }, Field { .name = "f_u32", .type = @type(u32) }, Field { .name = "f_u64", .type = @type(u64) }, Field { .name = "f_f32", .type = @type(f32) }, Field { .name = "f_f64", .type = @type(f64) }, Field { .name = "f_bool", .type = @type(bool) }, Field { .name = "f_char", .type = @type(char) }, Field { .name = "f_string", .type = @type(string) }, Field { .name = "f_pointer", .type = @type(CPointer | null) }, Field { .name = "f_hour", .type = @type(Hour) }, Field { .name = "f_color", .type = @type(Color) }, Field { .name = "f_wide", .type = @type(Wide) }, Field { .name = "f_meters", .type = @type(Meters) }, Field { .name = "f_point", .type = @type(Point) }, Field { .name = "f_array", .type = @type(i32[]) }, Field { .name = "f_pair", .type = @type(Pair) }, Field { .name = "f_fn", .type = @type(fn(i32) -> i32) }, Field { .name = "f_either", .type = @type(i32 | string) }, Field { .name = "f_maybe", .type = @type(null | Point) }, Field { .name = "f_display", .type = @type(Display) }] :Field[]
+          __for_len_57: i64 = @array.len(__for_arr_56)
+          __for_i_58: i64 = 0
+          for __for_i_58 < __for_len_57 {
+              f: Field = __for_arr_56[__for_i_58]
               std.console.println<string>({
-                  __p_57: string = f.name
-                  __buf_58: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_57))
-                  __off_59: i64 = 0
-                  __off_59 = std.core.write_string_at(__buf_58, __off_59, __p_57)
-                  __off_59 = std.core.write_string_at(__buf_58, __off_59, " ")
-                  __off_59 = std.core.write_int(__buf_58, __off_59, @size_of.type(f.type))
-                  std.core.finish_buffer(__buf_58, __off_59)
+                  __p_59: string = f.name
+                  __buf_60: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_59))
+                  __off_61: i64 = 0
+                  __off_61 = std.core.write_string_at(__buf_60, __off_61, __p_59)
+                  __off_61 = std.core.write_string_at(__buf_60, __off_61, " ")
+                  __off_61 = std.core.write_int(__buf_60, __off_61, @size_of.type(f.type))
+                  std.core.finish_buffer(__buf_60, __off_61)
               } :string)
           } @step {
-              __for_i_56 = __for_i_56 +% i64(1)
+              __for_i_58 = __for_i_58 +% i64(1)
           }
       }
       every: Every = Every {
@@ -294,13 +301,13 @@
           .f_display = 15,
       }
       std.console.println<string>({
-          __buf_60: Buffer = std_core$Intrinsic$new_byte_buffer(i64(47))
-          __off_61: i64 = 0
-          __off_61 = std.core.write_string_at(__buf_60, __off_61, "built ")
-          __off_61 = std.core.write_int(__buf_60, __off_61, every.f_i8)
-          __off_61 = std.core.write_string_at(__buf_60, __off_61, " ")
-          __off_61 = std.core.write_int(__buf_60, __off_61, every.f_fn(every.f_point.x))
-          std.core.finish_buffer(__buf_60, __off_61)
+          __buf_62: Buffer = std_core$Intrinsic$new_byte_buffer(i64(47))
+          __off_63: i64 = 0
+          __off_63 = std.core.write_string_at(__buf_62, __off_63, "built ")
+          __off_63 = std.core.write_int(__buf_62, __off_63, every.f_i8)
+          __off_63 = std.core.write_string_at(__buf_62, __off_63, " ")
+          __off_63 = std.core.write_int(__buf_62, __off_63, every.f_fn(every.f_point.x))
+          std.core.finish_buffer(__buf_62, __off_63)
       } :string)
       return 0
   }

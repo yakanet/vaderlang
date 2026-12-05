@@ -17,6 +17,7 @@ Point :: struct { x: i32 }
 Pair :: [i32, string]
 Either :: i32 | string
 MaybePoint :: Point | null
+PointAlias :: Point
 
 Every :: struct {
     f_i8:       i8
@@ -75,6 +76,7 @@ main :: fn() -> i32 {
     println("Display ${@size_of(Display)}/${@align_of(Display)}")
     LocalMaybe :: null | Point
     println("Point | null ${@size_of(Point | null)} LocalMaybe ${@size_of(LocalMaybe)}")
+    println("PointAlias | null ${@size_of(PointAlias | null)}")
     for f in @fields(Every) {
         println("${f.name} ${@size_of(f.type)}")
     }

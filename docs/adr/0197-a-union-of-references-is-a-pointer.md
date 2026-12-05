@@ -19,9 +19,10 @@ or a parameter where 8 named it, and every narrowing unboxed it.
 
 A union whose every variant is a struct, a tuple, an array, a function value or
 `null` is held as a bare pointer, `null` as the null pointer. Any other union
-keeps its box: a scalar has no header, a `string` is an atom id, a trait value
-may box a scalar, and a distinct over a struct shares its backing's header, so
-its own index is not in the object.
+keeps its box: a scalar has no header, a `string` is an atom id, and a trait
+value may box a scalar. A distinct counts as its backing: over an object it is
+that object, header included, as it already is in a box, and the type table
+gives a union over it the row of the union over its backing.
 
 - **The rule is decided once, on the source type** (`is_reference_union` in
   `vader/core/types`), where a struct is still told from a trait. The value

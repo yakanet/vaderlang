@@ -49,8 +49,10 @@ export slot_byte_size :: fn(t: Type) -> i64 = match t {
 /// Such a union is held as a bare pointer: each object it may hold carries its
 /// type in its header, and `null` is the null pointer, so no box is needed to
 /// tell the variants apart. A scalar variant (a `string` included: it is an
-/// atom id) has no header, and a trait object or a distinct type may stand for
-/// a type its header does not name: either keeps the union boxed.
+/// atom id) has no header, and a trait object may stand for a scalar: either
+/// keeps the union boxed. A distinct counts as its backing: over an object it
+/// is that object, header included, as it is in a box, and the type table
+/// gives it its backing's row, so the union must classify as its backing's.
 ///
 /// @param u  the union to classify.
 export is_reference_union :: fn(u: UnionType) -> bool {
@@ -66,8 +68,9 @@ export is_reference_union :: fn(u: UnionType) -> bool {
 is_reference_variant :: fn(t: Type) -> bool = match t {
     is StructType | ArrayType | TupleType | FnType -> true
     is UnionType     -> is_reference_union(t)
+    is DistinctType  -> is_reference_variant(t.backing)
     is PrimitiveType -> is_null_type(t)
-    is EnumType | DistinctType | RangeType | TraitType | AnyType | TypeMetaType | TypeParamType
+    is EnumType | RangeType | TraitType | AnyType | TypeMetaType | TypeParamType
      | InferVar | SelfType | UnresolvedType | FreeIntType | FreeFloatType | FreeCharType
      | NeverType -> false
 }
