@@ -53,5 +53,7 @@ Set aside:
 - A `===` added anywhere on such a struct makes every literal of it allocate
   again, in every module. The warning names the place.
 - A generic struct with no field still allocates: the data pool keys a baked
-  struct by its declaration, not by its instance.
+  struct by its declaration, not by its instance. Lifted since: the shared
+  objects are keyed by type, one per instance, and a `===` on any instance keeps
+  every instance allocating.
 - `STOP` leaves `std/core`: an iterator ends with `return Stop {}` (0120).

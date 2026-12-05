@@ -4,6 +4,20 @@
   snippet.Exhausted :: struct {}  // snippet$Exhausted
   snippet.Marker :: struct {}  // snippet$Marker
   snippet.Other :: struct {}  // snippet$Other
+  snippet.tag_name :: fn(x: Tag<i32> | Tag<string>) -> string {  // snippet$tag_name
+      {
+          if x is Tag<i32> {
+              "int"
+          } else if x is Tag<string> {
+              "string"
+          } else {
+              @unreachable("non-exhaustive match (T3013 should have caught this)")
+          } :string
+      } :string
+  }
+  snippet.same_pin :: fn(x: Pin<i32>, y: Pin<i32>) -> bool {  // snippet$same_pin
+      x == y
+  }
   snippet.next_even :: fn(n: i32) -> Exhausted | i32 {  // snippet$next_even
       if n > 6 {
           return Exhausted {}
@@ -56,7 +70,30 @@
           __off_7 = std.core.write_bool(__buf_6, __off_7, snippet.same(Marker {}, Other {}))
           std.core.finish_buffer(__buf_6, __off_7)
       } :string)
+      std.console.println<string>(concat_4("instances: ", snippet.tag_name(Tag<i32> {}), ", ", snippet.tag_name(Tag<string> {})))
+      std.console.println<string>({
+          __buf_8: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_9: i64 = 0
+          __off_9 = std.core.write_string_at(__buf_8, __off_9, "two generic literals: ")
+          __off_9 = std.core.write_bool(__buf_8, __off_9, snippet.same_pin(Pin<i32> {}, Pin<i32> {}))
+          std.core.finish_buffer(__buf_8, __off_9)
+      } :string)
       return 0
+  }
+  snippet.Tag<i32> :: struct {}  // snippet$Tag__i32
+  snippet.Tag<string> :: struct {}  // snippet$Tag__string
+  snippet.Pin<i32> :: struct {}  // snippet$Pin__i32
+  concat_4 :: fn(p0: string, p1: string, p2: string, p3: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      c3: i64 = c2 +% std_core$Intrinsic$byte_len(p3)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c3)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_write_string(buf, c2, p3)
+      std_core$Intrinsic$buffer_intern_string(buf, c3)
   }
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
@@ -103,4 +140,5 @@
     fn std_time$Monotonic$Equals$equals$guard
 
 # Diagnostics
-[24:44] warning[W0020] identity comparison of a struct with no field: test `Marker`, `Other` with `is` ; compared by identity, a struct with no field gets an allocation at every literal
+[27:52] warning[W0020] identity comparison of a struct with no field: test `Pin<i32>` with `is` ; compared by identity, a struct with no field gets an allocation at every literal
+[36:44] warning[W0020] identity comparison of a struct with no field: test `Marker`, `Other` with `is` ; compared by identity, a struct with no field gets an allocation at every literal

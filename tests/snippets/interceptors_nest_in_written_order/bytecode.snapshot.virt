@@ -30,8 +30,10 @@ type 27 array 26
 type 28 struct std_core$Site__AnyObject { function:18,module:18,file:18,line:3,column:3,marker:11 }
 type 29 scalar bool
 type 30 fn (8) -> 3
-type 31 array 19
-type 32 array 20
+type 31 array 13
+type 32 array 19
+type 33 array 20
+type 34 array 24
 string 0 "fib"
 string 1 "snippet"
 string 2 "tests/snippets/interceptors_nest_in_written_order/_main.vader"
@@ -42,8 +44,10 @@ string 6 " -> "
 string 7 "counted: call "
 string 8 " of "
 string 9 "\n"
-data 0 structs 19 0 1
-data 1 structs 20 0 1
+data 0 structs 13 0 1
+data 1 structs 19 0 1
+data 2 structs 20 0 1
+data 3 structs 24 0 1
 global 0 3 snippet fib$$layer.state
 global 1 4 snippet fib$$layer.instance
 global 2 3 snippet fib$$layer2.state
@@ -329,24 +333,26 @@ fn 9 snippet$add$$proceed2 (i32,i32) -> i32
 end
 
 fn 10 snippet$fib$$layer$singleton () -> ref
-  local $struct_0 ref
-  local $idx_8 ref
-  struct.new 13   ; snippet$Trace__i64__i64
-  local.set 0   ; $struct_0
-  data.const 0 31   ; pool[0] snippet$Traced[]
+  local $idx_2 ref
+  local $idx_10 ref
+  data.const 0 31   ; pool[0] snippet$Trace__i64__i64[]
   i64.const 0
-  array.get 31 safe   ; snippet$Traced[]
-  local.set 1   ; $idx_8
+  array.get 31 safe   ; snippet$Trace__i64__i64[]
+  local.set 0   ; $idx_2
+  data.const 1 32   ; pool[1] snippet$Traced[]
+  i64.const 0
+  array.get 32 safe   ; snippet$Traced[]
+  local.set 1   ; $idx_10
   string.const 0   ; "fib"
   string.const 1   ; "snippet"
   string.const 2   ; "tests/snippets/interceptors_nest_in_written_order/_main.vader"
   i32.const 45
   i32.const 1
-  local.get 1   ; $idx_8
+  local.get 1   ; $idx_10
   struct.new 28   ; std_core$Site__AnyObject
-  local.set 1   ; $idx_8
-  local.get 0   ; $struct_0
-  local.get 1   ; $idx_8
+  local.set 1   ; $idx_10
+  local.get 0   ; $idx_2
+  local.get 1   ; $idx_10
   struct.new 4   ; snippet$fib$$Layer
   return
 end
@@ -363,9 +369,9 @@ fn 12 snippet$fib$$layer2$singleton () -> ref
   i64.const 0
   struct.new 17   ; snippet$Count__i64__i64
   local.set 0   ; $struct_1
-  data.const 1 32   ; pool[1] snippet$Counted[]
+  data.const 2 33   ; pool[2] snippet$Counted[]
   i64.const 0
-  array.get 32 safe   ; snippet$Counted[]
+  array.get 33 safe   ; snippet$Counted[]
   local.set 1   ; $idx_9
   string.const 0   ; "fib"
   string.const 1   ; "snippet"
@@ -393,9 +399,9 @@ fn 14 snippet$add$$layer$singleton () -> ref
   i64.const 0
   struct.new 23   ; snippet$Count___Any__Any___i32
   local.set 0   ; $struct_1
-  data.const 1 32   ; pool[1] snippet$Counted[]
+  data.const 2 33   ; pool[2] snippet$Counted[]
   i64.const 0
-  array.get 32 safe   ; snippet$Counted[]
+  array.get 33 safe   ; snippet$Counted[]
   local.set 1   ; $idx_9
   string.const 3   ; "add"
   string.const 1   ; "snippet"
@@ -429,24 +435,26 @@ fn 15 __lambda_snippet_2 (ref) -> i32
 end
 
 fn 16 snippet$add$$layer2$singleton () -> ref
-  local $struct_0 ref
-  local $idx_8 ref
-  struct.new 24   ; snippet$Trace___Any__Any___i32
-  local.set 0   ; $struct_0
-  data.const 0 31   ; pool[0] snippet$Traced[]
+  local $idx_2 ref
+  local $idx_10 ref
+  data.const 3 34   ; pool[3] snippet$Trace___Any__Any___i32[]
   i64.const 0
-  array.get 31 safe   ; snippet$Traced[]
-  local.set 1   ; $idx_8
+  array.get 34 safe   ; snippet$Trace___Any__Any___i32[]
+  local.set 0   ; $idx_2
+  data.const 1 32   ; pool[1] snippet$Traced[]
+  i64.const 0
+  array.get 32 safe   ; snippet$Traced[]
+  local.set 1   ; $idx_10
   string.const 3   ; "add"
   string.const 1   ; "snippet"
   string.const 2   ; "tests/snippets/interceptors_nest_in_written_order/_main.vader"
   i32.const 54
   i32.const 1
-  local.get 1   ; $idx_8
+  local.get 1   ; $idx_10
   struct.new 28   ; std_core$Site__AnyObject
-  local.set 1   ; $idx_8
-  local.get 0   ; $struct_0
-  local.get 1   ; $idx_8
+  local.set 1   ; $idx_10
+  local.get 0   ; $idx_2
+  local.get 1   ; $idx_10
   struct.new 7   ; snippet$add$$Layer2
   return
 end

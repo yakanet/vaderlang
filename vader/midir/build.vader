@@ -19,6 +19,7 @@ import "vader/core/mono"
 import "toolchain/diagnostics"
 import "vader/support/integer"
 import "vader/lower/ir"
+import "vader/midir/select"
 import "vader/core/symbol"
 import "vader/core/types"
 import "std/abort"
@@ -64,8 +65,9 @@ ProjectCtx :: struct {
     /// `LoweredProject.identity_compared`: the structs whose literals are not
     /// shared.
     identity_compared: Set<i32>
-    /// The pool entry of each shared struct met so far, by symbol id.
-    shared_structs: Map<i32, i64> = Map<i32, i64> {}
+    /// The pool entry of each shared struct met so far, by the intern key of its
+    /// type: one per instance of a generic struct.
+    shared_structs: Map<string, i64> = Map<string, i64> {}
 }
 
 new_project_ctx :: fn(lp: LoweredProject, diags: Diagnostic[]) -> ProjectCtx {
@@ -1442,8 +1444,9 @@ build_struct_lit :: fn(fn_ctx: FnCtx, e: LoweredStructLit) -> LocalId | null {
 // object, `pool[k][0]`, pooled at the first literal: they allocate nothing and
 // give their function no GC frame. Only identity could tell them apart, so a
 // struct some `===` compares keeps an object per literal
-// (`typecheck/fieldless_identity.vader`). So does a generic one: the shared
-// objects are keyed by symbol (`shared_structs`), which loses the type arguments.
+// (`typecheck/fieldless_identity.vader`). The shared objects are keyed by type
+// (`shared_structs`): each instance of a generic struct has its own, which `is`
+// tells apart.
 
 // The read of the shared object `e` stands for, or null when `e` builds its own.
 shared_object :: fn(ctx: ProjectCtx, e: LoweredStructLit) -> LoweredIndex | null {
@@ -1455,7 +1458,7 @@ shared_object :: fn(ctx: ProjectCtx, e: LoweredStructLit) -> LoweredIndex | null
         return null
     }
     fresh :: ctx.data_pool.len()
-    index :: ctx.shared_structs.get_or_put(t.symbol.id, fresh)
+    index :: ctx.shared_structs.get_or_put(type_intern_key(t), fresh)
     if index == fresh {
         ctx.data_pool.push(AggregateDataPoolEntry {
             .literal = LoweredArrayLit {
@@ -1469,7 +1472,7 @@ shared_object :: fn(ctx: ProjectCtx, e: LoweredStructLit) -> LoweredIndex | null
 }
 
 is_shared_struct :: fn(ctx: ProjectCtx, t: StructType) -> bool {
-    fields :: ctx.slots.plain_fields[t.symbol.id] else return false
+    fields :: laid_out_fields(ctx.slots, t) else return false
     return fields.len() == 0 && t.symbol.id !in ctx.identity_compared
 }
 

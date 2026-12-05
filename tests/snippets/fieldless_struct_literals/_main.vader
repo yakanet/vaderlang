@@ -1,8 +1,10 @@
 // A struct with no field carries nothing but its type: every literal of one is
 // the same static object, so a function whose only allocation was such a
 // literal runs without a GC frame (`emit-c`: `next_even` has none). `is` still
-// tells it apart. A struct that some `===` may compare keeps an object per
-// literal, even when the comparison reaches it through an alias of a union.
+// tells it apart. Each instance of a generic one has its own object, so `is`
+// still tells `Tag<i32>` from `Tag<string>`. A struct that some `===` may compare
+// keeps an object per literal, even when the comparison reaches it through an
+// alias of a union, and whichever instance of a generic one it compares.
 
 module "snippet"
 
@@ -13,6 +15,16 @@ Exhausted :: struct {}
 Marker :: struct {}
 Other  :: struct {}
 Either :: Marker | Other
+
+Tag :: struct<T> {}
+Pin :: struct<T> {}
+
+tag_name :: fn(x: Tag<i32> | Tag<string>) -> string = match x {
+    is Tag<i32>    -> "int"
+    is Tag<string> -> "string"
+}
+
+same_pin :: fn(x: Pin<i32>, y: Pin<i32>) -> bool = x === y
 
 next_even :: fn(n: i32) -> i32 | Exhausted {
     if n > 6 {
@@ -37,5 +49,7 @@ main :: fn() -> i32 {
     println("two literals: ${same(Marker {}, Marker {})}")
     println("one literal: ${same(a, a)}")
     println("across variants: ${same(Marker {}, Other {})}")
+    println("instances: ${tag_name(Tag<i32> {})}, ${tag_name(Tag<string> {})}")
+    println("two generic literals: ${same_pin(Pin<i32> {}, Pin<i32> {})}")
     return 0
 }

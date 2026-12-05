@@ -3,5 +3,7 @@ total: 42
 two literals: false
 one literal: true
 across variants: false
+instances: int, string
+two generic literals: false
 # exit
 0

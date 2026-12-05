@@ -7,53 +7,83 @@
   StructDecl     Marker               :: Marker
   FnDecl         next_even            :: fn(i32) -> Exhausted | i32
   StructDecl     Other                :: Other
+  StructDecl     Pin                  :: Pin<T>
   FnDecl         same                 :: fn(Marker | Other, Marker | Other) -> bool
-  expr 18:5     IfExpr         :: void
-  expr 18:8     BinaryExpr     :: bool
-  expr 18:8     IdentExpr      :: i32
-  expr 19:16    StructLitExpr  :: Exhausted
-  expr 21:12    BinaryExpr     :: i32
-  expr 21:12    IdentExpr      :: i32
-  expr 24:44    BinaryExpr     :: bool
-  expr 24:44    IdentExpr      :: Marker | Other
-  expr 24:50    IdentExpr      :: Marker | Other
-  expr 28:14    RangeExpr      :: Range<i32>
-  expr 29:17    CallExpr       :: Exhausted | i32
-  expr 29:17    IdentExpr      :: fn(i32) -> Exhausted | i32
-  expr 29:27    IdentExpr      :: i32
-  expr 30:12    BinaryExpr     :: bool
-  expr 30:12    IdentExpr      :: Exhausted | i32
-  expr 30:20    IdentExpr      :: Exhausted
-  expr 30:9     IfExpr         :: void
-  expr 33:18    IdentExpr      :: i32
-  expr 33:9     BinaryExpr     :: i32
-  expr 33:9     IdentExpr      :: i32
-  expr 35:13    StringLitExpr  :: string
-  expr 35:23    IdentExpr      :: i32
-  expr 35:5     CallExpr       :: void
-  expr 35:5     IdentExpr      :: fn(T) -> void
-  expr 36:10    StructLitExpr  :: Marker
-  expr 37:13    StringLitExpr  :: string
-  expr 37:30    CallExpr       :: bool
-  expr 37:30    IdentExpr      :: fn(Marker | Other, Marker | Other) -> bool
-  expr 37:35    StructLitExpr  :: Marker
-  expr 37:46    StructLitExpr  :: Marker
-  expr 37:5     CallExpr       :: void
-  expr 37:5     IdentExpr      :: fn(T) -> void
-  expr 38:13    StringLitExpr  :: string
-  expr 38:29    CallExpr       :: bool
-  expr 38:29    IdentExpr      :: fn(Marker | Other, Marker | Other) -> bool
-  expr 38:34    IdentExpr      :: Marker
-  expr 38:37    IdentExpr      :: Marker
-  expr 38:5     CallExpr       :: void
-  expr 38:5     IdentExpr      :: fn(T) -> void
-  expr 39:13    StringLitExpr  :: string
-  expr 39:33    CallExpr       :: bool
-  expr 39:33    IdentExpr      :: fn(Marker | Other, Marker | Other) -> bool
-  expr 39:38    StructLitExpr  :: Marker
-  expr 39:49    StructLitExpr  :: Other
-  expr 39:5     CallExpr       :: void
-  expr 39:5     IdentExpr      :: fn(T) -> void
+  FnDecl         same_pin             :: fn(Pin<i32>, Pin<i32>) -> bool
+  StructDecl     Tag                  :: Tag<T>
+  FnDecl         tag_name             :: fn(Tag<i32> | Tag<string>) -> string
+  expr 22:55    MatchExpr      :: string
+  expr 22:61    IdentExpr      :: Tag<i32> | Tag<string>
+  expr 23:23    StringLitExpr  :: string
+  expr 23:8     GenericInstExpr :: Tag<i32>
+  expr 24:23    StringLitExpr  :: string
+  expr 24:8     GenericInstExpr :: Tag<string>
+  expr 27:52    BinaryExpr     :: bool
+  expr 27:52    IdentExpr      :: Pin<i32>
+  expr 27:58    IdentExpr      :: Pin<i32>
+  expr 30:5     IfExpr         :: void
+  expr 30:8     BinaryExpr     :: bool
+  expr 30:8     IdentExpr      :: i32
+  expr 31:16    StructLitExpr  :: Exhausted
+  expr 33:12    BinaryExpr     :: i32
+  expr 33:12    IdentExpr      :: i32
+  expr 36:44    BinaryExpr     :: bool
+  expr 36:44    IdentExpr      :: Marker | Other
+  expr 36:50    IdentExpr      :: Marker | Other
+  expr 40:14    RangeExpr      :: Range<i32>
+  expr 41:17    CallExpr       :: Exhausted | i32
+  expr 41:17    IdentExpr      :: fn(i32) -> Exhausted | i32
+  expr 41:27    IdentExpr      :: i32
+  expr 42:12    BinaryExpr     :: bool
+  expr 42:12    IdentExpr      :: Exhausted | i32
+  expr 42:20    IdentExpr      :: Exhausted
+  expr 42:9     IfExpr         :: void
+  expr 45:18    IdentExpr      :: i32
+  expr 45:9     BinaryExpr     :: i32
+  expr 45:9     IdentExpr      :: i32
+  expr 47:13    StringLitExpr  :: string
+  expr 47:23    IdentExpr      :: i32
+  expr 47:5     CallExpr       :: void
+  expr 47:5     IdentExpr      :: fn(T) -> void
+  expr 48:10    StructLitExpr  :: Marker
+  expr 49:13    StringLitExpr  :: string
+  expr 49:30    CallExpr       :: bool
+  expr 49:30    IdentExpr      :: fn(Marker | Other, Marker | Other) -> bool
+  expr 49:35    StructLitExpr  :: Marker
+  expr 49:46    StructLitExpr  :: Marker
+  expr 49:5     CallExpr       :: void
+  expr 49:5     IdentExpr      :: fn(T) -> void
+  expr 50:13    StringLitExpr  :: string
+  expr 50:29    CallExpr       :: bool
+  expr 50:29    IdentExpr      :: fn(Marker | Other, Marker | Other) -> bool
+  expr 50:34    IdentExpr      :: Marker
+  expr 50:37    IdentExpr      :: Marker
+  expr 50:5     CallExpr       :: void
+  expr 50:5     IdentExpr      :: fn(T) -> void
+  expr 51:13    StringLitExpr  :: string
+  expr 51:33    CallExpr       :: bool
+  expr 51:33    IdentExpr      :: fn(Marker | Other, Marker | Other) -> bool
+  expr 51:38    StructLitExpr  :: Marker
+  expr 51:49    StructLitExpr  :: Other
+  expr 51:5     CallExpr       :: void
+  expr 51:5     IdentExpr      :: fn(T) -> void
+  expr 52:13    StringLitExpr  :: string
+  expr 52:27    CallExpr       :: string
+  expr 52:27    IdentExpr      :: fn(Tag<i32> | Tag<string>) -> string
+  expr 52:36    StructLitExpr  :: Tag<i32>
+  expr 52:5     CallExpr       :: void
+  expr 52:5     IdentExpr      :: fn(T) -> void
+  expr 52:53    CallExpr       :: string
+  expr 52:53    IdentExpr      :: fn(Tag<i32> | Tag<string>) -> string
+  expr 52:62    StructLitExpr  :: Tag<string>
+  expr 53:13    StringLitExpr  :: string
+  expr 53:38    CallExpr       :: bool
+  expr 53:38    IdentExpr      :: fn(Pin<i32>, Pin<i32>) -> bool
+  expr 53:47    StructLitExpr  :: Pin<i32>
+  expr 53:5     CallExpr       :: void
+  expr 53:5     IdentExpr      :: fn(T) -> void
+  expr 53:60    StructLitExpr  :: Pin<i32>
 
 # Diagnostics
-[24:44] warning[W0020] identity comparison of a struct with no field: test `Marker`, `Other` with `is` ; compared by identity, a struct with no field gets an allocation at every literal
+[27:52] warning[W0020] identity comparison of a struct with no field: test `Pin<i32>` with `is` ; compared by identity, a struct with no field gets an allocation at every literal
+[36:44] warning[W0020] identity comparison of a struct with no field: test `Marker`, `Other` with `is` ; compared by identity, a struct with no field gets an allocation at every literal

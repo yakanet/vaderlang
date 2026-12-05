@@ -226,9 +226,9 @@ program. The VM walks its `Value`s the same way.
 the representation *Values* gives its type.
 
 **A struct with no field** is one object per type, baked in the data pool
-(*Globals and constants*), which every literal of it reads. Two exceptions
-allocate at each literal: a generic struct, and a struct that a `===` or `!==` of
-the program may compare, since it tells two literals apart
+(*Globals and constants*), which every literal of it reads; each instance of a
+generic struct is a type of its own. A struct that a `===` or `!==` of the program
+may compare allocates at each literal instead, since it tells two literals apart
 ([ADR 0121](adr/0121-a-struct-with-no-field-is-shared-unless-compared-by-identity.md)).
 
 **A tuple** is a struct the compiler declares for its shape, `__Tuple_<shape>`,
