@@ -4,6 +4,8 @@
 
 Accepted (2026-10-04). The `bytes_view_elision` pass mentioned below was removed
 by [0062](0062-the-lowering-no-longer-rewrites-bytes-by-name.md) (2026-10-14).
+The `raw` field is now a `StringWindow | null`, the string and the bounds of the
+bytes read, since a string's bytes cannot be kept in a field.
 
 ## Context
 

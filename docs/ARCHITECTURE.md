@@ -38,8 +38,9 @@ flowchart TD
 | VM | `vader/vm/` | runs the bytecode |
 | C emitter | `vader/emit/c/` | one C file per module, or one under `--no-split` |
 
-The stack-based bytecode is the canonical IR: the VM runs it, the C emitter
-translates it, and it maps one to one to WebAssembly. [`RUNTIME.md`](RUNTIME.md)
+The stack-based bytecode is the canonical IR: the VM runs it, and the C and WASM
+emitters translate it, the WASM one following the type of every value on the stack
+(*WASM build*). [`RUNTIME.md`](RUNTIME.md)
 describes the values and memory of a running program.
 
 `vader dump --stage=<name>` prints any stage; `vader run` and `vader build` accept
@@ -314,7 +315,7 @@ value types or reference types:
 |---|---|---|
 | **Mono** | a free function whose code depends on the concrete type of a type parameter | one fully substituted body per instance (`second__i32`) |
 | **Mixed** | at least one type argument is primitive | primitives stay concrete and unboxed (`Box<i64>` stores a raw `i64`), references are erased; one body per primitive shape (`Box__i64`, `Box__f32`) |
-| **Erased** | every type argument is a reference type | every type parameter becomes the uniform pointer (`Any`); identical instances share one body, and a trait call dispatches on the value's tag |
+| **Erased** | every type argument is a reference type | every type parameter becomes an erased slot (`Any`, natively a 16-byte box holding the pointer and its tag); identical instances share one body, and a trait call dispatches on the value's tag |
 
 The erased instances of a generic struct share one body and one tag: nothing in a
 value tells `Box<Foo>` from `Box<Bar>`, and the type checker refuses a type test,

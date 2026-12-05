@@ -176,11 +176,9 @@ export new_emitter_ctx :: fn() -> EmitterCtx {
 /// index. Idempotent : repeat calls with structurally-equal types
 /// return the same index.
 ///
-/// Primitive types take a fast path keyed on the primitive name (a
-/// short interned string the typechecker already passes around), so
-/// the common `i32` / `string` / `bool` cases skip the
-/// `display_type` allocation entirely. Composite types fall back to
-/// the `display_type` key: conservative but stable across the
+/// A type whose structural hash (`type_intern_hash`) already names a
+/// slot of the same class takes it without building a key ; any other
+/// falls back to the `type_intern_key` string, stable across the
 /// pipeline.
 ///
 /// @param t    the type to intern.

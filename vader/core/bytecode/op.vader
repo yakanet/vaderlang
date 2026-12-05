@@ -394,11 +394,11 @@ export GlobalGet :: struct { index: i32 }
 /// Pop a value into the global slot `module.globals[index]`.
 export GlobalSet :: struct { index: i32 }
 
-/// No-op runtime cast: the .virt format emits `ref.cast TID` after
-/// every `array.get` / `struct.get` to narrow the static type from
-/// `ref` to a concrete element type. Our VM's Values already carry
-/// their concrete tag, so the cast is purely informational ; the op's
-/// type_id operand is intentionally dropped at parse time.
+/// Narrow the static type of the top of the stack to `type_id`, after an
+/// `array.get` / `struct.get` that read it as an erased `ref`. A VM value
+/// already carries its concrete tag, so the cast costs nothing there, except
+/// for a type with a row of its own (an enum, a distinct over a scalar), whose
+/// `NominalVal` it unwraps to the representation.
 export RefCast :: struct { type_id: i32 }
 
 /// Name the type of the concrete primitive on the stack as it enters a union or
@@ -406,12 +406,13 @@ export RefCast :: struct { type_id: i32 }
 /// allocated : the native backend writes this tag into the 16-byte box.
 /// Needed because a constant or a conversion carries only the coarse `ValType`
 /// (a `u8` constant is an `i32.const`, a `u64` an `i64` one), from which the
-/// tag would be wrong and a downstream `is u8` / `is u64` would miss. midir
-/// emits it wherever a primitive is stored into a slot of the `Any` class (a
-/// union, an erased generic slot, a trait value) and for every argument of an
-/// indirect or a virtual call, which the native backend boxes whatever the
-/// parameter. The VM's value tags are coarse (`I32Val` matches any
-/// `is`-of-a-32-bit-or-narrower integer), so it drops the op, like `RefCast`.
+/// tag would be wrong and a downstream `is u8` / `is u64` would miss. The
+/// bytecode emitter emits it wherever a primitive is stored into a slot of the
+/// `Any` class (a boxed union, an erased generic slot, a trait value) and for
+/// every argument of an indirect or a virtual call, which the native backend
+/// boxes whatever the parameter. The VM's value tags are coarse (an `I32Val` or
+/// an `I64Val` matches any integer type), so it drops the op, except for a type
+/// with a row of its own, whose value it wraps in a `NominalVal`.
 export Retag :: struct { type_id: i32 }
 
 /// Numeric width conversion. The .virt format emits `<from>.to_<to>`

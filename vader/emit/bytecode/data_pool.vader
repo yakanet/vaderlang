@@ -1,5 +1,5 @@
 // vader/emit/bytecode/data_pool: the data pool, from the literals `lower` baked to
-// the `BcDataEntry`s both backends materialise.
+// the `BcDataEntry`s every backend materialises.
 //
 // A baked nested array names its type by an index in the table this emitter
 // builds, so the conversion runs here rather than at the CFG boundary. Every

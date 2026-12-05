@@ -11,7 +11,8 @@ value, a union and the arguments of an indirect or a virtual call.
 
 Amended (2026-11-27) by 0187: a boxed enum is tagged with a row of its own, no
 longer its integer's. Amended (2026-11-28) by 0189: so is a distinct over a
-primitive, an integer or an enum.
+primitive, an integer or an enum. For those the VM no longer drops the op: it
+wraps the value in a `NominalVal` naming the row.
 
 ## Context
 

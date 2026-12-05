@@ -30,9 +30,10 @@ export type_intern_key :: fn(t: Type) -> string = match t {
     is TraitType  -> "Trait#${t.symbol.symbol_key()}<${t.args.argument_keys()}>"
     // Enums lower to their `repr` primitive: share the bare primitive's slot.
     is EnumType      -> t.repr.name
-    // Distinct (newtype) shares its backing primitive's slot, exactly like an
-    // enum shares its `repr`: no separate type-table entry, so it rides the
-    // backing's zero-cost representation end to end.
+    // Distinct (newtype) shares its backing's slot, exactly like an enum shares
+    // its `repr`, so it rides the backing's zero-cost representation end to end.
+    // Only a boxed value of either takes a row of its own, from
+    // `intern_box_tag`.
     is DistinctType   -> type_intern_key(t.backing)
     // A range rides its representation the same way.
     is RangeType      -> t.storage_integer().name

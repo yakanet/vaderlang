@@ -274,9 +274,8 @@ fold_const_value :: fn(
     // refill on every read). Returning null leaves a bare const reference that
     // `inline_consts` routes to the data pool: one shared entry, a cheap
     // `data.const` view at each read ; a struct or tuple const is read the same way
-    // (`is_scalar_comptime`). Safe vs the pool eligibility check : a const that
-    // isn't poolable falls back to `const_inline` (array.new), never to
-    // `unreachable`.
+    // (`is_scalar_comptime`). A const the pool refuses is read through its
+    // accessor instead, never `unreachable`.
     if baked is ArrayValue {
         if type is ArrayType { return null }
     }

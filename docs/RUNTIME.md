@@ -5,15 +5,19 @@ must provide to run one. [`SPEC.md`](../SPEC.md) describes the language and
 [`ARCHITECTURE.md`](ARCHITECTURE.md) the compiler; this document covers the
 implementation, which may change without the language changing.
 
-A program runs in one of two ways:
+A program runs in one of three ways:
 
 - **natively**: the C emitter writes C, and `cc` links it with the C runtime of
   `runtime/c/` (`vader.h`, `vader_runtime.c` and its parts under `rt/`);
 - **on the VM** (`vader/vm/`), for `vader run`, `vader test` and the `@comptime`
-  declarations the comptime interpreter cannot evaluate.
+  declarations the comptime interpreter cannot evaluate;
+- **as a WebAssembly component** (`vader build --target=wasi-wasm32`), which the
+  WASM emitter (`vader/emit/wasm/`) writes directly, its values held by WASM GC
+  types. It translates part of the bytecode so far, and refuses a program using
+  the rest; this document describes the first two.
 
-Both start from the same bytecode, which the VM translates to register code when it
-loads a module
+All three start from the same bytecode, which the VM translates to register code
+when it loads a module
 ([ADR 0024](adr/0024-the-vm-runs-register-code-translated-at-load.md)).
 
 The VM is itself a natively compiled Vader program: its values and its memory are
@@ -75,7 +79,6 @@ typedef struct {
         bool           b;
         vader_string_t s;
         void*          obj;
-        uint8_t        packed[8];
     } payload;
 } vader_box_t;
 ```
@@ -119,12 +122,13 @@ backing's object, header included. So `is` cannot tell `Hour` from `u8` in a
 On the VM, a union slot holds the member's own `Value`, whose variant is the tag;
 the native build of the VM stores a scalar `Value` without allocating
 ([ADR 0025](adr/0025-a-vm-scalar-rides-in-its-box.md)). That tag is coarser than the
-native one (one `I32Val` for any integer up to 32 bits), so a test on a union of
-integer widths can answer differently (`TODO.md`). A type with an index of its own
-is the exception: the `retag` that boxes it wraps its representation in a
-`NominalVal` naming that index, and the cast back to the representation unwraps it, as does a call to a function that takes it
-bare through a fn value or a trait. A struct or an array is tested by the index it
-carries.
+native one: an integer of any width is an `I32Val` or an `I64Val`, and a test against
+any integer type accepts both, so a test on a union of integer widths can answer
+differently (`TODO.md`). A type with an index of its own is the exception: the
+`retag` that boxes it wraps its representation in a `NominalVal` naming that index,
+an allocation, and the cast back to the representation unwraps it, as does a call to
+a function that takes it bare through a fn value or a trait. A struct or an array is
+tested by the index it carries.
 
 ## Strings
 
@@ -243,8 +247,10 @@ one `Value` per field, in order.
 ## Arrays and views
 
 A native array is two objects: a header, which a `T[]` slot points at, and a
-buffer holding the elements. A new array allocates both as one block; a `push` that
-outgrows the buffer allocates a larger one and points the header at it.
+buffer holding the elements. A new array allocates both as one block, or as two
+objects under a monitor, where it is born in the old generation and each object
+takes a slot of its own; a `push` that outgrows the buffer allocates a larger one
+and points the header at it.
 
 ```c
 typedef struct {
@@ -361,7 +367,9 @@ trait call looks up the receiver's type index in the module's vtable rows.
 
 A program's only global slots are those the compiler adds: for `@singleton`, a
 state and the instance it built, per singleton; for a constant whose value calls a
-function, whether that value is being computed. Natively each is a C global,
+function, whether that value is being computed. In a program whose threads may
+share them, each also takes a gate a thread waits on while another runs the code,
+and such a constant a slot its value is handed through. Natively each is a C global,
 zero-initialised, rooted by a frame `main` installs (*Memory*); on the VM they
 are an array of `Value`.
 
@@ -375,8 +383,8 @@ A module constant has no storage at run time:
   loads. A struct is baked as a one-element array, at the type of its value
   ([ADR 0196](adr/0196-a-constant-is-data-the-code-never-grows-with-its-value.md));
 - a value that calls a function becomes a function, `__const_<name>`, that
-  builds it and stops the program if the constant is read again before it
-  returns, which only a function the value calls can do
+  computes it again at each read and stops the program if the constant is read
+  again before it returns, which only a function the value calls can do
   ([ADR 0119](adr/0119-a-constant-read-while-its-value-is-computed-stops-the-program.md));
 - an array or a struct the compiler cannot bake (one holding a function value)
   becomes such a function too, without the stop;
@@ -418,8 +426,9 @@ below are the defaults of `runtime/c/vader.h`.
   ([ADR 0105](adr/0105-a-major-leaves-the-card-table-as-its-minor-left-it.md)).
 
 **Collections.** A **major** marks what is live in the old generation and frees
-the rest in place. It runs after a minor once the old generation holds one and a
-half times what the last major left, and at least 64 MB; when a minor cannot make
+the rest in place. It runs after a minor once the old generation and the atoms'
+bytes together hold one and a half times what the last major left of both, and at
+least 64 MB; when a minor cannot make
 room for an allocation; and when `std/runtime.collect()` asks. It starts with a
 minor and ends by collecting the atoms.
 
@@ -547,7 +556,7 @@ in every build ([ADR 0002](adr/0002-gc-diagnostics-are-runtime-flags.md)):
 | `VADER_GC_VERIFY` | at each major, traps when a worker reaches the young generation of another, or an unstarted task any young object |
 | `VADER_GC_NO_CSTACK_SCAN` | skips the conservative scan for objects (not atoms), to find what only it keeps alive |
 | `VADER_GC_HISTOGRAM` | the old live set after a major, at each new high |
-| `VADER_GC_PROFILE`, `VADER_ALLOC_BY_TYPE`, `VADER_ATOM_PROFILE` | reports at exit: the live set by type, allocations by type, the atom table |
+| `VADER_GC_PROFILE`, `VADER_ALLOC_BY_TYPE`, `VADER_ATOM_PROFILE` | reports at exit: the heap's occupancy by type (what no collection has freed yet, dead objects included), allocations by type, the atom table |
 
 A size is a byte count, or a count followed by `k`, `m` or `g` (KiB, MiB, GiB).
 A setting the collector cannot read whole stops the program at start, with a
@@ -594,7 +603,7 @@ saves and restores, and a field of the machine on the VM.
 
 The standard library is written in Vader over a small set of primitives, which the
 code's comments call the Target ABI, so a backend that provides them runs every
-program; a WASM backend, when one exists, starts from this list.
+program; the WASM emitter grows along this list.
 
 **The opcode set**, `vader/core/bytecode/op.vader`:
 

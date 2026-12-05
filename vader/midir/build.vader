@@ -1442,8 +1442,8 @@ build_struct_lit :: fn(fn_ctx: FnCtx, e: LoweredStructLit) -> LocalId | null {
 // object, `pool[k][0]`, pooled at the first literal: they allocate nothing and
 // give their function no GC frame. Only identity could tell them apart, so a
 // struct some `===` compares keeps an object per literal
-// (`typecheck/fieldless_identity.vader`). So does a generic one: a pooled struct
-// names its type by symbol, which loses the type arguments.
+// (`typecheck/fieldless_identity.vader`). So does a generic one: the shared
+// objects are keyed by symbol (`shared_structs`), which loses the type arguments.
 
 // The read of the shared object `e` stands for, or null when `e` builds its own.
 shared_object :: fn(ctx: ProjectCtx, e: LoweredStructLit) -> LoweredIndex | null {

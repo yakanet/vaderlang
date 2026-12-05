@@ -9,7 +9,9 @@ argument of an indirect or a virtual call are tagged too, so a key carries one
 tag whether it is a constant or a variable.
 
 Amended (2026-12-05) by [0197](0197-a-union-of-references-is-a-pointer.md): a
-union of references is a pointer, not a box, and no scalar enters it.
+union of references is a pointer, not a box, and no scalar enters it. The `retag`
+this record has midir emit is now emitted by the bytecode emitter, which compares
+the value's type with the slot's (`emit_retag_into`).
 
 ## Context
 

@@ -262,22 +262,14 @@ typedef struct {
         vader_bool_t   b;
         vader_string_t s;
         void*          obj;     /* struct / array ref */
-        /* Multi-field POD packed payload: a byte view the C emit can
-         * overlay a header-less mirror struct on, to read and write fields
-         * with natural C layout.
-         *
-         * Do not widen it. It is the widest member, so it sets the union's
-         * width and thus the box's, and `vader_box_eq` below compares ONE
-         * eight-byte slot: a wider payload is wrong for `ref.eq` before it
-         * is anything else. The size assertion under the struct is the guard;
-         * `docs/adr/0018-*` has the measurements. */
-        uint8_t        packed[8];
     } payload;
 } vader_box_t;
 
 /* A box travels in two registers or it does not: past 16 bytes the ABI passes
  * it in memory, and every boxed value starts paying a copy per call. Nothing
- * else in the header states this, and the union above is where it would break. */
+ * else in the header states this, and the union above is where it would break:
+ * `vader_box_eq` also compares ONE eight-byte payload slot, so no member may be
+ * wider. `docs/adr/0018-*` has the measurements. */
 _Static_assert(sizeof(vader_box_t) == 16, "a box must travel in two registers");
 
 /* The null tag is reserved at index 0 of every emitted module so unboxed
