@@ -182,13 +182,18 @@ define_init :: fn(ctx: ModuleCtx) -> i32 {
 // The bytes of every literal, an `i8` storage read from their data segment.
 literal_bytes :: fn(ctx: ModuleCtx) -> WasmExpression {
     bytes :: ctx.literals.bytes
-    i8_storage :: storage_type(ctx.gc, .I8)
+    return ctx.segment_storage(storage_type(ctx.gc, .I8), bytes, bytes.len())
+}
+
+// A storage of the type `made` holding the `count` elements `bytes` lays out, read
+// from a passive data segment of its own.
+segment_storage :: fn(ctx: ModuleCtx, made: i32, bytes: u8[], count: i64) -> WasmExpression {
     if bytes.is_empty() {
-        return array_new_default(i8_storage, i32_const(0))
+        return array_new_default(made, i32_const(0))
     }
     segment :: i32(ctx.segments.len())
     ctx.segments.push(bytes)
-    return array_new_data(i8_storage, segment, i32_const(0), i32_const(i32(bytes.len())))
+    return array_new_data(made, segment, i32_const(0), i32_const(i32(count)))
 }
 
 // The least power of two at or above `n`.

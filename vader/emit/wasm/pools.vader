@@ -74,9 +74,12 @@ storage_of_values :: fn(
     storage: WasmStorageType,
     function: string,
 ) -> WasmExpression | WasmUnsupported {
+    if storage != .EqRef {
+        return ctx.scalar_storage(values, storage, function)
+    }
     if values.len() > NEW_FIXED_GREATEST {
         return WasmUnsupported {
-            .reason = "`${function}`: a pool of over ${NEW_FIXED_GREATEST} elements",
+            .reason = "`${function}`: a pool of over ${NEW_FIXED_GREATEST} structs or arrays",
         }
     }
     held :: held_of_storage(storage)
@@ -86,6 +89,52 @@ storage_of_values :: fn(
         elements.push(element)
     }
     return array_new_fixed(storage_type(ctx.gc, storage), elements)
+}
+
+// A scalar storage holding `values`, read from a data segment of their bytes at
+// the storage's width: no code per element, and no bound on their count.
+scalar_storage :: fn(
+    ctx: ModuleCtx,
+    values: Bc.BcDataValue[],
+    storage: WasmStorageType,
+    function: string,
+) -> WasmExpression | WasmUnsupported {
+    width :: storage_width(storage)
+    bytes: u8[]: []
+    for value in values {
+        bits :: ctx.stored_bits(value, function) else return bits
+        // Little-endian, as `array.new_data` reads an element.
+        for i in 0..<width {
+            bytes.push(u8((bits >> u64(8 * i)) & 0xFF))
+        }
+    }
+    return ctx.segment_storage(storage_type(ctx.gc, storage), bytes, values.len())
+}
+
+// The bits a scalar storage keeps for the baked leaf `value`: an integer's low
+// bits, a float as the `f64` that holds it, a string as its atom.
+stored_bits :: fn(ctx: ModuleCtx, value: Bc.BcDataValue, function: string) -> u64 | WasmUnsupported {
+    if value is Bc.BcValStr {
+        atom :: ctx.atom_of(value.value, function) else return atom
+        return u64(u32(atom))
+    }
+    if value is Bc.BcValPrim {
+        class :: Bc.class_of_kind(value.kind)
+        if class == .F32 {
+            return float_of_bits(class, value.bits).to_bits()
+        }
+        return value.bits
+    }
+    return WasmUnsupported { .reason = "`${function}`: a pooled aggregate in a scalar storage" }
+}
+
+// The bytes one element of the scalar storage `storage` takes.
+storage_width :: fn(storage: WasmStorageType) -> i64 = match storage {
+    .I8           -> 1
+    .I16          -> 2
+    .I32          -> 4
+    .I64 | .F64   -> 8
+    .F32 | .EqRef -> panic("wasm: no pool stores as `${storage_name(storage)}`")
 }
 
 // The baked value `value`, held as `held`.
@@ -123,10 +172,16 @@ baked_string :: fn(
     held: WasmValType,
     function: string,
 ) -> WasmExpression | WasmUnsupported {
+    atom :: ctx.atom_of(text, function) else return atom
+    return adapted(ctx, i32_const(atom), scalar_field_type(.String), .String, held, function)
+}
+
+// The atom of the pooled string `text`, which the literal table holds.
+atom_of :: fn(ctx: ModuleCtx, text: string, function: string) -> i32 | WasmUnsupported {
     atom :: ctx.literals.atoms[text] else {
         return WasmUnsupported { .reason = "`${function}`: a pooled string out of the table" }
     }
-    return adapted(ctx, i32_const(atom), scalar_field_type(.String), .String, held, function)
+    return atom
 }
 
 baked_struct :: fn(
@@ -223,9 +278,23 @@ test_a_pool_of_strings_stores_their_atoms :: fn() -> void {
     program :: program_over_pool(Bc.BcStrData { .values = ["hi", ""] }, 7)
     program.strings = ["hi"]
     wasm :: wasm_module_of(program, "") else panic(wasm.reason)
-    atoms :: storage_body(wasm).filter_is<I32Const>().map((c) -> c.value).collect()
-    assert(atoms.content_equals([1, 0]), "`hi` is atom 1, the empty string atom 0")
+    atoms: u8[]: [1, 0, 0, 0, 0, 0, 0, 0]
+    assert(has_segment(wasm, atoms), "`hi` is atom 1, the empty string atom 0, four bytes each")
 }
+
+@test
+test_a_pool_past_one_new_fixed_reads_a_segment :: fn() -> void {
+    items: u64[]: [7] * 20_000
+    // Type 8 is `i32[]`, after the seven of `program_over_pool`.
+    program :: program_over_pool(Bc.BcPrimData { .kind = .I32, .items = items }, 8)
+    program.types.push(Bc.BcArray { .element = 0 })
+    wasm :: wasm_module_of(program, "") else panic(wasm.reason)
+    assert(wasm.data.any_match((segment) -> segment.len() == 80_000), "one segment of 4 bytes each")
+}
+
+// Whether `wasm` holds the data segment `bytes`.
+has_segment :: fn(wasm: WasmModule, bytes: u8[]) -> bool =
+    wasm.data.any_match((segment) -> segment.content_equals(bytes))
 
 @test
 test_a_pool_of_structs_builds_each_struct :: fn() -> void {
