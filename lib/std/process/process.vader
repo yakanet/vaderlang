@@ -331,6 +331,15 @@ start_child :: fn(argv: string[], piped_input: bool, options: SpawnOptions) -> L
         close_pair(err_fds)
         return null
     }
+    // Every end is closed on exec, so a child spawned meanwhile inherits none:
+    // a write end it kept would hide the end of a pipe from its reader. This
+    // child gets its own ends through the `adddup2` below, which clears the
+    // flag on the copy it receives as 0, 1 or 2.
+    close_pair_on_exec(out_fds)
+    close_pair_on_exec(err_fds)
+    if piped_input {
+        close_pair_on_exec(in_fds)
+    }
     actions: u8[]: [0] * SPAWN_ACTIONS_BYTES
     if !init_actions(actions, options.cwd) {
         close_pair(out_fds)
@@ -348,10 +357,6 @@ start_child :: fn(argv: string[], piped_input: bool, options: SpawnOptions) -> L
     sys_spawn_actions_addclose(actions, out_fds[1])
     sys_spawn_actions_addclose(actions, err_fds[1])
     if piped_input {
-        // The write end stays here for the child's whole life: every child
-        // spawned meanwhile would inherit it, and the reader would never see
-        // its input end. Closed on exec, it reaches none.
-        set_close_on_exec(in_fds[1])
         // A full pipe parks the writing task (`write_some`) rather than the
         // whole thread: another task drains the child meanwhile.
         set_non_blocking(in_fds[1])
@@ -462,6 +467,14 @@ close_pair :: fn(fds: i32[]) -> void {
     sys_close(fds[0])
     sys_close(fds[1])
     return
+}
+
+/// Close both ends of a pipe pair on exec.
+///
+/// @param fds  the two descriptors `sys_pipe` filled.
+close_pair_on_exec :: fn(fds: i32[]) -> void {
+    set_close_on_exec(fds[0])
+    set_close_on_exec(fds[1])
 }
 
 /// Drain whatever is waiting on `pipe` into `into`, without ever blocking.
@@ -1273,6 +1286,30 @@ test_a_killed_child_polls_as_ended_by_a_signal :: fn() -> void {
     if child is ChildProcess {
         child.kill()
         assert(child.poll() is ProcessError, "a killed child polls as ended by a signal")
+    }
+}
+
+// Whether a process a spawn starts would inherit `pipe`. Null on Windows, where
+// a pipe end this process keeps is created non-inheritable
+// (`create_watched_pipe`, `create_input_pipe`).
+@target
+inherited_by_children :: fn(pipe: Descriptor) -> bool | null
+
+@target(.Linux, .Darwin)
+inherited_by_children :: fn(pipe: Descriptor) -> bool | null =
+    sys_fcntl(fd_of(pipe), F_GETFD, 0) & FD_CLOEXEC == 0
+
+@target(.Windows)
+inherited_by_children :: fn(pipe: Descriptor) -> bool | null = null
+
+@test
+test_no_spawned_process_inherits_the_pipes_of_another :: fn() -> void {
+    child :: spawn_start([string(current_executable_location()), "--version"])
+    assert(child is ChildProcess, "the executable running the tests launches")
+    if child is ChildProcess {
+        assert(inherited_by_children(child.out_pipe) != true, "its output")
+        assert(inherited_by_children(child.err_pipe) != true, "its errors")
+        _ :: child.wait()
     }
 }
 
