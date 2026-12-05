@@ -1,6 +1,6 @@
 #include "bootstrap.split.h"
 
-vader_box_t vader_core_mono$stub_decl_for(void* l0) {
+void* vader_core_mono$stub_decl_for(void* l0) {
 	void* l1 = NULL;
 	void* l3 = NULL;
 	void* l4 = NULL;
@@ -19,15 +19,15 @@ vader_box_t vader_core_mono$stub_decl_for(void* l0) {
 		l1 = toolchain_span$empty_span();
 		l2 = ((vader_struct_vader_core_symbol$Symbol_t*) l0)->f_name;
 		l3 = toolchain_span$empty_span();
-		vader_array_t* _a0_arr = vader_array_new(96u, 0u, 13u, 1293u);
+		vader_array_t* _a0_arr = vader_array_new(98u, 0u, 13u, 1321u);
 		l4 = (void*) _a0_arr;
-		vader_array_t* _a1_arr = vader_array_new(80u, 0u, 13u, 1240u);
+		vader_array_t* _a1_arr = vader_array_new(82u, 0u, 13u, 1268u);
 		l5 = (void*) _a1_arr;
 		l6 = toolchain_span$empty_span();
-		vader_array_t* _a2_arr = vader_array_new(72u, 0u, 13u, 1217u);
+		vader_array_t* _a2_arr = vader_array_new(74u, 0u, 13u, 1245u);
 		l7 = (void*) _a2_arr;
 		vader_struct_toolchain_ast$FnDecl_t* _a3_obj = (vader_struct_toolchain_ast$FnDecl_t*) vader_gc_alloc(sizeof(vader_struct_toolchain_ast$FnDecl_t));
-		vader_obj_header_init(_a3_obj, 1239u);
+		vader_obj_header_init(_a3_obj, 1267u);
 		_a3_obj->f_span = l1;
 		_a3_obj->f_id = INT64_C(0);
 		_a3_obj->f_name = l2;
@@ -36,32 +36,32 @@ vader_box_t vader_core_mono$stub_decl_for(void* l0) {
 		_a3_obj->f_type_params = l4;
 		_a3_obj->f_params = l5;
 		_a3_obj->f_params_span = l6;
-		_a3_obj->f_return_type = vader_box_obj(0u, NULL);
-		_a3_obj->f_body = vader_box_obj(0u, NULL);
+		_a3_obj->f_return_type = vader_box_obj(0u, NULL).payload.obj;
+		_a3_obj->f_body = vader_box_obj(0u, NULL).payload.obj;
 		_a3_obj->f_decorators = l7;
 		_a3_obj->f_sam_synthetic = false;
 		_a3_obj->f_is_expression_bodied = false;
 		_a3_obj->f_materialized = false;
 		_a3_obj->f_comptime_synthetic = false;
 		_a3_obj->f_trailing_comma = false;
-		_a3_obj->f_doc = vader_box_obj(0u, NULL);
-		_a3_obj->f_inherits = vader_box_obj(0u, NULL);
+		_a3_obj->f_doc = vader_box_obj(0u, NULL).payload.obj;
+		_a3_obj->f_inherits = vader_box_obj(0u, NULL).payload.obj;
 		t0 = (void*) _a3_obj;
-		{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
+		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	l1 = toolchain_span$empty_span();
 	l2 = ((vader_struct_vader_core_symbol$Symbol_t*) l0)->f_name;
 	l3 = toolchain_span$empty_span();
-	vader_array_t* _a4_arr = vader_array_new(96u, 0u, 13u, 1293u);
+	vader_array_t* _a4_arr = vader_array_new(98u, 0u, 13u, 1321u);
 	l4 = (void*) _a4_arr;
-	vader_array_t* _a5_arr = vader_array_new(91u, 0u, 13u, 1283u);
+	vader_array_t* _a5_arr = vader_array_new(93u, 0u, 13u, 1311u);
 	l5 = (void*) _a5_arr;
-	vader_array_t* _a6_arr = vader_array_new(94u, 0u, 13u, 1289u);
+	vader_array_t* _a6_arr = vader_array_new(96u, 0u, 13u, 1317u);
 	l6 = (void*) _a6_arr;
-	vader_array_t* _a7_arr = vader_array_new(72u, 0u, 13u, 1217u);
+	vader_array_t* _a7_arr = vader_array_new(74u, 0u, 13u, 1245u);
 	l7 = (void*) _a7_arr;
 	vader_struct_toolchain_ast$StructDecl_t* _a8_obj = (vader_struct_toolchain_ast$StructDecl_t*) vader_gc_alloc(sizeof(vader_struct_toolchain_ast$StructDecl_t));
-	vader_obj_header_init(_a8_obj, 1282u);
+	vader_obj_header_init(_a8_obj, 1310u);
 	_a8_obj->f_span = l1;
 	_a8_obj->f_id = INT64_C(0);
 	_a8_obj->f_name = l2;
@@ -71,8 +71,8 @@ vader_box_t vader_core_mono$stub_decl_for(void* l0) {
 	_a8_obj->f_fields = l5;
 	_a8_obj->f_spreads = l6;
 	_a8_obj->f_decorators = l7;
-	_a8_obj->f_doc = vader_box_obj(0u, NULL);
-	_a8_obj->f_decorator_args = vader_box_obj(0u, NULL);
+	_a8_obj->f_doc = vader_box_obj(0u, NULL).payload.obj;
+	_a8_obj->f_decorator_args = vader_box_obj(0u, NULL).payload.obj;
 	t0 = (void*) _a8_obj;
-	{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
+	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }

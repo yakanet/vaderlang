@@ -12,7 +12,7 @@ static bool std_console$Stream$Equals$equals(uint8_t l0, uint8_t l1) {
 bool std_console$Stream$Equals$equals$guard(uint8_t l0, vader_box_t l1) {
 	uint8_t l2;
 	bool t0;
-	if (l1.tag == 644u) {
+	if (l1.tag == 653u) {
 		l2 = ((uint8_t) l1.payload.i);
 		t0 = std_console$Stream$Equals$equals(l0, l2);
 		return t0;

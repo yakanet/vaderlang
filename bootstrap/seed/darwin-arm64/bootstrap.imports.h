@@ -18,7 +18,7 @@
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static inline void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 34u, 684u);
+	return (void*) vader_string_bytes_view(a0, 34u, 693u);
 }
 
 static inline vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {
@@ -109,6 +109,10 @@ static inline uint8_t vader_host_std_core$Runtime$current_arch(void) {
 	return vader_current_arch();
 }
 
+static inline vader_box_t vader_host_std_core$Runtime$comptime_working_directory(void) {
+	return vader_box_null();
+}
+
 static inline int64_t vader_host_std_core$Runtime$ffi_open(vader_string_t a0) {
 	const char* c0 = vader_string_to_cstr(a0);
 	void* r = vader_ffi_open(c0);
@@ -156,7 +160,7 @@ static inline vader_box_t vader_host_system_posix$sys_opendir(vader_string_t a0)
 	void* r = opendir(c0);
 	VADER_FOREIGN_LEAVE();
 	vader_cstr_free_for(a0, c0);
-	return r == NULL ? vader_box_null() : vader_box_i64(681u, (int64_t) (intptr_t) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(690u, (int64_t) (intptr_t) r);
 }
 
 static inline int32_t vader_host_system_posix$sys_closedir(void* a0) {
@@ -180,22 +184,21 @@ static inline void vader_host_system_posix$sys_end_on_broken_pipe(void) {
 	return;
 }
 
-static inline int32_t vader_host_system_posix$sys_path_kind(vader_string_t a0) {
+static inline int32_t vader_host_system_posix$sys_stat(vader_string_t a0, int32_t a1, void* a2) {
 	const char* c0 = vader_string_to_cstr(a0);
-	VADER_FOREIGN_ENTER("vader_path_kind");
-	int32_t r = vader_path_kind(c0);
+	vader_slice_t s2 = vader_array_bytes((vader_array_t*) a2);
+	VADER_FOREIGN_ENTER("vader_stat");
+	int32_t r = vader_stat(c0, a1, (void*) s2.ptr);
 	VADER_FOREIGN_LEAVE();
 	vader_cstr_free_for(a0, c0);
 	return r;
 }
 
-static inline int32_t vader_host_system_posix$sys_path_stat(vader_string_t a0, int32_t a1, void* a2) {
-	const char* c0 = vader_string_to_cstr(a0);
-	vader_slice_t s2 = vader_array_bytes((vader_array_t*) a2);
-	VADER_FOREIGN_ENTER("vader_path_stat");
-	int32_t r = vader_path_stat(c0, a1, (void*) s2.ptr);
+static inline int32_t vader_host_system_posix$sys_fstat(int32_t a0, void* a1) {
+	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
+	VADER_FOREIGN_ENTER("vader_fstat");
+	int32_t r = vader_fstat(a0, (void*) s1.ptr);
 	VADER_FOREIGN_LEAVE();
-	vader_cstr_free_for(a0, c0);
 	return r;
 }
 
@@ -203,7 +206,7 @@ static inline vader_box_t vader_host_system_posix$sys_readdir(void* a0) {
 	VADER_FOREIGN_ENTER("readdir");
 	void* r = readdir(a0);
 	VADER_FOREIGN_LEAVE();
-	return r == NULL ? vader_box_null() : vader_box_i64(681u, (int64_t) (intptr_t) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(690u, (int64_t) (intptr_t) r);
 }
 
 static inline vader_string_t vader_host_system_posix$dirent_name(void* a0) {
@@ -214,9 +217,9 @@ static inline vader_string_t vader_host_system_posix$dirent_name(void* a0) {
 	return out;
 }
 
-static inline int32_t vader_host_system_posix$dirent_kind(void* a0) {
-	VADER_FOREIGN_ENTER("vader_dirent_kind");
-	int32_t r = vader_dirent_kind(a0);
+static inline int32_t vader_host_system_posix$dirent_type(void* a0) {
+	VADER_FOREIGN_ENTER("vader_dirent_type");
+	int32_t r = vader_dirent_type(a0);
 	VADER_FOREIGN_LEAVE();
 	return r;
 }
@@ -250,7 +253,7 @@ static inline vader_box_t vader_host_system_posix$sys_realpath(vader_string_t a0
 	void* r = realpath(c0, (void*) s1.ptr);
 	VADER_FOREIGN_LEAVE();
 	vader_cstr_free_for(a0, c0);
-	return r == NULL ? vader_box_null() : vader_box_i64(681u, (int64_t) (intptr_t) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(690u, (int64_t) (intptr_t) r);
 }
 
 static inline vader_box_t vader_host_system_posix$sys_getcwd(void* a0, int64_t a1) {
@@ -258,16 +261,7 @@ static inline vader_box_t vader_host_system_posix$sys_getcwd(void* a0, int64_t a
 	VADER_FOREIGN_ENTER("getcwd");
 	void* r = getcwd((void*) s0.ptr, a1);
 	VADER_FOREIGN_LEAVE();
-	return r == NULL ? vader_box_null() : vader_box_i64(681u, (int64_t) (intptr_t) r);
-}
-
-static inline int32_t vader_host_system_posix$sys_chdir(vader_string_t a0) {
-	const char* c0 = vader_string_to_cstr(a0);
-	VADER_FOREIGN_ENTER("chdir");
-	int32_t r = chdir(c0);
-	VADER_FOREIGN_LEAVE();
-	vader_cstr_free_for(a0, c0);
-	return r;
+	return r == NULL ? vader_box_null() : vader_box_i64(690u, (int64_t) (intptr_t) r);
 }
 
 static inline int32_t vader_host_system_posix$sys_access(vader_string_t a0, int32_t a1) {
@@ -288,20 +282,6 @@ static inline int32_t vader_host_system_posix$sys_open(vader_string_t a0, int32_
 	return r;
 }
 
-static inline int32_t vader_host_system_posix$sys_fd_kind(int32_t a0) {
-	VADER_FOREIGN_ENTER("vader_fd_kind");
-	int32_t r = vader_fd_kind(a0);
-	VADER_FOREIGN_LEAVE();
-	return r;
-}
-
-static inline int64_t vader_host_system_posix$sys_fd_size(int32_t a0) {
-	VADER_FOREIGN_ENTER("vader_fd_size");
-	int64_t r = vader_fd_size(a0);
-	VADER_FOREIGN_LEAVE();
-	return r;
-}
-
 static inline int32_t vader_host_system_posix$sys_clock_gettime(int32_t a0, void* a1) {
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	VADER_FOREIGN_ENTER("clock_gettime");
@@ -318,6 +298,30 @@ static inline int32_t vader_host_system_posix$sys_getrusage(int32_t a0, void* a1
 	return r;
 }
 
+static inline void* vader_host___copy__vader_front_typecheck_ImplEntry__(void* a0) {
+	return vader_deep_copy_ref(a0);
+}
+
+static inline void* vader_host___copy___vader_core_types_AnyType___vader_core_types_ArrayType___vader_core_types_DistinctType___vader_core_types_EnumType___vader_core_types_FnType___vader_core_types_FreeCharType___vader_core_types_FreeFloatType___vader_core_types_FreeIntType___vader_core_types_InferVar___vader_core_types_NeverType___vader_core_types_PrimitiveType___vader_core_types_RangeType___vader_core_types_SelfType___vader_core_types_StructType___vader_core_types_TraitType___vader_core_types_TupleType___vader_core_types_TypeMetaType___vader_core_types_TypeParamType___vader_core_types_UnionType___vader_core_types_UnresolvedType_____(void* a0) {
+	return vader_deep_copy_ref(a0);
+}
+
+static inline void* vader_host___copy__vader_front_typecheck_ImplMethod__(void* a0) {
+	return vader_deep_copy_ref(a0);
+}
+
+static inline void* vader_host___copy___vader_core_types_AnyType___vader_core_types_ArrayType___vader_core_types_DistinctType___vader_core_types_EnumType___vader_core_types_FnType___vader_core_types_FreeCharType___vader_core_types_FreeFloatType___vader_core_types_FreeIntType___vader_core_types_InferVar___vader_core_types_NeverType___vader_core_types_PrimitiveType___vader_core_types_RangeType___vader_core_types_SelfType___vader_core_types_StructType___vader_core_types_TraitType___vader_core_types_TupleType___vader_core_types_TypeMetaType___vader_core_types_TypeParamType___vader_core_types_UnionType___vader_core_types_UnresolvedType___(void* a0) {
+	return vader_deep_copy_ref(a0);
+}
+
+static inline void* vader_host___copy__vader_front_comptime_EvalResult(void* a0) {
+	return vader_deep_copy_ref(a0);
+}
+
+static inline void* vader_host___copy__vader_support_integer_Interval__(void* a0) {
+	return vader_deep_copy_ref(a0);
+}
+
 static inline int32_t vader_host_system_darwin$ns_get_executable_path(void* a0, void* a1) {
 	vader_slice_t s0 = vader_array_bytes((vader_array_t*) a0);
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
@@ -332,9 +336,13 @@ static inline vader_box_t vader_host_system_libc$sys_getenv(vader_string_t a0) {
 	VADER_FOREIGN_ENTER("getenv");
 	const char* r = getenv(c0);
 	VADER_FOREIGN_LEAVE();
-	vader_box_t out = r == NULL ? vader_box_null() : vader_box_i64(679u, (int64_t) vader_atom_intern(r, strlen(r)));
+	vader_box_t out = r == NULL ? vader_box_null() : vader_box_i64(688u, (int64_t) vader_atom_intern(r, strlen(r)));
 	vader_cstr_free_for(a0, c0);
 	return out;
+}
+
+static inline void* vader_host___copy__vader_emit_c_ast_CAssign(void* a0) {
+	return vader_deep_copy_ref(a0);
 }
 
 #pragma GCC diagnostic pop

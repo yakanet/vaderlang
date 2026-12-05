@@ -34,14 +34,6 @@ uint32_t vader_host_system_windows$get_current_directory(uint32_t a0, void* a1) 
 	return r;
 }
 
-int32_t vader_host_system_windows$set_current_directory(void* a0) {
-	vader_slice_t s0 = vader_array_bytes((vader_array_t*) a0);
-	VADER_FOREIGN_ENTER("SetCurrentDirectoryW");
-	int32_t r = SetCurrentDirectoryW(s0.ptr);
-	VADER_FOREIGN_LEAVE();
-	return r;
-}
-
 uint32_t vader_host_system_windows$get_file_attributes(void* a0) {
 	vader_slice_t s0 = vader_array_bytes((vader_array_t*) a0);
 	VADER_FOREIGN_ENTER("GetFileAttributesW");

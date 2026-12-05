@@ -21,7 +21,7 @@ void* std_io$bytes_of(vader_box_t l0) {
 		vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	if (l0.tag == 679u) {
+	if (l0.tag == 688u) {
 		t0 = l0.payload.s;
 		t1 = vader_host_std_core$Runtime$bytes(t0);
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -41,7 +41,7 @@ static void* std_io$classified_error(vader_string_t l0, uint8_t l1, int32_t l2) 
 	vader_gc_top = &gc_frame;
 	t0 = std_io$describe_io_error_kind(l1, l0);
 	vader_struct_std_io$IOError_t* _a0_obj = (vader_struct_std_io$IOError_t*) vader_gc_alloc(sizeof(vader_struct_std_io$IOError_t));
-	vader_obj_header_init(_a0_obj, 1189u);
+	vader_obj_header_init(_a0_obj, 1217u);
 	_a0_obj->f_msg = t0;
 	_a0_obj->f_kind = l1;
 	_a0_obj->f_code = l2;
@@ -52,47 +52,47 @@ static void* std_io$classified_error(vader_string_t l0, uint8_t l1, int32_t l2) 
 static vader_string_t std_io$describe_io_error_kind(uint8_t l0, vader_string_t l1) {
 	vader_string_t l2;
 	if (l0 == INT32_C(1)) {
-		l2 = 2553u;
+		l2 = 2562u;
 		return l2;
 	}
 	if (l0 == INT32_C(2)) {
-		l2 = 3091u;
+		l2 = 3103u;
 	} else if (l0 == INT32_C(3)) {
-		l2 = 2771u;
+		l2 = 2780u;
 	} else if (l0 == INT32_C(4)) {
-		l2 = 1971u;
+		l2 = 1977u;
 	} else if (l0 == INT32_C(5)) {
-		l2 = 3017u;
+		l2 = 3027u;
 	} else if (l0 == INT32_C(6)) {
-		l2 = 2796u;
+		l2 = 2805u;
 	} else if (l0 == INT32_C(7)) {
-		l2 = 3772u;
+		l2 = 3787u;
 	} else if (l0 == INT32_C(8)) {
-		l2 = 2121u;
+		l2 = 2127u;
 	} else if (l0 == INT32_C(9)) {
-		l2 = 3006u;
+		l2 = 3016u;
 	} else if (l0 == INT32_C(10)) {
-		l2 = 2784u;
+		l2 = 2793u;
 	} else if (l0 == INT32_C(11)) {
-		l2 = 2355u;
+		l2 = 2360u;
 	} else if (l0 == INT32_C(12)) {
-		l2 = 2083u;
+		l2 = 2089u;
 	} else if (l0 == INT32_C(13)) {
-		l2 = 2406u;
+		l2 = 2411u;
 	} else if (l0 == INT32_C(14)) {
-		l2 = 2293u;
+		l2 = 2297u;
 	} else if (l0 == INT32_C(15)) {
-		l2 = 2294u;
+		l2 = 2298u;
 	} else if (l0 == INT32_C(16)) {
-		l2 = 1963u;
+		l2 = 1969u;
 	} else if (l0 == INT32_C(17)) {
-		l2 = 1964u;
+		l2 = 1970u;
 	} else if (l0 == INT32_C(18)) {
-		l2 = 3019u;
+		l2 = 3029u;
 	} else if (l0 == INT32_C(19)) {
-		l2 = 3401u;
+		l2 = 3416u;
 	} else if (l0 == INT32_C(20)) {
-		l2 = 3406u;
+		l2 = 3421u;
 	} else {
 		if (!(l0 == INT32_C(0))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");

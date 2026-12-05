@@ -19,7 +19,7 @@ int32_t vader_bootstrap$main(void* l0) {
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
 	if ((t0 < INT64_C(3))) {
-		std_console$eprintln__string(3538u);
+		std_console$eprintln__string(3553u);
 		{ vader_gc_top = gc_frame.prev; return INT32_C(1); }
 	}
 	vader_array_t* _a0_slotarr = ((vader_array_t*) l0);
@@ -27,13 +27,13 @@ int32_t vader_bootstrap$main(void* l0) {
 	t1 = vader_array_box_slots(_a0_slotarr->buf)[vader_array_offset(_a0_slotarr) + (size_t) INT32_C(1)];
 	t2 = t1.payload.s;
 	l1 = std_path$to_path(t2);
-	vader_array_t* _a1_arr = vader_array_new(31u, 0u, 0u, 679u);
+	vader_array_t* _a1_arr = vader_array_new(31u, 0u, 0u, 688u);
 	l2 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_new(459u, 0u, 13u, 2199u);
+	vader_array_t* _a2_arr = vader_array_new(467u, 0u, 13u, 2234u);
 	l3 = (void*) _a2_arr;
 	vader_struct_vader_pipeline$BuildRequest_t* _a3_obj = (vader_struct_vader_pipeline$BuildRequest_t*) vader_gc_alloc(sizeof(vader_struct_vader_pipeline$BuildRequest_t));
-	vader_obj_header_init(_a3_obj, 2165u);
-	_a3_obj->f_emit = 2171u;
+	vader_obj_header_init(_a3_obj, 2200u);
+	_a3_obj->f_emit = 2177u;
 	_a3_obj->f_out = 0u;
 	_a3_obj->f_release = true;
 	_a3_obj->f_verify = false;
@@ -41,7 +41,7 @@ int32_t vader_bootstrap$main(void* l0) {
 	_a3_obj->f_cc = 0u;
 	_a3_obj->f_ldflags = 0u;
 	_a3_obj->f_include_paths = l2;
-	_a3_obj->f_target = vader_box_obj(0u, NULL);
+	_a3_obj->f_target = vader_box_obj(0u, NULL).payload.obj;
 	_a3_obj->f_seed_targets = l3;
 	_a3_obj->f_no_split = false;
 	_a3_obj->f_project_root = vader_box_obj(0u, NULL);
