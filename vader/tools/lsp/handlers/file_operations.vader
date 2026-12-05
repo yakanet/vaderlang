@@ -12,7 +12,10 @@
 // import of the old module) is shown to the user, and the rest applies.
 //
 // The edits name the files where they are before the move: the client applies
-// them first.
+// them first. A client that reports the move done (`workspace/didRenameFiles`)
+// gets the edits of the moved files themselves then, at their new paths,
+// through `workspace/applyEdit`: some clients apply the answer once the files
+// have left the old paths.
 //
 // A file created empty gets the `module` line of its folder, sent with
 // `workspace/applyEdit`: the edit a `willCreateFiles` returns is applied before
@@ -47,10 +50,12 @@ import "vader/tools/lsp/protocol"
 export handle_will_rename_files :: fn(state: ServerState, params: JsonValue) -> JsonValue {
     edits :: FileEdits {}
     moves :: Map<string, FileMove> {}
+    renamed: [string, string][]: []
     for [old, new] in renamed_paths(params) {
         if !state.in_workspace(old) {
             continue
         }
+        renamed.push([old, new])
         if is_dir(old) {
             rename_folder(state, edits, old, new)
             continue
@@ -69,10 +74,62 @@ export handle_will_rename_files :: fn(state: ServerState, params: JsonValue) -> 
     if edits.private_uses.len() > 0 {
         show_warning(private_uses_warning(edits.private_uses))
     }
+    if state.defers_moved_edits {
+        hold_moved_edits(state, edits.changes, renamed)
+    }
     if edits.changes.is_empty() {
         return JsonNull {}
     }
     return workspace_edit_of(state, edits.changes)
+}
+
+/// Handle `workspace/didRenameFiles`: send the edits `handle_will_rename_files`
+/// held back for the files the reported moves carried, now at their new paths,
+/// through `workspace/applyEdit`.
+///
+/// @param state   the server state.
+/// @param params  the notification params (`files`, each an `oldUri` and a
+///                `newUri`).
+export handle_did_rename_files :: fn(state: ServerState, params: JsonValue) -> void {
+    changes :: Map<string, JsonValue[]> {}
+    for [_, new] in renamed_paths(params) {
+        for [path, list] in state.pending_moved_edits {
+            if is_under(path, new) {
+                changes[path] = list
+            }
+        }
+    }
+    state.pending_moved_edits.clear()
+    if changes.is_empty() {
+        return
+    }
+    state.apply_workspace_edit("Rename the modules", workspace_edit_of(state, changes))
+}
+
+// Take out of `changes` the edits of the files the moves `renamed` carry, keyed
+// by the path each file takes, until `handle_did_rename_files` sends them. A
+// client may apply the answer to `willRenameFiles` once the files have left the
+// old paths (LSP4IJ does, and writes each such edit over the whole file). The
+// file keeps its text through the move, so the ranges hold at the new path.
+hold_moved_edits :: fn(
+    state: ServerState,
+    changes: Map<string, JsonValue[]>,
+    renamed: [string, string][],
+) -> void {
+    state.pending_moved_edits.clear()
+    left: string[]: []
+    for [path, list] in changes {
+        for [old, new] in renamed {
+            if is_under(path, old) {
+                state.pending_moved_edits[moved_path(path, old, new)] = list
+                left.push(path)
+                break
+            }
+        }
+    }
+    for path in left {
+        changes.remove(path)
+    }
 }
 
 /// Handle `workspace/didCreateFiles`: give each `.vader` file created empty the
@@ -203,11 +260,14 @@ rename_folder :: fn(state: ServerState, edits: FileEdits, old: string, new: stri
 
 // `path` once the folder `old` is at `new`: itself when it is not under `old`.
 moved_path :: fn(path: string, old: string, new: string) -> string {
-    if path == old || path.starts_with(old + "/") {
+    if is_under(path, old) {
         return new + path.trim_prefix(old)
     }
     return path
 }
+
+// Whether `path` is the file or folder `root`, or lies under the folder.
+is_under :: fn(path: string, root: string) -> bool = path == root || path.starts_with(root + "/")
 
 // The name `naming` gives the folder `folder` a move leads to, or null, with a
 // warning, when no root holds it or a folder `roots` reach provides that name
@@ -515,6 +575,10 @@ file_params :: fn(params: JsonValue) -> JsonValue[] {
     return []
 }
 
-// The path of the URI `item` holds at `key`, null for no file.
-uri_path :: fn(item: JsonValue, key: string) -> string | null =
-    path_of_uri(canonical_uri(item.get_string(key))) else null
+// The path of the URI `item` holds at `key`, null for no file. A client may end
+// a folder's URI with a separator (LSP4IJ does), which the walks under the
+// folder would carry into every path below it: the path is normalized.
+uri_path :: fn(item: JsonValue, key: string) -> string | null {
+    path :: path_of_uri(canonical_uri(item.get_string(key))) else return null
+    return string(path.to_path().normalize())
+}

@@ -252,6 +252,10 @@ dispatch :: fn(state: A.ServerState, msg: JsonValue, shutdown_received: bool) ->
         H.handle_did_create_files(state, params)
         return .Continue
     }
+    if method == "workspace/didRenameFiles" {
+        H.handle_did_rename_files(state, params)
+        return .Continue
+    }
     if method == "workspace/didChangeWatchedFiles" {
         A.handle_did_change_watched_files(state, params)
         return .Continue

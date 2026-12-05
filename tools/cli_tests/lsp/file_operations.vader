@@ -144,6 +144,27 @@ test_a_folder_moved_renames_its_modules_and_their_imports :: fn() -> void {
 }
 
 @test
+test_a_folder_uri_ending_in_a_separator_renames_its_sub_folders :: fn() -> void {
+    dir :: moved_project("folder_separator", [
+        ["geo/geo.vader", GEO],
+        ["geo/solid/solid.vader", SOLID],
+        ["app/app.vader", GEO_APP],
+    ])
+    client :: start_client(dir)
+    // The URIs LSP4IJ sends: the old folder ends in `/`, the new one is `file:/path`.
+    old :: quoted(file_uri("${dir}/geo") + "/")
+    new :: quoted("file:${dir}/shapes")
+    edit :: request(client, "workspace/willRenameFiles", """{"files":[{"oldUri":${old},"newUri":${new}}]}""")
+    texts :: applied(dir, edit)
+    close_client(client)
+    assert_eq(
+        texts["geo/solid/solid.vader"] else "",
+        SOLID.replace("\"geo/solid\"", "\"shapes/solid\"").replace("import \"geo\"", "import \"shapes\""),
+    )
+    assert_eq(texts.len(), 3)
+}
+
+@test
 test_a_file_renamed_in_its_folder_changes_no_module :: fn() -> void {
     dir :: moved_project("in_folder", [["geo/geo.vader", GEO], ["app/app.vader", GEO_APP]])
     client :: start_client(dir)
@@ -265,6 +286,38 @@ test_a_namespace_import_of_a_moved_file_is_a_warning :: fn() -> void {
 // ---- creation ---------------------------------------------------------------
 
 APPLY_EDIT :: """{"workspace":{"applyEdit":true}}"""
+
+// A client that also reports a rename done (`workspace/didRenameFiles`).
+REPORTS_RENAMES :: """{"workspace":{"applyEdit":true,"fileOperations":{"didRename":true}}}"""
+
+@test
+test_a_client_reporting_renames_gets_the_moved_files_edited_at_their_new_place :: fn() -> void {
+    dir :: moved_project("reported", [
+        ["geo/geo.vader", GEO],
+        ["geo/solid/solid.vader", SOLID],
+        ["app/app.vader", GEO_APP],
+    ])
+    client :: start_client(dir, REPORTS_RENAMES)
+    before :: applied(dir, rename_edit(client, dir, "geo", "shapes"))
+    // The client applies the answer, moves the folder, then reports the move.
+    for [path, text] in before {
+        write_file("${dir}/${path}", text) else panic("cannot write ${path}")
+    }
+    rename("${dir}/geo", "${dir}/shapes") else panic("cannot move geo/")
+    old :: quoted(file_uri("${dir}/geo"))
+    new :: quoted(file_uri("${dir}/shapes"))
+    client.send(notification("workspace/didRenameFiles", """{"files":[{"oldUri":${old},"newUri":${new}}]}"""))
+    asked :: client.awaited(applies_an_edit, "workspace/applyEdit")
+    close_client(client)
+    after :: applied(dir, member(member(asked, "params") else JsonNull {}, "edit") else JsonNull {})
+    assert_eq(before.keys().collect().join(","), "app/app.vader")
+    assert_eq(after["shapes/geo.vader"] else "", GEO.replace("module \"geo\"", "module \"shapes\""))
+    assert_eq(
+        after["shapes/solid/solid.vader"] else "",
+        SOLID.replace("\"geo/solid\"", "\"shapes/solid\"").replace("import \"geo\"", "import \"shapes\""),
+    )
+    assert_eq(after.len(), 2)
+}
 
 // Whether `message` is a `workspace/applyEdit` request of the server.
 applies_an_edit :: fn(message: JsonValue) -> bool = string_member(message, "method") == "workspace/applyEdit"

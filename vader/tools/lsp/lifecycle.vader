@@ -36,6 +36,7 @@ export handle_initialize :: fn(state: ServerState, params: JsonValue) -> JsonVal
     state.inlay_refresh_support = read_inlay_refresh_support(params)
     state.watched_files_support = read_watched_files_support(params)
     state.apply_edit_support = read_apply_edit_support(params)
+    state.defers_moved_edits = state.apply_edit_support && read_did_rename_support(params)
     state.position_encoding = negotiate_position_encoding(params)
     // Canonical as the paths of the requests are, which `in_workspace` compares
     // with it: a Windows client may spell the drive in either case.
@@ -113,6 +114,13 @@ read_watched_files_support :: fn(params: JsonValue) -> bool {
 read_apply_edit_support :: fn(params: JsonValue) -> bool {
     caps :: params.get_field("capabilities")
     return caps.get_field("workspace").get_bool("applyEdit")
+}
+
+// Pull `capabilities.workspace.fileOperations.didRename`. `false` when absent:
+// the edits of a rename then all go in the answer to `workspace/willRenameFiles`.
+read_did_rename_support :: fn(params: JsonValue) -> bool {
+    workspace :: params.get_field("capabilities").get_field("workspace")
+    return workspace.get_field("fileOperations").get_bool("didRename")
 }
 
 // Pick the position encoding from the client's `general.positionEncodings`.
@@ -259,16 +267,22 @@ export server_capabilities :: fn(encoding: PositionEncoding) -> JsonValue {
     // file or a folder renames modules (`handlers/file_operations`), and a file
     // created takes the `module` line of its folder.
     file_operations :: Map<string, JsonValue> {}
-    file_operations["willRename"] = file_operation_filters([
-        file_operation_filter("**/*.vader", "file"),
-        file_operation_filter("**", "folder"),
-    ])
+    file_operations["willRename"] = moved_filters()
+    file_operations["didRename"] = moved_filters()
     file_operations["didCreate"] = file_operation_filters([file_operation_filter("**/*.vader", "file")])
     workspace :: Map<string, JsonValue> {}
     workspace["fileOperations"] = JsonObject { .entries = file_operations }
     caps["workspace"] = JsonObject { .entries = workspace }
     return JsonObject { .entries = caps }
 }
+
+// The filters of a rename: a `.vader` file, or a folder that may hold some.
+moved_filters :: fn() -> JsonValue = file_operation_filters(
+    [
+        file_operation_filter("**/*.vader", "file"),
+        file_operation_filter("**", "folder"),
+    ],
+)
 
 // The `FileOperationRegistrationOptions` of `filters`.
 file_operation_filters :: fn(filters: JsonValue[]) -> JsonValue {

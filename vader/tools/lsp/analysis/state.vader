@@ -190,6 +190,14 @@ export ServerState :: struct {
     /// server can then edit a file it did not get a request about (the `module`
     /// line of a file created, `handle_did_create_files`).
     apply_edit_support:         bool = false
+    /// True when the client applies an edit it did not ask for and reports a
+    /// rename done (`capabilities.workspace.fileOperations.didRename`): the edits
+    /// of the files a rename moves then wait for `workspace/didRenameFiles`
+    /// (`handle_will_rename_files`).
+    defers_moved_edits:         bool = false
+    /// The edits of the files the last `workspace/willRenameFiles` moves, by the
+    /// path each file takes, until `workspace/didRenameFiles` finds them there.
+    pending_moved_edits:        Map<string, JsonValue[]> = Map<string, JsonValue[]> {}
     /// Monotonic id for server-INITIATED requests (the `*/refresh` pushes, the
     /// watcher registration). The client's response is ignored, so uniqueness
     /// is the only requirement.

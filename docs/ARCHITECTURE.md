@@ -199,7 +199,12 @@ A module is named by the place of its folder under a root (`module_of_folder` in
 `vader/front/resolver/walk.vader`, the inverse of what a walk of the roots names),
 so the server answers `workspace/willRenameFiles` with the edits that keep names in
 step (`vader/tools/lsp/handlers/file_operations.vader`). The client applies them
-before the move, so they name the files where they are.
+before the move, so they name the files where they are. A client that reports the
+move done (`fileOperations.didRename`) gets only the edits of the files that stay:
+those of the moved files wait for `didRenameFiles` and go by `workspace/applyEdit`
+at their new paths, since some clients apply the answer once the files have left
+the old ones. The URIs are normalized first, as a client may end a folder's with a
+separator.
 
 - A folder moved renames each module under it: its `module` lines and every import
   of it under the roots, by text and the parser, with no typing. A namespace root
