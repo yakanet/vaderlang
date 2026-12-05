@@ -33,21 +33,6 @@ vader_array_t* vader_runtime_argv(int argc, char** argv, uint32_t arr_type, uint
     return result;
 }
 
-/* The `i`-th pointer-sized word at `base`.
- *
- * For an out-parameter a callee fills with a HANDLE (`CreatePipe` writes two)
- * where the Vader side lends a buffer and has no way to read a pointer back out
- * of it: `CPointer` cannot be built from an integer (T3010), and a lent array
- * yields integers.
- *
- * @param base  the lent buffer.
- * @param i     the word index.
- */
-VADER_HOST_EXPORT
-void* vader_ptr_at(const void* base, int64_t i) {
-    return ((void* const*) base)[i];
-}
-
 /* The calling thread's `errno`.
  *
  * Here because `errno` is a MACRO, not a symbol (`*__error()` on Darwin,

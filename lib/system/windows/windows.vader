@@ -547,25 +547,28 @@ export winsock_resolve :: fn(host: string, @c_out out: u8[], capacity: i64) -> i
 @extern(VADER_RUNTIME, "vader_stdin_await_reader")
 export await_stdin_reader :: fn(timeout_ms: i32) -> bool
 
-/// `CreatePipe`. An anonymous pipe, whose ends the call writes into one word
-/// each: `ptr_at` reads them back.
+/// `CreatePipe`. An anonymous pipe, whose ends the call writes into a cell
+/// each.
 ///
-/// @param read_end   a one-word buffer receiving the read end.
-/// @param write_end  a one-word buffer receiving the write end.
+/// @param read_end   one cell, `[null]`, receiving the read end.
+/// @param write_end  one cell, `[null]`, receiving the write end.
 /// @param security   null: neither end is inheritable.
 /// @param size       0 for the default buffer.
 @extern(KERNEL32, "CreatePipe")
-export create_pipe :: fn(@c_out read_end: u64[], @c_out write_end: u64[],
+export create_pipe :: fn(@c_out read_end: (Handle | null)[], @c_out write_end: (Handle | null)[],
                          security: CPointer | null, size: u32) -> bool
 
 /// A pipe the scheduler can watch (`watch_readable`): its read end takes
 /// overlapped reads, which an anonymous pipe does not. Neither end is
 /// inheritable.
 ///
-/// @param read_end   a one-word buffer receiving the read end.
-/// @param write_end  a one-word buffer receiving the write end.
+/// @param read_end   one cell, `[null]`, receiving the read end.
+/// @param write_end  one cell, `[null]`, receiving the write end.
 @extern(VADER_RUNTIME, "vader_overlapped_pipe")
-export create_overlapped_pipe :: fn(@c_out read_end: u64[], @c_out write_end: u64[]) -> bool
+export create_overlapped_pipe :: fn(
+    @c_out read_end: (Handle | null)[],
+    @c_out write_end: (Handle | null)[],
+) -> bool
 
 /// `SetHandleInformation`. Changes the `mask` flags of `h` to `flags`.
 @extern(KERNEL32, "SetHandleInformation")
@@ -676,24 +679,15 @@ export StartupInfo :: struct {
     hStdError:       Handle
 }
 
-/// `PROCESS_INFORMATION`: what `CreateProcess` hands back.
+/// `PROCESS_INFORMATION`: what `CreateProcess` hands back. The handles are null
+/// until a call fills them.
 @c_struct("PROCESS_INFORMATION")
 export ProcessInformation :: struct {
-    hProcess:    Handle
-    hThread:     Handle
+    hProcess:    Handle | null
+    hThread:     Handle | null
     dwProcessId: u32
     dwThreadId:  u32
 }
-
-/// The `i`-th pointer-sized word of a lent buffer, as a handle.
-///
-/// `CPointer` cannot be built from an integer (T3010) and a lent array yields
-/// integers, so a HANDLE an out-parameter wrote is otherwise unreachable.
-///
-/// @param base  the buffer the callee filled.
-/// @param i     the word index.
-@extern(VADER_RUNTIME, "vader_ptr_at")
-export ptr_at :: fn(base: u64[], i: i64) -> Handle
 
 /// `CreateProcessW`. Launches `command_line` in `directory`, with `environment`,
 /// inheriting the handles named in `startup`.

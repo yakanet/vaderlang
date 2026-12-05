@@ -642,8 +642,8 @@ start_child :: fn(argv: string[], piped_input: bool, options: SpawnOptions) -> L
     input :: if in_pipe != null { in_pipe.read } else { get_std_handle(STD_INPUT_HANDLE) }
     si :: startup_with(input, out.write, err.write)
     pi :: ProcessInformation {
-        .hProcess = out.write,
-        .hThread = out.write,
+        .hProcess = null,
+        .hThread = null,
         .dwProcessId = 0,
         .dwThreadId = 0,
     }
@@ -663,11 +663,14 @@ start_child :: fn(argv: string[], piped_input: bool, options: SpawnOptions) -> L
         }
         return null
     }
-    close_handle(pi.hThread)
+    // `CreateProcessW` fills both handles when it succeeds.
+    process :: pi.hProcess else return null
+    thread :: pi.hThread else return null
+    close_handle(thread)
     launched :: Launched {
         .child = ChildProcess {
             .program = argv[0],
-            .process = ProcessHandle(pi.hProcess),
+            .process = ProcessHandle(process),
             .out_pipe = PipeHandle(out.read),
             .err_pipe = PipeHandle(err.read),
         },
@@ -687,12 +690,12 @@ PipeEnds :: struct {
 // A pipe a child writes into, which the scheduler can watch: its read end stays
 // here, its write end is inheritable. Null when it cannot be made.
 watched_pipe :: fn() -> PipeEnds | null {
-    read_end: u64[]: [0]
-    write_end: u64[]: [0]
+    read_end: (Handle | null)[]: [null]
+    write_end: (Handle | null)[]: [null]
     if !create_overlapped_pipe(read_end, write_end) {
         return null
     }
-    ends :: PipeEnds { .read = ptr_at(read_end, 0), .write = ptr_at(write_end, 0) }
+    ends :: ends_of(read_end, write_end) else return null
     return ends.with_inheritable(ends.write)
 }
 
@@ -700,13 +703,21 @@ watched_pipe :: fn() -> PipeEnds | null {
 // here and reaches no child, which would keep the child from ever reading the
 // end of its input. Null when it cannot be made.
 input_pipe :: fn() -> PipeEnds | null {
-    read_end: u64[]: [0]
-    write_end: u64[]: [0]
+    read_end: (Handle | null)[]: [null]
+    write_end: (Handle | null)[]: [null]
     if !create_pipe(read_end, write_end, null, 0) {
         return null
     }
-    ends :: PipeEnds { .read = ptr_at(read_end, 0), .write = ptr_at(write_end, 0) }
+    ends :: ends_of(read_end, write_end) else return null
     return ends.with_inheritable(ends.read)
+}
+
+// The ends a call that made a pipe wrote into `read_end` and `write_end`; null
+// when either is missing, which a call that succeeded never leaves.
+ends_of :: fn(read_end: (Handle | null)[], write_end: (Handle | null)[]) -> PipeEnds | null {
+    read :: read_end[0] else return null
+    write :: write_end[0] else return null
+    return PipeEnds { .read = read, .write = write }
 }
 
 // `ends` once `child_end`, one of them, is inheritable; null, both ends closed,
@@ -1245,22 +1256,23 @@ run_attached :: fn(argv: string[], cwd: string | null = null) -> i32 | ProcessEr
         get_std_handle(STD_OUTPUT_HANDLE),
         get_std_handle(STD_ERROR_HANDLE),
     )
-    // Filled by `CreateProcessW`.
-    unset :: ptr_at([0], 0)
     pi :: ProcessInformation {
-        .hProcess = unset,
-        .hThread = unset,
+        .hProcess = null,
+        .hThread = null,
         .dwProcessId = 0,
         .dwThreadId = 0,
     }
     if !create_child(argv, SpawnOptions { .cwd = cwd }, si, pi) {
         return cannot_launch(argv[0])
     }
-    close_handle(pi.hThread)
-    wait_for_single_object_blocking(pi.hProcess, INFINITE)
+    // `CreateProcessW` fills both handles when it succeeds.
+    process :: pi.hProcess else return cannot_launch(argv[0])
+    thread :: pi.hThread else return cannot_launch(argv[0])
+    close_handle(thread)
+    wait_for_single_object_blocking(process, INFINITE)
     code: u32[]: [0]
-    got :: get_exit_code_process(pi.hProcess, code)
-    close_handle(pi.hProcess)
+    got :: get_exit_code_process(process, code)
+    close_handle(process)
     if !got {
         return ProcessError { .msg = "`${argv[0]}` could not be waited for" }
     }

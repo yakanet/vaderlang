@@ -5,6 +5,10 @@
 Accepted (2026-11-01). Amends [0013](0013-what-the-ffi-boundary-cannot-express.md):
 the cost it names under Consequences, not its decision.
 
+**Amended by [0203](0203-a-nullable-pointer-crosses-wherever-a-pointer-does.md)
+(2026-12-05)**: `vader_ptr_at` is gone; a handle C writes comes back through a
+`(Handle | null)[]`.
+
 ## Context
 
 0013 sends what an `@extern` cannot reach (a macro, a member whose offset moves)

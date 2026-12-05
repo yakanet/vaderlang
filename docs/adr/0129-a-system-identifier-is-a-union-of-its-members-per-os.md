@@ -4,6 +4,11 @@
 
 Accepted (2026-11-08). Amends 0128.
 
+**Amended by [0203](0203-a-nullable-pointer-crosses-wherever-a-pointer-does.md)
+(2026-12-05)**: `ptr_at` is gone; the handles `create_overlapped_pipe` writes come
+back through `(Handle | null)[]` cells, and `run_attached` sets the handles of
+`PROCESS_INFORMATION` to `null`.
+
 ## Context
 
 Descriptors, pids and Windows handles travelled as `i64`: `watch_readable(fd: i64)`,

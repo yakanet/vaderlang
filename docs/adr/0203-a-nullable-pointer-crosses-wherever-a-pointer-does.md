@@ -2,7 +2,9 @@
 
 ## Status
 
-Accepted (2026-12-05).
+Accepted (2026-12-05). Amends [0124](0124-the-runtimes-accessors-are-bound-through-vader-h.md),
+[0125](0125-the-runtimes-os-specific-code-is-one-part-per-os.md) and
+[0129](0129-a-system-identifier-is-a-union-of-its-members-per-os.md): `vader_ptr_at` goes.
 
 ## Context
 

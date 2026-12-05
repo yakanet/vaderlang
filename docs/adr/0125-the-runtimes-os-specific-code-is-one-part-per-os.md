@@ -4,6 +4,9 @@
 
 Accepted (2026-11-01).
 
+**Amended by [0203](0203-a-nullable-pointer-crosses-wherever-a-pointer-does.md)
+(2026-12-05)**: `vader_ptr_at` is gone from `rt/host.c`.
+
 ## Context
 
 The services of the OS had left the C runtime for `@extern` bindings in

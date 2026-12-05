@@ -455,21 +455,25 @@ pipe_watches :: fn() -> void = println("a pipe of Windows")
 
 @target(.Windows)
 pipe_watches :: fn() -> void {
-    r: u64[]: [0]
-    w: u64[]: [0]
+    r: (Win.Handle | null)[]: [null]
+    w: (Win.Handle | null)[]: [null]
     if !Win.create_overlapped_pipe(r, w) {
         println("create_overlapped_pipe failed")
         return
     }
-    watched :: parks_until_written(Win.ptr_at(r, 0), Win.ptr_at(w, 0), i64(r[0]))
+    watched_read :: r[0] else return
+    watched_write :: w[0] else return
+    watched :: parks_until_written(watched_read, watched_write, i64(watched_read))
     println("a watched pipe wakes its reader at once: ${watched < 3}")
-    ar: u64[]: [0]
-    aw: u64[]: [0]
+    ar: (Win.Handle | null)[]: [null]
+    aw: (Win.Handle | null)[]: [null]
     if !Win.create_pipe(ar, aw, null, 0) {
         println("CreatePipe failed")
         return
     }
-    polled :: parks_until_written(Win.ptr_at(ar, 0), Win.ptr_at(aw, 0), i64(ar[0]))
+    anonymous_read :: ar[0] else return
+    anonymous_write :: aw[0] else return
+    polled :: parks_until_written(anonymous_read, anonymous_write, i64(anonymous_read))
     println("an anonymous pipe is polled: ${polled >= 3}")
 }
 

@@ -166,7 +166,6 @@ int32_t vader_stat(const char* path, int32_t follow_links, void* out);  // syste
 int64_t vader_console_read(void* buf, int64_t max);  // system_windows$console_read
 const char* vader_environ_entry(int64_t index);  // system_windows$environment_entry
 bool vader_overlapped_pipe(void* read_end, void* write_end);  // system_windows$create_overlapped_pipe
-void* vader_ptr_at(const void* base, int64_t i);  // system_windows$ptr_at
 int32_t vader_resolve(const char* host, void* out, int64_t capacity);  // system_windows$winsock_resolve
 void* vader_socket_event(int64_t socket);  // system_windows$follow_socket
 void vader_socket_forget(int64_t socket);  // system_windows$forget_socket
