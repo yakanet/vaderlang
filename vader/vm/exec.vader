@@ -945,7 +945,7 @@ apply_boxed :: fn(
             if last == null {
                 frame.tag[frame.sp - 1] = .Null
             } else {
-                push_val(frame, frame.sp - 1, last)
+                push_val(frame, frame.sp - 1, boxed_element(state.bc.types, array_unwrap.type_id, last))
             }
             frame.pc = frame.pc + 1
         }

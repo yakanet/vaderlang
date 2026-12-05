@@ -1,0 +1,45 @@
+// `is` on a union mixing integer widths, or `f32` and `f64`, tells each width
+// apart on every backend: a VM value of a width with no variant of its own is
+// wrapped with its type where it enters the union, `remove_last` included.
+
+module "snippet"
+
+import "std/console"
+
+tag :: fn(x: i32 | i64 | u8) -> i32 {
+    if x is u8  { return 1 }
+    if x is i64 { return 2 }
+    return 3
+}
+
+wide_first :: fn(x: i32 | i64) -> string {
+    if x is i64 {
+        return "i64"
+    }
+    return "i32"
+}
+
+float_kind :: fn(x: f32 | f64) -> string {
+    if x is f32 {
+        return "f32"
+    }
+    return "f64"
+}
+
+five :: fn(w: u8 | i16) -> string = @partial match w {
+    5 -> "five"
+    _ -> "other"
+}
+
+main :: fn() -> i32 {
+    a: u8: 5
+    b: i64: 9999999999
+    println("${tag(a)} ${tag(b)} ${tag(7)}")
+    println("${wide_first(7)} ${wide_first(i64(7))}")
+    println("${float_kind(f32(1.5))} ${float_kind(2.5)}")
+    println("${five(u8(5))} ${five(i16(5))}")
+    bytes: u8[]: [1, 2]
+    halves: f32[]: [f32(0.5)]
+    println("${bytes.remove_last() is u8} ${halves.remove_last() is f32}")
+    return 0
+}

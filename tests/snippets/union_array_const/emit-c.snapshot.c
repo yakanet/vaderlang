@@ -1029,7 +1029,7 @@ static vader_string_t snippet$mixed(vader_box_t l0) {
 		vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	if ((l0.tag == 8u)) {
+	if (l0.tag == 8u) {
 		t0 = ((double) l0.payload.f);
 		l1 = std_core$f64$Display$to_string(t0);
 		l1 = concat_2(3u, l1);

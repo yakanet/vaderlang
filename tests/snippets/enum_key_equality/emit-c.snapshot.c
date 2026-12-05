@@ -686,7 +686,7 @@ static bool std_core$u64$Equals$equals$guard(uint64_t l0, vader_box_t l1) {
 
 static bool std_core$f32$Equals$equals$guard(float l0, vader_box_t l1) {
 	float l2;
-	if ((l1.tag == 18u || l1.tag == 19u)) {
+	if (l1.tag == 18u) {
 		l2 = ((float) l1.payload.f);
 		return l0 == l2;
 	}
@@ -695,7 +695,7 @@ static bool std_core$f32$Equals$equals$guard(float l0, vader_box_t l1) {
 
 static bool std_core$f64$Equals$equals$guard(double l0, vader_box_t l1) {
 	double l2;
-	if ((l1.tag == 18u || l1.tag == 19u)) {
+	if (l1.tag == 19u) {
 		l2 = ((double) l1.payload.f);
 		return l0 == l2;
 	}

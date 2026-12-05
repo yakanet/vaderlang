@@ -330,7 +330,7 @@ export type_matches :: fn(state: VmState, v: Value, type_id: i32) -> bool {
     if type_id < 0 || i64(type_id) >= state.bc.types.len() { return false }
     type_decl :: state.bc.types[type_id]
     return match type_decl {
-        is bc.BcScalar  -> class_matches(v, type_decl.val)
+        is bc.BcScalar  -> scalar_matches(v, type_decl.val, type_id)
         is bc.BcNominal -> v is NominalVal && v.type_id == type_id
         // @partial: only StructVal carries a matchable tag; every other Value -> false.
         is bc.BcStruct        -> @partial match v {
@@ -441,48 +441,50 @@ lookup_vtable_row :: fn(vtables: bc.VtableRow[], row: i32, type_id: i32) -> i32 
     return -1
 }
 
-/// Match a value against a `BcScalar.val` value class. Direct classes
-/// (`i32` / `string` / `bool` / `null` / `char`) lookup reuses
-/// `describe_value_tag`. Width-suffixed integer classes (i8 / i64 / u32 / ...)
-/// collapse onto `I32Val`, **latent miscompile risk** : a snippet
-/// `if x is i64 { ... }` against an `I32Val` matches and runs with i32
-/// semantics. Sprint 5d / per-width values will replace the alias collapse.
-export class_matches :: fn(v: Value, val: bc.ValType) -> bool {
-    // An enum in a box is of its own type, not of the integer it rides.
-    if v is NominalVal {
-        return false
-    }
-    if bc.val_type_name(val) == describe_value_tag(v) { return true }
-    // Width-suffixed integer classes have no dedicated Value variant: they
-    // ride in `I32Val` (<=32-bit) or `I64Val` (64-bit: u64 ; i64
-    // is already caught by the tag check above). Accept BOTH widths so e.g. a
-    // `u64` computed via `i64.*` ops (stored `I64Val`) satisfies its `is u64`
-    // check, not just small literals that happen to land in `I32Val`. Without
-    // the `I64Val` arm, `match parse_uint_in_base(...) { is u64 ... }` fell
-    // through its no-match `return` and the lexer silently dropped every
-    // computed integer literal.
-    if is_integer_alias(val) { return v is I32Val || v is I64Val }
-    // `f32` has no dedicated Value variant: every VM float rides in `F64Val`
-    // (mirrors how width-suffixed ints ride in I32Val / I64Val above). Without
-    // this, an `f32` value checked `is f32`, e.g. the float member of an
-    // `i32 | f32` union: describes as "f64" and matches nothing, so the narrow
-    // yields NEITHER. `f64` is already caught by the exact-name check above.
-    if val == .F32 { return v is F64Val }
-    // `CPointer` has no dedicated Value variant either: a foreign pointer comes
-    // back from `extern_result` as an `I64Val` (a machine word is what it is).
-    // Without this arm `is CPointer` matched NOTHING: a `match` over
-    // `CPointer | null` took no branch at all and the interpreter left the
-    // function, exit 0, no trap, while the native build took the pointer arm.
-    // The native side tags its box with the `CPointer` type id, which is why
-    // only the VM was affected.
-    if val == .Pointer { return v is I64Val || v is I32Val }
-    return false
+/// True for a scalar class no `Value` variant carries as its own: an integer
+/// narrower than 32 bits or unsigned, and `f32`. A value of one rides the
+/// variant of a wider class (`I32Val`, `I64Val`, `F64Val`), so the `retag` that
+/// puts it in a box wraps it in a `NominalVal` naming its row, which a type test
+/// reads.
+///
+/// @param v  the scalar class.
+export rides_wrapped :: fn(v: bc.ValType) -> bool = match v {
+    .I8 | .I16 | .U8 | .U16 | .U32 | .U64 | .F32 -> true
+    .I32 | .I64 | .F64 | .Bool | .Char | .String | .Null | .Void | .Pointer | .Ref | .Any -> false
 }
 
-/// Width-suffixed integer classes that have no dedicated `Value` variant:
-/// they ride in `I32Val` or `I64Val` (see `class_matches`). `i32` has
-/// its own `I32Val` tag (caught by the direct check) so it's excluded here.
-is_integer_alias :: fn(val: bc.ValType) = bc.is_integer_val(val) && val != .I32
+/// An element of an array of type `type_id`, taken out into a box: in a
+/// `NominalVal` of its row when no `Value` variant carries its type, as the
+/// `retag` of a store into a box would hold it.
+///
+/// @param types    the module's type table.
+/// @param type_id  the array's row.
+/// @param v        the element as the array holds it.
+export boxed_element :: fn(types: bc.BcType[], type_id: i32, v: Value) -> Value {
+    array :: types[type_id]
+    if array !is bc.BcArray {
+        return v
+    }
+    row :: types[array.element]
+    if row is bc.BcScalar && rides_wrapped(row.val) {
+        return NominalVal { .type_id = array.element, .inner = v }
+    }
+    return v
+}
+
+// Whether `v` is of the scalar row `type_id`, of class `val`: the row its `retag`
+// wrapped it in for a class with no variant of its own, its variant otherwise. A
+// foreign pointer comes back from the host as a bare integer that no `retag`
+// names, so any integer passes `is CPointer`.
+scalar_matches :: fn(v: Value, val: bc.ValType, type_id: i32) -> bool {
+    if val == .Pointer {
+        return v is I64Val || v is I32Val
+    }
+    if rides_wrapped(val) {
+        return v is NominalVal && v.type_id == type_id
+    }
+    return v !is NominalVal && bc.val_type_name(val) == describe_value_tag(v)
+}
 
 /// Match a value against a union's set of variant type ids by recursing
 /// through `type_matches` on each.

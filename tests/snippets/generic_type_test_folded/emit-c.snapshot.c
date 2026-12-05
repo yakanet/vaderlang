@@ -308,7 +308,7 @@ static int32_t snippet$measure__snippet_Circle(vader_box_t l0) {
 		t0 = l0.payload.obj;
 		t1 = ((vader_struct_snippet$Square_t*) t0)->f_side;
 		l1 = vader_chk_mul(i32, t1, INT32_C(4));
-	} else if ((l0.tag == 4u)) {
+	} else if (l0.tag == 4u) {
 		l1 = INT32_C(2);
 	} else {
 		l1 = INT32_C(0);

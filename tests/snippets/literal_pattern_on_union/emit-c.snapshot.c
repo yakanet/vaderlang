@@ -246,7 +246,7 @@ static vader_string_t snippet$describe(vader_box_t l0) {
 static vader_string_t snippet$describe_float(vader_box_t l0) {
 	bool l1;
 	double t0;
-	if ((l0.tag == 7u)) {
+	if (l0.tag == 7u) {
 		t0 = ((double) l0.payload.f);
 		l1 = t0 == 0.0;
 	} else {
@@ -275,7 +275,7 @@ static vader_string_t snippet$held(void* l0) {
 static vader_string_t snippet$measured(void* l0) {
 	bool l1;
 	double t0;
-	if ((((vader_struct_snippet$Measure_t*) l0)->f_m.tag == 7u)) {
+	if (((vader_struct_snippet$Measure_t*) l0)->f_m.tag == 7u) {
 		t0 = ((double) ((vader_struct_snippet$Measure_t*) l0)->f_m.payload.f);
 		l1 = t0 == 0.0;
 	} else {

@@ -652,6 +652,14 @@ export class_of_row :: fn(t: BcType) -> ValType = match t {
     is BcRef                          -> .Any
 }
 
+/// True when a slot of type-table row `types[index]` is a box, which a scalar
+/// entering it is tagged for: a union that may hold a scalar or an open `ref`
+/// (an erased slot, a trait value).
+///
+/// @param types  the module's type table.
+/// @param index  the row of the slot.
+export is_boxed_row :: fn(types: BcType[], index: i32) -> bool = class_of_row(types[index]) == .Any
+
 /// Byte size of the slot that carries a `BcType`, the width of its class
 /// (`class_of_row`): the same answer the lowerer folds for a static `@size_of` ;
 /// this one backs the run-time `size_of.type`, in the VM and through the C
@@ -678,6 +686,26 @@ export array_kind_of :: fn(element: BcType) -> ArrayKind = match element {
     is BcArray -> .Ref
     is BcFn -> .Ref
     is BcRef -> .Boxed
+}
+
+/// The class of a scalar stored at `kind`, `.Any` for a slot that is a box or a
+/// pointer.
+///
+/// @param kind  the storage of a baked scalar or an array's slots.
+export class_of_kind :: fn(kind: ArrayKind) -> ValType = match kind {
+    .U8           -> .U8
+    .U16          -> .U16
+    .U32          -> .U32
+    .U64          -> .U64
+    .I8           -> .I8
+    .I16          -> .I16
+    .I32          -> .I32
+    .I64          -> .I64
+    .F32          -> .F32
+    .F64          -> .F64
+    .Char         -> .Char
+    .Bool         -> .Bool
+    .Boxed | .Ref -> .Any
 }
 
 /// `array_kind_of` specialisation when the caller already narrowed to

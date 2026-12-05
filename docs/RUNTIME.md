@@ -103,8 +103,7 @@ the pointer against `NULL`, and any other `x is T` reads the header of a pointer
 that is not `NULL`. A test
 against a trait accepts the index of every type that implements it: for a struct,
 every instance of a declaration with an impl of the trait, whatever its type
-arguments, without checking the impl's bounds. And `is f32` and `is f64`
-both accept either tag. `TODO.md` lists both as bugs.
+arguments, without checking the impl's bounds, which `TODO.md` lists as a bug.
 
 A box holds an enum, or a distinct over a primitive, an integer or an enum, under
 an index of its own, which tests and trait calls read as that type's: `is Color`
@@ -121,14 +120,17 @@ backing's object, header included. So `is` cannot tell `Hour` from `u8` in a
 
 On the VM, a union slot holds the member's own `Value`, whose variant is the tag;
 the native build of the VM stores a scalar `Value` without allocating
-([ADR 0025](adr/0025-a-vm-scalar-rides-in-its-box.md)). That tag is coarser than the
-native one: an integer of any width is an `I32Val` or an `I64Val`, and a test against
-any integer type accepts both, so a test on a union of integer widths can answer
-differently (`TODO.md`). A type with an index of its own is the exception: the
-`retag` that boxes it wraps its representation in a `NominalVal` naming that index,
-an allocation, and the cast back to the representation unwraps it, as does a call to
-a function that takes it bare through a fn value or a trait. A struct or an array is
-tested by the index it carries.
+([ADR 0025](adr/0025-a-vm-scalar-rides-in-its-box.md)). Only `i32`, `i64`, `f64`,
+`bool`, `char` and `string` have a variant of their own; a `u8` rides an `I32Val`, a
+`u64` an `I64Val`, an `f32` an `F64Val`. So the `retag` that boxes a value of one of
+those other types, or of a type with an index of its own (an enum, a scalar
+distinct), wraps it in a `NominalVal` naming its index, an allocation, and widens an
+`i64` carried as an `I32Val`: a type test is then exact
+([ADR 0198](adr/0198-a-vm-scalar-without-a-variant-is-boxed-with-its-type.md)). The
+cast back to the representation unwraps it, as does a call to a function that takes
+it bare through a fn value or a trait. A struct or an array is tested by the index
+it carries; a foreign pointer, which comes back from the host without a `retag`,
+passes `is CPointer` as any integer.
 
 ## Strings
 

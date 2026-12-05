@@ -20,38 +20,61 @@ reduce_data_pool :: fn(entries: BcDataEntry[], types: BcType[], type_ids: i32[])
         } else if e is BcPrimData {
             for item in e.items { elements.push(value_from_bits(e.kind, item)) }
         } else if e is BcAggregateData {
-            for v in e.elements { elements.push(bc_value_to_vm(v, types)) }
+            boxed :: holds_boxes(types, type_ids[i])
+            for v in e.elements { elements.push(bc_value_to_vm(v, types, boxed)) }
         }
         out.push(ArrayVal { .type_id = type_ids[i], .elements = elements })
     }
     return out
 }
 
-// Materialise one recursive baked value into a VM `Value`. A struct and a nested
-// array carry the row of their own type, which `is` tests, a trait value and a
-// union dispatch on.
-bc_value_to_vm :: fn(v: BcDataValue, types: BcType[]) -> Value {
+// Materialise one recursive baked value into a VM `Value`, `boxed` when its slot
+// is a box. A struct and a nested array carry the row of their own type, which
+// `is` tests, a trait value and a union dispatch on, and a scalar in a box is held
+// as a `retag` holds it (`boxed_scalar`).
+bc_value_to_vm :: fn(v: BcDataValue, types: BcType[], boxed: bool) -> Value {
     if v is BcValStr { return StringVal(v.value) }
     if v is BcValNull { return NullVal {} }
     if v is BcValPrim {
-        value :: value_from_bits(v.kind, v.bits)
-        // An enum held in a box (`BcValPrim.tag`).
-        if v.tag >= 0 {
-            return NominalVal { .type_id = v.tag, .inner = value }
-        }
-        return value
+        return boxed_scalar(v, types, boxed)
     }
     if v is BcValStruct {
+        row :: types[v.type_id]
         fields: Value[]: []
-        for f in v.fields { fields.push(bc_value_to_vm(f, types)) }
+        for i in 0..<v.fields.len() {
+            field_boxed :: row is BcStruct && is_boxed_row(types, row.fields[i].type_index)
+            fields.push(bc_value_to_vm(v.fields[i], types, field_boxed))
+        }
         return StructVal { .type_id = v.type_id, .fields = fields }
     }
     if v is BcValArray {
+        elements_boxed :: holds_boxes(types, v.type_id)
         elems: Value[]: []
-        for e in v.elements { elems.push(bc_value_to_vm(e, types)) }
+        for e in v.elements { elems.push(bc_value_to_vm(e, types, elements_boxed)) }
         return ArrayVal { .type_id = v.type_id, .elements = elems }
     }
     return I32Val(0)
+}
+
+// A baked scalar: in a `NominalVal` of its row when it sits in a box and its row
+// is an enum's (`BcValPrim.tag`) or a scalar's no `Value` variant carries.
+boxed_scalar :: fn(v: BcValPrim, types: BcType[], boxed: bool) -> Value {
+    value :: value_from_bits(v.kind, v.bits)
+    if v.tag >= 0 {
+        return NominalVal { .type_id = v.tag, .inner = value }
+    }
+    class :: class_of_kind(v.kind)
+    if !boxed || !rides_wrapped(class) {
+        return value
+    }
+    row :: scalar_type_index(types, class) else return value
+    return NominalVal { .type_id = row, .inner = value }
+}
+
+// Whether the elements of the array type `type_id` are boxes.
+holds_boxes :: fn(types: BcType[], type_id: i32) -> bool {
+    array :: types[type_id]
+    return array is BcArray && is_boxed_row(types, array.element)
 }
 
 // Reinterpret an element's raw `u64` bit pattern per its `ArrayKind`, as the

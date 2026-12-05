@@ -1064,7 +1064,7 @@ static vader_string_t snippet$shown_points(vader_box_t l0) {
 }
 
 static vader_string_t snippet$open(vader_box_t l0) {
-	if (!((l0.tag == 3u || l0.tag == 27u || ((l0.tag == 32u) || (l0.tag == 4u) || (l0.tag == 6u) || (l0.tag == 12u)) || (l0.tag == 28u || l0.tag == 29u) || (l0.tag == 28u || l0.tag == 29u) || l0.tag == 23u || l0.tag == 5u || l0.tag == 20u || l0.tag == 22u || l0.tag == 8u || l0.tag == 25u || l0.tag == 26u || l0.tag == 21u || l0.tag == 24u))) {
+	if (!((l0.tag == 3u || l0.tag == 27u || ((l0.tag == 32u) || (l0.tag == 4u) || (l0.tag == 6u) || (l0.tag == 12u)) || l0.tag == 28u || l0.tag == 29u || l0.tag == 23u || l0.tag == 5u || l0.tag == 20u || l0.tag == 22u || l0.tag == 8u || l0.tag == 25u || l0.tag == 26u || l0.tag == 21u || l0.tag == 24u))) {
 		return 8u;
 	}
 	return 1u;
@@ -1083,7 +1083,7 @@ static vader_string_t snippet$displayed(vader_box_t l0) {
 		vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	if (!((l0.tag == 3u || l0.tag == 27u || ((l0.tag == 18u) || (l0.tag == 14u)) || (l0.tag == 28u || l0.tag == 29u) || (l0.tag == 28u || l0.tag == 29u) || l0.tag == 23u || l0.tag == 5u || l0.tag == 20u || l0.tag == 22u || l0.tag == 8u || l0.tag == 25u || l0.tag == 26u || l0.tag == 21u || l0.tag == 24u))) {
+	if (!((l0.tag == 3u || l0.tag == 27u || ((l0.tag == 18u) || (l0.tag == 14u)) || l0.tag == 28u || l0.tag == 29u || l0.tag == 23u || l0.tag == 5u || l0.tag == 20u || l0.tag == 22u || l0.tag == 8u || l0.tag == 25u || l0.tag == 26u || l0.tag == 21u || l0.tag == 24u))) {
 		l1 = (void*) vader_buffer_new((size_t) INT64_C(26));
 		l2 = INT64_C(0);
 		l2 = std_core$write_string_at(l1, l2, 3u);

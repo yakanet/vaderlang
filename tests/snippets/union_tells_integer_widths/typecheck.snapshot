@@ -1,0 +1,89 @@
+# Typecheck
+
+## tests/snippets/union_tells_integer_widths
+  FnDecl         five                 :: fn(i16 | u8) -> string
+  FnDecl         float_kind           :: fn(f32 | f64) -> string
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         tag                  :: fn(i32 | i64 | u8) -> i32
+  FnDecl         wide_first           :: fn(i32 | i64) -> string
+  expr 10:13    IdentExpr      :: u8
+  expr 10:5     IfExpr         :: void
+  expr 10:8     BinaryExpr     :: bool
+  expr 10:8     IdentExpr      :: i32 | i64 | u8
+  expr 11:13    IdentExpr      :: i64
+  expr 11:5     IfExpr         :: void
+  expr 11:8     BinaryExpr     :: bool
+  expr 11:8     IdentExpr      :: i32 | i64
+  expr 16:13    IdentExpr      :: i64
+  expr 16:5     IfExpr         :: void
+  expr 16:8     BinaryExpr     :: bool
+  expr 16:8     IdentExpr      :: i32 | i64
+  expr 17:16    StringLitExpr  :: string
+  expr 19:12    StringLitExpr  :: string
+  expr 23:13    IdentExpr      :: f32
+  expr 23:5     IfExpr         :: void
+  expr 23:8     BinaryExpr     :: bool
+  expr 23:8     IdentExpr      :: f32 | f64
+  expr 24:16    StringLitExpr  :: string
+  expr 26:12    StringLitExpr  :: string
+  expr 29:37    MatchExpr      :: string
+  expr 29:52    IdentExpr      :: i16 | u8
+  expr 30:10    StringLitExpr  :: string
+  expr 31:10    StringLitExpr  :: string
+  expr 37:13    StringLitExpr  :: string
+  expr 37:16    CallExpr       :: i32
+  expr 37:16    IdentExpr      :: fn(i32 | i64 | u8) -> i32
+  expr 37:20    IdentExpr      :: u8
+  expr 37:26    CallExpr       :: i32
+  expr 37:26    IdentExpr      :: fn(i32 | i64 | u8) -> i32
+  expr 37:30    IdentExpr      :: i64
+  expr 37:36    CallExpr       :: i32
+  expr 37:36    IdentExpr      :: fn(i32 | i64 | u8) -> i32
+  expr 37:5     CallExpr       :: void
+  expr 37:5     IdentExpr      :: fn(T) -> void
+  expr 38:13    StringLitExpr  :: string
+  expr 38:16    CallExpr       :: string
+  expr 38:16    IdentExpr      :: fn(i32 | i64) -> string
+  expr 38:33    CallExpr       :: string
+  expr 38:33    IdentExpr      :: fn(i32 | i64) -> string
+  expr 38:44    CallExpr       :: i64
+  expr 38:44    IdentExpr      :: type
+  expr 38:5     CallExpr       :: void
+  expr 38:5     IdentExpr      :: fn(T) -> void
+  expr 39:13    StringLitExpr  :: string
+  expr 39:16    CallExpr       :: string
+  expr 39:16    IdentExpr      :: fn(f32 | f64) -> string
+  expr 39:27    CallExpr       :: f32
+  expr 39:27    IdentExpr      :: type
+  expr 39:40    CallExpr       :: string
+  expr 39:40    IdentExpr      :: fn(f32 | f64) -> string
+  expr 39:5     CallExpr       :: void
+  expr 39:5     IdentExpr      :: fn(T) -> void
+  expr 40:13    StringLitExpr  :: string
+  expr 40:16    CallExpr       :: string
+  expr 40:16    IdentExpr      :: fn(i16 | u8) -> string
+  expr 40:21    CallExpr       :: u8
+  expr 40:21    IdentExpr      :: type
+  expr 40:31    CallExpr       :: string
+  expr 40:31    IdentExpr      :: fn(i16 | u8) -> string
+  expr 40:36    CallExpr       :: i16
+  expr 40:36    IdentExpr      :: type
+  expr 40:5     CallExpr       :: void
+  expr 40:5     IdentExpr      :: fn(T) -> void
+  expr 41:18    SeqLitExpr     :: u8[]
+  expr 42:20    SeqLitExpr     :: f32[]
+  expr 42:21    CallExpr       :: f32
+  expr 42:21    IdentExpr      :: type
+  expr 43:13    StringLitExpr  :: string
+  expr 43:16    BinaryExpr     :: bool
+  expr 43:16    CallExpr       :: null | u8
+  expr 43:16    FieldExpr      :: fn() -> null | u8
+  expr 43:16    IdentExpr      :: u8[]
+  expr 43:39    IdentExpr      :: u8
+  expr 43:45    BinaryExpr     :: bool
+  expr 43:45    CallExpr       :: f32 | null
+  expr 43:45    FieldExpr      :: fn() -> f32 | null
+  expr 43:45    IdentExpr      :: f32[]
+  expr 43:5     CallExpr       :: void
+  expr 43:5     IdentExpr      :: fn(T) -> void
+  expr 43:69    IdentExpr      :: f32

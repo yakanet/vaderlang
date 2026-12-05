@@ -896,7 +896,7 @@ static int32_t snippet$main(void) {
 		std_console$println__string(3u);
 	}
 	l0 = std_string$parse_float(5u);
-	if ((l0.tag == 5u)) {
+	if (l0.tag == 5u) {
 		std_console$println__string(6u);
 	} else {
 		if (!(l0.tag == 19u)) {
@@ -905,7 +905,7 @@ static int32_t snippet$main(void) {
 		std_console$println__string(7u);
 	}
 	l0 = std_string$parse_float(4u);
-	if ((l0.tag == 5u)) {
+	if (l0.tag == 5u) {
 		std_console$println__string(6u);
 		{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 	}

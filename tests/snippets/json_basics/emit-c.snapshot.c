@@ -4150,7 +4150,7 @@ static vader_box_t json$parse_number(void* l0) {
 	l5 = ((vader_struct_json$Parser_t*) l0)->f_src;
 	l6 = ((vader_struct_json$Parser_t*) l0)->f_pos;
 	l7 = std_string$parse_float(vader_string_byte_slice(l5, l1, l6));
-	if ((l7.tag == 5u)) {
+	if (l7.tag == 5u) {
 		t3 = ((double) l7.payload.f);
 		{ vader_box_t __vret = vader_box_f64(24u, t3); vader_gc_top = gc_frame.prev; return __vret; }
 	}

@@ -518,8 +518,8 @@ static bool std_core$$array$Contains$contains__f64___string(void* l0, vader_box_
 		VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l4)
 		l5 = vader_array_box_slots(_a0_slotarr->buf)[vader_array_offset(_a0_slotarr) + (size_t) l4];
-		if ((l5.tag == 15u || l5.tag == 22u)) {
-			if ((l1.tag == 15u || l1.tag == 22u)) {
+		if (l5.tag == 15u) {
+			if (l1.tag == 15u) {
 				l6 = ((double) l5.payload.f);
 				l7 = ((double) l1.payload.f);
 				if (l6 == l7) {
@@ -655,7 +655,7 @@ static bool std_core$u64$Equals$equals$guard(uint64_t l0, vader_box_t l1) {
 
 static bool std_core$f32$Equals$equals$guard(float l0, vader_box_t l1) {
 	float l2;
-	if ((l1.tag == 15u || l1.tag == 22u)) {
+	if (l1.tag == 22u) {
 		l2 = ((float) l1.payload.f);
 		return l0 == l2;
 	}
@@ -664,7 +664,7 @@ static bool std_core$f32$Equals$equals$guard(float l0, vader_box_t l1) {
 
 static bool std_core$f64$Equals$equals$guard(double l0, vader_box_t l1) {
 	double l2;
-	if ((l1.tag == 15u || l1.tag == 22u)) {
+	if (l1.tag == 15u) {
 		l2 = ((double) l1.payload.f);
 		return l0 == l2;
 	}

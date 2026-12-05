@@ -245,12 +245,9 @@ export class_tag_of :: fn(types: BcType[], val: ValType) -> i32 {
     if exact != null {
         return exact
     }
-    // f32/f64 share the F64 box representation: an f32 value flows with class
-    // F64 (there is no distinct F32 payload). If the exact class has no scalar
-    // in the table (e.g. an `i32 | f32` union carries only the f32 row), fall back
-    // to the OTHER float scalar so the box gets a real float tag rather than
-    // the 0/null default. `one_variant_check` aliases f32/f64 tags, so either
-    // float index resolves `is f32` / `is f64` downstream.
+    // A float boxed with no `retag` whose class has no row of its own takes the
+    // other float's rather than the 0/null default: a table with no row for its
+    // class holds no test against it either.
     if is_float_val(val) {
         for i in 0..<types.len() {
             p :: types[i]

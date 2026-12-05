@@ -263,7 +263,7 @@ static int32_t snippet$main(void) {
 		VADER_ARRAY_RESOLVE_BUF(_a9_slotarr)
 		VADER_ARRAY_CHECK_INDEX(_a9_slotarr, l11)
 		t0 = vader_array_box_slots(_a9_slotarr->buf)[vader_array_offset(_a9_slotarr) + (size_t) l11];
-		if (((t0.tag == 13u) || t0.tag == 6u)) {
+		if ((t0.tag == 13u || t0.tag == 6u)) {
 			l9 = vader_chk_add(i64, l9, INT64_C(1));
 		}
 		l11 = (l11 + INT64_C(1));

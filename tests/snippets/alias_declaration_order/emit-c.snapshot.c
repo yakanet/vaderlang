@@ -853,7 +853,7 @@ static vader_string_t snippet$annotate(vader_box_t l0) {
 		vader_gc_top, 1u, 0u, gc_roots, NULL, 0u, NULL, 3u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	if ((l0.tag == 7u)) {
+	if (l0.tag == 7u) {
 		t0 = ((double) l0.payload.f);
 		t1 = std_core$f64$Display$to_string(t0);
 		t2 = concat_2(t1, 1u);

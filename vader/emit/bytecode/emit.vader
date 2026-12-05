@@ -1029,19 +1029,14 @@ is_union_slot :: fn(t: Type) -> bool =
 // the impl reached may be a shared instance that erases it and reads its tag.
 every_operand_boxed :: fn(operands: LocalId[]) -> bool[] = [true] * operands.len()
 
-// The type-table row `type_index` boxes a scalar entering it : its slot is a box,
-// a union holding a scalar or a `ref` row (an erased slot, a trait value).
-is_boxed_row :: fn(ctx: EmitterCtx, type_index: i32) -> bool =
-    class_of_row(ctx.types[type_index]) == .Any
-
 boxed_params_of :: fn(ctx: EmitterCtx, sig: BcSignature) -> bool[] =
-    sig.param_types.map((i) -> is_boxed_row(ctx, i)).collect()
+    sig.param_types.map((i) -> is_boxed_row(ctx.types, i)).collect()
 
 // Which of a `BcStruct` row's fields box a scalar, in order ; none for another row.
 boxed_fields_of :: fn(ctx: EmitterCtx, type_index: i32) -> bool[] {
     t :: ctx.types[type_index]
     if t is BcStruct {
-        return t.fields.map((f) -> is_boxed_row(ctx, f.type_index)).collect()
+        return t.fields.map((f) -> is_boxed_row(ctx.types, f.type_index)).collect()
     }
     return []
 }
@@ -1049,7 +1044,7 @@ boxed_fields_of :: fn(ctx: EmitterCtx, type_index: i32) -> bool[] {
 // Field `index` of the row `type_index` boxes a scalar.
 boxed_field :: fn(ctx: EmitterCtx, type_index: i32, index: i64) -> bool {
     t :: ctx.types[type_index]
-    return t is BcStruct && is_boxed_row(ctx, t.fields[index].type_index)
+    return t is BcStruct && is_boxed_row(ctx.types, t.fields[index].type_index)
 }
 
 // An element of the array (or array-backed distinct) `t` boxes a scalar.

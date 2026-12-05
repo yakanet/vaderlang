@@ -912,7 +912,7 @@ static vader_string_t snippet$describe(vader_box_t l0) {
 		t2 = std_core$finish_buffer(l1, l2);
 		{ vader_string_t __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if ((l0.tag == 13u)) {
+	if (l0.tag == 13u) {
 		t3 = ((double) l0.payload.f);
 		l4 = std_core$f64$Display$to_string((t3 * 2.0));
 		t2 = concat_2(3u, l4);

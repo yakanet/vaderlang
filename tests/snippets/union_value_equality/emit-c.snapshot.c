@@ -583,8 +583,8 @@ static int32_t snippet$main(void) {
 	l15 = vader_box_f64(22u, -0.0);
 	l3 = (void*) vader_buffer_new((size_t) INT64_C(11));
 	l8 = INT64_C(0);
-	if ((l13.tag == 21u || l13.tag == 22u)) {
-		l9 = (l13.tag == 21u || l13.tag == 22u);
+	if (l13.tag == 22u) {
+		l9 = l13.tag == 22u;
 	} else {
 		l9 = false;
 	}
@@ -607,8 +607,8 @@ static int32_t snippet$main(void) {
 	}
 	l8 = std_core$write_bool(l3, l8, l9);
 	l8 = std_core$write_string_at(l3, l8, 2u);
-	if ((l14.tag == 21u || l14.tag == 22u)) {
-		l9 = (l15.tag == 21u || l15.tag == 22u);
+	if (l14.tag == 22u) {
+		l9 = l15.tag == 22u;
 	} else {
 		l9 = false;
 	}
@@ -886,7 +886,7 @@ static bool std_core$u64$Equals$equals$guard(uint64_t l0, vader_box_t l1) {
 
 static bool std_core$f32$Equals$equals$guard(float l0, vader_box_t l1) {
 	float l2;
-	if ((l1.tag == 21u || l1.tag == 22u)) {
+	if (l1.tag == 21u) {
 		l2 = ((float) l1.payload.f);
 		return l0 == l2;
 	}
@@ -895,7 +895,7 @@ static bool std_core$f32$Equals$equals$guard(float l0, vader_box_t l1) {
 
 static bool std_core$f64$Equals$equals$guard(double l0, vader_box_t l1) {
 	double l2;
-	if ((l1.tag == 21u || l1.tag == 22u)) {
+	if (l1.tag == 22u) {
 		l2 = ((double) l1.payload.f);
 		return l0 == l2;
 	}

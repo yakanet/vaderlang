@@ -111,7 +111,7 @@ boxes_field :: fn(ctx: EmitterCtx, row: BcType, name: string) -> bool {
     }
     for f in row.fields {
         if f.name == name {
-            return is_boxed_row(ctx, f.type_index)
+            return is_boxed_row(ctx.types, f.type_index)
         }
     }
     return false

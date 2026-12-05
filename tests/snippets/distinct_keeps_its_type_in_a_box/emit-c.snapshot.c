@@ -1148,7 +1148,7 @@ static vader_string_t snippet$name_of(vader_box_t l0) {
 		t1 = concat_2(3u, l1);
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if (!((l0.tag == 2u || l0.tag == 37u))) {
+	if (!(l0.tag == 2u)) {
 		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 	}
 	t0 = ((double) l0.payload.f);
@@ -2781,7 +2781,7 @@ static bool std_core$u64$Equals$equals$guard(uint64_t l0, vader_box_t l1) {
 
 static bool std_core$f32$Equals$equals$guard(float l0, vader_box_t l1) {
 	float l2;
-	if ((l1.tag == 2u || l1.tag == 37u)) {
+	if (l1.tag == 37u) {
 		l2 = ((float) l1.payload.f);
 		return l0 == l2;
 	}
@@ -2790,7 +2790,7 @@ static bool std_core$f32$Equals$equals$guard(float l0, vader_box_t l1) {
 
 static bool std_core$f64$Equals$equals$guard(double l0, vader_box_t l1) {
 	double l2;
-	if ((l1.tag == 2u || l1.tag == 37u)) {
+	if (l1.tag == 2u) {
 		l2 = ((double) l1.payload.f);
 		return l0 == l2;
 	}
