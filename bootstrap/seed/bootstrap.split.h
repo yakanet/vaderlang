@@ -5744,6 +5744,7 @@ struct vader_struct_toolchain_ast$StructLitField_t {
 	vader_string_t f_name;
 	void* f_name_span;
 	void* f_value;
+	bool f_shorthand;
 };
 struct vader_struct_toolchain_ast$StructLitSpread_t {
 	vader_obj_header_t header;

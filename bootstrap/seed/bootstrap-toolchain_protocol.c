@@ -3784,6 +3784,7 @@ void toolchain_protocol$write_struct_field(void* l0, void* l1) {
 void toolchain_protocol$write_struct_item(void* l0, void* l1) {
 	void* l2 = NULL;
 	vader_string_t l3 = 0;
+	bool l4;
 	void** gc_raw_roots[3] = { &l0, &l1, &l2 };
 	vader_string_t* gc_atom_roots[1] = { &l3 };
 	vader_gc_frame_t gc_frame = {
@@ -3800,6 +3801,9 @@ void toolchain_protocol$write_struct_item(void* l0, void* l1) {
 		toolchain_protocol$write_span(l0, l2);
 		l2 = ((vader_struct_toolchain_ast$StructLitField_t*) l1)->f_value;
 		toolchain_protocol$write_expr(l0, l2);
+		l2 = ((vader_struct_toolchain_protocol$DeclWriter_t*) l0)->f_out;
+		l4 = ((vader_struct_toolchain_ast$StructLitField_t*) l1)->f_shorthand;
+		toolchain_protocol$write_flag(l2, l4);
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
 	l2 = ((vader_struct_toolchain_ast$StructLitSpread_t*) l1)->f_span;

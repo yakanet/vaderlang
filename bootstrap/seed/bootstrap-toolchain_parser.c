@@ -26,6 +26,7 @@ static bool toolchain_parser$ends_its_line(void* l0, int32_t l1);
 static void toolchain_parser$error(void* l0, uint8_t l1, void* l2, vader_string_t l3);
 static void* toolchain_parser$expect(void* l0, uint8_t l1, vader_string_t l2);
 static void* toolchain_parser$expect_string_literal(void* l0, vader_string_t l1);
+static void* toolchain_parser$field_value(void* l0, void* l1, bool l2);
 static void* toolchain_parser$finish_clause(void* l0, void* l1, void* l2, void* l3);
 static bool toolchain_parser$generic_use_follows(void* l0, int32_t l1);
 static void* toolchain_parser$header_at(void* l0, int64_t l1);
@@ -1020,6 +1021,27 @@ static void* toolchain_parser$expect_string_literal(void* l0, vader_string_t l1)
 	_a3_obj->f_span = l2;
 	t1 = (void*) _a3_obj;
 	{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
+}
+
+static void* toolchain_parser$field_value(void* l0, void* l1, bool l2) {
+	void* l3 = NULL;
+	vader_string_t l4 = 0;
+	void* t0 = NULL;
+	void** gc_raw_roots[4] = { &l0, &l1, &l3, &t0 };
+	vader_string_t* gc_atom_roots[1] = { &l4 };
+	vader_gc_frame_t gc_frame = {
+		vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+	};
+	vader_gc_top = &gc_frame;
+	if (!(l2)) {
+		toolchain_parser$expect(l0, (uint8_t) 61, 1714u);
+		t0 = toolchain_parser$parse_expr(l0, INT32_C(0));
+		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	}
+	l3 = ((vader_struct_toolchain_lexer$Token_t*) l1)->f_span;
+	l4 = ((vader_struct_toolchain_lexer$Token_t*) l1)->f_text;
+	t0 = toolchain_parser$ident_expr(l3, l4);
+	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 static void* toolchain_parser$finish_clause(void* l0, void* l1, void* l2, void* l3) {
@@ -7720,19 +7742,19 @@ static void* toolchain_parser$parse_struct_lit_fields(void* l0) {
 	void* l5 = NULL;
 	void* l6 = NULL;
 	void* l8 = NULL;
-	void* l9 = NULL;
 	void* l10 = NULL;
 	void* l11 = NULL;
-	void* l13 = NULL;
+	void* l12 = NULL;
 	void* l14 = NULL;
-	bool l2, l7;
-	vader_string_t l12 = 0;
+	void* l15 = NULL;
+	bool l2, l7, l9;
+	vader_string_t l13 = 0;
 	bool t0;
 	void* t1 = NULL;
 	void** gc_raw_roots[13] = {
-		&l0, &l1, &l3, &l4, &l5, &l6, &l8, &l9, &l10, &l11, &l13, &l14, &t1,
+		&l0, &l1, &l3, &l4, &l5, &l6, &l8, &l10, &l11, &l12, &l14, &l15, &t1,
 	};
-	vader_string_t* gc_atom_roots[1] = { &l12 };
+	vader_string_t* gc_atom_roots[1] = { &l13 };
 	vader_gc_frame_t gc_frame = {
 		vader_gc_top, 0u, 13u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
@@ -7759,21 +7781,23 @@ static void* toolchain_parser$parse_struct_lit_fields(void* l0) {
 					}
 				}
 				l8 = toolchain_parser$expect(l0, (uint8_t) 2, 3304u);
-				toolchain_parser$expect(l0, (uint8_t) 61, 1714u);
-				l9 = toolchain_parser$parse_expr(l0, INT32_C(0));
-				l10 = toolchain_parser$peek_at(l0, INT32_C(-1));
-				l11 = toolchain_parser$span_of(l0, l3, l10);
-				l12 = ((vader_struct_toolchain_lexer$Token_t*) l8)->f_text;
-				l13 = ((vader_struct_toolchain_lexer$Token_t*) l8)->f_span;
+				t0 = toolchain_parser$check(l0, (uint8_t) 61);
+				l9 = !(t0);
+				l10 = toolchain_parser$field_value(l0, l8, l9);
+				l11 = toolchain_parser$peek_at(l0, INT32_C(-1));
+				l12 = toolchain_parser$span_of(l0, l3, l11);
+				l13 = ((vader_struct_toolchain_lexer$Token_t*) l8)->f_text;
+				l14 = ((vader_struct_toolchain_lexer$Token_t*) l8)->f_span;
 				vader_struct_toolchain_ast$StructLitField_t* _a1_obj = (vader_struct_toolchain_ast$StructLitField_t*) vader_gc_alloc(sizeof(vader_struct_toolchain_ast$StructLitField_t));
 				vader_obj_header_init(_a1_obj, 1313u);
-				_a1_obj->f_span = l11;
+				_a1_obj->f_span = l12;
 				_a1_obj->f_id = INT64_C(0);
-				_a1_obj->f_name = l12;
-				_a1_obj->f_name_span = l13;
-				_a1_obj->f_value = l9;
-				l14 = (void*) _a1_obj;
-				vader_array_push_ref((vader_array_t*) l1, l14);
+				_a1_obj->f_name = l13;
+				_a1_obj->f_name_span = l14;
+				_a1_obj->f_value = l10;
+				_a1_obj->f_shorthand = l9;
+				l15 = (void*) _a1_obj;
+				vader_array_push_ref((vader_array_t*) l1, l15);
 			} else {
 				l4 = toolchain_parser$parse_expr(l0, INT32_C(0));
 				l5 = toolchain_parser$peek_at(l0, INT32_C(-1));
