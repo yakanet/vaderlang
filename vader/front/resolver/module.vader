@@ -213,14 +213,15 @@ walk_up :: fn(start: string, holds: fn(string) -> bool) -> string | null {
 // ---------------------------------------------------------------- path utils
 
 /// Join two path segments with a `/` separator (no normalization).
-/// `base` "" yields `seg` unchanged. Doesn't strip trailing `/` from
-/// `base` ; callers are expected to pass clean inputs.
+/// `base` "" yields `seg` unchanged, and so does an absolute `seg`, which names
+/// its file wherever `base` is. Doesn't strip trailing `/` from `base` ; callers
+/// are expected to pass clean inputs.
 export join_path :: fn(base: string, seg: string) -> string {
     // Strip a leading `./` from the relative segment so module ids
     // stay normalised: `from/./mod_a` would render as `## from/./mod_a`
     // in the typecheck dump.
     s :: trim_prefix(seg, "./")
-    if base == "" {
+    if base == "" || s.to_path().is_absolute() {
         return s
     }
     if base.ends_with("/") {
@@ -372,6 +373,12 @@ export LIBRARY_ROOT_DIR :: "lib"
 
 import "std/target"
 import "std/testing"
+
+@test
+test_join_path_keeps_an_absolute_segment :: fn() -> void {
+    assert_eq(join_path("/work/app", "src/main.vader"), "/work/app/src/main.vader")
+    assert_eq(join_path("/work/app", "/elsewhere/main.vader"), "/elsewhere/main.vader")
+}
 
 @test
 test_normalized_path_reads_backslashes_as_slashes_on_windows :: fn() -> void {
