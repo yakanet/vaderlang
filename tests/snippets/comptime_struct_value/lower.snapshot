@@ -144,7 +144,7 @@
           std.core.finish_buffer(__buf_1, __off_2)
       } :string)
       if snippet.CARD.either is string {
-          std.console.println<string>(concat_2("either ", snippet.CARD.either))
+          std.console.println<string>(concat_2("either ", string(snippet.CARD.either)))
       }
       if !(snippet.SQUARE is null) {
           std.console.println<string>({
@@ -171,7 +171,7 @@
       std.console.println<string>(snippet.show(snippet.WORD_BOX))
       if !(snippet.SLOT.hour is null) {
           std.console.println<string>({
-              __p_9: Hour = snippet.SLOT.hour
+              __p_9: Hour = Hour(snippet.SLOT.hour)
               __p_10: string = "seven"
               __buf_11: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26) +% std_core$Intrinsic$byte_len(__p_10))
               __off_12: i64 = 0

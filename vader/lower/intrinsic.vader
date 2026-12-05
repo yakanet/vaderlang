@@ -39,12 +39,14 @@ lower_intrinsic :: fn(ctx: FnLowerCtx, intrinsic: IntrinsicCallExpr, type: Type)
                 return via_union
             }
             declared :: struct_field_type(ctx, receiver, name_arg.value)
-            return LoweredFieldAccess {
+            use_type :: read_type_or_declared(type, declared)
+            access :: LoweredFieldAccess {
                 .span = intrinsic.span,
-                .type = read_type_or_declared(type, declared),
+                .type = use_type,
                 .target = target,
                 .field = name_arg.value,
             }
+            return narrowed_read_of(intrinsic.span, access, declared, use_type)
         }
     }
     // Static-arg intrinsics fold at lower time when the typer recorded

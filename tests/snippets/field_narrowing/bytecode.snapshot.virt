@@ -48,7 +48,7 @@ end
 fn 1 snippet$report (ref) -> void
   local __buf_0 ref
   local __off_1 i64
-  local $cast_12 i64
+  local $cast_13 i64
   local.get 0   ; arg 0
   struct.get 4 0   ; snippet$Bag.items
   type_check 0   ; null
@@ -71,10 +71,10 @@ fn 1 snippet$report (ref) -> void
   struct.get 4 0   ; snippet$Bag.items
   call 0   ; snippet$count
   i32.to_i64
-  local.set 3   ; $cast_12
+  local.set 3   ; $cast_13
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
-  local.get 3   ; $cast_12
+  local.get 3   ; $cast_13
   call 12   ; std_core$write_int
   local.set 2   ; __off_1
   local.get 1   ; __buf_0

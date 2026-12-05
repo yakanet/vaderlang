@@ -333,7 +333,7 @@ push_widened :: fn(
         scratch,
         stack,
         deepest,
-        (depth) -> instructions_if(depth in depths && at(depth) == .I32, widen),
+        (depth) -> if depth in depths && at(depth) == .I32 { widen } else { [] },
     )
 }
 

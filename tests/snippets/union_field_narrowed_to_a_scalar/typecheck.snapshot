@@ -1,0 +1,81 @@
+# Typecheck
+
+## tests/snippets/union_field_narrowed_to_a_scalar
+  StructDecl     Boxed                :: Boxed
+  FnDecl         bump                 :: fn(Boxed) -> void
+  FnDecl         is_b                 :: fn(Boxed) -> bool
+  FnDecl         is_b_by_name         :: fn(Boxed) -> bool
+  EnumDecl       Kind                 :: Kind
+  FnDecl         main                 :: fn() -> i32
+  expr 13:32    BinaryExpr     :: bool
+  expr 13:32    BinaryExpr     :: bool
+  expr 13:32    FieldExpr      :: Kind | string
+  expr 13:32    IdentExpr      :: Boxed
+  expr 13:43    IdentExpr      :: Kind
+  expr 13:51    BinaryExpr     :: bool
+  expr 13:51    FieldExpr      :: Kind
+  expr 13:51    IdentExpr      :: Boxed
+  expr 13:62    DotVariantExpr :: Kind
+  expr 15:40    BinaryExpr     :: bool
+  expr 15:40    BinaryExpr     :: bool
+  expr 15:40    FieldExpr      :: Kind | string
+  expr 15:40    IdentExpr      :: Boxed
+  expr 15:51    IdentExpr      :: Kind
+  expr 15:59    BinaryExpr     :: bool
+  expr 15:59    IntrinsicCallExpr :: Kind
+  expr 15:66    IdentExpr      :: Boxed
+  expr 15:69    StringLitExpr  :: string
+  expr 15:81    DotVariantExpr :: Kind
+  expr 18:19    IdentExpr      :: i32
+  expr 18:5     IfExpr         :: void
+  expr 18:8     BinaryExpr     :: bool
+  expr 18:8     FieldExpr      :: i32 | string
+  expr 18:8     IdentExpr      :: Boxed
+  expr 19:9     BinaryExpr     :: i32
+  expr 19:9     FieldExpr      :: i32
+  expr 19:9     IdentExpr      :: Boxed
+  expr 20:19    BinaryExpr     :: i32
+  expr 20:19    FieldExpr      :: i32
+  expr 20:19    IdentExpr      :: Boxed
+  expr 20:9     FieldExpr      :: i32
+  expr 20:9     IdentExpr      :: Boxed
+  expr 22:19    IdentExpr      :: Kind
+  expr 22:27    BinaryExpr     :: bool
+  expr 22:27    FieldExpr      :: Kind
+  expr 22:27    IdentExpr      :: Boxed
+  expr 22:38    DotVariantExpr :: Kind
+  expr 22:5     IfExpr         :: void
+  expr 22:8     BinaryExpr     :: bool
+  expr 22:8     BinaryExpr     :: bool
+  expr 22:8     FieldExpr      :: Kind | string
+  expr 22:8     IdentExpr      :: Boxed
+  expr 23:19    DotVariantExpr :: Kind
+  expr 23:9     FieldExpr      :: Kind
+  expr 23:9     IdentExpr      :: Boxed
+  expr 28:13    StringLitExpr  :: string
+  expr 28:16    CallExpr       :: bool
+  expr 28:16    IdentExpr      :: fn(Boxed) -> bool
+  expr 28:21    StructLitExpr  :: Boxed
+  expr 28:38    DotVariantExpr :: Kind
+  expr 28:5     CallExpr       :: void
+  expr 28:5     IdentExpr      :: fn(T) -> void
+  expr 28:59    CallExpr       :: bool
+  expr 28:59    IdentExpr      :: fn(Boxed) -> bool
+  expr 28:64    StructLitExpr  :: Boxed
+  expr 28:81    StringLitExpr  :: string
+  expr 29:10    StructLitExpr  :: Boxed
+  expr 29:27    DotVariantExpr :: Kind
+  expr 30:10    IdentExpr      :: Boxed
+  expr 30:5     CallExpr       :: void
+  expr 30:5     IdentExpr      :: fn(Boxed) -> void
+  expr 31:13    StringLitExpr  :: string
+  expr 31:16    CallExpr       :: bool
+  expr 31:16    IdentExpr      :: fn(Boxed) -> bool
+  expr 31:21    IdentExpr      :: Boxed
+  expr 31:27    CallExpr       :: bool
+  expr 31:27    IdentExpr      :: fn(Boxed) -> bool
+  expr 31:40    IdentExpr      :: Boxed
+  expr 31:46    FieldExpr      :: i32 | string
+  expr 31:46    IdentExpr      :: Boxed
+  expr 31:5     CallExpr       :: void
+  expr 31:5     IdentExpr      :: fn(T) -> void

@@ -1,0 +1,33 @@
+// A field of a union type stores its box. A use a test narrows to a scalar (an
+// enum, an integer) reads the box and opens it, as a narrowed name does: the
+// lowering casts the read, `@field` included, so every backend sees the scalar.
+// A write to the narrowed field stores into its slot, with no cast.
+
+module "snippet"
+
+import "std/console"
+
+Kind :: enum { A, B }
+Boxed :: struct { inner: Kind | string, count: i32 | string }
+
+is_b :: fn(b: Boxed) -> bool = b.inner is Kind && b.inner == .B
+
+is_b_by_name :: fn(b: Boxed) -> bool = b.inner is Kind && @field(b, "inner") == .B
+
+bump :: fn(b: Boxed) -> void {
+    if b.count is i32 {
+        b.count += 1
+        b.count = b.count * 2
+    }
+    if b.inner is Kind && b.inner == .A {
+        b.inner = .B
+    }
+}
+
+main :: fn() -> i32 {
+    println("${is_b(Boxed { .inner = .B, .count = 0 })} ${is_b(Boxed { .inner = "x", .count = 0 })}")
+    b :: Boxed { .inner = .A, .count = 3 }
+    bump(b)
+    println("${is_b(b)} ${is_b_by_name(b)} ${b.count}")
+    return 0
+}

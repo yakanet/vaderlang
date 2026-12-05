@@ -15,7 +15,7 @@
               __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(36))
               __off_1: i64 = 0
               __off_1 = std.core.write_string_at(__buf_0, __off_1, "not null: count=")
-              __off_1 = std.core.write_int(__buf_0, __off_1, snippet.count(b.items))
+              __off_1 = std.core.write_int(__buf_0, __off_1, snippet.count(i32[](b.items)))
               std.core.finish_buffer(__buf_0, __off_1)
           } :string)
       } else {
@@ -26,38 +26,38 @@
       if b.items is null {
           return -1
       }
-      return snippet.count(b.items)
+      return snippet.count(i32[](b.items))
   }
   snippet.convert :: fn(d: Decl) -> i32 {  // snippet$convert
       if d.body is null {
           return -1
       }
-      body: Block = d.body
+      body: Block = Block(d.body)
       return body.span
   }
   snippet.span_if_block :: fn(d: Decl) -> i32 {  // snippet$span_if_block
       if d.body is Block {
-          return d.body.span
+          return Block(d.body).span
       }
       return -1
   }
   snippet.span_if_present :: fn(d: Decl) -> i32 {  // snippet$span_if_present
       if !(d.body is null) {
-          return d.body.span
+          return Block(d.body).span
       }
       return -1
   }
   snippet.count_match :: fn(o: Outer) -> i32 {  // snippet$count_match
       {
           __scrut_0: i32 | null = o.inner.flag
-          if __scrut_0 is null { 0 } else { o.inner.flag + 1 } :i32
+          if __scrut_0 is null { 0 } else { i32(o.inner.flag) + 1 } :i32
       } :i32
   }
   snippet.unwrap :: fn(o: Outer) -> i32 {  // snippet$unwrap
       if o.inner.flag is null {
           return -1
       }
-      return o.inner.flag
+      return i32(o.inner.flag)
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       full: Bag = Bag { .items = [1, 2, 3] :i32[] }
@@ -85,7 +85,7 @@
                       __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(33))
                       __off_4: i64 = 0
                       __off_4 = std.core.write_string_at(__buf_3, __off_4, "match: count=")
-                      __off_4 = std.core.write_int(__buf_3, __off_4, snippet.count(full.items))
+                      __off_4 = std.core.write_int(__buf_3, __off_4, snippet.count(i32[](full.items)))
                       std.core.finish_buffer(__buf_3, __off_4)
                   } :string)
               }
@@ -103,7 +103,7 @@
                       __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(33))
                       __off_7: i64 = 0
                       __off_7 = std.core.write_string_at(__buf_6, __off_7, "match: count=")
-                      __off_7 = std.core.write_int(__buf_6, __off_7, snippet.count(empty.items))
+                      __off_7 = std.core.write_int(__buf_6, __off_7, snippet.count(i32[](empty.items)))
                       std.core.finish_buffer(__buf_6, __off_7)
                   } :string)
               }

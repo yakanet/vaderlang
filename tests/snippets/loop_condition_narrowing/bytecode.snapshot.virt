@@ -70,7 +70,7 @@ end
 fn 2 snippet$sum_after_head (ref) -> i32
   local node ref
   local total i32
-  local $field_7 i32
+  local $field_8 i32
   local.get 0   ; arg 0
   local.set 1   ; node
   i32.const 0
@@ -85,9 +85,9 @@ fn 2 snippet$sum_after_head (ref) -> i32
       struct.get 4 1   ; snippet$Node.next
       struct.get 4 0   ; snippet$Node.value
       ref.cast 2   ; i32
-      local.set 3   ; $field_7
+      local.set 3   ; $field_8
       local.get 2   ; total
-      local.get 3   ; $field_7
+      local.get 3   ; $field_8
       i32.checked_add
       local.set 2   ; total
       local.get 1   ; node

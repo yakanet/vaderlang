@@ -21,8 +21,8 @@
       node: Node = head
       total: i32 = 0
       for !(node.next is null) {
-          total = total + node.next.value
-          node = node.next
+          total = total + Node(node.next).value
+          node = Node(node.next)
       }
       return total
   }

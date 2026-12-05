@@ -65,12 +65,12 @@
           std.console.println<string>({
               __buf_14: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
               __off_15: i64 = 0
-              __off_15 = std.core.write_int(__buf_14, __off_15, snippet.EITHER.value + 1)
+              __off_15 = std.core.write_int(__buf_14, __off_15, i32(snippet.EITHER.value) + 1)
               std.core.finish_buffer(__buf_14, __off_15)
           } :string)
       }
       if snippet.EITHER.value is string {
-          std.console.println<string>(snippet.EITHER.value)
+          std.console.println<string>(string(snippet.EITHER.value))
       }
       return 0
   }

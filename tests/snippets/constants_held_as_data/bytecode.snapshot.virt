@@ -53,7 +53,7 @@ fn 0 snippet$describe (ref) -> string
   local $cast_9 i64
   local __p_2 i32
   local __p_3 string
-  local $cast_25 i64
+  local $cast_26 i64
   local.get 0   ; arg 0
   struct.get 2 1   ; snippet$Item.parent
   type_check 0   ; null
@@ -78,10 +78,10 @@ fn 0 snippet$describe (ref) -> string
     local.set 3   ; $cast_9
     local.get 4   ; __p_2
     i32.to_i64
-    local.set 6   ; $cast_25
+    local.set 6   ; $cast_26
     local.get 1   ; __buf_0
     local.get 3   ; $cast_9
-    local.get 6   ; $cast_25
+    local.get 6   ; $cast_26
     call 5   ; std_core$write_int
     local.set 3   ; $cast_9
     local.get 1   ; __buf_0

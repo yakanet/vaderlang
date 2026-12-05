@@ -91,41 +91,7 @@ lower_expr :: fn(ctx: FnLowerCtx, expr: Expr) -> LoweredExpr {
             // it degrades to a bogus field access on the import binding.
             ns_fn_value :: try_lower_namespace_fn_value(ctx, expr, type)
             if ns_fn_value != null { return ns_fn_value }
-            // Tuple `t.0` -> `_0` : tuple types are backed by an anonymous
-            // struct whose slots are named `_0`, `_1`, ...: rewrite the
-            // numeric field so the dump shows `._0`.
-            field_name :: if expr.is_numeric { "_${expr.field}" } else { expr.field }
-            lowered_target :: lower_expr(ctx, expr.target)
-            receiver :: ctx.types.expr_type(expr.target)
-            via_union :: lower_union_field(
-                ctx,
-                expr.span,
-                type,
-                receiver,
-                lowered_target,
-                field_name,
-            )
-            if via_union != null {
-                return via_union
-            }
-            // Comptime fold : `<LoweredStructLit>.field` resolves to
-            // the field's value when the struct lit was synthesised
-            // at lower time (typically via @comptime for substitution
-            // of `f` to a `Field { name, type }` literal). A baked
-            // constant is read through its symbol, never as a literal.
-            if lowered_target is LoweredStructLit {
-                for f in lowered_target.fields {
-                    if f.name == field_name { return f.value }
-                }
-            }
-            folded_field :: constant_field(ctx, lowered_target, field_name, type, expr.span)
-            if folded_field != null {
-                return folded_field
-            }
-            return LoweredFieldAccess {
-                .span = expr.span, .type = type,
-                .target = lowered_target, .field = field_name,
-            }
+            return narrowed_field_read(ctx, expr, lower_field_access(ctx, expr, type), type)
         }
         is IndexExpr -> { return lower_index(ctx, expr, type) }
         is UnaryExpr -> {
@@ -615,6 +581,81 @@ union_field_read_type :: fn(
         }
     }
     return type
+}
+
+// The field `expr` names, read or written in place: a union's common field, a
+// field folded from a literal or a constant, or the struct's own slot at the type
+// the typecheck gave the use. An assignment writes this place as it is.
+lower_field_access :: fn(ctx: FnLowerCtx, expr: FieldExpr, type: Type) -> LoweredExpr {
+    // Tuple `t.0` -> `_0` : tuple types are backed by an anonymous
+    // struct whose slots are named `_0`, `_1`, ...: rewrite the
+    // numeric field so the dump shows `._0`.
+    field_name :: if expr.is_numeric { "_${expr.field}" } else { expr.field }
+    lowered_target :: lower_expr(ctx, expr.target)
+    receiver :: ctx.types.expr_type(expr.target)
+    via_union :: lower_union_field(
+        ctx,
+        expr.span,
+        type,
+        receiver,
+        lowered_target,
+        field_name,
+    )
+    if via_union != null {
+        return via_union
+    }
+    // Comptime fold : `<LoweredStructLit>.field` resolves to
+    // the field's value when the struct lit was synthesised
+    // at lower time (typically via @comptime for substitution
+    // of `f` to a `Field { name, type }` literal). A baked
+    // constant is read through its symbol, never as a literal.
+    if lowered_target is LoweredStructLit {
+        for f in lowered_target.fields {
+            if f.name == field_name { return f.value }
+        }
+    }
+    folded_field :: constant_field(ctx, lowered_target, field_name, type, expr.span)
+    if folded_field != null {
+        return folded_field
+    }
+    return LoweredFieldAccess {
+        .span = expr.span, .type = type,
+        .target = lowered_target, .field = field_name,
+    }
+}
+
+// `access`, the read of the field `expr` names, as the use of type `use_type` sees
+// it. A field stores its declared box (a union, a trait value, an erased `T`); a
+// use the typecheck narrowed reads the box, then casts, as a narrowed name does in
+// `lower_ident`.
+narrowed_field_read :: fn(
+    ctx: FnLowerCtx,
+    expr: FieldExpr,
+    access: LoweredExpr,
+    use_type: Type,
+) -> LoweredExpr {
+    if access !is LoweredFieldAccess {
+        return access
+    }
+    declared :: struct_field_type(ctx, ctx.types.expr_type(expr.target), access.field)
+    return narrowed_read_of(expr.span, access, declared, use_type)
+}
+
+// `access`, a read of a field declared `declared`, as the use of type `use_type`
+// sees it: read at the stored box and cast, when the use narrows it. Every read of
+// a field goes through here, `@field` included.
+narrowed_read_of :: fn(
+    span: Span,
+    access: LoweredFieldAccess,
+    declared: Type,
+    use_type: Type,
+) -> LoweredExpr {
+    stored :: stored_read_type(declared, use_type) else return access
+    return LoweredCast {
+        .span = span,
+        .type = use_type,
+        .value = LoweredFieldAccess { ...access, .type = stored },
+    }
 }
 
 // The typecheck's type for a field read, or the field's declared type where the

@@ -6,10 +6,8 @@
 // depend on each other. Each `BcStruct` of the bytecode is a struct type, and so
 // is the box of each scalar class, which holds a scalar where an `any`, a union
 // or a nullable slot is: one box per class, so that `is u8` tells a `u8` from an
-// `i32`. The boxes of the classes held alike share a supertype, which opens any of
-// them whatever its class. All of them are in one recursion group, which keeps
-// two of one shape distinct for `ref.test`. `void` held in such a slot is the box
-// of no field.
+// `i32`. All of them are in one recursion group, which keeps two of one shape
+// distinct for `ref.test`. `void` held in such a slot is the box of no field.
 
 module "vader/emit/wasm"
 
@@ -29,9 +27,6 @@ export GcTypes :: struct {
     /// The supertype a struct shares with its layout siblings, by its index in
     /// the bytecode types; a struct with no sibling has none.
     of_layout: Map<i32, i32> = Map<i32, i32> {}
-    /// The supertype of the boxes whose scalar is held as each of `i32`, `i64` and
-    /// `f64`.
-    of_payload: Map<WasmValType, i32> = Map<WasmValType, i32> {}
     /// The box of each scalar class.
     of_box: Map<Bc.ValType, i32> = Map<Bc.ValType, i32> {}
     /// The box of each enum, by the index of its `BcNominal` row: a subtype of the
@@ -75,9 +70,6 @@ BOXED_CLASSES: Bc.ValType[]: [
     .String,
 ]
 
-// The supertypes of the boxes (`GcTypes.of_payload`).
-PAYLOAD_TYPES: WasmValType[]: [.I32, .I64, .F64]
-
 /// The struct and array types of `m`: its structs in the order of its types,
 /// then the boxes, the box of `void`, and the types every array is made of.
 ///
@@ -114,18 +106,10 @@ export gc_types_of :: fn(m: Bc.BytecodeModule) -> GcTypes {
             )
         }
     }
-    for held in PAYLOAD_TYPES {
-        out.of_payload[held] = out.add_type(WasmStructType {
-            .fields = [WasmField { .type = held }],
-            .open = true,
-        })
-    }
     ridden :: m.types.filter_is<Bc.BcNominal>().map((t) -> t.val).collect()
     for class in BOXED_CLASSES {
-        held :: scalar_field_type(class)
         out.of_box[class] = out.add_type(WasmStructType {
-            .fields = [WasmField { .type = held }],
-            .supertype = out.of_payload[held],
+            .fields = [WasmField { .type = scalar_field_type(class) }],
             .open = class in ridden,
         })
     }

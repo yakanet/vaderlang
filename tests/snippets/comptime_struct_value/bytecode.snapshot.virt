@@ -102,8 +102,8 @@ fn 1 snippet$main () -> i32
   local $call_3 i64
   local __buf_1 ref
   local $cast_24 u64
-  local $call_65 i64
-  local $eq_84 bool
+  local $call_66 i64
+  local $eq_85 bool
   local __p_9 u8
   local sum i32
   string.const 0   ; "card"
@@ -223,53 +223,53 @@ fn 1 snippet$main () -> i32
   ref.cast 3   ; string
   local.tee 0   ; __p_0
   string.byte_len
-  local.set 4   ; $call_65
+  local.set 4   ; $call_66
   i64.const 34
-  local.get 4   ; $call_65
+  local.get 4   ; $call_66
   i64.add
   buffer.new
   local.set 2   ; __buf_1
   i64.const 0
-  local.set 4   ; $call_65
+  local.set 4   ; $call_66
   local.get 2   ; __buf_1
-  local.get 4   ; $call_65
+  local.get 4   ; $call_66
   string.const 5   ; "labels "
   call 7   ; std_core$write_string_at
-  local.set 4   ; $call_65
+  local.set 4   ; $call_66
   local.get 2   ; __buf_1
-  local.get 4   ; $call_65
+  local.get 4   ; $call_66
   local.get 1   ; $call_3
   call 8   ; std_core$write_int
-  local.set 4   ; $call_65
+  local.set 4   ; $call_66
   local.get 2   ; __buf_1
-  local.get 4   ; $call_65
+  local.get 4   ; $call_66
   string.const 2   ; " "
   call 7   ; std_core$write_string_at
-  local.set 4   ; $call_65
+  local.set 4   ; $call_66
   local.get 2   ; __buf_1
-  local.get 4   ; $call_65
+  local.get 4   ; $call_66
   local.get 0   ; __p_0
   call 7   ; std_core$write_string_at
-  local.set 4   ; $call_65
+  local.set 4   ; $call_66
   local.get 2   ; __buf_1
-  local.get 4   ; $call_65
+  local.get 4   ; $call_66
   string.const 2   ; " "
   call 7   ; std_core$write_string_at
-  local.set 4   ; $call_65
+  local.set 4   ; $call_66
   data.const 2 28   ; pool[2] snippet$Label[]
   i32.const 0
   array.get 28   ; snippet$Label[]
   struct.get 7 1   ; snippet$Label.hue
   i32.const 1
   i32.eq
-  local.set 5   ; $eq_84
+  local.set 5   ; $eq_85
   local.get 2   ; __buf_1
-  local.get 4   ; $call_65
-  local.get 5   ; $eq_84
+  local.get 4   ; $call_66
+  local.get 5   ; $eq_85
   call 10   ; std_core$write_bool
-  local.set 4   ; $call_65
+  local.set 4   ; $call_66
   local.get 2   ; __buf_1
-  local.get 4   ; $call_65
+  local.get 4   ; $call_66
   call 6   ; std_core$finish_buffer
   call 57   ; std_console$println__string
   data.const 3 29   ; pool[3] snippet$Box__string[]
@@ -356,10 +356,10 @@ fn 1 snippet$main () -> i32
   local.set 1   ; $call_3
   local.get 7   ; sum
   i32.to_i64
-  local.set 4   ; $call_65
+  local.set 4   ; $call_66
   local.get 2   ; __buf_1
   local.get 1   ; $call_3
-  local.get 4   ; $call_65
+  local.get 4   ; $call_66
   call 8   ; std_core$write_int
   local.set 1   ; $call_3
   local.get 2   ; __buf_1

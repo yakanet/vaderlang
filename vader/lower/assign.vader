@@ -246,6 +246,11 @@ lower_assign_target :: fn(ctx: FnLowerCtx, target: Expr) -> LoweredExpr {
             }
         }
     }
+    // A field is written in its slot, never through the cast a narrowed read of
+    // it takes.
+    if target is FieldExpr {
+        return lower_field_access(ctx, target, ctx.types.expr_type(target))
+    }
     return lower_expr(ctx, target)
 }
 
