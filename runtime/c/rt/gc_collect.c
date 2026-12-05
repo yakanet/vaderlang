@@ -409,6 +409,9 @@ static void vader_gc_scan_raw(vader_worker_t* w, void** slot) {
 static size_t vader_gc_scan_object(vader_worker_t* w, char* scan) {
     vader_obj_header_t* hdr = (vader_obj_header_t*) scan;
     uint32_t type_index = hdr->type_index;
+    /* The atom sweep that ends the major counts on this: the mark scans every
+     * live object once, young survivors and stack objects included. */
+    if (w->cycle == VADER_CYCLE_MAJOR) vader_atom_mark_object(scan, type_index);
     if (type_index == VADER_TYPE_INDEX_ARRAY_BUF) {
         vader_array_buf_t* buf = (vader_array_buf_t*) scan;
         size_t elem_size = vader_array_element_size(buf->element_kind);

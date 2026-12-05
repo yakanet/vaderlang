@@ -13,7 +13,7 @@ const char* vader_string_to_cstr(vader_string_t s) {
 /* Zero-copy `const u8[]` view over `s`'s interned bytes, see the header
  * decl. Allocates only the array header ; `buf` stays NULL and reads route
  * through `vader_atom_data(s)` (`vader_array_read_u8` / `_slice`). `capacity`
- * holds the id of the owner atom, which `vader_atom_mark_heap` recovers. The
+ * holds the id of the owner atom, which `vader_atom_mark_object` recovers. The
  * view is flagged VADER_ARRAY_FLAG_BORROWED. A byte read as a box takes the
  * tag the type `arr_type` gives its elements, which `elem_tag` repeats.
  *

@@ -4,12 +4,13 @@
 
 #include "internal.h"
 
-/* The atom GC runs inside the major collection. `vader_atom_mark_roots` walks FIVE
- * channels, and an atom only one of them reaches is freed while still live if
- * that channel goes :
+/* The atom GC runs inside the major collection. The mark of the major marks the
+ * atoms of every object it scans (`vader_gc_scan_object`): every live heap
+ * object, and the frames' `stack_objs[]`. Then `vader_atom_mark_roots` walks
+ * FOUR more channels, and an atom only one of them reaches is freed while still
+ * live if that channel goes :
  *   - frame `ptrs[]` boxes (conservative : the lower 4 bytes of every box
  *     payload are treated as a candidate atom id)
- *   - frame `stack_objs[]`, off-arena so the heap walk cannot reach them
  *   - frame `atoms[]`: the only PRECISE atom root ; a `vader_string_t` is an
  *     id, not a pointer, so nothing else can see a bare string local
  *   - defer stack
@@ -58,10 +59,6 @@ static void vader_atom_mark_stack_range(char* lo, char* base, void* unused) {
     }
 }
 
-/* Forward decl: the stack-object root walk below needs it, and its definition
- * sits after this function so the heap walk reads top-down. */
-static void vader_atom_mark_object(char* scan, uint32_t type_index, void* ctx);
-
 /* The precise atom roots of one thread: its shadow stack from `top`, then its
  * pending defers. */
 static void vader_atom_mark_thread(vader_gc_frame_t* top, vader_box_t* defers, size_t ndefers) {
@@ -69,21 +66,6 @@ static void vader_atom_mark_thread(vader_gc_frame_t* top, vader_box_t* defers, s
         if (fr->ptrs != NULL) {
             for (uint32_t i = 0; i < fr->nrefs; i++) {
                 vader_atom_mark_box(fr->ptrs[i]);
-            }
-        }
-        /* Stack objects are OFF-ARENA, so `vader_atom_mark_heap` (young
-         * from-space plus the live old slots) never reaches them. Redundant
-         * with `vader_atom_mark_cstack_conservative`, since their fields do sit
-         * on the C stack.
-         *
-         * Guard each list on its own, NOT the frame: a frame carrying stack
-         * objects and no box roots must not be skipped whole. */
-        if (fr->stack_objs != NULL) {
-            for (uint32_t i = 0; i < fr->nstack; i++) {
-                char* o = (char*) fr->stack_objs[i];
-                if (o != NULL) {
-                    vader_atom_mark_object(o, ((vader_obj_header_t*) o)->type_index, NULL);
-                }
             }
         }
         /* String locals. A `vader_string_t` is an atom ID, not a pointer, so it
@@ -116,11 +98,9 @@ static void vader_atom_mark_roots(void) {
     vader_gc_each_stack(vader_atom_mark_stack_range, NULL);
 }
 
-/* Mark every atom referenced by one heap object's slots (string fields, borrowed
- * byte-view owner, conservative box payloads). Shared by the young contiguous
- * walk and the old region walk. */
-static void vader_atom_mark_object(char* scan, uint32_t type_index, void* ctx) {
-    (void) ctx;
+/* Mark every atom referenced by one object's slots (string fields, borrowed
+ * byte-view owner, conservative box payloads). */
+static void vader_atom_mark_object(char* scan, uint32_t type_index) {
     if (type_index == VADER_TYPE_INDEX_ARRAY_BUF) {
         vader_array_buf_t* buf = (vader_array_buf_t*) scan;
         if (buf->element_kind == VADER_ARRAY_KIND_BOXED) {
@@ -153,11 +133,6 @@ static void vader_atom_mark_object(char* scan, uint32_t type_index, void* ctx) {
             vader_atom_mark_box((vader_box_t*) (scan + info->ptr_offsets[i]));
         }
     }
-}
-
-static void vader_atom_mark_heap(void) {
-    vader_young_foreach(vader_atom_mark_object, NULL);
-    vader_old_foreach_live(vader_atom_mark_object, NULL);
 }
 
 static void vader_atom_free_list_push(vader_u32_t id) {
@@ -215,6 +190,5 @@ static void vader_atom_sweep(void) {
 void vader_atom_gc_collect(void) {
     if (!g_atoms_initialized) return;
     vader_atom_mark_roots();
-    vader_atom_mark_heap();
     vader_atom_sweep();
 }

@@ -242,9 +242,10 @@ void vader_atom_init_with_comptime(const vader_atom_entry_t* comptime_table, vad
 void vader_atom_shutdown(void);
 
 /* GC hook: invoked by the major collection cycle. Marks atoms reachable from
- * the five channels `vader_atom_mark_roots` walks (frame boxes, frame stack
- * objects, the frame's PRECISE `atoms[]` list, the defer stack and a
- * conservative C-stack pass) and from the live heap objects, then sweeps
+ * the four channels `vader_atom_mark_roots` walks (frame boxes, the frame's
+ * PRECISE `atoms[]` list, the defer stack and a conservative C-stack pass), adds
+ * them to the atoms the mark of the major found in the objects it scanned
+ * (`vader_atom_mark_object`), then sweeps
  * unmarked non-PERM atoms : frees their owner buffer and tombstones the slot
  * for reuse by the next `vader_atom_intern`. */
 void vader_atom_gc_collect(void);
@@ -502,7 +503,7 @@ static inline size_t vader_array_element_size(uint8_t kind) {
  * view is never grown in place (modifying it is T3072, and the runtime traps on
  * one that gets through), so `capacity` is otherwise dead. The open-coded c-emit
  * reads (`vader_array_read_u8`) / `_slice` honour the flag ;
- * `vader_atom_mark_heap` keeps the owner atom alive through it. */
+ * `vader_atom_mark_object` keeps the owner atom alive through it. */
 #define VADER_ARRAY_FLAG_BORROWED  ((uint16_t) 0x0001u)
 
 /* Shared-buffer mark: stored in `_reserved` of a `vader_array_buf_t`, set by
@@ -1868,7 +1869,7 @@ static inline int32_t vader_string_compare(vader_string_t a, vader_string_t b) {
  * `vader_atom_data(s)`. `arr_type` is the module's `u8[]` ArrayType index
  * (stamped onto the header) ; `elem_tag` is the `u8` element BcType index,
  * packed into `capacity` so reads box bytes with the right virtual-dispatch
- * tag. The owner atom is kept alive by `vader_atom_mark_heap`. */
+ * tag. The owner atom is kept alive by `vader_atom_mark_object`. */
 vader_array_t* vader_string_bytes_view(vader_string_t s, uint32_t arr_type, uint32_t elem_tag);
 /* Inverse of `bytes()` : materialise a `const u8[]` back into a string. A
  * borrowed view (a `bytes()` slice) is O(1): `vader_atom_slice` over the

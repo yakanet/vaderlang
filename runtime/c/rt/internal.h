@@ -288,6 +288,11 @@ static void vader_atom_index_put(vader_atom_index_t* index, vader_atom_t a, uint
 static void vader_atom_index_free(vader_atom_index_t* index);
 static size_t vader_atom_held_bytes(vader_atom_t parent, size_t len);
 
+/* ---- atoms_gc.c ---------------------------------------------------------- */
+
+/* Mark the atoms one object names: the mark of a major calls it on each object. */
+static void vader_atom_mark_object(char* scan, uint32_t type_index);
+
 /* ---- arrays.c ------------------------------------------------------------ */
 
 static vader_array_t* vader_array_resolve(vader_array_t* a);

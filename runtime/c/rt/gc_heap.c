@@ -437,8 +437,8 @@ static void* vader_old_alloc(vader_worker_t* w, size_t bytes) {
 }
 
 /* Walk every LIVE old object (mark == g_mark_value) and invoke `fn`. Used by the
- * atom-GC heap walk, the histogram, and the profiler: every consumer that needs
- * to enumerate the old live set, which spans several regions. */
+ * histogram and the profiler: every consumer that needs to enumerate the old
+ * live set, which spans several regions. */
 static void vader_old_foreach_live(void (*fn)(char* obj, uint32_t type_index, void* ctx), void* ctx) {
     for (size_t i = g_old_region_count; i-- > 0;) {
         const vader_old_region_t* r = &g_old_region_table[i];

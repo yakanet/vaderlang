@@ -434,7 +434,9 @@ the rest in place. It runs after a minor once the old generation and the atoms'
 bytes together hold one and a half times what the last major left of both, and at
 least 64 MB; when a minor cannot make
 room for an allocation; and when `std/runtime.collect()` asks. It starts with a
-minor and ends by collecting the atoms.
+minor. Its mark visits every live object once and marks the atoms each one names
+on the way, then it sweeps the atoms
+([ADR 0200](adr/0200-the-mark-of-a-major-marks-the-atoms-of-the-objects-it-scans.md)).
 
 **Roots.** A function whose locals must survive a collection pushes a frame on a
 shadow stack when it starts: the addresses of its boxes, raw pointers, structs on
