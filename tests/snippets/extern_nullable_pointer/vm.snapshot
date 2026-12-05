@@ -1,0 +1,9 @@
+# stdout
+nulls lent: 2
+handles lent: 0
+swapped: anchor null
+swapped handles: null anchor
+slot: anchor 1
+slot: null 2
+# exit
+0

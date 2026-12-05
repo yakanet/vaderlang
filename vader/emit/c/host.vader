@@ -342,10 +342,34 @@ push_member_copies :: fn(
         // `_Static_assert`. What it still allows is a member declared as a word
         // where a pointer was meant, which, for a member reserved and never
         // read, is the intent.
+        // A `CPointer | null` is a box in Vader and a pointer in C, NULL for null.
+        pointer_tag :: nullable_variant(types, f.type_index, .Pointer)
+        if pointer_tag != null {
+            if into_c {
+                unboxed :: CParenthesized { .inner = pointer_of_box(v_member) }
+                pointer :: CCastToTypeOf { .model = c_member, .value = unboxed }
+                out.push(CAssign { .target = c_member, .value = pointer })
+            } else {
+                boxed :: box_expr(c_member, .Pointer, pointer_tag)
+                out.push(CAssign { .target = v_member, .value = null_or(c_member, boxed) })
+            }
+            continue
+        }
         target :: if into_c { c_member } else { v_member }
         source :: if into_c { v_member } else { c_member }
         converted :: CCastToTypeOf { .model = target, .value = source }
         out.push(CAssign { .target = target, .value = converted })
+    }
+}
+
+// The C pointer a `CPointer | null` box holds: NULL for null.
+pointer_of_box :: fn(box: CExpression) -> CExpression {
+    tag :: CMember { .base = box, .member = "tag" }
+    payload :: CMember { .base = CMember { .base = box, .member = "payload" }, .member = "i" }
+    return CConditional {
+        .condition = binary(.Equal, tag, verbatim("VADER_BOX_TAG_NULL")),
+        .then_value = NULL_POINTER,
+        .else_value = cast("void*", cast("intptr_t", payload)),
     }
 }
 
@@ -472,7 +496,7 @@ push_leaf_asserts :: fn(
             continue
         }
         c_width :: call("sizeof", [null_member(c_name, cf)])
-        vader_width :: call("sizeof", [null_member(vader_ty, "f_${f.name}")])
+        vader_width :: call("sizeof", [types.leaf_c_width(f, vader_ty)])
         out.push(static_assert(binary(.Equal, c_width, vader_width), "${c_name}.${cf}"))
         // The OFFSET, which is the interpreter's whole exposure. It builds its
         // block from the declared fields at natural alignment from zero and
@@ -488,6 +512,15 @@ push_leaf_asserts :: fn(
             out.push(sign)
         }
     }
+}
+
+// What a leaf `f` of the mirror `vader_ty` crosses as, for `sizeof`: the Vader
+// field, or a pointer for a `CPointer | null`, a box in Vader that crosses as one.
+leaf_c_width :: fn(types: BcType[], f: BcField, vader_ty: string) -> CExpression {
+    if is_nullable_pointer_field(f, types) {
+        return verbatim("void*")
+    }
+    return null_member(vader_ty, "f_${f.name}")
 }
 
 /// `_Static_assert` lines pinning each mirrored field's width to the C field it
@@ -821,6 +854,19 @@ is_abi_array :: fn(types: BcType[], type_index: i32) -> bool {
     return types[type_index] is BcArray
 }
 
+// The tag of the pointer an element of the array at `type_index` holds, when the
+// array is a `CPointer | null` one; null otherwise.
+lent_pointer_tag :: fn(types: BcType[], type_index: i32) -> i32 | null {
+    if type_index < 0 || i64(type_index) >= types.len() {
+        return null
+    }
+    array :: types[type_index]
+    if array !is BcArray {
+        return null
+    }
+    return nullable_variant(types, array.element, .Pointer)
+}
+
 // ---- per-import shim ------------------------------------------------------
 
 /// C name of the shim that serves `imp`: `vader_host_` plus its mangled name,
@@ -1066,7 +1112,10 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
     relay_roots: CExpression[]: []
     if imp.blocking {
         for j in 0..<sig.params.len() {
+            // An array of `CPointer | null` lends a copy off the heap: nothing
+            // to pin.
             lent_array :: is_abi_array(types, sig.param_types[j])
+                && lent_pointer_tag(types, sig.param_types[j]) == null
             if lent_array || mirrored_c_struct(types, sig.param_types[j]) != "" {
                 relay_roots.push(address_of(argument(j)))
             }
@@ -1084,7 +1133,22 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
     write_back_roots: CExpression[]: []
     for j in 0..<sig.params.len() {
         a :: argument(j)
-        if is_abi_array(types, sig.param_types[j]) {
+        pointer_tag :: lent_pointer_tag(types, sig.param_types[j])
+        if pointer_tag != null {
+            // An array of `CPointer | null` holds boxes C cannot read: it lends a
+            // copy as C pointers, which a `@c_out` writes back from. The copy is
+            // off the heap, and the array is rooted for the write-back.
+            lent :: verbatim("p${j}")
+            array :: cast("vader_array_t*", a)
+            before.push(declaration("void**", "p${j}", call("vader_array_lend_pointers", [array])))
+            call_args.push(as_buffer_type(extern_parameter_type(imp, types, j), lent))
+            if param_is_c_out(sig, j) {
+                write_back_roots.push(address_of(a))
+                taken :: perform("vader_array_take_pointers", [array, lent, number(pointer_tag)])
+                write_backs.push(taken)
+            }
+            frees.push(perform("free", [lent]))
+        } else if is_abi_array(types, sig.param_types[j]) {
             // Lent for the duration of the call. A callback makes that call a
             // safepoint, so `vader_array_bytes` tenures the buffer out of the
             // moving generation first: it owns that and the three lend cases
@@ -1142,15 +1206,7 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
             call_args.push(spilled_address(imp, j))
         } else if is_abi_nullable_pointer(types, sig.param_types[j]) {
             // The union rides as a box inside Vader; C wants a bare `void*`.
-            tag :: CMember { .base = a, .member = "tag" }
-            is_null :: binary(.Equal, tag, verbatim("VADER_BOX_TAG_NULL"))
-            payload :: CMember { .base = CMember { .base = a, .member = "payload" }, .member = "i" }
-            pointer :: CConditional {
-                .condition = is_null,
-                .then_value = NULL_POINTER,
-                .else_value = cast("void*", cast("intptr_t", payload)),
-            }
-            before.push(declaration("void*", "p${j}", pointer))
+            before.push(declaration("void*", "p${j}", pointer_of_box(a)))
             call_args.push(verbatim("p${j}"))
         } else if sig.params[j] == .String {
             before.push(declaration("const char*", "c${j}", call("vader_string_to_cstr", [a])))

@@ -1,0 +1,84 @@
+// A pointer that may be null crosses the FFI where the pointer does: as an
+// element of a lent array and as a field of a mirror. Null goes to C as NULL,
+// and a NULL C writes comes back as null. A distinct type over `CPointer`
+// crosses as `CPointer` does.
+//
+// `fill_pointers` swaps the two cells it is lent, so each conversion runs both
+// ways in one call; `flip_slot` turns a NULL `handle` into the anchor and the
+// anchor into NULL.
+
+module "snippet"
+
+import "std/console"
+
+Handle :: CPointer
+
+@c_struct
+Slot :: struct {
+    handle: Handle | null
+    tag:    i32
+}
+
+@c_header("helper.h")
+@extern
+anchor :: fn() -> CPointer
+
+@c_header("helper.h")
+@extern
+count_null :: fn(cells: (CPointer | null)[], n: i64) -> i32
+
+@c_header("helper.h")
+@extern(symbol = "count_null")
+count_null_handles :: fn(cells: Handle[], n: i64) -> i32
+
+@c_header("helper.h")
+@extern
+fill_pointers :: fn(@c_out cells: (CPointer | null)[]) -> void
+
+@c_header("helper.h")
+@extern(symbol = "fill_pointers")
+fill_handles :: fn(@c_out cells: (Handle | null)[]) -> void
+
+@c_header("helper.h")
+@extern
+flip_slot :: fn(@c_out s: Slot) -> void
+
+// What `p` holds, as the output reads it.
+describe :: fn(p: CPointer | null, a: CPointer) -> string {
+    if p == null {
+        return "null"
+    }
+    if i64(p) == i64(a) {
+        return "anchor"
+    }
+    return "other"
+}
+
+// What `h` holds, as `describe` says it of a pointer.
+describe_handle :: fn(h: Handle | null, a: CPointer) -> string {
+    if h == null {
+        return "null"
+    }
+    return describe(CPointer(h), a)
+}
+
+main :: fn() -> i32 {
+    a :: anchor()
+    println("nulls lent: ${count_null([null, a, null], 3)}")
+    println("handles lent: ${count_null_handles([Handle(a), Handle(a)], 2)}")
+
+    cells: (CPointer | null)[]: [null, a]
+    fill_pointers(cells)
+    println("swapped: ${describe(cells[0], a)} ${describe(cells[1], a)}")
+
+    handles: (Handle | null)[]: [Handle(a), null]
+    fill_handles(handles)
+    println("swapped handles: ${describe_handle(handles[0], a)} ${describe_handle(handles[1], a)}")
+
+    slot :: Slot { .handle = null, .tag = 0 }
+    flip_slot(slot)
+    println("slot: ${describe_handle(slot.handle, a)} ${slot.tag}")
+    flip_slot(slot)
+    println("slot: ${describe_handle(slot.handle, a)} ${slot.tag}")
+    return 0
+}

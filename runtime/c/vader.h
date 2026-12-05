@@ -630,6 +630,16 @@ typedef struct {
  * boundary, so reaching here means a compiler bug. */
 vader_slice_t vader_array_bytes(vader_array_t* a);
 
+/* The lend of an array of `CPointer | null`, whose boxed slots C cannot read: a
+ * copy of its elements as C pointers, NULL for null, which the shim frees after
+ * the call. NULL for an empty array, as `vader_array_bytes` lends one. */
+void** vader_array_lend_pointers(vader_array_t* a);
+
+/* What a callee wrote into `lent`, the copy `vader_array_lend_pointers` made of
+ * `a`, back into `a`: NULL as null, any other address boxed with
+ * `pointer_tag`. */
+void vader_array_take_pointers(vader_array_t* a, void* const* lent, uint32_t pointer_tag);
+
 /* Set the first time a Vader function's address is handed to C. Read by
  * `vader_array_bytes` to decide whether a lend must be secured against a
  * collection, and by `vader_array_slice` to decide whether a shared buffer must

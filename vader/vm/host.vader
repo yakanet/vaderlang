@@ -536,8 +536,17 @@ dispatch_extern :: fn(
                 // they are, and nothing travels back.
                 data.push_all(raw.first_bytes(raw.length))
             } else {
-                borrowed.push(LentArray { .target = v, .at = data.len(), .element = elem })
+                borrowed.push(LentArray {
+                    .target = v,
+                    .at = data.len(),
+                    .element = elem,
+                    .nullable = lends_nullable_pointers(types, v.type_id),
+                })
                 for cell in v.elements {
+                    if cell is NullVal {
+                        push_little_endian(data, 0, width)
+                        continue
+                    }
                     word :: lent_word(cell, width, at_pc, info.extern_name, "element")
                         else return word
                     push_little_endian(data, i64(word), width)
@@ -622,7 +631,8 @@ dispatch_extern :: fn(
     for b in borrowed {
         width :: i64(bc.size_of_val_type(b.element))
         for j in 0..<b.target.elements.len() {
-            b.target.elements[j] = written_scalar(frame, base + b.at + j * width, width, b.element)
+            written :: written_scalar(frame, base + b.at + j * width, width, b.element)
+            b.target.elements[j] = written.or_null_pointer(b.nullable)
         }
     }
     // Same reason as the arrays above: the block is a copy, so a callee that
@@ -752,7 +762,8 @@ read_back_mirror :: fn(
         }
         width :: bc.c_field_width(fields[j], types) else continue
         val :: field_val_type(types, fields[j])
-        target.fields[j] = written_scalar(frame, base + layout.offsets[j], width, val)
+        written :: written_scalar(frame, base + layout.offsets[j], width, val)
+        target.fields[j] = written.or_null_pointer(bc.is_nullable_pointer_field(fields[j], types))
     }
 }
 
@@ -863,6 +874,11 @@ serialise_mirror :: fn(
             write_float(data, base + layout.offsets[j], f64(field), width)
             continue
         }
+        // A `CPointer | null` field holding null: NULL.
+        if field is NullVal {
+            write_little_endian(data, base + layout.offsets[j], 0, width)
+            continue
+        }
         cell :: if field is I64Val || field is I32Val || field is BoolVal || field is CharVal {
             read_scalar_word(field, at_pc, "")
         } else {
@@ -887,6 +903,8 @@ LentArray :: struct {
     /// What the array holds: the stride of the spill and the read-back, and the
     /// carrier each element is read back into.
     element: bc.ValType
+    /// Whether the elements are `CPointer | null`: a NULL reads back as null.
+    nullable: bool
 }
 
 /// The `ValType` of the elements an array value holds, or `null` when they are
@@ -911,8 +929,13 @@ lent_element_val_type :: fn(types: bc.BcType[], array_type_id: i32) -> bc.ValTyp
     if t.element < 0 || i64(t.element) >= types.len() {
         return null
     }
+    if lends_nullable_pointers(types, array_type_id) {
+        return .Pointer
+    }
+    // A distinct type over a scalar (`Handle[]`) is a nominal held as its
+    // representation.
     element :: types[t.element]
-    if element !is bc.BcScalar {
+    if element !is bc.BcScalar | bc.BcNominal {
         return null
     }
     if !is_lendable_element(element.val) {
@@ -921,10 +944,31 @@ lent_element_val_type :: fn(types: bc.BcType[], array_type_id: i32) -> bc.ValTyp
     return element.val
 }
 
+// Whether the array of type `array_type_id` holds `CPointer | null` elements,
+// which the lend passes as C pointers.
+lends_nullable_pointers :: fn(types: bc.BcType[], array_type_id: i32) -> bool {
+    if array_type_id < 0 || i64(array_type_id) >= types.len() {
+        return false
+    }
+    t :: types[array_type_id]
+    return t is bc.BcArray && bc.nullable_variant(types, t.element, .Pointer) != null
+}
+
+// `written` as a `CPointer | null` holds it when `nullable`: a NULL C wrote is
+// null.
+or_null_pointer :: fn(written: Value, nullable: bool) -> Value {
+    if nullable && written is I64Val && i64(written) == 0 {
+        return NullVal {}
+    }
+    return written
+}
+
 // Whether an array of `val` elements is lent as the native lend passes it: one C
-// scalar per element, as wide as the native array stores it.
+// scalar per element, as wide as the native array stores it. A `CPointer` is
+// one, the address a `void **` out-parameter writes.
 is_lendable_element :: fn(val: bc.ValType) -> bool =
     bc.is_integer_val(val) || bc.is_float_val(val) || val == .Bool || val == .Char
+        || val == .Pointer
 
 /// Read `width` bytes of `buf` at `at` back as an integer.
 ///

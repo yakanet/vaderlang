@@ -206,6 +206,49 @@ vader_slice_t vader_array_bytes(vader_array_t* a) {
     return s;
 }
 
+/* Lend an array of `CPointer | null` as C pointers, see the contract in vader.h.
+ * The copy is outside the heap, so no collection during the call moves it. */
+void** vader_array_lend_pointers(vader_array_t* a) {
+    if (a == NULL) return NULL;
+    a = vader_array_resolve(a);
+    size_t n = vader_array_length(a);
+    if (n == 0) return NULL;
+    vader_array_resolve_buf(a);
+    if (a->buf == NULL || a->buf->element_kind != VADER_ARRAY_KIND_BOXED) {
+        vader_trap("vader_array_lend_pointers: an array of `CPointer | null` holds boxes");
+    }
+    void** lent = (void**) malloc(n * sizeof(void*));
+    if (lent == NULL) vader_trap("vader_array_lend_pointers: out of memory");
+    const vader_box_t* slots = vader_array_box_slots(a->buf) + a->offset;
+    for (size_t i = 0; i < n; i++) {
+        if (slots[i].tag == VADER_BOX_TAG_NULL) {
+            lent[i] = NULL;
+        } else {
+            lent[i] = (void*) (intptr_t) slots[i].payload.i;
+        }
+    }
+    return lent;
+}
+
+/* Copy back what a callee wrote into a lend of `CPointer | null`, see the
+ * contract in vader.h. A box holds no object here, so the stores need no
+ * barrier. */
+void vader_array_take_pointers(vader_array_t* a, void* const* lent, uint32_t pointer_tag) {
+    if (a == NULL) return;
+    a = vader_array_resolve(a);
+    size_t n = vader_array_length(a);
+    if (n == 0) return;
+    vader_array_resolve_buf(a);
+    vader_box_t* slots = vader_array_box_slots(a->buf) + a->offset;
+    for (size_t i = 0; i < n; i++) {
+        if (lent[i] == NULL) {
+            slots[i] = vader_box_null();
+        } else {
+            slots[i] = vader_box_i64(pointer_tag, (vader_i64_t) (intptr_t) lent[i]);
+        }
+    }
+}
+
 /* Out-of-line half of the runtime's buf resolve, see the contract
  * on the declaration in `vader.h`. The caller has already established that
  * `buf` is non-NULL and carries a live forward, so the first iteration always

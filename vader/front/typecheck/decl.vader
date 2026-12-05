@@ -627,10 +627,12 @@ validate_mirror_fields :: fn(
             }
             continue
         }
-        if !is_unmarshalled_scalar(fty, false) {
+        // A nullable foreign pointer is a box in Vader; the shim converts it
+        // to the `void*` member, as it converts a parameter of that type.
+        if !is_unmarshalled_scalar(fty, false) && !is_null_beside(fty, "CPointer") {
             diags.push(typecheck_error(
                 .InvalidExternDecl, span,
-                "field `${name}` of `@c_struct` `${sd.name}` has no C representation (`${display_type(fty)}`), and a mirrored field must be a numeric scalar, `bool`, `char`, `CPointer`, an enum, or another `@c_struct`",
+                "field `${name}` of `@c_struct` `${sd.name}` has no C representation (`${display_type(fty)}`), and a mirrored field must be a numeric scalar, `bool`, `char`, `CPointer`, `CPointer | null`, an enum, or another `@c_struct`",
             ))
         }
     }
@@ -821,7 +823,7 @@ validate_extern_signature :: fn(
                 typecheck_error(
                     .InvalidExternDecl,
                     decl.params[i].span,
-                    "`@extern` parameter type must be a primitive, `string`, an enum, a primitive-element array, or a `@c_struct`, got `${display_type(pt)}`",
+                    "`@extern` parameter type must be a primitive, `string`, an enum, an array of primitives or of `CPointer | null`, or a `@c_struct`, got `${display_type(pt)}`",
                 ),
             )
         }
@@ -1143,11 +1145,14 @@ is_null_beside :: fn(t: Type, name: string) -> bool {
 }
 
 /// True when `t` may be the element of an `@extern` array parameter: a
-/// numeric / `bool` / `char` primitive, i.e. one whose array storage is dense
-/// and whose slots the GC never scans.
+/// numeric / `bool` / `char` / `CPointer` primitive, i.e. one whose array
+/// storage is dense and whose slots the GC never scans, a distinct type over
+/// one, or a nullable foreign pointer.
 ///
 /// `string` is excluded: its dense storage is a table of atom ids, which is
-/// meaningless to a C callee. `void` / `null` have no storage at all.
+/// meaningless to a C callee. `void` / `null` have no storage at all. A
+/// `CPointer | null` is stored boxed; the shim lends a copy of the array as C
+/// pointers instead, and copies back what C wrote.
 ///
 /// @param t  the array's element type.
 /// @return   whether a `T[]` of it can be lent across the C ABI.
@@ -1159,6 +1164,8 @@ is_extern_abi_element :: fn(t: Type) -> bool {
             return t.name != "void" && t.name != "null" && t.name != "string"
         }
         is RangeType      -> { return is_machine_range(t) }
+        is DistinctType   -> { return is_extern_abi_element(t.backing) }
+        is UnionType      -> { return is_null_beside(t, "CPointer") }
         _                     -> { return false }
     }
 }

@@ -4026,7 +4026,7 @@ Each field is copied to and from the C member of the same name, which the C comp
 - by address, for a parameter with `@c_address` or `@c_out`, C receives a C struct filled from the mirror, copied back after the call with `@c_out`;
 - by value otherwise, C receives a copy passed as the platform's ABI wants, and a result is copied into a new Vader struct, nested mirrors included.
 
-A mirrored field is a number, `bool`, `char`, `CPointer`, an enum with a written width and no variant data, or another `@c_struct`. Any other field type, a plain struct included, is an error when the mirror crosses an `@extern`.
+A mirrored field is a number, `bool`, `char`, `CPointer`, `CPointer | null`, an enum with a written width and no variant data, or another `@c_struct`. Any other field type, a plain struct included, is an error when the mirror crosses an `@extern`.
 
 A mirror is a contiguous leading prefix of the C struct: its members in order, from the first, none skipped. Lent by address, it may stop early, and the rest is ignored. Crossing by value, it names every member; the check misses only a member small enough to hide in the struct's tail padding.
 
@@ -4086,14 +4086,14 @@ The shapes below cross too, only in the direction given. Any other type in an `@
 | A distinct type | Its backing type | Both |
 | `CPointer \| null` | An address, with `null` as `NULL` | Both |
 | `string \| null` | A C string, with `null` as `NULL` | Result only |
-| An array of scalars other than `string` | A pointer to its first element | Argument only |
+| An array of scalars other than `string`, or of `CPointer \| null` | A pointer to its first element | Argument only |
 | A `@c_struct` mirror | A C struct, by address or by value | Both |
 | An enum with a written width | The integer value of its variant | Argument only |
 | A function type | The address of a named function | Argument only |
 
 A `string` argument reaches C as a NUL-terminated UTF-8 `const char*`, valid for the call only: nothing reports a callee that keeps it. A `string` result is copied before the arguments are released, so one pointing into an argument (`strstr`) reads correctly. Vader never frees the pointer C returns, which is right for one the library owns (`getenv`) and a leak for one the caller should free. A `NULL` `string` result is `""`, or `null` for a `string | null` result, telling "absent" from "empty" (`getenv`).
 
-`CPointer` (§4 *Primitive types*) is an address C hands out: a program receives it, passes it back and compares it, but cannot read through it or build one. `Handle :: CPointer`, a distinct type, names a kind of handle. `CPointer | null` narrows on `NULL` alone: a sentinel that is not `NULL` (`INVALID_HANDLE_VALUE`, `MAP_FAILED`, both `-1`) is tested through `i64(p)` or `u64(p)`, which hold an address on every target. Converting a `CPointer` to a narrower integer or a float, or an integer to a `CPointer`, is an error.
+`CPointer` (§4 *Primitive types*) is an address C hands out: a program receives it, passes it back and compares it, but cannot read through it or build one. `Handle :: CPointer`, a distinct type, names a kind of handle. Wherever `CPointer | null` crosses, a parameter, a result, an element of a lent array or a field of a mirror, its `null` is `NULL` in C: an out-parameter C fills with a pointer is lent as a `(CPointer | null)[]` holding `[null]`. `CPointer | null` narrows on `NULL` alone: a sentinel that is not `NULL` (`INVALID_HANDLE_VALUE`, `MAP_FAILED`, both `-1`) is tested through `i64(p)` or `u64(p)`, which hold an address on every target. Converting a `CPointer` to a narrower integer or a float, or an integer to a `CPointer`, is an error.
 
 An array crosses as a pointer to its first element; a length the callee wants is a parameter of its own.
 
