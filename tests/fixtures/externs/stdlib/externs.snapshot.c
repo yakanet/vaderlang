@@ -179,6 +179,7 @@ bool vader_stdin_await_reader(int32_t timeout_ms);  // system_windows$await_stdi
 /* WS2_32 (system/windows), library ws2_32: <winsock2.h> */
 int32_t WSAEnumNetworkEvents(uint64_t socket, void* event, void* happened);  // system_windows$wsa_enum_network_events
 int32_t WSAEventSelect(uint64_t socket, void* event, int32_t events);  // system_windows$wsa_event_select
+uint64_t WSASocketW(int32_t family, int32_t kind, int32_t protocol, void* info, uint32_t group, uint32_t flags);  // system_windows$winsock_socket
 int32_t WSAStartup(uint16_t version, void* data);  // system_windows$wsa_startup
 uint64_t accept(uint64_t socket, void* address, void* length);  // system_windows$winsock_accept
 int32_t bind(uint64_t socket, const void* address, int32_t length);  // system_windows$winsock_bind
@@ -192,4 +193,3 @@ int32_t recv(uint64_t socket, void* into, int32_t length, int32_t flags);  // sy
 int32_t send(uint64_t socket, const void* bytes, int32_t length, int32_t flags);  // system_windows$winsock_send
 int32_t setsockopt(uint64_t socket, int32_t level, int32_t name, const void* value, int32_t length);  // system_windows$winsock_set_option
 int32_t shutdown(uint64_t socket, int32_t how);  // system_windows$winsock_shutdown
-uint64_t socket(int32_t family, int32_t kind, int32_t protocol);  // system_windows$winsock_socket
