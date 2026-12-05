@@ -120,10 +120,10 @@ libraries_by_name :: fn(project: LoadedProject, typed: TypedProgram) -> Map<stri
     return out
 }
 
-/// `t`, a type of another load, as this universe types it: a struct is found by
-/// its module and its name, a structural type is carried as it is. Null for a
-/// type the universe does not hold, or one no free fn of a library is matched
-/// against here (an enum, a distinct, a trait, a type parameter).
+/// `t`, a type of another load, as this universe types it: a named type (struct,
+/// enum, distinct, trait) is found by its module and its name, a structural type
+/// is carried as it is. Null for a type the universe does not hold, or one no
+/// free fn of a library is matched against here (a fn type, a type parameter).
 ///
 /// @param universe  the typed libraries.
 /// @param t         a type of the document's load.
@@ -133,15 +133,46 @@ export in_universe :: fn(universe: Universe, t: Type) -> Type | null = match t {
     is ArrayType -> array_in_universe(universe, t)
     is TupleType -> tuple_in_universe(universe, t)
     is UnionType -> union_in_universe(universe, t)
-    is EnumType | DistinctType | TraitType | FnType | TypeParamType | TypeMetaType | SelfType
-        | UnresolvedType | InferVar -> null
+    is EnumType -> enum_in_universe(universe, t)
+    is DistinctType -> distinct_in_universe(universe, t)
+    is TraitType -> trait_in_universe(universe, t)
+    is FnType | TypeParamType | TypeMetaType | SelfType | UnresolvedType | InferVar -> null
 }
 
-struct_in_universe :: fn(universe: Universe, t: StructType) -> Type | null {
-    module :: universe.loaded.modules[t.symbol.module] else return null
-    symbol :: module.collected.symbols[t.symbol.name] else return null
+// The symbol the universe declares under the module and the name of `symbol`.
+symbol_in_universe :: fn(universe: Universe, symbol: Symbol) -> Symbol | null {
+    module :: universe.loaded.modules[symbol.module] else return null
+    return module.collected.symbols[symbol.name]
+}
+
+struct_in_universe :: fn(universe: Universe, t: StructType) -> StructType | null {
+    symbol :: symbol_in_universe(universe, t.symbol) else return null
     args :: all_in_universe(universe, t.args) else return null
     return StructType { .symbol = symbol, .args = args }
+}
+
+// Its variants and their values are read from the same source in both loads.
+enum_in_universe :: fn(universe: Universe, t: EnumType) -> EnumType | null {
+    symbol :: symbol_in_universe(universe, t.symbol) else return null
+    data :: t.data else return EnumType { ...t, .symbol = symbol }
+    carried :: struct_in_universe(universe, data) else return null
+    return EnumType {
+        ...t,
+        .symbol = symbol,
+        .data = carried,
+    }
+}
+
+distinct_in_universe :: fn(universe: Universe, t: DistinctType) -> DistinctType | null {
+    symbol :: symbol_in_universe(universe, t.symbol) else return null
+    backing :: in_universe(universe, t.backing) else return null
+    return DistinctType { .symbol = symbol, .backing = backing }
+}
+
+trait_in_universe :: fn(universe: Universe, t: TraitType) -> TraitType | null {
+    symbol :: symbol_in_universe(universe, t.symbol) else return null
+    args :: all_in_universe(universe, t.args) else return null
+    return TraitType { .symbol = symbol, .args = args }
 }
 
 array_in_universe :: fn(universe: Universe, t: ArrayType) -> Type | null {

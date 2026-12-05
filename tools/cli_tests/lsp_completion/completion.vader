@@ -1055,3 +1055,29 @@ test_completion_in_an_import_offers_module_paths :: fn() -> void {
     assert_eq(edit_text(edit), "std/console")
     assert_eq(start_of(edit), "2:8")
 }
+
+DISTINCT_RECEIVER_SOURCE :: r"""
+    module "lsp_test"
+
+    import "std/time"
+
+    main :: fn() -> i32 {
+        d :: 50.millis()
+        d.sle
+        return 0
+    }
+    """
+
+// A distinct receiver is found in the libraries by its module and name, as a
+// struct is: `sleep` of `std/task` takes a `Duration` of `std/time`.
+@test
+test_member_completion_offers_a_library_fn_that_takes_a_distinct_receiver :: fn() -> void {
+    results :: drive(
+        "import_distinct_method",
+        DISTINCT_RECEIVER_SOURCE,
+        [complete_at(position_of(DISTINCT_RECEIVER_SOURCE, "d.sle", 5))],
+    )
+    list :: results[0]
+    assert(offers(list, "sleep"), shown(list))
+    assert_eq(detail_of(list, "sleep"), "import \"std/task\"")
+}
