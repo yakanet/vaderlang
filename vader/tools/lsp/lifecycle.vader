@@ -38,9 +38,7 @@ export handle_initialize :: fn(state: ServerState, params: JsonValue) -> JsonVal
     state.apply_edit_support = read_apply_edit_support(params)
     state.defers_moved_edits = state.apply_edit_support && read_did_rename_support(params)
     state.position_encoding = negotiate_position_encoding(params)
-    // Canonical as the paths of the requests are, which `in_workspace` compares
-    // with it: a Windows client may spell the drive in either case.
-    root :: path_of_uri(canonical_uri(get_string(params, "rootUri"))) else null
+    root :: workspace_root_of(params)
     if root != null {
         state.workspace_root = root
     }
@@ -98,6 +96,24 @@ read_inlay_refresh_support :: fn(params: JsonValue) -> bool {
     ws :: get_field(caps, "workspace")
     ih :: get_field(ws, "inlayHint")
     return get_bool(ih, "refreshSupport")
+}
+
+// The folder the client opened: the first of its `workspaceFolders`, else its
+// `rootUri` (deprecated in their favour), null when it names none. Canonical as
+// the paths of the requests are, which `in_workspace` compares with it: a
+// Windows client may spell the drive in either case.
+workspace_root_of :: fn(params: JsonValue) -> string | null {
+    uri :: first_folder_uri(params) else get_string(params, "rootUri")
+    return path_of_uri(canonical_uri(uri)) else null
+}
+
+// The `uri` of the first of the `workspaceFolders` of `params`, null for none.
+first_folder_uri :: fn(params: JsonValue) -> string | null {
+    folders :: get_field(params, "workspaceFolders")
+    if folders is JsonArray && folders.items.len() > 0 {
+        return get_string(folders.items[0], "uri")
+    }
+    return null
 }
 
 // Pull `capabilities.workspace.didChangeWatchedFiles.dynamicRegistration`.

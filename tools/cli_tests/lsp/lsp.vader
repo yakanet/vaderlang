@@ -26,9 +26,25 @@ export server_args :: fn() -> string[] = ["lsp", "--library-root=${toolchain_hom
 /// @param id            the id of the request.
 /// @param dir           the folder of the project, its root.
 /// @param capabilities  the capabilities of the client, as JSON.
-export initialize :: fn(id: i64, dir: string, capabilities: string = "{}") -> string {
-    params :: """{"rootUri":${quoted(file_uri(dir))},"capabilities":${capabilities}}"""
+/// @param folders_only  name the project by `workspaceFolders` alone, with no
+///                      `rootUri`, as some clients do.
+export initialize :: fn(
+    id: i64,
+    dir: string,
+    capabilities: string = "{}",
+    folders_only: bool = false,
+) -> string {
+    params :: """{${root_field(dir, folders_only)},"capabilities":${capabilities}}"""
     return """{"jsonrpc":"2.0","id":${id},"method":"initialize","params":${params}}"""
+}
+
+// The field of an `initialize` that names the project in `dir`.
+root_field :: fn(dir: string, folders_only: bool) -> string {
+    uri :: quoted(file_uri(dir))
+    if folders_only {
+        return "\"workspaceFolders\":[{\"uri\":${uri},\"name\":\"project\"}]"
+    }
+    return "\"rootUri\":${uri}"
 }
 
 /// The notification that the client is ready, after the answer to `initialize`.
@@ -393,15 +409,17 @@ Client :: struct {
 }
 
 // A client whose capabilities are `capabilities`, the JSON of them, on the
-// project in `dir`, the session initialised. The server runs as `options` say.
+// project in `dir`, the session initialised. The server runs as `options` say;
+// `folders_only` names the project as `initialize` says.
 start_client :: fn(
     dir: string,
     capabilities: string = "{}",
     options: RunOptions = RunOptions {},
+    folders_only: bool = false,
 ) -> Client {
     session :: open_session(server_args(), options) else panic(session.message())
     client :: Client { .session = session }
-    client.send(initialize(client.take_id(), dir, capabilities))
+    client.send(initialize(client.take_id(), dir, capabilities, folders_only))
     client.send(INITIALIZED)
     return client
 }

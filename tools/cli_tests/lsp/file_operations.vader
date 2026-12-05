@@ -165,6 +165,20 @@ test_a_folder_uri_ending_in_a_separator_renames_its_sub_folders :: fn() -> void 
 }
 
 @test
+test_a_client_naming_only_workspace_folders_gets_its_renames_answered :: fn() -> void {
+    dir :: moved_project("folders_only", [
+        ["geo/geo.vader", GEO],
+        ["geo/solid/solid.vader", SOLID],
+        ["app/app.vader", GEO_APP],
+    ])
+    // No `rootUri`, and the server runs outside the project.
+    client :: start_client(dir, "{}", RunOptions {}, true)
+    texts :: applied(dir, rename_edit(client, dir, "geo", "shapes"))
+    close_client(client)
+    assert_eq(texts.len(), 3)
+}
+
+@test
 test_a_file_renamed_in_its_folder_changes_no_module :: fn() -> void {
     dir :: moved_project("in_folder", [["geo/geo.vader", GEO], ["app/app.vader", GEO_APP]])
     client :: start_client(dir)
