@@ -539,7 +539,7 @@ struct_definition :: fn(types: BcType[], names: string[], s: BcStruct, type_inde
     fields: CField[]: [CField { .type = "vader_obj_header_t", .name = "header" }]
     for f in s.fields {
         // A `void` field (a type parameter bound to `void`) holds nothing.
-        if val_type_of_bc_type(types[f.type_index]) != .Void {
+        if class_of_row(types[f.type_index]) != .Void {
             fields.push(CField { .type = c_type_for(types[f.type_index]), .name = field_c_name(f.name) })
         }
     }
@@ -955,7 +955,7 @@ struct_field_init :: fn(
     // An erased field (a union holding a scalar, an open ref) is a tagged
     // `vader_box_t` slot, boxed with the value's own type ; a concrete-ref field
     // (struct/array/fn, or a union of them) is a raw `void*`.
-    field_val :: val_type_of_bc_type(ctx.module.types[field_tid])
+    field_val :: class_of_row(ctx.module.types[field_tid])
     if field_val == .Any {
         return box_slot(ctx, items, v, name, atom_of)
     }
@@ -1413,7 +1413,7 @@ empty_struct_offsets :: fn() -> StructOffsets {
 ///
 /// All three buckets are live: the bucket a field lands in decides which GC
 /// reader scans it, so it MUST match the field's emitted C type, see the
-/// note in the body, and `val_type_of_bc_type`, the shared predicate that keeps
+/// note in the body, and `class_of_row`, the shared predicate that keeps
 /// the two from drifting.
 classify_struct_fields :: fn(ctx: EmitCtx, s: BcStruct, type_index: i64) -> StructOffsets {
     cname :: ctx.struct_c_names[type_index]
@@ -1425,18 +1425,16 @@ classify_struct_fields :: fn(ctx: EmitCtx, s: BcStruct, type_index: i64) -> Stru
         // The offset bucket MUST match the field's C type so the GC scans it
         // with the right reader: a raw `void*` (`.Ref`) via `ref_offsets` ->
         // `vader_gc_scan_raw`, a `vader_box_t` (`.Any`) via `ptr_offsets` ->
-        // `vader_gc_scan_box`. Derive the bucket from `val_type_of_bc_type` (the
-        // same predicate `c_type_for` uses) so the two can't drift: misfiling a
-        // raw `void*` under `ptr_offsets` makes the collector read the pointer as
-        // a 16 B box, forwarding garbage / never updating the field -> a stale ref
-        // after a move (the `Map` ekeys UAF). Only `string` primitives take
-        // a `str_offsets` tracking slot ; other primitives carry no heap ref.
-        if ftype is BcScalar {
-            if is_string_val(ftype.val) { offsets.str_offsets.push(offset) }
-        } else if val_type_of_bc_type(ftype) == .Ref {
-            offsets.ref_offsets.push(offset)
-        } else {
-            offsets.ptr_offsets.push(offset)
+        // `vader_gc_scan_box`. The bucket reads `class_of_row`, as `c_type_for`
+        // does, so the two cannot drift: misfiling a raw `void*` under
+        // `ptr_offsets` makes the collector read the pointer as a 16 B box. A
+        // `string` takes a `str_offsets` tracking slot ; any other scalar carries
+        // no heap ref.
+        match class_of_row(ftype) {
+            .String -> offsets.str_offsets.push(offset)
+            .Ref    -> offsets.ref_offsets.push(offset)
+            .Any    -> offsets.ptr_offsets.push(offset)
+            _       -> {}
         }
     }
     return offsets

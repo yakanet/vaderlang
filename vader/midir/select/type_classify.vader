@@ -197,48 +197,26 @@ argument_key :: fn(t: Type) -> string {
     return type_intern_key(t)
 }
 
-/// Stack-class of a `Type`. Primitive types map by name. The two reference
-/// shapes carry an HONEST distinction:
-///   - `.Ref`: a heap object whose header names its type (struct, array, fn,
-///     tuple, and a union of only those or `null`, `is_reference_union`).
-///     Carried as a raw `void*`, `null` as the null pointer.
-///   - `.Any`: an ERASED / dynamic value (trait object, a union that may hold
-///     a scalar, generic type-param, meta, self, `any`, unresolved). Carried as
-///     a tagged `vader_box_t`: it may hold a boxed primitive.
-/// c_emit mirrors the split (`val_type_of_bc_type`): `.Ref` is a C `void*`,
-/// `.Any` a `vader_box_t`.
+/// Stack-class of a `Type`, from how a running program holds it
+/// (`representation_of`): a scalar takes its primitive's class, a pointer to an
+/// object (struct, array, fn, tuple, a union of those) is `.Ref`, a raw `void*`
+/// in C, a box (trait value, a union that may hold a scalar, `any`) is `.Any`, a
+/// `vader_box_t`. An open type parameter is boxed where it stays erased, and
+/// `never` holds no value.
 ///
 /// @param t  the type to classify.
 /// @return   the `ValType` the operand stack carries for this slot.
-export val_type_of_type :: fn(t: Type) -> ValType = match t {
-    is PrimitiveType -> val_type_of_primitive_name(t.name)
-    is StructType    -> .Ref
-    // Enums ride the operand stack as their backing integer repr, not a boxed
-    // ref.
-    is EnumType -> val_type_of_primitive_name(t.repr.name)
-    // Distinct (newtype) rides its backing primitive's stack repr: zero-cost,
-    // exactly like an enum rides its `repr`. This is what makes `x :: i64`
-    // a register scalar, not a boxed `Ref`.
-    is DistinctType -> val_type_of_type(t.backing)
-    is RangeType    -> val_type_of_primitive_name(storage_integer(t).name)
-    is ArrayType    -> .Ref
-    is FnType       -> .Ref
-    is TupleType    -> .Ref
-    is UnionType -> if is_reference_union(t) { .Ref } else { .Any }
-    // Erased / dynamic -> `.Any` (tagged box). A trait object may box a
-    // distinct-primitive impl; generic type-params / meta / self / `any` are
-    // erased.
-    is TraitType          -> .Any
-    is TypeParamType      -> .Any
-    is InferVar           -> leaked_infer_var(t)
-    is TypeMetaType       -> .Any
-    is SelfType           -> .Any
-    is AnyType            -> .Any
-    is UnresolvedType     -> .Any
-    is FreeIntType        -> .I32
-    is FreeCharType       -> .Char
-    is FreeFloatType      -> .F64
-    is NeverType          -> .Void
+export val_type_of_type :: fn(t: Type) -> ValType {
+    if t is InferVar {
+        leaked_infer_var(t)
+    }
+    held :: representation_of(t)
+    return match held.kind {
+        .Scalar      -> val_type_of_primitive_name(held.scalar)
+        .Pointer     -> .Ref
+        .Box | .Open -> .Any
+        .Empty       -> .Void
+    }
 }
 
 /// Map a primitive name to its `ValType`. Unknown names degrade to

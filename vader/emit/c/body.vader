@@ -8,7 +8,7 @@
 //
 // The one thing worth knowing before picking a helper : every heap shape
 // collapses to `vader_box_t` on the C side and to `Ref` on the stack side, so
-// `c_type_for` / `val_type_of_bc_type` are lossy by design: reach for
+// `c_type_for` / `class_of_row` are lossy by design: reach for
 // `struct_c_name` when you need the concrete `vader_struct_<name>_t`.
 
 module "vader/emit/c"
@@ -336,7 +336,7 @@ coerce_operand :: fn(types: BcType[], value: CExpression, from: ValType, to: Val
     return value
 }
 
-// The C storage type follows directly from the stack class: `val_type_of_bc_type`
+// The C storage type follows directly from the stack class: `class_of_row`
 // owns the concrete-heap (`.Ref` -> `void*`) vs erased (`.Any` -> `vader_box_t`)
 // partition and stays exhaustive over `BcType`, so deriving here keeps a single
 // source of truth (and can't drift from the GC's field bucketing, which reads
@@ -347,22 +347,7 @@ coerce_operand :: fn(types: BcType[], value: CExpression, from: ValType, to: Val
 ///
 /// @param t  the bytecode type-table entry.
 /// @return   the C type spelling for slots of this type.
-export c_type_for :: fn(t: BcType) -> string = c_type_for_val_bare(val_type_of_bc_type(t))
-
-/// Stack-machine value class for a `BcType`.
-///
-/// @param t  the bytecode type-table entry.
-/// @return   the stack-machine value class : a `BcScalar`'s or a union's own,
-///           `Ref` for a concrete heap shape, `Any` for a ref.
-export val_type_of_bc_type :: fn(t: BcType) -> ValType = match t {
-    is BcScalar | BcNominal | BcUnion -> t.val
-    // Concrete heap -> `.Ref` (void*) ; erased trait -> `.Any` (box).
-    // Mirrors `type_classify.vader::val_type_of_type`.
-    is BcStruct -> .Ref
-    is BcArray -> .Ref
-    is BcFn -> .Ref
-    is BcRef -> .Any
-}
+export c_type_for :: fn(t: BcType) -> string = c_type_for_val_bare(class_of_row(t))
 
 /// True for the heap-reference value classes (`ref` / `any`): both are GC
 /// roots, a `ref` held as a raw `void*` and an `any` as a `vader_box_t`.
@@ -372,7 +357,7 @@ export is_ref_val :: fn(v: ValType) -> bool = v == .Ref || v == .Any
 /// `type_index` in `types`. The field-store / field-read / arg paths use it
 /// to spell the C-storage type of a struct field.
 export val_type_of_field :: fn(types: BcType[], type_index: i32) -> ValType =
-    val_type_of_bc_type(types[type_index])
+    class_of_row(types[type_index])
 
 /// Canonical C identifier for a `BcStruct` slot. Format is
 /// `vader_struct_<sanitised>_t` so the runtime `vader.h` shim and any

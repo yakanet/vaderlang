@@ -1,0 +1,121 @@
+// vader/core/types/representation: how a running program holds a value of a type.
+//
+// One function, `representation_of`, answers for every type: what a slot holding
+// the value stores (the value itself, a pointer to an object, a tagged box, or
+// nothing yet), and whether the value's type is decided at run time. The slot's
+// size (`slot_byte_size`), the value class of the bytecode
+// (`vader/midir/select::val_type_of_type`) and the lowering's type tests read it,
+// so they cannot answer apart. `docs/RUNTIME.md` *Values* describes the layouts.
+
+module "vader/core/types"
+
+// ---- representation -------------------------------------------------------
+
+/// What a slot holding a value of a type stores.
+export SlotKind :: enum {
+    /// The value itself, at the width of the primitive that stores it.
+    Scalar,
+    /// A bare pointer to an object whose header names its type ; `null` is the
+    /// null pointer.
+    Pointer,
+    /// A box: the value's tag beside an 8-byte payload.
+    Box,
+    /// A type not settled yet (a type parameter, `Self`): it has no slot of its
+    /// own until an instance fixes it, and is boxed where it stays erased.
+    Open,
+    /// `never`: no value.
+    Empty,
+}
+
+/// How a value of a type is held, as a type test and a narrowed read see it.
+export TypeHolding :: enum {
+    /// Its type is decided at run time, read off its tag : an erased or still
+    /// open type parameter, a trait value, a union.
+    Boxed,
+    /// As exactly that type, its tag telling nothing more.
+    Exact,
+    /// Not settled : `Self`, an inference variable, a literal's free type.
+    Unsettled,
+}
+
+/// How a running program holds a value of a type.
+export Representation :: struct {
+    kind:    SlotKind
+    /// The primitive that stores a `Scalar` (`u8` for an `enum(u8)` and for
+    /// `0..=9`) ; empty for any other kind.
+    scalar:  string = ""
+    holding: TypeHolding
+}
+
+/// How a running program holds a value of `t`.
+///
+/// A distinct type is held as its backing, an enum as its `repr` and an integer
+/// range as the integer that stores it. A union is a pointer when every variant
+/// is an object or `null` (`is_reference_union`), a box otherwise.
+///
+/// @param t  the type to classify.
+export representation_of :: fn(t: Type) -> Representation = match t {
+    is PrimitiveType -> scalar_of(t.name, .Exact)
+    is EnumType      -> scalar_of(t.repr.name, .Exact)
+    is RangeType     -> scalar_of(storage_integer(t).name, .Exact)
+    is DistinctType  -> Representation { ...representation_of(t.backing), .holding = .Exact }
+    is StructType | ArrayType | TupleType | FnType -> held_as(.Pointer, .Exact)
+    is UnionType     -> union_representation(t)
+    is TraitType | AnyType -> held_as(.Box, .Boxed)
+    is TypeParamType -> held_as(.Open, .Boxed)
+    is SelfType | InferVar | TypeMetaType | UnresolvedType -> held_as(.Open, .Unsettled)
+    is FreeIntType   -> scalar_of("i32", .Unsettled)
+    is FreeFloatType -> scalar_of("f64", .Unsettled)
+    is FreeCharType  -> scalar_of("char", .Unsettled)
+    is NeverType     -> held_as(.Empty, .Unsettled)
+}
+
+/// How a value of `t` is held, as a type test and a narrowed read see it.
+///
+/// @param t  the type of the value.
+export holding_of :: fn(t: Type) -> TypeHolding = representation_of(t).holding
+
+/// True when a value of `t` carries the tag its type is read from at run time.
+/// Such a value picks its impl by that tag, and a use narrowed to one type reads
+/// it through a cast.
+///
+/// @param t  the type of the value.
+export has_run_time_tag :: fn(t: Type) -> bool = holding_of(t) == .Boxed
+
+// A value no primitive stores.
+held_as :: fn(kind: SlotKind, holding: TypeHolding) -> Representation =
+    Representation { .kind = kind, .holding = holding }
+
+// A scalar stored as the primitive `name`.
+scalar_of :: fn(name: string, holding: TypeHolding) -> Representation = Representation {
+    .kind    = .Scalar,
+    .scalar  = name,
+    .holding = holding,
+}
+
+// A union's: a pointer when every variant is an object or `null`, a box otherwise.
+union_representation :: fn(u: UnionType) -> Representation {
+    kind: SlotKind: if is_reference_union(u) { .Pointer } else { .Box }
+    return held_as(kind, .Boxed)
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_representation_of_a_nullable_struct_is_a_pointer :: fn() -> void {
+    maybe :: mk_union([mk_array(TY_I32), TY_NULL])
+    assert(representation_of(maybe).kind == .Pointer, "u8[] | null is a pointer")
+}
+
+@test
+test_representation_of_a_union_holding_a_scalar_is_a_box :: fn() -> void {
+    either :: mk_union([TY_I32, TY_STRING])
+    assert(representation_of(either).kind == .Box, "i32 | string is a box")
+}
+
+@test
+test_representation_of_a_free_integer_is_its_default :: fn() -> void {
+    assert_eq(representation_of(FreeIntType {}).scalar, "i32")
+}

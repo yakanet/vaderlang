@@ -610,30 +610,6 @@ stored_read_type :: fn(declared: Type | null, use_type: Type) -> Type | null {
     return null
 }
 
-// How a value of a type is held, as a type test and a narrowed read see it.
-TypeHolding :: enum {
-    /// In a box carrying its tag : an erased or still open type parameter, a
-    /// trait value, a union.
-    Boxed,
-    /// As exactly that type, its tag telling nothing more.
-    Exact,
-    /// Not settled : `Self`, an inference variable, a literal's free type.
-    Unsettled,
-}
-
-holding_of :: fn(t: Type) -> TypeHolding = match t {
-    is AnyType | TypeParamType | TraitType | UnionType -> .Boxed
-    is PrimitiveType | StructType | EnumType | DistinctType | RangeType -> .Exact
-    is ArrayType | FnType | TupleType -> .Exact
-    is SelfType | InferVar | TypeMetaType | UnresolvedType | NeverType -> .Unsettled
-    is FreeIntType | FreeFloatType | FreeCharType -> .Unsettled
-}
-
-// Whether a value of type `t` is held in a box carrying its tag. Such a value
-// picks its impl by that tag, and a use narrowed to one type reads it through a
-// cast.
-has_run_time_tag :: fn(t: Type) -> bool = holding_of(t) == .Boxed
-
 // `value`, read at `stored`, as the use of type `use_type` sees it : a cast to the
 // type a narrowed use names, none for a slot read as the use (`stored` null).
 as_use :: fn(span: Span, value: LoweredExpr, stored: Type | null, use_type: Type) -> LoweredExpr {

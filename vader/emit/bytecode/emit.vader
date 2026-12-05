@@ -1029,14 +1029,10 @@ is_union_slot :: fn(t: Type) -> bool =
 // the impl reached may be a shared instance that erases it and reads its tag.
 every_operand_boxed :: fn(operands: LocalId[]) -> bool[] = [true] * operands.len()
 
-// The type-table row `type_index` boxes a scalar entering it : a union held as a
-// box, or a `ref` row (an erased slot, a trait value ; a struct row, and a union of
-// references, never receive a scalar).
-is_boxed_row :: fn(ctx: EmitterCtx, type_index: i32) -> bool = match row :: ctx.types[type_index] {
-    is BcUnion -> row.val == .Any
-    is BcRef   -> true
-    is BcScalar | BcNominal | BcStruct | BcArray | BcFn -> false
-}
+// The type-table row `type_index` boxes a scalar entering it : its slot is a box,
+// a union holding a scalar or a `ref` row (an erased slot, a trait value).
+is_boxed_row :: fn(ctx: EmitterCtx, type_index: i32) -> bool =
+    class_of_row(ctx.types[type_index]) == .Any
 
 boxed_params_of :: fn(ctx: EmitterCtx, sig: BcSignature) -> bool[] =
     sig.param_types.map((i) -> is_boxed_row(ctx, i)).collect()

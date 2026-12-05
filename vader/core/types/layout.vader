@@ -16,32 +16,27 @@ import "vader/support/integer"
 /// Width in bytes of the SLOT that carries a `t`: a struct field, a local, a
 /// parameter. Not the size of the object a reference points at.
 ///
-/// This is what `@size_of` reports, and the operational truth is
-/// `midir/select::val_type_of_type` composed with `emit/c::c_type_for_val_bare`:
-/// those two decide the C declaration, and any disagreement with this function
-/// is a bug here. It lives in `vader/core/types` because `vader/front/comptime` folds
-/// `@size_of` and cannot reach `vader/midir/select` without inverting an import
-/// edge; the colocated tests below pin one case per class against the emitted C.
+/// This is what `@size_of` reports. It reads `representation_of`, as the value
+/// class of the bytecode does (`midir/select::val_type_of_type`), so the size
+/// and the C declaration cannot disagree. It lives in `vader/core/types` because
+/// `vader/front/comptime` folds `@size_of` and cannot reach `vader/midir/select`
+/// without inverting an import edge; the colocated tests below pin one case per
+/// kind against the emitted C.
 ///
-/// A concrete reference is EIGHT bytes, not sixteen: a struct, array,
-/// tuple or fn value rides as a bare `void*` and recovers its tag from the
-/// object header, and so does a union of such references, `null` being the
-/// null pointer (`is_reference_union`). Only an ERASED slot (a trait object, a
-/// union that may hold a scalar, `any`) still carries a `vader_box_t`, whose
-/// tag it needs because no object header answers for a scalar.
+/// A scalar takes the width of the primitive that stores it, a pointer EIGHT
+/// bytes (a struct, an array, a tuple, a fn value, a union of those) and a box
+/// sixteen (a trait value, a union that may hold a scalar, `any`).
 ///
-/// @return  0 for the comptime-only and unsized kinds: they name no storage.
-export slot_byte_size :: fn(t: Type) -> i64 = match t {
-    is PrimitiveType -> primitive_size(t.name)
-    // An enum rides its `repr` : `enum(u8)` is one byte.
-    is EnumType     -> t.repr.bits / 8
-    is DistinctType -> slot_byte_size(t.backing)
-    is RangeType    -> storage_integer(t).bits / 8
-    is UnionType    -> if is_reference_union(t) { REF_SLOT_BYTES } else { BOX_SLOT_BYTES }
-    is StructType | ArrayType | TupleType | FnType   -> REF_SLOT_BYTES
-    is TraitType | AnyType                           -> BOX_SLOT_BYTES
-    is TypeMetaType | TypeParamType | InferVar | SelfType | UnresolvedType
-     | FreeIntType | FreeFloatType | FreeCharType | NeverType -> 0
+/// @return  0 for a type with no slot of its own: an open type parameter,
+///          `never`.
+export slot_byte_size :: fn(t: Type) -> i64 {
+    held :: representation_of(t)
+    return match held.kind {
+        .Scalar         -> primitive_size(held.scalar)
+        .Pointer        -> REF_SLOT_BYTES
+        .Box            -> BOX_SLOT_BYTES
+        .Open | .Empty  -> 0
+    }
 }
 
 /// True when every variant of `u` is a concrete heap reference or `null`.

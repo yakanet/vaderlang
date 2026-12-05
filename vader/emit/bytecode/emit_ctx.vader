@@ -404,6 +404,7 @@ OPAQUE_REF :: BcRef { .trait_name = "" }
 // ---- tests ----------------------------------------------------------------
 
 import "std/testing"
+import "vader/core/symbol"
 
 @test test_new_emitter_ctx_reserves_null_slot :: fn() -> void {
     ctx :: new_emitter_ctx()
@@ -452,6 +453,51 @@ import "std/testing"
 @test test_default_emit_options :: fn() -> void {
     opts :: default_emit_options()
     assert_eq(opts.optimize, true)
+}
+
+// A type and the row it interns to must hold a value alike: two types sharing a
+// row (a distinct and its backing, inside a union) must classify alike too.
+@test
+test_an_interned_row_holds_its_value_as_its_type_does :: fn() -> void {
+    bits :: mk_distinct(row_test_symbol(9101, "Bits"), mk_array(TY_I32))
+    meters :: mk_distinct(row_test_symbol(9102, "Meters"), TY_I64)
+    pair :: mk_tuple([TY_I32, TY_STRING])
+    callback: Type: mk_fn([TY_I32], TY_BOOL)
+    samples: Type[]: [
+        TY_I32,
+        TY_STRING,
+        TY_NULL,
+        TY_CPOINTER,
+        TY_F64,
+        meters,
+        mk_array(TY_I32),
+        bits,
+        pair,
+        callback,
+        mk_union([mk_array(TY_I32), TY_NULL]),
+        mk_union([bits, TY_NULL]),
+        mk_union([pair, callback, TY_NULL]),
+        mk_union([TY_I32, TY_STRING]),
+        mk_union([TY_STRING, TY_NULL]),
+        mk_union([TY_CPOINTER, TY_NULL]),
+        mk_union([meters, TY_NULL]),
+    ]
+    ctx :: new_emitter_ctx()
+    for t in samples {
+        row :: ctx.types[intern_type(t, ctx)]
+        assert(class_of_row(row) == val_type_of_type(t), "class of `${display_type(t)}`")
+        assert(i64(size_of_bc_type(row)) == slot_byte_size(t), "size of `${display_type(t)}`")
+    }
+}
+
+row_test_symbol :: fn(id: i32, name: string) -> Symbol = Symbol {
+    .id = id,
+    .kind = .TypeAlias,
+    .name = name,
+    .module = "test",
+    .module_name = "test",
+    .visibility = .Private,
+    .defined_at = null,
 }
 
 /// Remember the type a slot was minted for, padding the array so the index is

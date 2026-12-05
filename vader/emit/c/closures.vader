@@ -45,7 +45,7 @@ pop_erased_args :: fn(s: FnState, params: i32[], types: BcType[]) -> CExpression
     args: CExpression[]: [verbatim("")] * count
     for k in 0..<count {
         slot :: count - 1 - k
-        if val_type_of_bc_type(types[params[slot]]) == .Void {
+        if class_of_row(types[params[slot]]) == .Void {
             args[slot] = void_box(s.ctx)
         } else {
             args[slot] = coerced_as(s, pop(s), .Any)
@@ -158,7 +158,7 @@ emit_call_indirect :: fn(s: FnState, op: Bc.CallIndirect) -> void {
         call_args: CExpression[]: [verbatim("${fn_obj}->env")]
         call_args.push_all(args)
         erased :: call("((vader_fn_erased_sig_${n}_t) ${fn_obj}->code)", call_args)
-        ret_val :: val_type_of_bc_type(types[t.return_type])
+        ret_val :: class_of_row(types[t.return_type])
         if ret_val == .Void {
             evaluate(s, erased)
             return

@@ -165,19 +165,6 @@ export is_unsigned_val :: fn(v: ValType) -> bool = is_u32_class(v) || is_u64_cla
 /// @param v  the value class to classify.
 export is_narrow_valtype :: fn(v: ValType) -> bool = v == .U8 || v == .I8 || v == .U16 || v == .I16
 
-/// True when the val-type is exactly `String`. Companion to
-/// `is_integer_val` / `is_float_val` ; consumed by the C emitter's
-/// per-struct field-classification walk (string fields land in the
-/// row's `.string_offsets` GC-root list, distinct from heap-ref fields).
-///
-/// @param v  the value class to classify.
-/// @return   `true` for `ValType.String`, `false` otherwise.
-export is_string_val :: fn(v: ValType) -> bool = match v {
-    .String -> true
-    .I8 | .I16 | .I32 | .I64 | .U8 | .U16 | .U32 | .U64 | .F32 | .F64
-        | .Bool | .Char | .Null | .Void | .Pointer | .Ref | .Any -> false
-}
-
 // ---- Native-runtime element-storage discriminator -------------------------
 
 /// Mirrors the `vader_array_kind_t` enum in `runtime/c/vader.h`. The
@@ -636,36 +623,43 @@ export size_of_val_type :: fn(v: ValType) -> i32 = match v {
 // Each primitive class's width, folded from `vader/core/types` when the compiler is
 // built : the widths stay written in one table, and `size_of_val_type` reads
 // literals.
-I8_BYTES: i32: @comptime { return i32(primitive_size("i8")) }
-I16_BYTES: i32: @comptime { return i32(primitive_size("i16")) }
-I32_BYTES: i32: @comptime { return i32(primitive_size("i32")) }
-I64_BYTES: i32: @comptime { return i32(primitive_size("i64")) }
-U8_BYTES: i32: @comptime { return i32(primitive_size("u8")) }
-U16_BYTES: i32: @comptime { return i32(primitive_size("u16")) }
-U32_BYTES: i32: @comptime { return i32(primitive_size("u32")) }
-U64_BYTES: i32: @comptime { return i32(primitive_size("u64")) }
-F32_BYTES: i32: @comptime { return i32(primitive_size("f32")) }
-F64_BYTES: i32: @comptime { return i32(primitive_size("f64")) }
-BOOL_BYTES: i32: @comptime { return i32(primitive_size("bool")) }
-CHAR_BYTES: i32: @comptime { return i32(primitive_size("char")) }
-STRING_BYTES: i32: @comptime { return i32(primitive_size("string")) }
-NULL_BYTES: i32: @comptime { return i32(primitive_size("null")) }
-VOID_BYTES: i32: @comptime { return i32(primitive_size("void")) }
-POINTER_BYTES: i32: @comptime { return i32(primitive_size("CPointer")) }
+I8_BYTES :: @comptime i32(primitive_size("i8"))
+I16_BYTES :: @comptime i32(primitive_size("i16"))
+I32_BYTES :: @comptime i32(primitive_size("i32"))
+I64_BYTES :: @comptime i32(primitive_size("i64"))
+U8_BYTES :: @comptime i32(primitive_size("u8"))
+U16_BYTES :: @comptime i32(primitive_size("u16"))
+U32_BYTES :: @comptime i32(primitive_size("u32"))
+U64_BYTES :: @comptime i32(primitive_size("u64"))
+F32_BYTES :: @comptime i32(primitive_size("f32"))
+F64_BYTES :: @comptime i32(primitive_size("f64"))
+BOOL_BYTES :: @comptime i32(primitive_size("bool"))
+CHAR_BYTES :: @comptime i32(primitive_size("char"))
+STRING_BYTES :: @comptime i32(primitive_size("string"))
+NULL_BYTES :: @comptime i32(primitive_size("null"))
+VOID_BYTES :: @comptime i32(primitive_size("void"))
+POINTER_BYTES :: @comptime i32(primitive_size("CPointer"))
 
-/// Byte size of the slot that carries a `BcType`: primitives use their native
-/// widths, a concrete reference (struct, array, fn value) and a union of them are
-/// a bare pointer, and only an erased slot (a union that may hold a scalar, a trait
-/// ref) carries a `vader_box_t`. The same
-/// answer the lowerer folds for a static `@size_of` ; this one backs the run-time
-/// `size_of.type`, in the VM and through the C `slot_size` column.
+/// Value class of a slot of type-table row `t`: a scalar's, a nominal's and a
+/// union's own, `.Ref` (a bare pointer) for a struct, an array and a fn value,
+/// `.Any` (a box) for an open `ref`. The C declaration, the collector's field
+/// buckets and the boxing of a scalar entering the slot all read it.
+///
+/// @param t  the type-table row.
+export class_of_row :: fn(t: BcType) -> ValType = match t {
+    is BcScalar | BcNominal | BcUnion -> t.val
+    is BcStruct | BcArray | BcFn      -> .Ref
+    is BcRef                          -> .Any
+}
+
+/// Byte size of the slot that carries a `BcType`, the width of its class
+/// (`class_of_row`): the same answer the lowerer folds for a static `@size_of` ;
+/// this one backs the run-time `size_of.type`, in the VM and through the C
+/// `slot_size` column.
+///
 /// @param t  the bytecode type-table entry.
 /// @return   the byte size in the runtime layout.
-export size_of_bc_type :: fn(t: BcType) -> i32 = match t {
-    is BcScalar | BcNominal | BcUnion -> size_of_val_type(t.val)
-    is BcStruct | BcArray | BcFn      -> i32(REF_SLOT_BYTES)
-    is BcRef                          -> i32(BOX_SLOT_BYTES)
-}
+export size_of_bc_type :: fn(t: BcType) -> i32 = size_of_val_type(class_of_row(t))
 
 /// Map an array's element `BcType` to the storage class its slots use.
 ///

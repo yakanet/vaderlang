@@ -88,7 +88,7 @@ emit_array_get :: fn(s: FnState, op: Bc.ArrayGet) -> void {
         // `_load_obj`, a union of them too), an erased `BcRef` / a boxed union ->
         // `.Any` (tagged box, `_load_box`, which recovers the concrete tag from the
         // referent header).
-        result_val :: val_type_of_bc_type(elem)
+        result_val :: class_of_row(elem)
         getter :: if result_val == .Ref { "vader_array_ref_load_obj" } else { "vader_array_ref_load_box" }
         push_into_temporary(
             s,

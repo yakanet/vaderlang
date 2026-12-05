@@ -255,10 +255,12 @@ closure_new :: fn(ctx: ModuleCtx, slot: i32, type_id: i32) -> WasmInstr[] = [
     StructNew { .type_index = ctx.gc.closure },
 ]
 
-// The class a value of `t` has: its own for a scalar, a reference otherwise.
+// The class a value of `t` has here: its own for a scalar or a nominal, a
+// reference for a pointer or a box alike, both being an `eqref`.
 class_of_type :: fn(t: Bc.BcType) -> Bc.ValType {
-    if t is Bc.BcScalar {
-        return t.val
+    class :: Bc.class_of_row(t)
+    if class != .Any {
+        return class
     }
     return .Ref
 }

@@ -379,7 +379,7 @@ union_field_place :: fn(
 /// pin the field's type).
 emit_ref_cast :: fn(s: FnState, op: Bc.RefCast) -> void {
     v :: pop(s)
-    target_val :: val_type_of_bc_type(s.ctx.module.types[op.type_id])
+    target_val :: class_of_row(s.ctx.module.types[op.type_id])
     // A ref.cast is a representation-preserving reinterpret, so it must honour the
     // erasure boundary: widening a concrete `.Ref` (raw `void*`) into an erased `.Any`
     // slot boxes it (`vader_ref_box`), narrowing `.Any -> .Ref` unboxes, same-class
