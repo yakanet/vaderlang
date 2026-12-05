@@ -166,7 +166,7 @@ builtin_type :: fn(k: CanonicalKind) -> WasmFuncType = match k {
 }
 
 func_of :: fn(params: WasmValType[], results: WasmValType[]) -> WasmFuncType =
-    WasmFuncType { .params = params, .results = results }
+    WasmFuncType { .params, .results }
 
 // The built-ins the adapter of `f` calls, and those that read and wait for the
 // streams and the futures it returns.
@@ -182,7 +182,7 @@ builtins_of :: fn(f: WitFunction) -> CanonicalBuiltin[] {
             FUTURE_READ_BUILTINS
         }
         for kind in kinds {
-            out.push(CanonicalBuiltin { .kind = kind, .type = t })
+            out.push(CanonicalBuiltin { .kind, .type = t })
         }
     }
     if f.is_async {
@@ -193,7 +193,7 @@ builtins_of :: fn(f: WitFunction) -> CanonicalBuiltin[] {
         return out
     }
     for kind in WAITABLE_SET_BUILTINS {
-        out.push(CanonicalBuiltin { .kind = kind })
+        out.push(CanonicalBuiltin { .kind })
     }
     return out
 }
@@ -268,9 +268,9 @@ canonical_adapter :: fn(ctx: ModuleCtx, index: i32, function: string) -> i32 | W
         else return results
     core_type :: flat_type_of(wit, function) else return core_type
     a :: Adapter {
-        .ctx = ctx,
-        .imp = imp,
-        .function = function,
+        .ctx,
+        .imp,
+        .function,
         .frame = HelperFrame { .signature = func_of(params, results) },
     }
     value :: a.push_call(wit, index, core_type) else is WasmUnsupported { return value }
@@ -440,7 +440,7 @@ lower_param :: fn(a: Adapter, t: WitType, index: i32) -> Lowered | WasmUnsupport
     loads :: flat_loads(t, local_get(room), a.function) else return loads
     before: WasmExpression[]: [local_set(room, a.ctx.room_for(t))]
     before.push_all(written.before)
-    return Lowered { .before = before, .arguments = loads, .after = written.after }
+    return Lowered { .before, .arguments = loads, .after = written.after }
 }
 
 // The parameter `index` of type `t` written at `address`: a stream by the
@@ -455,7 +455,7 @@ store_param :: fn(
         opened :: a.lower_stream(t, index) else return opened
         before: WasmExpression[]: opened.before
         before.push(i32_store(address, opened.arguments[0]))
-        return Lowered { .before = before, .after = opened.after }
+        return Lowered { .before, .after = opened.after }
     }
     write :: canonical_store(a.ctx, t, a.imp.signature.param_types[index], a.function)
         else return write
@@ -496,7 +496,7 @@ is_byte_stream :: fn(t: WitStream) -> bool {
 // The function index of the built-in `kind` on `type`, which
 // `imported_functions` imports for every adapted call.
 builtin :: fn(ctx: ModuleCtx, kind: CanonicalKind, type: WitType | null) -> i32 {
-    b :: CanonicalBuiltin { .kind = kind, .type = type }
+    b :: CanonicalBuiltin { .kind, .type }
     name :: builtin_name(b)
     return ctx.imports.by_builtin[name] else panic("wasm: `${name}` not imported")
 }

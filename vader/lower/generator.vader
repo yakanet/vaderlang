@@ -44,20 +44,20 @@ generator_element_of :: fn(return_type: Type) -> Type =
 // Primitives get their typed zero ; every ref type gets a typed `null`.
 zero_value_lit :: fn(span: Span, ty: Type) -> LoweredExpr {
     if ty is RangeType {
-        return LoweredIntLit { .span = span, .type = ty, .value = 0 }
+        return LoweredIntLit { .span, .type = ty, .value = 0 }
     }
     if ty is PrimitiveType {
-        if ty.name == "bool" { return LoweredBoolLit { .span = span, .type = ty, .value = false } }
-        if is_float_name(ty.name) { return LoweredFloatLit { .span = span, .type = ty, .value = 0.0 } }
-        if ty.name == "string" { return LoweredStringLit { .span = span, .type = ty, .value = "" } }
+        if ty.name == "bool" { return LoweredBoolLit { .span, .type = ty, .value = false } }
+        if is_float_name(ty.name) { return LoweredFloatLit { .span, .type = ty, .value = 0.0 } }
+        if ty.name == "string" { return LoweredStringLit { .span, .type = ty, .value = "" } }
         // `null` is a boxed slot, not an integer width: its zero value is `null`.
         // Falling through to the integer arm would emit
         // `(vader_box_t)(int32_t)0`, invalid C.
-        if ty.name == "null" { return LoweredNullLit { .span = span, .type = ty } }
+        if ty.name == "null" { return LoweredNullLit { .span, .type = ty } }
         // `char`, `CPointer` : a zero of their width
-        return LoweredIntLit { .span = span, .type = ty, .value = 0 }
+        return LoweredIntLit { .span, .type = ty, .value = 0 }
     }
-    return LoweredNullLit { .span = span, .type = ty }
+    return LoweredNullLit { .span, .type = ty }
 }
 
 // ---- state-struct synthesis + entry ---------------------------------------
@@ -144,10 +144,10 @@ lower_generator_fn :: fn(
         else panic("generator lowering: no `Iterator` step type in std/core")
 
     gb :: GenBuild {
-        .self_sym = self_sym, .state_ty = state_ty,
-        .step = shape, .span = span,
+        .self_sym, .state_ty,
+        .step = shape, .span,
         .states = [], .field_map = Map<i32, string> {}, .fields = [], .loop_stack = [],
-        .fn_ctx = fn_ctx,
+        .fn_ctx,
     }
     // The split resumes at statements: a `yield` inside an expression comes up first.
     settled :: settle_yields(fn_ctx, lowered_body)
@@ -181,11 +181,11 @@ lower_generator_fn :: fn(
         } else {
             zero_value_lit(span, f.type)
         }
-        construct_fields.push(LoweredStructLitField { .name = f.name, .value = value })
+        construct_fields.push(LoweredStructLitField { .name = f.name, .value })
     }
     construct_fields.push(LoweredStructLitField {
-        .name = "state", .value = LoweredIntLit { .span = span, .type = TY_I32, .value = entry_state },
+        .name = "state", .value = LoweredIntLit { .span, .type = TY_I32, .value = entry_state },
     })
-    construct :: LoweredStructLit { .span = span, .type = state_ty, .fields = construct_fields }
-    return mk_void_block([LoweredReturn { .span = span, .value = construct }], span)
+    construct :: LoweredStructLit { .span, .type = state_ty, .fields = construct_fields }
+    return mk_void_block([LoweredReturn { .span, .value = construct }], span)
 }

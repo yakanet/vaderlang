@@ -92,12 +92,12 @@ fault_of :: fn(result: EvalResult) -> Diagnostic | null {
 
 /// Build an `EvalResult` carrying a value.
 ok :: fn(value: ComptimeValue) -> EvalResult {
-    return EvalResult { .value = value, .diag = null }
+    return EvalResult { .value, .diag = null }
 }
 
 /// Build an `EvalResult` carrying a diagnostic.
 fail :: fn(diag: Diagnostic) -> EvalResult {
-    return EvalResult { .value = null, .diag = diag }
+    return EvalResult { .value = null, .diag }
 }
 
 /// Build a `C4001 cannot-evaluate` diagnostic at `span` with `kind_label`

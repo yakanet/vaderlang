@@ -161,7 +161,7 @@ system_read :: fn(handle: FileHandle, into: u8[], count: i64) -> i64 | IOError {
     }
     read :: file.read else {
         [bytes, done] :: WasiFs.read_via_stream(file.descriptor, u64(file.position))
-        started :: WasiRead { .bytes = bytes, .done = done }
+        started :: WasiRead { .bytes, .done }
         file.read = started
         started
     }

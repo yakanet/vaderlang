@@ -227,7 +227,7 @@ gb_compile_ctrl :: fn(gb: GenBuild, s: LoweredStmt, cont: i64) -> i64 {
     if s is LoweredLoop {
         header :: gb_reserve(gb)
         gb.loop_stack.push(LoopFrame {
-            .label = s.label, .header = header, .exit = cont, .step = s.step,
+            .label = s.label, .header, .exit = cont, .step = s.step,
         })
         body_stmts: LoweredStmt[]: []
         body_stmts.push_all(block_stmts_with_trailing(s.body))
@@ -295,7 +295,7 @@ gb_dispatch :: fn(gb: GenBuild, i: i64) -> LoweredExpr {
     return LoweredIf {
         .span = gb.span, .type = TY_VOID,
         .cond = gb_state_eq(gb, i),
-        .then_block = then_block, .else_block = else_block,
+        .then_block, .else_block,
     }
 }
 
@@ -404,7 +404,7 @@ gb_add_field :: fn(gb: GenBuild, sym: Symbol, ty: Type) -> void {
         fn() {
             name :: "s${gb.fields.len()}"
             field_ty :: if gb_is_cell(gb, sym.id) { TY_UNRESOLVED } else { ty }
-            gb.fields.push(LoweredStructField { .name = name, .type = field_ty })
+            gb.fields.push(LoweredStructField { .name, .type = field_ty })
             return name
         },
     )
@@ -428,9 +428,9 @@ gb_route_stmt :: fn(gb: GenBuild, s: LoweredStmt, out: LoweredStmt[]) -> void {
             name :: gb.field_map[s.symbol.id]
             value :: gb_route_expr(gb, s.value)
             if name == null {
-                out.push(LoweredLet { .span = s.span, .name = s.name, .symbol = s.symbol, .type = s.type, .value = value })
+                out.push(LoweredLet { .span = s.span, .name = s.name, .symbol = s.symbol, .type = s.type, .value })
             } else {
-                out.push(LoweredAssign { .span = s.span, .target = gb_field(gb, name, s.type), .value = value })
+                out.push(LoweredAssign { .span = s.span, .target = gb_field(gb, name, s.type), .value })
             }
         }
         is LoweredAssign -> { out.push(LoweredAssign { .span = s.span, .target = gb_route_expr(gb, s.target), .value = gb_route_expr(gb, s.value) }) }

@@ -28,7 +28,7 @@ lower_block :: fn(
     ctx: FnLowerCtx, block: BlockExpr, is_fn_root: bool, loop_id: i64 | null,
 ) -> LoweredBlock {
     entry_depth :: ctx.blocks.len()
-    ctx.blocks.push(BlockCtx { .loop_id = loop_id })
+    ctx.blocks.push(BlockCtx { .loop_id })
     stmts: LoweredStmt[]: []
     for stmt in block.stmts {
         lower_stmt_into(ctx, stmt, stmts)
@@ -57,7 +57,7 @@ lower_block :: fn(
     // so a trailing pop_exec here would be dead code.
     if defer_count > 0 && !last_diverges {
         span :: if raw_trailing == null { block.span } else { raw_trailing.span }
-        drain :: LoweredDeferPopExec { .span = span, .count = i32(defer_count) }
+        drain :: LoweredDeferPopExec { .span, .count = i32(defer_count) }
         trailing = evaluate_then_drain(ctx, raw_trailing, drain, "block", stmts)
     }
     block_type :: trailing_type(trailing)
@@ -69,7 +69,7 @@ lower_block :: fn(
     }
     ctx.blocks = new_blocks
     return LoweredBlock {
-        .span = block.span, .type = block_type, .stmts = stmts, .trailing = trailing,
+        .span = block.span, .type = block_type, .stmts, .trailing,
     }
 }
 
@@ -233,7 +233,7 @@ lower_let_into :: fn(ctx: FnLowerCtx, let_stmt: LetStmt, out: LoweredStmt[]) -> 
             tup_symbol :: fresh_synthetic_symbol(ctx, "tup")
             out.push(LoweredLet {
                 .span = let_stmt.span, .name = tup_symbol.name,
-                .symbol = tup_symbol, .type = value_type, .value = value,
+                .symbol = tup_symbol, .type = value_type, .value,
             })
             tup_ref :: LoweredIdent { .span = let_stmt.span, .type = value_type, .symbol = tup_symbol }
             emit_let_binding_leaves(ctx, simple, tup_ref, value_type, let_stmt.span, out)
@@ -262,13 +262,13 @@ lower_let_into :: fn(ctx: FnLowerCtx, let_stmt: LetStmt, out: LoweredStmt[]) -> 
 synth_unused_local :: fn(ctx: FnLowerCtx, name: string) -> Symbol {
     next_id :: next_project_synthetic_id(ctx.project)
     return Symbol {
-        .id         = next_id,
-        .kind       = .Local,
-        .name       = name,
-        .module     = ctx.typed.resolved.path,
+        .id          = next_id,
+        .kind        = .Local,
+        .name,
+        .module      = ctx.typed.resolved.path,
         .module_name = ctx.typed.resolved.path,
-        .visibility = .Private,
-        .defined_at = null,
+        .visibility  = .Private,
+        .defined_at  = null,
     }
 }
 
@@ -337,10 +337,10 @@ lower_return :: fn(ctx: FnLowerCtx, return_stmt: ReturnStmt) -> LoweredStmt {
         lower_for_slot(ctx, return_stmt.value, ctx.return_type, span)
     }
     drain :: pop_defers_to_fn_root(ctx, span)
-        else return LoweredReturn { .span = span, .value = value }
+        else return LoweredReturn { .span, .value }
     exit: LoweredStmt[]: []
     read :: evaluate_then_drain(ctx, value, drain, "result", exit)
-    exit.push(LoweredReturn { .span = span, .value = read })
+    exit.push(LoweredReturn { .span, .value = read })
     return wrap_stmts(span, exit)
 }
 
@@ -415,7 +415,7 @@ pop_defers_to_fn_root :: fn(ctx: FnLowerCtx, span: Span) -> LoweredStmt | null {
     if total == 0 {
         return null
     }
-    return LoweredDeferPopExec { .span = span, .count = total }
+    return LoweredDeferPopExec { .span, .count = total }
 }
 
 // A `break` (`is_break`) or a `continue`, as written, unless it leaves a body a
@@ -429,9 +429,9 @@ lower_jump :: fn(
     }
     label :: lowered_jump_label(ctx, jump_id, written)
     if is_break {
-        return LoweredBreak { .span = span, .label = label }
+        return LoweredBreak { .span, .label }
     }
-    return LoweredContinue { .span = span, .label = label }
+    return LoweredContinue { .span, .label }
 }
 
 // The label a jump is lowered under: the one it wrote, unless it names a labelled
@@ -460,7 +460,7 @@ drain_defers_to_loop :: fn(
         i -= 1
     }
     if total > 0 {
-        out.push(LoweredDeferPopExec { .span = span, .count = total })
+        out.push(LoweredDeferPopExec { .span, .count = total })
     }
 }
 
@@ -481,7 +481,7 @@ lower_for :: fn(ctx: FnLowerCtx, for_stmt: ForStmt) -> LoweredStmt {
             body :: lower_block(ctx, for_stmt.body, false, for_stmt.id)
             return LoweredLoop {
                 .span = for_stmt.span, .label = instance_label(ctx, for_stmt.label),
-                .cond = null, .body = body, .step = [],
+                .cond = null, .body, .step = [],
             }
         }
         is WhileFor    -> {
@@ -508,7 +508,7 @@ lower_for :: fn(ctx: FnLowerCtx, for_stmt: ForStmt) -> LoweredStmt {
             body :: lower_block(ctx, for_stmt.body, false, for_stmt.id)
             return LoweredLoop {
                 .span = for_stmt.span, .label = instance_label(ctx, for_stmt.label),
-                .cond = cond, .body = body, .step = [],
+                .cond, .body, .step = [],
             }
         }
         is InFor       -> {
@@ -523,8 +523,8 @@ lower_for :: fn(ctx: FnLowerCtx, for_stmt: ForStmt) -> LoweredStmt {
 comptime_for_reject :: fn(ctx: FnLowerCtx, span: Span, reason: string) -> LoweredStmt {
     ctx.project.diags.push(lower_error(.ComptimeForNotUnrollable, span, reason))
     return LoweredExprStmt {
-        .span = span,
-        .expr = LoweredUnreachable { .span = span, .type = TY_VOID, .reason = reason },
+        .span,
+        .expr = LoweredUnreachable { .span, .type = TY_VOID, .reason },
     }
 }
 
@@ -576,7 +576,7 @@ lower_comptime_for_in :: fn(ctx: FnLowerCtx, for_stmt: ForStmt, in_form: InFor) 
         ctx.comptime_bindings[binding_symbol.id] = prior
     }
     return LoweredExprStmt {
-        .span = span,
+        .span,
         .expr = mk_void_block(exit_block(frame, span, unrolled), span),
     }
 }

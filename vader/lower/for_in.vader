@@ -104,18 +104,18 @@ lower_for_in :: fn(ctx: FnLowerCtx, for_stmt: AST.ForStmt, in_form: AST.InFor) -
                 "`for x in iter` requires an Iterator impl on ${display_type(iter_type)}"))
         }
         return LoweredExprStmt {
-            .span = span,
+            .span,
             .expr = LoweredUnreachable {
-                .span = span, .type = TY_VOID,
+                .span, .type = TY_VOID,
                 .reason = "no Iterator impl on ${display_type(iter_type)}",
             },
         }
     }
     shape :: resolve_step_shape(ctx, element_type) else {
         return LoweredExprStmt {
-            .span = span,
+            .span,
             .expr = LoweredUnreachable {
-                .span = span, .type = TY_VOID,
+                .span, .type = TY_VOID,
                 .reason = "for-in needs an `Iterator` step type from std/core",
             },
         }
@@ -127,18 +127,18 @@ lower_for_in :: fn(ctx: FnLowerCtx, for_stmt: AST.ForStmt, in_form: AST.InFor) -
     step_type :: shape.type
 
     iter_let :: LoweredLet {
-        .span = span, .name = iter_symbol.name, .symbol = iter_symbol,
+        .span, .name = iter_symbol.name, .symbol = iter_symbol,
         .type = iter_type, .value = iter_lowered,
     }
 
-    iter_ref :: LoweredIdent { .span = span, .type = iter_type, .symbol = iter_symbol }
+    iter_ref :: LoweredIdent { .span, .type = iter_type, .symbol = iter_symbol }
     step_call :: build_step_call(ctx, in_form.iter, iter_ref, iter_type, step_type, span)
     step_let :: LoweredLet {
-        .span = span, .name = step_symbol.name, .symbol = step_symbol,
+        .span, .name = step_symbol.name, .symbol = step_symbol,
         .type = step_type, .value = step_call,
     }
 
-    step_ref :: LoweredIdent { .span = span, .type = step_type, .symbol = step_symbol }
+    step_ref :: LoweredIdent { .span, .type = step_type, .symbol = step_symbol }
     is_done :: step_is_done(shape, step_ref, span)
     value_access :: step_value(shape, step_ref, span)
     bind_stmts :: bind_loop_var(ctx, lb.symbol, lb.name, lb.pattern, value_access, element_type, span)
@@ -147,9 +147,9 @@ lower_for_in :: fn(ctx: FnLowerCtx, for_stmt: AST.ForStmt, in_form: AST.InFor) -
     body_stmts :: build_body_stmts(bind_stmts, user_body)
 
     branch_if :: LoweredExprStmt {
-        .span = span,
+        .span,
         .expr = LoweredIf {
-            .span = span, .type = TY_VOID,
+            .span, .type = TY_VOID,
             .cond = is_done,
             .then_block = mk_void_block(build_break_stmts(span), span),
             .else_block = mk_void_block(body_stmts, span),
@@ -161,7 +161,7 @@ lower_for_in :: fn(ctx: FnLowerCtx, for_stmt: AST.ForStmt, in_form: AST.InFor) -
     loop_stmts.push(branch_if)
 
     loop_stmt :: LoweredLoop {
-        .span = span, .label = resolve_loop_label(ctx, for_stmt), .cond = null,
+        .span, .label = resolve_loop_label(ctx, for_stmt), .cond = null,
         .body = mk_void_block(loop_stmts, span),
         .step = [],
     }
@@ -170,7 +170,7 @@ lower_for_in :: fn(ctx: FnLowerCtx, for_stmt: AST.ForStmt, in_form: AST.InFor) -
     block_stmts.push(iter_let)
     block_stmts.push(loop_stmt)
     return LoweredExprStmt {
-        .span = span,
+        .span,
         .expr = mk_void_block(block_stmts, span),
     }
 }
@@ -188,7 +188,7 @@ resolve_loop_label :: fn(ctx: FnLowerCtx, for_stmt: AST.ForStmt) -> string | nul
 
 build_break_stmts :: fn(span: Span) -> LoweredStmt[] {
     out: LoweredStmt[]: []
-    out.push(LoweredBreak { .span = span, .label = null })
+    out.push(LoweredBreak { .span, .label = null })
     return out
 }
 
@@ -206,8 +206,8 @@ bind_loop_var :: fn(
     if pattern is AST.TupleBinding {
         elem_sym :: fresh_synthetic_symbol(ctx, "for_elem")
         out.push(LoweredLet {
-            .span = span, .name = elem_sym.name, .symbol = elem_sym,
-            .type = value_type, .value = value,
+            .span, .name = elem_sym.name, .symbol = elem_sym,
+            .type = value_type, .value,
         })
         out.push_all(emit_for_pattern_destructure(ctx, pattern, elem_sym, value_type, span))
         return out
@@ -226,7 +226,7 @@ emit_for_pattern_destructure :: fn(
     ctx: FnLowerCtx, tup: AST.TupleBinding, elem_sym: Symbol, elem_type: Type, span: Span,
 ) -> LoweredStmt[] {
     out: LoweredStmt[]: []
-    elem_ref :: LoweredIdent { .span = span, .type = elem_type, .symbol = elem_sym }
+    elem_ref :: LoweredIdent { .span, .type = elem_type, .symbol = elem_sym }
     emit_let_binding_leaves(ctx, tup, elem_ref, elem_type, span, out)
     return out
 }
@@ -303,7 +303,7 @@ build_step_call :: fn(
     }
     next :: step_member(ctx, node, iter_type) else {
         trap :: LoweredUnreachable {
-            .span = span,
+            .span,
             .type = step_union,
             .reason = "no Iterator impl on ${display_type(iter_type)}",
         }
@@ -357,13 +357,13 @@ resolve_or_synth_symbol :: fn(ctx: FnLowerCtx, name: string, span: Span) -> Symb
             // counter and the outer loop never terminates (infinite loop).
             fresh :: fresh_synthetic_symbol(ctx, name)
             return Symbol {
-                .id         = fresh.id,
-                .kind       = .Local,
-                .name       = name,
-                .module     = ctx.typed.resolved.path,
+                .id          = fresh.id,
+                .kind        = .Local,
+                .name,
+                .module      = ctx.typed.resolved.path,
                 .module_name = ctx.typed.resolved.path,
-                .visibility = .Private,
-                .defined_at = null,
+                .visibility  = .Private,
+                .defined_at  = null,
             }
         }
     }
@@ -434,37 +434,37 @@ try_lower_for_in_raw_array :: fn(
     user_body :: lower_block(ctx, for_stmt.body, false, for_stmt.id)
 
     arr_let :: LoweredLet {
-        .span = span, .name = arr_sym.name, .symbol = arr_sym,
+        .span, .name = arr_sym.name, .symbol = arr_sym,
         .type = iter_type, .value = iter_lowered,
     }
-    arr_ref :: LoweredIdent { .span = span, .type = iter_type, .symbol = arr_sym }
+    arr_ref :: LoweredIdent { .span, .type = iter_type, .symbol = arr_sym }
     len_let :: LoweredLet {
-        .span = span, .name = len_sym.name, .symbol = len_sym, .type = TY_I64,
-        .value = LoweredArrayLen { .span = span, .type = TY_I64, .target = arr_ref },
+        .span, .name = len_sym.name, .symbol = len_sym, .type = TY_I64,
+        .value = LoweredArrayLen { .span, .type = TY_I64, .target = arr_ref },
     }
     idx_init :: LoweredLet {
-        .span = span, .name = idx_sym.name, .symbol = idx_sym, .type = TY_I64,
-        .value = LoweredIntLit { .span = span, .type = TY_I64, .value = 0 },
+        .span, .name = idx_sym.name, .symbol = idx_sym, .type = TY_I64,
+        .value = LoweredIntLit { .span, .type = TY_I64, .value = 0 },
     }
-    idx_ref :: LoweredIdent { .span = span, .type = TY_I64, .symbol = idx_sym }
-    len_ref :: LoweredIdent { .span = span, .type = TY_I64, .symbol = len_sym }
+    idx_ref :: LoweredIdent { .span, .type = TY_I64, .symbol = idx_sym }
+    len_ref :: LoweredIdent { .span, .type = TY_I64, .symbol = len_sym }
 
     cond :: LoweredBinary {
-        .span = span, .type = TY_BOOL, .op = .Lt,
+        .span, .type = TY_BOOL, .op = .Lt,
         .left = idx_ref, .right = len_ref,
     }
     elem_access :: LoweredIndex {
-        .span = span, .type = array_elem_type,
+        .span, .type = array_elem_type,
         .target = arr_ref, .index = idx_ref,
     }
     bind_stmts :: bind_loop_var(ctx, lb.symbol, lb.name, lb.pattern, elem_access, array_elem_type, span)
     inc_stmt :: LoweredAssign {
-        .span = span, .target = idx_ref,
+        .span, .target = idx_ref,
         .value = mk_i64_plus_one(idx_ref, span),
     }
 
     loop_stmt :: LoweredLoop {
-        .span = span, .label = resolve_loop_label(ctx, for_stmt), .cond = cond,
+        .span, .label = resolve_loop_label(ctx, for_stmt), .cond,
         .body = prepend_stmts_to_block(bind_stmts, user_body),
         .step = [inc_stmt],
         .turns = LoopTurns {
@@ -481,7 +481,7 @@ try_lower_for_in_raw_array :: fn(
     block_stmts.push(idx_init)
     block_stmts.push(loop_stmt)
     return LoweredExprStmt {
-        .span = span,
+        .span,
         .expr = mk_void_block(block_stmts, span),
     }
 }
@@ -528,11 +528,11 @@ counted_walk :: fn(
 ) -> LoweredStmt {
     span :: for_stmt.span
     lb :: resolve_loop_binding(ctx, in_form.loop_var, span)
-    lo :: LoweredIntLit { .span = span, .type = counter_type, .value = bounds.lo }
-    hi :: LoweredIntLit { .span = span, .type = counter_type, .value = bounds.hi }
+    lo :: LoweredIntLit { .span, .type = counter_type, .value = bounds.lo }
+    hi :: LoweredIntLit { .span, .type = counter_type, .value = bounds.hi }
     user_body :: lower_block(ctx, for_stmt.body, false, for_stmt.id)
     counter_symbol :: fresh_synthetic_symbol(ctx, "for_v")
-    counter_ref :: LoweredIdent { .span = span, .type = counter_type, .symbol = counter_symbol }
+    counter_ref :: LoweredIdent { .span, .type = counter_type, .symbol = counter_symbol }
     bind_stmts :: bind_loop_var(ctx, lb.symbol, lb.name, lb.pattern, counter_ref, var_type, span)
     body :: prepend_stmts_to_block(bind_stmts, user_body)
     return counted_loop(
@@ -568,15 +568,15 @@ counted_loop :: fn(
 ) -> LoweredStmt {
     span :: for_stmt.span
     counter_init :: LoweredLet {
-        .span = span,
-        .name = name,
+        .span,
+        .name,
         .symbol = counter.symbol,
         .type = counter.type,
         .value = lo,
     }
     control :: range_loop_control(ctx, counter, hi, inclusive, span, prelude)
     loop_stmt :: LoweredLoop {
-        .span = span,
+        .span,
         .label = resolve_loop_label(ctx, for_stmt),
         .cond = control.cond,
         .body = hopping_body(body, counter, hi, inclusive, hops, span),
@@ -588,14 +588,14 @@ counted_loop :: fn(
             .counter = counter.symbol,
             .start = lo,
             .bound = hi,
-            .inclusive = inclusive,
+            .inclusive,
         }
     }
     block_stmts: LoweredStmt[]: [counter_init]
     block_stmts.push_all(prelude)
     block_stmts.push(loop_stmt)
     return LoweredExprStmt {
-        .span = span,
+        .span,
         .expr = mk_void_block(block_stmts, span),
     }
 }
@@ -612,10 +612,10 @@ walk_enum_values :: fn(
     span :: for_stmt.span
     elements: LoweredExpr[]: []
     for v in values {
-        elements.push(LoweredIntLit { .span = span, .type = walked, .value = v })
+        elements.push(LoweredIntLit { .span, .type = walked, .value = v })
     }
     array_type :: mk_array(var_type)
-    table :: LoweredArrayLit { .span = span, .type = array_type, .elements = elements }
+    table :: LoweredArrayLit { .span, .type = array_type, .elements }
     return try_lower_for_in_raw_array(ctx, for_stmt, in_form, table, array_type)
 }
 
@@ -663,7 +663,7 @@ try_lower_for_in_int_range :: fn(
     // The counter runs on the loop variable itself : nothing but the loop rebinds
     // it (T3041), so a closure copies its value when it is made.
     counter_ref :: LoweredIdent {
-        .span = span,
+        .span,
         .type = bound_type,
         .symbol = lb.symbol,
     }
@@ -732,21 +732,21 @@ hop_surrogates :: fn(
 ) -> LoweredStmt {
     code :: narrowest_integer(interval_join(CHAR_VALUES[0], CHAR_VALUES[1]))
     on_gap :: LoweredBinary {
-        .span = span,
+        .span,
         .type = TY_BOOL,
         .op = .Eq,
-        .left = LoweredCast { .span = span, .type = code, .value = counter },
-        .right = LoweredIntLit { .span = span, .type = code, .value = CHAR_VALUES[0].hi + 1 },
+        .left = LoweredCast { .span, .type = code, .value = counter },
+        .right = LoweredIntLit { .span, .type = code, .value = CHAR_VALUES[0].hi + 1 },
     }
     past_gap :: LoweredAssign {
-        .span = span,
+        .span,
         .target = counter,
-        .value = LoweredIntLit { .span = span, .type = counter.type, .value = CHAR_VALUES[1].lo },
+        .value = LoweredIntLit { .span, .type = counter.type, .value = CHAR_VALUES[1].lo },
     }
     hop: LoweredStmt[]: [past_gap]
     if !inclusive {
         at_end :: compare_counter(counter, .Gte, hi, span)
-        hop.push(if_then(at_end, [LoweredBreak { .span = span, .label = null }], span))
+        hop.push(if_then(at_end, [LoweredBreak { .span, .label = null }], span))
     }
     return if_then(on_gap, hop, span)
 }
@@ -793,14 +793,14 @@ range_loop_control :: fn(
     prelude: LoweredStmt[],
 ) -> RangeLoopControl {
     increment :: LoweredAssign {
-        .span = span,
+        .span,
         .target = counter,
         .value = LoweredBinary {
-            .span = span,
+            .span,
             .type = counter.type,
             .op = .Add,
             .left = counter,
-            .right = LoweredIntLit { .span = span, .type = counter.type, .value = 1 },
+            .right = LoweredIntLit { .span, .type = counter.type, .value = 1 },
         },
     }
     test :: compare_counter(counter, cmp_op_for_inclusive(inclusive), hi, span)
@@ -809,7 +809,7 @@ range_loop_control :: fn(
     }
     more :: bind_to_local(ctx, test, TY_BOOL, "more_turns", span, prelude)
     next_turn :: LoweredAssign {
-        .span = span,
+        .span,
         .target = more,
         .value = compare_counter(counter, .Lt, hi, span),
     }
@@ -822,9 +822,9 @@ compare_counter :: fn(
     hi: LoweredExpr,
     span: Span,
 ) -> LoweredExpr = LoweredBinary {
-    .span = span,
+    .span,
     .type = TY_BOOL,
-    .op = op,
+    .op,
     .left = counter,
     .right = hi,
 }

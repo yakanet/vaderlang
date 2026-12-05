@@ -172,7 +172,7 @@ mention_test_ident :: fn(name: string, id: i32) -> LoweredExpr = LoweredIdent {
 mention_test_lit :: fn(value: string) -> LoweredExpr = LoweredStringLit {
     .span = empty_span(),
     .type = TY_STRING,
-    .value = value,
+    .value,
 }
 
 mention_test_target :: fn() -> LoweredExpr = mention_test_ident("s", MENTION_TEST_ID)
@@ -183,7 +183,7 @@ mention_test_call :: fn(args: LoweredExpr[]) -> LoweredExpr = mk_lowered_call(
 )
 
 mention_test_block :: fn(stmts: LoweredStmt[], trailing: LoweredExpr | null) -> LoweredBlock =
-    LoweredBlock { .span = empty_span(), .type = TY_STRING, .stmts = stmts, .trailing = trailing }
+    LoweredBlock { .span = empty_span(), .type = TY_STRING, .stmts, .trailing }
 
 @test test_mentions_the_target_ident :: fn() -> void {
     assert(mentions_s(mention_test_target()), "a bare `s` is a read")

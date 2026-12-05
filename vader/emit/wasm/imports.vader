@@ -119,11 +119,11 @@ imported_functions :: fn(
             else return wait_for
         out.wait_for = wait_for
         out.add_builtins(
-            DEADLINE_BUILTINS.map((kind) -> CanonicalBuiltin { .kind = kind }).collect(),
+            DEADLINE_BUILTINS.map((kind) -> CanonicalBuiltin { .kind }).collect(),
         )
     }
     if out.threads {
-        out.add_builtins(THREAD_BUILTINS.map((kind) -> CanonicalBuiltin { .kind = kind }).collect())
+        out.add_builtins(THREAD_BUILTINS.map((kind) -> CanonicalBuiltin { .kind }).collect())
     }
     for b in out.builtins {
         out.by_builtin[builtin_name(b)] = i32(out.functions.len())
@@ -158,7 +158,7 @@ record_handles :: fn(
     holders: WitHolders,
 ) -> void {
     if t is WitStream | WitFuture {
-        imports.handles[type_id] = Handled { .type = t, .holders = holders }
+        imports.handles[type_id] = Handled { .type = t, .holders }
         return
     }
     if t !is WitTuple {
@@ -209,10 +209,10 @@ import_function :: fn(
     }
     core_type :: flat_type_of(function.type, declared) else return core_type
     index :: i32(imports.functions.len())
-    imports.by_function[key] = ImportedFunction { .index = index, .wit = wit }
+    imports.by_function[key] = ImportedFunction { .index, .wit }
     imports.functions.push(
         WasmImport {
-            .module = module,
+            .module,
             .name = function.name,
             .type_index = types.intern(core_type),
         },

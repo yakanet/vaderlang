@@ -76,8 +76,8 @@ named_decl :: fn(decl: LoweredDecl, typed: TypedProject) -> NamedDecl = match de
 named :: fn(
     mangled: string, origin: MonoEntry, params: LoweredParam[], typed: TypedProject,
 ) -> NamedDecl = NamedDecl {
-    .mangled = mangled,
-    .origin = origin,
+    .mangled,
+    .origin,
     .qualified = qualified_name(origin, mangled, params, typed),
 }
 

@@ -219,7 +219,7 @@ bake_decl :: fn(
         diags.push(comptime_error(.CannotEvaluate, vr.span, "the module declaring it is not typed"))
         return [mangle]
     }
-    ctx :: BakeScope { .layouts = state.bc.types, .program = program }
+    ctx :: BakeScope { .layouts = state.bc.types, .program }
     bridged :: value_to_comptime(ctx, outcome.value, vr.decl_type, vr.span)
     if bridged is Diagnostic {
         diags.push(bridged)

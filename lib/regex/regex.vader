@@ -135,7 +135,7 @@ MAX_GROUP_DEPTH: i64: 200
 /// and unanchored during `find` / `find_all` / `replace_all`.
 export compile :: fn(pattern: string) -> Pattern | RegexError {
     p :: Parser {
-        .pattern = pattern,
+        .pattern,
         .cursor = 0,
         .insts = [],
         .next_group_id = 1,
@@ -449,7 +449,7 @@ parse_atom :: fn(p: Parser) -> void | RegexError {
     // emit `InstChar` so the matcher and the pattern stay codepoint-aligned.
     [c, advance] :: p.pattern.codepoint_at_byte(p.cursor)
     p.cursor = p.cursor + advance
-    p.insts.push(InstChar { .c = c })
+    p.insts.push(InstChar { .c })
 }
 
 parse_escape :: fn(p: Parser) -> void | RegexError {
@@ -525,7 +525,7 @@ parse_char_class :: fn(p: Parser) -> void | RegexError {
         return RegexError { .msg = "unterminated character class", .position = start_pos }
     }
     p.cursor = p.cursor + 1
-    p.insts.push(InstClass { .ranges = ranges, .negated = negated })
+    p.insts.push(InstClass { .ranges, .negated })
 }
 
 read_class_char :: fn(p: Parser) -> char | RegexError {
@@ -855,12 +855,12 @@ add_thread :: fn(
         seen[pc] = gen
         inst :: p.insts[pc]
         match inst {
-            is InstJump -> { stack.push(WorkItem { .pc = inst.target, .groups = groups }) }
+            is InstJump -> { stack.push(WorkItem { .pc = inst.target, .groups }) }
             is InstSplit -> {
                 // Recursion visited `a` before `b` (a = higher priority) ; on a
                 // LIFO stack push `b` first so `a` pops (and fully drains) first.
-                stack.push(WorkItem { .pc = inst.b, .groups = groups })
-                stack.push(WorkItem { .pc = inst.a, .groups = groups })
+                stack.push(WorkItem { .pc = inst.b, .groups })
+                stack.push(WorkItem { .pc = inst.a, .groups })
             }
             is InstSave -> {
                 g: i64[]: []
@@ -869,15 +869,15 @@ add_thread :: fn(
                 stack.push(WorkItem { .pc = pc + 1, .groups = g })
             }
             is InstAnchorStart -> {
-                if pos == 0 { stack.push(WorkItem { .pc = pc + 1, .groups = groups }) }
+                if pos == 0 { stack.push(WorkItem { .pc = pc + 1, .groups }) }
             }
             is InstAnchorEnd -> {
                 if pos == input.byte_len() {
-                    stack.push(WorkItem { .pc = pc + 1, .groups = groups })
+                    stack.push(WorkItem { .pc = pc + 1, .groups })
                 }
             }
             is InstChar | InstAny | InstClass | InstMatch -> {
-                out.push(Thread { .pc = pc, .groups = groups })
+                out.push(Thread { .pc, .groups })
             }
         }
     }

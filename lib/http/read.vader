@@ -45,7 +45,7 @@ read_request :: fn(
         .method = start.method,
         .target = start.target,
         .version = start.version,
-        .headers = headers,
+        .headers,
         .body = body else LengthBody { .source = reader, .left = 0 },
     }
 }
@@ -97,9 +97,9 @@ parse_request_line :: fn(line: u8[]) -> RequestLine | HttpError {
         .msg = "method `${name.bytes_to_string()}` is not implemented",
     }
     return RequestLine {
-        .method = method,
+        .method,
         .target = target.bytes_to_string(),
-        .version = version,
+        .version,
     }
 }
 
@@ -146,8 +146,8 @@ StatusLine :: struct {
 response :: fn(start: StatusLine, headers: Headers, body: Reader) -> Response = Response {
     .status = start.status,
     .version = start.version,
-    .headers = headers,
-    .body = body,
+    .headers,
+    .body,
 }
 
 // The bytes of `HTTP/1.1 200 `, which a status line has at least.
@@ -172,7 +172,7 @@ parse_status_line :: fn(line: u8[]) -> StatusLine | HttpError {
     if !is_field_value(line[STATUS_LINE_HEAD..<line.len()]) {
         return malformed("the reason phrase holds a control byte")
     }
-    return StatusLine { .version = version, .status = Status(code) }
+    return StatusLine { .version, .status = Status(code) }
 }
 
 // Whether a response carries no content whatever its fields say (RFC 9112,
@@ -325,7 +325,7 @@ import "std/testing"
 // A reader of `text` that hands it out `size` bytes at a time, as a socket
 // may.
 cut :: fn(text: string, size: i64) = BufferedReader {
-    .source = FragmentedReader { .source = BytesReader { .content = text }, .size = size },
+    .source = FragmentedReader { .source = BytesReader { .content = text }, .size },
 }
 
 // Every way of cutting a message that a test is run under: a parser that
@@ -358,7 +358,7 @@ request_of :: fn(reader: BufferedReader) -> Request {
 }
 
 // A request for `/` by `method`, for the responses of a test to answer.
-asking :: fn(method: Method = .Get) -> Request = Request { .method = method, .target = "/" }
+asking :: fn(method: Method = .Get) -> Request = Request { .method, .target = "/" }
 
 // Whether reading `text` as a response fails as `kind`.
 response_fails :: fn(text: string, kind: HttpErrorKind) -> bool {
@@ -583,7 +583,7 @@ test_a_source_that_fails_is_reported_with_its_cause :: fn() -> void {
         .source = BytesReader { .content = "GET / HTTP/1.1\r\n" },
         .calls = 0,
     }
-    request :: read_request(BufferedReader { .source = source })
+    request :: read_request(BufferedReader { .source })
     if request !is HttpError {
         return assert(false, "a failed source fails the request")
     }

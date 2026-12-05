@@ -105,7 +105,7 @@ fold_literal_runs :: fn(operands: LoweredExpr[], span: Span) -> LoweredExpr[] {
         out.push(op)
     }
     if out.len() == 0 {
-        return [LoweredStringLit { .span = span, .type = TY_STRING, .value = "" }]
+        return [LoweredStringLit { .span, .type = TY_STRING, .value = "" }]
     }
     return out
 }
@@ -158,7 +158,7 @@ unreachable_buffer :: fn(why: string) -> LoweredExpr =
 
 // A `LoweredIdent` referencing a synthetic local (buffer / offset / param).
 synth_ident :: fn(sym: Symbol, ty: Type, span: Span) -> LoweredExpr =
-    LoweredIdent { .span = span, .type = ty, .symbol = sym }
+    LoweredIdent { .span, .type = ty, .symbol = sym }
 
 // Resolve a `std/core` free fn by name (the Writer / Buffer API). Returns `null`
 // only if std/core wasn't loaded, which the force-loaded prelude rules out.
@@ -295,27 +295,27 @@ lower_interpolation_buffer :: fn(ctx: FnLowerCtx, expr: StringLitExpr) -> Lowere
             tmp_ref :: bind_to_local(ctx, v, string_type, "p", span, stmts)
             blen_call :: library_call(ctx, blen_sym, [tmp_ref], TY_I64, span)
             if runtime_size == null { runtime_size = blen_call } else {
-                runtime_size = LoweredBinary { .span = span, .type = TY_I64, .op = .Add, .left = runtime_size, .right = blen_call }
+                runtime_size = LoweredBinary { .span, .type = TY_I64, .op = .Add, .left = runtime_size, .right = blen_call }
             }
             write_values.push(tmp_ref)
             write_kinds.push(.Str)
         }
     }
     // size = const_bytes + Σ byte_len(str tmps).
-    const_lit :: LoweredIntLit { .span = span, .type = TY_I64, .value = const_bytes }
+    const_lit :: LoweredIntLit { .span, .type = TY_I64, .value = const_bytes }
     size: LoweredExpr = const_lit
     if runtime_size != null {
-        size = LoweredBinary { .span = span, .type = TY_I64, .op = .Add, .left = const_lit, .right = runtime_size }
+        size = LoweredBinary { .span, .type = TY_I64, .op = .Add, .left = const_lit, .right = runtime_size }
     }
     buf_sym :: fresh_synthetic_symbol(ctx, "buf")
     stmts.push(LoweredLet {
-        .span = span, .name = buf_sym.name, .symbol = buf_sym, .type = buffer_type,
+        .span, .name = buf_sym.name, .symbol = buf_sym, .type = buffer_type,
         .value = library_call(ctx, nbb_sym, [size], buffer_type, span),
     })
     off_sym :: fresh_synthetic_symbol(ctx, "off")
     stmts.push(LoweredLet {
-        .span = span, .name = off_sym.name, .symbol = off_sym, .type = TY_I64,
-        .value = LoweredIntLit { .span = span, .type = TY_I64, .value = 0 },
+        .span, .name = off_sym.name, .symbol = off_sym, .type = TY_I64,
+        .value = LoweredIntLit { .span, .type = TY_I64, .value = 0 },
     })
     // `off = buf.write_X(off, value)` per part: the write returns the new offset.
     for i in 0..<write_values.len() {
@@ -327,10 +327,10 @@ lower_interpolation_buffer :: fn(ctx: FnLowerCtx, expr: StringLitExpr) -> Lowere
             .Str | .Text | .Display -> wstr_sym
         }
         call :: mk_lowered_call(wsym, [synth_ident(buf_sym, buffer_type, span), synth_ident(off_sym, TY_I64, span), wv], TY_I64, span)
-        stmts.push(LoweredAssign { .span = span, .target = synth_ident(off_sym, TY_I64, span), .value = call })
+        stmts.push(LoweredAssign { .span, .target = synth_ident(off_sym, TY_I64, span), .value = call })
     }
     return LoweredBlock {
-        .span = span, .type = string_type, .stmts = stmts,
+        .span, .type = string_type, .stmts,
         .trailing = mk_lowered_call(finish_sym, [synth_ident(buf_sym, buffer_type, span), synth_ident(off_sym, TY_I64, span)], string_type, span),
     }
 }
@@ -449,17 +449,17 @@ fold_test_lit :: fn(value: string) -> LoweredExpr = fold_test_lit_at(value, 1)
 // back: folding keeps the run's FIRST start and its LAST end.
 fold_test_lit_at :: fn(value: string, line: i32) -> LoweredExpr = LoweredStringLit {
     .span = Span {
-        .start = Position { .file = "t", .line = line, .column = 1, .offset = 0 },
-        .end = Position { .file = "t", .line = line, .column = 2, .offset = 1 },
+        .start = Position { .file = "t", .line, .column = 1, .offset = 0 },
+        .end = Position { .file = "t", .line, .column = 2, .offset = 1 },
     },
-    .type = TY_STRING, .value = value,
+    .type = TY_STRING, .value,
 }
 
 // An opaque (non-literal) leaf: what a variable operand lowers to.
 fold_test_opaque :: fn(name: string) -> LoweredExpr = LoweredIdent {
     .span = empty_span(), .type = TY_STRING,
     .symbol = Symbol {
-        .id = 1, .kind = .Local, .name = name, .module = "test",
+        .id = 1, .kind = .Local, .name, .module = "test",
         .module_name = "test",
         .visibility = .Private, .defined_at = null,
     },

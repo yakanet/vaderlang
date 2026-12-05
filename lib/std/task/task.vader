@@ -311,7 +311,7 @@ watch :: fn<T>(tasks: Task<T>[]) -> Group {
         } else {
             task.waiters.push(Waiter {
                 .thread = me,
-                .group = group,
+                .group,
                 .index = i,
             })
         }
@@ -528,7 +528,7 @@ fail_after_yields :: fn(code: i32, yields: i32) -> i32 | Failure {
     for _ in 0..<yields {
         yield_now()
     }
-    return Failure { .code = code }
+    return Failure { .code }
 }
 
 // Park until cancelled, then note that the `defer`s ran.

@@ -132,7 +132,7 @@ reject_overlapping_impl :: fn(
         return false
     }
     bucket :: "${impl_base_key(for_ty)}#${trait_key}"
-    shape :: ImplShape { .for_ty = for_ty, .args = args, .span = decl.span }
+    shape :: ImplShape { .for_ty, .args, .span = decl.span }
     seen :: by_base.get_or_put_with(bucket, () -> [])
     for other in seen {
         if may_coincide(for_ty, other.for_ty) && may_coincide_each(args, other.args) {
@@ -273,7 +273,7 @@ check_module_fn_redefinitions :: fn(
 
 // `d`, leading to `at`, as `message` says.
 first_defined_at :: fn(d: Diagnostic, at: Span, message: string) -> Diagnostic =
-    Diagnostic { ...d, .related = [Related { .span = at, .message = message }] }
+    Diagnostic { ...d, .related = [Related { .span = at, .message }] }
 
 // An explicitly-imported free fn of a module : the local name its import binds,
 // the signature key of its target, and where the import is written.

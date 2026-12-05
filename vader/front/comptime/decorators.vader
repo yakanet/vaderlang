@@ -76,7 +76,7 @@ record_decorator_value :: fn(
     program: EvaluatedProgram, use: DecoratorUse, context: ComptimeContext, diags: Diagnostic[],
 ) -> void {
     value :: decorator_value(use, context, diags) else return
-    program.decorator_values[use.written.id] = DecoratorValue { .use = use, .value = value }
+    program.decorator_values[use.written.id] = DecoratorValue { .use, .value }
 }
 
 // The value `use` builds ; null when an argument or a default fails, reported.
@@ -102,7 +102,7 @@ decorator_value :: fn(
             }
             elements.push(value)
         }
-        fields[variadic.field] = ArrayValue { .elements = elements, .type = variadic.type }
+        fields[variadic.field] = ArrayValue { .elements, .type = variadic.type }
     }
     if failed {
         return null
@@ -225,8 +225,8 @@ export value_arguments :: fn(
         field_value :: value.fields[name] else continue
         literal :: literal_of(field_value, span) else continue
         out.push(AST.CallArg {
-            .span = span,
-            .name = name,
+            .span,
+            .name,
             .value = literal,
             .spread = false,
         })
@@ -253,13 +253,13 @@ written_span :: fn(written: AST.Decorator, name: string, position: i64, variadic
 /// @return       null for a value no literal writes: a struct, a type.
 export literal_of :: fn(value: ComptimeValue, span: Span) -> AST.Expr | null = match value {
     is IntValue    -> int_literal(value, span)
-    is FloatValue  -> AST.FloatLitExpr { .span = span, .value = value.value }
-    is BoolValue   -> AST.BoolLitExpr { .span = span, .value = value.value }
-    is CharValue   -> AST.CharLitExpr { .span = span, .value = value.value }
+    is FloatValue  -> AST.FloatLitExpr { .span, .value = value.value }
+    is BoolValue   -> AST.BoolLitExpr { .span, .value = value.value }
+    is CharValue   -> AST.CharLitExpr { .span, .value = value.value }
     is StringValue -> string_literal(value.value, span)
-    is NullValue   -> AST.NullLitExpr { .span = span }
+    is NullValue   -> AST.NullLitExpr { .span }
     is EnumValue   -> AST.DotVariantExpr {
-        .span = span,
+        .span,
         .variant = value.variant,
         .variant_span = span,
     }
@@ -271,14 +271,14 @@ export literal_of :: fn(value: ComptimeValue, span: Span) -> AST.Expr | null = m
 // bits.
 int_literal :: fn(value: IntValue, span: Span) -> AST.Expr {
     if value.value < 0 && !value.type_name.starts_with("u") {
-        return AST.IntLitExpr { .span = span, .value = u64(0 -% value.value), .negative = true }
+        return AST.IntLitExpr { .span, .value = u64(0 -% value.value), .negative = true }
     }
-    return AST.IntLitExpr { .span = span, .value = u64(value.value) }
+    return AST.IntLitExpr { .span, .value = u64(value.value) }
 }
 
 string_literal :: fn(text: string, span: Span) -> AST.Expr = AST.StringLitExpr {
-    .span = span,
-    .parts = [AST.StringLitText { .value = text, .span = span }],
+    .span,
+    .parts = [AST.StringLitText { .value = text, .span }],
 }
 
 // An array literal, null when one of its elements has none.
@@ -287,7 +287,7 @@ array_literal :: fn(value: ArrayValue, span: Span) -> AST.Expr | null {
     for element in value.elements {
         elements.push(literal_of(element, span) else return null)
     }
-    return AST.SeqLitExpr { .span = span, .elements = elements }
+    return AST.SeqLitExpr { .span, .elements }
 }
 
 // ---- tests ----------------------------------------------------------------

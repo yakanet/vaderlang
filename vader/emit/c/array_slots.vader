@@ -152,7 +152,7 @@ slot_index :: fn(array: string, index: StackVal) -> CExpression = binary(
 // `((c_type*) array->buf->slots)[index]`.
 typed_slot :: fn(c_type: string, array: string, index: CExpression) -> CExpression = CIndex {
     .base = CParenthesized { .inner = cast("${c_type}*", verbatim("${array}->buf->slots")) },
-    .index = index,
+    .index,
 }
 
 // `offset(array) + <slot>u`: a constant slot of an array being built.
@@ -162,7 +162,7 @@ fresh_slot :: fn(array: string, slot: i32) -> CExpression =
 // `vader_array_box_slots(array->buf)[index]`.
 box_slot :: fn(array: string, index: CExpression) -> CExpression = CIndex {
     .base = call("vader_array_box_slots", [verbatim("${array}->buf")]),
-    .index = index,
+    .index,
 }
 
 /// Bind `pointer`'s array header to a cached `_slotarrK` C local, behind the
@@ -180,7 +180,7 @@ bind_array_local :: fn(s: FnState, pointer: CExpression) -> string {
     // trap in a debug one ; its definition in `runtime/c/vader.h` owns the
     // invariant that lets it be.
     statement_macro(s, "VADER_ARRAY_RESOLVE_BUF", [verbatim(arr)])
-    s.bound_arrays.push(BoundArray { .name = arr, .pointer = pointer })
+    s.bound_arrays.push(BoundArray { .name = arr, .pointer })
     return arr
 }
 

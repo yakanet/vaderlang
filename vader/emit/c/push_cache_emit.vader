@@ -139,7 +139,7 @@ pc_plan_for_loop :: fn(s: FnState, pc: i32) -> PushCache | null {
     if pc_slot_used_outside_push(s, pc, sc.end_pc, slot, pushes) {
         return null
     }
-    return PushCache { .opener_pc = pc, .slot = slot, .kind = kind }
+    return PushCache { .opener_pc = pc, .slot, .kind }
 }
 
 // Can this element kind be lifted? Packed only: a boxed or ref element needs a

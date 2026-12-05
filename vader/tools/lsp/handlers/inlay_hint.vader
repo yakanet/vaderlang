@@ -213,7 +213,7 @@ operator_hint_anchor :: fn(
                 next :: content.byte_at(off + 1)
                 if next == ':' || next == '=' {
                     return HintAnchor {
-                        .line = line,
+                        .line,
                         .character = li_character(li, line, off + 1),
                     }
                 }
@@ -406,13 +406,13 @@ anchor_before_token :: fn(
     if off < width || !content.matches_at(off - width, token) {
         return null
     }
-    return HintAnchor { .line = line, .character = li_character(li, line, off - width) }
+    return HintAnchor { .line, .character = li_character(li, line, off - width) }
 }
 
 // The 0-based anchor of a 1-based span position.
 anchor_at :: fn(li: LineIndex, pos: Position) -> HintAnchor {
     line :: pos.line - 1
-    return HintAnchor { .line = line, .character = li_character(li, line, pos.offset) }
+    return HintAnchor { .line, .character = li_character(li, line, pos.offset) }
 }
 
 /// Which side of a hint gets the editor's spacing: a type nested in an operator
@@ -443,7 +443,7 @@ build_hint :: fn(line: i32, character: i32, label: string, padding: HintPadding)
 import "std/testing"
 
 test_pos :: fn(offset: i64, line: i32, column: i32) -> Position =
-    Position { .file = "t.vader", .offset = offset, .line = line, .column = column }
+    Position { .file = "t.vader", .offset, .line, .column }
 
 // `operator_hint_anchor` reads only the name's `end` and the value's `start`, so
 // the other endpoint of each span is filler.

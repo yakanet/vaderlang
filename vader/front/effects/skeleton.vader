@@ -168,7 +168,7 @@ Skeleton :: struct {
 }
 
 /// The skeleton of a function of `params` parameters, before its body is walked.
-new_skeleton :: fn(params: i64) -> Skeleton = Skeleton { .params = params, .slots = params }
+new_skeleton :: fn(params: i64) -> Skeleton = Skeleton { .params, .slots = params }
 
 /// A slot that holds nothing yet.
 fresh_slot :: fn(s: Skeleton) -> i64 {
@@ -179,7 +179,7 @@ fresh_slot :: fn(s: Skeleton) -> i64 {
 
 /// Slot `into` holds what `from` holds, `path` further down.
 add_flow :: fn(s: Skeleton, into: i64, from: i64, path: PartPath = ROOT) -> void {
-    s.flows.push(Flow { .into = into, .from = from, .path = path })
+    s.flows.push(Flow { .into, .from, .path })
 }
 
 /// A new extra root, starting in `slot`, which a binding copies rather than aliases.
@@ -206,7 +206,7 @@ is_seed :: fn(s: Skeleton, root: i64) -> bool {
 /// root this returns the number of.
 add_copy :: fn(s: Skeleton, into: i64, from: i64) -> i64 {
     root :: s.next_root()
-    s.flows.push(Flow { .into = into, .from = from, .copy = root })
+    s.flows.push(Flow { .into, .from, .copy = root })
     return root
 }
 
@@ -228,12 +228,12 @@ add_mark :: fn(
     under: PartPath = ROOT,
 ) -> void {
     mark :: Mark {
-        .slot = slot,
-        .at = at,
+        .slot,
+        .at,
         .access = Access {
-            .path = path,
-            .effect = effect,
-            .under = under,
+            .path,
+            .effect,
+            .under,
         },
     }
     s.marks.push(mark)
@@ -260,14 +260,14 @@ add_site :: fn(
 ) -> i64 {
     result :: s.fresh_slot()
     site :: Site {
-        .targets = targets,
-        .args = args,
-        .result = result,
+        .targets,
+        .args,
+        .result,
         .first_argument = s.arguments,
-        .callee = callee,
-        .at = at,
-        .sources = sources,
-        .fn_args = fn_args,
+        .callee,
+        .at,
+        .sources,
+        .fn_args,
     }
     s.arguments += args.len()
     s.sites.push(site)
@@ -353,10 +353,10 @@ evaluate_roots :: fn(s: Skeleton, ctx: EvalCtx) -> RootEffects {
         }
     }
     return RootEffects {
-        .marked = marked,
-        .lent = lent,
-        .took = took,
-        .mixed = mixed,
+        .marked,
+        .lent,
+        .took,
+        .mixed,
     }
 }
 
@@ -525,7 +525,7 @@ at_path :: fn(r: Root, path: PartPath) -> Root {
     if path == r.path {
         return r
     }
-    return Root { .param = r.param, .path = path }
+    return Root { .param = r.param, .path }
 }
 
 // What a value holds of root `r` when it holds, `under` below itself, the part at
@@ -560,12 +560,12 @@ moved :: fn(
 // reaches all of `path`, which over-counts but misses nothing.
 placed :: fn(param: i64, path: PartPath, under: PartPath) -> Root {
     if is_cut(under) {
-        return Root { .param = param, .path = cut(path) }
+        return Root { .param, .path = cut(path) }
     }
     return Root {
-        .param = param,
-        .path = path,
-        .under = under,
+        .param,
+        .path,
+        .under,
     }
 }
 
@@ -878,7 +878,7 @@ plain_at :: fn(a: Access, path: PartPath) -> Access {
     if path == a.path && a.under == ROOT && is_plain(a) {
         return a
     }
-    return Access { .path = path, .effect = a.effect }
+    return Access { .path, .effect = a.effect }
 }
 
 // Whether `a` hands nothing to a function value.
@@ -912,7 +912,7 @@ UNSET :: UnsettledCallee {}
 
 // What an evaluation against `facts` reads, every callee alone in its component.
 test_ctx :: fn(facts: ParamEffects[][]) -> EvalCtx =
-    EvalCtx { .facts = facts, .any = any_effects() }
+    EvalCtx { .facts, .any = any_effects() }
 
 // What the function does with each of its parameters, from empty sets.
 evaluated :: fn(s: Skeleton, ctx: EvalCtx) -> ParamEffects[] {

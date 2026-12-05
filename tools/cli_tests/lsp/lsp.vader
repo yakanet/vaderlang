@@ -155,13 +155,13 @@ export Query :: struct {
 /// @param line       the zero-based line asked about.
 /// @param character  the character asked about, in UTF-16 code units.
 export ask :: fn(method: string, line: i64, character: i64) -> Query =
-    ask_at(method, Spot { .line = line, .character = character })
+    ask_at(method, Spot { .line, .character })
 
 /// The query `method` at `spot`.
 ///
 /// @param method  the method, `textDocument/references` say.
 /// @param spot    the position asked about, `position_of` a needle say.
-export ask_at :: fn(method: string, spot: Spot) -> Query = Query { .method = method, .at = spot }
+export ask_at :: fn(method: string, spot: Spot) -> Query = Query { .method, .at = spot }
 
 // The name of the document `drive` opens unless told another.
 DOCUMENT :: "lsp-test.vader"
@@ -418,7 +418,7 @@ start_client :: fn(
     folders_only: bool = false,
 ) -> Client {
     session :: open_session(server_args(), options) else panic(session.message())
-    client :: Client { .session = session }
+    client :: Client { .session }
     client.send(initialize(client.take_id(), dir, capabilities, folders_only))
     client.send(INITIALIZED)
     return client

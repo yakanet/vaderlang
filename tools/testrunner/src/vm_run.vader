@@ -44,7 +44,7 @@ program_bytecode :: fn(case: Case) -> string | CaseFailure {
         return pinned
     }
     // The snapshot holds the `@target` bodies of its own platform.
-    dumped :: DumpInput { .file = file }.dump_stage("bytecode")
+    dumped :: DumpInput { .file }.dump_stage("bytecode")
     if dumped.code != 0 {
         return CaseFailure { .message = "no bytecode for this host: ${dumped.err}" }
     }
@@ -84,6 +84,6 @@ run_program :: fn(case: Case, text: string) -> string {
     }
     path :: Path("${case.dir}/${BYTECODE_SNAPSHOT}")
     no_args: string[]: []
-    ran :: run_virt_text(text, path, no_args, VM.ProgramIo { .write = write })
+    ran :: run_virt_text(text, path, no_args, VM.ProgramIo { .write })
     return run_text(streams.stdout.to_string(), streams.stderr.to_string(), ran)
 }

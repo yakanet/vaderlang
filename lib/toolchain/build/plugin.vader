@@ -127,8 +127,8 @@ Nested implements BuildPlugin {
 test_plugins_hear_the_stream_in_the_order_they_were_plugged :: fn() -> void {
     ctx :: scripted_context(ScriptedLink { .events = [CompleteFrame { .code = 1 }] })
     log: string[]: []
-    ctx.use(Recorder { .name = "a", .log = log })
-    ctx.use(Recorder { .name = "b", .log = log })
+    ctx.use(Recorder { .name = "a", .log })
+    ctx.use(Recorder { .name = "b", .log })
     for _ in ctx.messages() {}
     assert_eq(log.len(), 2)
     assert_eq(log[0], "a complete 1")
@@ -139,7 +139,7 @@ test_plugins_hear_the_stream_in_the_order_they_were_plugged :: fn() -> void {
 test_a_build_started_from_a_plugin_is_refused :: fn() -> void {
     ctx :: scripted_context(ScriptedLink { .events = [CompleteFrame { .code = 0 }] })
     reported: string[]: []
-    ctx.use(Nested { .reported = reported })
+    ctx.use(Nested { .reported })
     ctx.emit_native()
     assert_eq(reported.len(), 1)
     assert_eq(reported[0], "H6013")
@@ -176,7 +176,7 @@ test_a_description_tells_the_plugins_nothing :: fn() -> void {
     ctx :: scripted_context(ScriptedLink { .events = [CompleteFrame { .code = 0 }] })
     ctx.asked_mode = .Describe
     log: string[]: []
-    ctx.use(Recorder { .name = "a", .log = log })
+    ctx.use(Recorder { .name = "a", .log })
     for _ in ctx.messages() {}
     assert_eq(log.len(), 0)
 }

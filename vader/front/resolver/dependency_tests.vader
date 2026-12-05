@@ -29,7 +29,7 @@ AST :: import "toolchain/ast"
 ///                     reaches, and those that went.
 export without_tests :: fn(files: SourceFile[], module_name: string) -> Untested {
     if !files.any_match((f) -> f.program.decls.any_match(is_test)) {
-        return Untested { .files = files }
+        return Untested { .files }
     }
     private_types :: Set<string> {}
     for f in files {

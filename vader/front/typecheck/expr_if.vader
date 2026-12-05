@@ -296,15 +296,15 @@ push_one_narrow :: fn(
 ) -> PushedNarrow {
     if field_key == "" {
         return PushedNarrow {
-            .sym_id = sym_id,
-            .field_key = field_key,
+            .sym_id,
+            .field_key,
             .prev = push_narrow(typed, sym_id, ty),
         }
     }
     return PushedNarrow {
-        .sym_id    = sym_id,
-        .field_key = field_key,
-        .prev      = push_field_narrow(typed, field_key, ty),
+        .sym_id,
+        .field_key,
+        .prev = push_field_narrow(typed, field_key, ty),
     }
 }
 
@@ -430,11 +430,11 @@ type_test_narrowing :: fn(
 ) -> IsNarrow {
     else_ty :: subtract_type_with_impls(base, narrowed, typed)
     return IsNarrow {
-        .sym_id    = sym_id,
+        .sym_id,
         .static_ty = base,
         .then_ty   = matched_within(base, narrowed, else_ty),
-        .else_ty   = else_ty,
-        .field_key = field_key,
+        .else_ty,
+        .field_key,
     }
 }
 

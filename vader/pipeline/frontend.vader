@@ -113,16 +113,16 @@ export prepare_evaluated_project_with :: fn(
         )
     }
     return EvaluatedPipeline {
-        .loaded             = loaded,
-        .typed              = evaluated.typed,
-        .evaluated          = evaluated,
-        .resolver_diags     = resolver_diags,
-        .typecheck_diags    = typecheck_diags,
-        .comptime_diags     = comptime_diags,
-        .file               = file,
-        .include_path_flags = include_path_flags,
-        .view               = view,
-        .build              = build,
+        .loaded,
+        .typed = evaluated.typed,
+        .evaluated,
+        .resolver_diags,
+        .typecheck_diags,
+        .comptime_diags,
+        .file,
+        .include_path_flags,
+        .view,
+        .build,
     }
 }
 

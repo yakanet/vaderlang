@@ -239,8 +239,8 @@ chosen_member :: fn(
     // By position, not by name : the overloads share it.
     target :: index.entry_at_offset(at.offset) else return null
     return ExternalHit {
-        .uri    = uri,
-        .target = target,
+        .uri,
+        .target,
         .module = index.module,
         .source = index.source,
     }

@@ -40,7 +40,7 @@ export handle_references :: fn(state: ServerState, params: JsonValue) -> JsonVal
         li :: line_index_cached(state, li_cache, path)
         items.push(location_json(state.uri_of(path), s.span.span_to_range_json(li)))
     }
-    return JsonArray { .items = items }
+    return JsonArray { .items }
 }
 
 // Fetch (and memoise) the LineIndex for `path` within one request.

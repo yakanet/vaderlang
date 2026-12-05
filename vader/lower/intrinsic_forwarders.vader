@@ -73,8 +73,8 @@ forwarded_binary :: fn(
     type: Type,
     span: Span,
 ) -> LoweredExpr = LoweredBinary {
-    .span = span,
-    .type = type,
+    .span,
+    .type,
     .op = lower_binary_op(forwarding.op),
     .left = operands[0],
     .right = operands[1],

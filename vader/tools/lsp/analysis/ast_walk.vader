@@ -54,7 +54,7 @@ export typed_cursor :: fn(state: ServerState, file_path: string, line: i32, char
         .decls = sf.program.decls,
         .typed = cached.result.typed,
         .line = l,
-        .column = column,
+        .column,
     }
 }
 
@@ -131,9 +131,9 @@ find_expr_with_mode :: fn(
     typed: TypedProgram,
 ) -> AST.Expr | null {
     st :: FindState {
-        .line = line,
-        .col = col,
-        .mode = mode,
+        .line,
+        .col,
+        .mode,
     }
     for d in decls {
         AST.inspect(d, (n) -> find_step(n, typed, st))
@@ -209,7 +209,7 @@ export find_binding_rhs_type_at :: fn(
     col: i32,
     typed: TypedProgram,
 ) -> Type | null {
-    st :: FindBindingState { .line = line, .col = col }
+    st :: FindBindingState { .line, .col }
     for d in decls {
         if AST.inspect(d, (n) -> binding_step(n, typed, st)) {
             return st.ty
@@ -379,7 +379,7 @@ export find_enclosing_call :: fn(
 /// @param col    1-based cursor column.
 /// @return       the containing expressions, innermost (smallest span) first.
 export enclosing_exprs :: fn(decls: AST.Decl[], line: i32, col: i32) -> AST.Expr[] {
-    st :: EncloseState { .line = line, .col = col }
+    st :: EncloseState { .line, .col }
     walk_enclosing(decls, st)
     return st.acc
 }
@@ -399,7 +399,7 @@ EncloseState :: struct {
 /// @param line   1-based cursor line.
 /// @param col    1-based cursor column.
 export enclosing_spans :: fn(decls: AST.Decl[], line: i32, col: i32) -> Span[] {
-    st :: EncloseState { .line = line, .col = col }
+    st :: EncloseState { .line, .col }
     walk_enclosing(decls, st)
     out: Span[]: []
     for e in st.acc {

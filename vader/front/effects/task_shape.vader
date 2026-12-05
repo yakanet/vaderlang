@@ -103,7 +103,7 @@ region_of :: fn(body: TaskBody, door: Door) -> Region {
             outer = r
         }
     }
-    region :: Region { .joins = joins }
+    region :: Region { .joins }
     if inner == null || outer == null {
         return region
     }
@@ -350,7 +350,7 @@ join_points :: fn(body: TaskBody, door: Door) -> JoinPoint[] {
 // The join at `at`, in `block`, of the task `door` opens.
 join_point :: fn(block: AST.BlockExpr, door: Door, at: Span) -> JoinPoint = JoinPoint {
     .block = block.span,
-    .at = at,
+    .at,
     .leaving = leaving_of(block, door.site.at, at),
 }
 

@@ -45,7 +45,7 @@ WitStage implements ModuleStage {
         } else is null {
             return null
         }
-        return ModuleSource { .text = text, .of_toolchain = folder.of_toolchain }
+        return ModuleSource { .text, .of_toolchain = folder.of_toolchain }
     }
 }
 
@@ -97,9 +97,9 @@ interface_name_of :: fn(path: string) -> InterfaceName {
         .package = WitPackageName {
             .namespace = package_part.byte_slice(0, colon),
             .name = package_part.byte_slice(colon + 1, package_part.byte_len()),
-            .version = version,
+            .version,
         },
-        .interface = interface,
+        .interface,
     }
 }
 
@@ -164,7 +164,7 @@ package_in :: fn(
     for entry in sort(entries, compare_ascending).filter((e: string) -> e.ends_with(".wit")) {
         path :: "${folder.path}/${entry}"
         text :: request.files.read_text(path) else return io_error(path, "cannot read the file")
-        sources.push(WitSource { .path = path, .text = text })
+        sources.push(WitSource { .path, .text })
     }
     read :: read_wit_package(sources, (dependency) -> stage.dependency_of(request, dependency))
         else return read
@@ -189,7 +189,7 @@ dependency_of :: fn(
 }
 
 io_error :: fn(path: string, message: string) -> WitError = WitError {
-    .message = message,
+    .message,
     .span = WitSpan { .file = path },
 }
 

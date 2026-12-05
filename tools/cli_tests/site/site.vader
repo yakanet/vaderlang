@@ -83,10 +83,10 @@ blocks_of :: fn(text: string) -> Block[] {
         }
         out.push(
             Block {
-                .language = language,
+                .language,
                 .body = body.join("\n"),
                 .line = opened + 1,
-                .adjacent = adjacent,
+                .adjacent,
             },
         )
         adjacent = true

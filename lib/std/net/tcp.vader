@@ -63,7 +63,7 @@ export TcpListener :: struct {
 ///   }
 export listen :: fn(address: SocketAddress, backlog: i32 = 128) -> TcpListener | IOError {
     socket :: system_listen(address, backlog) else return socket
-    return TcpListener { .socket = socket, .closed = AtomicBool {} }
+    return TcpListener { .socket, .closed = AtomicBool {} }
 }
 
 /// Wait for the next connection to `listener`, the other tasks running
@@ -146,7 +146,7 @@ export TcpStream :: struct {
 stream_of :: fn(socket: Socket) -> TcpStream {
     send_at_once(socket)
     return TcpStream {
-        .socket = socket,
+        .socket,
         .closed = AtomicBool {},
         .read_deadline = AtomicInt {},
         .write_deadline = AtomicInt {},
@@ -1124,7 +1124,7 @@ connected_ends :: fn() -> Ends | null {
         assert(false, "no connection: ${server.msg}")
         return null
     }
-    return Ends { .listener = listener, .client = client, .server = server }
+    return Ends { .listener, .client, .server }
 }
 
 close_ends :: fn(ends: Ends) -> void {

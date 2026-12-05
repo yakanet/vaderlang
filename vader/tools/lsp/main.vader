@@ -141,14 +141,14 @@ read_burst :: fn() -> Burst {
     for {
         frame :: P.read_frame() else {
             eprintln("lsp: transport error, exiting")
-            return Burst { .messages = messages, .broken = true }
+            return Burst { .messages, .broken = true }
         }
         message :: parsed_message(frame)
         if message != null {
             messages.push(message)
         }
         if !P.poll_pending(0) {
-            return Burst { .messages = messages, .broken = false }
+            return Burst { .messages, .broken = false }
         }
     }
 }

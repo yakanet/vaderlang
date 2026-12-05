@@ -18,7 +18,7 @@ import "tools/cli_tests/rpc"
 
 // The query `method` about `search`, for `workspace/symbol`.
 search_for :: fn(method: string, search: string) -> Query =
-    Query { ...ask(method, 0, 0), .search = search }
+    Query { ...ask(method, 0, 0), .search }
 
 // The `name` of each item of `items`.
 names_of :: fn(items: JsonValue[]) -> string[] =
@@ -255,7 +255,7 @@ test_code_lens_runs_each_test_and_the_module_through_the_client_command :: fn() 
         "code_lens",
         source,
         [ask("textDocument/codeLens", 0, 0)],
-        Project { .name = "t/lsp-test.vader", .files = files },
+        Project { .name = "t/lsp-test.vader", .files },
     )
     lenses :: array_at(results[0], [])
     shown :: lenses.map(
@@ -306,7 +306,7 @@ test_code_lens_leads_from_an_interceptor_to_its_decorator_and_its_around :: fn()
         "interceptor_lens",
         source,
         [ask("textDocument/codeLens", 0, 0)],
-        Project { .name = "t/lsp-test.vader", .files = files },
+        Project { .name = "t/lsp-test.vader", .files },
     )
     shown :: array_at(results[0], []).map(
         fn(l) {
@@ -338,7 +338,7 @@ test_a_project_module_outranks_a_shipped_namespace_of_the_same_name :: fn() -> v
         "project_outranks_namespace",
         source,
         [ask("textDocument/documentLink", 0, 0)],
-        Project { .files = files },
+        Project { .files },
     )
     target :: target_at(array_at(results[0], []), 2) else ""
     assert("/json/json.vader" in target, target)
@@ -358,7 +358,7 @@ test_the_library_root_is_searched_before_the_project :: fn() -> void {
         "library_root_first",
         source,
         [ask("textDocument/documentLink", 0, 0)],
-        Project { .files = files, .args = ["--library-root=${toolchain_home()}/lib"] },
+        Project { .files, .args = ["--library-root=${toolchain_home()}/lib"] },
     )
     target :: target_at(array_at(results[0], []), 2) else ""
     assert("/lib/json/" in target, target)
@@ -402,7 +402,7 @@ test_implementation_lists_every_target_body_including_a_foreign_one :: fn() -> v
             // On a name with no `@target` at all: null, not an empty array.
             ask("textDocument/implementation", 8, 2),
         ],
-        Project { .files = files },
+        Project { .files },
     )
     assert(results[0] is JsonArray, stringify(results[0]))
     bodies :: array_at(results[0], [])

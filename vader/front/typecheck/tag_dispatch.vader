@@ -106,7 +106,7 @@ tag_member :: fn(
     sig :: try_trait_method(trait_ty, name, typed) else return null
     member :: TypeMember {
         .ty         = substitute_self(sig, owner),
-        .decl       = decl,
+        .decl,
         .trait_key  = trait_key_of(trait_ty.symbol),
         .trait_args = trait_ty.args,
     }
@@ -117,7 +117,7 @@ tag_member :: fn(
     // implementor a trait value may hold is not.
     references :: owner is UnionType && owner.variants.all_match((v) -> v is StructType)
     hazard :: self_hazard(name, sig, guarded, references)
-    return TagMember { .member = member, .self_hazard = hazard }
+    return TagMember { .member, .self_hazard = hazard }
 }
 
 // The start of a T3098 detail when the signature `sig` (`Self` unsubstituted) cannot
@@ -197,7 +197,7 @@ union_trait_instance :: fn(u: UnionType, sym: Symbol, typed: TypedProgram) -> Tr
     for i in 0..<per_variant[0].len() {
         args.push(shared_argument(u.variants, per_variant, i) else return null)
     }
-    return TraitType { .symbol = sym, .args = args }
+    return TraitType { .symbol = sym, .args }
 }
 
 NO_TYPES: Type[]: []

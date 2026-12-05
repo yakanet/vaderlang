@@ -43,9 +43,9 @@ check_wasi :: fn(case: Case, dir: string) -> StageReport | CaseFailure {
     }
     return StageReport {
         .phase = WASI_PHASE,
-        .result = result,
+        .result,
         .duration_us = began.since().to_micros(),
-        .detail = detail,
+        .detail,
     }
 }
 

@@ -135,7 +135,7 @@ fix_entries :: fn(
         for [file, _] in written.originals {
             files.add(file)
         }
-        previous = FixRound { .originals = written.originals, .errors = errors }
+        previous = FixRound { .originals = written.originals, .errors }
     }
     println(fixed_summary(applied, files.len()))
     return 0
@@ -240,7 +240,7 @@ apply_round :: fn(by_file: Map<string, Fix[]>, root: string) -> WrittenRound | n
             println("${relative_to(file, root)}: ${fix.title}")
         }
     }
-    return WrittenRound { .applied = applied, .originals = originals }
+    return WrittenRound { .applied, .originals }
 }
 
 // Write each file of `originals` back as it was.

@@ -410,7 +410,7 @@ list_dir :: fn(path: string) -> ListedEntry[] | IOError {
         name :: dirent_name(p)
         if name != "." && name != ".." {
             kind :: path.kind_of_dirent(name, dirent_type(p))
-            out.push(ListedEntry { .name = name, .kind = kind })
+            out.push(ListedEntry { .name, .kind })
         }
     }
     return out
@@ -465,7 +465,7 @@ list_dir :: fn(path: string) -> ListedEntry[] | IOError {
         name :: find_data_name(data)
         if name != "." && name != ".." {
             kind :: kind_of_attributes(find_data_attributes(data), find_data_reparse_tag(data))
-            out.push(ListedEntry { .name = name, .kind = kind })
+            out.push(ListedEntry { .name, .kind })
         }
         if !find_next_file(h, data) {
             break

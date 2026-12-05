@@ -61,28 +61,28 @@ gated_build :: fn(
     slot :: new_global(project_ctx, module, "${name}.gate", make.params[0], span)
     gate :: synthetic_symbol(next_project_synthetic_id(project_ctx), .Local, "gate")
     run_args: LoweredExpr[]: [
-        LoweredIdent { .span = span, .type = gate_type, .symbol = gate },
-        LoweredIdent { .span = span, .type = mk_fn([], TY_VOID), .symbol = build },
+        LoweredIdent { .span, .type = gate_type, .symbol = gate },
+        LoweredIdent { .span, .type = mk_fn([], TY_VOID), .symbol = build },
     ]
     ran :: mk_lowered_call(fns.run_gated, run_args, TY_BOOL, span)
     refused :: LoweredIf {
-        .span       = span,
+        .span,
         .type       = TY_VOID,
         .cond       = maybe_negate(ran, true, span),
         .then_block = mk_void_block([reentered], span),
         .else_block = null,
     }
     return [
-        LoweredExprStmt { .span = span, .expr = mk_lowered_call(fns.monitor, [], TY_VOID, span) },
+        LoweredExprStmt { .span, .expr = mk_lowered_call(fns.monitor, [], TY_VOID, span) },
         LoweredLet {
-            .span   = span,
+            .span,
             .name   = gate.name,
             .symbol = gate,
             .type   = gate_type,
             .value  = mk_lowered_call(fns.gate_or_new, [slot], gate_type, span),
         },
-        set_global(slot, LoweredIdent { .span = span, .type = gate_type, .symbol = gate }),
-        LoweredExprStmt { .span = span, .expr = refused },
+        set_global(slot, LoweredIdent { .span, .type = gate_type, .symbol = gate }),
+        LoweredExprStmt { .span, .expr = refused },
     ]
 }
 
@@ -91,13 +91,13 @@ gated_build :: fn(
 gate_build_fn :: fn(
     origin: MonoEntry, mangled: string, build: Symbol, stmts: LoweredStmt[], span: Span,
 ) -> LoweredFnDecl = LoweredFnDecl {
-    .mangled     = mangled,
+    .mangled,
     .params      = [],
     .return_type = TY_VOID,
     .body        = mk_void_block(stmts, span),
     .origin      = MonoEntry {
         ...origin,
-        .mangled = mangled,
+        .mangled,
         .symbol  = build,
         .is_main = false,
     },

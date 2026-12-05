@@ -108,12 +108,12 @@ export make :: fn(
     id :: self.next
     self.next = id + 1
     return Symbol {
-        .id         = id,
-        .kind       = kind,
-        .name       = name,
-        .module      = module,
-        .module_name = module_name,
-        .visibility = visibility,
-        .defined_at = defined_at,
+        .id,
+        .kind,
+        .name,
+        .module,
+        .module_name,
+        .visibility,
+        .defined_at,
     }
 }

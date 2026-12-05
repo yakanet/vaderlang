@@ -332,7 +332,7 @@ export Access :: struct {
 // The access `a` of a function, handed to a function value: `Handed`, to the
 // function's parameter `fn_arg` of the value parameter `fn_param` holds.
 handed_to :: fn(path: PartPath, fn_param: i64, fn_arg: i64) -> Access = Access {
-    .path = path,
+    .path,
     .effect = .Handed,
     .fn_param = i32(fn_param),
     .fn_arg = i32(fn_arg),
@@ -475,7 +475,7 @@ include :: fn(
     effect: Effect,
     how: i64 = FIXED,
     then: i64 = NO_ACCESS,
-) -> bool = include_access(effects, Access { .path = path, .effect = effect }, how, then)
+) -> bool = include_access(effects, Access { .path, .effect }, how, then)
 
 // Add `a` to `effects`, as `include` does.
 include_access :: fn(
@@ -594,7 +594,7 @@ sorted_accesses :: fn(t: PathTable, effects: ParamEffects) -> Access[] {
     keyed: KeyedAccess[]: []
     for a in effects.accesses {
         key :: "${i64(a.effect)} ${t.display_path(a.path)}"
-        keyed.push(KeyedAccess { .key = key, .access = a })
+        keyed.push(KeyedAccess { .key, .access = a })
     }
     out: Access[]: []
     for k in sort(keyed, (x, y) -> x.key < y.key) {
@@ -661,7 +661,7 @@ test_a_plain_access_has_no_destination :: fn() -> void {
         Effect.Handed,
     ]
     for effect in effects {
-        a :: Access { .path = ROOT, .effect = effect }
+        a :: Access { .path = ROOT, .effect }
         destination :: ParamEffects {}.destination_in(a) else -1
         assert(destination == NO_DESTINATION, "a plain ${effect_label(effect)} access")
     }

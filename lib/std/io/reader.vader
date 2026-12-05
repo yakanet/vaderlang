@@ -339,8 +339,8 @@ import "std/testing"
 // A reader over `text` that hands out `size` bytes at a time through a buffer
 // of `capacity`: each test runs with the source whole, then cut everywhere.
 cut :: fn(text: string, size: i64, capacity: i64) = BufferedReader {
-    .source = FragmentedReader { .source = BytesReader { .content = text }, .size = size },
-    .capacity = capacity,
+    .source = FragmentedReader { .source = BytesReader { .content = text }, .size },
+    .capacity,
 }
 
 // Every way of cutting a short source that a test is run under.

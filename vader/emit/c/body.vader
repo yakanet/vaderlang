@@ -209,9 +209,9 @@ payload_cast :: fn(type: string, box: CExpression, field: string) -> CExpression
 /// @return            an expression of type `vader_box_t`.
 box_expr :: fn(value: CExpression, val: ValType, type_index: i32) -> CExpression = match val {
     .I8 | .I16 | .I32     -> box_call("i32", type_index, value)
-    .U8 | .U16 | .U32     -> box_call("i32", type_index, CCast { .types = ["int32_t", "uint32_t"], .value = value })
+    .U8 | .U16 | .U32     -> box_call("i32", type_index, CCast { .types = ["int32_t", "uint32_t"], .value })
     .I64                  -> box_call("i64", type_index, value)
-    .U64                  -> box_call("i64", type_index, CCast { .types = ["int64_t", "uint64_t"], .value = value })
+    .U64                  -> box_call("i64", type_index, CCast { .types = ["int64_t", "uint64_t"], .value })
     .F32                  -> box_call("f64", type_index, cast("double", value))
     .F64                  -> box_call("f64", type_index, value)
     .Bool                 -> box_call("bool", type_index, value)

@@ -88,7 +88,7 @@ export read_wit_package :: fn(sources: WitSource[], dependency: WitDependency) -
     r :: Resolution {
         .package = name,
         .package_text = wit_package_text(name),
-        .dependency = dependency,
+        .dependency,
     }
     for document in documents {
         for decl in document.interfaces.filter((i) -> is_stable(i.gate)) {
@@ -101,7 +101,7 @@ export read_wit_package :: fn(sources: WitSource[], dependency: WitDependency) -
             r.order.push(scope)
         }
     }
-    out :: WitPackage { .name = name, .interfaces = [] }
+    out :: WitPackage { .name, .interfaces = [] }
     for scope in r.order {
         interface :: r.interface_of(scope) else return interface
         out.interfaces.push(interface)
@@ -169,7 +169,7 @@ UsedName :: struct {
 
 // The names `decl` declares and brings in, each once.
 open_scope :: fn(decl: WitInterfaceDecl, owner: WitOwner) -> InterfaceScope | WitError {
-    scope :: InterfaceScope { .decl = decl, .owner = owner }
+    scope :: InterfaceScope { .decl, .owner }
     for used in decl.uses.filter((u) -> is_stable(u.gate)) {
         for n in used.names {
             taken :: scope.take_name(n.local, n.span) else return taken
@@ -243,7 +243,7 @@ function_of :: fn(
         params.push(
             WitParam {
                 .name = "self",
-                .type = WitHandle { .resource = resource, .is_borrow = true },
+                .type = WitHandle { .resource, .is_borrow = true },
             },
         )
     }
@@ -257,16 +257,16 @@ function_of :: fn(
         t :: r.type_of(scope, written) else return t
         result = t
     } else if decl.kind == .Constructor && resource != null {
-        result = WitHandle { .resource = resource }
+        result = WitHandle { .resource }
     }
     return WitNamedFunction {
         .name = function_name(decl, resource),
         .member = decl.name,
         .kind = decl.kind,
-        .resource = resource,
+        .resource,
         .type = WitFunction {
-            .params = params,
-            .result = result,
+            .params,
+            .result,
             .is_async = decl.is_async,
         },
     }
@@ -290,9 +290,9 @@ drop_of :: fn(resource: WitResource) -> WitNamedFunction = WitNamedFunction {
     .name = resource_drop_name(resource),
     .member = "drop",
     .kind = .Drop,
-    .resource = resource,
+    .resource,
     .type = WitFunction {
-        .params = [WitParam { .name = "self", .type = WitHandle { .resource = resource } }],
+        .params = [WitParam { .name = "self", .type = WitHandle { .resource } }],
         .result = null,
     },
 }
@@ -365,9 +365,9 @@ named_type :: fn(
     )
     target :: r.used_type(used) else return target
     return WitAlias {
-        .name = name,
+        .name,
         .owner = scope.owner,
-        .target = target,
+        .target,
     }
 }
 
@@ -414,9 +414,9 @@ declared_type :: fn(r: Resolution, scope: InterfaceScope, decl: WitTypeDecl) -> 
         is WitAliasDef    -> {
             target :: r.type_of(scope, definition.target) else return target
             WitAlias {
-                .name = name,
-                .owner = owner,
-                .target = target,
+                .name,
+                .owner,
+                .target,
             }
         }
         is WitRecordDef   -> {
@@ -427,9 +427,9 @@ declared_type :: fn(r: Resolution, scope: InterfaceScope, decl: WitTypeDecl) -> 
                 fields.push(WitParam { .name = field.name, .type = t })
             }
             WitRecord {
-                .name = name,
-                .owner = owner,
-                .fields = fields,
+                .name,
+                .owner,
+                .fields,
             }
         }
         is WitVariantDef  -> {
@@ -439,22 +439,22 @@ declared_type :: fn(r: Resolution, scope: InterfaceScope, decl: WitTypeDecl) -> 
                 cases.push(WitCase { .name = c.name, .type = t })
             }
             WitVariant {
-                .name = name,
-                .owner = owner,
-                .cases = cases,
+                .name,
+                .owner,
+                .cases,
             }
         }
         is WitEnumDef     -> WitEnum {
-            .name = name,
+            .name,
             .cases = definition.cases.map((c) -> c.name).collect(),
-            .owner = owner,
+            .owner,
         }
         is WitFlagsDef    -> WitFlags {
-            .name = name,
-            .owner = owner,
+            .name,
+            .owner,
             .flags = definition.flags.map((f) -> f.name).collect(),
         }
-        is WitResourceDef -> WitResource { .name = name, .owner = owner }
+        is WitResourceDef -> WitResource { .name, .owner }
     }
 }
 
@@ -479,16 +479,16 @@ type_of :: fn(r: Resolution, scope: InterfaceScope, written: WitTypeExpr) -> Wit
         }
         is WitListExpr   -> {
             element :: r.type_of(scope, written.element) else return element
-            WitList { .element = element }
+            WitList { .element }
         }
         is WitOptionExpr -> {
             value :: r.type_of(scope, written.value) else return value
-            WitOption { .value = value }
+            WitOption { .value }
         }
         is WitResultExpr -> {
             ok :: r.optional_type_of(scope, written.ok) else is WitError { return ok }
             error :: r.optional_type_of(scope, written.error) else is WitError { return error }
-            WitResult { .ok = ok, .error = error }
+            WitResult { .ok, .error }
         }
         is WitTupleExpr  -> {
             elements: WitType[]: []
@@ -496,11 +496,11 @@ type_of :: fn(r: Resolution, scope: InterfaceScope, written: WitTypeExpr) -> Wit
                 t :: r.type_of(scope, e) else return t
                 elements.push(t)
             }
-            WitTuple { .elements = elements }
+            WitTuple { .elements }
         }
         is WitFutureExpr -> {
             value :: r.optional_type_of(scope, written.value) else is WitError { return value }
-            WitFuture { .value = value }
+            WitFuture { .value }
         }
         is WitStreamExpr -> {
             element :: written.element
@@ -540,13 +540,13 @@ no_dependency :: fn(name: WitPackageName) -> WitPackage | WitError =
     wit_error(WitSpan { .file = "" }, "no package `${wit_package_text(name)}`")
 
 read_alone :: fn(text: string) -> WitPackage {
-    source :: WitSource { .path = "test.wit", .text = text }
+    source :: WitSource { .path = "test.wit", .text }
     read :: read_wit_package([source], no_dependency) else panic(read.message())
     return read
 }
 
 failure_of :: fn(text: string) -> string {
-    source :: WitSource { .path = "test.wit", .text = text }
+    source :: WitSource { .path = "test.wit", .text }
     read :: read_wit_package([source], no_dependency)
         else return "${read.span.line}:${read.span.column}: ${read.message}"
     return "no error"

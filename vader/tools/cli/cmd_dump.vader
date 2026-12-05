@@ -59,10 +59,10 @@ cmd_dump :: fn(args: string[]) -> i32 {
         .file = resolved.file,
         .modules = module_filter,
         .include_paths = include_path_flags,
-        .target = target,
+        .target,
         .project_root = resolved.project_root,
-        .annotate = annotate,
-        .line_directives = line_directives,
+        .annotate,
+        .line_directives,
         .verify_bounds = bounds_verification_enabled(),
     }
     return print_stage(dump_stage(input, stage))

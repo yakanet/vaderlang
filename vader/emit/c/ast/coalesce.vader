@@ -336,19 +336,19 @@ test_body :: fn(count: i32, second: ValType) -> TestBody {
     temporaries: CTemporary[]: []
     for id in 0..<count {
         temporaries.push(
-            CTemporary { .id = id, .val = if id == 1 {
+            CTemporary { .id, .val = if id == 1 {
                 second
             } else {
                 .Ref
             } },
         )
     }
-    return TestBody { .temporaries = temporaries, .root = CBlock { .body = [] } }
+    return TestBody { .temporaries, .root = CBlock { .body = [] } }
 }
 
 set :: fn(target: CExpression, value: CExpression) -> CStatement = CAssign {
-    .target = target,
-    .value = value,
+    .target,
+    .value,
 }
 use :: fn(value: CExpression) -> CStatement = CExpressionStatement {
     .expression = CCall { .callee = "use", .arguments = [value] },

@@ -107,7 +107,7 @@ push_text :: fn(out: DocSegment[], text: string) -> void {
         last.text = last.text + text
         return
     }
-    out.push(DocSegment { .text = text })
+    out.push(DocSegment { .text })
 }
 
 // The declaration the name `node` wrote stands for, an import followed to what it
@@ -145,9 +145,9 @@ struct_symbol :: fn(name: string, module: string) -> Symbol {
 
 // The range from `start` to `end` that names `symbol`.
 named_range :: fn(start: i64, end: i64, symbol: Symbol) -> Ty.NamedRange = Ty.NamedRange {
-    .start = start,
-    .end = end,
-    .symbol = symbol,
+    .start,
+    .end,
+    .symbol,
 }
 
 @test

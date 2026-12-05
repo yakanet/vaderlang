@@ -37,11 +37,11 @@ export resolve :: fn(host: string, port: u16) -> SocketAddress[] | IOError {
             .msg = "`${host}` holds no IPv6 address between its brackets",
             .kind = .InvalidInput,
         }
-        return [SocketAddress { .ip = ip, .port = port }]
+        return [SocketAddress { .ip, .port }]
     }
     written :: parse_ip(host)
     if written != null {
-        return [SocketAddress { .ip = written, .port = port }]
+        return [SocketAddress { .ip = written, .port }]
     }
     if is_localhost(host) {
         return [loopback(port), loopback_v6(port)]
@@ -103,7 +103,7 @@ resolved :: fn(host: string, port: u16, slots: u8[], count: i32) -> SocketAddres
     for k in 0..<i64(count) {
         slot :: slots[k * SOCKADDR_IN6_BYTES..<(k + 1) * SOCKADDR_IN6_BYTES].clone()
         address :: address_of(slot) else return address
-        out.push(SocketAddress { ...address, .port = port })
+        out.push(SocketAddress { ...address, .port })
     }
     return out
 }

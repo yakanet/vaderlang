@@ -51,9 +51,9 @@ emit_let_binding_leaves :: fn(
         // A general allocating `into()` fallback could land here if a
         // computed-body `Into<[...]>` impl ever needs it.
         out.push(LoweredExprStmt {
-            .span = span,
+            .span,
             .expr = LoweredUnreachable {
-                .span = span, .type = TY_VOID,
+                .span, .type = TY_VOID,
                 .reason = "destructure of ${display_type(target_type)} : no inlinable Into<[...]> coercion",
             },
         })
@@ -132,8 +132,8 @@ emit_array_destructure :: fn(
         leaf :: binding.elements[i]
         if !(leaf is WildcardBinding) {
             access :: LoweredIndex {
-                .span = span, .type = elem_type, .target = target,
-                .index = LoweredIntLit { .span = span, .type = TY_I64, .value = i },
+                .span, .type = elem_type, .target,
+                .index = LoweredIntLit { .span, .type = TY_I64, .value = i },
             }
             emit_let_leaf_array(ctx, leaf, access, elem_type, span, out)
         }
@@ -177,19 +177,19 @@ emit_tail_copy :: fn(
 ) -> void {
     idx_sym :: fresh_synthetic_symbol(ctx, "i")
     out.push(LoweredLet {
-        .span = span, .name = idx_sym.name, .symbol = idx_sym, .type = TY_I64,
-        .value = LoweredIntLit { .span = span, .type = TY_I64, .value = rest_index },
+        .span, .name = idx_sym.name, .symbol = idx_sym, .type = TY_I64,
+        .value = LoweredIntLit { .span, .type = TY_I64, .value = rest_index },
     })
-    idx_ref :: LoweredIdent { .span = span, .type = TY_I64, .symbol = idx_sym }
+    idx_ref :: LoweredIdent { .span, .type = TY_I64, .symbol = idx_sym }
     push_stmt :: LoweredExprStmt {
-        .span = span,
+        .span,
         .expr = LoweredArrayPush {
-            .span = span, .type = TY_VOID, .target = dest,
-            .value = LoweredIndex { .span = span, .type = elem_type, .target = target, .index = idx_ref },
+            .span, .type = TY_VOID, .target = dest,
+            .value = LoweredIndex { .span, .type = elem_type, .target, .index = idx_ref },
         },
     }
     inc_stmt :: LoweredAssign {
-        .span = span, .target = idx_ref,
+        .span, .target = idx_ref,
         .value = mk_i64_plus_one(idx_ref, span),
     }
     loop_stmts: LoweredStmt[]: []
@@ -197,11 +197,11 @@ emit_tail_copy :: fn(
     loop_stmts.push(inc_stmt)
     loop_body :: mk_void_block(loop_stmts, span)
     out.push(LoweredLoop {
-        .span = span, .label = null,
+        .span, .label = null,
         .cond = LoweredBinary {
-            .span = span, .type = TY_BOOL, .op = .Lt,
+            .span, .type = TY_BOOL, .op = .Lt,
             .left = idx_ref,
-            .right = LoweredArrayLen { .span = span, .type = TY_I64, .target = target },
+            .right = LoweredArrayLen { .span, .type = TY_I64, .target },
         },
         .body = loop_body,
         .step = [],
@@ -218,10 +218,10 @@ emit_tail_copy :: fn(
 /// @return      a `LoweredCellGet` when `sym` lives in a cell, else a plain ident.
 read_local_cell_aware :: fn(ctx: FnLowerCtx, sym: Symbol, type: Type, span: Span) -> LoweredExpr {
     if lives_in_cell(ctx, sym.id) {
-        cell_ref :: LoweredIdent { .span = span, .type = TY_UNRESOLVED, .symbol = sym }
-        return LoweredCellGet { .span = span, .type = type, .target = cell_ref, .value_type = type }
+        cell_ref :: LoweredIdent { .span, .type = TY_UNRESOLVED, .symbol = sym }
+        return LoweredCellGet { .span, .type, .target = cell_ref, .value_type = type }
     }
-    return LoweredIdent { .span = span, .type = type, .symbol = sym }
+    return LoweredIdent { .span, .type, .symbol = sym }
 }
 
 // A fixed array-destructure leaf (`a` in `[a, ...rest]`): binds the
@@ -256,9 +256,9 @@ emit_let_leaf :: fn(
             // implementation routes through `emit_array_destructure` (an
             // index-loop that fills a fresh array).
             out.push(LoweredExprStmt {
-                .span = span,
+                .span,
                 .expr = LoweredUnreachable {
-                    .span = span, .type = TY_VOID,
+                    .span, .type = TY_VOID,
                     .reason = "rest-binding (`...name`) lowering deferred",
                 },
             })
@@ -331,14 +331,14 @@ build_leaf_access :: fn(
 ) -> LoweredExpr {
     if target_type is ArrayType {
         return LoweredIndex {
-            .span = span, .type = elem_type, .target = target,
+            .span, .type = elem_type, .target,
             .index = LoweredIntLit {
-                .span = span, .type = TY_I64, .value = index,
+                .span, .type = TY_I64, .value = index,
             },
         }
     }
     return LoweredFieldAccess {
-        .span = span, .type = elem_type, .target = target,
+        .span, .type = elem_type, .target,
         .field = leaf_field_name(field_names, index),
     }
 }

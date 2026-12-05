@@ -193,7 +193,7 @@ fn_arg :: fn(ctx: WalkCtx, source: AST.Expr) -> LambdaArg | ParamArg | null {
         return LambdaArg { .params = ctx.lambda_params }
     }
     param :: ctx.param_named(source) else return null
-    return ParamArg { .param = param }
+    return ParamArg { .param }
 }
 
 // The parameter of the body whose function value `c` calls ; null for a call of

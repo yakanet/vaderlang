@@ -85,13 +85,13 @@ export has_run_time_tag :: fn(t: Type) -> bool = holding_of(t) == .Boxed
 
 // A value no primitive stores.
 held_as :: fn(kind: SlotKind, holding: TypeHolding) -> Representation =
-    Representation { .kind = kind, .holding = holding }
+    Representation { .kind, .holding }
 
 // A scalar stored as the primitive `name`.
 scalar_of :: fn(name: string, holding: TypeHolding) -> Representation = Representation {
-    .kind    = .Scalar,
-    .scalar  = name,
-    .holding = holding,
+    .kind   = .Scalar,
+    .scalar = name,
+    .holding,
 }
 
 // A union's: a pointer when every variant is an object or `null`, a box otherwise.

@@ -124,10 +124,10 @@ extern_prototype :: fn(imp: BcImport, types: BcType[]) -> string {
     signature :: CSignature {
         .result = extern_result_type(imp, types),
         .name = imp.extern_name,
-        .parameters = parameters,
+        .parameters,
     }
     printer :: CPrinter {}
-    printer.print_item(CPrototype { .signature = signature })
+    printer.print_item(CPrototype { .signature })
     prototype :: printer.printed_text().trim()
     return "${prototype}  // ${imp.mangled_name}${variadic_arguments(imp, types, fixed)}"
 }
@@ -161,9 +161,9 @@ named_parameter :: fn(imp: BcImport, types: BcType[], j: i64) -> CParameter {
     type :: extern_parameter_type(imp, types, j)
     names :: imp.signature.param_names
     if j >= names.len() {
-        return CParameter { .type = type }
+        return CParameter { .type }
     }
-    return CParameter { .type = type, .name = names[j] }
+    return CParameter { .type, .name = names[j] }
 }
 
 // ---- tests ----------------------------------------------------------------
@@ -187,7 +187,7 @@ listed_extern :: fn(
         .extern_name = name,
         .mangled_name = mangled,
         .signature = BcSignature {
-            .params = params,
+            .params,
             .results = [result],
             .param_types = unknown,
             .result_types = [-1],

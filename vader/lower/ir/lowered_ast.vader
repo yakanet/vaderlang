@@ -864,8 +864,8 @@ export INTRINSIC_ARRAY_CLEAR :: "array.clear"
 /// @param span   the source construct.
 export mk_array_reserve :: fn(count: LoweredExpr, type: Type, span: Span) -> LoweredIntrinsicCall =
     LoweredIntrinsicCall {
-        .span = span,
-        .type = type,
+        .span,
+        .type,
         .name = INTRINSIC_ARRAY_RESERVE,
         .args = [count],
         .param_types = [TY_I64],
@@ -885,8 +885,8 @@ export mk_array_repeat :: fn(
     span: Span,
 ) -> LoweredIntrinsicCall =
     LoweredIntrinsicCall {
-        .span = span,
-        .type = type,
+        .span,
+        .type,
         .name = INTRINSIC_ARRAY_REPEAT,
         .args = [source, count],
         .param_types = [type, TY_I64],
@@ -901,14 +901,14 @@ export mk_array_repeat :: fn(
 /// @param span        the source construct.
 export mk_pooled_struct_read :: fn(type: Type, pool_index: i64, span: Span) -> LoweredIndex =
     LoweredIndex {
-        .span = span,
-        .type = type,
+        .span,
+        .type,
         .target = LoweredDataConst {
-            .span = span,
+            .span,
             .type = mk_array(type),
-            .pool_index = pool_index,
+            .pool_index,
         },
-        .index = LoweredIntLit { .span = span, .type = TY_I64, .value = 0 },
+        .index = LoweredIntLit { .span, .type = TY_I64, .value = 0 },
         .bounds_safe = true,
     }
 
@@ -917,7 +917,7 @@ export mk_pooled_struct_read :: fn(type: Type, pool_index: i64, span: Span) -> L
 /// @param stmts  the statements.
 /// @param span   the source construct.
 export mk_void_block :: fn(stmts: LoweredStmt[], span: Span) -> LoweredBlock =
-    LoweredBlock { .span = span, .type = TY_VOID, .stmts = stmts, .trailing = null }
+    LoweredBlock { .span, .type = TY_VOID, .stmts, .trailing = null }
 
 /// A direct call to `sym` typed `ret`, its callee ident carrying the same span and
 /// type.
@@ -929,10 +929,10 @@ export mk_void_block :: fn(stmts: LoweredStmt[], span: Span) -> LoweredBlock =
 export mk_lowered_call :: fn(
     sym: Symbol, args: LoweredExpr[], ret: Type, span: Span,
 ) -> LoweredExpr = LoweredCall {
-    .span = span,
+    .span,
     .type = ret,
-    .callee = LoweredIdent { .span = span, .type = ret, .symbol = sym },
-    .args = args,
+    .callee = LoweredIdent { .span, .type = ret, .symbol = sym },
+    .args,
 }
 
 /// `e + 1`, an `i64` sum: the next index of a loop, the end past an included
@@ -941,11 +941,11 @@ export mk_lowered_call :: fn(
 /// @param e     the `i64` operand.
 /// @param span  the source construct.
 export mk_i64_plus_one :: fn(e: LoweredExpr, span: Span) -> LoweredExpr = LoweredBinary {
-    .span = span,
+    .span,
     .type = TY_I64,
     .op = .Add,
     .left = e,
-    .right = LoweredIntLit { .span = span, .type = TY_I64, .value = 1 },
+    .right = LoweredIntLit { .span, .type = TY_I64, .value = 1 },
 }
 
 /// The exclusive end of a range ending at `hi`: `hi` itself, or `hi + 1` when the
@@ -967,7 +967,7 @@ export adjust_hi_inclusive :: fn(hi: LoweredExpr, inclusive: bool, span: Span) -
 /// @param expr  the trailing expression.
 /// @param span  span of the wrapping block.
 export wrap_as_block :: fn(expr: LoweredExpr, span: Span) -> LoweredBlock = LoweredBlock {
-    .span = span,
+    .span,
     .type = expr.type,
     .stmts = [],
     .trailing = expr,
@@ -1021,9 +1021,9 @@ export fn_symbol_of :: fn(d: LoweredFnDecl) -> Symbol =
 /// @param kind  what it names.
 /// @param name  its name, the mangle of what it names.
 export synthetic_symbol :: fn(id: i32, kind: SymbolKind, name: string) -> Symbol = Symbol {
-    .id = id,
-    .kind = kind,
-    .name = name,
+    .id,
+    .kind,
+    .name,
     .module = "",
     .module_name = "",
     .visibility = .Private,

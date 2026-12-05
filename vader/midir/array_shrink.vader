@@ -41,7 +41,7 @@ export summarise_array_shrinking :: fn(p: CFGProject) -> ShrinkSummary {
         may_shrink.push(node_shrinks_by_itself(node))
     }
     solve_reachability(calls.graph, may_shrink)
-    return ShrinkSummary { .calls = calls, .may_shrink = may_shrink }
+    return ShrinkSummary { .calls, .may_shrink }
 }
 
 /// Whether running `ins` may shorten an array, as the range analysis asks it

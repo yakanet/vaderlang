@@ -226,7 +226,7 @@ bare_wildcard_fix :: fn(d: ImportDecl) -> Fix {
 // known.
 leading_to :: fn(d: Diagnostic, sym: Symbol, message: string) -> Diagnostic {
     at :: sym.defined_at else return d
-    return Diagnostic { ...d, .related = [Related { .span = at, .message = message }] }
+    return Diagnostic { ...d, .related = [Related { .span = at, .message }] }
 }
 
 add_named :: fn(
@@ -344,10 +344,10 @@ bind_import :: fn(
     sym :: factory.make(.ImportBinding, local, module_path, module_path, .Private, span)
     self.files[0].bindings[local] = sym
     self.imports[sym.id] = ImportInfo {
-        .path          = import_path,
-        .imported_name = imported_name,
-        .local         = local,
-        .binding_span  = span,
+        .path         = import_path,
+        .imported_name,
+        .local,
+        .binding_span = span,
     }
 }
 

@@ -44,7 +44,7 @@ check_extern_symbols :: fn(
                 diags.push(comptime_error(.VariadicExternWithoutHeader, extern_decorator.span, detail))
             }
             claim :: Claim {
-                .decl = decl,
+                .decl,
                 .module = module.module.module_name,
                 .span = symbol_span(decl, extern_decorator),
             }

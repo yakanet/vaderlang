@@ -393,7 +393,7 @@ test_member_completion_resolves_an_imported_structs_fields :: fn() -> void {
         "imported_member",
         CROSS_MODULE_MEMBER_SOURCE,
         [complete_at(Spot { .line = 6, .character = 13 })],
-        Project { .files = files },
+        Project { .files },
     )
     list :: results[0]
     assert(offers(list, "width"), shown(list))
@@ -435,7 +435,7 @@ test_completion_offers_wildcard_imported_names :: fn() -> void {
         "wildcard_names",
         WILDCARD_IMPORT_SOURCE,
         [complete_at(Spot { .line = 6, .character = 4 })],
-        Project { .files = files },
+        Project { .files },
     )
     list :: results[0]
     // Both the wildcard-exposed fn and struct are in scope unqualified.
@@ -468,7 +468,7 @@ test_member_completion_on_a_namespace_alias_lists_its_exports :: fn() -> void {
         "namespace_member",
         NAMESPACE_MEMBER_SOURCE,
         [complete_at(Spot { .line = 5, .character = 6 })],
-        Project { .files = files },
+        Project { .files },
     )
     list :: results[0]
     assert(offers(list, "greet"), shown(list))
@@ -505,7 +505,7 @@ test_completion_after_a_namespace_alias_in_a_struct_literal_lists_its_exports ::
         "namespace_type",
         NAMESPACE_TYPE_SOURCE,
         [complete_at(position_of(NAMESPACE_TYPE_SOURCE, "Badge {"))],
-        Project { .files = files },
+        Project { .files },
     )
     list :: results[0]
     assert(offers(list, "Badge"), shown(list))
@@ -692,7 +692,7 @@ test_completion_after_an_at_sign_offers_the_declared_decorators_that_fit :: fn()
             complete_at(position_of(src, "@Ro\n", 3)),
             complete_at(position_of(src, "@W.", 3)),
         ],
-        Project { .files = files },
+        Project { .files },
     )
     list :: results[0]
     assert(offers(list, "Hidden"), shown(list))

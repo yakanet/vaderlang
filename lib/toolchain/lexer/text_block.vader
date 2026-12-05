@@ -81,7 +81,7 @@ end_line :: fn(block: TextBlock) -> void {
 end_part :: fn(block: TextBlock, l: Lexer, emitted: bool) -> void {
     if emitted {
         for offset in block.part_lines {
-            block.lines.push(TextBlockLine { .part = l.tokens.len() - 1, .offset = offset })
+            block.lines.push(TextBlockLine { .part = l.tokens.len() - 1, .offset })
         }
     }
     block.part_lines.clear()

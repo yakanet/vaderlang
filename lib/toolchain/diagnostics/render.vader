@@ -110,7 +110,7 @@ export dump_diagnostics_with_file :: fn(diags: Diagnostic[]) -> string {
 /// @param base   the folder the files are named from; a file outside it keeps
 ///               its whole path.
 export dump_diagnostics_with_paths :: fn(diags: Diagnostic[], base: string) -> string =
-    render_diagnostics(diags, Channel { .files = true, .base = base })
+    render_diagnostics(diags, Channel { .files = true, .base })
 
 // How a renderer writes its block.
 Channel :: struct {
@@ -308,8 +308,8 @@ mk_diag_span :: fn(start: i32, end: i32) -> Span = Span {
 }
 
 mk_file_span :: fn(file: string) -> Span = Span {
-    .start = Position { .file = file, .offset = 0, .line = 1, .column = 1 },
-    .end = Position { .file = file, .offset = 1, .line = 1, .column = 2 },
+    .start = Position { .file, .offset = 0, .line = 1, .column = 1 },
+    .end = Position { .file, .offset = 1, .line = 1, .column = 2 },
 }
 
 @test

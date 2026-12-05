@@ -116,14 +116,14 @@ export summarise_over :: fn(
     components :: layer.components.clone()
     components.push_all((index.functions.len() - first).filled(() -> -1))
     base :: EffectBase {
-        .index = index,
-        .skeletons = skeletons,
-        .facts = facts,
-        .successors = successors,
-        .components = components,
+        .index,
+        .skeletons,
+        .facts,
+        .successors,
+        .components,
         .unsettled = [],
-        .frozen = frozen,
-        .widenings = widenings,
+        .frozen,
+        .widenings,
     }
     solved_unsettled :: solve_nodes(base, dirty)
     resolved :: Set<i32> {}
@@ -143,16 +143,16 @@ solved :: fn(index: CalleeIndex) -> EffectBase {
     facts: ParamEffects[][]: []
     successors: i32[][]: []
     walk_nodes(index, 0, skeletons, facts, successors, frozen, widenings)
-    graph :: Graph { .successors = successors }
+    graph :: Graph { .successors }
     base :: EffectBase {
-        .index = index,
-        .skeletons = skeletons,
-        .facts = facts,
-        .successors = successors,
+        .index,
+        .skeletons,
+        .facts,
+        .successors,
         .components = component_of_each_node(graph),
         .unsettled = [],
-        .frozen = frozen,
-        .widenings = widenings,
+        .frozen,
+        .widenings,
     }
     base.unsettled = solve_with(base, graph, (node) -> node)
     return base
@@ -235,13 +235,13 @@ settled :: fn(base: EffectBase) -> EffectSummary {
     spread_views(index, frozen, base.skeletons, base.facts, base.components, base.successors)
     note_initialisers(index, frozen, base.widenings)
     trace :: TraceCtx {
-        .index = index,
+        .index,
         .skeletons = base.skeletons,
         .facts = base.facts,
     }
     settle_frozen(frozen, trace, base.components)
     return EffectSummary {
-        .index = index,
+        .index,
         .facts = base.facts,
         .unsettled = base.unsettled,
         .frozen = frozen.sites,
@@ -388,9 +388,9 @@ initialiser_ctx :: fn(
 ) -> WalkCtx = WalkCtx {
     .s = new_skeleton(0),
     .typed = init.typed,
-    .index = index,
-    .frozen = frozen,
-    .widenings = widenings,
+    .index,
+    .frozen,
+    .widenings,
 }
 
 // What evaluating node `node` reads: the facts, the index's paths and its `any`,
@@ -401,9 +401,9 @@ node_ctx :: fn(
     components: i32[],
     node: i32,
 ) -> EvalCtx = EvalCtx {
-    .facts = facts,
-    .components = components,
-    .node = node,
+    .facts,
+    .components,
+    .node,
     .any = index.any,
 }
 

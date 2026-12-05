@@ -27,7 +27,7 @@ export mark_proven_accesses :: fn(p: CFGProject) -> CFGProject {
     out :: Map<string, CFGModule> {}
     for [id, m] in p.modules {
         functions :: m.functions.map((f) -> mark_in_function(f, shrinks)).collect()
-        out[id] = CFGModule { ...m, .functions = functions }
+        out[id] = CFGModule { ...m, .functions }
     }
     return CFGProject { ...p, .modules = out }
 }

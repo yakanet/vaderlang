@@ -370,9 +370,9 @@ note_stored_door :: fn(
         .launcher = intrinsic_name(site.callee),
     }
     door :: Door {
-        .site = site,
+        .site,
         .param = q,
-        .sending = sending,
+        .sending,
         .arg = flow.into,
         .stored = true,
     }

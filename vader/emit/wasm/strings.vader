@@ -744,9 +744,9 @@ side_of :: fn(frame: HelperFrame, ctx: ModuleCtx, atom: i32) -> CompareSide {
     start :: frame.local(.I32)
     length :: frame.local(.I32)
     return CompareSide {
-        .bytes = bytes,
-        .start = start,
-        .length = length,
+        .bytes,
+        .start,
+        .length,
         .reads = [
             local_set(entry, ctx.entry_at(local_get(atom))),
             local_set(bytes, entry_field(ctx, entry, ATOM_BYTES)),
@@ -823,7 +823,7 @@ define_string_bytes :: fn(ctx: ModuleCtx, key: string, type_id: i32) -> i32 {
     header :: HeaderFields {
         .type_id = i32_const(type_id),
         .element = i32_const(class_code(.U8)),
-        .length = length,
+        .length,
         .capacity = length,
         .offset = entry_field(ctx, entry, ATOM_START),
         .storage = entry_field(ctx, entry, ATOM_BYTES),

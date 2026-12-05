@@ -29,7 +29,7 @@ EntryTypes :: struct {
 /// @param subst  the entry's substitution (may be empty).
 /// @return       a fresh view.
 make_entry_types :: fn(typed: TypedProgram, subst: Substitution) -> EntryTypes {
-    return EntryTypes { .typed = typed, .subst = subst }
+    return EntryTypes { .typed, .subst }
 }
 
 /// Apply the entry's substitution to an arbitrary type. A range stays a range,

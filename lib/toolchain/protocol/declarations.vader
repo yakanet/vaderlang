@@ -331,7 +331,7 @@ DeclReader :: struct {
 
 read_declarations :: fn(r: FieldReader) -> AST.Decl[] | ProtocolError {
     files :: r.read_strings() else return files
-    d :: DeclReader { .fields = r, .files = files }
+    d :: DeclReader { .fields = r, .files }
     return d.read_list(read_decl)
 }
 
@@ -343,10 +343,10 @@ DeliveredModule :: struct {
 
 read_module :: fn(r: FieldReader) -> DeliveredModule | ProtocolError {
     files :: r.read_strings() else return files
-    d :: DeclReader { .fields = r, .files = files }
+    d :: DeclReader { .fields = r, .files }
     decorators :: d.read_decorators() else return decorators
     declarations :: d.read_list(read_decl) else return declarations
-    return DeliveredModule { .decorators = decorators, .declarations = declarations }
+    return DeliveredModule { .decorators, .declarations }
 }
 
 // A list after its count, each item read by `item`.
@@ -406,11 +406,11 @@ read_head :: fn(d: DeclReader) -> Head | ProtocolError {
     visibility :: d.read_visibility() else return visibility
     decorators :: d.read_decorators() else return decorators
     return Head {
-        .span = span,
-        .name = name,
-        .name_span = name_span,
-        .visibility = visibility,
-        .decorators = decorators,
+        .span,
+        .name,
+        .name_span,
+        .visibility,
+        .decorators,
     }
 }
 
@@ -426,12 +426,12 @@ read_decorator :: fn(d: DeclReader) -> AST.Decorator | ProtocolError {
     args :: d.read_call_args() else return args
     module_name :: d.fields.read_field() else return module_name
     return AST.Decorator {
-        .span = span,
-        .qualifier = qualifier,
-        .name = name,
-        .name_span = name_span,
-        .args = args,
-        .module_name = module_name,
+        .span,
+        .qualifier,
+        .name,
+        .name_span,
+        .args,
+        .module_name,
     }
 }
 
@@ -453,11 +453,11 @@ read_struct :: fn(d: DeclReader) -> AST.StructDecl | ProtocolError {
         .name = head.name,
         .name_span = head.name_span,
         .visibility = head.visibility,
-        .type_params = type_params,
-        .fields = fields,
-        .spreads = spreads,
+        .type_params,
+        .fields,
+        .spreads,
         .decorators = head.decorators,
-        .decorator_args = decorator_args,
+        .decorator_args,
     }
 }
 
@@ -473,14 +473,14 @@ read_struct_field :: fn(d: DeclReader) -> AST.StructField | ProtocolError {
     decorators :: d.read_decorators() else return decorators
     variadic :: d.fields.read_flag() else return variadic
     return AST.StructField {
-        .span = span,
-        .name = name,
-        .name_span = name_span,
-        .ty = ty,
-        .visibility = visibility,
+        .span,
+        .name,
+        .name_span,
+        .ty,
+        .visibility,
         .default = default_value,
-        .decorators = decorators,
-        .variadic = variadic,
+        .decorators,
+        .variadic,
     }
 }
 
@@ -489,9 +489,9 @@ read_spread :: fn(d: DeclReader) -> AST.StructSpread | ProtocolError {
     base :: d.read_expr() else return base
     at :: d.fields.read_integer() else return at
     return AST.StructSpread {
-        .span = span,
-        .base = base,
-        .at = at,
+        .span,
+        .base,
+        .at,
     }
 }
 
@@ -508,10 +508,10 @@ read_fn :: fn(d: DeclReader) -> AST.FnDecl | ProtocolError {
         .name = head.name,
         .name_span = head.name_span,
         .visibility = head.visibility,
-        .type_params = type_params,
-        .params = params,
-        .params_span = params_span,
-        .return_type = return_type,
+        .type_params,
+        .params,
+        .params_span,
+        .return_type,
         .body = null,
         .decorators = head.decorators,
         .sam_synthetic = false,
@@ -538,14 +538,14 @@ read_param :: fn(d: DeclReader) -> AST.FnParam | ProtocolError {
         return pattern
     }
     return AST.FnParam {
-        .span = span,
-        .name = name,
-        .name_span = name_span,
-        .ty = ty,
-        .default_value = default_value,
-        .variadic = variadic,
-        .decorators = decorators,
-        .pattern = pattern,
+        .span,
+        .name,
+        .name_span,
+        .ty,
+        .default_value,
+        .variadic,
+        .decorators,
+        .pattern,
     }
 }
 
@@ -558,8 +558,8 @@ read_enum :: fn(d: DeclReader) -> AST.EnumDecl | ProtocolError {
         .name = head.name,
         .name_span = head.name_span,
         .visibility = head.visibility,
-        .header = header,
-        .variants = variants,
+        .header,
+        .variants,
         .decorators = head.decorators,
     }
 }
@@ -578,12 +578,12 @@ read_variant :: fn(d: DeclReader) -> AST.EnumVariant | ProtocolError {
     }
     decorators :: d.read_decorators() else return decorators
     return AST.EnumVariant {
-        .span = span,
-        .name = name,
-        .value = value,
-        .value_span = value_span,
-        .data = data,
-        .decorators = decorators,
+        .span,
+        .name,
+        .value,
+        .value_span,
+        .data,
+        .decorators,
     }
 }
 
@@ -599,9 +599,9 @@ read_trait :: fn(d: DeclReader) -> AST.TraitDecl | ProtocolError {
         .name = head.name,
         .name_span = head.name_span,
         .visibility = head.visibility,
-        .type_params = type_params,
-        .requires = requires,
-        .members = members,
+        .type_params,
+        .requires,
+        .members,
         .decorators = head.decorators,
     }
 }
@@ -614,12 +614,12 @@ read_impl :: fn(d: DeclReader) -> AST.ImplDecl | ProtocolError {
     for_type :: d.read_expr() else return for_type
     members :: d.read_members() else return members
     return AST.ImplDecl {
-        .span = span,
-        .type_params = type_params,
-        .for_type = for_type,
-        .implemented = implemented,
-        .members = members,
-        .decorators = decorators,
+        .span,
+        .type_params,
+        .for_type,
+        .implemented,
+        .members,
+        .decorators,
     }
 }
 
@@ -634,8 +634,8 @@ read_alias :: fn(d: DeclReader) -> AST.TypeAliasDecl | ProtocolError {
         .name = head.name,
         .name_span = head.name_span,
         .visibility = head.visibility,
-        .type_params = type_params,
-        .aliased = aliased,
+        .type_params,
+        .aliased,
         .decorators = head.decorators,
     }
 }
@@ -651,8 +651,8 @@ read_const :: fn(d: DeclReader) -> AST.ConstDecl | ProtocolError {
         .name = head.name,
         .name_span = head.name_span,
         .visibility = head.visibility,
-        .ty = ty,
-        .value = value,
+        .ty,
+        .value,
         .decorators = head.decorators,
     }
 }
@@ -668,11 +668,11 @@ read_assert :: fn(d: DeclReader) -> AST.AssertDecl | ProtocolError {
         return message_span
     }
     return AST.AssertDecl {
-        .span = span,
-        .condition = condition,
-        .message = message,
-        .message_span = message_span,
-        .decorators = decorators,
+        .span,
+        .condition,
+        .message,
+        .message_span,
+        .decorators,
     }
 }
 
@@ -689,9 +689,9 @@ read_type_param :: fn(d: DeclReader) -> AST.TypeParam | ProtocolError {
         return default_type
     }
     return AST.TypeParam {
-        .span = span,
-        .name = name,
-        .bound = bound,
+        .span,
+        .name,
+        .bound,
         .default = default_type,
     }
 }
@@ -702,10 +702,10 @@ read_import :: fn(d: DeclReader) -> AST.ImportDecl | ProtocolError {
     path :: d.fields.read_field() else return path
     binding :: d.read_import_binding() else return binding
     return AST.ImportDecl {
-        .span = span,
-        .path = path,
-        .binding = binding,
-        .decorators = decorators,
+        .span,
+        .path,
+        .binding,
+        .decorators,
     }
 }
 
@@ -721,12 +721,12 @@ read_import_binding :: fn(d: DeclReader) -> AST.ImportBinding | ProtocolError {
 
 read_namespace_binding :: fn(d: DeclReader) -> AST.NamedNamespaceImport | ProtocolError {
     name :: d.fields.read_field() else return name
-    return AST.NamedNamespaceImport { .name = name }
+    return AST.NamedNamespaceImport { .name }
 }
 
 read_destructure_binding :: fn(d: DeclReader) -> AST.DestructureImport | ProtocolError {
     names :: d.read_list(read_import_name) else return names
-    return AST.DestructureImport { .names = names }
+    return AST.DestructureImport { .names }
 }
 
 read_import_name :: fn(d: DeclReader) -> AST.ImportName | ProtocolError {
@@ -735,7 +735,7 @@ read_import_name :: fn(d: DeclReader) -> AST.ImportName | ProtocolError {
     alias :: d.fields.read_optional_field() else is ProtocolError {
         return alias
     }
-    return AST.ImportName { .name = name, .alias = alias, .span = span }
+    return AST.ImportName { .name, .alias, .span }
 }
 
 read_visibility :: fn(d: DeclReader) -> AST.Visibility | ProtocolError {
@@ -751,7 +751,7 @@ read_span :: fn(d: DeclReader) -> Span | ProtocolError {
     file :: d.files[index]
     start :: d.fields.read_place(file) else return start
     end :: d.fields.read_place(file) else return end
-    return Span { .start = start, .end = end }
+    return Span { .start, .end }
 }
 
 read_optional_span :: fn(d: DeclReader) -> Span | null | ProtocolError = d.read_optional(read_span)

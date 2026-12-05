@@ -154,7 +154,7 @@ bound_by_slot :: fn(
         }
         unify_infer(instance, slot, typed.infer_solutions, held)
     }
-    record_site(typed, site, role, DirectFn { .decl = decl, .bindings = bindings })
+    record_site(typed, site, role, DirectFn { .decl, .bindings })
     note_instantiation_site(typed, site.id, site.span)
     solved :: zonk(instance, typed.infer_solutions)
     // The slot of an enclosing call may still hold its variables : the tables are

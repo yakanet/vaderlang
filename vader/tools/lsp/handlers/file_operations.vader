@@ -547,7 +547,7 @@ line_removal :: fn(span: Span, text: string) -> JsonValue {
     lines_removed :: SpanRange {
         .start_line = span.start.line - 1,
         .start_character = 0,
-        .end_line = end_line,
+        .end_line,
         .end_character = 0,
     }
     return edit_json(lines_removed, "")

@@ -103,7 +103,7 @@ cf_append_of :: fn(ctx: FnLowerCtx, st: LoweredStmt) -> CfAppend | null {
     if !cf_is_concat_call(ctx, value) {
         return null
     }
-    return CfAppend { .span = st.span, .target = target, .args = value.args }
+    return CfAppend { .span = st.span, .target, .args = value.args }
 }
 
 // True when `call` is the synthesised `concat_N` for its own arity. Keyed on the

@@ -112,8 +112,8 @@ export serve :: fn(
         stop :: StopSignal {}
         serving.push(
             Connection {
-                .stream = stream,
-                .stop = stop,
+                .stream,
+                .stop,
                 .task = launch(() -> serve_stream(stream, handler, own, stop)),
             },
         )
@@ -174,7 +174,7 @@ serve_stream :: fn(
     pace :: Pace {
         .deadlines = stream,
         .timeouts = options.timeouts,
-        .stop = stop,
+        .stop,
         .requests = options.requests,
     }
     end :: serve_paced(stream, stream, handler, options.limits, pace)
@@ -663,7 +663,7 @@ test_a_connection_cut_before_it_was_served_is_closed :: fn() -> void {
         [
             Connection {
                 .stream = accepted,
-                .stop = stop,
+                .stop,
                 .task = launch(() -> serve_stream(accepted, naming, ServeOptions {}, stop)),
             },
         ],

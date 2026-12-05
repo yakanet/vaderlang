@@ -139,9 +139,9 @@ listing_of :: fn(dir: string, listings: FolderListings) -> FolderListing | null 
         }
     }
     listing :: FolderListing {
-        .mtime = mtime,
-        .files = files,
-        .folders = folders,
+        .mtime,
+        .files,
+        .folders,
         .settled = now().to_unix_nanos() - mtime >= SETTLED_AFTER,
     }
     listings.kept[dir] = listing

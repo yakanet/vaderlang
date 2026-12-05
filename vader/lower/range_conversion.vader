@@ -188,7 +188,7 @@ checked_read :: fn(bound: LoweredIdent, result: Type, span: Span) -> LoweredExpr
     if result is RangeType {
         return LoweredIdent { ...bound, .type = result }
     }
-    return LoweredCast { .span = span, .type = result, .value = bound }
+    return LoweredCast { .span, .type = result, .value = bound }
 }
 
 // `value`, which the conversion has proved a value of `result`, as one : itself when
@@ -201,7 +201,7 @@ converted :: fn(value: LoweredExpr, result: Type, span: Span) -> LoweredExpr {
     if value is LoweredIntLit && result is RangeType | EnumType {
         return LoweredIntLit { ...value, .type = result }
     }
-    return LoweredCast { .span = span, .type = result, .value = value }
+    return LoweredCast { .span, .type = result, .value }
 }
 
 // Stop the program with `reason` where `value`, holding `source`, lies in none of
@@ -282,11 +282,11 @@ tested_runs :: fn(ctx: FnLowerCtx, t: Type) -> Interval[] | null {
 
 // `outcome`, once `value` has run for what it does.
 decided :: fn(value: LoweredExpr, outcome: bool, span: Span) -> LoweredExpr {
-    known :: LoweredBoolLit { .span = span, .type = TY_BOOL, .value = outcome }
+    known :: LoweredBoolLit { .span, .type = TY_BOOL, .value = outcome }
     if is_effect_free_read(value) {
         return known
     }
-    return with_prelude([LoweredExprStmt { .span = span, .expr = value }], known, span)
+    return with_prelude([LoweredExprStmt { .span, .expr = value }], known, span)
 }
 
 // Whether a value of `source` may lie below `bounds`, and above them : a lower end
@@ -468,30 +468,30 @@ bound_test :: fn(
     compared: Type,
     span: Span,
 ) -> LoweredExpr = LoweredBinary {
-    .span = span,
+    .span,
     .type = TY_BOOL,
-    .op = op,
+    .op,
     .left = value,
-    .right = LoweredIntLit { .span = span, .type = compared, .value = bound },
+    .right = LoweredIntLit { .span, .type = compared, .value = bound },
 }
 
 // `if stop { @unreachable(reason) }` : a value off its type stops the program, in
 // every build.
 stop_if :: fn(stop: LoweredExpr, reason: string, span: Span) -> LoweredStmt {
     trap :: LoweredExprStmt {
-        .span = span,
-        .expr = LoweredUnreachable { .span = span, .type = TY_VOID, .reason = reason },
+        .span,
+        .expr = LoweredUnreachable { .span, .type = TY_VOID, .reason },
     }
     return if_then(stop, [trap], span)
 }
 
 // `if cond { body }`.
 if_then :: fn(cond: LoweredExpr, body: LoweredStmt[], span: Span) -> LoweredStmt = LoweredExprStmt {
-    .span = span,
+    .span,
     .expr = LoweredIf {
-        .span = span,
+        .span,
         .type = TY_VOID,
-        .cond = cond,
+        .cond,
         .then_block = mk_void_block(body, span),
         .else_block = null,
     },

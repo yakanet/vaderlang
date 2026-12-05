@@ -51,7 +51,7 @@ kept_in :: fn(
 
 copied :: fn(fn_ctx: FnCtx, local: LocalId, span: Span) -> LocalId {
     dst :: fresh_tmp(fn_ctx, "operand", fn_ctx.locals[i64(local)].type)
-    emit(fn_ctx, InstrMove { .dst = dst, .src = local, .span = span })
+    emit(fn_ctx, InstrMove { .dst, .src = local, .span })
     return dst
 }
 

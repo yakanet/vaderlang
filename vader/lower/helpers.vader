@@ -149,7 +149,7 @@ fresh_synthetic_symbol :: fn(ctx: FnLowerCtx, hint: string) -> Symbol {
 wrap_stmts :: fn(span: Span, stmts: LoweredStmt[]) -> LoweredStmt {
     if stmts.len() == 1 { return stmts[0] }
     block :: mk_void_block(stmts, span)
-    return LoweredExprStmt { .span = span, .expr = block }
+    return LoweredExprStmt { .span, .expr = block }
 }
 
 /// Flatten a block's trailing expression into its `stmts` list. Useful
@@ -199,14 +199,14 @@ chain_all :: fn(span: Span, parts: LoweredExpr[], op: LoweredBinaryOp) -> Lowere
         kept.push(part)
     }
     if kept.len() == 0 {
-        return LoweredBoolLit { .span = span, .type = TY_BOOL, .value = neutral }
+        return LoweredBoolLit { .span, .type = TY_BOOL, .value = neutral }
     }
     accumulator: LoweredExpr = kept[0]
     for i in 1..<kept.len() {
         accumulator = LoweredBinary {
-            .span = span,
+            .span,
             .type = TY_BOOL,
-            .op = op,
+            .op,
             .left = accumulator,
             .right = kept[i],
         }
@@ -241,10 +241,10 @@ lower_cell_init :: fn(
     ctx: FnLowerCtx, symbol: Symbol, value: LoweredExpr, value_type: Type, span: Span,
 ) -> CellInit {
     if !lives_in_cell(ctx, symbol.id) {
-        return CellInit { .value = value, .slot_type = value_type }
+        return CellInit { .value, .slot_type = value_type }
     }
     cell :: LoweredCellNew {
-        .span = span, .type = TY_UNRESOLVED, .value = value, .value_type = value_type,
+        .span, .type = TY_UNRESOLVED, .value, .value_type,
     }
     return CellInit { .value = cell, .slot_type = TY_UNRESOLVED }
 }
@@ -264,7 +264,7 @@ cell_aware_let :: fn(
 ) -> LoweredStmt {
     init :: lower_cell_init(ctx, symbol, value, value_type, span)
     return LoweredLet {
-        .span = span, .name = name, .symbol = symbol, .type = init.slot_type, .value = init.value,
+        .span, .name, .symbol, .type = init.slot_type, .value = init.value,
     }
 }
 
@@ -282,7 +282,7 @@ env_slots :: fn(ctx: FnLowerCtx, captures: Capture[]) -> EnvSlot[] {
         } else {
             declared_type_of_symbol(ctx, symbol) else captures[i].type
         }
-        slots.push(EnvSlot { .field = "cap_${i}", .value_type = value_type })
+        slots.push(EnvSlot { .field = "cap_${i}", .value_type })
     }
     return slots
 }
@@ -306,14 +306,14 @@ env_lit_fields :: fn(ctx: FnLowerCtx, span: Span, captures: Capture[], slots: En
         value_type :: slots[i].value_type
         value :: if value_type != null {
             try_route_through_env(ctx, symbol, span, value_type) else LoweredIdent {
-                .span = span,
+                .span,
                 .type = value_type,
                 .symbol = instance_symbol(ctx, symbol),
             }
         } else {
             env_cell(ctx, symbol, span, captures[i].type)
         }
-        fields.push(LoweredStructLitField { .name = slots[i].field, .value = value })
+        fields.push(LoweredStructLitField { .name = slots[i].field, .value })
     }
     return fields
 }
@@ -348,15 +348,15 @@ env_cell :: fn(ctx: FnLowerCtx, symbol: Symbol, span: Span, type: Type) -> Lower
             return env_field(lifted, slot.field, span, TY_UNRESOLVED)
         }
     }
-    return LoweredIdent { .span = span, .type = type, .symbol = instance_symbol(ctx, symbol) }
+    return LoweredIdent { .span, .type, .symbol = instance_symbol(ctx, symbol) }
 }
 
 // `env.<field>` in a lifted body, read at `type`.
 env_field :: fn(lifted: LiftedFnContext, field: string, span: Span, type: Type) -> LoweredFieldAccess = LoweredFieldAccess {
-    .span = span,
-    .type = type,
-    .target = LoweredIdent { .span = span, .type = lifted.env_type, .symbol = lifted.env_symbol },
-    .field = field,
+    .span,
+    .type,
+    .target = LoweredIdent { .span, .type = lifted.env_type, .symbol = lifted.env_symbol },
+    .field,
 }
 
 /// Return a copy of `block` with `prefix` spliced in before its statements,
@@ -372,7 +372,7 @@ prepend_stmts_to_block :: fn(prefix: LoweredStmt[], block: LoweredBlock) -> Lowe
     stmts: LoweredStmt[]: []
     stmts.push_all(prefix)
     stmts.push_all(block.stmts)
-    return LoweredBlock { ...block, .stmts = stmts }
+    return LoweredBlock { ...block, .stmts }
 }
 
 // ---- operands --------------------------------------------------------------
@@ -391,9 +391,9 @@ bind_to_local :: fn(
 ) -> LoweredIdent {
     symbol :: fresh_synthetic_symbol(ctx, name)
     out.push(LoweredLet {
-        .span = span, .name = symbol.name, .symbol = symbol, .type = type, .value = value,
+        .span, .name = symbol.name, .symbol, .type, .value,
     })
-    return LoweredIdent { .span = span, .type = type, .symbol = symbol }
+    return LoweredIdent { .span, .type, .symbol }
 }
 
 // `value` itself when it is invariant, else a local bound to it in `out`.
@@ -466,7 +466,7 @@ settled_as :: fn(e: LoweredExpr, value: bool) -> LoweredExpr {
     literal :: LoweredBoolLit {
         .span = e.span,
         .type = TY_BOOL,
-        .value = value,
+        .value,
     }
     return with_prelude(effects_of(e), literal, e.span)
 }
@@ -497,7 +497,7 @@ with_prelude :: fn(prelude: LoweredStmt[], value: LoweredExpr, span: Span) -> Lo
         return value
     }
     return LoweredBlock {
-        .span = span, .type = value.type, .stmts = prelude, .trailing = value,
+        .span, .type = value.type, .stmts = prelude, .trailing = value,
     }
 }
 
@@ -516,7 +516,7 @@ import "std/testing"
 
 @test test_or_all_single_returns_input :: fn() -> void {
     span :: empty_span()
-    only: LoweredExpr: LoweredBoolLit { .span = span, .type = TY_BOOL, .value = true }
+    only: LoweredExpr: LoweredBoolLit { .span, .type = TY_BOOL, .value = true }
     parts: LoweredExpr[]: []
     parts.push(only)
     result :: or_all(span, parts)

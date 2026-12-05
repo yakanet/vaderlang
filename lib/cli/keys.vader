@@ -97,7 +97,7 @@ export decode_key :: fn(burst: string, from: i64) -> DecodedKey {
 // A single-byte press.
 one :: fn(key: Key) = DecodedKey {
     .press = KeyPress {
-        .key = key,
+        .key,
         .text = "",
     },
     .consumed = 1,

@@ -125,10 +125,10 @@ settle_tasks :: fn(
     successors: i32[][],
 ) -> TaskFault[] {
     ctx :: TaskCtx {
-        .index = index,
-        .skeletons = skeletons,
-        .facts = facts,
-        .components = components,
+        .index,
+        .skeletons,
+        .facts,
+        .components,
         .sending = skeletons.map((s) -> s.params.filled(() -> Sending {})).collect(),
         .left_running = skeletons.len().filled(() -> []),
     }
@@ -316,14 +316,14 @@ body_of :: fn(ctx: TaskCtx, node: i32) -> TaskBody {
     slots.spread(s, ctx.eval_ctx(node), flows)
     body :: TaskBody {
         .index = ctx.index,
-        .node = node,
+        .node,
         .decl = f.decl,
         .typed = f.typed,
-        .s = s,
-        .slots = slots,
-        .first_local = first_local,
-        .singleton_base = singleton_base,
-        .callee_stores = callee_stores,
+        .s,
+        .slots,
+        .first_local,
+        .singleton_base,
+        .callee_stores,
         .shape = shape_of(f.decl),
     }
     ctx.note_touches(body)
@@ -352,7 +352,7 @@ lambda_flows :: fn(ctx: TaskCtx, s: Skeleton) -> Flow[] {
             for p in lambda.params {
                 for a in site.args {
                     from :: a else continue
-                    out.push(Flow { .into = p, .from = from, .path = EVERYWHERE })
+                    out.push(Flow { .into = p, .from, .path = EVERYWHERE })
                 }
             }
         }
@@ -382,7 +382,7 @@ handed_to_param :: fn(a: Access, k: i64) -> bool = a.effect == .Handed && i64(a.
 eval_ctx :: fn(ctx: TaskCtx, node: i32) -> EvalCtx = EvalCtx {
     .facts = ctx.facts,
     .components = ctx.components,
-    .node = node,
+    .node,
     .any = ctx.index.any,
 }
 
@@ -425,7 +425,7 @@ note_touches :: fn(ctx: TaskCtx, body: TaskBody) -> void {
             touch :: Touch {
                 .root = r.param,
                 .path = below,
-                .kind = kind,
+                .kind,
                 .at = m.at,
                 .slot = m.slot,
             }
@@ -502,12 +502,12 @@ note_site_touches :: fn(ctx: TaskCtx, body: TaskBody, site: Site, stores: bool) 
                         touch :: Touch {
                             .root = r.param,
                             .path = below,
-                            .kind = kind,
+                            .kind,
                             .at = site.at,
-                            .by = by,
+                            .by,
                             .access = callee_access(target, params, q, i),
-                            .sent = sent,
-                            .through = through,
+                            .sent,
+                            .through,
                             .slot = arg,
                         }
                         body.touches.push(touch)
@@ -543,9 +543,9 @@ singleton_touch :: fn(body: TaskBody, st: SingletonTouch, at: Span, by: string, 
         .root = body.singleton_base + st.singleton,
         .path = st.path,
         .kind = st.kind,
-        .at = at,
-        .by = by,
-        .sent = sent,
+        .at,
+        .by,
+        .sent,
     }
 
 // The access at index `i` of what `target` does with its parameter `q`, when
@@ -605,7 +605,7 @@ crosses_task_shared :: fn(
     path: PartPath,
     kind: TouchKind,
 ) -> bool {
-    return ctx.crossing_from(SharedWalk { .kind = kind }, typed, t, path, 0) == .Crosses
+    return ctx.crossing_from(SharedWalk { .kind }, typed, t, path, 0) == .Crosses
 }
 
 // What a path followed down from a type meets.
@@ -760,9 +760,9 @@ note_doors :: fn(ctx: TaskCtx, body: TaskBody) -> void {
         for q in 0..<site.args.len() {
             sending :: ctx.sending_at(site, q) else continue
             door :: Door {
-                .site = site,
+                .site,
                 .param = q,
-                .sending = sending,
+                .sending,
                 .entry = body.lambda_source(site, q),
                 .forwards = forwarded_param(body, site, q),
                 .arg = site.args[q],
@@ -772,9 +772,9 @@ note_doors :: fn(ctx: TaskCtx, body: TaskBody) -> void {
         left :: ctx.left_running_at(site)
         if left.len() > 0 {
             door :: Door {
-                .site = site,
+                .site,
                 .sending = Sending { .launcher = intrinsic_name(site.callee) },
-                .left = left,
+                .left,
             }
             body.doors.push(door)
         }
@@ -1047,8 +1047,8 @@ named_fn_touches :: fn(ctx: TaskCtx, body: TaskBody, door: Door, out: Touch[]) -
 // What the task `door` opens does to root `r`, at `path`.
 sent_touch :: fn(r: Root, path: PartPath, kind: TouchKind, door: Door) -> Touch = Touch {
     .root = r.param,
-    .path = path,
-    .kind = kind,
+    .path,
+    .kind,
     .at = door.site.at,
     .by = "`${door.sending.launcher}`",
     .sent = true,

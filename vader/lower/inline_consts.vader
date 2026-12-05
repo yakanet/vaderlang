@@ -75,7 +75,7 @@ inline_consts :: fn(project: LoweredProject, project_ctx: LowerProjectCtx, guard
                     project.const_routes.push(ConstRoute {
                         .symbol = sym,
                         .type = d.type,
-                        .storage = storage,
+                        .storage,
                     })
                     if storage !is InlineConst {
                         changed = true
@@ -121,11 +121,11 @@ store_const :: fn(
     if guards && expr_runs_code(d.value) {
         body :: guarded_value(project_ctx, d, sym, decls)
         accessor :: add_accessor(project_ctx, d, sym, body, decls, project.const_fn_wrap)
-        return AccessorConst { .accessor = accessor }
+        return AccessorConst { .accessor }
     }
     if d.value is LoweredArrayLit || d.value is LoweredStructLit {
         accessor :: add_accessor(project_ctx, d, sym, value_block(d), decls, project.const_fn_wrap)
-        return AccessorConst { .accessor = accessor }
+        return AccessorConst { .accessor }
     }
     project.const_inline[sym.id] = d.value
     return InlineConst {}
@@ -158,13 +158,13 @@ add_copy :: fn(
         ...const_accessor_symbol(sym, next_project_synthetic_id(project_ctx)),
         .name = mangled,
     }
-    wrap :: ConstFnWrap { .fn_symbol = fn_symbol, .call_type = type }
+    wrap :: ConstFnWrap { .fn_symbol, .call_type = type }
     copies_by_name[mangled] = wrap
     project.const_fresh_copy[sym.id] = wrap
     value :: synthetic_symbol(next_project_synthetic_id(project_ctx), .Param, "value")
     copy :: LoweredFnDecl {
-        .mangled     = mangled,
-        .params      = [LoweredParam { .name = value.name, .symbol = value, .type = type }],
+        .mangled,
+        .params      = [LoweredParam { .name = value.name, .symbol = value, .type }],
         .return_type = type,
         .body        = null,
         .origin      = accessor_entry(d, fn_symbol),
@@ -185,7 +185,7 @@ add_accessor :: fn(
     wraps: Map<i32, ConstFnWrap>,
 ) -> string {
     fn_symbol :: const_accessor_symbol(sym, next_project_synthetic_id(project_ctx))
-    wraps[sym.id] = ConstFnWrap { .fn_symbol = fn_symbol, .call_type = d.type }
+    wraps[sym.id] = ConstFnWrap { .fn_symbol, .call_type = d.type }
     accessor :: synthesize_const_fn(d, fn_symbol, body)
     decls.push(accessor)
     return accessor.mangled
@@ -206,9 +206,9 @@ guarded_value :: fn(
 ) -> LoweredBlock {
     span :: d.value.span
     reentered :: LoweredExprStmt {
-        .span = span,
+        .span,
         .expr = LoweredUnreachable {
-            .span   = span,
+            .span,
             .type   = TY_VOID,
             .reason = "constant `${sym.name}` read while its value is computed",
         },
@@ -223,7 +223,7 @@ guarded_value :: fn(
         when_state(state, STARTED, reentered),
         set_global(state, state_value(span, STARTED)),
         LoweredLet {
-            .span   = span,
+            .span,
             .name   = value.name,
             .symbol = value,
             .type   = d.type,
@@ -232,10 +232,10 @@ guarded_value :: fn(
         set_global(state, state_value(span, IDLE)),
     ]
     return LoweredBlock {
-        .span     = span,
+        .span,
         .type     = d.type,
-        .stmts    = stmts,
-        .trailing = LoweredIdent { .span = span, .type = d.type, .symbol = value },
+        .stmts,
+        .trailing = LoweredIdent { .span, .type = d.type, .symbol = value },
     }
 }
 
@@ -268,7 +268,7 @@ gated_value :: fn(
     stmts: LoweredStmt[]: [set_global(slot, d.value)]
     decls.push(gate_build_fn(d.origin, "__compute_${d.mangled}", compute, stmts, span))
     return LoweredBlock {
-        .span     = span,
+        .span,
         .type     = d.type,
         .stmts    = gated_build(project_ctx, fns, sym.module, sym.name, compute, reentered, span),
         .trailing = slot,
@@ -308,9 +308,9 @@ try_data_pool :: fn(
     pool_index :: project.data_pool.len()
     project.data_pool.push(entry)
     project.const_inline[symbol.id] = LoweredDataConst {
-        .span = lit.span, .type = lit.type, .pool_index = pool_index,
+        .span = lit.span, .type = lit.type, .pool_index,
     }
-    return PooledConst { .pool_index = pool_index }
+    return PooledConst { .pool_index }
 }
 
 // Route a bakeable struct const into the data pool, as the single element of an
@@ -327,7 +327,7 @@ try_pool_struct :: fn(
     }
     span :: value.span
     wrapped :: LoweredArrayLit {
-        .span     = span,
+        .span,
         .type     = mk_array(value.type),
         .elements = [value],
     }
@@ -335,7 +335,7 @@ try_pool_struct :: fn(
     pool_index :: project.data_pool.len()
     project.data_pool.push(entry)
     project.const_inline[symbol.id] = mk_pooled_struct_read(value.type, pool_index, span)
-    return PooledConst { .pool_index = pool_index, .element = true }
+    return PooledConst { .pool_index, .element = true }
 }
 
 // The array literal a const's value pools from, expanding the repeat form.
@@ -359,7 +359,7 @@ pool_literal_of :: fn(value: LoweredExpr) -> LoweredArrayLit | null {
                     for el in base.elements { elements.push(el) }
                 }
                 return LoweredArrayLit {
-                    .span = base.span, .type = base.type, .elements = elements,
+                    .span = base.span, .type = base.type, .elements,
                 }
             }
         }
@@ -373,7 +373,7 @@ pool_literal_of :: fn(value: LoweredExpr) -> LoweredArrayLit | null {
 render_data_pool_entry :: fn(lit: LoweredArrayLit, element_name: string) -> DataPoolEntry | null {
     if element_name == "string" {
         values :: render_string_items(lit) else return null
-        return StrDataPoolEntry { .values = values }
+        return StrDataPoolEntry { .values }
     }
     // A union element is boxed, each with its own member: never a packed scalar.
     rendered :: if array_element_type(lit.type) is UnionType {
@@ -481,7 +481,7 @@ synthesize_const_fn :: fn(cd: LoweredConstDecl, fn_symbol: Symbol, body: Lowered
         .mangled     = "__const_${cd.mangled}",
         .params      = no_params,
         .return_type = cd.type,
-        .body        = body,
+        .body,
         .origin      = accessor_entry(cd, fn_symbol),
     }
 }

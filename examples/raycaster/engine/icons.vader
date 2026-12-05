@@ -84,8 +84,8 @@ opaque_bounds :: fn(canvas: u32[]) -> Bounds {
         }
     }
     return Bounds {
-        .left = left,
-        .top = top,
+        .left,
+        .top,
         .width = right - left + 1,
         .height = bottom - top + 1,
     }

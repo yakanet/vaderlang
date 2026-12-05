@@ -185,10 +185,10 @@ wrap_file :: fn(
         f.doc = null
     }
     return SourceFile {
-        .path = path,
-        .content = content,
+        .path,
+        .content,
         .program = parsed.program,
-        .origins = origins,
+        .origins,
     }
 }
 

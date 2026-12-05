@@ -57,7 +57,7 @@ block_entry_states :: fn(
         .headers = loop_headers(fn_, order),
         .widenings = [0] * n,
         .dirty = [false] * n,
-        .thresholds = thresholds,
+        .thresholds,
     }
     flow.states[i32(fn_.entry)] = new_range_state()
     flow.dirty[i32(fn_.entry)] = true

@@ -128,7 +128,7 @@ rewrite_callee :: fn(f: CFGFunction, elements: Type[], nullable: bool) -> CFGFun
     }
     return CFGFunction {
         ...f,
-        .locals = locals,
+        .locals,
         .blocks = new_blocks,
         .scalarised_results = if nullable { nullable_results(elements) } else { elements },
     }
@@ -162,7 +162,7 @@ rewrite_return_block :: fn(
         dst :: add_local(locals, "ret_elem", elements[i])
         instrs.push(InstrFieldGet {
             .span = t.span,
-            .dst = dst,
+            .dst,
             .target = returned,
             .field = "_${i}",
             .type = elements[i],
@@ -172,7 +172,7 @@ rewrite_return_block :: fn(
     return BasicBlock {
         ...b,
         .instructions = instrs,
-        .terminator = TermReturn { .span = t.span, .values = values },
+        .terminator = TermReturn { .span = t.span, .values },
     }
 }
 
@@ -199,7 +199,7 @@ rewrite_call_sites :: fn(
         next_id = emit_rewritten_block(b, chosen, by_symbol, locals, kept, extra, next_id)
     }
     kept.push_all(extra)
-    return CFGFunction { ...f, .locals = locals, .blocks = kept }
+    return CFGFunction { ...f, .locals, .blocks = kept }
 }
 
 // Rewrite one block's calls, pushing the block that keeps `b.id` onto `kept` and
@@ -244,16 +244,16 @@ emit_rewritten_block :: fn(
         } else {
             forwarded_symbol(ins.callee, shape.forward_to)
         }
-        instrs.push(InstrCall { ...ins, .dsts = fields, .callee = callee })
+        instrs.push(InstrCall { ...ins, .dsts = fields, .callee })
         rebuilt :: shape.rebuilt else {
             // The object is rebuilt on the spot. A caller that only destructures
             // it leaves the `struct.new` unread: DCE removes it, and nothing was
             // allocated. A caller that keeps the object pays what it already paid.
             instrs.push(InstrStructNew {
                 .span = ins.span,
-                .dst = dst,
+                .dst,
                 .type = ins.type,
-                .fields = fields,
+                .fields,
                 .stack = false,
             })
             continue
@@ -341,7 +341,7 @@ add_local :: fn(locals: CFGLocal[], hint: string, type: Type) -> LocalId {
     id :: LocalId(i32(locals.len()))
     locals.push(CFGLocal {
         .name = "\$${hint}_${locals.len()}",
-        .type = type,
+        .type,
         .symbol = null,
     })
     return id

@@ -92,7 +92,7 @@ note_run_at_once :: fn(ctx: TaskCtx, implemented: TraitType, door: Span) -> void
     if !ctx.run_at_once_keys.add(trait_key_of(implemented.symbol)) {
         return
     }
-    ctx.run_at_once.push(RunAtOnce { .implemented = implemented, .door = door })
+    ctx.run_at_once.push(RunAtOnce { .implemented, .door })
 }
 
 // Push onto `out` each write a member of an implementation of a trait several

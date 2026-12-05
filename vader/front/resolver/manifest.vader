@@ -95,7 +95,7 @@ export parse_manifest :: fn(text: string) -> Manifest {
                 both :: "entries `${same.name}` and `${name}`"
                 manifest.problems.push("${both} name one binary where case is ignored")
             } else if path is JsonString {
-                manifest.entries.push(ManifestEntry { .name = name, .path = string(path) })
+                manifest.entries.push(ManifestEntry { .name, .path = string(path) })
             } else {
                 manifest.problems.push("entry `${name}` is not the path of its entry file")
             }
@@ -184,7 +184,7 @@ string_array :: fn(strings: string[]) -> JsonValue {
     for s in strings {
         items.push(JsonString(s))
     }
-    return JsonArray { .items = items }
+    return JsonArray { .items }
 }
 
 // ---- tests ----------------------------------------------------------------

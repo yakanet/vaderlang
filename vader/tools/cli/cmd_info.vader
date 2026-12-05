@@ -77,9 +77,9 @@ project_info :: fn(dir: string, may_compile: bool) -> ProjectInfo | i32 {
         return manifest
     }
     return ProjectInfo {
-        .described_by = described_by,
+        .described_by,
         .root = normalized_path(dir),
-        .manifest = manifest,
+        .manifest,
         .stages = listed_driver_stages(dir.to_posix()),
     }
 }
@@ -203,7 +203,7 @@ stages_json :: fn(stages: ListedStage[]) -> Json.JsonValue {
         item["bodies"] = Json.JsonBool(stage.gives_bodies)
         items.push(Json.JsonObject { .entries = item })
     }
-    return Json.JsonArray { .items = items }
+    return Json.JsonArray { .items }
 }
 
 // The decorators of `givens` in the JSON report, each its `decorator`, then the
@@ -220,7 +220,7 @@ givens_json :: fn(givens: Given[]) -> Json.JsonValue {
         }
         items.push(Json.JsonObject { .entries = item })
     }
-    return Json.JsonArray { .items = items }
+    return Json.JsonArray { .items }
 }
 
 // `paths` as a JSON array, what the project writes for each under `label`.
@@ -236,7 +236,7 @@ paths_json :: fn(paths: ResolvedPath[], label: string) -> Json.JsonValue {
         }
         items.push(Json.JsonObject { .entries = item })
     }
-    return Json.JsonArray { .items = items }
+    return Json.JsonArray { .items }
 }
 
 status_of :: fn(p: ResolvedPath) -> string {
@@ -292,9 +292,9 @@ resolve_paths :: fn(info: ProjectInfo) -> Resolution {
         assets.push(resolved(asset, join_path(info.root, asset)))
     }
     return Resolution {
-        .entries = entries,
-        .roots = roots,
-        .assets = assets,
+        .entries,
+        .roots,
+        .assets,
         .debug_output = project_output_dir(info.root, false, null),
         .release_output = project_output_dir(info.root, true, null),
     }
@@ -304,7 +304,7 @@ resolve_paths :: fn(info: ProjectInfo) -> Resolution {
 resolved :: fn(declared: string, path: string) -> ResolvedPath {
     full :: normalized_path(path)
     return ResolvedPath {
-        .declared = declared,
+        .declared,
         .path = full,
         .found = exists(full),
     }

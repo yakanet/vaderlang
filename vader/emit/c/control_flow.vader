@@ -380,7 +380,7 @@ emit_return :: fn(s: FnState) -> void {
     }
     v :: pop(s)
     snapshot_type :: if v is StackLit { "" } else { c_type_for_val_bare(result) }
-    return_statement(s, CReturn { .value = coerced_as(s, v, result), .snapshot_type = snapshot_type })
+    return_statement(s, CReturn { .value = coerced_as(s, v, result), .snapshot_type })
 }
 
 // A multi-value return writes each value through its out-param and returns void.
@@ -405,6 +405,6 @@ emit_multi_return :: fn(s: FnState) -> void {
         v :: pop(s)
         stores.push(CAssign { .target = verbatim("*${out_param_name(idx)}"), .value = coerced_as(s, v, results[idx]) })
     }
-    return_statement(s, CReturn { .stores = stores })
+    return_statement(s, CReturn { .stores })
 }
 

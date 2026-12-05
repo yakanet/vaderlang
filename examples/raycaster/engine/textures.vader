@@ -68,7 +68,7 @@ load_picture :: fn(path: string) -> Picture {
     return Picture {
         .width = i32(image.width),
         .height = i32(image.height),
-        .pixels = pixels,
+        .pixels,
     }
 }
 

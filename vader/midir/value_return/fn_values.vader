@@ -73,21 +73,21 @@ forwarding_body :: fn(f: CFGFunction, copy_mangle: string) -> CFGFunction {
     span :: fn_span(f)
     return CFGFunction {
         ...f,
-        .locals = locals,
+        .locals,
         .blocks = [
             BasicBlock {
                 .id = BlockId(0),
                 .instructions = [
                     InstrCall {
-                        .span = span,
+                        .span,
                         .dsts = [result],
                         .callee = forwarded_symbol(f.origin.symbol else f.params[0].symbol, copy_mangle),
-                        .args = args,
+                        .args,
                         .type = f.return_type,
                     },
                 ],
-                .terminator = TermReturn { .span = span, .values = [result] },
-                .span = span,
+                .terminator = TermReturn { .span, .values = [result] },
+                .span,
             },
         ],
     }

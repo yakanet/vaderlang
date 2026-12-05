@@ -38,10 +38,10 @@ settle_block :: fn(ctx: FnLowerCtx, b: LoweredBlock) -> LoweredBlock {
     settle_stmts(ctx, b.stmts, stmts)
     trailing :: b.trailing
     if trailing == null || !holds_yield(trailing) {
-        return LoweredBlock { ...b, .stmts = stmts }
+        return LoweredBlock { ...b, .stmts }
     }
     settle_stmt(ctx, LoweredExprStmt { .span = trailing.span, .expr = trailing }, stmts)
-    return LoweredBlock { ...b, .stmts = stmts, .trailing = null }
+    return LoweredBlock { ...b, .stmts, .trailing = null }
 }
 
 settle_stmts :: fn(ctx: FnLowerCtx, stmts: LoweredStmt[], out: LoweredStmt[]) -> void {
@@ -62,7 +62,7 @@ settle_stmt :: fn(ctx: FnLowerCtx, s: LoweredStmt, out: LoweredStmt[]) -> void {
             out.push(
                 LoweredAssign {
                     ...s,
-                    .target = target,
+                    .target,
                     .value = settle_operand(ctx, s.value, out),
                 },
             )
@@ -72,7 +72,7 @@ settle_stmt :: fn(ctx: FnLowerCtx, s: LoweredStmt, out: LoweredStmt[]) -> void {
             out.push(
                 LoweredCellSet {
                     ...s,
-                    .target = target,
+                    .target,
                     .value = settle_operand(ctx, s.value, out),
                 },
             )
@@ -133,7 +133,7 @@ settle_if_stmt :: fn(ctx: FnLowerCtx, e: LoweredIf, cond: LoweredExpr, out: Lowe
             .span = e.span,
             .expr = LoweredIf {
                 ...e,
-                .cond = cond,
+                .cond,
                 .then_block = settle_block(ctx, e.then_block),
                 .else_block = if else_block == null { null } else { settle_block(ctx, else_block) },
             },
@@ -150,7 +150,7 @@ settle_loop :: fn(ctx: FnLowerCtx, s: LoweredLoop) -> LoweredLoop {
     settle_stmts(ctx, s.step, step)
     cond :: s.cond
     if cond == null || !holds_yield(cond) {
-        return LoweredLoop { ...s, .body = body, .step = step }
+        return LoweredLoop { ...s, .body, .step }
     }
     head: LoweredStmt[]: []
     test :: settle_value(ctx, cond, head)
@@ -176,7 +176,7 @@ settle_loop :: fn(ctx: FnLowerCtx, s: LoweredLoop) -> LoweredLoop {
         ...s,
         .cond = null,
         .body = LoweredBlock { ...body, .stmts = head },
-        .step = step,
+        .step,
         .turns = null,
     }
 }
@@ -262,7 +262,7 @@ settle_if :: fn(ctx: FnLowerCtx, e: LoweredIf, out: LoweredStmt[]) -> LoweredExp
     cond :: settle_operand(ctx, e.cond, out)
     else_block :: e.else_block
     if !holds_yield(e.then_block) && (else_block == null || !holds_yield(else_block)) {
-        return LoweredIf { ...e, .cond = cond }
+        return LoweredIf { ...e, .cond }
     }
     if else_block == null || e.type is NeverType || is_void(e.type) {
         settle_if_stmt(ctx, e, cond, out)
@@ -275,7 +275,7 @@ settle_if :: fn(ctx: FnLowerCtx, e: LoweredIf, out: LoweredStmt[]) -> LoweredExp
             .expr = LoweredIf {
                 .span = e.span,
                 .type = TY_VOID,
-                .cond = cond,
+                .cond,
                 .then_block = store_block(ctx, e.then_block, slot, e.type),
                 .else_block = store_block(ctx, else_block, slot, e.type),
             },
@@ -312,8 +312,8 @@ store_block :: fn(ctx: FnLowerCtx, b: LoweredBlock, slot: Symbol, type: Type) ->
                 .span = value.span,
                 .name = slot.name,
                 .symbol = slot,
-                .type = type,
-                .value = value,
+                .type,
+                .value,
             },
         )
     }
@@ -360,7 +360,7 @@ value_block :: fn(e: LoweredExpr) = LoweredBlock {
 bool_lit :: fn(e: LoweredBinary, value: bool) = LoweredBoolLit {
     .span = e.span,
     .type = e.type,
-    .value = value,
+    .value,
 }
 
 holds_yield :: fn(e: LoweredExpr) -> bool {

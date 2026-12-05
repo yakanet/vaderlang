@@ -96,7 +96,7 @@ export parse_glob :: fn(pattern: string, options: GlobOptions = GlobOptions {}) 
         tokens.push(token)
         i = after
     }
-    return Glob { .options = options, .tokens = tokens }
+    return Glob { .options, .tokens }
 }
 
 /// Whether the whole of `text` matches the pattern.
@@ -233,9 +233,9 @@ bracket_token :: fn(chars: char[], i: i64, pathname: bool) -> [GlobToken, i64] |
         }
         if c == ']' && j > first {
             bracket :: GlobBracket {
-                .ranges = ranges,
-                .classes = classes,
-                .negated = negated,
+                .ranges,
+                .classes,
+                .negated,
             }
             return [bracket, j + 1]
         }

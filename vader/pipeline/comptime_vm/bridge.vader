@@ -106,7 +106,7 @@ array_to_comptime :: fn(
         }
         elements.push(bridged)
     }
-    return Ct.ArrayValue { .elements = elements, .type = array_type }
+    return Ct.ArrayValue { .elements, .type = array_type }
 }
 
 // The array type among `ty`, or among its variants when it is a union: `ty` itself
@@ -146,7 +146,7 @@ struct_to_comptime :: fn(
         }
         fields[name] = bridged
     }
-    return Ct.StructValue { .type = instance, .fields = fields }
+    return Ct.StructValue { .type = instance, .fields }
 }
 
 // The name and type of field `i` of `instance`, laid out as `layout`: a tuple's
@@ -214,7 +214,7 @@ display_bridged_in :: fn(ctx: BakeScope, value: Vm.Value, ty: Type, span: Span) 
 // A scope whose type table holds `layouts`, with no program behind it: a struct's
 // fields then keep the width the VM tags them with.
 test_scope :: fn(layouts: BcType[]) -> BakeScope = BakeScope {
-    .layouts = layouts,
+    .layouts,
     .program = empty_typed_program(),
 }
 
@@ -224,20 +224,20 @@ test_point_symbol :: fn() -> Symbol =
 test_layout :: fn(symbol_id: i32, names: string[]) -> BcType {
     fields: BcField[]: []
     for name in names {
-        fields.push(BcField { .name = name, .type_index = 0 })
+        fields.push(BcField { .name, .type_index = 0 })
     }
     return BcStruct {
         .name = "test",
-        .fields = fields,
+        .fields,
         .c_name = "",
-        .symbol_id = symbol_id,
+        .symbol_id,
     }
 }
 
 @test
 test_bridge_tuple :: fn() -> void {
     fields: Vm.Value[]: [Vm.I32Val(7), Vm.StringVal("seven")]
-    value :: Vm.StructVal { .type_id = 0, .fields = fields }
+    value :: Vm.StructVal { .type_id = 0, .fields }
     scope :: test_scope([test_layout(-1, ["_0", "_1"])])
     ty :: mk_tuple([TY_I32, TY_STRING])
     shown :: display_bridged_in(scope, value, ty, empty_span())
@@ -247,7 +247,7 @@ test_bridge_tuple :: fn() -> void {
 @test
 test_bridge_struct_takes_its_union_variant :: fn() -> void {
     fields: Vm.Value[]: [Vm.I32Val(1), Vm.I32Val(2)]
-    value :: Vm.StructVal { .type_id = 0, .fields = fields }
+    value :: Vm.StructVal { .type_id = 0, .fields }
     point :: test_point_symbol()
     scope :: test_scope([test_layout(point.id, ["x", "y"])])
     ty :: mk_union([mk_struct(point, []), TY_NULL])
@@ -258,7 +258,7 @@ test_bridge_struct_takes_its_union_variant :: fn() -> void {
 @test
 test_bridge_struct_the_type_does_not_name :: fn() -> void {
     fields: Vm.Value[]: [Vm.I32Val(1), Vm.I32Val(2)]
-    value :: Vm.StructVal { .type_id = 0, .fields = fields }
+    value :: Vm.StructVal { .type_id = 0, .fields }
     scope :: test_scope([test_layout(test_point_symbol().id, ["x", "y"])])
     assert_eq(display_bridged_in(scope, value, TY_I32, empty_span()), "<diag>")
 }
@@ -266,7 +266,7 @@ test_bridge_struct_the_type_does_not_name :: fn() -> void {
 @test
 test_bridge_array_takes_its_union_variant :: fn() -> void {
     elements: Vm.Value[]: [Vm.I32Val(1), Vm.I32Val(200)]
-    value :: Vm.ArrayVal { .type_id = 0, .elements = elements }
+    value :: Vm.ArrayVal { .type_id = 0, .elements }
     ty :: mk_union([mk_array(mk_primitive("u8")), TY_NULL])
     assert_eq(display_bridged(value, ty, empty_span()), "[1_u8, 200_u8]")
 }
@@ -274,7 +274,7 @@ test_bridge_array_takes_its_union_variant :: fn() -> void {
 @test
 test_bridge_array_the_type_does_not_name :: fn() -> void {
     elements: Vm.Value[]: [Vm.I32Val(1)]
-    value :: Vm.ArrayVal { .type_id = 0, .elements = elements }
+    value :: Vm.ArrayVal { .type_id = 0, .elements }
     assert_eq(display_bridged(value, TY_I32, empty_span()), "<diag>")
 }
 
@@ -311,7 +311,7 @@ test_bridge_array_the_type_does_not_name :: fn() -> void {
     s :: empty_span()
     bytes: u8[]: []
     slots: Vm.Value[]: []
-    obj :: Vm.ObjVal { .handle = 0, .type_id = 0, .bytes = bytes, .slots = slots }
+    obj :: Vm.ObjVal { .handle = 0, .type_id = 0, .bytes, .slots }
     result :: value_to_comptime(test_scope([]), obj, TY_I32, s)
     assert(result is Diagnostic, "obj value must be unsupported at comptime")
 }

@@ -63,9 +63,9 @@ build_cfg_resolution :: fn(project: CFGProject) -> CfgResolution {
         }
     }
     return CfgResolution {
-        .functions = functions,
-        .externs = externs,
-        .slots = slots,
+        .functions,
+        .externs,
+        .slots,
     }
 }
 
@@ -152,10 +152,10 @@ verify_storage :: fn(
     diags: Diagnostic[],
 ) -> void {
     check :: StorageCheck {
-        .function = function,
+        .function,
         .slots = resolution.slots,
-        .where = where,
-        .diags = diags,
+        .where,
+        .diags,
     }
     // A free literal's type has no integer to hold it : the lowering defaults it.
     for l in function.locals {

@@ -35,7 +35,7 @@ evaluate_assert_decls :: fn(
         if verdict == .Fails {
             diags.push(comptime_error(.AssertFailed, decl.span, decl.message else ""))
         }
-        program.asserts.push(AssertCheck { .span = decl.span, .verdict = verdict })
+        program.asserts.push(AssertCheck { .span = decl.span, .verdict })
     }
 }
 

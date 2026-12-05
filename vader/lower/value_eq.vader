@@ -188,10 +188,10 @@ field_conjunction :: fn(
 
 field_of :: fn(target: LoweredExpr, ty: Type, field: string, span: Span) -> LoweredExpr =
     LoweredFieldAccess {
-        .span = span,
+        .span,
         .type = ty,
-        .field = field,
-        .target = target,
+        .field,
+        .target,
     }
 
 // `left == right` folded over the pairs of variants the two sides compare
@@ -252,15 +252,15 @@ holds_test :: fn(
 }
 
 type_check :: fn(value: LoweredExpr, check: Type, span: Span) -> LoweredExpr = LoweredTypeCheck {
-    .span = span,
+    .span,
     .type = TY_BOOL,
-    .value = value,
+    .value,
     .check_type = check,
 }
 
 // A part typecheck has proven to compare, yet with no `Equals` to call.
 no_equals :: fn(t: Type, span: Span) -> LoweredExpr = LoweredUnreachable {
-    .span = span,
+    .span,
     .type = TY_BOOL,
     .reason = "`==` on `${display_type(t)}`, which has no `Equals`",
 }

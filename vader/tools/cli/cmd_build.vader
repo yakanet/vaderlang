@@ -133,7 +133,7 @@ cmd_build :: fn(args: string[]) -> i32 {
     }
 
     request :: BuildRequest {
-        .emit = emit,
+        .emit,
         .out = parsed.string_flag("out", ""),
         .release = parsed.bool_flag("release"),
         .verify = parsed.bool_flag("verify"),
@@ -142,8 +142,8 @@ cmd_build :: fn(args: string[]) -> i32 {
         .ldflags = parsed.string_flag("ldflags", ""),
         .include_paths = given_include_paths(parsed),
         .target = build_target,
-        .seed_targets = seed_targets,
-        .no_split = no_split,
+        .seed_targets,
+        .no_split,
     }
     // No argument is the current folder: a project, described by its
     // `build.vader` or its `vader.json`.
@@ -194,7 +194,7 @@ build_input :: fn(input: ProjectInput, selected: string, request: BuildRequest) 
         }
         is ManifestProject -> { return run_manifest_project(input, selected, request, .Build) }
         is DrivenProject -> {
-            driver_request :: DriverRequest { .selected = selected, .build = request }
+            driver_request :: DriverRequest { .selected, .build = request }
             return run_build_driver("build", input.dir, driver_request)
         }
     }
@@ -339,8 +339,8 @@ run_manifest_project :: fn(
     mode: DriverMode,
 ) -> i32 {
     driver_request :: DriverRequest {
-        .mode = mode,
-        .selected = selected,
+        .mode,
+        .selected,
         .build = BuildRequest { ...request, .project_root = project.dir },
     }
     peer :: Server.manifest_peer(driver_request, project.manifest)
@@ -372,7 +372,7 @@ build_virt :: fn(file: Path, stem: Path, request: BuildRequest) -> i32 {
         .pre_diags = [],
         .lower_diags = [],
         .in_scope_files = [],
-        .module = module,
+        .module,
     }
     return emit_program(b, file, stem, BuildRequest { ...request, .no_split = true })
 }
@@ -487,7 +487,7 @@ emit_c_for_targets :: fn(file: Path, out: Path, request: BuildRequest) -> i32 {
                     ...native_c_options(mods[i]),
                     .atom_universe = universe,
                     .global_universe = globals,
-                    .target_only_functions = target_only_functions,
+                    .target_only_functions,
                 },
                 header_name,
             ),

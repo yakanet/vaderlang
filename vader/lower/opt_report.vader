@@ -57,7 +57,7 @@ record_miss :: fn(ctx: LowerProjectCtx, pass: string, span: Span, note: string) 
     if !ctx.opt_report {
         return
     }
-    ctx.opt_misses.push(OptMiss { .pass = pass, .span = span, .note = note })
+    ctx.opt_misses.push(OptMiss { .pass, .span, .note })
 }
 
 /// Render the collected misses, grouped by pass and ordered by how often each

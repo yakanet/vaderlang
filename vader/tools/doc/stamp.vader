@@ -60,10 +60,10 @@ export doc_inputs :: fn(
     compiler: string | null,
 ) -> DocInputs {
     inputs :: DocInputs {
-        .scope = scope,
-        .entry = entry,
-        .include_path_flags = include_path_flags,
-        .project_root = project_root,
+        .scope,
+        .entry,
+        .include_path_flags,
+        .project_root,
         .header = [],
     }
     digest :: compiler else return inputs
@@ -204,7 +204,7 @@ loaded_lines :: fn(checked: DocCheck) -> FolderLines {
             lines.push(file_line(file.path, file.content))
         }
     }
-    return FolderLines { .folders = folders, .lines = lines }
+    return FolderLines { .folders, .lines }
 }
 
 // What `folders` hold now, in the lines `loaded_lines` writes: their source

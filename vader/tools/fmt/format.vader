@@ -51,7 +51,7 @@ export format_source :: fn(source: string, path: string) -> FormatResult {
     }
     pp :: new_printer(text, comments_of(text, pr.comments))
     output :: pp.emit_program(pr.program)
-    return Formatted { .output = output }
+    return Formatted { .output }
 }
 
 // ---- tests ----------------------------------------------------------------

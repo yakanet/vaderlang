@@ -68,14 +68,14 @@ parse_lexed :: fn(l: LexedSource, bodies_given_later: bool) -> ParsedSource {
         .file = l.file,
         .errors = l.errors,
         .doc_runs = l.doc_runs,
-        .bodies_given_later = bodies_given_later,
+        .bodies_given_later,
     }
     program :: parse_program(p)
     // Mint stable IDs for every node: downstream side-tables key on
     // `node.id` rather than on spans. See `assign_ids.vader`.
     assign_program_ids(program, new_node_id_factory())
     return ParsedSource {
-        .program = program,
+        .program,
         .tokens = l.tokens,
         .errors = p.errors,
         .comments = l.comments,
@@ -172,7 +172,7 @@ header_at :: fn(tokens: Token[], first: i64) -> ModuleHeader | null {
 
 // The header naming `name`, its literal running from `begin` to `end`.
 header_of :: fn(name: string, begin: Token, end: Token) = ModuleHeader {
-    .name = name,
+    .name,
     .name_span = Span { .start = begin.span.start, .end = end.span.end },
 }
 
@@ -540,10 +540,10 @@ parse_program :: fn(p: Parser) -> Program {
     }
     end_tok :: p.peek()
     return Program {
-        .file   = p.file,
-        .span   = Span { .start = start_tok.span.start, .end = end_tok.span.end },
-        .module = module,
-        .decls  = decls,
+        .file = p.file,
+        .span = Span { .start = start_tok.span.start, .end = end_tok.span.end },
+        .module,
+        .decls,
     }
 }
 
@@ -574,10 +574,10 @@ parse_optional_module_decl :: fn(p: Parser, decorators: Decorator[]) -> ModuleDe
     }
     end_tok :: p.peek_at(-1)
     return ModuleDecl {
-        .span       = p.span_of(start, end_tok),
-        .name       = lit.text,
-        .name_span  = lit.span,
-        .decorators = decorators,
+        .span      = p.span_of(start, end_tok),
+        .name      = lit.text,
+        .name_span = lit.span,
+        .decorators,
     }
 }
 
@@ -736,11 +736,11 @@ parse_assert_decl :: fn(p: Parser) -> AssertDecl | null {
         message_span = dec.args[1].span
     }
     return AssertDecl {
-        .span         = dec.span,
-        .condition    = dec.args[0].value,
-        .message      = message,
-        .message_span = message_span,
-        .decorators   = [],
+        .span       = dec.span,
+        .condition  = dec.args[0].value,
+        .message,
+        .message_span,
+        .decorators = [],
     }
 }
 
@@ -836,10 +836,10 @@ parse_decorator :: fn(p: Parser) -> Decorator {
     }
     return Decorator {
         .span = p.span_of(at, p.peek_at(-1)),
-        .qualifier = qualifier,
+        .qualifier,
         .name = name_tok.text,
         .name_span = name_tok.span,
-        .args = args,
+        .args,
     }
 }
 
@@ -865,18 +865,18 @@ parse_import_decl :: fn(p: Parser, decorators: Decorator[]) -> ImportDecl {
     if p.match_kind(.LBrace) != null {
         names :: p.parse_import_name_list_rest()
         return ImportDecl {
-            .span       = p.span_of(start, p.peek_at(-1)),
-            .path       = path_info.text,
-            .binding    = DestructureImport { .names = names.items, .trailing_comma = names.trailing_comma },
-            .decorators = decorators,
+            .span    = p.span_of(start, p.peek_at(-1)),
+            .path    = path_info.text,
+            .binding = DestructureImport { .names = names.items, .trailing_comma = names.trailing_comma },
+            .decorators,
         }
     }
     // bare `import "..."`, wildcard : every public export of the module callable.
     return ImportDecl {
-        .span       = p.span_of(start, p.peek_at(-1)),
-        .path       = path_info.text,
-        .binding    = WildcardImport {},
-        .decorators = decorators,
+        .span    = p.span_of(start, p.peek_at(-1)),
+        .path    = path_info.text,
+        .binding = WildcardImport {},
+        .decorators,
     }
 }
 
@@ -893,10 +893,10 @@ parse_named_import_decl :: fn(p: Parser, decorators: Decorator[], name_tok: Toke
         p.parse_import_name_list_rest() // skip the block for clean recovery
     }
     return ImportDecl {
-        .span       = p.span_of(name_tok, p.peek_at(-1)),
-        .path       = path_info.text,
-        .binding    = NamedNamespaceImport { .name = name_tok.text },
-        .decorators = decorators,
+        .span    = p.span_of(name_tok, p.peek_at(-1)),
+        .path    = path_info.text,
+        .binding = NamedNamespaceImport { .name = name_tok.text },
+        .decorators,
     }
 }
 
@@ -1028,13 +1028,13 @@ parse_lhs_generic_alias_decl :: fn(p: Parser, decorators: Decorator[], visibilit
     // lambda.
     aliased :: if p.check(.KwFn) { p.parse_fn_type() } else { p.parse_expr(0) }
     return TypeAliasDecl {
-        .span        = p.span_of(name_tok, p.peek_at(-1)),
-        .name        = name_tok.text,
-        .name_span   = name_tok.span,
-        .visibility  = visibility,
-        .type_params = type_params,
-        .aliased     = aliased,
-        .decorators  = decorators,
+        .span      = p.span_of(name_tok, p.peek_at(-1)),
+        .name      = name_tok.text,
+        .name_span = name_tok.span,
+        .visibility,
+        .type_params,
+        .aliased,
+        .decorators,
     }
 }
 
@@ -1089,12 +1089,12 @@ parse_impl_decl :: fn(p: Parser, decorators: Decorator[]) -> ImplDecl {
         end_tok = t
     }
     return ImplDecl {
-        .span            = p.span_of(start_tok, end_tok),
-        .type_params     = type_params,
-        .for_type        = for_type,
-        .implemented     = implemented,
-        .members         = members,
-        .decorators      = decorators,
+        .span = p.span_of(start_tok, end_tok),
+        .type_params,
+        .for_type,
+        .implemented,
+        .members,
+        .decorators,
     }
 }
 
@@ -1141,12 +1141,12 @@ parse_sam_arrow_member :: fn(p: Parser) -> FnDecl {
     expr :: p.parse_expr(0)
     span :: p.span_of(arrow_tok, p.peek_at(-1))
     body :: BlockExpr {
-        .span     = span,
+        .span,
         .stmts    = [],
         .trailing = expr,
     }
     return FnDecl {
-        .span                 = span,
+        .span,
         .name                 = "",
         .name_span            = arrow_tok.span,
         .visibility           = .Public,
@@ -1154,7 +1154,7 @@ parse_sam_arrow_member :: fn(p: Parser) -> FnDecl {
         .params               = [],
         .params_span          = arrow_tok.span,
         .return_type          = null,
-        .body                 = body,
+        .body,
         .decorators           = [],
         .sam_synthetic        = true,
         .is_expression_bodied = false,
@@ -1221,13 +1221,13 @@ parse_fn_or_alias :: fn(
         return p.parse_fn_decl(decorators, visibility, name_tok)
     }
     return ConstDecl {
-        .span       = p.span_of(name_tok, p.peek_at(-1)),
-        .name       = name_tok.text,
-        .name_span  = name_tok.span,
-        .visibility = visibility,
-        .ty         = null,
-        .value      = value,
-        .decorators = decorators,
+        .span      = p.span_of(name_tok, p.peek_at(-1)),
+        .name      = name_tok.text,
+        .name_span = name_tok.span,
+        .visibility,
+        .ty        = null,
+        .value,
+        .decorators,
     }
 }
 
@@ -1285,13 +1285,13 @@ parse_fn_decl :: fn(p: Parser, decorators: Decorator[], visibility: Visibility, 
         .span                 = p.span_of(name_tok, p.peek_at(-1)),
         .name                 = name_tok.text,
         .name_span            = name_tok.span,
-        .visibility           = visibility,
-        .type_params          = type_params,
+        .visibility,
+        .type_params,
         .params               = sig.params,
         .params_span          = sig.span,
-        .return_type          = return_type,
+        .return_type,
         .body                 = tail.body,
-        .decorators           = decorators,
+        .decorators,
         .sam_synthetic        = false,
         .is_expression_bodied = tail.is_expression_bodied,
         .materialized         = false,
@@ -1313,7 +1313,7 @@ parse_fn_body_tail :: fn(p: Parser) -> FnBodyTail {
             .stmts    = [],
             .trailing = expr,
         }
-        return FnBodyTail { .body = body, .is_expression_bodied = true }
+        return FnBodyTail { .body, .is_expression_bodied = true }
     }
     if p.check(.LBrace) {
         return FnBodyTail { .body = p.parse_block(), .is_expression_bodied = false }
@@ -1354,18 +1354,18 @@ parse_fn_decl_inside_trait :: fn(p: Parser) -> FnDecl | null {
         .span                 = p.span_of(name_tok, p.peek_at(-1)),
         .name                 = name_tok.text,
         .name_span            = name_tok.span,
-        .visibility           = visibility,
-        .type_params          = type_params,
+        .visibility,
+        .type_params,
         .params               = sig.params,
         .params_span          = sig.span,
-        .return_type          = return_type,
+        .return_type,
         .body                 = tail.body,
-        .decorators           = decorators,
+        .decorators,
         .sam_synthetic        = false,
         .is_expression_bodied = tail.is_expression_bodied,
         .materialized         = false,
         .trailing_comma       = sig.trailing_comma,
-        .doc                  = doc,
+        .doc,
     }
 }
 
@@ -1459,20 +1459,20 @@ parse_fn_signature_params :: fn(p: Parser) -> FnSignature {
             }
 
             params.push(FnParam {
-                .span          = p.span_of(start_tok, p.peek_at(-1)),
-                .name          = name,
-                .name_span     = name_span,
-                .ty            = ty,
-                .default_value = default_value,
-                .variadic      = is_variadic,
-                .decorators    = param_decorators,
-                .pattern       = pattern,
+                .span       = p.span_of(start_tok, p.peek_at(-1)),
+                .name,
+                .name_span,
+                .ty,
+                .default_value,
+                .variadic   = is_variadic,
+                .decorators = param_decorators,
+                .pattern,
             })
         }
     }
     close :: p.expect(.RParen, "`)` to close parameter list")
     return FnSignature {
-        .params         = params,
+        .params,
         .span           = p.span_of(open, close),
         .trailing_comma = trailing,
     }
@@ -1556,9 +1556,9 @@ parse_struct_body :: fn(
             .ty         = ftype,
             .visibility = field_visibility,
             .default    = fdefault,
-            .doc        = doc,
+            .doc,
             .decorators = declared,
-            .variadic   = variadic,
+            .variadic,
         }
         fields.push(field)
         p.skip_member_separator()
@@ -1568,15 +1568,15 @@ parse_struct_body :: fn(
     }
     end_tok :: p.expect(.RBrace, "`}` to close struct body")
     return StructDecl {
-        .span           = p.span_of(name_tok, end_tok),
-        .name           = name_tok.text,
-        .name_span      = name_tok.span,
-        .visibility     = visibility,
-        .type_params    = type_params,
-        .fields         = fields,
-        .spreads        = spreads,
-        .decorators     = decorators,
-        .decorator_args = decorator_args,
+        .span      = p.span_of(name_tok, end_tok),
+        .name      = name_tok.text,
+        .name_span = name_tok.span,
+        .visibility,
+        .type_params,
+        .fields,
+        .spreads,
+        .decorators,
+        .decorator_args,
     }
 }
 
@@ -1609,7 +1609,7 @@ parse_struct_spread :: fn(p: Parser, decorators: Decorator[], written: i64) -> S
     base :: p.parse_type()
     return StructSpread {
         .span = p.span_of(start, p.peek_at(-1)),
-        .base = base,
+        .base,
         .at   = written,
     }
 }
@@ -1656,7 +1656,7 @@ parse_angle_type_params :: fn(p: Parser) -> TypeParam[] {
         out.push(TypeParam {
             .span    = p.span_of(start, p.peek_at(-1)),
             .name    = name.text,
-            .bound   = bound,
+            .bound,
             .default = default_ty,
         })
     }
@@ -1676,14 +1676,14 @@ parse_trait_decl :: fn(p: Parser, decorators: Decorator[], visibility: Visibilit
     if p.match_kind(.Assign) != null {
         requires = p.parse_type()
         return TraitDecl {
-            .span        = p.span_of(name_tok, p.peek_at(-1)),
-            .name        = name_tok.text,
-            .name_span   = name_tok.span,
-            .visibility  = visibility,
-            .type_params = type_params,
-            .requires    = requires,
-            .members     = members,
-            .decorators  = decorators,
+            .span      = p.span_of(name_tok, p.peek_at(-1)),
+            .name      = name_tok.text,
+            .name_span = name_tok.span,
+            .visibility,
+            .type_params,
+            .requires,
+            .members,
+            .decorators,
         }
     }
     if p.match_kind(.Colon) != null {
@@ -1701,14 +1701,14 @@ parse_trait_decl :: fn(p: Parser, decorators: Decorator[], visibility: Visibilit
     }
     end_tok :: p.expect(.RBrace, "`}` to close trait body")
     return TraitDecl {
-        .span        = p.span_of(name_tok, end_tok),
-        .name        = name_tok.text,
-        .name_span   = name_tok.span,
-        .visibility  = visibility,
-        .type_params = type_params,
-        .requires    = requires,
-        .members     = members,
-        .decorators  = decorators,
+        .span      = p.span_of(name_tok, end_tok),
+        .name      = name_tok.text,
+        .name_span = name_tok.span,
+        .visibility,
+        .type_params,
+        .requires,
+        .members,
+        .decorators,
     }
 }
 
@@ -1770,10 +1770,10 @@ parse_enum_decl :: fn(p: Parser, decorators: Decorator[], visibility: Visibility
         variants.push(EnumVariant {
             .span       = v_tok.span,
             .name       = v_tok.text,
-            .value      = value,
-            .value_span = value_span,
+            .value,
+            .value_span,
             .data       = variant_data,
-            .doc        = doc,
+            .doc,
             .decorators = variant_decorators,
         })
         // `expect` reports without consuming : resynchronise on the next
@@ -1788,13 +1788,13 @@ parse_enum_decl :: fn(p: Parser, decorators: Decorator[], visibility: Visibility
     }
     end_tok :: p.expect(.RBrace, "`}` to close enum body")
     return EnumDecl {
-        .span       = p.span_of(name_tok, end_tok),
-        .name       = name_tok.text,
-        .name_span  = name_tok.span,
-        .visibility = visibility,
-        .header     = header,
-        .variants   = variants,
-        .decorators = decorators,
+        .span      = p.span_of(name_tok, end_tok),
+        .name      = name_tok.text,
+        .name_span = name_tok.span,
+        .visibility,
+        .header,
+        .variants,
+        .decorators,
     }
 }
 
@@ -1821,13 +1821,13 @@ parse_const_decl :: fn(p: Parser, decorators: Decorator[], visibility: Visibilit
     }
     value :: p.parse_expr(0)
     return ConstDecl {
-        .span       = p.span_of(name_tok, p.peek_at(-1)),
-        .name       = name_tok.text,
-        .name_span  = name_tok.span,
-        .visibility = visibility,
-        .ty         = null,
-        .value      = value,
-        .decorators = decorators,
+        .span      = p.span_of(name_tok, p.peek_at(-1)),
+        .name      = name_tok.text,
+        .name_span = name_tok.span,
+        .visibility,
+        .ty        = null,
+        .value,
+        .decorators,
     }
 }
 
@@ -1881,7 +1881,7 @@ through_comptime_helper :: fn(
     // trailing, not from `return` statements. A present `ty` is the declared
     // return type (and lets the typed-const form `.rodata`-bake).
     synth_fn :: FnDecl {
-        .span                 = span,
+        .span,
         .name                 = synth_name,
         // `@comptime`, not the const's name: a name span identifies one
         // declaration (`symbol_declared_at`), and the const owns that one.
@@ -1891,7 +1891,7 @@ through_comptime_helper :: fn(
         .params               = [],
         .params_span          = marker,
         .return_type          = ty,
-        .body                 = body,
+        .body,
         .decorators           = [],
         .sam_synthetic        = false,
         .is_expression_bodied = true,
@@ -1900,22 +1900,22 @@ through_comptime_helper :: fn(
     }
     p.pending_decls.push(synth_fn)
     call :: CallExpr {
-        .span   = span,
+        .span,
         .callee = ident_expr(name_span, synth_name),
         .args   = [],
     }
     return ConstDecl {
-        .span                  = Span { .start = name_span.start, .end = end_tok.span.end },
-        .name                  = name,
-        .name_span             = name_span,
-        .visibility            = visibility,
-        .ty                    = ty,
-        .value                 = call,
-        .decorators            = decorators,
+        .span          = Span { .start = name_span.start, .end = end_tok.span.end },
+        .name,
+        .name_span,
+        .visibility,
+        .ty,
+        .value         = call,
+        .decorators,
         // Keep the raw `@comptime` operand (block/expr, pre-`return`-lift) so
         // the formatter re-emits the source spelling instead of the desugared
         // `__comptime_NAME()` call.
-        .comptime_body         = raw,
+        .comptime_body = raw,
     }
 }
 
@@ -1955,13 +1955,13 @@ parse_typed_const_decl :: fn(p: Parser, decorators: Decorator[], visibility: Vis
     }
     value :: p.parse_expr(0)
     return ConstDecl {
-        .span       = p.span_of(name_tok, p.peek_at(-1)),
-        .name       = name_tok.text,
-        .name_span  = name_tok.span,
-        .visibility = visibility,
-        .ty         = ty,
-        .value      = value,
-        .decorators = decorators,
+        .span      = p.span_of(name_tok, p.peek_at(-1)),
+        .name      = name_tok.text,
+        .name_span = name_tok.span,
+        .visibility,
+        .ty,
+        .value,
+        .decorators,
     }
 }
 
@@ -1969,8 +1969,8 @@ parse_typed_const_decl :: fn(p: Parser, decorators: Decorator[], visibility: Vis
 
 // Build a plain `IdentExpr`, not the leading-dot spelling.
 ident_expr :: fn(span: Span, name: string) = IdentExpr {
-    .span         = span,
-    .name         = name,
+    .span,
+    .name,
     .implicit_dot = false,
 }
 
@@ -2135,8 +2135,8 @@ parse_type_primary :: fn(p: Parser) -> TypeExpr {
             p.error(.ExpectedType, t.span, "empty `[]` is not a valid type")
             end :: p.advance()
             return SeqLitExpr {
-                .span     = p.span_of(start, end),
-                .elements = elements,
+                .span = p.span_of(start, end),
+                .elements,
             }
         }
         elements.push(p.parse_type())
@@ -2157,8 +2157,8 @@ parse_type_primary :: fn(p: Parser) -> TypeExpr {
             }
         }
         return SeqLitExpr {
-            .span     = p.span_of(start, end),
-            .elements = elements,
+            .span = p.span_of(start, end),
+            .elements,
         }
     }
     if t.kind == .KwNull {
@@ -2227,8 +2227,8 @@ parse_range_type :: fn(p: Parser) -> TypeExpr {
     return RangeExpr {
         .span = Span { .start = lower.span.start, .end = upper.span.end },
         .inclusive = op.kind == .RangeIncl,
-        .lower = lower,
-        .upper = upper,
+        .lower,
+        .upper,
     }
 }
 
@@ -2257,9 +2257,9 @@ parse_fn_type :: fn(p: Parser) -> FnTypeExpr {
     return_type: TypeExpr | null = null
     if p.match_kind(.Arrow) != null { return_type = p.parse_type() }
     return FnTypeExpr {
-        .span        = p.span_of(start, p.peek_at(-1)),
-        .params      = params,
-        .return_type = return_type,
+        .span = p.span_of(start, p.peek_at(-1)),
+        .params,
+        .return_type,
     }
 }
 
@@ -2341,9 +2341,9 @@ parse_block :: fn(p: Parser) -> BlockExpr {
     rb :: p.expect(.RBrace, "`}` to close block")
     p.expr_depth = p.expr_depth - 1
     return BlockExpr {
-        .span     = p.span_of(lb, rb),
-        .stmts    = stmts,
-        .trailing = trailing,
+        .span = p.span_of(lb, rb),
+        .stmts,
+        .trailing,
     }
 }
 
@@ -2385,14 +2385,14 @@ parse_stmt :: fn(p: Parser) -> Stmt | null {
     if p.refuses_assignment_after_else(expr) {
         p.advance()
         p.parse_expr(0)
-        return ExprStmt { .span = expr.span, .expr = expr }
+        return ExprStmt { .span = expr.span, .expr }
     }
     if p.match_kind(.Assign) != null {
         value :: p.parse_expr(0)
         return AssignStmt {
             .span   = p.span_of(start, p.peek_at(-1)),
             .target = expr,
-            .value  = value,
+            .value,
         }
     }
     // Compound assignment: `lhs += rhs` desugars to `lhs = lhs <op> rhs`.
@@ -2413,7 +2413,7 @@ parse_stmt :: fn(p: Parser) -> Stmt | null {
             },
         }
     }
-    return ExprStmt { .span = expr.span, .expr = expr }
+    return ExprStmt { .span = expr.span, .expr }
 }
 
 // `f() else count += 1` reads as an assignment in a clause, but parses as one to
@@ -2491,11 +2491,11 @@ parse_typed_let :: fn(p: Parser) -> LetStmt {
         .name_span = name_tok.span,
     }
     return LetStmt {
-        .span    = p.span_of(name_tok, p.peek_at(-1)),
-        .mutable = mutable,
-        .binding = binding,
-        .ty      = ty,
-        .value   = value,
+        .span = p.span_of(name_tok, p.peek_at(-1)),
+        .mutable,
+        .binding,
+        .ty,
+        .value,
     }
 }
 
@@ -2511,11 +2511,11 @@ parse_let :: fn(p: Parser) -> LetStmt {
         .name_span = name_tok.span,
     }
     return LetStmt {
-        .span    = p.span_of(name_tok, p.peek_at(-1)),
-        .mutable = mutable,
-        .binding = binding,
-        .ty      = null,
-        .value   = value,
+        .span = p.span_of(name_tok, p.peek_at(-1)),
+        .mutable,
+        .binding,
+        .ty   = null,
+        .value,
     }
 }
 
@@ -2592,9 +2592,9 @@ parse_destructure_assign :: fn(p: Parser) -> DestructureAssignStmt {
     }
     value :: p.parse_expr(0)
     return DestructureAssignStmt {
-        .span    = p.span_of(start, p.peek_at(-1)),
-        .targets = targets,
-        .value   = value,
+        .span = p.span_of(start, p.peek_at(-1)),
+        .targets,
+        .value,
     }
 }
 
@@ -2602,14 +2602,14 @@ parse_assign_target :: fn(p: Parser) -> AssignTarget {
     start :: p.peek()
     if p.match_kind(.DotDotDot) != null {
         place :: p.parse_expr(0)
-        return RestTarget { .span = p.span_of(start, p.peek_at(-1)), .place = place }
+        return RestTarget { .span = p.span_of(start, p.peek_at(-1)), .place }
     }
     if p.check(.Ident) && p.peek().text == "_" {
         tok :: p.advance()
         return WildcardTarget { .span = tok.span }
     }
     place :: p.parse_expr(0)
-    return PlaceTarget { .span = place.span, .place = place }
+    return PlaceTarget { .span = place.span, .place }
 }
 
 parse_tuple_let :: fn(p: Parser) -> LetStmt {
@@ -2638,11 +2638,11 @@ parse_tuple_let :: fn(p: Parser) -> LetStmt {
     }
     value :: p.parse_expr(0)
     return LetStmt {
-        .span    = p.span_of(start, p.peek_at(-1)),
-        .mutable = mutable,
-        .binding = binding,
-        .ty      = ty,
-        .value   = value,
+        .span = p.span_of(start, p.peek_at(-1)),
+        .mutable,
+        .binding,
+        .ty,
+        .value,
     }
 }
 
@@ -2698,8 +2698,8 @@ parse_tuple_binding :: fn(p: Parser) -> TupleBinding {
         }
     }
     return TupleBinding {
-        .span     = p.span_of(start, end),
-        .elements = elements,
+        .span = p.span_of(start, end),
+        .elements,
     }
 }
 
@@ -2712,8 +2712,8 @@ parse_return :: fn(p: Parser) -> ReturnStmt {
         value = p.parse_expr(0)
     }
     return ReturnStmt {
-        .span  = p.span_of(start, p.peek_at(-1)),
-        .value = value,
+        .span = p.span_of(start, p.peek_at(-1)),
+        .value,
     }
 }
 
@@ -2721,8 +2721,8 @@ parse_yield :: fn(p: Parser) -> YieldStmt {
     start :: p.advance()  // `yield`
     value :: p.parse_expr(0)
     return YieldStmt {
-        .span  = p.span_of(start, p.peek_at(-1)),
-        .value = value,
+        .span = p.span_of(start, p.peek_at(-1)),
+        .value,
     }
 }
 
@@ -2732,11 +2732,11 @@ parse_for :: fn(p: Parser, label: string | null, is_comptime: bool) -> ForStmt {
     if p.check(.LBrace) {
         body :: p.parse_block()
         return ForStmt {
-            .span  = Span { .start = start.span.start, .end = body.span.end },
-            .label = label,
-            .form  = InfiniteFor {},
-            .body  = body,
-            .is_comptime = is_comptime,
+            .span = Span { .start = start.span.start, .end = body.span.end },
+            .label,
+            .form = InfiniteFor {},
+            .body,
+            .is_comptime,
         }
     }
 
@@ -2750,11 +2750,11 @@ parse_for :: fn(p: Parser, label: string | null, is_comptime: bool) -> ForStmt {
         p.no_struct_lit_at = saved_restriction
         body :: p.parse_block()
         return ForStmt {
-            .span  = Span { .start = start.span.start, .end = body.span.end },
-            .label = label,
-            .form  = InFor { .loop_var = NamedVar { .name = bind_tok.text, .span = bind_tok.span }, .iter = iter },
-            .body  = body,
-            .is_comptime = is_comptime,
+            .span = Span { .start = start.span.start, .end = body.span.end },
+            .label,
+            .form = InFor { .loop_var = NamedVar { .name = bind_tok.text, .span = bind_tok.span }, .iter },
+            .body,
+            .is_comptime,
         }
     }
 
@@ -2770,11 +2770,11 @@ parse_for :: fn(p: Parser, label: string | null, is_comptime: bool) -> ForStmt {
         p.no_struct_lit_at = saved_restriction
         body :: p.parse_block()
         return ForStmt {
-            .span  = Span { .start = start.span.start, .end = body.span.end },
-            .label = label,
-            .form  = InFor { .loop_var = DestructureVar { .pattern = binding }, .iter = iter },
-            .body  = body,
-            .is_comptime = is_comptime,
+            .span = Span { .start = start.span.start, .end = body.span.end },
+            .label,
+            .form = InFor { .loop_var = DestructureVar { .pattern = binding }, .iter },
+            .body,
+            .is_comptime,
         }
     }
 
@@ -2786,19 +2786,19 @@ parse_for :: fn(p: Parser, label: string | null, is_comptime: bool) -> ForStmt {
     // structurally so `vader fmt` re-prints `for <range>` without span heuristics.
     if cond is RangeExpr {
         return ForStmt {
-            .span  = Span { .start = start.span.start, .end = body.span.end },
-            .label = label,
-            .form  = InFor { .loop_var = DiscardVar {}, .iter = cond },
-            .body  = body,
-            .is_comptime = is_comptime,
+            .span = Span { .start = start.span.start, .end = body.span.end },
+            .label,
+            .form = InFor { .loop_var = DiscardVar {}, .iter = cond },
+            .body,
+            .is_comptime,
         }
     }
     return ForStmt {
-        .span  = Span { .start = start.span.start, .end = body.span.end },
-        .label = label,
-        .form  = WhileFor { .cond = cond },
-        .body  = body,
-        .is_comptime = is_comptime,
+        .span = Span { .start = start.span.start, .end = body.span.end },
+        .label,
+        .form = WhileFor { .cond },
+        .body,
+        .is_comptime,
     }
 }
 
@@ -2831,8 +2831,8 @@ parse_break :: fn(p: Parser) -> BreakStmt {
         label = p.advance().text
     }
     return BreakStmt {
-        .span  = p.span_of(start, p.peek_at(-1)),
-        .label = label,
+        .span = p.span_of(start, p.peek_at(-1)),
+        .label,
     }
 }
 
@@ -2843,8 +2843,8 @@ parse_continue :: fn(p: Parser) -> ContinueStmt {
         label = p.advance().text
     }
     return ContinueStmt {
-        .span  = p.span_of(start, p.peek_at(-1)),
-        .label = label,
+        .span = p.span_of(start, p.peek_at(-1)),
+        .label,
     }
 }
 
@@ -2869,9 +2869,9 @@ parse_fallback_chain :: fn(p: Parser, left: Expr) -> FallbackExpr {
         clauses.push(p.parse_fallback_clause())
     }
     return FallbackExpr {
-        .span    = Span { .start = left.span.start, .end = p.peek_at(-1).span.end },
-        .left    = left,
-        .clauses = clauses,
+        .span = Span { .start = left.span.start, .end = p.peek_at(-1).span.end },
+        .left,
+        .clauses,
     }
 }
 
@@ -2896,8 +2896,8 @@ finish_clause :: fn(
 ) = FallbackClause {
     .span    = Span { .start = else_tok.span.start, .end = p.peek_at(-1).span.end },
     .op_span = else_tok.span,
-    .test    = test,
-    .body    = body,
+    .test,
+    .body,
 }
 
 parse_defer :: fn(p: Parser) -> DeferStmt {
@@ -2917,7 +2917,7 @@ parse_defer :: fn(p: Parser) -> DeferStmt {
     }
     return DeferStmt {
         .span = Span { .start = start.span.start, .end = body_span.end },
-        .body = body,
+        .body,
     }
 }
 
@@ -3196,8 +3196,8 @@ parse_expr :: fn(p: Parser, min_bp: i32) -> Expr {
                 .span    = Span { .start = left.span.start, .end = right.span.end },
                 .op      = .NotIn,
                 .op_span = p.span_of(bang, in_token),
-                .left    = left,
-                .right   = right,
+                .left,
+                .right,
             }
             last_non_assoc_level = 20
             continue
@@ -3225,8 +3225,8 @@ parse_expr :: fn(p: Parser, min_bp: i32) -> Expr {
                 .span    = Span { .start = left.span.start, .end = right.span.end },
                 .op      = .Is,
                 .op_span = p.span_of(bang_tok, is_token),
-                .left    = left,
-                .right   = right,
+                .left,
+                .right,
             }
             left = UnaryExpr {
                 .span    = Span { .start = bang_tok.span.start, .end = right.span.end },
@@ -3280,8 +3280,8 @@ parse_expr :: fn(p: Parser, min_bp: i32) -> Expr {
                     .span    = Span { .start = left.span.start, .end = right.span.end },
                     .op      = infix.op,
                     .op_span = t.span,
-                    .left    = left,
-                    .right   = right,
+                    .left,
+                    .right,
                 }
             }
             last_non_assoc_level = if infix.non_assoc { infix.left_bp } else { -1 }
@@ -3305,15 +3305,15 @@ number_literal :: fn(t: Token, span: Span, negative: bool) -> Expr {
             magnitude = val
         }
         if negative {
-            return FloatLitExpr { .span = span, .value = -magnitude }
+            return FloatLitExpr { .span, .value = -magnitude }
         }
-        return FloatLitExpr { .span = span, .value = magnitude }
+        return FloatLitExpr { .span, .value = magnitude }
     }
     magnitude: u64 = 0
     if val is u64 {
         magnitude = val
     }
-    return IntLitExpr { .span = span, .value = magnitude, .negative = negative }
+    return IntLitExpr { .span, .value = magnitude, .negative }
 }
 
 // Whether `t` is a number literal token.
@@ -3370,9 +3370,9 @@ parse_prefix :: fn(p: Parser) -> Expr {
         if t.kind == .Tilde { op = .BitNot }
         operand :: p.parse_expr(95)
         return UnaryExpr {
-            .span    = Span { .start = t.span.start, .end = operand.span.end },
-            .op      = op,
-            .operand = operand,
+            .span = Span { .start = t.span.start, .end = operand.span.end },
+            .op,
+            .operand,
         }
     }
     if t.kind == .KwIf    { return p.parse_if_expr() }
@@ -3448,10 +3448,10 @@ parse_prefix :: fn(p: Parser) -> Expr {
                 }
                 end :: p.expect(.RParen, "`)` to close `@${name_tok.text}(...)`")
                 return IntrinsicCallExpr {
-                    .span      = p.span_of(at_tok, end),
-                    .intrinsic = intrinsic,
-                    .name_span = name_tok.span,
-                    .args      = args,
+                    .span           = p.span_of(at_tok, end),
+                    .intrinsic,
+                    .name_span      = name_tok.span,
+                    .args,
                     .trailing_comma = intr_trailing,
                 }
             }
@@ -3546,7 +3546,7 @@ parse_postfix :: fn(p: Parser, left: Expr, t: Token) -> Expr {
     return IndexExpr {
         .span   = Span { .start = left.span.start, .end = p.peek_at(-1).span.end },
         .target = left,
-        .index  = index,
+        .index,
     }
 }
 
@@ -3576,8 +3576,8 @@ parse_arguments :: fn(p: Parser, hoists: bool) -> CommaList<CallArg> {
             value :: p.parse_expr(0)
             out.push(CallArg {
                 .span   = argument_span(p, start, name, value),
-                .name   = name,
-                .value  = value,
+                .name,
+                .value,
                 .spread = false,
             })
         }
@@ -3616,7 +3616,7 @@ comptime_argument :: fn(p: Parser, start: Token, name: string | null) -> CallArg
     p.pending_decls.push(hidden)
     return CallArg {
         .span          = p.span_of(start, p.peek_at(-1)),
-        .name          = name,
+        .name,
         .value         = ident_expr(marker, hidden_name),
         .spread        = false,
         .comptime_body = raw,
@@ -3831,8 +3831,8 @@ parse_struct_lit_fields :: fn(p: Parser) -> CommaList<StructLitField | StructLit
                 .span      = p.span_of(start, p.peek_at(-1)),
                 .name      = name.text,
                 .name_span = name.span,
-                .value     = value,
-                .shorthand = shorthand,
+                .value,
+                .shorthand,
             })
         }
         p.skip_newlines()
@@ -3895,11 +3895,11 @@ parse_lambda_without_fn :: fn(p: Parser) -> LambdaExpr {
     body_expr :: p.parse_expr(0)
     body :: wrap_as_block(body_expr)
     return LambdaExpr {
-        .span        = Span { .start = start.span.start, .end = body.span.end },
-        .params      = sig.params,
-        .params_span = sig.span,
-        .return_type = null,
-        .body        = body,
+        .span           = Span { .start = start.span.start, .end = body.span.end },
+        .params         = sig.params,
+        .params_span    = sig.span,
+        .return_type    = null,
+        .body,
         .trailing_comma = sig.trailing_comma,
     }
 }
@@ -3936,7 +3936,7 @@ parse_bracket_primary :: fn(p: Parser) -> Expr {
         .default_value = null,
         .variadic      = false,
         .decorators    = [],
-        .pattern       = pattern,
+        .pattern,
     }
     return p.parse_lambda_of_one_param(param)
 }
@@ -3962,7 +3962,7 @@ parse_lambda_of_one_param :: fn(p: Parser, param: FnParam) -> LambdaExpr {
         .params      = [param],
         .params_span = param.span,
         .return_type = null,
-        .body        = body,
+        .body,
     }
 }
 
@@ -4031,7 +4031,7 @@ parse_seq_lit :: fn(p: Parser) -> SeqLitExpr {
     rb :: p.expect(.RBracket, "`]` to close seq literal")
     return SeqLitExpr {
         .span           = p.span_of(lb, rb),
-        .elements       = elements,
+        .elements,
         .trailing_comma = trailing,
     }
 }
@@ -4056,7 +4056,7 @@ parse_string_lit :: fn(p: Parser) -> StringLitExpr {
             close_match :: p.match_kind(.InterpolationClose)
             close_span :: if close_match != null { close_match.span } else { expr.span }
             parts.push(StringLitInterpolation {
-                .expr = expr,
+                .expr,
                 .span = Span { .start = interpolation_start.span.start, .end = close_span.end },
             })
             continue
@@ -4066,8 +4066,8 @@ parse_string_lit :: fn(p: Parser) -> StringLitExpr {
     }
     end_tok :: p.match_or_peek(.StringEnd)
     return StringLitExpr {
-        .span  = p.span_of(begin, end_tok),
-        .parts = parts,
+        .span = p.span_of(begin, end_tok),
+        .parts,
     }
 }
 
@@ -4100,10 +4100,10 @@ parse_if_expr :: fn(p: Parser) -> IfExpr {
         is null        -> then_block.span
     }
     return IfExpr {
-        .span        = Span { .start = start.span.start, .end = end_span.end },
-        .cond        = cond,
-        .then_block  = then_block,
-        .else_branch = else_branch,
+        .span = Span { .start = start.span.start, .end = end_span.end },
+        .cond,
+        .then_block,
+        .else_branch,
     }
 }
 
@@ -4136,12 +4136,12 @@ parse_match_expr :: fn(p: Parser, partial: bool, unreachable: bool, opening: Spa
     p.no_dot_continuation_at = saved_continuation
     end :: p.expect(.RBrace, "`}` to close match")
     return MatchExpr {
-        .span        = Span { .start = opening.start, .end = end.span.end },
-        .scrutinee   = scrutinee,
-        .arms        = arms,
-        .partial     = partial,
-        .unreachable = unreachable,
-        .binding     = declared_binding(declared),
+        .span    = Span { .start = opening.start, .end = end.span.end },
+        .scrutinee,
+        .arms,
+        .partial,
+        .unreachable,
+        .binding = declared_binding(declared),
     }
 }
 
@@ -4219,10 +4219,10 @@ parse_match_arm :: fn(p: Parser) -> MatchArm {
     p.expect(.Arrow, "`->` between pattern and arm body")
     body :: p.parse_expr(0)
     return MatchArm {
-        .span    = Span { .start = start.span.start, .end = body.span.end },
-        .pattern = pattern,
-        .guard   = guard,
-        .body    = body,
+        .span = Span { .start = start.span.start, .end = body.span.end },
+        .pattern,
+        .guard,
+        .body,
     }
 }
 
@@ -4236,12 +4236,12 @@ parse_lambda :: fn(p: Parser) -> LambdaExpr {
     tail :: p.parse_fn_body_tail()
     body :: tail.body else p.parse_block()
     return LambdaExpr {
-        .span        = Span { .start = start.span.start, .end = body.span.end },
-        .params      = sig.params,
-        .params_span = sig.span,
-        .return_type = return_type,
-        .body        = body,
-        .trailing_comma = sig.trailing_comma,
+        .span                 = Span { .start = start.span.start, .end = body.span.end },
+        .params               = sig.params,
+        .params_span          = sig.span,
+        .return_type,
+        .body,
+        .trailing_comma       = sig.trailing_comma,
         .is_expression_bodied = tail.is_expression_bodied,
     }
 }
@@ -4304,9 +4304,9 @@ parse_pattern :: fn(p: Parser) -> Pattern {
         // e { is T -> ... x ... }`, where every arm and guard sees it.
         p.reject_as_binder(.PatternBindsName, (name) -> "name the scrutinee in the header: `match ${name} :: ...`")
         return IsPattern {
-            .span  = p.span_of(t, p.peek_at(-1)),
-            .ty    = ty,
-            .inner = inner,
+            .span = p.span_of(t, p.peek_at(-1)),
+            .ty,
+            .inner,
         }
     }
     if t.kind == .Ident && t.text == "_" {
@@ -4341,15 +4341,15 @@ parse_pattern :: fn(p: Parser) -> Pattern {
             p.advance()
             upper :: p.parse_prefix()
             return RangePattern {
-                .span      = p.span_of(t, p.peek_at(-1)),
-                .inclusive = inclusive,
-                .lower     = value,
-                .upper     = upper,
+                .span  = p.span_of(t, p.peek_at(-1)),
+                .inclusive,
+                .lower = value,
+                .upper,
             }
         }
         return LiteralPattern {
-            .span  = p.span_of(t, p.peek_at(-1)),
-            .value = value,
+            .span = p.span_of(t, p.peek_at(-1)),
+            .value,
         }
     }
     p.error(.ExpectedPattern, t.span, "got ${describe_token(t)}")
@@ -4374,7 +4374,7 @@ reject_tuple_pattern :: fn(p: Parser) -> WildcardPattern {
         .TuplePatternRemoved, span,
         "test the type with `is [T, U]` and destructure in the arm: `[a, b] :: ...`",
     )
-    return WildcardPattern { .span = span }
+    return WildcardPattern { .span }
 }
 
 parse_struct_pattern :: fn(p: Parser) -> StructPattern {
@@ -4398,7 +4398,7 @@ parse_struct_pattern :: fn(p: Parser) -> StructPattern {
             .span      = p.span_of(f_start, p.peek_at(-1)),
             .name      = name.text,
             .name_span = name.span,
-            .value     = value,
+            .value,
         })
         p.skip_newlines()
         if p.match_kind(.Comma) == null { break }
@@ -4406,8 +4406,8 @@ parse_struct_pattern :: fn(p: Parser) -> StructPattern {
     }
     end :: p.expect(.RBrace, "`}` to close struct pattern")
     return StructPattern {
-        .span   = Span { .start = start.span.start, .end = end.span.end },
-        .fields = fields,
+        .span = Span { .start = start.span.start, .end = end.span.end },
+        .fields,
     }
 }
 

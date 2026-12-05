@@ -98,7 +98,7 @@ common_tail :: fn(before: string[], after: string[]) -> i64 {
 
 push_lines :: fn(script: DiffLine[], op: DiffOp, lines: string[]) -> void {
     for line in lines {
-        script.push(DiffLine { .op = op, .text = line })
+        script.push(DiffLine { .op, .text = line })
     }
 }
 

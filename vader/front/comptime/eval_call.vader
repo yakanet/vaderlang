@@ -145,7 +145,7 @@ evaluate_with_arguments :: fn(
     }
     call_context :: ComptimeContext {
         ...context,
-        .bindings = bindings,
+        .bindings,
     }
     return evaluate_fn_body(fn_decl, call_context, span)
 }

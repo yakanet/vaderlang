@@ -212,7 +212,7 @@ export to_compact_string :: fn(self: f64) -> string {
 ///   (1.005).to_fixed(2)     // "1.01"
 ///   (-0.04).to_fixed(1)     // "0.0"
 export to_fixed :: fn(self: f64, decimals: i64) -> string =
-    self.format(DecimalFormat { .decimals = decimals })
+    self.format(DecimalFormat { .decimals })
 
 /// Strip the base prefix (`0x` / `0b` / `0o`) and every `_` digit separator
 /// from a literal's source text. The result is a pure digit string ready for

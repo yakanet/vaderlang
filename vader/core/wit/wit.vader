@@ -438,7 +438,7 @@ wit_scalar_named :: fn(name: string) -> WitScalar | null = match name {
 /// @param text  what `wit_function_text` wrote.
 /// @return      the function type, null when the text is not one.
 export parse_wit_function :: fn(text: string) -> WitFunction | null {
-    reader :: WitReader { .text = text }
+    reader :: WitReader { .text }
     is_async :: reader.wit_skip(ASYNC_TEXT)
     if !reader.wit_skip("[") {
         return null
@@ -453,10 +453,10 @@ export parse_wit_function :: fn(text: string) -> WitFunction | null {
             return null
         }
         t :: reader.read_wit_type() else return null
-        params.push(WitParam { .name = name, .type = t })
+        params.push(WitParam { .name, .type = t })
     }
     if reader.wit_at_end() {
-        return WitFunction { .params = params, .result = null, .is_async = is_async }
+        return WitFunction { .params, .result = null, .is_async }
     }
     if !reader.wit_skip("->") {
         return null
@@ -465,7 +465,7 @@ export parse_wit_function :: fn(text: string) -> WitFunction | null {
     if !reader.wit_at_end() {
         return null
     }
-    return WitFunction { .params = params, .result = result, .is_async = is_async }
+    return WitFunction { .params, .result, .is_async }
 }
 
 WitReader :: struct {
@@ -511,7 +511,7 @@ read_wit_type :: fn(r: WitReader) -> WitType | null {
             }
             cases.push(r.wit_word())
         }
-        return WitEnum { .name = name, .cases = cases }
+        return WitEnum { .name, .cases }
     }
     if r.wit_skip("result<") {
         ok :: r.read_wit_or_none() else return null
@@ -529,14 +529,14 @@ read_wit_type :: fn(r: WitReader) -> WitType | null {
         if !r.wit_skip(">") {
             return null
         }
-        return WitList { .element = element }
+        return WitList { .element }
     }
     if r.wit_skip("stream<") {
         element :: r.read_wit_type() else return null
         if !r.wit_skip(">") {
             return null
         }
-        return WitStream { .element = element }
+        return WitStream { .element }
     }
     if r.wit_skip("future<") {
         value :: r.read_wit_or_none() else return null
@@ -637,7 +637,7 @@ write_via_stream :: fn() -> WitFunction {
     error :: WitEnum { .name = "error-code", .cases = ["io", "illegal-byte-sequence", "pipe"] }
     return WitFunction {
         .params = [WitParam { .name = "data", .type = WitStream { .element = .U8 } }],
-        .result = WitFuture { .value = WitResult { .error = error } },
+        .result = WitFuture { .value = WitResult { .error } },
     }
 }
 
@@ -682,10 +682,10 @@ test_wit_without_aliases_reaches_inside_a_record :: fn() -> void {
         .package = WitPackageName { .namespace = "a", .name = "b" },
         .interface = "i",
     }
-    instant :: WitAlias { .name = "instant", .owner = owner, .target = .U64 }
+    instant :: WitAlias { .name = "instant", .owner, .target = .U64 }
     times :: WitRecord {
         .name = "times",
-        .owner = owner,
+        .owner,
         .fields = [WitParam { .name = "access", .type = WitOption { .value = instant } }],
     }
     f :: WitFunction {
@@ -703,7 +703,7 @@ test_wit_node_count_of_a_result_of_a_record :: fn() -> void {
     owner :: WitOwner { .package = WitPackageName { .namespace = "a", .name = "b" }, .interface = "c" }
     record :: WitRecord {
         .name = "pair",
-        .owner = owner,
+        .owner,
         .fields = [
             WitParam { .name = "x", .type = WitOption { .value = .U8 } },
             WitParam { .name = "y", .type = .Bool },
@@ -717,7 +717,7 @@ test_wit_children_skip_a_bare_case :: fn() -> void {
     owner :: WitOwner { .package = WitPackageName { .namespace = "a", .name = "b" }, .interface = "c" }
     variant :: WitVariant {
         .name = "code",
-        .owner = owner,
+        .owner,
         .cases = [WitCase { .name = "io" }, WitCase { .name = "other", .type = .U32 }],
     }
     assert_eq(wit_children(variant).len(), 1)

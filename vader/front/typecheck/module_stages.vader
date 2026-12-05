@@ -277,7 +277,7 @@ type_group :: fn(
     stage :: Set<string> {}
     stage.add_all(members)
     // What the members' impls report as they are filled goes to `project.diags`.
-    project :: LoadedProject { ...view, .entry = entry, .diags = [] }
+    project :: LoadedProject { ...view, .entry, .diags = [] }
     diags: Diagnostic[]: []
     checked :: check_seeded_stage(project, seed, diags, stage, base)
     diags.push_all(project.diags)
@@ -288,10 +288,10 @@ type_group :: fn(
         }
     }
     group :: TypedGroup {
-        .members = members,
+        .members,
         .reads = members.map((m) -> read_in(view, m)).collect(),
         .contribution = contribution_of(checked.stage, base),
-        .diags = diags,
+        .diags,
         .serial = cache.typings,
     }
     cache.typings += 1
@@ -337,7 +337,7 @@ module_groups :: fn(project: LoadedProject) -> ModuleGroups {
         }
         successors.push(reads)
     }
-    groups :: components_bottom_up(Graph { .successors = successors })
+    groups :: components_bottom_up(Graph { .successors })
     group_of :: [0] * ids.len()
     for g in 0..<groups.len() {
         for node in groups[g] {
@@ -345,10 +345,10 @@ module_groups :: fn(project: LoadedProject) -> ModuleGroups {
         }
     }
     return ModuleGroups {
-        .ids = ids,
-        .groups = groups,
-        .successors = successors,
-        .group_of = group_of,
+        .ids,
+        .groups,
+        .successors,
+        .group_of,
     }
 }
 

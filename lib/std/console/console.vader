@@ -385,7 +385,7 @@ WasiStdinState :: struct {
 @singleton
 wasi_stdin :: fn() -> WasiStdinState {
     [bytes, done] :: WasiStdin.read_via_stream()
-    return WasiStdinState { .bytes = bytes, .done = done }
+    return WasiStdinState { .bytes, .done }
 }
 
 @target(.Wasi)

@@ -42,8 +42,8 @@ find_fixtures :: fn(found: Discovery) -> void {
 
 // The fixture named `name` in `dir`, with its one phase.
 fixture_case :: fn(name: string, dir: string) -> Case = Case {
-    .name = name,
-    .dir = dir,
+    .name,
+    .dir,
     .phases = [DIAGNOSTICS_PHASE],
 }
 
@@ -55,7 +55,7 @@ concurrency_case :: fn(name: string, dir: string) -> Case | string {
     case :: Case { ...fixture_case(name, dir), .expected_tasks = expected }
     named :: header_value(source, TARGET_OPENING) else return case
     target :: parse_target(named) else return "`${TARGET_OPENING}${named}`: ${target.reason}"
-    return Case { ...case, .target = target }
+    return Case { ...case, .target }
 }
 
 // What follows `opening` on the first line of `source` that opens with it,

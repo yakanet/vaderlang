@@ -73,8 +73,8 @@ new_inline_instance :: fn(
         }
     }
     return InlineInstance {
-        .callee_id = callee_id,
-        .clones = clones,
+        .callee_id,
+        .clones,
         .label_suffix = synthetic_label(project, r"$i"),
     }
 }
@@ -235,7 +235,7 @@ instance_exit_label :: fn(instance: InlineInstance) -> string = r"$exit" + insta
 /// @param span      the jump's span.
 leave_instance :: fn(instance: InlineInstance, span: Span) -> LoweredStmt {
     instance.exited = true
-    return LoweredBreak { .span = span, .label = instance_exit_label(instance) }
+    return LoweredBreak { .span, .label = instance_exit_label(instance) }
 }
 
 /// `stmts`, everything `instance` emits, inside the block a jump out of the
@@ -257,15 +257,15 @@ wrap_instance_exit :: fn(instance: InlineInstance, span: Span, stmts: LoweredStm
 /// @param span   the block's span.
 /// @param stmts  the block's statements.
 labelled_block :: fn(label: string, span: Span, stmts: LoweredStmt[]) -> LoweredStmt =
-    LoweredLabelledBlock { .span = span, .label = label, .body = mk_void_block(stmts, span) }
+    LoweredLabelledBlock { .span, .label, .body = mk_void_block(stmts, span) }
 
 // ---- tests ----------------------------------------------------------------
 
 import "std/testing"
 
 span_at :: fn(file: string, from: i64, to: i64) -> Span = Span {
-    .start = Position { .file = file, .offset = from, .line = 1, .column = 1 },
-    .end = Position { .file = file, .offset = to, .line = 1, .column = 1 },
+    .start = Position { .file, .offset = from, .line = 1, .column = 1 },
+    .end = Position { .file, .offset = to, .line = 1, .column = 1 },
 }
 
 @test

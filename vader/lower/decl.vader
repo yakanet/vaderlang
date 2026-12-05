@@ -74,7 +74,7 @@ build_impl_member_params :: fn(
         symbol :: synth_param_or(symbol_or_null, ast_param.name, typed)
         params.push(LoweredParam {
             .name = ast_param.name,
-            .symbol = symbol,
+            .symbol,
             .type = impl_member_param_type(ast_param, i, self_type, signature, types),
         })
     }
@@ -106,13 +106,13 @@ synth_param_or :: fn(symbol_or_null: Symbol | null, name: string, typed: TypedPr
         is Symbol -> { return symbol_or_null }
         is null -> {
             return Symbol {
-                .id         = 0,
-                .kind       = .Param,
-                .name       = name,
-                .module     = typed.resolved.path,
+                .id          = 0,
+                .kind        = .Param,
+                .name,
+                .module      = typed.resolved.path,
                 .module_name = typed.resolved.path,
-                .visibility = .Private,
-                .defined_at = null,
+                .visibility  = .Private,
+                .defined_at  = null,
             }
         }
     }
@@ -138,7 +138,7 @@ synth_impl_entry :: fn(
     return MonoEntry {
         .id             = 0,
         .is_main        = false,
-        .mangled        = mangled,
+        .mangled,
         .decl           = member,
         .symbol         = null,
         .subst          = new_substitution(),
@@ -169,7 +169,7 @@ lower_fn_decl :: fn(
         symbol :: synth_param_or(symbol_or_null, ast_param.name, typed)
         param_type_val :: types.param_type(ast_param)
         params.push(LoweredParam {
-            .name = ast_param.name, .symbol = symbol, .type = param_type_val,
+            .name = ast_param.name, .symbol, .type = param_type_val,
         })
     }
     return_type :: return_type_of(fn_decl, types)
@@ -211,11 +211,11 @@ lowered_fn_of :: fn(
     entry: MonoEntry, subst: Substitution, params: LoweredParam[], return_type: Type,
 ) -> LoweredFnDecl {
     bodyless :: LoweredFnDecl {
-        .mangled     = entry.mangled,
-        .params      = params,
-        .return_type = return_type,
-        .body        = null,
-        .origin      = entry,
+        .mangled = entry.mangled,
+        .params,
+        .return_type,
+        .body    = null,
+        .origin  = entry,
     }
     body :: fn_decl.body else return bodyless
     if fn_is_generator(typed, fn_decl) {
@@ -299,12 +299,12 @@ lower_struct_decl :: fn(
         else panic("lower: struct `${struct_decl.name}` has no recorded fields")
     fields: LoweredStructField[]: []
     for [name, field] in declared {
-        fields.push(LoweredStructField { .name = name, .type = laid_out_unions(field.ty) })
+        fields.push(LoweredStructField { .name, .type = laid_out_unions(field.ty) })
     }
     entry :: stub_entry(struct_decl, typed)
     return LoweredStructDecl {
         .mangled = entry.mangled,
-        .fields  = fields,
+        .fields,
         .origin  = entry,
     }
 }
@@ -338,7 +338,7 @@ lower_const_decl :: fn(
     return LoweredConstDecl {
         .mangled = entry.mangled,
         .type    = type_val,
-        .value   = value,
+        .value,
         .origin  = entry,
     }
 }
@@ -390,8 +390,8 @@ stub_entry :: fn(decl: Decl, typed: TypedProgram) -> MonoEntry {
     return MonoEntry {
         .id             = 0,
         .is_main        = is_main_decl(decl),
-        .mangled        = mangled,
-        .decl           = decl,
+        .mangled,
+        .decl,
         .symbol         = resolved_symbol,
         .subst          = new_substitution(),
         .type_arguments = [],

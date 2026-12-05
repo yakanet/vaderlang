@@ -41,11 +41,11 @@ deep_copy_function :: fn(
     if params[0] == .EqRef {
         return ctx.deep_copy_root()
     }
-    signature :: WasmFuncType { .params = params, .results = results }
+    signature :: WasmFuncType { .params, .results }
     key :: "deep.scalar ${canonical_func_type_key(signature)}"
     return ctx.helpers[key] else ctx.define_tree_helper(
         key,
-        HelperFrame { .signature = signature },
+        HelperFrame { .signature },
         [local_get(0)],
     )
 }
@@ -260,7 +260,7 @@ copied_structs :: fn(ctx: ModuleCtx) -> CopiedStruct[] {
         if declared is WasmStructType {
             out.push(
                 CopiedStruct {
-                    .type = type,
+                    .type,
                     .repointed_as = ctx.gc.of_layout[i32(i)] else type,
                     .fields = declared.fields,
                 },

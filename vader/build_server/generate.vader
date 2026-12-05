@@ -80,7 +80,7 @@ export queue_module :: fn(session: BuildSession, name: string, source: string) -
         session.report_driver(.InvalidGeneratedModuleName, problem)
         return
     }
-    session.pending.push(GeneratedModule { .name = name, .source = source })
+    session.pending.push(GeneratedModule { .name, .source })
 }
 
 // ---- names ----------------------------------------------------------------

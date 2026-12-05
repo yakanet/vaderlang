@@ -154,10 +154,10 @@ export new_emitter_ctx :: fn() -> EmitterCtx {
     type_hash[type_intern_hash(TY_VOID)] = 1
     type_by_slot: Type[]: [TY_NULL, TY_VOID]
     return EmitterCtx {
-        .types                       = types,
-        .type_key                    = type_key,
-        .type_hash                   = type_hash,
-        .type_by_slot                = type_by_slot,
+        .types,
+        .type_key,
+        .type_hash,
+        .type_by_slot,
         .strings                     = [],
         .string_key                  = Map<string, i32> {},
         .functions                   = [],
@@ -238,7 +238,7 @@ export intern_box_tag :: fn(t: Type, ctx: EmitterCtx) -> i32 {
     if ctx.types_frozen {
         panic("emit/bytecode/emit_ctx: intern_box_tag would mint the tag of `${name}` after prune_unused_types")
     }
-    ctx.types.push(BcNominal { .val = val_type_of_type(t), .name = name })
+    ctx.types.push(BcNominal { .val = val_type_of_type(t), .name })
     record_slot_type(ctx, new_index, t)
     return new_index
 }
@@ -306,7 +306,7 @@ export intern_cell_type :: fn(slot_type: Type, ctx: EmitterCtx) -> i32 {
     // with the same `$Cell_<T>` name across re-emits.
     ctx.types.push(BcStruct {
         .name      = cell_struct_name(cell_shape_name(slot_key)),
-        .fields    = fields,
+        .fields,
         .c_name    = "",
         .symbol_id = -1,
     })
@@ -378,7 +378,7 @@ bc_type_of_with_ctx :: fn(t: Type, ctx: EmitterCtx) -> BcType {
             }
             return BcStruct {
                 .name      = tuple_struct_name(tuple_shape_name(t.elements)),
-                .fields    = fields,
+                .fields,
                 .c_name    = "",
                 .symbol_id = -1,
             }
@@ -491,9 +491,9 @@ test_an_interned_row_holds_its_value_as_its_type_does :: fn() -> void {
 }
 
 row_test_symbol :: fn(id: i32, name: string) -> Symbol = Symbol {
-    .id = id,
+    .id,
     .kind = .TypeAlias,
-    .name = name,
+    .name,
     .module = "test",
     .module_name = "test",
     .visibility = .Private,

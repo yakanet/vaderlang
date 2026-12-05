@@ -284,7 +284,7 @@ test_components_long_chain_needs_no_recursion :: fn() -> void {
         successors.push([i + 1])
     }
     successors.push([])
-    components :: components_bottom_up(Graph { .successors = successors })
+    components :: components_bottom_up(Graph { .successors })
     assert_eq(components.len(), i64(n))
     assert_eq(components[0][0], n - 1)
     assert_eq(components[n - 1][0], 0)

@@ -78,9 +78,9 @@ lower_plain_call :: fn(ctx: FnLowerCtx, call: CallExpr, type: Type) -> LoweredEx
     args :: lower_call_args(ctx, call.args, param_types_of(callee.type), 0)
     plain :: LoweredCall {
         .span = call.span,
-        .type = type,
-        .callee = callee,
-        .args = args,
+        .type,
+        .callee,
+        .args,
     }
     return read_in_place(ctx, call, observed(ctx, call, .Call, plain), type)
 }
@@ -89,11 +89,11 @@ lower_plain_call :: fn(ctx: FnLowerCtx, call: CallExpr, type: Type) -> LoweredEx
 // `left == right` : the `Equals` of a primitive or an enum, which the comparison
 // primop answers.
 equals_primop :: fn(left: LoweredExpr, right: LoweredExpr, span: Span) = LoweredBinary {
-    .span = span,
+    .span,
     .type = TY_BOOL,
     .op = .Eq,
-    .left = left,
-    .right = right,
+    .left,
+    .right,
 }
 
 // The callee of a plain call : the fn the typecheck recorded, else the callee
@@ -131,7 +131,7 @@ try_lower_static_member_call :: fn(
     if member !is UfcsMember {
         return LoweredUnreachable {
             .span = call.span,
-            .type = type,
+            .type,
             .reason = "no impl member `${field.field}` for `${display_type(owner)}`",
         }
     }
@@ -195,9 +195,9 @@ try_lower_namespace_call :: fn(ctx: FnLowerCtx, call: CallExpr, type: Type) -> L
         args :: lower_call_args(ctx, call.args, param_types_of(member_ty), 0)
         made :: LoweredCall {
             .span = call.span,
-            .type = type,
+            .type,
             .callee = member_callee,
-            .args = args,
+            .args,
         }
         return observed(ctx, call, .Call, made)
     }
@@ -256,8 +256,8 @@ fold_const_symbol :: fn(ctx: FnLowerCtx, sym: Symbol, type: Type, span: Span) ->
     // as reading the const's slot would: `==` and `is` dispatch on that type.
     if type is UnionType && !equals_type(folded.type, type) {
         return LoweredCast {
-            .span = span,
-            .type = type,
+            .span,
+            .type,
             .value = folded,
         }
     }
@@ -310,7 +310,7 @@ try_lower_namespace_const :: fn(ctx: FnLowerCtx, e: FieldExpr, type: Type) -> Lo
     register_nongeneric_imported_const(ctx, member)
     return LoweredIdent {
         .span = e.span,
-        .type = type,
+        .type,
         .symbol = member,
         .fresh = ctx.reads_fresh_constant(e.id, member),
     }
@@ -345,9 +345,9 @@ array_op :: fn(
     span: Span,
     param_types: Type[],
 ) -> LoweredExpr = match op {
-    .Len        -> LoweredArrayLen { .span = span, .type = type, .target = operands[0] }
+    .Len        -> LoweredArrayLen { .span, .type, .target = operands[0] }
     .Push       -> LoweredArrayPush {
-        .span = span,
+        .span,
         .type = TY_VOID,
         .target = operands[0],
         .value = operands[1],
@@ -365,9 +365,9 @@ array_intrinsic :: fn(
     span: Span,
     param_types: Type[],
 ) -> LoweredIntrinsicCall = LoweredIntrinsicCall {
-    .span = span,
-    .type = type,
-    .name = name,
-    .args = args,
-    .param_types = param_types,
+    .span,
+    .type,
+    .name,
+    .args,
+    .param_types,
 }

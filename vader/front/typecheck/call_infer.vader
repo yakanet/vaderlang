@@ -39,7 +39,7 @@ CallInference :: struct {
 fresh_infer_var :: fn(typed: TypedProgram, tp: TypeParamType) -> InferVar {
     id :: typed.next_infer_id
     typed.next_infer_id = id + 1
-    return InferVar { .id = id, .origin = tp.symbol }
+    return InferVar { .id, .origin = tp.symbol }
 }
 
 // Type a call whose callee quantifies over parameters (`callee_ty.type_params`), each
@@ -65,10 +65,10 @@ type_generic_call :: fn(
     ctx :: CallInference {
         .call = c,
         .inst = substitute_fn_map(callee_ty, vars),
-        .own = own,
-        .solutions = solutions,
+        .own,
+        .solutions,
         .held = seed_explicit_infer(c.type_args, written, typed, solutions, diags),
-        .typed = typed,
+        .typed,
     }
     seed_ufcs_infer(ctx, vars)
     // Lambda arguments go last, once the other arguments and the result slot have

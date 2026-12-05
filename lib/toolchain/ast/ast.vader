@@ -423,7 +423,7 @@ export member_place :: fn(owner: Decl) -> string = match owner {
 /// @param place  the place of `decl` itself: `place_of(decl)`, or the
 ///               `member_place` of its owner.
 export decorator_sites :: fn(decl: Decl, place: string) -> Iterator<DecoratorSite> {
-    yield DecoratorSite { .place = place, .decorators = decl_decorators(decl) }
+    yield DecoratorSite { .place, .decorators = decl_decorators(decl) }
     match decl {
         is StructDecl -> {
             for f in decl.fields {

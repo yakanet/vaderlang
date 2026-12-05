@@ -97,7 +97,7 @@ skip_ws :: fn(p: Parser) -> void {
 }
 
 fail :: fn(p: Parser, msg: string) -> JsonError {
-    return JsonError { .msg = msg, .pos = p.pos }
+    return JsonError { .msg, .pos = p.pos }
 }
 
 expect_byte :: fn(p: Parser, expected: char) -> void | JsonError {
@@ -381,7 +381,7 @@ parse_array :: fn(p: Parser, depth: i32) -> JsonArray | JsonError {
     skip_ws(p)
     if !at_end(p) && peek_byte(p) == ']' {
         advance(p)
-        return JsonArray { .items = items }
+        return JsonArray { .items }
     }
     for !at_end(p) {
         v :: parse_value(p, depth + 1) else return v
@@ -398,7 +398,7 @@ parse_array :: fn(p: Parser, depth: i32) -> JsonArray | JsonError {
         }
         if c == ']' {
             advance(p)
-            return JsonArray { .items = items }
+            return JsonArray { .items }
         }
         return fail(p, "expected `,` or `]`")
     }
@@ -413,7 +413,7 @@ parse_object :: fn(p: Parser, depth: i32) -> JsonObject | JsonError {
     skip_ws(p)
     if !at_end(p) && peek_byte(p) == '}' {
         advance(p)
-        return JsonObject { .entries = entries }
+        return JsonObject { .entries }
     }
     for !at_end(p) {
         skip_ws(p)
@@ -433,7 +433,7 @@ parse_object :: fn(p: Parser, depth: i32) -> JsonObject | JsonError {
         }
         if c == '}' {
             advance(p)
-            return JsonObject { .entries = entries }
+            return JsonObject { .entries }
         }
         return fail(p, "expected `,` or `}`")
     }

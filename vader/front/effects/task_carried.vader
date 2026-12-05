@@ -67,10 +67,10 @@ carried_of :: fn(body: TaskBody, door: Door, region: Region) -> Carried | null {
         return null
     }
     return Carried {
-        .slot = slot,
-        .root = root,
+        .slot,
+        .root,
         .loop_body = loop.body.span,
-        .rebinds = rebinds,
+        .rebinds,
     }
 }
 

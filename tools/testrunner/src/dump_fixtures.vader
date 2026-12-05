@@ -75,11 +75,11 @@ find_target_fixtures :: fn(found: Discovery) -> void {
             found.cases.push(
                 Case {
                     .name = "target/${name}/${label}",
-                    .dir = dir,
+                    .dir,
                     .entry = FIXTURE_ENTRY,
-                    .snapshot = snapshot,
+                    .snapshot,
                     .phases = [TARGETS_PHASE],
-                    .target = target,
+                    .target,
                 },
             )
         }
@@ -98,7 +98,7 @@ find_extern_fixtures :: fn(found: Discovery) -> void {
         found.cases.push(
             Case {
                 .name = "externs/${name}",
-                .dir = dir,
+                .dir,
                 .entry = FIXTURE_ENTRY,
                 .phases = [EXTERNS_PHASE],
                 .modules = modules.split_where(is_white_char),
@@ -128,7 +128,7 @@ find_stage_fixtures :: fn(found: Discovery, corpus: StageCorpus) -> void {
         found.cases.push(
             Case {
                 .name = "${corpus.phase}/${stem}",
-                .dir = dir,
+                .dir,
                 .entry = "${stem}.vader",
                 .snapshot = "${stem}.snapshot",
                 .phases = [corpus.phase],

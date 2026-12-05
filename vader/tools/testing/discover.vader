@@ -126,7 +126,7 @@ group_representatives :: fn(
         module :: facts[0].declared
         for i in 0..<group.len() {
             if may_hold(filters, module, group[i], facts[i]) {
-                return [TestEntry { .path = dir.to_path(), .module = module }]
+                return [TestEntry { .path = dir.to_path(), .module }]
             }
         }
         return []
@@ -177,7 +177,7 @@ export file_facts :: fn(f: Path) -> FileFacts {
 // else the next line that is neither blank, a comment nor another decorator. The
 // lines inside a text block (`"""`) declare nothing.
 read_tests :: fn(declared: string, src: string) -> FileFacts {
-    facts :: FileFacts { .declared = declared }
+    facts :: FileFacts { .declared }
     if !("@test" in src) {
         return facts
     }

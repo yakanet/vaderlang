@@ -54,7 +54,7 @@ export doc_of_variant :: fn(
 ) -> AST.DocComment | null = ctx.ask_doc(variant.span)
 
 ask_doc :: fn(ctx: BuildContext, span: Span) -> AST.DocComment | null {
-    answer :: ctx.ask(DocQueryFrame { .span = span }) else return null
+    answer :: ctx.ask(DocQueryFrame { .span }) else return null
     return answer.doc
 }
 
@@ -87,7 +87,7 @@ POINT :: "module \"app\"\n\nPoint :: struct {\n    x: i32\n}\n"
 point :: fn() -> AST.Decl = parse_source(POINT, "src/app.vader").program.decls[0]
 
 one_line_doc :: fn(text: string, span: Span) -> AST.DocComment = AST.DocComment {
-    .lines = [AST.DocCommentLine { .text = text, .span = span }],
+    .lines = [AST.DocCommentLine { .text, .span }],
 }
 
 @test

@@ -40,11 +40,11 @@ values_of :: fn(entry: Bc.BcDataEntry) -> Bc.BcDataValue[] {
     out: Bc.BcDataValue[]: []
     if entry is Bc.BcPrimData {
         for bits in entry.items {
-            out.push(Bc.BcValPrim { .kind = entry.kind, .bits = bits })
+            out.push(Bc.BcValPrim { .kind = entry.kind, .bits })
         }
     } else {
         for value in entry.values {
-            out.push(Bc.BcValStr { .value = value })
+            out.push(Bc.BcValStr { .value })
         }
     }
     return out
@@ -262,7 +262,7 @@ storage_body :: fn(wasm: WasmModule) -> WasmInstr[] {
 // `main` reads the pool entry 0 as an array of type `type_id`.
 program_over_pool :: fn(entry: Bc.BcDataEntry, type_id: i32) -> Bc.BytecodeModule {
     body: Bc.Op[]: [
-        Bc.DataConst { .pool_index = 0, .type_id = type_id },
+        Bc.DataConst { .pool_index = 0, .type_id },
         Bc.Drop {},
         Bc.I32Const { .value = 0 },
         Bc.Return {},
@@ -286,7 +286,7 @@ test_a_pool_of_strings_stores_their_atoms :: fn() -> void {
 test_a_pool_past_one_new_fixed_reads_a_segment :: fn() -> void {
     items: u64[]: [7] * 20_000
     // Type 8 is `i32[]`, after the seven of `program_over_pool`.
-    program :: program_over_pool(Bc.BcPrimData { .kind = .I32, .items = items }, 8)
+    program :: program_over_pool(Bc.BcPrimData { .kind = .I32, .items }, 8)
     program.types.push(Bc.BcArray { .element = 0 })
     wasm :: wasm_module_of(program, "") else panic(wasm.reason)
     assert(wasm.data.any_match((segment) -> segment.len() == 80_000), "one segment of 4 bytes each")

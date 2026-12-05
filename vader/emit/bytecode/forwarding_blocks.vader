@@ -64,7 +64,7 @@ skip_forwarding_blocks :: fn(fn_: CFGFunction) -> CFGFunction {
     for b in fn_.blocks {
         blocks.push(BasicBlock { ...b, .terminator = retargeted(hop, b.terminator) })
     }
-    return CFGFunction { ...fn_, .blocks = blocks }
+    return CFGFunction { ...fn_, .blocks }
 }
 
 // True when `target` is where the innermost loop around every block of `sources`

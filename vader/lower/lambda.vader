@@ -58,7 +58,7 @@ lower_lambda :: fn(ctx: FnLowerCtx, lambda: AST.LambdaExpr) -> LoweredExpr {
     // of resolving to outer locals that don't exist in the lifted scope.
     lifted_ctx.lifted_context = LiftedFnContext {
         .env_symbol = env_param_symbol,
-        .env_type = env_type,
+        .env_type,
         .captures = slots_by_symbol(captures, slots),
     }
     lifted_params: LoweredParam[]: [LoweredParam { .name = env_param_symbol.name, .symbol = env_param_symbol, .type = env_type }]
@@ -76,15 +76,15 @@ lift_fn :: fn(
     stmts :: destructured_params(lifted_ctx, lambda.params)
     lowered :: lower_block(lifted_ctx, lambda.body, true, null)
     stmts.push_all(lowered.stmts)
-    raw_body :: LoweredBlock { ...lowered, .stmts = stmts }
+    raw_body :: LoweredBlock { ...lowered, .stmts }
     // A lambda's OWN param can itself be captured by a further-nested lambda ;
     // cell-promote it at the lifted fn's entry, exactly as `lower_fn_body` does
     // for a top-level fn. (Captures FROM the outer scope route through the env,
     // not this prologue.)
     body :: promote_cell_params(lifted_ctx, lambda.params, raw_body)
     return LoweredFnDecl {
-        .mangled = symbol.name, .params = params, .return_type = lifted_ctx.return_type,
-        .body = body, .origin = lifted_ctx.entry,
+        .mangled = symbol.name, .params, .return_type = lifted_ctx.return_type,
+        .body, .origin = lifted_ctx.entry,
     }
 }
 
@@ -134,7 +134,7 @@ lambda_params :: fn(ctx: FnLowerCtx, lambda: AST.LambdaExpr) -> LoweredParam[] {
         match symbol {
             is null -> {}
             is Symbol -> {
-                params.push(LoweredParam { .name = ast_param.name, .symbol = symbol, .type = ctx.types.param_type(ast_param) })
+                params.push(LoweredParam { .name = ast_param.name, .symbol, .type = ctx.types.param_type(ast_param) })
             }
         }
     }
@@ -217,13 +217,13 @@ fresh_lifted_symbol_of :: fn(ctx: FnLowerCtx, is_env: bool, lifted: LiftedKind) 
     key :: mangle_module_id(module)
     seq :: ctx.project.lambda_seq[key] else 0
     ctx.project.lambda_seq[key] = seq + 1
-    return Symbol { .id = id, .kind = kind, .name = lifted_mangle(lifted, is_env, module, seq), .module = ctx.typed.resolved.path, .module_name = ctx.typed.resolved.display_path, .visibility = .Private, .defined_at = null }
+    return Symbol { .id, .kind, .name = lifted_mangle(lifted, is_env, module, seq), .module = ctx.typed.resolved.path, .module_name = ctx.typed.resolved.display_path, .visibility = .Private, .defined_at = null }
 }
 
 /// Shared MonoEntry constructor for lambda + defer lifts. Each pass
 /// passes its own `symbol` (already minted via `next_synthetic_id`).
 synth_mono_entry :: fn(ctx: FnLowerCtx, symbol: Symbol) -> MonoEntry {
-    return MonoEntry { .id = next_mono_entry_id(ctx), .is_main = false, .mangled = symbol.name, .decl = stub_decl_for(symbol), .symbol = symbol, .subst = new_substitution(), .type_arguments = [], .module = ctx.typed.resolved.path }    // Use a private counter (not the project-wide synthetic id pool)
+    return MonoEntry { .id = next_mono_entry_id(ctx), .is_main = false, .mangled = symbol.name, .decl = stub_decl_for(symbol), .symbol, .subst = new_substitution(), .type_arguments = [], .module = ctx.typed.resolved.path }    // Use a private counter (not the project-wide synthetic id pool)
     // so MonoEntry minting doesn't bump the symbol-id counter the
     // lambda-naming uses.
 

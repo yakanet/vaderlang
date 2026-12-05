@@ -42,7 +42,7 @@ export driver_sources :: fn(input: Sources) -> Sources {
     for program in input.files {
         files.push(Program { ...program, .decls = program.decls.filter(crosses).collect() })
     }
-    return Sources { .module_name = input.module_name, .files = files }
+    return Sources { .module_name = input.module_name, .files }
 }
 
 /// How the driver of `project_root` names the files of a load: from the project
@@ -127,8 +127,8 @@ export anchors_read :: fn(anchors: Span[], names: DriverNames) -> Span[] =
 /// @param names    how the driver names them (`driver_names`).
 export record_key :: fn(stage: string, sources: Sources, names: DriverNames) -> string {
     frame :: SourceStageFrame {
-        .stage = stage,
-        .sources = sources,
+        .stage,
+        .sources,
         .names = names.sent,
     }
     return server_payload(frame).hash().to_hex()
@@ -160,8 +160,8 @@ export driver_request :: fn(input: BodyRequest) -> BodyRequest =
 /// @param names    how the driver names its files (`driver_names`).
 export body_record_key :: fn(stage: string, request: BodyRequest, names: DriverNames) -> string {
     frame :: BodyStageFrame {
-        .stage = stage,
-        .request = request,
+        .stage,
+        .request,
         .names = names.sent,
     }
     return server_payload(frame).hash().to_hex()
@@ -221,7 +221,7 @@ recorded_plan :: fn(project: string) -> StagePlan {
 replayed_stages :: fn(project: string) -> SourceStage[] {
     stages: SourceStage[]: []
     for spec in recorded_plan(project).sources {
-        stages.push(ReplayedStage { .spec = spec, .project_root = project })
+        stages.push(ReplayedStage { .spec, .project_root = project })
     }
     return stages
 }
@@ -231,7 +231,7 @@ replayed_stages :: fn(project: string) -> SourceStage[] {
 replayed_body_stages :: fn(project: string) -> BodyStage[] {
     stages: BodyStage[]: []
     for name in recorded_plan(project).bodies {
-        stages.push(ReplayedBodyStage { .name = name, .project_root = project })
+        stages.push(ReplayedBodyStage { .name, .project_root = project })
     }
     return stages
 }
@@ -263,7 +263,7 @@ ReplayedBodyStage implements BodyStage {
             stale :: "`${self.name}` read other declarations of `${input.module_name}`"
             diagnostics.push(replay_warning_at(at, stale))
         }
-        return Body { .text = answer.text, .diagnostics = diagnostics }
+        return Body { .text = answer.text, .diagnostics }
     }
 }
 
@@ -305,7 +305,7 @@ ReplayedStage implements SourceStage {
         return Generated {
             .text = answer.text,
             .anchors = anchors_read(answer.anchors, names),
-            .diagnostics = diagnostics,
+            .diagnostics,
         }
     }
 }
@@ -364,7 +364,7 @@ record_echo :: fn(project: string, recorded: Sources, text: string) -> void {
     names :: driver_names(source_files(recorded), project)
     key :: record_key("echo", driver_sources(recorded), names)
     assert_succeeds(
-        write_file(stage_record_path(project, "echo", "app"), record_text(key, GeneratedFrame { .text = text })),
+        write_file(stage_record_path(project, "echo", "app"), record_text(key, GeneratedFrame { .text })),
     )
 }
 

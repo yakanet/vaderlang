@@ -55,12 +55,12 @@ printed :: fn(out: StringBuilder, refs: OperandRef[], mnemonic: string, operands
     }
 }
 
-refer :: fn(kind: OperandKind, index: i32) -> OperandRef = OperandRef { .kind = kind, .index = index }
+refer :: fn(kind: OperandKind, index: i32) -> OperandRef = OperandRef { .kind, .index }
 
 refer_field :: fn(owner: i32, index: i32) -> OperandRef = OperandRef {
-    .kind  = .Field,
-    .index = index,
-    .owner = owner,
+    .kind = .Field,
+    .index,
+    .owner,
 }
 
 // ---- tests ----------------------------------------------------------------

@@ -45,7 +45,7 @@ ensure_closure_analysis :: fn(project: LowerProjectCtx, typed: TypedProgram) -> 
 // outside any fn, ConstDecl values and struct field defaults.
 analyze_module :: fn(project: LowerProjectCtx, loaded: LoadedModule, typed: TypedProgram) -> void {
     ctx :: WalkCtx {
-        .typed = typed,
+        .typed,
         .symbol_index = ensure_local_symbol_index(project, typed.resolved),
         .analysis = project.closures,
     }
@@ -97,7 +97,7 @@ analyze_fn_body :: fn(ctx: WalkCtx, f: AST.FnDecl) -> void {
 // declaring locals of its own ; without this its `lambda_captures` entry is
 // missing, the env never carries the capture, and the lambda miscompiles.
 analyze_host :: fn(ctx: WalkCtx, n: AST.Node) -> void {
-    walk_node(n, BodyWalk { .ctx = ctx })
+    walk_node(n, BodyWalk { .ctx })
 }
 
 WalkCtx :: struct {
@@ -225,7 +225,7 @@ add_capture :: fn(ctx: WalkCtx, c: CaptureSet, symbol: Symbol, ident: AST.IdentE
     note_cell_capture(ctx, symbol)
     c.list.push(
         Capture {
-            .symbol = symbol,
+            .symbol,
             .type = laid_out_unions(type_of_captured_symbol(symbol, ident, ctx.typed)),
         },
     )
@@ -364,7 +364,7 @@ deferred_node :: fn(body: AST.DeferBody) -> AST.Node = match body {
 // Walk a lambda's or a `defer`'s body, which collects captures of its own over the
 // symbols `scope` starts with, and fold them into the enclosing body's.
 collect_captures :: fn(body: AST.Node, scope: Set<i32>, w: BodyWalk) -> Capture[] {
-    inner :: CaptureSet { .scope = scope }
+    inner :: CaptureSet { .scope }
     walk_node(body, BodyWalk { .captures = inner, .ctx = w.ctx })
     fold_captures(inner.list, w)
     return inner.list

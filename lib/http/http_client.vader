@@ -172,7 +172,7 @@ send_on :: fn(client: HttpClient, kept: KeptConnection, request: Request) -> Cli
         .headers = response.headers,
         .body = response.body,
         .ends_with_connection = response.ends_with_connection,
-        .kept = kept,
+        .kept,
         .idle = client.idle,
     }
 }
@@ -240,7 +240,7 @@ dial :: fn(client: HttpClient, aim: Aim) -> KeptConnection | HttpError {
         else return transport(stream)
     return KeptConnection {
         .origin = aim.origin,
-        .stream = stream,
+        .stream,
         .connection = ClientConnection {
             .reader = stream,
             .writer = stream,

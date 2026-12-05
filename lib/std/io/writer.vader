@@ -103,7 +103,7 @@ CountingWriter implements Writer {
 @test
 test_buffered_writer_gathers_small_writes :: fn() -> void {
     sink :: CountingWriter {}
-    w :: BufferedWriter { .sink = sink, .capacity = 8 }
+    w :: BufferedWriter { .sink, .capacity = 8 }
     assert_succeeds(w.write("ab"))
     assert_succeeds(w.write("cd"))
     assert_eq(sink.writes, 0)
@@ -115,7 +115,7 @@ test_buffered_writer_gathers_small_writes :: fn() -> void {
 @test
 test_buffered_writer_writes_once_it_is_full :: fn() -> void {
     sink :: CountingWriter {}
-    w :: BufferedWriter { .sink = sink, .capacity = 4 }
+    w :: BufferedWriter { .sink, .capacity = 4 }
     assert_succeeds(w.write("abc"))
     assert_succeeds(w.write("de"))
     assert_eq(shown(sink.written), "abc")
@@ -126,7 +126,7 @@ test_buffered_writer_writes_once_it_is_full :: fn() -> void {
 @test
 test_buffered_writer_passes_a_large_write_through_in_order :: fn() -> void {
     sink :: CountingWriter {}
-    w :: BufferedWriter { .sink = sink, .capacity = 4 }
+    w :: BufferedWriter { .sink, .capacity = 4 }
     assert_succeeds(w.write("ab"))
     assert_succeeds(w.write("0123456789"))
     assert_eq(sink.writes, 2)
@@ -136,7 +136,7 @@ test_buffered_writer_passes_a_large_write_through_in_order :: fn() -> void {
 @test
 test_buffered_writer_takes_bytes_and_text :: fn() -> void {
     sink :: CountingWriter {}
-    w :: BufferedWriter { .sink = sink }
+    w :: BufferedWriter { .sink }
     assert_succeeds(w.write("a${1 + 1}"))
     assert_succeeds(w.write(['b', 'c']))
     assert_succeeds(w.flush())
@@ -146,7 +146,7 @@ test_buffered_writer_takes_bytes_and_text :: fn() -> void {
 @test
 test_flush_of_nothing_writes_nothing :: fn() -> void {
     sink :: CountingWriter {}
-    w :: BufferedWriter { .sink = sink }
+    w :: BufferedWriter { .sink }
     assert(w.flush() is void, "nothing to write is no failure")
     assert_eq(sink.writes, 0)
 }

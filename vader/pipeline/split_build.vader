@@ -62,7 +62,7 @@ build_native_split :: fn(b: CfgBytecode, file: Path, out: Path, request: BuildRe
         argv :: cc_compile_argv(cc, source, obj, rt, release, flavour, quote_dir, native.includes)
         jobs.push(CompileJob {
             .index = k,
-            .argv = argv,
+            .argv,
             .bytes = unit.bytes,
         })
     }
@@ -242,7 +242,7 @@ split_c_units :: fn(out: Path, prog: CProgram) -> SplitUnit[] {
     units: SplitUnit[]: [globals]
     for k in 0..<prog.units.len() {
         path :: unit_path(out, "", prog.unit_names[k])
-        units.push(SplitUnit { .path = path, .bytes = prog.units[k].byte_len() })
+        units.push(SplitUnit { .path, .bytes = prog.units[k].byte_len() })
     }
     return units
 }
@@ -320,7 +320,7 @@ import "vader/support/target"
 
 // The link line of a split build for a target running `os`, with nothing to link.
 link_line_for :: fn(os: Os) -> string[] {
-    request :: BuildRequest { .target = Target { .os = os, .arch = .X86_64 } }
+    request :: BuildRequest { .target = Target { .os, .arch = .X86_64 } }
     return cc_link_argv("cc", [], "a".to_path(), "", false, .Unknown, 1, [], target_os(request))
 }
 

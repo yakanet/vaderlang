@@ -49,8 +49,8 @@ WorkerContext :: struct {
 // @param scratch  the folder each case gets its own folder under, absolute.
 run_worker :: fn(update: bool, scratch: string) -> i32 {
     ctx :: WorkerContext {
-        .update = update,
-        .scratch = scratch,
+        .update,
+        .scratch,
         .cc = cc_or_default(""),
     }
     for {
@@ -198,7 +198,7 @@ report_of :: fn(
     result :: verdict_of(expected, actual, path, update)
     return StageReport {
         .phase = stage.phase,
-        .result = result,
+        .result,
         .duration_us = began.since().to_micros(),
         .detail = failure_detail(result, expected, actual, path),
     }

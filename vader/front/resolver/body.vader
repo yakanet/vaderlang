@@ -128,7 +128,7 @@ export resolve_module_programs :: fn(
     module_path: string, factory: SymbolFactory,
 ) -> ResolvedFile {
     state :: ResolveState {
-        .file_scopes = file_scopes,
+        .file_scopes,
         .idents = Map<u64, Symbol> {},
         .immutable_locals = Map<i32, ConstLocal> {},
         .type_param_bounds = Map<i32, AST.Expr> {},
@@ -136,9 +136,9 @@ export resolve_module_programs :: fn(
         .reassigned = Set<i32> {},
         .diags = [],
         .scope = new_scope(Map<string, Symbol> {}),
-        .module_path = module_path,
+        .module_path,
         .in_core = programs.any_match(is_core_file),
-        .factory = factory,
+        .factory,
         .ambiguous = Map<string, string[]> {},
     }
     for program in programs {
@@ -536,8 +536,8 @@ trait_at_its_params :: fn(d: AST.TraitDecl) -> AST.Expr {
 }
 
 plain_ident :: fn(span: Span, name: string) -> AST.Expr = AST.IdentExpr {
-    .span = span,
-    .name = name,
+    .span,
+    .name,
     .implicit_dot = false,
 }
 
@@ -1201,7 +1201,7 @@ import "std/testing"
 // A zero-width span at `(line, column)` in `file`: enough for `Span.hash()`,
 // which reads only `start.file` / `start.line` / `start.column`.
 span_at :: fn(file: string, line: i32, column: i32) -> Span {
-    pos :: Position { .file = file, .offset = 0, .line = line, .column = column }
+    pos :: Position { .file, .offset = 0, .line, .column }
     return Span { .start = pos, .end = pos }
 }
 

@@ -11,8 +11,8 @@ import "std/string"
 
 // Read the `.wit` file `file`, whose text is `text`.
 read_wit_document :: fn(text: string, file: string) -> WitDocument | WitError {
-    p :: WitParser { .text = text, .file = file }
-    out :: WitDocument { .file = file }
+    p :: WitParser { .text, .file }
+    out :: WitDocument { .file }
     p.skip_space()
     if p.at_keyword("package") {
         package :: p.package_decl() else return package
@@ -52,10 +52,10 @@ interface_body :: fn(
 ) -> WitInterfaceDecl | WitError {
     name :: p.identifier() else return name
     out :: WitInterfaceDecl {
-        .name = name,
-        .doc = doc,
-        .gate = gate,
-        .span = span,
+        .name,
+        .doc,
+        .gate,
+        .span,
     }
     opening :: p.expect('{') else return opening
     for !p.skip('}') {
@@ -100,7 +100,7 @@ use_decl :: fn(p: WitParser, gate: WitGate, span: WitSpan) -> WitUseDecl | WitEr
             alias :: p.identifier() else return alias
             local = alias
         }
-        names.push(WitUseName { .name = name, .local = local, .span = name_span })
+        names.push(WitUseName { .name, .local, .span = name_span })
         if !p.skip(',') {
             closing :: p.expect('}') else return closing
             break
@@ -108,10 +108,10 @@ use_decl :: fn(p: WitParser, gate: WitGate, span: WitSpan) -> WitUseDecl | WitEr
     }
     end :: p.expect(';') else return end
     return WitUseDecl {
-        .path = path,
-        .names = names,
-        .gate = gate,
-        .span = span,
+        .path,
+        .names,
+        .gate,
+        .span,
     }
 }
 
@@ -119,7 +119,7 @@ use_decl :: fn(p: WitParser, gate: WitGate, span: WitSpan) -> WitUseDecl | WitEr
 use_path :: fn(p: WitParser) -> WitUsePath | WitError {
     if p.peek_word_end() != ':' {
         interface :: p.identifier() else return interface
-        return WitUsePath { .package = null, .interface = interface }
+        return WitUsePath { .package = null, .interface }
     }
     package :: p.namespaced_name() else return package
     slash :: p.expect('/') else return slash
@@ -128,7 +128,7 @@ use_path :: fn(p: WitParser) -> WitUsePath | WitError {
         version :: p.version() else return version
         package.version = version
     }
-    return WitUsePath { .package = package, .interface = interface }
+    return WitUsePath { .package, .interface }
 }
 
 // The byte right after the word at the cursor.
@@ -140,11 +140,11 @@ type_decl :: fn(p: WitParser, doc: string, gate: WitGate, span: WitSpan) -> WitT
     name :: p.identifier() else return name
     definition :: p.definition(keyword) else return definition
     return WitTypeDecl {
-        .name = name,
-        .doc = doc,
-        .gate = gate,
-        .span = span,
-        .definition = definition,
+        .name,
+        .doc,
+        .gate,
+        .span,
+        .definition,
     }
 }
 
@@ -153,7 +153,7 @@ definition :: fn(p: WitParser, keyword: string) -> WitDefinition | WitError {
         equals :: p.expect('=') else return equals
         target :: p.type_expr() else return target
         end :: p.expect(';') else return end
-        return WitAliasDef { .target = target }
+        return WitAliasDef { .target }
     }
     if keyword == "resource" {
         return p.resource_body()
@@ -176,7 +176,7 @@ members :: fn(p: WitParser, keyword: string) -> WitMemberDecl[] | WitError {
         doc :: p.take_doc()
         span :: p.span()
         name :: p.identifier() else return name
-        member :: WitMemberDecl { .name = name, .doc = doc, .span = span }
+        member :: WitMemberDecl { .name, .doc, .span }
         if keyword == "record" {
             colon :: p.expect(':') else return colon
             field :: p.type_expr() else return field
@@ -213,10 +213,10 @@ resource_body :: fn(p: WitParser) -> WitResourceDef | WitError {
             constructor :: WitFunctionDecl {
                 .name = "constructor",
                 .kind = .Constructor,
-                .params = params,
-                .doc = doc,
-                .gate = gate,
-                .span = span,
+                .params,
+                .doc,
+                .gate,
+                .span,
             }
             out.methods.push(constructor)
         } else {
@@ -254,13 +254,13 @@ function_decl :: fn(
     p.word()
     params :: p.params() else return params
     out :: WitFunctionDecl {
-        .name = name,
-        .kind = kind,
-        .is_async = is_async,
-        .params = params,
-        .doc = doc,
-        .gate = gate,
-        .span = span,
+        .name,
+        .kind,
+        .is_async,
+        .params,
+        .doc,
+        .gate,
+        .span,
     }
     if p.skip_arrow() {
         result :: p.type_expr() else return result
@@ -278,7 +278,7 @@ params :: fn(p: WitParser) -> WitParamDecl[] | WitError {
         name :: p.identifier() else return name
         colon :: p.expect(':') else return colon
         t :: p.type_expr() else return t
-        out.push(WitParamDecl { .name = name, .type = t })
+        out.push(WitParamDecl { .name, .type = t })
         if !p.skip(',') {
             closing :: p.expect(')') else return closing
             break
@@ -315,7 +315,7 @@ type_expr :: fn(p: WitParser) -> WitTypeExpr | WitError {
 
 named_expr :: fn(p: WitParser, span: WitSpan) -> WitTypeExpr | WitError {
     name :: p.identifier() else return name
-    return WitNameExpr { .name = name, .span = span }
+    return WitNameExpr { .name, .span }
 }
 
 // `<ty>` past a type constructor.
@@ -347,12 +347,12 @@ list_expr :: fn(p: WitParser) -> WitTypeExpr | WitError {
         return p.fail_here("a list of fixed length is not read yet")
     }
     closing :: p.expect('>') else return closing
-    return WitListExpr { .element = element }
+    return WitListExpr { .element }
 }
 
 option_expr :: fn(p: WitParser) -> WitTypeExpr | WitError {
     value :: p.argument() else return value
-    return WitOptionExpr { .value = value }
+    return WitOptionExpr { .value }
 }
 
 // `result`, `result<ok>`, `result<_, error>` or `result<ok, error>`.
@@ -389,22 +389,22 @@ tuple_expr :: fn(p: WitParser) -> WitTypeExpr | WitError {
             break
         }
     }
-    return WitTupleExpr { .elements = elements }
+    return WitTupleExpr { .elements }
 }
 
 future_expr :: fn(p: WitParser) -> WitTypeExpr | WitError {
     value :: p.optional_argument() else is WitError { return value }
-    return WitFutureExpr { .value = value }
+    return WitFutureExpr { .value }
 }
 
 stream_expr :: fn(p: WitParser, span: WitSpan) -> WitTypeExpr | WitError {
     element :: p.optional_argument() else is WitError { return element }
-    return WitStreamExpr { .element = element, .span = span }
+    return WitStreamExpr { .element, .span }
 }
 
 borrow_expr :: fn(p: WitParser, span: WitSpan) -> WitTypeExpr | WitError {
     resource :: p.resource_argument(span, "borrow") else return resource
-    return WitBorrowExpr { .resource = resource }
+    return WitBorrowExpr { .resource }
 }
 
 // `own<resource>`, which a bare resource name writes as well.

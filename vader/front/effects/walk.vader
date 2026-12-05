@@ -85,12 +85,12 @@ skeleton_of :: fn(
 ) -> Skeleton {
     ctx :: WalkCtx {
         .s = new_skeleton(decl.params.len()),
-        .typed = typed,
-        .index = index,
-        .frozen = frozen,
-        .widenings = widenings,
+        .typed,
+        .index,
+        .frozen,
+        .widenings,
         .result_effect = result_effect_of(decl),
-        .node = node,
+        .node,
     }
     for i in 0..<decl.params.len() {
         p :: decl.params[i]
@@ -279,7 +279,7 @@ assign_name :: fn(ctx: WalkCtx, name: AST.IdentExpr, value: i64 | null) -> void 
     }
     sym :: ctx.typed.resolved.idents[name.span.hash()] else return
     rebind :: Use {
-        .slot = slot,
+        .slot,
         .name = sym.name,
         .at = name.span,
         .from = value,
@@ -335,7 +335,7 @@ local_slot :: fn(ctx: WalkCtx, sym: Symbol, span: Span) -> i64 {
     }
     slot :: ctx.s.fresh_slot()
     ctx.slots[sym.id] = slot
-    ctx.s.locals.push(Local { .slot = slot, .name = sym.name, .at = span })
+    ctx.s.locals.push(Local { .slot, .name = sym.name, .at = span })
     return slot
 }
 
@@ -344,7 +344,7 @@ local_slot :: fn(ctx: WalkCtx, sym: Symbol, span: Span) -> i64 {
 store :: fn(ctx: WalkCtx, value: i64 | null, holder: i64 | null, path: PartPath, at: Span) -> void {
     into :: value else return
     from :: holder else return
-    ctx.s.stores.push(Flow { .into = into, .from = from, .path = path })
+    ctx.s.stores.push(Flow { .into, .from, .path })
     ctx.s.stored_at.push(at)
 }
 
@@ -356,7 +356,7 @@ hold :: fn(
     from :: value else return
     ctx.s.held_marks.push(ctx.s.marks.len())
     ctx.s.add_mark(from, path, .Stored, at)
-    ctx.s.held.push(Flow { .into = literal, .from = from, .path = path, .under = under })
+    ctx.s.held.push(Flow { .into = literal, .from, .path, .under })
 }
 
 // ---- helpers --------------------------------------------------------------

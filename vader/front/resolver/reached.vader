@@ -331,12 +331,12 @@ import "toolchain/parser"
 // A one-file module from its source.
 unit_of :: fn(source: string, trimmed: bool) -> ReachUnit = ReachUnit {
     .files = [file_at(source, "t.vader")],
-    .trimmed = trimmed,
+    .trimmed,
 }
 
 // The file at `path` that holds `source`.
 file_at :: fn(source: string, path: string) -> SourceFile =
-    SourceFile { .path = path, .content = source, .program = parse_source(source, path).program }
+    SourceFile { .path, .content = source, .program = parse_source(source, path).program }
 
 // What `only_reached` leaves of the dependency `library` loaded by `program`:
 // the names it declares, an impl as `Type:Trait`.
@@ -577,4 +577,4 @@ test_only_reached_reads_the_aliases_of_the_file_a_moved_body_is_written_in :: fn
 
 // `f` holding the declarations `decls` in place of its own.
 with_decls :: fn(f: SourceFile, decls: AST.Decl[]) -> SourceFile =
-    SourceFile { ...f, .program = AST.Program { ...f.program, .decls = decls } }
+    SourceFile { ...f, .program = AST.Program { ...f.program, .decls } }

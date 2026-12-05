@@ -111,8 +111,8 @@ translate :: fn(
         functions.push(
             WasmFunction {
                 .type_index = ctx.types.intern(signature),
-                .locals = locals,
-                .body = body,
+                .locals,
+                .body,
                 .name = f.name,
             },
         )
@@ -127,8 +127,8 @@ translate :: fn(
     if entry != null {
         calls :: RunCalls {
             .entry = ctx.first_function + entry,
-            .init = init,
-            .arguments = arguments,
+            .init,
+            .arguments,
             .exit = if exit == null { null } else { ctx.first_function + exit },
         }
         run :: run_function(ctx, m.functions[entry], calls) else return run
@@ -145,8 +145,8 @@ translate :: fn(
         .globals = ctx.globals,
         .types = ctx.types.types,
         .imports = ctx.imports.functions,
-        .functions = functions,
-        .exports = exports,
+        .functions,
+        .exports,
         .data = ctx.segments,
         .table = ctx.table,
         .table_read = ctx.table_read,
@@ -156,7 +156,7 @@ translate :: fn(
         .memory_import = memory_import_of(ctx.imports),
     }
     return WasmComponent {
-        .core = core,
+        .core,
         .interfaces = ctx.imports.interfaces,
         .builtins = ctx.imports.builtins,
     }
@@ -180,9 +180,9 @@ module_context_of :: fn(m: Bc.BytecodeModule, takes_arguments: bool) -> ModuleCt
     imports :: imported_functions(m, types, takes_arguments) else return imports
     return ModuleCtx {
         .module = m,
-        .gc = gc,
-        .types = types,
-        .imports = imports,
+        .gc,
+        .types,
+        .imports,
         .first_function = i32(imports.functions.len()),
         .first_helper = i32(imports.functions.len() + m.functions.len()),
         .literals = literals_of(m),
@@ -268,7 +268,7 @@ run_function :: fn(
     return WasmFunction {
         .type_index = ctx.types.intern(run_type),
         .locals = [],
-        .body = body,
+        .body,
         .name = RUN_EXPORT,
     }
 }
@@ -346,7 +346,7 @@ canonical_func_type_key :: fn(t: WasmFuncType) -> string {
 func_type_of :: fn(f: Bc.BcFunction) -> WasmFuncType | WasmUnsupported {
     params :: value_types_of(f.signature.params, f.name) else return params
     results :: value_types_of(result_values(f.signature.results), f.name) else return results
-    return WasmFuncType { .params = params, .results = results }
+    return WasmFuncType { .params, .results }
 }
 
 // The function a `call` of `function_index` reaches, its arguments on top of
@@ -369,7 +369,7 @@ call_target :: fn(
     site :: site_of(stack, params.len())
     results :: value_types_of(result_values(callee.signature.results), callee.name)
         else return results
-    signature :: WasmFuncType { .params = site, .results = results }
+    signature :: WasmFuncType { .params = site, .results }
     key :: "call ${function_index} ${canonical_func_type_key(signature)}"
     known :: ctx.helpers[key]
     if known != null {
@@ -384,7 +384,7 @@ call_target :: fn(
             else return argument
         arguments.push(argument)
     }
-    frame :: HelperFrame { .signature = signature }
+    frame :: HelperFrame { .signature }
     return ctx.define_tree_helper(key, frame, [call(direct, arguments)])
 }
 
@@ -550,8 +550,8 @@ scope_opener :: fn(op: Bc.Block | Bc.Loop | Bc.If) -> WasmOp = match op {
 }
 
 branch_to :: fn(op: Bc.Branch | Bc.BranchIf, depth: i32) -> WasmInstr = match op {
-    is Bc.Branch   -> Br { .depth = depth }
-    is Bc.BranchIf -> BrIf { .depth = depth }
+    is Bc.Branch   -> Br { .depth }
+    is Bc.BranchIf -> BrIf { .depth }
 }
 
 // The pc of the `End` that closes the scope each opener opens, -1 elsewhere.
@@ -584,7 +584,7 @@ branch_depth :: fn(anchors: i64[], target_pc: i32) -> i32 | null {
     return null
 }
 
-push_plain :: fn(out: WasmInstr[], op: WasmOp) -> void = out.push(Plain { .op = op })
+push_plain :: fn(out: WasmInstr[], op: WasmOp) -> void = out.push(Plain { .op })
 
 // Append the translation of `op`, which is not a scope, a branch or a `ref.cast`.
 // `stack` holds the values under it.
@@ -809,7 +809,7 @@ panic_function :: fn(ctx: ModuleCtx) -> i32 {
     // (`trap_if`).
     signature :: WasmFuncType { .params = [.I32], .results = [] }
     index :: ctx.reserve_helper("panic", signature)
-    frame :: HelperFrame { .signature = signature }
+    frame :: HelperFrame { .signature }
     count :: header_get(ctx.gc, defer_array(ctx), HEADER_LENGTH)
     drain :: call(ctx.defer_pop_exec(), [i32_wrap_i64(count)])
     ctx.fill_tree_helper(index, frame, [drain, unreachable()])
@@ -872,7 +872,7 @@ fixed_function :: fn(
     }
     params :: value_types_of(imp.signature.params, function) else return params
     results :: value_types_of(result_values(imp.signature.results), function) else return results
-    signature :: WasmFuncType { .params = params, .results = results }
+    signature :: WasmFuncType { .params, .results }
     key :: "fixed.${imp.extern_name} ${canonical_func_type_key(signature)}"
     known :: ctx.helpers[key]
     if known != null {
@@ -882,7 +882,7 @@ fixed_function :: fn(
         .Zero -> results.map((r) -> zero_of(r)).collect()
         .Trap -> [unreachable()]
     }
-    return ctx.define_tree_helper(key, HelperFrame { .signature = signature }, body)
+    return ctx.define_tree_helper(key, HelperFrame { .signature }, body)
 }
 
 zero_of :: fn(t: WasmValType) -> WasmExpression = match t {
@@ -1043,11 +1043,11 @@ program_of :: fn(body: Bc.Op[], jump_table: i32[]) -> Bc.BytecodeModule {
     main :: Bc.BcFunction {
         .name = "snippet\$main",
         .is_main = true,
-        .signature = signature,
+        .signature,
         .locals = [],
-        .body = body,
+        .body,
         .debug = [],
-        .jump_table = jump_table,
+        .jump_table,
     }
     return Bc.BytecodeModule {
         .name = "_main",
@@ -1120,7 +1120,7 @@ test_an_interface_import_precedes_the_functions :: fn() -> void {
         Bc.BcImport {
             .extern_name = "now",
             .mangled_name = "clock\$now",
-            .signature = signature,
+            .signature,
             .is_extern = true,
             .wasm_interface = clock,
             .wit = WitFunction { .params = [], .result = .U64 },
@@ -1164,7 +1164,7 @@ test_two_declarations_of_a_function_share_its_import :: fn() -> void {
             Bc.BcImport {
                 .extern_name = "now",
                 .mangled_name = mangled,
-                .signature = signature,
+                .signature,
                 .is_extern = true,
                 .wasm_interface = clock,
                 .wit = WitFunction { .params = [], .result = .U64 },
@@ -1200,10 +1200,10 @@ test_two_declarations_of_a_function_agree_on_its_type :: fn() -> void {
             Bc.BcImport {
                 .extern_name = "now",
                 .mangled_name = "clock\$now",
-                .signature = signature,
+                .signature,
                 .is_extern = true,
                 .wasm_interface = clock,
-                .wit = WitFunction { .params = [], .result = result },
+                .wit = WitFunction { .params = [], .result },
             },
         )
     }

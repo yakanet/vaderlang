@@ -86,7 +86,7 @@ lower_extern_through_values :: fn(
         import_params.push(LoweredParam { ...p, .type = width })
         args.push(
             LoweredCast {
-                .span = span,
+                .span,
                 .type = width,
                 .value = lower_enum_value(ctx, arg, enum_type, span),
             },
@@ -103,7 +103,7 @@ lower_extern_through_values :: fn(
         LoweredFnDecl {
             .mangled = import_symbol.name,
             .params = import_params,
-            .return_type = return_type,
+            .return_type,
             .body = null,
             .origin = import_origin,
         },
@@ -112,7 +112,7 @@ lower_extern_through_values :: fn(
     return LoweredFnDecl {
         .mangled = entry.mangled,
         .params = own_params,
-        .return_type = return_type,
+        .return_type,
         .body = forwarding_block(call, return_type, span),
         .origin = entry,
     }
@@ -126,7 +126,7 @@ crossing_type :: fn(e: EnumType) =
 // `return call`, or `call` alone when nothing comes back.
 forwarding_block :: fn(call: LoweredExpr, return_type: Type, span: Span) -> LoweredBlock {
     if is_void(return_type) {
-        return mk_void_block([LoweredExprStmt { .span = span, .expr = call }], span)
+        return mk_void_block([LoweredExprStmt { .span, .expr = call }], span)
     }
     return wrap_as_block(call, span)
 }

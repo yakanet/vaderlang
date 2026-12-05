@@ -54,7 +54,7 @@ export op_doc :: fn(head: string) -> OpDoc | null {
         }
         forms :: heading_forms(lines[i])
         if forms.any_match((form) -> form.split(" ")[0] == key) {
-            return OpDoc { .forms = forms, .text = entry_text(lines, i + 1) }
+            return OpDoc { .forms, .text = entry_text(lines, i + 1) }
         }
     }
     return null

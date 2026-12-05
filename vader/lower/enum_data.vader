@@ -41,10 +41,10 @@ lower_enum_data_slot :: fn(
 ) -> LoweredExpr {
     data :: enum_type.data else return stub(span, TY_UNRESOLVED, "enum without variant data")
     return LoweredIndex {
-        .span   = span,
+        .span,
         .type   = data,
         .target = LoweredIdent {
-            .span   = span,
+            .span,
             .type   = mk_array(data),
             .symbol = enum_table_const(ctx, enum_type, .Data),
         },
@@ -75,16 +75,16 @@ lower_enum_data_read :: fn(
     fields: LoweredStructLitField[]: []
     for [name, _] in declared {
         fields.push(LoweredStructLitField {
-            .name = name,
+            .name,
             .value = LoweredFieldAccess {
-                .span = span,
+                .span,
                 .type = struct_field_type(ctx, data, name),
                 .target = source,
                 .field = name,
             },
         })
     }
-    copy :: LoweredStructLit { .span = span, .type = data, .fields = fields }
+    copy :: LoweredStructLit { .span, .type = data, .fields }
     return with_prelude(prelude, copy, span)
 }
 
@@ -110,26 +110,26 @@ lower_enum_value :: fn(
 ) -> LoweredExpr {
     values :: enum_type.values
     if value is LoweredIntLit {
-        return LoweredIntLit { .span = span, .type = TY_I64, .value = values[value.value] }
+        return LoweredIntLit { .span, .type = TY_I64, .value = values[value.value] }
     }
     if is_consecutive(values) {
         if values[0] == 0 {
             return rank_of(value, span)
         }
         return LoweredBinary {
-            .span  = span,
+            .span,
             .type  = TY_I64,
             .op    = .Add,
             .left  = rank_of(value, span),
-            .right = LoweredIntLit { .span = span, .type = TY_I64, .value = values[0] },
+            .right = LoweredIntLit { .span, .type = TY_I64, .value = values[0] },
         }
     }
     element :: machine_integer_type(narrowest_width(values))
     return LoweredIndex {
-        .span   = span,
+        .span,
         .type   = element,
         .target = LoweredIdent {
-            .span   = span,
+            .span,
             .type   = mk_array(element),
             .symbol = enum_table_const(ctx, enum_type, .Values),
         },
@@ -138,7 +138,7 @@ lower_enum_value :: fn(
 }
 
 rank_of :: fn(value: LoweredExpr, span: Span) -> LoweredExpr =
-    LoweredCast { .span = span, .type = TY_I64, .value = value }
+    LoweredCast { .span, .type = TY_I64, .value }
 
 is_consecutive :: fn(values: i64[]) -> bool {
     for rank in 0..<values.len() {
@@ -171,9 +171,9 @@ enum_table_const :: fn(ctx: FnLowerCtx, enum_type: EnumType, kind: EnumTableKind
     consts[owner.id] = symbol
     ctx.project.enum_table_queue.push(
         EnumTable {
-            .enum_type = enum_type,
-            .symbol = symbol,
-            .kind = kind,
+            .enum_type,
+            .symbol,
+            .kind,
         },
     )
     return symbol
@@ -243,7 +243,7 @@ lower_value_table :: fn(decl: EnumDecl, due: EnumTable, typed: TypedProgram) -> 
     element :: machine_integer_type(narrowest_width(values))
     elements: LoweredExpr[]: []
     for value in values {
-        elements.push(LoweredIntLit { .span = decl.span, .type = element, .value = value })
+        elements.push(LoweredIntLit { .span = decl.span, .type = element, .value })
     }
     return table_decl(decl, table_entry(decl, due, typed), mk_array(element), elements)
 }
@@ -256,7 +256,7 @@ table_entry :: fn(decl: EnumDecl, due: EnumTable, typed: TypedProgram) = MonoEnt
 
 table_decl :: fn(decl: EnumDecl, entry: MonoEntry, type: Type, elements: LoweredExpr[]) = LoweredConstDecl {
     .mangled = entry.mangled,
-    .type    = type,
-    .value   = LoweredArrayLit { .span = decl.span, .type = type, .elements = elements },
+    .type,
+    .value   = LoweredArrayLit { .span = decl.span, .type, .elements },
     .origin  = entry,
 }

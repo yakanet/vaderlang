@@ -72,13 +72,13 @@ member_instance :: fn(
     if claim_impl_member(ctx.project, mangled) {
         ctx.project.member_instance_queue.push(
             MemberInstance {
-                .entry = entry,
-                .member = member,
-                .target = target,
-                .type_args = type_args,
-                .bindings = bindings,
-                .mangled = mangled,
-                .owner = owner,
+                .entry,
+                .member,
+                .target,
+                .type_args,
+                .bindings,
+                .mangled,
+                .owner,
             },
         )
     }
@@ -114,7 +114,7 @@ materialize_member_instance :: fn(
             inst.entry.trait_key,
             impl_instance_key(inst.entry, subst, owner),
         ),
-        .subst = subst,
+        .subst,
         .type_arguments = inst.type_args,
     }
     decl :: lowered_fn_of(inst.member, owner, project_ctx, entry, subst, params, return_type)

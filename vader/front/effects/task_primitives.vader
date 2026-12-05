@@ -91,11 +91,11 @@ declared_primitive :: fn(
         return malformed(decl, "is on a function with no type")
     }
     reading :: PrimitiveReading {
-        .use = use,
-        .fields = fields,
-        .decl = decl,
+        .use,
+        .fields,
+        .decl,
         .params = signature.params,
-        .typed = typed,
+        .typed,
     }
     for [name, _] in fields {
         if name !in PRIMITIVE_FIELDS {
@@ -106,7 +106,7 @@ declared_primitive :: fn(
     primitive :: TaskPrimitive {
         .runs = reading.parameter("runs"),
         .gives = reading.parameter("gives"),
-        .joins = joins,
+        .joins,
         .joins_array = reading.joins_an_array(joins),
         .exclusive = reading.parameter("exclusive"),
         .parks = reading.flag("parks"),

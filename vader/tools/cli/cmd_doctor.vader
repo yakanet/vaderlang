@@ -53,15 +53,15 @@ Check :: struct {
 }
 
 check_ok :: fn(name: string, summary: string, detail: string) = Check {
-    .name = name, .status = .Ok, .summary = summary, .detail = detail,
+    .name, .status = .Ok, .summary, .detail,
 }
 
 check_warn :: fn(name: string, summary: string, detail: string) = Check {
-    .name = name, .status = .Warn, .summary = summary, .detail = detail,
+    .name, .status = .Warn, .summary, .detail,
 }
 
 check_fail :: fn(name: string, summary: string, detail: string) = Check {
-    .name = name, .status = .Fail, .summary = summary, .detail = detail,
+    .name, .status = .Fail, .summary, .detail,
 }
 
 // ---- the command ----------------------------------------------------------
@@ -428,7 +428,7 @@ render_json :: fn(checks: Check[]) -> string {
     }
     root :: Map<string, Json.JsonValue> {}
     root["ok"]     = Json.JsonBool(!has_failure(checks))
-    root["checks"] = Json.JsonArray { .items = items }
+    root["checks"] = Json.JsonArray { .items }
     return Json.stringify(Json.JsonObject { .entries = root }, 2)
 }
 

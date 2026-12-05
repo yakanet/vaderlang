@@ -227,7 +227,7 @@ sequence_offsets :: fn(types: WitType[]) -> ElementOffsets {
         starts.push(at)
         at += size_of(e)
     }
-    return ElementOffsets { .starts = starts, .end = at }
+    return ElementOffsets { .starts, .end = at }
 }
 
 // The bytes of `types` laid one after the other, padded to their alignment.
@@ -455,7 +455,7 @@ test_flags_take_the_bytes_their_count_needs :: fn() -> void {
 @test
 test_a_record_lays_out_its_fields_as_a_tuple :: fn() -> void {
     fields :: [WitParam { .name = "kind", .type = .U8 }, WitParam { .name = "size", .type = .U64 }]
-    t :: WitRecord { .name = "stat", .owner = TEST_OWNER, .fields = fields }
+    t :: WitRecord { .name = "stat", .owner = TEST_OWNER, .fields }
     assert_eq(size_of(t), 16)
     assert_eq(alignment_of(t), 8)
     flat :: flat_types_of(t) else panic("a record flattens")
@@ -468,7 +468,7 @@ test_a_variant_places_its_payload_past_its_case :: fn() -> void {
         WitCase { .name = "access" },
         WitCase { .name = "other", .type = WitOption { .value = .String } },
     ]
-    t :: WitVariant { .name = "error-code", .owner = TEST_OWNER, .cases = cases }
+    t :: WitVariant { .name = "error-code", .owner = TEST_OWNER, .cases }
     assert_eq(size_of(t), 16)
     assert_eq(alignment_of(t), 4)
     flat :: flat_types_of(t) else panic("a variant flattens")
@@ -483,7 +483,7 @@ test_the_parameters_of_open_at_cross_through_the_memory :: fn() -> void {
         WitParam { .name = "path", .type = .String },
         WitParam { .name = "open-flags", .type = flags },
     ]
-    sync :: WitFunction { .params = params, .result = null }
+    sync :: WitFunction { .params, .result = null }
     assert(!params_through_memory(sync), "four values pass flat to a synchronous call")
     asynchronous :: WitFunction { ...sync, .is_async = true }
     assert(!params_through_memory(asynchronous), "four values pass flat to an async call")

@@ -58,7 +58,7 @@ resolver_stage :: fn(input: DumpInput) -> StageOutput {
             modules.push(typed.resolved)
         }
     }
-    return with_diags("${dump_project(ResolvedProject { .modules = modules })}\n", fc.diags)
+    return with_diags("${dump_project(ResolvedProject { .modules })}\n", fc.diags)
 }
 
 // The modules of `input`, loaded but not checked.

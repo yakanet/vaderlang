@@ -38,8 +38,8 @@ try_lower_method_value :: fn(ctx: FnLowerCtx, e: FieldExpr, type: FnType) -> Low
     args: LoweredExpr[]: []
     for param_type in type.params {
         symbol :: fresh_synthetic_symbol(ctx, "arg")
-        params.push(LoweredParam { .name = symbol.name, .symbol = symbol, .type = param_type })
-        args.push(LoweredIdent { .span = e.span, .type = param_type, .symbol = symbol })
+        params.push(LoweredParam { .name = symbol.name, .symbol, .type = param_type })
+        args.push(LoweredIdent { .span = e.span, .type = param_type, .symbol })
     }
     held :: LoweredFieldAccess {
         .span = e.span,
@@ -58,7 +58,7 @@ try_lower_method_value :: fn(ctx: FnLowerCtx, e: FieldExpr, type: FnType) -> Low
     ctx.project.synth_decls.push(
         LoweredFnDecl {
             .mangled = lifted.name,
-            .params = params,
+            .params,
             .return_type = type.return_type,
             .body = LoweredBlock {
                 .span = e.span,
@@ -71,7 +71,7 @@ try_lower_method_value :: fn(ctx: FnLowerCtx, e: FieldExpr, type: FnType) -> Low
     )
     return LoweredMakeClosure {
         .span = e.span,
-        .type = type,
+        .type,
         .fn_symbol = lifted,
         .env = LoweredStructLit {
             .span = e.span,

@@ -96,7 +96,7 @@ emit_local_set :: fn(s: FnState, slot: i32, tee: bool) -> void {
     }
     materialize_stack_for_slot(s, slot)
     v :: pop(s)
-    assign(s, CLocal { .slot = slot }, coerced_as(s, v, slot_val))
+    assign(s, CLocal { .slot }, coerced_as(s, v, slot_val))
     if tee {
         push_local_ref(s, slot, slot_val)
     }
@@ -242,7 +242,7 @@ push_i64_neg :: fn(s: FnState) -> void {
     if operand is CIntegerLiteral && operand.class == .I64 && is_most_negative(operand) {
         push_lit(s, .I64, operand)
     } else {
-        push_expr(s, .I64, CUnary { .operator = "-", .operand = operand })
+        push_expr(s, .I64, CUnary { .operator = "-", .operand })
     }
 }
 

@@ -193,7 +193,7 @@ run_all :: fn(
     ticker :: launch(() -> tick(events))
     tasks: Task<void>[]: []
     for i in 0..<k {
-        slot :: Slot { .command = command + ["--scratch=${scratch}/${i}"], .update = update }
+        slot :: Slot { .command = command + ["--scratch=${scratch}/${i}"], .update }
         tasks.push(launch(() -> serve(slot, cases, queue, events)))
     }
     join_all(tasks)

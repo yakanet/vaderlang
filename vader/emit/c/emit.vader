@@ -165,15 +165,15 @@ new_ctx :: fn(m: BytecodeModule, opts: CEmitOptions, internal_fns: bool[] = []) 
         .imports_fns = by_name.filter((i) -> !held_by_all(i)).collect(),
         .null_tag = class_tag_of(m.types, .Null),
         .void_tag = class_tag_of(m.types, .Void),
-        .string_tag = string_tag,
-        .string_array_tag = string_array_tag,
+        .string_tag,
+        .string_array_tag,
         .may_alloc = compute_may_alloc(m.functions, import_may_collect),
-        .import_may_collect = import_may_collect,
+        .import_may_collect,
         .split = opts.split,
-        .internal_fns = internal_fns,
+        .internal_fns,
         .verify_bounds = opts.verify_bounds,
         .library_units = opts.library_units,
-        .layout_siblings = layout_siblings,
+        .layout_siblings,
     }
 }
 
@@ -444,7 +444,7 @@ emit_atom_comptime_table :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
             },
         }
         items: CTopLevel[]: [placeholder, atom_count_define(ctx)]
-        printer.print_section(CSection { .comment = comment, .items = items })
+        printer.print_section(CSection { .comment, .items })
         return
     }
 
@@ -469,17 +469,17 @@ emit_atom_comptime_table :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
         offset += byte_len + 1
     }
     blob :: CGlobal {
-        .storage = storage,
+        .storage,
         .constant = true,
         .type = "char",
         .declarator = CDeclarator {
             .name = "vader_atom_blob",
             .length = UNSIZED,
-            .value = CStringLiterals { .literals = literals },
+            .value = CStringLiterals { .literals },
         },
     }
     table :: CGlobal {
-        .storage = storage,
+        .storage,
         .constant = true,
         .type = "vader_atom_entry_t",
         .declarator = CDeclarator {
@@ -488,7 +488,7 @@ emit_atom_comptime_table :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
             .value = initializer_list(entries),
         },
     }
-    printer.print_section(CSection { .comment = comment, .items = [blob] })
+    printer.print_section(CSection { .comment, .items = [blob] })
     printer.print_section(CSection { .items = [table] })
     printer.print_section(CSection { .items = [atom_count_define(ctx)] })
 }
@@ -524,9 +524,9 @@ external :: fn(
     constant: bool,
 ) -> CTopLevel = CGlobal {
     .storage = .Declaration,
-    .constant = constant,
-    .type = type,
-    .declarator = CDeclarator { .name = name, .length = length },
+    .constant,
+    .type,
+    .declarator = CDeclarator { .name, .length },
 }
 
 /// One struct body : the object header, then one member per field.
@@ -543,7 +543,7 @@ struct_definition :: fn(types: BcType[], names: string[], s: BcStruct, type_inde
             fields.push(CField { .type = c_type_for(types[f.type_index]), .name = field_c_name(f.name) })
         }
     }
-    return CStructDefinition { .name = names[type_index], .fields = fields }
+    return CStructDefinition { .name = names[type_index], .fields }
 }
 
 /// Data pool: module-level read-only `T[]` literals emitted as `.rodata` statics.
@@ -583,7 +583,7 @@ emit_data_pool :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
             "Out-of-arena pointers are immortal to the GC (it never copies /",
             "relocates them), so `data.const` boxes a zero-copy view.",
         ],
-        .items = items,
+        .items,
     })
 }
 
@@ -813,9 +813,9 @@ root_list :: fn(
     }
     items.push(CGlobal {
         .storage = .Internal,
-        .type = type,
+        .type,
         .declarator = CDeclarator {
-            .name = name,
+            .name,
             .length = UNSIZED,
             .value = initializer_list(addresses),
         },
@@ -879,8 +879,8 @@ emit_data_value :: fn(
         items.push(CGlobal {
             .storage = global_storage(ctx.split),
             .constant = true,
-            .type = type,
-            .declarator = CDeclarator { .name = name, .value = initializer_list(members) },
+            .type,
+            .declarator = CDeclarator { .name, .value = initializer_list(members) },
         })
         return cast("${type}*", address_of(verbatim(name)))
     }
@@ -905,10 +905,10 @@ emit_nested_array :: fn(
     element_tag :: array_element_tag(types, a.type_id)
     kind :: array_kind_of(types[element_tag])
     array :: PoolArray {
-        .name = name,
+        .name,
         .storage = global_storage(ctx.split),
         .type_id = a.type_id,
-        .element_tag = element_tag,
+        .element_tag,
     }
     slots: CExpression[]: []
     for k in 0..<a.elements.len() {
@@ -1025,7 +1025,7 @@ boxed_scalar :: fn(tag: i32, kind: ArrayKind, bits: u64) -> CExpression {
 
 // `.i = (<casts>) value`, the casts applied right to left.
 integer_payload :: fn(casts: string[], value: CExpression) -> CExpression =
-    designated(".i", CCast { .types = casts, .value = value })
+    designated(".i", CCast { .types = casts, .value })
 
 // `{ tag, 0u, { .obj = (void*) pointer } }`: a box holding a static object.
 boxed_object :: fn(tag: i32, pointer: CExpression) -> CExpression = initializer_list([
@@ -1173,7 +1173,7 @@ signature_for :: fn(ctx: EmitCtx, index: i32) -> CSignature {
             c_type_for_val_bare(bc_single_result(function.signature))
         },
         .name = sanitise(function.name),
-        .parameters = parameters,
+        .parameters,
     }
 }
 
@@ -1248,7 +1248,7 @@ value_parameters :: fn(slots: ValType[], prefix: string) -> CParameter[] {
             continue
         }
         type :: c_type_for_val_bare(slots[i])
-        parameters.push(CParameter { .type = type, .name = "${prefix}${i}" })
+        parameters.push(CParameter { .type, .name = "${prefix}${i}" })
     }
     return parameters
 }
@@ -1354,7 +1354,7 @@ single_offset_list :: fn(name: string, offset: string) -> CTopLevel = CGlobal {
     .constant = true,
     .type = "uint16_t",
     .declarator = CDeclarator {
-        .name = name,
+        .name,
         .length = UNSIZED,
         .value = initializer_list([verbatim(offset)]),
     },
@@ -1477,7 +1477,7 @@ push_offset_list :: fn(members: CExpression[], prefix: string, offsets: string[]
     members.push(
         designated(
             ".${prefix}_offsets",
-            CCompoundLiteral { .type = "const uint16_t[]", .elements = elements },
+            CCompoundLiteral { .type = "const uint16_t[]", .elements },
         ),
     )
     members.push(designated(".${prefix}_count", number(offsets.len())))
@@ -1507,7 +1507,7 @@ emit_main :: fn(ctx: EmitCtx, printer: CPrinter, entry_mangled: string) -> void 
         ],
     }
     body :: CBlock { .body = main_body(ctx, entry_mangled) }
-    printer.print_item(CFunction { .signature = signature, .body = body })
+    printer.print_item(CFunction { .signature, .body })
 }
 
 // The statements of `int main`.
@@ -1606,7 +1606,7 @@ program_of_globals :: fn(globals: BcGlobal[]) -> BytecodeModule = BytecodeModule
     .exports = [],
     .impl_table = [],
     .vtables = [],
-    .globals = globals,
+    .globals,
 }
 
 @test

@@ -58,10 +58,10 @@ emit_generic_fn_call :: fn(
     lowered_args :: lower_call_args(ctx, call.args, params, 0)
     return LoweredCall {
         .span = call.span,
-        .type = type,
+        .type,
         .callee = LoweredIdent {
             .span = callee_span,
-            .type = type,
+            .type,
             .symbol = instance_symbol(fn_sym, mangled),
         },
         .args = lowered_args,
@@ -135,11 +135,11 @@ register_fn_instance_mangle :: fn(
         is null -> {
             fresh :: uniq(ctx.project.seen_mangled, base_mangled)
             new_inst :: GenericFnInstance {
-                .fn_symbol    = fn_sym,
-                .type_args    = concrete_args,
-                .mangled      = fresh,
-                .owner_module = owner_module,
-                .key          = inst_key,
+                .fn_symbol = fn_sym,
+                .type_args = concrete_args,
+                .mangled   = fresh,
+                .owner_module,
+                .key       = inst_key,
             }
             ctx.project.fn_instances[inst_key] = new_inst
             ctx.project.fn_instance_queue.push(new_inst)

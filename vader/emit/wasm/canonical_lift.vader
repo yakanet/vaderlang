@@ -39,8 +39,8 @@ canonical_load :: fn(
     }
     held :: held_type_of(ctx, t, type_id, function) else return held
     lift :: Lift {
-        .ctx = ctx,
-        .function = function,
+        .ctx,
+        .function,
         .frame = HelperFrame { .signature = func_of([.I32], [held]) },
     }
     body :: lift.load_body(t, type_id, holders) else return body
@@ -210,7 +210,7 @@ list_body :: fn(
     header :: HeaderFields {
         .type_id = i32_const(array_id),
         .element = i32_const(element_code(access)),
-        .length = length,
+        .length,
         .capacity = length,
         .storage = local_get(storage),
     }

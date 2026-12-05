@@ -127,8 +127,8 @@ export opens_module_line :: fn(tokens: Token[], at: i64) -> bool {
 }
 
 export make_token :: fn(kind: TokenKind, text: string, span: Span) -> Token = Token {
-    .kind = kind,
-    .text = text,
-    .span = span,
+    .kind,
+    .text,
+    .span,
     .value = null,
 }

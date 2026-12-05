@@ -23,7 +23,7 @@ reduce_data_pool :: fn(entries: BcDataEntry[], types: BcType[], type_ids: i32[])
             boxed :: holds_boxes(types, type_ids[i])
             for v in e.elements { elements.push(bc_value_to_vm(v, types, boxed)) }
         }
-        out.push(ArrayVal { .type_id = type_ids[i], .elements = elements })
+        out.push(ArrayVal { .type_id = type_ids[i], .elements })
     }
     return out
 }
@@ -45,7 +45,7 @@ bc_value_to_vm :: fn(v: BcDataValue, types: BcType[], boxed: bool) -> Value {
             field_boxed :: row is BcStruct && is_boxed_row(types, row.fields[i].type_index)
             fields.push(bc_value_to_vm(v.fields[i], types, field_boxed))
         }
-        return StructVal { .type_id = v.type_id, .fields = fields }
+        return StructVal { .type_id = v.type_id, .fields }
     }
     if v is BcValArray {
         elements_boxed :: holds_boxes(types, v.type_id)

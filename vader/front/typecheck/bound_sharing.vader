@@ -116,8 +116,8 @@ with_struct_traits :: fn(
         }
     }
     return TypeParamBound {
-        .name = name,
-        .traits = traits,
+        .name,
+        .traits,
         .integer = own != null && own.integer,
     }
 }
@@ -159,7 +159,7 @@ record_type_param_bound :: fn(
     collect_bound_trait_types(bound, resolved, traits)
     out[sym.id] = TypeParamBound {
         .name = sym.name,
-        .traits = traits,
+        .traits,
         .integer = bound_names_int(bound, resolved),
     }
 }

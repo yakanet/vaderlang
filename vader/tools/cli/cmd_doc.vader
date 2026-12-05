@@ -226,17 +226,17 @@ refresh_data :: fn(inputs: Doc.DocInputs, home: string, out_dir: string) -> Refr
         problems.push(
             "vader doc: no module to document${without_project_hint(inputs.project_root)}",
         )
-        return Refreshed { .problems = problems, .status = null }
+        return Refreshed { .problems, .status = null }
     }
     written :: Doc.write_doc_data(out_dir, documented.modules) else {
         problems.push("vader doc: cannot write `${out_dir.to_native()}`: ${written.message()}")
-        return Refreshed { .problems = problems, .status = null }
+        return Refreshed { .problems, .status = null }
     }
     if errors.len() == 0 {
         Doc.write_stamp(out_dir, inputs, checked, documented.left_out)
     }
     return Refreshed {
-        .problems = problems,
+        .problems,
         .status = "${documented.modules.len()} modules written to `${out_dir.to_native()}`",
     }
 }

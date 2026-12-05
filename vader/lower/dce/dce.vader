@@ -224,7 +224,7 @@ export prune_unreachable_fns :: fn(lp: LoweredProject, roots: i64[] = []) -> Low
     return LoweredProject {
         ...lp,
         .modules = out_modules,
-        .vtable_entries = vtable_entries,
+        .vtable_entries,
     }
 }
 

@@ -196,23 +196,23 @@ export Type ::
 ///
 /// @param name  a scalar type's name (`is_scalar_type_name`).
 export mk_primitive :: fn(name: string) -> Type {
-    m :: machine_integer_named(name) else return PrimitiveType { .name = name }
+    m :: machine_integer_named(name) else return PrimitiveType { .name }
     return machine_integer_type(m)
 }
 
 /// A nominal struct type.
 export mk_struct :: fn(symbol: Symbol, args: Type[]) -> Type =
-    StructType { .symbol = symbol, .args = args }
+    StructType { .symbol, .args }
 
 /// A trait type, instantiated at `args`.
 export mk_trait :: fn(symbol: Symbol, args: Type[]) -> Type =
-    TraitType { .symbol = symbol, .args = args }
+    TraitType { .symbol, .args }
 
 /// Distinct (newtype) over `backing`, see `DistinctType`. `backing` is a
 /// primitive, an array, a struct or a tuple (`distinct_backing` decides).
-export mk_distinct :: fn(symbol: Symbol, backing: Type) -> Type = DistinctType { .symbol = symbol, .backing = backing }
+export mk_distinct :: fn(symbol: Symbol, backing: Type) -> Type = DistinctType { .symbol, .backing }
 
-export mk_array :: fn(element: Type) -> Type = ArrayType { .element = element }
+export mk_array :: fn(element: Type) -> Type = ArrayType { .element }
 
 /// Rebuild an `FnType` that DROPS its leading parameter (UFCS curries the
 /// receiver away).
@@ -225,15 +225,15 @@ export mk_fn_drop_self :: fn(src: FnType) -> FnType = FnType {
 }
 
 /// A tuple type, one element type per position.
-export mk_tuple :: fn(elements: Type[]) -> Type = TupleType { .elements = elements }
+export mk_tuple :: fn(elements: Type[]) -> Type = TupleType { .elements }
 
 /// A function type, quantified over `type_params` when it is generic.
 export mk_fn :: fn(
     params: Type[], return_type: Type, type_params: TypeParamType[] = [],
 ) -> FnType = FnType {
-    .params = params,
-    .return_type = return_type,
-    .type_params = type_params,
+    .params,
+    .return_type,
+    .type_params,
 }
 
 /// The parameter types of a callee's fn type.
@@ -248,9 +248,9 @@ export param_types_of :: fn(callee_type: Type | null) -> Type[] {
 
 /// Raw union constructor. Callers that need flattening + dedup must go
 /// through `union_of` (`union.vader`).
-export mk_union :: fn(variants: Type[]) -> Type = UnionType { .variants = variants }
+export mk_union :: fn(variants: Type[]) -> Type = UnionType { .variants }
 
-export mk_type_param :: fn(symbol: Symbol) -> Type = TypeParamType { .symbol = symbol }
+export mk_type_param :: fn(symbol: Symbol) -> Type = TypeParamType { .symbol }
 
 export TY_TYPE       :: TypeMetaType {}
 export TY_SELF       :: SelfType {}
@@ -384,9 +384,9 @@ export TypeDisplay :: struct {
 /// @param t  the type to render.
 export display_type_names :: fn(t: Type) -> TypeDisplay {
     names: NamedRange[]: []
-    w :: TypeWriter { .sb = StringBuilder {}, .names = names }
+    w :: TypeWriter { .sb = StringBuilder {}, .names }
     w.write_type(t)
-    return TypeDisplay { .text = w.sb.to_string(), .names = names }
+    return TypeDisplay { .text = w.sb.to_string(), .names }
 }
 
 /// `t` rendered as `display_type` renders it, with every nominal type (struct,
@@ -603,7 +603,7 @@ write_nominal :: fn(w: TypeWriter, sym: Symbol) -> void {
     start :: w.sb.byte_len()
     w.sb.append(nominal_name(sym, w.qualified))
     names.push(NamedRange {
-        .start = start,
+        .start,
         .end = w.sb.byte_len(),
         .symbol = sym,
     })

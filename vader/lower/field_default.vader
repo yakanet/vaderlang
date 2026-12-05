@@ -54,7 +54,7 @@ default_site :: fn(
         else panic("lower: no declaration recorded for `${owner.symbol.name}`")
     return DefaultSite {
         .ctx = ctx_in_owning_module(ctx, owner.symbol.module, owner_decl, owner.args),
-        .owner = owner,
+        .owner,
     }
 }
 
@@ -109,7 +109,7 @@ default_thunk :: fn(
     }
     symbol :: synth_entry_symbol(default_ctx, .Fn, name)
     own_type :: literal_field_type(default_ctx, st, field)
-    project.default_thunks[name] = DefaultThunk { .symbol = symbol, .type = own_type }
+    project.default_thunks[name] = DefaultThunk { .symbol, .type = own_type }
     thunk_ctx :: new_fn_lower_ctx(
         project,
         synth_mono_entry(default_ctx, symbol),
@@ -127,7 +127,7 @@ default_thunk :: fn(
     for _ in synth_start..<synth.len() {
         synth.remove_last()
     }
-    thunk :: DefaultThunk { .symbol = symbol, .type = value.type }
+    thunk :: DefaultThunk { .symbol, .type = value.type }
     project.default_thunks[name] = thunk
     project.entry_decls.push(LoweredFnDecl {
         .mangled     = name,

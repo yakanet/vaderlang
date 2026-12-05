@@ -90,7 +90,7 @@ lower_match :: fn(ctx: FnLowerCtx, expr: MatchExpr, result_type: Type) -> Lowere
         for stmt in fallback.stmts { stmts.push(stmt) }
         return LoweredBlock {
             .span = expr.span, .type = result_type,
-            .stmts = stmts, .trailing = fallback.trailing,
+            .stmts, .trailing = fallback.trailing,
         }
     }
 
@@ -132,7 +132,7 @@ lower_match :: fn(ctx: FnLowerCtx, expr: MatchExpr, result_type: Type) -> Lowere
     for stmt in chain.stmts { stmts.push(stmt) }
     return LoweredBlock {
         .span = expr.span, .type = result_type,
-        .stmts = stmts, .trailing = chain.trailing,
+        .stmts, .trailing = chain.trailing,
     }
 }
 
@@ -160,7 +160,7 @@ lower_arm :: fn(
     body :: lower_expr(ctx, arm.body)
     return LoweredBlock {
         .span = arm.span, .type = body.type,
-        .stmts = stmts, .trailing = body,
+        .stmts, .trailing = body,
     }
 }
 
@@ -171,7 +171,7 @@ arm_predicate :: fn(
     tested: LoweredExpr | null,
 ) -> LoweredExpr | null {
     span :: arm.pattern.span
-    target :: tested else LoweredIdent { .span = span, .type = scrut_type, .symbol = scrut_symbol }
+    target :: tested else LoweredIdent { .span, .type = scrut_type, .symbol = scrut_symbol }
     core :: pattern_predicate(ctx, arm.pattern, target, scrut_type, span)
     arm_guard :: arm.guard else return core
     // A pattern settled false leaves the guard dead : it may read a binding at a
@@ -225,7 +225,7 @@ pattern_predicate :: fn(
         is EnumVariantPattern -> {
             variant_lit :: enum_variant_literal(target_type, pattern.variant, span, ctx)
             return LoweredBinary {
-                .span = span, .type = TY_BOOL, .op = .Eq,
+                .span, .type = TY_BOOL, .op = .Eq,
                 .left = target, .right = variant_lit,
             }
         }
@@ -247,7 +247,7 @@ pattern_predicate :: fn(
             holds_test(target, target_type, variant, span, parts)
             parts.push(
                 LoweredBinary {
-                    .span = span,
+                    .span,
                     .type = TY_BOOL,
                     .op = .Gte,
                     .left = value,
@@ -256,7 +256,7 @@ pattern_predicate :: fn(
             )
             parts.push(
                 LoweredBinary {
-                    .span = span,
+                    .span,
                     .type = TY_BOOL,
                     .op = hi_op,
                     .left = value,
@@ -335,15 +335,15 @@ enum_variant_literal :: fn(target_type: Type, name: string, span: Span, ctx: FnL
     @partial match resolved {
         is EnumType -> {
             index :: resolved.indices[name] else return LoweredUnreachable {
-                .span = span,
+                .span,
                 .type = TY_UNRESOLVED,
                 .reason = "unknown variant `${name}` on `${resolved.symbol.name}`",
             }
-            return LoweredIntLit { .span = span, .type = resolved, .value = index }
+            return LoweredIntLit { .span, .type = resolved, .value = index }
         }
         _ -> {
             return LoweredUnreachable {
-                .span = span, .type = TY_UNRESOLVED,
+                .span, .type = TY_UNRESOLVED,
                 .reason = "`.${name}` against unresolved type",
             }
         }
@@ -372,7 +372,7 @@ introduce_pattern_bindings :: fn(
     ctx: FnLowerCtx, pattern: Pattern, scrut_symbol: Symbol, scrut_type: Type,
     out: LoweredStmt[], span: Span,
 ) -> void {
-    scrut_ref :: LoweredIdent { .span = span, .type = scrut_type, .symbol = scrut_symbol }
+    scrut_ref :: LoweredIdent { .span, .type = scrut_type, .symbol = scrut_symbol }
     walk_pattern_bindings(ctx, pattern, scrut_ref, scrut_type, out, span)
 }
 
@@ -395,7 +395,7 @@ walk_pattern_bindings :: fn(
                         field_type :: struct_field_type(ctx, target_type, field.name)
                         field_access :: LoweredFieldAccess {
                             .span = field.span, .type = field_type,
-                            .target = target, .field = field.name,
+                            .target, .field = field.name,
                         }
                         symbol :: resolve_pattern_symbol(ctx, binding.span, binding.name)
                         out.push(cell_aware_let(
@@ -418,7 +418,7 @@ walk_pattern_bindings :: fn(
 // already its concrete self and passes through.
 narrow_target :: fn(target: LoweredExpr, target_type: Type, inner_type: Type, span: Span) -> LoweredExpr {
     if has_run_time_tag(target_type) {
-        return LoweredCast { .span = span, .type = inner_type, .value = target }
+        return LoweredCast { .span, .type = inner_type, .value = target }
     }
     return target
 }

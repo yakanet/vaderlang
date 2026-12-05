@@ -70,14 +70,14 @@ resolve_input :: fn(command: string, path: Path, selected: string) -> ProjectInp
     }
     described_by :: project_description(command, dir, "; name the entry file instead") else return 1
     if described_by == DRIVER_FILENAME {
-        return DrivenProject { .dir = dir }
+        return DrivenProject { .dir }
     }
     manifest :: checked_manifest(command, dir) else return 1
     entries :: select_entries(command, dir, manifest, selected) else return 1
     return ManifestProject {
-        .dir = dir,
-        .entries = entries,
-        .manifest = manifest,
+        .dir,
+        .entries,
+        .manifest,
     }
 }
 
@@ -182,8 +182,8 @@ described_project :: fn(
     // generation round, its own reports) has written it all the same.
     defer remove(path)
     request :: DriverRequest {
-        .mode = mode,
-        .selected = selected,
+        .mode,
+        .selected,
         .description = path,
     }
     if run_build_driver(command, dir, request) != 0 {

@@ -67,7 +67,7 @@ export materialize_default_members :: fn(
 // its signature substituted only to be shown.
 synth_inherited :: fn(method: AST.FnDecl, subst: Subst, id: i64) -> AST.FnDecl = AST.FnDecl {
     .span = method.span,
-    .id = id,
+    .id,
     .name = method.name,
     .name_span = unplaced_span(),
     .visibility = .Public,
@@ -116,7 +116,7 @@ substitute_params_disambiguated :: fn(
         span :: if p.name == "self" { self_span } else { synth_param_span(factory) }
         out.push(AST.FnParam {
             ...substitute_param(p, subst),
-            .span = span,
+            .span,
             .name_span = unplaced_span(),
         })
     }

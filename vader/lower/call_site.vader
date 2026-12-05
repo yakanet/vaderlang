@@ -32,7 +32,7 @@ lower_argument :: fn(ctx: FnLowerCtx, arg: CallArg) -> LoweredExpr {
 // The `SourceLocation` of the call at `span`, or `null` in a release build.
 call_site_value :: fn(ctx: FnLowerCtx, span: Span) -> LoweredExpr {
     if is_release(ctx) {
-        return LoweredNullLit { .span = span, .type = TY_NULL }
+        return LoweredNullLit { .span, .type = TY_NULL }
     }
     located :: find_core_type(ctx, STRUCT_SOURCE_LOCATION, [])
         else return stub(span, TY_UNRESOLVED, "std/core declares no SourceLocation")
@@ -48,13 +48,13 @@ call_site_value :: fn(ctx: FnLowerCtx, span: Span) -> LoweredExpr {
 }
 
 text_field :: fn(name: string, value: string, span: Span) = LoweredStructLitField {
-    .name = name,
-    .value = LoweredStringLit { .span = span, .type = TY_STRING, .value = value },
+    .name,
+    .value = LoweredStringLit { .span, .type = TY_STRING, .value },
 }
 
 number_field :: fn(name: string, value: i32, span: Span) = LoweredStructLitField {
-    .name = name,
-    .value = LoweredIntLit { .span = span, .type = TY_I32, .value = i64(value) },
+    .name,
+    .value = LoweredIntLit { .span, .type = TY_I32, .value = i64(value) },
 }
 
 // Whether the program is built for release, which keeps no place of a call.
@@ -86,16 +86,16 @@ call_site_parameter_read :: fn(ctx: FnLowerCtx, symbol: Symbol, type: Type, span
 /// @param type  the type of the read.
 /// @param span  the read.
 null_read :: fn(type: Type, span: Span) -> LoweredExpr {
-    literal :: LoweredNullLit { .span = span, .type = TY_NULL }
+    literal :: LoweredNullLit { .span, .type = TY_NULL }
     if is_null_type(type) {
         return literal
     }
     if !has_run_time_tag(type) {
         return LoweredUnreachable {
-            .span = span,
-            .type = type,
+            .span,
+            .type,
             .reason = "a value that is null, read where a test excludes it",
         }
     }
-    return LoweredCast { .span = span, .type = type, .value = literal }
+    return LoweredCast { .span, .type, .value = literal }
 }

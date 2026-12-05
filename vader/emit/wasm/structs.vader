@@ -96,13 +96,13 @@ export gc_types_of :: fn(m: Bc.BytecodeModule) -> GcTypes {
             layout :: layouts.get_or_put_with(
                 key,
                 () -> out.add_type(WasmStructType {
-                    .fields = fields,
+                    .fields,
                     .open = true,
                 }),
             )
             out.of_layout[i32(i)] = layout
             out.of_struct[i32(i)] = out.add_type(
-                WasmStructType { .fields = fields, .supertype = layout },
+                WasmStructType { .fields, .supertype = layout },
             )
         }
     }
@@ -174,7 +174,7 @@ layout_group :: fn(t: Bc.BcStruct) -> string | null {
 }
 
 add :: fn(gc: GcTypes, fields: WasmField[]) -> i32 = gc.add_type(
-    WasmStructType { .fields = fields },
+    WasmStructType { .fields },
 )
 
 add_type :: fn(gc: GcTypes, t: WasmGcType) -> i32 {
@@ -322,7 +322,7 @@ push_field_read :: fn(
 ) -> void | WasmUnsupported {
     t :: layout_type(ctx, type_id, function) else return t
     out.push_all(
-        [RefCast { .type_index = t }, StructGet { .type_index = t, .field_index = field_index }],
+        [RefCast { .type_index = t }, StructGet { .type_index = t, .field_index }],
     )
 }
 
@@ -396,7 +396,7 @@ union_field :: fn(
         body.push(when(tested, [return_([access])]))
     }
     body.push(unreachable())
-    return ctx.define_tree_helper(key, HelperFrame { .signature = signature }, body)
+    return ctx.define_tree_helper(key, HelperFrame { .signature }, body)
 }
 
 // `() -> type`: the value of the type `type_id`, made once, so that two values

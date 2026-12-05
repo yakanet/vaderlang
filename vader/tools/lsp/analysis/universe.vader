@@ -89,9 +89,9 @@ export universe_for :: fn(state: ServerState, file_path: string) -> Universe | n
     overlay[entry] = universe_source(modules)
     checked :: check_file(entry, overlay, state.include_flags, project_root)
     universe :: Universe {
-        .project = project,
-        .stamps = stamps,
-        .modules = modules,
+        .project,
+        .stamps,
+        .modules,
         .libraries = libraries_by_name(checked.project, checked.result.typed),
         .loaded = checked.project,
         .typed = checked.result.typed,
@@ -109,13 +109,13 @@ libraries_by_name :: fn(project: LoadedProject, typed: TypedProgram) -> Map<stri
         listed: LibraryExport[]: []
         for [name, ty] in exports {
             listed.push(LibraryExport {
-                .name = name,
+                .name,
                 .folded = name.to_lower(),
                 .is_fn = ty is FnType,
             })
         }
         fns :: typed.namespace_fn_overloads[id] else Map<string, FnCandidate[]> {}
-        out[loaded.module.module_name] = LibraryModule { .exports = listed, .fns = fns }
+        out[loaded.module.module_name] = LibraryModule { .exports = listed, .fns }
     }
     return out
 }
@@ -148,17 +148,17 @@ symbol_in_universe :: fn(universe: Universe, symbol: Symbol) -> Symbol | null {
 struct_in_universe :: fn(universe: Universe, t: StructType) -> StructType | null {
     symbol :: symbol_in_universe(universe, t.symbol) else return null
     args :: all_in_universe(universe, t.args) else return null
-    return StructType { .symbol = symbol, .args = args }
+    return StructType { .symbol, .args }
 }
 
 // Its variants and their values are read from the same source in both loads.
 enum_in_universe :: fn(universe: Universe, t: EnumType) -> EnumType | null {
     symbol :: symbol_in_universe(universe, t.symbol) else return null
-    data :: t.data else return EnumType { ...t, .symbol = symbol }
+    data :: t.data else return EnumType { ...t, .symbol }
     carried :: struct_in_universe(universe, data) else return null
     return EnumType {
         ...t,
-        .symbol = symbol,
+        .symbol,
         .data = carried,
     }
 }
@@ -166,28 +166,28 @@ enum_in_universe :: fn(universe: Universe, t: EnumType) -> EnumType | null {
 distinct_in_universe :: fn(universe: Universe, t: DistinctType) -> DistinctType | null {
     symbol :: symbol_in_universe(universe, t.symbol) else return null
     backing :: in_universe(universe, t.backing) else return null
-    return DistinctType { .symbol = symbol, .backing = backing }
+    return DistinctType { .symbol, .backing }
 }
 
 trait_in_universe :: fn(universe: Universe, t: TraitType) -> TraitType | null {
     symbol :: symbol_in_universe(universe, t.symbol) else return null
     args :: all_in_universe(universe, t.args) else return null
-    return TraitType { .symbol = symbol, .args = args }
+    return TraitType { .symbol, .args }
 }
 
 array_in_universe :: fn(universe: Universe, t: ArrayType) -> Type | null {
     element :: in_universe(universe, t.element) else return null
-    return ArrayType { .element = element }
+    return ArrayType { .element }
 }
 
 tuple_in_universe :: fn(universe: Universe, t: TupleType) -> Type | null {
     elements :: all_in_universe(universe, t.elements) else return null
-    return TupleType { .elements = elements }
+    return TupleType { .elements }
 }
 
 union_in_universe :: fn(universe: Universe, t: UnionType) -> Type | null {
     variants :: all_in_universe(universe, t.variants) else return null
-    return UnionType { .variants = variants }
+    return UnionType { .variants }
 }
 
 // Each of `types` in the universe ; null when one of them is not.

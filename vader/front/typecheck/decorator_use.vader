@@ -257,7 +257,7 @@ check_decorator_arguments :: fn(
         .written = d,
         .symbol = sym,
         .arguments = bound,
-        .variadic = variadic,
+        .variadic,
     }
 }
 

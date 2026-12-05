@@ -95,7 +95,7 @@ block_liveness :: fn(blocks: BasicBlock[], local_count: i64) -> Liveness {
             }
         }
     }
-    return Liveness { .words = words, .live_in = live_in }
+    return Liveness { .words, .live_in }
 }
 
 // `base` is the first word of the block in `bits`.
@@ -118,16 +118,16 @@ import "vader/core/types"
 
 lv_add :: fn(dst: LocalId, lhs: LocalId, rhs: LocalId) -> Instruction = InstrBinOp {
     .span = empty_span(),
-    .dst = dst,
+    .dst,
     .op = .Add,
-    .lhs = lhs,
-    .rhs = rhs,
+    .lhs,
+    .rhs,
     .type = TY_I32,
 }
 
 lv_zero :: fn(dst: LocalId) -> Instruction = InstrConst {
     .span = empty_span(),
-    .dst = dst,
+    .dst,
     .value = ConstInt { .value = 0 },
     .type = TY_I32,
 }
@@ -135,7 +135,7 @@ lv_zero :: fn(dst: LocalId) -> Instruction = InstrConst {
 lv_block :: fn(id: i32, instrs: Instruction[], terminator: Terminator) -> BasicBlock = BasicBlock {
     .id = BlockId(id),
     .instructions = instrs,
-    .terminator = terminator,
+    .terminator,
     .span = empty_span(),
 }
 

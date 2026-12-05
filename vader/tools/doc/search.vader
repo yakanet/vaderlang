@@ -45,10 +45,10 @@ export search_doc :: fn(
 ) -> SearchResult {
     catalog :: read_catalog(dirs)
     ctx :: TextCtx {
-        .catalog = catalog,
-        .base = base,
+        .catalog,
+        .base,
         .here = resolved(here),
-        .colored = colored,
+        .colored,
         .places = Map<string, string> {},
     }
     parts :: query.split(".")
@@ -429,7 +429,7 @@ sample_catalog :: fn() -> Catalog {
             IndexModule { .path = "geo", .summary = "" },
             IndexModule { .path = "point", .summary = "" },
         ],
-        .entries = entries,
+        .entries,
         .by_id = Map<string, IndexEntry> {},
         .holder = Map<string, string> {},
         .whole = Map<string, DocModule> {},
@@ -447,13 +447,13 @@ sample_entry :: fn(
     kind: string,
     owner: string,
 ) -> IndexEntry = IndexEntry {
-    .id = id,
-    .module = module,
-    .name = name,
-    .kind = kind,
+    .id,
+    .module,
+    .name,
+    .kind,
     .signature = "",
     .summary = "",
-    .owner = owner,
+    .owner,
 }
 
 // The ids of what `query` names in the sample catalog, a module named alone

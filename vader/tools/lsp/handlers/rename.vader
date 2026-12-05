@@ -109,7 +109,7 @@ param_doc_tags :: fn(state: ServerState, sites: RefSite[], old_name: string) -> 
             continue
         }
         for span in param_tag_spans(idx.source, at.file, f, old_name) {
-            out.push(RefSite { .span = span, .key = s.key })
+            out.push(RefSite { .span, .key = s.key })
         }
     }
     return out
@@ -192,10 +192,10 @@ test_sources :: fn(path: string, content: string) -> Map<string, string> {
 mk_site :: fn(file: string, off: i64, len: i64, key: i64) -> RefSite {
     return RefSite {
         .span = Span {
-            .start = Position { .file = file, .offset = off, .line = 1, .column = i32(off) + 1 },
-            .end   = Position { .file = file, .offset = off + len, .line = 1, .column = i32(off + len) + 1 },
+            .start = Position { .file, .offset = off, .line = 1, .column = i32(off) + 1 },
+            .end   = Position { .file, .offset = off + len, .line = 1, .column = i32(off + len) + 1 },
         },
-        .key  = key,
+        .key,
     }
 }
 

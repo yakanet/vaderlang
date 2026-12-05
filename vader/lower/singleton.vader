@@ -86,15 +86,15 @@ lower_singleton :: fn(
     instance :: slots.instance
     built :: mk_lowered_call(init, [], instance_type, span)
     reentered :: LoweredExprStmt {
-        .span = span,
+        .span,
         .expr = LoweredUnreachable {
-            .span   = span,
+            .span,
             .type   = TY_VOID,
             .reason = "singleton `${fn_decl.name}` called while it initialises",
         },
     }
     stmts: LoweredStmt[]: [
-        when_state(state, READY, LoweredReturn { .span = span, .value = instance }),
+        when_state(state, READY, LoweredReturn { .span, .value = instance }),
     ]
     fns :: ctx.typed.gate_runtime
     if fns == null {
@@ -111,7 +111,7 @@ lower_singleton :: fn(
             ctx.project, fns, ctx.typed.resolved.path, fn_decl.name, keep, reentered, span,
         ))
     }
-    stmts.push(LoweredReturn { .span = span, .value = instance })
+    stmts.push(LoweredReturn { .span, .value = instance })
     return LoweredFnDecl {
         .mangled     = entry.mangled,
         .params      = [],
@@ -128,7 +128,7 @@ keep_fn :: fn(
 ) -> Symbol {
     keep :: synthetic_symbol(next_synthetic_id(ctx), .Fn, derived_mangle(entry.mangled, .Keep))
     stmts: LoweredStmt[]: [
-        when_state(state, READY, LoweredReturn { .span = span, .value = null }),
+        when_state(state, READY, LoweredReturn { .span, .value = null }),
         kept,
         set_global(state, state_value(span, READY)),
     ]
@@ -159,7 +159,7 @@ slots_of :: fn(
     } else {
         new_global(project_ctx, module, "${name}.instance", type, span)
     }
-    slots :: SingletonSlots { .state = state, .instance = instance }
+    slots :: SingletonSlots { .state, .instance }
     project_ctx.singleton_slots[fn_decl.id] = slots
     return slots
 }
@@ -183,8 +183,8 @@ read_in_place :: fn(
     instance :: slots.instance else return lowered
     span :: call.span
     return LoweredIf {
-        .span       = span,
-        .type       = type,
+        .span,
+        .type,
         .cond       = equals_primop(slots.state, state_value(span, READY), span),
         .then_block = value_block(instance),
         .else_block = value_block(lowered),
@@ -196,7 +196,7 @@ keep_instance :: fn(
     instance: LoweredGlobalGet | null, built: LoweredExpr, span: Span,
 ) -> LoweredStmt {
     if instance == null {
-        return LoweredExprStmt { .span = span, .expr = built }
+        return LoweredExprStmt { .span, .expr = built }
     }
     return set_global(instance, built)
 }

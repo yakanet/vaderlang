@@ -47,7 +47,7 @@ export ReferenceView :: struct {
 export reference_view :: fn(
     state: ServerState, uri: string, project: ProjectCache, index: ReferenceIndex, target: RefSite,
 ) -> ReferenceView {
-    local :: ReferenceView { .index = index, .sites = sites_of(index, target.key) }
+    local :: ReferenceView { .index, .sites = sites_of(index, target.key) }
     if target.key in index.confined {
         return local
     }
@@ -59,7 +59,7 @@ export reference_view :: fn(
     state.usages = UsagesCache {
         .entry_path = project.entry_path,
         .key        = target.key,
-        .view       = view,
+        .view,
     }
     return view
 }

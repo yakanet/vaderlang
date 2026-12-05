@@ -131,8 +131,8 @@ callee :: fn(params: ValType[], results: ValType[]) -> BcFunction = BcFunction {
     .name = "callee",
     .is_main = false,
     .signature = BcSignature {
-        .params = params,
-        .results = results,
+        .params,
+        .results,
         .param_types = [],
         .result_types = [],
         .param_names = [],

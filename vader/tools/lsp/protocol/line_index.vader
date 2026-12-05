@@ -78,10 +78,10 @@ export new_line_index :: fn(source: string, encoding: PositionEncoding) -> LineI
         ascii_until.push(n)
     }
     return LineIndex {
-        .source = source,
-        .encoding = encoding,
+        .source,
+        .encoding,
         .line_starts = starts,
-        .ascii_until = ascii_until,
+        .ascii_until,
     }
 }
 

@@ -118,7 +118,7 @@ StringChars implements Iterator<char> {
 /// @return   a `StringChars` iterator over its codepoints.
 /// @example
 ///   letters :: "héllo".chars()
-export chars :: fn(s: string) -> StringChars = StringChars { .s = s }
+export chars :: fn(s: string) -> StringChars = StringChars { .s }
 
 // `for c in s` desugars to `for c in s.into()` via this impl: codepoints
 // are the default unit. A byte loop indexes the string: `s.byte_at(i)`. A

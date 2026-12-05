@@ -176,7 +176,7 @@ rewrite_nullable_return :: fn(
     return BasicBlock {
         ...b,
         .instructions = instrs,
-        .terminator = TermReturn { .span = t.span, .values = values },
+        .terminator = TermReturn { .span = t.span, .values },
     }
 }
 
@@ -184,8 +184,8 @@ rewrite_nullable_return :: fn(
 const_i32 :: fn(instrs: Instruction[], locals: CFGLocal[], v: i64, span: Span) -> LocalId {
     dst :: add_local(locals, "tag", TY_TAG)
     instrs.push(InstrConst {
-        .span = span,
-        .dst = dst,
+        .span,
+        .dst,
         .value = ConstInt { .value = v },
         .type = TY_TAG,
     })
@@ -196,8 +196,8 @@ const_i32 :: fn(instrs: Instruction[], locals: CFGLocal[], v: i64, span: Span) -
 zero_of :: fn(instrs: Instruction[], locals: CFGLocal[], t: Type, span: Span) -> LocalId {
     dst :: add_local(locals, "absent", t)
     instrs.push(InstrConst {
-        .span = span,
-        .dst = dst,
+        .span,
+        .dst,
         .value = zero_const_for(t),
         .type = t,
     })
@@ -229,17 +229,17 @@ zero_const_for :: fn(t: Type) -> ConstValue {
 absent_arm :: fn(
     ins: InstrCall, dst: LocalId, id: BlockId, join: BlockId, span: Span,
 ) -> BasicBlock = BasicBlock {
-    .id = id,
+    .id,
     .instructions = [
         InstrConst {
             .span = ins.span,
-            .dst = dst,
+            .dst,
             .value = ConstNull {},
             .type = ins.type,
         },
     ],
     .terminator = TermBranch { .span = ins.span, .target = join },
-    .span = span,
+    .span,
 }
 
 // `obj = S { field... }`, then on to the join. The fields skip index 0, the tag.
@@ -249,19 +249,19 @@ present_arm :: fn(
 ) -> BasicBlock {
     payload :: fields[1..<fields.len()]
     return BasicBlock {
-        .id = id,
+        .id,
         .instructions = [
             InstrStructNew {
                 // The STRUCT's type, not the call's: that one is the `S | null`
                 // union, which `struct.new` cannot build.
                 .span = ins.span,
-                .dst = dst,
+                .dst,
                 .type = struct_type,
                 .fields = payload,
                 .stack = false,
             },
         ],
         .terminator = TermBranch { .span = ins.span, .target = join },
-        .span = span,
+        .span,
     }
 }

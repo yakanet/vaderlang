@@ -260,7 +260,7 @@ PhaseTime :: struct {
 phase_times_line :: fn(phase_micros: Map<string, i64>) -> string | null {
     times: PhaseTime[]: []
     for [phase, spent] in phase_micros {
-        times.push(PhaseTime { .phase = phase, .micros = spent })
+        times.push(PhaseTime { .phase, .micros = spent })
     }
     if times.len() == 0 {
         return null

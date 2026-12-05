@@ -209,7 +209,7 @@ build_fn_instance_decl :: fn(
         .mangled        = inst.mangled,
         .decl           = entry_decl,
         .symbol         = entry_symbol,
-        .subst          = subst,
+        .subst,
         .type_arguments = inst.type_args,
         .module         = owner_typed.resolved.path,
     }
@@ -222,8 +222,8 @@ build_fn_instance_decl :: fn(
         // trait dispatch, a bare type-param array return, ...) OR the `Mixed` one.
         // Both skip the erasure-dedupe collapse in `flush_generic_fn_instances`.
         .dispatches   = force_concrete,
-        .decl         = decl,
-        .synth_start  = synth_start,
+        .decl,
+        .synth_start,
         .synth_end    = project_ctx.synth_decls.len(),
     }
 }

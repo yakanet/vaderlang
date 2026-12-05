@@ -67,7 +67,7 @@ export new_diagnostic :: fn(
     primary: Span,
     detail: string,
 ) -> Diagnostic =
-    Diagnostic { .severity = severity, .code = code, .detail = detail, .primary = primary }
+    Diagnostic { .severity, .code, .detail, .primary }
 
 // One typed shortcut per phase: `<phase>_<severity>(.VariantName, span, detail)`.
 // Phases : `lexer_*`, `parser_*`, `typecheck_*`. Severities are added on demand

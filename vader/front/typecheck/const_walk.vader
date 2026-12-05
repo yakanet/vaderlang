@@ -23,7 +23,7 @@ import "vader/front/resolver"
 /// @param decls  the module's declarations, as the walk holds them.
 /// @param diags  the walk's diagnostics, where every const reports.
 open_const_walk :: fn(decls: AST.Decl[], typed: TypedProgram, diags: Diagnostic[]) -> void {
-    walk :: ConstWalk { .diags = diags }
+    walk :: ConstWalk { .diags }
     for decl in decls.filter_is<AST.ConstDecl>() {
         walk.decls[decl.span.hash()] = decl
     }
@@ -49,7 +49,7 @@ settle_const :: fn(cd: AST.ConstDecl, typed: TypedProgram, deferred: bool = fals
         return
     }
     walk.states[key] = .Typing
-    walk.typing.push(ConstTyping { .decl = cd, .deferred = deferred })
+    walk.typing.push(ConstTyping { .decl = cd, .deferred })
     check_const_value(cd, typed, walk.diags)
     walk.typing.remove_last()
     walk.states[key] = .Typed
@@ -216,7 +216,7 @@ consts_in_dependency_order :: fn(root: AST.ConstDecl, typed: TypedProgram) -> AS
 }
 
 frame_of :: fn(decl: AST.ConstDecl, typed: TypedProgram) -> DependencyFrame =
-    DependencyFrame { .decl = decl, .reads = const_reads(decl.value, typed) }
+    DependencyFrame { .decl, .reads = const_reads(decl.value, typed) }
 
 // The consts of this walk the value `e` names directly (`value_reads`).
 const_reads :: fn(e: AST.Expr, typed: TypedProgram) -> AST.ConstDecl[] =

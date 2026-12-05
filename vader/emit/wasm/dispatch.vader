@@ -65,7 +65,7 @@ dispatcher :: fn(
         }
     }
     body.push(unreachable())
-    return ctx.define_tree_helper(key, HelperFrame { .signature = signature }, body)
+    return ctx.define_tree_helper(key, HelperFrame { .signature }, body)
 }
 
 // `then` when the receiver in the local `receiver` is of `type_id`. A function

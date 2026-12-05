@@ -57,10 +57,10 @@ range_context :: fn(
         types.push(held_values(l.type))
     }
     return RangeContext {
-        .locals = locals,
-        .types = types,
-        .checked_ops_trap = checked_ops_trap,
-        .shrinks = shrinks,
+        .locals,
+        .types,
+        .checked_ops_trap,
+        .shrinks,
     }
 }
 
@@ -432,7 +432,7 @@ test_context :: fn(type_names: string[]) -> RangeContext {
 test_binop :: fn(op: LoweredBinaryOp, dst: i32, lhs: i32, rhs: i32) -> InstrBinOp = InstrBinOp {
     .span = empty_span(),
     .dst = LocalId(dst),
-    .op = op,
+    .op,
     .lhs = LocalId(lhs),
     .rhs = LocalId(rhs),
     .type = mk_primitive("u64"),
@@ -441,7 +441,7 @@ test_binop :: fn(op: LoweredBinaryOp, dst: i32, lhs: i32, rhs: i32) -> InstrBinO
 test_constant :: fn(dst: i32, value: i64) -> Instruction = InstrConst {
     .span = empty_span(),
     .dst = LocalId(dst),
-    .value = ConstInt { .value = value },
+    .value = ConstInt { .value },
     .type = mk_primitive("u64"),
 }
 

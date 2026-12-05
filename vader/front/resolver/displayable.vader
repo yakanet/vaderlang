@@ -42,7 +42,7 @@ DisplayableStage implements SourceStage {
                 anchors.push(marker.span)
             }
         }
-        return Generated { .text = text.to_string(), .anchors = anchors }
+        return Generated { .text = text.to_string(), .anchors }
     }
 }
 

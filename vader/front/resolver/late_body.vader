@@ -60,7 +60,7 @@ export resolve_late_body :: fn(
 ) -> Diagnostic[] {
     body :: late.decl.body else panic("resolver: `${late.decl.name}` was given no body")
     state :: ResolveState {
-        .file_scopes = file_scopes,
+        .file_scopes,
         .idents = resolved.idents,
         .immutable_locals = resolved.immutable_locals,
         .fallback_names = resolved.fallback_names,
@@ -72,7 +72,7 @@ export resolve_late_body :: fn(
         .diags = [],
         .scope = new_scope(Map<string, Symbol> {}),
         .module_path = resolved.path,
-        .factory = factory,
+        .factory,
         .ambiguous = Map<string, string[]> {},
     }
     decl :: late.decl

@@ -132,7 +132,7 @@ tree_report :: fn(
         return null
     }
     // The case's snapshot outranks the stage's in `report_of`.
-    pinned :: Case { ...case, .snapshot = snapshot }
+    pinned :: Case { ...case, .snapshot }
     return report_of(pinned, HOOK_STAGE, actual, update, began)
 }
 

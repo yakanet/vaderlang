@@ -73,14 +73,14 @@ target_at :: fn(
     indices :: Map<string, DocIndex> {}
     decl :: doc_index_for(state, indices, at.file).entry_at_offset(at.offset) else return null
     return DeclTarget {
-        .state     = state,
+        .state,
         .uri       = document.to_uri().to_string(),
         .project   = cached,
-        .index     = index,
-        .site      = site,
-        .decl      = decl,
+        .index,
+        .site,
+        .decl,
         .decl_path = at.file,
-        .indices   = indices,
+        .indices,
         .lines     = Map<string, LineIndex> {},
     }
 }

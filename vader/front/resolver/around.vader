@@ -51,7 +51,7 @@ export around_of :: fn(
         return null
     }
     state :: state_struct(f, interceptor.name, diags) else return null
-    return AroundFunction { .function = f, .state = state }
+    return AroundFunction { .function = f, .state }
 }
 
 /// The struct `name` among the declarations of `sources`.
@@ -176,7 +176,7 @@ import "toolchain/parser"
 // interceptor being `Counted`: its state struct, else its first detail.
 around_report :: fn(source: string) -> string {
     program :: parse_source(source, "app.vader").program
-    sources :: [SourceFile { .path = "app.vader", .content = source, .program = program }]
+    sources :: [SourceFile { .path = "app.vader", .content = source, .program }]
     interceptor :: program.decls.filter_is<StructDecl>().collect()[0]
     marker :: find_compiler_decorator(interceptor.decorators, .Interceptor) else return "no marker"
     diags: Diagnostic[]: []

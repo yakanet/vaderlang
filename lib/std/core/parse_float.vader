@@ -101,7 +101,7 @@ scan_decimal :: fn(s: string) -> DecimalParts | null {
         if exp_neg { q -= e } else { q += e }
     }
     if i != n { return null }                                  // trailing junk
-    return DecimalParts { .w = w, .q = q, .negative = negative, .too_many_digits = too_many }
+    return DecimalParts { .w, .q, .negative, .too_many_digits = too_many }
 }
 
 // ---- Eisel-Lemire fast path -----------------------------------------------
@@ -251,7 +251,7 @@ sd_scan :: fn(s: string) -> SlowParts {
         }
         if eneg { e -= ev } else { e += ev }
     }
-    return SlowParts { .d = d, .e = e }
+    return SlowParts { .d, .e }
 }
 
 // Exact decimal -> correctly-rounded f64 (used only for the rare straddling

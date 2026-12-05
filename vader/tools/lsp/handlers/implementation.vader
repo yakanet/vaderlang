@@ -83,7 +83,7 @@ trait_implementations :: fn(state: ServerState, params: JsonValue) -> JsonValue 
     target :: cursor_target(state, params) else return JsonNull {}
     out: JsonValue[]: []
     if target.decl.kind == .Trait {
-        for impl in (TypeWalk { .target = target }).impls_of() {
+        for impl in (TypeWalk { .target }).impls_of() {
             out.push(span_location(target, impl.for_type.span))
         }
     } else if target.decl.kind == .Fn {
@@ -120,7 +120,7 @@ owning_trait :: fn(target: DeclTarget) -> DeclTarget | null {
     site :: site_at(target.index, target.decl_path, at.line, at.column) else return null
     return DeclTarget {
         ...target,
-        .site = site,
+        .site,
         .decl = declared,
     }
 }

@@ -150,7 +150,7 @@ test_scope_lookup_misses_return_null :: fn() -> void {
 @test
 test_span_hash_is_file_aware :: fn() -> void {
     at :: fn(file: string, line: i32, col: i32) -> Span {
-        p :: Position { .file = file, .offset = 0, .line = line, .column = col }
+        p :: Position { .file, .offset = 0, .line, .column = col }
         return Span { .start = p, .end = p }
     }
     // Same file + position -> same hash (deterministic).

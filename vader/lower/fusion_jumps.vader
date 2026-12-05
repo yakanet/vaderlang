@@ -51,7 +51,7 @@ JumpFrame :: struct {
 chain_jump_frame :: fn(loop_id: i64, chain: IterChain) -> JumpFrame {
     landing :: chain_landing(chain)
     return JumpFrame {
-        .loop_id = loop_id, .breaks_land = landing.breaks, .continue_lands = landing.continues,
+        .loop_id, .breaks_land = landing.breaks, .continue_lands = landing.continues,
     }
 }
 
@@ -102,7 +102,7 @@ spliced_jump :: fn(
         return null
     }
     label :: if is_break { exit_label(ctx, frame) } else { resume_label(ctx, frame) }
-    return LoweredBreak { .span = span, .label = label }
+    return LoweredBreak { .span, .label }
 }
 
 frame_of :: fn(ctx: FnLowerCtx, loop_id: i64) -> JumpFrame | null {
@@ -160,7 +160,7 @@ chain_landing :: fn(chain: IterChain) -> SplicedLanding {
     }
     return SplicedLanding {
         .breaks = layer.extra_sources.len() == 0 && placement != .Nested && below.breaks,
-        .continues = continues,
+        .continues,
     }
 }
 

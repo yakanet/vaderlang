@@ -852,7 +852,7 @@ test_encode_every_instruction :: fn() -> void {
     ]
     body: WasmInstr[]: []
     for op in plain {
-        body.push(Plain { .op = op })
+        body.push(Plain { .op })
     }
     body.push_all([LocalGet { .index = 300 }, LocalSet { .index = 1 }, LocalTee { .index = 2 }])
     body.push_all([Call { .function_index = 3 }, Br { .depth = 4 }, BrIf { .depth = 5 }])
@@ -863,7 +863,7 @@ test_encode_every_instruction :: fn() -> void {
             MemoryAccess { .op = .I32Store8, .offset = 200 },
         ],
     )
-    f :: WasmFunction { .type_index = 0, .locals = [], .body = body }
+    f :: WasmFunction { .type_index = 0, .locals = [], .body }
     expected: u8[]: [0x00, 0x00, 0x0F, 0x1A]
     expected.push_all([0x45, 0x46, 0x47, 0x48, 0x49, 0x4A, 0x4B, 0x4C, 0x4D, 0x4E, 0x4F])
     expected.push_all([0x50, 0x51, 0x52, 0x53, 0x54, 0x55, 0x56, 0x57, 0x58, 0x59, 0x5A])

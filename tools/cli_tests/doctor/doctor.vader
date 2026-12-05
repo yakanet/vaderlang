@@ -31,11 +31,11 @@ doctor_json :: fn(
     cwd: string | null = null,
     args: string[] = [],
 ) -> Report {
-    options :: RunOptions { .cwd = cwd, .env = env }
+    options :: RunOptions { .cwd, .env }
     ran :: run_vader(["doctor", "--json"] + args, options) else panic(ran.message())
     report :: parse(ran.stdout) else panic(report.message())
     return Report {
-        .report = report,
+        .report,
         .exit = ran.exit,
         .stderr = ran.stderr,
     }

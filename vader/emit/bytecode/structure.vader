@@ -162,12 +162,12 @@ shape_of :: fn(fn_: CFGFunction, preds: BlockId[][], idom: i32[]) -> StructureSh
         }
     }
     return StructureShape {
-        .rpo_index = rpo_index,
-        .loop_header = loop_header,
-        .merge = merge,
-        .merges = merges,
-        .exits = exits,
-        .copied = copied,
+        .rpo_index,
+        .loop_header,
+        .merge,
+        .merges,
+        .exits,
+        .copied,
     }
 }
 

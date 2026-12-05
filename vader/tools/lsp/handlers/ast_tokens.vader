@@ -41,7 +41,7 @@ is_primitive_type_name :: fn(name: string) -> bool =
 /// couldn't infer (most notably Param vs Local).
 collect_ast_idents :: fn(idx: DocIndex, out: RawToken[]) -> void {
     program :: idx.program
-    painter :: Painter { .out = out }
+    painter :: Painter { .out }
     visit :: (n: AST.Node) -> paint(painter, n)
     md :: program.module
     if md != null {
@@ -90,7 +90,7 @@ refine_via_resolver :: fn(idx: DocIndex, out: RawToken[]) -> void {
         // the probe is a zero-width span at the token's start in the resolved
         // file. A RawToken carries only byte offsets until `reencode_columns`.
         column :: span_column(li, rt.line, rt.start_offset)
-        probe_pos :: Position { .file = uri, .offset = 0, .line = rt.line + 1, .column = column }
+        probe_pos :: Position { .file = uri, .offset = 0, .line = rt.line + 1, .column }
         probe :: Span { .start = probe_pos, .end = probe_pos }
         hit :: resolved.idents[probe.hash()]
         match hit {

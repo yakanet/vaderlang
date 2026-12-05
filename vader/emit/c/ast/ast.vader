@@ -362,7 +362,7 @@ export CSequence :: struct {
 /// `CVerbatim` over `text`.
 ///
 /// @param text  C text with no operand in it.
-export verbatim :: fn(text: string) -> CExpression = CVerbatim { .text = text }
+export verbatim :: fn(text: string) -> CExpression = CVerbatim { .text }
 
 /// `prefix`, `inner`, `suffix` as one `CSequence`.
 ///
@@ -390,8 +390,8 @@ export any_of :: fn(parts: CExpression[]) -> CExpression {
 /// @param name   the declared name.
 /// @param value  its initializer.
 export declaration :: fn(type: string, name: string, value: CExpression | null = null) -> CStatement = CDeclaration {
-    .type = type,
-    .declarators = [CDeclarator { .name = name, .value = value }],
+    .type,
+    .declarators = [CDeclarator { .name, .value }],
 }
 
 /// `type name[n] = { elements... };`: `n` is the element count.
@@ -400,16 +400,16 @@ export declaration :: fn(type: string, name: string, value: CExpression | null =
 /// @param name      the declared array.
 /// @param elements  its initializers.
 export array_declaration :: fn(type: string, name: string, elements: CExpression[]) -> CStatement {
-    initializer :: CInitializerList { .elements = elements }
-    declarator :: CDeclarator { .name = name, .length = i32(elements.len()), .value = initializer }
-    return CDeclaration { .type = type, .declarators = [declarator] }
+    initializer :: CInitializerList { .elements }
+    declarator :: CDeclarator { .name, .length = i32(elements.len()), .value = initializer }
+    return CDeclaration { .type, .declarators = [declarator] }
 }
 
 /// `{ elements... }`.
 ///
 /// @param elements  the initializers, in order.
 export initializer_list :: fn(elements: CExpression[]) -> CExpression = CInitializerList {
-    .elements = elements,
+    .elements,
 }
 
 /// `designator = value`, inside an initializer list.
@@ -417,19 +417,19 @@ export initializer_list :: fn(elements: CExpression[]) -> CExpression = CInitial
 /// @param designator  `.field` or `[index]`.
 /// @param value       the member's initializer.
 export designated :: fn(designator: string, value: CExpression) -> CExpression = CDesignated {
-    .designator = designator,
-    .value = value,
+    .designator,
+    .value,
 }
 
 /// `value`, a plain `int` constant.
 ///
 /// @param value  the constant.
-export number :: fn(value: i64) -> CExpression = CNumber { .value = value }
+export number :: fn(value: i64) -> CExpression = CNumber { .value }
 
 /// `value` with the `u` suffix.
 ///
 /// @param value  the constant.
-export unsigned :: fn(value: i64) -> CExpression = CNumber { .value = value, .unsigned = true }
+export unsigned :: fn(value: i64) -> CExpression = CNumber { .value, .unsigned = true }
 
 /// `0u`.
 export ZERO :: CNumber { .value = 0, .unsigned = true }
@@ -469,8 +469,8 @@ export FRAME_RESTORE :: CAssign {
 /// @param callee     the function or macro called.
 /// @param arguments  its arguments, left to right.
 export call :: fn(callee: string, arguments: CExpression[]) -> CExpression = CCall {
-    .callee = callee,
-    .arguments = arguments,
+    .callee,
+    .arguments,
 }
 
 /// `left operator right`.
@@ -483,15 +483,15 @@ export binary :: fn(
     left: CExpression,
     right: CExpression,
 ) -> CExpression = CBinary {
-    .operator = operator,
-    .left = left,
-    .right = right,
+    .operator,
+    .left,
+    .right,
 }
 
 /// `&operand`.
 ///
 /// @param operand  the object whose address is taken.
-export address_of :: fn(operand: CExpression) -> CExpression = CAddressOf { .operand = operand }
+export address_of :: fn(operand: CExpression) -> CExpression = CAddressOf { .operand }
 
 /// `(type) value`.
 ///
@@ -499,7 +499,7 @@ export address_of :: fn(operand: CExpression) -> CExpression = CAddressOf { .ope
 /// @param value  the expression cast.
 export cast :: fn(type: string, value: CExpression) -> CExpression = CCast {
     .types = [type],
-    .value = value,
+    .value,
 }
 
 /// `((type) value)->member`.
@@ -509,7 +509,7 @@ export cast :: fn(type: string, value: CExpression) -> CExpression = CCast {
 /// @param member  the member read through it.
 export pointer_member :: fn(type: string, value: CExpression, member: string) -> CExpression = CMember {
     .base = CParenthesized { .inner = cast(type, value) },
-    .member = member,
+    .member,
     .arrow = true,
 }
 

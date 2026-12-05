@@ -195,7 +195,7 @@ export load_project :: fn(
                 "no `.vader` file in `${entry_folder.to_native()}` has a `module` declaration ; "
                     + "add one above the imports, e.g. `module \"main\"`"))
             return LoadedProject {
-                .entry = entry_folder, .modules = modules, .factory = factory,
+                .entry = entry_folder, .modules, .factory,
                 .project_root = project,
                 .diags = loader_diags,
             }
@@ -203,16 +203,16 @@ export load_project :: fn(
         is DiscoveredModule -> {
             ctx :: LoadState {
                 .bases = roots.paths,
-                .modules = modules,
-                .factory = factory,
-                .index = index,
+                .modules,
+                .factory,
+                .index,
                 .diags = loader_diags,
-                .overlay = overlay,
+                .overlay,
                 .node_factory = new_node_id_factory(),
                 .selected_target = effective_target,
-                .keep_docs = keep_docs,
+                .keep_docs,
                 .tested = tested_folders(under_test, entry_module.folder),
-                .only_reached = only_reached,
+                .only_reached,
                 .project_root = project,
                 .source_stages = planned_source_stages(project),
                 .body_stages = planned_body_stages(project),
@@ -265,16 +265,16 @@ export load_project :: fn(
             }
             return LoadedProject {
                 .entry = entry_module.folder,
-                .modules = modules,
-                .factory = factory,
+                .modules,
+                .factory,
                 .project_root = project,
                 .diags = loader_diags,
-                .build = build,
+                .build,
                 .late_fns = ctx.late_fns,
                 .body_stages = ctx.body_stages,
                 .wit_interfaces = read_interfaces(ctx.module_server),
                 .uncovered = ctx.uncovered,
-                .under_test = under_test,
+                .under_test,
                 .state = ctx,
             }
         }
@@ -635,8 +635,8 @@ read_and_parse :: fn(
         }
         parsed :: parse_file(content, path, keep_docs)
         out.push(ParsedFile {
-            .path = path,
-            .content = content,
+            .path,
+            .content,
             .program = parsed.program,
             .errors = parsed.errors,
         })
@@ -812,11 +812,11 @@ ingest_module :: fn(ctx: LoadState, m: DiscoveredModule, files: ParsedFile[]) ->
     preresolve_imports(sources, ctx.bases, ctx.index, ctx.overlay, ctx.diags, ctx.module_server)
     read_module :: DeferredModule {
         .found = m,
-        .sources = sources,
+        .sources,
         .discarded_bodies = dropped_bodies,
         .target_decls = target_declarations(parsed),
         .files_without_tests = untested.cut,
-        .uncovered = uncovered,
+        .uncovered,
     }
     // Only its imports for now, which is what the walk of the module graph
     // reads: the symbols wait for `collect_deferred`, once every module is
@@ -835,13 +835,13 @@ ingest_module :: fn(ctx: LoadState, m: DiscoveredModule, files: ParsedFile[]) ->
 loaded_module :: fn(ctx: LoadState, read: DeferredModule, collected: CollectedModule) -> LoadedModule {
     ctx.reads += 1
     return LoadedModule {
-        .discarded_bodies = read.discarded_bodies,
-        .target_decls = read.target_decls,
+        .discarded_bodies    = read.discarded_bodies,
+        .target_decls        = read.target_decls,
         .files_without_tests = read.files_without_tests,
-        .trimmed = read.trimmed,
-        .lost_impl_traits = read.lost_impl_traits,
-        .uncovered = read.uncovered,
-        .module = Module {
+        .trimmed             = read.trimmed,
+        .lost_impl_traits    = read.lost_impl_traits,
+        .uncovered           = read.uncovered,
+        .module              = Module {
             .id           = read.found.folder,
             // Display path is the module's declared name (`module "..."`),
             // NOT the filesystem folder. Keeps `# Lower` / `# Comptime` /
@@ -851,11 +851,11 @@ loaded_module :: fn(ctx: LoadState, read: DeferredModule, collected: CollectedMo
             .origin       = read.found.origin,
             .files        = read.sources,
         },
-        .collected       = collected,
+        .collected,
         // Same project-global factory every module's parse used ; carried here
         // so materialised members mint past the project-global max.
-        .node_id_factory = ctx.node_factory,
-        .read            = ctx.reads,
+        .node_id_factory     = ctx.node_factory,
+        .read                = ctx.reads,
     }
 }
 
@@ -1150,7 +1150,7 @@ toolchain_folder :: fn(bundled: string | null) -> string {
 
 // An unrooted include-path: no `prefix`, so it serves every module name.
 plain_root :: fn(dir: string, origin: ModuleOrigin) = IncludePath {
-    .dir = dir, .prefix = "", .origin = origin,
+    .dir, .prefix = "", .origin,
 }
 
 /// The project's generated-module tree, or "" when it has none.

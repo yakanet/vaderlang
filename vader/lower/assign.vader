@@ -98,9 +98,9 @@ lower_assign_one :: fn(
     place :: lower_assign_target(ctx, target)
     surface_array_into_trait(ctx, value.type, place.type)
     return LoweredAssign {
-        .span = span,
+        .span,
         .target = place,
-        .value = value,
+        .value,
     }
 }
 
@@ -118,9 +118,9 @@ try_lower_cell_set_assign :: fn(
             declared :: declared_type_of_symbol(ctx, symbol) else value_type
             surface_array_into_trait(ctx, value.type, declared)
             return LoweredCellSet {
-                .span = span,
+                .span,
                 .target = env_cell(ctx, symbol, target_ident.span, value_type),
-                .value = value,
+                .value,
                 .value_type = declared,
             }
         }
@@ -140,7 +140,7 @@ lower_destructuring_assign :: fn(ctx: FnLowerCtx, s: DestructureAssignStmt) -> L
     src_sym :: fresh_synthetic_symbol(ctx, "destr_src")
     stmts: LoweredStmt[]: [
         LoweredLet {
-            .span = span, .name = src_sym.name, .symbol = src_sym,
+            .span, .name = src_sym.name, .symbol = src_sym,
             .type = value_ty, .value = lower_expr(ctx, s.value),
         },
     ]
@@ -154,7 +154,7 @@ lower_destructuring_assign :: fn(ctx: FnLowerCtx, s: DestructureAssignStmt) -> L
                 elem_ty :: ctx.types.expr_type(t.place)
                 tmp :: fresh_synthetic_symbol(ctx, "destr_el")
                 stmts.push(LoweredLet {
-                    .span = span, .name = tmp.name, .symbol = tmp, .type = elem_ty,
+                    .span, .name = tmp.name, .symbol = tmp, .type = elem_ty,
                     .value = destructured_leaf(ctx, t.place, src, backing, elem_ty, span, i),
                 })
                 writes.push(t.place)
@@ -167,8 +167,8 @@ lower_destructuring_assign :: fn(ctx: FnLowerCtx, s: DestructureAssignStmt) -> L
                 tail_ty :: mk_array(elem_ty)
                 tmp :: fresh_synthetic_symbol(ctx, "destr_rest")
                 stmts.push(LoweredLet {
-                    .span = span, .name = tmp.name, .symbol = tmp, .type = tail_ty,
-                    .value = LoweredArrayLit { .span = span, .type = tail_ty, .elements = [] },
+                    .span, .name = tmp.name, .symbol = tmp, .type = tail_ty,
+                    .value = LoweredArrayLit { .span, .type = tail_ty, .elements = [] },
                 })
                 tail :: synth_ident(tmp, tail_ty, span)
                 emit_tail_copy(ctx, tail, i, src, elem_ty, span, stmts)
@@ -228,7 +228,7 @@ lower_assign_target :: fn(ctx: FnLowerCtx, target: Expr) -> LoweredExpr {
         symbol :: resolve_ident(ctx, target.span)
         if symbol is Symbol {
             return LoweredIdent {
-                .span = target.span, .type = ctx.types.expr_type(target), .symbol = symbol,
+                .span = target.span, .type = ctx.types.expr_type(target), .symbol,
             }
         }
     }
@@ -286,9 +286,9 @@ lower_index :: fn(ctx: FnLowerCtx, expr: IndexExpr, type: Type) -> LoweredExpr {
     }
     element :: LoweredIndex {
         .span = expr.span,
-        .type = type,
-        .target = target,
-        .index = index,
+        .type,
+        .target,
+        .index,
     }
     return observed(ctx, expr, .IndexRead, element)
 }
@@ -302,7 +302,7 @@ try_lower_range_slice :: fn(ctx: FnLowerCtx, expr: IndexExpr, type: Type) -> Low
             hi_value :: adjust_hi_inclusive(parts[2], range_lit.inclusive, range_lit.span)
             return LoweredArraySlice {
                 .span = expr.span,
-                .type = type,
+                .type,
                 .target = parts[0],
                 .lo = parts[1],
                 .hi = hi_value,
@@ -328,33 +328,33 @@ try_lower_range_slice :: fn(ctx: FnLowerCtx, expr: IndexExpr, type: Type) -> Low
         }
         range_sym :: fresh_synthetic_symbol(ctx, "slice_r")
         range_binding :: LoweredLet {
-            .span = span, .name = range_sym.name, .symbol = range_sym,
+            .span, .name = range_sym.name, .symbol = range_sym,
             .type = idx_type, .value = range_value,
         }
-        range_ref :: LoweredIdent { .span = span, .type = idx_type, .symbol = range_sym }
+        range_ref :: LoweredIdent { .span, .type = idx_type, .symbol = range_sym }
         bound_type :: if idx_type.args.len() > 0 { idx_type.args[0] } else { TY_I64 }
         lo_value :: LoweredFieldAccess {
-            .span = span,
+            .span,
             .type = bound_type,
             .target = range_ref,
             .field = "start",
         }
         hi_raw :: LoweredFieldAccess {
-            .span = span,
+            .span,
             .type = bound_type,
             .target = range_ref,
             .field = "end",
         }
         hi_value :: adjust_hi_inclusive_dynamic(hi_raw, LoweredFieldAccess {
-            .span = span, .type = TY_BOOL, .target = range_ref, .field = "inclusive",
+            .span, .type = TY_BOOL, .target = range_ref, .field = "inclusive",
         }, span)
         stmts.push(range_binding)
         return LoweredBlock {
-            .span = span, .type = type, .stmts = stmts,
+            .span, .type, .stmts,
             .trailing = LoweredArraySlice {
-                .span = span,
-                .type = type,
-                .target = target,
+                .span,
+                .type,
+                .target,
                 .lo = lo_value,
                 .hi = hi_value,
             },
@@ -364,15 +364,15 @@ try_lower_range_slice :: fn(ctx: FnLowerCtx, expr: IndexExpr, type: Type) -> Low
 }
 
 adjust_hi_inclusive_dynamic :: fn(hi: LoweredExpr, inclusive: LoweredExpr, span: Span) -> LoweredExpr {
-    one :: LoweredIntLit { .span = span, .type = TY_I64, .value = 1 }
-    zero :: LoweredIntLit { .span = span, .type = TY_I64, .value = 0 }
+    one :: LoweredIntLit { .span, .type = TY_I64, .value = 1 }
+    zero :: LoweredIntLit { .span, .type = TY_I64, .value = 0 }
     delta :: LoweredIf {
-        .span = span, .type = TY_I64, .cond = inclusive,
+        .span, .type = TY_I64, .cond = inclusive,
         .then_block = wrap_as_block(one, span),
         .else_block = wrap_as_block(zero, span),
     }
     return LoweredBinary {
-        .span = span, .type = TY_I64, .op = .Add,
+        .span, .type = TY_I64, .op = .Add,
         .left = hi, .right = delta,
     }
 }
@@ -398,7 +398,7 @@ try_lower_index_set_assign :: fn(
                 method :: METHOD_SET_AT
                 call :: virtual_call(ctx, callee.trait_key, method, receiver, args, TY_VOID, span)
                 observe_lowered(ctx, target, .IndexWrite, call)
-                return LoweredExprStmt { .span = span, .expr = call }
+                return LoweredExprStmt { .span, .expr = call }
             }
             // An array store is `lower_assign_target`'s.
             if callee !is UfcsMember {
@@ -409,7 +409,7 @@ try_lower_index_set_assign :: fn(
             receiver :: lower_expr(ctx, target.target)
             index :: lower_expr(ctx, target.index)
             return LoweredExprStmt {
-                .span = span,
+                .span,
                 .expr = member_call(ctx, callee, [receiver, index, value], TY_VOID, span),
             }
         }

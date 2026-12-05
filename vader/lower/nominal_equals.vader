@@ -129,7 +129,7 @@ nominal_equals_of :: fn(t: Type, declared: Symbol, project_ctx: LowerProjectCtx)
             .is_main = false,
             .mangled = name,
             .decl = stub_decl_for(symbol),
-            .symbol = symbol,
+            .symbol,
             .subst = new_substitution(),
             .type_arguments = [],
             .module = declared.module,

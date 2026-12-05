@@ -77,7 +77,7 @@ note_lambda_calls :: fn(ctx: TaskCtx, body: TaskBody) -> void {
 // it `label`.
 called_touch :: fn(t: Touch, at: Span, label: string) -> Touch = Touch {
     ...t,
-    .at = at,
+    .at,
     .by = "`${label}`",
     .access = null,
     .made = t.made else t.at,
@@ -90,7 +90,7 @@ lambda_calls :: fn(ctx: TaskCtx, body: TaskBody) -> LambdaCalls[] {
     for site in body.s.sites {
         for read in ctx.run_values(body.shape, site) {
             lambda :: names.called_lambda(read) else continue
-            out.add_run(lambda, LambdaRun { .at = site.at, .read = read })
+            out.add_run(lambda, LambdaRun { .at = site.at, .read })
         }
     }
     return out
@@ -104,7 +104,7 @@ add_run :: fn(groups: LambdaCalls[], lambda: AST.LambdaExpr, run: LambdaRun) -> 
         return
     }
     found :: LambdaCalls {
-        .lambda = lambda,
+        .lambda,
         .label = callee_label(run.read),
         .runs = [run],
     }

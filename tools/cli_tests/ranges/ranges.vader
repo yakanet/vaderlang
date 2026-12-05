@@ -46,7 +46,7 @@ checks_in :: fn(c: string, name: string) -> string {
 // The C a native build of `ELISION` with `flags` emits, streamed.
 native_c :: fn(flags: string[], env: [string, string | null][] = []) -> string {
     argv :: ["build"] + flags + ["--emit=c", "--out=-", ELISION]
-    built :: succeeded(run_vader(argv, RunOptions { .env = env })) else panic(built.message())
+    built :: succeeded(run_vader(argv, RunOptions { .env })) else panic(built.message())
     return built.stdout
 }
 

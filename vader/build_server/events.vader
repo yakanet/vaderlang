@@ -254,7 +254,7 @@ export build_events :: fn(session: BuildSession) -> Iterator<BuildEvent> {
             code = 1
         }
     }
-    yield CompleteFrame { .code = code }
+    yield CompleteFrame { .code }
 }
 
 // The folder a build writes its binaries to: that of `--out` when `out_flag`
@@ -276,7 +276,7 @@ write_description :: fn(session: BuildSession, entries: ManifestEntry[]) -> i32 
     }
     project :: Manifest {
         .include_paths = session.include_paths,
-        .entries = entries,
+        .entries,
         .assets = session.assets,
     }
     written :: write_driver_description(path, project) else {

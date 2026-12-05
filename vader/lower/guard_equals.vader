@@ -72,7 +72,7 @@ guard_for :: fn(d: LoweredFnDecl, receiver: Type, project_ctx: LowerProjectCtx) 
     self_ref :: synth_ident(self_param.symbol, receiver, span)
     other_ref :: synth_ident(other_param.symbol, TY_ANY, span)
     other_as_receiver :: LoweredCast {
-        .span = span,
+        .span,
         .type = receiver,
         .value = other_ref,
     }
@@ -89,7 +89,7 @@ guard_for :: fn(d: LoweredFnDecl, receiver: Type, project_ctx: LowerProjectCtx) 
         .origin = MonoEntry {
             ...d.origin,
             .mangled = symbol.name,
-            .symbol = symbol,
+            .symbol,
         },
     }
 }
@@ -113,7 +113,7 @@ guarded_answer :: fn(
 }
 
 guard_param :: fn(name: string, type: Type, project_ctx: LowerProjectCtx) = LoweredParam {
-    .name = name,
+    .name,
     .symbol = synthetic_symbol(next_project_synthetic_id(project_ctx), .Param, name),
-    .type = type,
+    .type,
 }

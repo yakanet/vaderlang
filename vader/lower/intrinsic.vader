@@ -43,7 +43,7 @@ lower_intrinsic :: fn(ctx: FnLowerCtx, intrinsic: IntrinsicCallExpr, type: Type)
             access :: LoweredFieldAccess {
                 .span = intrinsic.span,
                 .type = use_type,
-                .target = target,
+                .target,
                 .field = name_arg.value,
             }
             return narrowed_read_of(intrinsic.span, access, declared, use_type)
@@ -67,8 +67,8 @@ lower_intrinsic :: fn(ctx: FnLowerCtx, intrinsic: IntrinsicCallExpr, type: Type)
     // emit picks the right opcode.
     final_name :: runtime_intrinsic_name(intrinsic.intrinsic, args)
     return LoweredIntrinsicCall {
-        .span = intrinsic.span, .type = type, .name = final_name,
-        .args = args,
+        .span = intrinsic.span, .type, .name = final_name,
+        .args,
     }
 }
 
@@ -142,7 +142,7 @@ try_fold_part_count :: fn(
     } else {
         type_variant_count(ty)
     }
-    return LoweredIntLit { .span = intrinsic.span, .type = type, .value = count }
+    return LoweredIntLit { .span = intrinsic.span, .type, .value = count }
 }
 
 // `@size_of`, `@align_of`, `@type_name` or `@type_kind` of a type known at lower
@@ -173,22 +173,22 @@ single_type_argument :: fn(ctx: FnLowerCtx, intrinsic: IntrinsicCallExpr) -> Typ
 type_query :: fn(intrinsic: CompilerIntrinsic, ty: Type, span: Span, type: Type) -> LoweredExpr | null =
     match intrinsic {
         .SizeOf   -> LoweredIntLit {
-            .span = span,
-            .type = type,
+            .span,
+            .type,
             .value = byte_size(ty),
         }
         .AlignOf  -> LoweredIntLit {
-            .span = span,
-            .type = type,
+            .span,
+            .type,
             .value = byte_align(ty),
         }
         .TypeName -> LoweredStringLit {
-            .span = span,
+            .span,
             .type = TY_STRING,
             .value = display_type(ty),
         }
         .TypeKind -> LoweredStringLit {
-            .span = span,
+            .span,
             .type = TY_STRING,
             .value = type_kind_label(ty),
         }
@@ -224,7 +224,7 @@ fold_integer_bound :: fn(ctx: FnLowerCtx, intrinsic: IntrinsicCallExpr, type: Ty
     held :: instance_range(ctx, bounded) else return null
     return LoweredIntLit {
         .span = intrinsic.span,
-        .type = type,
+        .type,
         .value = integer_bound(held.bounds, greatest),
     }
 }
@@ -243,7 +243,7 @@ try_fold_field_index :: fn(ctx: FnLowerCtx, intrinsic: IntrinsicCallExpr, type: 
     if at < 0 {
         return null
     }
-    return LoweredIntLit { .span = intrinsic.span, .type = type, .value = at }
+    return LoweredIntLit { .span = intrinsic.span, .type, .value = at }
 }
 
 /// Fold `@type_of(x)` to a `LoweredTypeConst` carrying `x`'s static
@@ -255,7 +255,7 @@ try_fold_type_of :: fn(
     if intrinsic.args.len() != 1 { return null }
     arg_type :: expr_type(ctx.types, intrinsic.args[0])
     return LoweredTypeConst {
-        .span = intrinsic.span, .type = type, .value = arg_type,
+        .span = intrinsic.span, .type, .value = arg_type,
     }
 }
 
@@ -285,7 +285,7 @@ try_fold_type_args :: fn(
         })
     }
     return LoweredArrayLit {
-        .span = intrinsic.span, .type = type, .elements = elements,
+        .span = intrinsic.span, .type, .elements,
     }
 }
 
@@ -310,13 +310,13 @@ try_fold_fields :: fn(
     if target_ty is StructType { target_struct = target_ty }
     if target_struct is null {
         return LoweredUnreachable {
-            .span = intrinsic.span, .type = type,
+            .span = intrinsic.span, .type,
             .reason = "@fields target is not a struct",
         }
     }
     field_type_opt :: find_core_type(ctx, STRUCT_FIELD, []) else {
         return LoweredUnreachable {
-            .span = intrinsic.span, .type = type,
+            .span = intrinsic.span, .type,
             .reason = "@fields needs std/core::Field",
         }
     }
@@ -326,7 +326,7 @@ try_fold_fields :: fn(
     declared :: ctx.typed.struct_fields[target_struct.symbol.id]
     if decl is null || declared is null {
         return LoweredUnreachable {
-            .span = intrinsic.span, .type = type,
+            .span = intrinsic.span, .type,
             .reason = "@fields target struct decl not found",
         }
     }
@@ -354,7 +354,7 @@ try_fold_fields :: fn(
         elements.push(build_core_struct_lit(ctx, field_type, field_lit_fields, intrinsic.span))
     }
     return LoweredArrayLit {
-        .span = intrinsic.span, .type = type, .elements = elements,
+        .span = intrinsic.span, .type, .elements,
     }
 }
 
@@ -368,7 +368,7 @@ try_fold_satisfies :: fn(
     target :: resolve_intrinsic_type_arg(ctx, intrinsic.args[0])
     wanted :: resolve_intrinsic_type_arg(ctx, intrinsic.args[1])
     value :: target != null && wanted != null && satisfies_trait(target, wanted, ctx.typed)
-    return LoweredBoolLit { .span = intrinsic.span, .type = type, .value = value }
+    return LoweredBoolLit { .span = intrinsic.span, .type, .value }
 }
 
 arg_ty_or_unresolved :: fn(t: Type | null) -> Type {

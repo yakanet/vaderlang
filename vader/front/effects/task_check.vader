@@ -122,9 +122,9 @@ check_door :: fn(
             .at = s.at,
             .root = s.root,
             .group = body.group_of(door, s),
-            .t = t,
-            .s = s,
-            .join = join,
+            .t,
+            .s,
+            .join,
         }
         candidates.push(candidate)
     }

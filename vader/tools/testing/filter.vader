@@ -47,7 +47,7 @@ export parse_test_filters :: fn(texts: string[]) -> TestFilter[] | InvalidFilter
     filters: TestFilter[]: []
     for text in texts {
         filter :: parse_test_filter(text) else is GlobError {
-            return InvalidFilter { .text = text, .reason = filter.msg }
+            return InvalidFilter { .text, .reason = filter.msg }
         }
         if filter != null {
             filters.push(filter)
@@ -177,7 +177,7 @@ import "std/testing"
 probe_test :: fn(module: string, file: string, name: string) -> DiscoveredTest = DiscoveredTest {
     .rank = 0,
     .display = name,
-    .module = module,
+    .module,
     .path = file.to_path(),
     .line = 1,
 }

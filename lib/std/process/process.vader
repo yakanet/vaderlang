@@ -280,7 +280,7 @@ child_environment :: fn(changes: [string, string | null][]) -> string[] {
     for [name, value] in changes {
         vars = vars.filter((v) -> !same_variable(v.name, name)).collect()
         if value != null {
-            vars.push(EnvVar { .name = name, .value = value })
+            vars.push(EnvVar { .name, .value })
         }
     }
     return vars.map((v) -> "${v.name}=${v.value}").collect()
@@ -493,7 +493,7 @@ drain_pipe :: fn(pipe: Descriptor, into: u8[]) -> bool = panic(NO_CHILD)
 drain_pipe :: fn(pipe: Descriptor, into: u8[]) -> bool {
     fd :: fd_of(pipe)
     chunk: u8[]: [0] * DRAIN_CHUNK
-    pfd :: Pollfd { .fd = fd, .events = POLLIN, .revents = 0 }
+    pfd :: Pollfd { .fd, .events = POLLIN, .revents = 0 }
     for {
         if sys_poll_one(pfd, 1, 0) <= 0 {
             return false
@@ -717,7 +717,7 @@ input_pipe :: fn() -> PipeEnds | null {
 ends_of :: fn(read_end: (Handle | null)[], write_end: (Handle | null)[]) -> PipeEnds | null {
     read :: read_end[0] else return null
     write :: write_end[0] else return null
-    return PipeEnds { .read = read, .write = write }
+    return PipeEnds { .read, .write }
 }
 
 // `ends` once `child_end`, one of them, is inheritable; null, both ends closed,
@@ -1262,7 +1262,7 @@ run_attached :: fn(argv: string[], cwd: string | null = null) -> i32 | ProcessEr
         .dwProcessId = 0,
         .dwThreadId = 0,
     }
-    if !create_child(argv, SpawnOptions { .cwd = cwd }, si, pi) {
+    if !create_child(argv, SpawnOptions { .cwd }, si, pi) {
         return cannot_launch(argv[0])
     }
     // `CreateProcessW` fills both handles when it succeeds.

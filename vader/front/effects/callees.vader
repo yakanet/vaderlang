@@ -122,7 +122,7 @@ export Initialiser :: struct {
 index_functions :: fn(
     project: LoadedProject, modules: Map<string, TypedProgram>,
 ) -> CalleeIndex {
-    index :: CalleeIndex { .project = project }
+    index :: CalleeIndex { .project }
     note_holes(index, project)
     for [id, loaded] in project.modules {
         typed :: modules[id] else continue
@@ -201,7 +201,7 @@ clone_index :: fn(index: CalleeIndex, project: LoadedProject) -> CalleeIndex {
     }
     return CalleeIndex {
         ...index,
-        .project = project,
+        .project,
         .functions = index.functions.clone(),
         .nodes = index.nodes.clone(),
         .default_nodes = index.default_nodes.clone(),
@@ -209,7 +209,7 @@ clone_index :: fn(index: CalleeIndex, project: LoadedProject) -> CalleeIndex {
         .frozen_views = index.frozen_views.clone(),
         .view_nodes = index.view_nodes.clone(),
         .handing_nodes = index.handing_nodes.clone(),
-        .built_by = built_by,
+        .built_by,
         .variant_data = index.variant_data.clone(),
         .doors = index.doors.clone(),
         .deep_copies = index.deep_copies.clone(),
@@ -228,7 +228,7 @@ clone_index :: fn(index: CalleeIndex, project: LoadedProject) -> CalleeIndex {
 constant_initialiser :: fn(decl: AST.ConstDecl, sym: Symbol, typed: TypedProgram) -> Initialiser =
     Initialiser {
         .value = decl.value,
-        .typed = typed,
+        .typed,
         .initialises = sym.id,
     }
 
@@ -256,7 +256,7 @@ register_intrinsics :: fn(index: CalleeIndex, decl: AST.TraitDecl, typed: TypedP
 register_defaults :: fn(index: CalleeIndex, decl: AST.StructDecl, typed: TypedProgram) -> void {
     for field in decl.fields {
         value :: field.default else continue
-        index.defaults.push(Initialiser { .value = value, .typed = typed })
+        index.defaults.push(Initialiser { .value, .typed })
     }
 }
 
@@ -320,7 +320,7 @@ register :: fn(index: CalleeIndex, decl: AST.FnDecl, typed: TypedProgram) -> voi
         return
     }
     if decl.body != null {
-        index.nodes[decl.id] = index.add_node(Function { .decl = decl, .typed = typed })
+        index.nodes[decl.id] = index.add_node(Function { .decl, .typed })
         return
     }
     index.summarised[decl.id] = index.summary_target(decl, typed)
@@ -509,7 +509,7 @@ each_targets :: fn(index: CalleeIndex, callees: Callee[]) -> CallTarget[] =
 target_of_decl :: fn(index: CalleeIndex, decl: AST.FnDecl) -> CallTarget {
     node :: index.nodes[decl.id]
     if node != null {
-        return CalleeNode { .node = node }
+        return CalleeNode { .node }
     }
     return index.summarised[decl.id] else AnyCallee {}
 }
@@ -668,7 +668,7 @@ none :: fn() -> ParamEffects = ParamEffects {}
 // The single access `effect` at `path`.
 effects_of :: fn(effect: Effect, path: PartPath) -> ParamEffects {
     effects :: ParamEffects {}
-    effects.insert(Access { .path = path, .effect = effect })
+    effects.insert(Access { .path, .effect })
     return effects
 }
 

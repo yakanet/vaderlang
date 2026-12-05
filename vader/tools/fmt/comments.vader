@@ -82,7 +82,7 @@ comment_at :: fn(source: string, span: Span) -> Comment {
         .line       = span.start.line,
         .end_line   = span.end.line,
         .kind       = comment_kind(text),
-        .text       = text,
+        .text,
         .after_code = text.starts_with("//") && code_before_on_line(source, span.start.offset),
     }
 }

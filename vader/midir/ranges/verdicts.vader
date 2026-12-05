@@ -135,9 +135,9 @@ judge_sites :: fn(
                     RangeSite {
                         .span = site.span,
                         .block = block.id,
-                        .position = position,
+                        .position,
                         .what = site_label(ctx, site),
-                        .arithmetic = arithmetic,
+                        .arithmetic,
                         .verdict = verdict_at(ctx, s, states == null, site),
                     },
                 )

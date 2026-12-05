@@ -169,15 +169,15 @@ export build_index :: fn(uri: string, source: string, encoding: PositionEncoding
         }
     }
     return DocIndex {
-        .uri = uri,
+        .uri,
         .module = module_name_of(parsed.program),
-        .source = source,
+        .source,
         .tokens = parsed.tokens,
         .comments = parsed.comments,
         .program = parsed.program,
         .decls = entries,
-        .imports = imports,
-        .namespace_aliases = namespace_aliases,
+        .imports,
+        .namespace_aliases,
         .wildcards = collected.files[0],
         .loop_jumps = collect_loop_jumps(parsed.program.decls),
         .line_index = new_line_index(source, encoding),
@@ -299,7 +299,7 @@ lj_for_binding :: fn(f: ForStmt) -> string | null {
 lj_record :: fn(jump_span: Span, label: string | null, stack: LjFrame[], out: LoopJump[]) -> void {
     target :: lj_resolve(stack, label)
     if target != null {
-        out.push(LoopJump { .jump_span = jump_span, .target_span = target.span })
+        out.push(LoopJump { .jump_span, .target_span = target.span })
     }
 }
 
@@ -960,16 +960,16 @@ top_entry :: fn(
     // `DeclEntry.owner`.
 
     return DeclEntry {
-        .name = name,
-        .kind = kind,
-        .name_span = name_span,
-        .full_span = full_span,
+        .name,
+        .kind,
+        .name_span,
+        .full_span,
         .signature = node_head(source, node),
         .scope_span = null,
-        .owner = owner,
-        .exported = exported,
-        .node = node,
-        .generic = generic,
+        .owner,
+        .exported,
+        .node,
+        .generic,
     }
 }
 
@@ -1013,11 +1013,11 @@ binding_entry :: fn(
     signature: string,
 ) -> DeclEntry {
     return DeclEntry {
-        .name = name,
-        .kind = kind,
-        .name_span = name_span,
+        .name,
+        .kind,
+        .name_span,
         .full_span = name_span,
-        .signature = signature,
+        .signature,
         .scope_span = scope,
         .exported = false,
     }
@@ -1029,7 +1029,7 @@ index_fn_body :: fn(f: FnDecl, source: string, entries: DeclEntry[]) -> void {
     body :: f.body else return
     // Params live for the whole body.
     index_params(f.params, body.span, source, entries)
-    w :: LocalIndex { .source = source, .entries = entries }
+    w :: LocalIndex { .source, .entries }
     inspect(body, (n) -> enter_local(n, w), (n) -> leave_local(n, w))
 }
 
@@ -1233,14 +1233,14 @@ export param_tag_spans :: fn(source: string, path: string, d: DeclEntry, name: s
             ...line.span.start,
             .file = path,
             .offset = at,
-            .column = column,
+            .column,
         }
         end :: Position {
             ...start,
             .offset = at + name.byte_len(),
             .column = column + i32(name.len()),
         }
-        out.push(Span { .start = start, .end = end })
+        out.push(Span { .start, .end })
     }
     return out
 }

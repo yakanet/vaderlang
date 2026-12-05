@@ -183,13 +183,13 @@ await_request :: fn(source: BufferedReader, pace: Pace, first: bool) -> Connecti
 // there is one to answer with. No further request is read: where it would
 // start is not known.
 refuse :: fn(writer: Writer, error: HttpError) -> ConnectionEnd {
-    status :: status_of(error) else return ConnectionEnd { .reason = .Failed, .error = error }
+    status :: status_of(error) else return ConnectionEnd { .reason = .Failed, .error }
     // The client may be gone already: the connection ends the same.
-    _ :: write_response(writer, Response { .status = status }, null)
+    _ :: write_response(writer, Response { .status }, null)
     if error.kind == .TimedOut {
-        return ConnectionEnd { .reason = .TimedOut, .error = error }
+        return ConnectionEnd { .reason = .TimedOut, .error }
     }
-    return ConnectionEnd { .reason = .BadRequest, .error = error }
+    return ConnectionEnd { .reason = .BadRequest, .error }
 }
 
 // Write `response` to `request` and settle the exchange: null when the
@@ -253,9 +253,9 @@ apologise :: fn(writer: Writer, request: Request, error: HttpError) -> Connectio
     apology :: Response { .status = STATUS_INTERNAL_SERVER_ERROR }
     apology.headers.set(CONNECTION, CLOSE)
     if write_response(writer, apology, request) is HttpError {
-        return ConnectionEnd { .reason = .Failed, .error = error }
+        return ConnectionEnd { .reason = .Failed, .error }
     }
-    return ConnectionEnd { .reason = .BadResponse, .error = error }
+    return ConnectionEnd { .reason = .BadResponse, .error }
 }
 
 // What a response that failed part of the way ends its connection as.
@@ -335,9 +335,9 @@ served :: fn(
     limits: Limits = Limits {},
 ) -> Served {
     out :: BytesWriter {}
-    source :: FragmentedReader { .source = BytesReader { .content = wire }, .size = size }
+    source :: FragmentedReader { .source = BytesReader { .content = wire }, .size }
     end :: serve_connection(source, out, handler, limits)
-    return Served { .end = end, .written = out.written.bytes_to_string() }
+    return Served { .end, .written = out.written.bytes_to_string() }
 }
 
 // A body that reads as a request would, to whoever takes it for one.
@@ -683,7 +683,7 @@ test_a_reader_that_breaks_its_word_writes_no_message :: fn() -> void {
     for claimed in [0, -1, 9000] {
         chunked :: served(
             GET_NEXT + GET_NEXT,
-            (request) -> Response { .body = LyingReader { .claimed = claimed } },
+            (request) -> Response { .body = LyingReader { .claimed } },
         )
         assert_eq(chunked.written, apology)
         assert(chunked.end.reason == .BadResponse, "${claimed} bytes read, no length declared")
@@ -692,7 +692,7 @@ test_a_reader_that_breaks_its_word_writes_no_message :: fn() -> void {
         counted :: served(
             GET_NEXT + GET_NEXT,
             fn(request) {
-                response :: Response { .body = LyingReader { .claimed = claimed } }
+                response :: Response { .body = LyingReader { .claimed } }
                 response.headers.set("Content-Length", "5")
                 return response
             },
@@ -754,7 +754,7 @@ test_nothing_is_written_after_a_write_that_failed :: fn() -> void {
     for fails_at in 0..<3 {
         steady :: BytesWriter {}
         serve_connection(BytesReader { .content = wire }, steady, reading)
-        flaky :: FlakyWriter { .sink = BytesWriter {}, .fails_at = fails_at }
+        flaky :: FlakyWriter { .sink = BytesWriter {}, .fails_at }
         end :: serve_connection(BytesReader { .content = wire }, flaky, reading)
         got :: flaky.sink.written.bytes_to_string()
         assert(
@@ -793,7 +793,7 @@ test_a_response_is_written_as_it_was_returned :: fn() -> void {
         fn(request) {
             targets.push(request.target)
             body :: TurningBody { .content = BytesReader { .content = "done" } }
-            response :: Response { .body = body }
+            response :: Response { .body }
             response.headers.set("Content-Length", "4")
             body.response = response
             return response
@@ -995,7 +995,7 @@ test_whatever_a_handler_does_a_body_is_never_a_request :: fn() -> void {
         wire :: framed(shape, 0) + framed(shape, 1) + framed(shape, 2)
         for behaviour in BEHAVIOURS {
             for size in CUTS {
-                script :: Script { .behaviour = behaviour }
+                script :: Script { .behaviour }
                 result :: served(wire, (request) -> script.handle(request), size, limits)
                 case :: "${shape} served by ${behaviour}, cut by ${size}"
                 for index in 0..<script.targets.len() {

@@ -52,8 +52,8 @@ lower_expr :: fn(ctx: FnLowerCtx, expr: Expr) -> LoweredExpr {
     }
     type :: default_free_members(ctx.types.expr_type(expr))
     match expr {
-        is IntLitExpr    -> { return LoweredIntLit { .span = expr.span, .type = type, .value = int_literal_value(expr) } }
-        is FloatLitExpr  -> { return LoweredFloatLit { .span = expr.span, .type = type, .value = expr.value } }
+        is IntLitExpr    -> { return LoweredIntLit { .span = expr.span, .type, .value = int_literal_value(expr) } }
+        is FloatLitExpr  -> { return LoweredFloatLit { .span = expr.span, .type, .value = expr.value } }
         is BoolLitExpr   -> { return LoweredBoolLit { .span = expr.span, .type = TY_BOOL, .value = expr.value } }
         is NullLitExpr   -> { return LoweredNullLit { .span = expr.span, .type = TY_NULL } }
         is CharLitExpr   -> { return lower_char_lit(expr, type) }
@@ -110,7 +110,7 @@ lower_expr :: fn(ctx: FnLowerCtx, expr: Expr) -> LoweredExpr {
                 .span = expr.span,
                 .type = produced_type(borrowed, type),
                 .op = lower_unary_op(expr.op),
-                .operand = operand,
+                .operand,
             }
             return kept_in_range(ctx, lowered, borrowed, expr.span)
         }
@@ -126,7 +126,7 @@ lower_expr :: fn(ctx: FnLowerCtx, expr: Expr) -> LoweredExpr {
         is SeqLitExpr    -> { return lower_seq_lit(ctx, expr, type) }
         is CastExpr      -> {
             return LoweredCast {
-                .span = expr.span, .type = type, .value = lower_expr(ctx, expr.value),
+                .span = expr.span, .type, .value = lower_expr(ctx, expr.value),
             }
         }
         is IntrinsicCallExpr -> { return lower_intrinsic(ctx, expr, type) }
@@ -149,7 +149,7 @@ lower_expr :: fn(ctx: FnLowerCtx, expr: Expr) -> LoweredExpr {
 }
 
 stub :: fn(span: Span, type: Type, reason: string) -> LoweredExpr {
-    return LoweredUnreachable { .span = span, .type = type, .reason = reason }
+    return LoweredUnreachable { .span, .type, .reason }
 }
 
 // ---- Per-kind expression lowerers -----------------------------------------
@@ -211,7 +211,7 @@ lower_ident :: fn(ctx: FnLowerCtx, ident: IdentExpr, type: Type) -> LoweredExpr 
                 meta :: resolve_type_meta_symbol(ctx, symbol)
                 if !(meta is null) {
                     return LoweredTypeConst {
-                        .span = ident.span, .type = type, .value = arg_ty_or_unresolved(meta),
+                        .span = ident.span, .type, .value = arg_ty_or_unresolved(meta),
                     }
                 }
             }
@@ -224,7 +224,7 @@ lower_ident :: fn(ctx: FnLowerCtx, ident: IdentExpr, type: Type) -> LoweredExpr 
             // cell ref, the value lives behind a `LoweredCellGet`.
             if lives_in_cell(ctx, symbol.id) {
                 cell_ref :: LoweredIdent {
-                    .span = ident.span, .type = type, .symbol = symbol,
+                    .span = ident.span, .type, .symbol,
                 }
                 return cell_value(ctx, symbol, cell_ref, ident.span, type)
             }
@@ -245,9 +245,9 @@ lower_ident :: fn(ctx: FnLowerCtx, ident: IdentExpr, type: Type) -> LoweredExpr 
             stored :: stored_read_type(declared_type_of_symbol(ctx, symbol), type)
             if stored != null {
                 return LoweredCast {
-                    .span = ident.span, .type = type,
+                    .span = ident.span, .type,
                     .value = LoweredIdent {
-                        .span = ident.span, .type = stored, .symbol = symbol,
+                        .span = ident.span, .type = stored, .symbol,
                     },
                 }
             }
@@ -272,7 +272,7 @@ lower_ident :: fn(ctx: FnLowerCtx, ident: IdentExpr, type: Type) -> LoweredExpr 
             register_nongeneric_imported_const(ctx, final_sym)
             return LoweredIdent {
                 .span = ident.span,
-                .type = type,
+                .type,
                 .symbol = final_sym,
                 .fresh = ctx.reads_fresh_constant(ident.id, final_sym),
             }
@@ -320,13 +320,13 @@ comptime_value_to_lowered :: fn(
     span: Span,
 ) -> LoweredExpr {
     match v {
-        is IntValue    -> { return LoweredIntLit { .span = span, .type = scalar_type(v.type_name, TY_FREE_INT, type_hint), .value = v.value } }
-        is FloatValue  -> { return LoweredFloatLit { .span = span, .type = scalar_type(v.type_name, TY_FREE_FLOAT, type_hint), .value = v.value } }
-        is BoolValue   -> { return LoweredBoolLit { .span = span, .type = TY_BOOL, .value = v.value } }
-        is CharValue   -> { return LoweredCharLit { .span = span, .type = TY_CHAR, .value = v.value } }
-        is StringValue -> { return LoweredStringLit { .span = span, .type = TY_STRING, .value = v.value } }
-        is NullValue   -> { return LoweredNullLit { .span = span, .type = TY_NULL } }
-        is VoidValue   -> { return LoweredUnreachable { .span = span, .type = type_hint, .reason = "comptime void value" } }
+        is IntValue    -> { return LoweredIntLit { .span, .type = scalar_type(v.type_name, TY_FREE_INT, type_hint), .value = v.value } }
+        is FloatValue  -> { return LoweredFloatLit { .span, .type = scalar_type(v.type_name, TY_FREE_FLOAT, type_hint), .value = v.value } }
+        is BoolValue   -> { return LoweredBoolLit { .span, .type = TY_BOOL, .value = v.value } }
+        is CharValue   -> { return LoweredCharLit { .span, .type = TY_CHAR, .value = v.value } }
+        is StringValue -> { return LoweredStringLit { .span, .type = TY_STRING, .value = v.value } }
+        is NullValue   -> { return LoweredNullLit { .span, .type = TY_NULL } }
+        is VoidValue   -> { return LoweredUnreachable { .span, .type = type_hint, .reason = "comptime void value" } }
         is ArrayValue  -> {
             array_type :: baked_array_type(v, type_hint)
             element_type :: array_element_type(array_type)
@@ -334,11 +334,11 @@ comptime_value_to_lowered :: fn(
             for e in v.elements {
                 elements.push(comptime_value_to_lowered(ctx, e, element_type, span))
             }
-            return LoweredArrayLit { .span = span, .type = array_type, .elements = elements }
+            return LoweredArrayLit { .span, .type = array_type, .elements }
         }
         is StructValue -> { return baked_struct(ctx, v, span) }
-        is TypeValue -> { return LoweredUnreachable { .span = span, .type = type_hint, .reason = "comptime type-value lowering deferred" } }
-        is EnumValue -> { return LoweredIntLit { .span = span, .type = v.enum_type, .value = v.value } }
+        is TypeValue -> { return LoweredUnreachable { .span, .type = type_hint, .reason = "comptime type-value lowering deferred" } }
+        is EnumValue -> { return LoweredIntLit { .span, .type = v.enum_type, .value = v.value } }
     }
 }
 
@@ -355,7 +355,7 @@ baked_struct :: fn(ctx: FnLowerCtx, v: StructValue, span: Span) -> LoweredExpr {
     for [name, value] in v.fields {
         field_type :: declared_struct_field_type(v.type, name, ctx.typed) else TY_UNRESOLVED
         fields.push(LoweredStructLitField {
-            .name = name,
+            .name,
             .value = comptime_value_to_lowered(ctx, value, laid_out_unions(field_type), span),
         })
     }
@@ -370,11 +370,11 @@ baked_tuple :: fn(ctx: FnLowerCtx, v: StructValue, tuple: TupleType, span: Span)
         name :: "_${i}"
         value :: v.fields[name] else continue
         fields.push(LoweredStructLitField {
-            .name = name,
+            .name,
             .value = comptime_value_to_lowered(ctx, value, tuple.elements[i], span),
         })
     }
-    return LoweredStructLit { .span = span, .type = v.type, .fields = fields }
+    return LoweredStructLit { .span, .type = v.type, .fields }
 }
 
 // The type a baked number takes: its own width where no slot names one, the
@@ -555,10 +555,10 @@ lower_union_field :: fn(
     }
     read :: union_field_read_type(ctx, type, receiver, field) else return null
     return LoweredUnionField {
-        .span = span,
+        .span,
         .type = read,
-        .target = target,
-        .field = field,
+        .target,
+        .field,
     }
 }
 
@@ -619,7 +619,7 @@ lower_field_access :: fn(ctx: FnLowerCtx, expr: FieldExpr, type: Type) -> Lowere
         return folded_field
     }
     return LoweredFieldAccess {
-        .span = expr.span, .type = type,
+        .span = expr.span, .type,
         .target = lowered_target, .field = field_name,
     }
 }
@@ -652,7 +652,7 @@ narrowed_read_of :: fn(
 ) -> LoweredExpr {
     stored :: stored_read_type(declared, use_type) else return access
     return LoweredCast {
-        .span = span,
+        .span,
         .type = use_type,
         .value = LoweredFieldAccess { ...access, .type = stored },
     }
@@ -685,7 +685,7 @@ cell_value :: fn(
     // value to the use's (`midir/storage.vader`).
     held :: declared_integer(declared) else read
     got :: LoweredCellGet {
-        .span = span,
+        .span,
         .type = read,
         .target = cell_ref,
         .value_type = stored else held,
@@ -720,7 +720,7 @@ as_use :: fn(span: Span, value: LoweredExpr, stored: Type | null, use_type: Type
     if stored == null {
         return value
     }
-    return LoweredCast { .span = span, .type = use_type, .value = value }
+    return LoweredCast { .span, .type = use_type, .value }
 }
 
 try_route_through_env :: fn(
@@ -798,7 +798,7 @@ lower_fallback :: fn(ctx: FnLowerCtx, e: FallbackExpr) -> LoweredExpr {
             }
         }
     }
-    return LoweredBlock { .span = e.span, .type = result, .stmts = stmts, .trailing = chain }
+    return LoweredBlock { .span = e.span, .type = result, .stmts, .trailing = chain }
 }
 
 // The symbol `x :: e else ...` binds in the clauses, when one of them reads it.
@@ -825,13 +825,13 @@ names_symbol :: fn(ctx: FnLowerCtx, ident: IdentExpr, symbol: Symbol) -> bool {
 // range).
 no_clause_taken :: fn(tmp_ref: LoweredIdent, rest: Type, result: Type, span: Span) -> LoweredExpr {
     if rest is NeverType {
-        return LoweredUnreachable { .span = span, .type = result, .reason = "every value goes to a clause" }
+        return LoweredUnreachable { .span, .type = result, .reason = "every value goes to a clause" }
     }
     without_null :: subtract_type(rest, TY_NULL)
     if !equals_type(without_null, rest) {
-        return LoweredCast { .span = span, .type = result, .value = tmp_ref }
+        return LoweredCast { .span, .type = result, .value = tmp_ref }
     }
-    return LoweredCast { .span = span, .type = subtract_type(result, TY_NULL), .value = tmp_ref }
+    return LoweredCast { .span, .type = subtract_type(result, TY_NULL), .value = tmp_ref }
 }
 
 // Then-branch block for a fallback clause : its value wrapped in a block, or the
@@ -845,7 +845,7 @@ fallback_diverge_block :: fn(ctx: FnLowerCtx, s: Stmt, result: Type) -> LoweredB
     stmts: LoweredStmt[]: []
     lower_stmt_into(ctx, s, stmts)
     return LoweredBlock {
-        .span = s.span, .type = result, .stmts = stmts,
+        .span = s.span, .type = result, .stmts,
         .trailing = LoweredUnreachable {
             .span = s.span, .type = result,
             .reason = "an `else` clause leaves",
@@ -868,15 +868,15 @@ lower_if :: fn(ctx: FnLowerCtx, if_expr: IfExpr, type: Type) -> LoweredExpr {
         then_void :: voidify_block(then_block)
         return LoweredIf {
             .span = if_expr.span, .type = TY_VOID,
-            .cond = cond, .then_block = then_void, .else_block = null,
+            .cond, .then_block = then_void, .else_block = null,
         }
     }
     return LoweredIf {
         .span = if_expr.span,
-        .type = type,
-        .cond = cond,
-        .then_block = then_block,
-        .else_block = else_block,
+        .type,
+        .cond,
+        .then_block,
+        .else_block,
     }
 }
 
@@ -889,11 +889,11 @@ taken_branch :: fn(ctx: FnLowerCtx, if_expr: IfExpr, holds: bool, type: Type) ->
         if if_expr.else_branch == null {
             return voidify_block(then_block)
         }
-        return LoweredBlock { ...then_block, .type = type }
+        return LoweredBlock { ...then_block, .type }
     }
     else_block :: lower_if_else(ctx, if_expr.else_branch)
         else return mk_void_block([], if_expr.span)
-    return LoweredBlock { ...else_block, .type = type }
+    return LoweredBlock { ...else_block, .type }
 }
 
 voidify_block :: fn(block: LoweredBlock) -> LoweredBlock =

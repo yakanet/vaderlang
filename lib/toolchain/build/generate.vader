@@ -30,7 +30,7 @@ import "toolchain/protocol"
 /// @error         H6007 when `name` is not a usable module path, which the
 ///                build reports when it takes the emission and drops it.
 export emit_module :: fn(ctx: BuildContext, name: string, source: string) -> void {
-    ctx.pending.push(EmitModuleFrame { .name = name, .source = source })
+    ctx.pending.push(EmitModuleFrame { .name, .source })
 }
 
 /// Files written for the generated modules, in the order they landed, once the

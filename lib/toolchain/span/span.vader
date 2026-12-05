@@ -164,12 +164,12 @@ import "std/testing"
     start :: Position { .file = "a.vader", .offset = 0, .line = 1, .column = 1 }
     short :: Position { .file = "a.vader", .offset = 3, .line = 1, .column = 4 }
     long  :: Position { .file = "a.vader", .offset = 9, .line = 1, .column = 10 }
-    assert(Span { .start = start, .end = short } != Span { .start = start, .end = long },
+    assert(Span { .start, .end = short } != Span { .start, .end = long },
         "same start, different end: distinct spans")
 }
 
 @test test_text_in_reads_the_covered_bytes :: fn() -> void {
     start :: Position { .file = "a.vader", .offset = 5, .line = 1, .column = 6 }
     end   :: Position { .file = "a.vader", .offset = 6, .line = 1, .column = 7 }
-    assert_eq(Span { .start = start, .end = end }.text_in("x :: 1"), "1")
+    assert_eq(Span { .start, .end }.text_in("x :: 1"), "1")
 }

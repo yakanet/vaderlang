@@ -115,11 +115,11 @@ add_instantiation :: fn(
             graph.successors[origin].push(to)
             if bound !is TypeParamType {
                 growing.push(GrowingCall {
-                    .from = from,
+                    .from,
                     .edge = [origin, to],
                     .callee = callee.name,
-                    .bound = bound,
-                    .span = span,
+                    .bound,
+                    .span,
                 })
             }
         }

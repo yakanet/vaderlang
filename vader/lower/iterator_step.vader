@@ -34,8 +34,8 @@ resolve_step_shape :: fn(ctx: FnLowerCtx, element: Type) -> StepShape | null {
     stop :: find_core_type(ctx, STRUCT_STOP, []) else return null
     return StepShape {
         .type = union_of([element, stop]),
-        .element = element,
-        .stop = stop,
+        .element,
+        .stop,
     }
 }
 
@@ -58,7 +58,7 @@ step_is_done :: fn(shape: StepShape, step: LoweredExpr, span: Span) -> LoweredEx
 /// @param span   the source span to attribute the read to.
 /// @return       an `element`-typed expression.
 step_value :: fn(shape: StepShape, step: LoweredExpr, span: Span) -> LoweredExpr = LoweredCast {
-    .span = span,
+    .span,
     .type = shape.element,
     .value = step,
 }
@@ -69,7 +69,7 @@ step_value :: fn(shape: StepShape, step: LoweredExpr, span: Span) -> LoweredExpr
 /// @param span   the source span.
 step_of_done :: fn(shape: StepShape, span: Span) -> LoweredExpr =
     LoweredStructLit {
-        .span = span,
+        .span,
         .type = shape.stop,
         .fields = [],
     }

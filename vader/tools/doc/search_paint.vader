@@ -132,7 +132,7 @@ CodePiece :: struct {
 // errors, which leave their text plain.
 code_pieces :: fn(line: string, name: string) -> CodePiece[] {
     lexed :: Lex.tokenize_with_docs(line, "")
-    line_cut :: LineCut { .line = line, .comments = lexed.comments }
+    line_cut :: LineCut { .line, .comments = lexed.comments }
     for t in lexed.tokens {
         line_cut.cut_comments_before(t.span.start.offset)
         line_cut.cut(t.span, token_paint(t, name))
@@ -170,7 +170,7 @@ cut :: fn(self: LineCut, span: Span, paint: Paint) -> void {
         return
     }
     self.plain_until(span.start.offset)
-    self.pieces.push(CodePiece { .text = span.text_in(self.line), .paint = paint })
+    self.pieces.push(CodePiece { .text = span.text_in(self.line), .paint })
     self.at = span.end.offset
 }
 

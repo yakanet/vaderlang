@@ -66,7 +66,7 @@ ManifestPeer implements DriverPeer {
 /// @param manifest  the project's file, read and found without problems.
 export manifest_peer :: fn(request: DriverRequest, manifest: Manifest) -> ManifestPeer =
     ManifestPeer {
-        .manifest = manifest,
+        .manifest,
         .cc = cc_or_default(request.build.cc),
         .ldflags = request.build.ldflags,
     }
@@ -104,7 +104,7 @@ export serve :: fn(
         return protocol_failure("the driver opened with another frame than its configuration")
     }
     session :: new_session(request, description_file, opening)
-    link :: StageLink { .peer = peer, .project_root = project_of(session) }
+    link :: StageLink { .peer, .project_root = project_of(session) }
     session.plug_stages(
         driver_stages(link, opening.stages),
         driver_body_stages(link, opening.bodies),

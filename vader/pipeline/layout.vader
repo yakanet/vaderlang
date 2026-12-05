@@ -234,7 +234,7 @@ repoint :: fn(diags: Diagnostic[], written: Map<string, string>) -> void {
         path :: written[d.primary.start.file] else continue
         start :: Position { ...d.primary.start, .file = path }
         end :: Position { ...d.primary.end, .file = path }
-        diags[i] = Diagnostic { ...d, .primary = Span { .start = start, .end = end } }
+        diags[i] = Diagnostic { ...d, .primary = Span { .start, .end } }
     }
 }
 

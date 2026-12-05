@@ -55,7 +55,7 @@ emit_struct_new :: fn(s: FnState, op: Bc.StructNew) -> void {
             // ALWAYS hoisted and rooted, even in a fn that reaches no safepoint
             // (ADR 0003) : the frame decision raises a frame for any fn that has
             // stack storage, so this list is never orphaned.
-            s.stack_storages.push(StackStorage { .cname = cname, .storage = storage })
+            s.stack_storages.push(StackStorage { .cname, .storage })
             declare(s, "${cname}*", o, address_of(verbatim(storage)))
             o
         } else {
@@ -380,7 +380,7 @@ union_field_place :: fn(
         verbatim(field_c_name(f.name)),
         pointer,
     ])
-    return UnionFieldPlace { .place = place, .type_index = f.type_index }
+    return UnionFieldPlace { .place, .type_index = f.type_index }
 }
 
 /// `ref.cast`: re-tag the top value to `type_id`'s storage class :

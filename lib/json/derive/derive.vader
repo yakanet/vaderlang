@@ -64,7 +64,7 @@ JsonDerive implements SourceStage {
             marker :: json_decorator(s.decorators, "json") else continue
             anchors.push(marker.span)
         }
-        return Generated { .text = out.to_string(), .anchors = anchors }
+        return Generated { .text = out.to_string(), .anchors }
     }
 }
 
@@ -274,15 +274,15 @@ import "std/testing"
 
 named_type :: fn(name: string) -> AST.TypeExpr = AST.IdentExpr {
     .span = empty_span(),
-    .name = name,
+    .name,
     .implicit_dot = false,
 }
 
 field_of :: fn(name: string, ty: AST.TypeExpr) -> AST.StructField = AST.StructField {
     .span = empty_span(),
-    .name = name,
+    .name,
     .name_span = empty_span(),
-    .ty = ty,
+    .ty,
     .visibility = .Public,
     .default = null,
 }
@@ -299,9 +299,9 @@ test_value_expression_reaches_a_struct_of_the_module_only :: fn() -> void {
 // A decorator of `json`, as the build hands it to a stage.
 json_mark :: fn(name: string, args: AST.CallArg[]) -> AST.Decorator = AST.Decorator {
     .span = empty_span(),
-    .name = name,
+    .name,
     .name_span = empty_span(),
-    .args = args,
+    .args,
     .module_name = JSON_MODULE,
 }
 
@@ -360,18 +360,18 @@ test_write_field_reports_an_unmapped_field :: fn() -> void {
 
 struct_of :: fn(name: string, fields: AST.StructField[]) -> AST.StructDecl = AST.StructDecl {
     .span = empty_span(),
-    .name = name,
+    .name,
     .name_span = empty_span(),
     .visibility = .Public,
     .type_params = [],
-    .fields = fields,
+    .fields,
     .decorators = [],
 }
 
 spread_of :: fn(base: string, at: i64) -> AST.StructSpread = AST.StructSpread {
     .span = empty_span(),
     .base = named_type(base),
-    .at = at,
+    .at,
 }
 
 @test

@@ -51,7 +51,7 @@ export zero_value :: fn() -> Value { return I32Val(0) }
 export string_array_to_value :: fn(items: string[], type_id: i32) -> ArrayVal {
     elements: Value[]: []
     for s in items { elements.push(StringVal(s)) }
-    return ArrayVal { .type_id = type_id, .elements = elements }
+    return ArrayVal { .type_id, .elements }
 }
 
 /// A string's UTF-8 bytes as a `u8[]` `ArrayVal`: `bytes` on the VM. Like the native view, it reads the interned bytes in place (`raw`)
@@ -64,7 +64,7 @@ export string_array_to_value :: fn(items: string[], type_id: i32) -> ArrayVal {
 /// @param type_id  the module's `u8[]` ArrayType index, or 0 when absent.
 /// @return         an `ArrayVal` reading the UTF-8 bytes of `s`.
 export bytes_to_value :: fn(s: string, type_id: i32) -> ArrayVal = ArrayVal {
-    .type_id = type_id,
+    .type_id,
     .elements = [],
     .raw = StringWindow { .text = s, .length = s.byte_len() },
 }

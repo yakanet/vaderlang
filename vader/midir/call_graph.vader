@@ -68,9 +68,9 @@ build_call_graph :: fn(p: CFGProject) -> CallGraph {
     nodes.push(ForeignCallbacks {})
     nodes.push(UnknownCallee {})
     index :: CalleeIndex {
-        .resolution = resolution,
+        .resolution,
         .virtual_targets = Map<string, i32[]> {},
-        .indirect = indirect,
+        .indirect,
         .foreign_callbacks = indirect + 1,
         .unknown = indirect + 2,
     }
@@ -89,9 +89,9 @@ build_call_graph :: fn(p: CFGProject) -> CallGraph {
     successors[index.indirect] = nodes_of(taken.as_values)
     successors[index.foreign_callbacks] = nodes_of(taken.as_addresses)
     return CallGraph {
-        .graph = Graph { .successors = successors },
-        .nodes = nodes,
-        .index = index,
+        .graph = Graph { .successors },
+        .nodes,
+        .index,
     }
 }
 

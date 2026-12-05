@@ -123,7 +123,7 @@ declare_decl :: fn(
                 for spread in decl.spreads {
                     bases.push(type_from_expr(spread.base, resolved, diags))
                 }
-                typed.struct_spreads[sym.id] = StructSpreads { .symbol = sym, .bases = bases }
+                typed.struct_spreads[sym.id] = StructSpreads { .symbol = sym, .bases }
             }
         }
         is AST.EnumDecl  -> { declare_enum(decl, resolved, typed, diags) }
@@ -1452,7 +1452,7 @@ build_enum_type :: fn(
     return EnumType {
         .symbol        = sym,
         .repr          = header.width else indices.values().collect().narrowest_width(),
-        .indices       = indices,
+        .indices,
         .written_width = header.width,
     }
 }
@@ -1477,7 +1477,7 @@ build_data_enum_type :: fn(
         .repr          = narrowest_machine_integer(interval(0, last_rank)),
         .indices       = ranks,
         .data          = header.data,
-        .values        = values,
+        .values,
         .written_width = header.width,
     }
 }
@@ -1506,7 +1506,7 @@ classify_enum_header :: fn(decl: AST.EnumDecl, resolved: ResolvedModule, diags: 
         diags.push(typecheck_error(.EnumDataNotStruct, decl.header[0].span, "got ${display_type(first)}"))
     }
     width :: type_from_expr(decl.header[1], resolved, diags)
-    return EnumHeader { .width = enum_width(width, decl.header[1], diags), .data = data }
+    return EnumHeader { .width = enum_width(width, decl.header[1], diags), .data }
 }
 
 // The integer a width names: directly, or through a distinct over one.

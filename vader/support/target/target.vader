@@ -128,7 +128,7 @@ export parse_target :: fn(s: string) -> Target | TargetParseError {
         else return TargetParseError { .reason = "unknown operating system", .fragment = os_part }
     arch :: parse_arch(arch_part)
         else return TargetParseError { .reason = "unknown architecture", .fragment = arch_part }
-    return Target { .os = os, .arch = arch }
+    return Target { .os, .arch }
 }
 
 /// The OS named by `s`, or null when it names none. The inverse of `Os`'s

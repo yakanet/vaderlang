@@ -58,12 +58,12 @@ try_inline_consumer :: fn(ctx: FnLowerCtx, call: AST.CallExpr, type: Type) -> Lo
         ctx.project, target.callee.id, target.decl, target.owner,
     ) else return null
     consumer :: ConsumerCall {
-        .target = target,
-        .signature = signature,
-        .shape = shape,
-        .subst = subst,
-        .chain = chain,
-        .instance = instance,
+        .target,
+        .signature,
+        .shape,
+        .subst,
+        .chain,
+        .instance,
     }
     observe_inlined(ctx, call, target.decl, target.callee.name)
     return emit_inlined_consumer(ctx, consumer, type, call.span)
@@ -144,9 +144,9 @@ shape_of :: fn(target: CallTarget, body: AST.BlockExpr, param: i64, symbol: Symb
     }
     type_params :: declared_type_params(target.decl, target.owner) else return null
     return ConsumerShape {
-        .param = param,
-        .symbol = symbol,
-        .type_params = type_params,
+        .param,
+        .symbol,
+        .type_params,
     }
 }
 
@@ -282,8 +282,8 @@ emit_inlined_consumer :: fn(ctx: FnLowerCtx, call: ConsumerCall, type: Type, spa
     consumer_ctx :: instance_ctx(ctx, decl, call.target.owner, call.subst, call.instance)
     consumer_ctx.inline_consumer = InlineConsumer {
         .param = clone_of(call.instance, call.shape.symbol),
-        .chain = chain,
-        .result = result,
+        .chain,
+        .result,
         .result_type = type,
     }
     value_block :: value_tail(body)
@@ -302,10 +302,10 @@ emit_inlined_consumer :: fn(ctx: FnLowerCtx, call: ConsumerCall, type: Type, spa
     returns_value :: !is_void(type)
     if returns_value {
         stmts.push(LoweredLet {
-            .span = span,
+            .span,
             .name = result.name,
             .symbol = result,
-            .type = type,
+            .type,
             .value = zero_value_lit(span, type),
         })
     }
@@ -316,10 +316,10 @@ emit_inlined_consumer :: fn(ctx: FnLowerCtx, call: ConsumerCall, type: Type, spa
 
 result_block :: fn(stmts: LoweredStmt[], trailing: LoweredExpr | null, type: Type, span: Span) -> LoweredExpr =
     LoweredBlock {
-        .span = span,
-        .type = type,
-        .stmts = stmts,
-        .trailing = trailing,
+        .span,
+        .type,
+        .stmts,
+        .trailing,
     }
 
 // Each argument evaluated once, in parameter order, as the call would: the
@@ -384,12 +384,12 @@ consumed_value :: fn(
 
 assign_consumed :: fn(result: Symbol, type: Type, value: LoweredExpr, span: Span) -> LoweredStmt {
     if is_void(type) {
-        return LoweredExprStmt { .span = span, .expr = value }
+        return LoweredExprStmt { .span, .expr = value }
     }
     return LoweredAssign {
-        .span = span,
+        .span,
         .target = synth_ident(result, type, span),
-        .value = value,
+        .value,
     }
 }
 

@@ -71,8 +71,8 @@ member_source :: fn(
 ) -> MemberSource {
     own :: MemberSource {
         .decl = member,
-        .typed = typed,
-        .subst = subst,
+        .typed,
+        .subst,
     }
     inherited :: member.inherits else return own
     trait_sym :: impl_entry.trait_symbol

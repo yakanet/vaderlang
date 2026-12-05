@@ -158,8 +158,8 @@ fail_here :: fn(p: WitParser, message: string) -> WitError {
 }
 
 wit_error :: fn(span: WitSpan, message: string) -> WitError = WitError {
-    .message = message,
-    .span = span,
+    .message,
+    .span,
 }
 
 // The characters of a version, `0.3.0-rc-1+build`. A `.` ends it unless a

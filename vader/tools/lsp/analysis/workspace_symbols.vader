@@ -66,7 +66,7 @@ export find_workspace_symbols :: fn(
             for s in file_symbols(state, kept, path, module) {
                 score :: match_score(s.name, s.folded, query, wanted)
                 if score >= 0 {
-                    scored.push(ScoredSymbol { .symbol = s, .score = score })
+                    scored.push(ScoredSymbol { .symbol = s, .score })
                 }
             }
         }
@@ -224,7 +224,7 @@ file_symbols :: fn(
     }
     source :: read_file_string(path) else return []
     symbols :: disk_symbols(state, path, source, module)
-    kept[path] = FileSymbols { .mtime = mtime, .symbols = symbols }
+    kept[path] = FileSymbols { .mtime, .symbols }
     return symbols
 }
 
@@ -258,8 +258,8 @@ symbols_of :: fn(idx: DocIndex, path: string, module: string) -> WorkspaceSymbol
             .folded = d.name.to_lower(),
             .kind   = d.kind,
             .owner  = d.owner,
-            .module = module,
-            .path   = path,
+            .module,
+            .path,
             .range  = d.name_span.span_to_range_json(idx.line_index),
         })
     }

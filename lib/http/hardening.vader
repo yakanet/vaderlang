@@ -335,7 +335,7 @@ test_trailer_fields_are_bounded_and_checked_as_fields_are :: fn() -> void {
 
 // A response with one field `name: value`.
 response_with :: fn(name: string, value: string, status: Status = STATUS_OK) -> Response {
-    response :: Response { .status = status }
+    response :: Response { .status }
     response.headers.add(name, value)
     return response
 }

@@ -219,5 +219,5 @@ c_struct_layout_at :: fn(fields: BcField[], types: BcType[], depth: i32) -> CLay
     }
     tail :: at % strictest
     total :: if tail == 0 { at } else { at + strictest - tail }
-    return CLayout { .offsets = offsets, .size = total, .unknown_field = unknown }
+    return CLayout { .offsets, .size = total, .unknown_field = unknown }
 }

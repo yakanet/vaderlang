@@ -114,9 +114,9 @@ export DebugController :: struct {
 ///
 /// @param stack  how to read its call stack.
 export main_thread :: fn(stack: fn() -> PauseFrame[]) -> PauseThread = PauseThread {
-    .id    = MAIN_THREAD_ID,
-    .name  = "main",
-    .stack = stack,
+    .id   = MAIN_THREAD_ID,
+    .name = "main",
+    .stack,
 }
 
 /// The stop a trap makes, which has no stack to show: the interpreter's frames have
@@ -130,11 +130,11 @@ export exception_stop :: fn(
     thread_id: i32,
     threads: PauseThread[],
 ) -> PauseCtx = PauseCtx {
-    .reason    = "exception",
-    .text      = message,
-    .thread_id = thread_id,
-    .frames    = [],
-    .threads   = threads,
+    .reason = "exception",
+    .text   = message,
+    .thread_id,
+    .frames = [],
+    .threads,
 }
 
 /// True when `line` in `file` carries a breakpoint. Pure: the "fire once per

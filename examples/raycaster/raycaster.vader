@@ -106,10 +106,10 @@ Progress :: enum {
 game_at :: fn(index: i64) -> Game {
     level :: LEVELS[index]
     return Game {
-        .level = level,
+        .level,
         .lights = light_map(level),
         .player = new_player(level),
-        .index = index,
+        .index,
     }
 }
 

@@ -32,7 +32,7 @@ export deep_copy_diagnostics :: fn(summary: EffectSummary, checked: CheckResult)
                 bindings :: callee.bindings else continue
                 span :: typed.call_sites.instantiation_spans[id] else continue
                 for [_, copied] in bindings {
-                    walk :: FunctionSearch { .typed = typed }
+                    walk :: FunctionSearch { .typed }
                     path :: walk.function_path(copied) else continue
                     detail :: function_detail(copied, path)
                     out.push(typecheck_error(.FunctionValueDeepCopied, span, detail))

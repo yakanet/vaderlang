@@ -48,11 +48,11 @@ serve_wit_import :: fn(info: bc.BcImport, stack: Value[], arg_base: i64, at_pc: 
         return wit_trap(info, at_pc, "its import records no type for each part of its values")
     }
     call :: WitCall {
-        .info = info,
-        .wit = wit,
-        .stack = stack,
-        .arg_base = arg_base,
-        .at_pc = at_pc,
+        .info,
+        .wit,
+        .stack,
+        .arg_base,
+        .at_pc,
     }
     name :: bc.qualified_interface_name(interface)
     if name == FILESYSTEM_PREOPENS && info.extern_name == "get-directories" {
@@ -106,13 +106,13 @@ serve_wit_handle :: fn(
         return wit_trap(info, at_pc, "a handle no function of an interface returns")
     }
     if is_byte_stream(node.type) {
-        stream :: WasmReadable<u8> { .handle = handle }
+        stream :: WasmReadable<u8> { .handle }
         served :: serve_byte_stream(state, id, stream, args, at_pc) else return served
         held.fields[0] = I32Val(stream.handle)
         return served
     }
     if is_filesystem_future(node.type) {
-        future :: WasmFuture<void | WasiFs.ErrorCode> { .handle = handle }
+        future :: WasmFuture<void | WasiFs.ErrorCode> { .handle }
         served :: serve_filesystem_future(id, future, node) else return served
         held.fields[0] = I32Val(future.handle)
         return served
@@ -174,7 +174,7 @@ handle_of :: fn(v: Value, at_pc: i32, label: string) -> i32 | Trap {
 
 descriptor_arg :: fn(call: WitCall, i: i64) -> WasiFs.Descriptor | Trap {
     handle :: handle_of(call.arg(i), call.at_pc, call.arg_label(i)) else return handle
-    return WasiFs.Descriptor { .handle = handle }
+    return WasiFs.Descriptor { .handle }
 }
 
 // The flags the argument `i` is, in the order WIT declares them.
@@ -206,9 +206,9 @@ get_directories :: fn(call: WitCall) -> HostCallResult {
     elements: Value[]: []
     for entry in WasiPreopens.get_directories() {
         fields: Value[]: [handle_value(entry.0.handle, pair.child(0)), StringVal(entry.1)]
-        elements.push(StructVal { .type_id = pair.held_type(), .fields = fields })
+        elements.push(StructVal { .type_id = pair.held_type(), .fields })
     }
-    return HostOk { .value = ArrayVal { .type_id = list.held_type(), .elements = elements } }
+    return HostOk { .value = ArrayVal { .type_id = list.held_type(), .elements } }
 }
 
 drop_descriptor :: fn(call: WitCall) -> HostCallResult {
@@ -269,7 +269,7 @@ read_via_stream :: fn(call: WitCall) -> HostCallResult {
         handle_value(bytes.handle, pair.child(0)),
         handle_value(done.handle, pair.child(1)),
     ]
-    return HostOk { .value = StructVal { .type_id = pair.held_type(), .fields = fields } }
+    return HostOk { .value = StructVal { .type_id = pair.held_type(), .fields } }
 }
 
 // ---- the values returned --------------------------------------------------
@@ -292,7 +292,7 @@ stat_result :: fn(stat: WasiFs.DescriptorStat | WasiFs.ErrorCode, n: HeldNode) -
         instant_value(stat.data_modification_timestamp, record.child(4)),
         instant_value(stat.status_change_timestamp, record.child(5)),
     ]
-    return StructVal { .type_id = record.held_type(), .fields = fields }
+    return StructVal { .type_id = record.held_type(), .fields }
 }
 
 // A `descriptor-type` and an `error-code` are variants held as `n`: their one
@@ -328,7 +328,7 @@ instant_value :: fn(instant: WasiFs.Instant | null, n: HeldNode) -> Value {
         return NullVal {}
     }
     fields: Value[]: [I64Val(instant.seconds), I32Val(i32(instant.nanoseconds))]
-    return StructVal { .type_id = n.child(0).held_type(), .fields = fields }
+    return StructVal { .type_id = n.child(0).held_type(), .fields }
 }
 
 // ---- the streams and the futures ------------------------------------------
@@ -345,7 +345,7 @@ handle_nodes :: fn(state: VmState) -> Map<i32, HeldNode> {
         wit :: imp.wit else continue
         result :: wit.result else continue
         holders :: result_holders(imp.wit_types, wit)
-        record_handle_nodes(nodes, HeldNode { .type = result, .holders = holders })
+        record_handle_nodes(nodes, HeldNode { .type = result, .holders })
     }
     state.wit_handles = nodes
     return nodes

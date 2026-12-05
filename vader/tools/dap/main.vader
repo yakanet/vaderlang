@@ -312,7 +312,7 @@ mint_reference :: fn(view: PauseView, vars: PauseVar[]) -> i32 {
 show_stack :: fn(view: PauseView, thread_id: i32, frames: PauseFrame[]) -> ShownFrame[] {
     shown: ShownFrame[]: []
     for frame in frames {
-        shown.push(ShownFrame { .id = mint_reference(view, frame.locals), .frame = frame })
+        shown.push(ShownFrame { .id = mint_reference(view, frame.locals), .frame })
     }
     view.stacks[thread_id] = shown
     return shown

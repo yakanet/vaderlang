@@ -164,7 +164,7 @@ export resolve_lazy :: fn(
     }
     folder :: home else return null
     resolved :: DiscoveredModule {
-        .name = name, .folder = folder, .files = files, .origin = origin,
+        .name, .folder, .files, .origin,
     }
     index[name] = resolved
     return resolved

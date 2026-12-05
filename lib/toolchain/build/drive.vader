@@ -342,7 +342,7 @@ Echo implements SourceStage {
 stage_script :: fn(stage: string) -> ScriptedLink {
     file :: Program { .file = "src/main.vader", .span = empty_span(), .decls = [] }
     run :: SourceStageFrame {
-        .stage = stage,
+        .stage,
         .sources = Sources { .module_name = "app", .files = [file] },
     }
     return ScriptedLink { .events = [run, CompleteFrame { .code = 0 }] }
@@ -405,7 +405,7 @@ stage_script :: fn(stage: string) -> ScriptedLink {
 
 @test test_the_build_takes_what_the_driver_did_before_its_next_event :: fn() -> void {
     events: ServerFrame[]: [PhaseFrame { .phase = .BeforeEmit }, CompleteFrame { .code = 0 }]
-    link :: ScriptedLink { .events = events }
+    link :: ScriptedLink { .events }
     ctx :: scripted_context(link)
     for _ in ctx.messages().filter_is<PhaseMessage>() {
         ctx.emit_module("gen/x", "x :: fn() -> i32 = 1")

@@ -51,7 +51,7 @@ stage :: fn(name: string, manifest: string | null) -> string {
 // What `vader` with `args` did, run in `cwd`, against the toolchain of the
 // repository.
 vader :: fn(args: string[], cwd: string | null = null) -> ProcessResult {
-    options :: RunOptions { .cwd = cwd, .env = toolchain_env() }
+    options :: RunOptions { .cwd, .env = toolchain_env() }
     ran :: run_vader(args, options) else panic(ran.message())
     return ran
 }

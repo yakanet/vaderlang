@@ -259,13 +259,13 @@ fresh_type_param :: fn(symbol_id: i32, name: string) -> Symbol =
 
 fresh_symbol :: fn(symbol_id: i32, name: string, kind: SymbolKind) -> Symbol {
     return Symbol {
-        .id         = symbol_id,
-        .kind       = kind,
-        .name       = name,
-        .module     = "test",
+        .id          = symbol_id,
+        .kind,
+        .name,
+        .module      = "test",
         .module_name = "test",
-        .visibility = .Private,
-        .defined_at = null,
+        .visibility  = .Private,
+        .defined_at  = null,
     }
 }
 

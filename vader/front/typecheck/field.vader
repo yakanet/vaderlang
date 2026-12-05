@@ -248,7 +248,7 @@ note_receiver_instance :: fn(
         bindings :: trait_param_bindings(trait_sym, [], target, typed)
         typed.call_sites.receiver_instances[e.id] = DirectFn {
             .decl = inherited,
-            .bindings = bindings,
+            .bindings,
         }
         note_instantiation_site(typed, e.id, e.span)
         return
@@ -500,7 +500,7 @@ try_static_member :: fn(
             note_callee(typed, e, member_callee(candidates[0].decl, owner))
         }
     }
-    typed.static_members[e.id] = StaticMember { .owner = owner }
+    typed.static_members[e.id] = StaticMember { .owner }
     // Written with its arguments (`Bag<f64>.make`), the owner binds the type's
     // parameters, all of them ; written bare, the call infers them.
     if e.target is AST.GenericInstExpr && owner is StructType {
@@ -570,7 +570,7 @@ type_member :: fn(owner: Type, name: string, file: string, typed: TypedProgram) 
     note_trait_use(typed, file, found.trait_symbol)
     return TypeMember {
         .ty = found.ty,
-        .decl = decl,
+        .decl,
         .trait_key = found.trait_key,
         .trait_args = found.trait_args,
     }
@@ -595,7 +595,7 @@ trait_type_member :: fn(
     method :: try_trait_method(trait_ty, name, typed, owner) else return null
     return TypeMember {
         .ty = method,
-        .decl = decl,
+        .decl,
         .trait_key = trait_key_of(trait_ty.symbol),
         .trait_args = trait_ty.args,
     }
@@ -1725,9 +1725,9 @@ ranked_ufcs_candidate :: fn(
         if rank > best_rank {
             converted: Type | null: if converting { receiver } else { null }
             best = UfcsResult {
-                .curried = curried,
+                .curried,
                 .winner = candidate,
-                .converted = converted,
+                .converted,
             }
             best_rank = rank
             rival = null
@@ -1737,7 +1737,7 @@ ranked_ufcs_candidate :: fn(
         }
     }
     found :: best else return null
-    return UfcsResult { ...found, .rival = rival }
+    return UfcsResult { ...found, .rival }
 }
 
 /// A free function callable on a receiver type via UFCS: its name plus the
@@ -1772,7 +1772,7 @@ export ufcs_methods_for :: fn(target_ty: Type, file: string, typed: TypedProgram
                 continue
             }
             seen[name] = true
-            out.push(UfcsMethod { .name = name, .curried = curried })
+            out.push(UfcsMethod { .name, .curried })
             break
         }
     }
@@ -1785,7 +1785,7 @@ export ufcs_methods_for :: fn(target_ty: Type, file: string, typed: TypedProgram
             for candidate in fts {
                 curried :: curry_receiver_as_called(candidate.ty, target_ty, typed) else continue
                 seen[name] = true
-                out.push(UfcsMethod { .name = name, .curried = curried })
+                out.push(UfcsMethod { .name, .curried })
                 break
             }
         }
@@ -1980,7 +1980,7 @@ first_field_in_last_fn :: fn(src: string) -> FieldFixture {
         if hit is AST.FieldExpr {
             field = hit
         }
-        return FieldFixture { .typed = result.typed, .field = field }
+        return FieldFixture { .typed = result.typed, .field }
     }
     return FieldFixture { .typed = result.typed, .field = null }
 }

@@ -52,7 +52,7 @@ copied :: fn(headers: Headers) -> Headers {
     for line in headers.lines {
         lines.push(Header { ...line })
     }
-    return Headers { .lines = lines }
+    return Headers { .lines }
 }
 
 /// How many field lines `headers` holds.
@@ -151,7 +151,7 @@ member_end :: fn(value: u8[], from: i64) -> i64 {
 /// @param name     the name of the field.
 /// @param value    its value.
 export add :: fn(headers: Headers, name: string, value: string) -> void {
-    headers.lines.push(Header { .name = name, .value = value })
+    headers.lines.push(Header { .name, .value })
 }
 
 /// Give `name` one value: the fields already named `name` go, and the new one

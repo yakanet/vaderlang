@@ -102,9 +102,9 @@ recorded_impls :: fn(decls: AST.Decl[], owner: TypedProgram) -> RecordedImpl[] {
         partly_generic :: is_refused_array_impl(for_ty)
         if !partly_generic && unbound_impl_params(decl, for_ty, owner.resolved).is_empty() {
             out.push(RecordedImpl {
-                .decl = decl,
-                .for_ty = for_ty,
-                .trait_sym = trait_sym,
+                .decl,
+                .for_ty,
+                .trait_sym,
             })
         }
     }
@@ -196,11 +196,11 @@ record_impl_members :: fn(
             .ty = in_struct_frame(written_ty, as_struct),
             .decl = m,
             .impl_key = decl.span.hash(),
-            .trait_key = trait_key,
-            .trait_args = trait_args,
+            .trait_key,
+            .trait_args,
             .trait_symbol = trait_sym,
-            .generic = generic,
-            .for_type = for_type,
+            .generic,
+            .for_type,
             .return_of = default_giving_return(m, trait_method),
         }
         add_impl_method(tables, "${impl_type_key(for_ty)}::${m.name}", entry)
@@ -374,14 +374,14 @@ record_impl_bounds :: fn(
             bounds.push(ArgBound {
                 .position = i,
                 .name = arg.symbol.name,
-                .traits = traits,
+                .traits,
             })
         }
     }
     entry :: BoundedImpl {
-        .trait_key = trait_key,
-        .impl_key  = decl.span.hash(),
-        .bounds    = bounds,
+        .trait_key,
+        .impl_key = decl.span.hash(),
+        .bounds,
     }
     owner.impl_tables.impl_bounds.get_or_put_with(impl_base_key(for_ty), () -> []).push(entry)
 }

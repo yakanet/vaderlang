@@ -236,7 +236,7 @@ report_alias_cycles :: fn(
     for alias in aliases {
         successors.push(named_aliases(alias, index_of))
     }
-    for component in components_bottom_up(Graph { .successors = successors }) {
+    for component in components_bottom_up(Graph { .successors }) {
         if is_cycle(component, successors) {
             diags.push(cycle_error(component.sort((a, b) -> a < b), aliases))
         }
@@ -267,10 +267,10 @@ settled_alias_of :: fn(
     }
     return SettledAlias {
         .symbol = sym.id,
-        .name = name,
-        .name_span = name_span,
-        .aliased = aliased,
-        .resolved = resolved,
+        .name,
+        .name_span,
+        .aliased,
+        .resolved,
     }
 }
 

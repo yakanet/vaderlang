@@ -171,9 +171,9 @@ read_block_body :: fn(d: DeclReader, span: Span) -> AST.BlockExpr | ProtocolErro
         return trailing
     }
     return AST.BlockExpr {
-        .span = span,
-        .stmts = stmts,
-        .trailing = trailing,
+        .span,
+        .stmts,
+        .trailing,
     }
 }
 
@@ -184,10 +184,10 @@ read_if_body :: fn(d: DeclReader, span: Span) -> AST.IfExpr | ProtocolError {
         return else_branch
     }
     return AST.IfExpr {
-        .span = span,
-        .cond = cond,
-        .then_block = then_block,
-        .else_branch = else_branch,
+        .span,
+        .cond,
+        .then_block,
+        .else_branch,
     }
 }
 
@@ -204,12 +204,12 @@ read_else :: fn(d: DeclReader) -> AST.IfElse | null | ProtocolError {
 read_else_if :: fn(d: DeclReader) -> AST.IfElseIf | ProtocolError {
     span :: d.read_span() else return span
     branch :: d.read_if_body(span) else return branch
-    return AST.IfElseIf { .branch = branch }
+    return AST.IfElseIf { .branch }
 }
 
 read_else_block :: fn(d: DeclReader) -> AST.IfElseBlock | ProtocolError {
     block :: d.read_block() else return block
-    return AST.IfElseBlock { .block = block }
+    return AST.IfElseBlock { .block }
 }
 
 read_match_body :: fn(d: DeclReader, span: Span) -> AST.MatchExpr | ProtocolError {
@@ -221,12 +221,12 @@ read_match_body :: fn(d: DeclReader, span: Span) -> AST.MatchExpr | ProtocolErro
         return binding
     }
     return AST.MatchExpr {
-        .span = span,
-        .scrutinee = scrutinee,
-        .arms = arms,
-        .partial = partial,
-        .unreachable = unreachable,
-        .binding = binding,
+        .span,
+        .scrutinee,
+        .arms,
+        .partial,
+        .unreachable,
+        .binding,
     }
 }
 
@@ -238,10 +238,10 @@ read_match_arm :: fn(d: DeclReader) -> AST.MatchArm | ProtocolError {
     }
     body :: d.read_expr() else return body
     return AST.MatchArm {
-        .span = span,
-        .pattern = pattern,
-        .guard = guard,
-        .body = body,
+        .span,
+        .pattern,
+        .guard,
+        .body,
     }
 }
 
@@ -252,10 +252,10 @@ read_fallback_body :: fn(d: DeclReader, span: Span) -> AST.FallbackExpr | Protoc
         return binding
     }
     return AST.FallbackExpr {
-        .span = span,
-        .left = left,
-        .clauses = clauses,
-        .binding = binding,
+        .span,
+        .left,
+        .clauses,
+        .binding,
     }
 }
 
@@ -267,10 +267,10 @@ read_fallback_clause :: fn(d: DeclReader) -> AST.FallbackClause | ProtocolError 
     }
     body :: d.read_fallback_result() else return body
     return AST.FallbackClause {
-        .span = span,
-        .op_span = op_span,
-        .test = test,
-        .body = body,
+        .span,
+        .op_span,
+        .test,
+        .body,
     }
 }
 
@@ -314,11 +314,11 @@ read_let :: fn(d: DeclReader, span: Span) -> AST.LetStmt | ProtocolError {
     }
     value :: d.read_expr() else return value
     return AST.LetStmt {
-        .span = span,
-        .mutable = mutable,
-        .binding = binding,
-        .ty = ty,
-        .value = value,
+        .span,
+        .mutable,
+        .binding,
+        .ty,
+        .value,
     }
 }
 
@@ -326,9 +326,9 @@ read_assign :: fn(d: DeclReader, span: Span) -> AST.AssignStmt | ProtocolError {
     target :: d.read_expr() else return target
     value :: d.read_expr() else return value
     return AST.AssignStmt {
-        .span = span,
-        .target = target,
-        .value = value,
+        .span,
+        .target,
+        .value,
     }
 }
 
@@ -336,27 +336,27 @@ read_destructure :: fn(d: DeclReader, span: Span) -> AST.DestructureAssignStmt |
     targets :: d.read_list(read_target) else return targets
     value :: d.read_expr() else return value
     return AST.DestructureAssignStmt {
-        .span = span,
-        .targets = targets,
-        .value = value,
+        .span,
+        .targets,
+        .value,
     }
 }
 
 read_expr_stmt :: fn(d: DeclReader, span: Span) -> AST.ExprStmt | ProtocolError {
     expr :: d.read_expr() else return expr
-    return AST.ExprStmt { .span = span, .expr = expr }
+    return AST.ExprStmt { .span, .expr }
 }
 
 read_return :: fn(d: DeclReader, span: Span) -> AST.ReturnStmt | ProtocolError {
     value :: d.read_optional_expr() else is ProtocolError {
         return value
     }
-    return AST.ReturnStmt { .span = span, .value = value }
+    return AST.ReturnStmt { .span, .value }
 }
 
 read_yield :: fn(d: DeclReader, span: Span) -> AST.YieldStmt | ProtocolError {
     value :: d.read_expr() else return value
-    return AST.YieldStmt { .span = span, .value = value }
+    return AST.YieldStmt { .span, .value }
 }
 
 read_for :: fn(d: DeclReader, span: Span) -> AST.ForStmt | ProtocolError {
@@ -367,11 +367,11 @@ read_for :: fn(d: DeclReader, span: Span) -> AST.ForStmt | ProtocolError {
     body :: d.read_block() else return body
     is_comptime :: d.fields.read_flag() else return is_comptime
     return AST.ForStmt {
-        .span = span,
-        .label = label,
+        .span,
+        .label,
         .form = loop,
-        .body = body,
-        .is_comptime = is_comptime,
+        .body,
+        .is_comptime,
     }
 }
 
@@ -387,45 +387,45 @@ read_for_form :: fn(d: DeclReader) -> AST.ForForm | ProtocolError {
 
 read_while :: fn(d: DeclReader) -> AST.WhileFor | ProtocolError {
     cond :: d.read_expr() else return cond
-    return AST.WhileFor { .cond = cond }
+    return AST.WhileFor { .cond }
 }
 
 read_in :: fn(d: DeclReader) -> AST.InFor | ProtocolError {
     loop_var :: d.read_loop_var() else return loop_var
     iter :: d.read_expr() else return iter
-    return AST.InFor { .loop_var = loop_var, .iter = iter }
+    return AST.InFor { .loop_var, .iter }
 }
 
 read_break :: fn(d: DeclReader, span: Span) -> AST.BreakStmt | ProtocolError {
     label :: d.fields.read_optional_field() else is ProtocolError {
         return label
     }
-    return AST.BreakStmt { .span = span, .label = label }
+    return AST.BreakStmt { .span, .label }
 }
 
 read_continue :: fn(d: DeclReader, span: Span) -> AST.ContinueStmt | ProtocolError {
     label :: d.fields.read_optional_field() else is ProtocolError {
         return label
     }
-    return AST.ContinueStmt { .span = span, .label = label }
+    return AST.ContinueStmt { .span, .label }
 }
 
 read_defer :: fn(d: DeclReader, span: Span) -> AST.DeferStmt | ProtocolError {
     body :: d.read_defer_body() else return body
-    return AST.DeferStmt { .span = span, .body = body }
+    return AST.DeferStmt { .span, .body }
 }
 
 read_defer_body :: fn(d: DeclReader) -> AST.DeferBody | ProtocolError {
     form :: d.fields.read_field() else return form
     if form == "block" {
         block :: d.read_block() else return block
-        return AST.DeferBlockBody { .block = block }
+        return AST.DeferBlockBody { .block }
     }
     if form != "statement" {
         return ProtocolError { .msg = "`${form}` is no body of a defer" }
     }
     stmt :: d.read_stmt() else return stmt
-    return AST.DeferStmtBody { .stmt = stmt }
+    return AST.DeferStmtBody { .stmt }
 }
 
 // ---- tests ----------------------------------------------------------------

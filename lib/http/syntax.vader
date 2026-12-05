@@ -83,15 +83,15 @@ is_host :: fn(text: string) -> bool {
 
 // ---- failures -------------------------------------------------------------
 
-malformed :: fn(msg: string) -> HttpError = HttpError { .kind = .Malformed, .msg = msg }
+malformed :: fn(msg: string) -> HttpError = HttpError { .kind = .Malformed, .msg }
 
-incomplete :: fn(msg: string) -> HttpError = HttpError { .kind = .Incomplete, .msg = msg }
+incomplete :: fn(msg: string) -> HttpError = HttpError { .kind = .Incomplete, .msg }
 
 // The failure of a message whose reader or writer failed with `cause`.
 transport :: fn(cause: IOError) -> HttpError = HttpError {
     .kind = transport_kind(cause),
     .msg = cause.msg,
-    .cause = cause,
+    .cause,
 }
 
 transport_kind :: fn(cause: IOError) -> HttpErrorKind {

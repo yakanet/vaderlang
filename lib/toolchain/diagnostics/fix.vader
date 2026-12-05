@@ -105,7 +105,7 @@ export settle_edit :: fn(text: string, edit: Edit) -> SettledEdit | null {
             return SettledEdit { ...widened, .new_text = edit.new_text }
         }
     }
-    return SettledEdit { .start = start, .end = end, .new_text = edit.new_text }
+    return SettledEdit { .start, .end, .new_text = edit.new_text }
 }
 
 // The lines `[start, end)` covers, from the start of the first to past the line
@@ -178,8 +178,8 @@ export apply_fixes :: fn(text: string, file: string, fixes: Fix[]) -> AppliedFix
     }
     return AppliedFixes {
         .text = with_edits(text, taken),
-        .applied = applied,
-        .skipped = skipped,
+        .applied,
+        .skipped,
     }
 }
 
@@ -237,16 +237,16 @@ import "std/testing"
 // The position of byte `offset` of `a.vader`, its line and column unread here.
 at_byte :: fn(offset: i64) -> Position = Position {
     .file = "a.vader",
-    .offset = offset,
+    .offset,
     .line = 1,
     .column = i32(offset) + 1,
 }
 
 // An edit of `a.vader` writing `new_text` over `[start, end)`.
 edit_of :: fn(start: i64, end: i64, new_text: string) -> Edit =
-    Edit { .span = Span { .start = at_byte(start), .end = at_byte(end) }, .new_text = new_text }
+    Edit { .span = Span { .start = at_byte(start), .end = at_byte(end) }, .new_text }
 
-fix_of :: fn(edits: Edit[]) -> Fix = Fix { .title = "fix", .edits = edits }
+fix_of :: fn(edits: Edit[]) -> Fix = Fix { .title = "fix", .edits }
 
 @test
 test_apply_fixes_writes_each_edit_in_place :: fn() -> void {

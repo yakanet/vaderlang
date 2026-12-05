@@ -118,7 +118,7 @@ ranked_overload :: fn(
         }
     }
     found :: best else return null
-    return OverloadPick { .best = found, .rival = rival }
+    return OverloadPick { .best = found, .rival }
 }
 
 // The overloads a call through `callee` picks among : those of a bare fn name in
@@ -1352,7 +1352,7 @@ fits_argument :: fn(typed: TypedProgram, arg: AST.Expr, from: Type, to: Type) ->
 // effect summary then checks that the callee puts no wider element into it.
 fits_by_widening :: fn(typed: TypedProgram, arg: AST.Expr, from: Type, to: Type) -> bool {
     depth :: widening_depth(from, to, typed) else return false
-    typed.widened_arguments[arg.id] = WidenedArgument { .depth = depth, .span = arg.span }
+    typed.widened_arguments[arg.id] = WidenedArgument { .depth, .span = arg.span }
     return true
 }
 
@@ -1493,7 +1493,7 @@ first_call_in_last_fn :: fn(src: string) -> CallFixture {
                 if hit is AST.CallExpr {
                     call = hit
                 }
-                return CallFixture { .typed = result.typed, .call = call }
+                return CallFixture { .typed = result.typed, .call }
             }
         }
     }

@@ -887,7 +887,7 @@ full_fields :: fn(type_id: i32, access: ElementAccess, length: i64, storage: Was
         .element = i32_const(element_code(access)),
         .length = i64_const(length),
         .capacity = i64_const(length),
-        .storage = storage,
+        .storage,
     }
 
 // A new header of `fields`.

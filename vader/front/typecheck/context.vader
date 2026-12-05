@@ -59,7 +59,7 @@ export FnContext :: struct {
 
 new_fn_context :: fn(return_type: Type) -> FnContext {
     return FnContext {
-        .return_type = return_type,
+        .return_type,
         .loop_depth = 0,
     }
 }

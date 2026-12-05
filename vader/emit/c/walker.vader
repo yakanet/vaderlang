@@ -182,7 +182,7 @@ function_definition :: fn(ctx: EmitCtx, fn_index: i32, function: BcFunction) -> 
         )
     }
     signature :: signature_for(ctx, fn_index)
-    return CFunction { .signature = signature, .prologue = prologue, .body = s.root }
+    return CFunction { .signature, .prologue, .body = s.root }
 }
 
 /// Declare every non-param local slot, bucketed by ValType in

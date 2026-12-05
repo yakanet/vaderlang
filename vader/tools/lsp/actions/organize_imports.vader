@@ -153,13 +153,13 @@ render_import_block :: fn(run: AST.ImportDecl[]) -> string {
             is AST.NamedNamespaceImport -> {
                 text :: render_namespace_import(im.path, dst)
                 if ns_seen.add(text) {
-                    entries.push(ImportEntry { .path = im.path, .text = text })
+                    entries.push(ImportEntry { .path = im.path, .text })
                 }
             }
             is AST.WildcardImport       -> {
                 text :: "import \"" + im.path + "\""
                 if ns_seen.add(text) {
-                    entries.push(ImportEntry { .path = im.path, .text = text })
+                    entries.push(ImportEntry { .path = im.path, .text })
                 }
             }
         }

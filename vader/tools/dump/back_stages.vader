@@ -61,7 +61,7 @@ cfg_stage :: fn(input: DumpInput) -> StageOutput {
     cfg := ""
     cfg_diags: Diagnostic[]: []
     if !any_error_diag(le.pre_diags) {
-        opts :: DumpCfgOptions { .scope = scope, .include_strings = false }
+        opts :: DumpCfgOptions { .scope, .include_strings = false }
         cfg = dump_cfg_project(build_cfg_project(le.lowered, cfg_diags), opts)
     }
     return with_diags(cfg, pipeline_diags_in_scope(pipeline, le.lower_diags + cfg_diags, scope))

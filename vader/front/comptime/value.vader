@@ -100,7 +100,7 @@ VAL_FALSE :: BoolValue { .value = false }
 /// @param value      the integer value (any signed 64-bit width).
 /// @return           the wrapped comptime value.
 int_val :: fn(value: i64) -> ComptimeValue {
-    return IntValue { .value = value, .type_name = "i32" }
+    return IntValue { .value, .type_name = "i32" }
 }
 
 /// Build an `IntValue` with an explicit primitive name.
@@ -109,7 +109,7 @@ int_val :: fn(value: i64) -> ComptimeValue {
 ///                   `i64`, `i64`, ...).
 /// @return           the wrapped comptime value.
 export int_val_typed :: fn(value: i64, type_name: string) -> ComptimeValue {
-    return IntValue { .value = value, .type_name = type_name }
+    return IntValue { .value, .type_name }
 }
 
 /// Build a `FloatValue` with an explicit primitive name (`f32` / `f64`). An
@@ -120,23 +120,23 @@ export int_val_typed :: fn(value: i64, type_name: string) -> ComptimeValue {
 /// @return           the wrapped comptime value.
 export float_val_typed :: fn(value: f64, type_name: string) -> ComptimeValue {
     if type_name == "f32" {
-        return FloatValue { .value = f64(f32(value)), .type_name = type_name }
+        return FloatValue { .value = f64(f32(value)), .type_name }
     }
-    return FloatValue { .value = value, .type_name = type_name }
+    return FloatValue { .value, .type_name }
 }
 
 /// Build a `StringValue`.
 /// @param value      the string body.
 /// @return           the wrapped comptime value.
 export string_val :: fn(value: string) -> ComptimeValue {
-    return StringValue { .value = value }
+    return StringValue { .value }
 }
 
 /// Build a `TypeValue` from a typechecker `Type`.
 /// @param value      the resolved type.
 /// @return           the wrapped comptime value.
 export type_val :: fn(value: Type) -> ComptimeValue {
-    return TypeValue { .value = value }
+    return TypeValue { .value }
 }
 
 /// Render a `ComptimeValue` as the snapshot-stable string. Every
@@ -245,7 +245,7 @@ test_display_int_past_i64_unsigned :: fn() -> void {
 
 @test test_display_array :: fn() -> void {
     elements: ComptimeValue[]: [int_val(1), int_val(2), int_val(3)]
-    array_value :: ArrayValue { .elements = elements, .type = mk_array(TY_I32) }
+    array_value :: ArrayValue { .elements, .type = mk_array(TY_I32) }
     assert_eq(display_value(array_value), "[1_i32, 2_i32, 3_i32]")
 }
 
@@ -253,7 +253,7 @@ test_display_int_past_i64_unsigned :: fn() -> void {
     // Arrays longer than ARRAY_DISPLAY_CAP show the first 8 + the total length.
     elements: ComptimeValue[]: []
     for i in 0..<20 { elements.push(int_val(i64(i))) }
-    array_value :: ArrayValue { .elements = elements, .type = mk_array(TY_I32) }
+    array_value :: ArrayValue { .elements, .type = mk_array(TY_I32) }
     assert_eq(
         display_value(array_value),
         "[0_i32, 1_i32, 2_i32, 3_i32, 4_i32, 5_i32, 6_i32, 7_i32, ... 20 elements]",
@@ -264,7 +264,7 @@ test_display_int_past_i64_unsigned :: fn() -> void {
     fields :: Map<string, ComptimeValue> {}
     fields["x"] = int_val(1)
     fields["y"] = int_val(2)
-    struct_value :: StructValue { .type = mk_struct(point_symbol(), []), .fields = fields }
+    struct_value :: StructValue { .type = mk_struct(point_symbol(), []), .fields }
     // `render_struct` sorts field names before rendering, so the output
     // is alphabetical regardless of insertion / bucket order.
     assert_eq(display_value(struct_value), "Point { .x = 1_i32, .y = 2_i32 }")

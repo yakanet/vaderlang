@@ -256,12 +256,12 @@ export lower_to_entry_from :: fn(
     if verify { verify_lowered(lowered, "lower_project", lower_diags) }
     link_generated_origins(lower_diags, pipeline.loaded)
     return LoweredEntry {
-        .lowered     = lowered,
-        .entry       = entry,
-        .pre_diags   = pre_diags,
-        .lower_diags = lower_diags,
+        .lowered,
+        .entry,
+        .pre_diags,
+        .lower_diags,
         .in_scope_files = in_scope_diag_files(pipeline.loaded, dump_scope([], pipeline.loaded)),
-        .generated   = generated_code(pipeline.loaded),
+        .generated      = generated_code(pipeline.loaded),
     }
 }
 
@@ -361,20 +361,20 @@ export prepare_cfg_bytecode_from :: fn(
     opts :: EmitOptions {
         .optimize = true,
         .keep_mangles = kept,
-        .want_debug = want_debug,
+        .want_debug,
     }
-    passes :: CfgPassOptions { .verify = verify, .prove_bounds = prove_bounds }
+    passes :: CfgPassOptions { .verify, .prove_bounds }
     module :: cfg_to_bytecode(pruned, module_name_from_file(file), opts, back_end_diags, passes)
     lower_diags :: le.lower_diags + back_end_diags
     return CfgBytecode {
-        .entry       = le.entry,
-        .pre_diags   = le.pre_diags,
-        .lower_diags = lower_diags,
+        .entry          = le.entry,
+        .pre_diags      = le.pre_diags,
+        .lower_diags,
         .in_scope_files = le.in_scope_files,
-        .generated   = with_called_interfaces(le.generated, (id: string) -> holds_a_function(pruned, id)),
-        .module      = module,
-        .verify_bounds = verify_bounds,
-        .exit_threads = if exit == null { "" } else { exit.mangled },
+        .generated      = with_called_interfaces(le.generated, (id: string) -> holds_a_function(pruned, id)),
+        .module,
+        .verify_bounds,
+        .exit_threads   = if exit == null { "" } else { exit.mangled },
     }
 }
 

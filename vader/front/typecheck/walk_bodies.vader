@@ -75,7 +75,7 @@ walk_bodies :: fn(decls: AST.Decl[], typed: TypedProgram, diags: Diagnostic[]) -
     // A const is typed at its turn below, or at a read before it (`const_walk`) ;
     // a function whose body gives its return, at its turn or at a call before it.
     open_const_walk(decls, typed, diags)
-    typed.return_walk = ReturnWalk { .diags = diags }
+    typed.return_walk = ReturnWalk { .diags }
     for decl in decls {
         match decl {
             is AST.FnDecl        -> {
@@ -405,7 +405,7 @@ collect_tested_type :: fn(n: AST.Node, tested: AST.TypeExpr[]) -> AST.Walk {
 /// @param typed  the module's typed program, written in place.
 /// @param diags  receives what the bodies' typing reports.
 export check_late_bodies :: fn(late: LateFn[], typed: TypedProgram, diags: Diagnostic[]) -> void {
-    typed.return_walk = ReturnWalk { .diags = diags }
+    typed.return_walk = ReturnWalk { .diags }
     files :: Set<string> {}
     for l in late {
         given :: l.decl.body else continue

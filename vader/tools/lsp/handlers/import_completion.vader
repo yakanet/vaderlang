@@ -56,9 +56,9 @@ export import_candidate_items :: fn(
             if score >= 0 {
                 found.push(ImportCandidate {
                     .name = exported.name,
-                    .module = module,
+                    .module,
                     .kind = exported_kind(exported),
-                    .score = score,
+                    .score,
                 })
             }
         }
@@ -100,10 +100,10 @@ export import_method_items :: fn(
             score :: typed_score(name, typed, wanted)
             if score >= 0 && takes_receiver(overloads, target, universe.typed) {
                 found.push(ImportCandidate {
-                    .name = name,
-                    .module = module,
+                    .name,
+                    .module,
                     .kind = .Method,
-                    .score = score,
+                    .score,
                 })
             }
         }

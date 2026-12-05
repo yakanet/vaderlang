@@ -121,7 +121,7 @@ write_response :: fn(
         else is HttpError {
             return fields
         }
-    answer :: Answer { .request = request, .response = response }
+    answer :: Answer { .request, .response }
     if bodiless {
         return send_head(writer, head, answer)
     }
@@ -133,7 +133,7 @@ write_response :: fn(
         Framing {
             .declares_empty = true,
             .chunks = response.version == .Http11 && reads_http_1_1(request),
-            .answer = answer,
+            .answer,
         },
     )
 }
@@ -431,7 +431,7 @@ response_wire :: fn(response: Response, request: Request | null) -> string | Htt
 
 // A request for `target` of the host `example.org`.
 request_for :: fn(method: Method, target: string) -> Request {
-    request :: Request { .method = method, .target = target }
+    request :: Request { .method, .target }
     request.headers.set("Host", "example.org")
     return request
 }

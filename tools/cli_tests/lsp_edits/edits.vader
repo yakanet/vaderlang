@@ -252,7 +252,7 @@ test_find_usages_and_rename_reach_the_modules_importing_the_declarations :: fn()
             ask("textDocument/references", 2, 8),
             ask("textDocument/rename", 2, 8),
         ],
-        Project { .name = "shapes/shapes.vader", .files = files },
+        Project { .name = "shapes/shapes.vader", .files },
     )
     where :: array_at(results[0], []).map(
         (l) -> "${tail_of(string_member(l, "uri") else "")}:${start_of(l)}",
@@ -405,7 +405,7 @@ test_references_stay_in_the_file_the_cursor_is_in :: fn() -> void {
             // `alpha`'s declaration: references still work.
             ask("textDocument/references", 3, 2),
         ],
-        Project { .files = files },
+        Project { .files },
     )
     assert_eq(stringify(results[0]), "[]")
     sites :: array_at(results[1], [])
@@ -432,7 +432,7 @@ test_rename_stays_in_the_file_the_cursor_is_in :: fn() -> void {
             // The same blank position, asked whether a rename is possible at all.
             ask("textDocument/prepareRename", 2, 2),
         ],
-        Project { .files = files },
+        Project { .files },
     )
     assert(results[0] is JsonNull, stringify(results[0]))
     assert(results[2] is JsonNull, stringify(results[2]))
@@ -546,7 +546,7 @@ test_a_namespace_member_is_referenced_and_renamed_as_a_value_too :: fn() -> void
             ask_at("textDocument/references", position_of(src, "U.dbl(3)", 2)),
             ask_at("textDocument/rename", position_of(src, "U.dbl(3)", 2)),
         ],
-        Project { .files = files },
+        Project { .files },
     )
     sites :: array_at(results[0], [])
     here :: sites.filter(is_in_document).collect()

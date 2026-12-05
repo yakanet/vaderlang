@@ -37,10 +37,10 @@ export module_server_for :: fn(bases: IncludePath[], wit: WitStage = WitStage {}
     for base in bases {
         path :: "${base.dir.trim_suffix("/")}/wit"
         if seen.add(path) {
-            roots.push(ModuleRoot { .path = path })
+            roots.push(ModuleRoot { .path })
         }
     }
-    return ModuleServer { .stages = [wit], .roots = roots }
+    return ModuleServer { .stages = [wit], .roots }
 }
 
 /// The WIT interfaces the load read, by their qualified name
@@ -80,9 +80,9 @@ written_module :: fn(
     diags: Diagnostic[],
 ) -> DiscoveredModule | null {
     request :: ModuleRequest {
-        .name = name,
+        .name,
         .roots = server.roots,
-        .files = LoadFiles { .overlay = overlay },
+        .files = LoadFiles { .overlay },
     }
     source :: stage.run(request) else return null
     diags.push_all(source.diagnostics)
@@ -93,11 +93,11 @@ written_module :: fn(
         texts[file] = framed_source(kind, name, name, source.text)
     }
     return DiscoveredModule {
-        .name = name,
+        .name,
         .folder = file,
         .files = [file],
         .origin = if source.of_toolchain { .Toolchain } else { .Build },
-        .texts = texts,
+        .texts,
     }
 }
 

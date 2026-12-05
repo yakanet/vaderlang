@@ -272,7 +272,7 @@ decorator_slot :: fn(idx: DocIndex, offset: i64) -> DecoratorSlot {
     below :: walk_decorator_lines(by_line, line + 1, 1, written)
     return DecoratorSlot {
         .place = place_on_line(idx, by_line[below] else [], below),
-        .written = written,
+        .written,
     }
 }
 

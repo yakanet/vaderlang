@@ -133,7 +133,7 @@ export index_modules :: fn(checked: DocCheck, scope: DiscoveredModule[], base: s
             modules.push(index_module(checked, found, base))
         }
     }
-    return Documented { .modules = modules, .left_out = left_out }
+    return Documented { .modules, .left_out }
 }
 
 // What documenting one file of a module needs.
@@ -162,9 +162,9 @@ index_module :: fn(checked: DocCheck, loaded: LoadedModule, base: string) -> Doc
         for d in file.program.decls {
             ctx :: FileContext {
                 .project = checked.project,
-                .file = file,
+                .file,
                 .path = display_path(reported_file(file, d), base),
-                .typed = typed,
+                .typed,
                 .target_decls = loaded.target_decls,
             }
             decl :: doc_decl(ctx, d) else continue
@@ -176,9 +176,9 @@ index_module :: fn(checked: DocCheck, loaded: LoadedModule, base: string) -> Doc
     return DocModule {
         .path = module.module_name,
         .summary = header_summary(header),
-        .header = header,
-        .files = files,
-        .decls = decls,
+        .header,
+        .files,
+        .decls,
     }
 }
 
@@ -217,7 +217,7 @@ doc_decl :: fn(ctx: FileContext, d: Decl) -> DocDecl | null {
         .doc = sections_of(decl_doc(d)),
         .targets = targets_of(d, ctx.target_decls),
         .members = members_of(ctx, d),
-        .function = function,
+        .function,
     }
 }
 
@@ -248,8 +248,8 @@ impl_decl :: fn(ctx: FileContext, d: ImplDecl) -> DocDecl {
         .line = d.span.start.line,
         .column = d.span.start.column,
         .doc = sections_of(d.doc),
-        .trait_name = trait_name,
-        .for_type = for_type,
+        .trait_name,
+        .for_type,
         .members = methods_of(ctx, d.members),
     }
 }
@@ -405,7 +405,7 @@ method_member :: fn(ctx: FileContext, fd: FnDecl) -> DocMember {
         .line = fd.name_span.start.line,
         .column = fd.name_span.start.column,
         .doc = sections_of(fd.doc),
-        .function = function,
+        .function,
     }
 }
 

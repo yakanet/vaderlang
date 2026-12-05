@@ -62,7 +62,7 @@ export handle_code_action :: fn(state: ServerState, params: JsonValue) -> JsonVa
     for r in source_results {
         items.push(code_action_json(r, uri, li))
     }
-    return JsonArray { .items = items }
+    return JsonArray { .items }
 }
 
 // The quick-fixes of the diagnostics published for `uri` whose lines the range of
@@ -131,10 +131,10 @@ settled_range :: fn(edit: SettledEdit, li: LineIndex) -> SpanRange {
     [start_line, start_character] :: li_position(li, edit.start)
     [end_line, end_character] :: li_position(li, edit.end)
     return SpanRange {
-        .start_line = start_line,
-        .start_character = start_character,
-        .end_line = end_line,
-        .end_character = end_character,
+        .start_line,
+        .start_character,
+        .end_line,
+        .end_character,
     }
 }
 

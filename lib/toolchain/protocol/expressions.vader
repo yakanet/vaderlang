@@ -207,7 +207,7 @@ read_expr :: fn(d: DeclReader) -> AST.Expr | ProtocolError {
         "int"       -> d.read_int(span)
         "float"     -> d.read_float(span)
         "bool"      -> d.read_bool(span)
-        "null"      -> AST.NullLitExpr { .span = span }
+        "null"      -> AST.NullLitExpr { .span }
         "char"      -> d.read_char(span)
         "string"    -> d.read_string(span)
         "ident"     -> d.read_ident(span)
@@ -243,30 +243,30 @@ read_int :: fn(d: DeclReader, span: Span) -> AST.IntLitExpr | ProtocolError {
     value :: d.fields.read_unsigned() else return value
     negative :: d.fields.read_flag() else return negative
     return AST.IntLitExpr {
-        .span = span,
-        .value = value,
-        .negative = negative,
+        .span,
+        .value,
+        .negative,
     }
 }
 
 read_float :: fn(d: DeclReader, span: Span) -> AST.FloatLitExpr | ProtocolError {
     bits :: d.fields.read_unsigned() else return bits
-    return AST.FloatLitExpr { .span = span, .value = bits.from_bits() }
+    return AST.FloatLitExpr { .span, .value = bits.from_bits() }
 }
 
 read_bool :: fn(d: DeclReader, span: Span) -> AST.BoolLitExpr | ProtocolError {
     value :: d.fields.read_flag() else return value
-    return AST.BoolLitExpr { .span = span, .value = value }
+    return AST.BoolLitExpr { .span, .value }
 }
 
 read_char :: fn(d: DeclReader, span: Span) -> AST.CharLitExpr | ProtocolError {
     value :: d.fields.read_integer() else return value
-    return AST.CharLitExpr { .span = span, .value = u32(value) }
+    return AST.CharLitExpr { .span, .value = u32(value) }
 }
 
 read_string :: fn(d: DeclReader, span: Span) -> AST.StringLitExpr | ProtocolError {
     parts :: d.read_list(read_string_part) else return parts
-    return AST.StringLitExpr { .span = span, .parts = parts }
+    return AST.StringLitExpr { .span, .parts }
 }
 
 read_string_part :: fn(d: DeclReader) -> AST.StringLitPart | ProtocolError {
@@ -274,22 +274,22 @@ read_string_part :: fn(d: DeclReader) -> AST.StringLitPart | ProtocolError {
     span :: d.read_span() else return span
     if form == "text" {
         value :: d.fields.read_field() else return value
-        return AST.StringLitText { .value = value, .span = span }
+        return AST.StringLitText { .value, .span }
     }
     if form != "interpolation" {
         return ProtocolError { .msg = "`${form}` is no part of a string" }
     }
     expr :: d.read_expr() else return expr
-    return AST.StringLitInterpolation { .expr = expr, .span = span }
+    return AST.StringLitInterpolation { .expr, .span }
 }
 
 read_ident :: fn(d: DeclReader, span: Span) -> AST.IdentExpr | ProtocolError {
     name :: d.fields.read_field() else return name
     implicit_dot :: d.fields.read_flag() else return implicit_dot
     return AST.IdentExpr {
-        .span = span,
-        .name = name,
-        .implicit_dot = implicit_dot,
+        .span,
+        .name,
+        .implicit_dot,
     }
 }
 
@@ -298,10 +298,10 @@ read_call :: fn(d: DeclReader, span: Span) -> AST.CallExpr | ProtocolError {
     type_args :: d.read_exprs() else return type_args
     args :: d.read_call_args() else return args
     return AST.CallExpr {
-        .span = span,
-        .callee = callee,
-        .type_args = type_args,
-        .args = args,
+        .span,
+        .callee,
+        .type_args,
+        .args,
     }
 }
 
@@ -315,10 +315,10 @@ read_call_arg :: fn(d: DeclReader) -> AST.CallArg | ProtocolError {
     value :: d.read_expr() else return value
     spread :: d.fields.read_flag() else return spread
     return AST.CallArg {
-        .span = span,
-        .name = name,
-        .value = value,
-        .spread = spread,
+        .span,
+        .name,
+        .value,
+        .spread,
     }
 }
 
@@ -328,11 +328,11 @@ read_field_access :: fn(d: DeclReader, span: Span) -> AST.FieldExpr | ProtocolEr
     field_span :: d.read_span() else return field_span
     is_numeric :: d.fields.read_flag() else return is_numeric
     return AST.FieldExpr {
-        .span = span,
-        .target = target,
-        .field = field,
-        .field_span = field_span,
-        .is_numeric = is_numeric,
+        .span,
+        .target,
+        .field,
+        .field_span,
+        .is_numeric,
     }
 }
 
@@ -340,9 +340,9 @@ read_index :: fn(d: DeclReader, span: Span) -> AST.IndexExpr | ProtocolError {
     target :: d.read_expr() else return target
     index :: d.read_expr() else return index
     return AST.IndexExpr {
-        .span = span,
-        .target = target,
-        .index = index,
+        .span,
+        .target,
+        .index,
     }
 }
 
@@ -353,9 +353,9 @@ read_unary :: fn(d: DeclReader, span: Span) -> AST.UnaryExpr | ProtocolError {
     }
     operand :: d.read_expr() else return operand
     return AST.UnaryExpr {
-        .span = span,
-        .op = op,
-        .operand = operand,
+        .span,
+        .op,
+        .operand,
     }
 }
 
@@ -368,11 +368,11 @@ read_binary :: fn(d: DeclReader, span: Span) -> AST.BinaryExpr | ProtocolError {
     left :: d.read_expr() else return left
     right :: d.read_expr() else return right
     return AST.BinaryExpr {
-        .span = span,
-        .op = op,
-        .op_span = op_span,
-        .left = left,
-        .right = right,
+        .span,
+        .op,
+        .op_span,
+        .left,
+        .right,
     }
 }
 
@@ -385,12 +385,12 @@ read_lambda :: fn(d: DeclReader, span: Span) -> AST.LambdaExpr | ProtocolError {
     body :: d.read_block() else return body
     is_expression_bodied :: d.fields.read_flag() else return is_expression_bodied
     return AST.LambdaExpr {
-        .span = span,
-        .params = params,
-        .params_span = params_span,
-        .return_type = return_type,
-        .body = body,
-        .is_expression_bodied = is_expression_bodied,
+        .span,
+        .params,
+        .params_span,
+        .return_type,
+        .body,
+        .is_expression_bodied,
     }
 }
 
@@ -398,9 +398,9 @@ read_struct_literal :: fn(d: DeclReader, span: Span) -> AST.StructLitExpr | Prot
     type_name :: d.read_expr() else return type_name
     items :: d.read_struct_items() else return items
     return AST.StructLitExpr {
-        .span = span,
-        .type_name = type_name,
-        .items = items,
+        .span,
+        .type_name,
+        .items,
     }
 }
 
@@ -412,7 +412,7 @@ read_struct_item :: fn(d: DeclReader) -> AST.StructLitItem | ProtocolError {
     span :: d.read_span() else return span
     if form == "spread" {
         expr :: d.read_expr() else return expr
-        return AST.StructLitSpread { .span = span, .expr = expr }
+        return AST.StructLitSpread { .span, .expr }
     }
     if form != "field" {
         return ProtocolError { .msg = "`${form}` is no item of a struct literal" }
@@ -422,17 +422,17 @@ read_struct_item :: fn(d: DeclReader) -> AST.StructLitItem | ProtocolError {
     value :: d.read_expr() else return value
     shorthand :: d.fields.read_flag() else return shorthand
     return AST.StructLitField {
-        .span      = span,
-        .name      = name,
-        .name_span = name_span,
-        .value     = value,
-        .shorthand = shorthand,
+        .span,
+        .name,
+        .name_span,
+        .value,
+        .shorthand,
     }
 }
 
 read_sequence :: fn(d: DeclReader, span: Span) -> AST.SeqLitExpr | ProtocolError {
     elements :: d.read_exprs() else return elements
-    return AST.SeqLitExpr { .span = span, .elements = elements }
+    return AST.SeqLitExpr { .span, .elements }
 }
 
 read_range :: fn(d: DeclReader, span: Span) -> AST.RangeExpr | ProtocolError {
@@ -440,10 +440,10 @@ read_range :: fn(d: DeclReader, span: Span) -> AST.RangeExpr | ProtocolError {
     lower :: d.read_expr() else return lower
     upper :: d.read_expr() else return upper
     return AST.RangeExpr {
-        .span = span,
-        .inclusive = inclusive,
-        .lower = lower,
-        .upper = upper,
+        .span,
+        .inclusive,
+        .lower,
+        .upper,
     }
 }
 
@@ -451,9 +451,9 @@ read_cast :: fn(d: DeclReader, span: Span) -> AST.CastExpr | ProtocolError {
     target :: d.read_expr() else return target
     value :: d.read_expr() else return value
     return AST.CastExpr {
-        .span = span,
-        .target = target,
-        .value = value,
+        .span,
+        .target,
+        .value,
     }
 }
 
@@ -461,9 +461,9 @@ read_generic :: fn(d: DeclReader, span: Span) -> AST.GenericInstExpr | ProtocolE
     callee :: d.read_expr() else return callee
     type_args :: d.read_exprs() else return type_args
     return AST.GenericInstExpr {
-        .span = span,
-        .callee = callee,
-        .type_args = type_args,
+        .span,
+        .callee,
+        .type_args,
     }
 }
 
@@ -474,10 +474,10 @@ read_intrinsic :: fn(d: DeclReader, span: Span) -> AST.IntrinsicCallExpr | Proto
     name_span :: d.read_span() else return name_span
     args :: d.read_exprs() else return args
     return AST.IntrinsicCallExpr {
-        .span = span,
-        .intrinsic = intrinsic,
-        .name_span = name_span,
-        .args = args,
+        .span,
+        .intrinsic,
+        .name_span,
+        .args,
     }
 }
 
@@ -485,9 +485,9 @@ read_dot_variant :: fn(d: DeclReader, span: Span) -> AST.DotVariantExpr | Protoc
     variant :: d.fields.read_field() else return variant
     variant_span :: d.read_span() else return variant_span
     return AST.DotVariantExpr {
-        .span = span,
-        .variant = variant,
-        .variant_span = variant_span,
+        .span,
+        .variant,
+        .variant_span,
     }
 }
 
@@ -497,15 +497,15 @@ read_function_type :: fn(d: DeclReader, span: Span) -> AST.FnTypeExpr | Protocol
         return return_type
     }
     return AST.FnTypeExpr {
-        .span = span,
-        .params = params,
-        .return_type = return_type,
+        .span,
+        .params,
+        .return_type,
     }
 }
 
 read_array_type :: fn(d: DeclReader, span: Span) -> AST.ArrayTypeExpr | ProtocolError {
     element :: d.read_expr() else return element
-    return AST.ArrayTypeExpr { .span = span, .element = element }
+    return AST.ArrayTypeExpr { .span, .element }
 }
 
 // ---- tests ----------------------------------------------------------------

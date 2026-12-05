@@ -140,8 +140,8 @@ citations :: fn(line: string) -> Citation[] {
         [titles, end] :: cited_titles(piece, chapter.byte_len())
         out.push(
             Citation {
-                .chapter = chapter,
-                .titles = titles,
+                .chapter,
+                .titles,
                 .text = "${SECTION_SIGN}${piece.byte_slice(0, end)}",
             },
         )

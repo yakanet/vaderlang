@@ -151,7 +151,7 @@ emit_vtable_dispatchers :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
                     },
                 ]
             }
-            cases.push(CCase { .value = unsigned(i64(e.receiver_type_index)), .body = body })
+            cases.push(CCase { .value = unsigned(i64(e.receiver_type_index)), .body })
         }
         miss :: CExpressionStatement {
             .expression = call(
@@ -162,7 +162,7 @@ emit_vtable_dispatchers :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
         statements: CStatement[]: [
             CSwitch {
                 .subject = CMember { .base = verbatim("recv"), .member = "tag" },
-                .cases = cases,
+                .cases,
                 .default_body = [miss],
             },
         ]

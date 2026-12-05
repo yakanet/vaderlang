@@ -33,7 +33,7 @@ export evaluate_project :: fn(
     loaded: LoadedProject, typed: TypedProject, diags: Diagnostic[],
 ) -> EvaluatedProject {
     project :: new_evaluated_project(typed)
-    constants :: ProjectConstants { .typed = typed }
+    constants :: ProjectConstants { .typed }
     decls_by_module :: Map<string, AST.Decl[]> {}
     for [module_id, module_typed] in typed.modules {
         program :: new_evaluated_program(module_typed)
@@ -191,12 +191,12 @@ build_vm_required :: fn(decl: AST.ConstDecl, symbol: Symbol, typed: TypedProgram
                 callee :: sites_of(typed.call_sites, .Call)[call.id]
                 if decl_type != null && callee is DirectFn {
                     return VmRequiredDecl {
-                        .symbol_id      = symbol.id,
-                        .name           = decl.name,
-                        .module_id      = module_id,
-                        .callee_decl_id = callee.decl.id,
-                        .decl_type      = decl_type,
-                        .span           = decl.span,
+                        .symbol_id            = symbol.id,
+                        .name                 = decl.name,
+                        .module_id,
+                        .callee_decl_id       = callee.decl.id,
+                        .decl_type,
+                        .span                 = decl.span,
                         .read_at_compile_time = decl.comptime_synthetic,
                     }
                 }

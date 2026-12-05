@@ -138,7 +138,7 @@ export scan_output :: fn(scanner: OutputScanner, chunk: u8[]) -> ScannedOutput |
         frames.push(frame)
         at = bounds.end
     }
-    return ScannedOutput { .printed = printed.to_string(), .frames = frames }
+    return ScannedOutput { .printed = printed.to_string(), .frames }
 }
 
 /// What a driver's stdout still holds once the driver ended.

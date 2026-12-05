@@ -55,7 +55,7 @@ complete_struct :: fn(
         value :: result.value else return result
         fields[name] = value
     }
-    return ok(StructValue { .type = t, .fields = fields })
+    return ok(StructValue { .type = t, .fields })
 }
 
 // `.Variant`, against the enum the typecheck gave it.
@@ -76,9 +76,9 @@ variant_value :: fn(enum_type: EnumType, variant: string, span: Span) -> EvalRes
     }
     value :: enum_type.indices[variant] else return vm_required(span, "unknown enum variant")
     return ok(EnumValue {
-        .enum_type = enum_type,
-        .variant = variant,
-        .value = value,
+        .enum_type,
+        .variant,
+        .value,
     })
 }
 

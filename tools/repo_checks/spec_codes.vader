@@ -60,7 +60,7 @@ registry_codes :: fn(text: string) -> RegisteredCode[] {
         }
         id :: code_id(line) else continue
         if current != null {
-            out.push(RegisteredCode { .id = id, .enum_name = current })
+            out.push(RegisteredCode { .id, .enum_name = current })
         }
     }
     return out

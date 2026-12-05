@@ -43,7 +43,7 @@ Written :: struct {
 }
 
 // `expr`, written in the same module as `at`.
-within :: fn(at: Written, expr: Expr) -> Written = Written { .expr = expr, .module = at.module }
+within :: fn(at: Written, expr: Expr) -> Written = Written { .expr, .module = at.module }
 
 // A walk of the trees of one function: the entries so far.
 WitWalk :: struct {
@@ -127,19 +127,19 @@ wit_types_of :: fn(
     module: string,
     modules: WitModules,
 ) -> (Type | null)[] | null {
-    walk :: WitWalk { .modules = modules }
+    walk :: WitWalk { .modules }
     if decl.params.len() != f.params.len() {
         return null
     }
     for [p, i] in f.params.indexed() {
         written :: decl.params[i].ty else return null
-        if !walk.node(p.type, Written { .expr = written, .module = module }) {
+        if !walk.node(p.type, Written { .expr = written, .module }) {
             return null
         }
     }
     result :: f.result else return walk.entries
     written :: decl.return_type else return null
-    at :: Written { .expr = written, .module = module }
+    at :: Written { .expr = written, .module }
     if !walk.returned(result, at) {
         return null
     }

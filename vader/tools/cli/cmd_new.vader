@@ -263,7 +263,7 @@ resolve_target :: fn(raw: string) -> NewProject | ScaffoldError {
         }
         return NewProject {
             .dir = IN_PLACE,
-            .name = name,
+            .name,
             .in_place = true,
         }
     }
@@ -283,7 +283,7 @@ resolve_target :: fn(raw: string) -> NewProject | ScaffoldError {
     }
     return NewProject {
         .dir = raw,
-        .name = name,
+        .name,
         .in_place = false,
     }
 }
@@ -373,9 +373,9 @@ render_entry :: fn(name: string) -> string {
 // named after it. The manifest says it in JSON (`render_manifest`), the driver
 // in code (`render_driver`), which has no place for the name and the version.
 scaffolded_manifest :: fn(name: string) -> Manifest = Manifest {
-    .name = name,
+    .name,
     .version = "0.1.0",
-    .entries = [ManifestEntry { .name = name, .path = ENTRY_PATH }],
+    .entries = [ManifestEntry { .name, .path = ENTRY_PATH }],
 }
 
 /// One line: `build/` holds every artefact, the binary, the generated C, a

@@ -132,10 +132,10 @@ read_or_fail :: fn(path: string) -> string | null {
 
 // An entry of the walk, of kind `kind`, named `name`, at `path`.
 walk_entry :: fn(path: string, name: string, kind: EntryKind) -> WalkEntry = WalkEntry {
-    .path = path,
+    .path,
     .relative = path,
-    .name = name,
-    .kind = kind,
+    .name,
+    .kind,
     .depth = 1,
 }
 

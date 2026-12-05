@@ -71,7 +71,7 @@ read_pattern :: fn(d: DeclReader) -> AST.Pattern | ProtocolError {
     return match form {
         "is"       -> d.read_is_pattern(span)
         "struct"   -> d.read_struct_pattern(span)
-        "wildcard" -> AST.WildcardPattern { .span = span }
+        "wildcard" -> AST.WildcardPattern { .span }
         "variant"  -> d.read_variant_pattern(span)
         "literal"  -> d.read_literal_pattern(span)
         "range"    -> d.read_range_pattern(span)
@@ -89,15 +89,15 @@ read_is_pattern :: fn(d: DeclReader, span: Span) -> AST.IsPattern | ProtocolErro
         return inner
     }
     return AST.IsPattern {
-        .span = span,
-        .ty = ty,
-        .inner = inner,
+        .span,
+        .ty,
+        .inner,
     }
 }
 
 read_struct_pattern :: fn(d: DeclReader, span: Span) -> AST.StructPattern | ProtocolError {
     fields :: d.read_list(read_struct_pattern_field) else return fields
-    return AST.StructPattern { .span = span, .fields = fields }
+    return AST.StructPattern { .span, .fields }
 }
 
 read_struct_pattern_field :: fn(d: DeclReader) -> AST.StructPatternField | ProtocolError {
@@ -106,10 +106,10 @@ read_struct_pattern_field :: fn(d: DeclReader) -> AST.StructPatternField | Proto
     name_span :: d.read_span() else return name_span
     value :: d.read_pattern_field_value() else return value
     return AST.StructPatternField {
-        .span = span,
-        .name = name,
-        .name_span = name_span,
-        .value = value,
+        .span,
+        .name,
+        .name_span,
+        .value,
     }
 }
 
@@ -118,23 +118,23 @@ read_pattern_field_value :: fn(d: DeclReader) -> AST.PatternFieldValue | Protoco
     if form == "binding" {
         span :: d.read_span() else return span
         name :: d.fields.read_field() else return name
-        return AST.PatternBinding { .name = name, .span = span }
+        return AST.PatternBinding { .name, .span }
     }
     if form != "literal" {
         return ProtocolError { .msg = "`${form}` is no field of a struct pattern" }
     }
     value :: d.read_expr() else return value
-    return AST.PatternLiteral { .value = value }
+    return AST.PatternLiteral { .value }
 }
 
 read_variant_pattern :: fn(d: DeclReader, span: Span) -> AST.EnumVariantPattern | ProtocolError {
     variant :: d.fields.read_field() else return variant
-    return AST.EnumVariantPattern { .span = span, .variant = variant }
+    return AST.EnumVariantPattern { .span, .variant }
 }
 
 read_literal_pattern :: fn(d: DeclReader, span: Span) -> AST.LiteralPattern | ProtocolError {
     value :: d.read_expr() else return value
-    return AST.LiteralPattern { .span = span, .value = value }
+    return AST.LiteralPattern { .span, .value }
 }
 
 read_range_pattern :: fn(d: DeclReader, span: Span) -> AST.RangePattern | ProtocolError {
@@ -142,14 +142,14 @@ read_range_pattern :: fn(d: DeclReader, span: Span) -> AST.RangePattern | Protoc
     lower :: d.read_expr() else return lower
     upper :: d.read_expr() else return upper
     return AST.RangePattern {
-        .span = span,
-        .inclusive = inclusive,
-        .lower = lower,
-        .upper = upper,
+        .span,
+        .inclusive,
+        .lower,
+        .upper,
     }
 }
 
 read_or_pattern :: fn(d: DeclReader, span: Span) -> AST.OrPattern | ProtocolError {
     patterns :: d.read_list(read_pattern) else return patterns
-    return AST.OrPattern { .span = span, .patterns = patterns }
+    return AST.OrPattern { .span, .patterns }
 }

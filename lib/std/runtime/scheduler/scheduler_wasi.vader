@@ -85,8 +85,8 @@ spawn_thread :: fn(entry: fn() -> void, number: i64, site: string = "") -> i64 {
     launcher :: running(s)
     thread :: WasiThread {
         .handle = s.next_handle,
-        .number = number,
-        .site = site,
+        .number,
+        .site,
         .parent = launcher.handle,
         .outlives = launcher.unwinding,
         .ready = true,

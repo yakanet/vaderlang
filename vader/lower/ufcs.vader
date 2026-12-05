@@ -131,7 +131,7 @@ method_target :: fn(
         if forwarding != null {
             return IntrinsicTarget {
                 .forwarder = callee.decl,
-                .forwarding = forwarding,
+                .forwarding,
                 .signature = forwarding_signature(ctx, forwarding, receiver.type),
             }
         }
@@ -148,7 +148,7 @@ method_target :: fn(
     receiver_type :: receiver.type
     trait_key :: virtual_trait(ctx, callee, field, receiver_type)
     if trait_key != null {
-        return VirtualTarget { .trait_key = trait_key, .params = member_params(ctx, field) }
+        return VirtualTarget { .trait_key, .params = member_params(ctx, field) }
     }
     // `equals` on an enum is built in, and through a bound on a primitive or an
     // enum it is the comparison itself, as it is on a distinct that has no
@@ -327,7 +327,7 @@ register_nongeneric_imported_fn :: fn(ctx: FnLowerCtx, fn_sym: Symbol) -> void {
 /// @param type    the reference's type.
 fn_reference :: fn(ctx: FnLowerCtx, symbol: Symbol, span: Span, type: Type) -> LoweredIdent {
     register_nongeneric_imported_fn(ctx, symbol)
-    return LoweredIdent { .span = span, .type = type, .symbol = symbol }
+    return LoweredIdent { .span, .type, .symbol }
 }
 
 /// Record a referenced module-level `const` for end-of-project

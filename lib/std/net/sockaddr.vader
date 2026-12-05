@@ -65,11 +65,11 @@ address_of :: fn(encoded: u8[]) -> SocketAddress | IOError {
     port :: (u16(encoded[2]) << 8) | u16(encoded[3])
     if family == FAMILY_IPV4 {
         octets :: encoded[IPV4_OFFSET..<IPV4_OFFSET + IPV4_BYTES].clone()
-        return SocketAddress { .ip = Ipv4 { .octets = octets }, .port = port }
+        return SocketAddress { .ip = Ipv4 { .octets }, .port }
     }
     if family == FAMILY_IPV6 {
         octets :: encoded[IPV6_OFFSET..<IPV6_OFFSET + IPV6_BYTES].clone()
-        return SocketAddress { .ip = Ipv6 { .octets = octets }, .port = port }
+        return SocketAddress { .ip = Ipv6 { .octets }, .port }
     }
     return IOError { .msg = "the socket has an address of family ${family}, not an IP address" }
 }

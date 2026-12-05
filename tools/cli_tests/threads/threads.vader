@@ -85,7 +85,7 @@ run_case :: fn(
     changes: [string, string | null][]: [["THREADS_CASE", name], ["VADER_GC_POISON", "1"]]
     options :: RunOptions {
         .env = changes + env,
-        .feed = feed,
+        .feed,
         .timeout = LONG_TIMEOUT,
     }
     if engine == .Vm {

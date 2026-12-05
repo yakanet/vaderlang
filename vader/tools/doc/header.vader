@@ -82,7 +82,7 @@ test_header_summary_keeps_a_sentence_with_a_colon :: fn() -> void {
 
 // A file of the module `app` parsed from `content`, under `path`.
 app_file :: fn(path: string, content: string) -> SourceFile =
-    SourceFile { .path = path, .content = content, .program = parse_source(content, path).program }
+    SourceFile { .path, .content, .program = parse_source(content, path).program }
 
 @test
 test_module_header_ignores_a_file_the_compiler_wrote :: fn() -> void {

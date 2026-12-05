@@ -144,7 +144,7 @@ shown_at_origin :: fn(d: Diagnostic, origin: Related) -> Diagnostic {
     detail :: if d.detail.is_empty() { where } else { "${d.detail}, ${where}" }
     return Diagnostic {
         ...d,
-        .detail = detail,
+        .detail,
         .primary = origin.span,
         .related = [],
         .fixes = [],
@@ -154,7 +154,7 @@ shown_at_origin :: fn(d: Diagnostic, origin: Related) -> Diagnostic {
 send_diagnostics :: fn(uri: string, items: JsonValue[]) -> void {
     params :: Map<string, JsonValue> {}
     params["uri"]         = JsonString(uri)
-    params["diagnostics"] = JsonArray { .items = items }
+    params["diagnostics"] = JsonArray { .items }
     write_frame(encode_notification("textDocument/publishDiagnostics", JsonObject { .entries = params }))
 }
 

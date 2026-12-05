@@ -152,9 +152,9 @@ import "vader/core/types"
 
 // A function symbol of the module `test`.
 test_fn_symbol :: fn(id: i32, name: string) -> Symbol = Symbol {
-    .id = id,
+    .id,
     .kind = .Fn,
-    .name = name,
+    .name,
     .module = "test",
     .module_name = "test",
     .visibility = .Private,
@@ -166,7 +166,7 @@ test_fn_decl :: fn(sym: Symbol, body: LoweredBlock) -> LoweredFnDecl = LoweredFn
     .mangled = sym.name,
     .params = [],
     .return_type = TY_VOID,
-    .body = body,
+    .body,
     .origin = MonoEntry {
         .id = sym.id,
         .is_main = false,
@@ -183,7 +183,7 @@ test_fn_decl :: fn(sym: Symbol, body: LoweredBlock) -> LoweredFnDecl = LoweredFn
 captured_let_project :: fn(value: LoweredExpr) -> LoweredProject {
     binding :: LoweredLet {
         .span = empty_span(), .name = "x", .symbol = test_fn_symbol(1, "x"), .type = TY_BOOL,
-        .value = value,
+        .value,
     }
     f :: test_fn_decl(test_fn_symbol(2, "f"), mk_void_block([binding], empty_span()))
     return one_module_project([f])
@@ -195,7 +195,7 @@ one_module_project :: fn(decls: LoweredDecl[]) -> LoweredProject {
     project.modules["m"] = LoweredModule {
         .module_id = "m",
         .display_path = "m",
-        .decls = decls,
+        .decls,
     }
     return project
 }

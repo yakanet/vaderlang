@@ -120,9 +120,9 @@ resolved_interface :: fn(value: ComptimeValue) -> WasmInterface | null {
     name :: string_field(value, "name") else return null
     version :: string_field(value, "version") else return null
     return WasmInterface {
-        .package = package,
-        .name = name,
-        .version = version,
+        .package,
+        .name,
+        .version,
     }
 }
 
@@ -147,7 +147,7 @@ check_one_binary_per_name :: fn(
         return
     }
     first :: first_of_name[library.name] else {
-        first_of_name[library.name] = NamedLibrary { .symbol = symbol, .library = library }
+        first_of_name[library.name] = NamedLibrary { .symbol, .library }
         return
     }
     fields :: differing_binary_fields(first.library, library)
@@ -228,11 +228,11 @@ resolved_library :: fn(value: ComptimeValue, folder: string) -> CLibrary | null 
         resolved.push(path_beside(folder, archive))
     }
     return CLibrary {
-        .name = name,
-        .headers = headers,
+        .name,
+        .headers,
         .include = folder_beside(folder, include),
         .archives = resolved,
-        .system = system,
+        .system,
     }
 }
 

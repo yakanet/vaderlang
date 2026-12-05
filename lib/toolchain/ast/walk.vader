@@ -469,7 +469,7 @@ import "toolchain/span"
 
 ident :: fn(name: string) -> IdentExpr = IdentExpr {
     .span = empty_span(),
-    .name = name,
+    .name,
     .implicit_dot = false,
 }
 
@@ -501,14 +501,14 @@ sum_of :: fn(left: Expr, right: Expr) -> BinaryExpr = BinaryExpr {
     .span = empty_span(),
     .op = .Add,
     .op_span = empty_span(),
-    .left = left,
-    .right = right,
+    .left,
+    .right,
 }
 
 empty_block :: fn(trailing: Expr) -> BlockExpr = BlockExpr {
     .span = empty_span(),
     .stmts = [],
-    .trailing = trailing,
+    .trailing,
 }
 
 lambda_of :: fn(param_type: Expr, body: Expr) -> LambdaExpr {

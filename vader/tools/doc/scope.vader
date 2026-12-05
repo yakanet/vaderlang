@@ -72,7 +72,7 @@ export check_scope :: fn(inputs: DocInputs) -> DocCheck {
     diags.push_all(project.diags)
     result :: Tc.check_project_with_bodies(project, diags)
     diags.push_all(collect_body_diags(result))
-    return DocCheck { .project = project, .typed = result.all_modules, .diags = diags }
+    return DocCheck { .project, .typed = result.all_modules, .diags }
 }
 
 // What the load reads before the disk: the synthetic entry, whose module imports

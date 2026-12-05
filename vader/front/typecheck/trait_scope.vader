@@ -408,5 +408,5 @@ export with_receiver :: fn(signature: Type, receiver: Type) -> Type {
     }
     params: Type[]: [receiver]
     params.push_all(signature.params)
-    return FnType { ...signature, .params = params }
+    return FnType { ...signature, .params }
 }

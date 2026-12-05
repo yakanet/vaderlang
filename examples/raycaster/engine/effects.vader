@@ -87,7 +87,7 @@ leave_on_shot :: fn(level: Level, player: Player, distance: f64, kind: EffectKin
     level.effects.push(Effect {
         .x = player.x + player.direction_x * distance,
         .y = player.y + player.direction_y * distance,
-        .kind = kind,
+        .kind,
     })
 }
 

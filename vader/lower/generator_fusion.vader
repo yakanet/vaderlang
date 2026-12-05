@@ -51,15 +51,15 @@ build_gen_sink :: fn(
         return GenInlineSink {
             .binding_symbol = elem_sym,
             .binding_name = elem_sym.name,
-            .element_type = element_type,
+            .element_type,
             .body = prepend_stmts_to_block(destructure, body),
         }
     }
     return GenInlineSink {
-        .binding_symbol = binding_symbol,
-        .binding_name = binding_name,
-        .element_type = element_type,
-        .body = body,
+        .binding_symbol,
+        .binding_name,
+        .element_type,
+        .body,
     }
 }
 
@@ -108,9 +108,9 @@ call_target :: fn(ctx: FnLowerCtx, call: AST.CallExpr) -> CallTarget | null {
     }
     return CallTarget {
         .callee = symbol,
-        .owner = owner,
-        .decl = decl,
-        .args = args,
+        .owner,
+        .decl,
+        .args,
     }
 }
 
@@ -388,12 +388,12 @@ try_descend_gen_combinator :: fn(ctx: FnLowerCtx, call: AST.CallExpr) -> IterCha
     }
     cloned_arg :: if arg_sym is Symbol { clone_of(instance, arg_sym) } else { null }
     return mk_generator_chain(source, GenComboLayer {
-        .decl = decl, .subst = subst_opt, .owner = owner,
+        .decl, .subst = subst_opt, .owner,
         .loop_id = primary.loop_id, .loopvar = clone_of(instance, primary_loopvar),
         .inner = primary.inner,
-        .arg_sym = cloned_arg, .arg_expr = data_arg, .arg_slot = arg_slot,
-        .output_elem = output_elem,
-        .prelude = primary.prelude, .extra_sources = cloned_extras, .instance = instance,
+        .arg_sym = cloned_arg, .arg_expr = data_arg, .arg_slot,
+        .output_elem,
+        .prelude = primary.prelude, .extra_sources = cloned_extras, .instance,
     }, call.span)
 }
 
@@ -589,7 +589,7 @@ fuse_source_loop :: fn(
     emitted :: emit_fused_chain(ctx, binding.source, outer_span, inner_template)
     out: LoweredStmt[]: []
     if binding.prelude.len() > 0 {
-        prelude_expr: AST.Expr: AST.BlockExpr { .span = span, .stmts = binding.prelude, .trailing = null }
+        prelude_expr: AST.Expr: AST.BlockExpr { .span, .stmts = binding.prelude, .trailing = null }
         prelude_lowered :: lower_expr(gen_ctx, prelude_expr)
         if prelude_lowered is LoweredBlock { out.push_all(prelude_lowered.stmts) }
     }
@@ -636,12 +636,12 @@ try_descend_gen_source :: fn(ctx: FnLowerCtx, call: AST.CallExpr) -> IterChain |
     // Minted last: a descent that gives up must leave no ids or clones behind.
     instance :: new_inline_instance(ctx.project, target.callee.id, decl, owner) else return null
     source :: GenSourceCall {
-        .decl = decl,
-        .owner = owner,
-        .signature = signature,
-        .subst = subst,
+        .decl,
+        .owner,
+        .signature,
+        .subst,
         .args = target.args,
-        .instance = instance,
+        .instance,
     }
     return mk_gen_source_chain(source, element, call.span)
 }
@@ -678,12 +678,12 @@ try_descend_into_gen_source :: fn(ctx: FnLowerCtx, expr: AST.Expr, span: Span) -
     callee_id :: impl_member_id(ctx, decl)
     instance :: new_inline_instance(ctx.project, callee_id, decl, owner) else return null
     source :: GenSourceCall {
-        .decl = decl,
-        .owner = owner,
-        .signature = signature,
-        .subst = subst,
+        .decl,
+        .owner,
+        .signature,
+        .subst,
         .args = [expr],
-        .instance = instance,
+        .instance,
     }
     return mk_gen_source_chain(source, element, span)
 }
@@ -693,7 +693,7 @@ mk_gen_source_chain :: fn(source: GenSourceCall, element: Type, span: Span) = It
     .kind = .GenSource,
     .range_lower = null, .range_upper = null, .inclusive = false,
     .element_type = element, .gen_source = source,
-    .source = null, .span = span,
+    .source = null, .span,
 }
 
 // The id an inlined impl member's instances are keyed on: a member has no resolver

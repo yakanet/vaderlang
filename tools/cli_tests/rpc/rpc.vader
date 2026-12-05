@@ -67,7 +67,7 @@ export frames_of :: fn(text: string) -> Frames {
         messages.push(message)
         rest = parts.1.byte_slice(length, parts.1.byte_len())
     }
-    return Frames { .messages = messages, .rest = rest }
+    return Frames { .messages, .rest }
 }
 
 /// The integer at the end of `path` from `value`, as `member_at` follows it: the
@@ -148,7 +148,7 @@ export open_session :: fn(
     options: RunOptions = RunOptions {},
 ) -> Session | ProcessError {
     child :: spawn_vader(args, options) else return child
-    return Session { .child = child }
+    return Session { .child }
 }
 
 /// Write `message` to the server.

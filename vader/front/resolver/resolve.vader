@@ -144,7 +144,7 @@ export resolve_module :: fn(program: Program, module_path: string, factory: Symb
     file :: SourceFile {
         .path = program.file,
         .content = "",
-        .program = program,
+        .program,
     }
     return resolve_module_files(
         [file],
@@ -192,29 +192,29 @@ export resolve_module_files :: fn(
     resolved :: resolve_module_programs(programs, scopes, module_path, factory)
     resolved.diags.push_all(clashes)
     return ResolvedModule {
-        .path             = module_path,
-        .display_path     = display_path,
-        .symbols          = collected.symbols.values().collect().sort_by_name(),
-        .import_bindings  = bindings,
-        .idents           = resolved.idents,
-        .immutable_locals = resolved.immutable_locals,
-        .fallback_names   = resolved.fallback_names,
-        .rebind_free      = resolved.rebind_free,
-        .loop_rebinds     = resolved.loop_rebinds,
-        .closure_rebound  = resolved.closure_rebound,
-        .fn_overloads     = collected.fn_overloads,
-        .declarations     = declaration_index(collected),
-        .imports_to       = Map<i32, Symbol> {},
-        .alias_types      = Map<i32, Type> {},
-        .alias_params     = Map<i32, TypeParamType[]> {},
-        .type_param_bounds = resolved.type_param_bounds,
-        .trait_self_params = resolved.trait_self_params,
-        .diags            = resolved.diags,
-        .module_decorators = decorators_above_module(files),
-        .deprecated_messages = Map<i32, string> {},
-        .namespace_member_types = Map<i32, Map<string, Type>> {},
+        .path                      = module_path,
+        .display_path,
+        .symbols                   = collected.symbols.values().collect().sort_by_name(),
+        .import_bindings           = bindings,
+        .idents                    = resolved.idents,
+        .immutable_locals          = resolved.immutable_locals,
+        .fallback_names            = resolved.fallback_names,
+        .rebind_free               = resolved.rebind_free,
+        .loop_rebinds              = resolved.loop_rebinds,
+        .closure_rebound           = resolved.closure_rebound,
+        .fn_overloads              = collected.fn_overloads,
+        .declarations              = declaration_index(collected),
+        .imports_to                = Map<i32, Symbol> {},
+        .alias_types               = Map<i32, Type> {},
+        .alias_params              = Map<i32, TypeParamType[]> {},
+        .type_param_bounds         = resolved.type_param_bounds,
+        .trait_self_params         = resolved.trait_self_params,
+        .diags                     = resolved.diags,
+        .module_decorators         = decorators_above_module(files),
+        .deprecated_messages       = Map<i32, string> {},
+        .namespace_member_types    = Map<i32, Map<string, Type>> {},
         .namespace_private_members = Map<i32, Map<string, bool>> {},
-        .namespace_member_symbols = Map<i32, Map<string, Symbol>> {},
+        .namespace_member_symbols  = Map<i32, Map<string, Symbol>> {},
     }
 }
 
@@ -230,7 +230,7 @@ file_scope :: fn(
     ambiguous :: wildcard_ambiguities(name_index, imports.paths, imports.excludes, core_seed)
     return FileScope {
         .root       = file_root_scope(builtins, collected, imports, name_index, core_seed),
-        .ambiguous  = ambiguous,
+        .ambiguous,
         .overloaded = function_clashes(name_index, ambiguous),
     }
 }
@@ -289,7 +289,7 @@ export file_imports :: fn(collected: CollectedModule, file: string) -> FileImpor
             return imports
         }
     }
-    return FileImports { .file = file }
+    return FileImports { .file }
 }
 
 /// The unqualified names a file of the module sees at its top level, each layer

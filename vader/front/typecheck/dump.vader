@@ -74,7 +74,7 @@ modules_in_scope :: fn(
         loaded :: project.modules[id] else continue
         if module_in_scope(typed.resolved.display_path, scope) {
             exprs :: written_exprs(concat_file_decls(loaded.module.files))
-            selected.push(DumpedModule { .typed = typed, .exprs = exprs })
+            selected.push(DumpedModule { .typed, .exprs })
         }
     }
     return sort(selected, (a, b) -> a.typed.resolved.path < b.typed.resolved.path)
@@ -236,7 +236,7 @@ dump_call_sites :: fn(m: DumpedModule) -> string {
     sites: DumpedSite[]: []
     for role in all_roles() {
         for [id, callee] in sites_of(m.typed.call_sites, role) {
-            sites.push(DumpedSite { .span = node_span(m, id), .role = role, .callee = callee })
+            sites.push(DumpedSite { .span = node_span(m, id), .role, .callee })
         }
     }
     sb :: StringBuilder {}

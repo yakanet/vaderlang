@@ -105,7 +105,7 @@ fill_omitted_defaults :: fn(
             continue
         }
         current :: FillingDefault {
-            .key = key,
+            .key,
             .owner = field.owner.symbol,
             .field = name,
             .span = default.span,

@@ -139,7 +139,7 @@ kept_layer :: fn(self: SharedAnalysis, view: LoadedProject, key: string) -> Fx.E
 // and keep the summary.
 made_layer :: fn(self: SharedAnalysis, view: LoadedProject, key: string) -> Fx.EffectBase {
     base :: Fx.summarise_layer(view, layer_result(view, self.typed))
-    self.effects[view.entry] = LayerEffects { .key = key, .base = base }
+    self.effects[view.entry] = LayerEffects { .key, .base }
     return base
 }
 

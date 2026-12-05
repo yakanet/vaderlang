@@ -174,8 +174,8 @@ export failure_unless :: fn(succeeded: bool, msg: string) -> void | IOError {
 // it when `kind` does not.
 classified_error :: fn(msg: string, kind: IOErrorKind, code: i32) = IOError {
     .msg = describe_io_error_kind(kind, msg),
-    .kind = kind,
-    .code = code,
+    .kind,
+    .code,
 }
 
 // The classification of the POSIX code `e`. An `if` chain, not a `match`: an arm

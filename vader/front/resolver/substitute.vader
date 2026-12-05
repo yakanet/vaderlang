@@ -162,7 +162,7 @@ test_substitute_recurses_into_fn_type :: fn() -> void {
     src :: AST.FnTypeExpr {
         .span = empty_span(),
         .id = AST.UNASSIGNED_NODE_ID,
-        .params = params,
+        .params,
         .return_type = make_ident("T"),
     }
     subst :: new_subst()
@@ -199,7 +199,7 @@ test_substitute_recurses_into_generic_inst :: fn() -> void {
         .span = empty_span(),
         .id = AST.UNASSIGNED_NODE_ID,
         .callee = make_ident("Foo"),
-        .type_args = type_args,
+        .type_args,
     }
     subst :: new_subst()
     bind(subst, "T", make_ident("i32"))
@@ -221,7 +221,7 @@ make_ident :: fn(name: string) -> AST.IdentExpr {
     return AST.IdentExpr {
         .span = empty_span(),
         .id = AST.UNASSIGNED_NODE_ID,
-        .name = name,
+        .name,
         .implicit_dot = false,
     }
 }

@@ -91,7 +91,7 @@ read_binding :: fn(d: DeclReader) -> AST.LetBinding | ProtocolError {
     return match form {
         "name"     -> d.read_simple_binding(span)
         "tuple"    -> d.read_tuple_binding(span)
-        "wildcard" -> AST.WildcardBinding { .span = span }
+        "wildcard" -> AST.WildcardBinding { .span }
         "rest"     -> d.read_rest_binding(span)
         _          -> ProtocolError { .msg = "`${form}` is no binding" }
     }
@@ -101,9 +101,9 @@ read_simple_binding :: fn(d: DeclReader, span: Span) -> AST.SimpleBinding | Prot
     name :: d.fields.read_field() else return name
     name_span :: d.read_span() else return name_span
     return AST.SimpleBinding {
-        .span = span,
-        .name = name,
-        .name_span = name_span,
+        .span,
+        .name,
+        .name_span,
     }
 }
 
@@ -114,16 +114,16 @@ read_parameter_pattern :: fn(d: DeclReader) -> AST.TupleBinding | ProtocolError 
 
 read_tuple_binding :: fn(d: DeclReader, span: Span) -> AST.TupleBinding | ProtocolError {
     elements :: d.read_list(read_binding) else return elements
-    return AST.TupleBinding { .span = span, .elements = elements }
+    return AST.TupleBinding { .span, .elements }
 }
 
 read_rest_binding :: fn(d: DeclReader, span: Span) -> AST.RestBinding | ProtocolError {
     name :: d.fields.read_field() else return name
     name_span :: d.read_span() else return name_span
     return AST.RestBinding {
-        .span = span,
-        .name = name,
-        .name_span = name_span,
+        .span,
+        .name,
+        .name_span,
     }
 }
 
@@ -131,12 +131,12 @@ read_target :: fn(d: DeclReader) -> AST.AssignTarget | ProtocolError {
     form :: d.fields.read_field() else return form
     span :: d.read_span() else return span
     if form == "wildcard" {
-        return AST.WildcardTarget { .span = span }
+        return AST.WildcardTarget { .span }
     }
     place :: d.read_expr() else return place
     return match form {
-        "place" -> AST.PlaceTarget { .span = span, .place = place }
-        "rest"  -> AST.RestTarget { .span = span, .place = place }
+        "place" -> AST.PlaceTarget { .span, .place }
+        "rest"  -> AST.RestTarget { .span, .place }
         _       -> ProtocolError { .msg = "`${form}` is no target of an assignment" }
     }
 }
@@ -154,10 +154,10 @@ read_loop_var :: fn(d: DeclReader) -> AST.LoopVar | ProtocolError {
 read_named_var :: fn(d: DeclReader) -> AST.NamedVar | ProtocolError {
     span :: d.read_span() else return span
     name :: d.fields.read_field() else return name
-    return AST.NamedVar { .name = name, .span = span }
+    return AST.NamedVar { .name, .span }
 }
 
 read_destructure_var :: fn(d: DeclReader) -> AST.DestructureVar | ProtocolError {
     pattern :: d.read_binding() else return pattern
-    return AST.DestructureVar { .pattern = pattern }
+    return AST.DestructureVar { .pattern }
 }

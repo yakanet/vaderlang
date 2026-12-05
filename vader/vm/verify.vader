@@ -126,7 +126,7 @@ merge :: fn(
 defect :: fn(f: bc.BcFunction, pc: i64, message: string) = VerifyError {
     .function = f.name,
     .pc       = i32(pc),
-    .message  = message,
+    .message,
 }
 
 op_text :: fn(op: bc.Op) -> string {

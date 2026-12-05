@@ -352,8 +352,8 @@ find_snippets :: fn(found: Discovery, phases: string[]) -> void {
         if kept.len() > 0 {
             found.cases.push(
                 Case {
-                    .name = name,
-                    .dir = dir,
+                    .name,
+                    .dir,
                     .phases = kept,
                     .modules = config.modules,
                     .vm_from_build = vm_from_build(dir, config),

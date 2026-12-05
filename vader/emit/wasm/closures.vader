@@ -231,7 +231,7 @@ indirect_call :: fn(
     }
     // The function value comes past the arguments.
     called :: ctx.entry_call(i32(count), arguments)
-    frame :: HelperFrame { .signature = signature }
+    frame :: HelperFrame { .signature }
     if signature.results.len() == 0 {
         return ctx.define_tree_helper(key, frame, [drop(called)])
     }

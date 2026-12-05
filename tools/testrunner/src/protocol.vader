@@ -166,11 +166,11 @@ json_strings :: fn(values: string[]) -> JsonArray {
     for value in values {
         items.push(JsonString(value))
     }
-    return JsonArray { .items = items }
+    return JsonArray { .items }
 }
 
 record :: fn(entries: Map<string, JsonValue>) -> string =
-    sequence_entry(JsonObject { .entries = entries })
+    sequence_entry(JsonObject { .entries })
 
 // ---- reading ----------------------------------------------------------------
 
@@ -181,13 +181,13 @@ read_request :: fn(line: string) -> Case | null {
     named :: string_member(message, "target") else return null
     target :: parse_target(named) else return null
     return Case {
-        .name = name,
+        .name,
         .dir = string_member(message, "dir") else return null,
         .entry = string_member(message, "entry") else return null,
         .snapshot = string_member(message, "snapshot"),
         .phases = strings_member(message, "stages"),
         .modules = strings_member(message, "modules"),
-        .target = target,
+        .target,
         .vm_from_build = string_member(message, "vm_from") == "build",
         .expected_tasks = string_member(message, "expect"),
     }

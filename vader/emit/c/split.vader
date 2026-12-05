@@ -82,8 +82,8 @@ export emit_c_units :: fn(m: BytecodeModule, opts: CEmitOptions) -> CUnits {
     push_foreign_units(ctx, names, units)
     return CUnits {
         .main = single_unit(ctx, opts.entry_mangled),
-        .names = names,
-        .units = units,
+        .names,
+        .units,
     }
 }
 
@@ -227,7 +227,7 @@ export emit_c_split :: fn(m: BytecodeModule, opts: CEmitOptions, header_name: st
         .header = header.printed_text(),
         .imports = imports.printed_text(),
         .globals = globals.printed_text(),
-        .units = units,
+        .units,
         .unit_names = names,
     }
 }

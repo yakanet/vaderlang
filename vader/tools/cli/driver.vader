@@ -367,7 +367,7 @@ export run_build_driver :: fn(command: string, root: string, request: DriverRequ
     launch :: DriverLaunch {
         .project_root = root,
         .mode = request.mode,
-        .cc = cc,
+        .cc,
         .ldflags = request.build.ldflags,
     }
     argv :: [exe]
@@ -425,8 +425,8 @@ rebuild_driver :: fn(
     // artefact nobody diffs or ships. It is built for this machine, the only one
     // whose toolchain it can invoke, whatever `--target` says of the project.
     request :: BuildRequest {
-        .cc = cc,
-        .ldflags = ldflags,
+        .cc,
+        .ldflags,
         .cc_jobs = DRIVER_CC_JOBS,
     }
     binary :: driver_binary_path(root)

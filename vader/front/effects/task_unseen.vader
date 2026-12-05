@@ -98,7 +98,7 @@ unseen_values :: fn(
     typed: TypedProgram,
     site: Site,
 ) -> Unseen[] {
-    names :: Bindings { .typed = typed, .lets = shape.lets }
+    names :: Bindings { .typed, .lets = shape.lets }
     out: Unseen[]: []
     if runs_unknown_value(site) {
         call :: shape.calls.find((c) -> same_span(c.span, site.at))

@@ -152,9 +152,9 @@ export doc_sections :: fn(text: string) -> DocSections {
     return DocSections {
         .prose = prose.join("\n").trim(),
         .params = params.map(doc_param).collect(),
-        .returns = returns,
-        .errors = errors,
-        .example = example,
+        .returns,
+        .errors,
+        .example,
     }
 }
 
@@ -250,7 +250,7 @@ is_name_byte :: fn(b: u8) -> bool = b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z'
 doc_param :: fn(payload: string) -> DocParam {
     name :: doc_param_name(payload)
     return DocParam {
-        .name = name,
+        .name,
         .text = payload.byte_slice(name.byte_len(), payload.byte_len()).trim(),
     }
 }

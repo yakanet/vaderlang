@@ -119,7 +119,7 @@ start_guest_thread :: fn(
     body :: () -> run_guest_thread(state, entry, is_comptime, session)
     // Named alike by the host, in a deadlock it reports.
     thread :: spawn_thread(body, number, site)
-    guest_threads().live[thread] = GuestThread { .number = number, .site = site }
+    guest_threads().live[thread] = GuestThread { .number, .site }
     return HostOk { .value = I64Val(thread) }
 }
 

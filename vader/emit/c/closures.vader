@@ -276,7 +276,7 @@ scan_fn_value_usage :: fn(fns: BcFunction[]) -> FnValueUsage {
             }
         }
     }
-    return FnValueUsage { .fn_ref_type = fn_ref_type, .is_closure = is_closure, .any = any }
+    return FnValueUsage { .fn_ref_type, .is_closure, .any }
 }
 
 /// Forward decls for the address-taken fn-value closures: split builds only.
@@ -331,7 +331,7 @@ emit_fn_ref_tramp :: fn(ctx: EmitCtx, items: CTopLevel[], fn_index: i32, type_id
         .body = [CExpressionStatement { .expression = cast("void", verbatim("env")) }],
     }
     body.body.push_all(forward_boxed(ctx, cname, tramp_unbox_args(sig.params), sig))
-    items.push(CFunction { .signature = trampoline_signature(ctx, cname, sig), .body = body })
+    items.push(CFunction { .signature = trampoline_signature(ctx, cname, sig), .body })
     value :: initializer_list([
         object_header(unsigned(i64(type_id))),
         cast("void*", address_of(verbatim("vader_fn_tramp_${cname}"))),
@@ -340,7 +340,7 @@ emit_fn_ref_tramp :: fn(ctx: EmitCtx, items: CTopLevel[], fn_index: i32, type_id
     items.push(CGlobal {
         .storage = global_storage(ctx.split),
         .type = "vader_fn_t",
-        .declarator = CDeclarator { .name = "vader_fn_static_${cname}", .value = value },
+        .declarator = CDeclarator { .name = "vader_fn_static_${cname}", .value },
     })
 }
 
@@ -361,7 +361,7 @@ emit_closure_lift :: fn(ctx: EmitCtx, items: CTopLevel[], fn_index: i32) -> void
     arguments.push_all(lift_unbox_tail(sig.params))
     body :: CBlock { .body = [] }
     body.body.push_all(forward_boxed(ctx, cname, arguments, sig))
-    items.push(CFunction { .signature = lift_signature(ctx, cname, sig), .body = body })
+    items.push(CFunction { .signature = lift_signature(ctx, cname, sig), .body })
 }
 
 /// Head of an erased-ABI wrapper: a `fn.ref` trampoline or a `make_closure`
@@ -375,7 +375,7 @@ erased_wrapper_signature :: fn(ctx: EmitCtx, name: string, count: i64) -> CSigna
     CSignature {
         .storage = wrapper_storage(ctx.split),
         .result = "vader_box_t",
-        .name = name,
+        .name,
         .parameters = erased_parameters(count),
     }
 

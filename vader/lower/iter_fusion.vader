@@ -82,8 +82,8 @@ IterChain :: struct {
 mk_opaque_iter_chain :: fn(iter_expr: AST.Expr, elem: Type, span: Span) -> IterChain = IterChain {
     .kind = .OpaqueIter,
     .range_lower = null, .range_upper = null, .inclusive = false,
-    .element_type = elem, .iter_expr = iter_expr,
-    .source = null, .span = span,
+    .element_type = elem, .iter_expr,
+    .source = null, .span,
 }
 
 // Build a `Generator` chain layer over `source`: the inlined `generator`
@@ -92,7 +92,7 @@ mk_generator_chain :: fn(source: IterChain, gen_layer: GenComboLayer, span: Span
     .kind = .Generator,
     .range_lower = null, .range_upper = null, .inclusive = false,
     .element_type = TY_UNRESOLVED,
-    .source = source, .gen_layer = gen_layer, .span = span,
+    .source, .gen_layer, .span,
 }
 
 // Top-level entry: recognise `for x in <chain>` and emit the fused
@@ -123,7 +123,7 @@ try_lower_chain_fusion :: fn(
         .binding_name   = lb.name,
         .binding_symbol = lb.symbol,
         .element_type   = fused_loop_element_type(ctx, in_form.loop_var, for_stmt.span, chain),
-        .user_body      = user_body,
+        .user_body,
         .pattern        = lb.pattern,
     }
     stmts: LoweredStmt[]: []
@@ -293,14 +293,14 @@ unpack_fluent_combinator :: fn(ctx: FnLowerCtx, call: AST.CallExpr) -> FluentCom
         is AST.FieldExpr -> {
             recv_ty :: ctx.typed.ufcs_receiver_types[callee.id] else return null
             fn_arg :: if call.args.len() > 0 { call.args[0].value } else { null }
-            return FluentCombinator { .receiver = callee.target, .fn_arg = fn_arg }
+            return FluentCombinator { .receiver = callee.target, .fn_arg }
         }
         // Direct-call form `map(it, f)` [2 args] or `indexed(it)` [1 arg] :
         // first arg is the receiver, the second (if any) is the transform / predicate.
         is AST.IdentExpr -> {
             if call.args.len() == 0 { return null }
             fn_arg :: if call.args.len() > 1 { call.args[1].value } else { null }
-            return FluentCombinator { .receiver = call.args[0].value, .fn_arg = fn_arg }
+            return FluentCombinator { .receiver = call.args[0].value, .fn_arg }
         }
         _ -> { return null }
     }
@@ -313,7 +313,7 @@ mk_array_chain :: fn(arr_expr: AST.Expr, elem: Type, span: Span, implicit: bool)
     .kind = .Array,
     .range_lower = null, .range_upper = null, .inclusive = false,
     .element_type = elem, .array_expr = arr_expr, .implicit_head = implicit,
-    .source = null, .span = span,
+    .source = null, .span,
 }
 
 descend_array_call :: fn(ctx: FnLowerCtx, call: AST.CallExpr) -> IterChain | null {
@@ -425,8 +425,8 @@ bind_layer_operands :: fn(ctx: FnLowerCtx, chain: IterChain, out: LoweredStmt[])
     }
     return IterChain {
         ...chain,
-        .source = source,
-        .gen_layer = GenComboLayer { ...layer, .extra_sources = extra_sources },
+        .source,
+        .gen_layer = GenComboLayer { ...layer, .extra_sources },
     }
 }
 
@@ -470,10 +470,10 @@ emit_fused_opaque_iter :: fn(
     step_symbol :: fresh_synthetic_symbol(ctx, "fuse_step")
     step_call :: build_step_call(ctx, null, iter_ref, iter_ref.type, step_type, span)
     step_let :: LoweredLet {
-        .span = span, .name = step_symbol.name, .symbol = step_symbol,
+        .span, .name = step_symbol.name, .symbol = step_symbol,
         .type = step_type, .value = step_call,
     }
-    step_ref :: LoweredIdent { .span = span, .type = step_type, .symbol = step_symbol }
+    step_ref :: LoweredIdent { .span, .type = step_type, .symbol = step_symbol }
     is_done :: step_is_done(shape, step_ref, span)
     value_access :: step_value(shape, step_ref, span)
     bind_stmts :: bind_loop_var(ctx, template.binding_symbol, template.binding_name, template.pattern, value_access, element_type, span)
@@ -482,13 +482,13 @@ emit_fused_opaque_iter :: fn(
     body_stmts.push_all(bind_stmts)
     for s in template.user_body.stmts { body_stmts.push(s) }
     if template.user_body.trailing != null {
-        body_stmts.push(LoweredExprStmt { .span = span, .expr = template.user_body.trailing })
+        body_stmts.push(LoweredExprStmt { .span, .expr = template.user_body.trailing })
     }
 
     branch_if :: LoweredExprStmt {
-        .span = span,
+        .span,
         .expr = LoweredIf {
-            .span = span, .type = TY_VOID, .cond = is_done,
+            .span, .type = TY_VOID, .cond = is_done,
             .then_block = mk_void_block(build_break_stmts(span), span),
             .else_block = mk_void_block(body_stmts, span),
         },
@@ -518,14 +518,14 @@ emit_fused_range :: fn(
     // The counter runs on the loop variable itself : nothing but the loop rebinds
     // it (T3041).
     counter_init :: LoweredLet {
-        .span = span,
+        .span,
         .name = template.binding_name,
         .symbol = template.binding_symbol,
         .type = int_type,
         .value = lo,
     }
     counter_ref :: LoweredIdent {
-        .span = span,
+        .span,
         .type = int_type,
         .symbol = template.binding_symbol,
     }
@@ -547,7 +547,7 @@ emit_fused_range :: fn(
             .counter = template.binding_symbol,
             .start = lo,
             .bound = hi,
-            .inclusive = inclusive,
+            .inclusive,
         }
     }
     out.push(loop_stmt)
@@ -571,30 +571,30 @@ emit_fused_array :: fn(
     idx_sym :: fresh_synthetic_symbol(ctx, "fuse_i")
 
     len_let :: LoweredLet {
-        .span = span, .name = len_sym.name, .symbol = len_sym, .type = TY_I64,
-        .value = LoweredArrayLen { .span = span, .type = TY_I64, .target = arr_ref },
+        .span, .name = len_sym.name, .symbol = len_sym, .type = TY_I64,
+        .value = LoweredArrayLen { .span, .type = TY_I64, .target = arr_ref },
     }
     idx_init :: LoweredLet {
-        .span = span, .name = idx_sym.name, .symbol = idx_sym, .type = TY_I64,
-        .value = LoweredIntLit { .span = span, .type = TY_I64, .value = 0 },
+        .span, .name = idx_sym.name, .symbol = idx_sym, .type = TY_I64,
+        .value = LoweredIntLit { .span, .type = TY_I64, .value = 0 },
     }
-    idx_ref :: LoweredIdent { .span = span, .type = TY_I64, .symbol = idx_sym }
-    len_ref :: LoweredIdent { .span = span, .type = TY_I64, .symbol = len_sym }
+    idx_ref :: LoweredIdent { .span, .type = TY_I64, .symbol = idx_sym }
+    len_ref :: LoweredIdent { .span, .type = TY_I64, .symbol = len_sym }
 
     cond :: LoweredBinary {
-        .span = span, .type = TY_BOOL, .op = .Lt, .left = idx_ref, .right = len_ref,
+        .span, .type = TY_BOOL, .op = .Lt, .left = idx_ref, .right = len_ref,
     }
     elem_access :: LoweredIndex {
-        .span = span, .type = elem_type, .target = arr_ref, .index = idx_ref,
+        .span, .type = elem_type, .target = arr_ref, .index = idx_ref,
     }
     bind_stmts :: bind_loop_var(ctx, template.binding_symbol, template.binding_name, template.pattern, elem_access, elem_type, span)
     inc_stmt :: LoweredAssign {
-        .span = span, .target = idx_ref,
+        .span, .target = idx_ref,
         .value = mk_i64_plus_one(idx_ref, span),
     }
 
     loop_stmt :: LoweredLoop {
-        .span = outer_span, .label = null, .cond = cond,
+        .span = outer_span, .label = null, .cond,
         .body = prepend_stmts_to_block(bind_stmts, template.user_body),
         .step = [inc_stmt],
         .turns = LoopTurns {

@@ -166,7 +166,7 @@ find_impl_trait_decl :: fn(
             .TypeAlias -> "an alias"
             _          -> ""
         }
-        return TraitLookup { .trait_decl = null, .other_kind = other_kind }
+        return TraitLookup { .trait_decl = null, .other_kind }
     }
     owner :: project.modules[sym.module] else return unresolved
     named :: trait_named(owner, sym.name) else return unresolved
@@ -193,7 +193,7 @@ through_aliases :: fn(
     // An alias of an alias is followed ; one that comes back to itself stops here.
     for _ in 0..<AST.MAX_TRAIT_ALIAS_DEPTH {
         target :: AST.trait_alias_target(current.decl) else {
-            return TraitLookup { .trait_decl = current.decl, .other_kind = "", .args = args }
+            return TraitLookup { .trait_decl = current.decl, .other_kind = "", .args }
         }
         imports :: file_imports(module.collected, current.file)
         scope :: file_root_scope(no_builtins, module.collected, imports, name_index, core_seed)

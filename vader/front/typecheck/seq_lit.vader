@@ -48,7 +48,7 @@ infer_seq_lit :: fn(
         is TraitType    -> {
             element :: iterator_slot_element(expected)
                 else return infer_no_expected(e, typed, diags)
-            return infer_against_array(e, ArrayType { .element = element }, typed, diags)
+            return infer_against_array(e, ArrayType { .element }, typed, diags)
         }
         is DistinctType -> {
             // Composite-backed distinct newtype (`f: BigInt = [1]`,

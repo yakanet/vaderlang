@@ -155,11 +155,11 @@ sections_of :: fn(s: string) -> VersionSections {
     halves :: s.split_last("+")
     head :: if halves == null { s } else { halves.0 }
     build: string | null: if halves == null { null } else { halves.1 }
-    dash :: prerelease_dash(head) else return VersionSections { .core = head, .build = build }
+    dash :: prerelease_dash(head) else return VersionSections { .core = head, .build }
     return VersionSections {
         .core       = head.byte_slice(0, dash),
         .prerelease = head.byte_slice(dash + 1, head.byte_len()),
-        .build      = build,
+        .build,
     }
 }
 
@@ -417,7 +417,7 @@ partial_to_lower :: fn(p: PartialVersion) -> Version {
 // of the bumped version can satisfy `<upper`. Per node-semver.
 zero_pre :: fn(major: i32, minor: i32, patch: i32) -> Version {
     return Version {
-        .major = major, .minor = minor, .patch = patch,
+        .major, .minor, .patch,
         .prerelease = "0",
         .build      = "",
     }
@@ -521,7 +521,7 @@ parse_comparator_token :: fn(op: TermOp, rest: string) -> RangeTerm[] | ParseErr
         return ParseError { .msg = "primitive comparator missing version" }
     }
     v :: parse(rest) else return ParseError { .msg = "comparator: ${v.message()}" }
-    return [RangeTerm { .op = op, .version = v }]
+    return [RangeTerm { .op, .version = v }]
 }
 
 // Decode the operator (if any) and the residual version-text portion.
@@ -606,7 +606,7 @@ parse_clause :: fn(s: string) -> RangeClause | ParseError {
     if terms.len() == 0 {
         return ParseError { .msg = "clause produced no terms" }
     }
-    return RangeClause { .terms = terms }
+    return RangeClause { .terms }
 }
 
 wildcard_range :: fn() -> VersionRange {

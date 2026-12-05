@@ -144,7 +144,7 @@ CallGroup :: struct {
 // Record a call at `call` to or from the fn `f`, declared in `path`.
 record_call :: fn(self: CallGroups, path: string, f: DeclEntry, call: Span) -> void {
     key :: "${path}:${f.name_span.start.offset}"
-    self.groups.get_or_put_with(key, () -> CallGroup { .path = path, .peer = f }).calls.push(call)
+    self.groups.get_or_put_with(key, () -> CallGroup { .path, .peer = f }).calls.push(call)
 }
 
 // `[{ <side>: item, fromRanges: Range[] }]`, `side` being `from` or `to`. The

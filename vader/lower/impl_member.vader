@@ -158,9 +158,9 @@ member_vtable_slot :: fn(
         return null
     }
     return VtableSlot {
-        .trait_key = trait_key,
+        .trait_key,
         .method = member.name,
-        .instance_key = instance_key,
+        .instance_key,
     }
 }
 
@@ -235,7 +235,7 @@ build_ufcs_member :: fn(
     forwarding :: forwarding_of(ctx.project, member)
     if forwarding != null {
         named :: ufcs_member_named(ctx, mangled, false, arg_types)
-        return UfcsMember { ...named, .forwarding = forwarding }
+        return UfcsMember { ...named, .forwarding }
     }
     // Record the call so the post-lowering pass surfaces the referenced impl
     // members of a lazily lowered module as real fns.
@@ -272,8 +272,8 @@ ufcs_member_named :: fn(
     ctx: FnLowerCtx, mangled: string, is_identity: bool, arg_types: Type[],
 ) -> UfcsMember = UfcsMember {
     .symbol = named_fn_symbol(ctx, mangled),
-    .is_identity = is_identity,
-    .arg_types = arg_types,
+    .is_identity,
+    .arg_types,
 }
 
 // A fn symbol known by its name alone, whose `id = 0` placeholder the call emit
@@ -281,7 +281,7 @@ ufcs_member_named :: fn(
 named_fn_symbol :: fn(ctx: FnLowerCtx, name: string) -> Symbol = Symbol {
     .id          = 0,
     .kind        = .Fn,
-    .name        = name,
+    .name,
     .module      = ctx.typed.resolved.path,
     .module_name = ctx.typed.resolved.path,
     .visibility  = .Private,
@@ -395,13 +395,13 @@ virtual_call :: fn(
     ctx.project.virtually_dispatched_traits.add(trait_key)
     surface_array_variants(ctx, receiver.type, trait_key, method)
     return LoweredVirtualCall {
-        .span        = span,
-        .type        = type,
-        .trait_name  = dispatched_trait(ctx, trait_key, receiver.type),
-        .method      = method,
-        .receiver    = receiver,
-        .args        = args,
-        .param_types = param_types,
+        .span,
+        .type,
+        .trait_name = dispatched_trait(ctx, trait_key, receiver.type),
+        .method,
+        .receiver,
+        .args,
+        .param_types,
     }
 }
 
@@ -587,7 +587,7 @@ checked_conversion :: fn(ctx: FnLowerCtx, call: CallExpr, target: Type) -> Lower
 // distinct takes its own name.
 named_as :: fn(value: LoweredExpr, target: Type, span: Span) -> LoweredExpr {
     if target is DistinctType {
-        return LoweredCast { .span = span, .type = target, .value = value }
+        return LoweredCast { .span, .type = target, .value }
     }
     return value
 }
@@ -613,7 +613,7 @@ emit_value_cast :: fn(ctx: FnLowerCtx, call: CallExpr, type: Type) -> LoweredExp
     }
     if source is EnumType && source.data != null && type !is EnumType {
         value :: as_written_value(ctx, call.args[0].value, lower_expr(ctx, call.args[0].value))
-        return LoweredCast { .span = call.span, .type = type, .value = value }
+        return LoweredCast { .span = call.span, .type, .value }
     }
     arg :: lower_expr(ctx, call.args[0].value)
     // `Target(value)` runs the `into` the typecheck recorded at `value` when
@@ -635,9 +635,9 @@ emit_value_cast :: fn(ctx: FnLowerCtx, call: CallExpr, type: Type) -> LoweredExp
             if equals_type(inner.type, type) {
                 return inner
             }
-            return LoweredCast { .span = call.span, .type = type, .value = inner }
+            return LoweredCast { .span = call.span, .type, .value = inner }
         }
-        return LoweredCast { .span = call.span, .type = type, .value = inner }
+        return LoweredCast { .span = call.span, .type, .value = inner }
     }
     // Distinct `X :: P` wrap: `X(v)` is a pure representation no-op (X shares
     // P's backend repr) ; stamp the distinct type so the lowered tree stays
@@ -645,7 +645,7 @@ emit_value_cast :: fn(ctx: FnLowerCtx, call: CallExpr, type: Type) -> LoweredExp
     // emit is a no-op too. (Unwrap `P(x)` rides the `PrimitiveType` arm above.)
     // An integer conversion stamps its range the same way.
     if type is DistinctType | RangeType {
-        return LoweredCast { .span = call.span, .type = type, .value = inner }
+        return LoweredCast { .span = call.span, .type, .value = inner }
     }
     // Any other target stamps itself too, unless the arg already has it : leaving a
     // distinct over a struct or an array for its backing (`i32[](row)`), whose
@@ -655,7 +655,7 @@ emit_value_cast :: fn(ctx: FnLowerCtx, call: CallExpr, type: Type) -> LoweredExp
     }
     return LoweredCast {
         .span = call.span,
-        .type = type,
+        .type,
         .value = inner,
     }
 }

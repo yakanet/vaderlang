@@ -950,7 +950,7 @@ assigned :: fn(name: string, value: string) -> CStatement = CAssign {
 // `*out<index> = l<slot>`.
 store :: fn(index: i32, slot: i32) = CAssign {
     .target = verbatim("*out${index}"),
-    .value = CLocal { .slot = slot },
+    .value = CLocal { .slot },
 }
 
 @test
@@ -1119,22 +1119,22 @@ names :: fn(count: i32) -> CExpression[] {
 // An unsized `int x[]` initialised with `value`, as C text.
 global_text :: fn(value: CExpression) -> string {
     text :: CPrinter { .layout = SPACED }
-    declarator :: CDeclarator { .name = "x", .length = UNSIZED, .value = value }
-    write_top_level(text, CGlobal { .type = "int", .declarator = declarator })
+    declarator :: CDeclarator { .name = "x", .length = UNSIZED, .value }
+    write_top_level(text, CGlobal { .type = "int", .declarator })
     return text.printed_text()
 }
 
 @test
 test_print_section_sets_functions_apart :: fn() -> void {
     signature :: CSignature { .result = "void", .name = "f" }
-    function :: CFunction { .signature = signature, .body = CBlock { .body = [] } }
+    function :: CFunction { .signature, .body = CBlock { .body = [] } }
     printer :: CPrinter { .layout = SPACED }
     printer.print_section(
         CSection {
             .comment = ["two prototypes", "then a function"],
             .items = [
-                CPrototype { .signature = signature },
-                CPrototype { .signature = signature },
+                CPrototype { .signature },
+                CPrototype { .signature },
                 function,
             ],
         },
@@ -1219,6 +1219,6 @@ test_initializer_wraps_at_the_layout_line_width :: fn() -> void {
     narrow :: CPrinter { .layout = CPrintLayout { .line_width = 20 } }
     list :: CInitializerList { .elements = names(3) }
     declarator :: CDeclarator { .name = "x", .length = UNSIZED, .value = list }
-    write_top_level(narrow, CGlobal { .type = "int", .declarator = declarator })
+    write_top_level(narrow, CGlobal { .type = "int", .declarator })
     assert(narrow.printed_text().contains("\n"), "an initializer past 20 columns breaks")
 }

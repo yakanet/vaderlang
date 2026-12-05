@@ -42,7 +42,7 @@ reserve_cfg_function :: fn(cfg_fn: CFGFunction, ctx: EmitterCtx) -> void {
     empty_debug: (DebugPos | null)[]: []
     empty_jump_table: i32[]: []
     empty_locals: BcLocal[]: []
-    ctx.functions.push(BcFunction { .name = cfg_fn.mangled, .is_main = cfg_fn.origin.is_main, .signature = signature, .locals = empty_locals, .body = empty_body, .debug = empty_debug, .jump_table = empty_jump_table })
+    ctx.functions.push(BcFunction { .name = cfg_fn.mangled, .is_main = cfg_fn.origin.is_main, .signature, .locals = empty_locals, .body = empty_body, .debug = empty_debug, .jump_table = empty_jump_table })
     sym :: cfg_fn.origin.symbol
     if sym is Symbol {
         ctx.function_index_by_symbol_id[sym.id] = function_index
@@ -69,7 +69,7 @@ reserve_cfg_extern :: fn(ext: CFGExternDecl, ctx: EmitterCtx) -> void {
     ctx.imports.push(BcImport {
         .extern_name = ext.extern_name,
         .mangled_name = ext.mangled,
-        .signature = signature,
+        .signature,
         .is_extern = ext.is_extern,
         .intrinsic = import_intrinsic(ext.is_extern, ext.intrinsic),
         .service = import_service(ext.is_extern, ext.intrinsic),
@@ -135,11 +135,11 @@ reserve_cfg_struct :: fn(s: CFGStructDecl, ctx: EmitterCtx) -> void {
         fields: BcField[]: []
         for f in s.fields {
             type_index :: intern_type(f.type, ctx)
-            fields.push(BcField { .name = f.name, .type_index = type_index })
+            fields.push(BcField { .name = f.name, .type_index })
         }
         ctx.types[idx] = BcStruct {
             .name = s.mangled,
-            .fields = fields,
+            .fields,
             .c_name = c_struct_of(s.origin),
             .symbol_id = sym_id,
             .shared = is_task_shared(sym, struct_decl_of(s.origin)),
@@ -155,10 +155,10 @@ reserve_cfg_struct :: fn(s: CFGStructDecl, ctx: EmitterCtx) -> void {
     fields: BcField[]: []
     for f in s.fields {
         type_index :: intern_type(f.type, ctx)
-        fields.push(BcField { .name = f.name, .type_index = type_index })
+        fields.push(BcField { .name = f.name, .type_index })
     }
     ctx.types[new_index] = BcStruct {
-        .name = s.mangled, .fields = fields, .c_name = c_struct_of(s.origin), .symbol_id = sym_id,
+        .name = s.mangled, .fields, .c_name = c_struct_of(s.origin), .symbol_id = sym_id,
     }
     ctx.type_key[layout_key(s.origin, s.mangled)] = new_index
 }
@@ -300,10 +300,10 @@ build_cfg_signature :: fn(
     }
     return BcSignature {
         .params = params_val,
-        .results = results,
-        .param_types = param_types,
-        .result_types = result_types,
-        .param_names = param_names,
+        .results,
+        .param_types,
+        .result_types,
+        .param_names,
     }
 }
 
@@ -450,7 +450,7 @@ export emit_bytecode_from_cfg :: fn(cfg: CFGProject, module_name: string, opts: 
         .name       = module_name,
         .types      = ctx.types,
         .strings    = ctx.strings,
-        .data_pool  = data_pool,
+        .data_pool,
         .functions  = ctx.functions,
         .imports    = ctx.imports,
         .exports    = ctx.exports,
@@ -568,7 +568,7 @@ inherit_representation_entries :: fn(ctx: EmitterCtx, rows: VtableRow[]) -> void
             for stored in chain {
                 fn_index :: by_receiver[stored] else continue
                 row.entries.push(
-                    BcVtableEntry { .receiver_type_index = nominal, .fn_index = fn_index },
+                    BcVtableEntry { .receiver_type_index = nominal, .fn_index },
                 )
                 break
             }
@@ -618,7 +618,7 @@ add_vtable_entry :: fn(
         }
         return
     }
-    out.push(VtableRow { .key = key, .entries = [entry] })
+    out.push(VtableRow { .key, .entries = [entry] })
 }
 
 has_receiver :: fn(row: VtableRow, type_index: i32) -> bool {
@@ -654,7 +654,7 @@ build_impl_table_from_vtable :: fn(entries: LoweredVtableEntry[], membership: Ma
             key :: "${type_index}|${trait_name}"
             if seen[key] is bool { continue }
             seen[key] = true
-            out.push(BcImplEntry { .type_index = type_index, .trait_name = trait_name })
+            out.push(BcImplEntry { .type_index, .trait_name })
         }
     }
     // Frontend-sourced membership : every interned struct tag gets a row for
@@ -768,14 +768,14 @@ emit_cfg_function_body :: fn(cfg_fn: CFGFunction, fn_idx: i32, ctx: EmitterCtx, 
     fn_ctx :: FnEmitCfg {
         .fn_ = threaded,
         .pinned_types_bucket = pins_bucket,
-        .slot = slot,
+        .slot,
         .project = ctx,
-        .string_index_map = string_index_map,
-        .local_to_slot = local_to_slot,
+        .string_index_map,
+        .local_to_slot,
         .scopes = [],
         .pending = [],
-        .hints = hints,
-        .want_debug = want_debug,
+        .hints,
+        .want_debug,
     }
     structure_function(fn_ctx)
     ctx.functions[fn_idx] = drop_unbranched_blocks(ctx.functions[fn_idx])
@@ -840,12 +840,12 @@ drop_unbranched_blocks :: fn(function: BcFunction) -> BcFunction {
 
 cf_block :: fn(ctx: FnEmitCfg, span: Span, target_blk: BlockId) -> void {
     pc :: push_op_with_span(ctx, Block {}, span)
-    ctx.scopes.push(ScopeFrame { .kind = "block", .target_blk = target_blk, .opener_pc = pc })
+    ctx.scopes.push(ScopeFrame { .kind = "block", .target_blk, .opener_pc = pc })
 }
 
 cf_loop :: fn(ctx: FnEmitCfg, span: Span, target_blk: BlockId) -> void {
     pc :: push_op_with_span(ctx, Loop {}, span)
-    ctx.scopes.push(ScopeFrame { .kind = "loop", .target_blk = target_blk, .opener_pc = pc })
+    ctx.scopes.push(ScopeFrame { .kind = "loop", .target_blk, .opener_pc = pc })
     // Loop target = body start (opener_pc + 1): known immediately.
     ctx.slot.jump_table[pc] = pc + 1
 }
@@ -930,7 +930,7 @@ defer_or_resolve_branch :: fn(ctx: FnEmitCfg, target_blk: BlockId, pc: i32) -> v
             return
         }
     }
-    ctx.pending.push(PendingBranch { .branch_pc = pc, .target_blk = target_blk })
+    ctx.pending.push(PendingBranch { .branch_pc = pc, .target_blk })
 }
 
 drain_pending :: fn(ctx: FnEmitCfg, target_blk: BlockId, is_loop: bool, opener_pc: i32, end_pc: i32) -> void {
@@ -1205,7 +1205,7 @@ emit_instr :: fn(ctx: FnEmitCfg, ins: Instruction, pos: i64) -> void {
             else panic("emit/bytecode/emit: no field `${ins.field}` on `${display_type(target_type)}` (local ${ins.target} `${target_local.name}`) in '${ctx.fn_.mangled}'")
 
         field_index :: i32(field_slot)
-        push_emit(ctx, StructGet { .type_id = type_index, .field_index = field_index }, ins.span)
+        push_emit(ctx, StructGet { .type_id = type_index, .field_index }, ins.span)
         // Unboxing cast : the BcStruct field stores a boxed `ref`
         // (vader_box_t) ; downstream typed ops expect the unboxed
         // primitive. Skip when the static field type is itself a ref-
@@ -1319,7 +1319,7 @@ emit_instr :: fn(ctx: FnEmitCfg, ins: Instruction, pos: i64) -> void {
         // proven safe: that slot IS the hint the backend needs, and it cannot be
         // filled earlier: slots are assigned here, not in `lower`.
         cache_slot :: if ins.cached { ctx.local_to_slot[i64(ins.target)] } else { -1 }
-        push_emit(ctx, ArrayPush { .type_id = intern_type(value_type, ctx.project), .cache_slot = cache_slot }, ins.span)
+        push_emit(ctx, ArrayPush { .type_id = intern_type(value_type, ctx.project), .cache_slot }, ins.span)
         return
     }
     if ins is InstrArraySlice {
@@ -1614,7 +1614,7 @@ import_op :: fn(imp: BcImport) -> Op | null {
 import_call_target :: fn(p: EmitterCtx, index: i32) -> DirectCallTarget {
     imp :: p.imports[index]
     return DirectCallTarget {
-        .op = import_op(imp) else CallImport { .index = index },
+        .op = import_op(imp) else CallImport { .index },
         .signature = imp.signature,
     }
 }
@@ -1677,7 +1677,7 @@ emit_const_instr :: fn(ctx: FnEmitCfg, c: InstrConst, pos: i64) -> void {
 
 emit_get :: fn(ctx: FnEmitCfg, local_id: LocalId, span: Span) -> void {
     slot :: ctx.local_to_slot[i64(local_id)]
-    push_emit(ctx, LocalGet { .slot = slot }, span)
+    push_emit(ctx, LocalGet { .slot }, span)
 }
 
 /// First stack-pushed operand of an instruction. When the scheduler
@@ -1746,7 +1746,7 @@ array_element_val_type :: fn(t: Type) -> ValType {
 
 emit_set :: fn(ctx: FnEmitCfg, local_id: LocalId, span: Span) -> void {
     slot :: ctx.local_to_slot[i64(local_id)]
-    push_emit(ctx, LocalSet { .slot = slot }, span)
+    push_emit(ctx, LocalSet { .slot }, span)
 }
 
 push_emit :: fn(ctx: FnEmitCfg, op: Op, span: Span) -> void {

@@ -223,9 +223,9 @@ export Response :: struct {
 /// @param content  the body, as bytes or as the UTF-8 bytes of a string.
 export new_request :: fn(method: Method, target: string, content: u8[] | string) -> Request {
     request :: Request {
-        .method = method,
-        .target = target,
-        .body = BytesReader { .content = content },
+        .method,
+        .target,
+        .body = BytesReader { .content },
     }
     request.headers.set(CONTENT_LENGTH, "${content.bytes_of().len()}")
     return request
@@ -236,7 +236,7 @@ export new_request :: fn(method: Method, target: string, content: u8[] | string)
 /// @param status   how the request went.
 /// @param content  the body, as bytes or as the UTF-8 bytes of a string.
 export new_response :: fn(status: Status, content: u8[] | string) -> Response {
-    response :: Response { .status = status, .body = BytesReader { .content = content } }
+    response :: Response { .status, .body = BytesReader { .content } }
     response.headers.set(CONTENT_LENGTH, "${content.bytes_of().len()}")
     return response
 }
@@ -388,7 +388,7 @@ test_a_status_with_no_content_is_interim_or_204_or_304 :: fn() -> void {
 
 // The code `status_of` answers a failure of `kind` with, 0 for none.
 answer_to :: fn(kind: HttpErrorKind) -> u16 {
-    status :: status_of(HttpError { .kind = kind, .msg = "" }) else return 0
+    status :: status_of(HttpError { .kind, .msg = "" }) else return 0
     return u16(status)
 }
 

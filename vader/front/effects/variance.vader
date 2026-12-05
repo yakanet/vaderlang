@@ -75,13 +75,13 @@ note_widened :: fn(
         .span = arg.span,
         .module = ctx.typed.resolved.display_path,
         .depth = widened.depth,
-        .callee = callee,
-        .param = param,
+        .callee,
+        .param,
         .verdict = .Covariant,
     }
     ctx.widenings.push(PendingWidening {
-        .site = site,
-        .targets = targets,
+        .site,
+        .targets,
         .node = ctx.node,
     })
 }

@@ -208,7 +208,7 @@ begin_lowering_of :: fn(
                     }
                 }
                 project.modules[module_id] = LoweredModule {
-                    .module_id    = module_id,
+                    .module_id,
                     .display_path = imported_loaded.module.display_path,
                     .decls        = imported_decls,
                 }
@@ -224,10 +224,10 @@ begin_lowering_of :: fn(
     }
     drain_lowering_queues(project_ctx, project, diags)
     return Lowering {
-        .awaited    = project_ctx.awaited_consts,
-        .ctx        = project_ctx,
-        .project    = project,
-        .is_staging = is_staging,
+        .awaited = project_ctx.awaited_consts,
+        .ctx     = project_ctx,
+        .project,
+        .is_staging,
     }
 }
 
@@ -402,9 +402,9 @@ lower_module :: fn(
         out_decls.push(project_ctx.synth_decls[i])
     }
     return LoweredModule {
-        .module_id    = module_id,
-        .display_path = display_path,
-        .decls        = out_decls,
+        .module_id,
+        .display_path,
+        .decls = out_decls,
     }
 }
 

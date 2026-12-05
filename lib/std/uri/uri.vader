@@ -115,10 +115,10 @@ parse_parts :: fn(text: string, from: i64) -> Uri | UriError {
     }
     return Uri {
         .scheme = "",
-        .authority = authority,
-        .path = path,
-        .query = query,
-        .fragment = fragment,
+        .authority,
+        .path,
+        .query,
+        .fragment,
     }
 }
 
@@ -315,9 +315,9 @@ parse_authority :: fn(text: string, from: i64, to: i64) -> Authority | UriError 
     host :: text.normalized(host_from, host_end, is_host_byte) else return host
     port :: text.parse_port(host_end, to) else is UriError { return port }
     return Authority {
-        .userinfo = userinfo,
+        .userinfo,
         .host = host.lower_outside_escapes(),
-        .port = port,
+        .port,
     }
 }
 
@@ -561,7 +561,7 @@ file_uri :: fn(path: string, os: Os) -> Uri {
         host :: name.percent_encode_where(b -> !is_host_byte(b)).lower_outside_escapes()
         return Uri {
             .scheme = "file",
-            .authority = Authority { .host = host },
+            .authority = Authority { .host },
             .path = absolute.byte_slice(slash, absolute.byte_len()).encoded_path(),
         }
     }

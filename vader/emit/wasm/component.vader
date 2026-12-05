@@ -386,7 +386,7 @@ instance_scope_of :: fn(
     owned: WitResource[],
     outer: Map<string, i64>,
 ) -> TypeScope {
-    scope :: TypeScope { .in_instance = true, .interface = interface.name, .outer = outer }
+    scope :: TypeScope { .in_instance = true, .interface = interface.name, .outer }
     for r in owned {
         scope.resource_index(r)
     }
@@ -648,8 +648,8 @@ push_interface_imports :: fn(out: u8[], interfaces: ComponentInterface[]) -> Imp
         out.push_component_section(.Alias, aliases)
     }
     return ImportedInterfaces {
-        .scopes = scopes,
-        .type_count = type_count,
+        .scopes,
+        .type_count,
         .resources = outer,
     }
 }
@@ -1058,7 +1058,7 @@ test_encode_component_importing_a_clock :: fn() -> void {
         .type = WitFunction { .params = [], .result = .U64 },
     }
     component :: WasmComponent {
-        .core = core,
+        .core,
         .interfaces = [ComponentInterface { .name = interface, .functions = [now] }],
     }
     module_bytes :: encode_module(core)
@@ -1129,7 +1129,7 @@ test_a_dropped_resource_is_aliased_then_dropped :: fn() -> void {
         .package = WitPackageName { .namespace = "a", .name = "b" },
         .interface = "i",
     }
-    door :: WitResource { .name = "door", .owner = owner }
+    door :: WitResource { .name = "door", .owner }
     interfaces :: [
         ComponentInterface {
             .name = wit_owner_text(owner),

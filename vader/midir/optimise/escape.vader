@@ -83,9 +83,9 @@ export annotate_escape :: fn(p: CFGProject) -> AnnotatedProject {
             }
             functions.push(annotated)
         }
-        modules[m.module_id] = CFGModule { ...m, .functions = functions }
+        modules[m.module_id] = CFGModule { ...m, .functions }
     }
-    return AnnotatedProject { .project = CFGProject { ...p, .modules = modules }, .stats = EscapeStats { .total_allocs = total_allocs, .stack_promoted = stack_promoted, .heap_sites = heap_sites } }
+    return AnnotatedProject { .project = CFGProject { ...p, .modules }, .stats = EscapeStats { .total_allocs, .stack_promoted, .heap_sites } }
 }
 
 annotate_function :: fn(fn_: CFGFunction) -> CFGFunction {
@@ -156,7 +156,7 @@ annotate_function :: fn(fn_: CFGFunction) -> CFGFunction {
                         continue
                     }
                     block_mutated = true
-                    new_instrs.push(InstrFieldSet { ...ins, .barrierless = barrierless })
+                    new_instrs.push(InstrFieldSet { ...ins, .barrierless })
                 }
                 _ -> { new_instrs.push(ins) }
             }
@@ -310,9 +310,9 @@ compute_escaping :: fn(fn_: CFGFunction) -> EscapeResult {
         }
     }
     return EscapeResult {
-        .escaping = escaping,
-        .alias_of = alias_of,
-        .alias_from = alias_from,
+        .escaping,
+        .alias_of,
+        .alias_from,
     }
 }
 

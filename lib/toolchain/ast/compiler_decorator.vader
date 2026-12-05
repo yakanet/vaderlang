@@ -130,12 +130,12 @@ test_a_qualified_decorator_is_never_the_compiler_s :: fn() -> void {
     at :: Position { .file = "t.vader", .offset = 0, .line = 1, .column = 1 }
     span :: Span { .start = at, .end = at }
     written :: Decorator {
-        .span = span,
+        .span,
         .name = "test",
         .name_span = span,
         .args = [],
         .qualifier = IdentExpr {
-            .span = span,
+            .span,
             .name = "H",
             .implicit_dot = false,
         },

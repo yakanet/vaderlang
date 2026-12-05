@@ -105,12 +105,12 @@ named_decl :: fn(
     refs: string[]: []
     collect_names(d, refs)
     return NamedDeclRefs {
-        .name = name,
-        .name_span = name_span,
-        .visibility = visibility,
-        .decorators = decorators,
-        .is_fn = is_fn,
-        .refs = refs,
+        .name,
+        .name_span,
+        .visibility,
+        .decorators,
+        .is_fn,
+        .refs,
     }
 }
 

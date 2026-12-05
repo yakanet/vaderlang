@@ -33,7 +33,7 @@ wasi_package :: fn(name: WitPackageName) -> WitPackage | WitError {
         }
         path :: "${folder}/${file}"
         text :: read_file_string(path) else panic("cannot read ${path}")
-        sources.push(WitSource { .path = path, .text = text })
+        sources.push(WitSource { .path, .text })
     }
     return read_wit_package(sources, wasi_package)
 }
@@ -157,7 +157,7 @@ sole_entry :: fn(object: JsonValue) -> JsonEntry {
     }
     key :: object.entries.keys().collect()[0]
     value :: object.entries[key] else panic("unreachable")
-    return JsonEntry { .key = key, .value = value }
+    return JsonEntry { .key, .value }
 }
 
 // Where a named type of kind `key` lists its members, null for a kind without.

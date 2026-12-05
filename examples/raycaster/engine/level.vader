@@ -227,7 +227,7 @@ parse_level :: fn(rows: string[]) -> Level | LevelError {
                 things.push(Thing {
                     .x = f64(x) + 0.5,
                     .y = f64(y) + 0.5,
-                    .kind = kind,
+                    .kind,
                 })
             }
             if c == 'Z' {
@@ -246,13 +246,13 @@ parse_level :: fn(rows: string[]) -> Level | LevelError {
         }
     }
     level :: Level {
-        .width = width,
-        .height = height,
-        .cells = cells,
+        .width,
+        .height,
+        .cells,
         .doors = [],
         .door_index = [-1] * i64(width * height),
-        .things = things,
-        .enemies = enemies,
+        .things,
+        .enemies,
         .start_x = f64(starts[0].0) + 0.5,
         .start_y = f64(starts[0].1) + 0.5,
     }
@@ -322,9 +322,9 @@ place_doors :: fn(level: Level) -> Level | LevelError {
             }
             level.door_index[level.index_of(x, y)] = i32(level.doors.len())
             level.doors.push(Door {
-                .x = x,
-                .y = y,
-                .axis = axis,
+                .x,
+                .y,
+                .axis,
             })
         }
     }

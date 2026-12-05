@@ -174,14 +174,14 @@ trip_count :: fn(turns: LoopTurns, span: Span) -> LoweredExpr {
     }
     turned :: count_between(bound, start, span)
     in_range :: LoweredBinary {
-        .span = span,
+        .span,
         .type = TY_BOOL,
         .op = if inclusive { .Lte } else { .Lt },
         .left = start,
         .right = bound,
     }
     return LoweredIf {
-        .span = span,
+        .span,
         .type = TY_I64,
         .cond = in_range,
         .then_block = wrap_as_block(adjust_hi_inclusive(turned, inclusive, span), span),
@@ -194,7 +194,7 @@ count_between :: fn(bound: LoweredExpr, start: LoweredExpr, span: Span) -> Lower
         return bound
     }
     return LoweredBinary {
-        .span = span,
+        .span,
         .type = TY_I64,
         .op = .Sub,
         .left = bound,
@@ -227,9 +227,9 @@ never_negative :: fn(bound: LoweredExpr) -> bool {
 }
 
 count_lit :: fn(value: i64, span: Span) -> LoweredExpr = LoweredIntLit {
-    .span = span,
+    .span,
     .type = TY_I64,
-    .value = value,
+    .value,
 }
 
 // `e` with each read of a preheader `let` replaced by that `let`'s value, when
@@ -248,11 +248,11 @@ hoisted :: fn(e: LoweredExpr, lets: LoweredLet[]) -> LoweredExpr | null {
     }
     if e is LoweredArrayLen {
         target :: hoisted(e.target, lets) else return null
-        return LoweredArrayLen { ...e, .target = target }
+        return LoweredArrayLen { ...e, .target }
     }
     if e is LoweredFieldAccess {
         target :: hoisted(e.target, lets) else return null
-        return LoweredFieldAccess { ...e, .target = target }
+        return LoweredFieldAccess { ...e, .target }
     }
     return null
 }

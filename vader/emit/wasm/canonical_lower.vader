@@ -36,8 +36,8 @@ canonical_store :: fn(
     }
     held :: held_type_of(ctx, t, type_id, function) else return held
     lower :: Lower {
-        .ctx = ctx,
-        .function = function,
+        .ctx,
+        .function,
         .frame = HelperFrame { .signature = func_of([.I32, held], []) },
     }
     body :: lower.store_body(t, type_id) else return body
@@ -222,7 +222,7 @@ test_a_record_is_read_back_as_its_flat_values :: fn() -> void {
         WitParam { .name = "kind", .type = .U8 },
         WitParam { .name = "name", .type = .String },
     ]
-    t :: WitRecord { .name = "entry", .owner = owner, .fields = fields }
+    t :: WitRecord { .name = "entry", .owner, .fields }
     loads :: flat_loads(t, i32_const(64), "entry") else panic("a record reads back")
     assert_eq(loads.len(), 3)
 }

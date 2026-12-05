@@ -50,7 +50,7 @@ build_range_lit :: fn(ctx: FnLowerCtx, expr: RangeExpr, result_type: Type) -> Lo
     lower_value :: lower_expr(ctx, expr.lower)
     upper_bound :: lower_expr(ctx, expr.upper)
     lower_bound :: bind_unless_stable(ctx, lower_value, "range_lo", span, stmts)
-    inclusive :: LoweredBoolLit { .span = span, .type = TY_BOOL, .value = expr.inclusive }
+    inclusive :: LoweredBoolLit { .span, .type = TY_BOOL, .value = expr.inclusive }
     fields :: [
         LoweredStructLitField { .name = "start",     .value = lower_bound },
         LoweredStructLitField { .name = "end",       .value = upper_bound },

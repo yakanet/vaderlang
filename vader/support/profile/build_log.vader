@@ -93,7 +93,7 @@ log_end :: fn(phase: ProfPhase, ns: i64) -> void {
             return
         }
     }
-    log.passes.push(PassTime { .name = name, .ns = ns })
+    log.passes.push(PassTime { .name, .ns })
 }
 
 /// Say what the step under way counted, shown in its place of its passes: the
@@ -118,7 +118,7 @@ export note_stage :: fn(name: string, bodies: bool, ns: i64) -> void {
         return
     }
     stage :: log.stages.find((s) -> s.name == name) else {
-        log.stages.push(StageTime { .name = name })
+        log.stages.push(StageTime { .name })
         log.stages[log.stages.len() - 1]
     }
     if bodies {

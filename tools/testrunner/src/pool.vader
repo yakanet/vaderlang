@@ -74,7 +74,7 @@ run_case :: fn(slot: Slot, case: Case, events: Channel<Progress>) -> void {
             events.send(StageNoted { .case = key, .report = StageReport { ...report } })
         }
         for message in reports.errors {
-            events.send(CaseError { .case = key, .message = message })
+            events.send(CaseError { .case = key, .message })
         }
         if reports.done {
             return
@@ -204,7 +204,7 @@ worker_of :: fn(slot: Slot) -> Worker | null {
         eprintln("testrunner: ${child.msg}")
         return null
     }
-    started :: Worker { .child = child }
+    started :: Worker { .child }
     slot.worker = started
     return started
 }

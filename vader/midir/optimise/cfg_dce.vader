@@ -522,12 +522,12 @@ fm_sym :: fn() -> Symbol = Symbol {
 }
 
 fm_binop :: fn(dst: LocalId, lhs: LocalId, rhs: LocalId) -> Instruction = InstrBinOp {
-    .span = empty_span(), .dst = dst, .op = .Add,
-    .lhs = lhs, .rhs = rhs, .type = TY_I32,
+    .span = empty_span(), .dst, .op = .Add,
+    .lhs, .rhs, .type = TY_I32,
 }
 
 fm_move :: fn(dst: LocalId, src: LocalId) -> Instruction = InstrMove {
-    .span = empty_span(), .dst = dst, .src = src,
+    .span = empty_span(), .dst, .src,
 }
 
 fm_call :: fn(dst: LocalId, arg: LocalId) -> Instruction = InstrCall {

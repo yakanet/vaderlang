@@ -212,7 +212,7 @@ export add_entry :: fn(ctx: BuildContext, name: string, path: string) -> void {
             "`${same.name}` names `${same.path}` already, and now `${name}` names `${path}`"))
         return
     }
-    ctx.entries.push(ManifestEntry { .name = name, .path = path })
+    ctx.entries.push(ManifestEntry { .name, .path })
 }
 
 /// Add a file or folder for a build to copy beside the binaries, as `assets`

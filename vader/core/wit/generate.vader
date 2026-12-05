@@ -77,7 +77,7 @@ NoForm implements Error {
     message :: fn(self) -> string = "${self.what} has no Vader form yet"
 }
 
-no_form :: fn(t: WitType, what: string) -> NoForm = NoForm { .type = t, .what = what }
+no_form :: fn(t: WitType, what: string) -> NoForm = NoForm { .type = t, .what }
 
 // A named type with no form makes the interface fail to import.
 type_error :: fn(g: Generation, missing: NoForm) -> WitError = WitError {
@@ -364,7 +364,7 @@ returned :: fn(g: Generation, f: WitNamedFunction) -> Returned | NoForm {
         return g.returned_union(f, t.value, "null", wraps_returned_value(t))
     }
     text :: g.returned_text(t) else return text
-    return Returned { .text = text }
+    return Returned { .text }
 }
 
 // A value a call returns, as `type_text` writes it, but for a stream and a
@@ -658,7 +658,7 @@ import "std/abort"
 import "std/testing"
 
 generated_for :: fn(text: string, at: i64 = 0) -> string {
-    source :: WitSource { .path = "test.wit", .text = text }
+    source :: WitSource { .path = "test.wit", .text }
     read :: read_wit_package(
         [source],
         (name) -> WitError {

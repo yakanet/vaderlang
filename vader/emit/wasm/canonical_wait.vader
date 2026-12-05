@@ -80,9 +80,9 @@ handle_helper :: fn(ctx: ModuleCtx, imp: Bc.BcImport, function: string) -> Handl
     return HandleHelper {
         .handled = handled.type,
         .holders = handled.holders,
-        .frame = frame,
-        .results = results,
-        .layout = layout,
+        .frame,
+        .results,
+        .layout,
         .handle = frame.local(.I32),
     }
 }

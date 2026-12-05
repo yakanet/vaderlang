@@ -54,9 +54,9 @@ lower_defer :: fn(ctx: FnLowerCtx, defer_stmt: AST.DeferStmt) -> LoweredStmt {
 
     lifted_ctx :: lifted_fn_ctx(ctx, lifted_entry, TY_VOID)
     lifted_ctx.lifted_context = LiftedFnContext {
-        .env_symbol     = env_param_symbol,
-        .env_type       = env_type,
-        .captures       = slots_by_symbol(captures, slots),
+        .env_symbol = env_param_symbol,
+        .env_type,
+        .captures   = slots_by_symbol(captures, slots),
     }
     body :: lower_block(lifted_ctx, synth_body_block(defer_stmt), true, null)
 
@@ -64,7 +64,7 @@ lower_defer :: fn(ctx: FnLowerCtx, defer_stmt: AST.DeferStmt) -> LoweredStmt {
         .mangled     = lifted_symbol.name,
         .params      = lifted_params,
         .return_type = TY_VOID,
-        .body        = body,
+        .body,
         .origin      = lifted_entry,
     }
 
@@ -79,7 +79,7 @@ lower_defer :: fn(ctx: FnLowerCtx, defer_stmt: AST.DeferStmt) -> LoweredStmt {
         .span = defer_stmt.span, .type = TY_UNRESOLVED,
         .fn_symbol = lifted_symbol, .env = env_lit,
     }
-    return LoweredDeferPush { .span = defer_stmt.span, .thunk = thunk }
+    return LoweredDeferPush { .span = defer_stmt.span, .thunk }
 }
 
 // Closure-analysis side-table lookup. The analysis recorded each
@@ -103,7 +103,7 @@ synth_body_block :: fn(defer_stmt: AST.DeferStmt) -> AST.BlockExpr {
             return AST.BlockExpr {
                 .span     = defer_stmt.span,
                 .id       = AST.UNASSIGNED_NODE_ID,
-                .stmts    = stmts,
+                .stmts,
                 .trailing = null,
             }
         }

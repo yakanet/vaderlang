@@ -456,7 +456,7 @@ graft_body :: fn(decl: AST.FnDecl, body: AST.FnDecl) -> AST.FnDecl {
     return AST.FnDecl {
         ...decl,
         .body = body.body,
-        .decorators = decorators,
+        .decorators,
         .is_expression_bodied = body.is_expression_bodied,
     }
 }

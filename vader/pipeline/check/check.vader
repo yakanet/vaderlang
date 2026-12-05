@@ -70,11 +70,11 @@ checked_over :: fn(
 ) -> CheckedProject {
     input :: CheckInput {
         ...scoped_input(project, scope),
-        .result = result,
-        .effects = effects,
+        .result,
+        .effects,
     }
     diags.push_all(run_checks(plan_checks(active_stages(.Compile), input), input))
-    return CheckedProject { .result = result, .effects = effects }
+    return CheckedProject { .result, .effects }
 }
 
 /// The typed project the comptime engine and the lowering read: every typed
@@ -172,7 +172,7 @@ export file_check :: fn(
     checked: CheckedProject,
     diags: Diagnostic[],
 ) -> FileCheck = FileCheck {
-    .project = project,
+    .project,
     .result = checked.result,
     .effects = checked.effects,
     .diags = chain(project.diags, diags).collect(),

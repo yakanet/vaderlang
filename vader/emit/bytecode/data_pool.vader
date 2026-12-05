@@ -45,7 +45,7 @@ convert_data_pool :: fn(ctx: EmitterCtx, entries: DataPoolEntry[]) -> BcDataEntr
                 out.push(
                     BcPrimData {
                         .kind = array_kind_from_name(e.element_type_name),
-                        .items = items,
+                        .items,
                     },
                 )
             }
@@ -55,7 +55,7 @@ convert_data_pool :: fn(ctx: EmitterCtx, entries: DataPoolEntry[]) -> BcDataEntr
                 for el in e.literal.elements {
                     elements.push(baked_value(ctx, el, boxed))
                 }
-                out.push(BcAggregateData { .elements = elements })
+                out.push(BcAggregateData { .elements })
             }
         }
     }
@@ -80,7 +80,7 @@ baked_value :: fn(ctx: EmitterCtx, el: LoweredExpr, boxed: bool) -> BcDataValue 
         for f in el.fields {
             fields.push(baked_value(ctx, f.value, boxes_field(ctx, row, f.name)))
         }
-        return BcValStruct { .type_id = type_id, .fields = fields }
+        return BcValStruct { .type_id, .fields }
     }
     if el is LoweredArrayLit {
         elements: BcDataValue[]: []
@@ -88,7 +88,7 @@ baked_value :: fn(ctx: EmitterCtx, el: LoweredExpr, boxed: bool) -> BcDataValue 
         for e in el.elements {
             elements.push(baked_value(ctx, e, boxes_elements))
         }
-        return BcValArray { .type_id = intern_type(el.type, ctx), .elements = elements }
+        return BcValArray { .type_id = intern_type(el.type, ctx), .elements }
     }
     name :: representation_name(el.type)
     bits :: data_item_bits(el, name)

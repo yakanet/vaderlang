@@ -140,7 +140,7 @@ loop_of :: fn(scope: CScope) -> CStatement {
                     .label = scope.label,
                     .body = spliced(statements, lead, trail, test.then_block),
                     .condition = test.condition,
-                    .end_label = end_label,
+                    .end_label,
                 }
             }
         }
@@ -150,7 +150,7 @@ loop_of :: fn(scope: CScope) -> CStatement {
     if end_is_reachable(statements) {
         body.body.push(CBreak {})
     }
-    return CFor { .label = scope.label, .body = body, .end_label = scope.end_label }
+    return CFor { .label = scope.label, .body, .end_label = scope.end_label }
 }
 
 // `branch` without its closing `continue`, between the loop body's leading and
@@ -280,7 +280,7 @@ tidy_block :: fn(block: CBlock, used: Set<string>) -> void {
                     kept.push(statement)
                 } else {
                     kept.push(
-                        CScope { .label = label, .body = statement.body, .end_label = end_label },
+                        CScope { .label, .body = statement.body, .end_label },
                     )
                 }
             }
@@ -293,10 +293,10 @@ tidy_block :: fn(block: CBlock, used: Set<string>) -> void {
                         statement
                     } else {
                         CWhile {
-                            .label = label,
+                            .label,
                             .body = statement.body,
                             .condition = statement.condition,
-                            .end_label = end_label,
+                            .end_label,
                         }
                     },
                 )
@@ -309,7 +309,7 @@ tidy_block :: fn(block: CBlock, used: Set<string>) -> void {
                     if label == statement.label && end_label == statement.end_label {
                         statement
                     } else {
-                        CFor { .label = label, .body = statement.body, .end_label = end_label }
+                        CFor { .label, .body = statement.body, .end_label }
                     },
                 )
             }
@@ -331,7 +331,7 @@ negated :: fn(statement: CIf, end_label: string) -> CIf | null {
     return CIf {
         .condition = CUnary { .operator = "!", .operand = statement.condition },
         .then_block = else_block,
-        .end_label = end_label,
+        .end_label,
     }
 }
 
@@ -353,7 +353,7 @@ import "std/testing"
 // `loop_1: { body }`: a loop scope as the walker builds it.
 loop_scope :: fn(body: CStatement[]) -> CStatement = CScope {
     .label = "loop_1",
-    .body = CBlock { .body = body },
+    .body = CBlock { .body },
 }
 
 // `root` after the pass, printed.

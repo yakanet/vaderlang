@@ -52,7 +52,7 @@ export parse_ignore_rules :: fn(text: string) -> IgnoreRules {
         rule :: ignore_rule(line) else continue
         rules.push(rule)
     }
-    return IgnoreRules { .rules = rules }
+    return IgnoreRules { .rules }
 }
 
 /// Whether the rules ignore `path`. The last rule that matches it decides, and
@@ -100,7 +100,7 @@ ignore_rule :: fn(raw: string) -> IgnoreRule | null {
     }
     glob :: parse_glob(rooted_pattern(pattern)) else return null
     return IgnoreRule {
-        .glob = glob,
+        .glob,
         .negated = line.starts_with("!"),
         .directory_only = body.ends_with("/"),
     }

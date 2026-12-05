@@ -258,7 +258,7 @@ after_quoted_string :: fn(text: u8[], from: i64) -> i64 | null {
 
 // ---- failures -------------------------------------------------------------
 
-bad_chunk :: fn(msg: string) -> IOError = IOError { .msg = msg, .kind = .InvalidInput }
+bad_chunk :: fn(msg: string) -> IOError = IOError { .msg, .kind = .InvalidInput }
 
 ended_early :: fn(where: string) -> IOError = IOError {
     .msg = "the chunked body ended ${where}",

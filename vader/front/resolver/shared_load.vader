@@ -287,7 +287,7 @@ export document_view :: fn(project: LoadedProject, id: string) -> LoadedProject 
     return LoadedProject {
         ...project,
         .entry = id,
-        .modules = modules,
+        .modules,
         .diags = reported_in(project, modules),
         .uncovered = modules.values().flat_map((m) -> m.uncovered).collect(),
     }
@@ -377,13 +377,13 @@ begin_change :: fn(
     read_id :: if previous == null { "" } else { previous.module.id }
     kept :: ctx.deferred.filter((d) -> d.found.folder != read_id).collect()
     change :: LoadChange {
-        .project = project,
-        .ctx = ctx,
+        .project,
+        .ctx,
         .deferred = ctx.deferred,
         .from = kept.len(),
         .overlay = ctx.overlay,
         .tested = ctx.tested.clone(),
-        .previous = previous,
+        .previous,
     }
     ctx.deferred = kept
     ctx.overlay = overlay
@@ -588,7 +588,7 @@ shared_project :: fn(name: string) -> SharedProject {
         assert_succeeds(create_dir(dir_of(path)))
         assert_succeeds(write_file(path, text))
     }
-    return SharedProject { .root = root, .files = files }
+    return SharedProject { .root, .files }
 }
 
 // The load of `app`, its document joined.

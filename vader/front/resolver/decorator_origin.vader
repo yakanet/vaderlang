@@ -76,7 +76,7 @@ declared_in :: fn(
     if name !in names {
         return null
     }
-    return DecoratorOrigin { .module = module_name, .name = name }
+    return DecoratorOrigin { .module = module_name, .name }
 }
 
 // The name the module behind `binding` declares for `written`: itself through a

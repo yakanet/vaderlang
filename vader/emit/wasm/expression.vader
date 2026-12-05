@@ -222,20 +222,20 @@ define_tree_helper :: fn(
 on_stack :: fn() -> WasmExpression = OnStack {}
 
 // `body`, in order.
-sequence :: fn(body: WasmExpression[]) -> WasmExpression = Sequence { .body = body }
+sequence :: fn(body: WasmExpression[]) -> WasmExpression = Sequence { .body }
 
 // `instruction` over `operands`.
 apply :: fn(instruction: WasmInstr, operands: WasmExpression[]) -> WasmExpression =
-    Apply { .instruction = instruction, .operands = operands }
+    Apply { .instruction, .operands }
 
 // `i32.const value`.
-i32_const :: fn(value: i32) -> WasmExpression = Apply { .instruction = I32Const { .value = value } }
+i32_const :: fn(value: i32) -> WasmExpression = Apply { .instruction = I32Const { .value } }
 
 // `i64.const value`.
-i64_const :: fn(value: i64) -> WasmExpression = Apply { .instruction = I64Const { .value = value } }
+i64_const :: fn(value: i64) -> WasmExpression = Apply { .instruction = I64Const { .value } }
 
 // `local.get index`.
-local_get :: fn(index: i32) -> WasmExpression = Apply { .instruction = LocalGet { .index = index } }
+local_get :: fn(index: i32) -> WasmExpression = Apply { .instruction = LocalGet { .index } }
 
 // The constant `value` of the integer type `t`.
 integer_const :: fn(t: WasmValType, value: i32) -> WasmExpression {
@@ -253,31 +253,31 @@ less :: fn(local: i32, n: i32) -> WasmExpression = i32_sub(local_get(local), i32
 
 // `local.set index`.
 local_set :: fn(index: i32, value: WasmExpression) -> WasmExpression =
-    Assign { .local = index, .value = value }
+    Assign { .local = index, .value }
 
 // `local.tee index`: `value` set to the local, and left.
 local_tee :: fn(index: i32, value: WasmExpression) -> WasmExpression =
-    apply(LocalTee { .index = index }, [value])
+    apply(LocalTee { .index }, [value])
 
 // The locals `locals` set to the values `value` leaves.
 unpack :: fn(locals: i32[], value: WasmExpression) -> WasmExpression =
-    Unpack { .locals = locals, .value = value }
+    Unpack { .locals, .value }
 
 // `global.get index`.
 global_get :: fn(index: i32) -> WasmExpression =
-    Apply { .instruction = GlobalGet { .index = index } }
+    Apply { .instruction = GlobalGet { .index } }
 
 // `global.set index`.
 global_set :: fn(index: i32, value: WasmExpression) -> WasmExpression =
-    apply(GlobalSet { .index = index }, [value])
+    apply(GlobalSet { .index }, [value])
 
 // `op` over two operands.
 binary :: fn(op: WasmOp, left: WasmExpression, right: WasmExpression) -> WasmExpression =
-    Apply { .instruction = Plain { .op = op }, .operands = [left, right] }
+    Apply { .instruction = Plain { .op }, .operands = [left, right] }
 
 // `op` over one operand.
 unary :: fn(op: WasmOp, operand: WasmExpression) -> WasmExpression =
-    Apply { .instruction = Plain { .op = op }, .operands = [operand] }
+    Apply { .instruction = Plain { .op }, .operands = [operand] }
 
 i32_add :: fn(left: WasmExpression, right: WasmExpression) -> WasmExpression =
     binary(.I32Add, left, right)
@@ -358,7 +358,7 @@ i32_eqz :: fn(operand: WasmExpression) -> WasmExpression = unary(.I32Eqz, operan
 
 // A load `op` at `address` plus `offset`.
 load :: fn(op: MemoryOp, address: WasmExpression, offset: i32 = 0) -> WasmExpression =
-    apply(MemoryAccess { .op = op, .offset = offset }, [address])
+    apply(MemoryAccess { .op, .offset }, [address])
 
 // `i32.load` at `address` plus `offset`.
 i32_load :: fn(address: WasmExpression, offset: i32 = 0) -> WasmExpression =
@@ -371,7 +371,7 @@ store :: fn(
     value: WasmExpression,
     offset: i32 = 0,
 ) -> WasmExpression =
-    apply(MemoryAccess { .op = op, .offset = offset }, [address, value])
+    apply(MemoryAccess { .op, .offset }, [address, value])
 
 // `i32.store` of `value` at `address`.
 i32_store :: fn(address: WasmExpression, value: WasmExpression) -> WasmExpression =
@@ -456,7 +456,7 @@ array_new_data :: fn(
     offset: WasmExpression,
     length: WasmExpression,
 ) -> WasmExpression =
-    apply(ArrayNewData { .type_index = type, .segment = segment }, [offset, length])
+    apply(ArrayNewData { .type_index = type, .segment }, [offset, length])
 
 // An array and a position in it.
 ArraySpan :: struct {
@@ -491,7 +491,7 @@ array_get :: fn(
     index: WasmExpression,
     extension: Extension = .None,
 ) -> WasmExpression =
-    apply(ArrayGet { .type_index = type, .extension = extension }, [ref_cast(type, array), index])
+    apply(ArrayGet { .type_index = type, .extension }, [ref_cast(type, array), index])
 
 // `array.set type` of `value` at `index` of `array`, cast to `type` first.
 array_set :: fn(
@@ -505,7 +505,7 @@ array_set :: fn(
 // `body` for each value of the local `x` below the local `limit`, both of the
 // integer type `type`: `body` moves `x` on.
 while_below :: fn(type: WasmValType, x: i32, limit: i32, body: WasmExpression[]) -> WasmExpression =
-    Loop { .exit_when = binary(at_least_of(type), local_get(x), local_get(limit)), .body = body }
+    Loop { .exit_when = binary(at_least_of(type), local_get(x), local_get(limit)), .body }
 
 add_of :: fn(t: WasmValType) -> WasmOp = if t == .I64 { .I64Add } else { .I32Add }
 
@@ -513,7 +513,7 @@ at_least_of :: fn(t: WasmValType) -> WasmOp = if t == .I64 { .I64GeS } else { .I
 
 // `then` when `condition` holds.
 when :: fn(condition: WasmExpression, then: WasmExpression[]) -> WasmExpression =
-    When { .condition = condition, .then = then }
+    When { .condition, .then }
 
 // `then` when `condition` holds, else `otherwise`.
 when_else :: fn(
@@ -522,9 +522,9 @@ when_else :: fn(
     otherwise: WasmExpression[],
 ) -> WasmExpression =
     When {
-        .condition = condition,
-        .then = then,
-        .otherwise = otherwise,
+        .condition,
+        .then,
+        .otherwise,
     }
 
 // `body` inside a `try_table` that catches the exception of the tag `tag`: what
@@ -532,7 +532,7 @@ when_else :: fn(
 catching :: fn(tag: i32, body: WasmExpression[]) -> WasmExpression {
     opened: WasmExpression[]: [
         apply(Plain { .op = .Block }, []),
-        apply(TryTable { .tag = tag }, []),
+        apply(TryTable { .tag }, []),
     ]
     closed: WasmExpression[]: [apply(Plain { .op = .End }, []), apply(Plain { .op = .End }, [])]
     return sequence(opened + body + closed)
@@ -540,11 +540,11 @@ catching :: fn(tag: i32, body: WasmExpression[]) -> WasmExpression {
 
 // `body` until `condition` holds, tested before each turn.
 loop_until :: fn(condition: WasmExpression, body: WasmExpression[]) -> WasmExpression =
-    Loop { .exit_when = condition, .body = body }
+    Loop { .exit_when = condition, .body }
 
 // `body`, again while `condition` holds.
 do_while :: fn(body: WasmExpression[], condition: WasmExpression) -> WasmExpression =
-    DoWhile { .body = body, .condition = condition }
+    DoWhile { .body, .condition }
 
 // The value of `then` when `condition` holds, else of `otherwise`.
 choose :: fn(
@@ -554,10 +554,10 @@ choose :: fn(
     otherwise: WasmExpression,
 ) -> WasmExpression =
     Choose {
-        .type = type,
-        .condition = condition,
-        .then = then,
-        .otherwise = otherwise,
+        .type,
+        .condition,
+        .then,
+        .otherwise,
     }
 
 // `body` for each value of `counter` from 0 below `limit`.
@@ -568,10 +568,10 @@ repeat :: fn(
     body: WasmExpression[],
 ) -> WasmExpression =
     Repeat {
-        .type = type,
-        .counter = counter,
-        .limit = limit,
-        .body = body,
+        .type,
+        .counter,
+        .limit,
+        .body,
     }
 
 // ---- tests ----------------------------------------------------------------

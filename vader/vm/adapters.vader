@@ -178,8 +178,8 @@ extern_of :: fn(params: bc.ValType[], results: bc.ValType[]) -> bc.BcImport = bc
     .extern_name = "f",
     .mangled_name = r"m$f",
     .signature = bc.BcSignature {
-        .params = params,
-        .results = results,
+        .params,
+        .results,
         .param_types = params.map((_) -> i32(-1)).collect(),
         .result_types = results.map((_) -> i32(-1)).collect(),
         .param_names = params.map((_) -> "p").collect(),

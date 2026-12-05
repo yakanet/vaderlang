@@ -95,16 +95,16 @@ new_project_ctx :: fn(lp: LoweredProject, diags: Diagnostic[]) -> ProjectCtx {
         }
     }
     return ProjectCtx {
-        .strings = [],
-        .string_index = Map<string, i32> {},
-        .const_fn_wrap = lp.const_fn_wrap,
-        .const_inline  = lp.const_inline,
-        .const_fresh_copy = lp.const_fresh_copy,
-        .extern_callbacks = externs,
-        .diags            = diags,
-        .globals          = lp.globals,
-        .slots            = slot_types,
-        .data_pool        = lp.data_pool,
+        .strings           = [],
+        .string_index      = Map<string, i32> {},
+        .const_fn_wrap     = lp.const_fn_wrap,
+        .const_inline      = lp.const_inline,
+        .const_fresh_copy  = lp.const_fresh_copy,
+        .extern_callbacks  = externs,
+        .diags,
+        .globals           = lp.globals,
+        .slots             = slot_types,
+        .data_pool         = lp.data_pool,
         .identity_compared = lp.identity_compared,
     }
 }
@@ -208,18 +208,18 @@ export build_cfg_project :: fn(lp: LoweredProject, diags: Diagnostic[]) -> CFGPr
         modules[module_id] = CFGModule {
             .module_id    = m.module_id,
             .display_path = m.display_path,
-            .functions    = functions,
-            .externs      = externs,
-            .struct_decls = struct_decls,
+            .functions,
+            .externs,
+            .struct_decls,
         }
     }
     return CFGProject {
-        .modules         = modules,
-        .vtable_entries  = lp.vtable_entries,
-        .strings         = ctx.strings,
-        .data_pool       = lp.data_pool,
-        .globals         = lp.globals,
-        .trait_membership = lp.trait_membership,
+        .modules,
+        .vtable_entries       = lp.vtable_entries,
+        .strings              = ctx.strings,
+        .data_pool            = lp.data_pool,
+        .globals              = lp.globals,
+        .trait_membership     = lp.trait_membership,
         .dispatched_instances = lp.dispatched_instances,
     }
 }
@@ -251,9 +251,9 @@ fn_metadata :: fn(d: LoweredFnDecl) -> FnMetadata {
         c_variadic_fixed = i32(c_variadic_start(fn_decl))
     }
     return FnMetadata {
-        .extern_name = extern_name,
-        .is_extern   = is_extern,
-        .c_variadic_fixed = c_variadic_fixed,
+        .extern_name,
+        .is_extern,
+        .c_variadic_fixed,
     }
 }
 
@@ -264,7 +264,7 @@ make_struct_decl :: fn(d: LoweredStructDecl) -> CFGStructDecl {
     }
     return CFGStructDecl {
         .mangled = d.mangled,
-        .fields  = fields,
+        .fields,
         .origin  = d.origin,
     }
 }
@@ -281,19 +281,19 @@ make_extern_decl :: fn(d: LoweredFnDecl, lp: LoweredProject) -> CFGExternDecl {
     }
     interface :: of_declaration(d, lp.interfaces)
     return CFGExternDecl {
-        .mangled     = d.mangled,
-        .params      = params,
-        .return_type = d.return_type,
-        .origin      = d.origin,
-        .extern_name = meta.extern_name,
-        .is_extern   = meta.is_extern,
-        .c_headers   = headers_of(d, library),
+        .mangled          = d.mangled,
+        .params,
+        .return_type      = d.return_type,
+        .origin           = d.origin,
+        .extern_name      = meta.extern_name,
+        .is_extern        = meta.is_extern,
+        .c_headers        = headers_of(d, library),
         .c_variadic_fixed = meta.c_variadic_fixed,
-        .library     = library,
-        .wasm_interface = interface,
-        .wit         = of_declaration(d, lp.wit_functions),
-        .wit_types   = of_declaration(d, lp.wit_types) else [],
-        .intrinsic   = d.intrinsic,
+        .library,
+        .wasm_interface   = interface,
+        .wit              = of_declaration(d, lp.wit_functions),
+        .wit_types        = of_declaration(d, lp.wit_types) else [],
+        .intrinsic        = d.intrinsic,
     }
 }
 
@@ -339,16 +339,16 @@ convert_function :: fn(d: LoweredFnDecl, project: ProjectCtx) -> CFGFunction | n
     }
 
     fn_ctx :: FnCtx {
-        .project         = project,
-        .mangled         = d.mangled,
-        .origin          = d.origin,
-        .return_type     = d.return_type,
-        .params          = params,
-        .locals          = locals,
-        .local_by_sym_id = local_by_sym_id,
-        .blocks          = [],
-        .loop_stack      = [],
-        .current         = null,
+        .project,
+        .mangled     = d.mangled,
+        .origin      = d.origin,
+        .return_type = d.return_type,
+        .params,
+        .locals,
+        .local_by_sym_id,
+        .blocks      = [],
+        .loop_stack  = [],
+        .current     = null,
     }
 
     entry :: new_block(fn_ctx, body.span)
@@ -373,11 +373,11 @@ convert_function :: fn(d: LoweredFnDecl, project: ProjectCtx) -> CFGFunction | n
     for b in fn_ctx.blocks { frozen.push(freeze_block(b)) }
     return CFGFunction {
         .mangled     = d.mangled,
-        .params      = params,
+        .params,
         .return_type = d.return_type,
         .locals      = fn_ctx.locals,
         .blocks      = frozen,
-        .entry       = entry,
+        .entry,
         .origin      = d.origin,
     }
 }
@@ -462,7 +462,7 @@ build_stmt :: fn(fn_ctx: FnCtx, s: LoweredStmt) -> void {
                 fn_ctx.local_by_sym_id[s.symbol.id] = dst
                 if value_local !is null {
                     if fn_ctx.current !is null {
-                        emit(fn_ctx, InstrMove { .dst = dst, .src = value_local, .span = s.span })
+                        emit(fn_ctx, InstrMove { .dst, .src = value_local, .span = s.span })
                     }
                 }
             }
@@ -474,7 +474,7 @@ build_stmt :: fn(fn_ctx: FnCtx, s: LoweredStmt) -> void {
                 emit(fn_ctx, InstrGlobalSet {
                     .span = s.span,
                     .slot = i32(s.slot),
-                    .value = value,
+                    .value,
                     .type = fn_ctx.project.globals[s.slot].type,
                 })
             }
@@ -485,7 +485,7 @@ build_stmt :: fn(fn_ctx: FnCtx, s: LoweredStmt) -> void {
             if cell !is null {
                 if value !is null {
                     emit(fn_ctx, InstrCellSet {
-                        .cell = cell, .value = value, .value_type = s.value_type, .span = s.span,
+                        .cell, .value, .value_type = s.value_type, .span = s.span,
                     })
                 }
             }
@@ -495,7 +495,7 @@ build_stmt :: fn(fn_ctx: FnCtx, s: LoweredStmt) -> void {
             // the frame's defer-stack. Drained by `InstrDeferPopExec` at each exit.
             value :: build_expr(fn_ctx, s.thunk)
             if value !is null {
-                emit(fn_ctx, InstrDeferPush { .value = value, .span = s.span })
+                emit(fn_ctx, InstrDeferPush { .value, .span = s.span })
             }
         }
         is LoweredDeferPopExec -> {
@@ -561,7 +561,7 @@ build_assign :: fn(fn_ctx: FnCtx, s: LoweredAssign) -> void {
         if tgt is null { return }
         if value is null { return }
         emit(fn_ctx, InstrFieldSet {
-            .target = tgt, .field = target.field, .value = value,
+            .target = tgt, .field = target.field, .value,
             .barrierless = false, .span = s.span,
         })
         return
@@ -576,7 +576,7 @@ build_assign :: fn(fn_ctx: FnCtx, s: LoweredAssign) -> void {
             .span = s.span,
             .target = tgt,
             .field = target.field,
-            .value = value,
+            .value,
         })
         return
     }
@@ -589,7 +589,7 @@ build_assign :: fn(fn_ctx: FnCtx, s: LoweredAssign) -> void {
         if idx is null { return }
         if value is null { return }
         emit(fn_ctx, InstrArraySet {
-            .target = tgt, .index = idx, .value = value, .span = s.span,
+            .target = tgt, .index = idx, .value, .span = s.span,
             .bounds_safe = target.bounds_safe,
         })
         return
@@ -640,7 +640,7 @@ build_loop :: fn(fn_ctx: FnCtx, s: LoweredLoop) -> void {
     }
 
     frame :: LoopFrame {
-        .label = s.label, .header_id = header_id, .exit_id = exit_id, .step = s.step,
+        .label = s.label, .header_id, .exit_id, .step = s.step,
     }
     fn_ctx.loop_stack.push(frame)
     build_block_body(fn_ctx, s.body)
@@ -666,7 +666,7 @@ build_labelled_block :: fn(fn_ctx: FnCtx, s: LoweredLabelledBlock) -> void {
         terminate(fn_ctx, TermBranch { .target = entry_id, .span = s.span })
     }
     fn_ctx.loop_stack.push(LoopFrame {
-        .label = s.label, .header_id = exit_id, .exit_id = exit_id, .step = [], .block = true,
+        .label = s.label, .header_id = exit_id, .exit_id, .step = [], .block = true,
     })
     fn_ctx.current = entry_id
     build_block_body(fn_ctx, s.body)
@@ -685,7 +685,7 @@ build_back_edge :: fn(fn_ctx: FnCtx, frame: LoopFrame, span: Span) -> void {
         build_stmt(fn_ctx, st)
     }
     if fn_ctx.current !is null {
-        terminate(fn_ctx, TermBranch { .target = frame.header_id, .span = span })
+        terminate(fn_ctx, TermBranch { .target = frame.header_id, .span })
     }
 }
 
@@ -763,7 +763,7 @@ build_expr :: fn(fn_ctx: FnCtx, e: LoweredExpr) -> LocalId | null {
 
 build_type_const :: fn(fn_ctx: FnCtx, e: LoweredTypeConst) -> LocalId | null {
     dst :: fresh_tmp(fn_ctx, "type_const", e.type)
-    emit(fn_ctx, InstrTypeConst { .dst = dst, .type = e.type, .value_type = e.value, .span = e.span })
+    emit(fn_ctx, InstrTypeConst { .dst, .type = e.type, .value_type = e.value, .span = e.span })
     return dst
 }
 
@@ -806,7 +806,7 @@ build_module_ident :: fn(fn_ctx: FnCtx, e: LoweredIdent) -> LocalId | null {
     if e.symbol.kind == .Fn {
         dst :: fresh_tmp(fn_ctx, "fn_ref", e.type)
         emit(fn_ctx, InstrFnRef {
-            .dst = dst, .fn_symbol = e.symbol, .type = e.type, .span = e.span,
+            .dst, .fn_symbol = e.symbol, .type = e.type, .span = e.span,
         })
         return dst
     }
@@ -869,7 +869,7 @@ build_call :: fn(fn_ctx: FnCtx, e: LoweredCall) -> LocalId | null {
             emit(fn_ctx, InstrCall {
                 .dsts = if dst == null { [] } else { [dst] },
                 .callee = callee_id.symbol,
-                .args = args,
+                .args,
                 .type = e.type,
                 .span = e.span,
             })
@@ -880,7 +880,7 @@ build_call :: fn(fn_ctx: FnCtx, e: LoweredCall) -> LocalId | null {
     args :: build_args(fn_ctx, e.args, param_types_of(e.callee.type)) else return null
     dst :: if is_void(e.type) || e.type is NeverType { null } else { fresh_tmp(fn_ctx, "call_ind", e.type) }
     emit(fn_ctx, InstrCallIndirect {
-        .dst = dst, .callee = callee, .args = args,
+        .dst, .callee, .args,
         .fn_type = e.callee.type, .type = e.type, .span = e.span,
     })
     return end_after_no_return(fn_ctx, e, dst)
@@ -942,7 +942,7 @@ build_extern_args :: fn(
         // the temp; a slot is the other half of it.
         dst :: fresh_tmp(fn_ctx, "fn_addr", TY_CPOINTER)
         emit(fn_ctx, InstrFnAddr {
-            .dst = dst, .fn_symbol = a.symbol, .type = a.type, .span = a.span,
+            .dst, .fn_symbol = a.symbol, .type = a.type, .span = a.span,
         })
         out.push(dst)
     }
@@ -977,8 +977,8 @@ build_virtual_call :: fn(fn_ctx: FnCtx, e: LoweredVirtualCall) -> LocalId | null
     args :: build_args(fn_ctx, e.args, e.param_types) else return null
     dst :: if is_void(e.type) || e.type is NeverType { null } else { fresh_tmp(fn_ctx, "vcall", e.type) }
     emit(fn_ctx, InstrVirtualCall {
-        .dst = dst, .trait_name = e.trait_name, .method = e.method,
-        .receiver = receiver, .args = args, .type = e.type, .span = e.span,
+        .dst, .trait_name = e.trait_name, .method = e.method,
+        .receiver, .args, .type = e.type, .span = e.span,
         .param_types = e.param_types,
     })
     return dst
@@ -995,7 +995,7 @@ stored_field :: fn(fn_ctx: FnCtx, e: LoweredFieldAccess) -> LocalId | null {
     read :: field_read_type(fn_ctx, target, e)
     dst :: fresh_tmp(fn_ctx, "field", read)
     emit(fn_ctx, InstrFieldGet {
-        .dst = dst, .target = target, .field = e.field, .type = read, .span = e.span,
+        .dst, .target, .field = e.field, .type = read, .span = e.span,
     })
     return dst
 }
@@ -1012,8 +1012,8 @@ stored_union_field :: fn(fn_ctx: FnCtx, e: LoweredUnionField) -> LocalId | null 
     dst :: fresh_tmp(fn_ctx, "field", read)
     emit(fn_ctx, InstrUnionFieldGet {
         .span = e.span,
-        .dst = dst,
-        .target = target,
+        .dst,
+        .target,
         .type = read,
         .field = e.field,
     })
@@ -1041,7 +1041,7 @@ build_index :: fn(fn_ctx: FnCtx, e: LoweredIndex) -> LocalId | null {
     if index is null { return null }
     dst :: fresh_tmp(fn_ctx, "idx", e.type)
     emit(fn_ctx, InstrArrayGet {
-        .dst = dst, .target = target, .index = index, .type = e.type, .span = e.span,
+        .dst, .target, .index, .type = e.type, .span = e.span,
         .bounds_safe = e.bounds_safe,
     })
     return dst
@@ -1056,7 +1056,7 @@ build_unary :: fn(fn_ctx: FnCtx, e: LoweredUnary) -> LocalId | null {
     computed :: computed_type(e.type, width)
     dst :: fresh_tmp(fn_ctx, "unop", computed)
     emit(fn_ctx, InstrUnOp {
-        .dst = dst, .op = e.op, .operand = operand, .type = computed, .span = e.span,
+        .dst, .op = e.op, .operand, .type = computed, .span = e.span,
     })
     return held_in(fn_ctx, dst, e.type, e.span)
 }
@@ -1075,7 +1075,7 @@ build_binary :: fn(fn_ctx: FnCtx, e: LoweredBinary) -> LocalId | null {
     computed :: computed_type(e.type, width)
     dst :: fresh_tmp(fn_ctx, binary_op_name(e.op), computed)
     emit(fn_ctx, InstrBinOp {
-        .dst = dst, .op = e.op, .lhs = lhs, .rhs = rhs, .type = computed, .span = e.span,
+        .dst, .op = e.op, .lhs, .rhs, .type = computed, .span = e.span,
     })
     return held_in(fn_ctx, dst, e.type, e.span)
 }
@@ -1432,7 +1432,7 @@ build_struct_lit :: fn(fn_ctx: FnCtx, e: LoweredStructLit) -> LocalId | null {
     }
     dst :: fresh_tmp(fn_ctx, "struct", e.type)
     emit(fn_ctx, InstrStructNew {
-        .dst = dst, .type = e.type, .fields = field_locals,
+        .dst, .type = e.type, .fields = field_locals,
         .stack = false, .span = e.span,
     })
     return dst
@@ -1501,7 +1501,7 @@ build_array_lit :: fn(fn_ctx: FnCtx, e: LoweredArrayLit) -> LocalId | null {
     }
     dst :: fresh_tmp(fn_ctx, "arr", e.type)
     emit(fn_ctx, InstrArrayNew {
-        .dst = dst, .type = e.type, .length = i32(e.elements.len()),
+        .dst, .type = e.type, .length = i32(e.elements.len()),
         .elements = elems, .span = e.span,
     })
     return dst
@@ -1541,7 +1541,7 @@ build_type_check :: fn(fn_ctx: FnCtx, e: LoweredTypeCheck) -> LocalId | null {
     value :: build_expr(fn_ctx, e.value) else return null
     dst :: fresh_tmp(fn_ctx, "type_check", e.type)
     emit(fn_ctx, InstrTypeCheck {
-        .dst = dst, .value = value, .check_type = e.check_type, .span = e.span,
+        .dst, .value, .check_type = e.check_type, .span = e.span,
     })
     return dst
 }
@@ -1549,7 +1549,7 @@ build_type_check :: fn(fn_ctx: FnCtx, e: LoweredTypeCheck) -> LocalId | null {
 build_unreachable_type :: fn(fn_ctx: FnCtx, type: Type, span: Span, reason: string) -> LocalId | null {
     if fn_ctx.current is null { return null }
     placeholder :: if is_void(type) { null } else { declare_local(fn_ctx, "unreachable", type, null) }
-    terminate(fn_ctx, TermUnreachable { .reason = reason, .span = span })
+    terminate(fn_ctx, TermUnreachable { .reason, .span })
     return placeholder
 }
 
@@ -1558,9 +1558,9 @@ build_intrinsic_call :: fn(fn_ctx: FnCtx, e: LoweredIntrinsicCall) -> LocalId | 
     dst :: if is_void(e.type) { null } else { fresh_tmp(fn_ctx, "intrinsic", e.type) }
     emit(fn_ctx, InstrIntrinsic {
         .span = e.span,
-        .dst = dst,
+        .dst,
         .name = e.name,
-        .args = args,
+        .args,
         .param_types = e.param_types,
     })
     return dst
@@ -1569,7 +1569,7 @@ build_intrinsic_call :: fn(fn_ctx: FnCtx, e: LoweredIntrinsicCall) -> LocalId | 
 build_array_len :: fn(fn_ctx: FnCtx, e: LoweredArrayLen) -> LocalId | null {
     target :: build_expr(fn_ctx, e.target) else return null
     dst :: fresh_tmp(fn_ctx, "len", e.type)
-    emit(fn_ctx, InstrArrayLen { .dst = dst, .target = target, .span = e.span })
+    emit(fn_ctx, InstrArrayLen { .dst, .target, .span = e.span })
     return dst
 }
 
@@ -1578,7 +1578,7 @@ build_array_push :: fn(fn_ctx: FnCtx, e: LoweredArrayPush) -> LocalId | null {
     value :: build_held(fn_ctx, e.value, element_slot(e.target.type))
     if target is null { return null }
     if value is null { return null }
-    emit(fn_ctx, InstrArrayPush { .target = target, .value = value, .span = e.span, .cached = e.cached })
+    emit(fn_ctx, InstrArrayPush { .target, .value, .span = e.span, .cached = e.cached })
     return null
 }
 
@@ -1592,7 +1592,7 @@ build_array_slice :: fn(fn_ctx: FnCtx, e: LoweredArraySlice) -> LocalId | null {
     if hi is null { return null }
     dst :: fresh_tmp(fn_ctx, "slice", e.type)
     emit(fn_ctx, InstrArraySlice {
-        .dst = dst, .type = e.type, .target = target, .lo = lo, .hi = hi, .span = e.span,
+        .dst, .type = e.type, .target, .lo, .hi, .span = e.span,
     })
     return dst
 }
@@ -1600,7 +1600,7 @@ build_array_slice :: fn(fn_ctx: FnCtx, e: LoweredArraySlice) -> LocalId | null {
 build_data_const :: fn(fn_ctx: FnCtx, e: LoweredDataConst) -> LocalId | null {
     dst :: fresh_tmp(fn_ctx, "data_const", e.type)
     emit(fn_ctx, InstrDataConst {
-        .dst = dst, .type = e.type, .pool_index = i32(e.pool_index), .span = e.span,
+        .dst, .type = e.type, .pool_index = i32(e.pool_index), .span = e.span,
     })
     return dst
 }
@@ -1609,7 +1609,7 @@ build_global_get :: fn(fn_ctx: FnCtx, e: LoweredGlobalGet) -> LocalId | null {
     dst :: fresh_tmp(fn_ctx, "global", e.type)
     emit(fn_ctx, InstrGlobalGet {
         .span = e.span,
-        .dst = dst,
+        .dst,
         .type = e.type,
         .slot = i32(e.slot),
     })
@@ -1620,7 +1620,7 @@ build_cell_new :: fn(fn_ctx: FnCtx, e: LoweredCellNew) -> LocalId | null {
     value :: build_held(fn_ctx, e.value, e.value_type) else return null
     dst :: fresh_tmp(fn_ctx, "cell", e.type)
     emit(fn_ctx, InstrCellNew {
-        .dst = dst, .value = value, .value_type = e.value_type, .span = e.span,
+        .dst, .value, .value_type = e.value_type, .span = e.span,
     })
     return dst
 }
@@ -1635,7 +1635,7 @@ stored_cell :: fn(fn_ctx: FnCtx, e: LoweredCellGet) -> LocalId | null {
     target :: build_expr(fn_ctx, e.target) else return null
     dst :: fresh_tmp(fn_ctx, "cell_get", read_type(e.value_type, e.type))
     emit(fn_ctx, InstrCellGet {
-        .dst = dst, .cell = target, .value_type = e.value_type, .span = e.span,
+        .dst, .cell = target, .value_type = e.value_type, .span = e.span,
     })
     return dst
 }
@@ -1644,9 +1644,9 @@ build_make_closure :: fn(fn_ctx: FnCtx, e: LoweredMakeClosure) -> LocalId | null
     env :: build_expr(fn_ctx, e.env) else return null
     dst :: fresh_tmp(fn_ctx, "closure", e.type)
     emit(fn_ctx, InstrMakeClosure {
-        .dst = dst,
+        .dst,
         .fn_symbol = e.fn_symbol,
-        .env = env,
+        .env,
         .type = e.type,
         .span = e.span,
     })
@@ -1702,7 +1702,7 @@ emit :: fn(fn_ctx: FnCtx, instr: Instruction) -> void {
 
 emit_const :: fn(fn_ctx: FnCtx, type: Type, value: ConstValue, span: Span) -> LocalId {
     dst :: fresh_tmp(fn_ctx, "k", type)
-    emit(fn_ctx, InstrConst { .dst = dst, .value = value, .type = type, .span = span })
+    emit(fn_ctx, InstrConst { .dst, .value, .type, .span })
     return dst
 }
 
@@ -1716,21 +1716,21 @@ terminate :: fn(fn_ctx: FnCtx, t: Terminator) -> void {
 new_block :: fn(fn_ctx: FnCtx, span: Span) -> BlockId {
     id :: BlockId(i32(fn_ctx.blocks.len()))
     fn_ctx.blocks.push(MutableBlock {
-        .id = id, .instructions = [], .terminator = null, .span = span,
+        .id, .instructions = [], .terminator = null, .span,
     })
     return id
 }
 
 declare_local :: fn(fn_ctx: FnCtx, name: string, type: Type, symbol: Symbol | null) -> LocalId {
     id :: LocalId(i32(fn_ctx.locals.len()))
-    fn_ctx.locals.push(CFGLocal { .name = name, .type = type, .symbol = symbol })
+    fn_ctx.locals.push(CFGLocal { .name, .type, .symbol })
     return id
 }
 
 // `value` converted to `type`, into a new local named after `hint`.
 cast_local :: fn(fn_ctx: FnCtx, value: LocalId, type: Type, hint: string, span: Span) -> LocalId {
     dst :: fresh_tmp(fn_ctx, hint, type)
-    emit(fn_ctx, InstrCast { .dst = dst, .value = value, .type = type, .span = span })
+    emit(fn_ctx, InstrCast { .dst, .value, .type, .span })
     return dst
 }
 

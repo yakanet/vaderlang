@@ -158,7 +158,7 @@ callee_stores :: fn(ctx: TaskCtx, node: i32, kept: KeptInto[][]) -> CalleeStore[
                 value :: site.args[k.value] else continue
                 holder :: site.args[k.holder] else continue
                 flow :: Flow { .into = value, .from = holder, .path = k.path }
-                out.push(CalleeStore { .flow = flow, .at = site.at })
+                out.push(CalleeStore { .flow, .at = site.at })
             }
         }
     }

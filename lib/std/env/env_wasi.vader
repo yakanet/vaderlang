@@ -21,7 +21,7 @@ WasiEnv :: struct {
 wasi_env :: fn() -> WasiEnv {
     pairs :: WasiEnvironment.get_environment()
     vars :: pairs.map((pair) -> EnvVar { .name = pair.0, .value = pair.1 }).collect()
-    return WasiEnv { .vars = vars, .cwd = WasiEnvironment.get_initial_cwd() else "." }
+    return WasiEnv { .vars, .cwd = WasiEnvironment.get_initial_cwd() else "." }
 }
 
 @target(.Wasi)
@@ -43,7 +43,7 @@ system_environ_entry :: fn(index: i64) -> string | null {
 system_set_env :: fn(name: string, value: string) -> void | IOError {
     env :: wasi_env()
     found :: env.vars.find((v) -> v.name == name) else {
-        env.vars.push(EnvVar { .name = name, .value = value })
+        env.vars.push(EnvVar { .name, .value })
         return
     }
     found.value = value

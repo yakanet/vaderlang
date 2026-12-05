@@ -193,7 +193,7 @@ goes_on :: fn(request_head: string, response: Response = Response {}) -> bool =
 
 // A response of HTTP/1.1 that says `connection` of its connection.
 saying :: fn(connection: string, version: HttpVersion = .Http11) -> Response {
-    response :: Response { .version = version }
+    response :: Response { .version }
     response.headers.set("Connection", connection)
     return response
 }

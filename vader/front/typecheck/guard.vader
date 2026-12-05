@@ -273,9 +273,9 @@ read_contract :: fn(decl: AST.FnDecl, cond: AST.Expr, owner: TypedProgram) -> Gu
     check_expr(cond, TY_BOOL, owner, diag_sink())
     params :: param_slots(decl, owner) else return null
     return GuardContract {
-        .decl = decl,
+        .decl,
         .facts = facts_of(cond, params, owner),
-        .params = params,
+        .params,
     }
 }
 

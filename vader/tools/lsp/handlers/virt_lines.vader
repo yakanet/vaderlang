@@ -29,9 +29,9 @@ word_under_cursor :: fn(li: LineIndex, params: JsonValue) -> VirtCursor | null {
     words :: line_words(li.source, li.line_starts[line])
     word :: word_at(words, li_offset(li, line, position_character(params))) else return null
     return VirtCursor {
-        .line  = line,
-        .words = words,
-        .word  = word,
+        .line,
+        .words,
+        .word,
     }
 }
 

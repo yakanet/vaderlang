@@ -405,7 +405,7 @@ indexed :: fn(lines: string[], op: string, directive: string) -> Jump {
     at :: first_line(lines, 0, (l) -> operand_of(l, op) != null)
     n :: operand_of(lines[at], op) else ""
     target :: first_line(lines, 0, (l) -> l.starts_with("${directive} ${n} "))
-    return Jump { .line = at, .operand = n, .target = target }
+    return Jump { .line = at, .operand = n, .target }
 }
 
 // The offset of the last `needle` in `text`, -1 when there is none.

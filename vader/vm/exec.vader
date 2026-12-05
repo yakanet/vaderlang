@@ -225,8 +225,8 @@ pause_frame :: fn(bc_mod: bc.BytecodeModule, fn_body: bc.BcFunction, slots: Valu
     }
     return PauseFrame {
         .function_name = fn_body.name,
-        .file          = file,
-        .line          = line,
+        .file,
+        .line,
         .locals        = project_locals(slots, at_pc, fn_body, bc_mod),
     }
 }
@@ -306,7 +306,7 @@ project_var :: fn(name: string, v: Value, bc_mod: bc.BytecodeModule, depth: i32)
             children = project_struct_fields(v, bc_mod, depth)
         }
     }
-    return PauseVar { .name = name, .value = display_value(v), .children = children }
+    return PauseVar { .name, .value = display_value(v), .children }
 }
 
 // Project a struct's fields, naming each from the module type table's
@@ -416,12 +416,12 @@ build_main_args :: fn(
     if params.len() > 1 {
         count :: params.len()
         message :: "entry function '${entry.name}' takes ${count} parameters; the host passes one"
-        return Trap { .message = message }
+        return Trap { .message }
     }
     if !tags_within(TAGS_REF, tags_of_val(params[0])) {
         class :: bc.val_type_name(params[0])
         message :: "entry function '${entry.name}' takes a ${class}, but the host passes a string[]"
-        return Trap { .message = message }
+        return Trap { .message }
     }
     if host_argv.len() == 0 {
         out.push(string_array_to_value(["<vader-vm>"], string_array_type_id))
@@ -639,7 +639,7 @@ build_array :: fn(type_id: i32, length: i32, frame: Frame) -> void | Trap {
     for element_index in 0..<needed {
         elements.push(peek_owned(frame, arg_base + element_index))
     }
-    new_array :: ArrayVal { .type_id = type_id, .elements = elements }
+    new_array :: ArrayVal { .type_id, .elements }
     push_val(frame, arg_base, new_array)
     frame.sp = arg_base + 1
     frame.pc = frame.pc + 1
@@ -673,7 +673,7 @@ build_struct :: fn(types: bc.BcType[], type_id: i32, frame: Frame) -> void | Tra
         fvt :: field_valtype(types, type_decl.fields[field_index].type_index)
         fields.push(narrow_mask(peek_owned(frame, arg_base + field_index), fvt))
     }
-    new_struct :: StructVal { .type_id = type_id, .fields = fields }
+    new_struct :: StructVal { .type_id, .fields }
     push_val(frame, arg_base, new_struct)
     frame.sp = arg_base + 1
     frame.pc = frame.pc + 1
@@ -711,7 +711,7 @@ build_buffer :: fn(frame: Frame, handle_cell: i32[]) -> void | Trap {
     }
     handle_cell[0] = handle_cell[0] + 1
     push_val(frame, frame.sp - 1, ObjVal {
-        .handle = handle_cell[0], .type_id = 0, .bytes = bytes, .slots = [],
+        .handle = handle_cell[0], .type_id = 0, .bytes, .slots = [],
     })
     frame.pc = frame.pc + 1
 }

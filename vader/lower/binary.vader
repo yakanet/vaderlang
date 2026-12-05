@@ -37,7 +37,7 @@ maybe_negate :: fn(cond: LoweredExpr, negate: bool, span: Span) -> LoweredExpr {
             return settled_as(cond, !known)
         }
         return LoweredUnary {
-            .span = span,
+            .span,
             .type = TY_BOOL,
             .op = .Not,
             .operand = cond,
@@ -93,7 +93,7 @@ folded_type_check :: fn(ctx: FnLowerCtx, value: LoweredExpr, check: Type, span: 
         known :: static_type_test(ctx, read.type, check)
         if known != null {
             return LoweredBoolLit {
-                .span = span,
+                .span,
                 .type = TY_BOOL,
                 .value = known,
             }
@@ -274,10 +274,10 @@ lower_binary :: fn(ctx: FnLowerCtx, binary: BinaryExpr, type: Type) -> LoweredEx
     }
     return LoweredBinary {
         .span = binary.span,
-        .type = type,
+        .type,
         .op = lower_binary_op(binary.op),
-        .left = left,
-        .right = right,
+        .left,
+        .right,
     }
 }
 
@@ -332,10 +332,10 @@ lower_logical :: fn(ctx: FnLowerCtx, binary: BinaryExpr, type: Type) -> LoweredE
     right :: lower_expr(ctx, binary.right)
     whole :: LoweredBinary {
         .span = binary.span,
-        .type = type,
+        .type,
         .op = lower_binary_op(binary.op),
-        .left = left,
-        .right = right,
+        .left,
+        .right,
     }
     right_known :: settled_bool(right) else return whole
     // `a && true` is `a` ; a right side that runs something only once `a` let it
@@ -387,21 +387,21 @@ lower_in_literal_range :: fn(
         hi_value
     }
     cmp_lo :: LoweredBinary {
-        .span = span,
+        .span,
         .type = TY_BOOL,
         .op = .Lte,
         .left = lo,
         .right = subject_read(ctx, binary.left, held),
     }
     cmp_hi :: LoweredBinary {
-        .span = span,
+        .span,
         .type = TY_BOOL,
         .op = cmp_op_for_inclusive(range_lit.inclusive),
         .left = subject_read(ctx, binary.left, held),
         .right = hi,
     }
     anded :: LoweredBinary {
-        .span = span,
+        .span,
         .type = TY_BOOL,
         .op = .And,
         .left = cmp_lo,

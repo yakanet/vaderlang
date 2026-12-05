@@ -509,10 +509,10 @@ first_unmet_bound :: fn(
         for required in bound.traits {
             reason :: unmet_bound_reason(arg, required, typed) else continue
             return UnmetBound {
-                .bound = bound,
-                .required = required,
-                .arg = arg,
-                .reason = reason,
+                .bound,
+                .required,
+                .arg,
+                .reason,
             }
         }
     }

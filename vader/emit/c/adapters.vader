@@ -56,7 +56,7 @@ export emit_adapter_units :: fn(m: BytecodeModule, adapted: i64[]) -> AdapterUni
         names.push(adapter_unit_name(library))
         units.push(emit_adapter_unit(m.types, struct_names, library, imports))
     }
-    return AdapterUnits { .names = names, .units = units }
+    return AdapterUnits { .names, .units }
 }
 
 // The unit name of the adapters of the `CLibrary` called `library`, `""` for
@@ -116,7 +116,7 @@ adapter_function :: fn(imp: BcImport, types: BcType[]) -> CFunction {
         .parameters = [CParameter { .type = "unsigned char*", .name = "frame" }],
     }
     body :: [adapter_return(imp, types, call(imp.extern_name, arguments))]
-    return CFunction { .signature = signature, .body = CBlock { .body = body } }
+    return CFunction { .signature, .body = CBlock { .body } }
 }
 
 // Argument `j` of `imp`, read from its slot as `dispatch_extern` filled it.
@@ -159,7 +159,7 @@ adapter_return :: fn(imp: BcImport, types: BcType[], forwarded: CExpression) -> 
     if mirror != "" {
         block :: frame_read("vader_adapter_address", sig.params.len())
         target :: CUnary { .operator = "*", .operand = cast("${mirror}*", block) }
-        return CAssign { .target = target, .value = forwarded }
+        return CAssign { .target, .value = forwarded }
     }
     if result == .Void {
         return CExpressionStatement { .expression = forwarded }

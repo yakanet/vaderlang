@@ -101,14 +101,14 @@ build_if :: fn(m: AST.MatchExpr) -> AST.IfExpr {
     if arm_body_empty(a1.body) {
         return AST.IfExpr {
             .span        = m.span,
-            .cond        = cond,
+            .cond,
             .then_block  = arm_block(a0.body),
             .else_branch = null,
         }
     }
     return AST.IfExpr {
         .span        = m.span,
-        .cond        = cond,
+        .cond,
         .then_block  = arm_block(a0.body),
         .else_branch = AST.IfElseBlock { .block = arm_block(a1.body) },
     }

@@ -25,7 +25,7 @@ export deep_copy_value :: fn(types: bc.BcType[], v: Value, at_pc: i32) -> HostCa
     if flat != null {
         return HostOk { .value = flat }
     }
-    walk :: CopyWalk { .types = types, .at_pc = at_pc }
+    walk :: CopyWalk { .types, .at_pc }
     outcome :: walk.copy_all(v)
     walk.restore()
     if outcome is Trap {
@@ -129,7 +129,7 @@ copy_array :: fn(walk: CopyWalk, a: ArrayVal) -> Value {
     for j in 0..<count {
         elements.push(element_at(a, j))
     }
-    copy :: ArrayVal { .type_id = a.type_id, .elements = elements }
+    copy :: ArrayVal { .type_id = a.type_id, .elements }
     a.type_id = walk.note(a, a.type_id, copy)
     return copy
 }

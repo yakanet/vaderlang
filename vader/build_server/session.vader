@@ -74,8 +74,8 @@ export new_session :: fn(
     configure: ConfigureFrame,
 ) -> BuildSession = BuildSession {
     .project_root = request.build.project_root else "",
-    .description_file = description_file,
-    .request = request,
+    .description_file,
+    .request,
     .entries = configure.entries,
     .include_paths = configure.include_paths,
     .assets = configure.assets,
@@ -214,7 +214,7 @@ request_for :: fn(root: string) -> DriverRequest = DriverRequest {
 test_session :: fn(request: DriverRequest, entries: ManifestEntry[]) -> BuildSession {
     configure :: ConfigureFrame {
         .fingerprint = "",
-        .entries = entries,
+        .entries,
         .include_paths = [],
         .assets = [],
         .target = .Native,

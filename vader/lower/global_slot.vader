@@ -29,28 +29,28 @@ new_global :: fn(
     module_name :: program.typed.resolved.display_path
     slot :: project_ctx.globals.len()
     project_ctx.globals.push(GlobalSlot {
-        .name = name,
-        .type = type,
-        .module = module,
-        .module_name = module_name,
+        .name,
+        .type,
+        .module,
+        .module_name,
     })
     return LoweredGlobalGet {
-        .span = span,
-        .type = type,
-        .slot = slot,
+        .span,
+        .type,
+        .slot,
     }
 }
 
 set_global :: fn(slot: LoweredGlobalGet, value: LoweredExpr) -> LoweredStmt = LoweredGlobalSet {
-    .span  = slot.span,
-    .slot  = slot.slot,
-    .value = value,
+    .span = slot.span,
+    .slot = slot.slot,
+    .value,
 }
 
 state_value :: fn(span: Span, value: i64) -> LoweredExpr = LoweredIntLit {
-    .span  = span,
-    .type  = TY_I32,
-    .value = value,
+    .span,
+    .type = TY_I32,
+    .value,
 }
 
 // `if state == value { body }`.

@@ -171,8 +171,8 @@ FnState :: struct {
 new_fn_state :: fn(ctx: EmitCtx, fn_index: i32, function: BcFunction) -> FnState {
     framed :: needs_frame(ctx, fn_index, function)
     return FnState {
-        .ctx = ctx,
-        .function = function,
+        .ctx,
+        .function,
         .root = CBlock { .body = [] },
         .stack = [],
         .temporaries = [],
@@ -194,11 +194,11 @@ new_fn_state :: fn(ctx: EmitCtx, fn_index: i32, function: BcFunction) -> FnState
 
 /// Append `target = value;`.
 assign :: fn(s: FnState, target: CExpression, value: CExpression) -> void =
-    append_statement(s, CAssign { .target = target, .value = value })
+    append_statement(s, CAssign { .target, .value })
 
 /// Append `expression;`.
 evaluate :: fn(s: FnState, expression: CExpression) -> void =
-    append_statement(s, CExpressionStatement { .expression = expression })
+    append_statement(s, CExpressionStatement { .expression })
 
 /// Append `vader_unreachable("message");`.
 unreachable :: fn(s: FnState, message: string) -> void =
@@ -215,7 +215,7 @@ gc_allocation :: fn(c_type: string) -> CExpression =
 /// Append a statement macro call `name(arguments...)`: its expansion is a whole
 /// statement, so it takes no `;`.
 statement_macro :: fn(s: FnState, name: string, arguments: CExpression[]) -> void =
-    append_statement(s, CMacroStatement { .call = CCall { .callee = name, .arguments = arguments } })
+    append_statement(s, CMacroStatement { .call = CCall { .callee = name, .arguments } })
 
 /// Append `VADER_WRITE_BARRIER(object);`.
 write_barrier :: fn(s: FnState, object: CExpression) -> void =
@@ -244,7 +244,7 @@ declare :: fn(s: FnState, type: string, name: string, value: CExpression) -> voi
     append_statement(s, declaration(type, name, value))
 
 /// Append a `#line` directive : column 0, not a statement.
-directive :: fn(s: FnState, text: string) -> void = append_statement(s, CDirective { .text = text })
+directive :: fn(s: FnState, text: string) -> void = append_statement(s, CDirective { .text })
 
 append_statement :: fn(s: FnState, statement: CStatement) -> void {
     current_block(s).body.push(statement)
@@ -278,7 +278,7 @@ current_block :: fn(s: FnState) -> CBlock {
 
 /// Open `if (condition) {` : its then-arm becomes the block the walk is in.
 open_if :: fn(s: FnState, condition: CExpression) -> void =
-    open_node(s, CIf { .condition = condition, .then_block = CBlock { .body = [] } })
+    open_node(s, CIf { .condition, .then_block = CBlock { .body = [] } })
 
 /// Open the `else` arm of the innermost open `if`.
 open_else :: fn(s: FnState) -> void {
@@ -291,7 +291,7 @@ open_else :: fn(s: FnState) -> void {
 
 /// Open a braced scope, labelled `label:` when `label` is not `""`.
 open_scope :: fn(s: FnState, label: string) -> void =
-    open_node(s, CScope { .label = label, .body = CBlock { .body = [] } })
+    open_node(s, CScope { .label, .body = CBlock { .body = [] } })
 
 /// Close the innermost open node ; the label `end_label` (`end_N`, or `""` for
 /// none) follows its closing brace.
@@ -316,19 +316,19 @@ open_node :: fn(s: FnState, node: COpenNode) -> void {
 
 /// Push a pure literal: inlined at the consumer, no temp line emitted.
 push_lit :: fn(s: FnState, val: ValType, expression: CExpression) -> void {
-    s.stack.push(StackLit { .expression = expression, .val = val })
+    s.stack.push(StackLit { .expression, .val })
 }
 
 /// Push a side-effect-free C expression, inlined at the consumer.
 /// `expression` must already carry whatever parentheses precedence safety
 /// requires.
 push_expr :: fn(s: FnState, val: ValType, expression: CExpression) -> void {
-    s.stack.push(StackExpr { .expression = expression, .val = val })
+    s.stack.push(StackExpr { .expression, .val })
 }
 
 /// Push a snapshot of local slot `slot`, spelled `lN` when popped.
 push_local_ref :: fn(s: FnState, slot: i32, val: ValType) -> void {
-    s.stack.push(StackLocalRef { .slot = slot, .val = val })
+    s.stack.push(StackLocalRef { .slot, .val })
 }
 
 /// Pop the top of the operand stack. An empty stack means the op is in
@@ -358,14 +358,14 @@ drop_top :: fn(s: FnState) -> void {
 /// Allocate a fresh `tN` temp of type `val`, recorded for the prologue
 /// declaration. Monotone (id = count).
 new_temporary :: fn(s: FnState, val: ValType) -> CTemporary {
-    temporary :: CTemporary { .id = i32(s.temporaries.len()), .val = val }
+    temporary :: CTemporary { .id = i32(s.temporaries.len()), .val }
     s.temporaries.push(temporary)
     return temporary
 }
 
 /// Push an already-assigned temp onto the operand stack.
 push_temporary :: fn(s: FnState, temporary: CTemporary, val: ValType) -> void {
-    s.stack.push(StackTemporary { .temporary = temporary, .val = val })
+    s.stack.push(StackTemporary { .temporary, .val })
 }
 
 /// Materialise `value` into a fresh `tN` : emit `tN = <value>;` and push the
@@ -407,7 +407,7 @@ materialise_entry :: fn(s: FnState, e: StackVal) -> StackVal {
     }
     temporary :: new_temporary(s, val)
     assign(s, temporary, expression_of(e))
-    return StackTemporary { .temporary = temporary, .val = val }
+    return StackTemporary { .temporary, .val }
 }
 
 /// True for stack entries that a write to slot `slot` would invalidate :

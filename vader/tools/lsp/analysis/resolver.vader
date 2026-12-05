@@ -210,7 +210,7 @@ export first_in_files :: fn(
         index :: state.index_for(uri) else build_index(uri, src, state.position_encoding)
         found :: query(index) else continue
         return ExternalHit {
-            .uri    = uri,
+            .uri,
             .target = found,
             .module = index.module,
             .source = index.source,

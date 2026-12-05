@@ -163,7 +163,7 @@ parse_position :: fn(line: string, lawn: Lawn) -> Mower | ParseError {
     if !lawn.contains(x, y) {
         return ParseError { .msg = "starting position '${line}' is outside the lawn" }
     }
-    return Mower { .x = x, .y = y, .dir = d }
+    return Mower { .x, .y, .dir = d }
 }
 
 parse_commands :: fn(line: string) -> Command[] | ParseError {

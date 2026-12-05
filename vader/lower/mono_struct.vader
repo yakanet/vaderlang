@@ -109,24 +109,24 @@ materialize_struct_instance :: fn(
     fields: LoweredStructField[]: []
     for [name, field] in declared {
         field_ty :: substitute(laid_out_unions(field.ty), erase)
-        fields.push(LoweredStructField { .name = name, .type = field_ty })
+        fields.push(LoweredStructField { .name, .type = field_ty })
     }
     entry_decl: Decl: decl
     entry :: MonoEntry {
         .id             = 0,
         .is_main        = false,
-        .mangled        = mangled,
+        .mangled,
         .decl           = entry_decl,
         .symbol         = inst.symbol,
-        .subst          = subst,
+        .subst,
         .type_arguments = inst.args,
         .module         = owner_typed.resolved.path,
     }
     if fresh {
         push_to_module(project, owner_typed.resolved.path, LoweredStructDecl {
-            .mangled = mangled,
-            .fields  = fields,
-            .origin  = entry,
+            .mangled,
+            .fields,
+            .origin = entry,
         })
     }
     return fields
@@ -372,10 +372,10 @@ materialize_impl_for_instance :: fn(
         entry :: MonoEntry {
             .id             = 0,
             .is_main        = false,
-            .mangled        = mangled,
+            .mangled,
             .decl           = entry_decl,
             .symbol         = null,
-            .subst          = subst,
+            .subst,
             .type_arguments = inst.args,
             .module         = impl_typed.resolved.path,
             .vtable_slot    = member_vtable_slot(

@@ -19,7 +19,7 @@ import "tools/cli_tests/cli"
 // What `vader` with `args` did, run in `cwd` with the changes `env` to its
 // environment.
 vader :: fn(args: string[], cwd: string, env: [string, string | null][] = []) -> ProcessResult {
-    options :: RunOptions { .cwd = cwd, .env = env }
+    options :: RunOptions { .cwd, .env }
     ran :: run_vader(args, options) else panic(ran.message())
     return ran
 }

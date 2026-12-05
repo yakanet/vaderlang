@@ -209,10 +209,10 @@ frozen_source :: fn(
     use :: FrozenRoot {
         .root = ctx.s.add_root(slot),
         .span = at,
-        .label = label,
-        .origin = origin,
-        .type = type,
-        .constant = constant,
+        .label,
+        .origin,
+        .type,
+        .constant,
     }
     ctx.roots.push(use)
     return slot
@@ -257,7 +257,7 @@ bind_copy :: fn(ctx: WalkCtx, slot: i64, value: i64 | null, span: Span, sym: Sym
     from :: value else return
     binding :: FrozenRoot {
         .root = ctx.s.add_copy(slot, from),
-        .span = span,
+        .span,
         .label = sym.name,
         .binding = sym.id,
     }
@@ -274,8 +274,8 @@ note_frozen_body :: fn(ctx: WalkCtx, node: i32, initialises: i32 | null) -> void
         .skeleton = ctx.s,
         .roots = ctx.roots,
         .typed = ctx.typed,
-        .node = node,
-        .initialises = initialises,
+        .node,
+        .initialises,
         .seen_names = ctx.seen_names,
     }
     ctx.frozen.bodies.push(body)
@@ -439,7 +439,7 @@ decide :: fn(
     site :: FrozenSite {
         .span = r.span,
         .module = body.typed.resolved.display_path,
-        .kind = kind,
+        .kind,
         .root = named.label,
         .origin = named.origin,
         .mixed = r.root in effects.mixed,
@@ -477,9 +477,9 @@ root_case :: fn(
         return null
     }
     return RootCase {
-        .body = body,
-        .paths = paths,
-        .held = held,
+        .body,
+        .paths,
+        .held,
         .marked = effects.marked[r.root].accesses,
         .lent = effects.lent[r.root].accesses,
     }

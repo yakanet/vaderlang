@@ -140,7 +140,7 @@ export rebase_types :: fn(m: BytecodeModule, remap: i32[], table: BcType[]) -> B
             BcFunction {
                 ...f,
                 .signature = remap_signature(f.signature, remap),
-                .body = body,
+                .body,
             },
         )
     }
@@ -168,13 +168,13 @@ export rebase_types :: fn(m: BytecodeModule, remap: i32[], table: BcType[]) -> B
                 },
             )
         }
-        vts.push(VtableRow { .key = row.key, .entries = entries })
+        vts.push(VtableRow { .key = row.key, .entries })
     }
     return BytecodeModule {
         ...m,
-        .types = types,
+        .types,
         .functions = fns,
-        .imports = imports,
+        .imports,
         .impl_table = impls,
         .vtables = vts,
         .globals = remap_globals(m.globals, remap),
@@ -209,7 +209,7 @@ remap_type :: fn(t: BcType, remap: i32[]) -> BcType = match t {
                 .name = f.name, .type_index = remap_idx(remap, f.type_index),
             })
         }
-        BcStruct { ...t, .fields = fields }
+        BcStruct { ...t, .fields }
     }
     is BcArray -> BcArray { .element = remap_idx(remap, t.element) }
     is BcUnion -> {

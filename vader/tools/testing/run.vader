@@ -86,7 +86,7 @@ export lower_tests :: fn(
         roots.push(runner.origin.decl.id)
     }
     return LoweredTests {
-        .entry = entry,
+        .entry,
         .project = prune_unreachable_fns(lowered.lowered, roots),
         .runner = if runner == null { "" } else { runner.mangled },
         .tests = discovered(entry, declared),
@@ -120,7 +120,7 @@ discovered :: fn(entry: TestEntry, declared: DeclaredTest[]) -> DiscoveredTest[]
     tests: DiscoveredTest[]: []
     for [test, rank] in declared.indexed() {
         tests.push(DiscoveredTest {
-            .rank = rank,
+            .rank,
             .display = test.name,
             .module = entry.module,
             .path = test.file.to_path(),
@@ -197,7 +197,7 @@ export run_test :: fn(lowered: LoweredTests, state: VmState, test: DiscoveredTes
     outcome :: exec_fn(state, lowered.runner, [I64Val(test.rank)])
     took :: began.since()
     if outcome is Trap {
-        return TestRun { .took = took, .failure = outcome.message }
+        return TestRun { .took, .failure = outcome.message }
     }
-    return TestRun { .took = took }
+    return TestRun { .took }
 }

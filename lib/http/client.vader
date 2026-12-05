@@ -175,7 +175,7 @@ ends_of :: fn(connection: ClientConnection) -> ClientEnds {
         wire.deadlines = pace.deadlines
         wire.timeout = pace.timeouts.write
     }
-    made :: ClientEnds { .source = BufferedReader { .source = connection.reader }, .wire = wire }
+    made :: ClientEnds { .source = BufferedReader { .source = connection.reader }, .wire }
     state.ends = made
     return made
 }
@@ -255,9 +255,9 @@ opened :: fn(connection: ClientConnection, request: Request, response: Response)
     if state.ended == null && !persists(request, response) {
         state.ended = "the last response ended the connection"
     }
-    body :: ClientBody { .body = response.body, .connection = connection }
+    body :: ClientBody { .body = response.body, .connection }
     state.open = body
-    return Response { ...response, .body = body }
+    return Response { ...response, .body }
 }
 
 // The next response to `request` but the interim ones before it, which are
@@ -337,7 +337,7 @@ import "std/testing"
 answering :: fn(wire: string, limits: Limits = Limits {}) -> ClientConnection = ClientConnection {
     .reader = BytesReader { .content = wire },
     .writer = WriteLog {},
-    .limits = limits,
+    .limits,
 }
 
 // What `connection` wrote, `between` between two writes.
@@ -526,7 +526,7 @@ TELLING :: ClientTimeouts {
 paced_by :: fn(source: Reader, deadlines: Deadlines) -> ClientConnection = ClientConnection {
     .reader = source,
     .writer = WriteLog {},
-    .pace = ClientPace { .deadlines = deadlines, .timeouts = TELLING },
+    .pace = ClientPace { .deadlines, .timeouts = TELLING },
 }
 
 @test

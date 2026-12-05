@@ -47,7 +47,7 @@ export ipv4 :: fn(a: u8, b: u8, c: u8, d: u8) -> Ipv4 = Ipv4 { .octets = [a, b, 
 ///
 /// @param port  the port, 0 for one the system picks.
 export loopback :: fn(port: u16) -> SocketAddress =
-    SocketAddress { .ip = ipv4(127, 0, 0, 1), .port = port }
+    SocketAddress { .ip = ipv4(127, 0, 0, 1), .port }
 
 /// `port` on this machine over IPv6, reached by this machine alone: `::1`.
 ///
@@ -55,7 +55,7 @@ export loopback :: fn(port: u16) -> SocketAddress =
 export loopback_v6 :: fn(port: u16) -> SocketAddress {
     octets: u8[]: [0] * IPV6_BYTES
     octets[IPV6_BYTES - 1] = 1
-    return SocketAddress { .ip = Ipv6 { .octets = octets }, .port = port }
+    return SocketAddress { .ip = Ipv6 { .octets }, .port }
 }
 
 /// `port` on every IPv4 address of this machine, which other machines reach:
@@ -63,7 +63,7 @@ export loopback_v6 :: fn(port: u16) -> SocketAddress {
 ///
 /// @param port  the port, 0 for one the system picks.
 export all_interfaces :: fn(port: u16) -> SocketAddress =
-    SocketAddress { .ip = ipv4(0, 0, 0, 0), .port = port }
+    SocketAddress { .ip = ipv4(0, 0, 0, 0), .port }
 
 IPV4_BYTES: i64: 4
 IPV6_BYTES: i64: 16
@@ -105,10 +105,10 @@ export parse_socket_address :: fn(text: string) -> SocketAddress | null {
     inside :: inside_brackets(host)
     if inside != null {
         ip :: parse_ipv6(inside) else return null
-        return SocketAddress { .ip = ip, .port = port }
+        return SocketAddress { .ip, .port }
     }
     ip :: parse_ipv4(host) else return null
-    return SocketAddress { .ip = ip, .port = port }
+    return SocketAddress { .ip, .port }
 }
 
 // What `text` holds between its brackets, as an IPv6 address is written beside
@@ -140,7 +140,7 @@ parse_ipv4 :: fn(text: string) -> Ipv4 | null {
     for part in parts {
         octets.push(parse_octet(part) else return null)
     }
-    return Ipv4 { .octets = octets }
+    return Ipv4 { .octets }
 }
 
 // One number of an IPv4 address: up to 255, with no leading zero.

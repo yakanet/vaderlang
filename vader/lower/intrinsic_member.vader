@@ -132,7 +132,7 @@ lower_intrinsic_member :: fn(
     }
     mangled :: intrinsic_instance_name(ctx, trait_sym, member, signature)
     note_member_origin(ctx, mangled, member, trait_sym.name)
-    reached :: ReachedIntrinsic { .member = member.name, .signature = signature }
+    reached :: ReachedIntrinsic { .member = member.name, .signature }
     ctx.project.referenced_intrinsics[mangled] = reached
     callee :: LoweredIdent {
         .span = callee_span,
@@ -140,9 +140,9 @@ lower_intrinsic_member :: fn(
         .symbol = named_fn_symbol(ctx, mangled),
     }
     return LoweredCall {
-        .span = span,
-        .type = type,
-        .callee = callee,
+        .span,
+        .type,
+        .callee,
         .args = operands,
     }
 }
@@ -260,17 +260,17 @@ intrinsic_member_decl :: fn(
     for i in 0..<member.params.len() {
         name :: member.params[i].name
         params.push(LoweredParam {
-            .name = name,
+            .name,
             .symbol = synth_param_or(null, name, typed),
             .type = reached.params[i],
         })
     }
     return LoweredFnDecl {
-        .mangled     = mangled,
-        .params      = params,
+        .mangled,
+        .params,
         .return_type = reached.return_type,
         .body        = null,
-        .origin      = MonoEntry { ...stub_entry(member, typed), .mangled = mangled },
+        .origin      = MonoEntry { ...stub_entry(member, typed), .mangled },
         .intrinsic   = member.name,
     }
 }

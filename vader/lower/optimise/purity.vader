@@ -69,8 +69,8 @@ new_purity_ctx :: fn(project: LoweredProject) -> PurityCtx {
         }
     }
     return PurityCtx {
-        .by_mangle = by_mangle,
-        .by_sym_id = by_sym_id,
+        .by_mangle,
+        .by_sym_id,
         .memo = Map<string, bool> {},
     }
 }
@@ -227,8 +227,8 @@ purity_test_ctx :: fn() -> PurityCtx = PurityCtx {
 }
 
 test_fn_symbol :: fn(id: i32, name: string) -> Symbol = Symbol {
-    .id = id, .kind = .Fn,
-    .name = name,
+    .id, .kind = .Fn,
+    .name,
     .module = "test",
     .module_name = "test",
     .visibility = .Private,
@@ -242,7 +242,7 @@ test_fn_decl :: fn(sym: Symbol, body: LoweredBlock | null) -> LoweredFnDecl {
         .mangled = sym.name,
         .params = [],
         .return_type = TY_VOID,
-        .body = body,
+        .body,
         .origin = MonoEntry {
             .id = sym.id,
             .is_main = false,

@@ -43,7 +43,7 @@ export handle_prepare_type_hierarchy :: fn(state: ServerState, params: JsonValue
 /// @return        a `TypeHierarchyItem[]`.
 export handle_supertypes :: fn(state: ServerState, params: JsonValue) -> JsonValue {
     target :: type_target(item_target(state, params)) else return JsonArray { .items = [] }
-    walk :: TypeWalk { .target = target }
+    walk :: TypeWalk { .target }
     if target.decl.kind == .Trait {
         for head in required_heads(target.decl) {
             walk.add_type_at(target.index, target.decl_path, head)
@@ -62,7 +62,7 @@ export handle_supertypes :: fn(state: ServerState, params: JsonValue) -> JsonVal
 /// @return        a `TypeHierarchyItem[]`.
 export handle_subtypes :: fn(state: ServerState, params: JsonValue) -> JsonValue {
     target :: type_target(item_target(state, params)) else return JsonArray { .items = [] }
-    walk :: TypeWalk { .target = target }
+    walk :: TypeWalk { .target }
     if target.decl.kind == .Trait {
         walk.implementing_types()
     } else {
@@ -259,7 +259,7 @@ add_declared :: fn(self: TypeWalk, at: Span) -> void {
     }
     index :: doc_index_for(self.target.state, self.target.indices, start.file)
     decl :: index.entry_at_offset(start.offset) else return
-    self.found[key] = TypeHit { .path = start.file, .decl = decl }
+    self.found[key] = TypeHit { .path = start.file, .decl }
 }
 
 // The program of the file at `path` : the typed project's when it holds the file,

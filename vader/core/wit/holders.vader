@@ -87,7 +87,7 @@ export rooted :: fn(h: WitHolders, id: i32) -> WitHolders {
     }
     ids :: h.ids.clone()
     ids[0] = id
-    return WitHolders { .ids = ids }
+    return WitHolders { .ids }
 }
 
 /// The entries, as a key: two trees held alike share it.
@@ -110,7 +110,7 @@ import "std/testing"
 @test
 test_child_holders_of_a_result_skip_the_ok_tree :: fn() -> void {
     ok :: WitTuple { .elements = [.U8, .U32] }
-    t :: WitResult { .ok = ok, .error = .U32 }
+    t :: WitResult { .ok, .error = .U32 }
     h :: WitHolders { .ids = [10, 11, 12, 13, 14] }
     assert_eq(holders_text(child_holders(h, t, 1)), "14")
     assert_eq(holders_text(child_holders(h, t, 0)), "11,12,13")

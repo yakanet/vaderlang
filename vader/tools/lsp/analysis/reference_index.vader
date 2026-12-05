@@ -264,7 +264,7 @@ export build_reference_index :: fn(project: LoadedProject, result: CheckResult) 
                 }
                 add_named(index, RefSite {
                     .span      = sp,
-                    .key       = key,
+                    .key,
                     .shorthand = shorthand_value_at(index, hash),
                 })
             }
@@ -281,7 +281,7 @@ export build_reference_index :: fn(project: LoadedProject, result: CheckResult) 
                 index.confined.add(key)
                 add_named(index, RefSite {
                     .span    = p.name_span,
-                    .key     = key,
+                    .key,
                     .is_decl = true,
                 })
             }
@@ -344,9 +344,9 @@ add_symbol_site :: fn(
 ) -> void {
     span :: sym.defined_at else return
     add_named(index, RefSite {
-        .span = span,
+        .span,
         .key = target_key(typed, canon),
-        .is_decl = is_decl,
+        .is_decl,
     })
 }
 
@@ -448,7 +448,7 @@ add_recorded_sites :: fn(
         span :: callee_name_span(site_name(e))
         if span != null {
             for decl in at.called {
-                add_named(index, RefSite { .span = span, .key = fn_key(decl) })
+                add_named(index, RefSite { .span, .key = fn_key(decl) })
             }
         }
     }
@@ -468,7 +468,7 @@ add_implicit_sites :: fn(
             listed.push(key)
             index.sites.push(RefSite {
                 .span = e.span,
-                .key = key,
+                .key,
                 .implicit = true,
             })
         }
@@ -527,7 +527,7 @@ add_field_declarations :: fn(index: IndexBuilder, d: AST.StructDecl, mod: Loaded
         }
         add_named(index, RefSite {
             .span = field.name_span,
-            .key = key,
+            .key,
             .is_decl = true,
         })
     }
@@ -592,8 +592,8 @@ add_field_site :: fn(
     }
     for key in fields {
         index.sites.push(RefSite {
-            .span      = span,
-            .key       = key,
+            .span,
+            .key,
             .shorthand = half,
         })
     }
@@ -912,7 +912,7 @@ collect_pattern :: fn(p: AST.Pattern, typed_by: AST.Expr, out: Collected) -> voi
             collect_opt_pattern(p.inner, p.ty, out)
         }
         is AST.StructPattern -> {
-            out.patterns.push(TypedPattern { .pattern = p, .typed_by = typed_by })
+            out.patterns.push(TypedPattern { .pattern = p, .typed_by })
             for f in p.fields {
                 match lit :: f.value {
                     is AST.PatternBinding -> { out.spans.push(lit.span) }

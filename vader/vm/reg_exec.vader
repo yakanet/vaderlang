@@ -64,7 +64,7 @@ debug_session :: fn(debug: DebugController | null, thread_id: i32) -> DebugSessi
     if debug == null {
         return null
     }
-    return DebugSession { .controller = debug, .thread_id = thread_id }
+    return DebugSession { .controller = debug, .thread_id }
 }
 
 // Grow the register file to at least `count` registers.
@@ -142,7 +142,7 @@ reg_run :: fn(
             // Read before `unwind`, whose deferred blocks run over these frames.
             frames :: frame_names(m)
             unwind(state, code, m, is_comptime)
-            return StackOverflow { .trap = outcome, .frames = frames }
+            return StackOverflow { .trap = outcome, .frames }
         }
         unwind(state, code, m, is_comptime)
         return outcome
@@ -1267,7 +1267,7 @@ stop_at_line :: fn(state: VmState, m: RegMachine, session: DebugSession, f: RegF
     }
     reason :: if breakpoint { "breakpoint" } else { "step" }
     session.step_mode = session.controller.on_pause(PauseCtx {
-        .reason    = reason,
+        .reason,
         .thread_id = session.thread_id,
         .frames    = call_stack(state, m, pc, depth),
         .threads   = debugged_threads(state),

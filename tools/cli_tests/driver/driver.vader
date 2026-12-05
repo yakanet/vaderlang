@@ -36,7 +36,7 @@ driven :: fn(dir: string, args: string[]) -> ProcessResult =
 // What the program `binary` did, run in `dir` with the changes `env` to its
 // environment.
 ran_in :: fn(dir: string, binary: string, env: [string, string | null][] = []) -> ProcessResult {
-    ran :: run_command([binary], RunOptions { .cwd = dir, .env = env }) else panic(ran.message())
+    ran :: run_command([binary], RunOptions { .cwd = dir, .env }) else panic(ran.message())
     return ran
 }
 

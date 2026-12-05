@@ -33,7 +33,7 @@ find_doc_fixtures :: fn(found: Discovery) -> void {
                     .name = "${DOC_PHASE}/${name}",
                     .dir = DOC_CORPUS,
                     .entry = name,
-                    .snapshot = snapshot,
+                    .snapshot,
                     .phases = [DOC_PHASE],
                 },
             )

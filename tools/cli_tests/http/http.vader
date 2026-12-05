@@ -61,7 +61,7 @@ talking :: fn() -> Talk | null {
             return null
         }
     }
-    return Talk { .server = server, .base = "http://127.0.0.1:${printed.bytes_to_string().trim()}" }
+    return Talk { .server, .base = "http://127.0.0.1:${printed.bytes_to_string().trim()}" }
 }
 
 // What `curl` printed, run with `flags` on the targets `targets` of the server

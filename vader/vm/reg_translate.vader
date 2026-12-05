@@ -71,7 +71,7 @@ translate_module :: fn(
             }
         functions.push(code)
     }
-    return RegModule { .functions = functions }
+    return RegModule { .functions }
 }
 
 // The function translated.
@@ -91,32 +91,32 @@ translate_function :: fn(
     collect_constants(f, consts, const_tags, constants)
     stack_base :: slots + consts.len()
     t :: Translation {
-        .code = RegFunction {
-            .name      = f.name,
-            .index     = index,
-            .ops       = [],
-            .words     = [],
-            .origin    = [],
-            .kinds     = [],
-            .consts    = consts,
-            .const_tags = const_tags,
-            .values    = [],
-            .boxed     = [],
-            .virtuals  = [],
+        .code         = RegFunction {
+            .name         = f.name,
+            .index,
+            .ops          = [],
+            .words        = [],
+            .origin       = [],
+            .kinds        = [],
+            .consts,
+            .const_tags,
+            .values       = [],
+            .boxed        = [],
+            .virtuals     = [],
             .virtual_rows = [],
-            .texts     = [],
-            .registers = stack_base + ft.deepest,
-            .params    = f.signature.params.len(),
-            .slots     = slots,
-            .unwraps   = ridden != 0 && f.signature.params.any_match(is_scalar_parameter),
+            .texts        = [],
+            .registers    = stack_base + ft.deepest,
+            .params       = f.signature.params.len(),
+            .slots,
+            .unwraps      = ridden != 0 && f.signature.params.any_match(is_scalar_parameter),
         },
-        .operands = [],
-        .stack    = [],
-        .stack_base = stack_base,
-        .retarget = -1,
-        .source_pc = f.source_pc,
-        .jumps    = [],
-        .constants = constants,
+        .operands     = [],
+        .stack        = [],
+        .stack_base,
+        .retarget     = -1,
+        .source_pc    = f.source_pc,
+        .jumps        = [],
+        .constants,
         .nominal_tags = ridden,
     }
     leader :: bc.mark_jump_targets(f.jump_table, n)
@@ -152,7 +152,7 @@ translate_function :: fn(
                 return VerifyError {
                     .function = f.name,
                     .pc = t.code.origin[k],
-                    .message = message,
+                    .message,
                 }
             }
         t.code.words.push(word)
@@ -751,7 +751,7 @@ fused_branch :: fn(compare: RegOp, when_true: bool) -> FusedBranch | null {
 
 // The branch for `when_true`: the relation's, or its negation's.
 branch :: fn(when_true: bool, op: RegOp, swap: bool, negated: RegOp, negated_swap: bool) =
-    if when_true { FusedBranch { .op = op, .swap = swap } } else { FusedBranch { .op = negated, .swap = negated_swap } }
+    if when_true { FusedBranch { .op, .swap } } else { FusedBranch { .op = negated, .swap = negated_swap } }
 
 // Operand `i` (0 for `a`, 1 for `b`, 2 for `c`) of op `k`.
 operand_of :: fn(t: Translation, k: i64, i: i64) -> i32 = t.operands[3 * k + i]
@@ -820,7 +820,7 @@ add_constant :: fn(
 }
 
 push_register :: fn(t: Translation, register: i32) -> void {
-    t.stack.push(Pending { .kind = .Register, .register = register })
+    t.stack.push(Pending { .kind = .Register, .register })
 }
 
 // The canonical register of stack position `at`.

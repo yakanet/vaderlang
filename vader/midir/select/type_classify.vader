@@ -547,9 +547,9 @@ intern_test_integer :: fn(name: string) -> MachineInteger =
     machine_integer_named(name) else panic("`${name}` is a machine integer")
 
 intern_test_symbol :: fn(id: i32, name: string) -> Symbol = Symbol {
-    .id = id,
+    .id,
     .kind = .TypeAlias,
-    .name = name,
+    .name,
     .module = "test",
     .module_name = "test",
     .visibility = .Private,

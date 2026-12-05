@@ -163,10 +163,10 @@ detail_ctx :: fn(state: ServerState, fp: string | null) -> DetailCtx {
     cached :: typed_project_for(state, fp)
     typed :: cached.result.typed
     entry :: cached.project.modules[cached.project.entry]
-        else return DetailCtx { .typed = typed, .decls = [] }
+        else return DetailCtx { .typed, .decls = [] }
     sf :: state.source_file_for_path(entry.module.files, fp)
-        else return DetailCtx { .typed = typed, .decls = [] }
-    return DetailCtx { .typed = typed, .decls = sf.program.decls }
+        else return DetailCtx { .typed, .decls = [] }
+    return DetailCtx { .typed, .decls = sf.program.decls }
 }
 
 // Detail string for a scope-completion item. An unannotated local binding
@@ -724,7 +724,7 @@ documented_item :: fn(
 completion_list :: fn(items: JsonValue[], incomplete: bool = false) -> JsonValue {
     obj :: Map<string, JsonValue> {}
     obj["isIncomplete"] = JsonBool(incomplete)
-    obj["items"]        = JsonArray { .items = items }
+    obj["items"]        = JsonArray { .items }
     return JsonObject { .entries = obj }
 }
 

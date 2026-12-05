@@ -50,7 +50,7 @@ folds :: fn(idx: DocIndex) -> Fold[] {
         }
         last :: last_folded_line(idx.source, d.full_span)
         if last > d.full_span.start.line {
-            out.push(Fold { .first = d.full_span.start.line, .last = last })
+            out.push(Fold { .first = d.full_span.start.line, .last })
         }
     }
     return out
@@ -75,7 +75,7 @@ folding_range_json :: fn(regions: Fold[]) -> JsonValue {
     for f in regions {
         items.push(fold_json(f))
     }
-    return JsonArray { .items = items }
+    return JsonArray { .items }
 }
 
 // LSP FoldingRange : 0-based first + last line of the collapsible region. We

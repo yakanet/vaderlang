@@ -202,7 +202,7 @@ resolve_field_chain_static :: fn(
     if static_ty is UnresolvedType {
         return null
     }
-    return FieldChainStatic { .field_key = key, .static_ty = static_ty }
+    return FieldChainStatic { .field_key = key, .static_ty }
 }
 
 /// Walk a FieldExpr down to its root `IdentExpr` and return the
@@ -297,7 +297,7 @@ narrow_for_field :: fn(typed: TypedProgram, key: string, static_ty: Type) -> Typ
 invalidate_narrow_on_assign :: fn(target: AST.Expr, value_ty: Type, typed: TypedProgram) -> void {
     writes :: typed.narrow.deferred_writes
     if writes != null {
-        writes.push(DeferredWrite { .target = target, .value = value_ty })
+        writes.push(DeferredWrite { .target, .value = value_ty })
     }
     // Fast path first : with no active narrowing there is nothing to
     // retire, and this runs on every assignment in the program: skip

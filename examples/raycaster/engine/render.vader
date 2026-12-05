@@ -32,8 +32,8 @@ export Frame :: struct {
 
 /// A frame of `width` by `height` pixels, all `TRANSPARENT` until drawn.
 export new_frame :: fn(width: i32, height: i32) -> Frame = Frame {
-    .width = width,
-    .height = height,
+    .width,
+    .height,
     .pixels = [0] * i64(width * height),
     .depth = [0.0] * i64(width),
 }

@@ -41,7 +41,7 @@ export check_module :: fn(
     validate_extern_types(typed, diags)
     register_module_impls(program.decls, typed, diags)
     return CheckResult {
-        .typed = typed,
+        .typed,
         .all_modules = Map<string, TypedProgram> {},
     }
 }

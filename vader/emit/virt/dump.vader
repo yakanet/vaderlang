@@ -1155,15 +1155,15 @@ import "std/testing"
     impl_table: ImplEntry[]: []
     vtables: VtableRow[]: []
     module :: BytecodeModule {
-        .name        = "test",
-        .types       = types,
-        .strings     = strings,
-        .data_pool   = data_pool,
-        .functions   = functions,
-        .imports     = imports,
-        .exports     = exports,
-        .impl_table  = impl_table,
-        .vtables     = vtables,
+        .name = "test",
+        .types,
+        .strings,
+        .data_pool,
+        .functions,
+        .imports,
+        .exports,
+        .impl_table,
+        .vtables,
     }
     out :: dump_bytecode(module, "")
     assert_eq(out, "module test\n")

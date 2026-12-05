@@ -325,7 +325,7 @@ recorded_type_args :: fn(
 recorded_fn_reference :: fn(ctx: FnLowerCtx, node: Expr, type: Type) -> LoweredIdent | null {
     fn_sym :: recorded_fn_symbol(ctx, node, .Reference) else return null
     mangled :: recorded_instance_mangle(ctx, node, .Reference, fn_sym) else return null
-    return LoweredIdent { .span = node.span, .type = type, .symbol = instance_symbol(fn_sym, mangled) }
+    return LoweredIdent { .span = node.span, .type, .symbol = instance_symbol(fn_sym, mangled) }
 }
 
 /// Whether the binding at `name_span` aliases a generic fn (`g :: id`) : it has no

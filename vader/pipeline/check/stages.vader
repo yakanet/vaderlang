@@ -53,7 +53,7 @@ export EDITOR_SCOPE :: CheckScope { .entry_only = true, .uses_of_holes = false }
 /// @param project  the loaded project.
 /// @param scope    what the client keeps.
 scoped_input :: fn(project: LoadedProject, scope: CheckScope) -> CheckInput = CheckInput {
-    .project = project,
+    .project,
     .shown = shown_by(project, scope),
     .uses_of_holes = scope.uses_of_holes,
 }
@@ -160,13 +160,13 @@ export lint_project :: fn(project: LoadedProject) -> Diagnostic[] {
 // What `stages` read of `project`: typed only when one of them needs it.
 input_for :: fn(project: LoadedProject, stages: CheckStage[]) -> CheckInput {
     if !needs_typing(stages) {
-        return CheckInput { .project = project }
+        return CheckInput { .project }
     }
     ignored: Diagnostic[]: []
     result :: check_project_with_bodies(project, ignored)
     return CheckInput {
-        .project = project,
-        .result = result,
+        .project,
+        .result,
         .effects = Fx.summarise_effects(project, result),
     }
 }
@@ -180,7 +180,7 @@ plan_checks :: fn(stages: CheckStage[], input: CheckInput) -> Invocation[] {
     plan: Invocation[]: []
     for stage in planned {
         for key in keys_per(stage.describe().per, input) {
-            plan.push(Invocation { .stage = stage, .key = key })
+            plan.push(Invocation { .stage, .key })
         }
     }
     return plan

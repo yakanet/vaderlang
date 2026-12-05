@@ -556,7 +556,7 @@ export link_native :: fn(
     // differ, and naming one the user cannot find is worse than naming the
     // platform's own convention.
     binary :: linked_binary(out) else string(out)
-    return NativeLink { .binary = binary, .c_file = c_file }
+    return NativeLink { .binary, .c_file }
 }
 
 /// A binary `link_native` linked, and the C it was linked from.

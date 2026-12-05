@@ -280,7 +280,7 @@ emit :: fn(l: Lexer, t: Token) -> void {
 // `emit`, so blank lines keep a run attached.
 close_doc_run :: fn(l: Lexer, t: Token) -> void {
     doc :: l.open_doc else return
-    l.doc_runs.push(DocRun { .doc = doc, .followed_by = t.span.start.offset })
+    l.doc_runs.push(DocRun { .doc, .followed_by = t.span.start.offset })
     l.open_doc = null
 }
 
@@ -318,14 +318,14 @@ span_since :: fn(l: Lexer, start: i64, line: i32, column: i32) = Span {
     .start = Position {
         .file   = l.file,
         .offset = start,
-        .line   = line,
-        .column = column,
+        .line,
+        .column,
     },
     .end   = l.position_here(),
 }
 
 push_simple :: fn(l: Lexer, kind: TokenKind, text: string, start: Position) -> void {
-    span :: Span { .start = start, .end = l.position_here() }
+    span :: Span { .start, .end = l.position_here() }
     l.emit(make_token(kind, text, span))
 }
 
@@ -336,7 +336,7 @@ push_error :: fn(l: Lexer, code: LexerCode, span: Span, detail: string) -> void 
 // Convenience: most lexer errors take a single-token span anchored at `start`
 // up to the current position.
 error_span :: fn(l: Lexer, start: Position) =
-    Span { .start = start, .end = l.position_here() }
+    Span { .start, .end = l.position_here() }
 
 // ---- whitespace + comments -----------------------------------------------
 
@@ -531,7 +531,7 @@ lex_number :: fn(l: Lexer) -> void {
         l.push_error(.MalformedNumericLiteral, l.error_span(start),
             "typed numeric suffix `${suff}` is no longer supported (the literal coerces from context)")
     }
-    span :: Span { .start = start, .end = l.position_here() }
+    span :: Span { .start, .end = l.position_here() }
     kind: TokenKind = .IntLit
     if is_float {
         kind = .FloatLit
@@ -757,7 +757,7 @@ lex_string :: fn(l: Lexer, raw: bool) -> void {
     }
 
     text :: l.src.byte_slice(start.offset, l.pos)
-    span :: Span { .start = start, .end = l.position_here() }
+    span :: Span { .start, .end = l.position_here() }
     l.emit(make_token(.StringBegin, text, span))
     l.lex_string_body(triple, raw, block)
 }
@@ -865,8 +865,8 @@ lex_string_body :: fn(l: Lexer, triple: bool, raw: bool, block: TextBlock | null
             l.emit(make_token(.InterpolationOpen, "\${", op_span))
             l.interpolation_stack.push(InterpolationFrame {
                 .brace_depth = 0,
-                .triple = triple,
-                .block = block,
+                .triple,
+                .block,
             })
             return
         }
@@ -1188,7 +1188,7 @@ export LexedSource :: struct {
 /// @param source  the text of the file.
 /// @param file    the path its spans name.
 export tokenize :: fn(source: string, file: string) -> LexedSource =
-    run_lexer(Lexer { .src = source, .file = file })
+    run_lexer(Lexer { .src = source, .file })
 
 /// Tokenize `source` as `tokenize` does, keeping every `///` line in `doc_runs`
 /// and the span of every comment in `comments`.
@@ -1202,7 +1202,7 @@ export tokenize :: fn(source: string, file: string) -> LexedSource =
 export tokenize_with_docs :: fn(source: string, file: string) -> LexedSource =
     run_lexer(Lexer {
         .src = source,
-        .file = file,
+        .file,
         .include_doc_comments = true,
     })
 
@@ -1215,7 +1215,7 @@ export tokenize_with_docs :: fn(source: string, file: string) -> LexedSource =
 export tokenize_compiler_written :: fn(source: string, file: string) -> LexedSource =
     run_lexer(Lexer {
         .src = source,
-        .file = file,
+        .file,
         .compiler_written = true,
     })
 
@@ -1227,7 +1227,7 @@ export tokenize_compiler_written :: fn(source: string, file: string) -> LexedSou
 /// @param file    the path its spans name.
 /// @param count   how many tokens to lex at least, unless the file ends first.
 export tokenize_opening :: fn(source: string, file: string, count: i64) -> Token[] {
-    l :: Lexer { .src = source, .file = file }
+    l :: Lexer { .src = source, .file }
     l.skip_opening()
     for !l.at_end() && l.tokens.len() < count {
         l.lex_one()

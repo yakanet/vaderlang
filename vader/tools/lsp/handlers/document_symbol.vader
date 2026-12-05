@@ -113,7 +113,7 @@ outline_json :: fn(idx: DocIndex) -> JsonValue {
         }
         items.push(symbol_json(e, idx.line_index, children))
     }
-    return JsonArray { .items = items }
+    return JsonArray { .items }
 }
 
 // `range` spans the whole declaration ; `selectionRange` is just the name (what

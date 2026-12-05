@@ -49,10 +49,10 @@ export provide_late_bodies :: fn(
     for module_id in loaded.late_fns.map((l) -> l.module).distinct() {
         provide_module_bodies(
             ModuleBodies {
-                .loaded = loaded,
-                .module_id = module_id,
-                .core_seed = core_seed,
-                .name_index = name_index,
+                .loaded,
+                .module_id,
+                .core_seed,
+                .name_index,
             },
             result,
             evaluated,
@@ -94,7 +94,7 @@ provide_module_bodies :: fn(
             BodyRequest {
                 .decl = late.decl,
                 .owner = late.owner,
-                .declarations = declarations,
+                .declarations,
                 .module_name = module.module.module_name,
             },
         )
@@ -229,7 +229,7 @@ checked_answer :: fn(bodies: BodyStage[], extra: string = "", imports: string = 
     entry :: "${LATE_ROOT}/main.vader"
     overlay :: Map<string, string> {}
     overlay[entry] = ANSWER_SOURCE + extra
-    register_project_stages(LATE_ROOT, [AnswerStage { .imports = imports }], bodies)
+    register_project_stages(LATE_ROOT, [AnswerStage { .imports }], bodies)
     defer forget_project_stages(LATE_ROOT)
     return check_file(entry, overlay, [], LATE_ROOT)
 }

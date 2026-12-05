@@ -107,7 +107,7 @@ export vader_in :: fn(
     options :: RunOptions {
         .cwd = dir,
         .env = toolchain_env() + env,
-        .timeout = timeout,
+        .timeout,
     }
     ran :: run_vader(args, options) else panic(ran.message())
     return ran

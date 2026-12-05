@@ -142,8 +142,8 @@ trace :: fn(ctx: TraceCtx, start: Link, index: i64) -> FaultChain {
         at = Link {
             .s = ctx.skeletons[callee.node],
             .module = f.typed.resolved.display_path,
-            .effects = effects,
-            .name = name,
+            .effects,
+            .name,
         }
     }
     panic("effects: the chain of a frozen fault goes down more than ${MAX_HOPS} calls")
@@ -156,8 +156,8 @@ written_by :: fn(
 ) -> FaultWrite = FaultWrite {
     .effect = a.effect,
     .place = paths.place_label(at.name, a.path),
-    .by = by,
-    .span = span,
+    .by,
+    .span,
     .module = at.module,
 }
 

@@ -67,7 +67,7 @@ guard_on_failure :: fn(
     if guard.else_branch != null || !then_is_divergent(guard.then_block, typed) {
         return null
     }
-    return GuardFold { .tested = tested, .kept = kept }
+    return GuardFold { .tested, .kept }
 }
 
 // A guard that can be its binding's `else`: the failure it tests, and what is left.

@@ -85,8 +85,8 @@ export new_printer :: fn(source: string, comments: CommentMap) -> Printer {
     return Printer {
         .buf = StringBuilder {},
         .depth = 0,
-        .source = source,
-        .comments = comments,
+        .source,
+        .comments,
         .has_written = false,
         .align_name_width = 0,
     }
@@ -1918,9 +1918,9 @@ write_name :: fn(self: Printer, text: string, at: Span) -> void {
 note_name :: fn(self: Printer, start: i64, node: Span | p.FieldExpr) -> void {
     names :: self.names else return
     names.push(WrittenName {
-        .start = start,
+        .start,
         .end = self.buf.byte_len(),
-        .node = node,
+        .node,
     })
 }
 
@@ -2713,7 +2713,7 @@ trailing_if_as_statement :: fn(b: p.BlockExpr) -> p.BlockExpr {
     if tr is p.IfExpr && has_no_final_else(tr) {
         stmts :: b.stmts.clone()
         stmts.push(p.ExprStmt { .span = tr.span, .expr = tr })
-        return p.BlockExpr { ...b, .stmts = stmts, .trailing = null }
+        return p.BlockExpr { ...b, .stmts, .trailing = null }
     }
     return b
 }

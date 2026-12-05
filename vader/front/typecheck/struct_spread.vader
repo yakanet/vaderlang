@@ -50,9 +50,9 @@ expand_struct_spreads :: fn(
     settled: Map<i32, StructSpreads> = Map<i32, StructSpreads> {},
 ) -> void {
     x :: SpreadExpansion {
-        .typed = typed,
-        .diags = diags,
-        .settled = settled,
+        .typed,
+        .diags,
+        .settled,
     }
     for [struct_id, _] in typed.struct_spreads {
         x.expand(struct_id)

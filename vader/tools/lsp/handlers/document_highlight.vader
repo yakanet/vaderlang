@@ -36,7 +36,7 @@ export handle_document_highlight :: fn(state: ServerState, params: JsonValue) ->
             items.push(highlight_item_json(s.span, li))
         }
     }
-    return JsonArray { .items = items }
+    return JsonArray { .items }
 }
 
 highlight_item_json :: fn(sp: Span, li: LineIndex) -> JsonValue {

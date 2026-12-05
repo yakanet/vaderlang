@@ -114,7 +114,7 @@ tokens_answer :: fn(key: string, value: JsonValue, id: string = "") -> JsonValue
 remember_tokens :: fn(state: ServerState, uri: string, data: i32[]) -> string {
     state.semantic_tokens_results += 1
     id :: "${state.semantic_tokens_results}"
-    state.semantic_tokens_sent[uri] = SentTokens { .id = id, .data = data }
+    state.semantic_tokens_sent[uri] = SentTokens { .id, .data }
     return id
 }
 
@@ -146,7 +146,7 @@ numbers_json :: fn(data: i32[]) -> JsonValue {
     for n in data {
         items.push(JsonNumber(f64(n)))
     }
-    return JsonArray { .items = items }
+    return JsonArray { .items }
 }
 
 // ---- producer -------------------------------------------------------------
@@ -365,11 +365,11 @@ build_sorted_for_test :: fn(source: string, uri: string) -> RawToken[] =
 // A one-character keyword token at `line`, `column`: `encode_delta` reads no
 // offset.
 delta_token :: fn(line: i32, column: i32, modifiers: i32) -> RawToken = RawToken {
-    .line = line,
-    .column = column,
+    .line,
+    .column,
     .length = 1,
     .token_type = .Keyword,
-    .modifiers = modifiers,
+    .modifiers,
     .start_offset = 0,
     .end_offset = 0,
 }

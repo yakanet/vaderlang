@@ -106,7 +106,7 @@ UseWalk :: struct {
 // The walk over the declarations of `checked`, nothing reached yet.
 walk_of :: fn(index: CalleeIndex, checked: CheckResult) -> UseWalk {
     walk :: UseWalk {
-        .index = index,
+        .index,
         .decls = Map<i64, UsedDecl> {},
         .constants = Map<i32, i64> {},
     }
@@ -127,8 +127,8 @@ walk_of :: fn(index: CalleeIndex, checked: CheckResult) -> UseWalk {
                 }
                 used :: UsedDecl {
                     .decl = d,
-                    .name = name,
-                    .typed = typed,
+                    .name,
+                    .typed,
                     .in_project = own,
                 }
                 walk.decls[d.id] = used
@@ -184,10 +184,10 @@ use_at :: fn(walk: UseWalk, n: AST.Node, typed: TypedProgram, user: i64) -> AST.
     }
     if n is AST.IdentExpr {
         sym :: typed.resolved.idents[n.span.hash()] else return .Descend
-        walk.reach_symbol(sym, typed, FirstUse { .user = user, .at = n.span })
+        walk.reach_symbol(sym, typed, FirstUse { .user, .at = n.span })
     } else if n is AST.FieldExpr {
         sym :: namespace_member_symbol(n, walk.index.project, typed) else return .Descend
-        walk.reach_symbol(sym, typed, FirstUse { .user = user, .at = n.field_span })
+        walk.reach_symbol(sym, typed, FirstUse { .user, .at = n.field_span })
     } else if n is AST.StructLitExpr {
         walk.reach_defaults(n, typed, user)
     }
@@ -201,7 +201,7 @@ reach_sites :: fn(walk: UseWalk, e: AST.Expr, typed: TypedProgram, user: i64) ->
     for role in walk.roles {
         callee :: sites_of(typed.call_sites, role)[e.id] else continue
         found = true
-        first :: FirstUse { .user = user, .at = name_span(e) }
+        first :: FirstUse { .user, .at = name_span(e) }
         if callee is DirectFn && !callee.per_instance {
             walk.reach(callee.decl.id, first)
             continue
@@ -240,7 +240,7 @@ reach_defaults :: fn(walk: UseWalk, e: AST.StructLitExpr, typed: TypedProgram, u
     }
     decl :: typed.struct_decls[built.symbol.id] else return
     if decl.fields.any_match((f) -> f.default != null) {
-        walk.reach(decl.id, FirstUse { .user = user, .at = e.type_name.span })
+        walk.reach(decl.id, FirstUse { .user, .at = e.type_name.span })
     }
 }
 
@@ -360,13 +360,13 @@ uncovered_use :: fn(u: UncoveredDecl, steps: UseStep[]) -> Diagnostic {
             step :: steps[i]
             span :: step.at else continue
             message :: "`${step.user}` uses `${step.used}` here"
-            related.push(Related { .span = span, .message = message })
+            related.push(Related { .span, .message })
         }
     }
     related.push(Related { .span = d.name_span, .message = "`${d.name}` is declared here" })
     return Diagnostic {
         ...resolver_error(.NoTargetBodyCoversTarget, primary, detail),
-        .related = related,
+        .related,
     }
 }
 

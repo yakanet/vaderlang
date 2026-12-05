@@ -111,13 +111,13 @@ synthesize_concat_fn :: fn(ctx: FnLowerCtx, n: i32) -> Symbol | null {
         bl :: library_call(ctx, blen_sym, [param_refs[i]], TY_I64, span)
         value :: if i == 0 { bl } else {
             LoweredBinary {
-                .span = span, .type = TY_I64, .op = .Add,
+                .span, .type = TY_I64, .op = .Add,
                 .left = synth_ident(cum_syms[i - 1], TY_I64, span), .right = bl,
             }
         }
         c_sym :: synth_entry_symbol(ctx, .Synthetic, "c${i}")
         stmts.push(LoweredLet {
-            .span = span, .name = c_sym.name, .symbol = c_sym, .type = TY_I64, .value = value,
+            .span, .name = c_sym.name, .symbol = c_sym, .type = TY_I64, .value,
         })
         cum_syms.push(c_sym)
     }
@@ -126,13 +126,13 @@ synthesize_concat_fn :: fn(ctx: FnLowerCtx, n: i32) -> Symbol | null {
     buf_sym :: synth_entry_symbol(ctx, .Synthetic, "buf")
     total :: synth_ident(total_sym, TY_I64, span)
     stmts.push(LoweredLet {
-        .span = span, .name = buf_sym.name, .symbol = buf_sym, .type = buffer_type,
+        .span, .name = buf_sym.name, .symbol = buf_sym, .type = buffer_type,
         .value = library_call(ctx, alloc_sym, [total], buffer_type, span),
     })
     // `buf.write_string(offset_i, p_i)`: direct intrinsic, offset 0 for p0 else c_{i-1}.
     for i in 0..<n {
         offset :: if i == 0 {
-            LoweredIntLit { .span = span, .type = TY_I64, .value = 0 }
+            LoweredIntLit { .span, .type = TY_I64, .value = 0 }
         } else {
             synth_ident(cum_syms[i - 1], TY_I64, span)
         }
@@ -143,10 +143,10 @@ synthesize_concat_fn :: fn(ctx: FnLowerCtx, n: i32) -> Symbol | null {
             TY_VOID,
             span,
         )
-        stmts.push(LoweredExprStmt { .span = span, .expr = call })
+        stmts.push(LoweredExprStmt { .span, .expr = call })
     }
     body :: LoweredBlock {
-        .span = span, .type = string_type, .stmts = stmts,
+        .span, .type = string_type, .stmts,
         .trailing = build_member_call_or_inline(
             ctx,
             intern_member,
@@ -157,9 +157,9 @@ synthesize_concat_fn :: fn(ctx: FnLowerCtx, n: i32) -> Symbol | null {
     }
     decl :: LoweredFnDecl {
         .mangled     = fn_symbol.name,
-        .params      = params,
+        .params,
         .return_type = string_type,
-        .body        = body,
+        .body,
         .origin      = synth_mono_entry(ctx, fn_symbol),
     }
     ctx.project.entry_decls.push(decl)
@@ -176,11 +176,11 @@ synthesize_concat_fn :: fn(ctx: FnLowerCtx, n: i32) -> Symbol | null {
 // the fn (so a bare reference resolves as a fn ref), `Synthetic` for params /
 // locals (resolved via `local_by_sym_id`).
 synth_entry_symbol :: fn(ctx: FnLowerCtx, kind: SymbolKind, name: string) -> Symbol = Symbol {
-    .id         = next_synthetic_id(ctx),
-    .kind       = kind,
-    .name       = name,
-    .module     = ctx.project.loaded.entry,
+    .id          = next_synthetic_id(ctx),
+    .kind,
+    .name,
+    .module      = ctx.project.loaded.entry,
     .module_name = ctx.project.loaded.entry,
-    .visibility = .Private,
-    .defined_at = null,
+    .visibility  = .Private,
+    .defined_at  = null,
 }

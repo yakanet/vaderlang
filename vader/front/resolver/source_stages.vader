@@ -129,7 +129,7 @@ export listed_driver_stages :: fn(project: string | null) -> ListedStage[] {
     for stage in planned_source_stages(project) {
         spec :: stage.describe()
         if spec.name !in compiler {
-            listed.push(ListedStage { .spec = spec, .gives_bodies = spec.name in bodies })
+            listed.push(ListedStage { .spec, .gives_bodies = spec.name in bodies })
         }
     }
     return listed
@@ -261,7 +261,7 @@ run_source_stages :: fn(
                 }
             }
             began :: Time.monotonic()
-            generated :: stage.run(Sources { .module_name = m.found.name, .files = files })
+            generated :: stage.run(Sources { .module_name = m.found.name, .files })
             Prof.note_stage(spec.name, false, i64(Time.since(began)))
             diags.push_all(generated.diagnostics)
             if generated.text == "" {
@@ -282,10 +282,10 @@ run_source_stages :: fn(
             }
             m.late.push_all(late)
             m.sources.push(SourceFile {
-                .path = path,
-                .content = content,
+                .path,
+                .content,
                 .program = parsed.program,
-                .origins = origins,
+                .origins,
             })
         }
     }
@@ -298,10 +298,10 @@ late_fns_of :: fn(program: Program, module: string, stage: string) -> LateFn[] {
     late :: (decl: FnDecl, owner: ImplDecl | null) -> {
         if decl.body == null && !decl.decorators.has_compiler_decorator(.Extern) {
             out.push(LateFn {
-                .module = module,
-                .decl = decl,
-                .owner = owner,
-                .stage = stage,
+                .module,
+                .decl,
+                .owner,
+                .stage,
             })
         }
     }
@@ -404,7 +404,7 @@ anchor_impls :: fn(program: Program, anchors: Span[], stage: string) -> CodeOrig
         origins.push(CodeOrigin {
             .start = d.span.start.offset,
             .end = d.span.end.offset,
-            .origin = Related { .span = anchors[i], .message = message },
+            .origin = Related { .span = anchors[i], .message },
         })
         d.span = anchors[i]
         i += 1

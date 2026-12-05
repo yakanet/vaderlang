@@ -133,7 +133,7 @@ interceptor_declared :: fn(project: LoadedProject, sym: Symbol) -> Interceptor {
             else return NoInterceptor {}
         discard: Diagnostic[]: []
         around :: around_of(files, declaration, marker, discard) else return NoInterceptor {}
-        return DeclaredInterceptor { .declaration = declaration, .around = around.function }
+        return DeclaredInterceptor { .declaration, .around = around.function }
     }
     return NoInterceptor {}
 }

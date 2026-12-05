@@ -165,11 +165,11 @@ check_fn_body :: fn(
         expected = null
     }
     ctx :: FnContext {
-        .return_type = return_type,
+        .return_type,
         .loop_depth = 0,
         .fn_id = fn_decl.id,
-        .is_generator = is_generator,
-        .yield_type = yield_type,
+        .is_generator,
+        .yield_type,
     }
     prev :: typed.current_fn_ctx
     typed.current_fn_ctx = ctx
@@ -353,7 +353,7 @@ check_source_bodies :: fn(src: string) -> CheckedSource {
     diags: Diagnostic[]: []
     result :: check_module(parsed.program, rm, diags)
     walk_bodies(parsed.program.decls, result.typed, diags)
-    return CheckedSource { .typed = result.typed, .diags = diags }
+    return CheckedSource { .typed = result.typed, .diags }
 }
 
 has_code :: fn(diags: Diagnostic[], code: string) -> bool {

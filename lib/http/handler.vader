@@ -249,7 +249,7 @@ Greeting implements Handler {
 
 // The status and the body of what `handler` answers to a `GET` of `target`.
 asked :: fn(handler: Handler, target: string) -> string {
-    request :: Request { .method = .Get, .target = target }
+    request :: Request { .method = .Get, .target }
     response :: handler.handle(request) else is Error {
         return "error: ${response.message()}"
     }
@@ -267,7 +267,7 @@ test_the_first_middleware_is_the_outermost :: fn() -> void {
     trace :: shared(names)
     chained :: with_middlewares(
         Echo {},
-        [Noting { .name = "a", .trace = trace }, Noting { .name = "b", .trace = trace }],
+        [Noting { .name = "a", .trace }, Noting { .name = "b", .trace }],
     )
     assert_eq(asked(chained, "/a"), "200 /a")
     assert_eq(noted(trace), "a in, b in, b out, a out")
@@ -277,7 +277,7 @@ test_the_first_middleware_is_the_outermost :: fn() -> void {
 test_a_middleware_answers_without_what_follows :: fn() -> void {
     names: string[]: []
     trace :: shared(names)
-    chained :: with_middlewares(Echo {}, [Refusing {}, Noting { .name = "after", .trace = trace }])
+    chained :: with_middlewares(Echo {}, [Refusing {}, Noting { .name = "after", .trace }])
     assert_eq(asked(chained, "/a"), "403 ")
     assert_eq(noted(trace), "")
 }

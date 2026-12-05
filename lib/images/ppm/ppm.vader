@@ -147,7 +147,7 @@ export decode :: fn(data: u8[]) -> Ppm | PpmError {
 
     pixels: u8[]: [] * raster_len
     pixels.push_all(data[raster_start..<data.len()])
-    return Ppm { .width = w.value, .height = h.value, .maxval = mv.value, .pixels = pixels }
+    return Ppm { .width = w.value, .height = h.value, .maxval = mv.value, .pixels }
 }
 
 // ---- encode ---------------------------------------------------------------

@@ -96,7 +96,7 @@ analyze_if :: fn(ifx: AST.IfExpr) -> IfChain | null {
         }
         eb :: cur.else_branch else return null
         if eb is AST.IfElseBlock {
-            return IfChain { .conds = conds, .blocks = blocks, .else_block = eb.block }
+            return IfChain { .conds, .blocks, .else_block = eb.block }
         }
         if eb is AST.IfElseIf {
             cur = eb.branch
@@ -124,7 +124,7 @@ build_match :: fn(ifx: AST.IfExpr, ch: IfChain) -> AST.MatchExpr {
         .body    = ch.else_block,
     })
     return AST.MatchExpr {
-        .span = ifx.span, .scrutinee = ch.conds[0].left, .arms = arms,
+        .span = ifx.span, .scrutinee = ch.conds[0].left, .arms,
         .partial = false, .unreachable = false,
     }
 }

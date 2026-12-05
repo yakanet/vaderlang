@@ -38,7 +38,7 @@ inline_leaf_calls :: fn(module: bc.BytecodeModule) -> bc.BytecodeModule {
     for i in 0..<module.functions.len() {
         functions.push(inline_into(module.functions, leaf, i))
     }
-    return bc.BytecodeModule { ...module, .functions = functions }
+    return bc.BytecodeModule { ...module, .functions }
 }
 
 // Whether a call to `f` can be replaced by its body: straight-line, short, ending
@@ -155,11 +155,11 @@ inline_into :: fn(functions: bc.BcFunction[], leaf: bool[], index: i64) -> bc.Bc
     }
     return bc.BcFunction {
         ...caller,
-        .locals = locals,
+        .locals,
         .body = out,
-        .debug = debug,
+        .debug,
         .jump_table = bc.remap_jump_table(caller.jump_table, old_to_new, out.len()),
-        .source_pc = source_pc,
+        .source_pc,
     }
 }
 

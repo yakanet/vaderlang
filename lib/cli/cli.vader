@@ -224,10 +224,10 @@ export parse :: fn(args: string[], specs: FlagSpec[]) -> ParsedArgs {
     }
 
     return ParsedArgs {
-        .flags = flags,
-        .repeated = repeated,
-        .positionals = positionals,
-        .errors = errors,
+        .flags,
+        .repeated,
+        .positionals,
+        .errors,
     }
 }
 

@@ -112,7 +112,7 @@ resolve_hit_at :: fn(state: ServerState, uri: string, idx: DocIndex, line: i32, 
     found :: idx.find_at(line, character)
     if found != null {
         return ExternalHit {
-            .uri    = uri,
+            .uri,
             .target = found,
             .module = idx.module,
             .source = idx.source,

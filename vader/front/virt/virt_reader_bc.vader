@@ -82,7 +82,7 @@ positioned :: fn(
     failure: void | DirectiveError, line_number: i64, line: string,
 ) -> void | VirtParseError {
     if failure is DirectiveError {
-        return VirtParseError { .line_number = line_number, .line = line, .reason = failure.reason }
+        return VirtParseError { .line_number, .line, .reason = failure.reason }
     }
 }
 
@@ -306,7 +306,7 @@ export parse_virt_listing :: fn(source: string) -> VirtListing | VirtParseError 
                 .signature  = current_sig,
                 .locals     = current_locals,
                 .body       = state.ops,
-                .debug      = debug,
+                .debug,
                 .jump_table = state.table,
             })
             function_lines.push(VirtFunctionLines {
@@ -338,19 +338,19 @@ export parse_virt_listing :: fn(source: string) -> VirtListing | VirtParseError 
     mark_main_function(functions, main_index)
 
     module :: BytecodeModule {
-        .name       = module_name,
-        .types      = types,
-        .strings    = strings,
-        .data_pool  = data_pool,
-        .functions  = functions,
-        .imports    = imports,
-        .exports    = exports,
-        .impl_table = impl_table,
-        .vtables    = vtables,
-        .globals    = globals,
+        .name = module_name,
+        .types,
+        .strings,
+        .data_pool,
+        .functions,
+        .imports,
+        .exports,
+        .impl_table,
+        .vtables,
+        .globals,
     }
     return VirtListing {
-        .module    = module,
+        .module,
         .functions = function_lines,
         .types     = type_lines,
         .strings   = string_lines,
@@ -430,7 +430,7 @@ parse_type_decl_bc :: fn(cleaned: string, types: BcType[]) -> void | DirectiveEr
         }
         name :: unquote_name(body.byte_slice(0, cut).trim())
         kind :: body.byte_slice(cut + 1, body.byte_len()).trim()
-        types.push(BcNominal { .val = vt_or_void(kind), .name = name })
+        types.push(BcNominal { .val = vt_or_void(kind), .name })
         return
     }
     if rest.starts_with("array ") {
@@ -542,11 +542,11 @@ parse_struct_type_bc :: fn(rest: string) -> BcStruct | DirectiveError {
         }
     }
     return BcStruct {
-        .name = name,
-        .fields = fields,
-        .c_name = c_name,
+        .name,
+        .fields,
+        .c_name,
         .symbol_id = -1,
-        .shared = shared,
+        .shared,
     }
 }
 
@@ -567,7 +567,7 @@ parse_fn_type_bc :: fn(rest: string) -> BcFn {
         parsed :: parse_int_in_base(ret_text, 10)
         if !(parsed is ParseError) { return_type = i32(parsed) }
     }
-    return BcFn { .params = params, .return_type = return_type }
+    return BcFn { .params, .return_type }
 }
 
 // `union <class> <variants>`: the class a value of the union is held as, then the
@@ -580,7 +580,7 @@ parse_union_type_bc :: fn(rest: string) -> BcUnion | DirectiveError {
         return DirectiveError { .reason = "union type: unknown class `${class}`" }
     }
     variants :: parse_int_list(body.byte_slice(cut, body.byte_len()).trim())
-    return BcUnion { .variants = variants, .val = val }
+    return BcUnion { .variants, .val }
 }
 
 /// Parse `import N [extern ]EXTERN_NAME MANGLED (sig) -> ret`. The `extern`
@@ -751,27 +751,27 @@ parse_import_decl_bc :: fn(
         },
     }
     imports.push(BcImport {
-        .extern_name  = extern_name,
-        .mangled_name = mangled,
-        .signature    = final_sig,
-        .is_extern    = is_extern,
-        .intrinsic    = import_intrinsic(is_extern, member),
-        .service      = import_service(is_extern, service),
-        .c_headers    = c_headers,
-        .c_variadic_fixed = c_variadic_fixed,
+        .extern_name,
+        .mangled_name   = mangled,
+        .signature      = final_sig,
+        .is_extern,
+        .intrinsic      = import_intrinsic(is_extern, member),
+        .service        = import_service(is_extern, service),
+        .c_headers,
+        .c_variadic_fixed,
         // Positional like the flags : a list that does not cover every
         // parameter is not trusted.
-        .param_c_types = if param_c_types.len() == sig.params.len() {
+        .param_c_types  = if param_c_types.len() == sig.params.len() {
             param_c_types
         } else {
             []
         },
-        .result_c_type = result_c_type,
-        .blocking      = blocking,
-        .library       = library,
+        .result_c_type,
+        .blocking,
+        .library,
         .wasm_interface = read_interface(interface_package, interface_name, interface_version),
-        .wit = wit,
-        .wit_types = wit_types,
+        .wit,
+        .wit_types,
     })
 }
 
@@ -782,9 +782,9 @@ read_interface :: fn(package: string, name: string, version: string) -> WasmInte
         return null
     }
     return WasmInterface {
-        .package = package,
-        .name = name,
-        .version = version,
+        .package,
+        .name,
+        .version,
     }
 }
 
@@ -818,7 +818,7 @@ parse_impl_decl_bc :: fn(cleaned: string, impl_table: ImplEntry[]) -> void | Dir
         return DirectiveError { .reason = "impl: type index \"${type_id_text}\" is not a number" }
     }
     trait_name :: after.byte_slice(space + 1, after.byte_len()).trim()
-    impl_table.push(ImplEntry { .type_index = i32(parsed), .trait_name = trait_name })
+    impl_table.push(ImplEntry { .type_index = i32(parsed), .trait_name })
 }
 
 parse_vtable_decl_bc :: fn(cleaned: string, vtables: VtableRow[]) -> void | DirectiveError {
@@ -855,7 +855,7 @@ register_vtable_row :: fn(vtables: VtableRow[], key: string, entry: VtableEntry)
         if vtables[i].key == key { vtables[i].entries.push(entry) return }
     }
     fresh: VtableEntry[]: [entry]
-    vtables.push(VtableRow { .key = key, .entries = fresh })
+    vtables.push(VtableRow { .key, .entries = fresh })
 }
 
 /// Parse `export NAME N`. Returns the fn index when `NAME == "main"` (the
@@ -919,7 +919,7 @@ parse_data_decl_bc :: fn(
         bytes_arr :: hex_to_bytes(hex_body)
         items = filled_indexed(bytes_arr.len() / esz, (i) -> read_le(bytes_arr, i * esz, esz))
     }
-    data_pool.push(BcPrimData { .kind = kind, .items = items })
+    data_pool.push(BcPrimData { .kind, .items })
 }
 
 /// Tokenise a `"v0" "v1" ...` sequence into the decoded string values. Each token
@@ -964,7 +964,7 @@ parse_agg_decl :: fn(payload: string, strings: string[]) -> BcAggregateData {
     pos: i32[]: [1]
     elements: BcDataValue[]: []
     for _ in 0..<count { elements.push(parse_data_value(tokens, pos, strings)) }
-    return BcAggregateData { .elements = elements }
+    return BcAggregateData { .elements }
 }
 
 // Parse the compact homogeneous-struct form `<typeidx> <nfields> <count> <field>...`
@@ -983,9 +983,9 @@ parse_structs_decl :: fn(payload: string, strings: string[]) -> BcAggregateData 
     for _ in 0..<count {
         fields: BcDataValue[]: []
         for _ in 0..<nfields { fields.push(parse_data_value(tokens, pos, strings)) }
-        elements.push(BcValStruct { .type_id = type_id, .fields = fields })
+        elements.push(BcValStruct { .type_id, .fields })
     }
-    return BcAggregateData { .elements = elements }
+    return BcAggregateData { .elements }
 }
 
 // Recursive descent over the token stream (`pos` is a 1-element mutable cursor).
@@ -997,21 +997,21 @@ parse_data_value :: fn(tokens: string[], pos: i32[], strings: string[]) -> BcDat
     if tag == "strref" {
         idx :: token_to_int(take_token(tokens, pos))
         value :: if idx >= 0 && i64(idx) < strings.len() { strings[idx] } else { "" }
-        return BcValStr { .value = value }
+        return BcValStr { .value }
     }
     if tag == "struct" {
         type_id :: token_to_int(take_token(tokens, pos))
         nfields :: token_to_int(take_token(tokens, pos))
         fields: BcDataValue[]: []
         for _ in 0..<nfields { fields.push(parse_data_value(tokens, pos, strings)) }
-        return BcValStruct { .type_id = type_id, .fields = fields }
+        return BcValStruct { .type_id, .fields }
     }
     if tag == "array" {
         type_id :: token_to_int(take_token(tokens, pos))
         n :: token_to_int(take_token(tokens, pos))
         elems: BcDataValue[]: []
         for _ in 0..<n { elems.push(parse_data_value(tokens, pos, strings)) }
-        return BcValArray { .type_id = type_id, .elements = elems }
+        return BcValArray { .type_id, .elements = elems }
     }
     if tag == "nominal" {
         nominal :: token_to_int(take_token(tokens, pos))
@@ -1026,7 +1026,7 @@ parse_data_value :: fn(tokens: string[], pos: i32[], strings: string[]) -> BcDat
     esz :: i64(array_kind_element_size(kind))
     bytes_arr :: hex_to_bytes(take_token(tokens, pos))
     bits :: if esz > 0 { read_le(bytes_arr, 0, esz) } else { u64(0) }
-    return BcValPrim { .kind = kind, .bits = widened_bits(kind, bits, esz) }
+    return BcValPrim { .kind, .bits = widened_bits(kind, bits, esz) }
 }
 
 // `bits`, read on `esz` bytes, as the emit holds a value of `kind`: a signed integer
@@ -1119,10 +1119,10 @@ parse_signature_bc :: fn(line: string, types: BcType[]) -> BcSignature {
         result_types.push(tag)
     }
     return BcSignature {
-        .params      = params,
-        .results     = results,
-        .param_types = param_types,
-        .result_types = result_types,
+        .params,
+        .results,
+        .param_types,
+        .result_types,
         .param_names = [],
     }
 }

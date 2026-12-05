@@ -196,7 +196,7 @@ export dispatch_import :: fn(
         | .SchedulerMutexWait | .SchedulerCurrent | .SchedulerIsCancelled | .SchedulerIsLeaving | .SchedulerWatchReadable
         | .SchedulerWatchExit | .WaitStop | .WaitFor -> {
         message :: "${info.mangled_name}: a thread primitive reached the host dispatch"
-        return Trap { .message = message }
+        return Trap { .message }
     }
     // The threads of the component model exist in a WASM build only: the scheduler
     // reaches these on WASI alone, so only a direct call of `Runtime` gets here.
@@ -325,7 +325,7 @@ foreign_call_of :: fn(state: VmState, index: i32, at_pc: i32) -> ForeignCall | T
         }
         result_mirror = ResultMirror {
             .type_index = result_type,
-            .mirror = mirror,
+            .mirror,
             .size = layout.size,
         }
     }
@@ -338,8 +338,8 @@ foreign_call_of :: fn(state: VmState, index: i32, at_pc: i32) -> ForeignCall | T
     call :: ForeignCall {
         .callee = i64(callee),
         .through_adapter = adapter != 0,
-        .result = result,
-        .result_mirror = result_mirror,
+        .result,
+        .result_mirror,
         .result_class = u8(ffi_result_class(result, string_opt)),
         .null_on_zero = string_opt || bc.nullable_variant(types, result_type, .Pointer) != null,
     }
@@ -497,7 +497,7 @@ dispatch_extern :: fn(
             addr_slots.push(slot_words.len())
             slot_words.push(at)
             if bc.param_is_c_out(info.signature, i) {
-                lent_structs.push(LentStruct { .target = v, .at = at, .fields = fields })
+                lent_structs.push(LentStruct { .target = v, .at, .fields })
             }
             continue
         }
@@ -810,7 +810,7 @@ zeroed_mirror :: fn(type_index: i32, mirror: bc.BcStruct, types: bc.BcType[], de
             fields.push(global_zero(field_valtype(types, f.type_index)))
         }
     }
-    return StructVal { .type_id = type_index, .fields = fields }
+    return StructVal { .type_id = type_index, .fields }
 }
 
 // The C float of `width` bytes at `at` in `buf`.

@@ -73,7 +73,7 @@ gb_retarget_stmt :: fn(gb: GenBuild, s: LoweredStmt) -> LoweredStmt = match s {
         })
         body :: gb_retarget_block(gb, s.body)
         gb.loop_stack.remove_last()
-        LoweredLabelledBlock { ...s, .body = body }
+        LoweredLabelledBlock { ...s, .body }
     }
     // The condition runs before the loop's frame exists, as in midir; the step
     // holds no jump.
@@ -84,7 +84,7 @@ gb_retarget_stmt :: fn(gb: GenBuild, s: LoweredStmt) -> LoweredStmt = match s {
         })
         body :: gb_retarget_block(gb, s.body)
         gb.loop_stack.remove_last()
-        LoweredLoop { ...s, .cond = cond, .body = body }
+        LoweredLoop { ...s, .cond, .body }
     }
     // Routing has already expanded both into plain statements; the arm is here for
     // exhaustiveness.
@@ -102,7 +102,7 @@ gb_retarget_block :: fn(gb: GenBuild, b: LoweredBlock) -> LoweredBlock {
     for st in b.stmts {
         stmts.push(gb_retarget_stmt(gb, st))
     }
-    return LoweredBlock { ...b, .stmts = stmts, .trailing = gb_retarget_opt(gb, b.trailing) }
+    return LoweredBlock { ...b, .stmts, .trailing = gb_retarget_opt(gb, b.trailing) }
 }
 
 gb_retarget_opt :: fn(gb: GenBuild, e: LoweredExpr | null) -> LoweredExpr | null =
@@ -153,7 +153,7 @@ gb_retarget_expr :: fn(gb: GenBuild, e: LoweredExpr) -> LoweredExpr = match e {
         for f in e.fields {
             fields.push(LoweredStructLitField { ...f, .value = gb_retarget_expr(gb, f.value) })
         }
-        LoweredStructLit { ...e, .fields = fields }
+        LoweredStructLit { ...e, .fields }
     }
     is LoweredArrayLit -> LoweredArrayLit { ...e, .elements = gb_retarget_exprs(gb, e.elements) }
     is LoweredCast -> LoweredCast { ...e, .value = gb_retarget_expr(gb, e.value) }

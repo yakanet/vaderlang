@@ -473,7 +473,7 @@ export select :: fn(question: string, choices: Choice[]) -> i64 | PromptError {
     }
     g :: take_terminal() else return no_terminal(question)
     defer give_terminal_back()
-    step :: Step { .question = question, .glyphs = g }
+    step :: Step { .question, .glyphs = g }
     cursor: i64 = 0
     for {
         press :: step.wait_key(render_select(question, choices, cursor, render_width(), g))
@@ -555,7 +555,7 @@ export multiselect :: fn(question: string, choices: Choice[]) -> i64[] | PromptE
     }
     g :: take_terminal() else return no_terminal(question)
     defer give_terminal_back()
-    step :: Step { .question = question, .glyphs = g }
+    step :: Step { .question, .glyphs = g }
     checked: bool[]: [false] * choices.len()
     cursor: i64 = 0
     for {
@@ -613,7 +613,7 @@ render_confirm :: fn(question: string, yes: bool, width: i32, g: Glyphs) -> stri
 export confirm :: fn(question: string, default_yes: bool) -> bool | PromptError {
     g :: take_terminal() else return no_terminal(question)
     defer give_terminal_back()
-    step :: Step { .question = question, .glyphs = g }
+    step :: Step { .question, .glyphs = g }
     yes := default_yes
     for {
         press :: step.wait_key(render_confirm(question, yes, render_width(), g))
@@ -728,7 +728,7 @@ export text :: fn(
 ) -> string | PromptError {
     g :: take_terminal() else return no_terminal(question)
     defer give_terminal_back()
-    step :: Step { .question = question, .glyphs = g }
+    step :: Step { .question, .glyphs = g }
     typed := ""
     problem := ""
     for {

@@ -125,7 +125,7 @@ collect_graph :: fn(loaded: LoadedProject, include_all: bool) -> GraphNode[] {
             imports.push(target)
         }
         nodes.push(GraphNode {
-            .name    = name,
+            .name,
             .imports = sort(imports, (a: string, b: string) -> compare_ascending(a, b)),
         })
     }

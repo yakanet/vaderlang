@@ -263,7 +263,7 @@ mirror_crossings :: fn(imports: BcImport[], types: BcType[]) -> MirrorCrossings 
             copied.add(result)
         }
     }
-    return MirrorCrossings { .lent = lent, .copied = copied }
+    return MirrorCrossings { .lent, .copied }
 }
 
 /// `_Static_assert` pinning a mirrored field's SIGNEDNESS to the C field's, or
@@ -358,7 +358,7 @@ push_member_copies :: fn(
         target :: if into_c { c_member } else { v_member }
         source :: if into_c { v_member } else { c_member }
         converted :: CCastToTypeOf { .model = target, .value = source }
-        out.push(CAssign { .target = target, .value = converted })
+        out.push(CAssign { .target, .value = converted })
     }
 }
 
@@ -416,7 +416,7 @@ mirror_result :: fn(
     push_member_copies(types, fields, verbatim("r"), verbatim(outermost), false, settle, 0)
     return ForwardedResult {
         .capture = declaration(mirror, "r", forwarded),
-        .settle = settle,
+        .settle,
         .returned = verbatim(outermost),
     }
 }
@@ -450,7 +450,7 @@ push_mirror_allocation :: fn(
             depth + 1,
         )
         target :: CMember { .base = verbatim(name), .member = field_c_name(f.name), .arrow = true }
-        links.push(CAssign { .target = target, .value = verbatim(member) })
+        links.push(CAssign { .target, .value = verbatim(member) })
     }
     allocations.push(CAssign { .target = verbatim(name), .value = gc_allocation(vader_type) })
     allocations.push(perform("vader_obj_header_init", [verbatim(name), verbatim("${type_index}u")]))
@@ -618,7 +618,7 @@ c_struct_layout_asserts :: fn(types: BcType[], crossings: MirrorCrossings) -> CT
 
 // `_Static_assert(condition, "message");`.
 static_assert :: fn(condition: CExpression, message: string) -> CTopLevel = CStaticAssert {
-    .condition = condition,
+    .condition,
     .message = CStringLiterals { .literals = [c_string_lit(message)] },
 }
 
@@ -640,11 +640,11 @@ extern_decl :: fn(imp: BcImport, types: BcType[]) -> CTopLevel {
     result :: extern_result_type(imp, types)
     signature :: CSignature {
         .storage = .Declaration,
-        .result = result,
+        .result,
         .name = imp.extern_name,
-        .parameters = parameters,
+        .parameters,
     }
-    return CPrototype { .signature = signature }
+    return CPrototype { .signature }
 }
 
 // The C type the foreign symbol declares for parameter `j` of `imp`.
@@ -1305,7 +1305,7 @@ relay_declarations :: fn(ctx: EmitCtx, imp: BcImport) -> CTopLevel[] {
         fields.push(CField { .type = "char", .name = "unused" })
     }
     return [
-        CStructDefinition { .name = relay_frame_name(imp), .fields = fields },
+        CStructDefinition { .name = relay_frame_name(imp), .fields },
         CFunction {
             .signature = CSignature {
                 .storage = .Internal,

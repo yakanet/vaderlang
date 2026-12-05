@@ -253,7 +253,7 @@ direct_callee :: fn(decl: AST.FnDecl | null, per_instance: bool) -> Callee {
     if decl == null {
         return UNSETTLED_CALLEE
     }
-    return DirectFn { .decl = decl, .per_instance = per_instance }
+    return DirectFn { .decl, .per_instance }
 }
 
 /// The declaration the typecheck recorded for the call `c`, when it names one: a
@@ -341,13 +341,13 @@ note_call_bindings :: fn(
     }
     if callee is BoundMember {
         own_args :: in_order(quantifier, bindings)
-        typed.call_sites.calls[c.id] = BoundMember { ...callee, .own_args = own_args }
+        typed.call_sites.calls[c.id] = BoundMember { ...callee, .own_args }
         return
     }
     if callee !is DirectFn {
         return
     }
-    typed.call_sites.calls[c.id] = DirectFn { ...callee, .bindings = bindings }
+    typed.call_sites.calls[c.id] = DirectFn { ...callee, .bindings }
     note_instantiation_site(typed, c.id, c.span)
     if typed.enclosing_impl != 0 && names_impl_param(bindings, typed.enclosing_impl_params) {
         typed.impl_param_forwards[c.id] = c.span
@@ -442,12 +442,12 @@ dispatched_callee :: fn(
 ) -> Callee {
     if receiver is TypeParamType | SelfType {
         return BoundMember {
-            .trait_key = trait_key,
-            .member = member,
-            .trait_args = trait_args,
+            .trait_key,
+            .member,
+            .trait_args,
         }
     }
-    return TraitMember { .trait_key = trait_key, .member = member }
+    return TraitMember { .trait_key, .member }
 }
 
 // The callee of the first impl of `trait_key` that offers `member` on `receiver`,

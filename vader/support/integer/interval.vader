@@ -49,7 +49,7 @@ export ANY_INTEGER :: Interval {
 ZERO :: Interval { .lo = 0, .hi = 0 }
 
 /// The interval `lo..=hi`.
-export interval :: fn(lo: i64, hi: i64) -> Interval = Interval { .lo = lo, .hi = hi }
+export interval :: fn(lo: i64, hi: i64) -> Interval = Interval { .lo, .hi }
 
 /// The integers from `lo` up to `top`, a value up to `u64.max` : its upper end past
 /// `i64` where `top` is.
@@ -61,7 +61,7 @@ export interval_up_to :: fn(lo: i64, top: u64) -> Interval {
         return interval(lo, i64(top))
     }
     return Interval {
-        .lo = lo,
+        .lo,
         .hi = I64_MAX,
         .hi_open = true,
         .hi_past = top - u64(I64_MAX),
@@ -161,7 +161,7 @@ export interval_meet :: fn(a: Interval, b: Interval) -> Interval | null {
     }
     return Interval {
         ...upper,
-        .lo = lo,
+        .lo,
         .lo_open = a.lo_open && b.lo_open,
     }
 }

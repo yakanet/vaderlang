@@ -105,10 +105,10 @@ face_hit :: fn(
     faces_east_west: bool,
 ) -> Hit =
     Hit {
-        .distance = distance,
-        .cell = cell,
+        .distance,
+        .cell,
         .across = texture_column(along - floor(along), towards, faces_east_west),
-        .faces_east_west = faces_east_west,
+        .faces_east_west,
     }
 
 // The column a face shows `fraction` along it, struck by a ray moving `towards`
@@ -153,10 +153,10 @@ strike_panel :: fn(
         return null
     }
     return Hit {
-        .distance = distance,
+        .distance,
         .cell = .Door,
         .across = texture_column(along - door.open, towards, faces_east_west),
-        .faces_east_west = faces_east_west,
+        .faces_east_west,
     }
 }
 

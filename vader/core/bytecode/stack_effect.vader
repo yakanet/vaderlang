@@ -19,7 +19,7 @@ export StackEffect :: struct {
 /// (a condition) ; `Stop` leaves the function or traps.
 export Flow :: enum { Next, Jump, Fork, Stop }
 
-effect :: fn(pops: i64, pushes: i64) = StackEffect { .pops = pops, .pushes = pushes, .flow = .Next }
+effect :: fn(pops: i64, pushes: i64) = StackEffect { .pops, .pushes, .flow = .Next }
 
 /// The stack effect of `op`, its immediates checked on the way.
 ///
