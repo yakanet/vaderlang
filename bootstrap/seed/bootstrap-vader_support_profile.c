@@ -457,7 +457,7 @@ static vader_string_t vader_support_profile$open_name(vader_box_t l0) {
 		t1 = vader_support_profile$phase_name(t0);
 		return t1;
 	}
-	return 3026u;
+	return 3027u;
 }
 
 static vader_string_t vader_support_profile$painted_name(int64_t l0, vader_string_t l1) {
@@ -482,17 +482,17 @@ static vader_string_t vader_support_profile$painted_name(int64_t l0, vader_strin
 static vader_string_t vader_support_profile$phase_name(uint8_t l0) {
 	vader_string_t l1;
 	if (l0 == INT32_C(0)) {
-		l1 = 2867u;
+		l1 = 2868u;
 		return l1;
 	}
 	if (l0 == INT32_C(1)) {
-		l1 = 3467u;
+		l1 = 3468u;
 	} else if (l0 == INT32_C(2)) {
 		l1 = 2277u;
 	} else if (l0 == INT32_C(3)) {
-		l1 = 2885u;
+		l1 = 2886u;
 	} else if (l0 == INT32_C(4)) {
-		l1 = 3116u;
+		l1 = 3117u;
 	} else if (l0 == INT32_C(5)) {
 		l1 = 2241u;
 	} else if (l0 == INT32_C(6)) {
@@ -506,14 +506,14 @@ static vader_string_t vader_support_profile$phase_name(uint8_t l0) {
 	} else if (l0 == INT32_C(10)) {
 		l1 = 2238u;
 	} else if (l0 == INT32_C(11)) {
-		l1 = 2861u;
+		l1 = 2862u;
 	} else if (l0 == INT32_C(12)) {
-		l1 = 3721u;
+		l1 = 3724u;
 	} else {
 		if (!(l0 == INT32_C(13))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
-		l1 = 3128u;
+		l1 = 3129u;
 	}
 	return l1;
 }
@@ -655,7 +655,7 @@ static void vader_support_profile$print_step(void* l0) {
 				l1 = vader_chk_add(i64, l1, l14);
 				l4 = (l4 + INT64_C(1));
 			}
-			vader_support_profile$print_line(INT64_C(1), 3240u, 0u, l1);
+			vader_support_profile$print_line(INT64_C(1), 3241u, 0u, l1);
 			l1 = vader_array_length(((vader_array_t*) l2));
 			l3 = INT64_C(0);
 			while ((l3 < l1)) {
@@ -999,7 +999,7 @@ static vader_string_t vader_support_profile$stage_detail(void* l0) {
 	if ((t0 > INT64_C(0))) {
 		t0 = ((vader_struct_vader_support_profile$StageTime_t*) l0)->f_sources_ns;
 		l2 = vader_support_profile$display_duration(t0);
-		l2 = concat_2(3234u, l2);
+		l2 = concat_2(3235u, l2);
 		vader_array_push_scalar((vader_array_t*) l1, vader_box_string(688u, l2));
 	}
 	t0 = ((vader_struct_vader_support_profile$StageTime_t*) l0)->f_bodies_ns;

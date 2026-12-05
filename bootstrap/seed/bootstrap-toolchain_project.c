@@ -143,9 +143,9 @@ static bool toolchain_project$is_windows_device_name(vader_string_t l0) {
 	vader_gc_top = &gc_frame;
 	l1 = std_string$to_lower(l0);
 	vader_array_t* _a0_arr = vader_array_new(31u, 4u, 0u, 688u);
-	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 3u] = vader_box_string(688u, 3036u);
+	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 3u] = vader_box_string(688u, 3037u);
 	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 2u] = vader_box_string(688u, 2087u);
-	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 1u] = vader_box_string(688u, 3113u);
+	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 1u] = vader_box_string(688u, 3114u);
 	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 0u] = vader_box_string(688u, 2289u);
 	t0 = (void*) _a0_arr;
 	t1 = std_core$$array$Contains$contains__string(t0, l1);
@@ -157,7 +157,7 @@ static bool toolchain_project$is_windows_device_name(vader_string_t l0) {
 		if (t1) {
 			l2 = true;
 		} else {
-			l2 = std_string$starts_with(l1, 2896u);
+			l2 = std_string$starts_with(l1, 2897u);
 		}
 	} else {
 		l2 = false;

@@ -11467,6 +11467,7 @@ struct vader_struct_vader_vm$LentArray_t {
 	void* f_target;
 	int64_t f_at;
 	uint8_t f_element;
+	bool f_nullable;
 };
 struct vader_struct_vader_vm$LentStruct_t {
 	vader_obj_header_t header;
@@ -12569,6 +12570,7 @@ bool vader_core_bytecode$is_boxed_row(void* l0, int32_t l1);
 bool vader_core_bytecode$is_float_val(uint8_t l0);
 bool vader_core_bytecode$is_integer_val(uint8_t l0);
 bool vader_core_bytecode$is_narrow_valtype(uint8_t l0);
+bool vader_core_bytecode$is_nullable_pointer_field(void* l0, void* l1);
 bool vader_core_bytecode$is_scalar_at(void* l0, int32_t l1, uint8_t l2);
 bool vader_core_bytecode$is_u32_class(uint8_t l0);
 bool vader_core_bytecode$is_u64_class(uint8_t l0);
@@ -13576,7 +13578,7 @@ void* toolchain_stage$BuildFiles$list_folder$$dispatch(vader_box_t recv, vader_b
 
 #include "bootstrap.imports.h"
 
-#define VADER_COMPTIME_ATOM_COUNT 3838u
+#define VADER_COMPTIME_ATOM_COUNT 3841u
 
 extern const vader_array_t vader_data_0;
 extern const vader_array_t vader_data_1;

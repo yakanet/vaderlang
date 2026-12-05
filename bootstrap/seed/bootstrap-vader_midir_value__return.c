@@ -280,7 +280,7 @@ static int32_t vader_midir_value__return$const_i32(void* l0, void* l1, int64_t l
 	vader_array_t* _a0_slotarr = ((vader_array_t*) t0);
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	l4 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) INT64_C(0));
-	l5 = vader_midir_value__return$add_local(l1, 3331u, l4);
+	l5 = vader_midir_value__return$add_local(l1, 3332u, l4);
 	vader_struct_vader_midir$ConstInt_t* _a1_obj = (vader_struct_vader_midir$ConstInt_t*) vader_gc_alloc(sizeof(vader_struct_vader_midir$ConstInt_t));
 	vader_obj_header_init(_a1_obj, 2128u);
 	_a1_obj->f_value = l2;
@@ -993,7 +993,7 @@ static void* vader_midir_value__return$forwarding_body(void* l0, vader_string_t 
 		break;
 	}
 	l6 = ((vader_struct_vader_midir$CFGFunction_t*) l0)->f_return_type;
-	l7 = vader_midir_value__return$add_local(l2, 2617u, l6);
+	l7 = vader_midir_value__return$add_local(l2, 2618u, l6);
 	l6 = vader_midir$fn_span(l0);
 	l8 = l0;
 	l9 = ((vader_struct_vader_midir$CFGFunction_t*) l8)->f_mangled;
@@ -1077,7 +1077,7 @@ static bool vader_midir_value__return$has_null_variant(void* l0) {
 		l4 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l3);
 		if ((l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 1590u)) {
 			t0 = ((vader_struct_vader_core_types$PrimitiveType_t*) l4)->f_name;
-			if (t0 == 3037u) {
+			if (t0 == 3038u) {
 				return true;
 			}
 		}
@@ -2027,7 +2027,7 @@ static void* vader_midir_value__return$rewrite_return_block(void* l0, void* l1, 
 		vader_array_t* _a4_slotarr = ((vader_array_t*) l1);
 		VADER_ARRAY_RESOLVE_BUF(_a4_slotarr)
 		l11 = vader_array_ref_load_obj(_a4_slotarr->buf, vader_array_offset(_a4_slotarr) + (size_t) l7);
-		l10 = vader_midir_value__return$add_local(l2, 3170u, l11);
+		l10 = vader_midir_value__return$add_local(l2, 3171u, l11);
 		l12 = ((vader_struct_vader_midir$TermReturn_t*) l3)->f_span;
 		vader_array_t* _a5_slotarr = ((vader_array_t*) l1);
 		VADER_ARRAY_RESOLVE_BUF(_a5_slotarr)

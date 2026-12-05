@@ -82,23 +82,23 @@ bool vader_core_bytecode$ValType$Equals$equals$guard(uint8_t l0, vader_box_t l1)
 
 uint8_t vader_core_bytecode$array_kind_from_name(vader_string_t l0) {
 	uint8_t l1;
-	if (l0 == 3499u) {
+	if (l0 == 3500u) {
 		l1 = (uint8_t) 1;
 		return l1;
 	}
-	if (l0 == 3478u) {
+	if (l0 == 3479u) {
 		l1 = (uint8_t) 2;
-	} else if (l0 == 3479u) {
+	} else if (l0 == 3480u) {
 		l1 = (uint8_t) 3;
-	} else if (l0 == 3489u) {
+	} else if (l0 == 3490u) {
 		l1 = (uint8_t) 4;
-	} else if (l0 == 2710u) {
+	} else if (l0 == 2711u) {
 		l1 = (uint8_t) 5;
-	} else if (l0 == 2665u) {
-		l1 = (uint8_t) 6;
 	} else if (l0 == 2666u) {
+		l1 = (uint8_t) 6;
+	} else if (l0 == 2667u) {
 		l1 = (uint8_t) 7;
-	} else if (l0 == 2688u) {
+	} else if (l0 == 2689u) {
 		l1 = (uint8_t) 8;
 	} else if (l0 == 2505u) {
 		l1 = (uint8_t) 9;
@@ -108,7 +108,7 @@ uint8_t vader_core_bytecode$array_kind_from_name(vader_string_t l0) {
 		l1 = (uint8_t) 11;
 	} else if (l0 == 2111u) {
 		l1 = (uint8_t) 12;
-	} else if (l0 == 3143u) {
+	} else if (l0 == 3144u) {
 		l1 = (uint8_t) 13;
 	} else {
 		l1 = (uint8_t) 0;
@@ -158,33 +158,33 @@ int32_t vader_core_bytecode$array_kind_index(uint8_t l0) {
 vader_string_t vader_core_bytecode$array_kind_name(uint8_t l0) {
 	vader_string_t l1;
 	if (l0 == INT32_C(1)) {
-		l1 = 3499u;
+		l1 = 3500u;
 		return l1;
 	}
 	if (l0 == INT32_C(5)) {
-		l1 = 2710u;
+		l1 = 2711u;
 	} else if (l0 == INT32_C(12)) {
 		l1 = 2111u;
 	} else if (l0 == INT32_C(2)) {
-		l1 = 3478u;
-	} else if (l0 == INT32_C(6)) {
-		l1 = 2665u;
-	} else if (l0 == INT32_C(3)) {
 		l1 = 3479u;
-	} else if (l0 == INT32_C(7)) {
+	} else if (l0 == INT32_C(6)) {
 		l1 = 2666u;
+	} else if (l0 == INT32_C(3)) {
+		l1 = 3480u;
+	} else if (l0 == INT32_C(7)) {
+		l1 = 2667u;
 	} else if (l0 == INT32_C(9)) {
 		l1 = 2505u;
 	} else if (l0 == INT32_C(11)) {
 		l1 = 2246u;
 	} else if (l0 == INT32_C(4)) {
-		l1 = 3489u;
+		l1 = 3490u;
 	} else if (l0 == INT32_C(8)) {
-		l1 = 2688u;
+		l1 = 2689u;
 	} else if (l0 == INT32_C(10)) {
 		l1 = 2511u;
 	} else if (l0 == INT32_C(13)) {
-		l1 = 3143u;
+		l1 = 3144u;
 	} else {
 		if (!(l0 == INT32_C(0))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
@@ -417,7 +417,7 @@ vader_string_t vader_core_bytecode$bc_type_key(void* l0, int32_t l1) {
 	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1415u)) {
 		l8 = (void*) vader_buffer_new((size_t) INT64_C(22));
 		l3 = INT64_C(0);
-		l3 = std_core$write_string_at(l8, l3, 3083u);
+		l3 = std_core$write_string_at(l8, l3, 3084u);
 		l4 = ((int64_t) (int32_t) ((int32_t) (uint8_t) ((vader_struct_vader_core_bytecode$BcScalar_t*) l6)->f_val));
 		l3 = std_core$write_int(l8, l3, l4);
 		l7 = std_core$finish_buffer(l8, l3);
@@ -425,17 +425,17 @@ vader_string_t vader_core_bytecode$bc_type_key(void* l0, int32_t l1) {
 	}
 	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1412u)) {
 		l9 = ((vader_struct_vader_core_bytecode$BcNominal_t*) l6)->f_name;
-		l7 = concat_2(2970u, l9);
+		l7 = concat_2(2971u, l9);
 	} else if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1418u)) {
 		l9 = ((vader_struct_vader_core_bytecode$BcStruct_t*) l6)->f_name;
-		l7 = concat_2(3193u, l9);
+		l7 = concat_2(3194u, l9);
 	} else if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1414u)) {
 		t0 = ((vader_struct_vader_core_bytecode$BcRef_t*) l6)->f_object;
 		if (t0) {
-			l7 = 3124u;
+			l7 = 3125u;
 		} else {
 			l9 = ((vader_struct_vader_core_bytecode$BcRef_t*) l6)->f_trait_name;
-			l7 = concat_2(3123u, l9);
+			l7 = concat_2(3124u, l9);
 		}
 	} else if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1404u)) {
 		l10 = ((vader_struct_vader_core_bytecode$BcArray_t*) l6)->f_element;
@@ -443,14 +443,14 @@ vader_string_t vader_core_bytecode$bc_type_key(void* l0, int32_t l1) {
 		l7 = concat_3(1960u, l9, 625u);
 	} else if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1419u)) {
 		l8 = ((vader_struct_vader_core_bytecode$BcUnion_t*) l6)->f_variants;
-		l9 = vader_core_bytecode$key_join(l0, l8, 3830u);
-		l7 = concat_3(3500u, l9, 625u);
+		l9 = vader_core_bytecode$key_join(l0, l8, 3833u);
+		l7 = concat_3(3501u, l9, 625u);
 	} else {
 		if (!((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1407u))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
 		l5 = ((vader_struct_vader_core_bytecode$BcFn_t*) l6)->f_params;
-		l9 = vader_core_bytecode$key_join(l0, l5, 3830u);
+		l9 = vader_core_bytecode$key_join(l0, l5, 3833u);
 		l10 = ((vader_struct_vader_core_bytecode$BcFn_t*) l6)->f_return_type;
 		l11 = vader_core_bytecode$bc_type_key(l0, l10);
 		l7 = concat_4(2525u, l9, 415u, l11);
@@ -506,6 +506,7 @@ vader_box_t vader_core_bytecode$c_field_val_type(void* l0, void* l1) {
 	int32_t l4;
 	void* l5;
 	int32_t t0;
+	bool t1;
 	t0 = ((vader_struct_vader_core_bytecode$BcField_t*) l0)->f_type_index;
 	if ((t0 < INT32_C(0))) {
 		return vader_box_obj(0u, NULL);
@@ -521,10 +522,14 @@ vader_box_t vader_core_bytecode$c_field_val_type(void* l0, void* l1) {
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l4)
 	l5 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l4);
-	if (!((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1415u))) {
+	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 1415u)) {
+		return vader_box_i32(663u, (int32_t)(uint32_t) ((vader_struct_vader_core_bytecode$BcScalar_t*) l5)->f_val);
+	}
+	t1 = vader_core_bytecode$is_nullable_pointer_field(l0, l1);
+	if (!(t1)) {
 		return vader_box_obj(0u, NULL);
 	}
-	return vader_box_i32(663u, (int32_t)(uint32_t) ((vader_struct_vader_core_bytecode$BcScalar_t*) l5)->f_val);
+	return vader_box_i32(663u, INT32_C(15));
 }
 
 vader_box_t vader_core_bytecode$c_field_width(void* l0, void* l1) {
@@ -732,12 +737,12 @@ vader_string_t vader_core_bytecode$checked_op_name(uint8_t l0) {
 		return l1;
 	}
 	if (l0 == INT32_C(1)) {
-		l1 = 3322u;
+		l1 = 3323u;
 	} else {
 		if (!(l0 == INT32_C(2))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
-		l1 = 2965u;
+		l1 = 2966u;
 	}
 	return l1;
 }
@@ -1495,6 +1500,14 @@ bool vader_core_bytecode$is_narrow_valtype(uint8_t l0) {
 	return l0 == INT32_C(1);
 }
 
+bool vader_core_bytecode$is_nullable_pointer_field(void* l0, void* l1) {
+	int32_t l2;
+	vader_box_t t0;
+	l2 = ((vader_struct_vader_core_bytecode$BcField_t*) l0)->f_type_index;
+	t0 = vader_core_bytecode$nullable_variant(l1, l2, (uint8_t) 15);
+	return !(t0.tag == 0u);
+}
+
 bool vader_core_bytecode$is_scalar_at(void* l0, int32_t l1, uint8_t l2) {
 	int64_t l3, l4;
 	void* l5;
@@ -1958,23 +1971,23 @@ bool vader_core_bytecode$param_is_c_out(void* l0, int64_t l1) {
 
 vader_box_t vader_core_bytecode$parse_val_type(vader_string_t l0) {
 	vader_box_t l1;
-	if (l0 == 2710u) {
+	if (l0 == 2711u) {
 		l1 = vader_box_i32(663u, INT32_C(0));
 		return l1;
 	}
-	if (l0 == 2665u) {
+	if (l0 == 2666u) {
 		l1 = vader_box_i32(663u, INT32_C(1));
-	} else if (l0 == 2666u) {
+	} else if (l0 == 2667u) {
 		l1 = vader_box_i32(663u, INT32_C(2));
-	} else if (l0 == 2688u) {
+	} else if (l0 == 2689u) {
 		l1 = vader_box_i32(663u, INT32_C(3));
-	} else if (l0 == 3499u) {
+	} else if (l0 == 3500u) {
 		l1 = vader_box_i32(663u, INT32_C(4));
-	} else if (l0 == 3478u) {
-		l1 = vader_box_i32(663u, INT32_C(5));
 	} else if (l0 == 3479u) {
+		l1 = vader_box_i32(663u, INT32_C(5));
+	} else if (l0 == 3480u) {
 		l1 = vader_box_i32(663u, INT32_C(6));
-	} else if (l0 == 3489u) {
+	} else if (l0 == 3490u) {
 		l1 = vader_box_i32(663u, INT32_C(7));
 	} else if (l0 == 2505u) {
 		l1 = vader_box_i32(663u, INT32_C(8));
@@ -1984,15 +1997,15 @@ vader_box_t vader_core_bytecode$parse_val_type(vader_string_t l0) {
 		l1 = vader_box_i32(663u, INT32_C(10));
 	} else if (l0 == 2246u) {
 		l1 = vader_box_i32(663u, INT32_C(11));
-	} else if (l0 == 3284u) {
+	} else if (l0 == 3285u) {
 		l1 = vader_box_i32(663u, INT32_C(12));
-	} else if (l0 == 3037u) {
+	} else if (l0 == 3038u) {
 		l1 = vader_box_i32(663u, INT32_C(13));
-	} else if (l0 == 3742u) {
+	} else if (l0 == 3745u) {
 		l1 = vader_box_i32(663u, INT32_C(14));
-	} else if (l0 == 3108u) {
+	} else if (l0 == 3109u) {
 		l1 = vader_box_i32(663u, INT32_C(15));
-	} else if (l0 == 3143u) {
+	} else if (l0 == 3144u) {
 		l1 = vader_box_i32(663u, INT32_C(16));
 	} else if (l0 == 2018u) {
 		l1 = vader_box_i32(663u, INT32_C(17));
@@ -2562,23 +2575,23 @@ vader_box_t vader_core_bytecode$union_layout_struct(void* l0, int32_t l1) {
 vader_string_t vader_core_bytecode$val_type_name(uint8_t l0) {
 	vader_string_t l1;
 	if (l0 == INT32_C(0)) {
-		l1 = 2710u;
+		l1 = 2711u;
 		return l1;
 	}
 	if (l0 == INT32_C(1)) {
-		l1 = 2665u;
-	} else if (l0 == INT32_C(2)) {
 		l1 = 2666u;
+	} else if (l0 == INT32_C(2)) {
+		l1 = 2667u;
 	} else if (l0 == INT32_C(3)) {
-		l1 = 2688u;
+		l1 = 2689u;
 	} else if (l0 == INT32_C(4)) {
-		l1 = 3499u;
+		l1 = 3500u;
 	} else if (l0 == INT32_C(5)) {
-		l1 = 3478u;
-	} else if (l0 == INT32_C(6)) {
 		l1 = 3479u;
+	} else if (l0 == INT32_C(6)) {
+		l1 = 3480u;
 	} else if (l0 == INT32_C(7)) {
-		l1 = 3489u;
+		l1 = 3490u;
 	} else if (l0 == INT32_C(8)) {
 		l1 = 2505u;
 	} else if (l0 == INT32_C(9)) {
@@ -2588,15 +2601,15 @@ vader_string_t vader_core_bytecode$val_type_name(uint8_t l0) {
 	} else if (l0 == INT32_C(11)) {
 		l1 = 2246u;
 	} else if (l0 == INT32_C(12)) {
-		l1 = 3284u;
+		l1 = 3285u;
 	} else if (l0 == INT32_C(13)) {
-		l1 = 3037u;
+		l1 = 3038u;
 	} else if (l0 == INT32_C(14)) {
-		l1 = 3742u;
+		l1 = 3745u;
 	} else if (l0 == INT32_C(15)) {
-		l1 = 3108u;
+		l1 = 3109u;
 	} else if (l0 == INT32_C(16)) {
-		l1 = 3143u;
+		l1 = 3144u;
 	} else {
 		if (!(l0 == INT32_C(17))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");

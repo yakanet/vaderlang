@@ -90,9 +90,9 @@ vader_string_t vader_support_target$baked_module_source(void* l0, uint8_t l1) {
 	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 9u] = vader_box_string(688u, l2);
 	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 8u] = vader_box_string(688u, 539u);
 	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 7u] = vader_box_string(688u, 0u);
-	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 6u] = vader_box_string(688u, 2729u);
+	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 6u] = vader_box_string(688u, 2730u);
 	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 5u] = vader_box_string(688u, 0u);
-	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 4u] = vader_box_string(688u, 2954u);
+	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 4u] = vader_box_string(688u, 2955u);
 	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 3u] = vader_box_string(688u, 0u);
 	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 2u] = vader_box_string(688u, 535u);
 	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 1u] = vader_box_string(688u, 533u);
@@ -158,15 +158,15 @@ static vader_string_t vader_support_target$os_variant(uint8_t l0) {
 
 vader_box_t vader_support_target$parse_os(vader_string_t l0) {
 	vader_box_t l1;
-	if (l0 == 3782u) {
+	if (l0 == 3785u) {
 		l1 = vader_box_i32(654u, INT32_C(0));
 		return l1;
 	}
-	if (l0 == 2862u) {
+	if (l0 == 2863u) {
 		l1 = vader_box_i32(654u, INT32_C(1));
 	} else if (l0 == 2328u) {
 		l1 = vader_box_i32(654u, INT32_C(2));
-	} else if (l0 == 3754u) {
+	} else if (l0 == 3757u) {
 		l1 = vader_box_i32(654u, INT32_C(3));
 	} else if (l0 == 2128u) {
 		l1 = vader_box_i32(654u, INT32_C(4));
