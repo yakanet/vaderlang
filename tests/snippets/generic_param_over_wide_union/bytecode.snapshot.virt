@@ -1,12 +1,12 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 3,4
+type 2 union any 3,4
 type 3 scalar i32
 type 4 scalar string
 type 5 array 6
-type 6 union 3,0,4
-type 7 union 3,0
+type 6 union any 3,0,4
+type 7 union any 3,0
 type 8 struct std_core$Buffer {  }
 type 9 scalar i64
 type 10 scalar u8

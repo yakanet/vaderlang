@@ -69,7 +69,7 @@ pc_plan_for_loop :: fn(s: FnState, pc: i32) -> PushCache | null {
                 // region refreshes across.
                 return null
             }
-            k :: array_kind_of(s.ctx.module.types[op.type_id], s.ctx.module.types)
+            k :: array_kind_of(s.ctx.module.types[op.type_id])
             if !pc_liftable_kind(k) {
                 return null
             }

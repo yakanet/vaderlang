@@ -228,21 +228,24 @@ static int32_t snippet$main(void) {
 	void* l0 = NULL;
 	void* l1 = NULL;
 	void* l2 = NULL;
+	void* l3 = NULL;
+	void* l4 = NULL;
+	void* l5 = NULL;
+	void* l6 = NULL;
 	void* l7 = NULL;
 	void* l10 = NULL;
 	void* l11 = NULL;
-	vader_box_t l3 = vader_box_null(), l4 = vader_box_null(), l5 = vader_box_null(), l6 = vader_box_null(), l13 = vader_box_null();
 	int64_t l8;
-	bool l9, l12, l14;
-	double l15, l16;
-	void* t0 = NULL;
-	vader_string_t t1 = 0;
-	double t2;
-	vader_box_t* gc_roots[5] = { &l3, &l4, &l5, &l6, &l13 };
-	void** gc_raw_roots[7] = { &l0, &l1, &l2, &l7, &l10, &l11, &t0 };
-	vader_string_t* gc_atom_roots[1] = { &t1 };
+	bool l9, l12, l16;
+	vader_box_t l13 = vader_box_null(), l14 = vader_box_null(), l15 = vader_box_null();
+	double l17, l18;
+	vader_string_t t0 = 0;
+	double t1;
+	vader_box_t* gc_roots[3] = { &l13, &l14, &l15 };
+	void** gc_raw_roots[10] = { &l0, &l1, &l2, &l3, &l4, &l5, &l6, &l7, &l10, &l11 };
+	vader_string_t* gc_atom_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 5u, 7u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		vader_gc_top, 3u, 10u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_struct_snippet$Point_t* _a0_obj = (vader_struct_snippet$Point_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Point_t));
@@ -257,24 +260,23 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a2_obj, 2u);
 	_a2_obj->f_x = INT32_C(2);
 	l2 = (void*) _a2_obj;
-	l3 = vader_ref_box(l0);
-	l4 = vader_ref_box(l1);
-	l5 = vader_ref_box(l2);
+	l3 = l0;
+	l4 = l1;
+	l5 = l2;
 	vader_struct_snippet$Label_t* _a3_obj = (vader_struct_snippet$Label_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Label_t));
 	vader_obj_header_init(_a3_obj, 4u);
 	_a3_obj->f_text = 1u;
-	t0 = (void*) _a3_obj;
-	l6 = vader_ref_box(t0);
+	l6 = (void*) _a3_obj;
 	l7 = (void*) vader_buffer_new((size_t) INT64_C(23));
 	l8 = INT64_C(0);
-	if (l3.tag == 4u) {
-		l9 = l4.tag == 4u;
+	if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 4u)) {
+		l9 = (l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 4u);
 	} else {
 		l9 = false;
 	}
 	if (l9) {
-		l10 = l3.payload.obj;
-		l11 = l4.payload.obj;
+		l10 = l3;
+		l11 = l4;
 		l9 = snippet$Label$std_core$Equals$equals(l10, l11);
 	} else {
 		l9 = false;
@@ -282,14 +284,14 @@ static int32_t snippet$main(void) {
 	if (l9) {
 		l9 = true;
 	} else {
-		if (l3.tag == 2u) {
-			l12 = l4.tag == 2u;
+		if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2u)) {
+			l12 = (l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 2u);
 		} else {
 			l12 = false;
 		}
 		if (l12) {
-			l10 = l3.payload.obj;
-			l11 = l4.payload.obj;
+			l10 = l3;
+			l11 = l4;
 			l12 = snippet$Point$std_core$Equals$equals(l10, l11);
 		} else {
 			l12 = false;
@@ -298,14 +300,14 @@ static int32_t snippet$main(void) {
 	}
 	l8 = std_core$write_bool(l7, l8, l9);
 	l8 = std_core$write_string_at(l7, l8, 2u);
-	if (l3.tag == 4u) {
-		l9 = l5.tag == 4u;
+	if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 4u)) {
+		l9 = (l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 4u);
 	} else {
 		l9 = false;
 	}
 	if (l9) {
-		l10 = l3.payload.obj;
-		l11 = l5.payload.obj;
+		l10 = l3;
+		l11 = l5;
 		l9 = snippet$Label$std_core$Equals$equals(l10, l11);
 	} else {
 		l9 = false;
@@ -313,14 +315,14 @@ static int32_t snippet$main(void) {
 	if (l9) {
 		l9 = true;
 	} else {
-		if (l3.tag == 2u) {
-			l12 = l5.tag == 2u;
+		if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2u)) {
+			l12 = (l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 2u);
 		} else {
 			l12 = false;
 		}
 		if (l12) {
-			l10 = l3.payload.obj;
-			l11 = l5.payload.obj;
+			l10 = l3;
+			l11 = l5;
 			l12 = snippet$Point$std_core$Equals$equals(l10, l11);
 		} else {
 			l12 = false;
@@ -329,14 +331,14 @@ static int32_t snippet$main(void) {
 	}
 	l8 = std_core$write_bool(l7, l8, l9);
 	l8 = std_core$write_string_at(l7, l8, 2u);
-	if (l3.tag == 4u) {
-		l9 = l6.tag == 4u;
+	if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 4u)) {
+		l9 = (l6 != NULL && ((vader_obj_header_t*) l6)->type_index == 4u);
 	} else {
 		l9 = false;
 	}
 	if (l9) {
-		l10 = l3.payload.obj;
-		l11 = l6.payload.obj;
+		l10 = l3;
+		l11 = l6;
 		l9 = snippet$Label$std_core$Equals$equals(l10, l11);
 	} else {
 		l9 = false;
@@ -344,14 +346,14 @@ static int32_t snippet$main(void) {
 	if (l9) {
 		l9 = true;
 	} else {
-		if (l3.tag == 2u) {
-			l12 = l6.tag == 2u;
+		if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2u)) {
+			l12 = (l6 != NULL && ((vader_obj_header_t*) l6)->type_index == 2u);
 		} else {
 			l12 = false;
 		}
 		if (l12) {
-			l10 = l3.payload.obj;
-			l11 = l6.payload.obj;
+			l10 = l3;
+			l11 = l6;
 			l12 = snippet$Point$std_core$Equals$equals(l10, l11);
 		} else {
 			l12 = false;
@@ -360,14 +362,14 @@ static int32_t snippet$main(void) {
 	}
 	l8 = std_core$write_bool(l7, l8, l9);
 	l8 = std_core$write_string_at(l7, l8, 2u);
-	if (l3.tag == 4u) {
-		l9 = l5.tag == 4u;
+	if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 4u)) {
+		l9 = (l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 4u);
 	} else {
 		l9 = false;
 	}
 	if (l9) {
-		l10 = l3.payload.obj;
-		l11 = l5.payload.obj;
+		l10 = l3;
+		l11 = l5;
 		l9 = snippet$Label$std_core$Equals$equals(l10, l11);
 	} else {
 		l9 = false;
@@ -375,15 +377,14 @@ static int32_t snippet$main(void) {
 	if (l9) {
 		l9 = true;
 	} else {
-		if (l3.tag == 2u) {
-			l12 = l5.tag == 2u;
+		if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2u)) {
+			l12 = (l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 2u);
 		} else {
 			l12 = false;
 		}
 		if (l12) {
-			l10 = l3.payload.obj;
-			l11 = l5.payload.obj;
-			l12 = snippet$Point$std_core$Equals$equals(l10, l11);
+			l10 = l3;
+			l12 = snippet$Point$std_core$Equals$equals(l10, l5);
 		} else {
 			l12 = false;
 		}
@@ -391,286 +392,275 @@ static int32_t snippet$main(void) {
 	}
 	l9 = !(l9);
 	l8 = std_core$write_bool(l7, l8, l9);
-	t1 = std_core$finish_buffer(l7, l8);
-	std_console$println__string(t1);
-	l7 = (void*) vader_buffer_new((size_t) INT64_C(17));
+	t0 = std_core$finish_buffer(l7, l8);
+	std_console$println__string(t0);
+	l5 = (void*) vader_buffer_new((size_t) INT64_C(17));
 	l8 = INT64_C(0);
-	if (l3.tag == 2u) {
-		t0 = l3.payload.obj;
-		l9 = snippet$Point$std_core$Equals$equals(t0, l1);
+	if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2u)) {
+		l9 = snippet$Point$std_core$Equals$equals(l3, l1);
 	} else {
 		l9 = false;
 	}
-	l8 = std_core$write_bool(l7, l8, l9);
-	l8 = std_core$write_string_at(l7, l8, 2u);
-	if (l3.tag == 2u) {
-		l10 = l3.payload.obj;
-		l9 = snippet$Point$std_core$Equals$equals(l1, l10);
+	l8 = std_core$write_bool(l5, l8, l9);
+	l8 = std_core$write_string_at(l5, l8, 2u);
+	if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2u)) {
+		l7 = l3;
+		l9 = snippet$Point$std_core$Equals$equals(l1, l7);
 	} else {
 		l9 = false;
 	}
-	l8 = std_core$write_bool(l7, l8, l9);
-	l8 = std_core$write_string_at(l7, l8, 2u);
-	if (l6.tag == 2u) {
-		t0 = l6.payload.obj;
-		l9 = snippet$Point$std_core$Equals$equals(t0, l1);
+	l8 = std_core$write_bool(l5, l8, l9);
+	l8 = std_core$write_string_at(l5, l8, 2u);
+	if ((l6 != NULL && ((vader_obj_header_t*) l6)->type_index == 2u)) {
+		l9 = snippet$Point$std_core$Equals$equals(l6, l1);
 	} else {
 		l9 = false;
 	}
-	l8 = std_core$write_bool(l7, l8, l9);
-	t1 = std_core$finish_buffer(l7, l8);
-	std_console$println__string(t1);
-	l5 = vader_box_i64(15u, INT64_C(5));
-	l6 = vader_box_i64(15u, INT64_C(5));
-	l13 = vader_box_string(11u, 3u);
-	l7 = (void*) vader_buffer_new((size_t) INT64_C(11));
+	l8 = std_core$write_bool(l5, l8, l9);
+	t0 = std_core$finish_buffer(l5, l8);
+	std_console$println__string(t0);
+	l13 = vader_box_i64(15u, INT64_C(5));
+	l14 = vader_box_i64(15u, INT64_C(5));
+	l15 = vader_box_string(11u, 3u);
+	l5 = (void*) vader_buffer_new((size_t) INT64_C(11));
 	l8 = INT64_C(0);
-	l9 = vader_box_eq(l5, l6);
-	l8 = std_core$write_bool(l7, l8, l9);
-	l8 = std_core$write_string_at(l7, l8, 2u);
-	l9 = vader_box_eq(l5, l13);
-	l8 = std_core$write_bool(l7, l8, l9);
-	t1 = std_core$finish_buffer(l7, l8);
-	std_console$println__string(t1);
-	l5 = vader_ref_box(l0);
-	l6 = vader_box_obj(0u, NULL);
-	l13 = vader_box_obj(0u, NULL);
-	l7 = (void*) vader_buffer_new((size_t) INT64_C(17));
+	l9 = vader_box_eq(l13, l14);
+	l8 = std_core$write_bool(l5, l8, l9);
+	l8 = std_core$write_string_at(l5, l8, 2u);
+	l9 = vader_box_eq(l13, l15);
+	l8 = std_core$write_bool(l5, l8, l9);
+	t0 = std_core$finish_buffer(l5, l8);
+	std_console$println__string(t0);
+	l5 = l0;
+	l6 = vader_box_obj(0u, NULL).payload.obj;
+	l7 = vader_box_obj(0u, NULL).payload.obj;
+	l10 = (void*) vader_buffer_new((size_t) INT64_C(17));
 	l8 = INT64_C(0);
-	if (l5.tag == 2u) {
-		t0 = l5.payload.obj;
-		l9 = snippet$Point$std_core$Equals$equals(t0, l1);
+	if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 2u)) {
+		l9 = snippet$Point$std_core$Equals$equals(l5, l1);
 	} else {
 		l9 = false;
 	}
-	l8 = std_core$write_bool(l7, l8, l9);
-	l8 = std_core$write_string_at(l7, l8, 2u);
-	if (l6.tag == 0u) {
-		l9 = l13.tag == 0u;
+	l8 = std_core$write_bool(l10, l8, l9);
+	l8 = std_core$write_string_at(l10, l8, 2u);
+	if (l6 == NULL) {
+		l9 = l7 == NULL;
 	} else {
 		l9 = false;
 	}
 	if (l9) {
 		l9 = true;
 	} else {
-		if (l6.tag == 2u) {
-			l12 = l13.tag == 2u;
+		if ((l6 != NULL && ((vader_obj_header_t*) l6)->type_index == 2u)) {
+			l12 = (l7 != NULL && ((vader_obj_header_t*) l7)->type_index == 2u);
 		} else {
 			l12 = false;
 		}
 		if (l12) {
-			l10 = l6.payload.obj;
-			l11 = l13.payload.obj;
-			l12 = snippet$Point$std_core$Equals$equals(l10, l11);
+			l11 = l6;
+			l12 = snippet$Point$std_core$Equals$equals(l11, l7);
 		} else {
 			l12 = false;
 		}
 		l9 = l12;
 	}
-	l8 = std_core$write_bool(l7, l8, l9);
-	l8 = std_core$write_string_at(l7, l8, 2u);
-	if (l5.tag == 0u) {
-		l9 = l6.tag == 0u;
+	l8 = std_core$write_bool(l10, l8, l9);
+	l8 = std_core$write_string_at(l10, l8, 2u);
+	if (l5 == NULL) {
+		l9 = l6 == NULL;
 	} else {
 		l9 = false;
 	}
 	if (l9) {
 		l9 = true;
 	} else {
-		if (l5.tag == 2u) {
-			l12 = l6.tag == 2u;
+		if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 2u)) {
+			l12 = (l6 != NULL && ((vader_obj_header_t*) l6)->type_index == 2u);
 		} else {
 			l12 = false;
 		}
 		if (l12) {
-			l10 = l5.payload.obj;
-			l11 = l6.payload.obj;
-			l12 = snippet$Point$std_core$Equals$equals(l10, l11);
+			l12 = snippet$Point$std_core$Equals$equals(l5, l6);
 		} else {
 			l12 = false;
 		}
 		l9 = l12;
 	}
-	l8 = std_core$write_bool(l7, l8, l9);
-	t1 = std_core$finish_buffer(l7, l8);
-	std_console$println__string(t1);
-	l7 = (void*) vader_buffer_new((size_t) INT64_C(17));
+	l8 = std_core$write_bool(l10, l8, l9);
+	t0 = std_core$finish_buffer(l10, l8);
+	std_console$println__string(t0);
+	l5 = (void*) vader_buffer_new((size_t) INT64_C(17));
 	l8 = INT64_C(0);
 	l9 = snippet$same_opt__snippet_Point(vader_ref_box(l0), vader_ref_box(l1));
-	l8 = std_core$write_bool(l7, l8, l9);
-	l8 = std_core$write_string_at(l7, l8, 2u);
+	l8 = std_core$write_bool(l5, l8, l9);
+	l8 = std_core$write_string_at(l5, l8, 2u);
 	l9 = snippet$same_opt__snippet_Point(vader_box_obj(0u, NULL), vader_ref_box(l1));
-	l8 = std_core$write_bool(l7, l8, l9);
-	l8 = std_core$write_string_at(l7, l8, 2u);
+	l8 = std_core$write_bool(l5, l8, l9);
+	l8 = std_core$write_string_at(l5, l8, 2u);
 	l9 = snippet$same_opt__snippet_Point(vader_ref_box(l2), vader_ref_box(l1));
-	l8 = std_core$write_bool(l7, l8, l9);
-	t1 = std_core$finish_buffer(l7, l8);
-	std_console$println__string(t1);
-	l7 = (void*) vader_buffer_new((size_t) INT64_C(11));
+	l8 = std_core$write_bool(l5, l8, l9);
+	t0 = std_core$finish_buffer(l5, l8);
+	std_console$println__string(t0);
+	l5 = (void*) vader_buffer_new((size_t) INT64_C(11));
 	l8 = INT64_C(0);
 	vader_struct___Tuple_Struct_snippet_Point_i32_43df0650_t* _a4_obj = (vader_struct___Tuple_Struct_snippet_Point_i32_43df0650_t*) vader_gc_alloc(sizeof(vader_struct___Tuple_Struct_snippet_Point_i32_43df0650_t));
 	vader_obj_header_init(_a4_obj, 25u);
 	_a4_obj->f__0 = l0;
 	_a4_obj->f__1 = INT32_C(1);
-	l10 = (void*) _a4_obj;
+	l6 = (void*) _a4_obj;
 	vader_struct___Tuple_Struct_snippet_Point_i32_43df0650_t* _a5_obj = (vader_struct___Tuple_Struct_snippet_Point_i32_43df0650_t*) vader_gc_alloc(sizeof(vader_struct___Tuple_Struct_snippet_Point_i32_43df0650_t));
 	vader_obj_header_init(_a5_obj, 25u);
 	_a5_obj->f__0 = l1;
 	_a5_obj->f__1 = INT32_C(1);
-	l11 = (void*) _a5_obj;
-	l9 = snippet$same_pair__snippet_Point(l10, l11);
-	l8 = std_core$write_bool(l7, l8, l9);
-	l8 = std_core$write_string_at(l7, l8, 2u);
+	l7 = (void*) _a5_obj;
+	l9 = snippet$same_pair__snippet_Point(l6, l7);
+	l8 = std_core$write_bool(l5, l8, l9);
+	l8 = std_core$write_string_at(l5, l8, 2u);
 	vader_struct___Tuple_Struct_snippet_Point_i32_43df0650_t* _a6_obj = (vader_struct___Tuple_Struct_snippet_Point_i32_43df0650_t*) vader_gc_alloc(sizeof(vader_struct___Tuple_Struct_snippet_Point_i32_43df0650_t));
 	vader_obj_header_init(_a6_obj, 25u);
 	_a6_obj->f__0 = l0;
 	_a6_obj->f__1 = INT32_C(1);
-	l10 = (void*) _a6_obj;
+	l6 = (void*) _a6_obj;
 	vader_struct___Tuple_Struct_snippet_Point_i32_43df0650_t* _a7_obj = (vader_struct___Tuple_Struct_snippet_Point_i32_43df0650_t*) vader_gc_alloc(sizeof(vader_struct___Tuple_Struct_snippet_Point_i32_43df0650_t));
 	vader_obj_header_init(_a7_obj, 25u);
 	_a7_obj->f__0 = l2;
 	_a7_obj->f__1 = INT32_C(1);
-	l11 = (void*) _a7_obj;
-	l9 = snippet$same_pair__snippet_Point(l10, l11);
-	l8 = std_core$write_bool(l7, l8, l9);
-	t1 = std_core$finish_buffer(l7, l8);
-	std_console$println__string(t1);
-	l7 = (void*) vader_buffer_new((size_t) INT64_C(5));
+	l7 = (void*) _a7_obj;
+	l9 = snippet$same_pair__snippet_Point(l6, l7);
+	l8 = std_core$write_bool(l5, l8, l9);
+	t0 = std_core$finish_buffer(l5, l8);
+	std_console$println__string(t0);
+	l5 = (void*) vader_buffer_new((size_t) INT64_C(5));
 	l8 = INT64_C(0);
 	if (INT32_C(1) == INT32_C(1)) {
-		if (l3.tag == 4u) {
-			l12 = l4.tag == 4u;
+		if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 4u)) {
+			l12 = (l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 4u);
 		} else {
 			l12 = false;
 		}
 		if (l12) {
-			l10 = l3.payload.obj;
-			l11 = l4.payload.obj;
-			l12 = snippet$Label$std_core$Equals$equals(l10, l11);
+			l6 = l3;
+			l7 = l4;
+			l12 = snippet$Label$std_core$Equals$equals(l6, l7);
 		} else {
 			l12 = false;
 		}
 		if (l12) {
 			l12 = true;
 		} else {
-			if (l3.tag == 2u) {
-				l14 = l4.tag == 2u;
+			if ((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 2u)) {
+				l16 = (l4 != NULL && ((vader_obj_header_t*) l4)->type_index == 2u);
 			} else {
-				l14 = false;
+				l16 = false;
 			}
-			if (l14) {
-				l10 = l3.payload.obj;
-				l11 = l4.payload.obj;
-				l14 = snippet$Point$std_core$Equals$equals(l10, l11);
+			if (l16) {
+				l16 = snippet$Point$std_core$Equals$equals(l3, l4);
 			} else {
-				l14 = false;
+				l16 = false;
 			}
-			l12 = l14;
+			l12 = l16;
 		}
 		l9 = l12;
 	} else {
 		l9 = false;
 	}
-	l8 = std_core$write_bool(l7, l8, l9);
-	t1 = std_core$finish_buffer(l7, l8);
-	std_console$println__string(t1);
-	l3 = vader_box_i32(26u, INT32_C(0));
-	l7 = (void*) vader_buffer_new((size_t) INT64_C(11));
+	l8 = std_core$write_bool(l5, l8, l9);
+	t0 = std_core$finish_buffer(l5, l8);
+	std_console$println__string(t0);
+	l13 = vader_box_i32(26u, INT32_C(0));
+	l3 = (void*) vader_buffer_new((size_t) INT64_C(11));
 	l8 = INT64_C(0);
-	l9 = vader_box_eq(l3, vader_box_i32(26u, INT32_C(0)));
-	l8 = std_core$write_bool(l7, l8, l9);
-	l8 = std_core$write_string_at(l7, l8, 2u);
-	l9 = vader_box_eq(l3, vader_box_i32(26u, INT32_C(1)));
-	l8 = std_core$write_bool(l7, l8, l9);
-	t1 = std_core$finish_buffer(l7, l8);
-	std_console$println__string(t1);
-	t2 = 0.0 / 0.0;
-	l3 = vader_box_f64(22u, t2);
-	l4 = vader_box_f64(22u, 0.0);
-	l5 = vader_box_f64(22u, -0.0);
-	l7 = (void*) vader_buffer_new((size_t) INT64_C(11));
+	l9 = vader_box_eq(l13, vader_box_i32(26u, INT32_C(0)));
+	l8 = std_core$write_bool(l3, l8, l9);
+	l8 = std_core$write_string_at(l3, l8, 2u);
+	l9 = vader_box_eq(l13, vader_box_i32(26u, INT32_C(1)));
+	l8 = std_core$write_bool(l3, l8, l9);
+	t0 = std_core$finish_buffer(l3, l8);
+	std_console$println__string(t0);
+	t1 = 0.0 / 0.0;
+	l13 = vader_box_f64(22u, t1);
+	l14 = vader_box_f64(22u, 0.0);
+	l15 = vader_box_f64(22u, -0.0);
+	l3 = (void*) vader_buffer_new((size_t) INT64_C(11));
 	l8 = INT64_C(0);
-	if ((l3.tag == 21u || l3.tag == 22u)) {
-		l9 = (l3.tag == 21u || l3.tag == 22u);
+	if ((l13.tag == 21u || l13.tag == 22u)) {
+		l9 = (l13.tag == 21u || l13.tag == 22u);
 	} else {
 		l9 = false;
 	}
 	if (l9) {
-		l15 = ((double) l3.payload.f);
-		l16 = ((double) l3.payload.f);
-		l9 = l15 == l16;
+		l17 = ((double) l13.payload.f);
+		l18 = ((double) l13.payload.f);
+		l9 = l17 == l18;
 	} else {
 		l9 = false;
 	}
 	if (l9) {
 		l9 = true;
 	} else {
-		if (l3.tag == 0u) {
-			l12 = l3.tag == 0u;
+		if (l13.tag == 0u) {
+			l12 = l13.tag == 0u;
 		} else {
 			l12 = false;
 		}
 		l9 = l12;
 	}
-	l8 = std_core$write_bool(l7, l8, l9);
-	l8 = std_core$write_string_at(l7, l8, 2u);
-	if ((l4.tag == 21u || l4.tag == 22u)) {
-		l9 = (l5.tag == 21u || l5.tag == 22u);
+	l8 = std_core$write_bool(l3, l8, l9);
+	l8 = std_core$write_string_at(l3, l8, 2u);
+	if ((l14.tag == 21u || l14.tag == 22u)) {
+		l9 = (l15.tag == 21u || l15.tag == 22u);
 	} else {
 		l9 = false;
 	}
 	if (l9) {
-		l15 = ((double) l4.payload.f);
-		l16 = ((double) l5.payload.f);
-		l9 = l15 == l16;
+		l17 = ((double) l14.payload.f);
+		l18 = ((double) l15.payload.f);
+		l9 = l17 == l18;
 	} else {
 		l9 = false;
 	}
 	if (l9) {
 		l9 = true;
 	} else {
-		if (l4.tag == 0u) {
-			l12 = l5.tag == 0u;
+		if (l14.tag == 0u) {
+			l12 = l15.tag == 0u;
 		} else {
 			l12 = false;
 		}
 		l9 = l12;
 	}
-	l8 = std_core$write_bool(l7, l8, l9);
-	t1 = std_core$finish_buffer(l7, l8);
-	std_console$println__string(t1);
+	l8 = std_core$write_bool(l3, l8, l9);
+	t0 = std_core$finish_buffer(l3, l8);
+	std_console$println__string(t0);
 	vader_struct_snippet$Box__Any_t* _a8_obj = (vader_struct_snippet$Box__Any_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Box__Any_t));
 	vader_obj_header_init(_a8_obj, 7u);
 	_a8_obj->f_value = vader_ref_box(l0);
-	t0 = (void*) _a8_obj;
-	l3 = vader_ref_box(t0);
-	l0 = (void*) vader_buffer_new((size_t) INT64_C(11));
+	l0 = (void*) _a8_obj;
+	l3 = (void*) vader_buffer_new((size_t) INT64_C(11));
 	l8 = INT64_C(0);
 	vader_struct_snippet$Box__Any_t* _a9_obj = (vader_struct_snippet$Box__Any_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Box__Any_t));
 	vader_obj_header_init(_a9_obj, 7u);
 	_a9_obj->f_value = vader_ref_box(l1);
 	l1 = (void*) _a9_obj;
-	if (!(l3.tag == 0u)) {
-		t0 = l3.payload.obj;
-		l9 = snippet$Box$std_core$Equals$equals__Any(t0, l1);
+	if (!(l0 == NULL)) {
+		l9 = snippet$Box$std_core$Equals$equals__Any(l0, l1);
 	} else {
 		l9 = false;
 	}
-	l8 = std_core$write_bool(l0, l8, l9);
-	l8 = std_core$write_string_at(l0, l8, 2u);
+	l8 = std_core$write_bool(l3, l8, l9);
+	l8 = std_core$write_string_at(l3, l8, 2u);
 	vader_struct_snippet$Box__Any_t* _a10_obj = (vader_struct_snippet$Box__Any_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Box__Any_t));
 	vader_obj_header_init(_a10_obj, 7u);
 	_a10_obj->f_value = vader_ref_box(l2);
 	l1 = (void*) _a10_obj;
-	if (!(l3.tag == 0u)) {
-		t0 = l3.payload.obj;
-		l9 = snippet$Box$std_core$Equals$equals__Any(t0, l1);
+	if (!(l0 == NULL)) {
+		l9 = snippet$Box$std_core$Equals$equals__Any(l0, l1);
 	} else {
 		l9 = false;
 	}
-	l8 = std_core$write_bool(l0, l8, l9);
-	t1 = std_core$finish_buffer(l0, l8);
-	std_console$println__string(t1);
+	l8 = std_core$write_bool(l3, l8, l9);
+	t0 = std_core$finish_buffer(l3, l8);
+	std_console$println__string(t0);
 	vader_struct___Tuple_i32_i32_3103e027_t* _a11_obj = (vader_struct___Tuple_i32_i32_3103e027_t*) vader_gc_alloc(sizeof(vader_struct___Tuple_i32_i32_3103e027_t));
 	vader_obj_header_init(_a11_obj, 5u);
 	_a11_obj->f__0 = INT32_C(1);
@@ -685,8 +675,8 @@ static int32_t snippet$main(void) {
 	l8 = INT64_C(0);
 	l9 = snippet$Pair$std_core$Equals$equals(l0, l1);
 	l8 = std_core$write_bool(l2, l8, l9);
-	t1 = std_core$finish_buffer(l2, l8);
-	std_console$println__string(t1);
+	t0 = std_core$finish_buffer(l2, l8);
+	std_console$println__string(t0);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }
 

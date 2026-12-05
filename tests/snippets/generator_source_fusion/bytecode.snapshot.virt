@@ -7,7 +7,7 @@ type 4 scalar bool
 type 5 array 2
 type 6 scalar string
 type 7 struct snippet$$genstate_pairs_until { s0:2,s1:2,s2:2,s3:2,state:2 }
-type 8 union 2,9
+type 8 union any 2,9
 type 9 struct std_core$Stop {  }
 type 10 struct snippet$$genstate_squares { s0:2,s1:2,s2:4,state:2 }
 type 11 struct std_core$Buffer {  }
@@ -16,7 +16,7 @@ type 13 scalar u8
 type 14 array 13
 type 15 ref std_core$Iterator
 type 16 struct std_iter$__gen_state_std_iter_0 { s0:5,s1:12,s2:12,s3:12,s4:12,state:2 }
-type 17 union 5,9
+type 17 union ref 5,9
 type 18 ref $genstate_pairs_until
 type 19 ref $genstate_squares
 type 20 ref $genstate_window
@@ -638,13 +638,12 @@ fn 6 snippet$main () -> i32
   local.set 0   ; out
   loop $L30 void
     local.get 5   ; __iter_0
-    virtual.call 1 std_core$Iterator.next -> any
-    local.tee 6   ; __step_1
+    virtual.call 1 std_core$Iterator.next -> ref
+    local.tee 11   ; self
     type_check 9   ; std_core$Stop
     if $L31 void
     else
-      local.get 6   ; __step_1
-      ref.cast 5   ; i32[]
+      local.get 11   ; self
       call 4   ; snippet$sum_of
       local.set 1   ; i
       local.get 0   ; out
@@ -1394,7 +1393,7 @@ fn 18 std_iter$window__i32 (ref,i64) -> any
   return
 end
 
-fn 19 std_iter$__gen_state_std_iter_0$Iterator$next (ref) -> any
+fn 19 std_iter$__gen_state_std_iter_0$Iterator$next (ref) -> ref
   local $field_12 i64
   local $field_13 i64
   local $add_22 i64

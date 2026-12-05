@@ -19,7 +19,7 @@ type 16 scalar f32
 type 17 scalar f64
 type 18 array 3
 type 19 struct std_collections$Map__snippet_HttpStatus__string { ekeys:18,evals:21,index:22,mask:7,grow_at:7,size:7,tombs:7 }
-type 20 union 0,4
+type 20 union any 0,4
 type 21 array 4
 type 22 array 2
 type 23 array 24
@@ -319,8 +319,6 @@ fn 0 snippet$main () -> i32
   local.get 0   ; __buf_0
   array.new 23 2   ; ref std_core$Display[]
   local.set 0   ; __buf_0
-  local.get 5   ; $arr_38
-  local.set 8   ; __fallback_4
   local.get 0   ; __buf_0
   i32.const 1
   array.get 23   ; ref std_core$Display[]
@@ -345,7 +343,7 @@ fn 0 snippet$main () -> i32
   string.const 0   ; " "
   call 11   ; std_core$write_string_at
   local.set 1   ; __off_1
-  local.get 8   ; __fallback_4
+  local.get 5   ; $arr_38
   type_check 6   ; snippet$Box__snippet_Color
   local.set 4   ; $eq_34
   local.get 0   ; __buf_0

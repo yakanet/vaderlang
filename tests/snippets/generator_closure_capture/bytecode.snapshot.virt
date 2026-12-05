@@ -5,7 +5,7 @@ type 2 scalar i32
 type 3 ref std_core$Iterator
 type 4 struct __lambda_env_snippet_1 { cap_0:2 }
 type 5 struct snippet$$genstate_gen { s0:2,s1:2,s2:9,s3:2,state:2 }
-type 6 union 2,7
+type 6 union any 2,7
 type 7 struct std_core$Stop {  }
 type 8 scalar string
 type 9 fn (2) -> 2

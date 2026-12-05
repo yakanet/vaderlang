@@ -98,7 +98,7 @@ static vader_string_t snippet$bounded__snippet_MonType__(void* l0);
 static vader_string_t snippet$bounded__snippet_Other__(void* l0);
 static vader_string_t snippet$bounded__snippet_Wrapper_snippet_MonType_(void* l0);
 static vader_string_t snippet$bounded__snippet_Wrapper_snippet_Other_(void* l0);
-static vader_string_t snippet$fancy_or_plain(vader_box_t l0);
+static vader_string_t snippet$fancy_or_plain(void* l0);
 static int32_t snippet$main(void);
 static void* snippet$pair__snippet_MonType(void* l0);
 static void* snippet$pair__snippet_Other(void* l0);
@@ -125,7 +125,7 @@ static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf)
 const vader_type_info_t vader_type_info_table[22] = {
 	[2] = { .slot_size = 16 },
 	[3] = { .slot_size = 4 },
-	[4] = { .slot_size = 16 },
+	[4] = { .slot_size = 8 },
 	[5] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_snippet$Wrapper__snippet_MonType_t), .slot_size = 8,
@@ -240,19 +240,22 @@ static vader_string_t snippet$show(vader_box_t l0) {
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
-static vader_string_t snippet$fancy_or_plain(vader_box_t l0) {
-	vader_string_t t0 = 0;
-	vader_box_t* gc_roots[1] = { &l0 };
-	vader_string_t* gc_atom_roots[1] = { &t0 };
+static vader_string_t snippet$fancy_or_plain(void* l0) {
+	vader_box_t t0 = vader_box_null();
+	vader_string_t t1 = 0;
+	vader_box_t* gc_roots[1] = { &t0 };
+	void** gc_raw_roots[1] = { &l0 };
+	vader_string_t* gc_atom_roots[1] = { &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 0u, gc_roots, NULL, 0u, NULL, 1u, gc_atom_roots,
+		vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	if (!((l0.tag == 21u) || (l0.tag == 5u))) {
+	if (!((l0 != NULL && ((((vader_obj_header_t*) l0)->type_index == 21u) || (((vader_obj_header_t*) l0)->type_index == 5u))))) {
 		{ vader_gc_top = gc_frame.prev; return 1u; }
 	}
-	t0 = snippet$Fancy$fancy$$dispatch(l0);
-	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	t0 = vader_ref_box(l0);
+	t1 = snippet$Fancy$fancy$$dispatch(t0);
+	{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 static int32_t snippet$main(void) {
@@ -332,9 +335,9 @@ static int32_t snippet$main(void) {
 	l6 = snippet$bounded__snippet_Other__(l9);
 	t1 = concat_7(l3, 3u, l4, 3u, l5, 3u, l6);
 	std_console$println__string(t1);
-	l3 = snippet$fancy_or_plain(vader_ref_box(l2));
+	l3 = snippet$fancy_or_plain(l2);
 	t0 = snippet$wrap__Any(vader_ref_box(l1));
-	l4 = snippet$fancy_or_plain(vader_ref_box(t0));
+	l4 = snippet$fancy_or_plain(t0);
 	t1 = concat_3(l3, 3u, l4);
 	std_console$println__string(t1);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }

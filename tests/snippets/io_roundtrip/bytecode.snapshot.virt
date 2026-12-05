@@ -8,29 +8,29 @@ type 5 scalar i64
 type 6 scalar bool
 type 7 array 8
 type 8 scalar u8
-type 9 union 5,0
-type 10 union 0,3
+type 9 union any 5,0
+type 10 union any 0,3
 type 11 struct std_core$WasmReadable__u8 { handle:2 }
 type 12 struct std_core$WasmFuture__wasi_0filesystem_types_10_23_20_ErrorCodeCase___wasi_0filesystem_types_10_23_20_ErrorCodeOther___void { handle:2 }
-type 13 union 3,7
-type 14 union 15,1
+type 13 union any 3,7
+type 14 union any 15,1
 type 15 struct std_io$IOError { msg:3,kind:8,code:2 }
-type 16 union 15,3
-type 17 union 18,15
+type 16 union any 15,3
+type 17 union ref 18,15
 type 18 struct std_fs$File { handle:22,closed:6 }
-type 19 union 15,7
+type 19 union ref 15,7
 type 20 struct __defer_env_std_fs_1 { cap_0:18 }
 type 21 struct std_fs$OpenOptions { read:6,write:6,append:6,create:6,truncate:6,create_new:6 }
-type 22 union 23,24,25
+type 22 union any 23,24,25
 type 23 nominal system_posix$Fd i32
 type 24 nominal system_windows$Handle pointer
 type 25 struct std_fs$WasiFile { descriptor:28,position:5,append:6,read:29,ended:6 }
-type 26 union 5,15
-type 27 union 23,24,15,25
+type 26 union any 5,15
+type 27 union any 23,24,15,25
 type 28 struct wasi_0filesystem_types_10_23_20$Descriptor { handle:2 }
-type 29 union 0,30
+type 29 union ref 0,30
 type 30 struct std_fs$WasiRead { bytes:11,done:12 }
-type 31 union 32,1
+type 31 union any 32,1
 type 32 ref std_core$Error
 type 33 fn () -> 1
 type 34 array 15
@@ -490,36 +490,34 @@ end
 
 fn 15 std_fs$write_file (string,any) -> any
   local f ref
-  local __fallback_0 any
-  local f any
+  local f ref
+  local written any
+  local closed any
   local.get 0   ; arg 0
   call 18   ; std_fs$create
-  local.tee 3   ; __fallback_0
-  local.set 4   ; f
-  local.get 3   ; __fallback_0
+  local.tee 2   ; f
+  local.set 3   ; f
+  local.get 2   ; f
   type_check 15   ; std_io$IOError
   if $L0 void
-    local.get 4   ; f
-    ref.cast 15   ; std_io$IOError
+    local.get 3   ; f
     return
   end $L0
-  local.get 3   ; __fallback_0
-  ref.cast 18   ; std_fs$File
-  local.tee 2   ; f
+  local.get 2   ; f
   local.get 1   ; arg 1
   call 39   ; std_fs$File$std_io$Writer$write
-  local.set 3   ; __fallback_0
+  local.set 4   ; written
   local.get 2   ; f
   call 19   ; std_fs$close
-  local.set 4   ; f
-  local.get 3   ; __fallback_0
+  local.set 5   ; closed
+  local.get 4   ; written
   type_check 15   ; std_io$IOError
   if $L1 void
   else
-    local.get 4   ; f
+    local.get 5   ; closed
     return
   end $L1
-  local.get 3   ; __fallback_0
+  local.get 4   ; written
   ref.cast 15   ; std_io$IOError
   return
 end
@@ -532,8 +530,8 @@ fn 16 std_fs$exists (string) -> bool
 end
 
 fn 17 std_fs$read_file_string (string,i64) -> any
-  local __fallback_0 any
-  local r any
+  local __fallback_0 ref
+  local r ref
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   call 22   ; std_fs$read_file_bytes
@@ -543,17 +541,15 @@ fn 17 std_fs$read_file_string (string,i64) -> any
   type_check 15   ; std_io$IOError
   if $L0 void
     local.get 3   ; r
-    ref.cast 15   ; std_io$IOError
     return
   end $L0
   local.get 2   ; __fallback_0
-  ref.cast 7   ; u8[]
   call.import 1   ; std_core$Runtime$bytes_to_string
   retag 3   ; string
   return
 end
 
-fn 18 std_fs$create (string) -> any
+fn 18 std_fs$create (string) -> ref
   local $struct_7 ref
   bool.const false
   bool.const true
@@ -603,14 +599,14 @@ fn 21 std_fs$in_working_directory (string) -> string
   return
 end
 
-fn 22 std_fs$read_file_bytes (string,i64) -> any
+fn 22 std_fs$read_file_bytes (string,i64) -> ref
   local f ref
-  local __fallback_0 any
-  local f any
-  local out ref
+  local __fallback_0 ref
+  local f ref
   local length i64
-  local $arr_25 ref
   local $add_checked_27 i64
+  local __fallback_2 any
+  local got any
   local __result_3 ref
   local $slice_68 ref
   bool.const true
@@ -630,76 +626,74 @@ fn 22 std_fs$read_file_bytes (string,i64) -> any
   type_check 15   ; std_io$IOError
   if $L0 void
     local.get 4   ; f
-    ref.cast 15   ; std_io$IOError
     return
   end $L0
   local.get 3   ; __fallback_0
-  ref.cast 18   ; std_fs$File
   local.tee 2   ; f
   struct.new 20   ; __defer_env_std_fs_1
   make_closure 23 33   ; __defer_std_fs_0 fn
   defer.push
   array.new 7 0   ; u8[]
-  local.set 5   ; out
+  local.set 3   ; __fallback_0
   local.get 2   ; f
   struct.get 18 0   ; std_fs$File.handle
   call 27   ; std_fs$system_size
-  local.tee 6   ; length
+  local.tee 5   ; length
   local.get 1   ; arg 1
   call 28   ; std_fs$reads_whole
   if $L1 void
     i32.const 0
     array.new 7 1   ; u8[]
-    local.set 7   ; $arr_25
-    local.get 6   ; length
+    local.set 4   ; f
+    local.get 5   ; length
     i64.const 1
     i64.checked_add
-    local.set 8   ; $add_checked_27
-    local.get 7   ; $arr_25
-    local.get 8   ; $add_checked_27
+    local.set 6   ; $add_checked_27
+    local.get 4   ; f
+    local.get 6   ; $add_checked_27
     array.repeat
-    local.set 7   ; $arr_25
+    local.set 4   ; f
     local.get 2   ; f
     struct.get 18 0   ; std_fs$File.handle
-    local.get 7   ; $arr_25
+    local.get 4   ; f
     call 29   ; std_fs$read_into
-    local.tee 3   ; __fallback_0
-    local.set 4   ; f
-    local.get 3   ; __fallback_0
+    local.tee 7   ; __fallback_2
+    local.set 8   ; got
+    local.get 7   ; __fallback_2
     type_check 15   ; std_io$IOError
     if $L2 void
-      local.get 4   ; f
+      local.get 8   ; got
       ref.cast 15   ; std_io$IOError
       local.set 9   ; __result_3
       defer.pop_exec 1
       local.get 9   ; __result_3
       return
     end $L2
-    local.get 3   ; __fallback_0
+    local.get 7   ; __fallback_2
     ref.cast 5   ; i64
-    local.tee 8   ; $add_checked_27
-    local.get 6   ; length
+    local.tee 6   ; $add_checked_27
+    local.get 5   ; length
     i64.le
     if $L3 void
-      local.get 7   ; $arr_25
+      local.get 4   ; f
       i64.const 0
-      local.get 8   ; $add_checked_27
+      local.get 6   ; $add_checked_27
       array.slice 7   ; u8[]
       local.set 9   ; __result_3
       defer.pop_exec 1
       local.get 9   ; __result_3
       return
     end $L3
-    local.get 7   ; $arr_25
-    local.set 5   ; out
+    local.get 4   ; f
+    local.set 3   ; __fallback_0
   end $L1
   i32.const 0
   array.new 7 1   ; u8[]
   i64.const 65536
   array.repeat
-  local.set 7   ; $arr_25
+  local.set 4   ; f
   loop $L4 void
-    local.get 5   ; out
+    local.get 3   ; __fallback_0
     array.len
     local.get 1   ; arg 1
     i64.gt
@@ -707,37 +701,37 @@ fn 22 std_fs$read_file_bytes (string,i64) -> any
     else
       local.get 2   ; f
       struct.get 18 0   ; std_fs$File.handle
-      local.get 7   ; $arr_25
+      local.get 4   ; f
       i64.const 65536
       call 30   ; std_fs$system_read
-      local.tee 3   ; __fallback_0
-      local.set 4   ; f
-      local.get 3   ; __fallback_0
+      local.tee 7   ; __fallback_2
+      local.set 8   ; got
+      local.get 7   ; __fallback_2
       type_check 15   ; std_io$IOError
       if $L6 void
-        local.get 4   ; f
+        local.get 8   ; got
         ref.cast 15   ; std_io$IOError
         local.set 9   ; __result_3
         defer.pop_exec 1
         local.get 9   ; __result_3
         return
       end $L6
-      local.get 3   ; __fallback_0
+      local.get 7   ; __fallback_2
       ref.cast 5   ; i64
-      local.tee 6   ; length
+      local.tee 5   ; length
       i64.const 0
       i64.eq
       if $L7 void
         defer.pop_exec 1
-        local.get 5   ; out
+        local.get 3   ; __fallback_0
         return
       end $L7
-      local.get 7   ; $arr_25
+      local.get 4   ; f
       i64.const 0
-      local.get 6   ; length
+      local.get 5   ; length
       array.slice 7   ; u8[]
       local.set 10   ; $slice_68
-      local.get 5   ; out
+      local.get 3   ; __fallback_0
       local.get 10   ; $slice_68
       array.push_all
       br $L4
@@ -761,7 +755,7 @@ fn 23 __defer_std_fs_0 (ref) -> void
   return
 end
 
-fn 24 std_fs$open (string,ref) -> any
+fn 24 std_fs$open (string,ref) -> ref
   local __fallback_0 any
   local refusal any
   local.get 0   ; arg 0

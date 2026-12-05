@@ -2,12 +2,12 @@ module _main
 type 0 scalar null
 type 1 scalar void
 type 2 scalar bool
-type 3 union 4,1
+type 3 union any 4,1
 type 4 struct snippet$Refused { reason:6 }
-type 5 union 0,4,1
+type 5 union any 0,4,1
 type 6 scalar string
 type 7 scalar i32
-type 8 union 0,1
+type 8 union any 0,1
 type 9 struct std_core$Buffer {  }
 type 10 scalar i64
 type 11 scalar u8

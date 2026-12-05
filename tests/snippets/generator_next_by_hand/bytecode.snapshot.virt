@@ -3,7 +3,7 @@ type 0 scalar null
 type 1 scalar void
 type 2 scalar i64
 type 3 ref std_core$Iterator
-type 4 union 2,5
+type 4 union any 2,5
 type 5 struct std_core$Stop {  }
 type 6 scalar string
 type 7 scalar i32
@@ -11,10 +11,10 @@ type 8 struct snippet$$genstate_count_to { s0:2,s1:2,state:7 }
 type 9 struct __method_env_snippet_2 { receiver:16 }
 type 10 ref std_core$Iterator
 type 11 struct snippet$__gen_state_snippet_3 { s0:7,state:7 }
-type 12 union 7,5
+type 12 union any 7,5
 type 13 ref std_core$Iterator
 type 14 struct snippet$__gen_state_snippet_4 { s0:6,state:7 }
-type 15 union 5,6
+type 15 union any 5,6
 type 16 ref $genstate_count_to
 type 17 struct std_core$Buffer {  }
 type 18 scalar u8

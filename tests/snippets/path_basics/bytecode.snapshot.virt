@@ -11,7 +11,7 @@ type 8 scalar u8
 type 9 scalar u32
 type 10 array 2
 type 11 array 8
-type 12 union 5,0
+type 12 union any 5,0
 type 13 struct std_string__builder$StringBuilder { parts:10 }
 string 0 "="
 string 1 "src/parser/expr.ts"

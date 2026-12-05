@@ -19,7 +19,7 @@ type 16 scalar u8
 type 17 scalar u32
 type 18 scalar bool
 type 19 array 16
-type 20 union 4,0
+type 20 union any 4,0
 type 21 array 4
 type 22 array 12
 string 0 "="

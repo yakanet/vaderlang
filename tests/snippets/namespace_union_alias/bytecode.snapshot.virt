@@ -1,7 +1,7 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 3,4
+type 2 union ref 3,4
 type 3 struct snippet_shapes$Circle { r:5 }
 type 4 struct snippet_kinds$Square { side:5 }
 type 5 scalar i32
@@ -23,13 +23,12 @@ import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe he
 impl 7 std_core$ByteAccess
 export main 1
 
-fn 0 snippet$perimeter (any) -> i32
+fn 0 snippet$perimeter (ref) -> i32
   local $field_5 i32
   local.get 0   ; arg 0
   type_check 4   ; snippet_kinds$Square
   if $L0 void
     local.get 0   ; arg 0
-    ref.cast 4   ; snippet_kinds$Square
     struct.get 4 0   ; snippet_kinds$Square.side
     ref.cast 5   ; i32
     local.set 1   ; $field_5
@@ -39,7 +38,6 @@ fn 0 snippet$perimeter (any) -> i32
     return
   end $L0
   local.get 0   ; arg 0
-  ref.cast 3   ; snippet_shapes$Circle
   struct.get 3 0   ; snippet_shapes$Circle.r
   ref.cast 5   ; i32
   local.set 1   ; $field_5
@@ -54,10 +52,11 @@ fn 1 snippet$main () -> i32
   local $struct_3 ref
   local __for_len_1 i64
   local __for_i_2 i64
-  local s any
+  local __buf_3 ref
   local __off_4 i64
   local $cast_22 i64
   local $cast_27 i64
+  local m any
   i32.const 2
   struct.new 4   ; snippet_kinds$Square
   local.set 0   ; $struct_1
@@ -80,41 +79,41 @@ fn 1 snippet$main () -> i32
       local.get 0   ; $struct_1
       local.get 3   ; __for_i_2
       array.get 12   ; union[]
-      local.set 4   ; s
+      local.set 1   ; $struct_3
       i64.const 56
       buffer.new
-      local.set 1   ; $struct_3
+      local.set 4   ; __buf_3
       i64.const 0
       local.set 5   ; __off_4
-      local.get 1   ; $struct_3
+      local.get 4   ; __buf_3
       local.get 5   ; __off_4
       string.const 0   ; "area "
       call 4   ; std_core$write_string_at
       local.set 5   ; __off_4
-      local.get 4   ; s
+      local.get 1   ; $struct_3
       call 10   ; snippet_user$area
       i32.to_i64
       local.set 6   ; $cast_22
-      local.get 1   ; $struct_3
+      local.get 4   ; __buf_3
       local.get 5   ; __off_4
       local.get 6   ; $cast_22
       call 5   ; std_core$write_int
       local.set 5   ; __off_4
-      local.get 1   ; $struct_3
+      local.get 4   ; __buf_3
       local.get 5   ; __off_4
       string.const 1   ; " perimeter "
       call 4   ; std_core$write_string_at
       local.set 5   ; __off_4
-      local.get 4   ; s
+      local.get 1   ; $struct_3
       call 0   ; snippet$perimeter
       i32.to_i64
       local.set 7   ; $cast_27
-      local.get 1   ; $struct_3
+      local.get 4   ; __buf_3
       local.get 5   ; __off_4
       local.get 7   ; $cast_27
       call 5   ; std_core$write_int
       local.set 5   ; __off_4
-      local.get 1   ; $struct_3
+      local.get 4   ; __buf_3
       local.get 5   ; __off_4
       call 3   ; std_core$finish_buffer
       call 9   ; std_console$println__string
@@ -127,7 +126,7 @@ fn 1 snippet$main () -> i32
   end $L0
   i32.const 7
   retag 5   ; i32
-  local.tee 4   ; s
+  local.tee 8   ; m
   type_check 5   ; i32
   if $L2 void
     i64.const 28
@@ -140,7 +139,7 @@ fn 1 snippet$main () -> i32
     string.const 2   ; "measure "
     call 4   ; std_core$write_string_at
     local.set 2   ; __for_len_1
-    local.get 4   ; s
+    local.get 8   ; m
     ref.cast 5   ; i32
     i32.to_i64
     local.set 3   ; __for_i_2
@@ -443,19 +442,17 @@ fn 9 std_console$println__string (string) -> void
   return
 end
 
-fn 10 snippet_user$area (any) -> i32
+fn 10 snippet_user$area (ref) -> i32
   local $field_4 i32
   local $field_6 i32
   local.get 0   ; arg 0
   type_check 4   ; snippet_kinds$Square
   if $L0 void
     local.get 0   ; arg 0
-    ref.cast 4   ; snippet_kinds$Square
     struct.get 4 0   ; snippet_kinds$Square.side
     ref.cast 5   ; i32
     local.set 1   ; $field_4
     local.get 0   ; arg 0
-    ref.cast 4   ; snippet_kinds$Square
     struct.get 4 0   ; snippet_kinds$Square.side
     ref.cast 5   ; i32
     local.set 2   ; $field_6
@@ -465,7 +462,6 @@ fn 10 snippet_user$area (any) -> i32
     return
   end $L0
   local.get 0   ; arg 0
-  ref.cast 3   ; snippet_shapes$Circle
   struct.get 3 0   ; snippet_shapes$Circle.r
   ref.cast 5   ; i32
   local.set 1   ; $field_4
@@ -474,7 +470,6 @@ fn 10 snippet_user$area (any) -> i32
   i32.checked_mul
   local.set 1   ; $field_4
   local.get 0   ; arg 0
-  ref.cast 3   ; snippet_shapes$Circle
   struct.get 3 0   ; snippet_shapes$Circle.r
   ref.cast 5   ; i32
   local.set 2   ; $field_6

@@ -86,7 +86,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1);
 static int32_t std_console$write_bytes(uint8_t l0, void* l1, int64_t l2);
 static bool std_console$write_text(uint8_t l0, vader_string_t l1);
 static bool std_core$$array$Contains$contains__f64___string(void* l0, vader_box_t l1);
-static bool std_core$$array$Contains$contains__snippet_Label___snippet_Point(void* l0, vader_box_t l1);
+static bool std_core$$array$Contains$contains__snippet_Label___snippet_Point(void* l0, void* l1);
 static bool std_core$bool$Equals$equals$guard(bool l0, vader_box_t l1);
 static bool std_core$char$Equals$equals$guard(uint32_t l0, vader_box_t l1);
 static uint64_t std_core$char$Hash$hash(uint32_t l0);
@@ -141,7 +141,7 @@ const vader_type_info_t vader_type_info_table[30] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 12u,
 	},
-	[12] = { .slot_size = 16 },
+	[12] = { .slot_size = 8 },
 	[13] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 14u,
@@ -325,13 +325,12 @@ static int32_t snippet$main(void) {
 	vader_struct_snippet$Label_t* _a9_obj = (vader_struct_snippet$Label_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Label_t));
 	vader_obj_header_init(_a9_obj, 5u);
 	_a9_obj->f_n = INT32_C(1);
-	t1 = (void*) _a9_obj;
-	l3 = vader_ref_box(t1);
-	l1 = (void*) vader_buffer_new((size_t) INT64_C(5));
+	l1 = (void*) _a9_obj;
+	l2 = (void*) vader_buffer_new((size_t) INT64_C(5));
 	l6 = INT64_C(0);
-	l7 = std_core$$array$Contains$contains__snippet_Label___snippet_Point(l0, l3);
-	l6 = std_core$write_bool(l1, l6, l7);
-	t0 = std_core$finish_buffer(l1, l6);
+	l7 = std_core$$array$Contains$contains__snippet_Label___snippet_Point(l0, l1);
+	l6 = std_core$write_bool(l2, l6, l7);
+	t0 = std_core$finish_buffer(l2, l6);
 	std_console$println__string(t0);
 	vader_array_t* _a10_arr = vader_array_new(13u, 2u, 0u, 14u);
 	vader_array_box_slots(_a10_arr->buf)[vader_array_offset(_a10_arr) + 1u] = vader_box_string(7u, 4u);
@@ -463,14 +462,14 @@ static int64_t std_core$write_bool(void* l0, int64_t l1, bool l2) {
 	return t0;
 }
 
-static bool std_core$$array$Contains$contains__snippet_Label___snippet_Point(void* l0, vader_box_t l1) {
+static bool std_core$$array$Contains$contains__snippet_Label___snippet_Point(void* l0, void* l1) {
 	void* l2;
+	void* l5;
 	void* l6;
 	void* l7;
 	void* l8;
 	void* l9;
 	int64_t l3, l4;
-	vader_box_t l5;
 	bool t0;
 	l2 = l0;
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -479,21 +478,21 @@ static bool std_core$$array$Contains$contains__snippet_Label___snippet_Point(voi
 		vader_array_t* _a0_slotarr = ((vader_array_t*) l2);
 		VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l4)
-		l5 = vader_array_ref_load_box(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l4);
-		if (l5.tag == 5u) {
-			if (l1.tag == 5u) {
-				l6 = l5.payload.obj;
-				l7 = l1.payload.obj;
+		l5 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l4);
+		if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 5u)) {
+			if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 5u)) {
+				l6 = l5;
+				l7 = l1;
 				t0 = snippet$Label$std_core$Equals$equals(l6, l7);
 				if (t0) {
 					return true;
 				}
 			}
 		}
-		if (l5.tag == 2u) {
-			if (l1.tag == 2u) {
-				l8 = l5.payload.obj;
-				l9 = l1.payload.obj;
+		if ((l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 2u)) {
+			if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2u)) {
+				l8 = l5;
+				l9 = l1;
 				t0 = snippet$Point$std_core$Equals$equals(l8, l9);
 				if (t0) {
 					return true;

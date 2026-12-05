@@ -19,10 +19,10 @@ type 16 scalar u8
 type 17 array 16
 type 18 struct std_core$Stop {  }
 type 19 struct std_collections$Map__string__i32 { ekeys:13,evals:6,index:6,mask:12,grow_at:12,size:12,tombs:12 }
-type 20 union 2,0
+type 20 union any 2,0
 type 21 ref std_core$Iterator
 type 22 struct std_collections$__gen_state_std_collections_0 { s0:19,s1:13,s2:6,s3:12,s4:12,state:2 }
-type 23 union 3,18
+type 23 union ref 3,18
 type 24 scalar bool
 type 25 fn (2,3) -> 2
 type 26 fn (3,3) -> 24
@@ -74,7 +74,6 @@ fn 0 snippet$main () -> i32
   local __fallback_3 any
   local if_res i32
   local $add_checked_31 i32
-  local __step_1 any
   local x ref
   array.new 13 0   ; string[]
   local.set 0   ; $arr_0
@@ -198,13 +197,12 @@ fn 0 snippet$main () -> i32
   local.set 0   ; $arr_0
   loop $L5 void
     local.get 6   ; __fallback_3
-    virtual.call 1 std_core$Iterator.next -> any
-    local.tee 9   ; __step_1
+    virtual.call 1 std_core$Iterator.next -> ref
+    local.tee 1   ; $arr_1
     type_check 18   ; std_core$Stop
     if $L6 void
     else
-      local.get 9   ; __step_1
-      ref.cast 3   ; __Tuple_string_i32_4ccf6d4f
+      local.get 1   ; $arr_1
       call 4   ; __lambda_snippet_3
       local.set 5   ; word
       local.get 0   ; $arr_0
@@ -335,9 +333,9 @@ fn 0 snippet$main () -> i32
       local.get 0   ; $arr_0
       local.get 4   ; __for_i_2
       array.get 31   ; i32[][]
-      local.set 10   ; x
+      local.set 9   ; x
       local.get 1   ; $arr_1
-      local.get 10   ; x
+      local.get 9   ; x
       call 7   ; __lambda_snippet_6
       local.set 7   ; if_res
       local.get 2   ; $arr_2
@@ -1308,7 +1306,7 @@ fn 24 std_collections$Map$std_core$Into$into__string__i32 (ref) -> any
   return
 end
 
-fn 25 std_collections$__gen_state_std_collections_0$Iterator$next (ref) -> any
+fn 25 std_collections$__gen_state_std_collections_0$Iterator$next (ref) -> ref
   local $field_12 i64
   local $field_13 i64
   local $add_22 i64
@@ -2096,7 +2094,7 @@ end
 fn 37 std_iter$collect___string__i32_ (any) -> ref
   local out ref
   local __iter_0 any
-  local __step_1 any
+  local __step_1 ref
   local x ref
   array.new 14 0   ; __Tuple_string_i32_4ccf6d4f[]
   local.set 1   ; out
@@ -2104,13 +2102,12 @@ fn 37 std_iter$collect___string__i32_ (any) -> ref
   local.set 2   ; __iter_0
   loop $L0 void
     local.get 2   ; __iter_0
-    virtual.call 1 std_core$Iterator.next -> any
+    virtual.call 1 std_core$Iterator.next -> ref
     local.tee 3   ; __step_1
     type_check 18   ; std_core$Stop
     if $L1 void
     else
       local.get 3   ; __step_1
-      ref.cast 3   ; __Tuple_string_i32_4ccf6d4f
       local.set 4   ; x
       local.get 1   ; out
       local.get 4   ; x
@@ -2125,7 +2122,7 @@ end
 fn 38 std_iter$fold___string__i32___i32 (any,i32,ref) -> i32
   local acc i32
   local __iter_0 any
-  local __step_1 any
+  local __step_1 ref
   local x ref
   local.get 1   ; arg 1
   local.set 3   ; acc
@@ -2133,13 +2130,12 @@ fn 38 std_iter$fold___string__i32___i32 (any,i32,ref) -> i32
   local.set 4   ; __iter_0
   loop $L0 void
     local.get 4   ; __iter_0
-    virtual.call 1 std_core$Iterator.next -> any
+    virtual.call 1 std_core$Iterator.next -> ref
     local.tee 5   ; __step_1
     type_check 18   ; std_core$Stop
     if $L1 void
     else
       local.get 5   ; __step_1
-      ref.cast 3   ; __Tuple_string_i32_4ccf6d4f
       local.set 6   ; x
       local.get 3   ; acc
       retag 2   ; i32

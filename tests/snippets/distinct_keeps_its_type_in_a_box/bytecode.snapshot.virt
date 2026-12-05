@@ -8,25 +8,25 @@ type 5 scalar i64
 type 6 scalar bool
 type 7 scalar i32
 type 8 struct snippet$Sq { s:2 }
-type 9 union 2,10
+type 9 union any 2,10
 type 10 nominal snippet$Meters f64
-type 11 union 12,3
+type 11 union any 12,3
 type 12 nominal snippet$Path string
-type 13 union 10,14
+type 13 union any 10,14
 type 14 nominal snippet$Seconds f64
-type 15 union 10,0
-type 16 union 17,0
+type 15 union any 10,0
+type 16 union any 17,0
 type 17 nominal snippet$Code i32
-type 18 union 19,8
+type 18 union any 19,8
 type 19 nominal snippet$Side f64
-type 20 union 21,3
+type 20 union any 21,3
 type 21 nominal snippet$Seat i32
-type 22 union 0,12
-type 23 union 0,14
-type 24 union 0,21
+type 22 union any 0,12
+type 23 union any 0,14
+type 24 union any 0,21
 type 25 ref _
-type 26 union 5,0
-type 27 union 28,0
+type 26 union any 5,0
+type 27 union any 28,0
 type 28 nominal std_time$Duration i64
 type 29 struct std_core$Buffer {  }
 type 30 scalar u64
@@ -41,7 +41,7 @@ type 38 array 33
 type 39 struct std_collections$Map__Any__bool { ekeys:44,evals:45,index:46,mask:5,grow_at:5,size:5,tombs:5 }
 type 40 struct std_collections$Set__Any { inner:39 }
 type 41 struct std_collections$Map__i32___snippet_Seat__bool { ekeys:44,evals:45,index:46,mask:5,grow_at:5,size:5,tombs:5 }
-type 42 union 7,21
+type 42 union any 7,21
 type 43 struct std_collections$Set__i32___snippet_Seat { inner:39 }
 type 44 array 25
 type 45 array 6

@@ -7,7 +7,7 @@ type 4 scalar string
 type 5 struct snippet$Point { x:3,y:3 }
 type 6 struct snippet$Shape { name:4,corners:7,origin:5,alias:5 }
 type 7 array 5
-type 8 union 2,0
+type 8 union ref 2,0
 type 9 struct std_core$Buffer {  }
 type 10 scalar i64
 type 11 scalar u64
@@ -15,7 +15,7 @@ type 12 scalar bool
 type 13 scalar u8
 type 14 array 13
 type 15 array 3
-type 16 union 5,4
+type 16 union any 5,4
 string 0 "tri"
 string 1 "source "
 string 2 " "
@@ -46,7 +46,7 @@ impl 9 std_core$ByteAccess
 export main 1
 
 fn 0 snippet$follow (ref) -> ref
-  local __fallback_0 any
+  local __fallback_0 ref
   local.get 0   ; arg 0
   struct.get 2 1   ; snippet$Node.next
   local.tee 1   ; __fallback_0
@@ -56,7 +56,6 @@ fn 0 snippet$follow (ref) -> ref
     return
   end $L0
   local.get 1   ; __fallback_0
-  ref.cast 2   ; snippet$Node
   return
 end
 

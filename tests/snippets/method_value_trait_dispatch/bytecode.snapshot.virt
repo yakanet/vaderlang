@@ -11,7 +11,7 @@ type 8 struct __method_env_snippet_1 { receiver:5 }
 type 9 struct __method_env_snippet_3 { receiver:12 }
 type 10 struct __method_env_snippet_7 { receiver:7 }
 type 11 struct __method_env_snippet_5 { receiver:2 }
-type 12 union 4,2
+type 12 union ref 4,2
 type 13 struct std_core$Buffer {  }
 type 14 scalar i64
 type 15 scalar u64

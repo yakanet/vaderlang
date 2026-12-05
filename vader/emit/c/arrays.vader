@@ -22,7 +22,7 @@ Bc :: import "vader/core/bytecode"
 /// order.
 emit_array_new :: fn(s: FnState, op: Bc.ArrayNew) -> void {
     types :: s.ctx.module.types
-    kind :: array_kind_of(types[array_element_tag(types, op.type_id)], types)
+    kind :: array_kind_of(types[array_element_tag(types, op.type_id)])
     n :: op.length
     arr_buf :: declare_array(s, "vader_array_new", op.type_id, verbatim("${n}u"))
     // Pop top-to-bottom : pop #k fills slot `n-1-k` (distinct indices, so reverse
@@ -76,17 +76,18 @@ emit_array_get :: fn(s: FnState, op: Bc.ArrayGet) -> void {
     types :: s.ctx.module.types
     elem_tag :: array_element_tag(types, op.type_id)
     elem :: types[elem_tag]
-    kind :: array_kind_of(elem, types)
+    kind :: array_kind_of(elem)
     fill :: typed_array_fill_for(kind)
     a :: emit_slot_array_local(s, arr, idx, op.bounds_safe)
-    if fill == null && ref_carrying_element(elem, types) {
+    if fill == null && ref_carrying_element(elem) {
         // Erasure boundary: the buf may be `Ref` (built concretely) or
         // `Boxed` (built in erased generic code), so the reader dispatches on
         // `buf->element_kind`: via a `static inline` runtime helper (inlined at
         // -O3, but keeps the emitted C a clean call). The pushed class is the
         // element's STACK class : a concrete ref -> `.Ref` (raw obj ptr,
-        // `_load_obj`), an erased `BcRef` / a union -> `.Any` (tagged box,
-        // `_load_box`, which recovers the concrete tag from the referent header).
+        // `_load_obj`, a union of them too), an erased `BcRef` / a boxed union ->
+        // `.Any` (tagged box, `_load_box`, which recovers the concrete tag from the
+        // referent header).
         result_val :: val_type_of_bc_type(elem)
         getter :: if result_val == .Ref { "vader_array_ref_load_obj" } else { "vader_array_ref_load_box" }
         push_into_temporary(
@@ -137,10 +138,10 @@ emit_array_set :: fn(s: FnState, op: Bc.ArraySet) -> void {
     types :: s.ctx.module.types
     elem_tag :: array_element_tag(types, op.type_id)
     elem :: types[elem_tag]
-    kind :: array_kind_of(elem, types)
+    kind :: array_kind_of(elem)
     fill :: typed_array_fill_for(kind)
     a :: emit_slot_array_local(s, arr, idx, op.bounds_safe)
-    if fill == null && ref_carrying_element(elem, types) {
+    if fill == null && ref_carrying_element(elem) {
         // Erasure boundary: dispatch on the buf's actual kind inside the
         // `static inline` helper. The barrier fires on the buf (container).
         if elem is BcRef {
@@ -194,7 +195,7 @@ emit_array_push :: fn(s: FnState, op: Bc.ArrayPush) -> void {
     arr :: pop(s)
     types :: s.ctx.module.types
     obj :: object_pointer_of(arr)
-    kind :: array_kind_of(types[op.type_id], types)
+    kind :: array_kind_of(types[op.type_id])
     // `push_cache_tag` proved this push's loop can keep the array's state in
     // locals, and the enclosing `Loop` opener declared them. See
     // `push_cache_emit.vader`.
@@ -228,7 +229,7 @@ emit_array_push :: fn(s: FnState, op: Bc.ArrayPush) -> void {
 // a tag the REF buffer drops. An erased `BcRef` element may hold a boxed
 // primitive, and the other elements are boxed, so their value goes in as a box.
 emit_boxed_push :: fn(s: FnState, element: BcType, array: CExpression, value: StackVal) -> void {
-    if ref_carrying_element(element, s.ctx.module.types) && element !is BcRef {
+    if ref_carrying_element(element) && element !is BcRef {
         evaluate(s, call("vader_array_push_ref", [array, object_pointer_of(value)]))
         return
     }
@@ -281,7 +282,7 @@ emit_array_reserve :: fn(s: FnState, op: Bc.ArrayReserve) -> void {
 declare_array :: fn(s: FnState, ctor: string, type_id: i32, size: CExpression) -> string {
     types :: s.ctx.module.types
     elem_tag :: array_element_tag(types, type_id)
-    kind_idx :: array_kind_index(array_kind_of(types[elem_tag], types))
+    kind_idx :: array_kind_index(array_kind_of(types[elem_tag]))
     arr_buf :: aux(s, "arr")
     declare(
         s,

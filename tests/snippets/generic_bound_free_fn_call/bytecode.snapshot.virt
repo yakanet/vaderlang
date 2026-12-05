@@ -11,7 +11,7 @@ type 8 struct std_core$Range__i32 { start:6,end:6,inclusive:21,done:21,cursor:6 
 type 9 scalar i64
 type 10 ref _
 type 11 struct __lambda_env_snippet_1 { cap_0:2 }
-type 12 union 6,13
+type 12 union any 6,13
 type 13 struct std_core$Stop {  }
 type 14 struct std_core$Buffer {  }
 type 15 scalar u64

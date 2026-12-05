@@ -8,7 +8,7 @@ type 5 struct snippet$Bag { items:12 }
 type 6 ref std_core$Iterator
 type 7 scalar i32
 type 8 struct snippet$__gen_state_snippet_0 { s0:5,s1:12,s2:13,s3:13,s4:7,state:7 }
-type 9 union 7,10
+type 9 union any 7,10
 type 10 struct std_core$Stop {  }
 type 11 struct __Tuple_string_i32_4ccf6d4f { _0:4,_1:7 }
 type 12 array 7
@@ -23,7 +23,7 @@ type 20 scalar u64
 type 21 struct std_collections$Map__string__i32 { ekeys:25,evals:12,index:12,mask:13,grow_at:13,size:13,tombs:13 }
 type 22 ref std_core$Iterator
 type 23 struct std_collections$__gen_state_std_collections_0 { s0:21,s1:25,s2:12,s3:13,s4:13,state:7 }
-type 24 union 11,10
+type 24 union ref 11,10
 type 25 array 4
 type 26 struct std_string__builder$StringBuilder { parts:25 }
 type 27 ref std_core$Iterator
@@ -191,13 +191,12 @@ fn 3 snippet$main () -> i32
   local.set 1   ; out
   loop $L2 void
     local.get 2   ; __iter_0
-    virtual.call 1 std_core$Iterator.next -> any
-    local.tee 3   ; __step_1
+    virtual.call 1 std_core$Iterator.next -> ref
+    local.tee 5   ; $arr_33
     type_check 10   ; std_core$Stop
     if $L3 void
     else
-      local.get 3   ; __step_1
-      ref.cast 11   ; __Tuple_string_i32_4ccf6d4f
+      local.get 5   ; $arr_33
       call 6   ; __lambda_snippet_2
       local.set 4   ; x
       local.get 1   ; out
@@ -231,7 +230,7 @@ fn 3 snippet$main () -> i32
   block $L5 void
     loop $L6 void
       local.get 2   ; __iter_0
-      virtual.call 1 std_core$Iterator.next -> any
+      virtual.call 1 std_core$Iterator.next -> ref
       type_check 10   ; std_core$Stop
       if $L7 void
       else
@@ -1134,7 +1133,7 @@ fn 15 std_collections$Map$std_core$Into$into__string__i32 (ref) -> any
   return
 end
 
-fn 16 std_collections$__gen_state_std_collections_0$Iterator$next (ref) -> any
+fn 16 std_collections$__gen_state_std_collections_0$Iterator$next (ref) -> ref
   local $field_12 i64
   local $field_13 i64
   local $add_22 i64

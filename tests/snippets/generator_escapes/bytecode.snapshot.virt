@@ -5,7 +5,7 @@ type 2 scalar i32
 type 3 ref std_core$Iterator
 type 4 array 2
 type 5 struct snippet$$genstate_count_up { s0:2,s1:2,state:2 }
-type 6 union 2,7
+type 6 union any 2,7
 type 7 struct std_core$Stop {  }
 type 8 struct snippet$$genstate_pairs { s0:4,s1:4,s2:4,s3:10,s4:10,s5:2,s6:4,s7:10,s8:10,s9:2,state:2 }
 type 9 scalar string

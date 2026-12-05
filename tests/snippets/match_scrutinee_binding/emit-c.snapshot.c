@@ -61,7 +61,7 @@ static vader_string_t concat_5(vader_string_t l0, vader_string_t l1, vader_strin
 static int32_t snippet$area(int32_t l0);
 static vader_string_t snippet$describe(int32_t l0);
 static int32_t snippet$main(void);
-static vader_box_t snippet$shape_at(int32_t l0);
+static void* snippet$shape_at(int32_t l0);
 static void std_console$println__string(vader_string_t l0);
 static void std_console$write(uint8_t l0, vader_string_t l1);
 static int32_t std_console$write_bytes(uint8_t l0, void* l1, int64_t l2);
@@ -76,7 +76,7 @@ static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf)
 
 const vader_type_info_t vader_type_info_table[14] = {
 	[2] = { .slot_size = 4 },
-	[3] = { .slot_size = 16 },
+	[3] = { .slot_size = 8 },
 	[4] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Circle_t),
 		.slot_size = 8,
@@ -143,7 +143,7 @@ static void vader_host_system_posix$sys_end_on_broken_pipe(void) {
 
 #pragma GCC diagnostic pop
 
-static vader_box_t snippet$shape_at(int32_t l0) {
+static void* snippet$shape_at(int32_t l0) {
 	void* t0 = NULL;
 	void** gc_raw_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
@@ -153,50 +153,45 @@ static vader_box_t snippet$shape_at(int32_t l0) {
 		vader_obj_header_init(_a0_obj, 4u);
 		_a0_obj->f_radius = INT32_C(3);
 		t0 = (void*) _a0_obj;
-		{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
+		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (!(l0 == INT32_C(1))) {
 		t0 = (void*) &vader_data_0;
 		vader_array_t* _a1_slotarr = ((vader_array_t*) t0);
 		VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 		t0 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0));
-		{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
+		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	vader_struct_snippet$Square_t* _a2_obj = (vader_struct_snippet$Square_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Square_t));
 	vader_obj_header_init(_a2_obj, 6u);
 	_a2_obj->f_side = INT32_C(4);
 	t0 = (void*) _a2_obj;
-	{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
+	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 static int32_t snippet$area(int32_t l0) {
-	vader_box_t l1 = vader_box_null(), l2 = vader_box_null();
+	void* l1 = NULL;
+	void* l2 = NULL;
 	int32_t l3, l4, l5;
-	void* t0 = NULL;
-	int32_t t1;
-	vader_box_t* gc_roots[2] = { &l1, &l2 };
-	void** gc_raw_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 1u, gc_roots, gc_raw_roots, 0u, NULL };
+	int32_t t0;
+	void** gc_raw_roots[2] = { &l1, &l2 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	l1 = snippet$shape_at(l0);
 	l2 = l1;
-	if (l1.tag == 4u) {
-		t0 = l2.payload.obj;
-		l3 = ((vader_struct_snippet$Circle_t*) t0)->f_radius;
-		t0 = l2.payload.obj;
-		l4 = ((vader_struct_snippet$Circle_t*) t0)->f_radius;
-		t1 = vader_chk_mul(i32, l3, l4);
-		l3 = vader_chk_mul(i32, t1, INT32_C(3));
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 4u)) {
+		l3 = ((vader_struct_snippet$Circle_t*) l2)->f_radius;
+		l4 = ((vader_struct_snippet$Circle_t*) l2)->f_radius;
+		t0 = vader_chk_mul(i32, l3, l4);
+		l3 = vader_chk_mul(i32, t0, INT32_C(3));
 		{ int32_t __vret = l3; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if (l1.tag == 6u) {
-		t0 = l2.payload.obj;
-		l4 = ((vader_struct_snippet$Square_t*) t0)->f_side;
-		t0 = l2.payload.obj;
-		l5 = ((vader_struct_snippet$Square_t*) t0)->f_side;
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 6u)) {
+		l4 = ((vader_struct_snippet$Square_t*) l2)->f_side;
+		l5 = ((vader_struct_snippet$Square_t*) l2)->f_side;
 		l3 = vader_chk_mul(i32, l4, l5);
 	} else {
-		if (!(l1.tag == 5u)) {
+		if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 5u))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
 		l3 = INT32_C(0);
@@ -205,24 +200,22 @@ static int32_t snippet$area(int32_t l0) {
 }
 
 static vader_string_t snippet$describe(int32_t l0) {
-	vader_box_t l1 = vader_box_null(), l2 = vader_box_null();
+	void* l1 = NULL;
+	void* l2 = NULL;
 	vader_string_t l3 = 0;
 	bool l4;
-	void* t0 = NULL;
-	int32_t t1;
-	vader_box_t* gc_roots[2] = { &l1, &l2 };
-	void** gc_raw_roots[1] = { &t0 };
+	int32_t t0;
+	void** gc_raw_roots[2] = { &l1, &l2 };
 	vader_string_t* gc_atom_roots[1] = { &l3 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 1u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l1 = snippet$shape_at(l0);
 	l2 = l1;
-	if (l1.tag == 4u) {
-		t0 = l2.payload.obj;
-		t1 = ((vader_struct_snippet$Circle_t*) t0)->f_radius;
-		l4 = (t1 > INT32_C(10));
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 4u)) {
+		t0 = ((vader_struct_snippet$Circle_t*) l2)->f_radius;
+		l4 = (t0 > INT32_C(10));
 	} else {
 		l4 = false;
 	}
@@ -230,12 +223,12 @@ static vader_string_t snippet$describe(int32_t l0) {
 		l3 = 1u;
 		{ vader_string_t __vret = l3; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if (l1.tag == 4u) {
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 4u)) {
 		l3 = 2u;
-	} else if (l1.tag == 6u) {
+	} else if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 6u)) {
 		l3 = 3u;
 	} else {
-		if (!(l1.tag == 5u)) {
+		if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 5u))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
 		l3 = 4u;

@@ -36,9 +36,9 @@ struct vader_struct_wasi_0filesystem_types_10_23_20$DescriptorStat_t {
 	vader_box_t f_type;
 	uint64_t f_link_count;
 	uint64_t f_size;
-	vader_box_t f_data_access_timestamp;
-	vader_box_t f_data_modification_timestamp;
-	vader_box_t f_status_change_timestamp;
+	void* f_data_access_timestamp;
+	void* f_data_modification_timestamp;
+	void* f_status_change_timestamp;
 };
 struct vader_struct_wasi_0clocks_system_3clock_10_23_20$Instant_t {
 	vader_obj_header_t header;
@@ -209,10 +209,12 @@ const vader_type_info_t vader_type_info_table[20] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_wasi_0filesystem_types_10_23_20$DescriptorStat_t),
 		.slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_wasi_0filesystem_types_10_23_20$DescriptorStat_t, f_type), offsetof(vader_struct_wasi_0filesystem_types_10_23_20$DescriptorStat_t, f_data_access_timestamp), offsetof(vader_struct_wasi_0filesystem_types_10_23_20$DescriptorStat_t, f_data_modification_timestamp), offsetof(vader_struct_wasi_0filesystem_types_10_23_20$DescriptorStat_t, f_status_change_timestamp) },
-		.ptr_count = 4,
+		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_wasi_0filesystem_types_10_23_20$DescriptorStat_t, f_type) },
+		.ptr_count = 1,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_wasi_0filesystem_types_10_23_20$DescriptorStat_t, f_data_access_timestamp), offsetof(vader_struct_wasi_0filesystem_types_10_23_20$DescriptorStat_t, f_data_modification_timestamp), offsetof(vader_struct_wasi_0filesystem_types_10_23_20$DescriptorStat_t, f_status_change_timestamp) },
+		.ref_count = 3,
 	},
-	[17] = { .slot_size = 16 },
+	[17] = { .slot_size = 8 },
 	[18] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_wasi_0clocks_system_3clock_10_23_20$Instant_t), .slot_size = 8,
@@ -333,9 +335,9 @@ static int32_t snippet$main(void) {
 	_a3_obj->f_type = vader_box_i32(3u, INT32_C(2));
 	_a3_obj->f_link_count = (uint64_t) 1;
 	_a3_obj->f_size = (uint64_t) 4096;
-	_a3_obj->f_data_access_timestamp = vader_ref_box(l0);
-	_a3_obj->f_data_modification_timestamp = vader_box_obj(0u, NULL);
-	_a3_obj->f_status_change_timestamp = vader_box_obj(0u, NULL);
+	_a3_obj->f_data_access_timestamp = l0;
+	_a3_obj->f_data_modification_timestamp = vader_box_obj(0u, NULL).payload.obj;
+	_a3_obj->f_status_change_timestamp = vader_box_obj(0u, NULL).payload.obj;
 	l2 = (void*) _a3_obj;
 	l3 = (void*) vader_buffer_new((size_t) INT64_C(74));
 	l4 = INT64_C(0);

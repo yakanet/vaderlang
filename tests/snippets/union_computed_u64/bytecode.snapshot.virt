@@ -2,7 +2,7 @@ module _main
 type 0 scalar null
 type 1 scalar void
 type 2 scalar u64
-type 3 union 4,2
+type 3 union any 4,2
 type 4 struct snippet$Err { msg:6 }
 type 5 scalar i32
 type 6 scalar string

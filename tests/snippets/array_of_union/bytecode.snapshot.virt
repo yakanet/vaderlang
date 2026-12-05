@@ -4,7 +4,7 @@ type 1 scalar void
 type 2 scalar i32
 type 3 scalar string
 type 4 struct snippet$Node__i32 { value:2,next:5 }
-type 5 union 4,0
+type 5 union ref 4,0
 type 6 struct std_core$Buffer {  }
 type 7 scalar i64
 type 8 scalar u8
@@ -27,7 +27,6 @@ fn 0 snippet$main () -> i32
   local $struct_5 ref
   local __off_1 i64
   local $len_13 i64
-  local cell any
   array.new 11 0   ; union[]
   local.tee 0   ; arr
   null.const
@@ -64,7 +63,7 @@ fn 0 snippet$main () -> i32
   local.get 0   ; arr
   i32.const 1
   array.get 11   ; union[]
-  local.tee 4   ; cell
+  local.tee 0   ; arr
   type_check 0   ; null
   if $L0 void
     string.const 1   ; "none"
@@ -72,7 +71,7 @@ fn 0 snippet$main () -> i32
     i32.const 0
     return
   end $L0
-  local.get 4   ; cell
+  local.get 0   ; arr
   type_check 4   ; snippet$Node__i32
   if $L1 void
   else

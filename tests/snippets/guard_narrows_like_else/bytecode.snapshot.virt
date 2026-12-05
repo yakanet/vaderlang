@@ -1,7 +1,7 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 3,4,5
+type 2 union ref 3,4,5
 type 3 struct snippet$Cat { name:6 }
 type 4 struct snippet$Dog { name:6,tricks:7 }
 type 5 struct snippet$Fish { tank:6 }
@@ -12,7 +12,7 @@ type 9 scalar i64
 type 10 scalar u8
 type 11 array 10
 type 12 scalar bool
-type 13 union 3,4
+type 13 union ref 3,4
 string 0 "-"
 string 1 "Tom"
 string 2 "Rex"
@@ -26,7 +26,7 @@ import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe he
 impl 8 std_core$ByteAccess
 export main 2
 
-fn 0 snippet$furry_name (any) -> string
+fn 0 snippet$furry_name (ref) -> string
   local.get 0   ; arg 0
   type_check 3   ; snippet$Cat
   if $L0 void
@@ -48,7 +48,7 @@ fn 0 snippet$furry_name (any) -> string
   return
 end
 
-fn 1 snippet$tricks_of (any) -> i32
+fn 1 snippet$tricks_of (ref) -> i32
   local.get 0   ; arg 0
   type_check 3   ; snippet$Cat
   if $L0 void
@@ -63,7 +63,6 @@ fn 1 snippet$tricks_of (any) -> i32
     return
   end $L1
   local.get 0   ; arg 0
-  ref.cast 4   ; snippet$Dog
   struct.get 4 1   ; snippet$Dog.tricks
   ref.cast 7   ; i32
   return

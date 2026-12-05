@@ -12,7 +12,7 @@ typedef struct vader_struct_std_core$Buffer_t vader_struct_std_core$Buffer_t;
 struct vader_struct_snippet$Node_t {
 	vader_obj_header_t header;
 	vader_string_t f_label;
-	vader_box_t f_next;
+	void* f_next;
 };
 struct vader_struct_snippet$Point_t {
 	vader_obj_header_t header;
@@ -99,10 +99,10 @@ static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf)
 const vader_type_info_t vader_type_info_table[17] = {
 	[2] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Node_t), .slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Node_t, f_next) },
-		.ptr_count = 1,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Node_t, f_label) },
 		.string_count = 1,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Node_t, f_next) },
+		.ref_count = 1,
 	},
 	[3] = { .slot_size = 4 },
 	[4] = { .slot_size = 4 },
@@ -122,7 +122,7 @@ const vader_type_info_t vader_type_info_table[17] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 5u,
 	},
-	[8] = { .slot_size = 16 },
+	[8] = { .slot_size = 8 },
 	[9] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
 		.slot_size = 8,
@@ -199,14 +199,12 @@ static void vader_host_system_posix$sys_end_on_broken_pipe(void) {
 #pragma GCC diagnostic pop
 
 static void* snippet$follow(void* l0) {
-	vader_box_t l1;
-	void* t0;
+	void* l1;
 	l1 = ((vader_struct_snippet$Node_t*) l0)->f_next;
-	if (l1.tag == 0u) {
+	if (l1 == NULL) {
 		return l0;
 	}
-	t0 = l1.payload.obj;
-	return t0;
+	return l1;
 }
 
 static int32_t snippet$main(void) {
@@ -337,14 +335,14 @@ static int32_t snippet$main(void) {
 	vader_struct_snippet$Node_t* _a9_obj = (vader_struct_snippet$Node_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Node_t));
 	vader_obj_header_init(_a9_obj, 2u);
 	_a9_obj->f_label = 6u;
-	_a9_obj->f_next = vader_box_obj(0u, NULL);
+	_a9_obj->f_next = vader_box_obj(0u, NULL).payload.obj;
 	l0 = (void*) _a9_obj;
 	vader_struct_snippet$Node_t* _a10_obj = (vader_struct_snippet$Node_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Node_t));
 	vader_obj_header_init(_a10_obj, 2u);
 	_a10_obj->f_label = 7u;
-	_a10_obj->f_next = vader_ref_box(l0);
+	_a10_obj->f_next = l0;
 	l1 = (void*) _a10_obj;
-	((vader_struct_snippet$Node_t*) l0)->f_next = vader_ref_box(l1);
+	((vader_struct_snippet$Node_t*) l0)->f_next = l1;
 	VADER_WRITE_BARRIER((vader_struct_snippet$Node_t*) l0);
 	l2 = vader_host_std_core$Runtime$deep_copy__snippet_Node(l0);
 	l9 = snippet$follow(l2);

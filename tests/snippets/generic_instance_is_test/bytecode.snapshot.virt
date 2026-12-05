@@ -1,7 +1,7 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 3,4
+type 2 union ref 3,4
 type 3 struct snippet$Spec__bool { name:5,dflt:7 }
 type 4 struct snippet$Spec__string { name:5,dflt:5 }
 type 5 scalar string
@@ -29,7 +29,7 @@ import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe he
 impl 8 std_core$ByteAccess
 export main 1
 
-fn 0 snippet$describe (any) -> string
+fn 0 snippet$describe (ref) -> string
   local __p_0 string
   local $call_7 i64
   local __buf_1 ref
@@ -39,7 +39,6 @@ fn 0 snippet$describe (any) -> string
   type_check 3   ; snippet$Spec__bool
   if $L0 void
     local.get 0   ; arg 0
-    ref.cast 3   ; snippet$Spec__bool
     struct.get 3 0   ; snippet$Spec__bool.name
     ref.cast 5   ; string
     local.tee 1   ; __p_0
@@ -63,7 +62,6 @@ fn 0 snippet$describe (any) -> string
     call 5   ; std_core$write_string_at
     local.set 2   ; $call_7
     local.get 0   ; arg 0
-    ref.cast 3   ; snippet$Spec__bool
     struct.get 3 1   ; snippet$Spec__bool.dflt
     ref.cast 7   ; bool
     local.set 4   ; $field_17
@@ -84,12 +82,10 @@ fn 0 snippet$describe (any) -> string
     unreachable "non-exhaustive match (T3013 should have caught this)"
   end $L1
   local.get 0   ; arg 0
-  ref.cast 4   ; snippet$Spec__string
   struct.get 4 0   ; snippet$Spec__string.name
   ref.cast 5   ; string
   local.set 1   ; __p_0
   local.get 0   ; arg 0
-  ref.cast 4   ; snippet$Spec__string
   struct.get 4 1   ; snippet$Spec__string.dflt
   ref.cast 5   ; string
   local.set 5   ; $field_25
@@ -105,7 +101,6 @@ fn 1 snippet$main () -> i32
   local $struct_5 ref
   local __for_len_1 i64
   local __for_i_2 i64
-  local s any
   local $field_19 string
   local $field_25 string
   string.const 2   ; "release"
@@ -132,36 +127,34 @@ fn 1 snippet$main () -> i32
       local.get 0   ; $struct_2
       local.get 3   ; __for_i_2
       array.get 12   ; union[]
-      local.tee 4   ; s
+      local.tee 1   ; $struct_5
       type_check 3   ; snippet$Spec__bool
       if $L2 void
-        local.get 4   ; s
-        ref.cast 3   ; snippet$Spec__bool
+        local.get 1   ; $struct_5
         struct.get 3 0   ; snippet$Spec__bool.name
         ref.cast 5   ; string
-        local.set 5   ; $field_19
+        local.set 4   ; $field_19
         string.const 4   ; "if: "
-        local.get 5   ; $field_19
+        local.get 4   ; $field_19
         string.const 5   ; " bool"
         call 2   ; concat_3
         call 10   ; std_console$println__string
       else
-        local.get 4   ; s
+        local.get 1   ; $struct_5
         type_check 4   ; snippet$Spec__string
         if $L3 void
-          local.get 4   ; s
-          ref.cast 4   ; snippet$Spec__string
+          local.get 1   ; $struct_5
           struct.get 4 0   ; snippet$Spec__string.name
           ref.cast 5   ; string
-          local.set 6   ; $field_25
+          local.set 5   ; $field_25
           string.const 4   ; "if: "
-          local.get 6   ; $field_25
+          local.get 5   ; $field_25
           string.const 6   ; " string"
           call 2   ; concat_3
           call 10   ; std_console$println__string
         end $L3
       end $L2
-      local.get 4   ; s
+      local.get 1   ; $struct_5
       call 0   ; snippet$describe
       call 10   ; std_console$println__string
       local.get 3   ; __for_i_2

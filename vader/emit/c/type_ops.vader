@@ -30,32 +30,61 @@ emit_size_of_type :: fn(s: FnState) -> void {
     )
 }
 
-/// `type_check`: runtime `x is T`. A boxed value compares its tag (a trait
-/// ref expands to a disjunction over every implementing struct's tag, plus the
-/// ref type itself) ; a primitively-typed value resolves at compile time
-/// (`class_matches_type`). Pushed as an expression so a downstream `if` /
-/// `br_if` / boolean combinator inlines it.
+/// `type_check`: runtime `x is T`. A boxed value compares its tag, a value held
+/// as a ref its pointer to `NULL` then its header (a trait ref expands to a
+/// disjunction over every implementing struct's tag, plus the ref type itself) ;
+/// a primitively-typed value resolves at compile time (`class_matches_type`).
+/// Pushed as an expression so a downstream `if` / `br_if` / boolean combinator
+/// inlines it.
 emit_type_check :: fn(s: FnState, op: Bc.TypeCheck) -> void {
     v :: pop(s)
     val :: val_of(v)
-    if is_ref_val(val) {
-        target :: s.ctx.module.types[op.type_id]
-        if target is BcUnion {
-            // `x is (A | B)`: a boxed value never carries a union's own tag, so
-            // OR the per-variant checks (mirrors the VM's `union_matches`). This
-            // makes `is <union>` correct on native, matching the VM.
-            parts: CExpression[]: []
-            for vid in target.variants {
-                parts.push(one_variant_check(s, tag_of(v), vid))
-            }
-            push_expr(s, .Bool, CParenthesized { .inner = any_of(parts) })
-            return
-        }
-        push_expr(s, .Bool, one_variant_check(s, tag_of(v), op.type_id))
-    } else {
+    if !is_ref_val(val) {
         matches :: class_matches_type(s.ctx.module.types, val, op.type_id)
         push_lit(s, .Bool, verbatim(if matches { "true" } else { "false" }))
+        return
     }
+    // `x is (A | B)`: a value never carries a union's own tag, so OR the
+    // per-variant checks (mirrors the VM's `union_matches`).
+    target :: s.ctx.module.types[op.type_id]
+    type_ids :: if target is BcUnion { target.variants } else { [op.type_id] }
+    if val == .Ref {
+        push_expr(s, .Bool, pointer_type_check(s, v, type_ids))
+        return
+    }
+    parts: CExpression[]: []
+    for id in type_ids {
+        parts.push(one_variant_check(s, tag_of(v), id))
+    }
+    push_expr(s, .Bool, either_of(parts))
+}
+
+// `<v> is` one of `type_ids`, `v` held as a pointer: `null` is `NULL`, and any other
+// type reads the header of a pointer that is not.
+pointer_type_check :: fn(s: FnState, v: StackVal, type_ids: i32[]) -> CExpression {
+    pointer :: expression_of(v)
+    parts: CExpression[]: []
+    headers: CExpression[]: []
+    for id in type_ids {
+        if is_scalar_at(s.ctx.module.types, id, .Null) {
+            parts.push(binary(.Equal, pointer, NULL_POINTER))
+        } else {
+            headers.push(one_variant_check(s, tag_of(v), id))
+        }
+    }
+    if headers.len() > 0 {
+        not_null :: binary(.NotEqual, pointer, NULL_POINTER)
+        parts.push(CParenthesized { .inner = binary(.LogicalAnd, not_null, either_of(headers)) })
+    }
+    return either_of(parts)
+}
+
+// `parts` ORed, parenthesised when there are several.
+either_of :: fn(parts: CExpression[]) -> CExpression {
+    if parts.len() == 1 {
+        return parts[0]
+    }
+    return CParenthesized { .inner = any_of(parts) }
 }
 
 // The C bool expr for `<value> is <single type_id>`, over the value's tag : a trait ref expands to a

@@ -42,9 +42,9 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static vader_string_t concat_5(vader_string_t l0, vader_string_t l1, vader_string_t l2, vader_string_t l3, vader_string_t l4);
-static vader_string_t snippet$furry_name(vader_box_t l0);
+static vader_string_t snippet$furry_name(void* l0);
 static int32_t snippet$main(void);
-static int32_t snippet$tricks_of(vader_box_t l0);
+static int32_t snippet$tricks_of(void* l0);
 static void std_console$println__string(vader_string_t l0);
 static void std_console$write(uint8_t l0, vader_string_t l1);
 static int32_t std_console$write_bytes(uint8_t l0, void* l1, int64_t l2);
@@ -58,7 +58,7 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
 const vader_type_info_t vader_type_info_table[14] = {
-	[2] = { .slot_size = 16 },
+	[2] = { .slot_size = 8 },
 	[3] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Cat_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Cat_t, f_name) },
@@ -87,7 +87,7 @@ const vader_type_info_t vader_type_info_table[14] = {
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 10u,
 	},
 	[12] = { .slot_size = 1 },
-	[13] = { .slot_size = 16 },
+	[13] = { .slot_size = 8 },
 };
 const size_t vader_type_info_count = 14;
 
@@ -126,31 +126,29 @@ static void vader_host_system_posix$sys_end_on_broken_pipe(void) {
 
 #pragma GCC diagnostic pop
 
-static vader_string_t snippet$furry_name(vader_box_t l0) {
+static vader_string_t snippet$furry_name(void* l0) {
 	vader_string_t t0;
-	if (l0.tag == 3u) {
-		t0 = VADER_UNION_FIELD(vader_string_t, vader_struct_snippet$Cat_t, f_name, l0.payload.obj);
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 3u)) {
+		t0 = VADER_UNION_FIELD(vader_string_t, vader_struct_snippet$Cat_t, f_name, l0);
 		return t0;
 	}
-	if (!(l0.tag == 4u)) {
+	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 4u))) {
 		return 1u;
 	}
-	t0 = VADER_UNION_FIELD(vader_string_t, vader_struct_snippet$Cat_t, f_name, l0.payload.obj);
+	t0 = VADER_UNION_FIELD(vader_string_t, vader_struct_snippet$Cat_t, f_name, l0);
 	return t0;
 }
 
-static int32_t snippet$tricks_of(vader_box_t l0) {
-	void* t0;
-	int32_t t1;
-	if (l0.tag == 3u) {
+static int32_t snippet$tricks_of(void* l0) {
+	int32_t t0;
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 3u)) {
 		return INT32_C(0);
 	}
-	if (!((l0.tag == 3u || l0.tag == 4u))) {
+	if (!((l0 != NULL && (((vader_obj_header_t*) l0)->type_index == 3u || ((vader_obj_header_t*) l0)->type_index == 4u)))) {
 		return INT32_C(-1);
 	}
-	t0 = l0.payload.obj;
-	t1 = ((vader_struct_snippet$Dog_t*) t0)->f_tricks;
-	return t1;
+	t0 = ((vader_struct_snippet$Dog_t*) l0)->f_tricks;
+	return t0;
 }
 
 static int32_t snippet$main(void) {
@@ -183,22 +181,22 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a2_obj, 5u);
 	_a2_obj->f_tank = 4u;
 	l2 = (void*) _a2_obj;
-	l3 = snippet$furry_name(vader_ref_box(l0));
-	l4 = snippet$furry_name(vader_ref_box(l1));
-	l5 = snippet$furry_name(vader_ref_box(l2));
+	l3 = snippet$furry_name(l0);
+	l4 = snippet$furry_name(l1);
+	l5 = snippet$furry_name(l2);
 	t0 = concat_5(l3, 5u, l4, 5u, l5);
 	std_console$println__string(t0);
 	l6 = (void*) vader_buffer_new((size_t) INT64_C(62));
 	l7 = INT64_C(0);
-	t1 = snippet$tricks_of(vader_ref_box(l0));
+	t1 = snippet$tricks_of(l0);
 	l8 = ((int64_t) (int32_t) t1);
 	l7 = std_core$write_int(l6, l7, l8);
 	l7 = std_core$write_string_at(l6, l7, 5u);
-	t1 = snippet$tricks_of(vader_ref_box(l1));
+	t1 = snippet$tricks_of(l1);
 	l8 = ((int64_t) (int32_t) t1);
 	l7 = std_core$write_int(l6, l7, l8);
 	l7 = std_core$write_string_at(l6, l7, 5u);
-	t1 = snippet$tricks_of(vader_ref_box(l2));
+	t1 = snippet$tricks_of(l2);
 	l8 = ((int64_t) (int32_t) t1);
 	l7 = std_core$write_int(l6, l7, l8);
 	t0 = std_core$finish_buffer(l6, l7);

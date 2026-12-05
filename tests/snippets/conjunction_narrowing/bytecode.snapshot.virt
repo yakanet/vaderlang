@@ -1,7 +1,7 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 3,4
+type 2 union ref 3,4
 type 3 struct snippet$Circle { radius:6 }
 type 4 struct snippet$Square { side:6 }
 type 5 scalar string
@@ -21,7 +21,7 @@ import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe he
 impl 7 std_core$ByteAccess
 export main 1
 
-fn 0 snippet$classify (any) -> string
+fn 0 snippet$classify (ref) -> string
   local __buf_0 ref
   local __off_1 i64
   local $cast_15 i64
@@ -29,7 +29,6 @@ fn 0 snippet$classify (any) -> string
   type_check 3   ; snippet$Circle
   if $L0 void
     local.get 0   ; arg 0
-    ref.cast 3   ; snippet$Circle
     struct.get 3 0   ; snippet$Circle.radius
     ref.cast 6   ; i32
     i32.const 0
@@ -46,7 +45,6 @@ fn 0 snippet$classify (any) -> string
       call 4   ; std_core$write_string_at
       local.set 2   ; __off_1
       local.get 0   ; arg 0
-      ref.cast 3   ; snippet$Circle
       struct.get 3 0   ; snippet$Circle.radius
       ref.cast 6   ; i32
       i32.to_i64

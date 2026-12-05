@@ -15,7 +15,7 @@ type 12 struct std_core$Range__i64 { start:2,end:2,inclusive:3,done:3,cursor:2 }
 type 13 struct std_core$Buffer {  }
 type 14 array 4
 type 15 array 8
-type 16 union 2,0
+type 16 union any 2,0
 string 0 "i64 bounds: "
 string 1 " "
 string 2 "u8 bounds: "

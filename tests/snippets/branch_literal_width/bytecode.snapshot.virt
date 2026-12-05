@@ -1,17 +1,17 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 0,3
+type 2 union any 0,3
 type 3 scalar string
 type 4 scalar bool
 type 5 scalar i32
 type 6 scalar u8
 type 7 scalar i64
-type 8 union 9,10
+type 8 union ref 9,10
 type 9 struct snippet$Probe { flag:4 }
 type 10 struct snippet$Wide { n:11 }
 type 11 scalar u64
-type 12 union 0,6
+type 12 union any 0,6
 type 13 struct std_core$Buffer {  }
 type 14 array 6
 string 0 "u8 "
@@ -103,7 +103,7 @@ fn 1 snippet$wide_if (bool) -> i64
   return
 end
 
-fn 2 snippet$arithmetic (any) -> u64
+fn 2 snippet$arithmetic (ref) -> u64
   local $shl_5 u64
   local if_res u64
   local.get 0   ; arg 0
@@ -114,7 +114,6 @@ fn 2 snippet$arithmetic (any) -> u64
     i64.shl
     local.set 1   ; $shl_5
     local.get 0   ; arg 0
-    ref.cast 9   ; snippet$Probe
     struct.get 9 0   ; snippet$Probe.flag
     ref.cast 4   ; bool
     if $L1 void
@@ -136,7 +135,6 @@ fn 2 snippet$arithmetic (any) -> u64
     unreachable "non-exhaustive match (T3013 should have caught this)"
   end $L2
   local.get 0   ; arg 0
-  ref.cast 10   ; snippet$Wide
   struct.get 10 0   ; snippet$Wide.n
   ref.cast 11   ; u64
   return

@@ -1,16 +1,16 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 3,4
+type 2 union any 3,4
 type 3 nominal snippet$Color u8
 type 4 scalar u8
 type 5 scalar string
-type 6 union 3,7
+type 6 union any 3,7
 type 7 nominal snippet$Fruit u8
 type 8 ref std_core$Display
 type 9 ref std_core$Equals
 type 10 scalar bool
-type 11 union 3,5
+type 11 union any 3,5
 type 12 scalar i32
 type 13 struct __lambda_env_snippet_1 { cap_0:4 }
 type 14 ref _
@@ -27,7 +27,7 @@ type 24 scalar f32
 type 25 scalar f64
 type 26 array 4
 type 27 struct std_collections$Map__string__snippet_Color___string { ekeys:29,evals:30,index:31,mask:17,grow_at:17,size:17,tombs:17 }
-type 28 union 3,0,5
+type 28 union any 3,0,5
 type 29 array 5
 type 30 array 11
 type 31 array 12

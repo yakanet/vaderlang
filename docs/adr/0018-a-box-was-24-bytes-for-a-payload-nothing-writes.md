@@ -4,6 +4,9 @@
 
 Accepted, 2026-09-14.
 
+Amended by [0197](0197-a-union-of-references-is-a-pointer.md): a union of
+references is no longer boxed, it is a pointer.
+
 ## Context
 
 `vader_box_t` carries a 4-byte tag, 4 bytes of padding, and a payload union. The

@@ -58,8 +58,8 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 #define VADER_COMPTIME_ATOM_COUNT 7u
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
-static bool snippet$holds__snippet_shapes__a_Point(void* l0, vader_box_t l1);
-static bool snippet$holds__snippet_shapes__b_Point(void* l0, vader_box_t l1);
+static bool snippet$holds__snippet_shapes__a_Point(void* l0, void* l1);
+static bool snippet$holds__snippet_shapes__b_Point(void* l0, void* l1);
 static int32_t snippet$main(void);
 static vader_string_t snippet$show(vader_box_t l0);
 static vader_string_t snippet$snippet_shapes__a$Point$Describe$describe(void* l0);
@@ -101,7 +101,7 @@ const vader_type_info_t vader_type_info_table[17] = {
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Box__Any_t, f_v) },
 		.ptr_count = 1,
 	},
-	[9] = { .slot_size = 16 },
+	[9] = { .slot_size = 8 },
 	[10] = { .slot_size = 1 },
 	[11] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
@@ -272,12 +272,12 @@ static int32_t snippet$main(void) {
 	l4 = INT64_C(0);
 	l1 = snippet_shapes__a$make();
 	l6 = snippet_shapes__b$make();
-	l7 = snippet$holds__snippet_shapes__a_Point(l1, vader_ref_box(l6));
+	l7 = snippet$holds__snippet_shapes__a_Point(l1, l6);
 	l4 = std_core$write_bool(l0, l4, l7);
 	l4 = std_core$write_string_at(l0, l4, 3u);
 	l1 = snippet_shapes__b$make();
 	l6 = snippet_shapes__b$make();
-	l7 = snippet$holds__snippet_shapes__b_Point(l1, vader_ref_box(l6));
+	l7 = snippet$holds__snippet_shapes__b_Point(l1, l6);
 	l4 = std_core$write_bool(l0, l4, l7);
 	t1 = std_core$finish_buffer(l0, l4);
 	std_console$println__string(t1);
@@ -303,12 +303,12 @@ static void* snippet$wrap__snippet_shapes__a_Point(vader_box_t l0) {
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
-static bool snippet$holds__snippet_shapes__a_Point(void* l0, vader_box_t l1) {
-	return l1.tag == 2u;
+static bool snippet$holds__snippet_shapes__a_Point(void* l0, void* l1) {
+	return (l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2u);
 }
 
-static bool snippet$holds__snippet_shapes__b_Point(void* l0, vader_box_t l1) {
-	return l1.tag == 4u;
+static bool snippet$holds__snippet_shapes__b_Point(void* l0, void* l1) {
+	return (l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 4u);
 }
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1) {

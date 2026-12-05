@@ -5,7 +5,7 @@ type 2 array 3
 type 3 scalar u8
 type 4 scalar i32
 type 5 scalar bool
-type 6 union 7,0
+type 6 union any 7,0
 type 7 scalar i64
 type 8 struct snippet$Tally { sum:7 }
 type 9 scalar u32

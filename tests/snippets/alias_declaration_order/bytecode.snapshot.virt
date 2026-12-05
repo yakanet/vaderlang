@@ -1,11 +1,11 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 3,4
+type 2 union any 3,4
 type 3 nominal snippet_units$Celsius f64
 type 4 nominal snippet_units$Tag string
 type 5 scalar string
-type 6 union 7,8
+type 6 union any 7,8
 type 7 scalar f64
 type 8 nominal snippet$Note string
 type 9 scalar i32

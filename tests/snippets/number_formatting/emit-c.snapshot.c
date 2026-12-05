@@ -853,12 +853,12 @@ static vader_string_t std_numbers$to_fixed(double l0, int64_t l1);
 static void* std_numbers$trimmed(vader_string_t l0, int64_t l1);
 static vader_string_t std_numbers$with_point(vader_string_t l0, vader_string_t l1, int64_t l2);
 static vader_string_t std_numbers$write_integer(uint64_t l0, bool l1, void* l2);
-static vader_box_t std_string$cut_at(vader_string_t l0, vader_box_t l1, vader_string_t l2);
+static void* std_string$cut_at(vader_string_t l0, vader_box_t l1, vader_string_t l2);
 static vader_box_t std_string$first_byte_offset(vader_string_t l0, vader_string_t l1);
 static bool std_string$matches_at(vader_string_t l0, int64_t l1, vader_string_t l2);
 static vader_string_t std_string$pad_end(vader_string_t l0, int64_t l1, uint32_t l2);
 static vader_string_t std_string$pad_start(vader_string_t l0, int64_t l1, uint32_t l2);
-static vader_box_t std_string$split_first(vader_string_t l0, vader_string_t l1);
+static void* std_string$split_first(vader_string_t l0, vader_string_t l1);
 static bool std_string$starts_with(vader_string_t l0, vader_string_t l1);
 static vader_string_t std_string$trim_prefix(vader_string_t l0, vader_string_t l1);
 static vader_string_t std_string__builder$StringBuilder$std_core$Display$to_string(void* l0);
@@ -915,7 +915,7 @@ const vader_type_info_t vader_type_info_table[25] = {
 		.string_count = 1,
 	},
 	[17] = { .slot_size = 16 },
-	[18] = { .slot_size = 16 },
+	[18] = { .slot_size = 8 },
 	[19] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct___Tuple_string_string_66940ed4_t), .slot_size = 8,
@@ -2312,29 +2312,26 @@ static void* std_numbers$rounded_for(void* l0, void* l1, int64_t l2) {
 static void* std_numbers$shortest_digits(double l0) {
 	vader_string_t l1 = 0;
 	void* l2 = NULL;
-	vader_box_t l3 = vader_box_null();
-	int64_t l4;
+	int64_t l3;
 	vader_string_t t0 = 0;
 	void* t1 = NULL;
-	vader_box_t* gc_roots[1] = { &l3 };
 	void** gc_raw_roots[2] = { &l2, &t1 };
 	vader_string_t* gc_atom_roots[2] = { &l1, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = std_core$f64$Display$to_string(l0);
 	l1 = std_string$trim_prefix(t0, 10u);
-	l3 = std_string$split_first(l1, 11u);
-	if (l3.tag == 0u) {
+	l2 = std_string$split_first(l1, 11u);
+	if (l2 == NULL) {
 		t1 = std_numbers$digits_of(l1, INT64_C(0));
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	l2 = l3.payload.obj;
 	l1 = ((vader_struct___Tuple_string_string_66940ed4_t*) l2)->f__0;
 	t0 = ((vader_struct___Tuple_string_string_66940ed4_t*) l2)->f__1;
-	l4 = std_numbers$exponent_value(t0);
-	t1 = std_numbers$digits_of(l1, l4);
+	l3 = std_numbers$exponent_value(t0);
+	t1 = std_numbers$digits_of(l1, l3);
 	{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -2630,30 +2627,29 @@ static void* std_numbers$round_at(void* l0, int64_t l1) {
 
 static void* std_numbers$digits_of(vader_string_t l0, int64_t l1) {
 	void* l2 = NULL;
-	vader_box_t l3 = vader_box_null();
+	void* l3 = NULL;
 	vader_string_t l4 = 0;
 	vader_string_t l5 = 0;
 	int64_t l6;
 	vader_string_t t0 = 0;
 	void* t1 = NULL;
-	vader_box_t* gc_roots[1] = { &l3 };
-	void** gc_raw_roots[2] = { &l2, &t1 };
+	void** gc_raw_roots[3] = { &l2, &l3, &t1 };
 	vader_struct___Tuple_string_string_66940ed4_t _a0_storage = {0};
 	void* gc_stack_objs[1] = { (void*) &_a0_storage };
 	vader_string_t* gc_atom_roots[4] = { &l0, &l4, &l5, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 1u, gc_stack_objs, 4u, gc_atom_roots,
+		vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 1u, gc_stack_objs, 4u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l3 = std_string$split_first(l0, 18u);
-	if (l3.tag == 0u) {
+	if (l3 == NULL) {
 		vader_struct___Tuple_string_string_66940ed4_t* _a1_obj = &_a0_storage;
 		vader_obj_header_init(_a1_obj, 19u);
 		_a1_obj->f__0 = l0;
 		_a1_obj->f__1 = 0u;
 		l2 = (void*) _a1_obj;
 	} else {
-		l2 = l3.payload.obj;
+		l2 = l3;
 	}
 	l4 = ((vader_struct___Tuple_string_string_66940ed4_t*) l2)->f__0;
 	l5 = ((vader_struct___Tuple_string_string_66940ed4_t*) l2)->f__1;
@@ -3022,18 +3018,19 @@ static vader_string_t std_string$trim_prefix(vader_string_t l0, vader_string_t l
 	return vader_string_byte_slice(l0, l2, l3);
 }
 
-static vader_box_t std_string$split_first(vader_string_t l0, vader_string_t l1) {
+static void* std_string$split_first(vader_string_t l0, vader_string_t l1) {
 	vader_box_t l2 = vader_box_null();
-	vader_box_t t0 = vader_box_null();
-	vader_box_t* gc_roots[2] = { &l2, &t0 };
+	void* t0 = NULL;
+	vader_box_t* gc_roots[1] = { &l2 };
+	void** gc_raw_roots[1] = { &t0 };
 	vader_string_t* gc_atom_roots[2] = { &l0, &l1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 0u, gc_roots, NULL, 0u, NULL, 2u, gc_atom_roots,
+		vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = std_string$first_byte_offset(l0, l1);
 	t0 = std_string$cut_at(l0, l2, l1);
-	{ vader_box_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 static bool std_string$starts_with(vader_string_t l0, vader_string_t l1) {
@@ -3071,7 +3068,7 @@ static vader_box_t std_string$first_byte_offset(vader_string_t l0, vader_string_
 	return vader_box_obj(0u, NULL);
 }
 
-static vader_box_t std_string$cut_at(vader_string_t l0, vader_box_t l1, vader_string_t l2) {
+static void* std_string$cut_at(vader_string_t l0, vader_box_t l1, vader_string_t l2) {
 	int64_t l3, l5;
 	vader_string_t l4 = 0;
 	vader_string_t l6 = 0;
@@ -3096,9 +3093,9 @@ static vader_box_t std_string$cut_at(vader_string_t l0, vader_box_t l1, vader_st
 		_a0_obj->f__0 = l4;
 		_a0_obj->f__1 = l6;
 		t0 = (void*) _a0_obj;
-		{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
+		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL); }
+	{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL).payload.obj; }
 }
 
 static vader_string_t std_string$pad_end(vader_string_t l0, int64_t l1, uint32_t l2) {

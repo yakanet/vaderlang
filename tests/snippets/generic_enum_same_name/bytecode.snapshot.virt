@@ -9,7 +9,7 @@ type 6 struct std_core$Buffer {  }
 type 7 scalar u64
 type 8 array 3
 type 9 struct std_collections$Map__snippet_alpha_Status__i64 { ekeys:8,evals:13,index:14,mask:4,grow_at:4,size:4,tombs:4 }
-type 10 union 4,0
+type 10 union any 4,0
 type 11 struct std_collections$Map__snippet_beta_Status__i64 { ekeys:8,evals:13,index:14,mask:4,grow_at:4,size:4,tombs:4 }
 type 12 scalar bool
 type 13 array 4

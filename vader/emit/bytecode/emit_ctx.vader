@@ -351,7 +351,7 @@ bc_type_of_with_ctx :: fn(t: Type, ctx: EmitterCtx) -> BcType {
             variant_indices: i32[]: []
             // A union lists the tags its values carry, an enum's own among them.
             for v in t.variants { variant_indices.push(intern_box_tag(v, ctx)) }
-            return BcUnion { .variants = variant_indices }
+            return BcUnion { .variants = variant_indices, .val = val_type_of_type(t) }
         }
         is FnType -> {
             param_indices: i32[]: []

@@ -166,19 +166,17 @@ static int32_t snippet$main(void) {
 	void* l0 = NULL;
 	void* l1 = NULL;
 	void* l2 = NULL;
-	vader_box_t l3 = vader_box_null();
-	int64_t l4, l5;
-	int32_t l6;
+	int64_t l3, l4;
+	int32_t l5;
 	void* t0 = NULL;
 	int32_t t1, t2;
 	vader_string_t t3 = 0;
-	vader_box_t* gc_roots[1] = { &l3 };
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t0 };
 	vader_struct_snippet_lib$Out_t _a6_storage = {0};
 	void* gc_stack_objs[1] = { (void*) &_a6_storage };
 	vader_string_t* gc_atom_roots[1] = { &t3 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 4u, gc_roots, gc_raw_roots, 1u, gc_stack_objs, 1u, gc_atom_roots,
+		vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 1u, gc_stack_objs, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(14u, 0u, 7u, 2u);
@@ -207,24 +205,22 @@ static int32_t snippet$main(void) {
 	l1 = (void*) _a5_obj;
 	std_collections$Map$std_core$IndexSet$set_at__i32__Any(l0, INT32_C(1), vader_ref_box(l1));
 	snippet_lib$pick(l0, INT32_C(1), &t1, &t2);
-	l6 = t2;
+	l5 = t2;
 	if (t1 == INT32_C(0)) {
-		l3 = vader_box_obj(0u, NULL);
+		l0 = vader_box_obj(0u, NULL).payload.obj;
 	} else {
 		vader_struct_snippet_lib$Out_t* _a7_obj = &_a6_storage;
 		vader_obj_header_init(_a7_obj, 17u);
-		_a7_obj->f_first = l6;
-		t0 = (void*) _a7_obj;
-		l3 = vader_ref_box(t0);
+		_a7_obj->f_first = l5;
+		l0 = (void*) _a7_obj;
 	}
-	if (!(l3.tag == 0u)) {
-		l0 = (void*) vader_buffer_new((size_t) INT64_C(20));
-		l4 = INT64_C(0);
-		t0 = l3.payload.obj;
-		t1 = ((vader_struct_snippet_lib$Out_t*) t0)->f_first;
-		l5 = ((int64_t) (int32_t) t1);
-		l4 = std_core$write_int(l0, l4, l5);
-		t3 = std_core$finish_buffer(l0, l4);
+	if (!(l0 == NULL)) {
+		l1 = (void*) vader_buffer_new((size_t) INT64_C(20));
+		l3 = INT64_C(0);
+		t1 = ((vader_struct_snippet_lib$Out_t*) l0)->f_first;
+		l4 = ((int64_t) (int32_t) t1);
+		l3 = std_core$write_int(l1, l3, l4);
+		t3 = std_core$finish_buffer(l1, l3);
 		std_console$println__string(t3);
 		{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 	}

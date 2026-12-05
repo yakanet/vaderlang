@@ -36,7 +36,7 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static int32_t snippet$main(void);
-static int32_t snippet$pick(vader_box_t l0, vader_box_t l1);
+static int32_t snippet$pick(void* l0, void* l1);
 static void std_console$println__string(vader_string_t l0);
 static void std_console$write(uint8_t l0, vader_string_t l1);
 static int32_t std_console$write_bytes(uint8_t l0, void* l1, int64_t l2);
@@ -49,7 +49,7 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
 const vader_type_info_t vader_type_info_table[13] = {
-	[2] = { .slot_size = 16 },
+	[2] = { .slot_size = 8 },
 	[3] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$A_t), .slot_size = 8,
 	},
@@ -110,60 +110,48 @@ static void vader_host_system_posix$sys_end_on_broken_pipe(void) {
 
 #pragma GCC diagnostic pop
 
-static int32_t snippet$pick(vader_box_t l0, vader_box_t l1) {
+static int32_t snippet$pick(void* l0, void* l1) {
 	int32_t l2, l3;
-	void* t0;
-	int32_t t1;
-	if (l0.tag == 3u) {
-		if (l1.tag == 3u) {
-			t0 = l0.payload.obj;
-			l2 = ((vader_struct_snippet$A_t*) t0)->f_x;
-			t0 = l1.payload.obj;
-			l3 = ((vader_struct_snippet$A_t*) t0)->f_x;
-			t1 = vader_chk_add(i32, l2, l3);
-			return t1;
+	int32_t t0;
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 3u)) {
+		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 3u)) {
+			l2 = ((vader_struct_snippet$A_t*) l0)->f_x;
+			l3 = ((vader_struct_snippet$A_t*) l1)->f_x;
+			t0 = vader_chk_add(i32, l2, l3);
+			return t0;
 		}
-		if (l1.tag == 4u) {
-			t0 = l0.payload.obj;
-			l2 = ((vader_struct_snippet$A_t*) t0)->f_x;
-			t0 = l1.payload.obj;
-			l3 = ((vader_struct_snippet$B_t*) t0)->f_y;
-			t1 = vader_chk_add(i32, l2, l3);
-			return t1;
+		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 4u)) {
+			l2 = ((vader_struct_snippet$A_t*) l0)->f_x;
+			l3 = ((vader_struct_snippet$B_t*) l1)->f_y;
+			t0 = vader_chk_add(i32, l2, l3);
+			return t0;
 		}
-		if (l1.tag == 5u) {
-			t0 = l0.payload.obj;
-			l2 = ((vader_struct_snippet$A_t*) t0)->f_x;
-			t0 = l1.payload.obj;
-			l3 = ((vader_struct_snippet$C_t*) t0)->f_z;
-			t1 = vader_chk_add(i32, l2, l3);
-			return t1;
+		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 5u)) {
+			l2 = ((vader_struct_snippet$A_t*) l0)->f_x;
+			l3 = ((vader_struct_snippet$C_t*) l1)->f_z;
+			t0 = vader_chk_add(i32, l2, l3);
+			return t0;
 		}
 	}
-	if (l0.tag == 4u) {
-		if (l1.tag == 3u) {
-			t0 = l0.payload.obj;
-			l2 = ((vader_struct_snippet$B_t*) t0)->f_y;
-			t0 = l1.payload.obj;
-			l3 = ((vader_struct_snippet$A_t*) t0)->f_x;
-			t1 = vader_chk_add(i32, l2, l3);
-			return t1;
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 4u)) {
+		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 3u)) {
+			l2 = ((vader_struct_snippet$B_t*) l0)->f_y;
+			l3 = ((vader_struct_snippet$A_t*) l1)->f_x;
+			t0 = vader_chk_add(i32, l2, l3);
+			return t0;
 		}
-		if (l1.tag == 4u) {
-			t0 = l0.payload.obj;
-			l2 = ((vader_struct_snippet$B_t*) t0)->f_y;
-			t0 = l1.payload.obj;
-			l3 = ((vader_struct_snippet$B_t*) t0)->f_y;
-			t1 = vader_chk_add(i32, l2, l3);
-			return t1;
+		if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 4u)) {
+			l2 = ((vader_struct_snippet$B_t*) l0)->f_y;
+			l3 = ((vader_struct_snippet$B_t*) l1)->f_y;
+			t0 = vader_chk_add(i32, l2, l3);
+			return t0;
 		}
 	}
-	if (!(l1.tag == 5u)) {
+	if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 5u))) {
 		return INT32_C(-1);
 	}
-	t0 = l1.payload.obj;
-	t1 = ((vader_struct_snippet$C_t*) t0)->f_z;
-	return t1;
+	t0 = ((vader_struct_snippet$C_t*) l1)->f_z;
+	return t0;
 }
 
 static int32_t snippet$main(void) {
@@ -189,7 +177,7 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a1_obj, 5u);
 	_a1_obj->f_z = INT32_C(2);
 	l3 = (void*) _a1_obj;
-	t0 = snippet$pick(vader_ref_box(l2), vader_ref_box(l3));
+	t0 = snippet$pick(l2, l3);
 	l4 = ((int64_t) (int32_t) t0);
 	l1 = std_core$write_int(l0, l1, l4);
 	t1 = std_core$finish_buffer(l0, l1);
@@ -204,7 +192,7 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a3_obj, 3u);
 	_a3_obj->f_x = INT32_C(5);
 	l3 = (void*) _a3_obj;
-	t0 = snippet$pick(vader_ref_box(l2), vader_ref_box(l3));
+	t0 = snippet$pick(l2, l3);
 	l4 = ((int64_t) (int32_t) t0);
 	l1 = std_core$write_int(l0, l1, l4);
 	t1 = std_core$finish_buffer(l0, l1);
@@ -219,7 +207,7 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a5_obj, 4u);
 	_a5_obj->f_y = INT32_C(6);
 	l3 = (void*) _a5_obj;
-	t0 = snippet$pick(vader_ref_box(l2), vader_ref_box(l3));
+	t0 = snippet$pick(l2, l3);
 	l4 = ((int64_t) (int32_t) t0);
 	l1 = std_core$write_int(l0, l1, l4);
 	t1 = std_core$finish_buffer(l0, l1);
@@ -234,7 +222,7 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a7_obj, 5u);
 	_a7_obj->f_z = INT32_C(9);
 	l3 = (void*) _a7_obj;
-	t0 = snippet$pick(vader_ref_box(l2), vader_ref_box(l3));
+	t0 = snippet$pick(l2, l3);
 	l4 = ((int64_t) (int32_t) t0);
 	l1 = std_core$write_int(l0, l1, l4);
 	t1 = std_core$finish_buffer(l0, l1);
@@ -249,7 +237,7 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a9_obj, 3u);
 	_a9_obj->f_x = INT32_C(9);
 	l3 = (void*) _a9_obj;
-	t0 = snippet$pick(vader_ref_box(l2), vader_ref_box(l3));
+	t0 = snippet$pick(l2, l3);
 	l4 = ((int64_t) (int32_t) t0);
 	l1 = std_core$write_int(l0, l1, l4);
 	t1 = std_core$finish_buffer(l0, l1);

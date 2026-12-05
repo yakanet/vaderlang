@@ -224,7 +224,7 @@
           __buf_48: Buffer = std_core$Intrinsic$new_byte_buffer(i64(52))
           __off_49: i64 = 0
           __off_49 = std.core.write_string_at(__buf_48, __off_49, "MaybePoint ")
-          __off_49 = std.core.write_int(__buf_48, __off_49, i64(16))
+          __off_49 = std.core.write_int(__buf_48, __off_49, i64(8))
           __off_49 = std.core.write_string_at(__buf_48, __off_49, "/")
           __off_49 = std.core.write_int(__buf_48, __off_49, i64(8))
           std.core.finish_buffer(__buf_48, __off_49)
@@ -242,9 +242,9 @@
           __buf_52: Buffer = std_core$Intrinsic$new_byte_buffer(i64(65))
           __off_53: i64 = 0
           __off_53 = std.core.write_string_at(__buf_52, __off_53, "Point | null ")
-          __off_53 = std.core.write_int(__buf_52, __off_53, i64(16))
+          __off_53 = std.core.write_int(__buf_52, __off_53, i64(8))
           __off_53 = std.core.write_string_at(__buf_52, __off_53, " LocalMaybe ")
-          __off_53 = std.core.write_int(__buf_52, __off_53, i64(16))
+          __off_53 = std.core.write_int(__buf_52, __off_53, i64(8))
           std.core.finish_buffer(__buf_52, __off_53)
       } :string)
       {

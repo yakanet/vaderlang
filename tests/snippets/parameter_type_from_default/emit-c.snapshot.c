@@ -747,7 +747,7 @@ static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(15u, 1334u, &vader_
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static vader_string_t snippet$Level$std_core$Display$to_string(uint8_t l0);
 static vader_string_t snippet$describe(int32_t l0, double l1, int32_t l2, vader_string_t l3, bool l4, uint32_t l5, void* l6, int64_t l7, uint8_t l8);
-static vader_string_t snippet$located(vader_box_t l0);
+static vader_string_t snippet$located(void* l0);
 static int32_t snippet$main(void);
 static void std_console$println__string(vader_string_t l0);
 static void std_console$write(uint8_t l0, vader_string_t l1);
@@ -800,7 +800,7 @@ const vader_type_info_t vader_type_info_table[16] = {
 	},
 	[8] = { .slot_size = 8 },
 	[9] = { .slot_size = 1 },
-	[10] = { .slot_size = 16 },
+	[10] = { .slot_size = 8 },
 	[11] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$SourceLocation_t),
 		.slot_size = 8,
@@ -915,29 +915,26 @@ static vader_string_t snippet$describe(int32_t l0, double l1, int32_t l2, vader_
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
-static vader_string_t snippet$located(vader_box_t l0) {
+static vader_string_t snippet$located(void* l0) {
 	void* l1 = NULL;
 	int64_t l2, l3;
-	void* t0 = NULL;
-	int32_t t1;
-	vader_string_t t2 = 0;
-	vader_box_t* gc_roots[1] = { &l0 };
-	void** gc_raw_roots[2] = { &l1, &t0 };
-	vader_string_t* gc_atom_roots[1] = { &t2 };
+	int32_t t0;
+	vader_string_t t1 = 0;
+	void** gc_raw_roots[2] = { &l0, &l1 };
+	vader_string_t* gc_atom_roots[1] = { &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	if (!(l0.tag == 0u)) {
+	if (!(l0 == NULL)) {
 		l1 = (void*) vader_buffer_new((size_t) INT64_C(25));
 		l2 = INT64_C(0);
 		l2 = std_core$write_string_at(l1, l2, 3u);
-		t0 = l0.payload.obj;
-		t1 = ((vader_struct_std_core$SourceLocation_t*) t0)->f_line;
-		l3 = ((int64_t) (int32_t) t1);
+		t0 = ((vader_struct_std_core$SourceLocation_t*) l0)->f_line;
+		l3 = ((int64_t) (int32_t) t0);
 		l2 = std_core$write_int(l1, l2, l3);
-		t2 = std_core$finish_buffer(l1, l2);
-		{ vader_string_t __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
+		t1 = std_core$finish_buffer(l1, l2);
+		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	{ vader_gc_top = gc_frame.prev; return 2u; }
 }
@@ -976,7 +973,7 @@ static int32_t snippet$main(void) {
 	_a2_obj->f_line = INT32_C(38);
 	_a2_obj->f_column = INT32_C(13);
 	t1 = (void*) _a2_obj;
-	t0 = snippet$located(vader_ref_box(t1));
+	t0 = snippet$located(t1);
 	std_console$println__string(t0);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }

@@ -1,7 +1,7 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 3,4,0
+type 2 union ref 3,4,0
 type 3 struct snippet$Cat { name:5,age:6 }
 type 4 struct snippet$Dog { name:5,age:6 }
 type 5 scalar string
@@ -11,7 +11,7 @@ type 8 struct std_core$Buffer {  }
 type 9 array 10
 type 10 scalar u8
 type 11 scalar bool
-type 12 union 3,4
+type 12 union ref 3,4
 string 0 "hello "
 string 1 "no animal"
 string 2 "hi "
@@ -33,7 +33,7 @@ import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe he
 impl 8 std_core$ByteAccess
 export main 5
 
-fn 0 snippet$greet (any) -> string
+fn 0 snippet$greet (ref) -> string
   local $field_4 string
   local.get 0   ; arg 0
   type_check 0   ; null
@@ -52,7 +52,7 @@ fn 0 snippet$greet (any) -> string
   return
 end
 
-fn 1 snippet$greet_v2 (any) -> string
+fn 1 snippet$greet_v2 (ref) -> string
   local $field_5 string
   local.get 0   ; arg 0
   type_check 0   ; null
@@ -71,7 +71,7 @@ fn 1 snippet$greet_v2 (any) -> string
   return
 end
 
-fn 2 snippet$greet_v3 (any) -> string
+fn 2 snippet$greet_v3 (ref) -> string
   local $field_4 string
   local.get 0   ; arg 0
   type_check 0   ; null
@@ -90,7 +90,7 @@ fn 2 snippet$greet_v3 (any) -> string
   return
 end
 
-fn 3 snippet$greet_v4 (any) -> string
+fn 3 snippet$greet_v4 (ref) -> string
   local $field_7 string
   local.get 0   ; arg 0
   type_check 0   ; null
@@ -109,7 +109,7 @@ fn 3 snippet$greet_v4 (any) -> string
   return
 end
 
-fn 4 snippet$combine (any,any) -> string
+fn 4 snippet$combine (ref,ref) -> string
   local $field_7 string
   local $field_10 string
   local.get 0   ; arg 0
@@ -141,9 +141,9 @@ fn 4 snippet$combine (any,any) -> string
 end
 
 fn 5 snippet$main () -> i32
-  local cat any
-  local dog any
-  local nothing any
+  local cat ref
+  local dog ref
+  local nothing ref
   string.const 11   ; "Whiskers"
   i32.const 3
   struct.new 3   ; snippet$Cat

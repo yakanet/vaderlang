@@ -4,7 +4,7 @@ type 1 scalar void
 type 2 scalar i32
 type 3 scalar string
 type 4 struct snippet$Node__i32 { value:2,next:5 }
-type 5 union 4,0
+type 5 union ref 4,0
 type 6 struct std_core$Buffer {  }
 type 7 scalar i64
 type 8 scalar u8
@@ -21,7 +21,7 @@ export main 0
 
 fn 0 snippet$main () -> i32
   local tail ref
-  local cursor any
+  local __buf_0 ref
   local __off_1 i64
   local $cast_21 i64
   i32.const 30
@@ -35,41 +35,39 @@ fn 0 snippet$main () -> i32
   i32.const 10
   local.get 0   ; tail
   struct.new 4   ; snippet$Node__i32
-  local.set 1   ; cursor
+  local.set 0   ; tail
   loop $L0 void
-    local.get 1   ; cursor
+    local.get 0   ; tail
     type_check 0   ; null
     if $L1 void
     else
       i64.const 28
       buffer.new
-      local.set 0   ; tail
+      local.set 1   ; __buf_0
       i64.const 0
       local.set 2   ; __off_1
-      local.get 0   ; tail
+      local.get 1   ; __buf_0
       local.get 2   ; __off_1
       string.const 0   ; "value = "
       call 3   ; std_core$write_string_at
       local.set 2   ; __off_1
-      local.get 1   ; cursor
-      ref.cast 4   ; snippet$Node__i32
+      local.get 0   ; tail
       struct.get 4 0   ; snippet$Node__i32.value
       ref.cast 2   ; i32
       i32.to_i64
       local.set 3   ; $cast_21
-      local.get 0   ; tail
+      local.get 1   ; __buf_0
       local.get 2   ; __off_1
       local.get 3   ; $cast_21
       call 4   ; std_core$write_int
       local.set 2   ; __off_1
-      local.get 0   ; tail
+      local.get 1   ; __buf_0
       local.get 2   ; __off_1
       call 2   ; std_core$finish_buffer
       call 8   ; std_console$println__string
-      local.get 1   ; cursor
-      ref.cast 4   ; snippet$Node__i32
+      local.get 0   ; tail
       struct.get 4 1   ; snippet$Node__i32.next
-      local.set 1   ; cursor
+      local.set 0   ; tail
       br $L0
     end $L1
   end $L0

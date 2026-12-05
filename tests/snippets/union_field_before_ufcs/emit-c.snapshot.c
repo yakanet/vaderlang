@@ -59,7 +59,7 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 static vader_string_t __lambda_snippet_0(void);
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static int32_t snippet$main(void);
-static vader_string_t snippet$name(vader_box_t l0);
+static vader_string_t snippet$name(void* l0);
 static void std_console$println__string(vader_string_t l0);
 static void std_console$write(uint8_t l0, vader_string_t l1);
 static int32_t std_console$write_bytes(uint8_t l0, void* l1, int64_t l2);
@@ -80,7 +80,7 @@ static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
 const vader_type_info_t vader_type_info_table[16] = {
-	[2] = { .slot_size = 16 },
+	[2] = { .slot_size = 8 },
 	[3] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Circle_t),
 		.slot_size = 8,
@@ -120,7 +120,7 @@ const vader_type_info_t vader_type_info_table[16] = {
 	},
 	[13] = { .slot_size = 1 },
 	[14] = { .slot_size = 1 },
-	[15] = { .slot_size = 16 },
+	[15] = { .slot_size = 8 },
 };
 const size_t vader_type_info_count = 16;
 
@@ -159,46 +159,45 @@ static void vader_host_system_posix$sys_end_on_broken_pipe(void) {
 
 #pragma GCC diagnostic pop
 
-static vader_string_t snippet$name(vader_box_t l0) {
+static vader_string_t snippet$name(void* l0) {
 	return 1u;
 }
 
 static int32_t snippet$main(void) {
-	vader_box_t l0 = vader_box_null();
+	void* l0 = NULL;
 	vader_string_t l1 = 0;
-	void* t0 = NULL;
-	vader_string_t t1 = 0;
+	vader_string_t t0 = 0;
+	void* t1 = NULL;
 	vader_box_t t2 = vader_box_null();
-	vader_box_t* gc_roots[2] = { &l0, &t2 };
-	void** gc_raw_roots[1] = { &t0 };
-	vader_string_t* gc_atom_roots[2] = { &l1, &t1 };
+	vader_box_t* gc_roots[1] = { &t2 };
+	void** gc_raw_roots[2] = { &l0, &t1 };
+	vader_string_t* gc_atom_roots[2] = { &l1, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 1u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_struct_snippet$Square_t* _a0_obj = (vader_struct_snippet$Square_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Square_t));
 	vader_obj_header_init(_a0_obj, 4u);
 	_a0_obj->f_name = 2u;
 	_a0_obj->f_s = INT32_C(4);
-	t0 = (void*) _a0_obj;
-	l0 = vader_ref_box(t0);
-	l1 = VADER_UNION_FIELD(vader_string_t, vader_struct_snippet$Circle_t, f_name, l0.payload.obj);
-	t1 = concat_2(3u, l1);
-	std_console$println__string(t1);
+	l0 = (void*) _a0_obj;
+	l1 = VADER_UNION_FIELD(vader_string_t, vader_struct_snippet$Circle_t, f_name, l0);
+	t0 = concat_2(3u, l1);
+	std_console$println__string(t0);
 	l1 = snippet$name(l0);
-	t1 = concat_2(4u, l1);
-	std_console$println__string(t1);
-	t0 = (void*) &vader_fn_static___lambda_snippet_0;
+	t0 = concat_2(4u, l1);
+	std_console$println__string(t0);
+	t1 = (void*) &vader_fn_static___lambda_snippet_0;
 	vader_struct_snippet$Pass_t* _a1_obj = (vader_struct_snippet$Pass_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Pass_t));
 	vader_obj_header_init(_a1_obj, 9u);
-	_a1_obj->f_pick = t0;
+	_a1_obj->f_pick = t1;
 	_a1_obj->f_h = INT32_C(1);
-	t0 = (void*) _a1_obj;
-	vader_fn_t* _a2_fnobj = (vader_fn_t*) VADER_UNION_FIELD(void*, vader_struct_snippet$Pass_t, f_pick, t0);
+	t1 = (void*) _a1_obj;
+	vader_fn_t* _a2_fnobj = (vader_fn_t*) VADER_UNION_FIELD(void*, vader_struct_snippet$Pass_t, f_pick, t1);
 	t2 = ((vader_fn_erased_sig_0_t) _a2_fnobj->code)(_a2_fnobj->env);
 	l1 = t2.payload.s;
-	t1 = concat_2(5u, l1);
-	std_console$println__string(t1);
+	t0 = concat_2(5u, l1);
+	std_console$println__string(t0);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }
 

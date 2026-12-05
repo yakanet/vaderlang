@@ -2,7 +2,7 @@ module _main
 type 0 scalar null
 type 1 scalar void
 type 2 scalar i64
-type 3 union 0,4
+type 3 union any 0,4
 type 4 scalar u8
 type 5 scalar string
 type 6 struct snippet$Reading { offset:8 }

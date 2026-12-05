@@ -8,6 +8,9 @@ Amended (2026-10-20) by 0098: an erased generic slot, a trait value and every
 argument of an indirect or a virtual call are tagged too, so a key carries one
 tag whether it is a constant or a variable.
 
+Amended (2026-12-05) by [0197](0197-a-union-of-references-is-a-pointer.md): a
+union of references is a pointer, not a box, and no scalar enters it.
+
 ## Context
 
 A union value is a 16-byte box, a type tag beside the payload; `is u8` compares

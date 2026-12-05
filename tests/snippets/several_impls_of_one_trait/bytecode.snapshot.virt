@@ -13,7 +13,7 @@ type 10 struct snippet$Label { s:6 }
 type 11 struct snippet$Tag { n:5 }
 type 12 struct snippet$Sheet { cells:18 }
 type 13 struct snippet$Counter { n:5 }
-type 14 union 5,15
+type 14 union any 5,15
 type 15 struct std_core$Stop {  }
 type 16 struct snippet$Pile__i32 { top:5 }
 type 17 struct snippet$Wrap__snippet_Vec2 { inner:2 }

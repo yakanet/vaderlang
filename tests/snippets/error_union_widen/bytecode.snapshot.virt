@@ -1,12 +1,12 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 3,4
+type 2 union any 3,4
 type 3 struct snippet$A { a:9 }
 type 4 scalar string
-type 5 union 6,4
+type 5 union any 6,4
 type 6 ref std_core$Error
-type 7 union 3,8,4
+type 7 union any 3,8,4
 type 8 struct snippet$B { b:9 }
 type 9 scalar i32
 type 10 scalar i64

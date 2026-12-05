@@ -23,7 +23,7 @@ type 20 scalar char
 type 21 scalar f32
 type 22 array 17
 type 23 struct std_collections$Map__snippet_UserId__string { ekeys:28,evals:29,index:30,mask:2,grow_at:2,size:2,tombs:2 }
-type 24 union 0,6
+type 24 union any 0,6
 type 25 struct std_collections$Map__snippet_Seat__string { ekeys:30,evals:29,index:30,mask:2,grow_at:2,size:2,tombs:2 }
 type 26 struct std_collections$Map__snippet_Seat__bool { ekeys:30,evals:31,index:30,mask:2,grow_at:2,size:2,tombs:2 }
 type 27 struct std_collections$Set__snippet_Seat { inner:26 }

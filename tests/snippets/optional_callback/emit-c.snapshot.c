@@ -13,7 +13,7 @@ typedef struct vader_struct_std_core$Buffer_t vader_struct_std_core$Buffer_t;
 struct vader_struct_snippet$Button_t {
 	vader_obj_header_t header;
 	vader_string_t f_label;
-	vader_box_t f_on_click;
+	void* f_on_click;
 };
 struct vader_struct_snippet$Gauge_t {
 	vader_obj_header_t header;
@@ -767,14 +767,14 @@ static vader_string_t __lambda_snippet_6(int64_t l0);
 static double __method_snippet_7(void* l0, double l1);
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static double snippet$Gauge$std_core$Add$add$1(void* l0, double l1);
-static void snippet$apply(int32_t l0, vader_box_t l1);
+static void snippet$apply(int32_t l0, void* l1);
 static vader_string_t snippet$describe(vader_box_t l0, int64_t l1);
-static void snippet$each__string(void* l0, vader_box_t l1);
+static void snippet$each__string(void* l0, void* l1);
 static int32_t snippet$main(void);
 static vader_string_t snippet$press(void* l0);
-static int32_t snippet$run(vader_box_t l0, int32_t l1);
+static int32_t snippet$run(void* l0, int32_t l1);
 static int32_t snippet$same__i32(int32_t l0);
-static vader_box_t snippet$step(int32_t l0);
+static void* snippet$step(int32_t l0);
 static void std_console$println__string(vader_string_t l0);
 static void std_console$write(uint8_t l0, vader_string_t l1);
 static int32_t std_console$write_bytes(uint8_t l0, void* l1, int64_t l2);
@@ -879,12 +879,12 @@ static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf)
 
 const vader_type_info_t vader_type_info_table[28] = {
 	[2] = { .slot_size = 4 },
-	[3] = { .slot_size = 16 },
+	[3] = { .slot_size = 8 },
 	[4] = {
 		.kind = VADER_TYPE_KIND_FN, .size = sizeof(vader_fn_t), .slot_size = 8,
 		.ref_offsets = vader_fn_ref_offsets, .ref_count = 1,
 	},
-	[5] = { .slot_size = 16 },
+	[5] = { .slot_size = 8 },
 	[6] = {
 		.kind = VADER_TYPE_KIND_FN, .size = sizeof(vader_fn_t), .slot_size = 8,
 		.ref_offsets = vader_fn_ref_offsets, .ref_count = 1,
@@ -892,10 +892,10 @@ const vader_type_info_t vader_type_info_table[28] = {
 	[7] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Button_t),
 		.slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Button_t, f_on_click) },
-		.ptr_count = 1,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Button_t, f_label) },
 		.string_count = 1,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Button_t, f_on_click) },
+		.ref_count = 1,
 	},
 	[8] = { .slot_size = 4 },
 	[9] = { .slot_size = 16 },
@@ -923,12 +923,12 @@ const vader_type_info_t vader_type_info_table[28] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 8u,
 	},
-	[17] = { .slot_size = 16 },
+	[17] = { .slot_size = 8 },
 	[18] = {
 		.kind = VADER_TYPE_KIND_FN, .size = sizeof(vader_fn_t), .slot_size = 8,
 		.ref_offsets = vader_fn_ref_offsets, .ref_count = 1,
 	},
-	[19] = { .slot_size = 16 },
+	[19] = { .slot_size = 8 },
 	[20] = {
 		.kind = VADER_TYPE_KIND_FN, .size = sizeof(vader_fn_t), .slot_size = 8,
 		.ref_offsets = vader_fn_ref_offsets, .ref_count = 1,
@@ -990,31 +990,30 @@ static void vader_host_system_posix$sys_end_on_broken_pipe(void) {
 
 #pragma GCC diagnostic pop
 
-static void snippet$apply(int32_t l0, vader_box_t l1) {
+static void snippet$apply(int32_t l0, void* l1) {
 	void* l2 = NULL;
-	vader_box_t* gc_roots[1] = { &l1 };
-	void** gc_raw_roots[1] = { &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL };
+	void** gc_raw_roots[2] = { &l1, &l2 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	if (l1.tag == 0u) {
+	if (l1 == NULL) {
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
-	l2 = l1.payload.obj;
+	l2 = l1;
 	vader_fn_t* _a0_fnobj = (vader_fn_t*) l2;
 	((vader_fn_erased_sig_1_t) _a0_fnobj->code)(_a0_fnobj->env, vader_box_i32(2u, l0));
 	{ vader_gc_top = gc_frame.prev; return; }
 }
 
-static int32_t snippet$run(vader_box_t l0, int32_t l1) {
+static int32_t snippet$run(void* l0, int32_t l1) {
 	void* l2 = NULL;
 	vader_box_t t0 = vader_box_null();
 	int32_t t1;
-	vader_box_t* gc_roots[2] = { &l0, &t0 };
-	void** gc_raw_roots[1] = { &l2 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 1u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_box_t* gc_roots[1] = { &t0 };
+	void** gc_raw_roots[2] = { &l0, &l2 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	if (!(l0.tag == 0u)) {
-		l2 = l0.payload.obj;
+	if (!(l0 == NULL)) {
+		l2 = l0;
 		vader_fn_t* _a0_fnobj = (vader_fn_t*) l2;
 		t0 = ((vader_fn_erased_sig_1_t) _a0_fnobj->code)(_a0_fnobj->env, vader_box_i32(2u, l1));
 		t1 = ((int32_t) t0.payload.i);
@@ -1023,7 +1022,7 @@ static int32_t snippet$run(vader_box_t l0, int32_t l1) {
 	{ int32_t __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
-static vader_box_t snippet$step(int32_t l0) {
+static void* snippet$step(int32_t l0) {
 	void* t0 = NULL;
 	void** gc_raw_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
@@ -1037,26 +1036,24 @@ static vader_box_t snippet$step(int32_t l0) {
 	_a1_closure->code = (void*) &vader_fn_lift___lambda_snippet_0;
 	_a1_closure->env = t0;
 	t0 = (void*) _a1_closure;
-	{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
+	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 static vader_string_t snippet$press(void* l0) {
 	void* l1 = NULL;
-	vader_box_t l2 = vader_box_null();
 	vader_string_t t0 = 0;
 	vader_box_t t1 = vader_box_null();
-	vader_box_t* gc_roots[2] = { &l2, &t1 };
+	vader_box_t* gc_roots[1] = { &t1 };
 	void** gc_raw_roots[2] = { &l0, &l1 };
 	vader_string_t* gc_atom_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 2u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	l2 = ((vader_struct_snippet$Button_t*) l0)->f_on_click;
-	if (l2.tag == 0u) {
+	l1 = ((vader_struct_snippet$Button_t*) l0)->f_on_click;
+	if (l1 == NULL) {
 		{ vader_gc_top = gc_frame.prev; return 1u; }
 	}
-	l1 = l2.payload.obj;
 	t0 = ((vader_struct_snippet$Button_t*) l0)->f_label;
 	vader_fn_t* _a0_fnobj = (vader_fn_t*) l1;
 	t1 = ((vader_fn_erased_sig_1_t) _a0_fnobj->code)(_a0_fnobj->env, vader_box_string(8u, t0));
@@ -1094,105 +1091,101 @@ static double snippet$Gauge$std_core$Add$add$1(void* l0, double l1) {
 
 static int32_t snippet$main(void) {
 	void* l0 = NULL;
-	void* l5 = NULL;
-	vader_box_t l1 = vader_box_null();
+	void* l1 = NULL;
 	int64_t l2, l3;
 	vader_string_t l4 = 0;
-	void* t0 = NULL;
-	int32_t t1;
-	vader_string_t t2 = 0;
+	int32_t t0;
+	vader_string_t t1 = 0;
+	void* t2 = NULL;
 	vader_box_t t3 = vader_box_null();
 	double t4;
-	vader_box_t* gc_roots[2] = { &l1, &t3 };
-	void** gc_raw_roots[3] = { &l0, &l5, &t0 };
-	vader_string_t* gc_atom_roots[2] = { &l4, &t2 };
+	vader_box_t* gc_roots[1] = { &t3 };
+	void** gc_raw_roots[3] = { &l0, &l1, &t2 };
+	vader_string_t* gc_atom_roots[2] = { &l4, &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 3u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l0 = (void*) &vader_fn_static___lambda_snippet_2;
-	snippet$apply(INT32_C(2), vader_ref_box(l0));
-	snippet$apply(INT32_C(3), vader_box_obj(0u, NULL));
-	t0 = (void*) &vader_fn_static___lambda_snippet_3;
-	l1 = vader_ref_box(t0);
-	l0 = (void*) vader_buffer_new((size_t) INT64_C(28));
+	snippet$apply(INT32_C(2), l0);
+	snippet$apply(INT32_C(3), vader_box_obj(0u, NULL).payload.obj);
+	l0 = (void*) &vader_fn_static___lambda_snippet_3;
+	l1 = (void*) vader_buffer_new((size_t) INT64_C(28));
 	l2 = INT64_C(0);
-	l2 = std_core$write_string_at(l0, l2, 2u);
-	t1 = snippet$run(l1, INT32_C(21));
-	l3 = ((int64_t) (int32_t) t1);
-	l2 = std_core$write_int(l0, l2, l3);
-	t2 = std_core$finish_buffer(l0, l2);
-	std_console$println__string(t2);
+	l2 = std_core$write_string_at(l1, l2, 2u);
+	t0 = snippet$run(l0, INT32_C(21));
+	l3 = ((int64_t) (int32_t) t0);
+	l2 = std_core$write_int(l1, l2, l3);
+	t1 = std_core$finish_buffer(l1, l2);
+	std_console$println__string(t1);
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(28));
 	l2 = INT64_C(0);
 	l2 = std_core$write_string_at(l0, l2, 3u);
-	t3 = snippet$step(INT32_C(3));
-	t1 = snippet$run(t3, INT32_C(4));
-	l3 = ((int64_t) (int32_t) t1);
+	t2 = snippet$step(INT32_C(3));
+	t0 = snippet$run(t2, INT32_C(4));
+	l3 = ((int64_t) (int32_t) t0);
 	l2 = std_core$write_int(l0, l2, l3);
-	t2 = std_core$finish_buffer(l0, l2);
-	std_console$println__string(t2);
+	t1 = std_core$finish_buffer(l0, l2);
+	std_console$println__string(t1);
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(25));
 	l2 = INT64_C(0);
 	l2 = std_core$write_string_at(l0, l2, 4u);
-	t0 = (void*) &vader_fn_static_snippet$same__i32;
-	t1 = snippet$run(vader_ref_box(t0), INT32_C(9));
-	l3 = ((int64_t) (int32_t) t1);
+	t2 = (void*) &vader_fn_static_snippet$same__i32;
+	t0 = snippet$run(t2, INT32_C(9));
+	l3 = ((int64_t) (int32_t) t0);
 	l2 = std_core$write_int(l0, l2, l3);
-	t2 = std_core$finish_buffer(l0, l2);
-	std_console$println__string(t2);
+	t1 = std_core$finish_buffer(l0, l2);
+	std_console$println__string(t1);
 	l0 = (void*) &vader_fn_static___lambda_snippet_4;
 	vader_struct_snippet$Button_t* _a0_obj = (vader_struct_snippet$Button_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Button_t));
 	vader_obj_header_init(_a0_obj, 7u);
 	_a0_obj->f_label = 6u;
-	_a0_obj->f_on_click = vader_ref_box(l0);
-	t0 = (void*) _a0_obj;
-	l4 = snippet$press(t0);
-	t2 = concat_2(5u, l4);
-	std_console$println__string(t2);
+	_a0_obj->f_on_click = l0;
+	t2 = (void*) _a0_obj;
+	l4 = snippet$press(t2);
+	t1 = concat_2(5u, l4);
+	std_console$println__string(t1);
 	vader_struct_snippet$Button_t* _a1_obj = (vader_struct_snippet$Button_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Button_t));
 	vader_obj_header_init(_a1_obj, 7u);
 	_a1_obj->f_label = 7u;
-	_a1_obj->f_on_click = vader_box_obj(0u, NULL);
-	t0 = (void*) _a1_obj;
-	l4 = snippet$press(t0);
-	t2 = concat_2(5u, l4);
-	std_console$println__string(t2);
+	_a1_obj->f_on_click = vader_box_obj(0u, NULL).payload.obj;
+	t2 = (void*) _a1_obj;
+	l4 = snippet$press(t2);
+	t1 = concat_2(5u, l4);
+	std_console$println__string(t1);
 	vader_array_t* _a2_arr = vader_array_new(16u, 2u, 0u, 8u);
 	vader_array_box_slots(_a2_arr->buf)[vader_array_offset(_a2_arr) + 1u] = vader_box_string(8u, 9u);
 	vader_array_box_slots(_a2_arr->buf)[vader_array_offset(_a2_arr) + 0u] = vader_box_string(8u, 8u);
 	l0 = (void*) _a2_arr;
-	l5 = (void*) &vader_fn_static___lambda_snippet_5;
-	snippet$each__string(l0, vader_ref_box(l5));
-	t0 = (void*) &vader_fn_static___lambda_snippet_6;
-	t2 = snippet$describe(vader_ref_box(t0), INT64_C(7));
-	std_console$println__string(t2);
-	t2 = snippet$describe(vader_box_string(8u, 10u), INT64_C(7));
-	std_console$println__string(t2);
+	l1 = (void*) &vader_fn_static___lambda_snippet_5;
+	snippet$each__string(l0, l1);
+	t2 = (void*) &vader_fn_static___lambda_snippet_6;
+	t1 = snippet$describe(vader_ref_box(t2), INT64_C(7));
+	std_console$println__string(t1);
+	t1 = snippet$describe(vader_box_string(8u, 10u), INT64_C(7));
+	std_console$println__string(t1);
 	vader_struct_snippet$Gauge_t* _a3_obj = (vader_struct_snippet$Gauge_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Gauge_t));
 	vader_obj_header_init(_a3_obj, 12u);
 	_a3_obj->f_level = INT32_C(1);
-	t0 = (void*) _a3_obj;
+	t2 = (void*) _a3_obj;
 	vader_struct___method_env_snippet_8_t* _a4_obj = (vader_struct___method_env_snippet_8_t*) vader_gc_alloc(sizeof(vader_struct___method_env_snippet_8_t));
 	vader_obj_header_init(_a4_obj, 15u);
-	_a4_obj->f_receiver = t0;
-	t0 = (void*) _a4_obj;
+	_a4_obj->f_receiver = t2;
+	t2 = (void*) _a4_obj;
 	vader_fn_t* _a5_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
 	vader_obj_header_init(_a5_closure, 26u);
 	_a5_closure->code = (void*) &vader_fn_lift___method_snippet_7;
-	_a5_closure->env = t0;
-	t0 = (void*) _a5_closure;
-	l1 = vader_ref_box(t0);
-	if (l1.tag == 0u) {
+	_a5_closure->env = t2;
+	l0 = (void*) _a5_closure;
+	if (l0 == NULL) {
 		{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 	}
-	l0 = l1.payload.obj;
 	vader_fn_t* _a6_fnobj = (vader_fn_t*) l0;
 	t3 = ((vader_fn_erased_sig_1_t) _a6_fnobj->code)(_a6_fnobj->env, vader_box_f64(13u, 0.5));
 	t4 = ((double) t3.payload.f);
 	l4 = std_core$f64$Display$to_string(t4);
-	t2 = concat_2(11u, l4);
-	std_console$println__string(t2);
+	t1 = concat_2(11u, l4);
+	std_console$println__string(t1);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }
 
@@ -1276,20 +1269,20 @@ static int32_t snippet$same__i32(int32_t l0) {
 	return l0;
 }
 
-static void snippet$each__string(void* l0, vader_box_t l1) {
+static void snippet$each__string(void* l0, void* l1) {
 	void* l2 = NULL;
 	void* l6 = NULL;
 	int64_t l3, l4;
 	vader_string_t l5 = 0;
 	vader_box_t t0 = vader_box_null();
-	vader_box_t* gc_roots[2] = { &l1, &t0 };
-	void** gc_raw_roots[3] = { &l0, &l2, &l6 };
+	vader_box_t* gc_roots[1] = { &t0 };
+	void** gc_raw_roots[4] = { &l0, &l1, &l2, &l6 };
 	vader_string_t* gc_atom_roots[1] = { &l5 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 3u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		vader_gc_top, 1u, 4u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	if (l1.tag == 0u) {
+	if (l1 == NULL) {
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
 	l2 = l0;
@@ -1301,7 +1294,7 @@ static void snippet$each__string(void* l0, vader_box_t l1) {
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l4)
 		t0 = vader_array_box_slots(_a0_slotarr->buf)[vader_array_offset(_a0_slotarr) + (size_t) l4];
 		l5 = t0.payload.s;
-		l6 = l1.payload.obj;
+		l6 = l1;
 		vader_fn_t* _a1_fnobj = (vader_fn_t*) l6;
 		((vader_fn_erased_sig_1_t) _a1_fnobj->code)(_a1_fnobj->env, vader_box_string(8u, l5));
 		l4 = (l4 + INT64_C(1));

@@ -2,7 +2,7 @@ module _main
 type 0 scalar null
 type 1 scalar void
 type 2 struct snippet$Group { items:9 }
-type 3 union 4,5
+type 3 union ref 4,5
 type 4 struct snippet$A { n:7 }
 type 5 struct snippet$B { m:7 }
 type 6 scalar bool
@@ -21,7 +21,7 @@ import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe he
 impl 10 std_core$ByteAccess
 export main 1
 
-fn 0 snippet$count (ref,any,bool) -> i32
+fn 0 snippet$count (ref,ref,bool) -> i32
   local total i32
   local __for_arr_0 ref
   local __for_len_1 i64

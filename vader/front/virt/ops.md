@@ -21,8 +21,10 @@ Names the module. First line of the file.
 ### `type <index> <kind> …`
 Declares entry `<index>` of the type table. Kinds:
 `scalar <name>` (`i32`, `string`, `void`, …), `struct <name> { <field>:<type>, … }`,
-`array <element type>`, `union <type>,<type>,…`, `fn (<param types>) -> <return type>`,
+`array <element type>`, `union <class> <type>,<type>,…`, `fn (<param types>) -> <return type>`,
 and `ref <trait>` / `ref _`: a reference whose concrete type is known only at run time.
+A union's class is how its values are held: `ref` when every variant is an object or
+`null`, `any` (a tagged box) otherwise.
 
 ### `string <index> "<text>"`
 Declares entry `<index>` of the string table, read by `string.const`.

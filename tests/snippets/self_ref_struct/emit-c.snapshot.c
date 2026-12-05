@@ -10,7 +10,7 @@ typedef struct vader_struct_std_core$Buffer_t vader_struct_std_core$Buffer_t;
 struct vader_struct_snippet$Node__i32_t {
 	vader_obj_header_t header;
 	int32_t f_value;
-	vader_box_t f_next;
+	void* f_next;
 };
 struct vader_struct_std_core$Buffer_t {
 	vader_obj_header_t header;
@@ -46,10 +46,10 @@ const vader_type_info_t vader_type_info_table[11] = {
 	[4] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Node__i32_t),
 		.slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Node__i32_t, f_next) },
-		.ptr_count = 1,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Node__i32_t, f_next) },
+		.ref_count = 1,
 	},
-	[5] = { .slot_size = 16 },
+	[5] = { .slot_size = 8 },
 	[6] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
 		.slot_size = 8,
@@ -101,46 +101,41 @@ static void vader_host_system_posix$sys_end_on_broken_pipe(void) {
 
 static int32_t snippet$main(void) {
 	void* l0 = NULL;
-	vader_box_t l1 = vader_box_null();
+	void* l1 = NULL;
 	int64_t l2, l3;
-	void* t0 = NULL;
-	int32_t t1;
-	vader_string_t t2 = 0;
-	vader_box_t* gc_roots[1] = { &l1 };
-	void** gc_raw_roots[2] = { &l0, &t0 };
-	vader_string_t* gc_atom_roots[1] = { &t2 };
+	int32_t t0;
+	vader_string_t t1 = 0;
+	void** gc_raw_roots[2] = { &l0, &l1 };
+	vader_string_t* gc_atom_roots[1] = { &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_struct_snippet$Node__i32_t* _a0_obj = (vader_struct_snippet$Node__i32_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Node__i32_t));
 	vader_obj_header_init(_a0_obj, 4u);
 	_a0_obj->f_value = INT32_C(30);
-	_a0_obj->f_next = vader_box_obj(0u, NULL);
+	_a0_obj->f_next = vader_box_obj(0u, NULL).payload.obj;
 	l0 = (void*) _a0_obj;
 	vader_struct_snippet$Node__i32_t* _a1_obj = (vader_struct_snippet$Node__i32_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Node__i32_t));
 	vader_obj_header_init(_a1_obj, 4u);
 	_a1_obj->f_value = INT32_C(20);
-	_a1_obj->f_next = vader_ref_box(l0);
+	_a1_obj->f_next = l0;
 	l0 = (void*) _a1_obj;
 	vader_struct_snippet$Node__i32_t* _a2_obj = (vader_struct_snippet$Node__i32_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Node__i32_t));
 	vader_obj_header_init(_a2_obj, 4u);
 	_a2_obj->f_value = INT32_C(10);
-	_a2_obj->f_next = vader_ref_box(l0);
-	t0 = (void*) _a2_obj;
-	l1 = vader_ref_box(t0);
-	while (!(l1.tag == 0u)) {
-		l0 = (void*) vader_buffer_new((size_t) INT64_C(28));
+	_a2_obj->f_next = l0;
+	l0 = (void*) _a2_obj;
+	while (!(l0 == NULL)) {
+		l1 = (void*) vader_buffer_new((size_t) INT64_C(28));
 		l2 = INT64_C(0);
-		l2 = std_core$write_string_at(l0, l2, 1u);
-		t0 = l1.payload.obj;
-		t1 = ((vader_struct_snippet$Node__i32_t*) t0)->f_value;
-		l3 = ((int64_t) (int32_t) t1);
-		l2 = std_core$write_int(l0, l2, l3);
-		t2 = std_core$finish_buffer(l0, l2);
-		std_console$println__string(t2);
-		t0 = l1.payload.obj;
-		l1 = ((vader_struct_snippet$Node__i32_t*) t0)->f_next;
+		l2 = std_core$write_string_at(l1, l2, 1u);
+		t0 = ((vader_struct_snippet$Node__i32_t*) l0)->f_value;
+		l3 = ((int64_t) (int32_t) t0);
+		l2 = std_core$write_int(l1, l2, l3);
+		t1 = std_core$finish_buffer(l1, l2);
+		std_console$println__string(t1);
+		l0 = ((vader_struct_snippet$Node__i32_t*) l0)->f_next;
 	}
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }

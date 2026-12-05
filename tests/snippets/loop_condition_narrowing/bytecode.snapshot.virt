@@ -2,10 +2,10 @@ module _main
 type 0 scalar null
 type 1 scalar void
 type 2 scalar i32
-type 3 union 2,0
+type 3 union any 2,0
 type 4 struct snippet$Node { value:2,next:6 }
 type 5 scalar string
-type 6 union 4,0
+type 6 union ref 4,0
 type 7 struct std_core$Buffer {  }
 type 8 scalar i64
 type 9 scalar u8
@@ -101,7 +101,7 @@ fn 2 snippet$sum_after_head (ref) -> i32
 end
 
 fn 3 snippet$sum_below (ref,i32) -> i32
-  local cursor any
+  local cursor ref
   local total i32
   local $field_10 i32
   local.get 0   ; arg 0
@@ -115,7 +115,6 @@ fn 3 snippet$sum_below (ref,i32) -> i32
       if $L2 void
       else
         local.get 2   ; cursor
-        ref.cast 4   ; snippet$Node
         struct.get 4 0   ; snippet$Node.value
         ref.cast 2   ; i32
         local.get 1   ; arg 1
@@ -125,7 +124,6 @@ fn 3 snippet$sum_below (ref,i32) -> i32
           br $L0
         end $L3
         local.get 2   ; cursor
-        ref.cast 4   ; snippet$Node
         struct.get 4 0   ; snippet$Node.value
         ref.cast 2   ; i32
         local.set 4   ; $field_10
@@ -134,7 +132,6 @@ fn 3 snippet$sum_below (ref,i32) -> i32
         i32.checked_add
         local.set 3   ; total
         local.get 2   ; cursor
-        ref.cast 4   ; snippet$Node
         struct.get 4 1   ; snippet$Node.next
         local.set 2   ; cursor
         br $L1

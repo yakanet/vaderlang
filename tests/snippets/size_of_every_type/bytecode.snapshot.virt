@@ -16,13 +16,13 @@ type 13 scalar f32
 type 14 scalar f64
 type 15 scalar bool
 type 16 scalar char
-type 17 union 18,0
+type 17 union any 18,0
 type 18 scalar pointer
 type 19 array 2
 type 20 struct __Tuple_i32_string_d0b3dcb6 { _0:2,_1:3 }
 type 21 fn (2) -> 2
-type 22 union 2,3
-type 23 union 0,4
+type 22 union any 2,3
+type 23 union ref 0,4
 type 24 ref std_core$Display
 type 25 struct std_core$Buffer {  }
 type 26 array 9
@@ -837,7 +837,7 @@ fn 0 snippet$main () -> i32
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
-  i64.const 16
+  i64.const 8
   call 5   ; std_core$write_int
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
@@ -895,7 +895,7 @@ fn 0 snippet$main () -> i32
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
-  i64.const 16
+  i64.const 8
   call 5   ; std_core$write_int
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
@@ -905,7 +905,7 @@ fn 0 snippet$main () -> i32
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
-  i64.const 16
+  i64.const 8
   call 5   ; std_core$write_int
   local.set 1   ; __off_1
   local.get 0   ; __buf_0

@@ -198,12 +198,12 @@ argument_key :: fn(t: Type) -> string {
 
 /// Stack-class of a `Type`. Primitive types map by name. The two reference
 /// shapes carry an HONEST distinction:
-///   - `.Ref`: a CONCRETE heap object of a statically-known shape (struct,
-///     array, fn, tuple). Carried as a raw `void*` (tag recoverable
-///     from the object header).
-///   - `.Any`: an ERASED / dynamic value (trait object, union, generic
-///     type-param, meta, self, `any`, unresolved). Carried as a tagged
-///     `vader_box_t`: it may hold a boxed primitive or a variable variant.
+///   - `.Ref`: a heap object whose header names its type (struct, array, fn,
+///     tuple, and a union of only those or `null`, `is_reference_union`).
+///     Carried as a raw `void*`, `null` as the null pointer.
+///   - `.Any`: an ERASED / dynamic value (trait object, a union that may hold
+///     a scalar, generic type-param, meta, self, `any`, unresolved). Carried as
+///     a tagged `vader_box_t`: it may hold a boxed primitive.
 /// c_emit mirrors the split (`val_type_of_bc_type`): `.Ref` is a C `void*`,
 /// `.Any` a `vader_box_t`.
 ///
@@ -223,11 +223,11 @@ export val_type_of_type :: fn(t: Type) -> ValType = match t {
     is ArrayType    -> .Ref
     is FnType       -> .Ref
     is TupleType    -> .Ref
+    is UnionType -> if is_reference_union(t) { .Ref } else { .Any }
     // Erased / dynamic -> `.Any` (tagged box). A trait object may box a
-    // distinct-primitive impl; a union carries a variable variant; generic
-    // type-params / meta / self / `any` are erased.
+    // distinct-primitive impl; generic type-params / meta / self / `any` are
+    // erased.
     is TraitType          -> .Any
-    is UnionType          -> .Any
     is TypeParamType      -> .Any
     is InferVar           -> leaked_infer_var(t)
     is TypeMetaType       -> .Any
@@ -263,7 +263,7 @@ export val_type_of_primitive_name :: fn(name: string) -> ValType {
 export is_scalar_class :: fn(v: ValType) -> bool = !is_ref_class(v) && v != .Void
 
 /// True when a slot of type `t` boxes a scalar entering it : its value class is
-/// `Any`, a union's, an erased generic slot's, a trait value's.
+/// `Any`, a boxed union's, an erased generic slot's, a trait value's.
 ///
 /// @param t  the slot's type.
 export is_boxed_slot :: fn(t: Type) -> bool = val_type_of_type(t) == .Any

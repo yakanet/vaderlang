@@ -722,8 +722,8 @@ static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(14u, 1334u, &vader_
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static vader_string_t concat_5(vader_string_t l0, vader_string_t l1, vader_string_t l2, vader_string_t l3, vader_string_t l4);
 static double snippet$Sq$Shape$area(void* l0);
-static double snippet$area(vader_box_t l0);
-static double snippet$go(vader_box_t l0);
+static double snippet$area(void* l0);
+static double snippet$go(void* l0);
 static int32_t snippet$main(void);
 static void std_console$println__string(vader_string_t l0);
 static void std_console$write(uint8_t l0, vader_string_t l1);
@@ -763,7 +763,7 @@ const vader_type_info_t vader_type_info_table[15] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Sq_t), .slot_size = 8,
 	},
 	[3] = { .slot_size = 8 },
-	[4] = { .slot_size = 16 },
+	[4] = { .slot_size = 8 },
 	[5] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Circle_t),
 		.slot_size = 8,
@@ -831,11 +831,11 @@ static double snippet$Sq$Shape$area(void* l0) {
 	return (l1 * l2);
 }
 
-static double snippet$area(vader_box_t l0) {
+static double snippet$area(void* l0) {
 	return 99.0;
 }
 
-static double snippet$go(vader_box_t l0) {
+static double snippet$go(void* l0) {
 	double t0;
 	t0 = snippet$area(l0);
 	return t0;
@@ -858,19 +858,19 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a0_obj, 2u);
 	_a0_obj->f_s = 2.0;
 	t0 = (void*) _a0_obj;
-	t1 = snippet$go(vader_ref_box(t0));
+	t1 = snippet$go(t0);
 	l0 = std_core$f64$Display$to_string(t1);
 	vader_struct_snippet$Circle_t* _a1_obj = (vader_struct_snippet$Circle_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Circle_t));
 	vader_obj_header_init(_a1_obj, 5u);
 	_a1_obj->f_r = 1.0;
 	t0 = (void*) _a1_obj;
-	t1 = snippet$go(vader_ref_box(t0));
+	t1 = snippet$go(t0);
 	l1 = std_core$f64$Display$to_string(t1);
 	vader_struct_snippet$Circle_t* _a2_obj = (vader_struct_snippet$Circle_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Circle_t));
 	vader_obj_header_init(_a2_obj, 5u);
 	_a2_obj->f_r = 1.0;
 	t0 = (void*) _a2_obj;
-	t1 = snippet$area(vader_ref_box(t0));
+	t1 = snippet$area(t0);
 	l2 = std_core$f64$Display$to_string(t1);
 	t2 = concat_5(l0, 1u, l1, 1u, l2);
 	std_console$println__string(t2);

@@ -4,7 +4,7 @@ type 1 scalar void
 type 2 scalar i32
 type 3 struct snippet$Node { value:2,next:5 }
 type 4 scalar string
-type 5 union 3,0
+type 5 union ref 3,0
 type 6 struct std_core$Buffer {  }
 type 7 scalar i64
 type 8 scalar u8
@@ -63,9 +63,9 @@ end
 
 fn 1 snippet$sum_chain (ref) -> i32
   local sum i32
-  local cur any
+  local cur ref
   local node ref
-  local __fallback_0 any
+  local __fallback_0 ref
   local $field_8 i32
   i32.const 0
   local.set 1   ; sum
@@ -78,7 +78,6 @@ fn 1 snippet$sum_chain (ref) -> i32
     if $L1 void
     else
       local.get 4   ; __fallback_0
-      ref.cast 3   ; snippet$Node
       local.tee 3   ; node
       struct.get 3 0   ; snippet$Node.value
       ref.cast 2   ; i32

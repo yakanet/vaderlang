@@ -111,7 +111,7 @@ static vader_string_t snippet$Box$Shower$show(void* l0, void* l1);
 static void* snippet$Celsius$std_core$Into$into(void* l0);
 static vader_string_t snippet$Celsius$std_core$Into$into$1(void* l0);
 static void* snippet$apply(void* l0, void* l1);
-static void* snippet$fallback(vader_box_t l0);
+static void* snippet$fallback(void* l0);
 static vader_string_t snippet$first__i32(int32_t l0, void* l1);
 static int32_t snippet$main(void);
 static void* snippet$returned(void* l0);
@@ -162,7 +162,7 @@ const vader_type_info_t vader_type_info_table[25] = {
 		.string_count = 1,
 	},
 	[4] = { .slot_size = 4 },
-	[5] = { .slot_size = 16 },
+	[5] = { .slot_size = 8 },
 	[6] = {
 		.kind = VADER_TYPE_KIND_FN, .size = sizeof(vader_fn_t), .slot_size = 8,
 		.ref_offsets = vader_fn_ref_offsets, .ref_count = 1,
@@ -309,16 +309,15 @@ static vader_string_t snippet$Celsius$std_core$Into$into$1(void* l0) {
 	{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
-static void* snippet$fallback(vader_box_t l0) {
-	vader_box_t l1 = vader_box_null();
+static void* snippet$fallback(void* l0) {
+	void* l1 = NULL;
 	void* t0 = NULL;
 	void* t1 = NULL;
-	vader_box_t* gc_roots[2] = { &l0, &l1 };
-	void** gc_raw_roots[2] = { &t0, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 2u, gc_roots, gc_raw_roots, 0u, NULL };
+	void** gc_raw_roots[4] = { &l0, &l1, &t0, &t1 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	l1 = l0;
-	if (l1.tag == 0u) {
+	if (l1 == NULL) {
 		vader_struct_snippet$Celsius_t* _a0_obj = (vader_struct_snippet$Celsius_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Celsius_t));
 		vader_obj_header_init(_a0_obj, 2u);
 		_a0_obj->f_v = INT32_C(4);
@@ -326,8 +325,7 @@ static void* snippet$fallback(vader_box_t l0) {
 		t1 = snippet$Celsius$std_core$Into$into(t0);
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t0 = l1.payload.obj;
-	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	{ void* __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 static void* snippet$returned(void* l0) {
@@ -376,14 +374,14 @@ static int32_t snippet$main(void) {
 	void* l3 = NULL;
 	void* l4 = NULL;
 	vader_string_t l1 = 0;
-	vader_box_t l5 = vader_box_null();
-	int32_t l6;
-	int64_t l7, l8;
+	int32_t l5;
+	int64_t l6, l7;
 	void* t0 = NULL;
-	void* t2 = NULL;
+	void* t3 = NULL;
 	vader_string_t t1 = 0;
-	vader_box_t* gc_roots[1] = { &l5 };
-	void** gc_raw_roots[6] = { &l0, &l2, &l3, &l4, &t0, &t2 };
+	vader_box_t t2 = vader_box_null();
+	vader_box_t* gc_roots[1] = { &t2 };
+	void** gc_raw_roots[6] = { &l0, &l2, &l3, &l4, &t0, &t3 };
 	vader_struct_snippet$Label_t _a0_storage = {0};
 	vader_struct_snippet$Label_t _a3_storage = {0};
 	vader_struct_snippet$Holder_t _a5_storage = {0};
@@ -447,35 +445,36 @@ static int32_t snippet$main(void) {
 	t0 = (void*) _a12_obj;
 	l3 = snippet$Celsius$std_core$Into$into(t0);
 	std_collections$Map$std_core$IndexSet$set_at__string__Any(l2, 8u, vader_ref_box(l3));
-	l5 = std_collections$Map$std_core$Index$at__string__Any(l2, 8u);
-	if (l5.tag == 0u) {
+	t2 = std_collections$Map$std_core$Index$at__string__Any(l2, 8u);
+	l3 = t2.payload.obj;
+	if (l3 == NULL) {
 		vader_struct_snippet$Label_t* _a14_obj = &_a13_storage;
 		vader_obj_header_init(_a14_obj, 3u);
 		_a14_obj->f_text = 9u;
 		l2 = (void*) _a14_obj;
 	} else {
-		l2 = l5.payload.obj;
+		l2 = l3;
 	}
 	l1 = ((vader_struct_snippet$Label_t*) l2)->f_text;
 	t1 = concat_3(10u, l1, 6u);
 	std_console$println__string(t1);
-	l6 = INT32_C(0);
+	l5 = INT32_C(0);
 	vader_struct_snippet$Celsius_t* _a15_obj = (vader_struct_snippet$Celsius_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Celsius_t));
 	vader_obj_header_init(_a15_obj, 2u);
 	_a15_obj->f_v = INT32_C(13);
 	t0 = (void*) _a15_obj;
 	l0 = snippet$Celsius$std_core$Into$into(t0);
-	l6 = INT32_C(1);
+	l5 = INT32_C(1);
 	l1 = ((vader_struct_snippet$Label_t*) l0)->f_text;
-	l7 = (int64_t) vader_string_byte_len(l1);
-	l0 = (void*) vader_buffer_new((size_t) (INT64_C(35) + l7));
-	l7 = INT64_C(0);
-	l7 = std_core$write_string_at(l0, l7, 11u);
-	l7 = std_core$write_string_at(l0, l7, l1);
-	l7 = std_core$write_string_at(l0, l7, 12u);
-	l8 = ((int64_t) (int32_t) l6);
-	l7 = std_core$write_int(l0, l7, l8);
-	t1 = std_core$finish_buffer(l0, l7);
+	l6 = (int64_t) vader_string_byte_len(l1);
+	l0 = (void*) vader_buffer_new((size_t) (INT64_C(35) + l6));
+	l6 = INT64_C(0);
+	l6 = std_core$write_string_at(l0, l6, 11u);
+	l6 = std_core$write_string_at(l0, l6, l1);
+	l6 = std_core$write_string_at(l0, l6, 12u);
+	l7 = ((int64_t) (int32_t) l5);
+	l6 = std_core$write_int(l0, l6, l7);
+	t1 = std_core$finish_buffer(l0, l6);
 	std_console$println__string(t1);
 	vader_array_t* _a16_arr = vader_array_new(24u, 0u, 13u, 3u);
 	l0 = (void*) _a16_arr;
@@ -492,7 +491,7 @@ static int32_t snippet$main(void) {
 	l1 = ((vader_struct_snippet$Label_t*) t0)->f_text;
 	t1 = concat_3(13u, l1, 6u);
 	std_console$println__string(t1);
-	t0 = snippet$fallback(vader_box_obj(0u, NULL));
+	t0 = snippet$fallback(vader_box_obj(0u, NULL).payload.obj);
 	l1 = ((vader_struct_snippet$Label_t*) t0)->f_text;
 	t1 = concat_3(14u, l1, 6u);
 	std_console$println__string(t1);
@@ -500,8 +499,8 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a19_obj, 2u);
 	_a19_obj->f_v = INT32_C(5);
 	t0 = (void*) _a19_obj;
-	t2 = snippet$Celsius$std_core$Into$into(t0);
-	l1 = ((vader_struct_snippet$Label_t*) t2)->f_text;
+	t3 = snippet$Celsius$std_core$Into$into(t0);
+	l1 = ((vader_struct_snippet$Label_t*) t3)->f_text;
 	t1 = concat_3(15u, l1, 6u);
 	std_console$println__string(t1);
 	vader_struct_snippet$Celsius_t* _a20_obj = (vader_struct_snippet$Celsius_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Celsius_t));
@@ -546,8 +545,8 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a26_obj, 2u);
 	_a26_obj->f_v = INT32_C(11);
 	t0 = (void*) _a26_obj;
-	t2 = snippet$returned(t0);
-	l1 = ((vader_struct_snippet$Label_t*) t2)->f_text;
+	t3 = snippet$returned(t0);
+	l1 = ((vader_struct_snippet$Label_t*) t3)->f_text;
 	t1 = concat_3(20u, l1, 6u);
 	std_console$println__string(t1);
 	l0 = (void*) &vader_fn_static___lambda_snippet_0;

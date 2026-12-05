@@ -16,62 +16,62 @@ type 13 ref std_core$Iterator
 type 14 array 5
 type 15 ref std_core$Iterator
 type 16 struct std_core$__gen_state_std_core_0 { s0:11,s1:7,s2:7,state:2 }
-type 17 union 12,18
+type 17 union ref 12,18
 type 18 struct std_core$Stop {  }
 type 19 struct std_core$__gen_state_std_core_1 { s0:14,s1:7,s2:7,state:2 }
-type 20 union 18,5
+type 20 union any 18,5
 type 21 scalar u32
-type 22 union 7,0
-type 23 union 0,5
+type 22 union any 7,0
+type 23 union any 0,5
 type 24 struct std_core$WasmReadable__u8 { handle:2 }
 type 25 struct std_core$WasmFuture__wasi_0filesystem_types_10_23_20_ErrorCodeCase___wasi_0filesystem_types_10_23_20_ErrorCodeOther___void { handle:2 }
 type 26 struct std_fs$RemoveOptions { recursive:4,force:4 }
-type 27 union 28,1
+type 27 union any 28,1
 type 28 struct std_io$IOError { msg:5,kind:10,code:2 }
-type 29 union 5,9
+type 29 union any 5,9
 type 30 struct std_fs$WalkOptions { descend:52 }
-type 31 union 28,32
+type 31 union ref 28,32
 type 32 struct std_fs$Walker { errors:51,root:5,options:30,listed:11 }
 type 33 array 3
-type 34 union 28,11
+type 34 union ref 28,11
 type 35 struct __defer_env_std_fs_1 { cap_0:50 }
-type 36 union 37,28,14
+type 36 union ref 37,28,14
 type 37 struct std_glob$GlobError { msg:5,offset:7 }
-type 38 union 39,28
+type 38 union ref 39,28
 type 39 struct std_fs$File { handle:43,closed:4 }
-type 40 union 41,28
+type 40 union ref 41,28
 type 41 array 7
 type 42 struct std_fs$OpenOptions { read:4,write:4,append:4,create:4,truncate:4,create_new:4 }
-type 43 union 44,45,46
+type 43 union any 44,45,46
 type 44 nominal system_posix$Fd i32
 type 45 nominal system_windows$Handle pointer
 type 46 struct std_fs$WasiFile { descriptor:53,position:7,append:4,read:54,ended:4 }
-type 47 union 28,14
-type 48 union 44,45,28,46
-type 49 union 7,28
+type 47 union ref 28,14
+type 48 union any 44,45,28,46
+type 49 union any 7,28
 type 50 scalar pointer
 type 51 array 28
 type 52 fn (3) -> 4
 type 53 struct wasi_0filesystem_types_10_23_20$Descriptor { handle:2 }
-type 54 union 0,55
+type 54 union ref 0,55
 type 55 struct std_fs$WasiRead { bytes:24,done:25 }
-type 56 union 57,1
+type 56 union any 57,1
 type 57 ref std_core$Error
-type 58 union 50,0
+type 58 union any 50,0
 type 59 fn (12,12) -> 4
 type 60 fn (5,5) -> 4
 type 61 array 62
 type 62 ref _
 type 63 fn (62,62) -> 4
 type 64 struct std_string$StringChars { s:5,cursor:7 }
-type 65 union 8,18
+type 65 union any 8,18
 type 66 struct std_glob$GlobOptions { pathname:4,globstar:4,explicit_period:4 }
-type 67 union 68,37
+type 67 union ref 68,37
 type 68 struct std_glob$Glob { options:66,tokens:88 }
 type 69 array 8
-type 70 union 71,37
+type 70 union ref 71,37
 type 71 struct __Tuple_2_ca1b4b98917b36a8 { _0:72,_1:7 }
-type 72 union 73,74,75,76,77,78
+type 72 union ref 73,74,75,76,77,78
 type 73 struct std_glob$GlobAnyChar {  }
 type 74 struct std_glob$GlobBracket { ranges:89,classes:9,negated:4 }
 type 75 struct std_glob$GlobDeepStar {  }
@@ -79,13 +79,13 @@ type 76 struct std_glob$GlobDirectories {  }
 type 77 struct std_glob$GlobLiteral { ch:8 }
 type 78 struct std_glob$GlobStar {  }
 type 79 array 4
-type 80 union 81,37,0
+type 80 union ref 81,37,0
 type 81 struct __Tuple_u8_i64_485b013f { _0:10,_1:7 }
-type 82 union 83,37,0
+type 82 union ref 83,37,0
 type 83 struct __Tuple_char_i64_d35e0494 { _0:8,_1:7 }
-type 84 union 85,0
+type 84 union ref 85,0
 type 85 struct __Tuple_i64_i64_f049c617 { _0:7,_1:7 }
-type 86 union 0,87
+type 86 union any 0,87
 type 87 nominal std_glob$PosixClass u8
 type 88 array 72
 type 89 array 90
@@ -272,11 +272,11 @@ export main 0
 fn 0 snippet$main () -> i32
   local root string
   local $struct_6 ref
-  local w any
+  local self ref
   local pending ref
   local $field_41 ref
   local $field_42 string
-  local __fallback_0 any
+  local __fallback_0 ref
   local entry ref
   local __p_0 i64
   local __p_2 string
@@ -287,8 +287,8 @@ fn 0 snippet$main () -> i32
   local __off_4 i64
   local $field_79 ref
   local listed ref
-  local __fallback_1 any
-  local listed any
+  local __fallback_1 ref
+  local listed ref
   local $field_88 ref
   local $cast_89 ref
   local $field_91 string
@@ -350,20 +350,19 @@ fn 0 snippet$main () -> i32
   local.get 0   ; root
   local.get 1   ; $struct_6
   call 30   ; std_fs$walk
-  local.tee 2   ; w
+  local.tee 1   ; $struct_6
   type_check 32   ; std_fs$Walker
   if $L0 void
-    local.get 2   ; w
-    ref.cast 32   ; std_fs$Walker
-    local.tee 1   ; $struct_6
+    local.get 1   ; $struct_6
+    local.tee 2   ; self
     struct.get 32 0   ; std_fs$Walker.errors
     array.clear
     array.new 33 0   ; std_fs$WalkEntry[]
     local.set 3   ; pending
-    local.get 1   ; $struct_6
+    local.get 2   ; self
     struct.get 32 3   ; std_fs$Walker.listed
     local.set 4   ; $field_41
-    local.get 1   ; $struct_6
+    local.get 2   ; self
     struct.get 32 1   ; std_fs$Walker.root
     ref.cast 5   ; string
     local.set 5   ; $field_42
@@ -381,7 +380,6 @@ fn 0 snippet$main () -> i32
       if $L2 void
       else
         local.get 6   ; __fallback_0
-        ref.cast 3   ; std_fs$WalkEntry
         local.tee 4   ; $field_41
         local.tee 7   ; entry
         struct.get 3 4   ; std_fs$WalkEntry.depth
@@ -449,7 +447,7 @@ fn 0 snippet$main () -> i32
         else
           br $L1
         end $L3
-        local.get 1   ; $struct_6
+        local.get 2   ; self
         struct.get 32 2   ; std_fs$Walker.options
         struct.get 30 0   ; std_fs$WalkOptions.descend
         local.set 15   ; $field_79
@@ -470,11 +468,10 @@ fn 0 snippet$main () -> i32
         local.get 17   ; __fallback_1
         type_check 28   ; std_io$IOError
         if $L5 void
-          local.get 1   ; $struct_6
+          local.get 2   ; self
           struct.get 32 0   ; std_fs$Walker.errors
           local.set 19   ; $field_88
           local.get 18   ; listed
-          ref.cast 28   ; std_io$IOError
           local.set 20   ; $cast_89
           local.get 19   ; $field_88
           local.get 20   ; $cast_89
@@ -482,7 +479,6 @@ fn 0 snippet$main () -> i32
           br $L1
         end $L5
         local.get 17   ; __fallback_1
-        ref.cast 11   ; std_fs$ListedEntry[]
         local.set 16   ; listed
         local.get 4   ; $field_41
         struct.get 3 0   ; std_fs$WalkEntry.path
@@ -509,25 +505,24 @@ fn 0 snippet$main () -> i32
     end $L1
     i64.const 28
     buffer.new
-    local.set 1   ; $struct_6
+    local.set 2   ; self
     i64.const 0
     local.set 8   ; __p_0
-    local.get 1   ; $struct_6
+    local.get 2   ; self
     local.get 8   ; __p_0
     string.const 13   ; "errors: "
     call 6   ; std_core$write_string_at
     local.set 8   ; __p_0
-    local.get 2   ; w
-    ref.cast 32   ; std_fs$Walker
+    local.get 1   ; $struct_6
     struct.get 32 0   ; std_fs$Walker.errors
     array.len
     local.set 10   ; $call_59
-    local.get 1   ; $struct_6
+    local.get 2   ; self
     local.get 8   ; __p_0
     local.get 10   ; $call_59
     call 7   ; std_core$write_int
     local.set 8   ; __p_0
-    local.get 1   ; $struct_6
+    local.get 2   ; self
     local.get 8   ; __p_0
     call 5   ; std_core$finish_buffer
     call 23   ; std_console$println__string
@@ -535,12 +530,10 @@ fn 0 snippet$main () -> i32
   local.get 0   ; root
   string.const 14   ; "**/*.vader"
   call 35   ; std_fs$glob_files
-  local.tee 2   ; w
+  local.tee 1   ; $struct_6
   type_check 14   ; string[]
   if $L6 void
-    local.get 2   ; w
-    ref.cast 14   ; string[]
-    local.tee 1   ; $struct_6
+    local.get 1   ; $struct_6
     array.len
     local.set 8   ; __p_0
     i64.const 0
@@ -590,11 +583,10 @@ fn 0 snippet$main () -> i32
   local.get 5   ; $field_42
   local.get 1   ; $struct_6
   call 30   ; std_fs$walk
-  local.tee 2   ; w
+  local.tee 1   ; $struct_6
   type_check 28   ; std_io$IOError
   if $L9 void
-    local.get 2   ; w
-    ref.cast 28   ; std_io$IOError
+    local.get 1   ; $struct_6
     struct.get 28 1   ; std_io$IOError.kind
     call 71   ; std_io$IOErrorKind$std_core$Display$to_string
     local.set 5   ; $field_42
@@ -1097,7 +1089,7 @@ fn 12 std_core$char$Display$to_string (char) -> string
   return
 end
 
-fn 13 std_core$__gen_state_std_core_0$Iterator$next (ref) -> any
+fn 13 std_core$__gen_state_std_core_0$Iterator$next (ref) -> ref
   local $field_12 i64
   local $field_13 i64
   local $add_22 i64
@@ -2011,44 +2003,41 @@ end
 
 fn 29 std_fs$write_file (string,any) -> any
   local f ref
-  local __fallback_0 any
-  local f any
+  local f ref
+  local written any
+  local closed any
   local.get 0   ; arg 0
   call 40   ; std_fs$create
-  local.tee 3   ; __fallback_0
-  local.set 4   ; f
-  local.get 3   ; __fallback_0
+  local.tee 2   ; f
+  local.set 3   ; f
+  local.get 2   ; f
   type_check 28   ; std_io$IOError
   if $L0 void
-    local.get 4   ; f
-    ref.cast 28   ; std_io$IOError
+    local.get 3   ; f
     return
   end $L0
-  local.get 3   ; __fallback_0
-  ref.cast 39   ; std_fs$File
-  local.tee 2   ; f
+  local.get 2   ; f
   local.get 1   ; arg 1
   call 61   ; std_fs$File$std_io$Writer$write
-  local.set 3   ; __fallback_0
+  local.set 4   ; written
   local.get 2   ; f
   call 41   ; std_fs$close
-  local.set 4   ; f
-  local.get 3   ; __fallback_0
+  local.set 5   ; closed
+  local.get 4   ; written
   type_check 28   ; std_io$IOError
   if $L1 void
   else
-    local.get 4   ; f
+    local.get 5   ; closed
     return
   end $L1
-  local.get 3   ; __fallback_0
+  local.get 4   ; written
   ref.cast 28   ; std_io$IOError
   return
 end
 
-fn 30 std_fs$walk (string,ref) -> any
+fn 30 std_fs$walk (string,ref) -> ref
   local listed ref
-  local __fallback_0 any
-  local listed any
+  local listed ref
   local.get 0   ; arg 0
   call 37   ; std_fs$has_nul
   if $L0 void
@@ -2060,18 +2049,14 @@ fn 30 std_fs$walk (string,ref) -> any
   local.get 0   ; arg 0
   call 32   ; std_fs$in_working_directory
   call 33   ; std_fs$list_dir
-  local.tee 3   ; __fallback_0
-  local.set 4   ; listed
-  local.get 3   ; __fallback_0
+  local.tee 2   ; listed
+  local.set 3   ; listed
+  local.get 2   ; listed
   type_check 28   ; std_io$IOError
   if $L1 void
-    local.get 4   ; listed
-    ref.cast 28   ; std_io$IOError
+    local.get 3   ; listed
     return
   end $L1
-  local.get 3   ; __fallback_0
-  ref.cast 11   ; std_fs$ListedEntry[]
-  local.set 2   ; listed
   array.new 51 0   ; std_io$IOError[]
   local.get 0   ; arg 0
   local.get 1   ; arg 1
@@ -2173,7 +2158,7 @@ fn 32 std_fs$in_working_directory (string) -> string
   return
 end
 
-fn 33 std_fs$list_dir (string) -> any
+fn 33 std_fs$list_dir (string) -> ref
   local d pointer
   local __fallback_0 any
   local out ref
@@ -2256,25 +2241,26 @@ fn 34 __defer_std_fs_0 (ref) -> void
   return
 end
 
-fn 35 std_fs$glob_files (string,string) -> any
+fn 35 std_fs$glob_files (string,string) -> ref
   local glob ref
-  local __fallback_0 any
-  local glob any
+  local __fallback_0 ref
+  local glob ref
   local w ref
-  local found ref
-  local pending ref
   local $field_28 ref
   local $field_29 string
+  local __fallback_0 ref
   local entry ref
   local $field_43 string
   local $field_48 ref
   local listed ref
-  local listed any
+  local __fallback_1 ref
+  local listed ref
   local $field_57 ref
   local $cast_58 ref
   local $field_60 string
   local $field_61 string
   local $add_checked_64 i64
+  local $call_65 any
   bool.const true
   bool.const true
   bool.const false
@@ -2289,83 +2275,78 @@ fn 35 std_fs$glob_files (string,string) -> any
   type_check 37   ; std_glob$GlobError
   if $L0 void
     local.get 4   ; glob
-    ref.cast 37   ; std_glob$GlobError
     return
   end $L0
   local.get 3   ; __fallback_0
-  ref.cast 68   ; std_glob$Glob
   local.set 2   ; glob
   fn.ref 36 52   ; std_fs$every_directory fn
   struct.new 30   ; std_fs$WalkOptions
-  local.set 5   ; w
-  local.get 0   ; arg 0
-  local.get 5   ; w
-  call 30   ; std_fs$walk
-  local.tee 3   ; __fallback_0
   local.set 4   ; glob
-  local.get 3   ; __fallback_0
+  local.get 0   ; arg 0
+  local.get 4   ; glob
+  call 30   ; std_fs$walk
+  local.tee 4   ; glob
+  local.set 5   ; w
+  local.get 4   ; glob
   type_check 28   ; std_io$IOError
   if $L1 void
-    local.get 4   ; glob
-    ref.cast 28   ; std_io$IOError
+    local.get 5   ; w
     return
   end $L1
-  local.get 3   ; __fallback_0
-  ref.cast 32   ; std_fs$Walker
-  local.set 5   ; w
+  local.get 4   ; glob
+  local.set 3   ; __fallback_0
   array.new 14 0   ; string[]
-  local.set 6   ; found
-  local.get 5   ; w
+  local.set 4   ; glob
+  local.get 3   ; __fallback_0
   struct.get 32 0   ; std_fs$Walker.errors
   array.clear
   array.new 33 0   ; std_fs$WalkEntry[]
-  local.set 7   ; pending
-  local.get 5   ; w
+  local.set 5   ; w
+  local.get 3   ; __fallback_0
   struct.get 32 3   ; std_fs$Walker.listed
-  local.set 8   ; $field_28
-  local.get 5   ; w
+  local.set 6   ; $field_28
+  local.get 3   ; __fallback_0
   struct.get 32 1   ; std_fs$Walker.root
   ref.cast 5   ; string
-  local.set 9   ; $field_29
-  local.get 7   ; pending
-  local.get 8   ; $field_28
-  local.get 9   ; $field_29
+  local.set 7   ; $field_29
+  local.get 5   ; w
+  local.get 6   ; $field_28
+  local.get 7   ; $field_29
   string.const 11   ; ""
   i64.const 1
   call 31   ; std_fs$push_entries
   loop $L2 void
-    local.get 7   ; pending
+    local.get 5   ; w
     array.remove_last
-    local.tee 3   ; __fallback_0
+    local.tee 8   ; __fallback_0
     type_check 0   ; null
     if $L3 void
     else
-      local.get 3   ; __fallback_0
-      ref.cast 3   ; std_fs$WalkEntry
-      local.tee 8   ; $field_28
-      local.tee 10   ; entry
+      local.get 8   ; __fallback_0
+      local.tee 6   ; $field_28
+      local.tee 9   ; entry
       struct.get 3 3   ; std_fs$WalkEntry.kind
       i32.const 1
       i32.ne
       if $L4 void
-        local.get 10   ; entry
+        local.get 9   ; entry
         struct.get 3 1   ; std_fs$WalkEntry.relative
         ref.cast 5   ; string
-        local.set 9   ; $field_29
+        local.set 7   ; $field_29
         local.get 2   ; glob
-        local.get 9   ; $field_29
+        local.get 7   ; $field_29
         call 100   ; std_glob$matches
         if $L5 void
-          local.get 10   ; entry
+          local.get 9   ; entry
           struct.get 3 0   ; std_fs$WalkEntry.path
           ref.cast 5   ; string
-          local.set 11   ; $field_43
-          local.get 6   ; found
-          local.get 11   ; $field_43
+          local.set 10   ; $field_43
+          local.get 4   ; glob
+          local.get 10   ; $field_43
           array.push 5   ; string
         end $L5
       end $L4
-      local.get 8   ; $field_28
+      local.get 6   ; $field_28
       struct.get 3 3   ; std_fs$WalkEntry.kind
       i32.const 1
       i32.eq
@@ -2373,57 +2354,55 @@ fn 35 std_fs$glob_files (string,string) -> any
       else
         br $L2
       end $L6
-      local.get 5   ; w
+      local.get 3   ; __fallback_0
       struct.get 32 2   ; std_fs$Walker.options
       struct.get 30 0   ; std_fs$WalkOptions.descend
-      local.set 12   ; $field_48
-      local.get 8   ; $field_28
-      local.get 12   ; $field_48
+      local.set 11   ; $field_48
+      local.get 6   ; $field_28
+      local.get 11   ; $field_48
       call.indirect 52   ; fn
       if $L7 void
       else
         br $L2
       end $L7
-      local.get 8   ; $field_28
+      local.get 6   ; $field_28
       struct.get 3 0   ; std_fs$WalkEntry.path
       ref.cast 5   ; string
       call 32   ; std_fs$in_working_directory
       call 33   ; std_fs$list_dir
-      local.tee 4   ; glob
+      local.tee 13   ; __fallback_1
       local.set 14   ; listed
-      local.get 4   ; glob
+      local.get 13   ; __fallback_1
       type_check 28   ; std_io$IOError
       if $L8 void
-        local.get 5   ; w
+        local.get 3   ; __fallback_0
         struct.get 32 0   ; std_fs$Walker.errors
         local.set 15   ; $field_57
         local.get 14   ; listed
-        ref.cast 28   ; std_io$IOError
         local.set 16   ; $cast_58
         local.get 15   ; $field_57
         local.get 16   ; $cast_58
         array.push 28   ; std_io$IOError
         br $L2
       end $L8
-      local.get 4   ; glob
-      ref.cast 11   ; std_fs$ListedEntry[]
-      local.set 13   ; listed
-      local.get 8   ; $field_28
+      local.get 13   ; __fallback_1
+      local.set 12   ; listed
+      local.get 6   ; $field_28
       struct.get 3 0   ; std_fs$WalkEntry.path
       ref.cast 5   ; string
       local.set 17   ; $field_60
-      local.get 8   ; $field_28
+      local.get 6   ; $field_28
       struct.get 3 1   ; std_fs$WalkEntry.relative
       ref.cast 5   ; string
       local.set 18   ; $field_61
-      local.get 8   ; $field_28
+      local.get 6   ; $field_28
       struct.get 3 4   ; std_fs$WalkEntry.depth
       ref.cast 7   ; i64
       i64.const 1
       i64.checked_add
       local.set 19   ; $add_checked_64
-      local.get 7   ; pending
-      local.get 13   ; listed
+      local.get 5   ; w
+      local.get 12   ; listed
       local.get 17   ; $field_60
       local.get 18   ; $field_61
       local.get 19   ; $add_checked_64
@@ -2431,12 +2410,12 @@ fn 35 std_fs$glob_files (string,string) -> any
       br $L2
     end $L3
   end $L2
-  local.get 6   ; found
+  local.get 4   ; glob
   call 11   ; std_core$$array$Into$into__string
-  local.set 3   ; __fallback_0
+  local.set 20   ; $call_65
   fn.ref 91 60   ; std_string$compare_ascending fn
   local.set 2   ; glob
-  local.get 3   ; __fallback_0
+  local.get 20   ; $call_65
   local.get 2   ; glob
   call 86   ; std_sort$sort__string
   return
@@ -2458,8 +2437,8 @@ fn 37 std_fs$has_nul (string) -> bool
 end
 
 fn 38 std_fs$system_remove (string,ref) -> any
-  local __fallback_0 any
-  local cells any
+  local __fallback_0 ref
+  local cells ref
   local.get 0   ; arg 0
   bool.const false
   call 45   ; std_fs$stat_cells
@@ -2469,11 +2448,9 @@ fn 38 std_fs$system_remove (string,ref) -> any
   type_check 28   ; std_io$IOError
   if $L0 void
     local.get 3   ; cells
-    ref.cast 28   ; std_io$IOError
     return
   end $L0
   local.get 2   ; __fallback_0
-  ref.cast 41   ; i64[]
   i32.const 0
   load_slot_i64
   call 46   ; std_fs$kind_of
@@ -2510,7 +2487,7 @@ fn 39 std_fs$mkdir_one (string) -> bool
   return
 end
 
-fn 40 std_fs$create (string) -> any
+fn 40 std_fs$create (string) -> ref
   local $struct_7 ref
   bool.const false
   bool.const true
@@ -2581,7 +2558,7 @@ fn 43 std_fs$in_evaluation_directory (string,u8) -> string
 end
 
 fn 44 std_fs$kind_of_dirent (string,string,i32) -> u8
-  local __fallback_0 any
+  local __fallback_0 ref
   local.get 2   ; arg 2
   i32.const 0
   i32.ne
@@ -2604,14 +2581,13 @@ fn 44 std_fs$kind_of_dirent (string,string,i32) -> u8
     return
   end $L1
   local.get 3   ; __fallback_0
-  ref.cast 41   ; i64[]
   i32.const 0
   load_slot_i64
   call 46   ; std_fs$kind_of
   return
 end
 
-fn 45 std_fs$stat_cells (string,bool) -> any
+fn 45 std_fs$stat_cells (string,bool) -> ref
   local cells ref
   local $call_8 i32
   i64.const 0
@@ -2670,12 +2646,13 @@ fn 46 std_fs$kind_of (i64) -> u8
 end
 
 fn 47 std_fs$remove_directory (string,ref) -> any
-  local __fallback_0 any
-  local names any
-  local __for_arr_1 ref
+  local __fallback_0 ref
+  local names ref
   local __for_len_2 i64
   local __for_i_3 i64
   local name string
+  local __fallback_4 any
+  local removed any
   local.get 1   ; arg 1
   struct.get 26 0   ; std_fs$RemoveOptions.recursive
   ref.cast 4   ; bool
@@ -2688,45 +2665,42 @@ fn 47 std_fs$remove_directory (string,ref) -> any
     type_check 28   ; std_io$IOError
     if $L1 void
       local.get 3   ; names
-      ref.cast 28   ; std_io$IOError
       return
     end $L1
     local.get 2   ; __fallback_0
-    ref.cast 14   ; string[]
-    local.tee 4   ; __for_arr_1
     array.len
-    local.set 5   ; __for_len_2
+    local.set 4   ; __for_len_2
     i64.const 0
-    local.set 6   ; __for_i_3
+    local.set 5   ; __for_i_3
     loop $L2 void
-      local.get 6   ; __for_i_3
-      local.get 5   ; __for_len_2
+      local.get 5   ; __for_i_3
+      local.get 4   ; __for_len_2
       i64.lt
       if $L3 void
-        local.get 4   ; __for_arr_1
-        local.get 6   ; __for_i_3
+        local.get 2   ; __fallback_0
+        local.get 5   ; __for_i_3
         array.get 14   ; string[]
         ref.cast 5   ; string
-        local.set 7   ; name
+        local.set 6   ; name
         local.get 0   ; arg 0
         string.const 29   ; "/"
-        local.get 7   ; name
+        local.get 6   ; name
         call 3   ; concat_3
         local.get 1   ; arg 1
         call 27   ; std_fs$remove
-        local.tee 2   ; __fallback_0
-        local.set 3   ; names
-        local.get 2   ; __fallback_0
+        local.tee 7   ; __fallback_4
+        local.set 8   ; removed
+        local.get 7   ; __fallback_4
         type_check 28   ; std_io$IOError
         if $L4 void
-          local.get 3   ; names
+          local.get 8   ; removed
           ref.cast 28   ; std_io$IOError
           return
         end $L4
-        local.get 6   ; __for_i_3
+        local.get 5   ; __for_i_3
         i64.const 1
         i64.add
-        local.set 6   ; __for_i_3
+        local.set 5   ; __for_i_3
         br $L2
       end $L3
     end $L2
@@ -2744,7 +2718,7 @@ fn 48 std_fs$system_is_dir (string) -> bool
   return
 end
 
-fn 49 std_fs$open (string,ref) -> any
+fn 49 std_fs$open (string,ref) -> ref
   local __fallback_0 any
   local refusal any
   local.get 0   ; arg 0
@@ -2805,11 +2779,9 @@ fn 51 std_fs$link_flag (bool) -> i32
   return
 end
 
-fn 52 std_fs$read_dir (string) -> any
+fn 52 std_fs$read_dir (string) -> ref
   local listed ref
-  local __fallback_0 any
-  local listed any
-  local names ref
+  local listed ref
   local __for_len_2 i64
   local __for_i_3 i64
   local $field_24 string
@@ -2824,48 +2796,45 @@ fn 52 std_fs$read_dir (string) -> any
   local.get 0   ; arg 0
   call 32   ; std_fs$in_working_directory
   call 33   ; std_fs$list_dir
-  local.tee 2   ; __fallback_0
-  local.set 3   ; listed
-  local.get 2   ; __fallback_0
+  local.tee 1   ; listed
+  local.set 2   ; listed
+  local.get 1   ; listed
   type_check 28   ; std_io$IOError
   if $L1 void
-    local.get 3   ; listed
-    ref.cast 28   ; std_io$IOError
+    local.get 2   ; listed
     return
   end $L1
-  local.get 2   ; __fallback_0
-  ref.cast 11   ; std_fs$ListedEntry[]
-  local.tee 1   ; listed
-  array.len
-  array.reserve 14   ; string[]
-  local.set 4   ; names
   local.get 1   ; listed
   array.len
-  local.set 5   ; __for_len_2
+  array.reserve 14   ; string[]
+  local.set 2   ; listed
+  local.get 1   ; listed
+  array.len
+  local.set 3   ; __for_len_2
   i64.const 0
-  local.set 6   ; __for_i_3
+  local.set 4   ; __for_i_3
   loop $L2 void
-    local.get 6   ; __for_i_3
-    local.get 5   ; __for_len_2
+    local.get 4   ; __for_i_3
+    local.get 3   ; __for_len_2
     i64.lt
     if $L3 void
       local.get 1   ; listed
-      local.get 6   ; __for_i_3
+      local.get 4   ; __for_i_3
       array.get 11   ; std_fs$ListedEntry[]
       struct.get 12 0   ; std_fs$ListedEntry.name
       ref.cast 5   ; string
-      local.set 7   ; $field_24
-      local.get 4   ; names
-      local.get 7   ; $field_24
-      array.push 5 4   ; string names
-      local.get 6   ; __for_i_3
+      local.set 5   ; $field_24
+      local.get 2   ; listed
+      local.get 5   ; $field_24
+      array.push 5 2   ; string listed
+      local.get 4   ; __for_i_3
       i64.const 1
       i64.add
-      local.set 6   ; __for_i_3
+      local.set 4   ; __for_i_3
       br $L2
     end $L3
   end $L2
-  local.get 4   ; names
+  local.get 2   ; listed
   return
 end
 
@@ -5133,7 +5102,7 @@ end
 fn 97 std_iter$collect__std_fs_ListedEntry (any) -> ref
   local out ref
   local __iter_0 any
-  local __step_1 any
+  local __step_1 ref
   local x ref
   array.new 11 0   ; std_fs$ListedEntry[]
   local.set 1   ; out
@@ -5141,13 +5110,12 @@ fn 97 std_iter$collect__std_fs_ListedEntry (any) -> ref
   local.set 2   ; __iter_0
   loop $L0 void
     local.get 2   ; __iter_0
-    virtual.call 1 std_core$Iterator.next -> any
+    virtual.call 1 std_core$Iterator.next -> ref
     local.tee 3   ; __step_1
     type_check 18   ; std_core$Stop
     if $L1 void
     else
       local.get 3   ; __step_1
-      ref.cast 12   ; std_fs$ListedEntry
       local.set 4   ; x
       local.get 1   ; out
       local.get 4   ; x
@@ -5188,16 +5156,17 @@ fn 98 std_iter$collect__string (any) -> ref
   return
 end
 
-fn 99 std_glob$parse_glob (string,ref) -> any
+fn 99 std_glob$parse_glob (string,ref) -> ref
   local chars ref
   local out ref
   local __fuse_step_0 any
   local x char
   local i i64
   local $len_16 i64
-  local next any
+  local __fallback_2 ref
+  local next ref
   local __tup_3 ref
-  local token any
+  local token ref
   local.get 0   ; arg 0
   call 93   ; std_string$chars
   local.set 2   ; chars
@@ -5237,26 +5206,24 @@ fn 99 std_glob$parse_glob (string,ref) -> any
       local.get 6   ; i
       local.get 1   ; arg 1
       call 101   ; std_glob$token_at
-      local.tee 4   ; __fuse_step_0
-      local.set 8   ; next
-      local.get 4   ; __fuse_step_0
+      local.tee 8   ; __fallback_2
+      local.set 9   ; next
+      local.get 8   ; __fallback_2
       type_check 37   ; std_glob$GlobError
       if $L4 void
-        local.get 8   ; next
-        ref.cast 37   ; std_glob$GlobError
+        local.get 9   ; next
         return
       end $L4
-      local.get 4   ; __fuse_step_0
-      ref.cast 71   ; __Tuple_2_ca1b4b98917b36a8
-      local.tee 9   ; __tup_3
+      local.get 8   ; __fallback_2
+      local.tee 10   ; __tup_3
       struct.get 71 0   ; __Tuple_2_ca1b4b98917b36a8._0
-      local.set 10   ; token
-      local.get 9   ; __tup_3
+      local.set 11   ; token
+      local.get 10   ; __tup_3
       struct.get 71 1   ; __Tuple_2_ca1b4b98917b36a8._1
       ref.cast 7   ; i64
       local.set 6   ; i
       local.get 3   ; out
-      local.get 10   ; token
+      local.get 11   ; token
       array.push 72   ; union
       br $L2
     end $L3
@@ -5274,6 +5241,7 @@ fn 100 std_glob$matches (ref,string) -> bool
   local x char
   local $add_checked_16 i64
   local $arr_20 ref
+  local $idx_36 ref
   local $field_37 ref
   local filled ref
   local.get 1   ; arg 1
@@ -5345,21 +5313,21 @@ fn 100 std_glob$matches (ref,string) -> bool
       struct.get 68 1   ; std_glob$Glob.tokens
       local.get 6   ; $add_checked_16
       array.get 88   ; union[]
-      local.set 4   ; __fuse_step_0
+      local.set 8   ; $idx_36
       local.get 0   ; arg 0
       struct.get 68 0   ; std_glob$Glob.options
-      local.set 8   ; $field_37
-      local.get 4   ; __fuse_step_0
+      local.set 9   ; $field_37
+      local.get 8   ; $idx_36
       local.get 2   ; chars
       local.get 3   ; out
       local.get 7   ; $arr_20
-      local.get 8   ; $field_37
+      local.get 9   ; $field_37
       call 102   ; std_glob$fill_row
       local.get 7   ; $arr_20
-      local.set 9   ; filled
+      local.set 10   ; filled
       local.get 3   ; out
       local.set 7   ; $arr_20
-      local.get 9   ; filled
+      local.get 10   ; filled
       local.set 3   ; out
       local.get 6   ; $add_checked_16
       i64.const 1
@@ -5375,12 +5343,12 @@ fn 100 std_glob$matches (ref,string) -> bool
   return
 end
 
-fn 101 std_glob$token_at (ref,i64,ref) -> any
+fn 101 std_glob$token_at (ref,i64,ref) -> ref
   local c char
   local $add_checked_8 i64
   local $len_9 i64
-  local if_res any
-  local $struct_19 ref
+  local if_res ref
+  local $idx_27 ref
   local and_res bool
   local.get 0   ; arg 0
   local.get 1   ; arg 1
@@ -5418,12 +5386,12 @@ fn 101 std_glob$token_at (ref,i64,ref) -> any
     local.get 4   ; $add_checked_8
     load_slot_i32
     struct.new 77   ; std_glob$GlobLiteral
-    local.set 7   ; $struct_19
+    local.set 6   ; if_res
     local.get 1   ; arg 1
     i64.const 2
     i64.checked_add
     local.set 4   ; $add_checked_8
-    local.get 7   ; $struct_19
+    local.get 6   ; if_res
     local.get 4   ; $add_checked_8
     struct.new 71   ; __Tuple_2_ca1b4b98917b36a8
     local.tee 6   ; if_res
@@ -5436,12 +5404,12 @@ fn 101 std_glob$token_at (ref,i64,ref) -> any
     data.const 3 95   ; pool[3] std_glob$GlobAnyChar[]
     i64.const 0
     array.get 95 safe   ; std_glob$GlobAnyChar[]
-    local.set 7   ; $struct_19
+    local.set 7   ; $idx_27
     local.get 1   ; arg 1
     i64.const 1
     i64.checked_add
     local.set 4   ; $add_checked_8
-    local.get 7   ; $struct_19
+    local.get 7   ; $idx_27
     local.get 4   ; $add_checked_8
     struct.new 71   ; __Tuple_2_ca1b4b98917b36a8
     local.set 6   ; if_res
@@ -5484,12 +5452,12 @@ fn 101 std_glob$token_at (ref,i64,ref) -> any
       else
         local.get 3   ; c
         struct.new 77   ; std_glob$GlobLiteral
-        local.set 7   ; $struct_19
+        local.set 7   ; $idx_27
         local.get 1   ; arg 1
         i64.const 1
         i64.checked_add
         local.set 4   ; $add_checked_8
-        local.get 7   ; $struct_19
+        local.get 7   ; $idx_27
         local.get 4   ; $add_checked_8
         struct.new 71   ; __Tuple_2_ca1b4b98917b36a8
         local.set 6   ; if_res
@@ -5500,7 +5468,7 @@ fn 101 std_glob$token_at (ref,i64,ref) -> any
   return
 end
 
-fn 102 std_glob$fill_row (any,ref,ref,ref,ref) -> void
+fn 102 std_glob$fill_row (ref,ref,ref,ref,ref) -> void
   local n i64
   local closes_directories bool
   local c i64
@@ -5686,7 +5654,6 @@ fn 102 std_glob$fill_row (any,ref,ref,ref,ref) -> void
           load_slot_i32
           local.set 23   ; $idx_64
           local.get 0   ; arg 0
-          ref.cast 77   ; std_glob$GlobLiteral
           struct.get 77 0   ; std_glob$GlobLiteral.ch
           ref.cast 8   ; char
           local.set 24   ; $field_66
@@ -5739,7 +5706,6 @@ fn 102 std_glob$fill_row (any,ref,ref,ref,ref) -> void
             local.get 15   ; single
             if $L19 void
               local.get 0   ; arg 0
-              ref.cast 74   ; std_glob$GlobBracket
               local.set 28   ; $cast_80
               local.get 1   ; arg 1
               local.get 7   ; c
@@ -5865,7 +5831,7 @@ fn 102 std_glob$fill_row (any,ref,ref,ref,ref) -> void
   return
 end
 
-fn 103 std_glob$bracket_token (ref,i64,bool) -> any
+fn 103 std_glob$bracket_token (ref,i64,bool) -> ref
   local $struct_4 ref
   local $add_checked_6 i64
   local negated bool
@@ -5876,21 +5842,21 @@ fn 103 std_glob$bracket_token (ref,i64,bool) -> any
   local c char
   local bracket ref
   local $add_checked_43 i64
-  local class any
-  local __fallback_0 any
-  local class any
+  local class ref
+  local __fallback_0 ref
+  local class ref
   local __tup_1 ref
   local named u8
   local after_class i64
-  local low any
-  local __fallback_2 any
-  local low any
+  local low ref
+  local __fallback_2 ref
+  local low ref
   local __tup_3 ref
   local low_char char
   local after_low i64
-  local high any
-  local __fallback_4 any
-  local high any
+  local high ref
+  local __fallback_4 ref
+  local high ref
   local $struct_85 ref
   local __tup_5 ref
   local high_char char
@@ -6006,7 +5972,6 @@ fn 103 std_glob$bracket_token (ref,i64,bool) -> any
       type_check 37   ; std_glob$GlobError
       if $L9 void
         local.get 15   ; class
-        ref.cast 37   ; std_glob$GlobError
         return
       end $L9
       local.get 14   ; __fallback_0
@@ -6022,7 +5987,6 @@ fn 103 std_glob$bracket_token (ref,i64,bool) -> any
         type_check 37   ; std_glob$GlobError
         if $L11 void
           local.get 21   ; low
-          ref.cast 37   ; std_glob$GlobError
           return
         end $L11
         local.get 20   ; __fallback_2
@@ -6033,7 +5997,6 @@ fn 103 std_glob$bracket_token (ref,i64,bool) -> any
           return
         end $L12
         local.get 19   ; low
-        ref.cast 83   ; __Tuple_char_i64_d35e0494
         local.tee 22   ; __tup_3
         struct.get 83 0   ; __Tuple_char_i64_d35e0494._0
         ref.cast 8   ; char
@@ -6051,7 +6014,6 @@ fn 103 std_glob$bracket_token (ref,i64,bool) -> any
         type_check 37   ; std_glob$GlobError
         if $L13 void
           local.get 27   ; high
-          ref.cast 37   ; std_glob$GlobError
           return
         end $L13
         local.get 26   ; __fallback_4
@@ -6070,7 +6032,6 @@ fn 103 std_glob$bracket_token (ref,i64,bool) -> any
           br $L3
         end $L14
         local.get 25   ; high
-        ref.cast 83   ; __Tuple_char_i64_d35e0494
         local.tee 29   ; __tup_5
         struct.get 83 0   ; __Tuple_char_i64_d35e0494._0
         ref.cast 8   ; char
@@ -6111,7 +6072,6 @@ fn 103 std_glob$bracket_token (ref,i64,bool) -> any
         br $L3
       end $L10
       local.get 13   ; class
-      ref.cast 81   ; __Tuple_u8_i64_485b013f
       local.tee 16   ; __tup_1
       struct.get 81 0   ; __Tuple_u8_i64_485b013f._0
       local.set 17   ; named
@@ -6283,13 +6243,13 @@ fn 105 std_glob$admits (ref,char) -> bool
   return
 end
 
-fn 106 std_glob$class_at (ref,i64) -> any
-  local __fallback_0 any
-  local __tup_1 ref
+fn 106 std_glob$class_at (ref,i64) -> ref
+  local __fallback_0 ref
   local start i64
   local close i64
   local name string
   local class u8
+  local __fallback_2 any
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   char.const 58
@@ -6301,46 +6261,44 @@ fn 106 std_glob$class_at (ref,i64) -> any
     return
   end $L0
   local.get 2   ; __fallback_0
-  ref.cast 85   ; __Tuple_i64_i64_f049c617
-  local.tee 3   ; __tup_1
   struct.get 85 0   ; __Tuple_i64_i64_f049c617._0
   ref.cast 7   ; i64
-  local.set 4   ; start
-  local.get 3   ; __tup_1
+  local.set 3   ; start
+  local.get 2   ; __fallback_0
   struct.get 85 1   ; __Tuple_i64_i64_f049c617._1
   ref.cast 7   ; i64
-  local.set 5   ; close
+  local.set 4   ; close
   local.get 0   ; arg 0
-  local.get 4   ; start
-  local.get 5   ; close
+  local.get 3   ; start
+  local.get 4   ; close
   call 111   ; std_glob$chars_between
-  local.tee 6   ; name
+  local.tee 5   ; name
   call 112   ; std_glob$posix_class_named
-  local.tee 2   ; __fallback_0
+  local.tee 7   ; __fallback_2
   type_check 0   ; null
   if $L1 void
     string.const 91   ; "POSIX names no class `[:"
-    local.get 6   ; name
+    local.get 5   ; name
     string.const 92   ; ":]`"
     call 3   ; concat_3
     local.get 1   ; arg 1
     struct.new 37   ; std_glob$GlobError
     return
   end $L1
-  local.get 2   ; __fallback_0
+  local.get 7   ; __fallback_2
   ref.cast 10   ; u8
-  local.set 7   ; class
-  local.get 5   ; close
+  local.set 6   ; class
+  local.get 4   ; close
   i64.const 2
   i64.checked_add
-  local.set 4   ; start
-  local.get 7   ; class
-  local.get 4   ; start
+  local.set 3   ; start
+  local.get 6   ; class
+  local.get 3   ; start
   struct.new 81   ; __Tuple_u8_i64_485b013f
   return
 end
 
-fn 107 std_glob$range_end_at (ref,i64) -> any
+fn 107 std_glob$range_end_at (ref,i64) -> ref
   local $add_checked_3 i64
   local $len_4 i64
   local.get 1   ; arg 1
@@ -6409,12 +6367,12 @@ fn 107 std_glob$range_end_at (ref,i64) -> any
   return
 end
 
-fn 108 std_glob$endpoint_at (ref,i64) -> any
+fn 108 std_glob$endpoint_at (ref,i64) -> ref
   local $add_checked_6 i64
   local $len_7 i64
   local $idx_12 char
   local __for_arr_0 ref
-  local __fallback_3 any
+  local __fallback_3 ref
   local __tup_4 ref
   local start i64
   local close i64
@@ -6493,7 +6451,6 @@ fn 108 std_glob$endpoint_at (ref,i64) -> any
         br $L2
       end $L4
       local.get 6   ; __fallback_3
-      ref.cast 85   ; __Tuple_i64_i64_f049c617
       local.tee 7   ; __tup_4
       struct.get 85 0   ; __Tuple_i64_i64_f049c617._0
       ref.cast 7   ; i64
@@ -6641,7 +6598,7 @@ fn 109 std_glob$lists (ref,char) -> bool
   return
 end
 
-fn 110 std_glob$delimited_at (ref,i64,char) -> any
+fn 110 std_glob$delimited_at (ref,i64,char) -> ref
   local $add_checked_4 i64
   local $len_5 i64
   local $len_20 i64

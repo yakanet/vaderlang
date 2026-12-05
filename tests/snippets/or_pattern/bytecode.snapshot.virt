@@ -4,9 +4,9 @@ type 1 scalar void
 type 2 scalar u8
 type 3 scalar bool
 type 4 scalar i32
-type 5 union 3,4,6
+type 5 union any 3,4,6
 type 6 scalar string
-type 7 union 3,4
+type 7 union any 3,4
 string 0 "x"
 export main 3
 

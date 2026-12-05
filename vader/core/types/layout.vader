@@ -25,9 +25,10 @@ import "vader/support/integer"
 ///
 /// A concrete reference is EIGHT bytes, not sixteen: a struct, array,
 /// tuple or fn value rides as a bare `void*` and recovers its tag from the
-/// object header. Only an ERASED slot (a trait object, a union, `any`) still
-/// carries a `vader_box_t`, whose tag it needs because no single object header
-/// answers for every variant it may hold.
+/// object header, and so does a union of such references, `null` being the
+/// null pointer (`is_reference_union`). Only an ERASED slot (a trait object, a
+/// union that may hold a scalar, `any`) still carries a `vader_box_t`, whose
+/// tag it needs because no object header answers for a scalar.
 ///
 /// @return  0 for the comptime-only and unsized kinds: they name no storage.
 export slot_byte_size :: fn(t: Type) -> i64 = match t {
@@ -36,10 +37,39 @@ export slot_byte_size :: fn(t: Type) -> i64 = match t {
     is EnumType     -> t.repr.bits / 8
     is DistinctType -> slot_byte_size(t.backing)
     is RangeType    -> storage_integer(t).bits / 8
+    is UnionType    -> if is_reference_union(t) { REF_SLOT_BYTES } else { BOX_SLOT_BYTES }
     is StructType | ArrayType | TupleType | FnType   -> REF_SLOT_BYTES
-    is TraitType | UnionType | AnyType               -> BOX_SLOT_BYTES
+    is TraitType | AnyType                           -> BOX_SLOT_BYTES
     is TypeMetaType | TypeParamType | InferVar | SelfType | UnresolvedType
      | FreeIntType | FreeFloatType | FreeCharType | NeverType -> 0
+}
+
+/// True when every variant of `u` is a concrete heap reference or `null`.
+///
+/// Such a union is held as a bare pointer: each object it may hold carries its
+/// type in its header, and `null` is the null pointer, so no box is needed to
+/// tell the variants apart. A scalar variant (a `string` included: it is an
+/// atom id) has no header, and a trait object or a distinct type may stand for
+/// a type its header does not name: either keeps the union boxed.
+///
+/// @param u  the union to classify.
+export is_reference_union :: fn(u: UnionType) -> bool {
+    for v in u.variants {
+        if !is_reference_variant(v) {
+            return false
+        }
+    }
+    return true
+}
+
+// A variant `is_reference_union` admits.
+is_reference_variant :: fn(t: Type) -> bool = match t {
+    is StructType | ArrayType | TupleType | FnType -> true
+    is UnionType     -> is_reference_union(t)
+    is PrimitiveType -> is_null_type(t)
+    is EnumType | DistinctType | RangeType | TraitType | AnyType | TypeMetaType | TypeParamType
+     | InferVar | SelfType | UnresolvedType | FreeIntType | FreeFloatType | FreeCharType
+     | NeverType -> false
 }
 
 /// Alignment in bytes of that slot.
@@ -97,6 +127,13 @@ test_slot_size_of_an_erased_slot_is_a_box :: fn() -> void {
     // the boxed slot.
     either :: mk_union([TY_I32, TY_STRING])
     assert_eq(slot_byte_size(either), BOX_SLOT_BYTES)
+}
+
+@test
+test_slot_size_of_a_nullable_ref_is_a_word :: fn() -> void {
+    // Every variant has a header or is the null pointer: no box to carry a tag.
+    maybe :: mk_union([mk_array(TY_I32), TY_NULL])
+    assert_eq(slot_byte_size(maybe), REF_SLOT_BYTES)
 }
 
 @test

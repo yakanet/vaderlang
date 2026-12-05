@@ -117,13 +117,11 @@ static int32_t snippet$main(void) {
 	void* l6 = NULL;
 	int64_t l3;
 	bool l4;
-	vader_box_t l7 = vader_box_null(), l8 = vader_box_null();
 	vader_string_t t0 = 0;
-	vader_box_t* gc_roots[2] = { &l7, &l8 };
 	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l5, &l6 };
 	vader_string_t* gc_atom_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 5u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_struct_snippet$Point_t* _a0_obj = (vader_struct_snippet$Point_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Point_t));
@@ -166,33 +164,32 @@ static int32_t snippet$main(void) {
 	l3 = std_core$write_bool(l6, l3, l4);
 	t0 = std_core$finish_buffer(l6, l3);
 	std_console$println__string(t0);
-	l7 = vader_ref_box(l0);
-	l8 = vader_ref_box(l1);
-	l1 = (void*) vader_buffer_new((size_t) INT64_C(17));
+	l2 = l0;
+	l5 = (void*) vader_buffer_new((size_t) INT64_C(17));
 	l3 = INT64_C(0);
-	l4 = vader_box_eq(l7, l8);
-	l3 = std_core$write_bool(l1, l3, l4);
-	l3 = std_core$write_string_at(l1, l3, 1u);
-	l4 = l7.payload.obj == l0;
-	l3 = std_core$write_bool(l1, l3, l4);
-	l3 = std_core$write_string_at(l1, l3, 1u);
-	l4 = l7.payload.obj != l0;
-	l3 = std_core$write_bool(l1, l3, l4);
-	t0 = std_core$finish_buffer(l1, l3);
+	l4 = l2 == l1;
+	l3 = std_core$write_bool(l5, l3, l4);
+	l3 = std_core$write_string_at(l5, l3, 1u);
+	l4 = l2 == l0;
+	l3 = std_core$write_bool(l5, l3, l4);
+	l3 = std_core$write_string_at(l5, l3, 1u);
+	l4 = l2 != l0;
+	l3 = std_core$write_bool(l5, l3, l4);
+	t0 = std_core$finish_buffer(l5, l3);
 	std_console$println__string(t0);
-	l7 = vader_ref_box(l0);
-	l8 = vader_box_obj(0u, NULL);
-	l1 = (void*) vader_buffer_new((size_t) INT64_C(17));
+	l1 = l0;
+	l2 = vader_box_obj(0u, NULL).payload.obj;
+	l5 = (void*) vader_buffer_new((size_t) INT64_C(17));
 	l3 = INT64_C(0);
-	l4 = l7.payload.obj == l0;
-	l3 = std_core$write_bool(l1, l3, l4);
-	l3 = std_core$write_string_at(l1, l3, 1u);
-	l4 = l8.payload.obj == l0;
-	l3 = std_core$write_bool(l1, l3, l4);
-	l3 = std_core$write_string_at(l1, l3, 1u);
-	l4 = !(vader_box_eq(l7, l8));
-	l3 = std_core$write_bool(l1, l3, l4);
-	t0 = std_core$finish_buffer(l1, l3);
+	l4 = l1 == l0;
+	l3 = std_core$write_bool(l5, l3, l4);
+	l3 = std_core$write_string_at(l5, l3, 1u);
+	l4 = l2 == l0;
+	l3 = std_core$write_bool(l5, l3, l4);
+	l3 = std_core$write_string_at(l5, l3, 1u);
+	l4 = l1 != l2;
+	l3 = std_core$write_bool(l5, l3, l4);
+	t0 = std_core$finish_buffer(l5, l3);
 	std_console$println__string(t0);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }

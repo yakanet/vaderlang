@@ -52,11 +52,11 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static vader_string_t snippet$bird_name(void* l0);
 static vader_string_t snippet$describe(int32_t l0);
-static vader_string_t snippet$furry_name(vader_box_t l0);
-static vader_string_t snippet$furry_or_bird(vader_box_t l0);
+static vader_string_t snippet$furry_name(void* l0);
+static vader_string_t snippet$furry_or_bird(void* l0);
 static int32_t snippet$main(void);
 static vader_string_t snippet$not_dog(int32_t l0, bool l1);
-static vader_box_t snippet$pick(int32_t l0);
+static void* snippet$pick(int32_t l0);
 static void std_console$println__string(vader_string_t l0);
 static void std_console$write(uint8_t l0, vader_string_t l1);
 static int32_t std_console$write_bytes(uint8_t l0, void* l1, int64_t l2);
@@ -68,7 +68,7 @@ static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf)
 
 const vader_type_info_t vader_type_info_table[15] = {
 	[2] = { .slot_size = 4 },
-	[3] = { .slot_size = 16 },
+	[3] = { .slot_size = 8 },
 	[4] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Bird_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Bird_t, f_name) },
@@ -84,10 +84,10 @@ const vader_type_info_t vader_type_info_table[15] = {
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Dog_t, f_name) },
 		.string_count = 1,
 	},
-	[7] = { .slot_size = 16 },
+	[7] = { .slot_size = 8 },
 	[8] = { .slot_size = 4 },
 	[9] = { .slot_size = 1 },
-	[10] = { .slot_size = 16 },
+	[10] = { .slot_size = 8 },
 	[11] = { .slot_size = 8 },
 	[12] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
@@ -136,7 +136,7 @@ static void vader_host_system_posix$sys_end_on_broken_pipe(void) {
 
 #pragma GCC diagnostic pop
 
-static vader_box_t snippet$pick(int32_t l0) {
+static void* snippet$pick(int32_t l0) {
 	void* t0 = NULL;
 	void** gc_raw_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
@@ -146,33 +146,30 @@ static vader_box_t snippet$pick(int32_t l0) {
 		vader_obj_header_init(_a0_obj, 6u);
 		_a0_obj->f_name = 1u;
 		t0 = (void*) _a0_obj;
-		{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
+		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (!(l0 == INT32_C(1))) {
 		vader_struct_snippet$Bird_t* _a1_obj = (vader_struct_snippet$Bird_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Bird_t));
 		vader_obj_header_init(_a1_obj, 4u);
 		_a1_obj->f_name = 3u;
 		t0 = (void*) _a1_obj;
-		{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
+		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	vader_struct_snippet$Cat_t* _a2_obj = (vader_struct_snippet$Cat_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Cat_t));
 	vader_obj_header_init(_a2_obj, 5u);
 	_a2_obj->f_name = 2u;
 	t0 = (void*) _a2_obj;
-	{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
+	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
-static vader_string_t snippet$furry_name(vader_box_t l0) {
-	void* t0;
-	vader_string_t t1;
-	if (l0.tag == 6u) {
-		t0 = l0.payload.obj;
-		t1 = ((vader_struct_snippet$Dog_t*) t0)->f_name;
-		return t1;
+static vader_string_t snippet$furry_name(void* l0) {
+	vader_string_t t0;
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 6u)) {
+		t0 = ((vader_struct_snippet$Dog_t*) l0)->f_name;
+		return t0;
 	}
-	t0 = l0.payload.obj;
-	t1 = ((vader_struct_snippet$Cat_t*) t0)->f_name;
-	return t1;
+	t0 = ((vader_struct_snippet$Cat_t*) l0)->f_name;
+	return t0;
 }
 
 static vader_string_t snippet$bird_name(void* l0) {
@@ -182,48 +179,45 @@ static vader_string_t snippet$bird_name(void* l0) {
 }
 
 static vader_string_t snippet$describe(int32_t l0) {
-	vader_box_t l1 = vader_box_null();
+	void* l1 = NULL;
 	bool l2;
 	vader_string_t l3 = 0;
-	void* t0 = NULL;
-	vader_string_t t1 = 0;
-	vader_box_t* gc_roots[1] = { &l1 };
-	void** gc_raw_roots[1] = { &t0 };
-	vader_string_t* gc_atom_roots[2] = { &l3, &t1 };
+	vader_string_t t0 = 0;
+	void** gc_raw_roots[1] = { &l1 };
+	vader_string_t* gc_atom_roots[2] = { &l3, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l1 = snippet$pick(l0);
-	if (l1.tag == 6u) {
+	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 6u)) {
 		l2 = true;
 	} else {
-		l2 = l1.tag == 5u;
+		l2 = (l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 5u);
 	}
 	if (!(l2)) {
-		t0 = l1.payload.obj;
-		l3 = snippet$bird_name(t0);
-		t1 = concat_2(5u, l3);
-		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
+		l3 = snippet$bird_name(l1);
+		t0 = concat_2(5u, l3);
+		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	l3 = snippet$furry_name(l1);
-	t1 = concat_2(4u, l3);
-	{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
+	t0 = concat_2(4u, l3);
+	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 static vader_string_t snippet$not_dog(int32_t l0, bool l1) {
-	vader_box_t l2 = vader_box_null();
+	void* l2 = NULL;
 	bool l3;
 	vader_string_t l4 = 0;
 	vader_string_t t0 = 0;
-	vader_box_t* gc_roots[1] = { &l2 };
+	void** gc_raw_roots[1] = { &l2 };
 	vader_string_t* gc_atom_roots[2] = { &l4, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 0u, gc_roots, NULL, 0u, NULL, 2u, gc_atom_roots,
+		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l2 = snippet$pick(l0);
-	if (l2.tag == 6u) {
+	if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 6u)) {
 		l3 = true;
 	} else {
 		l3 = l1;
@@ -236,17 +230,14 @@ static vader_string_t snippet$not_dog(int32_t l0, bool l1) {
 	{ vader_gc_top = gc_frame.prev; return 6u; }
 }
 
-static vader_string_t snippet$furry_or_bird(vader_box_t l0) {
-	void* t0;
-	vader_string_t t1;
-	if (l0.tag == 5u) {
-		t0 = l0.payload.obj;
-		t1 = ((vader_struct_snippet$Cat_t*) t0)->f_name;
-		return t1;
+static vader_string_t snippet$furry_or_bird(void* l0) {
+	vader_string_t t0;
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 5u)) {
+		t0 = ((vader_struct_snippet$Cat_t*) l0)->f_name;
+		return t0;
 	}
-	t0 = l0.payload.obj;
-	t1 = ((vader_struct_snippet$Bird_t*) t0)->f_name;
-	return t1;
+	t0 = ((vader_struct_snippet$Bird_t*) l0)->f_name;
+	return t0;
 }
 
 static int32_t snippet$main(void) {

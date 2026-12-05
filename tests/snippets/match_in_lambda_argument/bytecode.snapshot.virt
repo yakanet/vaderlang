@@ -1,7 +1,7 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 3,4
+type 2 union ref 3,4
 type 3 struct snippet$Circle { radius:6 }
 type 4 struct snippet$Square { side:6 }
 type 5 fn (2) -> 6
@@ -25,7 +25,7 @@ import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe he
 impl 8 std_core$ByteAccess
 export main 1
 
-fn 0 snippet$apply (any,ref) -> i32
+fn 0 snippet$apply (ref,ref) -> i32
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   call.indirect 5   ; fn
@@ -38,7 +38,7 @@ fn 1 snippet$main () -> i32
   local total i32
   local __for_len_1 i64
   local __for_i_2 i64
-  local s any
+  local $fn_ref_16 ref
   local $call_17 i32
   i32.const 2
   struct.new 3   ; snippet$Circle
@@ -65,11 +65,11 @@ fn 1 snippet$main () -> i32
       local.get 0   ; $struct_1
       local.get 4   ; __for_i_2
       array.get 13   ; union[]
-      local.set 5   ; s
-      fn.ref 2 5   ; __lambda_snippet_0 fn
       local.set 1   ; $struct_3
-      local.get 5   ; s
+      fn.ref 2 5   ; __lambda_snippet_0 fn
+      local.set 5   ; $fn_ref_16
       local.get 1   ; $struct_3
+      local.get 5   ; $fn_ref_16
       call 0   ; snippet$apply
       local.set 6   ; $call_17
       local.get 2   ; total
@@ -104,7 +104,7 @@ fn 1 snippet$main () -> i32
   return
 end
 
-fn 2 __lambda_snippet_0 (any) -> i32
+fn 2 __lambda_snippet_0 (ref) -> i32
   local name string
   local size i32
   local $call_18 i64

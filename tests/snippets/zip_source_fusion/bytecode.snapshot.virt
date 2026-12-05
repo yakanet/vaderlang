@@ -13,7 +13,7 @@ type 10 array 9
 type 11 struct std_core$Stop {  }
 type 12 ref std_core$Iterator
 type 13 struct std_iter$__gen_state_std_iter_0 { s0:6,s1:6,s2:8,s3:8,state:3 }
-type 14 union 2,11
+type 14 union ref 2,11
 type 15 ref $genstate_zip
 type 16 array 11
 string 0 ":"
@@ -162,11 +162,12 @@ fn 3 snippet$main () -> i32
   local $idx_28 i32
   local x i32
   local __iter_0 any
-  local __step_1 any
   local n i64
   local $len_66 i64
   local $len_126 i64
   local __consumed_9 bool
+  local __consumed_12 ref
+  local x ref
   local x i32
   local $cast_293 i64
   local $cast_298 i64
@@ -246,13 +247,12 @@ fn 3 snippet$main () -> i32
   local.set 2   ; self
   loop $L3 void
     local.get 10   ; __iter_0
-    virtual.call 1 std_core$Iterator.next -> any
-    local.tee 11   ; __step_1
+    virtual.call 1 std_core$Iterator.next -> ref
+    local.tee 3   ; other
     type_check 11   ; std_core$Stop
     if $L4 void
     else
-      local.get 11   ; __step_1
-      ref.cast 2   ; __Tuple_i32_i32_3103e027
+      local.get 3   ; other
       call 0   ; snippet$product
       local.set 7   ; $idx_27
       local.get 2   ; self
@@ -282,35 +282,35 @@ fn 3 snippet$main () -> i32
   local.set 6   ; $len_20
   local.get 3   ; other
   array.len
-  local.set 12   ; n
+  local.set 11   ; n
   local.get 4   ; out
   array.len
-  local.set 13   ; $len_66
-  local.get 12   ; n
-  local.get 13   ; $len_66
+  local.set 12   ; $len_66
+  local.get 11   ; n
+  local.get 12   ; $len_66
   i64.lt
   if $L5 void
     local.get 3   ; other
     array.len
-    local.set 12   ; n
+    local.set 11   ; n
   else
     local.get 4   ; out
     array.len
-    local.set 12   ; n
+    local.set 11   ; n
   end $L5
   i64.const 0
-  local.set 13   ; $len_66
+  local.set 12   ; $len_66
   loop $L6 void
-    local.get 13   ; $len_66
-    local.get 12   ; n
+    local.get 12   ; $len_66
+    local.get 11   ; n
     i64.lt
     if $L7 void
       local.get 3   ; other
-      local.get 13   ; $len_66
+      local.get 12   ; $len_66
       load_slot_i32
       local.set 7   ; $idx_27
       local.get 4   ; out
-      local.get 13   ; $len_66
+      local.get 12   ; $len_66
       load_slot_i32
       local.set 8   ; $idx_28
       local.get 7   ; $idx_27
@@ -323,10 +323,10 @@ fn 3 snippet$main () -> i32
         i64.checked_add
         local.set 6   ; $len_20
       end $L8
-      local.get 13   ; $len_66
+      local.get 12   ; $len_66
       i64.const 1
       i64.add
-      local.set 13   ; $len_66
+      local.set 12   ; $len_66
       br $L6
     end $L7
   end $L6
@@ -357,13 +357,12 @@ fn 3 snippet$main () -> i32
   local.set 6   ; $len_20
   loop $L9 void
     local.get 10   ; __iter_0
-    virtual.call 1 std_core$Iterator.next -> any
-    local.tee 11   ; __step_1
+    virtual.call 1 std_core$Iterator.next -> ref
+    local.tee 3   ; other
     type_check 11   ; std_core$Stop
     if $L10 void
     else
-      local.get 11   ; __step_1
-      ref.cast 2   ; __Tuple_i32_i32_3103e027
+      local.get 3   ; other
       call 1   ; snippet$left_bigger
       if $L11 void
         local.get 6   ; $len_20
@@ -400,36 +399,36 @@ fn 3 snippet$main () -> i32
     local.set 6   ; $len_20
     local.get 2   ; self
     array.len
-    local.set 13   ; $len_66
+    local.set 12   ; $len_66
     local.get 3   ; other
     array.len
-    local.set 14   ; $len_126
-    local.get 13   ; $len_66
-    local.get 14   ; $len_126
+    local.set 13   ; $len_126
+    local.get 12   ; $len_66
+    local.get 13   ; $len_126
     i64.lt
     if $L13 void
       local.get 2   ; self
       array.len
-      local.set 12   ; n
+      local.set 11   ; n
     else
       local.get 3   ; other
       array.len
-      local.set 12   ; n
+      local.set 11   ; n
     end $L13
     i64.const 0
-    local.set 13   ; $len_66
+    local.set 12   ; $len_66
     block $L14 void
       loop $L15 void
-        local.get 13   ; $len_66
-        local.get 12   ; n
+        local.get 12   ; $len_66
+        local.get 11   ; n
         i64.lt
         if $L16 void
           local.get 2   ; self
-          local.get 13   ; $len_66
+          local.get 12   ; $len_66
           load_slot_i32
           local.set 7   ; $idx_27
           local.get 3   ; other
-          local.get 13   ; $len_66
+          local.get 12   ; $len_66
           load_slot_i32
           local.set 8   ; $idx_28
           local.get 7   ; $idx_27
@@ -447,10 +446,10 @@ fn 3 snippet$main () -> i32
           local.get 5   ; n
           i64.ge
           br_if $L14
-          local.get 13   ; $len_66
+          local.get 12   ; $len_66
           i64.const 1
           i64.add
-          local.set 13   ; $len_66
+          local.set 12   ; $len_66
           br $L15
         end $L16
       end $L15
@@ -474,15 +473,15 @@ fn 3 snippet$main () -> i32
   local.get 1   ; b
   local.set 4   ; out
   bool.const false
-  local.set 15   ; __consumed_9
+  local.set 14   ; __consumed_9
   local.get 3   ; other
   array.len
-  local.set 12   ; n
+  local.set 11   ; n
   local.get 4   ; out
   array.len
-  local.set 13   ; $len_66
-  local.get 12   ; n
-  local.get 13   ; $len_66
+  local.set 12   ; $len_66
+  local.get 11   ; n
+  local.get 12   ; $len_66
   i64.lt
   if $L17 void
     local.get 3   ; other
@@ -494,19 +493,19 @@ fn 3 snippet$main () -> i32
     local.set 6   ; $len_20
   end $L17
   i64.const 0
-  local.set 12   ; n
+  local.set 11   ; n
   block $L18 void
     loop $L19 void
-      local.get 12   ; n
+      local.get 11   ; n
       local.get 6   ; $len_20
       i64.lt
       if $L20 void
         local.get 3   ; other
-        local.get 12   ; n
+        local.get 11   ; n
         load_slot_i32
         local.set 7   ; $idx_27
         local.get 4   ; out
-        local.get 12   ; n
+        local.get 11   ; n
         load_slot_i32
         local.set 8   ; $idx_28
         local.get 7   ; $idx_27
@@ -515,22 +514,22 @@ fn 3 snippet$main () -> i32
         call 1   ; snippet$left_bigger
         if $L21 void
           bool.const true
-          local.set 15   ; __consumed_9
+          local.set 14   ; __consumed_9
           br $L18
         end $L21
-        local.get 12   ; n
+        local.get 11   ; n
         i64.const 1
         i64.add
-        local.set 12   ; n
+        local.set 11   ; n
         br $L19
       end $L20
     end $L19
     bool.const false
-    local.set 15   ; __consumed_9
+    local.set 14   ; __consumed_9
   end $L18
   local.get 2   ; self
   local.get 5   ; n
-  local.get 15   ; __consumed_9
+  local.get 14   ; __consumed_9
   call 8   ; std_core$write_bool
   local.set 5   ; n
   local.get 2   ; self
@@ -538,26 +537,26 @@ fn 3 snippet$main () -> i32
   call 5   ; std_core$finish_buffer
   call 12   ; std_console$println__string
   local.get 0   ; a
-  local.set 2   ; self
-  local.get 1   ; b
   local.set 3   ; other
+  local.get 1   ; b
+  local.set 4   ; out
   null.const
-  local.set 11   ; __step_1
-  local.get 2   ; self
-  array.len
-  local.set 6   ; $len_20
+  local.set 15   ; __consumed_12
   local.get 3   ; other
   array.len
-  local.set 12   ; n
+  local.set 6   ; $len_20
+  local.get 4   ; out
+  array.len
+  local.set 11   ; n
   local.get 6   ; $len_20
-  local.get 12   ; n
+  local.get 11   ; n
   i64.lt
   if $L22 void
-    local.get 2   ; self
+    local.get 3   ; other
     array.len
     local.set 5   ; n
   else
-    local.get 3   ; other
+    local.get 4   ; out
     array.len
     local.set 5   ; n
   end $L22
@@ -569,22 +568,22 @@ fn 3 snippet$main () -> i32
       local.get 5   ; n
       i64.lt
       if $L25 void
-        local.get 2   ; self
+        local.get 3   ; other
         local.get 6   ; $len_20
         load_slot_i32
         local.set 7   ; $idx_27
-        local.get 3   ; other
+        local.get 4   ; out
         local.get 6   ; $len_20
         load_slot_i32
         local.set 8   ; $idx_28
         local.get 7   ; $idx_27
         local.get 8   ; $idx_28
         struct.new 2   ; __Tuple_i32_i32_3103e027
-        local.tee 4   ; out
+        local.tee 16   ; x
         call 1   ; snippet$left_bigger
         if $L26 void
-          local.get 4   ; out
-          local.set 11   ; __step_1
+          local.get 16   ; x
+          local.set 15   ; __consumed_12
           br $L23
         end $L26
         local.get 6   ; $len_20
@@ -595,51 +594,49 @@ fn 3 snippet$main () -> i32
       end $L25
     end $L24
     null.const
-    local.set 11   ; __step_1
+    local.set 15   ; __consumed_12
   end $L23
-  local.get 11   ; __step_1
-  local.tee 10   ; __iter_0
+  local.get 15   ; __consumed_12
+  local.tee 2   ; self
   type_check 0   ; null
   if $L27 void
   else
     i64.const 53
     buffer.new
-    local.set 2   ; self
+    local.set 3   ; other
     i64.const 0
     local.set 5   ; n
-    local.get 2   ; self
+    local.get 3   ; other
     local.get 5   ; n
     string.const 8   ; "find fused: "
     call 6   ; std_core$write_string_at
     local.set 5   ; n
-    local.get 10   ; __iter_0
-    ref.cast 2   ; __Tuple_i32_i32_3103e027
+    local.get 2   ; self
     struct.get 2 0   ; __Tuple_i32_i32_3103e027._0
     ref.cast 3   ; i32
     i32.to_i64
     local.set 6   ; $len_20
-    local.get 2   ; self
+    local.get 3   ; other
     local.get 5   ; n
     local.get 6   ; $len_20
     call 7   ; std_core$write_int
     local.set 5   ; n
-    local.get 2   ; self
+    local.get 3   ; other
     local.get 5   ; n
     string.const 1   ; " "
     call 6   ; std_core$write_string_at
     local.set 5   ; n
-    local.get 10   ; __iter_0
-    ref.cast 2   ; __Tuple_i32_i32_3103e027
+    local.get 2   ; self
     struct.get 2 1   ; __Tuple_i32_i32_3103e027._1
     ref.cast 3   ; i32
     i32.to_i64
     local.set 6   ; $len_20
-    local.get 2   ; self
+    local.get 3   ; other
     local.get 5   ; n
     local.get 6   ; $len_20
     call 7   ; std_core$write_int
     local.set 5   ; n
-    local.get 2   ; self
+    local.get 3   ; other
     local.get 5   ; n
     call 5   ; std_core$finish_buffer
     call 12   ; std_console$println__string
@@ -655,9 +652,9 @@ fn 3 snippet$main () -> i32
   local.set 6   ; $len_20
   local.get 3   ; other
   array.len
-  local.set 12   ; n
+  local.set 11   ; n
   local.get 6   ; $len_20
-  local.get 12   ; n
+  local.get 11   ; n
   i64.lt
   if $L28 void
     local.get 2   ; self
@@ -688,17 +685,17 @@ fn 3 snippet$main () -> i32
         local.get 9   ; x
         struct.new 2   ; __Tuple_i32_i32_3103e027
         call 0   ; snippet$product
-        local.tee 16   ; x
+        local.tee 17   ; x
         i32.const 10
         i32.eq
         if $L32 void
         else
-          local.get 16   ; x
+          local.get 17   ; x
           i32.const 15
           i32.gt
           br_if $L29
           local.get 7   ; $idx_27
-          local.get 16   ; x
+          local.get 17   ; x
           i32.checked_add
           local.set 7   ; $idx_27
         end $L32
@@ -738,12 +735,12 @@ fn 3 snippet$main () -> i32
   local.set 5   ; n
   local.get 2   ; self
   array.len
-  local.set 12   ; n
+  local.set 11   ; n
   local.get 1   ; b
   array.len
-  local.set 13   ; $len_66
-  local.get 12   ; n
-  local.get 13   ; $len_66
+  local.set 12   ; $len_66
+  local.get 11   ; n
+  local.get 12   ; $len_66
   i64.lt
   if $L33 void
     local.get 2   ; self
@@ -755,18 +752,18 @@ fn 3 snippet$main () -> i32
     local.set 6   ; $len_20
   end $L33
   i64.const 0
-  local.set 12   ; n
+  local.set 11   ; n
   loop $L34 void
-    local.get 12   ; n
+    local.get 11   ; n
     local.get 6   ; $len_20
     i64.lt
     if $L35 void
       local.get 2   ; self
-      local.get 12   ; n
+      local.get 11   ; n
       load_slot_i32
       local.set 7   ; $idx_27
       local.get 1   ; b
-      local.get 12   ; n
+      local.get 11   ; n
       load_slot_i32
       local.set 8   ; $idx_28
       local.get 7   ; $idx_27
@@ -774,64 +771,64 @@ fn 3 snippet$main () -> i32
       struct.new_stack 2   ; __Tuple_i32_i32_3103e027
       local.set 3   ; other
       local.get 5   ; n
-      local.set 13   ; $len_66
+      local.set 12   ; $len_66
       i64.const 77
       buffer.new
       local.set 4   ; out
       i64.const 0
-      local.set 14   ; $len_126
+      local.set 13   ; $len_126
       local.get 4   ; out
-      local.get 14   ; $len_126
+      local.get 13   ; $len_126
       string.const 10   ; "indexed fused: "
       call 6   ; std_core$write_string_at
-      local.set 14   ; $len_126
+      local.set 13   ; $len_126
       local.get 4   ; out
-      local.get 14   ; $len_126
-      local.get 13   ; $len_66
+      local.get 13   ; $len_126
+      local.get 12   ; $len_66
       call 7   ; std_core$write_int
-      local.set 14   ; $len_126
+      local.set 13   ; $len_126
       local.get 4   ; out
-      local.get 14   ; $len_126
+      local.get 13   ; $len_126
       string.const 1   ; " "
       call 6   ; std_core$write_string_at
-      local.set 14   ; $len_126
+      local.set 13   ; $len_126
       local.get 3   ; other
       struct.get 2 0   ; __Tuple_i32_i32_3103e027._0
       ref.cast 3   ; i32
       i32.to_i64
-      local.set 17   ; $cast_293
+      local.set 18   ; $cast_293
       local.get 4   ; out
-      local.get 14   ; $len_126
-      local.get 17   ; $cast_293
+      local.get 13   ; $len_126
+      local.get 18   ; $cast_293
       call 7   ; std_core$write_int
-      local.set 14   ; $len_126
+      local.set 13   ; $len_126
       local.get 4   ; out
-      local.get 14   ; $len_126
+      local.get 13   ; $len_126
       string.const 1   ; " "
       call 6   ; std_core$write_string_at
-      local.set 14   ; $len_126
+      local.set 13   ; $len_126
       local.get 3   ; other
       struct.get 2 1   ; __Tuple_i32_i32_3103e027._1
       ref.cast 3   ; i32
       i32.to_i64
-      local.set 18   ; $cast_298
+      local.set 19   ; $cast_298
       local.get 4   ; out
-      local.get 14   ; $len_126
-      local.get 18   ; $cast_298
+      local.get 13   ; $len_126
+      local.get 19   ; $cast_298
       call 7   ; std_core$write_int
-      local.set 14   ; $len_126
+      local.set 13   ; $len_126
       local.get 4   ; out
-      local.get 14   ; $len_126
+      local.get 13   ; $len_126
       call 5   ; std_core$finish_buffer
       call 12   ; std_console$println__string
       local.get 5   ; n
       i64.const 1
       i64.checked_add
       local.set 5   ; n
-      local.get 12   ; n
+      local.get 11   ; n
       i64.const 1
       i64.add
-      local.set 12   ; n
+      local.set 11   ; n
       br $L34
     end $L35
   end $L34
@@ -851,45 +848,45 @@ fn 3 snippet$main () -> i32
   local.set 6   ; $len_20
   local.get 0   ; a
   array.len
-  local.set 13   ; $len_66
+  local.set 12   ; $len_66
   local.get 2   ; self
   array.len
-  local.set 14   ; $len_126
-  local.get 13   ; $len_66
-  local.get 14   ; $len_126
+  local.set 13   ; $len_126
+  local.get 12   ; $len_66
+  local.get 13   ; $len_126
   i64.lt
   if $L36 void
     local.get 0   ; a
     array.len
-    local.set 12   ; n
+    local.set 11   ; n
   else
     local.get 2   ; self
     array.len
-    local.set 12   ; n
+    local.set 11   ; n
   end $L36
   i64.const 0
-  local.set 13   ; $len_66
+  local.set 12   ; $len_66
   loop $L37 void
-    local.get 13   ; $len_66
-    local.get 12   ; n
+    local.get 12   ; $len_66
+    local.get 11   ; n
     i64.lt
     if $L38 void
       local.get 0   ; a
-      local.get 13   ; $len_66
+      local.get 12   ; $len_66
       load_slot_i32
       drop
       local.get 2   ; self
-      local.get 13   ; $len_66
+      local.get 12   ; $len_66
       load_slot_i32
       drop
       local.get 6   ; $len_20
       i64.const 1
       i64.checked_add
       local.set 6   ; $len_20
-      local.get 13   ; $len_66
+      local.get 12   ; $len_66
       i64.const 1
       i64.add
-      local.set 13   ; $len_66
+      local.set 12   ; $len_66
       br $L37
     end $L38
   end $L37
@@ -1216,7 +1213,7 @@ fn 13 std_iter$zip__i32__i32 (ref,ref) -> any
   return
 end
 
-fn 14 std_iter$__gen_state_std_iter_0$Iterator$next (ref) -> any
+fn 14 std_iter$__gen_state_std_iter_0$Iterator$next (ref) -> ref
   local $field_12 i64
   local $field_13 i64
   local $add_22 i64

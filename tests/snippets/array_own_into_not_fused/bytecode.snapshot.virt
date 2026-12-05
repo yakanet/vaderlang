@@ -11,13 +11,13 @@ type 8 ref std_core$Iterator
 type 9 scalar i32
 type 10 scalar string
 type 11 struct snippet$$genstate_scaled { s0:2,s1:2,s2:19,s3:19,s4:3,state:9 }
-type 12 union 3,13
+type 12 union ref 3,13
 type 13 struct std_core$Stop {  }
 type 14 struct snippet$$genstate_labels { s0:2,s1:2,s2:19,s3:19,s4:3,state:9 }
-type 15 union 16,13
+type 15 union ref 16,13
 type 16 struct snippet$Label { s:10 }
 type 17 struct snippet$$genstate_shifted { s0:6,s1:6,s2:19,s3:19,s4:7,state:9 }
-type 18 union 7,13
+type 18 union ref 7,13
 type 19 scalar i64
 type 20 struct std_core$Buffer {  }
 type 21 scalar u8
@@ -104,7 +104,7 @@ end
 fn 3 snippet$drain (any) -> i32
   local n i32
   local __iter_0 any
-  local __step_1 any
+  local __step_1 ref
   local $field_9 i32
   i32.const 0
   local.set 1   ; n
@@ -112,13 +112,12 @@ fn 3 snippet$drain (any) -> i32
   local.set 2   ; __iter_0
   loop $L0 void
     local.get 2   ; __iter_0
-    virtual.call 1 std_core$Iterator.next -> any
+    virtual.call 1 std_core$Iterator.next -> ref
     local.tee 3   ; __step_1
     type_check 13   ; std_core$Stop
     if $L1 void
     else
       local.get 3   ; __step_1
-      ref.cast 3   ; snippet$Mon
       struct.get 3 0   ; snippet$Mon.v
       ref.cast 9   ; i32
       local.set 4   ; $field_9
@@ -136,7 +135,7 @@ end
 fn 4 snippet$join_labels (any) -> string
   local out string
   local __iter_0 any
-  local __step_1 any
+  local __step_1 ref
   local $field_9 string
   string.const 0   ; ""
   local.set 1   ; out
@@ -144,13 +143,12 @@ fn 4 snippet$join_labels (any) -> string
   local.set 2   ; __iter_0
   loop $L0 void
     local.get 2   ; __iter_0
-    virtual.call 1 std_core$Iterator.next -> any
+    virtual.call 1 std_core$Iterator.next -> ref
     local.tee 3   ; __step_1
     type_check 13   ; std_core$Stop
     if $L1 void
     else
       local.get 3   ; __step_1
-      ref.cast 16   ; snippet$Label
       struct.get 16 0   ; snippet$Label.s
       ref.cast 10   ; string
       local.set 4   ; $field_9
@@ -173,7 +171,6 @@ fn 5 snippet$main () -> i32
   local $struct_17 ref
   local sum i32
   local __iter_0 any
-  local __step_1 any
   local x i32
   i64.const 20
   buffer.new
@@ -215,17 +212,16 @@ fn 5 snippet$main () -> i32
   local.set 5   ; __iter_0
   loop $L0 void
     local.get 5   ; __iter_0
-    virtual.call 1 std_core$Iterator.next -> any
-    local.tee 6   ; __step_1
+    virtual.call 1 std_core$Iterator.next -> ref
+    local.tee 0   ; __buf_0
     type_check 13   ; std_core$Stop
     if $L1 void
     else
-      local.get 6   ; __step_1
-      ref.cast 7   ; snippet$Pt
+      local.get 0   ; __buf_0
       call 9   ; __lambda_snippet_0
-      local.set 7   ; x
+      local.set 6   ; x
       local.get 4   ; sum
-      local.get 7   ; x
+      local.get 6   ; x
       i32.checked_add
       local.set 4   ; sum
       br $L0
@@ -252,7 +248,7 @@ fn 5 snippet$main () -> i32
   return
 end
 
-fn 6 snippet$$genstate_scaled$Iterator$next (ref) -> any
+fn 6 snippet$$genstate_scaled$Iterator$next (ref) -> ref
   local $field_12 i64
   local $field_13 i64
   local $add_22 i64
@@ -410,7 +406,7 @@ fn 6 snippet$$genstate_scaled$Iterator$next (ref) -> any
   end $L0
 end
 
-fn 7 snippet$$genstate_labels$Iterator$next (ref) -> any
+fn 7 snippet$$genstate_labels$Iterator$next (ref) -> ref
   local $field_12 i64
   local $field_13 i64
   local $add_22 i64
@@ -589,7 +585,7 @@ fn 7 snippet$$genstate_labels$Iterator$next (ref) -> any
   end $L0
 end
 
-fn 8 snippet$$genstate_shifted$Iterator$next (ref) -> any
+fn 8 snippet$$genstate_shifted$Iterator$next (ref) -> ref
   local $field_12 i64
   local $field_13 i64
   local $add_22 i64

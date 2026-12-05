@@ -69,7 +69,7 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static vader_string_t concat_4(vader_string_t l0, vader_string_t l1, vader_string_t l2, vader_string_t l3);
 static vader_string_t concat_6(vader_string_t l0, vader_string_t l1, vader_string_t l2, vader_string_t l3, vader_string_t l4, vader_string_t l5);
-static uint64_t snippet$arithmetic(vader_box_t l0);
+static uint64_t snippet$arithmetic(void* l0);
 static vader_string_t snippet$beside_optional(bool l0, vader_box_t l1);
 static int32_t snippet$main(void);
 static uint8_t snippet$nested(vader_box_t l0, bool l1, int32_t l2);
@@ -96,7 +96,7 @@ const vader_type_info_t vader_type_info_table[15] = {
 	[5] = { .slot_size = 4 },
 	[6] = { .slot_size = 1 },
 	[7] = { .slot_size = 8 },
-	[8] = { .slot_size = 16 },
+	[8] = { .slot_size = 8 },
 	[9] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Probe_t),
 		.slot_size = 8,
@@ -187,18 +187,16 @@ static int64_t snippet$wide_if(bool l0) {
 	return INT64_C(9000000000);
 }
 
-static uint64_t snippet$arithmetic(vader_box_t l0) {
+static uint64_t snippet$arithmetic(void* l0) {
 	uint64_t l1, l2;
 	int64_t t0;
-	void* t1;
-	bool t2;
-	uint64_t t3;
-	if (l0.tag == 9u) {
+	bool t1;
+	uint64_t t2;
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 9u)) {
 		t0 = (INT64_C(1) << INT64_C(40));
 		l1 = (uint64_t) (int64_t) t0;
-		t1 = l0.payload.obj;
-		t2 = ((vader_struct_snippet$Probe_t*) t1)->f_flag;
-		if (t2) {
+		t1 = ((vader_struct_snippet$Probe_t*) l0)->f_flag;
+		if (t1) {
 			l2 = (uint64_t) 1;
 		} else {
 			l2 = (uint64_t) 2;
@@ -206,12 +204,11 @@ static uint64_t snippet$arithmetic(vader_box_t l0) {
 		t0 = vader_chk_add(u64, l1, l2);
 		return (uint64_t) (int64_t) t0;
 	}
-	if (!(l0.tag == 10u)) {
+	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 10u))) {
 		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 	}
-	t1 = l0.payload.obj;
-	t3 = ((vader_struct_snippet$Wide_t*) t1)->f_n;
-	return t3;
+	t2 = ((vader_struct_snippet$Wide_t*) l0)->f_n;
+	return t2;
 }
 
 static vader_string_t snippet$optional(bool l0, bool l1) {
@@ -444,14 +441,14 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a5_obj, 9u);
 	_a5_obj->f_flag = true;
 	t4 = (void*) _a5_obj;
-	l6 = snippet$arithmetic(vader_ref_box(t4));
+	l6 = snippet$arithmetic(t4);
 	l2 = std_core$write_unsigned(l0, l2, l6);
 	l2 = std_core$write_string_at(l0, l2, 12u);
 	vader_struct_snippet$Probe_t* _a6_obj = (vader_struct_snippet$Probe_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Probe_t));
 	vader_obj_header_init(_a6_obj, 9u);
 	_a6_obj->f_flag = false;
 	t4 = (void*) _a6_obj;
-	l6 = snippet$arithmetic(vader_ref_box(t4));
+	l6 = snippet$arithmetic(t4);
 	l2 = std_core$write_unsigned(l0, l2, l6);
 	l3 = std_core$finish_buffer(l0, l2);
 	l2 = (int64_t) vader_string_byte_len(l3);
@@ -464,7 +461,7 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a7_obj, 10u);
 	_a7_obj->f_n = (uint64_t) 3;
 	t4 = (void*) _a7_obj;
-	l6 = snippet$arithmetic(vader_ref_box(t4));
+	l6 = snippet$arithmetic(t4);
 	l2 = std_core$write_unsigned(l0, l2, l6);
 	t2 = std_core$finish_buffer(l0, l2);
 	std_console$println__string(t2);

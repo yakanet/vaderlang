@@ -11,28 +11,28 @@ type 8 ref std_core$Iterator
 type 9 ref std_core$Iterator
 type 10 struct snippet$Point { x:2,y:2 }
 type 11 scalar string
-type 12 union 2,0
+type 12 union any 2,0
 type 13 struct std_core$Buffer {  }
 type 14 array 2
 type 15 array 10
 type 16 ref std_core$Iterator
 type 17 array 11
 type 18 struct std_core$__gen_state_std_core_0 { s0:14,s1:3,s2:3,state:2 }
-type 19 union 2,20
+type 19 union any 2,20
 type 20 struct std_core$Stop {  }
 type 21 struct std_core$__gen_state_std_core_1 { s0:15,s1:3,s2:3,state:2 }
-type 22 union 10,20
+type 22 union ref 10,20
 type 23 struct std_core$__gen_state_std_core_2 { s0:17,s1:3,s2:3,state:2 }
-type 24 union 20,11
+type 24 union any 20,11
 type 25 scalar u8
 type 26 array 25
 type 27 fn (3,3) -> 3
 type 28 ref std_core$Iterator
 type 29 fn (30) -> 4
 type 30 ref _
-type 31 union 30,0
+type 31 union any 30,0
 type 32 struct std_iter$$genstate_filter { s0:28,s1:29,s2:28,s3:33,s4:30,state:2 }
-type 33 union 30,20
+type 33 union any 30,20
 type 34 fn (2) -> 4
 type 35 struct std_iter$__gen_state_std_iter_1 { s0:9,s1:34,s2:9,s3:19,s4:2,state:2 }
 type 36 fn (2) -> 30
@@ -41,7 +41,7 @@ type 38 fn (2) -> 2
 type 39 struct std_iter$__gen_state_std_iter_4 { s0:9,s1:38,s2:9,s3:19,s4:2,state:2 }
 type 40 fn (2) -> 3
 type 41 struct std_iter$__gen_state_std_iter_0 { s0:9,s1:40,s2:9,s3:19,s4:2,state:2 }
-type 42 union 3,20
+type 42 union any 3,20
 type 43 fn (11) -> 11
 type 44 struct std_iter$__gen_state_std_iter_2 { s0:7,s1:43,s2:7,s3:24,s4:11,state:2 }
 type 45 ref std_core$Iterator
@@ -49,7 +49,7 @@ type 46 ref $genstate_map
 type 47 ref $genstate_filter
 type 48 fn (10) -> 4
 type 49 ref $genstate_filter
-type 50 union 0,10
+type 50 union ref 0,10
 type 51 ref $genstate_map
 type 52 fn (2) -> 5
 type 53 ref $genstate_map
@@ -286,7 +286,7 @@ fn 11 snippet$pair_sum (any) -> (i32,i32)
   local a i32
   local b i32
   local __iter_1 any
-  local __step_2 any
+  local __step_2 ref
   local __for_elem_3 ref
   local x i32
   local y i32
@@ -298,13 +298,12 @@ fn 11 snippet$pair_sum (any) -> (i32,i32)
   local.set 3   ; __iter_1
   loop $L0 void
     local.get 3   ; __iter_1
-    virtual.call 1 std_core$Iterator.next -> any
+    virtual.call 1 std_core$Iterator.next -> ref
     local.tee 4   ; __step_2
     type_check 20   ; std_core$Stop
     if $L1 void
     else
       local.get 4   ; __step_2
-      ref.cast 5   ; __Tuple_i32_i32_3103e027
       local.tee 5   ; __for_elem_3
       struct.get 5 0   ; __Tuple_i32_i32_3103e027._0
       ref.cast 2   ; i32
@@ -435,11 +434,12 @@ fn 14 snippet$main () -> i32
   local x i64
   local x i32
   local x i32
-  local __consumed_24 any
+  local __consumed_24 ref
   local x ref
   local x ref
   local s string
   local y i32
+  local __consumed_65 any
   local v any
   local $call_elem_712 i32
   local $call_elem_713 i32
@@ -889,10 +889,10 @@ fn 14 snippet$main () -> i32
   call 50   ; std_iter$filter___i32__i32_
   local.set 3   ; out
   local.get 2   ; pts
-  local.set 6   ; x
+  local.set 8   ; __fuse_arr_2
   null.const
   local.set 14   ; __consumed_24
-  local.get 6   ; x
+  local.get 8   ; __fuse_arr_2
   array.len
   local.set 4   ; __fuse_len_0
   i64.const 0
@@ -903,17 +903,17 @@ fn 14 snippet$main () -> i32
       local.get 4   ; __fuse_len_0
       i64.lt
       if $L21 void
-        local.get 6   ; x
+        local.get 8   ; __fuse_arr_2
         local.get 5   ; __fuse_i_1
         array.get 15   ; snippet$Point[]
-        local.tee 8   ; __fuse_arr_2
+        local.tee 15   ; x
         call 17   ; __lambda_snippet_2
         if $L22 void
-          local.get 8   ; __fuse_arr_2
-          local.tee 15   ; x
+          local.get 15   ; x
+          local.tee 16   ; x
           call 18   ; __lambda_snippet_3
           if $L23 void
-            local.get 15   ; x
+            local.get 16   ; x
             local.set 14   ; __consumed_24
             br $L19
           end $L23
@@ -929,19 +929,18 @@ fn 14 snippet$main () -> i32
     local.set 14   ; __consumed_24
   end $L19
   local.get 14   ; __consumed_24
-  local.tee 7   ; $call_27
+  local.tee 6   ; x
   type_check 0   ; null
   if $L24 void
     i32.const 0
     i32.const 0
     struct.new_stack 10   ; snippet$Point
-    local.set 6   ; x
+    local.set 8   ; __fuse_arr_2
   else
-    local.get 7   ; $call_27
-    ref.cast 10   ; snippet$Point
-    local.set 6   ; x
+    local.get 6   ; x
+    local.set 8   ; __fuse_arr_2
   end $L24
-  local.get 6   ; x
+  local.get 8   ; __fuse_arr_2
   struct.get 10 0   ; snippet$Point.x
   ref.cast 2   ; i32
   local.set 1   ; i
@@ -973,19 +972,18 @@ fn 14 snippet$main () -> i32
   local.get 3   ; out
   local.get 8   ; __fuse_arr_2
   call 49   ; std_iter$find__snippet_Point
-  local.tee 7   ; $call_27
+  local.tee 3   ; out
   type_check 0   ; null
   if $L25 void
     i32.const 0
     i32.const 0
     struct.new_stack 10   ; snippet$Point
-    local.set 3   ; out
+    local.set 8   ; __fuse_arr_2
   else
-    local.get 7   ; $call_27
-    ref.cast 10   ; snippet$Point
-    local.set 3   ; out
+    local.get 3   ; out
+    local.set 8   ; __fuse_arr_2
   end $L25
-  local.get 3   ; out
+  local.get 8   ; __fuse_arr_2
   struct.get 10 0   ; snippet$Point.x
   ref.cast 2   ; i32
   i32.to_i64
@@ -1033,13 +1031,13 @@ fn 14 snippet$main () -> i32
       local.get 2   ; pts
       local.get 9   ; __fuse_len_0
       array.get 15   ; snippet$Point[]
-      local.tee 15   ; x
+      local.tee 14   ; __consumed_24
       call 21   ; __lambda_snippet_6
       if $L28 void
-        local.get 15   ; x
-        local.set 16   ; x
+        local.get 14   ; __consumed_24
+        local.set 15   ; x
         local.get 8   ; __fuse_arr_2
-        local.get 16   ; x
+        local.get 15   ; x
         array.push 10   ; snippet$Point
       end $L28
       local.get 9   ; __fuse_len_0
@@ -1198,9 +1196,9 @@ fn 14 snippet$main () -> i32
         local.get 5   ; __fuse_i_1
         load_slot_i32
         call 4   ; snippet$tens$v
-        local.set 20   ; $call_elem_712
+        local.set 21   ; $call_elem_712
         local.set 13   ; x
-        local.get 20   ; $call_elem_712
+        local.get 21   ; $call_elem_712
         local.set 18   ; y
         local.get 13   ; x
         i32.const 100
@@ -1236,8 +1234,8 @@ fn 14 snippet$main () -> i32
   local.set 3   ; out
   local.get 2   ; pts
   call 11   ; snippet$pair_sum
-  local.set 21   ; $call_elem_713
-  local.set 20   ; $call_elem_712
+  local.set 22   ; $call_elem_713
+  local.set 21   ; $call_elem_712
   i64.const 88
   buffer.new
   local.set 2   ; pts
@@ -1278,7 +1276,7 @@ fn 14 snippet$main () -> i32
   string.const 1   ; " "
   call 31   ; std_core$write_string_at
   local.set 4   ; __fuse_len_0
-  local.get 20   ; $call_elem_712
+  local.get 21   ; $call_elem_712
   i32.to_i64
   local.set 5   ; __fuse_i_1
   local.get 2   ; pts
@@ -1291,7 +1289,7 @@ fn 14 snippet$main () -> i32
   string.const 1   ; " "
   call 31   ; std_core$write_string_at
   local.set 4   ; __fuse_len_0
-  local.get 21   ; $call_elem_713
+  local.get 22   ; $call_elem_713
   i32.to_i64
   local.set 5   ; __fuse_i_1
   local.get 2   ; pts
@@ -1335,9 +1333,9 @@ fn 14 snippet$main () -> i32
         local.get 5   ; __fuse_i_1
         load_slot_i32
         call 6   ; snippet$fifties$v
-        local.set 22   ; $call_elem_719
+        local.set 23   ; $call_elem_719
         local.set 13   ; x
-        local.get 22   ; $call_elem_719
+        local.get 23   ; $call_elem_719
         local.set 18   ; y
         local.get 13   ; x
         i32.const 100
@@ -1373,8 +1371,8 @@ fn 14 snippet$main () -> i32
   local.set 3   ; out
   local.get 2   ; pts
   call 11   ; snippet$pair_sum
-  local.set 21   ; $call_elem_713
-  local.set 20   ; $call_elem_712
+  local.set 22   ; $call_elem_713
+  local.set 21   ; $call_elem_712
   i64.const 94
   buffer.new
   local.set 2   ; pts
@@ -1415,7 +1413,7 @@ fn 14 snippet$main () -> i32
   string.const 1   ; " "
   call 31   ; std_core$write_string_at
   local.set 4   ; __fuse_len_0
-  local.get 20   ; $call_elem_712
+  local.get 21   ; $call_elem_712
   i32.to_i64
   local.set 5   ; __fuse_i_1
   local.get 2   ; pts
@@ -1428,7 +1426,7 @@ fn 14 snippet$main () -> i32
   string.const 1   ; " "
   call 31   ; std_core$write_string_at
   local.set 4   ; __fuse_len_0
-  local.get 21   ; $call_elem_713
+  local.get 22   ; $call_elem_713
   i32.to_i64
   local.set 5   ; __fuse_i_1
   local.get 2   ; pts
@@ -1478,15 +1476,15 @@ fn 14 snippet$main () -> i32
         local.get 5   ; __fuse_i_1
         load_slot_i32
         call 4   ; snippet$tens$v
-        local.set 22   ; $call_elem_719
-        local.tee 21   ; $call_elem_713
-        local.get 22   ; $call_elem_719
+        local.set 23   ; $call_elem_719
+        local.tee 22   ; $call_elem_713
+        local.get 23   ; $call_elem_719
         struct.new 5   ; __Tuple_i32_i32_3103e027
         call 7   ; snippet$big_pair
         if $L46 void
-          local.get 21   ; $call_elem_713
+          local.get 22   ; $call_elem_713
           local.set 13   ; x
-          local.get 22   ; $call_elem_719
+          local.get 23   ; $call_elem_719
           local.set 18   ; y
           local.get 13   ; x
           i32.const 100
@@ -1523,7 +1521,7 @@ fn 14 snippet$main () -> i32
   local.set 3   ; out
   local.get 2   ; pts
   call 11   ; snippet$pair_sum
-  local.set 20   ; $call_elem_712
+  local.set 21   ; $call_elem_712
   local.set 18   ; y
   i64.const 97
   buffer.new
@@ -1578,7 +1576,7 @@ fn 14 snippet$main () -> i32
   string.const 1   ; " "
   call 31   ; std_core$write_string_at
   local.set 4   ; __fuse_len_0
-  local.get 20   ; $call_elem_712
+  local.get 21   ; $call_elem_712
   i32.to_i64
   local.set 5   ; __fuse_i_1
   local.get 2   ; pts
@@ -1838,7 +1836,7 @@ fn 14 snippet$main () -> i32
   call 31   ; std_core$write_string_at
   local.set 4   ; __fuse_len_0
   null.const
-  local.set 14   ; __consumed_24
+  local.set 19   ; __consumed_65
   local.get 0   ; a
   array.len
   local.set 5   ; __fuse_i_1
@@ -1854,7 +1852,7 @@ fn 14 snippet$main () -> i32
         local.get 9   ; __fuse_len_0
         load_slot_i32
         call 28   ; __lambda_snippet_13
-        local.tee 19   ; v
+        local.tee 20   ; v
         type_check 0   ; null
         if $L59 void
           local.get 9   ; __fuse_len_0
@@ -1863,17 +1861,17 @@ fn 14 snippet$main () -> i32
           local.set 9   ; __fuse_len_0
           br $L57
         end $L59
-        local.get 19   ; v
+        local.get 20   ; v
         ref.cast 2   ; i32
         retag 2   ; i32
-        local.set 14   ; __consumed_24
+        local.set 19   ; __consumed_65
         br $L56
       end $L58
     end $L57
     null.const
-    local.set 14   ; __consumed_24
+    local.set 19   ; __consumed_65
   end $L56
-  local.get 14   ; __consumed_24
+  local.get 19   ; __consumed_65
   local.tee 7   ; $call_27
   type_check 0   ; null
   if $L60 void
@@ -2358,7 +2356,7 @@ fn 38 std_core$__gen_state_std_core_0$Iterator$next (ref) -> any
   end $L0
 end
 
-fn 39 std_core$__gen_state_std_core_1$Iterator$next (ref) -> any
+fn 39 std_core$__gen_state_std_core_1$Iterator$next (ref) -> ref
   local $field_12 i64
   local $field_13 i64
   local $add_22 i64
@@ -2748,7 +2746,7 @@ end
 fn 46 std_iter$collect__snippet_Point (any) -> ref
   local out ref
   local __iter_0 any
-  local __step_1 any
+  local __step_1 ref
   local x ref
   array.new 15 0   ; snippet$Point[]
   local.set 1   ; out
@@ -2756,13 +2754,12 @@ fn 46 std_iter$collect__snippet_Point (any) -> ref
   local.set 2   ; __iter_0
   loop $L0 void
     local.get 2   ; __iter_0
-    virtual.call 1 std_core$Iterator.next -> any
+    virtual.call 1 std_core$Iterator.next -> ref
     local.tee 3   ; __step_1
     type_check 20   ; std_core$Stop
     if $L1 void
     else
       local.get 3   ; __step_1
-      ref.cast 10   ; snippet$Point
       local.set 4   ; x
       local.get 1   ; out
       local.get 4   ; x

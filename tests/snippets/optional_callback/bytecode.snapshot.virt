@@ -2,13 +2,13 @@ module _main
 type 0 scalar null
 type 1 scalar void
 type 2 scalar i32
-type 3 union 4,0
+type 3 union ref 4,0
 type 4 fn (2) -> 1
-type 5 union 6,0
+type 5 union ref 6,0
 type 6 fn (2) -> 2
 type 7 struct snippet$Button { label:8,on_click:19 }
 type 8 scalar string
-type 9 union 10,8
+type 9 union any 10,8
 type 10 fn (11) -> 8
 type 11 scalar i64
 type 12 struct snippet$Gauge { level:2 }
@@ -16,9 +16,9 @@ type 13 scalar f64
 type 14 struct __lambda_env_snippet_1 { cap_0:2 }
 type 15 struct __method_env_snippet_8 { receiver:12 }
 type 16 array 8
-type 17 union 18,0
+type 17 union ref 18,0
 type 18 fn (8) -> 1
-type 19 union 20,0
+type 19 union ref 20,0
 type 20 fn (8) -> 8
 type 21 struct std_core$Buffer {  }
 type 22 scalar u64
@@ -59,7 +59,7 @@ impl 12 std_core$Add__i32__i32
 impl 21 std_core$ByteAccess
 export main 6
 
-fn 0 snippet$apply (i32,any) -> void
+fn 0 snippet$apply (i32,ref) -> void
   local $cast_3 ref
   local.get 1   ; arg 1
   type_check 0   ; null
@@ -67,7 +67,6 @@ fn 0 snippet$apply (i32,any) -> void
     return
   end $L0
   local.get 1   ; arg 1
-  ref.cast 4   ; fn
   local.set 2   ; $cast_3
   local.get 0   ; arg 0
   retag 2   ; i32
@@ -76,14 +75,13 @@ fn 0 snippet$apply (i32,any) -> void
   return
 end
 
-fn 1 snippet$run (any,i32) -> i32
+fn 1 snippet$run (ref,i32) -> i32
   local $cast_3 ref
   local.get 0   ; arg 0
   type_check 0   ; null
   if $L0 void
   else
     local.get 0   ; arg 0
-    ref.cast 6   ; fn
     local.set 2   ; $cast_3
     local.get 1   ; arg 1
     retag 2   ; i32
@@ -95,7 +93,7 @@ fn 1 snippet$run (any,i32) -> i32
   return
 end
 
-fn 2 snippet$step (i32) -> any
+fn 2 snippet$step (i32) -> ref
   local.get 0   ; arg 0
   struct.new 14   ; __lambda_env_snippet_1
   make_closure 7 6   ; __lambda_snippet_0 fn
@@ -104,18 +102,14 @@ end
 
 fn 3 snippet$press (ref) -> string
   local handler ref
-  local __fallback_0 any
   local.get 0   ; arg 0
   struct.get 7 1   ; snippet$Button.on_click
-  local.tee 2   ; __fallback_0
+  local.tee 1   ; handler
   type_check 0   ; null
   if $L0 void
     string.const 0   ; "nothing"
     return
   end $L0
-  local.get 2   ; __fallback_0
-  ref.cast 20   ; fn
-  local.set 1   ; handler
   local.get 0   ; arg 0
   struct.get 7 0   ; snippet$Button.label
   ref.cast 8   ; string
@@ -157,11 +151,10 @@ end
 
 fn 6 snippet$main () -> i32
   local $fn_ref_1 ref
-  local doubled any
+  local __buf_0 ref
   local __off_1 i64
   local $cast_15 i64
   local $call_49 string
-  local $fn_ref_60 ref
   fn.ref 8 4   ; __lambda_snippet_2 fn
   local.set 0   ; $fn_ref_1
   i32.const 2
@@ -171,28 +164,28 @@ fn 6 snippet$main () -> i32
   null.const
   call 0   ; snippet$apply
   fn.ref 9 6   ; __lambda_snippet_3 fn
-  local.set 1   ; doubled
+  local.set 0   ; $fn_ref_1
   i64.const 28
   buffer.new
-  local.set 0   ; $fn_ref_1
+  local.set 1   ; __buf_0
   i64.const 0
   local.set 2   ; __off_1
-  local.get 0   ; $fn_ref_1
+  local.get 1   ; __buf_0
   local.get 2   ; __off_1
   string.const 1   ; "doubled "
   call 18   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.get 1   ; doubled
+  local.get 0   ; $fn_ref_1
   i32.const 21
   call 1   ; snippet$run
   i32.to_i64
   local.set 3   ; $cast_15
-  local.get 0   ; $fn_ref_1
+  local.get 1   ; __buf_0
   local.get 2   ; __off_1
   local.get 3   ; $cast_15
   call 19   ; std_core$write_int
   local.set 2   ; __off_1
-  local.get 0   ; $fn_ref_1
+  local.get 1   ; __buf_0
   local.get 2   ; __off_1
   call 17   ; std_core$finish_buffer
   call 47   ; std_console$println__string
@@ -270,9 +263,9 @@ fn 6 snippet$main () -> i32
   array.new 16 2   ; string[]
   local.set 0   ; $fn_ref_1
   fn.ref 11 18   ; __lambda_snippet_5 fn
-  local.set 5   ; $fn_ref_60
+  local.set 1   ; __buf_0
   local.get 0   ; $fn_ref_1
-  local.get 5   ; $fn_ref_60
+  local.get 1   ; __buf_0
   call 15   ; snippet$each__string
   fn.ref 12 10   ; __lambda_snippet_6 fn
   i64.const 7
@@ -287,15 +280,12 @@ fn 6 snippet$main () -> i32
   struct.new 12   ; snippet$Gauge
   struct.new 15   ; __method_env_snippet_8
   make_closure 13 26   ; __method_snippet_7 fn
-  local.tee 1   ; doubled
+  local.tee 0   ; $fn_ref_1
   type_check 0   ; null
   if $L0 void
     i32.const 0
     return
   end $L0
-  local.get 1   ; doubled
-  ref.cast 26   ; fn
-  local.set 0   ; $fn_ref_1
   f64.const 0.5 4602678819172646912
   retag 13   ; f64
   local.get 0   ; $fn_ref_1
@@ -412,7 +402,7 @@ fn 14 snippet$same__i32 (i32) -> i32
   return
 end
 
-fn 15 snippet$each__string (ref,any) -> void
+fn 15 snippet$each__string (ref,ref) -> void
   local __for_arr_0 ref
   local __for_len_1 i64
   local __for_i_2 i64
@@ -440,7 +430,6 @@ fn 15 snippet$each__string (ref,any) -> void
       ref.cast 8   ; string
       local.set 5   ; item
       local.get 1   ; arg 1
-      ref.cast 18   ; fn
       local.set 6   ; $cast_11
       local.get 5   ; item
       retag 8   ; string

@@ -2,7 +2,7 @@ module _main
 type 0 scalar null
 type 1 scalar void
 type 2 scalar string
-type 3 union 4,0
+type 3 union ref 4,0
 type 4 struct __Tuple_i32_string_d0b3dcb6 { _0:5,_1:2 }
 type 5 scalar i32
 type 6 struct std_core$Buffer {  }
@@ -24,7 +24,7 @@ import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe he
 impl 6 std_core$ByteAccess
 export main 1
 
-fn 0 snippet$lookup (string) -> any
+fn 0 snippet$lookup (string) -> ref
   local.get 0   ; arg 0
   string.const 0   ; "found"
   string.eq
@@ -40,8 +40,7 @@ fn 0 snippet$lookup (string) -> any
 end
 
 fn 1 snippet$main () -> i32
-  local a any
-  local __tup_0 ref
+  local a ref
   local n i32
   local __p_1 string
   local $call_14 i64
@@ -61,49 +60,47 @@ fn 1 snippet$main () -> i32
       unreachable "non-exhaustive match (T3013 should have caught this)"
     end $L1
     local.get 0   ; a
-    ref.cast 4   ; __Tuple_i32_string_d0b3dcb6
-    local.tee 1   ; __tup_0
     struct.get 4 0   ; __Tuple_i32_string_d0b3dcb6._0
     ref.cast 5   ; i32
-    local.set 2   ; n
-    local.get 1   ; __tup_0
+    local.set 1   ; n
+    local.get 0   ; a
     struct.get 4 1   ; __Tuple_i32_string_d0b3dcb6._1
     ref.cast 2   ; string
-    local.tee 3   ; __p_1
+    local.tee 2   ; __p_1
     string.byte_len
-    local.set 4   ; $call_14
+    local.set 3   ; $call_14
     i64.const 25
-    local.get 4   ; $call_14
+    local.get 3   ; $call_14
     i64.add
     buffer.new
-    local.set 1   ; __tup_0
+    local.set 0   ; a
     i64.const 0
-    local.set 4   ; $call_14
-    local.get 1   ; __tup_0
-    local.get 4   ; $call_14
+    local.set 3   ; $call_14
+    local.get 0   ; a
+    local.get 3   ; $call_14
     string.const 3   ; "n="
     call 4   ; std_core$write_string_at
-    local.set 4   ; $call_14
-    local.get 2   ; n
+    local.set 3   ; $call_14
+    local.get 1   ; n
     i32.to_i64
-    local.set 5   ; $cast_22
-    local.get 1   ; __tup_0
-    local.get 4   ; $call_14
-    local.get 5   ; $cast_22
+    local.set 4   ; $cast_22
+    local.get 0   ; a
+    local.get 3   ; $call_14
+    local.get 4   ; $cast_22
     call 5   ; std_core$write_int
-    local.set 4   ; $call_14
-    local.get 1   ; __tup_0
-    local.get 4   ; $call_14
+    local.set 3   ; $call_14
+    local.get 0   ; a
+    local.get 3   ; $call_14
     string.const 4   ; " s="
     call 4   ; std_core$write_string_at
-    local.set 4   ; $call_14
-    local.get 1   ; __tup_0
-    local.get 4   ; $call_14
-    local.get 3   ; __p_1
+    local.set 3   ; $call_14
+    local.get 0   ; a
+    local.get 3   ; $call_14
+    local.get 2   ; __p_1
     call 4   ; std_core$write_string_at
-    local.set 4   ; $call_14
-    local.get 1   ; __tup_0
-    local.get 4   ; $call_14
+    local.set 3   ; $call_14
+    local.get 0   ; a
+    local.get 3   ; $call_14
     call 3   ; std_core$finish_buffer
     call 9   ; std_console$println__string
   end $L0
@@ -124,49 +121,47 @@ fn 1 snippet$main () -> i32
     unreachable "non-exhaustive match (T3013 should have caught this)"
   end $L3
   local.get 0   ; a
-  ref.cast 4   ; __Tuple_i32_string_d0b3dcb6
-  local.tee 1   ; __tup_0
   struct.get 4 0   ; __Tuple_i32_string_d0b3dcb6._0
   ref.cast 5   ; i32
-  local.set 2   ; n
-  local.get 1   ; __tup_0
+  local.set 1   ; n
+  local.get 0   ; a
   struct.get 4 1   ; __Tuple_i32_string_d0b3dcb6._1
   ref.cast 2   ; string
-  local.tee 3   ; __p_1
+  local.tee 2   ; __p_1
   string.byte_len
-  local.set 4   ; $call_14
+  local.set 3   ; $call_14
   i64.const 25
-  local.get 4   ; $call_14
+  local.get 3   ; $call_14
   i64.add
   buffer.new
-  local.set 1   ; __tup_0
+  local.set 0   ; a
   i64.const 0
-  local.set 4   ; $call_14
-  local.get 1   ; __tup_0
-  local.get 4   ; $call_14
+  local.set 3   ; $call_14
+  local.get 0   ; a
+  local.get 3   ; $call_14
   string.const 3   ; "n="
   call 4   ; std_core$write_string_at
-  local.set 4   ; $call_14
-  local.get 2   ; n
+  local.set 3   ; $call_14
+  local.get 1   ; n
   i32.to_i64
-  local.set 5   ; $cast_22
-  local.get 1   ; __tup_0
-  local.get 4   ; $call_14
-  local.get 5   ; $cast_22
+  local.set 4   ; $cast_22
+  local.get 0   ; a
+  local.get 3   ; $call_14
+  local.get 4   ; $cast_22
   call 5   ; std_core$write_int
-  local.set 4   ; $call_14
-  local.get 1   ; __tup_0
-  local.get 4   ; $call_14
+  local.set 3   ; $call_14
+  local.get 0   ; a
+  local.get 3   ; $call_14
   string.const 4   ; " s="
   call 4   ; std_core$write_string_at
-  local.set 4   ; $call_14
-  local.get 1   ; __tup_0
-  local.get 4   ; $call_14
-  local.get 3   ; __p_1
+  local.set 3   ; $call_14
+  local.get 0   ; a
+  local.get 3   ; $call_14
+  local.get 2   ; __p_1
   call 4   ; std_core$write_string_at
-  local.set 4   ; $call_14
-  local.get 1   ; __tup_0
-  local.get 4   ; $call_14
+  local.set 3   ; $call_14
+  local.get 0   ; a
+  local.get 3   ; $call_14
   call 3   ; std_core$finish_buffer
   call 9   ; std_console$println__string
   i32.const 0

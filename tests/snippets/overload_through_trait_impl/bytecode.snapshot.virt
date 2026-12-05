@@ -6,7 +6,7 @@ type 3 scalar i32
 type 4 struct snippet$Meters { v:3 }
 type 5 ref std_core$Display
 type 6 struct snippet$Feet { v:3 }
-type 7 union 5,0
+type 7 union any 5,0
 type 8 struct snippet$V { x:3 }
 type 9 array 3
 type 10 ref std_core$Iterator

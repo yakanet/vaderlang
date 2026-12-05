@@ -191,6 +191,8 @@ find_layout_siblings :: fn(types: BcType[], struct_idx: i32) -> i32[] {
 // erased on one side: each field is the same type, or boxed in `cand` (an erased
 // producer), or boxed in `expected` while `cand` holds a reference there (a
 // concrete producer read by an erased consumer: erasure boxes only references).
+// A field typed `T | null` is erased too where `T` is: boxed, where a struct `T`
+// makes it a reference.
 fields_are_layout_siblings :: fn(types: BcType[], expected: BcStruct, cand: BcStruct) -> bool {
     if cand.fields.len() != expected.fields.len() {
         return false
@@ -203,15 +205,29 @@ fields_are_layout_siblings :: fn(types: BcType[], expected: BcStruct, cand: BcSt
             continue
         }
         differs = true
-        if types[cf] is BcRef {
+        if is_erased_field(types, cf) {
             continue
         }
-        if types[ef] is BcRef && val_type_of_field(types, cf) == .Ref {
+        if is_erased_field(types, ef) && val_type_of_field(types, cf) == .Ref {
             continue
         }
         return false
     }
     return differs
+}
+
+// The field type `types[index]` is one erasure produced: an open `ref`, or a boxed
+// union over one (a struct may stand as a `ref` row in a union held as a pointer).
+is_erased_field :: fn(types: BcType[], index: i32) -> bool {
+    t :: types[index]
+    if t is BcUnion && t.val == .Any {
+        for v in t.variants {
+            if types[v] is BcRef {
+                return true
+            }
+        }
+    }
+    return t is BcRef
 }
 
 /// Read field `field_index` of the erased sibling struct `sib_idx` off `recv`,

@@ -30,18 +30,18 @@ type 27 scalar f32
 type 28 scalar f64
 type 29 struct std_core$SourceLocation { function:3,module:3,file:3,line:5,column:5 }
 type 30 struct std_core$__gen_state_std_core_0 { s0:7,s1:4,s2:4,state:5 }
-type 31 union 32,3
+type 31 union any 32,3
 type 32 struct std_core$Stop {  }
 type 33 array 20
 type 34 array 4
-type 35 union 4,0
+type 35 union any 4,0
 type 36 fn () -> 1
 type 37 struct std_runtime_scheduler$Mutex { word:21 }
 type 38 fn (3,3) -> 11
-type 39 union 4,32
+type 39 union any 4,32
 type 40 struct std_task$Started { count:4 }
 type 41 struct std_task$Closed {  }
-type 42 union 41,4
+type 42 union any 41,4
 type 43 struct __defer_env_std_task_7 { cap_0:14,cap_1:4 }
 type 44 struct __defer_env_std_task_15 { cap_0:14,cap_1:4 }
 type 45 fn (7) -> 3
@@ -49,10 +49,10 @@ type 46 struct __defer_env_std_task_5 {  }
 type 47 fn (7) -> 1
 type 48 struct __defer_env_std_task_1 {  }
 type 49 fn () -> 4
-type 50 union 0,29
+type 50 union ref 0,29
 type 51 struct __lambda_env_std_task_3 { cap_0:10,cap_1:49 }
 type 52 struct __defer_env_std_task_9 { cap_0:10 }
-type 53 union 22,4
+type 53 union any 22,4
 type 54 struct __defer_env_std_task_11 {  }
 type 55 struct __defer_env_std_task_13 { cap_0:10,cap_1:4 }
 type 56 array 10
@@ -60,10 +60,10 @@ type 57 array 53
 type 58 struct std_collections$Queue__i64 { items:34,head:4,size:4 }
 type 59 array 60
 type 60 struct std_task$Waiter { thread:4,group:61,index:4 }
-type 61 union 62,0
+type 61 union ref 62,0
 type 62 struct std_task$Group { ended:34,taken:4 }
 type 63 struct std_string__builder$StringBuilder { parts:7 }
-type 64 union 65,0
+type 64 union ref 65,0
 type 65 struct std_runtime_scheduler$InitGate { held:11,owner:4,waiters:34 }
 type 66 struct __defer_env_std_runtime_scheduler_1 {  }
 type 67 struct __defer_env_std_runtime_scheduler_3 { cap_0:65 }
@@ -5058,7 +5058,7 @@ fn 109 __defer_std_task_0 (ref) -> void
   return
 end
 
-fn 110 std_task$launch__i64 (ref,any) -> ref
+fn 110 std_task$launch__i64 (ref,ref) -> ref
   local text string
   local if_res ref
   local $add_checked_15 i64
@@ -5070,7 +5070,6 @@ fn 110 std_task$launch__i64 (ref,any) -> ref
     local.set 2   ; text
   else
     local.get 1   ; arg 1
-    ref.cast 29   ; std_core$SourceLocation
     call 36   ; std_core$SourceLocation$Display$to_string
     local.set 2   ; text
   end $L0
@@ -5169,7 +5168,7 @@ fn 114 std_task$end__i64 (ref) -> void
   local __for_len_1 i64
   local __for_i_2 i64
   local waiter ref
-  local group any
+  local group ref
   local $field_15 ref
   local $field_16 i64
   call 129   ; std_runtime_scheduler$monitor_enter_to_publish
@@ -5199,7 +5198,6 @@ fn 114 std_task$end__i64 (ref) -> void
       if $L2 void
       else
         local.get 5   ; group
-        ref.cast 62   ; std_task$Group
         struct.get 62 0   ; std_task$Group.ended
         local.set 6   ; $field_15
         local.get 4   ; waiter
@@ -5775,8 +5773,8 @@ fn 130 std_runtime_scheduler$monitor_enter () -> void
   return
 end
 
-fn 131 std_runtime_scheduler$gate_or_new (any) -> ref
-  local __fallback_0 any
+fn 131 std_runtime_scheduler$gate_or_new (ref) -> ref
+  local __fallback_0 ref
   local $arr_6 ref
   local.get 0   ; arg 0
   local.tee 1   ; __fallback_0
@@ -5791,7 +5789,6 @@ fn 131 std_runtime_scheduler$gate_or_new (any) -> ref
     return
   end $L0
   local.get 1   ; __fallback_0
-  ref.cast 65   ; std_runtime_scheduler$InitGate
   return
 end
 

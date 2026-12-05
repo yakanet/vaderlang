@@ -11,7 +11,7 @@ type 8 scalar bool
 type 9 array 6
 type 10 struct std_core$Stop {  }
 type 11 struct std_string$StringChars { s:3,cursor:5 }
-type 12 union 13,10
+type 12 union any 13,10
 type 13 scalar char
 type 14 array 10
 string 0 "héllo"

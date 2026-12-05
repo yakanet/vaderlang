@@ -11,7 +11,7 @@ type 8 scalar bool
 type 9 struct __lambda_env_snippet_1 { cap_0:4 }
 type 10 struct __lambda_env_snippet_3 { cap_0:4 }
 type 11 struct std_core$Range__i32 { start:4,end:4,inclusive:8,done:8,cursor:4 }
-type 12 union 4,13
+type 12 union any 4,13
 type 13 struct std_core$Stop {  }
 type 14 struct std_core$Buffer {  }
 type 15 scalar u8

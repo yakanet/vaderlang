@@ -5,7 +5,7 @@ type 2 scalar i32
 type 3 array 2
 type 4 ref std_core$Iterator
 type 5 struct snippet$$genstate_until_over { s0:4,s1:2,s2:4,s3:6,s4:2,s5:2,state:2 }
-type 6 union 2,7
+type 6 union any 2,7
 type 7 struct std_core$Stop {  }
 type 8 struct snippet$$genstate_stop_at { s0:4,s1:2,s2:4,s3:6,s4:2,s5:2,state:2 }
 type 9 struct snippet$$genstate_first_two_of_odd { s0:4,s1:4,s2:6,s3:2,s4:2,state:2 }

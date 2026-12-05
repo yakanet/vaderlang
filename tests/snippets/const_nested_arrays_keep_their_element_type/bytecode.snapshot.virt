@@ -1,7 +1,7 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 3,4
+type 2 union any 3,4
 type 3 scalar i32
 type 4 scalar string
 type 5 array 6
@@ -12,7 +12,7 @@ type 9 array 2
 type 10 array 11
 type 11 scalar f64
 type 12 array 13
-type 13 union 0,8
+type 13 union ref 0,8
 type 14 struct std_core$Buffer {  }
 type 15 scalar i64
 type 16 scalar u64
@@ -94,7 +94,6 @@ fn 1 snippet$main () -> i32
   local $idx_18 i32
   local $cast_20 i64
   local __p_6 string
-  local first any
   local $type_check_101 bool
   data.const 0 5   ; pool[0] i32[][]
   call.import 0   ; __copy__i32____
@@ -220,22 +219,20 @@ fn 1 snippet$main () -> i32
   struct.get 7 3   ; snippet$Shelf.points
   i32.const 0
   array.get 12   ; union[]
-  local.tee 7   ; first
+  local.tee 0   ; grid
   type_check 0   ; null
   if $L2 void
   else
     i64.const 20
     buffer.new
-    local.set 0   ; grid
+    local.set 1   ; __buf_0
     i64.const 0
     local.set 2   ; __off_1
-    local.get 7   ; first
-    ref.cast 8   ; snippet$Point
+    local.get 0   ; grid
     struct.get 8 0   ; snippet$Point.x
     ref.cast 3   ; i32
     local.set 3   ; $idx_14
-    local.get 7   ; first
-    ref.cast 8   ; snippet$Point
+    local.get 0   ; grid
     struct.get 8 1   ; snippet$Point.y
     ref.cast 3   ; i32
     local.set 4   ; $idx_18
@@ -244,12 +241,12 @@ fn 1 snippet$main () -> i32
     i32.checked_add
     i32.to_i64
     local.set 5   ; $cast_20
-    local.get 0   ; grid
+    local.get 1   ; __buf_0
     local.get 2   ; __off_1
     local.get 5   ; $cast_20
     call 5   ; std_core$write_int
     local.set 2   ; __off_1
-    local.get 0   ; grid
+    local.get 1   ; __buf_0
     local.get 2   ; __off_1
     call 3   ; std_core$finish_buffer
     call 34   ; std_console$println__string
@@ -266,10 +263,10 @@ fn 1 snippet$main () -> i32
   i32.const 1
   array.get 12   ; union[]
   type_check 0   ; null
-  local.set 8   ; $type_check_101
+  local.set 7   ; $type_check_101
   local.get 0   ; grid
   local.get 2   ; __off_1
-  local.get 8   ; $type_check_101
+  local.get 7   ; $type_check_101
   call 7   ; std_core$write_bool
   local.set 2   ; __off_1
   local.get 0   ; grid

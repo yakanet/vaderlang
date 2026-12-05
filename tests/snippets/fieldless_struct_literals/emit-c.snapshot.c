@@ -59,7 +59,7 @@ static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(14u, 1u, &vader_dat
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static int32_t snippet$main(void);
 static vader_box_t snippet$next_even(int32_t l0);
-static bool snippet$same(vader_box_t l0, vader_box_t l1);
+static bool snippet$same(void* l0, void* l1);
 static void std_console$println__string(vader_string_t l0);
 static void std_console$write(uint8_t l0, vader_string_t l1);
 static int32_t std_console$write_bytes(uint8_t l0, void* l1, int64_t l2);
@@ -80,7 +80,7 @@ const vader_type_info_t vader_type_info_table[15] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Exhausted_t),
 		.slot_size = 8,
 	},
-	[5] = { .slot_size = 16 },
+	[5] = { .slot_size = 8 },
 	[6] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Marker_t),
 		.slot_size = 8,
@@ -157,8 +157,8 @@ static vader_box_t snippet$next_even(int32_t l0) {
 	return vader_ref_box(t1);
 }
 
-static bool snippet$same(vader_box_t l0, vader_box_t l1) {
-	return vader_box_eq(l0, l1);
+static bool snippet$same(void* l0, void* l1) {
+	return l0 == l1;
 }
 
 static int32_t snippet$main(void) {
@@ -206,14 +206,14 @@ static int32_t snippet$main(void) {
 	vader_struct_snippet$Marker_t* _a2_obj = (vader_struct_snippet$Marker_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Marker_t));
 	vader_obj_header_init(_a2_obj, 6u);
 	l9 = (void*) _a2_obj;
-	l10 = snippet$same(vader_ref_box(l8), vader_ref_box(l9));
+	l10 = snippet$same(l8, l9);
 	l5 = std_core$write_bool(l7, l5, l10);
 	t0 = std_core$finish_buffer(l7, l5);
 	std_console$println__string(t0);
 	l7 = (void*) vader_buffer_new((size_t) INT64_C(18));
 	l5 = INT64_C(0);
 	l5 = std_core$write_string_at(l7, l5, 3u);
-	l10 = snippet$same(vader_ref_box(l4), vader_ref_box(l4));
+	l10 = snippet$same(l4, l4);
 	l5 = std_core$write_bool(l7, l5, l10);
 	t0 = std_core$finish_buffer(l7, l5);
 	std_console$println__string(t0);
@@ -226,7 +226,7 @@ static int32_t snippet$main(void) {
 	vader_struct_snippet$Other_t* _a4_obj = (vader_struct_snippet$Other_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Other_t));
 	vader_obj_header_init(_a4_obj, 7u);
 	l8 = (void*) _a4_obj;
-	l10 = snippet$same(vader_ref_box(l7), vader_ref_box(l8));
+	l10 = snippet$same(l7, l8);
 	l5 = std_core$write_bool(l4, l5, l10);
 	t0 = std_core$finish_buffer(l4, l5);
 	std_console$println__string(t0);

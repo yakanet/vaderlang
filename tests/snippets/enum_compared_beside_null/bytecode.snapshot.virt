@@ -2,7 +2,7 @@ module _main
 type 0 scalar null
 type 1 scalar void
 type 2 scalar i32
-type 3 union 4,0
+type 3 union any 4,0
 type 4 nominal snippet$Color u8
 type 5 scalar string
 type 6 struct std_core$Buffer {  }

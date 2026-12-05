@@ -96,11 +96,12 @@ static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
 static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(20u, 1u, &vader_data_0_buf);
 static int32_t vader_global$snippet$joiner$state = 0u;
 static void* vader_global$snippet$joiner$instance = 0u;
-static vader_box_t vader_global$snippet$joiner$gate = { 0u };
-static vader_box_t* vader_global_box_roots[] = { &vader_global$snippet$joiner$gate };
-static void** vader_global_raw_roots[] = { &vader_global$snippet$joiner$instance };
+static void* vader_global$snippet$joiner$gate = 0u;
+static void** vader_global_raw_roots[] = {
+	&vader_global$snippet$joiner$instance, &vader_global$snippet$joiner$gate,
+};
 static vader_gc_frame_t vader_global_frame = {
-	NULL, 1u, 1u, vader_global_box_roots, vader_global_raw_roots, 0u, NULL,
+	NULL, 0u, 2u, NULL, vader_global_raw_roots, 0u, NULL,
 };
 
 static void __defer_std_runtime_scheduler_0(void* l0);
@@ -130,7 +131,7 @@ static int64_t std_core$write_bool(void* l0, int64_t l1, bool l2);
 static int64_t std_core$write_int(void* l0, int64_t l1, int64_t l2);
 static int64_t std_core$write_string_at(void* l0, int64_t l1, vader_string_t l2);
 static void std_runtime_scheduler$await_gate(void* l0, int64_t l1);
-static void* std_runtime_scheduler$gate_or_new(vader_box_t l0);
+static void* std_runtime_scheduler$gate_or_new(void* l0);
 static void std_runtime_scheduler$let_go(void* l0);
 static void std_runtime_scheduler$monitor_enter_to_publish(void);
 static bool std_runtime_scheduler$run_gated(void* l0, void* l1);
@@ -232,7 +233,7 @@ const vader_type_info_t vader_type_info_table[21] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 13u,
 	},
-	[15] = { .slot_size = 16 },
+	[15] = { .slot_size = 8 },
 	[16] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_std_runtime_scheduler$InitGate_t), .slot_size = 8,
@@ -326,11 +327,9 @@ static void* snippet$joiner(void) {
 	void* l1 = NULL;
 	int32_t t0;
 	void* t1 = NULL;
-	vader_box_t t2 = vader_box_null();
-	bool t3;
-	vader_box_t* gc_roots[1] = { &t2 };
+	bool t2;
 	void** gc_raw_roots[3] = { &l0, &l1, &t1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	t0 = vader_global$snippet$joiner$state;
 	if (t0 == INT32_C(2)) {
@@ -338,12 +337,12 @@ static void* snippet$joiner(void) {
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	std_runtime_scheduler$monitor_enter_to_publish();
-	t2 = vader_global$snippet$joiner$gate;
-	l0 = std_runtime_scheduler$gate_or_new(t2);
-	vader_global$snippet$joiner$gate = vader_ref_box(l0);
+	t1 = vader_global$snippet$joiner$gate;
+	l0 = std_runtime_scheduler$gate_or_new(t1);
+	vader_global$snippet$joiner$gate = l0;
 	l1 = (void*) &vader_fn_static_snippet$joiner$keep;
-	t3 = std_runtime_scheduler$run_gated(l0, l1);
-	if (!(t3)) {
+	t2 = std_runtime_scheduler$run_gated(l0, l1);
+	if (!(t2)) {
 		vader_unreachable("singleton `joiner` called while it initialises");
 	}
 	t1 = vader_global$snippet$joiner$instance;
@@ -790,16 +789,15 @@ static void std_console$println__string(vader_string_t l0) {
 	{ vader_gc_top = gc_frame.prev; return; }
 }
 
-static void* std_runtime_scheduler$gate_or_new(vader_box_t l0) {
-	vader_box_t l1 = vader_box_null();
+static void* std_runtime_scheduler$gate_or_new(void* l0) {
+	void* l1 = NULL;
 	void* l2 = NULL;
 	void* t0 = NULL;
-	vader_box_t* gc_roots[2] = { &l0, &l1 };
-	void** gc_raw_roots[2] = { &l2, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 2u, gc_roots, gc_raw_roots, 0u, NULL };
+	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t0 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	l1 = l0;
-	if (l1.tag == 0u) {
+	if (l1 == NULL) {
 		vader_array_t* _a0_arr = vader_array_new(11u, 0u, 8u, 5u);
 		l2 = (void*) _a0_arr;
 		vader_struct_std_runtime_scheduler$InitGate_t* _a1_obj = (vader_struct_std_runtime_scheduler$InitGate_t*) vader_gc_alloc(sizeof(vader_struct_std_runtime_scheduler$InitGate_t));
@@ -810,8 +808,7 @@ static void* std_runtime_scheduler$gate_or_new(vader_box_t l0) {
 		t0 = (void*) _a1_obj;
 		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t0 = l1.payload.obj;
-	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	{ void* __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 static bool std_runtime_scheduler$run_gated(void* l0, void* l1) {

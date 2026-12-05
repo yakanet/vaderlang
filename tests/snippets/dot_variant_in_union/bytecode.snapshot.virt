@@ -2,7 +2,7 @@ module _main
 type 0 scalar null
 type 1 scalar void
 type 2 scalar char
-type 3 union 4,5
+type 3 union any 4,5
 type 4 nominal snippet$Direction u8
 type 5 struct std_string$ParseError { msg:7 }
 type 6 scalar u8

@@ -70,7 +70,7 @@ static const vader_array_t vader_data_1 = VADER_STATIC_ARRAY(11u, 1u, &vader_dat
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static vader_string_t snippet$describe(vader_string_t l0);
-static vader_box_t snippet$find(vader_string_t l0);
+static void* snippet$find(vader_string_t l0);
 static int32_t snippet$main(void);
 static void std_console$println__string(vader_string_t l0);
 static void std_console$write(uint8_t l0, vader_string_t l1);
@@ -86,7 +86,7 @@ static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf)
 
 const vader_type_info_t vader_type_info_table[12] = {
 	[2] = { .slot_size = 4 },
-	[3] = { .slot_size = 16 },
+	[3] = { .slot_size = 8 },
 	[4] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Spec_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Spec_t, f_name) },
@@ -146,7 +146,7 @@ static void vader_host_system_posix$sys_end_on_broken_pipe(void) {
 
 #pragma GCC diagnostic pop
 
-static vader_box_t snippet$find(vader_string_t l0) {
+static void* snippet$find(vader_string_t l0) {
 	void* l1;
 	void* l4;
 	int64_t l2, l3;
@@ -161,61 +161,57 @@ static vader_box_t snippet$find(vader_string_t l0) {
 		l4 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l3);
 		t0 = ((vader_struct_snippet$Spec_t*) l4)->f_name;
 		if (t0 == l0) {
-			return vader_ref_box(l4);
+			return l4;
 		}
 		l3 = (l3 + INT64_C(1));
 	}
-	return vader_box_obj(0u, NULL);
+	return vader_box_obj(0u, NULL).payload.obj;
 }
 
 static vader_string_t snippet$describe(vader_string_t l0) {
-	vader_box_t l1 = vader_box_null(), l2 = vader_box_null();
+	void* l1 = NULL;
+	void* l2 = NULL;
 	vader_string_t l3 = 0;
-	int64_t l4, l6;
-	void* l5 = NULL;
+	int64_t l4, l5;
 	vader_string_t t0 = 0;
-	void* t1 = NULL;
-	int32_t t2;
-	vader_box_t* gc_roots[2] = { &l1, &l2 };
-	void** gc_raw_roots[2] = { &l5, &t1 };
+	int32_t t1;
+	void** gc_raw_roots[2] = { &l1, &l2 };
 	vader_string_t* gc_atom_roots[3] = { &l0, &l3, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 2u, gc_roots, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l1 = snippet$find(l0);
 	l2 = l1;
-	if (l1.tag == 0u) {
+	if (l1 == NULL) {
 		t0 = concat_2(l0, 1u);
 		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if (!(l1.tag == 4u)) {
+	if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 4u))) {
 		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 	}
 	l3 = l0;
 	l4 = (int64_t) vader_string_byte_len(l3);
-	l5 = (void*) vader_buffer_new((size_t) (INT64_C(22) + l4));
+	l1 = (void*) vader_buffer_new((size_t) (INT64_C(22) + l4));
 	l4 = INT64_C(0);
-	l4 = std_core$write_string_at(l5, l4, l3);
-	l4 = std_core$write_string_at(l5, l4, 2u);
-	t1 = l2.payload.obj;
-	t2 = ((vader_struct_snippet$Spec_t*) t1)->f_arity;
-	l6 = ((int64_t) (int32_t) t2);
-	l4 = std_core$write_int(l5, l4, l6);
-	t0 = std_core$finish_buffer(l5, l4);
+	l4 = std_core$write_string_at(l1, l4, l3);
+	l4 = std_core$write_string_at(l1, l4, 2u);
+	t1 = ((vader_struct_snippet$Spec_t*) l2)->f_arity;
+	l5 = ((int64_t) (int32_t) t1);
+	l4 = std_core$write_int(l1, l4, l5);
+	t0 = std_core$finish_buffer(l1, l4);
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 static int32_t snippet$main(void) {
-	vader_box_t l0 = vader_box_null();
+	void* l0 = NULL;
 	vader_string_t l1 = 0;
 	vader_string_t t0 = 0;
 	void* t1 = NULL;
-	vader_box_t* gc_roots[1] = { &l0 };
-	void** gc_raw_roots[1] = { &t1 };
+	void** gc_raw_roots[2] = { &l0, &t1 };
 	vader_string_t* gc_atom_roots[2] = { &l1, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	t0 = snippet$describe(3u);
@@ -227,11 +223,9 @@ static int32_t snippet$main(void) {
 	t1 = (void*) &vader_data_1;
 	vader_array_t* _a0_slotarr = ((vader_array_t*) t1);
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
-	t1 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) INT64_C(0));
-	l0 = vader_ref_box(t1);
-	if (l0.tag == 4u) {
-		t1 = l0.payload.obj;
-		l1 = ((vader_struct_snippet$Spec_t*) t1)->f_name;
+	l0 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) INT64_C(0));
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 4u)) {
+		l1 = ((vader_struct_snippet$Spec_t*) l0)->f_name;
 		t0 = concat_2(6u, l1);
 		std_console$println__string(t0);
 		{ vader_gc_top = gc_frame.prev; return INT32_C(0); }

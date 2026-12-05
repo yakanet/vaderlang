@@ -450,7 +450,11 @@ parse_type_decl_bc :: fn(cleaned: string, types: BcType[]) -> void | DirectiveEr
         return
     }
     if rest.starts_with("fn ") { types.push(parse_fn_type_bc(rest)) return }
-    if rest.starts_with("union ") { types.push(parse_union_type_bc(rest)) return }
+    if rest.starts_with("union ") {
+        parsed :: parse_union_type_bc(rest) else is DirectiveError { return parsed }
+        types.push(parsed)
+        return
+    }
     return DirectiveError { .reason = "unrecognised type kind in `${rest}`" }
 }
 
@@ -562,9 +566,17 @@ parse_fn_type_bc :: fn(rest: string) -> BcFn {
     return BcFn { .params = params, .return_type = return_type }
 }
 
-parse_union_type_bc :: fn(rest: string) -> BcUnion {
-    after :: rest.trim_prefix("union ").trim()
-    return BcUnion { .variants = parse_int_list(after) }
+// `union <class> <variants>`: the class a value of the union is held as, then the
+// type index of each variant.
+parse_union_type_bc :: fn(rest: string) -> BcUnion | DirectiveError {
+    body :: rest.trim_prefix("union ").trim()
+    cut :: body.index_of(' ') else body.byte_len()
+    class :: body.byte_slice(0, cut)
+    val :: parse_val_type(class) else {
+        return DirectiveError { .reason = "union type: unknown class `${class}`" }
+    }
+    variants :: parse_int_list(body.byte_slice(cut, body.byte_len()).trim())
+    return BcUnion { .variants = variants, .val = val }
 }
 
 /// Parse `import N [extern ]EXTERN_NAME MANGLED (sig) -> ret`. The `extern`

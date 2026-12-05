@@ -11,10 +11,10 @@ type 8 struct __lambda_env_snippet_5 { cap_0:5 }
 type 9 struct std_core$Buffer {  }
 type 10 scalar bool
 type 11 array 5
-type 12 union 5,0
+type 12 union any 5,0
 type 13 scalar u8
 type 14 array 13
-type 15 union 16,0
+type 15 union ref 16,0
 type 16 struct std_runtime_scheduler$InitGate { held:10,owner:5,waiters:11 }
 type 17 struct __defer_env_std_runtime_scheduler_1 {  }
 type 18 struct __defer_env_std_runtime_scheduler_3 { cap_0:16 }
@@ -758,8 +758,8 @@ fn 22 std_console$println__string (string) -> void
   return
 end
 
-fn 23 std_runtime_scheduler$gate_or_new (any) -> ref
-  local __fallback_0 any
+fn 23 std_runtime_scheduler$gate_or_new (ref) -> ref
+  local __fallback_0 ref
   local $arr_6 ref
   local.get 0   ; arg 0
   local.tee 1   ; __fallback_0
@@ -774,7 +774,6 @@ fn 23 std_runtime_scheduler$gate_or_new (any) -> ref
     return
   end $L0
   local.get 1   ; __fallback_0
-  ref.cast 16   ; std_runtime_scheduler$InitGate
   return
 end
 

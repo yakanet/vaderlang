@@ -3,16 +3,16 @@ type 0 scalar null
 type 1 scalar void
 type 2 struct snippet$Square { side:3 }
 type 3 scalar i32
-type 4 union 3,2
+type 4 union any 3,2
 type 5 array 6
 type 6 array 3
 type 7 scalar string
 type 8 ref std_core$Iterator
 type 9 struct snippet$Circle { radius:3 }
-type 10 union 3,0
+type 10 union any 3,0
 type 11 struct __defer_env_snippet_1 { cap_0:7,cap_1:2 }
 type 12 struct snippet$__gen_state_snippet_2 { s0:2,s1:3,s2:3,state:3 }
-type 13 union 3,14
+type 13 union any 3,14
 type 14 struct std_core$Stop {  }
 type 15 struct __defer_env_snippet_4 { cap_0:7,cap_1:9 }
 type 16 struct snippet$__gen_state_snippet_5 { s0:9,s1:3,s2:3,state:3 }

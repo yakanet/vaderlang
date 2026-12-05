@@ -86,7 +86,9 @@ tags_of_val :: fn(v: bc.ValType) -> u8 = match v {
     .Bool                                    -> TAGS_BOOL
     .Char                                    -> TAGS_CHAR
     .Null                                    -> TAGS_NULL
-    .String | .Ref                           -> TAGS_REF
+    .String                                  -> TAGS_REF
+    // A union of references holds `null` in the same class.
+    .Ref                                     -> TAGS_REF | TAGS_NULL
     .Void                                    -> 0
     .Any                                     -> TAGS_ANY
 }

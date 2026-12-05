@@ -9,7 +9,7 @@ type 6 scalar char
 type 7 struct snippet$Point { x:2,y:2 }
 type 8 scalar i64
 type 9 scalar u8
-type 10 union 0,11
+type 10 union ref 0,11
 type 11 struct std_core$SourceLocation { function:4,module:4,file:4,line:2,column:2 }
 type 12 struct std_core$Buffer {  }
 type 13 scalar u64
@@ -197,7 +197,7 @@ fn 0 snippet$describe (i32,f64,i32,string,bool,char,ref,i64,u8) -> string
   return
 end
 
-fn 1 snippet$located (any) -> string
+fn 1 snippet$located (ref) -> string
   local __buf_0 ref
   local __off_1 i64
   local $cast_12 i64
@@ -216,7 +216,6 @@ fn 1 snippet$located (any) -> string
     call 6   ; std_core$write_string_at
     local.set 2   ; __off_1
     local.get 0   ; arg 0
-    ref.cast 11   ; std_core$SourceLocation
     struct.get 11 3   ; std_core$SourceLocation.line
     ref.cast 2   ; i32
     i32.to_i64

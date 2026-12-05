@@ -13,7 +13,7 @@ type 10 struct std_core$Range__i64 { start:5,end:5,inclusive:9,done:9,cursor:5 }
 type 11 array 7
 type 12 struct std_core$Stop {  }
 type 13 struct std_string$StringChars { s:3,cursor:5 }
-type 14 union 6,12
+type 14 union any 6,12
 type 15 array 12
 string 0 "vader"
 string 1 "chars ascii: "

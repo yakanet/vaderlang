@@ -2,7 +2,7 @@ module _main
 type 0 scalar null
 type 1 scalar void
 type 2 scalar i32
-type 3 union 4,5,6
+type 3 union ref 4,5,6
 type 4 struct snippet$Circle { radius:2 }
 type 5 struct snippet$Point {  }
 type 6 struct snippet$Square { side:2 }
@@ -27,7 +27,7 @@ import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe he
 impl 8 std_core$ByteAccess
 export main 3
 
-fn 0 snippet$shape_at (i32) -> any
+fn 0 snippet$shape_at (i32) -> ref
   local.get 0   ; arg 0
   i32.const 0
   i32.eq
@@ -52,8 +52,8 @@ fn 0 snippet$shape_at (i32) -> any
 end
 
 fn 1 snippet$area (i32) -> i32
-  local __scrut_0 any
-  local s any
+  local __scrut_0 ref
+  local s ref
   local if_res i32
   local $field_9 i32
   local $field_17 i32
@@ -65,12 +65,10 @@ fn 1 snippet$area (i32) -> i32
   type_check 4   ; snippet$Circle
   if $L0 void
     local.get 2   ; s
-    ref.cast 4   ; snippet$Circle
     struct.get 4 0   ; snippet$Circle.radius
     ref.cast 2   ; i32
     local.set 3   ; if_res
     local.get 2   ; s
-    ref.cast 4   ; snippet$Circle
     struct.get 4 0   ; snippet$Circle.radius
     ref.cast 2   ; i32
     local.set 4   ; $field_9
@@ -86,12 +84,10 @@ fn 1 snippet$area (i32) -> i32
   type_check 6   ; snippet$Square
   if $L1 void
     local.get 2   ; s
-    ref.cast 6   ; snippet$Square
     struct.get 6 0   ; snippet$Square.side
     ref.cast 2   ; i32
     local.set 4   ; $field_9
     local.get 2   ; s
-    ref.cast 6   ; snippet$Square
     struct.get 6 0   ; snippet$Square.side
     ref.cast 2   ; i32
     local.set 5   ; $field_17
@@ -114,8 +110,8 @@ fn 1 snippet$area (i32) -> i32
 end
 
 fn 2 snippet$describe (i32) -> string
-  local __scrut_0 any
-  local s any
+  local __scrut_0 ref
+  local s ref
   local if_res string
   local and_res bool
   local.get 0   ; arg 0
@@ -126,7 +122,6 @@ fn 2 snippet$describe (i32) -> string
   type_check 4   ; snippet$Circle
   if $L0 void
     local.get 2   ; s
-    ref.cast 4   ; snippet$Circle
     struct.get 4 0   ; snippet$Circle.radius
     ref.cast 2   ; i32
     i32.const 10

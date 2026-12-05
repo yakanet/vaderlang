@@ -2,7 +2,7 @@ module _main
 type 0 scalar null
 type 1 scalar void
 type 2 array 3
-type 3 union 4,5
+type 3 union ref 4,5
 type 4 struct snippet$Cat { name:7 }
 type 5 struct snippet$Dog { tricks:6 }
 type 6 scalar i32
@@ -15,8 +15,8 @@ type 12 scalar bool
 type 13 scalar f64
 type 14 array 7
 type 15 array 16
-type 16 union 13,6,7
-type 17 union 13,6
+type 16 union any 13,6,7
+type 17 union any 13,6
 string 0 "tom"
 string 1 "a"
 string 2 "tricks="
@@ -37,7 +37,7 @@ fn 0 snippet$total_tricks (ref) -> i32
   local __fuse_arr_0 ref
   local __fuse_len_1 i64
   local __fuse_i_2 i64
-  local x any
+  local x ref
   local $field_14 i32
   i32.const 0
   local.set 1   ; n
@@ -59,7 +59,6 @@ fn 0 snippet$total_tricks (ref) -> i32
       type_check 5   ; snippet$Dog
       if $L2 void
         local.get 5   ; x
-        ref.cast 5   ; snippet$Dog
         struct.get 5 0   ; snippet$Dog.tricks
         ref.cast 6   ; i32
         local.set 6   ; $field_14
@@ -86,7 +85,7 @@ fn 1 snippet$main () -> i32
   local out ref
   local __fuse_len_0 i64
   local __fuse_i_1 i64
-  local x any
+  local x ref
   local x string
   local __p_2 i32
   local $cast_50 i64
@@ -126,7 +125,6 @@ fn 1 snippet$main () -> i32
       type_check 4   ; snippet$Cat
       if $L2 void
         local.get 6   ; x
-        ref.cast 4   ; snippet$Cat
         call 2   ; __lambda_snippet_0
         local.set 7   ; x
         local.get 3   ; out

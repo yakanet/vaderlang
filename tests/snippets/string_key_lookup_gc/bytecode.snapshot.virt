@@ -12,7 +12,7 @@ type 9 array 7
 type 10 struct std_collections$Map__string__bool { ekeys:14,evals:15,index:16,mask:5,grow_at:5,size:5,tombs:5 }
 type 11 struct std_collections$Set__string { inner:10 }
 type 12 struct std_collections$Map__string__i32 { ekeys:14,evals:16,index:16,mask:5,grow_at:5,size:5,tombs:5 }
-type 13 union 2,0
+type 13 union any 2,0
 type 14 array 3
 type 15 array 6
 type 16 array 2

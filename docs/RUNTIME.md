@@ -36,8 +36,9 @@ The C layouts below are excerpts of `runtime/c/vader.h`, the authority.
 | struct, tuple | a pointer to a heap object | `StructVal` |
 | `T[]` | a pointer to an array header | `ArrayVal` |
 | function value | a pointer to a `vader_fn_t` | `FnVal` |
-| union, `T \| null`, trait value, `any`, erased type parameter | a box (`vader_box_t`, 16 bytes) | the member's own value |
-| `null` | the box of tag 0 | `NullVal` |
+| union of structs, tuples, arrays, function values and `null` (`Point \| null`) | a pointer to the member's object, `NULL` for `null` | the member's own value |
+| any other union, trait value, `any`, erased type parameter | a box (`vader_box_t`, 16 bytes) | the member's own value |
+| `null` | the box of tag 0, or `NULL` in a union of references | `NullVal` |
 | `void`, where a slot holds a value whatever its type | the box of tag 1, no payload | `VoidVal` |
 
 A generic instance follows the table with its type arguments substituted, except
@@ -92,7 +93,11 @@ tag back; a scalar gets its tag from its own type where it enters a boxed slot (
 `retag` op,
 [ADR 0098](adr/0098-a-scalar-entering-any-boxed-slot-is-tagged-by-its-type.md)).
 
-`x is T` compares the tag with the index of `T`, `x is A | B` with each. A test
+`x is T` compares the tag with the index of `T`, `x is A | B` with each. A union
+of references holds no box
+([ADR 0197](adr/0197-a-union-of-references-is-a-pointer.md)): `x is null` tests
+the pointer against `NULL`, and any other `x is T` reads the header of a pointer
+that is not `NULL`. A test
 against a trait accepts the index of every type that implements it: for a struct,
 every instance of a declaration with an impl of the trait, whatever its type
 arguments, without checking the impl's bounds. And `is f32` and `is f64`

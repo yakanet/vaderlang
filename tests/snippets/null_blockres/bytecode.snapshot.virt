@@ -2,7 +2,7 @@ module _main
 type 0 scalar null
 type 1 scalar void
 type 2 scalar bool
-type 3 union 0,4
+type 3 union any 0,4
 type 4 scalar string
 type 5 scalar i32
 type 6 scalar i64

@@ -2,7 +2,7 @@ module _main
 type 0 scalar null
 type 1 scalar void
 type 2 scalar string
-type 3 union 0,4
+type 3 union ref 0,4
 type 4 struct std_core$SourceLocation { function:2,module:2,file:2,line:5,column:5 }
 type 5 scalar i32
 type 6 struct std_core$Buffer {  }
@@ -34,7 +34,7 @@ impl 4 std_core$Display
 impl 6 std_core$ByteAccess
 export main 2
 
-fn 0 snippet$log (string,any) -> void
+fn 0 snippet$log (string,ref) -> void
   local.get 1   ; arg 1
   type_check 0   ; null
   if $L0 void
@@ -43,7 +43,6 @@ fn 0 snippet$log (string,any) -> void
     return
   end $L0
   local.get 1   ; arg 1
-  ref.cast 4   ; std_core$SourceLocation
   call 10   ; std_core$SourceLocation$Display$to_string
   string.const 0   ; ": "
   local.get 0   ; arg 0
@@ -52,7 +51,7 @@ fn 0 snippet$log (string,any) -> void
   return
 end
 
-fn 1 snippet$warn (string,any) -> void
+fn 1 snippet$warn (string,ref) -> void
   string.const 1   ; "warning: "
   local.get 0   ; arg 0
   call 6   ; concat_2
@@ -126,7 +125,7 @@ fn 3 __lambda_snippet_0 () -> void
   return
 end
 
-fn 4 snippet$shout__i32 (i32,any) -> void
+fn 4 snippet$shout__i32 (i32,ref) -> void
   local __p_0 i32
   local __p_1 string
   local $call_10 i64
@@ -138,12 +137,10 @@ fn 4 snippet$shout__i32 (i32,any) -> void
     return
   end $L0
   local.get 1   ; arg 1
-  ref.cast 4   ; std_core$SourceLocation
   struct.get 4 3   ; std_core$SourceLocation.line
   ref.cast 5   ; i32
   local.set 2   ; __p_0
   local.get 1   ; arg 1
-  ref.cast 4   ; std_core$SourceLocation
   struct.get 4 1   ; std_core$SourceLocation.module
   ref.cast 2   ; string
   local.tee 3   ; __p_1

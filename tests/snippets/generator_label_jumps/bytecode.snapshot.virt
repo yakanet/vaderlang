@@ -4,7 +4,7 @@ type 1 scalar void
 type 2 ref std_core$Iterator
 type 3 scalar i32
 type 4 struct snippet$$genstate_break_outer { s0:3,s1:3,state:3 }
-type 5 union 3,6
+type 5 union any 3,6
 type 6 struct std_core$Stop {  }
 type 7 struct snippet$$genstate_continue_outer { s0:3,s1:3,state:3 }
 type 8 scalar string

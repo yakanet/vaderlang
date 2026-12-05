@@ -4,7 +4,7 @@ type 1 scalar void
 type 2 array 3
 type 3 scalar i64
 type 4 scalar i32
-type 5 union 0,6
+type 5 union any 0,6
 type 6 nominal snippet$UserId i64
 impl 6 std_core$Display
 impl 6 std_core$Equals

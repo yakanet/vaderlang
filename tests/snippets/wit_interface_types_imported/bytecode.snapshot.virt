@@ -1,7 +1,7 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 3,4
+type 2 union any 3,4
 type 3 nominal wasi_0filesystem_types_10_23_20$DescriptorTypeCase u8
 type 4 struct wasi_0filesystem_types_10_23_20$DescriptorTypeOther { value:14 }
 type 5 scalar string
@@ -13,10 +13,10 @@ type 10 scalar bool
 type 11 scalar u8
 type 12 array 11
 type 13 struct wasi_0filesystem_types_10_23_20$ErrorCodeOther { value:14 }
-type 14 union 0,5
+type 14 union any 0,5
 type 15 struct wasi_0filesystem_types_10_23_20$DescriptorFlags { read:10,write:10,file_integrity_sync:10,data_integrity_sync:10,requested_write_sync:10,mutate_directory:10 }
 type 16 struct wasi_0filesystem_types_10_23_20$DescriptorStat { type:2,link_count:9,size:9,data_access_timestamp:17,data_modification_timestamp:17,status_change_timestamp:17 }
-type 17 union 18,0
+type 17 union ref 18,0
 type 18 struct wasi_0clocks_system_3clock_10_23_20$Instant { seconds:8,nanoseconds:19 }
 type 19 scalar u32
 string 0 "a directory"

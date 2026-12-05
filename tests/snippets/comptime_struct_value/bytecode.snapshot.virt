@@ -10,10 +10,10 @@ type 7 struct snippet$Label { text:3,hue:8 }
 type 8 scalar u8
 type 9 struct snippet$Card { label:7,weights:10,either:11,big:12 }
 type 10 array 8
-type 11 union 4,3
+type 11 union any 4,3
 type 12 scalar u64
 type 13 struct snippet$Slot { hour:14,note:3 }
-type 14 union 0,8
+type 14 union any 0,8
 type 15 scalar i64
 type 16 struct std_core$Buffer {  }
 type 17 scalar bool

@@ -103,7 +103,7 @@ static bool std_console$write_text(uint8_t l0, vader_string_t l1);
 static vader_string_t std_core$finish_buffer(void* l0, int64_t l1);
 static int64_t std_core$write_int(void* l0, int64_t l1, int64_t l2);
 static int64_t std_core$write_string_at(void* l0, int64_t l1, vader_string_t l2);
-static vader_box_t std_iter$__gen_state_std_iter_0$Iterator$next(void* l0);
+static void* std_iter$__gen_state_std_iter_0$Iterator$next(void* l0);
 static vader_box_t std_iter$window__i32(void* l0, int64_t l1);
 
 typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
@@ -149,7 +149,7 @@ const vader_type_info_t vader_type_info_table[22] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_std_iter$__gen_state_std_iter_0_t, f_s0) },
 		.ref_count = 1,
 	},
-	[17] = { .slot_size = 16 },
+	[17] = { .slot_size = 8 },
 	[18] = { .slot_size = 16 },
 	[19] = { .slot_size = 16 },
 	[20] = { .slot_size = 16 },
@@ -310,11 +310,12 @@ static int32_t snippet$main(void) {
 	vader_string_t t3 = 0;
 	int64_t t4;
 	void* t5 = NULL;
-	vader_box_t* gc_roots[2] = { &l5, &l6 };
+	vader_box_t t6 = vader_box_null();
+	vader_box_t* gc_roots[3] = { &l5, &l6, &t6 };
 	void** gc_raw_roots[4] = { &l0, &l11, &l12, &t5 };
 	vader_string_t* gc_atom_roots[1] = { &t3 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 4u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		vader_gc_top, 3u, 4u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(5u, 0u, 7u, 2u);
@@ -489,10 +490,10 @@ static int32_t snippet$main(void) {
 	vader_array_t* _a5_arr = vader_array_new(5u, 0u, 7u, 2u);
 	l0 = (void*) _a5_arr;
 	for (;;) {
-		l6 = std_core$Iterator$next$$dispatch(l5);
-		if (!(l6.tag == 9u)) {
-			t5 = l6.payload.obj;
-			l1 = snippet$sum_of(t5);
+		t6 = std_core$Iterator$next$$dispatch(l5);
+		l11 = t6.payload.obj;
+		if (!((l11 != NULL && ((vader_obj_header_t*) l11)->type_index == 9u))) {
+			l1 = snippet$sum_of(l11);
 			vader_array_push_i32((vader_array_t*) l0, l1);
 			continue;
 		}
@@ -877,7 +878,7 @@ static vader_box_t std_iter$window__i32(void* l0, int64_t l1) {
 	{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
 }
 
-static vader_box_t std_iter$__gen_state_std_iter_0$Iterator$next(void* l0) {
+static void* std_iter$__gen_state_std_iter_0$Iterator$next(void* l0) {
 	int64_t l1, l2, l3, l5, l6, l7, l8, l9, l10, l12, l13, l14, l15;
 	void* l4 = NULL;
 	bool l11;
@@ -924,7 +925,7 @@ static vader_box_t std_iter$__gen_state_std_iter_0$Iterator$next(void* l0) {
 						l8 = vader_chk_add(i64, l6, l7);
 						vader_array_t* _a0_arr = vader_array_slice((vader_array_t*) l4, (int64_t) l5, (int64_t) l8);
 						t2 = (void*) _a0_arr;
-						{ vader_box_t __vret = vader_ref_box(t2); vader_gc_top = gc_frame.prev; return __vret; }
+						{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 					}
 					t0 = ((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_state;
 					if (t0 == INT32_C(5)) {
@@ -937,7 +938,7 @@ static vader_box_t std_iter$__gen_state_std_iter_0$Iterator$next(void* l0) {
 							vader_array_t* _a1_slotarr = ((vader_array_t*) t2);
 							VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 							t2 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0));
-							{ vader_box_t __vret = vader_ref_box(t2); vader_gc_top = gc_frame.prev; return __vret; }
+							{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 						}
 						l9 = vader_array_length(((vader_array_t*) ((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_s0));
 						((vader_struct_std_iter$__gen_state_std_iter_0_t*) l0)->f_s2 = l9;
@@ -973,7 +974,7 @@ static vader_box_t std_core$Iterator$next$$dispatch(vader_box_t recv) {
 	switch (recv.tag) {
 		case 7u: return snippet$$genstate_pairs_until$Iterator$next(recv.payload.obj);
 		case 10u: return snippet$$genstate_squares$Iterator$next(recv.payload.obj);
-		case 16u: return std_iter$__gen_state_std_iter_0$Iterator$next(recv.payload.obj);
+		case 16u: return vader_ref_box(std_iter$__gen_state_std_iter_0$Iterator$next(recv.payload.obj));
 		default: vader_unreachable("vtable miss in std_core$Iterator.next");
 	}
 	vader_unreachable("vtable miss in std_core$Iterator.next");

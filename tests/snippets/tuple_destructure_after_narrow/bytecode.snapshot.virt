@@ -35,24 +35,23 @@ fn 0 snippet$make_pair (bool) -> (i32,i32,i32)
 end
 
 fn 1 snippet$main () -> i32
-  local $call_1 any
-  local __tup_0 ref
+  local $call_1 ref
   local a i32
   local b i32
   local __off_2 i64
   local $cast_18 i64
   bool.const true
   call 0   ; snippet$make_pair
-  local.set 3   ; b
-  local.set 2   ; a
+  local.set 2   ; b
+  local.set 1   ; a
   i32.const 0
   i32.eq
   if $L0 void
     null.const
     local.set 0   ; $call_1
   else
-    local.get 2   ; a
-    local.get 3   ; b
+    local.get 1   ; a
+    local.get 2   ; b
     struct.new_stack 9   ; __Tuple_i32_i32_3103e027
     local.set 0   ; $call_1
   end $L0
@@ -61,52 +60,50 @@ fn 1 snippet$main () -> i32
   if $L1 void
   else
     local.get 0   ; $call_1
-    ref.cast 9   ; __Tuple_i32_i32_3103e027
-    local.tee 1   ; __tup_0
     struct.get 9 0   ; __Tuple_i32_i32_3103e027._0
     ref.cast 3   ; i32
-    local.set 2   ; a
-    local.get 1   ; __tup_0
+    local.set 1   ; a
+    local.get 0   ; $call_1
     struct.get 9 1   ; __Tuple_i32_i32_3103e027._1
     ref.cast 3   ; i32
-    local.set 3   ; b
+    local.set 2   ; b
     i64.const 45
     buffer.new
-    local.set 1   ; __tup_0
+    local.set 0   ; $call_1
     i64.const 0
-    local.set 4   ; __off_2
-    local.get 1   ; __tup_0
-    local.get 4   ; __off_2
+    local.set 3   ; __off_2
+    local.get 0   ; $call_1
+    local.get 3   ; __off_2
     string.const 0   ; "a="
     call 4   ; std_core$write_string_at
-    local.set 4   ; __off_2
-    local.get 2   ; a
+    local.set 3   ; __off_2
+    local.get 1   ; a
     i32.to_i64
-    local.set 5   ; $cast_18
-    local.get 1   ; __tup_0
-    local.get 4   ; __off_2
-    local.get 5   ; $cast_18
+    local.set 4   ; $cast_18
+    local.get 0   ; $call_1
+    local.get 3   ; __off_2
+    local.get 4   ; $cast_18
     call 5   ; std_core$write_int
-    local.set 4   ; __off_2
-    local.get 1   ; __tup_0
-    local.get 4   ; __off_2
+    local.set 3   ; __off_2
+    local.get 0   ; $call_1
+    local.get 3   ; __off_2
     string.const 1   ; " b="
     call 4   ; std_core$write_string_at
-    local.set 4   ; __off_2
-    local.get 3   ; b
+    local.set 3   ; __off_2
+    local.get 2   ; b
     i32.to_i64
-    local.set 5   ; $cast_18
-    local.get 1   ; __tup_0
-    local.get 4   ; __off_2
-    local.get 5   ; $cast_18
+    local.set 4   ; $cast_18
+    local.get 0   ; $call_1
+    local.get 3   ; __off_2
+    local.get 4   ; $cast_18
     call 5   ; std_core$write_int
-    local.set 4   ; __off_2
-    local.get 1   ; __tup_0
-    local.get 4   ; __off_2
+    local.set 3   ; __off_2
+    local.get 0   ; $call_1
+    local.get 3   ; __off_2
     call 3   ; std_core$finish_buffer
     call 9   ; std_console$println__string
-    local.get 2   ; a
-    local.get 3   ; b
+    local.get 1   ; a
+    local.get 2   ; b
     i32.checked_add
     return
   end $L1

@@ -217,7 +217,7 @@ remap_type :: fn(t: BcType, remap: i32[]) -> BcType = match t {
         for v in t.variants {
             vs.push(remap_idx(remap, v))
         }
-        BcUnion { .variants = vs }
+        BcUnion { .variants = vs, .val = t.val }
     }
     is BcFn -> {
         ps: i32[]: []

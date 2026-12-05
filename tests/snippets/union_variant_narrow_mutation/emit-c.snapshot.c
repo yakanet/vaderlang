@@ -41,9 +41,9 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 #define VADER_COMPTIME_ATOM_COUNT 11u
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
-static int64_t snippet$fill(vader_box_t l0);
+static int64_t snippet$fill(void* l0);
 static int32_t snippet$main(void);
-static int64_t snippet$total(vader_box_t l0);
+static int64_t snippet$total(void* l0);
 static void std_console$println__string(vader_string_t l0);
 static void std_console$write(uint8_t l0, vader_string_t l1);
 static int32_t std_console$write_bytes(uint8_t l0, void* l1, int64_t l2);
@@ -57,7 +57,7 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
 const vader_type_info_t vader_type_info_table[12] = {
-	[2] = { .slot_size = 16 },
+	[2] = { .slot_size = 8 },
 	[3] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 4u,
@@ -117,42 +117,33 @@ static void vader_host_system_posix$sys_end_on_broken_pipe(void) {
 
 #pragma GCC diagnostic pop
 
-static int64_t snippet$fill(vader_box_t l0) {
-	void* t0 = NULL;
-	int64_t t1;
-	vader_box_t* gc_roots[1] = { &l0 };
-	void** gc_raw_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL };
+static int64_t snippet$fill(void* l0) {
+	int64_t t0;
+	void** gc_raw_roots[1] = { &l0 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	if (!(l0.tag == 3u)) {
-		t0 = l0.payload.obj;
-		vader_array_push_scalar((vader_array_t*) t0, vader_box_string(6u, 1u));
-		t0 = l0.payload.obj;
-		t1 = vader_array_length(((vader_array_t*) t0));
-		{ int64_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
+	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 3u))) {
+		vader_array_push_scalar((vader_array_t*) l0, vader_box_string(6u, 1u));
+		t0 = vader_array_length(((vader_array_t*) l0));
+		{ int64_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t0 = l0.payload.obj;
-	vader_array_push_i32((vader_array_t*) t0, INT32_C(30));
-	t0 = l0.payload.obj;
-	vader_array_push_i32((vader_array_t*) t0, INT32_C(40));
-	t0 = l0.payload.obj;
-	t1 = vader_array_length(((vader_array_t*) t0));
-	{ int64_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
+	vader_array_push_i32((vader_array_t*) l0, INT32_C(30));
+	vader_array_push_i32((vader_array_t*) l0, INT32_C(40));
+	t0 = vader_array_length(((vader_array_t*) l0));
+	{ int64_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
-static int64_t snippet$total(vader_box_t l0) {
+static int64_t snippet$total(void* l0) {
 	int32_t l1, l5;
 	void* l2;
 	int64_t l3, l4;
-	void* t0;
-	int64_t t1;
-	if (!(l0.tag == 3u)) {
-		t0 = l0.payload.obj;
-		t1 = vader_array_length(((vader_array_t*) t0));
-		return t1;
+	int64_t t0;
+	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 3u))) {
+		t0 = vader_array_length(((vader_array_t*) l0));
+		return t0;
 	}
 	l1 = INT32_C(0);
-	l2 = l0.payload.obj;
+	l2 = l0;
 	l3 = vader_array_length(((vader_array_t*) l2));
 	l4 = INT64_C(0);
 	while ((l4 < l3)) {
@@ -193,10 +184,10 @@ static int32_t snippet$main(void) {
 	l2 = (void*) vader_buffer_new((size_t) INT64_C(52));
 	l3 = INT64_C(0);
 	l3 = std_core$write_string_at(l2, l3, 4u);
-	l4 = snippet$fill(vader_ref_box(l0));
+	l4 = snippet$fill(l0);
 	l3 = std_core$write_int(l2, l3, l4);
 	l3 = std_core$write_string_at(l2, l3, 5u);
-	l4 = snippet$fill(vader_ref_box(l1));
+	l4 = snippet$fill(l1);
 	l3 = std_core$write_int(l2, l3, l4);
 	t0 = std_core$finish_buffer(l2, l3);
 	std_console$println__string(t0);
@@ -227,10 +218,10 @@ static int32_t snippet$main(void) {
 	l2 = (void*) vader_buffer_new((size_t) INT64_C(53));
 	l3 = INT64_C(0);
 	l3 = std_core$write_string_at(l2, l3, 9u);
-	l4 = snippet$total(vader_ref_box(l0));
+	l4 = snippet$total(l0);
 	l3 = std_core$write_int(l2, l3, l4);
 	l3 = std_core$write_string_at(l2, l3, 10u);
-	l4 = snippet$total(vader_ref_box(l1));
+	l4 = snippet$total(l1);
 	l3 = std_core$write_int(l2, l3, l4);
 	t0 = std_core$finish_buffer(l2, l3);
 	std_console$println__string(t0);

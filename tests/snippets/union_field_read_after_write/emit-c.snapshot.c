@@ -44,10 +44,10 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static vader_string_t concat_3(vader_string_t l0, vader_string_t l1, vader_string_t l2);
-static int32_t snippet$age_around_write(void* l0, vader_box_t l1);
-static void snippet$birthday(vader_box_t l0);
+static int32_t snippet$age_around_write(void* l0, void* l1);
+static void snippet$birthday(void* l0);
 static int32_t snippet$main(void);
-static vader_string_t snippet$name_around_write(void* l0, vader_box_t l1);
+static vader_string_t snippet$name_around_write(void* l0, void* l1);
 static void std_console$println__string(vader_string_t l0);
 static void std_console$write(uint8_t l0, vader_string_t l1);
 static int32_t std_console$write_bytes(uint8_t l0, void* l1, int64_t l2);
@@ -66,7 +66,7 @@ const vader_type_info_t vader_type_info_table[12] = {
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Dog_t, f_name) },
 		.string_count = 1,
 	},
-	[3] = { .slot_size = 16 },
+	[3] = { .slot_size = 8 },
 	[4] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Cat_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Cat_t, f_name) },
@@ -123,41 +123,40 @@ static void vader_host_system_posix$sys_end_on_broken_pipe(void) {
 
 #pragma GCC diagnostic pop
 
-static vader_string_t snippet$name_around_write(void* l0, vader_box_t l1) {
+static vader_string_t snippet$name_around_write(void* l0, void* l1) {
 	vader_string_t l2 = 0;
 	vader_string_t l3 = 0;
 	vader_string_t t0 = 0;
-	vader_box_t* gc_roots[1] = { &l1 };
-	void** gc_raw_roots[1] = { &l0 };
+	void** gc_raw_roots[2] = { &l0, &l1 };
 	vader_string_t* gc_atom_roots[3] = { &l2, &l3, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
+		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	l2 = VADER_UNION_FIELD(vader_string_t, vader_struct_snippet$Cat_t, f_name, l1.payload.obj);
+	l2 = VADER_UNION_FIELD(vader_string_t, vader_struct_snippet$Cat_t, f_name, l1);
 	((vader_struct_snippet$Dog_t*) l0)->f_name = 1u;
-	l3 = VADER_UNION_FIELD(vader_string_t, vader_struct_snippet$Cat_t, f_name, l1.payload.obj);
+	l3 = VADER_UNION_FIELD(vader_string_t, vader_struct_snippet$Cat_t, f_name, l1);
 	t0 = concat_3(l2, 2u, l3);
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
-static int32_t snippet$age_around_write(void* l0, vader_box_t l1) {
+static int32_t snippet$age_around_write(void* l0, void* l1) {
 	int32_t l2, l3;
 	int32_t t0;
-	l2 = VADER_UNION_FIELD(int32_t, vader_struct_snippet$Cat_t, f_age, l1.payload.obj);
+	l2 = VADER_UNION_FIELD(int32_t, vader_struct_snippet$Cat_t, f_age, l1);
 	((vader_struct_snippet$Dog_t*) l0)->f_age = INT32_C(40);
-	l3 = VADER_UNION_FIELD(int32_t, vader_struct_snippet$Cat_t, f_age, l1.payload.obj);
+	l3 = VADER_UNION_FIELD(int32_t, vader_struct_snippet$Cat_t, f_age, l1);
 	t0 = vader_chk_add(i32, l2, l3);
 	return t0;
 }
 
-static void snippet$birthday(vader_box_t l0) {
+static void snippet$birthday(void* l0) {
 	int32_t l1;
 	int32_t t0;
-	t0 = VADER_UNION_FIELD(int32_t, vader_struct_snippet$Cat_t, f_age, l0.payload.obj);
+	t0 = VADER_UNION_FIELD(int32_t, vader_struct_snippet$Cat_t, f_age, l0);
 	l1 = vader_chk_add(i32, t0, INT32_C(1));
-	VADER_UNION_FIELD(int32_t, vader_struct_snippet$Cat_t, f_age, l0.payload.obj) = l1;
-	VADER_UNION_FIELD(vader_string_t, vader_struct_snippet$Cat_t, f_name, l0.payload.obj) = 3u;
+	VADER_UNION_FIELD(int32_t, vader_struct_snippet$Cat_t, f_age, l0) = l1;
+	VADER_UNION_FIELD(vader_string_t, vader_struct_snippet$Cat_t, f_name, l0) = 3u;
 	return;
 }
 
@@ -179,16 +178,16 @@ static int32_t snippet$main(void) {
 	_a0_obj->f_name = 4u;
 	_a0_obj->f_age = INT32_C(1);
 	l0 = (void*) _a0_obj;
-	t0 = snippet$name_around_write(l0, vader_ref_box(l0));
+	t0 = snippet$name_around_write(l0, l0);
 	std_console$println__string(t0);
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(20));
 	l2 = INT64_C(0);
-	t1 = snippet$age_around_write(l0, vader_ref_box(l0));
+	t1 = snippet$age_around_write(l0, l0);
 	l3 = ((int64_t) (int32_t) t1);
 	l2 = std_core$write_int(l1, l2, l3);
 	t0 = std_core$finish_buffer(l1, l2);
 	std_console$println__string(t0);
-	snippet$birthday(vader_ref_box(l0));
+	snippet$birthday(l0);
 	l4 = ((vader_struct_snippet$Dog_t*) l0)->f_name;
 	l2 = (int64_t) vader_string_byte_len(l4);
 	l1 = (void*) vader_buffer_new((size_t) (INT64_C(21) + l2));
@@ -205,7 +204,7 @@ static int32_t snippet$main(void) {
 	_a1_obj->f_name = 5u;
 	_a1_obj->f_age = INT32_C(3);
 	l0 = (void*) _a1_obj;
-	snippet$birthday(vader_ref_box(l0));
+	snippet$birthday(l0);
 	l4 = ((vader_struct_snippet$Cat_t*) l0)->f_name;
 	l2 = (int64_t) vader_string_byte_len(l4);
 	l1 = (void*) vader_buffer_new((size_t) (INT64_C(21) + l2));

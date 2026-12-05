@@ -1,7 +1,7 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 3,4,5,6
+type 2 union ref 3,4,5,6
 type 3 struct snippet$FnLike { params:7 }
 type 4 struct snippet$Meta { m:7 }
 type 5 struct snippet$Other { o:7 }
@@ -23,7 +23,7 @@ import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe he
 impl 9 std_core$ByteAccess
 export main 1
 
-fn 0 snippet$params_of (any) -> i32
+fn 0 snippet$params_of (ref) -> i32
   local.get 0   ; arg 0
   type_check 4   ; snippet$Meta
   if $L0 void
@@ -44,7 +44,6 @@ fn 0 snippet$params_of (any) -> i32
     return
   end $L2
   local.get 0   ; arg 0
-  ref.cast 3   ; snippet$FnLike
   struct.get 3 0   ; snippet$FnLike.params
   ref.cast 7   ; i32
   return

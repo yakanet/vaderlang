@@ -7,11 +7,11 @@ type 4 struct snippet$Bag { items:8 }
 type 5 struct snippet$Decl { body:10,name:7 }
 type 6 struct snippet$Outer { inner:11 }
 type 7 scalar string
-type 8 union 2,0
+type 8 union ref 2,0
 type 9 struct snippet$Block { span:3 }
-type 10 union 9,0
+type 10 union ref 9,0
 type 11 struct snippet$Inner { flag:12 }
-type 12 union 3,0
+type 12 union any 3,0
 type 13 struct std_core$Buffer {  }
 type 14 scalar i64
 type 15 scalar u8

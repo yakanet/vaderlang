@@ -10,7 +10,7 @@ typedef struct vader_struct_std_core$Buffer_t vader_struct_std_core$Buffer_t;
 struct vader_struct_snippet$Node_t {
 	vader_obj_header_t header;
 	int32_t f_value;
-	vader_box_t f_next;
+	void* f_next;
 };
 struct vader_struct_std_core$Buffer_t {
 	vader_obj_header_t header;
@@ -29,9 +29,9 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 #define VADER_COMPTIME_ATOM_COUNT 4u
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
-static vader_box_t snippet$cons(int32_t l0, vader_box_t l1);
-static vader_box_t snippet$find(vader_box_t l0, int32_t l1);
-static int32_t snippet$length(vader_box_t l0);
+static void* snippet$cons(int32_t l0, void* l1);
+static void* snippet$find(void* l0, int32_t l1);
+static int32_t snippet$length(void* l0);
 static int32_t snippet$main(void);
 static void std_console$println__string(vader_string_t l0);
 static void std_console$write(uint8_t l0, vader_string_t l1);
@@ -47,11 +47,11 @@ static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf)
 
 const vader_type_info_t vader_type_info_table[11] = {
 	[2] = { .slot_size = 4 },
-	[3] = { .slot_size = 16 },
+	[3] = { .slot_size = 8 },
 	[4] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Node_t), .slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Node_t, f_next) },
-		.ptr_count = 1,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Node_t, f_next) },
+		.ref_count = 1,
 	},
 	[5] = { .slot_size = 4 },
 	[6] = {
@@ -103,74 +103,66 @@ static void vader_host_system_posix$sys_end_on_broken_pipe(void) {
 
 #pragma GCC diagnostic pop
 
-static vader_box_t snippet$cons(int32_t l0, vader_box_t l1) {
+static void* snippet$cons(int32_t l0, void* l1) {
 	void* t0 = NULL;
-	vader_box_t* gc_roots[1] = { &l1 };
-	void** gc_raw_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL };
+	void** gc_raw_roots[2] = { &l1, &t0 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	vader_struct_snippet$Node_t* _a0_obj = (vader_struct_snippet$Node_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Node_t));
 	vader_obj_header_init(_a0_obj, 4u);
 	_a0_obj->f_value = l0;
 	_a0_obj->f_next = l1;
 	t0 = (void*) _a0_obj;
-	{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
+	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
-static vader_box_t snippet$find(vader_box_t l0, int32_t l1) {
-	vader_box_t l2;
-	void* t0;
-	int32_t t1;
-	if (l0.tag == 0u) {
-		l2 = vader_box_obj(0u, NULL);
+static void* snippet$find(void* l0, int32_t l1) {
+	void* l2;
+	int32_t t0;
+	if (l0 == NULL) {
+		l2 = vader_box_obj(0u, NULL).payload.obj;
 		return l2;
 	}
-	if (!(l0.tag == 4u)) {
+	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 4u))) {
 		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 	}
-	t0 = l0.payload.obj;
-	t1 = ((vader_struct_snippet$Node_t*) t0)->f_value;
-	if (t1 == l1) {
-		t0 = l0.payload.obj;
-		l2 = vader_ref_box(t0);
+	t0 = ((vader_struct_snippet$Node_t*) l0)->f_value;
+	if (t0 == l1) {
+		l2 = l0;
 	} else {
-		t0 = l0.payload.obj;
-		l2 = snippet$find(((vader_struct_snippet$Node_t*) t0)->f_next, l1);
+		l2 = snippet$find(((vader_struct_snippet$Node_t*) l0)->f_next, l1);
 	}
 	return l2;
 }
 
-static int32_t snippet$length(vader_box_t l0) {
+static int32_t snippet$length(void* l0) {
 	int32_t l1;
-	void* t0;
-	int32_t t1;
-	if (l0.tag == 0u) {
+	int32_t t0;
+	if (l0 == NULL) {
 		return INT32_C(0);
 	}
-	if (!(l0.tag == 4u)) {
+	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 4u))) {
 		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 	}
-	t0 = l0.payload.obj;
-	l1 = snippet$length(((vader_struct_snippet$Node_t*) t0)->f_next);
-	t1 = vader_chk_add(i32, INT32_C(1), l1);
-	return t1;
+	l1 = snippet$length(((vader_struct_snippet$Node_t*) l0)->f_next);
+	t0 = vader_chk_add(i32, INT32_C(1), l1);
+	return t0;
 }
 
 static int32_t snippet$main(void) {
-	vader_box_t l0 = vader_box_null(), l4 = vader_box_null(), l5 = vader_box_null();
+	void* l0 = NULL;
 	void* l1 = NULL;
+	void* l4 = NULL;
 	int64_t l2, l3;
 	int32_t t0;
 	vader_string_t t1 = 0;
-	void* t2 = NULL;
-	vader_box_t* gc_roots[3] = { &l0, &l4, &l5 };
-	void** gc_raw_roots[2] = { &l1, &t2 };
+	void** gc_raw_roots[3] = { &l0, &l1, &l4 };
 	vader_string_t* gc_atom_roots[1] = { &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 3u, 2u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	l0 = snippet$cons(INT32_C(3), vader_box_obj(0u, NULL));
+	l0 = snippet$cons(INT32_C(3), vader_box_obj(0u, NULL).payload.obj);
 	l0 = snippet$cons(INT32_C(2), l0);
 	l0 = snippet$cons(INT32_C(1), l0);
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(27));
@@ -181,41 +173,39 @@ static int32_t snippet$main(void) {
 	l2 = std_core$write_int(l1, l2, l3);
 	t1 = std_core$finish_buffer(l1, l2);
 	std_console$println__string(t1);
-	l4 = snippet$find(l0, INT32_C(2));
-	l5 = l4;
-	if (l4.tag == 0u) {
+	l1 = snippet$find(l0, INT32_C(2));
+	l4 = l1;
+	if (l1 == NULL) {
 		std_console$println__string(2u);
 	} else {
-		if (!(l4.tag == 4u)) {
+		if (!((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 4u))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
 		l1 = (void*) vader_buffer_new((size_t) INT64_C(26));
 		l2 = INT64_C(0);
 		l2 = std_core$write_string_at(l1, l2, 3u);
-		t2 = l5.payload.obj;
-		t0 = ((vader_struct_snippet$Node_t*) t2)->f_value;
+		t0 = ((vader_struct_snippet$Node_t*) l4)->f_value;
 		l3 = ((int64_t) (int32_t) t0);
 		l2 = std_core$write_int(l1, l2, l3);
 		t1 = std_core$finish_buffer(l1, l2);
 		std_console$println__string(t1);
 	}
 	l0 = snippet$find(l0, INT32_C(42));
-	l4 = l0;
-	if (l0.tag == 0u) {
+	l1 = l0;
+	if (l0 == NULL) {
 		std_console$println__string(2u);
 		{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 	}
-	if (!(l0.tag == 4u)) {
+	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 4u))) {
 		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 	}
-	l1 = (void*) vader_buffer_new((size_t) INT64_C(26));
+	l0 = (void*) vader_buffer_new((size_t) INT64_C(26));
 	l2 = INT64_C(0);
-	l2 = std_core$write_string_at(l1, l2, 3u);
-	t2 = l4.payload.obj;
-	t0 = ((vader_struct_snippet$Node_t*) t2)->f_value;
+	l2 = std_core$write_string_at(l0, l2, 3u);
+	t0 = ((vader_struct_snippet$Node_t*) l1)->f_value;
 	l3 = ((int64_t) (int32_t) t0);
-	l2 = std_core$write_int(l1, l2, l3);
-	t1 = std_core$finish_buffer(l1, l2);
+	l2 = std_core$write_int(l0, l2, l3);
+	t1 = std_core$finish_buffer(l0, l2);
 	std_console$println__string(t1);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }

@@ -12,12 +12,12 @@ type 9 array 5
 type 10 array 4
 type 11 array 6
 type 12 struct std_core$__gen_state_std_core_0 { s0:9,s1:4,s2:4,state:5 }
-type 13 union 5,14
+type 13 union any 5,14
 type 14 struct std_core$Stop {  }
 type 15 struct std_core$__gen_state_std_core_1 { s0:10,s1:4,s2:4,state:5 }
-type 16 union 4,14
+type 16 union any 4,14
 type 17 struct std_core$__gen_state_std_core_2 { s0:11,s1:4,s2:4,state:5 }
-type 18 union 14,6
+type 18 union any 14,6
 type 19 scalar u8
 type 20 array 19
 type 21 scalar bool

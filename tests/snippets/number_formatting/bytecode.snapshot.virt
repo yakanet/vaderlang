@@ -16,8 +16,8 @@ type 13 struct std_numbers$IntFormat { sign:9,separator:3,group:4,base:2,prefix:
 type 14 struct std_numbers$DecimalFormat { sign:9,separator:3,group:4,notation:9,decimals:17 }
 type 15 struct std_numbers$DecimalDigits { digits:3,point:4 }
 type 16 struct std_numbers$NumberFormat { sign:9,separator:3,group:4 }
-type 17 union 4,0
-type 18 union 19,0
+type 17 union any 4,0
+type 18 union ref 19,0
 type 19 struct __Tuple_string_string_66940ed4 { _0:3,_1:3 }
 type 20 struct std_string__builder$StringBuilder { parts:21 }
 type 21 array 3
@@ -2622,7 +2622,6 @@ end
 fn 45 std_numbers$shortest_digits (f64) -> ref
   local text string
   local cut ref
-  local __fallback_0 any
   local $call_15 i64
   local.get 0   ; arg 0
   call 12   ; std_core$f64$Display$to_string
@@ -2631,7 +2630,7 @@ fn 45 std_numbers$shortest_digits (f64) -> ref
   local.tee 1   ; text
   string.const 11   ; "e"
   call 67   ; std_string$split_first
-  local.tee 3   ; __fallback_0
+  local.tee 2   ; cut
   type_check 0   ; null
   if $L0 void
     local.get 1   ; text
@@ -2639,9 +2638,7 @@ fn 45 std_numbers$shortest_digits (f64) -> ref
     call 53   ; std_numbers$digits_of
     return
   end $L0
-  local.get 3   ; __fallback_0
-  ref.cast 19   ; __Tuple_string_string_66940ed4
-  local.tee 2   ; cut
+  local.get 2   ; cut
   struct.get 19 0   ; __Tuple_string_string_66940ed4._0
   ref.cast 3   ; string
   local.set 1   ; text
@@ -2649,9 +2646,9 @@ fn 45 std_numbers$shortest_digits (f64) -> ref
   struct.get 19 1   ; __Tuple_string_string_66940ed4._1
   ref.cast 3   ; string
   call 54   ; std_numbers$exponent_value
-  local.set 4   ; $call_15
+  local.set 3   ; $call_15
   local.get 1   ; text
-  local.get 4   ; $call_15
+  local.get 3   ; $call_15
   call 53   ; std_numbers$digits_of
   return
 end
@@ -3088,7 +3085,7 @@ end
 
 fn 53 std_numbers$digits_of (string,i64) -> ref
   local sides ref
-  local __fallback_0 any
+  local __fallback_0 ref
   local $field_10 string
   local $field_11 string
   local $add_checked_15 i64
@@ -3104,7 +3101,6 @@ fn 53 std_numbers$digits_of (string,i64) -> ref
     local.set 2   ; sides
   else
     local.get 3   ; __fallback_0
-    ref.cast 19   ; __Tuple_string_string_66940ed4
     local.set 2   ; sides
   end $L0
   local.get 2   ; sides
@@ -3748,7 +3744,7 @@ fn 66 std_string$trim_prefix (string,string) -> string
   return
 end
 
-fn 67 std_string$split_first (string,string) -> any
+fn 67 std_string$split_first (string,string) -> ref
   local $call_2 any
   local.get 0   ; arg 0
   local.get 1   ; arg 1
@@ -3838,7 +3834,7 @@ fn 69 std_string$first_byte_offset (string,string) -> any
   return
 end
 
-fn 70 std_string$cut_at (string,any,string) -> any
+fn 70 std_string$cut_at (string,any,string) -> ref
   local $cast_6 i64
   local $call_7 string
   local $call_9 i64

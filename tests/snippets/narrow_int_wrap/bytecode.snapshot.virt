@@ -18,7 +18,7 @@ type 15 scalar f32
 type 16 scalar f64
 type 17 array 10
 type 18 array 19
-type 19 union 3,10
+type 19 union any 3,10
 type 20 array 7
 string 0 "u8 sum: "
 string 1 "u8 difference: "

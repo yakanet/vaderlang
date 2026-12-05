@@ -292,10 +292,10 @@ typed_array_fill_for :: fn(k: ArrayKind) -> SlotFill | null = match k {
 // `Boxed` when built in erased generic code) OR an erased `BcRef` (`Any[]`/trait
 // object, which a concrete-ref buf flows into). A genuine `string[]` / union[]
 // buf is always boxed, so those keep the plain box path (no dispatch, no churn).
-ref_carrying_element :: fn(element: BcType, types: BcType[]) -> bool {
+ref_carrying_element :: fn(element: BcType) -> bool {
     if element is BcStruct | BcArray | BcFn | BcRef { return true }
-    // A union-of-only-refs (`Expr[]`, `T | null`) is a raw-`void*` buf too, so its
-    // access must dispatch ; a mixed / primitive-bearing union stays pure-boxed.
-    if element is BcUnion                           { return is_ref_only_element(element, types) }
+    // A union held as a ref (`Expr[]`, `T | null`) is a raw-`void*` buf too, so its
+    // access must dispatch ; a union held as a box stays pure-boxed.
+    if element is BcUnion                           { return element.val == .Ref }
     return false
 }

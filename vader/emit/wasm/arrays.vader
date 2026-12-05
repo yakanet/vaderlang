@@ -74,7 +74,7 @@ stores_class :: fn(types: Bc.BcType[], t: Bc.BcType, class: Bc.ValType) -> bool 
     if t !is Bc.BcArray {
         return false
     }
-    return element_access(types, types[t.element]).class == class
+    return element_access(types[t.element]).class == class
 }
 
 // How an access reaches the elements of an array.
@@ -93,10 +93,11 @@ RECORDED_ACCESS  :: ElementAccess { .recorded = true }
 // The access to elements of the type `element`. It differs from
 // `Bc.array_kind_of`, the native runtime's: a string is an `i32` atom here,
 // stored as itself.
-element_access :: fn(types: Bc.BcType[], element: Bc.BcType) -> ElementAccess = match element {
+element_access :: fn(element: Bc.BcType) -> ElementAccess = match element {
     is Bc.BcScalar | Bc.BcNominal         -> scalar_access(element.val)
     is Bc.BcStruct | Bc.BcArray | Bc.BcFn -> REFERENCE_ACCESS
-    is Bc.BcUnion                         -> union_access(types, element)
+    // A union held as a reference, `null` among its variants, holds no scalar.
+    is Bc.BcUnion -> if element.val == .Ref { REFERENCE_ACCESS } else { RECORDED_ACCESS }
     is Bc.BcRef                           -> RECORDED_ACCESS
 }
 
@@ -105,14 +106,6 @@ scalar_access :: fn(v: Bc.ValType) -> ElementAccess = match v {
         | .String -> ElementAccess { .class = v }
     .Null | .Void | .Ref | .Any -> RECORDED_ACCESS
     .Pointer -> REFERENCE_ACCESS
-}
-
-// A union of references, `null` among them, holds no scalar.
-union_access :: fn(types: Bc.BcType[], u: Bc.BcUnion) -> ElementAccess {
-    if Bc.is_ref_only_element(u, types) {
-        return REFERENCE_ACCESS
-    }
-    return RECORDED_ACCESS
 }
 
 // The access to the elements of the array type `type_id`.
@@ -126,7 +119,7 @@ array_access :: fn(
     if array !is Bc.BcArray {
         return WasmUnsupported { .reason = "`${function}`: type ${type_id} is no array" }
     }
-    return element_access(types, types[array.element])
+    return element_access(types[array.element])
 }
 
 // What the header of an array made with `access` records in `element`.
@@ -273,7 +266,7 @@ push_array_op :: fn(
         }
         is Bc.ArrayPush       -> {
             // `type_id` is the element's type, not the array's.
-            access :: element_access(ctx.module.types, ctx.module.types[op.type_id])
+            access :: element_access(ctx.module.types[op.type_id])
             out.push(Call { .function_index = ctx.push_function(access) })
         }
         is Bc.ArrayRemoveLast -> { out.push(Call { .function_index = ctx.array_remove_last() }) }

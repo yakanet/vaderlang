@@ -1,7 +1,7 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 3,4
+type 2 union ref 3,4
 type 3 struct snippet$Circle { r:8,tag:5 }
 type 4 struct snippet$Square { side:9,mark:10 }
 type 5 scalar string
@@ -36,8 +36,8 @@ import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe he
 impl 11 std_core$ByteAccess
 export main 1
 
-fn 0 snippet$describe (any) -> string
-  local __scrut_0 any
+fn 0 snippet$describe (ref) -> string
+  local __scrut_0 ref
   local if_res string
   local and_res bool
   local r u8
@@ -49,7 +49,6 @@ fn 0 snippet$describe (any) -> string
   type_check 3   ; snippet$Circle
   if $L0 void
     local.get 1   ; __scrut_0
-    ref.cast 3   ; snippet$Circle
     struct.get 3 0   ; snippet$Circle.r
     ref.cast 8   ; u8
     i32.const 0
@@ -69,7 +68,6 @@ fn 0 snippet$describe (any) -> string
   type_check 3   ; snippet$Circle
   if $L2 void
     local.get 1   ; __scrut_0
-    ref.cast 3   ; snippet$Circle
     struct.get 3 1   ; snippet$Circle.tag
     ref.cast 5   ; string
     string.const 1   ; "unit"
@@ -82,7 +80,6 @@ fn 0 snippet$describe (any) -> string
   local.get 3   ; and_res
   if $L3 void
     local.get 1   ; __scrut_0
-    ref.cast 3   ; snippet$Circle
     struct.get 3 0   ; snippet$Circle.r
     ref.cast 8   ; u8
     local.set 4   ; r
@@ -113,7 +110,6 @@ fn 0 snippet$describe (any) -> string
     type_check 3   ; snippet$Circle
     if $L4 void
       local.get 1   ; __scrut_0
-      ref.cast 3   ; snippet$Circle
       struct.get 3 0   ; snippet$Circle.r
       ref.cast 8   ; u8
       local.set 4   ; r
@@ -144,7 +140,6 @@ fn 0 snippet$describe (any) -> string
       type_check 4   ; snippet$Square
       if $L5 void
         local.get 1   ; __scrut_0
-        ref.cast 4   ; snippet$Square
         struct.get 4 1   ; snippet$Square.mark
         ref.cast 10   ; char
         char.const 120
@@ -157,7 +152,6 @@ fn 0 snippet$describe (any) -> string
       local.get 3   ; and_res
       if $L6 void
         local.get 1   ; __scrut_0
-        ref.cast 4   ; snippet$Square
         struct.get 4 0   ; snippet$Square.side
         ref.cast 9   ; i64
         i64.const 10
@@ -170,7 +164,6 @@ fn 0 snippet$describe (any) -> string
       local.get 3   ; and_res
       if $L7 void
         local.get 1   ; __scrut_0
-        ref.cast 4   ; snippet$Square
         drop
         string.const 4   ; "big crossed square"
         local.set 2   ; if_res
@@ -179,7 +172,6 @@ fn 0 snippet$describe (any) -> string
         type_check 4   ; snippet$Square
         if $L8 void
           local.get 1   ; __scrut_0
-          ref.cast 4   ; snippet$Square
           struct.get 4 0   ; snippet$Square.side
           ref.cast 9   ; i64
           i64.const 1

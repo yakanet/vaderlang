@@ -7,9 +7,9 @@ type 4 scalar string
 type 5 struct __Tuple_string_i32_4ccf6d4f { _0:4,_1:3 }
 type 6 fn (3) -> 3
 type 7 fn (4) -> 3
-type 8 union 9,3
+type 8 union any 9,3
 type 9 scalar bool
-type 10 union 9,4
+type 10 union any 9,4
 type 11 struct __Tuple_Struct_snippet_mod_a_Point_i32_cd8ba072 { _0:12,_1:3 }
 type 12 struct snippet_mod__a$Point { x:3 }
 type 13 struct __Tuple_Struct_snippet_mod_b_Point_i32_c9416dd8 { _0:14,_1:3 }

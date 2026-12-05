@@ -1,7 +1,7 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 3,4,5
+type 2 union ref 3,4,5
 type 3 struct snippet$A { x:6 }
 type 4 struct snippet$B { y:6 }
 type 5 struct snippet$C { z:6 }
@@ -20,7 +20,7 @@ import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe he
 impl 8 std_core$ByteAccess
 export main 1
 
-fn 0 snippet$pick (any,any) -> i32
+fn 0 snippet$pick (ref,ref) -> i32
   local $field_5 i32
   local $field_7 i32
   local.get 0   ; arg 0
@@ -30,12 +30,10 @@ fn 0 snippet$pick (any,any) -> i32
     type_check 3   ; snippet$A
     if $L1 void
       local.get 0   ; arg 0
-      ref.cast 3   ; snippet$A
       struct.get 3 0   ; snippet$A.x
       ref.cast 6   ; i32
       local.set 2   ; $field_5
       local.get 1   ; arg 1
-      ref.cast 3   ; snippet$A
       struct.get 3 0   ; snippet$A.x
       ref.cast 6   ; i32
       local.set 3   ; $field_7
@@ -48,12 +46,10 @@ fn 0 snippet$pick (any,any) -> i32
     type_check 4   ; snippet$B
     if $L2 void
       local.get 0   ; arg 0
-      ref.cast 3   ; snippet$A
       struct.get 3 0   ; snippet$A.x
       ref.cast 6   ; i32
       local.set 2   ; $field_5
       local.get 1   ; arg 1
-      ref.cast 4   ; snippet$B
       struct.get 4 0   ; snippet$B.y
       ref.cast 6   ; i32
       local.set 3   ; $field_7
@@ -66,12 +62,10 @@ fn 0 snippet$pick (any,any) -> i32
     type_check 5   ; snippet$C
     if $L3 void
       local.get 0   ; arg 0
-      ref.cast 3   ; snippet$A
       struct.get 3 0   ; snippet$A.x
       ref.cast 6   ; i32
       local.set 2   ; $field_5
       local.get 1   ; arg 1
-      ref.cast 5   ; snippet$C
       struct.get 5 0   ; snippet$C.z
       ref.cast 6   ; i32
       local.set 3   ; $field_7
@@ -88,12 +82,10 @@ fn 0 snippet$pick (any,any) -> i32
     type_check 3   ; snippet$A
     if $L5 void
       local.get 0   ; arg 0
-      ref.cast 4   ; snippet$B
       struct.get 4 0   ; snippet$B.y
       ref.cast 6   ; i32
       local.set 2   ; $field_5
       local.get 1   ; arg 1
-      ref.cast 3   ; snippet$A
       struct.get 3 0   ; snippet$A.x
       ref.cast 6   ; i32
       local.set 3   ; $field_7
@@ -106,12 +98,10 @@ fn 0 snippet$pick (any,any) -> i32
     type_check 4   ; snippet$B
     if $L6 void
       local.get 0   ; arg 0
-      ref.cast 4   ; snippet$B
       struct.get 4 0   ; snippet$B.y
       ref.cast 6   ; i32
       local.set 2   ; $field_5
       local.get 1   ; arg 1
-      ref.cast 4   ; snippet$B
       struct.get 4 0   ; snippet$B.y
       ref.cast 6   ; i32
       local.set 3   ; $field_7
@@ -129,7 +119,6 @@ fn 0 snippet$pick (any,any) -> i32
     return
   end $L7
   local.get 1   ; arg 1
-  ref.cast 5   ; snippet$C
   struct.get 5 0   ; snippet$C.z
   ref.cast 6   ; i32
   return

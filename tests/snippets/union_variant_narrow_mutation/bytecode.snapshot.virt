@@ -1,7 +1,7 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 3,5
+type 2 union ref 3,5
 type 3 array 4
 type 4 scalar i32
 type 5 array 6
@@ -29,35 +29,30 @@ import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe he
 impl 8 std_core$ByteAccess
 export main 2
 
-fn 0 snippet$fill (any) -> i64
+fn 0 snippet$fill (ref) -> i64
   local.get 0   ; arg 0
   type_check 3   ; i32[]
   if $L0 void
   else
     local.get 0   ; arg 0
-    ref.cast 5   ; string[]
     string.const 0   ; "added"
     array.push 6   ; string
     local.get 0   ; arg 0
-    ref.cast 5   ; string[]
     array.len
     return
   end $L0
   local.get 0   ; arg 0
-  ref.cast 3   ; i32[]
   i32.const 30
   array.push 4   ; i32
   local.get 0   ; arg 0
-  ref.cast 3   ; i32[]
   i32.const 40
   array.push 4   ; i32
   local.get 0   ; arg 0
-  ref.cast 3   ; i32[]
   array.len
   return
 end
 
-fn 1 snippet$total (any) -> i64
+fn 1 snippet$total (ref) -> i64
   local sum i32
   local __for_arr_0 ref
   local __for_len_1 i64
@@ -68,14 +63,12 @@ fn 1 snippet$total (any) -> i64
   if $L0 void
   else
     local.get 0   ; arg 0
-    ref.cast 5   ; string[]
     array.len
     return
   end $L0
   i32.const 0
   local.set 1   ; sum
   local.get 0   ; arg 0
-  ref.cast 3   ; i32[]
   local.tee 2   ; __for_arr_0
   array.len
   local.set 3   ; __for_len_1

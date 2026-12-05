@@ -4,7 +4,7 @@ type 1 scalar void
 type 2 scalar i32
 type 3 scalar string
 type 4 struct snippet$TimeVal as "struct timeval" { tv_sec:7 }
-type 5 union 6,0
+type 5 union any 6,0
 type 6 scalar pointer
 type 7 scalar i64
 type 8 struct std_core$Buffer {  }

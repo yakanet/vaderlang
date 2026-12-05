@@ -17,21 +17,21 @@ type 14 scalar f32
 type 15 scalar f64
 type 16 array 10
 type 17 struct std_collections$Map__string__u8 { ekeys:33,evals:16,index:34,mask:5,grow_at:5,size:5,tombs:5 }
-type 18 union 0,10
+type 18 union any 0,10
 type 19 struct std_collections$Map__string__bool { ekeys:33,evals:35,index:34,mask:5,grow_at:5,size:5,tombs:5 }
-type 20 union 7,0
+type 20 union any 7,0
 type 21 struct std_collections$Map__string__char { ekeys:33,evals:36,index:34,mask:5,grow_at:5,size:5,tombs:5 }
-type 22 union 13,0
+type 22 union any 13,0
 type 23 struct std_collections$Map__string__f32 { ekeys:33,evals:37,index:34,mask:5,grow_at:5,size:5,tombs:5 }
-type 24 union 14,0
+type 24 union any 14,0
 type 25 struct std_collections$Map__string__f64 { ekeys:33,evals:38,index:34,mask:5,grow_at:5,size:5,tombs:5 }
-type 26 union 15,0
+type 26 union any 15,0
 type 27 struct std_collections$Map__string__i16 { ekeys:33,evals:39,index:34,mask:5,grow_at:5,size:5,tombs:5 }
-type 28 union 9,0
+type 28 union any 9,0
 type 29 struct std_collections$Map__string__u16 { ekeys:33,evals:40,index:34,mask:5,grow_at:5,size:5,tombs:5 }
-type 30 union 0,11
+type 30 union any 0,11
 type 31 struct std_collections$Map__string__i64 { ekeys:33,evals:41,index:34,mask:5,grow_at:5,size:5,tombs:5 }
-type 32 union 5,0
+type 32 union any 5,0
 type 33 array 3
 type 34 array 2
 type 35 array 7

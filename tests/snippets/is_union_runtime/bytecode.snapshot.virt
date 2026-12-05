@@ -1,7 +1,7 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 3,4,5
+type 2 union ref 3,4,5
 type 3 struct snippet$Cat { name:8 }
 type 4 struct snippet$Dog { sound:8 }
 type 5 struct snippet$Fish { fins:7 }
@@ -12,7 +12,7 @@ type 9 struct std_core$Buffer {  }
 type 10 scalar i64
 type 11 scalar u8
 type 12 array 11
-type 13 union 3,4
+type 13 union ref 3,4
 string 0 "felix"
 string 1 "woof"
 string 2 "true"
@@ -25,7 +25,7 @@ import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe he
 impl 9 std_core$ByteAccess
 export main 1
 
-fn 0 snippet$is_pet (any) -> bool
+fn 0 snippet$is_pet (ref) -> bool
   local.get 0   ; arg 0
   type_check 13   ; union
   return

@@ -22,12 +22,12 @@ type 19 scalar f64
 type 20 scalar char
 type 21 array 6
 type 22 struct std_collections$Map__snippet_Color__i32 { ekeys:21,evals:26,index:26,mask:12,grow_at:12,size:12,tombs:12 }
-type 23 union 5,0
+type 23 union any 5,0
 type 24 struct std_collections$Map__snippet_HttpStatus__string { ekeys:21,evals:27,index:26,mask:12,grow_at:12,size:12,tombs:12 }
-type 25 union 0,9
+type 25 union any 0,9
 type 26 array 5
 type 27 array 9
-type 28 union 12,0
+type 28 union any 12,0
 type 29 nominal snippet$Color u8
 string 0 " "
 string 1 "gone"

@@ -4,12 +4,12 @@ type 1 scalar void
 type 2 scalar i64
 type 3 scalar i32
 type 4 scalar u8
-type 5 union 3,0
-type 6 union 2,7
+type 5 union any 3,0
+type 6 union any 2,7
 type 7 scalar string
-type 8 union 9,0
+type 8 union any 9,0
 type 9 scalar char
-type 10 union 11,0
+type 10 union any 11,0
 type 11 nominal snippet$Meters i64
 type 12 struct std_core$Buffer {  }
 type 13 array 4

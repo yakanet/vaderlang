@@ -1,7 +1,7 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 0,3
+type 2 union ref 0,3
 type 3 struct snippet$Point { x:5,y:5 }
 type 4 scalar string
 type 5 scalar i32
@@ -22,7 +22,7 @@ import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe he
 impl 6 std_core$ByteAccess
 export main 1
 
-fn 0 snippet$describe (any) -> string
+fn 0 snippet$describe (ref) -> string
   local x i32
   local y i32
   local __buf_0 ref
@@ -41,12 +41,10 @@ fn 0 snippet$describe (any) -> string
     unreachable "non-exhaustive match (T3013 should have caught this)"
   end $L1
   local.get 0   ; arg 0
-  ref.cast 3   ; snippet$Point
   struct.get 3 0   ; snippet$Point.x
   ref.cast 5   ; i32
   local.set 1   ; x
   local.get 0   ; arg 0
-  ref.cast 3   ; snippet$Point
   struct.get 3 1   ; snippet$Point.y
   ref.cast 5   ; i32
   local.set 2   ; y

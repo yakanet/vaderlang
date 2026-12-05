@@ -1,7 +1,7 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 0,3,4
+type 2 union ref 0,3,4
 type 3 struct snippet$P { x:6 }
 type 4 struct snippet$Q { y:5 }
 type 5 scalar string
@@ -23,7 +23,7 @@ import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe he
 impl 7 std_core$ByteAccess
 export main 1
 
-fn 0 snippet$show (any) -> string
+fn 0 snippet$show (ref) -> string
   local if_res string
   local __buf_0 ref
   local __off_1 i64
@@ -50,7 +50,6 @@ fn 0 snippet$show (any) -> string
     call 4   ; std_core$write_string_at
     local.set 3   ; __off_1
     local.get 0   ; arg 0
-    ref.cast 3   ; snippet$P
     struct.get 3 0   ; snippet$P.x
     ref.cast 6   ; i32
     i32.to_i64
@@ -72,7 +71,6 @@ fn 0 snippet$show (any) -> string
       unreachable "non-exhaustive match (T3013 should have caught this)"
     end $L2
     local.get 0   ; arg 0
-    ref.cast 4   ; snippet$Q
     struct.get 4 0   ; snippet$Q.y
     ref.cast 5   ; string
     local.set 5   ; $field_20

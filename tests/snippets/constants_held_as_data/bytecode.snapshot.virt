@@ -4,7 +4,7 @@ type 1 scalar void
 type 2 struct snippet$Item { code:4,parent:5 }
 type 3 scalar string
 type 4 scalar i32
-type 5 union 0,3
+type 5 union any 0,3
 type 6 struct snippet$Unit { name:3,scale:4 }
 type 7 struct snippet$Row { code:4,unit:6 }
 type 8 struct snippet$Box__f64 { value:9,label:3 }

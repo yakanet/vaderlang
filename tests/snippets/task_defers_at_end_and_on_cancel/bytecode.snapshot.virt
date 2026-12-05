@@ -23,24 +23,24 @@ type 20 scalar f64
 type 21 struct std_core$SourceLocation { function:2,module:2,file:2,line:3,column:3 }
 type 22 array 14
 type 23 array 9
-type 24 union 9,0
+type 24 union any 9,0
 type 25 fn () -> 1
 type 26 struct std_task$Task__i32 shared { number:9,thread:9,ended:17,result:36,waiters:37 }
 type 27 struct std_task$Started { count:9 }
 type 28 fn () -> 3
-type 29 union 0,21
+type 29 union ref 0,21
 type 30 struct __lambda_env_std_task_1 { cap_0:26,cap_1:28 }
 type 31 struct __defer_env_std_task_9 { cap_0:26 }
-type 32 union 11,3
+type 32 union any 11,3
 type 33 struct __defer_env_std_task_3 {  }
 type 34 struct __defer_env_std_task_5 { cap_0:26,cap_1:9 }
 type 35 struct __defer_env_std_task_7 {  }
 type 36 array 3
 type 37 array 38
 type 38 struct std_task$Waiter { thread:9,group:39,index:9 }
-type 39 union 40,0
+type 39 union ref 40,0
 type 40 struct std_task$Group { ended:23,taken:9 }
-type 41 union 42,0
+type 41 union ref 42,0
 type 42 struct std_runtime_scheduler$InitGate { held:17,owner:9,waiters:23 }
 type 43 struct __defer_env_std_runtime_scheduler_1 {  }
 type 44 struct __defer_env_std_runtime_scheduler_3 { cap_0:42 }
@@ -2844,7 +2844,7 @@ fn 71 std_task$start_thread (ref,string) -> i64
   return
 end
 
-fn 72 std_task$launch__i32 (ref,any) -> ref
+fn 72 std_task$launch__i32 (ref,ref) -> ref
   local text string
   local if_res ref
   local $add_checked_15 i64
@@ -2856,7 +2856,6 @@ fn 72 std_task$launch__i32 (ref,any) -> ref
     local.set 2   ; text
   else
     local.get 1   ; arg 1
-    ref.cast 21   ; std_core$SourceLocation
     call 29   ; std_core$SourceLocation$Display$to_string
     local.set 2   ; text
   end $L0
@@ -2955,7 +2954,7 @@ fn 76 std_task$end__i32 (ref) -> void
   local __for_len_1 i64
   local __for_i_2 i64
   local waiter ref
-  local group any
+  local group ref
   local $field_15 ref
   local $field_16 i64
   call 85   ; std_runtime_scheduler$monitor_enter_to_publish
@@ -2985,7 +2984,6 @@ fn 76 std_task$end__i32 (ref) -> void
       if $L2 void
       else
         local.get 5   ; group
-        ref.cast 40   ; std_task$Group
         struct.get 40 0   ; std_task$Group.ended
         local.set 6   ; $field_15
         local.get 4   ; waiter
@@ -3209,8 +3207,8 @@ fn 86 std_runtime_scheduler$monitor_enter () -> void
   return
 end
 
-fn 87 std_runtime_scheduler$gate_or_new (any) -> ref
-  local __fallback_0 any
+fn 87 std_runtime_scheduler$gate_or_new (ref) -> ref
+  local __fallback_0 ref
   local $arr_6 ref
   local.get 0   ; arg 0
   local.tee 1   ; __fallback_0
@@ -3225,7 +3223,6 @@ fn 87 std_runtime_scheduler$gate_or_new (any) -> ref
     return
   end $L0
   local.get 1   ; __fallback_0
-  ref.cast 42   ; std_runtime_scheduler$InitGate
   return
 end
 

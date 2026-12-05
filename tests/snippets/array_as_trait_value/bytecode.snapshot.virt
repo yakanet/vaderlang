@@ -4,7 +4,7 @@ type 1 scalar void
 type 2 struct snippet$Word { text:3 }
 type 3 scalar string
 type 4 ref snippet$Poke
-type 5 union 6,0
+type 5 union any 6,0
 type 6 ref std_core$Display
 type 7 array 3
 type 8 scalar i32

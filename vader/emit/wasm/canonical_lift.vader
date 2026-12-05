@@ -194,7 +194,7 @@ list_body :: fn(
     if array !is Bc.BcArray {
         return WasmUnsupported { .reason = "`${l.function}`: a list held as no array" }
     }
-    access :: element_access(types, types[array.element])
+    access :: element_access(types[array.element])
     elements :: child_holders(holders, t, 0)
     load_element :: canonical_load(l.ctx, t.element, array.element, elements, l.function)
         else return load_element

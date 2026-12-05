@@ -23,9 +23,9 @@ Point 8/8
 i32[] 8/8
 Pair 8/8
 Either 16/8
-MaybePoint 16/8
+MaybePoint 8/8
 Display 16/8
-Point | null 16 LocalMaybe 16
+Point | null 8 LocalMaybe 8
 f_i8 1
 f_i16 2
 f_i32 4
@@ -49,7 +49,7 @@ f_array 8
 f_pair 8
 f_fn 8
 f_either 16
-f_maybe 16
+f_maybe 8
 f_display 16
 built 1 12
 # exit

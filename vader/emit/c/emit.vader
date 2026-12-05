@@ -903,7 +903,7 @@ emit_nested_array :: fn(
 ) -> CExpression {
     types :: ctx.module.types
     element_tag :: array_element_tag(types, a.type_id)
-    kind :: array_kind_of(types[element_tag], types)
+    kind :: array_kind_of(types[element_tag])
     array :: PoolArray {
         .name = name,
         .storage = global_storage(ctx.split),
@@ -952,9 +952,9 @@ struct_field_init :: fn(
     atom_of: Map<string,
     i32>,
 ) -> CExpression {
-    // An erased field (union / open ref) is a tagged `vader_box_t` slot,
-    // boxed with the value's own type ; a concrete-ref field (struct/array/fn) is
-    // a raw `void*`.
+    // An erased field (a union holding a scalar, an open ref) is a tagged
+    // `vader_box_t` slot, boxed with the value's own type ; a concrete-ref field
+    // (struct/array/fn, or a union of them) is a raw `void*`.
     field_val :: val_type_of_bc_type(ctx.module.types[field_tid])
     if field_val == .Any {
         return box_slot(ctx, items, v, name, atom_of)
@@ -1145,7 +1145,8 @@ emit_forward_decls :: fn(ctx: EmitCtx, printer: CPrinter, fns: i32[]) -> void {
 /// sanitised name and parameters `l<i>`.
 ///
 /// Every slot uses its plain `c_type_for_val_bare` spelling and the `lN`
-/// name ; a `T | null` slot is a `vader_box_t`.
+/// name ; a `T | null` slot is a `void*` when `T` is an object, a `vader_box_t`
+/// otherwise.
 ///
 /// @param ctx    the emit context, for the storage.
 /// @param index  index into `module.functions`.

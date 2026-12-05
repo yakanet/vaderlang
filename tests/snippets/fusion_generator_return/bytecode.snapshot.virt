@@ -4,7 +4,7 @@ type 1 scalar void
 type 2 scalar i32
 type 3 ref std_core$Iterator
 type 4 struct snippet$$genstate_upto_stop { s0:2,s1:2,state:2 }
-type 5 union 2,6
+type 5 union any 2,6
 type 6 struct std_core$Stop {  }
 type 7 struct snippet$$genstate_until_negative { s0:3,s1:3,s2:5,s3:2,state:2 }
 type 8 struct snippet$$genstate_grid_until { s0:2,s1:2,s2:2,s3:2,state:2 }

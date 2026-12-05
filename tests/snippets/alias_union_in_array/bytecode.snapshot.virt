@@ -2,7 +2,7 @@ module _main
 type 0 scalar null
 type 1 scalar void
 type 2 array 3
-type 3 union 4,5
+type 3 union ref 4,5
 type 4 struct snippet_types$Cat { name:6 }
 type 5 struct snippet_types$Dog { name:6 }
 type 6 scalar string
@@ -24,20 +24,19 @@ import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe he
 impl 9 std_core$ByteAccess
 export main 2
 
-fn 0 snippet$push_pet (ref,any) -> void
+fn 0 snippet$push_pet (ref,ref) -> void
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   array.push 3   ; union
   return
 end
 
-fn 1 snippet$describe (any) -> string
+fn 1 snippet$describe (ref) -> string
   local $field_5 string
   local.get 0   ; arg 0
   type_check 4   ; snippet_types$Cat
   if $L0 void
     local.get 0   ; arg 0
-    ref.cast 4   ; snippet_types$Cat
     struct.get 4 0   ; snippet_types$Cat.name
     ref.cast 6   ; string
     local.set 1   ; $field_5
@@ -53,7 +52,6 @@ fn 1 snippet$describe (any) -> string
     unreachable "non-exhaustive match (T3013 should have caught this)"
   end $L1
   local.get 0   ; arg 0
-  ref.cast 5   ; snippet_types$Dog
   struct.get 5 0   ; snippet_types$Dog.name
   ref.cast 6   ; string
   local.set 1   ; $field_5

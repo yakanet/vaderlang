@@ -771,7 +771,7 @@ static double std_core$parse_f64_slow(vader_string_t l0, bool l1);
 static int32_t std_core$pf_clz64(uint64_t l0);
 static bool std_core$pf_is_digit(uint8_t l0);
 static void std_core$pf_product(int32_t l0, uint64_t l1, uint64_t* __o0, uint64_t* __o1);
-static vader_box_t std_core$scan_decimal(vader_string_t l0);
+static void* std_core$scan_decimal(vader_string_t l0);
 static uint64_t std_core$sd_round_at(void* l0, int32_t l1, bool l2);
 static void* std_core$sd_scan(vader_string_t l0);
 static void* std_core$shl(void* l0, int32_t l1);
@@ -788,7 +788,7 @@ const vader_type_info_t vader_type_info_table[22] = {
 	[3] = { .slot_size = 4 },
 	[4] = { .slot_size = 16 },
 	[5] = { .slot_size = 8 },
-	[6] = { .slot_size = 16 },
+	[6] = { .slot_size = 8 },
 	[7] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$DecimalParts_t),
 		.slot_size = 8,
@@ -961,57 +961,54 @@ static vader_string_t concat_3(vader_string_t l0, vader_string_t l1, vader_strin
 
 static vader_box_t std_core$parse_f64(vader_string_t l0) {
 	void* l1 = NULL;
-	vader_box_t l2 = vader_box_null();
-	uint64_t l3, l5;
-	int32_t l4;
-	bool l6;
+	uint64_t l2, l4;
+	int32_t l3;
+	bool l5;
 	bool t0;
 	uint64_t t1;
 	int64_t t2;
 	double t3;
-	vader_box_t* gc_roots[1] = { &l2 };
 	void** gc_raw_roots[1] = { &l1 };
 	vader_string_t* gc_atom_roots[1] = { &l0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	l2 = std_core$scan_decimal(l0);
-	if (l2.tag == 0u) {
+	l1 = std_core$scan_decimal(l0);
+	if (l1 == NULL) {
 		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL); }
 	}
-	l1 = l2.payload.obj;
 	t0 = ((vader_struct_std_core$DecimalParts_t*) l1)->f_too_many_digits;
 	if (t0) {
-		l3 = ((vader_struct_std_core$DecimalParts_t*) l1)->f_w;
-		l4 = ((vader_struct_std_core$DecimalParts_t*) l1)->f_q;
-		l3 = std_core$eisel_lemire(l3, l4);
+		l2 = ((vader_struct_std_core$DecimalParts_t*) l1)->f_w;
+		l3 = ((vader_struct_std_core$DecimalParts_t*) l1)->f_q;
+		l2 = std_core$eisel_lemire(l2, l3);
 		t1 = ((vader_struct_std_core$DecimalParts_t*) l1)->f_w;
 		t2 = vader_chk_add(u64, t1, INT64_C(1));
-		l5 = (uint64_t) (int64_t) t2;
-		l4 = ((vader_struct_std_core$DecimalParts_t*) l1)->f_q;
-		l5 = std_core$eisel_lemire(l5, l4);
-		if (l3 != l5) {
-			l6 = ((vader_struct_std_core$DecimalParts_t*) l1)->f_negative;
-			t3 = std_core$parse_f64_slow(l0, l6);
+		l4 = (uint64_t) (int64_t) t2;
+		l3 = ((vader_struct_std_core$DecimalParts_t*) l1)->f_q;
+		l4 = std_core$eisel_lemire(l4, l3);
+		if (l2 != l4) {
+			l5 = ((vader_struct_std_core$DecimalParts_t*) l1)->f_negative;
+			t3 = std_core$parse_f64_slow(l0, l5);
 			{ vader_box_t __vret = vader_box_f64(5u, t3); vader_gc_top = gc_frame.prev; return __vret; }
 		}
 	}
-	l3 = ((vader_struct_std_core$DecimalParts_t*) l1)->f_w;
-	l4 = ((vader_struct_std_core$DecimalParts_t*) l1)->f_q;
-	l3 = std_core$eisel_lemire(l3, l4);
+	l2 = ((vader_struct_std_core$DecimalParts_t*) l1)->f_w;
+	l3 = ((vader_struct_std_core$DecimalParts_t*) l1)->f_q;
+	l2 = std_core$eisel_lemire(l2, l3);
 	t0 = ((vader_struct_std_core$DecimalParts_t*) l1)->f_negative;
 	if (t0) {
 		t2 = (INT64_C(1) << INT64_C(63));
-		l5 = (uint64_t) (int64_t) t2;
-		t2 = (l3 | l5);
-		l3 = (uint64_t) (int64_t) t2;
-		{ vader_box_t __vret = vader_box_f64(5u, (((union { uint64_t __vu; double __vd; }){ .__vu = (uint64_t)(l3) }).__vd)); vader_gc_top = gc_frame.prev; return __vret; }
+		l4 = (uint64_t) (int64_t) t2;
+		t2 = (l2 | l4);
+		l2 = (uint64_t) (int64_t) t2;
+		{ vader_box_t __vret = vader_box_f64(5u, (((union { uint64_t __vu; double __vd; }){ .__vu = (uint64_t)(l2) }).__vd)); vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	{ vader_box_t __vret = vader_box_f64(5u, (((union { uint64_t __vu; double __vd; }){ .__vu = (uint64_t)(l3) }).__vd)); vader_gc_top = gc_frame.prev; return __vret; }
+	{ vader_box_t __vret = vader_box_f64(5u, (((union { uint64_t __vu; double __vd; }){ .__vu = (uint64_t)(l2) }).__vd)); vader_gc_top = gc_frame.prev; return __vret; }
 }
 
-static vader_box_t std_core$scan_decimal(vader_string_t l0) {
+static void* std_core$scan_decimal(vader_string_t l0) {
 	int64_t l1, l2;
 	bool l3, l7, l8, l10;
 	uint64_t l4, l9;
@@ -1028,7 +1025,7 @@ static vader_box_t std_core$scan_decimal(vader_string_t l0) {
 	vader_gc_top = &gc_frame;
 	l1 = (int64_t) vader_string_byte_len(l0);
 	if (l1 == INT64_C(0)) {
-		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL); }
+		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL).payload.obj; }
 	}
 	l2 = INT64_C(0);
 	l3 = false;
@@ -1103,7 +1100,7 @@ static vader_box_t std_core$scan_decimal(vader_string_t l0) {
 		}
 	}
 	if (!(l8)) {
-		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL); }
+		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL).payload.obj; }
 	}
 	if ((l2 < l1)) {
 		if (vader_string_byte_at(l0, (size_t) l2) == INT32_C(101)) {
@@ -1132,7 +1129,7 @@ static vader_box_t std_core$scan_decimal(vader_string_t l0) {
 			}
 		}
 		if ((l2 >= l1)) {
-			{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL); }
+			{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL).payload.obj; }
 		}
 		t0 = std_core$pf_is_digit(vader_string_byte_at(l0, (size_t) l2));
 		if (t0) {
@@ -1156,7 +1153,7 @@ static vader_box_t std_core$scan_decimal(vader_string_t l0) {
 				l6 = vader_chk_add(i32, l6, l5);
 			}
 		} else {
-			{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL); }
+			{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL).payload.obj; }
 		}
 	}
 	if (!(l2 != l1)) {
@@ -1167,9 +1164,9 @@ static vader_box_t std_core$scan_decimal(vader_string_t l0) {
 		_a0_obj->f_negative = l3;
 		_a0_obj->f_too_many_digits = l7;
 		t4 = (void*) _a0_obj;
-		{ vader_box_t __vret = vader_ref_box(t4); vader_gc_top = gc_frame.prev; return __vret; }
+		{ void* __vret = t4; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL); }
+	{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL).payload.obj; }
 }
 
 static uint64_t std_core$eisel_lemire(uint64_t l0, int32_t l1) {

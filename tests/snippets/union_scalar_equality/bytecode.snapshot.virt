@@ -2,9 +2,9 @@ module _main
 type 0 scalar null
 type 1 scalar void
 type 2 scalar bool
-type 3 union 4,0
+type 3 union any 4,0
 type 4 nominal snippet$Direction u8
-type 5 union 6,0
+type 5 union any 6,0
 type 6 scalar i32
 type 7 scalar string
 type 8 struct std_core$Buffer {  }

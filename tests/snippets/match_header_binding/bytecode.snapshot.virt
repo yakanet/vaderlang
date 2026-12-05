@@ -1,7 +1,7 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 3,4
+type 2 union ref 3,4
 type 3 struct snippet$Leaf { v:5 }
 type 4 struct snippet$Pair { l:5,r:5 }
 type 5 scalar i32
@@ -24,16 +24,16 @@ import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe he
 impl 8 std_core$ByteAccess
 export main 3
 
-fn 0 snippet$pick (any) -> any
+fn 0 snippet$pick (ref) -> ref
   string.const 0   ; "picked"
   call 11   ; std_console$println__string
   local.get 0   ; arg 0
   return
 end
 
-fn 1 snippet$size (any) -> i32
-  local __scrut_0 any
-  local s any
+fn 1 snippet$size (ref) -> i32
+  local __scrut_0 ref
+  local s ref
   local if_res i32
   local and_res bool
   local $field_11 i32
@@ -46,7 +46,6 @@ fn 1 snippet$size (any) -> i32
   type_check 3   ; snippet$Leaf
   if $L0 void
     local.get 2   ; s
-    ref.cast 3   ; snippet$Leaf
     struct.get 3 0   ; snippet$Leaf.v
     ref.cast 5   ; i32
     local.tee 3   ; if_res
@@ -56,12 +55,10 @@ fn 1 snippet$size (any) -> i32
   type_check 4   ; snippet$Pair
   if $L1 void
     local.get 2   ; s
-    ref.cast 4   ; snippet$Pair
     struct.get 4 0   ; snippet$Pair.l
     ref.cast 5   ; i32
     local.set 5   ; $field_11
     local.get 2   ; s
-    ref.cast 4   ; snippet$Pair
     struct.get 4 1   ; snippet$Pair.r
     ref.cast 5   ; i32
     local.set 6   ; $field_13
@@ -76,7 +73,6 @@ fn 1 snippet$size (any) -> i32
   local.get 4   ; and_res
   if $L2 void
     local.get 2   ; s
-    ref.cast 4   ; snippet$Pair
     struct.get 4 0   ; snippet$Pair.l
     ref.cast 5   ; i32
     local.set 3   ; if_res
@@ -88,7 +84,6 @@ fn 1 snippet$size (any) -> i32
       unreachable "non-exhaustive match (T3013 should have caught this)"
     end $L3
     local.get 2   ; s
-    ref.cast 4   ; snippet$Pair
     struct.get 4 1   ; snippet$Pair.r
     ref.cast 5   ; i32
     local.set 3   ; if_res
@@ -99,8 +94,8 @@ end
 
 fn 2 snippet$unwrap (ref) -> i32
   local inner i32
-  local __scrut_0 any
-  local inner any
+  local __scrut_0 ref
+  local inner ref
   local $field_12 i32
   local $field_14 i32
   i32.const 7
@@ -113,7 +108,6 @@ fn 2 snippet$unwrap (ref) -> i32
   type_check 3   ; snippet$Leaf
   if $L0 void
     local.get 3   ; inner
-    ref.cast 3   ; snippet$Leaf
     struct.get 3 0   ; snippet$Leaf.v
     ref.cast 5   ; i32
     local.get 1   ; inner
@@ -127,12 +121,10 @@ fn 2 snippet$unwrap (ref) -> i32
     unreachable "non-exhaustive match (T3013 should have caught this)"
   end $L1
   local.get 3   ; inner
-  ref.cast 4   ; snippet$Pair
   struct.get 4 0   ; snippet$Pair.l
   ref.cast 5   ; i32
   local.set 4   ; $field_12
   local.get 3   ; inner
-  ref.cast 4   ; snippet$Pair
   struct.get 4 1   ; snippet$Pair.r
   ref.cast 5   ; i32
   local.set 5   ; $field_14

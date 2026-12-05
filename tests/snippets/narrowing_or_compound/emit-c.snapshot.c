@@ -46,10 +46,10 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static vader_string_t concat_3(vader_string_t l0, vader_string_t l1, vader_string_t l2);
-static int32_t snippet$first_two(vader_box_t l0, bool l1);
+static int32_t snippet$first_two(void* l0, bool l1);
 static int32_t snippet$main(void);
-static vader_string_t snippet$neither(vader_box_t l0);
-static bool snippet$null_or_positive(vader_box_t l0);
+static vader_string_t snippet$neither(void* l0);
+static bool snippet$null_or_positive(void* l0);
 static void std_console$println__string(vader_string_t l0);
 static void std_console$write(uint8_t l0, vader_string_t l1);
 static int32_t std_console$write_bytes(uint8_t l0, void* l1, int64_t l2);
@@ -64,12 +64,12 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
 const vader_type_info_t vader_type_info_table[16] = {
-	[2] = { .slot_size = 16 },
+	[2] = { .slot_size = 8 },
 	[3] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$P_t), .slot_size = 8,
 	},
 	[4] = { .slot_size = 1 },
-	[5] = { .slot_size = 16 },
+	[5] = { .slot_size = 8 },
 	[6] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$A_t), .slot_size = 8,
 	},
@@ -93,7 +93,7 @@ const vader_type_info_t vader_type_info_table[16] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 13u,
 	},
-	[15] = { .slot_size = 16 },
+	[15] = { .slot_size = 8 },
 };
 const size_t vader_type_info_count = 16;
 
@@ -132,41 +132,37 @@ static void vader_host_system_posix$sys_end_on_broken_pipe(void) {
 
 #pragma GCC diagnostic pop
 
-static bool snippet$null_or_positive(vader_box_t l0) {
-	void* t0;
-	int32_t t1;
-	if (l0.tag == 0u) {
+static bool snippet$null_or_positive(void* l0) {
+	int32_t t0;
+	if (l0 == NULL) {
 		return true;
 	}
-	t0 = l0.payload.obj;
-	t1 = ((vader_struct_snippet$P_t*) t0)->f_a;
-	return (t1 > INT32_C(0));
+	t0 = ((vader_struct_snippet$P_t*) l0)->f_a;
+	return (t0 > INT32_C(0));
 }
 
-static int32_t snippet$first_two(vader_box_t l0, bool l1) {
+static int32_t snippet$first_two(void* l0, bool l1) {
 	int32_t t0;
-	if (!(l0.tag == 6u)) {
-		if (!(l0.tag == 7u)) {
+	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 6u))) {
+		if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 7u))) {
 			return INT32_C(0);
 		}
 	}
 	if (l1) {
-		t0 = VADER_UNION_FIELD(int32_t, vader_struct_snippet$A_t, f_n, l0.payload.obj);
+		t0 = VADER_UNION_FIELD(int32_t, vader_struct_snippet$A_t, f_n, l0);
 		return t0;
 	}
 	return INT32_C(0);
 }
 
-static vader_string_t snippet$neither(vader_box_t l0) {
-	void* t0;
-	vader_string_t t1;
-	if (l0.tag == 6u) {
+static vader_string_t snippet$neither(void* l0) {
+	vader_string_t t0;
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 6u)) {
 		return 1u;
 	}
-	if (!(l0.tag == 7u)) {
-		t0 = l0.payload.obj;
-		t1 = ((vader_struct_snippet$C_t*) t0)->f_s;
-		return t1;
+	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 7u))) {
+		t0 = ((vader_struct_snippet$C_t*) l0)->f_s;
+		return t0;
 	}
 	return 1u;
 }
@@ -188,21 +184,21 @@ static int32_t snippet$main(void) {
 	vader_gc_top = &gc_frame;
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(17));
 	l1 = INT64_C(0);
-	l2 = snippet$null_or_positive(vader_box_obj(0u, NULL));
+	l2 = snippet$null_or_positive(vader_box_obj(0u, NULL).payload.obj);
 	l1 = std_core$write_bool(l0, l1, l2);
 	l1 = std_core$write_string_at(l0, l1, 2u);
 	vader_struct_snippet$P_t* _a0_obj = (vader_struct_snippet$P_t*) vader_gc_alloc(sizeof(vader_struct_snippet$P_t));
 	vader_obj_header_init(_a0_obj, 3u);
 	_a0_obj->f_a = INT32_C(2);
 	t0 = (void*) _a0_obj;
-	l2 = snippet$null_or_positive(vader_ref_box(t0));
+	l2 = snippet$null_or_positive(t0);
 	l1 = std_core$write_bool(l0, l1, l2);
 	l1 = std_core$write_string_at(l0, l1, 2u);
 	vader_struct_snippet$P_t* _a1_obj = (vader_struct_snippet$P_t*) vader_gc_alloc(sizeof(vader_struct_snippet$P_t));
 	vader_obj_header_init(_a1_obj, 3u);
 	_a1_obj->f_a = INT32_C(-1);
 	t0 = (void*) _a1_obj;
-	l2 = snippet$null_or_positive(vader_ref_box(t0));
+	l2 = snippet$null_or_positive(t0);
 	l1 = std_core$write_bool(l0, l1, l2);
 	t1 = std_core$finish_buffer(l0, l1);
 	std_console$println__string(t1);
@@ -212,7 +208,7 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a2_obj, 6u);
 	_a2_obj->f_n = INT32_C(7);
 	t0 = (void*) _a2_obj;
-	t2 = snippet$first_two(vader_ref_box(t0), true);
+	t2 = snippet$first_two(t0, true);
 	l3 = ((int64_t) (int32_t) t2);
 	l1 = std_core$write_int(l0, l1, l3);
 	l1 = std_core$write_string_at(l0, l1, 2u);
@@ -220,7 +216,7 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a3_obj, 7u);
 	_a3_obj->f_n = INT32_C(8);
 	t0 = (void*) _a3_obj;
-	t2 = snippet$first_two(vader_ref_box(t0), true);
+	t2 = snippet$first_two(t0, true);
 	l3 = ((int64_t) (int32_t) t2);
 	l1 = std_core$write_int(l0, l1, l3);
 	l1 = std_core$write_string_at(l0, l1, 2u);
@@ -228,7 +224,7 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a4_obj, 8u);
 	_a4_obj->f_s = 3u;
 	t0 = (void*) _a4_obj;
-	t2 = snippet$first_two(vader_ref_box(t0), true);
+	t2 = snippet$first_two(t0, true);
 	l3 = ((int64_t) (int32_t) t2);
 	l1 = std_core$write_int(l0, l1, l3);
 	t1 = std_core$finish_buffer(l0, l1);
@@ -237,12 +233,12 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a5_obj, 8u);
 	_a5_obj->f_s = 3u;
 	t0 = (void*) _a5_obj;
-	l4 = snippet$neither(vader_ref_box(t0));
+	l4 = snippet$neither(t0);
 	vader_struct_snippet$A_t* _a6_obj = (vader_struct_snippet$A_t*) vader_gc_alloc(sizeof(vader_struct_snippet$A_t));
 	vader_obj_header_init(_a6_obj, 6u);
 	_a6_obj->f_n = INT32_C(1);
 	t0 = (void*) _a6_obj;
-	l5 = snippet$neither(vader_ref_box(t0));
+	l5 = snippet$neither(t0);
 	t1 = concat_3(l4, 2u, l5);
 	std_console$println__string(t1);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }

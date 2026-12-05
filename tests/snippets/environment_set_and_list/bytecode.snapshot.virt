@@ -7,24 +7,24 @@ type 4 array 5
 type 5 struct std_env$EnvVar { name:3,value:3 }
 type 6 ref std_core$Iterator
 type 7 struct std_core$__gen_state_std_core_0 { s0:4,s1:13,s2:13,state:2 }
-type 8 union 5,9
+type 8 union ref 5,9
 type 9 struct std_core$Stop {  }
 type 10 array 11
 type 11 scalar u8
-type 12 union 13,0
+type 12 union any 13,0
 type 13 scalar i64
 type 14 struct std_core$Buffer {  }
 type 15 scalar bool
-type 16 union 17,1
+type 16 union any 17,1
 type 17 struct std_io$IOError { msg:3,kind:11,code:2 }
-type 18 union 0,3
-type 19 union 20,1
+type 18 union any 0,3
+type 19 union any 20,1
 type 20 ref std_core$Error
 type 21 fn (5,5) -> 15
 type 22 array 23
 type 23 ref _
 type 24 fn (23,23) -> 15
-type 25 union 26,0
+type 25 union ref 26,0
 type 26 struct __Tuple_string_string_66940ed4 { _0:3,_1:3 }
 type 27 array 9
 type 28 ref std_core$Iterator
@@ -319,7 +319,7 @@ fn 3 std_core$$array$Into$into__std_env_EnvVar (ref) -> any
   return
 end
 
-fn 4 std_core$__gen_state_std_core_0$Iterator$next (ref) -> any
+fn 4 std_core$__gen_state_std_core_0$Iterator$next (ref) -> ref
   local $field_12 i64
   local $field_13 i64
   local $add_22 i64
@@ -653,7 +653,7 @@ fn 13 std_env$env_vars () -> ref
   local entry string
   local __fallback_0 any
   local parts ref
-  local __fallback_1 any
+  local __fallback_1 ref
   local $field_20 string
   local $field_21 string
   local $struct_22 ref
@@ -684,7 +684,6 @@ fn 13 std_env$env_vars () -> ref
         br $L0
       end $L2
       local.get 5   ; __fallback_1
-      ref.cast 26   ; __Tuple_string_string_66940ed4
       local.tee 4   ; parts
       struct.get 26 0   ; __Tuple_string_string_66940ed4._0
       ref.cast 3   ; string
@@ -1679,7 +1678,7 @@ fn 32 std_sort$insertion_sort_range__Any (ref,i64,i64,ref) -> void
   return
 end
 
-fn 33 std_string$split_first (string,string) -> any
+fn 33 std_string$split_first (string,string) -> ref
   local $call_2 any
   local.get 0   ; arg 0
   local.get 1   ; arg 1
@@ -1761,7 +1760,7 @@ fn 34 std_string$first_byte_offset (string,string) -> any
   return
 end
 
-fn 35 std_string$cut_at (string,any,string) -> any
+fn 35 std_string$cut_at (string,any,string) -> ref
   local $cast_6 i64
   local $call_7 string
   local $call_9 i64
@@ -1876,7 +1875,7 @@ end
 fn 37 std_iter$collect__std_env_EnvVar (any) -> ref
   local out ref
   local __iter_0 any
-  local __step_1 any
+  local __step_1 ref
   local x ref
   array.new 4 0   ; std_env$EnvVar[]
   local.set 1   ; out
@@ -1884,13 +1883,12 @@ fn 37 std_iter$collect__std_env_EnvVar (any) -> ref
   local.set 2   ; __iter_0
   loop $L0 void
     local.get 2   ; __iter_0
-    virtual.call 1 std_core$Iterator.next -> any
+    virtual.call 1 std_core$Iterator.next -> ref
     local.tee 3   ; __step_1
     type_check 9   ; std_core$Stop
     if $L1 void
     else
       local.get 3   ; __step_1
-      ref.cast 5   ; std_env$EnvVar
       local.set 4   ; x
       local.get 1   ; out
       local.get 4   ; x

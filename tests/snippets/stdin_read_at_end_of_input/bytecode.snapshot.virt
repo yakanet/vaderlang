@@ -8,10 +8,10 @@ type 5 scalar i64
 type 6 scalar bool
 type 7 scalar u8
 type 8 array 7
-type 9 union 10,3
+type 9 union any 10,3
 type 10 struct std_io$IOError { msg:3,kind:7,code:2 }
-type 11 union 10,8
-type 12 union 13,14,15
+type 11 union ref 10,8
+type 12 union any 13,14,15
 type 13 nominal system_posix$Fd i32
 type 14 nominal system_windows$PipeHandle pointer
 type 15 nominal system_windows$SocketHandle u64
@@ -312,8 +312,8 @@ fn 6 std_console$read_line () -> any
   local out ref
   local __for_discard_0 i64
   local b ref
-  local __fallback_1 any
-  local b any
+  local __fallback_1 ref
+  local b ref
   local $sub_checked_31 i64
   local $idx_38 u8
   array.new 8 0   ; u8[]
@@ -333,7 +333,6 @@ fn 6 std_console$read_line () -> any
       type_check 10   ; std_io$IOError
       if $L2 void
         local.get 4   ; b
-        ref.cast 10   ; std_io$IOError
         struct.get 10 1   ; std_io$IOError.kind
         i32.const 13
         i32.eq
@@ -349,15 +348,12 @@ fn 6 std_console$read_line () -> any
             return
           end $L4
           local.get 4   ; b
-          ref.cast 10   ; std_io$IOError
           return
         end $L3
         local.get 4   ; b
-        ref.cast 10   ; std_io$IOError
         return
       end $L2
       local.get 3   ; __fallback_1
-      ref.cast 8   ; u8[]
       local.tee 2   ; b
       i32.const 0
       array.get 8   ; u8[]
@@ -425,8 +421,8 @@ end
 fn 7 std_console$read_stdin_to_end () -> any
   local out ref
   local chunk ref
-  local __fallback_0 any
-  local chunk any
+  local __fallback_0 ref
+  local chunk ref
   array.new 8 0   ; u8[]
   local.set 0   ; out
   loop $L0 void
@@ -439,7 +435,6 @@ fn 7 std_console$read_stdin_to_end () -> any
     if $L1 void
     else
       local.get 2   ; __fallback_0
-      ref.cast 8   ; u8[]
       local.set 1   ; chunk
       local.get 0   ; out
       local.get 1   ; chunk
@@ -448,14 +443,12 @@ fn 7 std_console$read_stdin_to_end () -> any
     end $L1
   end $L0
   local.get 3   ; chunk
-  ref.cast 10   ; std_io$IOError
   struct.get 10 1   ; std_io$IOError.kind
   i32.const 13
   i32.eq
   if $L2 void
   else
     local.get 3   ; chunk
-    ref.cast 10   ; std_io$IOError
     return
   end $L2
   local.get 0   ; out
@@ -526,7 +519,7 @@ fn 8 std_console$write (u8,string) -> void
   return
 end
 
-fn 9 std_console$read_ready (i64) -> any
+fn 9 std_console$read_ready (i64) -> ref
   local buf ref
   local __for_discard_0 i32
   local got i64

@@ -1,7 +1,7 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 3,4,5
+type 2 union ref 3,4,5
 type 3 struct snippet$ArrayVal { type_id:6,items:8 }
 type 4 struct snippet$IntVal { value:6 }
 type 5 struct snippet$StructVal { type_id:6,fields:8 }
@@ -25,12 +25,11 @@ import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe he
 impl 9 std_core$ByteAccess
 export main 2
 
-fn 0 snippet$type_id_of (any) -> i32
+fn 0 snippet$type_id_of (ref) -> i32
   local.get 0   ; arg 0
   type_check 5   ; snippet$StructVal
   if $L0 void
     local.get 0   ; arg 0
-    ref.cast 5   ; snippet$StructVal
     struct.get 5 0   ; snippet$StructVal.type_id
     ref.cast 6   ; i32
     return
@@ -43,13 +42,12 @@ fn 0 snippet$type_id_of (any) -> i32
     return
   end $L1
   local.get 0   ; arg 0
-  ref.cast 3   ; snippet$ArrayVal
   struct.get 3 0   ; snippet$ArrayVal.type_id
   ref.cast 6   ; i32
   return
 end
 
-fn 1 snippet$first_item (any) -> i32
+fn 1 snippet$first_item (ref) -> i32
   local.get 0   ; arg 0
   type_check 3   ; snippet$ArrayVal
   if $L0 void
@@ -58,7 +56,6 @@ fn 1 snippet$first_item (any) -> i32
     return
   end $L0
   local.get 0   ; arg 0
-  ref.cast 3   ; snippet$ArrayVal
   struct.get 3 1   ; snippet$ArrayVal.items
   i32.const 0
   load_slot_i32
@@ -67,9 +64,9 @@ end
 
 fn 2 snippet$main () -> i32
   local $arr_3 ref
-  local s any
-  local a any
-  local i any
+  local $arr_9 ref
+  local i ref
+  local __buf_0 ref
   local __off_1 i64
   local $cast_23 i64
   i32.const 1
@@ -79,38 +76,38 @@ fn 2 snippet$main () -> i32
   i32.const 100
   local.get 0   ; $arr_3
   struct.new 5   ; snippet$StructVal
-  local.set 1   ; s
+  local.set 0   ; $arr_3
   i32.const 42
   i32.const 43
   array.new 8 2   ; i32[]
-  local.set 0   ; $arr_3
+  local.set 1   ; $arr_9
   i32.const 200
-  local.get 0   ; $arr_3
+  local.get 1   ; $arr_9
   struct.new 3   ; snippet$ArrayVal
-  local.set 2   ; a
+  local.set 1   ; $arr_9
   i32.const 7
   struct.new 4   ; snippet$IntVal
-  local.set 3   ; i
+  local.set 2   ; i
   i64.const 31
   buffer.new
-  local.set 0   ; $arr_3
+  local.set 3   ; __buf_0
   i64.const 0
   local.set 4   ; __off_1
-  local.get 0   ; $arr_3
+  local.get 3   ; __buf_0
   local.get 4   ; __off_1
   string.const 0   ; "type_id(s)="
   call 5   ; std_core$write_string_at
   local.set 4   ; __off_1
-  local.get 1   ; s
+  local.get 0   ; $arr_3
   call 0   ; snippet$type_id_of
   i32.to_i64
   local.set 5   ; $cast_23
-  local.get 0   ; $arr_3
+  local.get 3   ; __buf_0
   local.get 4   ; __off_1
   local.get 5   ; $cast_23
   call 6   ; std_core$write_int
   local.set 4   ; __off_1
-  local.get 0   ; $arr_3
+  local.get 3   ; __buf_0
   local.get 4   ; __off_1
   call 4   ; std_core$finish_buffer
   call 10   ; std_console$println__string
@@ -124,7 +121,7 @@ fn 2 snippet$main () -> i32
   string.const 1   ; "type_id(a)="
   call 5   ; std_core$write_string_at
   local.set 4   ; __off_1
-  local.get 2   ; a
+  local.get 1   ; $arr_9
   call 0   ; snippet$type_id_of
   i32.to_i64
   local.set 5   ; $cast_23
@@ -147,7 +144,7 @@ fn 2 snippet$main () -> i32
   string.const 2   ; "type_id(i)="
   call 5   ; std_core$write_string_at
   local.set 4   ; __off_1
-  local.get 3   ; i
+  local.get 2   ; i
   call 0   ; snippet$type_id_of
   i32.to_i64
   local.set 5   ; $cast_23
@@ -170,7 +167,7 @@ fn 2 snippet$main () -> i32
   string.const 3   ; "first(a)="
   call 5   ; std_core$write_string_at
   local.set 4   ; __off_1
-  local.get 2   ; a
+  local.get 1   ; $arr_9
   call 1   ; snippet$first_item
   i32.to_i64
   local.set 5   ; $cast_23

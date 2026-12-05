@@ -39,7 +39,7 @@ struct vader_struct_snippet$Every_t {
 	void* f_f_pair;
 	void* f_f_fn;
 	vader_box_t f_f_either;
-	vader_box_t f_f_maybe;
+	void* f_f_maybe;
 	vader_box_t f_f_display;
 };
 struct vader_struct___Tuple_i32_string_d0b3dcb6_t {
@@ -218,12 +218,12 @@ const vader_type_info_t vader_type_info_table[30] = {
 	[5] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Every_t),
 		.slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Every_t, f_f_pointer), offsetof(vader_struct_snippet$Every_t, f_f_either), offsetof(vader_struct_snippet$Every_t, f_f_maybe), offsetof(vader_struct_snippet$Every_t, f_f_display) },
-		.ptr_count = 4,
+		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Every_t, f_f_pointer), offsetof(vader_struct_snippet$Every_t, f_f_either), offsetof(vader_struct_snippet$Every_t, f_f_display) },
+		.ptr_count = 3,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Every_t, f_f_string) },
 		.string_count = 1,
-		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Every_t, f_f_point), offsetof(vader_struct_snippet$Every_t, f_f_array), offsetof(vader_struct_snippet$Every_t, f_f_pair), offsetof(vader_struct_snippet$Every_t, f_f_fn) },
-		.ref_count = 4,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Every_t, f_f_point), offsetof(vader_struct_snippet$Every_t, f_f_array), offsetof(vader_struct_snippet$Every_t, f_f_pair), offsetof(vader_struct_snippet$Every_t, f_f_fn), offsetof(vader_struct_snippet$Every_t, f_f_maybe) },
+		.ref_count = 5,
 	},
 	[6] = { .slot_size = 1 },
 	[7] = { .slot_size = 2 },
@@ -253,7 +253,7 @@ const vader_type_info_t vader_type_info_table[30] = {
 		.ref_offsets = vader_fn_ref_offsets, .ref_count = 1,
 	},
 	[22] = { .slot_size = 16 },
-	[23] = { .slot_size = 16 },
+	[23] = { .slot_size = 8 },
 	[24] = { .slot_size = 16 },
 	[25] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
@@ -553,7 +553,7 @@ static int32_t snippet$main(void) {
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(52));
 	l1 = INT64_C(0);
 	l1 = std_core$write_string_at(l0, l1, 26u);
-	l1 = std_core$write_int(l0, l1, INT64_C(16));
+	l1 = std_core$write_int(l0, l1, INT64_C(8));
 	l1 = std_core$write_string_at(l0, l1, 2u);
 	l1 = std_core$write_int(l0, l1, INT64_C(8));
 	t0 = std_core$finish_buffer(l0, l1);
@@ -569,9 +569,9 @@ static int32_t snippet$main(void) {
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(65));
 	l1 = INT64_C(0);
 	l1 = std_core$write_string_at(l0, l1, 28u);
-	l1 = std_core$write_int(l0, l1, INT64_C(16));
+	l1 = std_core$write_int(l0, l1, INT64_C(8));
 	l1 = std_core$write_string_at(l0, l1, 29u);
-	l1 = std_core$write_int(l0, l1, INT64_C(16));
+	l1 = std_core$write_int(l0, l1, INT64_C(8));
 	t0 = std_core$finish_buffer(l0, l1);
 	std_console$println__string(t0);
 	l2 = vader_box_obj(0u, (void*)(uintptr_t)6u);
@@ -809,7 +809,7 @@ static int32_t snippet$main(void) {
 	_a30_obj->f_f_pair = l4;
 	_a30_obj->f_f_fn = l5;
 	_a30_obj->f_f_either = vader_box_i32(2u, INT32_C(14));
-	_a30_obj->f_f_maybe = vader_box_obj(0u, NULL);
+	_a30_obj->f_f_maybe = vader_box_obj(0u, NULL).payload.obj;
 	_a30_obj->f_f_display = vader_box_i32(2u, INT32_C(15));
 	l0 = (void*) _a30_obj;
 	l3 = (void*) vader_buffer_new((size_t) INT64_C(47));

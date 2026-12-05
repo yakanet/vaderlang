@@ -106,50 +106,45 @@ static void snippet$make_pair(bool l0, int32_t* __o0, int32_t* __o1, int32_t* __
 }
 
 static int32_t snippet$main(void) {
-	vader_box_t l0 = vader_box_null();
-	void* l1 = NULL;
-	int32_t l2, l3;
-	int64_t l4, l5;
+	void* l0 = NULL;
+	int32_t l1, l2;
+	int64_t l3, l4;
 	int32_t t0, t1, t2;
-	void* t3 = NULL;
-	vader_string_t t4 = 0;
-	vader_box_t* gc_roots[1] = { &l0 };
-	void** gc_raw_roots[2] = { &l1, &t3 };
+	vader_string_t t3 = 0;
+	void** gc_raw_roots[1] = { &l0 };
 	vader_struct___Tuple_i32_i32_3103e027_t _a0_storage = {0};
 	void* gc_stack_objs[1] = { (void*) &_a0_storage };
-	vader_string_t* gc_atom_roots[1] = { &t4 };
+	vader_string_t* gc_atom_roots[1] = { &t3 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 1u, gc_stack_objs, 1u, gc_atom_roots,
+		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 1u, gc_stack_objs, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	snippet$make_pair(true, &t0, &t1, &t2);
-	l3 = t2;
-	l2 = t1;
+	l2 = t2;
+	l1 = t1;
 	if (t0 == INT32_C(0)) {
-		l0 = vader_box_obj(0u, NULL);
+		l0 = vader_box_obj(0u, NULL).payload.obj;
 	} else {
 		vader_struct___Tuple_i32_i32_3103e027_t* _a1_obj = &_a0_storage;
 		vader_obj_header_init(_a1_obj, 9u);
-		_a1_obj->f__0 = l2;
-		_a1_obj->f__1 = l3;
-		t3 = (void*) _a1_obj;
-		l0 = vader_ref_box(t3);
+		_a1_obj->f__0 = l1;
+		_a1_obj->f__1 = l2;
+		l0 = (void*) _a1_obj;
 	}
-	if (!(l0.tag == 0u)) {
-		l1 = l0.payload.obj;
-		l2 = ((vader_struct___Tuple_i32_i32_3103e027_t*) l1)->f__0;
-		l3 = ((vader_struct___Tuple_i32_i32_3103e027_t*) l1)->f__1;
-		l1 = (void*) vader_buffer_new((size_t) INT64_C(45));
-		l4 = INT64_C(0);
-		l4 = std_core$write_string_at(l1, l4, 1u);
-		l5 = ((int64_t) (int32_t) l2);
-		l4 = std_core$write_int(l1, l4, l5);
-		l4 = std_core$write_string_at(l1, l4, 2u);
-		l5 = ((int64_t) (int32_t) l3);
-		l4 = std_core$write_int(l1, l4, l5);
-		t4 = std_core$finish_buffer(l1, l4);
-		std_console$println__string(t4);
-		t0 = vader_chk_add(i32, l2, l3);
+	if (!(l0 == NULL)) {
+		l1 = ((vader_struct___Tuple_i32_i32_3103e027_t*) l0)->f__0;
+		l2 = ((vader_struct___Tuple_i32_i32_3103e027_t*) l0)->f__1;
+		l0 = (void*) vader_buffer_new((size_t) INT64_C(45));
+		l3 = INT64_C(0);
+		l3 = std_core$write_string_at(l0, l3, 1u);
+		l4 = ((int64_t) (int32_t) l1);
+		l3 = std_core$write_int(l0, l3, l4);
+		l3 = std_core$write_string_at(l0, l3, 2u);
+		l4 = ((int64_t) (int32_t) l2);
+		l3 = std_core$write_int(l0, l3, l4);
+		t3 = std_core$finish_buffer(l0, l3);
+		std_console$println__string(t3);
+		t0 = vader_chk_add(i32, l1, l2);
 		{ int32_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	{ vader_gc_top = gc_frame.prev; return INT32_C(-1); }

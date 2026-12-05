@@ -22,30 +22,30 @@ type 19 scalar f64
 type 20 struct std_core$SourceLocation { function:2,module:2,file:2,line:4,column:4 }
 type 21 array 13
 type 22 array 8
-type 23 union 8,0
+type 23 union any 8,0
 type 24 fn () -> 1
 type 25 struct std_task$Task__string shared { number:8,thread:8,ended:16,result:6,waiters:42 }
 type 26 struct std_task$Started { count:8 }
 type 27 fn () -> 4
-type 28 union 0,20
+type 28 union ref 0,20
 type 29 struct __lambda_env_std_task_1 { cap_0:5,cap_1:27 }
 type 30 fn () -> 2
 type 31 struct __lambda_env_std_task_3 { cap_0:25,cap_1:30 }
 type 32 struct __defer_env_std_task_15 { cap_0:5 }
 type 33 struct __defer_env_std_task_17 { cap_0:25 }
-type 34 union 10,4
+type 34 union any 10,4
 type 35 struct __defer_env_std_task_11 {  }
 type 36 struct __defer_env_std_task_13 { cap_0:5,cap_1:8 }
-type 37 union 10,2
+type 37 union any 10,2
 type 38 struct __defer_env_std_task_5 {  }
 type 39 struct __defer_env_std_task_7 { cap_0:25,cap_1:8 }
 type 40 struct __defer_env_std_task_9 {  }
 type 41 array 4
 type 42 array 43
 type 43 struct std_task$Waiter { thread:8,group:44,index:8 }
-type 44 union 45,0
+type 44 union ref 45,0
 type 45 struct std_task$Group { ended:22,taken:8 }
-type 46 union 47,0
+type 46 union ref 47,0
 type 47 struct std_runtime_scheduler$InitGate { held:16,owner:8,waiters:22 }
 type 48 struct __defer_env_std_runtime_scheduler_1 {  }
 type 49 struct __defer_env_std_runtime_scheduler_3 { cap_0:47 }
@@ -3530,7 +3530,7 @@ fn 93 std_task$start_thread (ref,string) -> i64
   return
 end
 
-fn 94 std_task$launch__i32 (ref,any) -> ref
+fn 94 std_task$launch__i32 (ref,ref) -> ref
   local text string
   local if_res ref
   local $add_checked_15 i64
@@ -3542,7 +3542,6 @@ fn 94 std_task$launch__i32 (ref,any) -> ref
     local.set 2   ; text
   else
     local.get 1   ; arg 1
-    ref.cast 20   ; std_core$SourceLocation
     call 48   ; std_core$SourceLocation$Display$to_string
     local.set 2   ; text
   end $L0
@@ -3603,7 +3602,7 @@ fn 95 __lambda_std_task_0 (ref) -> void
   return
 end
 
-fn 96 std_task$launch__string (ref,any) -> ref
+fn 96 std_task$launch__string (ref,ref) -> ref
   local text string
   local if_res ref
   local $add_checked_15 i64
@@ -3615,7 +3614,6 @@ fn 96 std_task$launch__string (ref,any) -> ref
     local.set 2   ; text
   else
     local.get 1   ; arg 1
-    ref.cast 20   ; std_core$SourceLocation
     call 48   ; std_core$SourceLocation$Display$to_string
     local.set 2   ; text
   end $L0
@@ -3747,7 +3745,7 @@ fn 102 std_task$end__i32 (ref) -> void
   local __for_len_1 i64
   local __for_i_2 i64
   local waiter ref
-  local group any
+  local group ref
   local $field_15 ref
   local $field_16 i64
   call 121   ; std_runtime_scheduler$monitor_enter_to_publish
@@ -3777,7 +3775,6 @@ fn 102 std_task$end__i32 (ref) -> void
       if $L2 void
       else
         local.get 5   ; group
-        ref.cast 45   ; std_task$Group
         struct.get 45 0   ; std_task$Group.ended
         local.set 6   ; $field_15
         local.get 4   ; waiter
@@ -3808,7 +3805,7 @@ fn 103 std_task$end__string (ref) -> void
   local __for_len_1 i64
   local __for_i_2 i64
   local waiter ref
-  local group any
+  local group ref
   local $field_15 ref
   local $field_16 i64
   call 121   ; std_runtime_scheduler$monitor_enter_to_publish
@@ -3838,7 +3835,6 @@ fn 103 std_task$end__string (ref) -> void
       if $L2 void
       else
         local.get 5   ; group
-        ref.cast 45   ; std_task$Group
         struct.get 45 0   ; std_task$Group.ended
         local.set 6   ; $field_15
         local.get 4   ; waiter
@@ -4202,8 +4198,8 @@ fn 116 std_time$millis (i64) -> i64
   return
 end
 
-fn 117 std_runtime_scheduler$gate_or_new (any) -> ref
-  local __fallback_0 any
+fn 117 std_runtime_scheduler$gate_or_new (ref) -> ref
+  local __fallback_0 ref
   local $arr_6 ref
   local.get 0   ; arg 0
   local.tee 1   ; __fallback_0
@@ -4218,7 +4214,6 @@ fn 117 std_runtime_scheduler$gate_or_new (any) -> ref
     return
   end $L0
   local.get 1   ; __fallback_0
-  ref.cast 47   ; std_runtime_scheduler$InitGate
   return
 end
 

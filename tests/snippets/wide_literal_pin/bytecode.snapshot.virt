@@ -1,9 +1,9 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 3,0
+type 2 union any 3,0
 type 3 scalar i32
-type 4 union 5,0
+type 4 union any 5,0
 type 5 scalar i64
 type 6 scalar string
 type 7 struct std_core$Buffer {  }

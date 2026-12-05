@@ -1,7 +1,7 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 3,4,0,5
+type 2 union ref 3,4,0,5
 type 3 struct snippet_ops$Go { steps:7 }
 type 4 struct snippet_ops$Halt {  }
 type 5 struct snippet_ops$Stop { code:7 }
@@ -26,7 +26,7 @@ import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe he
 impl 8 std_core$ByteAccess
 export main 1
 
-fn 0 snippet$describe (any) -> string
+fn 0 snippet$describe (ref) -> string
   local if_res string
   local __buf_2 ref
   local __off_3 i64
@@ -52,7 +52,6 @@ fn 0 snippet$describe (any) -> string
     call 4   ; std_core$write_string_at
     local.set 3   ; __off_3
     local.get 0   ; arg 0
-    ref.cast 5   ; snippet_ops$Stop
     struct.get 5 0   ; snippet_ops$Stop.code
     ref.cast 7   ; i32
     i32.to_i64
@@ -81,7 +80,6 @@ fn 0 snippet$describe (any) -> string
       call 4   ; std_core$write_string_at
       local.set 3   ; __off_3
       local.get 0   ; arg 0
-      ref.cast 3   ; snippet_ops$Go
       struct.get 3 0   ; snippet_ops$Go.steps
       ref.cast 7   ; i32
       i32.to_i64

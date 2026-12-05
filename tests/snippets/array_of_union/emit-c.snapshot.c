@@ -10,7 +10,7 @@ typedef struct vader_struct_std_core$Buffer_t vader_struct_std_core$Buffer_t;
 struct vader_struct_snippet$Node__i32_t {
 	vader_obj_header_t header;
 	int32_t f_value;
-	vader_box_t f_next;
+	void* f_next;
 };
 struct vader_struct_std_core$Buffer_t {
 	vader_obj_header_t header;
@@ -48,10 +48,10 @@ const vader_type_info_t vader_type_info_table[12] = {
 	[4] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Node__i32_t),
 		.slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Node__i32_t, f_next) },
-		.ptr_count = 1,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Node__i32_t, f_next) },
+		.ref_count = 1,
 	},
-	[5] = { .slot_size = 16 },
+	[5] = { .slot_size = 8 },
 	[6] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
 		.slot_size = 8,
@@ -109,13 +109,11 @@ static int32_t snippet$main(void) {
 	void* l0 = NULL;
 	void* l1 = NULL;
 	int64_t l2, l3;
-	vader_box_t l4 = vader_box_null();
 	vader_string_t t0 = 0;
-	vader_box_t* gc_roots[1] = { &l4 };
 	void** gc_raw_roots[2] = { &l0, &l1 };
 	vader_string_t* gc_atom_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(11u, 0u, 13u, 5u);
@@ -124,7 +122,7 @@ static int32_t snippet$main(void) {
 	vader_struct_snippet$Node__i32_t* _a1_obj = (vader_struct_snippet$Node__i32_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Node__i32_t));
 	vader_obj_header_init(_a1_obj, 4u);
 	_a1_obj->f_value = INT32_C(42);
-	_a1_obj->f_next = vader_box_obj(0u, NULL);
+	_a1_obj->f_next = vader_box_obj(0u, NULL).payload.obj;
 	l1 = (void*) _a1_obj;
 	vader_array_push_ref((vader_array_t*) l0, l1);
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(26));
@@ -137,12 +135,12 @@ static int32_t snippet$main(void) {
 	vader_array_t* _a2_slotarr = ((vader_array_t*) l0);
 	VADER_ARRAY_RESOLVE_BUF(_a2_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a2_slotarr, INT32_C(1))
-	l4 = vader_array_ref_load_box(_a2_slotarr->buf, vader_array_offset(_a2_slotarr) + (size_t) INT32_C(1));
-	if (l4.tag == 0u) {
+	l0 = vader_array_ref_load_obj(_a2_slotarr->buf, vader_array_offset(_a2_slotarr) + (size_t) INT32_C(1));
+	if (l0 == NULL) {
 		std_console$println__string(2u);
 		{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 	}
-	if (!(l4.tag == 4u)) {
+	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 4u))) {
 		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 	}
 	std_console$println__string(3u);

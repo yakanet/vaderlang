@@ -7,7 +7,7 @@ type 4 struct snippet$Square { s:3 }
 type 5 array 6
 type 6 ref snippet$Shape
 type 7 array 8
-type 8 union 2,0
+type 8 union ref 2,0
 type 9 array 7
 type 10 scalar string
 type 11 struct std_core$Buffer {  }

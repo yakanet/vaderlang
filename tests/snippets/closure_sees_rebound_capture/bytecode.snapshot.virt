@@ -6,7 +6,7 @@ type 3 ref std_core$Iterator
 type 4 struct __lambda_env_snippet_1 { cap_0:12 }
 type 5 struct __lambda_env_snippet_3 { cap_0:12 }
 type 6 struct snippet$$genstate_stepped { s0:12,s1:13,s2:2,state:2 }
-type 7 union 2,8
+type 7 union any 2,8
 type 8 struct std_core$Stop {  }
 type 9 struct __lambda_env_snippet_5 { cap_0:12 }
 type 10 struct __lambda_env_snippet_8 { cap_0:12 }

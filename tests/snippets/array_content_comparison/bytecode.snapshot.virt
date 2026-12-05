@@ -12,7 +12,7 @@ type 9 array 10
 type 10 scalar f64
 type 11 array 2
 type 12 array 3
-type 13 union 7,0
+type 13 union any 7,0
 type 14 scalar u8
 type 15 array 14
 string 0 "in order    : "

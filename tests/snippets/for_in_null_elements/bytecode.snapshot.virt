@@ -4,7 +4,7 @@ type 1 scalar void
 type 2 ref std_core$Iterator
 type 3 scalar i32
 type 4 struct snippet$$genstate_maybe { state:3 }
-type 5 union 3,0,6
+type 5 union any 3,0,6
 type 6 struct std_core$Stop {  }
 type 7 scalar string
 type 8 struct std_core$Buffer {  }
@@ -13,7 +13,7 @@ type 10 scalar u8
 type 11 array 10
 type 12 scalar bool
 type 13 array 14
-type 14 union 3,0
+type 14 union any 3,0
 type 15 ref $genstate_maybe
 type 16 array 6
 string 0 "array  seen="

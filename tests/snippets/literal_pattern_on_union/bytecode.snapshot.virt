@@ -3,14 +3,14 @@ type 0 scalar null
 type 1 scalar void
 type 2 scalar string
 type 3 scalar bool
-type 4 union 5,2
+type 4 union any 5,2
 type 5 scalar i64
-type 6 union 7,2
+type 6 union any 7,2
 type 7 scalar f64
 type 8 struct snippet$Holder { v:4 }
 type 9 struct snippet$Measure { m:6 }
 type 10 struct snippet$Boxed__i64 { v:4 }
-type 11 union 0,12,2
+type 11 union any 0,12,2
 type 12 struct snippet$Point { x:13 }
 type 13 scalar i32
 type 14 struct std_core$Buffer {  }

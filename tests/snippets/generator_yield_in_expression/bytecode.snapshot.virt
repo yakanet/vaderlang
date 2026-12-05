@@ -2,13 +2,13 @@ module _main
 type 0 scalar null
 type 1 scalar void
 type 2 scalar i32
-type 3 union 2,0
-type 4 union 2,0,5
+type 3 union any 2,0
+type 4 union any 2,0,5
 type 5 struct snippet$Odd { n:2 }
 type 6 ref std_core$Iterator
 type 7 scalar string
 type 8 struct snippet$$genstate_evens_marked { s0:2,s1:2,s2:3,s3:2,s4:2,state:2 }
-type 9 union 2,10
+type 9 union any 2,10
 type 10 struct std_core$Stop {  }
 type 11 struct snippet$$genstate_evens_filled { s0:2,s1:2,s2:3,s3:2,s4:2,state:2 }
 type 12 struct snippet$$genstate_classified { s0:2,s1:2,s2:4,s3:2,s4:2,s5:2,state:2 }

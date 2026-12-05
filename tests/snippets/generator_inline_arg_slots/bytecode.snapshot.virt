@@ -4,7 +4,7 @@ type 1 scalar void
 type 2 scalar i32
 type 3 scalar string
 type 4 ref std_core$Iterator
-type 5 union 2,6
+type 5 union any 2,6
 type 6 struct std_core$Stop {  }
 type 7 struct std_core$Buffer {  }
 type 8 scalar i64
@@ -13,7 +13,7 @@ type 10 array 3
 type 11 ref std_core$Iterator
 type 12 struct std_core$__gen_state_std_core_0 { s0:9,s1:8,s2:8,state:2 }
 type 13 struct std_core$__gen_state_std_core_1 { s0:10,s1:8,s2:8,state:2 }
-type 14 union 6,3
+type 14 union any 6,3
 type 15 scalar u8
 type 16 array 15
 type 17 scalar bool

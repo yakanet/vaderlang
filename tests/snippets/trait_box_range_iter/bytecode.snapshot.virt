@@ -7,7 +7,7 @@ type 4 ref std_core$Iterator
 type 5 ref snippet$Greeter
 type 6 ref snippet$Doubler
 type 7 struct std_core$Range__i32 { start:3,end:3,inclusive:12,done:12,cursor:3 }
-type 8 union 3,9
+type 8 union any 3,9
 type 9 struct std_core$Stop {  }
 type 10 array 3
 type 11 struct std_core$__gen_state_std_core_0 { s0:10,s1:13,s2:13,state:3 }

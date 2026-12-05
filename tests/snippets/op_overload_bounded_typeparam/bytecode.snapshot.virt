@@ -12,7 +12,7 @@ type 9 array 10
 type 10 scalar string
 type 11 array 3
 type 12 scalar bool
-type 13 union 3,0
+type 13 union any 3,0
 type 14 struct std_core$Buffer {  }
 type 15 scalar u64
 type 16 scalar u8

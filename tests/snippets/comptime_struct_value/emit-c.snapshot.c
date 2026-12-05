@@ -1151,7 +1151,7 @@ static int32_t snippet$main(void) {
 	vader_array_t* _a7_slotarr = ((vader_array_t*) t0);
 	VADER_ARRAY_RESOLVE_BUF(_a7_slotarr)
 	t0 = vader_array_ref_load_obj(_a7_slotarr->buf, vader_array_offset(_a7_slotarr) + (size_t) INT64_C(0));
-	if (!(((vader_obj_header_t*) t0)->type_index == 0u)) {
+	if (!(t0 == NULL)) {
 		l2 = (void*) vader_buffer_new((size_t) INT64_C(27));
 		l1 = INT64_C(0);
 		l1 = std_core$write_string_at(l2, l1, 4u);

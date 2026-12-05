@@ -4,9 +4,9 @@ type 1 scalar void
 type 2 ref std_core$Iterator
 type 3 scalar i32
 type 4 array 3
-type 5 union 3,0
+type 5 union any 3,0
 type 6 struct snippet$$genstate_twice_per_round { s0:3,state:3 }
-type 7 union 3,8
+type 7 union any 3,8
 type 8 struct std_core$Stop {  }
 type 9 struct snippet$$genstate_three { state:3 }
 type 10 struct snippet$$genstate_drop_odd { s0:2,s1:2,s2:7,s3:3,state:3 }
@@ -22,17 +22,17 @@ type 19 struct std_iter$__gen_state_std_iter_4 { s0:2,s1:2,s2:2,s3:7,s4:3,s5:2,s
 type 20 ref std_core$Iterator
 type 21 ref std_core$Iterator
 type 22 struct std_iter$__gen_state_std_iter_2 { s0:20,s1:13,s2:20,s3:33,s4:25,state:3 }
-type 23 union 24,8
+type 23 union ref 24,8
 type 24 struct __Tuple_char_i64_d35e0494 { _0:25,_1:13 }
 type 25 scalar char
 type 26 ref std_core$Iterator
 type 27 struct std_iter$__gen_state_std_iter_0 { s0:2,s1:13,s2:2,s3:7,s4:3,state:3 }
-type 28 union 29,8
+type 28 union ref 29,8
 type 29 struct __Tuple_i32_i64_30f9f427 { _0:3,_1:13 }
 type 30 fn (3) -> 4
 type 31 struct std_iter$__gen_state_std_iter_3 { s0:2,s1:30,s2:2,s3:7,s4:3,s5:4,s6:13,s7:13,s8:3,state:3 }
 type 32 struct std_iter$__gen_state_std_iter_1 { s0:2,s1:13,s2:13,s3:2,s4:7,s5:3,state:3 }
-type 33 union 25,8
+type 33 union any 25,8
 type 34 struct std_string$StringChars { s:11,cursor:13 }
 type 35 ref std_core$Iterator
 type 36 ref $genstate_indexed
@@ -103,7 +103,7 @@ fn 0 snippet$indexed_continue () -> void
   local __off_2 i64
   local $call_33 string
   local __iter_8 any
-  local __step_9 any
+  local __buf_11 ref
   local $call_69 string
   string.const 0   ; ""
   local.set 0   ; fused
@@ -183,18 +183,17 @@ fn 0 snippet$indexed_continue () -> void
   local.set 10   ; __iter_8
   loop $L3 void
     local.get 10   ; __iter_8
-    virtual.call 1 std_core$Iterator.next -> any
-    local.tee 11   ; __step_9
+    virtual.call 1 std_core$Iterator.next -> ref
+    local.tee 1   ; __fuse_arr_3
     type_check 8   ; std_core$Stop
     if $L4 void
     else
-      local.get 11   ; __step_9
-      ref.cast 29   ; __Tuple_i32_i64_30f9f427
-      local.tee 1   ; __fuse_arr_3
+      local.get 1   ; __fuse_arr_3
+      local.tee 7   ; __buf_1
       struct.get 29 0   ; __Tuple_i32_i64_30f9f427._0
       ref.cast 3   ; i32
       local.set 5   ; x
-      local.get 1   ; __fuse_arr_3
+      local.get 7   ; __buf_1
       struct.get 29 1   ; __Tuple_i32_i64_30f9f427._1
       ref.cast 13   ; i64
       local.set 2   ; i
@@ -206,20 +205,20 @@ fn 0 snippet$indexed_continue () -> void
       end $L5
       i64.const 21
       buffer.new
-      local.set 7   ; __buf_1
+      local.set 11   ; __buf_11
       i64.const 0
       local.set 3   ; __fuse_len_5
-      local.get 7   ; __buf_1
+      local.get 11   ; __buf_11
       local.get 3   ; __fuse_len_5
       string.const 1   ; " "
       call 23   ; std_core$write_string_at
       local.set 3   ; __fuse_len_5
-      local.get 7   ; __buf_1
+      local.get 11   ; __buf_11
       local.get 3   ; __fuse_len_5
       local.get 2   ; i
       call 24   ; std_core$write_int
       local.set 3   ; __fuse_len_5
-      local.get 7   ; __buf_1
+      local.get 11   ; __buf_11
       local.get 3   ; __fuse_len_5
       call 22   ; std_core$finish_buffer
       local.set 12   ; $call_69
@@ -976,7 +975,7 @@ fn 7 snippet$chars_indexed_continue () -> void
   local c char
   local i i64
   local $cast_20 i32
-  local __step_6 any
+  local __for_elem_7 ref
   local $cast_42 i32
   i32.const 0
   local.set 0   ; fused
@@ -1025,18 +1024,17 @@ fn 7 snippet$chars_indexed_continue () -> void
   local.set 3   ; __fuse_step_3
   loop $L3 void
     local.get 3   ; __fuse_step_3
-    virtual.call 1 std_core$Iterator.next -> any
-    local.tee 7   ; __step_6
+    virtual.call 1 std_core$Iterator.next -> ref
+    local.tee 1   ; __fuse_iter_1
     type_check 8   ; std_core$Stop
     if $L4 void
     else
-      local.get 7   ; __step_6
-      ref.cast 24   ; __Tuple_char_i64_d35e0494
-      local.tee 1   ; __fuse_iter_1
+      local.get 1   ; __fuse_iter_1
+      local.tee 7   ; __for_elem_7
       struct.get 24 0   ; __Tuple_char_i64_d35e0494._0
       ref.cast 25   ; char
       local.set 4   ; c
-      local.get 1   ; __fuse_iter_1
+      local.get 7   ; __for_elem_7
       struct.get 24 1   ; __Tuple_char_i64_d35e0494._1
       ref.cast 13   ; i64
       local.set 2   ; i
@@ -1320,8 +1318,8 @@ fn 12 snippet$fallback_continue () -> void
   local __off_3 i64
   local $cast_38 i64
   local $call_40 string
-  local __step_10 any
   local __fallback_12 any
+  local __buf_13 ref
   local $call_83 string
   string.const 0   ; ""
   local.set 0   ; fused
@@ -1418,47 +1416,46 @@ fn 12 snippet$fallback_continue () -> void
   local.set 8   ; __fallback_1
   loop $L3 void
     local.get 8   ; __fallback_1
-    virtual.call 1 std_core$Iterator.next -> any
-    local.tee 13   ; __step_10
+    virtual.call 1 std_core$Iterator.next -> ref
+    local.tee 1   ; __fuse_arr_4
     type_check 8   ; std_core$Stop
     if $L4 void
     else
-      local.get 13   ; __step_10
-      ref.cast 29   ; __Tuple_i32_i64_30f9f427
-      local.tee 1   ; __fuse_arr_4
+      local.get 1   ; __fuse_arr_4
+      local.tee 9   ; __buf_2
       struct.get 29 0   ; __Tuple_i32_i64_30f9f427._0
       ref.cast 3   ; i32
       local.set 5   ; x
-      local.get 1   ; __fuse_arr_4
+      local.get 9   ; __buf_2
       struct.get 29 1   ; __Tuple_i32_i64_30f9f427._1
       ref.cast 13   ; i64
       local.set 2   ; i
       local.get 5   ; x
       call 11   ; snippet$maybe_even
-      local.tee 14   ; __fallback_12
+      local.tee 13   ; __fallback_12
       type_check 0   ; null
       if $L5 void
         br $L3
       end $L5
-      local.get 14   ; __fallback_12
+      local.get 13   ; __fallback_12
       ref.cast 3   ; i32
       local.set 7   ; v
       i64.const 42
       buffer.new
-      local.set 9   ; __buf_2
+      local.set 14   ; __buf_13
       i64.const 0
       local.set 3   ; __fuse_len_6
-      local.get 9   ; __buf_2
+      local.get 14   ; __buf_13
       local.get 3   ; __fuse_len_6
       string.const 1   ; " "
       call 23   ; std_core$write_string_at
       local.set 3   ; __fuse_len_6
-      local.get 9   ; __buf_2
+      local.get 14   ; __buf_13
       local.get 3   ; __fuse_len_6
       local.get 2   ; i
       call 24   ; std_core$write_int
       local.set 3   ; __fuse_len_6
-      local.get 9   ; __buf_2
+      local.get 14   ; __buf_13
       local.get 3   ; __fuse_len_6
       string.const 7   ; ":"
       call 23   ; std_core$write_string_at
@@ -1466,12 +1463,12 @@ fn 12 snippet$fallback_continue () -> void
       local.get 7   ; v
       i32.to_i64
       local.set 4   ; __fuse_i_7
-      local.get 9   ; __buf_2
+      local.get 14   ; __buf_13
       local.get 3   ; __fuse_len_6
       local.get 4   ; __fuse_i_7
       call 24   ; std_core$write_int
       local.set 3   ; __fuse_len_6
-      local.get 9   ; __buf_2
+      local.get 14   ; __buf_13
       local.get 3   ; __fuse_len_6
       call 22   ; std_core$finish_buffer
       local.set 15   ; $call_83
@@ -3638,7 +3635,7 @@ fn 35 std_iter$indexed__char (any) -> any
   return
 end
 
-fn 36 std_iter$__gen_state_std_iter_2$Iterator$next (ref) -> any
+fn 36 std_iter$__gen_state_std_iter_2$Iterator$next (ref) -> ref
   local $add_checked_30 i64
   local $field_36 char
   local $field_37 i64
@@ -3866,7 +3863,7 @@ fn 37 std_iter$indexed__i32 (any) -> any
   return
 end
 
-fn 38 std_iter$__gen_state_std_iter_0$Iterator$next (ref) -> any
+fn 38 std_iter$__gen_state_std_iter_0$Iterator$next (ref) -> ref
   local $add_checked_30 i64
   local $field_36 i32
   local $field_37 i64

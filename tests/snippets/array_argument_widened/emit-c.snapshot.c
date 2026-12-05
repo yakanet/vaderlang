@@ -66,7 +66,7 @@ const vader_type_info_t vader_type_info_table[18] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 8u,
 	},
-	[8] = { .slot_size = 16 },
+	[8] = { .slot_size = 8 },
 	[9] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 7u,
@@ -180,7 +180,7 @@ static int32_t snippet$present(void* l0) {
 	int32_t l1;
 	void* l2;
 	int64_t l3, l4;
-	vader_box_t t0;
+	void* t0;
 	l1 = INT32_C(0);
 	l2 = l0;
 	l3 = vader_array_length(((vader_array_t*) l2));
@@ -189,8 +189,8 @@ static int32_t snippet$present(void* l0) {
 		vader_array_t* _a0_slotarr = ((vader_array_t*) l2);
 		VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l4)
-		t0 = vader_array_ref_load_box(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l4);
-		if (!(t0.tag == 0u)) {
+		t0 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l4);
+		if (!(t0 == NULL)) {
 			l1 = vader_chk_add(i32, l1, INT32_C(1));
 		}
 		l4 = (l4 + INT64_C(1));

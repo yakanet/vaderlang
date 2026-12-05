@@ -1,7 +1,7 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 3,4
+type 2 union ref 3,4
 type 3 struct snippet$Leaf { v:6 }
 type 4 struct snippet$Pair { l:6 }
 type 5 fn (2) -> 1
@@ -28,19 +28,19 @@ import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe he
 impl 9 std_core$ByteAccess
 export main 5
 
-fn 0 snippet$unwrap (any) -> any
+fn 0 snippet$unwrap (ref) -> ref
   local.get 0   ; arg 0
   return
 end
 
-fn 1 snippet$apply (any,ref) -> void
+fn 1 snippet$apply (ref,ref) -> void
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   call.indirect 5   ; fn
   return
 end
 
-fn 2 snippet$if_form (any) -> i32
+fn 2 snippet$if_form (ref) -> i32
   local $fn_ref_1 ref
   fn.ref 6 5   ; __lambda_snippet_0 fn
   local.set 1   ; $fn_ref_1
@@ -51,7 +51,7 @@ fn 2 snippet$if_form (any) -> i32
   return
 end
 
-fn 3 snippet$match_form (any) -> i32
+fn 3 snippet$match_form (ref) -> i32
   local cb ref
   fn.ref 7 5   ; __lambda_snippet_1 fn
   local.set 1   ; cb
@@ -62,7 +62,7 @@ fn 3 snippet$match_form (any) -> i32
   return
 end
 
-fn 4 snippet$defer_form (any) -> i32
+fn 4 snippet$defer_form (ref) -> i32
   local.get 0   ; arg 0
   struct.new 7   ; __defer_env_snippet_3
   make_closure 8 14   ; __defer_snippet_2 fn
@@ -152,8 +152,8 @@ fn 5 snippet$main () -> i32
   return
 end
 
-fn 6 __lambda_snippet_0 (any) -> void
-  local lf any
+fn 6 __lambda_snippet_0 (ref) -> void
+  local lf ref
   local __buf_0 ref
   local __off_1 i64
   local $cast_13 i64
@@ -173,7 +173,6 @@ fn 6 __lambda_snippet_0 (any) -> void
     call 11   ; std_core$write_string_at
     local.set 3   ; __off_1
     local.get 1   ; lf
-    ref.cast 3   ; snippet$Leaf
     struct.get 3 0   ; snippet$Leaf.v
     ref.cast 6   ; i32
     i32.to_i64
@@ -192,9 +191,9 @@ fn 6 __lambda_snippet_0 (any) -> void
   return
 end
 
-fn 7 __lambda_snippet_1 (any) -> void
-  local __scrut_0 any
-  local s any
+fn 7 __lambda_snippet_1 (ref) -> void
+  local __scrut_0 ref
+  local s ref
   local __buf_3 ref
   local __off_4 i64
   local $cast_14 i64
@@ -216,7 +215,6 @@ fn 7 __lambda_snippet_1 (any) -> void
     call 11   ; std_core$write_string_at
     local.set 4   ; __off_4
     local.get 2   ; s
-    ref.cast 3   ; snippet$Leaf
     struct.get 3 0   ; snippet$Leaf.v
     ref.cast 6   ; i32
     i32.to_i64
@@ -240,26 +238,25 @@ fn 7 __lambda_snippet_1 (any) -> void
   end $L1
   i64.const 22
   buffer.new
-  local.set 3   ; __buf_3
+  local.set 1   ; __scrut_0
   i64.const 0
   local.set 4   ; __off_4
-  local.get 3   ; __buf_3
+  local.get 1   ; __scrut_0
   local.get 4   ; __off_4
   string.const 4   ; "s="
   call 11   ; std_core$write_string_at
   local.set 4   ; __off_4
   local.get 2   ; s
-  ref.cast 4   ; snippet$Pair
   struct.get 4 0   ; snippet$Pair.l
   ref.cast 6   ; i32
   i32.to_i64
   local.set 5   ; $cast_14
-  local.get 3   ; __buf_3
+  local.get 1   ; __scrut_0
   local.get 4   ; __off_4
   local.get 5   ; $cast_14
   call 12   ; std_core$write_int
   local.set 4   ; __off_4
-  local.get 3   ; __buf_3
+  local.get 1   ; __scrut_0
   local.get 4   ; __off_4
   call 10   ; std_core$finish_buffer
   call 16   ; std_console$println__string
@@ -267,7 +264,7 @@ fn 7 __lambda_snippet_1 (any) -> void
 end
 
 fn 8 __defer_snippet_2 (ref) -> void
-  local df any
+  local df ref
   local __buf_0 ref
   local __off_1 i64
   local $cast_14 i64
@@ -288,7 +285,6 @@ fn 8 __defer_snippet_2 (ref) -> void
     call 11   ; std_core$write_string_at
     local.set 3   ; __off_1
     local.get 1   ; df
-    ref.cast 3   ; snippet$Leaf
     struct.get 3 0   ; snippet$Leaf.v
     ref.cast 6   ; i32
     i32.to_i64

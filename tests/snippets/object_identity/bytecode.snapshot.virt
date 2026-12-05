@@ -47,8 +47,6 @@ fn 1 snippet$main () -> i32
   local $call_11 bool
   local ys ref
   local __buf_2 ref
-  local held any
-  local other any
   i32.const 1
   struct.new 2   ; snippet$Point
   local.set 0   ; p
@@ -156,102 +154,100 @@ fn 1 snippet$main () -> i32
   call 3   ; std_core$finish_buffer
   call 9   ; std_console$println__string
   local.get 0   ; p
-  local.set 7   ; held
-  local.get 1   ; q
-  local.set 8   ; other
+  local.set 2   ; __buf_0
   i64.const 17
   buffer.new
-  local.set 1   ; q
+  local.set 5   ; ys
   i64.const 0
   local.set 3   ; __off_1
-  local.get 7   ; held
-  local.get 8   ; other
+  local.get 2   ; __buf_0
+  local.get 1   ; q
   ref.eq
   local.set 4   ; $call_11
-  local.get 1   ; q
+  local.get 5   ; ys
   local.get 3   ; __off_1
   local.get 4   ; $call_11
   call 5   ; std_core$write_bool
   local.set 3   ; __off_1
-  local.get 1   ; q
+  local.get 5   ; ys
   local.get 3   ; __off_1
   string.const 0   ; " "
   call 4   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.get 7   ; held
+  local.get 2   ; __buf_0
   local.get 0   ; p
   ref.eq
   local.set 4   ; $call_11
-  local.get 1   ; q
+  local.get 5   ; ys
   local.get 3   ; __off_1
   local.get 4   ; $call_11
   call 5   ; std_core$write_bool
   local.set 3   ; __off_1
-  local.get 1   ; q
+  local.get 5   ; ys
   local.get 3   ; __off_1
   string.const 0   ; " "
   call 4   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.get 7   ; held
+  local.get 2   ; __buf_0
   local.get 0   ; p
   ref.ne
   local.set 4   ; $call_11
-  local.get 1   ; q
+  local.get 5   ; ys
   local.get 3   ; __off_1
   local.get 4   ; $call_11
   call 5   ; std_core$write_bool
   local.set 3   ; __off_1
-  local.get 1   ; q
+  local.get 5   ; ys
   local.get 3   ; __off_1
   call 3   ; std_core$finish_buffer
   call 9   ; std_console$println__string
   local.get 0   ; p
-  local.set 7   ; held
+  local.set 1   ; q
   null.const
-  local.set 8   ; other
+  local.set 2   ; __buf_0
   i64.const 17
   buffer.new
-  local.set 1   ; q
+  local.set 5   ; ys
   i64.const 0
   local.set 3   ; __off_1
-  local.get 7   ; held
+  local.get 1   ; q
   local.get 0   ; p
   ref.eq
   local.set 4   ; $call_11
-  local.get 1   ; q
+  local.get 5   ; ys
   local.get 3   ; __off_1
   local.get 4   ; $call_11
   call 5   ; std_core$write_bool
   local.set 3   ; __off_1
-  local.get 1   ; q
+  local.get 5   ; ys
   local.get 3   ; __off_1
   string.const 0   ; " "
   call 4   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.get 8   ; other
+  local.get 2   ; __buf_0
   local.get 0   ; p
   ref.eq
   local.set 4   ; $call_11
-  local.get 1   ; q
+  local.get 5   ; ys
   local.get 3   ; __off_1
   local.get 4   ; $call_11
   call 5   ; std_core$write_bool
   local.set 3   ; __off_1
-  local.get 1   ; q
+  local.get 5   ; ys
   local.get 3   ; __off_1
   string.const 0   ; " "
   call 4   ; std_core$write_string_at
   local.set 3   ; __off_1
-  local.get 7   ; held
-  local.get 8   ; other
+  local.get 1   ; q
+  local.get 2   ; __buf_0
   ref.ne
   local.set 4   ; $call_11
-  local.get 1   ; q
+  local.get 5   ; ys
   local.get 3   ; __off_1
   local.get 4   ; $call_11
   call 5   ; std_core$write_bool
   local.set 3   ; __off_1
-  local.get 1   ; q
+  local.get 5   ; ys
   local.get 3   ; __off_1
   call 3   ; std_core$finish_buffer
   call 9   ; std_console$println__string

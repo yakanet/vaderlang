@@ -12,7 +12,7 @@ type 9 scalar u32
 type 10 array 8
 type 11 struct std_core$Stop {  }
 type 12 struct std_string$StringChars { s:4,cursor:5 }
-type 13 union 2,11
+type 13 union any 2,11
 type 14 array 6
 type 15 array 11
 string 0 "range sum  = "

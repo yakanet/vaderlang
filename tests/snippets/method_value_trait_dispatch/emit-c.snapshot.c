@@ -26,7 +26,7 @@ struct vader_struct___method_env_snippet_1_t {
 };
 struct vader_struct___method_env_snippet_3_t {
 	vader_obj_header_t header;
-	vader_box_t f_receiver;
+	void* f_receiver;
 };
 struct vader_struct___method_env_snippet_7_t {
 	vader_obj_header_t header;
@@ -862,8 +862,8 @@ const vader_type_info_t vader_type_info_table[27] = {
 	[9] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct___method_env_snippet_3_t),
 		.slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct___method_env_snippet_3_t, f_receiver) },
-		.ptr_count = 1,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct___method_env_snippet_3_t, f_receiver) },
+		.ref_count = 1,
 	},
 	[10] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct___method_env_snippet_7_t),
@@ -875,7 +875,7 @@ const vader_type_info_t vader_type_info_table[27] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct___method_env_snippet_5_t, f_receiver) },
 		.ref_count = 1,
 	},
-	[12] = { .slot_size = 16 },
+	[12] = { .slot_size = 8 },
 	[13] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
 		.slot_size = 8,
@@ -1036,7 +1036,7 @@ static int32_t snippet$main(void) {
 	t0 = (void*) _a3_obj;
 	vader_struct___method_env_snippet_3_t* _a4_obj = (vader_struct___method_env_snippet_3_t*) vader_gc_alloc(sizeof(vader_struct___method_env_snippet_3_t));
 	vader_obj_header_init(_a4_obj, 9u);
-	_a4_obj->f_receiver = vader_ref_box(t0);
+	_a4_obj->f_receiver = t0;
 	t0 = (void*) _a4_obj;
 	l0 = __method_snippet_2(t0);
 	t3 = concat_2(8u, l0);
@@ -1064,7 +1064,7 @@ static vader_string_t __method_snippet_2(void* l0) {
 		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	t0 = std_core$Display$to_string$$dispatch(((vader_struct___method_env_snippet_3_t*) l0)->f_receiver);
+	t0 = std_core$Display$to_string$$dispatch(vader_ref_box(((vader_struct___method_env_snippet_3_t*) l0)->f_receiver));
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 

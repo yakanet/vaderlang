@@ -60,7 +60,7 @@ fn 1 snippet$main () -> i32
   local __for_arr_0 ref
   local __for_len_1 i64
   local __for_i_2 i64
-  local m any
+  local __buf_3 ref
   i32.const 0
   call 0   ; snippet$show_day
   call 9   ; std_console$println__string
@@ -91,36 +91,35 @@ fn 1 snippet$main () -> i32
   end $L0
   i32.const 42
   struct.new_stack 5   ; snippet$Some
-  local.tee 3   ; m
+  local.tee 0   ; __for_arr_0
   type_check 5   ; snippet$Some
   if $L2 void
     i64.const 24
     buffer.new
-    local.set 0   ; __for_arr_0
+    local.set 3   ; __buf_3
     i64.const 0
     local.set 1   ; __for_len_1
-    local.get 0   ; __for_arr_0
+    local.get 3   ; __buf_3
     local.get 1   ; __for_len_1
     string.const 3   ; "got="
     call 4   ; std_core$write_string_at
     local.set 1   ; __for_len_1
-    local.get 3   ; m
-    ref.cast 5   ; snippet$Some
+    local.get 0   ; __for_arr_0
     struct.get 5 0   ; snippet$Some.value
     ref.cast 4   ; i32
     i32.to_i64
     local.set 2   ; __for_i_2
-    local.get 0   ; __for_arr_0
+    local.get 3   ; __buf_3
     local.get 1   ; __for_len_1
     local.get 2   ; __for_i_2
     call 5   ; std_core$write_int
     local.set 1   ; __for_len_1
-    local.get 0   ; __for_arr_0
+    local.get 3   ; __buf_3
     local.get 1   ; __for_len_1
     call 3   ; std_core$finish_buffer
     call 9   ; std_console$println__string
   else
-    local.get 3   ; m
+    local.get 0   ; __for_arr_0
     type_check 6   ; snippet$None
     if $L3 void
     else
@@ -132,38 +131,37 @@ fn 1 snippet$main () -> i32
   data.const 0 11   ; pool[0] snippet$None[]
   i64.const 0
   array.get 11 safe   ; snippet$None[]
-  local.tee 3   ; m
+  local.tee 0   ; __for_arr_0
   type_check 5   ; snippet$Some
   if $L4 void
     i64.const 24
     buffer.new
-    local.set 0   ; __for_arr_0
+    local.set 3   ; __buf_3
     i64.const 0
     local.set 1   ; __for_len_1
-    local.get 0   ; __for_arr_0
+    local.get 3   ; __buf_3
     local.get 1   ; __for_len_1
     string.const 3   ; "got="
     call 4   ; std_core$write_string_at
     local.set 1   ; __for_len_1
-    local.get 3   ; m
-    ref.cast 5   ; snippet$Some
+    local.get 0   ; __for_arr_0
     struct.get 5 0   ; snippet$Some.value
     ref.cast 4   ; i32
     i32.to_i64
     local.set 2   ; __for_i_2
-    local.get 0   ; __for_arr_0
+    local.get 3   ; __buf_3
     local.get 1   ; __for_len_1
     local.get 2   ; __for_i_2
     call 5   ; std_core$write_int
     local.set 1   ; __for_len_1
-    local.get 0   ; __for_arr_0
+    local.get 3   ; __buf_3
     local.get 1   ; __for_len_1
     call 3   ; std_core$finish_buffer
     call 9   ; std_console$println__string
     i32.const 0
     return
   end $L4
-  local.get 3   ; m
+  local.get 0   ; __for_arr_0
   type_check 6   ; snippet$None
   if $L5 void
   else

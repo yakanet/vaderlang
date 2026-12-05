@@ -2,7 +2,7 @@ module _main
 type 0 scalar null
 type 1 scalar void
 type 2 scalar i32
-type 3 union 4,0,5
+type 3 union any 4,0,5
 type 4 struct std_io$IOError { msg:5,kind:10,code:2 }
 type 5 scalar string
 type 6 struct __lambda_env_snippet_1 { cap_0:3 }
@@ -11,7 +11,7 @@ type 8 scalar i64
 type 9 scalar bool
 type 10 scalar u8
 type 11 array 10
-type 12 union 4,0
+type 12 union ref 4,0
 string 0 "negative "
 string 1 "thing "
 string 2 "absent"
@@ -227,6 +227,7 @@ fn 5 __lambda_snippet_0 (ref) -> string
   local.set 2   ; __off_1
   local.get 0   ; arg 0
   struct.get 6 0   ; __lambda_env_snippet_1.cap_0
+  ref.cast 12   ; union
   type_check 0   ; null
   local.set 3   ; $type_check_8
   local.get 1   ; __buf_0

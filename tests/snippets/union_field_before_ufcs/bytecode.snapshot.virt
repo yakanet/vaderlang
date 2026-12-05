@@ -1,7 +1,7 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 3,4
+type 2 union ref 3,4
 type 3 struct snippet$Circle { name:5,r:6 }
 type 4 struct snippet$Square { name:5,s:6 }
 type 5 scalar string
@@ -14,7 +14,7 @@ type 11 struct std_core$Buffer {  }
 type 12 array 13
 type 13 scalar u8
 type 14 scalar bool
-type 15 union 9,7
+type 15 union ref 9,7
 string 0 "free fn"
 string 1 "sq"
 string 2 "field read "
@@ -29,13 +29,13 @@ import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe he
 impl 11 std_core$ByteAccess
 export main 1
 
-fn 0 snippet$name (any) -> string
+fn 0 snippet$name (ref) -> string
   string.const 0   ; "free fn"
   return
 end
 
 fn 1 snippet$main () -> i32
-  local u any
+  local u ref
   local $field_5 string
   string.const 1   ; "sq"
   i32.const 4

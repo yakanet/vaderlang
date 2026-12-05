@@ -718,7 +718,7 @@ program_over_structs :: fn(body: Bc.Op[]) -> Bc.BytecodeModule {
         .symbol_id = -1,
     }
     b :: Bc.BcStruct { ...a, .name = "B" }
-    program.types = [Bc.BcScalar { .val = .I32 }, a, b, Bc.BcUnion { .variants = [1, 2] }]
+    program.types = [Bc.BcScalar { .val = .I32 }, a, b, Bc.BcUnion { .variants = [1, 2], .val = .Ref }]
     return program
 }
 

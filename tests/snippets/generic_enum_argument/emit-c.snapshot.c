@@ -1059,7 +1059,6 @@ static int32_t snippet$main(void) {
 	vader_array_box_slots(_a8_arr->buf)[vader_array_offset(_a8_arr) + 1u] = vader_ref_box(l0);
 	vader_array_box_slots(_a8_arr->buf)[vader_array_offset(_a8_arr) + 0u] = vader_ref_box(l5);
 	l0 = (void*) _a8_arr;
-	l8 = vader_ref_box(l5);
 	vader_array_t* _a9_slotarr = ((vader_array_t*) l0);
 	VADER_ARRAY_RESOLVE_BUF(_a9_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a9_slotarr, INT32_C(1))
@@ -1070,7 +1069,7 @@ static int32_t snippet$main(void) {
 	l1 = INT64_C(0);
 	l1 = std_core$write_string_at(l0, l1, l7);
 	l1 = std_core$write_string_at(l0, l1, 1u);
-	l4 = l8.tag == 6u;
+	l4 = (l5 != NULL && ((vader_obj_header_t*) l5)->type_index == 6u);
 	l1 = std_core$write_bool(l0, l1, l4);
 	t0 = std_core$finish_buffer(l0, l1);
 	std_console$println__string(t0);

@@ -1,7 +1,7 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 union 3,4,5
+type 2 union any 3,4,5
 type 3 scalar i32
 type 4 scalar i64
 type 5 scalar u8

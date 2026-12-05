@@ -18,7 +18,7 @@ type 15 scalar string
 type 16 struct std_core$Buffer {  }
 type 17 array 14
 type 18 scalar bool
-type 19 union 2,0
+type 19 union any 2,0
 type 20 array 2
 type 21 array 10
 type 22 array 6

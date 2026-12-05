@@ -2,9 +2,9 @@ module _main
 type 0 scalar null
 type 1 scalar void
 type 2 scalar i32
-type 3 union 4,2
+type 3 union any 4,2
 type 4 struct snippet$Exhausted {  }
-type 5 union 6,7
+type 5 union ref 6,7
 type 6 struct snippet$Marker {  }
 type 7 struct snippet$Other {  }
 type 8 scalar bool
@@ -47,7 +47,7 @@ fn 0 snippet$next_even (i32) -> any
   return
 end
 
-fn 1 snippet$same (any,any) -> bool
+fn 1 snippet$same (ref,ref) -> bool
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   ref.eq

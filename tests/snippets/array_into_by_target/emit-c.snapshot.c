@@ -82,7 +82,7 @@ static void std_console$write(uint8_t l0, vader_string_t l1);
 static int32_t std_console$write_bytes(uint8_t l0, void* l1, int64_t l2);
 static bool std_console$write_text(uint8_t l0, vader_string_t l1);
 static vader_box_t std_core$$array$Into$into__snippet_Mon(void* l0);
-static vader_box_t std_core$__gen_state_std_core_0$Iterator$next(void* l0);
+static void* std_core$__gen_state_std_core_0$Iterator$next(void* l0);
 static vader_string_t std_core$finish_buffer(void* l0, int64_t l1);
 static int64_t std_core$write_int(void* l0, int64_t l1, int64_t l2);
 static int64_t std_core$write_string_at(void* l0, int64_t l1, vader_string_t l2);
@@ -119,7 +119,7 @@ const vader_type_info_t vader_type_info_table[17] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_std_core$__gen_state_std_core_0_t, f_s0) },
 		.ref_count = 1,
 	},
-	[11] = { .slot_size = 16 },
+	[11] = { .slot_size = 8 },
 	[12] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Stop_t),
 		.slot_size = 8,
@@ -173,23 +173,22 @@ static void vader_host_system_posix$sys_end_on_broken_pipe(void) {
 #pragma GCC diagnostic pop
 
 /* vtable forwards */
-static vader_box_t std_core$Iterator$next$$dispatch(vader_box_t recv);
+static void* std_core$Iterator$next$$dispatch(vader_box_t recv);
 
 static int32_t snippet$drain(vader_box_t l0) {
 	int32_t l1, l4;
-	vader_box_t l2 = vader_box_null(), l3 = vader_box_null();
-	void* t0 = NULL;
-	vader_box_t* gc_roots[3] = { &l0, &l2, &l3 };
-	void** gc_raw_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 3u, 1u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_box_t l2 = vader_box_null();
+	void* l3 = NULL;
+	vader_box_t* gc_roots[2] = { &l0, &l2 };
+	void** gc_raw_roots[1] = { &l3 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 1u, gc_roots, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	l1 = INT32_C(0);
 	l2 = l0;
 	for (;;) {
 		l3 = std_core$Iterator$next$$dispatch(l2);
-		if (!(l3.tag == 12u)) {
-			t0 = l3.payload.obj;
-			l4 = ((vader_struct_snippet$Mon_t*) t0)->f_v;
+		if (!((l3 != NULL && ((vader_obj_header_t*) l3)->type_index == 12u))) {
+			l4 = ((vader_struct_snippet$Mon_t*) l3)->f_v;
 			l1 = vader_chk_add(i32, l1, l4);
 			continue;
 		}
@@ -410,7 +409,7 @@ static vader_box_t std_core$$array$Into$into__snippet_Mon(void* l0) {
 	{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
 }
 
-static vader_box_t std_core$__gen_state_std_core_0$Iterator$next(void* l0) {
+static void* std_core$__gen_state_std_core_0$Iterator$next(void* l0) {
 	int64_t l1, l2, l3, l5, l6;
 	void* l4;
 	int32_t t0;
@@ -452,7 +451,7 @@ static vader_box_t std_core$__gen_state_std_core_0$Iterator$next(void* l0) {
 						VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 						VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l5)
 						t2 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l5);
-						return vader_ref_box(t2);
+						return t2;
 					}
 					t0 = ((vader_struct_std_core$__gen_state_std_core_0_t*) l0)->f_state;
 					if (!(t0 == INT32_C(5))) {
@@ -460,7 +459,7 @@ static vader_box_t std_core$__gen_state_std_core_0$Iterator$next(void* l0) {
 						vader_array_t* _a1_slotarr = ((vader_array_t*) t2);
 						VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 						t2 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0));
-						return vader_ref_box(t2);
+						return t2;
 					}
 					((vader_struct_std_core$__gen_state_std_core_0_t*) l0)->f_s1 = INT64_C(0);
 					l6 = vader_array_length(((vader_array_t*) ((vader_struct_std_core$__gen_state_std_core_0_t*) l0)->f_s0));
@@ -550,7 +549,7 @@ static void std_console$println__string(vader_string_t l0) {
 }
 
 /* vtable dispatchers */
-static vader_box_t std_core$Iterator$next$$dispatch(vader_box_t recv) {
+static void* std_core$Iterator$next$$dispatch(vader_box_t recv) {
 	switch (recv.tag) {
 		case 10u: return std_core$__gen_state_std_core_0$Iterator$next(recv.payload.obj);
 		default: vader_unreachable("vtable miss in std_core$Iterator.next");

@@ -8,7 +8,7 @@ type 5 struct snippet$Clock { hour:2,minute:2 }
 type 6 scalar bool
 type 7 scalar string
 type 8 array 2
-type 9 union 0,2
+type 9 union any 0,2
 type 10 struct __lambda_env_snippet_1 { cap_0:4 }
 type 11 struct std_core$Buffer {  }
 type 12 scalar i64

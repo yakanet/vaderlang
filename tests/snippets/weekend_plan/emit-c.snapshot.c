@@ -53,11 +53,11 @@ static vader_string_t concat_3(vader_string_t l0, vader_string_t l1, vader_strin
 static vader_string_t concat_7(vader_string_t l0, vader_string_t l1, vader_string_t l2, vader_string_t l3, vader_string_t l4, vader_string_t l5, vader_string_t l6);
 static bool snippet$both_off(uint8_t l0, uint8_t l1);
 static vader_string_t snippet$early_out(uint8_t l0);
-static int32_t snippet$effort(vader_box_t l0);
+static int32_t snippet$effort(void* l0);
 static vader_string_t snippet$greet(vader_box_t l0);
 static bool snippet$has_name(vader_box_t l0);
 static bool snippet$is_sunday(uint8_t l0);
-static bool snippet$is_walk(vader_box_t l0);
+static bool snippet$is_walk(void* l0);
 static bool snippet$is_weekend(uint8_t l0);
 static vader_box_t snippet$lie_in(uint8_t l0);
 static int32_t snippet$main(void);
@@ -84,7 +84,7 @@ const vader_type_info_t vader_type_info_table[15] = {
 	[3] = { .slot_size = 4 },
 	[4] = { .slot_size = 1 },
 	[5] = { .slot_size = 16 },
-	[6] = { .slot_size = 16 },
+	[6] = { .slot_size = 8 },
 	[7] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Swim_t), .slot_size = 8,
 	},
@@ -265,25 +265,22 @@ static vader_string_t snippet$shared_rest(uint8_t l0, uint8_t l1) {
 	{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
-static bool snippet$is_walk(vader_box_t l0) {
-	return l0.tag == 8u;
+static bool snippet$is_walk(void* l0) {
+	return (l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 8u);
 }
 
-static int32_t snippet$effort(vader_box_t l0) {
+static int32_t snippet$effort(void* l0) {
 	bool t0;
-	void* t1;
-	int32_t t2, t3;
+	int32_t t1, t2;
 	t0 = snippet$is_walk(l0);
 	if (!(t0)) {
-		t1 = l0.payload.obj;
-		t2 = ((vader_struct_snippet$Swim_t*) t1)->f_laps;
-		t3 = vader_chk_mul(i32, t2, INT32_C(3));
-		return t3;
+		t1 = ((vader_struct_snippet$Swim_t*) l0)->f_laps;
+		t2 = vader_chk_mul(i32, t1, INT32_C(3));
+		return t2;
 	}
-	t1 = l0.payload.obj;
-	t2 = ((vader_struct_snippet$Walk_t*) t1)->f_km;
-	t3 = vader_chk_mul(i32, t2, INT32_C(10));
-	return t3;
+	t1 = ((vader_struct_snippet$Walk_t*) l0)->f_km;
+	t2 = vader_chk_mul(i32, t1, INT32_C(10));
+	return t2;
 }
 
 static bool snippet$has_name(vader_box_t l0) {
@@ -370,7 +367,7 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a0_obj, 8u);
 	_a0_obj->f_km = INT32_C(4);
 	t3 = (void*) _a0_obj;
-	t4 = snippet$effort(vader_ref_box(t3));
+	t4 = snippet$effort(t3);
 	l8 = ((int64_t) (int32_t) t4);
 	l7 = std_core$write_int(l9, l7, l8);
 	l7 = std_core$write_string_at(l9, l7, 4u);
@@ -378,7 +375,7 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a1_obj, 7u);
 	_a1_obj->f_laps = INT32_C(12);
 	t3 = (void*) _a1_obj;
-	t4 = snippet$effort(vader_ref_box(t3));
+	t4 = snippet$effort(t3);
 	l8 = ((int64_t) (int32_t) t4);
 	l7 = std_core$write_int(l9, l7, l8);
 	t0 = std_core$finish_buffer(l9, l7);

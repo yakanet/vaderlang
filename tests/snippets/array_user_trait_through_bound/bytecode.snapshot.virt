@@ -3,7 +3,7 @@ type 0 scalar null
 type 1 scalar void
 type 2 scalar i32
 type 3 array 2
-type 4 union 2,0
+type 4 union any 2,0
 type 5 scalar string
 type 6 struct std_core$Buffer {  }
 type 7 scalar i64

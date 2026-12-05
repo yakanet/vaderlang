@@ -9,7 +9,7 @@ type 6 scalar string
 type 7 struct std_core$Buffer {  }
 type 8 scalar i64
 type 9 struct std_core$__gen_state_std_core_0 { s0:5,s1:8,s2:8,state:2 }
-type 10 union 2,11
+type 10 union any 2,11
 type 11 struct std_core$Stop {  }
 type 12 scalar u8
 type 13 array 12
