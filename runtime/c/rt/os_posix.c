@@ -583,17 +583,6 @@ int32_t vader_path_stat(const char* path, int32_t follow_links, int64_t* out) {
     return 0;
 }
 
-/* The size of the regular file the `FILE*` `stream` reads, as `size_of_stat`
- * gives it, or -1 when `fstat` fails. Here for the reason `vader_path_kind`
- * gives. No binding calls it: the committed bootstrap seed does, and the
- * seed's build fails without it. */
-VADER_HOST_EXPORT
-int64_t vader_stream_size(void* stream) {
-    struct stat st;
-    if (fstat(fileno((FILE*) stream), &st) != 0) return -1;
-    return size_of_stat(&st);
-}
-
 /* What KIND of file the descriptor `fd` is open on, with `vader_path_kind`'s
  * ordinals; 0 when `fstat` fails. Here for the reason `vader_path_kind` gives. */
 VADER_HOST_EXPORT
