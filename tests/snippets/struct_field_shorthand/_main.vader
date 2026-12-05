@@ -1,0 +1,44 @@
+// A struct literal entry written `.x` alone takes the name `x` in scope as the
+// value of the field `x`: a local, a parameter, a module constant. It mixes
+// with `.y = value` entries and with a spread, in any order.
+
+module "snippet"
+
+import "std/console"
+
+Point :: struct {
+    x: i32
+    y: i32
+    label: string = "origin"
+}
+
+Segment :: struct {
+    from: Point
+    to: Point
+}
+
+label :: "corner"
+
+shift :: fn(p: Point, x: i32) -> Point = Point { ...p, .x }
+
+segment :: fn(from: Point, to: Point) -> Segment {
+    return Segment { .from, .to }
+}
+
+main :: fn() -> i32 {
+    x :: 3
+    y :: 4
+    p :: Point { .x, .y }
+    q :: Point {
+        .y,
+        .x = 10,
+        .label,
+    }
+    r :: shift(q, 7)
+    s :: segment(p, r)
+    println("${p.x} ${p.y} ${p.label}")
+    println("${q.x} ${q.y} ${q.label}")
+    println("${r.x} ${r.y} ${r.label}")
+    println("${s.from.x} ${s.to.x}")
+    return 0
+}

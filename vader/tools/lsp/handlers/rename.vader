@@ -57,7 +57,7 @@ export handle_rename :: fn(state: ServerState, params: JsonValue) -> JsonValue {
     edits :: sites_to_rename(state, reference_sites(state, uri, cached, index, site), old_name, sources)
     edits.push_all(param_doc_tags(state, edits, old_name))
     li_cache :: Map<string, LineIndex> {}
-    return workspace_edit_json(edits, new_name, state, li_cache)
+    return workspace_edit_json(edits, old_name, new_name, state, li_cache)
 }
 
 // The site under the cursor of `params`, when its target may be renamed.
@@ -129,14 +129,29 @@ in_signature :: fn(f: DeclEntry, offset: i64) -> bool {
 // ---- WorkspaceEdit encoding ----------------------------------------------
 
 // `{ changes: { <uri>: TextEdit[] } }` grouping the edits by file.
-workspace_edit_json :: fn(edits: RefSite[], new_name: string, state: ServerState, li_cache: Map<string, LineIndex>) -> JsonValue {
+workspace_edit_json :: fn(
+    edits: RefSite[],
+    old_name: string,
+    new_name: string,
+    state: ServerState,
+    li_cache: Map<string, LineIndex>,
+) -> JsonValue {
     by_path :: Map<string, JsonValue[]> {}
     for e in edits {
         path :: e.span.start.file
         range :: e.span.span_to_range_json(line_index_cached(state, li_cache, path))
-        by_path.get_or_put_with(path, () -> []).push(edit_json(range, new_name))
+        text :: renamed_text(e, old_name, new_name)
+        by_path.get_or_put_with(path, () -> []).push(edit_json(range, text))
     }
     return workspace_edit_of(state, by_path)
+}
+
+// The text that replaces the site `e` : the new name, or, at a `.x` struct literal
+// field, the field and its value written out, the half renamed.
+renamed_text :: fn(e: RefSite, old_name: string, new_name: string) -> string = match e.shorthand {
+    .Neither -> new_name
+    .Field   -> "${new_name} = ${old_name}"
+    .Value   -> "${old_name} = ${new_name}"
 }
 
 // ---- source access -------------------------------------------------------

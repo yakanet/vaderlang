@@ -173,6 +173,23 @@ test_fmt_measures_the_arguments_of_a_member_from_its_line :: fn() -> void {
 }
 
 @test
+test_fmt_leaves_a_field_written_alone :: fn() -> void {
+    fmt_leaves(r"""
+        module "t"
+
+        f :: fn(x: i32, y: i32) -> Point = Point { .x, .y = y + 1 }
+
+        g :: fn(x: i32, y: i32, label: string) -> Point {
+            return Point {
+                .x,
+                .y,
+                .label,
+            }
+        }
+        """)
+}
+
+@test
 test_fmt_leaves_a_destructured_lambda_parameter :: fn() -> void {
     // A lone one keeps no parentheses: its brackets delimit it already.
     fmt_leaves(r"""

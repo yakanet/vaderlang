@@ -1,0 +1,66 @@
+# Typecheck
+
+## tests/snippets/struct_field_shorthand
+  ConstDecl      label                :: string
+  FnDecl         main                 :: fn() -> i32
+  StructDecl     Point                :: Point
+  StructDecl     Segment              :: Segment
+  FnDecl         segment              :: fn(Point, Point) -> Segment
+  FnDecl         shift                :: fn(Point, i32) -> Point
+  expr 12:21    StringLitExpr  :: string
+  expr 20:10    StringLitExpr  :: string
+  expr 22:42    StructLitExpr  :: Point
+  expr 22:53    IdentExpr      :: Point
+  expr 22:57    IdentExpr      :: i32
+  expr 25:12    StructLitExpr  :: Segment
+  expr 25:23    IdentExpr      :: Point
+  expr 25:30    IdentExpr      :: Point
+  expr 31:10    StructLitExpr  :: Point
+  expr 31:19    IdentExpr      :: i32
+  expr 31:23    IdentExpr      :: i32
+  expr 32:10    StructLitExpr  :: Point
+  expr 33:10    IdentExpr      :: i32
+  expr 35:10    IdentExpr      :: string
+  expr 37:10    CallExpr       :: Point
+  expr 37:10    IdentExpr      :: fn(Point, i32) -> Point
+  expr 37:16    IdentExpr      :: Point
+  expr 38:10    CallExpr       :: Segment
+  expr 38:10    IdentExpr      :: fn(Point, Point) -> Segment
+  expr 38:18    IdentExpr      :: Point
+  expr 38:21    IdentExpr      :: Point
+  expr 39:13    StringLitExpr  :: string
+  expr 39:16    FieldExpr      :: i32
+  expr 39:16    IdentExpr      :: Point
+  expr 39:23    FieldExpr      :: i32
+  expr 39:23    IdentExpr      :: Point
+  expr 39:30    FieldExpr      :: string
+  expr 39:30    IdentExpr      :: Point
+  expr 39:5     CallExpr       :: void
+  expr 39:5     IdentExpr      :: fn(T) -> void
+  expr 40:13    StringLitExpr  :: string
+  expr 40:16    FieldExpr      :: i32
+  expr 40:16    IdentExpr      :: Point
+  expr 40:23    FieldExpr      :: i32
+  expr 40:23    IdentExpr      :: Point
+  expr 40:30    FieldExpr      :: string
+  expr 40:30    IdentExpr      :: Point
+  expr 40:5     CallExpr       :: void
+  expr 40:5     IdentExpr      :: fn(T) -> void
+  expr 41:13    StringLitExpr  :: string
+  expr 41:16    FieldExpr      :: i32
+  expr 41:16    IdentExpr      :: Point
+  expr 41:23    FieldExpr      :: i32
+  expr 41:23    IdentExpr      :: Point
+  expr 41:30    FieldExpr      :: string
+  expr 41:30    IdentExpr      :: Point
+  expr 41:5     CallExpr       :: void
+  expr 41:5     IdentExpr      :: fn(T) -> void
+  expr 42:13    StringLitExpr  :: string
+  expr 42:16    FieldExpr      :: Point
+  expr 42:16    FieldExpr      :: i32
+  expr 42:16    IdentExpr      :: Segment
+  expr 42:28    FieldExpr      :: Point
+  expr 42:28    FieldExpr      :: i32
+  expr 42:28    IdentExpr      :: Segment
+  expr 42:5     CallExpr       :: void
+  expr 42:5     IdentExpr      :: fn(T) -> void

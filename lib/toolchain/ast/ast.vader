@@ -1632,13 +1632,17 @@ export StructLitExpr :: struct {
 /// One entry of a struct literal: a field, or a spread.
 export StructLitItem :: StructLitField | StructLitSpread
 
-/// A `.name = value` entry of a struct literal.
+/// A `.name = value` entry of a struct literal, or `.name` alone, which takes the
+/// name in scope as its value.
 export StructLitField :: struct {
     span:      Span
     id:        i64 = UNASSIGNED_NODE_ID
     name:      string
     name_span: Span
+    /// An `IdentExpr` at `name_span` when `shorthand` holds.
     value:     Expr
+    /// True when the source wrote `.name` alone, with no `= value`.
+    shorthand: bool = false
 }
 
 /// A `...expr` entry of a struct literal.

@@ -1,0 +1,128 @@
+# Lower
+
+## snippet
+  storage
+    const label: string  inline
+  snippet.Point :: struct { x: i32, y: i32, label: string }  // snippet$Point
+  snippet.Segment :: struct { from: Point, to: Point }  // snippet$Segment
+  snippet.label: string: "corner"  // snippet$label
+  snippet.shift :: fn(p: Point, x: i32) -> Point {  // snippet$shift
+      {
+          __spread_0: Point = p
+          Point {
+              .x = x,
+              .y = __spread_0.y,
+              .label = __spread_0.label,
+          }
+      } :Point
+  }
+  snippet.segment :: fn(from: Point, to: Point) -> Segment {  // snippet$segment
+      return Segment { .from = from, .to = to }
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      x: i32 = 3
+      y: i32 = 4
+      p: Point = Point {
+          .x = x,
+          .y = y,
+          .label = "origin",
+      }
+      q: Point = Point {
+          .x = 10,
+          .y = y,
+          .label = "corner",
+      }
+      r: Point = snippet.shift(q, 7)
+      s: Segment = snippet.segment(p, r)
+      std.console.println<string>({
+          __p_0: i32 = p.x
+          __p_1: i32 = p.y
+          __p_2: string = p.label
+          __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(42) +% std_core$Intrinsic$byte_len(__p_2))
+          __off_4: i64 = 0
+          __off_4 = std.core.write_int(__buf_3, __off_4, __p_0)
+          __off_4 = std.core.write_string_at(__buf_3, __off_4, " ")
+          __off_4 = std.core.write_int(__buf_3, __off_4, __p_1)
+          __off_4 = std.core.write_string_at(__buf_3, __off_4, " ")
+          __off_4 = std.core.write_string_at(__buf_3, __off_4, __p_2)
+          std.core.finish_buffer(__buf_3, __off_4)
+      } :string)
+      std.console.println<string>({
+          __p_5: i32 = q.x
+          __p_6: i32 = q.y
+          __p_7: string = q.label
+          __buf_8: Buffer = std_core$Intrinsic$new_byte_buffer(i64(42) +% std_core$Intrinsic$byte_len(__p_7))
+          __off_9: i64 = 0
+          __off_9 = std.core.write_int(__buf_8, __off_9, __p_5)
+          __off_9 = std.core.write_string_at(__buf_8, __off_9, " ")
+          __off_9 = std.core.write_int(__buf_8, __off_9, __p_6)
+          __off_9 = std.core.write_string_at(__buf_8, __off_9, " ")
+          __off_9 = std.core.write_string_at(__buf_8, __off_9, __p_7)
+          std.core.finish_buffer(__buf_8, __off_9)
+      } :string)
+      std.console.println<string>({
+          __p_10: i32 = r.x
+          __p_11: i32 = r.y
+          __p_12: string = r.label
+          __buf_13: Buffer = std_core$Intrinsic$new_byte_buffer(i64(42) +% std_core$Intrinsic$byte_len(__p_12))
+          __off_14: i64 = 0
+          __off_14 = std.core.write_int(__buf_13, __off_14, __p_10)
+          __off_14 = std.core.write_string_at(__buf_13, __off_14, " ")
+          __off_14 = std.core.write_int(__buf_13, __off_14, __p_11)
+          __off_14 = std.core.write_string_at(__buf_13, __off_14, " ")
+          __off_14 = std.core.write_string_at(__buf_13, __off_14, __p_12)
+          std.core.finish_buffer(__buf_13, __off_14)
+      } :string)
+      std.console.println<string>({
+          __buf_15: Buffer = std_core$Intrinsic$new_byte_buffer(i64(41))
+          __off_16: i64 = 0
+          __off_16 = std.core.write_int(__buf_15, __off_16, s.from.x)
+          __off_16 = std.core.write_string_at(__buf_15, __off_16, " ")
+          __off_16 = std.core.write_int(__buf_15, __off_16, s.to.x)
+          std.core.finish_buffer(__buf_15, __off_16)
+      } :string)
+      return 0
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

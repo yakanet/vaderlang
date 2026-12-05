@@ -191,6 +191,7 @@ write_struct_item :: fn(w: DeclWriter, item: AST.StructLitItem) -> void {
         w.out.write_field(item.name)
         w.write_span(item.name_span)
         w.write_expr(item.value)
+        w.out.write_flag(item.shorthand)
     } else {
         w.write_form("spread", item.span)
         w.write_expr(item.expr)
@@ -419,11 +420,13 @@ read_struct_item :: fn(d: DeclReader) -> AST.StructLitItem | ProtocolError {
     name :: d.fields.read_field() else return name
     name_span :: d.read_span() else return name_span
     value :: d.read_expr() else return value
+    shorthand :: d.fields.read_flag() else return shorthand
     return AST.StructLitField {
-        .span = span,
-        .name = name,
+        .span      = span,
+        .name      = name,
         .name_span = name_span,
-        .value = value,
+        .value     = value,
+        .shorthand = shorthand,
     }
 }
 
@@ -533,6 +536,7 @@ EXPRESSIONS :: r"""
     SQUARE :: [fn(x: i64) -> i64 { return x * x }]
     SECOND :: ([_, b]: [i64, i64]) -> b
     POINT :: Point { .x = 1, ...ORIGIN }
+    SHORT :: Point { .x, .y = 1 }
     SPAN :: 0..<10
     WIDE :: i64(INT)
     HOOKS :: Map<string, fn(i32) -> bool> {}
@@ -564,6 +568,19 @@ test_every_form_of_an_expression_reads_back_as_written :: fn() -> void {
 test_a_destructured_parameter_crosses_with_its_pattern :: fn() -> void {
     second :: crossed_value("SECOND")
     assert(second is AST.LambdaExpr && second.params[0].pattern != null, "the pattern is lost")
+}
+
+@test
+test_a_field_written_alone_crosses_as_written :: fn() -> void {
+    short :: crossed_value("SHORT")
+    if short !is AST.StructLitExpr {
+        assert(false, "`SHORT` is a struct literal")
+        return
+    }
+    first :: short.items[0]
+    second :: short.items[1]
+    assert(first is AST.StructLitField && first.shorthand, "`.x` keeps its form")
+    assert(second is AST.StructLitField && !second.shorthand, "`.y = 1` keeps its form")
 }
 
 @test

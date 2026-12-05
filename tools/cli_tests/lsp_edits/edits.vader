@@ -302,6 +302,43 @@ test_find_usages_and_rename_of_a_struct_field :: fn() -> void {
     assert_eq(sole_file_edits(results[1]).len(), 4)
 }
 
+SHORTHAND_SOURCE :: r"""
+    module "lsptest"
+
+    Point :: struct { x: i32, y: i32 }
+
+    main :: fn() -> i32 {
+        x :: 1
+        p :: Point { .x, .y = 2 }
+        return p.x + x
+    }
+    """
+
+// A `.x` field names both the field `x` and the local `x` it reads: renaming
+// either writes the other half out, and the cursor on it stands on the local.
+@test
+test_rename_writes_out_a_field_written_alone :: fn() -> void {
+    src :: SHORTHAND_SOURCE
+    results :: drive(
+        "rename_shorthand",
+        src,
+        [
+            ask_at("textDocument/rename", position_of(src, "x :: 1")),
+            ask_at("textDocument/rename", position_of(src, "x: i32")),
+            ask_at("textDocument/references", position_of(src, ".x,", 1)),
+        ],
+    )
+    local_renamed :: with_edits(src, sole_file_edits(results[0]))
+    assert("renamed :: 1" in local_renamed, local_renamed)
+    assert("Point { .x = renamed, .y = 2 }" in local_renamed, local_renamed)
+    assert("p.x + renamed" in local_renamed, local_renamed)
+    field_renamed :: with_edits(src, sole_file_edits(results[1]))
+    assert("struct { renamed: i32, y: i32 }" in field_renamed, field_renamed)
+    assert("Point { .renamed = x, .y = 2 }" in field_renamed, field_renamed)
+    assert("p.renamed + x" in field_renamed, field_renamed)
+    assert_eq(array_at(results[2], []).len(), 3)
+}
+
 TRAIT_CALL_SOURCE :: r"""
     module "lsptest"
 

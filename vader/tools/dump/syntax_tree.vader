@@ -1153,6 +1153,10 @@ write_struct_lit_items :: fn(sb: StringBuilder, items: (StructLitField | StructL
                 sb.write_string(it.name)
                 sb.entry(false, level + 2, "value")
                 sb.write_expr(it.value, level + 2)
+                if it.shorthand {
+                    sb.entry(false, level + 2, "shorthand")
+                    sb.write_bool(true)
+                }
             }
             is StructLitSpread -> {
                 sb.kind_entry(level + 2, "spread")

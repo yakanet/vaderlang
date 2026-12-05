@@ -56,9 +56,11 @@ applied :: fn(dir: string, edit: JsonValue) -> Map<string, string> {
     return out
 }
 
-// `text` with the `TextEdit`s `edits` applied, last position first. The texts of
-// these tests are ASCII, so a `character` is a byte.
-with_edits :: fn(text: string, edits: JsonValue[]) -> string {
+/// `text` with the `TextEdit`s `edits` applied, last position first.
+///
+/// @param text   an ASCII text: a `character` of a position is taken for a byte.
+/// @param edits  the `TextEdit`s the server answered for that text.
+export with_edits :: fn(text: string, edits: JsonValue[]) -> string {
     starts: i64[]: [0]
     for i in 0..<text.byte_len() {
         if text.byte_at(i) == '\n' {

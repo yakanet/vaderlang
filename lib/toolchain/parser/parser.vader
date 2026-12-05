@@ -3825,13 +3825,14 @@ parse_struct_lit_fields :: fn(p: Parser) -> CommaList<StructLitField | StructLit
                 break
             }
             name :: p.expect(.Ident, "struct literal field name")
-            p.expect(.Assign, "`=` after struct literal field name")
-            value :: p.parse_expr(0)
+            shorthand :: !p.check(.Assign)
+            value :: field_value(p, name, shorthand)
             out.push(StructLitField {
                 .span      = p.span_of(start, p.peek_at(-1)),
                 .name      = name.text,
                 .name_span = name.span,
                 .value     = value,
+                .shorthand = shorthand,
             })
         }
         p.skip_newlines()
@@ -3841,6 +3842,16 @@ parse_struct_lit_fields :: fn(p: Parser) -> CommaList<StructLitField | StructLit
     }
     p.skip_newlines()
     return CommaList<StructLitField | StructLitSpread> { .items = out, .trailing_comma = trailing }
+}
+
+// The value of the struct literal field `name`: what follows its `=`, or, for a
+// field written `.name` alone, the name in scope read at the field's name.
+field_value :: fn(p: Parser, name: Token, shorthand: bool) -> Expr {
+    if shorthand {
+        return ident_expr(name.span, name.text)
+    }
+    p.expect(.Assign, "`=` after struct literal field name")
+    return p.parse_expr(0)
 }
 
 parse_paren :: fn(p: Parser) -> Expr {
@@ -4905,6 +4916,20 @@ test_stage_written_signature_stays_a_declaration :: fn() -> void {
 test_empty_impl_body_has_no_member :: fn() -> void {
     decl :: only_decl("User implements Extension {}\n")
     assert(decl is ImplDecl && decl.members.is_empty(), "`{}` implements a trait that requires nothing")
+}
+
+@test
+test_a_field_written_alone_reads_the_name_in_scope :: fn() -> void {
+    decl :: only_decl("p :: Point { .x, .y = 2 }\n")
+    if decl !is ConstDecl || decl.value !is StructLitExpr {
+        assert(false, "a constant holding a struct literal")
+        return
+    }
+    first :: decl.value.items[0]
+    second :: decl.value.items[1]
+    assert(first is StructLitField && first.shorthand, "`.x` is written alone")
+    assert(first is StructLitField && first.value is IdentExpr && first.value.name == "x", "`.x` reads `x`")
+    assert(second is StructLitField && !second.shorthand, "`.y = 2` is written out")
 }
 
 @test

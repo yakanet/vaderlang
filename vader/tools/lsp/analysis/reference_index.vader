@@ -33,6 +33,7 @@
 module "vader/tools/lsp/analysis"
 
 import "std/collections"
+import "std/iter"
 import "vader/front/resolver"
 import "vader/core/symbol"
 import "vader/core/types"
@@ -52,6 +53,21 @@ export RefSite :: struct {
     /// A site that runs the target without naming it: listed by find-references,
     /// never under the cursor nor renamed.
     implicit: bool = false
+    /// The half of a `.x` struct literal field the site stands for: its one span
+    /// names both the field and the value it reads, so the span holds two sites,
+    /// one of each half, where any other span holds one.
+    shorthand: ShorthandHalf = .Neither
+}
+
+/// What a site at a `.x` struct literal field names. A rename writes the other
+/// half out: `.x = new` for the value, `.new = x` for the field.
+export ShorthandHalf :: enum {
+    /// A site of no `.x` field.
+    Neither,
+    /// The field `x`: never under the cursor, the value takes it.
+    Field,
+    /// The name `x` the field reads.
+    Value,
 }
 
 /// Project-wide reference table : a flat list of every recorded use / decl
@@ -76,7 +92,8 @@ export ReferenceIndex :: struct {
 }
 
 /// The named reference site whose span contains the 1-based cursor in `file`,
-/// or null. An implicit site (`a + b` running `add`) names nothing to stand on.
+/// or null. An implicit site (`a + b` running `add`) names nothing to stand on,
+/// and on a `.x` struct literal field the cursor stands on the value.
 ///
 /// @param index  the project's references.
 /// @param file   the document the cursor is in, as the loader spells it.
@@ -84,7 +101,7 @@ export ReferenceIndex :: struct {
 /// @param col    1-based cursor column.
 export site_at :: fn(index: ReferenceIndex, file: string, line: i32, col: i32) -> RefSite | null {
     for s in index.sites {
-        if !s.implicit && cursor_in_file_span(s.span, file, line, col) {
+        if !s.implicit && s.shorthand != .Field && cursor_in_file_span(s.span, file, line, col) {
             return s
         }
     }
@@ -231,10 +248,11 @@ export build_reference_index :: fn(project: LoadedProject, result: CheckResult) 
                 add_pattern_fields(index, typed, tp)
             }
             for sp in found.spans {
-                if sp.hash() in index.named {
+                hash :: sp.hash()
+                if hash in index.named {
                     continue
                 }
-                named :: typed.resolved.idents[sp.hash()] else continue
+                named :: typed.resolved.idents[hash] else continue
                 // A `@comptime` argument reads its hidden constant there.
                 if is_comptime_helper(typed, named) {
                     continue
@@ -244,7 +262,11 @@ export build_reference_index :: fn(project: LoadedProject, result: CheckResult) 
                 if is_local_kind(sym.kind) {
                     index.confined.add(key)
                 }
-                add_named(index, RefSite { .span = sp, .key = key })
+                add_named(index, RefSite {
+                    .span      = sp,
+                    .key       = key,
+                    .shorthand = shorthand_value_at(index, hash),
+                })
             }
             // The resolver keys a parameter's symbol by the parameter's whole
             // span ; its site is its name alone, in this file. A parameter a
@@ -296,6 +318,9 @@ is_comptime_helper :: fn(typed: TypedProgram, sym: Symbol) -> bool {
 IndexBuilder :: struct {
     sites:    RefSite[] = []
     named:    Set<u64> = Set<u64> {}
+    /// The spans of the `.x` struct literal fields, whose field site leaves the
+    /// span free for the value's.
+    shorthands: Set<u64> = Set<u64> {}
     fixed:    Set<i64> = Set<i64> {}
     confined: Set<i64> = Set<i64> {}
     exports:  Map<i64, string> = Map<i64, string> {}
@@ -514,15 +539,22 @@ add_field_access :: fn(index: IndexBuilder, typed: TypedProgram, e: AST.FieldExp
     add_field_site(index, typed, receiver, e.field, e.field_span)
 }
 
-// `T { .f = v }` names the field `f` of `T`.
+// `T { .f = v }` names the field `f` of `T`, and so does `T { .f }`, whose span the
+// value `f` names too.
 add_literal_fields :: fn(index: IndexBuilder, typed: TypedProgram, e: AST.StructLitExpr) -> void {
     literal :: typed.expr_types[e.id] else return
-    for item in e.items {
-        if item is AST.StructLitField {
-            add_field_site(index, typed, literal, item.name, item.name_span)
-        }
+    for item in e.items.filter_is<AST.StructLitField>() {
+        add_field_site(index, typed, literal, item.name, item.name_span, field_half(item))
     }
 }
+
+// The half the field site of a literal's entry `item` stands for.
+field_half :: fn(item: AST.StructLitField) -> ShorthandHalf =
+    if item.shorthand { .Field } else { .Neither }
+
+// The half a value read at the span hashed `hash` stands for: `Value` at a `.x` field.
+shorthand_value_at :: fn(index: IndexBuilder, hash: u64) -> ShorthandHalf =
+    if hash in index.shorthands { .Value } else { .Neither }
 
 // `{ .f = 1 }` names the field `f` of the struct the pattern reads. A shorthand
 // `{ f }` declares the binding `f` at that name, which keeps it.
@@ -539,16 +571,31 @@ add_pattern_fields :: fn(index: IndexBuilder, typed: TypedProgram, tp: TypedPatt
 
 // The sites at `span` of the field `name` of the struct `t` is, or of each struct
 // of the union `t` is : one per field, those of a union sharing the span. A span
-// that already names another target keeps it.
+// that already names another target keeps it. The field half of a `.x` entry
+// leaves the span free for the value's site.
 add_field_site :: fn(
-    index: IndexBuilder, typed: TypedProgram, t: Type, name: string, span: Span,
+    index: IndexBuilder,
+    typed: TypedProgram,
+    t: Type,
+    name: string,
+    span: Span,
+    half: ShorthandHalf = .Neither,
 ) -> void {
     fields :: fields_named(typed, t, name)
-    if fields.is_empty() || !index.named.add(span.hash()) {
+    if fields.is_empty() {
+        return
+    }
+    if half == .Field {
+        index.shorthands.add(span.hash())
+    } else if !index.named.add(span.hash()) {
         return
     }
     for key in fields {
-        index.sites.push(RefSite { .span = span, .key = key })
+        index.sites.push(RefSite {
+            .span      = span,
+            .key       = key,
+            .shorthand = half,
+        })
     }
 }
 

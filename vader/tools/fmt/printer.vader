@@ -2891,8 +2891,10 @@ emit_struct_lit_item :: fn(self: Printer, it: p.StructLitField | p.StructLitSpre
         is p.StructLitField -> {
             self.write(".")
             self.write(it.name)
-            self.write(" = ")
-            self.emit_expr(it.value)
+            if !it.shorthand {
+                self.write(" = ")
+                self.emit_expr(it.value)
+            }
         }
         is p.StructLitSpread -> {
             self.write("...")

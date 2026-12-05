@@ -1150,6 +1150,15 @@ A struct is a reference type: `p2 :: p` names the same object as `p`.
 
 A struct declares each of its fields once. A literal may list its fields in any order; their values are evaluated in the order the struct declares them. Listing a field twice is an error.
 
+A field written alone, `.x`, takes as its value the name `x` in scope: a local, a parameter or a constant. The two forms mix freely:
+
+```vader
+x :: 1
+y :: 2
+p :: Point { .x, .y }            // Point { .x = x, .y = y }
+q :: Point { .x, .y = y + 1 }
+```
+
 #### Field defaults
 
 A field declaration may give a default value, used when a literal omits the field:

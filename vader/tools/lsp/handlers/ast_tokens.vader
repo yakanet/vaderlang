@@ -336,9 +336,13 @@ paint_enum :: fn(p: Painter, d: AST.EnumDecl) -> void {
     }
 }
 
+// A `.x` field is painted as the value it reads: its name is the value's span, and
+// tokens must not overlap.
 paint_field_names :: fn(p: Painter, items: AST.StructLitItem[]) -> void {
     for field in items.filter_is<AST.StructLitField>() {
-        push_span(p.out, field.name_span, .Property)
+        if !field.shorthand {
+            push_span(p.out, field.name_span, .Property)
+        }
     }
 }
 
