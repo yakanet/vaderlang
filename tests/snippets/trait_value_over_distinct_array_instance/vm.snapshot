@@ -1,0 +1,8 @@
+# stdout
+box(metres 2.5 m) box(plain 2.5) box(colors 2) box(bytes 7)
+box(metres 2.5 m)
+box(plain 2.5)
+box(colors 2)
+box(bytes 7)
+# exit
+0

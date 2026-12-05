@@ -1,0 +1,53 @@
+// Two instances of a generic struct over an array of a distinct and over an array
+// of its backing, or of an enum and of its integer, each reach their own impl,
+// called directly or through a trait value. The instances are apart even though
+// the arrays share their row: the instance's own row keys the distinct and the
+// enum at any depth of its arguments.
+module "snippet"
+
+import "std/console"
+
+Meters :: f64
+Meters implements Display {
+    to_string :: fn(self) -> string = "${f64(self)} m"
+}
+
+Color :: enum { Red, Green }
+
+Describe :: trait {
+    describe :: fn(self) -> string
+}
+Meters[] implements Describe {
+    describe :: fn(self) -> string = "metres ${self[0]}"
+}
+f64[] implements Describe {
+    describe :: fn(self) -> string = "plain ${self[0]}"
+}
+Color[] implements Describe {
+    describe :: fn(self) -> string = "colors ${self.len()}"
+}
+u8[] implements Describe {
+    describe :: fn(self) -> string = "bytes ${self[0]}"
+}
+
+Shown :: trait {
+    show :: fn(self) -> string
+}
+
+Box :: struct<T> { value: T }
+Box<T> implements<T: Describe> Shown {
+    show :: fn(self) -> string = "box(${self.value.describe()})"
+}
+
+main :: fn() -> i32 {
+    metres :: Box<Meters[]> { .value = [Meters(2.5)] }
+    plain :: Box<f64[]> { .value = [2.5] }
+    colors :: Box<Color[]> { .value = [.Red, .Green] }
+    bytes :: Box<u8[]> { .value = [7] }
+    println("${metres.show()} ${plain.show()} ${colors.show()} ${bytes.show()}")
+    shown: Shown[]: [metres, plain, colors, bytes]
+    for s in shown {
+        println(s.show())
+    }
+    return 0
+}

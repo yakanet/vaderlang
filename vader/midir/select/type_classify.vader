@@ -172,10 +172,10 @@ type_key_join :: fn(args: Type[], sep: string) -> string =
     args.map(type_intern_key).collect().join(sep)
 
 // A struct's or trait's type arguments as its instance keys them : an enum or a
-// scalar distinct by its declaration, since an instance over one is its own
-// (`kept_type_argument`) and must not share its representation's tag and vtable
-// rows ; any other type as a value of it keys. `argument_hash` and
-// `same_argument_class` follow the same rule.
+// scalar distinct by its declaration, at any depth of an array, a tuple or a
+// function type, since an instance over one is its own (`instance_type`) and must
+// not share its representation's tag and vtable rows ; any other type as a value
+// of it keys. `argument_hash` and `same_argument_class` follow the same rule.
 argument_keys :: fn(args: Type[]) -> string {
     out := ""
     separator := ""
@@ -187,14 +187,23 @@ argument_keys :: fn(args: Type[]) -> string {
 }
 
 argument_key :: fn(t: Type) -> string {
-    if t is DistinctType && is_scalar_distinct(t) {
-        return "Distinct#${symbol_key(t.symbol)}"
+    if t is DistinctType {
+        if is_scalar_distinct(t) {
+            return "Distinct#${symbol_key(t.symbol)}"
+        }
+        return argument_key(t.backing)
     }
-    backing :: strip_distinct(t)
-    if backing is EnumType {
-        return "Enum#${symbol_key(backing.symbol)}"
+    // @partial: only the shapes that may nest an enum or a scalar distinct key
+    // apart ; every other type keys as a value of it.
+    return @partial match t {
+        is EnumType  -> "Enum#${symbol_key(t.symbol)}"
+        is ArrayType -> "Array<${argument_key(t.element)}>"
+        is TupleType -> "Tuple<${t.elements.map(argument_key).collect().join("|")}>"
+        is FnType    -> {
+            "Fn(${t.params.map(argument_key).collect().join(",")})->${argument_key(t.return_type)}"
+        }
+        _            -> type_intern_key(t)
     }
-    return type_intern_key(t)
 }
 
 /// Stack-class of a `Type`, from how a running program holds it
@@ -315,14 +324,23 @@ argument_hashes :: fn(seed: u64, args: Type[]) -> u64 {
 }
 
 argument_hash :: fn(t: Type) -> u64 {
-    if t is DistinctType && is_scalar_distinct(t) {
-        return mix64(mix64(FNV_OFFSET_64, 11), symbol_hash(t.symbol))
+    if t is DistinctType {
+        if is_scalar_distinct(t) {
+            return mix64(mix64(FNV_OFFSET_64, 11), symbol_hash(t.symbol))
+        }
+        return argument_hash(t.backing)
     }
-    backing :: strip_distinct(t)
-    if backing is EnumType {
-        return mix64(mix64(FNV_OFFSET_64, 7), symbol_hash(backing.symbol))
+    // @partial: `argument_key`'s shapes, hashed as it keys them.
+    return @partial match t {
+        is EnumType  -> mix64(mix64(FNV_OFFSET_64, 7), symbol_hash(t.symbol))
+        is ArrayType -> mix64(mix64(FNV_OFFSET_64, 3), argument_hash(t.element))
+        is TupleType -> argument_hashes(mix64(FNV_OFFSET_64, 5), t.elements)
+        is FnType    -> mix64(
+            argument_hashes(mix64(FNV_OFFSET_64, 6), t.params),
+            argument_hash(t.return_type),
+        )
+        _            -> type_intern_hash(t)
     }
-    return type_intern_hash(t)
 }
 
 /// Do `a` and `b` land on the same type-table slot, i.e. would
@@ -401,16 +419,24 @@ same_argument_class :: fn(a: Type, b: Type) -> bool {
     if is_scalar_distinct(a) || is_scalar_distinct(b) {
         return a is DistinctType && b is DistinctType && same_symbol_class(a.symbol, b.symbol)
     }
-    left :: strip_distinct(a)
-    right :: strip_distinct(b)
-    if left is EnumType || right is EnumType {
-        return left is EnumType && right is EnumType && same_symbol_class(left.symbol, right.symbol)
+    if a is DistinctType { return same_argument_class(a.backing, b) }
+    if b is DistinctType { return same_argument_class(a, b.backing) }
+    if a is EnumType || b is EnumType {
+        return a is EnumType && b is EnumType && same_symbol_class(a.symbol, b.symbol)
+    }
+    if a is ArrayType { return b is ArrayType && same_argument_class(a.element, b.element) }
+    if a is TupleType { return b is TupleType && same_argument_list(a.elements, b.elements) }
+    if a is FnType {
+        return b is FnType && same_argument_list(a.params, b.params)
+            && same_argument_class(a.return_type, b.return_type)
     }
     return same_intern_class(a, b)
 }
 
 // ---- tests ----------------------------------------------------------------
 
+import "std/abort"
+import "std/collections"
 import "std/testing"
 
 @test test_val_type_of_type_integer :: fn() -> void {
@@ -432,4 +458,100 @@ import "std/testing"
 @test test_type_intern_key_integer_uses_its_name :: fn() -> void {
     key :: type_intern_key(TY_I32)
     assert_eq(key, "i32")
+}
+
+// Every pair of a sample of types: one slot exactly when the key says so, and
+// one key only under one hash. `intern_type` takes a hash hit verified by
+// `same_intern_class` and falls back to the key, so the three must agree.
+@test test_intern_key_hash_and_class_agree :: fn() -> void {
+    samples :: intern_test_types()
+    for a in samples {
+        for b in samples {
+            same_key :: type_intern_key(a) == type_intern_key(b)
+            if same_key != same_intern_class(a, b) {
+                assert(false, "key and class disagree on `${display_type(a)}` and `${display_type(b)}`")
+            }
+            if same_key && type_intern_hash(a) != type_intern_hash(b) {
+                assert(false, "one key, two hashes: `${display_type(a)}` and `${display_type(b)}`")
+            }
+        }
+    }
+}
+
+// A row is shared only by one instance : two type arguments that key one struct
+// row give one instance, or a value dispatched by its row reaches the impls of the
+// other.
+@test test_one_struct_row_is_one_instance :: fn() -> void {
+    samples :: intern_test_types()
+    box_symbol :: intern_test_symbol(9208, "Box")
+    for a in samples {
+        for b in samples {
+            one_row :: same_intern_class(mk_struct(box_symbol, [a]), mk_struct(box_symbol, [b]))
+            if one_row && !equals_type(instance_of(a), instance_of(b)) {
+                assert(false, "`Box<${display_type(a)}>` and `Box<${display_type(b)}>` share a row")
+            }
+        }
+    }
+}
+
+// The argument an instance is made for, as its impls see it : what it keeps of
+// `t`, else `t` with its distincts over objects collapsed. A range reaches the
+// impls of the integer that holds it, having none of its own.
+instance_of :: fn(t: Type) -> Type {
+    if t is RangeType {
+        return range_representation(t)
+    }
+    return kept_type_argument(t) else instance_type(t)
+}
+
+intern_test_types :: fn() -> Type[] {
+    apple :: mk_struct(intern_test_symbol(9201, "Apple"), [])
+    banana :: mk_struct(intern_test_symbol(9202, "Banana"), [])
+    named_apple :: mk_distinct(intern_test_symbol(9203, "NamedApple"), apple)
+    meters :: mk_distinct(intern_test_symbol(9204, "Meters"), TY_F64)
+    seconds :: mk_distinct(intern_test_symbol(9205, "Seconds"), TY_I64)
+    color :: intern_test_enum(9206, "Color")
+    shade :: intern_test_enum(9207, "Shade")
+    digit :: RangeType { .bounds = interval(0, 9) }
+    box_symbol :: intern_test_symbol(9208, "Box")
+    byte :: machine_integer_type(intern_test_integer("u8"))
+    return [
+        TY_I32, byte, TY_I64, TY_F64, TY_BOOL, TY_STRING, TY_NULL,
+        apple, banana, named_apple, meters, seconds, color, shade, digit,
+        mk_struct(box_symbol, [TY_F64]),
+        mk_struct(box_symbol, [meters]),
+        mk_struct(box_symbol, [byte]),
+        mk_struct(box_symbol, [color]),
+        mk_struct(box_symbol, [apple]),
+        mk_struct(box_symbol, [named_apple]),
+        mk_struct(box_symbol, [mk_array(meters)]),
+        mk_struct(box_symbol, [mk_array(TY_F64)]),
+        mk_array(TY_F64), mk_array(meters), mk_array(byte), mk_array(color),
+        mk_array(apple), mk_array(named_apple),
+        mk_union([apple, TY_NULL]), mk_union([named_apple, TY_NULL]),
+        mk_union([meters, TY_NULL]), mk_union([TY_F64, TY_NULL]),
+        mk_union([color, TY_NULL]), mk_union([byte, TY_NULL]),
+        mk_union([apple, banana]), mk_union([banana, named_apple]),
+        mk_tuple([TY_I32, TY_STRING]), mk_tuple([meters, TY_STRING]),
+        mk_fn([TY_F64], TY_BOOL), mk_fn([meters], TY_BOOL),
+    ]
+}
+
+intern_test_enum :: fn(id: i32, name: string) -> Type = EnumType {
+    .symbol = intern_test_symbol(id, name),
+    .repr = intern_test_integer("u8"),
+    .indices = Map<string, i64> {},
+}
+
+intern_test_integer :: fn(name: string) -> MachineInteger =
+    machine_integer_named(name) else panic("`${name}` is a machine integer")
+
+intern_test_symbol :: fn(id: i32, name: string) -> Symbol = Symbol {
+    .id = id,
+    .kind = .TypeAlias,
+    .name = name,
+    .module = "test",
+    .module_name = "test",
+    .visibility = .Private,
+    .defined_at = null,
 }

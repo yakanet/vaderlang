@@ -1,0 +1,184 @@
+# Lower
+
+## snippet
+  snippet.Meters.to_string :: fn(self: Meters) -> string {  // snippet$Meters$std_core$Display$to_string
+      concat_2(std.core.f64.to_string(f64(self)), " m")
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      metres: Box<Meters[]> = Box<Meters[]> { .value = [Meters(2.5)] :Meters[] }
+      plain: Box<f64[]> = Box<f64[]> { .value = [2.5] :f64[] }
+      colors: Box<Color[]> = Box<Color[]> { .value = [Color(0), Color(1)] :Color[] }
+      bytes: Box<u8[]> = Box<u8[]> { .value = [u8(7)] :u8[] }
+      std.console.println<string>(concat_7(snippet.Box<Meters[]>.show(metres), " ", snippet.Box<f64[]>.show(plain), " ", snippet.Box<Color[]>.show(colors), " ", snippet.Box<u8[]>.show(bytes)))
+      shown: Shown[] = [metres, plain, colors, bytes] :Shown[]
+      {
+          __for_arr_0: Shown[] = shown
+          __for_len_1: i64 = @array.len(__for_arr_0)
+          __for_i_2: i64 = 0
+          for __for_i_2 < __for_len_1 {
+              s: Shown = __for_arr_0[__for_i_2]
+              std.console.println<string>(@vcall(snippet.Shown.show, s))
+          } @step {
+              __for_i_2 = __for_i_2 +% i64(1)
+          }
+      }
+      return 0
+  }
+  snippet.Box<Meters[]> :: struct { value: Meters[] }  // snippet$Box__snippet_Meters__
+  snippet.Box<Meters[]>.show :: fn(self: Box<Meters[]>) -> string {  // snippet$Box$Shown$show__snippet_Meters__
+      concat_3("box(", snippet.Meters[].describe(self.value), ")")
+  }
+  snippet.Box<f64[]> :: struct { value: f64[] }  // snippet$Box__f64__
+  snippet.Box<f64[]>.show :: fn(self: Box<f64[]>) -> string {  // snippet$Box$Shown$show__f64__
+      concat_3("box(", snippet.f64[].describe(self.value), ")")
+  }
+  snippet.Box<Color[]> :: struct { value: Color[] }  // snippet$Box__snippet_Color__
+  snippet.Box<Color[]>.show :: fn(self: Box<Color[]>) -> string {  // snippet$Box$Shown$show__snippet_Color__
+      concat_3("box(", snippet.Color[].describe(self.value), ")")
+  }
+  snippet.Box<u8[]> :: struct { value: u8[] }  // snippet$Box__u8__
+  snippet.Box<u8[]>.show :: fn(self: Box<u8[]>) -> string {  // snippet$Box$Shown$show__u8__
+      concat_3("box(", snippet.u8[].describe(self.value), ")")
+  }
+  snippet.Meters[].describe :: fn(self: Meters[]) -> string {  // snippet$$array$Describe$describe__snippet_Meters
+      concat_2("metres ", snippet.Meters.to_string(self[0]))
+  }
+  snippet.f64[].describe :: fn(self: f64[]) -> string {  // snippet$$array$Describe$describe__f64$1
+      concat_2("plain ", std.core.f64.to_string(self[0]))
+  }
+  snippet.Color[].describe :: fn(self: Color[]) -> string {  // snippet$$array$Describe$describe__snippet_Color$2
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "colors ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, @array.len(self))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.u8[].describe :: fn(self: u8[]) -> string {  // snippet$$array$Describe$describe__u8$3
+      {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "bytes ")
+          __off_1 = std.core.write_unsigned(__buf_0, __off_1, self[0])
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  concat_7 :: fn(p0: string, p1: string, p2: string, p3: string, p4: string, p5: string, p6: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      c3: i64 = c2 +% std_core$Intrinsic$byte_len(p3)
+      c4: i64 = c3 +% std_core$Intrinsic$byte_len(p4)
+      c5: i64 = c4 +% std_core$Intrinsic$byte_len(p5)
+      c6: i64 = c5 +% std_core$Intrinsic$byte_len(p6)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c6)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_write_string(buf, c2, p3)
+      std_core$Intrinsic$buffer_write_string(buf, c3, p4)
+      std_core$Intrinsic$buffer_write_string(buf, c4, p5)
+      std_core$Intrinsic$buffer_write_string(buf, c5, p6)
+      std_core$Intrinsic$buffer_intern_string(buf, c6)
+  }
+  concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c2)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_write_string(buf, c1, p2)
+      std_core$Intrinsic$buffer_intern_string(buf, c2)
+  }
+  snippet$Color$Equals$equals :: fn(self: Color, other: Color) -> bool {
+      self == other
+  }
+  snippet$Meters$Equals$equals :: fn(self: Meters, other: Meters) -> bool {
+      self == other
+  }
+  snippet$Color$Equals$equals$guard :: fn(self: Color, other: Any) -> bool {
+      (other is Color) && snippet$Color$Equals$equals(self, Color(other))
+  }
+  snippet$Meters$Equals$equals$guard :: fn(self: Meters, other: Any) -> bool {
+      (other is Meters) && snippet$Meters$Equals$equals(self, Meters(other))
+  }
+  vtable snippet.Describe.describe for Color[]  snippet.Color[].describe  // snippet$$array$Describe$describe__snippet_Color$2
+  vtable snippet.Describe.describe for Meters[]  snippet.Meters[].describe  // snippet$$array$Describe$describe__snippet_Meters
+  vtable snippet.Describe.describe for f64[]  snippet.f64[].describe  // snippet$$array$Describe$describe__f64$1
+  vtable snippet.Describe.describe for u8[]  snippet.u8[].describe  // snippet$$array$Describe$describe__u8$3
+  vtable snippet.Shown.show for Box<Color[]>  snippet.Box<Color[]>.show  // snippet$Box$Shown$show__snippet_Color__
+  vtable snippet.Shown.show for Box<Meters[]>  snippet.Box<Meters[]>.show  // snippet$Box$Shown$show__snippet_Meters__
+  vtable snippet.Shown.show for Box<f64[]>  snippet.Box<f64[]>.show  // snippet$Box$Shown$show__f64__
+  vtable snippet.Shown.show for Box<u8[]>  snippet.Box<u8[]>.show  // snippet$Box$Shown$show__u8__
+  vtable std.core.Display.to_string for Meters  snippet.Meters.to_string  // snippet$Meters$std_core$Display$to_string
+  vtable std.core.Equals.equals for Color  snippet$Color$Equals$equals$guard
+  vtable std.core.Equals.equals for Meters  snippet$Meters$Equals$equals$guard
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    const POW5_128: u64[]  data pool #0
+    fn std.core.b2u  // std_core$b2u
+    fn std.core.chosen  // std_core$chosen
+    fn std.core.decimal_exponent  // std_core$decimal_exponent
+    fn std.core.decimal_width  // std_core$decimal_width
+    fn std.core.f64.to_string  // std_core$f64$Display$to_string
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.floor_log10_pow2  // std_core$floor_log10_pow2
+    fn std.core.floor_log10_three_quarters_pow2  // std_core$floor_log10_three_quarters_pow2
+    fn std.core.floor_log2_pow10  // std_core$floor_log2_pow10
+    fn std.core.format_f64  // std_core$format_f64
+    fn std.core.insert_point  // std_core$insert_point
+    fn std.core.minus_shifted  // std_core$minus_shifted
+    fn std.core.plus_shifted  // std_core$plus_shifted
+    fn std.core.power_of_ten  // std_core$power_of_ten
+    fn std.core.render  // std_core$render
+    fn std.core.round_to_odd  // std_core$round_to_odd
+    fn std.core.shifted  // std_core$shifted
+    fn std.core.shortest_between  // std_core$shortest_between
+    fn std.core.shortest_f64  // std_core$shortest_f64
+    fn std.core.shortest_f64_at  // std_core$shortest_f64_at
+    fn std.core.umul128  // std_core$umul128
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_decimal  // std_core$write_decimal
+    fn std.core.write_digits  // std_core$write_digits
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std.core.write_zeros  // std_core$write_zeros
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
