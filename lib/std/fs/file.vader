@@ -225,11 +225,17 @@ system_open :: fn(path: string, options: OpenOptions) -> FileHandle | IOError {
     }
     // `open` takes a directory for reading alone, and its first read fails; a
     // write refuses it with `EISDIR` already.
-    if access_mode(options) == O_RDONLY && sys_fd_kind(fd) == PATH_DIRECTORY {
+    if access_mode(options) == O_RDONLY && is_directory_descriptor(fd) {
         sys_close(fd)
         return is_a_directory(EISDIR)
     }
     return Fd(fd)
+}
+
+// Whether the descriptor `fd` is open on a directory.
+is_directory_descriptor :: fn(fd: i32) -> bool {
+    cells: i64[]: [0] * STAT_CELLS
+    return sys_fstat(fd, cells) == 0 && kind_of_mode(cells[0]) == .Directory
 }
 
 @target(.Windows)
@@ -340,7 +346,13 @@ system_read :: fn(handle: FileHandle, into: u8[], count: i64) -> i64 | IOError {
 system_size :: fn(handle: FileHandle) -> i64 = -1
 
 @target(.Linux, .Darwin)
-system_size :: fn(handle: FileHandle) -> i64 = sys_fd_size(fd_of(handle))
+system_size :: fn(handle: FileHandle) -> i64 {
+    cells: i64[]: [0] * STAT_CELLS
+    if sys_fstat(fd_of(handle), cells) != 0 || kind_of_mode(cells[0]) != .File {
+        return -1
+    }
+    return cells[1]
+}
 
 @target(.Windows)
 system_size :: fn(handle: FileHandle) -> i64 {

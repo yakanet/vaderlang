@@ -24,7 +24,7 @@ module "std/runtime/wait"
 ///
 /// @param fd         a descriptor of the process. On Windows, a read waits on
 ///                   0 for stdin, else the read end of a pipe
-///                   `create_watched_pipe` made, as its address. A blocked wait
+///                   `create_overlapped_pipe` made, as its address. A blocked wait
 ///                   takes one set not to block, whose last read or write
 ///                   failed with `EAGAIN`.
 /// @param readiness  what to wait for.

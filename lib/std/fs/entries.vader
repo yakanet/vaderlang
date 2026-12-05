@@ -1,7 +1,7 @@
 // std/fs/entries: what the file system records of a path, and the calls that
 // rename, copy and remove what a path names.
 //
-// POSIX reads a path's record through one runtime accessor, `sys_path_stat`:
+// POSIX reads a path's record through one runtime accessor, `sys_stat`:
 // `struct stat` has no mirror (docs/adr/0013-what-the-ffi-boundary-cannot-express.md).
 // Windows opens the path and asks the handle.
 
@@ -86,12 +86,12 @@ system_metadata :: fn(path: string, follow_links: bool) -> Metadata | IOError = 
 
 @target(.Linux, .Darwin)
 system_metadata :: fn(path: string, follow_links: bool) -> Metadata | IOError {
-    cells :: path.stat_cells(follow_links) else return cells
+    record :: path.stat_record(follow_links) else return record
     return Metadata {
-        .kind = kind_of(cells[0]),
-        .size = cells[1],
-        .modification_time = cells[2],
-        .read_only = (cells[3] & 0o222) == 0,
+        .kind = record.kind,
+        .size = record.size,
+        .modification_time = record.modification_time,
+        .read_only = (record.permissions & 0o222) == 0,
     }
 }
 
@@ -118,17 +118,35 @@ system_metadata :: fn(path: string, follow_links: bool) -> Metadata | IOError {
     }
 }
 
-// The four cells `sys_path_stat` fills for `path`: its kind, its size, when it
-// was last modified, its permission bits.
-stat_cells :: fn(path: string, follow_links: bool) -> i64[] | IOError {
-    cells: i64[]: [0, 0, 0, 0]
-    if sys_path_stat(path, link_flag(follow_links), cells) != 0 {
-        return last_io_error("cannot probe file")
-    }
-    return cells
+// What `struct stat` records of an entry, as `sys_stat` reads it.
+StatRecord :: struct {
+    kind:              EntryKind
+    /// The permission bits of `st_mode`.
+    permissions:       i64
+    size:              i64
+    /// In nanoseconds since the Unix epoch.
+    modification_time: i64
 }
 
-// `follow_links` as `sys_path_stat` takes it.
+// What the file system records of `path`, through `stat`, or `lstat` when a
+// link is not followed.
+stat_record :: fn(path: string, follow_links: bool) -> StatRecord | IOError {
+    cells: i64[]: [0] * STAT_CELLS
+    if sys_stat(path, link_flag(follow_links), cells) != 0 {
+        return last_io_error("cannot probe file")
+    }
+    return record_of(cells)
+}
+
+// The record of the cells `sys_stat` fills.
+record_of :: fn(cells: i64[]) -> StatRecord = StatRecord {
+    .kind = kind_of_mode(cells[0]),
+    .permissions = cells[0] & 0o7777,
+    .size = cells[1],
+    .modification_time = cells[2],
+}
+
+// `follow_links` as `sys_stat` takes it.
 link_flag :: fn(follow_links: bool) -> i32 {
     if follow_links {
         return 1
@@ -136,12 +154,12 @@ link_flag :: fn(follow_links: bool) -> i32 {
     return 0
 }
 
-// The `EntryKind` of a `PATH_*` answer.
-kind_of :: fn(cell: i64) -> EntryKind {
-    kind :: i32(cell)
-    if kind == PATH_REGULAR   { return .File }
-    if kind == PATH_DIRECTORY { return .Directory }
-    if kind == PATH_SYMLINK   { return .Symlink }
+// The `EntryKind` of an `st_mode`.
+kind_of_mode :: fn(mode: i64) -> EntryKind {
+    file_type :: mode & S_IFMT
+    if file_type == S_IFREG { return .File }
+    if file_type == S_IFDIR { return .Directory }
+    if file_type == S_IFLNK { return .Symlink }
     return .Other
 }
 
@@ -188,8 +206,8 @@ system_set_read_only :: fn(path: string, read_only: bool) -> void | IOError = NO
 
 @target(.Linux, .Darwin)
 system_set_read_only :: fn(path: string, read_only: bool) -> void | IOError {
-    cells :: path.stat_cells(true) else return cells
-    mode :: u32(mode_with(cells[3], read_only))
+    record :: path.stat_record(true) else return record
+    mode :: u32(mode_with(record.permissions, read_only))
     return failure_unless(sys_chmod(path, mode) == 0, "cannot change permissions")
 }
 
@@ -304,9 +322,9 @@ system_copy :: fn(from: string, to: string) -> void | IOError = NO_FILESYSTEM
 
 @target(.Linux, .Darwin)
 system_copy :: fn(from: string, to: string) -> void | IOError {
-    cells :: from.stat_cells(true) else return cells
+    record :: from.stat_record(true) else return record
     copied :: from.copy_content(to) else return copied
-    return failure_unless(sys_chmod(to, u32(cells[3])) == 0, "cannot copy permissions")
+    return failure_unless(sys_chmod(to, u32(record.permissions)) == 0, "cannot copy permissions")
 }
 
 @target(.Windows)
@@ -386,8 +404,8 @@ system_remove :: fn(path: string, options: RemoveOptions) -> void | IOError = NO
 
 @target(.Linux, .Darwin)
 system_remove :: fn(path: string, options: RemoveOptions) -> void | IOError {
-    cells :: path.stat_cells(false) else return cells
-    if kind_of(cells[0]) == .Directory {
+    record :: path.stat_record(false) else return record
+    if record.kind == .Directory {
         return path.remove_directory(options)
     }
     // `unlink` takes a read-only file already: `force` has nothing to add.

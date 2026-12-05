@@ -121,8 +121,9 @@
     fn std.fs.in_working_directory  // std_fs$in_working_directory
     fn std.fs.invalid_options  // std_fs$invalid_options
     fn std.fs.is_a_directory  // std_fs$is_a_directory
-    fn std.fs.kind_of  // std_fs$kind_of
+    fn std.fs.is_directory_descriptor  // std_fs$is_directory_descriptor
     fn std.fs.kind_of_dirent  // std_fs$kind_of_dirent
+    fn std.fs.kind_of_mode  // std_fs$kind_of_mode
     fn std.fs.link_flag  // std_fs$link_flag
     fn std.fs.list_dir  // std_fs$list_dir
     fn std.fs.open  // std_fs$open
@@ -132,10 +133,11 @@
     fn std.fs.read_file_string  // std_fs$read_file_string
     fn std.fs.read_into  // std_fs$read_into
     fn std.fs.reads_whole  // std_fs$reads_whole
+    fn std.fs.record_of  // std_fs$record_of
     fn std.fs.refusal_of  // std_fs$refusal_of
     fn std.fs.remove  // std_fs$remove
     fn std.fs.remove_directory  // std_fs$remove_directory
-    fn std.fs.stat_cells  // std_fs$stat_cells
+    fn std.fs.stat_record  // std_fs$stat_record
     fn std.fs.system_close  // std_fs$system_close
     fn std.fs.system_open  // std_fs$system_open
     fn std.fs.system_read  // std_fs$system_read
@@ -152,6 +154,7 @@
     struct std.fs.ListedEntry  // std_fs$ListedEntry
     struct std.fs.OpenOptions  // std_fs$OpenOptions
     struct std.fs.RemoveOptions  // std_fs$RemoveOptions
+    struct std.fs.StatRecord  // std_fs$StatRecord
     struct std.fs.WasiFile  // std_fs$WasiFile
     struct std.fs.WasiRead  // std_fs$WasiRead
   std/io

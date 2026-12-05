@@ -628,51 +628,38 @@ close_descriptor :: fn(pipe: Descriptor) -> void {
 
 @target(.Windows)
 start_child :: fn(argv: string[], piped_input: bool, options: SpawnOptions) -> Launched | null {
-    out_r: u64[]: [0]
-    out_w: u64[]: [0]
-    err_r: u64[]: [0]
-    err_w: u64[]: [0]
-    in_r: u64[]: [0]
-    in_w: u64[]: [0]
-    if !create_watched_pipe(out_r, out_w) {
+    out :: watched_pipe() else return null
+    err :: watched_pipe() else {
+        out.close_pipe()
         return null
     }
-    if !create_watched_pipe(err_r, err_w) {
-        close_handle(ptr_at(out_r, 0))
-        close_handle(ptr_at(out_w, 0))
+    in_pipe :: if piped_input { input_pipe() } else { null }
+    if piped_input && in_pipe == null {
+        out.close_pipe()
+        err.close_pipe()
         return null
     }
-    if piped_input && !create_input_pipe(in_r, in_w) {
-        for words in [out_r, out_w, err_r, err_w] {
-            close_handle(ptr_at(words, 0))
-        }
-        return null
-    }
-    out_read :: ptr_at(out_r, 0)
-    out_write :: ptr_at(out_w, 0)
-    err_read :: ptr_at(err_r, 0)
-    err_write :: ptr_at(err_w, 0)
-    input :: if piped_input { ptr_at(in_r, 0) } else { get_std_handle(STD_INPUT_HANDLE) }
-    si :: startup_with(input, out_write, err_write)
+    input :: if in_pipe != null { in_pipe.read } else { get_std_handle(STD_INPUT_HANDLE) }
+    si :: startup_with(input, out.write, err.write)
     pi :: ProcessInformation {
-        .hProcess = out_write,
-        .hThread = out_write,
+        .hProcess = out.write,
+        .hThread = out.write,
         .dwProcessId = 0,
         .dwThreadId = 0,
     }
     ok :: create_child(argv, options, si, pi)
     // The parent drops the child's ends whatever happened: while it holds a
     // write end, the read end never reports EOF and the drain never finishes.
-    close_handle(out_write)
-    close_handle(err_write)
-    if piped_input {
-        close_handle(input)
+    close_handle(out.write)
+    close_handle(err.write)
+    if in_pipe != null {
+        close_handle(in_pipe.read)
     }
     if !ok {
-        close_handle(out_read)
-        close_handle(err_read)
-        if piped_input {
-            close_handle(ptr_at(in_w, 0))
+        close_handle(out.read)
+        close_handle(err.read)
+        if in_pipe != null {
+            close_handle(in_pipe.write)
         }
         return null
     }
@@ -681,14 +668,62 @@ start_child :: fn(argv: string[], piped_input: bool, options: SpawnOptions) -> L
         .child = ChildProcess {
             .program = argv[0],
             .process = ProcessHandle(pi.hProcess),
-            .out_pipe = PipeHandle(out_read),
-            .err_pipe = PipeHandle(err_read),
+            .out_pipe = PipeHandle(out.read),
+            .err_pipe = PipeHandle(err.read),
         },
     }
-    if piped_input {
-        launched.input = PipeHandle(ptr_at(in_w, 0))
+    if in_pipe != null {
+        launched.input = PipeHandle(in_pipe.write)
     }
     return launched
+}
+
+// The two ends of a pipe made for a child, on Windows.
+PipeEnds :: struct {
+    read:  Handle
+    write: Handle
+}
+
+// A pipe a child writes into, which the scheduler can watch: its read end stays
+// here, its write end is inheritable. Null when it cannot be made.
+watched_pipe :: fn() -> PipeEnds | null {
+    read_end: u64[]: [0]
+    write_end: u64[]: [0]
+    if !create_overlapped_pipe(read_end, write_end) {
+        return null
+    }
+    ends :: PipeEnds { .read = ptr_at(read_end, 0), .write = ptr_at(write_end, 0) }
+    return ends.with_inheritable(ends.write)
+}
+
+// A pipe a child reads from: its read end is inheritable, its write end stays
+// here and reaches no child, which would keep the child from ever reading the
+// end of its input. Null when it cannot be made.
+input_pipe :: fn() -> PipeEnds | null {
+    read_end: u64[]: [0]
+    write_end: u64[]: [0]
+    if !create_pipe(read_end, write_end, null, 0) {
+        return null
+    }
+    ends :: PipeEnds { .read = ptr_at(read_end, 0), .write = ptr_at(write_end, 0) }
+    return ends.with_inheritable(ends.read)
+}
+
+// `ends` once `child_end`, one of them, is inheritable; null, both ends closed,
+// when it cannot be made so. Each end is created non-inheritable, so no child
+// another task starts meanwhile receives the end this process keeps.
+with_inheritable :: fn(ends: PipeEnds, child_end: Handle) -> PipeEnds | null {
+    if !set_handle_information(child_end, HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT) {
+        ends.close_pipe()
+        return null
+    }
+    return ends
+}
+
+// Close both ends of `ends`.
+close_pipe :: fn(ends: PipeEnds) -> void {
+    close_handle(ends.read)
+    close_handle(ends.write)
 }
 
 /// The `STARTUPINFOA` that hands a child these three standard handles.
@@ -1290,8 +1325,7 @@ test_a_killed_child_polls_as_ended_by_a_signal :: fn() -> void {
 }
 
 // Whether a process a spawn starts would inherit `pipe`. Null on Windows, where
-// a pipe end this process keeps is created non-inheritable
-// (`create_watched_pipe`, `create_input_pipe`).
+// a pipe end this process keeps is created non-inheritable (`with_inheritable`).
 @target
 inherited_by_children :: fn(pipe: Descriptor) -> bool | null
 

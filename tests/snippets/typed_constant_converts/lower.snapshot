@@ -117,6 +117,8 @@
     fn std.fs.in_working_directory  // std_fs$in_working_directory
     fn std.fs.invalid_options  // std_fs$invalid_options
     fn std.fs.is_a_directory  // std_fs$is_a_directory
+    fn std.fs.is_directory_descriptor  // std_fs$is_directory_descriptor
+    fn std.fs.kind_of_mode  // std_fs$kind_of_mode
     fn std.fs.open  // std_fs$open
     fn std.fs.open_flags  // std_fs$open_flags
     fn std.fs.read_file_bytes  // std_fs$read_file_bytes
@@ -128,6 +130,8 @@
     fn std.fs.system_open  // std_fs$system_open
     fn std.fs.system_read  // std_fs$system_read
     fn std.fs.system_size  // std_fs$system_size
+    fn std_fs$EntryKind$Equals$equals
+    fn std_fs$EntryKind$Equals$equals$guard
     struct __defer_env_std_fs_1
     struct std.fs.File  // std_fs$File
     struct std.fs.OpenOptions  // std_fs$OpenOptions

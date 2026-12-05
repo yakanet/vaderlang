@@ -555,16 +555,6 @@ int32_t vader_path_kind(const char* path) {
     return kind_of_mode(st.st_mode);
 }
 
-/* When `path` was last modified, as `mtime_of_stat` gives it, or -1 when `stat`
- * fails. Here for the reason `vader_path_kind` gives. No binding calls it: the
- * committed bootstrap seed does, and the seed's build fails without it. */
-VADER_HOST_EXPORT
-int64_t vader_path_mtime(const char* path) {
-    struct stat st;
-    if (stat(path, &st) != 0) return -1;
-    return mtime_of_stat(&st);
-}
-
 /* What the file system records of `path`, in four cells of `out`: its kind as
  * `kind_of_mode` names it, its size, when it was last modified as
  * `mtime_of_stat` gives it, and its permission bits. Through `stat`, or `lstat`
@@ -627,6 +617,45 @@ int32_t vader_dirent_kind(void* ent) {
     unsigned char type = ((const struct dirent*) ent)->d_type;
     if (type == DT_UNKNOWN) return 0;
     return kind_of_mode(DTTOIF(type));
+}
+
+/* What `st` records, in the three cells of `out`: its `st_mode`, type bits
+ * included, its size, and when it was last modified as `mtime_of_stat` gives
+ * it. The members only: `std/fs` reads the mode. */
+static void cells_of_stat(const struct stat* st, int64_t* out) {
+    out[0] = (int64_t) st->st_mode;
+    out[1] = (int64_t) st->st_size;
+    out[2] = mtime_of_stat(st);
+}
+
+/* `stat(2)` of `path`, or `lstat(2)` when `follow_links` is 0 so that a link
+ * reports itself, into the cells `cells_of_stat` fills. 0 on success, -1 when
+ * the call fails, `errno` saying why. Here because `struct stat` has no mirror:
+ * its members move from one system to another
+ * (docs/adr/0013-what-the-ffi-boundary-cannot-express.md). */
+VADER_HOST_EXPORT
+int32_t vader_stat(const char* path, int32_t follow_links, int64_t* out) {
+    struct stat st;
+    int failed = follow_links ? stat(path, &st) : lstat(path, &st);
+    if (failed != 0) return -1;
+    cells_of_stat(&st, out);
+    return 0;
+}
+
+/* `fstat(2)` of the descriptor `fd`, as `vader_stat` reports a path. */
+VADER_HOST_EXPORT
+int32_t vader_fstat(int32_t fd, int64_t* out) {
+    struct stat st;
+    if (fstat(fd, &st) != 0) return -1;
+    cells_of_stat(&st, out);
+    return 0;
+}
+
+/* The `d_type` of `ent`, a member whose offset moves from one system to
+ * another, as `d_name`'s does. */
+VADER_HOST_EXPORT
+int32_t vader_dirent_type(void* ent) {
+    return ((const struct dirent*) ent)->d_type;
 }
 
 /* ---- library loader ------------------------------------------------------ */

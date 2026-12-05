@@ -8,6 +8,10 @@ Accepted (2026-09-05).
 (2026-11-01)**: the accessors take their prototype from `vader.h`, so the cost
 named under Consequences is paid only for integer widths.
 
+**Amended by [0202](0202-an-accessor-of-the-runtime-returns-the-member-not-its-meaning.md)
+(2026-12-05)**: an accessor returns the member as it is, not an ordinal, and a
+struct whose layout the platform ABI fixes takes no accessor.
+
 ## Context
 
 `std/io::is_dir` has been implemented three times, each attempt with its

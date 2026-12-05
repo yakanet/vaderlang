@@ -532,13 +532,10 @@ static int vader_os_writable_now(int64_t fd) {
     return 1;
 }
 
-/* The write end does not pass to a child: one launched meanwhile would keep it
- * open. */
 static int vader_os_bell_new(int64_t* bell, int64_t* ringer) {
     HANDLE r = NULL;
     HANDLE w = NULL;
     if (!vader_overlapped_pipe(&r, &w)) return 0;
-    SetHandleInformation(w, HANDLE_FLAG_INHERIT, 0);
     *bell = (int64_t) (intptr_t) r;
     *ringer = (int64_t) (intptr_t) w;
     return 1;
@@ -878,13 +875,14 @@ int32_t vader_stdin_await_reader(int32_t timeout_ms) {
     return 1;
 }
 
-/* What a child's pipe holds before the child waits for a read. */
+/* What a pipe the scheduler watches holds before its writer waits. */
 #define VADER_OS_PIPE_BYTES (64u * 1024u)
 
-/* A pipe a child writes into and the scheduler can watch: the read end takes
- * overlapped reads, and the write end is inheritable. An anonymous pipe takes
- * no overlapped read, so this one is named, after the process and a count. 0
- * when it cannot be made. */
+/* A pipe the scheduler can watch: the read end takes overlapped reads, which an
+ * anonymous pipe does not, so this one is named, after the process and a count.
+ * Neither end is inheritable, so no child launched meanwhile keeps one open:
+ * `std/process` makes inheritable the end it hands a child. 0 when it cannot be
+ * made. */
 VADER_HOST_EXPORT
 int32_t vader_overlapped_pipe(void* read_end, void* write_end) {
     static volatile LONG count = 0;
@@ -895,31 +893,10 @@ int32_t vader_overlapped_pipe(void* read_end, void* write_end) {
                                 PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS,
                                 1, 0, VADER_OS_PIPE_BYTES, 0, NULL);
     if (r == INVALID_HANDLE_VALUE) return 0;
-    SECURITY_ATTRIBUTES inherited = { sizeof inherited, NULL, TRUE };
-    HANDLE w = CreateFileA(name, GENERIC_WRITE | FILE_READ_ATTRIBUTES, 0, &inherited,
+    HANDLE w = CreateFileA(name, GENERIC_WRITE | FILE_READ_ATTRIBUTES, 0, NULL,
                            OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (w == INVALID_HANDLE_VALUE) {
         CloseHandle(r);
-        return 0;
-    }
-    ((HANDLE*) read_end)[0] = r;
-    ((HANDLE*) write_end)[0] = w;
-    return 1;
-}
-
-/* A pipe a child reads from: the read end is inheritable, the write end stays
- * with this process. A write end the child inherited, or any child launched
- * meanwhile, would keep the child from ever reading the end of its input. 0
- * when it cannot be made. */
-VADER_HOST_EXPORT
-int32_t vader_input_pipe(void* read_end, void* write_end) {
-    SECURITY_ATTRIBUTES inherited = { sizeof inherited, NULL, TRUE };
-    HANDLE r;
-    HANDLE w;
-    if (!CreatePipe(&r, &w, &inherited, 0)) return 0;
-    if (!SetHandleInformation(w, HANDLE_FLAG_INHERIT, 0)) {
-        CloseHandle(r);
-        CloseHandle(w);
         return 0;
     }
     ((HANDLE*) read_end)[0] = r;

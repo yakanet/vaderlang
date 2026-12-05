@@ -26,6 +26,7 @@ bool CloseHandle(void* h);  // system_windows$close_handle
 bool CopyFileW(const void* from, const void* to, bool fail_if_exists);  // system_windows$copy_file_w
 bool CreateDirectoryW(const void* path, void* security);  // system_windows$create_directory
 void* CreateFileW(const void* path, uint32_t access, uint32_t share, void* security, uint32_t disposition, uint32_t flags, void* template);  // system_windows$create_file_w
+bool CreatePipe(void* read_end, void* write_end, void* security, uint32_t size);  // system_windows$create_pipe
 bool CreateProcessW(void* application, void* command_line, void* proc_attrs, void* thread_attrs, bool inherit, uint32_t flags, void* environment, const void* directory, STARTUPINFOW* startup, PROCESS_INFORMATION* info);  // system_windows$create_process
 int32_t DeleteFileW(const void* path);  // system_windows$delete_file
 bool FindClose(void* handle);  // system_windows$find_close
@@ -64,6 +65,7 @@ bool SetEnvironmentVariableW(const void* name, const void* value);  // system_wi
 bool SetEnvironmentVariableW(const void* name, void* value);  // system_windows$unset_environment_variable_w
 bool SetFileAttributesW(const void* path, uint32_t attributes);  // system_windows$set_file_attributes_w
 uint32_t SetFilePointer(void* h, int32_t low, void* high, uint32_t method);  // system_windows$set_file_pointer
+bool SetHandleInformation(void* h, uint32_t mask, uint32_t flags);  // system_windows$set_handle_information
 void Sleep(uint32_t ms);  // system_windows$sleep_ms
 bool TerminateProcess(void* h, uint32_t code);  // system_windows$terminate_process
 uint32_t WaitForSingleObject(void* h, uint32_t timeout_ms);  // system_windows$wait_for_single_object
@@ -151,25 +153,19 @@ int32_t unlink(const char* path);  // system_posix$sys_unlink
 int64_t write(int32_t fd, const void* buf, int64_t count);  // system_posix$sys_write
 
 /* VADER_RUNTIME (system/posix): vader.h */
-int32_t vader_dirent_kind(void* ent);  // system_posix$dirent_kind
 const char* vader_dirent_name(void* ent);  // system_posix$dirent_name
+int32_t vader_dirent_type(void* ent);  // system_posix$dirent_type
 void vader_end_on_broken_pipe(void);  // system_posix$sys_end_on_broken_pipe
 const char* vader_environ_entry(int64_t index);  // system_posix$sys_environ_entry
-int32_t vader_fd_kind(int32_t fd);  // system_posix$sys_fd_kind
-int64_t vader_fd_size(int32_t fd);  // system_posix$sys_fd_size
+int32_t vader_fstat(int32_t fd, void* out);  // system_posix$sys_fstat
 int32_t vader_last_errno(void);  // system_posix$sys_last_errno
-int32_t vader_path_kind(const char* path);  // system_posix$sys_path_kind
-int64_t vader_path_mtime(const char* path);  // system_posix$sys_path_mtime
-int32_t vader_path_stat(const char* path, int32_t follow_links, void* out);  // system_posix$sys_path_stat
 int32_t vader_resolve(const char* host, void* out, int64_t capacity);  // system_posix$sys_resolve
+int32_t vader_stat(const char* path, int32_t follow_links, void* out);  // system_posix$sys_stat
 
 /* VADER_RUNTIME (system/windows): vader.h */
 int64_t vader_console_read(void* buf, int64_t max);  // system_windows$console_read
 const char* vader_environ_entry(int64_t index);  // system_windows$environment_entry
-void vader_find_data_attributes(const void* data, void* out);  // system_windows$find_data_attributes
-const char* vader_find_data_name(const void* data);  // system_windows$find_data_name
-bool vader_input_pipe(void* read_end, void* write_end);  // system_windows$create_input_pipe
-bool vader_overlapped_pipe(void* read_end, void* write_end);  // system_windows$create_watched_pipe
+bool vader_overlapped_pipe(void* read_end, void* write_end);  // system_windows$create_overlapped_pipe
 void* vader_ptr_at(const void* base, int64_t i);  // system_windows$ptr_at
 int32_t vader_resolve(const char* host, void* out, int64_t capacity);  // system_windows$winsock_resolve
 void* vader_socket_event(int64_t socket);  // system_windows$follow_socket

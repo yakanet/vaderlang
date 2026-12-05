@@ -181,61 +181,40 @@ export sys_end_on_broken_pipe :: fn() -> void
 @c_blocking
 export sys_resolve :: fn(host: string, @c_out out: u8[], capacity: i64) -> i32
 
-/// What KIND of thing `path` is, via `stat(2)`.
+/// `stat(2)` of `path`, or `lstat(2)` so that a link reports itself.
 ///
-/// `struct stat` is NOT mirrorable, not "ambiguous between arches", genuinely
-/// inexpressible. A mirror is pinned field by field to `__builtin_offsetof`, so
-/// it is only valid as a contiguous LEADING prefix ; `st_mode` leads on neither
-/// arch (offset 24 on linux-x86_64, 16 on linux-arm64), and the two arches also
-/// disagree on field ORDER, which no width or arch axis could express. So the
-/// runtime resolves the member and hands back an ordinal.
+/// `struct stat` has no mirror: `st_mode` leads on no system (offset 24 on
+/// linux-x86_64, 16 on linux-arm64) and the systems disagree on the ORDER of
+/// its members, which no width or arch axis could express. So the runtime
+/// reads the members, and `std/fs` makes sense of them.
 /// See `docs/adr/0013-what-the-ffi-boundary-cannot-express.md`.
 ///
-/// `sys_opendir` is NOT a substitute: it needs READ permission where `stat`
-/// needs only traverse rights on the parent, so a directory with mode 0111
-/// answers "not a directory".
-///
-/// An `enum` would name the answer set better, but `@extern` cannot carry one
-/// (T3050), and a Vader wrapper here would give this module a BODY, which the
-/// seed refuses: `system/posix` would then emit a unit on POSIX targets and none
-/// on Windows, and `--seed-targets` requires one module set for every target.
-/// Hence four constants and a declaration-only module.
-///
-/// @param path  the path to classify.
-/// @return      `PATH_MISSING` when `stat` fails, for any reason.
-@extern(VADER_RUNTIME, "vader_path_kind")
-export sys_path_kind :: fn(path: string) -> i32
-
-/// When `path` was last modified, in nanoseconds since the Unix epoch, via
-/// `stat(2)` : the runtime reads the member for the reason `sys_path_kind`
-/// gives, and Darwin names it `st_mtimespec` where Linux says `st_mtim`.
-///
-/// @param path  the path to probe.
-/// @return      -1 when `stat` fails, `errno` saying why.
-@extern(VADER_RUNTIME, "vader_path_mtime")
-export sys_path_mtime :: fn(path: string) -> i64
-
-/// The answers `sys_path_kind` gives, and the kind `sys_path_stat` reports.
-/// Values must match `kind_of_mode` in the runtime.
-export PATH_MISSING: i32: 0
-export PATH_REGULAR: i32: 1
-export PATH_DIRECTORY: i32: 2
-/// Device, FIFO, socket: anything with no size to speak of.
-export PATH_OTHER: i32: 3
-/// Only `sys_path_stat` without `follow_links` reports a link itself.
-export PATH_SYMLINK: i32: 4
-
-/// What the file system records of `path`, via `stat(2)` or `lstat(2)`, for the
-/// reason `sys_path_kind` gives.
-///
 /// @param follow_links  1 to report what a link points to, 0 for the link.
-/// @param out           four cells the call fills: the kind (one of the
-///                      `PATH_*` answers but `PATH_MISSING`), the size in bytes,
-///                      the modification time in nanoseconds since the Unix
-///                      epoch, the permission bits.
+/// @param out           `STAT_CELLS` cells the call fills: `st_mode`, the size
+///                      in bytes, the modification time in nanoseconds since
+///                      the Unix epoch.
 /// @return              0, or -1 with `errno` set.
-@extern(VADER_RUNTIME, "vader_path_stat")
-export sys_path_stat :: fn(path: string, follow_links: i32, @c_out out: i64[]) -> i32
+@extern(VADER_RUNTIME, "vader_stat")
+export sys_stat :: fn(path: string, follow_links: i32, @c_out out: i64[]) -> i32
+
+/// `fstat(2)` of the descriptor `fd`, into the cells `sys_stat` fills.
+///
+/// @return  0, or -1 with `errno` set.
+@extern(VADER_RUNTIME, "vader_fstat")
+export sys_fstat :: fn(fd: i32, @c_out out: i64[]) -> i32
+
+/// The cells `sys_stat` and `sys_fstat` fill.
+export STAT_CELLS: i64: 3
+
+/// The type bits of an `st_mode`, and the types `std/fs` tells apart. The
+/// values are the same on every POSIX system Vader targets.
+export S_IFMT: i64: 0o170000
+/// See `S_IFMT`.
+export S_IFREG: i64: 0o100000
+/// See `S_IFMT`.
+export S_IFDIR: i64: 0o040000
+/// See `S_IFMT`.
+export S_IFLNK: i64: 0o120000
 
 /// `readdir(3)`. The next entry, or null at the end of the directory.
 ///
@@ -266,13 +245,17 @@ export sys_readdir :: fn(dir: CPointer) -> CPointer | null
 @extern(VADER_RUNTIME, "vader_dirent_name")
 export dirent_name :: fn(ent: CPointer) -> string
 
-/// What `ent` names, read from `d_type`: one of the `PATH_*` answers, and
-/// `PATH_MISSING` when the file system does not record it, which
-/// `sys_path_stat` then tells.
+/// The `d_type` of a `struct dirent`: the type bits of its `st_mode`, 12 bits
+/// lower, or `DT_UNKNOWN` when the file system does not record it, which
+/// `sys_stat` then tells. Read by the runtime for the reason `dirent_name`
+/// gives.
 ///
 /// @param ent  a `struct dirent*` from `sys_readdir`.
-@extern(VADER_RUNTIME, "vader_dirent_kind")
-export dirent_kind :: fn(ent: CPointer) -> i32
+@extern(VADER_RUNTIME, "vader_dirent_type")
+export dirent_type :: fn(ent: CPointer) -> i32
+
+/// The `d_type` of an entry whose type the file system does not record.
+export DT_UNKNOWN: i32: 0
 
 /// `read(2)`. Returns the byte count, `0` at end of file, `-1` on error, and
 /// a SHORT read is not an error: a pipe hands over what has arrived so far, so
@@ -707,21 +690,6 @@ export SEEK_END: i32: 2
 /// @param whence  `SEEK_SET`, `SEEK_CUR` or `SEEK_END`.
 @extern(UNISTD, "lseek")
 export sys_lseek :: fn(fd: i32, offset: i64, whence: i32) -> i64
-
-/// What kind of file the descriptor `fd` is open on, via `fstat(2)`, for the
-/// reason `sys_path_kind` gives.
-///
-/// @return  one of the `PATH_*` answers; `PATH_MISSING` when `fstat` fails.
-@extern(VADER_RUNTIME, "vader_fd_kind")
-export sys_fd_kind :: fn(fd: i32) -> i32
-
-/// The size of the regular file the descriptor `fd` is open on, via `fstat(2)`,
-/// for the reason `sys_path_kind` gives.
-///
-/// @return  -1 for anything but a regular file (a pipe, a device, whose size
-///          says nothing of what a read finds), or when `fstat` fails.
-@extern(VADER_RUNTIME, "vader_fd_size")
-export sys_fd_size :: fn(fd: i32) -> i64
 
 /// `clock_gettime(2)`. Fills `ts`: two cells standing in for `struct timespec`,
 /// both members being 64-bit here: with seconds then nanoseconds. -1 on failure.

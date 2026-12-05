@@ -59,6 +59,6 @@ Set aside:
 
 - `ChildProcess` holds `process`, `out_pipe` and `err_pipe` on every OS,
   `await_child` has one body, and `drain_pipe` takes the pipe it drains.
-- `ptr_at` remains for the handles `create_watched_pipe` writes into a lent
+- `ptr_at` remains for the handles `create_overlapped_pipe` writes into a lent
   buffer, and for the placeholder `run_attached` hands `CreateProcess`: a
   `CPointer[]` does not cross the FFI.

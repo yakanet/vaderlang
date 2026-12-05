@@ -20,8 +20,8 @@ export Handle :: CPointer
 // Over `CPointer`, not `Handle`: a name over a distinct type is an alias of it,
 // and the two kinds would then pass for one another and for any `Handle`.
 
-/// The read end of a pipe `create_watched_pipe` made. `std/io` holds one as a
-/// `Descriptor`.
+/// The read end of a pipe `create_overlapped_pipe` made. `std/io` holds one as
+/// a `Descriptor`.
 export PipeHandle :: CPointer
 
 /// A process `CreateProcess` started. `std/process` holds one as a `Process`.
@@ -415,17 +415,24 @@ export INVALID_SET_FILE_POINTER: u32 : 0xFFFF_FFFF
 @extern(KERNEL32, "SetFilePointer")
 export set_file_pointer :: fn(h: Handle, low: i32, @c_out high: i32[], method: u32) -> u32
 
-/// Bytes to reserve for a `WIN32_FIND_DATAW`.
+/// UTF-16 units to reserve for a `WIN32_FIND_DATAW`.
 ///
-/// An OPAQUE buffer: Vader never looks inside it, `FindFirstFileW` fills it and
-/// `find_data_name` reads the one member a listing needs. Nothing checks this
-/// number (the callee writes `sizeof(WIN32_FIND_DATAW)` bytes whatever it says)
-/// so it is taken HIGH on purpose. The real size is 592 on x86_64 (measured
-/// against the mingw headers, and it is 320 for the ANSI twin); over-reserving
-/// wastes a few hundred bytes on the stack, under-reserving corrupts.
-///
-/// Do NOT narrow this to what one toolchain reports.
-export FIND_DATA_BYTES: i64: 1024
+/// Nothing checks this number (the callee writes `sizeof(WIN32_FIND_DATAW)`
+/// bytes whatever it says) so it is taken HIGH on purpose: the real size is
+/// 592 bytes, 296 units. Over-reserving wastes a few hundred bytes,
+/// under-reserving corrupts.
+export FIND_DATA_UNITS: i64: 512
+
+// Where the members `find_data_*` read sit in a `WIN32_FIND_DATAW`, in UTF-16
+// units. The Windows ABI lays the struct out alike on every architecture, so
+// the offsets are fixed: `dwFileAttributes` at byte 0, `dwReserved0` at 36,
+// `cFileName` at 44.
+FIND_DATA_ATTRIBUTES_AT: i64: 0
+FIND_DATA_RESERVED0_AT: i64: 18
+FIND_DATA_NAME_AT: i64: 22
+
+// The units `cFileName` holds, its NUL included.
+MAX_PATH: i64: 260
 
 /// `FindFirstFileW`. The pattern is a directory path with `\*` appended.
 ///
@@ -433,17 +440,17 @@ export FIND_DATA_BYTES: i64: 1024
 /// `i64(h) == INVALID_HANDLE`, never against null.
 ///
 /// @param pattern  a NUL-terminated UTF-16 glob, from `to_wide`.
-/// @param data     `FIND_DATA_BYTES` of scratch the callee fills.
+/// @param data     `FIND_DATA_UNITS` of scratch the callee fills.
 /// @return         a search handle.
 @extern(KERNEL32, "FindFirstFileW")
-export find_first_file :: fn(pattern: u16[], @c_out data: u8[]) -> Handle
+export find_first_file :: fn(pattern: u16[], @c_out data: u16[]) -> Handle
 
 /// `FindNextFileW`. False once the search is exhausted.
 ///
 /// @param handle  the search handle `find_first_file` returned.
 /// @param data    the same buffer, refilled.
 @extern(KERNEL32, "FindNextFileW")
-export find_next_file :: fn(handle: Handle, @c_out data: u8[]) -> bool
+export find_next_file :: fn(handle: Handle, @c_out data: u16[]) -> bool
 
 /// `FindClose`. Pairs with `find_first_file`.
 ///
@@ -453,27 +460,32 @@ export find_close :: fn(handle: Handle) -> bool
 
 /// The `cFileName` of a filled `WIN32_FIND_DATAW`, as a Vader string.
 ///
-/// The Windows twin of `system/posix::dirent_name`, and it exists for the same
-/// reason: reading a NAMED member of a C struct is the one step a Vader FFI call
-/// cannot take for itself. It has to be a CALL, not a read of the struct: the
-/// interpreter has no C layout but resolves an `@extern` by name out of the
-/// running process. It carries the UTF-16 to UTF-8 conversion with it.
-///
-/// The bytes are valid until the next call, which is also `cFileName`'s own
-/// contract: `find_next_file` overwrites it. The shim interns before either.
-///
 /// @param data  the buffer `find_first_file` filled.
 /// @return      the entry name.
-@extern(VADER_RUNTIME, "vader_find_data_name")
-export find_data_name :: fn(data: u8[]) -> string
+export find_data_name :: fn(data: u16[]) -> string {
+    n: i64 = 0
+    for n < MAX_PATH && data[FIND_DATA_NAME_AT + n] != 0 {
+        n += 1
+    }
+    units: u16[]: [0] * n
+    data.copy_to(FIND_DATA_NAME_AT, units, 0, n)
+    return from_wide(units, i32(n))
+}
 
-/// The attributes of a filled `WIN32_FIND_DATAW` into `out[0]`, and its reparse
-/// tag into `out[1]`, 0 when it is no reparse point.
+/// The `dwFileAttributes` of a filled `WIN32_FIND_DATAW`.
 ///
 /// @param data  the buffer `find_first_file` filled.
-/// @param out   two cells.
-@extern(VADER_RUNTIME, "vader_find_data_attributes")
-export find_data_attributes :: fn(data: u8[], @c_out out: u32[]) -> void
+export find_data_attributes :: fn(data: u16[]) -> u32 = data.u32_at(FIND_DATA_ATTRIBUTES_AT)
+
+/// The reparse tag of a filled `WIN32_FIND_DATAW`: its `dwReserved0`, which
+/// means one only when `find_data_attributes` has
+/// `FILE_ATTRIBUTE_REPARSE_POINT`.
+///
+/// @param data  the buffer `find_first_file` filled.
+export find_data_reparse_tag :: fn(data: u16[]) -> u32 = data.u32_at(FIND_DATA_RESERVED0_AT)
+
+// The little-endian `u32` whose low half is unit `i` of `data`.
+u32_at :: fn(data: u16[], i: i64) -> u32 = u32(data[i]) | (u32(data[i + 1]) << 16)
 
 /// The `index`-th `NAME=value` of the system's environment block, null past
 /// the last. The `=C:` entries naming each drive's directory come back too.
@@ -535,22 +547,32 @@ export winsock_resolve :: fn(host: string, @c_out out: u8[], capacity: i64) -> i
 @extern(VADER_RUNTIME, "vader_stdin_await_reader")
 export await_stdin_reader :: fn(timeout_ms: i32) -> bool
 
-/// A pipe a child writes into, which `watch_readable` can follow: its read end
-/// takes overlapped reads. The read end stays with this process, the write end
-/// is inheritable.
+/// `CreatePipe`. An anonymous pipe, whose ends the call writes into one word
+/// each: `ptr_at` reads them back.
+///
+/// @param read_end   a one-word buffer receiving the read end.
+/// @param write_end  a one-word buffer receiving the write end.
+/// @param security   null: neither end is inheritable.
+/// @param size       0 for the default buffer.
+@extern(KERNEL32, "CreatePipe")
+export create_pipe :: fn(@c_out read_end: u64[], @c_out write_end: u64[],
+                         security: CPointer | null, size: u32) -> bool
+
+/// A pipe the scheduler can watch (`watch_readable`): its read end takes
+/// overlapped reads, which an anonymous pipe does not. Neither end is
+/// inheritable.
 ///
 /// @param read_end   a one-word buffer receiving the read end.
 /// @param write_end  a one-word buffer receiving the write end.
 @extern(VADER_RUNTIME, "vader_overlapped_pipe")
-export create_watched_pipe :: fn(@c_out read_end: u64[], @c_out write_end: u64[]) -> bool
+export create_overlapped_pipe :: fn(@c_out read_end: u64[], @c_out write_end: u64[]) -> bool
 
-/// A pipe a child reads from: its read end is inheritable, its write end stays
-/// with this process and reaches no child.
-///
-/// @param read_end   a one-word buffer receiving the read end.
-/// @param write_end  a one-word buffer receiving the write end.
-@extern(VADER_RUNTIME, "vader_input_pipe")
-export create_input_pipe :: fn(@c_out read_end: u64[], @c_out write_end: u64[]) -> bool
+/// `SetHandleInformation`. Changes the `mask` flags of `h` to `flags`.
+@extern(KERNEL32, "SetHandleInformation")
+export set_handle_information :: fn(h: Handle, mask: u32, flags: u32) -> bool
+
+/// `HANDLE_FLAG_INHERIT`: a child `CreateProcessW` starts receives the handle.
+export HANDLE_FLAG_INHERIT: u32 : 0x1
 
 /// `COORD`: a console cell position or size.
 ///

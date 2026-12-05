@@ -142,7 +142,7 @@ export exit_threads :: fn(code: i32) -> i32 = code
 ///
 /// @param fd  a descriptor of the process: a pipe, a terminal, a socket. On
 ///            Windows, 0 for stdin, else the read end of a pipe
-///            `create_watched_pipe` made, as its handle.
+///            `create_overlapped_pipe` made, as its handle.
 export watch_readable :: fn(fd: i64) -> void = Runtime.watch_readable(fd)
 
 /// Make the running thread's next park end once the child process `child` has

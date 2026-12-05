@@ -447,7 +447,7 @@ slow_child :: fn() -> string[] = [
     "powershell", "-NoProfile", "-Command", "Start-Sleep -Milliseconds 200; 'answered'",
 ]
 
-// A pipe `create_watched_pipe` made is watched: the park ends once a thread
+// A pipe `create_overlapped_pipe` made is watched: the park ends once a thread
 // writes. An anonymous pipe takes no overlapped read, so its watch is refused,
 // and the park ends every few milliseconds instead, without ever blocking.
 @target
@@ -457,27 +457,21 @@ pipe_watches :: fn() -> void = println("a pipe of Windows")
 pipe_watches :: fn() -> void {
     r: u64[]: [0]
     w: u64[]: [0]
-    if !Win.create_watched_pipe(r, w) {
-        println("create_watched_pipe failed")
+    if !Win.create_overlapped_pipe(r, w) {
+        println("create_overlapped_pipe failed")
         return
     }
     watched :: parks_until_written(Win.ptr_at(r, 0), Win.ptr_at(w, 0), i64(r[0]))
     println("a watched pipe wakes its reader at once: ${watched < 3}")
     ar: u64[]: [0]
     aw: u64[]: [0]
-    if !create_anonymous_pipe(ar, aw, null, 0) {
+    if !Win.create_pipe(ar, aw, null, 0) {
         println("CreatePipe failed")
         return
     }
     polled :: parks_until_written(Win.ptr_at(ar, 0), Win.ptr_at(aw, 0), i64(ar[0]))
     println("an anonymous pipe is polled: ${polled >= 3}")
 }
-
-KERNEL32 :: CLibrary { .name = "kernel32", .headers = ["<windows.h>"] }
-
-@extern(KERNEL32, "CreatePipe")
-create_anonymous_pipe :: fn(@c_out read_end: u64[], @c_out write_end: u64[],
-                            attrs: CPointer | null, size: u32) -> bool
 
 // How many parks main makes, watching `id`, before the pipe `r` holds the byte a
 // thread writes on `w` after 300 ms.

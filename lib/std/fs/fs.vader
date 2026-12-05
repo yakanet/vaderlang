@@ -268,10 +268,13 @@ export is_dir :: fn(path: string) -> bool = system_is_dir(in_working_directory(p
 @target
 system_is_dir :: fn(path: string) -> bool = false
 
-// Through the runtime rather than a `struct stat` mirror, see
-// `lib/system/posix/posix.vader::sys_path_kind` for why no mirror can express it.
+// The resolver probes candidate folders through here, most of them missing: a
+// miss builds no `IOError`.
 @target(.Linux, .Darwin)
-system_is_dir :: fn(path: string) -> bool = sys_path_kind(path) == PATH_DIRECTORY
+system_is_dir :: fn(path: string) -> bool {
+    cells: i64[]: [0] * STAT_CELLS
+    return sys_stat(path, 1, cells) == 0 && kind_of_mode(cells[0]) == .Directory
+}
 
 @target(.Windows)
 system_is_dir :: fn(path: string) -> bool {
@@ -296,8 +299,8 @@ system_modification_time :: fn(path: string) -> i64 | IOError = NO_FILESYSTEM
 
 @target(.Linux, .Darwin)
 system_modification_time :: fn(path: string) -> i64 | IOError {
-    cells :: path.stat_cells(true) else return cells
-    return cells[2]
+    record :: path.stat_record(true) else return record
+    return record.modification_time
 }
 
 @target(.Windows)
@@ -406,21 +409,22 @@ list_dir :: fn(path: string) -> ListedEntry[] | IOError {
         p :: sys_readdir(d) else break
         name :: dirent_name(p)
         if name != "." && name != ".." {
-            kind :: path.kind_of_dirent(name, dirent_kind(p))
+            kind :: path.kind_of_dirent(name, dirent_type(p))
             out.push(ListedEntry { .name = name, .kind = kind })
         }
     }
     return out
 }
 
-// The kind `d_type` gave the entry `name` of `dir`, asked of the entry itself
-// when the file system does not record it.
-kind_of_dirent :: fn(dir: string, name: string, kind: i32) -> EntryKind {
-    if kind != PATH_MISSING {
-        return kind_of(i64(kind))
+// The kind the `d_type` `entry_type` gives the entry `name` of `dir`, asked of
+// the entry itself when the file system does not record it.
+kind_of_dirent :: fn(dir: string, name: string, entry_type: i32) -> EntryKind {
+    if entry_type != DT_UNKNOWN {
+        // A `d_type` is the type bits of an `st_mode`, 12 bits lower (`DTTOIF`).
+        return kind_of_mode(i64(entry_type) << 12)
     }
-    cells :: "${dir}/${name}".stat_cells(false) else return .Other
-    return kind_of(cells[0])
+    record :: "${dir}/${name}".stat_record(false) else return .Other
+    return record.kind
 }
 
 // What `list_dir` puts between `path` and `*`: nothing after a separator, after a
@@ -450,19 +454,18 @@ list_dir :: fn(path: string) -> ListedEntry[] | IOError {
     // silently start listing `C:\`. A bare `C:` is left alone for the same
     // reason: in Win32 it means "the current directory on C", not `C:\`.
     sep :: glob_separator(path)
-    data: u8[]: [0] * FIND_DATA_BYTES
+    data: u16[]: [0] * FIND_DATA_UNITS
     h :: find_first_file(to_wide("${path}${sep}*"), data)
     if i64(h) == INVALID_HANDLE {
         return last_io_error("cannot read directory")
     }
     defer find_close(h)
     out: ListedEntry[]: []
-    cells: u32[]: [0, 0]
     for {
         name :: find_data_name(data)
         if name != "." && name != ".." {
-            find_data_attributes(data, cells)
-            out.push(ListedEntry { .name = name, .kind = kind_of_attributes(cells[0], cells[1]) })
+            kind :: kind_of_attributes(find_data_attributes(data), find_data_reparse_tag(data))
+            out.push(ListedEntry { .name = name, .kind = kind })
         }
         if !find_next_file(h, data) {
             break
