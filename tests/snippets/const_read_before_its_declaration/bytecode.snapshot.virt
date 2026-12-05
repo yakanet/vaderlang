@@ -16,9 +16,8 @@ string 1 "visit "
 string 2 "\n"
 data 0 structs 3 1 1 i32 07000000
 data 1 structs 3 1 1 i32 04000000
-data 2 structs 3 1 1 i32 04000000
-data 3 structs 3 1 1 i32 07000000
-data 4 structs 3 1 1 i32 09000000
+data 2 structs 3 1 1 i32 07000000
+data 3 structs 3 1 1 i32 09000000
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=9 param_types=5 param_c_out= param_by_address= (string) -> ref
 import 1 extern :write system_posix$sys_write headers=<unistd.h> result_type=7 param_types=2,9,7 param_c_out= param_by_address= (i32,ref,i64) -> i64
 import 2 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=2 () -> i32
@@ -31,7 +30,7 @@ fn 0 snippet$main () -> i32
   local __buf_0 ref
   local __off_1 i64
   local $cast_9 i64
-  local $fn_ref_43 ref
+  local $fn_ref_39 ref
   i64.const 104
   buffer.new
   local.set 0   ; __buf_0
@@ -64,16 +63,9 @@ fn 0 snippet$main () -> i32
   string.const 0   ; " "
   call 5   ; std_core$write_string_at
   local.set 1   ; __off_1
-  data.const 2 11   ; pool[2] snippet$Inner[]
-  i64.const 0
-  array.get 11 safe   ; snippet$Inner[]
-  struct.get 3 0   ; snippet$Inner.n
-  ref.cast 2   ; i32
-  i32.to_i64
-  local.set 2   ; $cast_9
   local.get 0   ; __buf_0
   local.get 1   ; __off_1
-  local.get 2   ; $cast_9
+  i64.const 4
   call 6   ; std_core$write_int
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
@@ -98,7 +90,7 @@ fn 0 snippet$main () -> i32
   string.const 0   ; " "
   call 5   ; std_core$write_string_at
   local.set 1   ; __off_1
-  data.const 4 11   ; pool[4] snippet$Inner[]
+  data.const 3 11   ; pool[3] snippet$Inner[]
   i32.const 0
   array.get 11   ; snippet$Inner[]
   struct.get 3 0   ; snippet$Inner.n
@@ -114,14 +106,14 @@ fn 0 snippet$main () -> i32
   local.get 1   ; __off_1
   call 4   ; std_core$finish_buffer
   call 10   ; std_console$println__string
-  data.const 3 11   ; pool[3] snippet$Inner[]
+  data.const 2 11   ; pool[2] snippet$Inner[]
   i64.const 0
   array.get 11 safe   ; snippet$Inner[]
   local.set 0   ; __buf_0
   fn.ref 2 4   ; __lambda_snippet_0 fn
-  local.set 3   ; $fn_ref_43
+  local.set 3   ; $fn_ref_39
   local.get 0   ; __buf_0
-  local.get 3   ; $fn_ref_43
+  local.get 3   ; $fn_ref_39
   call 1   ; snippet$Inner$Visit$visit
   i32.const 0
   return

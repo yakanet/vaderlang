@@ -360,12 +360,11 @@ static int32_t snippet$main(void) {
 	int32_t t0;
 	vader_string_t t1 = 0;
 	vader_box_t t2 = vader_box_null();
-	void* t3 = NULL;
 	vader_box_t* gc_roots[1] = { &t2 };
-	void** gc_raw_roots[3] = { &l0, &l7, &t3 };
+	void** gc_raw_roots[2] = { &l0, &l7 };
 	vader_string_t* gc_atom_roots[2] = { &l4, &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	snippet$announce();
@@ -448,13 +447,7 @@ static int32_t snippet$main(void) {
 	l5 = ((int64_t) (int32_t) t0);
 	l1 = std_core$write_int(l0, l1, l5);
 	l1 = std_core$write_string_at(l0, l1, 2u);
-	t3 = (void*) &vader_data_0;
-	vader_array_t* _a1_slotarr = ((vader_array_t*) t3);
-	VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
-	t3 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0));
-	t0 = ((vader_struct_snippet$Counter_t*) t3)->f_n;
-	l5 = ((int64_t) (int32_t) t0);
-	l1 = std_core$write_int(l0, l1, l5);
+	l1 = std_core$write_int(l0, l1, INT64_C(10));
 	t1 = std_core$finish_buffer(l0, l1);
 	std_console$println__string(t1);
 	t0 = vader_global$snippet$greeting$state;

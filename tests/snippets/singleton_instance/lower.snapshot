@@ -136,7 +136,7 @@
           __off_9: i64 = 0
           __off_9 = std.core.write_int(__buf_8, __off_9, (if @global(4) == 2 { @global(5) } else { snippet.start() } :Counter).n)
           __off_9 = std.core.write_string_at(__buf_8, __off_9, " ")
-          __off_9 = std.core.write_int(__buf_8, __off_9, snippet.DEFAULT.n)
+          __off_9 = std.core.write_int(__buf_8, __off_9, 10)
           std.core.finish_buffer(__buf_8, __off_9)
       } :string)
       std.console.println<string>(if @global(6) == 2 { @global(7) } else { snippet.greeting() } :string)

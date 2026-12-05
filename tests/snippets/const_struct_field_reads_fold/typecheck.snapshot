@@ -1,0 +1,95 @@
+# Typecheck
+
+## tests/snippets/const_struct_field_reads_fold
+  EnumDecl       Color                :: Color
+  ConstDecl      EITHER               :: Either
+  StructDecl     Either               :: Either
+  FnDecl         main                 :: fn() -> i32
+  ConstDecl      ORIGIN               :: Point
+  ConstDecl      PAIR                 :: [i32, string]
+  StructDecl     Point                :: Point
+  ConstDecl      STYLE                :: Style
+  StructDecl     Style                :: Style
+  ConstDecl      SWATCH               :: Swatch
+  StructDecl     Swatch               :: Swatch
+  expr 24:11    StructLitExpr  :: Point
+  expr 25:10    StructLitExpr  :: Style
+  expr 26:13    StringLitExpr  :: string
+  expr 29:15    StructLitExpr  :: Point
+  expr 31:13    SeqLitExpr     :: string[]
+  expr 31:14    StringLitExpr  :: string
+  expr 31:19    StringLitExpr  :: string
+  expr 33:11    StructLitExpr  :: Swatch
+  expr 33:29    DotVariantExpr :: Color
+  expr 34:13    StringLitExpr  :: string
+  expr 34:9     SeqLitExpr     :: [i32, string]
+  expr 35:11    StructLitExpr  :: Either
+  expr 35:29    StringLitExpr  :: string
+  expr 38:13    StringLitExpr  :: string
+  expr 38:16    BinaryExpr     :: i32
+  expr 38:16    FieldExpr      :: i32
+  expr 38:16    IdentExpr      :: Point
+  expr 38:27    FieldExpr      :: i32
+  expr 38:27    IdentExpr      :: Point
+  expr 38:5     CallExpr       :: void
+  expr 38:5     IdentExpr      :: fn(T) -> void
+  expr 39:13    StringLitExpr  :: string
+  expr 39:16    FieldExpr      :: string
+  expr 39:16    IdentExpr      :: Style
+  expr 39:30    FieldExpr      :: f64
+  expr 39:30    IdentExpr      :: Style
+  expr 39:45    FieldExpr      :: bool
+  expr 39:45    IdentExpr      :: Style
+  expr 39:5     CallExpr       :: void
+  expr 39:5     IdentExpr      :: fn(T) -> void
+  expr 39:59    FieldExpr      :: Point
+  expr 39:59    FieldExpr      :: i32
+  expr 39:59    IdentExpr      :: Style
+  expr 39:77    FieldExpr      :: string[]
+  expr 39:77    IdentExpr      :: Style
+  expr 39:77    IndexExpr      :: string
+  expr 40:10    FieldExpr      :: i32 | null
+  expr 40:10    IdentExpr      :: Style
+  expr 41:5     IfExpr         :: void
+  expr 41:8     BinaryExpr     :: bool
+  expr 41:8     IdentExpr      :: i32 | null
+  expr 42:17    StringLitExpr  :: string
+  expr 42:20    IdentExpr      :: i32
+  expr 42:9     CallExpr       :: void
+  expr 42:9     IdentExpr      :: fn(T) -> void
+  expr 44:13    StringLitExpr  :: string
+  expr 44:16    BinaryExpr     :: bool
+  expr 44:16    FieldExpr      :: Color
+  expr 44:16    IdentExpr      :: Swatch
+  expr 44:32    DotVariantExpr :: Color
+  expr 44:42    FieldExpr      :: u8
+  expr 44:42    IdentExpr      :: Swatch
+  expr 44:5     CallExpr       :: void
+  expr 44:5     IdentExpr      :: fn(T) -> void
+  expr 45:13    StringLitExpr  :: string
+  expr 45:16    FieldExpr      :: i32
+  expr 45:16    IdentExpr      :: [i32, string]
+  expr 45:26    FieldExpr      :: string
+  expr 45:26    IdentExpr      :: [i32, string]
+  expr 45:5     CallExpr       :: void
+  expr 45:5     IdentExpr      :: fn(T) -> void
+  expr 46:24    IdentExpr      :: i32
+  expr 46:5     IfExpr         :: void
+  expr 46:8     BinaryExpr     :: bool
+  expr 46:8     FieldExpr      :: i32 | string
+  expr 46:8     IdentExpr      :: Either
+  expr 47:17    StringLitExpr  :: string
+  expr 47:20    BinaryExpr     :: i32
+  expr 47:20    FieldExpr      :: i32
+  expr 47:20    IdentExpr      :: Either
+  expr 47:9     CallExpr       :: void
+  expr 47:9     IdentExpr      :: fn(T) -> void
+  expr 49:24    IdentExpr      :: string
+  expr 49:5     IfExpr         :: void
+  expr 49:8     BinaryExpr     :: bool
+  expr 49:8     FieldExpr      :: i32 | string
+  expr 49:8     IdentExpr      :: Either
+  expr 50:17    FieldExpr      :: string
+  expr 50:17    IdentExpr      :: Either
+  expr 50:9     CallExpr       :: void
+  expr 50:9     IdentExpr      :: fn(T) -> void

@@ -1,0 +1,53 @@
+// A scalar field of a constant struct or tuple, at any depth, is read as its
+// literal: the lowered snapshot holds `3 + 4` and `"plain"` where a read
+// of the pooled constant stood. A field holding an object, or declared at a
+// union, is still read from the constant: `EITHER.value + 1` sits in a branch
+// that never runs, where the field holds a `string`.
+
+module "snippet"
+
+import "std/console"
+
+Point :: struct { x: i32, y: i32 }
+Style :: struct {
+    name: string
+    width: f64
+    bold: bool
+    origin: Point
+    maybe: i32 | null
+    tags: string[]
+}
+Color :: enum { Red, Green }
+Swatch :: struct { color: Color, alpha: u8 }
+Either :: struct { value: i32 | string }
+
+ORIGIN :: Point { .x = 3, .y = 4 }
+STYLE :: Style {
+    .name = "plain",
+    .width = 1.5,
+    .bold = true,
+    .origin = Point { .x = 1, .y = 2 },
+    .maybe = 7,
+    .tags = ["a", "b"],
+}
+SWATCH :: Swatch { .color = .Green, .alpha = 200 }
+PAIR :: [5, "five"]
+EITHER :: Either { .value = "text" }
+
+main :: fn() -> i32 {
+    println("${ORIGIN.x + ORIGIN.y}")
+    println("${STYLE.name} ${STYLE.width} ${STYLE.bold} ${STYLE.origin.x} ${STYLE.tags[1]}")
+    m :: STYLE.maybe
+    if m != null {
+        println("${m}")
+    }
+    println("${SWATCH.color == .Green} ${SWATCH.alpha}")
+    println("${PAIR.0} ${PAIR.1}")
+    if EITHER.value is i32 {
+        println("${EITHER.value + 1}")
+    }
+    if EITHER.value is string {
+        println(EITHER.value)
+    }
+    return 0
+}

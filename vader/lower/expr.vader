@@ -118,6 +118,10 @@ lower_expr :: fn(ctx: FnLowerCtx, expr: Expr) -> LoweredExpr {
                     if f.name == field_name { return f.value }
                 }
             }
+            folded_field :: constant_field(ctx, lowered_target, field_name, type, expr.span)
+            if folded_field != null {
+                return folded_field
+            }
             return LoweredFieldAccess {
                 .span = expr.span, .type = type,
                 .target = lowered_target, .field = field_name,
@@ -444,6 +448,65 @@ baked_array_type :: fn(v: ArrayValue, slot: Type) -> Type {
 array_element_type :: fn(t: Type) -> Type {
     array :: array_backing(t) else return TY_UNRESOLVED
     return array.element
+}
+
+// The scalar field `name` of a constant struct, read as its literal: a constant is
+// frozen, so its fields never change. Null when `target` reaches no constant, when
+// the field holds an object or `null`, or when it is declared at a union : a read
+// narrowed to one of its types may sit in a branch that never runs, where the
+// value is of another.
+constant_field :: fn(
+    ctx: FnLowerCtx,
+    target: LoweredExpr,
+    name: string,
+    type: Type,
+    span: Span,
+) -> LoweredExpr | null {
+    holder :: baked_of(ctx, target) else return null
+    if holder !is StructValue || !holds_one_type(ctx, holder.type, name) {
+        return null
+    }
+    field :: holder.fields[name] else return null
+    if field is NullValue | StructValue | ArrayValue | VoidValue | TypeValue {
+        return null
+    }
+    return comptime_value_to_lowered(ctx, field, type, span)
+}
+
+// Whether the field `name` of the struct or tuple type `t` is declared at a type
+// that is not a union.
+holds_one_type :: fn(ctx: FnLowerCtx, t: Type, name: string) -> bool {
+    tuple :: tuple_backing(t)
+    if tuple != null {
+        for i in 0..<tuple.elements.len() {
+            if name == "_${i}" {
+                return laid_out_unions(tuple.elements[i]) !is UnionType
+            }
+        }
+        return false
+    }
+    declared :: struct_field_type(ctx, t, name)
+    return declared !is UnionType | UnresolvedType
+}
+
+// The baked value of the field `name` of what `target` reads: a constant, or a
+// field of one at any depth (`STYLE.origin.x`).
+baked_field :: fn(ctx: FnLowerCtx, target: LoweredExpr, name: string) -> ComptimeValue | null {
+    holder :: baked_of(ctx, target) else return null
+    if holder !is StructValue {
+        return null
+    }
+    return holder.fields[name]
+}
+
+baked_of :: fn(ctx: FnLowerCtx, e: LoweredExpr) -> ComptimeValue | null {
+    if e is LoweredIdent {
+        return lookup_const_baked_value(ctx, e.symbol)
+    }
+    if e is LoweredFieldAccess {
+        return baked_field(ctx, e.target, e.field)
+    }
+    return null
 }
 
 is_scalar_comptime :: fn(v: ComptimeValue) -> bool {

@@ -65,10 +65,10 @@ static const char vader_atom_blob[] =
 	"-0.0" "\0"
 	"0.0" "\0"
 	"\n" "\0"
+	"0" "\0"
 	"-" "\0"
 	"e" "\0"
 	"+" "\0"
-	"0" "\0"
 	"0b" "\0"
 	"0o" "\0"
 	"0x" "\0"
@@ -775,7 +775,7 @@ static const VADER_ARRAY_STATIC_BUF(uint64_t, 1334) vader_data_0_buf = {
 };
 static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(22u, 1334u, &vader_data_0_buf);
 static const struct vader_struct_std_numbers$DecimalDigits_t vader_data_1_e0 = {
-	VADER_STATIC_HEADER(15u), 13u, (int64_t) UINT64_C(1),
+	VADER_STATIC_HEADER(15u), 10u, (int64_t) UINT64_C(1),
 };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_1_buf = {
 	VADER_STATIC_BUF_HEADER(15u, 0u, 1u),
@@ -786,7 +786,7 @@ static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_1_buf = {
 		},
 	},
 };
-static const vader_array_t vader_data_1 = VADER_STATIC_ARRAY(23u, 1u, &vader_data_1_buf);
+static const vader_array_t vader_data_1 = VADER_STATIC_ARRAY(24u, 1u, &vader_data_1_buf);
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static vader_string_t concat_3(vader_string_t l0, vader_string_t l1, vader_string_t l2);
@@ -938,11 +938,11 @@ const vader_type_info_t vader_type_info_table[25] = {
 	},
 	[23] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 15u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 7u,
 	},
 	[24] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 7u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 15u,
 	},
 };
 const size_t vader_type_info_count = 25;
@@ -2189,15 +2189,15 @@ static vader_string_t std_numbers$format_1(double l0, void* l1) {
 	int64_t l3;
 	void* l4 = NULL;
 	bool l5;
-	vader_string_t l6 = 0;
+	uint8_t l6;
 	vader_string_t l7 = 0;
-	uint8_t l8;
+	vader_string_t l8 = 0;
 	bool t0;
 	vader_string_t t1 = 0;
 	void* t2 = NULL;
 	vader_box_t* gc_roots[1] = { &l2 };
 	void** gc_raw_roots[3] = { &l1, &l4, &t2 };
-	vader_string_t* gc_atom_roots[3] = { &l6, &l7, &t1 };
+	vader_string_t* gc_atom_roots[3] = { &l7, &l8, &t1 };
 	vader_gc_frame_t gc_frame = {
 		vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
 	};
@@ -2217,20 +2217,15 @@ static vader_string_t std_numbers$format_1(double l0, void* l1) {
 	t2 = std_numbers$shortest_digits(l0);
 	l4 = std_numbers$rounded_for(t2, l1, l3);
 	if ((l0 < 0.0)) {
-		l6 = ((vader_struct_std_numbers$DecimalDigits_t*) l4)->f_digits;
-		t2 = (void*) &vader_data_1;
-		vader_array_t* _a0_slotarr = ((vader_array_t*) t2);
-		VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
-		t2 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) INT64_C(0));
-		l7 = ((vader_struct_std_numbers$DecimalDigits_t*) t2)->f_digits;
-		l5 = l6 != l7;
+		t1 = ((vader_struct_std_numbers$DecimalDigits_t*) l4)->f_digits;
+		l5 = t1 != 10u;
 	} else {
 		l5 = false;
 	}
-	l8 = ((vader_struct_std_numbers$DecimalFormat_t*) l1)->f_sign;
-	l6 = std_numbers$sign_text(l5, l8);
-	l7 = std_numbers$notation_text(l4, l1, l3);
-	t1 = concat_2(l6, l7);
+	l6 = ((vader_struct_std_numbers$DecimalFormat_t*) l1)->f_sign;
+	l7 = std_numbers$sign_text(l5, l6);
+	l8 = std_numbers$notation_text(l4, l1, l3);
+	t1 = concat_2(l7, l8);
 	{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -2322,8 +2317,8 @@ static void* std_numbers$shortest_digits(double l0) {
 	};
 	vader_gc_top = &gc_frame;
 	t0 = std_core$f64$Display$to_string(l0);
-	l1 = std_string$trim_prefix(t0, 10u);
-	l2 = std_string$split_first(l1, 11u);
+	l1 = std_string$trim_prefix(t0, 11u);
+	l2 = std_string$split_first(l1, 12u);
 	if (l2 == NULL) {
 		t1 = std_numbers$digits_of(l1, INT64_C(0));
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -2337,12 +2332,12 @@ static void* std_numbers$shortest_digits(double l0) {
 
 static vader_string_t std_numbers$sign_text(bool l0, uint8_t l1) {
 	if (l0) {
-		return 10u;
+		return 11u;
 	}
 	if (!(l1 == INT32_C(1))) {
 		return 0u;
 	}
-	return 12u;
+	return 13u;
 }
 
 static vader_string_t std_numbers$notation_text(void* l0, void* l1, int64_t l2) {
@@ -2397,9 +2392,9 @@ static vader_string_t std_numbers$digits_in_base(uint64_t l0, uint64_t l1, bool 
 	};
 	vader_gc_top = &gc_frame;
 	if (l0 == INT64_C(0)) {
-		{ vader_gc_top = gc_frame.prev; return 13u; }
+		{ vader_gc_top = gc_frame.prev; return 10u; }
 	}
-	vader_array_t* _a0_arr = vader_array_new(24u, 0u, 11u, 7u);
+	vader_array_t* _a0_arr = vader_array_new(23u, 0u, 11u, 7u);
 	l3 = (void*) _a0_arr;
 	l4 = l0;
 	vader_array_t* _pc11_hdr = (vader_array_t*) l3;
@@ -2731,7 +2726,7 @@ static vader_string_t std_numbers$scientific_text(void* l0, int64_t l1) {
 	l7 = (void*) vader_buffer_new((size_t) (INT64_C(21) + l5));
 	l5 = INT64_C(0);
 	l5 = std_core$write_string_at(l7, l5, l3);
-	l5 = std_core$write_string_at(l7, l5, 11u);
+	l5 = std_core$write_string_at(l7, l5, 12u);
 	l5 = std_core$write_string_at(l7, l5, l4);
 	l2 = std_math$abs_2(l2);
 	l5 = std_core$write_int(l7, l5, l2);
@@ -2766,7 +2761,7 @@ static vader_string_t std_numbers$integer_digits(void* l0) {
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_std_numbers$DecimalDigits_t*) l0)->f_point;
 	if ((t0 <= INT64_C(0))) {
-		{ vader_gc_top = gc_frame.prev; return 13u; }
+		{ vader_gc_top = gc_frame.prev; return 10u; }
 	}
 	l1 = ((vader_struct_std_numbers$DecimalDigits_t*) l0)->f_point;
 	t1 = ((vader_struct_std_numbers$DecimalDigits_t*) l0)->f_digits;

@@ -130,17 +130,17 @@
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       std.console.println<string>({
-          __p_0: string = snippet.CARD.label.text
+          __p_0: string = "card"
           __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(53) +% std_core$Intrinsic$byte_len(__p_0))
           __off_2: i64 = 0
           __off_2 = std.core.write_string_at(__buf_1, __off_2, "card ")
           __off_2 = std.core.write_string_at(__buf_1, __off_2, __p_0)
           __off_2 = std.core.write_string_at(__buf_1, __off_2, " ")
-          __off_2 = std.core.write_bool(__buf_1, __off_2, snippet.CARD.label.hue == Color(2))
+          __off_2 = std.core.write_bool(__buf_1, __off_2, true)
           __off_2 = std.core.write_string_at(__buf_1, __off_2, " ")
           __off_2 = std.core.write_unsigned(__buf_1, __off_2, snippet.CARD.weights[2])
           __off_2 = std.core.write_string_at(__buf_1, __off_2, " ")
-          __off_2 = std.core.write_unsigned(__buf_1, __off_2, snippet.CARD.big)
+          __off_2 = std.core.write_unsigned(__buf_1, __off_2, u64(4000000000))
           std.core.finish_buffer(__buf_1, __off_2)
       } :string)
       if snippet.CARD.either is string {
@@ -151,7 +151,7 @@
               __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
               __off_4: i64 = 0
               __off_4 = std.core.write_string_at(__buf_3, __off_4, "square ")
-              __off_4 = std.core.write_int(__buf_3, __off_4, snippet.SQUARE.item)
+              __off_4 = std.core.write_int(__buf_3, __off_4, i64(5000000000))
               std.core.finish_buffer(__buf_3, __off_4)
           } :string)
       }
@@ -172,7 +172,7 @@
       if !(snippet.SLOT.hour is null) {
           std.console.println<string>({
               __p_9: Hour = snippet.SLOT.hour
-              __p_10: string = snippet.SLOT.note
+              __p_10: string = "seven"
               __buf_11: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26) +% std_core$Intrinsic$byte_len(__p_10))
               __off_12: i64 = 0
               __off_12 = std.core.write_string_at(__buf_11, __off_12, "slot ")

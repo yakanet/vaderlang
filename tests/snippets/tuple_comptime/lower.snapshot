@@ -19,19 +19,19 @@
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(45))
           __off_1: i64 = 0
           __off_1 = std.core.write_string_at(__buf_0, __off_1, "dim ")
-          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.DIM._0)
+          __off_1 = std.core.write_int(__buf_0, __off_1, 10)
           __off_1 = std.core.write_string_at(__buf_0, __off_1, "x")
-          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.DIM._1)
+          __off_1 = std.core.write_int(__buf_0, __off_1, 20)
           std.core.finish_buffer(__buf_0, __off_1)
       } :string)
-      std.console.println<string>(concat_6("origin (", std.core.f64.to_string(snippet.ORIGIN._0), ", ", std.core.f64.to_string(snippet.ORIGIN._1), ") = ", snippet.ORIGIN._2))
+      std.console.println<string>(concat_5("origin (", std.core.f64.to_string(0.0), ", ", std.core.f64.to_string(0.0), ") = origin"))
       std.console.println<string>({
           __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(51))
           __off_3: i64 = 0
           __off_3 = std.core.write_string_at(__buf_2, __off_3, "span ")
-          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.SPAN._0)
+          __off_3 = std.core.write_int(__buf_2, __off_3, i64(5000000000))
           __off_3 = std.core.write_string_at(__buf_2, __off_3, " over ")
-          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.SPAN._1)
+          __off_3 = std.core.write_int(__buf_2, __off_3, 3)
           std.core.finish_buffer(__buf_2, __off_3)
       } :string)
       __tup_4: Reach = snippet.REACH
@@ -46,23 +46,21 @@
           __off_6 = std.core.write_int(__buf_5, __off_6, steps)
           std.core.finish_buffer(__buf_5, __off_6)
       } :string)
-      return snippet.DIM._0
+      return 10
   }
-  concat_6 :: fn(p0: string, p1: string, p2: string, p3: string, p4: string, p5: string) -> string {
+  concat_5 :: fn(p0: string, p1: string, p2: string, p3: string, p4: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
       c2: i64 = c1 +% std_core$Intrinsic$byte_len(p2)
       c3: i64 = c2 +% std_core$Intrinsic$byte_len(p3)
       c4: i64 = c3 +% std_core$Intrinsic$byte_len(p4)
-      c5: i64 = c4 +% std_core$Intrinsic$byte_len(p5)
-      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c5)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c4)
       std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
       std_core$Intrinsic$buffer_write_string(buf, c0, p1)
       std_core$Intrinsic$buffer_write_string(buf, c1, p2)
       std_core$Intrinsic$buffer_write_string(buf, c2, p3)
       std_core$Intrinsic$buffer_write_string(buf, c3, p4)
-      std_core$Intrinsic$buffer_write_string(buf, c4, p5)
-      std_core$Intrinsic$buffer_intern_string(buf, c5)
+      std_core$Intrinsic$buffer_intern_string(buf, c4)
   }
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
