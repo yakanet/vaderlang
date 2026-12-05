@@ -6,60 +6,61 @@ type 3 scalar bool
 type 4 struct snippet$Label { text:11 }
 type 5 struct __Tuple_i32_i32_3103e027 { _0:6,_1:6 }
 type 6 scalar i32
-type 7 struct snippet$Box__Any { value:9 }
-type 8 union any 9,0
-type 9 ref _
-type 10 struct __Tuple_Any_i32_ad92e87f { _0:9,_1:6 }
+type 7 struct snippet$Box__AnyObject { value:9 }
+type 8 union ref 9,0
+type 9 ref obj
+type 10 struct __Tuple_AnyObject_i32_f96dca9d { _0:9,_1:6 }
 type 11 scalar string
 type 12 scalar u8
-type 13 struct snippet$Box__snippet_Point { value:9 }
-type 14 struct std_core$Buffer {  }
-type 15 scalar i64
-type 16 scalar i8
-type 17 scalar i16
-type 18 scalar u16
-type 19 scalar u32
-type 20 scalar u64
-type 21 scalar f32
-type 22 scalar f64
-type 23 scalar char
-type 24 array 12
-type 25 struct __Tuple_Struct_snippet_Point_i32_43df0650 { _0:2,_1:6 }
-type 26 nominal snippet$Color u8
+type 13 ref _
+type 14 struct snippet$Box__snippet_Point { value:9 }
+type 15 struct std_core$Buffer {  }
+type 16 scalar i64
+type 17 scalar i8
+type 18 scalar i16
+type 19 scalar u16
+type 20 scalar u32
+type 21 scalar u64
+type 22 scalar f32
+type 23 scalar f64
+type 24 scalar char
+type 25 array 12
+type 26 struct __Tuple_Struct_snippet_Point_i32_43df0650 { _0:2,_1:6 }
+type 27 nominal snippet$Color u8
 string 0 "a"
 string 1 " "
 string 2 "5"
 string 3 "true"
 string 4 "false"
 string 5 "\n"
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=24 param_types=11 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$sys_write headers=<unistd.h> result_type=15 param_types=6,24,15 param_c_out= param_by_address= (i32,ref,i64) -> i64
+import 0 bytes std_core$Runtime$bytes service=bytes result_type=25 param_types=11 param_c_out= param_by_address= (string) -> ref
+import 1 extern :write system_posix$sys_write headers=<unistd.h> result_type=16 param_types=6,25,16 param_c_out= param_by_address= (i32,ref,i64) -> i64
 import 2 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=6 () -> i32
 import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
 impl 5 std_core$Equals
 impl 7 std_core$Equals
 impl 2 std_core$Equals
 impl 4 std_core$Equals
-impl 26 std_core$Equals
-impl 13 std_core$Equals
-impl 14 std_core$ByteAccess
-impl 26 std_core$Hash
+impl 27 std_core$Equals
+impl 14 std_core$Equals
+impl 15 std_core$ByteAccess
+impl 27 std_core$Hash
 vtable std_core$Equals.equals 7 4
 vtable std_core$Equals.equals 2 9
 vtable std_core$Equals.equals 4 10
-vtable std_core$Equals.equals 26 11
-vtable std_core$Equals.equals 16 15
-vtable std_core$Equals.equals 17 16
+vtable std_core$Equals.equals 27 11
+vtable std_core$Equals.equals 17 15
+vtable std_core$Equals.equals 18 16
 vtable std_core$Equals.equals 6 17
-vtable std_core$Equals.equals 15 18
+vtable std_core$Equals.equals 16 18
 vtable std_core$Equals.equals 12 19
-vtable std_core$Equals.equals 18 20
-vtable std_core$Equals.equals 19 21
-vtable std_core$Equals.equals 20 22
-vtable std_core$Equals.equals 21 23
-vtable std_core$Equals.equals 22 24
+vtable std_core$Equals.equals 19 20
+vtable std_core$Equals.equals 20 21
+vtable std_core$Equals.equals 21 22
+vtable std_core$Equals.equals 22 23
+vtable std_core$Equals.equals 23 24
 vtable std_core$Equals.equals 3 25
-vtable std_core$Equals.equals 23 26
+vtable std_core$Equals.equals 24 26
 vtable std_core$Equals.equals 11 27
 vtable std_core$Equals.equals 5 2
 export main 3
@@ -492,10 +493,10 @@ fn 3 snippet$main () -> i32
   call 12   ; std_core$finish_buffer
   call 31   ; std_console$println__string
   i64.const 5
-  retag 15   ; i64
+  retag 16   ; i64
   local.set 13   ; n1
   i64.const 5
-  retag 15   ; i64
+  retag 16   ; i64
   local.set 14   ; n2
   string.const 2   ; "5"
   retag 11   ; string
@@ -668,7 +669,7 @@ fn 3 snippet$main () -> i32
   local.set 8   ; __off_1
   local.get 0   ; p
   local.get 1   ; q
-  call 5   ; snippet$same_opt__snippet_Point
+  call 5   ; snippet$same_opt__AnyObject
   local.set 9   ; and_res
   local.get 5   ; s3
   local.get 8   ; __off_1
@@ -682,7 +683,7 @@ fn 3 snippet$main () -> i32
   local.set 8   ; __off_1
   null.const
   local.get 1   ; q
-  call 5   ; snippet$same_opt__snippet_Point
+  call 5   ; snippet$same_opt__AnyObject
   local.set 9   ; and_res
   local.get 5   ; s3
   local.get 8   ; __off_1
@@ -696,7 +697,7 @@ fn 3 snippet$main () -> i32
   local.set 8   ; __off_1
   local.get 2   ; r
   local.get 1   ; q
-  call 5   ; snippet$same_opt__snippet_Point
+  call 5   ; snippet$same_opt__AnyObject
   local.set 9   ; and_res
   local.get 5   ; s3
   local.get 8   ; __off_1
@@ -714,15 +715,15 @@ fn 3 snippet$main () -> i32
   local.set 8   ; __off_1
   local.get 0   ; p
   i32.const 1
-  struct.new 25   ; __Tuple_Struct_snippet_Point_i32_43df0650
+  struct.new 26   ; __Tuple_Struct_snippet_Point_i32_43df0650
   local.set 6   ; s4
   local.get 1   ; q
   i32.const 1
-  struct.new 25   ; __Tuple_Struct_snippet_Point_i32_43df0650
+  struct.new 26   ; __Tuple_Struct_snippet_Point_i32_43df0650
   local.set 7   ; __buf_0
   local.get 6   ; s4
   local.get 7   ; __buf_0
-  call 6   ; snippet$same_pair__snippet_Point
+  call 6   ; snippet$same_pair__AnyObject
   local.set 9   ; and_res
   local.get 5   ; s3
   local.get 8   ; __off_1
@@ -736,15 +737,15 @@ fn 3 snippet$main () -> i32
   local.set 8   ; __off_1
   local.get 0   ; p
   i32.const 1
-  struct.new 25   ; __Tuple_Struct_snippet_Point_i32_43df0650
+  struct.new 26   ; __Tuple_Struct_snippet_Point_i32_43df0650
   local.set 6   ; s4
   local.get 2   ; r
   i32.const 1
-  struct.new 25   ; __Tuple_Struct_snippet_Point_i32_43df0650
+  struct.new 26   ; __Tuple_Struct_snippet_Point_i32_43df0650
   local.set 7   ; __buf_0
   local.get 6   ; s4
   local.get 7   ; __buf_0
-  call 6   ; snippet$same_pair__snippet_Point
+  call 6   ; snippet$same_pair__AnyObject
   local.set 9   ; and_res
   local.get 5   ; s3
   local.get 8   ; __off_1
@@ -832,7 +833,7 @@ fn 3 snippet$main () -> i32
   call 12   ; std_core$finish_buffer
   call 31   ; std_console$println__string
   i32.const 0
-  retag 26   ; snippet$Color
+  retag 27   ; snippet$Color
   local.set 13   ; n1
   i64.const 11
   buffer.new
@@ -841,7 +842,7 @@ fn 3 snippet$main () -> i32
   local.set 8   ; __off_1
   local.get 13   ; n1
   i32.const 0
-  retag 26   ; snippet$Color
+  retag 27   ; snippet$Color
   ref.eq
   local.set 9   ; and_res
   local.get 3   ; s1
@@ -856,7 +857,7 @@ fn 3 snippet$main () -> i32
   local.set 8   ; __off_1
   local.get 13   ; n1
   i32.const 1
-  retag 26   ; snippet$Color
+  retag 27   ; snippet$Color
   ref.eq
   local.set 9   ; and_res
   local.get 3   ; s1
@@ -871,13 +872,13 @@ fn 3 snippet$main () -> i32
   f64.const 0.0 0
   f64.const 0.0 0
   f64.div
-  retag 22   ; f64
+  retag 23   ; f64
   local.set 13   ; n1
   f64.const 0.0 0
-  retag 22   ; f64
+  retag 23   ; f64
   local.set 14   ; n2
   f64.const -0.0 9223372036854775808
-  retag 22   ; f64
+  retag 23   ; f64
   local.set 15   ; n3
   i64.const 11
   buffer.new
@@ -885,10 +886,10 @@ fn 3 snippet$main () -> i32
   i64.const 0
   local.set 8   ; __off_1
   local.get 13   ; n1
-  type_check 22   ; f64
+  type_check 23   ; f64
   if $L38 void
     local.get 13   ; n1
-    type_check 22   ; f64
+    type_check 23   ; f64
     local.set 9   ; and_res
   else
     bool.const false
@@ -897,10 +898,10 @@ fn 3 snippet$main () -> i32
   local.get 9   ; and_res
   if $L39 void
     local.get 13   ; n1
-    ref.cast 22   ; f64
+    ref.cast 23   ; f64
     local.set 17   ; $cast_331
     local.get 13   ; n1
-    ref.cast 22   ; f64
+    ref.cast 23   ; f64
     local.set 18   ; $cast_332
     local.get 17   ; $cast_331
     local.get 18   ; $cast_332
@@ -939,10 +940,10 @@ fn 3 snippet$main () -> i32
   call 13   ; std_core$write_string_at
   local.set 8   ; __off_1
   local.get 14   ; n2
-  type_check 22   ; f64
+  type_check 23   ; f64
   if $L42 void
     local.get 15   ; n3
-    type_check 22   ; f64
+    type_check 23   ; f64
     local.set 9   ; and_res
   else
     bool.const false
@@ -951,10 +952,10 @@ fn 3 snippet$main () -> i32
   local.get 9   ; and_res
   if $L43 void
     local.get 14   ; n2
-    ref.cast 22   ; f64
+    ref.cast 23   ; f64
     local.set 17   ; $cast_331
     local.get 15   ; n3
-    ref.cast 22   ; f64
+    ref.cast 23   ; f64
     local.set 18   ; $cast_332
     local.get 17   ; $cast_331
     local.get 18   ; $cast_332
@@ -992,7 +993,7 @@ fn 3 snippet$main () -> i32
   call 12   ; std_core$finish_buffer
   call 31   ; std_console$println__string
   local.get 0   ; p
-  struct.new 7   ; snippet$Box__Any
+  struct.new 7   ; snippet$Box__AnyObject
   local.set 0   ; p
   i64.const 11
   buffer.new
@@ -1000,7 +1001,7 @@ fn 3 snippet$main () -> i32
   i64.const 0
   local.set 8   ; __off_1
   local.get 1   ; q
-  struct.new 7   ; snippet$Box__Any
+  struct.new 7   ; snippet$Box__AnyObject
   local.set 1   ; q
   local.get 0   ; p
   type_check 0   ; null
@@ -1008,7 +1009,7 @@ fn 3 snippet$main () -> i32
   if $L46 void
     local.get 0   ; p
     local.get 1   ; q
-    call 4   ; snippet$Box$std_core$Equals$equals__Any
+    call 4   ; snippet$Box$std_core$Equals$equals__AnyObject
     local.set 9   ; and_res
   else
     bool.const false
@@ -1025,7 +1026,7 @@ fn 3 snippet$main () -> i32
   call 13   ; std_core$write_string_at
   local.set 8   ; __off_1
   local.get 2   ; r
-  struct.new 7   ; snippet$Box__Any
+  struct.new 7   ; snippet$Box__AnyObject
   local.set 1   ; q
   local.get 0   ; p
   type_check 0   ; null
@@ -1033,7 +1034,7 @@ fn 3 snippet$main () -> i32
   if $L47 void
     local.get 0   ; p
     local.get 1   ; q
-    call 4   ; snippet$Box$std_core$Equals$equals__Any
+    call 4   ; snippet$Box$std_core$Equals$equals__AnyObject
     local.set 9   ; and_res
   else
     bool.const false
@@ -1078,20 +1079,20 @@ fn 3 snippet$main () -> i32
   return
 end
 
-fn 4 snippet$Box$std_core$Equals$equals__Any (ref,ref) -> bool
-  local $field_2 any
+fn 4 snippet$Box$std_core$Equals$equals__AnyObject (ref,ref) -> bool
+  local $field_2 ref
   local.get 0   ; arg 0
-  struct.get 7 0   ; snippet$Box__Any.value
+  struct.get 7 0   ; snippet$Box__AnyObject.value
   local.set 2   ; $field_2
   local.get 1   ; arg 1
-  struct.get 7 0   ; snippet$Box__Any.value
+  struct.get 7 0   ; snippet$Box__AnyObject.value
   local.get 2   ; $field_2
   virtual.call 2 std_core$Equals.equals -> bool
   return
 end
 
-fn 5 snippet$same_opt__snippet_Point (any,any) -> bool
-  local $cast_5 any
+fn 5 snippet$same_opt__AnyObject (ref,ref) -> bool
+  local $cast_5 ref
   local.get 0   ; arg 0
   type_check 0   ; null
   bool.not
@@ -1107,24 +1108,24 @@ fn 5 snippet$same_opt__snippet_Point (any,any) -> bool
   return
 end
 
-fn 6 snippet$same_pair__snippet_Point (ref,ref) -> bool
-  local $field_2 any
+fn 6 snippet$same_pair__AnyObject (ref,ref) -> bool
+  local $field_2 ref
   local $field_6 i32
   local $field_7 i32
   local.get 0   ; arg 0
-  struct.get 10 0   ; __Tuple_Any_i32_ad92e87f._0
+  struct.get 10 0   ; __Tuple_AnyObject_i32_f96dca9d._0
   local.set 2   ; $field_2
   local.get 1   ; arg 1
-  struct.get 10 0   ; __Tuple_Any_i32_ad92e87f._0
+  struct.get 10 0   ; __Tuple_AnyObject_i32_f96dca9d._0
   local.get 2   ; $field_2
   virtual.call 2 std_core$Equals.equals -> bool
   if $L0 void
     local.get 0   ; arg 0
-    struct.get 10 1   ; __Tuple_Any_i32_ad92e87f._1
+    struct.get 10 1   ; __Tuple_AnyObject_i32_f96dca9d._1
     ref.cast 6   ; i32
     local.set 3   ; $field_6
     local.get 1   ; arg 1
-    struct.get 10 1   ; __Tuple_Any_i32_ad92e87f._1
+    struct.get 10 1   ; __Tuple_AnyObject_i32_f96dca9d._1
     ref.cast 6   ; i32
     local.set 4   ; $field_7
     local.get 3   ; $field_6
@@ -1209,7 +1210,7 @@ end
 fn 11 snippet$Color$Equals$equals$guard (u8,any) -> bool
   local $cast_4 u8
   local.get 1   ; arg 1
-  type_check 26   ; snippet$Color
+  type_check 27   ; snippet$Color
   if $L0 void
     local.get 1   ; arg 1
     ref.cast 12   ; u8
@@ -1265,10 +1266,10 @@ end
 fn 15 std_core$i8$Equals$equals$guard (i8,any) -> bool
   local $cast_4 i8
   local.get 1   ; arg 1
-  type_check 16   ; i8
+  type_check 17   ; i8
   if $L0 void
     local.get 1   ; arg 1
-    ref.cast 16   ; i8
+    ref.cast 17   ; i8
     local.set 2   ; $cast_4
     local.get 0   ; arg 0
     local.get 2   ; $cast_4
@@ -1282,10 +1283,10 @@ end
 fn 16 std_core$i16$Equals$equals$guard (i16,any) -> bool
   local $cast_4 i16
   local.get 1   ; arg 1
-  type_check 17   ; i16
+  type_check 18   ; i16
   if $L0 void
     local.get 1   ; arg 1
-    ref.cast 17   ; i16
+    ref.cast 18   ; i16
     local.set 2   ; $cast_4
     local.get 0   ; arg 0
     local.get 2   ; $cast_4
@@ -1316,10 +1317,10 @@ end
 fn 18 std_core$i64$Equals$equals$guard (i64,any) -> bool
   local $cast_4 i64
   local.get 1   ; arg 1
-  type_check 15   ; i64
+  type_check 16   ; i64
   if $L0 void
     local.get 1   ; arg 1
-    ref.cast 15   ; i64
+    ref.cast 16   ; i64
     local.set 2   ; $cast_4
     local.get 0   ; arg 0
     local.get 2   ; $cast_4
@@ -1350,10 +1351,10 @@ end
 fn 20 std_core$u16$Equals$equals$guard (u16,any) -> bool
   local $cast_4 u16
   local.get 1   ; arg 1
-  type_check 18   ; u16
+  type_check 19   ; u16
   if $L0 void
     local.get 1   ; arg 1
-    ref.cast 18   ; u16
+    ref.cast 19   ; u16
     local.set 2   ; $cast_4
     local.get 0   ; arg 0
     local.get 2   ; $cast_4
@@ -1367,10 +1368,10 @@ end
 fn 21 std_core$u32$Equals$equals$guard (u32,any) -> bool
   local $cast_4 u32
   local.get 1   ; arg 1
-  type_check 19   ; u32
+  type_check 20   ; u32
   if $L0 void
     local.get 1   ; arg 1
-    ref.cast 19   ; u32
+    ref.cast 20   ; u32
     local.set 2   ; $cast_4
     local.get 0   ; arg 0
     local.get 2   ; $cast_4
@@ -1384,10 +1385,10 @@ end
 fn 22 std_core$u64$Equals$equals$guard (u64,any) -> bool
   local $cast_4 u64
   local.get 1   ; arg 1
-  type_check 20   ; u64
+  type_check 21   ; u64
   if $L0 void
     local.get 1   ; arg 1
-    ref.cast 20   ; u64
+    ref.cast 21   ; u64
     local.set 2   ; $cast_4
     local.get 0   ; arg 0
     local.get 2   ; $cast_4
@@ -1401,10 +1402,10 @@ end
 fn 23 std_core$f32$Equals$equals$guard (f32,any) -> bool
   local $cast_4 f32
   local.get 1   ; arg 1
-  type_check 21   ; f32
+  type_check 22   ; f32
   if $L0 void
     local.get 1   ; arg 1
-    ref.cast 21   ; f32
+    ref.cast 22   ; f32
     local.set 2   ; $cast_4
     local.get 0   ; arg 0
     local.get 2   ; $cast_4
@@ -1418,10 +1419,10 @@ end
 fn 24 std_core$f64$Equals$equals$guard (f64,any) -> bool
   local $cast_4 f64
   local.get 1   ; arg 1
-  type_check 22   ; f64
+  type_check 23   ; f64
   if $L0 void
     local.get 1   ; arg 1
-    ref.cast 22   ; f64
+    ref.cast 23   ; f64
     local.set 2   ; $cast_4
     local.get 0   ; arg 0
     local.get 2   ; $cast_4
@@ -1452,10 +1453,10 @@ end
 fn 26 std_core$char$Equals$equals$guard (char,any) -> bool
   local $cast_4 char
   local.get 1   ; arg 1
-  type_check 23   ; char
+  type_check 24   ; char
   if $L0 void
     local.get 1   ; arg 1
-    ref.cast 23   ; char
+    ref.cast 24   ; char
     local.set 2   ; $cast_4
     local.get 0   ; arg 0
     local.get 2   ; $cast_4
@@ -1518,7 +1519,7 @@ fn 28 std_console$write (u8,string) -> void
       local.get 2   ; buf
       local.get 3   ; sent
       local.get 5   ; $len_9
-      array.slice 24   ; u8[]
+      array.slice 25   ; u8[]
       local.tee 6   ; chunk
       array.len
       local.set 7   ; $len_12

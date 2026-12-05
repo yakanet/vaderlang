@@ -166,10 +166,10 @@ build_fn_instance_decl :: fn(
     //   Mono: a body needing its instance's real types (`fn_needs_concrete_instances`)
     //            OR a bare type-param array return (the result's element kind
     //            must be concrete). Full-concrete subst.
-    //   Mixed, >=1 arg `kept_type_argument` keeps: keep those concrete
-    //            (devirt + primops/atom-eq inline), erase
-    //            the rest to `Any` via `build_mixed_subst`. Mangle-indexed.
-    //   Erased, all-reference: uniform pointer like Java, symbol-id indexed + deduped.
+    //   Mixed, >=1 arg `kept_type_argument` keeps or one erasing to an object:
+    //            keep those concrete (devirt + primops/atom-eq inline), erase
+    //            the rest (`erased_as`) via `build_mixed_subst`. Mangle-indexed.
+    //   Erased, every arg boxed: one body, symbol-id indexed + deduped.
     // Mono+Mixed are both mangle-indexed (entry_symbol=null). Mixed covers the
     // all-primitive case too (an all-primitive mixed subst equals the concrete one).
     flavor :: fn_instance_flavor(project_ctx.impls, fn_decl, owner_typed, inst.type_args)
@@ -259,11 +259,12 @@ returns_typeparam_array :: fn(fn_decl: FnDecl) -> bool {
 //            or a range (shared, it would reach its representation's), or a bare
 //            type-param array return (the result array's element kind must be
 //            concrete).
-//   Mixed: `build_mixed_subst` + `mixed_any_suffix`. >=1 arg `kept_type_argument`
-//            keeps: keep those concrete (devirt + primops/atom-eq inline), erase the
-//            rest to `Any`. Mangle-indexed (entry_symbol=null), invariant under ref-erasure.
+//   Mixed: `build_mixed_subst` + `mixed_any_suffix` (`is_mixed_instance`). >=1 arg
+//            `kept_type_argument` keeps, or one erasing to an object: keep those
+//            concrete (devirt + primops/atom-eq inline), erase the rest
+//            (`erased_as`). Mangle-indexed (entry_symbol=null).
 //   Erased: `build_erased_subst`, symbol-id indexed (flush keeps one body per fn).
-//            All-reference args: nothing to monomorphize, uniform pointer like Java.
+//            Every arg erased to a box: nothing to monomorphize.
 InstanceFlavor :: enum { Mono, Mixed, Erased }
 
 // Core classifier. Order matters: Mono (concrete instances needed / array-return)
@@ -281,7 +282,7 @@ fn_instance_flavor :: fn(
         return .Mono
     }
     if returns_typeparam_array(fn_decl) { return .Mono }
-    if has_any_kept_arg(impls, type_args) { return .Mixed }
+    if is_mixed_instance(impls, type_args) { return .Mixed }
     return .Erased
 }
 

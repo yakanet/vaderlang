@@ -16,8 +16,8 @@
       u64(self.n)
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      seen: Map<Label | Point, string> = Map<Any, string> {
-          .ekeys = [] :Any[],
+      seen: Map<Label | Point, string> = Map<AnyObject, string> {
+          .ekeys = [] :AnyObject[],
           .evals = [] :string[],
           .index = [] :i32[],
           .mask = i64(0),
@@ -25,12 +25,12 @@
           .size = i64(0),
           .tombs = i64(0),
       }
-      std.collections.Map<Any, string>.set_at(seen, Point { .x = 1 }, "point")
+      std.collections.Map<AnyObject, string>.set_at(seen, Point { .x = 1 }, "point")
       std.console.println<string>(concat_3({
-          __fallback_0: null | string = std.collections.Map<Any, string>.at(seen, Label { .n = 1 })
+          __fallback_0: null | string = std.collections.Map<AnyObject, string>.at(seen, Label { .n = 1 })
           if __fallback_0 is null { "absent" } else { string(__fallback_0) } :string
       } :string, " ", {
-          __fallback_1: null | string = std.collections.Map<Any, string>.at(seen, Point { .x = 1 })
+          __fallback_1: null | string = std.collections.Map<AnyObject, string>.at(seen, Point { .x = 1 })
           if __fallback_1 is null { "absent" } else { string(__fallback_1) } :string
       } :string))
       shapes: (Label | Point)[] = [Point { .x = 1 }] :(Label | Point)[]
@@ -92,19 +92,19 @@
 
 ## lowered in dependencies
   std/collections
-    fn std.collections.Map<Any, string>.at  // std_collections$Map$std_core$Index$at__Any__string
-    fn std.collections.Map<Any, string>.contains  // std_collections$Map$std_core$Contains$contains__Any__string
-    fn std.collections.Map<Any, string>.into  // std_collections$Map$std_core$Into$into__Any__string
-    fn std.collections.Map<Any, string>.set_at  // std_collections$Map$std_core$IndexSet$set_at__Any__string
-    fn std.collections.contains_key<Any, string>  // std_collections$contains_key__Any__string
+    fn std.collections.Map<AnyObject, string>.at  // std_collections$Map$std_core$Index$at__AnyObject__string
+    fn std.collections.Map<AnyObject, string>.contains  // std_collections$Map$std_core$Contains$contains__AnyObject__string
+    fn std.collections.Map<AnyObject, string>.into  // std_collections$Map$std_core$Into$into__AnyObject__string
+    fn std.collections.Map<AnyObject, string>.set_at  // std_collections$Map$std_core$IndexSet$set_at__AnyObject__string
+    fn std.collections.contains_key<AnyObject, string>  // std_collections$contains_key__AnyObject__string
     fn std.collections.first_slot  // std_collections$first_slot
-    fn std.collections.get<Any, string>  // std_collections$get__Any__string
-    fn std.collections.grow_index<Any, string>  // std_collections$grow_index__Any__string
+    fn std.collections.get<AnyObject, string>  // std_collections$get__AnyObject__string
+    fn std.collections.grow_index<AnyObject, string>  // std_collections$grow_index__AnyObject__string
     fn std.collections.next_slot  // std_collections$next_slot
-    fn std.collections.put<Any, string>  // std_collections$put__Any__string
-    fn std.collections.rehash<Any, string>  // std_collections$rehash__Any__string
+    fn std.collections.put<AnyObject, string>  // std_collections$put__AnyObject__string
+    fn std.collections.rehash<AnyObject, string>  // std_collections$rehash__AnyObject__string
     fn std_collections$__gen_state_std_collections_0$Iterator$next
-    struct std.collections.Map<Any, string>  // std_collections$Map__Any__string
+    struct std.collections.Map<AnyObject, string>  // std_collections$Map__AnyObject__string
     struct std.collections.Map<Label | Point, string>  // std_collections$Map__snippet_Label___snippet_Point__string
     struct std_collections$__gen_state_std_collections_0
   std/console

@@ -3,7 +3,7 @@ type 0 scalar null
 type 1 scalar void
 type 2 scalar i32
 type 3 scalar string
-type 4 ref _
+type 4 ref obj
 type 5 array 2
 type 6 struct std_core$Buffer {  }
 type 7 scalar i64
@@ -125,7 +125,7 @@ fn 5 snippet$show__string (string) -> string
   return
 end
 
-fn 6 snippet$clear__i32__ (any) -> void
+fn 6 snippet$clear__AnyObject (ref) -> void
   string.const 4   ; "generic clear"
   call 16   ; std_console$println__string
   return
@@ -133,7 +133,7 @@ end
 
 fn 7 snippet$wipe__i32__ (ref) -> void
   local.get 0   ; arg 0
-  call 6   ; snippet$clear__i32__
+  call 6   ; snippet$clear__AnyObject
   return
 end
 

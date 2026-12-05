@@ -66,7 +66,7 @@ trait_test_type :: fn(ctx: FnLowerCtx, scrutinee: Type, check: Type) -> Type {
     for variant in union_variants(scrutinee) else [scrutinee] {
         if variant is StructType {
             needs_trait_lookup = true
-        } else if variant is TraitType | AnyType | TypeParamType {
+        } else if variant is TraitType | TypeParamType || variant is AnyType && !variant.object {
             needs_trait_lookup = true
             for scalar in held_scalars() {
                 if trait_test_admits(scalar, check, ctx.typed) {
@@ -110,6 +110,12 @@ folded_type_check :: fn(ctx: FnLowerCtx, value: LoweredExpr, check: Type, span: 
 static_type_test :: fn(ctx: FnLowerCtx, held: Type, check: Type) -> bool | null {
     if holding_of(held) == .Exact {
         return holds_type(ctx, held, check)
+    }
+    // A pointer, an erased object among them, is never a scalar, though it may be
+    // `null`.
+    if representation_of(held).kind == .Pointer && representation_of(check).kind == .Scalar
+        && !is_null_type(check) {
+        return false
     }
     return null
 }

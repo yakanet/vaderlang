@@ -87,7 +87,7 @@
   snippet.feed<Cfg> :: fn(x: Cfg) -> i32 {  // snippet$feed__snippet_Cfg
       snippet.Cfg.put(x, x)
   }
-  snippet.twice<Any> :: fn(x: Any) -> Any {  // snippet$twice__Any
+  snippet.twice<AnyObject> :: fn(x: AnyObject) -> AnyObject {  // snippet$twice__AnyObject
       @vcall(std.core.Add.add, x, x)
   }
   snippet.twice<f64> :: fn(x: f64) -> f64 {  // snippet$twice__f64
@@ -108,8 +108,8 @@
   snippet.twice<u64> :: fn(x: u64) -> u64 {  // snippet$twice__u64
       x + x
   }
-  snippet.relay<Points> :: fn(x: Any) -> Any {  // snippet$relay__snippet_Points
-      snippet.twice<Any>(x)
+  snippet.relay<Points> :: fn(x: AnyObject) -> AnyObject {  // snippet$relay__AnyObject
+      snippet.twice<AnyObject>(x)
   }
   snippet.both<Money[]> :: fn(x: Money[]) -> i64 {  // snippet$both__snippet_Money__
       snippet.Money[].count(x, x)

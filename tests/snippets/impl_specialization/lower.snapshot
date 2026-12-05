@@ -16,14 +16,14 @@
       m: MonType = MonType { .n = 7 }
       o: Other = Other { .s = "o" }
       wm: Wrapper<MonType> = Wrapper<MonType> { .inner = m }
-      std.console.println<string>(concat_7(snippet.Wrapper<MonType>.poke(wm), " ", snippet.Wrapper<Any>.poke(snippet.wrap<Any>(o)), " ", snippet.Wrapper<i32>.poke(snippet.wrap<i32>(3)), " ", snippet.Wrapper<string>.poke(snippet.wrap<string>("s"))))
-      std.console.println<string>(concat_9(snippet.show(wm), " ", snippet.show(snippet.wrap<Any>(o)), " ", snippet.relay<MonType>(m), " ", snippet.relay<Other>(o), " ", snippet.relay<i32>(4)))
-      std.console.println<string>(concat_7(snippet.bounded<Wrapper<MonType>>(wm), " ", snippet.bounded<Wrapper<Other>>(snippet.wrap<Any>(o)), " ", snippet.both<Wrapper<MonType>>(wm), " ", snippet.both<Wrapper<i32>>(snippet.wrap<i32>(5))))
+      std.console.println<string>(concat_7(snippet.Wrapper<MonType>.poke(wm), " ", snippet.Wrapper<AnyObject>.poke(snippet.wrap<Other>(o)), " ", snippet.Wrapper<i32>.poke(snippet.wrap<i32>(3)), " ", snippet.Wrapper<string>.poke(snippet.wrap<string>("s"))))
+      std.console.println<string>(concat_9(snippet.show(wm), " ", snippet.show(snippet.wrap<Other>(o)), " ", snippet.relay<MonType>(m), " ", snippet.relay<Other>(o), " ", snippet.relay<i32>(4)))
+      std.console.println<string>(concat_7(snippet.bounded<Wrapper<MonType>>(wm), " ", snippet.bounded<Wrapper<Other>>(snippet.wrap<Other>(o)), " ", snippet.both<Wrapper<MonType>>(wm), " ", snippet.both<Wrapper<i32>>(snippet.wrap<i32>(5))))
       ms: MonType[] = [m] :MonType[]
       os: Other[] = [o, o] :Other[]
       std.console.println<string>(concat_7(snippet.MonType[].poke(ms), " ", snippet.Other[].poke(os), " ", snippet.MonType[].poke(snippet.pair<MonType>(m)), " ", snippet.Other[].poke(snippet.pair<Other>(o))))
       std.console.println<string>(concat_7(snippet.show(ms), " ", snippet.show(os), " ", snippet.bounded<MonType[]>(ms), " ", snippet.bounded<Other[]>(os)))
-      std.console.println<string>(concat_3(snippet.fancy_or_plain(wm), " ", snippet.fancy_or_plain(snippet.wrap<Any>(o))))
+      std.console.println<string>(concat_3(snippet.fancy_or_plain(wm), " ", snippet.fancy_or_plain(snippet.wrap<Other>(o))))
       return 0
   }
   snippet.Wrapper<MonType> :: struct { inner: MonType }  // snippet$Wrapper__snippet_MonType
@@ -48,11 +48,11 @@
           std.core.finish_buffer(__buf_0, __off_1)
       } :string
   }
-  snippet.Wrapper<Other> :: struct { inner: Any }  // snippet$Wrapper__snippet_Other
-  snippet.Wrapper<Any>.poke :: fn(self: Wrapper<Any>) -> string {  // snippet$Wrapper$Poke$poke__Any
+  snippet.Wrapper<Other> :: struct { inner: AnyObject }  // snippet$Wrapper__snippet_Other
+  snippet.Wrapper<AnyObject>.poke :: fn(self: Wrapper<AnyObject>) -> string {  // snippet$Wrapper$Poke$poke__AnyObject
       "generic"
   }
-  snippet.Wrapper<Any>.tag :: fn(self: Wrapper<Any>) -> string {  // snippet$Wrapper$Tag$tag__Any
+  snippet.Wrapper<AnyObject>.tag :: fn(self: Wrapper<AnyObject>) -> string {  // snippet$Wrapper$Tag$tag__AnyObject
       "tag"
   }
   snippet.Wrapper<string> :: struct { inner: string }  // snippet$Wrapper__string
@@ -93,8 +93,8 @@
           std.core.finish_buffer(__buf_0, __off_1)
       } :string
   }
-  snippet.wrap<Any> :: fn(x: Any) -> Wrapper<Any> {  // snippet$wrap__Any
-      Wrapper<Any> { .inner = x }
+  snippet.wrap<Other> :: fn(x: AnyObject) -> Wrapper<AnyObject> {  // snippet$wrap__AnyObject
+      Wrapper<AnyObject> { .inner = x }
   }
   snippet.wrap<i32> :: fn(x: i32) -> Wrapper<i32> {  // snippet$wrap__i32
       Wrapper<i32> { .inner = x }
@@ -105,14 +105,14 @@
   snippet.wrap<string> :: fn(x: string) -> Wrapper<string> {  // snippet$wrap__string
       Wrapper<string> { .inner = x }
   }
+  snippet.relay<Other> :: fn(x: AnyObject) -> string {  // snippet$relay__AnyObject
+      snippet.show(snippet.wrap<Other>(x))
+  }
   snippet.relay<i32> :: fn(x: i32) -> string {  // snippet$relay__i32
       snippet.show(snippet.wrap<i32>(x))
   }
   snippet.relay<MonType> :: fn(x: MonType) -> string {  // snippet$relay__snippet_MonType
       snippet.show(snippet.wrap<MonType>(x))
-  }
-  snippet.relay<Other> :: fn(x: Any) -> string {  // snippet$relay__snippet_Other
-      snippet.show(snippet.wrap<Any>(x))
   }
   snippet.pair<MonType> :: fn(x: MonType) -> MonType[] {  // snippet$pair__snippet_MonType
       [x, x] :MonType[]
@@ -130,7 +130,7 @@
       snippet.Wrapper<MonType>.poke(x)
   }
   snippet.bounded<Wrapper<Other>> :: fn(x: Wrapper<Other>) -> string {  // snippet$bounded__snippet_Wrapper_snippet_Other_
-      snippet.Wrapper<Any>.poke(x)
+      snippet.Wrapper<AnyObject>.poke(x)
   }
   snippet.both<Wrapper<i32>> :: fn(x: Wrapper<i32>) -> string {  // snippet$both__snippet_Wrapper_i32_
       concat_3(snippet.Wrapper<i32>.poke(x), "/", snippet.Wrapper<i32>.tag(x))
@@ -138,7 +138,7 @@
   snippet.both<Wrapper<MonType>> :: fn(x: Wrapper<MonType>) -> string {  // snippet$both__snippet_Wrapper_snippet_MonType_
       concat_3(snippet.Wrapper<MonType>.poke(x), "/", snippet.Wrapper<MonType>.tag(x))
   }
-  snippet.Wrapper<Any> :: struct { inner: Any }  // snippet$Wrapper__Any
+  snippet.Wrapper<AnyObject> :: struct { inner: AnyObject }  // snippet$Wrapper__AnyObject
   concat_7 :: fn(p0: string, p1: string, p2: string, p3: string, p4: string, p5: string, p6: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
@@ -200,11 +200,11 @@
   vtable snippet.Fancy.fancy for Wrapper<MonType>  snippet.Wrapper<MonType>.fancy  // snippet$Wrapper$Fancy$fancy__snippet_MonType
   vtable snippet.Poke.poke for MonType[]  snippet.MonType[].poke  // snippet$$array$Poke$poke__snippet_MonType
   vtable snippet.Poke.poke for Other[]  snippet.Other[].poke  // snippet$$array$Poke$poke__snippet_Other$1
-  vtable snippet.Poke.poke for Wrapper<Any>  snippet.Wrapper<Any>.poke  // snippet$Wrapper$Poke$poke__Any
+  vtable snippet.Poke.poke for Wrapper<AnyObject>  snippet.Wrapper<AnyObject>.poke  // snippet$Wrapper$Poke$poke__AnyObject
   vtable snippet.Poke.poke for Wrapper<MonType>  snippet.Wrapper<MonType>.poke  // snippet$Wrapper$Poke$poke__snippet_MonType$1
   vtable snippet.Poke.poke for Wrapper<i32>  snippet.Wrapper<i32>.poke  // snippet$Wrapper$Poke$poke__i32$2
   vtable snippet.Poke.poke for Wrapper<string>  snippet.Wrapper<string>.poke  // snippet$Wrapper$Poke$poke__string
-  vtable snippet.Tag.tag for Wrapper<Any>  snippet.Wrapper<Any>.tag  // snippet$Wrapper$Tag$tag__Any
+  vtable snippet.Tag.tag for Wrapper<AnyObject>  snippet.Wrapper<AnyObject>.tag  // snippet$Wrapper$Tag$tag__AnyObject
   vtable snippet.Tag.tag for Wrapper<MonType>  snippet.Wrapper<MonType>.tag  // snippet$Wrapper$Tag$tag__snippet_MonType
   vtable snippet.Tag.tag for Wrapper<i32>  snippet.Wrapper<i32>.tag  // snippet$Wrapper$Tag$tag__i32
   vtable snippet.Tag.tag for Wrapper<string>  snippet.Wrapper<string>.tag  // snippet$Wrapper$Tag$tag__string

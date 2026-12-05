@@ -40,6 +40,7 @@ static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static bool snippet$against_a_call__i32___null(vader_box_t l0);
 static bool snippet$against_a_local__i32___null(vader_box_t l0);
 static bool snippet$call_against__i32___null(vader_box_t l0);
+static bool snippet$is_absent__AnyObject(void* l0);
 static bool snippet$is_absent__i32(int32_t l0);
 static bool snippet$is_absent__i32___null(vader_box_t l0);
 static bool snippet$is_absent__null___string(vader_box_t l0);
@@ -59,29 +60,30 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[13] = {
+const vader_type_info_t vader_type_info_table[14] = {
 	[2] = { .slot_size = 4 },
 	[3] = { .slot_size = 4 },
-	[4] = { .slot_size = 1 },
-	[5] = { .slot_size = 16 },
+	[4] = { .slot_size = 8 },
+	[5] = { .slot_size = 1 },
 	[6] = { .slot_size = 16 },
-	[7] = {
+	[7] = { .slot_size = 16 },
+	[8] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Point_t),
 		.slot_size = 8,
 	},
-	[8] = {
+	[9] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
 		.slot_size = 8,
 	},
-	[9] = { .slot_size = 8 },
-	[10] = { .slot_size = 1 },
-	[11] = {
+	[10] = { .slot_size = 8 },
+	[11] = { .slot_size = 1 },
+	[12] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 10u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 11u,
 	},
-	[12] = { .slot_size = 16 },
+	[13] = { .slot_size = 16 },
 };
-const size_t vader_type_info_count = 13;
+const size_t vader_type_info_count = 14;
 
 /* Headers named by `@c_header` or a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>
@@ -91,7 +93,7 @@ const size_t vader_type_info_count = 13;
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 11u, 10u);
+	return (void*) vader_string_bytes_view(a0, 12u, 11u);
 }
 
 static int64_t vader_host_system_posix$sys_write(int32_t a0, void* a1, int64_t a2) {
@@ -167,11 +169,11 @@ static int32_t snippet$main(void) {
 	l4 = std_core$write_bool(l3, l4, l5);
 	l4 = std_core$write_string_at(l3, l4, 1u);
 	vader_struct_snippet$Point_t* _a0_obj = (vader_struct_snippet$Point_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Point_t));
-	vader_obj_header_init(_a0_obj, 7u);
+	vader_obj_header_init(_a0_obj, 8u);
 	_a0_obj->f_x = INT32_C(1);
 	_a0_obj->f_y = INT32_C(2);
 	t1 = (void*) _a0_obj;
-	l5 = snippet$is_absent__i32___null(vader_ref_box(t1));
+	l5 = snippet$is_absent__AnyObject(t1);
 	l4 = std_core$write_bool(l3, l4, l5);
 	t0 = std_core$finish_buffer(l3, l4);
 	std_console$println__string(t0);
@@ -197,6 +199,10 @@ static int32_t snippet$main(void) {
 	t0 = std_core$finish_buffer(l3, l4);
 	std_console$println__string(t0);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
+}
+
+static bool snippet$is_absent__AnyObject(void* l0) {
+	return l0 == NULL;
 }
 
 static bool snippet$is_absent__i32(int32_t l0) {

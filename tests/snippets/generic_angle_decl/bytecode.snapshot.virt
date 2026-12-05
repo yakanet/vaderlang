@@ -8,7 +8,7 @@ type 5 array 4
 type 6 struct snippet$Box__snippet_Box_i32_ { value:9 }
 type 7 struct snippet$Box__i32 { value:4 }
 type 8 struct snippet$Pair__i32__i32 { first:4,second:4 }
-type 9 ref _
+type 9 ref obj
 type 10 struct snippet$Box__snippet_Box_Any_ { value:9 }
 type 11 struct std_core$Buffer {  }
 type 12 scalar i64

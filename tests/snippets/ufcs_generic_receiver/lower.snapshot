@@ -38,7 +38,7 @@
   snippet.show<string> :: fn(value: string) -> string {  // snippet$show__string
       snippet.describe<string>(value)
   }
-  snippet.clear<i32[]> :: fn(self: Any) -> void {  // snippet$clear__i32__
+  snippet.clear<i32[]> :: fn(self: AnyObject) -> void {  // snippet$clear__AnyObject
       std.console.println<string>("generic clear")
   }
   snippet.wipe<i32[]> :: fn(x: i32[]) -> void {  // snippet$wipe__i32__

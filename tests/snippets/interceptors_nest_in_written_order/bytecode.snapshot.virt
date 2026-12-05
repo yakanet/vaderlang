@@ -8,13 +8,13 @@ type 5 struct snippet$fib$$Layer2 { state:17,site:16 }
 type 6 struct snippet$add$$Layer { state:21,site:16 }
 type 7 struct snippet$add$$Layer2 { state:22,site:10 }
 type 8 struct __Tuple_i32_i32_3103e027 { _0:3,_1:3 }
-type 9 struct snippet$Trace__Any__i32 {  }
+type 9 struct snippet$Trace__AnyObject__i32 {  }
 type 10 struct std_core$Site__snippet_Traced { function:18,module:18,file:18,line:3,column:3,marker:11 }
-type 11 ref _
+type 11 ref obj
 type 12 fn (11) -> 3
 type 13 struct snippet$Trace__i64__i64 {  }
 type 14 fn (2) -> 2
-type 15 struct snippet$Count__Any__i32 { calls:2 }
+type 15 struct snippet$Count__AnyObject__i32 { calls:2 }
 type 16 struct std_core$Site__snippet_Counted { function:18,module:18,file:18,line:3,column:3,marker:11 }
 type 17 struct snippet$Count__i64__i64 { calls:2 }
 type 18 scalar string
@@ -27,7 +27,7 @@ type 24 struct snippet$Trace___Any__Any___i32 {  }
 type 25 struct std_core$Buffer {  }
 type 26 scalar u8
 type 27 array 26
-type 28 struct std_core$Site__Any { function:18,module:18,file:18,line:3,column:3,marker:11 }
+type 28 struct std_core$Site__AnyObject { function:18,module:18,file:18,line:3,column:3,marker:11 }
 type 29 scalar bool
 type 30 fn (8) -> 3
 type 31 array 19
@@ -264,7 +264,7 @@ fn 7 snippet$add (i32,i32) -> i32
   local.get 2   ; layer
   local.get 4   ; $struct_10
   local.get 5   ; $fn_ref_11
-  call 20   ; snippet$counted__Any__i32
+  call 20   ; snippet$counted__AnyObject__i32
   return
 end
 
@@ -324,7 +324,7 @@ fn 9 snippet$add$$proceed2 (i32,i32) -> i32
   local.get 2   ; layer
   local.get 4   ; $struct_10
   local.get 5   ; $fn_ref_11
-  call 18   ; snippet$traced__Any__i32
+  call 18   ; snippet$traced__AnyObject__i32
   return
 end
 
@@ -343,7 +343,7 @@ fn 10 snippet$fib$$layer$singleton () -> ref
   i32.const 45
   i32.const 1
   local.get 1   ; $idx_8
-  struct.new 28   ; std_core$Site__Any
+  struct.new 28   ; std_core$Site__AnyObject
   local.set 1   ; $idx_8
   local.get 0   ; $struct_0
   local.get 1   ; $idx_8
@@ -373,7 +373,7 @@ fn 12 snippet$fib$$layer2$singleton () -> ref
   i32.const 45
   i32.const 1
   local.get 1   ; $idx_9
-  struct.new 28   ; std_core$Site__Any
+  struct.new 28   ; std_core$Site__AnyObject
   local.set 1   ; $idx_9
   local.get 0   ; $struct_1
   local.get 1   ; $idx_9
@@ -403,7 +403,7 @@ fn 14 snippet$add$$layer$singleton () -> ref
   i32.const 54
   i32.const 1
   local.get 1   ; $idx_9
-  struct.new 28   ; std_core$Site__Any
+  struct.new 28   ; std_core$Site__AnyObject
   local.set 1   ; $idx_9
   local.get 0   ; $struct_1
   local.get 1   ; $idx_9
@@ -443,7 +443,7 @@ fn 16 snippet$add$$layer2$singleton () -> ref
   i32.const 54
   i32.const 1
   local.get 1   ; $idx_8
-  struct.new 28   ; std_core$Site__Any
+  struct.new 28   ; std_core$Site__AnyObject
   local.set 1   ; $idx_8
   local.get 0   ; $struct_0
   local.get 1   ; $idx_8
@@ -468,7 +468,7 @@ fn 17 __lambda_snippet_3 (ref) -> i32
   return
 end
 
-fn 18 snippet$traced__Any__i32 (ref,ref,any,ref) -> i32
+fn 18 snippet$traced__AnyObject__i32 (ref,ref,ref,ref) -> i32
   local $field_5 string
   local result i32
   local $call_12 i64
@@ -589,22 +589,22 @@ fn 19 snippet$traced__i64__i64 (ref,ref,i64,ref) -> i64
   return
 end
 
-fn 20 snippet$counted__Any__i32 (ref,ref,any,ref) -> i32
+fn 20 snippet$counted__AnyObject__i32 (ref,ref,ref,ref) -> i32
   local $add_checked_6 i64
   local __p_1 string
   local $call_12 i64
   local __buf_2 ref
   local.get 0   ; arg 0
-  struct.get 15 0   ; snippet$Count__Any__i32.calls
+  struct.get 15 0   ; snippet$Count__AnyObject__i32.calls
   ref.cast 2   ; i64
   i64.const 1
   i64.checked_add
   local.set 4   ; $add_checked_6
   local.get 0   ; arg 0
   local.get 4   ; $add_checked_6
-  struct.set 15 0   ; snippet$Count__Any__i32.calls
+  struct.set 15 0   ; snippet$Count__AnyObject__i32.calls
   local.get 0   ; arg 0
-  struct.get 15 0   ; snippet$Count__Any__i32.calls
+  struct.get 15 0   ; snippet$Count__AnyObject__i32.calls
   ref.cast 2   ; i64
   local.set 4   ; $add_checked_6
   local.get 1   ; arg 1

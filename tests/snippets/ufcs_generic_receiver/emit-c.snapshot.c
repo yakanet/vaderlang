@@ -31,7 +31,7 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 #define VADER_COMPTIME_ATOM_COUNT 6u
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
-static void snippet$clear__i32__(vader_box_t l0);
+static void snippet$clear__AnyObject(void* l0);
 static vader_string_t snippet$describe_1(int32_t l0);
 static vader_string_t snippet$describe__i32(int32_t l0);
 static vader_string_t snippet$describe__string(vader_string_t l0);
@@ -55,7 +55,7 @@ static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf)
 const vader_type_info_t vader_type_info_table[11] = {
 	[2] = { .slot_size = 4 },
 	[3] = { .slot_size = 4 },
-	[4] = { .slot_size = 16 },
+	[4] = { .slot_size = 8 },
 	[5] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2u,
@@ -194,13 +194,13 @@ static vader_string_t snippet$show__string(vader_string_t l0) {
 	return t0;
 }
 
-static void snippet$clear__i32__(vader_box_t l0) {
+static void snippet$clear__AnyObject(void* l0) {
 	std_console$println__string(5u);
 	return;
 }
 
 static void snippet$wipe__i32__(void* l0) {
-	snippet$clear__i32__(vader_ref_box(l0));
+	snippet$clear__AnyObject(l0);
 	return;
 }
 

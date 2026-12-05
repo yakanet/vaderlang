@@ -5,8 +5,8 @@
 #include <string.h>
 
 typedef struct vader_struct_snippet$Book_t vader_struct_snippet$Book_t;
-typedef struct vader_struct_snippet_shelf$Sorted__Any_t vader_struct_snippet_shelf$Sorted__Any_t;
-typedef struct vader_struct_snippet$Pair__Any_t vader_struct_snippet$Pair__Any_t;
+typedef struct vader_struct_snippet_shelf$Sorted__AnyObject_t vader_struct_snippet_shelf$Sorted__AnyObject_t;
+typedef struct vader_struct_snippet$Pair__AnyObject_t vader_struct_snippet$Pair__AnyObject_t;
 typedef struct vader_struct_snippet$Pair__snippet_Book_t vader_struct_snippet$Pair__snippet_Book_t;
 typedef struct vader_struct_std_core$Buffer_t vader_struct_std_core$Buffer_t;
 typedef struct vader_struct_snippet_shelf$Sorted__snippet_Book_t vader_struct_snippet_shelf$Sorted__snippet_Book_t;
@@ -15,24 +15,24 @@ struct vader_struct_snippet$Book_t {
 	vader_obj_header_t header;
 	vader_string_t f_title;
 };
-struct vader_struct_snippet_shelf$Sorted__Any_t {
+struct vader_struct_snippet_shelf$Sorted__AnyObject_t {
 	vader_obj_header_t header;
-	vader_box_t f_item;
+	void* f_item;
 };
-struct vader_struct_snippet$Pair__Any_t {
+struct vader_struct_snippet$Pair__AnyObject_t {
 	vader_obj_header_t header;
-	vader_box_t f_left;
+	void* f_left;
 };
 struct vader_struct_snippet$Pair__snippet_Book_t {
 	vader_obj_header_t header;
-	vader_box_t f_left;
+	void* f_left;
 };
 struct vader_struct_std_core$Buffer_t {
 	vader_obj_header_t header;
 };
 struct vader_struct_snippet_shelf$Sorted__snippet_Book_t {
 	vader_obj_header_t header;
-	vader_box_t f_item;
+	void* f_item;
 };
 
 /* Compile-time atom table. */
@@ -50,11 +50,11 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static vader_string_t snippet$Book$snippet_shelf$Named$name(void* l0);
-static int64_t snippet$Pair$Size$size__Any(void* l0);
+static int64_t snippet$Pair$Size$size__AnyObject(void* l0);
 static int32_t snippet$main(void);
-static int64_t snippet$measure__snippet_Book(void* l0);
-static int64_t snippet$snippet_shelf$Sorted$Size$size__Any(void* l0);
-static int64_t snippet$snippet_shelf$Sorted$Width$width__Any(void* l0);
+static int64_t snippet$measure__AnyObject(void* l0);
+static int64_t snippet$snippet_shelf$Sorted$Size$size__AnyObject(void* l0);
+static int64_t snippet$snippet_shelf$Sorted$Width$width__AnyObject(void* l0);
 static void std_console$println__string(vader_string_t l0);
 static void std_console$write(uint8_t l0, vader_string_t l1);
 static int32_t std_console$write_bytes(uint8_t l0, void* l1, int64_t l2);
@@ -80,25 +80,25 @@ const vader_type_info_t vader_type_info_table[16] = {
 	[3] = { .slot_size = 4 },
 	[4] = { .slot_size = 4 },
 	[5] = {
-		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet_shelf$Sorted__Any_t),
-		.slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet_shelf$Sorted__Any_t, f_item) },
-		.ptr_count = 1,
+		.kind = VADER_TYPE_KIND_STRUCT,
+		.size = sizeof(vader_struct_snippet_shelf$Sorted__AnyObject_t), .slot_size = 8,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet_shelf$Sorted__AnyObject_t, f_item) },
+		.ref_count = 1,
 	},
 	[6] = { .slot_size = 8 },
 	[7] = {
-		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Pair__Any_t),
+		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Pair__AnyObject_t),
 		.slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Pair__Any_t, f_left) },
-		.ptr_count = 1,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Pair__AnyObject_t, f_left) },
+		.ref_count = 1,
 	},
 	[8] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Pair__snippet_Book_t),
 		.slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Pair__snippet_Book_t, f_left) },
-		.ptr_count = 1,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Pair__snippet_Book_t, f_left) },
+		.ref_count = 1,
 	},
-	[9] = { .slot_size = 16 },
+	[9] = { .slot_size = 8 },
 	[10] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
 		.slot_size = 8,
@@ -113,8 +113,8 @@ const vader_type_info_t vader_type_info_table[16] = {
 	[15] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_snippet_shelf$Sorted__snippet_Book_t), .slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet_shelf$Sorted__snippet_Book_t, f_item) },
-		.ptr_count = 1,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet_shelf$Sorted__snippet_Book_t, f_item) },
+		.ref_count = 1,
 	},
 };
 const size_t vader_type_info_count = 16;
@@ -181,45 +181,45 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a0_obj, 2u);
 	_a0_obj->f_title = 1u;
 	t0 = (void*) _a0_obj;
-	vader_struct_snippet_shelf$Sorted__Any_t* _a1_obj = (vader_struct_snippet_shelf$Sorted__Any_t*) vader_gc_alloc(sizeof(vader_struct_snippet_shelf$Sorted__Any_t));
+	vader_struct_snippet_shelf$Sorted__AnyObject_t* _a1_obj = (vader_struct_snippet_shelf$Sorted__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_snippet_shelf$Sorted__AnyObject_t));
 	vader_obj_header_init(_a1_obj, 5u);
-	_a1_obj->f_item = vader_ref_box(t0);
+	_a1_obj->f_item = t0;
 	l0 = (void*) _a1_obj;
 	vader_struct_snippet$Book_t* _a2_obj = (vader_struct_snippet$Book_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Book_t));
 	vader_obj_header_init(_a2_obj, 2u);
 	_a2_obj->f_title = 2u;
 	t0 = (void*) _a2_obj;
-	vader_struct_snippet$Pair__Any_t* _a3_obj = (vader_struct_snippet$Pair__Any_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Pair__Any_t));
+	vader_struct_snippet$Pair__AnyObject_t* _a3_obj = (vader_struct_snippet$Pair__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Pair__AnyObject_t));
 	vader_obj_header_init(_a3_obj, 7u);
-	_a3_obj->f_left = vader_ref_box(t0);
+	_a3_obj->f_left = t0;
 	l1 = (void*) _a3_obj;
 	vader_struct_snippet$Book_t* _a4_obj = (vader_struct_snippet$Book_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Book_t));
 	vader_obj_header_init(_a4_obj, 2u);
 	_a4_obj->f_title = 3u;
 	t0 = (void*) _a4_obj;
-	vader_struct_snippet_shelf$Sorted__Any_t* _a5_obj = (vader_struct_snippet_shelf$Sorted__Any_t*) vader_gc_alloc(sizeof(vader_struct_snippet_shelf$Sorted__Any_t));
+	vader_struct_snippet_shelf$Sorted__AnyObject_t* _a5_obj = (vader_struct_snippet_shelf$Sorted__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_snippet_shelf$Sorted__AnyObject_t));
 	vader_obj_header_init(_a5_obj, 5u);
-	_a5_obj->f_item = vader_ref_box(t0);
+	_a5_obj->f_item = t0;
 	l2 = (void*) _a5_obj;
 	l3 = (void*) vader_buffer_new((size_t) INT64_C(83));
 	l4 = INT64_C(0);
-	l5 = snippet$snippet_shelf$Sorted$Size$size__Any(l0);
+	l5 = snippet$snippet_shelf$Sorted$Size$size__AnyObject(l0);
 	l4 = std_core$write_int(l3, l4, l5);
 	l4 = std_core$write_string_at(l3, l4, 4u);
-	l5 = snippet$snippet_shelf$Sorted$Width$width__Any(l0);
+	l5 = snippet$snippet_shelf$Sorted$Width$width__AnyObject(l0);
 	l4 = std_core$write_int(l3, l4, l5);
 	l4 = std_core$write_string_at(l3, l4, 4u);
-	l5 = snippet$measure__snippet_Book(l2);
+	l5 = snippet$measure__AnyObject(l2);
 	l4 = std_core$write_int(l3, l4, l5);
 	l4 = std_core$write_string_at(l3, l4, 4u);
-	l5 = snippet$Pair$Size$size__Any(l1);
+	l5 = snippet$Pair$Size$size__AnyObject(l1);
 	l4 = std_core$write_int(l3, l4, l5);
 	t1 = std_core$finish_buffer(l3, l4);
 	std_console$println__string(t1);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }
 
-static int64_t snippet$snippet_shelf$Sorted$Size$size__Any(void* l0) {
+static int64_t snippet$snippet_shelf$Sorted$Size$size__AnyObject(void* l0) {
 	vader_string_t t0 = 0;
 	int64_t t1;
 	void** gc_raw_roots[1] = { &l0 };
@@ -228,12 +228,12 @@ static int64_t snippet$snippet_shelf$Sorted$Size$size__Any(void* l0) {
 		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	t0 = snippet_shelf$Named$name$$dispatch(((vader_struct_snippet_shelf$Sorted__Any_t*) l0)->f_item);
+	t0 = snippet_shelf$Named$name$$dispatch(vader_ref_box(((vader_struct_snippet_shelf$Sorted__AnyObject_t*) l0)->f_item));
 	t1 = std_core$len_1(t0);
 	{ int64_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
-static int64_t snippet$snippet_shelf$Sorted$Width$width__Any(void* l0) {
+static int64_t snippet$snippet_shelf$Sorted$Width$width__AnyObject(void* l0) {
 	vader_string_t t0 = 0;
 	int64_t t1, t2;
 	void** gc_raw_roots[1] = { &l0 };
@@ -242,13 +242,13 @@ static int64_t snippet$snippet_shelf$Sorted$Width$width__Any(void* l0) {
 		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	t0 = snippet_shelf$Named$name$$dispatch(((vader_struct_snippet_shelf$Sorted__Any_t*) l0)->f_item);
+	t0 = snippet_shelf$Named$name$$dispatch(vader_ref_box(((vader_struct_snippet_shelf$Sorted__AnyObject_t*) l0)->f_item));
 	t1 = std_core$len_1(t0);
 	t2 = vader_chk_mul(i64, t1, INT64_C(2));
 	{ int64_t __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
-static int64_t snippet$Pair$Size$size__Any(void* l0) {
+static int64_t snippet$Pair$Size$size__AnyObject(void* l0) {
 	vader_string_t t0 = 0;
 	int64_t t1;
 	void** gc_raw_roots[1] = { &l0 };
@@ -257,14 +257,14 @@ static int64_t snippet$Pair$Size$size__Any(void* l0) {
 		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	t0 = snippet_shelf$Named$name$$dispatch(((vader_struct_snippet$Pair__Any_t*) l0)->f_left);
+	t0 = snippet_shelf$Named$name$$dispatch(vader_ref_box(((vader_struct_snippet$Pair__AnyObject_t*) l0)->f_left));
 	t1 = std_core$len_1(t0);
 	{ int64_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
-static int64_t snippet$measure__snippet_Book(void* l0) {
+static int64_t snippet$measure__AnyObject(void* l0) {
 	int64_t t0;
-	t0 = snippet$snippet_shelf$Sorted$Size$size__Any(l0);
+	t0 = snippet$snippet_shelf$Sorted$Size$size__AnyObject(l0);
 	return t0;
 }
 

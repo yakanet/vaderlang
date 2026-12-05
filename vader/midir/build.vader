@@ -1682,7 +1682,7 @@ build_held :: fn(fn_ctx: FnCtx, e: LoweredExpr, slot: Type | null) -> LocalId | 
 
 // Whether a `void` entering `slot` is held as a value: a union holding `void`,
 // or a box (the element of a `void[]`).
-holds_box :: fn(slot: Type) -> bool = slot is AnyType || admits_void(slot)
+holds_box :: fn(slot: Type) -> bool = slot is AnyType && !slot.object || admits_void(slot)
 
 // The one `void` value, held in `slot`; nothing when control already left.
 void_value :: fn(fn_ctx: FnCtx, slot: Type, span: Span) -> LocalId | null {

@@ -113,18 +113,18 @@
           __off_17 = std.core.write_bool(__buf_16, __off_17, (((z1 is f64) && (z2 is f64)) && (f64(z1) == f64(z2))) || ((z1 is null) && (z2 is null)))
           std.core.finish_buffer(__buf_16, __off_17)
       } :string)
-      boxed: Box<Point> | null = Box<Any> { .value = p }
+      boxed: Box<Point> | null = Box<AnyObject> { .value = p }
       std.console.println<string>({
           __buf_20: Buffer = std_core$Intrinsic$new_byte_buffer(i64(11))
           __off_21: i64 = 0
           __off_21 = std.core.write_bool(__buf_20, __off_21, {
-              __eq_r_18: Box<Any> = Box<Any> { .value = q }
-              (!(boxed is null)) && snippet.Box<Any>.equals(Box<Point>(boxed), __eq_r_18)
+              __eq_r_18: Box<AnyObject> = Box<AnyObject> { .value = q }
+              (!(boxed is null)) && snippet.Box<AnyObject>.equals(Box<Point>(boxed), __eq_r_18)
           } :bool)
           __off_21 = std.core.write_string_at(__buf_20, __off_21, " ")
           __off_21 = std.core.write_bool(__buf_20, __off_21, {
-              __eq_r_19: Box<Any> = Box<Any> { .value = r }
-              (!(boxed is null)) && snippet.Box<Any>.equals(Box<Point>(boxed), __eq_r_19)
+              __eq_r_19: Box<AnyObject> = Box<AnyObject> { .value = r }
+              (!(boxed is null)) && snippet.Box<AnyObject>.equals(Box<Point>(boxed), __eq_r_19)
           } :bool)
           std.core.finish_buffer(__buf_20, __off_21)
       } :string)
@@ -138,17 +138,17 @@
       } :string)
       return 0
   }
-  snippet.Box<Point> :: struct { value: Any }  // snippet$Box__snippet_Point
-  snippet.Box<Any>.equals :: fn(self: Box<Any>, other: Box<Any>) -> bool {  // snippet$Box$std_core$Equals$equals__Any
+  snippet.Box<Point> :: struct { value: AnyObject }  // snippet$Box__snippet_Point
+  snippet.Box<AnyObject>.equals :: fn(self: Box<AnyObject>, other: Box<AnyObject>) -> bool {  // snippet$Box$std_core$Equals$equals__AnyObject
       @vcall(std.core.Equals.equals, self.value, other.value)
   }
-  snippet.same_opt<Point> :: fn(a: Any | null, b: Any) -> bool {  // snippet$same_opt__snippet_Point
-      (!(a is null)) && @vcall(std.core.Equals.equals, Any(a), Any(b))
+  snippet.same_opt<Point> :: fn(a: AnyObject | null, b: AnyObject) -> bool {  // snippet$same_opt__AnyObject
+      (!(a is null)) && @vcall(std.core.Equals.equals, AnyObject(a), AnyObject(b))
   }
-  snippet.same_pair<Point> :: fn(a: [Any, i32], b: [Any, i32]) -> bool {  // snippet$same_pair__snippet_Point
+  snippet.same_pair<Point> :: fn(a: [AnyObject, i32], b: [AnyObject, i32]) -> bool {  // snippet$same_pair__AnyObject
       @vcall(std.core.Equals.equals, a._0, b._0) && (a._1 == b._1)
   }
-  snippet.Box<Any> :: struct { value: Any }  // snippet$Box__Any
+  snippet.Box<AnyObject> :: struct { value: AnyObject }  // snippet$Box__AnyObject
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
@@ -169,7 +169,7 @@
   snippet$Color$Equals$equals$guard :: fn(self: Color, other: Any) -> bool {
       (other is Color) && snippet$Color$Equals$equals(self, Color(other))
   }
-  vtable std.core.Equals.equals for Box<Any>  snippet.Box<Any>.equals  // snippet$Box$std_core$Equals$equals__Any
+  vtable std.core.Equals.equals for Box<AnyObject>  snippet.Box<AnyObject>.equals  // snippet$Box$std_core$Equals$equals__AnyObject
   vtable std.core.Equals.equals for Color  snippet$Color$Equals$equals$guard
   vtable std.core.Equals.equals for Label  snippet$Label$std_core$Equals$equals$guard
   vtable std.core.Equals.equals for Pair  snippet.Pair.equals  // snippet$Pair$std_core$Equals$equals

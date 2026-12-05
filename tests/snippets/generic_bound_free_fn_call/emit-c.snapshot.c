@@ -780,9 +780,9 @@ static vader_string_t snippet$apply(void* l0);
 static int64_t snippet$counted__std_core_Range_i32_(void* l0);
 static vader_string_t snippet$first_shown__snippet_P(void* l0);
 static int32_t snippet$main(void);
+static vader_string_t snippet$passed__AnyObject(void* l0);
 static vader_string_t snippet$passed__i32(int32_t l0);
-static vader_string_t snippet$passed__snippet_P(vader_box_t l0);
-static vader_box_t snippet$returned__snippet_P(vader_box_t l0);
+static vader_box_t snippet$returned__AnyObject(void* l0);
 static vader_string_t snippet$show(vader_box_t l0);
 static vader_string_t snippet$shown__snippet_P(void* l0);
 static vader_string_t snippet$shown_first__snippet_P(void* l0);
@@ -873,7 +873,7 @@ const vader_type_info_t vader_type_info_table[28] = {
 		.slot_size = 8,
 	},
 	[9] = { .slot_size = 8 },
-	[10] = { .slot_size = 16 },
+	[10] = { .slot_size = 8 },
 	[11] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct___lambda_env_snippet_1_t),
 		.slot_size = 8,
@@ -1027,7 +1027,7 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a0_obj, 2u);
 	_a0_obj->f_x = INT32_C(1);
 	t0 = (void*) _a0_obj;
-	l0 = snippet$passed__snippet_P(vader_ref_box(t0));
+	l0 = snippet$passed__AnyObject(t0);
 	t1 = concat_2(5u, l0);
 	std_console$println__string(t1);
 	l0 = snippet$passed__i32(INT32_C(7));
@@ -1037,7 +1037,7 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a1_obj, 2u);
 	_a1_obj->f_x = INT32_C(3);
 	t0 = (void*) _a1_obj;
-	t2 = snippet$returned__snippet_P(vader_ref_box(t0));
+	t2 = snippet$returned__AnyObject(t0);
 	l0 = snippet$show(t2);
 	t1 = concat_2(7u, l0);
 	std_console$println__string(t1);
@@ -1173,6 +1173,12 @@ static int32_t snippet$stepped__std_core_Range_i32_(void* l0) {
 	return l2;
 }
 
+static vader_string_t snippet$passed__AnyObject(void* l0) {
+	vader_string_t t0;
+	t0 = snippet$show(vader_ref_box(l0));
+	return t0;
+}
+
 static vader_string_t snippet$passed__i32(int32_t l0) {
 	vader_string_t t0 = 0;
 	vader_string_t* gc_atom_roots[1] = { &t0 };
@@ -1182,14 +1188,8 @@ static vader_string_t snippet$passed__i32(int32_t l0) {
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
-static vader_string_t snippet$passed__snippet_P(vader_box_t l0) {
-	vader_string_t t0;
-	t0 = snippet$show(l0);
-	return t0;
-}
-
-static vader_box_t snippet$returned__snippet_P(vader_box_t l0) {
-	return l0;
+static vader_box_t snippet$returned__AnyObject(void* l0) {
+	return vader_ref_box(l0);
 }
 
 static vader_string_t snippet$first_shown__snippet_P(void* l0) {

@@ -9,10 +9,10 @@
       p: Point = snippet.second<Point>(pts)
       return s + p.x
   }
-  snippet.second<i32> :: fn(xs: i32[]) -> i32 {  // snippet$second__i32
+  snippet.second<Point> :: fn(xs: AnyObject[]) -> AnyObject {  // snippet$second__AnyObject
       xs[1]
   }
-  snippet.second<Point> :: fn(xs: Any[]) -> Any {  // snippet$second__snippet_Point
+  snippet.second<i32> :: fn(xs: i32[]) -> i32 {  // snippet$second__i32
       xs[1]
   }
 

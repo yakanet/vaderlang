@@ -5,7 +5,7 @@ type 2 struct snippet$Point { x:4,y:4 }
 type 3 scalar string
 type 4 scalar i32
 type 5 struct snippet$Box { value:10 }
-type 6 ref _
+type 6 ref obj
 type 7 array 8
 type 8 scalar f64
 type 9 array 3
@@ -224,7 +224,7 @@ fn 1 snippet$main () -> i32
   i32.const 6
   array.new 14 1   ; i32[]
   struct.new 5   ; snippet$Box
-  call 3   ; snippet$show__snippet_Box
+  call 3   ; snippet$show__AnyObject
   local.set 2   ; $call_11
   local.get 1   ; $call_6
   string.const 3   ; " "
@@ -259,7 +259,7 @@ fn 2 snippet$Box$std_core$Display$to_string (ref) -> string
   return
 end
 
-fn 3 snippet$show__snippet_Box (any) -> string
+fn 3 snippet$show__AnyObject (ref) -> string
   local $vcall_2 string
   local.get 0   ; arg 0
   virtual.call 1 std_core$Display.to_string -> string

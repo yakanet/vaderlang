@@ -58,7 +58,7 @@
   snippet$fib$$layer$singleton :: fn() -> fib$$Layer {
       fib$$Layer {
           .state = Count<i64, i64> { .calls = i64(0) },
-          .site = Site<Any> {
+          .site = Site<AnyObject> {
               .function = "fib",
               .module = "snippet",
               .file = "tests/snippets/interceptor_counts_calls/_main.vader",
@@ -74,7 +74,7 @@
   snippet$add$$layer$singleton :: fn() -> add$$Layer {
       add$$Layer {
           .state = Log<[Any, Any], i32> {},
-          .site = Site<Any> {
+          .site = Site<AnyObject> {
               .function = "add",
               .module = "snippet",
               .file = "tests/snippets/interceptor_counts_calls/_main.vader",
@@ -88,7 +88,7 @@
       args._0 + args._1
   }
   snippet.Log<[i32, i32], i32> :: struct {}  // snippet$Log___i32__i32___i32
-  snippet.logged<[i32, i32], i32> :: fn(state: Log<Any, i32>, site: Site<Logged>, args: Any, proceed: fn(Any) -> i32) -> i32 {  // snippet$logged__Any__i32
+  snippet.logged<[i32, i32], i32> :: fn(state: Log<AnyObject, i32>, site: Site<Logged>, args: AnyObject, proceed: fn(AnyObject) -> i32) -> i32 {  // snippet$logged__AnyObject__i32
       result: i32 = proceed(args)
       called: string = {
           __p_0: string = site.module
@@ -122,7 +122,7 @@
       return result
   }
   snippet.Log<[Any, Any], i32> :: struct {}  // snippet$Log___Any__Any___i32
-  snippet.Log<Any, i32> :: struct {}  // snippet$Log__Any__i32
+  snippet.Log<AnyObject, i32> :: struct {}  // snippet$Log__AnyObject__i32
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
@@ -172,7 +172,7 @@
     fn std_core$Readiness$Equals$equals
     fn std_core$Readiness$Equals$equals$guard
     struct std.core.Buffer  // std_core$Buffer
-    struct std.core.Site<Any>  // std_core$Site__Any
+    struct std.core.Site<AnyObject>  // std_core$Site__AnyObject
     struct std.core.Site<Counted>  // std_core$Site__snippet_counter_Counted
     struct std.core.Site<Logged>  // std_core$Site__snippet_Logged
   std/io

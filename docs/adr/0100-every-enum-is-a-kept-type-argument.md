@@ -6,6 +6,9 @@ Accepted (2026-10-20). Amends 0098: an enum argument no longer erases, so a map'
 enum key no longer reaches an erased slot; a trait value, a union and a call's
 arguments still box it.
 
+Amended (2026-12-05) by [0201](0201-an-argument-held-as-a-pointer-erases-to-a-pointer.md):
+an argument held as a pointer erases to a pointer, `AnyObject`, not to a box.
+
 ## Context
 
 A generic instance keeps a type argument concrete or erases it to `Any`

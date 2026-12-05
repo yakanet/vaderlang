@@ -17,8 +17,8 @@
       @vcall(snippet.Describe.describe, d)
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      a: Box<Point> = Box<Any> { .v = snippet.shapes_a.make() }
-      b: Box<Point> = Box<Any> { .v = snippet.shapes_b.make() }
+      a: Box<Point> = Box<AnyObject> { .v = snippet.shapes_a.make() }
+      b: Box<Point> = Box<AnyObject> { .v = snippet.shapes_b.make() }
       std.console.println<string>({
           __p_0: i32 = a.v.x
           __p_1: string = b.v.name
@@ -53,9 +53,9 @@
       std.console.println<string>(snippet.show(snippet.shapes_b.make()))
       return 0
   }
-  snippet$Box__snippet_shapes__a_Point :: struct { v: Any }
-  snippet.wrap<Point> :: fn(v: Any) -> Box<Any> {  // snippet$wrap__snippet_shapes__a_Point
-      Box<Any> { .v = v }
+  snippet$Box__snippet_shapes__a_Point :: struct { v: AnyObject }
+  snippet.wrap<Point> :: fn(v: AnyObject) -> Box<AnyObject> {  // snippet$wrap__AnyObject
+      Box<AnyObject> { .v = v }
   }
   snippet$holds__snippet_shapes__a_Point :: fn(sample: Point, v: Point | Point) -> bool {
       v is Point
@@ -63,8 +63,8 @@
   snippet$holds__snippet_shapes__b_Point :: fn(sample: Point, v: Point | Point) -> bool {
       v is Point
   }
-  snippet.Box<Any> :: struct { v: Any }  // snippet$Box__Any
-  snippet$Box__snippet_shapes__b_Point :: struct { v: Any }
+  snippet.Box<AnyObject> :: struct { v: AnyObject }  // snippet$Box__AnyObject
+  snippet$Box__snippet_shapes__b_Point :: struct { v: AnyObject }
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

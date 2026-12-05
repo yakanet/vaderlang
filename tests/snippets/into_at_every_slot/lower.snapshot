@@ -54,18 +54,18 @@
       h: Holder = Holder { .l = Label { .text = "none" } }
       h.l = snippet$Celsius$std_core$Into$into(Celsius { .v = 6 })
       std.console.println<string>(concat_3("field [", h.l.text, "]"))
-      m: Map<string, Label> = Map<string, Any> {
+      m: Map<string, Label> = Map<string, AnyObject> {
           .ekeys = [] :string[],
-          .evals = [] :Any[],
+          .evals = [] :AnyObject[],
           .index = [] :i32[],
           .mask = i64(0),
           .grow_at = i64(0),
           .size = i64(0),
           .tombs = i64(0),
       }
-      std.collections.Map<string, Any>.set_at(m, "k", snippet$Celsius$std_core$Into$into(Celsius { .v = 8 }))
+      std.collections.Map<string, AnyObject>.set_at(m, "k", snippet$Celsius$std_core$Into$into(Celsius { .v = 8 }))
       got: Label = {
-          __fallback_0: Label | null = std.collections.Map<string, Any>.at(m, "k")
+          __fallback_0: Label | null = std.collections.Map<string, AnyObject>.at(m, "k")
           if __fallback_0 is null { Label { .text = "absent" } } else { Label(__fallback_0) } :Label
       }
       std.console.println<string>(concat_3("map [", got.text, "]"))
@@ -153,19 +153,19 @@
   std/ascii
     fn std.ascii.is_white_byte  // std_ascii$is_white_byte
   std/collections
-    fn std.collections.Map<string, Any>.at  // std_collections$Map$std_core$Index$at__string__Any
-    fn std.collections.Map<string, Any>.contains  // std_collections$Map$std_core$Contains$contains__string__Any
-    fn std.collections.Map<string, Any>.into  // std_collections$Map$std_core$Into$into__string__Any
-    fn std.collections.Map<string, Any>.set_at  // std_collections$Map$std_core$IndexSet$set_at__string__Any
-    fn std.collections.contains_key<string, Any>  // std_collections$contains_key__string__Any
+    fn std.collections.Map<string, AnyObject>.at  // std_collections$Map$std_core$Index$at__string__AnyObject
+    fn std.collections.Map<string, AnyObject>.contains  // std_collections$Map$std_core$Contains$contains__string__AnyObject
+    fn std.collections.Map<string, AnyObject>.into  // std_collections$Map$std_core$Into$into__string__AnyObject
+    fn std.collections.Map<string, AnyObject>.set_at  // std_collections$Map$std_core$IndexSet$set_at__string__AnyObject
+    fn std.collections.contains_key<string, AnyObject>  // std_collections$contains_key__string__AnyObject
     fn std.collections.first_slot  // std_collections$first_slot
-    fn std.collections.get<string, Any>  // std_collections$get__string__Any
-    fn std.collections.grow_index<string, Any>  // std_collections$grow_index__string__Any
+    fn std.collections.get<string, AnyObject>  // std_collections$get__string__AnyObject
+    fn std.collections.grow_index<string, AnyObject>  // std_collections$grow_index__string__AnyObject
     fn std.collections.next_slot  // std_collections$next_slot
-    fn std.collections.put<string, Any>  // std_collections$put__string__Any
-    fn std.collections.rehash<string, Any>  // std_collections$rehash__string__Any
+    fn std.collections.put<string, AnyObject>  // std_collections$put__string__AnyObject
+    fn std.collections.rehash<string, AnyObject>  // std_collections$rehash__string__AnyObject
     fn std_collections$__gen_state_std_collections_0$Iterator$next
-    struct std.collections.Map<string, Any>  // std_collections$Map__string__Any
+    struct std.collections.Map<string, AnyObject>  // std_collections$Map__string__AnyObject
     struct std.collections.Map<string, Label>  // std_collections$Map__string__snippet_Label
     struct std_collections$__gen_state_std_collections_0
   std/console

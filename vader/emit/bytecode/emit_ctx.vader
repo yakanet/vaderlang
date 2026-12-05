@@ -394,7 +394,7 @@ bc_type_of_with_ctx :: fn(t: Type, ctx: EmitterCtx) -> BcType {
         is FreeCharType   -> { return OPAQUE_REF }
         is FreeFloatType  -> { return OPAQUE_REF }
         is NeverType      -> { return OPAQUE_REF }
-        is AnyType        -> { return OPAQUE_REF }
+        is AnyType        -> { return if t.object { OBJECT_REF } else { OPAQUE_REF } }
     }
 }
 

@@ -13,7 +13,7 @@
       std.console.println<string>(b.value.value)
       return 0
   }
-  snippet.Box<Box<i32>> :: struct { value: Any }  // snippet$Box__snippet_Box_i32_
+  snippet.Box<Box<i32>> :: struct { value: AnyObject }  // snippet$Box__snippet_Box_i32_
   snippet.Box<Box<string>> :: struct { value: Box<string> }  // snippet$Box__snippet_Box_string_
   snippet.Box<i32> :: struct { value: i32 }  // snippet$Box__i32
   snippet.Box<string> :: struct { value: string }  // snippet$Box__string
@@ -35,7 +35,7 @@
   snippet.outer<string> :: fn(x: string) -> Box<Box<string>> {  // snippet$outer__string
       return Box<Box<string>> { .value = snippet.middle<string>(x) }
   }
-  snippet.Box<Box<Any>> :: struct { value: Any }  // snippet$Box__snippet_Box_Any_
+  snippet.Box<Box<Any>> :: struct { value: AnyObject }  // snippet$Box__snippet_Box_Any_
   snippet.Box<Any> :: struct { value: Any }  // snippet$Box__Any
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)

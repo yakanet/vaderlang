@@ -7,7 +7,7 @@
 typedef struct vader_struct_snippet$fib$$Layer_t vader_struct_snippet$fib$$Layer_t;
 typedef struct vader_struct_snippet$add$$Layer_t vader_struct_snippet$add$$Layer_t;
 typedef struct vader_struct___Tuple_i32_i32_3103e027_t vader_struct___Tuple_i32_i32_3103e027_t;
-typedef struct vader_struct_snippet$Log__Any__i32_t vader_struct_snippet$Log__Any__i32_t;
+typedef struct vader_struct_snippet$Log__AnyObject__i32_t vader_struct_snippet$Log__AnyObject__i32_t;
 typedef struct vader_struct_std_core$Site__snippet_Logged_t vader_struct_std_core$Site__snippet_Logged_t;
 typedef struct vader_struct_snippet$Logged_t vader_struct_snippet$Logged_t;
 typedef struct vader_struct_snippet_counter$Count__i64__i64_t vader_struct_snippet_counter$Count__i64__i64_t;
@@ -15,7 +15,7 @@ typedef struct vader_struct_std_core$Site__snippet_counter_Counted_t vader_struc
 typedef struct vader_struct_snippet$Log___i32__i32___i32_t vader_struct_snippet$Log___i32__i32___i32_t;
 typedef struct vader_struct_snippet$Log___Any__Any___i32_t vader_struct_snippet$Log___Any__Any___i32_t;
 typedef struct vader_struct_std_core$Buffer_t vader_struct_std_core$Buffer_t;
-typedef struct vader_struct_std_core$Site__Any_t vader_struct_std_core$Site__Any_t;
+typedef struct vader_struct_std_core$Site__AnyObject_t vader_struct_std_core$Site__AnyObject_t;
 typedef struct vader_struct_snippet_counter$Counted_t vader_struct_snippet_counter$Counted_t;
 
 struct vader_struct_snippet$fib$$Layer_t {
@@ -33,7 +33,7 @@ struct vader_struct___Tuple_i32_i32_3103e027_t {
 	int32_t f__0;
 	int32_t f__1;
 };
-struct vader_struct_snippet$Log__Any__i32_t {
+struct vader_struct_snippet$Log__AnyObject__i32_t {
 	vader_obj_header_t header;
 };
 struct vader_struct_std_core$Site__snippet_Logged_t {
@@ -43,7 +43,7 @@ struct vader_struct_std_core$Site__snippet_Logged_t {
 	vader_string_t f_file;
 	int32_t f_line;
 	int32_t f_column;
-	vader_box_t f_marker;
+	void* f_marker;
 };
 struct vader_struct_snippet$Logged_t {
 	vader_obj_header_t header;
@@ -60,7 +60,7 @@ struct vader_struct_std_core$Site__snippet_counter_Counted_t {
 	vader_string_t f_file;
 	int32_t f_line;
 	int32_t f_column;
-	vader_box_t f_marker;
+	void* f_marker;
 };
 struct vader_struct_snippet$Log___i32__i32___i32_t {
 	vader_obj_header_t header;
@@ -71,14 +71,14 @@ struct vader_struct_snippet$Log___Any__Any___i32_t {
 struct vader_struct_std_core$Buffer_t {
 	vader_obj_header_t header;
 };
-struct vader_struct_std_core$Site__Any_t {
+struct vader_struct_std_core$Site__AnyObject_t {
 	vader_obj_header_t header;
 	vader_string_t f_function;
 	vader_string_t f_module;
 	vader_string_t f_file;
 	int32_t f_line;
 	int32_t f_column;
-	vader_box_t f_marker;
+	void* f_marker;
 };
 struct vader_struct_snippet_counter$Counted_t {
 	vader_obj_header_t header;
@@ -153,7 +153,7 @@ static int64_t snippet$fib(int64_t l0);
 static int64_t snippet$fib$$intercepted(int64_t l0);
 static void* snippet$fib$$layer(void);
 static void* snippet$fib$$layer$singleton(void);
-static int32_t snippet$logged__Any__i32(void* l0, void* l1, vader_box_t l2, void* l3);
+static int32_t snippet$logged__AnyObject__i32(void* l0, void* l1, void* l2, void* l3);
 static int32_t snippet$main(void);
 static int64_t snippet_counter$counted__i64__i64(void* l0, void* l1, int64_t l2, void* l3);
 static void std_console$println__i32(int32_t l0);
@@ -210,18 +210,18 @@ const vader_type_info_t vader_type_info_table[26] = {
 		.slot_size = 8,
 	},
 	[7] = {
-		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Log__Any__i32_t),
+		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Log__AnyObject__i32_t),
 		.slot_size = 8,
 	},
 	[8] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_std_core$Site__snippet_Logged_t), .slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_std_core$Site__snippet_Logged_t, f_marker) },
-		.ptr_count = 1,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_std_core$Site__snippet_Logged_t, f_function), offsetof(vader_struct_std_core$Site__snippet_Logged_t, f_module), offsetof(vader_struct_std_core$Site__snippet_Logged_t, f_file) },
 		.string_count = 3,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_std_core$Site__snippet_Logged_t, f_marker) },
+		.ref_count = 1,
 	},
-	[9] = { .slot_size = 16 },
+	[9] = { .slot_size = 8 },
 	[10] = {
 		.kind = VADER_TYPE_KIND_FN, .size = sizeof(vader_fn_t), .slot_size = 8,
 		.ref_offsets = vader_fn_ref_offsets, .ref_count = 1,
@@ -240,10 +240,10 @@ const vader_type_info_t vader_type_info_table[26] = {
 	[14] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_std_core$Site__snippet_counter_Counted_t), .slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_std_core$Site__snippet_counter_Counted_t, f_marker) },
-		.ptr_count = 1,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_std_core$Site__snippet_counter_Counted_t, f_function), offsetof(vader_struct_std_core$Site__snippet_counter_Counted_t, f_module), offsetof(vader_struct_std_core$Site__snippet_counter_Counted_t, f_file) },
 		.string_count = 3,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_std_core$Site__snippet_counter_Counted_t, f_marker) },
+		.ref_count = 1,
 	},
 	[15] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Log___i32__i32___i32_t),
@@ -263,12 +263,12 @@ const vader_type_info_t vader_type_info_table[26] = {
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 18u,
 	},
 	[20] = {
-		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Site__Any_t),
+		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Site__AnyObject_t),
 		.slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_std_core$Site__Any_t, f_marker) },
-		.ptr_count = 1,
-		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_std_core$Site__Any_t, f_function), offsetof(vader_struct_std_core$Site__Any_t, f_module), offsetof(vader_struct_std_core$Site__Any_t, f_file) },
+		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_std_core$Site__AnyObject_t, f_function), offsetof(vader_struct_std_core$Site__AnyObject_t, f_module), offsetof(vader_struct_std_core$Site__AnyObject_t, f_file) },
 		.string_count = 3,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_std_core$Site__AnyObject_t, f_marker) },
+		.ref_count = 1,
 	},
 	[21] = { .slot_size = 1 },
 	[22] = {
@@ -446,7 +446,7 @@ static int32_t snippet$add(int32_t l0, int32_t l1) {
 	_a0_obj->f__1 = l1;
 	l4 = (void*) _a0_obj;
 	l5 = (void*) &vader_fn_static___lambda_snippet_1;
-	t0 = snippet$logged__Any__i32(l3, l2, vader_ref_box(l4), l5);
+	t0 = snippet$logged__AnyObject__i32(l3, l2, l4, l5);
 	{ int32_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -465,14 +465,14 @@ static void* snippet$fib$$layer$singleton(void) {
 	vader_array_t* _a1_slotarr = ((vader_array_t*) t0);
 	VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 	l1 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0));
-	vader_struct_std_core$Site__Any_t* _a2_obj = (vader_struct_std_core$Site__Any_t*) vader_gc_alloc(sizeof(vader_struct_std_core$Site__Any_t));
+	vader_struct_std_core$Site__AnyObject_t* _a2_obj = (vader_struct_std_core$Site__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_std_core$Site__AnyObject_t));
 	vader_obj_header_init(_a2_obj, 20u);
 	_a2_obj->f_function = 1u;
 	_a2_obj->f_module = 2u;
 	_a2_obj->f_file = 3u;
 	_a2_obj->f_line = INT32_C(32);
 	_a2_obj->f_column = INT32_C(1);
-	_a2_obj->f_marker = vader_ref_box(l1);
+	_a2_obj->f_marker = l1;
 	l1 = (void*) _a2_obj;
 	vader_struct_snippet$fib$$Layer_t* _a3_obj = (vader_struct_snippet$fib$$Layer_t*) vader_gc_alloc(sizeof(vader_struct_snippet$fib$$Layer_t));
 	vader_obj_header_init(_a3_obj, 4u);
@@ -502,14 +502,14 @@ static void* snippet$add$$layer$singleton(void) {
 	vader_obj_header_init(_a1_obj, 12u);
 	_a1_obj->f_label = 5u;
 	l1 = (void*) _a1_obj;
-	vader_struct_std_core$Site__Any_t* _a2_obj = (vader_struct_std_core$Site__Any_t*) vader_gc_alloc(sizeof(vader_struct_std_core$Site__Any_t));
+	vader_struct_std_core$Site__AnyObject_t* _a2_obj = (vader_struct_std_core$Site__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_std_core$Site__AnyObject_t));
 	vader_obj_header_init(_a2_obj, 20u);
 	_a2_obj->f_function = 4u;
 	_a2_obj->f_module = 2u;
 	_a2_obj->f_file = 3u;
 	_a2_obj->f_line = INT32_C(40);
 	_a2_obj->f_column = INT32_C(1);
-	_a2_obj->f_marker = vader_ref_box(l1);
+	_a2_obj->f_marker = l1;
 	l1 = (void*) _a2_obj;
 	vader_struct_snippet$add$$Layer_t* _a3_obj = (vader_struct_snippet$add$$Layer_t*) vader_gc_alloc(sizeof(vader_struct_snippet$add$$Layer_t));
 	vader_obj_header_init(_a3_obj, 5u);
@@ -528,7 +528,7 @@ static int32_t __lambda_snippet_1(void* l0) {
 	return t0;
 }
 
-static int32_t snippet$logged__Any__i32(void* l0, void* l1, vader_box_t l2, void* l3) {
+static int32_t snippet$logged__AnyObject__i32(void* l0, void* l1, void* l2, void* l3) {
 	int32_t l4;
 	vader_string_t l5 = 0;
 	vader_string_t l6 = 0;
@@ -538,15 +538,15 @@ static int32_t snippet$logged__Any__i32(void* l0, void* l1, vader_box_t l2, void
 	vader_box_t t0 = vader_box_null();
 	int32_t t1;
 	vader_string_t t2 = 0;
-	vader_box_t* gc_roots[2] = { &l2, &t0 };
-	void** gc_raw_roots[4] = { &l0, &l1, &l3, &l10 };
+	vader_box_t* gc_roots[1] = { &t0 };
+	void** gc_raw_roots[5] = { &l0, &l1, &l2, &l3, &l10 };
 	vader_string_t* gc_atom_roots[4] = { &l5, &l6, &l7, &t2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 2u, 4u, gc_roots, gc_raw_roots, 0u, NULL, 4u, gc_atom_roots,
+		vader_gc_top, 1u, 5u, gc_roots, gc_raw_roots, 0u, NULL, 4u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_fn_t* _a0_fnobj = (vader_fn_t*) l3;
-	t0 = ((vader_fn_erased_sig_1_t) _a0_fnobj->code)(_a0_fnobj->env, l2);
+	t0 = ((vader_fn_erased_sig_1_t) _a0_fnobj->code)(_a0_fnobj->env, vader_ref_box(l2));
 	l4 = ((int32_t) t0.payload.i);
 	l5 = ((vader_struct_std_core$Site__snippet_Logged_t*) l1)->f_module;
 	l6 = ((vader_struct_std_core$Site__snippet_Logged_t*) l1)->f_function;
@@ -572,7 +572,7 @@ static int32_t snippet$logged__Any__i32(void* l0, void* l1, vader_box_t l2, void
 	l9 = ((int64_t) (int32_t) t1);
 	l8 = std_core$write_int(l10, l8, l9);
 	l6 = std_core$finish_buffer(l10, l8);
-	l5 = ((vader_struct_snippet$Logged_t*) ((vader_struct_std_core$Site__snippet_Logged_t*) l1)->f_marker.payload.obj)->f_label;
+	l5 = ((vader_struct_snippet$Logged_t*) ((vader_struct_std_core$Site__snippet_Logged_t*) l1)->f_marker)->f_label;
 	l8 = (int64_t) vader_string_byte_len(l5);
 	l9 = (int64_t) vader_string_byte_len(l6);
 	l8 = (l8 + l9);

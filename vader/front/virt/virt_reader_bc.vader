@@ -445,6 +445,10 @@ parse_type_decl_bc :: fn(cleaned: string, types: BcType[]) -> void | DirectiveEr
     }
     if rest.starts_with("ref ") {
         name :: unquote_name(rest.trim_prefix("ref ").trim())
+        if name == "obj" {
+            types.push(OBJECT_REF)
+            return
+        }
         normalised :: if name == "_" { "" } else { name }
         types.push(BcRef { .trait_name = normalised })
         return

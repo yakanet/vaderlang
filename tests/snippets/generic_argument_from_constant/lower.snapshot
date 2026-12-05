@@ -43,14 +43,14 @@
       } :string)
       return 0
   }
-  snippet.Box<Any> :: struct { v: Any }  // snippet$Box__Any
-  snippet.show<Point> :: fn(v: Any) -> i32 {  // snippet$show__snippet_Point
+  snippet.Box<AnyObject> :: struct { v: AnyObject }  // snippet$Box__AnyObject
+  snippet.show<Point> :: fn(v: AnyObject) -> i32 {  // snippet$show__AnyObject
       1
   }
-  snippet.wrap<Point> :: fn(v: Any) -> Box<Any> {  // snippet$wrap__snippet_Point
-      Box<Any> { .v = v }
+  snippet.wrap<Point> :: fn(v: AnyObject) -> Box<AnyObject> {  // snippet$wrap__AnyObject
+      Box<AnyObject> { .v = v }
   }
-  snippet.Box<Point> :: struct { v: Any }  // snippet$Box__snippet_Point
+  snippet.Box<Point> :: struct { v: AnyObject }  // snippet$Box__snippet_Point
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

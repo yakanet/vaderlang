@@ -760,7 +760,7 @@ static vader_string_t snippet$Point$std_core$Display$to_string(void* l0);
 static vader_string_t snippet$listed__f64(void* l0);
 static vader_string_t snippet$listed__string(void* l0);
 static int32_t snippet$main(void);
-static vader_string_t snippet$show__snippet_Box(vader_box_t l0);
+static vader_string_t snippet$show__AnyObject(void* l0);
 static void std_console$println__string(vader_string_t l0);
 static void std_console$write(uint8_t l0, vader_string_t l1);
 static int32_t std_console$write_bytes(uint8_t l0, void* l1, int64_t l2);
@@ -836,7 +836,7 @@ const vader_type_info_t vader_type_info_table[29] = {
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Box_t, f_value) },
 		.ptr_count = 1,
 	},
-	[6] = { .slot_size = 16 },
+	[6] = { .slot_size = 8 },
 	[7] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 8u,
@@ -1045,7 +1045,7 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a14_obj, 5u);
 	_a14_obj->f_value = vader_ref_box(t0);
 	t0 = (void*) _a14_obj;
-	l2 = snippet$show__snippet_Box(vader_ref_box(t0));
+	l2 = snippet$show__AnyObject(t0);
 	t1 = concat_3(l1, 4u, l2);
 	std_console$println__string(t1);
 	l1 = std_core$null$Display$to_string(vader_box_obj(0u, NULL));
@@ -1072,16 +1072,16 @@ static vader_string_t snippet$Box$std_core$Display$to_string(void* l0) {
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
-static vader_string_t snippet$show__snippet_Box(vader_box_t l0) {
+static vader_string_t snippet$show__AnyObject(void* l0) {
 	vader_string_t l1 = 0;
 	vader_string_t t0 = 0;
-	vader_box_t* gc_roots[1] = { &l0 };
+	void** gc_raw_roots[1] = { &l0 };
 	vader_string_t* gc_atom_roots[2] = { &l1, &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 0u, gc_roots, NULL, 0u, NULL, 2u, gc_atom_roots,
+		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	l1 = std_core$Display$to_string$$dispatch(l0);
+	l1 = std_core$Display$to_string$$dispatch(vader_ref_box(l0));
 	t0 = concat_3(9u, l1, 10u);
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }

@@ -3,8 +3,8 @@ type 0 scalar null
 type 1 scalar void
 type 2 array 3
 type 3 scalar i32
-type 4 ref _
-type 5 struct __Tuple_Any_Any_7e2af780 { _0:4,_1:4 }
+type 4 ref obj
+type 5 struct __Tuple_AnyObject_AnyObject_89f9aebf { _0:4,_1:4 }
 type 6 scalar string
 type 7 struct snippet$Cfg { n:3 }
 type 8 struct std_core$Buffer {  }
@@ -53,7 +53,7 @@ fn 1 snippet$main () -> i32
   local.set 1   ; $idx_5
   local.get 0   ; local
   local.get 1   ; $idx_5
-  call 2   ; snippet$pick__i32__
+  call 2   ; snippet$pick__AnyObject
   local.set 0   ; local
   call 0   ; snippet$make
   local.set 1   ; $idx_5
@@ -61,18 +61,18 @@ fn 1 snippet$main () -> i32
   local.set 2   ; $data_const_10
   local.get 1   ; $idx_5
   local.get 2   ; $data_const_10
-  call 2   ; snippet$pick__i32__
+  call 2   ; snippet$pick__AnyObject
   local.set 2   ; $data_const_10
   data.const 1 2   ; pool[1] i32[]
   local.get 1   ; $idx_5
-  call 2   ; snippet$pick__i32__
+  call 2   ; snippet$pick__AnyObject
   local.set 3   ; t
   data.const 1 2   ; pool[1] i32[]
   call.import 0   ; __copy__i32__
   local.set 4   ; $const_copy_17
   local.get 1   ; $idx_5
   local.get 4   ; $const_copy_17
-  call 3   ; snippet$pair__i32__
+  call 3   ; snippet$pair__AnyObject
   local.tee 4   ; $const_copy_17
   struct.get 14 0   ; __Tuple_Array_i32_Array_i32__40b28492._0
   local.set 5   ; p
@@ -170,15 +170,15 @@ fn 1 snippet$main () -> i32
   return
 end
 
-fn 2 snippet$pick__i32__ (any,any) -> any
+fn 2 snippet$pick__AnyObject (ref,ref) -> ref
   local.get 1   ; arg 1
   return
 end
 
-fn 3 snippet$pair__i32__ (any,any) -> ref
+fn 3 snippet$pair__AnyObject (ref,ref) -> ref
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  struct.new 5   ; __Tuple_Any_Any_7e2af780
+  struct.new 5   ; __Tuple_AnyObject_AnyObject_89f9aebf
   return
 end
 

@@ -144,7 +144,7 @@ emit_array_set :: fn(s: FnState, op: Bc.ArraySet) -> void {
     if fill == null && ref_carrying_element(elem) {
         // Erasure boundary: dispatch on the buf's actual kind inside the
         // `static inline` helper. The barrier fires on the buf (container).
-        if elem is BcRef {
+        if is_boxed_ref(elem) {
             // Erased trait-object element : the value may be a boxed / raw PRIMITIVE
             // (a distinct-primitive trait impl), not a header-bearing ref, so route
             // it through `coerce_expr(.. .Any)`: the SAME box path a `.Any`-slot
@@ -226,10 +226,11 @@ emit_array_push :: fn(s: FnState, op: Bc.ArrayPush) -> void {
 // The append to a `.Ref` / `.Boxed` element. A concrete-ref or ref-only-union
 // element holds genuine refs (or null), so the value goes in as its raw object
 // pointer, as `emit_array_set` stores it: no box to build, no header to read for
-// a tag the REF buffer drops. An erased `BcRef` element may hold a boxed
-// primitive, and the other elements are boxed, so their value goes in as a box.
+// a tag the REF buffer drops, and so does a `ref obj` one. Any other `BcRef` element
+// may hold a boxed primitive, and the other elements are boxed, so their value goes
+// in as a box.
 emit_boxed_push :: fn(s: FnState, element: BcType, array: CExpression, value: StackVal) -> void {
-    if ref_carrying_element(element) && element !is BcRef {
+    if ref_carrying_element(element) && !is_boxed_ref(element) {
         evaluate(s, call("vader_array_push_ref", [array, object_pointer_of(value)]))
         return
     }

@@ -137,12 +137,21 @@ export TypeMetaType :: struct {}
 export SelfType :: struct {}
 export UnresolvedType :: struct {}
 
-/// Erased "any" reference: synthesised by the erasure-dedupe pass
-/// for fields of monomorphized generic structs so identical concrete
-/// monos (e.g. `Pair__string__i64` vs `Pair__i32__bool`) can share a
-/// single C-emit shape. Surface name `Any`. Maps to `ValType.Any` at
-/// the bytecode level (same wide-ref representation as Ref).
-export AnyType :: struct {}
+/// Erased type argument: what a shared generic instance holds an argument it does
+/// not keep as (`kept_type_argument`), so its instances share one body and one
+/// layout. `Any` is a box (`ValType.Any`) ; `AnyObject` erases an argument held as a
+/// pointer to an object and stays that pointer (`ValType.Ref`), its header naming
+/// its type (ADR 0201).
+export AnyType :: struct {
+    /// `AnyObject` rather than `Any`.
+    object: bool = false
+}
+
+/// The name an erased type is written with: `Any` or `AnyObject`.
+///
+/// @param t  the erased type.
+export any_name :: fn(t: AnyType) -> string = if t.object { "AnyObject" } else { "Any" }
+
 /// Untyped int literal: flexible until placed in a typed context.
 export FreeIntType :: struct {}
 /// Untyped float literal: flexible until placed in a typed context.
@@ -280,6 +289,7 @@ export default_if_free :: fn(t: Type) -> Type {
 }
 export TY_NEVER      :: NeverType {}
 export TY_ANY        :: AnyType {}
+export TY_ANY_OBJECT :: AnyType { .object = true }
 export TY_VOID       :: PrimitiveType { .name = "void" }
 export TY_BOOL       :: PrimitiveType { .name = "bool" }
 export TY_STRING     :: PrimitiveType { .name = "string" }
@@ -342,7 +352,7 @@ export display_type :: fn(t: Type) -> string {
         is FreeCharType   -> { return "{char}" }
         is SelfType       -> { return "Self" }
         is TypeMetaType   -> { return "type" }
-        is AnyType        -> { return "Any" }
+        is AnyType        -> { return any_name(t) }
         is InferVar       -> { return t.origin.name }
         _                 -> {}  // fall through for composite types
     }
@@ -389,7 +399,7 @@ export qualified_display_type :: fn(t: Type) -> string {
     // @partial: the types rendered by a name they already hold skip the builder.
     @partial match t {
         is PrimitiveType           -> { return t.name }
-        is AnyType                 -> { return "Any" }
+        is AnyType                 -> { return any_name(t) }
         is EnumType | DistinctType -> { return qualified_symbol_name(t.symbol) }
         is StructType              -> {
             if t.args.len() == 0 {
@@ -561,7 +571,7 @@ write_type :: fn(w: TypeWriter, t: Type) -> void {
             w.write_type(t.return_type)
         }
         is UnionType               -> { w.write_type_list(t.variants, " | ") }
-        is AnyType                 -> { w.sb.append("Any") }
+        is AnyType                 -> { w.sb.append(any_name(t)) }
         is InferVar                -> { w.sb.append(t.origin.name) }
     }
 }
@@ -622,7 +632,7 @@ export equals_type :: fn(a: Type, b: Type) -> bool = match a {
     is FreeIntType    -> b is FreeIntType
     is FreeFloatType  -> b is FreeFloatType
     is FreeCharType   -> b is FreeCharType
-    is AnyType        -> b is AnyType
+    is AnyType        -> b is AnyType && a.object == b.object
     is PrimitiveType  -> b is PrimitiveType && a.name == b.name
     // Two ranges are equal by their bounds, whatever their names.
     is RangeType      -> b is RangeType && same_interval(a.bounds, b.bounds)
@@ -719,7 +729,7 @@ export canonical_key :: fn(t: Type) -> string {
         is FreeIntType    -> { return "FI" }
         is FreeCharType   -> { return "FC" }
         is FreeFloatType  -> { return "FF" }
-        is AnyType        -> { return "A" }
+        is AnyType        -> { return if t.object { "AO" } else { "A" } }
         is InferVar       -> { return "I${t.id}" }
     }
 }
@@ -948,11 +958,12 @@ export enum_data_of :: fn(src: Type, target: Type) -> StructType | null {
 }
 
 /// The type a mixed instance keeps for the type argument `t` ; null when `t`
-/// erases to `Any`, i.e. when the instance shares its body with every other
-/// instance erasing there. Every site that depends on the split asks this one
-/// question, the monomorphiser's flavor gate, substitutions and instance
-/// suffix, and the `is` tests that cannot see through a shared body (T3087),
-/// so they always agree on the instance.
+/// erases (to `Any`, or `AnyObject` when it is held as a pointer : ADR 0201), i.e.
+/// when the instance shares its body with every other instance erasing there.
+/// Every site that depends on the split asks this one question, the
+/// monomorphiser's flavor gate, substitutions and instance suffix, and the `is`
+/// tests that cannot see through a shared body (T3087), so they always agree on
+/// the instance.
 ///
 /// A primitive is kept, a machine integer under its integer's name
 /// (`range_representation`). An enum is kept as itself (ADR 0100) : a shared body

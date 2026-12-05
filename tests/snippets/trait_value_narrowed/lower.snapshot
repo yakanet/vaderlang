@@ -77,8 +77,8 @@
               __for_i_2 = __for_i_2 +% i64(1)
           }
       }
-      std.console.println<i32>(snippet.side_of<Circle>(Square { .side = 3 }))
-      std.console.println<i32>(snippet.side_of<Circle>(Circle { .radius = 3 }))
+      std.console.println<i32>(snippet.side_of<Square>(Square { .side = 3 }))
+      std.console.println<i32>(snippet.side_of<Square>(Circle { .radius = 3 }))
       return 0
   }
   __lambda_env_snippet_1 :: struct { cap_0: Shape }
@@ -94,7 +94,7 @@
   __lambda_snippet_2 :: fn() -> string {
       "later ?"
   }
-  snippet.side_of<Circle> :: fn(x: Any) -> i32 {  // snippet$side_of__snippet_Circle
+  snippet.side_of<Square> :: fn(x: AnyObject) -> i32 {  // snippet$side_of__AnyObject
       if x is Square {
           return Square(x).side * 10
       }

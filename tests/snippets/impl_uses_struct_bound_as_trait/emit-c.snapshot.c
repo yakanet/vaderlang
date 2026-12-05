@@ -6,8 +6,8 @@
 
 typedef struct vader_struct_snippet$Book_t vader_struct_snippet$Book_t;
 typedef struct vader_struct_snippet$Row_t vader_struct_snippet$Row_t;
-typedef struct vader_struct_snippet$Shelf__Any_t vader_struct_snippet$Shelf__Any_t;
-typedef struct vader_struct_snippet$Grid__Any_t vader_struct_snippet$Grid__Any_t;
+typedef struct vader_struct_snippet$Shelf__AnyObject_t vader_struct_snippet$Shelf__AnyObject_t;
+typedef struct vader_struct_snippet$Grid__AnyObject_t vader_struct_snippet$Grid__AnyObject_t;
 typedef struct vader_struct_snippet$Shelf__snippet_Book_t vader_struct_snippet$Shelf__snippet_Book_t;
 typedef struct vader_struct_snippet$Grid__snippet_Row_t vader_struct_snippet$Grid__snippet_Row_t;
 typedef struct vader_struct_std_core$Buffer_t vader_struct_std_core$Buffer_t;
@@ -21,21 +21,21 @@ struct vader_struct_snippet$Row_t {
 	vader_obj_header_t header;
 	void* f_cells;
 };
-struct vader_struct_snippet$Shelf__Any_t {
+struct vader_struct_snippet$Shelf__AnyObject_t {
 	vader_obj_header_t header;
-	vader_box_t f_item;
+	void* f_item;
 };
-struct vader_struct_snippet$Grid__Any_t {
+struct vader_struct_snippet$Grid__AnyObject_t {
 	vader_obj_header_t header;
-	vader_box_t f_row;
+	void* f_row;
 };
 struct vader_struct_snippet$Shelf__snippet_Book_t {
 	vader_obj_header_t header;
-	vader_box_t f_item;
+	void* f_item;
 };
 struct vader_struct_snippet$Grid__snippet_Row_t {
 	vader_obj_header_t header;
-	vader_box_t f_row;
+	void* f_row;
 };
 struct vader_struct_std_core$Buffer_t {
 	vader_obj_header_t header;
@@ -764,9 +764,9 @@ static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static vader_string_t concat_5(vader_string_t l0, vader_string_t l1, vader_string_t l2, vader_string_t l3, vader_string_t l4);
 static vader_string_t snippet$Book$Named$name(void* l0);
 static vader_string_t snippet$Book$std_core$Display$to_string(void* l0);
-static int64_t snippet$Grid$First$first__Any(void* l0);
+static int64_t snippet$Grid$First$first__AnyObject(void* l0);
 static int64_t snippet$Row$std_core$Index$at(void* l0, int64_t l1);
-static vader_string_t snippet$Shelf$Size$show__Any(void* l0);
+static vader_string_t snippet$Shelf$Size$show__AnyObject(void* l0);
 static vader_string_t snippet$label(vader_box_t l0);
 static int32_t snippet$main(void);
 static void std_console$println__string(vader_string_t l0);
@@ -847,16 +847,16 @@ const vader_type_info_t vader_type_info_table[28] = {
 	[6] = { .slot_size = 8 },
 	[7] = { .slot_size = 4 },
 	[8] = {
-		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Shelf__Any_t),
+		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Shelf__AnyObject_t),
 		.slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Shelf__Any_t, f_item) },
-		.ptr_count = 1,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Shelf__AnyObject_t, f_item) },
+		.ref_count = 1,
 	},
 	[9] = {
-		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Grid__Any_t),
+		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Grid__AnyObject_t),
 		.slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Grid__Any_t, f_row) },
-		.ptr_count = 1,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Grid__AnyObject_t, f_row) },
+		.ref_count = 1,
 	},
 	[10] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
@@ -865,15 +865,15 @@ const vader_type_info_t vader_type_info_table[28] = {
 	[11] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Shelf__snippet_Book_t),
 		.slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Shelf__snippet_Book_t, f_item) },
-		.ptr_count = 1,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Shelf__snippet_Book_t, f_item) },
+		.ref_count = 1,
 	},
-	[12] = { .slot_size = 16 },
+	[12] = { .slot_size = 8 },
 	[13] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Grid__snippet_Row_t),
 		.slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Grid__snippet_Row_t, f_row) },
-		.ptr_count = 1,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Grid__snippet_Row_t, f_row) },
+		.ref_count = 1,
 	},
 	[14] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
@@ -1005,11 +1005,11 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a0_obj, 2u);
 	_a0_obj->f_title = 2u;
 	t0 = (void*) _a0_obj;
-	vader_struct_snippet$Shelf__Any_t* _a1_obj = (vader_struct_snippet$Shelf__Any_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Shelf__Any_t));
+	vader_struct_snippet$Shelf__AnyObject_t* _a1_obj = (vader_struct_snippet$Shelf__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Shelf__AnyObject_t));
 	vader_obj_header_init(_a1_obj, 8u);
-	_a1_obj->f_item = vader_ref_box(t0);
+	_a1_obj->f_item = t0;
 	t0 = (void*) _a1_obj;
-	t1 = snippet$Shelf$Size$show__Any(t0);
+	t1 = snippet$Shelf$Size$show__AnyObject(t0);
 	std_console$println__string(t1);
 	vader_array_t* _a2_arr = vader_array_new(10u, 2u, 8u, 6u);
 	((int64_t*) _a2_arr->buf->slots)[vader_array_offset(_a2_arr) + 1u] = (int64_t) INT64_C(8);
@@ -1019,49 +1019,51 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a3_obj, 5u);
 	_a3_obj->f_cells = t0;
 	t0 = (void*) _a3_obj;
-	vader_struct_snippet$Grid__Any_t* _a4_obj = (vader_struct_snippet$Grid__Any_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Grid__Any_t));
+	vader_struct_snippet$Grid__AnyObject_t* _a4_obj = (vader_struct_snippet$Grid__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Grid__AnyObject_t));
 	vader_obj_header_init(_a4_obj, 9u);
-	_a4_obj->f_row = vader_ref_box(t0);
+	_a4_obj->f_row = t0;
 	l0 = (void*) _a4_obj;
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(20));
 	l2 = INT64_C(0);
-	l3 = snippet$Grid$First$first__Any(l0);
+	l3 = snippet$Grid$First$first__AnyObject(l0);
 	l2 = std_core$write_int(l1, l2, l3);
 	t1 = std_core$finish_buffer(l1, l2);
 	std_console$println__string(t1);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }
 
-static vader_string_t snippet$Shelf$Size$show__Any(void* l0) {
+static vader_string_t snippet$Shelf$Size$show__AnyObject(void* l0) {
 	vader_box_t l1 = vader_box_null();
 	vader_string_t l2 = 0;
 	vader_string_t l3 = 0;
 	vader_string_t l4 = 0;
-	vader_string_t t0 = 0;
+	void* t0 = NULL;
+	vader_string_t t1 = 0;
 	vader_box_t* gc_roots[1] = { &l1 };
-	void** gc_raw_roots[1] = { &l0 };
-	vader_string_t* gc_atom_roots[4] = { &l2, &l3, &l4, &t0 };
+	void** gc_raw_roots[2] = { &l0, &t0 };
+	vader_string_t* gc_atom_roots[4] = { &l2, &l3, &l4, &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL, 4u, gc_atom_roots,
+		vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL, 4u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	l1 = ((vader_struct_snippet$Shelf__Any_t*) l0)->f_item;
-	l2 = std_core$Display$to_string$$dispatch(((vader_struct_snippet$Shelf__Any_t*) l0)->f_item);
-	l3 = snippet$label(((vader_struct_snippet$Shelf__Any_t*) l0)->f_item);
+	t0 = ((vader_struct_snippet$Shelf__AnyObject_t*) l0)->f_item;
+	l1 = vader_ref_box(t0);
+	l2 = std_core$Display$to_string$$dispatch(vader_ref_box(((vader_struct_snippet$Shelf__AnyObject_t*) l0)->f_item));
+	l3 = snippet$label(vader_ref_box(((vader_struct_snippet$Shelf__AnyObject_t*) l0)->f_item));
 	l4 = snippet$Named$name$$dispatch(l1);
-	t0 = concat_5(l2, 3u, l3, 3u, l4);
-	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	t1 = concat_5(l2, 3u, l3, 3u, l4);
+	{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
-static int64_t snippet$Grid$First$first__Any(void* l0) {
-	vader_box_t l1 = vader_box_null();
+static int64_t snippet$Grid$First$first__AnyObject(void* l0) {
+	void* l1 = NULL;
 	vader_box_t t0 = vader_box_null();
-	vader_box_t* gc_roots[2] = { &l1, &t0 };
-	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 1u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_box_t* gc_roots[1] = { &t0 };
+	void** gc_raw_roots[2] = { &l0, &l1 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	l1 = ((vader_struct_snippet$Grid__Any_t*) l0)->f_row;
-	t0 = std_core$Index$at$$dispatch(l1, vader_box_i64(6u, INT64_C(0)));
+	l1 = ((vader_struct_snippet$Grid__AnyObject_t*) l0)->f_row;
+	t0 = std_core$Index$at$$dispatch(vader_ref_box(l1), vader_box_i64(6u, INT64_C(0)));
 	{ int64_t __vret = ((int64_t) t0.payload.i); vader_gc_top = gc_frame.prev; return __vret; }
 }
 

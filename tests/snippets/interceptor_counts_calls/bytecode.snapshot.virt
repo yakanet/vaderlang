@@ -6,9 +6,9 @@ type 3 scalar i32
 type 4 struct snippet$fib$$Layer { state:13,site:14 }
 type 5 struct snippet$add$$Layer { state:15,site:8 }
 type 6 struct __Tuple_i32_i32_3103e027 { _0:3,_1:3 }
-type 7 struct snippet$Log__Any__i32 {  }
+type 7 struct snippet$Log__AnyObject__i32 {  }
 type 8 struct std_core$Site__snippet_Logged { function:11,module:11,file:11,line:3,column:3,marker:9 }
-type 9 ref _
+type 9 ref obj
 type 10 fn (9) -> 3
 type 11 scalar string
 type 12 struct snippet$Logged { label:11 }
@@ -19,7 +19,7 @@ type 16 struct snippet$Log___Any__Any___i32 {  }
 type 17 struct std_core$Buffer {  }
 type 18 scalar u8
 type 19 array 18
-type 20 struct std_core$Site__Any { function:11,module:11,file:11,line:3,column:3,marker:9 }
+type 20 struct std_core$Site__AnyObject { function:11,module:11,file:11,line:3,column:3,marker:9 }
 type 21 scalar bool
 type 22 fn (2) -> 2
 type 23 struct snippet_counter$Counted {  }
@@ -199,7 +199,7 @@ fn 5 snippet$add (i32,i32) -> i32
   local.get 2   ; layer
   local.get 4   ; $struct_10
   local.get 5   ; $fn_ref_11
-  call 10   ; snippet$logged__Any__i32
+  call 10   ; snippet$logged__AnyObject__i32
   return
 end
 
@@ -219,7 +219,7 @@ fn 6 snippet$fib$$layer$singleton () -> ref
   i32.const 32
   i32.const 1
   local.get 1   ; $idx_9
-  struct.new 20   ; std_core$Site__Any
+  struct.new 20   ; std_core$Site__AnyObject
   local.set 1   ; $idx_9
   local.get 0   ; $struct_1
   local.get 1   ; $idx_9
@@ -247,7 +247,7 @@ fn 8 snippet$add$$layer$singleton () -> ref
   i32.const 40
   i32.const 1
   local.get 1   ; $struct_7
-  struct.new 20   ; std_core$Site__Any
+  struct.new 20   ; std_core$Site__AnyObject
   local.set 1   ; $struct_7
   local.get 0   ; $struct_0
   local.get 1   ; $struct_7
@@ -272,7 +272,7 @@ fn 9 __lambda_snippet_1 (ref) -> i32
   return
 end
 
-fn 10 snippet$logged__Any__i32 (ref,ref,any,ref) -> i32
+fn 10 snippet$logged__AnyObject__i32 (ref,ref,ref,ref) -> i32
   local result i32
   local __p_0 string
   local __p_1 string

@@ -52,7 +52,7 @@ export type_intern_key :: fn(t: Type) -> string = match t {
     is FreeCharType   -> t.display_type()
     is FreeFloatType  -> t.display_type()
     is NeverType      -> t.display_type()
-    is AnyType        -> "Any"
+    is AnyType        -> any_name(t)
 }
 
 /// A tuple's ELEMENT keys as a C-safe identifier fragment: `[i32, string]`
@@ -281,7 +281,7 @@ export type_intern_hash :: fn(t: Type) -> u64 = match t {
     // per-variant tag, or the table forks where the string merged.
     is PrimitiveType  -> bare_hash(t.name)
     is EnumType       -> bare_hash(t.repr.name)
-    is AnyType        -> bare_hash("Any")
+    is AnyType        -> bare_hash(any_name(t))
     is TypeParamType | TypeMetaType | SelfType | UnresolvedType
      | FreeIntType | FreeCharType | FreeFloatType | NeverType -> bare_hash(display_type(t))
     is InferVar       -> leaked_infer_var(t)
@@ -383,7 +383,7 @@ bare_intern_name :: fn(t: Type) -> string = match t {
     is PrimitiveType -> t.name
     is EnumType      -> t.repr.name
     is RangeType     -> storage_integer(t).name
-    is AnyType       -> "Any"
+    is AnyType       -> any_name(t)
     is TypeParamType | TypeMetaType | SelfType | UnresolvedType
      | FreeIntType | FreeCharType | FreeFloatType | NeverType -> display_type(t)
     is InferVar      -> leaked_infer_var(t)

@@ -42,8 +42,8 @@ static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(11u, 1u, &vader_dat
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static int64_t snippet$first__i64(int64_t l0, int64_t l1);
 static int32_t snippet$main(void);
+static void* snippet$pick__AnyObject(void* l0, void* l1);
 static int64_t snippet$pick__i64(int64_t l0, int64_t l1);
-static vader_box_t snippet$pick__snippet_Cfg(vader_box_t l0, vader_box_t l1);
 static void std_console$println__string(vader_string_t l0);
 static void std_console$write(uint8_t l0, vader_string_t l1);
 static int32_t std_console$write_bytes(uint8_t l0, void* l1, int64_t l2);
@@ -59,7 +59,7 @@ static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf)
 const vader_type_info_t vader_type_info_table[12] = {
 	[2] = { .slot_size = 4 },
 	[3] = { .slot_size = 8 },
-	[4] = { .slot_size = 16 },
+	[4] = { .slot_size = 8 },
 	[5] = { .slot_size = 4 },
 	[6] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Cfg_t), .slot_size = 8,
@@ -123,13 +123,12 @@ static int32_t snippet$main(void) {
 	void* l5 = NULL;
 	vader_string_t t0 = 0;
 	void* t1 = NULL;
-	vader_box_t t2 = vader_box_null();
-	int32_t t3;
-	vader_box_t* gc_roots[1] = { &t2 };
-	void** gc_raw_roots[4] = { &l1, &l4, &l5, &t1 };
+	void* t3 = NULL;
+	int32_t t2;
+	void** gc_raw_roots[5] = { &l1, &l4, &l5, &t1, &t3 };
 	vader_string_t* gc_atom_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 4u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l0 = INT64_C(9000000000);
@@ -158,38 +157,38 @@ static int32_t snippet$main(void) {
 	vader_array_t* _a1_slotarr = ((vader_array_t*) t1);
 	VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 	l5 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0));
-	t2 = snippet$pick__snippet_Cfg(vader_ref_box(l1), vader_ref_box(l5));
-	t3 = ((vader_struct_snippet$Cfg_t*) t2.payload.obj)->f_n;
-	l2 = ((int64_t) (int32_t) t3);
+	t1 = snippet$pick__AnyObject(l1, l5);
+	t2 = ((vader_struct_snippet$Cfg_t*) t1)->f_n;
+	l2 = ((int64_t) (int32_t) t2);
 	l0 = std_core$write_int(l4, l0, l2);
 	l0 = std_core$write_string_at(l4, l0, 1u);
 	t1 = (void*) &vader_data_0;
 	vader_array_t* _a2_slotarr = ((vader_array_t*) t1);
 	VADER_ARRAY_RESOLVE_BUF(_a2_slotarr)
 	t1 = vader_array_ref_load_obj(_a2_slotarr->buf, vader_array_offset(_a2_slotarr) + (size_t) INT64_C(0));
-	t2 = snippet$pick__snippet_Cfg(vader_ref_box(t1), vader_ref_box(l1));
-	t3 = ((vader_struct_snippet$Cfg_t*) t2.payload.obj)->f_n;
-	l2 = ((int64_t) (int32_t) t3);
+	t3 = snippet$pick__AnyObject(t1, l1);
+	t2 = ((vader_struct_snippet$Cfg_t*) t3)->f_n;
+	l2 = ((int64_t) (int32_t) t2);
 	l0 = std_core$write_int(l4, l0, l2);
 	l0 = std_core$write_string_at(l4, l0, 1u);
 	t1 = (void*) &vader_data_0;
 	vader_array_t* _a3_slotarr = ((vader_array_t*) t1);
 	VADER_ARRAY_RESOLVE_BUF(_a3_slotarr)
 	l5 = vader_array_ref_load_obj(_a3_slotarr->buf, vader_array_offset(_a3_slotarr) + (size_t) INT64_C(0));
-	t2 = snippet$pick__snippet_Cfg(vader_ref_box(l1), vader_ref_box(l5));
-	t3 = ((vader_struct_snippet$Cfg_t*) t2.payload.obj)->f_n;
-	l2 = ((int64_t) (int32_t) t3);
+	t1 = snippet$pick__AnyObject(l1, l5);
+	t2 = ((vader_struct_snippet$Cfg_t*) t1)->f_n;
+	l2 = ((int64_t) (int32_t) t2);
 	l0 = std_core$write_int(l4, l0, l2);
 	t0 = std_core$finish_buffer(l4, l0);
 	std_console$println__string(t0);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }
 
-static int64_t snippet$pick__i64(int64_t l0, int64_t l1) {
+static void* snippet$pick__AnyObject(void* l0, void* l1) {
 	return l1;
 }
 
-static vader_box_t snippet$pick__snippet_Cfg(vader_box_t l0, vader_box_t l1) {
+static int64_t snippet$pick__i64(int64_t l0, int64_t l1) {
 	return l1;
 }
 

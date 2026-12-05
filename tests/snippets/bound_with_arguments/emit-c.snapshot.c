@@ -752,8 +752,8 @@ static void* snippet$Points$std_core$Add$add(void* l0, void* l1);
 static int64_t snippet$both__snippet_Money__(void* l0);
 static int32_t snippet$feed__snippet_Cfg(void* l0);
 static int32_t snippet$main(void);
-static vader_box_t snippet$relay__snippet_Points(vader_box_t l0);
-static vader_box_t snippet$twice__Any(vader_box_t l0);
+static void* snippet$relay__AnyObject(void* l0);
+static void* snippet$twice__AnyObject(void* l0);
 static double snippet$twice__f64(double l0);
 static int32_t snippet$twice__i32(int32_t l0);
 static void* snippet$twice__snippet_Grams(void* l0);
@@ -829,7 +829,7 @@ const vader_type_info_t vader_type_info_table[23] = {
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2u,
 	},
 	[8] = { .slot_size = 8 },
-	[9] = { .slot_size = 16 },
+	[9] = { .slot_size = 8 },
 	[10] = { .slot_size = 8 },
 	[11] = { .slot_size = 8 },
 	[12] = { .slot_size = 4 },
@@ -964,12 +964,10 @@ static int32_t snippet$main(void) {
 	void* t2 = NULL;
 	void* t3 = NULL;
 	int32_t t4;
-	vader_box_t t5 = vader_box_null();
-	vader_box_t* gc_roots[1] = { &t5 };
 	void** gc_raw_roots[5] = { &l4, &l6, &l7, &t2, &t3 };
 	vader_string_t* gc_atom_roots[2] = { &l2, &t1 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 5u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		vader_gc_top, 0u, 5u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	l0 = snippet$twice__i32(INT32_C(3));
@@ -1041,8 +1039,8 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a4_obj, 3u);
 	_a4_obj->f_n = INT32_C(5);
 	t2 = (void*) _a4_obj;
-	t5 = snippet$relay__snippet_Points(vader_ref_box(t2));
-	t4 = ((vader_struct_snippet$Points_t*) t5.payload.obj)->f_n;
+	t3 = snippet$relay__AnyObject(t2);
+	t4 = ((vader_struct_snippet$Points_t*) t3)->f_n;
 	l5 = ((int64_t) (int32_t) t4);
 	l3 = std_core$write_int(l4, l3, l5);
 	t1 = std_core$finish_buffer(l4, l3);
@@ -1096,13 +1094,14 @@ static int32_t snippet$feed__snippet_Cfg(void* l0) {
 	return t0;
 }
 
-static vader_box_t snippet$twice__Any(vader_box_t l0) {
+static void* snippet$twice__AnyObject(void* l0) {
 	vader_box_t t0 = vader_box_null();
-	vader_box_t* gc_roots[2] = { &l0, &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 0u, gc_roots, NULL, 0u, NULL };
+	vader_box_t* gc_roots[1] = { &t0 };
+	void** gc_raw_roots[1] = { &l0 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	t0 = std_core$Add$add$$dispatch(l0, l0);
-	{ vader_box_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	t0 = std_core$Add$add$$dispatch(vader_ref_box(l0), vader_ref_box(l0));
+	{ void* __vret = t0.payload.obj; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 static double snippet$twice__f64(double l0) {
@@ -1139,9 +1138,9 @@ static uint64_t snippet$twice__u64(uint64_t l0) {
 	return (uint64_t) (int64_t) t0;
 }
 
-static vader_box_t snippet$relay__snippet_Points(vader_box_t l0) {
-	vader_box_t t0;
-	t0 = snippet$twice__Any(l0);
+static void* snippet$relay__AnyObject(void* l0) {
+	void* t0;
+	t0 = snippet$twice__AnyObject(l0);
 	return t0;
 }
 

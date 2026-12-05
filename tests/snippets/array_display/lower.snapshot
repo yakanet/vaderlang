@@ -27,7 +27,7 @@
   snippet.Box.to_string :: fn(self: Box) -> string {  // snippet$Box$std_core$Display$to_string
       concat_2("Box ", @vcall(std.core.Display.to_string, self.value))
   }
-  snippet.show<Box> :: fn(value: Any) -> string {  // snippet$show__snippet_Box
+  snippet.show<Box> :: fn(value: AnyObject) -> string {  // snippet$show__AnyObject
       concat_3("<", @vcall(std.core.Display.to_string, value), ">")
   }
   snippet.listed<f64> :: fn(values: f64[]) -> string {  // snippet$listed__f64

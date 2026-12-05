@@ -9,7 +9,7 @@ type 6 scalar i32
 type 7 array 2
 type 8 struct std_core$Range__i32 { start:6,end:6,inclusive:21,done:21,cursor:6 }
 type 9 scalar i64
-type 10 ref _
+type 10 ref obj
 type 11 struct __lambda_env_snippet_1 { cap_0:2 }
 type 12 union any 6,13
 type 13 struct std_core$Stop {  }
@@ -138,14 +138,14 @@ fn 3 snippet$main () -> i32
   local $cast_45 i64
   i32.const 1
   struct.new 2   ; snippet$P
-  call 9   ; snippet$passed__snippet_P
+  call 8   ; snippet$passed__AnyObject
   local.set 0   ; $call_3
   string.const 4   ; "bound as argument, struct: "
   local.get 0   ; $call_3
   call 16   ; concat_2
   call 70   ; std_console$println__string
   i32.const 7
-  call 8   ; snippet$passed__i32
+  call 9   ; snippet$passed__i32
   local.set 0   ; $call_3
   string.const 5   ; "bound as argument, i32: "
   local.get 0   ; $call_3
@@ -153,7 +153,7 @@ fn 3 snippet$main () -> i32
   call 70   ; std_console$println__string
   i32.const 3
   struct.new 2   ; snippet$P
-  call 10   ; snippet$returned__snippet_P
+  call 10   ; snippet$returned__AnyObject
   call 1   ; snippet$show
   local.set 0   ; $call_3
   string.const 6   ; "bound as return: "
@@ -356,20 +356,20 @@ fn 7 snippet$stepped__std_core_Range_i32_ (ref) -> i32
   return
 end
 
-fn 8 snippet$passed__i32 (i32) -> string
+fn 8 snippet$passed__AnyObject (ref) -> string
+  local.get 0   ; arg 0
+  call 1   ; snippet$show
+  return
+end
+
+fn 9 snippet$passed__i32 (i32) -> string
   local.get 0   ; arg 0
   retag 6   ; i32
   call 1   ; snippet$show
   return
 end
 
-fn 9 snippet$passed__snippet_P (any) -> string
-  local.get 0   ; arg 0
-  call 1   ; snippet$show
-  return
-end
-
-fn 10 snippet$returned__snippet_P (any) -> any
+fn 10 snippet$returned__AnyObject (ref) -> any
   local.get 0   ; arg 0
   return
 end

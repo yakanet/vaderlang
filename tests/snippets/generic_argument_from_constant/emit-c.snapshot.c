@@ -5,7 +5,7 @@
 #include <string.h>
 
 typedef struct vader_struct_snippet$Point_t vader_struct_snippet$Point_t;
-typedef struct vader_struct_snippet$Box__Any_t vader_struct_snippet$Box__Any_t;
+typedef struct vader_struct_snippet$Box__AnyObject_t vader_struct_snippet$Box__AnyObject_t;
 typedef struct vader_struct_snippet$Box__snippet_Point_t vader_struct_snippet$Box__snippet_Point_t;
 typedef struct vader_struct_std_core$Buffer_t vader_struct_std_core$Buffer_t;
 
@@ -13,13 +13,13 @@ struct vader_struct_snippet$Point_t {
 	vader_obj_header_t header;
 	int32_t f_x;
 };
-struct vader_struct_snippet$Box__Any_t {
+struct vader_struct_snippet$Box__AnyObject_t {
 	vader_obj_header_t header;
-	vader_box_t f_v;
+	void* f_v;
 };
 struct vader_struct_snippet$Box__snippet_Point_t {
 	vader_obj_header_t header;
-	vader_box_t f_v;
+	void* f_v;
 };
 struct vader_struct_std_core$Buffer_t {
 	vader_obj_header_t header;
@@ -52,9 +52,9 @@ static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(13u, 1u, &vader_dat
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static int32_t snippet$double(void* l0);
 static int32_t snippet$main(void);
-static int32_t snippet$show__snippet_Point(vader_box_t l0);
+static int32_t snippet$show__AnyObject(void* l0);
 static int32_t snippet$through_param(void* l0);
-static void* snippet$wrap__snippet_Point(vader_box_t l0);
+static void* snippet$wrap__AnyObject(void* l0);
 static void std_console$println__string(vader_string_t l0);
 static void std_console$write(uint8_t l0, vader_string_t l1);
 static int32_t std_console$write_bytes(uint8_t l0, void* l1, int64_t l2);
@@ -73,19 +73,19 @@ const vader_type_info_t vader_type_info_table[15] = {
 		.slot_size = 8,
 	},
 	[3] = { .slot_size = 4 },
-	[4] = { .slot_size = 16 },
+	[4] = { .slot_size = 8 },
 	[5] = {
-		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Box__Any_t),
+		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Box__AnyObject_t),
 		.slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Box__Any_t, f_v) },
-		.ptr_count = 1,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Box__AnyObject_t, f_v) },
+		.ref_count = 1,
 	},
 	[6] = { .slot_size = 4 },
 	[7] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Box__snippet_Point_t),
 		.slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Box__snippet_Point_t, f_v) },
-		.ptr_count = 1,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Box__snippet_Point_t, f_v) },
+		.ref_count = 1,
 	},
 	[8] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
@@ -151,9 +151,9 @@ static int32_t snippet$through_param(void* l0) {
 	void** gc_raw_roots[2] = { &l0, &t0 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	l1 = snippet$show__snippet_Point(vader_ref_box(l0));
-	t0 = snippet$wrap__snippet_Point(vader_ref_box(l0));
-	l2 = ((vader_struct_snippet$Point_t*) ((vader_struct_snippet$Box__snippet_Point_t*) t0)->f_v.payload.obj)->f_x;
+	l1 = snippet$show__AnyObject(l0);
+	t0 = snippet$wrap__AnyObject(l0);
+	l2 = ((vader_struct_snippet$Point_t*) ((vader_struct_snippet$Box__snippet_Point_t*) t0)->f_v)->f_x;
 	t1 = vader_chk_add(i32, l1, l2);
 	{ int32_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -237,7 +237,7 @@ static int32_t snippet$main(void) {
 	l1 = l3;
 	l2 = (void*) vader_buffer_new((size_t) INT64_C(83));
 	l4 = INT64_C(0);
-	t2 = snippet$show__snippet_Point(vader_ref_box(l0));
+	t2 = snippet$show__AnyObject(l0);
 	l5 = ((int64_t) (int32_t) t2);
 	l4 = std_core$write_int(l2, l4, l5);
 	l4 = std_core$write_string_at(l2, l4, 1u);
@@ -267,17 +267,16 @@ static int32_t snippet$main(void) {
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }
 
-static int32_t snippet$show__snippet_Point(vader_box_t l0) {
+static int32_t snippet$show__AnyObject(void* l0) {
 	return INT32_C(1);
 }
 
-static void* snippet$wrap__snippet_Point(vader_box_t l0) {
+static void* snippet$wrap__AnyObject(void* l0) {
 	void* t0 = NULL;
-	vader_box_t* gc_roots[1] = { &l0 };
-	void** gc_raw_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL };
+	void** gc_raw_roots[2] = { &l0, &t0 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_struct_snippet$Box__Any_t* _a0_obj = (vader_struct_snippet$Box__Any_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Box__Any_t));
+	vader_struct_snippet$Box__AnyObject_t* _a0_obj = (vader_struct_snippet$Box__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Box__AnyObject_t));
 	vader_obj_header_init(_a0_obj, 5u);
 	_a0_obj->f_v = l0;
 	t0 = (void*) _a0_obj;

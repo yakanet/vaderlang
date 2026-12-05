@@ -574,12 +574,23 @@ export BcUnion :: struct {
     variants: i32[]
 }
 
-/// Open reference type: `ref any` from the verifier's PoV. Only used
-/// for trait-typed slots that escaped monomorphization. `trait_name`
-/// is `""` for the wildcard `ref _` form.
+/// Open reference type: a trait value (`ref <trait>`), a slot no instance
+/// settled (`ref _`), both boxes, or an erased object (`ref obj`), a bare
+/// pointer whose header names its type. `trait_name` is `""` for the last two.
 export BcRef :: struct {
     trait_name: string
+    /// `ref obj` : held as a pointer, not a box.
+    object: bool = false
 }
+
+/// True when a value of row `t` is an open `ref` held as a box : it may box a
+/// scalar, where `ref obj` holds only objects.
+///
+/// @param t  the type-table row.
+export is_boxed_ref :: fn(t: BcType) -> bool = t is BcRef && !t.object
+
+/// The row of an erased object, `ref obj`.
+export OBJECT_REF :: BcRef { .trait_name = "", .object = true }
 
 /// Function-value signature. Referenced by `call.indirect` to validate
 /// the call-site stack shape and (in C-emit) to pick the right function-
@@ -641,15 +652,15 @@ VOID_BYTES :: @comptime i32(primitive_size("void"))
 POINTER_BYTES :: @comptime i32(primitive_size("CPointer"))
 
 /// Value class of a slot of type-table row `t`: a scalar's, a nominal's and a
-/// union's own, `.Ref` (a bare pointer) for a struct, an array and a fn value,
-/// `.Any` (a box) for an open `ref`. The C declaration, the collector's field
+/// union's own, `.Ref` (a bare pointer) for a struct, an array, a fn value and
+/// `ref obj`, `.Any` (a box) for any other open `ref`. The C declaration, the collector's field
 /// buckets and the boxing of a scalar entering the slot all read it.
 ///
 /// @param t  the type-table row.
 export class_of_row :: fn(t: BcType) -> ValType = match t {
     is BcScalar | BcNominal | BcUnion -> t.val
     is BcStruct | BcArray | BcFn      -> .Ref
-    is BcRef                          -> .Any
+    is BcRef                          -> if t.object { .Ref } else { .Any }
 }
 
 /// True when a slot of type-table row `types[index]` is a box, which a scalar
@@ -673,8 +684,8 @@ export size_of_bc_type :: fn(t: BcType) -> i32 = size_of_val_type(class_of_row(t
 ///
 /// A concrete heap ref (struct/array/fn), and a union held as a ref (`Expr[]`,
 /// `T | null`): stores as a raw `void*` slot (`.Ref`, 8 B), the tag recovered from
-/// each referent's header on read. A `BcRef` (erased trait, may box a scalar) and
-/// a union held as a box stay `Boxed` (16 B).
+/// each referent's header on read, and so does `ref obj`. Any other `BcRef` (an
+/// erased trait, may box a scalar) and a union held as a box stay `Boxed` (16 B).
 /// Access sites runtime-dispatch on `buf->element_kind` because the SAME array type
 /// is constructed `Ref` at a concrete site but `Boxed` in erased generic code.
 ///
@@ -685,7 +696,7 @@ export array_kind_of :: fn(element: BcType) -> ArrayKind = match element {
     is BcStruct -> .Ref
     is BcArray -> .Ref
     is BcFn -> .Ref
-    is BcRef -> .Boxed
+    is BcRef -> array_kind_of_val(class_of_row(element))
 }
 
 /// The class of a scalar stored at `kind`, `.Any` for a slot that is a box or a
@@ -763,7 +774,7 @@ export bc_type_key :: fn(types: BcType[], idx: i32) -> string {
         // monomorphisation, and descending would not terminate on a recursive
         // struct.
         is BcStruct    -> "s:${t.name}"
-        is BcRef       -> "r:${t.trait_name}"
+        is BcRef       -> if t.object { "r:obj" } else { "r:${t.trait_name}" }
         is BcArray     -> "a:<${bc_type_key(types, t.element)}>"
         is BcUnion     -> "u:<${key_join(types, t.variants, "|")}>"
         is BcFn        -> "f:(${key_join(types, t.params, "|")})->${bc_type_key(types, t.return_type)}"

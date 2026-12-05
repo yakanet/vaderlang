@@ -33,7 +33,7 @@
           __off_5: i64 = 0
           __off_5 = std.core.write_bool(__buf_4, __off_5, snippet.is_absent<null | string>(name))
           __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
-          __off_5 = std.core.write_bool(__buf_4, __off_5, snippet.is_absent<i32 | null>(Point { .x = 1, .y = 2 }))
+          __off_5 = std.core.write_bool(__buf_4, __off_5, snippet.is_absent<Point>(Point { .x = 1, .y = 2 }))
           std.core.finish_buffer(__buf_4, __off_5)
       } :string)
       std.console.println<string>({
@@ -57,6 +57,9 @@
           std.core.finish_buffer(__buf_10, __off_11)
       } :string)
       return 0
+  }
+  snippet.is_absent<Point> :: fn(x: AnyObject) -> bool {  // snippet$is_absent__AnyObject
+      x is null
   }
   snippet.is_absent<i32> :: fn(x: i32) -> bool {  // snippet$is_absent__i32
       false

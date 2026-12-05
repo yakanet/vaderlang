@@ -7,10 +7,10 @@
 typedef struct vader_struct_snippet$Label_t vader_struct_snippet$Label_t;
 typedef struct vader_struct_snippet$Box__i32_t vader_struct_snippet$Box__i32_t;
 typedef struct vader_struct_snippet$Box__string_t vader_struct_snippet$Box__string_t;
-typedef struct vader_struct_snippet$Wrap__Any_t vader_struct_snippet$Wrap__Any_t;
+typedef struct vader_struct_snippet$Wrap__AnyObject_t vader_struct_snippet$Wrap__AnyObject_t;
 typedef struct vader_struct_snippet$Wrap__snippet_Label_t vader_struct_snippet$Wrap__snippet_Label_t;
 typedef struct vader_struct_snippet$Wrap__snippet_Wrap_snippet_Label__t vader_struct_snippet$Wrap__snippet_Wrap_snippet_Label__t;
-typedef struct vader_struct_snippet$Wrap__snippet_Wrap_Any__t vader_struct_snippet$Wrap__snippet_Wrap_Any__t;
+typedef struct vader_struct_snippet$Wrap__snippet_Wrap_AnyObject__t vader_struct_snippet$Wrap__snippet_Wrap_AnyObject__t;
 typedef struct vader_struct_std_core$Buffer_t vader_struct_std_core$Buffer_t;
 
 struct vader_struct_snippet$Label_t {
@@ -25,21 +25,21 @@ struct vader_struct_snippet$Box__string_t {
 	vader_obj_header_t header;
 	vader_string_t f_value;
 };
-struct vader_struct_snippet$Wrap__Any_t {
+struct vader_struct_snippet$Wrap__AnyObject_t {
 	vader_obj_header_t header;
-	vader_box_t f_inner;
+	void* f_inner;
 };
 struct vader_struct_snippet$Wrap__snippet_Label_t {
 	vader_obj_header_t header;
-	vader_box_t f_inner;
+	void* f_inner;
 };
 struct vader_struct_snippet$Wrap__snippet_Wrap_snippet_Label__t {
 	vader_obj_header_t header;
-	vader_box_t f_inner;
+	void* f_inner;
 };
-struct vader_struct_snippet$Wrap__snippet_Wrap_Any__t {
+struct vader_struct_snippet$Wrap__snippet_Wrap_AnyObject__t {
 	vader_obj_header_t header;
-	vader_box_t f_inner;
+	void* f_inner;
 };
 struct vader_struct_std_core$Buffer_t {
 	vader_obj_header_t header;
@@ -771,7 +771,7 @@ static vader_string_t concat_3(vader_string_t l0, vader_string_t l1, vader_strin
 static vader_string_t snippet$Box$std_core$Display$to_string__i32(void* l0);
 static vader_string_t snippet$Box$std_core$Display$to_string__string$1(void* l0);
 static vader_string_t snippet$Label$std_core$Display$to_string(void* l0);
-static vader_string_t snippet$Wrap$std_core$Display$to_string__Any(void* l0);
+static vader_string_t snippet$Wrap$std_core$Display$to_string__AnyObject(void* l0);
 static int32_t snippet$main(void);
 static void std_console$println__string(vader_string_t l0);
 static void std_console$write(uint8_t l0, vader_string_t l1);
@@ -849,29 +849,29 @@ const vader_type_info_t vader_type_info_table[26] = {
 		.string_count = 1,
 	},
 	[7] = {
-		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Wrap__Any_t),
+		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Wrap__AnyObject_t),
 		.slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Wrap__Any_t, f_inner) },
-		.ptr_count = 1,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Wrap__AnyObject_t, f_inner) },
+		.ref_count = 1,
 	},
 	[8] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Wrap__snippet_Label_t),
 		.slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Wrap__snippet_Label_t, f_inner) },
-		.ptr_count = 1,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Wrap__snippet_Label_t, f_inner) },
+		.ref_count = 1,
 	},
-	[9] = { .slot_size = 16 },
+	[9] = { .slot_size = 8 },
 	[10] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_snippet$Wrap__snippet_Wrap_snippet_Label__t), .slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Wrap__snippet_Wrap_snippet_Label__t, f_inner) },
-		.ptr_count = 1,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Wrap__snippet_Wrap_snippet_Label__t, f_inner) },
+		.ref_count = 1,
 	},
 	[11] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
-		.size = sizeof(vader_struct_snippet$Wrap__snippet_Wrap_Any__t), .slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Wrap__snippet_Wrap_Any__t, f_inner) },
-		.ptr_count = 1,
+		.size = sizeof(vader_struct_snippet$Wrap__snippet_Wrap_AnyObject__t), .slot_size = 8,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Wrap__snippet_Wrap_AnyObject__t, f_inner) },
+		.ref_count = 1,
 	},
 	[12] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
@@ -988,16 +988,16 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a2_obj, 2u);
 	_a2_obj->f_text = 5u;
 	t1 = (void*) _a2_obj;
-	vader_struct_snippet$Wrap__Any_t* _a3_obj = (vader_struct_snippet$Wrap__Any_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Wrap__Any_t));
+	vader_struct_snippet$Wrap__AnyObject_t* _a3_obj = (vader_struct_snippet$Wrap__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Wrap__AnyObject_t));
 	vader_obj_header_init(_a3_obj, 7u);
-	_a3_obj->f_inner = vader_ref_box(t1);
+	_a3_obj->f_inner = t1;
 	l0 = (void*) _a3_obj;
-	vader_struct_snippet$Wrap__snippet_Wrap_Any__t* _a4_obj = (vader_struct_snippet$Wrap__snippet_Wrap_Any__t*) vader_gc_alloc(sizeof(vader_struct_snippet$Wrap__snippet_Wrap_Any__t));
+	vader_struct_snippet$Wrap__snippet_Wrap_AnyObject__t* _a4_obj = (vader_struct_snippet$Wrap__snippet_Wrap_AnyObject__t*) vader_gc_alloc(sizeof(vader_struct_snippet$Wrap__snippet_Wrap_AnyObject__t));
 	vader_obj_header_init(_a4_obj, 11u);
-	_a4_obj->f_inner = vader_ref_box(l0);
+	_a4_obj->f_inner = l0;
 	l1 = (void*) _a4_obj;
-	l2 = snippet$Wrap$std_core$Display$to_string__Any(l0);
-	l3 = snippet$Wrap$std_core$Display$to_string__Any(l1);
+	l2 = snippet$Wrap$std_core$Display$to_string__AnyObject(l0);
+	l3 = snippet$Wrap$std_core$Display$to_string__AnyObject(l1);
 	t0 = concat_3(l2, 4u, l3);
 	std_console$println__string(t0);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
@@ -1038,7 +1038,7 @@ static vader_string_t snippet$Box$std_core$Display$to_string__string$1(void* l0)
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
-static vader_string_t snippet$Wrap$std_core$Display$to_string__Any(void* l0) {
+static vader_string_t snippet$Wrap$std_core$Display$to_string__AnyObject(void* l0) {
 	vader_string_t l1 = 0;
 	vader_string_t t0 = 0;
 	void** gc_raw_roots[1] = { &l0 };
@@ -1047,7 +1047,7 @@ static vader_string_t snippet$Wrap$std_core$Display$to_string__Any(void* l0) {
 		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	l1 = std_core$Display$to_string$$dispatch(((vader_struct_snippet$Wrap__Any_t*) l0)->f_inner);
+	l1 = std_core$Display$to_string$$dispatch(vader_ref_box(((vader_struct_snippet$Wrap__AnyObject_t*) l0)->f_inner));
 	t0 = concat_2(8u, l1);
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -2256,7 +2256,7 @@ static vader_string_t std_core$Display$to_string$$dispatch(vader_box_t recv) {
 		case 2u: return snippet$Label$std_core$Display$to_string(recv.payload.obj);
 		case 5u: return snippet$Box$std_core$Display$to_string__i32(recv.payload.obj);
 		case 6u: return snippet$Box$std_core$Display$to_string__string$1(recv.payload.obj);
-		case 7u: return snippet$Wrap$std_core$Display$to_string__Any(recv.payload.obj);
+		case 7u: return snippet$Wrap$std_core$Display$to_string__AnyObject(recv.payload.obj);
 		case 15u: return std_core$i8$Display$to_string(((int8_t) recv.payload.i));
 		case 16u: return std_core$i16$Display$to_string(((int16_t) recv.payload.i));
 		case 4u: return std_core$i32$Display$to_string(((int32_t) recv.payload.i));

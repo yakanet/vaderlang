@@ -4,15 +4,15 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef struct vader_struct___Tuple_Any_Any_7e2af780_t vader_struct___Tuple_Any_Any_7e2af780_t;
+typedef struct vader_struct___Tuple_AnyObject_AnyObject_89f9aebf_t vader_struct___Tuple_AnyObject_AnyObject_89f9aebf_t;
 typedef struct vader_struct_snippet$Cfg_t vader_struct_snippet$Cfg_t;
 typedef struct vader_struct_std_core$Buffer_t vader_struct_std_core$Buffer_t;
 typedef struct vader_struct___Tuple_Array_i32_Array_i32__40b28492_t vader_struct___Tuple_Array_i32_Array_i32__40b28492_t;
 
-struct vader_struct___Tuple_Any_Any_7e2af780_t {
+struct vader_struct___Tuple_AnyObject_AnyObject_89f9aebf_t {
 	vader_obj_header_t header;
-	vader_box_t f__0;
-	vader_box_t f__1;
+	void* f__0;
+	void* f__1;
 };
 struct vader_struct_snippet$Cfg_t {
 	vader_obj_header_t header;
@@ -59,8 +59,8 @@ static const vader_array_t vader_data_1 = VADER_STATIC_ARRAY(2u, 2u, &vader_data
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static int32_t snippet$main(void);
 static void* snippet$make(void);
-static void* snippet$pair__i32__(vader_box_t l0, vader_box_t l1);
-static vader_box_t snippet$pick__i32__(vader_box_t l0, vader_box_t l1);
+static void* snippet$pair__AnyObject(void* l0, void* l1);
+static void* snippet$pick__AnyObject(void* l0, void* l1);
 static void std_console$println__string(vader_string_t l0);
 static void std_console$write(uint8_t l0, vader_string_t l1);
 static int32_t std_console$write_bytes(uint8_t l0, void* l1, int64_t l2);
@@ -79,12 +79,12 @@ const vader_type_info_t vader_type_info_table[15] = {
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3u,
 	},
 	[3] = { .slot_size = 4 },
-	[4] = { .slot_size = 16 },
+	[4] = { .slot_size = 8 },
 	[5] = {
-		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct___Tuple_Any_Any_7e2af780_t),
-		.slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct___Tuple_Any_Any_7e2af780_t, f__0), offsetof(vader_struct___Tuple_Any_Any_7e2af780_t, f__1) },
-		.ptr_count = 2,
+		.kind = VADER_TYPE_KIND_STRUCT,
+		.size = sizeof(vader_struct___Tuple_AnyObject_AnyObject_89f9aebf_t), .slot_size = 8,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct___Tuple_AnyObject_AnyObject_89f9aebf_t, f__0), offsetof(vader_struct___Tuple_AnyObject_AnyObject_89f9aebf_t, f__1) },
+		.ref_count = 2,
 	},
 	[6] = { .slot_size = 4 },
 	[7] = {
@@ -176,14 +176,12 @@ static int32_t snippet$main(void) {
 	void* l6 = NULL;
 	int64_t l7, l8;
 	void* t0 = NULL;
-	vader_box_t t1 = vader_box_null();
-	int32_t t2;
-	vader_string_t t3 = 0;
-	vader_box_t* gc_roots[1] = { &t1 };
+	int32_t t1;
+	vader_string_t t2 = 0;
 	void** gc_raw_roots[8] = { &l0, &l1, &l2, &l3, &l4, &l5, &l6, &t0 };
-	vader_string_t* gc_atom_roots[1] = { &t3 };
+	vader_string_t* gc_atom_roots[1] = { &t2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 8u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+		vader_gc_top, 0u, 8u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_struct_snippet$Cfg_t* _a0_obj = (vader_struct_snippet$Cfg_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Cfg_t));
@@ -194,25 +192,22 @@ static int32_t snippet$main(void) {
 	vader_array_t* _a1_slotarr = ((vader_array_t*) t0);
 	VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 	l1 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0));
-	t1 = snippet$pick__i32__(vader_ref_box(l0), vader_ref_box(l1));
-	l0 = t1.payload.obj;
+	l0 = snippet$pick__AnyObject(l0, l1);
 	l1 = snippet$make();
 	l2 = (void*) &vader_data_1;
-	t1 = snippet$pick__i32__(vader_ref_box(l1), vader_ref_box(l2));
-	l2 = t1.payload.obj;
+	l2 = snippet$pick__AnyObject(l1, l2);
 	t0 = (void*) &vader_data_1;
-	t1 = snippet$pick__i32__(vader_ref_box(t0), vader_ref_box(l1));
-	l3 = t1.payload.obj;
+	l3 = snippet$pick__AnyObject(t0, l1);
 	t0 = (void*) &vader_data_1;
 	l4 = vader_host___copy__i32__(t0);
-	l4 = snippet$pair__i32__(vader_ref_box(l1), vader_ref_box(l4));
-	l5 = (((vader_obj_header_t*) l4)->type_index == 5u ? ((vader_struct___Tuple_Any_Any_7e2af780_t*) l4)->f__0.payload.obj : ((vader_struct___Tuple_Array_i32_Array_i32__40b28492_t*) l4)->f__0);
-	l4 = (((vader_obj_header_t*) l4)->type_index == 5u ? ((vader_struct___Tuple_Any_Any_7e2af780_t*) l4)->f__1.payload.obj : ((vader_struct___Tuple_Array_i32_Array_i32__40b28492_t*) l4)->f__1);
+	l4 = snippet$pair__AnyObject(l1, l4);
+	l5 = (((vader_obj_header_t*) l4)->type_index == 5u ? ((vader_struct___Tuple_AnyObject_AnyObject_89f9aebf_t*) l4)->f__0 : ((vader_struct___Tuple_Array_i32_Array_i32__40b28492_t*) l4)->f__0);
+	l4 = (((vader_obj_header_t*) l4)->type_index == 5u ? ((vader_struct___Tuple_AnyObject_AnyObject_89f9aebf_t*) l4)->f__1 : ((vader_struct___Tuple_Array_i32_Array_i32__40b28492_t*) l4)->f__1);
 	vader_array_push_i32((vader_array_t*) l1, INT32_C(4));
 	l6 = (void*) vader_buffer_new((size_t) INT64_C(125));
 	l7 = INT64_C(0);
-	t2 = ((vader_struct_snippet$Cfg_t*) l0)->f_n;
-	l8 = ((int64_t) (int32_t) t2);
+	t1 = ((vader_struct_snippet$Cfg_t*) l0)->f_n;
+	l8 = ((int64_t) (int32_t) t1);
 	l7 = std_core$write_int(l6, l7, l8);
 	l7 = std_core$write_string_at(l6, l7, 1u);
 	l8 = vader_array_length(((vader_array_t*) l2));
@@ -229,22 +224,21 @@ static int32_t snippet$main(void) {
 	l7 = std_core$write_string_at(l6, l7, 1u);
 	l8 = vader_array_length(((vader_array_t*) l1));
 	l7 = std_core$write_int(l6, l7, l8);
-	t3 = std_core$finish_buffer(l6, l7);
-	std_console$println__string(t3);
+	t2 = std_core$finish_buffer(l6, l7);
+	std_console$println__string(t2);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }
 
-static vader_box_t snippet$pick__i32__(vader_box_t l0, vader_box_t l1) {
+static void* snippet$pick__AnyObject(void* l0, void* l1) {
 	return l1;
 }
 
-static void* snippet$pair__i32__(vader_box_t l0, vader_box_t l1) {
+static void* snippet$pair__AnyObject(void* l0, void* l1) {
 	void* t0 = NULL;
-	vader_box_t* gc_roots[2] = { &l0, &l1 };
-	void** gc_raw_roots[1] = { &t0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 2u, 1u, gc_roots, gc_raw_roots, 0u, NULL };
+	void** gc_raw_roots[3] = { &l0, &l1, &t0 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_struct___Tuple_Any_Any_7e2af780_t* _a0_obj = (vader_struct___Tuple_Any_Any_7e2af780_t*) vader_gc_alloc(sizeof(vader_struct___Tuple_Any_Any_7e2af780_t));
+	vader_struct___Tuple_AnyObject_AnyObject_89f9aebf_t* _a0_obj = (vader_struct___Tuple_AnyObject_AnyObject_89f9aebf_t*) vader_gc_alloc(sizeof(vader_struct___Tuple_AnyObject_AnyObject_89f9aebf_t));
 	vader_obj_header_init(_a0_obj, 5u);
 	_a0_obj->f__0 = l0;
 	_a0_obj->f__1 = l1;

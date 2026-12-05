@@ -308,14 +308,22 @@ value types or reference types:
 
 - **Primitive value types**: the fixed-width integers, `f32`, `f64`, `bool`, `char`,
   `string`, an integer range, an enum, and a distinct type over any of these.
-- **Reference types**: structs, arrays, tuples, closures, all a uniform pointer at
-  run time.
+- **Reference types**: structs, arrays, tuples, closures and unions of these with
+  `null`, all a pointer at run time, and the types held in a box (trait values, a
+  union holding a scalar).
+
+A type argument that is not kept is erased by how it is held (`erased_as`,
+`vader/lower/subst.vader`, ADR 0201): one held as a pointer becomes `AnyObject`, a
+pointer whose header gives its type, any other `Any`, a 16-byte box.
 
 | Flavor | When | Representation |
 |---|---|---|
 | **Mono** | a free function whose code depends on the concrete type of a type parameter | one fully substituted body per instance (`second__i32`) |
-| **Mixed** | at least one type argument is primitive | primitives stay concrete and unboxed (`Box<i64>` stores a raw `i64`), references are erased; one body per primitive shape (`Box__i64`, `Box__f32`) |
-| **Erased** | every type argument is a reference type | every type parameter becomes an erased slot (`Any`, natively a 16-byte box holding the pointer and its tag); identical instances share one body, and a trait call dispatches on the value's tag |
+| **Mixed** | at least one type argument is primitive or erases to `AnyObject` | primitives stay concrete and unboxed (`Box<i64>` stores a raw `i64`), the others are erased; one body per shape (`Box__i64`, `Box__AnyObject`) |
+| **Erased** | every type argument erases to `Any` | every type parameter is a box holding the value and its tag; identical instances share one body |
+
+A trait call on an erased value dispatches on its tag, read from the box or from
+the object's header.
 
 The erased instances of a generic struct share one body and one tag: nothing in a
 value tells `Box<Foo>` from `Box<Bar>`, and the type checker refuses a type test,

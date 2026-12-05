@@ -3,8 +3,8 @@ type 0 scalar null
 type 1 scalar void
 type 2 struct snippet$Point { x:3 }
 type 3 scalar i32
-type 4 ref _
-type 5 struct snippet$Box__Any { v:4 }
+type 4 ref obj
+type 5 struct snippet$Box__AnyObject { v:4 }
 type 6 scalar string
 type 7 struct snippet$Box__snippet_Point { v:4 }
 type 8 struct std_core$Buffer {  }
@@ -28,10 +28,10 @@ fn 0 snippet$through_param (ref) -> i32
   local $call_1 i32
   local $field_4 i32
   local.get 0   ; arg 0
-  call 3   ; snippet$show__snippet_Point
+  call 3   ; snippet$show__AnyObject
   local.set 1   ; $call_1
   local.get 0   ; arg 0
-  call 4   ; snippet$wrap__snippet_Point
+  call 4   ; snippet$wrap__AnyObject
   struct.get 7 0   ; snippet$Box__snippet_Point.v
   struct.get 2 0   ; snippet$Point.x
   ref.cast 3   ; i32
@@ -107,7 +107,7 @@ fn 2 snippet$main () -> i32
   i64.const 0
   local.set 4   ; __fuse_len_0
   local.get 0   ; $idx_2
-  call 3   ; snippet$show__snippet_Point
+  call 3   ; snippet$show__AnyObject
   i32.to_i64
   local.set 5   ; __fuse_i_1
   local.get 2   ; __fuse_arr_0
@@ -169,14 +169,14 @@ fn 2 snippet$main () -> i32
   return
 end
 
-fn 3 snippet$show__snippet_Point (any) -> i32
+fn 3 snippet$show__AnyObject (ref) -> i32
   i32.const 1
   return
 end
 
-fn 4 snippet$wrap__snippet_Point (any) -> ref
+fn 4 snippet$wrap__AnyObject (ref) -> ref
   local.get 0   ; arg 0
-  struct.new 5   ; snippet$Box__Any
+  struct.new 5   ; snippet$Box__AnyObject
   return
 end
 

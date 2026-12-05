@@ -8,7 +8,7 @@ type 5 struct snippet$Cfg { n:6 }
 type 6 scalar i32
 type 7 array 2
 type 8 scalar i64
-type 9 ref _
+type 9 ref obj
 type 10 scalar f64
 type 11 scalar u64
 type 12 scalar string
@@ -299,7 +299,7 @@ fn 4 snippet$main () -> i32
   local.set 3   ; $call_12
   i32.const 5
   struct.new 3   ; snippet$Points
-  call 14   ; snippet$relay__snippet_Points
+  call 14   ; snippet$relay__AnyObject
   struct.get 3 0   ; snippet$Points.n
   ref.cast 6   ; i32
   i32.to_i64
@@ -393,10 +393,10 @@ fn 6 snippet$feed__snippet_Cfg (ref) -> i32
   return
 end
 
-fn 7 snippet$twice__Any (any) -> any
+fn 7 snippet$twice__AnyObject (ref) -> ref
   local.get 0   ; arg 0
   local.get 0   ; arg 0
-  virtual.call 2 std_core$Add.add -> any
+  virtual.call 2 std_core$Add.add -> ref
   return
 end
 
@@ -442,9 +442,9 @@ fn 13 snippet$twice__u64 (u64) -> u64
   return
 end
 
-fn 14 snippet$relay__snippet_Points (any) -> any
+fn 14 snippet$relay__AnyObject (ref) -> ref
   local.get 0   ; arg 0
-  call 7   ; snippet$twice__Any
+  call 7   ; snippet$twice__AnyObject
   return
 end
 

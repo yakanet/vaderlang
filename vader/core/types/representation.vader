@@ -61,7 +61,8 @@ export representation_of :: fn(t: Type) -> Representation = match t {
     is DistinctType  -> Representation { ...representation_of(t.backing), .holding = .Exact }
     is StructType | ArrayType | TupleType | FnType -> held_as(.Pointer, .Exact)
     is UnionType     -> union_representation(t)
-    is TraitType | AnyType -> held_as(.Box, .Boxed)
+    is TraitType     -> held_as(.Box, .Boxed)
+    is AnyType       -> if t.object { held_as(.Pointer, .Boxed) } else { held_as(.Box, .Boxed) }
     is TypeParamType -> held_as(.Open, .Boxed)
     is SelfType | InferVar | TypeMetaType | UnresolvedType -> held_as(.Open, .Unsettled)
     is FreeIntType   -> scalar_of("i32", .Unsettled)

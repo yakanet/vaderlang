@@ -97,7 +97,7 @@
   snippet$fib$$layer$singleton :: fn() -> fib$$Layer {
       fib$$Layer {
           .state = Trace<i64, i64> {},
-          .site = Site<Any> {
+          .site = Site<AnyObject> {
               .function = "fib",
               .module = "snippet",
               .file = "tests/snippets/interceptors_nest_in_written_order/_main.vader",
@@ -113,7 +113,7 @@
   snippet$fib$$layer2$singleton :: fn() -> fib$$Layer2 {
       fib$$Layer2 {
           .state = Count<i64, i64> { .calls = i64(0) },
-          .site = Site<Any> {
+          .site = Site<AnyObject> {
               .function = "fib",
               .module = "snippet",
               .file = "tests/snippets/interceptors_nest_in_written_order/_main.vader",
@@ -129,7 +129,7 @@
   snippet$add$$layer$singleton :: fn() -> add$$Layer {
       add$$Layer {
           .state = Count<[Any, Any], i32> { .calls = i64(0) },
-          .site = Site<Any> {
+          .site = Site<AnyObject> {
               .function = "add",
               .module = "snippet",
               .file = "tests/snippets/interceptors_nest_in_written_order/_main.vader",
@@ -145,7 +145,7 @@
   snippet$add$$layer2$singleton :: fn() -> add$$Layer2 {
       add$$Layer2 {
           .state = Trace<[Any, Any], i32> {},
-          .site = Site<Any> {
+          .site = Site<AnyObject> {
               .function = "add",
               .module = "snippet",
               .file = "tests/snippets/interceptors_nest_in_written_order/_main.vader",
@@ -162,7 +162,7 @@
   snippet.Count<i64, i64> :: struct { calls: i64 }  // snippet$Count__i64__i64
   snippet.Count<[i32, i32], i32> :: struct { calls: i64 }  // snippet$Count___i32__i32___i32
   snippet.Trace<[i32, i32], i32> :: struct {}  // snippet$Trace___i32__i32___i32
-  snippet.traced<[i32, i32], i32> :: fn(state: Trace<Any, i32>, site: Site<Traced>, args: Any, proceed: fn(Any) -> i32) -> i32 {  // snippet$traced__Any__i32
+  snippet.traced<[i32, i32], i32> :: fn(state: Trace<AnyObject, i32>, site: Site<Traced>, args: AnyObject, proceed: fn(AnyObject) -> i32) -> i32 {  // snippet$traced__AnyObject__i32
       std.console.println<string>(concat_2("traced: enter ", site.function))
       result: i32 = proceed(args)
       std.console.println<string>({
@@ -192,7 +192,7 @@
       } :string)
       return result
   }
-  snippet.counted<[i32, i32], i32> :: fn(state: Count<Any, i32>, site: Site<Counted>, args: Any, proceed: fn(Any) -> i32) -> i32 {  // snippet$counted__Any__i32
+  snippet.counted<[i32, i32], i32> :: fn(state: Count<AnyObject, i32>, site: Site<Counted>, args: AnyObject, proceed: fn(AnyObject) -> i32) -> i32 {  // snippet$counted__AnyObject__i32
       state.calls = state.calls + i64(1)
       std.console.println<string>({
           __p_0: i64 = state.calls
@@ -224,8 +224,8 @@
   }
   snippet.Count<[Any, Any], i32> :: struct { calls: i64 }  // snippet$Count___Any__Any___i32
   snippet.Trace<[Any, Any], i32> :: struct {}  // snippet$Trace___Any__Any___i32
-  snippet.Trace<Any, i32> :: struct {}  // snippet$Trace__Any__i32
-  snippet.Count<Any, i32> :: struct { calls: i64 }  // snippet$Count__Any__i32
+  snippet.Trace<AnyObject, i32> :: struct {}  // snippet$Trace__AnyObject__i32
+  snippet.Count<AnyObject, i32> :: struct { calls: i64 }  // snippet$Count__AnyObject__i32
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
@@ -258,7 +258,7 @@
     fn std_core$Readiness$Equals$equals
     fn std_core$Readiness$Equals$equals$guard
     struct std.core.Buffer  // std_core$Buffer
-    struct std.core.Site<Any>  // std_core$Site__Any
+    struct std.core.Site<AnyObject>  // std_core$Site__AnyObject
     struct std.core.Site<Counted>  // std_core$Site__snippet_Counted
     struct std.core.Site<Traced>  // std_core$Site__snippet_Traced
   std/io

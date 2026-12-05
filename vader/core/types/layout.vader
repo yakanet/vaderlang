@@ -65,7 +65,8 @@ is_reference_variant :: fn(t: Type) -> bool = match t {
     is UnionType     -> is_reference_union(t)
     is DistinctType  -> is_reference_variant(t.backing)
     is PrimitiveType -> is_null_type(t)
-    is EnumType | RangeType | TraitType | AnyType | TypeMetaType | TypeParamType
+    is AnyType       -> t.object
+    is EnumType | RangeType | TraitType | TypeMetaType | TypeParamType
      | InferVar | SelfType | UnresolvedType | FreeIntType | FreeFloatType | FreeCharType
      | NeverType -> false
 }

@@ -242,8 +242,19 @@ format_bc_type :: fn(t: BcType) -> string = match t {
     }
     is BcArray -> "array ${t.element}"
     is BcUnion -> "union ${val_type_name(t.val)} ${format_variants(t.variants)}"
-    is BcRef   -> if t.trait_name == "" { "ref _" } else { "ref ${quote_ident(t.trait_name)}" }
+    is BcRef   -> ref_text(t)
     is BcFn    -> "fn (${format_variants(t.params)}) -> ${t.return_type}"
+}
+
+// An open `ref` as a type declaration writes it.
+ref_text :: fn(t: BcRef) -> string {
+    if t.object {
+        return "ref obj"
+    }
+    if t.trait_name == "" {
+        return "ref _"
+    }
+    return "ref ${quote_ident(t.trait_name)}"
 }
 
 // ` shared` after a struct tasks share, which a deep copy keeps ; nothing after any
@@ -1079,9 +1090,20 @@ type_label_at :: fn(module: BytecodeModule, type_id: i32, depth: i32) -> string 
         is BcStruct    -> p.name
         is BcArray     -> "${type_label_at(module, p.element, depth + 1)}[]"
         is BcUnion     -> "union"
-        is BcRef       -> if p.trait_name == "" { "ref" } else { "ref ${p.trait_name}" }
+        is BcRef       -> open_ref_label(p)
         is BcFn        -> "fn"
     }
+}
+
+// An open `ref` as a label names it.
+open_ref_label :: fn(t: BcRef) -> string {
+    if t.object {
+        return "ref obj"
+    }
+    if t.trait_name == "" {
+        return "ref"
+    }
+    return "ref ${t.trait_name}"
 }
 
 // ` safe` after an array access the producer proved in bounds: the native

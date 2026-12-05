@@ -123,13 +123,13 @@
           n
       } :i32
   }
+  snippet.passed<P> :: fn(x: AnyObject) -> string {  // snippet$passed__AnyObject
+      snippet.show(x)
+  }
   snippet.passed<i32> :: fn(x: i32) -> string {  // snippet$passed__i32
       snippet.show(x)
   }
-  snippet.passed<P> :: fn(x: Any) -> string {  // snippet$passed__snippet_P
-      snippet.show(x)
-  }
-  snippet.returned<P> :: fn(x: Any) -> Display {  // snippet$returned__snippet_P
+  snippet.returned<P> :: fn(x: AnyObject) -> Display {  // snippet$returned__AnyObject
       x
   }
   snippet.first_shown<P> :: fn(xs: P[]) -> string {  // snippet$first_shown__snippet_P

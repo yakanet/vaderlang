@@ -11,9 +11,9 @@
       std.console.println<string>(snippet.Box<i32>.to_string(a))
       std.console.println<string>(snippet.Box<string>.to_string(b))
       std.console.println<string>(concat_3(snippet.Box<i32>.to_string(a), " ", snippet.Box<string>.to_string(b)))
-      once: Wrap<Label> = Wrap<Any> { .inner = Label { .text = "y" } }
-      twice: Wrap<Wrap<Label>> = Wrap<Wrap<Any>> { .inner = once }
-      std.console.println<string>(concat_3(snippet.Wrap<Any>.to_string(once), " ", snippet.Wrap<Any>.to_string(twice)))
+      once: Wrap<Label> = Wrap<AnyObject> { .inner = Label { .text = "y" } }
+      twice: Wrap<Wrap<Label>> = Wrap<Wrap<AnyObject>> { .inner = once }
+      std.console.println<string>(concat_3(snippet.Wrap<AnyObject>.to_string(once), " ", snippet.Wrap<AnyObject>.to_string(twice)))
       return 0
   }
   snippet.Box<i32> :: struct { value: i32 }  // snippet$Box__i32
@@ -30,13 +30,13 @@
   snippet.Box<string>.to_string :: fn(self: Box<string>) -> string {  // snippet$Box$std_core$Display$to_string__string$1
       concat_2("str ", self.value)
   }
-  snippet.Wrap<Label> :: struct { inner: Any }  // snippet$Wrap__snippet_Label
-  snippet.Wrap<Any>.to_string :: fn(self: Wrap<Any>) -> string {  // snippet$Wrap$std_core$Display$to_string__Any
+  snippet.Wrap<Label> :: struct { inner: AnyObject }  // snippet$Wrap__snippet_Label
+  snippet.Wrap<AnyObject>.to_string :: fn(self: Wrap<AnyObject>) -> string {  // snippet$Wrap$std_core$Display$to_string__AnyObject
       concat_2("wrap ", @vcall(std.core.Display.to_string, self.inner))
   }
-  snippet.Wrap<Any> :: struct { inner: Any }  // snippet$Wrap__Any
-  snippet.Wrap<Wrap<Label>> :: struct { inner: Any }  // snippet$Wrap__snippet_Wrap_snippet_Label_
-  snippet.Wrap<Wrap<Any>> :: struct { inner: Any }  // snippet$Wrap__snippet_Wrap_Any_
+  snippet.Wrap<AnyObject> :: struct { inner: AnyObject }  // snippet$Wrap__AnyObject
+  snippet.Wrap<Wrap<Label>> :: struct { inner: AnyObject }  // snippet$Wrap__snippet_Wrap_snippet_Label_
+  snippet.Wrap<Wrap<AnyObject>> :: struct { inner: AnyObject }  // snippet$Wrap__snippet_Wrap_AnyObject_
   concat_3 :: fn(p0: string, p1: string, p2: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
@@ -58,7 +58,7 @@
   vtable std.core.Display.to_string for Box<i32>  snippet.Box<i32>.to_string  // snippet$Box$std_core$Display$to_string__i32
   vtable std.core.Display.to_string for Box<string>  snippet.Box<string>.to_string  // snippet$Box$std_core$Display$to_string__string$1
   vtable std.core.Display.to_string for Label  snippet.Label.to_string  // snippet$Label$std_core$Display$to_string
-  vtable std.core.Display.to_string for Wrap<Any>  snippet.Wrap<Any>.to_string  // snippet$Wrap$std_core$Display$to_string__Any
+  vtable std.core.Display.to_string for Wrap<AnyObject>  snippet.Wrap<AnyObject>.to_string  // snippet$Wrap$std_core$Display$to_string__AnyObject
 
 ## lowered in dependencies
   std/console

@@ -98,7 +98,7 @@ element_access :: fn(element: Bc.BcType) -> ElementAccess = match element {
     is Bc.BcStruct | Bc.BcArray | Bc.BcFn -> REFERENCE_ACCESS
     // A union held as a reference, `null` among its variants, holds no scalar.
     is Bc.BcUnion -> if element.val == .Ref { REFERENCE_ACCESS } else { RECORDED_ACCESS }
-    is Bc.BcRef                           -> RECORDED_ACCESS
+    is Bc.BcRef -> if element.object { REFERENCE_ACCESS } else { RECORDED_ACCESS }
 }
 
 scalar_access :: fn(v: Bc.ValType) -> ElementAccess = match v {

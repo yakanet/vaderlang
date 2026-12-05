@@ -105,7 +105,7 @@
   }
   snippet.Pair<string[]> :: struct { first: string[], count: i32 }  // snippet$Pair__string__
   snippet.Chain<string> :: struct { first: string[], count: i32, depth: i32 }  // snippet$Chain__string
-  snippet.Pair<i32[]> :: struct { first: Any, count: i32 }  // snippet$Pair__i32__
+  snippet.Pair<i32[]> :: struct { first: AnyObject, count: i32 }  // snippet$Pair__i32__
   snippet.Chain<i32> :: struct { first: i32[], count: i32, depth: i32 }  // snippet$Chain__i32
   snippet.lift<i32> :: fn(p: Pair<i32[]>) -> Chain<i32> {  // snippet$lift__i32
       {
@@ -117,7 +117,7 @@
           }
       } :Chain<i32>
   }
-  snippet.Pair<Any[]> :: struct { first: Any, count: i32 }  // snippet$Pair__Any__
+  snippet.Pair<Any[]> :: struct { first: AnyObject, count: i32 }  // snippet$Pair__Any__
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

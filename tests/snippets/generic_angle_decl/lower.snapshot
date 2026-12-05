@@ -88,7 +88,7 @@
   }
   snippet.Pair<i32, i32> :: struct { first: i32, second: i32 }  // snippet$Pair__i32__i32
   snippet.Box<i32> :: struct { value: i32 }  // snippet$Box__i32
-  snippet.Box<Box<i32>> :: struct { value: Any }  // snippet$Box__snippet_Box_i32_
+  snippet.Box<Box<i32>> :: struct { value: AnyObject }  // snippet$Box__snippet_Box_i32_
   snippet.identity<i32> :: fn(x: i32) -> i32 {  // snippet$identity__i32
       return x
   }
@@ -108,7 +108,7 @@
   snippet.make_box<i32> :: fn(v: i32) -> Box<i32> {  // snippet$make_box__i32
       return Box<i32> { .value = v }
   }
-  snippet.Box<Box<Any>> :: struct { value: Any }  // snippet$Box__snippet_Box_Any_
+  snippet.Box<Box<Any>> :: struct { value: AnyObject }  // snippet$Box__snippet_Box_Any_
   snippet.Box<Any> :: struct { value: Any }  // snippet$Box__Any
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)

@@ -25,15 +25,15 @@ struct vader_struct_snippet$Box__f64_t {
 };
 struct vader_struct_snippet$Box__snippet_Box_Any__t {
 	vader_obj_header_t header;
-	vader_box_t f_value;
+	void* f_value;
 };
 struct vader_struct_snippet$Box__snippet_Box_snippet_Meters__t {
 	vader_obj_header_t header;
-	vader_box_t f_value;
+	void* f_value;
 };
 struct vader_struct_snippet$Box__snippet_Box_f64__t {
 	vader_obj_header_t header;
-	vader_box_t f_value;
+	void* f_value;
 };
 struct vader_struct_std_core$Buffer_t {
 	vader_obj_header_t header;
@@ -798,7 +798,7 @@ static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(32u, 1334u, &vader_
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static vader_string_t concat_3(vader_string_t l0, vader_string_t l1, vader_string_t l2);
-static vader_string_t snippet$Box$std_core$Display$to_string__Any(void* l0);
+static vader_string_t snippet$Box$std_core$Display$to_string__AnyObject(void* l0);
 static vader_string_t snippet$Box$std_core$Display$to_string__f64(void* l0);
 static vader_string_t snippet$Box$std_core$Display$to_string__snippet_Meters(void* l0);
 static vader_string_t snippet$Meters$std_core$Display$to_string(double l0);
@@ -911,21 +911,21 @@ const vader_type_info_t vader_type_info_table[33] = {
 	[10] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_snippet$Box__snippet_Box_Any__t), .slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Box__snippet_Box_Any__t, f_value) },
-		.ptr_count = 1,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Box__snippet_Box_Any__t, f_value) },
+		.ref_count = 1,
 	},
 	[11] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_snippet$Box__snippet_Box_snippet_Meters__t), .slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Box__snippet_Box_snippet_Meters__t, f_value) },
-		.ptr_count = 1,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Box__snippet_Box_snippet_Meters__t, f_value) },
+		.ref_count = 1,
 	},
-	[12] = { .slot_size = 16 },
+	[12] = { .slot_size = 8 },
 	[13] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_snippet$Box__snippet_Box_f64__t), .slot_size = 8,
-		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Box__snippet_Box_f64__t, f_value) },
-		.ptr_count = 1,
+		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet$Box__snippet_Box_f64__t, f_value) },
+		.ref_count = 1,
 	},
 	[14] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
@@ -1171,14 +1171,14 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t0);
 	vader_struct_snippet$Box__snippet_Box_Any__t* _a10_obj = (vader_struct_snippet$Box__snippet_Box_Any__t*) vader_gc_alloc(sizeof(vader_struct_snippet$Box__snippet_Box_Any__t));
 	vader_obj_header_init(_a10_obj, 10u);
-	_a10_obj->f_value = vader_ref_box(l0);
+	_a10_obj->f_value = l0;
 	l0 = (void*) _a10_obj;
 	vader_struct_snippet$Box__snippet_Box_Any__t* _a11_obj = (vader_struct_snippet$Box__snippet_Box_Any__t*) vader_gc_alloc(sizeof(vader_struct_snippet$Box__snippet_Box_Any__t));
 	vader_obj_header_init(_a11_obj, 10u);
-	_a11_obj->f_value = vader_ref_box(l1);
+	_a11_obj->f_value = l1;
 	l1 = (void*) _a11_obj;
-	l4 = snippet$Box$std_core$Display$to_string__Any(l0);
-	l5 = snippet$Box$std_core$Display$to_string__Any(l1);
+	l4 = snippet$Box$std_core$Display$to_string__AnyObject(l0);
+	l5 = snippet$Box$std_core$Display$to_string__AnyObject(l1);
 	t0 = concat_3(l4, 4u, l5);
 	std_console$println__string(t0);
 	vader_array_t* _a12_arr = vader_array_new(30u, 0u, 7u, 7u);
@@ -1243,7 +1243,7 @@ static vader_string_t snippet$Box$std_core$Display$to_string__snippet_Meters(voi
 		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	l1 = snippet$Meters$std_core$Display$to_string((((vader_obj_header_t*) l0)->type_index == 10u ? ((double) ((vader_struct_snippet$Box__snippet_Box_Any__t*) l0)->f_value.payload.f) : (((vader_obj_header_t*) l0)->type_index == 11u ? ((double) ((vader_struct_snippet$Box__snippet_Box_snippet_Meters__t*) l0)->f_value.payload.f) : (((vader_obj_header_t*) l0)->type_index == 13u ? ((double) ((vader_struct_snippet$Box__snippet_Box_f64__t*) l0)->f_value.payload.f) : ((vader_struct_snippet$Box__snippet_Meters_t*) l0)->f_value))));
+	l1 = snippet$Meters$std_core$Display$to_string(((vader_struct_snippet$Box__snippet_Meters_t*) l0)->f_value);
 	t0 = concat_3(8u, l1, 9u);
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -1258,13 +1258,13 @@ static vader_string_t snippet$Box$std_core$Display$to_string__f64(void* l0) {
 		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	t0 = (((vader_obj_header_t*) l0)->type_index == 10u ? ((double) ((vader_struct_snippet$Box__snippet_Box_Any__t*) l0)->f_value.payload.f) : (((vader_obj_header_t*) l0)->type_index == 11u ? ((double) ((vader_struct_snippet$Box__snippet_Box_snippet_Meters__t*) l0)->f_value.payload.f) : (((vader_obj_header_t*) l0)->type_index == 13u ? ((double) ((vader_struct_snippet$Box__snippet_Box_f64__t*) l0)->f_value.payload.f) : ((vader_struct_snippet$Box__f64_t*) l0)->f_value)));
+	t0 = ((vader_struct_snippet$Box__f64_t*) l0)->f_value;
 	l1 = std_core$f64$Display$to_string(t0);
 	t1 = concat_3(8u, l1, 9u);
 	{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
-static vader_string_t snippet$Box$std_core$Display$to_string__Any(void* l0) {
+static vader_string_t snippet$Box$std_core$Display$to_string__AnyObject(void* l0) {
 	vader_string_t l1 = 0;
 	vader_string_t t0 = 0;
 	void** gc_raw_roots[1] = { &l0 };
@@ -1273,7 +1273,7 @@ static vader_string_t snippet$Box$std_core$Display$to_string__Any(void* l0) {
 		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	l1 = std_core$Display$to_string$$dispatch(((vader_struct_snippet$Box__snippet_Box_Any__t*) l0)->f_value);
+	l1 = std_core$Display$to_string$$dispatch(vader_ref_box(((vader_struct_snippet$Box__snippet_Box_Any__t*) l0)->f_value));
 	t0 = concat_3(8u, l1, 9u);
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -3371,7 +3371,7 @@ static vader_string_t std_core$Display$to_string$$dispatch(vader_box_t recv) {
 	switch (recv.tag) {
 		case 8u: return snippet$Box$std_core$Display$to_string__snippet_Meters(recv.payload.obj);
 		case 9u: return snippet$Box$std_core$Display$to_string__f64(recv.payload.obj);
-		case 10u: return snippet$Box$std_core$Display$to_string__Any(recv.payload.obj);
+		case 10u: return snippet$Box$std_core$Display$to_string__AnyObject(recv.payload.obj);
 		case 15u: return std_core$i8$Display$to_string(((int8_t) recv.payload.i));
 		case 16u: return std_core$i16$Display$to_string(((int16_t) recv.payload.i));
 		case 7u: return std_core$i32$Display$to_string(((int32_t) recv.payload.i));

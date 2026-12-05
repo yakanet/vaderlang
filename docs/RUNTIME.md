@@ -41,13 +41,17 @@ The C layouts below are excerpts of `runtime/c/vader.h`, the authority.
 | `T[]` | a pointer to an array header | `ArrayVal` |
 | function value | a pointer to a `vader_fn_t` | `FnVal` |
 | union of structs, tuples, arrays, function values and `null` (`Point \| null`) | a pointer to the member's object, `NULL` for `null` | the member's own value |
-| any other union, trait value, `any`, erased type parameter | a box (`vader_box_t`, 16 bytes) | the member's own value |
+| type parameter erased from an object type (`AnyObject`) | a pointer to the object, `NULL` for `null` | the member's own value |
+| any other union, trait value, `any`, other erased type parameter | a box (`vader_box_t`, 16 bytes) | the member's own value |
 | `null` | the box of tag 0, or `NULL` in a union of references | `NullVal` |
 | `void`, where a slot holds a value whatever its type | the box of tag 1, no payload | `VoidVal` |
 
 A generic instance follows the table with its type arguments substituted, except
-that in a mixed or an erased instance a type parameter bound to a reference type
-is erased to a box ([`ARCHITECTURE.md`](ARCHITECTURE.md), *Instance flavors*).
+that in a mixed or an erased instance a type parameter it does not keep is erased:
+to a pointer when its argument is held as one (a struct, a tuple, an array, a
+function value, a union of references), to a box otherwise
+([ADR 0201](adr/0201-an-argument-held-as-a-pointer-erases-to-a-pointer.md),
+[`ARCHITECTURE.md`](ARCHITECTURE.md), *Instance flavors*).
 
 An enum with variant data stores its variant's **rank**, 0, 1, 2, ... in
 declaration order, at the width SPEC §4 *Variant data* gives it. Its data is a

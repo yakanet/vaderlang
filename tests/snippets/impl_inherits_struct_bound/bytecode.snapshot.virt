@@ -4,11 +4,11 @@ type 1 scalar void
 type 2 struct snippet$Book { title:3 }
 type 3 scalar string
 type 4 scalar i32
-type 5 struct snippet_shelf$Sorted__Any { item:9 }
+type 5 struct snippet_shelf$Sorted__AnyObject { item:9 }
 type 6 scalar i64
-type 7 struct snippet$Pair__Any { left:9 }
+type 7 struct snippet$Pair__AnyObject { left:9 }
 type 8 struct snippet$Pair__snippet_Book { left:9 }
-type 9 ref _
+type 9 ref obj
 type 10 struct std_core$Buffer {  }
 type 11 scalar u8
 type 12 scalar u32
@@ -51,15 +51,15 @@ fn 1 snippet$main () -> i32
   local $call_17 i64
   string.const 0   ; "dune"
   struct.new 2   ; snippet$Book
-  struct.new 5   ; snippet_shelf$Sorted__Any
+  struct.new 5   ; snippet_shelf$Sorted__AnyObject
   local.set 0   ; s
   string.const 1   ; "emma"
   struct.new 2   ; snippet$Book
-  struct.new 7   ; snippet$Pair__Any
+  struct.new 7   ; snippet$Pair__AnyObject
   local.set 1   ; p
   string.const 2   ; "ubu"
   struct.new 2   ; snippet$Book
-  struct.new 5   ; snippet_shelf$Sorted__Any
+  struct.new 5   ; snippet_shelf$Sorted__AnyObject
   local.set 2   ; tiny
   i64.const 83
   buffer.new
@@ -67,7 +67,7 @@ fn 1 snippet$main () -> i32
   i64.const 0
   local.set 4   ; __off_1
   local.get 0   ; s
-  call 2   ; snippet$snippet_shelf$Sorted$Size$size__Any
+  call 2   ; snippet$snippet_shelf$Sorted$Size$size__AnyObject
   local.set 5   ; $call_17
   local.get 3   ; __buf_0
   local.get 4   ; __off_1
@@ -80,7 +80,7 @@ fn 1 snippet$main () -> i32
   call 8   ; std_core$write_string_at
   local.set 4   ; __off_1
   local.get 0   ; s
-  call 3   ; snippet$snippet_shelf$Sorted$Width$width__Any
+  call 3   ; snippet$snippet_shelf$Sorted$Width$width__AnyObject
   local.set 5   ; $call_17
   local.get 3   ; __buf_0
   local.get 4   ; __off_1
@@ -93,7 +93,7 @@ fn 1 snippet$main () -> i32
   call 8   ; std_core$write_string_at
   local.set 4   ; __off_1
   local.get 2   ; tiny
-  call 5   ; snippet$measure__snippet_Book
+  call 5   ; snippet$measure__AnyObject
   local.set 5   ; $call_17
   local.get 3   ; __buf_0
   local.get 4   ; __off_1
@@ -106,7 +106,7 @@ fn 1 snippet$main () -> i32
   call 8   ; std_core$write_string_at
   local.set 4   ; __off_1
   local.get 1   ; p
-  call 4   ; snippet$Pair$Size$size__Any
+  call 4   ; snippet$Pair$Size$size__AnyObject
   local.set 5   ; $call_17
   local.get 3   ; __buf_0
   local.get 4   ; __off_1
@@ -121,17 +121,17 @@ fn 1 snippet$main () -> i32
   return
 end
 
-fn 2 snippet$snippet_shelf$Sorted$Size$size__Any (ref) -> i64
+fn 2 snippet$snippet_shelf$Sorted$Size$size__AnyObject (ref) -> i64
   local.get 0   ; arg 0
-  struct.get 5 0   ; snippet_shelf$Sorted__Any.item
+  struct.get 5 0   ; snippet_shelf$Sorted__AnyObject.item
   virtual.call 1 snippet_shelf$Named.name -> string
   call 10   ; std_core$len_1
   return
 end
 
-fn 3 snippet$snippet_shelf$Sorted$Width$width__Any (ref) -> i64
+fn 3 snippet$snippet_shelf$Sorted$Width$width__AnyObject (ref) -> i64
   local.get 0   ; arg 0
-  struct.get 5 0   ; snippet_shelf$Sorted__Any.item
+  struct.get 5 0   ; snippet_shelf$Sorted__AnyObject.item
   virtual.call 1 snippet_shelf$Named.name -> string
   call 10   ; std_core$len_1
   i64.const 2
@@ -139,17 +139,17 @@ fn 3 snippet$snippet_shelf$Sorted$Width$width__Any (ref) -> i64
   return
 end
 
-fn 4 snippet$Pair$Size$size__Any (ref) -> i64
+fn 4 snippet$Pair$Size$size__AnyObject (ref) -> i64
   local.get 0   ; arg 0
-  struct.get 7 0   ; snippet$Pair__Any.left
+  struct.get 7 0   ; snippet$Pair__AnyObject.left
   virtual.call 1 snippet_shelf$Named.name -> string
   call 10   ; std_core$len_1
   return
 end
 
-fn 5 snippet$measure__snippet_Book (ref) -> i64
+fn 5 snippet$measure__AnyObject (ref) -> i64
   local.get 0   ; arg 0
-  call 2   ; snippet$snippet_shelf$Sorted$Size$size__Any
+  call 2   ; snippet$snippet_shelf$Sorted$Size$size__AnyObject
   return
 end
 

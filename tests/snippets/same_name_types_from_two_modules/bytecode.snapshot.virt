@@ -6,8 +6,8 @@ type 3 scalar string
 type 4 struct snippet_shapes__b$Point { name:3 }
 type 5 ref snippet$Describe
 type 6 scalar i32
-type 7 ref _
-type 8 struct snippet$Box__Any { v:7 }
+type 7 ref obj
+type 8 struct snippet$Box__AnyObject { v:7 }
 type 9 union ref 2,4
 type 10 scalar bool
 type 11 struct snippet$Box__snippet_shapes__a_Point { v:7 }
@@ -92,10 +92,10 @@ fn 3 snippet$main () -> i32
   local $call_56 ref
   local $call_57 bool
   call 16   ; snippet_shapes__a$make
-  struct.new_stack 8   ; snippet$Box__Any
+  struct.new_stack 8   ; snippet$Box__AnyObject
   local.set 0   ; a
   call 17   ; snippet_shapes__b$make
-  struct.new_stack 8   ; snippet$Box__Any
+  struct.new_stack 8   ; snippet$Box__AnyObject
   local.set 1   ; b
   local.get 0   ; a
   struct.get 11 0   ; snippet$Box__snippet_shapes__a_Point.v
@@ -139,10 +139,10 @@ fn 3 snippet$main () -> i32
   call 8   ; std_core$finish_buffer
   call 15   ; std_console$println__string
   call 16   ; snippet_shapes__a$make
-  call 4   ; snippet$wrap__snippet_shapes__a_Point
+  call 4   ; snippet$wrap__AnyObject
   local.set 0   ; a
   call 17   ; snippet_shapes__b$make
-  call 4   ; snippet$wrap__snippet_shapes__a_Point
+  call 4   ; snippet$wrap__AnyObject
   local.set 1   ; b
   local.get 0   ; a
   struct.get 11 0   ; snippet$Box__snippet_shapes__a_Point.v
@@ -235,9 +235,9 @@ fn 3 snippet$main () -> i32
   return
 end
 
-fn 4 snippet$wrap__snippet_shapes__a_Point (any) -> ref
+fn 4 snippet$wrap__AnyObject (ref) -> ref
   local.get 0   ; arg 0
-  struct.new 8   ; snippet$Box__Any
+  struct.new 8   ; snippet$Box__AnyObject
   return
 end
 

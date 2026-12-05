@@ -22,7 +22,8 @@ Names the module. First line of the file.
 Declares entry `<index>` of the type table. Kinds:
 `scalar <name>` (`i32`, `string`, `void`, …), `struct <name> { <field>:<type>, … }`,
 `array <element type>`, `union <class> <type>,<type>,…`, `fn (<param types>) -> <return type>`,
-and `ref <trait>` / `ref _`: a reference whose concrete type is known only at run time.
+and `ref <trait>` / `ref _` / `ref obj`: a reference whose concrete type is known only at
+run time. `ref obj` holds a pointer to an object, the other two a tagged box.
 A union's class is how its values are held: `ref` when every variant is an object or
 `null`, `any` (a tagged box) otherwise.
 

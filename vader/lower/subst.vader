@@ -41,9 +41,10 @@ binds_a_range :: fn(bindings: Map<i32, Type>) -> bool {
 build_concrete_subst :: fn(tps: TypeParam[], args: Type[], typed: TypedProgram) -> Substitution =
     substitution_of(type_param_bindings(tps, args, typed))
 
-/// Each of `tps` bound to `args[i]` where `kept_argument` keeps it, to `Any` otherwise
-/// (`Mixed`) : a primitive argument stays concrete, so trait dispatch devirtualises
-/// and primitive operations inline, while references share one uniform-pointer body.
+/// Each of `tps` bound to `args[i]` where `kept_argument` keeps it, to its erased type
+/// otherwise (`erased_as`, `Mixed`) : a primitive argument stays concrete, so trait
+/// dispatch devirtualises and primitive operations inline, while the objects share one
+/// pointer body and the other arguments one boxed body.
 /// A struct's layout and every accessor of it must be built the same way : a field a
 /// mixed layout keeps raw (`Entry.key: string`) is misread by an accessor that boxes
 /// it.
@@ -51,8 +52,8 @@ build_mixed_subst :: fn(
     impls: ImplRegistry, tps: TypeParam[], args: Type[], typed: TypedProgram,
 ) -> Substitution = substitution_of(kept_or_any(impls, type_param_bindings(tps, args, typed)))
 
-/// Every one of `tps` bound to `Any` (`Erased`), whatever the instance's arguments :
-/// the instances of one declaration then share one body and one layout.
+/// Every one of `tps` bound to `Any` (`Erased`) : the instances of one declaration
+/// whose arguments all erase to a box share one body and one layout.
 build_erased_subst :: fn(tps: TypeParam[], typed: TypedProgram) -> Substitution {
     bindings :: Map<i32, Type> {}
     for tp in tps {
@@ -62,11 +63,12 @@ build_erased_subst :: fn(tps: TypeParam[], typed: TypedProgram) -> Substitution 
     return substitution_of(bindings)
 }
 
-// Each binding as a mixed instance keeps it : what `kept_argument` keeps, else `Any`.
+// Each binding as a mixed instance keeps it : what `kept_argument` keeps, else its
+// erased type.
 kept_or_any :: fn(impls: ImplRegistry, bindings: Map<i32, Type>) -> Map<i32, Type> {
     out :: Map<i32, Type> {}
     for [id, bound] in bindings {
-        out[id] = impls.kept_argument(bound) else TY_ANY
+        out[id] = impls.kept_or_erased(bound)
     }
     return out
 }
@@ -76,7 +78,7 @@ kept_or_any :: fn(impls: ImplRegistry, bindings: Map<i32, Type>) -> Map<i32, Typ
 /// Tuple).
 any_leaves_of :: fn(t: Type) -> Type {
     if t is StructType {
-        if t.args.is_empty() { return TY_ANY }
+        if t.args.is_empty() { return erased_as(t) }
         new_args: Type[]: []
         for a in t.args { new_args.push(any_leaves_of(a)) }
         return mk_struct(t.symbol, new_args)
@@ -108,7 +110,7 @@ any_leaves_of :: fn(t: Type) -> Type {
         for el in t.elements { new_elems.push(any_leaves_of(el)) }
         return mk_tuple(new_elems)
     }
-    return TY_ANY
+    return erased_as(t)
 }
 
 // Keep every arg `kept_argument` keeps, collapse every other one to its
@@ -169,7 +171,7 @@ build_impl_mixed_subst :: fn(
     kept :: Map<i32, Type> {}
     for tp in impl_type_params_of(entry.decl, impl_typed.resolved) {
         id :: tp.symbol.id
-        kept[id] = impls.kept_argument(bindings[id] else TY_ANY) else TY_ANY
+        kept[id] = impls.kept_or_erased(bindings[id] else TY_ANY)
     }
     return substitution_of(kept)
 }
@@ -195,25 +197,35 @@ kept_argument :: fn(impls: ImplRegistry, t: Type) -> Type | null {
     return t
 }
 
-// The suffix segment of a kept type arg ; an erased one is `Any`.
-kept_suffix :: fn(kept: Type | null) -> string {
-    if kept == null {
-        return "Any"
+// The type a mixed instance holds the argument `t` as : the one `kept_argument`
+// keeps, else its erased type.
+kept_or_erased :: fn(impls: ImplRegistry, t: Type) -> Type =
+    impls.kept_argument(t) else erased_as(t)
+
+/// The erased type an argument no instance keeps stands as : `TY_ANY_OBJECT`, held
+/// as a pointer, for an argument held as a pointer to an object, `TY_ANY`, a box,
+/// for any other (a union holding a scalar, a trait value). Every site that erases
+/// an argument asks this, so a body, its layouts and its callers agree (ADR 0201).
+///
+/// @param t  the argument erased.
+erased_as :: fn(t: Type) -> AnyType {
+    if representation_of(t).kind == .Pointer {
+        return TY_ANY_OBJECT
     }
-    return mangle_type_arg(kept)
+    return TY_ANY
 }
 
-// True when AT LEAST ONE type arg is one `kept_argument` keeps (the mixed-flavor
-// gate, BROAD: incl `string`/`bool`/`char`, matching `mixed_any_suffix` /
-// `build_mixed_subst`). Such an instance is monomorphized MIXED : those args
-// kept concrete (devirt + primops/atom-eq inline), references erased to `Any`
-// (uniform pointer). `Any` is `AnyType`, not `PrimitiveType`, so an all-erased
-// transitive arg list (`[Any, Any]`) is correctly EXCLUDED -> stays fully erased
-// (symbol-id indexed). An all-primitive arg list satisfies this too, and a mixed
-// subst over all-primitive args equals the concrete subst.
-has_any_kept_arg :: fn(impls: ImplRegistry, type_args: Type[]) -> bool {
+// True when an instance over `type_args` is monomorphized MIXED (the flavor gate,
+// matching `mixed_any_suffix` / `build_mixed_subst`) : at least one arg
+// `kept_argument` keeps (`string` / `bool` / `char` included), or one erasing to an
+// object. Those args kept stay concrete (devirt + primops / atom-eq inline), the
+// others erase (`erased_as`). Only an arg list that erases whole to boxes stays
+// `Erased` (symbol-id indexed, one body per fn), since that body has one erased
+// type for every argument. A mixed subst over all-primitive args equals the
+// concrete subst.
+is_mixed_instance :: fn(impls: ImplRegistry, type_args: Type[]) -> bool {
     for a in type_args {
-        if impls.kept_argument(a) != null { return true }
+        if impls.kept_argument(a) != null || erased_as(a).object { return true }
     }
     return false
 }
@@ -223,7 +235,8 @@ args_suffix :: fn(args: Type[]) -> string = instance_suffix(args.map(mangle_type
 /// Erasure suffix for a GENERIC impl member. KEEPS the type args
 /// `kept_argument` keeps (so a primitive-keyed instance devirtualises its trait
 /// dispatch: `i32.eq` instead of a `virtual.call` thunk) and flattens every
-/// other arg to a bare `__Any`. The flatten avoids the inner-shape leak a structure-preserving
+/// other arg to its bare erased type (`__Any`, `__AnyObject`). The flatten avoids
+/// the inner-shape leak a structure-preserving
 /// `args_suffix(any_leaves_of(...))` would cause, e.g. `Map<Any, Any[]>`
 /// -> `at__Any__Any__` diverging from a sibling's `at__Any__Any`. All three
 /// suffix sites (`materialize_impl_for_instance`, `find_impl_member_for`,
@@ -231,7 +244,7 @@ args_suffix :: fn(args: Type[]) -> string = instance_suffix(args.map(mangle_type
 /// reconciles with the single materialised body (the dedupe keys on the suffix).
 /// @param impls  the project's impls: they say which arguments are kept.
 /// @param args   the impl's concrete type arguments.
-/// @return       `"__<type>"` per arg `kept_argument` keeps, `"__Any"` per
-///               other arg.
+/// @return       `"__<type>"` per arg `kept_argument` keeps, `"__Any"` or
+///               `"__AnyObject"` per other arg.
 mixed_any_suffix :: fn(impls: ImplRegistry, args: Type[]) -> string =
-    instance_suffix(args.map((a) -> kept_suffix(impls.kept_argument(a))).collect())
+    instance_suffix(args.map((a) -> mangle_type_arg(impls.kept_or_erased(a))).collect())

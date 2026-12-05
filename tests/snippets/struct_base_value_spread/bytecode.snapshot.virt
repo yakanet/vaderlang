@@ -11,7 +11,7 @@ type 8 scalar bool
 type 9 struct snippet$Pair__string__ { first:10,count:4 }
 type 10 array 3
 type 11 struct snippet$Chain__string { first:10,count:4,depth:4 }
-type 12 ref _
+type 12 ref obj
 type 13 array 4
 type 14 struct snippet$Pair__Any__ { first:12,count:4 }
 type 15 struct std_core$Buffer {  }

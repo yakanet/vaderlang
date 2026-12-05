@@ -121,7 +121,7 @@ type_tags :: fn(types: bc.BcType[], index: i32, nesting: i32) -> u8 {
         // A `NominalVal`, or the bare integer where no `retag` wrapped it.
         is bc.BcNominal -> tags_of_val(t.val) | TAGS_REF
         is bc.BcStruct | bc.BcArray | bc.BcFn -> TAGS_REF
-        is bc.BcRef -> TAGS_ANY
+        is bc.BcRef -> if t.object { TAGS_REF } else { TAGS_ANY }
         // A variant a `retag` wraps (`cast_move`) is held as a `NominalVal`.
         is bc.BcUnion -> {
             out: u8 = 0

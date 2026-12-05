@@ -744,7 +744,7 @@ static vader_string_t snippet$describe(vader_box_t l0);
 static void* snippet$later(vader_box_t l0);
 static int32_t snippet$main(void);
 static int32_t snippet$measure(vader_box_t l0);
-static int32_t snippet$side_of__snippet_Circle(vader_box_t l0);
+static int32_t snippet$side_of__AnyObject(void* l0);
 static void std_console$println__i32(int32_t l0);
 static void std_console$println__string(vader_string_t l0);
 static void std_console$write(uint8_t l0, vader_string_t l1);
@@ -814,7 +814,7 @@ const vader_type_info_t vader_type_info_table[20] = {
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct___lambda_env_snippet_1_t, f_cap_0) },
 		.ptr_count = 1,
 	},
-	[8] = { .slot_size = 16 },
+	[8] = { .slot_size = 8 },
 	[9] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Circle_t),
 		.slot_size = 8,
@@ -1038,13 +1038,13 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a5_obj, 2u);
 	_a5_obj->f_side = INT32_C(3);
 	t2 = (void*) _a5_obj;
-	t1 = snippet$side_of__snippet_Circle(vader_ref_box(t2));
+	t1 = snippet$side_of__AnyObject(t2);
 	std_console$println__i32(t1);
 	vader_struct_snippet$Circle_t* _a6_obj = (vader_struct_snippet$Circle_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Circle_t));
 	vader_obj_header_init(_a6_obj, 9u);
 	_a6_obj->f_radius = INT32_C(3);
 	t2 = (void*) _a6_obj;
-	t1 = snippet$side_of__snippet_Circle(vader_ref_box(t2));
+	t1 = snippet$side_of__AnyObject(t2);
 	std_console$println__i32(t1);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }
 }
@@ -1076,16 +1076,14 @@ static vader_string_t __lambda_snippet_2(void) {
 	return 7u;
 }
 
-static int32_t snippet$side_of__snippet_Circle(vader_box_t l0) {
-	void* t0;
-	int32_t t1, t2;
-	if (!(l0.tag == 2u)) {
+static int32_t snippet$side_of__AnyObject(void* l0) {
+	int32_t t0, t1;
+	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 2u))) {
 		return INT32_C(0);
 	}
-	t0 = l0.payload.obj;
-	t1 = ((vader_struct_snippet$Square_t*) t0)->f_side;
-	t2 = vader_chk_mul(i32, t1, INT32_C(10));
-	return t2;
+	t0 = ((vader_struct_snippet$Square_t*) l0)->f_side;
+	t1 = vader_chk_mul(i32, t0, INT32_C(10));
+	return t1;
 }
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1) {
