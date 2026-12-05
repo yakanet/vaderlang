@@ -376,8 +376,12 @@ import "std/testing"
 
 @test
 test_join_path_keeps_an_absolute_segment :: fn() -> void {
+    // Windows anchors `/elsewhere` on the working drive: it takes a drive to be
+    // absolute there.
+    drive :: if current_os() == .Windows { "C:" } else { "" }
+    elsewhere :: "${drive}/elsewhere/main.vader"
     assert_eq(join_path("/work/app", "src/main.vader"), "/work/app/src/main.vader")
-    assert_eq(join_path("/work/app", "/elsewhere/main.vader"), "/elsewhere/main.vader")
+    assert_eq(join_path("/work/app", elsewhere), elsewhere)
 }
 
 @test
