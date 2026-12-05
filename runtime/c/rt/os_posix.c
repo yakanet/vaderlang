@@ -515,20 +515,6 @@ const char* vader_environ_entry(int64_t index) {
     return environ[index];
 }
 
-/* What KIND of file `mode` describes. Ordinals must match
- * `lib/system/posix/posix.vader`'s `PATH_*` constants.
- *
- * Here rather than in Vader because `struct stat` is not mirrorable at all: a
- * mirror is only valid as a contiguous leading prefix, `st_mode` leads on no
- * arch, and the arches disagree on field order.
- * See `docs/adr/0013-what-the-ffi-boundary-cannot-express.md`. */
-static int32_t kind_of_mode(mode_t mode) {
-    if (S_ISREG(mode)) return 1;
-    if (S_ISDIR(mode)) return 2;
-    if (S_ISLNK(mode)) return 4;
-    return 3;
-}
-
 /* When `st` was last modified, in nanoseconds since the Unix epoch. Darwin
  * names the member `st_mtimespec` where Linux says `st_mtim`. */
 static int64_t mtime_of_stat(const struct stat* st) {
@@ -537,59 +523,6 @@ static int64_t mtime_of_stat(const struct stat* st) {
 #else
     return (int64_t) st->st_mtim.tv_sec * INT64_C(1000000000) + st->st_mtim.tv_nsec;
 #endif
-}
-
-/* The size of a regular file, -1 for anything else (a pipe, a device): only a
- * regular file's size says how much a read will find. */
-static int64_t size_of_stat(const struct stat* st) {
-    if (!S_ISREG(st->st_mode)) return -1;
-    return (int64_t) st->st_size;
-}
-
-/* What KIND of thing `path` is, as `kind_of_mode` names it; 0 when `stat`
- * fails. */
-VADER_HOST_EXPORT
-int32_t vader_path_kind(const char* path) {
-    struct stat st;
-    if (stat(path, &st) != 0) return 0;
-    return kind_of_mode(st.st_mode);
-}
-
-/* What the file system records of `path`, in four cells of `out`: its kind as
- * `kind_of_mode` names it, its size, when it was last modified as
- * `mtime_of_stat` gives it, and its permission bits. Through `stat`, or `lstat`
- * when `follow_links` is 0, so that a link reports itself. 0 on success, -1 when
- * the call fails, `errno` saying why. Here for the reason `vader_path_kind`
- * gives. */
-VADER_HOST_EXPORT
-int32_t vader_path_stat(const char* path, int32_t follow_links, int64_t* out) {
-    struct stat st;
-    int failed = follow_links ? stat(path, &st) : lstat(path, &st);
-    if (failed != 0) return -1;
-    out[0] = kind_of_mode(st.st_mode);
-    out[1] = (int64_t) st.st_size;
-    out[2] = mtime_of_stat(&st);
-    out[3] = (int64_t) (st.st_mode & 07777);
-    return 0;
-}
-
-/* What KIND of file the descriptor `fd` is open on, with `vader_path_kind`'s
- * ordinals; 0 when `fstat` fails. Here for the reason `vader_path_kind` gives. */
-VADER_HOST_EXPORT
-int32_t vader_fd_kind(int32_t fd) {
-    struct stat st;
-    if (fstat(fd, &st) != 0) return 0;
-    return kind_of_mode(st.st_mode);
-}
-
-/* The size of the regular file the descriptor `fd` is open on, as
- * `size_of_stat` gives it, or -1 when `fstat` fails. Here for the reason
- * `vader_path_kind` gives. */
-VADER_HOST_EXPORT
-int64_t vader_fd_size(int32_t fd) {
-    struct stat st;
-    if (fstat(fd, &st) != 0) return -1;
-    return size_of_stat(&st);
 }
 
 /* Reading a NAMED member of a C struct is the one step a Vader FFI call cannot
@@ -607,16 +540,6 @@ int64_t vader_fd_size(int32_t fd) {
 VADER_HOST_EXPORT
 const char* vader_dirent_name(void* ent) {
     return ((const struct dirent*) ent)->d_name;
-}
-
-/* What KIND of entry `ent` is, as `kind_of_mode` names it, from `d_type`
- * rather than a `stat`; 0 when the file system does not record it
- * (`DT_UNKNOWN`), and the caller then asks `vader_path_stat`. */
-VADER_HOST_EXPORT
-int32_t vader_dirent_kind(void* ent) {
-    unsigned char type = ((const struct dirent*) ent)->d_type;
-    if (type == DT_UNKNOWN) return 0;
-    return kind_of_mode(DTTOIF(type));
 }
 
 /* What `st` records, in the three cells of `out`: its `st_mode`, type bits

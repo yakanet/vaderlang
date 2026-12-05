@@ -740,46 +740,6 @@ void vader_end_on_broken_pipe(void) {
     _exit(EXIT_FAILURE);
 }
 
-/* Reading a NAMED member of a C struct is the one step a Vader FFI call cannot
- * take for itself, and it is all this accessor does: `std/fs::read_dir` drives
- * `FindFirstFileW` / `FindNextFileW` from Vader and calls it for the name.
- *
- * It has to be a CALL and not a struct read: the interpreter has no C layout,
- * but it can call a C function and resolve one by name out of its own process.
- * `VADER_HOST_EXPORT` is what keeps that possible, see the macro.
- *
- * It carries the UTF-16 conversion as well: `cFileName` is `WCHAR[MAX_PATH]`
- * and a Vader string is UTF-8, so the encoding difference belongs on this side
- * of the boundary.
- *
- * The result lives in a static buffer, valid until the next call: the same
- * contract `cFileName` itself has, since `FindNextFileW` overwrites it. The shim
- * interns before either happens. */
-VADER_HOST_EXPORT
-const char* vader_find_data_name(const void* fd) {
-    static char utf8[MAX_PATH * 4];
-    const WIN32_FIND_DATAW* d = (const WIN32_FIND_DATAW*) fd;
-    int n = WideCharToMultiByte(CP_UTF8, 0, d->cFileName, -1,
-                                utf8, (int) sizeof(utf8), NULL, NULL);
-    if (n <= 0) {
-        utf8[0] = '\0';
-    }
-    return utf8;
-}
-
-/* The attributes of a filled `WIN32_FIND_DATAW` into `out[0]`, and its reparse
- * tag into `out[1]`: `dwReserved0`, which holds the tag on a reparse point
- * only, so 0 elsewhere. */
-VADER_HOST_EXPORT
-void vader_find_data_attributes(const void* fd, uint32_t* out) {
-    const WIN32_FIND_DATAW* d = (const WIN32_FIND_DATAW*) fd;
-    out[0] = d->dwFileAttributes;
-    out[1] = 0;
-    if ((d->dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0) {
-        out[1] = d->dwReserved0;
-    }
-}
-
 /* The `index`-th `NAME=value` of the environment, as UTF-8; NULL past the
  * last. The block is the system's, which `SetEnvironmentVariableW` changes,
  * and not the C library's copy; it is taken anew at each call, an environment

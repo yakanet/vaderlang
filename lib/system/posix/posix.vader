@@ -91,7 +91,7 @@ export CLOCK_MONOTONIC: i32: if VADER_OS == .Darwin { 6 } else { 1 }
 /// cannot be searched.
 ///
 /// It answers "is this a directory" only for a directory the caller can READ:
-/// `sys_path_kind` is what `std/fs::is_dir` asks, and says why.
+/// `std/fs::is_dir` asks `sys_stat`, which needs traverse rights alone.
 ///
 /// @param path  the directory to open.
 /// @return      a `DIR*`, or null.
