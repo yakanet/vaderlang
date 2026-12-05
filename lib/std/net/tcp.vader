@@ -45,6 +45,10 @@ export TcpListener :: struct {
 /// The address may be one a connection closed a moment ago still holds, so a
 /// server restarts at once.
 ///
+/// An IPv6 address takes IPv6 connections alone, on every system: a server
+/// that takes IPv4 as well listens on an IPv4 address too. No process a spawn
+/// starts inherits the listener or the connections it accepts.
+///
 /// @param address  where to listen; port 0 for a free port, which
 ///                 `local_address` then tells.
 /// @param backlog  how many connections may wait for an `accept`.
@@ -360,12 +364,10 @@ system_listen :: fn(address: SocketAddress, backlog: i32) -> Socket | IOError
 
 @target(.Linux, .Darwin)
 system_listen :: fn(address: SocketAddress, backlog: i32) -> Socket | IOError {
-    fd :: sys_socket(family_of(address), SOCK_STREAM, 0)
-    if fd < 0 {
-        return last_io_error("cannot open a socket")
-    }
+    fd :: open_posix_socket(address) else return fd
     encoded :: sockaddr_of(address)
     if sys_setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, [1], 4) != 0
+        || !takes_one_family(fd, address)
         || sys_bind(fd, encoded, u32(encoded.len())) != 0
         || sys_listen(fd, backlog) != 0
         || !set_non_blocking(fd) {
@@ -380,7 +382,8 @@ system_listen :: fn(address: SocketAddress, backlog: i32) -> Socket | IOError {
 system_listen :: fn(address: SocketAddress, backlog: i32) -> Socket | IOError {
     handle :: open_windows_socket(address) else is IOError { return handle }
     encoded :: sockaddr_of(address)
-    if winsock_bind(handle, encoded, i32(encoded.len())) != 0
+    if !takes_one_family_on_windows(handle, address)
+        || winsock_bind(handle, encoded, i32(encoded.len())) != 0
         || winsock_listen(handle, backlog) != 0 {
         return abandoning(handle, last_io_error("cannot listen on ${address}"))
     }
@@ -398,7 +401,7 @@ system_accept :: fn(socket: Socket, closed: AtomicBool) -> Socket | IOError {
     for {
         accepted :: sys_accept(fd, null, null)
         if accepted >= 0 {
-            if !set_non_blocking(accepted) {
+            if !set_close_on_exec(accepted) || !set_non_blocking(accepted) {
                 return closing(accepted, last_io_error("cannot accept"))
             }
             return Fd(accepted)
@@ -441,10 +444,7 @@ system_connect :: fn(address: SocketAddress, within: Duration | null) -> Socket 
 
 @target(.Linux, .Darwin)
 system_connect :: fn(address: SocketAddress, within: Duration | null) -> Socket | IOError {
-    fd :: sys_socket(family_of(address), SOCK_STREAM, 0)
-    if fd < 0 {
-        return last_io_error("cannot open a socket")
-    }
+    fd :: open_posix_socket(address) else return fd
     if !set_non_blocking(fd) {
         return closing(fd, last_io_error("cannot connect to ${address}"))
     }
@@ -742,6 +742,30 @@ fd_of :: fn(socket: Socket) -> i32 = @unreachable match socket {
     is Fd -> i32(socket)
 }
 
+// A socket for the family of `address`, closed in every program a later spawn
+// runs: a child holding a listener would keep its port taken. A socket
+// `accept` takes is closed so on its own.
+open_posix_socket :: fn(address: SocketAddress) -> i32 | IOError {
+    fd :: sys_socket(family_of(address), SOCK_STREAM, 0)
+    if fd < 0 {
+        return last_io_error("cannot open a socket")
+    }
+    if !set_close_on_exec(fd) {
+        return closing(fd, last_io_error("cannot open a socket"))
+    }
+    return fd
+}
+
+// Have the listener `fd` on an IPv6 address take IPv6 alone: whether it also
+// takes IPv4 is otherwise up to the system, and the systems differ.
+takes_one_family :: fn(fd: i32, address: SocketAddress) -> bool =
+    address.ip is Ipv4 || sys_setsockopt(fd, IPPROTO_IPV6, IPV6_V6ONLY, [1], 4) == 0
+
+// `takes_one_family` for a Windows socket.
+takes_one_family_on_windows :: fn(handle: SocketHandle, address: SocketAddress) -> bool =
+    address.ip is Ipv4
+        || winsock_set_option(handle, WINSOCK_IPPROTO_IPV6, WINSOCK_IPV6_V6ONLY, [1, 0, 0, 0], 4) == 0
+
 // `error`, once the socket `fd` that met it is given back. The error is read
 // before this body runs: closing would replace it.
 closing :: fn(fd: i32, error: IOError) -> IOError {
@@ -773,12 +797,15 @@ winsock_started :: fn() -> bool = wsa_startup(WINSOCK_VERSION, [0] * WSADATA_BYT
 // The events a socket is followed for: all that end a wait of this module.
 SOCKET_EVENTS: i32: FD_READ | FD_WRITE | FD_ACCEPT | FD_CONNECT | FD_CLOSE
 
-// A new socket for the family of `address`, in the mode `followed` describes.
+// A new socket for the family of `address`, in the mode `followed` describes,
+// that no process a spawn starts inherits: a child holding a listener would
+// keep its port taken. A socket `accept` takes from it inherits that.
 open_windows_socket :: fn(address: SocketAddress) -> SocketHandle | IOError {
     if !winsock_started() {
         return IOError { .msg = "cannot start Winsock" }
     }
-    handle :: winsock_socket(family_of(address), WINSOCK_SOCK_STREAM, 0)
+    flags :: WSA_FLAG_OVERLAPPED | WSA_FLAG_NO_HANDLE_INHERIT
+    handle :: winsock_socket(family_of(address), WINSOCK_SOCK_STREAM, 0, null, 0, flags)
     if handle == INVALID_SOCKET {
         return last_io_error("cannot open a socket")
     }
@@ -1104,6 +1131,55 @@ close_ends :: fn(ends: Ends) -> void {
     _ :: ends.client.close()
     _ :: ends.server.close()
     _ :: ends.listener.close()
+}
+
+// Whether a process a spawn starts would inherit `socket`. Null on Windows:
+// the flags of a socket are read by `GetHandleInformation`, which takes a
+// `HANDLE`, and a socket is declared as the integer `SOCKET`.
+@target
+inherited_by_children :: fn(socket: Socket) -> bool | null
+
+@target(.Linux, .Darwin)
+inherited_by_children :: fn(socket: Socket) -> bool | null =
+    sys_fcntl(fd_of(socket), F_GETFD, 0) & FD_CLOEXEC == 0
+
+@target(.Windows)
+inherited_by_children :: fn(socket: Socket) -> bool | null = null
+
+@test
+test_no_spawned_process_inherits_a_socket :: fn() -> void {
+    ends :: connected_ends() else return
+    assert(inherited_by_children(ends.listener.socket) != true, "the listener")
+    assert(inherited_by_children(ends.client.socket) != true, "the connection made")
+    assert(inherited_by_children(ends.server.socket) != true, "the connection accepted")
+    close_ends(ends)
+}
+
+// Whether the listener `socket` takes IPv6 alone.
+@target
+takes_ipv6_alone :: fn(socket: Socket) -> bool
+
+@target(.Linux, .Darwin)
+takes_ipv6_alone :: fn(socket: Socket) -> bool {
+    value: i32[]: [0]
+    return sys_getsockopt(fd_of(socket), IPPROTO_IPV6, IPV6_V6ONLY, value, [4]) == 0
+        && value[0] != 0
+}
+
+@target(.Windows)
+takes_ipv6_alone :: fn(socket: Socket) -> bool {
+    value: u8[]: [0] * 4
+    listener :: handle_of(socket)
+    return winsock_get_option(listener, WINSOCK_IPPROTO_IPV6, WINSOCK_IPV6_V6ONLY, value, [4]) == 0
+        && value[0] != 0
+}
+
+@test
+test_a_listener_on_an_ipv6_address_takes_ipv6_alone :: fn() -> void {
+    // A machine without IPv6 has nothing to show.
+    listener :: listen(loopback_v6(0)) else return
+    assert(takes_ipv6_alone(listener.socket), "IPv6 alone")
+    _ :: listener.close()
 }
 
 // How a read of `stream` into a small buffer went: what it read, or the kind

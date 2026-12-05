@@ -888,6 +888,20 @@ export WINSOCK_IPPROTO_TCP: i32: 6
 /// not.
 export WINSOCK_TCP_NODELAY: i32: 1
 
+/// `IPPROTO_IPV6`, the level of the options of IPv6.
+export WINSOCK_IPPROTO_IPV6: i32: 41
+
+/// `IPV6_V6ONLY`: an IPv6 socket takes IPv6 alone, not the IPv4 addresses
+/// mapped into IPv6.
+export WINSOCK_IPV6_V6ONLY: i32: 27
+
+/// `WSA_FLAG_OVERLAPPED`, which `socket` sets: the socket takes overlapped calls.
+export WSA_FLAG_OVERLAPPED: u32: 0x01
+
+/// `WSA_FLAG_NO_HANDLE_INHERIT`: no process `CreateProcessW` starts inherits the
+/// socket, nor a socket `accept` takes from it.
+export WSA_FLAG_NO_HANDLE_INHERIT: u32: 0x80
+
 /// The Winsock codes `std/io` classifies.
 export WSAEINTR: u32: 10004
 /// The process has as many open sockets as it may.
@@ -913,14 +927,24 @@ export WSADATA_BYTES: i64: 512
 @extern(WS2_32, "WSAStartup")
 export wsa_startup :: fn(version: u16, @c_out data: u8[]) -> i32
 
-/// `socket`. A socket, or `INVALID_SOCKET`.
+/// `WSASocketW`: `socket`, with flags. A socket, or `INVALID_SOCKET`.
 ///
 /// @param family    the family of its addresses, `WINSOCK_AF_INET` or
 ///                  `WINSOCK_AF_INET6`.
 /// @param kind      `WINSOCK_SOCK_STREAM`.
 /// @param protocol  0 for the protocol of the kind.
-@extern(WS2_32, "socket")
-export winsock_socket :: fn(family: i32, kind: i32, protocol: i32) -> SocketHandle
+/// @param info      null: the provider `family`, `kind` and `protocol` name.
+/// @param group     0, no group.
+/// @param flags     `WSA_FLAG_OVERLAPPED`, with `WSA_FLAG_NO_HANDLE_INHERIT`.
+@extern(WS2_32, "WSASocketW")
+export winsock_socket :: fn(
+    family: i32,
+    kind: i32,
+    protocol: i32,
+    info: CPointer | null,
+    group: u32,
+    flags: u32,
+) -> SocketHandle
 
 /// `bind`. Zero on success.
 ///

@@ -351,7 +351,7 @@ start_child :: fn(argv: string[], piped_input: bool, options: SpawnOptions) -> L
         // The write end stays here for the child's whole life: every child
         // spawned meanwhile would inherit it, and the reader would never see
         // its input end. Closed on exec, it reaches none.
-        sys_fcntl(in_fds[1], F_SETFD, FD_CLOEXEC)
+        set_close_on_exec(in_fds[1])
         // A full pipe parks the writing task (`write_some`) rather than the
         // whole thread: another task drains the child meanwhile.
         set_non_blocking(in_fds[1])

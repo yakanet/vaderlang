@@ -673,6 +673,10 @@ export O_CLOEXEC: i32: if VADER_OS == .Darwin { 0x0100_0000 } else { 0x8_0000 }
 @extern(FILE_SYSTEM, "open")
 export sys_open :: fn(path: string, flags: i32, @c_variadic mode: i32) -> i32
 
+/// `F_GETFD`, the `fcntl(2)` command that reads a descriptor's own flags. 1 on
+/// both systems.
+export F_GETFD: i32: 1
+
 /// `F_SETFD`, the `fcntl(2)` command that sets a descriptor's own flags. 2 on
 /// both systems.
 export F_SETFD: i32: 2
@@ -790,6 +794,13 @@ export SO_ERROR: i32: if VADER_OS == .Darwin { 0x1007 } else { 4 }
 /// `IPPROTO_TCP`, the level of the options of TCP. 6 on both systems.
 export IPPROTO_TCP: i32: 6
 
+/// `IPPROTO_IPV6`, the level of the options of IPv6. 41 on both systems.
+export IPPROTO_IPV6: i32: 41
+
+/// `IPV6_V6ONLY`: an IPv6 socket takes IPv6 alone, not the IPv4 addresses
+/// mapped into IPv6. The value is not portable: 27 on Darwin, 26 on Linux.
+export IPV6_V6ONLY: i32: if VADER_OS == .Darwin { 27 } else { 26 }
+
 /// `TCP_NODELAY`: a short write goes at once, the one before acknowledged or
 /// not. 1 on both systems.
 export TCP_NODELAY: i32: 1
@@ -815,6 +826,12 @@ export set_non_blocking :: fn(fd: i32) -> bool {
     flags :: sys_fcntl(fd, F_GETFL, 0)
     return flags >= 0 && sys_fcntl(fd, F_SETFL, flags | O_NONBLOCK) == 0
 }
+
+/// Close `fd` in every program a later spawn runs, so that no child holds it.
+///
+/// @param fd  the descriptor.
+/// @return    whether the flag is set.
+export set_close_on_exec :: fn(fd: i32) -> bool = sys_fcntl(fd, F_SETFD, FD_CLOEXEC) == 0
 
 /// `SHUT_WR`, the `shutdown(2)` direction that ends what the socket sends. 1 on
 /// both systems.
