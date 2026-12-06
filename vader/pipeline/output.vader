@@ -8,6 +8,7 @@
 
 module "vader/pipeline"
 
+import "std/abort"
 import "std/console"
 import "std/env"
 import "std/path"
@@ -216,6 +217,9 @@ write_program :: fn(b: CfgBytecode, file: Path, stem: Path, request: BuildReques
 // Write the `.wasm` component of a program built for a WASM target, its core
 // module optimized under `--release`.
 write_wasm :: fn(b: CfgBytecode, stem: Path, request: BuildRequest) -> i32 {
+    if target_os(request) == .Browser {
+        todo("a build for `browser-wasm32`: the component would import nothing from a browser")
+    }
     component :: Wasm.wasm_component_of(b.module, b.entry, b.exit_threads) else {
         eprintln("vader build: ${component.reason}")
         return 1

@@ -126,6 +126,6 @@ The backend translates part of the language, and a build that meets the rest sto
 - `std/process` launches nothing;
 - the tasks run one at a time;
 - the component exports `wasi:cli/run` and nothing else: a program cannot export an interface yet;
-- `browser-wasm32` selects `@target` bodies, which `vader check --target=browser-wasm32` checks, but a build for it writes the component of a WASI host, which imports nothing from a browser: its console prints nothing.
+- `browser-wasm32` selects `@target` bodies, which `vader check --target=browser-wasm32` checks, but no build writes a module for it.
 
 The rules: §17 *WebAssembly*.
