@@ -33,15 +33,15 @@ count_null_handles :: fn(cells: Handle[], n: i64) -> i32
 
 @c_header("helper.h")
 @extern
-fill_pointers :: fn(@c_out cells: (CPointer | null)[]) -> void
+fill_pointers :: fn(@c_writes cells: (CPointer | null)[]) -> void
 
 @c_header("helper.h")
 @extern(symbol = "fill_pointers")
-fill_handles :: fn(@c_out cells: (Handle | null)[]) -> void
+fill_handles :: fn(@c_writes cells: (Handle | null)[]) -> void
 
 @c_header("helper.h")
 @extern
-flip_slot :: fn(@c_out s: Slot) -> void
+flip_slot :: fn(@c_writes s: Slot) -> void
 
 // What `p` holds, as the output reads it.
 describe :: fn(p: CPointer | null, a: CPointer) -> string {

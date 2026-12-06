@@ -465,8 +465,8 @@ c_struct_spelling_of :: fn(t: Type, typed: TypedProgram) -> string {
 
 /// Check the decorators written on each of `decl`'s parameters.
 ///
-/// `@c_address`, `@c_writes` (or `@c_out`), `@c_type` and `@c_variadic` are the
-/// only ones a parameter may carry, and only on an `@extern` declaration.
+/// `@c_address`, `@c_writes` (or its alias `@c_out`), `@c_type` and `@c_variadic`
+/// are the only ones a parameter may carry, and only on an `@extern` declaration.
 /// `@c_address` says the foreign callee receives the ADDRESS of a copy, which it
 /// only reads ; `@c_writes` that C writes through the parameter ; `@c_type` names
 /// the C type the callee declares for it ; `@c_variadic` that C receives it

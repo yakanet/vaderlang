@@ -594,7 +594,7 @@ export FnParam :: struct {
     ty:            TypeExpr | null
     default_value: Expr | null
     variadic:      bool
-    /// Decorators written before the parameter (`@c_out tv: TimeVal`).
+    /// Decorators written before the parameter (`@c_writes tv: TimeVal`).
     decorators:    Decorator[]
     /// The pattern of a lambda's parameter written `[k, v]`, whose leaves the body
     /// sees. `name` is then `_` and `name_span` the pattern's.

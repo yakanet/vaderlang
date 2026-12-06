@@ -6,6 +6,6 @@ module "snippet"
 @c_struct("struct pair")
 Pair :: struct { a: i32, b: i32 }
 
-@extern fill :: fn(@c_type("struct other") @c_out p: Pair) -> void
+@extern fill :: fn(@c_type("struct other") @c_writes p: Pair) -> void
 
 main :: fn() -> i32 { return 0 }

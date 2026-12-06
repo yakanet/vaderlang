@@ -940,7 +940,7 @@ test_a_decorator_crosses_as_written_with_its_module :: fn() -> void {
         H :: import "http"
 
         @H.Route(.Get, path = @comptime prefix("a"))
-        show :: fn(@c_out buffer: u8[]) -> void {}
+        show :: fn(@c_writes buffer: u8[]) -> void {}
         """
     decls :: parse_source(source, "src/app.vader").program.decls.filter(crosses).collect()
     show :: decls[1]
@@ -961,7 +961,7 @@ test_a_decorator_crosses_as_written_with_its_module :: fn() -> void {
     assert_eq((route.qualifier else panic("`H.`")).name, "H")
     assert_eq(route.args[1].name else "", "path")
     assert(route.args[1].value is AST.CallExpr, "`prefix(\"a\")`, not its hidden constant")
-    assert_eq(crossed.params[0].decorators[0].name, "c_out")
+    assert_eq(crossed.params[0].decorators[0].name, "c_writes")
 }
 
 // One declaration of each kind, a field and a parameter, each under a decorator:

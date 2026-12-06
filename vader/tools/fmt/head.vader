@@ -105,7 +105,7 @@ export format_field_head :: fn(source: string, f: p.StructField) -> NamedText {
 }
 
 /// Render a fn parameter on one line as its declaration writes it : `name: T`,
-/// `name: T = default`, `@c_out buf: u8[]`, `...rest: T[]`.
+/// `name: T = default`, `@c_writes buf: u8[]`, `...rest: T[]`.
 ///
 /// @param source  the document the parameter's spans index into.
 /// @param fp      the parameter.

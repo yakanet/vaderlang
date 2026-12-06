@@ -80,12 +80,12 @@ export BcSignature :: struct {
     /// paths that don't carry names (imports, synth wrappers, `.virt` reload) ;
     /// consumers fall back to `arg<i>`.
     param_names: string[]
-    /// Per-parameter `@c_out`, parallel to `params`: C writes through the
+    /// Per-parameter `@c_writes`, parallel to `params`: C writes through the
     /// parameter. Empty when none. Read by the `@extern` shim, which must know
     /// whether C receives `const void*` or `void*`, and whether to copy a mirrored
     /// struct back.
     param_c_out: bool[] = []
-    /// Per-parameter, parallel to `params`: `@c_address`, or `@c_out` on a mirror.
+    /// Per-parameter, parallel to `params`: `@c_address`, or `@c_writes` on a mirror.
     /// Empty when none.
     ///
     /// Set only for an `@extern` import: it says the foreign callee receives the
@@ -95,7 +95,7 @@ export BcSignature :: struct {
     param_by_address: bool[] = []
 }
 
-/// Whether C writes through parameter `j` of `sig`: it carries `@c_out`.
+/// Whether C writes through parameter `j` of `sig`: it carries `@c_writes`.
 ///
 /// @param sig  the signature.
 /// @param j    the parameter index.
@@ -103,7 +103,7 @@ export param_is_c_out :: fn(sig: BcSignature, j: i64) -> bool =
     j < sig.param_c_out.len() && sig.param_c_out[j]
 
 /// Whether the foreign callee receives the address of parameter `j` of `sig`
-/// rather than its value: `@c_address`, or `@c_out` on a mirror.
+/// rather than its value: `@c_address`, or `@c_writes` on a mirror.
 ///
 /// @param sig  the signature.
 /// @param j    the parameter index.

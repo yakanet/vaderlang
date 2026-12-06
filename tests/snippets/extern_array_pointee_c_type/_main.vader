@@ -11,10 +11,10 @@ MATH :: CLibrary { .name = "", .headers = ["<math.h>"] }
 CLOCK :: CLibrary { .name = "", .headers = ["<time.h>"] }
 
 @extern(MATH, "frexp")
-split_float :: fn(x: f64, @c_type("int") @c_out exponent: i32[]) -> f64
+split_float :: fn(x: f64, @c_type("int") @c_writes exponent: i32[]) -> f64
 
 @extern(CLOCK, "time")
-now :: fn(@c_type("time_t") @c_out at: i64[]) -> i64
+now :: fn(@c_type("time_t") @c_writes at: i64[]) -> i64
 
 main :: fn() -> i32 {
     exponent: i32[]: [0]

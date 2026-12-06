@@ -38,7 +38,7 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
+                "name": "c_writes",
                 "args": []
               }
             ]

@@ -210,7 +210,7 @@ panic_alone :: fn() -> void {
 @c_header("<stdlib.h>")
 @extern(symbol = "qsort")
 c_qsort :: fn(
-    @c_out base: i32[],
+    @c_writes base: i32[],
     count: u64,
     size: u64,
     compare: fn(CPointer, CPointer) -> i32,

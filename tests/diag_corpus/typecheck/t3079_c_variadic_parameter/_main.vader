@@ -34,7 +34,7 @@ mirror_by_value :: fn(fd: i32, @c_variadic d: Div) -> i32
 
 @c_header("<fcntl.h>")
 @extern(symbol = "fcntl")
-mirror_by_address :: fn(fd: i32, @c_variadic @c_out d: Div) -> i32
+mirror_by_address :: fn(fd: i32, @c_variadic @c_writes d: Div) -> i32
 
 @c_header("<fcntl.h>")
 @extern(symbol = "fcntl")

@@ -1,4 +1,4 @@
-// `@c_address`, `@c_out` and `@c_variadic` are declared for a parameter, and
+// `@c_address`, `@c_writes` and `@c_variadic` are declared for a parameter, and
 // `@c_struct` for a struct. Written on any other declaration they are refused.
 //
 // The `@extern` case is the trap: `@c_address` there LOOKS like it says

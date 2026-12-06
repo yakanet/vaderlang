@@ -40,11 +40,11 @@ WITHOUT_HEADER :: r"""
     import "std/console"
 
     @extern(symbol = "posix_spawnattr_getflags")
-    get_flags :: fn(attributes: u8[], @c_out flags: i16[]) -> i32
+    get_flags :: fn(attributes: u8[], @c_writes flags: i16[]) -> i32
 
     @c_header("<spawn.h>")
     @extern(symbol = "posix_spawnattr_init")
-    init_attributes :: fn(@c_out attributes: u8[]) -> i32
+    init_attributes :: fn(@c_writes attributes: u8[]) -> i32
 
     main :: fn() -> i32 {
         attributes: u8[]: [0] * 512
@@ -218,7 +218,7 @@ test_an_element_type_of_another_width_fails_every_path :: fn() -> void {
     if !has_cc() {
         return
     }
-    answers :: first_cell_paths("pointer_width", "@c_type(\"short\") @c_out cells: i16[]", "i16")
+    answers :: first_cell_paths("pointer_width", "@c_type(\"short\") @c_writes cells: i16[]", "i16")
     assert_each_refused(answers, "incompatible pointer type")
 }
 
@@ -235,7 +235,7 @@ test_a_parameter_the_header_accepts_passes_every_path :: fn() -> void {
     if !has_cc() {
         return
     }
-    answers :: first_cell_paths("pointer_match", "@c_type(\"int\") @c_out cells: i32[]", "i32")
+    answers :: first_cell_paths("pointer_match", "@c_type(\"int\") @c_writes cells: i32[]", "i32")
     for answer in answers {
         answered :: succeeded(answer) else panic(answered.message())
     }

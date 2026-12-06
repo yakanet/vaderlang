@@ -27,10 +27,10 @@ terminal_name :: fn(fd: i32) -> string | null
 set_flags :: fn(fd: i32, command: i32, @c_variadic flags: i32) -> i32
 
 @extern(DEMO, "demo_fill")
-demo_fill :: fn(@c_out buf: u8[], size: u64) -> i64
+demo_fill :: fn(@c_writes buf: u8[], size: u64) -> i64
 
 @extern(DEMO, "demo_now")
-demo_now :: fn(@c_out t: Timespec) -> i32
+demo_now :: fn(@c_writes t: Timespec) -> i32
 
 @extern(DEMO, "demo_count")
 demo_count :: fn(@c_address n: u32) -> void

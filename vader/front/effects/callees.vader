@@ -3,7 +3,7 @@
 // The typecheck records what each call settles on (`call_sites.vader`, ADR 0056).
 // A function with a body is a node of the call graph. A bodyless one does what
 // the compiler knows of it: a member of `Intrinsic` by `member_summary`, an
-// `@extern` by its `@c_out` parameters. So does a primitive of `std/task`
+// `@extern` by its `@c_writes` parameters. So does a primitive of `std/task`
 // (`task_primitives.vader`), body or not: what it does to a task is the runtime's, not
 // what its body shows ; and a function that only forwards to a member of
 // `Intrinsic`, which does what the member does (`forwarded_effects`).
@@ -345,7 +345,7 @@ forwarded_effects :: fn(
     return member_summary(member.name).params
 }
 
-// What `decl`, summarised without its body, does: an `@extern` writes what `@c_out`
+// What `decl`, summarised without its body, does: an `@extern` writes what `@c_writes`
 // marks, a declaration no body covers nothing, a member of `Intrinsic` what
 // `member_summary` says ; one none of them describes does nothing to a parameter
 // that holds no references, and anything to one that does.

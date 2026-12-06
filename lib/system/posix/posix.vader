@@ -179,7 +179,7 @@ export sys_end_on_broken_pipe :: fn() -> void
 ///                  otherwise.
 @extern(VADER_RUNTIME, "vader_resolve")
 @c_blocking
-export sys_resolve :: fn(host: string, @c_out out: u8[], capacity: i64) -> i32
+export sys_resolve :: fn(host: string, @c_writes out: u8[], capacity: i64) -> i32
 
 /// `stat(2)` of `path`, or `lstat(2)` so that a link reports itself.
 ///
@@ -195,13 +195,13 @@ export sys_resolve :: fn(host: string, @c_out out: u8[], capacity: i64) -> i32
 ///                      the Unix epoch.
 /// @return              0, or -1 with `errno` set.
 @extern(VADER_RUNTIME, "vader_stat")
-export sys_stat :: fn(path: string, follow_links: i32, @c_out out: i64[]) -> i32
+export sys_stat :: fn(path: string, follow_links: i32, @c_writes out: i64[]) -> i32
 
 /// `fstat(2)` of the descriptor `fd`, into the cells `sys_stat` fills.
 ///
 /// @return  0, or -1 with `errno` set.
 @extern(VADER_RUNTIME, "vader_fstat")
-export sys_fstat :: fn(fd: i32, @c_out out: i64[]) -> i32
+export sys_fstat :: fn(fd: i32, @c_writes out: i64[]) -> i32
 
 /// The cells `sys_stat` and `sys_fstat` fill.
 export STAT_CELLS: i64: 3
@@ -266,7 +266,7 @@ export DT_UNKNOWN: i32: 0
 /// @param count  how many to ask for, at most `buf.len()`.
 /// @return       bytes read, `0` at EOF, `-1` on error.
 @extern(UNISTD, "read")
-export sys_read :: fn(fd: i32, @c_out buf: u8[], count: i64) -> i64
+export sys_read :: fn(fd: i32, @c_writes buf: u8[], count: i64) -> i64
 
 /// `struct pollfd`: one descriptor and what to watch it for.
 ///
@@ -305,7 +305,7 @@ export SIGKILL: i32: 9
 /// @param fds  a two-element array the call writes into.
 /// @return     0 on success, -1 on failure.
 @extern(UNISTD, "pipe")
-export sys_pipe :: fn(@c_out fds: i32[]) -> i32
+export sys_pipe :: fn(@c_writes fds: i32[]) -> i32
 
 /// `close(2)`.
 ///
@@ -317,20 +317,20 @@ export sys_close :: fn(fd: i32) -> i32
 ///
 /// @param actions  `SPAWN_ACTIONS_BYTES` of scratch.
 @extern(SPAWN, "posix_spawn_file_actions_init")
-export sys_spawn_actions_init :: fn(@c_out actions: u8[]) -> i32
+export sys_spawn_actions_init :: fn(@c_writes actions: u8[]) -> i32
 
 /// `posix_spawn_file_actions_destroy(3)`. Pairs with the init.
 ///
 /// @param actions  the buffer the init filled.
 @extern(SPAWN, "posix_spawn_file_actions_destroy")
-export sys_spawn_actions_destroy :: fn(@c_out actions: u8[]) -> i32
+export sys_spawn_actions_destroy :: fn(@c_writes actions: u8[]) -> i32
 
 /// `posix_spawn_file_actions_addclose(3)`: close `fd` in the child.
 ///
 /// @param actions  the actions buffer.
 /// @param fd       the descriptor to close after the fork.
 @extern(SPAWN, "posix_spawn_file_actions_addclose")
-export sys_spawn_actions_addclose :: fn(@c_out actions: u8[], fd: i32) -> i32
+export sys_spawn_actions_addclose :: fn(@c_writes actions: u8[], fd: i32) -> i32
 
 /// `posix_spawn_file_actions_addchdir_np(3)`: `chdir(path)` in the child, before
 /// it runs the program. glibc 2.29 and macOS 10.15 have it.
@@ -338,7 +338,7 @@ export sys_spawn_actions_addclose :: fn(@c_out actions: u8[], fd: i32) -> i32
 /// @param actions  the actions buffer.
 /// @param path     the working directory of the child.
 @extern(SPAWN, "posix_spawn_file_actions_addchdir_np")
-export sys_spawn_actions_addchdir :: fn(@c_out actions: u8[], path: string) -> i32
+export sys_spawn_actions_addchdir :: fn(@c_writes actions: u8[], path: string) -> i32
 
 /// `posix_spawn_file_actions_adddup2(3)`: `dup2(fd, newfd)` in the child.
 ///
@@ -346,7 +346,7 @@ export sys_spawn_actions_addchdir :: fn(@c_out actions: u8[], path: string) -> i
 /// @param fd       the source descriptor.
 /// @param newfd    where it lands in the child.
 @extern(SPAWN, "posix_spawn_file_actions_adddup2")
-export sys_spawn_actions_adddup2 :: fn(@c_out actions: u8[], fd: i32, newfd: i32) -> i32
+export sys_spawn_actions_adddup2 :: fn(@c_writes actions: u8[], fd: i32, newfd: i32) -> i32
 
 /// `posix_spawnp(3)`: launch `file`, resolved through `PATH`.
 ///
@@ -360,7 +360,7 @@ export sys_spawn_actions_adddup2 :: fn(@c_out actions: u8[], fd: i32, newfd: i32
 /// @return         0 on success, an errno value otherwise.
 @extern(SPAWN, "posix_spawnp")
 @c_blocking
-export sys_posix_spawnp :: fn(@c_out pid: i32[], file: string, actions: u8[],
+export sys_posix_spawnp :: fn(@c_writes pid: i32[], file: string, actions: u8[],
                               attrp: CPointer | null, argv: u64[], envp: u64[]) -> i32
 
 /// `waitpid(2)`, to poll: the call holds the core, so a wait takes
@@ -372,7 +372,7 @@ export sys_posix_spawnp :: fn(@c_out pid: i32[], file: string, actions: u8[],
 /// @return         the pid when it changed state, 0 under `WNOHANG` while it
 ///                 still runs, -1 on error.
 @extern(SPAWN, "waitpid")
-export sys_waitpid :: fn(pid: i32, @c_out status: i32[], options: i32) -> i32
+export sys_waitpid :: fn(pid: i32, @c_writes status: i32[], options: i32) -> i32
 
 /// `waitpid(2)` without `WNOHANG`: the task parks until the child changes state,
 /// and the other tasks run.
@@ -383,7 +383,7 @@ export sys_waitpid :: fn(pid: i32, @c_out status: i32[], options: i32) -> i32
 /// @return         the pid, -1 on error.
 @extern(SPAWN, "waitpid")
 @c_blocking
-export sys_waitpid_blocking :: fn(pid: i32, @c_out status: i32[], options: i32) -> i32
+export sys_waitpid_blocking :: fn(pid: i32, @c_writes status: i32[], options: i32) -> i32
 
 /// `kill(2)`.
 ///
@@ -440,7 +440,7 @@ export POLLOUT: i16: 4
 /// @param timeout_ms  milliseconds, negative to block.
 /// @return            how many descriptors are ready, 0 on timeout, -1 on error.
 @extern(POLL, "poll")
-export sys_poll_one :: fn(@c_out fds: Pollfd, nfds: u64, timeout_ms: i32) -> i32
+export sys_poll_one :: fn(@c_writes fds: Pollfd, nfds: u64, timeout_ms: i32) -> i32
 
 /// Bytes to reserve for a `struct termios`. The LARGER of the measured sizes,
 /// deliberately, and not a per-system value.
@@ -471,7 +471,7 @@ export TCSAFLUSH: i32: 2
 /// @param buf  receives the state.
 /// @return     0 on success, -1 otherwise.
 @extern(TERMINAL, "tcgetattr")
-export sys_tcgetattr :: fn(fd: i32, @c_out buf: u8[]) -> i32
+export sys_tcgetattr :: fn(fd: i32, @c_writes buf: u8[]) -> i32
 
 /// `tcsetattr(3)`. Applies a state read by `sys_tcgetattr`.
 ///
@@ -489,7 +489,7 @@ export sys_tcsetattr :: fn(fd: i32, action: i32, buf: u8[]) -> i32
 /// clears `OPOST`, so `\n` no longer returns the carriage and a caller must write
 /// `\r\n` itself.
 @extern(TERMINAL, "cfmakeraw")
-export sys_cfmakeraw :: fn(@c_out buf: u8[]) -> void
+export sys_cfmakeraw :: fn(@c_writes buf: u8[]) -> void
 
 /// `struct winsize`: the terminal size `TIOCGWINSZ` fills in.
 ///
@@ -520,7 +520,7 @@ export TIOCGWINSZ: u64: if VADER_OS == .Darwin { 0x4008_7468 } else { 0x5413 }
 /// @param request  always `TIOCGWINSZ` here.
 /// @param ws       receives the size.
 @extern(TERMINAL, "ioctl")
-export sys_ioctl_winsize :: fn(fd: i32, request: u64, @c_variadic @c_out ws: Winsize) -> i32
+export sys_ioctl_winsize :: fn(fd: i32, request: u64, @c_variadic @c_writes ws: Winsize) -> i32
 
 /// `_SC_NPROCESSORS_ONLN`: the processors currently online. The value is not
 /// portable: 58 on Darwin, 84 on Linux.
@@ -544,12 +544,12 @@ export sys_isatty :: fn(fd: i32) -> i32
 ///
 /// Linux reads the running binary's path from `/proc/self/exe`.
 @extern(UNISTD, "readlink")
-export sys_readlink :: fn(path: string, @c_out buf: u8[], size: i64) -> i64
+export sys_readlink :: fn(path: string, @c_writes buf: u8[], size: i64) -> i64
 
 /// `realpath(3)`. Writes the canonical path into `resolved` and returns it, or
 /// null on failure. `resolved` must hold at least `PATH_MAX` bytes.
 @extern(FILE_SYSTEM, "realpath")
-export sys_realpath :: fn(path: string, @c_out resolved: u8[]) -> CPointer | null
+export sys_realpath :: fn(path: string, @c_writes resolved: u8[]) -> CPointer | null
 
 /// `getcwd(3)`. Fills `buf` with the working directory, NUL-terminated, and
 /// returns it, or null when `buf` is too small or the directory is unreadable.
@@ -558,7 +558,7 @@ export sys_realpath :: fn(path: string, @c_out resolved: u8[]) -> CPointer | nul
 /// @param buf   receives the path.
 /// @param size  `buf`'s capacity in bytes.
 @extern(UNISTD, "getcwd")
-export sys_getcwd :: fn(@c_out buf: u8[], size: i64) -> CPointer | null
+export sys_getcwd :: fn(@c_writes buf: u8[], size: i64) -> CPointer | null
 
 /// The bytes of `buf` before its first NUL, as a string: how a C call that
 /// fills a buffer reports the length when it does not return one.
@@ -694,13 +694,13 @@ export sys_lseek :: fn(fd: i32, offset: i64, whence: i32) -> i64
 /// `clock_gettime(2)`. Fills `ts`: two cells standing in for `struct timespec`,
 /// both members being 64-bit here: with seconds then nanoseconds. -1 on failure.
 @extern(CLOCK, "clock_gettime")
-export sys_clock_gettime :: fn(clock_id: i32, @c_out ts: i64[]) -> i32
+export sys_clock_gettime :: fn(clock_id: i32, @c_writes ts: i64[]) -> i32
 
 /// `nanosleep(2)`. `req` and `rem` stand in for a `struct timespec` each, as for
 /// `sys_clock_gettime`. 0 once `req` has elapsed; -1 with `errno` set, and `rem`
 /// holding what is left, when a signal cut the wait short (`EINTR`).
 @extern(CLOCK, "nanosleep")
-export sys_nanosleep :: fn(req: i64[], @c_out rem: i64[]) -> i32
+export sys_nanosleep :: fn(req: i64[], @c_writes rem: i64[]) -> i32
 
 // ---- resource usage -------------------------------------------------------
 
@@ -724,7 +724,7 @@ export RU_MAXRSS_UNIT: i64: if VADER_OS == .Darwin { 1 } else { 1024 }
 /// have to start with the two `struct timeval`, whose `tv_usec` is 4 bytes on
 /// Darwin and 8 on Linux, while the cells line up on both.
 @extern(RESOURCE, "getrusage")
-export sys_getrusage :: fn(who: i32, @c_out usage: i64[]) -> i32
+export sys_getrusage :: fn(who: i32, @c_writes usage: i64[]) -> i32
 
 /// `_SC_PAGESIZE`: the size of a memory page, in bytes. The value is not
 /// portable: 29 on Darwin, 30 on Linux.
@@ -853,7 +853,7 @@ export sys_connect :: fn(fd: i32, address: u8[], length: u32) -> i32
 /// @param length   one cell: the room in `address` on the way in, the bytes
 ///                 written on the way out.
 @extern(SOCKET, "getsockname")
-export sys_getsockname :: fn(fd: i32, @c_out address: u8[], @c_out length: u32[]) -> i32
+export sys_getsockname :: fn(fd: i32, @c_writes address: u8[], @c_writes length: u32[]) -> i32
 
 /// `getpeername(2)`: the address of the other end of `fd`. As
 /// `sys_getsockname`.
@@ -862,7 +862,7 @@ export sys_getsockname :: fn(fd: i32, @c_out address: u8[], @c_out length: u32[]
 /// @param address  room for the bytes of the address.
 /// @param length   one cell, as `sys_getsockname` takes it.
 @extern(SOCKET, "getpeername")
-export sys_getpeername :: fn(fd: i32, @c_out address: u8[], @c_out length: u32[]) -> i32
+export sys_getpeername :: fn(fd: i32, @c_writes address: u8[], @c_writes length: u32[]) -> i32
 
 /// `setsockopt(2)` for an option that is an `int`. 0 on success, -1 with
 /// `errno` set.
@@ -885,7 +885,7 @@ export sys_setsockopt :: fn(fd: i32, level: i32, name: i32, value: i32[], length
 /// @param length  one cell: 4 on the way in, the bytes written on the way out.
 @extern(SOCKET, "getsockopt")
 export sys_getsockopt :: fn(
-    fd: i32, level: i32, name: i32, @c_out value: i32[], @c_out length: u32[],
+    fd: i32, level: i32, name: i32, @c_writes value: i32[], @c_writes length: u32[],
 ) -> i32
 
 /// `shutdown(2)`. 0 on success, -1 with `errno` set.

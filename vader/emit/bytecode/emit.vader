@@ -60,7 +60,7 @@ reserve_cfg_function :: fn(cfg_fn: CFGFunction, ctx: EmitterCtx) -> void {
 
 reserve_cfg_extern :: fn(ext: CFGExternDecl, ctx: EmitterCtx) -> void {
     base :: build_cfg_signature(ext.params, ext.return_type, [], ctx)
-    // `@c_address`, `@c_out` and `@c_type` are read straight off the origin AST
+    // `@c_address`, `@c_writes` and `@c_type` are read straight off the origin AST
     // rather than threaded through `CFGParam`: they exist only on an `@extern`,
     // which has no body to lower, so there is nothing for the intervening passes
     // to carry them on.
@@ -188,8 +188,8 @@ struct_decl_of :: fn(origin: MonoEntry) -> StructDecl | null {
 }
 
 /// Copy `sig`, filling `param_by_address` and `param_c_out` from the origin
-/// declaration's `@c_address` and `@c_out` decorators. A
-/// mirror `@c_out` writes is lent by address later (`lend_written_mirrors`).
+/// declaration's `@c_address` and `@c_writes` decorators. A
+/// mirror `@c_writes` writes is lent by address later (`lend_written_mirrors`).
 ///
 /// @param sig     the signature built from the CFG params.
 /// @param origin  the mono entry, for its source `FnDecl`.
@@ -215,7 +215,7 @@ with_param_decorators :: fn(sig: BcSignature, origin: MonoEntry) -> BcSignature 
     return out
 }
 
-// Lend by address each mirror an import's `@c_out` writes: C writes into a copy
+// Lend by address each mirror an import's `@c_writes` writes: C writes into a copy
 // whose address it is handed. A struct is a bare slot of the type table until
 // pass 1 has reserved it, so this runs once every one is.
 lend_written_mirrors :: fn(ctx: EmitterCtx) -> void {

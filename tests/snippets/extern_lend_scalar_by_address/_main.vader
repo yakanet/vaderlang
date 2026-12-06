@@ -9,19 +9,19 @@ import "std/console"
 
 @c_header("<string.h>")
 @extern(symbol = "memcpy")
-copy_f64 :: fn(@c_out into: u8[], @c_address x: f64, count: u64) -> void
+copy_f64 :: fn(@c_writes into: u8[], @c_address x: f64, count: u64) -> void
 
 @c_header("<string.h>")
 @extern(symbol = "memcpy")
-copy_f32 :: fn(@c_out into: u8[], @c_address x: f32, count: u64) -> void
+copy_f32 :: fn(@c_writes into: u8[], @c_address x: f32, count: u64) -> void
 
 @c_header("<string.h>")
 @extern(symbol = "memcpy")
-copy_bool :: fn(@c_out into: u8[], @c_address x: bool, count: u64) -> void
+copy_bool :: fn(@c_writes into: u8[], @c_address x: bool, count: u64) -> void
 
 @c_header("<string.h>")
 @extern(symbol = "memcpy")
-copy_char :: fn(@c_out into: u8[], @c_address x: char, count: u64) -> void
+copy_char :: fn(@c_writes into: u8[], @c_address x: char, count: u64) -> void
 
 @c_header("<time.h>")
 @extern(symbol = "gmtime")
