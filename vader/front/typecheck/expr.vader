@@ -291,6 +291,7 @@ infer_expr :: fn(
                     if msg != "" { detail = "`${expr.name}`: ${msg}" }
                     diags.push(warning(.UseOfDeprecated, expr.span, detail))
                 }
+                reject_refused_use(lookup_callee_fn_decl(expr, typed), expr.span, diags)
             }
             // A namespace alias is reached through (`L.name`), never a value itself.
             if namespace_base_mod_id(expr, typed) != null {
@@ -312,7 +313,11 @@ infer_expr :: fn(
         }
         is AST.BinaryExpr -> return infer_binary(expr, expected, typed, diags)
         is AST.FallbackExpr -> return infer_fallback(expr, expected, typed, diags)
-        is AST.FieldExpr -> return infer_field(expr, expected, typed, diags)
+        is AST.FieldExpr -> {
+            member_type :: infer_field(expr, expected, typed, diags)
+            reject_refused_use(member_fn_decl(expr, typed), expr.span, diags)
+            return member_type
+        }
         is AST.StructLitExpr -> return infer_struct_lit(expr, typed, diags)
         is AST.SeqLitExpr -> return infer_seq_lit(expr, expected, typed, diags)
         is AST.UnaryExpr -> return infer_unary(expr, expected, typed, diags)

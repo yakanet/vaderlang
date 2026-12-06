@@ -24,6 +24,7 @@ export CompilerDecorator :: enum(DecoratorName) {
     CHeader     { .text = "c_header" },
     CLength     { .text = "c_length" },
     COut        { .text = "c_out" },
+    CRefused    { .text = "c_refused" },
     CStruct     { .text = "c_struct" },
     CType       { .text = "c_type" },
     CVariadic   { .text = "c_variadic" },
@@ -57,6 +58,7 @@ export compiler_decorator_named :: fn(name: string) -> CompilerDecorator | null 
     "c_header"     -> .CHeader
     "c_length"     -> .CLength
     "c_out"        -> .COut
+    "c_refused"    -> .CRefused
     "c_struct"     -> .CStruct
     "c_type"       -> .CType
     "c_variadic"   -> .CVariadic
@@ -126,7 +128,7 @@ import "std/testing"
 test_a_compiler_decorator_reads_back_from_its_name :: fn() -> void {
     every: CompilerDecorator[]: [
         .Alias, .AllowUnused, .Assert, .CAddress, .CBlocking, .CHeader, .CLength, .COut,
-        .CStruct, .CType, .CVariadic, .CWrites, .Comptime, .Deprecated, .Displayable,
+        .CRefused, .CStruct, .CType, .CVariadic, .CWrites, .Comptime, .Deprecated, .Displayable,
         .Ensures, .Extern, .Interceptor, .Internal, .MainThread, .NoReturn, .Partial,
         .Returns, .Singleton, .Target, .Test, .Unreachable,
     ]

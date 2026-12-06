@@ -3673,6 +3673,7 @@ Decorators are written with `@`. The compiler's own, in the table below, are ins
 | `@c_writes` | parameter of an `@extern` fn | Lends the parameter by address, for C to write (§13) |
 | `@c_out` | parameter of an `@extern` fn | An output: left out of the call, which returns what C writes (§13) |
 | `@c_length(count)` | array parameter of an `@extern` fn | How many elements C reads or writes through it, checked at each call (§13) |
+| `@c_refused("reason")` | `@extern` fn | Keeps the declaration and refuses every use of it (§13) |
 | `@c_type("size_t")` | parameter or result of an `@extern` fn | The C spelling of an integer type, or of what an array points to (§13) |
 | `@c_header("<header.h>")` | `@extern` fn | Takes the prototype from a C header (§13) |
 | `@c_struct`, `@c_struct("struct name")` | struct | Mirrors a C struct (§13), named by an optional C type name |
@@ -3990,6 +3991,16 @@ sys_read :: fn(fd: i32, @c_writes @c_length(count) buf: u8[], count: u64) -> i64
 `@c_length` on an array parameter says how many elements C reads or writes through it: another parameter of the function, of an integer type, or an integer literal (`@c_length(3)`). Each call checks it before C runs: an array holding fewer elements, or a negative length, stops the program.
 
 `@c_length` on a parameter that is not an array is an error, as is a length that names an output, a parameter of another type, or anything other than a parameter or a literal.
+
+### `@c_refused`: a declaration no use compiles
+
+```vader
+@c_refused("the header does not say who frees the result")
+@extern(symbol = "strdup")
+strdup :: fn(s: string) -> string
+```
+
+`@c_refused` keeps a declaration as its header has it and makes every use of it an error that gives the reason: a call, a call through UFCS, the function taken as a value. What would cross it is not checked, so a binding generated from a header declares every function, including those it cannot call safely. `@c_refused` on a function that is not `@extern` is an error.
 
 ### `@c_header`: letting the header own the prototype
 

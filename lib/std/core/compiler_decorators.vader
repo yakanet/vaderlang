@@ -138,6 +138,21 @@ export c_length :: decorator(.Parameter) {
     length: CLength
 }
 
+/// On an `@extern` function: the function is declared, as its header has it, but
+/// no use of it compiles. A binding generated from a header writes it where the
+/// header does not say enough to call the function safely; `reason` says what is
+/// missing, and every use reports it.
+///
+/// ```
+/// @c_refused("the header does not say who frees the result")
+/// @extern(LIBC, "strdup")
+/// strdup :: fn(s: string) -> string
+/// ```
+export c_refused :: decorator(.Function) {
+    /// What the declaration lacks, for the reader of the error.
+    reason: string
+}
+
 /// The C type the callee declares for an integer parameter, for what an array
 /// parameter points to, or for the result when written on the function.
 ///

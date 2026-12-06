@@ -9,6 +9,8 @@
 module "vader/front/typecheck"
 
 import "std/iter"
+import "toolchain/diagnostics"
+import "toolchain/span"
 import "vader/core/types"
 
 AST :: import "toolchain/ast"
@@ -165,4 +167,43 @@ export length_fault :: fn(decl: AST.FnDecl, index: i64, params: Type[]) -> strin
         return "`${value.name}` is no other parameter of `${decl.name}`"
     }
     return "`@c_length` takes another parameter of the function or an integer literal"
+}
+
+// ---- refusals ---------------------------------------------------------------
+
+/// The reason `@c_refused` gives on `decl`, or null when it carries none.
+///
+/// @param decl  a function declaration.
+export refused_reason :: fn(decl: AST.FnDecl) -> string | null {
+    d :: AST.find_compiler_decorator(decl.decorators, .CRefused) else return null
+    return AST.string_field(d, "reason", 0)
+}
+
+// The function the member access `e` names, once typed: a member of a namespace,
+// or the one UFCS chose, as a callee or as a method value.
+member_fn_decl :: fn(e: AST.FieldExpr, typed: TypedProgram) -> AST.FnDecl | null {
+    if namespace_call_mod_id(e, typed) != null {
+        return lookup_callee_fn_decl(e, typed)
+    }
+    noted :: typed.callees[e.id]
+    taken :: if noted != null { noted } else { sites_of(typed.call_sites, .MethodValue)[e.id] }
+    if taken is DirectFn {
+        return taken.decl
+    }
+    return null
+}
+
+/// Report T3153 at `span`, a use of `reached`, when its binding refuses it.
+///
+/// @param reached  the function the use reaches, null when it reaches none.
+/// @param span     the use.
+/// @param diags    accumulator for T3153.
+export reject_refused_use :: fn(
+    reached: AST.FnDecl | null,
+    span: Span,
+    diags: Diagnostic[],
+) -> void {
+    decl :: reached else return
+    reason :: refused_reason(decl) else return
+    diags.push(typecheck_error(.RefusedForeignFunction, span, "`${decl.name}`: ${reason}"))
 }
