@@ -248,6 +248,27 @@ export join :: fn(parts: string[], sep: string) -> string {
     return sb.to_string()
 }
 
+/// Concatenate what `parts` yields, inserting `sep` between consecutive
+/// elements, without collecting them into an array first.
+///
+/// @param parts  the segments, read once ; one that yields nothing gives `""`.
+/// @param sep    separator inserted between elements only.
+/// @example
+///   # import "std/iter"
+///   [1, 2, 3].map(n -> "${n}").join(", ")   // "1, 2, 3"
+export join :: fn(parts: Iterator<string>, sep: string) -> string {
+    sb :: StringBuilder {}
+    first := true
+    for part in parts {
+        if !first {
+            sb.append(sep)
+        }
+        sb.append(part)
+        first = false
+    }
+    return sb.to_string()
+}
+
 /// Replace the first occurrence of `old` in `s` with `new` (literal substring,
 /// not a pattern: use `std/regex` for pattern replacement). Returns `s`
 /// unchanged when `old` does not occur.
@@ -816,6 +837,16 @@ import "std/testing"
     assert_eq(["", "x", ""].join("-"), "-x-")
     // Multi-char separator.
     assert_eq(["a", "b", "c"].join("::"), "a::b::c")
+}
+
+@test
+test_join_iterator_separates_the_parts :: fn() -> void {
+    assert_eq("a\nb\nc".lines().join(", "), "a, b, c")
+}
+
+@test
+test_join_iterator_of_nothing_is_empty :: fn() -> void {
+    assert_eq("".lines().join(", "), "")
 }
 
 @test test_join_split_roundtrip :: fn() -> void {
