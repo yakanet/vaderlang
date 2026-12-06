@@ -96,7 +96,7 @@ export settle_edit :: fn(text: string, edit: Edit) -> SettledEdit | null {
         return null
     }
     held :: text.byte_slice(start, end)
-    if !edit.expected.is_empty() && without_whitespace(held) != edit.expected {
+    if !edit.expected.is_empty() && without_whitespace(held) != without_whitespace(edit.expected) {
         return null
     }
     if edit.whole_lines {

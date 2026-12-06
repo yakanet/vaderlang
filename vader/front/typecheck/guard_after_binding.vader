@@ -12,6 +12,7 @@ module "vader/front/typecheck"
 
 AST :: import "toolchain/ast"
 import "toolchain/diagnostics"
+import "toolchain/span"
 import "vader/core/types"
 
 /// Warn on each binding of `stmts` that the guard right after it should be the
@@ -34,7 +35,9 @@ warn_guards_after_bindings :: fn(stmts: AST.Stmt[], typed: TypedProgram, diags: 
         name :: foldable_binding(decl) else continue
         bound :: typed.expr_types[decl.value.id] else continue
         fold :: guard_on_failure(test, name, bound, typed) else continue
-        diags.push(warning(.GuardAfterBinding, guard.span, folded_form(name, bound, fold, typed)))
+        bare :: takes_bare_else(bound, fold, typed)
+        warned :: warning(.GuardAfterBinding, guard.span, folded_form(name, fold, bare))
+        diags.push(warned.with_fix(folding_fix(name, decl.value, test, bare)))
     }
 }
 
@@ -76,14 +79,80 @@ GuardFold :: struct {
     kept: Type
 }
 
-// The fold to write: a bare `else` when it takes exactly what the guard tests,
-// `else is T` otherwise.
-folded_form :: fn(name: string, bound: Type, fold: GuardFold, typed: TypedProgram) -> string {
+// Whether a bare `else` takes exactly what the guard tests; `else is T` is
+// written otherwise.
+takes_bare_else :: fn(bound: Type, fold: GuardFold, typed: TypedProgram) -> bool {
     bare :: union_of(bare_else_failures(bound, typed))
-    if equals_type(subtract_type_with_impls(bound, bare, typed), fold.kept) {
+    return equals_type(subtract_type_with_impls(bound, bare, typed), fold.kept)
+}
+
+// The fold to write.
+folded_form :: fn(name: string, fold: GuardFold, bare: bool) -> string {
+    if bare {
         return "write `${name} :: ... else ...`"
     }
     return "write `${name} :: ... else is ${display_type(fold.tested)} { ... }`"
+}
+
+// The edits that fold `guard` into the `else` of the binding of `name` to
+// `value`. They name spans only, and each says what the text it replaces must
+// hold, so a comment between the binding and the guard keeps the fix off:
+//
+// - `else is T`: `\nif x is ` becomes ` else is `, the block stays;
+// - a bare `else` on one leaving statement: `x :: f() else return null`;
+// - a bare `else` on several: `\nif <cond>` becomes ` else`, the block stays.
+folding_fix :: fn(name: string, value: AST.Expr, guard: AST.IfExpr, bare: bool) -> Fix {
+    cond :: guard.cond
+    after_value :: value.span.end
+    title :: "fold the guard into the `else` of `${name}`"
+    if !bare {
+        into_else :: if cond is AST.BinaryExpr && cond.op == .Is {
+            Edit {
+                .span = Span { .start = after_value, .end = cond.right.span.start },
+                .new_text = " else is ",
+                .expected = "if ${name} is",
+            }
+        } else {
+            Edit {
+                .span = Span { .start = after_value, .end = cond.span.end },
+                .new_text = " else is null",
+                .expected = "if ${name} == null",
+            }
+        }
+        return Fix { .title = title, .edits = [into_else] }
+    }
+    edits: Edit[]: [
+        Edit {
+            .span = Span { .start = after_value, .end = cond.span.start },
+            .new_text = " else",
+            .expected = "if",
+        },
+        Edit { .span = cond.span, .new_text = "" },
+    ]
+    body :: guard.then_block
+    if body.stmts.len() == 1 && body.trailing == null && is_bare_exit(body.stmts[0]) {
+        only :: body.stmts[0]
+        edits.push(Edit {
+            .span = Span { .start = cond.span.end, .end = only.span.start },
+            .new_text = " ",
+            .expected = "{",
+        })
+        edits.push(Edit {
+            .span = Span { .start = only.span.end, .end = guard.span.end },
+            .new_text = "",
+            .expected = "}",
+        })
+    }
+    return Fix { .title = title, .edits = edits }
+}
+
+// A statement that reads as the whole `else` of a binding: `else return x`,
+// `else continue`, `else panic("...")`. Anything else keeps its block.
+is_bare_exit :: fn(s: AST.Stmt) -> bool {
+    if s is AST.ExprStmt {
+        return s.expr is AST.CallExpr
+    }
+    return s is AST.ReturnStmt | AST.BreakStmt | AST.ContinueStmt
 }
 
 // The type `cond` tests `name` for when it is `name == null` or `name is T`, T a

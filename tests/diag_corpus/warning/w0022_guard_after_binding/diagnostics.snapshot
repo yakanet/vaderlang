@@ -1,4 +1,8 @@
 [17:5] warning[W0022] a guard on the failure of the value just bound is the `else` of its binding: write `a :: ... else ...`
+    fix: fold the guard into the `else` of `a`
 [21:5] warning[W0022] a guard on the failure of the value just bound is the `else` of its binding: write `b :: ... else ...`
+    fix: fold the guard into the `else` of `b`
 [26:5] warning[W0022] a guard on the failure of the value just bound is the `else` of its binding: write `c :: ... else ...`
+    fix: fold the guard into the `else` of `c`
 [60:5] warning[W0022] a guard on the failure of the value just bound is the `else` of its binding: write `v :: ... else ...`
+    fix: fold the guard into the `else` of `v`

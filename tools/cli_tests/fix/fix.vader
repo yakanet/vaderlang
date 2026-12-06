@@ -50,6 +50,76 @@ FIXED :: """
     }
     """
 
+// One guard of each shape W0022 folds into the `else` of its binding, and one
+// a comment stands before, which its fix must leave alone.
+GUARDED :: """
+    module "main"
+
+    import "std/console"
+    import "std/io"
+
+    find :: fn(n: i32) -> i32 | null = if n > 0 { n } else { null }
+    read :: fn() -> i32 | IOError = 4
+    read_or_none :: fn() -> i32 | IOError | null = 4
+
+    main :: fn() -> i32 {
+        a :: find(1)
+        if a == null {
+            return 1
+        }
+        b :: read()
+        if b is IOError {
+            println("cannot read")
+            return 2
+        }
+        c :: read()
+        // Nothing to read is no input.
+        if c is IOError {
+            return 3
+        }
+        d :: read_or_none()
+        if d == null {
+            return 4
+        }
+        e :: read_or_none()
+        if e is IOError {
+            return 5
+        }
+        return a + b + c + d + (e else 0)
+    }
+    """
+
+FOLDED :: """
+    module "main"
+
+    import "std/console"
+    import "std/io"
+
+    find :: fn(n: i32) -> i32 | null = if n > 0 { n } else { null }
+    read :: fn() -> i32 | IOError = 4
+    read_or_none :: fn() -> i32 | IOError | null = 4
+
+    main :: fn() -> i32 {
+        a :: find(1) else return 1
+        b :: read() else {
+            println("cannot read")
+            return 2
+        }
+        c :: read()
+        // Nothing to read is no input.
+        if c is IOError {
+            return 3
+        }
+        d :: read_or_none() else is null {
+            return 4
+        }
+        e :: read_or_none() else is IOError {
+            return 5
+        }
+        return a + b + c + d + (e else 0)
+    }
+    """
+
 // A fresh folder `name` tells apart, holding `main.vader` with `source`.
 project :: fn(name: string, source: string) -> string {
     dir :: scratch_dir("fix_${name}")
@@ -97,4 +167,12 @@ test_fix_only_applies_the_codes_it_is_given :: fn() -> void {
     fixed :: vader_in(dir, ["fix", "--only=W0016", "main.vader"])
     assert_eq(fixed.exit, 0)
     assert_eq(main_text(dir), WARNED.replace_all("paint(Color.Red)", "paint(.Red)"))
+}
+
+@test
+test_fix_folds_a_guard_into_the_else_of_its_binding :: fn() -> void {
+    dir :: project("guards", GUARDED)
+    fixed :: vader_in(dir, ["fix", "--only=W0022", "main.vader"])
+    assert_eq(fixed.exit, 0)
+    assert_eq(main_text(dir), FOLDED)
 }
