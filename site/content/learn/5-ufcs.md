@@ -75,4 +75,4 @@ is_even :: fn(n: i32) -> bool = n % 2 == 0
 false true
 ```
 
-A call `x.f()` sees the functions of the module and of the modules its file imports, like `f(x)`. The rules: §6 *Import requirement*.
+A call `x.f()` sees what `f(x)` sees: the functions of the module, of the modules its file imports and of the prelude `std/core`. A function of a module [imported under a name](/learn/10-modules/#importing-under-a-name) is reached through that name, `math.sqrt(x)`, never `x.sqrt()`. The rules: §6 *Import requirement*.

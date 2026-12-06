@@ -22,12 +22,12 @@ main :: fn() -> i32 {
 Hello from WASI!
 ```
 
-`--run` builds the component and runs it under wasmtime (51 or later), with the current folder lent to it as `.`. Run by hand, wasmtime needs WASI 0.3, the threads of the component model and the exceptions of WebAssembly:
+`--run` builds the component and runs it under wasmtime (51 or later), with the current folder lent to it as `.`, the temporary folder and the environment. Run by hand, wasmtime needs WASI 0.3, the threads of the component model and the exceptions of WebAssembly, and `-S inherit-env` passes the environment:
 
 ```sh
 vader build --target=wasi-wasm32 --run main.vader
 vader build --target=wasi-wasm32 main.vader
-wasmtime run -S p3 -W component-model-threading -W exceptions --dir . main.wasm
+wasmtime run -S p3 -W component-model-threading -W exceptions -S inherit-env --dir . main.wasm
 ```
 
 The console, the files of the folders the host lends (`--dir`), the environment, the clocks and the tasks work within what WASI offers: a file has no permission bits and a link is not followed. `main` returning anything but 0 fails the run, and wasmtime exits with 1. `--release` hands the module to `wasm-opt`. A debug build names its functions, so a trap's backtrace says where it stopped. `vader doctor` says whether wasmtime and wasm-opt are installed. The rules: §17 *WebAssembly*.
@@ -126,6 +126,6 @@ The backend translates part of the language, and a build that meets the rest sto
 - `std/process` launches nothing;
 - the tasks run one at a time;
 - the component exports `wasi:cli/run` and nothing else: a program cannot export an interface yet;
-- `browser-wasm32` selects `@target` bodies, which `vader check --target=browser-wasm32` checks, but no build writes a module for it.
+- `browser-wasm32` selects `@target` bodies, which `vader check --target=browser-wasm32` checks, but a build for it writes the component of a WASI host, which imports nothing from a browser: its console prints nothing.
 
 The rules: §17 *WebAssembly*.

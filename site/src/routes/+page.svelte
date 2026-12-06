@@ -28,8 +28,8 @@
 				<a class="github" href={GITHUB}>GitHub</a>
 			</div>
 			<p class="callout status">
-				An experiment: the compiler compiles itself and runs the examples on both back ends, the
-				VM and native code. The language still changes from one version to the next.
+				An experiment: the compiler compiles itself, and its tests run programs on the VM,
+				as native code and under WASI. The language still changes from one version to the next.
 			</p>
 		</div>
 		<Showcase examples={data.showcase} />

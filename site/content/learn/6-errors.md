@@ -100,7 +100,7 @@ The rules: §10 *Explicit match*.
 
 ## A value instead of a failure
 
-`else` gives the value on its left unless it is `null` or an error, and otherwise the fallback: a value, or a `return`, `break` or `continue` that leaves. `else is T { ... }` handles the type `T` alone.
+`else` gives the value on its left unless it is `null` or an error, and otherwise the fallback: a value, a block that ends on one, or a `return`, `break` or `continue` that leaves. `else is T { ... }` handles the type `T` alone.
 
 ```vader
 # module "main"
