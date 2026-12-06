@@ -16,7 +16,7 @@
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static inline void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 34u, 693u);
+	return (void*) vader_string_bytes_view(a0, 34u, 695u);
 }
 
 static inline vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {
@@ -158,7 +158,7 @@ static inline vader_box_t vader_host_system_posix$sys_opendir(vader_string_t a0)
 	void* r = opendir(c0);
 	VADER_FOREIGN_LEAVE();
 	vader_cstr_free_for(a0, c0);
-	return r == NULL ? vader_box_null() : vader_box_i64(690u, (int64_t) (intptr_t) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(692u, (int64_t) (intptr_t) r);
 }
 
 static inline int32_t vader_host_system_posix$sys_closedir(void* a0) {
@@ -204,7 +204,7 @@ static inline vader_box_t vader_host_system_posix$sys_readdir(void* a0) {
 	VADER_FOREIGN_ENTER("readdir");
 	void* r = readdir(a0);
 	VADER_FOREIGN_LEAVE();
-	return r == NULL ? vader_box_null() : vader_box_i64(690u, (int64_t) (intptr_t) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(692u, (int64_t) (intptr_t) r);
 }
 
 static inline vader_string_t vader_host_system_posix$dirent_name(void* a0) {
@@ -259,7 +259,7 @@ static inline vader_box_t vader_host_system_posix$sys_getcwd(void* a0, int64_t a
 	VADER_FOREIGN_ENTER("getcwd");
 	void* r = getcwd((void*) s0.ptr, a1);
 	VADER_FOREIGN_LEAVE();
-	return r == NULL ? vader_box_null() : vader_box_i64(690u, (int64_t) (intptr_t) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(692u, (int64_t) (intptr_t) r);
 }
 
 static inline int32_t vader_host_system_posix$sys_access(vader_string_t a0, int32_t a1) {
@@ -325,7 +325,7 @@ static inline vader_box_t vader_host_system_libc$sys_getenv(vader_string_t a0) {
 	VADER_FOREIGN_ENTER("getenv");
 	const char* r = getenv(c0);
 	VADER_FOREIGN_LEAVE();
-	vader_box_t out = r == NULL ? vader_box_null() : vader_box_i64(688u, (int64_t) vader_atom_intern(r, strlen(r)));
+	vader_box_t out = r == NULL ? vader_box_null() : vader_box_i64(690u, (int64_t) vader_atom_intern(r, strlen(r)));
 	vader_cstr_free_for(a0, c0);
 	return out;
 }
