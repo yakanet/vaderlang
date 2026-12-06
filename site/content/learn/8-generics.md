@@ -4,7 +4,7 @@ A function or a struct may take types as parameters, written `<T>`. A bound, `<T
 
 ## Generic functions
 
-`<T>` after `fn` names a type the call decides. Each call infers it, from its arguments or else from where its result goes.
+`<T>` after `fn` names a type the call decides. Each call infers it, from its arguments or else from where its result goes; when neither says, the call writes it, as `empty_of<string>()`.
 
 ```vader
 # module "main"

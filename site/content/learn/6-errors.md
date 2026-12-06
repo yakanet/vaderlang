@@ -17,7 +17,7 @@ age_of :: fn(name: string) -> i32 | NotFound {
     if name == "ada" {
         return 36
     }
-    return NotFound { .name = name }
+    return NotFound { .name }
 }
 # main :: fn() -> i32 {
 #     for name in ["ada", "linus"] {

@@ -247,4 +247,4 @@ build :: fn(args: string[]) -> i32 {
 }
 ```
 
-The rules: §11 *Plugins* and §11 *Source stages*.
+A key may be computed at compile time, `@json_name(@comptime ...)`: a source stage reads a decorator as written, so `json/derive` is a body stage too, which writes each serialiser once the values are known. The rules: §11 *Plugins*, §11 *Source stages* and §11 *Body stages*.
