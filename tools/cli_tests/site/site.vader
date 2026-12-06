@@ -2,12 +2,13 @@
 // the site says it prints.
 //
 // The pages of `site/content/` are Markdown. Each ```vader block is a whole
-// program, run on the VM; a ```text block right after one, with nothing but
-// blank lines between them, is its output, compared exactly. A line of the
-// program that a lone `#` or `# ` opens is compiled but not shown, as in the
-// `@example` of a vaderdoc (`compiled_example_line`). The programs run on the
-// virtual clock, so what one prints depends on the order of its sleeps, not on
-// the load of the machine.
+// program, run on the VM; a ```vader norun block is shown but not run, for a
+// program only another host runs. A ```text block right after a run one, with
+// nothing but blank lines between them, is its output, compared exactly. A line
+// of the program that a lone `#` or `# ` opens is compiled but not shown, as in
+// the `@example` of a vaderdoc (`compiled_example_line`). The programs run on
+// the virtual clock, so what one prints depends on the order of its sleeps, not
+// on the load of the machine.
 //
 // A block that declares `module "build"` is a build driver. It builds the last
 // program the page shows before it, which then does not run on its own:
@@ -37,8 +38,9 @@ VIRTUAL_CLOCK: [string, string | null][]: [["VADER_VIRTUAL_CLOCK", "1"]]
 
 // A fenced block of a page.
 Block :: struct {
-    /// The word after the opening fence, as `vader` or `text`; "" for none.
-    language: string
+    /// What follows the opening fence, as `vader`, `vader norun` or `text`;
+    /// "" for none.
+    info: string
     body: string
     /// The line of the page the block opens on, from 1.
     line: i64
@@ -64,7 +66,7 @@ blocks_of :: fn(text: string) -> Block[] {
     adjacent := false
     i: i64 = 0
     for i < lines.len() {
-        language :: fence_language(lines[i]) else {
+        info :: fence_info(lines[i]) else {
             if lines[i].trim() != "" {
                 adjacent = false
             }
@@ -83,7 +85,7 @@ blocks_of :: fn(text: string) -> Block[] {
         }
         out.push(
             Block {
-                .language,
+                .info,
                 .body = body.join("\n"),
                 .line = opened + 1,
                 .adjacent,
@@ -95,15 +97,15 @@ blocks_of :: fn(text: string) -> Block[] {
     return out
 }
 
-// The language the opening fence `line` names, "" for none; null when `line`
-// opens no block.
-fence_language :: fn(line: string) -> string | null {
+// What follows the opening fence `line`, "" for none; null when `line` opens no
+// block.
+fence_info :: fn(line: string) -> string | null {
     if !line.starts_with(FENCE) {
         return null
     }
-    language :: line.trim_prefix(FENCE)
-    if language.chars().all_match((c) -> c.is_alphanumeric() || c == '_') {
-        return language
+    info :: line.trim_prefix(FENCE)
+    if info.chars().all_match((c) -> c.is_alphanumeric() || c == '_' || c == ' ') {
+        return info
     }
     return null
 }
@@ -113,7 +115,7 @@ programs_of :: fn(page: string, text: string) -> Program[] {
     blocks :: blocks_of(text)
     shown: Program[]: []
     for i in 0..<blocks.len() {
-        if blocks[i].language == "vader" {
+        if blocks[i].info == "vader" {
             shown.push(
                 Program {
                     .place = "${page}:${blocks[i].line}",
@@ -153,14 +155,27 @@ is_driver :: fn(source: string) -> bool =
 // What the block at `next` of `blocks` says the program before it prints: a
 // `text` block right after it; null for any other.
 output_after :: fn(blocks: Block[], next: i64) -> string | null {
-    if next < blocks.len() && blocks[next].language == "text" && blocks[next].adjacent {
+    if next < blocks.len() && blocks[next].info == "text" && blocks[next].adjacent {
         return blocks[next].body
     }
     return null
 }
 
-// The programs of every page of `CONTENT`, the pages in name order.
-site_programs :: fn() -> Program[] {
+// The places of the blocks of the page `page`, whose text is `text`, that open
+// on `vader` but neither run nor say `norun`: a typo there would hide a program
+// from the test while the site still shows it.
+misfenced_of :: fn(page: string, text: string) -> string[] {
+    out: string[]: []
+    for b in blocks_of(text) {
+        if b.info.starts_with("vader") && b.info != "vader" && b.info != "vader norun" {
+            out.push("${page}:${b.line}: `${b.info}`")
+        }
+    }
+    return out
+}
+
+// The pages of `CONTENT`, as paths relative to it, in name order.
+site_pages :: fn() -> string[] {
     pages: string[]: []
     entries :: walk(CONTENT) else panic(entries.message())
     for entry in entries {
@@ -168,10 +183,20 @@ site_programs :: fn() -> Program[] {
             pages.push(entry.relative)
         }
     }
+    return sort(pages, compare_ascending)
+}
+
+// The text of the page `page` of `CONTENT`.
+page_text :: fn(page: string) -> string {
+    text :: read_file_string("${CONTENT}/${page}") else panic(text.message())
+    return text
+}
+
+// The programs of every page of `CONTENT`, the pages in name order.
+site_programs :: fn() -> Program[] {
     out: Program[]: []
-    for page in sort(pages, compare_ascending) {
-        text :: read_file_string("${CONTENT}/${page}") else panic(text.message())
-        out.push_all(programs_of(page, text))
+    for page in site_pages() {
+        out.push_all(programs_of(page, page_text(page)))
     }
     return out
 }
@@ -254,6 +279,38 @@ test_a_text_block_right_after_a_program_is_its_output :: fn() -> void {
 test_a_text_block_after_prose_is_no_output :: fn() -> void {
     page :: "```vader\nmain\n```\n\nSo it prints:\n\n```text\n1\n```\n"
     assert_eq(programs_of("p.md", page)[0].output else "none", "none")
+}
+
+@test
+test_a_norun_block_is_a_block :: fn() -> void {
+    blocks :: blocks_of("```vader norun\nwasi\n```\n")
+    assert_eq(blocks.len(), 1)
+    assert_eq(blocks[0].info, "vader norun")
+    assert_eq(blocks[0].body, "wasi")
+}
+
+@test
+test_a_norun_block_is_no_program :: fn() -> void {
+    page :: "```vader norun\nwasi\n```\n\n```text\n1\n```\n\n```vader\nmain\n```\n"
+    programs :: programs_of("p.md", page)
+    assert_eq(programs.len(), 1)
+    assert_eq(programs[0].source, "main")
+    assert_eq(programs[0].output else "none", "none")
+}
+
+@test
+test_a_vader_block_of_another_info_is_misfenced :: fn() -> void {
+    page :: "```vader\nmain\n```\n\n```vader  norun\nwasi\n```\n\n```vader norun\nwasi\n```\n"
+    assert_eq(misfenced_of("p.md", page).join(";"), "p.md:5: `vader  norun`")
+}
+
+@test
+test_every_vader_block_of_the_site_runs_or_says_norun :: fn() -> void {
+    misfenced: string[]: []
+    for page in site_pages() {
+        misfenced.push_all(misfenced_of(page, page_text(page)))
+    }
+    assert(misfenced.len() == 0, misfenced.join("\n"))
 }
 
 @test

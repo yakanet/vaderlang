@@ -79,9 +79,9 @@ export const code_renderers = {
 /**
  * The HTML inside a code block: Vader highlighted, anything else escaped.
  * @param {string} text
- * @param {string | undefined} lang
+ * @param {string | undefined} lang  the info string of the fence (`vader norun`).
  */
 export function code_body(text, lang) {
-	if (lang === 'vader') return code_html(shown_code(text));
+	if (lang?.split(' ')[0] === 'vader') return code_html(shown_code(text));
 	return escape_html(text);
 }
