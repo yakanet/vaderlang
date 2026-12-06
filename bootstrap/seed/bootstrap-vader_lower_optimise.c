@@ -1007,11 +1007,11 @@ static bool vader_lower_optimise$is_fresh_array(void* l0) {
 		return false;
 	}
 	t0 = ((vader_struct_vader_lower_ir$LoweredIntrinsicCall_t*) l0)->f_name;
-	if (t0 == 2060u) {
+	if (t0 == 2062u) {
 		return true;
 	}
 	t0 = ((vader_struct_vader_lower_ir$LoweredIntrinsicCall_t*) l0)->f_name;
-	if (t0 == 2057u) {
+	if (t0 == 2059u) {
 		t1 = vader_array_length(((vader_array_t*) ((vader_struct_vader_lower_ir$LoweredIntrinsicCall_t*) l0)->f_args));
 		l1 = t1 == INT64_C(2);
 	} else {
@@ -2075,7 +2075,7 @@ static void vader_lower_optimise$rewrite_expr(void* l0, void* l1) {
 					_a2_obj->f_symbol = l11;
 					_a2_obj->f_fresh = false;
 					t0 = (void*) _a2_obj;
-					vader_array_t* _a3_arr = vader_array_new(522u, 1u, 13u, 3113u);
+					vader_array_t* _a3_arr = vader_array_new(522u, 1u, 13u, 3116u);
 					((void**) _a3_arr->buf->slots)[vader_array_offset(_a3_arr) + 0u] = t0;
 					l3 = (void*) _a3_arr;
 					l8 = ((vader_struct_vader_lower_ir$LoweredCall_t*) l0)->f_args;

@@ -1783,7 +1783,7 @@ void* std_core$clone__vader_core_types_AnyType___vader_core_types_ArrayType___va
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
-	vader_array_t* _a0_arr = vader_array_reserve(506u, (int64_t) t0, 13u, 2779u);
+	vader_array_t* _a0_arr = vader_array_reserve(506u, (int64_t) t0, 13u, 2782u);
 	l1 = (void*) _a0_arr;
 	vader_array_push_all((vader_array_t*) l1, (vader_array_t*) l0);
 	{ void* __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -2004,7 +2004,7 @@ void* std_core$clone__vader_vm_ArrayVal___vader_vm_BoolVal___vader_vm_CharVal___
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
-	vader_array_t* _a0_arr = vader_array_reserve(528u, (int64_t) t0, 0u, 3227u);
+	vader_array_t* _a0_arr = vader_array_reserve(528u, (int64_t) t0, 0u, 3230u);
 	l1 = (void*) _a0_arr;
 	vader_array_push_all((vader_array_t*) l1, (vader_array_t*) l0);
 	{ void* __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -2761,7 +2761,7 @@ void* std_core$filled__vader_vm_ArrayVal___vader_vm_BoolVal___vader_vm_CharVal__
 	void** gc_raw_roots[2] = { &l1, &l2 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_reserve(528u, (int64_t) l0, 0u, 3227u);
+	vader_array_t* _a0_arr = vader_array_reserve(528u, (int64_t) l0, 0u, 3230u);
 	l2 = (void*) _a0_arr;
 	l3 = INT64_C(0);
 	while ((l3 < l0)) {
@@ -2916,12 +2916,12 @@ static vader_string_t std_core$format_f64(double l0) {
 	l1 = (uint64_t) (int64_t) t0;
 	if (l1 == INT64_C(2047)) {
 		if (l3 != INT64_C(0)) {
-			{ vader_gc_top = gc_frame.prev; return 2982u; }
+			{ vader_gc_top = gc_frame.prev; return 2985u; }
 		}
 		if (l2) {
 			{ vader_gc_top = gc_frame.prev; return 481u; }
 		}
-		{ vader_gc_top = gc_frame.prev; return 2753u; }
+		{ vader_gc_top = gc_frame.prev; return 2755u; }
 	}
 	if (l1 == INT64_C(0)) {
 		if (l3 == INT64_C(0)) {
@@ -4607,10 +4607,10 @@ void* std_core$utf8_encode(uint32_t l0) {
 int64_t std_core$write_bool(void* l0, int64_t l1, bool l2) {
 	int64_t t0;
 	if (!(l2)) {
-		t0 = std_core$write_string_at(l0, l1, 2528u);
+		t0 = std_core$write_string_at(l0, l1, 2530u);
 		return t0;
 	}
-	t0 = std_core$write_string_at(l0, l1, 3431u);
+	t0 = std_core$write_string_at(l0, l1, 3434u);
 	return t0;
 }
 

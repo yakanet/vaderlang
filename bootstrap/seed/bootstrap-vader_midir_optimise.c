@@ -434,7 +434,7 @@ static void* vader_midir_optimise$annotate_function(void* l0) {
 		VADER_ARRAY_RESOLVE_BUF(_a13_slotarr)
 		l11 = vader_array_ref_load_obj(_a13_slotarr->buf, vader_array_offset(_a13_slotarr) + (size_t) l4);
 		l18 = false;
-		vader_array_t* _a14_arr = vader_array_new(526u, 0u, 13u, 3184u);
+		vader_array_t* _a14_arr = vader_array_new(526u, 0u, 13u, 3187u);
 		l14 = (void*) _a14_arr;
 		l16 = ((vader_struct_vader_midir$BasicBlock_t*) l11)->f_instructions;
 		l6 = vader_array_length(((vader_array_t*) l16));
@@ -876,7 +876,7 @@ static void* vader_midir_optimise$compact_locals(void* l0) {
 		VADER_ARRAY_RESOLVE_BUF(_a21_slotarr)
 		l11 = vader_array_ref_load_obj(_a21_slotarr->buf, vader_array_offset(_a21_slotarr) + (size_t) l5);
 		t4 = vader_array_length(((vader_array_t*) ((vader_struct_vader_midir$BasicBlock_t*) l11)->f_instructions));
-		vader_array_t* _a22_arr = vader_array_reserve(526u, (int64_t) t4, 13u, 3184u);
+		vader_array_t* _a22_arr = vader_array_reserve(526u, (int64_t) t4, 13u, 3187u);
 		l12 = (void*) _a22_arr;
 		l13 = ((vader_struct_vader_midir$BasicBlock_t*) l11)->f_instructions;
 		l6 = vader_array_length(((vader_array_t*) l13));
@@ -1763,7 +1763,7 @@ static void* vader_midir_optimise$fold_moves_in_block(void* l0, void* l1, void* 
 	};
 	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 18u, gc_roots, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(526u, 0u, 13u, 3184u);
+	vader_array_t* _a0_arr = vader_array_new(526u, 0u, 13u, 3187u);
 	l4 = (void*) _a0_arr;
 	l5 = INT64_C(0);
 	l6 = vader_array_length(((vader_array_t*) ((vader_struct_vader_midir$BasicBlock_t*) l0)->f_instructions));
@@ -1922,7 +1922,7 @@ static void* vader_midir_optimise$forward_block(void* l0) {
 	vader_array_t* _a0_arr = vader_array_new(446u, 0u, 13u, 2187u);
 	l1 = (void*) _a0_arr;
 	t0 = vader_array_length(((vader_array_t*) l0));
-	vader_array_t* _a1_arr = vader_array_reserve(526u, (int64_t) t0, 13u, 3184u);
+	vader_array_t* _a1_arr = vader_array_reserve(526u, (int64_t) t0, 13u, 3187u);
 	l2 = (void*) _a1_arr;
 	l3 = l0;
 	l4 = vader_array_length(((vader_array_t*) l3));
@@ -2889,7 +2889,7 @@ void vader_midir_optimise$report_heap_allocations(void* l0) {
 		l6 = vader_array_ref_load_obj(_a2_slotarr->buf, vader_array_offset(_a2_slotarr) + (size_t) l4);
 		l5 = toolchain_span$source_position(((vader_struct_vader_midir_optimise$EscapeSite_t*) l6)->f_span);
 		l7 = ((vader_struct_vader_midir_optimise$EscapeSite_t*) l6)->f_type_name;
-		l8 = concat_5(33u, l5, 1245u, l7, 143u);
+		l8 = concat_5(33u, l5, 1246u, l7, 143u);
 		std_string__builder$append(l1, l8);
 		l4 = (l4 + INT64_C(1));
 	}

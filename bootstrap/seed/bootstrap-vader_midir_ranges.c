@@ -1048,7 +1048,7 @@ static vader_string_t vader_midir_ranges$counts_line(void* l0) {
 	l4 = std_core$finish_buffer(l1, l2);
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(100));
 	l2 = INT64_C(0);
-	l2 = std_core$write_string_at(l1, l2, 3533u);
+	l2 = std_core$write_string_at(l1, l2, 3536u);
 	t0 = ((vader_struct_vader_midir_ranges$VerdictCounts_t*) l0)->f_unproven;
 	l3 = ((int64_t) (int32_t) t0);
 	l2 = std_core$write_int(l1, l2, l3);
@@ -2147,7 +2147,7 @@ static void* vader_midir_ranges$mark_block(void* l0, void* l1) {
 	void** gc_raw_roots[6] = { &l0, &l1, &l2, &l5, &l7, &t1 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(526u, 0u, 13u, 3184u);
+	vader_array_t* _a0_arr = vader_array_new(526u, 0u, 13u, 3187u);
 	l2 = (void*) _a0_arr;
 	l3 = INT64_C(0);
 	l4 = vader_array_length(((vader_array_t*) ((vader_struct_vader_midir$BasicBlock_t*) l0)->f_instructions));
@@ -2873,7 +2873,7 @@ static void* vader_midir_ranges$range_context(void* l0, bool l1, void* l2) {
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
-	vader_array_t* _a0_arr = vader_array_reserve(527u, (int64_t) t0, 13u, 3218u);
+	vader_array_t* _a0_arr = vader_array_reserve(527u, (int64_t) t0, 13u, 3221u);
 	l3 = (void*) _a0_arr;
 	l4 = l0;
 	l5 = vader_array_length(((vader_array_t*) l4));
@@ -3205,7 +3205,7 @@ void vader_midir_ranges$report_ranges(void* l0) {
 					l22 = toolchain_span$source_position(((vader_struct_vader_midir_ranges$RangeSite_t*) l21)->f_span);
 					l23 = ((vader_struct_vader_midir_ranges$RangeSite_t*) l21)->f_what;
 					l24 = ((vader_struct_vader_midir_ranges$FunctionRanges_t*) l17)->f_mangled;
-					l25 = concat_7(33u, l22, 1242u, l23, 174u, l24, 2u);
+					l25 = concat_7(33u, l22, 1243u, l23, 174u, l24, 2u);
 					vader_array_push_scalar((vader_array_t*) l5, vader_box_string(688u, l25));
 				}
 				l20 = (l20 + INT64_C(1));
@@ -3662,7 +3662,7 @@ static vader_string_t vader_midir_ranges$site_label(void* l0, void* l1) {
 		l2 = vader_midir_ranges$local_name(l0, l3);
 		l3 = ((vader_struct_vader_midir$InstrArrayGet_t*) l1)->f_index;
 		l4 = vader_midir_ranges$local_name(l0, l3);
-		l2 = concat_4(l2, 1223u, l4, 1240u);
+		l2 = concat_4(l2, 1224u, l4, 1241u);
 		{ vader_string_t __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2140u)) {
@@ -3670,7 +3670,7 @@ static vader_string_t vader_midir_ranges$site_label(void* l0, void* l1) {
 		l4 = vader_midir_ranges$local_name(l0, l3);
 		l3 = ((vader_struct_vader_midir$InstrArraySet_t*) l1)->f_index;
 		l5 = vader_midir_ranges$local_name(l0, l3);
-		l2 = concat_4(l4, 1223u, l5, 1243u);
+		l2 = concat_4(l4, 1224u, l5, 1244u);
 	} else if ((l1 != NULL && ((vader_obj_header_t*) l1)->type_index == 2142u)) {
 		l6 = l1;
 		l2 = vader_midir_ranges$binop_label(l0, l6);
@@ -3828,7 +3828,7 @@ static vader_string_t vader_midir_ranges$tally_line(void* l0) {
 	vader_gc_top = &gc_frame;
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(77));
 	l2 = INT64_C(0);
-	l2 = std_core$write_string_at(l1, l2, 1965u);
+	l2 = std_core$write_string_at(l1, l2, 1967u);
 	t0 = ((vader_struct_vader_midir_ranges$VerdictCounts_t*) ((vader_struct_vader_midir_ranges$RangeTally_t*) l0)->f_accesses)->f_proven;
 	l3 = ((int64_t) (int32_t) t0);
 	l2 = std_core$write_int(l1, l2, l3);
@@ -3844,7 +3844,7 @@ static vader_string_t vader_midir_ranges$tally_line(void* l0) {
 	l4 = std_core$finish_buffer(l1, l2);
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(51));
 	l2 = INT64_C(0);
-	l2 = std_core$write_string_at(l1, l2, 2254u);
+	l2 = std_core$write_string_at(l1, l2, 2256u);
 	t0 = ((vader_struct_vader_midir_ranges$VerdictCounts_t*) ((vader_struct_vader_midir_ranges$RangeTally_t*) l0)->f_checked)->f_proven;
 	l3 = ((int64_t) (int32_t) t0);
 	l2 = std_core$write_int(l1, l2, l3);

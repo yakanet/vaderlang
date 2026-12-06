@@ -457,7 +457,7 @@ static vader_string_t vader_support_profile$open_name(vader_box_t l0) {
 		t1 = vader_support_profile$phase_name(t0);
 		return t1;
 	}
-	return 3027u;
+	return 3030u;
 }
 
 static vader_string_t vader_support_profile$painted_name(int64_t l0, vader_string_t l1) {
@@ -482,38 +482,38 @@ static vader_string_t vader_support_profile$painted_name(int64_t l0, vader_strin
 static vader_string_t vader_support_profile$phase_name(uint8_t l0) {
 	vader_string_t l1;
 	if (l0 == INT32_C(0)) {
-		l1 = 2868u;
+		l1 = 2870u;
 		return l1;
 	}
 	if (l0 == INT32_C(1)) {
-		l1 = 3468u;
+		l1 = 3471u;
 	} else if (l0 == INT32_C(2)) {
-		l1 = 2277u;
+		l1 = 2279u;
 	} else if (l0 == INT32_C(3)) {
-		l1 = 2886u;
+		l1 = 2888u;
 	} else if (l0 == INT32_C(4)) {
-		l1 = 3117u;
+		l1 = 3120u;
 	} else if (l0 == INT32_C(5)) {
-		l1 = 2241u;
+		l1 = 2243u;
 	} else if (l0 == INT32_C(6)) {
-		l1 = 2242u;
+		l1 = 2244u;
 	} else if (l0 == INT32_C(7)) {
-		l1 = 2440u;
+		l1 = 2442u;
 	} else if (l0 == INT32_C(8)) {
-		l1 = 2164u;
+		l1 = 2166u;
 	} else if (l0 == INT32_C(9)) {
-		l1 = 2178u;
+		l1 = 2180u;
 	} else if (l0 == INT32_C(10)) {
-		l1 = 2238u;
+		l1 = 2240u;
 	} else if (l0 == INT32_C(11)) {
-		l1 = 2862u;
+		l1 = 2864u;
 	} else if (l0 == INT32_C(12)) {
-		l1 = 3724u;
+		l1 = 3727u;
 	} else {
 		if (!(l0 == INT32_C(13))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
-		l1 = 3129u;
+		l1 = 3132u;
 	}
 	return l1;
 }
@@ -655,7 +655,7 @@ static void vader_support_profile$print_step(void* l0) {
 				l1 = vader_chk_add(i64, l1, l14);
 				l4 = (l4 + INT64_C(1));
 			}
-			vader_support_profile$print_line(INT64_C(1), 3241u, 0u, l1);
+			vader_support_profile$print_line(INT64_C(1), 3244u, 0u, l1);
 			l1 = vader_array_length(((vader_array_t*) l2));
 			l3 = INT64_C(0);
 			while ((l3 < l1)) {
@@ -712,7 +712,7 @@ void vader_support_profile$prof_begin(uint8_t l0) {
 	l2 = ((vader_struct_vader_support_profile$Profiler_t*) l1)->f_open;
 	if (!(l2.tag == 0u)) {
 		l3 = vader_support_profile$phase_name(l0);
-		l3 = concat_3(1224u, l3, 178u);
+		l3 = concat_3(1225u, l3, 178u);
 		t2 = ((uint8_t) l2.payload.i);
 		t3 = vader_support_profile$phase_name(t2);
 		l4 = concat_2(t3, 414u);
@@ -772,7 +772,7 @@ void vader_support_profile$prof_end(uint8_t l0) {
 	l2 = std_time$since(((vader_struct_vader_support_profile$Profiler_t*) l1)->f_started);
 	if (!(vader_box_eq(((vader_struct_vader_support_profile$Profiler_t*) l1)->f_open, vader_box_i32(676u, (int32_t)(uint32_t) l0)))) {
 		l3 = vader_support_profile$phase_name(l0);
-		l3 = concat_3(1225u, l3, 458u);
+		l3 = concat_3(1226u, l3, 458u);
 		t2 = vader_support_profile$open_name(((vader_struct_vader_support_profile$Profiler_t*) l1)->f_open);
 		l4 = concat_2(t2, 413u);
 		t2 = concat_2(l3, l4);
@@ -939,7 +939,7 @@ static bool vader_support_profile$profiling$singleton(void) {
 	bool t0;
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 0u, NULL, NULL, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	t0 = std_env$is_env_flag_on(1181u);
+	t0 = std_env$is_env_flag_on(1182u);
 	if (!(t0)) {
 		{ vader_gc_top = gc_frame.prev; return false; }
 	}
@@ -999,14 +999,14 @@ static vader_string_t vader_support_profile$stage_detail(void* l0) {
 	if ((t0 > INT64_C(0))) {
 		t0 = ((vader_struct_vader_support_profile$StageTime_t*) l0)->f_sources_ns;
 		l2 = vader_support_profile$display_duration(t0);
-		l2 = concat_2(3235u, l2);
+		l2 = concat_2(3238u, l2);
 		vader_array_push_scalar((vader_array_t*) l1, vader_box_string(688u, l2));
 	}
 	t0 = ((vader_struct_vader_support_profile$StageTime_t*) l0)->f_bodies_ns;
 	if ((t0 > INT64_C(0))) {
 		t0 = ((vader_struct_vader_support_profile$StageTime_t*) l0)->f_bodies_ns;
 		l2 = vader_support_profile$display_duration(t0);
-		l2 = concat_2(2108u, l2);
+		l2 = concat_2(2110u, l2);
 		vader_array_push_scalar((vader_array_t*) l1, vader_box_string(688u, l2));
 		l2 = 434u;
 		t1 = std_string$join(l1, l2);
