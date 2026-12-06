@@ -142,6 +142,24 @@ export c_length :: decorator(.Parameter) {
     length: CLength
 }
 
+/// On a parameter of an `@extern` function: the parameter always receives
+/// `value`, and the call leaves it out.
+///
+/// ```
+/// @extern(LIBC, "setvbuf")
+/// line_buffered :: fn(
+///     stream: CPointer,
+///     @c_fixed(null) buf: CPointer | null,
+///     mode: i32,
+///     size: u64,
+/// ) -> i32
+/// ```
+export c_fixed :: decorator(.Parameter) {
+    /// A literal, `null`, a negated number, a constant or an enum variant, of the
+    /// parameter's type.
+    value: CArgument
+}
+
 /// On an `@extern` function: the function is declared, as its header has it, but
 /// no use of it compiles. A binding generated from a header writes it where the
 /// header does not say enough to call the function safely; `reason` says what is

@@ -1,0 +1,3 @@
+[11:24] error[T3079] decorator not allowed on this parameter: `@c_fixed` takes a literal, `null`, a constant or an enum variant
+[13:22] error[T3079] decorator not allowed on this parameter: `@c_fixed` takes a literal, `null`, a constant or an enum variant
+[15:23] error[T3079] decorator not allowed on this parameter: `@c_fixed` stands alone: the call passes nothing for C to write into or count

@@ -3674,6 +3674,7 @@ Decorators are written with `@`. The compiler's own, in the table below, are ins
 | `@c_out` | parameter of an `@extern` fn | An output: left out of the call, which returns what C writes (§13) |
 | `@c_length(count)` | array parameter of an `@extern` fn | How many elements C reads or writes through it, checked at each call (§13) |
 | `@c_refused("reason")` | `@extern` fn | Keeps the declaration and refuses every use of it (§13) |
+| `@c_fixed(value)` | parameter of an `@extern` fn | The parameter always receives `value`, and the call leaves it out (§13) |
 | `@c_type("size_t")` | parameter or result of an `@extern` fn | The C spelling of an integer type, or of what an array points to (§13) |
 | `@c_header("<header.h>")` | `@extern` fn | Takes the prototype from a C header (§13) |
 | `@c_struct`, `@c_struct("struct name")` | struct | Mirrors a C struct (§13), named by an optional C type name |
@@ -3946,9 +3947,9 @@ An array of structs, mirrors included, does not cross. Lend the array of their m
 The following are errors:
 
 - any other decorator of the compiler on a parameter (a declared decorator may go there, §12 *Writing a declared decorator*);
-- `@c_address`, `@c_writes`, `@c_out`, `@c_length` or `@c_variadic` on a declaration rather than on one of its parameters;
-- `@c_address`, `@c_writes`, `@c_out`, `@c_length` or `@c_variadic` on a parameter of a function that is not `@extern`;
-- an argument to one of them other than `@c_length`;
+- `@c_address`, `@c_writes`, `@c_out`, `@c_length`, `@c_fixed` or `@c_variadic` on a declaration rather than on one of its parameters;
+- `@c_address`, `@c_writes`, `@c_out`, `@c_length`, `@c_fixed` or `@c_variadic` on a parameter of a function that is not `@extern`;
+- an argument to one of them other than `@c_length` and `@c_fixed`;
 - `@c_address` on any other type;
 - `@c_address` beside `@c_writes`, which lends the argument by address already.
 
@@ -3991,6 +3992,18 @@ sys_read :: fn(fd: i32, @c_writes @c_length(count) buf: u8[], count: u64) -> i64
 `@c_length` on an array parameter says how many elements C reads or writes through it: another parameter of the function, of an integer type, or an integer literal (`@c_length(3)`). Each call checks it before C runs: an array holding fewer elements, or a negative length, stops the program.
 
 `@c_length` on a parameter that is not an array is an error, as is a length that names an output, a parameter of another type, or anything other than a parameter or a literal.
+
+### `@c_fixed`: a parameter the declaration gives its value
+
+```vader
+@c_header("<stdio.h>")
+@extern(symbol = "setvbuf")
+unbuffered :: fn(stream: CPointer, @c_fixed(null) buf: CPointer | null, mode: i32, size: u64) -> i32
+```
+
+A parameter marked `@c_fixed(value)` always receives `value`, and the call leaves it out: `unbuffered(stream, IONBF, 0)`. The value is a literal, `null`, a negated number, a constant or an enum variant, of the parameter's type; another parameter may read it as its length (*`@c_length`*).
+
+Any other value is an error, as is `@c_fixed` beside `@c_out`, `@c_writes`, `@c_length` or `@c_address`.
 
 ### `@c_refused`: a declaration no use compiles
 
