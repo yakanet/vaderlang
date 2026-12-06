@@ -2922,6 +2922,23 @@ result :: match value {
 
 A `match` must be exhaustive (§4 *Exhaustiveness*). §4 *Pattern matching* gives its full grammar.
 
+An arm gives an expression, or holds one of these statements without braces: `return`, `break`, `continue`, an assignment (`=` or a compound one such as `+=`). A statement that leaves gives no value, so it sits beside arms that give one; an assignment gives nothing. Any other statement, a declaration say, takes braces.
+
+```vader
+side :: match shape {
+    .Circle -> 3
+    .Hole   -> return 0          // leaves the function
+}
+
+for s in shapes {
+    match s {
+        .Circle -> count += 1
+        .Hole   -> continue
+        .Stop   -> break
+    }
+}
+```
+
 ### `for` (universal loop)
 
 ```vader

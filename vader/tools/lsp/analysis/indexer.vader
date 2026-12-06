@@ -232,6 +232,14 @@ lj_block :: fn(b: BlockExpr, stack: LjFrame[], out: LoopJump[]) -> void {
     }
 }
 
+lj_arm_body :: fn(body: ArmBody, stack: LjFrame[], out: LoopJump[]) -> void {
+    if body is Expr {
+        lj_expr(body, stack, out)
+    } else {
+        lj_stmt(body, stack, out)
+    }
+}
+
 lj_stmt :: fn(s: Stmt, stack: LjFrame[], out: LoopJump[]) -> void {
     match s {
         is ForStmt               -> {
@@ -275,7 +283,11 @@ lj_expr :: fn(e: Expr, stack: LjFrame[], out: LoopJump[]) -> void {
                 is null        -> {}
             }
         }
-        is MatchExpr -> { for arm in e.arms { lj_expr(arm.body, stack, out) } }
+        is MatchExpr -> {
+            for arm in e.arms {
+                lj_arm_body(arm.body, stack, out)
+            }
+        }
         _            -> {}
     }
 }

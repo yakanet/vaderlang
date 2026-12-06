@@ -1040,10 +1040,7 @@ walk_expr :: fn(self: ResolveState, e: AST.Expr) -> void {
             self.bind_header_name(e.binding, .FallbackName)
             for c in e.clauses {
                 self.walk_opt_expr(c.test)
-                match body :: c.body {
-                    is AST.ReturnStmt | AST.BreakStmt | AST.ContinueStmt -> { self.walk_stmt(body) }
-                    is AST.Expr -> { self.walk_expr(body) }
-                }
+                self.walk_branch_body(c.body)
             }
             self.scope.pop()
         }
@@ -1098,6 +1095,15 @@ walk_if :: fn(self: ResolveState, e: AST.IfExpr) -> void {
     }
 }
 
+// What a fallback clause or a match arm yields: a value, or a statement.
+walk_branch_body :: fn(self: ResolveState, body: AST.ArmBody) -> void {
+    if body is AST.Expr {
+        self.walk_expr(body)
+    } else {
+        self.walk_stmt(body)
+    }
+}
+
 walk_match :: fn(self: ResolveState, e: AST.MatchExpr) -> void {
     self.walk_expr(e.scrutinee)
     // `match x :: e { ... }`: one scope around every arm, minted AFTER the
@@ -1110,7 +1116,7 @@ walk_match :: fn(self: ResolveState, e: AST.MatchExpr) -> void {
         self.scope.push()
         self.bind_pattern(arm.pattern)
         self.walk_opt_expr(arm.guard)
-        self.walk_expr(arm.body)
+        self.walk_branch_body(arm.body)
         self.scope.pop()
     }
     self.scope.pop()

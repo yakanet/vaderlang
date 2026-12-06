@@ -250,10 +250,7 @@ walk_expr :: fn(e: Expr, f: NodeIdFactory) -> void {
                 if c.test != null {
                     walk_expr(c.test, f)
                 }
-                match body :: c.body {
-                    is ReturnStmt | BreakStmt | ContinueStmt -> { walk_stmt(body, f) }
-                    is Expr                                  -> { walk_expr(body, f) }
-                }
+                walk_branch_body(c.body, f)
             }
         }
         is IfExpr -> {
@@ -278,7 +275,7 @@ walk_expr :: fn(e: Expr, f: NodeIdFactory) -> void {
                 if a.guard !is null {
                     walk_expr(a.guard, f)
                 }
-                walk_expr(a.body, f)
+                walk_branch_body(a.body, f)
             }
         }
         is BlockExpr -> { walk_block(e, f) }
@@ -343,6 +340,15 @@ walk_struct_lit_items :: fn(items: StructLitItem[], f: NodeIdFactory) -> void {
         } else {
             walk_expr(item.expr, f)
         }
+    }
+}
+
+// What a fallback clause or a match arm yields: a value, or a statement.
+walk_branch_body :: fn(body: ArmBody, f: NodeIdFactory) -> void {
+    if body is Expr {
+        walk_expr(body, f)
+    } else {
+        walk_stmt(body, f)
     }
 }
 

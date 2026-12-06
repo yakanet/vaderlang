@@ -1187,7 +1187,7 @@ write_match_arms :: fn(sb: StringBuilder, arms: MatchArm[], level: i32) -> void 
         sb.entry(false, level + 2, "guard")
         sb.write_optional_expr(a.guard, level + 2)
         sb.entry(false, level + 2, "body")
-        sb.write_expr(a.body, level + 2)
+        sb.write_branch_body(a.body, level + 2)
         sb.close_obj(level + 1)
     }
     sb.close_arr(level)
@@ -1209,13 +1209,19 @@ write_fallback_clauses :: fn(sb: StringBuilder, clauses: FallbackClause[], level
         sb.entry(true, level + 2, "test")
         sb.write_optional_type(c.test, level + 2)
         sb.entry(false, level + 2, "body")
-        match body :: c.body {
-            is ReturnStmt | BreakStmt | ContinueStmt -> sb.write_stmt(body, level + 2)
-            is Expr                                  -> sb.write_expr(body, level + 2)
-        }
+        sb.write_branch_body(c.body, level + 2)
         sb.close_obj(level + 1)
     }
     sb.close_arr(level)
+}
+
+// What a fallback clause or a match arm yields: a value, or a statement.
+write_branch_body :: fn(sb: StringBuilder, body: ArmBody, level: i32) -> void {
+    if body is Expr {
+        sb.write_expr(body, level)
+    } else {
+        sb.write_stmt(body, level)
+    }
 }
 
 write_let_binding :: fn(sb: StringBuilder, b: LetBinding, level: i32) -> void {

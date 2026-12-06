@@ -174,7 +174,7 @@ infer_fallback :: fn(
         if bound != null {
             prev = push_narrow(typed, bound.id, typed.expr_types[c.id] else TY_NEVER)
         }
-        got :: check_clause_body(c.body, remaining, typed, diags)
+        got :: check_branch_body(c.body, remaining, typed, diags)
         if bound != null {
             pop_narrow(typed, bound.id, prev)
         }
@@ -190,18 +190,22 @@ infer_fallback :: fn(
     return result
 }
 
-// The type a clause body gives : `never` for a statement that leaves.
-check_clause_body :: fn(
-    body: AST.FallbackBody,
-    remaining: Type,
+// The type a fallback clause or a match arm gives : `never` for a statement that
+// leaves, `void` for an assignment.
+check_branch_body :: fn(
+    body: AST.ArmBody,
+    expected: Type | null,
     typed: TypedProgram,
     diags: Diagnostic[],
 ) -> Type {
-    if body is AST.ReturnStmt | AST.BreakStmt | AST.ContinueStmt {
-        check_stmt(body, typed, diags, null)
-        return TY_NEVER
+    if body is AST.Expr {
+        return check_expr(body, expected, typed, diags)
     }
-    return check_expr(body, remaining, typed, diags)
+    check_stmt(body, typed, diags, null)
+    if body is AST.AssignStmt {
+        return TY_VOID
+    }
+    return TY_NEVER
 }
 
 // What `c` takes away from `remaining`, the values of `left` no clause before it

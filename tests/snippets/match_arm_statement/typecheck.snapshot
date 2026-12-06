@@ -1,0 +1,82 @@
+# Typecheck
+
+## tests/snippets/match_arm_statement
+  FnDecl         area                 :: fn(Shape) -> i32
+  FnDecl         describe             :: fn(i32 | null | string) -> string
+  FnDecl         main                 :: fn() -> i32
+  EnumDecl       Shape                :: Shape
+  FnDecl         tally                :: fn(Shape[]) -> i32
+  expr 13:13    MatchExpr      :: {integer}
+  expr 13:19    IdentExpr      :: Shape
+  expr 19:12    BinaryExpr     :: i32
+  expr 19:12    IdentExpr      :: i32
+  expr 19:19    IdentExpr      :: i32
+  expr 26:14    IdentExpr      :: Shape[]
+  expr 27:15    IdentExpr      :: Shape
+  expr 27:9     MatchExpr      :: void
+  expr 28:24    BinaryExpr     :: i32
+  expr 28:24    IdentExpr      :: i32
+  expr 29:24    IdentExpr      :: i32
+  expr 29:33    BinaryExpr     :: i32
+  expr 29:33    IdentExpr      :: i32
+  expr 34:12    BinaryExpr     :: i32
+  expr 34:12    BinaryExpr     :: i32
+  expr 34:12    IdentExpr      :: i32
+  expr 34:25    IdentExpr      :: i32
+  expr 39:10    MatchExpr      :: i32
+  expr 39:16    IdentExpr      :: i32 | null | string
+  expr 40:12    IdentExpr      :: null
+  expr 40:29    StringLitExpr  :: string
+  expr 41:12    IdentExpr      :: string
+  expr 41:29    StringLitExpr  :: string
+  expr 41:37    IdentExpr      :: string
+  expr 42:12    IdentExpr      :: i32
+  expr 42:22    IdentExpr      :: i32
+  expr 44:12    StringLitExpr  :: string
+  expr 44:22    BinaryExpr     :: i32
+  expr 44:22    IdentExpr      :: i32
+  expr 48:13    CallExpr       :: i32
+  expr 48:13    IdentExpr      :: fn(Shape) -> i32
+  expr 48:18    DotVariantExpr :: Shape
+  expr 48:5     CallExpr       :: void
+  expr 48:5     IdentExpr      :: fn(T) -> void
+  expr 49:13    CallExpr       :: i32
+  expr 49:13    IdentExpr      :: fn(Shape) -> i32
+  expr 49:18    DotVariantExpr :: Shape
+  expr 49:5     CallExpr       :: void
+  expr 49:5     IdentExpr      :: fn(T) -> void
+  expr 50:13    CallExpr       :: i32
+  expr 50:13    IdentExpr      :: fn(Shape) -> i32
+  expr 50:18    DotVariantExpr :: Shape
+  expr 50:5     CallExpr       :: void
+  expr 50:5     IdentExpr      :: fn(T) -> void
+  expr 51:13    CallExpr       :: i32
+  expr 51:13    IdentExpr      :: fn(Shape) -> i32
+  expr 51:18    DotVariantExpr :: Shape
+  expr 51:5     CallExpr       :: void
+  expr 51:5     IdentExpr      :: fn(T) -> void
+  expr 52:13    CallExpr       :: i32
+  expr 52:13    IdentExpr      :: fn(Shape[]) -> i32
+  expr 52:19    SeqLitExpr     :: Shape[]
+  expr 52:20    DotVariantExpr :: Shape
+  expr 52:29    DotVariantExpr :: Shape
+  expr 52:38    DotVariantExpr :: Shape
+  expr 52:45    DotVariantExpr :: Shape
+  expr 52:5     CallExpr       :: void
+  expr 52:5     IdentExpr      :: fn(T) -> void
+  expr 52:54    DotVariantExpr :: Shape
+  expr 52:63    DotVariantExpr :: Shape
+  expr 52:70    DotVariantExpr :: Shape
+  expr 53:13    CallExpr       :: string
+  expr 53:13    IdentExpr      :: fn(i32 | null | string) -> string
+  expr 53:5     CallExpr       :: void
+  expr 53:5     IdentExpr      :: fn(T) -> void
+  expr 54:13    CallExpr       :: string
+  expr 54:13    IdentExpr      :: fn(i32 | null | string) -> string
+  expr 54:22    StringLitExpr  :: string
+  expr 54:5     CallExpr       :: void
+  expr 54:5     IdentExpr      :: fn(T) -> void
+  expr 55:13    CallExpr       :: string
+  expr 55:13    IdentExpr      :: fn(i32 | null | string) -> string
+  expr 55:5     CallExpr       :: void
+  expr 55:5     IdentExpr      :: fn(T) -> void

@@ -1,0 +1,145 @@
+# Lower
+
+## snippet
+  snippet.area :: fn(s: Shape) -> i32 {  // snippet$area
+      side: i32 = {
+          if s == Shape(0) {
+              3
+          } else if s == Shape(1) {
+              4
+          } else if s == Shape(2) {
+              {
+                  return 0
+              }
+          } else if s == Shape(3) {
+              {
+                  return -1
+              }
+          } else {
+              @unreachable("non-exhaustive match (T3013 should have caught this)")
+          } :i32
+      }
+      return side * side
+  }
+  snippet.tally :: fn(shapes: Shape[]) -> i32 {  // snippet$tally
+      round: i32 = 0
+      square: i32 = 0
+      {
+          __for_arr_0: Shape[] = shapes
+          __for_len_1: i64 = @array.len(__for_arr_0)
+          __for_i_2: i64 = 0
+          for __for_i_2 < __for_len_1 {
+              s: Shape = __for_arr_0[__for_i_2]
+              {
+                  if s == Shape(0) {
+                      {
+                          round = round + 1
+                      }
+                  } else if s == Shape(1) {
+                      {
+                          square = square + 1
+                      }
+                  } else if s == Shape(2) {
+                      {
+                          continue
+                      }
+                  } else if s == Shape(3) {
+                      {
+                          break
+                      }
+                  } else {
+                      @unreachable("non-exhaustive match (T3013 should have caught this)")
+                  }
+              }
+          } @step {
+              __for_i_2 = __for_i_2 +% i64(1)
+          }
+      }
+      return (round * 10) + square
+  }
+  snippet.describe :: fn(x: i32 | null | string) -> string {  // snippet$describe
+      n: i32 = {
+          if x is null {
+              {
+                  return "nothing"
+              }
+          } else if x is string {
+              {
+                  return concat_2("text ", string(x))
+              }
+          } else if x is i32 {
+              i32(x)
+          } else {
+              @unreachable("non-exhaustive match (T3013 should have caught this)")
+          } :i32
+      }
+      return {
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "number ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, n + 1)
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<i32>(snippet.area(Shape(0)))
+      std.console.println<i32>(snippet.area(Shape(1)))
+      std.console.println<i32>(snippet.area(Shape(2)))
+      std.console.println<i32>(snippet.area(Shape(3)))
+      std.console.println<i32>(snippet.tally([Shape(0), Shape(1), Shape(2), Shape(0), Shape(1), Shape(3), Shape(0)] :Shape[]))
+      std.console.println<string>(snippet.describe(null))
+      std.console.println<string>(snippet.describe("abc"))
+      std.console.println<string>(snippet.describe(41))
+      return 0
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  snippet$Shape$Equals$equals :: fn(self: Shape, other: Shape) -> bool {
+      self == other
+  }
+  snippet$Shape$Equals$equals$guard :: fn(self: Shape, other: Any) -> bool {
+      (other is Shape) && snippet$Shape$Equals$equals(self, Shape(other))
+  }
+  vtable std.core.Equals.equals for Shape  snippet$Shape$Equals$equals$guard
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<i32>  // std_console$println__i32
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

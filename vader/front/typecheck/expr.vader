@@ -140,8 +140,8 @@ settle_free_value :: fn(e: AST.Expr, t: Type, typed: TypedProgram, diags: Diagno
             }
         }
         is AST.MatchExpr        -> {
-            for arm in e.arms {
-                settle_free_value(arm.body, t, typed, diags)
+            for body in e.arms.map(arm -> arm.body).filter_is<AST.Expr>() {
+                settle_free_value(body, t, typed, diags)
             }
         }
         is AST.UnaryExpr        -> { settle_free_value(e.operand, t, typed, diags) }

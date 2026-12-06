@@ -1,0 +1,57 @@
+// A match arm holds a `return`, a `break`, a `continue` or an assignment
+// without braces. A statement that leaves is `never`, so it sits beside arms
+// that give a value; an assignment gives `void`.
+
+module "snippet"
+
+import "std/console"
+
+Shape :: enum { Circle, Square, Hole, Stop }
+
+// A value match with an arm that returns.
+area :: fn(s: Shape) -> i32 {
+    side :: match s {
+        .Circle -> 3
+        .Square -> 4
+        .Hole   -> return 0
+        .Stop   -> return -1
+    }
+    return side * side
+}
+
+// A statement match: assignments, `continue` and `break` on the loop.
+tally :: fn(shapes: Shape[]) -> i32 {
+    round := 0
+    square := 0
+    for s in shapes {
+        match s {
+            .Circle -> round += 1
+            .Square -> square = square + 1
+            .Hole   -> continue
+            .Stop   -> break
+        }
+    }
+    return round * 10 + square
+}
+
+// The value of a `return` arm reads the narrowed scrutinee.
+describe :: fn(x: i32 | string | null) -> string {
+    n :: match x {
+        is null   -> return "nothing"
+        is string -> return "text ${x}"
+        is i32    -> x
+    }
+    return "number ${n + 1}"
+}
+
+main :: fn() -> i32 {
+    println(area(.Circle))
+    println(area(.Square))
+    println(area(.Hole))
+    println(area(.Stop))
+    println(tally([.Circle, .Square, .Hole, .Circle, .Square, .Stop, .Circle]))
+    println(describe(null))
+    println(describe("abc"))
+    println(describe(41))
+    return 0
+}

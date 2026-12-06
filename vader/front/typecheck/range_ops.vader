@@ -272,7 +272,10 @@ branch_values :: fn(e: AST.IfExpr | AST.MatchExpr) -> AST.Expr[] {
     values: AST.Expr[]: []
     if e is AST.MatchExpr {
         for arm in e.arms {
-            values.push(arm.body)
+            body :: arm.body
+            if body is AST.Expr {
+                values.push(body)
+            }
         }
         return values
     }

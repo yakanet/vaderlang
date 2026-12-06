@@ -228,9 +228,16 @@ expr_holds :: fn(e: AST.Expr, into_loops: bool, test: fn(AST.Stmt) -> bool) -> b
     _                -> false
 }
 
+arm_holds :: fn(body: AST.ArmBody, into_loops: bool, test: fn(AST.Stmt) -> bool) -> bool {
+    if body is AST.Expr {
+        return expr_holds(body, into_loops, test)
+    }
+    return stmt_holds(body, into_loops, test)
+}
+
 arms_hold :: fn(arms: AST.MatchArm[], into_loops: bool, test: fn(AST.Stmt) -> bool) -> bool {
     for arm in arms {
-        if expr_holds(arm.body, into_loops, test) {
+        if arm_holds(arm.body, into_loops, test) {
             return true
         }
     }

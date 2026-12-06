@@ -210,10 +210,17 @@ expr_placement :: fn(e: AST.Expr, tail: bool) -> YieldPlacement = @partial match
     _                -> unfollowed_placement(has_yield(e))
 }
 
+arm_placement :: fn(body: AST.ArmBody, tail: bool) -> YieldPlacement {
+    if body is AST.Expr {
+        return expr_placement(body, tail)
+    }
+    return stmt_placement(body, tail)
+}
+
 arms_placement :: fn(arms: AST.MatchArm[], tail: bool) -> YieldPlacement {
     placement: YieldPlacement = .Last
     for arm in arms {
-        placement = worse_placement(placement, expr_placement(arm.body, tail))
+        placement = worse_placement(placement, arm_placement(arm.body, tail))
     }
     return placement
 }

@@ -173,6 +173,27 @@ test_fmt_measures_the_arguments_of_a_member_from_its_line :: fn() -> void {
 }
 
 @test
+test_fmt_leaves_a_statement_in_a_match_arm :: fn() -> void {
+    fmt_leaves(r"""
+        module "t"
+
+        f :: fn(n: i32) -> i32 {
+            total := 0
+            for {
+                match n {
+                    0 -> return 1
+                    1 -> break
+                    2 -> continue
+                    3 -> total += 1
+                    _ -> total = n
+                }
+            }
+            return total
+        }
+        """)
+}
+
+@test
 test_fmt_leaves_a_field_written_alone :: fn() -> void {
     fmt_leaves(r"""
         module "t"

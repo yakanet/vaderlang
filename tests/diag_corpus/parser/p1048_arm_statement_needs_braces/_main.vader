@@ -1,0 +1,12 @@
+// A match arm holds a `return`, a `break`, a `continue` or an assignment
+// without braces; a declaration takes them: P1048.
+module "snippet"
+
+main :: fn() -> i32 {
+    n :: 1
+    match n {
+        1 -> doubled :: n * 2
+        _ -> {}
+    }
+    return 0
+}

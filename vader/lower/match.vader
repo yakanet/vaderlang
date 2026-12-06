@@ -157,12 +157,32 @@ lower_arm :: fn(
 ) -> LoweredBlock {
     stmts: LoweredStmt[]: []
     introduce_pattern_bindings(ctx, arm.pattern, scrut_symbol, scrut_type, stmts, arm.span)
-    body :: lower_expr(ctx, arm.body)
+    body :: lower_arm_body(ctx, arm.body)
     return LoweredBlock {
         .span = arm.span, .type = body.type,
         .stmts, .trailing = body,
     }
 }
+
+// An arm's body: its value, or the statement it holds as the block `{ stmt }`
+// would lower, of type `never` for a statement that leaves, `void` for an
+// assignment.
+lower_arm_body :: fn(ctx: FnLowerCtx, body: ArmBody) -> LoweredExpr {
+    if body is Expr {
+        return lower_expr(ctx, body)
+    }
+    stmts: LoweredStmt[]: []
+    lower_stmt_into(ctx, body, stmts)
+    return LoweredBlock {
+        .span     = body.span,
+        .type     = statement_arm_type(body),
+        .stmts,
+        .trailing = null,
+    }
+}
+
+statement_arm_type :: fn(body: ReturnStmt | BreakStmt | ContinueStmt | AssignStmt) -> Type =
+    if body is AssignStmt { TY_VOID } else { TY_NEVER }
 
 // The test of `arm` on the scrutinee: `tested` when the match reads a constant,
 // its slot otherwise.

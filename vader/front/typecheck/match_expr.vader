@@ -81,6 +81,8 @@ infer_match :: fn(
     scrut_field_key :: if bound is Symbol { "" } else { scrutinee_field_key(scrut, typed) }
     arm_types: Type[]: []
     bodies: AST.Expr[]: []
+    // The types the arms holding a statement give: `never`, or `void`.
+    statement_types: Type[]: []
     remaining := scrut_ty
     has_wildcard := false
     covered_enum_variants: string[]: []
@@ -141,8 +143,14 @@ infer_match :: fn(
                 )
             }
         }
-        arm_types.push(check_expr(arm.body, expected, typed, diags))
-        bodies.push(arm.body)
+        arm_type :: check_branch_body(arm.body, expected, typed, diags)
+        body :: arm.body
+        if body is AST.Expr {
+            arm_types.push(arm_type)
+            bodies.push(body)
+        } else {
+            statement_types.push(arm_type)
+        }
         if scrut_sym_id != -1 {
             if arm_narrow !is null {
                 pop_narrow(typed, scrut_sym_id, prev_arm)
@@ -325,7 +333,9 @@ infer_match :: fn(
     // `bc_type_of` footguns, so `never` is NOT exempt. Only a genuine void
     // statement match (`_ -> {}`, side-effects only) and open scrutinees
     // (i32 / string / ...) stay out of scope.
-    result_ty :: join_branch_types(bodies, arm_types, typed, diags)
+    reached: Type[]: [join_branch_types(bodies, arm_types, typed, diags)]
+    reached.push_all(statement_types)
+    result_ty :: union_of_paths(reached)
     // `has_wildcard` is only set by a wildcard arm, so it already
     // implies >= 1 arm: no explicit arm-count guard needed.
     if has_wildcard && !e.partial && !e.unreachable && !is_void(result_ty) {

@@ -86,6 +86,11 @@ export fallback_body_expr :: fn(f: FallbackBody) -> Expr | null = match f {
     is Expr -> f
 }
 
+/// What a `match` arm gives: a value expression, or one statement written without
+/// braces, a statement that leaves (`return` / `break` / `continue`, typed
+/// `never`) or an assignment (typed `void`). Any other statement takes braces.
+export ArmBody :: FallbackBody | AssignStmt
+
 /// The places a destructuring assignment writes, in order: every target but `_`.
 ///
 /// For the walkers that visit a statement's sub-expressions and have no use for
@@ -1582,7 +1587,7 @@ export MatchArm :: struct {
     id:      i64 = UNASSIGNED_NODE_ID
     pattern: Pattern
     guard:   Expr | null
-    body:    Expr
+    body:    ArmBody
 }
 
 /// A braced block.

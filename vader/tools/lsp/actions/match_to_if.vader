@@ -116,7 +116,7 @@ build_if :: fn(m: AST.MatchExpr) -> AST.IfExpr {
 
 // True when an arm body is the empty block `{}`: no statements, no trailing
 // value. Such an arm carries no work, so the `if` drops that branch.
-arm_body_empty :: fn(body: AST.Expr) -> bool {
+arm_body_empty :: fn(body: AST.ArmBody) -> bool {
     if body is AST.BlockExpr {
         return body.stmts.len() == 0 && body.trailing == null
     }
@@ -177,11 +177,14 @@ build_cond :: fn(scrut: AST.Expr, p: AST.Pattern) -> AST.Expr {
 }
 
 // An arm body becomes a branch block : reuse it when it's already a block,
-// otherwise wrap the single expression as the block's trailing value.
-arm_block :: fn(body: AST.Expr) -> AST.BlockExpr {
-    if body is AST.BlockExpr { return body }
-    no_stmts: AST.Stmt[]: []
-    return AST.BlockExpr { .span = body.span, .stmts = no_stmts, .trailing = body }
+// otherwise wrap the single expression as the block's trailing value, or the
+// statement as its one statement.
+arm_block :: fn(body: AST.ArmBody) -> AST.BlockExpr = match body {
+    is AST.BlockExpr -> body
+    is AST.Expr      -> AST.BlockExpr { .span = body.span, .stmts = [], .trailing = body }
+    is AST.ReturnStmt | AST.BreakStmt | AST.ContinueStmt | AST.AssignStmt -> {
+        AST.BlockExpr { .span = body.span, .stmts = [body], .trailing = null }
+    }
 }
 
 // ---- tests ----------------------------------------------------------------

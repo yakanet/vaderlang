@@ -4217,13 +4217,28 @@ parse_match_arm :: fn(p: Parser) -> MatchArm {
         p.no_bare_lambda_at = saved_restriction
     }
     p.expect(.Arrow, "`->` between pattern and arm body")
-    body :: p.parse_expr(0)
+    body :: p.parse_arm_body()
     return MatchArm {
         .span = Span { .start = start.span.start, .end = body.span.end },
         .pattern,
         .guard,
         .body,
     }
+}
+
+// The body of an arm: an expression, or a statement that leaves or assigns,
+// written without braces. Any other statement is refused: it takes braces.
+parse_arm_body :: fn(p: Parser) -> ArmBody {
+    stmt :: p.parse_stmt() else return p.parse_expr(0)
+    if stmt is ExprStmt {
+        return stmt.expr
+    }
+    if stmt is ReturnStmt | BreakStmt | ContinueStmt | AssignStmt {
+        return stmt
+    }
+    p.error(.ArmStatementNeedsBraces, stmt.span, "write `{ ... }` around it")
+    // A recovery value, so that the rest of the match parses.
+    return NullLitExpr { .span = stmt.span }
 }
 
 parse_lambda :: fn(p: Parser) -> LambdaExpr {
@@ -4916,6 +4931,44 @@ test_stage_written_signature_stays_a_declaration :: fn() -> void {
 test_empty_impl_body_has_no_member :: fn() -> void {
     decl :: only_decl("User implements Extension {}\n")
     assert(decl is ImplDecl && decl.members.is_empty(), "`{}` implements a trait that requires nothing")
+}
+
+@test
+test_a_match_arm_holds_a_statement_without_braces :: fn() -> void {
+    src :: """
+        f :: fn(n: i32) -> i32 {
+            total := 0
+            for {
+                match n {
+                    0 -> return 1
+                    1 -> break
+                    2 -> continue
+                    3 -> total += 1
+                    _ -> total = n
+                }
+            }
+            return total
+        }
+        """
+    assert_eq(parse_error_count(src), 0)
+}
+
+@test
+test_a_declaration_in_a_match_arm_takes_braces :: fn() -> void {
+    src :: """
+        f :: fn(n: i32) -> i32 {
+            total := 0
+            match n {
+                0 -> doubled :: n * 2
+                1 -> [total, _] = [n, n]
+                2 -> again: for {}
+                _ -> {}
+            }
+            return 0
+        }
+        """
+    errors :: parse_source(src, "test.vader").errors
+    assert_eq(errors.map(e -> e.code.id).collect().join(" "), "P1048 P1048 P1048")
 }
 
 @test

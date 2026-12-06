@@ -2342,7 +2342,7 @@ emit_match :: fn(self: Printer, x: p.MatchExpr) -> void {
             self.write_padding(match_arm_head_width(self.source, arm), align)
         }
         self.write(" -> ")
-        self.emit_expr(arm.body)
+        self.emit_arm_body(arm.body)
     }
     self.close_brace_after_comments(x.span)
 }
@@ -2396,8 +2396,17 @@ arm_tail_width :: fn(source: string, arm: p.MatchArm, column: i64) -> i64 {
     sub.column = column
     sub.emit_expr_with_prefix(" if ", arm.guard)
     sub.write(" -> ")
-    sub.emit_expr(arm.body)
+    sub.emit_arm_body(arm.body)
     return first_line_len(sub.finish())
+}
+
+// An arm's body: its value, or the statement it holds without braces.
+emit_arm_body :: fn(self: Printer, body: p.ArmBody) -> void {
+    if body is p.Expr {
+        self.emit_expr(body)
+    } else {
+        self.emit_stmt(body)
+    }
 }
 
 // What separates two alternatives of an or-pattern on one line.

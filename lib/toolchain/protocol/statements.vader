@@ -54,7 +54,7 @@ write_match_arm :: fn(w: DeclWriter, arm: AST.MatchArm) -> void {
     w.write_span(arm.span)
     w.write_pattern(arm.pattern)
     w.write_optional_expr(arm.guard)
-    w.write_expr(arm.body)
+    w.write_branch_result(arm.body)
 }
 
 write_fallback_body :: fn(w: DeclWriter, e: AST.FallbackExpr) -> void {
@@ -67,11 +67,11 @@ write_fallback_clause :: fn(w: DeclWriter, c: AST.FallbackClause) -> void {
     w.write_span(c.span)
     w.write_span(c.op_span)
     w.write_optional_expr(c.test)
-    w.write_fallback_result(c.body)
+    w.write_branch_result(c.body)
 }
 
-// What a fallback clause yields: a value, or a statement that leaves.
-write_fallback_result :: fn(w: DeclWriter, body: AST.FallbackBody) -> void {
+// What a fallback clause or a match arm yields: a value, or a statement.
+write_branch_result :: fn(w: DeclWriter, body: AST.ArmBody) -> void {
     if body is AST.Expr {
         w.out.write_field("value")
         w.write_expr(body)
@@ -236,7 +236,7 @@ read_match_arm :: fn(d: DeclReader) -> AST.MatchArm | ProtocolError {
     guard :: d.read_optional_expr() else is ProtocolError {
         return guard
     }
-    body :: d.read_expr() else return body
+    body :: d.read_branch_result() else return body
     return AST.MatchArm {
         .span,
         .pattern,
@@ -275,6 +275,15 @@ read_fallback_clause :: fn(d: DeclReader) -> AST.FallbackClause | ProtocolError 
 }
 
 read_fallback_result :: fn(d: DeclReader) -> AST.FallbackBody | ProtocolError {
+    body :: d.read_branch_result() else return body
+    if body is AST.AssignStmt {
+        return ProtocolError { .msg = "an assignment is no result of a fallback" }
+    }
+    return body
+}
+
+// What `write_branch_result` wrote.
+read_branch_result :: fn(d: DeclReader) -> AST.ArmBody | ProtocolError {
     form :: d.fields.read_field() else return form
     if form == "value" {
         return d.read_expr()
@@ -284,7 +293,8 @@ read_fallback_result :: fn(d: DeclReader) -> AST.FallbackBody | ProtocolError {
         "return"   -> d.read_return(span)
         "break"    -> d.read_break(span)
         "continue" -> d.read_continue(span)
-        _          -> ProtocolError { .msg = "`${form}` is no result of a fallback" }
+        "assign"   -> d.read_assign(span)
+        _          -> ProtocolError { .msg = "`${form}` is no result of a fallback or an arm" }
     }
 }
 
@@ -482,6 +492,16 @@ STATEMENTS :: """
     }]
 
     PICK :: [(x: i64 | null) -> x else return 0]
+
+    STEP :: [(n: i64) -> {
+        total := 0
+        match n {
+            0 -> return 1
+            1 -> total += n
+            _ -> total = 2
+        }
+        return total
+    }]
     """
 
 @test
@@ -489,7 +509,7 @@ test_every_form_of_a_statement_and_a_pattern_reads_back_as_written :: fn() -> vo
     parsed :: parse_source(STATEMENTS, "src/app.vader")
     assert_eq(parsed.errors.len(), 0)
     back :: crossed(STATEMENTS)
-    assert_eq(back.len(), 3)
+    assert_eq(back.len(), 4)
     assert_eq(encode_declarations(back), encode_declarations(parsed.program.decls))
 }
 
@@ -512,4 +532,27 @@ test_a_lambda_keeps_its_statements :: fn() -> void {
     }
     assert_eq(lambda.body.stmts.len(), 13)
     assert(lambda.body.stmts[12] is AST.ReturnStmt, "`return total`")
+}
+
+@test
+test_a_match_arm_keeps_the_statement_it_holds :: fn() -> void {
+    step :: crossed(STATEMENTS)[3]
+    if step !is AST.ConstDecl || step.value !is AST.SeqLitExpr {
+        assert(false, "`STEP` holds a list")
+        return
+    }
+    lambda :: step.value.elements[0]
+    if lambda !is AST.LambdaExpr {
+        assert(false, "the list holds a lambda")
+        return
+    }
+    statement :: lambda.body.stmts[1]
+    if statement !is AST.ExprStmt || statement.expr !is AST.MatchExpr {
+        assert(false, "the second statement is the match")
+        return
+    }
+    arms :: statement.expr.arms
+    assert(arms[0].body is AST.ReturnStmt, "`0 -> return 1`")
+    assert(arms[1].body is AST.AssignStmt, "`1 -> total += n`")
+    assert(arms[2].body is AST.AssignStmt, "`_ -> total = 2`")
 }

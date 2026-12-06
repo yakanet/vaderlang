@@ -136,7 +136,11 @@ evaluate_match :: fn(expr: AST.MatchExpr, context: ComptimeContext) -> EvalResul
         holds :: pattern_holds(arm.pattern, scrutinee)
             else return vm_required(arm.span, "match pattern")
         if holds {
-            return evaluate_expr(arm.body, context)
+            body :: arm.body
+            if body !is AST.Expr {
+                return vm_required(arm.span, "match arm holding a statement")
+            }
+            return evaluate_expr(body, context)
         }
     }
     return vm_required(expr.span, "match with no arm for the value")
