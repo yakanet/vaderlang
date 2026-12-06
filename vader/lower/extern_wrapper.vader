@@ -15,6 +15,8 @@
 
 module "vader/lower"
 
+import "std/abort"
+import "std/iter"
 import "toolchain/ast"
 import "toolchain/span"
 import "vader/core/mangle"
@@ -35,7 +37,7 @@ needs_extern_wrapper :: fn(fn_decl: FnDecl, params: LoweredParam[], typed: Typed
     if fn_decl.body != null || !has_compiler_decorator(fn_decl.decorators, .Extern) {
         return false
     }
-    if has_output(fn_decl) {
+    if has_output(fn_decl) || fn_decl.params.any_match(has_length) {
         return true
     }
     for p in params {
@@ -45,6 +47,9 @@ needs_extern_wrapper :: fn(fn_decl: FnDecl, params: LoweredParam[], typed: Typed
     }
     return false
 }
+
+// Whether `p` declares the length C reads or writes through it.
+has_length :: fn(p: FnParam) -> bool = has_compiler_decorator(p.decorators, .CLength)
 
 // What one parameter of the Vader function hands the import: the parameter the
 // import declares, and the argument passed to it.
@@ -112,15 +117,18 @@ lower_extern_wrapper :: fn(
     import_name :: derived_mangle(entry.mangled, .ExternImport)
     import_symbol :: synthetic_symbol(next_synthetic_id(ctx), .Fn, import_name)
     own_params: LoweredParam[]: []
+    // The Vader function's copy of each parameter the call passes, by rank.
+    own_at: (LoweredParam | null)[]: []
     import_params: LoweredParam[]: []
     args: LoweredExpr[]: []
-    cells: LoweredStmt[]: []
+    prelude: LoweredStmt[]: []
     outputs: LoweredExpr[]: []
     for i in 0..<params.len() {
         p :: params[i]
         if is_output_param(fn_decl.params[i]) {
             cell :: output_cell(ctx, p, i, span)
-            cells.push(cell.declaration)
+            prelude.push(cell.declaration)
+            own_at.push(null)
             import_params.push(LoweredParam { ...p, .type = cell.declaration.type })
             args.push(cell.reference)
             outputs.push(LoweredIndex {
@@ -134,7 +142,9 @@ lower_extern_wrapper :: fn(
         // An `@extern`'s parameters have no use-site to take a symbol from, so
         // they share id 0; a body needs one id per parameter.
         own :: Symbol { ...p.symbol, .id = next_synthetic_id(ctx) }
-        own_params.push(LoweredParam { ...p, .symbol = own })
+        owned :: LoweredParam { ...p, .symbol = own }
+        own_params.push(owned)
+        own_at.push(owned)
         crossing :: cross_parameter(ctx, p, own, typed, span)
         import_params.push(crossing.import_param)
         args.push(crossing.argument)
@@ -155,11 +165,16 @@ lower_extern_wrapper :: fn(
             .origin = import_origin,
         },
     )
+    for i in 0..<params.len() {
+        length :: declared_length(fn_decl, i) else continue
+        lent :: own_at[i] else continue
+        prelude.push(length_check(fn_decl, lent, length, own_at, span))
+    }
     call :: mk_lowered_call(import_symbol, args, c_return, span)
     body :: if outputs.len() == 0 {
-        forwarding_block(call, return_type, span)
+        preceded(prelude, forwarding_block(call, return_type, span))
     } else {
-        returning_outputs(ctx, call, cells, outputs, return_type, span)
+        returning_outputs(ctx, call, prelude, outputs, return_type, span)
     }
     return LoweredFnDecl {
         .mangled = entry.mangled,
@@ -196,18 +211,89 @@ output_cell :: fn(ctx: FnLowerCtx, p: LoweredParam, index: i64, span: Span) -> O
     }
 }
 
-// The body of a Vader function whose import writes `outputs`: lend the cells, call,
-// and yield C's result, unless `void`, then each output, as `result_type`.
+// `if count < 0 || lent.len() < count { trap }`, the check that the array `lent`
+// holds the `length` elements C reads or writes through it; a literal is never
+// negative. A `u64` past `i64` turns negative in the conversion, and traps too.
+length_check :: fn(
+    fn_decl: FnDecl,
+    lent: LoweredParam,
+    length: LengthOfParameter | FixedLength,
+    own_at: (LoweredParam | null)[],
+    span: Span,
+) -> LoweredStmt {
+    count :: length_count(length, own_at, span)
+    held :: LoweredArrayLen {
+        .span,
+        .type = TY_I64,
+        .target = synth_ident(lent.symbol, lent.type, span),
+    }
+    too_few :: LoweredBinary {
+        .span,
+        .type = TY_BOOL,
+        .op = .Lt,
+        .left = held,
+        .right = count,
+    }
+    short :: if length is LengthOfParameter {
+        or_all(span, [bound_test(count, .Lt, 0, TY_I64, span), too_few])
+    } else {
+        too_few
+    }
+    reason :: "`${fn_decl.name}`: ${length_shortfall(fn_decl, lent, length)}"
+    return stop_if(short, reason, span)
+}
+
+// The length `length` reads, as an `i64`.
+length_count :: fn(
+    length: LengthOfParameter | FixedLength,
+    own_at: (LoweredParam | null)[],
+    span: Span,
+) -> LoweredExpr {
+    if length is FixedLength {
+        return LoweredIntLit { .span, .type = TY_I64, .value = length.count }
+    }
+    read :: own_at[length.index] else panic("lower: a `@c_length` reads an output")
+    value :: synth_ident(read.symbol, read.type, span)
+    if equals_type(read.type, TY_I64) {
+        return value
+    }
+    return LoweredCast { .span, .type = TY_I64, .value }
+}
+
+// What the trap of `length_check` says went wrong.
+length_shortfall :: fn(
+    fn_decl: FnDecl,
+    lent: LoweredParam,
+    length: LengthOfParameter | FixedLength,
+) -> string {
+    if length is FixedLength {
+        return "`${lent.name}` holds fewer than ${length.count} elements"
+    }
+    read :: fn_decl.params[length.index].name
+    return "`${lent.name}` holds fewer elements than `${read}` says, or `${read}` is negative"
+}
+
+// `block` with `prelude` run first.
+preceded :: fn(prelude: LoweredStmt[], block: LoweredBlock) -> LoweredBlock {
+    stmts: LoweredStmt[]: []
+    stmts.push_all(prelude)
+    stmts.push_all(block.stmts)
+    return LoweredBlock { ...block, .stmts }
+}
+
+// The body of a Vader function whose import writes `outputs`: run `prelude` (the
+// checks of the lengths and the cells lent), call, and yield C's result, unless
+// `void`, then each output, as `result_type`.
 returning_outputs :: fn(
     ctx: FnLowerCtx,
     call: LoweredExpr,
-    cells: LoweredStmt[],
+    prelude: LoweredStmt[],
     outputs: LoweredExpr[],
     result_type: Type,
     span: Span,
 ) -> LoweredBlock {
     stmts: LoweredStmt[]: []
-    stmts.push_all(cells)
+    stmts.push_all(prelude)
     results: LoweredExpr[]: []
     if is_void(call.type) {
         stmts.push(LoweredExprStmt { .span, .expr = call })

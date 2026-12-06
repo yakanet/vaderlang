@@ -299,6 +299,9 @@ export STRUCT_WASM_INTERFACE: string: @type_name(WasmInterface)
 /// `std/core::Condition`, an expression a compiler decorator reads as written.
 export STRUCT_CONDITION: string: @type_name(Condition)
 
+/// `std/core::CLength`, the length a `@c_length` reads as written.
+export STRUCT_C_LENGTH: string: @type_name(CLength)
+
 /// `std/core::Around`, the function an `@interceptor` names.
 export STRUCT_AROUND: string: @type_name(Around)
 

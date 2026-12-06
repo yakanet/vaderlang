@@ -469,11 +469,12 @@ c_struct_spelling_of :: fn(t: Type, typed: TypedProgram) -> string {
 
 /// Check the decorators written on each of `decl`'s parameters.
 ///
-/// `@c_address`, `@c_writes`, `@c_out`, `@c_type` and `@c_variadic` are the only
-/// ones a parameter may carry, and only on an `@extern` declaration.
+/// `@c_address`, `@c_writes`, `@c_out`, `@c_length`, `@c_type` and `@c_variadic`
+/// are the only ones a parameter may carry, and only on an `@extern` declaration.
 /// `@c_address` says the foreign callee receives the ADDRESS of a copy, which it
 /// only reads ; `@c_writes` that C writes through the parameter ; `@c_out` that C
-/// writes one value the call returns (`output_fault`) ; `@c_type` names
+/// writes one value the call returns (`output_fault`) ; `@c_length` how many
+/// elements C reads or writes through an array (`length_fault`) ; `@c_type` names
 /// the C type the callee declares for it ; `@c_variadic` that C receives it
 /// through `...`. None means anything for a fn Vader compiles a body for.
 ///
@@ -502,7 +503,7 @@ validate_param_decorators :: fn(decl: AST.FnDecl, is_extern: bool, diags: Diagno
 is_parameter_decorator :: fn(d: AST.Decorator) -> bool {
     which :: AST.compiler_decorator_of(d) else return false
     return which == .CAddress || which == .COut || which == .CWrites || which == .CType
-        || which == .CVariadic
+        || which == .CVariadic || which == .CLength
 }
 
 // A decorator `which` that means something on an `@extern` only, refused on
@@ -760,6 +761,12 @@ validate_extern_signature :: fn(
                 diags.push(typecheck_error(.InvalidParameterDecorator, decl.params[i].span, fault))
             }
             continue
+        }
+        if AST.has_compiler_decorator(decl.params[i].decorators, .CLength) {
+            fault :: length_fault(decl, i, params)
+            if fault != null {
+                diags.push(typecheck_error(.InvalidParameterDecorator, decl.params[i].span, fault))
+            }
         }
         lent :: AST.has_compiler_decorator(decl.params[i].decorators, .CAddress)
         if lent && AST.writes_through(decl.params[i].decorators) {

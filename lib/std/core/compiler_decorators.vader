@@ -21,6 +21,10 @@ export Condition :: struct {}
 /// of the interceptor's module.
 export Around :: struct {}
 
+/// A length an `@extern` declaration reads as written: a parameter of the
+/// function, or an integer literal.
+export CLength :: struct {}
+
 /// Declares a transparent alias of the type on the right: `@alias Real :: f64`
 /// names `f64` itself, where `Real :: f64` declares a distinct type.
 export alias :: decorator(.Constant) {}

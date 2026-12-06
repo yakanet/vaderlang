@@ -87,3 +87,82 @@ is_output_type :: fn(t: Type) -> bool {
     }
     return is_unmarshalled_scalar(t, false)
 }
+
+// ---- lengths ----------------------------------------------------------------
+
+/// A length `@c_length` reads from a parameter of the function.
+export LengthOfParameter :: struct {
+    /// The rank of the parameter among the declaration's.
+    index: i64
+}
+
+/// A length `@c_length` declares as a number.
+export FixedLength :: struct {
+    count: i64
+}
+
+/// The length `@c_length` declares on parameter `index` of `decl`: null when it
+/// carries none, or when what it reads is no length (`length_fault` says why).
+///
+/// @param decl   an `@extern` declaration.
+/// @param index  the rank of one of its parameters.
+export declared_length :: fn(
+    decl: AST.FnDecl,
+    index: i64,
+) -> LengthOfParameter | FixedLength | null {
+    d :: AST.find_compiler_decorator(decl.params[index].decorators, .CLength) else return null
+    if d.args.len() != 1 {
+        return null
+    }
+    value :: d.args[0].value
+    if value is AST.IntLitExpr && value.value <= 0x7FFF_FFFF_FFFF_FFFF {
+        return FixedLength { .count = i64(value.value) }
+    }
+    if value is AST.IdentExpr {
+        for i in 0..<decl.params.len() {
+            if decl.params[i].name == value.name && i != index {
+                return LengthOfParameter { .index = i }
+            }
+        }
+    }
+    return null
+}
+
+/// What is wrong with `@c_length` on parameter `index` of `decl`, typed
+/// `params`, or null. It counts the elements of an array, and reads another
+/// parameter, an integer the call passes, or an integer literal.
+///
+/// @param decl    an `@extern` declaration.
+/// @param index   the rank of the parameter carrying `@c_length`.
+/// @param params  the type of each parameter, as declared.
+export length_fault :: fn(decl: AST.FnDecl, index: i64, params: Type[]) -> string | null {
+    if array_backing(params[index]) == null {
+        return "`@c_length` counts the elements of an array, got `${display_type(params[index])}`"
+    }
+    d :: AST.find_compiler_decorator(decl.params[index].decorators, .CLength) else return null
+    if d.args.len() != 1 {
+        return null
+    }
+    match length :: declared_length(decl, index) {
+        is FixedLength -> return null
+        is LengthOfParameter -> {
+            read :: decl.params[length.index]
+            if is_output_param(read) {
+                return "`${read.name}` is an output, which C writes after the length is needed"
+            }
+            if strip_distinct(params[length.index]) !is RangeType {
+                return "`${read.name}` is `${display_type(params[length.index])}`, not an integer"
+            }
+            return null
+        }
+        is null -> {}
+    }
+    value :: d.args[0].value
+    if value is AST.IntLitExpr {
+        return "the length is past `i64`"
+    }
+    if value is AST.IdentExpr {
+        return "`${value.name}` is no other parameter of `${decl.name}`"
+    }
+    return "`@c_length` takes another parameter of the function or an integer literal"
+}
