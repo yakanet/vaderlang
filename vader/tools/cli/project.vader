@@ -120,7 +120,7 @@ single_entry :: fn(command: string, path: Path, parsed: ParsedArgs) -> FileInput
         return input
     }
     match input {
-        is FileInput -> { return input }
+        is FileInput -> return input
         is ManifestProject -> {
             entry :: sole_entry(command, input.dir, input.entries) else return 2
             return FileInput { .file = entry.file, .project_root = input.dir }

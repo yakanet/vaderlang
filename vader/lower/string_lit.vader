@@ -29,7 +29,7 @@ lower_string_lit :: fn(ctx: FnLowerCtx, expr: StringLitExpr, type: Type) -> Lowe
         body := ""
         for part in expr.parts {
             match part {
-                is StringLitText -> { body = body + part.value }
+                is StringLitText -> body = body + part.value
                 _ -> {}
             }
         }
@@ -430,7 +430,7 @@ shown_type :: fn(ctx: FnLowerCtx, source: Expr, lowered: LoweredExpr) -> Type {
 has_interpolation_part :: fn(expr: StringLitExpr) -> bool {
     for part in expr.parts {
         match part {
-            is StringLitInterpolation -> { return true }
+            is StringLitInterpolation -> return true
             _ -> {}
         }
     }

@@ -175,7 +175,7 @@ add :: fn(reports: Reports, event: Event | null, line: string) -> void {
     match event {
         is StageReport   -> reports.stages.push(event)
         is CaseFailure   -> reports.errors.push(event.message)
-        is CaseDone      -> { reports.done = true }
+        is CaseDone      -> reports.done = true
         is ProgramOutput -> reports.output.keep(event.stream, event.text)
         is null          -> reports.errors.push("not an event: ${line}")
     }

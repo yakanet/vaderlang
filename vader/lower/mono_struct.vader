@@ -28,7 +28,7 @@ all_concrete_args :: fn(args: Type[]) -> bool {
 
 has_type_param :: fn(t: Type) -> bool {
     match t {
-        is TypeParamType -> { return true }
+        is TypeParamType -> return true
         is InferVar -> { leaked_infer_var(t) }
         is StructType -> {
             for a in t.args { if has_type_param(a) { return true } }
@@ -38,7 +38,7 @@ has_type_param :: fn(t: Type) -> bool {
             for a in t.args { if has_type_param(a) { return true } }
             return false
         }
-        is ArrayType -> { return has_type_param(t.element) }
+        is ArrayType -> return has_type_param(t.element)
         is TupleType -> {
             for el in t.elements { if has_type_param(el) { return true } }
             return false
@@ -54,18 +54,18 @@ has_type_param :: fn(t: Type) -> bool {
         // Scalar / nominal-without-args / sentinel variants nest no type
         // params. Listed explicitly (not `_`) so a new structural Type
         // variant trips T3013 here instead of silently reading as concrete.
-        is PrimitiveType  -> { return false }
-        is EnumType       -> { return false }
-        is DistinctType   -> { return false }
-        is RangeType      -> { return false }
-        is TypeMetaType   -> { return false }
-        is SelfType       -> { return false }
-        is UnresolvedType -> { return false }
-        is FreeIntType    -> { return false }
-        is FreeCharType   -> { return false }
-        is FreeFloatType  -> { return false }
-        is NeverType      -> { return false }
-        is AnyType        -> { return false }
+        is PrimitiveType  -> return false
+        is EnumType       -> return false
+        is DistinctType   -> return false
+        is RangeType      -> return false
+        is TypeMetaType   -> return false
+        is SelfType       -> return false
+        is UnresolvedType -> return false
+        is FreeIntType    -> return false
+        is FreeCharType   -> return false
+        is FreeFloatType  -> return false
+        is NeverType      -> return false
+        is AnyType        -> return false
     }
 }
 

@@ -117,15 +117,15 @@ dump_instr :: fn(ins: Instruction) -> string = match ins {
 
 dump_terminator :: fn(t: Terminator) -> string {
     match t {
-        is TermBranch     -> { return "branch -> bb${t.target}" }
-        is TermCondBranch -> { return "cond_branch %${t.cond} ? bb${t.then_block} : bb${t.else_block}" }
+        is TermBranch     -> return "branch -> bb${t.target}"
+        is TermCondBranch -> return "cond_branch %${t.cond} ? bb${t.then_block} : bb${t.else_block}"
         is TermReturn     -> {
             if t.values.len() == 0 {
                 return "return"
             }
             return "return ${dump_args(t.values)}"
         }
-        is TermUnreachable  -> { return "unreachable ; ${t.reason}" }
+        is TermUnreachable  -> return "unreachable ; ${t.reason}"
     }
 }
 

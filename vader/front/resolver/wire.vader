@@ -62,7 +62,7 @@ wire_module :: fn(
         target_id :: path_index[info.path] else continue
         target_loaded :: project.modules[target_id] else continue
         match imported :: info.imported_name {
-            is null -> { out.namespace_targets[sym_id] = target_id }
+            is null -> out.namespace_targets[sym_id] = target_id
             is string -> {
                 exported :: target_loaded.collected.symbols[imported]
                 match exported {

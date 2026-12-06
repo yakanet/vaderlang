@@ -116,7 +116,7 @@ export substitute_type_expr :: fn(expr: AST.TypeExpr, subst: Subst) -> AST.TypeE
         // a different variant means the caller passed a value-level expr
         // by mistake. Returning unchanged keeps the walker total without a
         // hard crash.
-        _ -> { return expr }
+        _ -> return expr
     }
 }
 

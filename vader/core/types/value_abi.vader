@@ -27,9 +27,9 @@ export value_abi_type_size :: fn(t: Type) -> i64 {
     // Every other variant answers "not a candidate", which is one answer for all
     // of them, not a degraded placeholder.
     @partial match t {
-        is TupleType    -> { return value_abi_sum_leaves(t.elements) }
-        is DistinctType -> { return value_abi_type_size(t.backing) }
-        _               -> { return -1 }
+        is TupleType    -> return value_abi_sum_leaves(t.elements)
+        is DistinctType -> return value_abi_type_size(t.backing)
+        _               -> return -1
     }
 }
 

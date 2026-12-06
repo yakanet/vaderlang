@@ -267,10 +267,10 @@ export is_free_numeric :: fn(t: Type) -> bool {
     // @partial: only the three Free* literal variants are free numerics; every
     // other type (concrete or composite) is not.
     @partial match t {
-        is FreeIntType -> { return true }
-        is FreeCharType -> { return true }
-        is FreeFloatType -> { return true }
-        _ -> { return false }
+        is FreeIntType -> return true
+        is FreeCharType -> return true
+        is FreeFloatType -> return true
+        _ -> return false
     }
 }
 
@@ -281,10 +281,10 @@ export default_if_free :: fn(t: Type) -> Type {
     // @partial: only the three Free* literal variants default to a concrete
     // primitive; every other type is already concrete -> returned unchanged.
     @partial match t {
-        is FreeIntType   -> { return TY_I32 }
-        is FreeFloatType -> { return TY_F64 }
-        is FreeCharType  -> { return TY_CHAR }
-        _ -> { return t }
+        is FreeIntType   -> return TY_I32
+        is FreeFloatType -> return TY_F64
+        is FreeCharType  -> return TY_CHAR
+        _ -> return t
     }
 }
 export TY_NEVER      :: NeverType {}
@@ -333,27 +333,27 @@ export is_char :: fn(t: Type) -> bool = t is PrimitiveType && t.name == "char"
 /// builder, which costs two allocations before the first character.
 export display_type :: fn(t: Type) -> string {
     match t {
-        is PrimitiveType                           -> { return t.name }
+        is PrimitiveType                           -> return t.name
         is RangeType                               -> {
             if t.name != "" {
                 return t.name
             }
         }
-        is EnumType | DistinctType | TypeParamType -> { return t.symbol.name }
+        is EnumType | DistinctType | TypeParamType -> return t.symbol.name
         is StructType | TraitType                  -> {
             if t.args.len() == 0 {
                 return t.symbol.name
             }
         }
-        is UnresolvedType -> { return "?" }
-        is NeverType      -> { return "never" }
-        is FreeIntType    -> { return "{integer}" }
-        is FreeFloatType  -> { return "{float}" }
-        is FreeCharType   -> { return "{char}" }
-        is SelfType       -> { return "Self" }
-        is TypeMetaType   -> { return "type" }
-        is AnyType        -> { return any_name(t) }
-        is InferVar       -> { return t.origin.name }
+        is UnresolvedType -> return "?"
+        is NeverType      -> return "never"
+        is FreeIntType    -> return "{integer}"
+        is FreeFloatType  -> return "{float}"
+        is FreeCharType   -> return "{char}"
+        is SelfType       -> return "Self"
+        is TypeMetaType   -> return "type"
+        is AnyType        -> return any_name(t)
+        is InferVar       -> return t.origin.name
         _                 -> {}  // fall through for composite types
     }
     w :: TypeWriter { .sb = StringBuilder {} }
@@ -398,9 +398,9 @@ export display_type_names :: fn(t: Type) -> TypeDisplay {
 export qualified_display_type :: fn(t: Type) -> string {
     // @partial: the types rendered by a name they already hold skip the builder.
     @partial match t {
-        is PrimitiveType           -> { return t.name }
-        is AnyType                 -> { return any_name(t) }
-        is EnumType | DistinctType -> { return qualified_symbol_name(t.symbol) }
+        is PrimitiveType           -> return t.name
+        is AnyType                 -> return any_name(t)
+        is EnumType | DistinctType -> return qualified_symbol_name(t.symbol)
         is StructType              -> {
             if t.args.len() == 0 {
                 return qualified_symbol_name(t.symbol)
@@ -488,13 +488,13 @@ export impl_base_key :: fn(t: Type) -> string {
     // own key and is read first, and one on a partly generic array (`T[][]`) is
     // refused (T3090), so the collapse can't mis-match.
     @partial match t {
-        is StructType | TraitType | EnumType | DistinctType -> { return declaration_key(t.symbol) }
-        is ArrayType -> { return "[]" }
+        is StructType | TraitType | EnumType | DistinctType -> return declaration_key(t.symbol)
+        is ArrayType -> return "[]"
         // A range is its integer to every impl.
-        is RangeType -> { return storage_integer(t).name }
+        is RangeType -> return storage_integer(t).name
         // Two same-named types of two modules print alike inside one of these.
-        is TupleType | FnType | UnionType -> { return canonical_key(t) }
-        _ -> { return display_type(t) }
+        is TupleType | FnType | UnionType -> return canonical_key(t)
+        _ -> return display_type(t)
     }
 }
 
@@ -507,10 +507,10 @@ export type_to_target_symbol :: fn(t: Type) -> Symbol | null {
     // @partial: only the three nominal variants carry an impl target symbol;
     // every structural / primitive variant (Array, Fn, Union, ...) carries none.
     @partial match t {
-        is StructType -> { return t.symbol }
-        is EnumType -> { return t.symbol }
-        is DistinctType -> { return t.symbol }
-        _ -> { return null }
+        is StructType -> return t.symbol
+        is EnumType -> return t.symbol
+        is DistinctType -> return t.symbol
+        _ -> return null
     }
 }
 
@@ -711,26 +711,26 @@ export type_arguments :: fn(t: Type) -> Type[] {
 /// produce distinct keys ; equivalent types always produce equal keys.
 export canonical_key :: fn(t: Type) -> string {
     match t {
-        is PrimitiveType -> { return "p${t.name}" }
-        is StructType -> { return "s${t.symbol.id}<${canonical_args_key(t.args)}>" }
-        is TraitType  -> { return "t${t.symbol.id}<${canonical_args_key(t.args)}>" }
-        is ArrayType  -> { return "a(${canonical_key(t.element)})" }
-        is TupleType      -> { return "T<${canonical_args_key(t.elements)}>" }
+        is PrimitiveType -> return "p${t.name}"
+        is StructType -> return "s${t.symbol.id}<${canonical_args_key(t.args)}>"
+        is TraitType  -> return "t${t.symbol.id}<${canonical_args_key(t.args)}>"
+        is ArrayType  -> return "a(${canonical_key(t.element)})"
+        is TupleType      -> return "T<${canonical_args_key(t.elements)}>"
         is FnType         -> { return "F<${canonical_args_key(t.params)}>>${canonical_key(t.return_type)}" }
-        is UnionType      -> { return "U<${canonical_args_key(t.variants)}>" }
-        is TypeParamType  -> { return "P${t.symbol.id}" }
-        is EnumType       -> { return "e${t.symbol.id}" }
-        is DistinctType   -> { return "d${t.symbol.id}" }
-        is RangeType      -> { return range_key(t) }
-        is TypeMetaType   -> { return "M" }
-        is SelfType       -> { return "S" }
-        is UnresolvedType -> { return "?" }
-        is NeverType      -> { return "!" }
-        is FreeIntType    -> { return "FI" }
-        is FreeCharType   -> { return "FC" }
-        is FreeFloatType  -> { return "FF" }
-        is AnyType        -> { return if t.object { "AO" } else { "A" } }
-        is InferVar       -> { return "I${t.id}" }
+        is UnionType      -> return "U<${canonical_args_key(t.variants)}>"
+        is TypeParamType  -> return "P${t.symbol.id}"
+        is EnumType       -> return "e${t.symbol.id}"
+        is DistinctType   -> return "d${t.symbol.id}"
+        is RangeType      -> return range_key(t)
+        is TypeMetaType   -> return "M"
+        is SelfType       -> return "S"
+        is UnresolvedType -> return "?"
+        is NeverType      -> return "!"
+        is FreeIntType    -> return "FI"
+        is FreeCharType   -> return "FC"
+        is FreeFloatType  -> return "FF"
+        is AnyType        -> return if t.object { "AO" } else { "A" }
+        is InferVar       -> return "I${t.id}"
     }
 }
 
@@ -789,14 +789,14 @@ export any_type :: fn(t: Type, pred: fn(Type) -> bool) -> bool {
     }
     // @partial: only these variants nest other types ; every other one is a leaf.
     @partial match t {
-        is StructType   -> { return any_type_each(t.args, pred) }
-        is TraitType    -> { return any_type_each(t.args, pred) }
-        is ArrayType    -> { return any_type(t.element, pred) }
-        is TupleType    -> { return any_type_each(t.elements, pred) }
-        is FnType       -> { return any_type_each(t.params, pred) || any_type(t.return_type, pred) }
-        is UnionType    -> { return any_type_each(t.variants, pred) }
-        is DistinctType -> { return any_type(t.backing, pred) }
-        _ -> { return false }
+        is StructType   -> return any_type_each(t.args, pred)
+        is TraitType    -> return any_type_each(t.args, pred)
+        is ArrayType    -> return any_type(t.element, pred)
+        is TupleType    -> return any_type_each(t.elements, pred)
+        is FnType       -> return any_type_each(t.params, pred) || any_type(t.return_type, pred)
+        is UnionType    -> return any_type_each(t.variants, pred)
+        is DistinctType -> return any_type(t.backing, pred)
+        _ -> return false
     }
 }
 

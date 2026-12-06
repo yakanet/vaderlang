@@ -112,9 +112,9 @@ export run_fmt :: fn(paths: string[], check: bool, stdout: bool) -> i32 {
     for f in files {
         match run_one(f, mode) {
             .Ok        -> {}
-            .Drift     -> { drift = drift + 1 }
-            .ParseSkip -> { skipped = skipped + 1 }
-            .IoError   -> { errors = errors + 1 }
+            .Drift     -> drift = drift + 1
+            .ParseSkip -> skipped = skipped + 1
+            .IoError   -> errors = errors + 1
         }
     }
 
@@ -133,7 +133,7 @@ run_one :: fn(path: string, mode: Mode) -> FileResult {
             eprintln("vader fmt: cannot read ${path.to_native()}")
             return .IoError
         }
-        is string -> { src = r }
+        is string -> src = r
     }
 
     out :: format_source(src, path)
@@ -172,7 +172,7 @@ run_one_stdout :: fn(path: string) -> FileResult {
             eprintln("vader fmt: cannot read ${path.to_native()}")
             return .IoError
         }
-        is string -> { src = r }
+        is string -> src = r
     }
     out :: format_source(src, path)
     match out {

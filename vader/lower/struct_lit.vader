@@ -26,7 +26,7 @@ lower_struct_lit :: fn(ctx: FnLowerCtx, lit: StructLitExpr, type: Type) -> Lower
     spreads: LiteralSpread[] | null = null
     for item in lit.items {
         match item {
-            is StructLitField -> { provided[item.name] = item.value }
+            is StructLitField -> provided[item.name] = item.value
             is StructLitSpread -> {
                 value :: lower_expr(ctx, item.expr)
                 spread :: literal_spread(ctx, type, fresh_synthetic_symbol(ctx, "spread"), value)
@@ -178,7 +178,7 @@ lower_dot_variant :: fn(ctx: FnLowerCtx, expr: DotVariantExpr, type: Type) -> Lo
                 else return unknown_variant(expr, resolved, type)
             return LoweredIntLit { .span = expr.span, .type = resolved, .value = index }
         }
-        _ -> { return stub(expr.span, type, "`.${expr.variant}` against non-enum context type") }
+        _ -> return stub(expr.span, type, "`.${expr.variant}` against non-enum context type")
     }
 }
 
@@ -225,14 +225,14 @@ enum_type_or_unwrap :: fn(ctx: FnLowerCtx, type: Type) -> Type {
     // @partial: only an EnumType or an enum-kind StructType placeholder needs
     // unwrapping; every other Type is returned verbatim.
     @partial match type {
-        is EnumType -> { return type }
+        is EnumType -> return type
         is StructType -> {
             if type.symbol.kind != .Enum { return type }
             real :: ctx.typed.decl_types[type.symbol.id]
             if real is EnumType { return real }
             return type
         }
-        _ -> { return type }
+        _ -> return type
     }
 }
 

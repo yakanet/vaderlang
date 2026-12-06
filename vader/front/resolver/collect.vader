@@ -423,7 +423,7 @@ diagnose_import_path :: fn(
     if index.is_empty() { return null }
     target :: index[raw_path]
     match target {
-        is DiscoveredModule -> { return target.folder }
+        is DiscoveredModule -> return target.folder
         is null -> {
             // A folder at `raw_path`'s canonical location declaring a different
             // module is the actionable case : surface the misplacement rather

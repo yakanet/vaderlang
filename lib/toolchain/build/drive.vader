@@ -151,9 +151,7 @@ next_message :: fn(ctx: BuildContext, link: ServerLink, plugins: BuildPlugin[]) 
         }
         frame :: link.receive() else return lost_build(ctx, link, plugins, frame.msg)
         match frame {
-            is CompleteFrame                 -> {
-                return finished(ctx, link, plugins, frame)
-            }
+            is CompleteFrame                 -> return finished(ctx, link, plugins, frame)
             is DocAnswerFrame                -> {
                 return lost_build(ctx, link, plugins, "it was sent an answer for an event")
             }

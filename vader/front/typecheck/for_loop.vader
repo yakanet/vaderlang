@@ -252,7 +252,7 @@ export for_in_element :: fn(iter_ty: Type, typed: TypedProgram) -> Type {
             // `Substitution` binds `T`, and `resolve_element_type` applies it.
             return core_trait_arg(iter_ty, TRAIT_ITERATOR) else TY_UNRESOLVED
         }
-        _                   -> { return TY_UNRESOLVED }
+        _                   -> return TY_UNRESOLVED
     }
 }
 

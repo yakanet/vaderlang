@@ -299,8 +299,8 @@ is_simple_ident :: fn(s: string) -> bool {
     if n == 0 { return false }
     for i in 0..<n {
         match s.byte_at(i) {
-            'A'..='Z' | 'a'..='z' | '0'..='9' | '_' | '$' | '.' -> { continue }
-            _ -> { return false }
+            'A'..='Z' | 'a'..='z' | '0'..='9' | '_' | '$' | '.' -> continue
+            _ -> return false
         }
     }
     return true

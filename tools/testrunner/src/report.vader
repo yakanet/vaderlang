@@ -98,9 +98,7 @@ report :: fn(events: Channel<Progress>, only_failures: bool) -> Tally {
     running :: Map<string, CaseRun> {}
     for event in events {
         match event {
-            is CaseStarted -> {
-                running[event.case] = CaseRun { .began = monotonic() }
-            }
+            is CaseStarted -> running[event.case] = CaseRun { .began = monotonic() }
             is StageNoted  -> tally.note(running.run_of(event.case), event.case, event.report)
             is Crash       -> {
                 tally.crashes += 1

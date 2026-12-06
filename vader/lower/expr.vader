@@ -53,12 +53,12 @@ lower_expr :: fn(ctx: FnLowerCtx, expr: Expr) -> LoweredExpr {
     type :: default_free_members(ctx.types.expr_type(expr))
     match expr {
         is IntLitExpr    -> { return LoweredIntLit { .span = expr.span, .type, .value = int_literal_value(expr) } }
-        is FloatLitExpr  -> { return LoweredFloatLit { .span = expr.span, .type, .value = expr.value } }
+        is FloatLitExpr  -> return LoweredFloatLit { .span = expr.span, .type, .value = expr.value }
         is BoolLitExpr   -> { return LoweredBoolLit { .span = expr.span, .type = TY_BOOL, .value = expr.value } }
-        is NullLitExpr   -> { return LoweredNullLit { .span = expr.span, .type = TY_NULL } }
-        is CharLitExpr   -> { return lower_char_lit(expr, type) }
-        is StringLitExpr -> { return lower_string_lit(ctx, expr, type) }
-        is IdentExpr     -> { return lower_ident(ctx, expr, type) }
+        is NullLitExpr   -> return LoweredNullLit { .span = expr.span, .type = TY_NULL }
+        is CharLitExpr   -> return lower_char_lit(expr, type)
+        is StringLitExpr -> return lower_string_lit(ctx, expr, type)
+        is IdentExpr     -> return lower_ident(ctx, expr, type)
         is CallExpr      -> {
             borrowed :: borrowed_range(ctx, expr)
             lowered :: lower_call(ctx, expr, produced_type(borrowed, type))
@@ -93,7 +93,7 @@ lower_expr :: fn(ctx: FnLowerCtx, expr: Expr) -> LoweredExpr {
             if ns_fn_value != null { return ns_fn_value }
             return narrowed_field_read(ctx, expr, lower_field_access(ctx, expr, type), type)
         }
-        is IndexExpr -> { return lower_index(ctx, expr, type) }
+        is IndexExpr -> return lower_index(ctx, expr, type)
         is UnaryExpr -> {
             borrowed :: borrowed_range(ctx, expr)
             operand :: lower_expr(ctx, expr.operand)
@@ -119,21 +119,21 @@ lower_expr :: fn(ctx: FnLowerCtx, expr: Expr) -> LoweredExpr {
             lowered :: lower_binary(ctx, expr, produced_type(borrowed, type))
             return kept_in_range(ctx, lowered, borrowed, expr.span)
         }
-        is FallbackExpr -> { return lower_fallback(ctx, expr) }
-        is IfExpr        -> { return lower_if(ctx, expr, type) }
-        is BlockExpr     -> { return lower_block(ctx, expr, false, null) }
-        is StructLitExpr -> { return lower_struct_lit(ctx, expr, type) }
-        is SeqLitExpr    -> { return lower_seq_lit(ctx, expr, type) }
+        is FallbackExpr -> return lower_fallback(ctx, expr)
+        is IfExpr        -> return lower_if(ctx, expr, type)
+        is BlockExpr     -> return lower_block(ctx, expr, false, null)
+        is StructLitExpr -> return lower_struct_lit(ctx, expr, type)
+        is SeqLitExpr    -> return lower_seq_lit(ctx, expr, type)
         is CastExpr      -> {
             return LoweredCast {
                 .span = expr.span, .type, .value = lower_expr(ctx, expr.value),
             }
         }
-        is IntrinsicCallExpr -> { return lower_intrinsic(ctx, expr, type) }
-        is MatchExpr -> { return lower_match(ctx, expr, type) }
-        is LambdaExpr -> { return lower_lambda(ctx, expr) }
-        is RangeExpr -> { return lower_range_expr(ctx, expr, type) }
-        is DotVariantExpr -> { return lower_dot_variant(ctx, expr, type) }
+        is IntrinsicCallExpr -> return lower_intrinsic(ctx, expr, type)
+        is MatchExpr -> return lower_match(ctx, expr, type)
+        is LambdaExpr -> return lower_lambda(ctx, expr)
+        is RangeExpr -> return lower_range_expr(ctx, expr, type)
+        is DotVariantExpr -> return lower_dot_variant(ctx, expr, type)
         // A generic fn as a value (`id<i32>`), or a type in value position.
         is GenericInstExpr -> {
             reference :: recorded_fn_reference(ctx, expr, type)
@@ -322,10 +322,10 @@ comptime_value_to_lowered :: fn(
     match v {
         is IntValue    -> { return LoweredIntLit { .span, .type = scalar_type(v.type_name, TY_FREE_INT, type_hint), .value = v.value } }
         is FloatValue  -> { return LoweredFloatLit { .span, .type = scalar_type(v.type_name, TY_FREE_FLOAT, type_hint), .value = v.value } }
-        is BoolValue   -> { return LoweredBoolLit { .span, .type = TY_BOOL, .value = v.value } }
-        is CharValue   -> { return LoweredCharLit { .span, .type = TY_CHAR, .value = v.value } }
-        is StringValue -> { return LoweredStringLit { .span, .type = TY_STRING, .value = v.value } }
-        is NullValue   -> { return LoweredNullLit { .span, .type = TY_NULL } }
+        is BoolValue   -> return LoweredBoolLit { .span, .type = TY_BOOL, .value = v.value }
+        is CharValue   -> return LoweredCharLit { .span, .type = TY_CHAR, .value = v.value }
+        is StringValue -> return LoweredStringLit { .span, .type = TY_STRING, .value = v.value }
+        is NullValue   -> return LoweredNullLit { .span, .type = TY_NULL }
         is VoidValue   -> { return LoweredUnreachable { .span, .type = type_hint, .reason = "comptime void value" } }
         is ArrayValue  -> {
             array_type :: baked_array_type(v, type_hint)
@@ -336,9 +336,9 @@ comptime_value_to_lowered :: fn(
             }
             return LoweredArrayLit { .span, .type = array_type, .elements }
         }
-        is StructValue -> { return baked_struct(ctx, v, span) }
+        is StructValue -> return baked_struct(ctx, v, span)
         is TypeValue -> { return LoweredUnreachable { .span, .type = type_hint, .reason = "comptime type-value lowering deferred" } }
-        is EnumValue -> { return LoweredIntLit { .span, .type = v.enum_type, .value = v.value } }
+        is EnumValue -> return LoweredIntLit { .span, .type = v.enum_type, .value = v.value }
     }
 }
 
@@ -477,18 +477,18 @@ baked_of :: fn(ctx: FnLowerCtx, e: LoweredExpr) -> ComptimeValue | null {
 
 is_scalar_comptime :: fn(v: ComptimeValue) -> bool {
     match v {
-        is IntValue    -> { return true }
-        is FloatValue  -> { return true }
-        is BoolValue   -> { return true }
-        is CharValue   -> { return true }
-        is StringValue -> { return true }
-        is NullValue   -> { return true }
+        is IntValue    -> return true
+        is FloatValue  -> return true
+        is BoolValue   -> return true
+        is CharValue   -> return true
+        is StringValue -> return true
+        is NullValue   -> return true
         // Read through its constant, as `fold_const_value` explains.
-        is StructValue -> { return false }
-        is ArrayValue  -> { return true }
-        is VoidValue   -> { return false }
-        is TypeValue   -> { return false }
-        is EnumValue   -> { return true }
+        is StructValue -> return false
+        is ArrayValue  -> return true
+        is VoidValue   -> return false
+        is TypeValue   -> return false
+        is EnumValue   -> return true
     }
 }
 
@@ -522,7 +522,7 @@ declared_type_of_symbol :: fn(ctx: FnLowerCtx, symbol: Symbol) -> Type | null {
         .Param   -> {}
         .Local   -> {}
         .Binding -> {}
-        _        -> { return null }
+        _        -> return null
     }
     defined_at :: symbol.defined_at else return null
     key :: defined_at.hash()
@@ -901,12 +901,12 @@ voidify_block :: fn(block: LoweredBlock) -> LoweredBlock =
 
 lower_if_else :: fn(ctx: FnLowerCtx, branch: IfElse | null) -> LoweredBlock | null {
     match branch {
-        is null -> { return null }
+        is null -> return null
         is IfElseIf -> {
             chained :: lower_if(ctx, branch.branch, ctx.types.expr_type(branch.branch))
             return wrap_as_block(chained, branch.branch.span)
         }
-        is IfElseBlock -> { return lower_block(ctx, branch.block, false, null) }
+        is IfElseBlock -> return lower_block(ctx, branch.block, false, null)
     }
 }
 

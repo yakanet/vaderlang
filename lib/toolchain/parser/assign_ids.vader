@@ -194,16 +194,16 @@ walk_import_binding :: fn(b: ImportBinding, f: NodeIdFactory) -> void {
 
 walk_expr :: fn(e: Expr, f: NodeIdFactory) -> void {
     match e {
-        is IntLitExpr    -> { e.id = f.mint() }
-        is FloatLitExpr  -> { e.id = f.mint() }
-        is BoolLitExpr   -> { e.id = f.mint() }
-        is NullLitExpr   -> { e.id = f.mint() }
-        is CharLitExpr   -> { e.id = f.mint() }
+        is IntLitExpr    -> e.id = f.mint()
+        is FloatLitExpr  -> e.id = f.mint()
+        is BoolLitExpr   -> e.id = f.mint()
+        is NullLitExpr   -> e.id = f.mint()
+        is CharLitExpr   -> e.id = f.mint()
         is StringLitExpr -> {
             e.id = f.mint()
             for p in e.parts {
                 match p {
-                    is StringLitText   -> { p.id = f.mint() }
+                    is StringLitText   -> p.id = f.mint()
                     is StringLitInterpolation -> {
                         p.id = f.mint()
                         walk_expr(p.expr, f)
@@ -211,7 +211,7 @@ walk_expr :: fn(e: Expr, f: NodeIdFactory) -> void {
                 }
             }
         }
-        is IdentExpr -> { e.id = f.mint() }
+        is IdentExpr -> e.id = f.mint()
         is CallExpr -> {
             e.id = f.mint()
             walk_expr(e.callee, f)
@@ -315,7 +315,7 @@ walk_expr :: fn(e: Expr, f: NodeIdFactory) -> void {
             e.id = f.mint()
             for a in e.args { walk_expr(a, f) }
         }
-        is DotVariantExpr -> { e.id = f.mint() }
+        is DotVariantExpr -> e.id = f.mint()
         is FnTypeExpr -> {
             e.id = f.mint()
             for p in e.params { walk_expr(p, f) }
@@ -401,8 +401,8 @@ walk_stmt :: fn(s: Stmt, f: NodeIdFactory) -> void {
             walk_for_form(s.form, f)
             walk_block(s.body, f)
         }
-        is BreakStmt             -> { s.id = f.mint() }
-        is ContinueStmt          -> { s.id = f.mint() }
+        is BreakStmt             -> s.id = f.mint()
+        is ContinueStmt          -> s.id = f.mint()
         is DeferStmt             -> {
             s.id = f.mint()
             match ds :: s.body {
@@ -427,15 +427,15 @@ walk_assign_target :: fn(t: AssignTarget, f: NodeIdFactory) -> void {
             t.id = f.mint()
             walk_expr(t.place, f)
         }
-        is WildcardTarget           -> { t.id = f.mint() }
+        is WildcardTarget           -> t.id = f.mint()
     }
 }
 
 walk_let_binding :: fn(b: LetBinding, f: NodeIdFactory) -> void {
     match b {
-        is SimpleBinding   -> { b.id = f.mint() }
-        is WildcardBinding -> { b.id = f.mint() }
-        is RestBinding     -> { b.id = f.mint() }
+        is SimpleBinding   -> b.id = f.mint()
+        is WildcardBinding -> b.id = f.mint()
+        is RestBinding     -> b.id = f.mint()
         is TupleBinding    -> {
             b.id = f.mint()
             for el in b.elements { walk_let_binding(el, f) }
@@ -457,13 +457,13 @@ walk_pattern :: fn(p: Pattern, f: NodeIdFactory) -> void {
             for fld in p.fields {
                 fld.id = f.mint()
                 match pb :: fld.value {
-                    is PatternBinding -> { pb.id = f.mint() }
+                    is PatternBinding -> pb.id = f.mint()
                     is PatternLiteral -> { walk_expr(pb.value, f) }
                 }
             }
         }
-        is WildcardPattern    -> { p.id = f.mint() }
-        is EnumVariantPattern -> { p.id = f.mint() }
+        is WildcardPattern    -> p.id = f.mint()
+        is EnumVariantPattern -> p.id = f.mint()
         is LiteralPattern     -> {
             p.id = f.mint()
             walk_expr(p.value, f)

@@ -81,9 +81,7 @@ export format_decl_head :: fn(source: string, d: p.Decl) -> NamedText {
             h.write(" :: ")
             h.emit_type_expr(d.aliased)
         }
-        is p.ConstDecl -> {
-            return const_head(h, d)
-        }
+        is p.ConstDecl -> return const_head(h, d)
         is p.ImportDecl | p.ImplDecl | p.AssertDecl -> {}
     }
     return h.finish_named()

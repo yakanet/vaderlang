@@ -41,7 +41,7 @@ export handle_completion :: fn(state: ServerState, params: JsonValue) -> JsonVal
     uri :: position_uri(params)
     idx :: state.index_for(uri)
     match idx {
-        is null     -> { return completion_list([]) }
+        is null     -> return completion_list([])
         is DocIndex -> {
             line0 :: position_line(params)
             char0 :: position_character(params)

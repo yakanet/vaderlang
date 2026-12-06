@@ -937,7 +937,7 @@ shim_body :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
     a1 :: argument(1)
     match service {
     // std/abort: implemented by the runtime.
-    .AbortPanic -> { return [perform("vader_panic", [a0])] }
+    .AbortPanic -> return [perform("vader_panic", [a0])]
 
     // std/core strings: a view or a string the runtime allocates.
     .Bytes -> {
@@ -947,36 +947,36 @@ shim_body :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
         return [CReturn { .value = cast("void*", view) }]
     }
     // `bytes_to_string` is backed by the runtime symbol `vader_string_as_string`.
-    .BytesToString -> { return [returning("vader_string_as_string", [cast("vader_array_t*", a0)])] }
+    .BytesToString -> return [returning("vader_string_as_string", [cast("vader_array_t*", a0)])]
     // std/core: one host per type copied.
-    .DeepCopy -> { return [deep_copy_return(imp.signature.params[0])] }
+    .DeepCopy -> return [deep_copy_return(imp.signature.params[0])]
 
     // std/runtime: GC introspection.
-    .RuntimeCollect          -> { return [perform("vader_gc_collect", [])] }
-    .RuntimeCountAllocations -> { return [perform("vader_gc_count_allocations", [])] }
-    .RuntimeStatistic        -> { return [returning("vader_gc_statistic", [a0])] }
+    .RuntimeCollect          -> return [perform("vader_gc_collect", [])]
+    .RuntimeCountAllocations -> return [perform("vader_gc_count_allocations", [])]
+    .RuntimeStatistic        -> return [returning("vader_gc_statistic", [a0])]
 
     // std/runtime/scheduler: virtual threads (`runtime/c/rt/scheduler.c`).
-    .SchedulerSpawn         -> { return [returning("vader_scheduler_spawn", [a0, a1, argument(2)])] }
-    .SchedulerPark          -> { return [perform("vader_scheduler_park", [])] }
-    .SchedulerWake          -> { return [perform("vader_scheduler_wake", [a0])] }
-    .SchedulerSleepFor      -> { return [perform("vader_scheduler_sleep_for", [a0])] }
-    .SchedulerCancel        -> { return [perform("vader_scheduler_cancel", [a0])] }
-    .SchedulerCurrent       -> { return [returning("vader_scheduler_current", [])] }
-    .SchedulerIsCancelled   -> { return [returning("vader_scheduler_is_cancelled", [])] }
-    .SchedulerIsLeaving     -> { return [returning("vader_scheduler_is_leaving", [a0])] }
-    .SchedulerWatchReadable -> { return [perform("vader_scheduler_watch_readable", [a0])] }
-    .SchedulerWatchExit     -> { return [perform("vader_scheduler_watch_exit", [a0])] }
-    .SchedulerMonitorEnter  -> { return [perform("vader_scheduler_monitor_enter", [a0])] }
-    .SchedulerMonitorGive   -> { return [monitor_give(imp.signature.params[0])] }
-    .SchedulerMonitorExit   -> { return [perform("vader_scheduler_monitor_exit", [])] }
-    .SchedulerTaskEnded     -> { return [perform("vader_scheduler_task_ended", [])] }
-    .SchedulerPublish       -> { return publish(imp.signature.params[0]) }
-    .SchedulerMutexLock     -> { return [perform("vader_scheduler_mutex_lock", [a0])] }
-    .SchedulerMutexUnlock   -> { return [perform("vader_scheduler_mutex_unlock", [a0])] }
-    .SchedulerMutexWait     -> { return [perform("vader_scheduler_mutex_wait", [a0])] }
+    .SchedulerSpawn         -> return [returning("vader_scheduler_spawn", [a0, a1, argument(2)])]
+    .SchedulerPark          -> return [perform("vader_scheduler_park", [])]
+    .SchedulerWake          -> return [perform("vader_scheduler_wake", [a0])]
+    .SchedulerSleepFor      -> return [perform("vader_scheduler_sleep_for", [a0])]
+    .SchedulerCancel        -> return [perform("vader_scheduler_cancel", [a0])]
+    .SchedulerCurrent       -> return [returning("vader_scheduler_current", [])]
+    .SchedulerIsCancelled   -> return [returning("vader_scheduler_is_cancelled", [])]
+    .SchedulerIsLeaving     -> return [returning("vader_scheduler_is_leaving", [a0])]
+    .SchedulerWatchReadable -> return [perform("vader_scheduler_watch_readable", [a0])]
+    .SchedulerWatchExit     -> return [perform("vader_scheduler_watch_exit", [a0])]
+    .SchedulerMonitorEnter  -> return [perform("vader_scheduler_monitor_enter", [a0])]
+    .SchedulerMonitorGive   -> return [monitor_give(imp.signature.params[0])]
+    .SchedulerMonitorExit   -> return [perform("vader_scheduler_monitor_exit", [])]
+    .SchedulerTaskEnded     -> return [perform("vader_scheduler_task_ended", [])]
+    .SchedulerPublish       -> return publish(imp.signature.params[0])
+    .SchedulerMutexLock     -> return [perform("vader_scheduler_mutex_lock", [a0])]
+    .SchedulerMutexUnlock   -> return [perform("vader_scheduler_mutex_unlock", [a0])]
+    .SchedulerMutexWait     -> return [perform("vader_scheduler_mutex_wait", [a0])]
     // std/runtime/wait: a read or a write that parks (`runtime/c/rt/scheduler.c`).
-    .WaitStop               -> { return [perform("vader_scheduler_stop_waiting", [a0])] }
+    .WaitStop               -> return [perform("vader_scheduler_stop_waiting", [a0])]
     .WaitFor                -> {
         return [returning("vader_scheduler_wait", [a0, a1, argument(2), argument(3)])]
     }
@@ -986,8 +986,8 @@ shim_body :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
     // three-case array lend. Addresses ride an `i64` (see the note in
     // `lib/std/core/runtime.vader`), so each shim converts through `intptr_t` at
     // the boundary.
-    .FfiOpen -> { return library_open_shim("vader_ffi_open", a0) }
-    .FfiOpenPath -> { return library_open_shim("vader_ffi_open_path", a0) }
+    .FfiOpen -> return library_open_shim("vader_ffi_open", a0)
+    .FfiOpenPath -> return library_open_shim("vader_ffi_open_path", a0)
     .FfiSymbol -> {
         symbol :: call("vader_ffi_symbol", [integer_as_address(a0), verbatim("c1")])
         return [
@@ -1014,10 +1014,10 @@ shim_body :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
         ]
         return [returning("vader_ffi_call_frame", arguments)]
     }
-    .TargetCurrentOs -> { return [returning("vader_current_os", [])] }
-    .TargetCurrentArch -> { return [returning("vader_current_arch", [])] }
+    .TargetCurrentOs -> return [returning("vader_current_os", [])]
+    .TargetCurrentArch -> return [returning("vader_current_arch", [])]
     // std/env: no `@comptime` evaluation runs in a native program.
-    .ComptimeWorkingDirectory -> { return [returning("vader_box_null", [])] }
+    .ComptimeWorkingDirectory -> return [returning("vader_box_null", [])]
     .ComptimeSetWorkingDirectory -> {
         return [trap("set_comptime_working_directory: no @comptime evaluation runs here")]
     }

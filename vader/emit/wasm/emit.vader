@@ -623,8 +623,8 @@ push_op :: fn(
             index :: ctx.imported_function(op, function) else return index
             out.push(Call { .function_index = index })
         }
-        is Bc.VirtualCall -> { return push_virtual_call(ctx, stack, out, op, function) }
-        is ClosureOp -> { return push_closure_op(ctx, stack, out, op, function) }
+        is Bc.VirtualCall -> return push_virtual_call(ctx, stack, out, op, function)
+        is ClosureOp -> return push_closure_op(ctx, stack, out, op, function)
         is Bc.BufferNew -> { out.push(Call { .function_index = ctx.buffer_new() }) }
         is Bc.BufferWriteString -> {
             out.push(Call { .function_index = ctx.buffer_write_string() })
@@ -644,7 +644,7 @@ push_op :: fn(
         is Bc.I64Neg -> { out.push_all([I64Const { .value = -1 }, Plain { .op = .I64Mul }]) }
         is Bc.I32BitNot -> { out.push_all([I32Const { .value = -1 }, Plain { .op = .I32Xor }]) }
         is Bc.I64BitNot -> { out.push_all([I64Const { .value = -1 }, Plain { .op = .I64Xor }]) }
-        is Bc.Convert -> { return push_convert(ctx, out, op, stack.types.last(), function) }
+        is Bc.Convert -> return push_convert(ctx, out, op, stack.types.last(), function)
         // An `f32` rides as an `f64`: the `f64` op, then the round trip through `f32`.
         is Bc.F32Add | Bc.F32Sub | Bc.F32Mul | Bc.F32Div -> {
             out.push_plain(f64_op_of(op))
@@ -668,16 +668,14 @@ push_op :: fn(
             t :: struct_type(ctx, op.type_id, function) else return t
             out.push(StructNew { .type_index = t })
         }
-        is Bc.StructGet -> {
-            return push_field_read(ctx, out, op.type_id, op.field_index, function)
-        }
-        is Bc.StructSet -> { return push_field_write(ctx, scratch, out, op, function) }
+        is Bc.StructGet -> return push_field_read(ctx, out, op.type_id, op.field_index, function)
+        is Bc.StructSet -> return push_field_write(ctx, scratch, out, op, function)
         is Bc.UnionFieldGet | Bc.UnionFieldSet -> {
             index :: ctx.union_field(op, function) else return index
             out.push(Call { .function_index = index })
         }
-        is Bc.Retag -> { return push_retag(ctx, out, op, stack.types.last(), function) }
-        is Bc.TypeCheck -> { return push_single_test(ctx, out, op.type_id, function) }
+        is Bc.Retag -> return push_retag(ctx, out, op, stack.types.last(), function)
+        is Bc.TypeCheck -> return push_single_test(ctx, out, op.type_id, function)
         is Bc.ArrayNew | Bc.ArrayReserve | Bc.ArrayLen | Bc.ArrayClear | Bc.ArrayGet | Bc.ArraySet
             | Bc.ArrayPush | Bc.ArrayRemoveLast | Bc.ArraySlice | Bc.ArrayRepeat | Bc.ArrayPushAll
             | Bc.ArrayCopy | Bc.DataConst | Bc.LoadSlotI32 | Bc.LoadSlotI64 | Bc.LoadSlotF64
@@ -689,7 +687,7 @@ push_op :: fn(
             out.push(Call { .function_index = ctx.reference_equality() })
             out.push_plain(.I32Eqz)
         }
-        _ -> { return unsupported_op(op, function) }
+        _ -> return unsupported_op(op, function)
     }
 }
 

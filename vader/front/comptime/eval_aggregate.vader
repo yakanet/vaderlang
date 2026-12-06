@@ -170,7 +170,7 @@ pattern_holds :: fn(pattern: AST.Pattern, value: ComptimeValue) -> bool | null {
     // @partial: a literal, a range, a type test or a struct pattern needs the
     // comparisons the lowered match makes ; the tree-walk leaves them to C4001.
     @partial match pattern {
-        is AST.WildcardPattern    -> { return true }
+        is AST.WildcardPattern    -> return true
         is AST.EnumVariantPattern -> {
             if value is EnumValue {
                 return value.variant == pattern.variant
@@ -186,7 +186,7 @@ pattern_holds :: fn(pattern: AST.Pattern, value: ComptimeValue) -> bool | null {
             }
             return false
         }
-        _                         -> { return null }
+        _                         -> return null
     }
 }
 

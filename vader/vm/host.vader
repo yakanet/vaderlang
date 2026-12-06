@@ -179,7 +179,7 @@ export dispatch_import :: fn(
         gc_state[0] = gc_state[0] + 1
         return HostOk { .value = NullVal {} }
     }
-    .RuntimeCountAllocations -> { return HostOk { .value = NullVal {} } }
+    .RuntimeCountAllocations -> return HostOk { .value = NullVal {} }
     .RuntimeStatistic -> {
         which :: read_i32(stack[arg_base], at_pc, "collector_statistic") else return which
         if CollectorStatistic(i32(which)) == .Collections {
@@ -224,18 +224,12 @@ export dispatch_import :: fn(
         nfixed :: read_i64(stack[arg_base + 3], at_pc, "ffi_call nfixed") else return nfixed
         return hosted_frame_call(stack, arg_base, at_pc, "ffi_call", false, i64(nfixed))
     }
-    .FfiCallFrame -> {
-        return hosted_frame_call(stack, arg_base, at_pc, "ffi_call_frame", true, -1)
-    }
+    .FfiCallFrame -> return hosted_frame_call(stack, arg_base, at_pc, "ffi_call_frame", true, -1)
     // ---- std/target --------------------------------------------------------
     // Both re-enter the same host the compiled compiler binds to: an `Os` / `Arch`
     // ordinal rides in an i32 slot like any enum.
-    .TargetCurrentOs -> {
-        return HostOk { .value = I32Val(i32(current_os())) }
-    }
-    .TargetCurrentArch -> {
-        return HostOk { .value = I32Val(i32(current_arch())) }
-    }
+    .TargetCurrentOs -> return HostOk { .value = I32Val(i32(current_os())) }
+    .TargetCurrentArch -> return HostOk { .value = I32Val(i32(current_arch())) }
     // ---- std/abort -------------------------------------------------------
     .AbortPanic -> {
         message :: read_string(stack[arg_base], at_pc, "panic") else return message

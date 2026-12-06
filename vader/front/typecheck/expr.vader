@@ -264,11 +264,11 @@ infer_expr :: fn(
     // Every Expr variant has a dedicated arm: the match is exhaustive, so
     // T3013 now guards it: a new Expr variant trips the check here.
     match expr {
-        is AST.IntLitExpr    -> { return TY_FREE_INT }
-        is AST.FloatLitExpr  -> { return TY_FREE_FLOAT }
-        is AST.BoolLitExpr   -> { return TY_BOOL }
-        is AST.NullLitExpr   -> { return TY_NULL }
-        is AST.CharLitExpr   -> { return TY_FREE_CHAR }
+        is AST.IntLitExpr    -> return TY_FREE_INT
+        is AST.FloatLitExpr  -> return TY_FREE_FLOAT
+        is AST.BoolLitExpr   -> return TY_BOOL
+        is AST.NullLitExpr   -> return TY_NULL
+        is AST.CharLitExpr   -> return TY_FREE_CHAR
         is AST.StringLitExpr -> {
             for part in expr.parts.filter_is<AST.StringLitInterpolation>() {
                 part_type :: check_expr(part.expr, null, typed, diags)
@@ -300,9 +300,9 @@ infer_expr :: fn(
             }
             return infer_ident(expr, typed)
         }
-        is AST.BlockExpr -> { return check_block(expr, expected, typed, diags, null) }
-        is AST.IfExpr -> { return infer_if(expr, expected, typed, diags, null) }
-        is AST.MatchExpr -> { return infer_match(expr, expected, typed, diags, null) }
+        is AST.BlockExpr -> return check_block(expr, expected, typed, diags, null)
+        is AST.IfExpr -> return infer_if(expr, expected, typed, diags, null)
+        is AST.MatchExpr -> return infer_match(expr, expected, typed, diags, null)
         is AST.CallExpr -> {
             called :: infer_call(expr, expected, typed, diags)
             if !is_checked_conversion(expr, typed) {
@@ -310,21 +310,21 @@ infer_expr :: fn(
             }
             return called
         }
-        is AST.BinaryExpr -> { return infer_binary(expr, expected, typed, diags) }
-        is AST.FallbackExpr -> { return infer_fallback(expr, expected, typed, diags) }
-        is AST.FieldExpr -> { return infer_field(expr, expected, typed, diags) }
-        is AST.StructLitExpr -> { return infer_struct_lit(expr, typed, diags) }
-        is AST.SeqLitExpr -> { return infer_seq_lit(expr, expected, typed, diags) }
-        is AST.UnaryExpr -> { return infer_unary(expr, expected, typed, diags) }
-        is AST.IndexExpr -> { return infer_index(expr, typed, diags) }
-        is AST.CastExpr -> { return infer_cast(expr, typed, diags) }
-        is AST.RangeExpr -> { return infer_range(expr, expected, typed, diags) }
-        is AST.DotVariantExpr -> { return infer_dot_variant(expr, expected, typed, diags) }
-        is AST.LambdaExpr -> { return infer_lambda(expr, expected, typed, diags) }
-        is AST.IntrinsicCallExpr -> { return infer_intrinsic(expr, typed, diags) }
-        is AST.GenericInstExpr -> { return infer_generic_inst(expr, expected, typed, diags) }
-        is AST.ArrayTypeExpr -> { return infer_array_type_value(expr, typed, diags) }
-        is AST.FnTypeExpr -> { return infer_fn_type_value(expr, typed, diags) }
+        is AST.BinaryExpr -> return infer_binary(expr, expected, typed, diags)
+        is AST.FallbackExpr -> return infer_fallback(expr, expected, typed, diags)
+        is AST.FieldExpr -> return infer_field(expr, expected, typed, diags)
+        is AST.StructLitExpr -> return infer_struct_lit(expr, typed, diags)
+        is AST.SeqLitExpr -> return infer_seq_lit(expr, expected, typed, diags)
+        is AST.UnaryExpr -> return infer_unary(expr, expected, typed, diags)
+        is AST.IndexExpr -> return infer_index(expr, typed, diags)
+        is AST.CastExpr -> return infer_cast(expr, typed, diags)
+        is AST.RangeExpr -> return infer_range(expr, expected, typed, diags)
+        is AST.DotVariantExpr -> return infer_dot_variant(expr, expected, typed, diags)
+        is AST.LambdaExpr -> return infer_lambda(expr, expected, typed, diags)
+        is AST.IntrinsicCallExpr -> return infer_intrinsic(expr, typed, diags)
+        is AST.GenericInstExpr -> return infer_generic_inst(expr, expected, typed, diags)
+        is AST.ArrayTypeExpr -> return infer_array_type_value(expr, typed, diags)
+        is AST.FnTypeExpr -> return infer_fn_type_value(expr, typed, diags)
     }
 }
 

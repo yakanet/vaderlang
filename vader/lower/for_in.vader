@@ -346,7 +346,7 @@ step_member :: fn(ctx: FnLowerCtx, node: AST.Expr | null, iter_type: Type) -> Uf
 resolve_or_synth_symbol :: fn(ctx: FnLowerCtx, name: string, span: Span) -> Symbol {
     found :: resolve_binding(ctx, span)
     match found {
-        is Symbol -> { return found }
+        is Symbol -> return found
         is null -> {
             // Unused for-binding (never referenced in the body, so absent
             // from `resolved.idents`). Mint a FRESH unique id rather than a

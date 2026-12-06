@@ -206,8 +206,8 @@ role_of :: fn(p: Painter, e: AST.Expr) -> Role = p.roles[e.span] else .Value
 
 paint :: fn(p: Painter, n: AST.Node) -> AST.Walk {
     match n {
-        is AST.Expr    -> { return paint_expr(p, n) }
-        is AST.Decl    -> { return paint_decl(p, n) }
+        is AST.Expr    -> return paint_expr(p, n)
+        is AST.Decl    -> return paint_decl(p, n)
         is AST.Stmt    -> { paint_stmt(p, n) }
         is AST.Pattern -> { paint_pattern(p, n) }
     }
@@ -390,7 +390,7 @@ paint_pattern :: fn(p: Painter, pattern: AST.Pattern) -> void {
 
 paint_expr :: fn(p: Painter, e: AST.Expr) -> AST.Walk {
     match role_of(p, e) {
-        .Hidden -> { return .Skip }
+        .Hidden -> return .Skip
         .Type   -> { paint_type(p, e) }
         .Callee -> { paint_callee(p, e) }
         .Value  -> { paint_value(p, e) }

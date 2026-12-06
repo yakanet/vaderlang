@@ -44,12 +44,12 @@ export read_frame :: fn() -> string | TransportError {
     for !finished {
         b :: read_stdin(1)
         match b {
-            is IOError -> { return TransportError { .msg = "EOF in header" } }
+            is IOError -> return TransportError { .msg = "EOF in header" }
             is string -> {
                 if b == "\r" {
                     nl :: read_stdin(1)
                     match nl {
-                        is IOError -> { return TransportError { .msg = "EOF after CR" } }
+                        is IOError -> return TransportError { .msg = "EOF after CR" }
                         is string -> {
                             if nl != "\n" {
                                 return TransportError { .msg = "expected LF after CR in header" }
@@ -65,7 +65,7 @@ export read_frame :: fn() -> string | TransportError {
                                     parsed :: trimmed.parse_int()
                                     match parsed {
                                         is ParseError -> { return TransportError { .msg = "malformed Content-Length: ${trimmed}" } }
-                                        is i32 -> { content_length = i64(parsed) }
+                                        is i32 -> content_length = i64(parsed)
                                     }
                                 }
                                 // Other headers (`Content-Type`, etc.) are
@@ -86,8 +86,8 @@ export read_frame :: fn() -> string | TransportError {
     }
     body :: read_stdin(content_length)
     match body {
-        is IOError -> { return TransportError { .msg = "EOF in body" } }
-        is string -> { return body }
+        is IOError -> return TransportError { .msg = "EOF in body" }
+        is string -> return body
     }
 }
 

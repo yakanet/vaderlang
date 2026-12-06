@@ -109,7 +109,7 @@ set_register :: fn(m: RegMachine, at: i64, value: Value) -> void = match value {
         m.bits[at] = i64(u32(value))
         m.tags[at] = .Char
     }
-    is NullVal -> { m.tags[at] = .Null }
+    is NullVal -> m.tags[at] = .Null
     _ -> {
         m.refs[at] = value
         m.tags[at] = .Ref
@@ -560,7 +560,7 @@ reg_call :: fn(
                 m.refs[at] = StringVal(s.byte_slice(start, end))
                 tags[at] = .Ref
             }
-            .Trap -> { return Trap { .message = f.texts[operand_a(w)] } }
+            .Trap -> return Trap { .message = f.texts[operand_a(w)] }
             .DeferPush -> {
                 closure :: register_value(m, base + i64(operand_a(w)))
                 if m.defer_count < m.defers.len() {

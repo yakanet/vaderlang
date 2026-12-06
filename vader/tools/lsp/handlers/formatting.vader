@@ -31,10 +31,8 @@ export handle_formatting :: fn(state: ServerState, params: JsonValue) -> JsonVal
     // and we discard that branch, so its exact form doesn't matter here.
     result :: format_source(src, uri)
     match result {
-        is ParseFailure -> { return JsonArray { .items = [] } }
-        is Formatted    -> {
-            return JsonArray { .items = [full_doc_edit_json(src, result.output)] }
-        }
+        is ParseFailure -> return JsonArray { .items = [] }
+        is Formatted    -> return JsonArray { .items = [full_doc_edit_json(src, result.output)] }
     }
 }
 

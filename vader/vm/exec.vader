@@ -158,7 +158,7 @@ push_val :: fn(frame: Frame, cursor: i64, value: Value) -> void {
             frame.payload[cursor] = i64(u32(value))
             frame.tag[cursor] = .Char
         }
-        is NullVal -> { frame.tag[cursor] = .Null }
+        is NullVal -> frame.tag[cursor] = .Null
         _ -> {
             frame.stack[cursor] = value
             frame.tag[cursor] = .Ref

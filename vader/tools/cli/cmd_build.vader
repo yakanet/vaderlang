@@ -192,7 +192,7 @@ build_input :: fn(input: ProjectInput, selected: string, request: BuildRequest) 
         is FileInput -> {
             return build_file(input.file, BuildRequest { ...request, .project_root = input.project_root })
         }
-        is ManifestProject -> { return run_manifest_project(input, selected, request, .Build) }
+        is ManifestProject -> return run_manifest_project(input, selected, request, .Build)
         is DrivenProject -> {
             driver_request :: DriverRequest { .selected, .build = request }
             return run_build_driver("build", input.dir, driver_request)
@@ -209,7 +209,7 @@ RUN_COMMAND :: "build --run"
 // narrowed a `vader.json`'s entries.
 binary_to_run :: fn(input: ProjectInput, selected: string, request: BuildRequest) -> Path | i32 {
     match input {
-        is FileInput -> { return program_path(request, strip_input_suffix(input.file)) }
+        is FileInput -> return program_path(request, strip_input_suffix(input.file))
         is ManifestProject -> {
             entry :: sole_entry(RUN_COMMAND, input.dir, input.entries) else return 2
             return entry_binary(input.dir, entry.name, request)

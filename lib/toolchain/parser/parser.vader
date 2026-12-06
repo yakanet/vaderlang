@@ -141,8 +141,8 @@ past_decorator :: fn(tokens: Token[], at: i64) -> i64 {
     depth := 0
     for i in at..<tokens.len() {
         match tokens[i].kind {
-            .LParen | .LBracket | .LBrace -> { depth += 1 }
-            .RParen | .RBracket | .RBrace -> { depth -= 1 }
+            .LParen | .LBracket | .LBrace -> depth += 1
+            .RParen | .RBracket | .RBrace -> depth -= 1
             .Newline                      -> {
                 if depth == 0 {
                     return i
@@ -701,13 +701,13 @@ take_doc :: fn(p: Parser) -> DocComment | null {
 // Give `decl` the vaderdoc written above it.
 set_decl_doc :: fn(decl: Decl, doc: DocComment) -> void {
     match decl {
-        is FnDecl        -> { decl.doc = doc }
-        is StructDecl    -> { decl.doc = doc }
-        is EnumDecl      -> { decl.doc = doc }
-        is TraitDecl     -> { decl.doc = doc }
-        is ImplDecl      -> { decl.doc = doc }
-        is TypeAliasDecl -> { decl.doc = doc }
-        is ConstDecl     -> { decl.doc = doc }
+        is FnDecl        -> decl.doc = doc
+        is StructDecl    -> decl.doc = doc
+        is EnumDecl      -> decl.doc = doc
+        is TraitDecl     -> decl.doc = doc
+        is ImplDecl      -> decl.doc = doc
+        is TypeAliasDecl -> decl.doc = doc
+        is ConstDecl     -> decl.doc = doc
         is ImportDecl | AssertDecl -> {}
     }
 }

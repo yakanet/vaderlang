@@ -70,7 +70,7 @@ check_block :: fn(
                 if is_divergent_stmt(last, typed) { result = TY_NEVER }
             }
         }
-        _       -> { result = check_expr(block.trailing, expected, typed, diags) }
+        _       -> result = check_expr(block.trailing, expected, typed, diags)
     }
     check_body_value(block, result, ctx, typed, diags)
     // Restore the binding's static type on block exit so outer scopes don't see

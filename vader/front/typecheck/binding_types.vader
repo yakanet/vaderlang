@@ -22,8 +22,8 @@ assign_binding_types :: fn(
     diags: Diagnostic[],
 ) -> void {
     match b {
-        is AST.SimpleBinding   -> { typed.local_types[b.name_span.hash()] = declared }
-        is AST.RestBinding     -> { typed.local_types[b.span.hash()] = declared }
+        is AST.SimpleBinding   -> typed.local_types[b.name_span.hash()] = declared
+        is AST.RestBinding     -> typed.local_types[b.span.hash()] = declared
         is AST.WildcardBinding -> {}
         is AST.TupleBinding    -> { assign_tuple(b, declared, typed, diags) }
     }

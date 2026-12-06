@@ -103,7 +103,7 @@ impl_member_param_type :: fn(
 
 synth_param_or :: fn(symbol_or_null: Symbol | null, name: string, typed: TypedProgram) -> Symbol {
     match symbol_or_null {
-        is Symbol -> { return symbol_or_null }
+        is Symbol -> return symbol_or_null
         is null -> {
             return Symbol {
                 .id          = 0,

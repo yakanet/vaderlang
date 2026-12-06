@@ -164,7 +164,7 @@ export materialize_sam_members :: fn(
 any_has_body :: fn(members: AST.FnDecl[]) -> bool {
     for m in members {
         match m.body {
-            is AST.BlockExpr -> { return true }
+            is AST.BlockExpr -> return true
             is null          -> {}
         }
     }

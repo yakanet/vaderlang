@@ -83,50 +83,50 @@ can_pass_through_terminator :: fn(
 /// Returns null for instructions that take no operands.
 first_stack_operand :: fn(ins: Instruction) -> LocalId | null {
     match ins {
-        is InstrConst     -> { return null }
-        is InstrFnRef     -> { return null }
-        is InstrFnAddr    -> { return null }
-        is InstrDataConst -> { return null }
-        is InstrGlobalGet -> { return null }
-        is InstrTypeConst -> { return null }
-        is InstrMove      -> { return ins.src }
-        is InstrBinOp     -> { return ins.lhs }
-        is InstrUnOp      -> { return ins.operand }
-        is InstrCall      -> { return ins.args.first() }
-        is InstrCallIndirect -> { return ins.args.first() else ins.callee }
-        is InstrVirtualCall -> { return ins.args.first() else ins.receiver }
-        is InstrFieldGet      -> { return ins.target }
-        is InstrFieldSet      -> { return ins.target }
-        is InstrUnionFieldGet -> { return ins.target }
-        is InstrUnionFieldSet -> { return ins.target }
-        is InstrArrayGet      -> { return ins.target }
-        is InstrArraySet      -> { return ins.target }
-        is InstrArrayLen      -> { return ins.target }
-        is InstrArrayPush     -> { return ins.target }
-        is InstrArraySlice    -> { return ins.target }
-        is InstrStructNew   -> { return ins.fields.first() }
-        is InstrArrayNew -> { return ins.elements.first() }
-        is InstrTypeCheck   -> { return ins.value }
-        is InstrCast        -> { return ins.value }
-        is InstrCellNew     -> { return ins.value }
-        is InstrCellGet     -> { return ins.cell }
-        is InstrCellSet     -> { return ins.cell }
-        is InstrGlobalSet   -> { return ins.value }
-        is InstrMakeClosure -> { return ins.env }
-        is InstrIntrinsic   -> { return ins.args.first() }
-        is InstrDeferPush    -> { return ins.value }
-        is InstrDeferPopExec -> { return null }
+        is InstrConst     -> return null
+        is InstrFnRef     -> return null
+        is InstrFnAddr    -> return null
+        is InstrDataConst -> return null
+        is InstrGlobalGet -> return null
+        is InstrTypeConst -> return null
+        is InstrMove      -> return ins.src
+        is InstrBinOp     -> return ins.lhs
+        is InstrUnOp      -> return ins.operand
+        is InstrCall      -> return ins.args.first()
+        is InstrCallIndirect -> return ins.args.first() else ins.callee
+        is InstrVirtualCall -> return ins.args.first() else ins.receiver
+        is InstrFieldGet      -> return ins.target
+        is InstrFieldSet      -> return ins.target
+        is InstrUnionFieldGet -> return ins.target
+        is InstrUnionFieldSet -> return ins.target
+        is InstrArrayGet      -> return ins.target
+        is InstrArraySet      -> return ins.target
+        is InstrArrayLen      -> return ins.target
+        is InstrArrayPush     -> return ins.target
+        is InstrArraySlice    -> return ins.target
+        is InstrStructNew   -> return ins.fields.first()
+        is InstrArrayNew -> return ins.elements.first()
+        is InstrTypeCheck   -> return ins.value
+        is InstrCast        -> return ins.value
+        is InstrCellNew     -> return ins.value
+        is InstrCellGet     -> return ins.cell
+        is InstrCellSet     -> return ins.cell
+        is InstrGlobalSet   -> return ins.value
+        is InstrMakeClosure -> return ins.env
+        is InstrIntrinsic   -> return ins.args.first()
+        is InstrDeferPush    -> return ins.value
+        is InstrDeferPopExec -> return null
     }
 }
 
 first_terminator_operand :: fn(t: Terminator) -> LocalId | null {
     match t {
-        is TermBranch      -> { return null }
-        is TermUnreachable -> { return null }
-        is TermCondBranch  -> { return t.cond }
+        is TermBranch      -> return null
+        is TermUnreachable -> return null
+        is TermCondBranch  -> return t.cond
         // Only a single-value return can hand its operand to the scheduler:
         // with several, the first is pushed BEFORE the rest, so letting it stay
         // on the stack would put the others on top of it.
-        is TermReturn      -> { return term_return_single(t) }
+        is TermReturn      -> return term_return_single(t)
     }
 }

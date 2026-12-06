@@ -391,15 +391,9 @@ export first_unexported_type :: fn(t: Type) -> Symbol | null {
             }
             return first_unexported_in(t.args)
         }
-        is UnionType    -> {
-            return first_unexported_in(t.variants)
-        }
-        is ArrayType    -> {
-            return first_unexported_type(t.element)
-        }
-        is TupleType    -> {
-            return first_unexported_in(t.elements)
-        }
+        is UnionType    -> return first_unexported_in(t.variants)
+        is ArrayType    -> return first_unexported_type(t.element)
+        is TupleType    -> return first_unexported_in(t.elements)
         is FnType       -> {
             in_params :: first_unexported_in(t.params)
             if in_params != null {
@@ -407,18 +401,18 @@ export first_unexported_type :: fn(t: Type) -> Symbol | null {
             }
             return first_unexported_type(t.return_type)
         }
-        is PrimitiveType     -> { return null }
-        is RangeType         -> { return null }
-        is TypeParamType     -> { return null }
-        is InferVar          -> { return null }
-        is TypeMetaType      -> { return null }
-        is SelfType          -> { return null }
-        is UnresolvedType    -> { return null }
-        is FreeIntType       -> { return null }
-        is FreeCharType      -> { return null }
-        is FreeFloatType     -> { return null }
-        is NeverType         -> { return null }
-        is AnyType           -> { return null }
+        is PrimitiveType     -> return null
+        is RangeType         -> return null
+        is TypeParamType     -> return null
+        is InferVar          -> return null
+        is TypeMetaType      -> return null
+        is SelfType          -> return null
+        is UnresolvedType    -> return null
+        is FreeIntType       -> return null
+        is FreeCharType      -> return null
+        is FreeFloatType     -> return null
+        is NeverType         -> return null
+        is AnyType           -> return null
     }
 }
 
@@ -1031,13 +1025,13 @@ is_extern_abi_type :: fn(t: Type, is_return: bool) -> bool {
     // primitive-element arrays cross the C ABI; every other aggregate / ref /
     // synthetic variant is rejected.
     @partial match t {
-        is UnresolvedType -> { return true }
+        is UnresolvedType -> return true
         is PrimitiveType  -> {
             if t.name == "void" { return is_return }
             if t.name == "null" { return false }
             return true
         }
-        is RangeType     -> { return is_machine_range(t) }
+        is RangeType     -> return is_machine_range(t)
         is DistinctType  -> {
             // A newtype is zero-cost and stripped at lowering, so its ABI is
             // its backing's. `Handle :: CPointer` is the recommended idiom for
@@ -1087,7 +1081,7 @@ is_extern_abi_type :: fn(t: Type, is_return: bool) -> bool {
             }
             return true
         }
-        _                     -> { return false }
+        _                     -> return false
     }
 }
 
@@ -1159,14 +1153,12 @@ is_null_beside :: fn(t: Type, name: string) -> bool {
 is_extern_abi_element :: fn(t: Type) -> bool {
     // @partial: only a primitive can be lent, and an unresolved type was reported.
     @partial match t {
-        is UnresolvedType -> { return true }
-        is PrimitiveType  -> {
-            return t.name != "void" && t.name != "null" && t.name != "string"
-        }
-        is RangeType      -> { return is_machine_range(t) }
-        is DistinctType   -> { return is_extern_abi_element(t.backing) }
-        is UnionType      -> { return is_null_beside(t, "CPointer") }
-        _                     -> { return false }
+        is UnresolvedType -> return true
+        is PrimitiveType  -> return t.name != "void" && t.name != "null" && t.name != "string"
+        is RangeType      -> return is_machine_range(t)
+        is DistinctType   -> return is_extern_abi_element(t.backing)
+        is UnionType      -> return is_null_beside(t, "CPointer")
+        _                     -> return false
     }
 }
 

@@ -1452,9 +1452,9 @@ callee_name :: fn(callee: AST.Expr) -> string {
     // @partial: only ident / field callees carry a source name; any other callee
     // shape is anonymous -> the "<callee>" placeholder.
     @partial match callee {
-        is AST.IdentExpr -> { return callee.name }
-        is AST.FieldExpr -> { return callee.field }
-        _                -> { return "<callee>" }
+        is AST.IdentExpr -> return callee.name
+        is AST.FieldExpr -> return callee.field
+        _                -> return "<callee>"
     }
 }
 
@@ -1484,9 +1484,7 @@ first_call_in_last_fn :: fn(src: string) -> CallFixture {
     last :: parsed.program.decls[parsed.program.decls.len() - 1]
     if last is AST.FnDecl {
         match last.body {
-            is null          -> {
-                return CallFixture { .typed = result.typed, .call = null }
-            }
+            is null          -> return CallFixture { .typed = result.typed, .call = null }
             is AST.BlockExpr -> {
                 hit :: AST.find_expr(last.body, (e) -> e is AST.CallExpr)
                 call: AST.CallExpr | null = null

@@ -133,7 +133,7 @@ export parse_range :: fn(s: string) -> VersionRange | ParseError {
         cl :: parse_clause(cstr.trim())
         match cl {
             is RangeClause -> { out_clauses.push(cl) }
-            is ParseError  -> { return cl }
+            is ParseError  -> return cl
         }
     }
     return VersionRange { .clauses = out_clauses }
@@ -624,11 +624,11 @@ wildcard_range :: fn() -> VersionRange {
 term_satisfies :: fn(t: RangeTerm, v: Version) -> bool {
     cmp :: compare_versions(v, t.version)
     match t.op {
-        .Eq  -> { return cmp == 0 }
-        .Lt  -> { return cmp <  0 }
-        .Lte -> { return cmp <= 0 }
-        .Gt  -> { return cmp >  0 }
-        .Gte -> { return cmp >= 0 }
+        .Eq  -> return cmp == 0
+        .Lt  -> return cmp <  0
+        .Lte -> return cmp <= 0
+        .Gt  -> return cmp >  0
+        .Gte -> return cmp >= 0
     }
 }
 

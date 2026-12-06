@@ -64,7 +64,7 @@ export lookup :: fn(self: Scope, name: string) -> Symbol | null {
         frame :: self.frames[i]
         v :: frame[name]
         match v {
-            is Symbol -> { return v }
+            is Symbol -> return v
             is null   -> {}
         }
     }

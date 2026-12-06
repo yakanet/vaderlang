@@ -35,9 +35,7 @@ read_wit_document :: fn(text: string, file: string) -> WitDocument | WitError {
             "use"       -> {
                 used :: p.skip_past(';') else return used
             }
-            _           -> {
-                return wit_error(span, "expected `interface`, `world` or `use`")
-            }
+            _           -> return wit_error(span, "expected `interface`, `world` or `use`")
         }
     }
     return out

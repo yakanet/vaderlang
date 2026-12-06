@@ -330,7 +330,7 @@ read_may_carry_ref :: fn(t: Type) -> bool {
 append_alias :: fn(map: Map<LocalId, LocalId[]>, dst: LocalId, src: LocalId) -> void {
     existing :: map[dst]
     match existing {
-        is null -> { map[dst] = [src] }
+        is null -> map[dst] = [src]
         _ -> { existing.push(src) }
     }
 }

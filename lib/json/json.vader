@@ -233,7 +233,7 @@ parse_number :: fn(p: Parser) -> JsonNumber | JsonError {
             n: f64: parsed
             return JsonNumber(n)
         }
-        is ParseError -> { return fail(p, "invalid number") }
+        is ParseError -> return fail(p, "invalid number")
     }
 }
 

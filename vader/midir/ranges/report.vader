@@ -93,11 +93,11 @@ tally_function :: fn(tally: RangeTally, r: FunctionRanges) -> void {
 
 count_verdict :: fn(c: VerdictCounts, v: RangeVerdict) -> void {
     match v {
-        .AlreadySafe  -> { c.already_safe += 1 }
-        .Proven       -> { c.proven += 1 }
-        .Unproven     -> { c.unproven += 1 }
-        .CertainFault -> { c.certain_fault += 1 }
-        .Unreachable  -> { c.unreachable += 1 }
+        .AlreadySafe  -> c.already_safe += 1
+        .Proven       -> c.proven += 1
+        .Unproven     -> c.unproven += 1
+        .CertainFault -> c.certain_fault += 1
+        .Unreachable  -> c.unreachable += 1
     }
 }
 

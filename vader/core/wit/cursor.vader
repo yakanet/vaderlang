@@ -247,18 +247,10 @@ gate :: fn(p: WitParser) -> WitGate | WitError {
             return wit_error(span, "unknown gate argument `${key}`")
         }
         match kind {
-            "since"      -> {
-                out.since = value
-            }
-            "unstable"   -> {
-                out.unstable = value
-            }
-            "deprecated" -> {
-                out.deprecated = value
-            }
-            _            -> {
-                return wit_error(span, "unknown gate `@${kind}`")
-            }
+            "since"      -> out.since = value
+            "unstable"   -> out.unstable = value
+            "deprecated" -> out.deprecated = value
+            _            -> return wit_error(span, "unknown gate `@${kind}`")
         }
     }
     return out

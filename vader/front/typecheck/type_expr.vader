@@ -63,20 +63,18 @@ export type_from_expr :: fn(
             }
             return ty
         }
-        is AST.GenericInstExpr -> { return lower_generic_inst(expr, resolved, diags) }
+        is AST.GenericInstExpr -> return lower_generic_inst(expr, resolved, diags)
         // `Iterator(i32)` / `Pair<K, V>` parsed as CallExpr in type
         // position : lower the callee to a Type and apply its args.
-        is AST.CallExpr -> { return lower_call_in_type_position(expr, resolved, diags) }
-        is AST.BinaryExpr -> { return lower_binary(expr, resolved, diags) }
-        is AST.RangeExpr -> { return range_type(expr, diags) }
+        is AST.CallExpr -> return lower_call_in_type_position(expr, resolved, diags)
+        is AST.BinaryExpr -> return lower_binary(expr, resolved, diags)
+        is AST.RangeExpr -> return range_type(expr, diags)
         is AST.FnTypeExpr -> {
             params :: written_type_args(expr.params, resolved, diags)
             return mk_fn(params, opt_or_void(expr.return_type, resolved, diags))
         }
-        is AST.ArrayTypeExpr -> {
-            return mk_array(type_from_expr(expr.element, resolved, diags))
-        }
-        is AST.NullLitExpr -> { return TY_NULL }
+        is AST.ArrayTypeExpr -> return mk_array(type_from_expr(expr.element, resolved, diags))
+        is AST.NullLitExpr -> return TY_NULL
         is AST.SeqLitExpr -> {
             elements: Type[]: []
             for el in expr.elements { elements.push(type_from_expr(el, resolved, diags)) }
@@ -87,7 +85,7 @@ export type_from_expr :: fn(
         // FieldExpr's span would collide with the inner IdentExpr's
         // key and return the wrong symbol ; the namespace-member
         // table sidesteps that collision.
-        is AST.FieldExpr -> { return namespace_member_type(expr, resolved, diags) }
+        is AST.FieldExpr -> return namespace_member_type(expr, resolved, diags)
         _ -> {
             diags.push(typecheck_error(.ExpectedKnownType, expr.span,
                 "value-position expression not allowed in a type slot"))
@@ -263,8 +261,8 @@ redirect_import :: fn(sym: Symbol, resolved: ResolvedModule) -> Symbol {
     if sym.kind != .ImportBinding { return sym }
     target :: resolved.imports_to[sym.id]
     match target {
-        is null -> { return sym }
-        is Symbol -> { return target }
+        is null -> return sym
+        is Symbol -> return target
     }
 }
 
@@ -522,15 +520,15 @@ type_from_symbol :: fn(sym: Symbol, args: Type[]) -> Type {
             builtin :: primitive_from_name(sym.name) else return TY_UNRESOLVED
             return builtin
         }
-        .Struct    -> { return mk_struct(sym, args) }
-        .Trait     -> { return mk_trait(sym, args) }
-        .TypeParam -> { return mk_type_param(sym) }
-        .Enum      -> { return mk_struct(sym, args) }   // placeholder until enum_pass plumbs declTypes
+        .Struct    -> return mk_struct(sym, args)
+        .Trait     -> return mk_trait(sym, args)
+        .TypeParam -> return mk_type_param(sym)
+        .Enum      -> return mk_struct(sym, args)   // placeholder until enum_pass plumbs declTypes
         // TypeAlias / Const-as-type-alias fall through to a marker
         // StructType so display_type renders the alias name. Proper
         // expansion needs decl_types (threaded via the typechecker).
-        .TypeAlias -> { return mk_struct(sym, args) }
-        _          -> { return TY_UNRESOLVED }
+        .TypeAlias -> return mk_struct(sym, args)
+        _          -> return TY_UNRESOLVED
     }
 }
 

@@ -224,7 +224,7 @@ pattern_predicate :: fn(
     ctx: FnLowerCtx, pattern: Pattern, target: LoweredExpr, target_type: Type, span: Span,
 ) -> LoweredExpr | null {
     match pattern {
-        is WildcardPattern -> { return null }
+        is WildcardPattern -> return null
         is IsPattern       -> {
             check_type :: ctx.types.recorded_type_expr(pattern.ty)
             test :: folded_type_check(ctx, target, check_type, span)
@@ -239,9 +239,7 @@ pattern_predicate :: fn(
             }
             return test
         }
-        is StructPattern -> {
-            return struct_pattern_predicate(ctx, pattern, target, span)
-        }
+        is StructPattern -> return struct_pattern_predicate(ctx, pattern, target, span)
         is EnumVariantPattern -> {
             variant_lit :: enum_variant_literal(target_type, pattern.variant, span, ctx)
             return LoweredBinary {
@@ -249,9 +247,7 @@ pattern_predicate :: fn(
                 .left = target, .right = variant_lit,
             }
         }
-        is LiteralPattern -> {
-            return literal_eq(ctx, target, lower_expr(ctx, pattern.value), span)
-        }
+        is LiteralPattern -> return literal_eq(ctx, target, lower_expr(ctx, pattern.value), span)
         is RangePattern -> {
             // `target >= lower && target <(=) upper`. `target` is the pre-bound
             // scrutinee temp: reusing it twice is the same shape the tuple /
@@ -375,14 +371,14 @@ unwrap_enum_type :: fn(target_type: Type, ctx: FnLowerCtx) -> Type {
     // @partial: only an EnumType or an enum-kind StructType placeholder needs
     // unwrapping; every other Type is returned verbatim.
     @partial match target_type {
-        is EnumType -> { return target_type }
+        is EnumType -> return target_type
         is StructType -> {
             if target_type.symbol.kind != .Enum { return target_type }
             real :: ctx.typed.decl_types[target_type.symbol.id]
             if real is EnumType { return real }
             return target_type
         }
-        _ -> { return target_type }
+        _ -> return target_type
     }
 }
 

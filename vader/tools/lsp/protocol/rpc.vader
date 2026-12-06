@@ -23,8 +23,8 @@ export method_name :: fn(msg: JsonValue) -> string {
     // @partial: a JSON-RPC message is always an object ; any other variant has
     // no `method` field, so "" is the right answer.
     @partial match msg {
-        is JsonObject -> { return obj_string(msg, "method") }
-        _ -> { return "" }
+        is JsonObject -> return obj_string(msg, "method")
+        _ -> return ""
     }
 }
 
@@ -34,8 +34,8 @@ export request_id :: fn(msg: JsonValue) -> JsonValue {
     // @partial: a JSON-RPC message is always an object ; any other variant has
     // no `id` field, so the notification sentinel `JsonNull{}` is correct.
     @partial match msg {
-        is JsonObject -> { return get_field_or_null(msg, "id") }
-        _ -> { return JsonNull {} }
+        is JsonObject -> return get_field_or_null(msg, "id")
+        _ -> return JsonNull {}
     }
 }
 
@@ -44,8 +44,8 @@ export params_value :: fn(msg: JsonValue) -> JsonValue {
     // @partial: a JSON-RPC message is always an object ; any other variant has
     // no `params` field, so `JsonNull{}` is correct.
     @partial match msg {
-        is JsonObject -> { return get_field_or_null(msg, "params") }
-        _ -> { return JsonNull {} }
+        is JsonObject -> return get_field_or_null(msg, "params")
+        _ -> return JsonNull {}
     }
 }
 
@@ -126,25 +126,25 @@ export encode_request :: fn(id: i64, method: string, params: JsonValue) -> strin
 get_field_or_null :: fn(o: JsonObject, key: string) -> JsonValue {
     v :: o.entries[key]
     match v {
-        is null -> { return JsonNull {} }
-        is JsonString -> { return v }
-        is JsonNumber -> { return v }
-        is JsonBool -> { return v }
-        is JsonNull -> { return v }
-        is JsonArray -> { return v }
-        is JsonObject -> { return v }
+        is null -> return JsonNull {}
+        is JsonString -> return v
+        is JsonNumber -> return v
+        is JsonBool -> return v
+        is JsonNull -> return v
+        is JsonArray -> return v
+        is JsonObject -> return v
     }
 }
 
 obj_string :: fn(o: JsonObject, key: string) -> string {
     v :: o.entries[key]
     match v {
-        is null       -> { return "" }
-        is JsonString -> { return string(v) }
-        is JsonNumber -> { return "" }
-        is JsonBool   -> { return "" }
-        is JsonNull   -> { return "" }
-        is JsonArray  -> { return "" }
-        is JsonObject -> { return "" }
+        is null       -> return ""
+        is JsonString -> return string(v)
+        is JsonNumber -> return ""
+        is JsonBool   -> return ""
+        is JsonNull   -> return ""
+        is JsonArray  -> return ""
+        is JsonObject -> return ""
     }
 }

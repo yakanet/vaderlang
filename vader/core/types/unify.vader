@@ -338,17 +338,17 @@ ANY_INFER_VAR: i32: -1
 holds_infer_var :: fn(t: Type, id: i32) -> bool {
     // @partial: only a variable answers yes, and only the composite variants nest one.
     @partial match t {
-        is InferVar     -> { return id == ANY_INFER_VAR || t.id == id }
-        is ArrayType    -> { return holds_infer_var(t.element, id) }
-        is TupleType    -> { return any_holds_infer_var(t.elements, id) }
-        is StructType   -> { return any_holds_infer_var(t.args, id) }
-        is TraitType    -> { return any_holds_infer_var(t.args, id) }
-        is UnionType    -> { return any_holds_infer_var(t.variants, id) }
-        is DistinctType -> { return holds_infer_var(t.backing, id) }
+        is InferVar     -> return id == ANY_INFER_VAR || t.id == id
+        is ArrayType    -> return holds_infer_var(t.element, id)
+        is TupleType    -> return any_holds_infer_var(t.elements, id)
+        is StructType   -> return any_holds_infer_var(t.args, id)
+        is TraitType    -> return any_holds_infer_var(t.args, id)
+        is UnionType    -> return any_holds_infer_var(t.variants, id)
+        is DistinctType -> return holds_infer_var(t.backing, id)
         is FnType       -> {
             return any_holds_infer_var(t.params, id) || holds_infer_var(t.return_type, id)
         }
-        _ -> { return false }
+        _ -> return false
     }
 }
 

@@ -164,15 +164,9 @@ restore :: fn(walk: CopyWalk) -> void {
         source :: walk.sources[rank]
         kept :: walk.kept_ids[rank]
         match source {
-            is StructVal       -> {
-                source.type_id = kept
-            }
-            is ArrayVal        -> {
-                source.type_id = kept
-            }
-            is ObjVal          -> {
-                source.type_id = kept
-            }
+            is StructVal       -> source.type_id = kept
+            is ArrayVal        -> source.type_id = kept
+            is ObjVal          -> source.type_id = kept
             is FnVal           -> {}
         }
     }

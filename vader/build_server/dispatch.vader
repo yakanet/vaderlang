@@ -150,9 +150,7 @@ export serve :: fn(
 answer :: fn(peer: DriverPeer, session: BuildSession) -> NextFrame | StopFrame | ProtocolError {
     for {
         match frame :: peer.receive() {
-            is ProtocolError                 -> {
-                return frame
-            }
+            is ProtocolError                 -> return frame
             is EmitModuleFrame | ReportFrame -> {
                 taken :: take_request(session, frame) else is ProtocolError {
                     return taken
@@ -161,9 +159,7 @@ answer :: fn(peer: DriverPeer, session: BuildSession) -> NextFrame | StopFrame |
             is DocQueryFrame                 -> {
                 sent :: peer.send(session.answer_question(frame)) else return sent
             }
-            is NextFrame | StopFrame         -> {
-                return frame
-            }
+            is NextFrame | StopFrame         -> return frame
             is ConfigureFrame                -> {
                 return ProtocolError { .msg = "the driver configured its build twice" }
             }

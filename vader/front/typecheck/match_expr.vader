@@ -660,11 +660,11 @@ is_overlap_checkable :: fn(t: Type) -> bool {
     // @partial: overlap is undecidable only for the four open / abstract
     // variants below; every concrete variant has a checkable value domain.
     @partial match t {
-        is UnresolvedType -> { return false }
-        is TypeParamType  -> { return false }
-        is TypeMetaType   -> { return false }
-        is TraitType      -> { return false }
-        _                 -> { return true }
+        is UnresolvedType -> return false
+        is TypeParamType  -> return false
+        is TypeMetaType   -> return false
+        is TraitType      -> return false
+        _                 -> return true
     }
 }
 
@@ -743,7 +743,7 @@ bind_struct_pattern :: fn(
         // `Box<i32> { value }` reads `value` as `i32`, not as the declared `T`.
         ft :: substitute_struct_args(found.ty, st, typed)
         match value :: field.value {
-            is AST.PatternBinding -> { typed.local_types[value.span.hash()] = ft }
+            is AST.PatternBinding -> typed.local_types[value.span.hash()] = ft
             is AST.PatternLiteral -> {
                 check_pattern_literal(value.value, value.value, ft, ft, typed, diags)
             }

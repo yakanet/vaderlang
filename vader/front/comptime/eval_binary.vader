@@ -456,8 +456,8 @@ unary_neg :: fn(expr: AST.UnaryExpr, inner: ComptimeValue, rname: string) -> Eva
             negated :: checked_negation(bits, is_unsigned_int_name(type_name), inner.value)
             return checked_result(expr.span, negated, type_name)
         }
-        is FloatValue -> { return ok(float_val_typed(-inner.value, inner.type_name)) }
-        _             -> { return unary_type_mismatch(expr, "`-` requires numeric") }
+        is FloatValue -> return ok(float_val_typed(-inner.value, inner.type_name))
+        _             -> return unary_type_mismatch(expr, "`-` requires numeric")
     }
 }
 

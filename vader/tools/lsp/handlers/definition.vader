@@ -43,7 +43,7 @@ export handle_definition :: fn(state: ServerState, params: JsonValue) -> JsonVal
 
     idx :: state.index_for(uri)
     match idx {
-        is null     -> { return JsonNull {} }
+        is null     -> return JsonNull {}
         is DocIndex -> {
             // A `break` / `continue` jumps to the loop it targets (bare ->
             // innermost, `break <var>` / `<label>` -> the named enclosing loop).

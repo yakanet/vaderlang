@@ -339,12 +339,12 @@ trait_ref_name :: fn(t: TraitType, ctx: EmitterCtx) -> string {
 /// @return     the `BcType` for the type table.
 bc_type_of_with_ctx :: fn(t: Type, ctx: EmitterCtx) -> BcType {
     match t {
-        is PrimitiveType -> { return BcScalar { .val = val_type_of_primitive_name(t.name) } }
-        is EnumType | RangeType -> { return BcScalar { .val = val_type_of_type(t) } }
-        is DistinctType  -> { return bc_type_of_with_ctx(t.backing, ctx) }
-        is StructType    -> { return BcRef { .trait_name = t.symbol.name } }
-        is TraitType     -> { return BcRef { .trait_name = trait_ref_name(t, ctx) } }
-        is ArrayType     -> { return BcArray { .element = intern_type(t.element, ctx) } }
+        is PrimitiveType -> return BcScalar { .val = val_type_of_primitive_name(t.name) }
+        is EnumType | RangeType -> return BcScalar { .val = val_type_of_type(t) }
+        is DistinctType  -> return bc_type_of_with_ctx(t.backing, ctx)
+        is StructType    -> return BcRef { .trait_name = t.symbol.name }
+        is TraitType     -> return BcRef { .trait_name = trait_ref_name(t, ctx) }
+        is ArrayType     -> return BcArray { .element = intern_type(t.element, ctx) }
         is UnionType     -> {
             variant_indices: i32[]: []
             // A union lists the tags its values carry, an enum's own among them.
@@ -385,16 +385,16 @@ bc_type_of_with_ctx :: fn(t: Type, ctx: EmitterCtx) -> BcType {
         }
         // No first-class bytecode shape: opaque `ref`. Listed explicitly
         // (not a `_` catch-all) so a new `Type` variant trips T3013.
-        is TypeParamType  -> { return OPAQUE_REF }
+        is TypeParamType  -> return OPAQUE_REF
         is InferVar       -> { leaked_infer_var(t) }
-        is TypeMetaType   -> { return OPAQUE_REF }
-        is SelfType       -> { return OPAQUE_REF }
-        is UnresolvedType -> { return OPAQUE_REF }
-        is FreeIntType    -> { return OPAQUE_REF }
-        is FreeCharType   -> { return OPAQUE_REF }
-        is FreeFloatType  -> { return OPAQUE_REF }
-        is NeverType      -> { return OPAQUE_REF }
-        is AnyType        -> { return if t.object { OBJECT_REF } else { OPAQUE_REF } }
+        is TypeMetaType   -> return OPAQUE_REF
+        is SelfType       -> return OPAQUE_REF
+        is UnresolvedType -> return OPAQUE_REF
+        is FreeIntType    -> return OPAQUE_REF
+        is FreeCharType   -> return OPAQUE_REF
+        is FreeFloatType  -> return OPAQUE_REF
+        is NeverType      -> return OPAQUE_REF
+        is AnyType        -> return if t.object { OBJECT_REF } else { OPAQUE_REF }
     }
 }
 

@@ -29,8 +29,8 @@ export handle_document_symbol :: fn(state: ServerState, params: JsonValue) -> Js
     uri :: position_uri(params)
     idx :: state.index_for(uri)
     match idx {
-        is null     -> { return JsonArray { .items = [] } }
-        is DocIndex -> { return outline_json(idx) }
+        is null     -> return JsonArray { .items = [] }
+        is DocIndex -> return outline_json(idx)
     }
 }
 

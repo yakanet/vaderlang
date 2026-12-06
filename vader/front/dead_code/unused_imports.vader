@@ -236,9 +236,7 @@ may_run_an_impl_of :: fn(run: ImplsRun, trait_name: string) -> bool =
 brings_a_name :: fn(d: AST.ImportDecl, imported: LoadedModule, names: Set<string>) -> bool {
     dropped: string[]: []
     match binding :: d.binding {
-        is AST.NamedNamespaceImport -> {
-            return binding.name in names
-        }
+        is AST.NamedNamespaceImport -> return binding.name in names
         is AST.DestructureImport -> {
             for entry in binding.names {
                 dropped.push(entry.name)

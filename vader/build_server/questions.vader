@@ -73,12 +73,8 @@ doc_in :: fn(decl: AST.Decl, span: Span) -> AST.DocComment | null {
                 }
             }
         }
-        is AST.TraitDecl -> {
-            return member_doc(decl.members, span)
-        }
-        is AST.ImplDecl -> {
-            return member_doc(decl.members, span)
-        }
+        is AST.TraitDecl -> return member_doc(decl.members, span)
+        is AST.ImplDecl -> return member_doc(decl.members, span)
         is AST.FnDecl | AST.TypeAliasDecl | AST.ConstDecl | AST.AssertDecl | AST.ImportDecl -> {}
     }
     return null

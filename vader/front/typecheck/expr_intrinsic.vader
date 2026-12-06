@@ -247,8 +247,8 @@ type_for_result :: fn(name: string, typed: TypedProgram) -> Type {
         // hasn't been registered yet (compiling std/core itself).
         field_sym :: typed.field_symbol
         match field_sym {
-            is null -> { return TY_UNRESOLVED }
-            is Symbol -> { return mk_array(mk_struct(field_sym, [])) }
+            is null -> return TY_UNRESOLVED
+            is Symbol -> return mk_array(mk_struct(field_sym, []))
         }
     }
     return TY_UNRESOLVED

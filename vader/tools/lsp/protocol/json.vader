@@ -25,16 +25,16 @@ export get_field :: fn(v: JsonValue, key: string) -> JsonValue {
         is JsonObject -> {
             f :: v.entries[key]
             match f {
-                is null       -> { return JsonNull {} }
-                is JsonString -> { return f }
-                is JsonNumber -> { return f }
-                is JsonBool   -> { return f }
-                is JsonNull   -> { return f }
-                is JsonArray  -> { return f }
-                is JsonObject -> { return f }
+                is null       -> return JsonNull {}
+                is JsonString -> return f
+                is JsonNumber -> return f
+                is JsonBool   -> return f
+                is JsonNull   -> return f
+                is JsonArray  -> return f
+                is JsonObject -> return f
             }
         }
-        _             -> { return JsonNull {} }
+        _             -> return JsonNull {}
     }
 }
 
@@ -44,8 +44,8 @@ export get_string :: fn(v: JsonValue, key: string) -> string {
     // @partial: only a `JsonString` yields a string ; any other JSON variant
     // (number, bool, null, array, object) defaults to "".
     @partial match f {
-        is JsonString -> { return string(f) }
-        _             -> { return "" }
+        is JsonString -> return string(f)
+        _             -> return ""
     }
 }
 
@@ -56,8 +56,8 @@ export get_number :: fn(v: JsonValue, key: string) -> i32 {
     // @partial: only a `JsonNumber` yields a number ; any other JSON variant
     // (string, bool, null, array, object) defaults to 0.
     @partial match f {
-        is JsonNumber -> { return i32(f64(f)) }
-        _             -> { return 0 }
+        is JsonNumber -> return i32(f64(f))
+        _             -> return 0
     }
 }
 
@@ -68,8 +68,8 @@ export get_bool :: fn(v: JsonValue, key: string) -> bool {
     // @partial: only a `JsonBool` yields a bool ; any other JSON variant
     // (string, number, null, array, object) defaults to false.
     @partial match f {
-        is JsonBool -> { return bool(f) }
-        _           -> { return false }
+        is JsonBool -> return bool(f)
+        _           -> return false
     }
 }
 

@@ -211,7 +211,7 @@ translate_op :: fn(module: bc.BytecodeModule, f: bc.BcFunction, ft: FunctionTags
         is bc.StringByteSlice -> { string_byte_slice(t, pc) }
         // Emit nothing, so the op before them stays retargetable: a VM value
         // already carries its class, the casts only inform the C backend.
-        is bc.Block | bc.Loop | bc.End -> { t.retarget = previous }
+        is bc.Block | bc.Loop | bc.End -> t.retarget = previous
         is bc.RefCast | bc.Retag -> {
             move :: cast_move(module, ft, t, pc, op)
             if move != null {

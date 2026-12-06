@@ -39,12 +39,8 @@ infer_seq_lit :: fn(
     // contextual disambiguation; for every other (or absent) slot type we infer
     // freely.
     @partial match expected {
-        is TupleType    -> {
-            return infer_against_tuple(e, expected, typed, diags)
-        }
-        is ArrayType    -> {
-            return infer_against_array(e, expected, typed, diags)
-        }
+        is TupleType    -> return infer_against_tuple(e, expected, typed, diags)
+        is ArrayType    -> return infer_against_array(e, expected, typed, diags)
         is TraitType    -> {
             element :: iterator_slot_element(expected)
                 else return infer_no_expected(e, typed, diags)
@@ -68,9 +64,7 @@ infer_seq_lit :: fn(
             }
             return infer_no_expected(e, typed, diags)
         }
-        _               -> {
-            return infer_no_expected(e, typed, diags)
-        }
+        _               -> return infer_no_expected(e, typed, diags)
     }
 }
 

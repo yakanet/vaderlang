@@ -588,9 +588,9 @@ export in_parameter_list :: fn(idx: DocIndex, offset: i64) -> bool {
     depth := 0
     for before >= 0 {
         match tokens[before].kind {
-            .Gt  -> { depth += 1 }
-            .Shr -> { depth += 2 }
-            .Lt  -> { depth -= 1 }
+            .Gt  -> depth += 1
+            .Shr -> depth += 2
+            .Lt  -> depth -= 1
             _    -> {}
         }
         if depth <= 0 {

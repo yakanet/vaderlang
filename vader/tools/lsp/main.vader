@@ -158,7 +158,7 @@ read_burst :: fn() -> Burst {
 parsed_message :: fn(body: string) -> JsonValue | null {
     msg :: parse(body)
     match msg {
-        is JsonObject -> { return msg }
+        is JsonObject -> return msg
         is JsonError -> {
             eprintln("lsp: malformed JSON, dropping frame")
             return null
@@ -490,13 +490,13 @@ doc_uri :: fn(params: JsonValue) -> string {
                 is JsonObject -> {
                     uri :: td.entries["uri"]
                     @partial match uri {
-                        is JsonString -> { return string(uri) }
-                        _ -> { return "" }
+                        is JsonString -> return string(uri)
+                        _ -> return ""
                     }
                 }
-                _ -> { return "" }
+                _ -> return ""
             }
         }
-        _ -> { return "" }
+        _ -> return ""
     }
 }

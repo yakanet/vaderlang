@@ -727,37 +727,37 @@ build_expr :: fn(fn_ctx: FnCtx, e: LoweredExpr) -> LocalId | null {
         is LoweredIntLit    -> { return emit_const(fn_ctx, e.type, ConstInt { .value = e.value }, e.span) }
         is LoweredFloatLit  -> { return emit_const(fn_ctx, e.type, ConstFloat { .value = e.value }, e.span) }
         is LoweredBoolLit   -> { return emit_const(fn_ctx, e.type, ConstBool { .value = e.value }, e.span) }
-        is LoweredNullLit   -> { return emit_const(fn_ctx, e.type, ConstNull {}, e.span) }
+        is LoweredNullLit   -> return emit_const(fn_ctx, e.type, ConstNull {}, e.span)
         is LoweredCharLit   -> { return emit_const(fn_ctx, e.type, ConstChar { .value = i32(u32(e.value)) }, e.span) }
         is LoweredStringLit -> {
             idx :: intern_string_pool(fn_ctx.project, e.value)
             return emit_const(fn_ctx, e.type, ConstString { .index = idx }, e.span)
         }
-        is LoweredIdent         -> { return build_ident(fn_ctx, e) }
-        is LoweredCall          -> { return build_call(fn_ctx, e) }
-        is LoweredVirtualCall   -> { return build_virtual_call(fn_ctx, e) }
-        is LoweredFieldAccess   -> { return build_field_access(fn_ctx, e) }
-        is LoweredUnionField    -> { return build_union_field(fn_ctx, e) }
-        is LoweredIndex         -> { return build_index(fn_ctx, e) }
-        is LoweredUnary         -> { return build_unary(fn_ctx, e) }
-        is LoweredBinary        -> { return build_binary(fn_ctx, e) }
-        is LoweredIf            -> { return build_if(fn_ctx, e, null) }
-        is LoweredBlock         -> { return build_block_body(fn_ctx, e) }
-        is LoweredStructLit     -> { return build_struct_lit(fn_ctx, e) }
-        is LoweredArrayLit      -> { return build_array_lit(fn_ctx, e) }
-        is LoweredCast          -> { return build_cast(fn_ctx, e) }
-        is LoweredTypeCheck     -> { return build_type_check(fn_ctx, e) }
-        is LoweredUnreachable   -> { return build_unreachable_type(fn_ctx, e.type, e.span, e.reason) }
-        is LoweredIntrinsicCall -> { return build_intrinsic_call(fn_ctx, e) }
-        is LoweredArrayLen      -> { return build_array_len(fn_ctx, e) }
-        is LoweredArrayPush     -> { return build_array_push(fn_ctx, e) }
-        is LoweredArraySlice    -> { return build_array_slice(fn_ctx, e) }
-        is LoweredCellNew       -> { return build_cell_new(fn_ctx, e) }
-        is LoweredCellGet       -> { return build_cell_get(fn_ctx, e) }
-        is LoweredMakeClosure   -> { return build_make_closure(fn_ctx, e) }
-        is LoweredDataConst     -> { return build_data_const(fn_ctx, e) }
-        is LoweredGlobalGet     -> { return build_global_get(fn_ctx, e) }
-        is LoweredTypeConst     -> { return build_type_const(fn_ctx, e) }
+        is LoweredIdent         -> return build_ident(fn_ctx, e)
+        is LoweredCall          -> return build_call(fn_ctx, e)
+        is LoweredVirtualCall   -> return build_virtual_call(fn_ctx, e)
+        is LoweredFieldAccess   -> return build_field_access(fn_ctx, e)
+        is LoweredUnionField    -> return build_union_field(fn_ctx, e)
+        is LoweredIndex         -> return build_index(fn_ctx, e)
+        is LoweredUnary         -> return build_unary(fn_ctx, e)
+        is LoweredBinary        -> return build_binary(fn_ctx, e)
+        is LoweredIf            -> return build_if(fn_ctx, e, null)
+        is LoweredBlock         -> return build_block_body(fn_ctx, e)
+        is LoweredStructLit     -> return build_struct_lit(fn_ctx, e)
+        is LoweredArrayLit      -> return build_array_lit(fn_ctx, e)
+        is LoweredCast          -> return build_cast(fn_ctx, e)
+        is LoweredTypeCheck     -> return build_type_check(fn_ctx, e)
+        is LoweredUnreachable   -> return build_unreachable_type(fn_ctx, e.type, e.span, e.reason)
+        is LoweredIntrinsicCall -> return build_intrinsic_call(fn_ctx, e)
+        is LoweredArrayLen      -> return build_array_len(fn_ctx, e)
+        is LoweredArrayPush     -> return build_array_push(fn_ctx, e)
+        is LoweredArraySlice    -> return build_array_slice(fn_ctx, e)
+        is LoweredCellNew       -> return build_cell_new(fn_ctx, e)
+        is LoweredCellGet       -> return build_cell_get(fn_ctx, e)
+        is LoweredMakeClosure   -> return build_make_closure(fn_ctx, e)
+        is LoweredDataConst     -> return build_data_const(fn_ctx, e)
+        is LoweredGlobalGet     -> return build_global_get(fn_ctx, e)
+        is LoweredTypeConst     -> return build_type_const(fn_ctx, e)
     }
 }
 
@@ -1529,11 +1529,11 @@ build_stored :: fn(fn_ctx: FnCtx, e: LoweredExpr) -> LocalId | null {
     // @partial: only a read has a form stored apart from its use ; any other value
     // builds as it is.
     @partial match e {
-        is LoweredIdent       -> { return stored_ident(fn_ctx, e) }
-        is LoweredFieldAccess -> { return stored_field(fn_ctx, e) }
-        is LoweredUnionField  -> { return stored_union_field(fn_ctx, e) }
-        is LoweredCellGet     -> { return stored_cell(fn_ctx, e) }
-        _ -> { return build_expr(fn_ctx, e) }
+        is LoweredIdent       -> return stored_ident(fn_ctx, e)
+        is LoweredFieldAccess -> return stored_field(fn_ctx, e)
+        is LoweredUnionField  -> return stored_union_field(fn_ctx, e)
+        is LoweredCellGet     -> return stored_cell(fn_ctx, e)
+        _ -> return build_expr(fn_ctx, e)
     }
 }
 

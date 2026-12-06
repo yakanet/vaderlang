@@ -295,7 +295,7 @@ tuple_or_array_element_type :: fn(
     from_typed :: ctx.types.local_type(binding)
     match from_typed {
         is UnresolvedType -> {}
-        _ -> { return from_typed }
+        _ -> return from_typed
     }
     // @partial: only tuple / array targets have positional element types;
     // every other Type -> unresolved.
@@ -304,8 +304,8 @@ tuple_or_array_element_type :: fn(
             if index < target_type.elements.len() { return target_type.elements[index] }
             return TY_UNRESOLVED
         }
-        is ArrayType -> { return target_type.element }
-        _ -> { return TY_UNRESOLVED }
+        is ArrayType -> return target_type.element
+        _ -> return TY_UNRESOLVED
     }
 }
 

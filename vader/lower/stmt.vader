@@ -309,7 +309,7 @@ ensure_local_symbol_index :: fn(
     for [_, symbol] in resolved.idents {
         match defined :: symbol.defined_at {
             is null -> {}
-            is Span -> { index[defined.hash()] = symbol }
+            is Span -> index[defined.hash()] = symbol
         }
     }
     // Flat symbol list catches definitions with zero use-sites (shadowed
@@ -511,9 +511,7 @@ lower_for :: fn(ctx: FnLowerCtx, for_stmt: ForStmt) -> LoweredStmt {
                 .cond, .body, .step = [],
             }
         }
-        is InFor       -> {
-            return lower_for_in(ctx, for_stmt, while_for)
-        }
+        is InFor       -> return lower_for_in(ctx, for_stmt, while_for)
     }
 }
 

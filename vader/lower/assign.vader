@@ -413,7 +413,7 @@ try_lower_index_set_assign :: fn(
                 .expr = member_call(ctx, callee, [receiver, index, value], TY_VOID, span),
             }
         }
-        _ -> { return null }
+        _ -> return null
     }
 }
 
