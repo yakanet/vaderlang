@@ -86,7 +86,10 @@ export run_actions :: fn(nodes: AST.Expr[], ctx: ActionCtx) -> ActionResult[] {
                 text :: a.apply(node, ctx)
                 if text != "" {
                     out.push(ActionResult {
-                        .kind = a.kind, .title = a.title, .target_span = node.span, .new_text = text,
+                        .kind = a.kind,
+                        .title = a.title,
+                        .target_span = node.span,
+                        .new_text = text,
                     })
                 }
                 break
