@@ -3,8 +3,10 @@
 // operator, is an error. T3070, five times.
 module "snippet"
 
-string implements Into<u8[]> {
-    into :: fn(self) -> u8[] = self.bytes()
+Bytes :: u8[]
+
+string implements Into<Bytes> {
+    into :: fn(self) -> Bytes = Bytes(self.bytes())
 }
 
 Chunks :: struct {
@@ -38,13 +40,13 @@ Blob implements Add<Blob, u8[]> {
     add :: fn(self, other: Blob) -> u8[] = self.text.bytes()
 }
 
-as_bytes :: fn(s: string) -> u8[] {
+as_bytes :: fn(s: string) -> Bytes {
     return s
 }
 
 main :: fn() -> i32 {
     text :: "hello"
-    copy: u8[]: text
+    copy: Bytes: text
     copy[0] = 72
     as_bytes(text)[0] = 72
     chunks :: Chunks { .text = text }

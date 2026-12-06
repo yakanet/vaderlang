@@ -1,11 +1,13 @@
-// The impl of a trait another module declares.
+// The impl of a trait another module declares, on a type of its own.
 
 module "snippet/impls"
 
 import "snippet/traits"
 
-i32 implements Loud {
-    shout :: fn(self) -> i32 = self * 10
+export Count :: struct { n: i32 }
+
+Count implements Loud {
+    shout :: fn(self) -> i32 = self.n * 10
 }
 
-export seven :: fn() -> i32 = 7
+export seven :: fn() -> Count = Count { .n = 7 }

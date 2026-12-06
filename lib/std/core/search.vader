@@ -1,0 +1,120 @@
+// std/core/search: finding a string inside another, by bytes.
+//
+// The byte search `std/string` builds `split_first` and `split_last` on, and the
+// `Contains` impl behind `sub in s`, which the orphan rule keeps in `std/core`.
+
+module "std/core"
+
+/// True when `sub` occurs in `s` at byte `offset`. False when `sub` would run past
+/// the end of `s`.
+///
+/// @param s       the string read.
+/// @param offset  byte offset into `s`.
+/// @param sub     the bytes expected there.
+/// @example
+///   "hello".matches_at(1, "ell")   // true
+export matches_at :: fn(s: string, offset: i64, sub: string) -> bool {
+    m :: sub.byte_len()
+    if offset > s.byte_len() || m > s.byte_len() - offset {
+        return false
+    }
+    for j in 0..<m {
+        if s.byte_at(offset + j) != sub.byte_at(j) {
+            return false
+        }
+    }
+    return true
+}
+
+/// Find the first occurrence of `sub` in `s`, by bytes.
+///
+/// @param s    the string searched.
+/// @param sub  the bytes looked for; an empty `sub` occurs at 0.
+/// @return     the byte offset of the occurrence, null when there is none.
+/// @example
+///   "a.b.c".first_byte_offset(".")   // 1
+export first_byte_offset :: fn(s: string, sub: string) -> i64 | null {
+    n :: s.byte_len()
+    m :: sub.byte_len()
+    if m == 0 { return 0 }
+    if m > n  { return null }
+    first :: sub.byte_at(0)
+    for i in 0..<n - m + 1 {
+        // The first byte is compared here: `matches_at` is called only where it matches.
+        if s.byte_at(i) == first && s.matches_at(i, sub) {
+            return i
+        }
+    }
+    return null
+}
+
+/// Find the last occurrence of `sub` in `s`, by bytes.
+///
+/// @param s    the string searched.
+/// @param sub  the bytes looked for; an empty `sub` occurs at the end of `s`.
+/// @return     the byte offset of the occurrence, null when there is none.
+/// @example
+///   "a.b.c".last_byte_offset(".")   // 3
+export last_byte_offset :: fn(s: string, sub: string) -> i64 | null {
+    n :: s.byte_len()
+    m :: sub.byte_len()
+    if m == 0 { return n }
+    if m > n  { return null }
+    first :: sub.byte_at(0)
+    at := n - m
+    for at >= 0 {
+        // The first byte is compared here: `matches_at` is called only where it matches.
+        if s.byte_at(at) == first && s.matches_at(at, sub) {
+            return at
+        }
+        at -= 1
+    }
+    return null
+}
+
+/// Lets `sub in s` desugar to `s.contains(sub)`: a byte-wise search.
+string implements Contains<string> {
+    contains :: fn(self, sub: string) -> bool = self.first_byte_offset(sub) != null
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_contains :: fn() -> void {
+    assert("world" in "hello world", "contains world")
+    assert("a" in "abc", "contains first char")
+    assert(!("z" in "abc"), "does not contain z")
+    assert("" in "anything", "every string contains empty")
+}
+
+@test
+test_contains_after_partial_match :: fn() -> void {
+    // `a` starts a candidate at 0 that fails on its second byte.
+    assert("ab" in "aab", "finds ab after a false start")
+    assert(!("ab" in "aac"), "rejects a first-byte-only match")
+}
+
+@test
+test_matches_at :: fn() -> void {
+    assert("hello".matches_at(1, "ell"), "ell at 1")
+    assert(!"hello".matches_at(2, "ell"), "ell not at 2")
+    assert("hello".matches_at(5, ""), "empty at the end")
+    assert(!"hello".matches_at(3, "lol"), "runs past the end")
+    assert(!"hello".matches_at(9, ""), "offset past the end")
+}
+
+@test
+test_first_byte_offset :: fn() -> void {
+    assert_eq("a.b.c".first_byte_offset(".") else -1, 1)
+    assert_eq("abc".first_byte_offset("") else -1, 0)
+    assert_eq("abc".first_byte_offset("x") else -1, -1)
+}
+
+@test
+test_last_byte_offset :: fn() -> void {
+    assert_eq("a.b.c".last_byte_offset(".") else -1, 3)
+    assert_eq("abc".last_byte_offset("") else -1, 3)
+    assert_eq("abc".last_byte_offset("x") else -1, -1)
+}

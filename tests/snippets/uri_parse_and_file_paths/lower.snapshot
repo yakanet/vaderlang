@@ -71,6 +71,7 @@
     fn std.core.finish_buffer  // std_core$finish_buffer
     fn std.core.index_of<u8>  // std_core$index_of__u8
     fn std.core.is_utf8_continuation  // std_core$is_utf8_continuation
+    fn std.core.matches_at  // std_core$matches_at
     fn std.core.utf8_encode  // std_core$utf8_encode
     fn std.core.write_bool  // std_core$write_bool
     fn std.core.write_int  // std_core$write_int
@@ -90,7 +91,6 @@
     fn std_path$Path$Equals$equals
     fn std_path$Path$Equals$equals$guard
   std/string
-    fn std.string.matches_at  // std_string$matches_at
     fn std.string.starts_with  // std_string$starts_with
     fn std.string.to_lower  // std_string$to_lower
     fn std.string.to_lower_cp  // std_string$to_lower_cp

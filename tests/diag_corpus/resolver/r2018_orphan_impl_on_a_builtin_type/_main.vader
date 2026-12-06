@@ -1,0 +1,17 @@
+// A built-in type belongs to `std/core`, as do the traits of the prelude: this
+// module declares neither `bool` nor `Comparable`, so that impl is an orphan
+// (R2018), and `true < false` keeps no meaning a module could give it. A type of
+// the module among the trait's arguments, at any depth, makes an impl its own:
+// the one on `string` passes.
+
+module "snippet"
+
+Label :: struct { text: string }
+
+bool implements Comparable -> 0
+
+string implements Into<Iterator<Label>> {
+    into :: fn(self) -> Iterator<Label> = [Label { .text = self }].into()
+}
+
+main :: fn() -> i32 = 0

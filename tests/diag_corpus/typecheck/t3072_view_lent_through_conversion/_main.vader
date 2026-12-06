@@ -2,11 +2,13 @@
 // view of a string's bytes, lent to `poke`, which writes it. T3072.
 module "snippet"
 
-string implements Into<u8[]> {
-    into :: fn(self) -> u8[] = self.bytes()
+Bytes :: u8[]
+
+string implements Into<Bytes> {
+    into :: fn(self) -> Bytes = Bytes(self.bytes())
 }
 
-poke :: fn(b: u8[]) -> void {
+poke :: fn(b: Bytes) -> void {
     b[0] = 72
 }
 

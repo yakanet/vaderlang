@@ -94,12 +94,11 @@ lower_for_in :: fn(ctx: FnLowerCtx, for_stmt: AST.ForStmt, in_form: AST.InFor) -
 
     // No `Iterator` dispatch is reachable from the step loop for a primitive or a
     // union : emit a single `unreachable` rather than a `next()` nothing
-    // materialised. The typechecker refused the receiver (T3088) unless it was a
-    // type parameter or `Self`, only known here per instance, or a string, which
-    // iterates only when its `Iterator` impl is in scope: those are M5001.
+    // materialised. A type parameter or `Self` is known only here, per instance:
+    // that is M5001 (the typechecker refused any other receiver, T3088).
     if iter_type is PrimitiveType | RangeType | UnionType {
         checked :: ctx.types.raw_expr_type(in_form.iter)
-        if is_string_type(iter_type) || checked is TypeParamType | SelfType {
+        if checked is TypeParamType | SelfType {
             ctx.project.diags.push(lower_error(.IteratorImplMissing, span,
                 "`for x in iter` requires an Iterator impl on ${display_type(iter_type)}"))
         }

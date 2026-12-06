@@ -8,67 +8,6 @@ import "std/ascii"
 import "std/math"
 import "std/string_builder"
 
-/// True iff `sub` appears anywhere in `s`. Byte-wise scan. Module-private:
-/// callers go through `sub in s` (Contains impl below) or UFCS
-/// `s.contains(sub)`. Named distinctly from the trait method (`contains`) to
-/// avoid shadowing it inside the impl body.
-byte_contains :: fn(s: string, sub: string) -> bool = first_byte_offset(s, sub) != null
-
-// Byte offset of the first occurrence of `sub` in `s`, null when there is none.
-// An empty `sub` occurs at 0.
-first_byte_offset :: fn(s: string, sub: string) -> i64 | null {
-    n :: s.byte_len()
-    m :: sub.byte_len()
-    if m == 0 { return 0 }
-    if m > n  { return null }
-    first :: sub.byte_at(0)
-    for i in 0..<n - m + 1 {
-        // The first byte is compared here: `matches_at` is called only where it matches.
-        if s.byte_at(i) == first && s.matches_at(i, sub) {
-            return i
-        }
-    }
-    return null
-}
-
-// Byte offset of the last occurrence of `sub` in `s`, null when there is none.
-// An empty `sub` occurs at the end of `s`.
-last_byte_offset :: fn(s: string, sub: string) -> i64 | null {
-    n :: s.byte_len()
-    m :: sub.byte_len()
-    if m == 0 { return n }
-    if m > n  { return null }
-    first :: sub.byte_at(0)
-    at := n - m
-    for at >= 0 {
-        // The first byte is compared here: `matches_at` is called only where it matches.
-        if s.byte_at(at) == first && s.matches_at(at, sub) {
-            return at
-        }
-        at -= 1
-    }
-    return null
-}
-
-/// True when `sub` occurs in `s` at byte `offset`. False when `sub` would run past
-/// the end of `s`.
-///
-/// @param s       the string read.
-/// @param offset  byte offset into `s`.
-/// @param sub     the bytes expected there.
-export matches_at :: fn(s: string, offset: i64, sub: string) -> bool {
-    m :: sub.byte_len()
-    if offset > s.byte_len() || m > s.byte_len() - offset {
-        return false
-    }
-    for j in 0..<m {
-        if s.byte_at(offset + j) != sub.byte_at(j) {
-            return false
-        }
-    }
-    return true
-}
-
 /// True iff `s` starts with `prefix`. Byte-wise comparison.
 export starts_with :: fn(s: string, prefix: string) -> bool = s.matches_at(0, prefix)
 
@@ -119,40 +58,6 @@ StringChars implements Iterator<char> {
 /// @example
 ///   letters :: "héllo".chars()
 export chars :: fn(s: string) -> StringChars = StringChars { .s }
-
-// `for c in s` desugars to `for c in s.into()` via this impl: codepoints
-// are the default unit. A byte loop indexes the string: `s.byte_at(i)`. A
-// generator, so a `for` inlines this walk instead of stepping an iterator.
-string implements Into<Iterator<char>> {
-    into :: fn(self) -> Iterator<char> {
-        i: i64 = 0
-        // The length is read at every turn rather than held in a local, so the C
-        // compiler sees the bound `byte_at` checks against and drops that check.
-        // Two `yield`s, each inlining the loop body: behind one shared `yield`,
-        // the ASCII path takes two branches per codepoint in the native build
-        // (ADR 0064).
-        for i < self.byte_len() {
-            b :: self.byte_at(i)
-            if b < 0x80 {
-                i += 1
-                yield char(b)
-            } else {
-                [code, width] :: decode_tail(self, b, i)
-                i += width
-                yield char(code)
-            }
-        }
-    }
-}
-
-/// Lets `sub in s` desugar to `s.contains(sub)`. The Contains trait
-/// (std/core) is what the `in` operator dispatches through ; without this
-/// impl `in` on string falls back to "language feature unsupported" at the
-/// lower stage. The method delegates to the module-private `byte_contains`
-/// (a byte-wise scan).
-string implements Contains<string> {
-    contains :: fn(self, sub: string) -> bool = byte_contains(self, sub)
-}
 
 /// Comparator suitable for `sort(arr, compare_ascending)` : `a < b` as a
 /// function value: byte order, which is codepoint order in UTF-8.
@@ -783,32 +688,11 @@ import "std/testing"
 }
 
 
-@test test_contains :: fn() -> void {
-    assert("world" in "hello world", "contains world")
-    assert("a" in "abc", "contains first char")
-    assert(!("z" in "abc"), "does not contain z")
-    assert("" in "anything", "every string contains empty")
-}
-
-@test test_contains_after_partial_match :: fn() -> void {
-    // `a` starts a candidate at 0 that fails on its second byte.
-    assert("ab" in "aab", "finds ab after a false start")
-    assert(!("ab" in "aac"), "rejects a first-byte-only match")
-}
-
 @test test_starts_ends_with :: fn() -> void {
     assert(starts_with("hello", "hell"), "starts_with hell")
     assert(!starts_with("hello", "world"), "does not start_with world")
     assert(ends_with("hello", "llo"), "ends_with llo")
     assert(!ends_with("hello", "world"), "does not end_with world")
-}
-
-@test test_matches_at :: fn() -> void {
-    assert("hello".matches_at(1, "ell"), "ell at 1")
-    assert(!"hello".matches_at(2, "ell"), "ell not at 2")
-    assert("hello".matches_at(5, ""), "empty at the end")
-    assert(!"hello".matches_at(3, "lol"), "runs past the end")
-    assert(!"hello".matches_at(9, ""), "offset past the end")
 }
 
 @test test_trim :: fn() -> void {

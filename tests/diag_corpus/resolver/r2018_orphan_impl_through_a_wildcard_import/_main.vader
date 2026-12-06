@@ -1,0 +1,18 @@
+// The orphan rule sees a trait a wildcard import brings: this module owns neither
+// `Foo` (from `snippet/lib_a`) nor `Bar` (from `snippet/lib_b`), so bridging them
+// is an orphan impl (R2018).
+
+module "snippet"
+
+import "snippet/lib_a"
+import "snippet/lib_b"
+
+Foo implements Bar {
+    baz :: fn(self) -> i32 {
+        return self.value
+    }
+}
+
+main :: fn() -> i32 {
+    return 0
+}

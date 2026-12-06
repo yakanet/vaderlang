@@ -249,6 +249,7 @@
     fn std.core.f64.add  // std_core$f64$Add$add
     fn std.core.f64.to_string  // std_core$f64$Display$to_string
     fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.first_byte_offset  // std_core$first_byte_offset
     fn std.core.floor_log10_pow2  // std_core$floor_log10_pow2
     fn std.core.floor_log10_three_quarters_pow2  // std_core$floor_log10_three_quarters_pow2
     fn std.core.floor_log2_pow10  // std_core$floor_log2_pow10
@@ -267,6 +268,7 @@
     fn std.core.i8.to_string  // std_core$i8$Display$to_string
     fn std.core.insert_point  // std_core$insert_point
     fn std.core.is_utf8_continuation  // std_core$is_utf8_continuation
+    fn std.core.matches_at  // std_core$matches_at
     fn std.core.minus_shifted  // std_core$minus_shifted
     fn std.core.null.to_string  // std_core$null$Display$to_string
     fn std.core.plus_shifted  // std_core$plus_shifted
@@ -281,6 +283,7 @@
     fn std.core.shortest_f64  // std_core$shortest_f64
     fn std.core.shortest_f64_at  // std_core$shortest_f64_at
     fn std.core.string.add  // std_core$string$Add$add
+    fn std.core.string.contains  // std_core$string$Contains$contains
     fn std.core.string.to_string  // std_core$string$Display$to_string
     fn std.core.u16.add  // std_core$u16$Add$add
     fn std.core.u16.to_string  // std_core$u16$Display$to_string
@@ -313,11 +316,6 @@
   std/io
     fn std_io$IOErrorKind$Equals$equals
     fn std_io$IOErrorKind$Equals$equals$guard
-  std/string
-    fn std.string.byte_contains  // std_string$byte_contains
-    fn std.string.first_byte_offset  // std_string$first_byte_offset
-    fn std.string.matches_at  // std_string$matches_at
-    fn std.string.string.contains  // std_string$string$std_core$Contains$contains
   std/target
     fn std_target$Arch$Equals$equals
     fn std_target$Arch$Equals$equals$guard

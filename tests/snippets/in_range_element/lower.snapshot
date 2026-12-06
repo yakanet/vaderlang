@@ -230,9 +230,12 @@
     fn std.core.Range<i64>.contains  // std_core$Range$Contains$contains__i64
     fn std.core.Range<i64>.next  // std_core$Range$Iterator$next__i64
     fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.first_byte_offset  // std_core$first_byte_offset
     fn std.core.i32[].contains  // std_core$$array$Contains$contains__i32
     fn std.core.i64.step  // std_core$i64$Step$step
     fn std.core.i64[].contains  // std_core$$array$Contains$contains__i64
+    fn std.core.matches_at  // std_core$matches_at
+    fn std.core.string.contains  // std_core$string$Contains$contains
     fn std.core.u8[].contains  // std_core$$array$Contains$contains__u8
     fn std.core.write_bool  // std_core$write_bool
     fn std.core.write_int  // std_core$write_int
@@ -250,11 +253,6 @@
   std/io
     fn std_io$IOErrorKind$Equals$equals
     fn std_io$IOErrorKind$Equals$equals$guard
-  std/string
-    fn std.string.byte_contains  // std_string$byte_contains
-    fn std.string.first_byte_offset  // std_string$first_byte_offset
-    fn std.string.matches_at  // std_string$matches_at
-    fn std.string.string.contains  // std_string$string$std_core$Contains$contains
   std/target
     fn std_target$Arch$Equals$equals
     fn std_target$Arch$Equals$equals$guard

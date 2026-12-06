@@ -1,0 +1,1 @@
+[11:1] error[R2018] orphan impl forbidden: this module declares neither `bool` nor `Comparable`: declare a type of your own (`Name :: bool`) and implement `Comparable` on it

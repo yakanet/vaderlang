@@ -1,6 +1,6 @@
 # Traits and operators
 
-A trait names the functions a type must provide. Any type can implement one, a built-in type included, and the standard operators are traits too.
+A trait names the functions a type must provide. A module implements its own traits on any type, a built-in type included, and any trait on the types it declares; to give a standard trait to a type it does not declare, it declares a type of its own over it (`Flag :: bool`). The standard operators are traits too.
 
 ## Declaring and implementing a trait
 

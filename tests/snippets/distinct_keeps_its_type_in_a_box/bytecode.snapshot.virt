@@ -103,9 +103,9 @@ impl 12 std_core$Hash
 impl 12 std_core$Comparable
 impl 12 std_core$Add
 impl 12 std_core$Mul
+impl 12 std_core$Contains
 impl 12 std_core$Index
 impl 12 std_core$Into
-impl 12 std_core$Contains
 impl 14 std_core$Display
 impl 14 std_core$FloatBits
 impl 14 std_core$Add

@@ -1,0 +1,13 @@
+module "snippet"
+
+// A `for` over a type parameter is iterated per instance: `count(3)` walks an
+// `i32`, which has no `Iterator` impl.
+count :: fn<T>(items: T) -> i32 {
+    n := 0
+    for x in items {
+        n += 1
+    }
+    return n
+}
+
+main :: fn() -> i32 = count(3)

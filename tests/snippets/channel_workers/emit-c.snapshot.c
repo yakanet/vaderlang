@@ -1107,6 +1107,7 @@ static vader_string_t std_core$i8$Display$to_string(int8_t l0);
 static vader_box_t std_core$index_of__i64(void* l0, int64_t l1);
 static int64_t std_core$insert_point(void* l0, int64_t l1, int32_t l2, int32_t l3);
 static bool std_core$is_utf8_continuation(uint8_t l0);
+static bool std_core$matches_at(vader_string_t l0, int64_t l1, vader_string_t l2);
 static void std_core$minus_shifted(uint64_t l0, uint64_t l1, uint64_t l2, uint64_t l3, uint64_t* __o0, uint64_t* __o1);
 static vader_string_t std_core$null$Display$to_string(vader_box_t l0);
 static void std_core$plus_shifted(uint64_t l0, uint64_t l1, uint64_t l2, uint64_t l3, uint64_t* __o0, uint64_t* __o1);
@@ -1146,7 +1147,6 @@ static void std_sort$insertion_sort_range__string(void* l0, int64_t l1, int64_t 
 static void std_sort$merge_sort_range__string(void* l0, void* l1, int64_t l2, int64_t l3, void* l4);
 static void* std_sort$sort__string(vader_box_t l0, void* l1);
 static vader_string_t std_string$join(void* l0, vader_string_t l1);
-static bool std_string$matches_at(vader_string_t l0, int64_t l1, vader_string_t l2);
 static void* std_string$split(vader_string_t l0, vader_string_t l1);
 static bool std_string$starts_with(vader_string_t l0, vader_string_t l1);
 static vader_string_t std_string__builder$StringBuilder$std_core$Display$to_string(void* l0);
@@ -2260,6 +2260,31 @@ static void std_core$codepoint_at_byte(vader_string_t l0, int64_t l1, uint32_t* 
 	} else {
 		*__o1 = l4; *__o0 = ((uint32_t) (uint32_t) l3); return;
 	}
+}
+
+static bool std_core$matches_at(vader_string_t l0, int64_t l1, vader_string_t l2) {
+	int64_t l3, l4, l5;
+	uint8_t l6, l7;
+	l3 = (int64_t) vader_string_byte_len(l2);
+	l4 = (int64_t) vader_string_byte_len(l0);
+	if ((l1 > l4)) {
+		return false;
+	}
+	l4 = vader_chk_sub(i64, (int64_t) vader_string_byte_len(l0), l1);
+	if ((l3 > l4)) {
+		return false;
+	}
+	l4 = INT64_C(0);
+	while ((l4 < l3)) {
+		l5 = vader_chk_add(i64, l1, l4);
+		l6 = vader_string_byte_at(l0, (size_t) l5);
+		l7 = vader_string_byte_at(l2, (size_t) l4);
+		if (l6 != l7) {
+			return false;
+		}
+		l4 = (l4 + INT64_C(1));
+	}
+	return true;
 }
 
 static void std_core$decode_tail(vader_string_t l0, uint8_t l1, int64_t l2, uint32_t* __o0, int64_t* __o1) {
@@ -3905,7 +3930,7 @@ static void* std_string$split(vader_string_t l0, vader_string_t l1) {
 				if (l4 == INT64_C(1)) {
 					l11 = true;
 				} else {
-					l11 = std_string$matches_at(l0, l6, l1);
+					l11 = std_core$matches_at(l0, l6, l1);
 				}
 				l10 = l11;
 			} else {
@@ -3930,33 +3955,8 @@ static void* std_string$split(vader_string_t l0, vader_string_t l1) {
 
 static bool std_string$starts_with(vader_string_t l0, vader_string_t l1) {
 	bool t0;
-	t0 = std_string$matches_at(l0, INT64_C(0), l1);
+	t0 = std_core$matches_at(l0, INT64_C(0), l1);
 	return t0;
-}
-
-static bool std_string$matches_at(vader_string_t l0, int64_t l1, vader_string_t l2) {
-	int64_t l3, l4, l5;
-	uint8_t l6, l7;
-	l3 = (int64_t) vader_string_byte_len(l2);
-	l4 = (int64_t) vader_string_byte_len(l0);
-	if ((l1 > l4)) {
-		return false;
-	}
-	l4 = vader_chk_sub(i64, (int64_t) vader_string_byte_len(l0), l1);
-	if ((l3 > l4)) {
-		return false;
-	}
-	l4 = INT64_C(0);
-	while ((l4 < l3)) {
-		l5 = vader_chk_add(i64, l1, l4);
-		l6 = vader_string_byte_at(l0, (size_t) l5);
-		l7 = vader_string_byte_at(l2, (size_t) l4);
-		if (l6 != l7) {
-			return false;
-		}
-		l4 = (l4 + INT64_C(1));
-	}
-	return true;
 }
 
 static vader_box_t std_task$Channel$std_core$Iterator$next__i64(void* l0) {

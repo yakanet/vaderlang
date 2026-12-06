@@ -144,6 +144,8 @@
     fn std.core.finish_buffer  // std_core$finish_buffer
     fn std.core.is_empty  // std_core$is_empty_1
     fn std.core.is_utf8_continuation  // std_core$is_utf8_continuation
+    fn std.core.last_byte_offset  // std_core$last_byte_offset
+    fn std.core.matches_at  // std_core$matches_at
     fn std.core.utf8_encode  // std_core$utf8_encode
     fn std.core.write_bool  // std_core$write_bool
     fn std.core.write_int  // std_core$write_int
@@ -164,8 +166,6 @@
     fn std.string.contains_char  // std_string$contains_char
     fn std.string.cut_at  // std_string$cut_at
     fn std.string.index_of  // std_string$index_of
-    fn std.string.last_byte_offset  // std_string$last_byte_offset
-    fn std.string.matches_at  // std_string$matches_at
     fn std.string.parse_int  // std_string$parse_int
     fn std.string.split  // std_string$split
     fn std.string.split_last  // std_string$split_last

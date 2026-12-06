@@ -259,17 +259,9 @@ export for_in_element :: fn(iter_ty: Type, typed: TypedProgram) -> Type {
 // A receiver `for_in_element` found no element for, that is not merely a type
 // still to be decided (an unresolved one carries its own diagnostic, a type
 // parameter or `Self` is iterated per instance, an erased `Any` is not ours to
-// judge, `never` is dead code), nor a string, whose element comes from the
-// `into` of `std/string`: without that module, the lowering reports it (M5001).
-is_known_non_iterable :: fn(t: Type) -> bool {
-    if t is UnresolvedType | TypeParamType | InferVar | SelfType | AnyType | NeverType {
-        return false
-    }
-    if t is PrimitiveType {
-        return t.name != "string"
-    }
-    return true
-}
+// judge, `never` is dead code).
+is_known_non_iterable :: fn(t: Type) -> bool =
+    t !is UnresolvedType | TypeParamType | InferVar | SelfType | AnyType | NeverType
 
 // The trait a `for` over `iter_ty` would reach through several impls : `Iterator`,
 // or, for a struct that is no `Iterator` itself, the `Into` toward one

@@ -1,0 +1,1 @@
+[10:1] error[R2018] orphan impl forbidden: this module declares neither `Foo` nor `Bar`: declare a type of your own (`Name :: Foo`) and implement `Bar` on it

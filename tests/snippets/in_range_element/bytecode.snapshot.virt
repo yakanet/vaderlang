@@ -54,7 +54,7 @@ vtable std_core$Contains.contains 12 13
 vtable std_core$Contains.contains 14 17
 vtable std_core$Contains.contains 11 18
 vtable std_core$Contains.contains 15 19
-vtable std_core$Contains.contains 10 24
+vtable std_core$Contains.contains 10 20
 export main 10
 
 fn 0 snippet$wide (i64) -> bool
@@ -319,7 +319,7 @@ fn 10 snippet$main () -> i32
   local.get 2   ; __buf_0
   local.get 3   ; __off_1
   call 14   ; std_core$finish_buffer
-  call 23   ; std_console$println__string
+  call 26   ; std_console$println__string
   i64.const 28
   buffer.new
   local.set 2   ; __buf_0
@@ -367,7 +367,7 @@ fn 10 snippet$main () -> i32
   local.get 2   ; __buf_0
   local.get 3   ; __off_1
   call 14   ; std_core$finish_buffer
-  call 23   ; std_console$println__string
+  call 26   ; std_console$println__string
   i64.const 28
   buffer.new
   local.set 2   ; __buf_0
@@ -402,7 +402,7 @@ fn 10 snippet$main () -> i32
   local.get 2   ; __buf_0
   local.get 3   ; __off_1
   call 14   ; std_core$finish_buffer
-  call 23   ; std_console$println__string
+  call 26   ; std_console$println__string
   i64.const 23
   buffer.new
   local.set 2   ; __buf_0
@@ -437,7 +437,7 @@ fn 10 snippet$main () -> i32
   local.get 2   ; __buf_0
   local.get 3   ; __off_1
   call 14   ; std_core$finish_buffer
-  call 23   ; std_console$println__string
+  call 26   ; std_console$println__string
   i64.const 23
   buffer.new
   local.set 2   ; __buf_0
@@ -474,7 +474,7 @@ fn 10 snippet$main () -> i32
   local.get 2   ; __buf_0
   local.get 3   ; __off_1
   call 14   ; std_core$finish_buffer
-  call 23   ; std_console$println__string
+  call 26   ; std_console$println__string
   i64.const 4000000000
   i64.const 7
   array.new 11 2   ; i64[]
@@ -514,7 +514,7 @@ fn 10 snippet$main () -> i32
   local.get 5   ; __buf_10
   local.get 3   ; __off_1
   call 14   ; std_core$finish_buffer
-  call 23   ; std_console$println__string
+  call 26   ; std_console$println__string
   i64.const 23
   buffer.new
   local.set 2   ; __buf_0
@@ -551,7 +551,7 @@ fn 10 snippet$main () -> i32
   local.get 2   ; __buf_0
   local.get 3   ; __off_1
   call 14   ; std_core$finish_buffer
-  call 23   ; std_console$println__string
+  call 26   ; std_console$println__string
   i64.const 18
   buffer.new
   local.set 0   ; r
@@ -588,7 +588,7 @@ fn 10 snippet$main () -> i32
   local.get 0   ; r
   local.get 3   ; __off_1
   call 14   ; std_core$finish_buffer
-  call 23   ; std_console$println__string
+  call 26   ; std_console$println__string
   i64.const 30
   buffer.new
   local.set 0   ; r
@@ -666,7 +666,7 @@ fn 10 snippet$main () -> i32
   local.get 0   ; r
   local.get 3   ; __off_1
   call 14   ; std_core$finish_buffer
-  call 23   ; std_console$println__string
+  call 26   ; std_console$println__string
   i32.const 2
   i32.const 3
   i32.const 5
@@ -711,7 +711,7 @@ fn 10 snippet$main () -> i32
   local.get 1   ; xs
   local.get 3   ; __off_1
   call 14   ; std_core$finish_buffer
-  call 23   ; std_console$println__string
+  call 26   ; std_console$println__string
   string.const 11   ; "aeiou"
   call.import 0   ; std_core$Runtime$bytes
   local.set 0   ; r
@@ -752,7 +752,7 @@ fn 10 snippet$main () -> i32
   local.get 1   ; xs
   local.get 3   ; __off_1
   call 14   ; std_core$finish_buffer
-  call 23   ; std_console$println__string
+  call 26   ; std_console$println__string
   i32.const 1
   i32.const 1
   i32.shl
@@ -825,7 +825,7 @@ fn 10 snippet$main () -> i32
   local.get 1   ; xs
   local.get 3   ; __off_1
   call 14   ; std_core$finish_buffer
-  call 23   ; std_console$println__string
+  call 26   ; std_console$println__string
   i64.const 29
   buffer.new
   local.set 0   ; r
@@ -873,7 +873,7 @@ fn 10 snippet$main () -> i32
   local.get 0   ; r
   local.get 3   ; __off_1
   call 14   ; std_core$finish_buffer
-  call 23   ; std_console$println__string
+  call 26   ; std_console$println__string
   i64.const 28
   buffer.new
   local.set 0   ; r
@@ -908,7 +908,7 @@ fn 10 snippet$main () -> i32
   local.get 0   ; r
   local.get 3   ; __off_1
   call 14   ; std_core$finish_buffer
-  call 23   ; std_console$println__string
+  call 26   ; std_console$println__string
   i64.const 29
   buffer.new
   local.set 0   ; r
@@ -956,7 +956,7 @@ fn 10 snippet$main () -> i32
   local.get 0   ; r
   local.get 3   ; __off_1
   call 14   ; std_core$finish_buffer
-  call 23   ; std_console$println__string
+  call 26   ; std_console$println__string
   i32.const 0
   return
 end
@@ -1180,141 +1180,16 @@ fn 19 std_core$$array$Contains$contains__i32 (ref,i32) -> bool
   return
 end
 
-fn 20 std_console$write (u8,string) -> void
-  local buf ref
-  local sent i64
-  local $len_7 i64
-  local $len_9 i64
-  local chunk ref
-  local $len_12 i64
-  local n i32
-  local $cast_17 i64
+fn 20 std_core$string$Contains$contains (string,string) -> bool
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 21   ; std_console$write_text
-  if $L0 void
-    return
-  end $L0
-  local.get 1   ; arg 1
-  call.import 0   ; std_core$Runtime$bytes
-  local.set 2   ; buf
-  i64.const 0
-  local.set 3   ; sent
-  loop $L1 void
-    local.get 2   ; buf
-    array.len
-    local.set 4   ; $len_7
-    local.get 3   ; sent
-    local.get 4   ; $len_7
-    i64.ge
-    if $L2 void
-    else
-      local.get 2   ; buf
-      array.len
-      local.set 5   ; $len_9
-      local.get 2   ; buf
-      local.get 3   ; sent
-      local.get 5   ; $len_9
-      array.slice 14   ; u8[]
-      local.tee 6   ; chunk
-      array.len
-      local.set 7   ; $len_12
-      local.get 0   ; arg 0
-      local.get 6   ; chunk
-      local.get 7   ; $len_12
-      call 22   ; std_console$write_bytes
-      local.tee 8   ; n
-      i32.const 0
-      i32.le
-      if $L3 void
-        return
-      end $L3
-      local.get 8   ; n
-      i32.to_i64
-      local.set 9   ; $cast_17
-      local.get 3   ; sent
-      local.get 9   ; $cast_17
-      i64.checked_add
-      local.set 3   ; sent
-      br $L1
-    end $L2
-  end $L1
-  return
-end
-
-fn 21 std_console$write_text (u8,string) -> bool
-  bool.const false
-  return
-end
-
-fn 22 std_console$write_bytes (u8,ref,i64) -> i32
-  local fd i32
-  local written i64
-  local.get 0   ; arg 0
-  i32.const 0
-  i32.eq
-  if $L0 void
-    i32.const 1
-    local.set 3   ; fd
-  else
-    i32.const 2
-    local.set 3   ; fd
-  end $L0
-  local.get 3   ; fd
-  local.get 1   ; arg 1
-  local.get 2   ; arg 2
-  call.import 1   ; system_posix$sys_write
-  local.tee 4   ; written
-  i64.const 0
-  i64.lt
-  if $L1 void
-    call.import 2   ; system_posix$sys_last_errno
-    i32.const 32
-    i32.eq
-    if $L2 void
-      call.import 3   ; system_posix$sys_end_on_broken_pipe
-      local.get 4   ; written
-      i64.to_i32
-      return
-    end $L2
-    local.get 4   ; written
-    i64.to_i32
-    return
-  end $L1
-  local.get 4   ; written
-  i64.to_i32
-  return
-end
-
-fn 23 std_console$println__string (string) -> void
-  local $call_3 string
-  local.get 0   ; arg 0
-  string.const 19   ; "\n"
-  call 12   ; concat_2
-  local.set 1   ; $call_3
-  i32.const 0
-  local.get 1   ; $call_3
-  call 20   ; std_console$write
-  return
-end
-
-fn 24 std_string$string$std_core$Contains$contains (string,string) -> bool
-  local.get 0   ; arg 0
-  local.get 1   ; arg 1
-  call 25   ; std_string$byte_contains
-  return
-end
-
-fn 25 std_string$byte_contains (string,string) -> bool
-  local.get 0   ; arg 0
-  local.get 1   ; arg 1
-  call 26   ; std_string$first_byte_offset
+  call 21   ; std_core$first_byte_offset
   type_check 0   ; null
   bool.not
   return
 end
 
-fn 26 std_string$first_byte_offset (string,string) -> any
+fn 21 std_core$first_byte_offset (string,string) -> any
   local n i64
   local m i64
   local first u8
@@ -1365,7 +1240,7 @@ fn 26 std_string$first_byte_offset (string,string) -> any
         local.get 0   ; arg 0
         local.get 5   ; i
         local.get 1   ; arg 1
-        call 27   ; std_string$matches_at
+        call 22   ; std_core$matches_at
         if $L5 void
           local.get 5   ; i
           retag 2   ; i64
@@ -1383,7 +1258,7 @@ fn 26 std_string$first_byte_offset (string,string) -> any
   return
 end
 
-fn 27 std_string$matches_at (string,i64,string) -> bool
+fn 22 std_core$matches_at (string,i64,string) -> bool
   local m i64
   local $call_5 i64
   local $add_checked_14 i64
@@ -1448,5 +1323,123 @@ fn 27 std_string$matches_at (string,i64,string) -> bool
     end $L3
   end $L2
   bool.const true
+  return
+end
+
+fn 23 std_console$write (u8,string) -> void
+  local buf ref
+  local sent i64
+  local $len_7 i64
+  local $len_9 i64
+  local chunk ref
+  local $len_12 i64
+  local n i32
+  local $cast_17 i64
+  local.get 0   ; arg 0
+  local.get 1   ; arg 1
+  call 24   ; std_console$write_text
+  if $L0 void
+    return
+  end $L0
+  local.get 1   ; arg 1
+  call.import 0   ; std_core$Runtime$bytes
+  local.set 2   ; buf
+  i64.const 0
+  local.set 3   ; sent
+  loop $L1 void
+    local.get 2   ; buf
+    array.len
+    local.set 4   ; $len_7
+    local.get 3   ; sent
+    local.get 4   ; $len_7
+    i64.ge
+    if $L2 void
+    else
+      local.get 2   ; buf
+      array.len
+      local.set 5   ; $len_9
+      local.get 2   ; buf
+      local.get 3   ; sent
+      local.get 5   ; $len_9
+      array.slice 14   ; u8[]
+      local.tee 6   ; chunk
+      array.len
+      local.set 7   ; $len_12
+      local.get 0   ; arg 0
+      local.get 6   ; chunk
+      local.get 7   ; $len_12
+      call 25   ; std_console$write_bytes
+      local.tee 8   ; n
+      i32.const 0
+      i32.le
+      if $L3 void
+        return
+      end $L3
+      local.get 8   ; n
+      i32.to_i64
+      local.set 9   ; $cast_17
+      local.get 3   ; sent
+      local.get 9   ; $cast_17
+      i64.checked_add
+      local.set 3   ; sent
+      br $L1
+    end $L2
+  end $L1
+  return
+end
+
+fn 24 std_console$write_text (u8,string) -> bool
+  bool.const false
+  return
+end
+
+fn 25 std_console$write_bytes (u8,ref,i64) -> i32
+  local fd i32
+  local written i64
+  local.get 0   ; arg 0
+  i32.const 0
+  i32.eq
+  if $L0 void
+    i32.const 1
+    local.set 3   ; fd
+  else
+    i32.const 2
+    local.set 3   ; fd
+  end $L0
+  local.get 3   ; fd
+  local.get 1   ; arg 1
+  local.get 2   ; arg 2
+  call.import 1   ; system_posix$sys_write
+  local.tee 4   ; written
+  i64.const 0
+  i64.lt
+  if $L1 void
+    call.import 2   ; system_posix$sys_last_errno
+    i32.const 32
+    i32.eq
+    if $L2 void
+      call.import 3   ; system_posix$sys_end_on_broken_pipe
+      local.get 4   ; written
+      i64.to_i32
+      return
+    end $L2
+    local.get 4   ; written
+    i64.to_i32
+    return
+  end $L1
+  local.get 4   ; written
+  i64.to_i32
+  return
+end
+
+fn 26 std_console$println__string (string) -> void
+  local $call_3 string
+  local.get 0   ; arg 0
+  string.const 19   ; "\n"
+  call 12   ; concat_2
+  local.set 1   ; $call_3
+  i32.const 0
+  local.get 1   ; $call_3
+  call 23   ; std_console$write
   return
 end

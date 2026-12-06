@@ -2,8 +2,9 @@
 //
 // Runs after `wire_imports` (so the redirect table is available) and
 // before the typechecker walks bodies. Today the pass owns the R2018
-// orphan-rule check : `Type implements Trait<Args>` is legal only when
-// the current module owns `Type` *or* `Trait` (primitives exempt).
+// orphan-rule check: `Type implements Trait<Args>` is legal only when the
+// current module declares `Type`, `Trait` or one of `Args`. A built-in
+// type belongs to `std/core`, as the integers it declares do (ADR 0206).
 //
 // Lives in its own file so future project-level checks (e.g.
 // cross-module dup-decl) have a clear home.
@@ -16,13 +17,13 @@ import "toolchain/diagnostics"
 import "vader/core/symbol"
 AST :: import "toolchain/ast"
 
-/// Walk every ImplDecl in `loaded.module.files` and push R2018 when
-/// neither the for-type nor the trait is owned by `module_id`.
-/// Symbols come from `collected.symbols` and the file's import bindings
-/// (for the trait) and from `idents` (for the for-type, which IS walked
-/// through `walk_expr`). Both resolve through `wire_imports`' redirect
-/// table to follow ImportBinding to the concrete owner, and a namespace
-/// alias to its module.
+/// Walk every ImplDecl in `loaded.module.files` and push R2018 when the
+/// module declares none of the types the impl names.
+///
+/// Every name is read from `idents`, which the body walk filled through
+/// the file's whole scope (prelude and wildcard imports included), then
+/// followed through `wire_imports`' redirect table to its declaration, and
+/// a namespace alias to its module.
 ///
 /// Diagnostics are pushed into `diags` so the caller decides where
 /// they land (resolver-stage CLI surfaces, typecheck orchestrator
@@ -31,90 +32,126 @@ AST :: import "toolchain/ast"
 /// @param loaded         loaded module (we walk files[*].program.decls).
 /// @param module_id      module id used as the owner reference.
 /// @param idents         body-walker `idents` table for this module
-///                       (`ResolvedModule.idents`). Used for `for_type`.
+///                       (`ResolvedModule.idents`).
 /// @param wire_targets   import-redirect table from `wire_imports` ;
 ///                       lets us follow ImportBinding to the concrete
 ///                       export.
 /// @param diags          diagnostics sink ; R2018s appended here.
 export run_orphan_rule_check_for_module :: fn(
-    loaded: LoadedModule, module_id: string,
-    idents: Map<u64, Symbol>, wire_targets: ImportTargetTable,
+    loaded: LoadedModule,
+    module_id: string,
+    idents: Map<u64, Symbol>,
+    wire_targets: ImportTargetTable,
     diags: Diagnostic[],
 ) -> void {
     for file in loaded.module.files {
-        bindings :: file_imports(loaded.collected, file.program.file).bindings
         for decl in file.program.decls.filter_is<AST.ImplDecl>() {
-            check_orphan_rule(decl, module_id, loaded.collected.symbols, bindings,
-                idents, wire_targets, diags)
+            check_orphan_rule(decl, module_id, idents, wire_targets, diags)
         }
     }
 }
 
 check_orphan_rule :: fn(
-    decl: AST.ImplDecl, module_id: string,
-    module_symbols: Map<string, Symbol>, bindings: Map<string, Symbol>,
-    idents: Map<u64, Symbol>, wire_targets: ImportTargetTable,
+    decl: AST.ImplDecl,
+    module_id: string,
+    idents: Map<u64, Symbol>,
+    wire_targets: ImportTargetTable,
     diags: Diagnostic[],
 ) -> void {
-    trait_module :: trait_owner_module(decl, module_symbols, bindings, wire_targets) else return
-    for_sym :: for_type_owner_sym(decl.for_type, idents, wire_targets)
-    for_is_primitive := false
-    for_is_local := false
-    if for_sym is Symbol {
-        for_is_primitive = for_sym.kind == .BuiltinType
-        for_is_local = for_sym.module == module_id
+    trait_module :: trait_owner_module(decl, idents, wire_targets) else return
+    if trait_module == module_id {
+        return
     }
-    trait_is_local :: trait_module == module_id
-    if !for_is_primitive && !for_is_local && !trait_is_local {
-        diags.push(resolver_error(.OrphanImplForbidden, decl.span,
-            "${AST.impl_trait_written_name(decl)} for ${for_type_display_name(decl.for_type)} (neither type nor trait is owned by this module)"))
+    for_sym :: type_owner_sym(decl.for_type, idents, wire_targets)
+    if for_sym is Symbol && owner_module(for_sym) == module_id {
+        return
+    }
+    for argument in AST.impl_trait_args(decl) {
+        if names_own_type(argument, module_id, idents, wire_targets) {
+            return
+        }
+    }
+    trait_name :: AST.impl_trait_written_name(decl)
+    type_name :: for_type_display_name(decl.for_type)
+    detail :: "this module declares neither `${type_name}` nor `${trait_name}`: declare a type "
+        + "of your own (`Name :: ${type_name}`) and implement `${trait_name}` on it"
+    diags.push(resolver_error(.OrphanImplForbidden, decl.span, detail))
+}
+
+// Whether a type `module_id` declares appears in `t`, at any depth: an argument
+// of the trait that holds one (`Into<Label>`, `Into<Iterator<Label>>`,
+// `Into<Label | null>`) is an impl no other module can write.
+names_own_type :: fn(
+    t: AST.Expr,
+    module_id: string,
+    idents: Map<u64, Symbol>,
+    wire_targets: ImportTargetTable,
+) -> bool {
+    in_own :: (part: AST.Expr) -> names_own_type(part, module_id, idents, wire_targets)
+    // @partial: a type is written with these forms; any other expression names no type.
+    return @partial match t {
+        is AST.IdentExpr       -> is_own_type(t, module_id, idents, wire_targets)
+        is AST.ArrayTypeExpr   -> in_own(t.element)
+        is AST.GenericInstExpr -> in_own(t.callee) || t.type_args.any_match(in_own)
+        is AST.BinaryExpr      -> in_own(t.left) || in_own(t.right)
+        is AST.SeqLitExpr      -> t.elements.any_match(in_own)
+        is AST.FnTypeExpr      -> t.params.any_match(in_own) || returns_own_type(t, in_own)
+        _                      -> false
     }
 }
 
-// The module declaring the trait an impl names: that of a trait of the module or
-// of an import binding of the impl's file, or the module a namespace alias
-// imports (`Ns.Trait`). Null when the name binds to no trait.
+returns_own_type :: fn(t: AST.FnTypeExpr, in_own: fn(AST.Expr) -> bool) -> bool {
+    returned :: t.return_type else return false
+    return in_own(returned)
+}
+
+// Whether the name `t` binds to a type `module_id` declares; a type parameter
+// is no type of the module's.
+is_own_type :: fn(
+    t: AST.IdentExpr,
+    module_id: string,
+    idents: Map<u64, Symbol>,
+    wire_targets: ImportTargetTable,
+) -> bool {
+    raw :: idents[t.span.hash()] else return false
+    sym :: resolve_import_redirect(raw, wire_targets)
+    return sym.kind != .TypeParam && owner_module(sym) == module_id
+}
+
+// The module that declares `sym`, a built-in type's being `std/core`.
+owner_module :: fn(sym: Symbol) -> string =
+    if sym.kind == .BuiltinType { CORE_MODULE } else { sym.module }
+
+// The module declaring the trait an impl names, or the module a namespace
+// alias imports (`Ns.Trait`). Null when the name binds to no trait.
 trait_owner_module :: fn(
     decl: AST.ImplDecl,
-    module_symbols: Map<string, Symbol>,
-    bindings: Map<string, Symbol>,
+    idents: Map<u64, Symbol>,
     wire_targets: ImportTargetTable,
 ) -> string | null {
     head :: AST.impl_trait_head(decl)
     if head is AST.FieldExpr && head.target is AST.IdentExpr {
-        alias :: bindings[head.target.name] else return null
+        alias :: idents[head.target.span.hash()] else return null
         return wire_targets.namespace_targets[alias.id]
     }
-    trait_sym :: lookup_trait_sym(AST.impl_trait_name(decl), module_symbols, bindings, wire_targets)
-        else return null
+    if head !is AST.IdentExpr {
+        return null
+    }
+    raw :: idents[head.span.hash()] else return null
+    trait_sym :: resolve_import_redirect(raw, wire_targets)
     return if trait_sym.kind == .Trait { trait_sym.module } else { null }
 }
 
-// The trait named `name` : a declaration of the module, else an import binding of
-// the impl's file.
-lookup_trait_sym :: fn(
-    name: string,
-    module_symbols: Map<string, Symbol>,
-    bindings: Map<string, Symbol>,
+// The declaration that owns a type the impl names. An array belongs to its
+// element's owner (`MonType[]` to `MonType`'s module) ; the `T[]` of a generic
+// impl, to nobody.
+type_owner_sym :: fn(
+    t: AST.TypeExpr,
+    idents: Map<u64, Symbol>,
     wire_targets: ImportTargetTable,
 ) -> Symbol | null {
-    declared :: module_symbols[name]
-    if declared is Symbol {
-        return resolve_import_redirect(declared, wire_targets)
-    }
-    bound :: bindings[name] else return null
-    return resolve_import_redirect(bound, wire_targets)
-}
-
-// The declaration that owns the impl's type. An array belongs to its element's
-// owner (`MonType[]` to `MonType`'s module) ; the `T[]` of a generic impl, to
-// nobody.
-for_type_owner_sym :: fn(
-    t: AST.TypeExpr,
-    idents: Map<u64, Symbol>, wire_targets: ImportTargetTable,
-) -> Symbol | null {
     if t is AST.ArrayTypeExpr {
-        owner :: for_type_owner_sym(t.element, idents, wire_targets) else return null
+        owner :: type_owner_sym(t.element, idents, wire_targets) else return null
         return if owner.kind == .TypeParam { null } else { owner }
     }
     if t is AST.IdentExpr {
@@ -134,9 +171,13 @@ for_type_display_name :: fn(t: AST.TypeExpr) -> string {
     if t is AST.ArrayTypeExpr {
         return "${for_type_display_name(t.element)}[]"
     }
-    if t is AST.IdentExpr { return t.name }
+    if t is AST.IdentExpr {
+        return t.name
+    }
     if t is AST.GenericInstExpr {
-        if t.callee is AST.IdentExpr { return t.callee.name }
+        if t.callee is AST.IdentExpr {
+            return t.callee.name
+        }
     }
     return "?"
 }

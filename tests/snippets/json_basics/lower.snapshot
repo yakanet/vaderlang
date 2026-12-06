@@ -139,6 +139,7 @@
     fn std.core.is_zero  // std_core$is_zero
     fn std.core.len  // std_core$len_1
     fn std.core.limb  // std_core$limb
+    fn std.core.matches_at  // std_core$matches_at
     fn std.core.minus_shifted  // std_core$minus_shifted
     fn std.core.mul_add_small  // std_core$mul_add_small
     fn std.core.parse_f64  // std_core$parse_f64
@@ -197,7 +198,6 @@
     fn std.string.is_high_surrogate  // std_string$is_high_surrogate
     fn std.string.is_low_surrogate  // std_string$is_low_surrogate
     fn std.string.is_surrogate  // std_string$is_surrogate
-    fn std.string.matches_at  // std_string$matches_at
     fn std.string.pad_start  // std_string$pad_start
     fn std.string.parse_float  // std_string$parse_float
     fn std.string.trim_suffix  // std_string$trim_suffix

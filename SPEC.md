@@ -2019,17 +2019,30 @@ A value of the trait reaches only its instance members, even in a trait that als
 
 #### Coherence: one impl per (type, trait, arguments)
 
-A second impl of the same type, trait and trait arguments is an error, across the whole program, the `std/core` prelude included (`i32 implements Display`, `Hash` for the primitives). Impls of one trait at other arguments are allowed (*Several impls of one trait*).
+A second impl of the same type, trait and trait arguments is an error, across the whole program. Impls of one trait at other arguments are allowed (*Several impls of one trait*).
 
 ```vader
-i32 implements Display {           // error: std/core already implements
-    to_string :: fn(self) -> string = "n=${self}"
-}
+Meters :: struct { n: i32 }
+
+Meters implements Display -> "${self.n} m"
+Meters implements Display -> "${self.n} metres"     // error: a second impl
 ```
 
 Two generic impls of one trait on one base (`Wrapper<T>`, `T[]`) may not both cover an instance, whatever their bounds: `Wrapper<T> implements<T: A> Poke` beside `Wrapper<T> implements<T: B> Poke` is an error. The same check on a bare type-parameter receiver (`T implements<T: A> ...`) is planned.
 
-An impl is declared in the module of its type or of its trait (the **orphan rule**). An array type belongs to the module of its element type: `MonType[]` to that of `MonType`, `i32[]` to `std/core`.
+An impl is declared in the module of a type it names: its type, its trait, or a type among the trait's arguments, at any depth (`Into<Iterator<Label>>`) (the **orphan rule**). A built-in type belongs to `std/core`, and an array type to the module of its element type: `MonType[]` to that of `MonType`, `i32[]` to `std/core`. To implement a trait it does not declare on a type it does not declare, a module declares a type of its own over it (*Distinct types*, above).
+
+```vader
+Label :: struct { text: string }
+
+bool implements Comparable -> 0                   // error: neither is declared here
+string implements Into<Label> {                   // `Label` is declared here
+    into :: fn(self) -> Label = Label { .text = self }
+}
+
+Flag :: bool
+Flag implements Comparable -> if bool(self) == bool(other) { 0 } else if bool(self) { 1 } else { -1 }
+```
 
 #### Specialization: the instance wins
 
@@ -4437,7 +4450,7 @@ i32.zero()                       // 0: a static member
 
 remainder :: fn<T: Rem>(a: T, b: T) -> T = a % b
 remainder(7, 2)                  // error: i32 does not implement Rem
-"ell" in "hello"                 // error without import "std/string"
+"ell" in "hello"                 // true: string implements Contains<string>
 ```
 
 | Trait | Implemented by |

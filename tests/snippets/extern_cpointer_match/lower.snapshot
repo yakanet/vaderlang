@@ -82,6 +82,7 @@
   std/core
     fn std.core.index_of<u8>  // std_core$index_of__u8
     fn std.core.is_empty  // std_core$is_empty_1
+    fn std.core.matches_at  // std_core$matches_at
     fn std_core$CollectorStatistic$Equals$equals
     fn std_core$CollectorStatistic$Equals$equals$guard
     fn std_core$DecoratorTarget$Equals$equals
@@ -168,7 +169,6 @@
     fn std_path$Path$Equals$equals$guard
   std/string
     fn std.string.ends_with  // std_string$ends_with
-    fn std.string.matches_at  // std_string$matches_at
     fn std.string.starts_with  // std_string$starts_with
   std/target
     fn std_target$Arch$Equals$equals

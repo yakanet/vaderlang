@@ -1,9 +1,10 @@
 // std/core/utf8: a string's codepoints, over its bytes.
 //
 // The UTF-8 encoder and decoder, the codepoint count `len`, and the codepoint walk
-// behind `s[i]` and `s[lo..<hi]`, written over the four string primitives every
-// backend provides: `byte_len`, `byte_at`, `byte_slice` and `is_ascii`. The rest of
-// the codec (widths of a `char`, surrogates, `chars`) is in `std/string`.
+// behind `s[i]`, `s[lo..<hi]` and `for c in s`, written over the four string
+// primitives every backend provides: `byte_len`, `byte_at`, `byte_slice` and
+// `is_ascii`. The rest of the codec (widths of a `char`, surrogates, `chars`) is
+// in `std/string`.
 
 module "std/core"
 
@@ -246,6 +247,31 @@ string implements Index<Range<i64>, string> {
         }
         lo :: codepoint_offset(self, 0, r.start)
         return self.byte_slice(lo, codepoint_offset(self, lo, codepoint_count(r)))
+    }
+}
+
+// `for c in s` desugars to `for c in s.into()` via this impl: codepoints
+// are the default unit. A byte loop indexes the string: `s.byte_at(i)`. A
+// generator, so a `for` inlines this walk instead of stepping an iterator.
+string implements Into<Iterator<char>> {
+    into :: fn(self) -> Iterator<char> {
+        i: i64 = 0
+        // The length is read at every turn rather than held in a local, so the C
+        // compiler sees the bound `byte_at` checks against and drops that check.
+        // Two `yield`s, each inlining the loop body: behind one shared `yield`,
+        // the ASCII path takes two branches per codepoint in the native build
+        // (ADR 0064).
+        for i < self.byte_len() {
+            b :: self.byte_at(i)
+            if b < 0x80 {
+                i += 1
+                yield char(b)
+            } else {
+                [code, width] :: decode_tail(self, b, i)
+                i += width
+                yield char(code)
+            }
+        }
     }
 }
 

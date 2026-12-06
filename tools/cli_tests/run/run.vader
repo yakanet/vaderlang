@@ -17,7 +17,7 @@ import "std/target"
 import "tools/cli_tests/cli"
 
 // A diagnostics fixture whose program does not lower.
-LOWERING_ERROR :: "tests/diag_corpus/lower/m5001_string_iterator_not_imported/_main.vader"
+LOWERING_ERROR :: "tests/diag_corpus/lower/m5001_for_over_a_type_parameter/_main.vader"
 
 // A program whose run-time check fails, under a pending `defer`.
 OUT_OF_RANGE        :: "tests/fixtures/unwind/out_of_range.vader"

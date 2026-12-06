@@ -99,12 +99,11 @@ static bool std_core$$array$Contains$contains__i64(void* l0, int64_t l1);
 static bool std_core$$array$Contains$contains__u8(void* l0, uint8_t l1);
 static bool std_core$Range$Contains$contains__i64(void* l0, int64_t l1);
 static vader_string_t std_core$finish_buffer(void* l0, int64_t l1);
+static vader_box_t std_core$first_byte_offset(vader_string_t l0, vader_string_t l1);
+static bool std_core$matches_at(vader_string_t l0, int64_t l1, vader_string_t l2);
+static bool std_core$string$Contains$contains(vader_string_t l0, vader_string_t l1);
 static int64_t std_core$write_bool(void* l0, int64_t l1, bool l2);
 static int64_t std_core$write_string_at(void* l0, int64_t l1, vader_string_t l2);
-static bool std_string$byte_contains(vader_string_t l0, vader_string_t l1);
-static vader_box_t std_string$first_byte_offset(vader_string_t l0, vader_string_t l1);
-static bool std_string$matches_at(vader_string_t l0, int64_t l1, vader_string_t l2);
-static bool std_string$string$std_core$Contains$contains(vader_string_t l0, vader_string_t l1);
 
 typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
@@ -694,6 +693,66 @@ static bool std_core$$array$Contains$contains__i32(void* l0, int32_t l1) {
 	return false;
 }
 
+static bool std_core$string$Contains$contains(vader_string_t l0, vader_string_t l1) {
+	vader_box_t t0;
+	t0 = std_core$first_byte_offset(l0, l1);
+	return !(t0.tag == 0u);
+}
+
+static vader_box_t std_core$first_byte_offset(vader_string_t l0, vader_string_t l1) {
+	int64_t l2, l3, l5;
+	uint8_t l4;
+	int64_t t0;
+	bool t1;
+	l2 = (int64_t) vader_string_byte_len(l0);
+	l3 = (int64_t) vader_string_byte_len(l1);
+	if (l3 == INT64_C(0)) {
+		return vader_box_i64(2u, INT64_C(0));
+	}
+	if ((l3 > l2)) {
+		return vader_box_obj(0u, NULL);
+	}
+	l4 = vader_string_byte_at(l1, (size_t) INT64_C(0));
+	l5 = INT64_C(0);
+	t0 = vader_chk_sub(i64, l2, l3);
+	l2 = vader_chk_add(i64, t0, INT64_C(1));
+	while ((l5 < l2)) {
+		if (vader_string_byte_at(l0, (size_t) l5) == l4) {
+			t1 = std_core$matches_at(l0, l5, l1);
+			if (t1) {
+				return vader_box_i64(2u, l5);
+			}
+		}
+		l5 = (l5 + INT64_C(1));
+	}
+	return vader_box_obj(0u, NULL);
+}
+
+static bool std_core$matches_at(vader_string_t l0, int64_t l1, vader_string_t l2) {
+	int64_t l3, l4, l5;
+	uint8_t l6, l7;
+	l3 = (int64_t) vader_string_byte_len(l2);
+	l4 = (int64_t) vader_string_byte_len(l0);
+	if ((l1 > l4)) {
+		return false;
+	}
+	l4 = vader_chk_sub(i64, (int64_t) vader_string_byte_len(l0), l1);
+	if ((l3 > l4)) {
+		return false;
+	}
+	l4 = INT64_C(0);
+	while ((l4 < l3)) {
+		l5 = vader_chk_add(i64, l1, l4);
+		l6 = vader_string_byte_at(l0, (size_t) l5);
+		l7 = vader_string_byte_at(l2, (size_t) l4);
+		if (l6 != l7) {
+			return false;
+		}
+		l4 = (l4 + INT64_C(1));
+	}
+	return true;
+}
+
 static void std_console$write(uint8_t l0, vader_string_t l1) {
 	void* l2 = NULL;
 	void* l6 = NULL;
@@ -770,72 +829,6 @@ static void std_console$println__string(vader_string_t l0) {
 	{ vader_gc_top = gc_frame.prev; return; }
 }
 
-static bool std_string$string$std_core$Contains$contains(vader_string_t l0, vader_string_t l1) {
-	bool t0;
-	t0 = std_string$byte_contains(l0, l1);
-	return t0;
-}
-
-static bool std_string$byte_contains(vader_string_t l0, vader_string_t l1) {
-	vader_box_t t0;
-	t0 = std_string$first_byte_offset(l0, l1);
-	return !(t0.tag == 0u);
-}
-
-static vader_box_t std_string$first_byte_offset(vader_string_t l0, vader_string_t l1) {
-	int64_t l2, l3, l5;
-	uint8_t l4;
-	int64_t t0;
-	bool t1;
-	l2 = (int64_t) vader_string_byte_len(l0);
-	l3 = (int64_t) vader_string_byte_len(l1);
-	if (l3 == INT64_C(0)) {
-		return vader_box_i64(2u, INT64_C(0));
-	}
-	if ((l3 > l2)) {
-		return vader_box_obj(0u, NULL);
-	}
-	l4 = vader_string_byte_at(l1, (size_t) INT64_C(0));
-	l5 = INT64_C(0);
-	t0 = vader_chk_sub(i64, l2, l3);
-	l2 = vader_chk_add(i64, t0, INT64_C(1));
-	while ((l5 < l2)) {
-		if (vader_string_byte_at(l0, (size_t) l5) == l4) {
-			t1 = std_string$matches_at(l0, l5, l1);
-			if (t1) {
-				return vader_box_i64(2u, l5);
-			}
-		}
-		l5 = (l5 + INT64_C(1));
-	}
-	return vader_box_obj(0u, NULL);
-}
-
-static bool std_string$matches_at(vader_string_t l0, int64_t l1, vader_string_t l2) {
-	int64_t l3, l4, l5;
-	uint8_t l6, l7;
-	l3 = (int64_t) vader_string_byte_len(l2);
-	l4 = (int64_t) vader_string_byte_len(l0);
-	if ((l1 > l4)) {
-		return false;
-	}
-	l4 = vader_chk_sub(i64, (int64_t) vader_string_byte_len(l0), l1);
-	if ((l3 > l4)) {
-		return false;
-	}
-	l4 = INT64_C(0);
-	while ((l4 < l3)) {
-		l5 = vader_chk_add(i64, l1, l4);
-		l6 = vader_string_byte_at(l0, (size_t) l5);
-		l7 = vader_string_byte_at(l2, (size_t) l4);
-		if (l6 != l7) {
-			return false;
-		}
-		l4 = (l4 + INT64_C(1));
-	}
-	return true;
-}
-
 /* vtable dispatchers */
 static bool std_core$Contains$contains$$dispatch(vader_box_t recv, vader_box_t a0) {
 	switch (recv.tag) {
@@ -845,7 +838,7 @@ static bool std_core$Contains$contains$$dispatch(vader_box_t recv, vader_box_t a
 		case 14u: return std_core$$array$Contains$contains__u8(recv.payload.obj, ((uint8_t) a0.payload.i));
 		case 11u: return std_core$$array$Contains$contains__i64(recv.payload.obj, ((int64_t) a0.payload.i));
 		case 15u: return std_core$$array$Contains$contains__i32(recv.payload.obj, ((int32_t) a0.payload.i));
-		case 10u: return std_string$string$std_core$Contains$contains(recv.payload.s, a0.payload.s);
+		case 10u: return std_core$string$Contains$contains(recv.payload.s, a0.payload.s);
 		default: vader_unreachable("vtable miss in std_core$Contains.contains");
 	}
 	vader_unreachable("vtable miss in std_core$Contains.contains");

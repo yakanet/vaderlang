@@ -104,12 +104,11 @@ The rules: §3 *String literals* and §3 *String interpolation*.
 
 ## Characters
 
-A `char` holds one code point, written between single quotes. Next to an integer, it counts as its code point. A `for` over a string walks its code points (with `std/string` imported).
+A `char` holds one code point, written between single quotes. Next to an integer, it counts as its code point. A `for` over a string walks its code points.
 
 ```vader
 # module "main"
 # import "std/console"
-# import "std/string"
 # main :: fn() -> i32 {
     letter :: 'A'
     println("${letter} ${'a' - 'A'}")

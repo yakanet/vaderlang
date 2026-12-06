@@ -71,7 +71,9 @@
   std/core
     fn std.core.EnvVar[].into  // std_core$$array$Into$into__std_env_EnvVar
     fn std.core.clone<EnvVar>  // std_core$clone__std_env_EnvVar
+    fn std.core.first_byte_offset  // std_core$first_byte_offset
     fn std.core.index_of<u8>  // std_core$index_of__u8
+    fn std.core.matches_at  // std_core$matches_at
     fn std_core$CollectorStatistic$Equals$equals
     fn std_core$CollectorStatistic$Equals$equals$guard
     fn std_core$DecoratorTarget$Equals$equals
@@ -117,8 +119,6 @@
     fn std.sort.sort<EnvVar>  // std_sort$sort__std_env_EnvVar
   std/string
     fn std.string.cut_at  // std_string$cut_at
-    fn std.string.first_byte_offset  // std_string$first_byte_offset
-    fn std.string.matches_at  // std_string$matches_at
     fn std.string.split_first  // std_string$split_first
   std/target
     fn std_target$Arch$Equals$equals

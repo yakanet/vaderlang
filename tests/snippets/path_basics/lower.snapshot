@@ -104,6 +104,7 @@
     fn std.core.is_empty  // std_core$is_empty_1
     fn std.core.is_empty<string>  // std_core$is_empty__string
     fn std.core.is_utf8_continuation  // std_core$is_utf8_continuation
+    fn std.core.matches_at  // std_core$matches_at
     fn std.core.write_bool  // std_core$write_bool
     fn std.core.write_int  // std_core$write_int
     fn std.core.write_string_at  // std_core$write_string_at
@@ -148,7 +149,6 @@
   std/string
     fn std.string.ends_with  // std_string$ends_with
     fn std.string.last_index_of  // std_string$last_index_of
-    fn std.string.matches_at  // std_string$matches_at
     fn std.string.starts_with  // std_string$starts_with
   std/string_builder
     fn std.string_builder.StringBuilder.to_string  // std_string__builder$StringBuilder$std_core$Display$to_string

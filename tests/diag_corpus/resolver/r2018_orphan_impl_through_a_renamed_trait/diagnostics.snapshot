@@ -1,1 +1,1 @@
-[10:1] error[R2018] orphan impl forbidden: B for Foo (neither type nor trait is owned by this module)
+[10:1] error[R2018] orphan impl forbidden: this module declares neither `Foo` nor `B`: declare a type of your own (`Name :: Foo`) and implement `B` on it
