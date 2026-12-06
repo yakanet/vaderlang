@@ -11,7 +11,8 @@
 // and C expects the value the source writes after `=`, at the width the enum's
 // header writes. An output (`@c_out`) is no argument of the call: the Vader
 // function lends C a one-element cell and returns what C wrote there, after
-// C's own result (`extern_call_type`).
+// C's own result (`extern_call_type`). A fixed parameter (`@c_fixed`) is none
+// either: the Vader function passes the value the declaration gives it.
 
 module "vader/lower"
 
@@ -37,7 +38,7 @@ needs_extern_wrapper :: fn(fn_decl: FnDecl, params: LoweredParam[], typed: Typed
     if fn_decl.body != null || !has_compiler_decorator(fn_decl.decorators, .Extern) {
         return false
     }
-    if has_output(fn_decl) || fn_decl.params.any_match(has_length) {
+    if omits_parameters(fn_decl) || fn_decl.params.any_match(has_length) {
         return true
     }
     for p in params {
@@ -58,21 +59,21 @@ Crossing :: struct {
     argument:     LoweredExpr
 }
 
-/// How parameter `p` of the declaration crosses to the import.
+/// How parameter `p` of the declaration crosses to the import, given `arg`.
 ///
 /// @param ctx    the Vader function being lowered.
 /// @param p      the parameter, as the declaration types it.
-/// @param own    the Vader function's copy of its symbol, which the argument reads.
+/// @param arg    what the Vader function passes it: its own copy, or the value
+///               the declaration fixes.
 /// @param typed  the declaring module, to read an enum behind its symbol.
 /// @param span   the declaration's span.
 cross_parameter :: fn(
     ctx: FnLowerCtx,
     p: LoweredParam,
-    own: Symbol,
+    arg: LoweredExpr,
     typed: TypedProgram,
     span: Span,
 ) -> Crossing {
-    arg :: synth_ident(own, p.type, span)
     enum_type :: data_enum_of(p.type, typed)
         else return Crossing { .import_param = p, .argument = arg }
     width :: crossing_type(enum_type)
@@ -117,8 +118,9 @@ lower_extern_wrapper :: fn(
     import_name :: derived_mangle(entry.mangled, .ExternImport)
     import_symbol :: synthetic_symbol(next_synthetic_id(ctx), .Fn, import_name)
     own_params: LoweredParam[]: []
-    // The Vader function's copy of each parameter the call passes, by rank.
-    own_at: (LoweredParam | null)[]: []
+    // What each parameter receives, by rank: the Vader function's copy, or the
+    // value the declaration fixes ; nothing for an output.
+    passed: (LoweredExpr | null)[]: []
     import_params: LoweredParam[]: []
     args: LoweredExpr[]: []
     prelude: LoweredStmt[]: []
@@ -128,7 +130,7 @@ lower_extern_wrapper :: fn(
         if is_output_param(fn_decl.params[i]) {
             cell :: output_cell(ctx, p, i, span)
             prelude.push(cell.declaration)
-            own_at.push(null)
+            passed.push(null)
             import_params.push(LoweredParam { ...p, .type = cell.declaration.type })
             args.push(cell.reference)
             outputs.push(LoweredIndex {
@@ -139,13 +141,16 @@ lower_extern_wrapper :: fn(
             })
             continue
         }
-        // An `@extern`'s parameters have no use-site to take a symbol from, so
-        // they share id 0; a body needs one id per parameter.
-        own :: Symbol { ...p.symbol, .id = next_synthetic_id(ctx) }
-        owned :: LoweredParam { ...p, .symbol = own }
-        own_params.push(owned)
-        own_at.push(owned)
-        crossing :: cross_parameter(ctx, p, own, typed, span)
+        fixed :: fixed_value(fn_decl.params[i])
+        if fixed == null {
+            own :: own_copy(ctx, p)
+            own_params.push(own)
+            passed.push(synth_ident(own.symbol, own.type, span))
+        } else {
+            passed.push(lower_expr(ctx, fixed))
+        }
+        arg :: passed[i] else panic("lower: a parameter the call passes received nothing")
+        crossing :: cross_parameter(ctx, p, arg, typed, span)
         import_params.push(crossing.import_param)
         args.push(crossing.argument)
     }
@@ -167,8 +172,8 @@ lower_extern_wrapper :: fn(
     )
     for i in 0..<params.len() {
         length :: declared_length(fn_decl, i) else continue
-        lent :: own_at[i] else continue
-        prelude.push(length_check(fn_decl, lent, length, own_at, span))
+        lent :: passed[i] else continue
+        prelude.push(length_check(fn_decl, i, lent, length, passed, params, span))
     }
     call :: mk_lowered_call(import_symbol, args, c_return, span)
     body :: if outputs.len() == 0 {
@@ -184,6 +189,12 @@ lower_extern_wrapper :: fn(
         .origin = entry,
     }
 }
+
+// The Vader function's own copy of parameter `p`. An `@extern`'s parameters have no
+// use-site to take a symbol from, so they share id 0; a body needs one id per
+// parameter.
+own_copy :: fn(ctx: FnLowerCtx, p: LoweredParam) -> LoweredParam =
+    LoweredParam { ...p, .symbol = Symbol { ...p.symbol, .id = next_synthetic_id(ctx) } }
 
 // The cell output `p`, parameter `index` of the declaration, is lent through: a
 // one-element array holding the zero of its type.
@@ -211,22 +222,21 @@ output_cell :: fn(ctx: FnLowerCtx, p: LoweredParam, index: i64, span: Span) -> O
     }
 }
 
-// `if count < 0 || lent.len() < count { trap }`, the check that the array `lent`
-// holds the `length` elements C reads or writes through it; a literal is never
-// negative. A `u64` past `i64` turns negative in the conversion, and traps too.
+// `if count < 0 || lent.len() < count { trap }`, the check that the array `lent`,
+// parameter `index`, holds the `length` elements C reads or writes through it; a
+// literal is never negative. A `u64` past `i64` turns negative in the conversion,
+// and traps too.
 length_check :: fn(
     fn_decl: FnDecl,
-    lent: LoweredParam,
+    index: i64,
+    lent: LoweredExpr,
     length: LengthOfParameter | FixedLength,
-    own_at: (LoweredParam | null)[],
+    passed: (LoweredExpr | null)[],
+    params: LoweredParam[],
     span: Span,
 ) -> LoweredStmt {
-    count :: length_count(length, own_at, span)
-    held :: LoweredArrayLen {
-        .span,
-        .type = TY_I64,
-        .target = synth_ident(lent.symbol, lent.type, span),
-    }
+    count :: length_count(length, passed, params, span)
+    held :: LoweredArrayLen { .span, .type = TY_I64, .target = lent }
     too_few :: LoweredBinary {
         .span,
         .type = TY_BOOL,
@@ -239,38 +249,39 @@ length_check :: fn(
     } else {
         too_few
     }
-    reason :: "`${fn_decl.name}`: ${length_shortfall(fn_decl, lent, length)}"
+    reason :: "`${fn_decl.name}`: ${length_shortfall(fn_decl, index, length)}"
     return stop_if(short, reason, span)
 }
 
 // The length `length` reads, as an `i64`.
 length_count :: fn(
     length: LengthOfParameter | FixedLength,
-    own_at: (LoweredParam | null)[],
+    passed: (LoweredExpr | null)[],
+    params: LoweredParam[],
     span: Span,
 ) -> LoweredExpr {
     if length is FixedLength {
         return LoweredIntLit { .span, .type = TY_I64, .value = length.count }
     }
-    read :: own_at[length.index] else panic("lower: a `@c_length` reads an output")
-    value :: synth_ident(read.symbol, read.type, span)
-    if equals_type(read.type, TY_I64) {
+    value :: passed[length.index] else panic("lower: a `@c_length` reads an output")
+    if equals_type(params[length.index].type, TY_I64) {
         return value
     }
     return LoweredCast { .span, .type = TY_I64, .value }
 }
 
-// What the trap of `length_check` says went wrong.
+// What the trap of `length_check` on parameter `index` says went wrong.
 length_shortfall :: fn(
     fn_decl: FnDecl,
-    lent: LoweredParam,
+    index: i64,
     length: LengthOfParameter | FixedLength,
 ) -> string {
+    lent :: fn_decl.params[index].name
     if length is FixedLength {
-        return "`${lent.name}` holds fewer than ${length.count} elements"
+        return "`${lent}` holds fewer than ${length.count} elements"
     }
     read :: fn_decl.params[length.index].name
-    return "`${lent.name}` holds fewer elements than `${read}` says, or `${read}` is negative"
+    return "`${lent}` holds fewer elements than `${read}` says, or `${read}` is negative"
 }
 
 // `block` with `prelude` run first.

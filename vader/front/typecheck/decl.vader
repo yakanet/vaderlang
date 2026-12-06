@@ -218,8 +218,9 @@ declare_fn :: fn(
     if sym != null {
         declared :: mk_fn(params, return_type, quantifier_of(decl.type_params, resolved))
         typed.decl_types[sym.id] = declared
-        if has_output(decl) {
-            // The call leaves the outputs out; what crosses is checked on C's shape.
+        if omits_parameters(decl) {
+            // The call leaves outputs and fixed parameters out; what crosses is
+            // checked on C's shape.
             typed.decl_types[sym.id] = extern_call_type(decl, params, return_type)
             typed.extern_c_types[sym.id] = declared
         }
@@ -504,7 +505,7 @@ validate_param_decorators :: fn(decl: AST.FnDecl, is_extern: bool, diags: Diagno
 is_parameter_decorator :: fn(d: AST.Decorator) -> bool {
     which :: AST.compiler_decorator_of(d) else return false
     return which == .CAddress || which == .COut || which == .CWrites || which == .CType
-        || which == .CVariadic || which == .CLength
+        || which == .CVariadic || which == .CLength || which == .CFixed
 }
 
 // A decorator `which` that means something on an `@extern` only, refused on

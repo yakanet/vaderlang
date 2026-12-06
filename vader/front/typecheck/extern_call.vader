@@ -1,8 +1,10 @@
-// vader/front/typecheck/extern_call: how an `@extern` with outputs is called.
+// vader/front/typecheck/extern_call: how an `@extern` is called, and what its
+// declaration says beside its types.
 //
-// A parameter marked `@c_out` is one C writes a single value through. The call
-// leaves it out and returns the value, after C's own result when there is one:
-// `f :: fn(a: i32, @c_out b: i32) -> i32` is called `[r, b] :: f(1)`. The
+// The call leaves two kinds of parameters out. One marked `@c_out` is one C writes
+// a single value through: the call returns the value, after C's own result when
+// there is one, so `f :: fn(a: i32, @c_out b: i32) -> i32` is called
+// `[r, b] :: f(1)`. One marked `@c_fixed(value)` always receives `value`. The
 // declaration's type is that call ; its C shape stays in `extern_c_types`, which
 // the checks of what crosses read.
 
@@ -12,15 +14,17 @@ import "std/iter"
 import "toolchain/diagnostics"
 import "toolchain/span"
 import "vader/core/types"
+import "vader/front/resolver"
 
 AST :: import "toolchain/ast"
 
-/// Whether `decl` is an `@extern` with a parameter marked `@c_out`.
+/// Whether `decl` is an `@extern` whose call leaves a parameter out: an output, or
+/// a fixed one.
 ///
 /// @param decl  a function declaration.
-export has_output :: fn(decl: AST.FnDecl) -> bool =
+export omits_parameters :: fn(decl: AST.FnDecl) -> bool =
     AST.has_compiler_decorator(decl.decorators, .Extern)
-        && decl.params.any_match(is_output_param)
+        && decl.params.any_match(is_omitted_param)
 
 /// Whether `p` is an output: marked `@c_out`, so left out of the call.
 ///
@@ -28,9 +32,24 @@ export has_output :: fn(decl: AST.FnDecl) -> bool =
 export is_output_param :: fn(p: AST.FnParam) -> bool =
     AST.has_compiler_decorator(p.decorators, .COut)
 
-/// The type an `@extern` with outputs is called at: the parameters that are not
-/// `@c_out`, and a result holding C's own (unless `void`) then each output in
-/// the order of its parameter. One value alone is not a tuple.
+/// The value `@c_fixed` gives parameter `p`, as written, or null when it is not
+/// fixed.
+///
+/// @param p  a parameter of an `@extern`.
+export fixed_value :: fn(p: AST.FnParam) -> AST.Expr | null {
+    d :: AST.find_compiler_decorator(p.decorators, .CFixed) else return null
+    return AST.argument_named(d, "value", 0)
+}
+
+/// Whether the call leaves `p` out: an output, or a fixed parameter.
+///
+/// @param p  a parameter of an `@extern`.
+export is_omitted_param :: fn(p: AST.FnParam) -> bool =
+    is_output_param(p) || AST.has_compiler_decorator(p.decorators, .CFixed)
+
+/// The type an `@extern` that `omits_parameters` is called at: the parameters it
+/// does not omit, and a result holding C's own (unless `void`) then each output
+/// in the order of its parameter. One value alone is not a tuple.
 ///
 /// @param decl         the declaration.
 /// @param params       the type of each of its parameters, as declared.
@@ -44,7 +63,7 @@ export extern_call_type :: fn(decl: AST.FnDecl, params: Type[], return_type: Typ
     for i in 0..<decl.params.len() {
         if is_output_param(decl.params[i]) {
             results.push(params[i])
-        } else {
+        } else if !is_omitted_param(decl.params[i]) {
             taken.push(params[i])
         }
     }
@@ -66,9 +85,7 @@ combined_result :: fn(results: Type[]) -> Type {
 /// @param param  the parameter.
 /// @param t      its type.
 export output_fault :: fn(param: AST.FnParam, t: Type) -> string | null {
-    if AST.has_compiler_decorator(param.decorators, .CWrites)
-        || AST.has_compiler_decorator(param.decorators, .CAddress)
-        || AST.has_compiler_decorator(param.decorators, .CVariadic) {
+    if lends(param) || AST.has_compiler_decorator(param.decorators, .CVariadic) {
         return "`@c_out` stands alone: the call returns the value, nothing is lent"
     }
     if is_output_type(t) {
@@ -77,6 +94,10 @@ export output_fault :: fn(param: AST.FnParam, t: Type) -> string | null {
     return "`@c_out` takes a number, `bool`, `char` or a nullable pointer, "
         + "got `${display_type(t)}` (C writing into what the caller lends is `@c_writes`)"
 }
+
+// Whether `p` lends what the caller passes, by address: `@c_writes`, `@c_address`.
+lends :: fn(p: AST.FnParam) -> bool = AST.has_compiler_decorator(p.decorators, .CWrites)
+    || AST.has_compiler_decorator(p.decorators, .CAddress)
 
 // A type an output may have: a value C writes, with a zero to start from.
 is_output_type :: fn(t: Type) -> bool {
@@ -206,4 +227,73 @@ export reject_refused_use :: fn(
     decl :: reached else return
     reason :: refused_reason(decl) else return
     diags.push(typecheck_error(.RefusedForeignFunction, span, "`${decl.name}`: ${reason}"))
+}
+
+// ---- fixed parameters -------------------------------------------------------
+
+/// Check the value each `@c_fixed` of the `@extern` `decl` gives its parameter,
+/// against the parameter's type: the wrapper the lowering builds passes it as
+/// written. Run with the bodies, so the value is typed as an expression is.
+///
+/// @param decl   a function declaration of the module.
+/// @param typed  the module.
+/// @param diags  receives T3079 for a value of the wrong form, T3001 for one of
+///               the wrong type.
+export check_fixed_values :: fn(
+    decl: AST.FnDecl,
+    typed: TypedProgram,
+    diags: Diagnostic[],
+) -> void {
+    if !AST.has_compiler_decorator(decl.decorators, .Extern)
+        || !decl.params.any_match((p) -> fixed_value(p) != null) {
+        return
+    }
+    sym :: symbol_declared_at(typed.resolved, decl.name_span) else return
+    shape :: typed.extern_c_types[sym.id]
+    if shape !is FnType {
+        return
+    }
+    for i in 0..<decl.params.len() {
+        p :: decl.params[i]
+        value :: fixed_value(p) else continue
+        fault :: fixed_fault(p, value, typed)
+        if fault != null {
+            diags.push(typecheck_error(.InvalidParameterDecorator, p.span, fault))
+            continue
+        }
+        expected :: shape.params[i]
+        got :: check_expr(value, expected, typed, diags)
+        if !fits_argument(typed, value, got, expected) {
+            diags.push(mismatch_diagnostic(got, expected, value.span, .TypeMismatch, typed))
+        }
+    }
+}
+
+// What is wrong with `@c_fixed(value)` on `p`, or null. The value is one the
+// reader sees at the declaration: a literal, `null`, a negated number, a constant
+// or an enum variant ; and the call passing nothing, it lends nothing either.
+fixed_fault :: fn(p: AST.FnParam, value: AST.Expr, typed: TypedProgram) -> string | null {
+    if is_output_param(p) || lends(p) || AST.has_compiler_decorator(p.decorators, .CLength) {
+        return "`@c_fixed` stands alone: the call passes nothing for C to write into or count"
+    }
+    if is_fixed_value_form(value, typed) {
+        return null
+    }
+    return "`@c_fixed` takes a literal, `null`, a constant or an enum variant"
+}
+
+// Whether `value` is written as a value a declaration may fix: a literal argument
+// (`Module.CONSTANT` included), `null`, a negated number, or a constant.
+is_fixed_value_form :: fn(value: AST.Expr, typed: TypedProgram) -> bool {
+    if is_literal_argument(value) || value is AST.NullLitExpr {
+        return true
+    }
+    if value is AST.UnaryExpr {
+        return value.op == .Neg && value.operand is AST.IntLitExpr | AST.FloatLitExpr
+    }
+    if value is AST.IdentExpr {
+        sym :: typed.resolved.idents[value.span.hash()] else return false
+        return sym.kind == .Const
+    }
+    return false
 }

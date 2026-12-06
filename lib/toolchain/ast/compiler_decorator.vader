@@ -21,6 +21,7 @@ export CompilerDecorator :: enum(DecoratorName) {
     Assert      { .text = "assert" },
     CAddress    { .text = "c_address" },
     CBlocking   { .text = "c_blocking" },
+    CFixed      { .text = "c_fixed" },
     CHeader     { .text = "c_header" },
     CLength     { .text = "c_length" },
     COut        { .text = "c_out" },
@@ -55,6 +56,7 @@ export compiler_decorator_named :: fn(name: string) -> CompilerDecorator | null 
     "assert"       -> .Assert
     "c_address"    -> .CAddress
     "c_blocking"   -> .CBlocking
+    "c_fixed"      -> .CFixed
     "c_header"     -> .CHeader
     "c_length"     -> .CLength
     "c_out"        -> .COut
@@ -127,9 +129,9 @@ import "std/testing"
 @test
 test_a_compiler_decorator_reads_back_from_its_name :: fn() -> void {
     every: CompilerDecorator[]: [
-        .Alias, .AllowUnused, .Assert, .CAddress, .CBlocking, .CHeader, .CLength, .COut,
-        .CRefused, .CStruct, .CType, .CVariadic, .CWrites, .Comptime, .Deprecated, .Displayable,
-        .Ensures, .Extern, .Interceptor, .Internal, .MainThread, .NoReturn, .Partial,
+        .Alias, .AllowUnused, .Assert, .CAddress, .CBlocking, .CFixed, .CHeader, .CLength,
+        .COut, .CRefused, .CStruct, .CType, .CVariadic, .CWrites, .Comptime, .Deprecated,
+        .Displayable, .Ensures, .Extern, .Interceptor, .Internal, .MainThread, .NoReturn, .Partial,
         .Returns, .Singleton, .Target, .Test, .Unreachable,
     ]
     for which in every {
