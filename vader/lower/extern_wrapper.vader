@@ -1,12 +1,15 @@
-// vader/lower/extern_values: an `@extern` taking an enum with variant data.
+// vader/lower/extern_wrapper: an `@extern` whose call needs Vader around it.
 //
-// Such an enum stores its variant's rank, and C expects the value the source
-// writes after `=`. The declaration lowers to two functions: a Vader one under
-// the declaration's own name and symbol, which converts each such argument and
-// calls the import, and the import itself under a name of its own, taking the
-// width the enum's header writes. A call reaches the Vader one whether it names
-// the declaration or holds it as a value, on either backend, so no call site
-// converts anything.
+// Some of what crosses to C is ordinary Vader work. Such a declaration lowers to
+// two functions: a Vader one under the declaration's own name and symbol, which
+// prepares each argument (`cross_parameter`) and calls the import, and the import
+// itself under a name of its own, taking what C receives. A call reaches the
+// Vader one whether it names the declaration or holds it as a value, on either
+// backend, so no call site converts anything.
+//
+// An enum with variant data crosses as a value: it stores its variant's rank,
+// and C expects the value the source writes after `=`, at the width the enum's
+// header writes.
 
 module "vader/lower"
 
@@ -21,13 +24,12 @@ import "vader/lower/ir"
 import "vader/support/integer"
 
 /// Whether `fn_decl` is an `@extern` that has to lower through
-/// `lower_extern_through_values`: one of its parameters is an enum with
-/// variant data.
+/// `lower_extern_wrapper`: one of its parameters needs Vader work to cross.
 ///
 /// @param fn_decl  the declaration.
 /// @param params   its parameters, typed.
 /// @param typed    the declaring module, to read an enum behind its symbol.
-takes_enum_values :: fn(fn_decl: FnDecl, params: LoweredParam[], typed: TypedProgram) -> bool {
+needs_extern_wrapper :: fn(fn_decl: FnDecl, params: LoweredParam[], typed: TypedProgram) -> bool {
     if fn_decl.body != null || !has_compiler_decorator(fn_decl.decorators, .Extern) {
         return false
     }
@@ -39,9 +41,42 @@ takes_enum_values :: fn(fn_decl: FnDecl, params: LoweredParam[], typed: TypedPro
     return false
 }
 
-/// Lower `@extern` `entry`, which takes an enum with variant data, to the Vader
-/// function that converts each such argument to its written value, at the width
-/// the header writes, and calls the import. The function keeps the
+// What one parameter of the Vader function hands the import: the parameter the
+// import declares, and the argument passed to it.
+Crossing :: struct {
+    import_param: LoweredParam
+    argument:     LoweredExpr
+}
+
+/// How parameter `p` of the declaration crosses to the import.
+///
+/// @param ctx    the Vader function being lowered.
+/// @param p      the parameter, as the declaration types it.
+/// @param own    the Vader function's copy of its symbol, which the argument reads.
+/// @param typed  the declaring module, to read an enum behind its symbol.
+/// @param span   the declaration's span.
+cross_parameter :: fn(
+    ctx: FnLowerCtx,
+    p: LoweredParam,
+    own: Symbol,
+    typed: TypedProgram,
+    span: Span,
+) -> Crossing {
+    arg :: synth_ident(own, p.type, span)
+    enum_type :: data_enum_of(p.type, typed) else return Crossing { .import_param = p, .argument = arg }
+    width :: crossing_type(enum_type)
+    return Crossing {
+        .import_param = LoweredParam { ...p, .type = width },
+        .argument = LoweredCast {
+            .span,
+            .type = width,
+            .value = lower_enum_value(ctx, arg, enum_type, span),
+        },
+    }
+}
+
+/// Lower `@extern` `entry`, which `needs_extern_wrapper`, to the Vader function
+/// that prepares each argument and calls the import. The function keeps the
 /// declaration's name, symbol and parameters; the import goes to
 /// `project_ctx.synth_decls`, which the module driver drains beside it.
 ///
@@ -53,7 +88,7 @@ takes_enum_values :: fn(fn_decl: FnDecl, params: LoweredParam[], typed: TypedPro
 /// @param params       its parameters, typed.
 /// @param return_type  its result.
 /// @return             the Vader function.
-lower_extern_through_values :: fn(
+lower_extern_wrapper :: fn(
     project_ctx: LowerProjectCtx,
     entry: MonoEntry,
     typed: TypedProgram,
@@ -76,21 +111,9 @@ lower_extern_through_values :: fn(
         // they share id 0; a body needs one id per parameter.
         own :: Symbol { ...p.symbol, .id = next_synthetic_id(ctx) }
         own_params.push(LoweredParam { ...p, .symbol = own })
-        arg :: synth_ident(own, p.type, span)
-        enum_type :: data_enum_of(p.type, typed) else {
-            import_params.push(p)
-            args.push(arg)
-            continue
-        }
-        width :: crossing_type(enum_type)
-        import_params.push(LoweredParam { ...p, .type = width })
-        args.push(
-            LoweredCast {
-                .span,
-                .type = width,
-                .value = lower_enum_value(ctx, arg, enum_type, span),
-            },
-        )
+        crossing :: cross_parameter(ctx, p, own, typed, span)
+        import_params.push(crossing.import_param)
+        args.push(crossing.argument)
     }
     // Its own symbol, so neither of the two identities `emit/bytecode/emit` indexes a
     // function by is shared with the Vader function.

@@ -174,8 +174,8 @@ lower_fn_decl :: fn(
     }
     return_type :: return_type_of(fn_decl, types)
     entry :: stub_entry(fn_decl, typed)
-    if takes_enum_values(fn_decl, params, typed) {
-        return lower_extern_through_values(
+    if needs_extern_wrapper(fn_decl, params, typed) {
+        return lower_extern_wrapper(
             project_ctx,
             entry,
             typed,

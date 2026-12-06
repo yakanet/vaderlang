@@ -245,8 +245,8 @@ fn_metadata :: fn(d: LoweredFnDecl) -> FnMetadata {
     fn_decl :: d.origin.decl
     if fn_decl is FnDecl {
         extern_name = extern_symbol_of(fn_decl)
-        // A body is the Vader function an `@extern` taking an enum with variant
-        // data lowers to (`lower/extern_values.vader`), not the import.
+        // A body is the Vader function an `@extern` lowers to when its call needs
+        // Vader around it (`lower/extern_wrapper.vader`), not the import.
         is_extern = d.body == null && has_compiler_decorator(fn_decl.decorators, .Extern)
         c_variadic_fixed = i32(c_variadic_start(fn_decl))
     }
