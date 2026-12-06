@@ -1,0 +1,11 @@
+# stdout
+sum of 4: 10
+sum of 2: 3
+sum of 0: 0
+filled [7, 7, 7]
+sum of three: 6
+asking for 5
+# stderr
+vader: trap: reached unreachable: `sum`: `values` holds fewer elements than `count` says, or `count` is negative
+# exit
+134

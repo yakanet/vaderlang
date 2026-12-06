@@ -1,0 +1,9 @@
+// `@c_length` on a parameter that is not an array: T3079.
+//
+// It counts the elements C reads or writes through a lent array; a scalar has
+// none to count.
+module "snippet"
+
+@extern clear :: fn(@c_length(4) n: i32) -> void
+
+main :: fn() -> i32 { return 0 }

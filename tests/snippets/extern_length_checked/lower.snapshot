@@ -1,0 +1,112 @@
+# Lower
+
+## snippet
+  snippet.sum :: fn(values: i32[], count: i64) -> i32 {  // snippet$sum
+      if (count < i64(0)) || (@array.len(values) < count) {
+          @unreachable("`sum`: `values` holds fewer elements than `count` says, or `count` is negative")
+      }
+      snippet$sum$extern_import(values, count)
+  }
+  snippet.fill :: fn(out: i32[], count: u64, value: i32) -> void {  // snippet$fill
+      if (i64(count) < i64(0)) || (@array.len(out) < i64(count)) {
+          @unreachable("`fill`: `out` holds fewer elements than `count` says, or `count` is negative")
+      }
+      snippet$fill$extern_import(out, count, value)
+  }
+  snippet.sum_of_three :: fn(values: i32[]) -> i32 {  // snippet$sum_of_three
+      if @array.len(values) < i64(3) {
+          @unreachable("`sum_of_three`: `values` holds fewer than 3 elements")
+      }
+      snippet$sum_of_three$extern_import(values)
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      values: i32[] = [1, 2, 3, 4] :i32[]
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(30))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "sum of 4: ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.sum(values, i64(4)))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(30))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "sum of 2: ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.sum(values, i64(2)))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(30))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "sum of 0: ")
+          __off_5 = std.core.write_int(__buf_4, __off_5, snippet.sum([] :i32[], i64(0)))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      filled: i32[] = [0, 0, 0] :i32[]
+      snippet.fill(filled, u64(3), 7)
+      std.console.println<string>(concat_2("filled ", std.core.i32[].to_string(filled)))
+      std.console.println<string>({
+          __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(34))
+          __off_7: i64 = 0
+          __off_7 = std.core.write_string_at(__buf_6, __off_7, "sum of three: ")
+          __off_7 = std.core.write_int(__buf_6, __off_7, snippet.sum_of_three(values))
+          std.core.finish_buffer(__buf_6, __off_7)
+      } :string)
+      std.console.println<string>("asking for 5")
+      std.console.println<string>({
+          __buf_8: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
+          __off_9: i64 = 0
+          __off_9 = std.core.write_int(__buf_8, __off_9, snippet.sum(values, i64(5)))
+          std.core.finish_buffer(__buf_8, __off_9)
+      } :string)
+      return 0
+  }
+  snippet$sum$extern_import :: fn(values: i32[], count: i64) -> i32
+  snippet$fill$extern_import :: fn(out: i32[], count: u64, value: i32) -> void
+  snippet$sum_of_three$extern_import :: fn(values: i32[]) -> i32
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.format_signed  // std_core$format_signed
+    fn std.core.i32.to_string  // std_core$i32$Display$to_string
+    fn std.core.i32[].to_string  // std_core$$array$Display$to_string__i32
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

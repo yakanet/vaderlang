@@ -3672,6 +3672,7 @@ Decorators are written with `@`. The compiler's own, in the table below, are ins
 | `@c_address` | parameter of an `@extern` fn | Lends the parameter by address, for C to read (§13) |
 | `@c_writes` | parameter of an `@extern` fn | Lends the parameter by address, for C to write (§13) |
 | `@c_out` | parameter of an `@extern` fn | An output: left out of the call, which returns what C writes (§13) |
+| `@c_length(count)` | array parameter of an `@extern` fn | How many elements C reads or writes through it, checked at each call (§13) |
 | `@c_type("size_t")` | parameter or result of an `@extern` fn | The C spelling of an integer type, or of what an array points to (§13) |
 | `@c_header("<header.h>")` | `@extern` fn | Takes the prototype from a C header (§13) |
 | `@c_struct`, `@c_struct("struct name")` | struct | Mirrors a C struct (§13), named by an optional C type name |
@@ -3944,9 +3945,9 @@ An array of structs, mirrors included, does not cross. Lend the array of their m
 The following are errors:
 
 - any other decorator of the compiler on a parameter (a declared decorator may go there, §12 *Writing a declared decorator*);
-- `@c_address`, `@c_writes`, `@c_out` or `@c_variadic` on a declaration rather than on one of its parameters;
-- `@c_address`, `@c_writes`, `@c_out` or `@c_variadic` on a parameter of a function that is not `@extern`;
-- an argument to one of them;
+- `@c_address`, `@c_writes`, `@c_out`, `@c_length` or `@c_variadic` on a declaration rather than on one of its parameters;
+- `@c_address`, `@c_writes`, `@c_out`, `@c_length` or `@c_variadic` on a parameter of a function that is not `@extern`;
+- an argument to one of them other than `@c_length`;
 - `@c_address` on any other type;
 - `@c_address` beside `@c_writes`, which lends the argument by address already.
 
@@ -3977,6 +3978,18 @@ frexp :: fn(x: f64, @c_out exponent: i32) -> f64
 A parameter marked `@c_out` is not an argument of the call: C receives the address of a cell, and the call returns what C wrote there. The call returns C's own result first, unless it is `void`, then each output in the order of its parameters. Several values come back as a tuple, a single one as itself: `fn(@c_out n: i32) -> void` is called `n :: f()`.
 
 The cell starts at zero, `false`, or `null`, so an output is a number, `bool`, `char`, a distinct type over one of them, or a `CPointer | null`. Any other type is an error, as is `@c_out` beside `@c_address`, `@c_writes` or `@c_variadic`.
+
+### `@c_length`: how many elements C reads or writes
+
+```vader
+@c_header("<unistd.h>")
+@extern(symbol = "read")
+sys_read :: fn(fd: i32, @c_writes @c_length(count) buf: u8[], count: u64) -> i64
+```
+
+`@c_length` on an array parameter says how many elements C reads or writes through it: another parameter of the function, of an integer type, or an integer literal (`@c_length(3)`). Each call checks it before C runs: an array holding fewer elements, or a negative length, stops the program.
+
+`@c_length` on a parameter that is not an array is an error, as is a length that names an output, a parameter of another type, or anything other than a parameter or a literal.
 
 ### `@c_header`: letting the header own the prototype
 

@@ -125,6 +125,19 @@ export c_writes :: decorator(.Parameter) {}
 /// ```
 export c_out :: decorator(.Parameter) {}
 
+/// On an array parameter of an `@extern` function: how many elements C reads or
+/// writes through it. A call whose array holds fewer, or whose length is
+/// negative, stops the program before C runs.
+///
+/// ```
+/// @extern(LIBC, "read")
+/// read :: fn(fd: i32, @c_writes @c_length(count) buffer: u8[], count: u64) -> i64
+/// ```
+export c_length :: decorator(.Parameter) {
+    /// Another parameter of the function, an integer, or an integer literal.
+    length: CLength
+}
+
 /// The C type the callee declares for an integer parameter, for what an array
 /// parameter points to, or for the result when written on the function.
 ///
