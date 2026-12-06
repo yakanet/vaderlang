@@ -1,0 +1,200 @@
+// tools/cimport/macros: the `#define` of a header whose value is an integer,
+// from `cc -dM -E`.
+//
+// A value is folded when it is an integer expression over literals and macros
+// already folded: `0x40`, `0170000`, `(SQLITE_IOERR | (1<<8))`, `-1`. Anything
+// else (a cast, a compound literal, a call) is left out.
+
+module "cimport"
+
+import "std/collections"
+import "std/iter"
+import "std/numbers"
+import "std/string"
+
+export CMacro :: struct {
+    name: string
+    value: i64
+}
+
+/// Fold every `#define` of `text` whose name starts with one of `prefixes`.
+///
+/// @param text      the output of `cc -dM -E`.
+/// @param prefixes  the names to keep, by prefix.
+export fold_macros :: fn(text: string, prefixes: string[]) -> CMacro[] {
+    written :: Map<string, string> {}
+    order: string[]: []
+    for line in text.split("\n") {
+        if !line.starts_with("#define ") {
+            continue
+        }
+        rest :: line.byte_slice(8, line.byte_len())
+        [name, value] :: rest.split_first(" ") else continue
+        if name.contains_char('(') {
+            continue
+        }
+        written[name] = value.trim()
+        order.push(name)
+    }
+    folded :: Map<string, i64> {}
+    out: CMacro[]: []
+    for name in order {
+        if !prefixes.any_match(p -> name.starts_with(p)) {
+            continue
+        }
+        value :: fold(written, folded, name, 0) else continue
+        out.push(CMacro { .name = name, .value = value })
+    }
+    return out
+}
+
+fold :: fn(written: Map<string, string>, folded: Map<string, i64>, name: string, depth: i32) -> i64 | null {
+    known :: folded[name] else null
+    if known != null {
+        return known
+    }
+    text :: written[name] else return null
+    if depth > 16 {
+        return null
+    }
+    e :: Folder { .tokens = tokenize(text), .written = written, .folded = folded, .depth = depth }
+    value :: expression(e, 0) else return null
+    if e.at != e.tokens.len() {
+        return null
+    }
+    folded[name] = value
+    return value
+}
+
+Folder :: struct {
+    tokens: string[]
+    at: i64 = 0
+    written: Map<string, string>
+    folded: Map<string, i64>
+    depth: i32
+}
+
+current :: fn(e: Folder) -> string = if e.at < e.tokens.len() { e.tokens[e.at] } else { "" }
+
+// Binding power of a binary operator; 0 for none.
+power :: fn(op: string) -> i32 = match op {
+    "|"       -> 1
+    "^"       -> 2
+    "&"       -> 3
+    "<" | ">" -> 4
+    "+" | "-" -> 5
+    "*" | "/" -> 6
+    _         -> 0
+}
+
+expression :: fn(e: Folder, min: i32) -> i64 | null {
+    left := operand(e) else return null
+    for {
+        op := e.current()
+        // `<<` and `>>` arrive as two tokens.
+        if (op == "<" || op == ">") && e.at + 1 < e.tokens.len() && e.tokens[e.at + 1] == op {
+            op = "${op}${op}"
+        }
+        p :: power(op.byte_slice(0, 1))
+        if p == 0 || p <= min {
+            return left
+        }
+        e.at += op.byte_len()
+        right :: expression(e, p) else return null
+        left = apply(op, left, right) else return null
+    }
+}
+
+apply :: fn(op: string, a: i64, b: i64) -> i64 | null = match op {
+    "|"  -> a | b
+    "^"  -> a ^ b
+    "&"  -> a & b
+    "<<" -> a << b
+    ">>" -> a >> b
+    "+"  -> a + b
+    "-"  -> a - b
+    "*"  -> a * b
+    "/"  -> if b == 0 { null } else { a / b }
+    _    -> null
+}
+
+operand :: fn(e: Folder) -> i64 | null {
+    t :: e.current()
+    e.at += 1
+    if t == "(" {
+        inner :: expression(e, 0) else return null
+        if e.current() != ")" {
+            return null
+        }
+        e.at += 1
+        return inner
+    }
+    if t == "-" {
+        v :: operand(e) else return null
+        return -v
+    }
+    if t == "~" {
+        v :: operand(e) else return null
+        return ~v
+    }
+    if t != "" && is_digit(t.byte_at(0)) {
+        return integer_literal(t)
+    }
+    if t != "" && is_word_byte(t.byte_at(0)) {
+        return fold(e.written, e.folded, t, e.depth + 1)
+    }
+    return null
+}
+
+integer_literal :: fn(written: string) -> i64 | null {
+    digits := written
+    for digits.byte_len() > 0 && "uUlL".contains_char(char(digits.byte_at(digits.byte_len() - 1))) {
+        digits = digits.byte_slice(0, digits.byte_len() - 1)
+    }
+    if digits.starts_with("0x") || digits.starts_with("0X") {
+        return parse_int_in_base(digits.byte_slice(2, digits.byte_len()), 16) else null
+    }
+    if digits.byte_len() > 1 && digits.starts_with("0") {
+        return parse_int_in_base(digits.byte_slice(1, digits.byte_len()), 8) else null
+    }
+    return parse_int_in_base(digits, 10) else null
+}
+
+/// The constants, as Vader.
+export macros_text :: fn(macros: CMacro[]) -> string {
+    lines: string[]: []
+    for m in macros {
+        // A `#define` has no type: an `i32` where the value fits, as C's `int`.
+        if m.value >= -2147483648 && m.value <= 2147483647 {
+            lines.push("export ${m.name}: i32: ${m.value}\n")
+        } else {
+            lines.push("export ${m.name}: i64: ${m.value}\n")
+        }
+    }
+    return lines.join("")
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_fold_macros_expression :: fn() -> void {
+    text :: "#define SQLITE_IOERR 10\n#define SQLITE_IOERR_READ (SQLITE_IOERR | (1<<8))\n"
+    got :: fold_macros(text, ["SQLITE_"])
+    assert_eq(got.len(), 2)
+    assert_eq(got[1].value, 266)
+}
+
+@test
+test_fold_macros_octal_and_suffix :: fn() -> void {
+    got :: fold_macros("#define S_IFMT 0170000\n#define BIG 0x10UL\n", ["S_", "BIG"])
+    assert_eq(got[0].value, 61440)
+    assert_eq(got[1].value, 16)
+}
+
+@test
+test_fold_macros_cast_left_out :: fn() -> void {
+    got :: fold_macros("#define SQLITE_STATIC ((sqlite3_destructor_type)0)\n", ["SQLITE_"])
+    assert_eq(got.len(), 0)
+}
