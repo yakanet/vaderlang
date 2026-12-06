@@ -86,7 +86,7 @@ static vader_string_t std_numbers$digits_in_base(uint64_t l0, uint64_t l1, bool 
 	};
 	vader_gc_top = &gc_frame;
 	if (l0 == INT64_C(0)) {
-		{ vader_gc_top = gc_frame.prev; return 545u; }
+		{ vader_gc_top = gc_frame.prev; return 548u; }
 	}
 	vader_array_t* _a0_arr = vader_array_new(30u, 0u, 11u, 687u);
 	l3 = (void*) _a0_arr;
@@ -125,7 +125,7 @@ static vader_string_t std_numbers$digits_in_base(uint64_t l0, uint64_t l1, bool 
 	vader_array_t* _a1_arr = vader_array_new(31u, 0u, 0u, 688u);
 	t1 = (void*) _a1_arr;
 	vader_struct_std_string__builder$StringBuilder_t* _a2_obj = (vader_struct_std_string__builder$StringBuilder_t*) vader_gc_alloc(sizeof(vader_struct_std_string__builder$StringBuilder_t));
-	vader_obj_header_init(_a2_obj, 1225u);
+	vader_obj_header_init(_a2_obj, 1226u);
 	_a2_obj->f_parts = t1;
 	l6 = (void*) _a2_obj;
 	l7 = vader_array_length(((vader_array_t*) l3));
@@ -161,7 +161,7 @@ static void* std_numbers$digits_of(vader_string_t l0, int64_t l1) {
 		vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 1u, gc_stack_objs, 4u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	l3 = std_string$split_first(l0, 482u);
+	l3 = std_string$split_first(l0, 485u);
 	if (l3 == NULL) {
 		vader_struct___Tuple_string_string_66940ed4_t* _a1_obj = &_a0_storage;
 		vader_obj_header_init(_a1_obj, 720u);
@@ -255,7 +255,7 @@ static vader_string_t std_numbers$format_1(double l0, void* l1) {
 	l4 = std_numbers$rounded_for(t2, l1, l3);
 	if ((l0 < 0.0)) {
 		t1 = ((vader_struct_std_numbers$DecimalDigits_t*) l4)->f_digits;
-		l5 = t1 != 545u;
+		l5 = t1 != 548u;
 	} else {
 		l5 = false;
 	}
@@ -325,7 +325,7 @@ static vader_string_t std_numbers$grouped(vader_string_t l0, vader_string_t l1, 
 	vader_array_t* _a0_arr = vader_array_new(31u, 0u, 0u, 688u);
 	t0 = (void*) _a0_arr;
 	vader_struct_std_string__builder$StringBuilder_t* _a1_obj = (vader_struct_std_string__builder$StringBuilder_t*) vader_gc_alloc(sizeof(vader_struct_std_string__builder$StringBuilder_t));
-	vader_obj_header_init(_a1_obj, 1225u);
+	vader_obj_header_init(_a1_obj, 1226u);
 	_a1_obj->f_parts = t0;
 	l5 = (void*) _a1_obj;
 	l6 = vader_string_byte_slice(l0, INT64_C(0), l4);
@@ -440,7 +440,7 @@ static vader_string_t std_numbers$integer_digits(void* l0) {
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_std_numbers$DecimalDigits_t*) l0)->f_point;
 	if ((t0 <= INT64_C(0))) {
-		{ vader_gc_top = gc_frame.prev; return 545u; }
+		{ vader_gc_top = gc_frame.prev; return 548u; }
 	}
 	l1 = ((vader_struct_std_numbers$DecimalDigits_t*) l0)->f_point;
 	t1 = ((vader_struct_std_numbers$DecimalDigits_t*) l0)->f_digits;
@@ -553,7 +553,7 @@ static vader_box_t std_numbers$parse_int_in_base_1(void* l0, int32_t l1) {
 	vader_gc_top = &gc_frame;
 	l3 = std_numbers$parse_uint_in_base_1(l0, l1);
 	l4 = l3;
-	if (l3.tag == 1223u) {
+	if (l3.tag == 1224u) {
 		t0 = l4.payload.obj;
 		{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
 	}
@@ -564,8 +564,8 @@ static vader_box_t std_numbers$parse_int_in_base_1(void* l0, int32_t l1) {
 		{ vader_box_t __vret = vader_box_i64(692u, ((int64_t) (uint64_t) l2)); vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	vader_struct_std_string$ParseError_t* _a0_obj = (vader_struct_std_string$ParseError_t*) vader_gc_alloc(sizeof(vader_struct_std_string$ParseError_t));
-	vader_obj_header_init(_a0_obj, 1223u);
-	_a0_obj->f_msg = 3084u;
+	vader_obj_header_init(_a0_obj, 1224u);
+	_a0_obj->f_msg = 3095u;
 	t0 = (void*) _a0_obj;
 	{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -604,8 +604,8 @@ static vader_box_t std_numbers$parse_uint_in_base_1(void* l0, int32_t l1) {
 	t0 = std_core$is_empty__u8(l0);
 	if (t0) {
 		vader_struct_std_string$ParseError_t* _a0_obj = (vader_struct_std_string$ParseError_t*) vader_gc_alloc(sizeof(vader_struct_std_string$ParseError_t));
-		vader_obj_header_init(_a0_obj, 1223u);
-		_a0_obj->f_msg = 2409u;
+		vader_obj_header_init(_a0_obj, 1224u);
+		_a0_obj->f_msg = 2417u;
 		t1 = (void*) _a0_obj;
 		{ vader_box_t __vret = vader_ref_box(t1); vader_gc_top = gc_frame.prev; return __vret; }
 	}
@@ -625,16 +625,16 @@ static vader_box_t std_numbers$parse_uint_in_base_1(void* l0, int32_t l1) {
 		l10 = std_ascii$hex_value(t4);
 		if (l10.tag == 0u) {
 			vader_struct_std_string$ParseError_t* _a2_obj = (vader_struct_std_string$ParseError_t*) vader_gc_alloc(sizeof(vader_struct_std_string$ParseError_t));
-			vader_obj_header_init(_a2_obj, 1223u);
-			_a2_obj->f_msg = 2799u;
+			vader_obj_header_init(_a2_obj, 1224u);
+			_a2_obj->f_msg = 2809u;
 			t1 = (void*) _a2_obj;
 			{ vader_box_t __vret = vader_ref_box(t1); vader_gc_top = gc_frame.prev; return __vret; }
 		}
 		l9 = ((uint8_t) l10.payload.i);
 		if ((((int32_t) (uint8_t) l9) >= l1)) {
 			vader_struct_std_string$ParseError_t* _a3_obj = (vader_struct_std_string$ParseError_t*) vader_gc_alloc(sizeof(vader_struct_std_string$ParseError_t));
-			vader_obj_header_init(_a3_obj, 1223u);
-			_a3_obj->f_msg = 2799u;
+			vader_obj_header_init(_a3_obj, 1224u);
+			_a3_obj->f_msg = 2809u;
 			t1 = (void*) _a3_obj;
 			{ vader_box_t __vret = vader_ref_box(t1); vader_gc_top = gc_frame.prev; return __vret; }
 		}
@@ -650,8 +650,8 @@ static vader_box_t std_numbers$parse_uint_in_base_1(void* l0, int32_t l1) {
 		}
 		if (l11) {
 			vader_struct_std_string$ParseError_t* _a4_obj = (vader_struct_std_string$ParseError_t*) vader_gc_alloc(sizeof(vader_struct_std_string$ParseError_t));
-			vader_obj_header_init(_a4_obj, 1223u);
-			_a4_obj->f_msg = 3084u;
+			vader_obj_header_init(_a4_obj, 1224u);
+			_a4_obj->f_msg = 3095u;
 			t1 = (void*) _a4_obj;
 			{ vader_box_t __vret = vader_ref_box(t1); vader_gc_top = gc_frame.prev; return __vret; }
 		}
@@ -727,7 +727,7 @@ static void* std_numbers$round_at(void* l0, int64_t l1) {
 				vader_array_t* _a3_arr = vader_array_new(31u, 0u, 0u, 688u);
 				t3 = (void*) _a3_arr;
 				vader_struct_std_string__builder$StringBuilder_t* _a4_obj = (vader_struct_std_string__builder$StringBuilder_t*) vader_gc_alloc(sizeof(vader_struct_std_string__builder$StringBuilder_t));
-				vader_obj_header_init(_a4_obj, 1225u);
+				vader_obj_header_init(_a4_obj, 1226u);
 				_a4_obj->f_parts = t3;
 				l5 = (void*) _a4_obj;
 				t0 = ((vader_struct_std_numbers$DecimalDigits_t*) l0)->f_digits;
@@ -743,7 +743,7 @@ static void* std_numbers$round_at(void* l0, int64_t l1) {
 				l4 = std_string__builder$StringBuilder$std_core$Display$to_string(l5);
 				l7 = ((vader_struct_std_numbers$DecimalDigits_t*) l0)->f_point;
 				vader_struct_std_numbers$DecimalDigits_t* _a6_obj = (vader_struct_std_numbers$DecimalDigits_t*) vader_gc_alloc(sizeof(vader_struct_std_numbers$DecimalDigits_t));
-				vader_obj_header_init(_a6_obj, 1220u);
+				vader_obj_header_init(_a6_obj, 1221u);
 				_a6_obj->f_digits = l4;
 				_a6_obj->f_point = l7;
 				t3 = (void*) _a6_obj;
@@ -752,8 +752,8 @@ static void* std_numbers$round_at(void* l0, int64_t l1) {
 			t5 = ((vader_struct_std_numbers$DecimalDigits_t*) l0)->f_point;
 			l3 = vader_chk_add(i64, t5, INT64_C(1));
 			vader_struct_std_numbers$DecimalDigits_t* _a7_obj = (vader_struct_std_numbers$DecimalDigits_t*) vader_gc_alloc(sizeof(vader_struct_std_numbers$DecimalDigits_t));
-			vader_obj_header_init(_a7_obj, 1220u);
-			_a7_obj->f_digits = 550u;
+			vader_obj_header_init(_a7_obj, 1221u);
+			_a7_obj->f_digits = 553u;
 			_a7_obj->f_point = l3;
 			t3 = (void*) _a7_obj;
 			{ void* __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
@@ -816,7 +816,7 @@ static vader_string_t std_numbers$scientific_text(void* l0, int64_t l1) {
 	l7 = (void*) vader_buffer_new((size_t) (INT64_C(21) + l5));
 	l5 = INT64_C(0);
 	l5 = std_core$write_string_at(l7, l5, l3);
-	l5 = std_core$write_string_at(l7, l5, 2381u);
+	l5 = std_core$write_string_at(l7, l5, 2389u);
 	l5 = std_core$write_string_at(l7, l5, l4);
 	l2 = std_math$abs_2(l2);
 	l5 = std_core$write_int(l7, l5, l2);
@@ -837,8 +837,8 @@ static void* std_numbers$shortest_digits(double l0) {
 	};
 	vader_gc_top = &gc_frame;
 	t0 = std_core$f64$Display$to_string(l0);
-	l1 = std_string$trim_prefix(t0, 469u);
-	l2 = std_string$split_first(l1, 2381u);
+	l1 = std_string$trim_prefix(t0, 472u);
+	l2 = std_string$split_first(l1, 2389u);
 	if (l2 == NULL) {
 		t1 = std_numbers$digits_of(l1, INT64_C(0));
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -852,12 +852,12 @@ static void* std_numbers$shortest_digits(double l0) {
 
 static vader_string_t std_numbers$sign_text(bool l0, uint8_t l1) {
 	if (l0) {
-		return 469u;
+		return 472u;
 	}
 	if (!(l1 == INT32_C(1))) {
 		return 0u;
 	}
-	return 427u;
+	return 430u;
 }
 
 vader_string_t std_numbers$strip_numeric_text(vader_string_t l0, int32_t l1) {
@@ -879,7 +879,7 @@ vader_string_t std_numbers$strip_numeric_text(vader_string_t l0, int32_t l1) {
 	}
 	l3 = (int64_t) vader_string_byte_len(l0);
 	l4 = vader_string_byte_slice(l0, l2, l3);
-	t0 = std_string$string$std_core$Contains$contains(l4, 1249u);
+	t0 = std_core$string$Contains$contains(l4, 1252u);
 	if (!(t0)) {
 		{ vader_string_t __vret = l4; vader_gc_top = gc_frame.prev; return __vret; }
 	}
@@ -898,7 +898,7 @@ vader_string_t std_numbers$to_fixed(double l0, int64_t l1) {
 	};
 	vader_gc_top = &gc_frame;
 	vader_struct_std_numbers$DecimalFormat_t* _a0_obj = (vader_struct_std_numbers$DecimalFormat_t*) vader_gc_alloc(sizeof(vader_struct_std_numbers$DecimalFormat_t));
-	vader_obj_header_init(_a0_obj, 1221u);
+	vader_obj_header_init(_a0_obj, 1222u);
 	_a0_obj->f_sign = (uint8_t) 0;
 	_a0_obj->f_separator = 0u;
 	_a0_obj->f_group = INT64_C(3);
@@ -962,7 +962,7 @@ static void* std_numbers$trimmed(vader_string_t l0, int64_t l1) {
 		l6 = vader_string_byte_slice(l0, l3, l4);
 		l3 = vader_chk_sub(i64, l1, l3);
 		vader_struct_std_numbers$DecimalDigits_t* _a2_obj = (vader_struct_std_numbers$DecimalDigits_t*) vader_gc_alloc(sizeof(vader_struct_std_numbers$DecimalDigits_t));
-		vader_obj_header_init(_a2_obj, 1220u);
+		vader_obj_header_init(_a2_obj, 1221u);
 		_a2_obj->f_digits = l6;
 		_a2_obj->f_point = l3;
 		t2 = (void*) _a2_obj;
@@ -983,7 +983,7 @@ static vader_string_t std_numbers$with_point(vader_string_t l0, vader_string_t l
 	vader_gc_top = &gc_frame;
 	l3 = std_string$pad_end(l1, l2, 48u);
 	if (!(l3 == 0u)) {
-		t0 = concat_3(l0, 482u, l3);
+		t0 = concat_3(l0, 485u, l3);
 		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	{ vader_string_t __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }

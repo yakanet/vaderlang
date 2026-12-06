@@ -28,7 +28,7 @@ vader_string_t std_env$current_executable_location(void) {
 	l1 = (void*) _a2_arr;
 	t1 = vader_host_system_darwin$ns_get_executable_path(l0, l1);
 	if (t1 != INT32_C(0)) {
-		{ vader_gc_top = gc_frame.prev; return 482u; }
+		{ vader_gc_top = gc_frame.prev; return 485u; }
 	}
 	vader_array_t* _a3_arr = vader_array_new(34u, 1u, 1u, 693u);
 	((uint8_t*) _a3_arr->buf->slots)[vader_array_offset(_a3_arr) + 0u] = (uint8_t) INT32_C(0);
@@ -42,7 +42,7 @@ vader_string_t std_env$current_executable_location(void) {
 		t4 = std_path$to_path(t2);
 		{ vader_string_t __vret = t4; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	{ vader_gc_top = gc_frame.prev; return 482u; }
+	{ vader_gc_top = gc_frame.prev; return 485u; }
 }
 
 vader_string_t std_env$current_working_directory(void) {
@@ -127,5 +127,5 @@ static vader_string_t std_env$system_current_working_directory(void) {
 		t3 = std_path$to_path(t2);
 		{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	{ vader_gc_top = gc_frame.prev; return 482u; }
+	{ vader_gc_top = gc_frame.prev; return 485u; }
 }
