@@ -749,8 +749,12 @@ imported_module :: fn(project: LoadedProject, path: string) -> string | null {
     return found.folder
 }
 
-// The modules `edges` reaches from `start`, `start` included.
-reached_from :: fn(start: string, edges: Map<string, string[]>) -> Set<string> {
+/// The modules `edges` reaches from `start`, `start` included.
+///
+/// @param start  the module the walk starts at, by id.
+/// @param edges  by module id, the ids of the modules it reads
+///               (`module_dependencies`).
+export reached_from :: fn(start: string, edges: Map<string, string[]>) -> Set<string> {
     seen :: Set<string> {}
     pending: string[]: [start]
     for !pending.is_empty() {

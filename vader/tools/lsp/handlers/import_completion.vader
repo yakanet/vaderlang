@@ -271,18 +271,8 @@ path_item :: fn(module: string, replaced: SpanRange) -> JsonValue {
 /// @param program  the file, as parsed.
 /// @param module   the module imported.
 export import_edit :: fn(program: AST.Program, module: string) -> JsonValue {
-    line :: "import \"${module}\"\n"
-    run :: import_run(program.decls)
-    for d in run {
-        if compare_ascending(module, d.path) {
-            return insertion_json(d.span.start.line - 1, line)
-        }
-    }
-    if run.len() > 0 {
-        return insertion_json(run[run.len() - 1].span.end.line, line)
-    }
-    header :: program.module else return insertion_json(0, "${line}\n")
-    return insertion_json(header.span.end.line, "\n${line}")
+    insertion :: import_insertion(program, module)
+    return edit_json(insertion.range, insertion.new_text)
 }
 
 // A `TextEdit` inserting `text` at the start of the 0-based `line`.

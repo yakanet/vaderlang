@@ -45,7 +45,14 @@ export handle_code_action :: fn(state: ServerState, params: JsonValue) -> JsonVa
     [line, col] :: state.span_point(
         file_path, range_field(params, "start", "line"), range_field(params, "start", "character"),
     )
-    ctx :: ActionCtx { .source = sf.content }
+    ctx :: ActionCtx {
+        .source = sf.content,
+        .typed = cached.result.typed,
+        .line,
+        .column = col,
+        .program = sf.program,
+        .importable = (name) -> importable_into(state, file_path, cached.project, name),
+    }
     li :: new_line_index(sf.content, state.position_encoding)
 
     items: JsonValue[]: []
@@ -139,9 +146,12 @@ settled_range :: fn(edit: SettledEdit, li: LineIndex) -> SpanRange {
 }
 
 // Encode one `CodeAction` carrying a single-file `WorkspaceEdit` that replaces
-// the action's target span with its rewritten text.
+// the action's target span with its rewritten text, and makes its other edits.
 code_action_json :: fn(r: ActionResult, uri: string, li: LineIndex) -> JsonValue {
     edits: JsonValue[]: [edit_json(span_to_range_json(r.target_span, li), r.new_text)]
+    for extra in r.extra_edits {
+        edits.push(edit_json(extra.range, extra.new_text))
+    }
     return JsonObject { .entries = code_action_of(r.title, r.kind, uri, edits) }
 }
 

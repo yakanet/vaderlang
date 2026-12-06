@@ -29,6 +29,7 @@ import "std/sort"
 AST :: import "toolchain/ast"
 Parse :: import "toolchain/parser"
 import "toolchain/span"
+import "vader/tools/lsp/protocol"
 
 /// The organize-imports source action. Registered in `registry::all_source_actions`.
 organize_imports_action :: fn() -> SourceAction = SourceAction {
@@ -64,6 +65,39 @@ organize_imports_apply :: fn(decls: AST.Decl[], ctx: ActionCtx) -> ActionResult 
         .kind = "source.organizeImports", .title = "Organize imports",
         .target_span = region, .new_text = rendered,
     }
+}
+
+/// The edit adding `import "module"` to `program`: in its head block, before the
+/// first import whose path sorts after it, else after the last one ; below the
+/// `module` line when the file imports nothing.
+///
+/// @param program  the file, as parsed.
+/// @param module   the module imported.
+export import_insertion :: fn(program: AST.Program, module: string) -> ActionEdit {
+    line :: "import \"${module}\"\n"
+    run :: import_run(program.decls)
+    for d in run {
+        if compare_ascending(module, d.path) {
+            return line_insertion(d.span.start.line - 1, line)
+        }
+    }
+    last :: run.last()
+    if last != null {
+        return line_insertion(last.span.end.line, line)
+    }
+    header :: program.module else return line_insertion(0, "${line}\n")
+    return line_insertion(header.span.end.line, "\n${line}")
+}
+
+// The edit inserting `text` at the start of the 0-based `line`.
+line_insertion :: fn(line: i32, text: string) -> ActionEdit {
+    at :: SpanRange {
+        .start_line = line,
+        .start_character = 0,
+        .end_line = line,
+        .end_character = 0,
+    }
+    return ActionEdit { .range = at, .new_text = text }
 }
 
 // ---- block discovery & safety ---------------------------------------------

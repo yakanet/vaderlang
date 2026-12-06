@@ -12,6 +12,7 @@ module "vader/tools/lsp/analysis"
 
 import "std/collections"
 import "std/iter"
+import "std/string"
 import "std/uri"
 import "toolchain/diagnostics"
 import "toolchain/parser"
@@ -274,6 +275,33 @@ module_among :: fn(state: ServerState, name: string, roots: SearchRoots) -> Disc
         return entry
     }
     return module_named(state, name, roots.paths)
+}
+
+/// Whether the document `path` may import the module `name` whole: `name`
+/// resolves, and does not reach the document's module through its imports,
+/// which the import would close into a cycle.
+///
+/// @param state    carries the roots and the open documents.
+/// @param path     the document's filesystem path.
+/// @param project  the project the document was typed in, its module the entry.
+/// @param name     the module, as an `import` spells it.
+export importable_into :: fn(
+    state: ServerState, path: string, project: LoadedProject, name: string,
+) -> bool {
+    loaded :: project.modules.values().find((m) -> m.module.module_name == name)
+    if loaded != null {
+        return project.entry !in reached_from(loaded.module.id, module_dependencies(project))
+    }
+    // Not loaded, its imports are unknown: the modules of one root may import
+    // each other, so a document under the root holding `name` may be reached.
+    roots :: roots_of_document(state, path)
+    found :: module_named(state, name, roots.paths) else return false
+    for root in roots.paths {
+        if found.folder == "${root.dir}/${name}" {
+            return !path.starts_with("${root.dir}/")
+        }
+    }
+    return true
 }
 
 /// The roots a load from `path` searches, as `document_roots`.

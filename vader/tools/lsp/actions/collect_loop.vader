@@ -1,0 +1,554 @@
+// vader/tools/lsp/actions/collect_loop: a loop filling an empty array -> a chain.
+//
+// Rewrites the loop under the cursor that only pushes into an array declared
+// empty right above it as a `map` / `filter` chain drained by `collect()`. A
+// `return` of the array right after the loop takes the chain in its place.
+//
+//   out: Name[]: []
+//   for d in decls {
+//       if d.public {
+//           out.push(d.name)
+//       }
+//   }
+//
+// becomes `out: Name[]: decls.filter(d -> d.public).map(d -> d.name).collect()`.
+//
+// The chain gives what the loop gave only under conditions the text cannot show,
+// so the action reads the typed program and declines otherwise:
+//
+// - `collect()` builds an array of the type it is handed, where the loop pushed
+//   into the declared one: the pushed value must have the element type exactly
+//   (a `Sq` pushed into a `Shape[]` declines) ;
+// - a value whose type comes from its slot (a free literal, `[...]`, `.Variant`)
+//   has no slot in a lambda ;
+// - a lambda keeps fewer narrowings than the loop body: a name the loop reads
+//   narrowed, or a condition narrowing anything but the loop variable it pushes
+//   (`filter_is`, `filter_not_null`), declines.
+//
+// The chain reads `std/iter`: the action imports it where the file does not, in
+// the sorted import block. It declines in `std/iter` itself, whose loops may be
+// the very functions the chain would call, where the file may not import it
+// (`ActionCtx.importable`: a cycle), and where the file imports it otherwise than
+// whole.
+//
+// The rest of the block is kept byte for byte.
+
+module "vader/tools/lsp/actions"
+
+import "std/iter"
+import "std/string"
+import "std/string_builder"
+import "toolchain/span"
+import "vader/core/types"
+import "vader/front/typecheck"
+import "vader/tools/fmt"
+import "vader/tools/lsp/protocol"
+AST :: import "toolchain/ast"
+
+/// The loop -> `map` / `filter` chain action. Registered in `registry::all_actions`.
+collect_loop_action :: fn() -> CodeAction = CodeAction {
+    .kind          = "refactor.rewrite",
+    .title         = "Write the loop as a `map` / `filter` chain",
+    .is_applicable = has_collecting_loop,
+    .apply         = rewrite_collecting_loop,
+    .extra_edits   = chain_import,
+}
+
+/// The module the chain's `map`, `filter` and `collect` come from.
+ITER_MODULE :: "std/iter"
+
+// A loop filling an empty array, as the action rewrites it.
+CollectingLoop :: struct {
+    /// `out: T[]: []`, the array declared empty.
+    declared: AST.LetStmt
+    /// The name `declared` binds.
+    array:    AST.SimpleBinding
+    loop:     AST.ForStmt
+    /// What the loop walks.
+    walked:   AST.Expr
+    /// The loop variable's name, which each lambda takes as its parameter.
+    variable: string
+    /// The test the push sits under, if any.
+    test:     AST.Expr | null
+    /// The value pushed.
+    pushed:   AST.Expr
+    /// `return out` right after the loop, which takes the chain.
+    returned: AST.ReturnStmt | null
+}
+
+has_collecting_loop :: fn(node: AST.Expr, ctx: ActionCtx) -> bool =
+    node is AST.BlockExpr && collecting_loop(node, ctx) != null
+
+rewrite_collecting_loop :: fn(node: AST.Expr, ctx: ActionCtx) -> string {
+    if node !is AST.BlockExpr {
+        return ""
+    }
+    found :: collecting_loop(node, ctx) else return ""
+    links :: chain_links(found, ctx.source) else return ""
+    out :: StringBuilder {}
+    out.append(ctx.source.byte_slice(node.span.start.offset, found.declared.span.start.offset))
+    out.append(chain_statement(found, links, ctx.source))
+    out.append(ctx.source.byte_slice(region_end(found).offset, node.span.end.offset))
+    return out.to_string()
+}
+
+// ---- recognising the loop -------------------------------------------------
+
+// The loop of `block` under the cursor that the action rewrites, or null.
+collecting_loop :: fn(block: AST.BlockExpr, ctx: ActionCtx) -> CollectingLoop | null {
+    typed :: ctx.typed else return null
+    for i in 0..<block.stmts.len() - 1 {
+        found :: loop_at(block.stmts, i) else continue
+        if !holds_cursor(found, ctx) {
+            continue
+        }
+        if !keeps_meaning(found, typed, ctx.source) || iter_import(ctx) is ChainUnreachable {
+            return null
+        }
+        return found
+    }
+    return null
+}
+
+// The statements from `i` read as a loop filling an empty array, or null.
+loop_at :: fn(stmts: AST.Stmt[], i: i64) -> CollectingLoop | null {
+    declared :: stmts[i]
+    if declared !is AST.LetStmt || declared.ty == null {
+        return null
+    }
+    binding :: declared.binding
+    value :: declared.value
+    if binding !is AST.SimpleBinding || value !is AST.SeqLitExpr || value.elements.len() != 0 {
+        return null
+    }
+    loop :: stmts[i + 1]
+    if loop !is AST.ForStmt || loop.label != null || loop.is_comptime {
+        return null
+    }
+    form :: loop.form
+    if form !is AST.InFor {
+        return null
+    }
+    variable :: loop_variable(form.loop_var) else return null
+    [test, push] :: guarded_push(loop.body) else return null
+    pushed :: pushed_into(push, binding.name) else return null
+    return CollectingLoop {
+        .declared,
+        .array = binding,
+        .loop,
+        .walked = form.iter,
+        .variable,
+        .test,
+        .pushed,
+        .returned = returned_after(stmts, i + 2, binding.name),
+    }
+}
+
+// The name of the loop variable, or null for `_` or a destructuring pattern.
+loop_variable :: fn(v: AST.LoopVar) -> string | null = match v {
+    is AST.NamedVar       -> if v.name == "_" { null } else { v.name }
+    is AST.DestructureVar -> null
+    is AST.DiscardVar     -> null
+}
+
+// The one expression `block` holds, or null.
+only_expr :: fn(block: AST.BlockExpr) -> AST.Expr | null {
+    if block.stmts.len() == 0 {
+        return block.trailing
+    }
+    only :: block.stmts[0]
+    if block.stmts.len() != 1 || block.trailing != null || only !is AST.ExprStmt {
+        return null
+    }
+    return only.expr
+}
+
+// The body of the loop read as `push(...)` or `if c { push(...) }`: the test
+// (null for none) and the call.
+guarded_push :: fn(body: AST.BlockExpr) -> [AST.Expr | null, AST.Expr] | null {
+    inner :: only_expr(body) else return null
+    if inner !is AST.IfExpr {
+        return [null, inner]
+    }
+    if inner.else_branch != null {
+        return null
+    }
+    push :: only_expr(inner.then_block) else return null
+    return [inner.cond, push]
+}
+
+// The value `call` pushes when it is `name.push(v)`, or null.
+pushed_into :: fn(call: AST.Expr, name: string) -> AST.Expr | null {
+    if call !is AST.CallExpr || call.args.len() != 1 {
+        return null
+    }
+    callee :: call.callee
+    if callee !is AST.FieldExpr || callee.field != "push" {
+        return null
+    }
+    target :: callee.target
+    if target !is AST.IdentExpr || target.name != name {
+        return null
+    }
+    arg :: call.args[0]
+    if arg.name != null || arg.spread {
+        return null
+    }
+    return arg.value
+}
+
+// `return name` at `stmts[i]`, or null.
+returned_after :: fn(stmts: AST.Stmt[], i: i64, name: string) -> AST.ReturnStmt | null {
+    if i >= stmts.len() {
+        return null
+    }
+    after :: stmts[i]
+    if after !is AST.ReturnStmt {
+        return null
+    }
+    value :: after.value
+    if value !is AST.IdentExpr || value.name != name {
+        return null
+    }
+    return after
+}
+
+// Where the rewritten statements end: the loop, or the `return` it folds.
+region_end :: fn(found: CollectingLoop) -> Position {
+    returned :: found.returned else return found.loop.span.end
+    return returned.span.end
+}
+
+// Whether the cursor lies on the rewritten statements.
+holds_cursor :: fn(found: CollectingLoop, ctx: ActionCtx) -> bool {
+    rewritten :: Span { .start = found.declared.span.start, .end = region_end(found) }
+    return span_contains(rewritten, ctx.line, ctx.column)
+}
+
+// ---- what the chain must keep ---------------------------------------------
+
+// Whether the chain gives what the loop gave (see the file header).
+keeps_meaning :: fn(found: CollectingLoop, typed: TypedProgram, source: string) -> bool {
+    // The values of a type (`for k in Kind`) are no value a chain starts from.
+    if found.walked.id in typed.walked_types {
+        return false
+    }
+    array :: found.array.name
+    if needs_its_slot(found.pushed) || leaves_or_writes(found.pushed, array) {
+        return false
+    }
+    test :: found.test
+    if test != null && leaves_or_writes(test, array) {
+        return false
+    }
+    filter :: narrowing_filter(found, source)
+    if test != null && filter == null && narrows(test) {
+        return false
+    }
+    return pushes_the_element_type(found, typed) && reads_no_narrowed_name(found, filter, typed)
+}
+
+// A value whose type comes from the slot it fills, which a lambda body lacks.
+needs_its_slot :: fn(e: AST.Expr) -> bool {
+    if e is AST.UnaryExpr {
+        return needs_its_slot(e.operand)
+    }
+    return e is AST.IntLitExpr | AST.FloatLitExpr | AST.CharLitExpr | AST.NullLitExpr
+        | AST.SeqLitExpr | AST.DotVariantExpr | AST.LambdaExpr | AST.IfExpr | AST.MatchExpr
+}
+
+// Whether `e` leaves the loop, writes a binding, or reads `array`, the array
+// being filled.
+leaves_or_writes :: fn(e: AST.Expr, array: string) -> bool {
+    escapes: bool[]: []
+    AST.inspect(e, n -> flag_escape(n, array, escapes))
+    return escapes.len() > 0
+}
+
+// `inspect` takes statements as well as expressions, which `find_expr` does not.
+flag_escape :: fn(n: AST.Node, array: string, escapes: bool[]) -> AST.Walk {
+    leaves :: n is AST.ReturnStmt | AST.BreakStmt | AST.ContinueStmt | AST.YieldStmt
+    writes :: n is AST.AssignStmt | AST.DestructureAssignStmt
+    if leaves || writes || (n is AST.IdentExpr && n.name == array) {
+        escapes.push(true)
+        return .Stop
+    }
+    return .Descend
+}
+
+// Whether `test` narrows anything: an `is` test, or a comparison with `null`.
+narrows :: fn(test: AST.Expr) -> bool = AST.find_expr(test, is_narrowing) != null
+
+is_narrowing :: fn(e: AST.Expr) -> bool {
+    if e !is AST.BinaryExpr {
+        return false
+    }
+    compares_null :: (e.op == .Eq || e.op == .Neq)
+        && (e.left is AST.NullLitExpr || e.right is AST.NullLitExpr)
+    return e.op == .Is || compares_null
+}
+
+// The filter keeping the narrowing of a test on the pushed loop variable alone:
+// `filter_is<T>()` for `x is T`, `filter_not_null()` for `x != null` ; null for
+// any other test, or none.
+narrowing_filter :: fn(found: CollectingLoop, source: string) -> string | null {
+    test :: found.test
+    if test !is AST.BinaryExpr || !is_variable(found.pushed, found) {
+        return null
+    }
+    if !is_variable(test.left, found) {
+        return null
+    }
+    if test.op == .Is {
+        return "filter_is<${test.right.span.text_in(source)}>()"
+    }
+    if test.op == .Neq && test.right is AST.NullLitExpr {
+        return "filter_not_null()"
+    }
+    return null
+}
+
+is_variable :: fn(e: AST.Expr, found: CollectingLoop) -> bool =
+    e is AST.IdentExpr && e.name == found.variable
+
+// Whether the value pushed has the declared element type exactly.
+pushes_the_element_type :: fn(found: CollectingLoop, typed: TypedProgram) -> bool {
+    declared :: typed.local_types[found.array.name_span.hash()] else return false
+    if declared !is ArrayType {
+        return false
+    }
+    pushed :: typed.expr_types[found.pushed.id] else return false
+    return equals_type(pushed, declared.element)
+}
+
+// Whether no name the test or the value reads is narrowed there: a lambda keeps
+// fewer narrowings than the loop body. The loop variable is the lambda's own, and
+// a test `filter` writes is no lambda.
+reads_no_narrowed_name :: fn(
+    found: CollectingLoop, filter: string | null, typed: TypedProgram,
+) -> bool {
+    names: AST.IdentExpr[]: []
+    AST.inspect(found.pushed, n -> collect_ident(n, names))
+    test :: found.test
+    if test != null && filter == null {
+        AST.inspect(test, n -> collect_ident(n, names))
+    }
+    for name in names {
+        if name.name != found.variable && read_narrowed(name, typed) {
+            return false
+        }
+    }
+    return true
+}
+
+collect_ident :: fn(n: AST.Node, names: AST.IdentExpr[]) -> AST.Walk {
+    if n is AST.IdentExpr {
+        names.push(n)
+    }
+    return .Descend
+}
+
+// Whether `name`, a local or a parameter, is read with a type narrower than its
+// declared one. A binding whose declared type is unknown counts as narrowed.
+read_narrowed :: fn(name: AST.IdentExpr, typed: TypedProgram) -> bool {
+    sym :: typed.resolved.idents[name.span.hash()] else return false
+    if sym.kind != .Local && sym.kind != .Param && sym.kind != .Binding {
+        return false
+    }
+    at :: sym.defined_at else return true
+    declared :: declared_type(at, typed) else return true
+    read :: typed.expr_types[name.id] else return true
+    return !equals_type(declared, read)
+}
+
+declared_type :: fn(at: Span, typed: TypedProgram) -> Type | null {
+    local :: typed.local_types[at.hash()]
+    if local != null {
+        return local
+    }
+    return typed.param_types[at.hash()]
+}
+
+// ---- importing std/iter ---------------------------------------------------
+
+// Where the document cannot call the chain's functions as written.
+ChainUnreachable :: struct {}
+
+chain_import :: fn(_node: AST.Expr, ctx: ActionCtx) -> ActionEdit[] {
+    edit :: iter_import(ctx)
+    if edit is ActionEdit {
+        return [edit]
+    }
+    return []
+}
+
+// The edit importing `std/iter` into the document, null when it is imported
+// already, or `ChainUnreachable` (see the file header).
+iter_import :: fn(ctx: ActionCtx) -> ActionEdit | null | ChainUnreachable {
+    program :: ctx.program else return ChainUnreachable {}
+    module :: program.module else return ChainUnreachable {}
+    if module.name == ITER_MODULE {
+        return ChainUnreachable {}
+    }
+    existing :: program.decls.filter_is<AST.ImportDecl>().find(i -> i.path == ITER_MODULE)
+    if existing != null && existing.binding is AST.WildcardImport {
+        return null
+    }
+    if existing != null || !ctx.importable(ITER_MODULE) {
+        return ChainUnreachable {}
+    }
+    return import_insertion(program, ITER_MODULE)
+}
+
+// ---- writing the chain ----------------------------------------------------
+
+// The links of `walked.filter(...).map(...).collect()`, or null when a piece
+// spans lines.
+chain_links :: fn(found: CollectingLoop, source: string) -> string[] | null {
+    links: string[]: [walked_text(found.walked, source)]
+    test :: found.test
+    filter :: narrowing_filter(found, source)
+    if filter != null {
+        links.push(filter)
+    } else if test != null {
+        links.push("filter(${found.variable} -> ${one_line(test, source) else return null})")
+    }
+    if !is_variable(found.pushed, found) {
+        links.push("map(${found.variable} -> ${one_line(found.pushed, source) else return null})")
+    }
+    links.push("collect()")
+    return links
+}
+
+// What the loop walks, parenthesised unless a `.` binds to all of it.
+walked_text :: fn(walked: AST.Expr, source: string) -> string {
+    text :: walked.span.text_in(source)
+    if walked is AST.IdentExpr | AST.FieldExpr | AST.CallExpr | AST.IndexExpr {
+        return text
+    }
+    return "(${text})"
+}
+
+one_line :: fn(e: AST.Expr, source: string) -> string | null {
+    if e.span.start.line != e.span.end.line {
+        return null
+    }
+    return e.span.text_in(source)
+}
+
+// The statement holding the chain: the declaration, or the `return` it folds.
+// Past `MAX_LINE` columns the chain breaks before each `.`, one level deeper.
+chain_statement :: fn(found: CollectingLoop, links: string[], source: string) -> string {
+    head :: statement_head(found, source)
+    indent :: found.declared.span.start.column - 1
+    whole :: "${head}${links.join(".")}"
+    if indent + whole.byte_len() <= MAX_LINE {
+        return whole
+    }
+    deeper :: "\n${" " * (indent + 4)}."
+    return "${head}${links.join(deeper)}"
+}
+
+statement_head :: fn(found: CollectingLoop, source: string) -> string {
+    if found.returned != null {
+        return "return "
+    }
+    declared :: found.declared
+    return source.byte_slice(declared.span.start.offset, declared.value.span.start.offset)
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+Parse :: import "toolchain/parser"
+
+tcl_is_block :: fn(e: AST.Expr) -> bool = e is AST.BlockExpr
+
+// The loop the first block of `src` opens with, read without the typed checks.
+tcl_loop :: fn(src: string) -> CollectingLoop | null {
+    parsed :: Parse.parse_source(src, "t.vader")
+    block :: t_find_expr(parsed.program.decls, tcl_is_block) else return null
+    if block !is AST.BlockExpr {
+        return null
+    }
+    return loop_at(block.stmts, 0)
+}
+
+// The statement the action writes for the loop of `src`, or "".
+tcl_statement :: fn(src: string) -> string {
+    found :: tcl_loop(src) else return ""
+    links :: chain_links(found, src) else return ""
+    return chain_statement(found, links, src)
+}
+
+@test
+test_collect_loop_parenthesises_a_walked_range :: fn() -> void {
+    src :: r"""
+        f :: fn(t: i64[], n: i64) -> i64[] {
+            out: i64[]: []
+            for i in 0..<n {
+                out.push(t[i])
+            }
+            return out
+        }
+        """
+    assert_eq(tcl_statement(src), "return (0..<n).map(i -> t[i]).collect()")
+}
+
+@test
+test_collect_loop_breaks_a_long_chain_before_each_link :: fn() -> void {
+    src :: r"""
+        f :: fn(names: string[]) -> string[] {
+            labels: string[]: []
+            for name in names {
+                if name.byte_len() > 0 {
+                    labels.push("a rather long label for ${name}, written to pass the limit")
+                }
+            }
+            return labels
+        }
+        """
+    expected :: """
+        return names
+                .filter(name -> name.byte_len() > 0)
+                .map(name -> "a rather long label for \${name}, written to pass the limit")
+                .collect()"""
+    assert_eq(tcl_statement(src), expected)
+}
+
+@test
+test_collect_loop_flags_a_value_reading_its_array :: fn() -> void {
+    src :: r"""
+        f :: fn(xs: i64[]) -> i64[] {
+            out: i64[]: []
+            for x in xs {
+                out.push(out.len())
+            }
+            return out
+        }
+        """
+    found :: tcl_loop(src) else {
+        assert(false, "expected the loop to be read")
+        return
+    }
+    reads_array :: leaves_or_writes(found.pushed, found.array.name)
+    assert(reads_array, "the value reads the array being filled")
+}
+
+@test
+test_collect_loop_ignores_a_push_under_an_else :: fn() -> void {
+    src :: r"""
+        f :: fn(xs: i64[]) -> i64[] {
+            out: i64[]: []
+            for x in xs {
+                if x > 0 {
+                    out.push(x)
+                } else {
+                    out.push(0)
+                }
+            }
+            return out
+        }
+        """
+    assert(tcl_loop(src) == null, "a push under an `else` is no filter")
+}

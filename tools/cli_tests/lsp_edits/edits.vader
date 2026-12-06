@@ -273,6 +273,135 @@ test_code_action_writes_a_single_statement_arm_without_braces :: fn() -> void {
     assert("0 -> return 1" in text, text)
 }
 
+COLLECT_LOOP_SOURCE :: r"""
+    module "lsptest"
+
+    import "std/iter"
+
+    Shape :: trait {
+        area :: fn(self) -> i64
+    }
+    Square :: struct {
+        side: i64
+    }
+    Square implements Shape {
+        area :: fn(self) -> i64 = self.side * self.side
+    }
+
+    doubled :: fn(xs: i64[]) -> i64[] {
+        out: i64[]: []
+        for x in xs {
+            out.push(x * 2)
+        }
+        return out
+    }
+
+    positives :: fn(xs: i64[]) -> i64 {
+        kept: i64[]: []
+        for x in xs {
+            if x > 0 {
+                kept.push(x)
+            }
+        }
+        return kept.len()
+    }
+
+    present :: fn(xs: (i64 | null)[]) -> i64[] {
+        out: i64[]: []
+        for x in xs {
+            if x != null {
+                out.push(x)
+            }
+        }
+        return out
+    }
+
+    squares :: fn(xs: i64[]) -> Shape[] {
+        out: Shape[]: []
+        for x in xs {
+            out.push(Square { .side = x })
+        }
+        return out
+    }
+
+    zeros :: fn(n: i64) -> i64[] {
+        out: i64[]: []
+        for i in 0..<n {
+            out.push(0)
+        }
+        return out
+    }
+    """
+
+COLLECT_LOOP_TITLE :: "Write the loop as a `map` / `filter` chain"
+
+// The text the loop action writes at `needle` of `COLLECT_LOOP_SOURCE`, or "" when
+// it is not offered there.
+collect_loop_rewrite :: fn(case: string, needle: string) -> string {
+    src :: COLLECT_LOOP_SOURCE
+    results :: drive(case, src, [ask_at("textDocument/codeAction", position_of(src, needle))])
+    titled :: array_at(results[0], []).find(
+        (action) -> string_member(action, "title") == COLLECT_LOOP_TITLE,
+    ) else return ""
+    edits :: sole_file_edits(member(titled, "edit") else JsonNull {})
+    return string_member(edits[0], "newText") else ""
+}
+
+// A loop pushing a value computed from each element becomes a `map`, which the
+// `return` of the array right after it takes.
+@test
+test_code_action_writes_a_pushing_loop_as_a_map :: fn() -> void {
+    text :: collect_loop_rewrite("action_collect_map", "out.push(x * 2)")
+    assert("    return xs.map(x -> x * 2).collect()\n}" in text, text)
+}
+
+// A push under a test becomes a `filter`, kept in the declaration when something
+// else than a `return` reads the array.
+@test
+test_code_action_writes_a_guarded_push_as_a_filter :: fn() -> void {
+    text :: collect_loop_rewrite("action_collect_filter", "kept.push(x)")
+    assert("    kept: i64[]: xs.filter(x -> x > 0).collect()\n    return kept.len()" in text, text)
+}
+
+// A test that narrows the pushed element becomes the filter that keeps the
+// narrowing.
+@test
+test_code_action_writes_a_null_test_as_filter_not_null :: fn() -> void {
+    text :: collect_loop_rewrite("action_collect_not_null", "if x != null")
+    assert("return xs.filter_not_null().collect()" in text, text)
+}
+
+// In a file that does not import `std/iter`, the action imports it beside the
+// rewrite: the chain reads it.
+@test
+test_code_action_imports_the_module_of_the_chain :: fn() -> void {
+    src :: COLLECT_LOOP_SOURCE.replace("import \"std/iter\"\n\n", "")
+    results :: drive(
+        "action_collect_import",
+        src,
+        [ask_at("textDocument/codeAction", position_of(src, "out.push(x * 2)"))],
+    )
+    chained :: action_titled(results[0], COLLECT_LOOP_TITLE)
+    edits :: sole_file_edits(member(chained, "edit") else JsonNull {})
+    assert_eq(edits.len(), 2)
+    assert_eq(string_member(edits[1], "newText") else "", "\nimport \"std/iter\"\n")
+    assert_eq(text_at(src, member(edits[1], "range") else JsonNull {}), "")
+}
+
+// `collect()` builds an array of the type it is handed: a `Square` pushed into a
+// `Shape[]` would make a `Square[]`, so the action is not offered.
+@test
+test_code_action_leaves_a_loop_widening_its_element :: fn() -> void {
+    assert_eq(collect_loop_rewrite("action_collect_widening", "out.push(Square"), "")
+}
+
+// A free literal takes its type from the array it is pushed into, which a lambda
+// body does not have.
+@test
+test_code_action_leaves_a_loop_pushing_a_free_literal :: fn() -> void {
+    assert_eq(collect_loop_rewrite("action_collect_literal", "out.push(0)"), "")
+}
+
 // Find-usages and rename on an export reach the modules that import its module.
 // A folder whose file mentions the name but declares another module (a fixture's
 // `module "main"`) is no module an import reaches, and is left out.

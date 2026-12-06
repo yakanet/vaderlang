@@ -18,6 +18,7 @@ module "vader/tools/lsp/actions"
 
 import "std/iter"
 import "std/string"
+import "vader/front/typecheck"
 import "vader/tools/fmt"
 import "vader/tools/lsp/protocol"
 AST :: import "toolchain/ast"
@@ -28,6 +29,27 @@ import "toolchain/span"
 /// actions can render rewrites (and slice reused sub-expressions) against it.
 export ActionCtx :: struct {
     source: string
+    /// The document's typed program, for an action whose rewrite holds only
+    /// under some types ; null where none was built, and such an action declines.
+    typed:  TypedProgram | null = null
+    /// The cursor, 1-based as the AST counts positions: which statement of a
+    /// block an action on several statements rewrites.
+    line:   i32 = 0
+    column: i32 = 0
+    /// The document's syntax tree, for an edit outside the node: an import.
+    program: AST.Program | null = null
+    /// Whether the document may import the module named whole: one that resolves
+    /// and does not reach the document's own module.
+    importable: fn(string) -> bool = importable_nowhere
+}
+
+importable_nowhere :: fn(_name: string) -> bool = false
+
+/// An edit an action makes beside the one on its node, such as the import its
+/// rewrite needs, in the document's own positions.
+export ActionEdit :: struct {
+    range:    SpanRange
+    new_text: string
 }
 
 /// One cursor-driven refactoring. `is_applicable` gates the lightbulb ; `apply`
@@ -40,7 +62,11 @@ export CodeAction :: struct {
     title:         string
     is_applicable: fn(AST.Expr, ActionCtx) -> bool
     apply:         fn(AST.Expr, ActionCtx) -> string
+    /// The edits beside the node's, made with it.
+    extra_edits:   fn(AST.Expr, ActionCtx) -> ActionEdit[] = no_extra_edits
 }
+
+no_extra_edits :: fn(_node: AST.Expr, _ctx: ActionCtx) -> ActionEdit[] = []
 
 /// A produced edit : the action's kind + title, the span of the node it targets
 /// (the edit range), and the replacement text for that span.
@@ -49,6 +75,7 @@ export ActionResult :: struct {
     title:       string
     target_span: Span
     new_text:    string
+    extra_edits: ActionEdit[] = []
 }
 
 /// Every registered code action. Central registration: add new actions here.
@@ -65,6 +92,7 @@ all_actions :: fn() -> CodeAction[] = [
     ufcs_action(),
     field_shorthand_action(),
     arm_braces_action(),
+    collect_loop_action(),
 ]
 
 /// Run every action against the enclosing-expression chain `nodes` (innermost
@@ -91,6 +119,7 @@ export run_actions :: fn(nodes: AST.Expr[], ctx: ActionCtx) -> ActionResult[] {
                         .title = a.title,
                         .target_span = node.span,
                         .new_text = text,
+                        .extra_edits = a.extra_edits(node, ctx),
                     })
                 }
                 break
