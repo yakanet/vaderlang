@@ -63,6 +63,7 @@ all_actions :: fn() -> CodeAction[] = [
     match_to_if_action(),
     if_to_match_action(),
     ufcs_action(),
+    field_shorthand_action(),
 ]
 
 /// Run every action against the enclosing-expression chain `nodes` (innermost

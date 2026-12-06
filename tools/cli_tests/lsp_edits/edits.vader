@@ -233,6 +233,20 @@ test_code_action_converts_a_free_call_to_method_syntax :: fn() -> void {
     assert("n.dbl()" in text, text)
 }
 
+// On a struct literal, the action writes each field reading its own name as `.x`.
+@test
+test_code_action_writes_a_field_reading_its_name_as_a_shorthand :: fn() -> void {
+    src :: SHORTHAND_SOURCE.replace(".x, .y = 2", ".x = x, .y = 2")
+    results :: drive(
+        "action_field_shorthand",
+        src,
+        [ask_at("textDocument/codeAction", position_of(src, ".y = 2", 1))],
+    )
+    shortened :: action_titled(results[0], "Write `.x = x` fields as `.x`")
+    edits :: sole_file_edits(member(shortened, "edit") else JsonNull {})
+    assert_eq(string_member(edits[0], "newText") else "", "Point { .x, .y = 2 }")
+}
+
 // Find-usages and rename on an export reach the modules that import its module.
 // A folder whose file mentions the name but declares another module (a fixture's
 // `module "main"`) is no module an import reaches, and is left out.

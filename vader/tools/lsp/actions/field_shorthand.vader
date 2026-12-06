@@ -1,0 +1,125 @@
+// vader/tools/lsp/actions/field_shorthand: `.x = x` -> `.x` in a struct literal.
+//
+// Writes every field of the struct literal under the cursor whose value is the
+// field's own name alone as `.x`, which reads that name. The rest of the literal
+// is kept byte for byte, comments and alignment included: only each ` = x` goes.
+//
+//   Point { .x = x, .y = y + 1 }  ->  Point { .x, .y = y + 1 }
+//
+// The fields of a literal nested in a value are the nested literal's: the cursor
+// inside it offers its own rewrite.
+
+module "vader/tools/lsp/actions"
+
+import "std/iter"
+import "std/string_builder"
+AST :: import "toolchain/ast"
+
+/// The `.x = x` -> `.x` action. Registered in `registry::all_actions`.
+field_shorthand_action :: fn() -> CodeAction = CodeAction {
+    .kind          = "refactor.rewrite",
+    .title         = "Write `.x = x` fields as `.x`",
+    .is_applicable = has_field_reading_its_name,
+    .apply         = shorten_fields,
+}
+
+has_field_reading_its_name :: fn(node: AST.Expr, _ctx: ActionCtx) -> bool {
+    if node !is AST.StructLitExpr {
+        return false
+    }
+    return node.items.filter_is<AST.StructLitField>().any_match(reads_its_name)
+}
+
+// Whether `field` is written out with the field's name alone as its value.
+reads_its_name :: fn(field: AST.StructLitField) -> bool {
+    value :: field.value
+    if field.shorthand || value !is AST.IdentExpr {
+        return false
+    }
+    return !value.implicit_dot && value.name == field.name
+}
+
+// The literal's source with the ` = x` of each field reading its name cut.
+shorten_fields :: fn(node: AST.Expr, ctx: ActionCtx) -> string {
+    if node !is AST.StructLitExpr {
+        return ""
+    }
+    out :: StringBuilder {}
+    from := node.span.start.offset
+    for field in node.items.filter_is<AST.StructLitField>() {
+        if reads_its_name(field) {
+            out.append(ctx.source.byte_slice(from, field.name_span.end.offset))
+            from = field.value.span.end.offset
+        }
+    }
+    out.append(ctx.source.byte_slice(from, node.span.end.offset))
+    return out.to_string()
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+Parse :: import "toolchain/parser"
+
+tfs_is_literal :: fn(e: AST.Expr) -> bool = e is AST.StructLitExpr
+
+// The source after the action on the first struct literal of `src`, or "" when
+// it does not apply there.
+tfs_shortened :: fn(src: string) -> string {
+    parsed :: Parse.parse_source(src, "t.vader")
+    literal :: t_find_expr(parsed.program.decls, tfs_is_literal) else return ""
+    results :: run_actions([literal], ActionCtx { .source = src })
+    shortened :: results.find(r -> r.title == field_shorthand_action().title) else return ""
+    return rt_splice(src, shortened)
+}
+
+@test
+test_field_shorthand_cuts_each_value_naming_its_field :: fn() -> void {
+    shortened :: tfs_shortened(r"""
+        f :: fn(x: i32, y: i32) -> P {
+            return P { .x = x, .y = y + 1, .z = y }
+        }
+        """)
+    assert_eq(shortened, r"""
+        f :: fn(x: i32, y: i32) -> P {
+            return P { .x, .y = y + 1, .z = y }
+        }
+        """)
+}
+
+@test
+test_field_shorthand_keeps_comments_and_layout :: fn() -> void {
+    shortened :: tfs_shortened(r"""
+        f :: fn(x: i32) -> P {
+            return P {
+                .x = x,   // kept
+                .y = 2,
+            }
+        }
+        """)
+    assert_eq(shortened, r"""
+        f :: fn(x: i32) -> P {
+            return P {
+                .x,   // kept
+                .y = 2,
+            }
+        }
+        """)
+}
+
+@test
+test_field_shorthand_declines_without_such_field :: fn() -> void {
+    assert_eq(tfs_shortened("f :: fn(x: i32) -> P = P { .x, .y = x }\n"), "")
+}
+
+@test
+test_roundtrip_field_shorthand :: fn() -> void {
+    // The literal nested in a value is the nested literal's: it is kept as written.
+    src :: "f :: fn(x: i32) -> P = P { .x = x, .q = Q { .x = x } }\n"
+    parsed :: Parse.parse_source(src, "rt.vader")
+    literal :: t_find_expr(parsed.program.decls, tfs_is_literal) else {
+        assert(false, "expected a struct literal")
+        return
+    }
+    assert(rt_roundtrip_clean(src, literal), "the shortened literal reparses clean")
+}
