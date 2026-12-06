@@ -1,751 +1,823 @@
 {
   "mandelbrot": {
     "vader-native": {
-      "minMs": 14.673916000000645,
+      "minMs": 14.902458000000479,
       "checksum": "mandelbrot 240x180 iter=500 checksum=5705449"
     },
     "bun-ts": {
-      "minMs": 22.673416999999972,
+      "minMs": 19.993750000001455,
       "checksum": "mandelbrot 240x180 iter=500 checksum=5705453"
     },
     "go": {
-      "minMs": 16.820458999999573,
+      "minMs": 16.63312500000029,
       "checksum": "mandelbrot 240x180 iter=500 checksum=5689008"
     },
     "java": {
-      "minMs": 69.47983399999976,
+      "minMs": 68.50083300000006,
       "checksum": "mandelbrot 240x180 iter=500 checksum=5705453"
     }
   },
   "primes": {
     "vader-native": {
-      "minMs": 23.26145799999904,
+      "minMs": 24.268749999999272,
       "checksum": "primes N=1000000 count=78498 sum=37550402023"
     },
     "bun-ts": {
-      "minMs": 37.73166599999968,
+      "minMs": 36.867166,
       "checksum": "primes N=1000000 count=78498 sum=37550402023"
     },
     "go": {
-      "minMs": 23.814000000000306,
+      "minMs": 24.094208000000435,
       "checksum": "primes N=1000000 count=78498 sum=37550402023"
     },
     "java": {
-      "minMs": 75.63879100000122,
+      "minMs": 76.06183400000009,
       "checksum": "primes N=1000000 count=78498 sum=37550402023"
     }
   },
   "iter_chain": {
     "vader-native": {
-      "minMs": 1.6980839999996533,
+      "minMs": 1.9033330000002024,
       "checksum": "iter_chain N=1000000 total=166666166667000000"
     },
     "bun-ts": {
-      "minMs": 35.12904100000014,
+      "minMs": 29.494582999999693,
       "checksum": "iter_chain N=1000000 total=166666166667000000"
     },
     "go": {
-      "minMs": 2.371707999998762,
+      "minMs": 2.4585409999999683,
       "checksum": "iter_chain N=1000000 total=166666166667000000"
     },
     "java": {
-      "minMs": 57.97720899999695,
+      "minMs": 59.70808300000044,
       "checksum": "iter_chain N=1000000 total=166666166667000000"
     }
   },
   "binary_trees": {
     "vader-native": {
-      "minMs": 3.9805000000014843,
+      "minMs": 4.113750000000437,
       "checksum": "binary_trees depth=17 count=262143"
     },
     "bun-ts": {
-      "minMs": 11.223708999998053,
+      "minMs": 12.607082999999875,
       "checksum": "binary_trees depth=17 count=262143"
     },
     "go": {
-      "minMs": 5.442250000000058,
+      "minMs": 5.757041999999274,
       "checksum": "binary_trees depth=17 count=262143"
     },
     "java": {
-      "minMs": 52.7641659999972,
+      "minMs": 56.61466699999983,
       "checksum": "binary_trees depth=17 count=262143"
     }
   },
   "string_builder": {
     "vader-native": {
-      "minMs": 2.8780420000002778,
+      "minMs": 3.0305420000004233,
       "checksum": "string_builder N=80000 len=3600000"
     },
     "bun-ts": {
-      "minMs": 8.485999999997148,
+      "minMs": 6.269249999999374,
       "checksum": "string_builder N=80000 len=3600000"
     },
     "go": {
-      "minMs": 3.945083999999042,
+      "minMs": 4.113082999998369,
       "checksum": "string_builder N=80000 len=3600000"
     },
     "java": {
-      "minMs": 54.53645900000265,
+      "minMs": 55.110749999999825,
       "checksum": "string_builder N=80000 len=3600000"
     }
   },
   "map_iter": {
     "vader-native": {
-      "minMs": 1.6295420000024023,
+      "minMs": 1.4569589999991877,
       "checksum": "map_iter inner=1000 outer=1000 total=499500000"
     },
     "bun-ts": {
-      "minMs": 31.293665999997756,
+      "minMs": 23.365665999999692,
       "checksum": "map_iter inner=1000 outer=1000 total=499500000"
     },
     "go": {
-      "minMs": 7.7007919999996375,
+      "minMs": 7.880167000001165,
       "checksum": "map_iter inner=1000 outer=1000 total=499500000"
     },
     "java": {
-      "minMs": 66.68158300000141,
+      "minMs": 67.82566599999882,
       "checksum": "map_iter inner=1000 outer=1000 total=499500000"
     }
   },
   "arr_rw": {
     "vader-native": {
-      "minMs": 55.988290999997844,
+      "minMs": 57.28212500000154,
       "checksum": "arr_rw 5172428800000"
     },
     "bun-ts": {
-      "minMs": 79.8851250000007,
+      "minMs": 79.12487500000134,
       "checksum": "arr_rw 5172428800000"
     },
     "go": {
-      "minMs": 35.65887500000099,
+      "minMs": 36.084750000001804,
       "checksum": "arr_rw 5172428800000"
     },
     "java": {
-      "minMs": 109.72541600000113,
+      "minMs": 110.44650000000183,
       "checksum": "arr_rw 5172428800000"
     }
   },
   "arr_set": {
     "vader-native": {
-      "minMs": 6.489792000000307,
+      "minMs": 7.447582999999213,
       "checksum": "arr_set 5172428800000"
     },
     "bun-ts": {
-      "minMs": 76.09387500000594,
+      "minMs": 77.46033399999942,
       "checksum": "arr_set 5172428800000"
     },
     "go": {
-      "minMs": 35.599499999996624,
+      "minMs": 35.859040999999706,
       "checksum": "arr_set 5172428800000"
     },
     "java": {
-      "minMs": 79.97616700000071,
+      "minMs": 82.1279579999973,
       "checksum": "arr_set 5172428800000"
     }
   },
   "arr_map": {
     "vader-native": {
-      "minMs": 17.261834000004455,
+      "minMs": 18.65412500000093,
       "checksum": "arr_map 107216947200000"
     },
     "bun-ts": {
-      "minMs": 464.5784160000039,
+      "minMs": 635.4181250000001,
       "checksum": "arr_map 107216947200000"
     },
     "go": {
-      "minMs": 85.312417000001,
+      "minMs": 94.19633299999987,
       "checksum": "arr_map 107216947200000"
     },
     "java": {
-      "minMs": 186.09133299999667,
+      "minMs": 199.60475000000588,
       "checksum": "arr_map 107216947200000"
     }
   },
   "arr_collect": {
     "vader-native": {
-      "minMs": 25.296999999991385,
+      "minMs": 29.066459000001487,
       "checksum": "arr_collect 41881640000"
     },
     "bun-ts": {
-      "minMs": 99.31033399999433,
+      "minMs": 127.85433300000295,
       "checksum": "arr_collect 41881640000"
     },
     "go": {
-      "minMs": 64.63041599999997,
+      "minMs": 70.10958300000493,
       "checksum": "arr_collect 41881640000"
     },
     "java": {
-      "minMs": 172.8451250000071,
+      "minMs": 182.62599999999657,
       "checksum": "arr_collect 41881640000"
     }
   },
   "arr_push": {
     "vader-native": {
-      "minMs": 7.8741250000020955,
+      "minMs": 10.639583000003768,
       "checksum": "arr_push 20000000"
     },
     "bun-ts": {
-      "minMs": 46.17429199999606,
+      "minMs": 52.03470799999923,
       "checksum": "arr_push 20000000"
     },
     "go": {
-      "minMs": 30.97849999999744,
+      "minMs": 29.902750000001106,
       "checksum": "arr_push 20000000"
     },
     "java": {
-      "minMs": 81.12004199999501,
+      "minMs": 85.97995900000387,
       "checksum": "arr_push 20000000"
     }
   },
   "str_concat": {
     "vader-native": {
-      "minMs": 6.244290999995428,
+      "minMs": 7.735375000003842,
       "checksum": "str_concat 3900000"
     },
     "bun-ts": {
-      "minMs": 8.254832999999053,
+      "minMs": 6.22558299999946,
       "checksum": "str_concat 3900000"
     },
     "go": {
-      "minMs": 10.681665999989491,
+      "minMs": 11.822542000001704,
       "checksum": "str_concat 3900000"
     },
     "java": {
-      "minMs": 76.75541599999997,
+      "minMs": 80.48174999999901,
       "checksum": "str_concat 3900000"
     }
   },
   "interp": {
     "vader-native": {
-      "minMs": 21.873500000001513,
+      "minMs": 23.339082999998936,
       "checksum": "interp 5722221"
     },
     "bun-ts": {
-      "minMs": 40.597458000003826,
+      "minMs": 35.39191700000083,
       "checksum": "interp 5722221"
     },
     "go": {
-      "minMs": 18.175416999991285,
+      "minMs": 19.879750000000058,
       "checksum": "interp 5722221"
     },
     "java": {
-      "minMs": 76.95904200000223,
+      "minMs": 83.56445800000074,
       "checksum": "interp 5722221"
     }
   },
   "hashmap": {
     "vader-native": {
-      "minMs": 13.38033300000825,
+      "minMs": 14.840167000002111,
       "checksum": "hashmap rounds=8 n=100000 size=50000 chk=80017366680"
     },
     "bun-ts": {
-      "minMs": 112.65979099999822,
+      "minMs": 109.22945800000161,
       "checksum": "hashmap rounds=8 n=100000 size=50000 chk=80017366680"
     },
     "go": {
-      "minMs": 43.162916999994195,
+      "minMs": 46.076915999998164,
       "checksum": "hashmap rounds=8 n=100000 size=50000 chk=80017366680"
     },
     "java": {
-      "minMs": 105.24350000001141,
+      "minMs": 113.31454200000007,
       "checksum": "hashmap rounds=8 n=100000 size=50000 chk=80017366680"
     }
   },
   "ackermann": {
     "vader-native": {
-      "minMs": 37.241290999998455,
+      "minMs": 40.005041000003985,
       "checksum": "ackermann hi=9 total=8154"
     },
     "bun-ts": {
-      "minMs": 42.47591599999578,
+      "minMs": 41.36441700000432,
       "checksum": "ackermann hi=9 total=8154"
     },
     "go": {
-      "minMs": 39.29558299999917,
+      "minMs": 42.516665999995894,
       "checksum": "ackermann hi=9 total=8154"
     },
     "java": {
-      "minMs": 70.74016600000323,
+      "minMs": 77.68499999999767,
       "checksum": "ackermann hi=9 total=8154"
     }
   },
   "wordcount": {
     "vader-native": {
-      "minMs": 7.251959000001079,
+      "minMs": 7.69245800000499,
       "checksum": "wordcount bytes=1760000 words=360000 lines=40000 total=5400000"
     },
     "bun-ts": {
-      "minMs": 40.935333000001265,
+      "minMs": 36.16250000000582,
       "checksum": "wordcount bytes=1760000 words=360000 lines=40000 total=5400000"
     },
     "go": {
-      "minMs": 24.25233400000434,
+      "minMs": 26.84779200000048,
       "checksum": "wordcount bytes=1760000 words=360000 lines=40000 total=5400000"
     },
     "java": {
-      "minMs": 77.7762500000099,
+      "minMs": 81.31895800000348,
       "checksum": "wordcount bytes=1760000 words=360000 lines=40000 total=5400000"
     }
   },
   "quicksort": {
     "vader-native": {
-      "minMs": 36.4912089999998,
+      "minMs": 36.092084000003524,
       "checksum": "quicksort n=1000000 chk=2028822816"
     },
     "bun-ts": {
-      "minMs": 73.71512500000244,
+      "minMs": 90.45408299998962,
       "checksum": "quicksort n=1000000 chk=2028822816"
     },
     "go": {
-      "minMs": 33.60237500000221,
+      "minMs": 37.22916599999007,
       "checksum": "quicksort n=1000000 chk=2028822816"
     },
     "java": {
-      "minMs": 107.74587499999325,
+      "minMs": 116.75662499999453,
       "checksum": "quicksort n=1000000 chk=2028822816"
     }
   },
   "wordfreq": {
     "vader-native": {
-      "minMs": 11.900542000003043,
+      "minMs": 12.726499999989755,
       "checksum": "wordfreq vocabulary=4096 tokens=300000 distinct=4096 checksum=614037136"
     },
     "bun-ts": {
-      "minMs": 33.427708000002895,
+      "minMs": 31.688666999994894,
       "checksum": "wordfreq vocabulary=4096 tokens=300000 distinct=4096 checksum=614037136"
     },
     "go": {
-      "minMs": 9.940958999999566,
+      "minMs": 11.21074999999837,
       "checksum": "wordfreq vocabulary=4096 tokens=300000 distinct=4096 checksum=614037136"
     },
     "java": {
-      "minMs": 88.8336249999993,
+      "minMs": 95.83504099999845,
       "checksum": "wordfreq vocabulary=4096 tokens=300000 distinct=4096 checksum=614037136"
     }
   },
   "shapes": {
     "vader-native": {
-      "minMs": 10.35299999997369,
+      "minMs": 10.544042000001355,
       "checksum": "shapes count=200000 passes=60 total=11990097840060"
     },
     "bun-ts": {
-      "minMs": 41.16837499997928,
+      "minMs": 40.303459000002476,
       "checksum": "shapes count=200000 passes=60 total=11990097840060"
     },
     "go": {
-      "minMs": 29.678874999983236,
+      "minMs": 29.794999999998254,
       "checksum": "shapes count=200000 passes=60 total=11990097840060"
     },
     "java": {
-      "minMs": 70.54504200001247,
+      "minMs": 71.65516599999683,
       "checksum": "shapes count=200000 passes=60 total=11990097840060"
     }
   },
   "tree_eval": {
     "vader-native": {
-      "minMs": 38.553041999985,
+      "minMs": 38.01304199999868,
       "checksum": "tree_eval depth=17 passes=100 total=-46200"
     },
     "bun-ts": {
-      "minMs": 116.00204200000735,
+      "minMs": 114.93691699999908,
       "checksum": "tree_eval depth=17 passes=100 total=-46200"
     },
     "go": {
-      "minMs": 51.14587499998743,
+      "minMs": 50.53824999999779,
       "checksum": "tree_eval depth=17 passes=100 total=-46200"
     },
     "java": {
-      "minMs": 104.63066600001184,
+      "minMs": 102.46099999999569,
       "checksum": "tree_eval depth=17 passes=100 total=-46200"
     }
   },
   "matmul": {
     "vader-native": {
-      "minMs": 22.998374999995576,
+      "minMs": 22.271374999996624,
       "checksum": "matmul size=260 total=105454440"
     },
     "bun-ts": {
-      "minMs": 38.89108299999498,
+      "minMs": 36.46725000000151,
       "checksum": "matmul size=260 total=105454440"
     },
     "go": {
-      "minMs": 13.478750000009313,
+      "minMs": 13.61775000000489,
       "checksum": "matmul size=260 total=105454440"
     },
     "java": {
-      "minMs": 70.73824999999488,
+      "minMs": 72.03991700000188,
       "checksum": "matmul size=260 total=105454440"
     }
   },
   "closures": {
     "vader-native": {
-      "minMs": 21.74887499999022,
+      "minMs": 26.365458000000217,
       "checksum": "closures counter=18000000 total=4491000000"
     },
     "bun-ts": {
-      "minMs": 41.85141699999804,
+      "minMs": 38.713292000000365,
       "checksum": "closures counter=18000000 total=4491000000"
     },
     "go": {
-      "minMs": 21.041583000012906,
+      "minMs": 21.843542000002344,
       "checksum": "closures counter=18000000 total=4491000000"
     },
     "java": {
-      "minMs": 73.83466699998826,
+      "minMs": 73.77216699998826,
       "checksum": "closures counter=18000000 total=4491000000"
     }
   },
   "fmt_float": {
     "vader-native": {
-      "minMs": 6.950958000001265,
+      "minMs": 7.868665999994846,
       "checksum": "fmt_float count=60000 length=888192 hash=425079331"
     },
     "bun-ts": {
-      "minMs": 11.575207999994745,
+      "minMs": 9.218832999991719,
       "checksum": "fmt_float count=60000 length=888192 hash=425079331"
     },
     "go": {
-      "minMs": 5.4652079999796115,
+      "minMs": 6.612042000007932,
       "checksum": "fmt_float count=60000 length=888192 hash=425079331"
     },
     "java": {
-      "minMs": 68.31100000001607,
+      "minMs": 68.85499999999593,
       "checksum": "fmt_float count=60000 length=888192 hash=425079331"
     }
   },
   "task_switch": {
     "vader-native": {
-      "minMs": 73.71354199999996,
+      "minMs": 73.51725000000442,
       "checksum": "task_switch launched=50005000 traded=45000150000 echoed=300000"
     },
     "bun-ts": {
-      "minMs": 47.60858399999961,
+      "minMs": 27.776333000001614,
       "checksum": "task_switch launched=50005000 traded=45000150000 echoed=300000"
     },
     "go": {
-      "minMs": 58.36029099999996,
+      "minMs": 59.751250000001164,
       "checksum": "task_switch launched=50005000 traded=45000150000 echoed=300000"
     },
     "java": {
-      "minMs": 300.3321250000008,
+      "minMs": 276.4610420000099,
       "checksum": "task_switch launched=50005000 traded=45000150000 echoed=300000"
     }
   },
   "parse_float": {
     "vader-native": {
-      "minMs": 24.080291999998735,
+      "minMs": 24.75845800001116,
       "checksum": "parse_float inputs=4096 passes=160 high=715660475996000 low=1310497734795520"
     },
     "bun-ts": {
-      "minMs": 22.423666999995476,
+      "minMs": 18.40495799999917,
       "checksum": "parse_float inputs=4096 passes=160 high=715660475996000 low=1310497734795520"
     },
     "go": {
-      "minMs": 23.17437500000233,
+      "minMs": 23.326207999998587,
       "checksum": "parse_float inputs=4096 passes=160 high=715660475996000 low=1310497734795520"
     },
     "java": {
-      "minMs": 107.90295799999149,
+      "minMs": 105.77054199999839,
       "checksum": "parse_float inputs=4096 passes=160 high=715660475996000 low=1310497734795520"
     }
   },
   "sort_by": {
     "vader-native": {
-      "minMs": 21.90120900000329,
+      "minMs": 24.905292000010377,
       "checksum": "sort_by items=20000 passes=24 checksum=230428224336"
     },
     "bun-ts": {
-      "minMs": 72.9277080000029,
+      "minMs": 65.59783300000709,
       "checksum": "sort_by items=20000 passes=24 checksum=230428224336"
     },
     "go": {
-      "minMs": 60.56016699998872,
+      "minMs": 60.166666000004625,
       "checksum": "sort_by items=20000 passes=24 checksum=230428224336"
     },
     "java": {
-      "minMs": 118.00658299998031,
+      "minMs": 125.18649999999616,
       "checksum": "sort_by items=20000 passes=24 checksum=230428224336"
     }
   },
   "split_join": {
     "vader-native": {
-      "minMs": 13.61179200001061,
+      "minMs": 13.919750000000931,
       "checksum": "split_join fields=20000 passes=24 pieces=43752 length=261480"
     },
     "bun-ts": {
-      "minMs": 16.724291999998968,
+      "minMs": 15.539915999994264,
       "checksum": "split_join fields=20000 passes=24 pieces=43752 length=261480"
     },
     "go": {
-      "minMs": 8.29195900002378,
+      "minMs": 8.128458999999566,
       "checksum": "split_join fields=20000 passes=24 pieces=43752 length=261480"
     },
     "java": {
-      "minMs": 79.53833400001167,
+      "minMs": 80.03420800001186,
       "checksum": "split_join fields=20000 passes=24 pieces=43752 length=261480"
     }
   },
   "tasks_compute@1": {
     "vader-native": {
-      "minMs": 231.88383299999987,
+      "minMs": 230.52587499999208,
       "checksum": "tasks_compute best=556"
     },
     "bun-ts": {
-      "minMs": 776.5821660000001,
+      "minMs": 760.9603750000097,
       "checksum": "tasks_compute best=556"
     },
     "go": {
-      "minMs": 341.21962500000154,
+      "minMs": 324.11708300000464,
       "checksum": "tasks_compute best=556"
     },
     "java": {
-      "minMs": 401.08020899999974,
+      "minMs": 379.64974999999686,
       "checksum": "tasks_compute best=556"
     }
   },
   "tasks_compute@2": {
     "vader-native": {
-      "minMs": 119.66429199999948,
+      "minMs": 118.79470899999433,
       "checksum": "tasks_compute best=556"
     },
     "bun-ts": {
-      "minMs": 412.3099999999995,
+      "minMs": 404.33237499999814,
       "checksum": "tasks_compute best=556"
     },
     "go": {
-      "minMs": 174.37491599999703,
+      "minMs": 169.67295900000317,
       "checksum": "tasks_compute best=556"
     },
     "java": {
-      "minMs": 237.23366700000042,
+      "minMs": 224.51124999999593,
       "checksum": "tasks_compute best=556"
     }
   },
   "tasks_compute@4": {
     "vader-native": {
-      "minMs": 63.73612499999945,
+      "minMs": 62.05045800001244,
       "checksum": "tasks_compute best=556"
     },
     "bun-ts": {
-      "minMs": 222.95808300000135,
+      "minMs": 219.9105830000044,
       "checksum": "tasks_compute best=556"
     },
     "go": {
-      "minMs": 95.57012499999837,
+      "minMs": 93.1800840000069,
       "checksum": "tasks_compute best=556"
     },
     "java": {
-      "minMs": 156.8508750000001,
+      "minMs": 144.17729099999997,
       "checksum": "tasks_compute best=556"
     }
   },
   "tasks_compute@8": {
     "vader-native": {
-      "minMs": 34.933750000000146,
+      "minMs": 33.54154199999175,
       "checksum": "tasks_compute best=556"
     },
     "bun-ts": {
-      "minMs": 128.7132500000007,
+      "minMs": 124.54520799999591,
       "checksum": "tasks_compute best=556"
     },
     "go": {
-      "minMs": 55.44833299999664,
+      "minMs": 54.79904100000567,
       "checksum": "tasks_compute best=556"
     },
     "java": {
-      "minMs": 117.18899999999849,
+      "minMs": 105.09766600000148,
       "checksum": "tasks_compute best=556"
     }
   },
   "tasks_alloc@1": {
     "vader-native": {
-      "minMs": 327.2142500000009,
+      "minMs": 236.54312500001106,
       "checksum": "tasks_alloc total=18728960"
     },
     "bun-ts": {
-      "minMs": 63.664082999999664,
+      "minMs": 59.633417000004556,
       "checksum": "tasks_alloc total=18728960"
     },
     "go": {
-      "minMs": 140.9222090000003,
+      "minMs": 129.68866700000945,
       "checksum": "tasks_alloc total=18728960"
     },
     "java": {
-      "minMs": 195.98754199999894,
+      "minMs": 175.7961670000077,
       "checksum": "tasks_alloc total=18728960"
     }
   },
   "tasks_alloc@2": {
     "vader-native": {
-      "minMs": 197.55924999999843,
+      "minMs": 172.60670899999968,
       "checksum": "tasks_alloc total=18728960"
     },
     "bun-ts": {
-      "minMs": 45.14775000000009,
+      "minMs": 42.75995900000271,
       "checksum": "tasks_alloc total=18728960"
     },
     "go": {
-      "minMs": 76.6069580000003,
+      "minMs": 76.41229100000055,
       "checksum": "tasks_alloc total=18728960"
     },
     "java": {
-      "minMs": 293.7227500000008,
+      "minMs": 235.92095800000243,
       "checksum": "tasks_alloc total=18728960"
     }
   },
   "tasks_alloc@4": {
     "vader-native": {
-      "minMs": 160.6869580000057,
+      "minMs": 222.99508299998706,
       "checksum": "tasks_alloc total=18728960"
     },
     "bun-ts": {
-      "minMs": 37.44049999999697,
+      "minMs": 35.7935839999991,
       "checksum": "tasks_alloc total=18728960"
     },
     "go": {
-      "minMs": 45.8994160000002,
+      "minMs": 46.818250000011176,
       "checksum": "tasks_alloc total=18728960"
     },
     "java": {
-      "minMs": 326.9353339999943,
+      "minMs": 267.78808300000674,
       "checksum": "tasks_alloc total=18728960"
     }
   },
   "tasks_alloc@8": {
     "vader-native": {
-      "minMs": 119.56424999999581,
+      "minMs": 230.9890000000014,
       "checksum": "tasks_alloc total=18728960"
     },
     "bun-ts": {
-      "minMs": 38.78349999999773,
+      "minMs": 37.885249999992084,
       "checksum": "tasks_alloc total=18728960"
     },
     "go": {
-      "minMs": 35.933665999997174,
+      "minMs": 34.097291999991285,
       "checksum": "tasks_alloc total=18728960"
     },
     "java": {
-      "minMs": 265.11220799999865,
+      "minMs": 273.5942090000026,
       "checksum": "tasks_alloc total=18728960"
+    }
+  },
+  "tasks_pool@1": {
+    "vader-native": {
+      "minMs": 347.0665000000008,
+      "checksum": "tasks_pool done=20000 sum=596075009"
+    },
+    "bun-ts": {
+      "minMs": 2088.9817500000063,
+      "checksum": "tasks_pool done=20000 sum=596075009"
+    },
+    "go": {
+      "minMs": 328.1533749999944,
+      "checksum": "tasks_pool done=20000 sum=596075009"
+    },
+    "java": {
+      "minMs": 378.4259590000147,
+      "checksum": "tasks_pool done=20000 sum=596075009"
+    }
+  },
+  "tasks_pool@2": {
+    "vader-native": {
+      "minMs": 228.49179199998616,
+      "checksum": "tasks_pool done=20000 sum=596075009"
+    },
+    "bun-ts": {
+      "minMs": 1085.822083999985,
+      "checksum": "tasks_pool done=20000 sum=596075009"
+    },
+    "go": {
+      "minMs": 177.58454199999687,
+      "checksum": "tasks_pool done=20000 sum=596075009"
+    },
+    "java": {
+      "minMs": 232.20087500000955,
+      "checksum": "tasks_pool done=20000 sum=596075009"
+    }
+  },
+  "tasks_pool@4": {
+    "vader-native": {
+      "minMs": 194.22937499999534,
+      "checksum": "tasks_pool done=20000 sum=596075009"
+    },
+    "bun-ts": {
+      "minMs": 558.9493329999968,
+      "checksum": "tasks_pool done=20000 sum=596075009"
+    },
+    "go": {
+      "minMs": 93.84674999999697,
+      "checksum": "tasks_pool done=20000 sum=596075009"
+    },
+    "java": {
+      "minMs": 158.86754199999268,
+      "checksum": "tasks_pool done=20000 sum=596075009"
+    }
+  },
+  "tasks_pool@8": {
+    "vader-native": {
+      "minMs": 55.02324999999837,
+      "checksum": "tasks_pool done=20000 sum=596075009"
+    },
+    "bun-ts": {
+      "minMs": 281.79208300000755,
+      "checksum": "tasks_pool done=20000 sum=596075009"
+    },
+    "go": {
+      "minMs": 52.81104200001573,
+      "checksum": "tasks_pool done=20000 sum=596075009"
+    },
+    "java": {
+      "minMs": 115.83666699999594,
+      "checksum": "tasks_pool done=20000 sum=596075009"
     }
   },
   "plb2_nqueen": {
     "vader-native": {
-      "minMs": 2557.7314590000005,
+      "minMs": 2643.6129159999837,
       "checksum": "plb2_nqueen n=15 solutions=2279184"
     },
     "bun-ts": {
-      "minMs": 2224.275958000002,
+      "minMs": 2394.3096249999944,
       "checksum": "plb2_nqueen n=15 solutions=2279184"
     },
     "go": {
-      "minMs": 2266.0609579999946,
+      "minMs": 2255.355958,
       "checksum": "plb2_nqueen n=15 solutions=2279184"
     },
     "java": {
-      "minMs": 2355.315999999999,
+      "minMs": 2397.0115410000144,
       "checksum": "plb2_nqueen n=15 solutions=2279184"
     }
   },
   "plb2_matmul": {
     "vader-native": {
-      "minMs": 2144.0661670000045,
+      "minMs": 2116.018167000002,
       "checksum": "plb2_matmul n=1500 center=-143.5001666666568"
     },
     "bun-ts": {
-      "minMs": 1996.995041000002,
+      "minMs": 1954.2638340000121,
       "checksum": "plb2_matmul n=1500 center=-143.5001666666568"
     },
     "go": {
-      "minMs": 935.8895840000041,
+      "minMs": 930.6186250000028,
       "checksum": "plb2_matmul n=1500 center=-143.5001666666568"
     },
     "java": {
-      "minMs": 668.5211659999914,
+      "minMs": 660.0427499999932,
       "checksum": "plb2_matmul n=1500 center=-143.5001666666568"
     }
   },
   "plb2_sudoku": {
     "vader-native": {
-      "minMs": 2222.534209000005,
+      "minMs": 2210.3772090000275,
       "checksum": "plb2_sudoku puzzles=4000 solutions=4000 checksum=714628303"
     },
     "bun-ts": {
-      "minMs": 2420.0101670000004,
+      "minMs": 2406.6502079999773,
       "checksum": "plb2_sudoku puzzles=4000 solutions=4000 checksum=714628303"
     },
     "go": {
-      "minMs": 1710.5935829999944,
+      "minMs": 1717.2446670000209,
       "checksum": "plb2_sudoku puzzles=4000 solutions=4000 checksum=714628303"
     },
     "java": {
-      "minMs": 1866.6815840000054,
+      "minMs": 1891.1153330000234,
       "checksum": "plb2_sudoku puzzles=4000 solutions=4000 checksum=714628303"
     }
   },
   "plb2_bedcov": {
     "vader-native": {
-      "minMs": 1459.3218750000233,
+      "minMs": 1109.839082999999,
       "checksum": "plb2_bedcov n=1000000 coverage=8195494005"
     },
     "bun-ts": {
-      "minMs": 1646.5482910000137,
+      "minMs": 1620.6268329999875,
       "checksum": "plb2_bedcov n=1000000 coverage=8195494005"
     },
     "go": {
-      "minMs": 654.4877500000002,
+      "minMs": 740.7707079999964,
       "checksum": "plb2_bedcov n=1000000 coverage=8195494005"
     },
     "java": {
-      "minMs": 1668.1957910000056,
+      "minMs": 1745.3283330000122,
       "checksum": "plb2_bedcov n=1000000 coverage=8195494005"
     }
   },
   "vm_fib": {
     "vader-vm": {
-      "minMs": 179.56662499997765,
+      "minMs": 180.0016670000041,
       "checksum": "vm_fib 2178309"
     }
   },
   "vm_loop": {
     "vader-vm": {
-      "minMs": 408.41708399998606,
+      "minMs": 398.90124999999534,
       "checksum": "vm_loop 244416"
     }
   },
   "vm_arr": {
     "vader-vm": {
-      "minMs": 121.95100000000093,
+      "minMs": 113.22674999997253,
       "checksum": "vm_arr 15421440000"
     }
   },
   "vm_field": {
     "vader-vm": {
-      "minMs": 206.8878749999858,
+      "minMs": 200.8166659999988,
       "checksum": "vm_field 28064 5000001"
     }
   },
   "vm_str": {
     "vader-vm": {
-      "minMs": 368.2815000000119,
+      "minMs": 333.82820899999933,
       "checksum": "vm_str 1988890"
     }
   },
   "vm_map": {
     "vader-vm": {
-      "minMs": 85.63779199999408,
+      "minMs": 86.02308299997821,
       "checksum": "vm_map 50000 20005469208"
     }
   },
   "vm_shapes": {
     "vader-vm": {
-      "minMs": 58.38370800000848,
+      "minMs": 60.98170800000662,
       "checksum": "vm_shapes count=50000 passes=20 total=999199780020"
     }
   },
   "selfcompile_c": {
     "vader-native": {
-      "minMs": 2224.3363339999923,
+      "minMs": 2696.5979579999985,
       "checksum": ""
     }
   }
