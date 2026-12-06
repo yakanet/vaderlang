@@ -1861,7 +1861,7 @@ void* std_core$clone__vader_core_types_AnyType___vader_core_types_ArrayType___va
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
-	vader_array_t* _a0_arr = vader_array_reserve(506u, (int64_t) t0, 13u, 2791u);
+	vader_array_t* _a0_arr = vader_array_reserve(506u, (int64_t) t0, 13u, 2792u);
 	l1 = (void*) _a0_arr;
 	vader_array_push_all((vader_array_t*) l1, (vader_array_t*) l0);
 	{ void* __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -3023,12 +3023,12 @@ static vader_string_t std_core$format_f64(double l0) {
 	l1 = (uint64_t) (int64_t) t0;
 	if (l1 == INT64_C(2047)) {
 		if (l3 != INT64_C(0)) {
-			{ vader_gc_top = gc_frame.prev; return 3010u; }
+			{ vader_gc_top = gc_frame.prev; return 3018u; }
 		}
 		if (l2) {
 			{ vader_gc_top = gc_frame.prev; return 484u; }
 		}
-		{ vader_gc_top = gc_frame.prev; return 2779u; }
+		{ vader_gc_top = gc_frame.prev; return 2786u; }
 	}
 	if (l1 == INT64_C(0)) {
 		if (l3 == INT64_C(0)) {
@@ -4745,10 +4745,10 @@ void* std_core$utf8_encode(uint32_t l0) {
 int64_t std_core$write_bool(void* l0, int64_t l1, bool l2) {
 	int64_t t0;
 	if (!(l2)) {
-		t0 = std_core$write_string_at(l0, l1, 2552u);
+		t0 = std_core$write_string_at(l0, l1, 2559u);
 		return t0;
 	}
-	t0 = std_core$write_string_at(l0, l1, 3463u);
+	t0 = std_core$write_string_at(l0, l1, 3472u);
 	return t0;
 }
 

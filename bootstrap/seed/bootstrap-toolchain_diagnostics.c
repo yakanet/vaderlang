@@ -148,15 +148,15 @@ static vader_string_t toolchain_diagnostics$diag_key(void* l0) {
 	l7 = INT64_C(0);
 	l8 = ((int64_t) (int32_t) l1);
 	l7 = std_core$write_int(l9, l7, l8);
-	l7 = std_core$write_string_at(l9, l7, 3866u);
+	l7 = std_core$write_string_at(l9, l7, 3875u);
 	l7 = std_core$write_string_at(l9, l7, l2);
-	l7 = std_core$write_string_at(l9, l7, 3866u);
+	l7 = std_core$write_string_at(l9, l7, 3875u);
 	l7 = std_core$write_string_at(l9, l7, l3);
-	l7 = std_core$write_string_at(l9, l7, 3866u);
+	l7 = std_core$write_string_at(l9, l7, 3875u);
 	l7 = std_core$write_int(l9, l7, l4);
-	l7 = std_core$write_string_at(l9, l7, 3866u);
+	l7 = std_core$write_string_at(l9, l7, 3875u);
 	l7 = std_core$write_int(l9, l7, l5);
-	l7 = std_core$write_string_at(l9, l7, 3866u);
+	l7 = std_core$write_string_at(l9, l7, 3875u);
 	l7 = std_core$write_string_at(l9, l7, l6);
 	t0 = std_core$finish_buffer(l9, l7);
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
@@ -218,12 +218,12 @@ vader_string_t toolchain_diagnostics$dump_diagnostics_with_file(void* l0) {
 
 static vader_string_t toolchain_diagnostics$fix_label(uint8_t l0) {
 	if (l0 == INT32_C(0)) {
-		return 2591u;
+		return 2598u;
 	}
 	if (!(l0 == INT32_C(1))) {
 		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 	}
-	return 2687u;
+	return 2694u;
 }
 
 static void toolchain_diagnostics$format_diagnostic(void* l0, void* l1, void* l2) {
@@ -251,16 +251,16 @@ static void toolchain_diagnostics$format_diagnostic(void* l0, void* l1, void* l2
 	vader_gc_top = &gc_frame;
 	l4 = ((vader_struct_toolchain_diagnostics$Diagnostic_t*) l1)->f_severity;
 	if (l4 == INT32_C(0)) {
-		l3 = 2463u;
+		l3 = 2470u;
 	} else if (l4 == INT32_C(1)) {
-		l3 = 3788u;
+		l3 = 3797u;
 	} else if (l4 == INT32_C(2)) {
-		l3 = 2780u;
+		l3 = 2787u;
 	} else {
 		if (!(l4 == INT32_C(3))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
-		l3 = 2688u;
+		l3 = 2695u;
 	}
 	t0 = ((vader_struct_toolchain_diagnostics$Channel_t*) l2)->f_user;
 	if (t0) {
@@ -322,7 +322,7 @@ static void toolchain_diagnostics$format_diagnostic(void* l0, void* l1, void* l2
 	}
 	l9 = ((vader_struct_toolchain_diagnostics$CodeInfo_t*) ((vader_struct_toolchain_diagnostics$Diagnostic_t*) l1)->f_code)->f_id;
 	l13 = ((vader_struct_toolchain_diagnostics$CodeInfo_t*) ((vader_struct_toolchain_diagnostics$Diagnostic_t*) l1)->f_code)->f_message;
-	l3 = concat_9(1228u, l8, 1247u, l5, 1228u, l9, 1247u, l13, l3);
+	l3 = concat_9(1230u, l8, 1249u, l5, 1230u, l9, 1249u, l13, l3);
 	std_string__builder$append(l0, l3);
 	l7 = ((vader_struct_toolchain_diagnostics$Diagnostic_t*) l1)->f_related;
 	l10 = vader_array_length(((vader_array_t*) l7));
@@ -351,7 +351,7 @@ static void toolchain_diagnostics$format_diagnostic(void* l0, void* l1, void* l2
 		l21 = std_core$write_string_at(l20, l21, 560u);
 		l23 = ((int64_t) (int32_t) l16);
 		l21 = std_core$write_int(l20, l21, l23);
-		l21 = std_core$write_string_at(l20, l21, 1247u);
+		l21 = std_core$write_string_at(l20, l21, 1249u);
 		l21 = std_core$write_string_at(l20, l21, l5);
 		l8 = std_core$finish_buffer(l20, l21);
 		std_string__builder$append(l0, l8);
@@ -712,8 +712,8 @@ vader_string_t toolchain_diagnostics$wildcard_clash_detail(vader_string_t l0, vo
 	};
 	vader_gc_top = &gc_frame;
 	l2 = std_string$join(l1, 437u);
-	l2 = concat_4(1319u, l0, 1482u, l2);
-	l3 = concat_3(3151u, l0, 1663u);
+	l2 = concat_4(1321u, l0, 1484u, l2);
+	l3 = concat_3(3159u, l0, 1665u);
 	t0 = concat_6(l2, 90u, l3, 234u, l0, 112u);
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }

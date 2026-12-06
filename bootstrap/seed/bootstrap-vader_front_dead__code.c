@@ -44,7 +44,7 @@ static void* __lambda_vader_front_dead__code_0(void* l0) {
 	vader_gc_top = &gc_frame;
 	l1 = ((vader_struct_vader_front_dead__code$DeadExport_t*) l0)->f_name_span;
 	l2 = ((vader_struct_vader_front_dead__code$DeadExport_t*) l0)->f_name;
-	l2 = concat_3(1319u, l2, 1501u);
+	l2 = concat_3(1321u, l2, 1503u);
 	t0 = toolchain_diagnostics$warning((uint8_t) 9, l1, l2);
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -63,7 +63,7 @@ static bool __lambda_vader_front_dead__code_11(void* l0) {
 	vader_string_t t0;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1271u)) {
 		t0 = ((vader_struct_toolchain_ast$FnDecl_t*) l0)->f_name;
-		return t0 == 2928u;
+		return t0 == 2936u;
 	}
 	return false;
 }
@@ -298,7 +298,7 @@ static bool vader_front_dead__code$brings_a_name(void* l0, void* l1, void* l2) {
 				continue;
 			}
 			l10 = l11.payload.s;
-			if (l10 != 1253u) {
+			if (l10 != 1255u) {
 				t0 = std_collections$Set$std_core$Contains$contains__string(l2, l10);
 				if (t0) {
 					{ vader_gc_top = gc_frame.prev; return true; }
@@ -459,7 +459,7 @@ void vader_front_dead__code$check_dead_code(void* l0, vader_string_t l1, void* l
 		if (!(t1)) {
 			l8 = ((vader_struct_vader_front_dead__code$DeadDecl_t*) l7)->f_name_span;
 			l20 = ((vader_struct_vader_front_dead__code$DeadDecl_t*) l7)->f_name;
-			l21 = concat_3(1319u, l20, 1501u);
+			l21 = concat_3(1321u, l20, 1503u);
 			l9 = toolchain_diagnostics$warning((uint8_t) 4, l8, l21);
 			vader_array_push_ref((vader_array_t*) l2, l9);
 		}
@@ -693,7 +693,7 @@ void vader_front_dead__code$check_unused_imports(void* l0, void* l1, void* l2, v
 													if (!(t3)) {
 														l44 = ((vader_struct_toolchain_ast$ImportDecl_t*) l33)->f_span;
 														l45 = ((vader_struct_toolchain_ast$ImportDecl_t*) l33)->f_path;
-														l46 = concat_3(1319u, l45, 1319u);
+														l46 = concat_3(1321u, l45, 1321u);
 														l47 = toolchain_diagnostics$warning((uint8_t) 3, l44, l46);
 														vader_struct_toolchain_diagnostics$Edit_t* _a16_obj = (vader_struct_toolchain_diagnostics$Edit_t*) vader_gc_alloc(sizeof(vader_struct_toolchain_diagnostics$Edit_t));
 														vader_obj_header_init(_a16_obj, 1336u);
@@ -707,7 +707,7 @@ void vader_front_dead__code$check_unused_imports(void* l0, void* l1, void* l2, v
 														l48 = (void*) _a17_arr;
 														vader_struct_toolchain_diagnostics$Fix_t* _a18_obj = (vader_struct_toolchain_diagnostics$Fix_t*) vader_gc_alloc(sizeof(vader_struct_toolchain_diagnostics$Fix_t));
 														vader_obj_header_init(_a18_obj, 1337u);
-														_a18_obj->f_title = 3184u;
+														_a18_obj->f_title = 3193u;
 														_a18_obj->f_applicability = (uint8_t) 0;
 														_a18_obj->f_edits = l48;
 														l49 = (void*) _a18_obj;

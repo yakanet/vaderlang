@@ -234,8 +234,8 @@ bool vader_front_reach$is_module_root(bool l0, void* l1, vader_string_t l2, vade
 	if (l4) {
 		return true;
 	}
-	if (l3 == 2168u) {
-		l4 = l2 == 2168u;
+	if (l3 == 2173u) {
+		l4 = l2 == 2173u;
 	} else {
 		l4 = false;
 	}
@@ -247,7 +247,7 @@ bool vader_front_reach$is_wired_root(void* l0, vader_string_t l1) {
 	int64_t l3, l4;
 	void* t0;
 	bool t1;
-	if (l1 == 2928u) {
+	if (l1 == 2936u) {
 		return true;
 	}
 	l2 = l0;
@@ -397,7 +397,7 @@ static bool vader_front_reach$wires_a_root(void* l0) {
 		return false;
 	}
 	l1 = ((uint8_t) l2.payload.i);
-	if (l1 == INT32_C(16)) {
+	if (l1 == INT32_C(18)) {
 		l3 = true;
 	} else {
 		l3 = l1 == INT32_C(1);

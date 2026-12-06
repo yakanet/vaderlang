@@ -108,7 +108,7 @@ void __lambda_vader_lower_dce_5(void* l0, vader_string_t l1, vader_string_t l2) 
 		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 3u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	l3 = concat_3(l1, 3866u, l2);
+	l3 = concat_3(l1, 3875u, l2);
 	t0 = std_collections$add__string(((vader_struct___lambda_env_vader_lower_dce_6_t*) l0)->f_cap_0, l3);
 	if (t0) {
 		vader_array_push_scalar((vader_array_t*) ((vader_struct___lambda_env_vader_lower_dce_6_t*) l0)->f_cap_1, vader_box_string(690u, l3));
@@ -205,7 +205,7 @@ static bool vader_lower_dce$is_fn_root(void* l0, bool l1, bool l2, void* l3, voi
 			vader_array_t* _a0_slotarr = ((vader_array_t*) l5);
 			VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 			t1 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l7);
-			t0 = toolchain_ast$is_compiler(t1, (uint8_t) 16);
+			t0 = toolchain_ast$is_compiler(t1, (uint8_t) 18);
 			if (t0) {
 				{ vader_gc_top = gc_frame.prev; return true; }
 			}
@@ -222,12 +222,12 @@ static bool vader_lower_dce$is_target_hole(void* l0) {
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1271u)) {
-		l1 = toolchain_ast$has_compiler_decorator(((vader_struct_toolchain_ast$FnDecl_t*) l0)->f_decorators, (uint8_t) 24);
+		l1 = toolchain_ast$has_compiler_decorator(((vader_struct_toolchain_ast$FnDecl_t*) l0)->f_decorators, (uint8_t) 26);
 	} else {
 		l1 = false;
 	}
 	if (l1) {
-		t0 = toolchain_ast$has_compiler_decorator(((vader_struct_toolchain_ast$FnDecl_t*) l0)->f_decorators, (uint8_t) 16);
+		t0 = toolchain_ast$has_compiler_decorator(((vader_struct_toolchain_ast$FnDecl_t*) l0)->f_decorators, (uint8_t) 18);
 		{ bool __vret = !(t0); vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	{ vader_gc_top = gc_frame.prev; return false; }
@@ -418,7 +418,7 @@ void* vader_lower_dce$prune_unreachable_fns(void* l0, void* l1) {
 	vader_obj_header_init(_a17_obj, 1186u);
 	_a17_obj->f_inner = t0;
 	l5 = (void*) _a17_obj;
-	vader_array_t* _a18_arr = vader_array_new(524u, 0u, 13u, 3170u);
+	vader_array_t* _a18_arr = vader_array_new(525u, 0u, 13u, 3171u);
 	l6 = (void*) _a18_arr;
 	vader_array_t* _a19_arr = vader_array_new(32u, 0u, 7u, 693u);
 	l7 = (void*) _a19_arr;
@@ -593,7 +593,7 @@ void* vader_lower_dce$prune_unreachable_fns(void* l0, void* l1) {
 			t1 = vader_array_box_slots(_a37_slotarr->buf)[vader_array_offset(_a37_slotarr) + (size_t) l22];
 			l15 = t1.payload.s;
 			l16 = ((vader_struct_vader_lower_ir$LoweredVtableEntry_t*) l12)->f_method_name;
-			l18 = concat_3(l15, 3866u, l16);
+			l18 = concat_3(l15, 3875u, l16);
 			l20 = (void*) &vader_fn_static___lambda_vader_lower_dce_2;
 			t0 = std_collections$get_or_put_with__string__vader_lower_ir_LoweredVtableEntry__(l9, l18, l20);
 			vader_array_push_ref((vader_array_t*) t0, l12);
@@ -763,7 +763,7 @@ void* vader_lower_dce$prune_unreachable_fns(void* l0, void* l1) {
 		l6 = vader_array_ref_load_obj(_a61_slotarr->buf, vader_array_offset(_a61_slotarr) + (size_t) l13);
 		l16 = l15;
 		l9 = l6;
-		vader_array_t* _a62_arr = vader_array_new(524u, 0u, 13u, 3170u);
+		vader_array_t* _a62_arr = vader_array_new(525u, 0u, 13u, 3171u);
 		l11 = (void*) _a62_arr;
 		l12 = ((vader_struct_vader_lower_ir$LoweredModule_t*) l9)->f_decls;
 		l21 = vader_array_length(((vader_array_t*) l12));
