@@ -64,6 +64,7 @@ all_actions :: fn() -> CodeAction[] = [
     if_to_match_action(),
     ufcs_action(),
     field_shorthand_action(),
+    arm_braces_action(),
 ]
 
 /// Run every action against the enclosing-expression chain `nodes` (innermost

@@ -247,6 +247,32 @@ test_code_action_writes_a_field_reading_its_name_as_a_shorthand :: fn() -> void 
     assert_eq(string_member(edits[0], "newText") else "", "Point { .x, .y = 2 }")
 }
 
+ARM_BRACES_SOURCE :: r"""
+    module "lsptest"
+
+    pick :: fn(n: i32) -> i32 {
+        return match n {
+            0 -> { return 1 }
+            _ -> 2
+        }
+    }
+    """
+
+// On a match, the action writes each arm holding one statement without braces.
+@test
+test_code_action_writes_a_single_statement_arm_without_braces :: fn() -> void {
+    src :: ARM_BRACES_SOURCE
+    results :: drive(
+        "action_arm_braces",
+        src,
+        [ask_at("textDocument/codeAction", position_of(src, "match n"))],
+    )
+    unbraced :: action_titled(results[0], "Write single-statement arms without braces")
+    edits :: sole_file_edits(member(unbraced, "edit") else JsonNull {})
+    text :: string_member(edits[0], "newText") else ""
+    assert("0 -> return 1" in text, text)
+}
+
 // Find-usages and rename on an export reach the modules that import its module.
 // A folder whose file mentions the name but declares another module (a fixture's
 // `module "main"`) is no module an import reaches, and is left out.

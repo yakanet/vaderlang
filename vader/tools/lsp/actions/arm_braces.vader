@@ -1,0 +1,160 @@
+// vader/tools/lsp/actions/arm_braces: `-> { stmt }` -> `-> stmt` in a match.
+//
+// Writes without braces every arm of the match under the cursor whose block
+// holds one `return`, `break`, `continue` or assignment, on one line and with
+// nothing else between the braces: an arm holds such a statement as it stands.
+// The rest of the match is kept byte for byte.
+//
+//   .Hole -> { return 0 }  ->  .Hole -> return 0
+//
+// The arms of a match nested in an arm are the nested match's: the cursor
+// inside it offers its own rewrite.
+
+module "vader/tools/lsp/actions"
+
+import "std/iter"
+import "std/string"
+import "std/string_builder"
+AST :: import "toolchain/ast"
+
+/// The `-> { stmt }` -> `-> stmt` action. Registered in `registry::all_actions`.
+arm_braces_action :: fn() -> CodeAction = CodeAction {
+    .kind          = "refactor.rewrite",
+    .title         = "Write single-statement arms without braces",
+    .is_applicable = has_braced_statement_arm,
+    .apply         = unbrace_arms,
+}
+
+has_braced_statement_arm :: fn(node: AST.Expr, ctx: ActionCtx) -> bool {
+    if node !is AST.MatchExpr {
+        return false
+    }
+    return node.arms.any_match(arm -> braced_statement(arm.body, ctx.source) != null)
+}
+
+// The statement `body` holds between braces and nothing else, when an arm may
+// hold it without them.
+braced_statement :: fn(body: AST.ArmBody, source: string) -> AST.Stmt | null {
+    if body !is AST.BlockExpr || body.trailing != null || body.stmts.len() != 1 {
+        return null
+    }
+    stmt :: body.stmts[0]
+    if stmt !is AST.ArmBody {
+        return null
+    }
+    if stmt.span.start.line != stmt.span.end.line {
+        return null
+    }
+    before :: source.byte_slice(body.span.start.offset, stmt.span.start.offset)
+    after :: source.byte_slice(stmt.span.end.offset, body.span.end.offset)
+    if before.trim() != "{" || after.trim() != "}" {
+        return null
+    }
+    return stmt
+}
+
+// The match's source with each such arm's braces dropped.
+unbrace_arms :: fn(node: AST.Expr, ctx: ActionCtx) -> string {
+    if node !is AST.MatchExpr {
+        return ""
+    }
+    out :: StringBuilder {}
+    from := node.span.start.offset
+    for arm in node.arms {
+        stmt :: braced_statement(arm.body, ctx.source) else continue
+        out.append(ctx.source.byte_slice(from, arm.body.span.start.offset))
+        out.append(ctx.source.byte_slice(stmt.span.start.offset, stmt.span.end.offset))
+        from = arm.body.span.end.offset
+    }
+    out.append(ctx.source.byte_slice(from, node.span.end.offset))
+    return out.to_string()
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+Parse :: import "toolchain/parser"
+
+// The source after the action on the first match of `src`, or "" when it does
+// not apply there.
+tab_unbraced :: fn(src: string) -> string {
+    parsed :: Parse.parse_source(src, "t.vader")
+    found :: t_find_expr(parsed.program.decls, tm_is_match) else return ""
+    results :: run_actions([found], ActionCtx { .source = src })
+    unbraced :: results.find(r -> r.title == arm_braces_action().title) else return ""
+    return rt_splice(src, unbraced)
+}
+
+@test
+test_arm_braces_drops_those_around_one_statement :: fn() -> void {
+    unbraced :: tab_unbraced(r"""
+        f :: fn(n: i32) -> i32 {
+            total := 0
+            match n {
+                0 -> { return 1 }
+                1 -> {
+                    total += 1
+                }
+                _ -> { println("call") }
+            }
+            return total
+        }
+        """)
+    assert_eq(unbraced, r"""
+        f :: fn(n: i32) -> i32 {
+            total := 0
+            match n {
+                0 -> return 1
+                1 -> total += 1
+                _ -> { println("call") }
+            }
+            return total
+        }
+        """)
+}
+
+@test
+test_arm_braces_keeps_a_block_holding_a_comment :: fn() -> void {
+    unbraced :: tab_unbraced(r"""
+        f :: fn(n: i32) -> i32 {
+            match n {
+                0 -> {
+                    // why
+                    return 1
+                }
+                _ -> {}
+            }
+            return 0
+        }
+        """)
+    assert_eq(unbraced, "")
+}
+
+@test
+test_arm_braces_keeps_a_statement_over_several_lines :: fn() -> void {
+    unbraced :: tab_unbraced(r"""
+        f :: fn(n: i32) -> P {
+            match n {
+                0 -> {
+                    return P {
+                        .x = 1,
+                    }
+                }
+                _ -> {}
+            }
+            return P { .x = 0 }
+        }
+        """)
+    assert_eq(unbraced, "")
+}
+
+@test
+test_roundtrip_arm_braces :: fn() -> void {
+    src :: "f :: fn(n: i32) -> i32 = match n {\n    0 -> { return 1 }\n    _ -> 2\n}\n"
+    parsed :: Parse.parse_source(src, "rt.vader")
+    found :: t_find_expr(parsed.program.decls, tm_is_match) else {
+        assert(false, "expected a match")
+        return
+    }
+    assert(rt_roundtrip_clean(src, found), "the unbraced match reparses clean")
+}
