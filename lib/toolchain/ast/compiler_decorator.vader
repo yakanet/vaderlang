@@ -110,7 +110,7 @@ export has_compiler_decorator :: fn(decorators: Decorator[], which: CompilerDeco
     find_compiler_decorator(decorators, which) != null
 
 /// Whether a parameter with `decorators` is one C writes through: `@c_writes`,
-/// or its alias `@c_out`.
+/// or `@c_out`, whose value C writes into a one-element cell the call lends.
 ///
 /// @param decorators  the decorators of the parameter.
 export writes_through :: fn(decorators: Decorator[]) -> bool =

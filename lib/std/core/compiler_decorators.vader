@@ -109,7 +109,16 @@ export c_address :: decorator(.Parameter) {}
 /// `@c_struct` mirror, which then crosses by address.
 export c_writes :: decorator(.Parameter) {}
 
-/// An alias of `@c_writes`, with the same meaning.
+/// On a parameter of an `@extern` function: an output. C writes one value
+/// through it; the call leaves it out and returns the value, after C's own
+/// result when there is one.
+///
+/// ```
+/// @extern(LIBC, "frexp")
+/// frexp :: fn(x: f64, @c_out exponent: i32) -> f64
+///
+/// [mantissa, exponent] :: frexp(8.0)
+/// ```
 export c_out :: decorator(.Parameter) {}
 
 /// The C type the callee declares for an integer parameter, for what an array
@@ -122,7 +131,7 @@ export c_type :: decorator(.Function, .Parameter) {
 }
 
 /// Declares the C struct this struct mirrors, so it may cross an `@extern` call:
-/// by address with `@c_address` or `@c_out`, by value otherwise.
+/// by address with `@c_address` or `@c_writes`, by value otherwise.
 ///
 /// Fields are copied by name; a mirror lent by address may stop early, one copied
 /// by value names every member.

@@ -1,0 +1,1 @@
+[8:20] error[T3079] decorator not allowed on this parameter: `@c_out` takes a number, `bool`, `char` or a nullable pointer, got `u8[]` (C writing into what the caller lends is `@c_writes`)

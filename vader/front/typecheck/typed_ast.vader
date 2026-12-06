@@ -437,6 +437,11 @@ export TypedProgram :: struct {
     /// `LoadedProject`.
     decl_types: Map<i32, Type>
 
+    /// The C shape of an `@extern` whose call has another, keyed like
+    /// `decl_types`: every parameter in the order C takes them, and C's own
+    /// result. Its `decl_types` entry is the call (`extern_call_type`).
+    extern_c_types: Map<i32, Type> = Map<i32, Type> {}
+
     /// The type of every impl member, and of every trait member with a default
     /// body, keyed by the member's node id: a member has no resolver `Symbol`, and
     /// one declared for an impl from its trait is written nowhere, so its span

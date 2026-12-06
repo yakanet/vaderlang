@@ -216,9 +216,13 @@ declare_fn :: fn(
     return_type :: declare_fn_return(decl, resolved, diags)
     sym :: symbol_declared_at(resolved, decl.name_span)
     if sym != null {
-        typed.decl_types[sym.id] = mk_fn(
-            params, return_type, quantifier_of(decl.type_params, resolved),
-        )
+        declared :: mk_fn(params, return_type, quantifier_of(decl.type_params, resolved))
+        typed.decl_types[sym.id] = declared
+        if has_output(decl) {
+            // The call leaves the outputs out; what crosses is checked on C's shape.
+            typed.decl_types[sym.id] = extern_call_type(decl, params, return_type)
+            typed.extern_c_types[sym.id] = declared
+        }
         typed.fn_decls[sym.id] = decl
     }
     if decl.name == "main" {
@@ -465,10 +469,11 @@ c_struct_spelling_of :: fn(t: Type, typed: TypedProgram) -> string {
 
 /// Check the decorators written on each of `decl`'s parameters.
 ///
-/// `@c_address`, `@c_writes` (or its alias `@c_out`), `@c_type` and `@c_variadic`
-/// are the only ones a parameter may carry, and only on an `@extern` declaration.
+/// `@c_address`, `@c_writes`, `@c_out`, `@c_type` and `@c_variadic` are the only
+/// ones a parameter may carry, and only on an `@extern` declaration.
 /// `@c_address` says the foreign callee receives the ADDRESS of a copy, which it
-/// only reads ; `@c_writes` that C writes through the parameter ; `@c_type` names
+/// only reads ; `@c_writes` that C writes through the parameter ; `@c_out` that C
+/// writes one value the call returns (`output_fault`) ; `@c_type` names
 /// the C type the callee declares for it ; `@c_variadic` that C receives it
 /// through `...`. None means anything for a fn Vader compiles a body for.
 ///
@@ -721,7 +726,8 @@ validate_extern :: fn(decl: AST.FnDecl, return_type: Type, diags: Diagnostic[]) 
 export validate_extern_types :: fn(typed: TypedProgram, diags: Diagnostic[]) -> void {
     for [id, decl] in typed.fn_decls {
         if AST.has_compiler_decorator(decl.decorators, .Extern) {
-            signature :: typed.decl_types[id]
+            c_shape :: typed.extern_c_types[id]
+            signature :: if c_shape != null { c_shape } else { typed.decl_types[id] }
             if signature is FnType {
                 validate_extern_signature(decl, signature, typed, diags)
             }
@@ -748,6 +754,13 @@ validate_extern_signature :: fn(
     return_type :: signature.return_type
     for i in 0..<decl.params.len() {
         pt :: params[i]
+        if is_output_param(decl.params[i]) {
+            fault :: output_fault(decl.params[i], pt)
+            if fault != null {
+                diags.push(typecheck_error(.InvalidParameterDecorator, decl.params[i].span, fault))
+            }
+            continue
+        }
         lent :: AST.has_compiler_decorator(decl.params[i].decorators, .CAddress)
         if lent && AST.writes_through(decl.params[i].decorators) {
             diags.push(
@@ -784,7 +797,7 @@ validate_extern_signature :: fn(
                 typecheck_error(
                     .InvalidParameterDecorator,
                     decl.params[i].span,
-                    "`@c_writes` needs an array or a `@c_struct` for C to write into, got `${display_type(pt)}` (to read a scalar back, lend a one-element array)",
+                    "`@c_writes` needs an array or a `@c_struct` for C to write into, got `${display_type(pt)}` (a single value C writes is `@c_out`)",
                 ),
             )
             continue

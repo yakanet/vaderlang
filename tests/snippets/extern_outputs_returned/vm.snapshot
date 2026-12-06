@@ -1,0 +1,10 @@
+# stdout
+frexp 0.5 4
+sum 7 product 12
+parity false true
+boiling 100.0
+lookup 1: 1 true
+lookup 2: 0 true
+value 0.5 3
+# exit
+0

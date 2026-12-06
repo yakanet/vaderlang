@@ -9,7 +9,9 @@
 //
 // An enum with variant data crosses as a value: it stores its variant's rank,
 // and C expects the value the source writes after `=`, at the width the enum's
-// header writes.
+// header writes. An output (`@c_out`) is no argument of the call: the Vader
+// function lends C a one-element cell and returns what C wrote there, after
+// C's own result (`extern_call_type`).
 
 module "vader/lower"
 
@@ -32,6 +34,9 @@ import "vader/support/integer"
 needs_extern_wrapper :: fn(fn_decl: FnDecl, params: LoweredParam[], typed: TypedProgram) -> bool {
     if fn_decl.body != null || !has_compiler_decorator(fn_decl.decorators, .Extern) {
         return false
+    }
+    if has_output(fn_decl) {
+        return true
     }
     for p in params {
         if data_enum_of(p.type, typed) != null {
@@ -63,7 +68,8 @@ cross_parameter :: fn(
     span: Span,
 ) -> Crossing {
     arg :: synth_ident(own, p.type, span)
-    enum_type :: data_enum_of(p.type, typed) else return Crossing { .import_param = p, .argument = arg }
+    enum_type :: data_enum_of(p.type, typed)
+        else return Crossing { .import_param = p, .argument = arg }
     width :: crossing_type(enum_type)
     return Crossing {
         .import_param = LoweredParam { ...p, .type = width },
@@ -86,7 +92,7 @@ cross_parameter :: fn(
 /// @param subst        the empty substitution of a non-generic fn.
 /// @param fn_decl      the declaration, for its span.
 /// @param params       its parameters, typed.
-/// @param return_type  its result.
+/// @param return_type  the result of its call, outputs included.
 /// @return             the Vader function.
 lower_extern_wrapper :: fn(
     project_ctx: LowerProjectCtx,
@@ -97,16 +103,34 @@ lower_extern_wrapper :: fn(
     params: LoweredParam[],
     return_type: Type,
 ) -> LoweredFnDecl {
+    c_return :: c_result_of(entry, typed, return_type)
     ctx :: new_fn_lower_ctx(project_ctx, entry, typed, subst, return_type)
     span :: fn_decl.span
     // The C name of the import does not keep the `$`: a function named
     // `<name>_extern_import` in the same module would meet it there, and `cc`
     // refuses the second definition.
-    import_symbol :: synthetic_symbol(next_synthetic_id(ctx), .Fn, derived_mangle(entry.mangled, .ExternImport))
+    import_name :: derived_mangle(entry.mangled, .ExternImport)
+    import_symbol :: synthetic_symbol(next_synthetic_id(ctx), .Fn, import_name)
     own_params: LoweredParam[]: []
     import_params: LoweredParam[]: []
     args: LoweredExpr[]: []
-    for p in params {
+    cells: LoweredStmt[]: []
+    outputs: LoweredExpr[]: []
+    for i in 0..<params.len() {
+        p :: params[i]
+        if is_output_param(fn_decl.params[i]) {
+            cell :: output_cell(ctx, p, i, span)
+            cells.push(cell.declaration)
+            import_params.push(LoweredParam { ...p, .type = cell.declaration.type })
+            args.push(cell.reference)
+            outputs.push(LoweredIndex {
+                .span,
+                .type = p.type,
+                .target = cell.reference,
+                .index = LoweredIntLit { .span, .type = TY_I64, .value = 0 },
+            })
+            continue
+        }
         // An `@extern`'s parameters have no use-site to take a symbol from, so
         // they share id 0; a body needs one id per parameter.
         own :: Symbol { ...p.symbol, .id = next_synthetic_id(ctx) }
@@ -126,19 +150,102 @@ lower_extern_wrapper :: fn(
         LoweredFnDecl {
             .mangled = import_symbol.name,
             .params = import_params,
-            .return_type,
+            .return_type = c_return,
             .body = null,
             .origin = import_origin,
         },
     )
-    call :: mk_lowered_call(import_symbol, args, return_type, span)
+    call :: mk_lowered_call(import_symbol, args, c_return, span)
+    body :: if outputs.len() == 0 {
+        forwarding_block(call, return_type, span)
+    } else {
+        returning_outputs(ctx, call, cells, outputs, return_type, span)
+    }
     return LoweredFnDecl {
         .mangled = entry.mangled,
         .params = own_params,
         .return_type,
-        .body = forwarding_block(call, return_type, span),
+        .body,
         .origin = entry,
     }
+}
+
+// The cell output `p`, parameter `index` of the declaration, is lent through: a
+// one-element array holding the zero of its type.
+OutputCell :: struct {
+    declaration: LoweredLet
+    reference:   LoweredExpr
+}
+
+output_cell :: fn(ctx: FnLowerCtx, p: LoweredParam, index: i64, span: Span) -> OutputCell {
+    cell_type :: mk_array(p.type)
+    cell :: synth_entry_symbol(ctx, .Synthetic, "out${index}")
+    return OutputCell {
+        .declaration = LoweredLet {
+            .span,
+            .name = cell.name,
+            .symbol = cell,
+            .type = cell_type,
+            .value = LoweredArrayLit {
+                .span,
+                .type = cell_type,
+                .elements = [zero_value_lit(span, p.type)],
+            },
+        },
+        .reference = synth_ident(cell, cell_type, span),
+    }
+}
+
+// The body of a Vader function whose import writes `outputs`: lend the cells, call,
+// and yield C's result, unless `void`, then each output, as `result_type`.
+returning_outputs :: fn(
+    ctx: FnLowerCtx,
+    call: LoweredExpr,
+    cells: LoweredStmt[],
+    outputs: LoweredExpr[],
+    result_type: Type,
+    span: Span,
+) -> LoweredBlock {
+    stmts: LoweredStmt[]: []
+    stmts.push_all(cells)
+    results: LoweredExpr[]: []
+    if is_void(call.type) {
+        stmts.push(LoweredExprStmt { .span, .expr = call })
+    } else {
+        returned :: synth_entry_symbol(ctx, .Synthetic, "returned")
+        stmts.push(LoweredLet {
+            .span,
+            .name = returned.name,
+            .symbol = returned,
+            .type = call.type,
+            .value = call,
+        })
+        results.push(synth_ident(returned, call.type, span))
+    }
+    results.push_all(outputs)
+    trailing :: if results.len() == 1 { results[0] } else { tuple_of(results, result_type, span) }
+    return LoweredBlock { .span, .type = result_type, .stmts, .trailing }
+}
+
+// The tuple of `values`, typed `type`.
+tuple_of :: fn(values: LoweredExpr[], type: Type, span: Span) -> LoweredExpr {
+    fields: LoweredStructLitField[]: []
+    for i in 0..<values.len() {
+        fields.push(LoweredStructLitField { .name = "_${i}", .value = values[i] })
+    }
+    return LoweredStructLit { .span, .type, .fields }
+}
+
+// C's own result for `entry`, whose call returns `call_result`: they differ when
+// the call returns outputs too (`extern_c_types`). An `@extern` is never generic,
+// so the shape needs no substitution.
+c_result_of :: fn(entry: MonoEntry, typed: TypedProgram, call_result: Type) -> Type {
+    sym :: entry.symbol else return call_result
+    shape :: typed.extern_c_types[sym.id] else return call_result
+    if shape is FnType {
+        return shape.return_type
+    }
+    return call_result
 }
 
 // The integer `e` crosses at: the width its header writes, which typecheck

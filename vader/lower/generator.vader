@@ -39,21 +39,23 @@ import "vader/lower/ir"
 generator_element_of :: fn(return_type: Type) -> Type =
     core_trait_arg(return_type, TRAIT_ITERATOR) else TY_VOID
 
-// A zero value of `ty` for a local `g$State` field's initial slot: overwritten
-// in `next()` before its first read, but `struct.new` needs every field set.
-// Primitives get their typed zero ; every ref type gets a typed `null`.
+// A zero value of `ty`, for a slot that needs one before its first write: a
+// `g$State` field (`struct.new` needs every field set), an `@extern` output's
+// cell. Primitives, distinct or not, get their typed zero ; every ref type gets
+// a typed `null`.
 zero_value_lit :: fn(span: Span, ty: Type) -> LoweredExpr {
-    if ty is RangeType {
+    bare :: strip_distinct(ty)
+    if bare is RangeType {
         return LoweredIntLit { .span, .type = ty, .value = 0 }
     }
-    if ty is PrimitiveType {
-        if ty.name == "bool" { return LoweredBoolLit { .span, .type = ty, .value = false } }
-        if is_float_name(ty.name) { return LoweredFloatLit { .span, .type = ty, .value = 0.0 } }
-        if ty.name == "string" { return LoweredStringLit { .span, .type = ty, .value = "" } }
+    if bare is PrimitiveType {
+        if bare.name == "bool" { return LoweredBoolLit { .span, .type = ty, .value = false } }
+        if is_float_name(bare.name) { return LoweredFloatLit { .span, .type = ty, .value = 0.0 } }
+        if bare.name == "string" { return LoweredStringLit { .span, .type = ty, .value = "" } }
         // `null` is a boxed slot, not an integer width: its zero value is `null`.
         // Falling through to the integer arm would emit
         // `(vader_box_t)(int32_t)0`, invalid C.
-        if ty.name == "null" { return LoweredNullLit { .span, .type = ty } }
+        if bare.name == "null" { return LoweredNullLit { .span, .type = ty } }
         // `char`, `CPointer` : a zero of their width
         return LoweredIntLit { .span, .type = ty, .value = 0 }
     }

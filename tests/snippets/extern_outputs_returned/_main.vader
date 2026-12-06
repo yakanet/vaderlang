@@ -1,0 +1,51 @@
+// An output (`@c_out`) is left out of the call, which returns what C wrote
+// through it: after C's own result when there is one, as a tuple when there are
+// several values, alone otherwise. An output may be a number, `bool`, a
+// distinct type over one, or a pointer that may be null.
+
+module "snippet"
+
+import "std/console"
+
+Celsius :: f64
+
+@c_header("<math.h>")
+@extern(symbol = "frexp")
+frexp :: fn(x: f64, @c_out exponent: i32) -> f64
+
+@c_header("helper.h")
+@extern
+sum_and_product :: fn(a: i32, b: i32, @c_out sum: i32, @c_out product: i32) -> void
+
+@c_header("helper.h")
+@extern
+parity :: fn(n: i32, @c_out even: bool) -> void
+
+@c_header("helper.h")
+@extern
+boiling_point :: fn(@c_out celsius: Celsius) -> void
+
+@c_header("helper.h")
+@extern
+lookup :: fn(key: i32, @c_out found: CPointer | null) -> i32
+
+@c_header("helper.h")
+@extern
+anchor :: fn() -> CPointer
+
+main :: fn() -> i32 {
+    [mantissa, exponent] :: frexp(8.0)
+    println("frexp ${mantissa} ${exponent}")
+    [sum, product] :: sum_and_product(3, 4)
+    println("sum ${sum} product ${product}")
+    println("parity ${parity(7)} ${parity(8)}")
+    println("boiling ${f64(boiling_point())}")
+    [hit, found] :: lookup(1)
+    println("lookup 1: ${hit} ${found == anchor()}")
+    [miss, nothing] :: lookup(2)
+    println("lookup 2: ${miss} ${nothing == null}")
+    split :: frexp
+    [half, two] :: split(4.0)
+    println("value ${half} ${two}")
+    return 0
+}

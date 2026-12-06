@@ -3671,6 +3671,7 @@ Decorators are written with `@`. The compiler's own, in the table below, are ins
 | `@extern`, `@extern(symbol = "symbol")`, `@extern(LIBRARY, "symbol")` | fn without body | Declares a foreign function (§13) |
 | `@c_address` | parameter of an `@extern` fn | Lends the parameter by address, for C to read (§13) |
 | `@c_writes` | parameter of an `@extern` fn | Lends the parameter by address, for C to write (§13) |
+| `@c_out` | parameter of an `@extern` fn | An output: left out of the call, which returns what C writes (§13) |
 | `@c_type("size_t")` | parameter or result of an `@extern` fn | The C spelling of an integer type, or of what an array points to (§13) |
 | `@c_header("<header.h>")` | `@extern` fn | Takes the prototype from a C header (§13) |
 | `@c_struct`, `@c_struct("struct name")` | struct | Mirrors a C struct (§13), named by an optional C type name |
@@ -3932,6 +3933,7 @@ A parameter crosses as the C prototype spells it:
 | `T *x`, a struct | `@c_writes x: T` | The address of a copy, read back after the call. |
 | `const T *x`, an array | `x: T[]` | The elements, which it only reads. |
 | `T *x`, an array | `@c_writes x: T[]` | The elements, which it writes in place. |
+| `T *x`, one value C writes | `@c_out x: T` | A cell, whose value the call returns. |
 
 A scalar lent by address and an array cross as a `const void *` (a `void *` with `@c_writes`), unless `@c_type` names what they point to (*`@c_type`*). A mirror crosses as the address of its C struct.
 
@@ -3942,8 +3944,8 @@ An array of structs, mirrors included, does not cross. Lend the array of their m
 The following are errors:
 
 - any other decorator of the compiler on a parameter (a declared decorator may go there, §12 *Writing a declared decorator*);
-- `@c_address`, `@c_writes` or `@c_variadic` on a declaration rather than on one of its parameters;
-- `@c_address`, `@c_writes` or `@c_variadic` on a parameter of a function that is not `@extern`;
+- `@c_address`, `@c_writes`, `@c_out` or `@c_variadic` on a declaration rather than on one of its parameters;
+- `@c_address`, `@c_writes`, `@c_out` or `@c_variadic` on a parameter of a function that is not `@extern`;
 - an argument to one of them;
 - `@c_address` on any other type;
 - `@c_address` beside `@c_writes`, which lends the argument by address already.
@@ -3958,9 +3960,23 @@ sys_read :: fn(fd: i32, @c_writes buf: u8[], count: i64) -> i64
 
 `@c_writes` lends the argument by address, and C may read it as well as write it: it is filled before the call and read back after. C writes an array's elements in place, and a mirror's C struct is copied back into it. Without `@c_writes`, C only reads what it is lent.
 
-`@c_writes` needs storage that outlives the call, an array or a mirror: on a scalar or a `string`, it is an error. To read a scalar back on both backends, lend a one-element array (`@c_writes written: u32[]`), the shape of every `T*` out-parameter (`WriteFile`'s `lpNumberOfBytesWritten`).
+`@c_writes` needs storage that outlives the call, an array or a mirror: on a scalar or a `string`, it is an error. A single value C writes is an output instead (*`@c_out`*).
 
 Passing a frozen value (§5 *Frozen values*) to a `@c_writes` parameter is an error, as to any parameter its callee modifies.
+
+### `@c_out`: an output the call returns
+
+```vader
+@c_header("<math.h>")
+@extern(symbol = "frexp")
+frexp :: fn(x: f64, @c_out exponent: i32) -> f64
+
+[mantissa, exponent] :: frexp(8.0)    // 0.5, 4
+```
+
+A parameter marked `@c_out` is not an argument of the call: C receives the address of a cell, and the call returns what C wrote there. The call returns C's own result first, unless it is `void`, then each output in the order of its parameters. Several values come back as a tuple, a single one as itself: `fn(@c_out n: i32) -> void` is called `n :: f()`.
+
+The cell starts at zero, `false`, or `null`, so an output is a number, `bool`, `char`, a distinct type over one of them, or a `CPointer | null`. Any other type is an error, as is `@c_out` beside `@c_address`, `@c_writes` or `@c_variadic`.
 
 ### `@c_header`: letting the header own the prototype
 

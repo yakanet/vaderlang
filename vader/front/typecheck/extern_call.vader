@@ -1,0 +1,89 @@
+// vader/front/typecheck/extern_call: how an `@extern` with outputs is called.
+//
+// A parameter marked `@c_out` is one C writes a single value through. The call
+// leaves it out and returns the value, after C's own result when there is one:
+// `f :: fn(a: i32, @c_out b: i32) -> i32` is called `[r, b] :: f(1)`. The
+// declaration's type is that call ; its C shape stays in `extern_c_types`, which
+// the checks of what crosses read.
+
+module "vader/front/typecheck"
+
+import "std/iter"
+import "vader/core/types"
+
+AST :: import "toolchain/ast"
+
+/// Whether `decl` is an `@extern` with a parameter marked `@c_out`.
+///
+/// @param decl  a function declaration.
+export has_output :: fn(decl: AST.FnDecl) -> bool =
+    AST.has_compiler_decorator(decl.decorators, .Extern)
+        && decl.params.any_match(is_output_param)
+
+/// Whether `p` is an output: marked `@c_out`, so left out of the call.
+///
+/// @param p  a parameter of an `@extern`.
+export is_output_param :: fn(p: AST.FnParam) -> bool =
+    AST.has_compiler_decorator(p.decorators, .COut)
+
+/// The type an `@extern` with outputs is called at: the parameters that are not
+/// `@c_out`, and a result holding C's own (unless `void`) then each output in
+/// the order of its parameter. One value alone is not a tuple.
+///
+/// @param decl         the declaration.
+/// @param params       the type of each of its parameters, as declared.
+/// @param return_type  C's result.
+export extern_call_type :: fn(decl: AST.FnDecl, params: Type[], return_type: Type) -> Type {
+    taken: Type[]: []
+    results: Type[]: []
+    if !is_void(return_type) {
+        results.push(return_type)
+    }
+    for i in 0..<decl.params.len() {
+        if is_output_param(decl.params[i]) {
+            results.push(params[i])
+        } else {
+            taken.push(params[i])
+        }
+    }
+    return mk_fn(taken, combined_result(results))
+}
+
+// One value as itself, several as a tuple.
+combined_result :: fn(results: Type[]) -> Type {
+    if results.len() == 1 {
+        return results[0]
+    }
+    return mk_tuple(results)
+}
+
+/// What is wrong with `@c_out` on `param`, of type `t`, or null. C writes one
+/// value, which the call returns: a number, `bool`, `char` or a nullable pointer,
+/// each of which has a value to start from. It stands alone on its parameter.
+///
+/// @param param  the parameter.
+/// @param t      its type.
+export output_fault :: fn(param: AST.FnParam, t: Type) -> string | null {
+    if AST.has_compiler_decorator(param.decorators, .CWrites)
+        || AST.has_compiler_decorator(param.decorators, .CAddress)
+        || AST.has_compiler_decorator(param.decorators, .CVariadic) {
+        return "`@c_out` stands alone: the call returns the value, nothing is lent"
+    }
+    if is_output_type(t) {
+        return null
+    }
+    return "`@c_out` takes a number, `bool`, `char` or a nullable pointer, "
+        + "got `${display_type(t)}` (C writing into what the caller lends is `@c_writes`)"
+}
+
+// A type an output may have: a value C writes, with a zero to start from.
+is_output_type :: fn(t: Type) -> bool {
+    if is_null_beside(t, "CPointer") {
+        return true
+    }
+    bare :: strip_distinct(t)
+    if bare is PrimitiveType && bare.name == "CPointer" {
+        return false
+    }
+    return is_unmarshalled_scalar(t, false)
+}
