@@ -24,7 +24,7 @@ Options :: struct {
     constant: string = "LIB"
     headers: string[] = []
     includes: string[] = []
-    from: string = ""
+    from: string[] = []
     only: string[] = []
     cc: string = ""
     out: string = ""
@@ -43,7 +43,7 @@ read_options :: fn(args: string[]) -> Options {
             "--constant" -> o.constant = value
             "--header"   -> o.headers.push(value)
             "--include"  -> o.includes.push(value)
-            "--from"     -> o.from = value
+            "--from"     -> o.from.push(value)
             "--only"     -> o.only = value.split(",")
             "--cc"       -> o.cc = value
             "--out"      -> o.out = value
@@ -103,8 +103,11 @@ kept :: fn(o: Options, f: CFunction) -> bool {
     if f.name.starts_with("_") {
         return false
     }
-    return o.from == "" || f.file.ends_with(o.from)
+    return o.from.len() == 0 || declared_in(o, f.file)
 }
+
+// Whether `file` is one of the headers `--from` names.
+declared_in :: fn(o: Options, file: string) -> bool = o.from.any_match(h -> file.ends_with(h))
 
 main :: fn(args: string[]) -> i32 {
     o :: read_options(args)
@@ -120,14 +123,14 @@ main :: fn(args: string[]) -> i32 {
     defines :: run_compiler(o, ["-dM", "-E"]) else return 1
     t :: Translator { .header = header, .target = target_of(defines), .library = o.constant }
     functions :: header.functions.filter(f -> kept(o, f)).collect()
-    if o.from != "" {
+    if o.from.len() > 0 {
         for [key, e] in header.enums {
-            if e.file.ends_with(o.from) {
+            if declared_in(o, e.file) {
                 note_enum(t, key)
             }
         }
         for [key, r] in header.records {
-            if r.file.ends_with(o.from) && is_mirrorable(t, key) {
+            if declared_in(o, r.file) && is_mirrorable(t, key) {
                 note_mirror(t, key)
             }
         }
@@ -139,7 +142,7 @@ main :: fn(args: string[]) -> i32 {
     } else {
         _ :: write_file(o.out, module)
     }
-    typedefs :: header.typedefs.values().filter(d -> o.from != "" && d.file.ends_with(o.from)).count()
+    typedefs :: header.typedefs.values().filter(d -> declared_in(o, d.file)).count()
     eprintln("functions: ${functions.len()} kept, ${functions.len() - t.skipped.len()} written, ${t.skipped.len()} skipped")
     eprintln("types: ${t.mirrors.len()} mirrors, ${t.handles.len()} handles, ${t.enums.len()} enums ; typedefs in the file: ${typedefs}")
     for [reason, n] in t.reasons {
