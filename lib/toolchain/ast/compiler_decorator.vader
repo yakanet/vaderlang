@@ -26,6 +26,7 @@ export CompilerDecorator :: enum(DecoratorName) {
     CStruct     { .text = "c_struct" },
     CType       { .text = "c_type" },
     CVariadic   { .text = "c_variadic" },
+    CWrites     { .text = "c_writes" },
     Comptime    { .text = "comptime" },
     Deprecated  { .text = "deprecated" },
     Displayable { .text = "displayable" },
@@ -57,6 +58,7 @@ export compiler_decorator_named :: fn(name: string) -> CompilerDecorator | null 
     "c_struct"     -> .CStruct
     "c_type"       -> .CType
     "c_variadic"   -> .CVariadic
+    "c_writes"     -> .CWrites
     "comptime"     -> .Comptime
     "deprecated"   -> .Deprecated
     "displayable"  -> .Displayable
@@ -107,6 +109,13 @@ export find_compiler_decorator :: fn(
 export has_compiler_decorator :: fn(decorators: Decorator[], which: CompilerDecorator) -> bool =
     find_compiler_decorator(decorators, which) != null
 
+/// Whether a parameter with `decorators` is one C writes through: `@c_writes`,
+/// or its alias `@c_out`.
+///
+/// @param decorators  the decorators of the parameter.
+export writes_through :: fn(decorators: Decorator[]) -> bool =
+    has_compiler_decorator(decorators, .CWrites) || has_compiler_decorator(decorators, .COut)
+
 // ---- tests ----------------------------------------------------------------
 
 import "std/testing"
@@ -115,7 +124,7 @@ import "std/testing"
 test_a_compiler_decorator_reads_back_from_its_name :: fn() -> void {
     every: CompilerDecorator[]: [
         .Alias, .AllowUnused, .Assert, .CAddress, .CBlocking, .CHeader, .COut, .CStruct,
-        .CType, .CVariadic, .Comptime, .Deprecated, .Displayable, .Ensures, .Extern,
+        .CType, .CVariadic, .CWrites, .Comptime, .Deprecated, .Displayable, .Ensures, .Extern,
         .Interceptor, .Internal, .MainThread, .NoReturn, .Partial, .Returns, .Singleton,
         .Target, .Test, .Unreachable,
     ]

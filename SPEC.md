@@ -2556,7 +2556,7 @@ all :: pieces("abc").collect()                   // error: `collect` keeps each 
 
 The compiler reads from a function's body what it does with each parameter: which parts it assigns, grows or shrinks, keeps past the call or returns. Calls are followed over the whole program: a write at the end of a call chain counts at the call that lends a frozen value.
 
-A member of `Intrinsic` or `Runtime` is described by the compiler, an `@extern` by its `@c_out` parameters (§13), and a function value may do anything. The same reading decides whether an array argument may widen its element (§4 *Variance*).
+A member of `Intrinsic` or `Runtime` is described by the compiler, an `@extern` by its `@c_writes` parameters (§13), and a function value may do anything. The same reading decides whether an array argument may widen its element (§4 *Variance*).
 
 ### No mutability marker
 
@@ -3670,7 +3670,7 @@ Decorators are written with `@`. The compiler's own, in the table below, are ins
 | `@comptime` | before the value of a constant, a `for` | Evaluates at compile time (§14) |
 | `@extern`, `@extern(symbol = "symbol")`, `@extern(LIBRARY, "symbol")` | fn without body | Declares a foreign function (§13) |
 | `@c_address` | parameter of an `@extern` fn | Lends the parameter by address, for C to read (§13) |
-| `@c_out` | parameter of an `@extern` fn | Lends the parameter by address, for C to write (§13) |
+| `@c_writes` | parameter of an `@extern` fn | Lends the parameter by address, for C to write (§13) |
 | `@c_type("size_t")` | parameter or result of an `@extern` fn | The C spelling of an integer type, or of what an array points to (§13) |
 | `@c_header("<header.h>")` | `@extern` fn | Takes the prototype from a C header (§13) |
 | `@c_struct`, `@c_struct("struct name")` | struct | Mirrors a C struct (§13), named by an optional C type name |
@@ -3929,11 +3929,11 @@ A parameter crosses as the C prototype spells it:
 |---|---|---|
 | `T x` | `x: T` | A copy. |
 | `const T *x`, a scalar or a struct | `@c_address x: T` | The address of a copy, which it only reads. |
-| `T *x`, a struct | `@c_out x: T` | The address of a copy, read back after the call. |
+| `T *x`, a struct | `@c_writes x: T` | The address of a copy, read back after the call. |
 | `const T *x`, an array | `x: T[]` | The elements, which it only reads. |
-| `T *x`, an array | `@c_out x: T[]` | The elements, which it writes in place. |
+| `T *x`, an array | `@c_writes x: T[]` | The elements, which it writes in place. |
 
-A scalar lent by address and an array cross as a `const void *` (a `void *` with `@c_out`), unless `@c_type` names what they point to (*`@c_type`*). A mirror crosses as the address of its C struct.
+A scalar lent by address and an array cross as a `const void *` (a `void *` with `@c_writes`), unless `@c_type` names what they point to (*`@c_type`*). A mirror crosses as the address of its C struct.
 
 `@c_address` applies to a scalar (a number, `bool`, `char`, `CPointer`, or a distinct type over one) or to a `@c_struct` mirror (below). A `string` and an array cross as pointers already.
 
@@ -3942,25 +3942,25 @@ An array of structs, mirrors included, does not cross. Lend the array of their m
 The following are errors:
 
 - any other decorator of the compiler on a parameter (a declared decorator may go there, §12 *Writing a declared decorator*);
-- `@c_address`, `@c_out` or `@c_variadic` on a declaration rather than on one of its parameters;
-- `@c_address`, `@c_out` or `@c_variadic` on a parameter of a function that is not `@extern`;
+- `@c_address`, `@c_writes` or `@c_variadic` on a declaration rather than on one of its parameters;
+- `@c_address`, `@c_writes` or `@c_variadic` on a parameter of a function that is not `@extern`;
 - an argument to one of them;
 - `@c_address` on any other type;
-- `@c_address` beside `@c_out`, which lends the argument by address already.
+- `@c_address` beside `@c_writes`, which lends the argument by address already.
 
-### `@c_out`: C writes through the parameter
+### `@c_writes`: C writes through the parameter
 
 ```vader
 @c_header("<unistd.h>")
 @extern(symbol = "read")
-sys_read :: fn(fd: i32, @c_out buf: u8[], count: i64) -> i64
+sys_read :: fn(fd: i32, @c_writes buf: u8[], count: i64) -> i64
 ```
 
-`@c_out` lends the argument by address, and C may read it as well as write it: it is filled before the call and read back after. C writes an array's elements in place, and a mirror's C struct is copied back into it. Without `@c_out`, C only reads what it is lent.
+`@c_writes` lends the argument by address, and C may read it as well as write it: it is filled before the call and read back after. C writes an array's elements in place, and a mirror's C struct is copied back into it. Without `@c_writes`, C only reads what it is lent.
 
-`@c_out` needs storage that outlives the call, an array or a mirror: on a scalar or a `string`, it is an error. To read a scalar back on both backends, lend a one-element array (`@c_out written: u32[]`), the shape of every `T*` out-parameter (`WriteFile`'s `lpNumberOfBytesWritten`).
+`@c_writes` needs storage that outlives the call, an array or a mirror: on a scalar or a `string`, it is an error. To read a scalar back on both backends, lend a one-element array (`@c_writes written: u32[]`), the shape of every `T*` out-parameter (`WriteFile`'s `lpNumberOfBytesWritten`).
 
-Passing a frozen value (§5 *Frozen values*) to a `@c_out` parameter is an error, as to any parameter its callee modifies.
+Passing a frozen value (§5 *Frozen values*) to a `@c_writes` parameter is an error, as to any parameter its callee modifies.
 
 ### `@c_header`: letting the header own the prototype
 
@@ -3969,10 +3969,10 @@ Without a header, the compiler declares the C function from its Vader signature,
 ```vader
 @c_header("<time.h>")
 @extern(symbol = "clock_gettime")
-sys_clock_gettime :: fn(clock_id: i32, @c_out ts: i64[]) -> i32
+sys_clock_gettime :: fn(clock_id: i32, @c_writes ts: i64[]) -> i32
 ```
 
-The C compiler then checks the arguments against the real declaration, and with clang or GCC a mismatch fails a native build. A pointer is checked on its `const`: an array lent without `@c_out` to a parameter C writes is a mismatch. What a `const void *` or a `void *` points to is not checked, since it converts to any pointer, unless `@c_type` names it (*`@c_address`*). Without a header nothing is checked: `isatty` declared as `fn(fd: i64) -> i64` compiles, links, and passes its argument wrongly.
+The C compiler then checks the arguments against the real declaration, and with clang or GCC a mismatch fails a native build. A pointer is checked on its `const`: an array lent without `@c_writes` to a parameter C writes is a mismatch. What a `const void *` or a `void *` points to is not checked, since it converts to any pointer, unless `@c_type` names it (*`@c_address`*). Without a header nothing is checked: `isatty` declared as `fn(fd: i64) -> i64` compiles, links, and passes its argument wrongly.
 
 The argument is written as in a C `#include`:
 
@@ -4027,11 +4027,11 @@ c_strnlen :: fn(s: string, @c_type("size_t") max: u64) -> u64
 
 On a parameter, `@c_type` spells that parameter, or for a scalar lent by address (`@c_address`) the type it points to; on the declaration, the result. The value is converted to the C type and back, and the C type must be an integer exactly as wide as the Vader one, or a native build fails. With `@c_header`, the header gives the prototype and `@c_type` only adds the conversions.
 
-On an array parameter, `@c_type` names one element, the `T` of `T *x` in the table of *`@c_address`*: C receives a `T *` instead of a `void *` (a `const T *` without `@c_out`), and a header checks it against its prototype:
+On an array parameter, `@c_type` names one element, the `T` of `T *x` in the table of *`@c_address`*: C receives a `T *` instead of a `void *` (a `const T *` without `@c_writes`), and a header checks it against its prototype:
 
 ```vader
 @extern(KERNEL32, "GetConsoleMode")
-get_console_mode :: fn(h: Handle, @c_type("DWORD") @c_out mode: u32[]) -> bool
+get_console_mode :: fn(h: Handle, @c_type("DWORD") @c_writes mode: u32[]) -> bool
 ```
 
 The named type must be exactly as wide as one element, and of its signedness when it is an integer, or a native build fails. Any other C type, a struct or a union laid over the elements (`LARGE_INTEGER` over an `i64[]`), only has to be as wide. A byte buffer standing for a larger struct takes no `@c_type`: C receives a `void *`.
@@ -4052,7 +4052,7 @@ A struct marked `@c_struct` mirrors a C struct, and can cross an `@extern` call 
 @c_struct("div_t")
 Div :: struct { quot: i32, rem: i32 }
 
-@extern fill_div :: fn(@c_out d: Div, quot: i32, rem: i32) -> void
+@extern fill_div :: fn(@c_writes d: Div, quot: i32, rem: i32) -> void
 
 @c_header("<stdlib.h>")
 @extern(symbol = "div") c_div :: fn(numerator: i32, denominator: i32) -> Div
@@ -4062,7 +4062,7 @@ Div :: struct { quot: i32, rem: i32 }
 
 Each field is copied to and from the C member of the same name, which the C compiler places from the real header:
 
-- by address, for a parameter with `@c_address` or `@c_out`, C receives a C struct filled from the mirror, copied back after the call with `@c_out`;
+- by address, for a parameter with `@c_address` or `@c_writes`, C receives a C struct filled from the mirror, copied back after the call with `@c_writes`;
 - by value otherwise, C receives a copy passed as the platform's ABI wants, and a result is copied into a new Vader struct, nested mirrors included.
 
 A mirrored field is a number, `bool`, `char`, `CPointer`, `CPointer | null`, an enum with a written width and no variant data, or another `@c_struct`. Any other field type, a plain struct included, is an error when the mirror crosses an `@extern`.
@@ -4150,7 +4150,7 @@ SPAWN: CLibrary: CLibrary { .name = "", .headers = ["<sys/wait.h>"] }
 
 @extern(SPAWN, "waitpid")
 @c_blocking
-wait_for_child :: fn(pid: i32, @c_out status: i32[], options: i32) -> i32
+wait_for_child :: fn(pid: i32, @c_writes status: i32[], options: i32) -> i32
 ```
 
 - The call behaves as before for the program: same arguments, same result, and `errno` (`GetLastError` on Windows) as C left it.

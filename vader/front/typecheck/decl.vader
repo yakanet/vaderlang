@@ -465,12 +465,12 @@ c_struct_spelling_of :: fn(t: Type, typed: TypedProgram) -> string {
 
 /// Check the decorators written on each of `decl`'s parameters.
 ///
-/// `@c_address`, `@c_out`, `@c_type` and `@c_variadic` are the only ones a
-/// parameter may carry, and only on an `@extern` declaration. `@c_address` says
-/// the foreign callee receives the ADDRESS of a copy, which it only reads ;
-/// `@c_out` that C writes through the parameter ; `@c_type` names the C type the
-/// callee declares for it ; `@c_variadic` that C receives it through `...`. None
-/// means anything for a fn Vader compiles a body for.
+/// `@c_address`, `@c_writes` (or `@c_out`), `@c_type` and `@c_variadic` are the
+/// only ones a parameter may carry, and only on an `@extern` declaration.
+/// `@c_address` says the foreign callee receives the ADDRESS of a copy, which it
+/// only reads ; `@c_writes` that C writes through the parameter ; `@c_type` names
+/// the C type the callee declares for it ; `@c_variadic` that C receives it
+/// through `...`. None means anything for a fn Vader compiles a body for.
 ///
 /// @param decl       the fn whose parameters to check.
 /// @param is_extern  whether the declaration carries `@extern`.
@@ -496,7 +496,8 @@ validate_param_decorators :: fn(decl: AST.FnDecl, is_extern: bool, diags: Diagno
 // carries for C.
 is_parameter_decorator :: fn(d: AST.Decorator) -> bool {
     which :: AST.compiler_decorator_of(d) else return false
-    return which == .CAddress || which == .COut || which == .CType || which == .CVariadic
+    return which == .CAddress || which == .COut || which == .CWrites || which == .CType
+        || which == .CVariadic
 }
 
 // A decorator `which` that means something on an `@extern` only, refused on
@@ -748,12 +749,12 @@ validate_extern_signature :: fn(
     for i in 0..<decl.params.len() {
         pt :: params[i]
         lent :: AST.has_compiler_decorator(decl.params[i].decorators, .CAddress)
-        if lent && AST.has_compiler_decorator(decl.params[i].decorators, .COut) {
+        if lent && AST.writes_through(decl.params[i].decorators) {
             diags.push(
                 typecheck_error(
                     .InvalidParameterDecorator,
                     decl.params[i].span,
-                    "`@c_address` beside `@c_out`: `@c_out` already lends the argument by address, so drop `@c_address`",
+                    "`@c_address` beside `@c_writes`: `@c_writes` already lends the argument by address, so drop `@c_address`",
                 ),
             )
             continue
@@ -769,7 +770,7 @@ validate_extern_signature :: fn(
         // the shim declares a real one and marshals field by field, so the C
         // compiler computes the offsets from the real header. An undeclared
         // struct has no C spelling to declare and would have to guess a layout.
-        // With `@c_address` or `@c_out` C gets the address of a copy, without
+        // With `@c_address` or `@c_writes` C gets the address of a copy, without
         // either the copy itself.
         if mirrors_a_c_struct(pt, typed) {
             validate_mirror_fields(pt, decl.params[i].span, typed, Set<i32> {}, diags)
@@ -778,12 +779,12 @@ validate_extern_signature :: fn(
         // C writes back through an array's buffer (a mirror is copied back, above) ;
         // into a scalar's temporary it writes for nothing, the temporary dying at
         // the return.
-        if AST.has_compiler_decorator(decl.params[i].decorators, .COut) && array_backing(pt) == null {
+        if AST.writes_through(decl.params[i].decorators) && array_backing(pt) == null {
             diags.push(
                 typecheck_error(
                     .InvalidParameterDecorator,
                     decl.params[i].span,
-                    "`@c_out` needs an array or a `@c_struct` for C to write into, got `${display_type(pt)}` (to read a scalar back, lend a one-element array)",
+                    "`@c_writes` needs an array or a `@c_struct` for C to write into, got `${display_type(pt)}` (to read a scalar back, lend a one-element array)",
                 ),
             )
             continue
@@ -902,12 +903,13 @@ validate_variadic_parameters :: fn(
 // is declared at the width the callee reads.
 variadic_parameter_fault :: fn(t: Type, pm: AST.FnParam, typed: TypedProgram) -> string | null {
     by_address :: AST.has_compiler_decorator(pm.decorators, .CAddress)
-        || AST.has_compiler_decorator(pm.decorators, .COut)
+        || AST.writes_through(pm.decorators)
     if by_address {
         return null
     }
     if mirrors_a_c_struct(t, typed) {
-        return "a `@c_struct` mirror cannot go through `...` by value: lend it with `@c_address` or `@c_out`"
+        return "a `@c_struct` mirror cannot go through `...` by value: "
+            + "lend it with `@c_address` or `@c_writes`"
     }
     promoted :: promoted_through_ellipsis(t)
     if promoted == "" {

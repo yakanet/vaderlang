@@ -401,9 +401,9 @@ returned_array :: fn(declared: Type | null) -> ArrayType | null {
     return null
 }
 
-// C reads a parameter of an `@extern`, and writes one marked `@c_out`.
+// C reads a parameter of an `@extern`, and writes one marked `@c_writes`.
 foreign_effects :: fn(p: AST.FnParam) -> ParamEffects {
-    if AST.has_compiler_decorator(p.decorators, .COut) {
+    if AST.writes_through(p.decorators) {
         return effects_of(.Assigned, EVERYWHERE)
     }
     return none()

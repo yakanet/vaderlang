@@ -107,6 +107,9 @@ export c_address :: decorator(.Parameter) {}
 
 /// On a parameter of an `@extern` function: C writes through it, an array or a
 /// `@c_struct` mirror, which then crosses by address.
+export c_writes :: decorator(.Parameter) {}
+
+/// An alias of `@c_writes`, with the same meaning.
 export c_out :: decorator(.Parameter) {}
 
 /// The C type the callee declares for an integer parameter, for what an array

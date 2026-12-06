@@ -203,7 +203,7 @@ with_param_decorators :: fn(sig: BcSignature, origin: MonoEntry) -> BcSignature 
     c_out: bool[]: []
     for p in d.params {
         by_address.push(has_compiler_decorator(p.decorators, .CAddress))
-        c_out.push(has_compiler_decorator(p.decorators, .COut))
+        c_out.push(writes_through(p.decorators))
     }
     out :: BcSignature { ...sig }
     if true in by_address {
