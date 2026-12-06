@@ -1,0 +1,2 @@
+[10:44] error[T3079] decorator not allowed on this parameter: `@c_out` stands alone: an output does not go through `...`
+[14:22] error[T3079] decorator not allowed on this parameter: `...` already marks where the variadic part starts: drop `@c_variadic`

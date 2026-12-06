@@ -1,0 +1,350 @@
+module _main
+type 0 scalar null
+type 1 scalar void
+type 2 array 3
+type 3 scalar u8
+type 4 scalar u64
+type 5 scalar i32
+type 6 scalar string
+type 7 scalar f64
+type 8 scalar i64
+type 9 struct std_core$Buffer {  }
+type 10 scalar bool
+string 0 "%d|%d"
+string 1 "pair "
+string 2 "%.2f"
+string 3 "real "
+string 4 "plain"
+string 5 "plain "
+string 6 "\n"
+import 0 extern snprintf snippet$format_pair$extern_import variadic=3 headers=<stdio.h> result_type=5 param_types=2,4,6,5,5 param_c_out=1,0,0,0,0 param_by_address= (ref,u64,string,i32,i32) -> i32
+import 1 extern snprintf snippet$format_real$extern_import variadic=3 headers=<stdio.h> result_type=5 param_types=2,4,6,7 param_c_out=1,0,0,0 param_by_address= (ref,u64,string,f64) -> i32
+import 2 extern snprintf snippet$format_plain$extern_import variadic=3 headers=<stdio.h> result_type=5 param_types=2,4,6 param_c_out=1,0,0 param_by_address= (ref,u64,string) -> i32
+import 3 bytes std_core$Runtime$bytes service=bytes result_type=2 param_types=6 param_c_out= param_by_address= (string) -> ref
+import 4 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=6 param_types=2 param_c_out= param_by_address= (ref) -> string
+import 5 extern :write system_posix$sys_write headers=<unistd.h> result_type=8 param_types=5,2,8 param_c_out= param_by_address= (i32,ref,i64) -> i64
+import 6 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=5 () -> i32
+import 7 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
+impl 9 std_core$ByteAccess
+export main 4
+
+fn 0 snippet$format_pair (ref,u64,i32,i32) -> i32
+  local or_res bool
+  local $len_9 i64
+  local $cast_10 i64
+  local.get 1   ; arg 1
+  u64.to_i64
+  i64.const 0
+  i64.lt
+  if $L0 void
+    bool.const true
+    local.set 4   ; or_res
+  else
+    local.get 0   ; arg 0
+    array.len
+    local.set 5   ; $len_9
+    local.get 1   ; arg 1
+    u64.to_i64
+    local.set 6   ; $cast_10
+    local.get 5   ; $len_9
+    local.get 6   ; $cast_10
+    i64.lt
+    local.set 4   ; or_res
+  end $L0
+  local.get 4   ; or_res
+  if $L1 void
+  else
+    local.get 0   ; arg 0
+    local.get 1   ; arg 1
+    string.const 0   ; "%d|%d"
+    local.get 2   ; arg 2
+    local.get 3   ; arg 3
+    call.import 0   ; snippet$format_pair$extern_import
+    return
+  end $L1
+  unreachable "`format_pair`: `buf` holds fewer elements than `size` says, or `size` is negative"
+end
+
+fn 1 snippet$format_real (ref,u64,string,f64) -> i32
+  local or_res bool
+  local $len_9 i64
+  local $cast_10 i64
+  local.get 1   ; arg 1
+  u64.to_i64
+  i64.const 0
+  i64.lt
+  if $L0 void
+    bool.const true
+    local.set 4   ; or_res
+  else
+    local.get 0   ; arg 0
+    array.len
+    local.set 5   ; $len_9
+    local.get 1   ; arg 1
+    u64.to_i64
+    local.set 6   ; $cast_10
+    local.get 5   ; $len_9
+    local.get 6   ; $cast_10
+    i64.lt
+    local.set 4   ; or_res
+  end $L0
+  local.get 4   ; or_res
+  if $L1 void
+  else
+    local.get 0   ; arg 0
+    local.get 1   ; arg 1
+    local.get 2   ; arg 2
+    local.get 3   ; arg 3
+    call.import 1   ; snippet$format_real$extern_import
+    return
+  end $L1
+  unreachable "`format_real`: `buf` holds fewer elements than `size` says, or `size` is negative"
+end
+
+fn 2 snippet$format_plain (ref,u64,string) -> i32
+  local or_res bool
+  local $len_8 i64
+  local $cast_9 i64
+  local.get 1   ; arg 1
+  u64.to_i64
+  i64.const 0
+  i64.lt
+  if $L0 void
+    bool.const true
+    local.set 3   ; or_res
+  else
+    local.get 0   ; arg 0
+    array.len
+    local.set 4   ; $len_8
+    local.get 1   ; arg 1
+    u64.to_i64
+    local.set 5   ; $cast_9
+    local.get 4   ; $len_8
+    local.get 5   ; $cast_9
+    i64.lt
+    local.set 3   ; or_res
+  end $L0
+  local.get 3   ; or_res
+  if $L1 void
+  else
+    local.get 0   ; arg 0
+    local.get 1   ; arg 1
+    local.get 2   ; arg 2
+    call.import 2   ; snippet$format_plain$extern_import
+    return
+  end $L1
+  unreachable "`format_plain`: `buf` holds fewer elements than `size` says, or `size` is negative"
+end
+
+fn 3 snippet$text_of (ref,i32) -> string
+  local $cast_3 i64
+  local.get 1   ; arg 1
+  i32.to_i64
+  local.set 2   ; $cast_3
+  local.get 0   ; arg 0
+  i64.const 0
+  local.get 2   ; $cast_3
+  array.slice 2   ; u8[]
+  call.import 4   ; std_core$Runtime$bytes_to_string
+  return
+end
+
+fn 4 snippet$main () -> i32
+  local buf ref
+  local pair i32
+  local $call_11 string
+  i32.const 0
+  array.new 2 1   ; u8[]
+  i64.const 32
+  array.repeat
+  local.tee 0   ; buf
+  i64.const 32
+  i32.const 7
+  i32.const -2
+  call 0   ; snippet$format_pair
+  local.set 1   ; pair
+  local.get 0   ; buf
+  local.get 1   ; pair
+  call 3   ; snippet$text_of
+  local.set 2   ; $call_11
+  string.const 1   ; "pair "
+  local.get 2   ; $call_11
+  call 5   ; concat_2
+  call 9   ; std_console$println__string
+  local.get 0   ; buf
+  i64.const 32
+  string.const 2   ; "%.2f"
+  f64.const 2.5 4612811918334230528
+  call 1   ; snippet$format_real
+  local.set 1   ; pair
+  local.get 0   ; buf
+  local.get 1   ; pair
+  call 3   ; snippet$text_of
+  local.set 2   ; $call_11
+  string.const 3   ; "real "
+  local.get 2   ; $call_11
+  call 5   ; concat_2
+  call 9   ; std_console$println__string
+  local.get 0   ; buf
+  i64.const 32
+  string.const 4   ; "plain"
+  call 2   ; snippet$format_plain
+  local.set 1   ; pair
+  local.get 0   ; buf
+  local.get 1   ; pair
+  call 3   ; snippet$text_of
+  local.set 2   ; $call_11
+  string.const 5   ; "plain "
+  local.get 2   ; $call_11
+  call 5   ; concat_2
+  call 9   ; std_console$println__string
+  i32.const 0
+  return
+end
+
+fn 5 concat_2 (string,string) -> string
+  local c0 i64
+  local $call_4 i64
+  local buf ref
+  local.get 0   ; arg 0
+  string.byte_len
+  local.set 2   ; c0
+  local.get 1   ; arg 1
+  string.byte_len
+  local.set 3   ; $call_4
+  local.get 2   ; c0
+  local.get 3   ; $call_4
+  i64.add
+  local.tee 3   ; $call_4
+  buffer.new
+  local.tee 4   ; buf
+  i64.const 0
+  local.get 0   ; arg 0
+  buffer_write_string
+  local.get 4   ; buf
+  local.get 2   ; c0
+  local.get 1   ; arg 1
+  buffer_write_string
+  local.get 4   ; buf
+  local.get 3   ; $call_4
+  buffer_to_string
+  return
+end
+
+fn 6 std_console$write (u8,string) -> void
+  local buf ref
+  local sent i64
+  local $len_7 i64
+  local $len_9 i64
+  local chunk ref
+  local $len_12 i64
+  local n i32
+  local $cast_17 i64
+  local.get 0   ; arg 0
+  local.get 1   ; arg 1
+  call 7   ; std_console$write_text
+  if $L0 void
+    return
+  end $L0
+  local.get 1   ; arg 1
+  call.import 3   ; std_core$Runtime$bytes
+  local.set 2   ; buf
+  i64.const 0
+  local.set 3   ; sent
+  loop $L1 void
+    local.get 2   ; buf
+    array.len
+    local.set 4   ; $len_7
+    local.get 3   ; sent
+    local.get 4   ; $len_7
+    i64.ge
+    if $L2 void
+    else
+      local.get 2   ; buf
+      array.len
+      local.set 5   ; $len_9
+      local.get 2   ; buf
+      local.get 3   ; sent
+      local.get 5   ; $len_9
+      array.slice 2   ; u8[]
+      local.tee 6   ; chunk
+      array.len
+      local.set 7   ; $len_12
+      local.get 0   ; arg 0
+      local.get 6   ; chunk
+      local.get 7   ; $len_12
+      call 8   ; std_console$write_bytes
+      local.tee 8   ; n
+      i32.const 0
+      i32.le
+      if $L3 void
+        return
+      end $L3
+      local.get 8   ; n
+      i32.to_i64
+      local.set 9   ; $cast_17
+      local.get 3   ; sent
+      local.get 9   ; $cast_17
+      i64.checked_add
+      local.set 3   ; sent
+      br $L1
+    end $L2
+  end $L1
+  return
+end
+
+fn 7 std_console$write_text (u8,string) -> bool
+  bool.const false
+  return
+end
+
+fn 8 std_console$write_bytes (u8,ref,i64) -> i32
+  local fd i32
+  local written i64
+  local.get 0   ; arg 0
+  i32.const 0
+  i32.eq
+  if $L0 void
+    i32.const 1
+    local.set 3   ; fd
+  else
+    i32.const 2
+    local.set 3   ; fd
+  end $L0
+  local.get 3   ; fd
+  local.get 1   ; arg 1
+  local.get 2   ; arg 2
+  call.import 5   ; system_posix$sys_write
+  local.tee 4   ; written
+  i64.const 0
+  i64.lt
+  if $L1 void
+    call.import 6   ; system_posix$sys_last_errno
+    i32.const 32
+    i32.eq
+    if $L2 void
+      call.import 7   ; system_posix$sys_end_on_broken_pipe
+      local.get 4   ; written
+      i64.to_i32
+      return
+    end $L2
+    local.get 4   ; written
+    i64.to_i32
+    return
+  end $L1
+  local.get 4   ; written
+  i64.to_i32
+  return
+end
+
+fn 9 std_console$println__string (string) -> void
+  local $call_3 string
+  local.get 0   ; arg 0
+  string.const 6   ; "\n"
+  call 5   ; concat_2
+  local.set 1   ; $call_3
+  i32.const 0
+  local.get 1   ; $call_3
+  call 6   ; std_console$write
+  return
+end

@@ -4032,24 +4032,28 @@ The argument is written as in a C `#include`:
 - `"<time.h>"` is a system header;
 - `"\"my_header.h\""`, or a name without delimiters (`"raylib.h"`), is a local header, searched in the directory of the entry file wherever `--out` writes the C: `"\"include/my.h\""` is one folder below the entry.
 
-### `@c_variadic`: a variadic C function
+### `...`: a variadic C function
 
-A variadic C function (`fcntl`, `ioctl`) is declared once per argument list the program calls it with, each declaration taking its prototype from a header (`@c_header` or its library's `headers`) to share one symbol (*`@extern`*). `@c_variadic` marks each parameter the C prototype receives through its `...`:
+A variadic C function (`fcntl`, `ioctl`) is declared once per argument list the program calls it with, each declaration taking its prototype from a header (`@c_header` or its library's `headers`) to share one symbol (*`@extern`*). A `...` written alone among the parameters marks where the C prototype's `...` starts: each parameter after it goes through it.
 
 ```vader
 @c_header("<fcntl.h>")
 @extern(symbol = "fcntl")
-set_flags :: fn(fd: i32, command: i32, @c_variadic flags: i32) -> i32
+set_flags :: fn(fd: i32, command: i32, ..., flags: i32) -> i32
 ```
 
-A native build reads the prototype from the header, `vader run` reads the marks: without them, `vader run` calls the function as a fixed one, and on some systems (darwin-arm64) the function then reads its variadic arguments from the wrong place.
+Written last, `...` declares a call that passes nothing there. `@c_variadic` on each such parameter says the same, and a declaration writes one or the other.
+
+A native build reads the prototype from the header, `vader run` reads the mark: without it, `vader run` calls the function as a fixed one, and on some systems (darwin-arm64) the function then reads its variadic arguments from the wrong place.
 
 A parameter passed through `...` is declared as C receives it. C widens an integer narrower than `int` and a `bool` to `int`, and an `f32` to `double`: they are declared `i32` and `f64`.
 
 The following are errors:
 
 - a variadic declaration without a header;
-- `@c_variadic` on the first parameter, since a C prototype names at least one before `...`;
+- `...` before the first parameter, or `@c_variadic` on it, since a C prototype names at least one before `...`;
+- `...` on a function that is not `@extern`, or in a lambda;
+- `...` beside `@c_variadic`, an output after `...`, and a second `...`;
 - a parameter after a `@c_variadic` one that is not marked too;
 - a `@c_struct` mirror passed through `...` by value;
 - an integer narrower than `i32`, a `bool` or an `f32` passed through `...`.

@@ -1,0 +1,16 @@
+// T3079: a decorator beside a `...` written alone.
+//
+// The parameters after it go through the `...` of the C prototype, and none is
+// an output. `...` and `@c_variadic` say the same thing: one declaration writes
+// one of them.
+module "snippet"
+
+@c_header("<fcntl.h>")
+@extern(symbol = "fcntl")
+returned :: fn(fd: i32, command: i32, ..., @c_out flags: i32) -> i32
+
+@c_header("<fcntl.h>")
+@extern(symbol = "fcntl")
+twice :: fn(fd: i32, ..., @c_variadic command: i32) -> i32
+
+main :: fn() -> i32 { return 0 }

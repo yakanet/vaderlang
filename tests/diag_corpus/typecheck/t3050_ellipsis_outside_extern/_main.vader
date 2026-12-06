@@ -1,0 +1,19 @@
+// T3050: a `...` written alone that marks no variadic part C could read.
+//
+// It marks the variadic part of an `@extern`'s prototype: a function with a
+// Vader body has none, an `@extern` passes at least one fixed parameter before
+// it, and each parameter after it is declared as C reads it (nothing the default
+// promotions widen).
+module "snippet"
+
+sum :: fn(first: i32, ..., second: i32) -> i32 = first + second
+
+@c_header("<stdio.h>")
+@extern(symbol = "printf")
+everything :: fn(..., format: string) -> i32
+
+@c_header("<fcntl.h>")
+@extern(symbol = "fcntl")
+widened :: fn(fd: i32, command: i32, ..., small: u8) -> i32
+
+main :: fn() -> i32 { return sum(1, 2) }

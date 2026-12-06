@@ -240,6 +240,11 @@ declare_fn :: fn(
         refuse_without_extern(decl, .MainThread, "binds a C function to the main thread", diags)
         refuse_without_extern(decl, .CBlocking, "hands a C call to a thread of the runtime", diags)
         refuse_without_extern(decl, .CRefused, "refuses the uses of a C function", diags)
+        ellipsis :: decl.ellipsis
+        if ellipsis != null {
+            diags.push(typecheck_error(.InvalidExternDecl, ellipsis.span,
+                "`...` marks the variadic part of a C prototype: `${decl.name}` is not `@extern`"))
+        }
     }
     // A bodyless top-level free fn becomes an import (`lower/decl.vader`
     // returns a null body -> `call.import`), which only `@extern` binds, to a
@@ -885,9 +890,10 @@ validate_extern_signature :: fn(
     }
 }
 
-// The parameters `decl` passes through the `...` of its C prototype. They close
-// the list, after at least one fixed parameter, and each is declared as C
-// receives it. The header a variadic needs is checked once its library is
+// The parameters `decl` passes through the `...` of its C prototype: those written
+// after a `...`, or marked `@c_variadic`, never both. They close the list, after
+// at least one fixed parameter, and each is declared as C receives it ; an output
+// is not one of them. The header a variadic needs is checked once its library is
 // evaluated (C4021).
 validate_variadic_parameters :: fn(
     decl: AST.FnDecl,
@@ -904,9 +910,22 @@ validate_variadic_parameters :: fn(
         diags.push(typecheck_error(.InvalidExternDecl, decl.name_span, detail))
         return
     }
+    written :: decl.ellipsis
+    if written != null
+        && decl.params.any_match((p) -> AST.has_compiler_decorator(p.decorators, .CVariadic)) {
+        detail :: "`...` already marks where the variadic part starts: drop `@c_variadic`"
+        diags.push(typecheck_error(.InvalidParameterDecorator, written.span, detail))
+        return
+    }
     for j in start..<decl.params.len() {
         pm :: decl.params[j]
-        if !AST.has_compiler_decorator(pm.decorators, .CVariadic) {
+        // Beside `@c_variadic`, `output_fault` reports it.
+        if written != null && is_output_param(pm) {
+            detail :: "`@c_out` stands alone: an output does not go through `...`"
+            diags.push(typecheck_error(.InvalidParameterDecorator, pm.span, detail))
+            continue
+        }
+        if written == null && !AST.has_compiler_decorator(pm.decorators, .CVariadic) {
             diags.push(
                 typecheck_error(
                     .InvalidParameterDecorator,
@@ -917,7 +936,13 @@ validate_variadic_parameters :: fn(
             continue
         }
         fault :: variadic_parameter_fault(params[j], pm, typed) else continue
-        diags.push(typecheck_error(.InvalidParameterDecorator, pm.span, fault))
+        // After a `...` the parameter carries no decorator the fault could be about.
+        code: TypecheckCode: if written == null {
+            .InvalidParameterDecorator
+        } else {
+            .InvalidExternDecl
+        }
+        diags.push(typecheck_error(code, pm.span, fault))
     }
 }
 

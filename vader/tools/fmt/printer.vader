@@ -651,9 +651,37 @@ emit_fn_decl :: fn(self: Printer, d: p.FnDecl) -> void {
     self.write_name_padded(d.name)
     self.write(" :: fn")
     self.emit_type_params(d.type_params)
-    self.emit_fn_params(d.params, d.trailing_comma, self.params_bounds(d.params_span))
+    self.emit_fn_params(written_params(d), d.trailing_comma, self.params_bounds(d.params_span))
     self.emit_type_expr_with_prefix(" -> ", d.return_type)
     self.emit_fn_body(d.body, d.is_expression_bodied)
+}
+
+// The parameters of `d` as the source writes them: a lone `...` is printed as a
+// parameter named `...`, so it takes its place in either layout, and the comments
+// beside it stay there.
+written_params :: fn(d: p.FnDecl) -> p.FnParam[] {
+    ellipsis :: d.ellipsis else return d.params
+    out: p.FnParam[]: []
+    for i in 0..<d.params.len() {
+        if i == ellipsis.at {
+            out.push(ellipsis_param(ellipsis))
+        }
+        out.push(d.params[i])
+    }
+    if ellipsis.at == d.params.len() {
+        out.push(ellipsis_param(ellipsis))
+    }
+    return out
+}
+
+ellipsis_param :: fn(ellipsis: p.Ellipsis) -> p.FnParam = p.FnParam {
+    .span = ellipsis.span,
+    .name = "...",
+    .name_span = ellipsis.span,
+    .ty = null,
+    .default_value = null,
+    .variadic = false,
+    .decorators = [],
 }
 
 // The body of a function or a function literal, as written : ` = expr`, or a
