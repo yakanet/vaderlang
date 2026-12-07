@@ -125,6 +125,10 @@ export Runtime :: trait {
     /// A copy of the NUL-terminated string C holds at `address`, which is not
     /// NULL: the result of an `@extern` that `@c_frees` gives back to C.
     c_string_at :: fn(address: i64) -> string
+    /// A copy of the `count` elements C holds at `address`, which is not NULL
+    /// when `count` is positive: the result of an `@extern` that `@c_length`
+    /// counts. Each is a number, `bool` or `char`, at the width C wrote it.
+    c_elements_at :: fn<T>(address: i64, count: i64) -> T[]
 
     // ---- the comptime evaluation ------------------------------------------
 
