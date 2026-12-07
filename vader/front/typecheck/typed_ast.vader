@@ -44,6 +44,18 @@ export declared_fn_type :: fn(typed: TypedProgram, fd: AST.FnDecl) -> Type | nul
     return typed.decl_types[sym.id]
 }
 
+/// The C shape of the `@extern` whose symbol is `id`: every parameter in the
+/// order C takes them, and C's own result. It is the declared type when the call
+/// has the same shape.
+///
+/// @param typed  the module declaring it.
+/// @param id     the declaration's symbol id.
+/// @return       null when the module declares no such function.
+export extern_c_shape_of :: fn(typed: TypedProgram, id: i32) -> Type | null {
+    shape :: typed.extern_c_types[id] else return typed.decl_types[id]
+    return shape
+}
+
 /// The suffix that tells apart the overloads of `name` in `module`: empty for
 /// the first one declared (and for a name declared once) `_<i>` for the i-th
 /// after it. A fn's mangled name carries it, and so does the state struct of a

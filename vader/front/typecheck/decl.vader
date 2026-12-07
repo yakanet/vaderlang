@@ -754,8 +754,7 @@ export validate_extern_types :: fn(typed: TypedProgram, diags: Diagnostic[]) -> 
     for [id, decl] in typed.fn_decls {
         // A refused declaration is never called: what crosses it is not checked.
         if AST.has_compiler_decorator(decl.decorators, .Extern) && refused_reason(decl) == null {
-            c_shape :: typed.extern_c_types[id]
-            signature :: if c_shape != null { c_shape } else { typed.decl_types[id] }
+            signature :: extern_c_shape_of(typed, id)
             if signature is FnType {
                 validate_extern_signature(decl, signature, typed, diags)
             }
