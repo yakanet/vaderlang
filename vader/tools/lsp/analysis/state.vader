@@ -182,6 +182,11 @@ export ServerState :: struct {
     /// a format edit): otherwise their positions stay stale until the next edit.
     inlay_refresh_support:      bool
     /// True when the client advertised
+    /// `capabilities.workspace.semanticTokens.refreshSupport = true`: the server
+    /// then asks for the tokens again once a rebuild has typed the project, which
+    /// resolves the names the document imports.
+    semantic_tokens_refresh_support: bool = false
+    /// True when the client advertised
     /// `capabilities.workspace.didChangeWatchedFiles.dynamicRegistration = true`:
     /// the server can then ask to hear of the files changed outside the editor
     /// (`register_file_watchers`).
@@ -337,6 +342,25 @@ export span_point :: fn(self: ServerState, path: string, line: i32, character: i
 /// (definition + hover) both swallow `null` into a JsonNull response.
 export index_for :: fn(self: ServerState, uri: string) -> DocIndex | null {
     return self.indices[uri]
+}
+
+/// The typed project of `file_path` when one is cached already, null otherwise:
+/// unlike `typed_project_for`, it never loads nor typechecks, for a request
+/// answered on each edit.
+///
+/// @param self       the server state (carries the cache).
+/// @param file_path  the document's filesystem path.
+export warm_typed_project :: fn(self: ServerState, file_path: string) -> ProjectCache | null {
+    entry_path :: analysis_entry(self, file_path)
+    cached :: self.cache
+    if cached != null && cached.entry_path == entry_path {
+        return cached
+    }
+    prev :: self.cache_prev
+    if prev != null && prev.entry_path == entry_path {
+        return prev
+    }
+    return null
 }
 
 /// Load + typecheck the project rooted at `file_path`, reusing the cache when
@@ -773,6 +797,11 @@ export flush_dirty_diagnostics :: fn(self: ServerState) -> void {
     // this the hints hang at their old positions until an unrelated edit.
     if uris.len() > 0 && self.inlay_refresh_support {
         send_inlay_hint_refresh(self)
+    }
+    // The tokens a client fetched during the edit only knew the file: the names
+    // it imports resolve against the typed project the rebuild just cached.
+    if uris.len() > 0 && self.semantic_tokens_refresh_support {
+        send_request(self, "workspace/semanticTokens/refresh", JsonNull {})
     }
 }
 

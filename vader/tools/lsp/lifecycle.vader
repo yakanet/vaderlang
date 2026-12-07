@@ -34,6 +34,7 @@ import "vader/tools/lsp/protocol"
 export handle_initialize :: fn(state: ServerState, params: JsonValue) -> JsonValue {
     state.definition_link_support = read_definition_link_support(params)
     state.inlay_refresh_support = read_inlay_refresh_support(params)
+    state.semantic_tokens_refresh_support = read_semantic_tokens_refresh_support(params)
     state.watched_files_support = read_watched_files_support(params)
     state.apply_edit_support = read_apply_edit_support(params)
     state.defers_moved_edits = state.apply_edit_support && read_did_rename_support(params)
@@ -96,6 +97,14 @@ read_inlay_refresh_support :: fn(params: JsonValue) -> bool {
     ws :: get_field(caps, "workspace")
     ih :: get_field(ws, "inlayHint")
     return get_bool(ih, "refreshSupport")
+}
+
+// `capabilities.workspace.semanticTokens.refreshSupport`, false when absent.
+read_semantic_tokens_refresh_support :: fn(params: JsonValue) -> bool {
+    caps :: get_field(params, "capabilities")
+    ws :: get_field(caps, "workspace")
+    tokens :: get_field(ws, "semanticTokens")
+    return get_bool(tokens, "refreshSupport")
 }
 
 // The folder the client opened: the first of its `workspaceFolders`, else its
@@ -355,6 +364,21 @@ refresh_support_from :: fn(text: string) -> bool {
 @test test_inlay_refresh_support_advertised :: fn() -> void {
     assert(refresh_support_from("{\"capabilities\":{\"workspace\":{\"inlayHint\":{\"refreshSupport\":true}}}}"),
         "refreshSupport=true is read from the nested path")
+}
+
+// `workspace.semanticTokens.refreshSupport` is read where the client writes it,
+// and is false when any link of the path is missing.
+@test
+test_semantic_tokens_refresh_support_is_read :: fn() -> void {
+    advertised :: "{\"capabilities\":{\"workspace\":{\"semanticTokens\":{\"refreshSupport\":true}}}}"
+    assert(semantic_tokens_refresh_from(advertised), "advertised")
+    assert(!semantic_tokens_refresh_from("{\"capabilities\":{\"workspace\":{}}}"), "absent")
+}
+
+// Parse `text` and read `workspace.semanticTokens.refreshSupport`.
+semantic_tokens_refresh_from :: fn(text: string) -> bool {
+    r :: parse(text) else return false
+    return read_semantic_tokens_refresh_support(r)
 }
 
 @test test_inlay_refresh_support_absent :: fn() -> void {
