@@ -4867,11 +4867,26 @@ A declaration with no general body and no body for the OS being built is an erro
 
 #### `VADER_OS`: the target as a value
 
-`VADER_OS` and `VADER_ARCH` are prelude constants, known at compile time, holding the target's OS and architecture. Their types `Os` and `Arch` live in `std/target`: comparing with a bare variant needs no import (`VADER_OS == .Windows`), naming the type does (`Os.Windows`, a parameter typed `Os`).
+`VADER_OS` and `VADER_ARCH` are prelude constants, known at compile time, holding the target's OS and architecture, and `VADER_TARGET` the pair of the two (`.DarwinArm64`, `.LinuxX86_64`). Their types `Os`, `Arch` and `Platform` live in `std/target`: comparing with a bare variant needs no import (`VADER_OS == .Windows`), naming the type does (`Os.Windows`, a parameter typed `Os`).
 
 ```vader
 SEP :: if VADER_OS == .Windows { '\\' } else { '/' }
 ```
+
+A module constant may choose a type the same way: its right-hand side is an `if` or a `match` over these constants whose branches are types, and its name stands for the branch the target takes. The rules of a type alias apply to that type (*Type aliases*): `@alias` keeps it transparent, a primitive alone gives a distinct type.
+
+```vader
+@alias mode_t :: if VADER_OS == .Darwin { u16 } else { u32 }
+@alias struct_stat :: match VADER_TARGET {
+    .DarwinArm64 -> struct_stat_darwin_arm64
+    .LinuxX86_64 -> struct_stat_linux_x86_64
+    _            -> struct_stat_linux_arm64
+}
+```
+
+- A condition compares one of the three constants with a variant (`==`, `!=`), joined by `!`, `&&` and `||`; an arm names variants or `_`, without a guard. Each branch is one type.
+- Every branch is checked on every machine: a binding for linux-arm64 is checked from a Mac.
+- A local constant does not choose a type.
 
 `VADER_OS` says what the build is for, and `current_os()` (`std/target`) what the program runs on: they differ in a cross build, and wherever code runs on another machine than it was built for. Code that resolves a path, spawns a process or otherwise acts on its host uses `current_os()`.
 

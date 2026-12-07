@@ -1375,12 +1375,14 @@ declare_const :: fn(
     sym :: symbol_declared_at(resolved, decl.name_span) else return
     typed.const_decls[sym.id] = decl
     annotation :: decl.ty
+    value :: chosen_type_expr(decl.value, resolved)
     if annotation != null {
         typed.decl_types[sym.id] = type_from_expr(annotation, resolved, diags)
-    } else if is_type_expr(decl.value, resolved) {
-        alias_ty :: type_from_expr(decl.value, resolved, diags)
-        resolved.alias_types[sym.id] = alias_for(sym, alias_ty, decl)
+    } else if is_type_expr(value, resolved) {
+        alias_ty :: type_from_expr(value, resolved, diags)
+        resolved.alias_types[sym.id] = alias_for(sym, alias_ty, decl, value)
         typed.decl_types[sym.id] = TY_TYPE
+        check_target_alternatives(decl.value, value, resolved, diags)
         return
     } else {
         // Known before any value is typed, so another module reads it at once.
@@ -1391,6 +1393,25 @@ declare_const :: fn(
     }
     alias :: AST.find_compiler_decorator(decl.decorators, .Alias) else return
     diags.push(typecheck_error(.AliasOfAValue, alias.span, "`${decl.name}` is a constant"))
+}
+
+// Type each branch other than `chosen` that `value`, a choice by the target, may
+// take: every alternative is declared and checked on every host.
+check_target_alternatives :: fn(
+    value: AST.Expr,
+    chosen: AST.Expr,
+    resolved: ResolvedModule,
+    diags: Diagnostic[],
+) -> void {
+    // What chooses nothing is its own choice.
+    if chosen.span == value.span {
+        return
+    }
+    for alternative in target_alternatives(value) {
+        if alternative.span != chosen.span {
+            _ :: type_from_expr(alternative, resolved, diags)
+        }
+    }
 }
 
 // The type an unannotated constant's value gives at sight, with nothing typed: a
@@ -1440,9 +1461,11 @@ cleanly_resolved :: fn(e: AST.Expr, resolved: ResolvedModule) -> Type | null {
 ///
 /// @param sym       the declared name's symbol.
 /// @param alias_ty  the RHS, resolved.
-/// @param decl      the declaration: its RHS as written, and its decorators.
+/// @param decl      the declaration, for its decorators.
+/// @param value     the RHS as written, the branch the target took when it
+///                  chooses (`chosen_type_expr`).
 /// @return          the distinct type, or `alias_ty` itself for a transparent alias.
-alias_for :: fn(sym: Symbol, alias_ty: Type, decl: AST.ConstDecl) -> Type {
+alias_for :: fn(sym: Symbol, alias_ty: Type, decl: AST.ConstDecl, value: AST.Expr) -> Type {
     if AST.has_compiler_decorator(decl.decorators, .Alias) {
         return alias_ty
     }
@@ -1450,7 +1473,7 @@ alias_for :: fn(sym: Symbol, alias_ty: Type, decl: AST.ConstDecl) -> Type {
         return mk_distinct(sym, alias_ty)
     }
     if alias_ty is RangeType {
-        return named_range(sym, alias_ty, decl)
+        return named_range(sym, alias_ty, value)
     }
     return alias_ty
 }
@@ -1459,8 +1482,8 @@ alias_for :: fn(sym: Symbol, alias_ty: Type, decl: AST.ConstDecl) -> Type {
 // of the integer, shown under its name ; an integer type written alone
 // (`Meters :: i64`, `Heure :: Hour`) a type of its own, as any other type named
 // alone.
-named_range :: fn(sym: Symbol, range: RangeType, decl: AST.ConstDecl) -> Type {
-    if decl.value !is AST.IdentExpr | AST.FieldExpr {
+named_range :: fn(sym: Symbol, range: RangeType, value: AST.Expr) -> Type {
+    if value !is AST.IdentExpr | AST.FieldExpr {
         return RangeType { ...range, .name = sym.name }
     }
     return mk_distinct(sym, range)

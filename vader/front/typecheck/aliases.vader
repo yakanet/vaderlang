@@ -150,7 +150,8 @@ can_settle_now :: fn(
             if decl is AST.TypeAliasDecl || decl is AST.TraitDecl {
                 return true
             }
-            if decl is AST.ConstDecl && is_type_expr(decl.value, typed.resolved) {
+            if decl is AST.ConstDecl
+                && is_type_expr(chosen_type_expr(decl.value, typed.resolved), typed.resolved) {
                 return true
             }
         }
@@ -188,14 +189,15 @@ register_enum_types :: fn(
 }
 
 register_alias_const :: fn(cd: AST.ConstDecl, typed: TypedProgram) -> bool {
-    if !is_type_expr(cd.value, typed.resolved) {
+    value :: chosen_type_expr(cd.value, typed.resolved)
+    if !is_type_expr(value, typed.resolved) {
         return false
     }
     sym :: symbol_declared_at(typed.resolved, cd.name_span) else return true
-    aliased :: type_from_expr(cd.value, typed.resolved, diag_sink())
+    aliased :: type_from_expr(value, typed.resolved, diag_sink())
     // `alias_for` (decl.vader, same module) is the shared distinct promotion rule ;
     // this cross-project pass is the authoritative writer of `alias_types`.
-    typed.resolved.alias_types[sym.id] = alias_for(sym, aliased, cd)
+    typed.resolved.alias_types[sym.id] = alias_for(sym, aliased, cd, value)
     return true
 }
 
@@ -250,7 +252,8 @@ settled_alias :: fn(decl: AST.Decl, resolved: ResolvedModule) -> SettledAlias | 
         return settled_alias_of(decl.name, decl.name_span, decl.aliased, resolved)
     }
     if decl is AST.ConstDecl && decl.ty == null {
-        return settled_alias_of(decl.name, decl.name_span, decl.value, resolved)
+        chosen :: chosen_type_expr(decl.value, resolved)
+        return settled_alias_of(decl.name, decl.name_span, chosen, resolved)
     }
     return null
 }

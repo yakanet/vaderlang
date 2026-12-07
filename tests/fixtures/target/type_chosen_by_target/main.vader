@@ -1,0 +1,19 @@
+// A type the target chooses folds for the target of the build, not for the
+// host: `Text` is a `string` on Windows alone and `Wide` on linux-x86_64 alone,
+// so each target reports the one mismatch its own choice makes, and darwin
+// none.
+
+module "main"
+
+@alias Text :: if VADER_OS == .Windows { string } else { i64 }
+
+@alias Wide :: match VADER_TARGET {
+    .LinuxX86_64 -> string
+    _            -> i64
+}
+
+main :: fn() -> i32 {
+    text: Text: 5
+    wide: Wide: 6
+    return i32(text + wide)
+}

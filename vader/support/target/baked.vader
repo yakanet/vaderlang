@@ -1,12 +1,13 @@
 // vader/support/target/baked: the build constants, as a module the compiler writes.
 //
-// `VADER_OS`, `VADER_ARCH` and `VADER_BUILD` cannot be written by hand: their value is decided
-// per build. But they must behave like any other module-level constant, visible
-// to the comptime evaluator, foldable into a `SEP :: if VADER_OS == ...`, nameable
-// in an `@target`-free program, and the cheapest way to get all of that is to
-// GENERATE the module rather than to invent a channel for injected values.
+// `VADER_OS`, `VADER_ARCH`, `VADER_TARGET` and `VADER_BUILD` cannot be written
+// by hand: their value is decided per build. But they must behave like any other
+// module-level constant, visible to the comptime evaluator, foldable into a
+// `SEP :: if VADER_OS == ...`, nameable in an `@target`-free program, and the
+// cheapest way to get all of that is to GENERATE the module rather than to
+// invent a channel for injected values.
 //
-// So the compiler emits ~six lines of ordinary Vader, hands them to the loader
+// So the compiler emits a few lines of ordinary Vader, hands them to the loader
 // through the same overlay the LSP uses for unsaved buffers, and the module is
 // parsed, collected and seeded exactly like `std/core`. No new mechanism: three
 // existing ones, composed.
@@ -40,7 +41,7 @@ export BAKED_FOLDER :: "<baked>/std/target/baked"
 /// The output is ordinary Vader, deliberately: it is what makes the constants
 /// comptime-foldable without a single line of special-casing downstream. It also
 /// means `vader dump` can show it, and that a puzzled reader can be handed the
-/// six lines rather than an explanation.
+/// few lines rather than an explanation.
 ///
 /// @param t      the compilation target this build is for.
 /// @param build  how the build is made.
@@ -67,6 +68,9 @@ export baked_module_source :: fn(t: Target, build: Build) -> string {
         "/// The architecture this build is FOR. Parameterises values; selects nothing.",
         "export VADER_ARCH: Arch: .${arch_variant(t.arch)}",
         "",
+        "/// The pair of the two: what a type chosen by the target matches on.",
+        "export VADER_TARGET: Platform: .${platform_variant(t)}",
+        "",
         "/// How this build is made. A `--release` build leaves out what a diagnostic reads.",
         "export VADER_BUILD: Build: .${build_variant(build)}",
         "",
@@ -79,7 +83,10 @@ export baked_module_source :: fn(t: Target, build: Build) -> string {
 // deliberate: one is what a human reads, the other is what the parser must
 // accept, and conflating them would make a rename of either silently break the
 // other.
-os_variant :: fn(os: Os) -> string = match os {
+/// The variant of `Os` that names `os`: `Darwin`.
+///
+/// @param os  an operating system.
+export os_variant :: fn(os: Os) -> string = match os {
     .Windows -> "Windows"
     .Linux   -> "Linux"
     .Darwin  -> "Darwin"
@@ -87,11 +94,19 @@ os_variant :: fn(os: Os) -> string = match os {
     .Browser -> "Browser"
 }
 
-arch_variant :: fn(arch: Arch) -> string = match arch {
+/// The variant of `Arch` that names `arch`: `Arm64`.
+///
+/// @param arch  an architecture.
+export arch_variant :: fn(arch: Arch) -> string = match arch {
     .X86_64 -> "X86_64"
     .Arm64  -> "Arm64"
     .Wasm32 -> "Wasm32"
 }
+
+/// The variant of `Platform` that names `t`: `DarwinArm64`.
+///
+/// @param t  a target.
+export platform_variant :: fn(t: Target) -> string = "${os_variant(t.os)}${arch_variant(t.arch)}"
 
 build_variant :: fn(build: Build) -> string = match build {
     .Debug   -> "Debug"
@@ -109,6 +124,7 @@ import "std/testing"
     assert("export VADER_OS: Os: .Darwin" in src, "VADER_OS is baked, and typed")
     assert("export VADER_ARCH: Arch: .Arm64" in src, "VADER_ARCH is baked, and typed")
     assert("export VADER_BUILD: Build: .Release" in src, "VADER_BUILD is baked, and typed")
+    assert("export VADER_TARGET: Platform: .DarwinArm64" in src, "VADER_TARGET is baked, and typed")
 }
 
 @test test_baked_source_declares_its_module :: fn() -> void {

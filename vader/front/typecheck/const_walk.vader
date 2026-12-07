@@ -304,16 +304,17 @@ check_const_value :: fn(cd: AST.ConstDecl, typed: TypedProgram, diags: Diagnosti
     } else {
         typed.decl_types[sym.id]
     }
-    if is_type_expr(cd.value, typed.resolved) {
+    chosen :: chosen_type_expr(cd.value, typed.resolved)
+    if is_type_expr(chosen, typed.resolved) {
         if annot is null {
             typed.decl_types[sym.id] = TY_TYPE
         }
-        alias_ty :: type_from_expr(cd.value, typed.resolved, diags)
+        alias_ty :: type_from_expr(chosen, typed.resolved, diags)
         // Same promotion as `register_alias_const`, via `alias_for`: this
         // body-typing pass ALSO writes `alias_types`, so without it the
         // transparent backing would clobber the DistinctType earlier passes
         // registered.
-        typed.resolved.alias_types[sym.id] = alias_for(sym, alias_ty, cd)
+        typed.resolved.alias_types[sym.id] = alias_for(sym, alias_ty, cd, chosen)
         return
     }
     got :: check_expr(cd.value, annot, typed, diags)

@@ -138,6 +138,7 @@ check_project_modules :: fn(
         )
         rm.alias_types = alias_types
         rm.alias_params = alias_params
+        rm.baked_target = project.baked_target
         rm.late_bodies = late_bodies[id] else rm.late_bodies
         typed :: new_typed_program(rm)
         typed.impl_tables = impl_tables

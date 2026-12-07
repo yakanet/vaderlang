@@ -1,0 +1,184 @@
+// vader/front/typecheck/target_choice: a type the build's target chooses.
+//
+// A module constant may choose its type by the target (ADR 0208):
+// `@alias mode_t :: if VADER_OS == .Darwin { u16 } else { u32 }`, or a `match`
+// over `VADER_OS`, `VADER_ARCH` or `VADER_TARGET`. Aliases settle before any
+// value is typed (`aliases.vader`), so the choice folds here from the syntax
+// alone: a condition compares one of those constants with a variant through
+// `==` or `!=`, joined by `!`, `&&` and `||`, and an arm names variants or `_`.
+// The target is the one the load baked the constants for.
+
+module "vader/front/typecheck"
+
+AST :: import "toolchain/ast"
+import "std/iter"
+import "vader/front/resolver"
+import "vader/support/target"
+
+/// The type expression `value` stands for: the branch the build's target takes
+/// when `value` chooses by the target, nested choices folded too; `value` itself
+/// when it chooses nothing, or chooses in a way that does not fold.
+///
+/// @param value     the right-hand side of a module constant.
+/// @param resolved  its module, for the names it reads and the target.
+export chosen_type_expr :: fn(value: AST.Expr, resolved: ResolvedModule) -> AST.Expr {
+    target :: resolved.baked_target else host_target()
+    branch :: chosen_branch(value, resolved, target) else return value
+    return chosen_type_expr(branch, resolved)
+}
+
+/// Every branch `value` may choose, for any target, nested choices flattened:
+/// each is declared and checked on every host.
+///
+/// @param value  the right-hand side of a module constant that chooses by the target.
+export target_alternatives :: fn(value: AST.Expr) -> AST.Expr[] {
+    out: AST.Expr[]: []
+    collect_alternatives(value, out)
+    return out
+}
+
+collect_alternatives :: fn(value: AST.Expr, out: AST.Expr[]) -> void {
+    if value is AST.IfExpr {
+        collect_block(value.then_block, out)
+        branch :: value.else_branch
+        if branch is AST.IfElseIf {
+            collect_alternatives(branch.branch, out)
+        } else if branch is AST.IfElseBlock {
+            collect_block(branch.block, out)
+        }
+        return
+    }
+    if value is AST.MatchExpr {
+        for arm in value.arms {
+            body :: arm.body
+            if body is AST.Expr {
+                collect_alternatives(body, out)
+            }
+        }
+        return
+    }
+    out.push(value)
+}
+
+collect_block :: fn(block: AST.BlockExpr, out: AST.Expr[]) -> void {
+    tail :: block_value(block) else return
+    collect_alternatives(tail, out)
+}
+
+// The branch of `value` the target `target` takes, or null when `value` is no
+// choice by the target.
+chosen_branch :: fn(value: AST.Expr, resolved: ResolvedModule, target: Target) -> AST.Expr | null {
+    if value is AST.IfExpr {
+        holds :: condition_holds(value.cond, resolved, target) else return null
+        if holds {
+            return block_value(value.then_block)
+        }
+        branch :: value.else_branch
+        if branch is AST.IfElseIf {
+            return branch.branch
+        }
+        if branch is AST.IfElseBlock {
+            return block_value(branch.block)
+        }
+        return null
+    }
+    if value is AST.MatchExpr {
+        name :: target_constant(value.scrutinee, resolved) else return null
+        variant :: constant_variant(name, target)
+        for arm in value.arms {
+            if arm.guard != null {
+                return null
+            }
+            body :: arm.body
+            if pattern_takes(arm.pattern, variant) && body is AST.Expr {
+                return body
+            }
+        }
+    }
+    return null
+}
+
+// The value of a block holding only one, null otherwise.
+block_value :: fn(block: AST.BlockExpr) -> AST.Expr | null {
+    if block.stmts.len() > 0 {
+        return null
+    }
+    return block.trailing
+}
+
+// Whether the condition `e` holds for `target`; null when it is not a test of
+// the target's constants alone.
+condition_holds :: fn(e: AST.Expr, resolved: ResolvedModule, target: Target) -> bool | null {
+    if e is AST.UnaryExpr && e.op == .Not {
+        operand :: condition_holds(e.operand, resolved, target) else return null
+        return !operand
+    }
+    if e !is AST.BinaryExpr {
+        return null
+    }
+    if e.op == .And || e.op == .Or {
+        left :: condition_holds(e.left, resolved, target) else return null
+        right :: condition_holds(e.right, resolved, target) else return null
+        if e.op == .And {
+            return left && right
+        }
+        return left || right
+    }
+    if e.op != .Eq && e.op != .Neq {
+        return null
+    }
+    equal :: variant_compared(e.left, e.right, resolved, target)
+        else return variant_compared(e.right, e.left, resolved, target)
+    if e.op == .Eq {
+        return equal
+    }
+    return !equal
+}
+
+// Whether the target constant `constant` holds the variant `variant` writes;
+// null when they are not a target constant and a variant.
+variant_compared :: fn(
+    constant: AST.Expr,
+    variant: AST.Expr,
+    resolved: ResolvedModule,
+    target: Target,
+) -> bool | null {
+    name :: target_constant(constant, resolved) else return null
+    if variant !is AST.DotVariantExpr {
+        return null
+    }
+    return variant.variant == constant_variant(name, target)
+}
+
+// The name of the target constant `e` reads (`VADER_OS`, `VADER_ARCH`,
+// `VADER_TARGET`), or null when it reads none.
+target_constant :: fn(e: AST.Expr, resolved: ResolvedModule) -> string | null {
+    if e !is AST.IdentExpr {
+        return null
+    }
+    named :: resolved.idents[e.span.hash()] else return null
+    sym :: redirect_import(named, resolved)
+    if sym.module_name != BAKED_MODULE {
+        return null
+    }
+    if sym.name == "VADER_OS" || sym.name == "VADER_ARCH" || sym.name == "VADER_TARGET" {
+        return sym.name
+    }
+    return null
+}
+
+// The variant the target constant `name` holds for `target`.
+constant_variant :: fn(name: string, target: Target) -> string = match name {
+    "VADER_OS"   -> os_variant(target.os)
+    "VADER_ARCH" -> arch_variant(target.arch)
+    _            -> platform_variant(target)
+}
+
+// Whether the arm pattern `pattern` takes the variant `variant`: the rule of
+// `pattern_holds` (`vader/front/comptime`) on a variant known by its name.
+pattern_takes :: fn(pattern: AST.Pattern, variant: string) -> bool = match pattern {
+    is AST.WildcardPattern    -> true
+    is AST.EnumVariantPattern -> pattern.variant == variant
+    is AST.OrPattern          -> pattern.patterns.any_match((p) -> pattern_takes(p, variant))
+    is AST.IsPattern | AST.StructPattern | AST.LiteralPattern | AST.RangePattern -> false
+}

@@ -21,6 +21,7 @@ import "toolchain/ast"
 import "toolchain/span"
 import "vader/core/symbol"
 import "vader/core/types"
+import "vader/support/target"
 
 import "toolchain/diagnostics"
 
@@ -84,6 +85,10 @@ export ResolvedModule :: struct {
     /// so `type_from_expr` can substitute them when the alias is instantiated
     /// (`Maybe(i32)` -> `i32 | null`).
     alias_params: Map<i32, TypeParamType[]> = Map<i32, TypeParamType[]> {}
+    /// The target whose constants the load baked: the branch a type chosen by
+    /// the target takes (`vader/front/typecheck/target_choice.vader`). Null folds
+    /// for the host.
+    baked_target: Target | null = null
     /// `type_param_bounds[type_param_sym.id]` -> bound TypeExpr (e.g.
     /// `fn[T: Add]` records the `Add` ident here). Consumed by
     /// `field.vader` so `x.method()` on a bounded TypeParam can

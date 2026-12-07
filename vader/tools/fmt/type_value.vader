@@ -7,6 +7,7 @@
 
 module "vader/tools/fmt"
 
+import "std/iter"
 p :: import "toolchain/ast"
 Ty :: import "vader/core/types"
 
@@ -24,8 +25,35 @@ export is_type_value :: fn(e: p.Expr) -> bool = @partial match e {
     is p.GenericInstExpr | p.FnTypeExpr | p.ArrayTypeExpr -> true
     is p.BinaryExpr -> is_type_join(e)
     is p.SeqLitExpr -> is_tuple_type(e.elements)
+    is p.IfExpr -> is_type_choice(e)
+    is p.MatchExpr -> e.arms.len() > 0 && e.arms.all_match((arm) -> is_type_arm(arm.body))
     _ -> false
 }
+
+// Whether `e` chooses a type by a condition: every branch reads as one
+// (`if VADER_OS == .Darwin { u16 } else { u32 }`).
+is_type_choice :: fn(e: p.IfExpr) -> bool {
+    if !is_type_block(e.then_block) {
+        return false
+    }
+    branch :: e.else_branch
+    if branch is p.IfElseIf {
+        return is_type_choice(branch.branch)
+    }
+    if branch is p.IfElseBlock {
+        return is_type_block(branch.block)
+    }
+    return false
+}
+
+// Whether `block` holds nothing but a value that reads as a type.
+is_type_block :: fn(block: p.BlockExpr) -> bool {
+    value :: block.trailing else return false
+    return block.stmts.len() == 0 && is_type_value(value)
+}
+
+// Whether the arm body `body` reads as a type.
+is_type_arm :: fn(body: p.ArmBody) -> bool = body is p.Expr && is_type_value(body)
 
 // Whether `e` reads `Ns.Type` : a type a namespace exports.
 is_member_type :: fn(e: p.FieldExpr) -> bool = e.target is p.IdentExpr && is_type_name(e.field)
@@ -70,4 +98,30 @@ is_type_name :: fn(name: string) -> bool {
         }
     }
     return false
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+import "toolchain/parser"
+
+// Whether the value of the constant `decl` reads as a type.
+reads_as_type :: fn(decl: string) -> bool {
+    decls :: parse_source("module \"t\"\n${decl}\n", "t.vader").program.decls
+    last :: decls[decls.len() - 1]
+    return last is p.ConstDecl && is_type_value(last.value)
+}
+
+@test
+test_type_value_choice_by_condition :: fn() -> void {
+    mode :: "Mode :: if VADER_OS == .Darwin { u16 } else { u32 }"
+    assert(reads_as_type(mode), "both branches are types")
+    separator :: "SEP :: if VADER_OS == .Windows { 1 } else { 2 }"
+    assert(!reads_as_type(separator), "both branches are values")
+}
+
+@test
+test_type_value_choice_by_match :: fn() -> void {
+    decl :: "Word :: match VADER_ARCH {\n    .Wasm32 -> u32\n    _ -> u64\n}"
+    assert(reads_as_type(decl), "every arm is a type")
 }
