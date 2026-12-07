@@ -91,7 +91,7 @@ vader_string_t vader_core_mangle$generated_name(vader_string_t l0, uint8_t l1) {
 		t1 = concat_3(l0, 328u, l2);
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t1 = concat_3(2661u, l0, 1516u);
+	t1 = concat_3(2677u, l0, 1517u);
 	vader_host_std_core$Runtime$panic(t1);
 	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
@@ -100,20 +100,20 @@ vader_string_t vader_core_mangle$generated_name(vader_string_t l0, uint8_t l1) {
 static vader_string_t vader_core_mangle$generated_word(uint8_t l0) {
 	vader_string_t l1;
 	if (l0 == INT32_C(0)) {
-		l1 = 2806u;
+		l1 = 2822u;
 		return l1;
 	}
 	if (l0 == INT32_C(1)) {
-		l1 = 2884u;
+		l1 = 2900u;
 	} else if (l0 == INT32_C(2)) {
 		l1 = 874u;
 	} else if (l0 == INT32_C(3)) {
-		l1 = 3152u;
+		l1 = 3168u;
 	} else {
 		if (!(l0 == INT32_C(4))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
-		l1 = 3222u;
+		l1 = 3238u;
 	}
 	return l1;
 }
@@ -171,10 +171,10 @@ vader_string_t vader_core_mangle$instance_suffix(void* l0) {
 		vader_gc_top, 1u, 4u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(31u, 0u, 0u, 690u);
+	vader_array_t* _a0_arr = vader_array_new(31u, 0u, 0u, 691u);
 	t0 = (void*) _a0_arr;
 	vader_struct_std_string__builder$StringBuilder_t* _a1_obj = (vader_struct_std_string__builder$StringBuilder_t*) vader_gc_alloc(sizeof(vader_struct_std_string__builder$StringBuilder_t));
-	vader_obj_header_init(_a1_obj, 1229u);
+	vader_obj_header_init(_a1_obj, 1230u);
 	_a1_obj->f_parts = t0;
 	l1 = (void*) _a1_obj;
 	l2 = l0;
@@ -244,7 +244,7 @@ vader_string_t vader_core_mangle$lifted_module_part(vader_string_t l0) {
 	while ((l3 < l2)) {
 		vader_array_t* _a0_slotarr = ((vader_array_t*) l1);
 		VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
-		t1 = vader_array_read_u8(_a0_slotarr, vader_array_offset(_a0_slotarr) + (size_t) l3, 695u);
+		t1 = vader_array_read_u8(_a0_slotarr, vader_array_offset(_a0_slotarr) + (size_t) l3, 696u);
 		l4 = ((uint8_t) t1.payload.i);
 		l5 = vader_core_mangle$lifted_prefix(l4, true);
 		t0 = std_string$starts_with(l0, l5);
@@ -273,32 +273,32 @@ static vader_string_t vader_core_mangle$lifted_prefix(uint8_t l0, bool l1) {
 	vader_string_t l2;
 	if (l0 == INT32_C(0)) {
 		if (l1) {
-			l2 = 1285u;
+			l2 = 1286u;
 		} else {
-			l2 = 1284u;
+			l2 = 1285u;
 		}
 		return l2;
 	}
 	if (l0 == INT32_C(1)) {
 		if (l1) {
-			l2 = 1281u;
+			l2 = 1282u;
 		} else {
-			l2 = 1280u;
+			l2 = 1281u;
 		}
 	} else if (l0 == INT32_C(2)) {
 		if (l1) {
-			l2 = 1283u;
+			l2 = 1284u;
 		} else {
-			l2 = 1282u;
+			l2 = 1283u;
 		}
 	} else {
 		if (!(l0 == INT32_C(3))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
 		if (l1) {
-			l2 = 1287u;
+			l2 = 1288u;
 		} else {
-			l2 = 1286u;
+			l2 = 1287u;
 		}
 	}
 	return l2;
@@ -350,7 +350,7 @@ vader_string_t vader_core_mangle$mangle_module_id(vader_string_t l0) {
 		vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_reserve(34u, (int64_t) (int64_t) vader_string_byte_len(l0), 1u, 695u);
+	vader_array_t* _a0_arr = vader_array_reserve(34u, (int64_t) (int64_t) vader_string_byte_len(l0), 1u, 696u);
 	l1 = (void*) _a0_arr;
 	l2 = INT64_C(0);
 	l3 = (int64_t) vader_string_byte_len(l0);
@@ -521,15 +521,15 @@ vader_string_t vader_core_mangle$vtable_key(vader_string_t l0, vader_string_t l1
 static vader_box_t vader_core_mangle$wit_name_escape(uint8_t l0) {
 	vader_box_t l1;
 	if (l0 == INT32_C(58)) {
-		l1 = vader_box_i32(695u, INT32_C(48));
+		l1 = vader_box_i32(696u, INT32_C(48));
 		return l1;
 	}
 	if (l0 == INT32_C(64)) {
-		l1 = vader_box_i32(695u, INT32_C(49));
+		l1 = vader_box_i32(696u, INT32_C(49));
 	} else if (l0 == INT32_C(46)) {
-		l1 = vader_box_i32(695u, INT32_C(50));
+		l1 = vader_box_i32(696u, INT32_C(50));
 	} else if (l0 == INT32_C(45)) {
-		l1 = vader_box_i32(695u, INT32_C(51));
+		l1 = vader_box_i32(696u, INT32_C(51));
 	} else {
 		l1 = vader_box_obj(0u, NULL);
 	}
