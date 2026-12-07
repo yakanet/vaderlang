@@ -2,10 +2,11 @@
 // module of `@extern` and `@c_struct`.
 //
 // A C type maps by where it stands. As a parameter: a scalar by value, a
-// `const char *` as a `string`, a pointer to scalars as a lent array (`@c_out`
-// when not `const`), a pointer to a struct Vader can mirror as that mirror lent
-// by address, a pointer to a struct it cannot (or never sees whole) as a handle,
-// a pointer C fills with a handle as a `(Handle | null)[]` cell. What maps to
+// `const char *` as a `string`, a pointer to scalars as a lent array
+// (`@c(.Writes)` when not `const`), a pointer to a struct Vader can mirror as
+// that mirror lent by address (`.Reads` when `const`, `.Writes` otherwise), a
+// pointer to a struct it cannot (or never sees whole) as a handle, a pointer C
+// fills with a pointer as an output (`@c(.Out)`) the call returns. What maps to
 // nothing is skipped, with the reason, so the output says what is missing.
 
 module "cimport"
@@ -270,16 +271,20 @@ pointer_parameter :: fn(t: Translator, c: CPointerTo, written: CType) -> Mapped 
         return callback(t, pointee)
     }
     if pointee is CPointerTo {
-        // `const T *` where `T` is a pointer typedef, or `T *const *`: C reads.
-        read_only :: is_const_written(c.pointee) || pointee.is_const
-        out :: if read_only { "" } else { "@c_out " }
-        inner :: resolve(t, pointee.pointee)
-        if inner is CNamed && (inner.name == "void" || is_opaque(t, inner.name)) {
-            cell :: if inner.name == "void" { "CPointer" } else { note_handle(t, handle_name_of(t, unwrap_pointer(t, c.pointee))) }
-            return Mapped { .text = "${out}(${cell} | null)[]" }
+        // `const T *` where `T` is a pointer typedef, or `T *const *`: C reads
+        // an array of pointers.
+        if is_const_written(c.pointee) || pointee.is_const {
+            cell :: opaque_handle(t, c, pointee) else "CPointer"
+            return Mapped { .text = "(${cell} | null)[]" }
         }
-        // Any other `T **`: a cell C fills with a pointer, or an array of them.
-        return Mapped { .text = "${out}(CPointer | null)[]" }
+        // A handle C fills (`sqlite3 **`), which the call returns. Any other
+        // `T **` may be that too, or an array C reads (`sqlite3_free_table`):
+        // lent as one, which C may write.
+        handle :: opaque_handle(t, c, pointee)
+        if handle != null {
+            return Mapped { .text = "@c(.Out) ${handle} | null" }
+        }
+        return Mapped { .text = "@c(.Writes) (CPointer | null)[]" }
     }
     if pointee is CNamed {
         if pointee.name == "void" {
@@ -295,19 +300,19 @@ pointer_parameter :: fn(t: Translator, c: CPointerTo, written: CType) -> Mapped 
                 if pointee.is_const {
                     return Mapped { .text = "u8[]" }
                 }
-                return Mapped { .text = "@c_out u8[]" }
+                return Mapped { .text = "@c(.Writes) u8[]" }
             }
             if pointee.is_const {
                 return Mapped { .text = "${scalar}[]" }
             }
-            return Mapped { .text = "@c_out ${scalar}[]" }
+            return Mapped { .text = "@c(.Writes) ${scalar}[]" }
         }
         if pointee.name.starts_with("struct ") && is_mirrorable(t, pointee.name) {
             mirror :: note_mirror(t, pointee.name)
             if pointee.is_const {
-                return Mapped { .text = "@c_address ${mirror}" }
+                return Mapped { .text = "@c(.Reads) ${mirror}" }
             }
-            return Mapped { .text = "@c_out ${mirror}" }
+            return Mapped { .text = "@c(.Writes) ${mirror}" }
         }
         if is_tag_key(pointee.name) {
             return Mapped { .text = note_handle(t, handle_name_of(t, pointer_target_name(written))) }
@@ -317,6 +322,16 @@ pointer_parameter :: fn(t: Translator, c: CPointerTo, written: CType) -> Mapped 
 }
 
 is_const_written :: fn(c: CType) -> bool = c is CNamed && c.is_const
+
+// The handle a `T **` points to when `T` is a tag Vader cannot mirror, null
+// otherwise.
+opaque_handle :: fn(t: Translator, c: CPointerTo, pointee: CPointerTo) -> string | null {
+    inner :: resolve(t, pointee.pointee)
+    if inner is CNamed && inner.name != "void" && is_opaque(t, inner.name) {
+        return note_handle(t, handle_name_of(t, unwrap_pointer(t, c.pointee)))
+    }
+    return null
+}
 
 // `T *` written: the `T` as written, for a handle's name.
 pointer_target_name :: fn(written: CType) -> CType = match written {
@@ -344,15 +359,17 @@ is_opaque :: fn(t: Translator, name: string) -> bool =
 callback :: fn(t: Translator, f: CFunctionType) -> Mapped | Skipped {
     params: string[]: []
     for p in f.params {
-        mapped :: callback_value(t, p) else is Skipped { return Skipped { .reason = "callback: ${mapped.reason}" } }
+        mapped :: callback_value(t, p, "CPointer | null") else is Skipped { return Skipped { .reason = "callback: ${mapped.reason}" } }
         params.push(mapped.text)
     }
-    result :: callback_value(t, f.result) else is Skipped { return Skipped { .reason = "callback: ${result.reason}" } }
+    result :: callback_value(t, f.result, "CPointer") else is Skipped { return Skipped { .reason = "callback: ${result.reason}" } }
     return Mapped { .text = "fn(${params.join(", ")}) -> ${result.text}" }
 }
 
-// A callback's parameters and result are C scalars or pointers.
-callback_value :: fn(t: Translator, written: CType) -> Mapped | Skipped {
+// A callback's parameters and result are C scalars or pointers, a pointer
+// written `pointer`: a parameter, which C may pass as `NULL`, is
+// `CPointer | null`, a result `CPointer`.
+callback_value :: fn(t: Translator, written: CType, pointer: string) -> Mapped | Skipped {
     c :: resolve(t, written)
     if c is CNamed {
         if c.name == "void" {
@@ -365,7 +382,7 @@ callback_value :: fn(t: Translator, written: CType) -> Mapped | Skipped {
         return Skipped { .reason = "`${c.name}`" }
     }
     if c is CPointerTo {
-        return Mapped { .text = "CPointer" }
+        return Mapped { .text = pointer }
     }
     return Skipped { .reason = "`${display_c_type(c)}`" }
 }
@@ -458,7 +475,7 @@ param_name_at :: fn(f: CFunction, i: i64) -> string = if i < f.params.len() { f.
 mirror_text :: fn(t: Translator, key: string) -> string {
     record :: t.header.records[key] else return ""
     sb :: StringBuilder {}
-    sb.append("@c_struct(\"${c_spelling(t, key)}\")\n")
+    sb.append("@c_struct(name = \"${c_spelling(t, key)}\")\n")
     sb.append("export ${pascal_case(tag_name(key))} :: struct {\n")
     width :: record.fields.map(f -> f.name.byte_len()).fold(0, (a, b) -> if a > b { a } else { b })
     for f in record.fields {
@@ -533,8 +550,8 @@ export module_text :: fn(t: Translator, module: string, library_name: string, he
     sb.append("// ${module}: generated by tools/cimport from ${headers.join(", ")}.\n\nmodule \"${module}\"\n\n")
     // A local header is written without its quotes (`"raylib.h"` -> `raylib.h`).
     quoted :: headers.map(h -> "\"${h.trim_prefix("\"").trim_suffix("\"")}\"").collect().join(", ")
-    system :: if library_name == "" { "" } else { ", .system = [\"${library_name}\"]" }
-    sb.append("export ${t.library}: CLibrary: CLibrary { .name = \"${library_name}\", .headers = [${quoted}]${system} }\n\n")
+    link :: if library_name == "" { "" } else { ", .link = [\"${library_name}\"]" }
+    sb.append("export ${t.library}: CLibrary: CLibrary { .headers = [${quoted}]${link} }\n\n")
     if constants != "" {
         sb.append("// ---- constants ------------------------------------------------------------\n\n")
         sb.append(constants)
@@ -564,4 +581,79 @@ export module_text :: fn(t: Translator, module: string, library_name: string, he
         }
     }
     return sb.to_string()
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+// A translator over a header declaring the opaque `struct db` and the complete
+// `struct point`.
+sample_translator :: fn() -> Translator {
+    header :: Header {}
+    header.records["struct db"] = CRecord {
+        .key = "struct db",
+        .is_union = false,
+        .complete = false,
+        .fields = [],
+        .file = "t.h",
+    }
+    header.records["struct point"] = CRecord {
+        .key = "struct point",
+        .is_union = false,
+        .complete = true,
+        .fields = [CField { .name = "x", .type = "int" }, CField { .name = "y", .type = "int" }],
+        .file = "t.h",
+    }
+    return Translator { .header, .target = Target {}, .library = "LIB" }
+}
+
+// The `@extern` of the function `name` of C type `type`, its parameters named
+// `params`; `skipped` when one of its types maps to nothing.
+extern_of :: fn(name: string, type: string, params: string[]) -> string {
+    f :: CFunction {
+        .name,
+        .type,
+        .params = params.map((p) -> CParam { .name = p, .type = "" }).collect(),
+        .variadic = false,
+        .is_inline = false,
+        .file = "t.h",
+    }
+    return function_text(sample_translator(), f) else "skipped"
+}
+
+@test
+test_translate_a_handle_c_fills_is_an_output :: fn() -> void {
+    text :: extern_of("open", "int (const char *, struct db **)", ["path", "db"])
+    assert_eq(text, "@extern(LIB, \"open\")\nexport open :: fn(path: string, @c(.Out) db: Db | null) -> i32\n")
+}
+
+@test
+test_translate_another_pointer_to_pointers_is_a_lent_array :: fn() -> void {
+    text :: extern_of("free_table", "void (char **)", ["result"])
+    assert_eq(text, "@extern(LIB, \"free_table\")\nexport free_table :: fn(@c(.Writes) result: (CPointer | null)[]) -> void\n")
+}
+
+@test
+test_translate_a_mirror_is_read_when_const_and_written_otherwise :: fn() -> void {
+    text :: extern_of("move", "void (const struct point *, struct point *)", ["from", "to"])
+    assert_eq(text, "@extern(LIB, \"move\")\nexport move :: fn(@c(.Reads) from: Point, @c(.Writes) to: Point) -> void\n")
+}
+
+@test
+test_translate_a_callback_pointer_may_be_null :: fn() -> void {
+    text :: extern_of("each", "int (int (*)(void *, int))", ["visit"])
+    assert_eq(text, "@extern(LIB, \"each\")\nexport each :: fn(visit: fn(CPointer | null, i32) -> i32) -> i32\n")
+}
+
+@test
+test_translate_a_callback_result_pointer_is_not_nullable :: fn() -> void {
+    text :: extern_of("start", "int (void *(*)(void *))", ["routine"])
+    assert_eq(text, "@extern(LIB, \"start\")\nexport start :: fn(routine: fn(CPointer | null) -> CPointer) -> i32\n")
+}
+
+@test
+test_translate_a_mirror_names_its_c_type :: fn() -> void {
+    text :: mirror_text(sample_translator(), "struct point")
+    assert(text.starts_with("@c_struct(name = \"struct point\")\n"), text)
 }
