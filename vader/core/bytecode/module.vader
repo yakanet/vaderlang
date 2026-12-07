@@ -94,6 +94,10 @@ export BcSignature :: struct {
     /// stack temporary and passes `&tmp`. `param_c_out` then says whether C
     /// writes through it.
     param_by_address: bool[] = []
+    /// Per-parameter, parallel to `params`: `@c(.Reads)` on an array or a
+    /// `string`. C only reads through the pointer, though its prototype does not
+    /// declare it `const`, so the shim hands it one without. Empty when none.
+    param_reads_without_const: bool[] = []
 }
 
 /// Whether C writes through parameter `j` of `sig`: it carries `@c(.Writes)`.
@@ -110,6 +114,14 @@ export param_is_c_out :: fn(sig: BcSignature, j: i64) -> bool =
 /// @param j    the parameter index.
 export param_is_by_address :: fn(sig: BcSignature, j: i64) -> bool =
     j < sig.param_by_address.len() && sig.param_by_address[j]
+
+/// Whether C only reads through the pointer parameter `j` of `sig` takes, which
+/// its prototype does not declare `const`: `@c(.Reads)` on an array or a `string`.
+///
+/// @param sig  the signature.
+/// @param j    the parameter index.
+export param_reads_without_const :: fn(sig: BcSignature, j: i64) -> bool =
+    j < sig.param_reads_without_const.len() && sig.param_reads_without_const[j]
 
 /// The single `ValType` a signature leaves on the stack, `Void` when it leaves
 /// none, and a PANIC when it leaves several.

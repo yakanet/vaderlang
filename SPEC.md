@@ -3969,7 +3969,7 @@ The following are errors:
 
 #### Access
 
-`.Reads` lends a scalar (a number, `bool`, `char`, `CPointer`, or a distinct type over one) or a `@c_struct` mirror (below) by address: C receives the address of a copy, valid for the call, as for `localtime(const time_t *)`. A `string` and an array cross as pointers already: `.Reads` on one is an error.
+`.Reads` lends a scalar (a number, `bool`, `char`, `CPointer`, or a distinct type over one) or a `@c_struct` mirror (below) by address: C receives the address of a copy, valid for the call, as for `localtime(const time_t *)`. A `string` and an array cross as pointers already, which a native build passes `const`, so that a prototype taking `char *` requires `.Writes`. `.Reads` on one says that C only reads it all the same, as `BZ2_bzBuffToBuffCompress(..., char *source, ...)` does: the pointer goes without `const`, and a constant may be passed.
 
 ```vader
 @c_header("<time.h>")

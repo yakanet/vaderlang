@@ -137,6 +137,10 @@ adapter_argument :: fn(imp: BcImport, types: BcType[], j: i64) -> CExpression {
     if param_is_by_address(sig, j) || is_abi_nullable_pointer(types, type_index) {
         return address
     }
+    // Without `const` when `@c(.Reads)` says C only reads it all the same.
+    if sig.params[j] == .String && param_reads_without_const(sig, j) {
+        return cast(extern_parameter_type(imp, types, j), address)
+    }
     if sig.params[j] == .String || is_abi_nullable_string(types, type_index) {
         return cast("const char*", address)
     }

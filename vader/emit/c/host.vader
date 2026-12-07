@@ -677,7 +677,8 @@ extern_parameter_type :: fn(imp: BcImport, types: BcType[], j: i64) -> string {
         // wanting a NUL-terminated `LPCWSTR` gets exactly one argument.
         // `@c(.Writes)` decides `void*` vs `const void*`, through
         // `BcSignature.param_c_out`, and `@c(type = ...)` names what it points to.
-        return pointer_to(param_c_type(imp, j) else "void", writes)
+        // `@c(.Reads)` drops the `const` a prototype forgot.
+        return pointer_to(param_c_type(imp, j) else "void", writes || param_reads_without_const(sig, j))
     }
     mirror :: mirrored_c_struct(types, sig.param_types[j])
     if mirror != "" {
@@ -697,6 +698,9 @@ extern_parameter_type :: fn(imp: BcImport, types: BcType[], j: i64) -> string {
     }
     if is_abi_nullable_pointer(types, sig.param_types[j]) {
         return "void*"
+    }
+    if sig.params[j] == .String && param_reads_without_const(sig, j) {
+        return param_c_type(imp, j) else "char*"
     }
     return param_c_type(imp, j) else extern_c_type(sig.params[j])
 }
@@ -1284,7 +1288,7 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
         } else if sig.params[j] == .String {
             before.push(declaration("const char*", "c${j}", call("vader_string_to_cstr", [a])))
             frees.push(perform("vader_cstr_free_for", [a, verbatim("c${j}")]))
-            call_args.push(verbatim("c${j}"))
+            call_args.push(read_string_argument(imp, types, j))
         } else {
             call_args.push(renamed_argument(imp, j, a))
         }
@@ -1399,6 +1403,16 @@ read_back :: fn(imp: BcImport, forwarded: CExpression) -> CExpression {
         return forwarded
     }
     return cast(c_type_for_val_bare(bc_single_result(imp.signature)), forwarded)
+}
+
+// The C string of the `string` parameter `j`, `c{j}`, as the callee takes it:
+// without its `const` when `@c(.Reads)` says C only reads it all the same.
+read_string_argument :: fn(imp: BcImport, types: BcType[], j: i64) -> CExpression {
+    held :: verbatim("c${j}")
+    if !param_reads_without_const(imp.signature, j) {
+        return held
+    }
+    return cast(extern_parameter_type(imp, types, j), held)
 }
 
 // Argument `a` of parameter `j`, converted to the `@c(type = ...)` the callee declares

@@ -823,19 +823,17 @@ validate_extern_signature :: fn(
             )
             continue
         }
-        // `.Reads` spills the argument to a stack temporary and hands over
-        // its address. That only means something for a value C can receive a
-        // pointer TO: a scalar, or a mirror (handled above). On anything else
-        // the shim takes the address of the Vader representation, a `string`
-        // parameter would pass a `const char**` aimed at an atom ID, an array
-        // one a pointer to the array header, and the `(void*)` cast the shim
-        // emits hides the mismatch from `cc`.
-        if lent && !is_unmarshalled_scalar(pt, false) {
+        // `.Reads` spills a scalar to a stack temporary and hands over its
+        // address. A `string` or an array crosses as a pointer already: there it
+        // says C only reads through it, though its prototype leaves out `const`.
+        // Anything else has no address C could read through.
+        crosses_as_pointer :: array_backing(pt) != null || is_string(strip_distinct(pt))
+        if lent && !is_unmarshalled_scalar(pt, false) && !crosses_as_pointer {
             diags.push(
                 typecheck_error(
                     .InvalidParameterDecorator,
                     decl.params[i].span,
-                    "`@c(.Reads)` needs a scalar or a `@c_struct` to take the address of, got `${display_type(pt)}` (a `string` and an array already cross as pointers, so drop it)",
+                    "`@c(.Reads)` needs a scalar, a `@c_struct`, a `string` or an array, got `${display_type(pt)}`",
                 ),
             )
             continue

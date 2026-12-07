@@ -1,0 +1,24 @@
+// A `char *` C only reads, which its prototype does not declare `const`:
+// `@c(.Reads)` says so, and the native build hands C a pointer without `const`.
+// A constant and a `bytes()` view cross as they are, since C writes neither.
+
+module "snippet"
+
+import "std/console"
+
+DIGITS: u8[]: [1, 2, 3, 4]
+
+@c_header("helper.h")
+@extern
+sum_bytes :: fn(@c(.Reads, length = count) data: u8[], count: i32) -> i32
+
+@c_header("helper.h")
+@extern
+count_letter :: fn(@c(.Reads) text: string, letter: char) -> i32
+
+main :: fn() -> i32 {
+    println("constant: ${sum_bytes(DIGITS, 4)}")
+    println("view: ${"AB".bytes().sum_bytes(2)}")
+    println("letters: ${"banana".count_letter('a')}")
+    return 0
+}

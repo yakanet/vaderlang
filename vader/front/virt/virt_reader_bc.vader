@@ -647,8 +647,9 @@ parse_import_decl_bc :: fn(
     c_variadic_fixed: i32 = -1
     result_type: i32 = 0
     param_types: i32[]: []
-    param_c_out: bool[]: []
-    param_by_address: bool[]: []
+    param_c_out: bool[] = []
+    param_by_address: bool[] = []
+    param_reads_without_const: bool[] = []
     param_c_types: string[] = []
     result_c_type := ""
     blocking := false
@@ -714,14 +715,13 @@ parse_import_decl_bc :: fn(
             }
         }
         if attr.starts_with("param_c_out=") {
-            for field in attr.trim_prefix("param_c_out=").split(",") {
-                param_c_out.push(field == "1")
-            }
+            param_c_out = flags_of(attr.trim_prefix("param_c_out="))
         }
         if attr.starts_with("param_by_address=") {
-            for field in attr.trim_prefix("param_by_address=").split(",") {
-                param_by_address.push(field == "1")
-            }
+            param_by_address = flags_of(attr.trim_prefix("param_by_address="))
+        }
+        if attr.starts_with("param_reads_without_const=") {
+            param_reads_without_const = flags_of(attr.trim_prefix("param_reads_without_const="))
         }
         if attr.starts_with("param_c_types=") {
             param_c_types = c_type_from_token(attr.trim_prefix("param_c_types=")).split(",")
@@ -756,18 +756,13 @@ parse_import_decl_bc :: fn(
             [result_type]
         },
         .param_names = sig.param_names,
-        // Same rule as `param_types`: a list that does not cover every parameter
-        // is not trusted, the flags being read positionally.
-        .param_c_out = if param_c_out.len() == sig.params.len() {
-            param_c_out
-        } else {
-            sig.param_c_out
-        },
-        .param_by_address = if param_by_address.len() == sig.params.len() {
-            param_by_address
-        } else {
-            sig.param_by_address
-        },
+        .param_c_out = covering_flags(param_c_out, sig.params.len(), sig.param_c_out),
+        .param_by_address = covering_flags(param_by_address, sig.params.len(), sig.param_by_address),
+        .param_reads_without_const = covering_flags(
+            param_reads_without_const,
+            sig.params.len(),
+            sig.param_reads_without_const,
+        ),
     }
     imports.push(BcImport {
         .extern_name,
@@ -793,6 +788,20 @@ parse_import_decl_bc :: fn(
         .wit_types,
     })
 }
+
+// The flags of a `0,1,0` attribute value, one per parameter.
+flags_of :: fn(text: string) -> bool[] {
+    flags: bool[]: []
+    for field in text.split(",") {
+        flags.push(field == "1")
+    }
+    return flags
+}
+
+// `flags` when it describes each of `count` parameters, `fallback` otherwise: the
+// flags are read positionally, so a partial list would misalign them.
+covering_flags :: fn(flags: bool[], count: i64, fallback: bool[]) -> bool[] =
+    if flags.len() == count { flags } else { fallback }
 
 // The interface the `interface_*` attributes of an import name, null for an
 // import that names none.

@@ -489,8 +489,9 @@ is hit.
 An `@extern` declaration becomes a host import of the bytecode, which each backend
 binds its own way. The import's signature carries what its parameter decorators
 say: which parameters cross by address (`BcSignature.param_by_address`), which C
-writes (`param_c_out`), and where `...` starts (`BcImport.c_variadic_fixed`), so
-no backend reads a decorator. A mirror that `@c(.Writes)` writes crosses by address
+writes (`param_c_out`), which pointers C only reads though its prototype leaves out
+`const` (`param_reads_without_const`), and where `...` starts
+(`BcImport.c_variadic_fixed`), so no backend reads a decorator. A mirror that `@c(.Writes)` writes crosses by address
 too, which the bytecode emitter sets once every struct is reserved
 (`lend_written_mirrors`, `vader/emit/bytecode/emit.vader`).
 

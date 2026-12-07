@@ -64,7 +64,7 @@ reserve_cfg_extern :: fn(ext: CFGExternDecl, ctx: EmitterCtx) -> void {
     // rather than threaded through `CFGParam`: they exist only on an `@extern`,
     // which has no body to lower, so there is nothing for the intervening passes
     // to carry them on.
-    signature :: with_param_decorators(base, ext.origin)
+    signature :: with_param_decorators(base, ext.origin, ext.params.map((p) -> p.type).collect())
     import_index :: i32(ctx.imports.len())
     ctx.imports.push(BcImport {
         .extern_name = ext.extern_name,
@@ -196,28 +196,44 @@ struct_decl_of :: fn(origin: MonoEntry) -> StructDecl | null {
 /// declaration's `@c(.Reads)` and `@c(.Writes)` decorators. A
 /// mirror `@c(.Writes)` writes is lent by address later (`lend_written_mirrors`).
 ///
-/// @param sig     the signature built from the CFG params.
-/// @param origin  the mono entry, for its source `FnDecl`.
-/// @return        the signature with both vectors filled.
-with_param_decorators :: fn(sig: BcSignature, origin: MonoEntry) -> BcSignature {
+/// @param sig          the signature built from the CFG params.
+/// @param origin       the mono entry, for its source `FnDecl`.
+/// @param param_types  the type of each parameter, which says whether `.Reads`
+///                     lends an address or a pointer without `const`.
+/// @return             the signature with its flags filled.
+with_param_decorators :: fn(sig: BcSignature, origin: MonoEntry, param_types: Type[]) -> BcSignature {
     d :: origin.decl
     if d !is FnDecl {
         return sig
     }
     by_address: bool[]: []
+    without_const: bool[]: []
     c_out: bool[]: []
-    for p in d.params {
-        by_address.push(c_access(p.decorators) == .Reads)
-        c_out.push(writes_through(p.decorators))
+    for i in 0..<d.params.len() {
+        reads :: c_access(d.params[i].decorators) == .Reads
+        pointer :: crosses_as_pointer(param_types[i])
+        by_address.push(reads && !pointer)
+        without_const.push(reads && pointer)
+        c_out.push(writes_through(d.params[i].decorators))
     }
     out :: BcSignature { ...sig }
     if true in by_address {
         out.param_by_address = by_address
     }
+    if true in without_const {
+        out.param_reads_without_const = without_const
+    }
     if true in c_out {
         out.param_c_out = c_out
     }
     return out
+}
+
+// Whether a value of `t` crosses to C as a pointer already: an array or a
+// `string`, which `@c(.Reads)` cannot lend by address.
+crosses_as_pointer :: fn(t: Type) -> bool {
+    bare :: strip_distinct(t)
+    return bare is ArrayType || bare is PrimitiveType && bare.name == "string"
 }
 
 // Lend by address each mirror an import's `@c(.Writes)` writes: C writes into a copy

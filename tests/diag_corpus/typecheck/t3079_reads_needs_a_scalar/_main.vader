@@ -1,10 +1,10 @@
-// `@c(.Reads)` on a type that is already a pointer: T3079.
+// `@c(.Reads)` on a value C cannot read through: T3079.
 //
-// The decorator spills the argument to a stack temporary and passes its
-// address. A `string` already crosses as a `const char*`, so the address is of
-// the atom ID; the `(void*)` cast in the shim hides that from `cc`.
+// The decorator lends a scalar or a mirror by address, and says of a `string`
+// or an array, which cross as pointers already, that C only reads them. A
+// nullable pointer is none of these.
 module "snippet"
 
-@extern keep_string :: fn(@c(.Reads) s: string) -> void
+@extern keep_handle :: fn(@c(.Reads) handle: CPointer | null) -> void
 
 main :: fn() -> i32 { return 0 }

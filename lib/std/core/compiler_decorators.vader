@@ -113,7 +113,9 @@ export c_header :: decorator(.Function) {
 /// crosses as its type says: a scalar or a mirror by value, a `string` or an
 /// array as a pointer C reads through.
 export CAccess :: enum {
-    /// C reads a scalar or a `@c_struct` mirror through its address.
+    /// C reads a scalar or a `@c_struct` mirror through its address. On a
+    /// `string` or an array, C only reads through it, though its prototype
+    /// leaves out `const`.
     Reads,
     /// C writes into it: the caller's array or mirror holds what C wrote, and a
     /// scalar comes back after C's own result, as an output does.

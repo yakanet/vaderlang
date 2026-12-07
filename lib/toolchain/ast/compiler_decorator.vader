@@ -134,7 +134,8 @@ export decorators_at :: fn(decl: FnDecl, index: i64 | null) -> Decorator[] {
 export CAccessWritten :: enum {
     /// No `@c`, or one that writes no access: the value crosses as its type says.
     None,
-    /// `.Reads`: C reads a scalar or a mirror through its address.
+    /// `.Reads`: C reads a scalar or a mirror through its address, or only
+    /// reads through a `string` or an array its prototype does not make `const`.
     Reads,
     /// `.Writes`: C writes into what the caller lends.
     Writes,
