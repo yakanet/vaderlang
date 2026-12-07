@@ -15,21 +15,21 @@ static bool std_console$write_text(uint8_t l0, vader_string_t l1);
 vader_box_t vader_fn_tramp_std_console$stderr_is_console$keep(void* env) {
 	(void) env;
 	std_console$stderr_is_console$keep();
-	return vader_box_obj(692u, NULL);
+	return vader_box_obj(698u, NULL);
 }
 
 vader_fn_t vader_fn_static_std_console$stderr_is_console$keep = {
-	VADER_STATIC_HEADER(552u), (void*) &vader_fn_tramp_std_console$stderr_is_console$keep, NULL,
+	VADER_STATIC_HEADER(556u), (void*) &vader_fn_tramp_std_console$stderr_is_console$keep, NULL,
 };
 
 vader_box_t vader_fn_tramp_std_console$stdout_is_console$keep(void* env) {
 	(void) env;
 	std_console$stdout_is_console$keep();
-	return vader_box_obj(692u, NULL);
+	return vader_box_obj(698u, NULL);
 }
 
 vader_fn_t vader_fn_static_std_console$stdout_is_console$keep = {
-	VADER_STATIC_HEADER(552u), (void*) &vader_fn_tramp_std_console$stdout_is_console$keep, NULL,
+	VADER_STATIC_HEADER(556u), (void*) &vader_fn_tramp_std_console$stdout_is_console$keep, NULL,
 };
 
 static bool std_console$Stream$Equals$equals(uint8_t l0, uint8_t l1) {
@@ -39,7 +39,7 @@ static bool std_console$Stream$Equals$equals(uint8_t l0, uint8_t l1) {
 bool std_console$Stream$Equals$equals$guard(uint8_t l0, vader_box_t l1) {
 	uint8_t l2;
 	bool t0;
-	if (l1.tag == 656u) {
+	if (l1.tag == 662u) {
 		l2 = ((uint8_t) l1.payload.i);
 		t0 = std_console$Stream$Equals$equals(l0, l2);
 		return t0;
@@ -66,7 +66,7 @@ static bool std_console$has_console_mode(vader_box_t l0) {
 	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	if (!(l0.tag == 0u)) {
-		vader_array_t* _a0_arr = vader_array_new(36u, 1u, 3u, 698u);
+		vader_array_t* _a0_arr = vader_array_new(37u, 1u, 3u, 704u);
 		((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) INT32_C(0);
 		l1 = (void*) _a0_arr;
 		t0 = ((void*) (intptr_t) l0.payload.i);
@@ -278,7 +278,7 @@ static int32_t std_console$write_bytes(uint8_t l0, void* l1, int64_t l2) {
 		{ vader_gc_top = gc_frame.prev; return INT32_C(-1); }
 	}
 	l3 = ((void*) (intptr_t) l4.payload.i);
-	vader_array_t* _a0_arr = vader_array_new(36u, 1u, 3u, 698u);
+	vader_array_t* _a0_arr = vader_array_new(37u, 1u, 3u, 704u);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) INT32_C(0);
 	l5 = (void*) _a0_arr;
 	t0 = ((int32_t) (int64_t) l2);
@@ -314,7 +314,7 @@ static bool std_console$write_text(uint8_t l0, vader_string_t l1) {
 	t0 = std_console$is_console(l0);
 	if (t0) {
 		l2 = (int64_t) vader_string_byte_len(l1);
-		vader_array_t* _a0_arr = vader_array_new(35u, 1u, 2u, 697u);
+		vader_array_t* _a0_arr = vader_array_new(36u, 1u, 2u, 703u);
 		((uint16_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint16_t) INT32_C(0);
 		t1 = (void*) _a0_arr;
 		vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t1, (int64_t) l2);
@@ -327,7 +327,7 @@ static bool std_console$write_text(uint8_t l0, vader_string_t l1) {
 			if (l6.tag == 0u) {
 				{ vader_gc_top = gc_frame.prev; return true; }
 			}
-			vader_array_t* _a2_arr = vader_array_new(36u, 1u, 3u, 698u);
+			vader_array_t* _a2_arr = vader_array_new(37u, 1u, 3u, 704u);
 			((int32_t*) _a2_arr->buf->slots)[vader_array_offset(_a2_arr) + 0u] = (int32_t) INT32_C(0);
 			l7 = (void*) _a2_arr;
 			l8 = ((void*) (intptr_t) l6.payload.i);

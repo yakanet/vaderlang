@@ -14,7 +14,7 @@ vader_box_t vader_host_system_windows$get_std_handle(uint32_t a0) {
 	VADER_FOREIGN_ENTER("GetStdHandle");
 	const void* r = GetStdHandle(a0);
 	VADER_FOREIGN_LEAVE();
-	return r == NULL ? vader_box_null() : vader_box_i64(659u, (int64_t) (intptr_t) (void*) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(665u, (int64_t) (intptr_t) (void*) r);
 }
 
 uint32_t vader_host_system_windows$get_module_file_name(vader_box_t a0, void* a1, uint32_t a2) {

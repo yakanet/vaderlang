@@ -18,51 +18,51 @@ static void* std_task$watch__vader_front_resolver_ParsedFile____(void* l0);
 vader_box_t vader_fn_tramp_std_task$started$keep(void* env) {
 	(void) env;
 	std_task$started$keep();
-	return vader_box_obj(692u, NULL);
+	return vader_box_obj(698u, NULL);
 }
 
 vader_fn_t vader_fn_static_std_task$started$keep = {
-	VADER_STATIC_HEADER(552u), (void*) &vader_fn_tramp_std_task$started$keep, NULL,
+	VADER_STATIC_HEADER(556u), (void*) &vader_fn_tramp_std_task$started$keep, NULL,
 };
 
 vader_box_t vader_fn_lift___defer_std_task_10(void* env) {
 	__defer_std_task_10(env);
-	return vader_box_obj(692u, NULL);
+	return vader_box_obj(698u, NULL);
 }
 
 vader_box_t vader_fn_lift___defer_std_task_12(void* env) {
 	__defer_std_task_12(env);
-	return vader_box_obj(692u, NULL);
+	return vader_box_obj(698u, NULL);
 }
 
 vader_box_t vader_fn_lift___defer_std_task_14(void* env) {
 	__defer_std_task_14(env);
-	return vader_box_obj(692u, NULL);
+	return vader_box_obj(698u, NULL);
 }
 
 vader_box_t vader_fn_lift___defer_std_task_2(void* env) {
 	__defer_std_task_2(env);
-	return vader_box_obj(692u, NULL);
+	return vader_box_obj(698u, NULL);
 }
 
 vader_box_t vader_fn_lift___defer_std_task_4(void* env) {
 	__defer_std_task_4(env);
-	return vader_box_obj(692u, NULL);
+	return vader_box_obj(698u, NULL);
 }
 
 vader_box_t vader_fn_lift___defer_std_task_6(void* env) {
 	__defer_std_task_6(env);
-	return vader_box_obj(692u, NULL);
+	return vader_box_obj(698u, NULL);
 }
 
 vader_box_t vader_fn_lift___defer_std_task_8(void* env) {
 	__defer_std_task_8(env);
-	return vader_box_obj(692u, NULL);
+	return vader_box_obj(698u, NULL);
 }
 
 vader_box_t vader_fn_lift___lambda_std_task_0(void* env) {
 	__lambda_std_task_0(env);
-	return vader_box_obj(692u, NULL);
+	return vader_box_obj(698u, NULL);
 }
 
 void __defer_std_task_10(void* l0) {
@@ -133,7 +133,7 @@ static void std_task$cancel__AnyObject(void* l0) {
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	t0 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) INT64_C(0));
 	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 552u);
+	vader_obj_header_init(_a1_closure, 556u);
 	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_10;
 	_a1_closure->env = t0;
 	t0 = (void*) _a1_closure;
@@ -200,6 +200,7 @@ static void std_task$end__AnyObject(void* l0) {
 	while ((l3 < l2)) {
 		vader_array_t* _a0_slotarr = ((vader_array_t*) l1);
 		VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
+		VADER_ARRAY_CHECK_INDEX(_a0_slotarr, l3)
 		l4 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l3);
 		l5 = ((vader_struct_std_task$Waiter_t*) l4)->f_group;
 		if (!(l5 == NULL)) {
@@ -230,7 +231,7 @@ static void* std_task$join__AnyObject(void* l0) {
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	t0 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) INT64_C(0));
 	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 552u);
+	vader_obj_header_init(_a1_closure, 556u);
 	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_12;
 	_a1_closure->env = t0;
 	t0 = (void*) _a1_closure;
@@ -240,19 +241,19 @@ static void* std_task$join__AnyObject(void* l0) {
 		l1 = vader_host_std_core$Runtime$current_thread();
 		l2 = ((vader_struct_std_task$Task__AnyObject_t*) l0)->f_waiters;
 		vader_struct_std_task$Waiter_t* _a2_obj = (vader_struct_std_task$Waiter_t*) vader_gc_alloc(sizeof(vader_struct_std_task$Waiter_t));
-		vader_obj_header_init(_a2_obj, 1235u);
+		vader_obj_header_init(_a2_obj, 1245u);
 		_a2_obj->f_thread = l1;
 		_a2_obj->f_group = vader_box_obj(0u, NULL).payload.obj;
 		_a2_obj->f_index = INT64_C(0);
 		l3 = (void*) _a2_obj;
 		vader_array_push_ref((vader_array_t*) l2, l3);
 		vader_struct___defer_env_std_task_15_t* _a3_obj = (vader_struct___defer_env_std_task_15_t*) vader_gc_alloc(sizeof(vader_struct___defer_env_std_task_15_t));
-		vader_obj_header_init(_a3_obj, 731u);
+		vader_obj_header_init(_a3_obj, 737u);
 		_a3_obj->f_cap_0 = l0;
 		_a3_obj->f_cap_1 = l1;
 		t0 = (void*) _a3_obj;
 		vader_fn_t* _a4_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-		vader_obj_header_init(_a4_closure, 552u);
+		vader_obj_header_init(_a4_closure, 556u);
 		_a4_closure->code = (void*) &vader_fn_lift___defer_std_task_14;
 		_a4_closure->env = t0;
 		t0 = (void*) _a4_closure;
@@ -291,12 +292,12 @@ void* std_task$launch__AnyObject(void* l0, void* l1) {
 	}
 	t1 = ((vader_struct_std_task$Started_t*) l2)->f_count;
 	l3 = vader_chk_add(i64, t1, INT64_C(1));
-	vader_array_t* _a0_arr = vader_array_new(38u, 0u, 13u, 706u);
+	vader_array_t* _a0_arr = vader_array_new(40u, 0u, 13u, 712u);
 	l2 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_new(69u, 0u, 13u, 1235u);
+	vader_array_t* _a1_arr = vader_array_new(71u, 0u, 13u, 1245u);
 	l4 = (void*) _a1_arr;
 	vader_struct_std_task$Task__AnyObject_t* _a2_obj = (vader_struct_std_task$Task__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_std_task$Task__AnyObject_t));
-	vader_obj_header_init(_a2_obj, 1233u);
+	vader_obj_header_init(_a2_obj, 1243u);
 	_a2_obj->f_number = l3;
 	_a2_obj->f_thread = INT64_C(-1);
 	_a2_obj->f_ended = false;
@@ -304,12 +305,12 @@ void* std_task$launch__AnyObject(void* l0, void* l1) {
 	_a2_obj->f_waiters = l4;
 	l2 = (void*) _a2_obj;
 	vader_struct___lambda_env_std_task_1_t* _a3_obj = (vader_struct___lambda_env_std_task_1_t*) vader_gc_alloc(sizeof(vader_struct___lambda_env_std_task_1_t));
-	vader_obj_header_init(_a3_obj, 738u);
+	vader_obj_header_init(_a3_obj, 744u);
 	_a3_obj->f_cap_0 = l2;
 	_a3_obj->f_cap_1 = l0;
 	t2 = (void*) _a3_obj;
 	vader_fn_t* _a4_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a4_closure, 552u);
+	vader_obj_header_init(_a4_closure, 556u);
 	_a4_closure->code = (void*) &vader_fn_lift___lambda_std_task_0;
 	_a4_closure->env = t2;
 	t2 = (void*) _a4_closure;
@@ -395,11 +396,11 @@ static void std_task$run__AnyObject(void* l0, void* l1) {
 	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 5u, gc_roots, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	vader_struct___defer_env_std_task_9_t* _a0_obj = (vader_struct___defer_env_std_task_9_t*) vader_gc_alloc(sizeof(vader_struct___defer_env_std_task_9_t));
-	vader_obj_header_init(_a0_obj, 735u);
+	vader_obj_header_init(_a0_obj, 741u);
 	_a0_obj->f_cap_0 = l0;
 	t0 = (void*) _a0_obj;
 	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 552u);
+	vader_obj_header_init(_a1_closure, 556u);
 	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_8;
 	_a1_closure->env = t0;
 	t0 = (void*) _a1_closure;
@@ -492,7 +493,7 @@ static void* std_task$started$singleton(void) {
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	vader_struct_std_task$Started_t* _a0_obj = (vader_struct_std_task$Started_t*) vader_gc_alloc(sizeof(vader_struct_std_task$Started_t));
-	vader_obj_header_init(_a0_obj, 1232u);
+	vader_obj_header_init(_a0_obj, 1242u);
 	_a0_obj->f_count = INT64_C(0);
 	t0 = (void*) _a0_obj;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
@@ -564,28 +565,28 @@ vader_box_t std_task$try_join_all__vader_front_resolver_ParsedFile____(void* l0)
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	t0 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) INT64_C(0));
 	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 552u);
+	vader_obj_header_init(_a1_closure, 556u);
 	_a1_closure->code = (void*) &vader_fn_lift___defer_std_task_2;
 	_a1_closure->env = t0;
 	t0 = (void*) _a1_closure;
 	vader_defer_push(vader_ref_box(t0));
 	vader_struct___defer_env_std_task_5_t* _a2_obj = (vader_struct___defer_env_std_task_5_t*) vader_gc_alloc(sizeof(vader_struct___defer_env_std_task_5_t));
-	vader_obj_header_init(_a2_obj, 733u);
+	vader_obj_header_init(_a2_obj, 739u);
 	_a2_obj->f_cap_0 = l0;
 	t0 = (void*) _a2_obj;
 	vader_fn_t* _a3_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a3_closure, 552u);
+	vader_obj_header_init(_a3_closure, 556u);
 	_a3_closure->code = (void*) &vader_fn_lift___defer_std_task_4;
 	_a3_closure->env = t0;
 	t0 = (void*) _a3_closure;
 	vader_defer_push(vader_ref_box(t0));
 	l1 = std_task$watch__vader_front_resolver_ParsedFile____(l0);
 	vader_struct___defer_env_std_task_7_t* _a4_obj = (vader_struct___defer_env_std_task_7_t*) vader_gc_alloc(sizeof(vader_struct___defer_env_std_task_7_t));
-	vader_obj_header_init(_a4_obj, 734u);
+	vader_obj_header_init(_a4_obj, 740u);
 	_a4_obj->f_cap_0 = l0;
 	t0 = (void*) _a4_obj;
 	vader_fn_t* _a5_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a5_closure, 552u);
+	vader_obj_header_init(_a5_closure, 556u);
 	_a5_closure->code = (void*) &vader_fn_lift___defer_std_task_6;
 	_a5_closure->env = t0;
 	t0 = (void*) _a5_closure;
@@ -600,7 +601,7 @@ vader_box_t std_task$try_join_all__vader_front_resolver_ParsedFile____(void* l0)
 		t0 = vader_array_ref_load_obj(_a6_slotarr->buf, vader_array_offset(_a6_slotarr) + (size_t) l4);
 		l5 = std_task$outcome__vader_front_resolver_ParsedFile____(t0);
 		l6 = l5;
-		if ((l5 != NULL && ((((vader_obj_header_t*) l5)->type_index == 707u) || (((vader_obj_header_t*) l5)->type_index == 1222u) || (((vader_obj_header_t*) l5)->type_index == 1613u) || (((vader_obj_header_t*) l5)->type_index == 969u) || (((vader_obj_header_t*) l5)->type_index == 1194u) || (((vader_obj_header_t*) l5)->type_index == 1228u) || (((vader_obj_header_t*) l5)->type_index == 1624u) || (((vader_obj_header_t*) l5)->type_index == 1376u) || (((vader_obj_header_t*) l5)->type_index == 2285u) || (((vader_obj_header_t*) l5)->type_index == 2282u) || (((vader_obj_header_t*) l5)->type_index == 1394u) || (((vader_obj_header_t*) l5)->type_index == 1820u)))) {
+		if ((l5 != NULL && ((((vader_obj_header_t*) l5)->type_index == 713u) || (((vader_obj_header_t*) l5)->type_index == 1232u) || (((vader_obj_header_t*) l5)->type_index == 1623u) || (((vader_obj_header_t*) l5)->type_index == 977u) || (((vader_obj_header_t*) l5)->type_index == 1204u) || (((vader_obj_header_t*) l5)->type_index == 1238u) || (((vader_obj_header_t*) l5)->type_index == 1634u) || (((vader_obj_header_t*) l5)->type_index == 1386u) || (((vader_obj_header_t*) l5)->type_index == 2296u) || (((vader_obj_header_t*) l5)->type_index == 2293u) || (((vader_obj_header_t*) l5)->type_index == 1404u) || (((vader_obj_header_t*) l5)->type_index == 1830u)))) {
 			l7 = vader_ref_box(l6);
 			vader_defer_pop_exec(3u);
 			{ vader_box_t __vret = l7; vader_gc_top = gc_frame.prev; return __vret; }
@@ -608,7 +609,7 @@ vader_box_t std_task$try_join_all__vader_front_resolver_ParsedFile____(void* l0)
 		l2 = (l2 + INT64_C(1));
 	}
 	t1 = vader_array_length(((vader_array_t*) l0));
-	vader_array_t* _a7_arr = vader_array_reserve(1u, (int64_t) t1, 13u, 17u);
+	vader_array_t* _a7_arr = vader_array_reserve(1u, (int64_t) t1, 13u, 18u);
 	l1 = (void*) _a7_arr;
 	l5 = l0;
 	l2 = vader_array_length(((vader_array_t*) l5));
@@ -639,10 +640,10 @@ static void* std_task$watch__vader_front_resolver_ParsedFile____(void* l0) {
 	void** gc_raw_roots[6] = { &l0, &l1, &l5, &l6, &l7, &t0 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 6u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(33u, 0u, 8u, 695u);
+	vader_array_t* _a0_arr = vader_array_new(34u, 0u, 8u, 701u);
 	t0 = (void*) _a0_arr;
 	vader_struct_std_task$Group_t* _a1_obj = (vader_struct_std_task$Group_t*) vader_gc_alloc(sizeof(vader_struct_std_task$Group_t));
-	vader_obj_header_init(_a1_obj, 1231u);
+	vader_obj_header_init(_a1_obj, 1241u);
 	_a1_obj->f_ended = t0;
 	_a1_obj->f_taken = INT64_C(0);
 	l1 = (void*) _a1_obj;
@@ -659,7 +660,7 @@ static void* std_task$watch__vader_front_resolver_ParsedFile____(void* l0) {
 		} else {
 			l6 = ((vader_struct_std_task$Task__vader_front_resolver_ParsedFile_____t*) l5)->f_waiters;
 			vader_struct_std_task$Waiter_t* _a3_obj = (vader_struct_std_task$Waiter_t*) vader_gc_alloc(sizeof(vader_struct_std_task$Waiter_t));
-			vader_obj_header_init(_a3_obj, 1235u);
+			vader_obj_header_init(_a3_obj, 1245u);
 			_a3_obj->f_thread = l2;
 			_a3_obj->f_group = l1;
 			_a3_obj->f_index = l3;

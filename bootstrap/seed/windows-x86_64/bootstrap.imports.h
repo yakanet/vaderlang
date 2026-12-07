@@ -8,7 +8,7 @@
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static inline void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 34u, 696u);
+	return (void*) vader_string_bytes_view(a0, 35u, 702u);
 }
 
 static inline vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {
@@ -169,6 +169,22 @@ static inline void vader_host_vader_vm$copy_bytes_at$extern_import(void* a0, int
 	vader_c_bytes((void*) s0.ptr, a1, a2);
 	VADER_FOREIGN_LEAVE();
 	return;
+}
+
+static inline void vader_host_vader_vm$set_callback_entry(void* a0) {
+	VADER_FOREIGN_ENTER("vader_vm_set_callback_entry");
+	vader_vm_set_callback_entry(a0);
+	VADER_FOREIGN_LEAVE();
+	return;
+}
+
+static inline int64_t vader_host_vader_vm$callback_slot(int64_t a0, vader_string_t a1) {
+	const char* c1 = vader_string_to_cstr(a1);
+	VADER_FOREIGN_ENTER("vader_vm_callback_slot");
+	int64_t r = vader_vm_callback_slot(a0, c1);
+	VADER_FOREIGN_LEAVE();
+	vader_cstr_free_for(a1, c1);
+	return r;
 }
 
 static inline void* vader_host___copy__vader_front_comptime_EvalResult(void* a0) {
