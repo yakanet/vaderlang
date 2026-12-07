@@ -536,6 +536,46 @@ test_module_const_carries_static_readonly :: fn() -> void {
     assert(read != null && read.modifiers == expected, "`MAX` read is static + readonly")
 }
 
+// Its declaration too: a declared name is no read, yet it is the same constant.
+@test
+test_module_const_declaration_carries_static_readonly :: fn() -> void {
+    toks :: build_sorted_for_test("MAX :: 42\n\nget :: fn() -> i32 = MAX\n", "file:///c.vader")
+    expected :: modifier_bit(.Static) | modifier_bit(.Readonly)
+    declared :: token_starting_at(toks, 0, 0)
+    assert(declared != null && declared.modifiers == expected, "`MAX ::` is static + readonly")
+}
+
+// A local nothing rebinds is `readonly` where it is declared and where it is read:
+// a client underlines a variable without it as reassigned.
+@test
+test_local_never_rebound_is_readonly :: fn() -> void {
+    src :: "f :: fn() -> i32 {\n    x :: 1\n    return x\n}\n"
+    toks :: build_sorted_for_test(src, "file:///l.vader")
+    declared :: token_starting_at(toks, 1, 4)
+    read :: token_starting_at(toks, 2, 11)
+    assert(declared != null && declared.modifiers == modifier_bit(.Readonly), "`x ::` is readonly")
+    assert(read != null && read.modifiers == modifier_bit(.Readonly), "`x` read is readonly")
+}
+
+// A parameter nothing rebinds is `readonly` at its declaration, as at its reads.
+@test
+test_parameter_never_rebound_is_readonly :: fn() -> void {
+    toks :: build_sorted_for_test("f :: fn(n: i32) -> i32 = n\n", "file:///p.vader")
+    declared :: token_starting_at(toks, 0, 8)
+    assert(declared != null && declared.modifiers == modifier_bit(.Readonly), "`n:` is readonly")
+}
+
+// A local an assignment rebinds carries no modifier, at its declaration or a read.
+@test
+test_local_rebound_is_not_readonly :: fn() -> void {
+    src :: "f :: fn() -> i32 {\n    x := 1\n    x = 2\n    return x\n}\n"
+    toks :: build_sorted_for_test(src, "file:///m.vader")
+    declared :: token_starting_at(toks, 1, 4)
+    read :: token_starting_at(toks, 3, 11)
+    assert(declared != null && declared.modifiers == 0, "`x :=` carries no modifier")
+    assert(read != null && read.modifiers == 0, "`x` read carries no modifier")
+}
+
 @test
 test_yield_const_classified_as_keyword :: fn() -> void {
     // Regression: `yield` / `const` were the two keywords the old if-cascade
