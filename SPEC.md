@@ -3902,11 +3902,19 @@ A `CLibrary` (`std/core`) names a C library once; each `@extern` from it names t
 
 Anything else is an error, reported where the evaluation stopped. The fields:
 
-- `name`: the library `vader run` opens (`lib<name>.dylib` on macOS, `lib<name>.so` on Linux, `<name>.dll` on Windows, the running process when empty), unless `archives` is set, whose functions go through adapters (*VM behaviour*). A native build links only `archives` and `system`.
+- `name`: the library `vader run` opens first (`lib<name>.dylib` on macOS, `lib<name>.so` on Linux, `<name>.dll` on Windows, the running process when empty), unless `archives` is set, whose functions go through adapters (*VM behaviour*). A native build links only `archives` and `system`.
 - `headers`: the headers declaring the library's functions, each written as the argument of `@c_header`. They serve each `@extern` of the library without a `@c_header` of its own.
 - `include`: a header folder searched by every compilation, relative to the declaring module. A quoted header (`"raylib.h"`) is found there.
 - `archives`: static archives shipped with the binding, relative to the declaring module. A missing one stops the build before the C compiler runs, naming the path.
-- `system`: platform libraries by name (`"GL"` links `-lGL`) and Apple frameworks by bundle name (`"Cocoa.framework"` links `-framework Cocoa`).
+- `system`: platform libraries by name (`"GL"` links `-lGL`) and Apple frameworks by bundle name (`"Cocoa.framework"` links `-framework Cocoa`). `vader run` looks a function up in each of them after `name`.
+- `link`: what the library is made of, said once for both engines. Each entry is one of:
+  - a shared library by name, a `string`: a native build links it (`"sqlite3"` links `-lsqlite3`), and `vader run` looks a function up in each one in turn. The first is also the library's `name` when that field is empty;
+  - `CArchive { .path }`, an archive shipped with the binding, as `archives` lists it;
+  - `CFramework { .name }`, an Apple framework (`CFramework { .name = "Cocoa" }` links `-framework Cocoa`), which `vader run` opens from the system's frameworks.
+
+```vader
+SQLITE: CLibrary: CLibrary { .headers = ["<sqlite3.h>"], .link = ["sqlite3"] }
+```
 
 `system/libc` declares `LIBC`, the C standard library. Every process already holds it, so its `name` is empty: `@extern(LIBC, "getenv")`.
 

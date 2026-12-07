@@ -1,0 +1,10 @@
+{
+  "wasi": {
+    "skip": "it calls C through `@extern`, which a WASI build has no form for"
+  },
+  "vm": {
+    "skip_on": {
+      "win32": "the C runtime of Windows has no library named `m` to open"
+    }
+  }
+}

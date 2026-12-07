@@ -10,6 +10,7 @@
 module "vader/front/comptime"
 
 import "std/collections"
+import "std/iter"
 import "std/path"
 import "std/string"
 import "toolchain/diagnostics"
@@ -223,17 +224,57 @@ resolved_library :: fn(value: ComptimeValue, folder: string) -> CLibrary | null 
     include :: string_field(value, "include") else return null
     archives :: strings_field(value, "archives") else return null
     system :: strings_field(value, "system") else return null
-    resolved: string[]: []
-    for archive in archives {
-        resolved.push(path_beside(folder, archive))
+    link :: value.fields["link"] else return null
+    if link !is ArrayValue {
+        return null
     }
-    return CLibrary {
+    library :: CLibrary {
         .name,
         .headers,
         .include = folder_beside(folder, include),
-        .archives = resolved,
+        .archives = archives.map((archive) -> path_beside(folder, archive)).collect(),
         .system,
     }
+    for entry in link.elements {
+        if !add_link_entry(library, entry, folder) {
+            return null
+        }
+    }
+    return library
+}
+
+// Fold the entry `entry` of `CLibrary.link` into the fields both engines read:
+// a shared library is a `system` entry, and the `name` the interpreter opens
+// unless one is set; an archive resolves in `folder`. False when `entry` is
+// none of the three.
+add_link_entry :: fn(library: CLibrary, entry: ComptimeValue, folder: string) -> bool {
+    if entry is StringValue {
+        // Until `name` leaves the surface: the first library by name is the one
+        // the interpreter opens first.
+        if library.name == "" {
+            library.name = entry.value
+        }
+        library.system.push(entry.value)
+        return true
+    }
+    if entry !is StructValue {
+        return false
+    }
+    type :: entry.type
+    if type !is StructType || type.symbol.module_name != "std/core" {
+        return false
+    }
+    if type.symbol.name == "CArchive" {
+        path :: string_field(entry, "path") else return false
+        library.archives.push(path_beside(folder, path))
+        return true
+    }
+    if type.symbol.name == "CFramework" {
+        framework :: string_field(entry, "name") else return false
+        library.system.push("${framework}.framework")
+        return true
+    }
+    return false
 }
 
 // `relative` resolved in `folder`, or `""` when there is none.
@@ -273,4 +314,57 @@ strings_field :: fn(value: StructValue, name: string) -> string[] | null {
         out.push(element.value)
     }
     return out
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+import "vader/core/types"
+
+// A value of the struct `type_name` of `std/core` whose one string field
+// `field` holds `value`.
+struct_value :: fn(type_name: string, field: string, value: string) -> StructValue {
+    fields :: Map<string, ComptimeValue> {}
+    fields[field] = StringValue { .value }
+    symbol :: Symbol {
+        .id = 9201,
+        .kind = .Struct,
+        .name = type_name,
+        .module = "std/core",
+        .module_name = "std/core",
+        .visibility = .Public,
+        .defined_at = null,
+    }
+    return StructValue { .type = StructType { .symbol, .args = [] }, .fields }
+}
+
+@test
+test_link_entry_shared_library_names_the_library :: fn() -> void {
+    library :: CLibrary {}
+    assert(add_link_entry(library, StringValue { .value = "sqlite3" }, "/b"), "a name is an entry")
+    assert_eq(library.name, "sqlite3")
+    assert_eq(library.system.join(","), "sqlite3")
+}
+
+@test
+test_link_entry_archive_resolves_beside_the_module :: fn() -> void {
+    library :: CLibrary {}
+    archive :: struct_value("CArchive", "path", "lib/libg.a")
+    assert(add_link_entry(library, archive, "/b"), "an archive is an entry")
+    assert_eq(library.archives.join(","), path_beside("/b", "lib/libg.a"))
+    assert_eq(library.name, "")
+}
+
+@test
+test_link_entry_framework_is_a_system_entry :: fn() -> void {
+    library :: CLibrary {}
+    framework :: struct_value("CFramework", "name", "Cocoa")
+    assert(add_link_entry(library, framework, "/b"), "a framework is an entry")
+    assert_eq(library.system.join(","), "Cocoa.framework")
+}
+
+@test
+test_link_entry_other_struct_is_refused :: fn() -> void {
+    point :: struct_value("Point", "name", "p")
+    assert(!add_link_entry(CLibrary {}, point, "/b"), "only the two entry types")
 }

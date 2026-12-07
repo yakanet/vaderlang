@@ -20,6 +20,7 @@ module "vader/core/bytecode"
 
 import "std/abort"
 import "std/iter"
+import "std/string"
 import "vader/core/wit"
 
 
@@ -211,7 +212,7 @@ export BcImport :: struct {
     /// The `CLibrary` the declaration names, as evaluated for the build target
     /// (`include` and `archives` resolved) ; null for none. What a native build
     /// adds to the compilation and the link for it (`native_flags`), and what
-    /// the interpreter opens (`library_name`).
+    /// the interpreter opens (`library_name`, then each `system` entry).
     library: CLibrary | null = null
     /// The `WasmInterface` the declaration is imported from, as evaluated for
     /// the build target ; null for none. A WASM build imports the function from
@@ -255,13 +256,25 @@ export BcImport :: struct {
 export undeclared_null_message :: fn(symbol: string) -> string =
     "`${symbol}` returned NULL, which its declaration does not allow"
 
-/// What the interpreter opens before resolving the symbol of `imp`: the name of
-/// its library, `""` for the running process.
+/// The name of the library of `imp`, `""` for the running process: the first
+/// library the interpreter opens to resolve its symbol, before the others its
+/// `system` lists.
 ///
 /// @param imp  the import.
 export library_name :: fn(imp: BcImport) -> string {
     library :: imp.library else return ""
     return library.name
+}
+
+/// The bundle a `CLibrary.system` entry names when it is an Apple framework
+/// (`"Cocoa"` for `"Cocoa.framework"`), null for a library by name.
+///
+/// @param entry  an entry of `CLibrary.system`.
+export framework_bundle :: fn(entry: string) -> string | null {
+    if !entry.ends_with(".framework") {
+        return null
+    }
+    return entry.trim_suffix(".framework")
 }
 
 /// The name WIT writes `interface` under: `wasi:clocks/monotonic-clock@0.3.0`,

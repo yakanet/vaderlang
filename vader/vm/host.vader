@@ -271,8 +271,10 @@ BUILD_NATIVELY :: "build the program with `vader build`"
 // Why the library of `info` did not open. One that ships static archives never
 // gets here: `adapter_reason` sends it through an adapter.
 unopened_reason :: fn(info: bc.BcImport) -> string {
-    library :: info.library else return "cannot open the running process"
-    return "cannot open `${library.name}`"
+    if info.library == null {
+        return "cannot open the running process"
+    }
+    return "cannot open any of `${shared_libraries(info).join("`, `")}`"
 }
 
 /// How one `@extern` import is called: none of it depends on the arguments, so
@@ -402,15 +404,43 @@ callee_of :: fn(state: VmState, info: bc.BcImport, adapter: i64, at_pc: i32) -> 
             return I64Val(own)
         }
     }
-    lib :: ffi_open(bc.library_name(info))
-    if lib == 0 {
+    opened := false
+    for library in shared_libraries(info) {
+        lib :: open_shared_library(library)
+        if lib == 0 {
+            continue
+        }
+        opened = true
+        sym :: ffi_symbol(lib, info.extern_name)
+        if sym != 0 {
+            return I64Val(sym)
+        }
+    }
+    if !opened {
         return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: ${unopened_reason(info)}" }
     }
-    sym :: ffi_symbol(lib, info.extern_name)
-    if sym == 0 {
-        return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: symbol not found" }
+    return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: symbol not found" }
+}
+
+// The shared libraries the symbol of `info` is looked up in, in turn: the one
+// its library's `name` opens, then each other one `system` lists, by name or as
+// a framework.
+shared_libraries :: fn(info: bc.BcImport) -> string[] {
+    names: string[]: [bc.library_name(info)]
+    library :: info.library else return names
+    for entry in library.system {
+        if entry !in names {
+            names.push(entry)
+        }
     }
-    return I64Val(sym)
+    return names
+}
+
+// The handle of the shared library `entry` names: a framework (`Cocoa.framework`)
+// from the system's frameworks, anything else by name (`ffi_open`).
+open_shared_library :: fn(entry: string) -> i64 {
+    bundle :: bc.framework_bundle(entry) else return ffi_open(entry)
+    return ffi_open_path("/System/Library/Frameworks/${entry}/${bundle}")
 }
 
 // Call `callee` on `frame`: an adapter takes the frame alone, a trampoline the

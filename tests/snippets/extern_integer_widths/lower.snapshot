@@ -64,6 +64,8 @@
     fn std_core$Readiness$Equals$equals
     fn std_core$Readiness$Equals$equals$guard
     struct std.core.Buffer  // std_core$Buffer
+    struct std.core.CArchive  // std_core$CArchive
+    struct std.core.CFramework  // std_core$CFramework
     struct std.core.CLibrary  // std_core$CLibrary
   std/io
     fn std_io$IOErrorKind$Equals$equals

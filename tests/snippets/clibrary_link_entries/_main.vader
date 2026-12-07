@@ -1,0 +1,19 @@
+// A `CLibrary` that says what it links once, for both engines: the native
+// build links `-lm`, and the interpreter opens the same library to find `cbrt`.
+
+module "snippet"
+
+import "std/console"
+
+LIBM :: CLibrary {
+    .headers = ["<math.h>"],
+    .link = ["m"],
+}
+
+@extern(LIBM, "cbrt")
+cube_root :: fn(x: f64) -> f64
+
+main :: fn() -> i32 {
+    println("${cube_root(27.0)}")
+    return 0
+}

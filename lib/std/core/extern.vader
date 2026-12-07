@@ -14,15 +14,15 @@ module "std/core"
 /// A C library that `@extern` declarations come from.
 ///
 /// A native build adds what it lists to the compilation and the link, and only
-/// when one of the library's functions is reached. The interpreter opens it by
-/// `name`, or, when it ships `archives`, calls it through adapters compiled with
-/// them.
+/// when one of the library's functions is reached. The interpreter opens `name`,
+/// then each library `system` lists, or, when it ships `archives`, calls it
+/// through adapters compiled with them.
 export CLibrary :: struct {
-    /// What the interpreter opens: `lib<name>.dylib`, `lib<name>.so` or
+    /// What the interpreter opens first: `lib<name>.dylib`, `lib<name>.so` or
     /// `<name>.dll`, the running process when empty, and what its adapters link
     /// when there are no `archives`. A native build links what `archives` and
     /// `system` list.
-    name: string
+    name: string = ""
     /// The headers declaring the library's functions, each written as
     /// `@c_header` writes it. They serve every `@extern` naming the library
     /// without a `@c_header` of its own.
@@ -36,6 +36,25 @@ export CLibrary :: struct {
     /// What the platform provides: a library by name (`"GL"` links `-lGL`), or an
     /// Apple framework by its bundle name (`"Cocoa.framework"`).
     system: string[] = []
+    /// What the library is made of, for both engines: a shared library by name
+    /// (`"sqlite3"`), which a native build links (`-lsqlite3`) and the
+    /// interpreter opens, an archive shipped with the binding (`CArchive`), or an
+    /// Apple framework (`CFramework`). The interpreter looks a function up in
+    /// each shared library and framework in turn, and calls the functions of a
+    /// library that links an archive through adapters compiled with it.
+    link: (string | CArchive | CFramework)[] = []
+}
+
+/// A static archive a `CLibrary` links, shipped with the binding.
+export CArchive :: struct {
+    /// Relative to the module declaring the constant.
+    path: string
+}
+
+/// An Apple framework a `CLibrary` links, by its bundle name without
+/// `.framework` (`"Cocoa"`).
+export CFramework :: struct {
+    name: string
 }
 
 /// An interface of the component model, as WIT names it:
