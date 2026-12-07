@@ -2,8 +2,6 @@
 
 module "system/posix"
 
-import "std/target"
-
 /// The runtime's own accessors (`runtime/c/rt/`): no library to open, the
 /// interpreter finds them in the running process, and `vader.h` declares them.
 VADER_RUNTIME :: CLibrary {
