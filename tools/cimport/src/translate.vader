@@ -25,6 +25,12 @@ export Target :: struct {
 /// One declaration to write, or the reason it was not.
 Mapped :: struct {
     text: string
+    /// What C does through a pointer parameter (`.Writes`), "" when nothing is
+    /// written.
+    access: string = ""
+    /// The typedef C spells an integer with (`size_t`), or what an array of
+    /// integers points to: the native build checks its width.
+    c_type: string = ""
 }
 
 Skipped :: struct {
@@ -249,7 +255,7 @@ parameter :: fn(t: Translator, written: CType) -> Mapped | Skipped {
         is CNamed -> {
             scalar :: scalar_of(t, c.name)
             if scalar != null {
-                return Mapped { .text = scalar }
+                return Mapped { .text = scalar, .c_type = integer_typedef(t, written, scalar) }
             }
             if c.name.starts_with("enum ") {
                 return Mapped { .text = "i32" }
@@ -282,9 +288,9 @@ pointer_parameter :: fn(t: Translator, c: CPointerTo, written: CType) -> Mapped 
         // lent as one, which C may write.
         handle :: opaque_handle(t, c, pointee)
         if handle != null {
-            return Mapped { .text = "@c(.Out) ${handle} | null" }
+            return Mapped { .text = "${handle} | null", .access = ".Out" }
         }
-        return Mapped { .text = "@c(.Writes) (CPointer | null)[]" }
+        return Mapped { .text = "(CPointer | null)[]", .access = ".Writes" }
     }
     if pointee is CNamed {
         if pointee.name == "void" {
@@ -296,23 +302,22 @@ pointer_parameter :: fn(t: Translator, c: CPointerTo, written: CType) -> Mapped 
             if pointee.name == "char" && pointee.is_const {
                 return Mapped { .text = "string" }
             }
-            if scalar == "i8" || scalar == "u8" {
-                if pointee.is_const {
-                    return Mapped { .text = "u8[]" }
-                }
-                return Mapped { .text = "@c(.Writes) u8[]" }
+            // Bytes are `u8` whatever C's sign: a signed typedef then spells no
+            // `type`, which must match the element's signedness.
+            element :: if scalar == "i8" || scalar == "u8" { "u8" } else { scalar }
+            spelled :: if element == scalar { integer_typedef(t, c.pointee, scalar) } else { "" }
+            return Mapped {
+                .text = "${element}[]",
+                .access = if pointee.is_const { "" } else { ".Writes" },
+                .c_type = spelled,
             }
-            if pointee.is_const {
-                return Mapped { .text = "${scalar}[]" }
-            }
-            return Mapped { .text = "@c(.Writes) ${scalar}[]" }
         }
         if pointee.name.starts_with("struct ") && is_mirrorable(t, pointee.name) {
             mirror :: note_mirror(t, pointee.name)
             if pointee.is_const {
-                return Mapped { .text = "@c(.Reads) ${mirror}" }
+                return Mapped { .text = mirror, .access = ".Reads" }
             }
-            return Mapped { .text = "@c(.Writes) ${mirror}" }
+            return Mapped { .text = mirror, .access = ".Writes" }
         }
         if is_tag_key(pointee.name) {
             return Mapped { .text = note_handle(t, handle_name_of(t, pointer_target_name(written))) }
@@ -322,6 +327,19 @@ pointer_parameter :: fn(t: Translator, c: CPointerTo, written: CType) -> Mapped 
 }
 
 is_const_written :: fn(c: CType) -> bool = c is CNamed && c.is_const
+
+// The typedef `written` names when it stands for the integer `scalar`, "" when C
+// writes the integer itself (`int`) or the value is no integer: what `type`
+// spells, so the native build checks the widths agree.
+integer_typedef :: fn(t: Translator, written: CType, scalar: string) -> string {
+    if written !is CNamed || t.header.typedefs[written.name] == null {
+        return ""
+    }
+    if scalar == "bool" || scalar == "f32" || scalar == "f64" {
+        return ""
+    }
+    return written.name
+}
 
 // The handle a `T **` points to when `T` is a tag Vader cannot mirror, null
 // otherwise.
@@ -396,7 +414,7 @@ result_type :: fn(t: Translator, written: CType) -> Mapped | Skipped {
             }
             scalar :: scalar_of(t, c.name)
             if scalar != null {
-                return Mapped { .text = scalar }
+                return Mapped { .text = scalar, .c_type = integer_typedef(t, written, scalar) }
             }
             if c.name.starts_with("enum ") {
                 return Mapped { .text = "i32" }
@@ -456,18 +474,30 @@ export function_text :: fn(t: Translator, f: CFunction) -> string | null {
             return null
         }
         name :: parameter_name(param_name_at(f, i), i)
-        if mapped.text.starts_with("@") {
-            space :: mapped.text.first_byte_offset(" ") else 0
-            params.push("${mapped.text.byte_slice(0, space)} ${name}: ${mapped.text.byte_slice(space + 1, mapped.text.byte_len())}")
-        } else {
-            params.push("${name}: ${mapped.text}")
-        }
+        params.push("${c_decorator(mapped)}${name}: ${mapped.text}")
     }
     result :: result_type(t, written.result) else is Skipped {
         skip(t, f.name, result.reason)
         return null
     }
-    return "@extern(${t.library}, \"${f.name}\")\nexport ${snake_case(f.name)} :: fn(${params.join(", ")}) -> ${result.text}\n"
+    signature :: "fn(${params.join(", ")}) -> ${c_decorator(result)}${result.text}"
+    return "@extern(${t.library}, \"${f.name}\")\nexport ${snake_case(f.name)} :: ${signature}\n"
+}
+
+// The `@c(...) ` that precedes a mapped parameter or result, "" when it says
+// nothing.
+c_decorator :: fn(mapped: Mapped) -> string {
+    fields: string[]: []
+    if mapped.access != "" {
+        fields.push(mapped.access)
+    }
+    if mapped.c_type != "" {
+        fields.push("type = \"${mapped.c_type}\"")
+    }
+    if fields.len() == 0 {
+        return ""
+    }
+    return "@c(${fields.join(", ")}) "
 }
 
 param_name_at :: fn(f: CFunction, i: i64) -> string = if i < f.params.len() { f.params[i].name } else { "" }
@@ -587,10 +617,13 @@ export module_text :: fn(t: Translator, module: string, library_name: string, he
 
 import "std/testing"
 
-// A translator over a header declaring the opaque `struct db` and the complete
-// `struct point`.
+// A translator over a header declaring the opaque `struct db`, the complete
+// `struct point`, and the integer typedefs `size_t`, `Bytef` and `int8_t`.
 sample_translator :: fn() -> Translator {
     header :: Header {}
+    header.typedefs["size_t"] = CTypedef { .name = "size_t", .type = "unsigned long", .file = "t.h" }
+    header.typedefs["Bytef"] = CTypedef { .name = "Bytef", .type = "unsigned char", .file = "t.h" }
+    header.typedefs["int8_t"] = CTypedef { .name = "int8_t", .type = "signed char", .file = "t.h" }
     header.records["struct db"] = CRecord {
         .key = "struct db",
         .is_union = false,
@@ -650,6 +683,26 @@ test_translate_a_callback_pointer_may_be_null :: fn() -> void {
 test_translate_a_callback_result_pointer_is_not_nullable :: fn() -> void {
     text :: extern_of("start", "int (void *(*)(void *))", ["routine"])
     assert_eq(text, "@extern(LIB, \"start\")\nexport start :: fn(routine: fn(CPointer | null) -> CPointer) -> i32\n")
+}
+
+@test
+test_translate_an_integer_typedef_spells_its_c_type :: fn() -> void {
+    text :: extern_of("bound", "size_t (size_t, int)", ["length", "level"])
+    expected :: "export bound :: fn(@c(type = \"size_t\") length: u64, level: i32) -> @c(type = \"size_t\") u64\n"
+    assert(text.ends_with(expected), text)
+}
+
+@test
+test_translate_an_array_c_writes_spells_what_it_points_to :: fn() -> void {
+    text :: extern_of("fill", "int (Bytef *, size_t)", ["dest", "length"])
+    expected :: "fn(@c(.Writes, type = \"Bytef\") dest: u8[], @c(type = \"size_t\") length: u64) -> i32\n"
+    assert(text.ends_with(expected), text)
+}
+
+@test
+test_translate_signed_bytes_spell_no_type_beside_u8 :: fn() -> void {
+    text :: extern_of("fill_signed", "int (int8_t *)", ["dest"])
+    assert(text.ends_with("fn(@c(.Writes) dest: u8[]) -> i32\n"), text)
 }
 
 @test
