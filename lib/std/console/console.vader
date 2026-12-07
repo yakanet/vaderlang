@@ -77,11 +77,11 @@ write_bytes :: fn(out: Stream, buf: u8[], count: i64) -> i32 {
 @target(.Windows)
 write_bytes :: fn(out: Stream, buf: u8[], count: i64) -> i32 {
     // A synchronous `WriteFile` writes everything or fails, so the count it
-    // reports adds nothing; it reads back all the same, for a caller that cares.
-    // Short writes belong to the overlapped path, unused here.
+    // reports adds nothing. Short writes belong to the overlapped path, unused
+    // here.
     handle :: std_handle(out) else return -1
-    written: u32[]: [0]
-    if write_file(handle, buf, u32(count), written, null) {
+    [wrote, _] :: write_file(handle, buf, u32(count), null)
+    if wrote {
         return i32(count)
     }
     return -1
@@ -111,8 +111,7 @@ write_text :: fn(out: Stream, msg: string) -> bool {
     n :: multi_byte_to_wide_char(CP_UTF8, 0, msg, i32(size), units, i32(size))
     handle :: std_handle(out)
     if n > 0 && handle != null {
-        written: u32[]: [0]
-        write_console_w(handle, units, u32(n), written, null)
+        write_console_w(handle, units, u32(n), null)
     }
     return true
 }
@@ -143,8 +142,8 @@ has_console_mode :: fn(h: Handle | null) -> bool {
     if h == null {
         return false
     }
-    mode: u32[]: [0]
-    return get_console_mode(h, mode)
+    [is_console, _] :: get_console_mode(h)
+    return is_console
 }
 
 // Sole I/O write primitive: appends `msg` to `out`, as text where the stream
@@ -342,8 +341,8 @@ read_ready :: fn(max: i64) -> u8[] | IOError {
     // A process given no standard input has nothing to read.
     input :: get_std_handle(STD_INPUT_HANDLE) else return END_OF_INPUT
     buf: u8[]: [0] * max
-    got: u32[]: [0]
-    if !read_file(input, buf, u32(max), got, null) {
+    [filled, got] :: read_file(input, buf, u32(max), null)
+    if !filled {
         failed :: last_io_error("stdin read failed")
         // A pipe whose writer is gone has reached its end: reading it fails with
         // a broken pipe, where reading a file returns zero bytes.
@@ -353,10 +352,10 @@ read_ready :: fn(max: i64) -> u8[] | IOError {
         return failed
     }
     // A synchronous read returning true with zero bytes has reached end of file.
-    if got[0] == 0 {
+    if got == 0 {
         return END_OF_INPUT
     }
-    return buf[0..<i64(got[0])]
+    return buf[0..<i64(got)]
 }
 
 /// What a read at the end of stdin answers.
@@ -509,14 +508,14 @@ system_poll_stdin :: fn(timeout_ms: i32) -> bool {
     }
     waited: i32 = 0
     for {
-        avail: u32[]: [0]
         // False means not a pipe (console, redirected file) or the peer closed
         // it. Ready, so the next read proceeds or observes EOF, never a false
         // "idle" that could spin.
-        if !peek_named_pipe(h, null, 0, null, avail, null) {
+        [peeked, avail] :: peek_named_pipe(h, null, 0, null, null)
+        if !peeked {
             return true
         }
-        if avail[0] > 0 {
+        if avail > 0 {
             return true
         }
         if timeout_ms >= 0 && waited >= timeout_ms {

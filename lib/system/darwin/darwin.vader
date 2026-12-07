@@ -15,15 +15,15 @@ DARWIN :: CLibrary {
 /// `_NSGetExecutablePath` (`<mach-o/dyld.h>`). 0 on success, non-zero when
 /// `buf` was too small.
 ///
-/// `size` holds one element: the capacity of `buf` going in and, when `buf` was
-/// too small, the capacity needed coming out, so a caller can retry at the right
-/// size. The one caller does not: it starts at 4096, four times `PATH_MAX` on
-/// Darwin, and treats failure as "give up".
+/// `size` is the capacity of `buf` going in and, when `buf` was too small, the
+/// capacity needed coming out, which the call returns after C's own result, so a
+/// caller can retry at the right size. The one caller does not: it starts at
+/// 4096, four times `PATH_MAX` on Darwin, and treats failure as "give up".
 ///
 /// Darwin's answer to `/proc/self/exe`. The path it gives may be relative or
 /// carry symlinks, so callers pass it through `realpath`.
 @extern(DARWIN, "_NSGetExecutablePath")
-export ns_get_executable_path :: fn(@c(.Writes) buf: u8[], @c(.Writes) size: u32[]) -> i32
+export ns_get_executable_path :: fn(@c(.Writes) buf: u8[], @c(.Writes) size: u32) -> i32
 
 /// `mach_task_self()` (`<mach/mach.h>`): the port naming the calling task. C
 /// defines it as a macro over a global; the system library also exports it as a
@@ -43,8 +43,9 @@ export MACH_TASK_BASIC_INFO_COUNT: u32: 12
 export KERN_SUCCESS: i32: 0
 
 /// `task_info` (`<mach/mach.h>`). Fills `info` with what `flavor` asks about
-/// `task`. `count` holds `info`'s capacity in 32-bit words going in, and the
-/// words written coming out. `KERN_SUCCESS` on success.
+/// `task`. `count` is `info`'s capacity in 32-bit words going in, and the words
+/// written coming out, which the call returns after C's own result.
+/// `KERN_SUCCESS` on success.
 ///
 /// `info` stands in for the flavor's struct: for `MACH_TASK_BASIC_INFO`, six
 /// 64-bit words, `resident_size` the second.
@@ -53,5 +54,5 @@ export task_info :: fn(
     task: u32,
     flavor: u32,
     @c(.Writes) info: u64[],
-    @c(.Writes) count: u32[],
+    @c(.Writes) count: u32,
 ) -> i32

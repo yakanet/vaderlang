@@ -81,8 +81,9 @@ export resident_bytes :: fn() -> i64 | null = peak_resident_bytes()
 @target(.Darwin)
 resident_bytes :: fn() -> i64 | null {
     info: u64[]: [0] * 6
-    count: u32[]: [MACH_TASK_BASIC_INFO_COUNT]
-    if task_info(mach_task_self(), MACH_TASK_BASIC_INFO, info, count) != KERN_SUCCESS {
+    task :: mach_task_self()
+    [status, _] :: task_info(task, MACH_TASK_BASIC_INFO, info, MACH_TASK_BASIC_INFO_COUNT)
+    if status != KERN_SUCCESS {
         return peak_resident_bytes()
     }
     return i64(info[1])

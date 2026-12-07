@@ -426,15 +426,14 @@ init_actions :: fn(actions: u8[], cwd: string | null) -> bool {
 spawn_with :: fn(argv: string[], actions: u8[], changes: [string, string | null][]) -> i32 | null {
     words :: c_argv(argv)
     environment :: c_argv(child_environment(changes))
-    pid: i32[]: [0]
-    rc :: sys_posix_spawnp(pid, argv[0], actions, null, words.vec, environment.vec)
+    [rc, pid] :: sys_posix_spawnp(argv[0], actions, null, words.vec, environment.vec)
     sys_spawn_actions_destroy(actions)
     free_c_argv(words)
     free_c_argv(environment)
     if rc != 0 {
         return null
     }
-    return pid[0]
+    return pid
 }
 
 /// Copy `argv` into C strings, freed by `free_c_argv` once the spawn returns.
@@ -523,8 +522,7 @@ poll_exit :: fn(child: ChildProcess) -> i32 {
     }
     out_eof :: if child.out_eof { true } else { drain_pipe(child.out_pipe, child.out) }
     err_eof :: if child.err_eof { true } else { drain_pipe(child.err_pipe, child.err) }
-    st: i32[]: [0]
-    rc :: sys_waitpid(pid_of(child.process), st, WNOHANG)
+    [rc, status] :: sys_waitpid(pid_of(child.process), WNOHANG)
     if rc == 0 {
         child.out_eof = out_eof
         child.err_eof = err_eof
@@ -549,7 +547,7 @@ poll_exit :: fn(child: ChildProcess) -> i32 {
         drain_pipe(child.err_pipe, child.err)
     }
     close_pipes(child)
-    code :: reaped_code(st[0])
+    code :: reaped_code(status)
     finish(child, code)
     return code
 }
@@ -599,8 +597,7 @@ kill :: fn(child: ChildProcess) -> void {
         return
     }
     sys_kill(pid_of(child.process), SIGKILL)
-    st: i32[]: [0]
-    sys_waitpid_blocking(pid_of(child.process), st, 0)
+    sys_waitpid_blocking(pid_of(child.process), 0)
     close_pipes(child)
     finish(child, SIGNALED)
 }
@@ -690,9 +687,8 @@ PipeEnds :: struct {
 // A pipe a child writes into, which the scheduler can watch: its read end stays
 // here, its write end is inheritable. Null when it cannot be made.
 watched_pipe :: fn() -> PipeEnds | null {
-    read_end: (Handle | null)[]: [null]
-    write_end: (Handle | null)[]: [null]
-    if !create_overlapped_pipe(read_end, write_end) {
+    [made, read_end, write_end] :: create_overlapped_pipe()
+    if !made {
         return null
     }
     ends :: ends_of(read_end, write_end) else return null
@@ -703,20 +699,19 @@ watched_pipe :: fn() -> PipeEnds | null {
 // here and reaches no child, which would keep the child from ever reading the
 // end of its input. Null when it cannot be made.
 input_pipe :: fn() -> PipeEnds | null {
-    read_end: (Handle | null)[]: [null]
-    write_end: (Handle | null)[]: [null]
-    if !create_pipe(read_end, write_end, null, 0) {
+    [made, read_end, write_end] :: create_pipe(null, 0)
+    if !made {
         return null
     }
     ends :: ends_of(read_end, write_end) else return null
     return ends.with_inheritable(ends.read)
 }
 
-// The ends a call that made a pipe wrote into `read_end` and `write_end`; null
-// when either is missing, which a call that succeeded never leaves.
-ends_of :: fn(read_end: (Handle | null)[], write_end: (Handle | null)[]) -> PipeEnds | null {
-    read :: read_end[0] else return null
-    write :: write_end[0] else return null
+// The ends a call that made a pipe returned; null when either is missing, which
+// a call that succeeded never leaves.
+ends_of :: fn(read_end: Handle | null, write_end: Handle | null) -> PipeEnds | null {
+    read :: read_end else return null
+    write :: write_end else return null
     return PipeEnds { .read, .write }
 }
 
@@ -893,24 +888,24 @@ needs_quoting :: fn(word: u8[]) -> bool {
 drain_pipe :: fn(pipe: Descriptor, into: u8[]) -> bool {
     h :: pipe_handle_of(pipe)
     chunk: u8[]: [0] * DRAIN_CHUNK
-    avail: u32[]: [0]
-    got: u32[]: [0]
     for {
-        if !peek_named_pipe(h, null, 0, null, avail, null) {
+        [peeked, avail] :: peek_named_pipe(h, null, 0, null, null)
+        if !peeked {
             // The peek fails once the write end is gone: that is the EOF.
             return true
         }
-        if avail[0] == 0 {
+        if avail == 0 {
             return false
         }
-        want :: if i64(avail[0]) > DRAIN_CHUNK { u32(DRAIN_CHUNK) } else { avail[0] }
-        if !read_file(h, chunk, want, got, null) {
+        want :: if i64(avail) > DRAIN_CHUNK { u32(DRAIN_CHUNK) } else { avail }
+        [filled, got] :: read_file(h, chunk, want, null)
+        if !filled {
             return true
         }
-        if got[0] == 0 {
+        if got == 0 {
             return true
         }
-        for i in 0..<i64(got[0]) {
+        for i in 0..<i64(got) {
             into.push(chunk[i])
         }
     }
@@ -937,18 +932,17 @@ poll_exit :: fn(child: ChildProcess) -> i32 {
     if !err_eof {
         drain_pipe(child.err_pipe, child.err)
     }
-    code: u32[]: [0]
-    got :: get_exit_code_process(proc, code)
+    [got, code] :: get_exit_code_process(proc)
     close_pipes(child)
     close_handle(proc)
     // A crash is `SIGNALED`, never its code: `poll` branches on `SIGNALED`
     // alone, and would read a large positive code as a clean run.
     exit_code :: if !got {
         SIGNALED
-    } else if is_crash_code(code[0]) {
+    } else if is_crash_code(code) {
         SIGNALED
     } else {
-        i32(code[0])
+        i32(code)
     }
     finish(child, exit_code)
     return exit_code
@@ -1139,11 +1133,11 @@ write_some :: fn(pipe: Descriptor, bytes: u8[]) -> i64 {
 
 @target(.Windows)
 write_some :: fn(pipe: Descriptor, bytes: u8[]) -> i64 {
-    written: u32[]: [0]
-    if !write_file(pipe_handle_of(pipe), bytes, u32(bytes.len()), written, null) {
+    [wrote, written] :: write_file(pipe_handle_of(pipe), bytes, u32(bytes.len()), null)
+    if !wrote {
         return -1
     }
-    return i64(written[0])
+    return i64(written)
 }
 
 /// Close the stdin of a child `spawn_interactive` launched: it reads the end of
@@ -1235,15 +1229,15 @@ run_attached :: fn(argv: string[], cwd: string | null = null) -> i32 | ProcessEr
         return cannot_launch(argv[0])
     }
     pid :: spawn_with(argv, actions, []) else return cannot_launch(argv[0])
-    st: i32[]: [0]
-    if sys_waitpid_blocking(pid, st, 0) < 0 {
+    [waited, status] :: sys_waitpid_blocking(pid, 0)
+    if waited < 0 {
         return ProcessError { .msg = "`${argv[0]}` could not be waited for" }
     }
-    signal :: terminating_signal(st[0])
+    signal :: terminating_signal(status)
     if signal != 0 {
         return ProcessError { .msg = "`${argv[0]}` was ended by signal ${signal}" }
     }
-    return exit_code_of(st[0])
+    return exit_code_of(status)
 }
 
 @target(.Windows)
@@ -1270,16 +1264,15 @@ run_attached :: fn(argv: string[], cwd: string | null = null) -> i32 | ProcessEr
     thread :: pi.hThread else return cannot_launch(argv[0])
     close_handle(thread)
     wait_for_single_object_blocking(process, INFINITE)
-    code: u32[]: [0]
-    got :: get_exit_code_process(process, code)
+    [got, code] :: get_exit_code_process(process)
     close_handle(process)
     if !got {
         return ProcessError { .msg = "`${argv[0]}` could not be waited for" }
     }
-    if is_crash_code(code[0]) {
-        return ProcessError { .msg = "`${argv[0]}` crashed with status 0x${u64(code[0]).to_hex()}" }
+    if is_crash_code(code) {
+        return ProcessError { .msg = "`${argv[0]}` crashed with status 0x${u64(code).to_hex()}" }
     }
-    return i32(code[0])
+    return i32(code)
 }
 
 /// The error for a program that did not start.

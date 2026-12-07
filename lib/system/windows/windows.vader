@@ -236,19 +236,15 @@ export ERROR_DIRECTORY: u32: 267
 /// `written` is Win32's `lpNumberOfBytesWritten`, which a synchronous call may
 /// NOT pass as null.
 ///
-/// `written` is a one-element array so the count READS BACK, the same shape
-/// `read_file` uses. A scalar `@c(.Reads)` would not: the callee writes through
-/// it and the value is discarded.
-///
 /// @param h           the device handle.
 /// @param buf         the bytes to write.
 /// @param count       how many of them.
-/// @param written     scratch the callee fills with the byte count; unread.
+/// @param written     the byte count, returned after whether the write succeeded.
 /// @param overlapped  always null here: this is the synchronous form.
 /// @return            whether the write succeeded.
 @extern(KERNEL32, "WriteFile")
 export write_file :: fn(h: Handle, buf: u8[], count: u32,
-                        @c(.Writes) written: u32[], overlapped: CPointer | null) -> bool
+                        @c(.Out) written: u32, overlapped: CPointer | null) -> bool
 
 
 // ---- UTF-8 <-> UTF-16 -----------------------------------------------------
@@ -413,12 +409,12 @@ export INVALID_SET_FILE_POINTER: u32 : 0xFFFF_FFFF
 /// value: a union, which no `@extern` parameter can spell.
 ///
 /// @param low     the low half of the distance.
-/// @param high    the high half of the distance, in a one-element array the
-///                call overwrites with the high half of the new position.
+/// @param high    the high half of the distance going in, the high half of the
+///                new position coming out, returned after the low half.
 /// @param method  `FILE_BEGIN`, `FILE_CURRENT` or `FILE_END`.
 /// @return        the low half of the new position.
 @extern(KERNEL32, "SetFilePointer")
-export set_file_pointer :: fn(h: Handle, low: i32, @c(.Writes) high: i32[], method: u32) -> u32
+export set_file_pointer :: fn(h: Handle, low: i32, @c(.Writes) high: i32, method: u32) -> u32
 
 /// UTF-16 units to reserve for a `WIN32_FIND_DATAW`.
 ///
@@ -552,31 +548,31 @@ export winsock_resolve :: fn(host: string, @c(.Writes) out: u8[], capacity: i64)
 @extern(VADER_RUNTIME, "vader_stdin_await_reader")
 export await_stdin_reader :: fn(timeout_ms: i32) -> bool
 
-/// `CreatePipe`. An anonymous pipe, whose ends the call writes into a cell
-/// each.
+/// `CreatePipe`. An anonymous pipe, whose ends the call returns after whether it
+/// succeeded.
 ///
-/// @param read_end   one cell, `[null]`, receiving the read end.
-/// @param write_end  one cell, `[null]`, receiving the write end.
+/// @param read_end   the read end.
+/// @param write_end  the write end.
 /// @param security   null: neither end is inheritable.
 /// @param size       0 for the default buffer.
 @extern(KERNEL32, "CreatePipe")
 export create_pipe :: fn(
-    @c(.Writes) read_end: (Handle | null)[],
-    @c(.Writes) write_end: (Handle | null)[],
+    @c(.Out) read_end: Handle | null,
+    @c(.Out) write_end: Handle | null,
     security: CPointer | null,
     size: u32,
 ) -> bool
 
 /// A pipe the scheduler can watch (`watch_readable`): its read end takes
 /// overlapped reads, which an anonymous pipe does not. Neither end is
-/// inheritable.
+/// inheritable. The ends come back after whether the call succeeded.
 ///
-/// @param read_end   one cell, `[null]`, receiving the read end.
-/// @param write_end  one cell, `[null]`, receiving the write end.
+/// @param read_end   the read end.
+/// @param write_end  the write end.
 @extern(VADER_RUNTIME, "vader_overlapped_pipe")
 export create_overlapped_pipe :: fn(
-    @c(.Writes) read_end: (Handle | null)[],
-    @c(.Writes) write_end: (Handle | null)[],
+    @c(.Out) read_end: Handle | null,
+    @c(.Out) write_end: Handle | null,
 ) -> bool
 
 /// `SetHandleInformation`. Changes the `mask` flags of `h` to `flags`.
@@ -629,11 +625,11 @@ export get_console_screen_buffer_info :: fn(
 ///
 /// @param buf        always null here: we ask for the COUNT, not the bytes.
 /// @param read       always null, for the same reason.
-/// @param available  receives the byte count; a one-element array so it reads back.
+/// @param available  the byte count, returned after whether the call succeeded.
 /// @param message    always null: only a message-mode pipe uses it.
 @extern(KERNEL32, "PeekNamedPipe")
 export peek_named_pipe :: fn(h: Handle, buf: CPointer | null, size: u32,
-                             read: CPointer | null, @c(.Writes) available: u32[],
+                             read: CPointer | null, @c(.Out) available: u32,
                              message: CPointer | null) -> bool
 
 /// `Sleep`. Milliseconds, and it is the only wait Win32 offers without a handle.
@@ -748,9 +744,9 @@ export wait_for_single_object_blocking :: fn(h: Handle, timeout_ms: u32) -> u32
 /// `GetExitCodeProcess`.
 ///
 /// @param h     the process handle.
-/// @param code  a one-element array receiving the status.
+/// @param code  the status, returned after whether the call succeeded.
 @extern(KERNEL32, "GetExitCodeProcess")
-export get_exit_code_process :: fn(h: Handle, @c(.Writes) code: u32[]) -> bool
+export get_exit_code_process :: fn(h: Handle, @c(.Out) code: u32) -> bool
 
 /// `TerminateProcess`.
 ///
@@ -774,9 +770,9 @@ export ENABLE_VIRTUAL_TERMINAL_PROCESSING: u32 : 0x0004
 /// `GetConsoleMode`. False when the handle is not a console, which is also how
 /// a caller tests for one, a redirected stream having no mode to read.
 ///
-/// @param mode  receives the current mode; a one-element array so it reads back.
+/// @param mode  the current mode, returned after whether the call succeeded.
 @extern(KERNEL32, "GetConsoleMode")
-export get_console_mode :: fn(h: Handle, @c(.Writes) mode: u32[]) -> bool
+export get_console_mode :: fn(h: Handle, @c(.Out) mode: u32) -> bool
 
 /// `SetConsoleMode`. False on failure: an old console refusing a mode bit it
 /// does not know, which is what tells a caller ANSI is unavailable.
@@ -789,12 +785,13 @@ export set_console_mode :: fn(h: Handle, mode: u32) -> bool
 /// @param h         a console output handle.
 /// @param text      the UTF-16 units to write.
 /// @param count     how many of them.
-/// @param written   scratch the callee fills with the units written; unread.
+/// @param written   the units written, returned after whether the write
+///                  succeeded.
 /// @param reserved  always null.
 /// @return          whether the write succeeded.
 @extern(KERNEL32, "WriteConsoleW")
 export write_console_w :: fn(h: Handle, text: u16[], count: u32,
-                             @c(.Writes) written: u32[], reserved: CPointer | null) -> bool
+                             @c(.Out) written: u32, reserved: CPointer | null) -> bool
 
 /// `FlushConsoleInputBuffer`: drop what was typed at the console `h` and not
 /// read yet. False on failure.
@@ -804,11 +801,11 @@ export flush_console_input_buffer :: fn(h: Handle) -> bool
 /// `ReadFile`. False on failure; a synchronous read returning true with `read`
 /// short of `count` has reached end of file.
 ///
-/// @param read        receives the byte count; a one-element array so it reads
-///                    back: Win32 forbids null here on a synchronous call.
+/// @param read        the byte count, returned after whether the read succeeded:
+///                    Win32 forbids null here on a synchronous call.
 /// @param overlapped  always null: this is the synchronous form.
 @extern(KERNEL32, "ReadFile")
-export read_file :: fn(h: Handle, @c(.Writes) buf: u8[], count: u32, @c(.Writes) read: u32[],
+export read_file :: fn(h: Handle, @c(.Writes) buf: u8[], count: u32, @c(.Out) read: u32,
                        overlapped: CPointer | null) -> bool
 
 /// `GetFileType`. `FILE_TYPE_DISK` for a file on disk, whose size says how much
@@ -821,9 +818,9 @@ export FILE_TYPE_DISK: u32 : 0x0001
 
 /// `GetFileSizeEx`. False on failure.
 ///
-/// @param size  receives the size in bytes; a one-element array so it reads back.
+/// @param size  the size in bytes, returned after whether the call succeeded.
 @extern(KERNEL32, "GetFileSizeEx")
-export get_file_size_ex :: fn(h: Handle, @c(.Writes) size: i64[]) -> bool
+export get_file_size_ex :: fn(h: Handle, @c(.Out) size: i64) -> bool
 
 /// `GetFinalPathNameByHandleW`. Writes the path of the file `h` names, links
 /// followed and NUL-terminated, into `buf`.
@@ -847,20 +844,20 @@ export close_handle :: fn(h: Handle) -> bool
 
 // ---- clocks ---------------------------------------------------------------
 //
-// Both cells cross as a one-element `i64[]`: a `FILETIME` is two contiguous
-// `DWORD`s, low half first, and a `LARGE_INTEGER`'s `QuadPart` is one i64.
+// Each value crosses as one `i64`: a `FILETIME` is two contiguous `DWORD`s, low
+// half first, and a `LARGE_INTEGER`'s `QuadPart` is one i64.
 
-/// `GetSystemTimePreciseAsFileTime`. Fills `ft` with 100-ns ticks since 1601.
+/// `GetSystemTimePreciseAsFileTime`: 100-ns ticks since 1601.
 @extern(KERNEL32, "GetSystemTimePreciseAsFileTime")
-export get_system_time_precise_as_file_time :: fn(@c(.Writes) ft: i64[]) -> void
+export get_system_time_precise_as_file_time :: fn(@c(.Out) ft: i64) -> void
 
-/// `QueryPerformanceCounter`. Fills `counter`; false on failure.
+/// `QueryPerformanceCounter`: whether it succeeded, then the counter.
 @extern(KERNEL32, "QueryPerformanceCounter")
-export query_performance_counter :: fn(@c(.Writes) counter: i64[]) -> bool
+export query_performance_counter :: fn(@c(.Out) counter: i64) -> bool
 
-/// `QueryPerformanceFrequency`. Fills `freq` with counts per second; false on failure.
+/// `QueryPerformanceFrequency`: whether it succeeded, then the counts per second.
 @extern(KERNEL32, "QueryPerformanceFrequency")
-export query_performance_frequency :: fn(@c(.Writes) freq: i64[]) -> bool
+export query_performance_frequency :: fn(@c(.Out) freq: i64) -> bool
 
 // ---- sockets --------------------------------------------------------------
 //
@@ -1050,14 +1047,14 @@ export close_socket :: fn(socket: SocketHandle) -> i32
 /// @param socket  the socket.
 /// @param level   `WINSOCK_IPPROTO_TCP`.
 /// @param name    the option, `WINSOCK_TCP_NODELAY` say.
-/// @param value   the four bytes of the value, the lowest first.
+/// @param value   the value, which C reads through its address.
 /// @param length  4, the bytes of `value`.
 @extern(WS2_32, "setsockopt")
 export winsock_set_option :: fn(
     socket: SocketHandle,
     level: i32,
     name: i32,
-    value: u8[],
+    @c(.Reads) value: i32,
     length: i32,
 ) -> i32
 
@@ -1066,39 +1063,41 @@ export winsock_set_option :: fn(
 /// @param socket  the socket.
 /// @param level   `WINSOCK_IPPROTO_TCP`.
 /// @param name    the option, `WINSOCK_TCP_NODELAY` say.
-/// @param value   receives the four bytes of the value, the lowest first.
-/// @param length  one cell: 4 on the way in, the bytes written on the way out.
+/// @param value   the value of the option, returned after C's own result.
+/// @param length  4 on the way in, the bytes written on the way out, returned
+///                after `value`.
 @extern(WS2_32, "getsockopt")
 export winsock_get_option :: fn(
     socket: SocketHandle,
     level: i32,
     name: i32,
-    @c(.Writes) value: u8[],
-    @c(.Writes) length: i32[],
+    @c(.Out) value: i32,
+    @c(.Writes) length: i32,
 ) -> i32
 
 /// `getsockname`. Zero on success.
 ///
 /// @param socket   a bound socket.
 /// @param address  receives the address of this end.
-/// @param length   one cell: the bytes of `address`, then the bytes written.
+/// @param length   the bytes of `address` going in, the bytes written coming
+///                 out, returned after C's own result.
 @extern(WS2_32, "getsockname")
 export winsock_local_name :: fn(
     socket: SocketHandle,
     @c(.Writes) address: u8[],
-    @c(.Writes) length: i32[],
+    @c(.Writes) length: i32,
 ) -> i32
 
 /// `getpeername`. Zero on success.
 ///
 /// @param socket   a connected socket.
 /// @param address  receives the address of the other end.
-/// @param length   one cell: the bytes of `address`, then the bytes written.
+/// @param length   as `winsock_local_name` takes it.
 @extern(WS2_32, "getpeername")
 export winsock_peer_name :: fn(
     socket: SocketHandle,
     @c(.Writes) address: u8[],
-    @c(.Writes) length: i32[],
+    @c(.Writes) length: i32,
 ) -> i32
 
 /// The network events `wsa_event_select` asks for, one bit each.

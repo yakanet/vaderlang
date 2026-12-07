@@ -455,24 +455,22 @@ pipe_watches :: fn() -> void = println("a pipe of Windows")
 
 @target(.Windows)
 pipe_watches :: fn() -> void {
-    r: (Win.Handle | null)[]: [null]
-    w: (Win.Handle | null)[]: [null]
-    if !Win.create_overlapped_pipe(r, w) {
+    [made, r, w] :: Win.create_overlapped_pipe()
+    if !made {
         println("create_overlapped_pipe failed")
         return
     }
-    watched_read :: r[0] else return
-    watched_write :: w[0] else return
+    watched_read :: r else return
+    watched_write :: w else return
     watched :: parks_until_written(watched_read, watched_write, i64(watched_read))
     println("a watched pipe wakes its reader at once: ${watched < 3}")
-    ar: (Win.Handle | null)[]: [null]
-    aw: (Win.Handle | null)[]: [null]
-    if !Win.create_pipe(ar, aw, null, 0) {
+    [anonymous, ar, aw] :: Win.create_pipe(null, 0)
+    if !anonymous {
         println("CreatePipe failed")
         return
     }
-    anonymous_read :: ar[0] else return
-    anonymous_write :: aw[0] else return
+    anonymous_read :: ar else return
+    anonymous_write :: aw else return
     polled :: parks_until_written(anonymous_read, anonymous_write, i64(anonymous_read))
     println("an anonymous pipe is polled: ${polled >= 3}")
 }
@@ -482,8 +480,7 @@ pipe_watches :: fn() -> void {
 parks_until_written :: fn(r: Win.Handle, w: Win.Handle, id: i64) -> i64 {
     spawn(fn() {
         sleep(300.millis())
-        written: u32[]: [0]
-        Win.write_file(w, [0x79], 1, written, null)
+        Win.write_file(w, [0x79], 1, null)
     })
     parks := 0
     for !pipe_holds_data(r) {
@@ -496,8 +493,8 @@ parks_until_written :: fn(r: Win.Handle, w: Win.Handle, id: i64) -> i64 {
 }
 
 pipe_holds_data :: fn(h: Win.Handle) -> bool {
-    available: u32[]: [0]
-    return Win.peek_named_pipe(h, null, 0, null, available, null) && available[0] > 0
+    [peeked, available] :: Win.peek_named_pipe(h, null, 0, null, null)
+    return peeked && available > 0
 }
 
 // ---- cancellation ---------------------------------------------------------

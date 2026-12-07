@@ -9,9 +9,9 @@ VADER_BUILD = .Debug
 
 # Selected body
 main$normalize <- main.vader:20
-std_console$read_ready <- lib/std/console/console.vader:319
-std_console$stdin_ready_within <- lib/std/console/console.vader:458
-std_console$system_poll_stdin <- lib/std/console/console.vader:488
+std_console$read_ready <- lib/std/console/console.vader:318
+std_console$stdin_ready_within <- lib/std/console/console.vader:457
+std_console$system_poll_stdin <- lib/std/console/console.vader:487
 std_console$write_bytes <- lib/std/console/console.vader:64
 std_console$write_text <- lib/std/console/console.vader:99
 std_io$io_error_of <- lib/std/io/io.vader:145
@@ -35,7 +35,7 @@ std_math$sqrt <- (extern)
 std_math$tan <- (extern)
 std_math$trunc <- (extern)
 std_runtime_wait$wait_for <- lib/std/runtime/wait/wait.vader:42
-std_time$monotonic_ns <- lib/std/time/time.vader:85
+std_time$monotonic_ns <- lib/std/time/time.vader:84
 std_time$now_unix_ms <- lib/std/time/time.vader:53
 system_wasi$drop_future <- (no body)
 system_wasi$drop_stream <- (no body)

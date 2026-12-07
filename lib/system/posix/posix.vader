@@ -350,7 +350,7 @@ export sys_spawn_actions_adddup2 :: fn(@c(.Writes) actions: u8[], fd: i32, newfd
 
 /// `posix_spawnp(3)`: launch `file`, resolved through `PATH`.
 ///
-/// @param pid      a one-element array receiving the child's pid.
+/// @param pid      the child's pid, which the call returns after C's own result.
 /// @param file     the program name.
 /// @param actions  the file actions, or an empty buffer for none.
 /// @param attrp    null: no spawn attributes are used.
@@ -360,30 +360,31 @@ export sys_spawn_actions_adddup2 :: fn(@c(.Writes) actions: u8[], fd: i32, newfd
 /// @return         0 on success, an errno value otherwise.
 @extern(SPAWN, "posix_spawnp")
 @c_blocking
-export sys_posix_spawnp :: fn(@c(.Writes) pid: i32[], file: string, actions: u8[],
+export sys_posix_spawnp :: fn(@c(.Out) pid: i32, file: string, actions: u8[],
                               attrp: CPointer | null, argv: u64[], envp: u64[]) -> i32
 
 /// `waitpid(2)`, to poll: the call holds the core, so a wait takes
 /// `sys_waitpid_blocking`.
 ///
 /// @param pid      the child to look at.
-/// @param status   a one-element array receiving the raw wait status.
+/// @param status   the raw wait status, which the call returns after C's own
+///                 result.
 /// @param options  `WNOHANG`.
 /// @return         the pid when it changed state, 0 under `WNOHANG` while it
 ///                 still runs, -1 on error.
 @extern(SPAWN, "waitpid")
-export sys_waitpid :: fn(pid: i32, @c(.Writes) status: i32[], options: i32) -> i32
+export sys_waitpid :: fn(pid: i32, @c(.Out) status: i32, options: i32) -> i32
 
 /// `waitpid(2)` without `WNOHANG`: the task parks until the child changes state,
 /// and the other tasks run.
 ///
 /// @param pid      the child to wait for.
-/// @param status   a one-element array receiving the raw wait status.
+/// @param status   the raw wait status, as `sys_waitpid` returns it.
 /// @param options  0, or `WUNTRACED` and the like, never `WNOHANG`.
 /// @return         the pid, -1 on error.
 @extern(SPAWN, "waitpid")
 @c_blocking
-export sys_waitpid_blocking :: fn(pid: i32, @c(.Writes) status: i32[], options: i32) -> i32
+export sys_waitpid_blocking :: fn(pid: i32, @c(.Out) status: i32, options: i32) -> i32
 
 /// `kill(2)`.
 ///
@@ -850,13 +851,13 @@ export sys_connect :: fn(fd: i32, address: u8[], length: u32) -> i32
 ///
 /// @param fd       the socket.
 /// @param address  room for the bytes of the address.
-/// @param length   one cell: the room in `address` on the way in, the bytes
-///                 written on the way out.
+/// @param length   the room in `address` on the way in, the bytes written on
+///                 the way out, which the call returns after C's own result.
 @extern(SOCKET, "getsockname")
 export sys_getsockname :: fn(
     fd: i32,
     @c(.Writes) address: u8[],
-    @c(.Writes) length: u32[],
+    @c(.Writes) length: u32,
 ) -> i32
 
 /// `getpeername(2)`: the address of the other end of `fd`. As
@@ -864,12 +865,12 @@ export sys_getsockname :: fn(
 ///
 /// @param fd       the connected socket.
 /// @param address  room for the bytes of the address.
-/// @param length   one cell, as `sys_getsockname` takes it.
+/// @param length   as `sys_getsockname` takes it.
 @extern(SOCKET, "getpeername")
 export sys_getpeername :: fn(
     fd: i32,
     @c(.Writes) address: u8[],
-    @c(.Writes) length: u32[],
+    @c(.Writes) length: u32,
 ) -> i32
 
 /// `setsockopt(2)` for an option that is an `int`. 0 on success, -1 with
@@ -878,10 +879,12 @@ export sys_getpeername :: fn(
 /// @param fd      the socket.
 /// @param level   `SOL_SOCKET`, or `IPPROTO_TCP`.
 /// @param name    the option, `SO_REUSEADDR` say.
-/// @param value   one cell holding the value.
-/// @param length  4, the size of the cell.
+/// @param value   the value, which C reads through its address.
+/// @param length  4, the size of `value`.
 @extern(SOCKET, "setsockopt")
-export sys_setsockopt :: fn(fd: i32, level: i32, name: i32, value: i32[], length: u32) -> i32
+export sys_setsockopt :: fn(
+    fd: i32, level: i32, name: i32, @c(.Reads) value: i32, length: u32,
+) -> i32
 
 /// `getsockopt(2)` for an option that is an `int`. 0 on success, -1 with
 /// `errno` set.
@@ -889,11 +892,13 @@ export sys_setsockopt :: fn(fd: i32, level: i32, name: i32, value: i32[], length
 /// @param fd      the socket.
 /// @param level   `SOL_SOCKET`, or `IPPROTO_TCP`.
 /// @param name    the option, `SO_ERROR` say.
-/// @param value   one cell the call fills.
-/// @param length  one cell: 4 on the way in, the bytes written on the way out.
+/// @param value   the value of the option, which the call returns after C's own
+///                result.
+/// @param length  4 on the way in, the bytes written on the way out, returned
+///                after `value`.
 @extern(SOCKET, "getsockopt")
 export sys_getsockopt :: fn(
-    fd: i32, level: i32, name: i32, @c(.Writes) value: i32[], @c(.Writes) length: u32[],
+    fd: i32, level: i32, name: i32, @c(.Out) value: i32, @c(.Writes) length: u32,
 ) -> i32
 
 /// `shutdown(2)`. 0 on success, -1 with `errno` set.
