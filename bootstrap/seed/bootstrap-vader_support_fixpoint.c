@@ -382,7 +382,7 @@ static void* vader_support_fixpoint$pop_component(void* l0, int32_t l1) {
 		}
 		break;
 	}
-	vader_host_std_core$Runtime$panic(3426u);
+	vader_host_std_core$Runtime$panic(3441u);
 	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }

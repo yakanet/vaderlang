@@ -163,6 +163,14 @@ static inline vader_string_t vader_host_vader_vm$string_at_address(int64_t a0) {
 	return out;
 }
 
+static inline void vader_host_vader_vm$copy_bytes_at$extern_import(void* a0, int64_t a1, int64_t a2) {
+	vader_slice_t s0 = vader_array_bytes((vader_array_t*) a0);
+	VADER_FOREIGN_ENTER("vader_c_bytes");
+	vader_c_bytes((void*) s0.ptr, a1, a2);
+	VADER_FOREIGN_LEAVE();
+	return;
+}
+
 static inline void* vader_host___copy__vader_front_comptime_EvalResult(void* a0) {
 	return vader_deep_copy_ref(a0);
 }

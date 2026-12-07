@@ -12,9 +12,9 @@
 
 vader_box_t vader_host_system_windows$get_std_handle(uint32_t a0) {
 	VADER_FOREIGN_ENTER("GetStdHandle");
-	void* r = GetStdHandle(a0);
+	const void* r = GetStdHandle(a0);
 	VADER_FOREIGN_LEAVE();
-	return r == NULL ? vader_box_null() : vader_box_i64(659u, (int64_t) (intptr_t) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(659u, (int64_t) (intptr_t) (void*) r);
 }
 
 uint32_t vader_host_system_windows$get_module_file_name(vader_box_t a0, void* a1, uint32_t a2) {
@@ -85,24 +85,24 @@ void* vader_host_system_windows$create_file_w(void* a0, uint32_t a1, uint32_t a2
 	void* p3 = a3.tag == VADER_BOX_TAG_NULL ? NULL : (void*) (intptr_t) a3.payload.i;
 	void* p6 = a6.tag == VADER_BOX_TAG_NULL ? NULL : (void*) (intptr_t) a6.payload.i;
 	VADER_FOREIGN_ENTER("CreateFileW");
-	void* r = CreateFileW(s0.ptr, a1, a2, p3, a4, a5, p6);
+	const void* r = CreateFileW(s0.ptr, a1, a2, p3, a4, a5, p6);
 	VADER_FOREIGN_LEAVE();
 	if (r == NULL) {
 		vader_trap("`CreateFileW` returned NULL, which its declaration does not allow");
 	}
-	return r;
+	return (void*) r;
 }
 
 void* vader_host_system_windows$find_first_file(void* a0, void* a1) {
 	vader_slice_t s0 = vader_array_bytes((vader_array_t*) a0);
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	VADER_FOREIGN_ENTER("FindFirstFileW");
-	void* r = FindFirstFileW(s0.ptr, (void*) s1.ptr);
+	const void* r = FindFirstFileW(s0.ptr, (void*) s1.ptr);
 	VADER_FOREIGN_LEAVE();
 	if (r == NULL) {
 		vader_trap("`FindFirstFileW` returned NULL, which its declaration does not allow");
 	}
-	return r;
+	return (void*) r;
 }
 
 bool vader_host_system_windows$find_next_file(void* a0, void* a1) {

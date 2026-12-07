@@ -9767,7 +9767,10 @@ struct vader_struct_vader_lower$CopiedResult_t {
 	void* f_reader;
 	void* f_freeing;
 	void* f_result;
+	void* f_copy;
 	vader_string_t f_symbol;
+	void* f_count;
+	vader_box_t f_negative;
 };
 struct vader_struct_vader_lower$Crossing_t {
 	vader_obj_header_t header;
@@ -10001,7 +10004,7 @@ struct vader_struct_vader_lower$LowerProjectCtx_t {
 	void* f_concat_fn_syms;
 	void* f_entry_decls;
 	void* f_default_thunks;
-	void* f_c_string_reader;
+	void* f_c_readers;
 	void* f_expanding_defaults;
 	void* f_enum_data_consts;
 	void* f_enum_value_consts;
@@ -12991,6 +12994,8 @@ void vader_front_typecheck$check_late_bodies(void* l0, void* l1, void* l2);
 void* vader_front_typecheck$check_project_by_module(void* l0, void* l1);
 void* vader_front_typecheck$check_project_with_bodies(void* l0, void* l1);
 void vader_front_typecheck$collect_impls(void* l0, void* l1, void* l2, void* l3);
+bool vader_front_typecheck$copies_result(void* l0);
+bool vader_front_typecheck$counts_result(void* l0, int64_t l1);
 void* vader_front_typecheck$covering_first(void* l0, void* l1);
 void* vader_front_typecheck$declared_enum_data(void* l0, void* l1);
 void* vader_front_typecheck$declared_fn_type(void* l0, void* l1);
@@ -13042,6 +13047,7 @@ vader_box_t vader_front_typecheck$param_index_by_name(void* l0, vader_string_t l
 int64_t vader_front_typecheck$receiver_offset(void* l0, void* l1, void* l2);
 void* vader_front_typecheck$recorded_decl(void* l0, void* l1);
 bool vader_front_typecheck$reshapes_call(void* l0);
+void* vader_front_typecheck$result_length(void* l0);
 vader_string_t vader_front_typecheck$role_label(uint8_t l0);
 bool vader_front_typecheck$satisfies_trait(void* l0, void* l1, void* l2);
 bool vader_front_typecheck$serves_a_trait(void* l0, vader_string_t l1, vader_string_t l2);
@@ -13653,7 +13659,7 @@ void* toolchain_stage$BuildFiles$list_folder$$dispatch(vader_box_t recv, vader_b
 
 #include "bootstrap.imports.h"
 
-#define VADER_COMPTIME_ATOM_COUNT 3899u
+#define VADER_COMPTIME_ATOM_COUNT 3915u
 
 extern const vader_array_t vader_data_0;
 extern const vader_array_t vader_data_1;
