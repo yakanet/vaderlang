@@ -35,6 +35,11 @@ static int64_t std_core$write_string_at(void* l0, int64_t l1, vader_string_t l2)
 typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 typedef vader_box_t (*vader_fn_erased_sig_1_t)(void* env, vader_box_t a0);
 
+static int32_t vader_fn_callback_snippet$twice(int32_t l0) {
+	vader_callback_check_thread("twice");
+	return snippet$twice(l0);
+}
+
 static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
@@ -137,7 +142,7 @@ static int32_t snippet$main(void) {
 	VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, INT32_C(0))
 	l1 = ((int32_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) INT32_C(0)];
-	t0 = (void*) &snippet$twice;
+	t0 = (void*) &vader_fn_callback_snippet$twice;
 	vader_ffi_callback_escape();
 	l2 = t0;
 	vader_array_t* _a2_slotarr = ((vader_array_t*) l0);

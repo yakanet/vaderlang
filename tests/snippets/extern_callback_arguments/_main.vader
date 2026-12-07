@@ -1,0 +1,49 @@
+// C calling Vader functions: a `string` C passes arrives as a copy, a float
+// between words keeps its place, an `f32` its width, and six words all arrive.
+// The same on both engines.
+
+module "snippet"
+
+import "std/console"
+
+@c_header("helper.h")
+@extern
+with_name :: fn(f: fn(string) -> i32) -> i32
+
+@c_header("helper.h")
+@extern
+blend :: fn(f: fn(f64, i32, f32) -> f64, x: f64) -> f64
+
+@c_header("helper.h")
+@extern
+halve :: fn(f: fn(f32) -> f32) -> f32
+
+@c_header("helper.h")
+@extern
+both :: fn(f: fn(bool, i32) -> bool) -> i32
+
+@c_header("helper.h")
+@extern
+sum_six :: fn(f: fn(i64, i64, i64, i64, i64, i64) -> i64) -> i64
+
+count_letters :: fn(text: string) -> i32 {
+    println("C said: ${text}")
+    return i32(text.byte_len())
+}
+
+mix :: fn(x: f64, n: i32, weight: f32) -> f64 = x * f64(n) + f64(weight)
+
+half :: fn(v: f32) -> f32 = v / 2.0
+
+flip :: fn(b: bool, n: i32) -> bool = !b || n > 1
+
+add_six :: fn(a: i64, b: i64, c: i64, d: i64, e: i64, f: i64) -> i64 = a + b + c + d + e + f
+
+main :: fn() -> i32 {
+    println("letters: ${with_name(count_letters)}")
+    println("blend: ${blend(mix, 2.5)}")
+    println("halve: ${halve(half)}")
+    println("both: ${both(flip)}")
+    println("six: ${sum_six(add_six)}")
+    return 0
+}

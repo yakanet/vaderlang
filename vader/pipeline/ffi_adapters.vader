@@ -3,12 +3,13 @@
 //
 // `vader/vm/adapters.vader` names the `@extern`s no trampoline of the
 // interpreter covers, and `vader/emit/c/adapters.vader` writes an adapter for
-// each. This compiles them into one shared library under
+// each. This compiles them, with the C sources a run brings of its own (the
+// `helper*.c` of a test), into one shared library under
 // `<project>/build/ffi/<fingerprint>/`, linked the way the interpreter would
 // reach each symbol: a library's archives and `system` libraries, and the
 // library the VM would open by `name` when it ships no archive. The fingerprint
 // covers what the library is made of (the generated C, the command line, the
-// archives, the headers, the compiler that wrote the C), so an unchanged
+// C sources, the archives, the headers, the compiler that wrote the C), so an unchanged
 // program reuses its library, and a changed one never overwrites a library a
 // running program holds: Windows refuses to replace a loaded DLL.
 //
@@ -43,8 +44,9 @@ export AdapterBuildError :: struct {
 /// built.
 ///
 /// @param module     the program.
-/// @param adapted    the imports to adapt, not empty
-///                   (`vader/vm/adapters.vader::adapted_imports`).
+/// @param adapted    the imports to adapt (`vader/vm/adapters.vader::adapted_imports`).
+/// @param sources    C files the library also compiles, whose functions an
+///                   `@extern` with no library is looked up in first.
 /// @param root       the project folder; the library goes under its `build/ffi/`.
 /// @param cc         the C compiler (`cc_or_default`).
 /// @param quote_dir  where a quoted `@c_header` resolves (`quote_include_dir`).
@@ -52,7 +54,12 @@ export AdapterBuildError :: struct {
 /// @error            `AdapterBuildError` when an archive is missing, a file
 ///                   cannot be written, or `cc` cannot be started or fails.
 export build_ffi_adapters :: fn(
-    module: BytecodeModule, adapted: i64[], root: string, cc: string, quote_dir: string,
+    module: BytecodeModule,
+    adapted: i64[],
+    sources: string[],
+    root: string,
+    cc: string,
+    quote_dir: string,
 ) -> string | AdapterBuildError {
     native :: native_flags(module)
     if native.missing.len() > 0 {
@@ -64,7 +71,7 @@ export build_ffi_adapters :: fn(
     links :: adapter_links(module, adapted, native)
     file :: "vader_adapters.${shared_library_extension()}"
     adapters :: root.join_path(FFI_ADAPTER_DIR)
-    print :: fingerprint(units, flags, links, rt, quote_dir)
+    print :: fingerprint(units, sources, flags, links, rt, quote_dir)
     kept :: adapters.join_path(print)
     if exists(kept.join_path(BUILT_MARK)) {
         return kept.join_path(file)
@@ -79,6 +86,9 @@ export build_ffi_adapters :: fn(
     // Kept out of the fingerprint: these flags refuse a library but never change
     // one, so the toolchain probe their spelling needs runs only when one compiles.
     argv :: flags + header_check_flags(cc_flavour(cc))
+    for source in sources {
+        argv.push(source)
+    }
     for k in 0..<units.units.len() {
         source :: string(dir / "${units.names[k]}.c")
         written :: write_file(source, units.units[k]) else {
@@ -170,9 +180,16 @@ adapter_links :: fn(module: BytecodeModule, adapted: i64[], native: NativeFlags)
 }
 
 // What the library is made of, hashed: its C and its command line, and the
-// time of change of each archive it links, of each header it may include, and
-// of the compiler that wrote the C.
-fingerprint :: fn(units: AdapterUnits, flags: string[], links: string[], rt: string, quote_dir: string) -> string {
+// time of change of each C source it compiles, of each archive it links, of each
+// header it may include, and of the compiler that wrote the C.
+fingerprint :: fn(
+    units: AdapterUnits,
+    sources: string[],
+    flags: string[],
+    links: string[],
+    rt: string,
+    quote_dir: string,
+) -> string {
     parts: string[]: []
     parts.push_all(flags)
     parts.push_all(links)
@@ -181,6 +198,7 @@ fingerprint :: fn(units: AdapterUnits, flags: string[], links: string[], rt: str
         parts.push(units.units[k])
     }
     stamped: string[]: [string(current_executable_location())]
+    stamped.push_all(sources)
     stamped.push_all(links.filter((link) -> !link.starts_with("-")).collect())
     dirs: string[]: [rt, quote_dir]
     dirs.push_all(include_dirs(flags))
@@ -220,7 +238,8 @@ shared_library_extension :: fn() -> string = match current_os() {
     .Linux | .Wasi | .Browser -> "so"
 }
 
-/// Give `state` the adapters of its program, building them when it has any.
+/// Give `state` the adapters of its program, and the C sources the run brings,
+/// building them into a library when there are any.
 ///
 /// The library is kept under the `build/` of `project_root`, or of the folder of
 /// `entry` for a file on its own; a quoted `@c_header` resolves from that folder
@@ -229,25 +248,31 @@ shared_library_extension :: fn() -> string = match current_os() {
 /// @param state         the program, prepared to run.
 /// @param project_root  the project folder, or null for a file on its own.
 /// @param entry         the program's entry file.
+/// @param sources       C files the run brings of its own (`build_ffi_adapters`).
 /// @error               `VM.AdapterError` saying why the program cannot run on the
 ///                      interpreter.
 export attach_ffi_adapters :: fn(
     state: VM.VmState,
     project_root: string | null,
     entry: Path,
+    sources: string[] = [],
 ) -> void | VM.AdapterError {
     adapted :: VM.adapted_imports(state.bc)
-    if adapted.len() == 0 {
+    if adapted.len() == 0 && sources.len() == 0 {
         return
     }
     entry_dir :: quote_include_dir(entry)
     built :: build_ffi_adapters(
         state.bc,
         adapted,
+        sources,
         project_root else entry_dir,
         cc_or_default(""),
         entry_dir,
     ) else is AdapterBuildError {
+        if adapted.len() == 0 {
+            return VM.AdapterError { .message = "the C sources of the run ${built.message}" }
+        }
         imp :: state.bc.imports[adapted[0]]
         reason :: VM.adapter_reason(imp, state.bc.types) else ""
         return VM.AdapterError {

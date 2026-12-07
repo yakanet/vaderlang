@@ -4283,8 +4283,9 @@ call_twice((x: i32) -> x * 2)         // error: a lambda is not a named function
 ```
 
 - The argument names a function of a module, directly or through a namespace alias (`M.double_it`). A lambda, a closure, or a local or parameter holding a function is an error, whatever its type.
-- A callback runs only in a native build: under `vader run`, a call that passes one stops the program.
-- A callback's signature holds only numbers, `bool`, `char`, `CPointer`, distinct types over those, and a `void` result; any other type, `string` and arrays included, is an error. `qsort`'s comparator `int (*)(const void *, const void *)` is `fn(CPointer, CPointer) -> i32`.
+- A callback's signature holds numbers, `bool`, `char`, `CPointer`, distinct types over those, and a `void` result. A parameter may also be a `string`: C passes a `const char *`, and the callback receives a copy of the string, so C may free it once the call returns. Any other type, arrays and a `string` result included, is an error. `qsort`'s comparator `int (*)(const void *, const void *)` is `fn(CPointer, CPointer) -> i32`.
+- C calls a callback from a thread of the program. A call from a thread C started itself stops the program, naming the function.
+- Under `vader run`, a callback takes at most six integer arguments and six floating ones, and none floating on Windows x64. Passing a function beyond these limits stops the program, as does passing a 33rd function whose result is of the same class, floating or not.
 
 ### Native target: code generation
 

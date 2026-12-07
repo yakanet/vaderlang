@@ -1134,17 +1134,15 @@ is_extern_abi_type :: fn(t: Type, is_return: bool) -> bool {
             if is_return {
                 return false
             }
-            // A callback's own signature is NARROWER than an extern's. An
-            // `@extern` parameter gets a shim that marshals (`string` becomes a
-            // `const char*`, an array becomes its data pointer) but C calls a
-            // callback DIRECTLY, with no shim anywhere. So only the types that
-            // need no marshalling may appear in one; a `string` parameter would
-            // hand the Vader body a `const char*` where it expects an atom id.
+            // A callback's own signature is NARROWER than an extern's. C calls
+            // the function through a thunk that converts only what it receives:
+            // a `const char*` becomes a `string`, which C keeps. It hands back
+            // a value that needs no conversion.
             if !is_unmarshalled_scalar(t.return_type, true) {
                 return false
             }
             for pt in t.params {
-                if !is_unmarshalled_scalar(pt, false) {
+                if !is_unmarshalled_scalar(pt, false) && !equals_type(pt, TY_STRING) {
                     return false
                 }
             }
@@ -1156,10 +1154,9 @@ is_extern_abi_type :: fn(t: Type, is_return: bool) -> bool {
 
 /// Whether `t` crosses the C boundary with no marshalling at all.
 ///
-/// The subset a CALLBACK signature may use: C calls it directly, so every type
-/// in it has to have the same representation on both sides. `string` and arrays
-/// are excluded: an `@extern` parameter gets them through a shim that converts,
-/// and a callback has no shim.
+/// The subset a CALLBACK signature may use, but for a `string` it receives: the
+/// thunk C calls converts nothing else, so every other type in it has the same
+/// representation on both sides.
 ///
 /// @param t          the candidate type.
 /// @param is_return  whether it sits in return position (`void` is allowed there).

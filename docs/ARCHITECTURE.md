@@ -500,7 +500,10 @@ and, through a `_Generic` that classes the named type, its signedness when it is
 integer. `cc` checks what the declarations assume of the headers, at no run-time
 cost.
 
-A named function passed as a callback reaches C as its own symbol (`fn.addr`).
+A named function passed as a callback (`fn.addr`) reaches C as a thunk the
+emitter writes beside it (`vader/emit/c/closures.vader`): it traps when the calling
+thread has no heap of the program, turns each `const char *` into an interned
+`string`, and forwards.
 Each `CLibrary`'s shims go in their own C unit, with that library's headers only,
 so two libraries whose headers declare the same names bind in one program. Two
 constants of one `name` share a unit, which includes the headers of both: the
@@ -517,8 +520,12 @@ Vader fields at natural alignment (`vader/core/bytecode/c_layout.vader`), which 
 native asserts check against C. A call no trampoline covers
 (`vader/vm/adapters.vader`) goes through a C adapter
 (`vader/emit/c/adapters.vader`), compiled by `cc` with the same asserts before the
-program starts (`vader/pipeline/ffi_adapters.vader`). An import taking a callback
-is never adapted: the VM traps on its `fn.addr` first.
+program starts (`vader/pipeline/ffi_adapters.vader`). The test runner's worker
+compiles a snippet's C helpers into that library too, and an `@extern` with no
+`CLibrary` resolves there first. A callback reaches C
+as one of the fixed C functions of `runtime/c/rt/ffi.c`, each forwarding its slot
+number, six words and six doubles to `vader/vm/callbacks.vader`, which runs the
+function bound to that slot on a fresh register file.
 
 **WASM build.** An `@extern` naming a `WasmInterface` keeps the evaluated
 interface in `BcImport.wasm_interface`. The WASM emitter (`vader/emit/wasm/`)

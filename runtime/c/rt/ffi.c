@@ -353,6 +353,66 @@ vader_array_t* vader_c_elements(uint32_t type_index, int64_t address, int64_t co
     return array;
 }
 
+void vader_callback_check_thread(const char* name) {
+    if (vader_worker.cards != NULL) {
+        return;
+    }
+    char message[256];
+    snprintf(message, sizeof message,
+             "C called the Vader function `%s` from a thread that is not one of the program's", name);
+    vader_trap(message);
+}
+
+static vader_vm_callback_entry_t vader_vm_callback_entry;
+static const char* vader_vm_callback_names[2 * VADER_VM_CALLBACK_SLOTS];
+
+void vader_vm_set_callback_entry(void* entry) {
+    vader_vm_callback_entry = (vader_vm_callback_entry_t) entry;
+}
+
+// One entry per slot of each pool: `VADER_VM_CALLBACK_SLOTS` of them.
+#define VADER_VM_CALLBACK_EACH(X)                                                              \
+    X(0) X(1) X(2) X(3) X(4) X(5) X(6) X(7) X(8) X(9) X(10) X(11) X(12) X(13) X(14) X(15)      \
+    X(16) X(17) X(18) X(19) X(20) X(21) X(22) X(23) X(24) X(25) X(26) X(27) X(28) X(29) X(30) \
+    X(31)
+
+static int64_t vader_vm_callback_enter(int64_t slot, int64_t a0, int64_t a1, int64_t a2,
+                                       int64_t a3, int64_t a4, int64_t a5, double f0, double f1,
+                                       double f2, double f3, double f4, double f5) {
+    vader_callback_check_thread(vader_vm_callback_names[slot]);
+    return vader_vm_callback_entry(slot, a0, a1, a2, a3, a4, a5, f0, f1, f2, f3, f4, f5);
+}
+
+#define VADER_VM_CALLBACK_SLOT(k)                                                              \
+    static int64_t vader_vm_callback_word_##k(int64_t a0, int64_t a1, int64_t a2, int64_t a3,  \
+                                              int64_t a4, int64_t a5, double f0, double f1,    \
+                                              double f2, double f3, double f4, double f5) {    \
+        return vader_vm_callback_enter(k, a0, a1, a2, a3, a4, a5, f0, f1, f2, f3, f4, f5);     \
+    }                                                                                          \
+    static double vader_vm_callback_float_##k(int64_t a0, int64_t a1, int64_t a2, int64_t a3,  \
+                                              int64_t a4, int64_t a5, double f0, double f1,    \
+                                              double f2, double f3, double f4, double f5) {    \
+        int64_t bits = vader_vm_callback_enter(VADER_VM_CALLBACK_SLOTS + k, a0, a1, a2, a3, a4, \
+                                               a5, f0, f1, f2, f3, f4, f5);                    \
+        double result;                                                                         \
+        memcpy(&result, &bits, sizeof result);                                                 \
+        return result;                                                                         \
+    }
+VADER_VM_CALLBACK_EACH(VADER_VM_CALLBACK_SLOT)
+
+#define VADER_VM_CALLBACK_WORD_ADDRESS(k) (void*) vader_vm_callback_word_##k,
+#define VADER_VM_CALLBACK_FLOAT_ADDRESS(k) (void*) vader_vm_callback_float_##k,
+static void* const vader_vm_callback_slots[2 * VADER_VM_CALLBACK_SLOTS] = {
+    VADER_VM_CALLBACK_EACH(VADER_VM_CALLBACK_WORD_ADDRESS)
+    VADER_VM_CALLBACK_EACH(VADER_VM_CALLBACK_FLOAT_ADDRESS)
+};
+
+int64_t vader_vm_callback_slot(int64_t slot, const char* name) {
+    free((void*) vader_vm_callback_names[slot]);
+    vader_vm_callback_names[slot] = strdup(name);
+    return (int64_t) (intptr_t) vader_vm_callback_slots[slot];
+}
+
 void vader_c_bytes(uint8_t* into, int64_t address, int64_t length) {
     if (length > 0) {
         memcpy(into, (const void*) (intptr_t) address, (size_t) length);

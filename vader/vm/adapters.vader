@@ -80,16 +80,14 @@ export adapter_reason :: fn(imp: bc.BcImport, types: bc.BcType[]) -> string | nu
 /// The indices of the imports of `module` that go through an adapter: the
 /// `@extern`s some function calls and `adapter_reason` names a reason for. An
 /// unoptimised module (the debugger's) still declares every `@extern` it loaded,
-/// another system's included, which no adapter could compile here. One that
-/// takes a callback is left out: the interpreter stops before such a call
-/// (`FnAddr` has no address to give), so no adapter would ever run.
+/// another system's included, which no adapter could compile here.
 ///
 /// @param module  the program.
 export adapted_imports :: fn(module: bc.BytecodeModule) -> i64[] {
     candidates: i64[]: []
     for i in 0..<module.imports.len() {
         imp :: module.imports[i]
-        if imp.is_extern && !takes_callback(imp, module.types) && adapter_reason(imp, module.types) != null {
+        if imp.is_extern && adapter_reason(imp, module.types) != null {
             candidates.push(i)
         }
     }
@@ -131,6 +129,7 @@ export attach_adapters :: fn(state: VmState, path: string, adapted: i64[]) -> vo
         adapters[i] = adapter
     }
     state.adapters = adapters
+    state.program_library = library
 }
 
 // The adapter bound to import `index` of `state`, 0 for none.
@@ -156,16 +155,6 @@ called_imports :: fn(module: bc.BytecodeModule) -> bool[] {
 // first `fixed` of them fixed, `reals` of them doubles.
 is_covered_variadic :: fn(fixed: i64, count: i64, reals: i64) -> bool =
     reals == 0 && fixed >= 1 && fixed <= 3 && count - fixed <= 3
-
-// Whether a parameter of `imp` takes a function.
-takes_callback :: fn(imp: bc.BcImport, types: bc.BcType[]) -> bool {
-    for t in imp.signature.param_types {
-        if t >= 0 && i64(t) < types.len() && types[t] is bc.BcFn {
-            return true
-        }
-    }
-    return false
-}
 
 // ---- tests ----------------------------------------------------------------
 

@@ -46,6 +46,9 @@ export VmState :: struct {
     /// The adapter of each import, index-aligned with `bc.imports`, `0` for one
     /// called without (`attach_adapters`). Empty until adapters are attached.
     adapters: i64[] = []
+    /// The library the adapters live in, with the C sources the run brought, `0`
+    /// for none: an `@extern` with no library is looked up in it first.
+    program_library: i64 = 0
     /// How each `@extern` import is called, index-aligned with `bc.imports`,
     /// null until its first call settles it (`foreign_call_of`): a foreign call
     /// is classified, its library opened and searched, and its result read

@@ -225,8 +225,9 @@ export FnRef :: struct { function_index: i32, type_id: i32 }
 /// foreign callee calling it jumps into the wrong ABI; the function's own emitted
 /// symbol carries the native signature.
 ///
-/// Native only: the interpreter holds a function as a bytecode index and has no
-/// machine code to address, so `vader/vm/exec` traps on this op.
+/// The interpreter holds a function as a bytecode index, with no machine code to
+/// address: it reads this op as a function value, and the `@extern` call that
+/// receives one hands C the address of a callback slot (`vader/vm/callbacks.vader`).
 ///
 /// Built by `midir/build::build_extern_args` for a callback argument, and only
 /// for one that NAMES a function: a closure has no address of its own, which

@@ -21,6 +21,8 @@ VM :: import "vader/vm"
 /// @param forward  the program's argv, its path not included.
 /// @param io       where the program's standard streams go, null for the
 ///                 process's own.
+/// @param sources  C files the run brings of its own, which define what an
+///                 `@extern` with no library calls (`attach_ffi_adapters`).
 /// @return         the value its `main` returns, or 1 after writing on the
 ///                 program's stderr why it could not run, or the trap it stopped on.
 export run_virt_text :: fn(
@@ -28,6 +30,7 @@ export run_virt_text :: fn(
     path: Path,
     forward: string[],
     io: VM.ProgramIo | null,
+    sources: string[] = [],
 ) -> i32 {
     module :: parse_virt_bc(text) else is VirtParseError {
         write_run_failure(io, module.display_virt_parse_error("vader run", path.to_native()))
@@ -37,7 +40,7 @@ export run_virt_text :: fn(
         write_run_failure(io, "vader run: ${VM.display_verify_error(state)}")
         return 1
     }
-    attached :: attach_ffi_adapters(state, null, path) else {
+    attached :: attach_ffi_adapters(state, null, path, sources) else {
         write_run_failure(io, "vader run: ${attached.message}")
         return 1
     }

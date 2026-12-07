@@ -472,7 +472,9 @@ export exec_fn :: fn(state: VmState, mangled: string, args: Value[] = []) -> VmR
     idx :: entry_named(state, mangled) else return idx
     no_args: string[]: []
     ran :: run_entry(state, idx, no_args, null, false, null, args)
-    return without_frames(after_entry(ran, "the test"))
+    outcome :: without_frames(after_entry(ran, "the test"))
+    release_callbacks(state)
+    return outcome
 }
 
 /// Evaluate a `@comptime` value: the no-arg fn named `mangled` run for its full
@@ -592,7 +594,9 @@ export exec_entry :: fn(
     debug: DebugController | null,
 ) -> VmResult {
     ran :: run_entry(state, entry_index, host_argv, capture, is_comptime, debug)
-    return without_frames(after_main(ran, state.io))
+    outcome :: without_frames(after_main(ran, state.io))
+    release_callbacks(state)
+    return outcome
 }
 
 // `outcome`, a call past `MAX_FRAME_DEPTH` reduced to its trap.

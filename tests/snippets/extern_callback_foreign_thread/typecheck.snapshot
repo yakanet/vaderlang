@@ -1,0 +1,21 @@
+# Typecheck
+
+## tests/snippets/extern_callback_foreign_thread
+  FnDecl         call_on_thread       :: fn(fn(i32) -> i32) -> i32
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         noisy                :: fn(i32) -> i32
+  expr 14:13    StringLitExpr  :: string
+  expr 14:37    IdentExpr      :: i32
+  expr 14:5     CallExpr       :: void
+  expr 14:5     IdentExpr      :: fn(T) -> void
+  expr 15:12    IdentExpr      :: i32
+  expr 19:13    StringLitExpr  :: string
+  expr 19:5     CallExpr       :: void
+  expr 19:5     IdentExpr      :: fn(T) -> void
+  expr 20:13    StringLitExpr  :: string
+  expr 20:16    CallExpr       :: i32
+  expr 20:16    IdentExpr      :: fn(fn(i32) -> i32) -> i32
+  expr 20:31    IdentExpr      :: fn(i32) -> i32
+  expr 20:5     CallExpr       :: void
+  expr 20:5     IdentExpr      :: fn(T) -> void
+  expr 9:11     StringLitExpr  :: string

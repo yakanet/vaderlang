@@ -290,6 +290,9 @@ ForeignCall :: struct {
     result_class: u8
     /// What a zero result word says.
     zero_result: ZeroResult
+    /// The distinct type over `CPointer` a `Handle | null` result holds, null for
+    /// none: in a union, it rides a `NominalVal`.
+    nominal_result: i32 | null = null
 }
 
 // What a zero word in the result slot says, by the declared result. For a
@@ -356,7 +359,8 @@ foreign_call_of :: fn(state: VmState, index: i32, at_pc: i32) -> ForeignCall | T
     // word means that. The native shim reads it itself ; the VM calls the symbol
     // directly, so it reads it here. For `i32 | null`, a 0 is a value.
     string_opt :: bc.nullable_variant(types, result_type, .String) != null
-    nullable :: string_opt || bc.nullable_variant(types, result_type, .Pointer) != null
+    pointer :: bc.nullable_variant(types, result_type, .Pointer)
+    nullable :: string_opt || pointer != null
     call :: ForeignCall {
         .callee = i64(callee),
         .through_adapter = adapter != 0,
@@ -364,9 +368,19 @@ foreign_call_of :: fn(state: VmState, index: i32, at_pc: i32) -> ForeignCall | T
         .result_mirror,
         .result_class = u8(ffi_result_class(result, string_opt)),
         .zero_result = zero_result_of(nullable, result),
+        .nominal_result = nominal_variant(types, pointer),
     }
     state.foreign_calls[index] = call
     return call
+}
+
+// `variant`, the index of a type in `types`, when it is a distinct type; null
+// otherwise.
+nominal_variant :: fn(types: bc.BcType[], variant: i32 | null) -> i32 | null {
+    if variant != null && types[variant] is bc.BcNominal {
+        return variant
+    }
+    return null
 }
 
 // The address `info` is called at: its adapter, or the symbol its library
@@ -380,6 +394,13 @@ callee_of :: fn(state: VmState, info: bc.BcImport, adapter: i64, at_pc: i32) -> 
     reason :: adapter_reason(info, state.bc.types)
     if reason != null {
         return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: ${reason}; ${BUILD_NATIVELY}" }
+    }
+    // The C a run brought of its own defines what no library does.
+    if info.library == null && state.program_library != 0 {
+        own :: ffi_symbol(state.program_library, info.extern_name)
+        if own != 0 {
+            return I64Val(own)
+        }
     }
     lib :: ffi_open(bc.library_name(info))
     if lib == 0 {
@@ -422,8 +443,7 @@ call_foreign :: fn(callee: i64, through_adapter: bool, desc: u8[], frame: u8[], 
 /// arguments. What it does not (`adapter_reason`) goes through the adapter the
 /// driver built, which `cc` compiled against the real prototype; without one,
 /// the call traps naming the reason, because calling with a mis-marshalled
-/// frame would corrupt the stack instead of failing. A callback traps either
-/// way: the interpreter has no address for a Vader function.
+/// frame would corrupt the stack instead of failing.
 ///
 /// The library is `BcImport.library` when the declaration names one, else the
 /// running process, which covers libc and anything linked into the binary.
@@ -475,11 +495,13 @@ dispatch_extern :: fn(
     lent_structs: LentStruct[]: []
     for i in 0..<params.len() {
         v :: stack[arg_base + i]
-        // Unreachable in practice: `exec` traps on `fn.addr` before the value
-        // could reach here, but a `.virt` read from elsewhere need not have
-        // come through that path. See `core/bytecode/op::FnAddr`.
+        // A callback: C receives the address of a slot that runs the function
+        // (`callbacks.vader`).
         if v is FnVal {
-            return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: argument ${i} is a callback, and the interpreter has no address for a Vader function" }
+            address :: callback_address(state, v.function_index) else return address
+            desc.push(u8(FFI_WORD))
+            slot_words.push(address)
+            continue
         }
         // Checked BEFORE the by-address branch: a mirror lent by address takes
         // it too, and that branch reads a SCALAR. The shim
@@ -693,7 +715,12 @@ dispatch_extern :: fn(
     if call.result_class == u8(FFI_STR) {
         return HostOk { .value = StringVal(returned) }
     }
-    return extern_result(call.result, read_little_endian(frame, 0, 8, true))
+    value :: extern_result(call.result, read_little_endian(frame, 0, 8, true))
+    nominal :: call.nominal_result
+    if nominal != null && value is HostOk {
+        return HostOk { .value = NominalVal { .type_id = nominal, .inner = value.value } }
+    }
+    return value
 }
 
 /// Argument / result classes for `ffi_call`: mirrors `VADER_FFI_*` in
@@ -838,8 +865,11 @@ zeroed_mirror :: fn(type_index: i32, mirror: bc.BcStruct, types: bc.BcType[], de
 }
 
 // The C float of `width` bytes at `at` in `buf`.
-read_float :: fn(buf: u8[], at: i64, width: i64) -> f64 {
-    bits :: bc.read_le(buf, at, width)
+read_float :: fn(buf: u8[], at: i64, width: i64) -> f64 =
+    float_from_bits(bc.read_le(buf, at, width), width)
+
+// The C float of `width` bytes whose bits are the low ones of `bits`.
+float_from_bits :: fn(bits: u64, width: i64) -> f64 {
     if width == 4 {
         return f64(u32(bits).from_bits())
     }
