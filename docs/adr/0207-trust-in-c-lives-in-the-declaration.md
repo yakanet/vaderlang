@@ -2,7 +2,9 @@
 
 ## Status
 
-Accepted (2026-12-06). Supersedes the FFI surface of SPEC §13 as it stood.
+Accepted (2026-12-06). Supersedes the FFI surface of SPEC §13 as it stood. Its
+list of decorators is replaced by
+[0209](0209-one-decorator-says-what-c-does-with-a-value.md).
 
 ## Context
 
