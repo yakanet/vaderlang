@@ -3672,7 +3672,7 @@ Decorators are written with `@`. The compiler's own, in the table below, are ins
 | `@c(.Writes, length = n, frees = f, type = "t")` | parameter or result of an `@extern` fn | What C does with the value: reads or writes it by address, fills an output, how long an array is, who frees what C hands out, its C spelling (§13) |
 | `@c_refused("reason")` | `@extern` fn | Keeps the declaration and refuses every use of it (§13) |
 | `@c_header("<header.h>")` | `@extern` fn | Takes the prototype from a C header (§13) |
-| `@c_struct`, `@c_struct(LIBRARY, "struct name")` | struct | Mirrors a C struct (§13), declared by an optional library under an optional C type name |
+| `@c_struct`, `@c_struct(name = "struct name")`, `@c_struct(LIBRARY, "struct name")` | struct | Mirrors a C struct (§13), under an optional C type name, declared by an optional library |
 | `@main_thread` | `@extern` fn | The C function runs on the main thread only, out of reach of every task (§13) |
 | `@c_blocking` | `@extern` fn | The C function may wait on the world outside; its task parks during the call (§13) |
 | `@test` | top-level fn | Marks a test, run by `vader test` and left out by every other command (`docs/TOOLING.md` *Tests*) |
@@ -4124,22 +4124,32 @@ t :: launch(draw)   // error: the task reaches `gpu_draw`
 A struct marked `@c_struct` mirrors a C struct, and can cross an `@extern` call as a parameter or as the result.
 
 ```vader
-STDLIB :: CLibrary { .name = "", .headers = ["<stdlib.h>"] }
-
-@c_struct(STDLIB, "div_t")
+@c_struct(name = "div_t")
 Div :: struct { quot: i32, rem: i32 }
 
 @extern fill_div :: fn(@c(.Writes) d: Div, quot: i32, rem: i32) -> void
 
-@extern(STDLIB, "div") c_div :: fn(numerator: i32, denominator: i32) -> Div
+@c_header("<stdlib.h>")
+@extern(symbol = "div") c_div :: fn(numerator: i32, denominator: i32) -> Div
 ```
 
 `@c_struct` takes two optional arguments:
 
-- `from`, a `CLibrary` constant whose headers declare the C type. A native build includes them wherever the mirror crosses a call, of that library or of another one: `memcpy` may copy a `z_stream`.
 - `name`, a plain string naming the C type (`"struct pollfd"`, `"div_t"`). Without it, the C type is the struct's own name, read as a `typedef` name.
+- `from`, a `CLibrary` constant whose headers declare the C type.
 
-Without a library, the headers of the calls the mirror crosses must declare its C type. Without a library and with a name, the name is written `@c_struct(name = "div_t")`.
+A native build reads the C type from the headers of the calls the mirror crosses. `from` is needed only when one of them does not declare it, as when `memcpy` copies a `z_stream`:
+
+```vader
+ZLIB :: CLibrary { .name = "z", .headers = ["<zlib.h>"] }
+MEMORY :: CLibrary { .name = "", .headers = ["<string.h>"] }
+
+@c_struct(ZLIB, "z_stream")
+ZStream :: struct { next_in: CPointer | null, avail_in: u32 }
+
+@extern(MEMORY, "memcpy")
+load_stream :: fn(@c(.Writes) to: ZStream, from: CPointer, @c(type = "size_t") size: u64) -> void
+```
 
 Each field is copied to and from the C member of the same name, which the C compiler places from the real header:
 
@@ -4162,12 +4172,12 @@ Under `vader run` alone, nothing reports a mirror breaking these rules, which ca
 A member that is itself a struct takes a nested mirror, a field whose type is another `@c_struct`: C holds it inline, Vader as a struct of its own, and each leaf is copied by its path (`.srWindow.Right`). A mirror nests at most 16 levels deep.
 
 ```vader
-@c_struct(KERNEL32, "SMALL_RECT")
+@c_struct(name = "SMALL_RECT")
 SmallRect :: struct { Left: i16, Top: i16, Right: i16, Bottom: i16 }
 
 // Whole, not `{ srWindow: SmallRect }`: `srWindow` is the fourth member, and a
 // mirror that skipped the three before it would fail the offset check.
-@c_struct(KERNEL32, "CONSOLE_SCREEN_BUFFER_INFO")
+@c_struct(name = "CONSOLE_SCREEN_BUFFER_INFO")
 ScreenBufferInfo :: struct {
     dwSize:              Coord
     dwCursorPosition:    Coord
