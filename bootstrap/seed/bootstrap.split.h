@@ -213,12 +213,14 @@ typedef struct vader_struct___lambda_env_vader_lower_15_t vader_struct___lambda_
 typedef struct vader_struct___lambda_env_vader_lower_17_t vader_struct___lambda_env_vader_lower_17_t;
 typedef struct vader_struct___lambda_env_vader_lower_19_t vader_struct___lambda_env_vader_lower_19_t;
 typedef struct vader_struct___lambda_env_vader_lower_21_t vader_struct___lambda_env_vader_lower_21_t;
-typedef struct vader_struct___lambda_env_vader_lower_24_t vader_struct___lambda_env_vader_lower_24_t;
-typedef struct vader_struct___lambda_env_vader_lower_26_t vader_struct___lambda_env_vader_lower_26_t;
+typedef struct vader_struct___lambda_env_vader_lower_23_t vader_struct___lambda_env_vader_lower_23_t;
+typedef struct vader_struct___lambda_env_vader_lower_25_t vader_struct___lambda_env_vader_lower_25_t;
 typedef struct vader_struct___lambda_env_vader_lower_28_t vader_struct___lambda_env_vader_lower_28_t;
 typedef struct vader_struct___lambda_env_vader_lower_30_t vader_struct___lambda_env_vader_lower_30_t;
+typedef struct vader_struct___lambda_env_vader_lower_32_t vader_struct___lambda_env_vader_lower_32_t;
+typedef struct vader_struct___lambda_env_vader_lower_34_t vader_struct___lambda_env_vader_lower_34_t;
 typedef struct vader_struct___lambda_env_vader_lower_4_t vader_struct___lambda_env_vader_lower_4_t;
-typedef struct vader_struct___lambda_env_vader_lower_9_t vader_struct___lambda_env_vader_lower_9_t;
+typedef struct vader_struct___lambda_env_vader_lower_7_t vader_struct___lambda_env_vader_lower_7_t;
 typedef struct vader_struct___lambda_env_vader_lower_dce_1_t vader_struct___lambda_env_vader_lower_dce_1_t;
 typedef struct vader_struct___lambda_env_vader_lower_dce_4_t vader_struct___lambda_env_vader_lower_dce_4_t;
 typedef struct vader_struct___lambda_env_vader_lower_dce_6_t vader_struct___lambda_env_vader_lower_dce_6_t;
@@ -332,6 +334,8 @@ typedef struct vader_struct_std_collections$Map__i64__bool_t vader_struct_std_co
 typedef struct vader_struct_std_collections$Map__i64__i32_t vader_struct_std_collections$Map__i64__i32_t;
 typedef struct vader_struct_std_collections$Map__i64__i64_t vader_struct_std_collections$Map__i64__i64_t;
 typedef struct vader_struct_std_collections$Map__i64__i64___t vader_struct_std_collections$Map__i64__i64___t;
+typedef struct vader_struct_std_collections$Map__i64__std_collections_Set_Any__t vader_struct_std_collections$Map__i64__std_collections_Set_Any__t;
+typedef struct vader_struct_std_collections$Map__i64__std_collections_Set_i64__t vader_struct_std_collections$Map__i64__std_collections_Set_i64__t;
 typedef struct vader_struct_std_collections$Map__i64__std_core_CLibrary_t vader_struct_std_collections$Map__i64__std_core_CLibrary_t;
 typedef struct vader_struct_std_collections$Map__i64__std_core_WasmInterface_t vader_struct_std_collections$Map__i64__std_core_WasmInterface_t;
 typedef struct vader_struct_std_collections$Map__i64__string_t vader_struct_std_collections$Map__i64__string_t;
@@ -362,6 +366,7 @@ typedef struct vader_struct_std_collections$Map__i64__vader_front_typecheck_Type
 typedef struct vader_struct_std_collections$Map__i64__vader_front_typecheck_WidenedArgument_t vader_struct_std_collections$Map__i64__vader_front_typecheck_WidenedArgument_t;
 typedef struct vader_struct_std_collections$Map__i64__vader_lower_SingletonSlots_t vader_struct_std_collections$Map__i64__vader_lower_SingletonSlots_t;
 typedef struct vader_struct_std_collections$Map__i64__vader_lower_ir_LoweredArrayLen___vader_lower_ir_LoweredArrayLit___vader_lower_ir_LoweredArrayPush___vader_lower_ir_LoweredArraySlice___vader_lower_ir_LoweredBinary___vader_lower_ir_LoweredBlock___vader_lower_ir_LoweredBoolLit___vader_lower_ir_LoweredCall___vader_lower_ir_LoweredCast___vader_lower_ir_LoweredCellGet___vader_lower_ir_LoweredCellNew___vader_lower_ir_LoweredCharLit___vader_lower_ir_LoweredDataConst___vader_lower_ir_LoweredFieldAccess___vader_lower_ir_LoweredFloatLit___vader_lower_ir_LoweredGlobalGet___vader_lower_ir_LoweredIdent___vader_lower_ir_LoweredIf___vader_lower_ir_LoweredIndex___vader_lower_ir_LoweredIntLit___vader_lower_ir_LoweredIntrinsicCall___vader_lower_ir_LoweredMakeClosure___vader_lower_ir_LoweredNullLit___vader_lower_ir_LoweredStringLit___vader_lower_ir_LoweredStructLit___vader_lower_ir_LoweredTypeCheck___vader_lower_ir_LoweredTypeConst___vader_lower_ir_LoweredUnary___vader_lower_ir_LoweredUnionField___vader_lower_ir_LoweredUnreachable___vader_lower_ir_LoweredVirtualCall_t vader_struct_std_collections$Map__i64__vader_lower_ir_LoweredArrayLen___vader_lower_ir_LoweredArrayLit___vader_lower_ir_LoweredArrayPush___vader_lower_ir_LoweredArraySlice___vader_lower_ir_LoweredBinary___vader_lower_ir_LoweredBlock___vader_lower_ir_LoweredBoolLit___vader_lower_ir_LoweredCall___vader_lower_ir_LoweredCast___vader_lower_ir_LoweredCellGet___vader_lower_ir_LoweredCellNew___vader_lower_ir_LoweredCharLit___vader_lower_ir_LoweredDataConst___vader_lower_ir_LoweredFieldAccess___vader_lower_ir_LoweredFloatLit___vader_lower_ir_LoweredGlobalGet___vader_lower_ir_LoweredIdent___vader_lower_ir_LoweredIf___vader_lower_ir_LoweredIndex___vader_lower_ir_LoweredIntLit___vader_lower_ir_LoweredIntrinsicCall___vader_lower_ir_LoweredMakeClosure___vader_lower_ir_LoweredNullLit___vader_lower_ir_LoweredStringLit___vader_lower_ir_LoweredStructLit___vader_lower_ir_LoweredTypeCheck___vader_lower_ir_LoweredTypeConst___vader_lower_ir_LoweredUnary___vader_lower_ir_LoweredUnionField___vader_lower_ir_LoweredUnreachable___vader_lower_ir_LoweredVirtualCall_t;
+typedef struct vader_struct_std_collections$Map__i64__vader_lower_ir_LoweredFnDecl_t vader_struct_std_collections$Map__i64__vader_lower_ir_LoweredFnDecl_t;
 typedef struct vader_struct_std_collections$Map__i64__vader_vm_GuestThread_t vader_struct_std_collections$Map__i64__vader_vm_GuestThread_t;
 typedef struct vader_struct_std_collections$Map__string__AnyObject_t vader_struct_std_collections$Map__string__AnyObject_t;
 typedef struct vader_struct_std_collections$Map__string__AnyObject___t vader_struct_std_collections$Map__string__AnyObject___t;
@@ -2498,48 +2503,56 @@ struct vader_struct___lambda_env_vader_lower_13_t {
 struct vader_struct___lambda_env_vader_lower_15_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
-	void* f_cap_1;
-	void* f_cap_2;
 };
 struct vader_struct___lambda_env_vader_lower_17_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 	void* f_cap_1;
+	void* f_cap_2;
 };
 struct vader_struct___lambda_env_vader_lower_19_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
+	void* f_cap_1;
 };
 struct vader_struct___lambda_env_vader_lower_21_t {
 	vader_obj_header_t header;
+	void* f_cap_0;
+};
+struct vader_struct___lambda_env_vader_lower_23_t {
+	vader_obj_header_t header;
+	void* f_cap_0;
+};
+struct vader_struct___lambda_env_vader_lower_25_t {
+	vader_obj_header_t header;
 	vader_box_t f_cap_0;
 };
-struct vader_struct___lambda_env_vader_lower_24_t {
+struct vader_struct___lambda_env_vader_lower_28_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 	void* f_cap_1;
 };
-struct vader_struct___lambda_env_vader_lower_26_t {
+struct vader_struct___lambda_env_vader_lower_30_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 	void* f_cap_1;
 	void* f_cap_2;
 };
-struct vader_struct___lambda_env_vader_lower_28_t {
-	vader_obj_header_t header;
-	void* f_cap_0;
-};
-struct vader_struct___lambda_env_vader_lower_30_t {
+struct vader_struct___lambda_env_vader_lower_32_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 	vader_string_t f_cap_1;
 	vader_string_t f_cap_2;
 };
+struct vader_struct___lambda_env_vader_lower_34_t {
+	vader_obj_header_t header;
+	void* f_cap_0;
+};
 struct vader_struct___lambda_env_vader_lower_4_t {
 	vader_obj_header_t header;
 	vader_string_t f_cap_0;
 };
-struct vader_struct___lambda_env_vader_lower_9_t {
+struct vader_struct___lambda_env_vader_lower_7_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
@@ -3410,6 +3423,26 @@ struct vader_struct_std_collections$Map__i64__i64___t {
 	int64_t f_size;
 	int64_t f_tombs;
 };
+struct vader_struct_std_collections$Map__i64__std_collections_Set_Any__t {
+	vader_obj_header_t header;
+	void* f_ekeys;
+	void* f_evals;
+	void* f_index;
+	int64_t f_mask;
+	int64_t f_grow_at;
+	int64_t f_size;
+	int64_t f_tombs;
+};
+struct vader_struct_std_collections$Map__i64__std_collections_Set_i64__t {
+	vader_obj_header_t header;
+	void* f_ekeys;
+	void* f_evals;
+	void* f_index;
+	int64_t f_mask;
+	int64_t f_grow_at;
+	int64_t f_size;
+	int64_t f_tombs;
+};
 struct vader_struct_std_collections$Map__i64__std_core_CLibrary_t {
 	vader_obj_header_t header;
 	void* f_ekeys;
@@ -3701,6 +3734,16 @@ struct vader_struct_std_collections$Map__i64__vader_lower_SingletonSlots_t {
 	int64_t f_tombs;
 };
 struct vader_struct_std_collections$Map__i64__vader_lower_ir_LoweredArrayLen___vader_lower_ir_LoweredArrayLit___vader_lower_ir_LoweredArrayPush___vader_lower_ir_LoweredArraySlice___vader_lower_ir_LoweredBinary___vader_lower_ir_LoweredBlock___vader_lower_ir_LoweredBoolLit___vader_lower_ir_LoweredCall___vader_lower_ir_LoweredCast___vader_lower_ir_LoweredCellGet___vader_lower_ir_LoweredCellNew___vader_lower_ir_LoweredCharLit___vader_lower_ir_LoweredDataConst___vader_lower_ir_LoweredFieldAccess___vader_lower_ir_LoweredFloatLit___vader_lower_ir_LoweredGlobalGet___vader_lower_ir_LoweredIdent___vader_lower_ir_LoweredIf___vader_lower_ir_LoweredIndex___vader_lower_ir_LoweredIntLit___vader_lower_ir_LoweredIntrinsicCall___vader_lower_ir_LoweredMakeClosure___vader_lower_ir_LoweredNullLit___vader_lower_ir_LoweredStringLit___vader_lower_ir_LoweredStructLit___vader_lower_ir_LoweredTypeCheck___vader_lower_ir_LoweredTypeConst___vader_lower_ir_LoweredUnary___vader_lower_ir_LoweredUnionField___vader_lower_ir_LoweredUnreachable___vader_lower_ir_LoweredVirtualCall_t {
+	vader_obj_header_t header;
+	void* f_ekeys;
+	void* f_evals;
+	void* f_index;
+	int64_t f_mask;
+	int64_t f_grow_at;
+	int64_t f_size;
+	int64_t f_tombs;
+};
+struct vader_struct_std_collections$Map__i64__vader_lower_ir_LoweredFnDecl_t {
 	vader_obj_header_t header;
 	void* f_ekeys;
 	void* f_evals;
@@ -6427,6 +6470,7 @@ struct vader_struct_vader_core_bytecode$BcStruct_t {
 	vader_string_t f_name;
 	void* f_fields;
 	vader_string_t f_c_name;
+	void* f_c_headers;
 	int32_t f_symbol_id;
 	bool f_shared;
 };
@@ -10031,6 +10075,7 @@ struct vader_struct_vader_lower$LowerProjectCtx_t {
 	void* f_entry_decls;
 	void* f_default_thunks;
 	void* f_c_readers;
+	void* f_extern_values;
 	void* f_expanding_defaults;
 	void* f_enum_data_consts;
 	void* f_enum_value_consts;
@@ -10712,6 +10757,7 @@ struct vader_struct_vader_midir$CFGStructDecl_t {
 	vader_string_t f_mangled;
 	void* f_fields;
 	void* f_origin;
+	void* f_c_headers;
 };
 struct vader_struct_vader_midir$CFGStructField_t {
 	vader_obj_header_t header;
@@ -11894,14 +11940,14 @@ bool __lambda_vader_front_typecheck_97(void* l0);
 void* __lambda_vader_front_typecheck_98(void);
 void* __lambda_vader_front_typecheck_99(void);
 void __lambda_vader_lower_0(void* l0, void* l1);
-vader_string_t __lambda_vader_lower_14(void* l0);
-bool __lambda_vader_lower_16(void* l0, void* l1);
-uint8_t __lambda_vader_lower_18(void* l0, void* l1);
+vader_string_t __lambda_vader_lower_16(void* l0);
+bool __lambda_vader_lower_18(void* l0, void* l1);
 void* __lambda_vader_lower_2(void);
-void __lambda_vader_lower_20(void* l0, void* l1);
-bool __lambda_vader_lower_23(void* l0, void* l1);
-void* __lambda_vader_lower_25(void* l0);
+uint8_t __lambda_vader_lower_22(void* l0, void* l1);
+void __lambda_vader_lower_24(void* l0, void* l1);
+bool __lambda_vader_lower_27(void* l0, void* l1);
 void* __lambda_vader_lower_29(void* l0);
+void* __lambda_vader_lower_31(void* l0);
 void __lambda_vader_lower_dce_0(void* l0, void* l1);
 void* __lambda_vader_lower_dce_2(void);
 void __lambda_vader_lower_dce_3(void* l0, int32_t l1, vader_string_t l2);
@@ -12508,6 +12554,7 @@ vader_string_t toolchain_ast$binary_op_symbol(uint8_t l0);
 void* toolchain_ast$body_source(void* l0);
 uint8_t toolchain_ast$c_access(void* l0);
 void* toolchain_ast$c_field(void* l0, vader_string_t l1);
+void* toolchain_ast$c_struct_library(void* l0);
 vader_string_t toolchain_ast$c_struct_spelling(void* l0, vader_string_t l1);
 vader_string_t toolchain_ast$c_type_of(void* l0);
 int64_t toolchain_ast$c_variadic_start(void* l0);
@@ -13120,6 +13167,7 @@ void* vader_front_typecheck$type_of_symbol(void* l0, void* l1);
 void* vader_front_typecheck$type_param_bindings(void* l0, void* l1, void* l2);
 void* vader_front_typecheck$union_common_field_type(void* l0, vader_string_t l1, void* l2);
 bool vader_lower$ArrayOp$Equals$equals$guard(uint8_t l0, vader_box_t l1);
+bool vader_lower$CellScalar$Equals$equals$guard(uint8_t l0, vader_box_t l1);
 void* vader_lower$begin_lowering(void* l0, void* l1, void* l2, void* l3, bool l4, void* l5);
 void* vader_lower$finish_lowering(void* l0, void* l1);
 bool vader_lower$is_defer(void* l0);
@@ -13675,13 +13723,13 @@ vader_box_t vader_fn_lift___lambda_vader_front_typecheck_7(void* env, vader_box_
 vader_box_t vader_fn_lift___lambda_vader_front_typecheck_86(void* env, vader_box_t a0);
 vader_box_t vader_fn_lift___lambda_vader_front_typecheck_9(void* env);
 vader_box_t vader_fn_lift___lambda_vader_lower_0(void* env, vader_box_t a0);
-vader_box_t vader_fn_lift___lambda_vader_lower_14(void* env);
-vader_box_t vader_fn_lift___lambda_vader_lower_16(void* env, vader_box_t a0);
+vader_box_t vader_fn_lift___lambda_vader_lower_16(void* env);
 vader_box_t vader_fn_lift___lambda_vader_lower_18(void* env, vader_box_t a0);
-vader_box_t vader_fn_lift___lambda_vader_lower_20(void* env, vader_box_t a0);
-vader_box_t vader_fn_lift___lambda_vader_lower_23(void* env, vader_box_t a0);
-vader_box_t vader_fn_lift___lambda_vader_lower_25(void* env);
+vader_box_t vader_fn_lift___lambda_vader_lower_22(void* env, vader_box_t a0);
+vader_box_t vader_fn_lift___lambda_vader_lower_24(void* env, vader_box_t a0);
+vader_box_t vader_fn_lift___lambda_vader_lower_27(void* env, vader_box_t a0);
 vader_box_t vader_fn_lift___lambda_vader_lower_29(void* env);
+vader_box_t vader_fn_lift___lambda_vader_lower_31(void* env);
 vader_box_t vader_fn_lift___lambda_vader_lower_dce_0(void* env, vader_box_t a0);
 vader_box_t vader_fn_lift___lambda_vader_lower_dce_3(void* env, vader_box_t a0, vader_box_t a1);
 vader_box_t vader_fn_lift___lambda_vader_lower_dce_5(void* env, vader_box_t a0, vader_box_t a1);
@@ -13720,7 +13768,7 @@ void* toolchain_stage$BuildFiles$list_folder$$dispatch(vader_box_t recv, vader_b
 
 #include "bootstrap.imports.h"
 
-#define VADER_COMPTIME_ATOM_COUNT 3932u
+#define VADER_COMPTIME_ATOM_COUNT 3946u
 
 extern const vader_array_t vader_data_0;
 extern const vader_array_t vader_data_1;

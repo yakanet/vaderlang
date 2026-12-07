@@ -8,7 +8,7 @@
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static inline void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 35u, 702u);
+	return (void*) vader_string_bytes_view(a0, 35u, 704u);
 }
 
 static inline vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {
@@ -207,7 +207,7 @@ extern uint32_t vader_host_system_windows$get_module_file_name(vader_box_t a0, v
 extern uint32_t vader_host_system_windows$get_current_directory(uint32_t a0, void* a1);
 extern uint32_t vader_host_system_windows$get_file_attributes(void* a0);
 extern uint32_t vader_host_system_windows$get_last_error(void);
-extern bool vader_host_system_windows$write_file(void* a0, void* a1, uint32_t a2, void* a3, vader_box_t a4);
+extern bool vader_host_system_windows$write_file$extern_import(void* a0, void* a1, uint32_t a2, void* a3, vader_box_t a4);
 extern int32_t vader_host_system_windows$multi_byte_to_wide_char(uint32_t a0, uint32_t a1, vader_string_t a2, int32_t a3, void* a4, int32_t a5);
 extern int32_t vader_host_system_windows$wide_char_to_multi_byte(uint32_t a0, uint32_t a1, void* a2, int32_t a3, void* a4, int32_t a5, vader_box_t a6, vader_box_t a7);
 extern void* vader_host_system_windows$create_file_w(void* a0, uint32_t a1, uint32_t a2, vader_box_t a3, uint32_t a4, uint32_t a5, vader_box_t a6);
@@ -215,15 +215,15 @@ extern void* vader_host_system_windows$find_first_file(void* a0, void* a1);
 extern bool vader_host_system_windows$find_next_file(void* a0, void* a1);
 extern bool vader_host_system_windows$find_close(void* a0);
 extern uint32_t vader_host_system_windows$get_environment_variable_w(void* a0, void* a1, uint32_t a2);
-extern bool vader_host_system_windows$get_console_mode(void* a0, void* a1);
+extern bool vader_host_system_windows$get_console_mode$extern_import(void* a0, void* a1);
 extern bool vader_host_system_windows$set_console_mode(void* a0, uint32_t a1);
-extern bool vader_host_system_windows$write_console_w(void* a0, void* a1, uint32_t a2, void* a3, vader_box_t a4);
-extern bool vader_host_system_windows$read_file(void* a0, void* a1, uint32_t a2, void* a3, vader_box_t a4);
+extern bool vader_host_system_windows$write_console_w$extern_import(void* a0, void* a1, uint32_t a2, void* a3, vader_box_t a4);
+extern bool vader_host_system_windows$read_file$extern_import(void* a0, void* a1, uint32_t a2, void* a3, vader_box_t a4);
 extern uint32_t vader_host_system_windows$get_file_type(void* a0);
-extern bool vader_host_system_windows$get_file_size_ex(void* a0, void* a1);
+extern bool vader_host_system_windows$get_file_size_ex$extern_import(void* a0, void* a1);
 extern bool vader_host_system_windows$close_handle(void* a0);
-extern bool vader_host_system_windows$query_performance_counter(void* a0);
-extern bool vader_host_system_windows$query_performance_frequency(void* a0);
+extern bool vader_host_system_windows$query_performance_counter$extern_import(void* a0);
+extern bool vader_host_system_windows$query_performance_frequency$extern_import(void* a0);
 
 void std_console$stderr_is_console$keep(void);
 void std_console$stdout_is_console$keep(void);
@@ -232,7 +232,14 @@ uint32_t system_windows$find_data_attributes(void* l0);
 vader_string_t system_windows$find_data_name(void* l0);
 uint32_t system_windows$find_data_reparse_tag(void* l0);
 vader_string_t system_windows$from_wide(void* l0, int32_t l1);
+void system_windows$get_console_mode(void* l0, bool* __o0, uint32_t* __o1);
+void system_windows$get_file_size_ex(void* l0, bool* __o0, int64_t* __o1);
+void system_windows$query_performance_counter(bool* __o0, int64_t* __o1);
+void system_windows$query_performance_frequency(bool* __o0, int64_t* __o1);
+void system_windows$read_file(void* l0, void* l1, uint32_t l2, vader_box_t l3, bool* __o0, uint32_t* __o1);
 void* system_windows$to_wide(vader_string_t l0);
+void system_windows$write_console_w(void* l0, void* l1, uint32_t l2, vader_box_t l3, bool* __o0, uint32_t* __o1);
+void system_windows$write_file(void* l0, void* l1, uint32_t l2, vader_box_t l3, bool* __o0, uint32_t* __o1);
 
 vader_box_t vader_fn_tramp_std_console$stderr_is_console$keep(void* env);
 extern vader_fn_t vader_fn_static_std_console$stderr_is_console$keep;
