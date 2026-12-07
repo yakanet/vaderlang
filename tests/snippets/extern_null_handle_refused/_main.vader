@@ -1,0 +1,25 @@
+// A pointer result declared without `| null`, a distinct type over `CPointer`
+// included, says C never returns NULL there: a NULL stops the program.
+// Declared `Handle | null`, the same NULL comes back as null.
+
+module "snippet"
+
+import "std/console"
+
+Handle :: CPointer
+
+@c_header("helper.h")
+@extern
+handle_of :: fn(key: i32) -> Handle
+
+@c_header("helper.h")
+@extern(symbol = "handle_of")
+maybe_handle_of :: fn(key: i32) -> Handle | null
+
+main :: fn() -> i32 {
+    println("handle 1 found: ${maybe_handle_of(1) == handle_of(1)}")
+    println("maybe handle 2 is null: ${maybe_handle_of(2) == null}")
+    println("asking for handle 2")
+    handle_of(2)
+    return 0
+}

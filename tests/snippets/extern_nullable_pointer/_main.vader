@@ -33,6 +33,10 @@ count_null_handles :: fn(cells: Handle[], n: i64) -> i32
 
 @c_header("helper.h")
 @extern
+is_anchor :: fn(h: Handle | null) -> bool
+
+@c_header("helper.h")
+@extern
 fill_pointers :: fn(@c_writes cells: (CPointer | null)[]) -> void
 
 @c_header("helper.h")
@@ -66,6 +70,8 @@ main :: fn() -> i32 {
     a :: anchor()
     println("nulls lent: ${count_null([null, a, null], 3)}")
     println("handles lent: ${count_null_handles([Handle(a), Handle(a)], 2)}")
+    held: Handle | null: Handle(a)
+    println("handle passed: ${is_anchor(held)} ${is_anchor(null)}")
 
     cells: (CPointer | null)[]: [null, a]
     fill_pointers(cells)
@@ -80,5 +86,9 @@ main :: fn() -> i32 {
     println("slot: ${describe_handle(slot.handle, a)} ${slot.tag}")
     flip_slot(slot)
     println("slot: ${describe_handle(slot.handle, a)} ${slot.tag}")
+
+    built :: Slot { .handle = Handle(a), .tag = 0 }
+    flip_slot(built)
+    println("built slot: ${describe_handle(built.handle, a)} ${built.tag}")
     return 0
 }

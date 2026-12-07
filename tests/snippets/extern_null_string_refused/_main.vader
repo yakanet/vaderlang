@@ -1,0 +1,21 @@
+// A `string` result says C never returns NULL there: a NULL stops the program.
+// Declared `string | null`, the same NULL comes back as null.
+
+module "snippet"
+
+import "std/console"
+
+@c_header("helper.h")
+@extern
+name_of :: fn(key: i32) -> string
+
+@c_header("helper.h")
+@extern(symbol = "name_of")
+maybe_name_of :: fn(key: i32) -> string | null
+
+main :: fn() -> i32 {
+    println("name 1: ${name_of(1)}")
+    println("maybe name 2 is null: ${maybe_name_of(2) == null}")
+    println("name 2: ${name_of(2)}")
+    return 0
+}

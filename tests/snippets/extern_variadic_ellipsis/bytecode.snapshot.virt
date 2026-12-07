@@ -17,9 +17,9 @@ string 3 "real "
 string 4 "plain"
 string 5 "plain "
 string 6 "\n"
-import 0 extern snprintf snippet$format_pair$extern_import variadic=3 headers=<stdio.h> result_type=5 param_types=2,4,6,5,5 param_c_out=1,0,0,0,0 param_by_address= (ref,u64,string,i32,i32) -> i32
-import 1 extern snprintf snippet$format_real$extern_import variadic=3 headers=<stdio.h> result_type=5 param_types=2,4,6,7 param_c_out=1,0,0,0 param_by_address= (ref,u64,string,f64) -> i32
-import 2 extern snprintf snippet$format_plain$extern_import variadic=3 headers=<stdio.h> result_type=5 param_types=2,4,6 param_c_out=1,0,0 param_by_address= (ref,u64,string) -> i32
+import 0 extern format_into snippet$format_pair$extern_import variadic=3 headers=helper.h result_type=5 param_types=2,4,6,5,5 param_c_out=1,0,0,0,0 param_by_address= (ref,u64,string,i32,i32) -> i32
+import 1 extern format_into snippet$format_real$extern_import variadic=3 headers=helper.h result_type=5 param_types=2,4,6,7 param_c_out=1,0,0,0 param_by_address= (ref,u64,string,f64) -> i32
+import 2 extern format_into snippet$format_plain$extern_import variadic=3 headers=helper.h result_type=5 param_types=2,4,6 param_c_out=1,0,0 param_by_address= (ref,u64,string) -> i32
 import 3 bytes std_core$Runtime$bytes service=bytes result_type=2 param_types=6 param_c_out= param_by_address= (string) -> ref
 import 4 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=6 param_types=2 param_c_out= param_by_address= (ref) -> string
 import 5 extern :write system_posix$sys_write headers=<unistd.h> result_type=8 param_types=5,2,8 param_c_out= param_by_address= (i32,ref,i64) -> i64

@@ -104,6 +104,9 @@ static void* vader_host_snippet$zero_pair(void* a0, int32_t a1, int64_t a2) {
 	VADER_GC_POP_FRAME(__wb_frame);
 	((vader_struct_snippet$Pair_t*) a0)->f_quot = (__typeof__(((vader_struct_snippet$Pair_t*) a0)->f_quot)) p0.quot;
 	((vader_struct_snippet$Pair_t*) a0)->f_rem = (__typeof__(((vader_struct_snippet$Pair_t*) a0)->f_rem)) p0.rem;
+	if (r == NULL) {
+		vader_trap("`memset` returned NULL, which its declaration does not allow");
+	}
 	return r;
 }
 

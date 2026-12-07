@@ -69,7 +69,7 @@ probe_tty :: fn(stream: Stream) -> bool {
         .Stdout -> STD_OUTPUT_HANDLE
         .Stderr -> STD_ERROR_HANDLE
     }
-    h :: get_std_handle(which)
+    h :: get_std_handle(which) else return false
     if i64(h) == INVALID_HANDLE {
         return false
     }

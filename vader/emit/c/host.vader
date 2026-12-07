@@ -1247,7 +1247,7 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
         runner :: verbatim(relay_runner_name(imp))
         frame :: address_of(verbatim("__relay_frame"))
         before.push(perform("vader_relay_call", [verbatim("__relay"), runner, frame]))
-        relayed :: forwarded_result(sig, types, read_back(imp, verbatim("__relay_frame.r")))
+        relayed :: forwarded_result(imp, types, read_back(imp, verbatim("__relay_frame.r")))
         if bc_single_result(sig) != .Void {
             before.push(relayed.capture)
         }
@@ -1261,7 +1261,7 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
         return before
     }
     forwarded :: read_back(imp, call(imp.extern_name, call_args))
-    handled :: forwarded_result(sig, types, forwarded)
+    handled :: forwarded_result(imp, types, forwarded)
     before.push(perform("VADER_FOREIGN_ENTER", [verbatim("\"${imp.extern_name}\"")]))
     before.push(handled.capture)
     before.push(perform("VADER_FOREIGN_LEAVE", []))
@@ -1347,7 +1347,8 @@ ForwardedResult :: struct {
 
 // The capture, conversion and return of an `@extern` call's result, by the
 // shape of the declared result type.
-forwarded_result :: fn(sig: BcSignature, types: BcType[], forwarded: CExpression) -> ForwardedResult {
+forwarded_result :: fn(imp: BcImport, types: BcType[], forwarded: CExpression) -> ForwardedResult {
+    sig :: imp.signature
     result :: verbatim("r")
     out :: verbatim("out")
     result_type :: bc_single_result_type(sig)
@@ -1389,18 +1390,15 @@ forwarded_result :: fn(sig: BcSignature, types: BcType[], forwarded: CExpression
         // also have been the only claim on this boundary that `cc` could not
         // check.
         //
-        // NULL interns as the empty string: a bare `string` carries no null
-        // variant. A callee that must distinguish absent from empty is declared
-        // `string | null`, handled by the branch above.
-        empty :: call("vader_atom_intern", [verbatim("\"\""), number(0)])
-        atom :: CConditional {
-            .condition = binary(.Equal, result, NULL_POINTER),
-            .then_value = empty,
-            .else_value = interned(result),
-        }
+        // A bare `string` says C never returns NULL there: a callee whose NULL
+        // means something is declared `string | null`, handled by the branch
+        // above.
         return ForwardedResult {
             .capture = declaration("const char*", "r", forwarded),
-            .settle = [declaration("vader_string_t", "out", atom)],
+            .settle = [
+                undeclared_null_trap(imp, result),
+                declaration("vader_string_t", "out", interned(result)),
+            ],
             .returned = out,
         }
     }
@@ -1408,10 +1406,24 @@ forwarded_result :: fn(sig: BcSignature, types: BcType[], forwarded: CExpression
     if mirror != "" {
         return mirror_result(types, result_type, mirror, forwarded)
     }
-    return ForwardedResult {
-        .capture = declaration(c_type_for_val_bare(bc_single_result(sig)), "r", forwarded),
-        .returned = result,
+    value :: bc_single_result(sig)
+    capture :: declaration(c_type_for_val_bare(value), "r", forwarded)
+    // A pointer declared without `| null`, a handle's included, as a string is.
+    if value == .Pointer {
+        return ForwardedResult {
+            .capture,
+            .settle = [undeclared_null_trap(imp, result)],
+            .returned = result,
+        }
     }
+    return ForwardedResult { .capture, .returned = result }
+}
+
+// `if (result == NULL) vader_trap(...)`: the NULL a result declared without
+// `| null` cannot carry stops the program.
+undeclared_null_trap :: fn(imp: BcImport, result: CExpression) -> CStatement = CIf {
+    .condition = binary(.Equal, result, NULL_POINTER),
+    .then_block = CBlock { .body = [trap(undeclared_null_message(imp))] },
 }
 
 // `pointer == NULL ? vader_box_null() : boxed`: a nullable result as a box.

@@ -67,7 +67,7 @@ const vader_type_info_t vader_type_info_table[11] = {
 const size_t vader_type_info_count = 11;
 
 /* Headers named by `@c_header` or a `CLibrary`: they own the prototypes below. */
-#include <stdio.h>
+#include "helper.h"
 #include <unistd.h>
 #include "vader.h"
 
@@ -77,8 +77,8 @@ const size_t vader_type_info_count = 11;
 static int32_t vader_host_snippet$format_pair$extern_import(void* a0, uint64_t a1, vader_string_t a2, int32_t a3, int32_t a4) {
 	vader_slice_t s0 = vader_array_bytes((vader_array_t*) a0);
 	const char* c2 = vader_string_to_cstr(a2);
-	VADER_FOREIGN_ENTER("snprintf");
-	int32_t r = snprintf((void*) s0.ptr, a1, c2, a3, a4);
+	VADER_FOREIGN_ENTER("format_into");
+	int32_t r = format_into((void*) s0.ptr, a1, c2, a3, a4);
 	VADER_FOREIGN_LEAVE();
 	vader_cstr_free_for(a2, c2);
 	return r;
@@ -87,8 +87,8 @@ static int32_t vader_host_snippet$format_pair$extern_import(void* a0, uint64_t a
 static int32_t vader_host_snippet$format_real$extern_import(void* a0, uint64_t a1, vader_string_t a2, double a3) {
 	vader_slice_t s0 = vader_array_bytes((vader_array_t*) a0);
 	const char* c2 = vader_string_to_cstr(a2);
-	VADER_FOREIGN_ENTER("snprintf");
-	int32_t r = snprintf((void*) s0.ptr, a1, c2, a3);
+	VADER_FOREIGN_ENTER("format_into");
+	int32_t r = format_into((void*) s0.ptr, a1, c2, a3);
 	VADER_FOREIGN_LEAVE();
 	vader_cstr_free_for(a2, c2);
 	return r;
@@ -97,8 +97,8 @@ static int32_t vader_host_snippet$format_real$extern_import(void* a0, uint64_t a
 static int32_t vader_host_snippet$format_plain$extern_import(void* a0, uint64_t a1, vader_string_t a2) {
 	vader_slice_t s0 = vader_array_bytes((vader_array_t*) a0);
 	const char* c2 = vader_string_to_cstr(a2);
-	VADER_FOREIGN_ENTER("snprintf");
-	int32_t r = snprintf((void*) s0.ptr, a1, c2);
+	VADER_FOREIGN_ENTER("format_into");
+	int32_t r = format_into((void*) s0.ptr, a1, c2);
 	VADER_FOREIGN_LEAVE();
 	vader_cstr_free_for(a2, c2);
 	return r;

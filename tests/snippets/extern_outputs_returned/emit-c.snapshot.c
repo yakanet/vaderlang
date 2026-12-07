@@ -839,6 +839,9 @@ static void* vader_host_snippet$anchor(void) {
 	VADER_FOREIGN_ENTER("anchor");
 	void* r = anchor();
 	VADER_FOREIGN_LEAVE();
+	if (r == NULL) {
+		vader_trap("`anchor` returned NULL, which its declaration does not allow");
+	}
 	return r;
 }
 

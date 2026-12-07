@@ -742,7 +742,7 @@ close_pipe :: fn(ends: PipeEnds) -> void {
 /// @param input   its standard input.
 /// @param output  its standard output.
 /// @param error   its standard error.
-startup_with :: fn(input: Handle, output: Handle, error: Handle) -> StartupInfo = StartupInfo {
+startup_with :: fn(input: Handle | null, output: Handle | null, error: Handle | null) -> StartupInfo = StartupInfo {
     .cb = 104,
     .lpReserved = 0,
     .lpDesktop = 0,

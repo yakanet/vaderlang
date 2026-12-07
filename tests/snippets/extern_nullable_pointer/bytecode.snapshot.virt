@@ -10,33 +10,38 @@ type 7 scalar i32
 type 8 array 2
 type 9 scalar i64
 type 10 array 3
-type 11 array 5
-type 12 struct snippet$Slot as "Slot" { handle:5,tag:7 }
-type 13 struct std_core$Buffer {  }
-type 14 scalar u8
-type 15 array 14
-type 16 scalar bool
+type 11 scalar bool
+type 12 array 5
+type 13 struct snippet$Slot as "Slot" { handle:5,tag:7 }
+type 14 struct std_core$Buffer {  }
+type 15 scalar u8
+type 16 array 15
 string 0 "null"
 string 1 "anchor"
 string 2 "other"
 string 3 "nulls lent: "
 string 4 "handles lent: "
-string 5 "swapped: "
+string 5 "handle passed: "
 string 6 " "
-string 7 "swapped handles: "
-string 8 "slot: "
-string 9 "\n"
+string 7 "swapped: "
+string 8 "swapped handles: "
+string 9 "slot: "
+string 10 "built slot: "
+string 11 "true"
+string 12 "false"
+string 13 "\n"
 import 0 extern anchor snippet$anchor headers=helper.h result_type=3 () -> pointer
 import 1 extern count_null snippet$count_null headers=helper.h result_type=7 param_types=8,9 param_c_out= param_by_address= (ref,i64) -> i32
 import 2 extern count_null snippet$count_null_handles headers=helper.h result_type=7 param_types=10,9 param_c_out= param_by_address= (ref,i64) -> i32
-import 3 extern fill_pointers snippet$fill_pointers headers=helper.h result_type=1 param_types=8 param_c_out=1 param_by_address= (ref) -> void
-import 4 extern fill_pointers snippet$fill_handles headers=helper.h result_type=1 param_types=11 param_c_out=1 param_by_address= (ref) -> void
-import 5 extern flip_slot snippet$flip_slot headers=helper.h result_type=1 param_types=12 param_c_out=1 param_by_address=1 (ref) -> void
-import 6 bytes std_core$Runtime$bytes service=bytes result_type=15 param_types=4 param_c_out= param_by_address= (string) -> ref
-import 7 extern :write system_posix$sys_write headers=<unistd.h> result_type=9 param_types=7,15,9 param_c_out= param_by_address= (i32,ref,i64) -> i64
-import 8 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=7 () -> i32
-import 9 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
-impl 13 std_core$ByteAccess
+import 3 extern is_anchor snippet$is_anchor headers=helper.h result_type=11 param_types=5 param_c_out= param_by_address= (any) -> bool
+import 4 extern fill_pointers snippet$fill_pointers headers=helper.h result_type=1 param_types=8 param_c_out=1 param_by_address= (ref) -> void
+import 5 extern fill_pointers snippet$fill_handles headers=helper.h result_type=1 param_types=12 param_c_out=1 param_by_address= (ref) -> void
+import 6 extern flip_slot snippet$flip_slot headers=helper.h result_type=1 param_types=13 param_c_out=1 param_by_address=1 (ref) -> void
+import 7 bytes std_core$Runtime$bytes service=bytes result_type=16 param_types=4 param_c_out= param_by_address= (string) -> ref
+import 8 extern :write system_posix$sys_write headers=<unistd.h> result_type=9 param_types=7,16,9 param_c_out= param_by_address= (i32,ref,i64) -> i64
+import 9 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=7 () -> i32
+import 10 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
+impl 14 std_core$ByteAccess
 export main 2
 
 fn 0 snippet$describe (any,pointer) -> string
@@ -90,9 +95,11 @@ fn 2 snippet$main () -> i32
   local $cast_14 i64
   local $cast_24 pointer
   local $cast_25 pointer
-  local $call_38 string
-  local $call_42 string
-  local __buf_5 ref
+  local held any
+  local $call_41 bool
+  local $call_55 string
+  local $call_59 string
+  local __buf_7 ref
   call.import 0   ; snippet$anchor
   local.set 0   ; a
   i64.const 32
@@ -122,7 +129,7 @@ fn 2 snippet$main () -> i32
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
   call 5   ; std_core$finish_buffer
-  call 11   ; std_console$println__string
+  call 12   ; std_console$println__string
   i64.const 34
   buffer.new
   local.set 1   ; __buf_0
@@ -152,148 +159,235 @@ fn 2 snippet$main () -> i32
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
   call 5   ; std_core$finish_buffer
-  call 11   ; std_console$println__string
+  call 12   ; std_console$println__string
+  local.get 0   ; a
+  retag 6   ; snippet$Handle
+  local.set 6   ; held
+  i64.const 26
+  buffer.new
+  local.set 1   ; __buf_0
+  i64.const 0
+  local.set 2   ; __off_1
+  local.get 1   ; __buf_0
+  local.get 2   ; __off_1
+  string.const 5   ; "handle passed: "
+  call 6   ; std_core$write_string_at
+  local.set 2   ; __off_1
+  local.get 6   ; held
+  call.import 3   ; snippet$is_anchor
+  local.set 7   ; $call_41
+  local.get 1   ; __buf_0
+  local.get 2   ; __off_1
+  local.get 7   ; $call_41
+  call 8   ; std_core$write_bool
+  local.set 2   ; __off_1
+  local.get 1   ; __buf_0
+  local.get 2   ; __off_1
+  string.const 6   ; " "
+  call 6   ; std_core$write_string_at
+  local.set 2   ; __off_1
+  null.const
+  call.import 3   ; snippet$is_anchor
+  local.set 7   ; $call_41
+  local.get 1   ; __buf_0
+  local.get 2   ; __off_1
+  local.get 7   ; $call_41
+  call 8   ; std_core$write_bool
+  local.set 2   ; __off_1
+  local.get 1   ; __buf_0
+  local.get 2   ; __off_1
+  call 5   ; std_core$finish_buffer
+  call 12   ; std_console$println__string
   null.const
   local.get 0   ; a
   retag 3   ; pointer
   array.new 8 2   ; union[]
   local.tee 1   ; __buf_0
-  call.import 3   ; snippet$fill_pointers
+  call.import 4   ; snippet$fill_pointers
   local.get 1   ; __buf_0
   i32.const 0
   array.get 8   ; union[]
   local.get 0   ; a
   call 0   ; snippet$describe
-  local.set 6   ; $call_38
+  local.set 8   ; $call_55
   local.get 1   ; __buf_0
   i32.const 1
   array.get 8   ; union[]
   local.get 0   ; a
   call 0   ; snippet$describe
-  local.set 7   ; $call_42
-  string.const 5   ; "swapped: "
-  local.get 6   ; $call_38
+  local.set 9   ; $call_59
+  string.const 7   ; "swapped: "
+  local.get 8   ; $call_55
   string.const 6   ; " "
-  local.get 7   ; $call_42
+  local.get 9   ; $call_59
   call 3   ; concat_4
-  call 11   ; std_console$println__string
+  call 12   ; std_console$println__string
   local.get 0   ; a
   retag 6   ; snippet$Handle
   null.const
-  array.new 11 2   ; union[]
+  array.new 12 2   ; union[]
   local.tee 1   ; __buf_0
-  call.import 4   ; snippet$fill_handles
+  call.import 5   ; snippet$fill_handles
   local.get 1   ; __buf_0
   i32.const 0
-  array.get 11   ; union[]
+  array.get 12   ; union[]
   local.get 0   ; a
   call 1   ; snippet$describe_handle
-  local.set 6   ; $call_38
+  local.set 8   ; $call_55
   local.get 1   ; __buf_0
   i32.const 1
-  array.get 11   ; union[]
+  array.get 12   ; union[]
   local.get 0   ; a
   call 1   ; snippet$describe_handle
-  local.set 7   ; $call_42
-  string.const 7   ; "swapped handles: "
-  local.get 6   ; $call_38
+  local.set 9   ; $call_59
+  string.const 8   ; "swapped handles: "
+  local.get 8   ; $call_55
   string.const 6   ; " "
-  local.get 7   ; $call_42
+  local.get 9   ; $call_59
   call 3   ; concat_4
-  call 11   ; std_console$println__string
+  call 12   ; std_console$println__string
   null.const
   i32.const 0
-  struct.new 12   ; snippet$Slot
+  struct.new 13   ; snippet$Slot
   local.tee 1   ; __buf_0
-  call.import 5   ; snippet$flip_slot
+  call.import 6   ; snippet$flip_slot
   local.get 1   ; __buf_0
-  struct.get 12 0   ; snippet$Slot.handle
+  struct.get 13 0   ; snippet$Slot.handle
   local.get 0   ; a
   call 1   ; snippet$describe_handle
-  local.tee 6   ; $call_38
+  local.tee 8   ; $call_55
   string.byte_len
   local.set 2   ; __off_1
   i64.const 27
   local.get 2   ; __off_1
   i64.add
   buffer.new
-  local.set 8   ; __buf_5
+  local.set 10   ; __buf_7
   i64.const 0
   local.set 2   ; __off_1
-  local.get 8   ; __buf_5
+  local.get 10   ; __buf_7
   local.get 2   ; __off_1
-  string.const 8   ; "slot: "
+  string.const 9   ; "slot: "
   call 6   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.get 8   ; __buf_5
+  local.get 10   ; __buf_7
   local.get 2   ; __off_1
-  local.get 6   ; $call_38
+  local.get 8   ; $call_55
   call 6   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.get 8   ; __buf_5
+  local.get 10   ; __buf_7
   local.get 2   ; __off_1
   string.const 6   ; " "
   call 6   ; std_core$write_string_at
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
-  struct.get 12 1   ; snippet$Slot.tag
+  struct.get 13 1   ; snippet$Slot.tag
   ref.cast 7   ; i32
   i32.to_i64
   local.set 3   ; $cast_14
-  local.get 8   ; __buf_5
+  local.get 10   ; __buf_7
   local.get 2   ; __off_1
   local.get 3   ; $cast_14
   call 7   ; std_core$write_int
   local.set 2   ; __off_1
-  local.get 8   ; __buf_5
+  local.get 10   ; __buf_7
   local.get 2   ; __off_1
   call 5   ; std_core$finish_buffer
-  call 11   ; std_console$println__string
+  call 12   ; std_console$println__string
   local.get 1   ; __buf_0
-  call.import 5   ; snippet$flip_slot
+  call.import 6   ; snippet$flip_slot
   local.get 1   ; __buf_0
-  struct.get 12 0   ; snippet$Slot.handle
+  struct.get 13 0   ; snippet$Slot.handle
   local.get 0   ; a
   call 1   ; snippet$describe_handle
-  local.tee 6   ; $call_38
+  local.tee 8   ; $call_55
   string.byte_len
   local.set 2   ; __off_1
   i64.const 27
   local.get 2   ; __off_1
   i64.add
   buffer.new
-  local.set 8   ; __buf_5
+  local.set 10   ; __buf_7
   i64.const 0
   local.set 2   ; __off_1
-  local.get 8   ; __buf_5
+  local.get 10   ; __buf_7
   local.get 2   ; __off_1
-  string.const 8   ; "slot: "
+  string.const 9   ; "slot: "
   call 6   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.get 8   ; __buf_5
+  local.get 10   ; __buf_7
   local.get 2   ; __off_1
-  local.get 6   ; $call_38
+  local.get 8   ; $call_55
   call 6   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.get 8   ; __buf_5
+  local.get 10   ; __buf_7
   local.get 2   ; __off_1
   string.const 6   ; " "
   call 6   ; std_core$write_string_at
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
-  struct.get 12 1   ; snippet$Slot.tag
+  struct.get 13 1   ; snippet$Slot.tag
   ref.cast 7   ; i32
   i32.to_i64
   local.set 3   ; $cast_14
-  local.get 8   ; __buf_5
+  local.get 10   ; __buf_7
   local.get 2   ; __off_1
   local.get 3   ; $cast_14
   call 7   ; std_core$write_int
   local.set 2   ; __off_1
-  local.get 8   ; __buf_5
+  local.get 10   ; __buf_7
   local.get 2   ; __off_1
   call 5   ; std_core$finish_buffer
-  call 11   ; std_console$println__string
+  call 12   ; std_console$println__string
+  local.get 0   ; a
+  retag 6   ; snippet$Handle
+  i32.const 0
+  struct.new 13   ; snippet$Slot
+  local.tee 1   ; __buf_0
+  call.import 6   ; snippet$flip_slot
+  local.get 1   ; __buf_0
+  struct.get 13 0   ; snippet$Slot.handle
+  local.get 0   ; a
+  call 1   ; snippet$describe_handle
+  local.tee 8   ; $call_55
+  string.byte_len
+  local.set 2   ; __off_1
+  i64.const 33
+  local.get 2   ; __off_1
+  i64.add
+  buffer.new
+  local.set 10   ; __buf_7
+  i64.const 0
+  local.set 2   ; __off_1
+  local.get 10   ; __buf_7
+  local.get 2   ; __off_1
+  string.const 10   ; "built slot: "
+  call 6   ; std_core$write_string_at
+  local.set 2   ; __off_1
+  local.get 10   ; __buf_7
+  local.get 2   ; __off_1
+  local.get 8   ; $call_55
+  call 6   ; std_core$write_string_at
+  local.set 2   ; __off_1
+  local.get 10   ; __buf_7
+  local.get 2   ; __off_1
+  string.const 6   ; " "
+  call 6   ; std_core$write_string_at
+  local.set 2   ; __off_1
+  local.get 1   ; __buf_0
+  struct.get 13 1   ; snippet$Slot.tag
+  ref.cast 7   ; i32
+  i32.to_i64
+  local.set 3   ; $cast_14
+  local.get 10   ; __buf_7
+  local.get 2   ; __off_1
+  local.get 3   ; $cast_14
+  call 7   ; std_core$write_int
+  local.set 2   ; __off_1
+  local.get 10   ; __buf_7
+  local.get 2   ; __off_1
+  call 5   ; std_core$finish_buffer
+  call 12   ; std_console$println__string
   i32.const 0
   return
 end
@@ -516,7 +610,24 @@ fn 7 std_core$write_int (ref,i64,i64) -> i64
   return
 end
 
-fn 8 std_console$write (u8,string) -> void
+fn 8 std_core$write_bool (ref,i64,bool) -> i64
+  local.get 2   ; arg 2
+  if $L0 void
+  else
+    local.get 0   ; arg 0
+    local.get 1   ; arg 1
+    string.const 12   ; "false"
+    call 6   ; std_core$write_string_at
+    return
+  end $L0
+  local.get 0   ; arg 0
+  local.get 1   ; arg 1
+  string.const 11   ; "true"
+  call 6   ; std_core$write_string_at
+  return
+end
+
+fn 9 std_console$write (u8,string) -> void
   local buf ref
   local sent i64
   local $len_7 i64
@@ -527,12 +638,12 @@ fn 8 std_console$write (u8,string) -> void
   local $cast_17 i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 9   ; std_console$write_text
+  call 10   ; std_console$write_text
   if $L0 void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 6   ; std_core$Runtime$bytes
+  call.import 7   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -551,14 +662,14 @@ fn 8 std_console$write (u8,string) -> void
       local.get 2   ; buf
       local.get 3   ; sent
       local.get 5   ; $len_9
-      array.slice 15   ; u8[]
+      array.slice 16   ; u8[]
       local.tee 6   ; chunk
       array.len
       local.set 7   ; $len_12
       local.get 0   ; arg 0
       local.get 6   ; chunk
       local.get 7   ; $len_12
-      call 10   ; std_console$write_bytes
+      call 11   ; std_console$write_bytes
       local.tee 8   ; n
       i32.const 0
       i32.le
@@ -578,12 +689,12 @@ fn 8 std_console$write (u8,string) -> void
   return
 end
 
-fn 9 std_console$write_text (u8,string) -> bool
+fn 10 std_console$write_text (u8,string) -> bool
   bool.const false
   return
 end
 
-fn 10 std_console$write_bytes (u8,ref,i64) -> i32
+fn 11 std_console$write_bytes (u8,ref,i64) -> i32
   local fd i32
   local written i64
   local.get 0   ; arg 0
@@ -599,16 +710,16 @@ fn 10 std_console$write_bytes (u8,ref,i64) -> i32
   local.get 3   ; fd
   local.get 1   ; arg 1
   local.get 2   ; arg 2
-  call.import 7   ; system_posix$sys_write
+  call.import 8   ; system_posix$sys_write
   local.tee 4   ; written
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 8   ; system_posix$sys_last_errno
+    call.import 9   ; system_posix$sys_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 9   ; system_posix$sys_end_on_broken_pipe
+      call.import 10   ; system_posix$sys_end_on_broken_pipe
       local.get 4   ; written
       i64.to_i32
       return
@@ -622,14 +733,14 @@ fn 10 std_console$write_bytes (u8,ref,i64) -> i32
   return
 end
 
-fn 11 std_console$println__string (string) -> void
+fn 12 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
-  string.const 9   ; "\n"
+  string.const 13   ; "\n"
   call 4   ; concat_2
   local.set 1   ; $call_3
   i32.const 0
   local.get 1   ; $call_3
-  call 8   ; std_console$write
+  call 9   ; std_console$write
   return
 end

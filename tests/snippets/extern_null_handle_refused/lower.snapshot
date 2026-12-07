@@ -1,0 +1,81 @@
+# Lower
+
+## snippet
+  snippet.handle_of :: fn(key: i32) -> Handle  // snippet$handle_of
+  snippet.maybe_handle_of :: fn(key: i32) -> Handle | null  // snippet$maybe_handle_of
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "handle 1 found: ")
+          __off_3 = std.core.write_bool(__buf_2, __off_3, {
+              __eq_l_0: Handle | null = snippet.maybe_handle_of(1)
+              __eq_r_1: Handle = snippet.handle_of(1)
+              (__eq_l_0 is Handle) && (Handle(__eq_l_0) == __eq_r_1)
+          } :bool)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(29))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "maybe handle 2 is null: ")
+          __off_5 = std.core.write_bool(__buf_4, __off_5, snippet.maybe_handle_of(2) is null)
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      std.console.println<string>("asking for handle 2")
+      snippet.handle_of(2)
+      return 0
+  }
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  snippet$Handle$Equals$equals :: fn(self: Handle, other: Handle) -> bool {
+      self == other
+  }
+  snippet$Handle$Equals$equals$guard :: fn(self: Handle, other: Any) -> bool {
+      (other is Handle) && snippet$Handle$Equals$equals(self, Handle(other))
+  }
+  vtable std.core.Equals.equals for Handle  snippet$Handle$Equals$equals$guard
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard
+  system/windows
+    fn system_windows$Handle$Equals$equals
+    fn system_windows$Handle$Equals$equals$guard

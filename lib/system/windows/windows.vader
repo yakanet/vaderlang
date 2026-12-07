@@ -44,9 +44,10 @@ export STD_INPUT_HANDLE: u32 : 0xFFFF_FFF6
 /// `GetStdHandle`. Returns `INVALID_HANDLE_VALUE` on failure.
 ///
 /// @param which  one of the `STD_*_HANDLE` selectors.
-/// @return       the standard device's handle.
+/// @return       the standard device's handle, null when the process has none
+///               (one with no console, which nothing gave a handle).
 @extern(KERNEL32, "GetStdHandle")
-export get_std_handle :: fn(which: u32) -> Handle
+export get_std_handle :: fn(which: u32) -> Handle | null
 
 /// `ALL_PROCESSOR_GROUPS`: asks `GetActiveProcessorCount` for every group, not
 /// just the caller's (a group holds at most 64 processors).
@@ -678,9 +679,9 @@ export StartupInfo :: struct {
     wShowWindow:     u16
     cbReserved2:     u16
     lpReserved2:     u64
-    hStdInput:       Handle
-    hStdOutput:      Handle
-    hStdError:       Handle
+    hStdInput:       Handle | null
+    hStdOutput:      Handle | null
+    hStdError:       Handle | null
 }
 
 /// `PROCESS_INFORMATION`: what `CreateProcess` hands back. The handles are null

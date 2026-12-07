@@ -1,0 +1,8 @@
+# stdout
+handle 1 found: true
+maybe handle 2 is null: true
+asking for handle 2
+# stderr
+vader: trap: `handle_of` returned NULL, which its declaration does not allow
+# exit
+134

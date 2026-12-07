@@ -630,7 +630,10 @@ static vader_string_t vader_host_system_posix$dirent_name(void* a0) {
 	VADER_FOREIGN_ENTER("vader_dirent_name");
 	const char* r = vader_dirent_name(a0);
 	VADER_FOREIGN_LEAVE();
-	vader_string_t out = r == NULL ? vader_atom_intern("", 0) : vader_atom_intern(r, strlen(r));
+	if (r == NULL) {
+		vader_trap("`vader_dirent_name` returned NULL, which its declaration does not allow");
+	}
+	vader_string_t out = vader_atom_intern(r, strlen(r));
 	return out;
 }
 

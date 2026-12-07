@@ -247,6 +247,13 @@ export BcImport :: struct {
     blocking: bool = false
 }
 
+/// The message a call of `imp` stops the program with when C returns NULL for
+/// a result declared without `| null`: the same on every engine.
+///
+/// @param imp  the `@extern` whose call returned NULL.
+export undeclared_null_message :: fn(imp: BcImport) -> string =
+    "`${imp.extern_name}` returned NULL, which its declaration does not allow"
+
 /// What the interpreter opens before resolving the symbol of `imp`: the name of
 /// its library, `""` for the running process.
 ///

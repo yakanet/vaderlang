@@ -135,6 +135,9 @@ static void* vader_host_snippet$utc_time(int64_t a0) {
 	VADER_FOREIGN_ENTER("gmtime");
 	void* r = gmtime(&p0);
 	VADER_FOREIGN_LEAVE();
+	if (r == NULL) {
+		vader_trap("`gmtime` returned NULL, which its declaration does not allow");
+	}
 	return r;
 }
 
@@ -142,7 +145,10 @@ static vader_string_t vader_host_snippet$format_time(void* a0) {
 	VADER_FOREIGN_ENTER("asctime");
 	const char* r = asctime(a0);
 	VADER_FOREIGN_LEAVE();
-	vader_string_t out = r == NULL ? vader_atom_intern("", 0) : vader_atom_intern(r, strlen(r));
+	if (r == NULL) {
+		vader_trap("`asctime` returned NULL, which its declaration does not allow");
+	}
+	vader_string_t out = vader_atom_intern(r, strlen(r));
 	return out;
 }
 

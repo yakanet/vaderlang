@@ -838,6 +838,9 @@ static void* vader_host_snippet$copy_bools(void* a0, void* a1, uint64_t a2) {
 	VADER_FOREIGN_ENTER("memcpy");
 	void* r = memcpy((void*) s0.ptr, s1.ptr, a2);
 	VADER_FOREIGN_LEAVE();
+	if (r == NULL) {
+		vader_trap("`memcpy` returned NULL, which its declaration does not allow");
+	}
 	return r;
 }
 
@@ -847,6 +850,9 @@ static void* vader_host_snippet$copy_chars(void* a0, void* a1, uint64_t a2) {
 	VADER_FOREIGN_ENTER("memcpy");
 	void* r = memcpy((void*) s0.ptr, s1.ptr, a2);
 	VADER_FOREIGN_LEAVE();
+	if (r == NULL) {
+		vader_trap("`memcpy` returned NULL, which its declaration does not allow");
+	}
 	return r;
 }
 
@@ -856,6 +862,9 @@ static void* vader_host_snippet$copy_f32s(void* a0, void* a1, uint64_t a2) {
 	VADER_FOREIGN_ENTER("memcpy");
 	void* r = memcpy((void*) s0.ptr, s1.ptr, a2);
 	VADER_FOREIGN_LEAVE();
+	if (r == NULL) {
+		vader_trap("`memcpy` returned NULL, which its declaration does not allow");
+	}
 	return r;
 }
 
@@ -865,6 +874,9 @@ static void* vader_host_snippet$copy_f64s(void* a0, void* a1, uint64_t a2) {
 	VADER_FOREIGN_ENTER("memcpy");
 	void* r = memcpy((void*) s0.ptr, s1.ptr, a2);
 	VADER_FOREIGN_LEAVE();
+	if (r == NULL) {
+		vader_trap("`memcpy` returned NULL, which its declaration does not allow");
+	}
 	return r;
 }
 

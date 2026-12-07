@@ -1,9 +1,11 @@
 # stdout
 nulls lent: 2
 handles lent: 0
+handle passed: true false
 swapped: anchor null
 swapped handles: null anchor
 slot: anchor 1
 slot: null 2
+built slot: null 2
 # exit
 0
