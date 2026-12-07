@@ -532,7 +532,7 @@ count: int: 0                    // error: there is no type `int`
 
 - The eight integer types are ranges of `Int` (*Range types*, below), declared in the `std/core` prelude: a program built without the standard library has none of them.
 - Each numeric type has one name, giving its kind and width: no `int`, `long`, `float`, `double` or `byte`.
-- No integer type takes the width of the target: a foreign `size_t` is a `u64` that the `type` of `@c` spells for C (§13), and a `CPointer` reads as an `i64` or a `u64`.
+- No integer type takes the width of the target: a foreign `size_t` is a `u64` that the `type` of `@c` spells for C (§13), and a `CPointer` converts to and from an `i64` or a `u64`.
 - A length, an index and a size are an `i64` on every target: `len()`, `byte_len()`, `@size_of(T)`.
 
 ```vader
@@ -4225,7 +4225,7 @@ A `string` argument reaches C as a NUL-terminated UTF-8 `const char*`, valid for
 
 A result declared without `| null` says C never returns `NULL` there: a `NULL` `string`, `CPointer` or distinct type over `CPointer` stops the program with a trap naming the C function. Where `NULL` means something, the result is declared `string | null` or `CPointer | null`, and the `NULL` comes back as `null` (`getenv`, `readdir`).
 
-`CPointer` (§4 *Primitive types*) is an address C hands out: a program receives it, passes it back and compares it, but cannot read through it or build one. `Handle :: CPointer`, a distinct type, names a kind of handle. Wherever `CPointer | null` crosses, a parameter, a result, an element of a lent array or a field of a mirror, its `null` is `NULL` in C: an out-parameter C fills with a pointer is lent as a `(CPointer | null)[]` holding `[null]`. `CPointer | null` narrows on `NULL` alone: a sentinel that is not `NULL` (`INVALID_HANDLE_VALUE`, `MAP_FAILED`, both `-1`) is tested through `i64(p)` or `u64(p)`, which hold an address on every target. Converting a `CPointer` to a narrower integer or a float, or an integer to a `CPointer`, is an error.
+`CPointer` (§4 *Primitive types*) is an address C hands out: a program receives it, passes it back and compares it, but cannot read through it. `Handle :: CPointer`, a distinct type, names a kind of handle. Wherever `CPointer | null` crosses, a parameter, a result, an element of a lent array or a field of a mirror, its `null` is `NULL` in C: an out-parameter C fills with a pointer is lent as a `(CPointer | null)[]` holding `[null]`. `CPointer | null` narrows on `NULL` alone: a sentinel that is not `NULL` (`INVALID_HANDLE_VALUE`, `MAP_FAILED`, both `-1`) is tested through `i64(p)` or `u64(p)`, which hold an address on every target. One that C takes is built the other way: `CPointer(-1)` is sqlite's `SQLITE_TRANSIENT`, a destructor no symbol holds. Converting a `CPointer` to a narrower integer or a float, or one of those to a `CPointer`, is an error.
 
 An array crosses as a pointer to its first element; a length the callee wants is a parameter of its own.
 

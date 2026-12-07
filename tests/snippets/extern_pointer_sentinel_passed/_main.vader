@@ -1,0 +1,27 @@
+// A sentinel C takes where a pointer goes, built from its address: sqlite's
+// `SQLITE_TRANSIENT` is the destructor `-1`, which no symbol holds. C sees the
+// very address on both engines, through a prototype taking a function pointer.
+
+module "snippet"
+
+import "std/console"
+
+TRANSIENT :: CPointer(-1)
+
+Handle :: CPointer
+
+INVALID :: Handle(-1)
+
+@c_header("helper.h")
+@extern
+destructor_kind :: fn(destructor: CPointer | null) -> i32
+
+main :: fn() -> i32 {
+    println("null: ${destructor_kind(null)}")
+    println("transient: ${destructor_kind(TRANSIENT)}")
+    address: i64: 8
+    println("other: ${destructor_kind(CPointer(address))}")
+    // A distinct type over `CPointer` is built the same way, and compares as one.
+    println("invalid: ${INVALID == Handle(-1)}")
+    return 0
+}
