@@ -473,7 +473,8 @@ export exec_fn :: fn(state: VmState, mangled: string, args: Value[] = []) -> VmR
     no_args: string[]: []
     ran :: run_entry(state, idx, no_args, null, false, null, args)
     outcome :: without_frames(after_entry(ran, "the test"))
-    release_callbacks(state)
+    // Only its own: the tests of a process may run side by side.
+    release_callbacks((s) -> s === state)
     return outcome
 }
 
@@ -593,10 +594,11 @@ export exec_entry :: fn(
     state: VmState, entry_index: i32, host_argv: string[], capture: Value[] | null, is_comptime: bool,
     debug: DebugController | null,
 ) -> VmResult {
+    // The program run before in the process has ended. Its slots stayed bound for
+    // an `atexit` handler, as this one's will.
+    release_callbacks((s) -> s !== state)
     ran :: run_entry(state, entry_index, host_argv, capture, is_comptime, debug)
-    outcome :: without_frames(after_main(ran, state.io))
-    release_callbacks(state)
-    return outcome
+    return without_frames(after_main(ran, state.io))
 }
 
 // `outcome`, a call past `MAX_FRAME_DEPTH` reduced to its trap.

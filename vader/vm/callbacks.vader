@@ -5,8 +5,10 @@
 // (`runtime/c/rt/ffi.c`): one returning a word, one a `double`. Each forwards
 // its number, six word arguments and six floating ones to `enter_callback`,
 // which runs the function bound to that slot on a fresh register file, on the
-// thread C called from, and returns the bits of its result. A slot stays bound
-// until the entry that bound it has returned (`exec_entry`, `exec_fn`).
+// thread C called from, and returns the bits of its result. A slot a test binds
+// stays bound until the test has returned (`exec_fn`); one a program binds, until
+// another program starts in the process (`exec_entry`), so that an `atexit`
+// handler may still call it once `main` has returned.
 //
 // C passes words and floats in registers of their own on SysV and AAPCS64, so a
 // slot reads the arguments of each class in order, whatever the callback
@@ -72,13 +74,13 @@ callback_address :: fn(state: VmState, function: i32) -> i64 | Trap {
     return Trap { .message = "C receives the Vader function `${name}`, ${unforwarded}" }
 }
 
-// Free the slots bound to functions of `state`, whose entry has returned and
-// whose threads have ended: C must not call them any more.
-release_callbacks :: fn(state: VmState) -> void {
+// Free the slots bound to functions of the states `released` picks, whose entry
+// has returned and whose threads have ended: C must not call them any more.
+release_callbacks :: fn(released: fn(VmState) -> bool) -> void {
     slots :: vm_callbacks()
     for slot in 0..<slots.len() {
         binding :: slots[slot]
-        if binding != null && binding.state === state {
+        if binding != null && released(binding.state) {
             slots[slot] = null
         }
     }
