@@ -21,7 +21,7 @@
       snippet$step_value$extern_import(i64(11))
   }
   snippet.first_ones :: fn(values: i32[]) -> i32 {  // snippet$first_ones
-      if (i64(2) < i64(0)) || (@array.len(values) < i64(2)) {
+      if @array.len(values) < i64(2) {
           @unreachable("`first_ones`: `values` holds fewer elements than `count` says, or `count` is negative")
       }
       snippet$first_ones$extern_import(values, i64(2))

@@ -196,19 +196,13 @@ static int64_t snippet$step_value(void) {
 }
 
 static int32_t snippet$first_ones(void* l0) {
-	bool l1;
 	int64_t t0;
 	int32_t t1;
 	void** gc_raw_roots[1] = { &l0 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	if ((INT64_C(2) < INT64_C(0))) {
-		l1 = true;
-	} else {
-		t0 = vader_array_length(((vader_array_t*) l0));
-		l1 = (t0 < INT64_C(2));
-	}
-	if (!(l1)) {
+	t0 = vader_array_length(((vader_array_t*) l0));
+	if (!((t0 < INT64_C(2)))) {
 		t1 = vader_host_snippet$first_ones$extern_import(l0, INT64_C(2));
 		{ int32_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}

@@ -250,9 +250,8 @@ output_cell :: fn(ctx: FnLowerCtx, p: LoweredParam, index: i64, span: Span) -> O
 }
 
 // `if count < 0 || lent.len() < count { trap }`, the check that the array `lent`,
-// parameter `index`, holds the `length` elements C reads or writes through it; a
-// literal is never negative. A `u64` past `i64` turns negative in the conversion,
-// and traps too.
+// parameter `index`, holds the `length` elements C reads or writes through it.
+// A `u64` past `i64` turns negative in the conversion, and traps too.
 length_check :: fn(
     fn_decl: FnDecl,
     index: i64,
@@ -271,7 +270,7 @@ length_check :: fn(
         .left = held,
         .right = count,
     }
-    short :: if length is LengthOfParameter {
+    short :: if may_be_negative(count) {
         or_all(span, [bound_test(count, .Lt, 0, TY_I64, span), too_few])
     } else {
         too_few
@@ -295,8 +294,15 @@ length_count :: fn(
     if equals_type(params[length.index].type, TY_I64) {
         return value
     }
+    // A parameter `@c_fixed` gives a literal: the count is that number.
+    if value is LoweredIntLit {
+        return LoweredIntLit { ...value, .type = TY_I64 }
+    }
     return LoweredCast { .span, .type = TY_I64, .value }
 }
+
+// Whether the count `count` may be negative: anything but a literal at least 0.
+may_be_negative :: fn(count: LoweredExpr) -> bool = count !is LoweredIntLit || count.value < 0
 
 // What the trap of `length_check` on parameter `index` says went wrong.
 length_shortfall :: fn(

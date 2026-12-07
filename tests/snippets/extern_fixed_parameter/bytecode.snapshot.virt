@@ -65,28 +65,17 @@ fn 4 snippet$step_value () -> i64
 end
 
 fn 5 snippet$first_ones (ref) -> i32
-  local or_res bool
+  local.get 0   ; arg 0
+  array.len
   i64.const 2
-  i64.const 0
   i64.lt
   if $L0 void
-    bool.const true
-    local.set 1   ; or_res
-  else
-    local.get 0   ; arg 0
-    array.len
-    i64.const 2
-    i64.lt
-    local.set 1   ; or_res
-  end $L0
-  local.get 1   ; or_res
-  if $L1 void
   else
     local.get 0   ; arg 0
     i64.const 2
     call.import 5   ; snippet$first_ones$extern_import
     return
-  end $L1
+  end $L0
   unreachable "`first_ones`: `values` holds fewer elements than `count` says, or `count` is negative"
 end
 
