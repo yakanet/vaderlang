@@ -579,9 +579,13 @@ EXTERN_SIGNATURE_SOURCE :: r"""
     @extern
     scaled :: fn(@c(.Out) low: i32, factor: i32) -> void
 
+    @extern
+    fill :: fn(@c(.Writes, length = count) buffer: u8[], count: u64) -> i64
+
     main :: fn() -> i32 {
         [rc, a, b] :: split_pair("1 2.5")
-        return rc + a + scaled(77)
+        buffer: u8[]: [0] * 4
+        return rc + a + scaled(77) + i32(fill(buffer, 4))
     }
     """
 
@@ -611,6 +615,18 @@ test_signature_help_of_an_extern_skips_the_omitted_parameters :: fn() -> void {
     )
     assert_eq(signature_label(results[0]), "scaled(factor: i32) -> i32")
     assert_eq(int_at(results[0], ["activeParameter"]), 0)
+}
+
+// A call writes no `@c`: what C does with a parameter is the declaration's.
+@test
+test_signature_help_of_an_extern_leaves_out_what_c_does :: fn() -> void {
+    src :: EXTERN_SIGNATURE_SOURCE
+    results :: drive(
+        "signature_extern_access",
+        src,
+        [ask_at("textDocument/signatureHelp", position_of(src, "buffer, 4", 0))],
+    )
+    assert_eq(signature_label(results[0]), "fill(buffer: u8[], count: u64) -> i64")
 }
 
 SHADOWED_SOURCE :: r"""
@@ -775,6 +791,20 @@ test_hover_on_a_named_argument_shows_its_field :: fn() -> void {
     shown :: hover_value(results[0])
     assert("tags: string[] = []" in shown, shown)
     assert("Where the route is listed." in shown, shown)
+}
+
+// A named argument of `@c`, a decorator of the compiler, shows its field too.
+@test
+test_hover_on_a_named_argument_of_c_shows_its_field :: fn() -> void {
+    src :: EXTERN_SIGNATURE_SOURCE
+    results :: drive(
+        "hover_c_argument",
+        src,
+        [ask_at("textDocument/hover", position_of(src, "length =", 1))],
+    )
+    shown :: hover_value(results[0])
+    assert("length: CLength" in shown, shown)
+    assert("How many elements C reads or writes through an array" in shown, shown)
 }
 
 // A decorated field shows its decorators.

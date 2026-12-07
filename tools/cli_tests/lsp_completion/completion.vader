@@ -162,6 +162,31 @@ test_completion_shows_a_locals_inferred_type_as_detail :: fn() -> void {
     assert_eq(detail_of(list, "mk"), "fn() -> i32")
 }
 
+EXTERN_DETAIL_SOURCE :: r"""
+    module "lsptest"
+
+    @extern
+    split_pair :: fn(text: string, @c(.Out) first: i32, @c(.Writes) count: i32) -> i32
+
+    main :: fn() -> i32 {
+        [rc, first, count] :: split_pair("1 2", 0)
+        return rc + first + count
+    }
+    """
+
+@test
+test_completion_shows_an_extern_as_it_is_called :: fn() -> void {
+    // Line 7 is `        return rc + ...`: the output is left out, `@c` with it,
+    // and what C wrote comes back after its result.
+    results :: drive(
+        "extern_detail",
+        EXTERN_DETAIL_SOURCE,
+        [complete_at(Spot { .line = 7, .character = 8 })],
+    )
+    list :: results[0]
+    assert_eq(detail_of(list, "split_pair"), "fn(text: string, count: i32) -> [i32, i32, i32]")
+}
+
 // A namespace alias is a name in scope like any other: completing the start of a
 // qualified name offers the alias itself.
 NAMESPACE_ALIAS_SOURCE :: r"""

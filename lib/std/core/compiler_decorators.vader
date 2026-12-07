@@ -125,19 +125,7 @@ export CAccess :: enum {
 
 /// On a parameter of an `@extern` function, or before its result type: what C
 /// does with the value. The call does what it says, on both engines, and the
-/// caller only handles Vader values.
-///
-/// - `access`: `.Reads`, `.Writes`, `.Out`, for what C does through the address
-///   of a parameter. The default, `.Reads`, only counts when written.
-/// - `length`: how many elements C reads or writes through an array, or points
-///   to in what it hands out: another parameter, or an integer literal. An
-///   output that gives the length of the result is not returned.
-/// - `frees`: the function that gives back to C the `string` or array it hands
-///   out, once the call copied it.
-/// - `type`: the C spelling of an integer, or of what an array points to
-///   (`"size_t"`, `"unsigned char"`).
-///
-/// It says at least one of them.
+/// caller only handles Vader values. It says at least one of its fields.
 ///
 /// ```
 /// @extern(LIBC, "read")
@@ -150,9 +138,18 @@ export CAccess :: enum {
 /// strdup :: fn(s: string) -> @c(frees = free) string
 /// ```
 export c :: decorator(.Parameter, .Result) {
+    /// What C does through the address of a parameter. The default, `.Reads`,
+    /// only counts when written.
     access: CAccess = .Reads
+    /// How many elements C reads or writes through an array, or points to in
+    /// what it hands out: another parameter, or an integer literal. An output
+    /// that gives the length of the result is not returned.
     length: CLength = CLength {}
+    /// The function that gives back to C the `string` or array it hands out,
+    /// once the call copied it.
     frees:  CArgument = CArgument {}
+    /// The C spelling of an integer, or of what an array points to (`"size_t"`,
+    /// `"unsigned char"`), checked against the header by a native build.
     type:   string = ""
 }
 
