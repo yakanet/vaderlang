@@ -44,7 +44,7 @@ static void* __lambda_vader_front_dead__code_0(void* l0) {
 	vader_gc_top = &gc_frame;
 	l1 = ((vader_struct_vader_front_dead__code$DeadExport_t*) l0)->f_name_span;
 	l2 = ((vader_struct_vader_front_dead__code$DeadExport_t*) l0)->f_name;
-	l2 = concat_3(1341u, l2, 1521u);
+	l2 = concat_3(1341u, l2, 1520u);
 	t0 = toolchain_diagnostics$warning((uint8_t) 9, l1, l2);
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -462,7 +462,7 @@ void vader_front_dead__code$check_dead_code(void* l0, vader_string_t l1, void* l
 		if (!(t1)) {
 			l8 = ((vader_struct_vader_front_dead__code$DeadDecl_t*) l7)->f_name_span;
 			l20 = ((vader_struct_vader_front_dead__code$DeadDecl_t*) l7)->f_name;
-			l21 = concat_3(1341u, l20, 1521u);
+			l21 = concat_3(1341u, l20, 1520u);
 			l9 = toolchain_diagnostics$warning((uint8_t) 4, l8, l21);
 			vader_array_push_ref((vader_array_t*) l2, l9);
 		}

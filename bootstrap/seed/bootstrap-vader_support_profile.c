@@ -494,17 +494,17 @@ static vader_string_t vader_support_profile$phase_name(uint8_t l0) {
 	} else if (l0 == INT32_C(4)) {
 		l1 = 3206u;
 	} else if (l0 == INT32_C(5)) {
-		l1 = 2312u;
+		l1 = 2311u;
 	} else if (l0 == INT32_C(6)) {
-		l1 = 2313u;
+		l1 = 2312u;
 	} else if (l0 == INT32_C(7)) {
 		l1 = 2514u;
 	} else if (l0 == INT32_C(8)) {
-		l1 = 2234u;
+		l1 = 2233u;
 	} else if (l0 == INT32_C(9)) {
-		l1 = 2248u;
+		l1 = 2247u;
 	} else if (l0 == INT32_C(10)) {
-		l1 = 2309u;
+		l1 = 2308u;
 	} else if (l0 == INT32_C(11)) {
 		l1 = 2942u;
 	} else if (l0 == INT32_C(12)) {
@@ -1006,7 +1006,7 @@ static vader_string_t vader_support_profile$stage_detail(void* l0) {
 	if ((t0 > INT64_C(0))) {
 		t0 = ((vader_struct_vader_support_profile$StageTime_t*) l0)->f_bodies_ns;
 		l2 = vader_support_profile$display_duration(t0);
-		l2 = concat_2(2178u, l2);
+		l2 = concat_2(2177u, l2);
 		vader_array_push_scalar((vader_array_t*) l1, vader_box_string(699u, l2));
 		l2 = 442u;
 		t1 = std_string$join(l1, l2);

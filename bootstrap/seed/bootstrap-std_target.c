@@ -9,7 +9,7 @@ vader_string_t std_target$Arch$std_core$Display$to_string(uint8_t l0) {
 		return l1;
 	}
 	if (l0 == INT32_C(1)) {
-		l1 = 2098u;
+		l1 = 2097u;
 	} else {
 		if (!(l0 == INT32_C(2))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
@@ -50,7 +50,7 @@ vader_string_t std_target$Os$std_core$Display$to_string(uint8_t l0) {
 		if (!(l0 == INT32_C(4))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
-		l1 = 2198u;
+		l1 = 2197u;
 	}
 	return l1;
 }

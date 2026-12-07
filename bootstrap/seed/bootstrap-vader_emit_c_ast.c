@@ -2927,7 +2927,7 @@ static void vader_emit_c_ast$write_expression(void* l0, void* l1) {
 		if ((t0 < INT32_C(0))) {
 			l2 = (void*) vader_buffer_new((size_t) INT64_C(85));
 			l3 = INT64_C(0);
-			l3 = std_core$write_string_at(l2, l3, 2251u);
+			l3 = std_core$write_string_at(l2, l3, 2250u);
 			t0 = ((vader_struct_vader_emit_c_ast$CTemporary_t*) l1)->f_id;
 			l4 = ((int64_t) (int32_t) t0);
 			l3 = std_core$write_int(l2, l3, l4);
@@ -3744,7 +3744,7 @@ static void vader_emit_c_ast$write_statements(void* l0, void* l1, int64_t l2, in
 			}
 			vader_emit_c_ast$indent(l0, l4);
 			l30 = ((vader_struct_vader_emit_c_ast$CBreak_t*) l6)->f_condition;
-			vader_emit_c_ast$write_jump(l0, l30, 2195u);
+			vader_emit_c_ast$write_jump(l0, l30, 2194u);
 			vader_emit_c_ast$end_line(l0);
 		}
 		l5 = (l5 + INT64_C(1));
@@ -3782,7 +3782,7 @@ static void vader_emit_c_ast$write_switch(void* l0, void* l1, int32_t l2) {
 		l6 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) l4);
 		l7 = vader_chk_add(i32, l2, INT32_C(1));
 		vader_emit_c_ast$indent(l0, l7);
-		vader_emit_c_ast$append(l0, 2307u);
+		vader_emit_c_ast$append(l0, 2306u);
 		l8 = ((vader_struct_vader_emit_c_ast$CCase_t*) l6)->f_value;
 		vader_emit_c_ast$write_expression(l0, l8);
 		vader_emit_c_ast$append(l0, 568u);

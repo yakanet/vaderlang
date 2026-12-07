@@ -172,7 +172,7 @@ vader_box_t vader_support_target$parse_os(vader_string_t l0) {
 		l1 = vader_box_i32(664u, INT32_C(2));
 	} else if (l0 == 3858u) {
 		l1 = vader_box_i32(664u, INT32_C(3));
-	} else if (l0 == 2198u) {
+	} else if (l0 == 2197u) {
 		l1 = vader_box_i32(664u, INT32_C(4));
 	} else {
 		l1 = vader_box_obj(0u, NULL);

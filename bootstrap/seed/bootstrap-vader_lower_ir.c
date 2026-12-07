@@ -48,7 +48,7 @@ void __lambda_vader_lower_ir_0(void* l0, void* l1) {
 		l3 = ((vader_struct_vader_lower_ir$LoweredYield_t*) l1)->f_span;
 		l4 = ((vader_struct___lambda_env_vader_lower_ir_1_t*) l0)->f_cap_1;
 		l5 = ((vader_struct___lambda_env_vader_lower_ir_1_t*) l0)->f_cap_2;
-		l4 = concat_5(2037u, l4, 1745u, l5, 1718u);
+		l4 = concat_5(2036u, l4, 1744u, l5, 1717u);
 		l3 = toolchain_diagnostics$internal_error((uint8_t) 0, l3, l4);
 		vader_array_push_ref((vader_array_t*) l2, l3);
 		{ vader_gc_top = gc_frame.prev; return; }
@@ -114,7 +114,7 @@ void* vader_lower_ir$bare_capture_error(void* l0, vader_string_t l1) {
 	vader_gc_top = &gc_frame;
 	l2 = ((vader_struct_vader_lower_ir$LoweredLet_t*) l0)->f_span;
 	l3 = ((vader_struct_vader_lower_ir$LoweredLet_t*) l0)->f_name;
-	l3 = concat_5(1341u, l3, 1467u, l1, 1461u);
+	l3 = concat_5(1341u, l3, 1466u, l1, 1460u);
 	t0 = toolchain_diagnostics$internal_error((uint8_t) 9, l2, l3);
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -122,7 +122,7 @@ void* vader_lower_ir$bare_capture_error(void* l0, vader_string_t l1) {
 vader_string_t vader_lower_ir$binary_op_name(uint8_t l0) {
 	vader_string_t l1;
 	if (l0 == INT32_C(0)) {
-		l1 = 2031u;
+		l1 = 2030u;
 		return l1;
 	}
 	if (l0 == INT32_C(1)) {
@@ -138,13 +138,13 @@ vader_string_t vader_lower_ir$binary_op_name(uint8_t l0) {
 	} else if (l0 == INT32_C(6)) {
 		l1 = 3307u;
 	} else if (l0 == INT32_C(7)) {
-		l1 = 2170u;
+		l1 = 2169u;
 	} else if (l0 == INT32_C(8)) {
-		l1 = 2171u;
+		l1 = 2170u;
 	} else if (l0 == INT32_C(9)) {
-		l1 = 2174u;
+		l1 = 2173u;
 	} else if (l0 == INT32_C(10)) {
-		l1 = 2082u;
+		l1 = 2081u;
 	} else if (l0 == INT32_C(11)) {
 		l1 = 3160u;
 	} else if (l0 == INT32_C(12)) {
@@ -160,7 +160,7 @@ vader_string_t vader_lower_ir$binary_op_name(uint8_t l0) {
 	} else if (l0 == INT32_C(17)) {
 		l1 = 2728u;
 	} else if (l0 == INT32_C(18)) {
-		l1 = 2033u;
+		l1 = 2032u;
 	} else if (l0 == INT32_C(19)) {
 		l1 = 3415u;
 	} else {
@@ -1225,7 +1225,7 @@ void* vader_lower_ir$mk_array_repeat(void* l0, void* l1, void* l2, void* l3) {
 	vader_obj_header_init(_a3_obj, 2108u);
 	_a3_obj->f_span = l3;
 	_a3_obj->f_type = l2;
-	_a3_obj->f_name = 2127u;
+	_a3_obj->f_name = 2126u;
 	_a3_obj->f_args = l4;
 	_a3_obj->f_param_types = l5;
 	t0 = (void*) _a3_obj;
@@ -1253,7 +1253,7 @@ void* vader_lower_ir$mk_array_reserve(void* l0, void* l1, void* l2) {
 	vader_obj_header_init(_a3_obj, 2108u);
 	_a3_obj->f_span = l2;
 	_a3_obj->f_type = l1;
-	_a3_obj->f_name = 2130u;
+	_a3_obj->f_name = 2129u;
 	_a3_obj->f_args = l3;
 	_a3_obj->f_param_types = l4;
 	t0 = (void*) _a3_obj;
@@ -2222,7 +2222,7 @@ void vader_lower_ir$verify_functions_defined_once(void* l0, void* l1) {
 					if (l22 != l23) {
 						l24 = ((vader_struct_vader_lower_ir$LoweredBlock_t*) l12)->f_span;
 						l25 = ((vader_struct_vader_lower_ir$LoweredFnDecl_t*) l11)->f_mangled;
-						l26 = concat_5(1341u, l25, 1372u, l22, 1393u);
+						l26 = concat_5(1341u, l25, 1371u, l22, 1392u);
 						l27 = toolchain_diagnostics$internal_error((uint8_t) 10, l24, l26);
 						vader_array_push_ref((vader_array_t*) l1, l27);
 					}
@@ -2231,7 +2231,7 @@ void vader_lower_ir$verify_functions_defined_once(void* l0, void* l1) {
 				}
 				l15 = ((vader_struct_vader_lower_ir$LoweredBlock_t*) l12)->f_span;
 				l16 = ((vader_struct_vader_lower_ir$LoweredFnDecl_t*) l11)->f_mangled;
-				l17 = concat_3(1341u, l16, 1422u);
+				l17 = concat_3(1341u, l16, 1421u);
 				l18 = toolchain_diagnostics$internal_error((uint8_t) 10, l15, l17);
 				vader_array_push_ref((vader_array_t*) l1, l18);
 				l10 = (l10 + INT64_C(1));

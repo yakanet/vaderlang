@@ -60,7 +60,7 @@ static vader_string_t std_io$describe_io_error_kind(uint8_t l0, vader_string_t l
 	} else if (l0 == INT32_C(3)) {
 		l2 = 2860u;
 	} else if (l0 == INT32_C(4)) {
-		l2 = 2043u;
+		l2 = 2042u;
 	} else if (l0 == INT32_C(5)) {
 		l2 = 3113u;
 	} else if (l0 == INT32_C(6)) {
@@ -68,7 +68,7 @@ static vader_string_t std_io$describe_io_error_kind(uint8_t l0, vader_string_t l
 	} else if (l0 == INT32_C(7)) {
 		l2 = 3893u;
 	} else if (l0 == INT32_C(8)) {
-		l2 = 2197u;
+		l2 = 2196u;
 	} else if (l0 == INT32_C(9)) {
 		l2 = 3102u;
 	} else if (l0 == INT32_C(10)) {
@@ -76,7 +76,7 @@ static vader_string_t std_io$describe_io_error_kind(uint8_t l0, vader_string_t l
 	} else if (l0 == INT32_C(11)) {
 		l2 = 2434u;
 	} else if (l0 == INT32_C(12)) {
-		l2 = 2159u;
+		l2 = 2158u;
 	} else if (l0 == INT32_C(13)) {
 		l2 = 2485u;
 	} else if (l0 == INT32_C(14)) {
@@ -84,9 +84,9 @@ static vader_string_t std_io$describe_io_error_kind(uint8_t l0, vader_string_t l
 	} else if (l0 == INT32_C(15)) {
 		l2 = 2369u;
 	} else if (l0 == INT32_C(16)) {
-		l2 = 2035u;
+		l2 = 2034u;
 	} else if (l0 == INT32_C(17)) {
-		l2 = 2036u;
+		l2 = 2035u;
 	} else if (l0 == INT32_C(18)) {
 		l2 = 3115u;
 	} else if (l0 == INT32_C(19)) {

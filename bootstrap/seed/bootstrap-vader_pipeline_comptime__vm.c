@@ -172,7 +172,7 @@ static void* vader_pipeline_comptime__vm$array_to_comptime(void* l0, void* l1, v
 	vader_gc_top = &gc_frame;
 	l4 = vader_pipeline_comptime__vm$array_instance_type(l2);
 	if (l4 == NULL) {
-		t0 = vader_pipeline_comptime__vm$unsupported(l3, 2053u);
+		t0 = vader_pipeline_comptime__vm$unsupported(l3, 2052u);
 		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	vader_array_t* _a0_arr = vader_array_new(520u, 0u, 13u, 3034u);
@@ -453,7 +453,7 @@ static void* vader_pipeline_comptime__vm$counterpart(void* l0, void* l1) {
 	if (l3 == NULL) {
 		l4 = ((vader_struct_vader_core_symbol$Symbol_t*) l0)->f_module_name;
 		l5 = ((vader_struct_vader_core_symbol$Symbol_t*) l0)->f_name;
-		t0 = concat_5(3263u, l4, 1601u, l5, 1597u);
+		t0 = concat_5(3263u, l4, 1600u, l5, 1596u);
 		vader_host_std_core$Runtime$panic(t0);
 		vader_unreachable("a no-return call returned");
 	} else {
@@ -461,7 +461,7 @@ static void* vader_pipeline_comptime__vm$counterpart(void* l0, void* l1) {
 		if (l2 == NULL) {
 			l4 = ((vader_struct_vader_core_symbol$Symbol_t*) l0)->f_name;
 			l5 = ((vader_struct_vader_core_symbol$Symbol_t*) l0)->f_module_name;
-			t0 = concat_5(3264u, l4, 1467u, l5, 1341u);
+			t0 = concat_5(3264u, l4, 1466u, l5, 1341u);
 			vader_host_std_core$Runtime$panic(t0);
 			vader_unreachable("a no-return call returned");
 		} else {
@@ -1681,14 +1681,14 @@ static void* vader_pipeline_comptime__vm$struct_to_comptime(void* l0, void* l1, 
 	l5 = ((vader_struct_vader_vm$StructVal_t*) l1)->f_type_id;
 	l6 = vader_core_bytecode$struct_at(l4, l5);
 	if (l6 == NULL) {
-		t0 = vader_pipeline_comptime__vm$unsupported(l3, 1986u);
+		t0 = vader_pipeline_comptime__vm$unsupported(l3, 1985u);
 		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	l4 = l6;
 	l7 = vader_array_length(((vader_array_t*) ((vader_struct_vader_vm$StructVal_t*) l1)->f_fields));
 	l8 = vader_pipeline_comptime__vm$instance_type(l2, l4, l7);
 	if (l8 == NULL) {
-		t0 = vader_pipeline_comptime__vm$unsupported(l3, 1986u);
+		t0 = vader_pipeline_comptime__vm$unsupported(l3, 1985u);
 		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	l6 = l8;
@@ -1809,13 +1809,13 @@ static void* vader_pipeline_comptime__vm$value_to_comptime(void* l0, vader_box_t
 		l8 = l1.payload.obj;
 		l4 = vader_pipeline_comptime__vm$struct_to_comptime(l0, l8, l2, l3);
 	} else if (l1.tag == 2269u) {
-		l4 = vader_pipeline_comptime__vm$unsupported(l3, 1928u);
+		l4 = vader_pipeline_comptime__vm$unsupported(l3, 1927u);
 	} else if (l1.tag == 2301u) {
-		l4 = vader_pipeline_comptime__vm$unsupported(l3, 2008u);
+		l4 = vader_pipeline_comptime__vm$unsupported(l3, 2007u);
 	} else if (l1.tag == 2305u) {
 		l4 = vader_pipeline_comptime__vm$unsupported(l3, 3453u);
 	} else if (l1.tag == 2281u) {
-		l4 = vader_pipeline_comptime__vm$unsupported(l3, 1941u);
+		l4 = vader_pipeline_comptime__vm$unsupported(l3, 1940u);
 	} else {
 		if (!(l1.tag == 2279u)) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");

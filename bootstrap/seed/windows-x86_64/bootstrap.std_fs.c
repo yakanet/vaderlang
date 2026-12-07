@@ -363,7 +363,7 @@ static void* std_fs$list_dir(vader_string_t l0) {
 	l3 = vader_host_system_windows$find_first_file(t0, l2);
 	t2 = (int64_t) (void*) l3;
 	if (t2 == INT64_C(-1)) {
-		t0 = std_io$last_io_error(2298u);
+		t0 = std_io$last_io_error(2297u);
 		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	vader_struct___defer_env_std_fs_1_t* _a2_obj = (vader_struct___defer_env_std_fs_1_t*) vader_gc_alloc(sizeof(vader_struct___defer_env_std_fs_1_t));
@@ -814,7 +814,7 @@ static vader_box_t std_fs$system_open(vader_string_t l0, void* l1) {
 	if (!(t1 == INT64_C(-1))) {
 		{ vader_box_t __vret = vader_box_i64(666u, (int64_t) (intptr_t) l6); vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t2 = std_io$last_io_error(2295u);
+	t2 = std_io$last_io_error(2294u);
 	t3 = std_fs$refine_directory_denial(t2, l0);
 	{ vader_box_t __vret = vader_ref_box(t3); vader_gc_top = gc_frame.prev; return __vret; }
 }

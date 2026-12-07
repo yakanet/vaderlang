@@ -33,7 +33,7 @@ int32_t vader_bootstrap$main(void* l0) {
 	l3 = (void*) _a2_arr;
 	vader_struct_vader_pipeline$BuildRequest_t* _a3_obj = (vader_struct_vader_pipeline$BuildRequest_t*) vader_gc_alloc(sizeof(vader_struct_vader_pipeline$BuildRequest_t));
 	vader_obj_header_init(_a3_obj, 2228u);
-	_a3_obj->f_emit = 2247u;
+	_a3_obj->f_emit = 2246u;
 	_a3_obj->f_out = 0u;
 	_a3_obj->f_release = true;
 	_a3_obj->f_verify = false;

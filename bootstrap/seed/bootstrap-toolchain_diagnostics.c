@@ -714,8 +714,8 @@ vader_string_t toolchain_diagnostics$wildcard_clash_detail(vader_string_t l0, vo
 	};
 	vader_gc_top = &gc_frame;
 	l2 = std_string$join(l1, 442u);
-	l2 = concat_4(1341u, l0, 1502u, l2);
-	l3 = concat_3(3211u, l0, 1687u);
+	l2 = concat_4(1341u, l0, 1501u, l2);
+	l3 = concat_3(3211u, l0, 1686u);
 	t0 = concat_6(l2, 90u, l3, 237u, l0, 113u);
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }

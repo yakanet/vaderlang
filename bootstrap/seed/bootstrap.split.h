@@ -46,14 +46,14 @@ typedef struct vader_struct___lambda_env_vader_core_wit_22_t vader_struct___lamb
 typedef struct vader_struct___lambda_env_vader_core_wit_24_t vader_struct___lambda_env_vader_core_wit_24_t;
 typedef struct vader_struct___lambda_env_vader_core_wit_5_t vader_struct___lambda_env_vader_core_wit_5_t;
 typedef struct vader_struct___lambda_env_vader_emit_bytecode_1_t vader_struct___lambda_env_vader_emit_bytecode_1_t;
-typedef struct vader_struct___lambda_env_vader_emit_bytecode_11_t vader_struct___lambda_env_vader_emit_bytecode_11_t;
-typedef struct vader_struct___lambda_env_vader_emit_bytecode_13_t vader_struct___lambda_env_vader_emit_bytecode_13_t;
-typedef struct vader_struct___lambda_env_vader_emit_bytecode_15_t vader_struct___lambda_env_vader_emit_bytecode_15_t;
-typedef struct vader_struct___lambda_env_vader_emit_bytecode_17_t vader_struct___lambda_env_vader_emit_bytecode_17_t;
-typedef struct vader_struct___lambda_env_vader_emit_bytecode_19_t vader_struct___lambda_env_vader_emit_bytecode_19_t;
-typedef struct vader_struct___lambda_env_vader_emit_bytecode_3_t vader_struct___lambda_env_vader_emit_bytecode_3_t;
-typedef struct vader_struct___lambda_env_vader_emit_bytecode_6_t vader_struct___lambda_env_vader_emit_bytecode_6_t;
-typedef struct vader_struct___lambda_env_vader_emit_bytecode_9_t vader_struct___lambda_env_vader_emit_bytecode_9_t;
+typedef struct vader_struct___lambda_env_vader_emit_bytecode_10_t vader_struct___lambda_env_vader_emit_bytecode_10_t;
+typedef struct vader_struct___lambda_env_vader_emit_bytecode_12_t vader_struct___lambda_env_vader_emit_bytecode_12_t;
+typedef struct vader_struct___lambda_env_vader_emit_bytecode_14_t vader_struct___lambda_env_vader_emit_bytecode_14_t;
+typedef struct vader_struct___lambda_env_vader_emit_bytecode_16_t vader_struct___lambda_env_vader_emit_bytecode_16_t;
+typedef struct vader_struct___lambda_env_vader_emit_bytecode_18_t vader_struct___lambda_env_vader_emit_bytecode_18_t;
+typedef struct vader_struct___lambda_env_vader_emit_bytecode_20_t vader_struct___lambda_env_vader_emit_bytecode_20_t;
+typedef struct vader_struct___lambda_env_vader_emit_bytecode_4_t vader_struct___lambda_env_vader_emit_bytecode_4_t;
+typedef struct vader_struct___lambda_env_vader_emit_bytecode_7_t vader_struct___lambda_env_vader_emit_bytecode_7_t;
 typedef struct vader_struct___lambda_env_vader_emit_c_12_t vader_struct___lambda_env_vader_emit_c_12_t;
 typedef struct vader_struct___lambda_env_vader_emit_c_14_t vader_struct___lambda_env_vader_emit_c_14_t;
 typedef struct vader_struct___lambda_env_vader_emit_c_16_t vader_struct___lambda_env_vader_emit_c_16_t;
@@ -1777,35 +1777,35 @@ struct vader_struct___lambda_env_vader_emit_bytecode_1_t {
 	void* f_cap_0;
 	void* f_cap_1;
 };
-struct vader_struct___lambda_env_vader_emit_bytecode_11_t {
+struct vader_struct___lambda_env_vader_emit_bytecode_10_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_emit_bytecode_13_t {
+struct vader_struct___lambda_env_vader_emit_bytecode_12_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_emit_bytecode_15_t {
+struct vader_struct___lambda_env_vader_emit_bytecode_14_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_emit_bytecode_17_t {
+struct vader_struct___lambda_env_vader_emit_bytecode_16_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_emit_bytecode_19_t {
+struct vader_struct___lambda_env_vader_emit_bytecode_18_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_emit_bytecode_3_t {
+struct vader_struct___lambda_env_vader_emit_bytecode_20_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_emit_bytecode_6_t {
+struct vader_struct___lambda_env_vader_emit_bytecode_4_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_emit_bytecode_9_t {
+struct vader_struct___lambda_env_vader_emit_bytecode_7_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
@@ -6460,6 +6460,7 @@ struct vader_struct_vader_core_bytecode$BcSignature_t {
 	void* f_param_names;
 	void* f_param_c_out;
 	void* f_param_by_address;
+	void* f_param_reads_without_const;
 };
 struct vader_struct_vader_core_bytecode$BcStrData_t {
 	vader_obj_header_t header;
@@ -11849,7 +11850,7 @@ bool __lambda_vader_core_types_1(void* l0);
 bool __lambda_vader_core_types_2(void* l0, int64_t l1, int64_t l2);
 bool __lambda_vader_core_types_4(int64_t l0, int64_t l1);
 bool __lambda_vader_core_types_8(void);
-void* __lambda_vader_emit_bytecode_7(void);
+void* __lambda_vader_emit_bytecode_8(void);
 void* __lambda_vader_emit_c_0(void);
 void* __lambda_vader_emit_c_1(void* l0, int64_t l1);
 bool __lambda_vader_emit_c_3(void* l0, int32_t l1);
@@ -12751,6 +12752,7 @@ bool vader_core_bytecode$op_shortens_array(void* l0);
 vader_box_t vader_core_bytecode$param_c_type(void* l0, int64_t l1);
 bool vader_core_bytecode$param_is_by_address(void* l0, int64_t l1);
 bool vader_core_bytecode$param_is_c_out(void* l0, int64_t l1);
+bool vader_core_bytecode$param_reads_without_const(void* l0, int64_t l1);
 vader_box_t vader_core_bytecode$parse_val_type(vader_string_t l0);
 vader_string_t vader_core_bytecode$qualified_interface_name(void* l0);
 uint64_t vader_core_bytecode$read_le(void* l0, int64_t l1, int64_t l2);
@@ -13395,8 +13397,8 @@ vader_box_t vader_fn_tramp___lambda_vader_core_types_4(void* env, vader_box_t a0
 extern vader_fn_t vader_fn_static___lambda_vader_core_types_4;
 vader_box_t vader_fn_tramp___lambda_vader_core_types_8(void* env);
 extern vader_fn_t vader_fn_static___lambda_vader_core_types_8;
-vader_box_t vader_fn_tramp___lambda_vader_emit_bytecode_7(void* env);
-extern vader_fn_t vader_fn_static___lambda_vader_emit_bytecode_7;
+vader_box_t vader_fn_tramp___lambda_vader_emit_bytecode_8(void* env);
+extern vader_fn_t vader_fn_static___lambda_vader_emit_bytecode_8;
 vader_box_t vader_fn_tramp___lambda_vader_emit_c_0(void* env);
 extern vader_fn_t vader_fn_static___lambda_vader_emit_c_0;
 vader_box_t vader_fn_tramp___lambda_vader_emit_c_9(void* env, vader_box_t a0, vader_box_t a1);

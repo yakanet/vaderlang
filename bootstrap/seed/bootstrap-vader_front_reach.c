@@ -234,8 +234,8 @@ bool vader_front_reach$is_module_root(bool l0, void* l1, vader_string_t l2, vade
 	if (l4) {
 		return true;
 	}
-	if (l3 == 2216u) {
-		l4 = l2 == 2216u;
+	if (l3 == 2215u) {
+		l4 = l2 == 2215u;
 	} else {
 		l4 = false;
 	}

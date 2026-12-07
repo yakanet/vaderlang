@@ -153,7 +153,7 @@ static vader_string_t toolchain_stage$SourceSpec$Placed$precedes(void* l0, void*
 		if (l8) {
 			l12 = ((vader_struct_toolchain_stage$SourceSpec_t*) l1)->f_name;
 			l13 = ((vader_struct_toolchain_stage$SourceSpec_t*) l0)->f_name;
-			t1 = concat_5(1341u, l12, 1624u, l13, 1416u);
+			t1 = concat_5(1341u, l12, 1623u, l13, 1415u);
 			{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 		}
 		l4 = (l4 + INT64_C(1));
@@ -710,7 +710,7 @@ static vader_string_t toolchain_stage$waits__toolchain_stage_SourceSpec(void* l0
 				VADER_ARRAY_CHECK_INDEX(_a9_slotarr, l7)
 				t3 = vader_array_box_slots(_a9_slotarr->buf)[vader_array_offset(_a9_slotarr) + (size_t) l7];
 				l12 = t3.payload.s;
-				l13 = concat_7(1341u, l10, 1357u, l11, 1343u, l12, 394u);
+				l13 = concat_7(1341u, l10, 1356u, l11, 1343u, l12, 394u);
 				vader_array_push_scalar((vader_array_t*) l4, vader_box_string(699u, l13));
 			}
 			l7 = (l7 + INT64_C(1));
@@ -793,7 +793,7 @@ static vader_string_t toolchain_stage$waits__vader_pipeline_check_CheckSpec(void
 				VADER_ARRAY_CHECK_INDEX(_a9_slotarr, l7)
 				t3 = vader_array_box_slots(_a9_slotarr->buf)[vader_array_offset(_a9_slotarr) + (size_t) l7];
 				l12 = t3.payload.s;
-				l13 = concat_7(1341u, l10, 1357u, l11, 1343u, l12, 394u);
+				l13 = concat_7(1341u, l10, 1356u, l11, 1343u, l12, 394u);
 				vader_array_push_scalar((vader_array_t*) l4, vader_box_string(699u, l13));
 			}
 			l7 = (l7 + INT64_C(1));

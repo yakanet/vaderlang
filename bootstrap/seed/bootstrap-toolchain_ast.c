@@ -628,7 +628,7 @@ uint8_t toolchain_ast$c_access(void* l0) {
 	if (l1 == NULL) {
 		{ vader_gc_top = gc_frame.prev; return (uint8_t) 0; }
 	}
-	l2 = toolchain_ast$argument_named(l1, 2028u, INT64_C(0));
+	l2 = toolchain_ast$argument_named(l1, 2027u, INT64_C(0));
 	if (l2 == NULL) {
 		{ vader_gc_top = gc_frame.prev; return (uint8_t) 0; }
 	}
@@ -672,7 +672,7 @@ void* toolchain_ast$c_field(void* l0, vader_string_t l1) {
 
 static int64_t toolchain_ast$c_field_rank(vader_string_t l0) {
 	int64_t l1;
-	if (l0 == 2028u) {
+	if (l0 == 2027u) {
 		l1 = INT64_C(0);
 		return l1;
 	}
@@ -785,23 +785,23 @@ void* toolchain_ast$collect_bitor_variants(void* l0) {
 
 vader_box_t toolchain_ast$compiler_decorator_named(vader_string_t l0) {
 	vader_box_t l1;
-	if (l0 == 2038u) {
+	if (l0 == 2037u) {
 		l1 = vader_box_i32(668u, INT32_C(0));
 		return l1;
 	}
-	if (l0 == 2042u) {
+	if (l0 == 2041u) {
 		l1 = vader_box_i32(668u, INT32_C(1));
-	} else if (l0 == 2145u) {
+	} else if (l0 == 2144u) {
 		l1 = vader_box_i32(668u, INT32_C(2));
-	} else if (l0 == 2247u) {
+	} else if (l0 == 2246u) {
 		l1 = vader_box_i32(668u, INT32_C(3));
-	} else if (l0 == 2252u) {
+	} else if (l0 == 2251u) {
 		l1 = vader_box_i32(668u, INT32_C(4));
-	} else if (l0 == 2264u) {
+	} else if (l0 == 2263u) {
 		l1 = vader_box_i32(668u, INT32_C(5));
-	} else if (l0 == 2265u) {
+	} else if (l0 == 2264u) {
 		l1 = vader_box_i32(668u, INT32_C(6));
-	} else if (l0 == 2267u) {
+	} else if (l0 == 2266u) {
 		l1 = vader_box_i32(668u, INT32_C(7));
 	} else if (l0 == 2348u) {
 		l1 = vader_box_i32(668u, INT32_C(8));
