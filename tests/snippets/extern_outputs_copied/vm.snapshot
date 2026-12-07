@@ -1,0 +1,14 @@
+# stdout
+70 item-7
+label 1: first
+label 2: none
+3 [0.5, 1.0, 1.5]
+0 []
+absent: [-1.0]
+digits: [3, 1, 4, 1]
+released: 2
+asking for label 2
+# stderr
+vader: trap: reached unreachable: `lookup_label` wrote NULL to `label`, which its declaration does not allow
+# exit
+134

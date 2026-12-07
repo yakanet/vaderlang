@@ -222,12 +222,7 @@ declare_fn :: fn(
             // The call leaves outputs and fixed parameters out, and copies a
             // result C points to; what crosses is checked on C's shape.
             typed.decl_types[sym.id] = extern_call_type(decl, params, return_type)
-            // A copied result reaches the import as the pointer.
-            typed.extern_c_types[sym.id] = if copies_result(decl) {
-                mk_fn(params, union_of([TY_CPOINTER, TY_NULL]))
-            } else {
-                declared
-            }
+            typed.extern_c_types[sym.id] = extern_c_shape(decl, params, return_type)
         }
         typed.fn_decls[sym.id] = decl
     }
@@ -517,7 +512,7 @@ validate_param_decorators :: fn(decl: AST.FnDecl, is_extern: bool, diags: Diagno
 is_parameter_decorator :: fn(d: AST.Decorator) -> bool {
     which :: AST.compiler_decorator_of(d) else return false
     return which == .CAddress || which == .COut || which == .CWrites || which == .CType
-        || which == .CVariadic || which == .CLength || which == .CFixed
+        || which == .CVariadic || which == .CLength || which == .CFixed || which == .CFrees
 }
 
 // A decorator `which` that means something on an `@extern` only, refused on
@@ -736,6 +731,12 @@ validate_extern :: fn(
         fault :: copied_result_fault(decl, params, return_type)
         if fault != null {
             diags.push(typecheck_error(.InvalidExternDecl, decl.name_span, fault))
+        }
+    }
+    for i in 0..<decl.params.len() {
+        fault :: parameter_copy_fault(decl, i, params)
+        if fault != null {
+            diags.push(typecheck_error(.InvalidParameterDecorator, decl.params[i].span, fault))
         }
     }
 }

@@ -1,0 +1,254 @@
+# Lower
+
+## snippet
+  snippet.release :: fn(p: CPointer) -> void  // snippet$release
+  snippet.released :: fn() -> i32  // snippet$released
+  snippet.make_name :: fn(key: i32) -> [i32, string] {  // snippet$make_name
+      out1: (CPointer | null)[] = [null] :(CPointer | null)[]
+      returned: i32 = snippet$make_name$extern_import(key, out1)
+      [returned, {
+          written: CPointer | null = out1[i64(0)]
+          {
+              if written is null {
+                  @unreachable("`make_name` wrote NULL to `name`, which its declaration does not allow")
+              }
+              copied: string = __c_string_at(i64(CPointer(written)))
+              snippet.release(CPointer(written))
+              copied
+          } :string
+      } :string] :[i32, string]
+  }
+  snippet.maybe_label :: fn(key: i32) -> null | string {  // snippet$maybe_label
+      out1: (CPointer | null)[] = [null] :(CPointer | null)[]
+      snippet$maybe_label$extern_import(key, out1)
+      {
+          written: CPointer | null = out1[i64(0)]
+          if written is null {
+              null
+          } else {
+              copied: string = __c_string_at(i64(CPointer(written)))
+              copied
+          } :null | string
+      } :null | string
+  }
+  snippet.label_of :: fn(key: i32) -> string {  // snippet$label_of
+      out1: (CPointer | null)[] = [null] :(CPointer | null)[]
+      snippet$label_of$extern_import(key, out1)
+      {
+          written: CPointer | null = out1[i64(0)]
+          {
+              if written is null {
+                  @unreachable("`lookup_label` wrote NULL to `label`, which its declaration does not allow")
+              }
+              copied: string = __c_string_at(i64(CPointer(written)))
+              copied
+          } :string
+      } :string
+  }
+  snippet.list_values :: fn(want: i32) -> [i32, f64[]] {  // snippet$list_values
+      out1: (CPointer | null)[] = [null] :(CPointer | null)[]
+      out2: u64[] = [u64(0)] :u64[]
+      returned: i32 = snippet$list_values$extern_import(want, out1, out2)
+      [returned, {
+          written: CPointer | null = out1[i64(0)]
+          {
+              count: i64 = i64(out2[i64(0)])
+              if written is null {
+                  if count != i64(0) {
+                      @unreachable("`list_values` wrote NULL to `items`, which its declaration does not allow")
+                  }
+                  [] :f64[]
+              } else {
+                  if count < i64(0) {
+                      @unreachable("`list_values`: `count` is negative")
+                  }
+                  copied: f64[] = __c_elements_at_f64__(i64(CPointer(written)), count)
+                  snippet.release(CPointer(written))
+                  copied
+              } :f64[]
+          } :f64[]
+      } :f64[]] :[i32, f64[]]
+  }
+  snippet.maybe_values :: fn(want: i32) -> [i32, f64[] | null] {  // snippet$maybe_values
+      out1: (CPointer | null)[] = [null] :(CPointer | null)[]
+      out2: u64[] = [u64(0)] :u64[]
+      returned: i32 = snippet$maybe_values$extern_import(want, out1, out2)
+      [returned, {
+          written: CPointer | null = out1[i64(0)]
+          {
+              count: i64 = i64(out2[i64(0)])
+              if written is null {
+                  null
+              } else {
+                  if count < i64(0) {
+                      @unreachable("`maybe_values`: `count` is negative")
+                  }
+                  copied: f64[] = __c_elements_at_f64__(i64(CPointer(written)), count)
+                  snippet.release(CPointer(written))
+                  copied
+              } :f64[] | null
+          } :f64[] | null
+      } :f64[] | null] :[i32, f64[] | null]
+  }
+  snippet.digits :: fn() -> u8[] {  // snippet$digits
+      out0: (CPointer | null)[] = [null] :(CPointer | null)[]
+      snippet$digits$extern_import(out0)
+      {
+          written: CPointer | null = out0[i64(0)]
+          {
+              count: i64 = 4
+              if written is null {
+                  if count != i64(0) {
+                      @unreachable("`digits` wrote NULL to `out`, which its declaration does not allow")
+                  }
+                  [] :u8[]
+              } else {
+                  copied: u8[] = __c_elements_at_u8__(i64(CPointer(written)), count)
+                  copied
+              } :u8[]
+          } :u8[]
+      } :u8[]
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      __tup_0: [i32, string] = snippet.make_name(7)
+      code: i32 = __tup_0._0
+      name: string = __tup_0._1
+      std.console.println<string>({
+          __p_1: string = name
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_1))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_int(__buf_2, __off_3, code)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, __p_1)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      std.console.println<string>(concat_2("label 1: ", {
+          __fallback_4: null | string = snippet.maybe_label(1)
+          if __fallback_4 is null { "none" } else { string(__fallback_4) } :string
+      } :string))
+      std.console.println<string>(concat_2("label 2: ", {
+          __fallback_5: null | string = snippet.maybe_label(2)
+          if __fallback_5 is null { "none" } else { string(__fallback_5) } :string
+      } :string))
+      __tup_6: [i32, f64[]] = snippet.list_values(3)
+      listed: i32 = __tup_6._0
+      items: f64[] = __tup_6._1
+      std.console.println<string>({
+          __p_7: string = std.core.f64[].to_string(items)
+          __buf_8: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_7))
+          __off_9: i64 = 0
+          __off_9 = std.core.write_int(__buf_8, __off_9, listed)
+          __off_9 = std.core.write_string_at(__buf_8, __off_9, " ")
+          __off_9 = std.core.write_string_at(__buf_8, __off_9, __p_7)
+          std.core.finish_buffer(__buf_8, __off_9)
+      } :string)
+      __tup_10: [i32, f64[]] = snippet.list_values(0)
+      none: i32 = __tup_10._0
+      empty: f64[] = __tup_10._1
+      std.console.println<string>({
+          __p_11: string = std.core.f64[].to_string(empty)
+          __buf_12: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_11))
+          __off_13: i64 = 0
+          __off_13 = std.core.write_int(__buf_12, __off_13, none)
+          __off_13 = std.core.write_string_at(__buf_12, __off_13, " ")
+          __off_13 = std.core.write_string_at(__buf_12, __off_13, __p_11)
+          std.core.finish_buffer(__buf_12, __off_13)
+      } :string)
+      __tup_14: [i32, f64[] | null] = snippet.maybe_values(0)
+      absent: f64[] | null = __tup_14._1
+      std.console.println<string>(concat_2("absent: ", std.core.f64[].to_string({
+          __fallback_15: f64[] | null = absent
+          if __fallback_15 is null { [-1.0] :f64[] } else { f64[](__fallback_15) } :f64[]
+      } :f64[])))
+      std.console.println<string>(concat_2("digits: ", std.core.u8[].to_string(snippet.digits())))
+      std.console.println<string>({
+          __buf_16: Buffer = std_core$Intrinsic$new_byte_buffer(i64(30))
+          __off_17: i64 = 0
+          __off_17 = std.core.write_string_at(__buf_16, __off_17, "released: ")
+          __off_17 = std.core.write_int(__buf_16, __off_17, snippet.released())
+          std.core.finish_buffer(__buf_16, __off_17)
+      } :string)
+      std.console.println<string>("asking for label 2")
+      std.console.println<string>(snippet.label_of(2))
+      return 0
+  }
+  snippet$make_name$extern_import :: fn(key: i32, name: (CPointer | null)[]) -> i32
+  snippet$maybe_label$extern_import :: fn(key: i32, label: (CPointer | null)[]) -> void
+  snippet$label_of$extern_import :: fn(key: i32, label: (CPointer | null)[]) -> void
+  snippet$list_values$extern_import :: fn(want: i32, items: (CPointer | null)[], count: u64[]) -> i32
+  snippet$maybe_values$extern_import :: fn(want: i32, items: (CPointer | null)[], count: u64[]) -> i32
+  snippet$digits$extern_import :: fn(out: (CPointer | null)[]) -> void
+  __c_string_at :: fn(address: i64) -> string
+  __c_elements_at_f64__ :: fn(address: i64, count: i64) -> f64[]
+  __c_elements_at_u8__ :: fn(address: i64, count: i64) -> u8[]
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    const POW5_128: u64[]  data pool #0
+    fn std.core.b2u  // std_core$b2u
+    fn std.core.chosen  // std_core$chosen
+    fn std.core.decimal_exponent  // std_core$decimal_exponent
+    fn std.core.decimal_width  // std_core$decimal_width
+    fn std.core.f64.to_string  // std_core$f64$Display$to_string
+    fn std.core.f64[].to_string  // std_core$$array$Display$to_string__f64
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.floor_log10_pow2  // std_core$floor_log10_pow2
+    fn std.core.floor_log10_three_quarters_pow2  // std_core$floor_log10_three_quarters_pow2
+    fn std.core.floor_log2_pow10  // std_core$floor_log2_pow10
+    fn std.core.format_f64  // std_core$format_f64
+    fn std.core.format_unsigned  // std_core$format_unsigned
+    fn std.core.insert_point  // std_core$insert_point
+    fn std.core.minus_shifted  // std_core$minus_shifted
+    fn std.core.plus_shifted  // std_core$plus_shifted
+    fn std.core.power_of_ten  // std_core$power_of_ten
+    fn std.core.render  // std_core$render
+    fn std.core.round_to_odd  // std_core$round_to_odd
+    fn std.core.shifted  // std_core$shifted
+    fn std.core.shortest_between  // std_core$shortest_between
+    fn std.core.shortest_f64  // std_core$shortest_f64
+    fn std.core.shortest_f64_at  // std_core$shortest_f64_at
+    fn std.core.u8.to_string  // std_core$u8$Display$to_string
+    fn std.core.u8[].to_string  // std_core$$array$Display$to_string__u8
+    fn std.core.umul128  // std_core$umul128
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_decimal  // std_core$write_decimal
+    fn std.core.write_digits  // std_core$write_digits
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std.core.write_zeros  // std_core$write_zeros
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

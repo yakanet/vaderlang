@@ -1,0 +1,67 @@
+// Outputs that are a `string` or an array: C writes a pointer through them, and
+// the call returns a copy of what it points to, given back to C when `@c_frees`
+// names how. An output that only counts an array is read for the copy, and not
+// returned. A NULL is `null` for an output declared `| null`, an empty array when
+// the length is 0, and stops the program otherwise.
+
+module "snippet"
+
+import "std/console"
+
+@c_header("helper.h")
+@extern
+release :: fn(p: CPointer) -> void
+
+@c_header("helper.h")
+@extern
+released :: fn() -> i32
+
+@c_header("helper.h")
+@extern
+make_name :: fn(key: i32, @c_out @c_frees(release) name: string) -> i32
+
+@c_header("helper.h")
+@extern(symbol = "lookup_label")
+maybe_label :: fn(key: i32, @c_out label: string | null) -> void
+
+@c_header("helper.h")
+@extern(symbol = "lookup_label")
+label_of :: fn(key: i32, @c_out label: string) -> void
+
+@c_header("helper.h")
+@extern
+list_values :: fn(
+    want: i32,
+    @c_out @c_length(count) @c_frees(release) items: f64[],
+    @c_out count: u64,
+) -> i32
+
+@c_header("helper.h")
+@extern(symbol = "list_values")
+maybe_values :: fn(
+    want: i32,
+    @c_out @c_length(count) @c_frees(release) items: f64[] | null,
+    @c_out count: u64,
+) -> i32
+
+@c_header("helper.h")
+@extern
+digits :: fn(@c_out @c_length(4) out: u8[]) -> void
+
+main :: fn() -> i32 {
+    [code, name] :: make_name(7)
+    println("${code} ${name}")
+    println("label 1: ${maybe_label(1) else "none"}")
+    println("label 2: ${maybe_label(2) else "none"}")
+    [listed, items] :: list_values(3)
+    println("${listed} ${items}")
+    [none, empty] :: list_values(0)
+    println("${none} ${empty}")
+    [_, absent] :: maybe_values(0)
+    println("absent: ${absent else [-1.0]}")
+    println("digits: ${digits()}")
+    println("released: ${released()}")
+    println("asking for label 2")
+    println(label_of(2))
+    return 0
+}

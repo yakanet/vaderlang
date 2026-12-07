@@ -3675,7 +3675,7 @@ Decorators are written with `@`. The compiler's own, in the table below, are ins
 | `@c_length(count)` | array parameter of an `@extern` fn, or an `@extern` fn returning an array | How many elements C reads or writes through it, checked at each call, or the result points to (§13) |
 | `@c_refused("reason")` | `@extern` fn | Keeps the declaration and refuses every use of it (§13) |
 | `@c_fixed(value)` | parameter of an `@extern` fn | The parameter always receives `value`, and the call leaves it out (§13) |
-| `@c_frees(function)` | `@extern` fn | The call copies the string or array result C hands out, then frees it through `function` (§13) |
+| `@c_frees(function)` | `@extern` fn, or one of its outputs | The call copies the string or array C hands out, then frees it through `function` (§13) |
 | `@c_type("size_t")` | parameter or result of an `@extern` fn | The C spelling of an integer type, or of what an array points to (§13) |
 | `@c_header("<header.h>")` | `@extern` fn | Takes the prototype from a C header (§13) |
 | `@c_struct`, `@c_struct("struct name")` | struct | Mirrors a C struct (§13), named by an optional C type name |
@@ -3938,6 +3938,7 @@ A parameter crosses as the C prototype spells it:
 | `const T *x`, an array | `x: T[]` | The elements, which it only reads. |
 | `T *x`, an array | `@c_writes x: T[]` | The elements, which it writes in place. |
 | `T *x`, one value C writes | `@c_out x: T` | A cell, whose value the call returns. |
+| `char **s` or `T **v`, a pointer C writes | `@c_out s: string`, `@c_out @c_length(n) v: T[]` | A cell, whose pointer the call copies. |
 
 A scalar lent by address and an array cross as a `const void *` (a `void *` with `@c_writes`), unless `@c_type` names what they point to (*`@c_type`*). A mirror crosses as the address of its C struct.
 
@@ -3980,7 +3981,19 @@ frexp :: fn(x: f64, @c_out exponent: i32) -> f64
 
 A parameter marked `@c_out` is not an argument of the call: C receives the address of a cell, and the call returns what C wrote there. The call returns C's own result first, unless it is `void`, then each output in the order of its parameters. Several values come back as a tuple, a single one as itself: `fn(@c_out n: i32) -> void` is called `n :: f()`.
 
-The cell starts at zero, `false`, or `null`, so an output is a number, `bool`, `char`, a distinct type over one of them, or a `CPointer | null`. Any other type is an error, as is `@c_out` beside `@c_address`, `@c_writes` or `@c_variadic`.
+The cell starts at zero, `false`, or `null`, so an output is a number, `bool`, `char`, a distinct type over one of them, a `CPointer | null`, or one of the copies below. Any other type is an error, as is `@c_out` beside `@c_address`, `@c_writes` or `@c_variadic`.
+
+An output that is a `string` or an array adds one level of pointer, as for any other type: C writes a `char *` or a `T *` into the cell, and the call returns a copy of what it points to. An array is as long as its `@c_length` says, read once C returned, and holds numbers, `bool`, `char`, or a distinct type over one of them. The copy is given back to C when `@c_frees` names how (*`@c_frees`*); otherwise C keeps its memory.
+
+```vader
+@c_header("geo.h")
+@extern(symbol = "geo_list")
+list :: fn(@c_out @c_length(count) @c_frees(release) items: f64[], @c_out count: u64) -> i32
+
+[status, items] :: list()
+```
+
+An output that only gives the length of a copy is not returned. A `NULL` written to a copied output is `null` when the output is declared `| null`; otherwise a string stops the program, and an array is empty when its length is 0 and stops the program when it is not. A buffer C fills in place is lent with `@c_writes`, not returned (*`@c_writes`*).
 
 ### `@c_length`: how many elements C reads or writes
 
@@ -4037,9 +4050,9 @@ release :: fn(p: CPointer) -> void
 duplicate :: fn(s: string) -> string
 ```
 
-A `string` result is borrowed from C unless the declaration says otherwise. `@c_frees(function)` says C hands it out: the call copies the string, passes the pointer to `function`, and returns the copy. A `NULL` result is `null` when the result is declared `string | null`, and stops the program otherwise. An array result `@c_length` counts is copied and given back the same way (*`@c_length`*).
+A `string` result is borrowed from C unless the declaration says otherwise. `@c_frees(function)` says C hands it out: the call copies the string, passes the pointer to `function`, and returns the copy. A `NULL` result is `null` when the result is declared `string | null`, and stops the program otherwise. An array result `@c_length` counts is copied and given back the same way (*`@c_length`*), and so is a `string` or an array C writes through an output (*`@c_out`*).
 
-`@c_frees` on a function that is not `@extern` is an error, as is a result other than `string`, `string | null` or a counted array, or anything but the name of a function taking one `CPointer`.
+`@c_frees` on a function that is not `@extern` is an error, as is a result other than `string`, `string | null` or a counted array, `@c_frees` on a parameter that is not such an output, or anything but the name of a function taking one `CPointer`.
 
 ### `@c_refused`: a declaration no use compiles
 

@@ -1,10 +1,15 @@
 // `@c_out` on a type C cannot write one value of: T3079.
 //
 // The call returns what C writes into a cell that starts at zero, `false` or
-// `null`: an array has no such value, and C writing into what the caller lends
-// is `@c_writes`.
+// `null`, or copies the `string` or array C writes a pointer to: a struct is
+// neither, and C writing into what the caller lends is `@c_writes`.
 module "snippet"
 
-@extern fill :: fn(@c_out items: u8[]) -> void
+Point :: struct {
+    x: i32
+    y: i32
+}
+
+@extern fill :: fn(@c_out point: Point) -> void
 
 main :: fn() -> i32 { return 0 }

@@ -119,7 +119,9 @@ export c_writes :: decorator(.Parameter) {}
 
 /// On a parameter of an `@extern` function: an output. C writes one value
 /// through it; the call leaves it out and returns the value, after C's own
-/// result when there is one.
+/// result when there is one. For a `string` or an array, C writes a pointer:
+/// the call returns a copy of what it points to, as long as `@c_length` says
+/// for an array, and gives it back to C when `@c_frees` says how.
 ///
 /// ```
 /// @extern(LIBC, "frexp")
@@ -134,9 +136,9 @@ export c_out :: decorator(.Parameter) {}
 /// negative, stops the program before C runs.
 ///
 /// On an `@extern` function whose result is an array of numbers, `bool` or
-/// `char`: how many elements the result points to. The call copies them into
-/// the array it returns. An output that gives the length is not returned: the
-/// array holds it.
+/// `char`, or on such an output: how many elements C points to. The call copies
+/// them into the array it returns. An output that gives the length is not
+/// returned: the array holds it.
 ///
 /// ```
 /// @extern(LIBC, "read")
@@ -173,10 +175,10 @@ export c_fixed :: decorator(.Parameter) {
     value: CArgument
 }
 
-/// On an `@extern` function: C hands out the string, or the array `@c_length`
-/// counts, its result points to. The call copies it, then gives it back to C
-/// through `function`, and returns the copy. A `NULL` result is `null` when the
-/// result is declared `| null`.
+/// On an `@extern` function, or on one of its outputs: C hands out the string,
+/// or the array `@c_length` counts, its result or the output points to. The
+/// call copies it, then gives it back to C through `function`, and returns the
+/// copy. A `NULL` is `null` when the result or the output is declared `| null`.
 ///
 /// ```
 /// @extern(LIBC, "free")
@@ -186,8 +188,8 @@ export c_fixed :: decorator(.Parameter) {
 /// @c_frees(free)
 /// strdup :: fn(s: string) -> string
 /// ```
-export c_frees :: decorator(.Function) {
-    /// The function that frees the result: it takes one `CPointer`.
+export c_frees :: decorator(.Function, .Parameter) {
+    /// The function that frees what C hands out: it takes one `CPointer`.
     function: CArgument
 }
 
