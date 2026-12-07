@@ -35,27 +35,23 @@ import "vader/front/typecheck"
 import "vader/lower/ir"
 import "vader/support/integer"
 
-/// Whether `fn_decl` is an `@extern` that has to lower through
-/// `lower_extern_wrapper`: one of its parameters needs Vader work to cross.
+/// Whether `fn_decl` is an `@extern` without a body: a C function, which a call
+/// reaches through its import or the Vader function around it.
 ///
 /// @param fn_decl  the declaration.
-/// @param params   its parameters, typed.
-/// @param typed    the declaring module, to read an enum behind its symbol.
-needs_extern_wrapper :: fn(fn_decl: FnDecl, params: LoweredParam[], typed: TypedProgram) -> bool {
-    if fn_decl.body != null || !has_compiler_decorator(fn_decl.decorators, .Extern) {
-        return false
-    }
-    if reshapes_call(fn_decl, params.map((p) -> p.type).collect())
-        || fn_decl.params.any_match(has_length) {
-        return true
-    }
-    for p in params {
-        if data_enum_of(p.type, typed) != null {
-            return true
-        }
-    }
-    return false
-}
+is_c_function :: fn(fn_decl: FnDecl) =
+    fn_decl.body == null && has_compiler_decorator(fn_decl.decorators, .Extern)
+
+/// Whether the C function `fn_decl` (`is_c_function`) has to lower through
+/// `lower_extern_wrapper`: one of its parameters needs Vader work to cross.
+///
+/// @param fn_decl      the declaration.
+/// @param param_types  the types of its parameters.
+/// @param typed        the declaring module, to read an enum behind its symbol.
+needs_extern_wrapper :: fn(fn_decl: FnDecl, param_types: Type[], typed: TypedProgram) =
+    reshapes_call(fn_decl, param_types)
+        || fn_decl.params.any_match(has_length)
+        || param_types.any_match((t) -> data_enum_of(t, typed) != null)
 
 // Whether `p` declares the length C reads or writes through it.
 has_length :: fn(p: FnParam) -> bool = c_field(p.decorators, "length") != null
@@ -152,23 +148,32 @@ lower_extern_wrapper :: fn(
                 initial = synth_ident(own.symbol, own.type, span)
             }
             start :: initial else zero_value_lit(span, written_type)
-            cell :: output_cell(ctx, LoweredParam { ...p, .type = written_type }, i, start, span)
+            scalar :: cell_scalar(fn_decl.params[i], written_type)
+            held_type :: cell_type(scalar, written_type)
+            cell :: output_cell(
+                ctx,
+                LoweredParam { ...p, .type = held_type },
+                i,
+                widened(ctx, start, scalar, span),
+                span,
+            )
             prelude.push(cell.declaration)
             passed.push(initial)
             import_params.push(LoweredParam { ...p, .type = cell.declaration.type })
             args.push(cell.reference)
-            held.push(LoweredIndex {
+            read :: LoweredIndex {
                 .span,
-                .type = written_type,
+                .type = held_type,
                 .target = cell.reference,
                 .index = LoweredIntLit { .span, .type = TY_I64, .value = 0 },
-            })
+            }
+            held.push(narrowed(ctx, read, written_type, scalar, span))
             if !counts_a_copy(fn_decl, i) {
                 returned.push(i)
             }
             continue
         }
-        own :: own_copy(ctx, p)
+        own :: received(own_copy(ctx, p))
         own_params.push(own)
         passed.push(synth_ident(own.symbol, own.type, span))
         arg :: passed[i] else panic("lower: a parameter the call passes received nothing")
@@ -227,6 +232,130 @@ lower_extern_wrapper :: fn(
 // parameter.
 own_copy :: fn(ctx: FnLowerCtx, p: LoweredParam) -> LoweredParam =
     LoweredParam { ...p, .symbol = Symbol { ...p.symbol, .id = next_synthetic_id(ctx) } }
+
+// The function `frees` names, as the callee of the call that gives back what C
+// handed out: a call names an `@extern` itself, where its value would name the
+// Vader function that calls it (`extern_value.vader`).
+freeing_callee :: fn(ctx: FnLowerCtx, named: Expr) -> LoweredExpr {
+    if named !is IdentExpr {
+        return lower_expr(ctx, named)
+    }
+    symbol :: ctx.typed.resolved.idents[named.span.hash()] else return lower_expr(ctx, named)
+    if symbol.kind != .Fn && symbol.kind != .ImportBinding {
+        return lower_expr(ctx, named)
+    }
+    target :: follow_import_binding(ctx, symbol)
+    return fn_reference(ctx, target, named.span, ctx.types.expr_type(named))
+}
+
+// Parameter `p` as the Vader function receives it: a callback arrives as the
+// address the call took from the function it names (`build_extern_args`,
+// `vader/midir/build.vader`), which it hands the import as it is. A fn-typed slot
+// would be a GC root the collector reads as an object.
+received :: fn(p: LoweredParam) -> LoweredParam =
+    if p.type is FnType { LoweredParam { ...p, .type = TY_CPOINTER } } else { p }
+
+// A scalar narrower than a word, as a cell holds it: C, whatever width it writes,
+// then stays inside the cell. The value goes in widened, with its sign, and comes
+// back as the low bits of its width.
+CellScalar :: enum { Signed, Unsigned, Bool, Char, Float }
+
+// How the cell parameter `p` lends its scalar `t` through holds it. Null for a
+// value a word holds already, for what is no scalar, and where `type` names the C
+// type, which the C compiler checks against the prototype.
+cell_scalar :: fn(p: FnParam, t: Type) -> CellScalar | null {
+    if c_field(p.decorators, "type") != null {
+        return null
+    }
+    bare :: strip_distinct(t)
+    if bare is RangeType {
+        width :: storage_integer(bare)
+        if width.bits == 64 {
+            return null
+        }
+        return if width.is_signed { .Signed } else { .Unsigned }
+    }
+    if bare !is PrimitiveType {
+        return null
+    }
+    return match bare.name {
+        "bool" -> .Bool
+        "char" -> .Char
+        "f32"  -> .Float
+        _      -> null
+    }
+}
+
+// The type the cell holds `t` in: a word for a narrow `scalar`, else `t`.
+cell_type :: fn(scalar: CellScalar | null, t: Type) -> Type {
+    if scalar == null {
+        return t
+    }
+    return match scalar {
+        .Signed                            -> TY_I64
+        .Unsigned | .Bool | .Char | .Float -> mk_primitive("u64")
+    }
+}
+
+// `value` as the cell holds it: an `f32` by its bits, any other narrow scalar
+// widened.
+widened :: fn(
+    ctx: FnLowerCtx,
+    value: LoweredExpr,
+    scalar: CellScalar | null,
+    span: Span,
+) -> LoweredExpr {
+    if scalar == null {
+        return value
+    }
+    word :: cell_type(scalar, value.type)
+    if scalar == .Float {
+        bits :: bits_member(ctx, value.type, "to_bits")
+        return LoweredCast {
+            .span,
+            .type = word,
+            .value = build_member_call_or_inline(ctx, bits, [value], mk_primitive("u32"), span),
+        }
+    }
+    return LoweredCast { .span, .type = word, .value }
+}
+
+// The scalar `t` the low bits of the cell's word `read` hold.
+narrowed :: fn(
+    ctx: FnLowerCtx,
+    read: LoweredExpr,
+    t: Type,
+    scalar: CellScalar | null,
+    span: Span,
+) -> LoweredExpr {
+    if scalar == null {
+        return read
+    }
+    return match scalar {
+        .Signed | .Unsigned -> LoweredCast { .span, .type = t, .value = read }
+        .Bool -> LoweredBinary {
+            .span,
+            .type = t,
+            .op = .Neq,
+            .left = read,
+            .right = LoweredIntLit { .span, .type = read.type, .value = 0 },
+        }
+        .Char -> LoweredCast { .span, .type = t, .value = low_bits(read, span) }
+        .Float -> {
+            low :: low_bits(read, span)
+            build_member_call_or_inline(ctx, bits_member(ctx, low.type, "from_bits"), [low], t, span)
+        }
+    }
+}
+
+// The low 32 bits of the word `read`.
+low_bits :: fn(read: LoweredExpr, span: Span) -> LoweredExpr =
+    LoweredCast { .span, .type = mk_primitive("u32"), .value = read }
+
+// The member `name` of `std/core`'s bit conversions on `t`: `f32.to_bits`,
+// `u32.from_bits`.
+bits_member :: fn(ctx: FnLowerCtx, t: Type, name: string) -> UfcsMember =
+    find_impl_member_for(ctx, t, name) else panic("lower: `std/core` has no `${name}` on `${display_type(t)}`")
 
 // The cell output `p`, parameter `index` of the declaration, is lent through: a
 // one-element array holding the zero of its type.
@@ -446,7 +575,7 @@ copy_of :: fn(
     length :: copy_length(fn_decl, index)
     return CopiedResult {
         .reader = c_reader(ctx, copy),
-        .freeing = if named == null { null } else { lower_expr(ctx, named) },
+        .freeing = if named == null { null } else { freeing_callee(ctx, named) },
         .result = declared,
         .copy,
         .refused,

@@ -995,32 +995,79 @@ export check_extern_source :: fn(
 ) -> void {
     written :: AST.find_compiler_decorator(decl.decorators, .Extern) else return
     argument :: AST.extern_arguments(written).from else return
-    if argument !is AST.IdentExpr {
-        detail :: "the source is a `CLibrary` or a `WasmInterface` constant, as in `@extern(RAYLIB, \"InitWindow\")`"
-        diags.push(typecheck_error(.InvalidExternDecl, argument.span, detail))
-        return
-    }
-    // An unresolved name is the resolver's to report.
-    named :: typed.resolved.idents[argument.span.hash()] else return
-    symbol :: declared_symbol(named, typed)
-    if symbol.kind != .Const {
-        detail :: "`${argument.name}` is not a constant ; the source is a `CLibrary` or a `WasmInterface` constant"
-        diags.push(typecheck_error(.InvalidExternDecl, argument.span, detail))
-        return
-    }
+    wanted :: "a `CLibrary` or a `WasmInterface`"
+    example :: "`@extern(RAYLIB, \"InitWindow\")`"
+    symbol :: source_constant(argument, wanted, example, typed, diags) else return
     t :: type_of_symbol(symbol, typed)
-    // A constant whose value failed to type has been reported already.
-    if t is UnresolvedType {
-        return
-    }
     if is_c_library(t) {
         typed.extern_libraries[decl.id] = symbol
     } else if is_wasm_interface(t) {
         typed.extern_interfaces[decl.id] = symbol
     } else {
-        detail :: "`${argument.name}` is a `${display_type(t)}`, not a `CLibrary` or a `WasmInterface`"
-        diags.push(typecheck_error(.InvalidExternDecl, argument.span, detail))
+        diags.push(not_a_source(argument, symbol, t, wanted))
     }
+}
+
+/// Check the library a `@c_struct` names, and record it in
+/// `typed.extern_libraries`: T3050 for one that is not a named `CLibrary`
+/// constant. Runs when `check_extern_source` does, for the same reason.
+///
+/// @param decl   a struct declaration.
+/// @param typed  the module.
+/// @param diags  where a refusal goes.
+export check_c_struct_source :: fn(
+    decl: AST.StructDecl,
+    typed: TypedProgram,
+    diags: Diagnostic[],
+) -> void {
+    written :: AST.find_compiler_decorator(decl.decorators, .CStruct) else return
+    argument :: AST.c_struct_library(written) else return
+    wanted :: "a `CLibrary`"
+    example :: "`@c_struct(ZLIB, \"z_stream\")`"
+    symbol :: source_constant(argument, wanted, example, typed, diags) else return
+    t :: type_of_symbol(symbol, typed)
+    if is_c_library(t) {
+        typed.extern_libraries[decl.id] = symbol
+    } else {
+        diags.push(not_a_source(argument, symbol, t, wanted))
+    }
+}
+
+// The constant `argument` names as the source of a C declaration: null when it
+// names none, reported when it is no constant. `wanted` names the types a source
+// may have, `example` shows one written. A constant whose value failed to type is
+// null too, and reported already.
+source_constant :: fn(
+    argument: AST.Expr,
+    wanted: string,
+    example: string,
+    typed: TypedProgram,
+    diags: Diagnostic[],
+) -> Symbol | null {
+    if argument !is AST.IdentExpr {
+        detail :: "the source is ${wanted} constant, as in ${example}"
+        diags.push(typecheck_error(.InvalidExternDecl, argument.span, detail))
+        return null
+    }
+    // An unresolved name is the resolver's to report.
+    named :: typed.resolved.idents[argument.span.hash()] else return null
+    symbol :: declared_symbol(named, typed)
+    if symbol.kind != .Const {
+        detail :: "`${argument.name}` is not a constant ; the source is ${wanted} constant"
+        diags.push(typecheck_error(.InvalidExternDecl, argument.span, detail))
+        return null
+    }
+    if type_of_symbol(symbol, typed) is UnresolvedType {
+        return null
+    }
+    return symbol
+}
+
+// T3050 on `argument`, naming the constant `symbol` of type `t`, which is none
+// of `wanted`.
+not_a_source :: fn(argument: AST.Expr, symbol: Symbol, t: Type, wanted: string) -> Diagnostic {
+    detail :: "`${symbol.name}` is a `${display_type(t)}`, not ${wanted}"
+    return typecheck_error(.InvalidExternDecl, argument.span, detail)
 }
 
 // Whether the `@extern` `decl` comes from a `WasmInterface` constant, whose
@@ -1096,13 +1143,16 @@ is_extern_abi_type :: fn(t: Type, is_return: bool) -> bool {
             }
             // A callback's own signature is NARROWER than an extern's. C calls
             // the function through a thunk that converts only what it receives:
-            // a `const char*` becomes a `string`, which C keeps. It hands back
-            // a value that needs no conversion.
+            // a `const char*` becomes a `string`, which C keeps, and a `void *`
+            // a `CPointer | null`, NULL null. It hands back a value that needs
+            // no conversion.
             if !is_unmarshalled_scalar(t.return_type, true) {
                 return false
             }
             for pt in t.params {
-                if !is_unmarshalled_scalar(pt, false) && !equals_type(pt, TY_STRING) {
+                if !is_unmarshalled_scalar(pt, false)
+                    && !equals_type(pt, TY_STRING)
+                    && !is_null_beside(pt, "CPointer") {
                     return false
                 }
             }

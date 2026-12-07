@@ -201,7 +201,7 @@ export reads_what_it_pulls :: fn(xs: Point[]) -> i32 {
 }
 
 /// Mirror of C's `div_t`.
-@c_struct("div_t")
+@c_struct(name = "div_t")
 export Div :: struct {
     quot: i32
     rem:  i32

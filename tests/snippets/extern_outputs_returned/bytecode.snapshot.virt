@@ -8,16 +8,15 @@ type 5 struct __Tuple_i32_Union_CPointer_null__35beb17d { _0:3,_1:6 }
 type 6 union any 7,0
 type 7 scalar pointer
 type 8 scalar string
-type 9 array 3
-type 10 array 4
-type 11 array 2
-type 12 array 6
-type 13 struct std_core$Buffer {  }
-type 14 scalar i64
-type 15 scalar u64
+type 9 array 10
+type 10 scalar i64
+type 11 array 12
+type 12 scalar u64
+type 13 array 2
+type 14 array 6
+type 15 struct std_core$Buffer {  }
 type 16 scalar u8
 type 17 array 16
-type 18 array 15
 string 0 "frexp "
 string 1 " "
 string 2 "sum "
@@ -39,22 +38,23 @@ data 0 u64 hex"5ad63b92d653f4ee3f3ba10629aa3f11f865651b66b4589507c524a459cac74a7
 import 0 extern anchor snippet$anchor headers=helper.h result_type=7 () -> pointer
 import 1 extern frexp snippet$frexp$extern_import headers=<math.h> result_type=2 param_types=2,9 param_c_out=0,1 param_by_address= (f64,ref) -> f64
 import 2 extern sum_and_product snippet$sum_and_product$extern_import headers=helper.h result_type=1 param_types=3,3,9,9 param_c_out=0,0,1,1 param_by_address= (i32,i32,ref,ref) -> void
-import 3 extern parity snippet$parity$extern_import headers=helper.h result_type=1 param_types=3,10 param_c_out=0,1 param_by_address= (i32,ref) -> void
-import 4 extern boiling_point snippet$boiling_point$extern_import headers=helper.h result_type=1 param_types=11 param_c_out=1 param_by_address= (ref) -> void
-import 5 extern lookup snippet$lookup$extern_import headers=helper.h result_type=3 param_types=3,12 param_c_out=0,1 param_by_address= (i32,ref) -> i32
+import 3 extern parity snippet$parity$extern_import headers=helper.h result_type=1 param_types=3,11 param_c_out=0,1 param_by_address= (i32,ref) -> void
+import 4 extern boiling_point snippet$boiling_point$extern_import headers=helper.h result_type=1 param_types=13 param_c_out=1 param_by_address= (ref) -> void
+import 5 extern lookup snippet$lookup$extern_import headers=helper.h result_type=3 param_types=3,14 param_c_out=0,1 param_by_address= (i32,ref) -> i32
 import 6 bytes std_core$Runtime$bytes service=bytes result_type=17 param_types=8 param_c_out= param_by_address= (string) -> ref
-import 7 extern :write system_posix$sys_write headers=<unistd.h> result_type=14 param_types=3,17,14 param_c_out= param_by_address= (i32,ref,i64) -> i64
+import 7 extern :write system_posix$sys_write headers=<unistd.h> result_type=10 param_types=3,17,10 param_c_out= param_by_address= (i32,ref,i64) -> i64
 import 8 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=3 () -> i32
 import 9 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
-impl 13 std_core$ByteAccess
+impl 15 std_core$ByteAccess
 export main 5
 
 fn 0 snippet$frexp$v (f64) -> (f64,i32)
   local out1 ref
   local returned f64
-  local $idx_7 i32
+  local $cast_9 i32
   i32.const 0
-  array.new 9 1   ; i32[]
+  i32.to_i64
+  array.new 9 1   ; i64[]
   local.set 1   ; out1
   local.get 0   ; arg 0
   local.get 1   ; out1
@@ -62,23 +62,26 @@ fn 0 snippet$frexp$v (f64) -> (f64,i32)
   local.set 2   ; returned
   local.get 1   ; out1
   i64.const 0
-  load_slot_i32
-  local.set 3   ; $idx_7
+  load_slot_i64
+  i64.to_i32
+  local.set 3   ; $cast_9
   local.get 2   ; returned
-  local.get 3   ; $idx_7
+  local.get 3   ; $cast_9
   return
 end
 
 fn 1 snippet$sum_and_product (i32,i32) -> (i32,i32)
   local out2 ref
   local out3 ref
-  local $idx_9 i32
-  local $idx_11 i32
+  local $cast_12 i32
+  local $cast_15 i32
   i32.const 0
-  array.new 9 1   ; i32[]
+  i32.to_i64
+  array.new 9 1   ; i64[]
   local.set 2   ; out2
   i32.const 0
-  array.new 9 1   ; i32[]
+  i32.to_i64
+  array.new 9 1   ; i64[]
   local.set 3   ; out3
   local.get 0   ; arg 0
   local.get 1   ; arg 1
@@ -87,36 +90,40 @@ fn 1 snippet$sum_and_product (i32,i32) -> (i32,i32)
   call.import 2   ; snippet$sum_and_product$extern_import
   local.get 2   ; out2
   i64.const 0
-  load_slot_i32
-  local.set 4   ; $idx_9
+  load_slot_i64
+  i64.to_i32
+  local.set 4   ; $cast_12
   local.get 3   ; out3
   i64.const 0
-  load_slot_i32
-  local.set 5   ; $idx_11
-  local.get 4   ; $idx_9
-  local.get 5   ; $idx_11
+  load_slot_i64
+  i64.to_i32
+  local.set 5   ; $cast_15
+  local.get 4   ; $cast_12
+  local.get 5   ; $cast_15
   return
 end
 
 fn 2 snippet$parity (i32) -> bool
   local out1 ref
   bool.const false
-  array.new 10 1   ; bool[]
+  ref.cast 12   ; u64
+  array.new 11 1   ; u64[]
   local.set 1   ; out1
   local.get 0   ; arg 0
   local.get 1   ; out1
   call.import 3   ; snippet$parity$extern_import
   local.get 1   ; out1
   i64.const 0
-  array.get 10   ; bool[]
-  ref.cast 4   ; bool
+  load_slot_i64
+  i64.const 0
+  i64.ne
   return
 end
 
 fn 3 snippet$boiling_point () -> f64
   local out0 ref
   f64.const 0.0 0
-  array.new 11 1   ; f64[]
+  array.new 13 1   ; f64[]
   local.tee 0   ; out0
   call.import 4   ; snippet$boiling_point$extern_import
   local.get 0   ; out0
@@ -130,7 +137,7 @@ fn 4 snippet$lookup (i32) -> ref
   local returned i32
   local $idx_7 any
   null.const
-  array.new 12 1   ; union[]
+  array.new 14 1   ; union[]
   local.set 1   ; out1
   local.get 0   ; arg 0
   local.get 1   ; out1
@@ -138,7 +145,7 @@ fn 4 snippet$lookup (i32) -> ref
   local.set 2   ; returned
   local.get 1   ; out1
   i64.const 0
-  array.get 12   ; union[]
+  array.get 14   ; union[]
   local.set 3   ; $idx_7
   local.get 2   ; returned
   local.get 3   ; $idx_7
@@ -1265,11 +1272,11 @@ fn 20 std_core$power_of_ten (i32) -> (u64,u64)
   local.get 1   ; $cast_4
   i64.checked_mul
   local.set 1   ; $cast_4
-  data.const 0 18   ; pool[0] u64[]
+  data.const 0 11   ; pool[0] u64[]
   local.get 1   ; $cast_4
   load_slot_i64
   local.set 2   ; high
-  data.const 0 18   ; pool[0] u64[]
+  data.const 0 11   ; pool[0] u64[]
   local.set 3   ; $data_const_10
   local.get 1   ; $cast_4
   i64.const 1

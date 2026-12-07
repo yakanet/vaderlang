@@ -176,7 +176,15 @@ export c_refused :: decorator(.Function) {
 ///
 /// Fields are copied by name; a mirror lent by address may stop early, one copied
 /// by value names every member.
+///
+/// ```
+/// @c_struct(ZLIB, "z_stream")
+/// ZStream :: struct { ... }
+/// ```
 export c_struct :: decorator(.Struct) {
+    /// The library whose `headers` declare the C type: a call of another library
+    /// may cross the mirror too, and the native build reads the type there.
+    from: CLibrary = CLibrary { .name = "" }
     /// The C type, the struct's own name when left out.
     name: string = ""
 }

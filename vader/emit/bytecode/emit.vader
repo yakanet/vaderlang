@@ -141,6 +141,7 @@ reserve_cfg_struct :: fn(s: CFGStructDecl, ctx: EmitterCtx) -> void {
             .name = s.mangled,
             .fields,
             .c_name = c_struct_of(s.origin),
+            .c_headers = s.c_headers,
             .symbol_id = sym_id,
             .shared = is_task_shared(sym, struct_decl_of(s.origin)),
         }
@@ -158,7 +159,11 @@ reserve_cfg_struct :: fn(s: CFGStructDecl, ctx: EmitterCtx) -> void {
         fields.push(BcField { .name = f.name, .type_index })
     }
     ctx.types[new_index] = BcStruct {
-        .name = s.mangled, .fields, .c_name = c_struct_of(s.origin), .symbol_id = sym_id,
+        .name = s.mangled,
+        .fields,
+        .c_name = c_struct_of(s.origin),
+        .c_headers = s.c_headers,
+        .symbol_id = sym_id,
     }
     ctx.type_key[layout_key(s.origin, s.mangled)] = new_index
 }

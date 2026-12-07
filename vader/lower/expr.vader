@@ -273,7 +273,7 @@ lower_ident :: fn(ctx: FnLowerCtx, ident: IdentExpr, type: Type) -> LoweredExpr 
             return LoweredIdent {
                 .span = ident.span,
                 .type,
-                .symbol = final_sym,
+                .symbol = value_fn_symbol(ctx, final_sym, type),
                 .fresh = ctx.reads_fresh_constant(ident.id, final_sym),
             }
         }
@@ -293,7 +293,7 @@ try_lower_namespace_fn_value :: fn(ctx: FnLowerCtx, e: FieldExpr, type: Type) ->
     ns :: as_namespace_binding(ctx, e.target) else return null
     member :: resolve_namespace_member(ctx, ns, e.field)
     if member.kind != .Fn { return null }
-    return fn_reference(ctx, member, e.span, type)
+    return fn_reference(ctx, value_fn_symbol(ctx, member, type), e.span, type)
 }
 
 // `CellInit` and the cell-init wrapper now live in `vader/lower/helpers.vader`

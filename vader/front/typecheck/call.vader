@@ -1448,6 +1448,30 @@ reject_indirect_callbacks :: fn(
     }
 }
 
+/// Reject `expr` taking as a value an `@extern` that lends C a callback (T3080):
+/// C receives the address of the function each call names, and a value would be
+/// called with any function, a lambda included.
+///
+/// @param expr     an expression outside the callee of a call.
+/// @param fn_type  its type.
+/// @param typed    resolves the function `expr` names, if any.
+/// @param diags    accumulator for T3080.
+reject_callback_taking_value :: fn(
+    expr: AST.Expr, fn_type: FnType, typed: TypedProgram, diags: Diagnostic[],
+) -> void {
+    // Checked first: this runs on every function value, and almost none takes a
+    // function.
+    if fn_type.params.filter_is<FnType>().is_empty() {
+        return
+    }
+    decl :: lookup_callee_fn_decl(expr, typed) else return
+    if decl.body != null || !AST.has_compiler_decorator(decl.decorators, .Extern) {
+        return
+    }
+    detail :: "a value of `${decl.name}` would hand C a callback that no call names: call `${decl.name}` instead"
+    diags.push(typecheck_error(.CallbackNotDirectFn, expr.span, detail))
+}
+
 callee_name :: fn(callee: AST.Expr) -> string {
     // @partial: only ident / field callees carry a source name; any other callee
     // shape is anonymous -> the "<callee>" placeholder.

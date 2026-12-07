@@ -314,18 +314,24 @@ export c_variadic_start :: fn(decl: FnDecl) -> i64 {
 /// The C type a struct declaration mirrors, or `""` when it carries no
 /// `@c_struct`.
 ///
-/// A bare `@c_struct` names the C type after the struct, read as a `typedef`
-/// name: `Color` mirrors `Color`. The argument spells a C type whose name differs
-/// (`@c_struct("struct pollfd")`). An argument that is not one plain string reads
-/// as `""`; the typecheck reports it.
+/// A `@c_struct` without `name` names the C type after the struct, read as a
+/// `typedef` name: `Color` mirrors `Color`. `name` spells a C type whose name
+/// differs (`@c_struct(POLL, "struct pollfd")`). One that is not a plain string
+/// reads as `""`; the typecheck reports it.
 ///
 /// @param decs         the struct's decorators.
 /// @param struct_name  the name the struct declares, never its mangled form.
 export c_struct_spelling :: fn(decs: Decorator[], struct_name: string) -> string {
     d :: find_compiler_decorator(decs, .CStruct) else return ""
-    value :: argument_named(d, "name", 0) else return struct_name
+    value :: argument_named(d, "name", 1) else return struct_name
     return string_literal_text(value) else ""
 }
+
+/// The library a `@c_struct` names, whose headers declare the C type: the
+/// argument as written, null when the decorator names none.
+///
+/// @param d  the `@c_struct` decorator.
+export c_struct_library :: fn(d: Decorator) -> Expr | null = argument_named(d, "from", 0)
 
 // ---- Declarations ---------------------------------------------------------
 

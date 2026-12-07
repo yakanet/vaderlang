@@ -1,0 +1,66 @@
+// vader/lower/extern_value: an `@extern` taken as a value.
+//
+// An `@extern` whose call needs no Vader around it lowers to its import alone,
+// which no value can name. Taken as a value (passed where a `fn` goes, stored, or
+// lent to C as a callback), it names a Vader function that calls it with its
+// parameters, synthesised at the first such reference and shared by the others.
+// A call of the `@extern` itself names the `@extern`, and one that lowers through
+// a Vader function of its own (`extern_wrapper.vader`) is that function.
+
+module "vader/lower"
+
+import "std/iter"
+import "vader/core/mangle"
+import "vader/core/symbol"
+import "vader/core/types"
+import "vader/lower/ir"
+
+/// The function a value of type `type` naming `symbol` holds: `symbol`, or for an
+/// `@extern` the Vader function that calls it.
+///
+/// @param symbol  the function the value names.
+/// @param type    the value's type, the form the `@extern` is called in.
+value_fn_symbol :: fn(ctx: FnLowerCtx, symbol: Symbol, type: Type) -> Symbol {
+    if symbol.kind != .Fn || type !is FnType {
+        return symbol
+    }
+    cached :: ctx.project.extern_values[symbol.id]
+    if cached is Symbol {
+        return cached
+    }
+    program :: ctx.project.evaluated.modules[symbol.module] else return symbol
+    fn_decl :: program.typed.fn_decls[symbol.id] else return symbol
+    if !is_c_function(fn_decl) {
+        return symbol
+    }
+    types :: make_entry_types(program.typed, new_substitution())
+    param_types :: fn_decl.params.map((p) -> types.param_type(p)).collect()
+    if needs_extern_wrapper(fn_decl, param_types, program.typed) {
+        return symbol
+    }
+    span :: fn_decl.span
+    mangled :: derived_mangle(stub_entry(fn_decl, program.typed).mangled, .ExternValue)
+    fn_symbol :: synth_entry_symbol(ctx, .Fn, mangled)
+    params: LoweredParam[]: []
+    args: LoweredExpr[]: []
+    for i in 0..<type.params.len() {
+        param_symbol :: synth_entry_symbol(ctx, .Synthetic, "p${i}")
+        params.push(LoweredParam {
+            .name = param_symbol.name,
+            .symbol = param_symbol,
+            .type = type.params[i],
+        })
+        args.push(synth_ident(param_symbol, type.params[i], span))
+    }
+    register_nongeneric_imported_fn(ctx, symbol)
+    call :: mk_lowered_call(symbol, args, type.return_type, span)
+    ctx.project.entry_decls.push(LoweredFnDecl {
+        .mangled = fn_symbol.name,
+        .params,
+        .return_type = type.return_type,
+        .body = forwarding_block(call, type.return_type, span),
+        .origin = synth_mono_entry(ctx, fn_symbol),
+    })
+    ctx.project.extern_values[symbol.id] = fn_symbol
+    return fn_symbol
+}

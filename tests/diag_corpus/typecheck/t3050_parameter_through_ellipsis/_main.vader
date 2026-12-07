@@ -7,7 +7,7 @@
 // `u8`.
 module "snippet"
 
-@c_struct("div_t")
+@c_struct(name = "div_t")
 Div :: struct {
     quot: i32
     rem: i32

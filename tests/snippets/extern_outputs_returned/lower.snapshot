@@ -2,20 +2,20 @@
 
 ## snippet
   snippet.frexp :: fn(x: f64) -> [f64, i32] {  // snippet$frexp
-      out1: i32[] = [0] :i32[]
+      out1: i64[] = [i64(0)] :i64[]
       returned: f64 = snippet$frexp$extern_import(x, out1)
-      [returned, out1[i64(0)]] :[f64, i32]
+      [returned, i32(out1[i64(0)])] :[f64, i32]
   }
   snippet.sum_and_product :: fn(a: i32, b: i32) -> [i32, i32] {  // snippet$sum_and_product
-      out2: i32[] = [0] :i32[]
-      out3: i32[] = [0] :i32[]
+      out2: i64[] = [i64(0)] :i64[]
+      out3: i64[] = [i64(0)] :i64[]
       snippet$sum_and_product$extern_import(a, b, out2, out3)
-      [out2[i64(0)], out3[i64(0)]] :[i32, i32]
+      [i32(out2[i64(0)]), i32(out3[i64(0)])] :[i32, i32]
   }
   snippet.parity :: fn(n: i32) -> bool {  // snippet$parity
-      out1: bool[] = [false] :bool[]
+      out1: u64[] = [u64(false)] :u64[]
       snippet$parity$extern_import(n, out1)
-      out1[i64(0)]
+      out1[i64(0)] != u64(0)
   }
   snippet.boiling_point :: fn() -> Celsius {  // snippet$boiling_point
       out0: Celsius[] = [Celsius(0.0)] :Celsius[]
@@ -104,9 +104,9 @@
       } :string)
       return 0
   }
-  snippet$frexp$extern_import :: fn(x: f64, exponent: i32[]) -> f64
-  snippet$sum_and_product$extern_import :: fn(a: i32, b: i32, sum: i32[], product: i32[]) -> void
-  snippet$parity$extern_import :: fn(n: i32, even: bool[]) -> void
+  snippet$frexp$extern_import :: fn(x: f64, exponent: i64[]) -> f64
+  snippet$sum_and_product$extern_import :: fn(a: i32, b: i32, sum: i64[], product: i64[]) -> void
+  snippet$parity$extern_import :: fn(n: i32, even: u64[]) -> void
   snippet$boiling_point$extern_import :: fn(celsius: Celsius[]) -> void
   snippet$lookup$extern_import :: fn(key: i32, found: (CPointer | null)[]) -> i32
   concat_2 :: fn(p0: string, p1: string) -> string {

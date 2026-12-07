@@ -1,0 +1,12 @@
+// `@c_struct` naming its library with a constant that is no `CLibrary`: the
+// library's headers declare the C type, so it must be one.
+module "snippet"
+
+ZLIB :: "z"
+
+@c_struct(ZLIB, "z_stream")
+Stream :: struct {
+    avail_in: u32
+}
+
+main :: fn() -> i32 { return 0 }

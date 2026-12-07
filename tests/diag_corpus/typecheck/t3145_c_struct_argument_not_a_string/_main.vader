@@ -5,7 +5,7 @@ module "snippet"
 
 SUFFIX :: "_t"
 
-@c_struct("div${SUFFIX}")
+@c_struct(name = "div${SUFFIX}")
 Div :: struct {
     quot: i32
     rem: i32

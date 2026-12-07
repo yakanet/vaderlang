@@ -15,7 +15,7 @@ module "snippet"
 
 import "std/console"
 
-@c_struct("div_t")
+@c_struct(name = "div_t")
 Pair :: struct {
     quot: char
     rem:  i32

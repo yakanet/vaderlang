@@ -237,13 +237,26 @@ format_bc_type :: fn(t: BcType) -> string = match t {
     is BcStruct    -> {
         // `as "<c type>"` only when the struct mirrors one, `shared` only when tasks
         // share it: an ordinary struct writes exactly what it did before.
-        mirror :: if t.c_name == "" { "" } else { " as \"${t.c_name}\"" }
-        "struct ${quote_ident(t.name)}${mirror}${shared_marker(t)} { ${format_fields(t.fields)} }"
+        "struct ${quote_ident(t.name)}${mirror_text(t)}${shared_marker(t)} { ${format_fields(t.fields)} }"
     }
     is BcArray -> "array ${t.element}"
     is BcUnion -> "union ${val_type_name(t.val)} ${format_variants(t.variants)}"
     is BcRef   -> ref_text(t)
     is BcFn    -> "fn (${format_variants(t.params)}) -> ${t.return_type}"
+}
+
+// ` as "<c type>"` for a mirror, then the headers declaring the type when its
+// `@c_struct` names a library: a `.virt` re-read builds natively, and asserts the
+// layout where the type is declared.
+mirror_text :: fn(t: BcStruct) -> string {
+    if t.c_name == "" {
+        return ""
+    }
+    named :: " as \"${t.c_name}\""
+    if t.c_headers.len() == 0 {
+        return named
+    }
+    return "${named} headers=${path_tokens(t.c_headers)}"
 }
 
 // An open `ref` as a type declaration writes it.

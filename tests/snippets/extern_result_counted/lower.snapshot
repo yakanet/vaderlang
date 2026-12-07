@@ -4,10 +4,10 @@
   snippet.release :: fn(p: CPointer) -> void  // snippet$release
   snippet.released :: fn() -> i32  // snippet$released
   snippet.samples :: fn() -> f64[] {  // snippet$samples
-      out0: i32[] = [0] :i32[]
+      out0: i64[] = [i64(0)] :i64[]
       returned: CPointer | null = snippet$samples$extern_import(out0)
       {
-          count: i64 = i64(out0[i64(0)])
+          count: i64 = i64(i32(out0[i64(0)]))
           if returned is null {
               if count != i64(0) {
                   @unreachable("`samples` returned NULL, which its declaration does not allow")
@@ -24,10 +24,10 @@
       } :f64[]
   }
   snippet.temperatures :: fn() -> Celsius[] {  // snippet$temperatures
-      out0: i32[] = [0] :i32[]
+      out0: i64[] = [i64(0)] :i64[]
       returned: CPointer | null = snippet$temperatures$extern_import(out0)
       {
-          count: i64 = i64(out0[i64(0)])
+          count: i64 = i64(i32(out0[i64(0)]))
           if returned is null {
               if count != i64(0) {
                   @unreachable("`samples` returned NULL, which its declaration does not allow")
@@ -77,10 +77,10 @@
       } :u8[]
   }
   snippet.flags :: fn() -> bool[] {  // snippet$flags
-      out0: i32[] = [0] :i32[]
+      out0: i64[] = [i64(0)] :i64[]
       returned: CPointer | null = snippet$flags$extern_import(out0)
       {
-          count: i64 = i64(out0[i64(0)])
+          count: i64 = i64(i32(out0[i64(0)]))
           if returned is null {
               if count != i64(0) {
                   @unreachable("`flags` returned NULL, which its declaration does not allow")
@@ -96,10 +96,10 @@
       } :bool[]
   }
   snippet.maybe_list :: fn(want: i32) -> i32[] | null {  // snippet$maybe_list
-      out1: i32[] = [0] :i32[]
+      out1: i64[] = [i64(0)] :i64[]
       returned: CPointer | null = snippet$maybe_list$extern_import(want, out1)
       {
-          count: i64 = i64(out1[i64(0)])
+          count: i64 = i64(i32(out1[i64(0)]))
           if returned is null {
               null
           } else {
@@ -113,10 +113,10 @@
       } :i32[] | null
   }
   snippet.list_of :: fn(want: i32) -> i32[] {  // snippet$list_of
-      out1: i32[] = [0] :i32[]
+      out1: i64[] = [i64(0)] :i64[]
       returned: CPointer | null = snippet$list_of$extern_import(want, out1)
       {
-          count: i64 = i64(out1[i64(0)])
+          count: i64 = i64(i32(out1[i64(0)]))
           if returned is null {
               if count != i64(0) {
                   @unreachable("`list_of` returned NULL, which its declaration does not allow")
@@ -133,10 +133,10 @@
       } :i32[]
   }
   snippet.broken_list :: fn() -> i32[] {  // snippet$broken_list
-      out0: i32[] = [0] :i32[]
+      out0: i64[] = [i64(0)] :i64[]
       returned: CPointer | null = snippet$broken_list$extern_import(out0)
       {
-          count: i64 = i64(out0[i64(0)])
+          count: i64 = i64(i32(out0[i64(0)]))
           if returned is null {
               if count != i64(0) {
                   @unreachable("`broken_list` returned NULL, which its declaration does not allow")
@@ -199,14 +199,14 @@
       std.console.println<string>(std.core.i32[].to_string(snippet.broken_list()))
       return 0
   }
-  snippet$samples$extern_import :: fn(count: i32[]) -> CPointer | null
-  snippet$temperatures$extern_import :: fn(count: i32[]) -> CPointer | null
+  snippet$samples$extern_import :: fn(count: i64[]) -> CPointer | null
+  snippet$temperatures$extern_import :: fn(count: i64[]) -> CPointer | null
   snippet$first_primes$extern_import :: fn(n: i64) -> CPointer | null
   snippet$rgb$extern_import :: fn() -> CPointer | null
-  snippet$flags$extern_import :: fn(count: i32[]) -> CPointer | null
-  snippet$maybe_list$extern_import :: fn(want: i32, count: i32[]) -> CPointer | null
-  snippet$list_of$extern_import :: fn(want: i32, count: i32[]) -> CPointer | null
-  snippet$broken_list$extern_import :: fn(count: i32[]) -> CPointer | null
+  snippet$flags$extern_import :: fn(count: i64[]) -> CPointer | null
+  snippet$maybe_list$extern_import :: fn(want: i32, count: i64[]) -> CPointer | null
+  snippet$list_of$extern_import :: fn(want: i32, count: i64[]) -> CPointer | null
+  snippet$broken_list$extern_import :: fn(count: i64[]) -> CPointer | null
   __c_elements_at_f64__ :: fn(address: i64, count: i64) -> f64[]
   __c_elements_at_snippet_Celsius__ :: fn(address: i64, count: i64) -> Celsius[]
   __c_elements_at_i32__ :: fn(address: i64, count: i64) -> i32[]

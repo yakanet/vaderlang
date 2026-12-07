@@ -1543,6 +1543,10 @@ main_body :: fn(ctx: EmitCtx, entry_mangled: string) -> CStatement[] {
     }
     body.push(perform("atexit", [verbatim("vader_atom_shutdown")]))
     body.push(perform("atexit", [verbatim("vader_gc_shutdown")]))
+    // The heap before any Vader code: a thread without one is not the program's,
+    // and C may call a callback on this one before it first allocates. After the
+    // shutdown's `atexit`, so that what the init registers runs before it.
+    body.push(perform("vader_gc_init", []))
 
     arguments: CExpression[]: []
     if takes_argv {

@@ -5,7 +5,7 @@ module "main"
 
 import "std/console"
 
-@c_struct("div_t")
+@c_struct(name = "div_t")
 Div :: struct {
     quot: i32
     rem: i32

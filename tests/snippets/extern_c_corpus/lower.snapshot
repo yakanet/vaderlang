@@ -11,10 +11,10 @@
   }
   snippet.unload_data :: fn(data: CPointer) -> void  // snippet$unload_data
   snippet.load_data :: fn(name: string) -> u8[] {  // snippet$load_data
-      out1: i32[] = [0] :i32[]
+      out1: i64[] = [i64(0)] :i64[]
       returned: CPointer | null = snippet$load_data$extern_import(name, out1)
       {
-          count: i64 = i64(out1[i64(0)])
+          count: i64 = i64(i32(out1[i64(0)]))
           if returned is null {
               if count != i64(0) {
                   @unreachable("`load_data` returned NULL, which its declaration does not allow")
@@ -71,9 +71,9 @@
   }
   snippet.square_of :: fn(value: i32) -> i32  // snippet$square_of
   snippet.bump :: fn(counter: i32) -> [i32, i32] {  // snippet$bump
-      out0: i32[] = [counter] :i32[]
+      out0: i64[] = [i64(counter)] :i64[]
       returned: i32 = snippet$bump$extern_import(out0)
-      [returned, out0[i64(0)]] :[i32, i32]
+      [returned, i32(out0[i64(0)])] :[i32, i32]
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       buf: u8[] = @array.repeat([u8(0)] :u8[], 4)
@@ -147,11 +147,11 @@
       return 0
   }
   snippet$fill$extern_import :: fn(buf: u8[], count: u64) -> i64
-  snippet$load_data$extern_import :: fn(name: string, size: i32[]) -> CPointer | null
+  snippet$load_data$extern_import :: fn(name: string, size: i64[]) -> CPointer | null
   snippet$duplicate$extern_import :: fn(s: string) -> CPointer | null
   snippet$make_name$extern_import :: fn(key: i32, name: (CPointer | null)[]) -> i32
   snippet$lookup_label$extern_import :: fn(key: i32, label: (CPointer | null)[]) -> void
-  snippet$bump$extern_import :: fn(counter: i32[]) -> i32
+  snippet$bump$extern_import :: fn(counter: i64[]) -> i32
   __c_elements_at_u8__ :: fn(address: i64, count: i64) -> u8[]
   __c_string_at :: fn(address: i64) -> string
   concat_2 :: fn(p0: string, p1: string) -> string {

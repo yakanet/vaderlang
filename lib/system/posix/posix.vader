@@ -271,7 +271,7 @@ export sys_read :: fn(fd: i32, @c(.Writes) buf: u8[], count: i64) -> i64
 /// `struct pollfd`: one descriptor and what to watch it for.
 ///
 /// Field names are the C ones because a mirror copies BY NAME.
-@c_struct("struct pollfd")
+@c_struct(name = "struct pollfd")
 export Pollfd :: struct {
     fd:      i32
     events:  i16
@@ -496,7 +496,7 @@ export sys_cfmakeraw :: fn(@c(.Writes) buf: u8[]) -> void
 ///
 /// Field names are the C ones because a mirror copies BY NAME; the snake_case
 /// rule does not reach across the boundary.
-@c_struct("struct winsize")
+@c_struct(name = "struct winsize")
 export Winsize :: struct {
     ws_row:    u16
     ws_col:    u16

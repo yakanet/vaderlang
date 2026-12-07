@@ -176,10 +176,14 @@ enter_callback :: fn(
     return i64(bits)
 }
 
-// The argument of class `kind` C passed as the word `word`.
+// The argument of class `kind` C passed as the word `word`. A callback's one
+// boxed parameter is a `CPointer | null`, which NULL leaves null.
 word_argument :: fn(kind: bc.ValType, word: i64) -> Value {
     if kind == .String {
         return StringVal(c_string(word))
+    }
+    if kind == .Any {
+        return or_null_pointer(I64Val(word), true)
     }
     return scalar_value(kind, word)
 }

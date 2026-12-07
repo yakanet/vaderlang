@@ -170,14 +170,14 @@ emit_foreign_declarations :: fn(
                 // it is a CONFLICTING DECLARATION the C compiler refuses, which
                 // is what blocked `WriteFile` against `<windows.h>` and
                 // `clock_gettime` against `<time.h>`.
-                for header in imp.c_headers {
-                    if !(header in headers) {
-                        headers.push(header)
-                    }
-                }
+                add_headers(headers, imp.c_headers)
             }
         }
     }
+    // The C type of a mirror is declared by the headers of its own library, which
+    // the imports that cross it need not include: `memcpy` may copy a `z_stream`.
+    add_mirror_headers(headers, crossings.lent, types)
+    add_mirror_headers(headers, crossings.copied, types)
     includes: CTopLevel[]: []
     for h in headers {
         includes.push(include_of(h))
@@ -208,6 +208,25 @@ emit_foreign_declarations :: fn(
         .comment = ["`@c_struct` layout, checked against the real headers."],
         .items = c_struct_layout_asserts(types, crossings),
     })
+}
+
+// Add to `headers` each of `added` it lacks, in order.
+add_headers :: fn(headers: string[], added: string[]) -> void {
+    for header in added {
+        if !(header in headers) {
+            headers.push(header)
+        }
+    }
+}
+
+// Add to `headers` those of the library of each mirror in `crossed`.
+add_mirror_headers :: fn(headers: string[], crossed: Set<i32>, types: BcType[]) -> void {
+    for type_index in crossed {
+        t :: types[type_index]
+        if t is BcStruct {
+            add_headers(headers, t.c_headers)
+        }
+    }
 }
 
 // The `#include` an `@c_header` operand names : `<path>` is a system header,
@@ -740,7 +759,17 @@ c_type_asserts :: fn(imports: BcImport[], types: BcType[]) -> CTopLevel[] {
         sig :: imp.signature
         for j in 0..<sig.params.len() {
             spelling :: param_c_type(imp, j) else continue
-            if is_abi_array(types, sig.param_types[j]) {
+            if lent_pointer_tag(types, sig.param_types[j]) != null {
+                // An array of `CPointer | null` crosses as a copy of C pointers.
+                push_width_assert(
+                    spelling,
+                    "void*",
+                    number(1),
+                    "@c(type = ${spelling}) names the elements of void*[]",
+                    seen,
+                    out,
+                )
+            } else if is_abi_array(types, sig.param_types[j]) {
                 element :: val_type_of_field(types, array_element_tag(types, sig.param_types[j]))
                 push_pointee_assert(spelling, element, seen, out)
             } else {

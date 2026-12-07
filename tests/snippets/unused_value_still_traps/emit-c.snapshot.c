@@ -287,6 +287,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_init();
 	void* __args = (void*) vader_runtime_argv(argc, argv, 2u, 3u);
 	return vader_scheduler_exit((int) snippet$main(__args));
 }

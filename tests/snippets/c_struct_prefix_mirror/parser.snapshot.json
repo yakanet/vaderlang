@@ -35,7 +35,7 @@
             "name": "c_struct",
             "args": [
               {
-                "name": null,
+                "name": "name",
                 "value": {
                   "kind": "StringLitExpr",
                   "parts": [

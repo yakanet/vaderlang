@@ -8,7 +8,7 @@ Mode :: enum {
     Loud,
 }
 
-@c_struct("struct reply")
+@c_struct(name = "struct reply")
 Reply :: struct { mode: Mode, n: i32 }
 
 @extern send :: fn(@c(.Reads) r: Reply) -> i32

@@ -1,0 +1,22 @@
+// An `@extern` taken as a value: passed where a `fn` goes, stored, and lent to C
+// as a callback. Each names a Vader function that calls the `@extern`; a call of
+// the `@extern` itself stays a direct call.
+
+module "snippet"
+
+import "std/console"
+
+@extern negate :: fn(x: i32) -> i32
+
+@extern apply_to :: fn(f: fn(i32) -> i32, x: i32) -> i32
+
+twice :: fn(f: fn(i32) -> i32, x: i32) -> i32 = f(f(x))
+
+main :: fn() -> i32 {
+    println("called: ${negate(3)}")
+    println("passed: ${twice(negate, 4)}")
+    stored: (fn(i32) -> i32)[]: [negate]
+    println("stored: ${stored[0](5)}")
+    println("lent to C: ${apply_to(negate, 6)}")
+    return 0
+}

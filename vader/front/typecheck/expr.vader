@@ -40,6 +40,9 @@ check_expr :: fn(
     if inferred is FnType && inferred.type_params.len() > 0 {
         got = instantiate_fn_value(expr, inferred, expected, typed, diags)
     }
+    if inferred is FnType {
+        reject_callback_taking_value(expr, inferred, typed, diags)
+    }
     return finish_check(expr, got, expected, typed, diags)
 }
 

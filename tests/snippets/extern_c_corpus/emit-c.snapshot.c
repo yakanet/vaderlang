@@ -105,7 +105,7 @@ const vader_type_info_t vader_type_info_table[17] = {
 	[10] = { .slot_size = 8 },
 	[11] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 7u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 5u,
 	},
 	[12] = { .slot_size = 16 },
 	[13] = {
@@ -284,9 +284,8 @@ static void* snippet$load_data(vader_string_t l0) {
 	void* l1 = NULL;
 	vader_box_t l2 = vader_box_null();
 	int64_t l3;
-	int32_t t0;
+	int64_t t0;
 	void* t1;
-	int64_t t2;
 	vader_box_t* gc_roots[1] = { &l2 };
 	void** gc_raw_roots[1] = { &l1 };
 	vader_string_t* gc_atom_roots[1] = { &l0 };
@@ -294,15 +293,15 @@ static void* snippet$load_data(vader_string_t l0) {
 		vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(11u, 1u, 7u, 7u);
-	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) INT32_C(0);
+	vader_array_t* _a0_arr = vader_array_new(11u, 1u, 8u, 5u);
+	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) ((int64_t) 0);
 	l1 = (void*) _a0_arr;
 	l2 = vader_host_snippet$load_data$extern_import(l0, l1);
 	vader_array_t* _a1_slotarr = ((vader_array_t*) l1);
 	VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, INT64_C(0))
-	t0 = ((int32_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0)];
-	l3 = ((int64_t) (int32_t) t0);
+	t0 = ((int64_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0)];
+	l3 = ((int64_t) (int32_t) ((int32_t) (int64_t) t0));
 	if (l2.tag == 0u) {
 		if (l3 != INT64_C(0)) {
 			vader_unreachable("`load_data` returned NULL, which its declaration does not allow");
@@ -315,8 +314,8 @@ static void* snippet$load_data(vader_string_t l0) {
 		vader_unreachable("`load_data`: `size` is negative");
 	} else {
 		t1 = ((void*) (intptr_t) l2.payload.i);
-		t2 = (int64_t) (void*) t1;
-		l1 = vader_host___c_elements_at_u8__(t2, l3);
+		t0 = (int64_t) (void*) t1;
+		l1 = vader_host___c_elements_at_u8__(t0, l3);
 		t1 = ((void*) (intptr_t) l2.payload.i);
 		vader_host_snippet$unload_data(t1);
 		{ void* __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -421,17 +420,19 @@ static vader_box_t snippet$lookup_label(int32_t l0) {
 static void snippet$bump(int32_t l0, int32_t* __o0, int32_t* __o1) {
 	void* l1 = NULL;
 	int32_t l2, l3;
+	int64_t t0;
 	void** gc_raw_roots[1] = { &l1 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(11u, 1u, 7u, 7u);
-	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) l0;
+	vader_array_t* _a0_arr = vader_array_new(11u, 1u, 8u, 5u);
+	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) ((int64_t) (int32_t) l0);
 	l1 = (void*) _a0_arr;
 	l2 = vader_host_snippet$bump$extern_import(l1);
 	vader_array_t* _a1_slotarr = ((vader_array_t*) l1);
 	VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
 	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, INT64_C(0))
-	l3 = ((int32_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0)];
+	t0 = ((int64_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0)];
+	l3 = ((int32_t) (int64_t) t0);
 	{ *__o1 = l3; *__o0 = l2; vader_gc_top = gc_frame.prev; return; }
 }
 
@@ -822,6 +823,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_init();
 	(void) argc;
 	(void) argv;
 	return vader_scheduler_exit((int) snippet$main());

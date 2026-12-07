@@ -1,0 +1,13 @@
+// `@c_struct` with three arguments: it declares two fields, the library and the
+// C type.
+module "snippet"
+
+LIBC :: CLibrary { .name = "", .headers = ["<stdlib.h>"] }
+
+@c_struct(LIBC, "div_t", "ldiv_t")
+Div :: struct {
+    quot: i32
+    rem: i32
+}
+
+main :: fn() -> i32 { return 0 }

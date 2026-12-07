@@ -13,7 +13,7 @@ module "main"
 
 DEMO :: CLibrary { .name = "demo", .headers = ["<demo.h>"] }
 
-@c_struct("struct timespec")
+@c_struct(name = "struct timespec")
 Timespec :: struct { tv_sec: i64, tv_nsec: i64 }
 
 @extern(symbol = "puts")

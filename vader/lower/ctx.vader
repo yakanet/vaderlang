@@ -197,6 +197,10 @@ LowerProjectCtx :: struct {
     /// the wrappers of `@extern`s share, by the `canonical_key` of what they copy,
     /// once one needs it (`extern_wrapper.vader`): entry decls, for the reason above.
     c_readers:           Map<string, Symbol> = Map<string, Symbol> {}
+    /// The Vader function that calls each `@extern` taken as a value, by the
+    /// `@extern`'s symbol id, once a reference needs it (`extern_value.vader`):
+    /// entry decls, for the reason above.
+    extern_values:       Map<i32, Symbol> = Map<i32, Symbol> {}
     /// The defaults being lowered in place right now, by their field's span hash :
     /// a literal reaching one of them again calls its thunk.
     expanding_defaults:  Set<u64> = Set<u64> {}

@@ -1,0 +1,17 @@
+// A callback parameter that C may pass NULL: declared `CPointer | null`, it
+// receives null for NULL and the pointer otherwise, on both engines.
+
+module "snippet"
+
+import "std/console"
+
+@extern some_context :: fn() -> CPointer
+
+@extern visit_twice :: fn(visit: fn(CPointer | null) -> i32, context: CPointer) -> i32
+
+present :: fn(context: CPointer | null) -> i32 = if context == null { 0 } else { 1 }
+
+main :: fn() -> i32 {
+    println("visited: ${visit_twice(present, some_context())}")
+    return 0
+}

@@ -3,7 +3,7 @@
 // would be read by nothing.
 module "snippet"
 
-@c_struct("struct pair")
+@c_struct(name = "struct pair")
 Pair :: struct { a: i32, b: i32 }
 
 @extern fill :: fn(@c(.Writes, type = "struct other") p: Pair) -> void

@@ -543,11 +543,14 @@ export union_layout_struct :: fn(types: BcType[], union_index: i32) -> i32 | nul
 export BcStruct :: struct {
     name: string
     fields: BcField[]
-    /// C type this struct mirrors, from `@c_struct("struct timespec")`: `""`
+    /// C type this struct mirrors, from `@c_struct(CLOCK, "struct timespec")`: `""`
     /// for an ordinary Vader struct. The `@extern` shim declares a real one of
     /// these and marshals FIELD BY FIELD, which is why no offset is recorded
     /// here: the C compiler computes them, per platform, from the real header.
     c_name: string
+    /// The headers declaring `c_name`, from the library its `@c_struct` names:
+    /// the native build includes them wherever it asserts the layout.
+    c_headers: string[] = []
     symbol_id: i32          // -1 = unknown
     /// A struct tasks share by design (`is_task_shared`): a deep copy keeps it
     /// instead of copying it.

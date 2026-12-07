@@ -1,0 +1,30 @@
+# Typecheck
+
+## tests/snippets/c_struct_declared_by_its_library
+  FnDecl         clear                :: fn(Tally, i32, u64) -> void
+  FnDecl         main                 :: fn() -> i32
+  ConstDecl      STRINGS              :: CLibrary
+  ConstDecl      TALLY                :: CLibrary
+  StructDecl     Tally                :: Tally
+  expr 10:10    StructLitExpr  :: CLibrary
+  expr 10:29    StringLitExpr  :: string
+  expr 10:44    SeqLitExpr     :: string[]
+  expr 10:45    StringLitExpr  :: string
+  expr 12:18    StringLitExpr  :: string
+  expr 18:18    StringLitExpr  :: string
+  expr 19:16    DotVariantExpr :: CAccess
+  expr 22:14    StructLitExpr  :: Tally
+  expr 23:11    IdentExpr      :: Tally
+  expr 23:5     CallExpr       :: void
+  expr 23:5     IdentExpr      :: fn(Tally, i32, u64) -> void
+  expr 24:13    StringLitExpr  :: string
+  expr 24:21    FieldExpr      :: i32
+  expr 24:21    IdentExpr      :: Tally
+  expr 24:43    FieldExpr      :: i32
+  expr 24:43    IdentExpr      :: Tally
+  expr 24:5     CallExpr       :: void
+  expr 24:5     IdentExpr      :: fn(T) -> void
+  expr 9:12     StructLitExpr  :: CLibrary
+  expr 9:31     StringLitExpr  :: string
+  expr 9:46     SeqLitExpr     :: string[]
+  expr 9:47     StringLitExpr  :: string

@@ -586,17 +586,17 @@ export HANDLE_FLAG_INHERIT: u32 : 0x1
 ///
 /// Field names are the C ones because a mirror copies BY NAME; the snake_case
 /// rule does not reach across the boundary.
-@c_struct("COORD")
+@c_struct(name = "COORD")
 export Coord :: struct { X: i16, Y: i16 }
 
 /// `SMALL_RECT`: an inclusive rectangle of console cells.
-@c_struct("SMALL_RECT")
+@c_struct(name = "SMALL_RECT")
 export SmallRect :: struct { Left: i16, Top: i16, Right: i16, Bottom: i16 }
 
 /// `CONSOLE_SCREEN_BUFFER_INFO`. Mirrored WHOLE rather than as a prefix: every
 /// member but `wAttributes` is itself a struct, so a prefix would have to stop
 /// before the one that matters.
-@c_struct("CONSOLE_SCREEN_BUFFER_INFO")
+@c_struct(name = "CONSOLE_SCREEN_BUFFER_INFO")
 export ScreenBufferInfo :: struct {
     dwSize:              Coord
     dwCursorPosition:    Coord
@@ -662,7 +662,7 @@ export CREATE_UNICODE_ENVIRONMENT: u32 : 0x0400
 /// `CreateProcess` expects of a plain console child. `cb` must be
 /// `sizeof(STARTUPINFOW)` (104 on x86_64) and is the one member the callee
 /// validates.
-@c_struct("STARTUPINFOW")
+@c_struct(name = "STARTUPINFOW")
 export StartupInfo :: struct {
     cb:              u32
     lpReserved:      u64
@@ -686,7 +686,7 @@ export StartupInfo :: struct {
 
 /// `PROCESS_INFORMATION`: what `CreateProcess` hands back. The handles are null
 /// until a call fills them.
-@c_struct("PROCESS_INFORMATION")
+@c_struct(name = "PROCESS_INFORMATION")
 export ProcessInformation :: struct {
     hProcess:    Handle | null
     hThread:     Handle | null

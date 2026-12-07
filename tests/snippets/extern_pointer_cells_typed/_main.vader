@@ -1,0 +1,27 @@
+// An array of `CPointer | null` whose C type is written: it crosses as a copy of
+// C pointers, so `type` names a pointer, checked against the header's prototype
+// at its width, never at the width of what holds one in Vader.
+
+module "snippet"
+
+import "std/console"
+
+@c_header("helper.h")
+@extern
+name_colours :: fn(
+    @c(.Writes, type = "const char *", length = count) names: (CPointer | null)[],
+    count: i32,
+) -> void
+
+main :: fn() -> i32 {
+    names: (CPointer | null)[]: [null, null, null]
+    name_colours(names, 3)
+    filled: i32 = 0
+    for name in names {
+        if name != null {
+            filled += 1
+        }
+    }
+    println("filled: ${filled}")
+    return 0
+}

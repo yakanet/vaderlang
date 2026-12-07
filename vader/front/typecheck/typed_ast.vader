@@ -731,8 +731,9 @@ export TypedProgram :: struct {
     /// Const Symbol.id -> its declaration, from which the const walk finds its entry.
     const_decls: Map<i32, AST.ConstDecl>
 
-    /// `@extern` node id -> the `CLibrary` constant it names, as the typecheck
-    /// accepted it (`check_extern_source`) ; the comptime pass evaluates each.
+    /// `@extern` or `@c_struct` node id -> the `CLibrary` constant it names, as
+    /// the typecheck accepted it (`check_extern_source`,
+    /// `check_c_struct_source`) ; the comptime pass evaluates each.
     extern_libraries: Map<i64, Symbol> = Map<i64, Symbol> {}
 
     /// `@extern` node id -> the `WasmInterface` constant it names, as

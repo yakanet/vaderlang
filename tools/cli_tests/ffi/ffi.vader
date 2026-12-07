@@ -100,7 +100,7 @@ first_cell_program :: fn(parameter: string, element: string) -> string = """
 
     import "std/console"
 
-    @c_struct("first_t")
+    @c_struct(name = "first_t")
     First :: struct { value: i32 }
 
     @c_header("first.h")

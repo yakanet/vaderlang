@@ -10,13 +10,13 @@ module "main"
 @extern(symbol = "abs")
 sys_abs :: fn(v: i32) -> i32
 
-@c_struct("thing")
+@c_struct(name = "thing")
 noop :: fn() -> i32 = 1
 
 @c(.Writes)
 E :: enum(u8) { A, B }
 
-@c_struct("other")
+@c_struct(name = "other")
 Tr :: trait { m :: fn(self) -> i32 }
 
 main :: fn() -> i32 = 0

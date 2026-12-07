@@ -18,8 +18,8 @@ import "vader/core/symbol"
 import "vader/front/resolver"
 import "vader/front/typecheck"
 
-/// Evaluate the library of every `@extern` the typecheck accepted a `CLibrary`
-/// for (`TypedProgram.extern_libraries`), into `project.libraries`.
+/// Evaluate the library of every `@extern` and `@c_struct` the typecheck accepted
+/// a `CLibrary` for (`TypedProgram.extern_libraries`), into `project.libraries`.
 ///
 /// A constant that does not reduce reports why, once, where the evaluation
 /// stopped inside it. One that describes another binary under the name of a

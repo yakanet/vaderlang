@@ -462,7 +462,8 @@ callback_thunk_name :: fn(fns: BcFunction[], index: i32) -> string =
     "vader_fn_callback_${fn_symbol_name(fns, index)}"
 
 // What C calls for function `index`: the function's own C signature, but a
-// `string` arrives as the `const char *` it is in C.
+// `string` arrives as the `const char *` it is in C, and a `CPointer | null` as
+// the bare `void *`.
 callback_thunk_signature :: fn(ctx: EmitCtx, index: i32) -> CSignature {
     own :: signature_for(ctx, index)
     params :: ctx.module.functions[index].signature.params
@@ -471,6 +472,8 @@ callback_thunk_signature :: fn(ctx: EmitCtx, index: i32) -> CSignature {
         parameter :: own.parameters[i]
         if params[i] == .String {
             parameters.push(CParameter { ...parameter, .type = "const char*" })
+        } else if nullable_pointer_parameter(ctx, index, i) != null {
+            parameters.push(CParameter { ...parameter, .type = "void*" })
         } else {
             parameters.push(parameter)
         }
@@ -483,8 +486,14 @@ callback_thunk_signature :: fn(ctx: EmitCtx, index: i32) -> CSignature {
     }
 }
 
+// The variant of `CPointer | null` parameter `i` of function `index` holds a
+// pointer under; null when the parameter is not one.
+nullable_pointer_parameter :: fn(ctx: EmitCtx, index: i32, i: i64) -> i32 | null =
+    nullable_variant(ctx.module.types, ctx.module.functions[index].signature.param_types[i], .Pointer)
+
 // The function C receives in place of function `index`: it checks the thread C
-// calls from, turns each C string into a `string`, and forwards.
+// calls from, turns each C string into a `string` and each pointer a
+// `CPointer | null` receives into one, NULL into null, and forwards.
 emit_callback_thunk :: fn(ctx: EmitCtx, items: CTopLevel[], index: i32) -> void {
     signature :: callback_thunk_signature(ctx, index)
     name :: fn_symbol_name(ctx.module.functions, index)
@@ -493,8 +502,11 @@ emit_callback_thunk :: fn(ctx: EmitCtx, items: CTopLevel[], index: i32) -> void 
     arguments: CExpression[]: []
     for i in 0..<signature.parameters.len() {
         given :: verbatim(signature.parameters[i].name)
+        pointer_tag :: nullable_pointer_parameter(ctx, index, i)
         if params[i] == .String {
             arguments.push(interned(given))
+        } else if pointer_tag != null {
+            arguments.push(null_or(given, box_expr(given, .Pointer, pointer_tag)))
         } else {
             arguments.push(given)
         }

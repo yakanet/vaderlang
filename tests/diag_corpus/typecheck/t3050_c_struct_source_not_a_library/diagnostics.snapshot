@@ -1,0 +1,3 @@
+[5:1] warning[W0007] declaration is never used in its module: `ZLIB` is never used
+[7:11] error[T3050] invalid `@extern` declaration: `ZLIB` is a `string`, not a `CLibrary`
+[8:1] warning[W0007] declaration is never used in its module: `Stream` is never used

@@ -3672,7 +3672,7 @@ Decorators are written with `@`. The compiler's own, in the table below, are ins
 | `@c(.Writes, length = n, frees = f, type = "t")` | parameter or result of an `@extern` fn | What C does with the value: reads or writes it by address, fills an output, how long an array is, who frees what C hands out, its C spelling (§13) |
 | `@c_refused("reason")` | `@extern` fn | Keeps the declaration and refuses every use of it (§13) |
 | `@c_header("<header.h>")` | `@extern` fn | Takes the prototype from a C header (§13) |
-| `@c_struct`, `@c_struct("struct name")` | struct | Mirrors a C struct (§13), named by an optional C type name |
+| `@c_struct`, `@c_struct(LIBRARY, "struct name")` | struct | Mirrors a C struct (§13), declared by an optional library under an optional C type name |
 | `@main_thread` | `@extern` fn | The C function runs on the main thread only, out of reach of every task (§13) |
 | `@c_blocking` | `@extern` fn | The C function may wait on the world outside; its task parks during the call (§13) |
 | `@test` | top-level fn | Marks a test, run by `vader test` and left out by every other command (`docs/TOOLING.md` *Tests*) |
@@ -4124,16 +4124,22 @@ t :: launch(draw)   // error: the task reaches `gpu_draw`
 A struct marked `@c_struct` mirrors a C struct, and can cross an `@extern` call as a parameter or as the result.
 
 ```vader
-@c_struct("div_t")
+STDLIB :: CLibrary { .name = "", .headers = ["<stdlib.h>"] }
+
+@c_struct(STDLIB, "div_t")
 Div :: struct { quot: i32, rem: i32 }
 
 @extern fill_div :: fn(@c(.Writes) d: Div, quot: i32, rem: i32) -> void
 
-@c_header("<stdlib.h>")
-@extern(symbol = "div") c_div :: fn(numerator: i32, denominator: i32) -> Div
+@extern(STDLIB, "div") c_div :: fn(numerator: i32, denominator: i32) -> Div
 ```
 
-`@c_struct` takes at most one argument, a plain string naming the C type (`"struct pollfd"`, `"div_t"`); without it, the C type is the struct's own name, read as a `typedef` name.
+`@c_struct` takes two optional arguments:
+
+- `from`, a `CLibrary` constant whose headers declare the C type. A native build includes them wherever the mirror crosses a call, of that library or of another one: `memcpy` may copy a `z_stream`.
+- `name`, a plain string naming the C type (`"struct pollfd"`, `"div_t"`). Without it, the C type is the struct's own name, read as a `typedef` name.
+
+Without a library, the headers of the calls the mirror crosses must declare its C type. Without a library and with a name, the name is written `@c_struct(name = "div_t")`.
 
 Each field is copied to and from the C member of the same name, which the C compiler places from the real header:
 
@@ -4156,12 +4162,12 @@ Under `vader run` alone, nothing reports a mirror breaking these rules, which ca
 A member that is itself a struct takes a nested mirror, a field whose type is another `@c_struct`: C holds it inline, Vader as a struct of its own, and each leaf is copied by its path (`.srWindow.Right`). A mirror nests at most 16 levels deep.
 
 ```vader
-@c_struct("SMALL_RECT")
+@c_struct(KERNEL32, "SMALL_RECT")
 SmallRect :: struct { Left: i16, Top: i16, Right: i16, Bottom: i16 }
 
 // Whole, not `{ srWindow: SmallRect }`: `srWindow` is the fourth member, and a
 // mirror that skipped the three before it would fail the offset check.
-@c_struct("CONSOLE_SCREEN_BUFFER_INFO")
+@c_struct(KERNEL32, "CONSOLE_SCREEN_BUFFER_INFO")
 ScreenBufferInfo :: struct {
     dwSize:              Coord
     dwCursorPosition:    Coord
@@ -4252,7 +4258,8 @@ call_twice((x: i32) -> x * 2)         // error: a lambda is not a named function
 ```
 
 - The argument names a function of a module, directly or through a namespace alias (`M.double_it`). A lambda, a closure, or a local or parameter holding a function is an error, whatever its type.
-- A callback's signature holds numbers, `bool`, `char`, `CPointer`, distinct types over those, and a `void` result. A parameter may also be a `string`: C passes a `const char *`, and the callback receives a copy of the string, so C may free it once the call returns. Any other type, arrays and a `string` result included, is an error. `qsort`'s comparator `int (*)(const void *, const void *)` is `fn(CPointer, CPointer) -> i32`.
+- A callback's signature holds numbers, `bool`, `char`, `CPointer`, distinct types over those, and a `void` result. A parameter may also be a `string`: C passes a `const char *`, and the callback receives a copy of the string, so C may free it once the call returns. A parameter may be `CPointer | null`, which receives `null` where C passes `NULL`. Any other type, arrays and a `string` result included, is an error. `qsort`'s comparator `int (*)(const void *, const void *)` is `fn(CPointer, CPointer) -> i32`.
+- An `@extern` taking a callback is only called: taken as a value, it is an error, since no call would name the function C receives. Any other `@extern` may be taken as a value, passed, stored, or lent to C as a callback itself.
 - C calls a callback from a thread of the program. A call from a thread C started itself stops the program, naming the function.
 - Under `vader run`, a callback takes at most six integer arguments and six floating ones, and none floating on Windows x64. Passing a function beyond these limits stops the program, as does passing a 33rd function whose result is of the same class, floating or not.
 
