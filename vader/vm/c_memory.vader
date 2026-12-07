@@ -20,7 +20,7 @@ string_at_address :: fn(address: i64) -> string
 
 @c_header("vader.h")
 @extern(symbol = "vader_c_bytes")
-copy_bytes_at :: fn(@c_writes @c_length(length) into: u8[], address: i64, length: i64) -> void
+copy_bytes_at :: fn(@c(.Writes, length = length) into: u8[], address: i64, length: i64) -> void
 
 // A copy of the NUL-terminated string C holds at `address`, which is not NULL.
 @target

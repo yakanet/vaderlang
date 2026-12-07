@@ -21,8 +21,8 @@ export Condition :: struct {}
 /// of the interceptor's module.
 export Around :: struct {}
 
-/// A length an `@extern` declaration reads as written: a parameter of the
-/// function, or an integer literal.
+/// A length a `@c` reads as written: a parameter of the function, or an
+/// integer literal.
 export CLength :: struct {}
 
 /// An argument an `@extern` declaration reads as written: what it may be is
@@ -109,88 +109,51 @@ export c_header :: decorator(.Function) {
     header: string
 }
 
-/// On a parameter of an `@extern` function: the callee receives the address of a
-/// copy of the argument, a scalar or a `@c_struct` mirror, and only reads it.
-export c_address :: decorator(.Parameter) {}
+/// What C does through the address of a `@c` parameter. Left out, the value
+/// crosses as its type says: a scalar or a mirror by value, a `string` or an
+/// array as a pointer C reads through.
+export CAccess :: enum {
+    /// C reads a scalar or a `@c_struct` mirror through its address.
+    Reads,
+    /// C writes into it: the caller's array or mirror holds what C wrote, and a
+    /// scalar comes back after C's own result, as an output does.
+    Writes,
+    /// C fills it: the call leaves the parameter out and returns what C wrote,
+    /// after C's own result when there is one.
+    Out,
+}
 
-/// On a parameter of an `@extern` function: C writes through it, an array or a
-/// `@c_struct` mirror, which then crosses by address.
-export c_writes :: decorator(.Parameter) {}
-
-/// On a parameter of an `@extern` function: an output. C writes one value
-/// through it; the call leaves it out and returns the value, after C's own
-/// result when there is one. For a `string` or an array, C writes a pointer:
-/// the call returns a copy of what it points to, as long as `@c_length` says
-/// for an array, and gives it back to C when `@c_frees` says how.
+/// On a parameter of an `@extern` function, or before its result type: what C
+/// does with the value. The call does what it says, on both engines, and the
+/// caller only handles Vader values.
 ///
-/// ```
-/// @extern(LIBC, "frexp")
-/// frexp :: fn(x: f64, @c_out exponent: i32) -> f64
+/// - `access`: `.Reads`, `.Writes`, `.Out`, for what C does through the address
+///   of a parameter. The default, `.Reads`, only counts when written.
+/// - `length`: how many elements C reads or writes through an array, or points
+///   to in what it hands out: another parameter, or an integer literal. An
+///   output that gives the length of the result is not returned.
+/// - `frees`: the function that gives back to C the `string` or array it hands
+///   out, once the call copied it.
+/// - `type`: the C spelling of an integer, or of what an array points to
+///   (`"size_t"`, `"unsigned char"`).
 ///
-/// [mantissa, exponent] :: frexp(8.0)
-/// ```
-export c_out :: decorator(.Parameter) {}
-
-/// On an array parameter of an `@extern` function: how many elements C reads or
-/// writes through it. A call whose array holds fewer, or whose length is
-/// negative, stops the program before C runs.
-///
-/// On an `@extern` function whose result is an array of numbers, `bool` or
-/// `char`, or on such an output: how many elements C points to. The call copies
-/// them into the array it returns. An output that gives the length is not
-/// returned: the array holds it.
+/// It says at least one of them.
 ///
 /// ```
 /// @extern(LIBC, "read")
-/// read :: fn(fd: i32, @c_writes @c_length(count) buffer: u8[], count: u64) -> i64
+/// read :: fn(fd: i32, @c(.Writes, length = count) buffer: u8[], count: u64) -> i64
 ///
-/// @extern(LIBC, "free")
-/// free :: fn(p: CPointer) -> void
-///
-/// @extern(GEO, "geo_samples")
-/// @c_length(count)
-/// @c_frees(free)
-/// samples :: fn(@c_out count: i32) -> f64[]
-/// ```
-export c_length :: decorator(.Parameter, .Function) {
-    /// Another parameter of the function, an integer, or an integer literal.
-    length: CLength
-}
-
-/// On a parameter of an `@extern` function: the parameter always receives
-/// `value`, and the call leaves it out.
-///
-/// ```
-/// @extern(LIBC, "setvbuf")
-/// line_buffered :: fn(
-///     stream: CPointer,
-///     @c_fixed(null) buf: CPointer | null,
-///     mode: i32,
-///     size: u64,
-/// ) -> i32
-/// ```
-export c_fixed :: decorator(.Parameter) {
-    /// A literal, `null`, a negated number, a constant or an enum variant, of the
-    /// parameter's type.
-    value: CArgument
-}
-
-/// On an `@extern` function, or on one of its outputs: C hands out the string,
-/// or the array `@c_length` counts, its result or the output points to. The
-/// call copies it, then gives it back to C through `function`, and returns the
-/// copy. A `NULL` is `null` when the result or the output is declared `| null`.
-///
-/// ```
-/// @extern(LIBC, "free")
-/// free :: fn(p: CPointer) -> void
+/// @extern(LIBC, "frexp")
+/// frexp :: fn(x: f64, @c(.Out) exponent: i32) -> f64
 ///
 /// @extern(LIBC, "strdup")
-/// @c_frees(free)
-/// strdup :: fn(s: string) -> string
+/// strdup :: fn(s: string) -> @c(frees = free) string
 /// ```
-export c_frees :: decorator(.Function, .Parameter) {
-    /// The function that frees what C hands out: it takes one `CPointer`.
-    function: CArgument
+export c :: decorator(.Parameter, .Result) {
+    access: CAccess = .Reads
+    length: CLength = CLength {}
+    frees:  CArgument = CArgument {}
+    type:   string = ""
 }
 
 /// On an `@extern` function: the function is declared, as its header has it, but
@@ -208,17 +171,8 @@ export c_refused :: decorator(.Function) {
     reason: string
 }
 
-/// The C type the callee declares for an integer parameter, for what an array
-/// parameter points to, or for the result when written on the function.
-///
-/// It is as wide as the Vader type, or as one element of the array.
-export c_type :: decorator(.Function, .Parameter) {
-    /// The C spelling: `"size_t"`, `"unsigned char"`.
-    name: string
-}
-
 /// Declares the C struct this struct mirrors, so it may cross an `@extern` call:
-/// by address with `@c_address` or `@c_writes`, by value otherwise.
+/// by address with `@c(.Reads)` or `@c(.Writes)`, by value otherwise.
 ///
 /// Fields are copied by name; a mirror lent by address may stop early, one copied
 /// by value names every member.
@@ -226,11 +180,6 @@ export c_struct :: decorator(.Struct) {
     /// The C type, the struct's own name when left out.
     name: string = ""
 }
-
-/// On a parameter of an `@extern` function: C receives it through the `...` of
-/// its prototype. Every parameter after it carries the mark too, and a header
-/// declares the function.
-export c_variadic :: decorator(.Parameter) {}
 
 /// Generates the enum's `Display`: each variant renders as its own name. An
 /// `implements Display` written beside it is an error.

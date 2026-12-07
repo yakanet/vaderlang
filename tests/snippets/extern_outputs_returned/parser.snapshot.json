@@ -50,8 +50,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Out"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           }
@@ -134,8 +143,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Out"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           },
@@ -149,8 +167,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Out"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           }
@@ -210,8 +237,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Out"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           }
@@ -262,8 +298,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Out"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           }
@@ -331,8 +376,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Out"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           }

@@ -33,10 +33,10 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_length",
+                "name": "c",
                 "args": [
                   {
-                    "name": null,
+                    "name": "length",
                     "value": {
                       "kind": "IdentExpr",
                       "name": "count"
@@ -106,14 +106,18 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_writes",
-                "args": []
-              },
-              {
-                "name": "c_length",
+                "name": "c",
                 "args": [
                   {
                     "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Writes"
+                    },
+                    "spread": false
+                  },
+                  {
+                    "name": "length",
                     "value": {
                       "kind": "IdentExpr",
                       "name": "count"
@@ -192,10 +196,10 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_length",
+                "name": "c",
                 "args": [
                   {
-                    "name": null,
+                    "name": "length",
                     "value": {
                       "kind": "IntLitExpr",
                       "value": "3n"

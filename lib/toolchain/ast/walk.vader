@@ -335,6 +335,7 @@ inspect_fn :: fn(f: FnDecl, visit: fn(Node) -> Walk, leave: fn(Node) -> void) ->
     inspect_decorators(f.decorators, visit, leave)
         || inspect_type_params(f.type_params, visit, leave)
         || inspect_params(f.params, visit, leave)
+        || inspect_decorators(f.result_decorators, visit, leave)
         || inspect_maybe(f.return_type, visit, leave)
         || inspect_maybe(f.body, visit, leave)
 

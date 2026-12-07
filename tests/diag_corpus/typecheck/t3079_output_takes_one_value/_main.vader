@@ -1,0 +1,15 @@
+// `@c(.Out)` on a type C cannot write one value of: T3079.
+//
+// The call returns what C writes into a cell that starts at zero, `false` or
+// `null`, or copies the `string` or array C writes a pointer to: a struct is
+// neither, and C writing into what the caller lends is `@c(.Writes)`.
+module "snippet"
+
+Point :: struct {
+    x: i32
+    y: i32
+}
+
+@extern fill :: fn(@c(.Out) point: Point) -> void
+
+main :: fn() -> i32 { return 0 }

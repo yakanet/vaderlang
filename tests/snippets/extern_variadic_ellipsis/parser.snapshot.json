@@ -16,7 +16,7 @@
       },
       {
         "kind": "FnDecl",
-        "name": "format_pair",
+        "name": "format_ints",
         "visibility": "private",
         "typeParams": [],
         "params": [
@@ -33,14 +33,18 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_writes",
-                "args": []
-              },
-              {
-                "name": "c_length",
+                "name": "c",
                 "args": [
                   {
                     "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Writes"
+                    },
+                    "spread": false
+                  },
+                  {
+                    "name": "length",
                     "value": {
                       "kind": "IdentExpr",
                       "name": "size"
@@ -67,27 +71,7 @@
               "name": "string"
             },
             "defaultValue": null,
-            "variadic": false,
-            "decorators": [
-              {
-                "name": "c_fixed",
-                "args": [
-                  {
-                    "name": null,
-                    "value": {
-                      "kind": "StringLitExpr",
-                      "parts": [
-                        {
-                          "kind": "text",
-                          "value": "%d|%d"
-                        }
-                      ]
-                    },
-                    "spread": false
-                  }
-                ]
-              }
-            ]
+            "variadic": false
           },
           {
             "name": "a",
@@ -155,6 +139,117 @@
       },
       {
         "kind": "FnDecl",
+        "name": "format_pair",
+        "visibility": "private",
+        "typeParams": [],
+        "params": [
+          {
+            "name": "buf",
+            "type": {
+              "kind": "ArrayTypeExpr",
+              "element": {
+                "kind": "IdentExpr",
+                "name": "u8"
+              }
+            },
+            "defaultValue": null,
+            "variadic": false
+          },
+          {
+            "name": "size",
+            "type": {
+              "kind": "IdentExpr",
+              "name": "u64"
+            },
+            "defaultValue": null,
+            "variadic": false
+          },
+          {
+            "name": "a",
+            "type": {
+              "kind": "IdentExpr",
+              "name": "i32"
+            },
+            "defaultValue": null,
+            "variadic": false
+          },
+          {
+            "name": "b",
+            "type": {
+              "kind": "IdentExpr",
+              "name": "i32"
+            },
+            "defaultValue": null,
+            "variadic": false
+          }
+        ],
+        "returnType": {
+          "kind": "IdentExpr",
+          "name": "i32"
+        },
+        "body": {
+          "kind": "BlockExpr",
+          "stmts": [],
+          "trailing": {
+            "kind": "CallExpr",
+            "callee": {
+              "kind": "IdentExpr",
+              "name": "format_ints"
+            },
+            "args": [
+              {
+                "name": null,
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "buf"
+                },
+                "spread": false
+              },
+              {
+                "name": null,
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "size"
+                },
+                "spread": false
+              },
+              {
+                "name": null,
+                "value": {
+                  "kind": "StringLitExpr",
+                  "parts": [
+                    {
+                      "kind": "text",
+                      "value": "%d|%d"
+                    }
+                  ]
+                },
+                "spread": false
+              },
+              {
+                "name": null,
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "a"
+                },
+                "spread": false
+              },
+              {
+                "name": null,
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "b"
+                },
+                "spread": false
+              }
+            ]
+          }
+        },
+        "decorators": [],
+        "isExpressionBodied": true
+      },
+      {
+        "kind": "FnDecl",
         "name": "format_real",
         "visibility": "private",
         "typeParams": [],
@@ -172,14 +267,18 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_writes",
-                "args": []
-              },
-              {
-                "name": "c_length",
+                "name": "c",
                 "args": [
                   {
                     "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Writes"
+                    },
+                    "spread": false
+                  },
+                  {
+                    "name": "length",
                     "value": {
                       "kind": "IdentExpr",
                       "name": "size"
@@ -282,14 +381,18 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_writes",
-                "args": []
-              },
-              {
-                "name": "c_length",
+                "name": "c",
                 "args": [
                   {
                     "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Writes"
+                    },
+                    "spread": false
+                  },
+                  {
+                    "name": "length",
                     "value": {
                       "kind": "IdentExpr",
                       "name": "size"

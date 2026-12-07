@@ -23,7 +23,7 @@ DARWIN :: CLibrary {
 /// Darwin's answer to `/proc/self/exe`. The path it gives may be relative or
 /// carry symlinks, so callers pass it through `realpath`.
 @extern(DARWIN, "_NSGetExecutablePath")
-export ns_get_executable_path :: fn(@c_writes buf: u8[], @c_writes size: u32[]) -> i32
+export ns_get_executable_path :: fn(@c(.Writes) buf: u8[], @c(.Writes) size: u32[]) -> i32
 
 /// `mach_task_self()` (`<mach/mach.h>`): the port naming the calling task. C
 /// defines it as a macro over a global; the system library also exports it as a
@@ -49,4 +49,9 @@ export KERN_SUCCESS: i32: 0
 /// `info` stands in for the flavor's struct: for `MACH_TASK_BASIC_INFO`, six
 /// 64-bit words, `resident_size` the second.
 @extern(DARWIN, "task_info")
-export task_info :: fn(task: u32, flavor: u32, @c_writes info: u64[], @c_writes count: u32[]) -> i32
+export task_info :: fn(
+    task: u32,
+    flavor: u32,
+    @c(.Writes) info: u64[],
+    @c(.Writes) count: u32[],
+) -> i32

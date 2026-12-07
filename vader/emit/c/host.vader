@@ -152,7 +152,7 @@ emit_import_group :: fn(ctx: EmitCtx, printer: CPrinter, imports: BcImport[]) ->
 }
 
 // The headers and `extern` declarations of the foreign symbols `imports` call,
-// and the assertions that hold the declarations to them: the `@c_type`
+// and the assertions that hold the declarations to them: the `@c(type = ...)`
 // spellings, and the layout of the mirrors that cross as `crossings` says.
 emit_foreign_declarations :: fn(
     printer: CPrinter, imports: BcImport[], types: BcType[], crossings: MirrorCrossings,
@@ -190,12 +190,12 @@ emit_foreign_declarations :: fn(
         .comment = ["User @extern foreign symbols, resolved by the linker."],
         .items = extern_decls,
     })
-    // A `@c_type` renames a Vader integer for C : the VM hands the real callee
+    // A `@c(type = ...)` renames a Vader integer for C : the VM hands the real callee
     // the Vader width, in an integer register, so the C type must be an integer
     // of that width. Asserted for every declaration, not once per symbol: two
     // declarations of one symbol may spell it differently.
     printer.print_section(CSection {
-        .comment = ["`@c_type` spellings, checked against the C types."],
+        .comment = ["`@c(type = ...)` spellings, checked against the C types."],
         .items = c_type_asserts(imports, types),
     })
     // Layout assertions for every `@c_struct` a shim marshals. `cc` (which has
@@ -229,7 +229,7 @@ include_of :: fn(operand: string) -> CInclude {
 ///
 /// One mirror can do both, through two declarations.
 MirrorCrossings :: struct {
-    /// Lent by address (`@c_address`, `@c_writes`): C works on the shim's struct, and the
+    /// Lent by address (`@c(.Reads)`, `@c(.Writes)`): C works on the shim's struct, and the
     /// interpreter builds a block of its own for it.
     lent:   Set<i32>
     /// Copied by value: a parameter lent by neither, or a result.
@@ -656,8 +656,8 @@ extern_parameter_type :: fn(imp: BcImport, types: BcType[], j: i64) -> string {
         // the callee wants one, is an ordinary declared parameter, so the
         // declaration transcribes the C prototype one-to-one, and a callee
         // wanting a NUL-terminated `LPCWSTR` gets exactly one argument.
-        // `@c_writes` decides `void*` vs `const void*`, through
-        // `BcSignature.param_c_out`, and `@c_type` names what it points to.
+        // `@c(.Writes)` decides `void*` vs `const void*`, through
+        // `BcSignature.param_c_out`, and `@c(type = ...)` names what it points to.
         return pointer_to(param_c_type(imp, j) else "void", writes)
     }
     mirror :: mirrored_c_struct(types, sig.param_types[j])
@@ -673,7 +673,7 @@ extern_parameter_type :: fn(imp: BcImport, types: BcType[], j: i64) -> string {
         return mirror
     }
     if param_is_by_address(sig, j) {
-        // `@c_address`: the callee takes `const T*`.
+        // `@c(.Reads)`: the callee takes `const T*`.
         return pointer_to(spilled_c_type(imp, j), writes)
     }
     if is_abi_nullable_pointer(types, sig.param_types[j]) {
@@ -714,12 +714,12 @@ extern_result_type :: fn(imp: BcImport, types: BcType[]) -> string {
     return c_result_type(imp) else extern_c_type(bc_single_result(imp.signature))
 }
 
-// The C type of the temporary a `@c_address` scalar parameter is spilled to.
+// The C type of the temporary a `@c(.Reads)` scalar parameter is spilled to.
 spilled_c_type :: fn(imp: BcImport, j: i64) -> string =
     param_c_type(imp, j) else c_type_for_val_bare(imp.signature.params[j])
 
-// The address of `p<j>`, the temporary a `@c_address` scalar is spilled to. Typed
-// when `@c_type` names the C type, so that a header checks it against its
+// The address of `p<j>`, the temporary a `@c(.Reads)` scalar is spilled to. Typed
+// when `@c(type = ...)` names the C type, so that a header checks it against its
 // prototype. `(void*)` otherwise: a Vader `u32` is `uint32_t` while Win32 spells
 // the same 32 bits `unsigned long`, distinct pointer types to C, which rejects
 // the mismatch, and `void*` converts to either.
@@ -731,7 +731,7 @@ spilled_address :: fn(imp: BcImport, j: i64) -> CExpression {
     return address
 }
 
-// One `_Static_assert` per distinct `@c_type` of the extern `imports` and the
+// One `_Static_assert` per distinct `@c(type = ...)` of the extern `imports` and the
 // Vader type it renames, or the array element it names.
 c_type_asserts :: fn(imports: BcImport[], types: BcType[]) -> CTopLevel[] {
     out: CTopLevel[]: []
@@ -758,7 +758,7 @@ push_c_type_assert :: fn(spelling: string, val: ValType, seen: string[], out: CT
     vader_type :: c_type_for_val_bare(val)
     // An integer type truncates `0.5` to `0` ; a floating one keeps it.
     integral :: binary(.Equal, cast(spelling, verbatim("0.5")), number(0))
-    message :: "@c_type(${spelling}) is an integer as wide as ${vader_type}"
+    message :: "@c(type = ${spelling}) is an integer as wide as ${vader_type}"
     push_width_assert(spelling, vader_type, integral, message, seen, out)
 }
 
@@ -773,7 +773,7 @@ push_pointee_assert :: fn(
     out: CTopLevel[],
 ) -> void {
     vader_type :: c_type_for_val_bare(val)
-    message :: "@c_type(${spelling}) names the elements of ${vader_type}[]"
+    message :: "@c(type = ${spelling}) names the elements of ${vader_type}[]"
     push_width_assert(spelling, vader_type, pointee_signedness(spelling, val), message, seen, out)
 }
 
@@ -1180,7 +1180,7 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
         pointer_tag :: lent_pointer_tag(types, sig.param_types[j])
         if pointer_tag != null {
             // An array of `CPointer | null` holds boxes C cannot read: it lends a
-            // copy as C pointers, which a `@c_writes` writes back from. The copy is
+            // copy as C pointers, which a `@c(.Writes)` writes back from. The copy is
             // off the heap, and the array is rooted for the write-back.
             lent :: verbatim("p${j}")
             array :: cast("vader_array_t*", a)
@@ -1224,7 +1224,7 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
             // the RIGHT value for an unnamed member, but it is a defined one, and
             // a wrong answer beats undefined behaviour.
             before.push(declaration(mirror, "p${j}", initializer_list([number(0)])))
-            // Filled BEFORE the call either way. `@c_writes` says C writes; it does not
+            // Filled BEFORE the call either way. `@c(.Writes)` says C writes; it does not
             // say the value is meaningless on entry, and a C parameter is often
             // IN-OUT: `poll` reads `fd` and `events` to decide what to watch and
             // writes `revents`. Filling a pure-out parameter costs one copy the
@@ -1232,7 +1232,7 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
             push_member_copies(types, fields, spilled, object, true, before, 0)
             if !param_is_by_address(sig, j) {
                 // By value: C receives a copy of the spilled struct, and the
-                // typecheck refuses `@c_writes` here, so nothing travels back.
+                // typecheck refuses `@c(.Writes)` here, so nothing travels back.
                 call_args.push(spilled)
                 continue
             }
@@ -1364,7 +1364,7 @@ relay_declarations :: fn(ctx: EmitCtx, imp: BcImport) -> CTopLevel[] {
 }
 
 // The call `forwarded` as the shim's own result type : converted back from the
-// `@c_type` the callee declares, when it declares one.
+// `@c(type = ...)` the callee declares, when it declares one.
 read_back :: fn(imp: BcImport, forwarded: CExpression) -> CExpression {
     if c_result_type(imp) == null {
         return forwarded
@@ -1372,7 +1372,7 @@ read_back :: fn(imp: BcImport, forwarded: CExpression) -> CExpression {
     return cast(c_type_for_val_bare(bc_single_result(imp.signature)), forwarded)
 }
 
-// Argument `a` of parameter `j`, converted to the `@c_type` the callee declares
+// Argument `a` of parameter `j`, converted to the `@c(type = ...)` the callee declares
 // for it when it declares one.
 renamed_argument :: fn(imp: BcImport, j: i64, a: CExpression) -> CExpression {
     spelling :: param_c_type(imp, j) else return a

@@ -11,6 +11,7 @@
   expr 10:48    StringLitExpr  :: string
   expr 12:19    StringLitExpr  :: string
   expr 16:19    StringLitExpr  :: string
+  expr 18:23    DotVariantExpr :: CAccess
   expr 21:13    StructLitExpr  :: Channel<i64>
   expr 22:16    CallExpr       :: Task<Closed | i64>
   expr 22:16    IdentExpr      :: fn(fn() -> T, null | SourceLocation) -> Task<T>

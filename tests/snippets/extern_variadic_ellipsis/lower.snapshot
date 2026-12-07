@@ -1,11 +1,14 @@
 # Lower
 
 ## snippet
-  snippet.format_pair :: fn(buf: u8[], size: u64, a: i32, b: i32) -> i32 {  // snippet$format_pair
+  snippet.format_ints :: fn(buf: u8[], size: u64, format: string, a: i32, b: i32) -> i32 {  // snippet$format_ints
       if (i64(size) < i64(0)) || (@array.len(buf) < i64(size)) {
-          @unreachable("`format_pair`: `buf` holds fewer elements than `size` says, or `size` is negative")
+          @unreachable("`format_ints`: `buf` holds fewer elements than `size` says, or `size` is negative")
       }
-      snippet$format_pair$extern_import(buf, size, "%d|%d", a, b)
+      snippet$format_ints$extern_import(buf, size, format, a, b)
+  }
+  snippet.format_pair :: fn(buf: u8[], size: u64, a: i32, b: i32) -> i32 {  // snippet$format_pair
+      snippet.format_ints(buf, size, "%d|%d", a, b)
   }
   snippet.format_real :: fn(buf: u8[], size: u64, format: string, x: f64) -> i32 {  // snippet$format_real
       if (i64(size) < i64(0)) || (@array.len(buf) < i64(size)) {
@@ -32,7 +35,7 @@
       std.console.println<string>(concat_2("plain ", snippet.text_of(buf, plain)))
       return 0
   }
-  snippet$format_pair$extern_import :: fn(buf: u8[], size: u64, format: string, a: i32, b: i32) -> i32
+  snippet$format_ints$extern_import :: fn(buf: u8[], size: u64, format: string, a: i32, b: i32) -> i32
   snippet$format_real$extern_import :: fn(buf: u8[], size: u64, format: string, x: f64) -> i32
   snippet$format_plain$extern_import :: fn(buf: u8[], size: u64, format: string) -> i32
   concat_2 :: fn(p0: string, p1: string) -> string {
@@ -53,6 +56,8 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
     fn std_core$CollectorStatistic$Equals$equals
     fn std_core$CollectorStatistic$Equals$equals$guard
     fn std_core$DecoratorTarget$Equals$equals

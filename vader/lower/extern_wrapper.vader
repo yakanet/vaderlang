@@ -9,13 +9,13 @@
 //
 // An enum with variant data crosses as a value: it stores its variant's rank,
 // and C expects the value the source writes after `=`, at the width the enum's
-// header writes. An output (`@c_out`) is no argument of the call: the Vader
+// header writes. An output (`@c(.Out)`) is no argument of the call: the Vader
 // function lends C a one-element cell and returns what C wrote there, after
-// C's own result (`extern_call_type`). A fixed parameter (`@c_fixed`) is none
-// either: the Vader function passes the value the declaration gives it. A result
-// the call copies (`@c_frees`, or an array `@c_length` counts) comes back from
+// C's own result (`extern_call_type`). A scalar C updates (`@c(.Writes)`) is an
+// argument, and a cell the same way: it starts at what the caller passed. A
+// result the call copies (`frees`, or an array `length` counts) comes back from
 // the import as a pointer: the Vader function copies what it points to, gives it
-// back to C when `@c_frees` says how, and returns the copy. An output that is a
+// back to C when `frees` says how, and returns the copy. An output that is a
 // `string` or an array is a pointer C writes, copied the same way. An output that
 // only counts a copy is read for it, and not returned.
 
@@ -45,7 +45,8 @@ needs_extern_wrapper :: fn(fn_decl: FnDecl, params: LoweredParam[], typed: Typed
     if fn_decl.body != null || !has_compiler_decorator(fn_decl.decorators, .Extern) {
         return false
     }
-    if reshapes_call(fn_decl) || fn_decl.params.any_match(has_length) {
+    if reshapes_call(fn_decl, params.map((p) -> p.type).collect())
+        || fn_decl.params.any_match(has_length) {
         return true
     }
     for p in params {
@@ -57,7 +58,7 @@ needs_extern_wrapper :: fn(fn_decl: FnDecl, params: LoweredParam[], typed: Typed
 }
 
 // Whether `p` declares the length C reads or writes through it.
-has_length :: fn(p: FnParam) -> bool = has_compiler_decorator(p.decorators, .CLength)
+has_length :: fn(p: FnParam) -> bool = c_field(p.decorators, "length") != null
 
 // What one parameter of the Vader function hands the import: the parameter the
 // import declares, and the argument passed to it.
@@ -126,8 +127,8 @@ lower_extern_wrapper :: fn(
     import_name :: derived_mangle(entry.mangled, .ExternImport)
     import_symbol :: synthetic_symbol(next_synthetic_id(ctx), .Fn, import_name)
     own_params: LoweredParam[]: []
-    // What each parameter receives, by rank: the Vader function's copy, or the
-    // value the declaration fixes ; nothing for an output.
+    // What each parameter receives, by rank: the Vader function's copy ; nothing
+    // for an output.
     passed: (LoweredExpr | null)[]: []
     import_params: LoweredParam[]: []
     args: LoweredExpr[]: []
@@ -139,12 +140,21 @@ lower_extern_wrapper :: fn(
     returned: i64[]: []
     for i in 0..<params.len() {
         p :: params[i]
-        if is_output_param(fn_decl.params[i]) {
-            // A copied output is the pointer C writes.
+        updated :: is_updated_scalar(fn_decl.params[i], p.type)
+        if is_output_param(fn_decl.params[i]) || updated {
+            // A copied output is the pointer C writes ; a scalar C updates starts
+            // the cell at what the caller passed.
             written_type :: c_params[i]
-            cell :: output_cell(ctx, LoweredParam { ...p, .type = written_type }, i, span)
+            initial: LoweredExpr | null = null
+            if updated {
+                own :: own_copy(ctx, p)
+                own_params.push(own)
+                initial = synth_ident(own.symbol, own.type, span)
+            }
+            start :: initial else zero_value_lit(span, written_type)
+            cell :: output_cell(ctx, LoweredParam { ...p, .type = written_type }, i, start, span)
             prelude.push(cell.declaration)
-            passed.push(null)
+            passed.push(initial)
             import_params.push(LoweredParam { ...p, .type = cell.declaration.type })
             args.push(cell.reference)
             held.push(LoweredIndex {
@@ -158,14 +168,9 @@ lower_extern_wrapper :: fn(
             }
             continue
         }
-        fixed :: fixed_value(fn_decl.params[i])
-        if fixed == null {
-            own :: own_copy(ctx, p)
-            own_params.push(own)
-            passed.push(synth_ident(own.symbol, own.type, span))
-        } else {
-            passed.push(lower_expr(ctx, fixed))
-        }
+        own :: own_copy(ctx, p)
+        own_params.push(own)
+        passed.push(synth_ident(own.symbol, own.type, span))
         arg :: passed[i] else panic("lower: a parameter the call passes received nothing")
         held.push(arg)
         crossing :: cross_parameter(ctx, p, arg, typed, span)
@@ -230,7 +235,13 @@ OutputCell :: struct {
     reference:   LoweredExpr
 }
 
-output_cell :: fn(ctx: FnLowerCtx, p: LoweredParam, index: i64, span: Span) -> OutputCell {
+output_cell :: fn(
+    ctx: FnLowerCtx,
+    p: LoweredParam,
+    index: i64,
+    start: LoweredExpr,
+    span: Span,
+) -> OutputCell {
     cell_type :: mk_array(p.type)
     cell :: synth_entry_symbol(ctx, .Synthetic, "out${index}")
     return OutputCell {
@@ -242,7 +253,7 @@ output_cell :: fn(ctx: FnLowerCtx, p: LoweredParam, index: i64, span: Span) -> O
             .value = LoweredArrayLit {
                 .span,
                 .type = cell_type,
-                .elements = [zero_value_lit(span, p.type)],
+                .elements = [start],
             },
         },
         .reference = synth_ident(cell, cell_type, span),
@@ -290,13 +301,9 @@ length_count :: fn(
     if length is FixedLength {
         return LoweredIntLit { .span, .type = TY_I64, .value = length.count }
     }
-    value :: values[length.index] else panic("lower: a `@c_length` reads an output")
+    value :: values[length.index] else panic("lower: a `length` reads an output")
     if equals_type(params[length.index].type, TY_I64) {
         return value
-    }
-    // A parameter `@c_fixed` gives a literal: the count is that number.
-    if value is LoweredIntLit {
-        return LoweredIntLit { ...value, .type = TY_I64 }
     }
     return LoweredCast { .span, .type = TY_I64, .value }
 }
@@ -365,7 +372,7 @@ returning_results :: fn(
 CopiedResult :: struct {
     /// The import of the service that copies it.
     reader:   Symbol
-    /// The function `@c_frees` names, lowered ; null when C keeps what it holds.
+    /// The function `@c(frees = ...)` names, lowered ; null when C keeps what it holds.
     freeing:  LoweredExpr | null
     /// The result as declared.
     result:   Type
@@ -416,7 +423,7 @@ copied_output :: fn(
 }
 
 // The copy of `declared`, parameter `index` of `fn_decl` or its result (null),
-// as long as its `@c_length` says for an array.
+// as long as its `@c(length = ...)` says for an array.
 copy_of :: fn(
     ctx: FnLowerCtx,
     fn_decl: FnDecl,
@@ -428,7 +435,7 @@ copy_of :: fn(
 ) -> CopiedResult {
     copy :: subtract_type(declared, TY_NULL)
     symbol :: extern_symbol_of(fn_decl)
-    decorators :: if index == null { fn_decl.decorators } else { fn_decl.params[index].decorators }
+    decorators :: decorators_at(fn_decl, index)
     refused :: if index == null {
         Bc.undeclared_null_message(symbol)
     } else {
@@ -480,7 +487,7 @@ copied_once :: fn(
 // The copy of what `pointer`, the import's result, points to. A NULL is `null`
 // when the result admits it ; otherwise a string traps, and an array is empty
 // when its count is 0 and traps when it is not. Any other pointer goes back to C
-// once copied, when `@c_frees` says how.
+// once copied, when `@c(frees = ...)` says how.
 copied :: fn(ctx: FnLowerCtx, copy: CopiedResult, pointer: LoweredExpr, span: Span) -> LoweredExpr {
     read :: copy.count else return copied_string(ctx, copy, pointer, span)
     // The count is read once: an output's cell, widened.
@@ -554,7 +561,7 @@ null_block :: fn(span: Span) -> LoweredBlock =
 admits_null :: fn(copy: CopiedResult) -> bool = !equals_type(copy.copy, copy.result)
 
 // `{ first ; c :: reader(i64(pointer), count) ; free(pointer) ; c }`: the copy of
-// what C holds at `pointer`, which the function `@c_frees` names then frees.
+// what C holds at `pointer`, which the function `@c(frees = ...)` names then frees.
 copy_then_free :: fn(
     ctx: FnLowerCtx,
     copy: CopiedResult,

@@ -242,6 +242,10 @@ write_fn_decl :: fn(sb: StringBuilder, d: FnDecl, level: i32) -> void {
     }
     sb.entry(false, level + 1, "returnType")
     sb.write_optional_type(d.return_type, level + 1)
+    if d.result_decorators.len() > 0 {
+        sb.entry(false, level + 1, "resultDecorators")
+        sb.write_decorators(d.result_decorators, level + 1)
+    }
     sb.entry(false, level + 1, "body")
     body :: d.body
     match body {

@@ -7,6 +7,7 @@
   expr 20:11    StringLitExpr  :: string
   expr 25:11    StringLitExpr  :: string
   expr 26:18    StringLitExpr  :: string
+  expr 27:27    DotVariantExpr :: CAccess
   expr 30:11    StructLitExpr  :: TimeVal
   expr 31:11    CallExpr       :: i32
   expr 31:11    IdentExpr      :: fn(TimeVal, CPointer | null) -> i32

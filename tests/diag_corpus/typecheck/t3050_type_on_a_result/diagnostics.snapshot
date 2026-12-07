@@ -1,0 +1,2 @@
+[6:18] error[T3050] invalid `@extern` declaration: `@c` describes the result of a C function ; `count` has no `@extern`
+[9:43] error[T3050] invalid `@extern` declaration: `type` respells an integer for C, got a `string` result

@@ -490,7 +490,7 @@ An `@extern` declaration becomes a host import of the bytecode, which each backe
 binds its own way. The import's signature carries what its parameter decorators
 say: which parameters cross by address (`BcSignature.param_by_address`), which C
 writes (`param_c_out`), and where `...` starts (`BcImport.c_variadic_fixed`), so
-no backend reads a decorator. A mirror that `@c_writes` writes crosses by address
+no backend reads a decorator. A mirror that `@c(.Writes)` writes crosses by address
 too, which the bytecode emitter sets once every struct is reserved
 (`lend_written_mirrors`, `vader/emit/bytecode/emit.vader`).
 
@@ -504,7 +504,7 @@ and calls the foreign symbol, declared by the headers that `@c_header` or the
 takes every offset from the header.
 
 `_Static_assert` lines in the generated C pin each mirrored field's width, offset
-and, for an integer, signedness to the C field of that name, and each `@c_type` to
+and, for an integer, signedness to the C field of that name, and each `@c(type = ...)` to
 an integer as wide as the Vader one, or, on an array, to the width of one element
 and, through a `_Generic` that classes the named type, its signedness when it is an
 integer. `cc` checks what the declarations assume of the headers, at no run-time

@@ -1279,7 +1279,11 @@ parse_fn_decl :: fn(p: Parser, decorators: Decorator[], visibility: Visibility, 
     sig :: p.parse_fn_signature_params()
     p.reject_destructured_parameters(sig.params)
     return_type: TypeExpr | null = null
-    if p.match_kind(.Arrow) != null { return_type = p.parse_type() }
+    result_decorators: Decorator[] = []
+    if p.match_kind(.Arrow) != null {
+        result_decorators = p.parse_decorators()
+        return_type = p.parse_type()
+    }
     tail :: p.parse_fn_body_tail()
     return FnDecl {
         .span                 = p.span_of(name_tok, p.peek_at(-1)),
@@ -1290,6 +1294,7 @@ parse_fn_decl :: fn(p: Parser, decorators: Decorator[], visibility: Visibility, 
         .params               = sig.params,
         .params_span          = sig.span,
         .return_type,
+        .result_decorators,
         .body                 = tail.body,
         .decorators,
         .sam_synthetic        = false,
@@ -1349,7 +1354,11 @@ parse_fn_decl_inside_trait :: fn(p: Parser) -> FnDecl | null {
     sig :: p.parse_fn_signature_params()
     p.reject_destructured_parameters(sig.params)
     return_type: TypeExpr | null = null
-    if p.match_kind(.Arrow) != null { return_type = p.parse_type() }
+    result_decorators: Decorator[] = []
+    if p.match_kind(.Arrow) != null {
+        result_decorators = p.parse_decorators()
+        return_type = p.parse_type()
+    }
     tail :: p.parse_fn_body_tail()
     return FnDecl {
         .span                 = p.span_of(name_tok, p.peek_at(-1)),
@@ -1360,6 +1369,7 @@ parse_fn_decl_inside_trait :: fn(p: Parser) -> FnDecl | null {
         .params               = sig.params,
         .params_span          = sig.span,
         .return_type,
+        .result_decorators,
         .body                 = tail.body,
         .decorators,
         .sam_synthetic        = false,
@@ -1424,7 +1434,7 @@ parse_fn_signature_params :: fn(p: Parser) -> FnSignature {
             // Decorators come before the name, as everywhere else. Which ones
             // are ACCEPTED is a typecheck question, not a parse one: the
             // parser's job is to carry them to a pass that knows the context
-            // (only an `@extern` declaration admits `@c_address`).
+            // (only an `@extern` declaration admits `@c(.Reads)`).
             param_decorators :: p.parse_decorators()
             is_variadic := false
             if p.check(.Dot) && p.check_at(.Dot, 1) && p.check_at(.Dot, 2) {

@@ -185,6 +185,7 @@ write_function :: fn(w: DeclWriter, d: AST.FnDecl) -> void {
     w.write_span(d.params_span)
     w.write_params(d.params)
     w.write_optional(d.ellipsis, write_ellipsis)
+    w.write_decorators(d.result_decorators)
     w.write_optional_expr(d.return_type)
 }
 
@@ -509,6 +510,7 @@ read_fn :: fn(d: DeclReader) -> AST.FnDecl | ProtocolError {
     ellipsis :: d.read_optional(read_ellipsis) else is ProtocolError {
         return ellipsis
     }
+    result_decorators :: d.read_decorators() else return result_decorators
     return_type :: d.read_optional_expr() else is ProtocolError {
         return return_type
     }
@@ -521,6 +523,7 @@ read_fn :: fn(d: DeclReader) -> AST.FnDecl | ProtocolError {
         .params,
         .params_span,
         .return_type,
+        .result_decorators,
         .body = null,
         .decorators = head.decorators,
         .sam_synthetic = false,
@@ -958,7 +961,7 @@ test_a_decorator_crosses_as_written_with_its_module :: fn() -> void {
         H :: import "http"
 
         @H.Route(.Get, path = @comptime prefix("a"))
-        show :: fn(@c_writes buffer: u8[]) -> void {}
+        show :: fn(@c(.Writes) buffer: u8[]) -> void {}
         """
     decls :: parse_source(source, "src/app.vader").program.decls.filter(crosses).collect()
     show :: decls[1]
@@ -979,7 +982,7 @@ test_a_decorator_crosses_as_written_with_its_module :: fn() -> void {
     assert_eq((route.qualifier else panic("`H.`")).name, "H")
     assert_eq(route.args[1].name else "", "path")
     assert(route.args[1].value is AST.CallExpr, "`prefix(\"a\")`, not its hidden constant")
-    assert_eq(crossed.params[0].decorators[0].name, "c_writes")
+    assert_eq(crossed.params[0].decorators[0].name, "c")
 }
 
 // One declaration of each kind, a field and a parameter, each under a decorator:

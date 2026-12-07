@@ -110,23 +110,27 @@ signature_information :: fn(name: string, labels: string[], tail: string) -> Jso
 /// declaration writes it. Returns `null` on miss (no fn behind the callee).
 ///
 /// An `@extern` shows as it is called: without the parameters the call leaves
-/// out (`@c_out`, `@c_fixed`), its outputs after C's result.
+/// out (`@c(.Out)`), its outputs after C's result.
 build_signature :: fn(
     state: ServerState, call: AST.CallExpr, typed: TypedProgram,
 ) -> JsonValue | null {
     fn_decl :: lookup_fn_decl(call, typed) else return null
     source :: state.source_for_path(fn_decl.span.start.file)
     labels :: fn_decl.params
-        .filter((fp) -> !is_omitted_param(fp))
+        .filter((fp) -> !is_output_param(fp))
         .map((fp) -> format_param_head(source, fp).text)
         .collect()
     return signature_information(fn_decl.name, labels, returned_suffix(source, typed, fn_decl))
 }
 
+// Whether C writes through `p`: on a scalar, the call returns what it wrote.
+lent_for_writing :: fn(p: AST.FnParam) -> bool = AST.c_access(p.decorators) == .Writes
+
 // ` -> R` as the call of `fd` returns it, else "": as written, but for an
-// `@extern` whose call returns its outputs, whose type typing gave.
+// `@extern` whose call returns its outputs, or a scalar C updates, whose type
+// typing gave.
 returned_suffix :: fn(source: string, typed: TypedProgram, fd: AST.FnDecl) -> string {
-    if omits_parameters(fd) {
+    if omits_parameters(fd) || fd.params.any_match(lent_for_writing) {
         called :: declared_fn_type(typed, fd)
         if called is FnType {
             return " -> ${display_type(called.return_type)}"

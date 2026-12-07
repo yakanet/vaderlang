@@ -19,18 +19,11 @@ export CompilerDecorator :: enum(DecoratorName) {
     Alias       { .text = "alias" },
     AllowUnused { .text = "allow_unused" },
     Assert      { .text = "assert" },
-    CAddress    { .text = "c_address" },
+    C           { .text = "c" },
     CBlocking   { .text = "c_blocking" },
-    CFixed      { .text = "c_fixed" },
-    CFrees      { .text = "c_frees" },
     CHeader     { .text = "c_header" },
-    CLength     { .text = "c_length" },
-    COut        { .text = "c_out" },
     CRefused    { .text = "c_refused" },
     CStruct     { .text = "c_struct" },
-    CType       { .text = "c_type" },
-    CVariadic   { .text = "c_variadic" },
-    CWrites     { .text = "c_writes" },
     Comptime    { .text = "comptime" },
     Deprecated  { .text = "deprecated" },
     Displayable { .text = "displayable" },
@@ -55,18 +48,11 @@ export compiler_decorator_named :: fn(name: string) -> CompilerDecorator | null 
     "alias"        -> .Alias
     "allow_unused" -> .AllowUnused
     "assert"       -> .Assert
-    "c_address"    -> .CAddress
+    "c"            -> .C
     "c_blocking"   -> .CBlocking
-    "c_fixed"      -> .CFixed
-    "c_frees"      -> .CFrees
     "c_header"     -> .CHeader
-    "c_length"     -> .CLength
-    "c_out"        -> .COut
     "c_refused"    -> .CRefused
     "c_struct"     -> .CStruct
-    "c_type"       -> .CType
-    "c_variadic"   -> .CVariadic
-    "c_writes"     -> .CWrites
     "comptime"     -> .Comptime
     "deprecated"   -> .Deprecated
     "displayable"  -> .Displayable
@@ -117,12 +103,105 @@ export find_compiler_decorator :: fn(
 export has_compiler_decorator :: fn(decorators: Decorator[], which: CompilerDecorator) -> bool =
     find_compiler_decorator(decorators, which) != null
 
-/// Whether a parameter with `decorators` is one C writes through: `@c_writes`,
-/// or `@c_out`, whose value C writes into a one-element cell the call lends.
+/// The decorators that speak of the result of `decl`: those above it, and those
+/// written between its `->` and its result type.
+///
+/// @param decl  a function declaration.
+export decorators_on_result :: fn(decl: FnDecl) -> Decorator[] {
+    if decl.result_decorators.len() == 0 {
+        return decl.decorators
+    }
+    return decl.decorators + decl.result_decorators
+}
+
+/// The decorators of parameter `index` of `decl`, or those on its result when
+/// `index` is null (`decorators_on_result`).
+///
+/// @param decl   a function declaration.
+/// @param index  the rank of one of its parameters, or null for the result.
+export decorators_at :: fn(decl: FnDecl, index: i64 | null) -> Decorator[] {
+    if index == null {
+        return decorators_on_result(decl)
+    }
+    return decl.params[index].decorators
+}
+
+// ---- what `@c` says ---------------------------------------------------------
+
+/// What C does through the address of a parameter, as its `@c` says: the
+/// `CAccess` of `std/core`, read off the syntax before any value exists, and
+/// `None` when nothing is written.
+export CAccessWritten :: enum {
+    /// No `@c`, or one that writes no access: the value crosses as its type says.
+    None,
+    /// `.Reads`: C reads a scalar or a mirror through its address.
+    Reads,
+    /// `.Writes`: C writes into what the caller lends.
+    Writes,
+    /// `.Out`: C fills a cell the call returns.
+    Out,
+}
+
+/// The `@c` among `decorators`, null when there is none.
+///
+/// @param decorators  the decorators of a parameter, or those on a result.
+export find_c :: fn(decorators: Decorator[]) -> Decorator | null =
+    find_compiler_decorator(decorators, .C)
+
+/// The access the `@c` among `decorators` writes.
+///
+/// @param decorators  the decorators of a parameter.
+export c_access :: fn(decorators: Decorator[]) -> CAccessWritten {
+    c :: find_c(decorators) else return .None
+    value :: argument_named(c, "access", 0) else return .None
+    if value !is DotVariantExpr {
+        return .None
+    }
+    return match value.variant {
+        "Reads"  -> .Reads
+        "Writes" -> .Writes
+        "Out"    -> .Out
+        _        -> .None
+    }
+}
+
+/// Whether a parameter with `decorators` is one C writes through: `.Writes`, or
+/// `.Out`, whose value C writes into a one-element cell the call lends.
 ///
 /// @param decorators  the decorators of the parameter.
-export writes_through :: fn(decorators: Decorator[]) -> bool =
-    has_compiler_decorator(decorators, .CWrites) || has_compiler_decorator(decorators, .COut)
+export writes_through :: fn(decorators: Decorator[]) -> bool = match c_access(decorators) {
+    .Writes | .Out  -> true
+    .None | .Reads  -> false
+}
+
+/// Whether a parameter with `decorators` crosses as the address of what the
+/// caller passes: `.Reads` or `.Writes`.
+///
+/// @param decorators  the decorators of the parameter.
+export lends_address :: fn(decorators: Decorator[]) -> bool = match c_access(decorators) {
+    .Reads | .Writes -> true
+    .None | .Out     -> false
+}
+
+/// The field `name` of the `@c` among `decorators`, as written: `length`,
+/// `frees` or `type`. Null when there is no `@c`, or it leaves the field out.
+///
+/// @param decorators  the decorators of a parameter, or those on a result.
+/// @param name        the field.
+export c_field :: fn(decorators: Decorator[], name: string) -> Expr | null {
+    c :: find_c(decorators) else return null
+    return argument_named(c, name, c_field_rank(name))
+}
+
+// The rank of the field `name` among those `std/core` declares for `@c`, -1 for
+// a name it does not declare, which no positional argument takes.
+c_field_rank :: fn(name: string) -> i64 = match name {
+    "access" -> 0
+    "length" -> 1
+    "frees"  -> 2
+    "type"   -> 3
+    _        -> -1
+}
 
 // ---- tests ----------------------------------------------------------------
 
@@ -131,8 +210,8 @@ import "std/testing"
 @test
 test_a_compiler_decorator_reads_back_from_its_name :: fn() -> void {
     every: CompilerDecorator[]: [
-        .Alias, .AllowUnused, .Assert, .CAddress, .CBlocking, .CFixed, .CFrees, .CHeader,
-        .CLength, .COut, .CRefused, .CStruct, .CType, .CVariadic, .CWrites, .Comptime,
+        .Alias, .AllowUnused, .Assert, .C, .CBlocking, .CHeader,
+        .CRefused, .CStruct, .Comptime,
         .Deprecated, .Displayable, .Ensures, .Extern, .Interceptor, .Internal, .MainThread,
         .NoReturn, .Partial, .Returns, .Singleton, .Target, .Test, .Unreachable,
     ]

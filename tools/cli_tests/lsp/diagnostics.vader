@@ -192,7 +192,7 @@ test_the_server_publishes_an_extern_claimed_twice_and_a_variadic_with_no_header 
         @extern(symbol = "abs")
         c_abs_again :: fn(x: i32) -> i32
         @extern(symbol = "snprintf")
-        format :: fn(out: u8[], size: usize, pattern: string, @c_variadic value: i32) -> i32
+        format :: fn(out: u8[], size: usize, pattern: string, ..., value: i32) -> i32
         """
     assert_eq(comptime_codes(diagnostics_for("externs", source)), "C4020 C4021")
 }

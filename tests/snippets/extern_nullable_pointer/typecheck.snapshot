@@ -19,9 +19,12 @@
   expr 31:18    StringLitExpr  :: string
   expr 34:11    StringLitExpr  :: string
   expr 38:11    StringLitExpr  :: string
+  expr 40:24    DotVariantExpr :: CAccess
   expr 42:11    StringLitExpr  :: string
   expr 43:18    StringLitExpr  :: string
+  expr 44:23    DotVariantExpr :: CAccess
   expr 46:11    StringLitExpr  :: string
+  expr 48:20    DotVariantExpr :: CAccess
   expr 52:5     IfExpr         :: void
   expr 52:8     BinaryExpr     :: bool
   expr 52:8     IdentExpr      :: CPointer | null

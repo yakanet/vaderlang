@@ -37,15 +37,15 @@ is_anchor :: fn(h: Handle | null) -> bool
 
 @c_header("helper.h")
 @extern
-fill_pointers :: fn(@c_writes cells: (CPointer | null)[]) -> void
+fill_pointers :: fn(@c(.Writes) cells: (CPointer | null)[]) -> void
 
 @c_header("helper.h")
 @extern(symbol = "fill_pointers")
-fill_handles :: fn(@c_writes cells: (Handle | null)[]) -> void
+fill_handles :: fn(@c(.Writes) cells: (Handle | null)[]) -> void
 
 @c_header("helper.h")
 @extern
-flip_slot :: fn(@c_writes s: Slot) -> void
+flip_slot :: fn(@c(.Writes) s: Slot) -> void
 
 // What `p` holds, as the output reads it.
 describe :: fn(p: CPointer | null, a: CPointer) -> string {

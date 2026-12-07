@@ -576,12 +576,12 @@ dispatch_extern :: fn(
             continue
         }
         if bc.param_is_by_address(info.signature, i) {
-            // `@c_address`: the callee takes the ADDRESS of a scalar. Spill it
+            // `@c(.Reads)`: the callee takes the ADDRESS of a scalar. Spill it
             // into the frame's data area and hand over that offset: the mirror
             // of the stack temporary the native shim spills to.
             width :: i64(bc.size_of_val_type(params[i]))
             if width == 0 || width > 8 {
-                return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: `@c_address` on a ${bc.val_type_name(params[i])} parameter is not covered" }
+                return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: `@c(.Reads)` on a ${bc.val_type_name(params[i])} parameter is not covered" }
             }
             w :: lent_word(v, width, at_pc, info.extern_name, "arg ${i}") else return w
             desc.push(u8(FFI_ADDR))

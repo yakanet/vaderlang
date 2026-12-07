@@ -123,8 +123,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Out"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           }
@@ -136,6 +145,29 @@
             "name": "f64"
           }
         },
+        "resultDecorators": [
+          {
+            "name": "c",
+            "args": [
+              {
+                "name": "length",
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "count"
+                },
+                "spread": false
+              },
+              {
+                "name": "frees",
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "release"
+                },
+                "spread": false
+              }
+            ]
+          }
+        ],
         "body": null,
         "decorators": [
           {
@@ -159,32 +191,6 @@
           {
             "name": "extern",
             "args": []
-          },
-          {
-            "name": "c_length",
-            "args": [
-              {
-                "name": null,
-                "value": {
-                  "kind": "IdentExpr",
-                  "name": "count"
-                },
-                "spread": false
-              }
-            ]
-          },
-          {
-            "name": "c_frees",
-            "args": [
-              {
-                "name": null,
-                "value": {
-                  "kind": "IdentExpr",
-                  "name": "release"
-                },
-                "spread": false
-              }
-            ]
           }
         ]
       },
@@ -204,8 +210,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Out"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           }
@@ -217,6 +232,29 @@
             "name": "Celsius"
           }
         },
+        "resultDecorators": [
+          {
+            "name": "c",
+            "args": [
+              {
+                "name": "length",
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "count"
+                },
+                "spread": false
+              },
+              {
+                "name": "frees",
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "release"
+                },
+                "spread": false
+              }
+            ]
+          }
+        ],
         "body": null,
         "decorators": [
           {
@@ -254,32 +292,6 @@
                 "spread": false
               }
             ]
-          },
-          {
-            "name": "c_length",
-            "args": [
-              {
-                "name": null,
-                "value": {
-                  "kind": "IdentExpr",
-                  "name": "count"
-                },
-                "spread": false
-              }
-            ]
-          },
-          {
-            "name": "c_frees",
-            "args": [
-              {
-                "name": null,
-                "value": {
-                  "kind": "IdentExpr",
-                  "name": "release"
-                },
-                "spread": false
-              }
-            ]
           }
         ]
       },
@@ -306,6 +318,21 @@
             "name": "i32"
           }
         },
+        "resultDecorators": [
+          {
+            "name": "c",
+            "args": [
+              {
+                "name": "length",
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "n"
+                },
+                "spread": false
+              }
+            ]
+          }
+        ],
         "body": null,
         "decorators": [
           {
@@ -329,19 +356,6 @@
           {
             "name": "extern",
             "args": []
-          },
-          {
-            "name": "c_length",
-            "args": [
-              {
-                "name": null,
-                "value": {
-                  "kind": "IdentExpr",
-                  "name": "n"
-                },
-                "spread": false
-              }
-            ]
           }
         ]
       },
@@ -358,6 +372,21 @@
             "name": "u8"
           }
         },
+        "resultDecorators": [
+          {
+            "name": "c",
+            "args": [
+              {
+                "name": "length",
+                "value": {
+                  "kind": "IntLitExpr",
+                  "value": "3n"
+                },
+                "spread": false
+              }
+            ]
+          }
+        ],
         "body": null,
         "decorators": [
           {
@@ -381,19 +410,6 @@
           {
             "name": "extern",
             "args": []
-          },
-          {
-            "name": "c_length",
-            "args": [
-              {
-                "name": null,
-                "value": {
-                  "kind": "IntLitExpr",
-                  "value": "3n"
-                },
-                "spread": false
-              }
-            ]
           }
         ]
       },
@@ -413,8 +429,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Out"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           }
@@ -426,6 +451,21 @@
             "name": "bool"
           }
         },
+        "resultDecorators": [
+          {
+            "name": "c",
+            "args": [
+              {
+                "name": "length",
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "count"
+                },
+                "spread": false
+              }
+            ]
+          }
+        ],
         "body": null,
         "decorators": [
           {
@@ -453,19 +493,6 @@
           {
             "name": "c_blocking",
             "args": []
-          },
-          {
-            "name": "c_length",
-            "args": [
-              {
-                "name": null,
-                "value": {
-                  "kind": "IdentExpr",
-                  "name": "count"
-                },
-                "spread": false
-              }
-            ]
           }
         ]
       },
@@ -494,8 +521,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Out"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           }
@@ -515,6 +551,29 @@
             "name": "null"
           }
         },
+        "resultDecorators": [
+          {
+            "name": "c",
+            "args": [
+              {
+                "name": "length",
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "count"
+                },
+                "spread": false
+              },
+              {
+                "name": "frees",
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "release"
+                },
+                "spread": false
+              }
+            ]
+          }
+        ],
         "body": null,
         "decorators": [
           {
@@ -548,32 +607,6 @@
                       "value": "list_of"
                     }
                   ]
-                },
-                "spread": false
-              }
-            ]
-          },
-          {
-            "name": "c_length",
-            "args": [
-              {
-                "name": null,
-                "value": {
-                  "kind": "IdentExpr",
-                  "name": "count"
-                },
-                "spread": false
-              }
-            ]
-          },
-          {
-            "name": "c_frees",
-            "args": [
-              {
-                "name": null,
-                "value": {
-                  "kind": "IdentExpr",
-                  "name": "release"
                 },
                 "spread": false
               }
@@ -606,8 +639,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Out"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           }
@@ -619,6 +661,29 @@
             "name": "i32"
           }
         },
+        "resultDecorators": [
+          {
+            "name": "c",
+            "args": [
+              {
+                "name": "length",
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "count"
+                },
+                "spread": false
+              },
+              {
+                "name": "frees",
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "release"
+                },
+                "spread": false
+              }
+            ]
+          }
+        ],
         "body": null,
         "decorators": [
           {
@@ -656,32 +721,6 @@
                 "spread": false
               }
             ]
-          },
-          {
-            "name": "c_length",
-            "args": [
-              {
-                "name": null,
-                "value": {
-                  "kind": "IdentExpr",
-                  "name": "count"
-                },
-                "spread": false
-              }
-            ]
-          },
-          {
-            "name": "c_frees",
-            "args": [
-              {
-                "name": null,
-                "value": {
-                  "kind": "IdentExpr",
-                  "name": "release"
-                },
-                "spread": false
-              }
-            ]
           }
         ]
       },
@@ -701,8 +740,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Out"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           }
@@ -714,6 +762,29 @@
             "name": "i32"
           }
         },
+        "resultDecorators": [
+          {
+            "name": "c",
+            "args": [
+              {
+                "name": "length",
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "count"
+                },
+                "spread": false
+              },
+              {
+                "name": "frees",
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "release"
+                },
+                "spread": false
+              }
+            ]
+          }
+        ],
         "body": null,
         "decorators": [
           {
@@ -737,32 +808,6 @@
           {
             "name": "extern",
             "args": []
-          },
-          {
-            "name": "c_length",
-            "args": [
-              {
-                "name": null,
-                "value": {
-                  "kind": "IdentExpr",
-                  "name": "count"
-                },
-                "spread": false
-              }
-            ]
-          },
-          {
-            "name": "c_frees",
-            "args": [
-              {
-                "name": null,
-                "value": {
-                  "kind": "IdentExpr",
-                  "name": "release"
-                },
-                "spread": false
-              }
-            ]
           }
         ]
       },

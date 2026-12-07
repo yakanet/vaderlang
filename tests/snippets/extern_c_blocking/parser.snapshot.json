@@ -137,8 +137,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_writes",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Writes"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           },

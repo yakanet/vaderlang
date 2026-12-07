@@ -116,6 +116,21 @@
           "kind": "IdentExpr",
           "name": "string"
         },
+        "resultDecorators": [
+          {
+            "name": "c",
+            "args": [
+              {
+                "name": "frees",
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "release"
+                },
+                "spread": false
+              }
+            ]
+          }
+        ],
         "body": null,
         "decorators": [
           {
@@ -139,19 +154,6 @@
           {
             "name": "extern",
             "args": []
-          },
-          {
-            "name": "c_frees",
-            "args": [
-              {
-                "name": null,
-                "value": {
-                  "kind": "IdentExpr",
-                  "name": "release"
-                },
-                "spread": false
-              }
-            ]
           }
         ]
       },
@@ -183,6 +185,21 @@
             "name": "null"
           }
         },
+        "resultDecorators": [
+          {
+            "name": "c",
+            "args": [
+              {
+                "name": "frees",
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "release"
+                },
+                "spread": false
+              }
+            ]
+          }
+        ],
         "body": null,
         "decorators": [
           {
@@ -216,19 +233,6 @@
                       "value": "lookup_name"
                     }
                   ]
-                },
-                "spread": false
-              }
-            ]
-          },
-          {
-            "name": "c_frees",
-            "args": [
-              {
-                "name": null,
-                "value": {
-                  "kind": "IdentExpr",
-                  "name": "release"
                 },
                 "spread": false
               }
@@ -256,6 +260,21 @@
           "kind": "IdentExpr",
           "name": "string"
         },
+        "resultDecorators": [
+          {
+            "name": "c",
+            "args": [
+              {
+                "name": "frees",
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "release"
+                },
+                "spread": false
+              }
+            ]
+          }
+        ],
         "body": null,
         "decorators": [
           {
@@ -289,19 +308,6 @@
                       "value": "lookup_name"
                     }
                   ]
-                },
-                "spread": false
-              }
-            ]
-          },
-          {
-            "name": "c_frees",
-            "args": [
-              {
-                "name": null,
-                "value": {
-                  "kind": "IdentExpr",
-                  "name": "release"
                 },
                 "spread": false
               }

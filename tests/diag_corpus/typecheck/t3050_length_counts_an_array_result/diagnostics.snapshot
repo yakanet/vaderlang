@@ -1,0 +1,6 @@
+[15:1] error[T3050] invalid `@extern` declaration: `length` counts the elements of an array ; a `string` ends at its NUL
+[19:1] error[T3050] invalid `@extern` declaration: the call copies an array C hands out as long as `length` says, which is missing
+[23:1] error[T3050] invalid `@extern` declaration: an array C hands out holds numbers, `bool` or `char`, got `string[]`
+[27:1] error[T3050] invalid `@extern` declaration: `name` is `string`, not an integer
+[31:1] error[T3050] invalid `@extern` declaration: `LIMIT` is no parameter of `limited`
+[35:17] error[T3050] invalid `@extern` declaration: `@c` describes the result of a C function ; `pair` has no `@extern`

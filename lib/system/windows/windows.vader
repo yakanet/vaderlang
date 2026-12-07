@@ -69,7 +69,11 @@ export get_current_process_id :: fn() -> u32
 ///
 /// @param module  `null` for the running executable.
 @extern(KERNEL32, "GetModuleFileNameW")
-export get_module_file_name :: fn(module: CPointer | null, @c_writes buf: u16[], size: u32) -> u32
+export get_module_file_name :: fn(
+    module: CPointer | null,
+    @c(.Writes) buf: u16[],
+    size: u32,
+) -> u32
 
 /// `GetCurrentDirectoryW`. Writes the working directory into `buf` and returns
 /// its length; 0 on failure, or a length >= `size` when `buf` is too small.
@@ -77,7 +81,7 @@ export get_module_file_name :: fn(module: CPointer | null, @c_writes buf: u16[],
 /// @param size  `buf`'s capacity in UTF-16 UNITS, not bytes.
 /// @param buf   receives the path, NUL-terminated.
 @extern(KERNEL32, "GetCurrentDirectoryW")
-export get_current_directory :: fn(size: u32, @c_writes buf: u16[]) -> u32
+export get_current_directory :: fn(size: u32, @c(.Writes) buf: u16[]) -> u32
 
 /// `SetCurrentDirectoryW`. Zero on failure.
 ///
@@ -94,7 +98,7 @@ export set_current_directory :: fn(path: u16[]) -> i32
 /// @param buf   receives the path, NUL-terminated.
 /// @return      UTF-16 units written, excluding the NUL.
 @extern(KERNEL32, "GetTempPathW")
-export get_temp_path :: fn(size: u32, @c_writes buf: u16[]) -> u32
+export get_temp_path :: fn(size: u32, @c(.Writes) buf: u16[]) -> u32
 
 /// `CreateDirectoryW`. False on failure, `ERROR_ALREADY_EXISTS` included: the
 /// caller re-tests the path rather than reading `GetLastError`.
@@ -131,7 +135,7 @@ export GET_FILE_EX_INFO_STANDARD: i32: 0
 /// @param data   receives the attribute data ; nine cells at least.
 /// @return       whether the query succeeded.
 @extern(KERNEL32, "GetFileAttributesExW")
-export get_file_attributes_ex :: fn(path: u16[], level: i32, @c_writes data: u32[]) -> bool
+export get_file_attributes_ex :: fn(path: u16[], level: i32, @c(.Writes) data: u32[]) -> bool
 
 /// `GetFileAttributesW`. `INVALID_FILE_ATTRIBUTES` when the path cannot be
 /// queried, which is how existence is tested, there being no `access` here.
@@ -180,7 +184,7 @@ export copy_file_w :: fn(from: u16[], to: u16[], fail_if_exists: bool) -> bool
 ///              the attributes in cell 0, the last write `FILETIME` in cells 5
 ///              (low) and 6 (high), the size in cells 8 (high) and 9 (low).
 @extern(KERNEL32, "GetFileInformationByHandle")
-export get_file_information_by_handle :: fn(h: Handle, @c_writes info: u32[]) -> bool
+export get_file_information_by_handle :: fn(h: Handle, @c(.Writes) info: u32[]) -> bool
 
 /// The `DWORD`s of a `BY_HANDLE_FILE_INFORMATION`.
 export FILE_INFORMATION_CELLS: i64 : 13
@@ -192,7 +196,7 @@ export FILE_INFORMATION_CELLS: i64 : 13
 ///               cell 0 and the reparse tag in cell 1.
 /// @param size   the size of `info` in bytes.
 @extern(KERNEL32, "GetFileInformationByHandleEx")
-export get_file_information_by_handle_ex :: fn(h: Handle, class: i32, @c_writes info: u32[],
+export get_file_information_by_handle_ex :: fn(h: Handle, class: i32, @c(.Writes) info: u32[],
                                                size: u32) -> bool
 
 /// `FileAttributeTagInfo`, a record of two `DWORD`s.
@@ -233,7 +237,7 @@ export ERROR_DIRECTORY: u32: 267
 /// NOT pass as null.
 ///
 /// `written` is a one-element array so the count READS BACK, the same shape
-/// `read_file` uses. A scalar `@c_address` would not: the callee writes through
+/// `read_file` uses. A scalar `@c(.Reads)` would not: the callee writes through
 /// it and the value is discarded.
 ///
 /// @param h           the device handle.
@@ -244,7 +248,7 @@ export ERROR_DIRECTORY: u32: 267
 /// @return            whether the write succeeded.
 @extern(KERNEL32, "WriteFile")
 export write_file :: fn(h: Handle, buf: u8[], count: u32,
-                        @c_writes written: u32[], overlapped: CPointer | null) -> bool
+                        @c(.Writes) written: u32[], overlapped: CPointer | null) -> bool
 
 
 // ---- UTF-8 <-> UTF-16 -----------------------------------------------------
@@ -264,7 +268,7 @@ export CP_UTF8: u32 : 65001
 /// @return         units written (or required, when measuring); 0 on failure.
 @extern(KERNEL32, "MultiByteToWideChar")
 export multi_byte_to_wide_char :: fn(code_page: u32, flags: u32, src: string, src_len: i32,
-                                     @c_writes dst: u16[], dst_len: i32) -> i32
+                                     @c(.Writes) dst: u16[], dst_len: i32) -> i32
 
 /// `WideCharToMultiByte`. The two trailing `lpDefaultChar` / `lpUsedDefaultChar`
 /// arguments must be null for `CP_UTF8`; Windows fails the call otherwise.
@@ -274,7 +278,7 @@ export multi_byte_to_wide_char :: fn(code_page: u32, flags: u32, src: string, sr
 /// @return         bytes written (or required, when measuring); 0 on failure.
 @extern(KERNEL32, "WideCharToMultiByte")
 export wide_char_to_multi_byte :: fn(code_page: u32, flags: u32, src: u16[], src_len: i32,
-                                     @c_writes dst: u8[], dst_len: i32,
+                                     @c(.Writes) dst: u8[], dst_len: i32,
                                      default_char: CPointer | null,
                                      used_default: CPointer | null) -> i32
 
@@ -414,7 +418,7 @@ export INVALID_SET_FILE_POINTER: u32 : 0xFFFF_FFFF
 /// @param method  `FILE_BEGIN`, `FILE_CURRENT` or `FILE_END`.
 /// @return        the low half of the new position.
 @extern(KERNEL32, "SetFilePointer")
-export set_file_pointer :: fn(h: Handle, low: i32, @c_writes high: i32[], method: u32) -> u32
+export set_file_pointer :: fn(h: Handle, low: i32, @c(.Writes) high: i32[], method: u32) -> u32
 
 /// UTF-16 units to reserve for a `WIN32_FIND_DATAW`.
 ///
@@ -444,14 +448,14 @@ MAX_PATH: i64: 260
 /// @param data     `FIND_DATA_UNITS` of scratch the callee fills.
 /// @return         a search handle.
 @extern(KERNEL32, "FindFirstFileW")
-export find_first_file :: fn(pattern: u16[], @c_writes data: u16[]) -> Handle
+export find_first_file :: fn(pattern: u16[], @c(.Writes) data: u16[]) -> Handle
 
 /// `FindNextFileW`. False once the search is exhausted.
 ///
 /// @param handle  the search handle `find_first_file` returned.
 /// @param data    the same buffer, refilled.
 @extern(KERNEL32, "FindNextFileW")
-export find_next_file :: fn(handle: Handle, @c_writes data: u16[]) -> bool
+export find_next_file :: fn(handle: Handle, @c(.Writes) data: u16[]) -> bool
 
 /// `FindClose`. Pairs with `find_first_file`.
 ///
@@ -501,7 +505,7 @@ export environment_entry :: fn(index: i64) -> string | null
 ///
 /// @param size  the size of `buf` in UTF-16 units.
 @extern(KERNEL32, "GetEnvironmentVariableW")
-export get_environment_variable_w :: fn(name: u16[], @c_writes buf: u16[], size: u32) -> u32
+export get_environment_variable_w :: fn(name: u16[], @c(.Writes) buf: u16[], size: u32) -> u32
 
 /// `SetEnvironmentVariableW`: `name` takes `value`. False on failure.
 @extern(KERNEL32, "SetEnvironmentVariableW")
@@ -521,7 +525,7 @@ export unset_environment_variable_w :: fn(name: u16[], value: CPointer | null) -
 /// @return     how many bytes `buf` received: 0 at the end of the input, -1 on
 ///             a failure, whose error `get_last_error` then gives.
 @extern(VADER_RUNTIME, "vader_console_read")
-export console_read :: fn(@c_writes buf: u8[], max: i64) -> i64
+export console_read :: fn(@c(.Writes) buf: u8[], max: i64) -> i64
 
 /// The addresses of the TCP endpoints `host` stands for, from the `getaddrinfo`
 /// of Winsock, which may wait on the network. Winsock is started first.
@@ -535,7 +539,7 @@ export console_read :: fn(@c_writes buf: u8[], max: i64) -> i64
 ///                  otherwise.
 @extern(VADER_RUNTIME, "vader_resolve")
 @c_blocking
-export winsock_resolve :: fn(host: string, @c_writes out: u8[], capacity: i64) -> i32
+export winsock_resolve :: fn(host: string, @c(.Writes) out: u8[], capacity: i64) -> i32
 
 /// Wait for the read the runtime keeps under way on a stdin pipe once a wait
 /// for stdin is given up: every peek of the pipe would wait behind it. That read
@@ -557,8 +561,8 @@ export await_stdin_reader :: fn(timeout_ms: i32) -> bool
 /// @param size       0 for the default buffer.
 @extern(KERNEL32, "CreatePipe")
 export create_pipe :: fn(
-    @c_writes read_end: (Handle | null)[],
-    @c_writes write_end: (Handle | null)[],
+    @c(.Writes) read_end: (Handle | null)[],
+    @c(.Writes) write_end: (Handle | null)[],
     security: CPointer | null,
     size: u32,
 ) -> bool
@@ -571,8 +575,8 @@ export create_pipe :: fn(
 /// @param write_end  one cell, `[null]`, receiving the write end.
 @extern(VADER_RUNTIME, "vader_overlapped_pipe")
 export create_overlapped_pipe :: fn(
-    @c_writes read_end: (Handle | null)[],
-    @c_writes write_end: (Handle | null)[],
+    @c(.Writes) read_end: (Handle | null)[],
+    @c(.Writes) write_end: (Handle | null)[],
 ) -> bool
 
 /// `SetHandleInformation`. Changes the `mask` flags of `h` to `flags`.
@@ -613,7 +617,7 @@ export ScreenBufferInfo :: struct {
 @extern(KERNEL32, "GetConsoleScreenBufferInfo")
 export get_console_screen_buffer_info :: fn(
     h: Handle,
-    @c_writes info: ScreenBufferInfo,
+    @c(.Writes) info: ScreenBufferInfo,
 ) -> bool
 
 /// `PeekNamedPipe`. Reports how many bytes are readable WITHOUT consuming them.
@@ -629,7 +633,7 @@ export get_console_screen_buffer_info :: fn(
 /// @param message    always null: only a message-mode pipe uses it.
 @extern(KERNEL32, "PeekNamedPipe")
 export peek_named_pipe :: fn(h: Handle, buf: CPointer | null, size: u32,
-                             read: CPointer | null, @c_writes available: u32[],
+                             read: CPointer | null, @c(.Writes) available: u32[],
                              message: CPointer | null) -> bool
 
 /// `Sleep`. Milliseconds, and it is the only wait Win32 offers without a handle.
@@ -708,7 +712,7 @@ export ProcessInformation :: struct {
 /// @param inherit       true, so the child receives the pipe ends.
 /// @param flags         `CREATE_UNICODE_ENVIRONMENT`.
 /// @param environment   the whole environment: each `NAME=value` NUL-terminated
-///                      UTF-16, then one more NUL. Lent as `@c_writes` for the
+///                      UTF-16, then one more NUL. Lent as `@c(.Writes)` for the
 ///                      `LPVOID` of the prototype, which is not `const`; the
 ///                      callee only reads it.
 /// @param directory     the working directory of the child, NUL-terminated
@@ -717,12 +721,12 @@ export ProcessInformation :: struct {
 /// @param info          filled with the child's handles and ids.
 @extern(KERNEL32, "CreateProcessW")
 @c_blocking
-export create_process :: fn(application: CPointer | null, @c_writes command_line: u16[],
+export create_process :: fn(application: CPointer | null, @c(.Writes) command_line: u16[],
                             proc_attrs: CPointer | null, thread_attrs: CPointer | null,
                             inherit: bool, flags: u32,
-                            @c_writes environment: u16[], directory: u16[],
-                            @c_writes startup: StartupInfo,
-                            @c_writes info: ProcessInformation) -> bool
+                            @c(.Writes) environment: u16[], directory: u16[],
+                            @c(.Writes) startup: StartupInfo,
+                            @c(.Writes) info: ProcessInformation) -> bool
 
 /// `WaitForSingleObject`, to poll: `WAIT_OBJECT_0` once the process has exited.
 /// The call holds the core, so a wait takes `wait_for_single_object_blocking`.
@@ -746,7 +750,7 @@ export wait_for_single_object_blocking :: fn(h: Handle, timeout_ms: u32) -> u32
 /// @param h     the process handle.
 /// @param code  a one-element array receiving the status.
 @extern(KERNEL32, "GetExitCodeProcess")
-export get_exit_code_process :: fn(h: Handle, @c_writes code: u32[]) -> bool
+export get_exit_code_process :: fn(h: Handle, @c(.Writes) code: u32[]) -> bool
 
 /// `TerminateProcess`.
 ///
@@ -772,7 +776,7 @@ export ENABLE_VIRTUAL_TERMINAL_PROCESSING: u32 : 0x0004
 ///
 /// @param mode  receives the current mode; a one-element array so it reads back.
 @extern(KERNEL32, "GetConsoleMode")
-export get_console_mode :: fn(h: Handle, @c_writes mode: u32[]) -> bool
+export get_console_mode :: fn(h: Handle, @c(.Writes) mode: u32[]) -> bool
 
 /// `SetConsoleMode`. False on failure: an old console refusing a mode bit it
 /// does not know, which is what tells a caller ANSI is unavailable.
@@ -790,7 +794,7 @@ export set_console_mode :: fn(h: Handle, mode: u32) -> bool
 /// @return          whether the write succeeded.
 @extern(KERNEL32, "WriteConsoleW")
 export write_console_w :: fn(h: Handle, text: u16[], count: u32,
-                             @c_writes written: u32[], reserved: CPointer | null) -> bool
+                             @c(.Writes) written: u32[], reserved: CPointer | null) -> bool
 
 /// `FlushConsoleInputBuffer`: drop what was typed at the console `h` and not
 /// read yet. False on failure.
@@ -804,7 +808,7 @@ export flush_console_input_buffer :: fn(h: Handle) -> bool
 ///                    back: Win32 forbids null here on a synchronous call.
 /// @param overlapped  always null: this is the synchronous form.
 @extern(KERNEL32, "ReadFile")
-export read_file :: fn(h: Handle, @c_writes buf: u8[], count: u32, @c_writes read: u32[],
+export read_file :: fn(h: Handle, @c(.Writes) buf: u8[], count: u32, @c(.Writes) read: u32[],
                        overlapped: CPointer | null) -> bool
 
 /// `GetFileType`. `FILE_TYPE_DISK` for a file on disk, whose size says how much
@@ -819,7 +823,7 @@ export FILE_TYPE_DISK: u32 : 0x0001
 ///
 /// @param size  receives the size in bytes; a one-element array so it reads back.
 @extern(KERNEL32, "GetFileSizeEx")
-export get_file_size_ex :: fn(h: Handle, @c_writes size: i64[]) -> bool
+export get_file_size_ex :: fn(h: Handle, @c(.Writes) size: i64[]) -> bool
 
 /// `GetFinalPathNameByHandleW`. Writes the path of the file `h` names, links
 /// followed and NUL-terminated, into `buf`.
@@ -830,7 +834,7 @@ export get_file_size_ex :: fn(h: Handle, @c_writes size: i64[]) -> bool
 /// @return       UTF-16 units written, excluding the NUL; 0 on failure, more
 ///               than `size` (the capacity needed) when `buf` is too small.
 @extern(KERNEL32, "GetFinalPathNameByHandleW")
-export get_final_path_name_by_handle_w :: fn(h: Handle, @c_writes buf: u16[], size: u32,
+export get_final_path_name_by_handle_w :: fn(h: Handle, @c(.Writes) buf: u16[], size: u32,
                                              flags: u32) -> u32
 
 /// See `get_final_path_name_by_handle_w`: a volume named by its drive letter.
@@ -848,15 +852,15 @@ export close_handle :: fn(h: Handle) -> bool
 
 /// `GetSystemTimePreciseAsFileTime`. Fills `ft` with 100-ns ticks since 1601.
 @extern(KERNEL32, "GetSystemTimePreciseAsFileTime")
-export get_system_time_precise_as_file_time :: fn(@c_writes ft: i64[]) -> void
+export get_system_time_precise_as_file_time :: fn(@c(.Writes) ft: i64[]) -> void
 
 /// `QueryPerformanceCounter`. Fills `counter`; false on failure.
 @extern(KERNEL32, "QueryPerformanceCounter")
-export query_performance_counter :: fn(@c_writes counter: i64[]) -> bool
+export query_performance_counter :: fn(@c(.Writes) counter: i64[]) -> bool
 
 /// `QueryPerformanceFrequency`. Fills `freq` with counts per second; false on failure.
 @extern(KERNEL32, "QueryPerformanceFrequency")
-export query_performance_frequency :: fn(@c_writes freq: i64[]) -> bool
+export query_performance_frequency :: fn(@c(.Writes) freq: i64[]) -> bool
 
 // ---- sockets --------------------------------------------------------------
 //
@@ -946,7 +950,7 @@ export WSADATA_BYTES: i64: 512
 /// @param version  the Winsock version asked for: `0x0202` for 2.2.
 /// @param data     receives a `WSADATA`; `WSADATA_BYTES` bytes.
 @extern(WS2_32, "WSAStartup")
-export wsa_startup :: fn(version: u16, @c_writes data: u8[]) -> i32
+export wsa_startup :: fn(version: u16, @c(.Writes) data: u8[]) -> i32
 
 /// `WSASocketW`: `socket`, with flags. A socket, or `INVALID_SOCKET`.
 ///
@@ -1013,7 +1017,7 @@ export winsock_connect :: fn(socket: SocketHandle, address: u8[], length: i32) -
 @extern(WS2_32, "recv")
 export winsock_receive :: fn(
     socket: SocketHandle,
-    @c_writes into: u8[],
+    @c(.Writes) into: u8[],
     length: i32,
     flags: i32,
 ) -> i32
@@ -1069,8 +1073,8 @@ export winsock_get_option :: fn(
     socket: SocketHandle,
     level: i32,
     name: i32,
-    @c_writes value: u8[],
-    @c_writes length: i32[],
+    @c(.Writes) value: u8[],
+    @c(.Writes) length: i32[],
 ) -> i32
 
 /// `getsockname`. Zero on success.
@@ -1081,8 +1085,8 @@ export winsock_get_option :: fn(
 @extern(WS2_32, "getsockname")
 export winsock_local_name :: fn(
     socket: SocketHandle,
-    @c_writes address: u8[],
-    @c_writes length: i32[],
+    @c(.Writes) address: u8[],
+    @c(.Writes) length: i32[],
 ) -> i32
 
 /// `getpeername`. Zero on success.
@@ -1093,8 +1097,8 @@ export winsock_local_name :: fn(
 @extern(WS2_32, "getpeername")
 export winsock_peer_name :: fn(
     socket: SocketHandle,
-    @c_writes address: u8[],
-    @c_writes length: i32[],
+    @c(.Writes) address: u8[],
+    @c(.Writes) length: i32[],
 ) -> i32
 
 /// The network events `wsa_event_select` asks for, one bit each.
@@ -1132,5 +1136,5 @@ export wsa_event_select :: fn(socket: SocketHandle, event: Handle, events: i32) 
 export wsa_enum_network_events :: fn(
     socket: SocketHandle,
     event: Handle | null,
-    @c_writes happened: i32[],
+    @c(.Writes) happened: i32[],
 ) -> i32

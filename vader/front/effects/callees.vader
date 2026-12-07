@@ -3,7 +3,7 @@
 // The typecheck records what each call settles on (`call_sites.vader`, ADR 0056).
 // A function with a body is a node of the call graph. A bodyless one does what
 // the compiler knows of it: a member of `Intrinsic` by `member_summary`, an
-// `@extern` by its `@c_writes` parameters. So does a primitive of `std/task`
+// `@extern` by its `@c(.Writes)` parameters. So does a primitive of `std/task`
 // (`task_primitives.vader`), body or not: what it does to a task is the runtime's, not
 // what its body shows ; and a function that only forwards to a member of
 // `Intrinsic`, which does what the member does (`forwarded_effects`).
@@ -345,7 +345,7 @@ forwarded_effects :: fn(
     return member_summary(member.name).params
 }
 
-// What `decl`, summarised without its body, does: an `@extern` writes what `@c_writes`
+// What `decl`, summarised without its body, does: an `@extern` writes what `@c(.Writes)`
 // marks, a declaration no body covers nothing, a member of `Intrinsic` what
 // `member_summary` says ; one none of them describes does nothing to a parameter
 // that holds no references, and anything to one that does.
@@ -357,7 +357,7 @@ summary_target :: fn(
     if AST.has_compiler_decorator(decl.decorators, .Extern) {
         // An output or a fixed parameter is not an argument of the call
         // (`extern_call_type`).
-        taken :: decl.params.filter((p) -> !is_omitted_param(p))
+        taken :: decl.params.filter((p) -> !is_output_param(p))
         return KnownEffects { .params = taken.map(foreign_effects).collect() }
     }
     if decl.id in index.holes {
@@ -404,7 +404,7 @@ returned_array :: fn(declared: Type | null) -> ArrayType | null {
     return null
 }
 
-// C reads a parameter of an `@extern`, and writes one marked `@c_writes`.
+// C reads a parameter of an `@extern`, and writes one marked `@c(.Writes)`.
 foreign_effects :: fn(p: AST.FnParam) -> ParamEffects {
     if AST.writes_through(p.decorators) {
         return effects_of(.Assigned, EVERYWHERE)

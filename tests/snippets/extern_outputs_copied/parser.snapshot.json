@@ -121,14 +121,18 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
-                "args": []
-              },
-              {
-                "name": "c_frees",
+                "name": "c",
                 "args": [
                   {
                     "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Out"
+                    },
+                    "spread": false
+                  },
+                  {
+                    "name": "frees",
                     "value": {
                       "kind": "IdentExpr",
                       "name": "release"
@@ -203,8 +207,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Out"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           }
@@ -278,8 +291,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Out"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           }
@@ -356,27 +378,26 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
-                "args": []
-              },
-              {
-                "name": "c_length",
+                "name": "c",
                 "args": [
                   {
                     "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Out"
+                    },
+                    "spread": false
+                  },
+                  {
+                    "name": "length",
                     "value": {
                       "kind": "IdentExpr",
                       "name": "count"
                     },
                     "spread": false
-                  }
-                ]
-              },
-              {
-                "name": "c_frees",
-                "args": [
+                  },
                   {
-                    "name": null,
+                    "name": "frees",
                     "value": {
                       "kind": "IdentExpr",
                       "name": "release"
@@ -397,8 +418,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Out"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           }
@@ -469,27 +499,26 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
-                "args": []
-              },
-              {
-                "name": "c_length",
+                "name": "c",
                 "args": [
                   {
                     "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Out"
+                    },
+                    "spread": false
+                  },
+                  {
+                    "name": "length",
                     "value": {
                       "kind": "IdentExpr",
                       "name": "count"
                     },
                     "spread": false
-                  }
-                ]
-              },
-              {
-                "name": "c_frees",
-                "args": [
+                  },
                   {
-                    "name": null,
+                    "name": "frees",
                     "value": {
                       "kind": "IdentExpr",
                       "name": "release"
@@ -510,8 +539,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Out"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           }
@@ -579,14 +617,18 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
-                "args": []
-              },
-              {
-                "name": "c_length",
+                "name": "c",
                 "args": [
                   {
                     "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Out"
+                    },
+                    "spread": false
+                  },
+                  {
+                    "name": "length",
                     "value": {
                       "kind": "IntLitExpr",
                       "value": "4n"

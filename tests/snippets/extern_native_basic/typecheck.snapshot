@@ -5,22 +5,21 @@
   FnDecl         c_strlen             :: fn(string) -> u64
   FnDecl         c_strnlen            :: fn(string, u64) -> u64
   FnDecl         main                 :: fn() -> i32
-  expr 14:9     StringLitExpr  :: string
-  expr 15:18    StringLitExpr  :: string
-  expr 18:9     StringLitExpr  :: string
-  expr 19:18    StringLitExpr  :: string
-  expr 20:36    StringLitExpr  :: string
-  expr 23:12    CallExpr       :: i32
-  expr 23:12    IdentExpr      :: fn(i32, i32) -> i32
-  expr 24:10    CallExpr       :: u64
-  expr 24:10    IdentExpr      :: fn(string) -> u64
-  expr 24:19    StringLitExpr  :: string
-  expr 25:16    CallExpr       :: u64
-  expr 25:16    IdentExpr      :: fn(string, u64) -> u64
-  expr 25:26    StringLitExpr  :: string
-  expr 26:13    StringLitExpr  :: string
-  expr 26:20    IdentExpr      :: i32
-  expr 26:34    IdentExpr      :: u64
-  expr 26:47    IdentExpr      :: u64
-  expr 26:5     CallExpr       :: void
-  expr 26:5     IdentExpr      :: fn(T) -> void
+  expr 14:18    StringLitExpr  :: string
+  expr 17:18    StringLitExpr  :: string
+  expr 18:38    StringLitExpr  :: string
+  expr 18:71    StringLitExpr  :: string
+  expr 21:12    CallExpr       :: i32
+  expr 21:12    IdentExpr      :: fn(i32, i32) -> i32
+  expr 22:10    CallExpr       :: u64
+  expr 22:10    IdentExpr      :: fn(string) -> u64
+  expr 22:19    StringLitExpr  :: string
+  expr 23:16    CallExpr       :: u64
+  expr 23:16    IdentExpr      :: fn(string, u64) -> u64
+  expr 23:26    StringLitExpr  :: string
+  expr 24:13    StringLitExpr  :: string
+  expr 24:20    IdentExpr      :: i32
+  expr 24:34    IdentExpr      :: u64
+  expr 24:47    IdentExpr      :: u64
+  expr 24:5     CallExpr       :: void
+  expr 24:5     IdentExpr      :: fn(T) -> void

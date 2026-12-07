@@ -8,9 +8,9 @@ module "snippet"
 STDIO :: CLibrary { .name = "", .headers = ["<stdio.h>"] }
 
 @extern(symbol = "snprintf")
-without_header :: fn(@c_writes into: u8[], size: u64, format: string, @c_variadic n: i32) -> i32
+without_header :: fn(@c(.Writes) into: u8[], size: u64, format: string, ..., n: i32) -> i32
 
 @extern(STDIO, "printf")
-with_library :: fn(format: string, @c_variadic n: i32) -> i32
+with_library :: fn(format: string, ..., n: i32) -> i32
 
 main :: fn() -> i32 { return 0 }

@@ -1,2 +1,0 @@
-[11:28] error[T3079] decorator not allowed on this parameter: `@c_out` stands alone: the call returns the value, nothing is lent
-[7:21] error[T3079] decorator not allowed on this parameter: `@c_out` stands alone: the call returns the value, nothing is lent

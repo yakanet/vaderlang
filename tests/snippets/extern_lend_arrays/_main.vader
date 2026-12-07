@@ -11,19 +11,19 @@ STRING :: CLibrary { .name = "", .headers = ["<string.h>"] }
 STDLIB :: CLibrary { .name = "", .headers = ["<stdlib.h>"] }
 
 @extern(STRING, "memcpy")
-copy_bools :: fn(@c_writes to: bool[], from: bool[], bytes: u64) -> CPointer
+copy_bools :: fn(@c(.Writes) to: bool[], from: bool[], bytes: u64) -> CPointer
 
 @extern(STRING, "memcpy")
-copy_chars :: fn(@c_writes to: char[], from: char[], bytes: u64) -> CPointer
+copy_chars :: fn(@c(.Writes) to: char[], from: char[], bytes: u64) -> CPointer
 
 @extern(STRING, "memcpy")
-copy_f32s :: fn(@c_writes to: f32[], from: f32[], bytes: u64) -> CPointer
+copy_f32s :: fn(@c(.Writes) to: f32[], from: f32[], bytes: u64) -> CPointer
 
 @extern(STRING, "memcpy")
-copy_f64s :: fn(@c_writes to: f64[], from: f64[], bytes: u64) -> CPointer
+copy_f64s :: fn(@c(.Writes) to: f64[], from: f64[], bytes: u64) -> CPointer
 
 @extern(STDLIB, "mbstowcs")
-to_wide :: fn(@c_writes to: u32[], from: string, count: u64) -> u64
+to_wide :: fn(@c(.Writes) to: u32[], from: string, count: u64) -> u64
 
 main :: fn() -> i32 {
     bools :: [false, false, false]

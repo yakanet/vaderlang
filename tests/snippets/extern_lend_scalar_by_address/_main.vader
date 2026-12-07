@@ -2,30 +2,30 @@ module "snippet"
 
 import "std/console"
 
-// A scalar lent by address (`@c_address`): `memcpy` copies the bytes C finds
+// A scalar lent by address (`@c(.Reads)`): `memcpy` copies the bytes C finds
 // behind the address into an array, which shows what crossed, on both engines.
-// `gmtime` reads a scalar `@c_type` names: C receives a `time_t *`, which
+// `gmtime` reads a scalar `@c(type = ...)` names: C receives a `time_t *`, which
 // `<time.h>` checks against its prototype.
 
 @c_header("<string.h>")
 @extern(symbol = "memcpy")
-copy_f64 :: fn(@c_writes into: u8[], @c_address x: f64, count: u64) -> void
+copy_f64 :: fn(@c(.Writes) into: u8[], @c(.Reads) x: f64, count: u64) -> void
 
 @c_header("<string.h>")
 @extern(symbol = "memcpy")
-copy_f32 :: fn(@c_writes into: u8[], @c_address x: f32, count: u64) -> void
+copy_f32 :: fn(@c(.Writes) into: u8[], @c(.Reads) x: f32, count: u64) -> void
 
 @c_header("<string.h>")
 @extern(symbol = "memcpy")
-copy_bool :: fn(@c_writes into: u8[], @c_address x: bool, count: u64) -> void
+copy_bool :: fn(@c(.Writes) into: u8[], @c(.Reads) x: bool, count: u64) -> void
 
 @c_header("<string.h>")
 @extern(symbol = "memcpy")
-copy_char :: fn(@c_writes into: u8[], @c_address x: char, count: u64) -> void
+copy_char :: fn(@c(.Writes) into: u8[], @c(.Reads) x: char, count: u64) -> void
 
 @c_header("<time.h>")
 @extern(symbol = "gmtime")
-utc_time :: fn(@c_type("time_t") @c_address seconds: i64) -> CPointer
+utc_time :: fn(@c(.Reads, type = "time_t") seconds: i64) -> CPointer
 
 @c_header("<time.h>")
 @extern(symbol = "asctime")

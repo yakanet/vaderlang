@@ -88,8 +88,8 @@ const size_t vader_type_info_count = 15;
 #include <unistd.h>
 #include "vader.h"
 
-/* `@c_type` spellings, checked against the C types. */
-_Static_assert(sizeof(time_t) == sizeof(int64_t) && (time_t) 0.5 == 0, "@c_type(time_t) is an integer as wide as int64_t");
+/* `@c(type = ...)` spellings, checked against the C types. */
+_Static_assert(sizeof(time_t) == sizeof(int64_t) && (time_t) 0.5 == 0, "@c(type = time_t) is an integer as wide as int64_t");
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"

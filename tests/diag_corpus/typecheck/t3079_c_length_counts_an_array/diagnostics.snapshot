@@ -1,1 +1,0 @@
-[7:21] error[T3079] decorator not allowed on this parameter: `@c_length` counts the elements of an array, got `i32`

@@ -329,7 +329,7 @@ write_imports :: fn(sb: StringBuilder, imports: BcImport[]) -> void {
         // to the end of the line, so a trailing field lands inside it.
         headers :: headers_attribute(imp.c_headers)
         // The fixed-argument count of a VARIADIC callee. Read back without it, a
-        // `@c_variadic` import calls through a non-variadic cast again: the
+        // `...` import calls through a non-variadic cast again: the
         // exact silent corruption the marker exists to stop.
         va :: if imp.c_variadic_fixed < 0 { "" } else { "variadic=${imp.c_variadic_fixed} " }
         // The result's TYPE index, not just its `ValType`. `write_signature`
@@ -348,7 +348,7 @@ write_imports :: fn(sb: StringBuilder, imports: BcImport[]) -> void {
         } else {
             "param_types=${join_indices(imp.signature.param_types)} "
         }
-        // `@c_writes` and `@c_address` per parameter. `write_signature` renders
+        // `@c(.Writes)` and `@c(.Reads)` per parameter. `write_signature` renders
         // neither (it serves functions too), so without them a `.virt` re-read
         // lost the write-back: the callee filled the block and the VM never
         // copied it out, leaving the Vader struct at its pre-call values.
@@ -362,7 +362,7 @@ write_imports :: fn(sb: StringBuilder, imports: BcImport[]) -> void {
         } else {
             ""
         }
-        // The `@c_type` spellings, or a `.virt` re-read would declare the callee
+        // The `@c(type = ...)` spellings, or a `.virt` re-read would declare the callee
         // with the Vader types and conflict with the header that owns it.
         ct :: if imp.param_c_types.len() == 0 {
             ""

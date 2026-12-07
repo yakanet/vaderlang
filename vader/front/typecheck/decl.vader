@@ -218,9 +218,10 @@ declare_fn :: fn(
     if sym != null {
         declared :: mk_fn(params, return_type, quantifier_of(decl.type_params, resolved))
         typed.decl_types[sym.id] = declared
-        if reshapes_call(decl) {
-            // The call leaves outputs and fixed parameters out, and copies a
-            // result C points to; what crosses is checked on C's shape.
+        if reshapes_call(decl, params) {
+            // The call leaves outputs out, returns what C wrote into them and into
+            // a scalar it updates, and copies a result C points to; what crosses
+            // is checked on C's shape.
             typed.decl_types[sym.id] = extern_call_type(decl, params, return_type)
             typed.extern_c_types[sym.id] = extern_c_shape(decl, params, return_type)
         }
@@ -233,15 +234,15 @@ declare_fn :: fn(
         validate_extern(decl, params, return_type, diags)
     } else {
         // `validate_extern` checks them for an `@extern`; every other fn has to
-        // be checked here, or `@c_address` would pass unnoticed on a Vader body
-        // where it means nothing.
+        // be checked here, or a `@c` would pass unnoticed on a Vader body where it
+        // means nothing.
         validate_param_decorators(decl, false, diags)
-        validate_result_c_type(decl, return_type, false, diags)
-        refuse_without_extern(decl, .MainThread, "binds a C function to the main thread", diags)
-        refuse_without_extern(decl, .CBlocking, "hands a C call to a thread of the runtime", diags)
-        refuse_without_extern(decl, .CRefused, "refuses the uses of a C function", diags)
-        refuse_without_extern(decl, .CFrees, "frees the result of a C function", diags)
-        refuse_without_extern(decl, .CLength, "counts the result of a C function", diags)
+        above :: decl.decorators
+        refuse_without_extern(decl, above, .MainThread, "binds a C function to the main thread", diags)
+        refuse_without_extern(decl, above, .CBlocking, "hands a C call to a thread of the runtime", diags)
+        refuse_without_extern(decl, above, .CRefused, "refuses the uses of a C function", diags)
+        result :: decl.result_decorators
+        refuse_without_extern(decl, result, .C, "describes the result of a C function", diags)
         ellipsis :: decl.ellipsis
         if ellipsis != null {
             diags.push(typecheck_error(.InvalidExternDecl, ellipsis.span,
@@ -478,14 +479,11 @@ c_struct_spelling_of :: fn(t: Type, typed: TypedProgram) -> string {
 
 /// Check the decorators written on each of `decl`'s parameters.
 ///
-/// `@c_address`, `@c_writes`, `@c_out`, `@c_length`, `@c_type` and `@c_variadic`
-/// are the only ones a parameter may carry, and only on an `@extern` declaration.
-/// `@c_address` says the foreign callee receives the ADDRESS of a copy, which it
-/// only reads ; `@c_writes` that C writes through the parameter ; `@c_out` that C
-/// writes one value the call returns (`output_fault`) ; `@c_length` how many
-/// elements C reads or writes through an array (`length_fault`) ; `@c_type` names
-/// the C type the callee declares for it ; `@c_variadic` that C receives it
-/// through `...`. None means anything for a fn Vader compiles a body for.
+/// `@c` is the only one of the compiler a parameter may carry, and only on an
+/// `@extern` declaration: it says what C does with the value (`.Reads` the
+/// ADDRESS of a copy, `.Writes` through it, `.Out` one value the call returns),
+/// how many elements an array holds, and its C type. It means nothing for a fn
+/// Vader compiles a body for.
 ///
 /// @param decl       the fn whose parameters to check.
 /// @param is_extern  whether the declaration carries `@extern`.
@@ -511,66 +509,64 @@ validate_param_decorators :: fn(decl: AST.FnDecl, is_extern: bool, diags: Diagno
 // carries for C.
 is_parameter_decorator :: fn(d: AST.Decorator) -> bool {
     which :: AST.compiler_decorator_of(d) else return false
-    return which == .CAddress || which == .COut || which == .CWrites || which == .CType
-        || which == .CVariadic || which == .CLength || which == .CFixed || which == .CFrees
+    return which == .C
 }
 
-// A decorator `which` that means something on an `@extern` only, refused on
-// `decl`, a Vader body the compiler sees: `meaning` says what it does for C.
+// A `@c` that gives none of its fields, on a parameter of `decl` or its result,
+// says nothing of what C does.
+refuse_bare_c :: fn(decl: AST.FnDecl, diags: Diagnostic[]) -> void {
+    sites :: decl.params.map((p) -> p.decorators).collect() + [decl.result_decorators]
+    for decorators in sites {
+        for d in decorators {
+            if AST.is_compiler(d, .C) && d.args.len() == 0 {
+                diags.push(typecheck_error(.InvalidParameterDecorator, d.span,
+                    "`@c` says what C does: give it an access, a `length`, `frees` or `type`"))
+            }
+        }
+    }
+}
+
+// A decorator `which` among `decorators`, written on `decl` or its result, that
+// means something on an `@extern` only, refused on `decl`, a Vader body the
+// compiler sees: `meaning` says what it does for C.
 refuse_without_extern :: fn(
-    decl: AST.FnDecl, which: AST.CompilerDecorator, meaning: string, diags: Diagnostic[],
+    decl: AST.FnDecl,
+    decorators: AST.Decorator[],
+    which: AST.CompilerDecorator,
+    meaning: string,
+    diags: Diagnostic[],
 ) -> void {
-    d :: AST.find_compiler_decorator(decl.decorators, which) else return
+    d :: AST.find_compiler_decorator(decorators, which) else return
     diags.push(typecheck_error(
         .InvalidExternDecl, d.span,
         "`@${AST.DecoratorName(which).text}` ${meaning} ; `${decl.name}` has no `@extern`"))
 }
 
-/// Check the `@c_type` written on `decl` itself, which names the C type of its
-/// result : only an `@extern` declaration returning an integer may carry one.
+/// Check the `type` the `@c` on the result of the `@extern` `decl` gives, which
+/// names the C type of its result: only an integer result may take one.
 ///
 /// @param decl         the fn declaration.
 /// @param return_type  its declared result type.
-/// @param is_extern    whether the declaration carries `@extern`.
 /// @param diags        accumulator for T3050.
-validate_result_c_type :: fn(
-    decl: AST.FnDecl,
-    return_type: Type,
-    is_extern: bool,
-    diags: Diagnostic[],
-) -> void {
-    d :: AST.find_compiler_decorator(decl.decorators, .CType) else return
-    fault :: result_c_type_fault(decl, d, return_type, is_extern) else return
-    diags.push(typecheck_error(.InvalidExternDecl, d.span, fault))
-}
-
-// What is wrong with the `@c_type` `d` written on `decl` itself, or null.
-result_c_type_fault :: fn(
-    decl: AST.FnDecl,
-    d: AST.Decorator,
-    return_type: Type,
-    is_extern: bool,
-) -> string | null {
-    if !is_extern {
-        return "`@c_type` names the C type of an `@extern` result ; `${decl.name}` has no `@extern`"
-    }
+validate_result_c_type :: fn(decl: AST.FnDecl, return_type: Type, diags: Diagnostic[]) -> void {
+    written :: AST.c_field(decl.result_decorators, "type") else return
     if !is_c_integer(return_type) {
-        return "`@c_type` respells an integer for C, got a `${display_type(return_type)}` result"
+        detail :: "`type` respells an integer for C, got a `${display_type(return_type)}` result"
+        diags.push(typecheck_error(.InvalidExternDecl, written.span, detail))
     }
-    return null
 }
 
-// What is wrong with `@c_type` on a parameter of type `t`, or null. It spells an
-// integer, or names what an array points to ; a mirror's C type is its
-// `@c_struct` already.
+// What is wrong with the `type` of the `@c` of a parameter of type `t`, or
+// null. It spells an integer, or names what an array points to ; a mirror's C
+// type is its `@c_struct` already.
 param_c_type_fault :: fn(t: Type, typed: TypedProgram) -> string | null {
     if mirrors_a_c_struct(t, typed) {
-        return "a `@c_struct` mirror names its C type already, so drop `@c_type`"
+        return "a `@c_struct` mirror names its C type already, so drop `type`"
     }
     if is_c_integer(t) || array_backing(t) != null {
         return null
     }
-    return "`@c_type` respells an integer or names an array's element for C, got `${display_type(t)}`"
+    return "`type` respells an integer or names an array's element for C, got `${display_type(t)}`"
 }
 
 // Whether `t` is an integer C may declare under another name of its width, a
@@ -726,7 +722,8 @@ validate_extern :: fn(
         )
     }
     validate_param_decorators(decl, true, diags)
-    validate_result_c_type(decl, return_type, true, diags)
+    validate_result_c_type(decl, return_type, diags)
+    refuse_bare_c(decl, diags)
     if copies_result(decl) {
         fault :: copied_result_fault(decl, params, return_type)
         if fault != null {
@@ -782,30 +779,20 @@ validate_extern_signature :: fn(
     for i in 0..<decl.params.len() {
         pt :: params[i]
         if is_output_param(decl.params[i]) {
-            fault :: output_fault(decl.params[i], pt)
+            fault :: output_fault(pt)
             if fault != null {
                 diags.push(typecheck_error(.InvalidParameterDecorator, decl.params[i].span, fault))
             }
             continue
         }
-        if AST.has_compiler_decorator(decl.params[i].decorators, .CLength) {
+        if AST.c_field(decl.params[i].decorators, "length") != null {
             fault :: length_fault(decl, i, params)
             if fault != null {
                 diags.push(typecheck_error(.InvalidParameterDecorator, decl.params[i].span, fault))
             }
         }
-        lent :: AST.has_compiler_decorator(decl.params[i].decorators, .CAddress)
-        if lent && AST.writes_through(decl.params[i].decorators) {
-            diags.push(
-                typecheck_error(
-                    .InvalidParameterDecorator,
-                    decl.params[i].span,
-                    "`@c_address` beside `@c_writes`: `@c_writes` already lends the argument by address, so drop `@c_address`",
-                ),
-            )
-            continue
-        }
-        if AST.has_compiler_decorator(decl.params[i].decorators, .CType) {
+        lent :: AST.c_access(decl.params[i].decorators) == .Reads
+        if AST.c_field(decl.params[i].decorators, "type") != null {
             fault :: param_c_type_fault(pt, typed)
             if fault != null {
                 diags.push(typecheck_error(.InvalidParameterDecorator, decl.params[i].span, fault))
@@ -816,8 +803,8 @@ validate_extern_signature :: fn(
         // the shim declares a real one and marshals field by field, so the C
         // compiler computes the offsets from the real header. An undeclared
         // struct has no C spelling to declare and would have to guess a layout.
-        // With `@c_address` or `@c_writes` C gets the address of a copy, without
-        // either the copy itself.
+        // With `.Reads` or `.Writes` C gets the address of a copy, without either
+        // the copy itself.
         if mirrors_a_c_struct(pt, typed) {
             validate_mirror_fields(pt, decl.params[i].span, typed, Set<i32> {}, diags)
             continue
@@ -825,17 +812,18 @@ validate_extern_signature :: fn(
         // C writes back through an array's buffer (a mirror is copied back, above) ;
         // into a scalar's temporary it writes for nothing, the temporary dying at
         // the return.
-        if AST.writes_through(decl.params[i].decorators) && array_backing(pt) == null {
+        if AST.c_access(decl.params[i].decorators) == .Writes && array_backing(pt) == null
+            && !is_plain_scalar(pt) {
             diags.push(
                 typecheck_error(
                     .InvalidParameterDecorator,
                     decl.params[i].span,
-                    "`@c_writes` needs an array or a `@c_struct` for C to write into, got `${display_type(pt)}` (a single value C writes is `@c_out`)",
+                    "`@c(.Writes)` needs an array, a `@c_struct` or a scalar for C to write into, got `${display_type(pt)}`",
                 ),
             )
             continue
         }
-        // `@c_address` spills the argument to a stack temporary and hands over
+        // `.Reads` spills the argument to a stack temporary and hands over
         // its address. That only means something for a value C can receive a
         // pointer TO: a scalar, or a mirror (handled above). On anything else
         // the shim takes the address of the Vader representation, a `string`
@@ -847,7 +835,7 @@ validate_extern_signature :: fn(
                 typecheck_error(
                     .InvalidParameterDecorator,
                     decl.params[i].span,
-                    "`@c_address` needs a scalar or a `@c_struct` to take the address of, got `${display_type(pt)}` (a `string` and an array already cross as pointers, so drop the decorator)",
+                    "`@c(.Reads)` needs a scalar or a `@c_struct` to take the address of, got `${display_type(pt)}` (a `string` and an array already cross as pointers, so drop it)",
                 ),
             )
             continue
@@ -909,10 +897,9 @@ validate_extern_signature :: fn(
 }
 
 // The parameters `decl` passes through the `...` of its C prototype: those written
-// after a `...`, or marked `@c_variadic`, never both. They close the list, after
-// at least one fixed parameter, and each is declared as C receives it ; an output
-// is not one of them. The header a variadic needs is checked once its library is
-// evaluated (C4021).
+// after a `...`. They close the list, after at least one parameter C names, and
+// each is declared as C receives it ; an output is not one of them. The header a
+// variadic needs is checked once its library is evaluated (C4021).
 validate_variadic_parameters :: fn(
     decl: AST.FnDecl,
     params: Type[],
@@ -928,39 +915,15 @@ validate_variadic_parameters :: fn(
         diags.push(typecheck_error(.InvalidExternDecl, decl.name_span, detail))
         return
     }
-    written :: decl.ellipsis
-    if written != null
-        && decl.params.any_match((p) -> AST.has_compiler_decorator(p.decorators, .CVariadic)) {
-        detail :: "`...` already marks where the variadic part starts: drop `@c_variadic`"
-        diags.push(typecheck_error(.InvalidParameterDecorator, written.span, detail))
-        return
-    }
     for j in start..<decl.params.len() {
         pm :: decl.params[j]
-        // Beside `@c_variadic`, `output_fault` reports it.
-        if written != null && is_output_param(pm) {
-            detail :: "`@c_out` stands alone: an output does not go through `...`"
+        if is_output_param(pm) {
+            detail :: "`@c(.Out)` is a value the call returns: an output does not go through `...`"
             diags.push(typecheck_error(.InvalidParameterDecorator, pm.span, detail))
             continue
         }
-        if written == null && !AST.has_compiler_decorator(pm.decorators, .CVariadic) {
-            diags.push(
-                typecheck_error(
-                    .InvalidParameterDecorator,
-                    pm.span,
-                    "`${pm.name}` follows a `@c_variadic` parameter: mark it `@c_variadic` too",
-                ),
-            )
-            continue
-        }
         fault :: variadic_parameter_fault(params[j], pm, typed) else continue
-        // After a `...` the parameter carries no decorator the fault could be about.
-        code: TypecheckCode: if written == null {
-            .InvalidParameterDecorator
-        } else {
-            .InvalidExternDecl
-        }
-        diags.push(typecheck_error(code, pm.span, fault))
+        diags.push(typecheck_error(.InvalidExternDecl, pm.span, fault))
     }
 }
 
@@ -968,14 +931,12 @@ validate_variadic_parameters :: fn(
 // mirror must cross by address, and a value C's default promotions would widen
 // is declared at the width the callee reads.
 variadic_parameter_fault :: fn(t: Type, pm: AST.FnParam, typed: TypedProgram) -> string | null {
-    by_address :: AST.has_compiler_decorator(pm.decorators, .CAddress)
-        || AST.writes_through(pm.decorators)
-    if by_address {
+    if AST.lends_address(pm.decorators) {
         return null
     }
     if mirrors_a_c_struct(t, typed) {
         return "a `@c_struct` mirror cannot go through `...` by value: "
-            + "lend it with `@c_address` or `@c_writes`"
+            + "lend it with `@c(.Reads)` or `@c(.Writes)`"
     }
     promoted :: promoted_through_ellipsis(t)
     if promoted == "" {

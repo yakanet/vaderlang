@@ -1,0 +1,4 @@
+[10:20] error[T3079] decorator not allowed on this parameter: `name` is `string`, not an integer
+[12:23] error[T3079] decorator not allowed on this parameter: `count` is an output, which C writes after the length is needed
+[14:24] error[T3079] decorator not allowed on this parameter: `length` takes another parameter of the function or an integer literal
+[16:24] error[T3079] decorator not allowed on this parameter: `LIMIT` is no other parameter of `constant`

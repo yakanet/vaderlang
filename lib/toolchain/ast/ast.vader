@@ -236,13 +236,13 @@ export string_field :: fn(d: Decorator, name: string, position: i64) -> string {
     return string_literal_text(value) else ""
 }
 
-/// The C type a `@c_type("...")` among `decs` names, or `""` when none does or its
-/// argument is not one plain string.
+/// The C type the `type` of a `@c` among `decs` names, or `""` when none does or
+/// it is not one plain string.
 ///
 /// @param decs  the decorators of an `@extern` declaration or of one parameter.
 export c_type_of :: fn(decs: Decorator[]) -> string {
-    d :: find_compiler_decorator(decs, .CType) else return ""
-    return string_field(d, "name", 0)
+    value :: c_field(decs, "type") else return ""
+    return string_literal_text(value) else ""
 }
 
 /// What an `@extern` writes, each part null when it is absent.
@@ -303,21 +303,12 @@ export extern_headers :: fn(decl: FnDecl, library: CLibrary | null) -> string[] 
 /// The index of the first parameter of an `@extern` declaration that C receives
 /// through the `...` of its prototype, or `-1` when it is not variadic.
 ///
-/// That is the first parameter written after a `...`, or the first marked
-/// `@c_variadic`.
+/// That is the first parameter written after a `...`.
 ///
 /// @param decl  the bodyless function declaration.
 export c_variadic_start :: fn(decl: FnDecl) -> i64 {
-    ellipsis :: decl.ellipsis
-    if ellipsis != null {
-        return ellipsis.at
-    }
-    for i in 0..<decl.params.len() {
-        if has_compiler_decorator(decl.params[i].decorators, .CVariadic) {
-            return i
-        }
-    }
-    return -1
+    ellipsis :: decl.ellipsis else return -1
+    return ellipsis.at
 }
 
 /// The C type a struct declaration mirrors, or `""` when it carries no
@@ -449,6 +440,7 @@ export decorator_sites :: fn(decl: Decl, place: string) -> Iterator<DecoratorSit
             for p in decl.params {
                 yield DecoratorSite { .place = "Parameter", .decorators = p.decorators }
             }
+            yield DecoratorSite { .place = "Result", .decorators = decl.result_decorators }
         }
         _ -> {}
     }
@@ -547,6 +539,8 @@ export FnDecl :: struct {
     /// empty one.
     params_span:           Span
     return_type:           TypeExpr | null
+    /// Written between the `->` and the result type: `@c` on an `@extern`.
+    result_decorators:     Decorator[] = []
     body:                  BlockExpr | null
     decorators:            Decorator[]
     sam_synthetic:         bool
@@ -610,7 +604,7 @@ export FnParam :: struct {
     ty:            TypeExpr | null
     default_value: Expr | null
     variadic:      bool
-    /// Decorators written before the parameter (`@c_writes tv: TimeVal`).
+    /// Decorators written before the parameter (`@c(.Writes) tv: TimeVal`).
     decorators:    Decorator[]
     /// The pattern of a lambda's parameter written `[k, v]`, whose leaves the body
     /// sees. `name` is then `_` and `name_span` the pattern's.

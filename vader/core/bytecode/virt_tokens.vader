@@ -35,7 +35,7 @@ export paths_from_tokens :: fn(value: string) -> string[] =
 /// separated by spaces : each space is written `+`, which no C type contains.
 /// `c_type_from_token` reads it back.
 ///
-/// @param spelling  the C type, as `@c_type` names it, or several joined by `,`.
+/// @param spelling  the C type, as `@c(type = ...)` names it, or several joined by `,`.
 export c_type_token :: fn(spelling: string) -> string = spelling.replace_all(" ", "+")
 
 /// The C type spelling a `c_type_token` stands for.

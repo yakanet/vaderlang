@@ -1,0 +1,11 @@
+module "snippet"
+
+// `@c(type = ...)` on a declaration names the C type of an `@extern` result : a fn Vader
+// compiles has no C prototype, and a `string` result already crosses as a
+// `const char*`.
+count :: fn() -> @c(type = "size_t") u64 = 0
+
+@extern(symbol = "getenv")
+c_getenv :: fn(name: string) -> @c(type = "char*") string
+
+main :: fn() -> i32 = i32(count()) + i32(c_getenv("HOME").byte_len())

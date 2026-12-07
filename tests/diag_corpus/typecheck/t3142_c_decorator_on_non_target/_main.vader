@@ -1,19 +1,19 @@
-// `@c_address`, `@c_writes` and `@c_variadic` are declared for a parameter, and
-// `@c_struct` for a struct. Written on any other declaration they are refused.
+// `@c` is declared for a parameter and for a result, and `@c_struct` for a
+// struct. Written on any other declaration they are refused.
 //
-// The `@extern` case is the trap: `@c_address` there LOOKS like it says
+// The `@extern` case is the trap: `@c(.Reads)` there LOOKS like it says
 // something about the call.
 
 module "main"
 
-@c_address
+@c(.Reads)
 @extern(symbol = "abs")
 sys_abs :: fn(v: i32) -> i32
 
 @c_struct("thing")
 noop :: fn() -> i32 = 1
 
-@c_variadic
+@c(.Writes)
 E :: enum(u8) { A, B }
 
 @c_struct("other")

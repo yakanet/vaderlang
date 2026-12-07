@@ -1,4 +1,4 @@
-// An output (`@c_out`) is left out of the call, which returns what C wrote
+// An output (`@c(.Out)`) is left out of the call, which returns what C wrote
 // through it: after C's own result when there is one, as a tuple when there are
 // several values, alone otherwise. An output may be a number, `bool`, a
 // distinct type over one, or a pointer that may be null.
@@ -11,23 +11,23 @@ Celsius :: f64
 
 @c_header("<math.h>")
 @extern(symbol = "frexp")
-frexp :: fn(x: f64, @c_out exponent: i32) -> f64
+frexp :: fn(x: f64, @c(.Out) exponent: i32) -> f64
 
 @c_header("helper.h")
 @extern
-sum_and_product :: fn(a: i32, b: i32, @c_out sum: i32, @c_out product: i32) -> void
+sum_and_product :: fn(a: i32, b: i32, @c(.Out) sum: i32, @c(.Out) product: i32) -> void
 
 @c_header("helper.h")
 @extern
-parity :: fn(n: i32, @c_out even: bool) -> void
+parity :: fn(n: i32, @c(.Out) even: bool) -> void
 
 @c_header("helper.h")
 @extern
-boiling_point :: fn(@c_out celsius: Celsius) -> void
+boiling_point :: fn(@c(.Out) celsius: Celsius) -> void
 
 @c_header("helper.h")
 @extern
-lookup :: fn(key: i32, @c_out found: CPointer | null) -> i32
+lookup :: fn(key: i32, @c(.Out) found: CPointer | null) -> i32
 
 @c_header("helper.h")
 @extern

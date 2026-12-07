@@ -1,4 +1,4 @@
-// A string result C allocates (`@c_frees(f)`): the call copies it, gives it back
+// A string result C allocates (`@c(frees = f)`): the call copies it, gives it back
 // to C through `f`, and returns the copy. A NULL is `null` for a result declared
 // `string | null`, and stops the program for a `string` one.
 
@@ -16,18 +16,15 @@ released :: fn() -> i32
 
 @c_header("helper.h")
 @extern
-@c_frees(release)
-make_greeting :: fn(name: string) -> string
+make_greeting :: fn(name: string) -> @c(frees = release) string
 
 @c_header("helper.h")
 @extern(symbol = "lookup_name")
-@c_frees(release)
-maybe_name :: fn(key: i32) -> string | null
+maybe_name :: fn(key: i32) -> @c(frees = release) string | null
 
 @c_header("helper.h")
 @extern(symbol = "lookup_name")
-@c_frees(release)
-name_of :: fn(key: i32) -> string
+name_of :: fn(key: i32) -> @c(frees = release) string
 
 main :: fn() -> i32 {
     println(make_greeting("vader"))

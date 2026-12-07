@@ -652,7 +652,7 @@ emit_fn_decl :: fn(self: Printer, d: p.FnDecl) -> void {
     self.write(" :: fn")
     self.emit_type_params(d.type_params)
     self.emit_fn_params(written_params(d), d.trailing_comma, self.params_bounds(d.params_span))
-    self.emit_type_expr_with_prefix(" -> ", d.return_type)
+    self.emit_result(d)
     self.emit_fn_body(d.body, d.is_expression_bodied)
 }
 
@@ -744,8 +744,8 @@ flat_params_width :: fn(source: string, params: p.FnParam[]) -> i64 {
 }
 
 emit_fn_param :: fn(self: Printer, fp: p.FnParam) -> void {
-    // A parameter decorator is always inline (`@c_address d: Div`). Dropping it
-    // is not cosmetic: without `@c_address` or `@c_writes` a `@c_struct` crosses by
+    // A parameter decorator is always inline (`@c(.Reads) d: Div`). Dropping it
+    // is not cosmetic: without `@c(.Reads)` or `@c(.Writes)` a `@c_struct` crosses by
     // value instead of by address, so a formatted file would call C with another
     // signature.
     for deco in fp.decorators {
@@ -1886,6 +1886,17 @@ emit_expr_with_prefix :: fn(self: Printer, prefix: string, e: p.Expr | null) -> 
         self.write(prefix)
         self.emit_expr(e)
     }
+}
+
+// ` -> R`, the decorators written before `R` included.
+emit_result :: fn(self: Printer, d: p.FnDecl) -> void {
+    t :: d.return_type else return
+    self.write(" -> ")
+    for deco in d.result_decorators {
+        self.emit_decorator(deco)
+        self.write(" ")
+    }
+    self.emit_type_expr(t)
 }
 
 emit_type_expr_with_prefix :: fn(self: Printer, prefix: string, t: p.TypeExpr | null) -> void {

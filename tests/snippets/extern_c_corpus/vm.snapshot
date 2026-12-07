@@ -1,0 +1,15 @@
+# stdout
+fill: 3 [1, 2, 3, 0]
+load: [109, 97, 112]
+duplicate: vader
+name: 70 item-7
+label 1: first
+label 2: none
+square: 81
+bump: 41 42
+released: 3
+filling 8 bytes into 4
+# stderr
+vader: trap: reached unreachable: `fill`: `buf` holds fewer elements than `count` says, or `count` is negative
+# exit
+134

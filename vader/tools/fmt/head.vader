@@ -105,7 +105,7 @@ export format_field_head :: fn(source: string, f: p.StructField) -> NamedText {
 }
 
 /// Render a fn parameter on one line as its declaration writes it : `name: T`,
-/// `name: T = default`, `@c_writes buf: u8[]`, `...rest: T[]`.
+/// `name: T = default`, `@c(.Writes) buf: u8[]`, `...rest: T[]`.
 ///
 /// @param source  the document the parameter's spans index into.
 /// @param fp      the parameter.
@@ -304,7 +304,7 @@ emit_fn_head :: fn(h: Printer, d: p.FnDecl, inline: bool) -> void {
     bounds :: ListBounds {}
     params :: written_params(d)
     h.emit_comma_list(params, "(", ")", false, inline, emit_fn_param, span_of_fn_param, bounds)
-    h.emit_type_expr_with_prefix(" -> ", d.return_type)
+    h.emit_result(d)
 }
 
 // The heads of what `d` declares inside its braces : a struct's fields, an

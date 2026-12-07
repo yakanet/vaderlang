@@ -33,6 +33,7 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 #define VADER_COMPTIME_ATOM_COUNT 7u
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
+static int32_t snippet$format_ints(void* l0, uint64_t l1, vader_string_t l2, int32_t l3, int32_t l4);
 static int32_t snippet$format_pair(void* l0, uint64_t l1, int32_t l2, int32_t l3);
 static int32_t snippet$format_plain(void* l0, uint64_t l1, vader_string_t l2);
 static int32_t snippet$format_real(void* l0, uint64_t l1, vader_string_t l2, double l3);
@@ -74,7 +75,7 @@ const size_t vader_type_info_count = 11;
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
-static int32_t vader_host_snippet$format_pair$extern_import(void* a0, uint64_t a1, vader_string_t a2, int32_t a3, int32_t a4) {
+static int32_t vader_host_snippet$format_ints$extern_import(void* a0, uint64_t a1, vader_string_t a2, int32_t a3, int32_t a4) {
 	vader_slice_t s0 = vader_array_bytes((vader_array_t*) a0);
 	const char* c2 = vader_string_to_cstr(a2);
 	VADER_FOREIGN_ENTER("format_into");
@@ -136,26 +137,35 @@ static void vader_host_system_posix$sys_end_on_broken_pipe(void) {
 
 #pragma GCC diagnostic pop
 
-static int32_t snippet$format_pair(void* l0, uint64_t l1, int32_t l2, int32_t l3) {
-	bool l4;
-	int64_t l5, l6;
+static int32_t snippet$format_ints(void* l0, uint64_t l1, vader_string_t l2, int32_t l3, int32_t l4) {
+	bool l5;
+	int64_t l6, l7;
 	int32_t t0;
 	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_string_t* gc_atom_roots[1] = { &l2 };
+	vader_gc_frame_t gc_frame = {
+		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
+	};
 	vader_gc_top = &gc_frame;
 	if ((((int64_t) (uint64_t) l1) < INT64_C(0))) {
-		l4 = true;
+		l5 = true;
 	} else {
-		l5 = vader_array_length(((vader_array_t*) l0));
-		l6 = ((int64_t) (uint64_t) l1);
-		l4 = (l5 < l6);
+		l6 = vader_array_length(((vader_array_t*) l0));
+		l7 = ((int64_t) (uint64_t) l1);
+		l5 = (l6 < l7);
 	}
-	if (!(l4)) {
-		t0 = vader_host_snippet$format_pair$extern_import(l0, l1, 1u, l2, l3);
+	if (!(l5)) {
+		t0 = vader_host_snippet$format_ints$extern_import(l0, l1, l2, l3, l4);
 		{ int32_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_unreachable("`format_pair`: `buf` holds fewer elements than `size` says, or `size` is negative");
+	vader_unreachable("`format_ints`: `buf` holds fewer elements than `size` says, or `size` is negative");
 	vader_gc_top = gc_frame.prev;
+}
+
+static int32_t snippet$format_pair(void* l0, uint64_t l1, int32_t l2, int32_t l3) {
+	int32_t t0;
+	t0 = snippet$format_ints(l0, l1, 1u, l2, l3);
+	return t0;
 }
 
 static int32_t snippet$format_real(void* l0, uint64_t l1, vader_string_t l2, double l3) {
