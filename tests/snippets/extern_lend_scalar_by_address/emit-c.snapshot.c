@@ -133,12 +133,12 @@ static void vader_host_snippet$copy_char(void* a0, uint32_t a1, uint64_t a2) {
 static void* vader_host_snippet$utc_time(int64_t a0) {
 	time_t p0 = a0;
 	VADER_FOREIGN_ENTER("gmtime");
-	void* r = gmtime(&p0);
+	const void* r = gmtime(&p0);
 	VADER_FOREIGN_LEAVE();
 	if (r == NULL) {
 		vader_trap("`gmtime` returned NULL, which its declaration does not allow");
 	}
-	return r;
+	return (void*) r;
 }
 
 static vader_string_t vader_host_snippet$format_time(void* a0) {

@@ -1,9 +1,9 @@
 // T3050: `@c_frees` on a declaration it cannot copy the result of, or that names
 // no function to free it.
 //
-// The call copies a `string` result C hands out, then passes the pointer to the
-// function `@c_frees` names, which takes one `CPointer`. A function with a Vader
-// body has no result C hands out.
+// The call copies a `string` or an array result C hands out, then passes the
+// pointer to the function `@c_frees` names, which takes one `CPointer`. A function
+// with a Vader body has no result C hands out.
 module "snippet"
 
 @c_header("<stdlib.h>")

@@ -127,12 +127,12 @@ _Static_assert(((__typeof__(((Slot*) 0)->tag)) -1 < 0) == 1, "Slot.tag signednes
 
 static void* vader_host_snippet$anchor(void) {
 	VADER_FOREIGN_ENTER("anchor");
-	void* r = anchor();
+	const void* r = anchor();
 	VADER_FOREIGN_LEAVE();
 	if (r == NULL) {
 		vader_trap("`anchor` returned NULL, which its declaration does not allow");
 	}
-	return r;
+	return (void*) r;
 }
 
 static int32_t vader_host_snippet$count_null(void* a0, int64_t a1) {

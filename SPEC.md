@@ -3672,10 +3672,10 @@ Decorators are written with `@`. The compiler's own, in the table below, are ins
 | `@c_address` | parameter of an `@extern` fn | Lends the parameter by address, for C to read (§13) |
 | `@c_writes` | parameter of an `@extern` fn | Lends the parameter by address, for C to write (§13) |
 | `@c_out` | parameter of an `@extern` fn | An output: left out of the call, which returns what C writes (§13) |
-| `@c_length(count)` | array parameter of an `@extern` fn | How many elements C reads or writes through it, checked at each call (§13) |
+| `@c_length(count)` | array parameter of an `@extern` fn, or an `@extern` fn returning an array | How many elements C reads or writes through it, checked at each call, or the result points to (§13) |
 | `@c_refused("reason")` | `@extern` fn | Keeps the declaration and refuses every use of it (§13) |
 | `@c_fixed(value)` | parameter of an `@extern` fn | The parameter always receives `value`, and the call leaves it out (§13) |
-| `@c_frees(function)` | `@extern` fn | The call copies the string result C hands out, then frees it through `function` (§13) |
+| `@c_frees(function)` | `@extern` fn | The call copies the string or array result C hands out, then frees it through `function` (§13) |
 | `@c_type("size_t")` | parameter or result of an `@extern` fn | The C spelling of an integer type, or of what an array points to (§13) |
 | `@c_header("<header.h>")` | `@extern` fn | Takes the prototype from a C header (§13) |
 | `@c_struct`, `@c_struct("struct name")` | struct | Mirrors a C struct (§13), named by an optional C type name |
@@ -3948,7 +3948,7 @@ An array of structs, mirrors included, does not cross. Lend the array of their m
 The following are errors:
 
 - any other decorator of the compiler on a parameter (a declared decorator may go there, §12 *Writing a declared decorator*);
-- `@c_address`, `@c_writes`, `@c_out`, `@c_length`, `@c_fixed` or `@c_variadic` on a declaration rather than on one of its parameters;
+- `@c_address`, `@c_writes`, `@c_out`, `@c_fixed` or `@c_variadic` on a declaration rather than on one of its parameters;
 - `@c_address`, `@c_writes`, `@c_out`, `@c_length`, `@c_fixed` or `@c_variadic` on a parameter of a function that is not `@extern`;
 - an argument to one of them other than `@c_length` and `@c_fixed`;
 - `@c_address` on any other type;
@@ -3994,6 +3994,24 @@ sys_read :: fn(fd: i32, @c_writes @c_length(count) buf: u8[], count: u64) -> i64
 
 `@c_length` on a parameter that is not an array is an error, as is a length that names an output, a parameter of another type, or anything other than a parameter or a literal.
 
+On the declaration itself, `@c_length` says how many elements the array result points to. The call copies them into the array it returns; C keeps its memory unless `@c_frees` gives it back (*`@c_frees`*).
+
+```vader
+@c_header("geo.h")
+@extern(symbol = "geo_samples")
+@c_length(count)
+@c_frees(release)
+samples :: fn(@c_out count: i32) -> f64[]
+
+values :: samples()
+```
+
+The length is a parameter of an integer type, read once C returned, or an integer literal. An output that holds it is not returned: the array holds its length, so `samples()` returns the array alone. The elements are numbers, `bool`, `char`, or a distinct type over one of them.
+
+A `NULL` result is `null` when the result is declared `| null`. Otherwise it is an empty array when the length is 0, and stops the program when it is not. A negative length stops the program too.
+
+`@c_length` on a declaration that is not `@extern` is an error, as is a result that is not such an array, or a length that is not an integer parameter or a literal.
+
 ### `@c_fixed`: a parameter the declaration gives its value
 
 ```vader
@@ -4019,9 +4037,9 @@ release :: fn(p: CPointer) -> void
 duplicate :: fn(s: string) -> string
 ```
 
-A `string` result is borrowed from C unless the declaration says otherwise. `@c_frees(function)` says C hands it out: the call copies the string, passes the pointer to `function`, and returns the copy. A `NULL` result is `null` when the result is declared `string | null`, and stops the program otherwise.
+A `string` result is borrowed from C unless the declaration says otherwise. `@c_frees(function)` says C hands it out: the call copies the string, passes the pointer to `function`, and returns the copy. A `NULL` result is `null` when the result is declared `string | null`, and stops the program otherwise. An array result `@c_length` counts is copied and given back the same way (*`@c_length`*).
 
-`@c_frees` on a function that is not `@extern` is an error, as is a result other than `string` or `string | null`, or anything but the name of a function taking one `CPointer`.
+`@c_frees` on a function that is not `@extern` is an error, as is a result other than `string`, `string | null` or a counted array, or anything but the name of a function taking one `CPointer`.
 
 ### `@c_refused`: a declaration no use compiles
 

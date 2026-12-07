@@ -133,11 +133,24 @@ export c_out :: decorator(.Parameter) {}
 /// writes through it. A call whose array holds fewer, or whose length is
 /// negative, stops the program before C runs.
 ///
+/// On an `@extern` function whose result is an array of numbers, `bool` or
+/// `char`: how many elements the result points to. The call copies them into
+/// the array it returns. An output that gives the length is not returned: the
+/// array holds it.
+///
 /// ```
 /// @extern(LIBC, "read")
 /// read :: fn(fd: i32, @c_writes @c_length(count) buffer: u8[], count: u64) -> i64
+///
+/// @extern(LIBC, "free")
+/// free :: fn(p: CPointer) -> void
+///
+/// @extern(GEO, "geo_samples")
+/// @c_length(count)
+/// @c_frees(free)
+/// samples :: fn(@c_out count: i32) -> f64[]
 /// ```
-export c_length :: decorator(.Parameter) {
+export c_length :: decorator(.Parameter, .Function) {
     /// Another parameter of the function, an integer, or an integer literal.
     length: CLength
 }
@@ -160,9 +173,10 @@ export c_fixed :: decorator(.Parameter) {
     value: CArgument
 }
 
-/// On an `@extern` function: C hands out the string its result points to. The
-/// call copies it, then gives it back to C through `function`, and returns the
-/// copy. A `NULL` result is `null` when the result is declared `| null`.
+/// On an `@extern` function: C hands out the string, or the array `@c_length`
+/// counts, its result points to. The call copies it, then gives it back to C
+/// through `function`, and returns the copy. A `NULL` result is `null` when the
+/// result is declared `| null`.
 ///
 /// ```
 /// @extern(LIBC, "free")

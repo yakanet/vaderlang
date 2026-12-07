@@ -193,9 +193,10 @@ LowerProjectCtx :: struct {
     entry_decls:         LoweredDecl[]
     /// Field-default thunks, by name (`field_default.vader`).
     default_thunks:      Map<string, DefaultThunk> = Map<string, DefaultThunk> {}
-    /// The import of `Runtime.c_string_at` the wrappers of `@extern`s share, once
-    /// one needs it (`extern_wrapper.vader`): an entry decl, for the reason above.
-    c_string_reader:     Symbol | null = null
+    /// The imports of `Runtime.c_string_at` and of each `Runtime.c_elements_at`
+    /// the wrappers of `@extern`s share, by the `canonical_key` of what they copy,
+    /// once one needs it (`extern_wrapper.vader`): entry decls, for the reason above.
+    c_readers:           Map<string, Symbol> = Map<string, Symbol> {}
     /// The defaults being lowered in place right now, by their field's span hash :
     /// a literal reaching one of them again calls its thunk.
     expanding_defaults:  Set<u64> = Set<u64> {}

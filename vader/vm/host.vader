@@ -154,8 +154,8 @@ export dispatch_import :: fn(
     // ---- std/string family ----------------------------------------------
     // Served by `serve_import` (`reg_exec.vader`), which holds the type table,
     // the imports and the working directory of a `@comptime` evaluation.
-    .DeepCopy | .ComptimeWorkingDirectory | .ComptimeSetWorkingDirectory | .WasmStreamRead
-        | .WasmFutureWait | .WasmStreamDrop | .WasmFutureDrop -> {}
+    .DeepCopy | .CElementsAt | .ComptimeWorkingDirectory | .ComptimeSetWorkingDirectory
+        | .WasmStreamRead | .WasmFutureWait | .WasmStreamDrop | .WasmFutureDrop -> {}
     .BytesToString -> {
         // bytes->string : the native interns the bytes verbatim (no UTF-8
         // validation): straight from the view a `s.bytes()` reads, else
@@ -1189,7 +1189,7 @@ comptime_refusal :: fn(id: bc.RuntimeService) -> string | null = match id {
     // Pure : the baked value depends only on the args, never external state.
     .Bytes | .BytesToString | .DeepCopy -> null
     // A copy of what a foreign call made at comptime handed out.
-    .CStringAt -> null
+    .CStringAt | .CElementsAt -> null
     .RuntimeCollect | .RuntimeCountAllocations | .RuntimeStatistic -> null
     // A comptime evaluation treats threads as `vader run` does.
     .SchedulerSpawn | .SchedulerPark | .SchedulerWake | .SchedulerSleepFor -> null

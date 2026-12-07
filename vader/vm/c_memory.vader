@@ -1,13 +1,16 @@
 // vader/vm/c_memory: what C holds at an address, read for the program the VM runs.
 //
-// The wrapper of an `@extern` whose result C hands out copies it through a
-// service (`Runtime.c_string_at`). The native shim reads the memory in place;
-// the VM has no pointer to read through, so a function of the runtime hands the
-// address back as a C string, which the call copies as it copies any string
-// result (`runtime/c/rt/ffi.c`). A host with no C, a WASI one, never holds an
-// address C handed out.
+// The wrapper of an `@extern` whose result it copies reads it through a service
+// (`Runtime.c_string_at`, `Runtime.c_elements_at`). The native shim reads the
+// memory in place; the VM has no pointer to read through, so functions of the
+// runtime (`runtime/c/rt/ffi.c`) hand the address back as a C string, which the
+// call copies as it copies any string result, or copy the bytes of an array into
+// a buffer the VM lends. A host with no C, a WASI one, never holds an address C
+// handed out.
 
 module "vader/vm"
+
+bc :: import "vader/core/bytecode"
 
 import "std/abort"
 
@@ -15,9 +18,46 @@ import "std/abort"
 @extern(symbol = "vader_c_string")
 string_at_address :: fn(address: i64) -> string
 
+@c_header("vader.h")
+@extern(symbol = "vader_c_bytes")
+copy_bytes_at :: fn(@c_writes @c_length(length) into: u8[], address: i64, length: i64) -> void
+
 // A copy of the NUL-terminated string C holds at `address`, which is not NULL.
 @target
 c_string :: fn(address: i64) -> string = panic("c_string: this host holds no C memory")
 
 @target(.Linux, .Darwin, .Windows)
 c_string :: fn(address: i64) -> string = string_at_address(address)
+
+// The `length` bytes C holds at `address`, which is not NULL when `length` is
+// positive.
+@target
+c_bytes :: fn(address: i64, length: i64) -> u8[] = panic("c_bytes: this host holds no C memory")
+
+@target(.Linux, .Darwin, .Windows)
+c_bytes :: fn(address: i64, length: i64) -> u8[] {
+    bytes: u8[]: [0] * length
+    copy_bytes_at(bytes, address, length)
+    return bytes
+}
+
+// The array of type `array_type` holding the `count` elements C holds at
+// `address`, each a number, `bool` or `char` C wrote at its own width: what
+// `c_elements_at` returns. `count` is not negative.
+elements_at :: fn(
+    types: bc.BcType[],
+    array_type: i32,
+    address: i64,
+    count: i64,
+    origin: i32,
+) -> HostCallResult {
+    element :: lent_element_val_type(types, array_type)
+        else return Trap { .message = "c_elements_at: no element C writes, at pc=${origin}" }
+    width :: i64(bc.size_of_val_type(element))
+    bytes :: c_bytes(address, count * width)
+    elements: Value[]: [] * count
+    for j in 0..<count {
+        elements.push(written_scalar(bytes, j * width, width, element))
+    }
+    return HostOk { .value = ArrayVal { .type_id = array_type, .elements } }
+}

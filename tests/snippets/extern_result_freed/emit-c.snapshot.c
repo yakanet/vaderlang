@@ -94,24 +94,24 @@ static int32_t vader_host_snippet$released(void) {
 static vader_box_t vader_host_snippet$make_greeting$extern_import(vader_string_t a0) {
 	const char* c0 = vader_string_to_cstr(a0);
 	VADER_FOREIGN_ENTER("make_greeting");
-	void* r = make_greeting(c0);
+	const void* r = make_greeting(c0);
 	VADER_FOREIGN_LEAVE();
 	vader_cstr_free_for(a0, c0);
-	return r == NULL ? vader_box_null() : vader_box_i64(5u, (int64_t) (intptr_t) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(5u, (int64_t) (intptr_t) (void*) r);
 }
 
 static vader_box_t vader_host_snippet$maybe_name$extern_import(int32_t a0) {
 	VADER_FOREIGN_ENTER("lookup_name");
-	void* r = lookup_name(a0);
+	const void* r = lookup_name(a0);
 	VADER_FOREIGN_LEAVE();
-	return r == NULL ? vader_box_null() : vader_box_i64(5u, (int64_t) (intptr_t) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(5u, (int64_t) (intptr_t) (void*) r);
 }
 
 static vader_box_t vader_host_snippet$name_of$extern_import(int32_t a0) {
 	VADER_FOREIGN_ENTER("lookup_name");
-	void* r = lookup_name(a0);
+	const void* r = lookup_name(a0);
 	VADER_FOREIGN_LEAVE();
-	return r == NULL ? vader_box_null() : vader_box_i64(5u, (int64_t) (intptr_t) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(5u, (int64_t) (intptr_t) (void*) r);
 }
 
 static vader_string_t vader_host___c_string_at(int64_t a0) {

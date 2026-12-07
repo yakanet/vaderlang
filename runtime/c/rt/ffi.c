@@ -342,6 +342,23 @@ const char* vader_c_string(int64_t address) {
     return (const char*) (intptr_t) address;
 }
 
+vader_array_t* vader_c_elements(uint32_t type_index, int64_t address, int64_t count,
+                                uint8_t element_kind, uint32_t element_tag) {
+    vader_array_t* array = vader_array_new(type_index, (size_t) count, element_kind, element_tag);
+    if (count > 0) {
+        size_t width = vader_array_element_size(element_kind);
+        memcpy(array->buf->slots + vader_array_offset(array) * width,
+               (const void*) (intptr_t) address, (size_t) count * width);
+    }
+    return array;
+}
+
+void vader_c_bytes(uint8_t* into, int64_t address, int64_t length) {
+    if (length > 0) {
+        memcpy(into, (const void*) (intptr_t) address, (size_t) length);
+    }
+}
+
 #if defined(__GNUC__) || defined(__clang__)
 #  pragma GCC diagnostic pop
 #endif

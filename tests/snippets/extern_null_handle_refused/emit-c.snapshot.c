@@ -74,19 +74,19 @@ const size_t vader_type_info_count = 12;
 
 static void* vader_host_snippet$handle_of(int32_t a0) {
 	VADER_FOREIGN_ENTER("handle_of");
-	void* r = handle_of(a0);
+	const void* r = handle_of(a0);
 	VADER_FOREIGN_LEAVE();
 	if (r == NULL) {
 		vader_trap("`handle_of` returned NULL, which its declaration does not allow");
 	}
-	return r;
+	return (void*) r;
 }
 
 static vader_box_t vader_host_snippet$maybe_handle_of(int32_t a0) {
 	VADER_FOREIGN_ENTER("handle_of");
-	void* r = handle_of(a0);
+	const void* r = handle_of(a0);
 	VADER_FOREIGN_LEAVE();
-	return r == NULL ? vader_box_null() : vader_box_i64(6u, (int64_t) (intptr_t) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(6u, (int64_t) (intptr_t) (void*) r);
 }
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {

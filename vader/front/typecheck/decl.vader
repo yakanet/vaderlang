@@ -220,9 +220,9 @@ declare_fn :: fn(
         typed.decl_types[sym.id] = declared
         if reshapes_call(decl) {
             // The call leaves outputs and fixed parameters out, and copies a
-            // result C hands out; what crosses is checked on C's shape.
+            // result C points to; what crosses is checked on C's shape.
             typed.decl_types[sym.id] = extern_call_type(decl, params, return_type)
-            // A result C hands out reaches the import as the pointer.
+            // A copied result reaches the import as the pointer.
             typed.extern_c_types[sym.id] = if copies_result(decl) {
                 mk_fn(params, union_of([TY_CPOINTER, TY_NULL]))
             } else {
@@ -235,7 +235,7 @@ declare_fn :: fn(
         check_main_signature(decl, params, return_type, diags)
     }
     if AST.has_compiler_decorator(decl.decorators, .Extern) {
-        validate_extern(decl, return_type, diags)
+        validate_extern(decl, params, return_type, diags)
     } else {
         // `validate_extern` checks them for an `@extern`; every other fn has to
         // be checked here, or `@c_address` would pass unnoticed on a Vader body
@@ -246,6 +246,7 @@ declare_fn :: fn(
         refuse_without_extern(decl, .CBlocking, "hands a C call to a thread of the runtime", diags)
         refuse_without_extern(decl, .CRefused, "refuses the uses of a C function", diags)
         refuse_without_extern(decl, .CFrees, "frees the result of a C function", diags)
+        refuse_without_extern(decl, .CLength, "counts the result of a C function", diags)
         ellipsis :: decl.ellipsis
         if ellipsis != null {
             diags.push(typecheck_error(.InvalidExternDecl, ellipsis.span,
@@ -714,7 +715,12 @@ callback_beside_enum_values :: fn(params: Type[]) -> i64 | null {
 
 // What an `@extern` declaration says, apart from the types crossing it
 // (`validate_extern_types`).
-validate_extern :: fn(decl: AST.FnDecl, return_type: Type, diags: Diagnostic[]) -> void {
+validate_extern :: fn(
+    decl: AST.FnDecl,
+    params: Type[],
+    return_type: Type,
+    diags: Diagnostic[],
+) -> void {
     if decl.body !is null {
         diags.push(
             typecheck_error(
@@ -727,7 +733,7 @@ validate_extern :: fn(decl: AST.FnDecl, return_type: Type, diags: Diagnostic[]) 
     validate_param_decorators(decl, true, diags)
     validate_result_c_type(decl, return_type, true, diags)
     if copies_result(decl) {
-        fault :: copied_result_fault(decl, return_type)
+        fault :: copied_result_fault(decl, params, return_type)
         if fault != null {
             diags.push(typecheck_error(.InvalidExternDecl, decl.name_span, fault))
         }

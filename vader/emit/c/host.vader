@@ -682,6 +682,21 @@ extern_parameter_type :: fn(imp: BcImport, types: BcType[], j: i64) -> string {
     return param_c_type(imp, j) else extern_c_type(sig.params[j])
 }
 
+// The C type a shim holds the result of `imp` in: the one the foreign symbol
+// declares, but a pointer is held `const`, so that a callee returning
+// `const T*` fits as `T*` does. It is read without it: Vader writes through
+// neither.
+held_result_type :: fn(imp: BcImport, types: BcType[]) -> string {
+    declared :: extern_result_type(imp, types)
+    if declared == "void*" {
+        return HELD_POINTER
+    }
+    return declared
+}
+
+// How a shim holds a pointer result (`held_result_type`).
+HELD_POINTER :: "const void*"
+
 // The C type the foreign symbol declares for the result of `imp`.
 extern_result_type :: fn(imp: BcImport, types: BcType[]) -> string {
     result_type :: bc_single_result_type(imp.signature)
@@ -955,6 +970,7 @@ shim_body :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
         text :: cast("const char*", integer_as_address(a0))
         return [returning("vader_atom_intern", [text, call("strlen", [text])])]
     }
+    .CElementsAt -> return [elements_at_return(imp, types)]
 
     // std/runtime: GC introspection.
     .RuntimeCollect          -> return [perform("vader_gc_collect", [])]
@@ -1052,6 +1068,29 @@ foreign_shim_body :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
 
 // `a<j>`, the shim's `j`-th parameter.
 argument :: fn(j: i64) -> CExpression = verbatim("a${j}")
+
+// What a `c_elements_at` host returns: the array of its result type holding the
+// `a1` elements C holds at `a0`. Each is a number, `bool` or `char`, which an
+// array keeps raw at the width C wrote it.
+elements_at_return :: fn(imp: BcImport, types: BcType[]) -> CStatement {
+    array :: imp.signature.result_types[0]
+    element :: array_element_tag(types, array)
+    kind :: array_kind_of(types[element])
+    if typed_array_fill_for(kind) == null {
+        return trap("c_elements_at: an element C does not write as it is stored")
+    }
+    copied :: call(
+        "vader_c_elements",
+        [
+            unsigned(i64(array)),
+            argument(0),
+            argument(1),
+            unsigned(i64(array_kind_index(kind))),
+            unsigned(i64(element)),
+        ],
+    )
+    return CReturn { .value = cast("void*", copied) }
+}
 
 // What a `deep_copy` host returns of `a0`, carried as `carried`: a reference or a
 // box goes through the runtime's walk, any other value is its own copy.
@@ -1302,7 +1341,7 @@ relay_declarations :: fn(ctx: EmitCtx, imp: BcImport) -> CTopLevel[] {
     if bc_single_result(sig) == .Void {
         run.push(CExpressionStatement { .expression = forwarded })
     } else {
-        fields.push(CField { .type = extern_result_type(imp, types), .name = "r" })
+        fields.push(CField { .type = held_result_type(imp, types), .name = "r" })
         run.push(CAssign { .target = verbatim("f->r"), .value = forwarded })
     }
     // C has no empty struct.
@@ -1360,13 +1399,15 @@ forwarded_result :: fn(imp: BcImport, types: BcType[], forwarded: CExpression) -
     if bc_single_result(sig) == .Void {
         return ForwardedResult { .capture = CExpressionStatement { .expression = forwarded } }
     }
+    // A pointer is held `const` (`held_result_type`), and read without it.
+    pointer :: cast("void*", result)
     pointer_tag :: nullable_variant(types, result_type, .Pointer)
     if pointer_tag != null {
         // Symmetric with the parameter side : a bare `void*` comes back, and
         // `NULL` becomes the union's null variant rather than a tagged pointer.
-        boxed :: box_expr(result, .Pointer, pointer_tag)
+        boxed :: box_expr(pointer, .Pointer, pointer_tag)
         return ForwardedResult {
-            .capture = declaration("void*", "r", forwarded),
+            .capture = declaration(HELD_POINTER, "r", forwarded),
             .returned = null_or(result, boxed),
         }
     }
@@ -1412,15 +1453,15 @@ forwarded_result :: fn(imp: BcImport, types: BcType[], forwarded: CExpression) -
         return mirror_result(types, result_type, mirror, forwarded)
     }
     value :: bc_single_result(sig)
-    capture :: declaration(c_type_for_val_bare(value), "r", forwarded)
     // A pointer declared without `| null`, a handle's included, as a string is.
     if value == .Pointer {
         return ForwardedResult {
-            .capture,
+            .capture = declaration(HELD_POINTER, "r", forwarded),
             .settle = [undeclared_null_trap(imp, result)],
-            .returned = result,
+            .returned = pointer,
         }
     }
+    capture :: declaration(c_type_for_val_bare(value), "r", forwarded)
     return ForwardedResult { .capture, .returned = result }
 }
 

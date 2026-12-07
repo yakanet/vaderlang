@@ -606,6 +606,15 @@ vader_string_t vader_ffi_call_frame(void* fn, vader_array_t* desc, vader_array_t
 /* The C string at `address`, which the VM reads through this: it has no
  * pointer of its own to read through (`vader/vm/c_memory.vader`). */
 const char* vader_c_string(int64_t address);
+/* An array of type `type_index` holding the `count` elements C holds at
+ * `address`, each stored raw at the width of `element_kind`, which is not a
+ * boxed or a reference one. `count` is not negative, and `address` is not NULL
+ * when `count` is positive. */
+vader_array_t* vader_c_elements(uint32_t type_index, int64_t address, int64_t count,
+                                uint8_t element_kind, uint32_t element_tag);
+/* Copy the `length` bytes C holds at `address` into `into`: how the VM reads
+ * the elements of a C array (`vader/vm/c_memory.vader`). */
+void vader_c_bytes(uint8_t* into, int64_t address, int64_t length);
 
 /* Contiguous read view over an array's raw element bytes: what an `@extern`
  * parameter lends to a C callee. `ptr` is valid ONLY for the duration of the

@@ -606,10 +606,10 @@ static int64_t vader_host_system_posix$sys_write(int32_t a0, void* a1, int64_t a
 static vader_box_t vader_host_system_posix$sys_opendir(vader_string_t a0) {
 	const char* c0 = vader_string_to_cstr(a0);
 	VADER_FOREIGN_ENTER("opendir");
-	void* r = opendir(c0);
+	const void* r = opendir(c0);
 	VADER_FOREIGN_LEAVE();
 	vader_cstr_free_for(a0, c0);
-	return r == NULL ? vader_box_null() : vader_box_i64(42u, (int64_t) (intptr_t) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(42u, (int64_t) (intptr_t) (void*) r);
 }
 
 static int32_t vader_host_system_posix$sys_closedir(void* a0) {
@@ -653,9 +653,9 @@ static int32_t vader_host_system_posix$sys_fstat(int32_t a0, void* a1) {
 
 static vader_box_t vader_host_system_posix$sys_readdir(void* a0) {
 	VADER_FOREIGN_ENTER("readdir");
-	void* r = readdir(a0);
+	const void* r = readdir(a0);
 	VADER_FOREIGN_LEAVE();
-	return r == NULL ? vader_box_null() : vader_box_i64(42u, (int64_t) (intptr_t) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(42u, (int64_t) (intptr_t) (void*) r);
 }
 
 static vader_string_t vader_host_system_posix$dirent_name(void* a0) {
@@ -695,10 +695,10 @@ static vader_box_t vader_host_system_posix$sys_realpath(vader_string_t a0, void*
 	const char* c0 = vader_string_to_cstr(a0);
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	VADER_FOREIGN_ENTER("realpath");
-	void* r = realpath(c0, (void*) s1.ptr);
+	const void* r = realpath(c0, (void*) s1.ptr);
 	VADER_FOREIGN_LEAVE();
 	vader_cstr_free_for(a0, c0);
-	return r == NULL ? vader_box_null() : vader_box_i64(42u, (int64_t) (intptr_t) r);
+	return r == NULL ? vader_box_null() : vader_box_i64(42u, (int64_t) (intptr_t) (void*) r);
 }
 
 static int32_t vader_host_system_posix$sys_mkdir(vader_string_t a0, uint32_t a1) {

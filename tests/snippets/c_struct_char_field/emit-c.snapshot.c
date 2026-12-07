@@ -99,7 +99,7 @@ static void* vader_host_snippet$zero_pair(void* a0, int32_t a1, int64_t a2) {
 	void** __wb_roots[1] = { &a0 };
 	VADER_GC_PUSH_RAW(__wb_frame, __wb_roots, 1);
 	VADER_FOREIGN_ENTER("memset");
-	void* r = memset(&p0, a1, a2);
+	const void* r = memset(&p0, a1, a2);
 	VADER_FOREIGN_LEAVE();
 	VADER_GC_POP_FRAME(__wb_frame);
 	((vader_struct_snippet$Pair_t*) a0)->f_quot = (__typeof__(((vader_struct_snippet$Pair_t*) a0)->f_quot)) p0.quot;
@@ -107,7 +107,7 @@ static void* vader_host_snippet$zero_pair(void* a0, int32_t a1, int64_t a2) {
 	if (r == NULL) {
 		vader_trap("`memset` returned NULL, which its declaration does not allow");
 	}
-	return r;
+	return (void*) r;
 }
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
