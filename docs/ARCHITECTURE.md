@@ -67,6 +67,16 @@ the trait: the type checker checks it once there, `Self` a type parameter bounde
 by the trait, and the lowerer reads it for each impl as it reads a generic
 function for each instance (`vader/lower/inherited.vader`).
 
+The type checker settles every type alias before it types any value, and a module
+constant that chooses its type by the target (`@alias mode_t :: if VADER_OS ==
+.Darwin { u16 } else { u32 }`) settles with them. The comptime engine has not run
+yet, so the choice folds from the syntax alone (`vader/front/typecheck/target_choice.vader`):
+a condition compares `VADER_OS`, `VADER_ARCH` or `VADER_TARGET` with a variant, and an
+arm names variants. The target is the one the loader baked those constants for
+(`LoadedProject.baked_target`, carried to each `ResolvedModule`): the host in the
+language server's view of every target. The branches not taken are typed for their
+errors only.
+
 Once every module is parsed, and before any is collected, the loader runs the
 source stages (`vader/front/resolver/source_stages.vader`, the `Stage` of
 `toolchain/stage` at that point): each reads the files of a module that declare
