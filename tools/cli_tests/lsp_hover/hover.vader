@@ -570,6 +570,49 @@ test_signature_help_writes_each_parameter_as_declared :: fn() -> void {
     assert_eq(int_at(results[0], ["activeParameter"]), 1)
 }
 
+EXTERN_SIGNATURE_SOURCE :: r"""
+    module "lsptest"
+
+    @extern
+    split_pair :: fn(@c_fixed(0) flags: i32, text: string, @c_out first: i32, @c_out second: f64) -> i32
+
+    @extern
+    scaled :: fn(@c_fixed(2) base: i32, @c_out low: i32, factor: i32) -> void
+
+    main :: fn() -> i32 {
+        [rc, a, b] :: split_pair("1 2.5")
+        return rc + a + scaled(77)
+    }
+    """
+
+// An `@extern` reads as it is called: no fixed parameter and no output among the
+// parameters, the outputs after C's result.
+@test
+test_signature_help_shows_the_call_form_of_an_extern :: fn() -> void {
+    src :: EXTERN_SIGNATURE_SOURCE
+    results :: drive(
+        "signature_extern",
+        src,
+        [ask_at("textDocument/signatureHelp", position_of(src, "\"1 2.5\")", 1))],
+    )
+    assert_eq(signature_label(results[0]), "split_pair(text: string) -> [i32, i32, f64]")
+    assert_eq(int_at(results[0], ["activeParameter"]), 0)
+}
+
+// The parameters the call leaves out move none of the others: `factor`, the third
+// declared, is the first written, and one output alone is the result.
+@test
+test_signature_help_of_an_extern_skips_the_omitted_parameters :: fn() -> void {
+    src :: EXTERN_SIGNATURE_SOURCE
+    results :: drive(
+        "signature_extern_skipped",
+        src,
+        [ask_at("textDocument/signatureHelp", position_of(src, "77", 1))],
+    )
+    assert_eq(signature_label(results[0]), "scaled(factor: i32) -> i32")
+    assert_eq(int_at(results[0], ["activeParameter"]), 0)
+}
+
 SHADOWED_SOURCE :: r"""
     module "lsptest"
 
