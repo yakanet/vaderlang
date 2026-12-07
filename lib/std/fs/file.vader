@@ -245,7 +245,7 @@ system_open :: fn(path: string, options: OpenOptions) -> FileHandle | IOError {
     h :: create_file_w(to_wide(path), desired_access(options),
                        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, null,
                        disposition(options), FILE_ATTRIBUTE_NORMAL, null)
-    if i64(h) == INVALID_HANDLE {
+    if h == INVALID_HANDLE {
         return last_io_error("cannot open file").refine_directory_denial(path)
     }
     return h

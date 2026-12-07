@@ -99,7 +99,7 @@ system_metadata :: fn(path: string, follow_links: bool) -> Metadata | IOError {
 system_metadata :: fn(path: string, follow_links: bool) -> Metadata | IOError {
     h :: create_file_w(to_wide(path), 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
                        null, OPEN_EXISTING, open_flags_of(follow_links), null)
-    if i64(h) == INVALID_HANDLE {
+    if h == INVALID_HANDLE {
         return last_io_error("cannot probe file")
     }
     // Runs once a `return` has computed its value: `last_io_error` reads the

@@ -952,11 +952,10 @@ check_equality :: fn(
         return TY_BOOL
     }
     // Two scalars compare through their backings : a distinct type stands for its
-    // backing, so `path == ""` (a `Path` over `string`) holds, and
-    // `h == INVALID_HANDLE` (a `Handle` over `CPointer`, against an `i64`)
-    // does not. Two numeric backings compare as numbers do (`numeric_type`), the
-    // distinct's own `Equals` recorded above still the callee. The detail names the
-    // written types, not the backings.
+    // backing, so `path == ""` (a `Path` over `string`) holds, and `h == n` (a
+    // `Handle` over `CPointer`, against an `i64`) does not. Two numeric backings
+    // compare as numbers do (`numeric_type`), the distinct's own `Equals` recorded
+    // above still the callee. The detail names the written types, not the backings.
     left_scalar  :: scalar_backing(left)
     right_scalar :: scalar_backing(right)
     // A free number literal only ever takes a numeric type: beside a scalar of

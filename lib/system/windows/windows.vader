@@ -325,10 +325,9 @@ wide_to_utf8 :: fn(w: u16[], units: i32) -> u8[] {
 
 // ---- files ----------------------------------------------------------------
 
-/// `INVALID_HANDLE_VALUE`, as the integer `i64(handle)` yields. Win32 reports a
-/// failed `CreateFileW` with this and NOT with NULL, which is why the handle is
-/// tested through `i64` rather than a `CPointer | null`.
-export INVALID_HANDLE: i64 : -1
+/// `INVALID_HANDLE_VALUE`. Win32 reports a failed `CreateFileW` with this and NOT
+/// with NULL, so a handle is compared to it rather than narrowed on null.
+export INVALID_HANDLE :: Handle(-1)
 
 /// `dwDesiredAccess` bits.
 export GENERIC_READ: u32 : 0x8000_0000
@@ -377,7 +376,7 @@ export FILE_FLAG_BACKUP_SEMANTICS: u32 : 0x0200_0000
 export FILE_FLAG_OPEN_REPARSE_POINT: u32 : 0x0020_0000
 
 /// `CreateFileW`. Returns `INVALID_HANDLE_VALUE` on failure: test it with
-/// `i64(h) == INVALID_HANDLE`, never against null.
+/// `h == INVALID_HANDLE`, never against null.
 ///
 /// Unlike `fopen` there is no text mode, so nothing ever rewrites a `\n`.
 ///
@@ -438,7 +437,7 @@ MAX_PATH: i64: 260
 /// `FindFirstFileW`. The pattern is a directory path with `\*` appended.
 ///
 /// Returns `INVALID_HANDLE_VALUE` on failure: test it with
-/// `i64(h) == INVALID_HANDLE`, never against null.
+/// `h == INVALID_HANDLE`, never against null.
 ///
 /// @param pattern  a NUL-terminated UTF-16 glob, from `to_wide`.
 /// @param data     `FIND_DATA_UNITS` of scratch the callee fills.

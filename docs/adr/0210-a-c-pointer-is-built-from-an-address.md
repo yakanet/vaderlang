@@ -40,8 +40,7 @@ library's convention into the language's.
 
 - `SQLITE_TRANSIENT :: CPointer(-1)` is a module constant, passed where the
   prototype takes a function pointer.
-- A sentinel C returns may be named as a pointer too: declared
-  `INVALID_HANDLE :: Handle(-1)`, it would compare to a `Handle` with no `i64(h)`.
-  `lib/system` still declares it an `i64`.
+- A sentinel C returns is named as a pointer too: `lib/system` declares
+  `INVALID_HANDLE :: Handle(-1)` and compares a `Handle` to it, with no `i64(h)`.
 - Nothing checks that an address built this way means anything to C, as
   nothing checks the ones C returns.
