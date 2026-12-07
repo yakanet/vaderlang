@@ -31,6 +31,9 @@ Mapped :: struct {
     /// The typedef C spells an integer with (`size_t`), or what an array of
     /// integers points to: the native build checks its width.
     c_type: string = ""
+    /// What the caller must know that the type does not say, written above the
+    /// declaration: how many bytes a struct lent as bytes takes.
+    note: string = ""
 }
 
 Skipped :: struct {
@@ -54,6 +57,10 @@ export Translator :: struct {
     // Records whose mirrorability is being decided: a cycle is not mirrorable.
     deciding: Set<string> = Set<string> {}
     mirrorable_cache: Map<string, bool> = Map<string, bool> {}
+    // The structs some function of the header returns a pointer to, by key,
+    // once `handed_out_known`.
+    handed_out: Set<string> = Set<string> {}
+    handed_out_known: bool = false
 }
 
 // ---- names ----------------------------------------------------------------
@@ -249,7 +256,7 @@ field_type :: fn(t: Translator, written: CType) -> Mapped | Skipped {
     }
 }
 
-parameter :: fn(t: Translator, written: CType) -> Mapped | Skipped {
+parameter :: fn(t: Translator, written: CType, is_array: bool) -> Mapped | Skipped {
     c :: resolve(t, written)
     match c {
         is CNamed -> {
@@ -265,13 +272,22 @@ parameter :: fn(t: Translator, written: CType) -> Mapped | Skipped {
             }
             return Skipped { .reason = "parameter of type `${c.name}` by value" }
         }
-        is CArrayOf      -> return pointer_parameter(t, CPointerTo { .pointee = c.element }, written)
-        is CPointerTo    -> return pointer_parameter(t, c, written)
+        is CArrayOf      -> {
+            return pointer_parameter(t, CPointerTo { .pointee = c.element }, written, true)
+        }
+        is CPointerTo    -> return pointer_parameter(t, c, written, is_array)
         is CFunctionType -> return callback(t, c)
     }
 }
 
-pointer_parameter :: fn(t: Translator, c: CPointerTo, written: CType) -> Mapped | Skipped {
+// `is_array` when the parameter may be an array: C wrote it `T[N]`, or the text
+// could not tell, or an integer follows that may count it.
+pointer_parameter :: fn(
+    t: Translator,
+    c: CPointerTo,
+    written: CType,
+    is_array: bool,
+) -> Mapped | Skipped {
     pointee :: resolve(t, c.pointee)
     if pointee is CFunctionType {
         return callback(t, pointee)
@@ -306,9 +322,20 @@ pointer_parameter :: fn(t: Translator, c: CPointerTo, written: CType) -> Mapped 
             // `type`, which must match the element's signedness.
             element :: if scalar == "i8" || scalar == "u8" { "u8" } else { scalar }
             spelled :: if element == scalar { integer_typedef(t, c.pointee, scalar) } else { "" }
+            access :: write_access(pointee.is_const)
+            // One number C writes (`int *status`) is a cell the call returns;
+            // bytes, a `const` pointer and what may be an array are arrays, the
+            // safe side: a cell C writes several numbers into loses them.
+            if !is_array && !pointee.is_const && element != "u8" {
+                return Mapped {
+                    .text = scalar,
+                    .access,
+                    .c_type = spelled,
+                }
+            }
             return Mapped {
                 .text = "${element}[]",
-                .access = if pointee.is_const { "" } else { ".Writes" },
+                .access,
                 .c_type = spelled,
             }
         }
@@ -319,6 +346,17 @@ pointer_parameter :: fn(t: Translator, c: CPointerTo, written: CType) -> Mapped 
             }
             return Mapped { .text = mirror, .access = ".Writes" }
         }
+        // A struct the caller allocates and Vader cannot mirror (an array
+        // field: `termios`, `sockaddr`) is lent as its bytes. One the library
+        // hands out (`DIR`), or never shows whole, is a handle.
+        record :: t.header.records[pointee.name]
+        if record != null && record.complete && !is_handed_out(t, pointee.name) {
+            return Mapped {
+                .text = "u8[]",
+                .access = write_access(pointee.is_const),
+                .note = "`sizeof(${c_spelling(t, pointee.name)})` bytes",
+            }
+        }
         if is_tag_key(pointee.name) {
             return Mapped { .text = note_handle(t, handle_name_of(t, pointer_target_name(written))) }
         }
@@ -326,7 +364,69 @@ pointer_parameter :: fn(t: Translator, c: CPointerTo, written: CType) -> Mapped 
     return Skipped { .reason = "pointer to `${display_c_type(pointee)}`" }
 }
 
+// Whether some function of the header returns a pointer to the record `key`:
+// the library allocates it, so the caller holds it as a handle.
+is_handed_out :: fn(t: Translator, key: string) -> bool {
+    if !t.handed_out_known {
+        for f in t.header.functions {
+            written :: parse_c_type(f.type)
+            if written is CFunctionType {
+                result :: resolve(t, written.result)
+                if result is CPointerTo {
+                    pointee :: resolve(t, result.pointee)
+                    if pointee is CNamed {
+                        t.handed_out.add(pointee.name)
+                    }
+                }
+            }
+        }
+        t.handed_out_known = true
+    }
+    return key in t.handed_out
+}
+
+// The parameter at `i` of the function `f`, `as_pointer` when the header's text
+// shows it written `T *`. A `void *` an unsigned integer follows is a buffer of
+// that many bytes: C reads a `const` one (`write`), and writes another unless
+// the function hands out a pointer, which makes it an address C manages
+// (`realloc`, `mmap`). Anything else maps as `parameter` says, and a pointer an
+// integer follows is an array it counts.
+parameter_at :: fn(t: Translator, f: CFunctionType, i: i64, as_pointer: bool) -> Mapped | Skipped {
+    params :: f.params
+    c :: resolve(t, params[i])
+    counted :: i + 1 < params.len() && is_integer(t, params[i + 1])
+    if c is CPointerTo && i + 1 < params.len() && is_unsigned_integer(t, params[i + 1]) {
+        pointee :: resolve(t, c.pointee)
+        hands_out :: resolve(t, f.result) is CPointerTo
+        if pointee is CNamed && pointee.name == "void" && (pointee.is_const || !hands_out) {
+            return Mapped { .text = "u8[]", .access = write_access(pointee.is_const) }
+        }
+    }
+    return parameter(t, params[i], !as_pointer || counted)
+}
+
+is_integer :: fn(t: Translator, written: CType) -> bool {
+    c :: resolve(t, written)
+    if c !is CNamed {
+        return false
+    }
+    scalar :: scalar_of(t, c.name) else return false
+    return scalar.starts_with("u") || scalar.starts_with("i")
+}
+
+is_unsigned_integer :: fn(t: Translator, written: CType) -> bool {
+    c :: resolve(t, written)
+    if c !is CNamed {
+        return false
+    }
+    scalar :: scalar_of(t, c.name) else return false
+    return scalar.starts_with("u")
+}
+
 is_const_written :: fn(c: CType) -> bool = c is CNamed && c.is_const
+
+// `.Writes` for what C may write through, "" for what it only reads.
+write_access :: fn(read_only: bool) -> string = if read_only { "" } else { ".Writes" }
 
 // The typedef `written` names when it stands for the integer `scalar`, "" when C
 // writes the integer itself (`int`) or the value is no integer: what `type`
@@ -468,20 +568,25 @@ export function_text :: fn(t: Translator, f: CFunction) -> string | null {
         return null
     }
     params: string[]: []
+    notes: string[]: []
     for i in 0..<written.params.len() {
-        mapped :: parameter(t, written.params[i]) else is Skipped {
+        mapped :: parameter_at(t, written, i, written_as_pointer_at(f, i)) else is Skipped {
             skip(t, f.name, mapped.reason)
             return null
         }
         name :: parameter_name(param_name_at(f, i), i)
         params.push("${c_decorator(mapped)}${name}: ${mapped.text}")
+        if mapped.note != "" {
+            notes.push("// `${name}`: ${mapped.note}.\n")
+        }
     }
     result :: result_type(t, written.result) else is Skipped {
         skip(t, f.name, result.reason)
         return null
     }
     signature :: "fn(${params.join(", ")}) -> ${c_decorator(result)}${result.text}"
-    return "@extern(${t.library}, \"${f.name}\")\nexport ${snake_case(f.name)} :: ${signature}\n"
+    declaration :: "export ${snake_case(f.name)} :: ${signature}\n"
+    return "${notes.join("")}@extern(${t.library}, \"${f.name}\")\n${declaration}"
 }
 
 // The `@c(...) ` that precedes a mapped parameter or result, "" when it says
@@ -501,6 +606,9 @@ c_decorator :: fn(mapped: Mapped) -> string {
 }
 
 param_name_at :: fn(f: CFunction, i: i64) -> string = if i < f.params.len() { f.params[i].name } else { "" }
+
+written_as_pointer_at :: fn(f: CFunction, i: i64) -> bool =
+    i < f.params.len() && f.params[i].written_as_pointer
 
 mirror_text :: fn(t: Translator, key: string) -> string {
     record :: t.header.records[key] else return ""
@@ -641,13 +749,20 @@ sample_translator :: fn() -> Translator {
     return Translator { .header, .target = Target {}, .library = "LIB" }
 }
 
+// A parameter named `name` whose text the header shows written `T *`.
+written_as_pointer_named :: fn(name: string) -> CParam = CParam {
+    .name,
+    .type = "",
+    .written_as_pointer = true,
+}
+
 // The `@extern` of the function `name` of C type `type`, its parameters named
 // `params`; `skipped` when one of its types maps to nothing.
 extern_of :: fn(name: string, type: string, params: string[]) -> string {
     f :: CFunction {
         .name,
         .type,
-        .params = params.map((p) -> CParam { .name = p, .type = "" }).collect(),
+        .params = params.map(written_as_pointer_named).collect(),
         .variadic = false,
         .is_inline = false,
         .file = "t.h",
@@ -703,6 +818,73 @@ test_translate_an_array_c_writes_spells_what_it_points_to :: fn() -> void {
 test_translate_signed_bytes_spell_no_type_beside_u8 :: fn() -> void {
     text :: extern_of("fill_signed", "int (int8_t *)", ["dest"])
     assert(text.ends_with("fn(@c(.Writes) dest: u8[]) -> i32\n"), text)
+}
+
+@test
+test_translate_a_number_c_writes_is_a_cell :: fn() -> void {
+    text :: extern_of("child_of", "int (int, int *)", ["pid", "status"])
+    assert(text.ends_with("fn(pid: i32, @c(.Writes) status: i32) -> i32\n"), text)
+}
+
+@test
+test_translate_numbers_an_integer_follows_are_an_array :: fn() -> void {
+    text :: extern_of("scale", "void (double *, int)", ["values", "count"])
+    assert(text.ends_with("fn(@c(.Writes) values: f64[], count: i32) -> void\n"), text)
+}
+
+@test
+test_translate_a_void_pointer_a_function_hands_back_is_no_buffer :: fn() -> void {
+    text :: extern_of("grow", "void *(void *, size_t)", ["block", "size"])
+    expected :: "fn(block: CPointer | null, @c(type = \"size_t\") size: u64) -> CPointer | null\n"
+    assert(text.ends_with(expected), text)
+}
+
+@test
+test_translate_numbers_written_as_an_array_stay_an_array :: fn() -> void {
+    f :: CFunction {
+        .name = "pipe",
+        .type = "int (int *)",
+        .params = [CParam { .name = "fds", .type = "int *" }],
+        .variadic = false,
+        .is_inline = false,
+        .file = "t.h",
+    }
+    text :: function_text(sample_translator(), f) else "skipped"
+    assert(text.ends_with("fn(@c(.Writes) fds: i32[]) -> i32\n"), text)
+}
+
+@test
+test_translate_a_void_pointer_a_size_follows_is_a_buffer :: fn() -> void {
+    text :: extern_of("put", "long (int, const void *, size_t)", ["fd", "data", "count"])
+    expected :: "fn(fd: i32, data: u8[], @c(type = \"size_t\") count: u64) -> i64\n"
+    assert(text.ends_with(expected), text)
+}
+
+@test
+test_translate_a_struct_the_caller_allocates_is_lent_as_bytes :: fn() -> void {
+    t :: sample_translator()
+    t.header.records["struct settings"] = CRecord {
+        .key = "struct settings",
+        .is_union = false,
+        .complete = true,
+        .fields = [CField { .name = "flags", .type = "unsigned char[20]" }],
+        .file = "t.h",
+    }
+    f :: CFunction {
+        .name = "load",
+        .type = "int (struct settings *)",
+        .params = [CParam { .name = "into", .type = "struct settings *" }],
+        .variadic = false,
+        .is_inline = false,
+        .file = "t.h",
+    }
+    text :: function_text(t, f) else "skipped"
+    expected :: """
+        // `into`: `sizeof(struct settings)` bytes.
+        @extern(LIB, "load")
+        export load :: fn(@c(.Writes) into: u8[]) -> i32
+        """
+    assert_eq(text, expected)
 }
 
 @test

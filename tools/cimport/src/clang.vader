@@ -9,6 +9,7 @@ module "cimport"
 
 import "json"
 import "std/collections"
+import "std/fs"
 import "std/numbers"
 import "std/string"
 
@@ -44,6 +45,9 @@ export CEnum :: struct {
 export CParam :: struct {
     name: string
     type: string
+    /// Written `T *`, read in the header's text: clang gives `T[N]` decayed to a
+    /// pointer too. False when the text could not tell (a macro wrote it).
+    written_as_pointer: bool = false
 }
 
 export CFunction :: struct {
@@ -77,6 +81,8 @@ export Header :: struct {
 // The file of the last location clang wrote.
 Cursor :: struct {
     file: string = ""
+    // The text of each header a parameter's bounds were read in, by path.
+    texts: Map<string, string> = Map<string, string> {}
 }
 
 /// Read the top-level declarations of `root`, the whole JSON AST.
@@ -274,6 +280,39 @@ constant_value :: fn(node: JsonValue) -> i64 | null {
     return null
 }
 
+// Whether the parameter `node` of a function declared in `file` is written as a
+// pointer, not as an array (`int [2]`): the text between its bounds is read,
+// since its type is decayed. False when that text cannot be read: a macro wrote
+// it, whose bounds lie elsewhere, or the file is out of reach.
+written_as_pointer :: fn(cursor: Cursor, node: JsonValue, file: string) -> bool {
+    range :: member(node, "range") else return false
+    begin :: member(range, "begin") else return false
+    end :: member(range, "end") else return false
+    if member(begin, "spellingLoc") != null || member(end, "spellingLoc") != null {
+        return false
+    }
+    from :: number_member(begin, "offset") else return false
+    to :: number_member(end, "offset") else return false
+    length :: number_member(end, "tokLen") else return false
+    text :: source_text(cursor, file)
+    last :: i64(to + length)
+    if last > text.byte_len() || from >= to + length {
+        return false
+    }
+    return !("[" in text.byte_slice(i64(from), last))
+}
+
+// The text of the header at `path`, read once; "" when it cannot be read.
+source_text :: fn(cursor: Cursor, path: string) -> string {
+    known :: cursor.texts[path]
+    if known != null {
+        return known
+    }
+    text :: read_file_string(path) else ""
+    cursor.texts[path] = text
+    return text
+}
+
 read_function :: fn(header: Header, cursor: Cursor, node: JsonValue, file: string) -> void {
     name :: string_member(node, "name") else return
     written :: type_of(node)
@@ -281,7 +320,11 @@ read_function :: fn(header: Header, cursor: Cursor, node: JsonValue, file: strin
     children :: items_at(node, ["inner"]) else []
     for child in children {
         if string_member(child, "kind") == "ParmVarDecl" {
-            params.push(CParam { .name = string_member(child, "name") else "", .type = type_of(child) })
+            params.push(CParam {
+                .name = string_member(child, "name") else "",
+                .type = type_of(child),
+                .written_as_pointer = written_as_pointer(cursor, child, file),
+            })
         }
     }
     skip_children(cursor, node)
