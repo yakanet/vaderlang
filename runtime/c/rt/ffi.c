@@ -71,15 +71,12 @@ int64_t vader_ffi_call_int(void* fn, const int64_t* args, size_t nargs);
 
 /* Argument / result classes for `vader_ffi_call_n`. Mirrored by
  * `vader/vm/host.vader`'s `FFI_VOID` / `FFI_WORD` / `FFI_F64` / `FFI_ADDR` /
- * `FFI_STR`: the two must agree, values included. `VADER_FFI_STR_OPT` reads as
- * `VADER_FFI_STR` does; only a compiler built before the VM stopped sending it
- * still does. */
+ * `FFI_STR`: the two must agree, values included. */
 #define VADER_FFI_VOID 0u
 #define VADER_FFI_WORD 1u
 #define VADER_FFI_F64  2u
 #define VADER_FFI_ADDR 3u
 #define VADER_FFI_STR  4u
-#define VADER_FFI_STR_OPT 5u
 
 #define VADER_FFI_DISPATCH(RET)                                                       \
     switch (nargs) {                                                                  \
@@ -196,10 +193,8 @@ static vader_slice_t vader_ffi_frame(vader_array_t* frame, const unsigned char* 
 /* A `string` result `p` of class `cls`, interned. Borrowed: never freed. The
  * worst case of that default is a leak on the C side, never a corruption, and
  * it is right for the library-owned pointers (`getenv`, `strerror`) it serves.
- * `char*` says "absent" with NULL, which `string` alone cannot carry: a
- * `VADER_FFI_STR_OPT` result leaves the presence flag in `first_slot`, and a
- * `VADER_FFI_STR` one turns NULL into the empty string. */
-/* The first slot takes the pointer's presence: the caller, which knows whether
+ * `char*` says "absent" with NULL, which `string` alone cannot carry: the
+ * first slot takes the pointer's presence, and the caller, which knows whether
  * the result was declared `| null`, reads a NULL there as null or refuses it. */
 static vader_string_t vader_ffi_string_result(const char* p, void* first_slot) {
     int64_t present = p == NULL ? 0 : 1;
@@ -270,7 +265,7 @@ vader_string_t vader_ffi_call_n(void* fn, vader_array_t* desc, vader_array_t* fr
         int64_t r = nfixed >= 0
             ? vader_ffi_call_va(fn, words, nargs, (size_t) nfixed)
             : vader_ffi_call_int(fn, words, nargs);
-        if (cls[0] == VADER_FFI_STR || cls[0] == VADER_FFI_STR_OPT) {
+        if (cls[0] == VADER_FFI_STR) {
             return vader_ffi_string_result((const char*) (intptr_t) r, (void*) fview.ptr);
         }
         if (cls[0] != VADER_FFI_VOID) {
@@ -328,7 +323,7 @@ vader_string_t vader_ffi_call_frame(void* fn, vader_array_t* desc, vader_array_t
         memcpy(slots + i * sizeof raw, &raw, sizeof raw);
     }
     ((void (*)(unsigned char*)) fn)(slots);
-    if (cls[0] == VADER_FFI_STR || cls[0] == VADER_FFI_STR_OPT) {
+    if (cls[0] == VADER_FFI_STR) {
         int64_t raw;
         memcpy(&raw, slots, sizeof raw);
         return vader_ffi_string_result((const char*) (intptr_t) raw, slots);
