@@ -168,6 +168,10 @@ export dispatch_import :: fn(
         s :: read_string(stack[arg_base], at_pc, "bytes receiver") else return s
         return HostOk { .value = bytes_to_value(string(s), u8_array_type_id) }
     }
+    .CStringAt -> {
+        address :: read_i64(stack[arg_base], at_pc, "c_string_at") else return address
+        return HostOk { .value = StringVal(c_string(i64(address))) }
+    }
     // `StringBuilder implements Display` is pure Vader ; the resolver
     // materialises its body (a `Buffer` filled by `write_string`, then interned),
     // so the VM runs a real fn: there is no host shim to dispatch here.
@@ -680,7 +684,7 @@ dispatch_extern :: fn(
     // a pointer whose value is 0.
     if call.zero_result != .Value && read_little_endian(frame, 0, 8, false) == 0 {
         if call.zero_result == .Refused {
-            return Trap { .message = bc.undeclared_null_message(info) }
+            return Trap { .message = bc.undeclared_null_message(info.extern_name) }
         }
         return HostOk { .value = NullVal {} }
     }
@@ -1184,6 +1188,8 @@ comptime_refusal :: fn(id: bc.RuntimeService) -> string | null = match id {
     .TargetCurrentOs | .TargetCurrentArch -> BUILD_MACHINE_REASON
     // Pure : the baked value depends only on the args, never external state.
     .Bytes | .BytesToString | .DeepCopy -> null
+    // A copy of what a foreign call made at comptime handed out.
+    .CStringAt -> null
     .RuntimeCollect | .RuntimeCountAllocations | .RuntimeStatistic -> null
     // A comptime evaluation treats threads as `vader run` does.
     .SchedulerSpawn | .SchedulerPark | .SchedulerWake | .SchedulerSleepFor -> null

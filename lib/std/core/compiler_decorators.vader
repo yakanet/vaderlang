@@ -160,6 +160,23 @@ export c_fixed :: decorator(.Parameter) {
     value: CArgument
 }
 
+/// On an `@extern` function: C hands out the string its result points to. The
+/// call copies it, then gives it back to C through `function`, and returns the
+/// copy. A `NULL` result is `null` when the result is declared `| null`.
+///
+/// ```
+/// @extern(LIBC, "free")
+/// free :: fn(p: CPointer) -> void
+///
+/// @extern(LIBC, "strdup")
+/// @c_frees(free)
+/// strdup :: fn(s: string) -> string
+/// ```
+export c_frees :: decorator(.Function) {
+    /// The function that frees the result: it takes one `CPointer`.
+    function: CArgument
+}
+
 /// On an `@extern` function: the function is declared, as its header has it, but
 /// no use of it compiles. A binding generated from a header writes it where the
 /// header does not say enough to call the function safely; `reason` says what is

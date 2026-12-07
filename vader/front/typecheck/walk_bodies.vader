@@ -131,6 +131,7 @@ walk_bodies :: fn(decls: AST.Decl[], typed: TypedProgram, diags: Diagnostic[]) -
     // A fixed value is typed as an expression is: its free literals are reported below.
     for decl in decls.filter_is<AST.FnDecl>() {
         check_fixed_values(decl, typed, diags)
+        check_freeing_function(decl, typed, diags)
     }
     report_literals_past_default(typed, diags)
     for decl in decls.filter_is<AST.FnDecl>() {

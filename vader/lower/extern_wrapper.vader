@@ -12,9 +12,13 @@
 // header writes. An output (`@c_out`) is no argument of the call: the Vader
 // function lends C a one-element cell and returns what C wrote there, after
 // C's own result (`extern_call_type`). A fixed parameter (`@c_fixed`) is none
-// either: the Vader function passes the value the declaration gives it.
+// either: the Vader function passes the value the declaration gives it. A result
+// C hands out (`@c_frees`) comes back from the import as a pointer: the Vader
+// function copies what it points to, gives it back to C, and returns the copy.
 
 module "vader/lower"
+
+Bc :: import "vader/core/bytecode"
 
 import "std/abort"
 import "std/iter"
@@ -38,7 +42,7 @@ needs_extern_wrapper :: fn(fn_decl: FnDecl, params: LoweredParam[], typed: Typed
     if fn_decl.body != null || !has_compiler_decorator(fn_decl.decorators, .Extern) {
         return false
     }
-    if omits_parameters(fn_decl) || fn_decl.params.any_match(has_length) {
+    if reshapes_call(fn_decl) || fn_decl.params.any_match(has_length) {
         return true
     }
     for p in params {
@@ -176,10 +180,11 @@ lower_extern_wrapper :: fn(
         prelude.push(length_check(fn_decl, i, lent, length, passed, params, span))
     }
     call :: mk_lowered_call(import_symbol, args, c_return, span)
-    body :: if outputs.len() == 0 {
+    copy :: copied_result(ctx, fn_decl, return_type)
+    body :: if outputs.len() == 0 && copy == null {
         preceded(prelude, forwarding_block(call, return_type, span))
     } else {
-        returning_outputs(ctx, call, prelude, outputs, return_type, span)
+        returning_results(ctx, call, copy, prelude, outputs, return_type, span)
     }
     return LoweredFnDecl {
         .mangled = entry.mangled,
@@ -292,12 +297,13 @@ preceded :: fn(prelude: LoweredStmt[], block: LoweredBlock) -> LoweredBlock {
     return LoweredBlock { ...block, .stmts }
 }
 
-// The body of a Vader function whose import writes `outputs`: run `prelude` (the
-// checks of the lengths and the cells lent), call, and yield C's result, unless
-// `void`, then each output, as `result_type`.
-returning_outputs :: fn(
+// The body of a Vader function whose import writes `outputs`, or whose result it
+// copies (`copy`): run `prelude` (the checks of the lengths and the cells lent),
+// call, and yield C's result, unless `void`, then each output, as `result_type`.
+returning_results :: fn(
     ctx: FnLowerCtx,
     call: LoweredExpr,
+    copy: CopiedResult | null,
     prelude: LoweredStmt[],
     outputs: LoweredExpr[],
     result_type: Type,
@@ -317,11 +323,120 @@ returning_outputs :: fn(
             .type = call.type,
             .value = call,
         })
-        results.push(synth_ident(returned, call.type, span))
+        pointer :: synth_ident(returned, call.type, span)
+        value :: if copy == null { pointer } else { copied(ctx, copy, pointer, span) }
+        results.push(value)
     }
     results.push_all(outputs)
     trailing :: if results.len() == 1 { results[0] } else { tuple_of(results, result_type, span) }
     return LoweredBlock { .span, .type = result_type, .stmts, .trailing }
+}
+
+// A result the import hands out as a pointer, which the Vader function copies.
+CopiedResult :: struct {
+    /// The import of the service that copies a C string.
+    reader:  Symbol
+    /// The function `@c_frees` names, lowered.
+    freeing: LoweredExpr
+    /// The result as declared: what the copy is.
+    result:  Type
+    /// The C function, which a trap names.
+    symbol:  string
+}
+
+// What the Vader function of `fn_decl`, returning `call_result`, does with the
+// result the import hands out ; null when it returns it as it comes.
+copied_result :: fn(ctx: FnLowerCtx, fn_decl: FnDecl, call_result: Type) -> CopiedResult | null {
+    named :: freeing_function(fn_decl) else return null
+    // C's own result comes first among the outputs, and is never a tuple itself.
+    result :: if call_result is TupleType { call_result.elements[0] } else { call_result }
+    return CopiedResult {
+        .reader = c_string_reader(ctx),
+        .freeing = lower_expr(ctx, named),
+        .result,
+        .symbol = extern_symbol_of(fn_decl),
+    }
+}
+
+// The copy of what `pointer`, the import's result, points to: a NULL is `null`
+// when the result admits it, else a trap ; any other pointer goes back to C once
+// copied.
+copied :: fn(ctx: FnLowerCtx, copy: CopiedResult, pointer: LoweredExpr, span: Span) -> LoweredExpr {
+    is_null :: type_check(pointer, TY_NULL, span)
+    present :: LoweredCast { .span, .type = TY_CPOINTER, .value = pointer }
+    if equals_type(subtract_type(copy.result, TY_NULL), copy.result) {
+        stop :: stop_if(is_null, Bc.undeclared_null_message(copy.symbol), span)
+        return copy_then_free(ctx, copy, present, [stop], span)
+    }
+    return LoweredIf {
+        .span,
+        .type = copy.result,
+        .cond = is_null,
+        .then_block = wrap_as_block(LoweredNullLit { .span, .type = TY_NULL }, span),
+        .else_block = copy_then_free(ctx, copy, present, [], span),
+    }
+}
+
+// `{ first ; c :: reader(i64(pointer)) ; free(pointer) ; c }`: the copy of the
+// string C holds at `pointer`, which the function `@c_frees` names then frees.
+copy_then_free :: fn(
+    ctx: FnLowerCtx,
+    copy: CopiedResult,
+    pointer: LoweredExpr,
+    first: LoweredStmt[],
+    span: Span,
+) -> LoweredBlock {
+    address :: LoweredCast { .span, .type = TY_I64, .value = pointer }
+    text :: synth_entry_symbol(ctx, .Synthetic, "copied")
+    freed :: if copy.freeing.type is FnType { copy.freeing.type.return_type } else { TY_VOID }
+    stmts: LoweredStmt[]: []
+    stmts.push_all(first)
+    stmts.push(LoweredLet {
+        .span,
+        .name = text.name,
+        .symbol = text,
+        .type = TY_STRING,
+        .value = mk_lowered_call(copy.reader, [address], TY_STRING, span),
+    })
+    stmts.push(LoweredExprStmt {
+        .span,
+        .expr = LoweredCall {
+            .span,
+            .type = freed,
+            .callee = copy.freeing,
+            .args = [pointer],
+        },
+    })
+    return LoweredBlock {
+        .span,
+        .type = TY_STRING,
+        .stmts,
+        .trailing = synth_ident(text, TY_STRING, span),
+    }
+}
+
+// The import of `Runtime.c_string_at`, which copies a C string: one per project,
+// an entry decl, so the function and its symbol are the same wherever a wrapper
+// calls it.
+c_string_reader :: fn(ctx: FnLowerCtx) -> Symbol {
+    known :: ctx.project.c_string_reader
+    if known != null {
+        return known
+    }
+    symbol :: synth_entry_symbol(ctx, .Fn, "__c_string_at")
+    address :: synth_entry_symbol(ctx, .Synthetic, "address")
+    ctx.project.entry_decls.push(
+        LoweredFnDecl {
+            .mangled = symbol.name,
+            .params = [LoweredParam { .name = address.name, .symbol = address, .type = TY_I64 }],
+            .return_type = TY_STRING,
+            .body = null,
+            .origin = synth_mono_entry(ctx, symbol),
+            .intrinsic = Bc.service_member(.CStringAt),
+        },
+    )
+    ctx.project.c_string_reader = symbol
+    return symbol
 }
 
 // The tuple of `values`, typed `type`.

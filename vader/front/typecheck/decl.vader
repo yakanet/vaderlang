@@ -218,11 +218,16 @@ declare_fn :: fn(
     if sym != null {
         declared :: mk_fn(params, return_type, quantifier_of(decl.type_params, resolved))
         typed.decl_types[sym.id] = declared
-        if omits_parameters(decl) {
-            // The call leaves outputs and fixed parameters out; what crosses is
-            // checked on C's shape.
+        if reshapes_call(decl) {
+            // The call leaves outputs and fixed parameters out, and copies a
+            // result C hands out; what crosses is checked on C's shape.
             typed.decl_types[sym.id] = extern_call_type(decl, params, return_type)
-            typed.extern_c_types[sym.id] = declared
+            // A result C hands out reaches the import as the pointer.
+            typed.extern_c_types[sym.id] = if copies_result(decl) {
+                mk_fn(params, union_of([TY_CPOINTER, TY_NULL]))
+            } else {
+                declared
+            }
         }
         typed.fn_decls[sym.id] = decl
     }
@@ -240,6 +245,7 @@ declare_fn :: fn(
         refuse_without_extern(decl, .MainThread, "binds a C function to the main thread", diags)
         refuse_without_extern(decl, .CBlocking, "hands a C call to a thread of the runtime", diags)
         refuse_without_extern(decl, .CRefused, "refuses the uses of a C function", diags)
+        refuse_without_extern(decl, .CFrees, "frees the result of a C function", diags)
         ellipsis :: decl.ellipsis
         if ellipsis != null {
             diags.push(typecheck_error(.InvalidExternDecl, ellipsis.span,
@@ -720,6 +726,12 @@ validate_extern :: fn(decl: AST.FnDecl, return_type: Type, diags: Diagnostic[]) 
     }
     validate_param_decorators(decl, true, diags)
     validate_result_c_type(decl, return_type, true, diags)
+    if copies_result(decl) {
+        fault :: copied_result_fault(decl, return_type)
+        if fault != null {
+            diags.push(typecheck_error(.InvalidExternDecl, decl.name_span, fault))
+        }
+    }
 }
 
 /// Check what crosses each `@extern` `typed` declares: every parameter and the

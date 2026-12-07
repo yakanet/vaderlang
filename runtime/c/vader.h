@@ -603,6 +603,9 @@ vader_string_t vader_ffi_call_n(void* fn, vader_array_t* desc, vader_array_t* fr
                                 int64_t nfixed);
 /* One call to a generated adapter, described the same way: see rt/ffi.c. */
 vader_string_t vader_ffi_call_frame(void* fn, vader_array_t* desc, vader_array_t* frame);
+/* The C string at `address`, which the VM reads through this: it has no
+ * pointer of its own to read through (`vader/vm/c_memory.vader`). */
+const char* vader_c_string(int64_t address);
 
 /* Contiguous read view over an array's raw element bytes: what an `@extern`
  * parameter lends to a C callee. `ptr` is valid ONLY for the duration of the

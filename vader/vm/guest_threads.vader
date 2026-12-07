@@ -81,7 +81,7 @@ serve_thread_primitive :: fn(
     .SchedulerIsCancelled -> HostOk { .value = BoolVal(is_cancelled()) }
     .SchedulerIsLeaving -> serve_is_leaving(args[0], origin)
     // `dispatch_import` serves these.
-    .Bytes | .BytesToString | .DeepCopy | .RuntimeCollect
+    .Bytes | .BytesToString | .DeepCopy | .CStringAt | .RuntimeCollect
         | .RuntimeCountAllocations | .RuntimeStatistic | .SchedulerTaskEnded | .SchedulerMonitorEnter | .SchedulerMonitorGive
         | .SchedulerMonitorExit | .SchedulerPublish | .SchedulerMutexLock | .SchedulerMutexUnlock
         | .WasmStreamRead | .WasmFutureWait | .WasmStreamDrop | .WasmFutureDrop | .WasmThreadNew

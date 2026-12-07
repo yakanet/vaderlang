@@ -3675,6 +3675,7 @@ Decorators are written with `@`. The compiler's own, in the table below, are ins
 | `@c_length(count)` | array parameter of an `@extern` fn | How many elements C reads or writes through it, checked at each call (§13) |
 | `@c_refused("reason")` | `@extern` fn | Keeps the declaration and refuses every use of it (§13) |
 | `@c_fixed(value)` | parameter of an `@extern` fn | The parameter always receives `value`, and the call leaves it out (§13) |
+| `@c_frees(function)` | `@extern` fn | The call copies the string result C hands out, then frees it through `function` (§13) |
 | `@c_type("size_t")` | parameter or result of an `@extern` fn | The C spelling of an integer type, or of what an array points to (§13) |
 | `@c_header("<header.h>")` | `@extern` fn | Takes the prototype from a C header (§13) |
 | `@c_struct`, `@c_struct("struct name")` | struct | Mirrors a C struct (§13), named by an optional C type name |
@@ -4005,6 +4006,23 @@ A parameter marked `@c_fixed(value)` always receives `value`, and the call leave
 
 Any other value is an error, as is `@c_fixed` beside `@c_out`, `@c_writes`, `@c_length` or `@c_address`.
 
+### `@c_frees`: a result C hands out
+
+```vader
+@c_header("<stdlib.h>")
+@extern(symbol = "free")
+release :: fn(p: CPointer) -> void
+
+@c_header("<string.h>")
+@extern(symbol = "strdup")
+@c_frees(release)
+duplicate :: fn(s: string) -> string
+```
+
+A `string` result is borrowed from C unless the declaration says otherwise. `@c_frees(function)` says C hands it out: the call copies the string, passes the pointer to `function`, and returns the copy. A `NULL` result is `null` when the result is declared `string | null`, and stops the program otherwise.
+
+`@c_frees` on a function that is not `@extern` is an error, as is a result other than `string` or `string | null`, or anything but the name of a function taking one `CPointer`.
+
 ### `@c_refused`: a declaration no use compiles
 
 ```vader
@@ -4187,7 +4205,7 @@ The shapes below cross too, only in the direction given. Any other type in an `@
 | An enum with a written width | The integer value of its variant | Argument only |
 | A function type | The address of a named function | Argument only |
 
-A `string` argument reaches C as a NUL-terminated UTF-8 `const char*`, valid for the call only: nothing reports a callee that keeps it. A `string` result is copied before the arguments are released, so one pointing into an argument (`strstr`) reads correctly. Vader never frees the pointer C returns, which is right for one the library owns (`getenv`) and a leak for one the caller should free.
+A `string` argument reaches C as a NUL-terminated UTF-8 `const char*`, valid for the call only: nothing reports a callee that keeps it. A `string` result is copied before the arguments are released, so one pointing into an argument (`strstr`) reads correctly. Vader never frees the pointer C returns, which is right for one the library owns (`getenv`); one the caller should free is declared with `@c_frees` (*`@c_frees`*).
 
 A result declared without `| null` says C never returns `NULL` there: a `NULL` `string`, `CPointer` or distinct type over `CPointer` stops the program with a trap naming the C function. Where `NULL` means something, the result is declared `string | null` or `CPointer | null`, and the `NULL` comes back as `null` (`getenv`, `readdir`).
 

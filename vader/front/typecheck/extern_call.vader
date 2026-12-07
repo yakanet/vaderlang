@@ -4,7 +4,8 @@
 // The call leaves two kinds of parameters out. One marked `@c_out` is one C writes
 // a single value through: the call returns the value, after C's own result when
 // there is one, so `f :: fn(a: i32, @c_out b: i32) -> i32` is called
-// `[r, b] :: f(1)`. One marked `@c_fixed(value)` always receives `value`. The
+// `[r, b] :: f(1)`. One marked `@c_fixed(value)` always receives `value`. A
+// result C hands out (`@c_frees`) is a pointer to C, copied by the call. The
 // declaration's type is that call ; its C shape stays in `extern_c_types`, which
 // the checks of what crosses read.
 
@@ -109,6 +110,69 @@ is_output_type :: fn(t: Type) -> bool {
         return false
     }
     return is_unmarshalled_scalar(t, false)
+}
+
+// ---- copied results ---------------------------------------------------------
+
+/// Whether the call reshapes the C function `decl` declares: it leaves a
+/// parameter out (`omits_parameters`), or copies the result (`copies_result`).
+///
+/// @param decl  a function declaration.
+export reshapes_call :: fn(decl: AST.FnDecl) -> bool = omits_parameters(decl) || copies_result(decl)
+
+/// Whether `decl` is an `@extern` whose result C hands out: the call copies what
+/// it points to, then gives it back to C (`@c_frees`).
+///
+/// @param decl  a function declaration.
+export copies_result :: fn(decl: AST.FnDecl) -> bool =
+    AST.has_compiler_decorator(decl.decorators, .Extern)
+        && AST.has_compiler_decorator(decl.decorators, .CFrees)
+
+/// The function `@c_frees` names on `decl`, as written, or null.
+///
+/// @param decl  a function declaration.
+export freeing_function :: fn(decl: AST.FnDecl) -> AST.Expr | null {
+    d :: AST.find_compiler_decorator(decl.decorators, .CFrees) else return null
+    return AST.argument_named(d, "function", 0)
+}
+
+/// What is wrong with the result of `decl`, declared `return_type`, which the
+/// call copies, or null: the copy is of a string.
+///
+/// @param decl         an `@extern` declaration that `copies_result`.
+/// @param return_type  its result, as declared.
+export copied_result_fault :: fn(decl: AST.FnDecl, return_type: Type) -> string | null {
+    if equals_type(subtract_type(return_type, TY_NULL), TY_STRING) {
+        return null
+    }
+    return "`@c_frees` copies a `string` result, got `${display_type(return_type)}`"
+}
+
+// What `@c_frees` names.
+FREEING_FUNCTION :: "`@c_frees` names a function of one `CPointer`, which frees the result"
+
+/// Check the function `@c_frees` names on `decl`: a function the result's
+/// pointer is passed to. Run with the bodies, so the name is typed as an
+/// expression is.
+///
+/// @param decl   a function declaration of the module.
+/// @param typed  the module.
+/// @param diags  receives T3050 when it names no such function.
+export check_freeing_function :: fn(decl: AST.FnDecl, typed: TypedProgram, diags: Diagnostic[]) -> void {
+    if !copies_result(decl) {
+        return
+    }
+    d :: AST.find_compiler_decorator(decl.decorators, .CFrees) else return
+    named :: AST.argument_named(d, "function", 0)
+    if named == null || named !is AST.IdentExpr | AST.FieldExpr {
+        diags.push(typecheck_error(.InvalidExternDecl, d.span, FREEING_FUNCTION))
+        return
+    }
+    t :: check_expr(named, null, typed, diags)
+    if t !is FnType || t.params.len() != 1 || !is_assignable(TY_CPOINTER, t.params[0]) {
+        detail :: "${FREEING_FUNCTION}, got `${display_type(t)}`"
+        diags.push(typecheck_error(.InvalidExternDecl, named.span, detail))
+    }
 }
 
 // ---- lengths ----------------------------------------------------------------

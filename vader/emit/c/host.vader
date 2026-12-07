@@ -950,6 +950,11 @@ shim_body :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
     .BytesToString -> return [returning("vader_string_as_string", [cast("vader_array_t*", a0)])]
     // std/core: one host per type copied.
     .DeepCopy -> return [deep_copy_return(imp.signature.params[0])]
+    // The wrapper of an `@extern` whose result C hands out: a copy.
+    .CStringAt -> {
+        text :: cast("const char*", integer_as_address(a0))
+        return [returning("vader_atom_intern", [text, call("strlen", [text])])]
+    }
 
     // std/runtime: GC introspection.
     .RuntimeCollect          -> return [perform("vader_gc_collect", [])]
@@ -1423,7 +1428,7 @@ forwarded_result :: fn(imp: BcImport, types: BcType[], forwarded: CExpression) -
 // `| null` cannot carry stops the program.
 undeclared_null_trap :: fn(imp: BcImport, result: CExpression) -> CStatement = CIf {
     .condition = binary(.Equal, result, NULL_POINTER),
-    .then_block = CBlock { .body = [trap(undeclared_null_message(imp))] },
+    .then_block = CBlock { .body = [trap(undeclared_null_message(imp.extern_name))] },
 }
 
 // `pointer == NULL ? vader_box_null() : boxed`: a nullable result as a box.

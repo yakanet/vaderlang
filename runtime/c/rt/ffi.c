@@ -338,6 +338,10 @@ vader_string_t vader_ffi_call_frame(void* fn, vader_array_t* desc, vader_array_t
 
 #undef VADER_FFI_DISPATCH
 
+const char* vader_c_string(int64_t address) {
+    return (const char*) (intptr_t) address;
+}
+
 #if defined(__GNUC__) || defined(__clang__)
 #  pragma GCC diagnostic pop
 #endif
