@@ -76,21 +76,31 @@ export Header :: struct {
     /// typedef names them.
     anonymous_records: Map<string, CRecord> = Map<string, CRecord> {}
     anonymous_enums: Map<string, CEnum> = Map<string, CEnum> {}
+    /// The text of each header a parameter's bounds were read in, by path:
+    /// what a dump carries for a reading on another machine.
+    texts: Map<string, string> = Map<string, string> {}
 }
 
 // The file of the last location clang wrote.
 Cursor :: struct {
     file: string = ""
-    // The text of each header a parameter's bounds were read in, by path.
-    texts: Map<string, string> = Map<string, string> {}
+    // Whether a header missing from `Header.texts` is read from the disk: not
+    // when the texts come from another machine.
+    reads_disk: bool = true
 }
 
 /// Read the top-level declarations of `root`, the whole JSON AST.
 ///
-/// @param root  the parsed output of `-ast-dump=json`.
-export read_header :: fn(root: JsonValue) -> Header {
+/// @param root     the parsed output of `-ast-dump=json`.
+/// @param sources  the text of the headers by path, as `Header.texts` held it
+///                 where the AST was dumped; null to read them from the disk.
+export read_header :: fn(root: JsonValue, sources: Map<string, string> | null) -> Header {
     header :: Header {}
     cursor :: Cursor {}
+    if sources != null {
+        header.texts = sources
+        cursor.reads_disk = false
+    }
     nodes :: items_at(root, ["inner"]) else return header
     for node in nodes {
         read_node(header, cursor, node)
@@ -181,14 +191,31 @@ tag_key_of :: fn(written: string, tag: string, name: string) -> string {
     return written
 }
 
+// The id of the tag a typedef names: a newer clang writes it `decl` of the
+// `RecordType` or `EnumType` the typedef holds, an older one `ownedTagDecl` of
+// an `ElaboratedType`. Only the typedef's own child counts in the newer form:
+// deeper, under a pointer, the tag is not what the typedef names. A tag that
+// has a name of its own is no anonymous tag, so its id finds nothing.
 owned_tag_id :: fn(node: JsonValue) -> string {
+    children :: items_at(node, ["inner"]) else return ""
+    for child in children {
+        kind :: string_member(child, "kind") else ""
+        declared :: string_at(child, ["decl", "id"])
+        if declared != null && (kind == "RecordType" || kind == "EnumType") {
+            return declared
+        }
+    }
+    return elaborated_tag_id(node)
+}
+
+elaborated_tag_id :: fn(node: JsonValue) -> string {
     children :: items_at(node, ["inner"]) else return ""
     for child in children {
         id :: string_at(child, ["ownedTagDecl", "id"])
         if id != null {
             return id
         }
-        deeper :: owned_tag_id(child)
+        deeper :: elaborated_tag_id(child)
         if deeper != "" {
             return deeper
         }
@@ -284,7 +311,7 @@ constant_value :: fn(node: JsonValue) -> i64 | null {
 // pointer, not as an array (`int [2]`): the text between its bounds is read,
 // since its type is decayed. False when that text cannot be read: a macro wrote
 // it, whose bounds lie elsewhere, or the file is out of reach.
-written_as_pointer :: fn(cursor: Cursor, node: JsonValue, file: string) -> bool {
+written_as_pointer :: fn(header: Header, cursor: Cursor, node: JsonValue, file: string) -> bool {
     range :: member(node, "range") else return false
     begin :: member(range, "begin") else return false
     end :: member(range, "end") else return false
@@ -294,7 +321,7 @@ written_as_pointer :: fn(cursor: Cursor, node: JsonValue, file: string) -> bool 
     from :: number_member(begin, "offset") else return false
     to :: number_member(end, "offset") else return false
     length :: number_member(end, "tokLen") else return false
-    text :: source_text(cursor, file)
+    text :: source_text(header, cursor, file)
     last :: i64(to + length)
     if last > text.byte_len() || from >= to + length {
         return false
@@ -303,13 +330,16 @@ written_as_pointer :: fn(cursor: Cursor, node: JsonValue, file: string) -> bool 
 }
 
 // The text of the header at `path`, read once; "" when it cannot be read.
-source_text :: fn(cursor: Cursor, path: string) -> string {
-    known :: cursor.texts[path]
+source_text :: fn(header: Header, cursor: Cursor, path: string) -> string {
+    known :: header.texts[path]
     if known != null {
         return known
     }
+    if !cursor.reads_disk {
+        return ""
+    }
     text :: read_file_string(path) else ""
-    cursor.texts[path] = text
+    header.texts[path] = text
     return text
 }
 
@@ -323,7 +353,7 @@ read_function :: fn(header: Header, cursor: Cursor, node: JsonValue, file: strin
             params.push(CParam {
                 .name = string_member(child, "name") else "",
                 .type = type_of(child),
-                .written_as_pointer = written_as_pointer(cursor, child, file),
+                .written_as_pointer = written_as_pointer(header, cursor, child, file),
             })
         }
     }
@@ -341,4 +371,41 @@ read_function :: fn(header: Header, cursor: Cursor, node: JsonValue, file: strin
         .is_inline = member(node, "inline") is JsonBool,
         .file = file,
     })
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/abort"
+import "std/testing"
+
+// A record with no name, then typedefs over it in the form a newer clang
+// writes: the `RecordType` of the first names it, the pointer of the second
+// only points to it.
+ANONYMOUS_RECORD_JSON :: """
+    {"inner": [
+        {"id": "0x1", "kind": "RecordDecl", "tagUsed": "struct", "completeDefinition": true,
+         "inner": [{"kind": "FieldDecl", "name": "x", "type": {"qualType": "int"}}]},
+        {"id": "0x2", "kind": "TypedefDecl", "name": "point_t",
+         "type": {"qualType": "struct point_t"},
+         "inner": [{"kind": "RecordType", "decl": {"id": "0x1"}}]},
+        {"id": "0x3", "kind": "TypedefDecl", "name": "point_p", "type": {"qualType": "point_t *"},
+         "inner": [{"kind": "PointerType",
+                    "inner": [{"kind": "RecordType", "decl": {"id": "0x1"}}]}]}
+    ]}
+    """
+
+@test
+test_read_header_a_typedef_names_the_record_it_holds :: fn() -> void {
+    root :: parse(ANONYMOUS_RECORD_JSON) else panic("the AST does not parse")
+    header :: read_header(root, Map<string, string> {})
+    record :: header.records["struct point_t"] else panic("no `struct point_t`")
+    assert_eq(record.fields.len(), 1)
+}
+
+@test
+test_read_header_a_typedef_of_a_pointer_names_no_record :: fn() -> void {
+    root :: parse(ANONYMOUS_RECORD_JSON) else panic("the AST does not parse")
+    header :: read_header(root, Map<string, string> {})
+    typedef :: header.typedefs["point_p"] else panic("no `point_p`")
+    assert_eq(typedef.type, "point_t *")
 }

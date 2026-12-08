@@ -160,20 +160,6 @@ integer_literal :: fn(written: string) -> i64 | null {
     return parse_int_in_base(digits, 10) else null
 }
 
-/// The constants, as Vader.
-export macros_text :: fn(macros: CMacro[]) -> string {
-    lines: string[]: []
-    for m in macros {
-        // A `#define` has no type: an `i32` where the value fits, as C's `int`.
-        if m.value >= -2147483648 && m.value <= 2147483647 {
-            lines.push("export ${m.name}: i32: ${m.value}\n")
-        } else {
-            lines.push("export ${m.name}: i64: ${m.value}\n")
-        }
-    }
-    return lines.join("")
-}
-
 // ---- tests ----------------------------------------------------------------
 
 import "std/testing"

@@ -47,7 +47,8 @@ export Translator :: struct {
     library: string
     /// Records written as mirrors, by key (`struct stat`), in the order met.
     mirrors: string[] = []
-    /// Records and typedefs written as handles over `CPointer`, by Vader name.
+    /// Records and typedefs written as handles over `CPointer`, by the Vader
+    /// name every view agrees on.
     handles: string[] = []
     enums: string[] = []
     /// Why each skipped declaration was skipped.
@@ -61,6 +62,23 @@ export Translator :: struct {
     // once `handed_out_known`.
     handed_out: Set<string> = Set<string> {}
     handed_out_known: bool = false
+    /// The Vader name each type takes in this view, by the name it takes when
+    /// every view agrees on it: a merge renames what differs by target.
+    type_names: Map<string, string> = Map<string, string> {}
+}
+
+/// A function as one view maps it: the parts its declaration is written from.
+FnShape :: struct {
+    /// The C name the `@extern` binds.
+    symbol: string
+    params: Parameter[]
+    result: Mapped
+}
+
+/// A parameter of a mapped function, with its Vader name.
+Parameter :: struct {
+    name: string
+    mapped: Mapped
 }
 
 // ---- names ----------------------------------------------------------------
@@ -217,21 +235,27 @@ note_mirror :: fn(t: Translator, key: string) -> string {
     if !t.mirrors.contains(key) {
         t.mirrors.push(key)
     }
-    return pascal_case(tag_name(key))
+    return type_name(t, key)
 }
+
+// The Vader name of the record or enum `key` in this view.
+type_name :: fn(t: Translator, key: string) -> string = renamed(t, pascal_case(tag_name(key)))
+
+// The name the type every view calls `agreed` takes in this view.
+renamed :: fn(t: Translator, agreed: string) -> string = t.type_names[agreed] else agreed
 
 note_handle :: fn(t: Translator, name: string) -> string {
     if !t.handles.contains(name) {
         t.handles.push(name)
     }
-    return name
+    return renamed(t, name)
 }
 
 note_enum :: fn(t: Translator, key: string) -> string {
     if !t.enums.contains(key) {
         t.enums.push(key)
     }
-    return pascal_case(tag_name(key))
+    return type_name(t, key)
 }
 
 field_type :: fn(t: Translator, written: CType) -> Mapped | Skipped {
@@ -438,7 +462,21 @@ integer_typedef :: fn(t: Translator, written: CType, scalar: string) -> string {
     if scalar == "bool" || scalar == "f32" || scalar == "f64" {
         return ""
     }
-    return written.name
+    return public_spelling(t, written.name)
+}
+
+// A reserved typedef (`__pid_t`) as the public one the header defines over it
+// (`typedef __pid_t pid_t`), which every target spells alike.
+public_spelling :: fn(t: Translator, name: string) -> string {
+    if !name.starts_with("__") {
+        return name
+    }
+    public :: name.trim_prefix("__")
+    def :: t.header.typedefs[public] else return name
+    if def.type != name {
+        return name
+    }
+    return public
 }
 
 // The handle a `T **` points to when `T` is a tag Vader cannot mirror, null
@@ -553,40 +591,57 @@ skip :: fn(t: Translator, name: string, reason: string) -> void {
 }
 
 /// The `@extern` of `f`, or null when one of its types maps to nothing.
-export function_text :: fn(t: Translator, f: CFunction) -> string | null {
-    if f.is_inline {
-        skip(t, f.name, "inline function")
+function_text :: fn(t: Translator, f: CFunction) -> string | null {
+    shape :: function_shape(t, f) else is Skipped {
+        skip(t, f.name, shape.reason)
         return null
+    }
+    return extern_text(t, shape, snake_case(f.name))
+}
+
+/// The parts of the `@extern` of `f`, or why one of its types maps to nothing.
+function_shape :: fn(t: Translator, f: CFunction) -> FnShape | Skipped {
+    if f.is_inline {
+        return Skipped { .reason = "inline function" }
     }
     written :: parse_c_type(f.type)
     if written !is CFunctionType {
-        skip(t, f.name, "type not a function")
-        return null
+        return Skipped { .reason = "type not a function" }
     }
     if written.variadic {
-        skip(t, f.name, "variadic")
-        return null
+        return Skipped { .reason = "variadic" }
     }
-    params: string[]: []
-    notes: string[]: []
+    params: Parameter[]: []
     for i in 0..<written.params.len() {
-        mapped :: parameter_at(t, written, i, written_as_pointer_at(f, i)) else is Skipped {
-            skip(t, f.name, mapped.reason)
-            return null
-        }
+        as_pointer :: written_as_pointer_at(f, i)
+        mapped :: parameter_at(t, written, i, as_pointer) else is Skipped { return mapped }
         name :: parameter_name(param_name_at(f, i), i)
-        params.push("${c_decorator(mapped)}${name}: ${mapped.text}")
-        if mapped.note != "" {
-            notes.push("// `${name}`: ${mapped.note}.\n")
-        }
+        params.push(Parameter { .name, .mapped })
     }
-    result :: result_type(t, written.result) else is Skipped {
-        skip(t, f.name, result.reason)
-        return null
+    result :: result_type(t, written.result) else is Skipped { return result }
+    return FnShape {
+        .symbol = f.name,
+        .params,
+        .result,
     }
-    signature :: "fn(${params.join(", ")}) -> ${c_decorator(result)}${result.text}"
-    declaration :: "export ${snake_case(f.name)} :: ${signature}\n"
-    return "${notes.join("")}@extern(${t.library}, \"${f.name}\")\n${declaration}"
+}
+
+// The parameters and result of `shape` as the type of its `@extern`.
+signature_text :: fn(shape: FnShape) -> string {
+    params :: shape.params
+        .map(p -> "${c_decorator(p.mapped)}${p.name}: ${p.mapped.text}")
+        .collect()
+    return "fn(${params.join(", ")}) -> ${c_decorator(shape.result)}${shape.result.text}"
+}
+
+// The `@extern` of `shape`, declared under the Vader name `name`.
+extern_text :: fn(t: Translator, shape: FnShape, name: string) -> string {
+    notes :: shape.params
+        .filter(p -> p.mapped.note != "")
+        .map(p -> "// `${p.name}`: ${p.mapped.note}.\n")
+        .collect()
+    declaration :: "export ${name} :: ${signature_text(shape)}\n"
+    return "${notes.join("")}@extern(${t.library}, \"${shape.symbol}\")\n${declaration}"
 }
 
 // The `@c(...) ` that precedes a mapped parameter or result, "" when it says
@@ -614,7 +669,7 @@ mirror_text :: fn(t: Translator, key: string) -> string {
     record :: t.header.records[key] else return ""
     sb :: StringBuilder {}
     sb.append("@c_struct(name = \"${c_spelling(t, key)}\")\n")
-    sb.append("export ${pascal_case(tag_name(key))} :: struct {\n")
+    sb.append("export ${type_name(t, key)} :: struct {\n")
     width :: record.fields.map(f -> f.name.byte_len()).fold(0, (a, b) -> if a > b { a } else { b })
     for f in record.fields {
         mapped :: field_type(t, parse_c_type(f.type)) else is Skipped { continue }
@@ -655,7 +710,7 @@ c_spelling :: fn(t: Translator, key: string) -> string {
 enum_text :: fn(t: Translator, key: string) -> string {
     found :: t.header.enums[key] else return ""
     sb :: StringBuilder {}
-    sb.append("export ${pascal_case(tag_name(key))} :: enum(i32) {\n")
+    sb.append("export ${type_name(t, key)} :: enum(i32) {\n")
     seen :: Set<i64> {}
     for c in found.constants {
         if !seen.add(c.value) {
@@ -665,59 +720,6 @@ enum_text :: fn(t: Translator, key: string) -> string {
         sb.append("    ${pascal_case(c.name)} = ${c.value},\n")
     }
     sb.append("}\n")
-    return sb.to_string()
-}
-
-/// The whole module: library, types, functions, then what was skipped.
-///
-/// @param t          the translator, whose header is read.
-/// @param module     the module's path.
-/// @param headers    what the `CLibrary` includes.
-/// @param constants  the `#define` already written as Vader.
-/// @param functions  the functions to write, already filtered.
-export module_text :: fn(t: Translator, module: string, library_name: string, headers: string[],
-                         constants: string, functions: CFunction[]) -> string {
-    bodies: string[]: []
-    for f in functions {
-        text :: function_text(t, f)
-        if text != null {
-            bodies.push(text)
-        }
-    }
-    sb :: StringBuilder {}
-    sb.append("// ${module}: generated by tools/cimport from ${headers.join(", ")}.\n\nmodule \"${module}\"\n\n")
-    // A local header is written without its quotes (`"raylib.h"` -> `raylib.h`).
-    quoted :: headers.map(h -> "\"${h.trim_prefix("\"").trim_suffix("\"")}\"").collect().join(", ")
-    link :: if library_name == "" { "" } else { ", .link = [\"${library_name}\"]" }
-    sb.append("export ${t.library}: CLibrary: CLibrary { .headers = [${quoted}]${link} }\n\n")
-    if constants != "" {
-        sb.append("// ---- constants ------------------------------------------------------------\n\n")
-        sb.append(constants)
-        sb.append("\n")
-    }
-    sb.append("// ---- types ----------------------------------------------------------------\n\n")
-    for h in t.handles {
-        sb.append("export ${h} :: CPointer\n\n")
-    }
-    for e in t.enums {
-        sb.append(enum_text(t, e))
-        sb.append("\n")
-    }
-    for m in t.mirrors {
-        sb.append(mirror_text(t, m))
-        sb.append("\n")
-    }
-    sb.append("// ---- functions ------------------------------------------------------------\n\n")
-    for b in bodies {
-        sb.append(b)
-        sb.append("\n")
-    }
-    if t.skipped.len() > 0 {
-        sb.append("// ---- skipped --------------------------------------------------------------\n\n")
-        for s in t.skipped {
-            sb.append("// ${s}\n")
-        }
-    }
     return sb.to_string()
 }
 
@@ -891,4 +893,25 @@ test_translate_a_struct_the_caller_allocates_is_lent_as_bytes :: fn() -> void {
 test_translate_a_mirror_names_its_c_type :: fn() -> void {
     text :: mirror_text(sample_translator(), "struct point")
     assert(text.starts_with("@c_struct(name = \"struct point\")\n"), text)
+}
+
+@test
+test_translate_a_reserved_typedef_is_spelled_by_its_public_name :: fn() -> void {
+    t :: sample_translator()
+    t.header.typedefs["__pid_t"] = CTypedef { .name = "__pid_t", .type = "int", .file = "t.h" }
+    t.header.typedefs["pid_t"] = CTypedef { .name = "pid_t", .type = "__pid_t", .file = "t.h" }
+    t.header.typedefs["__who_t"] = CTypedef { .name = "__who_t", .type = "int", .file = "t.h" }
+    f :: CFunction {
+        .name = "kill",
+        .type = "int (__pid_t, __who_t)",
+        .params = [CParam { .name = "pid", .type = "" }, CParam { .name = "who", .type = "" }],
+        .variadic = false,
+        .is_inline = false,
+        .file = "t.h",
+    }
+    expected :: """
+        @extern(LIB, "kill")
+        export kill :: fn(@c(type = "pid_t") pid: i32, @c(type = "__who_t") who: i32) -> i32
+        """
+    assert_eq(function_text(t, f) else "skipped", expected)
 }
