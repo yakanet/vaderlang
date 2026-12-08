@@ -271,7 +271,7 @@ BUILD_NATIVELY :: "build the program with `vader build`"
 // Why the library of `info` did not open. One that ships static archives never
 // gets here: `adapter_reason` sends it through an adapter.
 unopened_reason :: fn(info: bc.BcImport) -> string {
-    if info.library == null {
+    if names_running_process(info) {
         return "cannot open the running process"
     }
     return "cannot open any of `${shared_libraries(info).join("`, `")}`"
@@ -397,8 +397,8 @@ callee_of :: fn(state: VmState, info: bc.BcImport, adapter: i64, at_pc: i32) -> 
     if reason != null {
         return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: ${reason}; ${BUILD_NATIVELY}" }
     }
-    // The C a run brought of its own defines what no library does.
-    if info.library == null && state.program_library != 0 {
+    // The C a run brought of its own is part of the running process.
+    if names_running_process(info) && state.program_library != 0 {
         own :: ffi_symbol(state.program_library, info.extern_name)
         if own != 0 {
             return I64Val(own)
@@ -421,6 +421,10 @@ callee_of :: fn(state: VmState, info: bc.BcImport, adapter: i64, at_pc: i32) -> 
     }
     return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: symbol not found" }
 }
+
+// Whether `info` names the running process: its library has no name, as when
+// there is no `CLibrary`, or one of headers alone.
+names_running_process :: fn(info: bc.BcImport) -> bool = bc.library_name(info) == ""
 
 // The shared libraries the symbol of `info` is looked up in, in turn: the one
 // its library's `name` opens, then each other one `system` lists, by name or as

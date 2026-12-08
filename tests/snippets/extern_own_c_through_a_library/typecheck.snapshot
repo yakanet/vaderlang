@@ -1,0 +1,15 @@
+# Typecheck
+
+## tests/snippets/extern_own_c_through_a_library
+  ConstDecl      HELPER               :: CLibrary
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         twice                :: fn(i32) -> i32
+  expr 11:17    StringLitExpr  :: string
+  expr 15:13    StringLitExpr  :: string
+  expr 15:23    CallExpr       :: i32
+  expr 15:23    IdentExpr      :: fn(i32) -> i32
+  expr 15:5     CallExpr       :: void
+  expr 15:5     IdentExpr      :: fn(T) -> void
+  expr 9:19     StructLitExpr  :: CLibrary
+  expr 9:41     SeqLitExpr     :: string[]
+  expr 9:42     StringLitExpr  :: string
