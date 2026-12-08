@@ -66,7 +66,7 @@ static vader_string_t std_tty$escape(bool l0, vader_string_t l1) {
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 0u, NULL, NULL, 0u, NULL, 2u, gc_atom_roots };
 	vader_gc_top = &gc_frame;
 	if (l0) {
-		t0 = concat_3(18u, l1, 2984u);
+		t0 = concat_3(18u, l1, 2996u);
 		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	{ vader_gc_top = gc_frame.prev; return 0u; }
@@ -156,7 +156,7 @@ static bool std_tty$no_color_set$singleton(void) {
 		vader_gc_top, 1u, 0u, gc_roots, NULL, 0u, NULL, 2u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	l0 = std_env$get_env(903u);
+	l0 = std_env$get_env(904u);
 	if (l0.tag == 0u) {
 		l1 = 0u;
 		l2 = 0u;
@@ -183,14 +183,14 @@ static vader_string_t std_tty$paint(vader_string_t l0, vader_string_t l1) {
 }
 
 static bool std_tty$probe_tty(uint8_t l0) {
-	uint32_t l1, l5;
+	uint32_t l1, l6;
 	void* l2;
+	void* l4;
 	vader_box_t l3 = vader_box_null();
-	bool l4;
-	int64_t t0;
-	bool t1;
-	uint32_t t2;
-	int32_t t3;
+	bool l5;
+	bool t0;
+	uint32_t t1;
+	int32_t t2;
 	vader_box_t* gc_roots[1] = { &l3 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 0u, gc_roots, NULL, 0u, NULL };
 	vader_gc_top = &gc_frame;
@@ -207,21 +207,21 @@ static bool std_tty$probe_tty(uint8_t l0) {
 		{ vader_gc_top = gc_frame.prev; return false; }
 	}
 	l2 = ((void*) (intptr_t) l3.payload.i);
-	t0 = (int64_t) (void*) l2;
-	if (t0 == INT64_C(-1)) {
+	l4 = (void*) -1;
+	if (l2 == l4) {
 		{ vader_gc_top = gc_frame.prev; return false; }
 	}
-	system_windows$get_console_mode(l2, &t1, &t2);
-	l5 = t2;
-	l4 = t1;
-	l1 = l5;
-	if (!(l4)) {
+	system_windows$get_console_mode(l2, &t0, &t1);
+	l6 = t1;
+	l5 = t0;
+	l1 = l6;
+	if (!(l5)) {
 		{ vader_gc_top = gc_frame.prev; return false; }
 	}
-	t3 = (l1 | INT32_C(4));
-	l1 = (uint32_t) (int32_t) t3;
-	t1 = vader_host_system_windows$set_console_mode(l2, l1);
-	{ bool __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
+	t2 = (l1 | INT32_C(4));
+	l1 = (uint32_t) (int32_t) t2;
+	t0 = vader_host_system_windows$set_console_mode(l2, l1);
+	{ bool __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 vader_string_t std_tty$red(vader_string_t l0) {
