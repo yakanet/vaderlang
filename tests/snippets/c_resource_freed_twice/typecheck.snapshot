@@ -1,0 +1,41 @@
+# Typecheck
+
+## tests/snippets/c_resource_freed_twice
+  FnDecl         allocate             :: fn(u64) -> Block | null
+  ConstDecl      Block                :: type
+  FnDecl         clear                :: fn(Block, i32, u64) -> CPointer
+  ConstDecl      LIBC                 :: CLibrary
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         release              :: fn(Block) -> void
+  expr 11:12    IdentExpr      :: fn(Block) -> void
+  expr 14:15    StringLitExpr  :: string
+  expr 15:26    StringLitExpr  :: string
+  expr 17:15    StringLitExpr  :: string
+  expr 20:15    StringLitExpr  :: string
+  expr 21:49    StringLitExpr  :: string
+  expr 24:14    CallExpr       :: Block | null
+  expr 24:14    FallbackExpr   :: Block
+  expr 24:14    IdentExpr      :: fn(u64) -> Block | null
+  expr 25:11    IdentExpr      :: Block
+  expr 25:5     CallExpr       :: CPointer
+  expr 25:5     IdentExpr      :: fn(Block, i32, u64) -> CPointer
+  expr 26:13    StringLitExpr  :: string
+  expr 26:5     CallExpr       :: void
+  expr 26:5     IdentExpr      :: fn(T) -> void
+  expr 27:13    IdentExpr      :: Block
+  expr 27:5     CallExpr       :: void
+  expr 27:5     IdentExpr      :: fn(Block) -> void
+  expr 28:13    StringLitExpr  :: string
+  expr 28:5     CallExpr       :: void
+  expr 28:5     IdentExpr      :: fn(T) -> void
+  expr 29:13    IdentExpr      :: Block
+  expr 29:5     CallExpr       :: void
+  expr 29:5     IdentExpr      :: fn(Block) -> void
+  expr 30:13    StringLitExpr  :: string
+  expr 30:5     CallExpr       :: void
+  expr 30:5     IdentExpr      :: fn(T) -> void
+  expr 9:28     StringLitExpr  :: string
+  expr 9:43     SeqLitExpr     :: string[]
+  expr 9:44     StringLitExpr  :: string
+  expr 9:58     StringLitExpr  :: string
+  expr 9:9      StructLitExpr  :: CLibrary

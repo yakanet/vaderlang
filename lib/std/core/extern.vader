@@ -5,7 +5,8 @@
 // (`@extern(RAYLIB, "InitWindow")`). Only the module of an imported WIT
 // interface declares the functions of a `WasmInterface`; a `WasmReadable` and a
 // `WasmFuture` stand there for the WIT `stream` and `future` they return, which
-// no other Vader type spells. The compiler evaluates the constant when it builds, so its fields may
+// no other Vader type spells. A `CResource` is a pointer C hands out and takes
+// back, which every call that passes it checks. The compiler evaluates the constant when it builds, so its fields may
 // depend on the target through `VADER_OS` and `VADER_ARCH`. Part of `std/core`:
 // no import names it.
 
@@ -82,4 +83,24 @@ export WasmReadable :: struct<T> {
 /// the host gave, waited for once (`system/wasi`).
 export WasmFuture :: struct<T> {
     handle: i32
+}
+
+/// A pointer C hands out and a function of its library takes back. A distinct
+/// type over it names one kind of resource, and the `@c(frees = ...)` above that
+/// type names the function that takes it back:
+///
+/// ```
+/// @c(frees = sqlite3_close)
+/// Sqlite3 :: CResource
+/// ```
+///
+/// A call that passes a resource C already took back stops the program, and so
+/// does taking it back twice. The address stays out of reach of Vader code.
+export CResource :: struct {
+    /// What C handed out.
+    @internal
+    address: CPointer | null = null
+    /// Whether the function `frees` names took it back.
+    @internal
+    freed: bool = false
 }

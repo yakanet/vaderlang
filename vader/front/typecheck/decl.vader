@@ -218,10 +218,10 @@ declare_fn :: fn(
     if sym != null {
         declared :: mk_fn(params, return_type, quantifier_of(decl.type_params, resolved))
         typed.decl_types[sym.id] = declared
-        if reshapes_call(decl, params) {
+        if reshapes_call(decl, params) || crosses_a_resource(decl, params, return_type) {
             // The call leaves outputs out, returns what C wrote into them and into
-            // a scalar it updates, and copies a result C points to; what crosses
-            // is checked on C's shape.
+            // a scalar it updates, copies a result C points to, and hands C the
+            // address of a resource; what crosses is checked on C's shape.
             typed.decl_types[sym.id] = extern_call_type(decl, params, return_type)
             typed.extern_c_types[sym.id] = extern_c_shape(decl, params, return_type)
         }

@@ -14,6 +14,7 @@ module "vader/front/typecheck"
 import "std/iter"
 import "toolchain/diagnostics"
 import "toolchain/span"
+import "vader/core/symbol"
 import "vader/core/types"
 import "vader/front/resolver"
 
@@ -154,8 +155,9 @@ export is_copied_output :: fn(t: Type) -> bool {
     return equals_type(copied, TY_STRING) || array_backing(copied) != null
 }
 
-/// The C shape of the `@extern` `decl` that `reshapes_call`: a copied output is
-/// the pointer C writes, a copied result the pointer C returns.
+/// The C shape of the `@extern` `decl` that `reshapes_call` or
+/// `crosses_a_resource`: a copied output is the pointer C writes, a copied result
+/// the pointer C returns, and a resource the address it holds.
 ///
 /// @param decl         the declaration.
 /// @param params       the type of each of its parameters, as declared.
@@ -164,13 +166,44 @@ export extern_c_shape :: fn(decl: AST.FnDecl, params: Type[], return_type: Type)
     pointer :: union_of([TY_CPOINTER, TY_NULL])
     shape: Type[]: []
     for i in 0..<params.len() {
-        if is_output_param(decl.params[i]) && is_copied_output(params[i]) {
+        copied :: is_output_param(decl.params[i]) && is_copied_output(params[i])
+        if copied || resource_kind(params[i]) != null {
             shape.push(pointer)
         } else {
             shape.push(params[i])
         }
     }
-    return mk_fn(shape, if copies_result(decl) { pointer } else { return_type })
+    returns_pointer :: copies_result(decl) || resource_kind(return_type) != null
+    return mk_fn(shape, if returns_pointer { pointer } else { return_type })
+}
+
+/// Whether the `@extern` `decl` passes or returns a resource: a parameter, an
+/// output or its result is a resource type, or one beside `null`. The call then
+/// hands C the address the resource holds, and makes one of what C hands out.
+///
+/// @param decl         a function declaration.
+/// @param params       the type of each of its parameters, as declared.
+/// @param return_type  its result, as declared, or the type of its call.
+export crosses_a_resource :: fn(decl: AST.FnDecl, params: Type[], return_type: Type) -> bool {
+    if !AST.has_compiler_decorator(decl.decorators, .Extern) {
+        return false
+    }
+    results: Type[]: if return_type is TupleType { return_type.elements } else { [return_type] }
+    return params.any_match((t) -> resource_kind(t) != null)
+        || results.any_match((t) -> resource_kind(t) != null)
+}
+
+/// The resource type `t` is, alone or beside `null`: a distinct type over
+/// `CResource`.
+///
+/// @param t  the type of a parameter or a result.
+/// @return   null for any other type.
+export resource_kind :: fn(t: Type) -> DistinctType | null {
+    bare :: subtract_type(t, TY_NULL)
+    if bare is DistinctType && is_c_resource(bare) {
+        return bare
+    }
+    return null
 }
 
 /// The function the `frees` of a `@c` among `decorators` names, as written, or
@@ -311,6 +344,72 @@ check_freeing_function :: fn(
         detail :: "${FREEING_FUNCTION}, got `${display_type(t)}`"
         diags.push(typecheck_error(.InvalidExternDecl, named.span, detail))
     }
+}
+
+// ---- resources --------------------------------------------------------------
+
+/// Check the `@c` above the constant `decl`, and record the function a resource
+/// type names: a distinct type over `CResource` carries `@c(frees = f)` and
+/// nothing else, `f` a function whose one parameter is that type (beside `null`
+/// or not), and no other constant carries a `@c`.
+///
+/// @param decl   a constant of the module.
+/// @param typed  the module, its constants declared.
+/// @param diags  receives T3154 for a declaration that breaks one of these.
+export check_resource_decl :: fn(decl: AST.ConstDecl, typed: TypedProgram, diags: Diagnostic[]) -> void {
+    sym :: symbol_declared_at(typed.resolved, decl.name_span) else return
+    declared :: typed.resolved.alias_types[sym.id]
+    c :: AST.find_compiler_decorator(decl.decorators, .C)
+    if declared == null || !is_c_resource(declared) {
+        if c != null {
+            detail :: "`@c` stands above a resource type, a distinct type over `CResource`"
+            diags.push(typecheck_error(.InvalidCResourceDecl, c.span, detail))
+        }
+        return
+    }
+    named :: AST.c_field(decl.decorators, "frees")
+    if c == null || named == null || has_other_c_field(decl.decorators) {
+        detail :: "`${decl.name}` takes `@c(frees = f)`, `f` the function that frees it, and no other field of `@c`"
+        diags.push(typecheck_error(.InvalidCResourceDecl, decl.name_span, detail))
+        return
+    }
+    t :: check_expr(named, null, typed, diags)
+    if named !is AST.IdentExpr || !takes_one(t, declared) {
+        detail :: "`frees` names a function whose one parameter is `${decl.name}`, maybe beside `null`, got `${display_type(t)}`"
+        diags.push(typecheck_error(.InvalidCResourceDecl, named.span, detail))
+        return
+    }
+    freeing :: freeing_symbol(named, typed) else return
+    typed.resource_frees[sym.id] = freeing
+}
+
+// Whether `t` is a function whose one parameter is the resource type `kind`,
+// beside `null` or not.
+takes_one :: fn(t: Type, kind: Type) -> bool {
+    if t !is FnType || t.params.len() != 1 {
+        return false
+    }
+    taken :: resource_kind(t.params[0]) else return false
+    return equals_type(taken, kind)
+}
+
+// Whether `decorators` write a field of `@c` beside `frees`.
+has_other_c_field :: fn(decorators: AST.Decorator[]) -> bool =
+    ["access", "length", "type"].any_match((name) -> AST.c_field(decorators, name) != null)
+
+// The function `named`, a `frees` the typecheck accepted, refers to: the
+// declaration itself, an import binding followed to the module that declares it.
+freeing_symbol :: fn(named: AST.Expr, typed: TypedProgram) -> Symbol | null {
+    if named !is AST.IdentExpr {
+        return null
+    }
+    symbol :: typed.resolved.idents[named.span.hash()] else return null
+    targets :: typed.import_targets
+    if symbol.kind != .ImportBinding || targets !is ImportTargetTable {
+        return symbol
+    }
+    target :: targets.symbol_targets[symbol.id] else return symbol
+    return target.symbol
 }
 
 // ---- lengths ----------------------------------------------------------------

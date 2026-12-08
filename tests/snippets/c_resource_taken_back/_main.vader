@@ -1,0 +1,47 @@
+// A resource C hands out as a result or through an output: each call passes its
+// address, and the function its type names takes it back. A NULL is `null` where
+// the declaration admits it, and the function that takes it back may admit one.
+
+module "snippet"
+
+import "std/console"
+
+@c(frees = counter_close)
+Counter :: CResource
+
+@c_header("helper.h")
+@extern
+counter_new :: fn(start: i32) -> Counter | null
+
+@c_header("helper.h")
+@extern
+counter_open :: fn(start: i32, @c(.Out) counter: Counter | null) -> i32
+
+@c_header("helper.h")
+@extern
+counter_next :: fn(counter: Counter) -> i32
+
+@c_header("helper.h")
+@extern
+counter_close :: fn(counter: Counter | null) -> void
+
+@c_header("helper.h")
+@extern
+counter_live :: fn() -> i32
+
+main :: fn() -> i32 {
+    first :: counter_new(10) else return 1
+    println("first: ${counter_next(first)}, ${counter_next(first)}")
+    [rc, second] :: counter_open(20)
+    if second == null {
+        return 2
+    }
+    println("second (${rc}): ${counter_next(second)}")
+    println("live: ${counter_live()}")
+    counter_close(first)
+    counter_close(second)
+    counter_close(null)
+    println("refused is null: ${counter_new(-1) == null}")
+    println("live: ${counter_live()}")
+    return 0
+}

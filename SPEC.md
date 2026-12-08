@@ -3669,7 +3669,7 @@ Decorators are written with `@`. The compiler's own, in the table below, are ins
 | `@alias` | constant naming a type | Declares a transparent alias of it (§4 *Distinct types*) |
 | `@comptime` | before the value of a constant, a `for` | Evaluates at compile time (§14) |
 | `@extern`, `@extern(symbol = "symbol")`, `@extern(LIBRARY, "symbol")` | fn without body | Declares a foreign function (§13) |
-| `@c(.Writes, length = n, frees = f, type = "t")` | parameter or result of an `@extern` fn | What C does with the value: reads or writes it by address, fills an output, how long an array is, who frees what C hands out, its C spelling (§13) |
+| `@c(.Writes, length = n, frees = f, type = "t")` | parameter or result of an `@extern` fn, a resource type | What C does with the value: reads or writes it by address, fills an output, how long an array is, who frees what C hands out, its C spelling; above a resource type, the function that takes it back (§13) |
 | `@c_refused("reason")` | `@extern` fn | Keeps the declaration and refuses every use of it (§13) |
 | `@c_header("<header.h>")` | `@extern` fn | Takes the prototype from a C header (§13) |
 | `@c_struct`, `@c_struct(name = "struct name")`, `@c_struct(LIBRARY, "struct name")` | struct | Mirrors a C struct (§13), under an optional C type name, declared by an optional library |
@@ -3921,7 +3921,7 @@ A library is its `name`: two constants of one name describe the same binary, and
 
 ### `@c`: what C does with a value
 
-`@c` on a parameter of an `@extern` function, or between its `->` and its result type, says what C does with the value when its type does not: whether C reads or writes it through an address, how many elements an array holds, who frees what C hands out, and how C spells it. The caller only handles Vader values; no pointer type appears in Vader.
+`@c` on a parameter of an `@extern` function, or between its `->` and its result type, says what C does with the value when its type does not: whether C reads or writes it through an address, how many elements an array holds, who frees what C hands out, and how C spells it. Above a resource type, it names the function that takes the resource back (*`CResource`*). The caller only handles Vader values; no pointer type appears in Vader.
 
 ```vader
 @extern(LIBC, "read")
@@ -4052,6 +4052,34 @@ get_console_mode :: fn(h: Handle, @c(.Writes, type = "DWORD") mode: u32[]) -> bo
 The named type must be exactly as wide as one element, and of its signedness when it is an integer, or a native build fails. Any other C type, a struct or a union laid over the elements (`LARGE_INTEGER` over an `i64[]`), only has to be as wide. A byte buffer standing for a larger struct takes no `type`: C receives a `void *`.
 
 It is an error when it is not one plain string, on a parameter that is neither an integer, a distinct type over one, nor an array, on a result that is not an integer or a distinct type over one, and on a `@c_struct` mirror, which names its C type already.
+
+### `CResource`: what C hands out and takes back
+
+Many libraries hand out a pointer that one of their functions takes back: `sqlite3_open` and `sqlite3_close`, `malloc` and `free`. A distinct type over `CResource` (`std/core`) names one such kind, and `@c(frees = f)` above it names the function that takes it back:
+
+```vader
+SQLITE: CLibrary: CLibrary { .headers = ["<sqlite3.h>"], .link = ["sqlite3"] }
+
+@c(frees = sqlite3_close)
+Sqlite3 :: CResource
+
+@extern(SQLITE, "sqlite3_open")
+sqlite3_open :: fn(path: string, @c(.Out) db: Sqlite3 | null) -> i32
+
+@extern(SQLITE, "sqlite3_close")
+sqlite3_close :: fn(db: Sqlite3 | null) -> i32
+```
+
+A resource holds the address C handed out, which Vader code cannot read, and whether it was taken back:
+
+- What C returns or writes through an output of a resource type is a new resource. A NULL is `null` when the declaration admits it, and stops the program otherwise.
+- A call that passes a resource hands C its address. It stops the program, before C runs, when the resource was taken back already: a use after it was freed, or freeing it twice.
+- The call of the function `frees` names marks the resource taken back once C returns. Nothing takes one back on its own: `defer sqlite3_close(db)` does.
+- A resource admits `null` where its type does: passed `null`, C receives NULL.
+
+Each resource is a value of its own: when C hands out an address it handed out before (`sqlite3_db_handle(stmt)` returns the database of a statement), the two resources do not share their state, and taking one back leaves the other as it was.
+
+It is an error when `@c` above a type is not `@c(frees = f)` alone, when the type it stands above is not a distinct type over `CResource`, when a distinct type over `CResource` has no such `@c`, and when `f` is not a function whose one parameter is that type, beside `null` or not. A resource crosses as a parameter, an output or a result: in an array, a `@c_struct` field or the parameter of a callback, it is an error.
 
 ### `@c_refused`: a declaration no use compiles
 

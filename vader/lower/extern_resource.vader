@@ -1,0 +1,259 @@
+// vader/lower/extern_resource: a resource crossing an `@extern`.
+//
+// A resource (`Sqlite3 :: CResource`) holds the address C handed out, and whether
+// the function its type names to take it back (`@c(frees = ...)`) did. Passed to
+// C, it stops the program when it was freed, and hands C its address; the call
+// of that function marks it freed once C returned. What C hands out as a result
+// or an output of a resource type becomes a resource of its own: NULL is `null`
+// where the declaration admits it, and stops the program otherwise. The wrapper
+// of `extern_wrapper.vader` does all of it, on both backends.
+
+module "vader/lower"
+
+Bc :: import "vader/core/bytecode"
+
+import "toolchain/ast"
+import "toolchain/span"
+import "vader/core/mono"
+import "vader/core/types"
+import "vader/front/typecheck"
+import "vader/lower/ir"
+
+// The address a resource holds, as C receives it.
+RESOURCE_ADDRESS :: "address"
+
+// Whether the function its type names took it back.
+RESOURCE_FREED :: "freed"
+
+/// The address the resource `arg`, parameter `index` of `fn_decl`, holds: the
+/// call stops the program when it was freed, and passes `null` for a `null` the
+/// parameter admits.
+///
+/// @param fn_decl  the declaration.
+/// @param index    the rank of the parameter.
+/// @param arg      what the Vader function received for it.
+/// @param kind     its resource type.
+/// @param span     the declaration's span.
+resource_address :: fn(
+    fn_decl: FnDecl,
+    index: i64,
+    arg: LoweredExpr,
+    kind: DistinctType,
+    span: Span,
+) -> LoweredExpr {
+    reason :: "`${extern_symbol_of(fn_decl)}`: `${fn_decl.params[index].name}`, a `${kind.symbol.name}`, was freed already"
+    checked :: checked_address(narrowed_resource(arg, kind, span), reason, span)
+    if equals_type(arg.type, kind) {
+        return checked
+    }
+    return LoweredIf {
+        .span,
+        .type = nullable_pointer(),
+        .cond = type_check(arg, TY_NULL, span),
+        .then_block = null_block(span),
+        .else_block = wrap_as_block(checked, span),
+    }
+}
+
+// `{ if resource.freed { stop } ; resource.address }`.
+checked_address :: fn(resource: LoweredExpr, reason: string, span: Span) -> LoweredExpr = LoweredBlock {
+    .span,
+    .type = nullable_pointer(),
+    .stmts = [stop_if(resource_field(resource, RESOURCE_FREED, TY_BOOL, span), reason, span)],
+    .trailing = resource_field(resource, RESOURCE_ADDRESS, nullable_pointer(), span),
+}
+
+/// `arg.freed = true`, which the call of the function its type names to take it
+/// back runs once C returned. A `null` stays as it is.
+///
+/// @param arg   what the Vader function received for the parameter.
+/// @param kind  its resource type.
+/// @param span  the declaration's span.
+marked_freed :: fn(arg: LoweredExpr, kind: DistinctType, span: Span) -> LoweredStmt {
+    set :: LoweredAssign {
+        .span,
+        .target = resource_field(narrowed_resource(arg, kind, span), RESOURCE_FREED, TY_BOOL, span),
+        .value = LoweredBoolLit {
+            .span,
+            .type = TY_BOOL,
+            .value = true,
+        },
+    }
+    if equals_type(arg.type, kind) {
+        return set
+    }
+    return if_then(maybe_negate(type_check(arg, TY_NULL, span), true, span), [set], span)
+}
+
+/// Whether the `@extern` `entry` is the function the resource type `kind` names
+/// to take it back.
+///
+/// @param entry  the declaration's entry.
+/// @param kind   the resource type of one of its parameters.
+takes_back :: fn(ctx: FnLowerCtx, entry: MonoEntry, kind: DistinctType) -> bool {
+    own :: entry.symbol else return false
+    declaring :: ctx.project.typed.modules[kind.symbol.module] else return false
+    named :: declaring.resource_frees[kind.symbol.id] else return false
+    return named.module == own.module && named.id == own.id
+}
+
+/// The resource C handed out at `pointer`, the result or an output declared
+/// `declared`: NULL is `null` where `declared` admits it, and stops the program
+/// with `refused` otherwise.
+///
+/// @param pointer   what C wrote or returned, a `CPointer | null`, read once.
+/// @param declared  the type the declaration gives it.
+/// @param kind      its resource type.
+/// @param refused   the reason of the stop on a NULL `declared` refuses.
+/// @param span      the declaration's span.
+resource_of :: fn(
+    ctx: FnLowerCtx,
+    pointer: LoweredExpr,
+    declared: Type,
+    kind: DistinctType,
+    refused: string,
+    span: Span,
+) -> LoweredExpr {
+    handed :: synth_entry_symbol(ctx, .Synthetic, "handed")
+    address :: synth_ident(handed, pointer.type, span)
+    bound :: LoweredLet {
+        .span,
+        .name = handed.name,
+        .symbol = handed,
+        .type = pointer.type,
+        .value = pointer,
+    }
+    note_construction(ctx, kind)
+    made :: LoweredStructLit {
+        .span,
+        .type = kind,
+        .fields = [
+            LoweredStructLitField { .name = RESOURCE_ADDRESS, .value = address },
+            LoweredStructLitField {
+                .name = RESOURCE_FREED,
+                .value = LoweredBoolLit {
+                    .span,
+                    .type = TY_BOOL,
+                    .value = false,
+                },
+            },
+        ],
+    }
+    absent :: type_check(address, TY_NULL, span)
+    if equals_type(declared, kind) {
+        return LoweredBlock {
+            .span,
+            .type = kind,
+            .stmts = [bound, stop_if(absent, refused, span)],
+            .trailing = made,
+        }
+    }
+    return LoweredBlock {
+        .span,
+        .type = declared,
+        .stmts = [bound],
+        .trailing = LoweredIf {
+            .span,
+            .type = declared,
+            .cond = absent,
+            .then_block = null_block(span),
+            .else_block = wrap_as_block(made, span),
+        },
+    }
+}
+
+/// `call`, the import's call, with C's result made a resource when the
+/// declaration gives it a resource type.
+///
+/// @param fn_decl      the declaration.
+/// @param call         the call of the import.
+/// @param call_result  the type the declaration is called at: C's result, then
+///                     each output.
+/// @param span         the declaration's span.
+handed_result :: fn(
+    ctx: FnLowerCtx,
+    fn_decl: FnDecl,
+    call: LoweredExpr,
+    call_result: Type,
+    span: Span,
+) -> LoweredExpr {
+    if is_void(call.type) {
+        return call
+    }
+    // C's own result comes first among the outputs.
+    declared :: if call_result is TupleType { call_result.elements[0] } else { call_result }
+    kind :: resource_kind(declared) else return call
+    return resource_of(ctx, call, declared, kind, refused_null(fn_decl, null), span)
+}
+
+/// The reason the call of `fn_decl` stops on a NULL that its result, or its
+/// output `index`, does not admit.
+///
+/// @param fn_decl  the declaration.
+/// @param index    the rank of the output, null for the result.
+refused_null :: fn(fn_decl: FnDecl, index: i64 | null) -> string {
+    symbol :: extern_symbol_of(fn_decl)
+    if index == null {
+        return Bc.undeclared_null_message(symbol)
+    }
+    return "`${symbol}` wrote NULL to `${fn_decl.params[index].name}`, which its declaration does not allow"
+}
+
+/// `call`, then `after`: `{ r :: call ; after ; r }`, or `{ call ; after }` when
+/// it returns nothing. `call` alone when `after` is empty.
+///
+/// @param call   the call of the import.
+/// @param after  what runs once C returned.
+/// @param span   the declaration's span.
+then_after :: fn(ctx: FnLowerCtx, call: LoweredExpr, after: LoweredStmt[], span: Span) -> LoweredExpr {
+    if after.len() == 0 {
+        return call
+    }
+    stmts: LoweredStmt[]: []
+    if is_void(call.type) {
+        stmts.push(LoweredExprStmt { .span, .expr = call })
+        stmts.push_all(after)
+        return mk_void_block(stmts, span)
+    }
+    returned :: synth_entry_symbol(ctx, .Synthetic, "returned")
+    stmts.push(
+        LoweredLet {
+            .span,
+            .name = returned.name,
+            .symbol = returned,
+            .type = call.type,
+            .value = call,
+        },
+    )
+    stmts.push_all(after)
+    return LoweredBlock {
+        .span,
+        .type = call.type,
+        .stmts,
+        .trailing = synth_ident(returned, call.type, span),
+    }
+}
+
+// The resource `arg` holds, `arg` itself when it admits no `null`.
+narrowed_resource :: fn(arg: LoweredExpr, kind: DistinctType, span: Span) -> LoweredExpr {
+    if equals_type(arg.type, kind) {
+        return arg
+    }
+    return LoweredCast {
+        .span,
+        .type = kind,
+        .value = arg,
+    }
+}
+
+// The field `name` of the resource `resource`.
+resource_field :: fn(resource: LoweredExpr, name: string, type: Type, span: Span) -> LoweredExpr =
+    LoweredFieldAccess {
+        .span,
+        .type,
+        .target = resource,
+        .field = name,
+    }
+
+// What C receives for a resource, and hands out as one.
+nullable_pointer :: fn() -> Type = union_of([TY_CPOINTER, TY_NULL])

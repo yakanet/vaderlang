@@ -129,6 +129,9 @@ export CAccess :: enum {
 /// does with the value. The call does what it says, on both engines, and the
 /// caller only handles Vader values. It says at least one of its fields.
 ///
+/// Above a distinct type over `CResource`, `frees` alone names the function that
+/// takes the resource back.
+///
 /// ```
 /// @extern(LIBC, "read")
 /// read :: fn(fd: i32, @c(.Writes, length = count) buffer: u8[], count: u64) -> i64
@@ -139,7 +142,7 @@ export CAccess :: enum {
 /// @extern(LIBC, "strdup")
 /// strdup :: fn(s: string) -> @c(frees = free) string
 /// ```
-export c :: decorator(.Parameter, .Result) {
+export c :: decorator(.Parameter, .Result, .Constant) {
     /// What C does through the address of a parameter. The default, `.Reads`,
     /// only counts when written.
     access: CAccess = .Reads
@@ -148,7 +151,8 @@ export c :: decorator(.Parameter, .Result) {
     /// that gives the length of the result is not returned.
     length: CLength = CLength {}
     /// The function that gives back to C the `string` or array it hands out,
-    /// once the call copied it.
+    /// once the call copied it ; above a resource type, the function that takes
+    /// the resource back.
     frees:  CArgument = CArgument {}
     /// The C spelling of an integer, or of what an array points to (`"size_t"`,
     /// `"unsigned char"`), checked against the header by a native build.

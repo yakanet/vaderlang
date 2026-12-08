@@ -176,6 +176,7 @@ export TypecheckCode :: enum(CodeInfo) {
     UnionVariantsShareTag           { .id = "T3151", .message = "two variants of a union carry the same run-time type" },
     AliasRefersToItself             { .id = "T3152", .message = "a type alias or a distinct type refers to itself" },
     RefusedForeignFunction          { .id = "T3153", .message = "a foreign function its binding refuses is used" },
+    InvalidCResourceDecl            { .id = "T3154", .message = "invalid C resource declaration" },
 }
 
 // Parser-pass codes.

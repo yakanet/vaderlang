@@ -1,0 +1,7 @@
+# stdout
+cleared
+released once
+# stderr
+vader: trap: reached unreachable: `free`: `block`, a `Block`, was freed already
+# exit
+134

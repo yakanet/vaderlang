@@ -1,0 +1,95 @@
+# Lower
+
+## snippet
+  storage
+    const LIBC: CLibrary  data pool #0, element 0
+  snippet.allocate :: fn(size: u64) -> Block | null {  // snippet$allocate
+      {
+          handed: CPointer | null = snippet$allocate$extern_import(size)
+          if handed is null { null } else { Block { .address = handed, .freed = false } } :Block | null
+      } :Block | null
+  }
+  snippet.release :: fn(block: Block) -> void {  // snippet$release
+      {
+          snippet$release$extern_import({
+              if block.freed {
+                  @unreachable("`free`: `block`, a `Block`, was freed already")
+              }
+              block.address
+          } :CPointer | null)
+          block.freed = true
+      }
+  }
+  snippet.clear :: fn(block: Block, value: i32, size: u64) -> CPointer {  // snippet$clear
+      snippet$clear$extern_import({
+          if block.freed {
+              @unreachable("`memset`: `block`, a `Block`, was freed already")
+          }
+          block.address
+      } :CPointer | null, value, size)
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      block: Block = {
+          __fallback_0: Block | null = snippet.allocate(u64(16))
+          if __fallback_0 is null {
+              return 1
+              @unreachable("an `else` clause leaves")
+          } else {
+              Block(__fallback_0)
+          } :Block
+      }
+      snippet.clear(block, 0, u64(16))
+      std.console.println<string>("cleared")
+      snippet.release(block)
+      std.console.println<string>("released once")
+      snippet.release(block)
+      std.console.println<string>("released twice")
+      return 0
+  }
+  snippet$allocate$extern_import :: fn(size: u64) -> CPointer | null
+  snippet$release$extern_import :: fn(block: CPointer | null) -> void
+  snippet$clear$extern_import :: fn(block: CPointer | null, value: i32, size: u64) -> CPointer
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+    struct std.core.CArchive  // std_core$CArchive
+    struct std.core.CFramework  // std_core$CFramework
+    struct std.core.CLibrary  // std_core$CLibrary
+    struct std.core.CResource  // std_core$CResource
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

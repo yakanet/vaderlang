@@ -131,6 +131,9 @@ walk_bodies :: fn(decls: AST.Decl[], typed: TypedProgram, diags: Diagnostic[]) -
     for decl in decls.filter_is<AST.FnDecl>() {
         check_freeing_functions(decl, typed, diags)
     }
+    for decl in decls.filter_is<AST.ConstDecl>() {
+        check_resource_decl(decl, typed, diags)
+    }
     report_literals_past_default(typed, diags)
     for decl in decls.filter_is<AST.FnDecl>() {
         check_extern_source(decl, typed, diags)
