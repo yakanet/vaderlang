@@ -4820,7 +4820,7 @@ export is_absolute :: fn(p: string) -> bool = p.starts_with("/")
 is_absolute :: fn(p: string) -> bool { /* drive letter, UNC */ }
 ```
 
-A bare `@target` marks the **declaration** of a function, carrying its signature, visibility, doc and decorators, and optionally a general body. `@target(.Os, ...)` marks a **body** for the OSes it lists, in any file of the module. A body may come from the linker (`@target(.Windows) @extern(symbol = "CreateFileW")`): the bare form makes a declaration, not the presence of `{ ... }`.
+A bare `@target` marks the **declaration** of a function, carrying its signature, visibility, doc and decorators, and optionally a general body. `@target(.Os, ...)` marks a **body** for the OSes it lists, in any file of the module. A body may come from the linker (`@target(.Windows) @extern(symbol = "CreateFileW")`): the bare form makes a declaration, not the presence of `{ ... }`. Such a body writes the `@c` of its parameters and result itself, in place of any the declaration writes (§13 *`@c`: what C does with a value*), since each OS may spell a C type its own way.
 
 A build keeps one body per declaration, the one listing the target's OS or else the general body, and gives it the parameters, return type and type parameters of the declaration. Bodies not selected are neither resolved nor type-checked; `vader check --target=<os>-<arch>` checks another platform's from any machine.
 
