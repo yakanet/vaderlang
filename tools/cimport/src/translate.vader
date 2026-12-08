@@ -159,6 +159,12 @@ tag_name :: fn(key: string) -> string {
 // The type a typedef chain ends on, `const` kept; a tag or a builtin stays.
 resolve :: fn(t: Translator, c: CType) -> CType {
     if c is CNamed {
+        // A transparent union crosses as its first member: glibc's
+        // `__SOCKADDR_ARG`, a `struct sockaddr *` among others.
+        record :: t.header.records[c.name]
+        if record != null && record.is_transparent && record.fields.len() > 0 {
+            return resolve(t, parse_c_type(record.fields[0].type))
+        }
         def :: t.header.typedefs[c.name] else return c
         under :: resolve(t, parse_c_type(def.type))
         if under is CNamed {
@@ -918,6 +924,32 @@ test_translate_a_reserved_typedef_is_spelled_by_its_public_name :: fn() -> void 
     expected :: """
         @extern(LIB, "kill")
         export kill :: fn(@c(type = "pid_t") pid: i32, @c(type = "__who_t") who: i32) -> i32
+        """
+    assert_eq(function_text(t, f) else "skipped", expected)
+}
+
+@test
+test_translate_a_transparent_union_crosses_as_its_first_member :: fn() -> void {
+    t :: sample_translator()
+    t.header.records["union address"] = CRecord {
+        .key = "union address",
+        .is_union = true,
+        .is_transparent = true,
+        .complete = true,
+        .fields = [CField { .name = "point", .type = "struct point *restrict" }],
+        .file = "t.h",
+    }
+    f :: CFunction {
+        .name = "locate",
+        .type = "int (union address)",
+        .params = [CParam { .name = "at", .type = "" }],
+        .variadic = false,
+        .is_inline = false,
+        .file = "t.h",
+    }
+    expected :: """
+        @extern(LIB, "locate")
+        export locate :: fn(@c(.Writes) at: Point) -> i32
         """
     assert_eq(function_text(t, f) else "skipped", expected)
 }

@@ -10,6 +10,7 @@ module "cimport"
 import "json"
 import "std/collections"
 import "std/fs"
+import "std/iter"
 import "std/numbers"
 import "std/string"
 
@@ -26,6 +27,8 @@ export CRecord :: struct {
     /// typedef that owns it.
     key: string
     is_union: bool
+    /// A union marked `transparent_union`, which C passes as its first member.
+    is_transparent: bool = false
     complete: bool
     fields: CField[]
     file: string
@@ -228,6 +231,7 @@ read_record :: fn(header: Header, cursor: Cursor, node: JsonValue, file: string)
     complete :: member(node, "completeDefinition") is JsonBool
     fields: CField[]: []
     children :: items_at(node, ["inner"]) else []
+    is_transparent :: children.any_match(c -> string_member(c, "kind") == "TransparentUnionAttr")
     for child in children {
         note_location(cursor, member(child, "loc"))
         range :: member(child, "range")
@@ -250,6 +254,7 @@ read_record :: fn(header: Header, cursor: Cursor, node: JsonValue, file: string)
         header.anonymous_records[id] = CRecord {
             .key = "",
             .is_union = tag == "union",
+            .is_transparent,
             .complete = complete,
             .fields = fields,
             .file = file,
@@ -264,6 +269,7 @@ read_record :: fn(header: Header, cursor: Cursor, node: JsonValue, file: string)
     header.records[key] = CRecord {
         .key = key,
         .is_union = tag == "union",
+        .is_transparent,
         .complete = complete,
         .fields = fields,
         .file = file,
@@ -408,4 +414,19 @@ test_read_header_a_typedef_of_a_pointer_names_no_record :: fn() -> void {
     header :: read_header(root, Map<string, string> {})
     typedef :: header.typedefs["point_p"] else panic("no `point_p`")
     assert_eq(typedef.type, "point_t *")
+}
+
+@test
+test_read_header_a_union_marked_transparent :: fn() -> void {
+    root :: parse("""
+        {"inner": [
+            {"id": "0x1", "kind": "RecordDecl", "name": "address", "tagUsed": "union",
+             "completeDefinition": true,
+             "inner": [{"kind": "TransparentUnionAttr"},
+                       {"kind": "FieldDecl", "name": "point", "type": {"qualType": "struct point *"}}]}
+        ]}
+        """) else panic("the AST does not parse")
+    header :: read_header(root, Map<string, string> {})
+    record :: header.records["union address"] else panic("no `union address`")
+    assert(record.is_transparent, "the union is marked transparent")
 }

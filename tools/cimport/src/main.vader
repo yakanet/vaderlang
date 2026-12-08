@@ -6,6 +6,8 @@
 //           --from=sqlite3.h --out=sqlite.vader
 //
 // `--from` keeps what a file declares; `--only=a,b` keeps those functions.
+// `--define=_GNU_SOURCE` defines a macro for the headers, which may declare a
+// function only under one.
 //
 // A module for several targets is merged from one reading per target, each
 // made on its own platform. `--dump=DIR` writes what a reading needs to `DIR`
@@ -32,6 +34,8 @@ Options :: struct {
     constant: string = "LIB"
     headers: string[] = []
     includes: string[] = []
+    /// Macros defined for the headers (`-D`): `NAME` or `NAME=VALUE`.
+    defines: string[] = []
     from: string[] = []
     only: string[] = []
     cc: string = ""
@@ -53,6 +57,7 @@ read_options :: fn(args: string[]) -> Options {
             "--constant" -> o.constant = value
             "--header"   -> o.headers.push(value)
             "--include"  -> o.includes.push(value)
+            "--define"   -> o.defines.push(value)
             "--from"     -> o.from.push(value)
             "--only"     -> o.only = value.split(",")
             "--cc"       -> o.cc = value
@@ -81,14 +86,29 @@ compiler_of :: fn(o: Options) -> string {
 ast_of :: fn(o: Options) -> string | null =
     run_compiler(o, ["-fsyntax-only", "-Xclang", "-ast-dump=json"])
 
+// What a native build compiles before the headers of a binding: the standard it
+// asks for (`vader/pipeline/emit.vader`) and the macro `runtime/c/vader.h`
+// defines first. A view reads the headers as the build includes them, or it
+// declares what the build does not see, or misses what it does (glibc gates
+// `posix_spawn_file_actions_addchdir_np` behind `_GNU_SOURCE`).
+BUILD_STANDARD :: "-std=c11"
+BUILD_PRELUDE :: """
+    #if defined(__linux__) && !defined(_GNU_SOURCE) && !defined(_DEFAULT_SOURCE)
+    #define _GNU_SOURCE
+    #endif
+    """
+
 // What `flags` make the compiler write for a unit that includes every header.
 run_compiler :: fn(o: Options, flags: string[]) -> string | null {
-    source :: o.headers.map(h -> "#include ${h}\n").collect().join("")
-    argv: string[]: [compiler_of(o)]
+    source :: BUILD_PRELUDE + o.headers.map(h -> "#include ${h}\n").collect().join("")
+    argv: string[]: [compiler_of(o), BUILD_STANDARD]
     argv.push_all(flags)
     argv.push_all(["-x", "c", "-"])
     for dir in o.includes {
         argv.push("-I${dir}")
+    }
+    for macro in o.defines {
+        argv.push("-D${macro}")
     }
     r :: spawn(argv, SpawnOptions { .input = source }) else {
         eprintln("cannot run ${argv[0]}: ${r.msg}")
