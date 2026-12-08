@@ -354,9 +354,10 @@ pointer_parameter :: fn(
             spelled :: if element == scalar { integer_typedef(t, c.pointee, scalar) } else { "" }
             access :: write_access(pointee.is_const)
             // One number C writes (`int *status`) is a cell the call returns;
-            // bytes, a `const` pointer and what may be an array are arrays, the
-            // safe side: a cell C writes several numbers into loses them.
-            if !is_array && !pointee.is_const && element != "u8" {
+            // bytes, wide text, a `const` pointer and what may be an array are
+            // arrays, the safe side: a cell C writes several numbers into loses
+            // them.
+            if !is_array && !pointee.is_const && element != "u8" && !is_wide_char(t, c.pointee) {
                 return Mapped {
                     .text = scalar,
                     .access,
@@ -419,14 +420,16 @@ is_handed_out :: fn(t: Translator, key: string) -> bool {
 // shows it written `T *`. A `void *` an unsigned integer follows is a buffer of
 // that many bytes: C reads a `const` one (`write`), and writes another unless
 // the function hands out a pointer, which makes it an address C manages
-// (`realloc`, `mmap`). Anything else maps as `parameter` says, and a pointer an
-// integer follows is an array it counts.
+// (`realloc`, `mmap`). Only a `void *` the parameter writes: a typedef of one
+// (`HANDLE`, `LPVOID`) names what it holds, which no size reveals. Anything else
+// maps as `parameter` says, and a pointer an integer follows is an array it
+// counts.
 parameter_at :: fn(t: Translator, f: CFunctionType, i: i64, as_pointer: bool) -> Mapped | Skipped {
     params :: f.params
-    c :: resolve(t, params[i])
+    written :: params[i]
     counted :: i + 1 < params.len() && is_integer(t, params[i + 1])
-    if c is CPointerTo && i + 1 < params.len() && is_unsigned_integer(t, params[i + 1]) {
-        pointee :: resolve(t, c.pointee)
+    if written is CPointerTo && i + 1 < params.len() && is_unsigned_integer(t, params[i + 1]) {
+        pointee :: resolve(t, written.pointee)
         hands_out :: resolve(t, f.result) is CPointerTo
         if pointee is CNamed && pointee.name == "void" && (pointee.is_const || !hands_out) {
             return Mapped { .text = "u8[]", .access = write_access(pointee.is_const) }
@@ -454,6 +457,21 @@ is_unsigned_integer :: fn(t: Translator, written: CType) -> bool {
 }
 
 is_const_written :: fn(c: CType) -> bool = c is CNamed && c.is_const
+
+// The types of a wide character, which a typedef may name (`WCHAR`).
+WIDE_CHARACTERS :: ["wchar_t", "char16_t", "char32_t"]
+
+// Whether `written` is a wide character, through the typedefs that name it.
+is_wide_char :: fn(t: Translator, written: CType) -> bool {
+    if written !is CNamed {
+        return false
+    }
+    if written.name in WIDE_CHARACTERS {
+        return true
+    }
+    def :: t.header.typedefs[written.name] else return false
+    return is_wide_char(t, parse_c_type(def.type))
+}
 
 // `.Writes` for what C may write through, "" for what it only reads.
 write_access :: fn(read_only: bool) -> string = if read_only { "" } else { ".Writes" }
@@ -740,9 +758,14 @@ enum_text :: fn(t: Translator, key: string) -> string {
 import "std/testing"
 
 // A translator over a header declaring the opaque `struct db`, the complete
-// `struct point`, and the integer typedefs `size_t`, `Bytef` and `int8_t`.
+// `struct point`, the integer typedefs `size_t`, `Bytef` and `int8_t`, the
+// pointer typedef `HANDLE`, and the wide text `LPWSTR` over `WCHAR`.
 sample_translator :: fn() -> Translator {
     header :: Header {}
+    header.typedefs["HANDLE"] = CTypedef { .name = "HANDLE", .type = "void *", .file = "t.h" }
+    header.typedefs["wchar_t"] = CTypedef { .name = "wchar_t", .type = "unsigned short", .file = "t.h" }
+    header.typedefs["WCHAR"] = CTypedef { .name = "WCHAR", .type = "wchar_t", .file = "t.h" }
+    header.typedefs["LPWSTR"] = CTypedef { .name = "LPWSTR", .type = "WCHAR *", .file = "t.h" }
     header.typedefs["size_t"] = CTypedef { .name = "size_t", .type = "unsigned long", .file = "t.h" }
     header.typedefs["Bytef"] = CTypedef { .name = "Bytef", .type = "unsigned char", .file = "t.h" }
     header.typedefs["int8_t"] = CTypedef { .name = "int8_t", .type = "signed char", .file = "t.h" }
@@ -952,4 +975,16 @@ test_translate_a_transparent_union_crosses_as_its_first_member :: fn() -> void {
         export locate :: fn(@c(.Writes) at: Point) -> i32
         """
     assert_eq(function_text(t, f) else "skipped", expected)
+}
+
+@test
+test_translate_a_typedef_of_a_void_pointer_a_size_follows_is_no_buffer :: fn() -> void {
+    text :: extern_of("wait", "unsigned int (HANDLE, unsigned int)", ["handle", "milliseconds"])
+    assert(text.ends_with("fn(handle: CPointer | null, milliseconds: u32) -> u32\n"), text)
+}
+
+@test
+test_translate_wide_text_c_writes_is_an_array :: fn() -> void {
+    text :: extern_of("temp_path", "unsigned int (unsigned int, LPWSTR)", ["size", "buffer"])
+    assert(text.ends_with("fn(size: u32, @c(.Writes, type = \"WCHAR\") buffer: u16[]) -> u32\n"), text)
 }
