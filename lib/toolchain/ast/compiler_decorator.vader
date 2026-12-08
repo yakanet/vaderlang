@@ -201,6 +201,7 @@ c_field_rank :: fn(name: string) -> i64 = match name {
     "length" -> 1
     "frees"  -> 2
     "type"   -> 3
+    "error"  -> 4
     _        -> -1
 }
 

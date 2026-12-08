@@ -53,3 +53,32 @@ type, once, not to each function that hands one out (`sqlite3_open`,
 - A resource does not cross inside an array, a `@c_struct` field or the
   parameter of a callback: each would need the address read or the object
   rebuilt at that place.
+
+## Addendum: a failure C reports, and where the facts live
+
+C often reports a failure in the address it hands out: NULL with `errno`
+beside it (`opendir`), or a sentinel that is not NULL (`INVALID_HANDLE_VALUE`).
+`@c(error = g)` above the resource type names a function
+`fn(address: i64) -> E | null`, which the call runs right after C; what it
+reports is returned in place of a resource, so a function handing one out is
+declared `K | E`.
+
+That rule is checked where the function handing the resource out is declared,
+which may be another module than the type, and `E` may be a third module's.
+The typecheck keeps its tables per module, so the facts had to reach the
+checking module some way. Three ways were weighed:
+
+- a table shared by every module, as the contracts of `@returns` are: a copy of
+  what belongs to the type, wired through the orchestrator, the publication
+  between modules and the language server's cache;
+- the wrapper written as Vader source, as an interceptor's is, so that typing
+  it checks everything: the resource types would have to be recognised by name
+  before resolution, wherever a signature writes them (behind an alias, in a
+  union), a second resolver for types;
+- the facts on the type itself.
+
+**The facts live on the type.** `DistinctType` carries what the `@c` above a
+resource type names (`frees`, `error`), as the resolver bound them; every
+module that reads the type reads them. The one fact a type cannot carry, the
+type of the function `error` names, is read from the module that declares it,
+by a check that runs once every module is declared.

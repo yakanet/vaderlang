@@ -129,8 +129,9 @@ export CAccess :: enum {
 /// does with the value. The call does what it says, on both engines, and the
 /// caller only handles Vader values. It says at least one of its fields.
 ///
-/// Above a distinct type over `CResource`, `frees` alone names the function that
-/// takes the resource back.
+/// Above a distinct type over `CResource`, `frees` names the function that takes
+/// the resource back, and `error`, when C reports a failure in the address it
+/// hands out, the function that reads it.
 ///
 /// ```
 /// @extern(LIBC, "read")
@@ -157,6 +158,10 @@ export c :: decorator(.Parameter, .Result, .Constant) {
     /// The C spelling of an integer, or of what an array points to (`"size_t"`,
     /// `"unsigned char"`), checked against the header by a native build.
     type:   string = ""
+    /// Above a resource type, the function `fn(address: i64) -> E | null` that
+    /// reads a failure in the address C handed out, right after the call: its
+    /// `E` is what the call returns instead of the resource.
+    error:  CArgument = CArgument {}
 }
 
 /// On an `@extern` function: the function is declared, as its header has it, but

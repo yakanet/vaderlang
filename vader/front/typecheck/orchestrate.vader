@@ -314,6 +314,7 @@ check_project_modules :: fn(
     }
     // Once every body is typed : the cycles run through any module.
     reject_growing_recursion(per_module, diags)
+    check_resource_crossings(per_module, visible, project.entry, diags)
     propagate_type_param_observation(per_module, diags, visible)
     above :: stage_tables(first_typed, visible, wire_targets)
     if entry_typed == null || entry_loaded == null {

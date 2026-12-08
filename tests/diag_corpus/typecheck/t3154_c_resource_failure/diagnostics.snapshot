@@ -1,0 +1,4 @@
+[19:26] error[T3154] invalid C resource declaration: `error` names a function `fn(address: i64) -> E | null`, which reads a failure in the address C handed out, got `fn(i32) -> BlockError | null`
+[40:58] error[T3154] invalid C resource declaration: `Block` fails with `BlockError`, which its `error` reports: C hands it out as `Block | BlockError`, maybe beside `null`, got `Block | null`
+[43:56] error[T3154] invalid C resource declaration: `Plain` names no `error`: C hands it out as `Plain`, maybe beside `null`, got `BlockError | Plain`
+[46:22] error[T3154] invalid C resource declaration: a resource parameter is `Block`, maybe beside `null`, got `Block | BlockError`

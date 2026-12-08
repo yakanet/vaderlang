@@ -1,8 +1,8 @@
 [16:1] error[T3154] invalid C resource declaration: `@c` stands above a resource type, a distinct type over `CResource`
 [17:1] warning[W0007] declaration is never used in its module: `Pointer` is never used
-[20:1] error[T3154] invalid C resource declaration: `Written` takes `@c(frees = f)`, `f` the function that frees it, and no other field of `@c`
+[20:1] error[T3154] invalid C resource declaration: `Written` takes `@c(frees = f)`, `f` the function that frees it, maybe beside `error = g`, and no other field of `@c`
 [20:1] warning[W0007] declaration is never used in its module: `Written` is never used
-[22:1] error[T3154] invalid C resource declaration: `Unnamed` takes `@c(frees = f)`, `f` the function that frees it, and no other field of `@c`
+[22:1] error[T3154] invalid C resource declaration: `Unnamed` takes `@c(frees = f)`, `f` the function that frees it, maybe beside `error = g`, and no other field of `@c`
 [22:1] warning[W0007] declaration is never used in its module: `Unnamed` is never used
 [24:12] error[T3154] invalid C resource declaration: `frees` names a function whose one parameter is `Other`, maybe beside `null`, got `fn(Block) -> void`
 [25:1] warning[W0007] declaration is never used in its module: `Other` is never used

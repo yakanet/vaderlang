@@ -1,0 +1,44 @@
+// A resource whose type names the function that reads a failure in the address C
+// handed out: NULL with a code the library keeps, or the sentinel `-1`. The call
+// returns the failure in place of the resource, as a result or through an output.
+// The type and that function are another module's, the function private to it.
+
+module "snippet"
+
+import "snippet/pool"
+import "std/console"
+
+@c_header("helper.h")
+@extern
+slot_take :: fn(number: i32) -> Slot | SlotError
+
+@c_header("helper.h")
+@extern
+slot_take_into :: fn(number: i32, @c(.Out) slot: Slot | SlotError) -> i32
+
+@c_header("helper.h")
+@extern
+slot_number :: fn(slot: Slot) -> i32
+
+shown :: fn(taken: Slot | SlotError) -> string {
+    if taken is SlotError {
+        return "error ${taken.code}"
+    }
+    return "slot ${slot_number(taken)}"
+}
+
+main :: fn() -> i32 {
+    first :: slot_take(1)
+    second :: slot_take(2)
+    println("${shown(first)}, ${shown(second)}")
+    println("full: ${shown(slot_take(3))}")
+    println("refused: ${shown(slot_take(-1))}")
+    if first is Slot {
+        slot_give(first)
+    }
+    [asked, third] :: slot_take_into(3)
+    println("into ${asked}: ${shown(third)}")
+    [_, fourth] :: slot_take_into(4)
+    println("into a full pool: ${shown(fourth)}")
+    return 0
+}

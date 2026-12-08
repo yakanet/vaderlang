@@ -187,7 +187,7 @@ erase_ranges :: fn(t: Type) -> Type {
     }
     return match t {
         is RangeType    -> range_representation(t)
-        is DistinctType -> mk_distinct(t.symbol, erase_ranges(t.backing))
+        is DistinctType -> DistinctType { ...t, .backing = erase_ranges(t.backing) }
         is StructType   -> mk_struct(t.symbol, erase_ranges_each(t.args))
         is TraitType    -> TraitType { ...t, .args = erase_ranges_each(t.args) }
         is ArrayType    -> mk_array(erase_ranges(t.element))
@@ -235,7 +235,7 @@ export laid_out_unions :: fn(t: Type) -> Type {
     }
     return match t {
         is UnionType    -> union_of(erase_ranges_each(t.variants))
-        is DistinctType -> mk_distinct(t.symbol, laid_out_unions(t.backing))
+        is DistinctType -> DistinctType { ...t, .backing = laid_out_unions(t.backing) }
         is StructType   -> mk_struct(t.symbol, laid_out_unions_each(t.args))
         is TraitType    -> TraitType { ...t, .args = laid_out_unions_each(t.args) }
         is ArrayType    -> mk_array(laid_out_unions(t.element))

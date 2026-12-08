@@ -453,9 +453,11 @@ export TypedProgram :: struct {
     /// `decl_types`: every parameter in the order C takes them, and C's own
     /// result. Its `decl_types` entry is the call (`extern_call_type`).
     extern_c_types: Map<i32, Type> = Map<i32, Type> {}
-    /// The function each resource type of the module names to take it back
-    /// (`@c(frees = ...)` above `Name :: CResource`), by the type's symbol id.
-    resource_frees: Map<i32, Symbol> = Map<i32, Symbol> {}
+    /// The type each `@extern` of the module that passes a resource to C or
+    /// hands one out is declared with, by its symbol id, before its call takes
+    /// another (`extern_call_type`): what it hands out is checked once every
+    /// module is declared (`check_resource_crossings`).
+    resource_crossings: Map<i32, FnType> = Map<i32, FnType> {}
 
     /// The type of every impl member, and of every trait member with a default
     /// body, keyed by the member's node id: a member has no resolver `Symbol`, and

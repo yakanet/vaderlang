@@ -1,0 +1,16 @@
+// `error` reads a failure in what C hands out of a resource type: it stands above
+// that type, not on a parameter or a result of an `@extern`.
+
+module "main"
+
+LIBC :: CLibrary { .name = "", .headers = ["<stdlib.h>"] }
+
+failed :: fn(address: i64) -> string | null = null
+
+@extern(LIBC, "malloc")
+allocate :: fn(@c(type = "size_t", error = failed) size: u64) -> CPointer | null
+
+main :: fn() -> i32 {
+    allocate(16)
+    return 0
+}

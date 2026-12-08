@@ -1,0 +1,252 @@
+// vader/front/typecheck/c_resource: a resource type, and the `@extern` functions
+// that pass one to C or hand one out.
+//
+// A distinct type over `CResource` (`Dir :: CResource`) names one kind of
+// resource, and the `@c` above it the functions that go with it: `frees` takes a
+// resource back, `error` reads a failure in the address C handed out. The type
+// carries both (`CResourceFacts`), so a module that imports it reads what the
+// declaring module wrote. The failure `error` reports may be a type of a third
+// module: what an `@extern` hands out is checked once every module is declared
+// (`check_resource_crossings`).
+
+module "vader/front/typecheck"
+
+import "std/collections"
+import "std/iter"
+import "toolchain/diagnostics"
+import "vader/core/symbol"
+import "vader/core/types"
+import "vader/front/resolver"
+
+AST :: import "toolchain/ast"
+
+/// Whether the `@extern` `decl` passes or returns a resource: a parameter, an
+/// output or its result holds a resource type. The call then hands C the address
+/// the resource holds, and makes one of what C hands out.
+///
+/// @param decl         a function declaration.
+/// @param params       the type of each of its parameters, as declared.
+/// @param return_type  its result, as declared, or the type of its call.
+export crosses_a_resource :: fn(decl: AST.FnDecl, params: Type[], return_type: Type) -> bool {
+    if !AST.has_compiler_decorator(decl.decorators, .Extern) {
+        return false
+    }
+    results: Type[]: if return_type is TupleType { return_type.elements } else { [return_type] }
+    return params.any_match((t) -> resource_kind(t) != null)
+        || results.any_match((t) -> resource_kind(t) != null)
+}
+
+/// The resource type `t` holds: `t` itself, beside `null` or not, or the one
+/// member of a union that is a distinct type over `CResource`, beside the failure
+/// its `error` reports.
+///
+/// @param t  the type of a parameter or a result.
+/// @return   null for a type that holds no resource, or two kinds of them.
+export resource_kind :: fn(t: Type) -> DistinctType | null {
+    if t is DistinctType && is_c_resource(t) {
+        return t
+    }
+    if t !is UnionType {
+        return null
+    }
+    kinds :: t.variants.filter_is<DistinctType>().filter((v) -> is_c_resource(v)).collect()
+    if kinds.len() != 1 {
+        return null
+    }
+    return kinds[0]
+}
+
+/// What the `@c` above the constant `decl` names, as the resolver bound it: null
+/// when it names no `frees`, which `check_resource_decl` reports on a resource
+/// type.
+///
+/// @param decl      a constant declaring a type.
+/// @param resolved  its module.
+export resource_facts :: fn(decl: AST.ConstDecl, resolved: ResolvedModule) -> CResourceFacts | null {
+    frees :: bound_function(AST.c_field(decl.decorators, "frees"), resolved) else return null
+    return CResourceFacts {
+        .frees,
+        .error = bound_function(AST.c_field(decl.decorators, "error"), resolved),
+    }
+}
+
+// The function `named`, a field of `@c`, refers to as the resolver bound it: null
+// for anything but a name, and for a name it did not bind.
+bound_function :: fn(named: AST.Expr | null, resolved: ResolvedModule) -> Symbol | null {
+    if named !is AST.IdentExpr {
+        return null
+    }
+    return resolved.idents[named.span.hash()]
+}
+
+/// The function `bound`, a symbol of `CResourceFacts`, refers to: `bound` itself,
+/// or the declaration an import binding stands for, as the module that wrote it
+/// sees it.
+///
+/// @param bound    `frees` or `error`, as the resolver bound it.
+/// @param modules  the typed modules, the one declaring the resource type among
+///                 them.
+export resource_function :: fn(bound: Symbol, modules: Map<string, TypedProgram>) -> Symbol {
+    writing :: modules[bound.module] else return bound
+    targets :: writing.import_targets else return bound
+    return resolve_import_redirect(bound, targets)
+}
+
+/// What a function `fn(address: i64) -> E | null`, the type of an `error`,
+/// reports: `E`.
+///
+/// @param t  the type of the function.
+/// @return   null for a function of any other shape.
+export failure_of :: fn(t: Type) -> Type | null {
+    if t !is FnType || t.params.len() != 1 || !equals_type(t.params[0], TY_I64) {
+        return null
+    }
+    failure :: subtract_type(t.return_type, TY_NULL)
+    if failure is NeverType || equals_type(failure, t.return_type) {
+        return null
+    }
+    return failure
+}
+
+// ---- the declaration --------------------------------------------------------
+
+/// Check the `@c` above the constant `decl`: a distinct type over `CResource`
+/// carries `@c(frees = f)`, maybe beside `error = g`, and nothing else; `f` is a
+/// function whose one parameter is that type, beside `null` or not, and `g` one
+/// `fn(address: i64) -> E | null`. No other constant carries a `@c`.
+///
+/// @param decl   a constant of the module.
+/// @param typed  the module, its constants declared.
+/// @param diags  receives T3154 for a declaration that breaks one of these.
+export check_resource_decl :: fn(decl: AST.ConstDecl, typed: TypedProgram, diags: Diagnostic[]) -> void {
+    sym :: symbol_declared_at(typed.resolved, decl.name_span) else return
+    declared :: typed.resolved.alias_types[sym.id]
+    c :: AST.find_compiler_decorator(decl.decorators, .C)
+    if declared == null || !is_c_resource(declared) {
+        if c != null {
+            detail :: "`@c` stands above a resource type, a distinct type over `CResource`"
+            diags.push(typecheck_error(.InvalidCResourceDecl, c.span, detail))
+        }
+        return
+    }
+    named :: AST.c_field(decl.decorators, "frees")
+    if c == null || named == null || has_other_c_field(decl.decorators) {
+        detail :: "`${decl.name}` takes `@c(frees = f)`, `f` the function that frees it, maybe beside `error = g`, and no other field of `@c`"
+        diags.push(typecheck_error(.InvalidCResourceDecl, decl.name_span, detail))
+        return
+    }
+    t :: check_expr(named, null, typed, diags)
+    if named !is AST.IdentExpr || !takes_one(t, declared) {
+        detail :: "`frees` names a function whose one parameter is `${decl.name}`, maybe beside `null`, got `${display_type(t)}`"
+        diags.push(typecheck_error(.InvalidCResourceDecl, named.span, detail))
+        return
+    }
+    failing :: AST.c_field(decl.decorators, "error") else return
+    reads :: check_expr(failing, null, typed, diags)
+    if failing !is AST.IdentExpr || failure_of(reads) == null {
+        detail :: "`error` names a function `fn(address: i64) -> E | null`, which reads a failure in the address C handed out, got `${display_type(reads)}`"
+        diags.push(typecheck_error(.InvalidCResourceDecl, failing.span, detail))
+    }
+}
+
+// Whether `t` is a function whose one parameter is the resource type `kind`,
+// beside `null` or not.
+takes_one :: fn(t: Type, kind: Type) -> bool =
+    t is FnType && t.params.len() == 1 && equals_type(subtract_type(t.params[0], TY_NULL), kind)
+
+// Whether `decorators` write a field of `@c` a resource type does not take.
+has_other_c_field :: fn(decorators: AST.Decorator[]) -> bool =
+    ["access", "length", "type"].any_match((name) -> AST.c_field(decorators, name) != null)
+
+// ---- what crosses -----------------------------------------------------------
+
+/// Check every `@extern` of `per_module` that passes or hands out a resource,
+/// once every module is declared: a resource parameter is `K` or `K | null`;
+/// what C hands out of a type whose `error` reports `E` is `K | E`, and of any
+/// other type `K`, beside `null` or not.
+///
+/// @param per_module  the modules of the stage, declared.
+/// @param visible     every module typed so far: the one that declares the
+///                    function an `error` names among them.
+/// @param entry       the entry module, whose diagnostics go to `diags`; another
+///                    module's go to its own.
+/// @param diags       receives T3154.
+export check_resource_crossings :: fn(
+    per_module: Map<string, TypedProgram>,
+    visible: Map<string, TypedProgram>,
+    entry: string,
+    diags: Diagnostic[],
+) -> void {
+    for [id, typed] in per_module {
+        sink :: if id == entry { diags } else { typed.resolved.diags }
+        for [symbol_id, declared] in typed.resource_crossings {
+            decl :: typed.fn_decls[symbol_id] else continue
+            check_crossing(decl, declared, visible, sink)
+        }
+    }
+}
+
+// The parameters and the result of `decl`, an `@extern` declared `declared`.
+check_crossing :: fn(
+    decl: AST.FnDecl,
+    declared: FnType,
+    visible: Map<string, TypedProgram>,
+    diags: Diagnostic[],
+) -> void {
+    for i in 0..<declared.params.len() {
+        t :: declared.params[i]
+        kind :: resource_kind(t) else continue
+        fault :: if is_output_param(decl.params[i]) {
+            handed_fault(t, kind, visible)
+        } else {
+            passed_fault(t, kind)
+        }
+        if fault != null {
+            diags.push(typecheck_error(.InvalidCResourceDecl, decl.params[i].span, fault))
+        }
+    }
+    kind :: resource_kind(declared.return_type) else return
+    fault :: handed_fault(declared.return_type, kind, visible) else return
+    written :: decl.return_type
+    span :: if written == null { decl.name_span } else { written.span }
+    diags.push(typecheck_error(.InvalidCResourceDecl, span, fault))
+}
+
+// What is wrong with `passed`, a parameter holding the resource type `kind`, or
+// null.
+passed_fault :: fn(passed: Type, kind: DistinctType) -> string | null {
+    if equals_type(subtract_type(passed, TY_NULL), kind) {
+        return null
+    }
+    return "a resource parameter is `${kind.symbol.name}`, maybe beside `null`, got `${display_type(passed)}`"
+}
+
+// What is wrong with `handed`, what C hands out of the resource type `kind`, or
+// null.
+handed_fault :: fn(handed: Type, kind: DistinctType, visible: Map<string, TypedProgram>) -> string | null {
+    // A type with no `frees` is reported where it is declared.
+    facts :: kind.resource else return null
+    rest :: subtract_type(subtract_type(handed, kind), TY_NULL)
+    name :: kind.symbol.name
+    bound :: facts.error else {
+        if rest is NeverType {
+            return null
+        }
+        return "`${name}` names no `error`: C hands it out as `${name}`, maybe beside `null`, got `${display_type(handed)}`"
+    }
+    // A misdeclared `error` is reported where the type is declared.
+    failure :: reported_failure(bound, visible) else return null
+    if equals_type(rest, failure) {
+        return null
+    }
+    return "`${name}` fails with `${display_type(failure)}`, which its `error` reports: C hands it out as `${name} | ${display_type(failure)}`, maybe beside `null`, got `${display_type(handed)}`"
+}
+
+// What the function `bound`, the `error` of a resource type, reports: null when
+// it is not of the shape an `error` takes.
+reported_failure :: fn(bound: Symbol, visible: Map<string, TypedProgram>) -> Type | null {
+    reads :: resource_function(bound, visible)
+    owner :: visible[reads.module] else return null
+    t :: owner.decl_types[reads.id] else return null
+    return failure_of(t)
+}

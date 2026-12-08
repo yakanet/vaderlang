@@ -314,7 +314,7 @@ check_const_value :: fn(cd: AST.ConstDecl, typed: TypedProgram, diags: Diagnosti
         // body-typing pass ALSO writes `alias_types`, so without it the
         // transparent backing would clobber the DistinctType earlier passes
         // registered.
-        typed.resolved.alias_types[sym.id] = alias_for(sym, alias_ty, cd, chosen)
+        typed.resolved.alias_types[sym.id] = alias_for(sym, alias_ty, cd, chosen, typed.resolved)
         return
     }
     got :: check_expr(cd.value, annot, typed, diags)

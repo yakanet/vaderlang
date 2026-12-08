@@ -70,6 +70,20 @@ export DistinctType :: struct {
     /// (`val_type_of_type`, `array_backing`, `struct_backing`, ...)
     /// rather than assume a primitive.
     backing: Type
+    /// What the `@c` above a resource type (`Dir :: CResource`) names, null for
+    /// any other distinct type. Carried by the type, so a module that only
+    /// imports it reads the facts of the module that declares it.
+    resource: CResourceFacts | null = null
+}
+
+/// The functions a resource type names in its `@c`, as the resolver bound
+/// them: an import binding is followed where they are read.
+export CResourceFacts :: struct {
+    /// `frees`: the function that takes the resource back.
+    frees: Symbol
+    /// `error`: the function that reads a failure in the address C handed out,
+    /// null when the type names none.
+    error: Symbol | null = null
 }
 
 /// A range of integers, `Int in lo..=hi` : a refinement of the integer, held in
