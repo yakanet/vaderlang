@@ -635,14 +635,20 @@ signature_text :: fn(shape: FnShape) -> string {
 }
 
 // The `@extern` of `shape`, declared under the Vader name `name`.
-extern_text :: fn(t: Translator, shape: FnShape, name: string) -> string {
-    notes :: shape.params
-        .filter(p -> p.mapped.note != "")
-        .map(p -> "// `${p.name}`: ${p.mapped.note}.\n")
-        .collect()
-    declaration :: "export ${name} :: ${signature_text(shape)}\n"
-    return "${notes.join("")}@extern(${t.library}, \"${shape.symbol}\")\n${declaration}"
-}
+extern_text :: fn(t: Translator, shape: FnShape, name: string) -> string =
+    "${notes_text(shape)}${binding_text(t, shape, "export ${name}")}"
+
+// The `@extern` of `shape` and the declaration `declared` (`export f`, or the
+// bare name of a `@target` body) it binds, without the notes.
+binding_text :: fn(t: Translator, shape: FnShape, declared: string) -> string =
+    "@extern(${t.library}, \"${shape.symbol}\")\n${declared} :: ${signature_text(shape)}\n"
+
+// The comment lines a caller of `shape` must read, one per parameter that has one.
+notes_text :: fn(shape: FnShape) -> string = shape.params
+    .filter(p -> p.mapped.note != "")
+    .map(p -> "// `${p.name}`: ${p.mapped.note}.\n")
+    .collect()
+    .join("")
 
 // The `@c(...) ` that precedes a mapped parameter or result, "" when it says
 // nothing.

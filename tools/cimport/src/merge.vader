@@ -278,9 +278,14 @@ shapes_of :: fn(v: View) -> Map<string, FnShape> {
     return out
 }
 
-// One `@extern` per OS, then the `@target` declaration that dispatches to them
+// A `@target` declaration whose bodies are the `@extern` of each OS, when every
+// view takes and returns the same Vader types and only their `@c` differs;
+// otherwise one `@extern` per OS, and the declaration that dispatches to them
 // when one signature can stand for all.
 per_target_text :: fn(bindings: Binding[], name: string) -> string {
+    if has_one_signature(bindings) {
+        return extern_bodies_text(bindings, name)
+    }
     sb :: StringBuilder {}
     for b in bindings {
         sb.append(extern_text(b.view.translator, b.own, own_name(name, b.view)))
@@ -301,6 +306,50 @@ per_target_text :: fn(bindings: Binding[], name: string) -> string {
 }
 
 own_name :: fn(name: string, v: View) -> string = "${name}_${v.os.to_lower()}"
+
+// Whether every binding takes and returns the same Vader types, under the
+// names every view shares, whatever its `@c`: a call returns the outputs and
+// cells its `@c` makes, so those must agree too.
+has_one_signature :: fn(bindings: Binding[]) -> bool {
+    first :: bindings[0].shared
+    return bindings.all_match(b -> {
+        plain_signature(b.shared) == plain_signature(first)
+            && returned_text(b.shared) == returned_text(first)
+    })
+}
+
+// The signature of `shape` without its `@c`: what the declaration of a group
+// says, which each body binds by position.
+plain_signature :: fn(shape: FnShape) -> string {
+    params :: shape.params
+        .map(p -> Parameter { .name = p.name, .mapped = Mapped { .text = p.mapped.text } })
+        .collect()
+    return signature_text(FnShape {
+        .symbol = shape.symbol,
+        .params,
+        .result = Mapped { .text = shape.result.text },
+    })
+}
+
+// The declaration, then one `@extern` body per distinct way the views bind it,
+// for the OSes that bind it so.
+extern_bodies_text :: fn(bindings: Binding[], name: string) -> string {
+    sb :: StringBuilder {}
+    sb.append("@target\nexport ${name} :: ${plain_signature(bindings[0].shared)}\n")
+    // Bodies that differ in their notes alone stay apart: each keeps its own.
+    keys :: bindings
+        .map(b -> "${notes_text(b.shared)}\n${binding_text(b.view.translator, b.shared, name)}")
+        .collect()
+    for key in keys.distinct() {
+        members :: (0..<bindings.len()).filter(i -> keys[i] == key).collect()
+        oses :: members.map(i -> ".${bindings[i].view.os}").collect()
+        b :: bindings[members[0]]
+        sb.append(notes_text(b.shared))
+        sb.append("@target(${oses.join(", ")})\n")
+        sb.append(binding_text(b.view.translator, b.shared, name))
+    }
+    return sb.to_string()
+}
 
 // The signature a dispatch declares: the views' own where they agree, the
 // widest integer where only the width differs. Its parameters are the call's
@@ -563,17 +612,14 @@ test_merge_a_width_that_differs_is_converted_by_the_dispatch :: fn() -> void {
 }
 
 @test
-test_merge_a_function_one_view_lacks_is_dispatched_where_it_is :: fn() -> void {
+test_merge_a_function_one_view_lacks_is_bound_where_it_is :: fn() -> void {
     f :: function_of("getpagesize", "int (void)", [])
     expected :: """
-        @extern(LIB, "getpagesize")
-        export getpagesize_darwin :: fn() -> i32
-
         @target
         export getpagesize :: fn() -> i32
         @target(.Darwin)
-        getpagesize :: fn() -> i32 =
-            getpagesize_darwin()
+        @extern(LIB, "getpagesize")
+        getpagesize :: fn() -> i32
         """
     views :: [view_of("Darwin", [f]), view_of("Linux", [])]
     assert_eq(section_of(views, "functions"), expected.trim())
@@ -660,18 +706,50 @@ test_merge_a_mirror_that_differs_is_written_per_os_behind_an_alias :: fn() -> vo
 }
 
 @test
-test_merge_a_dispatch_takes_the_alias_of_a_mirror_that_differs :: fn() -> void {
+test_merge_a_mirror_that_differs_binds_through_its_alias :: fn() -> void {
     f :: function_of("move", "void (const struct point *)", ["p"])
     views :: darwin_and_linux(f, f)
     with_linux_record(views, "struct point", [CField { .name = "x", .type = "long" }])
     expected :: """
-        @extern(LIB, "move")
-        export move_linux :: fn(@c(.Reads) p: PointLinux) -> void
-
         @target
         export move :: fn(p: Point) -> void
+        @target(.Darwin, .Linux)
+        @extern(LIB, "move")
+        move :: fn(@c(.Reads) p: Point) -> void
         """
-    assert(section_of(views, "functions").contains(expected.trim()), "dispatch of `move`")
+    assert_eq(section_of(views, "functions"), expected.trim())
+}
+
+@test
+test_merge_a_c_type_one_view_spells_is_written_on_its_body :: fn() -> void {
+    f :: function_of("clock_getres", "int (clockid_t)", ["clock"])
+    views :: darwin_and_linux(f, f)
+    views[0].translator.header.typedefs["clockid_t"] = CTypedef {
+        .name = "clockid_t",
+        .type = "enum clockid",
+        .file = "t.h",
+    }
+    views[1].translator.header.typedefs["clockid_t"] = CTypedef {
+        .name = "clockid_t",
+        .type = "int",
+        .file = "t.h",
+    }
+    views[0].translator.header.enums["enum clockid"] = CEnum {
+        .key = "enum clockid",
+        .constants = [CConstant { .name = "REALTIME", .value = 0 }],
+        .file = "t.h",
+    }
+    expected :: """
+        @target
+        export clock_getres :: fn(clock: i32) -> i32
+        @target(.Darwin)
+        @extern(LIB, "clock_getres")
+        clock_getres :: fn(clock: i32) -> i32
+        @target(.Linux)
+        @extern(LIB, "clock_getres")
+        clock_getres :: fn(@c(type = "clockid_t") clock: i32) -> i32
+        """
+    assert_eq(section_of(views, "functions"), expected.trim())
 }
 
 @test
