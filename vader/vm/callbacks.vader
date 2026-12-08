@@ -198,3 +198,27 @@ float_argument :: fn(kind: bc.ValType, value: f64) -> Value {
     }
     return F64Val(value)
 }
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_callbacks_a_program_binds_outlive_its_main :: fn() -> void {
+    module :: main_module(["module demo", "type 0 scalar i32", "fn 0 main () -> i32"], [
+        "i32.const 0",
+        "return",
+    ]) else return
+    first :: prepared(module) else return
+    second :: prepared(module) else return
+    slots :: vm_callbacks()
+    slots[0] = Binding { .state = first, .function = 0, .address = 0 }
+
+    ran_first :: exec(first, [])
+    assert(ran_first is Ok, "the first program runs")
+    assert(slots[0] != null, "a slot the program bound stays bound once its `main` returned")
+
+    ran_second :: exec(second, [])
+    assert(ran_second is Ok, "the second program runs")
+    assert(slots[0] == null, "another program starting frees the slot")
+}

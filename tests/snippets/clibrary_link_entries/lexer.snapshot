@@ -70,11 +70,11 @@
 [17:14-17:16] InterpolationOpen  "\${"
 [17:16-17:25] Ident              "cube_root"
 [17:25-17:26] LParen             "("
-[17:26-17:30] FloatLit           "27.0" =27.0
-[17:30-17:31] RParen             ")"
-[17:31-17:32] InterpolationClose "}"
-[17:32-17:33] StringEnd          "\""
-[17:33-17:34] RParen             ")"
+[17:26-17:29] FloatLit           "8.0" =8.0
+[17:29-17:30] RParen             ")"
+[17:30-17:31] InterpolationClose "}"
+[17:31-17:32] StringEnd          "\""
+[17:32-17:33] RParen             ")"
 [18:1-18:1  ] Newline            "\n"
 [18:5-18:11 ] KwReturn           "return"
 [18:12-18:13] IntLit             "0" =0n

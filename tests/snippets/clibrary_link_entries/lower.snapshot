@@ -5,7 +5,7 @@
     const LIBM: CLibrary  data pool #0, element 0
   snippet.cube_root :: fn(x: f64) -> f64  // snippet$cube_root
   snippet.main :: fn() -> i32 {  // snippet$main
-      std.console.println<string>(std.core.f64.to_string(snippet.cube_root(27.0)))
+      std.console.println<string>(std.core.f64.to_string(snippet.cube_root(8.0)))
       return 0
   }
   concat_2 :: fn(p0: string, p1: string) -> string {

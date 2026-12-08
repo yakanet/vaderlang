@@ -14,6 +14,6 @@ LIBM :: CLibrary {
 cube_root :: fn(x: f64) -> f64
 
 main :: fn() -> i32 {
-    println("${cube_root(27.0)}")
+    println("${cube_root(8.0)}")
     return 0
 }

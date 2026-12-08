@@ -30,7 +30,7 @@ impl 7 std_core$ByteAccess
 export main 0
 
 fn 0 snippet$main () -> i32
-  f64.const 27.0 4628293042053316608
+  f64.const 8.0 4620693217682128896
   call.import 0   ; snippet$cube_root
   call 2   ; std_core$f64$Display$to_string
   call 29   ; std_console$println__string

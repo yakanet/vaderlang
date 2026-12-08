@@ -818,7 +818,7 @@ static int32_t snippet$main(void) {
 	vader_string_t* gc_atom_roots[1] = { &t1 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 0u, NULL, NULL, 0u, NULL, 1u, gc_atom_roots };
 	vader_gc_top = &gc_frame;
-	t0 = vader_host_snippet$cube_root(27.0);
+	t0 = vader_host_snippet$cube_root(8.0);
 	t1 = std_core$f64$Display$to_string(t0);
 	std_console$println__string(t1);
 	{ vader_gc_top = gc_frame.prev; return INT32_C(0); }

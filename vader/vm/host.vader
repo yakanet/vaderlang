@@ -1286,6 +1286,17 @@ import "std/testing"
     assert(ffi_symbol(process, "strlen") != 0, "strlen must resolve")
 }
 
+// glibc's `libm.so` is a linker script naming the real library, which the
+// loader must follow as the linker does.
+@test test_ffi_opens_the_math_library_by_name :: fn() -> void {
+    if current_os() == .Windows {
+        return
+    }
+    math :: ffi_open("m")
+    assert(math != 0, "the math library must open by name")
+    assert(ffi_symbol(math, "cbrt") != 0, "cbrt must resolve")
+}
+
 @test test_ffi_missing_symbol_reports_zero :: fn() -> void {
     process :: ffi_open("")
     assert_eq(ffi_symbol(process, "vader_symbol_that_cannot_exist"), 0)
