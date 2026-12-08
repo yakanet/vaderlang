@@ -13,12 +13,12 @@ int32_t unsetenv(const char* name);  // system_posix$sys_unsetenv
 
 /* FILE_SYSTEM (system/posix): <dirent.h>, <fcntl.h>, <stdlib.h>, <sys/stat.h> */
 int32_t chmod(const char* path, uint32_t mode);  // system_posix$sys_chmod
-int32_t closedir(void* dir);  // system_posix$sys_closedir
+int32_t closedir(void* dir);  // system_posix$sys_closedir$extern_import
 int32_t fcntl(int32_t fd, int32_t cmd, ...);  // system_posix$sys_fcntl, variadic: int32_t arg
 int32_t mkdir(const char* path, uint32_t mode);  // system_posix$sys_mkdir
 int32_t open(const char* path, int32_t flags, ...);  // system_posix$sys_open, variadic: int32_t mode
-void* opendir(const char* path);  // system_posix$sys_opendir
-void* readdir(void* dir);  // system_posix$sys_readdir
+void* opendir(const char* path);  // system_posix$sys_opendir$extern_import
+void* readdir(void* dir);  // system_posix$sys_readdir$extern_import
 void* realpath(const char* path, void* resolved);  // system_posix$sys_realpath
 
 /* KERNEL32 (system/windows), library kernel32: <windows.h> */
