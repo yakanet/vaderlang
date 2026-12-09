@@ -36,7 +36,9 @@ export sqlite3_close :: fn(arg0: Sqlite3) -> i32
 ```
 
 Every function can be called from here on, as in C: nothing is checked that
-C does not check.
+C does not check. Names follow Vader's: `sqlite3_open` for a function,
+`Sqlite3` for a type, and an enum's variants drop the words their C constants
+all start with (`KEY_SPACE` of `KeyboardKey` is `Space`).
 
 ## Mark what Vader should check
 
@@ -95,7 +97,9 @@ A binding that covers part of a library on purpose lists that part with
 headers otherwise.
 
 To change an option, edit the `// cimport:` line (`--only=...` to add a
-function) and update. An option given on the command line beside `--update`
+function) and update. The folders it names (`--include`, the folder of a
+`--view`) are relative to the module's folder, as a `CLibrary`'s `include` is:
+`cimport` writes them so, and an update reads them so from any directory. An option given on the command line beside `--update`
 serves that run only.
 
 ## Several targets
@@ -134,5 +138,4 @@ any machine into one module, a function that differs going behind `@target`.
 - The update checks symbols and parameter counts. The types of the
   parameters are checked by the native build, which compiles every call
   against the header's prototype.
-- An option holding a space cannot be recorded, and `--view` folders are read
-  from the directory `cimport` runs in.
+- An option holding a space cannot be recorded.

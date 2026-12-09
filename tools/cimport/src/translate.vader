@@ -11,6 +11,7 @@
 
 module "cimport"
 
+import "std/ascii"
 import "std/collections"
 import "std/iter"
 import "std/string"
@@ -742,15 +743,38 @@ enum_text :: fn(t: Translator, key: string) -> string {
     sb :: StringBuilder {}
     sb.append("export ${type_name(t, key)} :: enum(i32) {\n")
     seen :: Set<i64> {}
-    for c in found.constants {
+    names :: variant_names(found.constants.map(c -> c.name).collect())
+    for i in 0..<found.constants.len() {
+        c :: found.constants[i]
         if !seen.add(c.value) {
             sb.append("    // ${c.name} = ${c.value}: same value as an earlier variant\n")
             continue
         }
-        sb.append("    ${pascal_case(c.name)} = ${c.value},\n")
+        sb.append("    ${names[i]} = ${c.value},\n")
     }
     sb.append("}\n")
     return sb.to_string()
+}
+
+// The variants of an enum whose C constants are `names`, without the words
+// every one of them starts with, which the enum's name already says:
+// `KEY_SPACE` of `KeyboardKey` is `Space`. Every name keeps one word, and a
+// first word that would start with a digit keeps the word before it
+// (`SDL_KEY_0` beside `SDL_KEY_A` is `Key0`).
+variant_names :: fn(names: string[]) -> string[] {
+    words :: names.map(n -> n.split("_").filter(w -> w != "").collect()).collect()
+    if words.is_empty() || words.any_match(w -> w.is_empty()) {
+        return names.map(pascal_case).collect()
+    }
+    first :: words[0]
+    shared := 0
+    for words.all_match(w -> shared < w.len() - 1 && w[shared] == first[shared]) {
+        shared += 1
+    }
+    for shared > 0 && words.any_match(w -> is_digit_byte(w[shared].byte_at(0))) {
+        shared -= 1
+    }
+    return words.map(w -> pascal_case(w[shared..<w.len()].join("_"))).collect()
 }
 
 // ---- tests ----------------------------------------------------------------
@@ -987,4 +1011,20 @@ test_translate_a_typedef_of_a_void_pointer_a_size_follows_is_no_buffer :: fn() -
 test_translate_wide_text_c_writes_is_an_array :: fn() -> void {
     text :: extern_of("temp_path", "unsigned int (unsigned int, LPWSTR)", ["size", "buffer"])
     assert(text.ends_with("fn(size: u32, @c(.Writes, type = \"WCHAR\") buffer: u16[]) -> u32\n"), text)
+}
+
+@test
+test_translate_enum_variants_drop_the_prefix_they_share :: fn() -> void {
+    names :: variant_names(["KEY_NULL", "KEY_SPACE", "KEY_LEFT_CONTROL"])
+    assert_eq(names.join(","), "Null,Space,LeftControl")
+}
+
+@test
+test_translate_a_variant_left_on_a_digit_keeps_the_word_before :: fn() -> void {
+    assert_eq(variant_names(["SDL_KEY_A", "SDL_KEY_0"]).join(","), "KeyA,Key0")
+}
+
+@test
+test_translate_a_lone_variant_keeps_its_last_word :: fn() -> void {
+    assert_eq(variant_names(["MOUSE_BUTTON_LEFT"]).join(","), "Left")
 }

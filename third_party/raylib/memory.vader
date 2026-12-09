@@ -1,0 +1,56 @@
+// third_party/raylib/memory: textures and sounds loaded from bytes the
+// program holds, such as a file baked in by `@comptime`, which then needs no
+// file beside it.
+//
+// Each goes through raylib's image or wave, which it releases once the texture
+// or the sound holds the data.
+
+module "raylib"
+
+// ---- textures -------------------------------------------------------------
+
+/// Load an image file held in memory into GPU memory.
+///
+/// @param file_type  the file's extension, dot included: `".png"`.
+/// @param data       the file's bytes.
+/// @return           the texture, or `null` when the bytes do not decode
+///                   (raylib logs why).
+export load_texture_from_memory :: fn(file_type: string, data: u8[]) -> Texture2D | null {
+    image :: load_image_from_memory(file_type, data, i32(data.len()))
+    if !is_image_valid(image) {
+        return null
+    }
+    texture :: load_texture_from_image(image)
+    unload_image(image)
+    if !is_texture_valid(texture) {
+        return null
+    }
+    return texture
+}
+
+/// A black texture of `width` by `height` pixels in GPU memory, in raylib's RGBA
+/// layout: `update_texture` then fills it with one RGBA pixel per `u32`.
+export load_blank_texture :: fn(width: i32, height: i32) -> Texture2D {
+    image :: gen_image_color(width, height, BLACK)
+    texture :: load_texture_from_image(image)
+    unload_image(image)
+    return texture
+}
+
+// ---- sounds ---------------------------------------------------------------
+
+/// Load a sound file held in memory.
+///
+/// @param file_type  the file's extension, dot included: `".wav"`.
+/// @param data       the file's bytes.
+/// @return           the sound, or `null` when the bytes do not decode (raylib
+///                   logs why).
+export load_sound_from_memory :: fn(file_type: string, data: u8[]) -> Sound | null {
+    wave :: load_wave_from_memory(file_type, data, i32(data.len()))
+    if !is_wave_valid(wave) {
+        return null
+    }
+    sound :: load_sound_from_wave(wave)
+    unload_wave(wave)
+    return sound
+}
