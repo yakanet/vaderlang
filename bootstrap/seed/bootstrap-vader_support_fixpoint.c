@@ -172,7 +172,7 @@ void* vader_support_fixpoint$components_bottom_up(void* l0) {
 	vader_array_t* _a8_arr = vader_array_new(34u, 0u, 8u, 703u);
 	l7 = (void*) _a8_arr;
 	vader_struct_vader_support_fixpoint$TarjanWalk_t* _a9_obj = (vader_struct_vader_support_fixpoint$TarjanWalk_t*) vader_gc_alloc(sizeof(vader_struct_vader_support_fixpoint$TarjanWalk_t));
-	vader_obj_header_init(_a9_obj, 2251u);
+	vader_obj_header_init(_a9_obj, 2252u);
 	_a9_obj->f_order = l2;
 	_a9_obj->f_low = l3;
 	_a9_obj->f_on_stack = l4;

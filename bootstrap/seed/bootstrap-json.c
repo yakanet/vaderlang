@@ -277,7 +277,7 @@ static void* json$parse_array(void* l0, int32_t l1) {
 		t0 = l3.payload.obj;
 		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_array_t* _a0_arr = vader_array_new(490u, 0u, 0u, 2524u);
+	vader_array_t* _a0_arr = vader_array_new(490u, 0u, 0u, 2525u);
 	l4 = (void*) _a0_arr;
 	json$skip_ws(l0);
 	t1 = json$at_end(l0);
@@ -525,7 +525,7 @@ static vader_box_t json$parse_number(void* l0) {
 		t3 = ((double) l7.payload.f);
 		{ vader_box_t __vret = vader_box_f64(661u, t3); vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if (!(l7.tag == 1245u)) {
+	if (!(l7.tag == 1246u)) {
 		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 	}
 	t2 = json$fail(l0, 2896u);
@@ -558,7 +558,7 @@ static void* json$parse_object(void* l0, int32_t l1) {
 	}
 	vader_array_t* _a0_arr = vader_array_new(32u, 0u, 0u, 699u);
 	l4 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_new(490u, 0u, 0u, 2524u);
+	vader_array_t* _a1_arr = vader_array_new(490u, 0u, 0u, 2525u);
 	l5 = (void*) _a1_arr;
 	vader_array_t* _a2_arr = vader_array_new(33u, 0u, 7u, 702u);
 	l6 = (void*) _a2_arr;
@@ -679,7 +679,7 @@ static vader_box_t json$parse_string(void* l0) {
 			vader_array_t* _a0_arr = vader_array_new(32u, 0u, 0u, 699u);
 			t0 = (void*) _a0_arr;
 			vader_struct_std_string__builder$StringBuilder_t* _a1_obj = (vader_struct_std_string__builder$StringBuilder_t*) vader_gc_alloc(sizeof(vader_struct_std_string__builder$StringBuilder_t));
-			vader_obj_header_init(_a1_obj, 1247u);
+			vader_obj_header_init(_a1_obj, 1248u);
 			_a1_obj->f_parts = t0;
 			l8 = (void*) _a1_obj;
 			t1 = ((vader_struct_json$Parser_t*) l0)->f_src;

@@ -152,7 +152,7 @@ static inline int64_t vader_host_system_posix$sys_write(int32_t a0, void* a1, in
 	return r;
 }
 
-static inline vader_box_t vader_host_system_posix$sys_opendir(vader_string_t a0) {
+static inline vader_box_t vader_host_system_posix$sys_opendir$extern_import(vader_string_t a0) {
 	const char* c0 = vader_string_to_cstr(a0);
 	VADER_FOREIGN_ENTER("opendir");
 	const void* r = opendir(c0);
@@ -161,9 +161,10 @@ static inline vader_box_t vader_host_system_posix$sys_opendir(vader_string_t a0)
 	return r == NULL ? vader_box_null() : vader_box_i64(701u, (int64_t) (intptr_t) (void*) r);
 }
 
-static inline int32_t vader_host_system_posix$sys_closedir(void* a0) {
+static inline int32_t vader_host_system_posix$sys_closedir$extern_import(vader_box_t a0) {
+	void* p0 = a0.tag == VADER_BOX_TAG_NULL ? NULL : (void*) (intptr_t) a0.payload.i;
 	VADER_FOREIGN_ENTER("closedir");
-	int32_t r = closedir(a0);
+	int32_t r = closedir(p0);
 	VADER_FOREIGN_LEAVE();
 	return r;
 }
@@ -200,9 +201,10 @@ static inline int32_t vader_host_system_posix$sys_fstat(int32_t a0, void* a1) {
 	return r;
 }
 
-static inline vader_box_t vader_host_system_posix$sys_readdir(void* a0) {
+static inline vader_box_t vader_host_system_posix$sys_readdir$extern_import(vader_box_t a0) {
+	void* p0 = a0.tag == VADER_BOX_TAG_NULL ? NULL : (void*) (intptr_t) a0.payload.i;
 	VADER_FOREIGN_ENTER("readdir");
-	const void* r = readdir(a0);
+	const void* r = readdir(p0);
 	VADER_FOREIGN_LEAVE();
 	return r == NULL ? vader_box_null() : vader_box_i64(701u, (int64_t) (intptr_t) (void*) r);
 }
@@ -375,4 +377,7 @@ static inline void* vader_host___copy__vader_emit_c_ast_CAssign(void* a0) {
 #pragma GCC diagnostic pop
 
 bool system_posix$Fd$Equals$equals$guard(int32_t l0, vader_box_t l1);
+int32_t system_posix$sys_closedir(void* l0);
+void* system_posix$sys_opendir(vader_string_t l0);
+vader_box_t system_posix$sys_readdir(void* l0);
 vader_string_t system_posix$up_to_nul(void* l0);

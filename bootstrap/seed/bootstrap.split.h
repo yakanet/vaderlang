@@ -496,6 +496,7 @@ typedef struct vader_struct_std_core$Buffer_t vader_struct_std_core$Buffer_t;
 typedef struct vader_struct_std_core$CArchive_t vader_struct_std_core$CArchive_t;
 typedef struct vader_struct_std_core$CFramework_t vader_struct_std_core$CFramework_t;
 typedef struct vader_struct_std_core$CLibrary_t vader_struct_std_core$CLibrary_t;
+typedef struct vader_struct_std_core$CResource_t vader_struct_std_core$CResource_t;
 typedef struct vader_struct_std_core$Cancelled_t vader_struct_std_core$Cancelled_t;
 typedef struct vader_struct_std_core$DecimalParts_t vader_struct_std_core$DecimalParts_t;
 typedef struct vader_struct_std_core$Range__i64_t vader_struct_std_core$Range__i64_t;
@@ -4950,6 +4951,11 @@ struct vader_struct_std_core$CLibrary_t {
 	void* f_archives;
 	void* f_system;
 	void* f_link;
+};
+struct vader_struct_std_core$CResource_t {
+	vader_obj_header_t header;
+	vader_box_t f_address;
+	bool f_freed;
 };
 struct vader_struct_std_core$Cancelled_t {
 	vader_obj_header_t header;

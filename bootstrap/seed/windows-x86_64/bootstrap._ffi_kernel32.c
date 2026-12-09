@@ -93,29 +93,28 @@ void* vader_host_system_windows$create_file_w(void* a0, uint32_t a1, uint32_t a2
 	return (void*) r;
 }
 
-void* vader_host_system_windows$find_first_file(void* a0, void* a1) {
+vader_box_t vader_host_system_windows$find_first_file$extern_import(void* a0, void* a1) {
 	vader_slice_t s0 = vader_array_bytes((vader_array_t*) a0);
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	VADER_FOREIGN_ENTER("FindFirstFileW");
 	const void* r = FindFirstFileW(s0.ptr, (void*) s1.ptr);
 	VADER_FOREIGN_LEAVE();
-	if (r == NULL) {
-		vader_trap("`FindFirstFileW` returned NULL, which its declaration does not allow");
-	}
-	return (void*) r;
+	return r == NULL ? vader_box_null() : vader_box_i64(701u, (int64_t) (intptr_t) (void*) r);
 }
 
-bool vader_host_system_windows$find_next_file(void* a0, void* a1) {
+bool vader_host_system_windows$find_next_file$extern_import(vader_box_t a0, void* a1) {
+	void* p0 = a0.tag == VADER_BOX_TAG_NULL ? NULL : (void*) (intptr_t) a0.payload.i;
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	VADER_FOREIGN_ENTER("FindNextFileW");
-	bool r = FindNextFileW(a0, (void*) s1.ptr);
+	bool r = FindNextFileW(p0, (void*) s1.ptr);
 	VADER_FOREIGN_LEAVE();
 	return r;
 }
 
-bool vader_host_system_windows$find_close(void* a0) {
+bool vader_host_system_windows$find_close$extern_import(vader_box_t a0) {
+	void* p0 = a0.tag == VADER_BOX_TAG_NULL ? NULL : (void*) (intptr_t) a0.payload.i;
 	VADER_FOREIGN_ENTER("FindClose");
-	bool r = FindClose(a0);
+	bool r = FindClose(p0);
 	VADER_FOREIGN_LEAVE();
 	return r;
 }

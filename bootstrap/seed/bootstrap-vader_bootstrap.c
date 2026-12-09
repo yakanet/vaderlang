@@ -29,10 +29,10 @@ int32_t vader_bootstrap$main(void* l0) {
 	l1 = std_path$to_path(t2);
 	vader_array_t* _a1_arr = vader_array_new(32u, 0u, 0u, 699u);
 	l2 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_new(470u, 0u, 13u, 2262u);
+	vader_array_t* _a2_arr = vader_array_new(470u, 0u, 13u, 2263u);
 	l3 = (void*) _a2_arr;
 	vader_struct_vader_pipeline$BuildRequest_t* _a3_obj = (vader_struct_vader_pipeline$BuildRequest_t*) vader_gc_alloc(sizeof(vader_struct_vader_pipeline$BuildRequest_t));
-	vader_obj_header_init(_a3_obj, 2228u);
+	vader_obj_header_init(_a3_obj, 2229u);
 	_a3_obj->f_emit = 2257u;
 	_a3_obj->f_out = 0u;
 	_a3_obj->f_release = true;

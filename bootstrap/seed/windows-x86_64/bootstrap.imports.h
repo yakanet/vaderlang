@@ -211,9 +211,9 @@ extern bool vader_host_system_windows$write_file$extern_import(void* a0, void* a
 extern int32_t vader_host_system_windows$multi_byte_to_wide_char(uint32_t a0, uint32_t a1, vader_string_t a2, int32_t a3, void* a4, int32_t a5);
 extern int32_t vader_host_system_windows$wide_char_to_multi_byte(uint32_t a0, uint32_t a1, void* a2, int32_t a3, void* a4, int32_t a5, vader_box_t a6, vader_box_t a7);
 extern void* vader_host_system_windows$create_file_w(void* a0, uint32_t a1, uint32_t a2, vader_box_t a3, uint32_t a4, uint32_t a5, vader_box_t a6);
-extern void* vader_host_system_windows$find_first_file(void* a0, void* a1);
-extern bool vader_host_system_windows$find_next_file(void* a0, void* a1);
-extern bool vader_host_system_windows$find_close(void* a0);
+extern vader_box_t vader_host_system_windows$find_first_file$extern_import(void* a0, void* a1);
+extern bool vader_host_system_windows$find_next_file$extern_import(vader_box_t a0, void* a1);
+extern bool vader_host_system_windows$find_close$extern_import(vader_box_t a0);
 extern uint32_t vader_host_system_windows$get_environment_variable_w(void* a0, void* a1, uint32_t a2);
 extern bool vader_host_system_windows$get_console_mode$extern_import(void* a0, void* a1);
 extern bool vader_host_system_windows$set_console_mode(void* a0, uint32_t a1);
@@ -228,9 +228,12 @@ extern bool vader_host_system_windows$query_performance_frequency$extern_import(
 void std_console$stderr_is_console$keep(void);
 void std_console$stdout_is_console$keep(void);
 bool system_windows$Handle$Equals$equals$guard(void* l0, vader_box_t l1);
+bool system_windows$find_close(void* l0);
 uint32_t system_windows$find_data_attributes(void* l0);
 vader_string_t system_windows$find_data_name(void* l0);
 uint32_t system_windows$find_data_reparse_tag(void* l0);
+void* system_windows$find_first_file(void* l0, void* l1);
+bool system_windows$find_next_file(void* l0, void* l1);
 vader_string_t system_windows$from_wide(void* l0, int32_t l1);
 void system_windows$get_console_mode(void* l0, bool* __o0, uint32_t* __o1);
 void system_windows$get_file_size_ex(void* l0, bool* __o0, int64_t* __o1);

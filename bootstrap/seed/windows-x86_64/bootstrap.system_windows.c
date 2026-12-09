@@ -19,6 +19,22 @@ bool system_windows$Handle$Equals$equals$guard(void* l0, vader_box_t l1) {
 	return false;
 }
 
+bool system_windows$find_close(void* l0) {
+	bool l1;
+	bool t0;
+	void** gc_raw_roots[1] = { &l0 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_top = &gc_frame;
+	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
+	if (!(t0)) {
+		l1 = vader_host_system_windows$find_close$extern_import(((vader_struct_std_core$CResource_t*) l0)->f_address);
+		((vader_struct_std_core$CResource_t*) l0)->f_freed = true;
+		{ bool __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
+	}
+	vader_unreachable("`FindClose`: `handle`, a `FindHandle`, was freed already");
+	vader_gc_top = gc_frame.prev;
+}
+
 uint32_t system_windows$find_data_attributes(void* l0) {
 	uint32_t t0;
 	t0 = system_windows$u32_at(l0, INT64_C(0));
@@ -68,6 +84,49 @@ uint32_t system_windows$find_data_reparse_tag(void* l0) {
 	uint32_t t0;
 	t0 = system_windows$u32_at(l0, INT64_C(18));
 	return t0;
+}
+
+void* system_windows$find_first_file(void* l0, void* l1) {
+	vader_box_t l2 = vader_box_null();
+	bool l3;
+	void* t0;
+	int64_t t1;
+	void* t2 = NULL;
+	vader_box_t* gc_roots[1] = { &l2 };
+	void** gc_raw_roots[3] = { &l0, &l1, &t2 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_top = &gc_frame;
+	l2 = vader_host_system_windows$find_first_file$extern_import(l0, l1);
+	if (l2.tag == 0u) {
+		l3 = true;
+	} else {
+		t0 = ((void*) (intptr_t) l2.payload.i);
+		t1 = (int64_t) (void*) t0;
+		l3 = t1 == INT64_C(-1);
+	}
+	if (l3) {
+		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL).payload.obj; }
+	}
+	vader_struct_std_core$CResource_t* _a0_obj = (vader_struct_std_core$CResource_t*) vader_gc_alloc(sizeof(vader_struct_std_core$CResource_t));
+	vader_obj_header_init(_a0_obj, 1211u);
+	_a0_obj->f_address = l2;
+	_a0_obj->f_freed = false;
+	t2 = (void*) _a0_obj;
+	{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
+}
+
+bool system_windows$find_next_file(void* l0, void* l1) {
+	bool t0;
+	void** gc_raw_roots[2] = { &l0, &l1 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_top = &gc_frame;
+	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
+	if (!(t0)) {
+		t0 = vader_host_system_windows$find_next_file$extern_import(((vader_struct_std_core$CResource_t*) l0)->f_address, l1);
+		{ bool __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	}
+	vader_unreachable("`FindNextFileW`: `handle`, a `FindHandle`, was freed already");
+	vader_gc_top = gc_frame.prev;
 }
 
 vader_string_t system_windows$from_wide(void* l0, int32_t l1) {
