@@ -4,7 +4,8 @@
 functions, types and constants it can map as a Vader module of `@extern`
 declarations. The module is then yours: you mark what Vader should check, and
 `cimport --update` brings it up to date when the header changes, keeping what
-you wrote.
+you wrote. Why it works this way: ADR 0212
+(`docs/adr/0212-a-generated-binding-is-the-developers-source.md`).
 
 ## Generate
 
@@ -133,8 +134,8 @@ any machine into one module, a function that differs going behind `@target`.
 - A type you rename is generated again under its own name when a new
   function uses it: the update warns when the two are `@c_struct` mirrors of
   one C struct.
-- A function you delete comes back on the next update: narrow `--from` or
-  `--only` on the `// cimport:` line instead.
+- A function you delete comes back on the next update: list the functions
+  the binding keeps in `--only` on the `// cimport:` line instead.
 - The update checks symbols and parameter counts. The types of the
   parameters are checked by the native build, which compiles every call
   against the header's prototype.
