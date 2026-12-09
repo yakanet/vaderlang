@@ -104,6 +104,7 @@ internal class VaderRunConfiguration(
 // console. The CLI writes UTF-8 whatever the system's charset.
 internal fun startVaderProcess(arguments: List<String>, workDirectory: String?): ProcessHandler {
     val commandLine = GeneralCommandLine(listOf(vaderBinary()) + arguments)
+        .withVaderHome()
         .withCharset(Charsets.UTF_8)
         .withWorkDirectory(workDirectory)
     val handler = ProcessHandlerFactory.getInstance().createColoredProcessHandler(commandLine)

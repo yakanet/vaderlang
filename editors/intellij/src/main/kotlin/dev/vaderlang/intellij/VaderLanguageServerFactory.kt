@@ -51,7 +51,7 @@ private class VaderFormattingFeature : LSPFormattingFeature() {
 
 private class VaderConnectionProvider(project: Project) : OSProcessStreamConnectionProvider() {
     init {
-        val cmd = GeneralCommandLine(vaderBinary(), "lsp")
+        val cmd = GeneralCommandLine(vaderBinary(), "lsp").withVaderHome()
         // Spawn from the project root so the server's library probe (its
         // `<cwd>/lib` fallback) resolves the workspace library, mirroring how the
         // VSCode client launches it.

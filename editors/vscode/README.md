@@ -21,7 +21,7 @@ The extension spawns the Vader CLI to host the Language Server. Install the `vad
 
 ## Settings
 
-- `vader.lsp.path` (default `"vader"`): path to the Vader CLI binary. Supports `${workspaceFolder}` interpolation.
+- `vader.lsp.path` (default `"vader"`): path to the Vader CLI binary. Supports `${workspaceFolder}` interpolation. An absolute path reads its own library: the extension sets `VADER_HOME` to the first folder above the binary whose `lib/` holds the standard library (the bundle beside a `dist/` binary, the checkout above `build/vader`), for the language server, the debugger and the tests alike.
 - `vader.lsp.args` (default `["lsp"]`): arguments passed to the binary to start the language server. Supports `${workspaceFolder}` interpolation.
 - `vader.lsp.trace.server`: `off` / `messages` / `verbose`. Controls the verbosity of the `Vader Language Server` output channel.
 

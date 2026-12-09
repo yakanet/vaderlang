@@ -12,6 +12,7 @@ import { type ChildProcess, spawn } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
+import { homeEnvironment } from "./home";
 
 // One event of the report. A field is there for the events that carry it.
 interface ReportEvent {
@@ -148,6 +149,7 @@ class VaderTests {
     return new Promise((resolve) => {
       const child = spawn(this.binary(), ["test", "--list", "--reporter=json", file], {
         cwd: project,
+        env: { ...process.env, ...homeEnvironment(this.binary()) },
         stdio: ["ignore", "pipe", "ignore"],
       });
       this.listings.set(file, child);
@@ -265,7 +267,10 @@ class VaderTests {
   private runJob(run: vscode.TestRun, job: Job): Promise<void> {
     return new Promise((resolve) => {
       const filtered = filterArguments(job.filters);
-      const child = spawn(this.binary(), ["test", "--reporter=json", ...filtered, job.entry], { cwd: job.project });
+      const child = spawn(this.binary(), ["test", "--reporter=json", ...filtered, job.entry], {
+        cwd: job.project,
+        env: { ...process.env, ...homeEnvironment(this.binary()) },
+      });
       // A write to a process that is gone fails: its `error` or its exit says why.
       child.stdin?.on("error", () => {});
       child.stdin?.end(job.filters.join("\n"));

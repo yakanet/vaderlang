@@ -1,5 +1,6 @@
 package dev.vaderlang.intellij
 
+import com.intellij.execution.configurations.GeneralCommandLine
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.Service
@@ -43,3 +44,30 @@ internal class VaderSettings : PersistentStateComponent<VaderSettings.State> {
 
 // The `vader` binary the plugin runs: the configured path, else the one on $PATH.
 internal fun vaderBinary(): String = VaderSettings.getInstance().lspPath.trim().ifEmpty { "vader" }
+
+// What proves a folder is a library root: the compiler's `LIBRARY_ROOT_MARKER`
+// (`vader/front/resolver/module.vader`), under `lib/`.
+private const val LIBRARY_MARKER = "lib/std/io/io.vader"
+
+// The toolchain the configured binary belongs to: the first folder, from the
+// binary's own up, that holds a library. A `dist/` bundle holds it beside the
+// binary, a checkout one folder above `build/vader`. Null for a bare name the
+// PATH resolves, or when no folder holds one.
+internal fun vaderHome(): String? {
+    val binary = java.io.File(vaderBinary())
+    if (!binary.isAbsolute) return null
+    var dir: java.io.File? = binary.parentFile
+    while (dir != null) {
+        if (java.io.File(dir, LIBRARY_MARKER).isFile) return dir.path
+        dir = dir.parentFile
+    }
+    return null
+}
+
+// This command line, `VADER_HOME` set to the configured binary's toolchain. The
+// binary reads the variable before looking beside itself, so a `VADER_HOME` the
+// IDE inherited from a shell would hand it another library than its own.
+internal fun GeneralCommandLine.withVaderHome(): GeneralCommandLine {
+    val home = vaderHome() ?: return this
+    return withEnvironment("VADER_HOME", home)
+}

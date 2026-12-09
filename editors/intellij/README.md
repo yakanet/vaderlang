@@ -56,6 +56,8 @@ The plugin spawns the language server via `vader lsp`. If the `vader` binary isn
 
 Leave empty to spawn `vader lsp` from `$PATH` (matches the VSCode extension's default).
 
+A binary configured by its absolute path reads its own library: the plugin sets `VADER_HOME` to the first folder above it whose `lib/` holds the standard library (the bundle beside a `dist/` binary, the checkout above `build/vader`), so a `VADER_HOME` the IDE inherited from your shell does not hand it another one. The language server, the run and test configurations and the debugger all get it.
+
 ## Develop
 
 `runIde` launches a sandboxed IDE instance with the plugin already installed :

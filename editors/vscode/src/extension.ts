@@ -10,6 +10,7 @@ import {
   type ServerOptions,
   TransportKind,
 } from "vscode-languageclient/node";
+import { homeEnvironment } from "./home";
 import { registerTests } from "./testing";
 
 let client: LanguageClient | undefined;
@@ -85,9 +86,10 @@ async function startClient(attempt = 0): Promise<void> {
   // the LSP server doesn't have a "debug mode" yet (no `--inspect` /
   // attached debugger), and a separate code path here would just lead
   // to drift.
+  const options = { env: homeEnvironment(command) };
   const serverOptions: ServerOptions = {
-    run:   { command, args, transport: TransportKind.stdio },
-    debug: { command, args, transport: TransportKind.stdio },
+    run:   { command, args, transport: TransportKind.stdio, options },
+    debug: { command, args, transport: TransportKind.stdio, options },
   };
 
   const clientOptions: LanguageClientOptions = {
@@ -146,7 +148,8 @@ async function startClient(attempt = 0): Promise<void> {
 function registerDebugAdapter(context: vscode.ExtensionContext): void {
   const factory: vscode.DebugAdapterDescriptorFactory = {
     createDebugAdapterDescriptor(): vscode.ProviderResult<vscode.DebugAdapterDescriptor> {
-      return new vscode.DebugAdapterExecutable(interpolate(rawBinaryPath()), ["dap"]);
+      const command = interpolate(rawBinaryPath());
+      return new vscode.DebugAdapterExecutable(command, ["dap"], { env: homeEnvironment(command) });
     },
   };
   context.subscriptions.push(

@@ -55,7 +55,7 @@ private class VaderDebugAdapterDescriptor(
     // native binary resolves stdlib relative to itself, but cwd is the safe
     // default that mirrors `vader run`).
     override fun startServer(): ProcessHandler {
-        val commandLine = createStartServerCommandLine("${vaderBinary()} dap")
+        val commandLine = createStartServerCommandLine("${vaderBinary()} dap").withVaderHome()
         return startServer(commandLine)
     }
 
