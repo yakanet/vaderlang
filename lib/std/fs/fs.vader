@@ -456,9 +456,7 @@ list_dir :: fn(path: string) -> ListedEntry[] | IOError {
     sep :: glob_separator(path)
     data: u16[]: [0] * FIND_DATA_UNITS
     h :: find_first_file(to_wide("${path}${sep}*"), data)
-    if h == INVALID_HANDLE {
-        return last_io_error("cannot read directory")
-    }
+        else return last_io_error("cannot read directory")
     defer find_close(h)
     out: ListedEntry[]: []
     for {

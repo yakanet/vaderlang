@@ -434,29 +434,33 @@ FIND_DATA_NAME_AT: i64: 22
 // The units `cFileName` holds, its NUL included.
 MAX_PATH: i64: 260
 
+/// A search `find_first_file` opens and `find_close` ends.
+export FindHandle :: CResource
+
 /// `FindFirstFileW`. The pattern is a directory path with `\*` appended.
-///
-/// Returns `INVALID_HANDLE_VALUE` on failure: test it with
-/// `h == INVALID_HANDLE`, never against null.
 ///
 /// @param pattern  a NUL-terminated UTF-16 glob, from `to_wide`.
 /// @param data     `FIND_DATA_UNITS` of scratch the callee fills.
-/// @return         a search handle.
+/// @return         the search, null when it failed (`INVALID_HANDLE_VALUE`):
+///                 `GetLastError` says why.
 @extern(KERNEL32, "FindFirstFileW")
-export find_first_file :: fn(pattern: u16[], @c(.Writes) data: u16[]) -> Handle
+export find_first_file :: fn(
+    pattern: u16[],
+    @c(.Writes) data: u16[],
+) -> @c(invalid = -1) FindHandle | null
 
 /// `FindNextFileW`. False once the search is exhausted.
 ///
 /// @param handle  the search handle `find_first_file` returned.
 /// @param data    the same buffer, refilled.
 @extern(KERNEL32, "FindNextFileW")
-export find_next_file :: fn(handle: Handle, @c(.Writes) data: u16[]) -> bool
+export find_next_file :: fn(handle: FindHandle, @c(.Writes) data: u16[]) -> bool
 
 /// `FindClose`. Pairs with `find_first_file`.
 ///
 /// @param handle  the search handle.
 @extern(KERNEL32, "FindClose")
-export find_close :: fn(handle: Handle) -> bool
+export find_close :: fn(@c(.Frees) handle: FindHandle) -> bool
 
 /// The `cFileName` of a filled `WIN32_FIND_DATAW`, as a Vader string.
 ///

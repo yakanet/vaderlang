@@ -13,12 +13,12 @@ int32_t unsetenv(const char* name);  // system_posix$sys_unsetenv
 
 /* FILE_SYSTEM (system/posix): <dirent.h>, <fcntl.h>, <stdlib.h>, <sys/stat.h> */
 int32_t chmod(const char* path, uint32_t mode);  // system_posix$sys_chmod
-int32_t closedir(void* dir);  // system_posix$sys_closedir
+int32_t closedir(void* dir);  // system_posix$sys_closedir$extern_import
 int32_t fcntl(int32_t fd, int32_t cmd, ...);  // system_posix$sys_fcntl, variadic: int32_t arg
 int32_t mkdir(const char* path, uint32_t mode);  // system_posix$sys_mkdir
 int32_t open(const char* path, int32_t flags, ...);  // system_posix$sys_open, variadic: int32_t mode
-void* opendir(const char* path);  // system_posix$sys_opendir
-void* readdir(void* dir);  // system_posix$sys_readdir
+void* opendir(const char* path);  // system_posix$sys_opendir$extern_import
+void* readdir(void* dir);  // system_posix$sys_readdir$extern_import
 void* realpath(const char* path, void* resolved);  // system_posix$sys_realpath
 
 /* KERNEL32 (system/windows), library kernel32: <windows.h> */
@@ -29,9 +29,9 @@ void* CreateFileW(const void* path, uint32_t access, uint32_t share, void* secur
 bool CreatePipe(void* read_end, void* write_end, void* security, uint32_t size);  // system_windows$create_pipe$extern_import
 bool CreateProcessW(void* application, void* command_line, void* proc_attrs, void* thread_attrs, bool inherit, uint32_t flags, void* environment, const void* directory, STARTUPINFOW* startup, PROCESS_INFORMATION* info);  // system_windows$create_process
 int32_t DeleteFileW(const void* path);  // system_windows$delete_file
-bool FindClose(void* handle);  // system_windows$find_close
-void* FindFirstFileW(const void* pattern, void* data);  // system_windows$find_first_file
-bool FindNextFileW(void* handle, void* data);  // system_windows$find_next_file
+bool FindClose(void* handle);  // system_windows$find_close$extern_import
+void* FindFirstFileW(const void* pattern, void* data);  // system_windows$find_first_file$extern_import
+bool FindNextFileW(void* handle, void* data);  // system_windows$find_next_file$extern_import
 bool FlushConsoleInputBuffer(void* h);  // system_windows$flush_console_input_buffer
 uint32_t GetActiveProcessorCount(uint16_t group);  // system_windows$get_active_processor_count
 bool GetConsoleMode(void* h, void* mode);  // system_windows$get_console_mode$extern_import
