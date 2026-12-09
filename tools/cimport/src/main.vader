@@ -105,7 +105,7 @@ BUILD_PRELUDE :: """
 
 // What `flags` make the compiler write for a unit that includes every header.
 run_compiler :: fn(o: Options, flags: string[]) -> string | null {
-    source :: BUILD_PRELUDE + o.headers.map(h -> "#include ${h}\n").collect().join("")
+    source :: BUILD_PRELUDE + o.headers.map(h -> "#include ${included(h)}\n").collect().join("")
     argv: string[]: [compiler_of(o), BUILD_STANDARD]
     argv.push_all(flags)
     argv.push_all(["-x", "c", "-"])
@@ -228,10 +228,14 @@ is_recorded :: fn(option: string) -> bool {
 // Bring the module `o.update` names, `current`, up to date with `module`.
 update :: fn(o: Options, views: View[], module: string, current: string) -> i32 {
     symbols :: Set<string> {}
+    typedefs :: Map<string, string> {}
     for v in views {
         symbols.add_all(v.translator.header.functions.map(f -> f.name).collect())
+        for [name, d] in v.translator.header.typedefs {
+            typedefs[name] = d.type
+        }
     }
-    r :: updated_module(current, module, symbols, o.constant)
+    r :: updated_module(current, module, symbols, typedefs, o.constant)
     if r is UpdateConflict {
         eprintln("${o.update} no longer matches the headers; nothing written:")
         for line in r.lines {
@@ -245,7 +249,19 @@ update :: fn(o: Options, views: View[], module: string, current: string) -> i32 
     }
     _ :: write_file(o.update, r.text)
     eprintln("${o.update}: added ${r.added.join(", ")}")
+    for w in r.warnings {
+        eprintln("warning: ${w}")
+    }
     return 0
+}
+
+// `header` as `#include` takes it: a bare name is a local header, as a
+// `CLibrary` writes it (`raylib.h` -> `"raylib.h"`).
+included :: fn(header: string) -> string {
+    if header.starts_with("<") || header.starts_with("\"") {
+        return header
+    }
+    return "\"${header}\""
 }
 
 // The reading of the headers on this machine, dumped when `--dump` asks.

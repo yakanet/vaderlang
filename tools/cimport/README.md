@@ -78,6 +78,22 @@ and:
   binds a symbol no header declares any more, or takes another count of
   parameters than C's. Fix the declaration by hand, then update again.
 
+What is added is translated as for a module cimport wrote alone, which your
+types may not serve. The update warns of it, and leaves the fix to you:
+
+```
+warning: `Image`, private in the module, is exposed by `LoadImage`, `ImageCopy`, `ImageCrop` and 88 more
+warning: a field of `NPatchInfo` defaults to `Rectangle {}`, but the module's `Rectangle` has fields without a default
+warning: `Texture` mirrors the C struct the module mirrors as `Texture2D`: what is added takes `Texture`, which does not mix with `Texture2D`
+```
+
+The last one compiles: only the warning tells you that `load_texture` returns
+a type `draw_texture_v(Texture2D)` refuses.
+
+A binding that covers part of a library on purpose lists that part with
+`--only` on its `// cimport:` line: the update adds every function of the
+headers otherwise.
+
 To change an option, edit the `// cimport:` line (`--only=...` to add a
 function) and update. An option given on the command line beside `--update`
 serves that run only.
@@ -96,7 +112,7 @@ any machine into one module, a function that differs going behind `@target`.
 | `--module=NAME` | the module path written in `module "..."` |
 | `--library=NAME` | what the `CLibrary` links (`sqlite3`) |
 | `--constant=NAME` | the name of the `CLibrary` constant, `LIB` by default |
-| `--header=H` | a header to read, as `#include` writes it; repeatable |
+| `--header=H` | a header to read: `<sqlite3.h>`, `"raylib.h"`, or bare as a `CLibrary` writes it (`raylib.h`, local); repeatable |
 | `--include=DIR` | a folder of headers (`-I`); repeatable |
 | `--define=NAME[=VALUE]` | a macro for the headers (`-D`); repeatable |
 | `--from=FILE` | keep what this header file declares; repeatable |
@@ -111,7 +127,8 @@ any machine into one module, a function that differs going behind `@target`.
 ## Limits
 
 - A type you rename is generated again under its own name when a new
-  function uses it: rename it back, or alias it.
+  function uses it: the update warns when the two are `@c_struct` mirrors of
+  one C struct.
 - A function you delete comes back on the next update: narrow `--from` or
   `--only` on the `// cimport:` line instead.
 - The update checks symbols and parameter counts. The types of the
