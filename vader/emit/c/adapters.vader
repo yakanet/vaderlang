@@ -74,7 +74,7 @@ emit_adapter_unit :: fn(types: BcType[], struct_names: string[], library: string
     printer :: CPrinter {}
     printer.emit_preamble("${GENERATED_C_BANNER} ${adapter_banner(library)}")
     printer.print_item(CInclude { .path = "vader_adapter.h" })
-    emit_mirrored_struct_typedefs(types, struct_names, printer)
+    emit_mirrored_struct_typedefs(types, struct_names, false, printer)
     emit_foreign_declarations(printer, imports, types, block_crossings(imports, types))
     adapters: CTopLevel[]: []
     for imp in imports {

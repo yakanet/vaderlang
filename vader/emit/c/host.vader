@@ -40,7 +40,7 @@ emit_import_shims :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
     // lands in the per-target imports header; a single file already carries them
     // with the other typedefs.
     if ctx.split {
-        emit_mirrored_struct_typedefs(ctx.module.types, ctx.struct_c_names, printer)
+        emit_mirrored_struct_typedefs(ctx.module.types, ctx.struct_c_names, false, printer)
     }
     if !ctx.library_units {
         emit_import_group(ctx, printer, ctx.module.imports)
@@ -95,7 +95,7 @@ emit_foreign_unit :: fn(ctx: EmitCtx, unit: string) -> string {
     imports :: imports_of_unit(ctx.module, unit)
     printer :: CPrinter {}
     printer.emit_preamble("${GENERATED_C_BANNER} ${foreign_unit_banner(imports)}")
-    emit_mirrored_struct_typedefs(ctx.module.types, ctx.struct_c_names, printer)
+    emit_mirrored_struct_typedefs(ctx.module.types, ctx.struct_c_names, true, printer)
     emit_import_group(ctx, printer, imports)
     return printer.printed_text()
 }

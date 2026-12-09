@@ -170,6 +170,46 @@ in_project :: fn(dir: string) = RunOptions {
     .timeout = LONG_TIMEOUT,
 }
 
+// ---- a resource in a mirror field -------------------------------------------
+
+// A resource in a field of a mirror a `CLibrary`'s function writes, which a
+// native build compiles in a C unit of the library's own, with no other header
+// in sight: `gmtime_r` writes `tm_zone`, the name of a zone the library keeps.
+RESOURCE_FIELD :: r"""
+    module "main"
+
+    import "std/console"
+
+    LIBC :: CLibrary { .name = "c", .headers = ["<time.h>"] }
+
+    Zone :: CResource
+
+    @c_struct(name = "struct tm")
+    Tm :: struct {
+        tm_sec:    i32 = 0
+        tm_min:    i32 = 0
+        tm_hour:   i32 = 0
+        tm_mday:   i32 = 0
+        tm_mon:    i32 = 0
+        tm_year:   i32 = 0
+        tm_wday:   i32 = 0
+        tm_yday:   i32 = 0
+        tm_isdst:  i32 = 0
+        tm_gmtoff: i64 = 0
+        tm_zone:   Zone | null = null
+    }
+
+    @extern(LIBC, "gmtime_r")
+    gmtime :: fn(@c(.Reads) time: i64, @c(.Writes) out: Tm) -> CPointer | null
+
+    main :: fn() -> i32 {
+        day :: Tm {}
+        gmtime(86400, day)
+        println("${day.tm_mday} ${day.tm_zone != null}")
+        return 0
+    }
+    """
+
 // ---- callbacks --------------------------------------------------------------
 
 // A callback C calls once `main` has returned, from an `atexit` handler.
@@ -210,6 +250,22 @@ test_an_extern_with_no_header_compiles_beside_a_header_declaring_it_otherwise ::
         output :: built_output(entry, flags, executable_path("${dir}/app"))
             else panic(output.message())
         assert_eq(output, "0 0 0\n")
+    }
+}
+
+@test
+test_a_resource_field_crosses_in_the_unit_of_its_library :: fn() -> void {
+    // `struct tm` has no `tm_zone` under Windows.
+    if current_os() == .Windows || !has_cc() {
+        return
+    }
+    dir :: scratch_dir("ffi_resource_field")
+    entry :: "${dir}/main.vader"
+    assert_succeeds(write_file(entry, RESOURCE_FIELD))
+    for flags in BUILD_MODES {
+        output :: built_output(entry, flags, executable_path("${dir}/app"))
+            else panic(output.message())
+        assert_eq(output, "2 true\n")
     }
 }
 
