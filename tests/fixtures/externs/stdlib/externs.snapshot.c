@@ -22,44 +22,48 @@ void* readdir(void* dir);  // system_posix$sys_readdir$extern_import
 void* realpath(const char* path, void* resolved);  // system_posix$sys_realpath
 
 /* KERNEL32 (system/windows), library kernel32: <windows.h> */
-bool CloseHandle(void* h);  // system_windows$close_handle
+bool CloseHandle(void* h);  // system_windows$close_handle$extern_import
+bool CloseHandle(void* h);  // system_windows$close_raw_handle
 bool CopyFileW(const void* from, const void* to, bool fail_if_exists);  // system_windows$copy_file_w
 bool CreateDirectoryW(const void* path, void* security);  // system_windows$create_directory
-void* CreateFileW(const void* path, uint32_t access, uint32_t share, void* security, uint32_t disposition, uint32_t flags, void* template);  // system_windows$create_file_w
+void* CreateFileW(const void* path, uint32_t access, uint32_t share, void* security, uint32_t disposition, uint32_t flags, void* template);  // system_windows$create_file_w$extern_import
 bool CreatePipe(void* read_end, void* write_end, void* security, uint32_t size);  // system_windows$create_pipe$extern_import
 bool CreateProcessW(void* application, void* command_line, void* proc_attrs, void* thread_attrs, bool inherit, uint32_t flags, void* environment, const void* directory, STARTUPINFOW* startup, PROCESS_INFORMATION* info);  // system_windows$create_process
 int32_t DeleteFileW(const void* path);  // system_windows$delete_file
 bool FindClose(void* handle);  // system_windows$find_close$extern_import
 void* FindFirstFileW(const void* pattern, void* data);  // system_windows$find_first_file$extern_import
 bool FindNextFileW(void* handle, void* data);  // system_windows$find_next_file$extern_import
-bool FlushConsoleInputBuffer(void* h);  // system_windows$flush_console_input_buffer
+bool FlushConsoleInputBuffer(void* h);  // system_windows$flush_console_input_buffer$extern_import
 uint32_t GetActiveProcessorCount(uint16_t group);  // system_windows$get_active_processor_count
 bool GetConsoleMode(void* h, void* mode);  // system_windows$get_console_mode$extern_import
-bool GetConsoleScreenBufferInfo(void* h, CONSOLE_SCREEN_BUFFER_INFO* info);  // system_windows$get_console_screen_buffer_info
+bool GetConsoleScreenBufferInfo(void* h, CONSOLE_SCREEN_BUFFER_INFO* info);  // system_windows$get_console_screen_buffer_info$extern_import
 uint32_t GetCurrentDirectoryW(uint32_t size, void* buf);  // system_windows$get_current_directory
 uint32_t GetCurrentProcessId(void);  // system_windows$get_current_process_id
 uint32_t GetEnvironmentVariableW(const void* name, void* buf, uint32_t size);  // system_windows$get_environment_variable_w
 bool GetExitCodeProcess(void* h, void* code);  // system_windows$get_exit_code_process$extern_import
 bool GetFileAttributesExW(const void* path, int32_t level, void* data);  // system_windows$get_file_attributes_ex
 uint32_t GetFileAttributesW(const void* path);  // system_windows$get_file_attributes
-bool GetFileInformationByHandle(void* h, void* info);  // system_windows$get_file_information_by_handle
-bool GetFileInformationByHandleEx(void* h, int32_t class, void* info, uint32_t size);  // system_windows$get_file_information_by_handle_ex
+bool GetFileInformationByHandle(void* h, void* info);  // system_windows$get_file_information_by_handle$extern_import
+bool GetFileInformationByHandleEx(void* h, int32_t class, void* info, uint32_t size);  // system_windows$get_file_information_by_handle_ex$extern_import
 bool GetFileSizeEx(void* h, void* size);  // system_windows$get_file_size_ex$extern_import
-uint32_t GetFileType(void* h);  // system_windows$get_file_type
-uint32_t GetFinalPathNameByHandleW(void* h, void* buf, uint32_t size, uint32_t flags);  // system_windows$get_final_path_name_by_handle_w
+uint32_t GetFileType(void* h);  // system_windows$get_file_type$extern_import
+uint32_t GetFinalPathNameByHandleW(void* h, void* buf, uint32_t size, uint32_t flags);  // system_windows$get_final_path_name_by_handle_w$extern_import
 uint32_t GetLastError(void);  // system_windows$get_last_error
 uint32_t GetModuleFileNameW(void* module, void* buf, uint32_t size);  // system_windows$get_module_file_name
-void* GetStdHandle(uint32_t which);  // system_windows$get_std_handle
+void* GetStdHandle(uint32_t which);  // system_windows$get_raw_std_handle
+void* GetStdHandle(uint32_t which);  // system_windows$get_std_handle$extern_import
 void GetSystemTimePreciseAsFileTime(void* ft);  // system_windows$get_system_time_precise_as_file_time$extern_import
 uint32_t GetTempPathW(uint32_t size, void* buf);  // system_windows$get_temp_path
 bool MoveFileExW(const void* from, const void* to, uint32_t flags);  // system_windows$move_file_ex_w
 int32_t MultiByteToWideChar(uint32_t code_page, uint32_t flags, const char* src, int32_t src_len, void* dst, int32_t dst_len);  // system_windows$multi_byte_to_wide_char
 bool PeekNamedPipe(void* h, void* buf, uint32_t size, void* read, void* available, void* message);  // system_windows$peek_named_pipe$extern_import
+bool PeekNamedPipe(void* h, void* buf, uint32_t size, void* read, void* available, void* message);  // system_windows$peek_pipe$extern_import
 bool QueryPerformanceCounter(void* counter);  // system_windows$query_performance_counter$extern_import
 bool QueryPerformanceFrequency(void* freq);  // system_windows$query_performance_frequency$extern_import
 bool ReadFile(void* h, void* buf, uint32_t count, void* read, void* overlapped);  // system_windows$read_file$extern_import
+bool ReadFile(void* h, void* buf, uint32_t count, void* read, void* overlapped);  // system_windows$read_pipe$extern_import
 bool RemoveDirectoryW(const void* path);  // system_windows$remove_directory_w
-bool SetConsoleMode(void* h, uint32_t mode);  // system_windows$set_console_mode
+bool SetConsoleMode(void* h, uint32_t mode);  // system_windows$set_console_mode$extern_import
 int32_t SetCurrentDirectoryW(const void* path);  // system_windows$set_current_directory
 bool SetEnvironmentVariableW(const void* name, const void* value);  // system_windows$set_environment_variable_w
 bool SetEnvironmentVariableW(const void* name, void* value);  // system_windows$unset_environment_variable_w
@@ -73,6 +77,7 @@ uint32_t WaitForSingleObject(void* h, uint32_t timeout_ms);  // system_windows$w
 int32_t WideCharToMultiByte(uint32_t code_page, uint32_t flags, const void* src, int32_t src_len, void* dst, int32_t dst_len, void* default_char, void* used_default);  // system_windows$wide_char_to_multi_byte
 bool WriteConsoleW(void* h, const void* text, uint32_t count, void* written, void* reserved);  // system_windows$write_console_w$extern_import
 bool WriteFile(void* h, const void* buf, uint32_t count, void* written, void* overlapped);  // system_windows$write_file$extern_import
+bool WriteFile(void* h, const void* buf, uint32_t count, void* written, void* overlapped);  // system_windows$write_pipe$extern_import
 
 /* LIBC (system/libc): <stdio.h>, <stdlib.h> */
 void free(void* p);  // system_libc$sys_free
@@ -167,13 +172,13 @@ int64_t vader_console_read(void* buf, int64_t max);  // system_windows$console_r
 const char* vader_environ_entry(int64_t index);  // system_windows$environment_entry
 bool vader_overlapped_pipe(void* read_end, void* write_end);  // system_windows$create_overlapped_pipe$extern_import
 int32_t vader_resolve(const char* host, void* out, int64_t capacity);  // system_windows$winsock_resolve
-void* vader_socket_event(int64_t socket);  // system_windows$follow_socket
+void* vader_socket_event(int64_t socket);  // system_windows$follow_socket$extern_import
 void vader_socket_forget(int64_t socket);  // system_windows$forget_socket
 bool vader_stdin_await_reader(int32_t timeout_ms);  // system_windows$await_stdin_reader
 
 /* WS2_32 (system/windows), library ws2_32: <winsock2.h> */
-int32_t WSAEnumNetworkEvents(uint64_t socket, void* event, void* happened);  // system_windows$wsa_enum_network_events
-int32_t WSAEventSelect(uint64_t socket, void* event, int32_t events);  // system_windows$wsa_event_select
+int32_t WSAEnumNetworkEvents(uint64_t socket, void* event, void* happened);  // system_windows$wsa_enum_network_events$extern_import
+int32_t WSAEventSelect(uint64_t socket, void* event, int32_t events);  // system_windows$wsa_event_select$extern_import
 uint64_t WSASocketW(int32_t family, int32_t kind, int32_t protocol, void* info, uint32_t group, uint32_t flags);  // system_windows$winsock_socket
 int32_t WSAStartup(uint16_t version, void* data);  // system_windows$wsa_startup
 uint64_t accept(uint64_t socket, void* address, void* length);  // system_windows$winsock_accept

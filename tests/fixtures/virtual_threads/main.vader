@@ -477,10 +477,10 @@ pipe_watches :: fn() -> void {
 
 // How many parks main makes, watching `id`, before the pipe `r` holds the byte a
 // thread writes on `w` after 300 ms.
-parks_until_written :: fn(r: Win.Handle, w: Win.Handle, id: i64) -> i64 {
+parks_until_written :: fn(r: Win.RawHandle, w: Win.RawHandle, id: i64) -> i64 {
     spawn(fn() {
         sleep(300.millis())
-        Win.write_file(w, [0x79], 1, null)
+        Win.write_pipe(w, [0x79], 1, null)
     })
     parks := 0
     for !pipe_holds_data(r) {
@@ -492,8 +492,8 @@ parks_until_written :: fn(r: Win.Handle, w: Win.Handle, id: i64) -> i64 {
     return parks
 }
 
-pipe_holds_data :: fn(h: Win.Handle) -> bool {
-    [peeked, available] :: Win.peek_named_pipe(h, null, 0, null, null)
+pipe_holds_data :: fn(h: Win.RawHandle) -> bool {
+    [peeked, available] :: Win.peek_pipe(h, null, 0, null, null)
     return peeked && available > 0
 }
 

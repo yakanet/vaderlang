@@ -23,35 +23,34 @@ type 20 struct std_fs$File { handle:24,closed:9 }
 type 21 union any 5,1
 type 22 struct std_fs$OpenOptions { read:9,write:9,append:9,create:9,truncate:9,create_new:9 }
 type 23 struct std_fs$RemoveOptions { recursive:9,force:9 }
-type 24 union any 25,26,27
+type 24 union any 25,14,26
 type 25 nominal system_posix$Fd i32
-type 26 nominal system_windows$Handle pointer
-type 27 struct std_fs$WasiFile { descriptor:40,position:4,append:9,read:41,ended:9 }
-type 28 union any 25,26,5,27
-type 29 union ref 5,30
-type 30 struct std_fs$StatRecord { kind:11,permissions:4,size:4,modification_time:4 }
-type 31 array 4
-type 32 union ref 5,33
-type 33 array 6
-type 34 union ref 5,35
-type 35 array 36
-type 36 struct std_fs$ListedEntry { name:6,kind:11 }
-type 37 struct __defer_env_std_fs_1 { cap_0:14 }
-type 38 union any 4,5,0
-type 39 union any 6,10
-type 40 struct wasi_0filesystem_types_10_23_20$Descriptor { handle:2 }
-type 41 union ref 0,42
-type 42 struct std_fs$WasiRead { bytes:17,done:18 }
-type 43 struct std_io$BufferedReader { source:46,capacity:4,error:47,buffer:10,next:4,filled:4 }
-type 44 union any 5,0,6
-type 45 union ref 5,0,10
-type 46 ref std_io$Reader
-type 47 union ref 5,0
-type 48 union any 49,1
-type 49 ref std_core$Error
-type 50 union ref 14,0
-type 51 array 5
-type 52 fn () -> 1
+type 26 struct std_fs$WasiFile { descriptor:39,position:4,append:9,read:40,ended:9 }
+type 27 union any 25,14,5,26
+type 28 union ref 5,29
+type 29 struct std_fs$StatRecord { kind:11,permissions:4,size:4,modification_time:4 }
+type 30 array 4
+type 31 union ref 5,32
+type 32 array 6
+type 33 union ref 5,34
+type 34 array 35
+type 35 struct std_fs$ListedEntry { name:6,kind:11 }
+type 36 struct __defer_env_std_fs_1 { cap_0:14 }
+type 37 union any 4,5,0
+type 38 union any 6,10
+type 39 struct wasi_0filesystem_types_10_23_20$Descriptor { handle:2 }
+type 40 union ref 0,41
+type 41 struct std_fs$WasiRead { bytes:17,done:18 }
+type 42 struct std_io$BufferedReader { source:45,capacity:4,error:46,buffer:10,next:4,filled:4 }
+type 43 union any 5,0,6
+type 44 union ref 5,0,10
+type 45 ref std_io$Reader
+type 46 union ref 5,0
+type 47 union any 48,1
+type 48 ref std_core$Error
+type 49 union ref 14,0
+type 50 array 5
+type 51 fn () -> 1
 string 0 "/vader_snippet_file_read_write_seek"
 string 1 "create failed: "
 string 2 "one\r\ntwo\nthree"
@@ -155,8 +154,8 @@ import 6 extern :opendir system_posix$sys_opendir$extern_import headers=<dirent.
 import 7 extern :closedir system_posix$sys_closedir$extern_import headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> result_type=2 param_types=15 param_c_out= param_by_address= (any) -> i32
 import 8 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=2 () -> i32
 import 9 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
-import 10 extern :vader_stat system_posix$sys_stat headers=vader.h result_type=2 param_types=6,2,31 param_c_out=0,0,1 param_by_address= (string,i32,ref) -> i32
-import 11 extern :vader_fstat system_posix$sys_fstat headers=vader.h result_type=2 param_types=2,31 param_c_out=0,1 param_by_address= (i32,ref) -> i32
+import 10 extern :vader_stat system_posix$sys_stat headers=vader.h result_type=2 param_types=6,2,30 param_c_out=0,0,1 param_by_address= (string,i32,ref) -> i32
+import 11 extern :vader_fstat system_posix$sys_fstat headers=vader.h result_type=2 param_types=2,30 param_c_out=0,1 param_by_address= (i32,ref) -> i32
 import 12 extern :readdir system_posix$sys_readdir$extern_import headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> result_type=15 param_types=15 param_c_out= param_by_address= (any) -> any
 import 13 extern :vader_dirent_name system_posix$dirent_name headers=vader.h result_type=6 param_types=16 param_c_out= param_by_address= (pointer) -> string
 import 14 extern :vader_dirent_type system_posix$dirent_type headers=vader.h result_type=2 param_types=16 param_c_out= param_by_address= (pointer) -> i32
@@ -170,7 +169,7 @@ import 21 extern :getenv system_libc$sys_getenv headers=<stdio.h>,<stdlib.h> res
 impl 20 std_io$Reader
 impl 20 std_io$Writer
 impl 5 std_core$Error
-impl 43 std_io$Reader
+impl 42 std_io$Reader
 impl 8 std_core$ByteAccess
 impl 25 std_core$Display
 impl 25 std_core$Equals
@@ -184,7 +183,7 @@ impl 25 std_core$Div
 impl 25 std_core$Zero
 impl 25 std_core$One
 vtable std_io$Reader.read 20 51
-vtable std_io$Reader.read 43 67
+vtable std_io$Reader.read 42 67
 vtable std_core$Error.message 5 66
 export main 0
 
@@ -332,7 +331,7 @@ fn 0 snippet$main () -> i32
   local.get 4   ; f
   i64.const 0
   i64.const 0
-  struct.new 43   ; std_io$BufferedReader
+  struct.new 42   ; std_io$BufferedReader
   local.tee 4   ; f
   local.set 5   ; r
   block $L3 void
@@ -353,7 +352,7 @@ fn 0 snippet$main () -> i32
           local.set 8   ; $cast_91
           local.get 5   ; r
           local.get 8   ; $cast_91
-          struct.set 43 2   ; std_io$BufferedReader.error
+          struct.set 42 2   ; std_io$BufferedReader.error
           br $L3
         end $L6
         local.get 6   ; line
@@ -368,7 +367,7 @@ fn 0 snippet$main () -> i32
     end $L4
   end $L3
   local.get 4   ; f
-  struct.get 43 2   ; std_io$BufferedReader.error
+  struct.get 42 2   ; std_io$BufferedReader.error
   call 2   ; snippet$outcome
   local.set 3   ; $field_11
   string.const 11   ; "error: "
@@ -1116,9 +1115,9 @@ fn 22 std_fs$seek (ref,i64,u8) -> any
     call 29   ; std_fs$system_seek
     return
   end $L0
-  data.const 0 51   ; pool[0] std_io$IOError[]
+  data.const 0 50   ; pool[0] std_io$IOError[]
   i64.const 0
-  array.get 51 safe   ; std_io$IOError[]
+  array.get 50 safe   ; std_io$IOError[]
   return
 end
 
@@ -1128,9 +1127,9 @@ fn 23 std_fs$size (ref) -> any
   struct.get 20 1   ; std_fs$File.closed
   ref.cast 9   ; bool
   if $L0 void
-    data.const 0 51   ; pool[0] std_io$IOError[]
+    data.const 0 50   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 51 safe   ; std_io$IOError[]
+    array.get 50 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 0   ; arg 0
@@ -1157,9 +1156,9 @@ fn 24 std_fs$remove (string,ref) -> any
   local.get 0   ; arg 0
   call 31   ; std_fs$has_nul
   if $L0 void
-    data.const 1 51   ; pool[1] std_io$IOError[]
+    data.const 1 50   ; pool[1] std_io$IOError[]
     i64.const 0
-    array.get 51 safe   ; std_io$IOError[]
+    array.get 50 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 0   ; arg 0
@@ -1213,9 +1212,9 @@ fn 26 std_fs$refusal_of (string,ref) -> any
   local.get 0   ; arg 0
   call 31   ; std_fs$has_nul
   if $L0 void
-    data.const 1 51   ; pool[1] std_io$IOError[]
+    data.const 1 50   ; pool[1] std_io$IOError[]
     i64.const 0
-    array.get 51 safe   ; std_io$IOError[]
+    array.get 50 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 1   ; arg 1
@@ -1377,7 +1376,7 @@ end
 fn 30 std_fs$system_size (any) -> i64
   local cells ref
   i64.const 0
-  array.new 31 1   ; i64[]
+  array.new 30 1   ; i64[]
   i64.const 3
   array.repeat
   local.set 1   ; cells
@@ -1433,7 +1432,7 @@ fn 32 std_fs$system_remove (string,ref) -> any
     return
   end $L0
   local.get 2   ; __fallback_0
-  struct.get 30 0   ; std_fs$StatRecord.kind
+  struct.get 29 0   ; std_fs$StatRecord.kind
   i32.const 1
   i32.eq
   if $L1 void
@@ -1563,7 +1562,7 @@ end
 fn 37 std_fs$is_directory_descriptor (i32) -> bool
   local cells ref
   i64.const 0
-  array.new 31 1   ; i64[]
+  array.new 30 1   ; i64[]
   i64.const 3
   array.repeat
   local.set 1   ; cells
@@ -1676,7 +1675,7 @@ fn 42 std_fs$stat_record (string,bool) -> ref
   local cells ref
   local $call_7 i32
   i64.const 0
-  array.new 31 1   ; i64[]
+  array.new 30 1   ; i64[]
   i64.const 3
   array.repeat
   local.set 2   ; cells
@@ -1734,7 +1733,7 @@ fn 43 std_fs$remove_directory (string,ref) -> any
       if $L3 void
         local.get 2   ; __fallback_0
         local.get 5   ; __for_i_3
-        array.get 33   ; string[]
+        array.get 32   ; string[]
         ref.cast 6   ; string
         local.set 6   ; name
         local.get 0   ; arg 0
@@ -1804,7 +1803,7 @@ fn 45 std_fs$record_of (ref) -> ref
   local.get 2   ; $bitand_7
   local.get 3   ; $idx_9
   local.get 4   ; $idx_11
-  struct.new 30   ; std_fs$StatRecord
+  struct.new 29   ; std_fs$StatRecord
   return
 end
 
@@ -1817,9 +1816,9 @@ fn 46 std_fs$read_dir (string) -> ref
   local.get 0   ; arg 0
   call 31   ; std_fs$has_nul
   if $L0 void
-    data.const 1 51   ; pool[1] std_io$IOError[]
+    data.const 1 50   ; pool[1] std_io$IOError[]
     i64.const 0
-    array.get 51 safe   ; std_io$IOError[]
+    array.get 50 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 0   ; arg 0
@@ -1835,7 +1834,7 @@ fn 46 std_fs$read_dir (string) -> ref
   end $L1
   local.get 1   ; listed
   array.len
-  array.reserve 33   ; string[]
+  array.reserve 32   ; string[]
   local.set 2   ; listed
   local.get 1   ; listed
   array.len
@@ -1849,8 +1848,8 @@ fn 46 std_fs$read_dir (string) -> ref
     if $L3 void
       local.get 1   ; listed
       local.get 4   ; __for_i_3
-      array.get 35   ; std_fs$ListedEntry[]
-      struct.get 36 0   ; std_fs$ListedEntry.name
+      array.get 34   ; std_fs$ListedEntry[]
+      struct.get 35 0   ; std_fs$ListedEntry.name
       ref.cast 6   ; string
       local.set 5   ; $field_24
       local.get 2   ; listed
@@ -1896,10 +1895,10 @@ fn 48 std_fs$list_dir (string) -> ref
     return
   end $L0
   local.get 1   ; d
-  struct.new 37   ; __defer_env_std_fs_1
-  make_closure 49 52   ; __defer_std_fs_0 fn
+  struct.new 36   ; __defer_env_std_fs_1
+  make_closure 49 51   ; __defer_std_fs_0 fn
   defer.push
-  array.new 35 0   ; std_fs$ListedEntry[]
+  array.new 34 0   ; std_fs$ListedEntry[]
   local.set 2   ; out
   loop $L1 void
     local.get 1   ; d
@@ -1936,11 +1935,11 @@ fn 48 std_fs$list_dir (string) -> ref
       local.set 7   ; kind
       local.get 5   ; name
       local.get 7   ; kind
-      struct.new 36   ; std_fs$ListedEntry
+      struct.new 35   ; std_fs$ListedEntry
       local.set 8   ; $struct_26
       local.get 2   ; out
       local.get 8   ; $struct_26
-      array.push 36   ; std_fs$ListedEntry
+      array.push 35   ; std_fs$ListedEntry
       br $L1
     end $L2
   end $L1
@@ -1951,7 +1950,7 @@ end
 
 fn 49 __defer_std_fs_0 (ref) -> void
   local.get 0   ; arg 0
-  struct.get 37 0   ; __defer_env_std_fs_1.cap_0
+  struct.get 36 0   ; __defer_env_std_fs_1.cap_0
   call 72   ; system_posix$sys_closedir
   drop
   return
@@ -1983,7 +1982,7 @@ fn 50 std_fs$kind_of_dirent (string,string,i32) -> u8
     return
   end $L1
   local.get 3   ; __fallback_0
-  struct.get 30 0   ; std_fs$StatRecord.kind
+  struct.get 29 0   ; std_fs$StatRecord.kind
   return
 end
 
@@ -1995,9 +1994,9 @@ fn 51 std_fs$File$std_io$Reader$read (ref,ref) -> any
   struct.get 20 1   ; std_fs$File.closed
   ref.cast 9   ; bool
   if $L0 void
-    data.const 0 51   ; pool[0] std_io$IOError[]
+    data.const 0 50   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 51 safe   ; std_io$IOError[]
+    array.get 50 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 1   ; arg 1
@@ -2057,9 +2056,9 @@ fn 52 std_fs$File$std_io$Writer$write (ref,any) -> any
   struct.get 20 1   ; std_fs$File.closed
   ref.cast 9   ; bool
   if $L0 void
-    data.const 0 51   ; pool[0] std_io$IOError[]
+    data.const 0 50   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 51 safe   ; std_io$IOError[]
+    array.get 50 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 1   ; arg 1
@@ -2257,11 +2256,11 @@ fn 56 std_io$take_through (ref,u8,i64) -> ref
   local.set 3   ; run
   loop $L0 void
     local.get 0   ; arg 0
-    struct.get 43 4   ; std_io$BufferedReader.next
+    struct.get 42 4   ; std_io$BufferedReader.next
     ref.cast 4   ; i64
     local.set 4   ; $field_5
     local.get 0   ; arg 0
-    struct.get 43 5   ; std_io$BufferedReader.filled
+    struct.get 42 5   ; std_io$BufferedReader.filled
     ref.cast 4   ; i64
     local.set 5   ; $field_6
     local.get 4   ; $field_5
@@ -2296,14 +2295,14 @@ fn 56 std_io$take_through (ref,u8,i64) -> ref
       end $L3
     end $L1
     local.get 0   ; arg 0
-    struct.get 43 3   ; std_io$BufferedReader.buffer
+    struct.get 42 3   ; std_io$BufferedReader.buffer
     local.set 8   ; $field_20
     local.get 0   ; arg 0
-    struct.get 43 4   ; std_io$BufferedReader.next
+    struct.get 42 4   ; std_io$BufferedReader.next
     ref.cast 4   ; i64
     local.set 9   ; $field_21
     local.get 0   ; arg 0
-    struct.get 43 5   ; std_io$BufferedReader.filled
+    struct.get 42 5   ; std_io$BufferedReader.filled
     ref.cast 4   ; i64
     local.set 10   ; $field_22
     local.get 8   ; $field_20
@@ -2367,16 +2366,16 @@ fn 56 std_io$take_through (ref,u8,i64) -> ref
       local.get 11   ; unread
       array.push_all
       local.get 0   ; arg 0
-      struct.get 43 5   ; std_io$BufferedReader.filled
+      struct.get 42 5   ; std_io$BufferedReader.filled
       ref.cast 4   ; i64
       local.set 23   ; $field_65
       local.get 0   ; arg 0
       local.get 23   ; $field_65
-      struct.set 43 4   ; std_io$BufferedReader.next
+      struct.set 42 4   ; std_io$BufferedReader.next
       br $L0
     end $L7
     local.get 0   ; arg 0
-    struct.get 43 4   ; std_io$BufferedReader.next
+    struct.get 42 4   ; std_io$BufferedReader.next
     ref.cast 4   ; i64
     local.set 17   ; $field_50
     local.get 13   ; taken
@@ -2389,7 +2388,7 @@ fn 56 std_io$take_through (ref,u8,i64) -> ref
     local.set 19   ; $add_checked_53
     local.get 0   ; arg 0
     local.get 19   ; $add_checked_53
-    struct.set 43 4   ; std_io$BufferedReader.next
+    struct.set 42 4   ; std_io$BufferedReader.next
     local.get 3   ; run
     array.len
     i64.const 0
@@ -2488,10 +2487,10 @@ fn 59 std_io$refill (ref) -> any
   local.get 0   ; arg 0
   call 62   ; std_io$reserve
   local.get 0   ; arg 0
-  struct.get 43 0   ; std_io$BufferedReader.source
+  struct.get 42 0   ; std_io$BufferedReader.source
   local.set 1   ; got
   local.get 0   ; arg 0
-  struct.get 43 3   ; std_io$BufferedReader.buffer
+  struct.get 42 3   ; std_io$BufferedReader.buffer
   local.get 1   ; got
   virtual.call 2 std_io$Reader.read -> any
   local.tee 2   ; __fallback_0
@@ -2507,13 +2506,13 @@ fn 59 std_io$refill (ref) -> any
   else
     local.get 0   ; arg 0
     i64.const 0
-    struct.set 43 4   ; std_io$BufferedReader.next
+    struct.set 42 4   ; std_io$BufferedReader.next
     local.get 1   ; got
     ref.cast 4   ; i64
     local.set 3   ; $cast_12
     local.get 0   ; arg 0
     local.get 3   ; $cast_12
-    struct.set 43 5   ; std_io$BufferedReader.filled
+    struct.set 42 5   ; std_io$BufferedReader.filled
     local.get 1   ; got
     ref.cast 4   ; i64
     retag 4   ; i64
@@ -2552,7 +2551,7 @@ fn 62 std_io$reserve (ref) -> void
   local $arr_6 ref
   local $field_7 i64
   local.get 0   ; arg 0
-  struct.get 43 3   ; std_io$BufferedReader.buffer
+  struct.get 42 3   ; std_io$BufferedReader.buffer
   array.len
   i64.const 0
   i64.eq
@@ -2561,7 +2560,7 @@ fn 62 std_io$reserve (ref) -> void
     array.new 10 1   ; u8[]
     local.set 1   ; $arr_6
     local.get 0   ; arg 0
-    struct.get 43 1   ; std_io$BufferedReader.capacity
+    struct.get 42 1   ; std_io$BufferedReader.capacity
     ref.cast 4   ; i64
     local.set 2   ; $field_7
     local.get 1   ; $arr_6
@@ -2570,7 +2569,7 @@ fn 62 std_io$reserve (ref) -> void
     local.set 1   ; $arr_6
     local.get 0   ; arg 0
     local.get 1   ; $arr_6
-    struct.set 43 3   ; std_io$BufferedReader.buffer
+    struct.set 42 3   ; std_io$BufferedReader.buffer
     return
   end $L0
   return
@@ -2944,11 +2943,11 @@ fn 67 std_io$BufferedReader$Reader$read (ref,ref) -> any
     return
   end $L0
   local.get 0   ; arg 0
-  struct.get 43 4   ; std_io$BufferedReader.next
+  struct.get 42 4   ; std_io$BufferedReader.next
   ref.cast 4   ; i64
   local.set 2   ; $field_6
   local.get 0   ; arg 0
-  struct.get 43 5   ; std_io$BufferedReader.filled
+  struct.get 42 5   ; std_io$BufferedReader.filled
   ref.cast 4   ; i64
   local.set 3   ; $field_7
   local.get 2   ; $field_6
@@ -2959,7 +2958,7 @@ fn 67 std_io$BufferedReader$Reader$read (ref,ref) -> any
     array.len
     local.set 2   ; $field_6
     local.get 0   ; arg 0
-    struct.get 43 1   ; std_io$BufferedReader.capacity
+    struct.get 42 1   ; std_io$BufferedReader.capacity
     ref.cast 4   ; i64
     local.set 3   ; $field_7
     local.get 2   ; $field_6
@@ -2967,7 +2966,7 @@ fn 67 std_io$BufferedReader$Reader$read (ref,ref) -> any
     i64.ge
     if $L2 void
       local.get 0   ; arg 0
-      struct.get 43 0   ; std_io$BufferedReader.source
+      struct.get 42 0   ; std_io$BufferedReader.source
       local.set 4   ; $field_12
       local.get 1   ; arg 1
       local.get 4   ; $field_12
@@ -2992,11 +2991,11 @@ fn 67 std_io$BufferedReader$Reader$read (ref,ref) -> any
     end $L4
   end $L1
   local.get 0   ; arg 0
-  struct.get 43 5   ; std_io$BufferedReader.filled
+  struct.get 42 5   ; std_io$BufferedReader.filled
   ref.cast 4   ; i64
   local.set 2   ; $field_6
   local.get 0   ; arg 0
-  struct.get 43 4   ; std_io$BufferedReader.next
+  struct.get 42 4   ; std_io$BufferedReader.next
   ref.cast 4   ; i64
   local.set 3   ; $field_7
   local.get 2   ; $field_6
@@ -3011,10 +3010,10 @@ fn 67 std_io$BufferedReader$Reader$read (ref,ref) -> any
   call 85   ; std_math$min__i64
   local.set 2   ; $field_6
   local.get 0   ; arg 0
-  struct.get 43 3   ; std_io$BufferedReader.buffer
+  struct.get 42 3   ; std_io$BufferedReader.buffer
   local.set 6   ; $field_28
   local.get 0   ; arg 0
-  struct.get 43 4   ; std_io$BufferedReader.next
+  struct.get 42 4   ; std_io$BufferedReader.next
   ref.cast 4   ; i64
   local.set 3   ; $field_7
   local.get 6   ; $field_28
@@ -3024,14 +3023,14 @@ fn 67 std_io$BufferedReader$Reader$read (ref,ref) -> any
   local.get 2   ; $field_6
   array.copy
   local.get 0   ; arg 0
-  struct.get 43 4   ; std_io$BufferedReader.next
+  struct.get 42 4   ; std_io$BufferedReader.next
   ref.cast 4   ; i64
   local.get 2   ; $field_6
   i64.checked_add
   local.set 3   ; $field_7
   local.get 0   ; arg 0
   local.get 3   ; $field_7
-  struct.set 43 4   ; std_io$BufferedReader.next
+  struct.set 42 4   ; std_io$BufferedReader.next
   local.get 2   ; $field_6
   retag 4   ; i64
   return
@@ -3229,7 +3228,7 @@ end
 fn 70 std_testing$assert_succeeds (any) -> void
   local $vcall_4 string
   local.get 0   ; arg 0
-  type_check 49   ; ref std_core$Error
+  type_check 48   ; ref std_core$Error
   if $L0 void
   else
     return

@@ -33,10 +33,12 @@ had two shapes, a pid and two descriptors on POSIX, three handles stored as
   for later.
 - **Two kinds, not one `SystemHandle`**: on POSIX, a pid passed for a descriptor
   would then go unnoticed.
-- **The members of the Windows kinds are over `CPointer`, not `Handle`**: a name
-  over a distinct type is an alias of it, and the two kinds would pass for one
-  another and for any `Handle`. A Win32 call takes `Handle(d)`.
-- **The system calls of `system/*` keep `i32` and `Handle`**; the standard
+- **The members of the Windows kinds are over `CPointer`, not `RawHandle`**: a
+  name over a distinct type is an alias of it, and the two kinds would pass for
+  one another and for any `RawHandle`. A Win32 call takes `RawHandle(d)`. (Once
+  `Handle` became a resource, ADR 0211, a pipe and a process stayed raw: the
+  scheduler is given their address.)
+- **The system calls of `system/*` keep `i32` and `RawHandle`**; the standard
   library converts, in a body selected per OS, by an `@unreachable match` that
   stops the program on the other member.
 - **The scheduler's intrinsics keep machine words** (`i64`), which is what C and

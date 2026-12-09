@@ -354,9 +354,7 @@ system_real_path :: fn(path: string) -> Path | IOError {
     // A handle that asks for no access, only to name the file.
     h :: create_file_w(to_wide(path), 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
                        null, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, null)
-    if h == INVALID_HANDLE {
-        return last_io_error("cannot resolve path")
-    }
+        else return last_io_error("cannot resolve path")
     // Runs once a `return` has computed its value: `last_io_error` reads the
     // last-error slot before `CloseHandle` overwrites it.
     defer close_handle(h)

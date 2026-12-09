@@ -305,7 +305,7 @@ static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
 		{ 5u, 0u, { .obj = (void*) (struct vader_struct_std_io$IOError_t*) &vader_data_0_e0 } },
 	},
 };
-static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(51u, 1u, &vader_data_0_buf);
+static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(50u, 1u, &vader_data_0_buf);
 static const struct vader_struct_std_io$IOError_t vader_data_1_e0 = {
 	VADER_STATIC_HEADER(5u), 90u, (uint8_t) UINT64_C(10), (int32_t) UINT64_C(0),
 };
@@ -315,7 +315,7 @@ static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_1_buf = {
 		{ 5u, 0u, { .obj = (void*) (struct vader_struct_std_io$IOError_t*) &vader_data_1_e0 } },
 	},
 };
-static const vader_array_t vader_data_1 = VADER_STATIC_ARRAY(51u, 1u, &vader_data_1_buf);
+static const vader_array_t vader_data_1 = VADER_STATIC_ARRAY(50u, 1u, &vader_data_1_buf);
 
 static void __defer_std_fs_0(void* l0);
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
@@ -414,7 +414,7 @@ static vader_box_t vader_fn_lift___defer_std_fs_0(void* env) {
 static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[53] = {
+const vader_type_info_t vader_type_info_table[52] = {
 	[2] = { .slot_size = 4 },
 	[3] = { .slot_size = 16 },
 	[4] = { .slot_size = 8 },
@@ -472,59 +472,58 @@ const vader_type_info_t vader_type_info_table[53] = {
 	},
 	[24] = { .slot_size = 16 },
 	[25] = { .slot_size = 4 },
-	[26] = { .slot_size = 8 },
-	[27] = {
+	[26] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_fs$WasiFile_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_std_fs$WasiFile_t, f_descriptor), offsetof(vader_struct_std_fs$WasiFile_t, f_read) },
 		.ref_count = 2,
 	},
-	[28] = { .slot_size = 16 },
-	[29] = { .slot_size = 8 },
-	[30] = {
+	[27] = { .slot_size = 16 },
+	[28] = { .slot_size = 8 },
+	[29] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_fs$StatRecord_t),
 		.slot_size = 8,
 	},
-	[31] = {
+	[30] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 4u,
 	},
-	[32] = { .slot_size = 8 },
-	[33] = {
+	[31] = { .slot_size = 8 },
+	[32] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 6u,
 	},
-	[34] = { .slot_size = 8 },
-	[35] = {
+	[33] = { .slot_size = 8 },
+	[34] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 36u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 35u,
 	},
-	[36] = {
+	[35] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_fs$ListedEntry_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_std_fs$ListedEntry_t, f_name) },
 		.string_count = 1,
 	},
-	[37] = {
+	[36] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct___defer_env_std_fs_1_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct___defer_env_std_fs_1_t, f_cap_0) },
 		.ref_count = 1,
 	},
+	[37] = { .slot_size = 16 },
 	[38] = { .slot_size = 16 },
-	[39] = { .slot_size = 16 },
-	[40] = {
+	[39] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct_wasi_0filesystem_types_10_23_20$Descriptor_t), .slot_size = 8,
 	},
-	[41] = { .slot_size = 8 },
-	[42] = {
+	[40] = { .slot_size = 8 },
+	[41] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_fs$WasiRead_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_std_fs$WasiRead_t, f_bytes), offsetof(vader_struct_std_fs$WasiRead_t, f_done) },
 		.ref_count = 2,
 	},
-	[43] = {
+	[42] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_io$BufferedReader_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_std_io$BufferedReader_t, f_source) },
@@ -532,23 +531,23 @@ const vader_type_info_t vader_type_info_table[53] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_std_io$BufferedReader_t, f_error), offsetof(vader_struct_std_io$BufferedReader_t, f_buffer) },
 		.ref_count = 2,
 	},
-	[44] = { .slot_size = 16 },
-	[45] = { .slot_size = 8 },
-	[46] = { .slot_size = 16 },
-	[47] = { .slot_size = 8 },
+	[43] = { .slot_size = 16 },
+	[44] = { .slot_size = 8 },
+	[45] = { .slot_size = 16 },
+	[46] = { .slot_size = 8 },
+	[47] = { .slot_size = 16 },
 	[48] = { .slot_size = 16 },
-	[49] = { .slot_size = 16 },
-	[50] = { .slot_size = 8 },
-	[51] = {
+	[49] = { .slot_size = 8 },
+	[50] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 5u,
 	},
-	[52] = {
+	[51] = {
 		.kind = VADER_TYPE_KIND_FN, .size = sizeof(vader_fn_t), .slot_size = 8,
 		.ref_offsets = vader_fn_ref_offsets, .ref_count = 1,
 	},
 };
-const size_t vader_type_info_count = 53;
+const size_t vader_type_info_count = 52;
 
 /* Headers named by `@c_header` or a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>
@@ -815,7 +814,7 @@ static int32_t snippet$main(void) {
 	vader_array_t* _a3_arr = vader_array_new(10u, 0u, 1u, 11u);
 	l4 = (void*) _a3_arr;
 	vader_struct_std_io$BufferedReader_t* _a4_obj = (vader_struct_std_io$BufferedReader_t*) vader_gc_alloc(sizeof(vader_struct_std_io$BufferedReader_t));
-	vader_obj_header_init(_a4_obj, 43u);
+	vader_obj_header_init(_a4_obj, 42u);
 	_a4_obj->f_source = vader_ref_box(l1);
 	_a4_obj->f_capacity = INT64_C(4);
 	_a4_obj->f_error = vader_box_obj(0u, NULL).payload.obj;
@@ -1532,7 +1531,7 @@ static int64_t std_fs$system_size(vader_box_t l0) {
 	void** gc_raw_roots[2] = { &l1, &t0 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(31u, 1u, 8u, 4u);
+	vader_array_t* _a0_arr = vader_array_new(30u, 1u, 8u, 4u);
 	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) INT64_C(0);
 	t0 = (void*) _a0_arr;
 	vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) INT64_C(3));
@@ -1681,7 +1680,7 @@ static bool std_fs$is_directory_descriptor(int32_t l0) {
 	void** gc_raw_roots[2] = { &l1, &t0 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(31u, 1u, 8u, 4u);
+	vader_array_t* _a0_arr = vader_array_new(30u, 1u, 8u, 4u);
 	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) INT64_C(0);
 	t0 = (void*) _a0_arr;
 	vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) INT64_C(3));
@@ -1774,7 +1773,7 @@ static void* std_fs$stat_record(vader_string_t l0, bool l1) {
 		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(31u, 1u, 8u, 4u);
+	vader_array_t* _a0_arr = vader_array_new(30u, 1u, 8u, 4u);
 	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) INT64_C(0);
 	t0 = (void*) _a0_arr;
 	vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) INT64_C(3));
@@ -1865,7 +1864,7 @@ static void* std_fs$record_of(void* l0) {
 	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, INT32_C(2))
 	l4 = ((int64_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) INT32_C(2)];
 	vader_struct_std_fs$StatRecord_t* _a2_obj = (vader_struct_std_fs$StatRecord_t*) vader_gc_alloc(sizeof(vader_struct_std_fs$StatRecord_t));
-	vader_obj_header_init(_a2_obj, 30u);
+	vader_obj_header_init(_a2_obj, 29u);
 	_a2_obj->f_kind = l1;
 	_a2_obj->f_permissions = l2;
 	_a2_obj->f_size = l3;
@@ -1904,7 +1903,7 @@ static void* std_fs$read_dir(vader_string_t l0) {
 		{ void* __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	t3 = vader_array_length(((vader_array_t*) l1));
-	vader_array_t* _a1_arr = vader_array_reserve(33u, (int64_t) t3, 0u, 6u);
+	vader_array_t* _a1_arr = vader_array_reserve(32u, (int64_t) t3, 0u, 6u);
 	l2 = (void*) _a1_arr;
 	l3 = vader_array_length(((vader_array_t*) l1));
 	l4 = INT64_C(0);
@@ -1957,16 +1956,16 @@ static void* std_fs$list_dir(vader_string_t l0) {
 		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	vader_struct___defer_env_std_fs_1_t* _a0_obj = (vader_struct___defer_env_std_fs_1_t*) vader_gc_alloc(sizeof(vader_struct___defer_env_std_fs_1_t));
-	vader_obj_header_init(_a0_obj, 37u);
+	vader_obj_header_init(_a0_obj, 36u);
 	_a0_obj->f_cap_0 = l1;
 	t0 = (void*) _a0_obj;
 	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 52u);
+	vader_obj_header_init(_a1_closure, 51u);
 	_a1_closure->code = (void*) &vader_fn_lift___defer_std_fs_0;
 	_a1_closure->env = t0;
 	t0 = (void*) _a1_closure;
 	vader_defer_push(vader_ref_box(t0));
-	vader_array_t* _a2_arr = vader_array_new(35u, 0u, 13u, 36u);
+	vader_array_t* _a2_arr = vader_array_new(34u, 0u, 13u, 35u);
 	l2 = (void*) _a2_arr;
 	for (;;) {
 		l4 = system_posix$sys_readdir(l1);
@@ -1982,7 +1981,7 @@ static void* std_fs$list_dir(vader_string_t l0) {
 			l6 = vader_host_system_posix$dirent_type(l3);
 			l7 = std_fs$kind_of_dirent(l0, l5, l6);
 			vader_struct_std_fs$ListedEntry_t* _a3_obj = (vader_struct_std_fs$ListedEntry_t*) vader_gc_alloc(sizeof(vader_struct_std_fs$ListedEntry_t));
-			vader_obj_header_init(_a3_obj, 36u);
+			vader_obj_header_init(_a3_obj, 35u);
 			_a3_obj->f_name = l5;
 			_a3_obj->f_kind = l7;
 			l8 = (void*) _a3_obj;
@@ -2685,7 +2684,7 @@ static void std_testing$assert_succeeds(vader_box_t l0) {
 		vader_gc_top, 1u, 0u, gc_roots, NULL, 0u, NULL, 2u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	if (!((l0.tag == 49u) || (l0.tag == 5u))) {
+	if (!((l0.tag == 48u) || (l0.tag == 5u))) {
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
 	l1 = std_core$Error$message$$dispatch(l0);
@@ -2998,7 +2997,7 @@ static int64_t std_math$min__i64(int64_t l0, int64_t l1) {
 static vader_box_t std_io$Reader$read$$dispatch(vader_box_t recv, vader_box_t a0) {
 	switch (recv.tag) {
 		case 20u: return std_fs$File$std_io$Reader$read(recv.payload.obj, a0.payload.obj);
-		case 43u: return std_io$BufferedReader$Reader$read(recv.payload.obj, a0.payload.obj);
+		case 42u: return std_io$BufferedReader$Reader$read(recv.payload.obj, a0.payload.obj);
 		default: vader_unreachable("vtable miss in std_io$Reader.read");
 	}
 	vader_unreachable("vtable miss in std_io$Reader.read");

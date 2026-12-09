@@ -45,11 +45,11 @@ std_math$trunc <- (extern)
 std_runtime_wait$wait_for <- lib/std/runtime/wait/wait.vader:42
 std_time$monotonic_ns <- lib/std/time/time.vader:84
 std_time$now_unix_ms <- lib/std/time/time.vader:53
-std_tty$columns <- lib/std/tty/raw.vader:156
+std_tty$columns <- lib/std/tty/raw.vader:153
 std_tty$probe_tty <- lib/std/tty/tty.vader:58
 std_tty$raw_mode_begin <- lib/std/tty/raw.vader:69
 std_tty$raw_mode_end <- lib/std/tty/raw.vader:93
-std_tty$renders_unicode <- lib/std/tty/tty.vader:90
+std_tty$renders_unicode <- lib/std/tty/tty.vader:87
 system_wasi$drop_future <- (no body)
 system_wasi$drop_stream <- (no body)
 system_wasi$read <- (no body)

@@ -22,27 +22,26 @@ type 19 struct std_fs$RemoveOptions { recursive:7,force:7 }
 type 20 union ref 21,18
 type 21 struct std_fs$File { handle:23,closed:7 }
 type 22 struct std_fs$OpenOptions { read:7,write:7,append:7,create:7,truncate:7,create_new:7 }
-type 23 union any 24,25,26
+type 23 union any 24,13,25
 type 24 nominal system_posix$Fd i32
-type 25 nominal system_windows$Handle pointer
-type 26 struct std_fs$WasiFile { descriptor:38,position:6,append:7,read:39,ended:7 }
-type 27 union ref 18,28
-type 28 struct std_fs$StatRecord { kind:9,permissions:6,size:6,modification_time:6 }
-type 29 union any 24,25,18,26
-type 30 array 6
-type 31 union ref 18,32
-type 32 array 3
-type 33 union ref 18,34
-type 34 array 35
-type 35 struct std_fs$ListedEntry { name:3,kind:9 }
-type 36 struct __defer_env_std_fs_1 { cap_0:13 }
-type 37 union any 6,18
-type 38 struct wasi_0filesystem_types_10_23_20$Descriptor { handle:2 }
-type 39 union ref 0,40
-type 40 struct std_fs$WasiRead { bytes:14,done:15 }
-type 41 union ref 13,0
-type 42 array 18
-type 43 fn () -> 1
+type 25 struct std_fs$WasiFile { descriptor:37,position:6,append:7,read:38,ended:7 }
+type 26 union ref 18,27
+type 27 struct std_fs$StatRecord { kind:9,permissions:6,size:6,modification_time:6 }
+type 28 union any 24,13,18,25
+type 29 array 6
+type 30 union ref 18,31
+type 31 array 3
+type 32 union ref 18,33
+type 33 array 34
+type 34 struct std_fs$ListedEntry { name:3,kind:9 }
+type 35 struct __defer_env_std_fs_1 { cap_0:13 }
+type 36 union any 6,18
+type 37 struct wasi_0filesystem_types_10_23_20$Descriptor { handle:2 }
+type 38 union ref 0,39
+type 39 struct std_fs$WasiRead { bytes:14,done:15 }
+type 40 union ref 13,0
+type 41 array 18
+type 42 fn () -> 1
 string 0 "/vader_cpointer_probe"
 string 1 "x"
 string 2 "setup failed: "
@@ -106,8 +105,8 @@ import 6 extern :opendir system_posix$sys_opendir$extern_import headers=<dirent.
 import 7 extern :closedir system_posix$sys_closedir$extern_import headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> result_type=2 param_types=4 param_c_out= param_by_address= (any) -> i32
 import 8 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=2 () -> i32
 import 9 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
-import 10 extern :vader_stat system_posix$sys_stat headers=vader.h result_type=2 param_types=3,2,30 param_c_out=0,0,1 param_by_address= (string,i32,ref) -> i32
-import 11 extern :vader_fstat system_posix$sys_fstat headers=vader.h result_type=2 param_types=2,30 param_c_out=0,1 param_by_address= (i32,ref) -> i32
+import 10 extern :vader_stat system_posix$sys_stat headers=vader.h result_type=2 param_types=3,2,29 param_c_out=0,0,1 param_by_address= (string,i32,ref) -> i32
+import 11 extern :vader_fstat system_posix$sys_fstat headers=vader.h result_type=2 param_types=2,29 param_c_out=0,1 param_by_address= (i32,ref) -> i32
 import 12 extern :readdir system_posix$sys_readdir$extern_import headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> result_type=4 param_types=4 param_c_out= param_by_address= (any) -> any
 import 13 extern :vader_dirent_name system_posix$dirent_name headers=vader.h result_type=3 param_types=5 param_c_out= param_by_address= (pointer) -> string
 import 14 extern :vader_dirent_type system_posix$dirent_type headers=vader.h result_type=2 param_types=5 param_c_out= param_by_address= (pointer) -> i32
@@ -601,9 +600,9 @@ fn 14 std_fs$remove (string,ref) -> any
   local.get 0   ; arg 0
   call 17   ; std_fs$has_nul
   if $L0 void
-    data.const 0 42   ; pool[0] std_io$IOError[]
+    data.const 0 41   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 42 safe   ; std_io$IOError[]
+    array.get 41 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 0   ; arg 0
@@ -702,7 +701,7 @@ fn 19 std_fs$system_remove (string,ref) -> any
     return
   end $L0
   local.get 2   ; __fallback_0
-  struct.get 28 0   ; std_fs$StatRecord.kind
+  struct.get 27 0   ; std_fs$StatRecord.kind
   i32.const 1
   i32.eq
   if $L1 void
@@ -792,7 +791,7 @@ fn 23 std_fs$stat_record (string,bool) -> ref
   local cells ref
   local $call_7 i32
   i64.const 0
-  array.new 30 1   ; i64[]
+  array.new 29 1   ; i64[]
   i64.const 3
   array.repeat
   local.set 2   ; cells
@@ -850,7 +849,7 @@ fn 24 std_fs$remove_directory (string,ref) -> any
       if $L3 void
         local.get 2   ; __fallback_0
         local.get 5   ; __for_i_3
-        array.get 32   ; string[]
+        array.get 31   ; string[]
         ref.cast 3   ; string
         local.set 6   ; name
         local.get 0   ; arg 0
@@ -886,9 +885,9 @@ fn 25 std_fs$refusal_of (string,ref) -> any
   local.get 0   ; arg 0
   call 17   ; std_fs$has_nul
   if $L0 void
-    data.const 0 42   ; pool[0] std_io$IOError[]
+    data.const 0 41   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 42 safe   ; std_io$IOError[]
+    array.get 41 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 1   ; arg 1
@@ -1063,7 +1062,7 @@ fn 29 std_fs$record_of (ref) -> ref
   local.get 2   ; $bitand_7
   local.get 3   ; $idx_9
   local.get 4   ; $idx_11
-  struct.new 28   ; std_fs$StatRecord
+  struct.new 27   ; std_fs$StatRecord
   return
 end
 
@@ -1076,9 +1075,9 @@ fn 30 std_fs$read_dir (string) -> ref
   local.get 0   ; arg 0
   call 17   ; std_fs$has_nul
   if $L0 void
-    data.const 0 42   ; pool[0] std_io$IOError[]
+    data.const 0 41   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 42 safe   ; std_io$IOError[]
+    array.get 41 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 0   ; arg 0
@@ -1094,7 +1093,7 @@ fn 30 std_fs$read_dir (string) -> ref
   end $L1
   local.get 1   ; listed
   array.len
-  array.reserve 32   ; string[]
+  array.reserve 31   ; string[]
   local.set 2   ; listed
   local.get 1   ; listed
   array.len
@@ -1108,8 +1107,8 @@ fn 30 std_fs$read_dir (string) -> ref
     if $L3 void
       local.get 1   ; listed
       local.get 4   ; __for_i_3
-      array.get 34   ; std_fs$ListedEntry[]
-      struct.get 35 0   ; std_fs$ListedEntry.name
+      array.get 33   ; std_fs$ListedEntry[]
+      struct.get 34 0   ; std_fs$ListedEntry.name
       ref.cast 3   ; string
       local.set 5   ; $field_24
       local.get 2   ; listed
@@ -1235,7 +1234,7 @@ end
 fn 35 std_fs$is_directory_descriptor (i32) -> bool
   local cells ref
   i64.const 0
-  array.new 30 1   ; i64[]
+  array.new 29 1   ; i64[]
   i64.const 3
   array.repeat
   local.set 1   ; cells
@@ -1315,10 +1314,10 @@ fn 38 std_fs$list_dir (string) -> ref
     return
   end $L0
   local.get 1   ; d
-  struct.new 36   ; __defer_env_std_fs_1
-  make_closure 39 43   ; __defer_std_fs_0 fn
+  struct.new 35   ; __defer_env_std_fs_1
+  make_closure 39 42   ; __defer_std_fs_0 fn
   defer.push
-  array.new 34 0   ; std_fs$ListedEntry[]
+  array.new 33 0   ; std_fs$ListedEntry[]
   local.set 2   ; out
   loop $L1 void
     local.get 1   ; d
@@ -1355,11 +1354,11 @@ fn 38 std_fs$list_dir (string) -> ref
       local.set 7   ; kind
       local.get 5   ; name
       local.get 7   ; kind
-      struct.new 35   ; std_fs$ListedEntry
+      struct.new 34   ; std_fs$ListedEntry
       local.set 8   ; $struct_26
       local.get 2   ; out
       local.get 8   ; $struct_26
-      array.push 35   ; std_fs$ListedEntry
+      array.push 34   ; std_fs$ListedEntry
       br $L1
     end $L2
   end $L1
@@ -1370,7 +1369,7 @@ end
 
 fn 39 __defer_std_fs_0 (ref) -> void
   local.get 0   ; arg 0
-  struct.get 36 0   ; __defer_env_std_fs_1.cap_0
+  struct.get 35 0   ; __defer_env_std_fs_1.cap_0
   call 51   ; system_posix$sys_closedir
   drop
   return
@@ -1402,7 +1401,7 @@ fn 40 std_fs$kind_of_dirent (string,string,i32) -> u8
     return
   end $L1
   local.get 3   ; __fallback_0
-  struct.get 28 0   ; std_fs$StatRecord.kind
+  struct.get 27 0   ; std_fs$StatRecord.kind
   return
 end
 
@@ -1420,9 +1419,9 @@ fn 41 std_fs$File$std_io$Writer$write (ref,any) -> any
   struct.get 21 1   ; std_fs$File.closed
   ref.cast 7   ; bool
   if $L0 void
-    data.const 1 42   ; pool[1] std_io$IOError[]
+    data.const 1 41   ; pool[1] std_io$IOError[]
     i64.const 0
-    array.get 42 safe   ; std_io$IOError[]
+    array.get 41 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 1   ; arg 1

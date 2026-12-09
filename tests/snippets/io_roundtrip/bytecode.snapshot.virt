@@ -10,31 +10,33 @@ type 7 array 8
 type 8 scalar u8
 type 9 union any 5,0
 type 10 union any 0,3
-type 11 struct std_core$WasmReadable__u8 { handle:2 }
-type 12 struct std_core$WasmFuture__wasi_0filesystem_types_10_23_20_ErrorCodeCase___wasi_0filesystem_types_10_23_20_ErrorCodeOther___void { handle:2 }
-type 13 union any 3,7
-type 14 union any 15,1
-type 15 struct std_io$IOError { msg:3,kind:8,code:2 }
-type 16 union any 15,3
-type 17 union ref 18,15
-type 18 struct std_fs$File { handle:22,closed:6 }
-type 19 union ref 15,7
-type 20 struct __defer_env_std_fs_1 { cap_0:18 }
-type 21 struct std_fs$OpenOptions { read:6,write:6,append:6,create:6,truncate:6,create_new:6 }
-type 22 union any 23,24,25
-type 23 nominal system_posix$Fd i32
-type 24 nominal system_windows$Handle pointer
-type 25 struct std_fs$WasiFile { descriptor:28,position:5,append:6,read:29,ended:6 }
-type 26 union any 5,15
-type 27 union any 23,24,15,25
-type 28 struct wasi_0filesystem_types_10_23_20$Descriptor { handle:2 }
-type 29 union ref 0,30
-type 30 struct std_fs$WasiRead { bytes:11,done:12 }
-type 31 union any 32,1
-type 32 ref std_core$Error
-type 33 array 5
-type 34 fn () -> 1
-type 35 array 15
+type 11 struct std_core$CResource { address:12,freed:6,lent:6 }
+type 12 union any 13,0
+type 13 scalar pointer
+type 14 struct std_core$WasmReadable__u8 { handle:2 }
+type 15 struct std_core$WasmFuture__wasi_0filesystem_types_10_23_20_ErrorCodeCase___wasi_0filesystem_types_10_23_20_ErrorCodeOther___void { handle:2 }
+type 16 union any 3,7
+type 17 union any 18,1
+type 18 struct std_io$IOError { msg:3,kind:8,code:2 }
+type 19 union any 18,3
+type 20 union ref 21,18
+type 21 struct std_fs$File { handle:25,closed:6 }
+type 22 union ref 18,7
+type 23 struct __defer_env_std_fs_1 { cap_0:21 }
+type 24 struct std_fs$OpenOptions { read:6,write:6,append:6,create:6,truncate:6,create_new:6 }
+type 25 union any 26,11,27
+type 26 nominal system_posix$Fd i32
+type 27 struct std_fs$WasiFile { descriptor:30,position:5,append:6,read:31,ended:6 }
+type 28 union any 5,18
+type 29 union any 26,11,18,27
+type 30 struct wasi_0filesystem_types_10_23_20$Descriptor { handle:2 }
+type 31 union ref 0,32
+type 32 struct std_fs$WasiRead { bytes:14,done:15 }
+type 33 union any 34,1
+type 34 ref std_core$Error
+type 35 array 5
+type 36 fn () -> 1
+type 37 array 18
 string 0 "/vader_io_roundtrip.txt"
 string 1 "hello from vader"
 string 2 "exists: "
@@ -80,8 +82,8 @@ string 41 "too many open files"
 string 42 "/"
 string 43 "path contains a NUL byte"
 string 44 "file is closed"
-data 0 structs 15 3 1 strref 43 u8 0a i32 00000000
-data 1 structs 15 3 1 strref 44 u8 0c i32 00000000
+data 0 structs 18 3 1 strref 43 u8 0a i32 00000000
+data 1 structs 18 3 1 strref 44 u8 0c i32 00000000
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=7 param_types=3 param_c_out= param_by_address= (string) -> ref
 import 1 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=3 param_types=7 param_c_out= param_by_address= (ref) -> string
 import 2 panic std_core$Runtime$panic service=panic result_type=1 param_types=3 param_c_out= param_by_address= (string) -> void
@@ -90,28 +92,28 @@ import 4 comptime_working_directory std_core$Runtime$comptime_working_directory 
 import 5 extern :write system_posix$sys_write headers=<unistd.h> result_type=5 param_types=2,7,5 param_c_out= param_by_address= (i32,ref,i64) -> i64
 import 6 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=2 () -> i32
 import 7 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
-import 8 extern :vader_fstat system_posix$sys_fstat headers=vader.h result_type=2 param_types=2,33 param_c_out=0,1 param_by_address= (i32,ref) -> i32
+import 8 extern :vader_fstat system_posix$sys_fstat headers=vader.h result_type=2 param_types=2,35 param_c_out=0,1 param_by_address= (i32,ref) -> i32
 import 9 extern :read system_posix$sys_read headers=<unistd.h> result_type=5 param_types=2,7,5 param_c_out=0,1,0 param_by_address= (i32,ref,i64) -> i64
 import 10 extern :close system_posix$sys_close headers=<unistd.h> result_type=2 param_types=2 param_c_out= param_by_address= (i32) -> i32
 import 11 extern :access system_posix$sys_access headers=<unistd.h> result_type=2 param_types=3,2 param_c_out= param_by_address= (string,i32) -> i32
 import 12 extern :open system_posix$sys_open variadic=2 headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> result_type=2 param_types=3,2,2 param_c_out= param_by_address= (string,i32,i32) -> i32
 import 13 extern :getenv system_libc$sys_getenv headers=<stdio.h>,<stdlib.h> result_type=10 param_types=3 param_c_out= param_by_address= (string) -> any
-impl 18 std_io$Writer
-impl 15 std_core$Error
+impl 21 std_io$Writer
+impl 18 std_core$Error
 impl 4 std_core$ByteAccess
-impl 18 std_io$Reader
-impl 23 std_core$Display
-impl 23 std_core$Equals
-impl 23 std_core$Hash
-impl 23 std_core$Comparable
-impl 23 std_core$Step
-impl 23 std_core$Add
-impl 23 std_core$Sub
-impl 23 std_core$Mul
-impl 23 std_core$Div
-impl 23 std_core$Zero
-impl 23 std_core$One
-vtable std_core$Error.message 15 50
+impl 21 std_io$Reader
+impl 26 std_core$Display
+impl 26 std_core$Equals
+impl 26 std_core$Hash
+impl 26 std_core$Comparable
+impl 26 std_core$Step
+impl 26 std_core$Add
+impl 26 std_core$Sub
+impl 26 std_core$Mul
+impl 26 std_core$Div
+impl 26 std_core$Zero
+impl 26 std_core$One
+vtable std_core$Error.message 18 50
 export main 0
 
 fn 0 snippet$main () -> i32
@@ -167,7 +169,7 @@ fn 0 snippet$main () -> i32
     return
   end $L0
   local.get 4   ; contents
-  type_check 32   ; ref std_core$Error
+  type_check 34   ; ref std_core$Error
   if $L1 void
   else
     unreachable "non-exhaustive match (T3013 should have caught this)"
@@ -566,7 +568,7 @@ fn 16 std_fs$write_file (string,any) -> any
   local.tee 2   ; f
   local.set 3   ; f
   local.get 2   ; f
-  type_check 15   ; std_io$IOError
+  type_check 18   ; std_io$IOError
   if $L0 void
     local.get 3   ; f
     return
@@ -579,14 +581,14 @@ fn 16 std_fs$write_file (string,any) -> any
   call 20   ; std_fs$close
   local.set 5   ; closed
   local.get 4   ; written
-  type_check 15   ; std_io$IOError
+  type_check 18   ; std_io$IOError
   if $L1 void
   else
     local.get 5   ; closed
     return
   end $L1
   local.get 4   ; written
-  ref.cast 15   ; std_io$IOError
+  ref.cast 18   ; std_io$IOError
   return
 end
 
@@ -606,7 +608,7 @@ fn 18 std_fs$read_file_string (string,i64) -> any
   local.tee 2   ; __fallback_0
   local.set 3   ; r
   local.get 2   ; __fallback_0
-  type_check 15   ; std_io$IOError
+  type_check 18   ; std_io$IOError
   if $L0 void
     local.get 3   ; r
     return
@@ -625,7 +627,7 @@ fn 19 std_fs$create (string) -> ref
   bool.const true
   bool.const true
   bool.const false
-  struct.new 21   ; std_fs$OpenOptions
+  struct.new 24   ; std_fs$OpenOptions
   local.set 1   ; $struct_7
   local.get 0   ; arg 0
   local.get 1   ; $struct_7
@@ -635,15 +637,15 @@ end
 
 fn 20 std_fs$close (ref) -> any
   local.get 0   ; arg 0
-  struct.get 18 1   ; std_fs$File.closed
+  struct.get 21 1   ; std_fs$File.closed
   ref.cast 6   ; bool
   if $L0 void
   else
     local.get 0   ; arg 0
     bool.const true
-    struct.set 18 1   ; std_fs$File.closed
+    struct.set 21 1   ; std_fs$File.closed
     local.get 0   ; arg 0
-    struct.get 18 0   ; std_fs$File.handle
+    struct.get 21 0   ; std_fs$File.handle
     call 26   ; std_fs$system_close
     return
   end $L0
@@ -683,7 +685,7 @@ fn 23 std_fs$read_file_bytes (string,i64) -> ref
   bool.const false
   bool.const false
   bool.const false
-  struct.new 21   ; std_fs$OpenOptions
+  struct.new 24   ; std_fs$OpenOptions
   local.set 2   ; f
   local.get 0   ; arg 0
   local.get 2   ; f
@@ -691,20 +693,20 @@ fn 23 std_fs$read_file_bytes (string,i64) -> ref
   local.tee 3   ; __fallback_0
   local.set 4   ; f
   local.get 3   ; __fallback_0
-  type_check 15   ; std_io$IOError
+  type_check 18   ; std_io$IOError
   if $L0 void
     local.get 4   ; f
     return
   end $L0
   local.get 3   ; __fallback_0
   local.tee 2   ; f
-  struct.new 20   ; __defer_env_std_fs_1
-  make_closure 24 34   ; __defer_std_fs_0 fn
+  struct.new 23   ; __defer_env_std_fs_1
+  make_closure 24 36   ; __defer_std_fs_0 fn
   defer.push
   array.new 7 0   ; u8[]
   local.set 3   ; __fallback_0
   local.get 2   ; f
-  struct.get 18 0   ; std_fs$File.handle
+  struct.get 21 0   ; std_fs$File.handle
   call 28   ; std_fs$system_size
   local.tee 5   ; length
   local.get 1   ; arg 1
@@ -722,16 +724,16 @@ fn 23 std_fs$read_file_bytes (string,i64) -> ref
     array.repeat
     local.set 4   ; f
     local.get 2   ; f
-    struct.get 18 0   ; std_fs$File.handle
+    struct.get 21 0   ; std_fs$File.handle
     local.get 4   ; f
     call 30   ; std_fs$read_into
     local.tee 7   ; __fallback_2
     local.set 8   ; got
     local.get 7   ; __fallback_2
-    type_check 15   ; std_io$IOError
+    type_check 18   ; std_io$IOError
     if $L2 void
       local.get 8   ; got
-      ref.cast 15   ; std_io$IOError
+      ref.cast 18   ; std_io$IOError
       local.set 9   ; __result_3
       defer.pop_exec 1
       local.get 9   ; __result_3
@@ -768,17 +770,17 @@ fn 23 std_fs$read_file_bytes (string,i64) -> ref
     if $L5 void
     else
       local.get 2   ; f
-      struct.get 18 0   ; std_fs$File.handle
+      struct.get 21 0   ; std_fs$File.handle
       local.get 4   ; f
       i64.const 65536
       call 31   ; std_fs$system_read
       local.tee 7   ; __fallback_2
       local.set 8   ; got
       local.get 7   ; __fallback_2
-      type_check 15   ; std_io$IOError
+      type_check 18   ; std_io$IOError
       if $L6 void
         local.get 8   ; got
-        ref.cast 15   ; std_io$IOError
+        ref.cast 18   ; std_io$IOError
         local.set 9   ; __result_3
         defer.pop_exec 1
         local.get 9   ; __result_3
@@ -808,7 +810,7 @@ fn 23 std_fs$read_file_bytes (string,i64) -> ref
   string.const 11   ; "file too large"
   i32.const 0
   i32.const 0
-  struct.new 15   ; std_io$IOError
+  struct.new 18   ; std_io$IOError
   local.set 2   ; f
   defer.pop_exec 1
   local.get 2   ; f
@@ -817,7 +819,7 @@ end
 
 fn 24 __defer_std_fs_0 (ref) -> void
   local.get 0   ; arg 0
-  struct.get 20 0   ; __defer_env_std_fs_1.cap_0
+  struct.get 23 0   ; __defer_env_std_fs_1.cap_0
   call 20   ; std_fs$close
   drop
   return
@@ -832,10 +834,10 @@ fn 25 std_fs$open (string,ref) -> ref
   local.tee 2   ; __fallback_0
   local.set 3   ; refusal
   local.get 2   ; __fallback_0
-  type_check 15   ; std_io$IOError
+  type_check 18   ; std_io$IOError
   if $L0 void
     local.get 3   ; refusal
-    ref.cast 15   ; std_io$IOError
+    ref.cast 18   ; std_io$IOError
     return
   end $L0
   local.get 0   ; arg 0
@@ -845,15 +847,15 @@ fn 25 std_fs$open (string,ref) -> ref
   local.tee 2   ; __fallback_0
   local.set 3   ; refusal
   local.get 2   ; __fallback_0
-  type_check 15   ; std_io$IOError
+  type_check 18   ; std_io$IOError
   if $L1 void
     local.get 3   ; refusal
-    ref.cast 15   ; std_io$IOError
+    ref.cast 18   ; std_io$IOError
     return
   end $L1
   local.get 2   ; __fallback_0
   bool.const false
-  struct.new 18   ; std_fs$File
+  struct.new 21   ; std_fs$File
   return
 end
 
@@ -893,7 +895,7 @@ end
 fn 28 std_fs$system_size (any) -> i64
   local cells ref
   i64.const 0
-  array.new 33 1   ; i64[]
+  array.new 35 1   ; i64[]
   i64.const 3
   array.repeat
   local.set 1   ; cells
@@ -988,10 +990,10 @@ fn 30 std_fs$read_into (any,ref) -> any
       local.tee 8   ; __fallback_0
       local.set 9   ; n
       local.get 8   ; __fallback_0
-      type_check 15   ; std_io$IOError
+      type_check 18   ; std_io$IOError
       if $L2 void
         local.get 9   ; n
-        ref.cast 15   ; std_io$IOError
+        ref.cast 18   ; std_io$IOError
         return
       end $L2
       local.get 8   ; __fallback_0
@@ -1051,25 +1053,25 @@ fn 32 std_fs$refusal_of (string,ref) -> any
   local.get 0   ; arg 0
   call 36   ; std_fs$has_nul
   if $L0 void
-    data.const 0 35   ; pool[0] std_io$IOError[]
+    data.const 0 37   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 35 safe   ; std_io$IOError[]
+    array.get 37 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 1   ; arg 1
-  struct.get 21 1   ; std_fs$OpenOptions.write
+  struct.get 24 1   ; std_fs$OpenOptions.write
   ref.cast 6   ; bool
   if $L1 void
     bool.const true
     local.set 2   ; writes
   else
     local.get 1   ; arg 1
-    struct.get 21 2   ; std_fs$OpenOptions.append
+    struct.get 24 2   ; std_fs$OpenOptions.append
     ref.cast 6   ; bool
     local.set 2   ; writes
   end $L1
   local.get 1   ; arg 1
-  struct.get 21 0   ; std_fs$OpenOptions.read
+  struct.get 24 0   ; std_fs$OpenOptions.read
   ref.cast 6   ; bool
   if $L2 void
   else
@@ -1083,12 +1085,12 @@ fn 32 std_fs$refusal_of (string,ref) -> any
   end $L2
   block $L4 void
     local.get 1   ; arg 1
-    struct.get 21 3   ; std_fs$OpenOptions.create
+    struct.get 24 3   ; std_fs$OpenOptions.create
     ref.cast 6   ; bool
     if $L5 void
     else
       local.get 1   ; arg 1
-      struct.get 21 5   ; std_fs$OpenOptions.create_new
+      struct.get 24 5   ; std_fs$OpenOptions.create_new
       ref.cast 6   ; bool
       if $L6 void
       else
@@ -1104,11 +1106,11 @@ fn 32 std_fs$refusal_of (string,ref) -> any
     end $L7
   end $L4
   local.get 1   ; arg 1
-  struct.get 21 4   ; std_fs$OpenOptions.truncate
+  struct.get 24 4   ; std_fs$OpenOptions.truncate
   ref.cast 6   ; bool
   if $L8 void
     local.get 1   ; arg 1
-    struct.get 21 1   ; std_fs$OpenOptions.write
+    struct.get 24 1   ; std_fs$OpenOptions.write
     ref.cast 6   ; bool
     if $L9 void
     else
@@ -1118,11 +1120,11 @@ fn 32 std_fs$refusal_of (string,ref) -> any
     end $L9
   end $L8
   local.get 1   ; arg 1
-  struct.get 21 4   ; std_fs$OpenOptions.truncate
+  struct.get 24 4   ; std_fs$OpenOptions.truncate
   ref.cast 6   ; bool
   if $L10 void
     local.get 1   ; arg 1
-    struct.get 21 2   ; std_fs$OpenOptions.append
+    struct.get 24 2   ; std_fs$OpenOptions.append
     ref.cast 6   ; bool
     if $L11 void
       string.const 16   ; "truncate with append"
@@ -1169,17 +1171,17 @@ fn 33 std_fs$system_open (string,ref) -> any
       return
     end $L2
     local.get 2   ; $call_2
-    retag 23   ; system_posix$Fd
+    retag 26   ; system_posix$Fd
     return
   end $L1
   local.get 2   ; $call_2
-  retag 23   ; system_posix$Fd
+  retag 26   ; system_posix$Fd
   return
 end
 
 fn 34 std_fs$fd_of (any) -> i32
   local.get 0   ; arg 0
-  type_check 23   ; system_posix$Fd
+  type_check 26   ; system_posix$Fd
   if $L0 void
   else
     unreachable "@unreachable match: a variant the arms assert cannot occur was reached"
@@ -1236,7 +1238,7 @@ fn 37 std_fs$invalid_options (string) -> ref
   call 1   ; concat_2
   i32.const 10
   i32.const 0
-  struct.new 15   ; std_io$IOError
+  struct.new 18   ; std_io$IOError
   return
 end
 
@@ -1250,7 +1252,7 @@ fn 38 std_fs$open_flags (ref) -> i32
   i32.bitor
   local.set 1   ; $call_2
   local.get 0   ; arg 0
-  struct.get 21 2   ; std_fs$OpenOptions.append
+  struct.get 24 2   ; std_fs$OpenOptions.append
   ref.cast 6   ; bool
   if $L0 void
     local.get 1   ; $call_2
@@ -1259,7 +1261,7 @@ fn 38 std_fs$open_flags (ref) -> i32
     local.set 1   ; $call_2
   end $L0
   local.get 0   ; arg 0
-  struct.get 21 3   ; std_fs$OpenOptions.create
+  struct.get 24 3   ; std_fs$OpenOptions.create
   ref.cast 6   ; bool
   if $L1 void
     local.get 1   ; $call_2
@@ -1268,7 +1270,7 @@ fn 38 std_fs$open_flags (ref) -> i32
     local.set 1   ; $call_2
   end $L1
   local.get 0   ; arg 0
-  struct.get 21 4   ; std_fs$OpenOptions.truncate
+  struct.get 24 4   ; std_fs$OpenOptions.truncate
   ref.cast 6   ; bool
   if $L2 void
     local.get 1   ; $call_2
@@ -1277,7 +1279,7 @@ fn 38 std_fs$open_flags (ref) -> i32
     local.set 1   ; $call_2
   end $L2
   local.get 0   ; arg 0
-  struct.get 21 5   ; std_fs$OpenOptions.create_new
+  struct.get 24 5   ; std_fs$OpenOptions.create_new
   ref.cast 6   ; bool
   if $L3 void
     local.get 1   ; $call_2
@@ -1295,19 +1297,19 @@ end
 fn 39 std_fs$access_mode (ref) -> i32
   local writes bool
   local.get 0   ; arg 0
-  struct.get 21 1   ; std_fs$OpenOptions.write
+  struct.get 24 1   ; std_fs$OpenOptions.write
   ref.cast 6   ; bool
   if $L0 void
     bool.const true
     local.set 1   ; writes
   else
     local.get 0   ; arg 0
-    struct.get 21 2   ; std_fs$OpenOptions.append
+    struct.get 24 2   ; std_fs$OpenOptions.append
     ref.cast 6   ; bool
     local.set 1   ; writes
   end $L0
   local.get 0   ; arg 0
-  struct.get 21 0   ; std_fs$OpenOptions.read
+  struct.get 24 0   ; std_fs$OpenOptions.read
   ref.cast 6   ; bool
   if $L1 void
     local.get 1   ; writes
@@ -1329,7 +1331,7 @@ end
 fn 40 std_fs$is_directory_descriptor (i32) -> bool
   local cells ref
   i64.const 0
-  array.new 33 1   ; i64[]
+  array.new 35 1   ; i64[]
   i64.const 3
   array.repeat
   local.set 1   ; cells
@@ -1355,7 +1357,7 @@ fn 41 std_fs$is_a_directory (i32) -> ref
   string.const 19   ; "is a directory"
   i32.const 6
   local.get 0   ; arg 0
-  struct.new 15   ; std_io$IOError
+  struct.new 18   ; std_io$IOError
   return
 end
 
@@ -1370,12 +1372,12 @@ fn 42 std_fs$File$std_io$Writer$write (ref,any) -> any
   local __fallback_0 any
   local n any
   local.get 0   ; arg 0
-  struct.get 18 1   ; std_fs$File.closed
+  struct.get 21 1   ; std_fs$File.closed
   ref.cast 6   ; bool
   if $L0 void
-    data.const 1 35   ; pool[1] std_io$IOError[]
+    data.const 1 37   ; pool[1] std_io$IOError[]
     i64.const 0
-    array.get 35 safe   ; std_io$IOError[]
+    array.get 37 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 1   ; arg 1
@@ -1392,7 +1394,7 @@ fn 42 std_fs$File$std_io$Writer$write (ref,any) -> any
     i64.lt
     if $L2 void
       local.get 0   ; arg 0
-      struct.get 18 0   ; std_fs$File.handle
+      struct.get 21 0   ; std_fs$File.handle
       local.set 6   ; $field_13
       local.get 2   ; bytes
       array.len
@@ -1408,10 +1410,10 @@ fn 42 std_fs$File$std_io$Writer$write (ref,any) -> any
       local.tee 9   ; __fallback_0
       local.set 10   ; n
       local.get 9   ; __fallback_0
-      type_check 15   ; std_io$IOError
+      type_check 18   ; std_io$IOError
       if $L3 void
         local.get 10   ; n
-        ref.cast 15   ; std_io$IOError
+        ref.cast 18   ; std_io$IOError
         return
       end $L3
       local.get 9   ; __fallback_0
@@ -1423,7 +1425,7 @@ fn 42 std_fs$File$std_io$Writer$write (ref,any) -> any
         string.const 20   ; "write failed: nothing written"
         i32.const 0
         i32.const 0
-        struct.new 15   ; std_io$IOError
+        struct.new 18   ; std_io$IOError
         return
       end $L4
       local.get 3   ; done
@@ -1477,7 +1479,7 @@ end
 fn 44 std_testing$assert_succeeds (any) -> void
   local $vcall_4 string
   local.get 0   ; arg 0
-  type_check 32   ; ref std_core$Error
+  type_check 34   ; ref std_core$Error
   if $L0 void
   else
     return
@@ -1517,7 +1519,7 @@ fn 47 std_io$classified_error (string,u8,i32) -> ref
   call 49   ; std_io$describe_io_error_kind
   local.get 1   ; arg 1
   local.get 2   ; arg 2
-  struct.new 15   ; std_io$IOError
+  struct.new 18   ; std_io$IOError
   return
 end
 
@@ -1858,7 +1860,7 @@ end
 
 fn 50 std_io$IOError$std_core$Error$message (ref) -> string
   local.get 0   ; arg 0
-  struct.get 15 0   ; std_io$IOError.msg
+  struct.get 18 0   ; std_io$IOError.msg
   ref.cast 3   ; string
   return
 end
