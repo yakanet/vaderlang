@@ -404,9 +404,10 @@ returned_array :: fn(declared: Type | null) -> ArrayType | null {
     return null
 }
 
-// C reads a parameter of an `@extern`, and writes one marked `@c(.Writes)`.
+// C reads a parameter of an `@extern`, and writes one marked `@c(.Writes)`. The
+// call writes one marked `@c(.Frees)` itself: it marks the resource taken back.
 foreign_effects :: fn(p: AST.FnParam) -> ParamEffects {
-    if AST.writes_through(p.decorators) {
+    if AST.writes_through(p.decorators) || AST.c_access(p.decorators) == .Frees {
         return effects_of(.Assigned, EVERYWHERE)
     }
     return none()
