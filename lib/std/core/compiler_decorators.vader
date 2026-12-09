@@ -147,7 +147,7 @@ export CAccess :: enum {
 /// frexp :: fn(x: f64, @c(.Out) exponent: i32) -> f64
 ///
 /// @extern(LIBC, "strdup")
-/// strdup :: fn(s: string) -> @c(frees = free) string
+/// strdup :: fn(s: string) -> @c(free_with = free) string
 ///
 /// @extern(LIBC, "closedir")
 /// closedir :: fn(@c(.Frees) dir: Dir) -> i32
@@ -155,21 +155,21 @@ export CAccess :: enum {
 export c :: decorator(.Parameter, .Result) {
     /// What C does through the address of a parameter. The default, `.Reads`,
     /// only counts when written.
-    access:  CAccess = .Reads
+    access:    CAccess = .Reads
     /// How many elements C reads or writes through an array, or points to in
     /// what it hands out: another parameter, or an integer literal. An output
     /// that gives the length of the result is not returned.
-    length:  CLength = CLength {}
+    length:    CLength = CLength {}
     /// The function that gives back to C the `string` or array it hands out,
     /// once the call copied it.
-    frees:   CArgument = CArgument {}
+    free_with: CArgument = CArgument {}
     /// The C spelling of an integer, or of what an array points to (`"size_t"`,
     /// `"unsigned char"`), checked against the header by a native build.
-    type:    string = ""
+    type:      string = ""
     /// On a result or an output of a resource type, the address beside NULL
     /// that C hands out for none (`INVALID_HANDLE_VALUE` is `-1`), which the
     /// call treats as NULL; `0`, NULL itself, when there is none.
-    invalid: i64 = 0
+    invalid:   i64 = 0
 }
 
 /// On an `@extern` function: the function is declared, as its header has it, but

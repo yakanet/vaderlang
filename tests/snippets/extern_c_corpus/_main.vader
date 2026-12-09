@@ -2,7 +2,7 @@
 // pointer, the caller handling only Vader values. C writes into a lent array
 // (`.Writes`, its `length` checked before the call), fills an output the call
 // returns (`.Out`), hands out a string or an array the call copies then gives
-// back (`frees`, and `length`, written before the result type), reads a scalar
+// back (`free_with`, and `length`, written before the result type), reads a scalar
 // through its address (`.Reads`), or updates one the call returns (`.Writes`).
 // A lent array shorter than its `length` stops the program.
 
@@ -28,15 +28,15 @@ unload_data :: fn(data: CPointer) -> void
 
 @c_header("helper.h")
 @extern
-load_data :: fn(name: string, @c(.Out) size: i32) -> @c(length = size, frees = unload_data) u8[]
+load_data :: fn(name: string, @c(.Out) size: i32) -> @c(length = size, free_with = unload_data) u8[]
 
 @c_header("helper.h")
 @extern
-duplicate :: fn(s: string) -> @c(frees = release) string
+duplicate :: fn(s: string) -> @c(free_with = release) string
 
 @c_header("helper.h")
 @extern
-make_name :: fn(key: i32, @c(.Out, frees = release) name: string) -> i32
+make_name :: fn(key: i32, @c(.Out, free_with = release) name: string) -> i32
 
 @c_header("helper.h")
 @extern

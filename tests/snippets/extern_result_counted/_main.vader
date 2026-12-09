@@ -1,5 +1,5 @@
 // An array result `@c(length = ...)` counts: the call copies the elements C points to,
-// and gives the memory back to C when `@c(frees = ...)` names how. An output that holds
+// and gives the memory back to C when `@c(free_with = ...)` names how. An output that holds
 // the length is read for the copy, and not returned. A NULL is `null` for a
 // result declared `| null`, an empty array when the length is 0, and stops the
 // program otherwise.
@@ -20,11 +20,11 @@ released :: fn() -> i32
 
 @c_header("helper.h")
 @extern
-samples :: fn(@c(.Out) count: i32) -> @c(length = count, frees = release) f64[]
+samples :: fn(@c(.Out) count: i32) -> @c(length = count, free_with = release) f64[]
 
 @c_header("helper.h")
 @extern(symbol = "samples")
-temperatures :: fn(@c(.Out) count: i32) -> @c(length = count, frees = release) Celsius[]
+temperatures :: fn(@c(.Out) count: i32) -> @c(length = count, free_with = release) Celsius[]
 
 @c_header("helper.h")
 @extern
@@ -41,15 +41,15 @@ flags :: fn(@c(.Out) count: i32) -> @c(length = count) bool[]
 
 @c_header("helper.h")
 @extern(symbol = "list_of")
-maybe_list :: fn(want: i32, @c(.Out) count: i32) -> @c(length = count, frees = release) i32[] | null
+maybe_list :: fn(want: i32, @c(.Out) count: i32) -> @c(length = count, free_with = release) i32[] | null
 
 @c_header("helper.h")
 @extern(symbol = "list_of")
-list_of :: fn(want: i32, @c(.Out) count: i32) -> @c(length = count, frees = release) i32[]
+list_of :: fn(want: i32, @c(.Out) count: i32) -> @c(length = count, free_with = release) i32[]
 
 @c_header("helper.h")
 @extern
-broken_list :: fn(@c(.Out) count: i32) -> @c(length = count, frees = release) i32[]
+broken_list :: fn(@c(.Out) count: i32) -> @c(length = count, free_with = release) i32[]
 
 main :: fn() -> i32 {
     println("samples: ${samples()}")

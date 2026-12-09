@@ -158,7 +158,7 @@
                 "spread": false
               },
               {
-                "name": "frees",
+                "name": "free_with",
                 "value": {
                   "kind": "IdentExpr",
                   "name": "release"
@@ -245,7 +245,7 @@
                 "spread": false
               },
               {
-                "name": "frees",
+                "name": "free_with",
                 "value": {
                   "kind": "IdentExpr",
                   "name": "release"
@@ -564,7 +564,7 @@
                 "spread": false
               },
               {
-                "name": "frees",
+                "name": "free_with",
                 "value": {
                   "kind": "IdentExpr",
                   "name": "release"
@@ -674,7 +674,7 @@
                 "spread": false
               },
               {
-                "name": "frees",
+                "name": "free_with",
                 "value": {
                   "kind": "IdentExpr",
                   "name": "release"
@@ -775,7 +775,7 @@
                 "spread": false
               },
               {
-                "name": "frees",
+                "name": "free_with",
                 "value": {
                   "kind": "IdentExpr",
                   "name": "release"

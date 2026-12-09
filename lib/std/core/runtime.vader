@@ -123,7 +123,7 @@ export Runtime :: trait {
     // ---- memory C holds ---------------------------------------------------
 
     /// A copy of the NUL-terminated string C holds at `address`, which is not
-    /// NULL: the result of an `@extern` that `@c(frees = ...)` gives back to C.
+    /// NULL: the result of an `@extern` that `@c(free_with = ...)` gives back to C.
     c_string_at :: fn(address: i64) -> string
     /// A copy of the `count` elements C holds at `address`, which is not NULL
     /// when `count` is positive: the result of an `@extern` that `@c(length = ...)`

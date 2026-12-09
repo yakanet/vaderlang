@@ -32,7 +32,7 @@
   expr 48:29    DotVariantExpr :: CAccess
   expr 50:11    StringLitExpr  :: string
   expr 52:22    DotVariantExpr :: CAccess
-  expr 52:70    IdentExpr      :: fn(CPointer) -> void
+  expr 52:74    IdentExpr      :: fn(CPointer) -> void
   expr 55:13    StringLitExpr  :: string
   expr 55:25    CallExpr       :: f64[]
   expr 55:25    IdentExpr      :: fn() -> f64[]

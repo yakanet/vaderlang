@@ -191,7 +191,8 @@ export lends_address :: fn(decorators: Decorator[]) -> bool = match c_access(dec
 }
 
 /// The field `name` of the `@c` among `decorators`, as written: `length`,
-/// `frees`, `type` or `invalid`. Null when there is no `@c`, or it leaves the field out.
+/// `free_with`, `type` or `invalid`. Null when there is no `@c`, or it leaves the
+/// field out.
 ///
 /// @param decorators  the decorators of a parameter, or those on a result.
 /// @param name        the field.
@@ -216,12 +217,12 @@ export c_invalid :: fn(decorators: Decorator[]) -> i64 | null {
 // The rank of the field `name` among those `std/core` declares for `@c`, -1 for
 // a name it does not declare, which no positional argument takes.
 c_field_rank :: fn(name: string) -> i64 = match name {
-    "access"  -> 0
-    "length"  -> 1
-    "frees"   -> 2
-    "type"    -> 3
-    "invalid" -> 4
-    _         -> -1
+    "access"    -> 0
+    "length"    -> 1
+    "free_with" -> 2
+    "type"      -> 3
+    "invalid"   -> 4
+    _           -> -1
 }
 
 // ---- tests ----------------------------------------------------------------

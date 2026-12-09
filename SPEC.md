@@ -3669,7 +3669,7 @@ Decorators are written with `@`. The compiler's own, in the table below, are ins
 | `@alias` | constant naming a type | Declares a transparent alias of it (§4 *Distinct types*) |
 | `@comptime` | before the value of a constant, a `for` | Evaluates at compile time (§14) |
 | `@extern`, `@extern(symbol = "symbol")`, `@extern(LIBRARY, "symbol")` | fn without body | Declares a foreign function (§13) |
-| `@c(.Writes, length = n, frees = f, type = "t")` | parameter or result of an `@extern` fn | What C does with the value: reads or writes it by address, fills an output, takes back a resource, how long an array is, who frees what C hands out, its C spelling, the address that means no resource (§13) |
+| `@c(.Writes, length = n, free_with = f, type = "t")` | parameter or result of an `@extern` fn | What C does with the value: reads or writes it by address, fills an output, takes back a resource, how long an array is, who frees what C hands out, its C spelling, the address that means no resource (§13) |
 | `@c_refused("reason")` | `@extern` fn | Keeps the declaration and refuses every use of it (§13) |
 | `@c_header("<header.h>")` | `@extern` fn | Takes the prototype from a C header (§13) |
 | `@c_struct`, `@c_struct(name = "struct name")`, `@c_struct(LIBRARY, "struct name")` | struct | Mirrors a C struct (§13), under an optional C type name, declared by an optional library |
@@ -3931,7 +3931,7 @@ read :: fn(fd: i32, @c(.Writes, length = count) buf: u8[], count: u64) -> i64
 frexp :: fn(x: f64, @c(.Out) exponent: i32) -> f64
 
 @extern(LIBC, "strdup")
-duplicate :: fn(s: string) -> @c(frees = release) string
+duplicate :: fn(s: string) -> @c(free_with = release) string
 ```
 
 Its fields, each optional, at least one given:
@@ -3940,7 +3940,7 @@ Its fields, each optional, at least one given:
 |---|---|
 | `access` | What C does with a parameter: `.Reads`, `.Writes`, `.Out` through its address (*Access*), `.Frees` to take back a resource, `.Lent` on a result for one C only lends (*`CResource`*). |
 | `length` | How many elements C reads or writes through an array, or points to in what it hands out (*`length`*). |
-| `frees` | The function that gives back to C the `string` or array it hands out (*`frees`*). |
+| `free_with` | The function that gives back to C the `string` or array it hands out (*`free_with`*). |
 | `type` | The C spelling of an integer, or of what an array points to (*`type`*). |
 | `invalid` | The address beside NULL that C hands out for no resource (*`CResource`*). |
 
@@ -3990,12 +3990,12 @@ On a scalar, `.Writes` lends a cell that starts at the argument: the call passes
 
 The cell starts at zero, `false`, or `null`, so an output is a number, `bool`, `char`, a distinct type over one of them, a `CPointer | null`, or one of the copies below. Any other type is an error.
 
-An output that is a `string` or an array adds one level of pointer, as for any other type: C writes a `char *` or a `T *` into the cell, and the call returns a copy of what it points to. An array is as long as its `length` says, read once C returned, and holds numbers, `bool`, `char`, or a distinct type over one of them. The copy is given back to C when `frees` names how; otherwise C keeps its memory.
+An output that is a `string` or an array adds one level of pointer, as for any other type: C writes a `char *` or a `T *` into the cell, and the call returns a copy of what it points to. An array is as long as its `length` says, read once C returned, and holds numbers, `bool`, `char`, or a distinct type over one of them. The copy is given back to C when `free_with` names how; otherwise C keeps its memory.
 
 ```vader
 @c_header("geo.h")
 @extern(symbol = "geo_list")
-list :: fn(@c(.Out, length = count, frees = release) items: f64[], @c(.Out) count: u64) -> i32
+list :: fn(@c(.Out, length = count, free_with = release) items: f64[], @c(.Out) count: u64) -> i32
 
 [status, items] :: list()
 ```
@@ -4006,12 +4006,12 @@ An output that only gives the length of a copy is not returned. A `NULL` written
 
 On an array parameter, `length` says how many elements C reads or writes through it: another parameter of the function, of an integer type, or an integer literal (`length = 3`). Each call checks it before C runs: an array holding fewer elements, or a negative length, stops the program.
 
-Before the result type, `length` says how many elements the array result points to. The call copies them into the array it returns; C keeps its memory unless `frees` gives it back.
+Before the result type, `length` says how many elements the array result points to. The call copies them into the array it returns; C keeps its memory unless `free_with` gives it back.
 
 ```vader
 @c_header("geo.h")
 @extern(symbol = "geo_samples")
-samples :: fn(@c(.Out) count: i32) -> @c(length = count, frees = release) f64[]
+samples :: fn(@c(.Out) count: i32) -> @c(length = count, free_with = release) f64[]
 
 values :: samples()
 ```
@@ -4020,9 +4020,9 @@ The length is a parameter of an integer type, read once C returned, or an intege
 
 It is an error on a parameter that is not an array, on a result that is not such an array, and when it names an output, a parameter of another type, or anything other than a parameter or a literal.
 
-#### `frees`
+#### `free_with`
 
-A `string` result is borrowed from C unless the declaration says otherwise. `frees = function` says C hands it out: the call copies the string, passes the pointer to `function`, and returns the copy. A `NULL` result is `null` when the result is declared `string | null`, and stops the program otherwise. An array result `length` counts is copied and given back the same way, and so is a `string` or an array C writes through an output.
+A `string` result is borrowed from C unless the declaration says otherwise. `free_with = function` says C hands it out: the call copies the string, passes the pointer to `function`, and returns the copy. A `NULL` result is `null` when the result is declared `string | null`, and stops the program otherwise. An array result `length` counts is copied and given back the same way, and so is a `string` or an array C writes through an output.
 
 ```vader
 @c_header("<stdlib.h>")
@@ -4289,7 +4289,7 @@ The shapes below cross too, only in the direction given. Any other type in an `@
 | An enum with a written width | The integer value of its variant | Argument only |
 | A function type | The address of a named function | Argument only |
 
-A `string` argument reaches C as a NUL-terminated UTF-8 `const char*`, valid for the call only: nothing reports a callee that keeps it. A `string` result is copied before the arguments are released, so one pointing into an argument (`strstr`) reads correctly. Vader never frees the pointer C returns, which is right for one the library owns (`getenv`); one the caller should free is declared with `@c(frees = ...)` (*`frees`*).
+A `string` argument reaches C as a NUL-terminated UTF-8 `const char*`, valid for the call only: nothing reports a callee that keeps it. A `string` result is copied before the arguments are released, so one pointing into an argument (`strstr`) reads correctly. Vader never frees the pointer C returns, which is right for one the library owns (`getenv`); one the caller should free is declared with `@c(free_with = ...)` (*`free_with`*).
 
 A result declared without `| null` says C never returns `NULL` there: a `NULL` `string`, `CPointer` or distinct type over `CPointer` stops the program with a trap naming the C function. Where `NULL` means something, the result is declared `string | null` or `CPointer | null`, and the `NULL` comes back as `null` (`getenv`, `readdir`).
 

@@ -1,8 +1,8 @@
-// T3050: `@c(frees = ...)` on a declaration it cannot copy the result of, or that names
+// T3050: `@c(free_with = ...)` on a declaration it cannot copy the result of, or that names
 // no function to free it.
 //
 // The call copies a `string` or an array result C hands out, then passes the
-// pointer to the function `@c(frees = ...)` names, which takes one `CPointer`. A function
+// pointer to the function `@c(free_with = ...)` names, which takes one `CPointer`. A function
 // with a Vader body has no result C hands out.
 module "snippet"
 
@@ -12,19 +12,19 @@ release :: fn(p: CPointer) -> void
 
 @c_header("<stdlib.h>")
 @extern(symbol = "abs")
-number :: fn(n: i32) -> @c(frees = release) i32
+number :: fn(n: i32) -> @c(free_with = release) i32
 
 @c_header("<string.h>")
 @extern(symbol = "strdup")
-copy_once :: fn(s: string) -> @c(frees = 42) string
+copy_once :: fn(s: string) -> @c(free_with = 42) string
 
 @c_header("<string.h>")
 @extern(symbol = "strdup")
-copy_twice :: fn(s: string) -> @c(frees = twice) string
+copy_twice :: fn(s: string) -> @c(free_with = twice) string
 
 twice :: fn(n: i32) -> i32 = n * 2
 
-greeting :: fn() -> @c(frees = release) string = "hello"
+greeting :: fn() -> @c(free_with = release) string = "hello"
 
 main :: fn() -> i32 {
     copy_once("a")

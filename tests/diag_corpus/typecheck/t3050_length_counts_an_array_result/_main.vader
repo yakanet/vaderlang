@@ -2,7 +2,7 @@
 //
 // The call copies the array of numbers, `bool` or `char` C's result points to,
 // as many elements as `@c(length = ...)` says: a parameter, read once C returned, or an
-// integer literal. A `string` ends at its NUL, an array `@c(frees = ...)` copies needs a
+// integer literal. A `string` ends at its NUL, an array `@c(free_with = ...)` copies needs a
 // length, and a function with a Vader body has no result C hands out.
 module "snippet"
 
@@ -12,11 +12,11 @@ release :: fn(p: CPointer) -> void
 
 @c_header("<string.h>")
 @extern(symbol = "strdup")
-counted_string :: fn(s: string) -> @c(length = 4, frees = release) string
+counted_string :: fn(s: string) -> @c(length = 4, free_with = release) string
 
 @c_header("<stdlib.h>")
 @extern(symbol = "malloc")
-uncounted :: fn(size: u64) -> @c(frees = release) i32[]
+uncounted :: fn(size: u64) -> @c(free_with = release) i32[]
 
 @c_header("<stdlib.h>")
 @extern(symbol = "malloc")

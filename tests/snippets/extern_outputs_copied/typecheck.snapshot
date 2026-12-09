@@ -14,7 +14,7 @@
   expr 15:11    StringLitExpr  :: string
   expr 19:11    StringLitExpr  :: string
   expr 21:30    DotVariantExpr :: CAccess
-  expr 21:44    IdentExpr      :: fn(CPointer) -> void
+  expr 21:48    IdentExpr      :: fn(CPointer) -> void
   expr 23:11    StringLitExpr  :: string
   expr 24:18    StringLitExpr  :: string
   expr 25:32    DotVariantExpr :: CAccess
@@ -22,12 +22,12 @@
   expr 28:18    StringLitExpr  :: string
   expr 29:29    DotVariantExpr :: CAccess
   expr 31:11    StringLitExpr  :: string
-  expr 35:38    IdentExpr      :: fn(CPointer) -> void
+  expr 35:42    IdentExpr      :: fn(CPointer) -> void
   expr 35:8     DotVariantExpr :: CAccess
   expr 36:8     DotVariantExpr :: CAccess
   expr 39:11    StringLitExpr  :: string
   expr 40:18    StringLitExpr  :: string
-  expr 43:38    IdentExpr      :: fn(CPointer) -> void
+  expr 43:42    IdentExpr      :: fn(CPointer) -> void
   expr 43:8     DotVariantExpr :: CAccess
   expr 44:8     DotVariantExpr :: CAccess
   expr 47:11    StringLitExpr  :: string

@@ -4,7 +4,7 @@
 // The call leaves out a parameter marked `@c(.Out)`, one C writes a single value
 // through: the call returns the value, after C's own result when there is one,
 // so `f :: fn(a: i32, @c(.Out) b: i32) -> i32` is called `[r, b] :: f(1)`. A
-// result C hands out (`frees`), or an array result `length` counts, is a pointer
+// result C hands out (`free_with`), or an array result `length` counts, is a pointer
 // to C, copied by the call ; an output that only counts it is no result of the
 // call. The declaration's type is that call ; its C shape stays in
 // `extern_c_types`, which the checks of what crosses read.
@@ -133,7 +133,7 @@ updates_a_scalar :: fn(decl: AST.FnDecl, params: Type[]) -> bool {
 }
 
 /// Whether `decl` is an `@extern` whose result reaches the call as a copy of
-/// what C points to: C hands it out and takes it back (`frees`), or it is an
+/// what C points to: C hands it out and takes it back (`free_with`), or it is an
 /// array `length` counts, as the `@c` on its result says.
 ///
 /// @param decl  a function declaration.
@@ -141,9 +141,9 @@ export copies_result :: fn(decl: AST.FnDecl) -> bool =
     AST.has_compiler_decorator(decl.decorators, .Extern)
         && has_copy_decorator(AST.decorators_on_result(decl))
 
-// Whether `decorators` say the result is copied: a `@c` with `frees` or `length`.
+// Whether `decorators` say the result is copied: a `@c` with `free_with` or `length`.
 has_copy_decorator :: fn(decorators: AST.Decorator[]) -> bool =
-    AST.c_field(decorators, "frees") != null || AST.c_field(decorators, "length") != null
+    AST.c_field(decorators, "free_with") != null || AST.c_field(decorators, "length") != null
 
 /// Whether an output declared `t` is a copy of what C points to: a `string` or
 /// an array, which C writes as a pointer.
@@ -176,12 +176,12 @@ export extern_c_shape :: fn(decl: AST.FnDecl, params: Type[], return_type: Type)
     return mk_fn(shape, if returns_pointer { pointer } else { return_type })
 }
 
-/// The function the `frees` of a `@c` among `decorators` names, as written, or
+/// The function the `free_with` of a `@c` among `decorators` names, as written, or
 /// null.
 ///
 /// @param decorators  those on a result, or of a parameter.
 export freeing_function :: fn(decorators: AST.Decorator[]) -> AST.Expr | null =
-    AST.c_field(decorators, "frees")
+    AST.c_field(decorators, "free_with")
 
 /// What is wrong with the result of `decl`, declared `return_type`, which the
 /// call copies, or null (`copy_fault`).
@@ -197,7 +197,7 @@ export copied_result_fault :: fn(
 
 /// What is wrong with how parameter `index` of `decl` is copied, or null. An
 /// output that is a `string` or an array is copied (`copy_fault`) ; on any other
-/// parameter, `frees` and `length` (but on a lent array) have nothing to give
+/// parameter, `free_with` and `length` (but on a lent array) have nothing to give
 /// back or count.
 ///
 /// @param decl    an `@extern` declaration.
@@ -212,9 +212,9 @@ export parameter_copy_fault :: fn(decl: AST.FnDecl, index: i64, params: Type[]) 
     }
     if freeing_function(p.decorators) != null {
         if !output {
-            return "`frees` stands on an output, a `string` or an array C writes"
+            return "`free_with` stands on an output, a `string` or an array C writes"
         }
-        return "`frees` gives back a `string` or an array C writes, got `${display_type(t)}`"
+        return "`free_with` gives back a `string` or an array C writes, got `${display_type(t)}`"
     }
     if output && AST.c_field(p.decorators, "length") != null {
         return "`length` on an output counts an array C writes, got `${display_type(t)}`"
@@ -274,10 +274,10 @@ copy_fault :: fn(
     return unread_length_fault(decl, written, "other parameter", "another parameter")
 }
 
-// What `frees` names.
-FREEING_FUNCTION :: "`frees` names a function of one `CPointer`, which frees what C hands out"
+// What `free_with` names.
+FREEING_FUNCTION :: "`free_with` names a function of one `CPointer`, which frees what C hands out"
 
-/// Check the functions the `frees` of the `@extern` `decl` name, on its result
+/// Check the functions the `free_with` of the `@extern` `decl` name, on its result
 /// and on its outputs: a function the pointer is passed to. Run with the bodies, so a
 /// name is typed as an expression is.
 ///
@@ -298,7 +298,7 @@ export check_freeing_functions :: fn(
     }
 }
 
-// Check the function the `frees` among `decorators` names, if there is one.
+// Check the function the `free_with` among `decorators` names, if there is one.
 check_freeing_function :: fn(
     decorators: AST.Decorator[],
     typed: TypedProgram,

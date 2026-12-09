@@ -520,7 +520,7 @@ refuse_bare_c :: fn(decl: AST.FnDecl, diags: Diagnostic[]) -> void {
         for d in decorators {
             if AST.is_compiler(d, .C) && d.args.len() == 0 {
                 diags.push(typecheck_error(.InvalidParameterDecorator, d.span,
-                    "`@c` says what C does: give it an access, a `length`, `frees` or `type`"))
+                    "`@c` says what C does: give it an access, a `length`, `free_with` or `type`"))
             }
         }
     }

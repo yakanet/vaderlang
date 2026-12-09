@@ -283,7 +283,7 @@
                 "spread": false
               },
               {
-                "name": "frees",
+                "name": "free_with",
                 "value": {
                   "kind": "IdentExpr",
                   "name": "unload_data"
@@ -344,7 +344,7 @@
             "name": "c",
             "args": [
               {
-                "name": "frees",
+                "name": "free_with",
                 "value": {
                   "kind": "IdentExpr",
                   "name": "release"
@@ -416,7 +416,7 @@
                     "spread": false
                   },
                   {
-                    "name": "frees",
+                    "name": "free_with",
                     "value": {
                       "kind": "IdentExpr",
                       "name": "release"

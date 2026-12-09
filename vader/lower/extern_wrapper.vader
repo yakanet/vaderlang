@@ -13,9 +13,9 @@
 // function lends C a one-element cell and returns what C wrote there, after
 // C's own result (`extern_call_type`). A scalar C updates (`@c(.Writes)`) is an
 // argument, and a cell the same way: it starts at what the caller passed. A
-// result the call copies (`frees`, or an array `length` counts) comes back from
+// result the call copies (`free_with`, or an array `length` counts) comes back from
 // the import as a pointer: the Vader function copies what it points to, gives it
-// back to C when `frees` says how, and returns the copy. An output that is a
+// back to C when `free_with` says how, and returns the copy. An output that is a
 // `string` or an array is a pointer C writes, copied the same way. An output that
 // only counts a copy is read for it, and not returned.
 
@@ -274,7 +274,7 @@ lower_extern_wrapper :: fn(
 own_copy :: fn(ctx: FnLowerCtx, p: LoweredParam) -> LoweredParam =
     LoweredParam { ...p, .symbol = Symbol { ...p.symbol, .id = next_synthetic_id(ctx) } }
 
-// The function `frees` names, as the callee of the call that gives back what C
+// The function `free_with` names, as the callee of the call that gives back what C
 // handed out: a call names an `@extern` itself, where its value would name the
 // Vader function that calls it (`extern_value.vader`).
 freeing_callee :: fn(ctx: FnLowerCtx, named: Expr) -> LoweredExpr {
@@ -542,7 +542,7 @@ returning_results :: fn(
 CopiedResult :: struct {
     /// The import of the service that copies it.
     reader:   Symbol
-    /// The function `@c(frees = ...)` names, lowered ; null when C keeps what it holds.
+    /// The function `@c(free_with = ...)` names, lowered ; null when C keeps what it holds.
     freeing:  LoweredExpr | null
     /// The result as declared.
     result:   Type
@@ -657,7 +657,7 @@ copied_once :: fn(
 // The copy of what `pointer`, the import's result, points to. A NULL is `null`
 // when the result admits it ; otherwise a string traps, and an array is empty
 // when its count is 0 and traps when it is not. Any other pointer goes back to C
-// once copied, when `@c(frees = ...)` says how.
+// once copied, when `@c(free_with = ...)` says how.
 copied :: fn(ctx: FnLowerCtx, copy: CopiedResult, pointer: LoweredExpr, span: Span) -> LoweredExpr {
     read :: copy.count else return copied_string(ctx, copy, pointer, span)
     // The count is read once: an output's cell, widened.
@@ -731,7 +731,7 @@ null_block :: fn(span: Span) -> LoweredBlock =
 admits_null :: fn(copy: CopiedResult) -> bool = !equals_type(copy.copy, copy.result)
 
 // `{ first ; c :: reader(i64(pointer), count) ; free(pointer) ; c }`: the copy of
-// what C holds at `pointer`, which the function `@c(frees = ...)` names then frees.
+// what C holds at `pointer`, which the function `@c(free_with = ...)` names then frees.
 copy_then_free :: fn(
     ctx: FnLowerCtx,
     copy: CopiedResult,

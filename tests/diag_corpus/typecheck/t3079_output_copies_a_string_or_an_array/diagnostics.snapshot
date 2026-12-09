@@ -1,8 +1,8 @@
-[14:20] error[T3079] decorator not allowed on this parameter: `frees` gives back a `string` or an array C writes, got `i32`
+[14:20] error[T3079] decorator not allowed on this parameter: `free_with` gives back a `string` or an array C writes, got `i32`
 [17:22] error[T3079] decorator not allowed on this parameter: `length` on an output counts an array C writes, got `i32`
 [20:17] error[T3079] decorator not allowed on this parameter: the call copies an array C hands out as long as `length` says, which is missing
 [23:13] error[T3079] decorator not allowed on this parameter: an array C hands out holds numbers, `bool` or `char`, got `string[]`
 [26:20] error[T3079] decorator not allowed on this parameter: `length` counts the elements of an array ; a `string` ends at its NUL
-[29:19] error[T3079] decorator not allowed on this parameter: `frees` stands on an output, a `string` or an array C writes
+[29:19] error[T3079] decorator not allowed on this parameter: `free_with` stands on an output, a `string` or an array C writes
 [32:29] error[T3079] decorator not allowed on this parameter: `name` is `string`, not an integer
 [34:18] error[T3079] decorator not allowed on this parameter: `@c` only means something on an `@extern` declaration

@@ -20,10 +20,10 @@
   expr 29:11    StringLitExpr  :: string
   expr 31:34    DotVariantExpr :: CAccess
   expr 33:11    StringLitExpr  :: string
-  expr 35:42    IdentExpr      :: fn(CPointer) -> void
+  expr 35:46    IdentExpr      :: fn(CPointer) -> void
   expr 37:11    StringLitExpr  :: string
   expr 39:30    DotVariantExpr :: CAccess
-  expr 39:44    IdentExpr      :: fn(CPointer) -> void
+  expr 39:48    IdentExpr      :: fn(CPointer) -> void
   expr 41:11    StringLitExpr  :: string
   expr 43:33    DotVariantExpr :: CAccess
   expr 45:11    StringLitExpr  :: string

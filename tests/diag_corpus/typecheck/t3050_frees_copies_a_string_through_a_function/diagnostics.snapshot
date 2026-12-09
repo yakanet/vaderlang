@@ -1,4 +1,0 @@
-[15:1] error[T3050] invalid `@extern` declaration: the call copies a `string` or an array, got `i32`
-[19:42] error[T3050] invalid `@extern` declaration: `frees` names a function of one `CPointer`, which frees what C hands out
-[23:43] error[T3050] invalid `@extern` declaration: `frees` names a function of one `CPointer`, which frees what C hands out, got `fn(i32) -> i32`
-[27:21] error[T3050] invalid `@extern` declaration: `@c` describes the result of a C function ; `greeting` has no `@extern`

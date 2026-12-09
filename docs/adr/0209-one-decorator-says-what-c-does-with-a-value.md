@@ -5,6 +5,11 @@
 Accepted (2026-12-07). Amends [0207](0207-trust-in-c-lives-in-the-declaration.md):
 replaces its list of decorators.
 
+**Amended (2026-12-10)**: the field `frees` is `free_with`. `@c(frees = release)`
+read like `@c(.Frees)`, which [0211](0211-a-c-resource-holds-its-own-state.md)
+gave the parameter of the function that takes a resource back; the two say
+different things, so they no longer share a word.
+
 ## Context
 
 0207 put every assertion about C in the declaration, one decorator per fact:

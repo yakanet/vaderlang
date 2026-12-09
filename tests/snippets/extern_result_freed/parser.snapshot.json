@@ -121,7 +121,7 @@
             "name": "c",
             "args": [
               {
-                "name": "frees",
+                "name": "free_with",
                 "value": {
                   "kind": "IdentExpr",
                   "name": "release"
@@ -190,7 +190,7 @@
             "name": "c",
             "args": [
               {
-                "name": "frees",
+                "name": "free_with",
                 "value": {
                   "kind": "IdentExpr",
                   "name": "release"
@@ -265,7 +265,7 @@
             "name": "c",
             "args": [
               {
-                "name": "frees",
+                "name": "free_with",
                 "value": {
                   "kind": "IdentExpr",
                   "name": "release"

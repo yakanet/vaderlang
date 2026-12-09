@@ -1,5 +1,5 @@
 // Outputs that are a `string` or an array: C writes a pointer through them, and
-// the call returns a copy of what it points to, given back to C when `@c(frees = ...)`
+// the call returns a copy of what it points to, given back to C when `@c(free_with = ...)`
 // names how. An output that only counts an array is read for the copy, and not
 // returned. A NULL is `null` for an output declared `| null`, an empty array when
 // the length is 0, and stops the program otherwise.
@@ -18,7 +18,7 @@ released :: fn() -> i32
 
 @c_header("helper.h")
 @extern
-make_name :: fn(key: i32, @c(.Out, frees = release) name: string) -> i32
+make_name :: fn(key: i32, @c(.Out, free_with = release) name: string) -> i32
 
 @c_header("helper.h")
 @extern(symbol = "lookup_label")
@@ -32,7 +32,7 @@ label_of :: fn(key: i32, @c(.Out) label: string) -> void
 @extern
 list_values :: fn(
     want: i32,
-    @c(.Out, length = count, frees = release) items: f64[],
+    @c(.Out, length = count, free_with = release) items: f64[],
     @c(.Out) count: u64,
 ) -> i32
 
@@ -40,7 +40,7 @@ list_values :: fn(
 @extern(symbol = "list_values")
 maybe_values :: fn(
     want: i32,
-    @c(.Out, length = count, frees = release) items: f64[] | null,
+    @c(.Out, length = count, free_with = release) items: f64[] | null,
     @c(.Out) count: u64,
 ) -> i32
 
