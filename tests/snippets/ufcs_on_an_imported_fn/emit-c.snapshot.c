@@ -27,6 +27,7 @@ struct vader_struct_std_core$CResource_t {
 	vader_obj_header_t header;
 	vader_box_t f_address;
 	bool f_freed;
+	bool f_lent;
 };
 struct vader_struct_std_core$WasmReadable__u8_t {
 	vader_obj_header_t header;
@@ -2383,6 +2384,7 @@ static void* system_posix$sys_opendir(vader_string_t l0) {
 	vader_obj_header_init(_a0_obj, 12u);
 	_a0_obj->f_address = l1;
 	_a0_obj->f_freed = false;
+	_a0_obj->f_lent = false;
 	t0 = (void*) _a0_obj;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -2394,12 +2396,17 @@ static int32_t system_posix$sys_closedir(void* l0) {
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
-	if (!(t0)) {
-		l1 = vader_host_system_posix$sys_closedir$extern_import(((vader_struct_std_core$CResource_t*) l0)->f_address);
-		((vader_struct_std_core$CResource_t*) l0)->f_freed = true;
-		{ int32_t __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
+	if (t0) {
+		vader_unreachable("`closedir`: `dir`, a `Dir`, was freed already");
+	} else {
+		t0 = ((vader_struct_std_core$CResource_t*) l0)->f_lent;
+		if (!(t0)) {
+			l1 = vader_host_system_posix$sys_closedir$extern_import(((vader_struct_std_core$CResource_t*) l0)->f_address);
+			((vader_struct_std_core$CResource_t*) l0)->f_freed = true;
+			{ int32_t __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
+		}
+		vader_unreachable("`closedir`: `dir`, a `Dir`, was only lent by C, which takes it back itself");
 	}
-	vader_unreachable("`closedir`: `dir`, a `Dir`, was freed already");
 	vader_gc_top = gc_frame.prev;
 }
 

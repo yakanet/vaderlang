@@ -3,7 +3,7 @@ type 0 scalar null
 type 1 scalar void
 type 2 scalar i32
 type 3 union ref 0,4
-type 4 struct std_core$CResource { address:7,freed:14 }
+type 4 struct std_core$CResource { address:7,freed:14,lent:14 }
 type 5 struct __Tuple_2_e013ef3ea1ecb492 { _0:2,_1:3 }
 type 6 scalar string
 type 7 union any 8,0
@@ -60,6 +60,7 @@ fn 0 snippet$slot_take (i32) -> ref
   end $L1
   local.get 1   ; handed
   bool.const false
+  bool.const false
   struct.new 4   ; std_core$CResource
   return
 end
@@ -102,6 +103,7 @@ fn 1 snippet$slot_take_into (i32) -> ref
     return
   end $L1
   local.get 3   ; handed
+  bool.const false
   bool.const false
   struct.new 4   ; std_core$CResource
   local.set 1   ; out1
@@ -499,16 +501,23 @@ fn 10 snippet_pool$slot_give (ref) -> void
   struct.get 4 1   ; std_core$CResource.freed
   ref.cast 14   ; bool
   if $L0 void
+    unreachable "`slot_give`: `slot`, a `Slot`, was freed already"
   else
     local.get 0   ; arg 0
-    struct.get 4 0   ; std_core$CResource.address
-    call.import 5   ; snippet_pool$slot_give$extern_import
-    local.get 0   ; arg 0
-    bool.const true
-    struct.set 4 1   ; std_core$CResource.freed
-    return
+    struct.get 4 2   ; std_core$CResource.lent
+    ref.cast 14   ; bool
+    if $L1 void
+    else
+      local.get 0   ; arg 0
+      struct.get 4 0   ; std_core$CResource.address
+      call.import 5   ; snippet_pool$slot_give$extern_import
+      local.get 0   ; arg 0
+      bool.const true
+      struct.set 4 1   ; std_core$CResource.freed
+      return
+    end $L1
+    unreachable "`slot_give`: `slot`, a `Slot`, was only lent by C, which takes it back itself"
   end $L0
-  unreachable "`slot_give`: `slot`, a `Slot`, was freed already"
 end
 
 fn 11 std_console$write (u8,string) -> void

@@ -23,7 +23,7 @@ type 20 union any 18,5
 type 21 scalar u32
 type 22 union any 7,0
 type 23 union any 0,5
-type 24 struct std_core$CResource { address:25,freed:4 }
+type 24 struct std_core$CResource { address:25,freed:4,lent:4 }
 type 25 union any 26,0
 type 26 scalar pointer
 type 27 struct std_core$WasmReadable__u8 { handle:2 }
@@ -3992,6 +3992,7 @@ fn 77 system_posix$sys_opendir (string) -> ref
   end $L0
   local.get 1   ; handed
   bool.const false
+  bool.const false
   struct.new 24   ; std_core$CResource
   return
 end
@@ -4002,18 +4003,25 @@ fn 78 system_posix$sys_closedir (ref) -> i32
   struct.get 24 1   ; std_core$CResource.freed
   ref.cast 4   ; bool
   if $L0 void
+    unreachable "`closedir`: `dir`, a `Dir`, was freed already"
   else
     local.get 0   ; arg 0
-    struct.get 24 0   ; std_core$CResource.address
-    call.import 7   ; system_posix$sys_closedir$extern_import
-    local.set 1   ; returned
-    local.get 0   ; arg 0
-    bool.const true
-    struct.set 24 1   ; std_core$CResource.freed
-    local.get 1   ; returned
-    return
+    struct.get 24 2   ; std_core$CResource.lent
+    ref.cast 4   ; bool
+    if $L1 void
+    else
+      local.get 0   ; arg 0
+      struct.get 24 0   ; std_core$CResource.address
+      call.import 7   ; system_posix$sys_closedir$extern_import
+      local.set 1   ; returned
+      local.get 0   ; arg 0
+      bool.const true
+      struct.set 24 1   ; std_core$CResource.freed
+      local.get 1   ; returned
+      return
+    end $L1
+    unreachable "`closedir`: `dir`, a `Dir`, was only lent by C, which takes it back itself"
   end $L0
-  unreachable "`closedir`: `dir`, a `Dir`, was freed already"
 end
 
 fn 79 system_posix$sys_readdir (ref) -> any

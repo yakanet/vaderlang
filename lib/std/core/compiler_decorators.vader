@@ -126,6 +126,9 @@ export CAccess :: enum {
     /// C takes back the resource it handed out: once C returns, the resource
     /// is freed, and passing it again stops the program.
     Frees,
+    /// On a result: C lends the resource it hands out, and keeps it. A
+    /// `.Frees` parameter refuses it.
+    Lent,
 }
 
 /// On a parameter of an `@extern` function, or before its result type: what C

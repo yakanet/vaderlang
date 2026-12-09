@@ -1,6 +1,7 @@
 // `@c(.Frees)` takes back a resource: it stands on a parameter of a resource type,
-// beside `null` or not. `invalid` names the address C hands out for no resource:
-// it stands on an output of a resource type, an integer literal other than `0`.
+// beside `null` or not. `.Lent` stands on a result. `invalid` names the address C
+// hands out for no resource: it stands on an output of a resource type, an
+// integer literal other than `0`.
 
 module "main"
 
@@ -20,5 +21,8 @@ aligned :: fn(
     @c(type = "size_t") align: u64,
     @c(type = "size_t") size: u64,
 ) -> i32
+
+@extern(LIBC, "free")
+lend_back :: fn(@c(.Lent) block: Block) -> void
 
 main :: fn() -> i32 = 0

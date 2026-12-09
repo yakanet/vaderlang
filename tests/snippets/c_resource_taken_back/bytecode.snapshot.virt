@@ -3,7 +3,7 @@ type 0 scalar null
 type 1 scalar void
 type 2 scalar i32
 type 3 union ref 4,0
-type 4 struct std_core$CResource { address:7,freed:12 }
+type 4 struct std_core$CResource { address:7,freed:12,lent:12 }
 type 5 struct __Tuple_2_46e527cd89cfa996 { _0:2,_1:3 }
 type 6 scalar string
 type 7 union any 8,0
@@ -47,6 +47,7 @@ fn 0 snippet$counter_new (i32) -> ref
   end $L0
   local.get 1   ; handed
   bool.const false
+  bool.const false
   struct.new 4   ; std_core$CResource
   return
 end
@@ -76,6 +77,7 @@ fn 1 snippet$counter_open (i32) -> ref
     return
   end $L0
   local.get 3   ; handed
+  bool.const false
   bool.const false
   struct.new 4   ; std_core$CResource
   local.set 1   ; out1
@@ -114,17 +116,24 @@ fn 3 snippet$counter_close (ref) -> void
       unreachable "`counter_close`: `counter`, a `Counter`, was freed already"
     else
       local.get 0   ; arg 0
-      struct.get 4 0   ; std_core$CResource.address
-      local.set 1   ; if_res
+      struct.get 4 2   ; std_core$CResource.lent
+      ref.cast 12   ; bool
+      if $L2 void
+        unreachable "`counter_close`: `counter`, a `Counter`, was only lent by C, which takes it back itself"
+      else
+        local.get 0   ; arg 0
+        struct.get 4 0   ; std_core$CResource.address
+        local.set 1   ; if_res
+      end $L2
     end $L1
   end $L0
   local.get 1   ; if_res
   call.import 4   ; snippet$counter_close$extern_import
   local.get 0   ; arg 0
   type_check 0   ; null
-  if $L2 void
+  if $L3 void
     return
-  end $L2
+  end $L3
   local.get 0   ; arg 0
   bool.const true
   struct.set 4 1   ; std_core$CResource.freed

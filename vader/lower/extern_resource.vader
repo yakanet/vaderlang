@@ -21,27 +21,45 @@ import "vader/lower/ir"
 // The address a resource holds, as C receives it.
 RESOURCE_ADDRESS :: "address"
 
-// Whether the function its type names took it back.
+// Whether C took it back.
 RESOURCE_FREED :: "freed"
 
+// Whether C only lent it.
+RESOURCE_LENT :: "lent"
+
 /// The address the resource `arg`, parameter `index` of `fn_decl`, holds: the
-/// call stops the program when it was freed, and passes `null` for a `null` the
-/// parameter admits.
+/// call stops the program when it was freed, or, on a `.Frees` parameter, when C
+/// only lent it; it passes `null` for a `null` the parameter admits.
 ///
 /// @param fn_decl  the declaration.
 /// @param index    the rank of the parameter.
 /// @param arg      what the Vader function received for it.
 /// @param kind     its resource type.
+/// @param frees    whether the parameter is `.Frees`.
 /// @param span     the declaration's span.
 resource_address :: fn(
     fn_decl: FnDecl,
     index: i64,
     arg: LoweredExpr,
     kind: DistinctType,
+    frees: bool,
     span: Span,
 ) -> LoweredExpr {
-    reason :: "`${extern_symbol_of(fn_decl)}`: `${fn_decl.params[index].name}`, a `${kind.symbol.name}`, was freed already"
-    checked :: checked_address(narrowed_resource(arg, kind, span), reason, span)
+    named :: "`${extern_symbol_of(fn_decl)}`: `${fn_decl.params[index].name}`, a `${kind.symbol.name}`"
+    resource :: narrowed_resource(arg, kind, span)
+    stops: LoweredStmt[]: [
+        stop_if(resource_field(resource, RESOURCE_FREED, TY_BOOL, span), "${named}, was freed already", span),
+    ]
+    if frees {
+        lent :: resource_field(resource, RESOURCE_LENT, TY_BOOL, span)
+        stops.push(stop_if(lent, "${named}, was only lent by C, which takes it back itself", span))
+    }
+    checked :: LoweredBlock {
+        .span,
+        .type = nullable_pointer(),
+        .stmts = stops,
+        .trailing = resource_field(resource, RESOURCE_ADDRESS, nullable_pointer(), span),
+    }
     if equals_type(arg.type, kind) {
         return checked
     }
@@ -52,14 +70,6 @@ resource_address :: fn(
         .then_block = null_block(span),
         .else_block = wrap_as_block(checked, span),
     }
-}
-
-// `{ if resource.freed { stop } ; resource.address }`.
-checked_address :: fn(resource: LoweredExpr, reason: string, span: Span) -> LoweredExpr = LoweredBlock {
-    .span,
-    .type = nullable_pointer(),
-    .stmts = [stop_if(resource_field(resource, RESOURCE_FREED, TY_BOOL, span), reason, span)],
-    .trailing = resource_field(resource, RESOURCE_ADDRESS, nullable_pointer(), span),
 }
 
 /// `arg.freed = true`, which the call of the function its type names to take it
@@ -91,8 +101,8 @@ marked_freed :: fn(arg: LoweredExpr, kind: DistinctType, span: Span) -> LoweredS
 /// @param pointer   what C wrote or returned, a `CPointer | null`, read once.
 /// @param declared  the type the declaration gives it.
 /// @param kind      its resource type.
-/// @param invalid   the address beside NULL that C hands out for none, `0` for
-///                  none (`c_invalid`).
+/// @param invalid   the address beside NULL that stands for none, `0` if none.
+/// @param lent      whether C only lends it.
 /// @param refused   the reason of the stop on a NULL `declared` refuses.
 /// @param span      the declaration's span.
 resource_of :: fn(
@@ -101,6 +111,7 @@ resource_of :: fn(
     declared: Type,
     kind: DistinctType,
     invalid: i64,
+    lent: bool,
     refused: string,
     span: Span,
 ) -> LoweredExpr {
@@ -114,12 +125,18 @@ resource_of :: fn(
         .value = pointer,
     }
     // The fields it leaves out take their default.
-    made :: build_core_struct_lit(
-        ctx,
-        kind,
-        [LoweredStructLitField { .name = RESOURCE_ADDRESS, .value = address }],
-        span,
-    )
+    fields: LoweredStructLitField[]: [
+        LoweredStructLitField { .name = RESOURCE_ADDRESS, .value = address },
+    ]
+    if lent {
+        marked :: LoweredBoolLit {
+            .span,
+            .type = TY_BOOL,
+            .value = true,
+        }
+        fields.push(LoweredStructLitField { .name = RESOURCE_LENT, .value = marked })
+    }
+    made :: build_core_struct_lit(ctx, kind, fields, span)
     absent :: no_resource_at(address, invalid, span)
     if equals_type(declared, kind) {
         return LoweredBlock {
@@ -192,8 +209,17 @@ handed_result :: fn(
     // C's own result comes first among the outputs.
     declared :: if call_result is TupleType { call_result.elements[0] } else { call_result }
     kind :: resource_kind(declared) else return call
-    invalid :: c_invalid(fn_decl.result_decorators) else 0
-    return resource_of(ctx, call, declared, kind, invalid, refused_null(fn_decl, null), span)
+    marks :: fn_decl.result_decorators
+    return resource_of(
+        ctx,
+        call,
+        declared,
+        kind,
+        c_invalid(marks) else 0,
+        c_access(marks) == .Lent,
+        refused_null(fn_decl, null),
+        span,
+    )
 }
 
 /// The reason the call of `fn_decl` stops on a NULL that its result, or its

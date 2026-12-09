@@ -143,6 +143,8 @@ export CAccessWritten :: enum {
     Out,
     /// `.Frees`: C takes back the resource it handed out.
     Frees,
+    /// `.Lent`: C lends the resource it hands out, and keeps it.
+    Lent,
 }
 
 /// The `@c` among `decorators`, null when there is none.
@@ -165,6 +167,7 @@ export c_access :: fn(decorators: Decorator[]) -> CAccessWritten {
         "Writes" -> .Writes
         "Out"    -> .Out
         "Frees"  -> .Frees
+        "Lent"   -> .Lent
         _        -> .None
     }
 }
@@ -174,8 +177,8 @@ export c_access :: fn(decorators: Decorator[]) -> CAccessWritten {
 ///
 /// @param decorators  the decorators of the parameter.
 export writes_through :: fn(decorators: Decorator[]) -> bool = match c_access(decorators) {
-    .Writes | .Out          -> true
-    .None | .Reads | .Frees -> false
+    .Writes | .Out                  -> true
+    .None | .Reads | .Frees | .Lent -> false
 }
 
 /// Whether a parameter with `decorators` crosses as the address of what the
@@ -183,8 +186,8 @@ export writes_through :: fn(decorators: Decorator[]) -> bool = match c_access(de
 ///
 /// @param decorators  the decorators of the parameter.
 export lends_address :: fn(decorators: Decorator[]) -> bool = match c_access(decorators) {
-    .Reads | .Writes      -> true
-    .None | .Out | .Frees -> false
+    .Reads | .Writes              -> true
+    .None | .Out | .Frees | .Lent -> false
 }
 
 /// The field `name` of the `@c` among `decorators`, as written: `length`,

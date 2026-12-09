@@ -97,7 +97,8 @@ export WasmFuture :: struct<T> {
 /// ```
 ///
 /// A call that passes a resource C already took back stops the program, and so
-/// does taking it back twice. The address stays out of reach of Vader code.
+/// does taking it back twice, or taking back one C only lent (`@c(.Lent)` on the
+/// result that hands it out). The address stays out of reach of Vader code.
 export CResource :: struct {
     /// What C handed out.
     @internal
@@ -105,4 +106,7 @@ export CResource :: struct {
     /// Whether a function C takes it back through (`@c(.Frees)`) did.
     @internal
     freed: bool = false
+    /// Whether C only lent it (`@c(.Lent)`): nothing takes it back.
+    @internal
+    lent: bool = false
 }

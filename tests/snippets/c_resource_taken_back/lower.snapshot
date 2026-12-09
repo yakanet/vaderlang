@@ -4,7 +4,15 @@
   snippet.counter_new :: fn(start: i32) -> Counter | null {  // snippet$counter_new
       {
           handed: CPointer | null = snippet$counter_new$extern_import(start)
-          if handed is null { null } else { Counter { .address = handed, .freed = false } } :Counter | null
+          if handed is null {
+              null
+          } else {
+              Counter {
+                  .address = handed,
+                  .freed = false,
+                  .lent = false,
+              }
+          } :Counter | null
       } :Counter | null
   }
   snippet.counter_open :: fn(start: i32) -> [i32, Counter | null] {  // snippet$counter_open
@@ -12,7 +20,15 @@
       returned: i32 = snippet$counter_open$extern_import(start, out1)
       [returned, {
           handed: CPointer | null = out1[i64(0)]
-          if handed is null { null } else { Counter { .address = handed, .freed = false } } :Counter | null
+          if handed is null {
+              null
+          } else {
+              Counter {
+                  .address = handed,
+                  .freed = false,
+                  .lent = false,
+              }
+          } :Counter | null
       } :Counter | null] :[i32, Counter | null]
   }
   snippet.counter_next :: fn(counter: Counter) -> i32 {  // snippet$counter_next
@@ -31,6 +47,9 @@
               {
                   if Counter(counter).freed {
                       @unreachable("`counter_close`: `counter`, a `Counter`, was freed already")
+                  }
+                  if Counter(counter).lent {
+                      @unreachable("`counter_close`: `counter`, a `Counter`, was only lent by C, which takes it back itself")
                   }
                   Counter(counter).address
               } :CPointer | null

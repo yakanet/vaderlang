@@ -4,8 +4,8 @@
 // A distinct type over `CResource` (`Dir :: CResource`) names one kind of
 // resource. What C does with one is written on each function, where its
 // documentation says it: `@c(.Frees)` on the parameter of the function that takes
-// it back, `@c(invalid = -1)` on the result or the output of one that hands out
-// an address beside NULL for none.
+// it back, `@c(.Lent)` on the result of one that lends it, `@c(invalid = -1)` on
+// the result or the output of one that hands out an address beside NULL for none.
 
 module "vader/front/typecheck"
 
@@ -46,8 +46,8 @@ export resource_kind :: fn(t: Type) -> DistinctType | null {
 
 /// Check what the `@extern` `decl` writes of the resources it passes or hands
 /// out: `.Frees` stands on a parameter of a resource type, beside `null` or not;
-/// `invalid` on a result or an output of one, an integer literal other than `0`,
-/// which NULL already is.
+/// `.Lent` on a result of one; `invalid` on a result or an output of one, an
+/// integer literal other than `0`, which NULL already is.
 ///
 /// @param decl         the declaration.
 /// @param params       the type of each of its parameters, as declared.
@@ -61,16 +61,26 @@ export check_resource_marks :: fn(
 ) -> void {
     for i in 0..<decl.params.len() {
         p :: decl.params[i]
-        if AST.c_access(p.decorators) == .Frees && resource_kind(params[i]) == null {
+        access :: AST.c_access(p.decorators)
+        if access == .Frees && resource_kind(params[i]) == null {
             detail :: "`.Frees` takes back a resource: the parameter is a resource type, maybe beside `null`, got `${display_type(params[i])}`"
+            diags.push(typecheck_error(.InvalidParameterDecorator, p.span, detail))
+        }
+        if access == .Lent {
+            detail :: "`.Lent` stands on the result of a function that lends a resource"
             diags.push(typecheck_error(.InvalidParameterDecorator, p.span, detail))
         }
         handed :: if is_output_param(p) { params[i] } else { TY_VOID }
         fault :: invalid_fault(p.decorators, handed) else continue
         diags.push(typecheck_error(.InvalidParameterDecorator, p.span, fault))
     }
-    if AST.c_access(decl.result_decorators) == .Frees {
+    result_access :: AST.c_access(decl.result_decorators)
+    if result_access == .Frees {
         detail :: "`.Frees` stands on the parameter that hands a resource back to C"
+        diags.push(typecheck_error(.InvalidExternDecl, decl.name_span, detail))
+    }
+    if result_access == .Lent && resource_kind(return_type) == null {
+        detail :: "`.Lent` says C lends the resource it hands out: the result is a resource type, maybe beside `null`, got `${display_type(return_type)}`"
         diags.push(typecheck_error(.InvalidExternDecl, decl.name_span, detail))
     }
     fault :: invalid_fault(decl.result_decorators, return_type) else return

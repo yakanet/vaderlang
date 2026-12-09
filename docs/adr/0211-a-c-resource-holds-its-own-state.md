@@ -76,8 +76,14 @@ handles of every kind, `GetStdHandle` lends one that must not be closed,
 
 **Each fact is written on the function, where C documents it.**
 
-- `@c(.Frees)` on a parameter of a resource type says that C takes it back. A
-  function taking back several kinds takes a union of them.
+- `@c(.Frees)` on a parameter of a resource type says that C takes it back.
+  A function that takes back handles of every kind (`CloseHandle`) takes one
+  resource type that every producer hands out, its ownership written on each
+  producer.
+- `@c(.Lent)` on a result of a resource type says that C lends it and keeps it
+  (`GetStdHandle`): the resource is marked lent, and a call that passes it as a
+  `.Frees` parameter stops the program before C runs. One kind thus serves the
+  handles a program owns and those it only borrows.
 - `@c(invalid = -1)` on a result or an output of a resource type names the
   address beside NULL that the function hands out for none; the call treats it
   as NULL. Why C handed out none stays with the library's API

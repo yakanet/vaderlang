@@ -12,6 +12,7 @@ struct vader_struct_std_core$CResource_t {
 	vader_obj_header_t header;
 	vader_box_t f_address;
 	bool f_freed;
+	bool f_lent;
 };
 struct vader_struct___Tuple_2_46e527cd89cfa996_t {
 	vader_obj_header_t header;
@@ -197,6 +198,7 @@ static void* snippet$counter_new(int32_t l0) {
 	vader_obj_header_init(_a0_obj, 4u);
 	_a0_obj->f_address = l1;
 	_a0_obj->f_freed = false;
+	_a0_obj->f_lent = false;
 	t0 = (void*) _a0_obj;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -231,6 +233,7 @@ static void* snippet$counter_open(int32_t l0) {
 	vader_obj_header_init(_a3_obj, 4u);
 	_a3_obj->f_address = l3;
 	_a3_obj->f_freed = false;
+	_a3_obj->f_lent = false;
 	l1 = (void*) _a3_obj;
 	vader_struct___Tuple_2_46e527cd89cfa996_t* _a4_obj = (vader_struct___Tuple_2_46e527cd89cfa996_t*) vader_gc_alloc(sizeof(vader_struct___Tuple_2_46e527cd89cfa996_t));
 	vader_obj_header_init(_a4_obj, 5u);
@@ -269,7 +272,12 @@ static void snippet$counter_close(void* l0) {
 		if (t0) {
 			vader_unreachable("`counter_close`: `counter`, a `Counter`, was freed already");
 		} else {
-			l1 = ((vader_struct_std_core$CResource_t*) l0)->f_address;
+			t0 = ((vader_struct_std_core$CResource_t*) l0)->f_lent;
+			if (t0) {
+				vader_unreachable("`counter_close`: `counter`, a `Counter`, was only lent by C, which takes it back itself");
+			} else {
+				l1 = ((vader_struct_std_core$CResource_t*) l0)->f_address;
+			}
 		}
 	}
 	vader_host_snippet$counter_close$extern_import(l1);

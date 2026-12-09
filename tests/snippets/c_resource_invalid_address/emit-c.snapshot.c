@@ -12,6 +12,7 @@ struct vader_struct_std_core$CResource_t {
 	vader_obj_header_t header;
 	vader_box_t f_address;
 	bool f_freed;
+	bool f_lent;
 };
 struct vader_struct___Tuple_2_e013ef3ea1ecb492_t {
 	vader_obj_header_t header;
@@ -208,6 +209,7 @@ static void* snippet$slot_take(int32_t l0) {
 	vader_obj_header_init(_a0_obj, 4u);
 	_a0_obj->f_address = l1;
 	_a0_obj->f_freed = false;
+	_a0_obj->f_lent = false;
 	t2 = (void*) _a0_obj;
 	{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -252,6 +254,7 @@ static void* snippet$slot_take_into(int32_t l0) {
 	vader_obj_header_init(_a3_obj, 4u);
 	_a3_obj->f_address = l3;
 	_a3_obj->f_freed = false;
+	_a3_obj->f_lent = false;
 	l1 = (void*) _a3_obj;
 	vader_struct___Tuple_2_e013ef3ea1ecb492_t* _a4_obj = (vader_struct___Tuple_2_e013ef3ea1ecb492_t*) vader_gc_alloc(sizeof(vader_struct___Tuple_2_e013ef3ea1ecb492_t));
 	vader_obj_header_init(_a4_obj, 5u);
@@ -476,12 +479,17 @@ static void snippet_pool$slot_give(void* l0) {
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
-	if (!(t0)) {
-		vader_host_snippet_pool$slot_give$extern_import(((vader_struct_std_core$CResource_t*) l0)->f_address);
-		((vader_struct_std_core$CResource_t*) l0)->f_freed = true;
-		{ vader_gc_top = gc_frame.prev; return; }
+	if (t0) {
+		vader_unreachable("`slot_give`: `slot`, a `Slot`, was freed already");
+	} else {
+		t0 = ((vader_struct_std_core$CResource_t*) l0)->f_lent;
+		if (!(t0)) {
+			vader_host_snippet_pool$slot_give$extern_import(((vader_struct_std_core$CResource_t*) l0)->f_address);
+			((vader_struct_std_core$CResource_t*) l0)->f_freed = true;
+			{ vader_gc_top = gc_frame.prev; return; }
+		}
+		vader_unreachable("`slot_give`: `slot`, a `Slot`, was only lent by C, which takes it back itself");
 	}
-	vader_unreachable("`slot_give`: `slot`, a `Slot`, was freed already");
 	vader_gc_top = gc_frame.prev;
 }
 

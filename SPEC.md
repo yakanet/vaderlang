@@ -3938,7 +3938,7 @@ Its fields, each optional, at least one given:
 
 | Field | Says |
 |---|---|
-| `access` | What C does with a parameter: `.Reads`, `.Writes`, `.Out` through its address (*Access*), `.Frees` to take back a resource (*`CResource`*). |
+| `access` | What C does with a parameter: `.Reads`, `.Writes`, `.Out` through its address (*Access*), `.Frees` to take back a resource, `.Lent` on a result for one C only lends (*`CResource`*). |
 | `length` | How many elements C reads or writes through an array, or points to in what it hands out (*`length`*). |
 | `frees` | The function that gives back to C the `string` or array it hands out (*`frees`*). |
 | `type` | The C spelling of an integer, or of what an array points to (*`type`*). |
@@ -4093,7 +4093,16 @@ find_close :: fn(@c(.Frees) handle: FindHandle) -> bool
 
 Why C handed out none is the library's to say, read the way it reports it (`errno`, `GetLastError`).
 
-It is an error when `.Frees` stands on a parameter that is not a resource type, beside `null` or not, or on a result, and when `invalid` stands anywhere but on a result or an output of a resource type, or is not an integer literal other than `0`. A resource crosses as a parameter, an output or a result: in an array, a `@c_struct` field or the parameter of a callback, it is an error.
+Some functions lend a resource that C keeps and takes back itself, as `GetStdHandle` does with the handles of the console. `.Lent` on the result says so: the resource it hands out passes to every call but a `.Frees` parameter, where it stops the program before C runs.
+
+```vader
+Handle :: CResource
+
+@extern(KERNEL32, "GetStdHandle")
+get_std_handle :: fn(which: i32) -> @c(.Lent, invalid = -1) Handle | null
+```
+
+It is an error when `.Frees` stands on a parameter that is not a resource type, beside `null` or not, or on a result, when `.Lent` stands anywhere but on a result of a resource type, and when `invalid` stands anywhere but on a result or an output of a resource type, or is not an integer literal other than `0`. A resource crosses as a parameter, an output or a result: in an array, a `@c_struct` field or the parameter of a callback, it is an error.
 
 ### `@c_refused`: a declaration no use compiles
 

@@ -3,7 +3,7 @@ type 0 scalar null
 type 1 scalar void
 type 2 scalar u64
 type 3 union ref 4,0
-type 4 struct std_core$CResource { address:8,freed:13 }
+type 4 struct std_core$CResource { address:8,freed:13,lent:13 }
 type 5 scalar i32
 type 6 scalar pointer
 type 7 scalar string
@@ -42,6 +42,7 @@ fn 0 snippet$allocate (u64) -> ref
   end $L0
   local.get 1   ; handed
   bool.const false
+  bool.const false
   struct.new 4   ; std_core$CResource
   return
 end
@@ -51,16 +52,23 @@ fn 1 snippet$release (ref) -> void
   struct.get 4 1   ; std_core$CResource.freed
   ref.cast 13   ; bool
   if $L0 void
+    unreachable "`free`: `block`, a `Block`, was freed already"
   else
     local.get 0   ; arg 0
-    struct.get 4 0   ; std_core$CResource.address
-    call.import 1   ; snippet$release$extern_import
-    local.get 0   ; arg 0
-    bool.const true
-    struct.set 4 1   ; std_core$CResource.freed
-    return
+    struct.get 4 2   ; std_core$CResource.lent
+    ref.cast 13   ; bool
+    if $L1 void
+    else
+      local.get 0   ; arg 0
+      struct.get 4 0   ; std_core$CResource.address
+      call.import 1   ; snippet$release$extern_import
+      local.get 0   ; arg 0
+      bool.const true
+      struct.set 4 1   ; std_core$CResource.freed
+      return
+    end $L1
+    unreachable "`free`: `block`, a `Block`, was only lent by C, which takes it back itself"
   end $L0
-  unreachable "`free`: `block`, a `Block`, was freed already"
 end
 
 fn 2 snippet$clear (ref,i32,u64) -> pointer

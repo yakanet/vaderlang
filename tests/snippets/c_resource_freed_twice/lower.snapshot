@@ -6,7 +6,15 @@
   snippet.allocate :: fn(size: u64) -> Block | null {  // snippet$allocate
       {
           handed: CPointer | null = snippet$allocate$extern_import(size)
-          if handed is null { null } else { Block { .address = handed, .freed = false } } :Block | null
+          if handed is null {
+              null
+          } else {
+              Block {
+                  .address = handed,
+                  .freed = false,
+                  .lent = false,
+              }
+          } :Block | null
       } :Block | null
   }
   snippet.release :: fn(block: Block) -> void {  // snippet$release
@@ -14,6 +22,9 @@
           snippet$release$extern_import({
               if block.freed {
                   @unreachable("`free`: `block`, a `Block`, was freed already")
+              }
+              if block.lent {
+                  @unreachable("`free`: `block`, a `Block`, was only lent by C, which takes it back itself")
               }
               block.address
           } :CPointer | null)

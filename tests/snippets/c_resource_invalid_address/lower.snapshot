@@ -4,7 +4,15 @@
   snippet.slot_take :: fn(number: i32) -> null | Slot {  // snippet$slot_take
       {
           handed: CPointer | null = snippet$slot_take$extern_import(number)
-          if (handed is null) || (i64(CPointer(handed)) == i64(-1)) { null } else { Slot { .address = handed, .freed = false } } :null | Slot
+          if (handed is null) || (i64(CPointer(handed)) == i64(-1)) {
+              null
+          } else {
+              Slot {
+                  .address = handed,
+                  .freed = false,
+                  .lent = false,
+              }
+          } :null | Slot
       } :null | Slot
   }
   snippet.slot_take_into :: fn(number: i32) -> [i32, null | Slot] {  // snippet$slot_take_into
@@ -12,7 +20,15 @@
       returned: i32 = snippet$slot_take_into$extern_import(number, out1)
       [returned, {
           handed: CPointer | null = out1[i64(0)]
-          if (handed is null) || (i64(CPointer(handed)) == i64(-1)) { null } else { Slot { .address = handed, .freed = false } } :null | Slot
+          if (handed is null) || (i64(CPointer(handed)) == i64(-1)) {
+              null
+          } else {
+              Slot {
+                  .address = handed,
+                  .freed = false,
+                  .lent = false,
+              }
+          } :null | Slot
       } :null | Slot] :[i32, null | Slot]
   }
   snippet.slot_number :: fn(slot: Slot) -> i32 {  // snippet$slot_number
@@ -98,6 +114,9 @@
           snippet_pool$slot_give$extern_import({
               if slot.freed {
                   @unreachable("`slot_give`: `slot`, a `Slot`, was freed already")
+              }
+              if slot.lent {
+                  @unreachable("`slot_give`: `slot`, a `Slot`, was only lent by C, which takes it back itself")
               }
               slot.address
           } :CPointer | null)
