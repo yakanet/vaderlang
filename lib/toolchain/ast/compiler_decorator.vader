@@ -197,12 +197,12 @@ export c_field :: fn(decorators: Decorator[], name: string) -> Expr | null {
 // The rank of the field `name` among those `std/core` declares for `@c`, -1 for
 // a name it does not declare, which no positional argument takes.
 c_field_rank :: fn(name: string) -> i64 = match name {
-    "access" -> 0
-    "length" -> 1
-    "frees"  -> 2
-    "type"   -> 3
-    "error"  -> 4
-    _        -> -1
+    "access"  -> 0
+    "length"  -> 1
+    "frees"   -> 2
+    "type"    -> 3
+    "invalid" -> 4
+    _         -> -1
 }
 
 // ---- tests ----------------------------------------------------------------

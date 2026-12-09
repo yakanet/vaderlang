@@ -1,7 +1,7 @@
-// A resource whose type names the function that reads a failure in the address C
-// handed out: NULL with a code the library keeps, or the sentinel `-1`. The call
-// returns the failure in place of the resource, as a result or through an output.
-// The type and that function are another module's, the function private to it.
+// A resource type naming the address beside NULL that C hands out for none, as
+// `INVALID_HANDLE_VALUE` is: the call returns `null` for it as for NULL, as a
+// result or through an output, and the reason stays with the library. The type
+// is another module's.
 
 module "snippet"
 
@@ -10,19 +10,23 @@ import "std/console"
 
 @c_header("helper.h")
 @extern
-slot_take :: fn(number: i32) -> Slot | SlotError
+slot_take :: fn(number: i32) -> Slot | null
 
 @c_header("helper.h")
 @extern
-slot_take_into :: fn(number: i32, @c(.Out) slot: Slot | SlotError) -> i32
+slot_take_into :: fn(number: i32, @c(.Out) slot: Slot | null) -> i32
 
 @c_header("helper.h")
 @extern
 slot_number :: fn(slot: Slot) -> i32
 
-shown :: fn(taken: Slot | SlotError) -> string {
-    if taken is SlotError {
-        return "error ${taken.code}"
+@c_header("helper.h")
+@extern
+slot_last_error :: fn() -> i32
+
+shown :: fn(taken: Slot | null) -> string {
+    if taken == null {
+        return "none, error ${slot_last_error()}"
     }
     return "slot ${slot_number(taken)}"
 }
@@ -33,7 +37,7 @@ main :: fn() -> i32 {
     println("${shown(first)}, ${shown(second)}")
     println("full: ${shown(slot_take(3))}")
     println("refused: ${shown(slot_take(-1))}")
-    if first is Slot {
+    if first != null {
         slot_give(first)
     }
     [asked, third] :: slot_take_into(3)

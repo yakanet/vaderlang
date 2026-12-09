@@ -1,0 +1,1 @@
+[11:33] error[T3154] invalid C resource declaration: `invalid` is the address C hands out for no `Zero` beside NULL, an integer literal other than `0`

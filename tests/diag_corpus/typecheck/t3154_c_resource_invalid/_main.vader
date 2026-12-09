@@ -1,0 +1,20 @@
+// `invalid` names the address beside NULL that C hands out for no resource: an
+// integer literal other than `0`, which NULL already is.
+
+module "main"
+
+LIBC :: CLibrary { .name = "", .headers = ["<stdlib.h>"] }
+
+@c(frees = release, invalid = -1)
+Block :: CResource
+
+@c(frees = drop_zero, invalid = 0)
+Zero :: CResource
+
+@extern(LIBC, "free")
+release :: fn(block: Block) -> void
+
+@extern(LIBC, "free")
+drop_zero :: fn(block: Zero) -> void
+
+main :: fn() -> i32 = 0

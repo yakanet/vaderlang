@@ -218,11 +218,7 @@ declare_fn :: fn(
     if sym != null {
         declared :: mk_fn(params, return_type, quantifier_of(decl.type_params, resolved))
         typed.decl_types[sym.id] = declared
-        crosses :: crosses_a_resource(decl, params, return_type)
-        if crosses {
-            typed.resource_crossings[sym.id] = FnType { .params, .return_type }
-        }
-        if reshapes_call(decl, params) || crosses {
+        if reshapes_call(decl, params) || crosses_a_resource(decl, params, return_type) {
             // The call leaves outputs out, returns what C wrote into them and into
             // a scalar it updates, copies a result C points to, and hands C the
             // address of a resource; what crosses is checked on C's shape.
@@ -516,11 +512,15 @@ is_parameter_decorator :: fn(d: AST.Decorator) -> bool {
     return which == .C
 }
 
+// The decorators of each parameter of `decl` and of its result: where a `@c` of a
+// function stands.
+c_sites :: fn(decl: AST.FnDecl) -> AST.Decorator[][] =
+    decl.params.map((p) -> p.decorators).collect() + [decl.result_decorators]
+
 // A `@c` that gives none of its fields, on a parameter of `decl` or its result,
 // says nothing of what C does.
 refuse_bare_c :: fn(decl: AST.FnDecl, diags: Diagnostic[]) -> void {
-    sites :: decl.params.map((p) -> p.decorators).collect() + [decl.result_decorators]
-    for decorators in sites {
+    for decorators in c_sites(decl) {
         for d in decorators {
             if AST.is_compiler(d, .C) && d.args.len() == 0 {
                 diags.push(typecheck_error(.InvalidParameterDecorator, d.span,
@@ -530,14 +530,13 @@ refuse_bare_c :: fn(decl: AST.FnDecl, diags: Diagnostic[]) -> void {
     }
 }
 
-// An `error` in a `@c` on a parameter of `decl` or its result: it reads a failure
-// in what C hands out of a resource type, above which it stands.
-refuse_c_error :: fn(decl: AST.FnDecl, diags: Diagnostic[]) -> void {
-    sites :: decl.params.map((p) -> p.decorators).collect() + [decl.result_decorators]
-    for decorators in sites {
-        written :: AST.c_field(decorators, "error") else continue
+// An `invalid` in a `@c` on a parameter of `decl` or its result: it names the
+// address C hands out for no resource, above the resource type.
+refuse_c_invalid :: fn(decl: AST.FnDecl, diags: Diagnostic[]) -> void {
+    for decorators in c_sites(decl) {
+        written :: AST.c_field(decorators, "invalid") else continue
         diags.push(typecheck_error(.InvalidParameterDecorator, written.span,
-            "`error` stands above a resource type, where it reads a failure in what C hands out"))
+            "`invalid` stands above a resource type, where it names the address C hands out for none"))
     }
 }
 
@@ -739,7 +738,7 @@ validate_extern :: fn(
     validate_param_decorators(decl, true, diags)
     validate_result_c_type(decl, return_type, diags)
     refuse_bare_c(decl, diags)
-    refuse_c_error(decl, diags)
+    refuse_c_invalid(decl, diags)
     if copies_result(decl) {
         fault :: copied_result_fault(decl, params, return_type)
         if fault != null {

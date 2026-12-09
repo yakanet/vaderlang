@@ -1,4 +1,4 @@
-/* Foreign half of `c_resource_reports_failure`. */
+/* Foreign half of `c_resource_invalid_address`. */
 #include <stdint.h>
 #include <stdlib.h>
 
@@ -16,7 +16,10 @@ slot* slot_take(int number) {
         g_last_error = 22;
         return NULL;
     }
-    if (g_taken == 2) { return (slot*)(intptr_t)-1; }
+    if (g_taken == 2) {
+        g_last_error = 28;
+        return (slot*)(intptr_t)-1;
+    }
     slot* s = malloc(sizeof *s);
     s->number = number;
     g_taken++;

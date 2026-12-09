@@ -76,14 +76,14 @@ export DistinctType :: struct {
     resource: CResourceFacts | null = null
 }
 
-/// The functions a resource type names in its `@c`, as the resolver bound
-/// them: an import binding is followed where they are read.
+/// What the `@c` above a resource type says.
 export CResourceFacts :: struct {
-    /// `frees`: the function that takes the resource back.
+    /// `frees`: the function that takes the resource back, as the resolver bound
+    /// it: an import binding is followed where it is read.
     frees: Symbol
-    /// `error`: the function that reads a failure in the address C handed out,
-    /// null when the type names none.
-    error: Symbol | null = null
+    /// `invalid`: the address C hands out for no resource beside NULL
+    /// (`INVALID_HANDLE_VALUE`), `0` when NULL is the only one.
+    invalid: i64 = 0
 }
 
 /// A range of integers, `Int in lo..=hi` : a refinement of the integer, held in

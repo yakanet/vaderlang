@@ -130,8 +130,8 @@ export CAccess :: enum {
 /// caller only handles Vader values. It says at least one of its fields.
 ///
 /// Above a distinct type over `CResource`, `frees` names the function that takes
-/// the resource back, and `error`, when C reports a failure in the address it
-/// hands out, the function that reads it.
+/// the resource back, and `invalid` the address beside NULL that C hands out for
+/// none.
 ///
 /// ```
 /// @extern(LIBC, "read")
@@ -146,22 +146,21 @@ export CAccess :: enum {
 export c :: decorator(.Parameter, .Result, .Constant) {
     /// What C does through the address of a parameter. The default, `.Reads`,
     /// only counts when written.
-    access: CAccess = .Reads
+    access:  CAccess = .Reads
     /// How many elements C reads or writes through an array, or points to in
     /// what it hands out: another parameter, or an integer literal. An output
     /// that gives the length of the result is not returned.
-    length: CLength = CLength {}
+    length:  CLength = CLength {}
     /// The function that gives back to C the `string` or array it hands out,
     /// once the call copied it ; above a resource type, the function that takes
     /// the resource back.
-    frees:  CArgument = CArgument {}
+    frees:   CArgument = CArgument {}
     /// The C spelling of an integer, or of what an array points to (`"size_t"`,
     /// `"unsigned char"`), checked against the header by a native build.
-    type:   string = ""
-    /// Above a resource type, the function `fn(address: i64) -> E | null` that
-    /// reads a failure in the address C handed out, right after the call: its
-    /// `E` is what the call returns instead of the resource.
-    error:  CArgument = CArgument {}
+    type:    string = ""
+    /// Above a resource type, the address C hands out for no resource beside
+    /// NULL (`INVALID_HANDLE_VALUE` is `-1`); `0`, NULL itself, when it has none.
+    invalid: i64 = 0
 }
 
 /// On an `@extern` function: the function is declared, as its header has it, but

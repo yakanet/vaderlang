@@ -95,16 +95,12 @@ retargeted_enum :: fn(t: EnumType, into: TypedProject) -> EnumType {
 // the compiler's own and keeps its id ; one declared in a source must be declared
 // at the same place in `into`, since both loads read the same sources: falling
 // back to `sym` would name whatever `into` gave its id to.
-// The functions a resource type names, rebound as its symbol is.
+// What a resource type says, its `frees` rebound as its symbol is.
 retargeted_facts :: fn(facts: CResourceFacts | null, into: TypedProject) -> CResourceFacts | null {
     if facts == null {
         return null
     }
-    error :: facts.error
-    return CResourceFacts {
-        .frees = counterpart(facts.frees, into),
-        .error = if error == null { null } else { counterpart(error, into) },
-    }
+    return CResourceFacts { ...facts, .frees = counterpart(facts.frees, into) }
 }
 
 counterpart :: fn(sym: Symbol, into: TypedProject) -> Symbol {

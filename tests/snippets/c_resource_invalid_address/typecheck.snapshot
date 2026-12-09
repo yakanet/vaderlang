@@ -1,0 +1,80 @@
+# Typecheck
+
+## tests/snippets/c_resource_invalid_address
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         shown                :: fn(null | Slot) -> string
+  FnDecl         slot_last_error      :: fn() -> i32
+  FnDecl         slot_number          :: fn(Slot) -> i32
+  FnDecl         slot_take            :: fn(i32) -> null | Slot
+  FnDecl         slot_take_into       :: fn(i32) -> [i32, null | Slot]
+  expr 11:11    StringLitExpr  :: string
+  expr 15:11    StringLitExpr  :: string
+  expr 17:38    DotVariantExpr :: CAccess
+  expr 19:11    StringLitExpr  :: string
+  expr 23:11    StringLitExpr  :: string
+  expr 28:5     IfExpr         :: void
+  expr 28:8     BinaryExpr     :: bool
+  expr 28:8     IdentExpr      :: null | Slot
+  expr 29:16    StringLitExpr  :: string
+  expr 29:31    CallExpr       :: i32
+  expr 29:31    IdentExpr      :: fn() -> i32
+  expr 31:12    StringLitExpr  :: string
+  expr 31:20    CallExpr       :: i32
+  expr 31:20    IdentExpr      :: fn(Slot) -> i32
+  expr 31:32    IdentExpr      :: Slot
+  expr 35:14    CallExpr       :: null | Slot
+  expr 35:14    IdentExpr      :: fn(i32) -> null | Slot
+  expr 36:15    CallExpr       :: null | Slot
+  expr 36:15    IdentExpr      :: fn(i32) -> null | Slot
+  expr 37:13    StringLitExpr  :: string
+  expr 37:16    CallExpr       :: string
+  expr 37:16    IdentExpr      :: fn(null | Slot) -> string
+  expr 37:22    IdentExpr      :: null | Slot
+  expr 37:33    CallExpr       :: string
+  expr 37:33    IdentExpr      :: fn(null | Slot) -> string
+  expr 37:39    IdentExpr      :: null | Slot
+  expr 37:5     CallExpr       :: void
+  expr 37:5     IdentExpr      :: fn(T) -> void
+  expr 38:13    StringLitExpr  :: string
+  expr 38:22    CallExpr       :: string
+  expr 38:22    IdentExpr      :: fn(null | Slot) -> string
+  expr 38:28    CallExpr       :: null | Slot
+  expr 38:28    IdentExpr      :: fn(i32) -> null | Slot
+  expr 38:5     CallExpr       :: void
+  expr 38:5     IdentExpr      :: fn(T) -> void
+  expr 39:13    StringLitExpr  :: string
+  expr 39:25    CallExpr       :: string
+  expr 39:25    IdentExpr      :: fn(null | Slot) -> string
+  expr 39:31    CallExpr       :: null | Slot
+  expr 39:31    IdentExpr      :: fn(i32) -> null | Slot
+  expr 39:5     CallExpr       :: void
+  expr 39:5     IdentExpr      :: fn(T) -> void
+  expr 40:5     IfExpr         :: void
+  expr 40:8     BinaryExpr     :: bool
+  expr 40:8     IdentExpr      :: null | Slot
+  expr 41:19    IdentExpr      :: Slot
+  expr 41:9     CallExpr       :: void
+  expr 41:9     IdentExpr      :: fn(Slot) -> void
+  expr 43:23    CallExpr       :: [i32, null | Slot]
+  expr 43:23    IdentExpr      :: fn(i32) -> [i32, null | Slot]
+  expr 44:13    StringLitExpr  :: string
+  expr 44:21    IdentExpr      :: i32
+  expr 44:31    CallExpr       :: string
+  expr 44:31    IdentExpr      :: fn(null | Slot) -> string
+  expr 44:37    IdentExpr      :: null | Slot
+  expr 44:5     CallExpr       :: void
+  expr 44:5     IdentExpr      :: fn(T) -> void
+  expr 45:20    CallExpr       :: [i32, null | Slot]
+  expr 45:20    IdentExpr      :: fn(i32) -> [i32, null | Slot]
+  expr 46:13    StringLitExpr  :: string
+  expr 46:34    CallExpr       :: string
+  expr 46:34    IdentExpr      :: fn(null | Slot) -> string
+  expr 46:40    IdentExpr      :: null | Slot
+  expr 46:5     CallExpr       :: void
+  expr 46:5     IdentExpr      :: fn(T) -> void
+
+## tests/snippets/c_resource_invalid_address/pool
+  ConstDecl      Slot                 :: type
+  FnDecl         slot_give            :: fn(Slot) -> void
+  expr 14:11    StringLitExpr  :: string
+  expr 8:12     IdentExpr      :: fn(Slot) -> void

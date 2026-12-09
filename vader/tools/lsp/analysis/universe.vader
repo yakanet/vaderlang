@@ -173,16 +173,14 @@ distinct_in_universe :: fn(universe: Universe, t: DistinctType) -> DistinctType 
     }
 }
 
-// The functions a resource type names, in `universe`: null when one has no
+// What a resource type says, in `universe`: null when its `frees` has no
 // counterpart there.
 facts_in_universe :: fn(universe: Universe, facts: CResourceFacts | null) -> CResourceFacts | null {
     if facts == null {
         return null
     }
     frees :: symbol_in_universe(universe, facts.frees) else return null
-    written :: facts.error else return CResourceFacts { .frees }
-    error :: symbol_in_universe(universe, written) else return null
-    return CResourceFacts { .frees, .error }
+    return CResourceFacts { ...facts, .frees }
 }
 
 trait_in_universe :: fn(universe: Universe, t: TraitType) -> TraitType | null {

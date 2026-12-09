@@ -126,11 +126,9 @@ written_param :: fn(t: Type) -> Symbol | null {
     return null
 }
 
-/// Whether a value of `t` can be `null`: `null` itself, a union with it, a
-/// distinct over either.
-///
-/// @param t  the type.
-export holds_null :: fn(t: Type) -> bool {
+// Whether a value of `t` can be `null`: `null` itself, a union with it, a
+// distinct over either.
+holds_null :: fn(t: Type) -> bool {
     stripped :: strip_distinct(t)
     return (union_variants(stripped) else [stripped]).any_match(is_null_type)
 }

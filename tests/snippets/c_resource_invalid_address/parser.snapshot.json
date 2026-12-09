@@ -47,7 +47,7 @@
           },
           "right": {
             "kind": "IdentExpr",
-            "name": "SlotError"
+            "name": "null"
           }
         },
         "body": null,
@@ -102,7 +102,7 @@
               },
               "right": {
                 "kind": "IdentExpr",
-                "name": "SlotError"
+                "name": "null"
               }
             },
             "defaultValue": null,
@@ -202,6 +202,42 @@
       },
       {
         "kind": "FnDecl",
+        "name": "slot_last_error",
+        "visibility": "private",
+        "typeParams": [],
+        "params": [],
+        "returnType": {
+          "kind": "IdentExpr",
+          "name": "i32"
+        },
+        "body": null,
+        "decorators": [
+          {
+            "name": "c_header",
+            "args": [
+              {
+                "name": null,
+                "value": {
+                  "kind": "StringLitExpr",
+                  "parts": [
+                    {
+                      "kind": "text",
+                      "value": "helper.h"
+                    }
+                  ]
+                },
+                "spread": false
+              }
+            ]
+          },
+          {
+            "name": "extern",
+            "args": []
+          }
+        ]
+      },
+      {
+        "kind": "FnDecl",
         "name": "shown",
         "visibility": "private",
         "typeParams": [],
@@ -217,7 +253,7 @@
               },
               "right": {
                 "kind": "IdentExpr",
-                "name": "SlotError"
+                "name": "null"
               }
             },
             "defaultValue": null,
@@ -237,14 +273,13 @@
                 "kind": "IfExpr",
                 "cond": {
                   "kind": "BinaryExpr",
-                  "op": "is",
+                  "op": "eq",
                   "left": {
                     "kind": "IdentExpr",
                     "name": "taken"
                   },
                   "right": {
-                    "kind": "IdentExpr",
-                    "name": "SlotError"
+                    "kind": "NullLitExpr"
                   }
                 },
                 "then": {
@@ -257,17 +292,17 @@
                         "parts": [
                           {
                             "kind": "text",
-                            "value": "error "
+                            "value": "none, error "
                           },
                           {
                             "kind": "interpolation",
                             "expr": {
-                              "kind": "FieldExpr",
-                              "target": {
+                              "kind": "CallExpr",
+                              "callee": {
                                 "kind": "IdentExpr",
-                                "name": "taken"
+                                "name": "slot_last_error"
                               },
-                              "field": "code"
+                              "args": []
                             }
                           }
                         ]
@@ -568,14 +603,13 @@
                 "kind": "IfExpr",
                 "cond": {
                   "kind": "BinaryExpr",
-                  "op": "is",
+                  "op": "neq",
                   "left": {
                     "kind": "IdentExpr",
                     "name": "first"
                   },
                   "right": {
-                    "kind": "IdentExpr",
-                    "name": "Slot"
+                    "kind": "NullLitExpr"
                   }
                 },
                 "then": {

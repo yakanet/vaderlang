@@ -1,0 +1,14 @@
+// `invalid` names the address C hands out for no resource: it stands above the
+// resource type, not on a parameter or a result of an `@extern`.
+
+module "main"
+
+LIBC :: CLibrary { .name = "", .headers = ["<stdlib.h>"] }
+
+@extern(LIBC, "malloc")
+allocate :: fn(@c(type = "size_t") size: u64) -> @c(invalid = -1) CPointer | null
+
+main :: fn() -> i32 {
+    allocate(16)
+    return 0
+}

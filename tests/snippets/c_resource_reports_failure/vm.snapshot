@@ -1,8 +1,0 @@
-# stdout
-slot 1, slot 2
-full: error -1
-refused: error 22
-into 3: slot 3
-into a full pool: error -1
-# exit
-0

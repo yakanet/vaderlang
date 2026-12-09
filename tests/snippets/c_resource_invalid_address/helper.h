@@ -1,7 +1,7 @@
-/* Foreign half of `c_resource_reports_failure`: a pool of two slots the library
+/* Foreign half of `c_resource_invalid_address`: a pool of two slots the library
  * hands out, NULL when it refuses the number, `(slot *)-1` when it is full. */
-#ifndef C_RESOURCE_REPORTS_FAILURE_HELPER_H
-#define C_RESOURCE_REPORTS_FAILURE_HELPER_H
+#ifndef C_RESOURCE_INVALID_ADDRESS_HELPER_H
+#define C_RESOURCE_INVALID_ADDRESS_HELPER_H
 
 typedef struct slot slot;
 

@@ -2,20 +2,19 @@ module _main
 type 0 scalar null
 type 1 scalar void
 type 2 scalar i32
-type 3 union ref 4,5
-type 4 struct std_core$CResource { address:8,freed:15 }
-type 5 struct snippet_pool$SlotError { code:2 }
-type 6 struct __Tuple_2_eebfa4ec7300f1bf { _0:2,_1:3 }
-type 7 scalar string
-type 8 union any 9,0
-type 9 scalar pointer
-type 10 array 8
-type 11 struct std_core$Buffer {  }
-type 12 scalar i64
-type 13 scalar u8
-type 14 array 13
-type 15 scalar bool
-string 0 "error "
+type 3 union ref 0,4
+type 4 struct std_core$CResource { address:7,freed:14 }
+type 5 struct __Tuple_2_e013ef3ea1ecb492 { _0:2,_1:3 }
+type 6 scalar string
+type 7 union any 8,0
+type 8 scalar pointer
+type 9 array 7
+type 10 struct std_core$Buffer {  }
+type 11 scalar i64
+type 12 scalar u8
+type 13 array 12
+type 14 scalar bool
+string 0 "none, error "
 string 1 "slot "
 string 2 ", "
 string 3 "full: "
@@ -24,145 +23,103 @@ string 5 "into "
 string 6 ": "
 string 7 "into a full pool: "
 string 8 "\n"
-import 0 extern slot_take snippet$slot_take$extern_import headers=helper.h result_type=8 param_types=2 param_c_out= param_by_address= (i32) -> any
-import 1 extern slot_take_into snippet$slot_take_into$extern_import headers=helper.h result_type=2 param_types=2,10 param_c_out=0,1 param_by_address= (i32,ref) -> i32
-import 2 extern slot_number snippet$slot_number$extern_import headers=helper.h result_type=2 param_types=8 param_c_out= param_by_address= (any) -> i32
-import 3 bytes std_core$Runtime$bytes service=bytes result_type=14 param_types=7 param_c_out= param_by_address= (string) -> ref
-import 4 extern slot_give snippet_pool$slot_give$extern_import headers=helper.h result_type=1 param_types=8 param_c_out= param_by_address= (any) -> void
-import 5 extern slot_last_error snippet_pool$slot_last_error headers=helper.h result_type=2 () -> i32
-import 6 extern :write system_posix$sys_write headers=<unistd.h> result_type=12 param_types=2,14,12 param_c_out= param_by_address= (i32,ref,i64) -> i64
+import 0 extern slot_last_error snippet$slot_last_error headers=helper.h result_type=2 () -> i32
+import 1 extern slot_take snippet$slot_take$extern_import headers=helper.h result_type=7 param_types=2 param_c_out= param_by_address= (i32) -> any
+import 2 extern slot_take_into snippet$slot_take_into$extern_import headers=helper.h result_type=2 param_types=2,9 param_c_out=0,1 param_by_address= (i32,ref) -> i32
+import 3 extern slot_number snippet$slot_number$extern_import headers=helper.h result_type=2 param_types=7 param_c_out= param_by_address= (any) -> i32
+import 4 bytes std_core$Runtime$bytes service=bytes result_type=13 param_types=6 param_c_out= param_by_address= (string) -> ref
+import 5 extern slot_give snippet_pool$slot_give$extern_import headers=helper.h result_type=1 param_types=7 param_c_out= param_by_address= (any) -> void
+import 6 extern :write system_posix$sys_write headers=<unistd.h> result_type=11 param_types=2,13,11 param_c_out= param_by_address= (i32,ref,i64) -> i64
 import 7 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=2 () -> i32
 import 8 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
-impl 11 std_core$ByteAccess
+impl 10 std_core$ByteAccess
 export main 4
 
 fn 0 snippet$slot_take (i32) -> ref
   local handed any
-  local if_res i64
-  local $call_8 ref
-  local $call_elem_17 i32
+  local or_res bool
   local.get 0   ; arg 0
-  call.import 0   ; snippet$slot_take$extern_import
+  call.import 1   ; snippet$slot_take$extern_import
   local.tee 1   ; handed
   type_check 0   ; null
   if $L0 void
-    i64.const 0
-    local.set 2   ; if_res
+    bool.const true
+    local.set 2   ; or_res
   else
     local.get 1   ; handed
-    ref.cast 9   ; pointer
-    ref.cast 12   ; i64
-    local.set 2   ; if_res
+    ref.cast 8   ; pointer
+    ref.cast 11   ; i64
+    i64.const -1
+    i64.eq
+    local.set 2   ; or_res
   end $L0
-  local.get 2   ; if_res
-  call 11   ; snippet_pool$slot_failure
-  local.set 4   ; $call_elem_17
-  i32.const 0
-  i32.eq
+  local.get 2   ; or_res
   if $L1 void
     null.const
-    local.set 3   ; $call_8
-  else
-    local.get 4   ; $call_elem_17
-    struct.new 5   ; snippet_pool$SlotError
-    local.set 3   ; $call_8
-  end $L1
-  local.get 3   ; $call_8
-  type_check 0   ; null
-  if $L2 void
-    local.get 1   ; handed
-    type_check 0   ; null
-    if $L3 void
-      unreachable "`slot_take` returned NULL, which its declaration does not allow"
-    else
-      local.get 1   ; handed
-      bool.const false
-      struct.new 4   ; std_core$CResource
-      return
-    end $L3
-  else
-    local.get 3   ; $call_8
     return
-  end $L2
+  end $L1
+  local.get 1   ; handed
+  bool.const false
+  struct.new 4   ; std_core$CResource
+  return
 end
 
 fn 1 snippet$slot_take_into (i32) -> ref
   local out1 ref
   local returned i32
   local handed any
-  local if_res i64
-  local if_res ref
-  local $call_elem_24 i32
+  local or_res bool
   null.const
-  array.new 10 1   ; union[]
+  array.new 9 1   ; union[]
   local.set 1   ; out1
   local.get 0   ; arg 0
   local.get 1   ; out1
-  call.import 1   ; snippet$slot_take_into$extern_import
+  call.import 2   ; snippet$slot_take_into$extern_import
   local.set 2   ; returned
   local.get 1   ; out1
   i64.const 0
-  array.get 10   ; union[]
+  array.get 9   ; union[]
   local.tee 3   ; handed
   type_check 0   ; null
   if $L0 void
-    i64.const 0
-    local.set 4   ; if_res
+    bool.const true
+    local.set 4   ; or_res
   else
     local.get 3   ; handed
-    ref.cast 9   ; pointer
-    ref.cast 12   ; i64
-    local.set 4   ; if_res
+    ref.cast 8   ; pointer
+    ref.cast 11   ; i64
+    i64.const -1
+    i64.eq
+    local.set 4   ; or_res
   end $L0
-  local.get 4   ; if_res
-  call 11   ; snippet_pool$slot_failure
-  local.set 6   ; $call_elem_24
-  i32.const 0
-  i32.eq
+  local.get 4   ; or_res
   if $L1 void
     null.const
     local.set 1   ; out1
-  else
-    local.get 6   ; $call_elem_24
-    struct.new 5   ; snippet_pool$SlotError
-    local.set 1   ; out1
-  end $L1
-  local.get 1   ; out1
-  type_check 0   ; null
-  if $L2 void
-    local.get 3   ; handed
-    type_check 0   ; null
-    if $L3 void
-      unreachable "`slot_take_into` wrote NULL to `slot`, which its declaration does not allow"
-    else
-      local.get 3   ; handed
-      bool.const false
-      struct.new 4   ; std_core$CResource
-      local.set 5   ; if_res
-      local.get 2   ; returned
-      local.get 5   ; if_res
-      struct.new 6   ; __Tuple_2_eebfa4ec7300f1bf
-      return
-    end $L3
-  else
-    local.get 1   ; out1
-    local.set 5   ; if_res
     local.get 2   ; returned
-    local.get 5   ; if_res
-    struct.new 6   ; __Tuple_2_eebfa4ec7300f1bf
+    local.get 1   ; out1
+    struct.new 5   ; __Tuple_2_e013ef3ea1ecb492
     return
-  end $L2
+  end $L1
+  local.get 3   ; handed
+  bool.const false
+  struct.new 4   ; std_core$CResource
+  local.set 1   ; out1
+  local.get 2   ; returned
+  local.get 1   ; out1
+  struct.new 5   ; __Tuple_2_e013ef3ea1ecb492
+  return
 end
 
 fn 2 snippet$slot_number (ref) -> i32
   local.get 0   ; arg 0
   struct.get 4 1   ; std_core$CResource.freed
-  ref.cast 15   ; bool
+  ref.cast 14   ; bool
   if $L0 void
   else
     local.get 0   ; arg 0
     struct.get 4 0   ; std_core$CResource.address
-    call.import 2   ; snippet$slot_number$extern_import
+    call.import 3   ; snippet$slot_number$extern_import
     return
   end $L0
   unreachable "`slot_number`: `slot`, a `Slot`, was freed already"
@@ -171,9 +128,9 @@ end
 fn 3 snippet$shown (ref) -> string
   local __buf_0 ref
   local __off_1 i64
-  local $cast_11 i64
+  local $cast_10 i64
   local.get 0   ; arg 0
-  type_check 5   ; snippet_pool$SlotError
+  type_check 0   ; null
   if $L0 void
   else
     i64.const 25
@@ -189,10 +146,10 @@ fn 3 snippet$shown (ref) -> string
     local.get 0   ; arg 0
     call 2   ; snippet$slot_number
     i32.to_i64
-    local.set 3   ; $cast_11
+    local.set 3   ; $cast_10
     local.get 1   ; __buf_0
     local.get 2   ; __off_1
-    local.get 3   ; $cast_11
+    local.get 3   ; $cast_10
     call 9   ; std_core$write_int
     local.set 2   ; __off_1
     local.get 1   ; __buf_0
@@ -200,24 +157,22 @@ fn 3 snippet$shown (ref) -> string
     call 7   ; std_core$finish_buffer
     return
   end $L0
-  i64.const 26
+  i64.const 32
   buffer.new
   local.set 1   ; __buf_0
   i64.const 0
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
-  string.const 0   ; "error "
+  string.const 0   ; "none, error "
   call 8   ; std_core$write_string_at
   local.set 2   ; __off_1
-  local.get 0   ; arg 0
-  struct.get 5 0   ; snippet_pool$SlotError.code
-  ref.cast 2   ; i32
+  call.import 0   ; snippet$slot_last_error
   i32.to_i64
-  local.set 3   ; $cast_11
+  local.set 3   ; $cast_10
   local.get 1   ; __buf_0
   local.get 2   ; __off_1
-  local.get 3   ; $cast_11
+  local.get 3   ; $cast_10
   call 9   ; std_core$write_int
   local.set 2   ; __off_1
   local.get 1   ; __buf_0
@@ -250,7 +205,7 @@ fn 4 snippet$main () -> i32
   string.const 2   ; ", "
   local.get 3   ; $call_8
   call 5   ; concat_3
-  call 15   ; std_console$println__string
+  call 14   ; std_console$println__string
   i32.const 3
   call 0   ; snippet$slot_take
   call 3   ; snippet$shown
@@ -258,7 +213,7 @@ fn 4 snippet$main () -> i32
   string.const 3   ; "full: "
   local.get 2   ; $call_6
   call 6   ; concat_2
-  call 15   ; std_console$println__string
+  call 14   ; std_console$println__string
   i32.const -1
   call 0   ; snippet$slot_take
   call 3   ; snippet$shown
@@ -266,21 +221,22 @@ fn 4 snippet$main () -> i32
   string.const 4   ; "refused: "
   local.get 2   ; $call_6
   call 6   ; concat_2
-  call 15   ; std_console$println__string
+  call 14   ; std_console$println__string
   local.get 0   ; first
-  type_check 4   ; std_core$CResource
+  type_check 0   ; null
   if $L0 void
+  else
     local.get 0   ; first
     call 10   ; snippet_pool$slot_give
   end $L0
   i32.const 3
   call 1   ; snippet$slot_take_into
   local.tee 0   ; first
-  struct.get 6 0   ; __Tuple_2_eebfa4ec7300f1bf._0
+  struct.get 5 0   ; __Tuple_2_e013ef3ea1ecb492._0
   ref.cast 2   ; i32
   local.set 4   ; asked
   local.get 0   ; first
-  struct.get 6 1   ; __Tuple_2_eebfa4ec7300f1bf._1
+  struct.get 5 1   ; __Tuple_2_e013ef3ea1ecb492._1
   call 3   ; snippet$shown
   local.tee 2   ; $call_6
   string.byte_len
@@ -318,16 +274,16 @@ fn 4 snippet$main () -> i32
   local.get 0   ; first
   local.get 5   ; $call_32
   call 7   ; std_core$finish_buffer
-  call 15   ; std_console$println__string
+  call 14   ; std_console$println__string
   i32.const 4
   call 1   ; snippet$slot_take_into
-  struct.get 6 1   ; __Tuple_2_eebfa4ec7300f1bf._1
+  struct.get 5 1   ; __Tuple_2_e013ef3ea1ecb492._1
   call 3   ; snippet$shown
   local.set 2   ; $call_6
   string.const 7   ; "into a full pool: "
   local.get 2   ; $call_6
   call 6   ; concat_2
-  call 15   ; std_console$println__string
+  call 14   ; std_console$println__string
   i32.const 0
   return
 end
@@ -541,12 +497,12 @@ end
 fn 10 snippet_pool$slot_give (ref) -> void
   local.get 0   ; arg 0
   struct.get 4 1   ; std_core$CResource.freed
-  ref.cast 15   ; bool
+  ref.cast 14   ; bool
   if $L0 void
   else
     local.get 0   ; arg 0
     struct.get 4 0   ; std_core$CResource.address
-    call.import 4   ; snippet_pool$slot_give$extern_import
+    call.import 5   ; snippet_pool$slot_give$extern_import
     local.get 0   ; arg 0
     bool.const true
     struct.set 4 1   ; std_core$CResource.freed
@@ -555,33 +511,7 @@ fn 10 snippet_pool$slot_give (ref) -> void
   unreachable "`slot_give`: `slot`, a `Slot`, was freed already"
 end
 
-fn 11 snippet_pool$slot_failure (i64) -> (i32,i32)
-  local $call_3 i32
-  local.get 0   ; arg 0
-  i64.const 0
-  i64.eq
-  if $L0 void
-    call.import 5   ; snippet_pool$slot_last_error
-    local.set 1   ; $call_3
-    i32.const 1
-    local.get 1   ; $call_3
-    return
-  end $L0
-  local.get 0   ; arg 0
-  i64.const -1
-  i64.eq
-  if $L1 void
-  else
-    i32.const 0
-    i32.const 0
-    return
-  end $L1
-  i32.const 1
-  i32.const -1
-  return
-end
-
-fn 12 std_console$write (u8,string) -> void
+fn 11 std_console$write (u8,string) -> void
   local buf ref
   local sent i64
   local $len_7 i64
@@ -592,12 +522,12 @@ fn 12 std_console$write (u8,string) -> void
   local $cast_17 i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 13   ; std_console$write_text
+  call 12   ; std_console$write_text
   if $L0 void
     return
   end $L0
   local.get 1   ; arg 1
-  call.import 3   ; std_core$Runtime$bytes
+  call.import 4   ; std_core$Runtime$bytes
   local.set 2   ; buf
   i64.const 0
   local.set 3   ; sent
@@ -616,14 +546,14 @@ fn 12 std_console$write (u8,string) -> void
       local.get 2   ; buf
       local.get 3   ; sent
       local.get 5   ; $len_9
-      array.slice 14   ; u8[]
+      array.slice 13   ; u8[]
       local.tee 6   ; chunk
       array.len
       local.set 7   ; $len_12
       local.get 0   ; arg 0
       local.get 6   ; chunk
       local.get 7   ; $len_12
-      call 14   ; std_console$write_bytes
+      call 13   ; std_console$write_bytes
       local.tee 8   ; n
       i32.const 0
       i32.le
@@ -643,12 +573,12 @@ fn 12 std_console$write (u8,string) -> void
   return
 end
 
-fn 13 std_console$write_text (u8,string) -> bool
+fn 12 std_console$write_text (u8,string) -> bool
   bool.const false
   return
 end
 
-fn 14 std_console$write_bytes (u8,ref,i64) -> i32
+fn 13 std_console$write_bytes (u8,ref,i64) -> i32
   local fd i32
   local written i64
   local.get 0   ; arg 0
@@ -687,7 +617,7 @@ fn 14 std_console$write_bytes (u8,ref,i64) -> i32
   return
 end
 
-fn 15 std_console$println__string (string) -> void
+fn 14 std_console$println__string (string) -> void
   local $call_3 string
   local.get 0   ; arg 0
   string.const 8   ; "\n"
@@ -695,6 +625,6 @@ fn 15 std_console$println__string (string) -> void
   local.set 1   ; $call_3
   i32.const 0
   local.get 1   ; $call_3
-  call 12   ; std_console$write
+  call 11   ; std_console$write
   return
 end

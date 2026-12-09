@@ -54,31 +54,27 @@ type, once, not to each function that hands one out (`sqlite3_open`,
   parameter of a callback: each would need the address read or the object
   rebuilt at that place.
 
-## Addendum: a failure C reports, and where the facts live
+## Addendum: an address that is no resource, and where the facts live
 
-C often reports a failure in the address it hands out: NULL with `errno`
-beside it (`opendir`), or a sentinel that is not NULL (`INVALID_HANDLE_VALUE`).
-`@c(error = g)` above the resource type names a function
-`fn(address: i64) -> E | null`, which the call runs right after C; what it
-reports is returned in place of a resource, so a function handing one out is
-declared `K | E`.
+Some functions hand out an address beside NULL for no resource:
+`INVALID_HANDLE_VALUE` from `CreateFileW` and `FindFirstFileW`, `MAP_FAILED`
+from `mmap`, both `-1`. Read as an address, it would become a live resource,
+and taking it back would call `CloseHandle(-1)`.
 
-That rule is checked where the function handing the resource out is declared,
-which may be another module than the type, and `E` may be a third module's.
-The typecheck keeps its tables per module, so the facts had to reach the
-checking module some way. Three ways were weighed:
-
-- a table shared by every module, as the contracts of `@returns` are: a copy of
-  what belongs to the type, wired through the orchestrator, the publication
-  between modules and the language server's cache;
-- the wrapper written as Vader source, as an interceptor's is, so that typing
-  it checks everything: the resource types would have to be recognised by name
-  before resolution, wherever a signature writes them (behind an alias, in a
-  union), a second resolver for types;
-- the facts on the type itself.
-
-**The facts live on the type.** `DistinctType` carries what the `@c` above a
-resource type names (`frees`, `error`), as the resolver bound them; every
-module that reads the type reads them. The one fact a type cannot carry, the
-type of the function `error` names, is read from the module that declares it,
-by a check that runs once every module is declared.
+- **`@c(frees = f, invalid = -1)` names that address on the type**, and a call
+  treats it as NULL. Naming it on the type and not on each function that hands
+  one out is conservative: `-1` is the address of no object, so a function that
+  never returns it loses nothing.
+- **Why C handed out none stays with the library's API.** A function named in
+  `@c` that turned the address into the library's error type
+  (`@c(error = g)`, `g :: fn(address: i64) -> E | null`) was built, then
+  withdrawn: it made the layer of the declarations speak the error vocabulary of
+  the layer above (`lib/system` would have returned `std/io`'s `IOError`, which
+  imports it), and it read `errno` no sooner than the code that calls the
+  function does. Keeping `errno` from being replaced between C's return and
+  that read is a matter of the runtime, for every `@extern`.
+- **The facts live on the type.** `DistinctType` carries what the `@c` above a
+  resource type says (`frees` as the resolver bound it, `invalid`), so every
+  module that reads the type reads them, with no table shared between modules.
+  A table shared by every module, as the contracts of `@returns` are, would
+  have copied what belongs to the type.

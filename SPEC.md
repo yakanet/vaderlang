@@ -3669,7 +3669,7 @@ Decorators are written with `@`. The compiler's own, in the table below, are ins
 | `@alias` | constant naming a type | Declares a transparent alias of it (§4 *Distinct types*) |
 | `@comptime` | before the value of a constant, a `for` | Evaluates at compile time (§14) |
 | `@extern`, `@extern(symbol = "symbol")`, `@extern(LIBRARY, "symbol")` | fn without body | Declares a foreign function (§13) |
-| `@c(.Writes, length = n, frees = f, type = "t")` | parameter or result of an `@extern` fn, a resource type | What C does with the value: reads or writes it by address, fills an output, how long an array is, who frees what C hands out, its C spelling; above a resource type, the function that takes it back and the one that reads a failure (§13) |
+| `@c(.Writes, length = n, frees = f, type = "t")` | parameter or result of an `@extern` fn, a resource type | What C does with the value: reads or writes it by address, fills an output, how long an array is, who frees what C hands out, its C spelling; above a resource type, the function that takes it back and the address that means none (§13) |
 | `@c_refused("reason")` | `@extern` fn | Keeps the declaration and refuses every use of it (§13) |
 | `@c_header("<header.h>")` | `@extern` fn | Takes the prototype from a C header (§13) |
 | `@c_struct`, `@c_struct(name = "struct name")`, `@c_struct(LIBRARY, "struct name")` | struct | Mirrors a C struct (§13), under an optional C type name, declared by an optional library |
@@ -3921,7 +3921,7 @@ A library is its `name`: two constants of one name describe the same binary, and
 
 ### `@c`: what C does with a value
 
-`@c` on a parameter of an `@extern` function, or between its `->` and its result type, says what C does with the value when its type does not: whether C reads or writes it through an address, how many elements an array holds, who frees what C hands out, and how C spells it. Above a resource type, it names the function that takes the resource back, and the one that reads a failure C reports (*`CResource`*). The caller only handles Vader values; no pointer type appears in Vader.
+`@c` on a parameter of an `@extern` function, or between its `->` and its result type, says what C does with the value when its type does not: whether C reads or writes it through an address, how many elements an array holds, who frees what C hands out, and how C spells it. Above a resource type, it names the function that takes the resource back, and the address beside NULL that C hands out for none (*`CResource`*). The caller only handles Vader values; no pointer type appears in Vader.
 
 ```vader
 @extern(LIBC, "read")
@@ -4079,24 +4079,19 @@ A resource holds the address C handed out, which Vader code cannot read, and whe
 
 Each resource is a value of its own: when C hands out an address it handed out before (`sqlite3_db_handle(stmt)` returns the database of a statement), the two resources do not share their state, and taking one back leaves the other as it was.
 
-Where C reports a failure in the address it hands out, NULL with a code beside it or a sentinel such as `INVALID_HANDLE_VALUE`, `error = g` names the function that reads it. `g` takes the address as an `i64`, `0` for NULL, and returns the failure or `null`. Every call that hands out the resource calls `g` right after C, and returns what it reports in place of a resource, so the result or the output is declared with that failure:
+Where C hands out an address beside NULL for no resource, as `CreateFileW` does with `INVALID_HANDLE_VALUE`, `invalid` names it, and a call treats it as NULL:
 
 ```vader
-@c(frees = sys_closedir, error = dir_error)
-Dir :: CResource
+@c(frees = find_close, invalid = -1)
+FindHandle :: CResource
 
-dir_error :: fn(address: i64) -> IOError | null =
-    if address == 0 { last_io_error("opendir") } else { null }
-
-@extern(LIBC, "opendir")
-sys_opendir :: fn(path: string) -> Dir | IOError
+@extern(KERNEL32, "FindFirstFileW")
+find_first_file :: fn(pattern: u16[], @c(.Writes) data: u16[]) -> FindHandle | null
 ```
 
-- `g` runs before anything else reads the address, so it may read a code C leaves beside it (`errno`).
-- When `g` returns `null`, the address is a resource, and NULL behaves as without `error`.
-- `g` may be private to the module that declares the type: the calls in other modules reach it all the same.
+Why C handed out none is the library's to say, read the way it reports it (`errno`, `GetLastError`).
 
-It is an error when `@c` above a type gives anything but `frees` and `error`, when the type it stands above is not a distinct type over `CResource`, when a distinct type over `CResource` has no `frees`, when `f` is not a function whose one parameter is that type, beside `null` or not, and when `g` is not a function `fn(address: i64) -> E | null`. What C hands out of a type with `error` is that type beside `E`, and beside `null` or not; of a type without one, that type beside `null` or not; anything else is an error. A resource parameter is the type beside `null` or not. A resource crosses as a parameter, an output or a result: in an array, a `@c_struct` field or the parameter of a callback, it is an error. `error` on a parameter or a result is an error.
+It is an error when `@c` above a type gives anything but `frees` and `invalid`, when the type it stands above is not a distinct type over `CResource`, when a distinct type over `CResource` has no `frees`, when `f` is not a function whose one parameter is that type, beside `null` or not, and when `invalid` is not an integer literal other than `0`. A resource crosses as a parameter, an output or a result: in an array, a `@c_struct` field or the parameter of a callback, it is an error. `invalid` on a parameter or a result is an error.
 
 ### `@c_refused`: a declaration no use compiles
 

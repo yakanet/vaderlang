@@ -4,17 +4,15 @@
 // the function its type names to take it back (`@c(frees = ...)`) did. Passed to
 // C, it stops the program when it was freed, and hands C its address; the call
 // of that function marks it freed once C returned. What C hands out as a result
-// or an output of a resource type becomes a resource of its own. When the type
-// names an `error`, that function reads the address first, and a failure it
-// reports is the value instead. Otherwise NULL is `null` where the declaration
-// admits it, and stops the program where it does not. The wrapper of
-// `extern_wrapper.vader` does all of it, on both backends.
+// or an output of a resource type becomes a resource of its own: NULL, and the
+// address its type names `invalid`, is `null` where the declaration admits it,
+// and stops the program where it does not. The wrapper of `extern_wrapper.vader`
+// does all of it, on both backends.
 
 module "vader/lower"
 
 Bc :: import "vader/core/bytecode"
 
-import "std/abort"
 import "toolchain/ast"
 import "toolchain/span"
 import "vader/core/mono"
@@ -101,9 +99,8 @@ takes_back :: fn(ctx: FnLowerCtx, entry: MonoEntry, kind: DistinctType) -> bool 
 }
 
 /// The resource C handed out at `pointer`, the result or an output declared
-/// `declared`. When the type names an `error`, its failure comes first: what it
-/// reports is the value. Otherwise NULL is `null` where `declared` admits it, and
-/// stops the program with `refused` where it does not.
+/// `declared`: NULL, and the address the type names `invalid`, is `null` where
+/// `declared` admits it, and stops the program with `refused` where it does not.
 ///
 /// @param pointer   what C wrote or returned, a `CPointer | null`, read once.
 /// @param declared  the type the declaration gives it.
@@ -143,122 +140,57 @@ resource_of :: fn(
             },
         ],
     }
-    kept :: kept_resource(made, address, holds_null(declared), refused, span)
+    absent :: no_resource_at(address, kind, span)
+    if equals_type(declared, kind) {
+        return LoweredBlock {
+            .span,
+            .type = kind,
+            .stmts = [bound, stop_if(absent, refused_for(refused, kind), span)],
+            .trailing = made,
+        }
+    }
     return LoweredBlock {
         .span,
         .type = declared,
         .stmts = [bound],
-        .trailing = reported_first(ctx, address, kept, kind, declared, span),
-    }
-}
-
-// `made`, the resource at `address`, when C handed out an address: on NULL,
-// `null` when `nullable`, a stop with `refused` otherwise.
-kept_resource :: fn(
-    made: LoweredExpr,
-    address: LoweredExpr,
-    nullable: bool,
-    refused: string,
-    span: Span,
-) -> LoweredExpr {
-    absent :: type_check(address, TY_NULL, span)
-    if !nullable {
-        return LoweredBlock {
-            .span,
-            .type = made.type,
-            .stmts = [stop_if(absent, refused, span)],
-            .trailing = made,
-        }
-    }
-    return LoweredIf {
-        .span,
-        .type = union_of([made.type, TY_NULL]),
-        .cond = absent,
-        .then_block = null_block(span),
-        .else_block = wrap_as_block(made, span),
-    }
-}
-
-// `kept` once the `error` of `kind` read no failure in `address`: `{ failure ::
-// g(address) ; if failure is null { kept } else { failure } }`. `kept` alone when
-// the type names no `error`.
-reported_first :: fn(
-    ctx: FnLowerCtx,
-    address: LoweredExpr,
-    kept: LoweredExpr,
-    kind: DistinctType,
-    declared: Type,
-    span: Span,
-) -> LoweredExpr {
-    facts :: kind.resource else return kept
-    bound :: facts.error else return kept
-    reads :: resource_function(bound, ctx.project.typed.modules)
-    // The typecheck refused an `error` of any other shape.
-    signature :: lookup_fn_type_anywhere(ctx, reads)
-    if signature !is FnType {
-        panic("lower: the `error` of `${kind.symbol.name}` has no function type")
-    }
-    reported :: failure_of(signature)
-        else panic("lower: the `error` of `${kind.symbol.name}` reports no failure")
-    // A function of a module lowered lazily has its body only once a call reaches it.
-    register_nongeneric_imported_fn(ctx, reads)
-    failure :: synth_entry_symbol(ctx, .Synthetic, "failure")
-    read :: synth_ident(failure, signature.return_type, span)
-    return LoweredBlock {
-        .span,
-        .type = declared,
-        .stmts = [
-            LoweredLet {
-                .span,
-                .name = failure.name,
-                .symbol = failure,
-                .type = signature.return_type,
-                .value = mk_lowered_call(reads, [address_bits(address, span)], signature.return_type, span),
-            },
-        ],
         .trailing = LoweredIf {
             .span,
             .type = declared,
-            .cond = type_check(read, TY_NULL, span),
-            .then_block = wrap_as_block(kept, span),
-            .else_block = wrap_as_block(
-                LoweredCast {
-                    .span,
-                    .type = reported,
-                    .value = read,
-                },
-                span,
-            ),
+            .cond = absent,
+            .then_block = null_block(span),
+            .else_block = wrap_as_block(made, span),
         },
     }
 }
 
-// `address` read as an integer, `0` for NULL: what the `error` of a resource
-// type receives.
-address_bits :: fn(address: LoweredExpr, span: Span) -> LoweredExpr = LoweredIf {
-    .span,
-    .type = TY_I64,
-    .cond = type_check(address, TY_NULL, span),
-    .then_block = wrap_as_block(
-        LoweredIntLit {
+// Whether `address`, a `CPointer | null` C handed out, holds no resource of
+// `kind`: it is NULL, or the address the type names `invalid`.
+no_resource_at :: fn(address: LoweredExpr, kind: DistinctType, span: Span) -> LoweredExpr {
+    null_test :: type_check(address, TY_NULL, span)
+    facts :: kind.resource else return null_test
+    if facts.invalid == 0 {
+        return null_test
+    }
+    bits :: LoweredCast {
+        .span,
+        .type = TY_I64,
+        .value = LoweredCast {
             .span,
-            .type = TY_I64,
-            .value = 0,
+            .type = TY_CPOINTER,
+            .value = address,
         },
-        span,
-    ),
-    .else_block = wrap_as_block(
-        LoweredCast {
-            .span,
-            .type = TY_I64,
-            .value = LoweredCast {
-                .span,
-                .type = TY_CPOINTER,
-                .value = address,
-            },
-        },
-        span,
-    ),
+    }
+    return or_all(span, [null_test, bound_test(bits, .Eq, facts.invalid, TY_I64, span)])
+}
+
+// `refused`, the reason of the stop on a NULL, naming the address `kind` names
+// `invalid` too when it has one.
+refused_for :: fn(refused: string, kind: DistinctType) -> string {
+    facts :: kind.resource else return refused
+    if facts.invalid == 0 {
+        return refused
+    }
+    return "${refused}, nor `${facts.invalid}`, which `${kind.symbol.name}` names `invalid`"
 }
 
 /// `call`, the import's call, with C's result made a resource when the
