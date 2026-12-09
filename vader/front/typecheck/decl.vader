@@ -216,24 +216,38 @@ declare_fn :: fn(
     return_type :: declare_fn_return(decl, resolved, diags)
     sym :: symbol_declared_at(resolved, decl.name_span)
     if sym != null {
-        typed.decl_types[sym.id] = mk_fn(
-            params, return_type, quantifier_of(decl.type_params, resolved),
-        )
+        declared :: mk_fn(params, return_type, quantifier_of(decl.type_params, resolved))
+        typed.decl_types[sym.id] = declared
+        if reshapes_call(decl, params) || crosses_a_resource(decl, params, return_type) {
+            // The call leaves outputs out, returns what C wrote into them and into
+            // a scalar it updates, copies a result C points to, and hands C the
+            // address of a resource; what crosses is checked on C's shape.
+            typed.decl_types[sym.id] = extern_call_type(decl, params, return_type)
+            typed.extern_c_types[sym.id] = extern_c_shape(decl, params, return_type)
+        }
         typed.fn_decls[sym.id] = decl
     }
     if decl.name == "main" {
         check_main_signature(decl, params, return_type, diags)
     }
     if AST.has_compiler_decorator(decl.decorators, .Extern) {
-        validate_extern(decl, return_type, diags)
+        validate_extern(decl, params, return_type, diags)
     } else {
         // `validate_extern` checks them for an `@extern`; every other fn has to
-        // be checked here, or `@c_address` would pass unnoticed on a Vader body
-        // where it means nothing.
+        // be checked here, or a `@c` would pass unnoticed on a Vader body where it
+        // means nothing.
         validate_param_decorators(decl, false, diags)
-        validate_result_c_type(decl, return_type, false, diags)
-        refuse_without_extern(decl, .MainThread, "binds a C function to the main thread", diags)
-        refuse_without_extern(decl, .CBlocking, "hands a C call to a thread of the runtime", diags)
+        above :: decl.decorators
+        refuse_without_extern(decl, above, .MainThread, "binds a C function to the main thread", diags)
+        refuse_without_extern(decl, above, .CBlocking, "hands a C call to a thread of the runtime", diags)
+        refuse_without_extern(decl, above, .CRefused, "refuses the uses of a C function", diags)
+        result :: decl.result_decorators
+        refuse_without_extern(decl, result, .C, "describes the result of a C function", diags)
+        ellipsis :: decl.ellipsis
+        if ellipsis != null {
+            diags.push(typecheck_error(.InvalidExternDecl, ellipsis.span,
+                "`...` marks the variadic part of a C prototype: `${decl.name}` is not `@extern`"))
+        }
     }
     // A bodyless top-level free fn becomes an import (`lower/decl.vader`
     // returns a null body -> `call.import`), which only `@extern` binds, to a
@@ -465,12 +479,11 @@ c_struct_spelling_of :: fn(t: Type, typed: TypedProgram) -> string {
 
 /// Check the decorators written on each of `decl`'s parameters.
 ///
-/// `@c_address`, `@c_out`, `@c_type` and `@c_variadic` are the only ones a
-/// parameter may carry, and only on an `@extern` declaration. `@c_address` says
-/// the foreign callee receives the ADDRESS of a copy, which it only reads ;
-/// `@c_out` that C writes through the parameter ; `@c_type` names the C type the
-/// callee declares for it ; `@c_variadic` that C receives it through `...`. None
-/// means anything for a fn Vader compiles a body for.
+/// `@c` is the only one of the compiler a parameter may carry, and only on an
+/// `@extern` declaration: it says what C does with the value (`.Reads` the
+/// ADDRESS of a copy, `.Writes` through it, `.Out` one value the call returns),
+/// how many elements an array holds, and its C type. It means nothing for a fn
+/// Vader compiles a body for.
 ///
 /// @param decl       the fn whose parameters to check.
 /// @param is_extern  whether the declaration carries `@extern`.
@@ -496,65 +509,64 @@ validate_param_decorators :: fn(decl: AST.FnDecl, is_extern: bool, diags: Diagno
 // carries for C.
 is_parameter_decorator :: fn(d: AST.Decorator) -> bool {
     which :: AST.compiler_decorator_of(d) else return false
-    return which == .CAddress || which == .COut || which == .CType || which == .CVariadic
+    return which == .C
 }
 
-// A decorator `which` that means something on an `@extern` only, refused on
-// `decl`, a Vader body the compiler sees: `meaning` says what it does for C.
+// A `@c` that gives none of its fields, on a parameter of `decl` or its result,
+// says nothing of what C does.
+refuse_bare_c :: fn(decl: AST.FnDecl, diags: Diagnostic[]) -> void {
+    sites :: decl.params.map((p) -> p.decorators).collect() + [decl.result_decorators]
+    for decorators in sites {
+        for d in decorators {
+            if AST.is_compiler(d, .C) && d.args.len() == 0 {
+                diags.push(typecheck_error(.InvalidParameterDecorator, d.span,
+                    "`@c` says what C does: give it an access, a `length`, `frees` or `type`"))
+            }
+        }
+    }
+}
+
+// A decorator `which` among `decorators`, written on `decl` or its result, that
+// means something on an `@extern` only, refused on `decl`, a Vader body the
+// compiler sees: `meaning` says what it does for C.
 refuse_without_extern :: fn(
-    decl: AST.FnDecl, which: AST.CompilerDecorator, meaning: string, diags: Diagnostic[],
+    decl: AST.FnDecl,
+    decorators: AST.Decorator[],
+    which: AST.CompilerDecorator,
+    meaning: string,
+    diags: Diagnostic[],
 ) -> void {
-    d :: AST.find_compiler_decorator(decl.decorators, which) else return
+    d :: AST.find_compiler_decorator(decorators, which) else return
     diags.push(typecheck_error(
         .InvalidExternDecl, d.span,
         "`@${AST.DecoratorName(which).text}` ${meaning} ; `${decl.name}` has no `@extern`"))
 }
 
-/// Check the `@c_type` written on `decl` itself, which names the C type of its
-/// result : only an `@extern` declaration returning an integer may carry one.
+/// Check the `type` the `@c` on the result of the `@extern` `decl` gives, which
+/// names the C type of its result: only an integer result may take one.
 ///
 /// @param decl         the fn declaration.
 /// @param return_type  its declared result type.
-/// @param is_extern    whether the declaration carries `@extern`.
 /// @param diags        accumulator for T3050.
-validate_result_c_type :: fn(
-    decl: AST.FnDecl,
-    return_type: Type,
-    is_extern: bool,
-    diags: Diagnostic[],
-) -> void {
-    d :: AST.find_compiler_decorator(decl.decorators, .CType) else return
-    fault :: result_c_type_fault(decl, d, return_type, is_extern) else return
-    diags.push(typecheck_error(.InvalidExternDecl, d.span, fault))
-}
-
-// What is wrong with the `@c_type` `d` written on `decl` itself, or null.
-result_c_type_fault :: fn(
-    decl: AST.FnDecl,
-    d: AST.Decorator,
-    return_type: Type,
-    is_extern: bool,
-) -> string | null {
-    if !is_extern {
-        return "`@c_type` names the C type of an `@extern` result ; `${decl.name}` has no `@extern`"
-    }
+validate_result_c_type :: fn(decl: AST.FnDecl, return_type: Type, diags: Diagnostic[]) -> void {
+    written :: AST.c_field(decl.result_decorators, "type") else return
     if !is_c_integer(return_type) {
-        return "`@c_type` respells an integer for C, got a `${display_type(return_type)}` result"
+        detail :: "`type` respells an integer for C, got a `${display_type(return_type)}` result"
+        diags.push(typecheck_error(.InvalidExternDecl, written.span, detail))
     }
-    return null
 }
 
-// What is wrong with `@c_type` on a parameter of type `t`, or null. It spells an
-// integer, or names what an array points to ; a mirror's C type is its
-// `@c_struct` already.
+// What is wrong with the `type` of the `@c` of a parameter of type `t`, or
+// null. It spells an integer, or names what an array points to ; a mirror's C
+// type is its `@c_struct` already.
 param_c_type_fault :: fn(t: Type, typed: TypedProgram) -> string | null {
     if mirrors_a_c_struct(t, typed) {
-        return "a `@c_struct` mirror names its C type already, so drop `@c_type`"
+        return "a `@c_struct` mirror names its C type already, so drop `type`"
     }
     if is_c_integer(t) || array_backing(t) != null {
         return null
     }
-    return "`@c_type` respells an integer or names an array's element for C, got `${display_type(t)}`"
+    return "`type` respells an integer or names an array's element for C, got `${display_type(t)}`"
 }
 
 // Whether `t` is an integer C may declare under another name of its width, a
@@ -576,16 +588,23 @@ is_c_integer :: fn(t: Type) -> bool = t is UnresolvedType || is_machine_integer(
 /// declared in another module, and a span from there would be attributed to
 /// this file. The detail names the field instead.
 ///
-/// @param t      the mirror type reached from the parameter; a non-struct is a
-///               no-op, so callers need not narrow first.
-/// @param span   the parameter, where the struct crosses.
-/// @param typed  the module, for `struct_decls` and `struct_fields`.
-/// @param seen   struct symbol ids already walked, so a cycle terminates.
-/// @param diags  accumulator for T3050.
+/// A resource field crosses as the address it holds, and only in a mirror a
+/// parameter passes: the call puts one of its own in every such field where C
+/// writes, and makes a resource of what C wrote there once it returns.
+///
+/// @param t          the mirror type reached from the parameter; a non-struct
+///                   is a no-op, so callers need not narrow first.
+/// @param span       the parameter, where the struct crosses.
+/// @param typed      the module, for `struct_decls` and `struct_fields`.
+/// @param resources  whether a field may be a resource: in the mirror a
+///                   parameter passes, not in a nested one nor in a result.
+/// @param seen       struct symbol ids already walked, so a cycle terminates.
+/// @param diags      accumulator for T3050.
 validate_mirror_fields :: fn(
     t: Type,
     span: Span,
     typed: TypedProgram,
+    resources: bool,
     seen: Set<i32>,
     diags: Diagnostic[],
 ) -> void {
@@ -601,7 +620,7 @@ validate_mirror_fields :: fn(
         fty :: field.ty
         if fty is StructType {
             if mirrors_a_c_struct(fty, typed) {
-                validate_mirror_fields(fty, span, typed, seen, diags)
+                validate_mirror_fields(fty, span, typed, false, seen, diags)
             } else {
                 diags.push(typecheck_error(
                     .InvalidExternDecl, span,
@@ -621,12 +640,21 @@ validate_mirror_fields :: fn(
             }
             continue
         }
+        if resource_kind(fty) != null {
+            if !resources {
+                diags.push(typecheck_error(
+                    .InvalidExternDecl, span,
+                    "field `${name}` of `@c_struct` `${sd.name}` is a resource, which crosses in the mirror a parameter passes, not in a nested mirror nor in a result",
+                ))
+            }
+            continue
+        }
         // A nullable foreign pointer is a box in Vader; the shim converts it
         // to the `void*` member, as it converts a parameter of that type.
         if !is_unmarshalled_scalar(fty, false) && !is_null_beside(fty, "CPointer") {
             diags.push(typecheck_error(
                 .InvalidExternDecl, span,
-                "field `${name}` of `@c_struct` `${sd.name}` has no C representation (`${display_type(fty)}`), and a mirrored field must be a numeric scalar, `bool`, `char`, `CPointer`, `CPointer | null`, an enum, or another `@c_struct`",
+                "field `${name}` of `@c_struct` `${sd.name}` has no C representation (`${display_type(fty)}`), and a mirrored field must be a numeric scalar, `bool`, `char`, `CPointer`, `CPointer | null`, an enum, a resource, or another `@c_struct`",
             ))
         }
     }
@@ -694,7 +722,12 @@ callback_beside_enum_values :: fn(params: Type[]) -> i64 | null {
 
 // What an `@extern` declaration says, apart from the types crossing it
 // (`validate_extern_types`).
-validate_extern :: fn(decl: AST.FnDecl, return_type: Type, diags: Diagnostic[]) -> void {
+validate_extern :: fn(
+    decl: AST.FnDecl,
+    params: Type[],
+    return_type: Type,
+    diags: Diagnostic[],
+) -> void {
     if decl.body !is null {
         diags.push(
             typecheck_error(
@@ -705,7 +738,21 @@ validate_extern :: fn(decl: AST.FnDecl, return_type: Type, diags: Diagnostic[]) 
         )
     }
     validate_param_decorators(decl, true, diags)
-    validate_result_c_type(decl, return_type, true, diags)
+    validate_result_c_type(decl, return_type, diags)
+    refuse_bare_c(decl, diags)
+    check_resource_marks(decl, params, return_type, diags)
+    if copies_result(decl) {
+        fault :: copied_result_fault(decl, params, return_type)
+        if fault != null {
+            diags.push(typecheck_error(.InvalidExternDecl, decl.name_span, fault))
+        }
+    }
+    for i in 0..<decl.params.len() {
+        fault :: parameter_copy_fault(decl, i, params)
+        if fault != null {
+            diags.push(typecheck_error(.InvalidParameterDecorator, decl.params[i].span, fault))
+        }
+    }
 }
 
 /// Check what crosses each `@extern` `typed` declares: every parameter and the
@@ -719,8 +766,9 @@ validate_extern :: fn(decl: AST.FnDecl, return_type: Type, diags: Diagnostic[]) 
 /// @param diags  accumulator for T3050 and T3079.
 export validate_extern_types :: fn(typed: TypedProgram, diags: Diagnostic[]) -> void {
     for [id, decl] in typed.fn_decls {
-        if AST.has_compiler_decorator(decl.decorators, .Extern) {
-            signature :: typed.decl_types[id]
+        // A refused declaration is never called: what crosses it is not checked.
+        if AST.has_compiler_decorator(decl.decorators, .Extern) && refused_reason(decl) == null {
+            signature :: extern_c_shape_of(typed, id)
             if signature is FnType {
                 validate_extern_signature(decl, signature, typed, diags)
             }
@@ -747,18 +795,21 @@ validate_extern_signature :: fn(
     return_type :: signature.return_type
     for i in 0..<decl.params.len() {
         pt :: params[i]
-        lent :: AST.has_compiler_decorator(decl.params[i].decorators, .CAddress)
-        if lent && AST.has_compiler_decorator(decl.params[i].decorators, .COut) {
-            diags.push(
-                typecheck_error(
-                    .InvalidParameterDecorator,
-                    decl.params[i].span,
-                    "`@c_address` beside `@c_out`: `@c_out` already lends the argument by address, so drop `@c_address`",
-                ),
-            )
+        if is_output_param(decl.params[i]) {
+            fault :: output_fault(pt)
+            if fault != null {
+                diags.push(typecheck_error(.InvalidParameterDecorator, decl.params[i].span, fault))
+            }
             continue
         }
-        if AST.has_compiler_decorator(decl.params[i].decorators, .CType) {
+        if AST.c_field(decl.params[i].decorators, "length") != null {
+            fault :: length_fault(decl, i, params)
+            if fault != null {
+                diags.push(typecheck_error(.InvalidParameterDecorator, decl.params[i].span, fault))
+            }
+        }
+        lent :: AST.c_access(decl.params[i].decorators) == .Reads
+        if AST.c_field(decl.params[i].decorators, "type") != null {
             fault :: param_c_type_fault(pt, typed)
             if fault != null {
                 diags.push(typecheck_error(.InvalidParameterDecorator, decl.params[i].span, fault))
@@ -769,38 +820,37 @@ validate_extern_signature :: fn(
         // the shim declares a real one and marshals field by field, so the C
         // compiler computes the offsets from the real header. An undeclared
         // struct has no C spelling to declare and would have to guess a layout.
-        // With `@c_address` or `@c_out` C gets the address of a copy, without
-        // either the copy itself.
+        // With `.Reads` or `.Writes` C gets the address of a copy, without either
+        // the copy itself.
         if mirrors_a_c_struct(pt, typed) {
-            validate_mirror_fields(pt, decl.params[i].span, typed, Set<i32> {}, diags)
+            validate_mirror_fields(pt, decl.params[i].span, typed, true, Set<i32> {}, diags)
             continue
         }
         // C writes back through an array's buffer (a mirror is copied back, above) ;
         // into a scalar's temporary it writes for nothing, the temporary dying at
         // the return.
-        if AST.has_compiler_decorator(decl.params[i].decorators, .COut) && array_backing(pt) == null {
+        if AST.c_access(decl.params[i].decorators) == .Writes && array_backing(pt) == null
+            && !is_plain_scalar(pt) {
             diags.push(
                 typecheck_error(
                     .InvalidParameterDecorator,
                     decl.params[i].span,
-                    "`@c_out` needs an array or a `@c_struct` for C to write into, got `${display_type(pt)}` (to read a scalar back, lend a one-element array)",
+                    "`@c(.Writes)` needs an array, a `@c_struct` or a scalar for C to write into, got `${display_type(pt)}`",
                 ),
             )
             continue
         }
-        // `@c_address` spills the argument to a stack temporary and hands over
-        // its address. That only means something for a value C can receive a
-        // pointer TO: a scalar, or a mirror (handled above). On anything else
-        // the shim takes the address of the Vader representation, a `string`
-        // parameter would pass a `const char**` aimed at an atom ID, an array
-        // one a pointer to the array header, and the `(void*)` cast the shim
-        // emits hides the mismatch from `cc`.
-        if lent && !is_unmarshalled_scalar(pt, false) {
+        // `.Reads` spills a scalar to a stack temporary and hands over its
+        // address. A `string` or an array crosses as a pointer already: there it
+        // says C only reads through it, though its prototype leaves out `const`.
+        // Anything else has no address C could read through.
+        crosses_as_pointer :: array_backing(pt) != null || is_string(strip_distinct(pt))
+        if lent && !is_unmarshalled_scalar(pt, false) && !crosses_as_pointer {
             diags.push(
                 typecheck_error(
                     .InvalidParameterDecorator,
                     decl.params[i].span,
-                    "`@c_address` needs a scalar or a `@c_struct` to take the address of, got `${display_type(pt)}` (a `string` and an array already cross as pointers, so drop the decorator)",
+                    "`@c(.Reads)` needs a scalar, a `@c_struct`, a `string` or an array, got `${display_type(pt)}`",
                 ),
             )
             continue
@@ -849,7 +899,7 @@ validate_extern_signature :: fn(
     // A mirror comes back BY VALUE: the shim receives the C struct and copies it,
     // field by field, into a fresh Vader one.
     if mirrors_a_c_struct(return_type, typed) {
-        validate_mirror_fields(return_type, result_span, typed, Set<i32> {}, diags)
+        validate_mirror_fields(return_type, result_span, typed, false, Set<i32> {}, diags)
     } else if !is_extern_abi_type(return_type, true) {
         diags.push(
             typecheck_error(
@@ -861,10 +911,10 @@ validate_extern_signature :: fn(
     }
 }
 
-// The parameters `decl` passes through the `...` of its C prototype. They close
-// the list, after at least one fixed parameter, and each is declared as C
-// receives it. The header a variadic needs is checked once its library is
-// evaluated (C4021).
+// The parameters `decl` passes through the `...` of its C prototype: those written
+// after a `...`. They close the list, after at least one parameter C names, and
+// each is declared as C receives it ; an output is not one of them. The header a
+// variadic needs is checked once its library is evaluated (C4021).
 validate_variadic_parameters :: fn(
     decl: AST.FnDecl,
     params: Type[],
@@ -882,18 +932,13 @@ validate_variadic_parameters :: fn(
     }
     for j in start..<decl.params.len() {
         pm :: decl.params[j]
-        if !AST.has_compiler_decorator(pm.decorators, .CVariadic) {
-            diags.push(
-                typecheck_error(
-                    .InvalidParameterDecorator,
-                    pm.span,
-                    "`${pm.name}` follows a `@c_variadic` parameter: mark it `@c_variadic` too",
-                ),
-            )
+        if is_output_param(pm) {
+            detail :: "`@c(.Out)` is a value the call returns: an output does not go through `...`"
+            diags.push(typecheck_error(.InvalidParameterDecorator, pm.span, detail))
             continue
         }
         fault :: variadic_parameter_fault(params[j], pm, typed) else continue
-        diags.push(typecheck_error(.InvalidParameterDecorator, pm.span, fault))
+        diags.push(typecheck_error(.InvalidExternDecl, pm.span, fault))
     }
 }
 
@@ -901,13 +946,12 @@ validate_variadic_parameters :: fn(
 // mirror must cross by address, and a value C's default promotions would widen
 // is declared at the width the callee reads.
 variadic_parameter_fault :: fn(t: Type, pm: AST.FnParam, typed: TypedProgram) -> string | null {
-    by_address :: AST.has_compiler_decorator(pm.decorators, .CAddress)
-        || AST.has_compiler_decorator(pm.decorators, .COut)
-    if by_address {
+    if AST.lends_address(pm.decorators) {
         return null
     }
     if mirrors_a_c_struct(t, typed) {
-        return "a `@c_struct` mirror cannot go through `...` by value: lend it with `@c_address` or `@c_out`"
+        return "a `@c_struct` mirror cannot go through `...` by value: "
+            + "lend it with `@c(.Reads)` or `@c(.Writes)`"
     }
     promoted :: promoted_through_ellipsis(t)
     if promoted == "" {
@@ -966,32 +1010,79 @@ export check_extern_source :: fn(
 ) -> void {
     written :: AST.find_compiler_decorator(decl.decorators, .Extern) else return
     argument :: AST.extern_arguments(written).from else return
-    if argument !is AST.IdentExpr {
-        detail :: "the source is a `CLibrary` or a `WasmInterface` constant, as in `@extern(RAYLIB, \"InitWindow\")`"
-        diags.push(typecheck_error(.InvalidExternDecl, argument.span, detail))
-        return
-    }
-    // An unresolved name is the resolver's to report.
-    named :: typed.resolved.idents[argument.span.hash()] else return
-    symbol :: declared_symbol(named, typed)
-    if symbol.kind != .Const {
-        detail :: "`${argument.name}` is not a constant ; the source is a `CLibrary` or a `WasmInterface` constant"
-        diags.push(typecheck_error(.InvalidExternDecl, argument.span, detail))
-        return
-    }
+    wanted :: "a `CLibrary` or a `WasmInterface`"
+    example :: "`@extern(RAYLIB, \"InitWindow\")`"
+    symbol :: source_constant(argument, wanted, example, typed, diags) else return
     t :: type_of_symbol(symbol, typed)
-    // A constant whose value failed to type has been reported already.
-    if t is UnresolvedType {
-        return
-    }
     if is_c_library(t) {
         typed.extern_libraries[decl.id] = symbol
     } else if is_wasm_interface(t) {
         typed.extern_interfaces[decl.id] = symbol
     } else {
-        detail :: "`${argument.name}` is a `${display_type(t)}`, not a `CLibrary` or a `WasmInterface`"
-        diags.push(typecheck_error(.InvalidExternDecl, argument.span, detail))
+        diags.push(not_a_source(argument, symbol, t, wanted))
     }
+}
+
+/// Check the library a `@c_struct` names, and record it in
+/// `typed.extern_libraries`: T3050 for one that is not a named `CLibrary`
+/// constant. Runs when `check_extern_source` does, for the same reason.
+///
+/// @param decl   a struct declaration.
+/// @param typed  the module.
+/// @param diags  where a refusal goes.
+export check_c_struct_source :: fn(
+    decl: AST.StructDecl,
+    typed: TypedProgram,
+    diags: Diagnostic[],
+) -> void {
+    written :: AST.find_compiler_decorator(decl.decorators, .CStruct) else return
+    argument :: AST.c_struct_library(written) else return
+    wanted :: "a `CLibrary`"
+    example :: "`@c_struct(ZLIB, \"z_stream\")`"
+    symbol :: source_constant(argument, wanted, example, typed, diags) else return
+    t :: type_of_symbol(symbol, typed)
+    if is_c_library(t) {
+        typed.extern_libraries[decl.id] = symbol
+    } else {
+        diags.push(not_a_source(argument, symbol, t, wanted))
+    }
+}
+
+// The constant `argument` names as the source of a C declaration: null when it
+// names none, reported when it is no constant. `wanted` names the types a source
+// may have, `example` shows one written. A constant whose value failed to type is
+// null too, and reported already.
+source_constant :: fn(
+    argument: AST.Expr,
+    wanted: string,
+    example: string,
+    typed: TypedProgram,
+    diags: Diagnostic[],
+) -> Symbol | null {
+    if argument !is AST.IdentExpr {
+        detail :: "the source is ${wanted} constant, as in ${example}"
+        diags.push(typecheck_error(.InvalidExternDecl, argument.span, detail))
+        return null
+    }
+    // An unresolved name is the resolver's to report.
+    named :: typed.resolved.idents[argument.span.hash()] else return null
+    symbol :: declared_symbol(named, typed)
+    if symbol.kind != .Const {
+        detail :: "`${argument.name}` is not a constant ; the source is ${wanted} constant"
+        diags.push(typecheck_error(.InvalidExternDecl, argument.span, detail))
+        return null
+    }
+    if type_of_symbol(symbol, typed) is UnresolvedType {
+        return null
+    }
+    return symbol
+}
+
+// T3050 on `argument`, naming the constant `symbol` of type `t`, which is none
+// of `wanted`.
+not_a_source :: fn(argument: AST.Expr, symbol: Symbol, t: Type, wanted: string) -> Diagnostic {
+    detail :: "`${symbol.name}` is a `${display_type(t)}`, not ${wanted}"
+    return typecheck_error(.InvalidExternDecl, argument.span, detail)
 }
 
 // Whether the `@extern` `decl` comes from a `WasmInterface` constant, whose
@@ -1065,17 +1156,18 @@ is_extern_abi_type :: fn(t: Type, is_return: bool) -> bool {
             if is_return {
                 return false
             }
-            // A callback's own signature is NARROWER than an extern's. An
-            // `@extern` parameter gets a shim that marshals (`string` becomes a
-            // `const char*`, an array becomes its data pointer) but C calls a
-            // callback DIRECTLY, with no shim anywhere. So only the types that
-            // need no marshalling may appear in one; a `string` parameter would
-            // hand the Vader body a `const char*` where it expects an atom id.
+            // A callback's own signature is NARROWER than an extern's. C calls
+            // the function through a thunk that converts only what it receives:
+            // a `const char*` becomes a `string`, which C keeps, and a `void *`
+            // a `CPointer | null`, NULL null. It hands back a value that needs
+            // no conversion.
             if !is_unmarshalled_scalar(t.return_type, true) {
                 return false
             }
             for pt in t.params {
-                if !is_unmarshalled_scalar(pt, false) {
+                if !is_unmarshalled_scalar(pt, false)
+                    && !equals_type(pt, TY_STRING)
+                    && !is_null_beside(pt, "CPointer") {
                     return false
                 }
             }
@@ -1087,10 +1179,9 @@ is_extern_abi_type :: fn(t: Type, is_return: bool) -> bool {
 
 /// Whether `t` crosses the C boundary with no marshalling at all.
 ///
-/// The subset a CALLBACK signature may use: C calls it directly, so every type
-/// in it has to have the same representation on both sides. `string` and arrays
-/// are excluded: an `@extern` parameter gets them through a shim that converts,
-/// and a callback has no shim.
+/// The subset a CALLBACK signature may use, but for a `string` it receives: the
+/// thunk C calls converts nothing else, so every other type in it has the same
+/// representation on both sides.
 ///
 /// @param t          the candidate type.
 /// @param is_return  whether it sits in return position (`void` is allowed there).
@@ -1310,12 +1401,14 @@ declare_const :: fn(
     sym :: symbol_declared_at(resolved, decl.name_span) else return
     typed.const_decls[sym.id] = decl
     annotation :: decl.ty
+    value :: chosen_type_expr(decl.value, resolved)
     if annotation != null {
         typed.decl_types[sym.id] = type_from_expr(annotation, resolved, diags)
-    } else if is_type_expr(decl.value, resolved) {
-        alias_ty :: type_from_expr(decl.value, resolved, diags)
-        resolved.alias_types[sym.id] = alias_for(sym, alias_ty, decl)
+    } else if is_type_expr(value, resolved) {
+        alias_ty :: type_from_expr(value, resolved, diags)
+        resolved.alias_types[sym.id] = alias_for(sym, alias_ty, decl, value)
         typed.decl_types[sym.id] = TY_TYPE
+        check_target_alternatives(decl.value, value, resolved, diags)
         return
     } else {
         // Known before any value is typed, so another module reads it at once.
@@ -1326,6 +1419,25 @@ declare_const :: fn(
     }
     alias :: AST.find_compiler_decorator(decl.decorators, .Alias) else return
     diags.push(typecheck_error(.AliasOfAValue, alias.span, "`${decl.name}` is a constant"))
+}
+
+// Type each branch other than `chosen` that `value`, a choice by the target, may
+// take: every alternative is declared and checked on every host.
+check_target_alternatives :: fn(
+    value: AST.Expr,
+    chosen: AST.Expr,
+    resolved: ResolvedModule,
+    diags: Diagnostic[],
+) -> void {
+    // What chooses nothing is its own choice.
+    if chosen.span == value.span {
+        return
+    }
+    for alternative in target_alternatives(value) {
+        if alternative.span != chosen.span {
+            _ :: type_from_expr(alternative, resolved, diags)
+        }
+    }
 }
 
 // The type an unannotated constant's value gives at sight, with nothing typed: a
@@ -1375,9 +1487,11 @@ cleanly_resolved :: fn(e: AST.Expr, resolved: ResolvedModule) -> Type | null {
 ///
 /// @param sym       the declared name's symbol.
 /// @param alias_ty  the RHS, resolved.
-/// @param decl      the declaration: its RHS as written, and its decorators.
+/// @param decl      the declaration, for its decorators.
+/// @param value     the RHS as written, the branch the target took when it
+///                  chooses (`chosen_type_expr`).
 /// @return          the distinct type, or `alias_ty` itself for a transparent alias.
-alias_for :: fn(sym: Symbol, alias_ty: Type, decl: AST.ConstDecl) -> Type {
+alias_for :: fn(sym: Symbol, alias_ty: Type, decl: AST.ConstDecl, value: AST.Expr) -> Type {
     if AST.has_compiler_decorator(decl.decorators, .Alias) {
         return alias_ty
     }
@@ -1385,7 +1499,7 @@ alias_for :: fn(sym: Symbol, alias_ty: Type, decl: AST.ConstDecl) -> Type {
         return mk_distinct(sym, alias_ty)
     }
     if alias_ty is RangeType {
-        return named_range(sym, alias_ty, decl)
+        return named_range(sym, alias_ty, value)
     }
     return alias_ty
 }
@@ -1394,8 +1508,8 @@ alias_for :: fn(sym: Symbol, alias_ty: Type, decl: AST.ConstDecl) -> Type {
 // of the integer, shown under its name ; an integer type written alone
 // (`Meters :: i64`, `Heure :: Hour`) a type of its own, as any other type named
 // alone.
-named_range :: fn(sym: Symbol, range: RangeType, decl: AST.ConstDecl) -> Type {
-    if decl.value !is AST.IdentExpr | AST.FieldExpr {
+named_range :: fn(sym: Symbol, range: RangeType, value: AST.Expr) -> Type {
+    if value !is AST.IdentExpr | AST.FieldExpr {
         return RangeType { ...range, .name = sym.name }
     }
     return mk_distinct(sym, range)

@@ -1,0 +1,24 @@
+# Typecheck
+
+## tests/snippets/extern_crossing_on_target_body
+  FnDecl         fill                 :: fn(u8[], u64) -> i32
+  FnDecl         main                 :: fn() -> i32
+  expr 10:11    StringLitExpr  :: string
+  expr 14:18    StringLitExpr  :: string
+  expr 15:15    DotVariantExpr :: CAccess
+  expr 15:45    StringLitExpr  :: string
+  expr 18:16    BinaryExpr     :: u8[]
+  expr 18:16    SeqLitExpr     :: u8[]
+  expr 19:16    CallExpr       :: i32
+  expr 19:16    IdentExpr      :: fn(u8[], u64) -> i32
+  expr 19:21    IdentExpr      :: u8[]
+  expr 20:13    StringLitExpr  :: string
+  expr 20:16    IdentExpr      :: i32
+  expr 20:28    CallExpr       :: string
+  expr 20:28    IdentExpr      :: fn(u8[]) -> string
+  expr 20:44    IdentExpr      :: u8[]
+  expr 20:44    IndexExpr      :: u8[]
+  expr 20:48    RangeExpr      :: Range<i32>
+  expr 20:5     CallExpr       :: void
+  expr 20:5     IdentExpr      :: fn(T) -> void
+  expr 20:52    IdentExpr      :: i32

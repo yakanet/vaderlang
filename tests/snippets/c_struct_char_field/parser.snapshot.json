@@ -44,7 +44,7 @@
             "name": "c_struct",
             "args": [
               {
-                "name": null,
+                "name": "name",
                 "value": {
                   "kind": "StringLitExpr",
                   "parts": [
@@ -76,8 +76,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Writes"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           },

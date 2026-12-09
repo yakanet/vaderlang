@@ -4,15 +4,16 @@
 # Baked
 VADER_OS = .Wasi
 VADER_ARCH = .Wasm32
+VADER_TARGET = .WasiWasm32
 VADER_BUILD = .Debug
 
 # Selected body
 main$platform_tag <- main.vader:14
-std_console$read_ready <- lib/std/console/console.vader:392
-std_console$stdin_ready_within <- lib/std/console/console.vader:456
-std_console$system_poll_stdin <- lib/std/console/console.vader:474
+std_console$read_ready <- lib/std/console/console.vader:398
+std_console$stdin_ready_within <- lib/std/console/console.vader:462
+std_console$system_poll_stdin <- lib/std/console/console.vader:480
 std_console$write_bytes <- lib/std/console/console.vader:51
-std_console$write_text <- lib/std/console/console.vader:98
+std_console$write_text <- lib/std/console/console.vader:99
 std_io$io_error_of <- lib/std/io/io.vader:153
 std_io$last_io_error <- lib/std/io/io.vader:130
 std_math$acos <- lib/std/math/math.vader:204
@@ -34,7 +35,7 @@ std_math$sqrt <- lib/std/math/math.vader:28
 std_math$tan <- lib/std/math/math.vader:182
 std_math$trunc <- lib/std/math/math.vader:101
 std_runtime_wait$wait_for <- (no body)
-std_time$monotonic_ns <- lib/std/time/time.vader:96
+std_time$monotonic_ns <- lib/std/time/time.vader:95
 std_time$now_unix_ms <- lib/std/time/time.vader:62
 system_wasi$drop_future <- lib/system/wasi/wasi.vader:63
 system_wasi$drop_stream <- lib/system/wasi/wasi.vader:57

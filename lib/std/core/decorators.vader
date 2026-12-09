@@ -42,6 +42,8 @@ export DecoratorTarget :: enum {
     Variant
     /// Above a function parameter.
     Parameter
+    /// Between the `->` of a function and its result type.
+    Result
     /// Above the `module` line of a file, for its whole module: the decorators
     /// of every file of the module add up.
     Module

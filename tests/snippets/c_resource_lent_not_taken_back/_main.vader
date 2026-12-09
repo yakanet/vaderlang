@@ -1,0 +1,36 @@
+// A resource C only lends, `@c(.Lent)` on the result that hands it out: a call
+// may pass it like any other, but the function that takes resources back refuses
+// it before C sees it, as C keeps it.
+
+module "snippet"
+
+import "std/console"
+
+Counter :: CResource
+
+@c_header("helper.h")
+@extern
+counter_new :: fn(start: i32) -> Counter
+
+@c_header("helper.h")
+@extern
+counter_shared :: fn() -> @c(.Lent) Counter
+
+@c_header("helper.h")
+@extern
+counter_next :: fn(counter: Counter) -> i32
+
+@c_header("helper.h")
+@extern
+counter_close :: fn(@c(.Frees) counter: Counter) -> void
+
+main :: fn() -> i32 {
+    owned :: counter_new(1)
+    println("owned: ${counter_next(owned)}")
+    counter_close(owned)
+    shared :: counter_shared()
+    println("shared: ${counter_next(shared)}, ${counter_next(shared)}")
+    counter_close(shared)
+    println("shared taken back")
+    return 0
+}

@@ -1,0 +1,335 @@
+{
+  "ast": {
+    "kind": "Program",
+    "module": {
+      "kind": "ModuleDecl",
+      "name": "snippet"
+    },
+    "decls": [
+      {
+        "kind": "ImportDecl",
+        "path": "std/console",
+        "binding": {
+          "kind": "wildcard"
+        },
+        "decorators": []
+      },
+      {
+        "kind": "ConstDecl",
+        "name": "Count",
+        "visibility": "private",
+        "type": null,
+        "value": {
+          "kind": "IfExpr",
+          "cond": {
+            "kind": "BinaryExpr",
+            "op": "eq",
+            "left": {
+              "kind": "IdentExpr",
+              "name": "VADER_OS"
+            },
+            "right": {
+              "kind": "DotVariantExpr",
+              "variant": "Browser"
+            }
+          },
+          "then": {
+            "kind": "BlockExpr",
+            "stmts": [],
+            "trailing": {
+              "kind": "IdentExpr",
+              "name": "i32"
+            }
+          },
+          "else": {
+            "kind": "BlockExpr",
+            "stmts": [],
+            "trailing": {
+              "kind": "IdentExpr",
+              "name": "i64"
+            }
+          }
+        },
+        "decorators": [
+          {
+            "name": "alias",
+            "args": []
+          }
+        ]
+      },
+      {
+        "kind": "ConstDecl",
+        "name": "Label",
+        "visibility": "private",
+        "type": null,
+        "value": {
+          "kind": "MatchExpr",
+          "scrutinee": {
+            "kind": "IdentExpr",
+            "name": "VADER_TARGET"
+          },
+          "arms": [
+            {
+              "pattern": {
+                "kind": "OrPattern",
+                "patterns": [
+                  {
+                    "kind": "EnumVariantPattern",
+                    "variant": "DarwinArm64"
+                  },
+                  {
+                    "kind": "EnumVariantPattern",
+                    "variant": "LinuxArm64"
+                  },
+                  {
+                    "kind": "EnumVariantPattern",
+                    "variant": "WindowsArm64"
+                  }
+                ]
+              },
+              "guard": null,
+              "body": {
+                "kind": "IdentExpr",
+                "name": "string"
+              }
+            },
+            {
+              "pattern": {
+                "kind": "WildcardPattern"
+              },
+              "guard": null,
+              "body": {
+                "kind": "IdentExpr",
+                "name": "string"
+              }
+            }
+          ]
+        },
+        "decorators": [
+          {
+            "name": "alias",
+            "args": []
+          }
+        ]
+      },
+      {
+        "kind": "ConstDecl",
+        "name": "Meters",
+        "visibility": "private",
+        "type": null,
+        "value": {
+          "kind": "IfExpr",
+          "cond": {
+            "kind": "BinaryExpr",
+            "op": "and",
+            "left": {
+              "kind": "BinaryExpr",
+              "op": "neq",
+              "left": {
+                "kind": "IdentExpr",
+                "name": "VADER_ARCH"
+              },
+              "right": {
+                "kind": "DotVariantExpr",
+                "variant": "Wasm32"
+              }
+            },
+            "right": {
+              "kind": "UnaryExpr",
+              "op": "not",
+              "operand": {
+                "kind": "BinaryExpr",
+                "op": "eq",
+                "left": {
+                  "kind": "IdentExpr",
+                  "name": "VADER_OS"
+                },
+                "right": {
+                  "kind": "DotVariantExpr",
+                  "variant": "Browser"
+                }
+              }
+            }
+          },
+          "then": {
+            "kind": "BlockExpr",
+            "stmts": [],
+            "trailing": {
+              "kind": "IdentExpr",
+              "name": "i64"
+            }
+          },
+          "else": {
+            "kind": "BlockExpr",
+            "stmts": [],
+            "trailing": {
+              "kind": "IdentExpr",
+              "name": "i32"
+            }
+          }
+        },
+        "decorators": []
+      },
+      {
+        "kind": "FnDecl",
+        "name": "main",
+        "visibility": "private",
+        "typeParams": [],
+        "params": [],
+        "returnType": {
+          "kind": "IdentExpr",
+          "name": "i32"
+        },
+        "body": {
+          "kind": "BlockExpr",
+          "stmts": [
+            {
+              "kind": "LetStmt",
+              "mutable": false,
+              "binding": {
+                "kind": "SimpleBinding",
+                "name": "big"
+              },
+              "type": {
+                "kind": "IdentExpr",
+                "name": "Count"
+              },
+              "value": {
+                "kind": "BinaryExpr",
+                "op": "shl",
+                "left": {
+                  "kind": "IntLitExpr",
+                  "value": "1n"
+                },
+                "right": {
+                  "kind": "IntLitExpr",
+                  "value": "40n"
+                }
+              }
+            },
+            {
+              "kind": "LetStmt",
+              "mutable": false,
+              "binding": {
+                "kind": "SimpleBinding",
+                "name": "label"
+              },
+              "type": {
+                "kind": "IdentExpr",
+                "name": "Label"
+              },
+              "value": {
+                "kind": "StringLitExpr",
+                "parts": [
+                  {
+                    "kind": "text",
+                    "value": "chosen"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "LetStmt",
+              "mutable": false,
+              "binding": {
+                "kind": "SimpleBinding",
+                "name": "distance"
+              },
+              "type": null,
+              "value": {
+                "kind": "CallExpr",
+                "callee": {
+                  "kind": "IdentExpr",
+                  "name": "Meters"
+                },
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "IntLitExpr",
+                      "value": "3n"
+                    },
+                    "spread": false
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "ExprStmt",
+              "expr": {
+                "kind": "CallExpr",
+                "callee": {
+                  "kind": "IdentExpr",
+                  "name": "println"
+                },
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "StringLitExpr",
+                      "parts": [
+                        {
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "IdentExpr",
+                            "name": "big"
+                          }
+                        },
+                        {
+                          "kind": "text",
+                          "value": " "
+                        },
+                        {
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "IdentExpr",
+                            "name": "label"
+                          }
+                        },
+                        {
+                          "kind": "text",
+                          "value": " "
+                        },
+                        {
+                          "kind": "interpolation",
+                          "expr": {
+                            "kind": "CallExpr",
+                            "callee": {
+                              "kind": "IdentExpr",
+                              "name": "i64"
+                            },
+                            "args": [
+                              {
+                                "name": null,
+                                "value": {
+                                  "kind": "IdentExpr",
+                                  "name": "distance"
+                                },
+                                "spread": false
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    "spread": false
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "ReturnStmt",
+              "value": {
+                "kind": "IntLitExpr",
+                "value": "0n"
+              }
+            }
+          ],
+          "trailing": null
+        },
+        "decorators": []
+      }
+    ]
+  },
+  "diagnostics": []
+}

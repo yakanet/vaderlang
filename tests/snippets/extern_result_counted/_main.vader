@@ -1,0 +1,74 @@
+// An array result `@c(length = ...)` counts: the call copies the elements C points to,
+// and gives the memory back to C when `@c(frees = ...)` names how. An output that holds
+// the length is read for the copy, and not returned. A NULL is `null` for a
+// result declared `| null`, an empty array when the length is 0, and stops the
+// program otherwise.
+
+module "snippet"
+
+import "std/console"
+
+Celsius :: f64
+
+@c_header("helper.h")
+@extern
+release :: fn(p: CPointer) -> void
+
+@c_header("helper.h")
+@extern
+released :: fn() -> i32
+
+@c_header("helper.h")
+@extern
+samples :: fn(@c(.Out) count: i32) -> @c(length = count, frees = release) f64[]
+
+@c_header("helper.h")
+@extern(symbol = "samples")
+temperatures :: fn(@c(.Out) count: i32) -> @c(length = count, frees = release) Celsius[]
+
+@c_header("helper.h")
+@extern
+first_primes :: fn(n: i64) -> @c(length = n) i32[]
+
+@c_header("helper.h")
+@extern
+rgb :: fn() -> @c(length = 3) u8[]
+
+@c_header("helper.h")
+@extern
+@c_blocking
+flags :: fn(@c(.Out) count: i32) -> @c(length = count) bool[]
+
+@c_header("helper.h")
+@extern(symbol = "list_of")
+maybe_list :: fn(want: i32, @c(.Out) count: i32) -> @c(length = count, frees = release) i32[] | null
+
+@c_header("helper.h")
+@extern(symbol = "list_of")
+list_of :: fn(want: i32, @c(.Out) count: i32) -> @c(length = count, frees = release) i32[]
+
+@c_header("helper.h")
+@extern
+broken_list :: fn(@c(.Out) count: i32) -> @c(length = count, frees = release) i32[]
+
+main :: fn() -> i32 {
+    println("samples: ${samples()}")
+    warmest: f64 = 0.0
+    for t in temperatures() {
+        if f64(t) > warmest {
+            warmest = f64(t)
+        }
+    }
+    println("warmest: ${warmest}")
+    println("released: ${released()}")
+    println("primes: ${first_primes(4)}")
+    println("rgb: ${rgb()}")
+    println("flags: ${flags()}")
+    println("two: ${maybe_list(2) else [-1]}")
+    println("none: ${maybe_list(0) else [-1]}")
+    println("empty: ${list_of(0)}")
+    println("released: ${released()}")
+    println("asking for a broken list")
+    println("${broken_list()}")
+    return 0
+}

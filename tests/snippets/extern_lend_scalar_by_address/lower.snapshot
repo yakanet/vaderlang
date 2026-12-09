@@ -48,6 +48,8 @@
     fn std.core.u8.to_string  // std_core$u8$Display$to_string
     fn std.core.u8[].to_string  // std_core$$array$Display$to_string__u8
     fn std.core.write_string_at  // std_core$write_string_at
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
     fn std_core$CollectorStatistic$Equals$equals
     fn std_core$CollectorStatistic$Equals$equals$guard
     fn std_core$DecoratorTarget$Equals$equals

@@ -60,11 +60,11 @@ reserve_cfg_function :: fn(cfg_fn: CFGFunction, ctx: EmitterCtx) -> void {
 
 reserve_cfg_extern :: fn(ext: CFGExternDecl, ctx: EmitterCtx) -> void {
     base :: build_cfg_signature(ext.params, ext.return_type, [], ctx)
-    // `@c_address`, `@c_out` and `@c_type` are read straight off the origin AST
+    // `@c(.Reads)`, `@c(.Writes)` and `@c(type = ...)` are read straight off the origin AST
     // rather than threaded through `CFGParam`: they exist only on an `@extern`,
     // which has no body to lower, so there is nothing for the intervening passes
     // to carry them on.
-    signature :: with_param_decorators(base, ext.origin)
+    signature :: with_param_decorators(base, ext.origin, ext.params.map((p) -> p.type).collect())
     import_index :: i32(ctx.imports.len())
     ctx.imports.push(BcImport {
         .extern_name = ext.extern_name,
@@ -141,8 +141,10 @@ reserve_cfg_struct :: fn(s: CFGStructDecl, ctx: EmitterCtx) -> void {
             .name = s.mangled,
             .fields,
             .c_name = c_struct_of(s.origin),
+            .c_headers = s.c_headers,
             .symbol_id = sym_id,
             .shared = is_task_shared(sym, struct_decl_of(s.origin)),
+            .c_resource = struct_type is StructType && is_core_struct(struct_type, STRUCT_C_RESOURCE),
         }
         return
     }
@@ -158,7 +160,11 @@ reserve_cfg_struct :: fn(s: CFGStructDecl, ctx: EmitterCtx) -> void {
         fields.push(BcField { .name = f.name, .type_index })
     }
     ctx.types[new_index] = BcStruct {
-        .name = s.mangled, .fields, .c_name = c_struct_of(s.origin), .symbol_id = sym_id,
+        .name = s.mangled,
+        .fields,
+        .c_name = c_struct_of(s.origin),
+        .c_headers = s.c_headers,
+        .symbol_id = sym_id,
     }
     ctx.type_key[layout_key(s.origin, s.mangled)] = new_index
 }
@@ -188,26 +194,35 @@ struct_decl_of :: fn(origin: MonoEntry) -> StructDecl | null {
 }
 
 /// Copy `sig`, filling `param_by_address` and `param_c_out` from the origin
-/// declaration's `@c_address` and `@c_out` decorators. A
-/// mirror `@c_out` writes is lent by address later (`lend_written_mirrors`).
+/// declaration's `@c(.Reads)` and `@c(.Writes)` decorators. A
+/// mirror `@c(.Writes)` writes is lent by address later (`lend_written_mirrors`).
 ///
-/// @param sig     the signature built from the CFG params.
-/// @param origin  the mono entry, for its source `FnDecl`.
-/// @return        the signature with both vectors filled.
-with_param_decorators :: fn(sig: BcSignature, origin: MonoEntry) -> BcSignature {
+/// @param sig          the signature built from the CFG params.
+/// @param origin       the mono entry, for its source `FnDecl`.
+/// @param param_types  the type of each parameter, which says whether `.Reads`
+///                     lends an address or a pointer without `const`.
+/// @return             the signature with its flags filled.
+with_param_decorators :: fn(sig: BcSignature, origin: MonoEntry, param_types: Type[]) -> BcSignature {
     d :: origin.decl
     if d !is FnDecl {
         return sig
     }
     by_address: bool[]: []
+    without_const: bool[]: []
     c_out: bool[]: []
-    for p in d.params {
-        by_address.push(has_compiler_decorator(p.decorators, .CAddress))
-        c_out.push(has_compiler_decorator(p.decorators, .COut))
+    for i in 0..<d.params.len() {
+        reads :: c_access(d.params[i].decorators) == .Reads
+        pointer :: crosses_as_pointer(param_types[i])
+        by_address.push(reads && !pointer)
+        without_const.push(reads && pointer)
+        c_out.push(writes_through(d.params[i].decorators))
     }
     out :: BcSignature { ...sig }
     if true in by_address {
         out.param_by_address = by_address
+    }
+    if true in without_const {
+        out.param_reads_without_const = without_const
     }
     if true in c_out {
         out.param_c_out = c_out
@@ -215,7 +230,14 @@ with_param_decorators :: fn(sig: BcSignature, origin: MonoEntry) -> BcSignature 
     return out
 }
 
-// Lend by address each mirror an import's `@c_out` writes: C writes into a copy
+// Whether a value of `t` crosses to C as a pointer already: an array or a
+// `string`, which `@c(.Reads)` cannot lend by address.
+crosses_as_pointer :: fn(t: Type) -> bool {
+    bare :: strip_distinct(t)
+    return bare is ArrayType || bare is PrimitiveType && bare.name == "string"
+}
+
+// Lend by address each mirror an import's `@c(.Writes)` writes: C writes into a copy
 // whose address it is handed. A struct is a bare slot of the type table until
 // pass 1 has reserved it, so this runs once every one is.
 lend_written_mirrors :: fn(ctx: EmitterCtx) -> void {
@@ -232,7 +254,7 @@ lend_written_mirrors :: fn(ctx: EmitterCtx) -> void {
     }
 }
 
-/// The `@c_type` spelling of each parameter `origin` declares, `""` where it names
+/// The `@c(type = ...)` spelling of each parameter `origin` declares, `""` where it names
 /// none ; empty when no parameter carries one.
 ///
 /// @param origin  the mono entry of an `@extern`, for its source `FnDecl`.
@@ -263,13 +285,13 @@ blocking_of :: fn(origin: MonoEntry) -> bool {
     return false
 }
 
-/// The `@c_type` spelling of the result `origin` declares, `""` without one.
+/// The `@c(type = ...)` spelling of the result `origin` declares, `""` without one.
 ///
 /// @param origin  the mono entry of an `@extern`, for its source `FnDecl`.
 result_c_type_of :: fn(origin: MonoEntry) -> string {
     d :: origin.decl
     if d is FnDecl {
-        return c_type_of(d.decorators)
+        return c_type_of(decorators_on_result(d))
     }
     return ""
 }

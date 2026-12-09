@@ -1,0 +1,16 @@
+# stdout
+samples: [1.5, -2.25, 40.0]
+warmest: 40.0
+released: 2
+primes: [2, 3, 5, 7]
+rgb: [255, 128, 0]
+flags: [true, false, true]
+two: [10, 11]
+none: [-1]
+empty: []
+released: 3
+asking for a broken list
+# stderr
+vader: trap: reached unreachable: `broken_list` returned NULL, which its declaration does not allow
+# exit
+134

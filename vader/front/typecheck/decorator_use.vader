@@ -141,6 +141,7 @@ place_phrase :: fn(place: string) -> string = match place {
     "Field"          -> "a struct field"
     "Variant"        -> "an enum variant"
     "Parameter"      -> "a function parameter"
+    "Result"         -> "the result of a function"
     "Module"         -> "a module"
     "Match"          -> "a `match`"
     "Expression"     -> "an expression"

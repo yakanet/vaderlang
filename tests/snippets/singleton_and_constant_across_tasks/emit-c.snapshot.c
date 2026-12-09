@@ -4404,6 +4404,7 @@ int main(int argc, char** argv) {
 	vader_gc_top = &vader_global_frame;
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_init();
 	void* __args = (void*) vader_runtime_argv(argc, argv, 6u, 2u);
 	return vader_scheduler_exit((int) snippet$main(__args));
 }

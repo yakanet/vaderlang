@@ -1,0 +1,114 @@
+# Lower
+
+## snippet
+  snippet.release :: fn(p: CPointer) -> void  // snippet$release
+  snippet.released :: fn() -> i32  // snippet$released
+  snippet.make_greeting :: fn(name: string) -> string {  // snippet$make_greeting
+      returned: CPointer | null = snippet$make_greeting$extern_import(name)
+      {
+          if returned is null {
+              @unreachable("`make_greeting` returned NULL, which its declaration does not allow")
+          }
+          copied: string = __c_string_at(i64(CPointer(returned)))
+          snippet.release(CPointer(returned))
+          copied
+      } :string
+  }
+  snippet.maybe_name :: fn(key: i32) -> null | string {  // snippet$maybe_name
+      returned: CPointer | null = snippet$maybe_name$extern_import(key)
+      if returned is null {
+          null
+      } else {
+          copied: string = __c_string_at(i64(CPointer(returned)))
+          snippet.release(CPointer(returned))
+          copied
+      } :null | string
+  }
+  snippet.name_of :: fn(key: i32) -> string {  // snippet$name_of
+      returned: CPointer | null = snippet$name_of$extern_import(key)
+      {
+          if returned is null {
+              @unreachable("`lookup_name` returned NULL, which its declaration does not allow")
+          }
+          copied: string = __c_string_at(i64(CPointer(returned)))
+          snippet.release(CPointer(returned))
+          copied
+      } :string
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      std.console.println<string>(snippet.make_greeting("vader"))
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(30))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "released: ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.released())
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      std.console.println<string>(concat_2("name 1: ", {
+          __fallback_2: null | string = snippet.maybe_name(1)
+          if __fallback_2 is null { "none" } else { string(__fallback_2) } :string
+      } :string))
+      std.console.println<string>(concat_2("name 2: ", {
+          __fallback_3: null | string = snippet.maybe_name(2)
+          if __fallback_3 is null { "none" } else { string(__fallback_3) } :string
+      } :string))
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(30))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "released: ")
+          __off_5 = std.core.write_int(__buf_4, __off_5, snippet.released())
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
+      std.console.println<string>("asking for name 2")
+      std.console.println<string>(snippet.name_of(2))
+      return 0
+  }
+  snippet$make_greeting$extern_import :: fn(name: string) -> CPointer | null
+  snippet$maybe_name$extern_import :: fn(key: i32) -> CPointer | null
+  snippet$name_of$extern_import :: fn(key: i32) -> CPointer | null
+  __c_string_at :: fn(address: i64) -> string
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

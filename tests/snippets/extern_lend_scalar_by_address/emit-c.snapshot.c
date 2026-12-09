@@ -88,8 +88,8 @@ const size_t vader_type_info_count = 15;
 #include <unistd.h>
 #include "vader.h"
 
-/* `@c_type` spellings, checked against the C types. */
-_Static_assert(sizeof(time_t) == sizeof(int64_t) && (time_t) 0.5 == 0, "@c_type(time_t) is an integer as wide as int64_t");
+/* `@c(type = ...)` spellings, checked against the C types. */
+_Static_assert(sizeof(time_t) == sizeof(int64_t) && (time_t) 0.5 == 0, "@c(type = time_t) is an integer as wide as int64_t");
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
@@ -133,16 +133,22 @@ static void vader_host_snippet$copy_char(void* a0, uint32_t a1, uint64_t a2) {
 static void* vader_host_snippet$utc_time(int64_t a0) {
 	time_t p0 = a0;
 	VADER_FOREIGN_ENTER("gmtime");
-	void* r = gmtime(&p0);
+	const void* r = gmtime(&p0);
 	VADER_FOREIGN_LEAVE();
-	return r;
+	if (r == NULL) {
+		vader_trap("`gmtime` returned NULL, which its declaration does not allow");
+	}
+	return (void*) r;
 }
 
 static vader_string_t vader_host_snippet$format_time(void* a0) {
 	VADER_FOREIGN_ENTER("asctime");
 	const char* r = asctime(a0);
 	VADER_FOREIGN_LEAVE();
-	vader_string_t out = r == NULL ? vader_atom_intern("", 0) : vader_atom_intern(r, strlen(r));
+	if (r == NULL) {
+		vader_trap("`asctime` returned NULL, which its declaration does not allow");
+	}
+	vader_string_t out = vader_atom_intern(r, strlen(r));
 	return out;
 }
 
@@ -481,6 +487,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_init();
 	(void) argc;
 	(void) argv;
 	return vader_scheduler_exit((int) snippet$main());

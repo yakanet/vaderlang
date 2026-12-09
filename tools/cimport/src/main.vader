@@ -1,0 +1,431 @@
+// tools/cimport: prototype. Runs the C compiler on a header for its JSON AST,
+// and writes the declarations it can map as a Vader module.
+//
+//   cimport --module=sqlite --library=sqlite3 --constant=SQLITE \
+//           --header='<sqlite3.h>' --include=/opt/homebrew/opt/sqlite/include \
+//           --from=sqlite3.h --out=sqlite.vader
+//
+// `--from` keeps what a file declares; `--only=a,b` keeps those functions.
+// The module records these options: `cimport --update=sqlite.vader` generates it
+// again from them, keeping what the developer changed (`update.vader`).
+// `--define=_GNU_SOURCE` defines a macro for the headers, which may declare a
+// function only under one.
+//
+// A module for several targets is merged from one reading per target, each
+// made on its own platform. `--dump=DIR` writes what a reading needs to `DIR`
+// (the AST, the `#define`, the text of the headers), and
+// `--view=darwin-arm64=DIR --view=linux-x86_64=DIR2` reads those dumps on any
+// machine, in place of running the compiler.
+
+module "cimport"
+
+import "json"
+import "std/collections"
+import "std/console"
+import "std/env"
+import "std/fs"
+import "std/io"
+import "std/iter"
+import "std/path"
+import "std/process"
+import "std/string"
+import "vader/support/target"
+
+Options :: struct {
+    module: string = "c"
+    library: string = ""
+    constant: string = "LIB"
+    headers: string[] = []
+    includes: string[] = []
+    /// Macros defined for the headers (`-D`): `NAME` or `NAME=VALUE`.
+    defines: string[] = []
+    from: string[] = []
+    only: string[] = []
+    cc: string = ""
+    out: string = ""
+    /// The module `--update` brings up to date, "" for a new one.
+    update: string = ""
+    dump: string = ""
+    macro_prefixes: string[] = []
+    /// `os-arch=DIR`, one per dumped reading to merge.
+    views: string[] = []
+}
+
+read_options :: fn(args: string[]) -> Options {
+    o :: Options {}
+    for i in 1..<args.len() {
+        a :: args[i]
+        [key, value] :: a.split_first("=") else continue
+        match key {
+            "--module"   -> o.module = value
+            "--library"  -> o.library = value
+            "--constant" -> o.constant = value
+            "--header"   -> o.headers.push(value)
+            "--include"  -> o.includes.push(value)
+            "--define"   -> o.defines.push(value)
+            "--from"     -> o.from.push(value)
+            "--only"     -> o.only = value.split(",")
+            "--cc"       -> o.cc = value
+            "--out"      -> o.out = value
+            "--update"   -> o.update = value
+            "--dump"     -> o.dump = value
+            "--macros"   -> o.macro_prefixes.push(value)
+            "--view"     -> o.views.push(value)
+            _            -> eprintln("unknown option ${key}")
+        }
+    }
+    return o
+}
+
+compiler_of :: fn(o: Options) -> string {
+    if o.cc != "" {
+        return o.cc
+    }
+    from_env :: get_env("CC") else return "cc"
+    if from_env == "" {
+        return "cc"
+    }
+    return from_env
+}
+
+// The JSON AST of a unit that includes every header.
+ast_of :: fn(o: Options) -> string | null =
+    run_compiler(o, ["-fsyntax-only", "-Xclang", "-ast-dump=json"])
+
+// What a native build compiles before the headers of a binding: the standard it
+// asks for (`vader/pipeline/emit.vader`) and the macro `runtime/c/vader.h`
+// defines first. A view reads the headers as the build includes them, or it
+// declares what the build does not see, or misses what it does (glibc gates
+// `posix_spawn_file_actions_addchdir_np` behind `_GNU_SOURCE`).
+BUILD_STANDARD :: "-std=c11"
+BUILD_PRELUDE :: """
+    #if defined(__linux__) && !defined(_GNU_SOURCE) && !defined(_DEFAULT_SOURCE)
+    #define _GNU_SOURCE
+    #endif
+    """
+
+// What `flags` make the compiler write for a unit that includes every header.
+run_compiler :: fn(o: Options, flags: string[]) -> string | null {
+    source :: BUILD_PRELUDE + o.headers.map(h -> "#include ${included(h)}\n").collect().join("")
+    argv: string[]: [compiler_of(o), BUILD_STANDARD]
+    argv.push_all(flags)
+    argv.push_all(["-x", "c", "-"])
+    for dir in o.includes {
+        argv.push("-I${dir}")
+    }
+    for macro in o.defines {
+        argv.push("-D${macro}")
+    }
+    r :: spawn(argv, SpawnOptions { .input = source }) else {
+        eprintln("cannot run ${argv[0]}: ${r.msg}")
+        return null
+    }
+    if r.exit != 0 {
+        eprintln(r.stderr)
+        return null
+    }
+    return r.stdout
+}
+
+// The widths the compiler builds for: `long` is 32 bits on Windows.
+target_of :: fn(defines: string) -> Target {
+    long_bits :: if "#define __SIZEOF_LONG__ 4" in defines { 32 } else { 64 }
+    return Target { .long_bits = long_bits, .char_signed = !("#define __CHAR_UNSIGNED__" in defines) }
+}
+
+kept :: fn(o: Options, f: CFunction) -> bool {
+    if o.only.len() > 0 {
+        return o.only.contains(f.name)
+    }
+    if f.name.starts_with("_") {
+        return false
+    }
+    return o.from.len() == 0 || declared_in(o, f.file)
+}
+
+// Whether `file` is one of the headers `--from` names.
+declared_in :: fn(o: Options, file: string) -> bool = o.from.any_match(h -> file.ends_with(h))
+
+main :: fn(args: string[]) -> i32 {
+    run :: run_of(args) else return 1
+    o :: run.options
+    views: View[]: []
+    if o.views.len() == 0 {
+        view :: local_view(o) else return 1
+        views.push(view)
+    }
+    for spec in o.views {
+        view :: dumped_view(o, spec) else return 1
+        if views.any_match(v -> v.os == view.os) {
+            eprintln("two views for ${view.os}: `@target` chooses by OS alone")
+            return 1
+        }
+        views.push(view)
+    }
+    module :: module_text(views, o.module, o.library, o.headers, run.recorded)
+    for v in views {
+        report(o, v, views.len() > 1)
+    }
+    if o.update != "" {
+        return update(o, views, module, run.current)
+    }
+    if o.out == "" {
+        print(module)
+    } else {
+        _ :: write_file(o.out, module)
+    }
+    return 0
+}
+
+// What a run reads: its options, those the module records, and under
+// `--update` the module as it stands.
+Run :: struct {
+    options: Options
+    recorded: string[]
+    current: string = ""
+}
+
+// The run `args` ask for: under `--update`, the options the module records
+// followed by those given. Null when that module cannot be read or records no
+// options, or when an option to record holds a space.
+//
+// The folders the module records are relative to the module's own folder, as
+// the `include` of a `CLibrary` is: written so from the folders given, read
+// back against it.
+run_of :: fn(args: string[]) -> Run | null {
+    given :: args[1..<args.len()]
+    options :: read_options(args)
+    if options.update == "" {
+        module_folder :: folder_of(options.out)
+        recorded :: given
+            .filter(is_recorded)
+            .map(o -> with_folder(o, d -> from_module(d, module_folder)))
+            .collect()
+        if recorded.any_match(a -> a.contains(" ")) {
+            eprintln("an option holding a space cannot be recorded in the module")
+            return null
+        }
+        return Run { .options, .recorded }
+    }
+    current :: read_file_string(options.update) else {
+        eprintln("cannot read ${options.update}: ${current.message()}")
+        return null
+    }
+    recorded :: recorded_settings(current) else {
+        eprintln("${options.update} records no options: it was not generated by cimport")
+        return null
+    }
+    folder :: options.update.to_path().containing_folder()
+    all :: ["cimport"]
+    all.push_all(recorded.map(o -> with_folder(o, d -> string(folder / d))).collect())
+    all.push_all(given)
+    return Run {
+        .options = read_options(all),
+        .recorded,
+        .current,
+    }
+}
+
+// `option` with the folder it names passed through `move`: the value of an
+// `--include`, the folder of a `--view`; any other option as it stands.
+with_folder :: fn(option: string, move: fn(string) -> string) -> string {
+    [key, value] :: option.split_first("=") else return option
+    match key {
+        "--include" -> return "--include=${move(value)}"
+        "--view"    -> {
+            [target, dir] :: value.split_first("=") else return option
+            return "--view=${target}=${move(dir)}"
+        }
+        _           -> return option
+    }
+}
+
+// The absolute folder of the module written to `out`; null when it goes to
+// standard output.
+folder_of :: fn(out: string) -> Path | null {
+    if out == "" {
+        return null
+    }
+    return (current_working_directory() / out).normalize().containing_folder()
+}
+
+// The folder `dir`, given from the working directory, as a module in
+// `module_folder` records it: from that folder. Absolute when no relative path
+// joins the two, and as given when the module has no folder.
+from_module :: fn(dir: string, module_folder: Path | null) -> string {
+    if module_folder == null || dir.to_path().is_absolute() {
+        return dir
+    }
+    absolute :: (current_working_directory() / dir).normalize()
+    return string(absolute.relative_to(module_folder) else absolute)
+}
+
+// The options a run alone asks for, which the module does not record.
+RUN_ONLY :: ["--out", "--update", "--dump"]
+
+// Whether the module records `option`.
+is_recorded :: fn(option: string) -> bool {
+    [key, _] :: option.split_first("=") else return false
+    return !RUN_ONLY.contains(key)
+}
+
+// Bring the module `o.update` names, `current`, up to date with `module`.
+update :: fn(o: Options, views: View[], module: string, current: string) -> i32 {
+    symbols :: Set<string> {}
+    typedefs :: Map<string, string> {}
+    for v in views {
+        symbols.add_all(v.translator.header.functions.map(f -> f.name).collect())
+        for [name, d] in v.translator.header.typedefs {
+            typedefs[name] = d.type
+        }
+    }
+    r :: updated_module(current, module, symbols, typedefs, o.constant)
+    if r is UpdateConflict {
+        eprintln("${o.update} no longer matches the headers; nothing written:")
+        for line in r.lines {
+            eprintln("  ${line}")
+        }
+        return 1
+    }
+    if r.added.is_empty() {
+        eprintln("${o.update}: up to date")
+        return 0
+    }
+    _ :: write_file(o.update, r.text)
+    eprintln("${o.update}: added ${r.added.join(", ")}")
+    for w in r.warnings {
+        eprintln("warning: ${w}")
+    }
+    return 0
+}
+
+// `header` as `#include` takes it: a bare name is a local header, as a
+// `CLibrary` writes it (`raylib.h` -> `"raylib.h"`).
+included :: fn(header: string) -> string {
+    if header.starts_with("<") || header.starts_with("\"") {
+        return header
+    }
+    return "\"${header}\""
+}
+
+// The reading of the headers on this machine, dumped when `--dump` asks.
+local_view :: fn(o: Options) -> View | null {
+    text :: ast_of(o) else return null
+    defines :: run_compiler(o, ["-dM", "-E"]) else return null
+    root :: parsed_ast(text) else return null
+    header :: read_header(root, null)
+    if o.dump != "" && !dumped(o.dump, text, defines, header) {
+        return null
+    }
+    return view_of(o, "", header, defines)
+}
+
+// Write to `dir` what a reading on another machine needs.
+dumped :: fn(dir: string, ast: string, defines: string, header: Header) -> bool {
+    made :: create_dir(dir) else {
+        eprintln("cannot create ${dir}: ${made.msg}")
+        return false
+    }
+    entries :: Map<string, JsonValue> {}
+    for [path, text] in header.texts {
+        entries[path] = JsonString(text)
+    }
+    files: [string, string][]: [
+        ["ast.json", ast],
+        ["defines.h", defines],
+        ["sources.json", stringify(JsonObject { .entries })],
+    ]
+    for [name, content] in files {
+        written :: write_file("${dir}/${name}", content)
+        if written is IOError {
+            eprintln("cannot write ${dir}/${name}: ${written.msg}")
+            return false
+        }
+    }
+    return true
+}
+
+// The reading `spec` (`os-arch=DIR`) names, from the files `--dump` wrote.
+dumped_view :: fn(o: Options, spec: string) -> View | null {
+    [name, dir] :: spec.split_first("=") else {
+        eprintln("--view takes `os-arch=DIR`, got `${spec}`")
+        return null
+    }
+    os_name :: name.split("-")[0]
+    if parse_os(os_name) == null {
+        eprintln("the view `${name}` names no OS: `${os_name}`")
+        return null
+    }
+    // As `@target` writes it: `.Darwin`.
+    os :: pascal_case(os_name)
+    text :: dumped_file(dir, "ast.json") else return null
+    defines :: dumped_file(dir, "defines.h") else return null
+    sources_text :: dumped_file(dir, "sources.json") else return null
+    root :: parsed_ast(text) else return null
+    sources_root :: parse(sources_text) else {
+        eprintln("${dir}/sources.json does not parse: ${sources_root.msg}")
+        return null
+    }
+    sources :: Map<string, string> {}
+    if sources_root is JsonObject {
+        for [path, value] in sources_root.entries {
+            if value is JsonString {
+                sources[path] = string(value)
+            }
+        }
+    }
+    return view_of(o, os, read_header(root, sources), defines)
+}
+
+dumped_file :: fn(dir: string, name: string) -> string | null {
+    text :: read_file_string("${dir}/${name}") else {
+        eprintln("cannot read ${dir}/${name}: ${text.msg}")
+        return null
+    }
+    return text
+}
+
+parsed_ast :: fn(text: string) -> JsonValue | null {
+    root :: parse(text) else {
+        eprintln("the AST does not parse: ${root.msg}")
+        return null
+    }
+    return root
+}
+
+// What `header` declares for the target `defines` describes, as `o` filters it.
+view_of :: fn(o: Options, os: string, header: Header, defines: string) -> View {
+    t :: Translator { .header, .target = target_of(defines), .library = o.constant }
+    if o.from.len() > 0 {
+        for [key, e] in header.enums {
+            if declared_in(o, e.file) {
+                note_enum(t, key)
+            }
+        }
+        for [key, r] in header.records {
+            if declared_in(o, r.file) && is_mirrorable(t, key) {
+                note_mirror(t, key)
+            }
+        }
+    }
+    return View {
+        .os,
+        .translator = t,
+        .functions = header.functions.filter(f -> kept(o, f)).collect(),
+        .macros = fold_macros(defines, o.macro_prefixes),
+    }
+}
+
+report :: fn(o: Options, v: View, many: bool) -> void {
+    t :: v.translator
+    prefix :: if many { "${v.os}: " } else { "" }
+    kept :: v.functions.len()
+    skipped :: t.skipped.len()
+    eprintln("${prefix}functions: ${kept} kept, ${kept - skipped} written, ${skipped} skipped")
+    typedefs :: t.header.typedefs.values().filter(d -> declared_in(o, d.file)).count()
+    types :: "${t.mirrors.len()} mirrors, ${t.handles.len()} handles, ${t.enums.len()} enums"
+    eprintln("${prefix}types: ${types} ; typedefs in the file: ${typedefs}")
+    for [reason, n] in t.reasons {
+        eprintln("  ${n} x ${reason}")
+    }
+}

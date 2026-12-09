@@ -105,19 +105,16 @@ raw_mode_begin :: fn() -> bool {
     if state.active {
         return true
     }
-    h :: get_std_handle(STD_INPUT_HANDLE)
-    if i64(h) == INVALID_HANDLE {
-        return false
-    }
-    mode: u32[]: [0]
+    h :: get_std_handle(STD_INPUT_HANDLE) else return false
     // Fails on a pipe or a redirected file: exactly when there is no console to
     // put in raw mode. Reported rather than pretended.
-    if !get_console_mode(h, mode) {
+    [is_console, mode] :: get_console_mode(h)
+    if !is_console {
         return false
     }
-    state.console_mode = mode[0]
+    state.console_mode = mode
     off :: ENABLE_LINE_INPUT | ENABLE_ECHO_INPUT | ENABLE_PROCESSED_INPUT
-    raw :: (mode[0] & ~off) | ENABLE_VIRTUAL_TERMINAL_INPUT
+    raw :: (mode & ~off) | ENABLE_VIRTUAL_TERMINAL_INPUT
     if !set_console_mode(h, raw) {
         return false
     }
@@ -136,7 +133,7 @@ raw_mode_end :: fn() -> void {
         return
     }
     h :: get_std_handle(STD_INPUT_HANDLE)
-    if i64(h) != INVALID_HANDLE {
+    if h != null {
         set_console_mode(h, state.console_mode)
         flush_console_input_buffer(h)
     }
@@ -163,10 +160,7 @@ columns :: fn() -> i32 | null {
 
 @target(.Windows)
 columns :: fn() -> i32 | null {
-    h :: get_std_handle(STD_OUTPUT_HANDLE)
-    if i64(h) == INVALID_HANDLE {
-        return null
-    }
+    h :: get_std_handle(STD_OUTPUT_HANDLE) else return null
     info :: ScreenBufferInfo {
         .dwSize              = Coord { .X = 0, .Y = 0 },
         .dwCursorPosition    = Coord { .X = 0, .Y = 0 },

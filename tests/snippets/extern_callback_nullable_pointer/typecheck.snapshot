@@ -1,0 +1,18 @@
+# Typecheck
+
+## tests/snippets/extern_callback_nullable_pointer
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         present              :: fn(CPointer | null) -> i32
+  FnDecl         some_context         :: fn() -> CPointer
+  FnDecl         visit_twice          :: fn(fn(CPointer | null) -> i32, CPointer) -> i32
+  expr 12:50    IfExpr         :: i32
+  expr 12:53    BinaryExpr     :: bool
+  expr 12:53    IdentExpr      :: CPointer | null
+  expr 15:13    StringLitExpr  :: string
+  expr 15:25    CallExpr       :: i32
+  expr 15:25    IdentExpr      :: fn(fn(CPointer | null) -> i32, CPointer) -> i32
+  expr 15:37    IdentExpr      :: fn(CPointer | null) -> i32
+  expr 15:46    CallExpr       :: CPointer
+  expr 15:46    IdentExpr      :: fn() -> CPointer
+  expr 15:5     CallExpr       :: void
+  expr 15:5     IdentExpr      :: fn(T) -> void

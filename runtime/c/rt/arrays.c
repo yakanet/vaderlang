@@ -195,10 +195,15 @@ vader_slice_t vader_array_bytes(vader_array_t* a) {
      * buffer has to stop moving. Rewriting `a->buf` is the whole move while `a`
      * is its only header; a shared buffer is never moved here (invariant:
      * vader.h, `VADER_ARRAY_RESOLVE_BUF`). Until a callback has escaped, no
-     * callee can call back and the lend moves nothing. */
+     * callee can call back and the lend moves nothing. The header is written
+     * only when the buffer moved: a constant's lives in read-only memory, and
+     * its buffer, outside the heap, never moves. */
     if (vader_ffi_callback_escaped
         && !vader_array_buf_is_shared(a->buf)) {
-        a->buf = (vader_array_buf_t*) vader_gc_force_tenure(a->buf);
+        vader_array_buf_t* still = (vader_array_buf_t*) vader_gc_force_tenure(a->buf);
+        if (still != a->buf) {
+            a->buf = still;
+        }
     }
     size_t esz = vader_array_element_size(a->buf->element_kind);
     s.ptr = (const uint8_t*) a->buf->slots + a->offset * esz;

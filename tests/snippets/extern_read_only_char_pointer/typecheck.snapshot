@@ -1,0 +1,32 @@
+# Typecheck
+
+## tests/snippets/extern_read_only_char_pointer
+  FnDecl         count_letter         :: fn(string, char) -> i32
+  ConstDecl      DIGITS               :: u8[]
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         sum_bytes            :: fn(u8[], i32) -> i32
+  expr 11:11    StringLitExpr  :: string
+  expr 13:20    DotVariantExpr :: CAccess
+  expr 15:11    StringLitExpr  :: string
+  expr 17:23    DotVariantExpr :: CAccess
+  expr 20:13    StringLitExpr  :: string
+  expr 20:26    CallExpr       :: i32
+  expr 20:26    IdentExpr      :: fn(u8[], i32) -> i32
+  expr 20:36    IdentExpr      :: u8[]
+  expr 20:5     CallExpr       :: void
+  expr 20:5     IdentExpr      :: fn(T) -> void
+  expr 21:13    StringLitExpr  :: string
+  expr 21:22    CallExpr       :: i32
+  expr 21:22    CallExpr       :: u8[]
+  expr 21:22    FieldExpr      :: fn() -> u8[]
+  expr 21:22    FieldExpr      :: fn(i32) -> i32
+  expr 21:22    StringLitExpr  :: string
+  expr 21:5     CallExpr       :: void
+  expr 21:5     IdentExpr      :: fn(T) -> void
+  expr 22:13    StringLitExpr  :: string
+  expr 22:25    CallExpr       :: i32
+  expr 22:25    FieldExpr      :: fn(char) -> i32
+  expr 22:25    StringLitExpr  :: string
+  expr 22:5     CallExpr       :: void
+  expr 22:5     IdentExpr      :: fn(T) -> void
+  expr 9:15     SeqLitExpr     :: u8[]

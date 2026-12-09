@@ -1,0 +1,21 @@
+// A foreign function its binding refuses (`@c_refused`) stays declared, as its
+// header has it, and nothing checks what would cross it: `consume` takes a
+// struct with no C mirror, which no call could pass. The program builds and
+// runs on both engines as long as nothing uses it.
+
+module "snippet"
+
+import "std/console"
+
+export Opaque :: struct {
+    bits: i32
+}
+
+@c_refused("a struct with no C mirror crosses by value")
+@extern(symbol = "consume")
+export consume :: fn(o: Opaque) -> void
+
+main :: fn() -> i32 {
+    println("declared, never used")
+    return 0
+}

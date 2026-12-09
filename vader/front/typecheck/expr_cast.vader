@@ -34,8 +34,8 @@ infer_cast :: fn(e: AST.CastExpr, typed: TypedProgram, diags: Diagnostic[]) -> T
 }
 
 /// The type a cast `T(x)` hands its operand as expected : the target, an `i64` for
-/// an enum, or the primitive under a primitive-backed distinct, unwrapped through
-/// every level.
+/// an enum or a `CPointer`, or the primitive under a primitive-backed distinct,
+/// unwrapped through every level.
 /// `Wide(4000000000)` with `Wide :: i64` must see an `i64` slot: a distinct is
 /// no slot for a free literal, which would then default to `i32` and wrap before
 /// the conversion. A composite-backed distinct stays : it already forwards its
@@ -43,7 +43,7 @@ infer_cast :: fn(e: AST.CastExpr, typed: TypedProgram, diags: Diagnostic[]) -> T
 ///
 /// @param target  the cast's target type.
 cast_operand_expected :: fn(target: Type) -> Type {
-    if is_valued_enum(target) {
+    if is_valued_enum(target) || is_c_pointer(target) {
         return TY_I64
     }
     if target is DistinctType {
@@ -83,23 +83,28 @@ cast_allowed :: fn(src: Type, target: Type, typed: TypedProgram) -> bool {
         return true
     }
     // A distinct newtype wraps and unwraps as its backing converts: `BlockId(-1)`
-    // and `i32(block_id)` do, `Meters("x")` and a `CPointer` made of an integer do not.
+    // and `i32(block_id)` do, `Meters("x")` does not.
     if target is DistinctType && cast_allowed(src, target.backing, typed) {
         return true
     }
     if src is DistinctType && cast_allowed(src.backing, target, typed) {
         return true
     }
-    // Reading a foreign pointer as an integer. A Win32 `HANDLE` reports
-    // failure as `INVALID_HANDLE_VALUE` (-1) and `mmap` as `MAP_FAILED` (-1),
-    // so a sentinel that is not NULL cannot be tested at all while the pointer
-    // stays opaque -- `CPointer | null` only ever sees zero.
-    //
-    // ONE direction: fabricating a pointer from an integer stays refused, and
-    // nothing needs it. A sentinel is RETURNED and compared, never passed, so
-    // the handle keeps travelling as a `CPointer` and no call site has to
-    // launder it back.
+    // A foreign pointer read as an integer, and an integer read as one: the
+    // sentinels that are not NULL. C returns some (`INVALID_HANDLE_VALUE` and
+    // `MAP_FAILED`, -1), which `CPointer | null` cannot see since it narrows on
+    // zero alone, and takes others (`SQLITE_TRANSIENT`, -1). Either way the
+    // integer holds a whole address, and the pointer stays as opaque as one C
+    // handed out.
     if is_c_pointer(src) && holds_an_address(target) {
+        return true
+    }
+    if holds_an_address(src) && is_c_pointer(target) {
+        return true
+    }
+    // A resource read as an integer: the address it holds, which a scheduler or a
+    // log names it by. No integer converts into one: only a call of C makes one.
+    if is_c_resource(src) && holds_an_address(target) {
         return true
     }
     // Identity / compatible either direction : `i32(x: i32)`, a free literal

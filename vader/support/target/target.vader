@@ -36,8 +36,8 @@ export AllTargets :: struct {}
 
 /// The `@comptime` view of a build for another OS: the `@target` bodies of the
 /// machine the compiler runs on, since the comptime VM executes them there, and
-/// the constants (`VADER_OS`, `VADER_ARCH`) of `target`, the build the values
-/// are baked into.
+/// the constants (`VADER_OS`, `VADER_ARCH`, `VADER_TARGET`) of `target`, the
+/// build the values are baked into.
 export HostBodies :: struct {
     target: Target
 }

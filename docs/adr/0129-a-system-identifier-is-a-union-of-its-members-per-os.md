@@ -9,6 +9,14 @@ Accepted (2026-11-08). Amends 0128.
 back through `(Handle | null)[]` cells, and `run_attached` sets the handles of
 `PROCESS_INFORMATION` to `null`.
 
+**Amended by [0211](0211-a-c-resource-holds-its-own-state.md)'s second addendum
+(2026-12-09)**: the Windows member of both kinds is `Handle`, a resource, so
+`Descriptor :: Fd | Handle | SocketHandle` and `Process :: Pid | Handle`;
+`PipeHandle`, `ProcessHandle` and `RawHandle` are gone. In `system/windows` a
+pipe and a process now pass for one another, both a `Handle`; `std/io` and
+`std/process` still tell them apart, a `Descriptor` being no `Process`. The
+scheduler reads the address with `i64(h)`, and `==` compares it.
+
 ## Context
 
 Descriptors, pids and Windows handles travelled as `i64`: `watch_readable(fd: i64)`,
@@ -33,10 +41,12 @@ had two shapes, a pid and two descriptors on POSIX, three handles stored as
   for later.
 - **Two kinds, not one `SystemHandle`**: on POSIX, a pid passed for a descriptor
   would then go unnoticed.
-- **The members of the Windows kinds are over `CPointer`, not `Handle`**: a name
-  over a distinct type is an alias of it, and the two kinds would pass for one
-  another and for any `Handle`. A Win32 call takes `Handle(d)`.
-- **The system calls of `system/*` keep `i32` and `Handle`**; the standard
+- **The members of the Windows kinds are over `CPointer`, not `RawHandle`**: a
+  name over a distinct type is an alias of it, and the two kinds would pass for
+  one another and for any `RawHandle`. A Win32 call takes `RawHandle(d)`. (Once
+  `Handle` became a resource, ADR 0211, a pipe and a process stayed raw: the
+  scheduler is given their address.)
+- **The system calls of `system/*` keep `i32` and `RawHandle`**; the standard
   library converts, in a body selected per OS, by an `@unreachable match` that
   stops the program on the other member.
 - **The scheduler's intrinsics keep machine words** (`i64`), which is what C and

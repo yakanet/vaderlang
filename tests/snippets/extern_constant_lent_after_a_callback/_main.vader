@@ -1,0 +1,20 @@
+// A module constant lent to C once a Vader function's address has crossed: from
+// then on a lend pins what it lends, and a constant, which lives outside the
+// heap and never moves, is lent as it is. Its header is read-only: the lend
+// must not write it.
+
+module "snippet"
+
+import "std/console"
+
+@extern count_matching :: fn(@c(length = count) items: i32[], count: i64, keep: fn(i32) -> i32) -> i32
+
+EVENS_AND_ODDS: i32[]: [1, 2, 3, 4, 5, 6]
+
+is_even :: fn(x: i32) -> i32 = if x % 2 == 0 { 1 } else { 0 }
+
+main :: fn() -> i32 {
+    println("even: ${count_matching(EVENS_AND_ODDS, 6, is_even)}")
+    println("again: ${count_matching(EVENS_AND_ODDS, 6, is_even)}")
+    return 0
+}

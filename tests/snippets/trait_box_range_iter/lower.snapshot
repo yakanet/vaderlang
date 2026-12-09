@@ -49,6 +49,8 @@
     fn std.core.Range<i32>.next  // std_core$Range$Iterator$next__i32
     fn std.core.i32.step  // std_core$i32$Step$step
     fn std.core.i32[].into  // std_core$$array$Into$into__i32
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
     fn std_core$CollectorStatistic$Equals$equals
     fn std_core$CollectorStatistic$Equals$equals$guard
     fn std_core$DecoratorTarget$Equals$equals

@@ -570,6 +570,65 @@ test_signature_help_writes_each_parameter_as_declared :: fn() -> void {
     assert_eq(int_at(results[0], ["activeParameter"]), 1)
 }
 
+EXTERN_SIGNATURE_SOURCE :: r"""
+    module "lsptest"
+
+    @extern
+    split_pair :: fn(text: string, @c(.Out) first: i32, @c(.Out) second: f64) -> i32
+
+    @extern
+    scaled :: fn(@c(.Out) low: i32, factor: i32) -> void
+
+    @extern
+    fill :: fn(@c(.Writes, length = count) buffer: u8[], count: u64) -> i64
+
+    main :: fn() -> i32 {
+        [rc, a, b] :: split_pair("1 2.5")
+        buffer: u8[]: [0] * 4
+        return rc + a + scaled(77) + i32(fill(buffer, 4))
+    }
+    """
+
+// An `@extern` reads as it is called: no output among the parameters, the
+// outputs after C's result.
+@test
+test_signature_help_shows_the_call_form_of_an_extern :: fn() -> void {
+    src :: EXTERN_SIGNATURE_SOURCE
+    results :: drive(
+        "signature_extern",
+        src,
+        [ask_at("textDocument/signatureHelp", position_of(src, "\"1 2.5\")", 1))],
+    )
+    assert_eq(signature_label(results[0]), "split_pair(text: string) -> [i32, i32, f64]")
+    assert_eq(int_at(results[0], ["activeParameter"]), 0)
+}
+
+// The parameters the call leaves out move none of the others: `factor`, the
+// second declared, is the first written, and one output alone is the result.
+@test
+test_signature_help_of_an_extern_skips_the_omitted_parameters :: fn() -> void {
+    src :: EXTERN_SIGNATURE_SOURCE
+    results :: drive(
+        "signature_extern_skipped",
+        src,
+        [ask_at("textDocument/signatureHelp", position_of(src, "77", 1))],
+    )
+    assert_eq(signature_label(results[0]), "scaled(factor: i32) -> i32")
+    assert_eq(int_at(results[0], ["activeParameter"]), 0)
+}
+
+// A call writes no `@c`: what C does with a parameter is the declaration's.
+@test
+test_signature_help_of_an_extern_leaves_out_what_c_does :: fn() -> void {
+    src :: EXTERN_SIGNATURE_SOURCE
+    results :: drive(
+        "signature_extern_access",
+        src,
+        [ask_at("textDocument/signatureHelp", position_of(src, "buffer, 4", 0))],
+    )
+    assert_eq(signature_label(results[0]), "fill(buffer: u8[], count: u64) -> i64")
+}
+
 SHADOWED_SOURCE :: r"""
     module "lsptest"
 
@@ -603,29 +662,30 @@ TOKEN_KEYWORD: i64: 5
 TOKEN_NUMBER: i64: 7
 TOKEN_OPERATOR: i64: 9
 
-// Each token of a `semanticTokens/full` answer as `<line>:<column>:<length>:<kind>`.
-// Each 5-tuple starts with a line relative to the token before, and a column
-// relative to it on the same line, absolute on a new one.
-decoded_tokens :: fn(answer: JsonValue) -> string[] {
+// Each token of a `semanticTokens/full` answer: its line, column, length, kind
+// and modifiers. Each 5-tuple starts with a line relative to the token before,
+// and a column relative to it on the same line, absolute on a new one.
+token_fields :: fn(answer: JsonValue) -> i64[][] {
     data :: array_at(answer, ["data"])
     assert_eq(data.len() % 5, 0)
-    tokens: string[]: []
+    tokens: i64[][]: []
     line: i64 = 0
     column: i64 = 0
     for i in 0..<data.len() / 5 {
-        delta_line :: i64(number_at(data[i * 5], []) else -1.0)
-        delta_column :: i64(number_at(data[i * 5 + 1], []) else -1.0)
-        length :: i64(number_at(data[i * 5 + 2], []) else -1.0)
-        kind :: i64(number_at(data[i * 5 + 3], []) else -1.0)
-        line += delta_line
-        if delta_line > 0 {
+        field :: (k: i64) -> i64(number_at(data[i * 5 + k], []) else -1.0)
+        line += field(0)
+        if field(0) > 0 {
             column = 0
         }
-        column += delta_column
-        tokens.push("${line}:${column}:${length}:${kind}")
+        column += field(1)
+        tokens.push([line, column, field(2), field(3), field(4)])
     }
     return tokens
 }
+
+// Each token of a `semanticTokens/full` answer as `<line>:<column>:<length>:<kind>`.
+decoded_tokens :: fn(answer: JsonValue) -> string[] =
+    token_fields(answer).map((t) -> "${t[0]}:${t[1]}:${t[2]}:${t[3]}").collect()
 
 // The server colours an open document.
 @test
@@ -640,6 +700,33 @@ test_the_server_sends_the_semantic_tokens_of_an_open_document :: fn() -> void {
     assert(tokens.contains("0:0:6:${TOKEN_KEYWORD}"), shown)
     assert(tokens.contains("2:2:2:${TOKEN_OPERATOR}"), shown)
     assert(tokens.contains("2:5:1:${TOKEN_NUMBER}"), shown)
+}
+
+// The modifiers of the token at (`line`, `column`) of a `semanticTokens/full`
+// answer, -1 when no token starts there.
+token_modifiers_at :: fn(answer: JsonValue, line: i64, column: i64) -> i64 {
+    token :: token_fields(answer).find((t) -> t[0] == line && t[1] == column) else return -1
+    return token[4]
+}
+
+// The legend bits of `readonly` and `static`.
+MODIFIER_READONLY: i64: 2
+MODIFIER_STATIC: i64: 4
+
+// A constant another module exports reads as a constant: the project's analysis
+// resolves what the file alone cannot.
+@test
+test_an_imported_constant_is_a_semantic_constant :: fn() -> void {
+    source :: """
+        module "lsptest"
+
+        import "std/math"
+
+        half :: fn() -> f64 = PI / 2.0
+        """
+    results :: drive("semantic_tokens_imported", source, [ask("textDocument/semanticTokens/full", 0, 0)])
+    modifiers :: token_modifiers_at(results[0], 4, 22)
+    assert_eq(modifiers, MODIFIER_READONLY | MODIFIER_STATIC)
 }
 
 DECORATOR_SOURCE :: r"""
@@ -732,6 +819,20 @@ test_hover_on_a_named_argument_shows_its_field :: fn() -> void {
     shown :: hover_value(results[0])
     assert("tags: string[] = []" in shown, shown)
     assert("Where the route is listed." in shown, shown)
+}
+
+// A named argument of `@c`, a decorator of the compiler, shows its field too.
+@test
+test_hover_on_a_named_argument_of_c_shows_its_field :: fn() -> void {
+    src :: EXTERN_SIGNATURE_SOURCE
+    results :: drive(
+        "hover_c_argument",
+        src,
+        [ask_at("textDocument/hover", position_of(src, "length =", 1))],
+    )
+    shown :: hover_value(results[0])
+    assert("length: CLength" in shown, shown)
+    assert("How many elements C reads or writes through an array" in shown, shown)
 }
 
 // A decorated field shows its decorators.

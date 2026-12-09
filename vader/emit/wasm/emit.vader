@@ -845,8 +845,8 @@ fixed_answer_of :: fn(id: Bc.RuntimeService) -> FixedAnswer | null = match id {
         | .RuntimeStatistic -> .Zero
     .SchedulerSpawn | .SchedulerPark | .SchedulerWake | .SchedulerSleepFor | .SchedulerCancel
         | .SchedulerTaskEnded | .SchedulerWatchReadable | .SchedulerWatchExit | .SchedulerMutexWait
-        | .WaitStop | .WaitFor | .FfiOpen | .FfiOpenPath | .FfiSymbol | .FfiCall
-        | .FfiCallFrame | .ComptimeSetWorkingDirectory -> .Trap
+        | .WaitStop | .WaitFor | .FfiOpen | .FfiOpenPath | .FfiSymbol | .FfiCall | .FfiCallFrame
+        | .ComptimeSetWorkingDirectory | .CStringAt | .CElementsAt -> .Trap
     // No `@comptime` evaluation runs in a WASM program: null.
     .ComptimeWorkingDirectory -> .Zero
     // A function of its own serves these (`service_function`): none asks for a

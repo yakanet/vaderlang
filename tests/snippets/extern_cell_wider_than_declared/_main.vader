@@ -1,0 +1,23 @@
+// A scalar cell C writes wider than its declaration: the cell is a 64-bit word,
+// so C stays inside it, the value goes in with its sign and comes back as the low
+// bits of its declared width, on both engines.
+
+module "snippet"
+
+import "std/console"
+
+@extern count_into :: fn(@c(.Out) count: u32) -> void
+
+@extern flag_into :: fn(@c(.Out) flag: bool) -> void
+
+@extern step_back :: fn(@c(.Writes) value: i32) -> void
+
+@extern half_into :: fn(@c(.Out) half: f32) -> void
+
+main :: fn() -> i32 {
+    println("count: ${count_into()}")
+    println("flag: ${flag_into()}")
+    println("stepped: ${step_back(-5)}")
+    println("half: ${half_into()}")
+    return 0
+}

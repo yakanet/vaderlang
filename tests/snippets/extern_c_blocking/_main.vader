@@ -15,7 +15,7 @@ relayed_length :: fn(text: string) -> i64
 
 @extern(STRING_H, "memset")
 @c_blocking
-relayed_fill :: fn(@c_out into: u8[], byte: i32, count: i64) -> void
+relayed_fill :: fn(@c(.Writes) into: u8[], byte: i32, count: i64) -> void
 
 main :: fn() -> i32 {
     gate :: Channel<i64> { .capacity = 1 }

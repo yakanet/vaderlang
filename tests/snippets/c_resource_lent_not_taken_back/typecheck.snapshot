@@ -1,0 +1,43 @@
+# Typecheck
+
+## tests/snippets/c_resource_lent_not_taken_back
+  ConstDecl      Counter              :: type
+  FnDecl         counter_close        :: fn(Counter) -> void
+  FnDecl         counter_new          :: fn(i32) -> Counter
+  FnDecl         counter_next         :: fn(Counter) -> i32
+  FnDecl         counter_shared       :: fn() -> Counter
+  FnDecl         main                 :: fn() -> i32
+  expr 11:11    StringLitExpr  :: string
+  expr 15:11    StringLitExpr  :: string
+  expr 17:30    DotVariantExpr :: CAccess
+  expr 19:11    StringLitExpr  :: string
+  expr 23:11    StringLitExpr  :: string
+  expr 25:24    DotVariantExpr :: CAccess
+  expr 28:14    CallExpr       :: Counter
+  expr 28:14    IdentExpr      :: fn(i32) -> Counter
+  expr 29:13    StringLitExpr  :: string
+  expr 29:23    CallExpr       :: i32
+  expr 29:23    IdentExpr      :: fn(Counter) -> i32
+  expr 29:36    IdentExpr      :: Counter
+  expr 29:5     CallExpr       :: void
+  expr 29:5     IdentExpr      :: fn(T) -> void
+  expr 30:19    IdentExpr      :: Counter
+  expr 30:5     CallExpr       :: void
+  expr 30:5     IdentExpr      :: fn(Counter) -> void
+  expr 31:15    CallExpr       :: Counter
+  expr 31:15    IdentExpr      :: fn() -> Counter
+  expr 32:13    StringLitExpr  :: string
+  expr 32:24    CallExpr       :: i32
+  expr 32:24    IdentExpr      :: fn(Counter) -> i32
+  expr 32:37    IdentExpr      :: Counter
+  expr 32:49    CallExpr       :: i32
+  expr 32:49    IdentExpr      :: fn(Counter) -> i32
+  expr 32:5     CallExpr       :: void
+  expr 32:5     IdentExpr      :: fn(T) -> void
+  expr 32:62    IdentExpr      :: Counter
+  expr 33:19    IdentExpr      :: Counter
+  expr 33:5     CallExpr       :: void
+  expr 33:5     IdentExpr      :: fn(Counter) -> void
+  expr 34:13    StringLitExpr  :: string
+  expr 34:5     CallExpr       :: void
+  expr 34:5     IdentExpr      :: fn(T) -> void

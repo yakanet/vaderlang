@@ -76,7 +76,7 @@ static VADER_NORETURN void vader_report_and_abort(const char* what, const char* 
 }
 
 void vader_unreachable(const char* where) {
-    vader_report_and_abort("reached unreachable at ", where, strlen(where));
+    vader_report_and_abort("trap: reached unreachable: ", where, strlen(where));
 }
 
 /* Drain every pending defer LIFO as a panic unwinds the live call chain.

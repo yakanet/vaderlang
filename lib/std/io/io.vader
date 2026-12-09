@@ -267,10 +267,10 @@ win32_error_kind :: fn(e: u32) -> IOErrorKind {
 }
 
 /// What a read takes from the system and gives back to it: a file descriptor
-/// on POSIX; on Windows, stdin as descriptor 0, the read end of a pipe, or a
+/// on POSIX; on Windows, stdin as descriptor 0, an end of a pipe, or a
 /// socket the scheduler follows.
 /// Nothing computes with it: it converts to nothing, and compares with `==`.
-export Descriptor :: Fd | PipeHandle | SocketHandle
+export Descriptor :: Fd | Handle | SocketHandle
 
 /// Standard input.
 export STDIN: Descriptor: Fd(0)
@@ -378,6 +378,6 @@ export stop_waiting :: fn(d: Descriptor) -> void = Wait.stop_waiting(descriptor_
 // handle.
 descriptor_word :: fn(d: Descriptor) -> i64 = match d {
     is Fd           -> i64(d)
-    is PipeHandle   -> i64(d)
+    is Handle       -> i64(d)
     is SocketHandle -> i64(d)
 }

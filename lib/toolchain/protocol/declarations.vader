@@ -184,7 +184,14 @@ write_function :: fn(w: DeclWriter, d: AST.FnDecl) -> void {
     w.write_type_params(d.type_params)
     w.write_span(d.params_span)
     w.write_params(d.params)
+    w.write_optional(d.ellipsis, write_ellipsis)
+    w.write_decorators(d.result_decorators)
     w.write_optional_expr(d.return_type)
+}
+
+write_ellipsis :: fn(w: DeclWriter, ellipsis: AST.Ellipsis) -> void {
+    w.write_span(ellipsis.span)
+    w.out.write_integer(ellipsis.at)
 }
 
 // The parameters of a function or a lambda.
@@ -500,6 +507,10 @@ read_fn :: fn(d: DeclReader) -> AST.FnDecl | ProtocolError {
     type_params :: d.read_type_params() else return type_params
     params_span :: d.read_span() else return params_span
     params :: d.read_params() else return params
+    ellipsis :: d.read_optional(read_ellipsis) else is ProtocolError {
+        return ellipsis
+    }
+    result_decorators :: d.read_decorators() else return result_decorators
     return_type :: d.read_optional_expr() else is ProtocolError {
         return return_type
     }
@@ -512,12 +523,20 @@ read_fn :: fn(d: DeclReader) -> AST.FnDecl | ProtocolError {
         .params,
         .params_span,
         .return_type,
+        .result_decorators,
         .body = null,
         .decorators = head.decorators,
         .sam_synthetic = false,
         .is_expression_bodied = false,
         .materialized = false,
+        .ellipsis,
     }
+}
+
+read_ellipsis :: fn(d: DeclReader) -> AST.Ellipsis | ProtocolError {
+    span :: d.read_span() else return span
+    at :: d.fields.read_integer() else return at
+    return AST.Ellipsis { .span, .at }
 }
 
 read_params :: fn(d: DeclReader) -> AST.FnParam[] | ProtocolError = d.read_list(read_param)
@@ -836,6 +855,8 @@ SAMPLE :: """
     }
 
     Marker :: decorator {}
+
+    print_count :: fn(format: string, ..., count: i32) -> i32
     """
 
 sample_declarations :: fn() -> AST.Decl[] = parse_source(SAMPLE, "src/app.vader").program.decls
@@ -855,7 +876,7 @@ crossed :: fn(source: string) -> AST.Decl[] {
 @test
 test_declarations_read_back_as_written :: fn() -> void {
     decls :: crossed_sample()
-    assert_eq(decls.len(), 21)
+    assert_eq(decls.len(), 22)
     assert_eq(encode_declarations(decls), encode_declarations(crossing_sample()))
 }
 
@@ -940,7 +961,7 @@ test_a_decorator_crosses_as_written_with_its_module :: fn() -> void {
         H :: import "http"
 
         @H.Route(.Get, path = @comptime prefix("a"))
-        show :: fn(@c_out buffer: u8[]) -> void {}
+        show :: fn(@c(.Writes) buffer: u8[]) -> void {}
         """
     decls :: parse_source(source, "src/app.vader").program.decls.filter(crosses).collect()
     show :: decls[1]
@@ -961,7 +982,7 @@ test_a_decorator_crosses_as_written_with_its_module :: fn() -> void {
     assert_eq((route.qualifier else panic("`H.`")).name, "H")
     assert_eq(route.args[1].name else "", "path")
     assert(route.args[1].value is AST.CallExpr, "`prefix(\"a\")`, not its hidden constant")
-    assert_eq(crossed.params[0].decorators[0].name, "c_out")
+    assert_eq(crossed.params[0].decorators[0].name, "c")
 }
 
 // One declaration of each kind, a field and a parameter, each under a decorator:
@@ -1032,6 +1053,18 @@ test_a_struct_keeps_its_defaults_and_what_it_spreads :: fn() -> void {
     assert_eq(account.spreads.len(), 1)
     assert(account.spreads[0].base is AST.IdentExpr, "`...Base`")
     assert(account.fields[0].default is AST.StringLitExpr, "`= \"anonymous\"`")
+}
+
+@test
+test_an_extern_keeps_where_its_variadic_part_starts :: fn() -> void {
+    decls :: crossed_sample()
+    print_count :: decls[decls.len() - 1]
+    if print_count !is AST.FnDecl {
+        assert(false, "the last declaration is `print_count`")
+        return
+    }
+    ellipsis :: print_count.ellipsis else panic("`print_count` writes `...`")
+    assert_eq(ellipsis.at, 1)
 }
 
 @test

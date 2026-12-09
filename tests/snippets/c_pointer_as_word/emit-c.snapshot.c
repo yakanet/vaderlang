@@ -71,9 +71,12 @@ const size_t vader_type_info_count = 11;
 
 static void* vader_host_snippet$c_malloc(uint64_t a0) {
 	VADER_FOREIGN_ENTER("malloc");
-	void* r = malloc(a0);
+	const void* r = malloc(a0);
 	VADER_FOREIGN_LEAVE();
-	return r;
+	if (r == NULL) {
+		vader_trap("`malloc` returned NULL, which its declaration does not allow");
+	}
+	return (void*) r;
 }
 
 static void vader_host_snippet$c_free(void* a0) {
@@ -285,6 +288,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_init();
 	(void) argc;
 	(void) argv;
 	return vader_scheduler_exit((int) snippet$main());

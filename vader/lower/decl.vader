@@ -5,6 +5,7 @@ module "vader/lower"
 
 import "std/abort"
 import "std/collections"
+import "std/iter"
 import "vader/core/mangle"
 import "vader/core/mono"
 import "vader/lower/ir"
@@ -174,8 +175,8 @@ lower_fn_decl :: fn(
     }
     return_type :: return_type_of(fn_decl, types)
     entry :: stub_entry(fn_decl, typed)
-    if takes_enum_values(fn_decl, params, typed) {
-        return lower_extern_through_values(
+    if is_c_function(fn_decl) && needs_extern_wrapper(fn_decl, params.map((p) -> p.type).collect(), typed) {
+        return lower_extern_wrapper(
             project_ctx,
             entry,
             typed,

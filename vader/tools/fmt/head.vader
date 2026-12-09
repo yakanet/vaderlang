@@ -105,7 +105,7 @@ export format_field_head :: fn(source: string, f: p.StructField) -> NamedText {
 }
 
 /// Render a fn parameter on one line as its declaration writes it : `name: T`,
-/// `name: T = default`, `@c_out buf: u8[]`, `...rest: T[]`.
+/// `name: T = default`, `@c(.Writes) buf: u8[]`, `...rest: T[]`.
 ///
 /// @param source  the document the parameter's spans index into.
 /// @param fp      the parameter.
@@ -287,7 +287,7 @@ decorator_text :: fn(source: string, deco: p.Decorator) -> string {
 // parameters go one per line, each closed by a comma, the layout `vader fmt`
 // gives a parameter list too long for its line.
 display_head :: fn(source: string, d: p.Decl, head: string, width: i64) -> string {
-    if d is p.FnDecl && head.text_width() > width && d.params.len() > 0 {
+    if d is p.FnDecl && head.text_width() > width && written_params(d).len() > 0 {
         h :: head_printer(source)
         emit_fn_head(h, d, false)
         return h.finish()
@@ -302,8 +302,9 @@ emit_fn_head :: fn(h: Printer, d: p.FnDecl, inline: bool) -> void {
     h.write(" :: fn")
     h.emit_type_params(d.type_params)
     bounds :: ListBounds {}
-    h.emit_comma_list(d.params, "(", ")", false, inline, emit_fn_param, span_of_fn_param, bounds)
-    h.emit_type_expr_with_prefix(" -> ", d.return_type)
+    params :: written_params(d)
+    h.emit_comma_list(params, "(", ")", false, inline, emit_fn_param, span_of_fn_param, bounds)
+    h.emit_result(d)
 }
 
 // The heads of what `d` declares inside its braces : a struct's fields, an

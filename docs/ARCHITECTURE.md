@@ -67,6 +67,16 @@ the trait: the type checker checks it once there, `Self` a type parameter bounde
 by the trait, and the lowerer reads it for each impl as it reads a generic
 function for each instance (`vader/lower/inherited.vader`).
 
+The type checker settles every type alias before it types any value, and a module
+constant that chooses its type by the target (`@alias mode_t :: if VADER_OS ==
+.Darwin { u16 } else { u32 }`) settles with them. The comptime engine has not run
+yet, so the choice folds from the syntax alone (`vader/front/typecheck/target_choice.vader`):
+a condition compares `VADER_OS`, `VADER_ARCH` or `VADER_TARGET` with a variant, and an
+arm names variants. The target is the one the loader baked those constants for
+(`LoadedProject.baked_target`, carried to each `ResolvedModule`): the host in the
+language server's view of every target. The branches not taken are typed for their
+errors only.
+
 Once every module is parsed, and before any is collected, the loader runs the
 source stages (`vader/front/resolver/source_stages.vader`, the `Stage` of
 `toolchain/stage` at that point): each reads the files of a module that declare
@@ -479,8 +489,9 @@ is hit.
 An `@extern` declaration becomes a host import of the bytecode, which each backend
 binds its own way. The import's signature carries what its parameter decorators
 say: which parameters cross by address (`BcSignature.param_by_address`), which C
-writes (`param_c_out`), and where `...` starts (`BcImport.c_variadic_fixed`), so
-no backend reads a decorator. A mirror that `@c_out` writes crosses by address
+writes (`param_c_out`), which pointers C only reads though its prototype leaves out
+`const` (`param_reads_without_const`), and where `...` starts
+(`BcImport.c_variadic_fixed`), so no backend reads a decorator. A mirror that `@c(.Writes)` writes crosses by address
 too, which the bytecode emitter sets once every struct is reserved
 (`lend_written_mirrors`, `vader/emit/bytecode/emit.vader`).
 
@@ -494,13 +505,16 @@ and calls the foreign symbol, declared by the headers that `@c_header` or the
 takes every offset from the header.
 
 `_Static_assert` lines in the generated C pin each mirrored field's width, offset
-and, for an integer, signedness to the C field of that name, and each `@c_type` to
+and, for an integer, signedness to the C field of that name, and each `@c(type = ...)` to
 an integer as wide as the Vader one, or, on an array, to the width of one element
 and, through a `_Generic` that classes the named type, its signedness when it is an
 integer. `cc` checks what the declarations assume of the headers, at no run-time
 cost.
 
-A named function passed as a callback reaches C as its own symbol (`fn.addr`).
+A named function passed as a callback (`fn.addr`) reaches C as a thunk the
+emitter writes beside it (`vader/emit/c/closures.vader`): it traps when the calling
+thread has no heap of the program, turns each `const char *` into an interned
+`string`, and forwards.
 Each `CLibrary`'s shims go in their own C unit, with that library's headers only,
 so two libraries whose headers declare the same names bind in one program. Two
 constants of one `name` share a unit, which includes the headers of both: the
@@ -517,8 +531,12 @@ Vader fields at natural alignment (`vader/core/bytecode/c_layout.vader`), which 
 native asserts check against C. A call no trampoline covers
 (`vader/vm/adapters.vader`) goes through a C adapter
 (`vader/emit/c/adapters.vader`), compiled by `cc` with the same asserts before the
-program starts (`vader/pipeline/ffi_adapters.vader`). An import taking a callback
-is never adapted: the VM traps on its `fn.addr` first.
+program starts (`vader/pipeline/ffi_adapters.vader`). The test runner's worker
+compiles a snippet's C helpers into that library too, and an `@extern` with no
+`CLibrary` resolves there first. A callback reaches C
+as one of the fixed C functions of `runtime/c/rt/ffi.c`, each forwarding its slot
+number, six words and six doubles to `vader/vm/callbacks.vader`, which runs the
+function bound to that slot on a fresh register file.
 
 **WASM build.** An `@extern` naming a `WasmInterface` keeps the evaluated
 interface in `BcImport.wasm_interface`. The WASM emitter (`vader/emit/wasm/`)

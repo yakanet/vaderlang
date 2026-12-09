@@ -107,6 +107,10 @@ export RuntimeService :: enum(ServiceFacts) {
     // for. `VADER_OS` answers the latter and is a baked constant, not a service.
     TargetCurrentOs   { .member = "current_os", .during_call = .NothingMoves },
     TargetCurrentArch { .member = "current_arch", .during_call = .NothingMoves },
+    // The wrapper of an `@extern` whose result it copies: a string or an array,
+    // read from memory C holds, which allocates.
+    CStringAt   { .member = "c_string_at", .during_call = .MayCollect },
+    CElementsAt { .member = "c_elements_at", .during_call = .MayCollect },
     // std/env: the working directory of a `@comptime` evaluation, which the VM
     // running it holds; a read makes a string.
     ComptimeWorkingDirectory    { .member = "comptime_working_directory", .during_call = .MayCollect },

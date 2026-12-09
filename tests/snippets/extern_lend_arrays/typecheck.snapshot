@@ -14,10 +14,15 @@
   expr 11:45    SeqLitExpr     :: string[]
   expr 11:46    StringLitExpr  :: string
   expr 13:17    StringLitExpr  :: string
+  expr 14:21    DotVariantExpr :: CAccess
   expr 16:17    StringLitExpr  :: string
+  expr 17:21    DotVariantExpr :: CAccess
   expr 19:17    StringLitExpr  :: string
+  expr 20:20    DotVariantExpr :: CAccess
   expr 22:17    StringLitExpr  :: string
+  expr 23:20    DotVariantExpr :: CAccess
   expr 25:17    StringLitExpr  :: string
+  expr 26:18    DotVariantExpr :: CAccess
   expr 29:14    SeqLitExpr     :: bool[]
   expr 30:16    IdentExpr      :: bool[]
   expr 30:23    SeqLitExpr     :: bool[]

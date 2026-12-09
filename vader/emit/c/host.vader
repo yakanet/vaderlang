@@ -19,6 +19,7 @@
 
 module "vader/emit/c"
 
+import "std/abort"
 import "std/collections"
 import "std/iter"
 import "std/sort"
@@ -39,7 +40,7 @@ emit_import_shims :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
     // lands in the per-target imports header; a single file already carries them
     // with the other typedefs.
     if ctx.split {
-        emit_mirrored_struct_typedefs(ctx.module.types, ctx.struct_c_names, printer)
+        emit_mirrored_struct_typedefs(ctx.module.types, ctx.struct_c_names, false, printer)
     }
     if !ctx.library_units {
         emit_import_group(ctx, printer, ctx.module.imports)
@@ -94,7 +95,7 @@ emit_foreign_unit :: fn(ctx: EmitCtx, unit: string) -> string {
     imports :: imports_of_unit(ctx.module, unit)
     printer :: CPrinter {}
     printer.emit_preamble("${GENERATED_C_BANNER} ${foreign_unit_banner(imports)}")
-    emit_mirrored_struct_typedefs(ctx.module.types, ctx.struct_c_names, printer)
+    emit_mirrored_struct_typedefs(ctx.module.types, ctx.struct_c_names, true, printer)
     emit_import_group(ctx, printer, imports)
     return printer.printed_text()
 }
@@ -152,7 +153,7 @@ emit_import_group :: fn(ctx: EmitCtx, printer: CPrinter, imports: BcImport[]) ->
 }
 
 // The headers and `extern` declarations of the foreign symbols `imports` call,
-// and the assertions that hold the declarations to them: the `@c_type`
+// and the assertions that hold the declarations to them: the `@c(type = ...)`
 // spellings, and the layout of the mirrors that cross as `crossings` says.
 emit_foreign_declarations :: fn(
     printer: CPrinter, imports: BcImport[], types: BcType[], crossings: MirrorCrossings,
@@ -170,14 +171,14 @@ emit_foreign_declarations :: fn(
                 // it is a CONFLICTING DECLARATION the C compiler refuses, which
                 // is what blocked `WriteFile` against `<windows.h>` and
                 // `clock_gettime` against `<time.h>`.
-                for header in imp.c_headers {
-                    if !(header in headers) {
-                        headers.push(header)
-                    }
-                }
+                add_headers(headers, imp.c_headers)
             }
         }
     }
+    // The C type of a mirror is declared by the headers of its own library, which
+    // the imports that cross it need not include: `memcpy` may copy a `z_stream`.
+    add_mirror_headers(headers, crossings.lent, types)
+    add_mirror_headers(headers, crossings.copied, types)
     includes: CTopLevel[]: []
     for h in headers {
         includes.push(include_of(h))
@@ -190,12 +191,12 @@ emit_foreign_declarations :: fn(
         .comment = ["User @extern foreign symbols, resolved by the linker."],
         .items = extern_decls,
     })
-    // A `@c_type` renames a Vader integer for C : the VM hands the real callee
+    // A `@c(type = ...)` renames a Vader integer for C : the VM hands the real callee
     // the Vader width, in an integer register, so the C type must be an integer
     // of that width. Asserted for every declaration, not once per symbol: two
     // declarations of one symbol may spell it differently.
     printer.print_section(CSection {
-        .comment = ["`@c_type` spellings, checked against the C types."],
+        .comment = ["`@c(type = ...)` spellings, checked against the C types."],
         .items = c_type_asserts(imports, types),
     })
     // Layout assertions for every `@c_struct` a shim marshals. `cc` (which has
@@ -208,6 +209,25 @@ emit_foreign_declarations :: fn(
         .comment = ["`@c_struct` layout, checked against the real headers."],
         .items = c_struct_layout_asserts(types, crossings),
     })
+}
+
+// Add to `headers` each of `added` it lacks, in order.
+add_headers :: fn(headers: string[], added: string[]) -> void {
+    for header in added {
+        if !(header in headers) {
+            headers.push(header)
+        }
+    }
+}
+
+// Add to `headers` those of the library of each mirror in `crossed`.
+add_mirror_headers :: fn(headers: string[], crossed: Set<i32>, types: BcType[]) -> void {
+    for type_index in crossed {
+        t :: types[type_index]
+        if t is BcStruct {
+            add_headers(headers, t.c_headers)
+        }
+    }
 }
 
 // The `#include` an `@c_header` operand names : `<path>` is a system header,
@@ -229,7 +249,7 @@ include_of :: fn(operand: string) -> CInclude {
 ///
 /// One mirror can do both, through two declarations.
 MirrorCrossings :: struct {
-    /// Lent by address (`@c_address`, `@c_out`): C works on the shim's struct, and the
+    /// Lent by address (`@c(.Reads)`, `@c(.Writes)`): C works on the shim's struct, and the
     /// interpreter builds a block of its own for it.
     lent:   Set<i32>
     /// Copied by value: a parameter lent by neither, or a result.
@@ -342,17 +362,15 @@ push_member_copies :: fn(
         // `_Static_assert`. What it still allows is a member declared as a word
         // where a pointer was meant, which, for a member reserved and never
         // read, is the intent.
+        resource :: resource_at(f, types)
+        if resource != null {
+            push_resource_copy(types, resource, c_member, v_member, into_c, out)
+            continue
+        }
         // A `CPointer | null` is a box in Vader and a pointer in C, NULL for null.
         pointer_tag :: nullable_variant(types, f.type_index, .Pointer)
         if pointer_tag != null {
-            if into_c {
-                unboxed :: CParenthesized { .inner = pointer_of_box(v_member) }
-                pointer :: CCastToTypeOf { .model = c_member, .value = unboxed }
-                out.push(CAssign { .target = c_member, .value = pointer })
-            } else {
-                boxed :: box_expr(c_member, .Pointer, pointer_tag)
-                out.push(CAssign { .target = v_member, .value = null_or(c_member, boxed) })
-            }
+            out.push(pointer_copy(c_member, v_member, pointer_of_box(v_member), pointer_tag, into_c))
             continue
         }
         target :: if into_c { c_member } else { v_member }
@@ -360,6 +378,40 @@ push_member_copies :: fn(
         converted :: CCastToTypeOf { .model = target, .value = source }
         out.push(CAssign { .target, .value = converted })
     }
+}
+
+// Copy the address the resource `v_member` holds, an object of `resource`, to
+// or from the C member `c_member`. C reads NULL for a `null`; where C writes, the
+// wrapper of the call has put a resource of its own in every such field, so the
+// object is never NULL there.
+push_resource_copy :: fn(
+    types: BcType[], resource: BcStruct, c_member: CExpression, v_member: CExpression,
+    into_c: bool, out: CStatement[],
+) -> void {
+    holder :: CParenthesized { .inner = cast("${struct_c_name(resource.name)}*", v_member) }
+    address_field :: resource.fields[resource_address_rank(resource)]
+    address :: CMember { .base = holder, .member = "f_${address_field.name}", .arrow = true }
+    tag :: nullable_variant(types, address_field.type_index, .Pointer)
+        else panic("emit/c: the `address` of `CResource` is no `CPointer | null`")
+    held :: CConditional {
+        .condition = binary(.Equal, v_member, NULL_POINTER),
+        .then_value = NULL_POINTER,
+        .else_value = pointer_of_box(address),
+    }
+    out.push(pointer_copy(c_member, address, held, tag, into_c))
+}
+
+// The copy between the C pointer `c_member` and the `CPointer | null` box
+// `box`, of variant `tag`: `pointer` is the C pointer the box holds, which C
+// reads when `into_c`.
+pointer_copy :: fn(
+    c_member: CExpression, box: CExpression, pointer: CExpression, tag: i32, into_c: bool,
+) -> CStatement {
+    if into_c {
+        cast_pointer :: CCastToTypeOf { .model = c_member, .value = CParenthesized { .inner = pointer } }
+        return CAssign { .target = c_member, .value = cast_pointer }
+    }
+    return CAssign { .target = box, .value = null_or(c_member, box_expr(c_member, .Pointer, tag)) }
 }
 
 // The C pointer a `CPointer | null` box holds: NULL for null.
@@ -515,9 +567,10 @@ push_leaf_asserts :: fn(
 }
 
 // What a leaf `f` of the mirror `vader_ty` crosses as, for `sizeof`: the Vader
-// field, or a pointer for a `CPointer | null`, a box in Vader that crosses as one.
+// field, or a pointer for a `CPointer | null`, a box in Vader that crosses as one,
+// and for a resource, which crosses as the address it holds.
 leaf_c_width :: fn(types: BcType[], f: BcField, vader_ty: string) -> CExpression {
-    if is_nullable_pointer_field(f, types) {
+    if is_nullable_pointer_field(f, types) || resource_at(f, types) != null {
         return verbatim("void*")
     }
     return null_member(vader_ty, "f_${f.name}")
@@ -656,9 +709,10 @@ extern_parameter_type :: fn(imp: BcImport, types: BcType[], j: i64) -> string {
         // the callee wants one, is an ordinary declared parameter, so the
         // declaration transcribes the C prototype one-to-one, and a callee
         // wanting a NUL-terminated `LPCWSTR` gets exactly one argument.
-        // `@c_out` decides `void*` vs `const void*`, through
-        // `BcSignature.param_c_out`, and `@c_type` names what it points to.
-        return pointer_to(param_c_type(imp, j) else "void", writes)
+        // `@c(.Writes)` decides `void*` vs `const void*`, through
+        // `BcSignature.param_c_out`, and `@c(type = ...)` names what it points to.
+        // `@c(.Reads)` drops the `const` a prototype forgot.
+        return pointer_to(param_c_type(imp, j) else "void", writes || param_reads_without_const(sig, j))
     }
     mirror :: mirrored_c_struct(types, sig.param_types[j])
     if mirror != "" {
@@ -673,14 +727,32 @@ extern_parameter_type :: fn(imp: BcImport, types: BcType[], j: i64) -> string {
         return mirror
     }
     if param_is_by_address(sig, j) {
-        // `@c_address`: the callee takes `const T*`.
+        // `@c(.Reads)`: the callee takes `const T*`.
         return pointer_to(spilled_c_type(imp, j), writes)
     }
     if is_abi_nullable_pointer(types, sig.param_types[j]) {
         return "void*"
     }
+    if sig.params[j] == .String && param_reads_without_const(sig, j) {
+        return param_c_type(imp, j) else "char*"
+    }
     return param_c_type(imp, j) else extern_c_type(sig.params[j])
 }
+
+// The C type a shim holds the result of `imp` in: the one the foreign symbol
+// declares, but a pointer is held `const`, so that a callee returning
+// `const T*` fits as `T*` does. It is read without it: Vader writes through
+// neither.
+held_result_type :: fn(imp: BcImport, types: BcType[]) -> string {
+    declared :: extern_result_type(imp, types)
+    if declared == "void*" {
+        return HELD_POINTER
+    }
+    return declared
+}
+
+// How a shim holds a pointer result (`held_result_type`).
+HELD_POINTER :: "const void*"
 
 // The C type the foreign symbol declares for the result of `imp`.
 extern_result_type :: fn(imp: BcImport, types: BcType[]) -> string {
@@ -699,12 +771,12 @@ extern_result_type :: fn(imp: BcImport, types: BcType[]) -> string {
     return c_result_type(imp) else extern_c_type(bc_single_result(imp.signature))
 }
 
-// The C type of the temporary a `@c_address` scalar parameter is spilled to.
+// The C type of the temporary a `@c(.Reads)` scalar parameter is spilled to.
 spilled_c_type :: fn(imp: BcImport, j: i64) -> string =
     param_c_type(imp, j) else c_type_for_val_bare(imp.signature.params[j])
 
-// The address of `p<j>`, the temporary a `@c_address` scalar is spilled to. Typed
-// when `@c_type` names the C type, so that a header checks it against its
+// The address of `p<j>`, the temporary a `@c(.Reads)` scalar is spilled to. Typed
+// when `@c(type = ...)` names the C type, so that a header checks it against its
 // prototype. `(void*)` otherwise: a Vader `u32` is `uint32_t` while Win32 spells
 // the same 32 bits `unsigned long`, distinct pointer types to C, which rejects
 // the mismatch, and `void*` converts to either.
@@ -716,7 +788,7 @@ spilled_address :: fn(imp: BcImport, j: i64) -> CExpression {
     return address
 }
 
-// One `_Static_assert` per distinct `@c_type` of the extern `imports` and the
+// One `_Static_assert` per distinct `@c(type = ...)` of the extern `imports` and the
 // Vader type it renames, or the array element it names.
 c_type_asserts :: fn(imports: BcImport[], types: BcType[]) -> CTopLevel[] {
     out: CTopLevel[]: []
@@ -725,7 +797,17 @@ c_type_asserts :: fn(imports: BcImport[], types: BcType[]) -> CTopLevel[] {
         sig :: imp.signature
         for j in 0..<sig.params.len() {
             spelling :: param_c_type(imp, j) else continue
-            if is_abi_array(types, sig.param_types[j]) {
+            if lent_pointer_tag(types, sig.param_types[j]) != null {
+                // An array of `CPointer | null` crosses as a copy of C pointers.
+                push_width_assert(
+                    spelling,
+                    "void*",
+                    number(1),
+                    "@c(type = ${spelling}) names the elements of void*[]",
+                    seen,
+                    out,
+                )
+            } else if is_abi_array(types, sig.param_types[j]) {
                 element :: val_type_of_field(types, array_element_tag(types, sig.param_types[j]))
                 push_pointee_assert(spelling, element, seen, out)
             } else {
@@ -743,7 +825,7 @@ push_c_type_assert :: fn(spelling: string, val: ValType, seen: string[], out: CT
     vader_type :: c_type_for_val_bare(val)
     // An integer type truncates `0.5` to `0` ; a floating one keeps it.
     integral :: binary(.Equal, cast(spelling, verbatim("0.5")), number(0))
-    message :: "@c_type(${spelling}) is an integer as wide as ${vader_type}"
+    message :: "@c(type = ${spelling}) is an integer as wide as ${vader_type}"
     push_width_assert(spelling, vader_type, integral, message, seen, out)
 }
 
@@ -758,7 +840,7 @@ push_pointee_assert :: fn(
     out: CTopLevel[],
 ) -> void {
     vader_type :: c_type_for_val_bare(val)
-    message :: "@c_type(${spelling}) names the elements of ${vader_type}[]"
+    message :: "@c(type = ${spelling}) names the elements of ${vader_type}[]"
     push_width_assert(spelling, vader_type, pointee_signedness(spelling, val), message, seen, out)
 }
 
@@ -950,6 +1032,12 @@ shim_body :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
     .BytesToString -> return [returning("vader_string_as_string", [cast("vader_array_t*", a0)])]
     // std/core: one host per type copied.
     .DeepCopy -> return [deep_copy_return(imp.signature.params[0])]
+    // The wrapper of an `@extern` whose result C hands out: a copy.
+    .CStringAt -> {
+        text :: cast("const char*", integer_as_address(a0))
+        return [returning("vader_atom_intern", [text, call("strlen", [text])])]
+    }
+    .CElementsAt -> return [elements_at_return(imp, types)]
 
     // std/runtime: GC introspection.
     .RuntimeCollect          -> return [perform("vader_gc_collect", [])]
@@ -1048,6 +1136,29 @@ foreign_shim_body :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
 // `a<j>`, the shim's `j`-th parameter.
 argument :: fn(j: i64) -> CExpression = verbatim("a${j}")
 
+// What a `c_elements_at` host returns: the array of its result type holding the
+// `a1` elements C holds at `a0`. Each is a number, `bool` or `char`, which an
+// array keeps raw at the width C wrote it.
+elements_at_return :: fn(imp: BcImport, types: BcType[]) -> CStatement {
+    array :: imp.signature.result_types[0]
+    element :: array_element_tag(types, array)
+    kind :: array_kind_of(types[element])
+    if typed_array_fill_for(kind) == null {
+        return trap("c_elements_at: an element C does not write as it is stored")
+    }
+    copied :: call(
+        "vader_c_elements",
+        [
+            unsigned(i64(array)),
+            argument(0),
+            argument(1),
+            unsigned(i64(array_kind_index(kind))),
+            unsigned(i64(element)),
+        ],
+    )
+    return CReturn { .value = cast("void*", copied) }
+}
+
 // What a `deep_copy` host returns of `a0`, carried as `carried`: a reference or a
 // box goes through the runtime's walk, any other value is its own copy.
 deep_copy_return :: fn(carried: ValType) -> CStatement = match carried {
@@ -1136,7 +1247,7 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
         pointer_tag :: lent_pointer_tag(types, sig.param_types[j])
         if pointer_tag != null {
             // An array of `CPointer | null` holds boxes C cannot read: it lends a
-            // copy as C pointers, which a `@c_out` writes back from. The copy is
+            // copy as C pointers, which a `@c(.Writes)` writes back from. The copy is
             // off the heap, and the array is rooted for the write-back.
             lent :: verbatim("p${j}")
             array :: cast("vader_array_t*", a)
@@ -1180,7 +1291,7 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
             // the RIGHT value for an unnamed member, but it is a defined one, and
             // a wrong answer beats undefined behaviour.
             before.push(declaration(mirror, "p${j}", initializer_list([number(0)])))
-            // Filled BEFORE the call either way. `@c_out` says C writes; it does not
+            // Filled BEFORE the call either way. `@c(.Writes)` says C writes; it does not
             // say the value is meaningless on entry, and a C parameter is often
             // IN-OUT: `poll` reads `fd` and `events` to decide what to watch and
             // writes `revents`. Filling a pure-out parameter costs one copy the
@@ -1188,7 +1299,7 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
             push_member_copies(types, fields, spilled, object, true, before, 0)
             if !param_is_by_address(sig, j) {
                 // By value: C receives a copy of the spilled struct, and the
-                // typecheck refuses `@c_out` here, so nothing travels back.
+                // typecheck refuses `@c(.Writes)` here, so nothing travels back.
                 call_args.push(spilled)
                 continue
             }
@@ -1211,7 +1322,7 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
         } else if sig.params[j] == .String {
             before.push(declaration("const char*", "c${j}", call("vader_string_to_cstr", [a])))
             frees.push(perform("vader_cstr_free_for", [a, verbatim("c${j}")]))
-            call_args.push(verbatim("c${j}"))
+            call_args.push(read_string_argument(imp, types, j))
         } else {
             call_args.push(renamed_argument(imp, j, a))
         }
@@ -1247,7 +1358,7 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
         runner :: verbatim(relay_runner_name(imp))
         frame :: address_of(verbatim("__relay_frame"))
         before.push(perform("vader_relay_call", [verbatim("__relay"), runner, frame]))
-        relayed :: forwarded_result(sig, types, read_back(imp, verbatim("__relay_frame.r")))
+        relayed :: forwarded_result(imp, types, read_back(imp, verbatim("__relay_frame.r")))
         if bc_single_result(sig) != .Void {
             before.push(relayed.capture)
         }
@@ -1261,7 +1372,7 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
         return before
     }
     forwarded :: read_back(imp, call(imp.extern_name, call_args))
-    handled :: forwarded_result(sig, types, forwarded)
+    handled :: forwarded_result(imp, types, forwarded)
     before.push(perform("VADER_FOREIGN_ENTER", [verbatim("\"${imp.extern_name}\"")]))
     before.push(handled.capture)
     before.push(perform("VADER_FOREIGN_LEAVE", []))
@@ -1297,7 +1408,7 @@ relay_declarations :: fn(ctx: EmitCtx, imp: BcImport) -> CTopLevel[] {
     if bc_single_result(sig) == .Void {
         run.push(CExpressionStatement { .expression = forwarded })
     } else {
-        fields.push(CField { .type = extern_result_type(imp, types), .name = "r" })
+        fields.push(CField { .type = held_result_type(imp, types), .name = "r" })
         run.push(CAssign { .target = verbatim("f->r"), .value = forwarded })
     }
     // C has no empty struct.
@@ -1320,7 +1431,7 @@ relay_declarations :: fn(ctx: EmitCtx, imp: BcImport) -> CTopLevel[] {
 }
 
 // The call `forwarded` as the shim's own result type : converted back from the
-// `@c_type` the callee declares, when it declares one.
+// `@c(type = ...)` the callee declares, when it declares one.
 read_back :: fn(imp: BcImport, forwarded: CExpression) -> CExpression {
     if c_result_type(imp) == null {
         return forwarded
@@ -1328,7 +1439,17 @@ read_back :: fn(imp: BcImport, forwarded: CExpression) -> CExpression {
     return cast(c_type_for_val_bare(bc_single_result(imp.signature)), forwarded)
 }
 
-// Argument `a` of parameter `j`, converted to the `@c_type` the callee declares
+// The C string of the `string` parameter `j`, `c{j}`, as the callee takes it:
+// without its `const` when `@c(.Reads)` says C only reads it all the same.
+read_string_argument :: fn(imp: BcImport, types: BcType[], j: i64) -> CExpression {
+    held :: verbatim("c${j}")
+    if !param_reads_without_const(imp.signature, j) {
+        return held
+    }
+    return cast(extern_parameter_type(imp, types, j), held)
+}
+
+// Argument `a` of parameter `j`, converted to the `@c(type = ...)` the callee declares
 // for it when it declares one.
 renamed_argument :: fn(imp: BcImport, j: i64, a: CExpression) -> CExpression {
     spelling :: param_c_type(imp, j) else return a
@@ -1347,20 +1468,23 @@ ForwardedResult :: struct {
 
 // The capture, conversion and return of an `@extern` call's result, by the
 // shape of the declared result type.
-forwarded_result :: fn(sig: BcSignature, types: BcType[], forwarded: CExpression) -> ForwardedResult {
+forwarded_result :: fn(imp: BcImport, types: BcType[], forwarded: CExpression) -> ForwardedResult {
+    sig :: imp.signature
     result :: verbatim("r")
     out :: verbatim("out")
     result_type :: bc_single_result_type(sig)
     if bc_single_result(sig) == .Void {
         return ForwardedResult { .capture = CExpressionStatement { .expression = forwarded } }
     }
+    // A pointer is held `const` (`held_result_type`), and read without it.
+    pointer :: cast("void*", result)
     pointer_tag :: nullable_variant(types, result_type, .Pointer)
     if pointer_tag != null {
         // Symmetric with the parameter side : a bare `void*` comes back, and
         // `NULL` becomes the union's null variant rather than a tagged pointer.
-        boxed :: box_expr(result, .Pointer, pointer_tag)
+        boxed :: box_expr(pointer, .Pointer, pointer_tag)
         return ForwardedResult {
-            .capture = declaration("void*", "r", forwarded),
+            .capture = declaration(HELD_POINTER, "r", forwarded),
             .returned = null_or(result, boxed),
         }
     }
@@ -1389,18 +1513,15 @@ forwarded_result :: fn(sig: BcSignature, types: BcType[], forwarded: CExpression
         // also have been the only claim on this boundary that `cc` could not
         // check.
         //
-        // NULL interns as the empty string: a bare `string` carries no null
-        // variant. A callee that must distinguish absent from empty is declared
-        // `string | null`, handled by the branch above.
-        empty :: call("vader_atom_intern", [verbatim("\"\""), number(0)])
-        atom :: CConditional {
-            .condition = binary(.Equal, result, NULL_POINTER),
-            .then_value = empty,
-            .else_value = interned(result),
-        }
+        // A bare `string` says C never returns NULL there: a callee whose NULL
+        // means something is declared `string | null`, handled by the branch
+        // above.
         return ForwardedResult {
             .capture = declaration("const char*", "r", forwarded),
-            .settle = [declaration("vader_string_t", "out", atom)],
+            .settle = [
+                undeclared_null_trap(imp, result),
+                declaration("vader_string_t", "out", interned(result)),
+            ],
             .returned = out,
         }
     }
@@ -1408,10 +1529,24 @@ forwarded_result :: fn(sig: BcSignature, types: BcType[], forwarded: CExpression
     if mirror != "" {
         return mirror_result(types, result_type, mirror, forwarded)
     }
-    return ForwardedResult {
-        .capture = declaration(c_type_for_val_bare(bc_single_result(sig)), "r", forwarded),
-        .returned = result,
+    value :: bc_single_result(sig)
+    // A pointer declared without `| null`, a handle's included, as a string is.
+    if value == .Pointer {
+        return ForwardedResult {
+            .capture = declaration(HELD_POINTER, "r", forwarded),
+            .settle = [undeclared_null_trap(imp, result)],
+            .returned = pointer,
+        }
     }
+    capture :: declaration(c_type_for_val_bare(value), "r", forwarded)
+    return ForwardedResult { .capture, .returned = result }
+}
+
+// `if (result == NULL) vader_trap(...)`: the NULL a result declared without
+// `| null` cannot carry stops the program.
+undeclared_null_trap :: fn(imp: BcImport, result: CExpression) -> CStatement = CIf {
+    .condition = binary(.Equal, result, NULL_POINTER),
+    .then_block = CBlock { .body = [trap(undeclared_null_message(imp.extern_name))] },
 }
 
 // `pointer == NULL ? vader_box_null() : boxed`: a nullable result as a box.

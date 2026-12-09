@@ -1,0 +1,15 @@
+module "snippet"
+
+// The `type` of `@c` names the C type a foreign callee declares for an INTEGER,
+// or for what an ARRAY points to : a `string` already crosses as `const char*`,
+// a float travels in a float register. A `@c` that gives no field says nothing.
+@extern(symbol = "puts")
+c_puts :: fn(@c(type = "char*") s: string) -> i32
+
+@extern(symbol = "fabs")
+c_fabs :: fn(@c(type = "double") x: f64) -> f64
+
+@extern(symbol = "abs")
+c_abs :: fn(@c n: i32) -> i32
+
+main :: fn() -> i32 = c_abs(c_puts("x")) + i32(c_fabs(1.0))

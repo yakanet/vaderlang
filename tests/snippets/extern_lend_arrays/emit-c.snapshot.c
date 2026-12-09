@@ -836,36 +836,48 @@ static void* vader_host_snippet$copy_bools(void* a0, void* a1, uint64_t a2) {
 	vader_slice_t s0 = vader_array_bytes((vader_array_t*) a0);
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	VADER_FOREIGN_ENTER("memcpy");
-	void* r = memcpy((void*) s0.ptr, s1.ptr, a2);
+	const void* r = memcpy((void*) s0.ptr, s1.ptr, a2);
 	VADER_FOREIGN_LEAVE();
-	return r;
+	if (r == NULL) {
+		vader_trap("`memcpy` returned NULL, which its declaration does not allow");
+	}
+	return (void*) r;
 }
 
 static void* vader_host_snippet$copy_chars(void* a0, void* a1, uint64_t a2) {
 	vader_slice_t s0 = vader_array_bytes((vader_array_t*) a0);
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	VADER_FOREIGN_ENTER("memcpy");
-	void* r = memcpy((void*) s0.ptr, s1.ptr, a2);
+	const void* r = memcpy((void*) s0.ptr, s1.ptr, a2);
 	VADER_FOREIGN_LEAVE();
-	return r;
+	if (r == NULL) {
+		vader_trap("`memcpy` returned NULL, which its declaration does not allow");
+	}
+	return (void*) r;
 }
 
 static void* vader_host_snippet$copy_f32s(void* a0, void* a1, uint64_t a2) {
 	vader_slice_t s0 = vader_array_bytes((vader_array_t*) a0);
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	VADER_FOREIGN_ENTER("memcpy");
-	void* r = memcpy((void*) s0.ptr, s1.ptr, a2);
+	const void* r = memcpy((void*) s0.ptr, s1.ptr, a2);
 	VADER_FOREIGN_LEAVE();
-	return r;
+	if (r == NULL) {
+		vader_trap("`memcpy` returned NULL, which its declaration does not allow");
+	}
+	return (void*) r;
 }
 
 static void* vader_host_snippet$copy_f64s(void* a0, void* a1, uint64_t a2) {
 	vader_slice_t s0 = vader_array_bytes((vader_array_t*) a0);
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	VADER_FOREIGN_ENTER("memcpy");
-	void* r = memcpy((void*) s0.ptr, s1.ptr, a2);
+	const void* r = memcpy((void*) s0.ptr, s1.ptr, a2);
 	VADER_FOREIGN_LEAVE();
-	return r;
+	if (r == NULL) {
+		vader_trap("`memcpy` returned NULL, which its declaration does not allow");
+	}
+	return (void*) r;
 }
 
 static uint64_t vader_host_snippet$to_wide(void* a0, vader_string_t a1, uint64_t a2) {
@@ -2200,6 +2212,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_init();
 	(void) argc;
 	(void) argv;
 	return vader_scheduler_exit((int) snippet$main());

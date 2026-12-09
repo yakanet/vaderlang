@@ -34,12 +34,27 @@ import "toolchain/span"
 is_primitive_type_name :: fn(name: string) -> bool =
     (is_scalar_type_name(name) && name != "null") || name == "type"
 
+/// What the typed analysis of the whole project bound in one document, cached
+/// for its very text: the names the file alone cannot resolve, which it imports
+/// or another file of its module declares.
+export ProjectIdents :: struct {
+    /// Every identifier the project's resolution bound, keyed by `Span.hash()`.
+    idents: Map<u64, Symbol>
+    /// The document's file, as the project's spans name it.
+    file:   string
+}
+
 /// Walk every AST node of the document `idx` holds, pushing a `RawToken` for
 /// each identifier. The walk runs in two phases: `AST.inspect` and the `Painter`
 /// tag every ident by position, then the resolver-refinement pass overrides
 /// tokens whose ident resolves to a Symbol with a kind that Phase 1
 /// couldn't infer (most notably Param vs Local).
-collect_ast_idents :: fn(idx: DocIndex, out: RawToken[]) -> void {
+///
+/// @param idx      the document.
+/// @param project  what the project's analysis bound in it, null when none is
+///                 cached for this text.
+/// @param out      the tokens, appended to.
+collect_ast_idents :: fn(idx: DocIndex, project: ProjectIdents | null, out: RawToken[]) -> void {
     program :: idx.program
     painter :: Painter { .out }
     visit :: (n: AST.Node) -> paint(painter, n)
@@ -59,7 +74,7 @@ collect_ast_idents :: fn(idx: DocIndex, out: RawToken[]) -> void {
     for d in program.decls {
         AST.inspect(d, visit)
     }
-    refine_via_resolver(idx, out)
+    refine_via_resolver(idx, project, out)
 }
 
 /// Walk every ident through the body-resolver and override matching Phase-1
@@ -73,9 +88,10 @@ collect_ast_idents :: fn(idx: DocIndex, out: RawToken[]) -> void {
 /// constant. Seeding also gets shadowing right for free: `Scope.lookup` walks
 /// innermost-out, so a local shadowing a const name still resolves to the local.
 ///
-/// Sibling-file and imported names remain unresolved (they need the project's
-/// module graph) and keep the `Variable` fallback.
-refine_via_resolver :: fn(idx: DocIndex, out: RawToken[]) -> void {
+/// Sibling-file and imported names need the project's module graph: `project`
+/// resolves them when its analysis is cached, and they keep the `Variable`
+/// fallback otherwise.
+refine_via_resolver :: fn(idx: DocIndex, project: ProjectIdents | null, out: RawToken[]) -> void {
     program :: idx.program
     uri :: idx.uri
     li :: idx.line_index
@@ -84,6 +100,7 @@ refine_via_resolver :: fn(idx: DocIndex, out: RawToken[]) -> void {
     none :: Map<string, Symbol> {}
     seed :: file_root_scope(none, collected, collected.files[0], Map<string, LoadedModule> {}, none)
     resolved :: resolve_program(program, seed, uri, factory)
+    declared :: declared_values(resolved)
     for i in 0..<out.len() {
         rt :: out[i]
         // `idents` is keyed by `Span.hash()` = (file, line, codepoint column), so
@@ -92,18 +109,50 @@ refine_via_resolver :: fn(idx: DocIndex, out: RawToken[]) -> void {
         column :: span_column(li, rt.line, rt.start_offset)
         probe_pos :: Position { .file = uri, .offset = 0, .line = rt.line + 1, .column }
         probe :: Span { .start = probe_pos, .end = probe_pos }
-        hit :: resolved.idents[probe.hash()]
-        match hit {
-            is Symbol -> {
-                // Only the token type + modifiers are refined ; offsets stay
-                // canonical and column/length are still derived later by
-                // `reencode_columns`.
-                out[i].token_type = token_type_of_symbol(hit.kind)
-                out[i].modifiers = modifiers_of_symbol(hit)
-            }
-            is null -> {}
+        hit :: symbol_at(resolved, declared, project, probe, rt.token_type) else continue
+        // Only the token type + modifiers are refined ; offsets stay canonical
+        // and column/length are still derived later by `reencode_columns`.
+        out[i].token_type = token_type_of_symbol(hit.kind)
+        out[i].modifiers = modifiers_of_symbol(hit, resolved)
+    }
+}
+
+// The symbol the token of `kind` at `probe` reads or declares, null for neither.
+// A declaration's name is no `IdentExpr`, so it is found through `declared`, and
+// only on a token Phase 1 painted as a value: a symbol's `defined_at` may start
+// on a keyword. A name nothing reads is in neither and keeps Phase 1's paint. A
+// variable the file leaves unbound is asked of `project`.
+symbol_at :: fn(
+    resolved: ResolvedFile,
+    declared: Map<u64, Symbol>,
+    project: ProjectIdents | null,
+    probe: Span,
+    kind: TokenType,
+) -> Symbol | null {
+    key :: probe.hash()
+    read :: resolved.idents[key]
+    if read != null || (kind != .Variable && kind != .Parameter) {
+        return read
+    }
+    local :: declared[key]
+    if local == null && project != null && kind == .Variable {
+        at :: Position { ...probe.start, .file = project.file }
+        return project.idents[Span { .start = at, .end = at }.hash()]
+    }
+    return local
+}
+
+// Each value a read of the file binds, keyed by where its name is declared: a
+// local, a parameter, a pattern binding or a module constant.
+declared_values :: fn(resolved: ResolvedFile) -> Map<u64, Symbol> {
+    out :: Map<u64, Symbol> {}
+    for sym in resolved.idents.values() {
+        if is_local_binding(sym.kind) || is_frozen_const(sym) {
+            at :: sym.defined_at else continue
+            out[at.hash()] = sym
         }
     }
+    return out
 }
 
 /// Map a `SymbolKind` to the LSP token type the wire format expects ; a kind
@@ -119,13 +168,20 @@ token_type_of_symbol :: fn(k: SymbolKind) -> TokenType = match k {
 /// Modifier bitmask for a symbol, `0` for kinds carrying none.
 ///
 /// A module const is `static` + `readonly`, the pair clients resolve to their
-/// "constant" colour (LSP4IJ -> `CONSTANT`); without it a `SCREAMING_SNAKE` const
-/// read as a plain (and worse, reassignable) local.
-modifiers_of_symbol :: fn(sym: Symbol) -> i32 {
-    if !is_frozen_const(sym) {
-        return 0
+/// "constant" colour (LSP4IJ -> `CONSTANT`). A local, a parameter or a pattern
+/// binding no assignment of the file rebinds is `readonly`: a client may mark a
+/// variable without it as reassigned (LSP4IJ underlines it).
+///
+/// @param sym       the symbol a token reads or declares.
+/// @param resolved  the file's resolution, which knows what is rebound.
+modifiers_of_symbol :: fn(sym: Symbol, resolved: ResolvedFile) -> i32 {
+    if is_frozen_const(sym) {
+        return modifier_bit(.Static) | modifier_bit(.Readonly)
     }
-    return modifier_bit(.Static) | modifier_bit(.Readonly)
+    if is_local_binding(sym.kind) && sym.id in resolved.rebind_free {
+        return modifier_bit(.Readonly)
+    }
+    return 0
 }
 
 // ---- raw-token helpers ----------------------------------------------------

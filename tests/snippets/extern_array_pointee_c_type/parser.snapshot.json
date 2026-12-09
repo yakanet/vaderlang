@@ -126,10 +126,18 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_type",
+                "name": "c",
                 "args": [
                   {
                     "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Writes"
+                    },
+                    "spread": false
+                  },
+                  {
+                    "name": "type",
                     "value": {
                       "kind": "StringLitExpr",
                       "parts": [
@@ -142,10 +150,6 @@
                     "spread": false
                   }
                 ]
-              },
-              {
-                "name": "c_out",
-                "args": []
               }
             ]
           }
@@ -203,10 +207,18 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_type",
+                "name": "c",
                 "args": [
                   {
                     "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Writes"
+                    },
+                    "spread": false
+                  },
+                  {
+                    "name": "type",
                     "value": {
                       "kind": "StringLitExpr",
                       "parts": [
@@ -219,10 +231,6 @@
                     "spread": false
                   }
                 ]
-              },
-              {
-                "name": "c_out",
-                "args": []
               }
             ]
           }

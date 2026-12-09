@@ -120,6 +120,37 @@ test_an_inlay_hint_of_a_comptime_constant_stays_on_its_operator :: fn() -> void 
     assert_eq(labelled(starting_with(hints, "i32")).join(", "), "i32 2:14")
 }
 
+DESTRUCTURING_HINT_SOURCE :: r"""
+    module "demo"
+
+    split :: fn(text: string) -> [i32, string, [bool, f64]] = [text.byte_len(), text, [true, 1.5]]
+
+    names :: fn() -> string[] = ["a", "b", "c"]
+
+    main :: fn() -> i32 {
+        [count, _, [flag, ratio]] :: split("abc")
+        [head, ...tail] :: names()
+        return count
+    }
+    """
+
+// Each name a binding destructures takes its type after it, nested ones and a
+// rest too; a `_` takes none.
+@test
+test_inlay_hints_follow_each_destructured_name :: fn() -> void {
+    source :: DESTRUCTURING_HINT_SOURCE
+    results :: drive("hints_destructuring", source, [whole_document(source)])
+    hints :: array_at(results[0], [])
+    expected: string[]: [
+        ": bool ${display_spot(position_of(source, ", ratio]"))}",
+        ": f64 ${display_spot(position_of(source, "]] ::"))}",
+        ": i32 ${display_spot(position_of(source, ", _, ["))}",
+        ": string ${display_spot(position_of(source, ", ...tail"))}",
+        ": string[] ${display_spot(position_of(source, "] :: names"))}",
+    ]
+    assert_eq(labelled(starting_with(hints, ": ")).join(" | "), expected.join(" | "))
+}
+
 RETURN_HINT_SOURCE :: r"""
     module "demo"
 

@@ -1279,7 +1279,11 @@ parse_fn_decl :: fn(p: Parser, decorators: Decorator[], visibility: Visibility, 
     sig :: p.parse_fn_signature_params()
     p.reject_destructured_parameters(sig.params)
     return_type: TypeExpr | null = null
-    if p.match_kind(.Arrow) != null { return_type = p.parse_type() }
+    result_decorators: Decorator[] = []
+    if p.match_kind(.Arrow) != null {
+        result_decorators = p.parse_decorators()
+        return_type = p.parse_type()
+    }
     tail :: p.parse_fn_body_tail()
     return FnDecl {
         .span                 = p.span_of(name_tok, p.peek_at(-1)),
@@ -1290,12 +1294,14 @@ parse_fn_decl :: fn(p: Parser, decorators: Decorator[], visibility: Visibility, 
         .params               = sig.params,
         .params_span          = sig.span,
         .return_type,
+        .result_decorators,
         .body                 = tail.body,
         .decorators,
         .sam_synthetic        = false,
         .is_expression_bodied = tail.is_expression_bodied,
         .materialized         = false,
         .trailing_comma       = sig.trailing_comma,
+        .ellipsis             = sig.ellipsis,
     }
 }
 
@@ -1348,7 +1354,11 @@ parse_fn_decl_inside_trait :: fn(p: Parser) -> FnDecl | null {
     sig :: p.parse_fn_signature_params()
     p.reject_destructured_parameters(sig.params)
     return_type: TypeExpr | null = null
-    if p.match_kind(.Arrow) != null { return_type = p.parse_type() }
+    result_decorators: Decorator[] = []
+    if p.match_kind(.Arrow) != null {
+        result_decorators = p.parse_decorators()
+        return_type = p.parse_type()
+    }
     tail :: p.parse_fn_body_tail()
     return FnDecl {
         .span                 = p.span_of(name_tok, p.peek_at(-1)),
@@ -1359,12 +1369,14 @@ parse_fn_decl_inside_trait :: fn(p: Parser) -> FnDecl | null {
         .params               = sig.params,
         .params_span          = sig.span,
         .return_type,
+        .result_decorators,
         .body                 = tail.body,
         .decorators,
         .sam_synthetic        = false,
         .is_expression_bodied = tail.is_expression_bodied,
         .materialized         = false,
         .trailing_comma       = sig.trailing_comma,
+        .ellipsis             = sig.ellipsis,
         .doc,
     }
 }
@@ -1374,6 +1386,7 @@ FnSignature :: struct {
     /// From the `(` to the `)`, both included.
     span:           Span
     trailing_comma: bool = false
+    ellipsis:       Ellipsis | null = null
 }
 
 // A parsed comma-separated list plus whether the source ended it with a
@@ -1388,6 +1401,7 @@ CommaList :: struct<T> {
 parse_fn_signature_params :: fn(p: Parser) -> FnSignature {
     params: FnParam[]: []
     trailing := false
+    ellipsis: Ellipsis | null = null
     open :: p.expect(.LParen, "`(` after function name")
     p.skip_newlines()
     if !p.check(.RParen) {
@@ -1405,11 +1419,22 @@ parse_fn_signature_params :: fn(p: Parser) -> FnSignature {
             }
             first = false
 
+            // A `...` alone marks where the variadic part of a C prototype starts.
+            if p.check(.DotDotDot)
+                && (p.check_at(.Comma, 1) || p.check_at(.RParen, 1) || p.check_at(.Newline, 1)) {
+                dots :: p.advance()
+                if ellipsis != null {
+                    p.error(.ExpectedToken, dots.span, "a parameter list writes one `...`")
+                }
+                ellipsis = Ellipsis { .span = dots.span, .at = params.len() }
+                continue
+            }
+
             start_tok :: p.peek()
             // Decorators come before the name, as everywhere else. Which ones
             // are ACCEPTED is a typecheck question, not a parse one: the
             // parser's job is to carry them to a pass that knows the context
-            // (only an `@extern` declaration admits `@c_address`).
+            // (only an `@extern` declaration admits `@c(.Reads)`).
             param_decorators :: p.parse_decorators()
             is_variadic := false
             if p.check(.Dot) && p.check_at(.Dot, 1) && p.check_at(.Dot, 2) {
@@ -1475,6 +1500,7 @@ parse_fn_signature_params :: fn(p: Parser) -> FnSignature {
         .params,
         .span           = p.span_of(open, close),
         .trailing_comma = trailing,
+        .ellipsis,
     }
 }
 
@@ -3890,7 +3916,7 @@ peek_lambda_without_fn :: fn(p: Parser) -> bool {
 parse_lambda_without_fn :: fn(p: Parser) -> LambdaExpr {
     start :: p.peek()
     sig :: p.parse_fn_signature_params()
-    p.reject_lambda_parameter_extras(sig.params)
+    p.reject_lambda_parameter_extras(sig)
     p.expect(.Arrow, "`->` between lambda params and body")
     body_expr :: p.parse_expr(0)
     body :: wrap_as_block(body_expr)
@@ -3980,8 +4006,12 @@ reject_destructured_parameters :: fn(p: Parser, params: FnParam[]) -> void {
 
 // What a parameter of a lambda cannot carry: a decorator, which no pass reads
 // there, and a default, which no call through a function type fills.
-reject_lambda_parameter_extras :: fn(p: Parser, params: FnParam[]) -> void {
-    for param in params {
+reject_lambda_parameter_extras :: fn(p: Parser, sig: FnSignature) -> void {
+    ellipsis :: sig.ellipsis
+    if ellipsis != null {
+        p.error(.ExpectedToken, ellipsis.span, "a lambda has no C prototype for `...` to mark")
+    }
+    for param in sig.params {
         for d in param.decorators {
             p.error(
                 .UnknownDecoratorPlacement,
@@ -4244,7 +4274,7 @@ parse_arm_body :: fn(p: Parser) -> ArmBody {
 parse_lambda :: fn(p: Parser) -> LambdaExpr {
     start :: p.advance()  // `fn`
     sig :: p.parse_fn_signature_params()
-    p.reject_lambda_parameter_extras(sig.params)
+    p.reject_lambda_parameter_extras(sig)
     return_type: TypeExpr | null = null
     if p.match_kind(.Arrow) != null { return_type = p.parse_type() }
     // A missing body is reported by `parse_block`.

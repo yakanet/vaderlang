@@ -159,6 +159,8 @@ export DerivedRole :: enum {
     ScalarisedCopy
     /// The import an `@extern` value reaches its foreign symbol through.
     ExternImport
+    /// The Vader function that calls an `@extern` taken as a value.
+    ExternValue
     /// The data table of an enum.
     EnumData
     /// The value table of an enum.
@@ -182,6 +184,7 @@ export derived_mangle :: fn(base: string, role: DerivedRole) -> string = match r
     .Keep           -> "${base}\$keep"
     .ScalarisedCopy -> "${base}\$v"
     .ExternImport   -> "${base}\$extern_import"
+    .ExternValue    -> "${base}\$extern_value"
     .EnumData       -> "${base}\$data"
     .EnumValue      -> "${base}\$value"
     .Dispatcher     -> "${base}\$\$dispatch"

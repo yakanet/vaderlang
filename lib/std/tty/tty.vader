@@ -69,15 +69,12 @@ probe_tty :: fn(stream: Stream) -> bool {
         .Stdout -> STD_OUTPUT_HANDLE
         .Stderr -> STD_ERROR_HANDLE
     }
-    h :: get_std_handle(which)
-    if i64(h) == INVALID_HANDLE {
+    h :: get_std_handle(which) else return false
+    [is_console, mode] :: get_console_mode(h)
+    if !is_console {
         return false
     }
-    mode: u32[]: [0]
-    if !get_console_mode(h, mode) {
-        return false
-    }
-    return set_console_mode(h, mode[0] | ENABLE_VIRTUAL_TERMINAL_PROCESSING)
+    return set_console_mode(h, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING)
 }
 
 /// True when text beyond ASCII written to `stream` renders as such, so it may

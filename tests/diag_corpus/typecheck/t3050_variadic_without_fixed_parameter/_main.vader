@@ -5,6 +5,6 @@ module "snippet"
 
 @c_header("<fcntl.h>")
 @extern(symbol = "fcntl")
-all_variadic :: fn(@c_variadic fd: i32, @c_variadic command: i32) -> i32
+all_variadic :: fn(..., fd: i32, command: i32) -> i32
 
 main :: fn() -> i32 { return 0 }

@@ -12,6 +12,11 @@ named under Consequences is paid only for integer widths.
 (2026-12-05)**: an accessor returns the member as it is, not an ordinal, and a
 struct whose layout the platform ABI fixes takes no accessor.
 
+**Amended by [0208](0208-a-type-is-a-value-the-target-chooses.md)
+(2026-12-06)**: a type the target chooses makes `struct stat` expressible, one
+complete mirror per target; what follows holds of one partial mirror shared by
+every target.
+
 ## Context
 
 `std/io::is_dir` has been implemented three times, each attempt with its

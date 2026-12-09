@@ -1,0 +1,7 @@
+# stdout
+null: 0
+transient: 1
+other: 2
+invalid: true
+# exit
+0

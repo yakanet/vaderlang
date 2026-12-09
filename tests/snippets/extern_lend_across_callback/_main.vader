@@ -15,7 +15,7 @@ import "std/runtime"
 
 // `<stdlib.h>` is pulled in by the `abs` declaration below, which is what makes
 // `div_t` a complete type where the shim needs it.
-@c_struct("div_t")
+@c_struct(name = "div_t")
 Div :: struct { quot: i32, rem: i32 }
 
 churn :: fn(x: i32) -> void {
@@ -23,8 +23,8 @@ churn :: fn(x: i32) -> void {
 }
 
 @extern lend_set_cb :: fn(cb: fn(i32) -> void) -> void
-@extern lend_fill_array :: fn(@c_out q: i32[], n: i64) -> void
-@extern lend_fill_div :: fn(@c_out d: Div) -> void
+@extern lend_fill_array :: fn(@c(.Writes) q: i32[], n: i64) -> void
+@extern lend_fill_div :: fn(@c(.Writes) d: Div) -> void
 
 @c_header("<stdlib.h>")
 @extern(symbol = "abs") c_abs :: fn(x: i32) -> i32

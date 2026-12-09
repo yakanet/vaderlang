@@ -1,0 +1,4 @@
+[22:13] error[T3153] a foreign function its binding refuses is used: `duplicate`: the header does not say who frees the result
+[23:5] error[T3153] a foreign function its binding refuses is used: `duplicate`: the header does not say who frees the result
+[24:10] error[T3153] a foreign function its binding refuses is used: `duplicate`: the header does not say who frees the result
+[25:10] error[T3153] a foreign function its binding refuses is used: `duplicate`: the header does not say who frees the result

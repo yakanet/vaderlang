@@ -1,0 +1,46 @@
+// T3079: `@c(frees = ...)` or `@c(length = ...)` on a parameter whose copy they cannot describe.
+//
+// An output that is a `string` or an array is a pointer C writes: the call copies
+// what it points to, as long as `@c(length = ...)` says for an array of numbers, `bool`
+// or `char`, and gives it back through `@c(frees = ...)`. Another output has nothing to
+// give back or count, and `@c(frees = ...)` stands on outputs only, of `@extern`s.
+module "snippet"
+
+@c_header("<stdlib.h>")
+@extern(symbol = "free")
+release :: fn(p: CPointer) -> void
+
+@extern(symbol = "freed_number")
+freed_number :: fn(@c(.Out, frees = release) n: i32) -> void
+
+@extern(symbol = "counted_number")
+counted_number :: fn(@c(.Out, length = 2) n: i32) -> void
+
+@extern(symbol = "uncounted")
+uncounted :: fn(@c(.Out) items: f64[]) -> void
+
+@extern(symbol = "names")
+names :: fn(@c(.Out, length = 2) items: string[]) -> void
+
+@extern(symbol = "counted_text")
+counted_text :: fn(@c(.Out, length = 2) text: string) -> void
+
+@extern(symbol = "freed_input")
+freed_input :: fn(@c(frees = release) text: string) -> void
+
+@extern(symbol = "by_name")
+by_name :: fn(name: string, @c(.Out, length = name) bytes: u8[]) -> void
+
+freed_here :: fn(@c(frees = release) text: string) -> void {}
+
+main :: fn() -> i32 {
+    freed_number()
+    counted_number()
+    uncounted()
+    names()
+    counted_text()
+    freed_input("a")
+    by_name("b")
+    freed_here("c")
+    return 0
+}

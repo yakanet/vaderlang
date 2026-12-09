@@ -1,0 +1,27 @@
+// A use of a foreign function its binding refuses: T3153.
+//
+// `@c_refused` keeps the declaration a header has, and refuses every use of it
+// with the reason the binding gives: a call, a call through UFCS, the function
+// as a value, a method value. The declaration itself compiles, its types
+// unchecked.
+module "snippet"
+
+Opaque :: struct {
+    bits: i32
+}
+
+@c_refused("the header does not say who frees the result")
+@extern(symbol = "strdup")
+duplicate :: fn(s: string) -> string
+
+@c_refused("a struct with no C mirror crosses by value")
+@extern(symbol = "consume")
+consume :: fn(o: Opaque) -> void
+
+main :: fn() -> i32 {
+    copy :: duplicate("x")
+    "y".duplicate()
+    f :: duplicate
+    g :: "z".duplicate
+    return 0
+}

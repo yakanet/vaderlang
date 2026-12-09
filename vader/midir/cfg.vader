@@ -109,6 +109,9 @@ export CFGStructDecl :: struct {
     mangled: string
     fields:  CFGStructField[]
     origin:  MonoEntry
+    /// The headers declaring the C type a `@c_struct` mirrors, from the library
+    /// it names: empty for any other struct, and for a mirror that names none.
+    c_headers: string[] = []
 }
 
 export CFGStructField :: struct {

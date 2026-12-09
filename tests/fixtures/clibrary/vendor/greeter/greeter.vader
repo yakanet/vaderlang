@@ -26,7 +26,7 @@ export add :: fn(a: i32, b: i32) -> i32
 export name :: fn() -> string
 
 /// A point, as the library declares it.
-@c_struct("GreeterPoint")
+@c_struct(GREETER, "GreeterPoint")
 export Point :: struct {
     x: f32
     y: f32
@@ -39,7 +39,7 @@ export scale :: fn(p: Point, k: f32) -> Point
 
 /// A value C keeps behind a pointer, which crosses back and forth inside a
 /// struct.
-@c_struct("GreeterBox")
+@c_struct(GREETER, "GreeterBox")
 export Box :: struct {
     data: CPointer
     size: i32

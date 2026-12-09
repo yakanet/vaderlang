@@ -16,12 +16,12 @@
   expr 37:14    IdentExpr      :: fn(string, string | u8[]) -> IOError | void
   expr 37:25    IdentExpr      :: string
   expr 37:31    StringLitExpr  :: string
+  expr 388:60   StructLitExpr  :: RemoveOptions
   expr 38:17    StringLitExpr  :: string
   expr 38:34    FieldExpr      :: string
   expr 38:34    IdentExpr      :: IOError
   expr 38:9     CallExpr       :: void
   expr 38:9     IdentExpr      :: fn(T) -> void
-  expr 390:60   StructLitExpr  :: RemoveOptions
   expr 41:10    CallExpr       :: CPointer | null
   expr 41:10    IdentExpr      :: fn(string, string) -> CPointer | null
   expr 41:18    IdentExpr      :: string

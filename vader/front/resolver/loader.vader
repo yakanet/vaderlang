@@ -53,6 +53,10 @@ export LoadedProject :: struct {
     /// How the build is made, which `VADER_BUILD` holds: what a release build
     /// leaves out, the lowerer leaves out (`@call_site()`).
     build:        Build = .Debug
+    /// The target whose constants the load baked (`VADER_OS`, `VADER_ARCH`,
+    /// `VADER_TARGET`): the branch a type chosen by the target takes. Null for a
+    /// project no load made, which folds for the host.
+    baked_target: Target | null = null
     /// The functions the source stages wrote without a body, in the order they
     /// were written: each takes its body after the comptime
     /// (`vader/pipeline/check/late_bodies.vader`).
@@ -270,6 +274,7 @@ export load_project :: fn(
                 .project_root = project,
                 .diags = loader_diags,
                 .build,
+                .baked_target = bake_target,
                 .late_fns = ctx.late_fns,
                 .body_stages = ctx.body_stages,
                 .wit_interfaces = read_interfaces(ctx.module_server),

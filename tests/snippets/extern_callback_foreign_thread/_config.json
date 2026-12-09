@@ -1,0 +1,15 @@
+{
+  "wasi": {
+    "skip": "it calls C through `@extern`, which a WASI build has no form for"
+  },
+  "native": {
+    "skip_on": {
+      "win32": "its helper starts a thread with pthreads"
+    }
+  },
+  "vm": {
+    "skip_on": {
+      "win32": "its helper starts a thread with pthreads"
+    }
+  }
+}

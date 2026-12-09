@@ -1,0 +1,38 @@
+// A string result C allocates (`@c(frees = f)`): the call copies it, gives it back
+// to C through `f`, and returns the copy. A NULL is `null` for a result declared
+// `string | null`, and stops the program for a `string` one.
+
+module "snippet"
+
+import "std/console"
+
+@c_header("helper.h")
+@extern
+release :: fn(p: CPointer) -> void
+
+@c_header("helper.h")
+@extern
+released :: fn() -> i32
+
+@c_header("helper.h")
+@extern
+make_greeting :: fn(name: string) -> @c(frees = release) string
+
+@c_header("helper.h")
+@extern(symbol = "lookup_name")
+maybe_name :: fn(key: i32) -> @c(frees = release) string | null
+
+@c_header("helper.h")
+@extern(symbol = "lookup_name")
+name_of :: fn(key: i32) -> @c(frees = release) string
+
+main :: fn() -> i32 {
+    println(make_greeting("vader"))
+    println("released: ${released()}")
+    println("name 1: ${maybe_name(1) else "none"}")
+    println("name 2: ${maybe_name(2) else "none"}")
+    println("released: ${released()}")
+    println("asking for name 2")
+    println(name_of(2))
+    return 0
+}

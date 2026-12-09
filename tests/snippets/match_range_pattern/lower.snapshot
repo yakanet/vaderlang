@@ -33,6 +33,8 @@
 
 ## lowered in dependencies
   std/core
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
     fn std_core$CollectorStatistic$Equals$equals
     fn std_core$CollectorStatistic$Equals$equals$guard
     fn std_core$DecoratorTarget$Equals$equals

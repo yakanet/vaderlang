@@ -375,16 +375,22 @@ emit_type_decls :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
 /// `_Static_assert`s that check it (all of which already live per target)
 /// rather than in the header every target shares.
 ///
-/// @param types    the module type table.
-/// @param names    its struct C names (`struct_c_names_of`).
-/// @param printer  receives the typedefs and definitions.
-emit_mirrored_struct_typedefs :: fn(types: BcType[], names: string[], printer: CPrinter) -> void {
+/// A unit with no other header in sight takes `CResource` too: its shims read
+/// the address a resource field holds.
+///
+/// @param types      the module type table.
+/// @param names      its struct C names (`struct_c_names_of`).
+/// @param resources  whether to emit `CResource` beside the mirrors.
+/// @param printer    receives the typedefs and definitions.
+emit_mirrored_struct_typedefs :: fn(
+    types: BcType[], names: string[], resources: bool, printer: CPrinter,
+) -> void {
     forwards: CTopLevel[]: []
     definitions: CTopLevel[]: []
     for i in 0..<types.len() {
         s :: types[i]
         if s is BcStruct {
-            if s.c_name != "" {
+            if s.c_name != "" || (resources && s.c_resource) {
                 forwards.push(CStructForward { .name = names[i] })
                 definitions.push(struct_definition(types, names, s, i))
             }
@@ -1543,6 +1549,10 @@ main_body :: fn(ctx: EmitCtx, entry_mangled: string) -> CStatement[] {
     }
     body.push(perform("atexit", [verbatim("vader_atom_shutdown")]))
     body.push(perform("atexit", [verbatim("vader_gc_shutdown")]))
+    // The heap before any Vader code: a thread without one is not the program's,
+    // and C may call a callback on this one before it first allocates. After the
+    // shutdown's `atexit`, so that what the init registers runs before it.
+    body.push(perform("vader_gc_init", []))
 
     arguments: CExpression[]: []
     if takes_argv {

@@ -1,0 +1,7 @@
+# stdout
+name 1: one
+maybe name 2 is null: true
+# stderr
+vader: trap: `name_of` returned NULL, which its declaration does not allow
+# exit
+134

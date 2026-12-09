@@ -382,9 +382,10 @@ covers :: fn(config: SnippetConfig, phase: string) -> bool {
 }
 
 // Whether the run of the snippet in `dir` is checked on the VM: it has a run to
-// check or a bytecode snapshot to run, its `_config.json` does not exclude the
-// run on this host, and it brings no C of its own (`helper*.c`), which only a
-// native binary links.
+// check or a bytecode snapshot to run, and its `_config.json` does not exclude
+// the run on this host. The C it brings of its own (`helper*.c`) is compiled into
+// the run's library of adapters (`vm_run.vader`), which a DLL serves only for the
+// names it exports: none on Windows.
 runs_on_vm :: fn(dir: string, config: SnippetConfig) -> bool {
     if !exists("${dir}/${VM_SNAPSHOT}") && !exists("${dir}/${BYTECODE_SNAPSHOT}") {
         return false
@@ -392,7 +393,7 @@ runs_on_vm :: fn(dir: string, config: SnippetConfig) -> bool {
     if excludes_this_host(config.vm) {
         return false
     }
-    return helper_c_files(dir).len() == 0
+    return helper_c_files(dir).len() == 0 || host_target().os != .Windows
 }
 
 // Whether the snippet in `dir` is built and run natively: it has a run to compare
@@ -428,7 +429,7 @@ helper_c_files :: fn(dir: string) -> string[] {
 
 // Whether the file `name` of a snippet is a helper, `helper*.c`. Every other `.c`
 // there is an output, a build's or the C snapshot: taken for a helper, it would
-// skip the run of its snippet on the VM in silence.
+// be linked into the program its snippet runs.
 is_helper_c :: fn(name: string) -> bool = name.starts_with("helper") && name.ends_with(".c")
 
 // Whether the snippet in `dir` runs on the VM from the image a build links: its

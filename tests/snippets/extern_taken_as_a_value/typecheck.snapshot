@@ -1,0 +1,37 @@
+# Typecheck
+
+## tests/snippets/extern_taken_as_a_value
+  FnDecl         apply_to             :: fn(fn(i32) -> i32, i32) -> i32
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         negate               :: fn(i32) -> i32
+  FnDecl         twice                :: fn(fn(i32) -> i32, i32) -> i32
+  expr 13:49    CallExpr       :: i32
+  expr 13:49    IdentExpr      :: fn(i32) -> i32
+  expr 13:51    CallExpr       :: i32
+  expr 13:51    IdentExpr      :: fn(i32) -> i32
+  expr 13:53    IdentExpr      :: i32
+  expr 16:13    StringLitExpr  :: string
+  expr 16:24    CallExpr       :: i32
+  expr 16:24    IdentExpr      :: fn(i32) -> i32
+  expr 16:5     CallExpr       :: void
+  expr 16:5     IdentExpr      :: fn(T) -> void
+  expr 17:13    StringLitExpr  :: string
+  expr 17:24    CallExpr       :: i32
+  expr 17:24    IdentExpr      :: fn(fn(i32) -> i32, i32) -> i32
+  expr 17:30    IdentExpr      :: fn(i32) -> i32
+  expr 17:5     CallExpr       :: void
+  expr 17:5     IdentExpr      :: fn(T) -> void
+  expr 18:33    SeqLitExpr     :: (fn(i32) -> i32)[]
+  expr 18:34    IdentExpr      :: fn(i32) -> i32
+  expr 19:13    StringLitExpr  :: string
+  expr 19:24    CallExpr       :: i32
+  expr 19:24    IdentExpr      :: (fn(i32) -> i32)[]
+  expr 19:24    IndexExpr      :: fn(i32) -> i32
+  expr 19:5     CallExpr       :: void
+  expr 19:5     IdentExpr      :: fn(T) -> void
+  expr 20:13    StringLitExpr  :: string
+  expr 20:27    CallExpr       :: i32
+  expr 20:27    IdentExpr      :: fn(fn(i32) -> i32, i32) -> i32
+  expr 20:36    IdentExpr      :: fn(i32) -> i32
+  expr 20:5     CallExpr       :: void
+  expr 20:5     IdentExpr      :: fn(T) -> void

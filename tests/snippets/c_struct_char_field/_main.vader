@@ -15,7 +15,7 @@ module "snippet"
 
 import "std/console"
 
-@c_struct("div_t")
+@c_struct(name = "div_t")
 Pair :: struct {
     quot: char
     rem:  i32
@@ -23,7 +23,7 @@ Pair :: struct {
 
 @c_header("<stdlib.h>")
 @extern(symbol = "memset")
-zero_pair :: fn(@c_out p: Pair, byte: i32, n: i64) -> CPointer
+zero_pair :: fn(@c(.Writes) p: Pair, byte: i32, n: i64) -> CPointer
 
 main :: fn() -> i32 {
     p :: Pair { .quot = 'A', .rem = 7 }

@@ -5,6 +5,7 @@
   snippet.anchor :: fn() -> CPointer  // snippet$anchor
   snippet.count_null :: fn(cells: (CPointer | null)[], n: i64) -> i32  // snippet$count_null
   snippet.count_null_handles :: fn(cells: Handle[], n: i64) -> i32  // snippet$count_null_handles
+  snippet.is_anchor :: fn(h: Handle | null) -> bool  // snippet$is_anchor
   snippet.fill_pointers :: fn(cells: (CPointer | null)[]) -> void  // snippet$fill_pointers
   snippet.fill_handles :: fn(cells: (Handle | null)[]) -> void  // snippet$fill_handles
   snippet.flip_slot :: fn(s: Slot) -> void  // snippet$flip_slot
@@ -39,6 +40,16 @@
           __off_3 = std.core.write_int(__buf_2, __off_3, snippet.count_null_handles([Handle(a), Handle(a)] :Handle[], i64(2)))
           std.core.finish_buffer(__buf_2, __off_3)
       } :string)
+      held: Handle | null = Handle(a)
+      std.console.println<string>({
+          __buf_4: Buffer = std_core$Intrinsic$new_byte_buffer(i64(26))
+          __off_5: i64 = 0
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, "handle passed: ")
+          __off_5 = std.core.write_bool(__buf_4, __off_5, snippet.is_anchor(held))
+          __off_5 = std.core.write_string_at(__buf_4, __off_5, " ")
+          __off_5 = std.core.write_bool(__buf_4, __off_5, snippet.is_anchor(null))
+          std.core.finish_buffer(__buf_4, __off_5)
+      } :string)
       cells: (CPointer | null)[] = [null, a] :(CPointer | null)[]
       snippet.fill_pointers(cells)
       std.console.println<string>(concat_4("swapped: ", snippet.describe(cells[0], a), " ", snippet.describe(cells[1], a)))
@@ -48,25 +59,37 @@
       slot: Slot = Slot { .handle = null, .tag = 0 }
       snippet.flip_slot(slot)
       std.console.println<string>({
-          __p_4: string = snippet.describe_handle(slot.handle, a)
-          __buf_5: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27) +% std_core$Intrinsic$byte_len(__p_4))
-          __off_6: i64 = 0
-          __off_6 = std.core.write_string_at(__buf_5, __off_6, "slot: ")
-          __off_6 = std.core.write_string_at(__buf_5, __off_6, __p_4)
-          __off_6 = std.core.write_string_at(__buf_5, __off_6, " ")
-          __off_6 = std.core.write_int(__buf_5, __off_6, slot.tag)
-          std.core.finish_buffer(__buf_5, __off_6)
+          __p_6: string = snippet.describe_handle(slot.handle, a)
+          __buf_7: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27) +% std_core$Intrinsic$byte_len(__p_6))
+          __off_8: i64 = 0
+          __off_8 = std.core.write_string_at(__buf_7, __off_8, "slot: ")
+          __off_8 = std.core.write_string_at(__buf_7, __off_8, __p_6)
+          __off_8 = std.core.write_string_at(__buf_7, __off_8, " ")
+          __off_8 = std.core.write_int(__buf_7, __off_8, slot.tag)
+          std.core.finish_buffer(__buf_7, __off_8)
       } :string)
       snippet.flip_slot(slot)
       std.console.println<string>({
-          __p_7: string = snippet.describe_handle(slot.handle, a)
-          __buf_8: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27) +% std_core$Intrinsic$byte_len(__p_7))
-          __off_9: i64 = 0
-          __off_9 = std.core.write_string_at(__buf_8, __off_9, "slot: ")
-          __off_9 = std.core.write_string_at(__buf_8, __off_9, __p_7)
-          __off_9 = std.core.write_string_at(__buf_8, __off_9, " ")
-          __off_9 = std.core.write_int(__buf_8, __off_9, slot.tag)
-          std.core.finish_buffer(__buf_8, __off_9)
+          __p_9: string = snippet.describe_handle(slot.handle, a)
+          __buf_10: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27) +% std_core$Intrinsic$byte_len(__p_9))
+          __off_11: i64 = 0
+          __off_11 = std.core.write_string_at(__buf_10, __off_11, "slot: ")
+          __off_11 = std.core.write_string_at(__buf_10, __off_11, __p_9)
+          __off_11 = std.core.write_string_at(__buf_10, __off_11, " ")
+          __off_11 = std.core.write_int(__buf_10, __off_11, slot.tag)
+          std.core.finish_buffer(__buf_10, __off_11)
+      } :string)
+      built: Slot = Slot { .handle = Handle(a), .tag = 0 }
+      snippet.flip_slot(built)
+      std.console.println<string>({
+          __p_12: string = snippet.describe_handle(built.handle, a)
+          __buf_13: Buffer = std_core$Intrinsic$new_byte_buffer(i64(33) +% std_core$Intrinsic$byte_len(__p_12))
+          __off_14: i64 = 0
+          __off_14 = std.core.write_string_at(__buf_13, __off_14, "built slot: ")
+          __off_14 = std.core.write_string_at(__buf_13, __off_14, __p_12)
+          __off_14 = std.core.write_string_at(__buf_13, __off_14, " ")
+          __off_14 = std.core.write_int(__buf_13, __off_14, built.tag)
+          std.core.finish_buffer(__buf_13, __off_14)
       } :string)
       return 0
   }
@@ -112,6 +135,8 @@
     fn std.core.write_int  // std_core$write_int
     fn std.core.write_string_at  // std_core$write_string_at
     fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
     fn std_core$CollectorStatistic$Equals$equals
     fn std_core$CollectorStatistic$Equals$equals$guard
     fn std_core$DecoratorTarget$Equals$equals
@@ -132,6 +157,3 @@
     fn std_time$Duration$Equals$equals$guard
     fn std_time$Monotonic$Equals$equals
     fn std_time$Monotonic$Equals$equals$guard
-  system/windows
-    fn system_windows$Handle$Equals$equals
-    fn system_windows$Handle$Equals$equals$guard

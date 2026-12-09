@@ -1,0 +1,330 @@
+// tools/cimport/ctype: a C type as clang writes it (`const char *`,
+// `int (*)(void *, int)`, `char[16]`), parsed into a tree.
+//
+// The grammar is C's abstract declarator: specifiers, then pointers, then a
+// nested declarator in parentheses or the suffixes (`[N]`, `(params)`) that
+// bind tighter than the pointers before them.
+
+module "cimport"
+
+import "std/iter"
+import "std/numbers"
+import "std/string"
+
+/// A type named by its specifiers: `unsigned long`, `struct stat`, `sqlite3`.
+export CNamed :: struct {
+    name: string
+    is_const: bool = false
+}
+
+export CPointerTo :: struct {
+    pointee: CType
+    /// Written `_Nullable`: the pointer may be null.
+    nullable: bool = false
+    /// Written `* const`: the pointer itself cannot change.
+    is_const: bool = false
+}
+
+export CArrayOf :: struct {
+    element: CType
+    /// -1 when the size is not written.
+    size: i64
+}
+
+export CFunctionType :: struct {
+    result: CType
+    params: CType[]
+    variadic: bool
+}
+
+export CType :: CNamed | CPointerTo | CArrayOf | CFunctionType
+
+// Words a declarator ignores: they do not change what crosses the boundary.
+IGNORED: string[]: [
+    "volatile", "restrict", "__restrict", "_Nonnull", "_Null_unspecified",
+    "__attribute__", "__unaligned", "_Atomic",
+]
+
+TypeParser :: struct {
+    tokens: string[]
+    at: i64 = 0
+}
+
+/// Parse `text`, a C type clang wrote.
+export parse_c_type :: fn(text: string) -> CType {
+    p :: TypeParser { .tokens = tokenize(drop_attributes(text)) }
+    return parse_type_name(p)
+}
+
+// `__attribute__((stdcall))` and the like: dropped whole.
+drop_attributes :: fn(text: string) -> string {
+    at :: text.first_byte_offset("__attribute__") else return text
+    depth := 0
+    i := at + 13
+    for i < text.byte_len() {
+        b :: text.byte_at(i)
+        if b == '(' {
+            depth += 1
+        } else if b == ')' {
+            depth -= 1
+            if depth == 0 {
+                return drop_attributes("${text.byte_slice(0, at)}${text.byte_slice(i + 1, text.byte_len())}")
+            }
+        }
+        i += 1
+    }
+    return text.byte_slice(0, at)
+}
+
+tokenize :: fn(text: string) -> string[] {
+    out: string[]: []
+    i: i64 = 0
+    n :: text.byte_len()
+    for i < n {
+        b :: text.byte_at(i)
+        if b == ' ' {
+            i += 1
+            continue
+        }
+        if b == '.' && text.matches_at(i, "...") {
+            out.push("...")
+            i += 3
+            continue
+        }
+        if is_word_byte(b) {
+            start :: i
+            for i < n && is_word_byte(text.byte_at(i)) {
+                i += 1
+            }
+            out.push(text.byte_slice(start, i))
+            continue
+        }
+        out.push(text.byte_slice(i, i + 1))
+        i += 1
+    }
+    return out
+}
+
+is_word_byte :: fn(b: u8) -> bool =
+    (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9') || b == '_'
+
+peek :: fn(p: TypeParser) -> string = if p.at < p.tokens.len() { p.tokens[p.at] } else { "" }
+
+advance :: fn(p: TypeParser) -> string {
+    t :: p.peek()
+    p.at += 1
+    return t
+}
+
+is_word :: fn(t: string) -> bool = t != "" && is_word_byte(t.byte_at(0))
+
+parse_type_name :: fn(p: TypeParser) -> CType {
+    base :: parse_specifiers(p)
+    return parse_declarator(p, base)
+}
+
+// `const unsigned long`, `struct stat`, `(unnamed struct at f.h:3:9)`.
+parse_specifiers :: fn(p: TypeParser) -> CType {
+    words: string[]: []
+    is_const := false
+    for {
+        t :: p.peek()
+        if t == "const" {
+            is_const = true
+            p.advance()
+            continue
+        }
+        if t == "(" && words.len() > 0 && is_tag(words[words.len() - 1]) {
+            words.push(skip_group(p))
+            continue
+        }
+        if !is_word(t) || IGNORED.contains(t) || t == "_Nullable" {
+            if IGNORED.contains(t) || t == "_Nullable" {
+                p.advance()
+                continue
+            }
+            break
+        }
+        words.push(t)
+        p.advance()
+    }
+    return CNamed { .name = words.join(" "), .is_const = is_const }
+}
+
+is_tag :: fn(word: string) -> bool = word == "struct" || word == "union" || word == "enum"
+
+// A parenthesised group read as one word: `(unnamed struct at f.h:3:9)`.
+skip_group :: fn(p: TypeParser) -> string {
+    depth := 0
+    for p.at < p.tokens.len() {
+        t :: p.advance()
+        if t == "(" {
+            depth += 1
+        } else if t == ")" {
+            depth -= 1
+            if depth == 0 {
+                return "anonymous"
+            }
+        }
+    }
+    return "anonymous"
+}
+
+parse_declarator :: fn(p: TypeParser, base: CType) -> CType {
+    t: CType = base
+    for p.peek() == "*" {
+        p.advance()
+        nullable := false
+        is_const := false
+        for {
+            q :: p.peek()
+            if q == "_Nullable" {
+                nullable = true
+                p.advance()
+            } else if q == "const" {
+                is_const = true
+                p.advance()
+            } else if IGNORED.contains(q) {
+                p.advance()
+            } else {
+                break
+            }
+        }
+        t = CPointerTo { .pointee = t, .nullable = nullable, .is_const = is_const }
+    }
+    if p.peek() == "(" && opens_declarator(p) {
+        p.advance()
+        inner_start :: p.at
+        skip_to_close(p)
+        after :: parse_suffixes(p, t)
+        resume :: p.at
+        p.at = inner_start
+        nested :: parse_declarator(p, after)
+        p.at = resume
+        return nested
+    }
+    return parse_suffixes(p, t)
+}
+
+// After `(`: a nested declarator starts with `*` or `(`; parameters do not.
+opens_declarator :: fn(p: TypeParser) -> bool {
+    if p.at + 1 >= p.tokens.len() {
+        return false
+    }
+    next :: p.tokens[p.at + 1]
+    return next == "*" || next == "^"
+}
+
+// Past the `)` matching the `(` just consumed.
+skip_to_close :: fn(p: TypeParser) -> void {
+    depth := 1
+    for p.at < p.tokens.len() {
+        t :: p.advance()
+        if t == "(" {
+            depth += 1
+        } else if t == ")" {
+            depth -= 1
+            if depth == 0 {
+                return
+            }
+        }
+    }
+}
+
+parse_suffixes :: fn(p: TypeParser, base: CType) -> CType {
+    t := base
+    for {
+        if p.peek() == "[" {
+            p.advance()
+            size: i64 = -1
+            if p.peek() != "]" {
+                size = parse_int_in_base(p.advance(), 10) else -1
+            }
+            p.advance()
+            t = CArrayOf { .element = t, .size = size }
+            continue
+        }
+        if p.peek() == "(" {
+            p.advance()
+            t = parse_params(p, t)
+            continue
+        }
+        return t
+    }
+}
+
+parse_params :: fn(p: TypeParser, result: CType) -> CType {
+    params: CType[]: []
+    variadic := false
+    for p.peek() != ")" && p.peek() != "" {
+        if p.peek() == "..." {
+            variadic = true
+            p.advance()
+        } else {
+            params.push(parse_type_name(p))
+        }
+        if p.peek() == "," {
+            p.advance()
+        }
+    }
+    p.advance()
+    if params.len() == 1 {
+        only :: params[0]
+        if only is CNamed && only.name == "void" {
+            return CFunctionType { .result = result, .params = [], .variadic = variadic }
+        }
+    }
+    return CFunctionType { .result = result, .params = params, .variadic = variadic }
+}
+
+/// The type written back as C, for comments and messages.
+export display_c_type :: fn(t: CType) -> string = match t {
+    is CNamed        -> if t.is_const { "const ${t.name}" } else { t.name }
+    is CPointerTo    -> "${display_c_type(t.pointee)} *"
+    is CArrayOf      -> "${display_c_type(t.element)}[${t.size}]"
+    is CFunctionType -> "${display_c_type(t.result)} (${t.params.map(display_c_type).collect().join(", ")})"
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_parse_c_type_pointer_to_const_char :: fn() -> void {
+    assert_eq(display_c_type(parse_c_type("const char *")), "const char *")
+}
+
+@test
+test_parse_c_type_function_pointer :: fn() -> void {
+    t :: parse_c_type("int (*)(void *, int, char **)")
+    assert(t is CPointerTo, "a pointer")
+    assert_eq(display_c_type(t), "int (void *, int, char * *) *")
+}
+
+@test
+test_parse_c_type_function :: fn() -> void {
+    t :: parse_c_type("int (const char *, struct stat *)")
+    assert(t is CFunctionType, "a function")
+}
+
+@test
+test_parse_c_type_function_returning_a_function_pointer :: fn() -> void {
+    t :: parse_c_type("void (*(int, void (*)(int)))(int)")
+    if t is CFunctionType {
+        assert_eq(display_c_type(t.result), "void (int) *")
+        assert_eq(t.params.len(), 2)
+    } else {
+        assert(false, "a function")
+    }
+}
+
+@test
+test_parse_c_type_array :: fn() -> void {
+    assert_eq(display_c_type(parse_c_type("char[1024]")), "char[1024]")
+}
+
+@test
+test_parse_c_type_attribute_dropped :: fn() -> void {
+    t :: parse_c_type("WINBOOL (PHANDLE, PHANDLE, LPSECURITY_ATTRIBUTES, DWORD) __attribute__((stdcall))")
+    assert(t is CFunctionType, "a function")
+}

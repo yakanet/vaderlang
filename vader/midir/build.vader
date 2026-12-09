@@ -72,28 +72,20 @@ ProjectCtx :: struct {
 
 new_project_ctx :: fn(lp: LoweredProject, diags: Diagnostic[]) -> ProjectCtx {
     externs :: Map<i32, Set<i64>> {}
+    // The callback ranks of an import, and the Vader function around an import,
+    // by the node id of their declaration.
+    imports :: Map<i64, Set<i64>> {}
+    wrapped :: Map<i64, LoweredFnDecl> {}
     slot_types :: SlotTypes {}
     for [_, m] in lp.modules {
         for d in m.decls {
             note_slot_types(slot_types, d)
             if d is LoweredFnDecl {
-                if fn_metadata(d).is_extern {
-                    sym :: d.origin.symbol
-                    if sym is Symbol {
-                        slots :: Set<i64> {}
-                        for i in 0..<d.params.len() {
-                            if d.params[i].type is FnType {
-                                slots.add(i)
-                            }
-                        }
-                        if slots.len() > 0 {
-                            externs[sym.id] = slots
-                        }
-                    }
-                }
+                record_callback_slots(externs, imports, wrapped, d)
             }
         }
     }
+    record_wrapped_callbacks(externs, wrapped, imports)
     return ProjectCtx {
         .strings           = [],
         .string_index      = Map<string, i32> {},
@@ -199,7 +191,12 @@ export build_cfg_project :: fn(lp: LoweredProject, diags: Diagnostic[]) -> CFGPr
                         if cfg_opt !is null { functions.push(cfg_opt) }
                     }
                 }
-                is LoweredStructDecl -> { struct_decls.push(make_struct_decl(d)) }
+                is LoweredStructDecl -> {
+                    struct_decls.push(CFGStructDecl {
+                        ...make_struct_decl(d),
+                        .c_headers = mirror_headers(d, lp.libraries),
+                    })
+                }
                 is LoweredConstDecl -> {
                     // Inlined-out at lowering time ; nothing to carry forward.
                 }
@@ -245,8 +242,8 @@ fn_metadata :: fn(d: LoweredFnDecl) -> FnMetadata {
     fn_decl :: d.origin.decl
     if fn_decl is FnDecl {
         extern_name = extern_symbol_of(fn_decl)
-        // A body is the Vader function an `@extern` taking an enum with variant
-        // data lowers to (`lower/extern_values.vader`), not the import.
+        // A body is the Vader function an `@extern` lowers to when its call needs
+        // Vader around it (`lower/extern_wrapper.vader`), not the import.
         is_extern = d.body == null && has_compiler_decorator(fn_decl.decorators, .Extern)
         c_variadic_fixed = i32(c_variadic_start(fn_decl))
     }
@@ -267,6 +264,17 @@ make_struct_decl :: fn(d: LoweredStructDecl) -> CFGStructDecl {
         .fields,
         .origin  = d.origin,
     }
+}
+
+// The headers of the library the `@c_struct` of `d` names, which declare the C
+// type it mirrors: empty for any other struct.
+mirror_headers :: fn(d: LoweredStructDecl, libraries: Map<i64, CLibrary>) -> string[] {
+    decl :: d.origin.decl
+    if decl !is StructDecl {
+        return []
+    }
+    library :: libraries[decl.id] else return []
+    return library.headers
 }
 
 make_extern_decl :: fn(d: LoweredFnDecl, lp: LoweredProject) -> CFGExternDecl {
@@ -932,6 +940,15 @@ build_extern_args :: fn(
         if a !is LoweredIdent {
             panic("midir/build: argument ${i + 1} of `${callee}` is a callback that names no function. Typecheck should have refused it (T3080)")
         }
+        // A parameter is the Vader function around an import handing on the
+        // address its own call took: typecheck lets no other parameter stand
+        // for a callback.
+        if a.symbol.kind == .Param {
+            local :: kept_in(fn_ctx, build_held(fn_ctx, a, TY_CPOINTER), args, i, a.span)
+                else return null
+            out.push(local)
+            continue
+        }
         if a.symbol.kind != .Fn {
             panic("midir/build: argument ${i + 1} of `${callee}` names `${a.symbol.name}`, which is not a function. Typecheck should have refused it (T3080)")
         }
@@ -947,6 +964,66 @@ build_extern_args :: fn(
         out.push(dst)
     }
     return out
+}
+
+// Record the ranks of the parameters a call of import `d` fills with a
+// function's address, under its symbol and under the node id of its
+// declaration; keep the Vader function around an import
+// (`lower/extern_wrapper.vader`) by its declaration, for
+// `record_wrapped_callbacks`.
+record_callback_slots :: fn(
+    externs: Map<i32, Set<i64>>,
+    imports: Map<i64, Set<i64>>,
+    wrapped: Map<i64, LoweredFnDecl>,
+    d: LoweredFnDecl,
+) -> void {
+    fn_decl :: d.origin.decl
+    if fn_decl !is FnDecl || !has_compiler_decorator(fn_decl.decorators, .Extern) {
+        return
+    }
+    if d.body != null {
+        wrapped[fn_decl.id] = d
+        return
+    }
+    slots :: Set<i64> {}
+    for i in 0..<d.params.len() {
+        if d.params[i].type is FnType {
+            slots.add(i)
+        }
+    }
+    import_symbol :: d.origin.symbol
+    if slots.len() > 0 && import_symbol is Symbol {
+        imports[fn_decl.id] = slots
+        externs[import_symbol.id] = slots
+    }
+}
+
+// Record the callbacks of each Vader function around an import, which receives
+// them as addresses. It leaves out the outputs of the declaration, so a rank
+// moves back by one per output before it.
+record_wrapped_callbacks :: fn(
+    externs: Map<i32, Set<i64>>,
+    wrapped: Map<i64, LoweredFnDecl>,
+    imports: Map<i64, Set<i64>>,
+) -> void {
+    for [id, wrapper] in wrapped {
+        import_slots :: imports[id] else continue
+        fn_decl :: wrapper.origin.decl
+        wrapper_symbol :: wrapper.origin.symbol
+        if fn_decl !is FnDecl || wrapper_symbol !is Symbol {
+            continue
+        }
+        slots :: Set<i64> {}
+        omitted: i64 = 0
+        for i in 0..<fn_decl.params.len() {
+            if c_access(fn_decl.params[i].decorators) == .Out {
+                omitted += 1
+            } else if i in import_slots {
+                slots.add(i - omitted)
+            }
+        }
+        externs[wrapper_symbol.id] = slots
+    }
 }
 
 // Each of `args` as the parameter of `params` it fills holds it, where known.

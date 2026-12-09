@@ -1,0 +1,22 @@
+// A Vader function C calls from a thread that is not one of the program's has
+// no heap to run on: the call stops the program and names the function, on both
+// engines, instead of running on memory that is not its own.
+
+module "snippet"
+
+import "std/console"
+
+@c_header("helper.h")
+@extern
+call_on_thread :: fn(f: fn(i32) -> i32) -> i32
+
+noisy :: fn(x: i32) -> i32 {
+    println("on a foreign thread: ${x}")
+    return x
+}
+
+main :: fn() -> i32 {
+    println("handing `noisy` to a thread of C")
+    println("${call_on_thread(noisy)}")
+    return 0
+}

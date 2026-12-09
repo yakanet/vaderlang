@@ -20,6 +20,7 @@ module "vader/core/bytecode"
 
 import "std/abort"
 import "std/iter"
+import "std/string"
 import "vader/core/wit"
 
 
@@ -80,12 +81,12 @@ export BcSignature :: struct {
     /// paths that don't carry names (imports, synth wrappers, `.virt` reload) ;
     /// consumers fall back to `arg<i>`.
     param_names: string[]
-    /// Per-parameter `@c_out`, parallel to `params`: C writes through the
+    /// Per-parameter `@c(.Writes)`, parallel to `params`: C writes through the
     /// parameter. Empty when none. Read by the `@extern` shim, which must know
     /// whether C receives `const void*` or `void*`, and whether to copy a mirrored
     /// struct back.
     param_c_out: bool[] = []
-    /// Per-parameter, parallel to `params`: `@c_address`, or `@c_out` on a mirror.
+    /// Per-parameter, parallel to `params`: `@c(.Reads)`, or `@c(.Writes)` on a mirror.
     /// Empty when none.
     ///
     /// Set only for an `@extern` import: it says the foreign callee receives the
@@ -93,9 +94,13 @@ export BcSignature :: struct {
     /// stack temporary and passes `&tmp`. `param_c_out` then says whether C
     /// writes through it.
     param_by_address: bool[] = []
+    /// Per-parameter, parallel to `params`: `@c(.Reads)` on an array or a
+    /// `string`. C only reads through the pointer, though its prototype does not
+    /// declare it `const`, so the shim hands it one without. Empty when none.
+    param_reads_without_const: bool[] = []
 }
 
-/// Whether C writes through parameter `j` of `sig`: it carries `@c_out`.
+/// Whether C writes through parameter `j` of `sig`: it carries `@c(.Writes)`.
 ///
 /// @param sig  the signature.
 /// @param j    the parameter index.
@@ -103,12 +108,20 @@ export param_is_c_out :: fn(sig: BcSignature, j: i64) -> bool =
     j < sig.param_c_out.len() && sig.param_c_out[j]
 
 /// Whether the foreign callee receives the address of parameter `j` of `sig`
-/// rather than its value: `@c_address`, or `@c_out` on a mirror.
+/// rather than its value: `@c(.Reads)`, or `@c(.Writes)` on a mirror.
 ///
 /// @param sig  the signature.
 /// @param j    the parameter index.
 export param_is_by_address :: fn(sig: BcSignature, j: i64) -> bool =
     j < sig.param_by_address.len() && sig.param_by_address[j]
+
+/// Whether C only reads through the pointer parameter `j` of `sig` takes, which
+/// its prototype does not declare `const`: `@c(.Reads)` on an array or a `string`.
+///
+/// @param sig  the signature.
+/// @param j    the parameter index.
+export param_reads_without_const :: fn(sig: BcSignature, j: i64) -> bool =
+    j < sig.param_reads_without_const.len() && sig.param_reads_without_const[j]
 
 /// The single `ValType` a signature leaves on the stack, `Void` when it leaves
 /// none, and a PANIC when it leaves several.
@@ -211,7 +224,7 @@ export BcImport :: struct {
     /// The `CLibrary` the declaration names, as evaluated for the build target
     /// (`include` and `archives` resolved) ; null for none. What a native build
     /// adds to the compilation and the link for it (`native_flags`), and what
-    /// the interpreter opens (`library_name`).
+    /// the interpreter opens (`library_name`, then each `system` entry).
     library: CLibrary | null = null
     /// The `WasmInterface` the declaration is imported from, as evaluated for
     /// the build target ; null for none. A WASM build imports the function from
@@ -227,19 +240,19 @@ export BcImport :: struct {
     /// of a `variant`. Empty when the front end recorded none.
     wit_types: i32[] = []
     /// How many of a VARIADIC callee's parameters are fixed, `-1` when it is not
-    /// variadic: the parameters before the first `@c_variadic` one.
+    /// variadic: the parameters before the first `...` one.
     ///
     /// The interpreter needs it and cannot derive it: a variadic callee called
     /// through a non-variadic cast reads its variadic arguments from the wrong
     /// place on darwin-arm64, where they travel on the stack rather than in
     /// registers. `cc` gets the same fact from `@c_header`; nothing gave it to us.
     c_variadic_fixed: i32 = -1
-    /// Per-parameter `@c_type`, parallel to the signature's params: the C type the
+    /// Per-parameter `@c(type = ...)`, parallel to the signature's params: the C type the
     /// foreign callee declares, or the one an array parameter points to ; `""`
     /// where the Vader type's own spelling, or `void`, is meant.
     /// Empty when no parameter carries one.
     param_c_types: string[] = []
-    /// The `@c_type` of the declaration, the C type of its result ; `""` when the
+    /// The `@c(type = ...)` of the declaration, the C type of its result ; `""` when the
     /// Vader type's own spelling is meant.
     result_c_type: string = ""
     /// The declaration carries `@c_blocking`: a thread of the runtime makes the
@@ -247,13 +260,33 @@ export BcImport :: struct {
     blocking: bool = false
 }
 
-/// What the interpreter opens before resolving the symbol of `imp`: the name of
-/// its library, `""` for the running process.
+/// The message a call of the C function `symbol` stops the program with when it
+/// returns NULL for a result declared without `| null`: the same on every engine,
+/// and in the wrapper of a result the call copies.
+///
+/// @param symbol  the C function that returned NULL.
+export undeclared_null_message :: fn(symbol: string) -> string =
+    "`${symbol}` returned NULL, which its declaration does not allow"
+
+/// The name of the library of `imp`, `""` for the running process: the first
+/// library the interpreter opens to resolve its symbol, before the others its
+/// `system` lists.
 ///
 /// @param imp  the import.
 export library_name :: fn(imp: BcImport) -> string {
     library :: imp.library else return ""
     return library.name
+}
+
+/// The bundle a `CLibrary.system` entry names when it is an Apple framework
+/// (`"Cocoa"` for `"Cocoa.framework"`), null for a library by name.
+///
+/// @param entry  an entry of `CLibrary.system`.
+export framework_bundle :: fn(entry: string) -> string | null {
+    if !entry.ends_with(".framework") {
+        return null
+    }
+    return entry.trim_suffix(".framework")
 }
 
 /// The name WIT writes `interface` under: `wasi:clocks/monotonic-clock@0.3.0`,
@@ -275,7 +308,7 @@ export qualified_interface_name :: fn(interface: WasmInterface) -> string {
 /// @param imp  the import.
 export adapter_symbol :: fn(imp: BcImport) -> string = "vader_adapt_${imp.mangled_name}"
 
-/// The C type parameter `j` of `imp` declares through `@c_type`, null without one.
+/// The C type parameter `j` of `imp` declares through `@c(type = ...)`, null without one.
 ///
 /// @param imp  the import.
 /// @param j    the parameter index.
@@ -286,7 +319,7 @@ export param_c_type :: fn(imp: BcImport, j: i64) -> string | null {
     return imp.param_c_types[j]
 }
 
-/// The C type the result of `imp` has through `@c_type`, null without one.
+/// The C type the result of `imp` has through `@c(type = ...)`, null without one.
 ///
 /// @param imp  the import.
 export c_result_type :: fn(imp: BcImport) -> string | null {

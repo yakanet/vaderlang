@@ -1,14 +1,22 @@
 // third_party/raylib/raylib: Vader binding to raylib, a library for games and
 // graphics programs.
 //
-// Covers what the examples use. Each function keeps raylib's behaviour under a
-// snake_case name. raylib's colours are macros, with no symbol to bind, so the
-// constants below restate their values. Vector arithmetic is in `math.vader`.
+// Binds the whole of `include/raylib.h`; each function keeps raylib's behaviour
+// under a snake_case name. raylib's colours are macros, with no symbol to bind,
+// so the constants below restate their values. Vector arithmetic is in
+// `math.vader`, loading from bytes in `memory.vader`.
+//
+// The file is the source `cimport --update=third_party/raylib/raylib.vader`
+// keeps when a new raylib.h is read in: an edit anywhere here stays, and what
+// the header adds lands under `added by cimport`. The part above that banner is
+// written by hand (documentation, mirrors with defaults, colours); the part
+// below is cimport's output, where only a vaderdoc was added since.
 //
 // raylib passes its structs by value and ships as a static archive, neither of
 // which the VM's trampolines reach: under `vader run` every call goes through an
 // adapter compiled with `cc` (`vader/vm/adapters.vader`). Where each archive
 // comes from is in README.md.
+// cimport: --module=raylib --constant=RAYLIB --header=raylib.h --include=include --from=raylib.h
 
 module "raylib"
 
@@ -40,112 +48,89 @@ export RAYLIB: CLibrary: CLibrary {
 /// An RGBA colour, 8 bits per channel.
 @c_struct
 export Color :: struct {
-    r: u8
-    g: u8
-    b: u8
-    a: u8
+    r: u8 = 0
+    g: u8 = 0
+    b: u8 = 0
+    a: u8 = 0
 }
 
 /// A point or a vector on the screen, in pixels.
 @c_struct
 export Vector2 :: struct {
-    x: f32
-    y: f32
+    x: f32 = 0.0
+    y: f32 = 0.0
 }
 
 /// A point or a vector in 3D space.
 @c_struct
 export Vector3 :: struct {
-    x: f32
-    y: f32
-    z: f32
+    x: f32 = 0.0
+    y: f32 = 0.0
+    z: f32 = 0.0
 }
 
 /// A rectangle on the screen or in a texture, in pixels.
 @c_struct
 export Rectangle :: struct {
-    x: f32
-    y: f32
-    width: f32
-    height: f32
+    x: f32 = 0.0
+    y: f32 = 0.0
+    width: f32 = 0.0
+    height: f32 = 0.0
 }
 
 /// A texture in GPU memory. Read `width` and `height`; the rest is raylib's.
 @c_struct
-export Texture2D :: struct {
+export Texture :: struct {
     /// OpenGL texture id, 0 when loading failed.
-    id: u32
-    width: i32
-    height: i32
-    mipmaps: i32
+    id: u32 = 0
+    width: i32 = 0
+    height: i32 = 0
+    mipmaps: i32 = 0
     /// A raylib `PixelFormat` value.
-    format: i32
+    format: i32 = 0
 }
+
+/// raylib's name for a `Texture`, which most of its functions write.
+@alias
+export Texture2D :: Texture
 
 /// An image in CPU memory, decoded and not yet on the GPU. raylib owns its
 /// pixels until `UnloadImage`.
 @c_struct
-Image :: struct {
-    data: CPointer
-    width: i32
-    height: i32
-    mipmaps: i32
-    format: i32
+export Image :: struct {
+    data: CPointer | null = null
+    width: i32 = 0
+    height: i32 = 0
+    mipmaps: i32 = 0
+    format: i32 = 0
 }
 
 /// Audio samples in CPU memory, decoded and not yet playable. raylib owns
 /// `data` until `UnloadWave`.
 @c_struct
-Wave :: struct {
-    frameCount: u32
-    sampleRate: u32
-    sampleSize: u32
-    channels: u32
-    data: CPointer
+export Wave :: struct {
+    frameCount: u32 = 0
+    sampleRate: u32 = 0
+    sampleSize: u32 = 0
+    channels: u32 = 0
+    data: CPointer | null = null
 }
 
 /// The stream a sound plays through. Every member is raylib's.
 @c_struct
 export AudioStream :: struct {
-    buffer: CPointer
-    processor: CPointer
-    sampleRate: u32
-    sampleSize: u32
-    channels: u32
+    buffer: CPointer | null = null
+    processor: CPointer | null = null
+    sampleRate: u32 = 0
+    sampleSize: u32 = 0
+    channels: u32 = 0
 }
 
 /// A sound held in memory, ready to play over and over.
 @c_struct
 export Sound :: struct {
-    stream: AudioStream
-    frameCount: u32
-}
-
-/// The keys this binding names, by their GLFW key codes, which raylib reuses.
-///
-/// A letter names a key by where it sits on a US keyboard, whatever the layout
-/// prints on it: `W` is the key an AZERTY keyboard labels Z.
-export KeyboardKey :: enum(i32) {
-    /// No key: given to `set_exit_key`, no key closes the window.
-    Null        = 0,
-    Space       = 32,
-    A           = 65,
-    D           = 68,
-    S           = 83,
-    W           = 87,
-    Escape      = 256,
-    Enter       = 257,
-    Right       = 262,
-    Left        = 263,
-    Down        = 264,
-    Up          = 265,
-    F11         = 300,
-    LeftControl = 341,
-}
-
-/// The mouse buttons this binding names, by raylib's numbers.
-export MouseButton :: enum(i32) {
-    Left = 0,
+    stream: AudioStream = AudioStream {}
+    frameCount: u32 = 0
 }
 
 // ---- colours --------------------------------------------------------------
@@ -287,53 +272,6 @@ export get_fps :: fn() -> i32
 
 // ---- textures -------------------------------------------------------------
 
-@extern(RAYLIB, "LoadImageFromMemory")
-load_image_from_memory :: fn(file_type: string, data: u8[], size: i32) -> Image
-
-@extern(RAYLIB, "GenImageColor")
-gen_image_color :: fn(width: i32, height: i32, color: Color) -> Image
-
-@extern(RAYLIB, "LoadTextureFromImage")
-load_texture_from_image :: fn(image: Image) -> Texture2D
-
-@extern(RAYLIB, "UnloadImage")
-unload_image :: fn(image: Image) -> void
-
-@extern(RAYLIB, "IsImageValid")
-is_image_valid :: fn(image: Image) -> bool
-
-@extern(RAYLIB, "IsTextureValid")
-is_texture_valid :: fn(texture: Texture2D) -> bool
-
-/// Load an image file held in memory into GPU memory: one baked into the program
-/// by `@comptime`, which then needs no file beside it.
-///
-/// @param file_type  the file's extension, dot included: `".png"`.
-/// @param data       the file's bytes.
-/// @return           the texture, or `null` when the bytes do not decode
-///                   (raylib logs why).
-export load_texture_from_memory :: fn(file_type: string, data: u8[]) -> Texture2D | null {
-    image :: load_image_from_memory(file_type, data, i32(data.len()))
-    if !is_image_valid(image) {
-        return null
-    }
-    texture :: load_texture_from_image(image)
-    unload_image(image)
-    if !is_texture_valid(texture) {
-        return null
-    }
-    return texture
-}
-
-/// A black texture of `width` by `height` pixels in GPU memory, in raylib's RGBA
-/// layout: `update_texture` then fills it with one RGBA pixel per `u32`.
-export load_blank_texture :: fn(width: i32, height: i32) -> Texture2D {
-    image :: gen_image_color(width, height, BLACK)
-    texture :: load_texture_from_image(image)
-    unload_image(image)
-    return texture
-}
-
 /// Release a texture's GPU memory.
 @extern(RAYLIB, "UnloadTexture")
 export unload_texture :: fn(texture: Texture2D) -> void
@@ -413,35 +351,6 @@ export close_audio_device :: fn() -> void
 @extern(RAYLIB, "SetMasterVolume")
 export set_master_volume :: fn(volume: f32) -> void
 
-@extern(RAYLIB, "LoadWaveFromMemory")
-load_wave_from_memory :: fn(file_type: string, data: u8[], size: i32) -> Wave
-
-@extern(RAYLIB, "LoadSoundFromWave")
-load_sound_from_wave :: fn(wave: Wave) -> Sound
-
-@extern(RAYLIB, "UnloadWave")
-unload_wave :: fn(wave: Wave) -> void
-
-@extern(RAYLIB, "IsWaveValid")
-is_wave_valid :: fn(wave: Wave) -> bool
-
-/// Load a sound file held in memory: one baked into the program by `@comptime`,
-/// which then needs no file beside it.
-///
-/// @param file_type  the file's extension, dot included: `".wav"`.
-/// @param data       the file's bytes.
-/// @return           the sound, or `null` when the bytes do not decode (raylib
-///                   logs why).
-export load_sound_from_memory :: fn(file_type: string, data: u8[]) -> Sound | null {
-    wave :: load_wave_from_memory(file_type, data, i32(data.len()))
-    if !is_wave_valid(wave) {
-        return null
-    }
-    sound :: load_sound_from_wave(wave)
-    unload_wave(wave)
-    return sound
-}
-
 /// Release a sound's memory.
 @extern(RAYLIB, "UnloadSound")
 export unload_sound :: fn(sound: Sound) -> void
@@ -449,3 +358,2270 @@ export unload_sound :: fn(sound: Sound) -> void
 /// Play a sound from its start, cutting it short if it is still playing.
 @extern(RAYLIB, "PlaySound")
 export play_sound :: fn(sound: Sound) -> void
+
+// ---- added by cimport -----------------------------------------------------
+
+export Material :: CPointer
+
+export ModelAnimation :: CPointer
+
+export ConfigFlags :: enum(i32) {
+    VsyncHint = 64,
+    FullscreenMode = 2,
+    WindowResizable = 4,
+    WindowUndecorated = 8,
+    WindowHidden = 128,
+    WindowMinimized = 512,
+    WindowMaximized = 1024,
+    WindowUnfocused = 2048,
+    WindowTopmost = 4096,
+    WindowAlwaysRun = 256,
+    WindowTransparent = 16,
+    WindowHighdpi = 8192,
+    WindowMousePassthrough = 16384,
+    BorderlessWindowedMode = 32768,
+    Msaa4xHint = 32,
+    InterlacedHint = 65536,
+}
+
+export TraceLogLevel :: enum(i32) {
+    All = 0,
+    Trace = 1,
+    Debug = 2,
+    Info = 3,
+    Warning = 4,
+    Error = 5,
+    Fatal = 6,
+    None = 7,
+}
+
+/// A key, by its GLFW key code, which raylib reuses.
+///
+/// A letter names a key by where it sits on a US keyboard, whatever the layout
+/// prints on it: `W` is the key an AZERTY keyboard labels Z.
+export KeyboardKey :: enum(i32) {
+    /// No key: given to `set_exit_key`, no key closes the window.
+    Null = 0,
+    Apostrophe = 39,
+    Comma = 44,
+    Minus = 45,
+    Period = 46,
+    Slash = 47,
+    Zero = 48,
+    One = 49,
+    Two = 50,
+    Three = 51,
+    Four = 52,
+    Five = 53,
+    Six = 54,
+    Seven = 55,
+    Eight = 56,
+    Nine = 57,
+    Semicolon = 59,
+    Equal = 61,
+    A = 65,
+    B = 66,
+    C = 67,
+    D = 68,
+    E = 69,
+    F = 70,
+    G = 71,
+    H = 72,
+    I = 73,
+    J = 74,
+    K = 75,
+    L = 76,
+    M = 77,
+    N = 78,
+    O = 79,
+    P = 80,
+    Q = 81,
+    R = 82,
+    S = 83,
+    T = 84,
+    U = 85,
+    V = 86,
+    W = 87,
+    X = 88,
+    Y = 89,
+    Z = 90,
+    LeftBracket = 91,
+    Backslash = 92,
+    RightBracket = 93,
+    Grave = 96,
+    Space = 32,
+    Escape = 256,
+    Enter = 257,
+    Tab = 258,
+    Backspace = 259,
+    Insert = 260,
+    Delete = 261,
+    Right = 262,
+    Left = 263,
+    Down = 264,
+    Up = 265,
+    PageUp = 266,
+    PageDown = 267,
+    Home = 268,
+    End = 269,
+    CapsLock = 280,
+    ScrollLock = 281,
+    NumLock = 282,
+    PrintScreen = 283,
+    Pause = 284,
+    F1 = 290,
+    F2 = 291,
+    F3 = 292,
+    F4 = 293,
+    F5 = 294,
+    F6 = 295,
+    F7 = 296,
+    F8 = 297,
+    F9 = 298,
+    F10 = 299,
+    F11 = 300,
+    F12 = 301,
+    LeftShift = 340,
+    LeftControl = 341,
+    LeftAlt = 342,
+    LeftSuper = 343,
+    RightShift = 344,
+    RightControl = 345,
+    RightAlt = 346,
+    RightSuper = 347,
+    KbMenu = 348,
+    Kp0 = 320,
+    Kp1 = 321,
+    Kp2 = 322,
+    Kp3 = 323,
+    Kp4 = 324,
+    Kp5 = 325,
+    Kp6 = 326,
+    Kp7 = 327,
+    Kp8 = 328,
+    Kp9 = 329,
+    KpDecimal = 330,
+    KpDivide = 331,
+    KpMultiply = 332,
+    KpSubtract = 333,
+    KpAdd = 334,
+    KpEnter = 335,
+    KpEqual = 336,
+    Back = 4,
+    Menu = 5,
+    VolumeUp = 24,
+    VolumeDown = 25,
+}
+
+/// A mouse button, by raylib's number.
+export MouseButton :: enum(i32) {
+    Left = 0,
+    Right = 1,
+    Middle = 2,
+    Side = 3,
+    Extra = 4,
+    Forward = 5,
+    Back = 6,
+}
+
+export MouseCursor :: enum(i32) {
+    Default = 0,
+    Arrow = 1,
+    Ibeam = 2,
+    Crosshair = 3,
+    PointingHand = 4,
+    ResizeEw = 5,
+    ResizeNs = 6,
+    ResizeNwse = 7,
+    ResizeNesw = 8,
+    ResizeAll = 9,
+    NotAllowed = 10,
+}
+
+export GamepadButton :: enum(i32) {
+    Unknown = 0,
+    LeftFaceUp = 1,
+    LeftFaceRight = 2,
+    LeftFaceDown = 3,
+    LeftFaceLeft = 4,
+    RightFaceUp = 5,
+    RightFaceRight = 6,
+    RightFaceDown = 7,
+    RightFaceLeft = 8,
+    LeftTrigger1 = 9,
+    LeftTrigger2 = 10,
+    RightTrigger1 = 11,
+    RightTrigger2 = 12,
+    MiddleLeft = 13,
+    Middle = 14,
+    MiddleRight = 15,
+    LeftThumb = 16,
+    RightThumb = 17,
+}
+
+export GamepadAxis :: enum(i32) {
+    LeftX = 0,
+    LeftY = 1,
+    RightX = 2,
+    RightY = 3,
+    LeftTrigger = 4,
+    RightTrigger = 5,
+}
+
+export MaterialMapIndex :: enum(i32) {
+    Albedo = 0,
+    Metalness = 1,
+    Normal = 2,
+    Roughness = 3,
+    Occlusion = 4,
+    Emission = 5,
+    Height = 6,
+    Cubemap = 7,
+    Irradiance = 8,
+    Prefilter = 9,
+    Brdf = 10,
+}
+
+export ShaderLocationIndex :: enum(i32) {
+    VertexPosition = 0,
+    VertexTexcoord01 = 1,
+    VertexTexcoord02 = 2,
+    VertexNormal = 3,
+    VertexTangent = 4,
+    VertexColor = 5,
+    MatrixMvp = 6,
+    MatrixView = 7,
+    MatrixProjection = 8,
+    MatrixModel = 9,
+    MatrixNormal = 10,
+    VectorView = 11,
+    ColorDiffuse = 12,
+    ColorSpecular = 13,
+    ColorAmbient = 14,
+    MapAlbedo = 15,
+    MapMetalness = 16,
+    MapNormal = 17,
+    MapRoughness = 18,
+    MapOcclusion = 19,
+    MapEmission = 20,
+    MapHeight = 21,
+    MapCubemap = 22,
+    MapIrradiance = 23,
+    MapPrefilter = 24,
+    MapBrdf = 25,
+    VertexBoneids = 26,
+    VertexBoneweights = 27,
+    MatrixBonetransforms = 28,
+    VertexInstancetransform = 29,
+}
+
+export ShaderUniformDataType :: enum(i32) {
+    Float = 0,
+    Vec2 = 1,
+    Vec3 = 2,
+    Vec4 = 3,
+    Int = 4,
+    Ivec2 = 5,
+    Ivec3 = 6,
+    Ivec4 = 7,
+    Uint = 8,
+    Uivec2 = 9,
+    Uivec3 = 10,
+    Uivec4 = 11,
+    Sampler2d = 12,
+}
+
+export ShaderAttributeDataType :: enum(i32) {
+    Float = 0,
+    Vec2 = 1,
+    Vec3 = 2,
+    Vec4 = 3,
+}
+
+export PixelFormat :: enum(i32) {
+    UncompressedGrayscale = 1,
+    UncompressedGrayAlpha = 2,
+    UncompressedR5g6b5 = 3,
+    UncompressedR8g8b8 = 4,
+    UncompressedR5g5b5a1 = 5,
+    UncompressedR4g4b4a4 = 6,
+    UncompressedR8g8b8a8 = 7,
+    UncompressedR32 = 8,
+    UncompressedR32g32b32 = 9,
+    UncompressedR32g32b32a32 = 10,
+    UncompressedR16 = 11,
+    UncompressedR16g16b16 = 12,
+    UncompressedR16g16b16a16 = 13,
+    CompressedDxt1Rgb = 14,
+    CompressedDxt1Rgba = 15,
+    CompressedDxt3Rgba = 16,
+    CompressedDxt5Rgba = 17,
+    CompressedEtc1Rgb = 18,
+    CompressedEtc2Rgb = 19,
+    CompressedEtc2EacRgba = 20,
+    CompressedPvrtRgb = 21,
+    CompressedPvrtRgba = 22,
+    CompressedAstc4x4Rgba = 23,
+    CompressedAstc8x8Rgba = 24,
+}
+
+export TextureFilter :: enum(i32) {
+    Point = 0,
+    Bilinear = 1,
+    Trilinear = 2,
+    Anisotropic4x = 3,
+    Anisotropic8x = 4,
+    Anisotropic16x = 5,
+}
+
+export TextureWrap :: enum(i32) {
+    Repeat = 0,
+    Clamp = 1,
+    MirrorRepeat = 2,
+    MirrorClamp = 3,
+}
+
+export CubemapLayout :: enum(i32) {
+    AutoDetect = 0,
+    LineVertical = 1,
+    LineHorizontal = 2,
+    CrossThreeByFour = 3,
+    CrossFourByThree = 4,
+}
+
+export FontType :: enum(i32) {
+    Default = 0,
+    Bitmap = 1,
+    Sdf = 2,
+}
+
+export BlendMode :: enum(i32) {
+    Alpha = 0,
+    Additive = 1,
+    Multiplied = 2,
+    AddColors = 3,
+    SubtractColors = 4,
+    AlphaPremultiply = 5,
+    Custom = 6,
+    CustomSeparate = 7,
+}
+
+export Gesture :: enum(i32) {
+    None = 0,
+    Tap = 1,
+    Doubletap = 2,
+    Hold = 4,
+    Drag = 8,
+    SwipeRight = 16,
+    SwipeLeft = 32,
+    SwipeUp = 64,
+    SwipeDown = 128,
+    PinchIn = 256,
+    PinchOut = 512,
+}
+
+export CameraMode :: enum(i32) {
+    Custom = 0,
+    Free = 1,
+    Orbital = 2,
+    FirstPerson = 3,
+    ThirdPerson = 4,
+}
+
+export CameraProjection :: enum(i32) {
+    Perspective = 0,
+    Orthographic = 1,
+}
+
+export NPatchLayout :: enum(i32) {
+    NinePatch = 0,
+    ThreePatchVertical = 1,
+    ThreePatchHorizontal = 2,
+}
+
+@c_struct(name = "Vector4")
+export Vector4 :: struct {
+    x: f32 = 0.0
+    y: f32 = 0.0
+    z: f32 = 0.0
+    w: f32 = 0.0
+}
+
+@c_struct(name = "Matrix")
+export Matrix :: struct {
+    m0:  f32 = 0.0
+    m4:  f32 = 0.0
+    m8:  f32 = 0.0
+    m12: f32 = 0.0
+    m1:  f32 = 0.0
+    m5:  f32 = 0.0
+    m9:  f32 = 0.0
+    m13: f32 = 0.0
+    m2:  f32 = 0.0
+    m6:  f32 = 0.0
+    m10: f32 = 0.0
+    m14: f32 = 0.0
+    m3:  f32 = 0.0
+    m7:  f32 = 0.0
+    m11: f32 = 0.0
+    m15: f32 = 0.0
+}
+
+@c_struct(name = "RenderTexture")
+export RenderTexture :: struct {
+    id:      u32 = 0
+    texture: Texture = Texture {}
+    depth:   Texture = Texture {}
+}
+
+@c_struct(name = "NPatchInfo")
+export NPatchInfo :: struct {
+    source: Rectangle = Rectangle {}
+    left:   i32 = 0
+    top:    i32 = 0
+    right:  i32 = 0
+    bottom: i32 = 0
+    layout: i32 = 0
+}
+
+@c_struct(name = "GlyphInfo")
+export GlyphInfo :: struct {
+    value:    i32 = 0
+    offsetX:  i32 = 0
+    offsetY:  i32 = 0
+    advanceX: i32 = 0
+    image:    Image = Image {}
+}
+
+@c_struct(name = "Font")
+export Font :: struct {
+    baseSize:     i32 = 0
+    glyphCount:   i32 = 0
+    glyphPadding: i32 = 0
+    texture:      Texture = Texture {}
+    recs:         CPointer | null = null
+    glyphs:       CPointer | null = null
+}
+
+@c_struct(name = "Camera3D")
+export Camera3D :: struct {
+    position:   Vector3 = Vector3 {}
+    target:     Vector3 = Vector3 {}
+    up:         Vector3 = Vector3 {}
+    fovy:       f32 = 0.0
+    projection: i32 = 0
+}
+
+@c_struct(name = "Camera2D")
+export Camera2D :: struct {
+    offset:   Vector2 = Vector2 {}
+    target:   Vector2 = Vector2 {}
+    rotation: f32 = 0.0
+    zoom:     f32 = 0.0
+}
+
+@c_struct(name = "Mesh")
+export Mesh :: struct {
+    vertexCount:   i32 = 0
+    triangleCount: i32 = 0
+    vertices:      CPointer | null = null
+    texcoords:     CPointer | null = null
+    texcoords2:    CPointer | null = null
+    normals:       CPointer | null = null
+    tangents:      CPointer | null = null
+    colors:        CPointer | null = null
+    indices:       CPointer | null = null
+    boneCount:     i32 = 0
+    boneIndices:   CPointer | null = null
+    boneWeights:   CPointer | null = null
+    animVertices:  CPointer | null = null
+    animNormals:   CPointer | null = null
+    vaoId:         u32 = 0
+    vboId:         CPointer | null = null
+}
+
+@c_struct(name = "Shader")
+export Shader :: struct {
+    id:   u32 = 0
+    locs: CPointer | null = null
+}
+
+@c_struct(name = "MaterialMap")
+export MaterialMap :: struct {
+    texture: Texture = Texture {}
+    color:   Color = Color {}
+    value:   f32 = 0.0
+}
+
+@c_struct(name = "Transform")
+export Transform :: struct {
+    translation: Vector3 = Vector3 {}
+    rotation:    Vector4 = Vector4 {}
+    scale:       Vector3 = Vector3 {}
+}
+
+@c_struct(name = "ModelSkeleton")
+export ModelSkeleton :: struct {
+    boneCount: u32 = 0
+    bones:     CPointer | null = null
+    bindPose:  CPointer | null = null
+}
+
+@c_struct(name = "Model")
+export Model :: struct {
+    transform:     Matrix = Matrix {}
+    meshCount:     i32 = 0
+    materialCount: i32 = 0
+    meshes:        CPointer | null = null
+    materials:     CPointer | null = null
+    meshMaterial:  CPointer | null = null
+    skeleton:      ModelSkeleton = ModelSkeleton {}
+    currentPose:   CPointer | null = null
+    boneMatrices:  CPointer | null = null
+}
+
+@c_struct(name = "Ray")
+export Ray :: struct {
+    position:  Vector3 = Vector3 {}
+    direction: Vector3 = Vector3 {}
+}
+
+@c_struct(name = "RayCollision")
+export RayCollision :: struct {
+    hit:      bool = false
+    distance: f32 = 0.0
+    point:    Vector3 = Vector3 {}
+    normal:   Vector3 = Vector3 {}
+}
+
+@c_struct(name = "BoundingBox")
+export BoundingBox :: struct {
+    min: Vector3 = Vector3 {}
+    max: Vector3 = Vector3 {}
+}
+
+@c_struct(name = "Music")
+export Music :: struct {
+    stream:     AudioStream = AudioStream {}
+    frameCount: u32 = 0
+    looping:    bool = false
+    ctxType:    i32 = 0
+    ctxData:    CPointer | null = null
+}
+
+@c_struct(name = "FilePathList")
+export FilePathList :: struct {
+    count: u32 = 0
+    paths: CPointer | null = null
+}
+
+@c_struct(name = "AutomationEventList")
+export AutomationEventList :: struct {
+    capacity: u32 = 0
+    count:    u32 = 0
+    events:   CPointer | null = null
+}
+
+@extern(RAYLIB, "IsWindowFullscreen")
+export is_window_fullscreen :: fn() -> bool
+
+@extern(RAYLIB, "IsWindowHidden")
+export is_window_hidden :: fn() -> bool
+
+@extern(RAYLIB, "IsWindowMinimized")
+export is_window_minimized :: fn() -> bool
+
+@extern(RAYLIB, "IsWindowMaximized")
+export is_window_maximized :: fn() -> bool
+
+@extern(RAYLIB, "IsWindowFocused")
+export is_window_focused :: fn() -> bool
+
+@extern(RAYLIB, "IsWindowResized")
+export is_window_resized :: fn() -> bool
+
+@extern(RAYLIB, "IsWindowState")
+export is_window_state :: fn(flag: u32) -> bool
+
+@extern(RAYLIB, "SetWindowState")
+export set_window_state :: fn(flags: u32) -> void
+
+@extern(RAYLIB, "ClearWindowState")
+export clear_window_state :: fn(flags: u32) -> void
+
+@extern(RAYLIB, "ToggleFullscreen")
+export toggle_fullscreen :: fn() -> void
+
+@extern(RAYLIB, "MaximizeWindow")
+export maximize_window :: fn() -> void
+
+@extern(RAYLIB, "MinimizeWindow")
+export minimize_window :: fn() -> void
+
+@extern(RAYLIB, "RestoreWindow")
+export restore_window :: fn() -> void
+
+@extern(RAYLIB, "SetWindowIcon")
+export set_window_icon :: fn(image: Image) -> void
+
+@extern(RAYLIB, "SetWindowIcons")
+export set_window_icons :: fn(@c(.Writes) images: Image, count: i32) -> void
+
+@extern(RAYLIB, "SetWindowTitle")
+export set_window_title :: fn(title: string) -> void
+
+@extern(RAYLIB, "SetWindowPosition")
+export set_window_position :: fn(x: i32, y: i32) -> void
+
+@extern(RAYLIB, "SetWindowMonitor")
+export set_window_monitor :: fn(monitor: i32) -> void
+
+@extern(RAYLIB, "SetWindowMinSize")
+export set_window_min_size :: fn(width: i32, height: i32) -> void
+
+@extern(RAYLIB, "SetWindowMaxSize")
+export set_window_max_size :: fn(width: i32, height: i32) -> void
+
+@extern(RAYLIB, "SetWindowSize")
+export set_window_size :: fn(width: i32, height: i32) -> void
+
+@extern(RAYLIB, "SetWindowOpacity")
+export set_window_opacity :: fn(opacity: f32) -> void
+
+@extern(RAYLIB, "SetWindowFocused")
+export set_window_focused :: fn() -> void
+
+@extern(RAYLIB, "GetWindowHandle")
+export get_window_handle :: fn() -> CPointer | null
+
+@extern(RAYLIB, "GetRenderWidth")
+export get_render_width :: fn() -> i32
+
+@extern(RAYLIB, "GetRenderHeight")
+export get_render_height :: fn() -> i32
+
+@extern(RAYLIB, "GetMonitorCount")
+export get_monitor_count :: fn() -> i32
+
+@extern(RAYLIB, "GetCurrentMonitor")
+export get_current_monitor :: fn() -> i32
+
+@extern(RAYLIB, "GetMonitorPosition")
+export get_monitor_position :: fn(monitor: i32) -> Vector2
+
+@extern(RAYLIB, "GetMonitorWidth")
+export get_monitor_width :: fn(monitor: i32) -> i32
+
+@extern(RAYLIB, "GetMonitorHeight")
+export get_monitor_height :: fn(monitor: i32) -> i32
+
+@extern(RAYLIB, "GetMonitorPhysicalWidth")
+export get_monitor_physical_width :: fn(monitor: i32) -> i32
+
+@extern(RAYLIB, "GetMonitorPhysicalHeight")
+export get_monitor_physical_height :: fn(monitor: i32) -> i32
+
+@extern(RAYLIB, "GetMonitorRefreshRate")
+export get_monitor_refresh_rate :: fn(monitor: i32) -> i32
+
+@extern(RAYLIB, "GetWindowPosition")
+export get_window_position :: fn() -> Vector2
+
+@extern(RAYLIB, "GetWindowScaleDPI")
+export get_window_scale_dpi :: fn() -> Vector2
+
+@extern(RAYLIB, "GetMonitorName")
+export get_monitor_name :: fn(monitor: i32) -> string | null
+
+@extern(RAYLIB, "SetClipboardText")
+export set_clipboard_text :: fn(text: string) -> void
+
+@extern(RAYLIB, "GetClipboardText")
+export get_clipboard_text :: fn() -> string | null
+
+@extern(RAYLIB, "GetClipboardImage")
+export get_clipboard_image :: fn() -> Image
+
+@extern(RAYLIB, "EnableEventWaiting")
+export enable_event_waiting :: fn() -> void
+
+@extern(RAYLIB, "DisableEventWaiting")
+export disable_event_waiting :: fn() -> void
+
+@extern(RAYLIB, "ShowCursor")
+export show_cursor :: fn() -> void
+
+@extern(RAYLIB, "HideCursor")
+export hide_cursor :: fn() -> void
+
+@extern(RAYLIB, "IsCursorHidden")
+export is_cursor_hidden :: fn() -> bool
+
+@extern(RAYLIB, "IsCursorOnScreen")
+export is_cursor_on_screen :: fn() -> bool
+
+@extern(RAYLIB, "BeginMode2D")
+export begin_mode2_d :: fn(camera: Camera2D) -> void
+
+@extern(RAYLIB, "EndMode2D")
+export end_mode2_d :: fn() -> void
+
+@extern(RAYLIB, "BeginMode3D")
+export begin_mode3_d :: fn(camera: Camera3D) -> void
+
+@extern(RAYLIB, "EndMode3D")
+export end_mode3_d :: fn() -> void
+
+@extern(RAYLIB, "BeginTextureMode")
+export begin_texture_mode :: fn(target: RenderTexture) -> void
+
+@extern(RAYLIB, "EndTextureMode")
+export end_texture_mode :: fn() -> void
+
+@extern(RAYLIB, "BeginShaderMode")
+export begin_shader_mode :: fn(shader: Shader) -> void
+
+@extern(RAYLIB, "EndShaderMode")
+export end_shader_mode :: fn() -> void
+
+@extern(RAYLIB, "BeginBlendMode")
+export begin_blend_mode :: fn(mode: i32) -> void
+
+@extern(RAYLIB, "EndBlendMode")
+export end_blend_mode :: fn() -> void
+
+@extern(RAYLIB, "BeginScissorMode")
+export begin_scissor_mode :: fn(x: i32, y: i32, width: i32, height: i32) -> void
+
+@extern(RAYLIB, "EndScissorMode")
+export end_scissor_mode :: fn() -> void
+
+@extern(RAYLIB, "EndVrStereoMode")
+export end_vr_stereo_mode :: fn() -> void
+
+@extern(RAYLIB, "LoadShader")
+export load_shader :: fn(vs_file_name: string, fs_file_name: string) -> Shader
+
+@extern(RAYLIB, "LoadShaderFromMemory")
+export load_shader_from_memory :: fn(vs_code: string, fs_code: string) -> Shader
+
+@extern(RAYLIB, "IsShaderValid")
+export is_shader_valid :: fn(shader: Shader) -> bool
+
+@extern(RAYLIB, "GetShaderLocation")
+export get_shader_location :: fn(shader: Shader, uniform_name: string) -> i32
+
+@extern(RAYLIB, "GetShaderLocationAttrib")
+export get_shader_location_attrib :: fn(shader: Shader, attrib_name: string) -> i32
+
+@extern(RAYLIB, "SetShaderValue")
+export set_shader_value :: fn(shader: Shader, loc_index: i32, value: CPointer | null, uniform_type: i32) -> void
+
+@extern(RAYLIB, "SetShaderValueV")
+export set_shader_value_v :: fn(shader: Shader, loc_index: i32, value: CPointer | null, uniform_type: i32, count: i32) -> void
+
+@extern(RAYLIB, "SetShaderValueMatrix")
+export set_shader_value_matrix :: fn(shader: Shader, loc_index: i32, mat: Matrix) -> void
+
+@extern(RAYLIB, "SetShaderValueTexture")
+export set_shader_value_texture :: fn(shader: Shader, loc_index: i32, texture: Texture) -> void
+
+@extern(RAYLIB, "UnloadShader")
+export unload_shader :: fn(shader: Shader) -> void
+
+@extern(RAYLIB, "GetScreenToWorldRay")
+export get_screen_to_world_ray :: fn(position: Vector2, camera: Camera3D) -> Ray
+
+@extern(RAYLIB, "GetScreenToWorldRayEx")
+export get_screen_to_world_ray_ex :: fn(position: Vector2, camera: Camera3D, width: i32, height: i32) -> Ray
+
+@extern(RAYLIB, "GetWorldToScreen")
+export get_world_to_screen :: fn(position: Vector3, camera: Camera3D) -> Vector2
+
+@extern(RAYLIB, "GetWorldToScreenEx")
+export get_world_to_screen_ex :: fn(position: Vector3, camera: Camera3D, width: i32, height: i32) -> Vector2
+
+@extern(RAYLIB, "GetWorldToScreen2D")
+export get_world_to_screen2_d :: fn(position: Vector2, camera: Camera2D) -> Vector2
+
+@extern(RAYLIB, "GetScreenToWorld2D")
+export get_screen_to_world2_d :: fn(position: Vector2, camera: Camera2D) -> Vector2
+
+@extern(RAYLIB, "GetCameraMatrix")
+export get_camera_matrix :: fn(camera: Camera3D) -> Matrix
+
+@extern(RAYLIB, "GetCameraMatrix2D")
+export get_camera_matrix2_d :: fn(camera: Camera2D) -> Matrix
+
+@extern(RAYLIB, "GetTime")
+export get_time :: fn() -> f64
+
+@extern(RAYLIB, "SwapScreenBuffer")
+export swap_screen_buffer :: fn() -> void
+
+@extern(RAYLIB, "PollInputEvents")
+export poll_input_events :: fn() -> void
+
+@extern(RAYLIB, "WaitTime")
+export wait_time :: fn(seconds: f64) -> void
+
+@extern(RAYLIB, "SetRandomSeed")
+export set_random_seed :: fn(seed: u32) -> void
+
+@extern(RAYLIB, "GetRandomValue")
+export get_random_value :: fn(min: i32, max: i32) -> i32
+
+@extern(RAYLIB, "LoadRandomSequence")
+export load_random_sequence :: fn(count: u32, min: i32, max: i32) -> CPointer | null
+
+@extern(RAYLIB, "UnloadRandomSequence")
+export unload_random_sequence :: fn(@c(.Writes) sequence: i32) -> void
+
+@extern(RAYLIB, "OpenURL")
+export open_url :: fn(url: string) -> void
+
+@extern(RAYLIB, "SetTraceLogLevel")
+export set_trace_log_level :: fn(log_level: i32) -> void
+
+@extern(RAYLIB, "SetTraceLogCallback")
+export set_trace_log_callback :: fn(callback: fn(i32, CPointer | null, CPointer | null) -> void) -> void
+
+@extern(RAYLIB, "MemAlloc")
+export mem_alloc :: fn(size: u32) -> CPointer | null
+
+@extern(RAYLIB, "MemRealloc")
+export mem_realloc :: fn(ptr: CPointer | null, size: u32) -> CPointer | null
+
+@extern(RAYLIB, "MemFree")
+export mem_free :: fn(ptr: CPointer | null) -> void
+
+@extern(RAYLIB, "LoadFileData")
+export load_file_data :: fn(file_name: string, @c(.Writes) data_size: i32) -> CPointer | null
+
+@extern(RAYLIB, "UnloadFileData")
+export unload_file_data :: fn(@c(.Writes) data: u8[]) -> void
+
+@extern(RAYLIB, "SaveFileData")
+export save_file_data :: fn(file_name: string, data: CPointer | null, data_size: i32) -> bool
+
+@extern(RAYLIB, "ExportDataAsCode")
+export export_data_as_code :: fn(data: u8[], data_size: i32, file_name: string) -> bool
+
+@extern(RAYLIB, "LoadFileText")
+export load_file_text :: fn(file_name: string) -> string | null
+
+@extern(RAYLIB, "UnloadFileText")
+export unload_file_text :: fn(@c(.Writes) text: u8[]) -> void
+
+@extern(RAYLIB, "SaveFileText")
+export save_file_text :: fn(file_name: string, text: string) -> bool
+
+@extern(RAYLIB, "SetLoadFileDataCallback")
+export set_load_file_data_callback :: fn(callback: fn(CPointer | null, CPointer | null) -> CPointer) -> void
+
+@extern(RAYLIB, "SetSaveFileDataCallback")
+export set_save_file_data_callback :: fn(callback: fn(CPointer | null, CPointer | null, i32) -> bool) -> void
+
+@extern(RAYLIB, "SetLoadFileTextCallback")
+export set_load_file_text_callback :: fn(callback: fn(CPointer | null) -> CPointer) -> void
+
+@extern(RAYLIB, "SetSaveFileTextCallback")
+export set_save_file_text_callback :: fn(callback: fn(CPointer | null, CPointer | null) -> bool) -> void
+
+@extern(RAYLIB, "FileRename")
+export file_rename :: fn(file_name: string, file_rename: string) -> i32
+
+@extern(RAYLIB, "FileRemove")
+export file_remove :: fn(file_name: string) -> i32
+
+@extern(RAYLIB, "FileCopy")
+export file_copy :: fn(src_path: string, dst_path: string) -> i32
+
+@extern(RAYLIB, "FileMove")
+export file_move :: fn(src_path: string, dst_path: string) -> i32
+
+@extern(RAYLIB, "FileTextReplace")
+export file_text_replace :: fn(file_name: string, search: string, replacement: string) -> i32
+
+@extern(RAYLIB, "FileTextFindIndex")
+export file_text_find_index :: fn(file_name: string, search: string) -> i32
+
+@extern(RAYLIB, "FileExists")
+export file_exists :: fn(file_name: string) -> bool
+
+@extern(RAYLIB, "DirectoryExists")
+export directory_exists :: fn(dir_path: string) -> bool
+
+@extern(RAYLIB, "IsFileExtension")
+export is_file_extension :: fn(file_name: string, ext: string) -> bool
+
+@extern(RAYLIB, "IsFileHidden")
+export is_file_hidden :: fn(file_path: string) -> bool
+
+@extern(RAYLIB, "GetFileLength")
+export get_file_length :: fn(file_name: string) -> i32
+
+@extern(RAYLIB, "GetFileModTime")
+export get_file_mod_time :: fn(file_name: string) -> i64
+
+@extern(RAYLIB, "GetFileExtension")
+export get_file_extension :: fn(file_name: string) -> string | null
+
+@extern(RAYLIB, "GetFileName")
+export get_file_name :: fn(file_path: string) -> string | null
+
+@extern(RAYLIB, "GetFileNameWithoutExt")
+export get_file_name_without_ext :: fn(file_path: string) -> string | null
+
+@extern(RAYLIB, "GetDirectoryPath")
+export get_directory_path :: fn(file_path: string) -> string | null
+
+@extern(RAYLIB, "GetPrevDirectoryPath")
+export get_prev_directory_path :: fn(dir_path: string) -> string | null
+
+@extern(RAYLIB, "GetWorkingDirectory")
+export get_working_directory :: fn() -> string | null
+
+@extern(RAYLIB, "GetApplicationDirectory")
+export get_application_directory :: fn() -> string | null
+
+@extern(RAYLIB, "MakeDirectory")
+export make_directory :: fn(dir_path: string) -> i32
+
+@extern(RAYLIB, "ChangeDirectory")
+export change_directory :: fn(dir_path: string) -> i32
+
+@extern(RAYLIB, "IsPathFile")
+export is_path_file :: fn(path: string) -> bool
+
+@extern(RAYLIB, "IsPathDirectory")
+export is_path_directory :: fn(path: string) -> bool
+
+@extern(RAYLIB, "IsPathAbsolute")
+export is_path_absolute :: fn(path: string) -> bool
+
+@extern(RAYLIB, "IsFileNameValid")
+export is_file_name_valid :: fn(file_name: string) -> bool
+
+@extern(RAYLIB, "LoadDirectoryFiles")
+export load_directory_files :: fn(dir_path: string) -> FilePathList
+
+@extern(RAYLIB, "LoadDirectoryFilesEx")
+export load_directory_files_ex :: fn(base_path: string, filter: string, scan_subdirs: bool) -> FilePathList
+
+@extern(RAYLIB, "UnloadDirectoryFiles")
+export unload_directory_files :: fn(files: FilePathList) -> void
+
+@extern(RAYLIB, "IsFileDropped")
+export is_file_dropped :: fn() -> bool
+
+@extern(RAYLIB, "LoadDroppedFiles")
+export load_dropped_files :: fn() -> FilePathList
+
+@extern(RAYLIB, "UnloadDroppedFiles")
+export unload_dropped_files :: fn(files: FilePathList) -> void
+
+@extern(RAYLIB, "GetDirectoryFileCount")
+export get_directory_file_count :: fn(dir_path: string) -> u32
+
+@extern(RAYLIB, "GetDirectoryFileCountEx")
+export get_directory_file_count_ex :: fn(base_path: string, filter: string, scan_subdirs: bool) -> u32
+
+@extern(RAYLIB, "CompressData")
+export compress_data :: fn(data: u8[], data_size: i32, @c(.Writes) comp_data_size: i32) -> CPointer | null
+
+@extern(RAYLIB, "DecompressData")
+export decompress_data :: fn(comp_data: u8[], comp_data_size: i32, @c(.Writes) data_size: i32) -> CPointer | null
+
+@extern(RAYLIB, "EncodeDataBase64")
+export encode_data_base64 :: fn(data: u8[], data_size: i32, @c(.Writes) output_size: i32) -> string | null
+
+@extern(RAYLIB, "DecodeDataBase64")
+export decode_data_base64 :: fn(text: string, @c(.Writes) output_size: i32) -> CPointer | null
+
+@extern(RAYLIB, "ComputeCRC32")
+export compute_crc32 :: fn(data: u8[], data_size: i32) -> u32
+
+@extern(RAYLIB, "ComputeMD5")
+export compute_md5 :: fn(data: u8[], data_size: i32) -> CPointer | null
+
+@extern(RAYLIB, "ComputeSHA1")
+export compute_sha1 :: fn(data: u8[], data_size: i32) -> CPointer | null
+
+@extern(RAYLIB, "ComputeSHA256")
+export compute_sha256 :: fn(data: u8[], data_size: i32) -> CPointer | null
+
+@extern(RAYLIB, "LoadAutomationEventList")
+export load_automation_event_list :: fn(file_name: string) -> AutomationEventList
+
+@extern(RAYLIB, "UnloadAutomationEventList")
+export unload_automation_event_list :: fn(list: AutomationEventList) -> void
+
+@extern(RAYLIB, "ExportAutomationEventList")
+export export_automation_event_list :: fn(list: AutomationEventList, file_name: string) -> bool
+
+@extern(RAYLIB, "SetAutomationEventList")
+export set_automation_event_list :: fn(@c(.Writes) list: AutomationEventList) -> void
+
+@extern(RAYLIB, "SetAutomationEventBaseFrame")
+export set_automation_event_base_frame :: fn(frame: i32) -> void
+
+@extern(RAYLIB, "StartAutomationEventRecording")
+export start_automation_event_recording :: fn() -> void
+
+@extern(RAYLIB, "StopAutomationEventRecording")
+export stop_automation_event_recording :: fn() -> void
+
+@extern(RAYLIB, "IsKeyPressedRepeat")
+export is_key_pressed_repeat :: fn(key: i32) -> bool
+
+@extern(RAYLIB, "IsKeyReleased")
+export is_key_released :: fn(key: i32) -> bool
+
+@extern(RAYLIB, "IsKeyUp")
+export is_key_up :: fn(key: i32) -> bool
+
+@extern(RAYLIB, "GetKeyName")
+export get_key_name :: fn(key: i32) -> string | null
+
+@extern(RAYLIB, "IsGamepadAvailable")
+export is_gamepad_available :: fn(gamepad: i32) -> bool
+
+@extern(RAYLIB, "GetGamepadName")
+export get_gamepad_name :: fn(gamepad: i32) -> string | null
+
+@extern(RAYLIB, "IsGamepadButtonPressed")
+export is_gamepad_button_pressed :: fn(gamepad: i32, button: i32) -> bool
+
+@extern(RAYLIB, "IsGamepadButtonDown")
+export is_gamepad_button_down :: fn(gamepad: i32, button: i32) -> bool
+
+@extern(RAYLIB, "IsGamepadButtonReleased")
+export is_gamepad_button_released :: fn(gamepad: i32, button: i32) -> bool
+
+@extern(RAYLIB, "IsGamepadButtonUp")
+export is_gamepad_button_up :: fn(gamepad: i32, button: i32) -> bool
+
+@extern(RAYLIB, "GetGamepadButtonPressed")
+export get_gamepad_button_pressed :: fn() -> i32
+
+@extern(RAYLIB, "GetGamepadAxisCount")
+export get_gamepad_axis_count :: fn(gamepad: i32) -> i32
+
+@extern(RAYLIB, "GetGamepadAxisMovement")
+export get_gamepad_axis_movement :: fn(gamepad: i32, axis: i32) -> f32
+
+@extern(RAYLIB, "SetGamepadMappings")
+export set_gamepad_mappings :: fn(mappings: string) -> i32
+
+@extern(RAYLIB, "SetGamepadVibration")
+export set_gamepad_vibration :: fn(gamepad: i32, left_motor: f32, right_motor: f32, duration: f32) -> void
+
+@extern(RAYLIB, "IsMouseButtonPressed")
+export is_mouse_button_pressed :: fn(button: i32) -> bool
+
+@extern(RAYLIB, "IsMouseButtonReleased")
+export is_mouse_button_released :: fn(button: i32) -> bool
+
+@extern(RAYLIB, "IsMouseButtonUp")
+export is_mouse_button_up :: fn(button: i32) -> bool
+
+@extern(RAYLIB, "GetMouseX")
+export get_mouse_x :: fn() -> i32
+
+@extern(RAYLIB, "GetMouseY")
+export get_mouse_y :: fn() -> i32
+
+@extern(RAYLIB, "GetMousePosition")
+export get_mouse_position :: fn() -> Vector2
+
+@extern(RAYLIB, "SetMousePosition")
+export set_mouse_position :: fn(x: i32, y: i32) -> void
+
+@extern(RAYLIB, "SetMouseOffset")
+export set_mouse_offset :: fn(offset_x: i32, offset_y: i32) -> void
+
+@extern(RAYLIB, "SetMouseScale")
+export set_mouse_scale :: fn(scale_x: f32, scale_y: f32) -> void
+
+@extern(RAYLIB, "GetMouseWheelMove")
+export get_mouse_wheel_move :: fn() -> f32
+
+@extern(RAYLIB, "GetMouseWheelMoveV")
+export get_mouse_wheel_move_v :: fn() -> Vector2
+
+@extern(RAYLIB, "SetMouseCursor")
+export set_mouse_cursor :: fn(cursor: i32) -> void
+
+@extern(RAYLIB, "GetTouchX")
+export get_touch_x :: fn() -> i32
+
+@extern(RAYLIB, "GetTouchY")
+export get_touch_y :: fn() -> i32
+
+@extern(RAYLIB, "GetTouchPosition")
+export get_touch_position :: fn(index: i32) -> Vector2
+
+@extern(RAYLIB, "GetTouchPointId")
+export get_touch_point_id :: fn(index: i32) -> i32
+
+@extern(RAYLIB, "GetTouchPointCount")
+export get_touch_point_count :: fn() -> i32
+
+@extern(RAYLIB, "SetGesturesEnabled")
+export set_gestures_enabled :: fn(flags: u32) -> void
+
+@extern(RAYLIB, "IsGestureDetected")
+export is_gesture_detected :: fn(gesture: u32) -> bool
+
+@extern(RAYLIB, "GetGestureDetected")
+export get_gesture_detected :: fn() -> i32
+
+@extern(RAYLIB, "GetGestureHoldDuration")
+export get_gesture_hold_duration :: fn() -> f32
+
+@extern(RAYLIB, "GetGestureDragVector")
+export get_gesture_drag_vector :: fn() -> Vector2
+
+@extern(RAYLIB, "GetGestureDragAngle")
+export get_gesture_drag_angle :: fn() -> f32
+
+@extern(RAYLIB, "GetGesturePinchVector")
+export get_gesture_pinch_vector :: fn() -> Vector2
+
+@extern(RAYLIB, "GetGesturePinchAngle")
+export get_gesture_pinch_angle :: fn() -> f32
+
+@extern(RAYLIB, "UpdateCamera")
+export update_camera :: fn(@c(.Writes) camera: Camera3D, mode: i32) -> void
+
+@extern(RAYLIB, "UpdateCameraPro")
+export update_camera_pro :: fn(@c(.Writes) camera: Camera3D, movement: Vector3, rotation: Vector3, zoom: f32) -> void
+
+@extern(RAYLIB, "SetShapesTexture")
+export set_shapes_texture :: fn(texture: Texture, rec: Rectangle) -> void
+
+@extern(RAYLIB, "GetShapesTexture")
+export get_shapes_texture :: fn() -> Texture
+
+@extern(RAYLIB, "GetShapesTextureRectangle")
+export get_shapes_texture_rectangle :: fn() -> Rectangle
+
+@extern(RAYLIB, "DrawPixel")
+export draw_pixel :: fn(pos_x: i32, pos_y: i32, color: Color) -> void
+
+@extern(RAYLIB, "DrawPixelV")
+export draw_pixel_v :: fn(position: Vector2, color: Color) -> void
+
+@extern(RAYLIB, "DrawLine")
+export draw_line :: fn(start_pos_x: i32, start_pos_y: i32, end_pos_x: i32, end_pos_y: i32, color: Color) -> void
+
+@extern(RAYLIB, "DrawLineV")
+export draw_line_v :: fn(start_pos: Vector2, end_pos: Vector2, color: Color) -> void
+
+@extern(RAYLIB, "DrawLineEx")
+export draw_line_ex :: fn(start_pos: Vector2, end_pos: Vector2, thick: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawLineStrip")
+export draw_line_strip :: fn(@c(.Reads) points: Vector2, point_count: i32, color: Color) -> void
+
+@extern(RAYLIB, "DrawLineBezier")
+export draw_line_bezier :: fn(start_pos: Vector2, end_pos: Vector2, thick: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawLineDashed")
+export draw_line_dashed :: fn(start_pos: Vector2, end_pos: Vector2, dash_size: i32, space_size: i32, color: Color) -> void
+
+@extern(RAYLIB, "DrawTriangle")
+export draw_triangle :: fn(v1: Vector2, v2: Vector2, v3: Vector2, color: Color) -> void
+
+@extern(RAYLIB, "DrawTriangleGradient")
+export draw_triangle_gradient :: fn(v1: Vector2, v2: Vector2, v3: Vector2, c1: Color, c2: Color, c3: Color) -> void
+
+@extern(RAYLIB, "DrawTriangleLines")
+export draw_triangle_lines :: fn(v1: Vector2, v2: Vector2, v3: Vector2, color: Color) -> void
+
+@extern(RAYLIB, "DrawTriangleLinesEx")
+export draw_triangle_lines_ex :: fn(v1: Vector2, v2: Vector2, v3: Vector2, thick: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawTriangleFan")
+export draw_triangle_fan :: fn(@c(.Reads) points: Vector2, point_count: i32, color: Color) -> void
+
+@extern(RAYLIB, "DrawTriangleStrip")
+export draw_triangle_strip :: fn(@c(.Reads) points: Vector2, point_count: i32, color: Color) -> void
+
+@extern(RAYLIB, "DrawRectangle")
+export draw_rectangle :: fn(pos_x: i32, pos_y: i32, width: i32, height: i32, color: Color) -> void
+
+@extern(RAYLIB, "DrawRectangleV")
+export draw_rectangle_v :: fn(position: Vector2, size: Vector2, color: Color) -> void
+
+@extern(RAYLIB, "DrawRectanglePro")
+export draw_rectangle_pro :: fn(rec: Rectangle, origin: Vector2, rotation: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawRectangleGradientV")
+export draw_rectangle_gradient_v :: fn(pos_x: i32, pos_y: i32, width: i32, height: i32, top: Color, bottom: Color) -> void
+
+@extern(RAYLIB, "DrawRectangleGradientH")
+export draw_rectangle_gradient_h :: fn(pos_x: i32, pos_y: i32, width: i32, height: i32, left: Color, right: Color) -> void
+
+@extern(RAYLIB, "DrawRectangleGradientEx")
+export draw_rectangle_gradient_ex :: fn(rec: Rectangle, col1: Color, col2: Color, col3: Color, col4: Color) -> void
+
+@extern(RAYLIB, "DrawRectangleLines")
+export draw_rectangle_lines :: fn(pos_x: i32, pos_y: i32, width: i32, height: i32, color: Color) -> void
+
+@extern(RAYLIB, "DrawRectangleLinesEx")
+export draw_rectangle_lines_ex :: fn(rec: Rectangle, thick: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawRectangleRounded")
+export draw_rectangle_rounded :: fn(rec: Rectangle, roundness: f32, segments: i32, color: Color) -> void
+
+@extern(RAYLIB, "DrawRectangleRoundedLines")
+export draw_rectangle_rounded_lines :: fn(rec: Rectangle, roundness: f32, segments: i32, color: Color) -> void
+
+@extern(RAYLIB, "DrawRectangleRoundedLinesEx")
+export draw_rectangle_rounded_lines_ex :: fn(rec: Rectangle, roundness: f32, segments: i32, thick: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawPoly")
+export draw_poly :: fn(center: Vector2, sides: i32, radius: f32, rotation: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawPolyLines")
+export draw_poly_lines :: fn(center: Vector2, sides: i32, radius: f32, rotation: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawPolyLinesEx")
+export draw_poly_lines_ex :: fn(center: Vector2, sides: i32, radius: f32, rotation: f32, thick: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawCircle")
+export draw_circle :: fn(center_x: i32, center_y: i32, radius: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawCircleV")
+export draw_circle_v :: fn(center: Vector2, radius: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawCircleGradient")
+export draw_circle_gradient :: fn(center: Vector2, radius: f32, inner: Color, outer: Color) -> void
+
+@extern(RAYLIB, "DrawCircleSector")
+export draw_circle_sector :: fn(center: Vector2, radius: f32, start_angle: f32, end_angle: f32, segments: i32, color: Color) -> void
+
+@extern(RAYLIB, "DrawCircleSectorLines")
+export draw_circle_sector_lines :: fn(center: Vector2, radius: f32, start_angle: f32, end_angle: f32, segments: i32, color: Color) -> void
+
+@extern(RAYLIB, "DrawCircleSectorLinesEx")
+export draw_circle_sector_lines_ex :: fn(center: Vector2, radius: f32, start_angle: f32, end_angle: f32, segments: i32, thick: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawCircleLines")
+export draw_circle_lines :: fn(center_x: i32, center_y: i32, radius: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawCircleLinesV")
+export draw_circle_lines_v :: fn(center: Vector2, radius: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawCircleLinesEx")
+export draw_circle_lines_ex :: fn(center: Vector2, radius: f32, thick: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawEllipse")
+export draw_ellipse :: fn(center_x: i32, center_y: i32, radius_h: f32, radius_v: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawEllipseV")
+export draw_ellipse_v :: fn(center: Vector2, radius_h: f32, radius_v: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawEllipseLines")
+export draw_ellipse_lines :: fn(center_x: i32, center_y: i32, radius_h: f32, radius_v: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawEllipseLinesV")
+export draw_ellipse_lines_v :: fn(center: Vector2, radius_h: f32, radius_v: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawEllipseLinesEx")
+export draw_ellipse_lines_ex :: fn(center: Vector2, radius_h: f32, radius_v: f32, thick: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawRing")
+export draw_ring :: fn(center: Vector2, inner_radius: f32, outer_radius: f32, start_angle: f32, end_angle: f32, segments: i32, color: Color) -> void
+
+@extern(RAYLIB, "DrawRingLines")
+export draw_ring_lines :: fn(center: Vector2, inner_radius: f32, outer_radius: f32, start_angle: f32, end_angle: f32, segments: i32, color: Color) -> void
+
+@extern(RAYLIB, "DrawRingLinesEx")
+export draw_ring_lines_ex :: fn(center: Vector2, inner_radius: f32, outer_radius: f32, start_angle: f32, end_angle: f32, segments: i32, thick: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawSplineLinear")
+export draw_spline_linear :: fn(@c(.Reads) points: Vector2, point_count: i32, thick: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawSplineBasis")
+export draw_spline_basis :: fn(@c(.Reads) points: Vector2, point_count: i32, thick: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawSplineCatmullRom")
+export draw_spline_catmull_rom :: fn(@c(.Reads) points: Vector2, point_count: i32, thick: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawSplineBezierQuadratic")
+export draw_spline_bezier_quadratic :: fn(@c(.Reads) points: Vector2, point_count: i32, thick: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawSplineBezierCubic")
+export draw_spline_bezier_cubic :: fn(@c(.Reads) points: Vector2, point_count: i32, thick: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawSplineSegmentLinear")
+export draw_spline_segment_linear :: fn(p1: Vector2, p2: Vector2, thick: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawSplineSegmentBasis")
+export draw_spline_segment_basis :: fn(p1: Vector2, p2: Vector2, p3: Vector2, p4: Vector2, thick: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawSplineSegmentCatmullRom")
+export draw_spline_segment_catmull_rom :: fn(p1: Vector2, p2: Vector2, p3: Vector2, p4: Vector2, thick: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawSplineSegmentBezierQuadratic")
+export draw_spline_segment_bezier_quadratic :: fn(p1: Vector2, c2: Vector2, p3: Vector2, thick: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawSplineSegmentBezierCubic")
+export draw_spline_segment_bezier_cubic :: fn(p1: Vector2, c2: Vector2, c3: Vector2, p4: Vector2, thick: f32, color: Color) -> void
+
+@extern(RAYLIB, "GetSplinePointLinear")
+export get_spline_point_linear :: fn(start_pos: Vector2, end_pos: Vector2, t: f32) -> Vector2
+
+@extern(RAYLIB, "GetSplinePointBasis")
+export get_spline_point_basis :: fn(p1: Vector2, p2: Vector2, p3: Vector2, p4: Vector2, t: f32) -> Vector2
+
+@extern(RAYLIB, "GetSplinePointCatmullRom")
+export get_spline_point_catmull_rom :: fn(p1: Vector2, p2: Vector2, p3: Vector2, p4: Vector2, t: f32) -> Vector2
+
+@extern(RAYLIB, "GetSplinePointBezierQuadratic")
+export get_spline_point_bezier_quadratic :: fn(p1: Vector2, c2: Vector2, p3: Vector2, t: f32) -> Vector2
+
+@extern(RAYLIB, "GetSplinePointBezierCubic")
+export get_spline_point_bezier_cubic :: fn(p1: Vector2, c2: Vector2, c3: Vector2, p4: Vector2, t: f32) -> Vector2
+
+@extern(RAYLIB, "CheckCollisionRecs")
+export check_collision_recs :: fn(rec1: Rectangle, rec2: Rectangle) -> bool
+
+@extern(RAYLIB, "CheckCollisionCircles")
+export check_collision_circles :: fn(center1: Vector2, radius1: f32, center2: Vector2, radius2: f32) -> bool
+
+@extern(RAYLIB, "CheckCollisionCircleRec")
+export check_collision_circle_rec :: fn(center: Vector2, radius: f32, rec: Rectangle) -> bool
+
+@extern(RAYLIB, "CheckCollisionCircleLine")
+export check_collision_circle_line :: fn(center: Vector2, radius: f32, p1: Vector2, p2: Vector2) -> bool
+
+@extern(RAYLIB, "CheckCollisionPointRec")
+export check_collision_point_rec :: fn(point: Vector2, rec: Rectangle) -> bool
+
+@extern(RAYLIB, "CheckCollisionPointCircle")
+export check_collision_point_circle :: fn(point: Vector2, center: Vector2, radius: f32) -> bool
+
+@extern(RAYLIB, "CheckCollisionPointTriangle")
+export check_collision_point_triangle :: fn(point: Vector2, p1: Vector2, p2: Vector2, p3: Vector2) -> bool
+
+@extern(RAYLIB, "CheckCollisionPointLine")
+export check_collision_point_line :: fn(point: Vector2, p1: Vector2, p2: Vector2, threshold: i32) -> bool
+
+@extern(RAYLIB, "CheckCollisionPointPoly")
+export check_collision_point_poly :: fn(point: Vector2, @c(.Reads) points: Vector2, point_count: i32) -> bool
+
+@extern(RAYLIB, "CheckCollisionLines")
+export check_collision_lines :: fn(start_pos1: Vector2, end_pos1: Vector2, start_pos2: Vector2, end_pos2: Vector2, @c(.Writes) collision_point: Vector2) -> bool
+
+@extern(RAYLIB, "GetCollisionRec")
+export get_collision_rec :: fn(rec1: Rectangle, rec2: Rectangle) -> Rectangle
+
+@extern(RAYLIB, "LoadImage")
+export load_image :: fn(file_name: string) -> Image
+
+@extern(RAYLIB, "LoadImageRaw")
+export load_image_raw :: fn(file_name: string, width: i32, height: i32, format: i32, header_size: i32) -> Image
+
+@extern(RAYLIB, "LoadImageAnim")
+export load_image_anim :: fn(file_name: string, @c(.Writes) frames: i32) -> Image
+
+@extern(RAYLIB, "LoadImageAnimFromMemory")
+export load_image_anim_from_memory :: fn(file_type: string, file_data: u8[], data_size: i32, @c(.Writes) frames: i32) -> Image
+
+@extern(RAYLIB, "LoadImageFromMemory")
+export load_image_from_memory :: fn(file_type: string, file_data: u8[], data_size: i32) -> Image
+
+@extern(RAYLIB, "LoadImageFromTexture")
+export load_image_from_texture :: fn(texture: Texture) -> Image
+
+@extern(RAYLIB, "LoadImageFromScreen")
+export load_image_from_screen :: fn() -> Image
+
+@extern(RAYLIB, "IsImageValid")
+export is_image_valid :: fn(image: Image) -> bool
+
+@extern(RAYLIB, "UnloadImage")
+export unload_image :: fn(image: Image) -> void
+
+@extern(RAYLIB, "ExportImage")
+export export_image :: fn(image: Image, file_name: string) -> bool
+
+@extern(RAYLIB, "ExportImageToMemory")
+export export_image_to_memory :: fn(image: Image, file_type: string, @c(.Writes) file_size: i32) -> CPointer | null
+
+@extern(RAYLIB, "ExportImageAsCode")
+export export_image_as_code :: fn(image: Image, file_name: string) -> bool
+
+@extern(RAYLIB, "GenImageColor")
+export gen_image_color :: fn(width: i32, height: i32, color: Color) -> Image
+
+@extern(RAYLIB, "GenImageGradientLinear")
+export gen_image_gradient_linear :: fn(width: i32, height: i32, direction: i32, start: Color, end: Color) -> Image
+
+@extern(RAYLIB, "GenImageGradientRadial")
+export gen_image_gradient_radial :: fn(width: i32, height: i32, density: f32, inner: Color, outer: Color) -> Image
+
+@extern(RAYLIB, "GenImageGradientSquare")
+export gen_image_gradient_square :: fn(width: i32, height: i32, density: f32, inner: Color, outer: Color) -> Image
+
+@extern(RAYLIB, "GenImageChecked")
+export gen_image_checked :: fn(width: i32, height: i32, checks_x: i32, checks_y: i32, col1: Color, col2: Color) -> Image
+
+@extern(RAYLIB, "GenImageWhiteNoise")
+export gen_image_white_noise :: fn(width: i32, height: i32, factor: f32) -> Image
+
+@extern(RAYLIB, "GenImagePerlinNoise")
+export gen_image_perlin_noise :: fn(width: i32, height: i32, offset_x: i32, offset_y: i32, scale: f32) -> Image
+
+@extern(RAYLIB, "GenImageCellular")
+export gen_image_cellular :: fn(width: i32, height: i32, tile_size: i32) -> Image
+
+@extern(RAYLIB, "GenImageText")
+export gen_image_text :: fn(width: i32, height: i32, text: string) -> Image
+
+@extern(RAYLIB, "ImageCopy")
+export image_copy :: fn(image: Image) -> Image
+
+@extern(RAYLIB, "ImageFromImage")
+export image_from_image :: fn(image: Image, rec: Rectangle) -> Image
+
+@extern(RAYLIB, "ImageFromChannel")
+export image_from_channel :: fn(image: Image, selected_channel: i32) -> Image
+
+@extern(RAYLIB, "ImageText")
+export image_text :: fn(text: string, font_size: i32, color: Color) -> Image
+
+@extern(RAYLIB, "ImageTextEx")
+export image_text_ex :: fn(font: Font, text: string, font_size: f32, spacing: f32, tint: Color) -> Image
+
+@extern(RAYLIB, "ImageFormat")
+export image_format :: fn(@c(.Writes) image: Image, new_format: i32) -> void
+
+@extern(RAYLIB, "ImageToPOT")
+export image_to_pot :: fn(@c(.Writes) image: Image, fill: Color) -> void
+
+@extern(RAYLIB, "ImageCrop")
+export image_crop :: fn(@c(.Writes) image: Image, crop: Rectangle) -> void
+
+@extern(RAYLIB, "ImageAlphaCrop")
+export image_alpha_crop :: fn(@c(.Writes) image: Image, threshold: f32) -> void
+
+@extern(RAYLIB, "ImageAlphaClear")
+export image_alpha_clear :: fn(@c(.Writes) image: Image, color: Color, threshold: f32) -> void
+
+@extern(RAYLIB, "ImageAlphaMask")
+export image_alpha_mask :: fn(@c(.Writes) image: Image, alpha_mask: Image) -> void
+
+@extern(RAYLIB, "ImageAlphaPremultiply")
+export image_alpha_premultiply :: fn(@c(.Writes) image: Image) -> void
+
+@extern(RAYLIB, "ImageBlurGaussian")
+export image_blur_gaussian :: fn(@c(.Writes) image: Image, blur_size: i32) -> void
+
+@extern(RAYLIB, "ImageKernelConvolution")
+export image_kernel_convolution :: fn(@c(.Writes) image: Image, kernel: f32[], kernel_size: i32) -> void
+
+@extern(RAYLIB, "ImageResize")
+export image_resize :: fn(@c(.Writes) image: Image, new_width: i32, new_height: i32) -> void
+
+@extern(RAYLIB, "ImageResizeNN")
+export image_resize_nn :: fn(@c(.Writes) image: Image, new_width: i32, new_height: i32) -> void
+
+@extern(RAYLIB, "ImageResizeCanvas")
+export image_resize_canvas :: fn(@c(.Writes) image: Image, new_width: i32, new_height: i32, offset_x: i32, offset_y: i32, fill: Color) -> void
+
+@extern(RAYLIB, "ImageMipmaps")
+export image_mipmaps :: fn(@c(.Writes) image: Image) -> void
+
+@extern(RAYLIB, "ImageDither")
+export image_dither :: fn(@c(.Writes) image: Image, r_bpp: i32, g_bpp: i32, b_bpp: i32, a_bpp: i32) -> void
+
+@extern(RAYLIB, "ImageFlipVertical")
+export image_flip_vertical :: fn(@c(.Writes) image: Image) -> void
+
+@extern(RAYLIB, "ImageFlipHorizontal")
+export image_flip_horizontal :: fn(@c(.Writes) image: Image) -> void
+
+@extern(RAYLIB, "ImageRotate")
+export image_rotate :: fn(@c(.Writes) image: Image, degrees: i32) -> void
+
+@extern(RAYLIB, "ImageRotateCW")
+export image_rotate_cw :: fn(@c(.Writes) image: Image) -> void
+
+@extern(RAYLIB, "ImageRotateCCW")
+export image_rotate_ccw :: fn(@c(.Writes) image: Image) -> void
+
+@extern(RAYLIB, "ImageColorTint")
+export image_color_tint :: fn(@c(.Writes) image: Image, color: Color) -> void
+
+@extern(RAYLIB, "ImageColorInvert")
+export image_color_invert :: fn(@c(.Writes) image: Image) -> void
+
+@extern(RAYLIB, "ImageColorGrayscale")
+export image_color_grayscale :: fn(@c(.Writes) image: Image) -> void
+
+@extern(RAYLIB, "ImageColorContrast")
+export image_color_contrast :: fn(@c(.Writes) image: Image, contrast: i32) -> void
+
+@extern(RAYLIB, "ImageColorBrightness")
+export image_color_brightness :: fn(@c(.Writes) image: Image, brightness: i32) -> void
+
+@extern(RAYLIB, "ImageColorReplace")
+export image_color_replace :: fn(@c(.Writes) image: Image, color: Color, replace: Color) -> void
+
+@extern(RAYLIB, "LoadImageColors")
+export load_image_colors :: fn(image: Image) -> CPointer | null
+
+@extern(RAYLIB, "LoadImagePalette")
+export load_image_palette :: fn(image: Image, max_palette_size: i32, @c(.Writes) color_count: i32) -> CPointer | null
+
+@extern(RAYLIB, "UnloadImageColors")
+export unload_image_colors :: fn(@c(.Writes) colors: Color) -> void
+
+@extern(RAYLIB, "UnloadImagePalette")
+export unload_image_palette :: fn(@c(.Writes) colors: Color) -> void
+
+@extern(RAYLIB, "GetImageAlphaBorder")
+export get_image_alpha_border :: fn(image: Image, threshold: f32) -> Rectangle
+
+@extern(RAYLIB, "GetImageColor")
+export get_image_color :: fn(image: Image, x: i32, y: i32) -> Color
+
+@extern(RAYLIB, "ImageClearBackground")
+export image_clear_background :: fn(@c(.Writes) dst: Image, color: Color) -> void
+
+@extern(RAYLIB, "ImageDrawPixel")
+export image_draw_pixel :: fn(@c(.Writes) dst: Image, pos_x: i32, pos_y: i32, color: Color) -> void
+
+@extern(RAYLIB, "ImageDrawPixelV")
+export image_draw_pixel_v :: fn(@c(.Writes) dst: Image, position: Vector2, color: Color) -> void
+
+@extern(RAYLIB, "ImageDrawLine")
+export image_draw_line :: fn(@c(.Writes) dst: Image, start_pos_x: i32, start_pos_y: i32, end_pos_x: i32, end_pos_y: i32, color: Color) -> void
+
+@extern(RAYLIB, "ImageDrawLineV")
+export image_draw_line_v :: fn(@c(.Writes) dst: Image, start: Vector2, end: Vector2, color: Color) -> void
+
+@extern(RAYLIB, "ImageDrawLineEx")
+export image_draw_line_ex :: fn(@c(.Writes) dst: Image, start: Vector2, end: Vector2, thick: i32, color: Color) -> void
+
+@extern(RAYLIB, "ImageDrawLineStrip")
+export image_draw_line_strip :: fn(@c(.Writes) dst: Image, @c(.Reads) points: Vector2, point_count: i32, color: Color) -> void
+
+@extern(RAYLIB, "ImageDrawTriangle")
+export image_draw_triangle :: fn(@c(.Writes) dst: Image, v1: Vector2, v2: Vector2, v3: Vector2, color: Color) -> void
+
+@extern(RAYLIB, "ImageDrawTriangleGradient")
+export image_draw_triangle_gradient :: fn(@c(.Writes) dst: Image, v1: Vector2, v2: Vector2, v3: Vector2, c1: Color, c2: Color, c3: Color) -> void
+
+@extern(RAYLIB, "ImageDrawTriangleLines")
+export image_draw_triangle_lines :: fn(@c(.Writes) dst: Image, v1: Vector2, v2: Vector2, v3: Vector2, color: Color) -> void
+
+@extern(RAYLIB, "ImageDrawTriangleFan")
+export image_draw_triangle_fan :: fn(@c(.Writes) dst: Image, @c(.Reads) points: Vector2, point_count: i32, color: Color) -> void
+
+@extern(RAYLIB, "ImageDrawTriangleStrip")
+export image_draw_triangle_strip :: fn(@c(.Writes) dst: Image, @c(.Reads) points: Vector2, point_count: i32, color: Color) -> void
+
+@extern(RAYLIB, "ImageDrawRectangle")
+export image_draw_rectangle :: fn(@c(.Writes) dst: Image, pos_x: i32, pos_y: i32, width: i32, height: i32, color: Color) -> void
+
+@extern(RAYLIB, "ImageDrawRectangleV")
+export image_draw_rectangle_v :: fn(@c(.Writes) dst: Image, position: Vector2, size: Vector2, color: Color) -> void
+
+@extern(RAYLIB, "ImageDrawRectangleRec")
+export image_draw_rectangle_rec :: fn(@c(.Writes) dst: Image, rec: Rectangle, color: Color) -> void
+
+@extern(RAYLIB, "ImageDrawRectanglePro")
+export image_draw_rectangle_pro :: fn(@c(.Writes) dst: Image, rec: Rectangle, origin: Vector2, rotation: f32, color: Color) -> void
+
+@extern(RAYLIB, "ImageDrawRectangleLines")
+export image_draw_rectangle_lines :: fn(@c(.Writes) dst: Image, pos_x: i32, pos_y: i32, width: i32, height: i32, color: Color) -> void
+
+@extern(RAYLIB, "ImageDrawRectangleLinesEx")
+export image_draw_rectangle_lines_ex :: fn(@c(.Writes) dst: Image, rec: Rectangle, thick: i32, color: Color) -> void
+
+@extern(RAYLIB, "ImageDrawRectangleGradientEx")
+export image_draw_rectangle_gradient_ex :: fn(@c(.Writes) dst: Image, rec: Rectangle, col1: Color, col2: Color, col3: Color, col4: Color) -> void
+
+@extern(RAYLIB, "ImageDrawCircle")
+export image_draw_circle :: fn(@c(.Writes) dst: Image, center_x: i32, center_y: i32, radius: i32, color: Color) -> void
+
+@extern(RAYLIB, "ImageDrawCircleV")
+export image_draw_circle_v :: fn(@c(.Writes) dst: Image, center: Vector2, radius: i32, color: Color) -> void
+
+@extern(RAYLIB, "ImageDrawCircleLines")
+export image_draw_circle_lines :: fn(@c(.Writes) dst: Image, center_x: i32, center_y: i32, radius: i32, color: Color) -> void
+
+@extern(RAYLIB, "ImageDrawCircleLinesV")
+export image_draw_circle_lines_v :: fn(@c(.Writes) dst: Image, center: Vector2, radius: i32, color: Color) -> void
+
+@extern(RAYLIB, "ImageDrawCircleGradient")
+export image_draw_circle_gradient :: fn(@c(.Writes) dst: Image, center: Vector2, radius: f32, inner: Color, outer: Color) -> void
+
+@extern(RAYLIB, "ImageDrawImage")
+export image_draw_image :: fn(@c(.Writes) dst: Image, src: Image, pos_x: i32, pos_y: i32, tint: Color) -> void
+
+@extern(RAYLIB, "ImageDrawImageEx")
+export image_draw_image_ex :: fn(@c(.Writes) dst: Image, src: Image, position: Vector2, rotation: f32, scale: f32, tint: Color) -> void
+
+@extern(RAYLIB, "ImageDrawImageRec")
+export image_draw_image_rec :: fn(@c(.Writes) dst: Image, src: Image, src_rec: Rectangle, position: Vector2, tint: Color) -> void
+
+@extern(RAYLIB, "ImageDrawImagePro")
+export image_draw_image_pro :: fn(@c(.Writes) dst: Image, src: Image, src_rec: Rectangle, dst_rec: Rectangle, origin: Vector2, rotation: f32, tint: Color) -> void
+
+@extern(RAYLIB, "ImageDrawText")
+export image_draw_text :: fn(@c(.Writes) dst: Image, text: string, pos_x: i32, pos_y: i32, font_size: i32, color: Color) -> void
+
+@extern(RAYLIB, "ImageDrawTextEx")
+export image_draw_text_ex :: fn(@c(.Writes) dst: Image, font: Font, text: string, position: Vector2, font_size: f32, spacing: f32, tint: Color) -> void
+
+@extern(RAYLIB, "ImageDrawTextPro")
+export image_draw_text_pro :: fn(@c(.Writes) dst: Image, font: Font, text: string, position: Vector2, origin: Vector2, rotation: f32, font_size: f32, spacing: f32, tint: Color) -> void
+
+@extern(RAYLIB, "LoadTexture")
+export load_texture :: fn(file_name: string) -> Texture
+
+@extern(RAYLIB, "LoadTextureFromImage")
+export load_texture_from_image :: fn(image: Image) -> Texture
+
+@extern(RAYLIB, "LoadTextureCubemap")
+export load_texture_cubemap :: fn(image: Image, layout: i32) -> Texture
+
+@extern(RAYLIB, "LoadRenderTexture")
+export load_render_texture :: fn(width: i32, height: i32) -> RenderTexture
+
+@extern(RAYLIB, "LoadRenderTextureEx")
+export load_render_texture_ex :: fn(width: i32, height: i32, format: i32) -> RenderTexture
+
+@extern(RAYLIB, "IsTextureValid")
+export is_texture_valid :: fn(texture: Texture) -> bool
+
+@extern(RAYLIB, "IsRenderTextureValid")
+export is_render_texture_valid :: fn(target: RenderTexture) -> bool
+
+@extern(RAYLIB, "UnloadRenderTexture")
+export unload_render_texture :: fn(target: RenderTexture) -> void
+
+@extern(RAYLIB, "UpdateTextureRec")
+export update_texture_rec :: fn(texture: Texture, rec: Rectangle, pixels: CPointer | null) -> void
+
+@extern(RAYLIB, "GenTextureMipmaps")
+export gen_texture_mipmaps :: fn(@c(.Writes) texture: Texture) -> void
+
+@extern(RAYLIB, "SetTextureFilter")
+export set_texture_filter :: fn(texture: Texture, filter: i32) -> void
+
+@extern(RAYLIB, "SetTextureWrap")
+export set_texture_wrap :: fn(texture: Texture, wrap: i32) -> void
+
+@extern(RAYLIB, "DrawTexture")
+export draw_texture :: fn(texture: Texture, pos_x: i32, pos_y: i32, tint: Color) -> void
+
+@extern(RAYLIB, "DrawTextureEx")
+export draw_texture_ex :: fn(texture: Texture, position: Vector2, rotation: f32, scale: f32, tint: Color) -> void
+
+@extern(RAYLIB, "DrawTextureRec")
+export draw_texture_rec :: fn(texture: Texture, rec: Rectangle, position: Vector2, tint: Color) -> void
+
+@extern(RAYLIB, "DrawTextureNPatch")
+export draw_texture_n_patch :: fn(texture: Texture, n_patch_info: NPatchInfo, dstrec: Rectangle, origin: Vector2, rotation: f32, tint: Color) -> void
+
+@extern(RAYLIB, "ColorIsEqual")
+export color_is_equal :: fn(col1: Color, col2: Color) -> bool
+
+@extern(RAYLIB, "Fade")
+export fade :: fn(color: Color, alpha: f32) -> Color
+
+@extern(RAYLIB, "ColorToInt")
+export color_to_int :: fn(color: Color) -> i32
+
+@extern(RAYLIB, "ColorNormalize")
+export color_normalize :: fn(color: Color) -> Vector4
+
+@extern(RAYLIB, "ColorFromNormalized")
+export color_from_normalized :: fn(normalized: Vector4) -> Color
+
+@extern(RAYLIB, "ColorToHSV")
+export color_to_hsv :: fn(color: Color) -> Vector3
+
+@extern(RAYLIB, "ColorFromHSV")
+export color_from_hsv :: fn(hue: f32, saturation: f32, value: f32) -> Color
+
+@extern(RAYLIB, "ColorTint")
+export color_tint :: fn(color: Color, tint: Color) -> Color
+
+@extern(RAYLIB, "ColorBrightness")
+export color_brightness :: fn(color: Color, factor: f32) -> Color
+
+@extern(RAYLIB, "ColorContrast")
+export color_contrast :: fn(color: Color, contrast: f32) -> Color
+
+@extern(RAYLIB, "ColorAlpha")
+export color_alpha :: fn(color: Color, alpha: f32) -> Color
+
+@extern(RAYLIB, "ColorAlphaBlend")
+export color_alpha_blend :: fn(dst: Color, src: Color, tint: Color) -> Color
+
+@extern(RAYLIB, "ColorLerp")
+export color_lerp :: fn(color1: Color, color2: Color, factor: f32) -> Color
+
+@extern(RAYLIB, "GetColor")
+export get_color :: fn(hex_value: u32) -> Color
+
+@extern(RAYLIB, "GetPixelColor")
+export get_pixel_color :: fn(src_ptr: CPointer | null, format: i32) -> Color
+
+@extern(RAYLIB, "SetPixelColor")
+export set_pixel_color :: fn(dst_ptr: CPointer | null, color: Color, format: i32) -> void
+
+@extern(RAYLIB, "GetPixelDataSize")
+export get_pixel_data_size :: fn(width: i32, height: i32, format: i32) -> i32
+
+@extern(RAYLIB, "GetFontDefault")
+export get_font_default :: fn() -> Font
+
+@extern(RAYLIB, "LoadFont")
+export load_font :: fn(file_name: string) -> Font
+
+@extern(RAYLIB, "LoadFontEx")
+export load_font_ex :: fn(file_name: string, font_size: i32, codepoints: i32[], codepoint_count: i32) -> Font
+
+@extern(RAYLIB, "LoadFontFromImage")
+export load_font_from_image :: fn(image: Image, key: Color, first_char: i32) -> Font
+
+@extern(RAYLIB, "LoadFontFromMemory")
+export load_font_from_memory :: fn(file_type: string, file_data: u8[], data_size: i32, font_size: i32, codepoints: i32[], codepoint_count: i32) -> Font
+
+@extern(RAYLIB, "IsFontValid")
+export is_font_valid :: fn(font: Font) -> bool
+
+@extern(RAYLIB, "LoadFontData")
+export load_font_data :: fn(file_data: u8[], data_size: i32, font_size: i32, codepoints: i32[], codepoint_count: i32, type_value: i32, @c(.Writes) glyph_count: i32) -> CPointer | null
+
+@extern(RAYLIB, "GenImageFontAtlas")
+export gen_image_font_atlas :: fn(@c(.Reads) glyphs: GlyphInfo, @c(.Writes) glyph_recs: (CPointer | null)[], glyph_count: i32, font_size: i32, padding: i32, pack_method: i32) -> Image
+
+@extern(RAYLIB, "UnloadFontData")
+export unload_font_data :: fn(@c(.Writes) glyphs: GlyphInfo, glyph_count: i32) -> void
+
+@extern(RAYLIB, "UnloadFont")
+export unload_font :: fn(font: Font) -> void
+
+@extern(RAYLIB, "ExportFontAsCode")
+export export_font_as_code :: fn(font: Font, file_name: string) -> bool
+
+@extern(RAYLIB, "DrawTextEx")
+export draw_text_ex :: fn(font: Font, text: string, position: Vector2, font_size: f32, spacing: f32, tint: Color) -> void
+
+@extern(RAYLIB, "DrawTextPro")
+export draw_text_pro :: fn(font: Font, text: string, position: Vector2, origin: Vector2, rotation: f32, font_size: f32, spacing: f32, tint: Color) -> void
+
+@extern(RAYLIB, "DrawTextCodepoint")
+export draw_text_codepoint :: fn(font: Font, codepoint: i32, position: Vector2, font_size: f32, tint: Color) -> void
+
+@extern(RAYLIB, "DrawTextCodepoints")
+export draw_text_codepoints :: fn(font: Font, codepoints: i32[], codepoint_count: i32, position: Vector2, font_size: f32, spacing: f32, tint: Color) -> void
+
+@extern(RAYLIB, "SetTextLineSpacing")
+export set_text_line_spacing :: fn(spacing: i32) -> void
+
+@extern(RAYLIB, "MeasureTextEx")
+export measure_text_ex :: fn(font: Font, text: string, font_size: f32, spacing: f32) -> Vector2
+
+@extern(RAYLIB, "MeasureTextCodepoints")
+export measure_text_codepoints :: fn(font: Font, codepoints: i32[], length: i32, font_size: f32, spacing: f32) -> Vector2
+
+@extern(RAYLIB, "GetGlyphIndex")
+export get_glyph_index :: fn(font: Font, codepoint: i32) -> i32
+
+@extern(RAYLIB, "GetGlyphInfo")
+export get_glyph_info :: fn(font: Font, codepoint: i32) -> GlyphInfo
+
+@extern(RAYLIB, "GetGlyphAtlasRec")
+export get_glyph_atlas_rec :: fn(font: Font, codepoint: i32) -> Rectangle
+
+@extern(RAYLIB, "LoadUTF8")
+export load_utf8 :: fn(codepoints: i32[], length: i32) -> string | null
+
+@extern(RAYLIB, "UnloadUTF8")
+export unload_utf8 :: fn(@c(.Writes) text: u8[]) -> void
+
+@extern(RAYLIB, "LoadCodepoints")
+export load_codepoints :: fn(text: string, @c(.Writes) count: i32) -> CPointer | null
+
+@extern(RAYLIB, "UnloadCodepoints")
+export unload_codepoints :: fn(@c(.Writes) codepoints: i32) -> void
+
+@extern(RAYLIB, "GetCodepointCount")
+export get_codepoint_count :: fn(text: string) -> i32
+
+@extern(RAYLIB, "GetCodepoint")
+export get_codepoint :: fn(text: string, @c(.Writes) codepoint_size: i32) -> i32
+
+@extern(RAYLIB, "GetCodepointNext")
+export get_codepoint_next :: fn(text: string, @c(.Writes) codepoint_size: i32) -> i32
+
+@extern(RAYLIB, "GetCodepointPrevious")
+export get_codepoint_previous :: fn(text: string, @c(.Writes) codepoint_size: i32) -> i32
+
+@extern(RAYLIB, "CodepointToUTF8")
+export codepoint_to_utf8 :: fn(codepoint: i32, @c(.Writes) utf8_size: i32) -> string | null
+
+@extern(RAYLIB, "LoadTextLines")
+export load_text_lines :: fn(text: string, @c(.Writes) count: i32) -> CPointer | null
+
+@extern(RAYLIB, "UnloadTextLines")
+export unload_text_lines :: fn(@c(.Writes) text: (CPointer | null)[], line_count: i32) -> void
+
+@extern(RAYLIB, "TextCopy")
+export text_copy :: fn(@c(.Writes) dst: u8[], src: string) -> i32
+
+@extern(RAYLIB, "TextIsEqual")
+export text_is_equal :: fn(text1: string, text2: string) -> bool
+
+@extern(RAYLIB, "TextLength")
+export text_length :: fn(text: string) -> u32
+
+@extern(RAYLIB, "TextSubtext")
+export text_subtext :: fn(text: string, position: i32, length: i32) -> string | null
+
+@extern(RAYLIB, "TextRemoveSpaces")
+export text_remove_spaces :: fn(text: string) -> string | null
+
+@extern(RAYLIB, "GetTextBetween")
+export get_text_between :: fn(text: string, begin: string, end: string) -> string | null
+
+@extern(RAYLIB, "TextReplace")
+export text_replace :: fn(text: string, search: string, replacement: string) -> string | null
+
+@extern(RAYLIB, "TextReplaceAlloc")
+export text_replace_alloc :: fn(text: string, search: string, replacement: string) -> string | null
+
+@extern(RAYLIB, "TextReplaceBetween")
+export text_replace_between :: fn(text: string, begin: string, end: string, replacement: string) -> string | null
+
+@extern(RAYLIB, "TextReplaceBetweenAlloc")
+export text_replace_between_alloc :: fn(text: string, begin: string, end: string, replacement: string) -> string | null
+
+@extern(RAYLIB, "TextInsert")
+export text_insert :: fn(text: string, insert: string, position: i32) -> string | null
+
+@extern(RAYLIB, "TextInsertAlloc")
+export text_insert_alloc :: fn(text: string, insert: string, position: i32) -> string | null
+
+@extern(RAYLIB, "TextJoin")
+export text_join :: fn(@c(.Writes) text_list: (CPointer | null)[], count: i32, delimiter: string) -> string | null
+
+@extern(RAYLIB, "TextSplit")
+export text_split :: fn(text: string, delimiter: i8, @c(.Writes) count: i32) -> CPointer | null
+
+@extern(RAYLIB, "TextAppend")
+export text_append :: fn(@c(.Writes) text: u8[], append: string, @c(.Writes) position: i32) -> void
+
+@extern(RAYLIB, "TextFindIndex")
+export text_find_index :: fn(text: string, search: string) -> i32
+
+@extern(RAYLIB, "TextToUpper")
+export text_to_upper :: fn(text: string) -> string | null
+
+@extern(RAYLIB, "TextToLower")
+export text_to_lower :: fn(text: string) -> string | null
+
+@extern(RAYLIB, "TextToPascal")
+export text_to_pascal :: fn(text: string) -> string | null
+
+@extern(RAYLIB, "TextToSnake")
+export text_to_snake :: fn(text: string) -> string | null
+
+@extern(RAYLIB, "TextToCamel")
+export text_to_camel :: fn(text: string) -> string | null
+
+@extern(RAYLIB, "TextToInteger")
+export text_to_integer :: fn(text: string) -> i32
+
+@extern(RAYLIB, "TextToFloat")
+export text_to_float :: fn(text: string) -> f32
+
+@extern(RAYLIB, "DrawLine3D")
+export draw_line3_d :: fn(start_pos: Vector3, end_pos: Vector3, color: Color) -> void
+
+@extern(RAYLIB, "DrawPoint3D")
+export draw_point3_d :: fn(position: Vector3, color: Color) -> void
+
+@extern(RAYLIB, "DrawCircle3D")
+export draw_circle3_d :: fn(center: Vector3, radius: f32, rotation_axis: Vector3, rotation_angle: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawTriangle3D")
+export draw_triangle3_d :: fn(v1: Vector3, v2: Vector3, v3: Vector3, color: Color) -> void
+
+@extern(RAYLIB, "DrawTriangleStrip3D")
+export draw_triangle_strip3_d :: fn(@c(.Reads) points: Vector3, point_count: i32, color: Color) -> void
+
+@extern(RAYLIB, "DrawCube")
+export draw_cube :: fn(position: Vector3, width: f32, height: f32, length: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawCubeV")
+export draw_cube_v :: fn(position: Vector3, size: Vector3, color: Color) -> void
+
+@extern(RAYLIB, "DrawCubeWires")
+export draw_cube_wires :: fn(position: Vector3, width: f32, height: f32, length: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawCubeWiresV")
+export draw_cube_wires_v :: fn(position: Vector3, size: Vector3, color: Color) -> void
+
+@extern(RAYLIB, "DrawSphere")
+export draw_sphere :: fn(center_pos: Vector3, radius: f32, color: Color) -> void
+
+@extern(RAYLIB, "DrawSphereEx")
+export draw_sphere_ex :: fn(center_pos: Vector3, radius: f32, rings: i32, slices: i32, color: Color) -> void
+
+@extern(RAYLIB, "DrawSphereWires")
+export draw_sphere_wires :: fn(center_pos: Vector3, radius: f32, rings: i32, slices: i32, color: Color) -> void
+
+@extern(RAYLIB, "DrawCylinder")
+export draw_cylinder :: fn(position: Vector3, radius_top: f32, radius_bottom: f32, height: f32, sides: i32, color: Color) -> void
+
+@extern(RAYLIB, "DrawCylinderEx")
+export draw_cylinder_ex :: fn(start_pos: Vector3, end_pos: Vector3, start_radius: f32, end_radius: f32, sides: i32, color: Color) -> void
+
+@extern(RAYLIB, "DrawCylinderWires")
+export draw_cylinder_wires :: fn(position: Vector3, radius_top: f32, radius_bottom: f32, height: f32, sides: i32, color: Color) -> void
+
+@extern(RAYLIB, "DrawCylinderWiresEx")
+export draw_cylinder_wires_ex :: fn(start_pos: Vector3, end_pos: Vector3, start_radius: f32, end_radius: f32, sides: i32, color: Color) -> void
+
+@extern(RAYLIB, "DrawCapsule")
+export draw_capsule :: fn(start_pos: Vector3, end_pos: Vector3, radius: f32, rings: i32, slices: i32, color: Color) -> void
+
+@extern(RAYLIB, "DrawCapsuleWires")
+export draw_capsule_wires :: fn(start_pos: Vector3, end_pos: Vector3, radius: f32, rings: i32, slices: i32, color: Color) -> void
+
+@extern(RAYLIB, "DrawPlane")
+export draw_plane :: fn(center_pos: Vector3, size: Vector2, color: Color) -> void
+
+@extern(RAYLIB, "DrawRay")
+export draw_ray :: fn(ray: Ray, color: Color) -> void
+
+@extern(RAYLIB, "DrawGrid")
+export draw_grid :: fn(slices: i32, spacing: f32) -> void
+
+@extern(RAYLIB, "LoadModel")
+export load_model :: fn(file_name: string) -> Model
+
+@extern(RAYLIB, "LoadModelFromMesh")
+export load_model_from_mesh :: fn(mesh: Mesh) -> Model
+
+@extern(RAYLIB, "IsModelValid")
+export is_model_valid :: fn(model: Model) -> bool
+
+@extern(RAYLIB, "UnloadModel")
+export unload_model :: fn(model: Model) -> void
+
+@extern(RAYLIB, "GetModelBoundingBox")
+export get_model_bounding_box :: fn(model: Model) -> BoundingBox
+
+@extern(RAYLIB, "DrawModel")
+export draw_model :: fn(model: Model, position: Vector3, scale: f32, tint: Color) -> void
+
+@extern(RAYLIB, "DrawModelEx")
+export draw_model_ex :: fn(model: Model, position: Vector3, rotation_axis: Vector3, rotation_angle: f32, scale: Vector3, tint: Color) -> void
+
+@extern(RAYLIB, "DrawModelWires")
+export draw_model_wires :: fn(model: Model, position: Vector3, scale: f32, tint: Color) -> void
+
+@extern(RAYLIB, "DrawModelWiresEx")
+export draw_model_wires_ex :: fn(model: Model, position: Vector3, rotation_axis: Vector3, rotation_angle: f32, scale: Vector3, tint: Color) -> void
+
+@extern(RAYLIB, "DrawBoundingBox")
+export draw_bounding_box :: fn(box: BoundingBox, color: Color) -> void
+
+@extern(RAYLIB, "DrawBillboard")
+export draw_billboard :: fn(camera: Camera3D, texture: Texture, position: Vector3, scale: f32, tint: Color) -> void
+
+@extern(RAYLIB, "DrawBillboardRec")
+export draw_billboard_rec :: fn(camera: Camera3D, texture: Texture, rec: Rectangle, position: Vector3, size: Vector2, tint: Color) -> void
+
+@extern(RAYLIB, "DrawBillboardPro")
+export draw_billboard_pro :: fn(camera: Camera3D, texture: Texture, rec: Rectangle, position: Vector3, up: Vector3, size: Vector2, origin: Vector2, rotation: f32, tint: Color) -> void
+
+@extern(RAYLIB, "UploadMesh")
+export upload_mesh :: fn(@c(.Writes) mesh: Mesh, dynamic: bool) -> void
+
+@extern(RAYLIB, "UpdateMeshBuffer")
+export update_mesh_buffer :: fn(mesh: Mesh, index: i32, data: CPointer | null, data_size: i32, offset: i32) -> void
+
+@extern(RAYLIB, "UnloadMesh")
+export unload_mesh :: fn(mesh: Mesh) -> void
+
+@extern(RAYLIB, "GetMeshBoundingBox")
+export get_mesh_bounding_box :: fn(mesh: Mesh) -> BoundingBox
+
+@extern(RAYLIB, "GenMeshTangents")
+export gen_mesh_tangents :: fn(@c(.Writes) mesh: Mesh) -> void
+
+@extern(RAYLIB, "ExportMesh")
+export export_mesh :: fn(mesh: Mesh, file_name: string) -> bool
+
+@extern(RAYLIB, "ExportMeshAsCode")
+export export_mesh_as_code :: fn(mesh: Mesh, file_name: string) -> bool
+
+@extern(RAYLIB, "GenMeshPoly")
+export gen_mesh_poly :: fn(sides: i32, radius: f32) -> Mesh
+
+@extern(RAYLIB, "GenMeshPlane")
+export gen_mesh_plane :: fn(width: f32, length: f32, res_x: i32, res_z: i32) -> Mesh
+
+@extern(RAYLIB, "GenMeshCube")
+export gen_mesh_cube :: fn(width: f32, height: f32, length: f32) -> Mesh
+
+@extern(RAYLIB, "GenMeshSphere")
+export gen_mesh_sphere :: fn(radius: f32, rings: i32, slices: i32) -> Mesh
+
+@extern(RAYLIB, "GenMeshHemiSphere")
+export gen_mesh_hemi_sphere :: fn(radius: f32, rings: i32, slices: i32) -> Mesh
+
+@extern(RAYLIB, "GenMeshCylinder")
+export gen_mesh_cylinder :: fn(radius: f32, height: f32, slices: i32) -> Mesh
+
+@extern(RAYLIB, "GenMeshCone")
+export gen_mesh_cone :: fn(radius: f32, height: f32, slices: i32) -> Mesh
+
+@extern(RAYLIB, "GenMeshTorus")
+export gen_mesh_torus :: fn(radius: f32, size: f32, rad_seg: i32, sides: i32) -> Mesh
+
+@extern(RAYLIB, "GenMeshKnot")
+export gen_mesh_knot :: fn(radius: f32, size: f32, rad_seg: i32, sides: i32) -> Mesh
+
+@extern(RAYLIB, "GenMeshHeightmap")
+export gen_mesh_heightmap :: fn(heightmap: Image, size: Vector3) -> Mesh
+
+@extern(RAYLIB, "GenMeshCubicmap")
+export gen_mesh_cubicmap :: fn(cubicmap: Image, cube_size: Vector3) -> Mesh
+
+@extern(RAYLIB, "LoadMaterials")
+export load_materials :: fn(file_name: string, @c(.Writes) material_count: i32) -> Material | null
+
+@extern(RAYLIB, "SetMaterialTexture")
+export set_material_texture :: fn(material: Material, map_type: i32, texture: Texture) -> void
+
+@extern(RAYLIB, "SetModelMeshMaterial")
+export set_model_mesh_material :: fn(@c(.Writes) model: Model, mesh_id: i32, material_id: i32) -> void
+
+@extern(RAYLIB, "LoadModelAnimations")
+export load_model_animations :: fn(file_name: string, @c(.Writes) anim_count: i32) -> ModelAnimation | null
+
+@extern(RAYLIB, "UnloadModelAnimations")
+export unload_model_animations :: fn(animations: ModelAnimation, anim_count: i32) -> void
+
+@extern(RAYLIB, "CheckCollisionSpheres")
+export check_collision_spheres :: fn(center1: Vector3, radius1: f32, center2: Vector3, radius2: f32) -> bool
+
+@extern(RAYLIB, "CheckCollisionBoxes")
+export check_collision_boxes :: fn(box1: BoundingBox, box2: BoundingBox) -> bool
+
+@extern(RAYLIB, "CheckCollisionBoxSphere")
+export check_collision_box_sphere :: fn(box: BoundingBox, center: Vector3, radius: f32) -> bool
+
+@extern(RAYLIB, "GetRayCollisionSphere")
+export get_ray_collision_sphere :: fn(ray: Ray, center: Vector3, radius: f32) -> RayCollision
+
+@extern(RAYLIB, "GetRayCollisionBox")
+export get_ray_collision_box :: fn(ray: Ray, box: BoundingBox) -> RayCollision
+
+@extern(RAYLIB, "GetRayCollisionMesh")
+export get_ray_collision_mesh :: fn(ray: Ray, mesh: Mesh, transform: Matrix) -> RayCollision
+
+@extern(RAYLIB, "GetRayCollisionTriangle")
+export get_ray_collision_triangle :: fn(ray: Ray, p1: Vector3, p2: Vector3, p3: Vector3) -> RayCollision
+
+@extern(RAYLIB, "GetRayCollisionQuad")
+export get_ray_collision_quad :: fn(ray: Ray, p1: Vector3, p2: Vector3, p3: Vector3, p4: Vector3) -> RayCollision
+
+@extern(RAYLIB, "IsAudioDeviceReady")
+export is_audio_device_ready :: fn() -> bool
+
+@extern(RAYLIB, "GetMasterVolume")
+export get_master_volume :: fn() -> f32
+
+@extern(RAYLIB, "LoadWave")
+export load_wave :: fn(file_name: string) -> Wave
+
+@extern(RAYLIB, "LoadWaveFromMemory")
+export load_wave_from_memory :: fn(file_type: string, file_data: u8[], data_size: i32) -> Wave
+
+@extern(RAYLIB, "IsWaveValid")
+export is_wave_valid :: fn(wave: Wave) -> bool
+
+@extern(RAYLIB, "LoadSound")
+export load_sound :: fn(file_name: string) -> Sound
+
+@extern(RAYLIB, "LoadSoundFromWave")
+export load_sound_from_wave :: fn(wave: Wave) -> Sound
+
+@extern(RAYLIB, "LoadSoundAlias")
+export load_sound_alias :: fn(source: Sound) -> Sound
+
+@extern(RAYLIB, "IsSoundValid")
+export is_sound_valid :: fn(sound: Sound) -> bool
+
+@extern(RAYLIB, "UpdateSound")
+export update_sound :: fn(sound: Sound, data: CPointer | null, frame_count: i32) -> void
+
+@extern(RAYLIB, "UnloadWave")
+export unload_wave :: fn(wave: Wave) -> void
+
+@extern(RAYLIB, "UnloadSoundAlias")
+export unload_sound_alias :: fn(alias: Sound) -> void
+
+@extern(RAYLIB, "ExportWave")
+export export_wave :: fn(wave: Wave, file_name: string) -> bool
+
+@extern(RAYLIB, "ExportWaveAsCode")
+export export_wave_as_code :: fn(wave: Wave, file_name: string) -> bool
+
+@extern(RAYLIB, "StopSound")
+export stop_sound :: fn(sound: Sound) -> void
+
+@extern(RAYLIB, "PauseSound")
+export pause_sound :: fn(sound: Sound) -> void
+
+@extern(RAYLIB, "ResumeSound")
+export resume_sound :: fn(sound: Sound) -> void
+
+@extern(RAYLIB, "IsSoundPlaying")
+export is_sound_playing :: fn(sound: Sound) -> bool
+
+@extern(RAYLIB, "SetSoundVolume")
+export set_sound_volume :: fn(sound: Sound, volume: f32) -> void
+
+@extern(RAYLIB, "SetSoundPitch")
+export set_sound_pitch :: fn(sound: Sound, pitch: f32) -> void
+
+@extern(RAYLIB, "SetSoundPan")
+export set_sound_pan :: fn(sound: Sound, pan: f32) -> void
+
+@extern(RAYLIB, "WaveCopy")
+export wave_copy :: fn(wave: Wave) -> Wave
+
+@extern(RAYLIB, "WaveCrop")
+export wave_crop :: fn(@c(.Writes) wave: Wave, init_frame: i32, final_frame: i32) -> void
+
+@extern(RAYLIB, "WaveFormat")
+export wave_format :: fn(@c(.Writes) wave: Wave, sample_rate: i32, sample_size: i32, channels: i32) -> void
+
+@extern(RAYLIB, "LoadWaveSamples")
+export load_wave_samples :: fn(wave: Wave) -> CPointer | null
+
+@extern(RAYLIB, "UnloadWaveSamples")
+export unload_wave_samples :: fn(@c(.Writes) samples: f32) -> void
+
+@extern(RAYLIB, "LoadMusicStream")
+export load_music_stream :: fn(file_name: string) -> Music
+
+@extern(RAYLIB, "LoadMusicStreamFromMemory")
+export load_music_stream_from_memory :: fn(file_type: string, data: u8[], data_size: i32) -> Music
+
+@extern(RAYLIB, "IsMusicValid")
+export is_music_valid :: fn(music: Music) -> bool
+
+@extern(RAYLIB, "UnloadMusicStream")
+export unload_music_stream :: fn(music: Music) -> void
+
+@extern(RAYLIB, "PlayMusicStream")
+export play_music_stream :: fn(music: Music) -> void
+
+@extern(RAYLIB, "IsMusicStreamPlaying")
+export is_music_stream_playing :: fn(music: Music) -> bool
+
+@extern(RAYLIB, "UpdateMusicStream")
+export update_music_stream :: fn(music: Music) -> void
+
+@extern(RAYLIB, "StopMusicStream")
+export stop_music_stream :: fn(music: Music) -> void
+
+@extern(RAYLIB, "PauseMusicStream")
+export pause_music_stream :: fn(music: Music) -> void
+
+@extern(RAYLIB, "ResumeMusicStream")
+export resume_music_stream :: fn(music: Music) -> void
+
+@extern(RAYLIB, "SeekMusicStream")
+export seek_music_stream :: fn(music: Music, position: f32) -> void
+
+@extern(RAYLIB, "SetMusicVolume")
+export set_music_volume :: fn(music: Music, volume: f32) -> void
+
+@extern(RAYLIB, "SetMusicPitch")
+export set_music_pitch :: fn(music: Music, pitch: f32) -> void
+
+@extern(RAYLIB, "SetMusicPan")
+export set_music_pan :: fn(music: Music, pan: f32) -> void
+
+@extern(RAYLIB, "GetMusicTimeLength")
+export get_music_time_length :: fn(music: Music) -> f32
+
+@extern(RAYLIB, "GetMusicTimePlayed")
+export get_music_time_played :: fn(music: Music) -> f32
+
+@extern(RAYLIB, "LoadAudioStream")
+export load_audio_stream :: fn(sample_rate: u32, sample_size: u32, channels: u32) -> AudioStream
+
+@extern(RAYLIB, "IsAudioStreamValid")
+export is_audio_stream_valid :: fn(stream: AudioStream) -> bool
+
+@extern(RAYLIB, "UnloadAudioStream")
+export unload_audio_stream :: fn(stream: AudioStream) -> void
+
+@extern(RAYLIB, "UpdateAudioStream")
+export update_audio_stream :: fn(stream: AudioStream, data: CPointer | null, frame_count: i32) -> void
+
+@extern(RAYLIB, "IsAudioStreamProcessed")
+export is_audio_stream_processed :: fn(stream: AudioStream) -> bool
+
+@extern(RAYLIB, "PlayAudioStream")
+export play_audio_stream :: fn(stream: AudioStream) -> void
+
+@extern(RAYLIB, "PauseAudioStream")
+export pause_audio_stream :: fn(stream: AudioStream) -> void
+
+@extern(RAYLIB, "ResumeAudioStream")
+export resume_audio_stream :: fn(stream: AudioStream) -> void
+
+@extern(RAYLIB, "IsAudioStreamPlaying")
+export is_audio_stream_playing :: fn(stream: AudioStream) -> bool
+
+@extern(RAYLIB, "StopAudioStream")
+export stop_audio_stream :: fn(stream: AudioStream) -> void
+
+@extern(RAYLIB, "SetAudioStreamVolume")
+export set_audio_stream_volume :: fn(stream: AudioStream, volume: f32) -> void
+
+@extern(RAYLIB, "SetAudioStreamPitch")
+export set_audio_stream_pitch :: fn(stream: AudioStream, pitch: f32) -> void
+
+@extern(RAYLIB, "SetAudioStreamPan")
+export set_audio_stream_pan :: fn(stream: AudioStream, pan: f32) -> void
+
+@extern(RAYLIB, "SetAudioStreamBufferSizeDefault")
+export set_audio_stream_buffer_size_default :: fn(size: i32) -> void
+
+@extern(RAYLIB, "SetAudioStreamCallback")
+export set_audio_stream_callback :: fn(stream: AudioStream, callback: fn(CPointer | null, u32) -> void) -> void
+
+@extern(RAYLIB, "AttachAudioStreamProcessor")
+export attach_audio_stream_processor :: fn(stream: AudioStream, processor: fn(CPointer | null, u32) -> void) -> void
+
+@extern(RAYLIB, "DetachAudioStreamProcessor")
+export detach_audio_stream_processor :: fn(stream: AudioStream, processor: fn(CPointer | null, u32) -> void) -> void
+
+@extern(RAYLIB, "AttachAudioMixedProcessor")
+export attach_audio_mixed_processor :: fn(processor: fn(CPointer | null, u32) -> void) -> void
+
+@extern(RAYLIB, "DetachAudioMixedProcessor")
+export detach_audio_mixed_processor :: fn(processor: fn(CPointer | null, u32) -> void) -> void

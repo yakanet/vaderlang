@@ -1,0 +1,14 @@
+// The pool of `c_resource_invalid_address`: the resource type, and the function
+// that takes a slot back.
+
+module "snippet/pool"
+
+/// A slot of the pool.
+export Slot :: CResource
+
+/// Give `slot` back to the pool.
+///
+/// @param slot  a slot the pool handed out.
+@c_header("helper.h")
+@extern
+export slot_give :: fn(@c(.Frees) slot: Slot) -> void

@@ -175,6 +175,8 @@
     fn std.core.write_int  // std_core$write_int
     fn std.core.write_string_at  // std_core$write_string_at
     fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
     fn std_core$CollectorStatistic$Equals$equals
     fn std_core$CollectorStatistic$Equals$equals$guard
     fn std_core$DecoratorTarget$Equals$equals
@@ -182,6 +184,7 @@
     fn std_core$Readiness$Equals$equals
     fn std_core$Readiness$Equals$equals$guard
     struct std.core.Buffer  // std_core$Buffer
+    struct std.core.CResource  // std_core$CResource
     struct std.core.WasmFuture<ErrorCodeCase | ErrorCodeOther | void>  // std_core$WasmFuture__wasi_0filesystem_types_10_23_20_ErrorCodeCase___wasi_0filesystem_types_10_23_20_ErrorCodeOther___void
     struct std.core.WasmReadable<u8>  // std_core$WasmReadable__u8
   std/env
@@ -294,12 +297,11 @@
     fn std_time$Monotonic$Equals$equals
     fn std_time$Monotonic$Equals$equals$guard
   system/posix
+    fn system.posix.sys_closedir  // system_posix$sys_closedir
+    fn system.posix.sys_opendir  // system_posix$sys_opendir
+    fn system.posix.sys_readdir  // system_posix$sys_readdir
     fn system_posix$Fd$Equals$equals
     fn system_posix$Fd$Equals$equals$guard
   system/windows
-    fn system_windows$Handle$Equals$equals
-    fn system_windows$Handle$Equals$equals$guard
-    fn system_windows$PipeHandle$Equals$equals
-    fn system_windows$PipeHandle$Equals$equals$guard
     fn system_windows$SocketHandle$Equals$equals
     fn system_windows$SocketHandle$Equals$equals$guard

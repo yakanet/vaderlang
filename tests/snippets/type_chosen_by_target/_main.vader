@@ -1,0 +1,24 @@
+// A type the build's target chooses: an `if` or a `match` over `VADER_OS`,
+// `VADER_ARCH` or `VADER_TARGET`, folded before any value is typed. Under
+// `@alias` the chosen type stands as itself; without, it is a type of its own.
+
+module "snippet"
+
+import "std/console"
+
+@alias Count :: if VADER_OS == .Browser { i32 } else { i64 }
+
+@alias Label :: match VADER_TARGET {
+    .DarwinArm64 | .LinuxArm64 | .WindowsArm64 -> string
+    _                                          -> string
+}
+
+Meters :: if VADER_ARCH != .Wasm32 && !(VADER_OS == .Browser) { i64 } else { i32 }
+
+main :: fn() -> i32 {
+    big: Count: 1 << 40
+    label: Label: "chosen"
+    distance :: Meters(3)
+    println("${big} ${label} ${i64(distance)}")
+    return 0
+}

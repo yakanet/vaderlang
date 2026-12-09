@@ -323,6 +323,78 @@ Path implements Div<string> {
     div :: fn(self, other: string) -> Path = Path(join_on(string(self), other, current_os()))
 }
 
+/// `self` written from the folder `base`: the path that `base / it` names. Purely
+/// lexical, as `normalize` is: both are normalized first, and nothing reads the
+/// filesystem.
+///
+/// @param self  the path receiver.
+/// @param base  the folder the result starts from.
+/// @return      the relative path, `.` for `base` itself; null when no relative
+///              path joins the two: one is absolute and the other is not, their
+///              roots differ, or `base` climbs (`..`) past where they part.
+/// @example
+///   "a/b/c".to_path().relative_to("a/d".to_path())   // "../b/c"
+///   "/x/y".to_path().relative_to("/x/y".to_path())   // "."
+///   "/x".to_path().relative_to("y".to_path())        // null
+export relative_to :: fn(self: Path, base: Path) -> Path | null {
+    found :: relative_to_on(string(self), string(base), current_os()) else return null
+    return Path(found)
+}
+
+/// `path` written from the folder `base` under the path rules of `os`, as
+/// `relative_to` does for the OS the program runs on.
+///
+/// @param path  the path to write.
+/// @param base  the folder the result starts from.
+/// @param os    the OS whose paths these are.
+/// @return      the relative path, null when none joins the two (`relative_to`).
+/// @example
+///   # import "std/target"
+///   relative_to_on("C:/a/b", "C:/a", .Windows)   // "b"
+export relative_to_on :: fn(path: string, base: string, os: Os) -> string | null {
+    to :: normalize_on(path, os)
+    from :: normalize_on(base, os)
+    root :: root_length(to, os)
+    if root != root_length(from, os) || to.byte_slice(0, root) != from.byte_slice(0, root) {
+        return null
+    }
+    to_segments :: segments_after(to, root)
+    from_segments :: segments_after(from, root)
+    shared := 0
+    for shared < to_segments.len() && shared < from_segments.len() {
+        if to_segments[shared] != from_segments[shared] {
+            break
+        }
+        shared += 1
+    }
+    up :: from_segments[shared..<from_segments.len()]
+    // A `..` of `base` past the shared part names a folder no segment spells.
+    if up.contains("..") {
+        return null
+    }
+    parts: string[]: []
+    for _ in up {
+        parts.push("..")
+    }
+    parts.push_all(to_segments[shared..<to_segments.len()])
+    if parts.is_empty() {
+        return "."
+    }
+    return parts.join("/")
+}
+
+// The segments of the normalized `s` after its root of `root` bytes; none for
+// `.`.
+segments_after :: fn(s: string, root: i64) -> string[] {
+    out: string[]: []
+    for part in s.byte_slice(root, s.byte_len()).split("/") {
+        if part != "" && part != "." {
+            out.push(part)
+        }
+    }
+    return out
+}
+
 // ---- predicates -----------------------------------------------------------
 
 /// True when `self` starts with `prefix` on a segment boundary, so
@@ -650,4 +722,29 @@ test_the_empty_path_starts_and_ends_every_path :: fn() -> void {
 test_ends_with_a_suffix_beyond_ascii :: fn() -> void {
     assert("x/été".to_path().ends_with("été".to_path()), "a segment boundary before `é`")
     assert(!"x/aété".to_path().ends_with("été".to_path()), "no boundary inside a name")
+}
+
+@test test_relative_to_climbs_out_of_the_base :: fn() -> void {
+    assert_eq(relative_to_on("a/b/c", "a/d", .Linux) else "?", "../b/c")
+}
+
+@test test_relative_to_the_path_itself_is_dot :: fn() -> void {
+    assert_eq(relative_to_on("/x/y/", "/x/./y", .Linux) else "?", ".")
+}
+
+@test test_relative_to_a_folder_above :: fn() -> void {
+    assert_eq(relative_to_on("/x/y/z", "/x", .Linux) else "?", "y/z")
+}
+
+@test test_relative_to_needs_one_root :: fn() -> void {
+    assert(relative_to_on("/x", "y", .Linux) == null, "absolute from relative")
+    assert(relative_to_on("C:/a", "D:/a", .Windows) == null, "two drives")
+}
+
+@test test_relative_to_a_base_that_climbs_has_none :: fn() -> void {
+    assert(relative_to_on("a", "../b", .Linux) == null, "a base above the start")
+}
+
+@test test_relative_to_on_windows_keeps_the_drive_out :: fn() -> void {
+    assert_eq(relative_to_on("C:/a/b", "C:/a", .Windows) else "?", "b")
 }

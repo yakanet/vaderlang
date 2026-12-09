@@ -10,6 +10,7 @@ typedef struct Slot {
 
 void* anchor(void);
 int   count_null(void* const* cells, long n);
+int   is_anchor(void* p);
 void  fill_pointers(void** cells);
 void  flip_slot(Slot* s);
 

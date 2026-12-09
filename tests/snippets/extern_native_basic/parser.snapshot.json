@@ -71,13 +71,12 @@
           "kind": "IdentExpr",
           "name": "u64"
         },
-        "body": null,
-        "decorators": [
+        "resultDecorators": [
           {
-            "name": "c_type",
+            "name": "c",
             "args": [
               {
-                "name": null,
+                "name": "type",
                 "value": {
                   "kind": "StringLitExpr",
                   "parts": [
@@ -90,7 +89,10 @@
                 "spread": false
               }
             ]
-          },
+          }
+        ],
+        "body": null,
+        "decorators": [
           {
             "name": "extern",
             "args": [
@@ -136,10 +138,10 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_type",
+                "name": "c",
                 "args": [
                   {
-                    "name": null,
+                    "name": "type",
                     "value": {
                       "kind": "StringLitExpr",
                       "parts": [
@@ -160,13 +162,12 @@
           "kind": "IdentExpr",
           "name": "u64"
         },
-        "body": null,
-        "decorators": [
+        "resultDecorators": [
           {
-            "name": "c_type",
+            "name": "c",
             "args": [
               {
-                "name": null,
+                "name": "type",
                 "value": {
                   "kind": "StringLitExpr",
                   "parts": [
@@ -179,7 +180,10 @@
                 "spread": false
               }
             ]
-          },
+          }
+        ],
+        "body": null,
+        "decorators": [
           {
             "name": "extern",
             "args": [

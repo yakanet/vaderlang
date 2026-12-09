@@ -236,14 +236,28 @@ format_bc_type :: fn(t: BcType) -> string = match t {
     is BcNominal   -> "nominal ${quote_ident(t.name)} ${val_type_name(t.val)}"
     is BcStruct    -> {
         // `as "<c type>"` only when the struct mirrors one, `shared` only when tasks
-        // share it: an ordinary struct writes exactly what it did before.
-        mirror :: if t.c_name == "" { "" } else { " as \"${t.c_name}\"" }
-        "struct ${quote_ident(t.name)}${mirror}${shared_marker(t)} { ${format_fields(t.fields)} }"
+        // share it, `resource` only on `CResource`: an ordinary struct writes
+        // exactly what it did before.
+        "struct ${quote_ident(t.name)}${mirror_text(t)}${shared_marker(t)}${resource_marker(t)} { ${format_fields(t.fields)} }"
     }
     is BcArray -> "array ${t.element}"
     is BcUnion -> "union ${val_type_name(t.val)} ${format_variants(t.variants)}"
     is BcRef   -> ref_text(t)
     is BcFn    -> "fn (${format_variants(t.params)}) -> ${t.return_type}"
+}
+
+// ` as "<c type>"` for a mirror, then the headers declaring the type when its
+// `@c_struct` names a library: a `.virt` re-read builds natively, and asserts the
+// layout where the type is declared.
+mirror_text :: fn(t: BcStruct) -> string {
+    if t.c_name == "" {
+        return ""
+    }
+    named :: " as \"${t.c_name}\""
+    if t.c_headers.len() == 0 {
+        return named
+    }
+    return "${named} headers=${path_tokens(t.c_headers)}"
 }
 
 // An open `ref` as a type declaration writes it.
@@ -262,6 +276,15 @@ ref_text :: fn(t: BcRef) -> string {
 shared_marker :: fn(s: BcStruct) -> string {
     if s.shared {
         return " shared"
+    }
+    return ""
+}
+
+// ` resource` after `CResource`, whose address a mirror field crosses as ; nothing
+// after any other struct.
+resource_marker :: fn(s: BcStruct) -> string {
+    if s.c_resource {
+        return " resource"
     }
     return ""
 }
@@ -329,7 +352,7 @@ write_imports :: fn(sb: StringBuilder, imports: BcImport[]) -> void {
         // to the end of the line, so a trailing field lands inside it.
         headers :: headers_attribute(imp.c_headers)
         // The fixed-argument count of a VARIADIC callee. Read back without it, a
-        // `@c_variadic` import calls through a non-variadic cast again: the
+        // `...` import calls through a non-variadic cast again: the
         // exact silent corruption the marker exists to stop.
         va :: if imp.c_variadic_fixed < 0 { "" } else { "variadic=${imp.c_variadic_fixed} " }
         // The result's TYPE index, not just its `ValType`. `write_signature`
@@ -348,7 +371,7 @@ write_imports :: fn(sb: StringBuilder, imports: BcImport[]) -> void {
         } else {
             "param_types=${join_indices(imp.signature.param_types)} "
         }
-        // `@c_out` and `@c_address` per parameter. `write_signature` renders
+        // `@c(.Writes)` and `@c(.Reads)` per parameter. `write_signature` renders
         // neither (it serves functions too), so without them a `.virt` re-read
         // lost the write-back: the callee filled the block and the VM never
         // copied it out, leaving the Vader struct at its pre-call values.
@@ -362,7 +385,14 @@ write_imports :: fn(sb: StringBuilder, imports: BcImport[]) -> void {
         } else {
             ""
         }
-        // The `@c_type` spellings, or a `.virt` re-read would declare the callee
+        // `@c(.Reads)` on an array or a `string`, only when one says it: the shim
+        // of a `.virt` re-read hands C a pointer without `const`.
+        pr :: if imp.signature.param_reads_without_const.len() > 0 {
+            "param_reads_without_const=${join_flags(imp.signature.param_reads_without_const)} "
+        } else {
+            ""
+        }
+        // The `@c(type = ...)` spellings, or a `.virt` re-read would declare the callee
         // with the Vader types and conflict with the header that owns it.
         ct :: if imp.param_c_types.len() == 0 {
             ""
@@ -385,7 +415,7 @@ write_imports :: fn(sb: StringBuilder, imports: BcImport[]) -> void {
         // source build does.
         bl :: if imp.blocking { "blocking " } else { "" }
         interface :: interface_attributes(imp)
-        attributes :: "${im}${sv}${va}${headers}${rt}${pt}${pm}${pa}${ct}${rc}${bl}${li}${interface}"
+        attributes :: "${im}${sv}${va}${headers}${rt}${pt}${pm}${pa}${pr}${ct}${rc}${bl}${li}${interface}"
         sb.append("import ${i} ${prefix}${lib}${imp.extern_name} ${imp.mangled_name} ${attributes}")
         write_signature(sb, imp.signature)
         sb.append("\n")

@@ -33,8 +33,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Writes"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           },
@@ -48,8 +57,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_address",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Reads"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           },
@@ -126,8 +144,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Writes"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           },
@@ -141,8 +168,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_address",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Reads"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           },
@@ -219,8 +255,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Writes"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           },
@@ -234,8 +279,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_address",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Reads"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           },
@@ -312,8 +366,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_out",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Writes"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           },
@@ -327,8 +390,17 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_address",
-                "args": []
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Reads"
+                    },
+                    "spread": false
+                  }
+                ]
               }
             ]
           },
@@ -402,10 +474,18 @@
             "variadic": false,
             "decorators": [
               {
-                "name": "c_type",
+                "name": "c",
                 "args": [
                   {
                     "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Reads"
+                    },
+                    "spread": false
+                  },
+                  {
+                    "name": "type",
                     "value": {
                       "kind": "StringLitExpr",
                       "parts": [
@@ -418,10 +498,6 @@
                     "spread": false
                   }
                 ]
-              },
-              {
-                "name": "c_address",
-                "args": []
               }
             ]
           }

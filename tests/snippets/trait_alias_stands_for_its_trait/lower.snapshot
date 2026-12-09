@@ -73,6 +73,8 @@
     fn std.core.string.to_string  // std_core$string$Display$to_string
     fn std.core.string[].to_string  // std_core$$array$Display$to_string__string
     fn std.core.write_string_at  // std_core$write_string_at
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
     fn std_core$CollectorStatistic$Equals$equals
     fn std_core$CollectorStatistic$Equals$equals$guard
     fn std_core$DecoratorTarget$Equals$equals

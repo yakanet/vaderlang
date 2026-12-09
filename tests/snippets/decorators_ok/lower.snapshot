@@ -10,12 +10,16 @@
 
 ## lowered in dependencies
   std/core
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
     fn std_core$CollectorStatistic$Equals$equals
     fn std_core$CollectorStatistic$Equals$equals$guard
     fn std_core$DecoratorTarget$Equals$equals
     fn std_core$DecoratorTarget$Equals$equals$guard
     fn std_core$Readiness$Equals$equals
     fn std_core$Readiness$Equals$equals$guard
+    struct std.core.CArchive  // std_core$CArchive
+    struct std.core.CFramework  // std_core$CFramework
     struct std.core.CLibrary  // std_core$CLibrary
   std/target
     fn std_target$Arch$Equals$equals

@@ -1,0 +1,11 @@
+# Diagnostics
+(none)
+
+# Baked
+VADER_OS = .Darwin
+VADER_ARCH = .Arm64
+VADER_TARGET = .DarwinArm64
+VADER_BUILD = .Debug
+
+# Selected body
+(none)

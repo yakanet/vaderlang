@@ -435,9 +435,11 @@ export provides_body :: fn(d: AST.Decorator) -> bool = AST.is_compiler(d, .Exter
 // Build the merged node: the declaration's envelope, the winner's body.
 //
 // `@extern` rides along from the body, because it says WHO provides it and that
-// is a property of the body, not of the group. Every other
-// decorator comes from the declaration: a `@no_return` on one body only would
-// make the group's TYPE depend on the target, through a channel nothing checks.
+// is a property of the body, not of the group. So does the `@c` of its
+// parameters and result, which says how that provider takes each value: a width
+// each OS spells its own way (`mode_t`). Every other decorator comes from the
+// declaration: a `@no_return` on one body only would make the group's TYPE
+// depend on the target, through a channel nothing checks.
 graft_body :: fn(decl: AST.FnDecl, body: AST.FnDecl) -> AST.FnDecl {
     // `@target` is KEPT on the merged node. It is what marks the declaration as
     // the head of a group: `dump --stage=targets` reads it, and a reader opening
@@ -453,12 +455,36 @@ graft_body :: fn(decl: AST.FnDecl, body: AST.FnDecl) -> AST.FnDecl {
             decorators.push(dec)
         }
     }
+    params: AST.FnParam[]: []
+    for i in 0..<decl.params.len() {
+        param :: decl.params[i]
+        // A body with another count was reported by `check_signature`.
+        if i >= body.params.len() {
+            params.push(param)
+            continue
+        }
+        carried :: with_crossing(param.decorators, body.params[i].decorators)
+        params.push(AST.FnParam { ...param, .decorators = carried })
+    }
+    result_decorators :: with_crossing(decl.result_decorators, body.result_decorators)
     return AST.FnDecl {
         ...decl,
+        .params,
+        .result_decorators,
         .body = body.body,
         .decorators,
         .is_expression_bodied = body.is_expression_bodied,
     }
+}
+
+// The decorators of a slot of the declaration, `declared`, with the `@c` of the
+// same slot of the body, `written`, in place of its own when the body has one.
+with_crossing :: fn(declared: AST.Decorator[], written: AST.Decorator[]) -> AST.Decorator[] {
+    crossing :: written.filter(d -> AST.is_compiler(d, .C)).collect()
+    if crossing.len() == 0 {
+        return declared
+    }
+    return declared.filter(d -> !AST.is_compiler(d, .C)).collect() + crossing
 }
 
 /// A `@target`'s parsed selectors, plus whether it was written bare.

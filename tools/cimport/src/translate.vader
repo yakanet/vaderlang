@@ -1,0 +1,1030 @@
+// tools/cimport/translate: the declarations of a header, written as a Vader
+// module of `@extern` and `@c_struct`.
+//
+// A C type maps by where it stands. As a parameter: a scalar by value, a
+// `const char *` as a `string`, a pointer to scalars as a lent array
+// (`@c(.Writes)` when not `const`), a pointer to a struct Vader can mirror as
+// that mirror lent by address (`.Reads` when `const`, `.Writes` otherwise), a
+// pointer to a struct it cannot (or never sees whole) as a handle, a pointer C
+// fills with a pointer as an output (`@c(.Out)`) the call returns. What maps to
+// nothing is skipped, with the reason, so the output says what is missing.
+
+module "cimport"
+
+import "std/ascii"
+import "std/collections"
+import "std/iter"
+import "std/string"
+import "std/string_builder"
+
+/// What the translator needs to know of the target.
+export Target :: struct {
+    long_bits: i32 = 64
+    char_signed: bool = true
+}
+
+/// One declaration to write, or the reason it was not.
+Mapped :: struct {
+    text: string
+    /// What C does through a pointer parameter (`.Writes`), "" when nothing is
+    /// written.
+    access: string = ""
+    /// The typedef C spells an integer with (`size_t`), or what an array of
+    /// integers points to: the native build checks its width.
+    c_type: string = ""
+    /// What the caller must know that the type does not say, written above the
+    /// declaration: how many bytes a struct lent as bytes takes.
+    note: string = ""
+}
+
+Skipped :: struct {
+    reason: string
+}
+
+/// The state of one translation.
+export Translator :: struct {
+    header: Header
+    target: Target
+    library: string
+    /// Records written as mirrors, by key (`struct stat`), in the order met.
+    mirrors: string[] = []
+    /// Records and typedefs written as handles over `CPointer`, by the Vader
+    /// name every view agrees on.
+    handles: string[] = []
+    enums: string[] = []
+    /// Why each skipped declaration was skipped.
+    skipped: string[] = []
+    /// How many times each reason fired.
+    reasons: Map<string, i32> = Map<string, i32> {}
+    // Records whose mirrorability is being decided: a cycle is not mirrorable.
+    deciding: Set<string> = Set<string> {}
+    mirrorable_cache: Map<string, bool> = Map<string, bool> {}
+    // The structs some function of the header returns a pointer to, by key,
+    // once `handed_out_known`.
+    handed_out: Set<string> = Set<string> {}
+    handed_out_known: bool = false
+    /// The Vader name each type takes in this view, by the name it takes when
+    /// every view agrees on it: a merge renames what differs by target.
+    type_names: Map<string, string> = Map<string, string> {}
+}
+
+/// A function as one view maps it: the parts its declaration is written from.
+FnShape :: struct {
+    /// The C name the `@extern` binds.
+    symbol: string
+    params: Parameter[]
+    result: Mapped
+}
+
+/// A parameter of a mapped function, with its Vader name.
+Parameter :: struct {
+    name: string
+    mapped: Mapped
+}
+
+// ---- names ----------------------------------------------------------------
+
+KEYWORDS: string[]: [
+    "as", "break", "const", "continue", "decorator", "defer", "else", "enum", "export",
+    "false", "fn", "for", "if", "implements", "import", "in", "is", "match", "null",
+    "return", "self", "struct", "trait", "true", "yield", "module", "type", "impl",
+]
+
+/// `InitWindow` -> `init_window`, `GetFPS` -> `get_fps`, `sqlite3_open` stays.
+export snake_case :: fn(name: string) -> string {
+    sb :: StringBuilder {}
+    n :: name.byte_len()
+    for i in 0..<n {
+        b :: name.byte_at(i)
+        if is_upper(b) {
+            previous_lower :: i > 0 && (is_lower(name.byte_at(i - 1)) || is_digit(name.byte_at(i - 1)))
+            next_lower :: i + 1 < n && is_lower(name.byte_at(i + 1))
+            previous_upper :: i > 0 && is_upper(name.byte_at(i - 1))
+            if previous_lower || (previous_upper && next_lower) {
+                sb.append("_")
+            }
+            sb.append(bytes_to_string([b + 32]))
+        } else {
+            sb.append(bytes_to_string([b]))
+        }
+    }
+    return sb.to_string()
+}
+
+/// `sqlite3_stmt` -> `Sqlite3Stmt`, `FLAG_VSYNC_HINT` -> `FlagVsyncHint`.
+export pascal_case :: fn(name: string) -> string {
+    sb :: StringBuilder {}
+    for part in name.split("_") {
+        if part == "" {
+            continue
+        }
+        all_upper :: part.bytes().all_match(b -> !is_lower(b))
+        first :: part.byte_at(0)
+        if is_lower(first) {
+            sb.append(bytes_to_string([first - 32]))
+        } else {
+            sb.append(bytes_to_string([first]))
+        }
+        rest :: part.byte_slice(1, part.byte_len())
+        if all_upper {
+            sb.append(rest.to_lower())
+        } else {
+            sb.append(rest)
+        }
+    }
+    return sb.to_string()
+}
+
+is_upper :: fn(b: u8) -> bool = b >= 'A' && b <= 'Z'
+is_lower :: fn(b: u8) -> bool = b >= 'a' && b <= 'z'
+is_digit :: fn(b: u8) -> bool = b >= '0' && b <= '9'
+
+parameter_name :: fn(name: string, index: i64) -> string {
+    if name == "" {
+        return "arg${index}"
+    }
+    snake :: snake_case(name.trim_prefix("__").trim_prefix("_"))
+    if KEYWORDS.contains(snake) {
+        return "${snake}_value"
+    }
+    return snake
+}
+
+tag_name :: fn(key: string) -> string {
+    parts :: key.split(" ")
+    return parts[parts.len() - 1]
+}
+
+// ---- types ----------------------------------------------------------------
+
+// The type a typedef chain ends on, `const` kept; a tag or a builtin stays.
+resolve :: fn(t: Translator, c: CType) -> CType {
+    if c is CNamed {
+        // A transparent union crosses as its first member: glibc's
+        // `__SOCKADDR_ARG`, a `struct sockaddr *` among others.
+        record :: t.header.records[c.name]
+        if record != null && record.is_transparent && record.fields.len() > 0 {
+            return resolve(t, parse_c_type(record.fields[0].type))
+        }
+        def :: t.header.typedefs[c.name] else return c
+        under :: resolve(t, parse_c_type(def.type))
+        if under is CNamed {
+            return CNamed { .name = under.name, .is_const = under.is_const || c.is_const }
+        }
+        return under
+    }
+    return c
+}
+
+// The last typedef name a chain passes through before a tag, for a handle's
+// name: `sqlite3` for `sqlite3 *`.
+handle_name_of :: fn(t: Translator, c: CType) -> string {
+    if c is CNamed {
+        def :: t.header.typedefs[c.name] else return pascal_case(tag_name(c.name))
+        under :: parse_c_type(def.type)
+        if under is CNamed && !is_tag_key(under.name) && t.header.typedefs[under.name] != null {
+            return handle_name_of(t, under)
+        }
+        return pascal_case(c.name)
+    }
+    return "Handle"
+}
+
+is_tag_key :: fn(name: string) -> bool =
+    name.starts_with("struct ") || name.starts_with("union ") || name.starts_with("enum ")
+
+scalar_of :: fn(t: Translator, name: string) -> string | null {
+    long :: if t.target.long_bits == 64 { "64" } else { "32" }
+    char :: if t.target.char_signed { "i8" } else { "u8" }
+    return match name {
+        "char"                                                    -> char
+        "signed char"                                             -> "i8"
+        "unsigned char"                                           -> "u8"
+        "short" | "short int" | "signed short" | "signed short int" -> "i16"
+        "unsigned short" | "unsigned short int"                   -> "u16"
+        "int" | "signed" | "signed int"                           -> "i32"
+        "unsigned" | "unsigned int"                               -> "u32"
+        "long" | "long int" | "signed long" | "signed long int"   -> "i${long}"
+        "unsigned long" | "unsigned long int"                     -> "u${long}"
+        "long long" | "long long int" | "signed long long"        -> "i64"
+        "unsigned long long" | "unsigned long long int"           -> "u64"
+        "float"                                                   -> "f32"
+        "double"                                                  -> "f64"
+        "_Bool" | "bool"                                          -> "bool"
+        _                                                         -> null
+    }
+}
+
+// Whether `key` (`struct X`) becomes a `@c_struct`: complete, a struct, every
+// field mapped.
+is_mirrorable :: fn(t: Translator, key: string) -> bool {
+    known :: t.mirrorable_cache[key] else null
+    if known != null {
+        return known
+    }
+    record :: t.header.records[key] else return false
+    if !record.complete || record.is_union || record.fields.len() == 0 || !t.deciding.add(key) {
+        return false
+    }
+    ok := true
+    for f in record.fields {
+        if f.is_bitfield || field_type(t, parse_c_type(f.type)) is Skipped {
+            ok = false
+            break
+        }
+    }
+    t.deciding.remove(key)
+    t.mirrorable_cache[key] = ok
+    return ok
+}
+
+note_mirror :: fn(t: Translator, key: string) -> string {
+    if !t.mirrors.contains(key) {
+        t.mirrors.push(key)
+    }
+    return type_name(t, key)
+}
+
+// The Vader name of the record or enum `key` in this view.
+type_name :: fn(t: Translator, key: string) -> string = renamed(t, pascal_case(tag_name(key)))
+
+// The name the type every view calls `agreed` takes in this view.
+renamed :: fn(t: Translator, agreed: string) -> string = t.type_names[agreed] else agreed
+
+note_handle :: fn(t: Translator, name: string) -> string {
+    if !t.handles.contains(name) {
+        t.handles.push(name)
+    }
+    return renamed(t, name)
+}
+
+note_enum :: fn(t: Translator, key: string) -> string {
+    if !t.enums.contains(key) {
+        t.enums.push(key)
+    }
+    return type_name(t, key)
+}
+
+field_type :: fn(t: Translator, written: CType) -> Mapped | Skipped {
+    c :: resolve(t, written)
+    match c {
+        is CNamed -> {
+            scalar :: scalar_of(t, c.name)
+            if scalar != null {
+                return Mapped { .text = scalar }
+            }
+            if c.name.starts_with("enum ") {
+                return Mapped { .text = "i32" }
+            }
+            if c.name.starts_with("struct ") && is_mirrorable(t, c.name) {
+                return Mapped { .text = note_mirror(t, c.name) }
+            }
+            return Skipped { .reason = "field of type `${c.name}`" }
+        }
+        is CPointerTo     -> return Mapped { .text = "CPointer | null" }
+        is CArrayOf       -> return Skipped { .reason = "array field" }
+        is CFunctionType  -> return Skipped { .reason = "function field" }
+    }
+}
+
+parameter :: fn(t: Translator, written: CType, is_array: bool) -> Mapped | Skipped {
+    c :: resolve(t, written)
+    match c {
+        is CNamed -> {
+            scalar :: scalar_of(t, c.name)
+            if scalar != null {
+                return Mapped { .text = scalar, .c_type = integer_typedef(t, written, scalar) }
+            }
+            if c.name.starts_with("enum ") {
+                return Mapped { .text = "i32" }
+            }
+            if c.name.starts_with("struct ") && is_mirrorable(t, c.name) {
+                return Mapped { .text = note_mirror(t, c.name) }
+            }
+            return Skipped { .reason = "parameter of type `${c.name}` by value" }
+        }
+        is CArrayOf      -> {
+            return pointer_parameter(t, CPointerTo { .pointee = c.element }, written, true)
+        }
+        is CPointerTo    -> return pointer_parameter(t, c, written, is_array)
+        is CFunctionType -> return callback(t, c)
+    }
+}
+
+// `is_array` when the parameter may be an array: C wrote it `T[N]`, or the text
+// could not tell, or an integer follows that may count it.
+pointer_parameter :: fn(
+    t: Translator,
+    c: CPointerTo,
+    written: CType,
+    is_array: bool,
+) -> Mapped | Skipped {
+    pointee :: resolve(t, c.pointee)
+    if pointee is CFunctionType {
+        return callback(t, pointee)
+    }
+    if pointee is CPointerTo {
+        // `const T *` where `T` is a pointer typedef, or `T *const *`: C reads
+        // an array of pointers.
+        if is_const_written(c.pointee) || pointee.is_const {
+            cell :: opaque_handle(t, c, pointee) else "CPointer"
+            return Mapped { .text = "(${cell} | null)[]" }
+        }
+        // A handle C fills (`sqlite3 **`), which the call returns. Any other
+        // `T **` may be that too, or an array C reads (`sqlite3_free_table`):
+        // lent as one, which C may write.
+        handle :: opaque_handle(t, c, pointee)
+        if handle != null {
+            return Mapped { .text = "${handle} | null", .access = ".Out" }
+        }
+        return Mapped { .text = "(CPointer | null)[]", .access = ".Writes" }
+    }
+    if pointee is CNamed {
+        if pointee.name == "void" {
+            return Mapped { .text = "CPointer | null" }
+        }
+        scalar :: scalar_of(t, pointee.name)
+        if scalar != null {
+            // `char` is text; `signed char` and `unsigned char` are bytes.
+            if pointee.name == "char" && pointee.is_const {
+                return Mapped { .text = "string" }
+            }
+            // Bytes are `u8` whatever C's sign: a signed typedef then spells no
+            // `type`, which must match the element's signedness.
+            element :: if scalar == "i8" || scalar == "u8" { "u8" } else { scalar }
+            spelled :: if element == scalar { integer_typedef(t, c.pointee, scalar) } else { "" }
+            access :: write_access(pointee.is_const)
+            // One number C writes (`int *status`) is a cell the call returns;
+            // bytes, wide text, a `const` pointer and what may be an array are
+            // arrays, the safe side: a cell C writes several numbers into loses
+            // them.
+            if !is_array && !pointee.is_const && element != "u8" && !is_wide_char(t, c.pointee) {
+                return Mapped {
+                    .text = scalar,
+                    .access,
+                    .c_type = spelled,
+                }
+            }
+            return Mapped {
+                .text = "${element}[]",
+                .access,
+                .c_type = spelled,
+            }
+        }
+        if pointee.name.starts_with("struct ") && is_mirrorable(t, pointee.name) {
+            mirror :: note_mirror(t, pointee.name)
+            if pointee.is_const {
+                return Mapped { .text = mirror, .access = ".Reads" }
+            }
+            return Mapped { .text = mirror, .access = ".Writes" }
+        }
+        // A struct the caller allocates and Vader cannot mirror (an array
+        // field: `termios`, `sockaddr`) is lent as its bytes. One the library
+        // hands out (`DIR`), or never shows whole, is a handle.
+        record :: t.header.records[pointee.name]
+        if record != null && record.complete && !is_handed_out(t, pointee.name) {
+            return Mapped {
+                .text = "u8[]",
+                .access = write_access(pointee.is_const),
+                .note = "`sizeof(${c_spelling(t, pointee.name)})` bytes",
+            }
+        }
+        if is_tag_key(pointee.name) {
+            return Mapped { .text = note_handle(t, handle_name_of(t, pointer_target_name(written))) }
+        }
+    }
+    return Skipped { .reason = "pointer to `${display_c_type(pointee)}`" }
+}
+
+// Whether some function of the header returns a pointer to the record `key`:
+// the library allocates it, so the caller holds it as a handle.
+is_handed_out :: fn(t: Translator, key: string) -> bool {
+    if !t.handed_out_known {
+        for f in t.header.functions {
+            written :: parse_c_type(f.type)
+            if written is CFunctionType {
+                result :: resolve(t, written.result)
+                if result is CPointerTo {
+                    pointee :: resolve(t, result.pointee)
+                    if pointee is CNamed {
+                        t.handed_out.add(pointee.name)
+                    }
+                }
+            }
+        }
+        t.handed_out_known = true
+    }
+    return key in t.handed_out
+}
+
+// The parameter at `i` of the function `f`, `as_pointer` when the header's text
+// shows it written `T *`. A `void *` an unsigned integer follows is a buffer of
+// that many bytes: C reads a `const` one (`write`), and writes another unless
+// the function hands out a pointer, which makes it an address C manages
+// (`realloc`, `mmap`). Only a `void *` the parameter writes: a typedef of one
+// (`HANDLE`, `LPVOID`) names what it holds, which no size reveals. Anything else
+// maps as `parameter` says, and a pointer an integer follows is an array it
+// counts.
+parameter_at :: fn(t: Translator, f: CFunctionType, i: i64, as_pointer: bool) -> Mapped | Skipped {
+    params :: f.params
+    written :: params[i]
+    counted :: i + 1 < params.len() && is_integer(t, params[i + 1])
+    if written is CPointerTo && i + 1 < params.len() && is_unsigned_integer(t, params[i + 1]) {
+        pointee :: resolve(t, written.pointee)
+        hands_out :: resolve(t, f.result) is CPointerTo
+        if pointee is CNamed && pointee.name == "void" && (pointee.is_const || !hands_out) {
+            return Mapped { .text = "u8[]", .access = write_access(pointee.is_const) }
+        }
+    }
+    return parameter(t, params[i], !as_pointer || counted)
+}
+
+is_integer :: fn(t: Translator, written: CType) -> bool {
+    c :: resolve(t, written)
+    if c !is CNamed {
+        return false
+    }
+    scalar :: scalar_of(t, c.name) else return false
+    return scalar.starts_with("u") || scalar.starts_with("i")
+}
+
+is_unsigned_integer :: fn(t: Translator, written: CType) -> bool {
+    c :: resolve(t, written)
+    if c !is CNamed {
+        return false
+    }
+    scalar :: scalar_of(t, c.name) else return false
+    return scalar.starts_with("u")
+}
+
+is_const_written :: fn(c: CType) -> bool = c is CNamed && c.is_const
+
+// The types of a wide character, which a typedef may name (`WCHAR`).
+WIDE_CHARACTERS :: ["wchar_t", "char16_t", "char32_t"]
+
+// Whether `written` is a wide character, through the typedefs that name it.
+is_wide_char :: fn(t: Translator, written: CType) -> bool {
+    if written !is CNamed {
+        return false
+    }
+    if written.name in WIDE_CHARACTERS {
+        return true
+    }
+    def :: t.header.typedefs[written.name] else return false
+    return is_wide_char(t, parse_c_type(def.type))
+}
+
+// `.Writes` for what C may write through, "" for what it only reads.
+write_access :: fn(read_only: bool) -> string = if read_only { "" } else { ".Writes" }
+
+// The typedef `written` names when it stands for the integer `scalar`, "" when C
+// writes the integer itself (`int`) or the value is no integer: what `type`
+// spells, so the native build checks the widths agree.
+integer_typedef :: fn(t: Translator, written: CType, scalar: string) -> string {
+    if written !is CNamed || t.header.typedefs[written.name] == null {
+        return ""
+    }
+    if scalar == "bool" || scalar == "f32" || scalar == "f64" {
+        return ""
+    }
+    return public_spelling(t, written.name)
+}
+
+// A reserved typedef (`__pid_t`) as the public one the header defines over it
+// (`typedef __pid_t pid_t`), which every target spells alike.
+public_spelling :: fn(t: Translator, name: string) -> string {
+    if !name.starts_with("__") {
+        return name
+    }
+    public :: name.trim_prefix("__")
+    def :: t.header.typedefs[public] else return name
+    if def.type != name {
+        return name
+    }
+    return public
+}
+
+// The handle a `T **` points to when `T` is a tag Vader cannot mirror, null
+// otherwise.
+opaque_handle :: fn(t: Translator, c: CPointerTo, pointee: CPointerTo) -> string | null {
+    inner :: resolve(t, pointee.pointee)
+    if inner is CNamed && inner.name != "void" && is_opaque(t, inner.name) {
+        return note_handle(t, handle_name_of(t, unwrap_pointer(t, c.pointee)))
+    }
+    return null
+}
+
+// `T *` written: the `T` as written, for a handle's name.
+pointer_target_name :: fn(written: CType) -> CType = match written {
+    is CPointerTo -> written.pointee
+    is CArrayOf   -> written.element
+    is CNamed | CFunctionType -> written
+}
+
+unwrap_pointer :: fn(t: Translator, c: CType) -> CType {
+    if c is CPointerTo {
+        return c.pointee
+    }
+    under :: resolve(t, c)
+    if under is CPointerTo {
+        // A typedef of a pointer (`HANDLE`): its name names the handle.
+        return c
+    }
+    return c
+}
+
+// A tag Vader cannot mirror: reached only through a pointer.
+is_opaque :: fn(t: Translator, name: string) -> bool =
+    is_tag_key(name) && !(name.starts_with("struct ") && is_mirrorable(t, name))
+
+callback :: fn(t: Translator, f: CFunctionType) -> Mapped | Skipped {
+    params: string[]: []
+    for p in f.params {
+        mapped :: callback_value(t, p, "CPointer | null") else is Skipped { return Skipped { .reason = "callback: ${mapped.reason}" } }
+        params.push(mapped.text)
+    }
+    result :: callback_value(t, f.result, "CPointer") else is Skipped { return Skipped { .reason = "callback: ${result.reason}" } }
+    return Mapped { .text = "fn(${params.join(", ")}) -> ${result.text}" }
+}
+
+// A callback's parameters and result are C scalars or pointers, a pointer
+// written `pointer`: a parameter, which C may pass as `NULL`, is
+// `CPointer | null`, a result `CPointer`.
+callback_value :: fn(t: Translator, written: CType, pointer: string) -> Mapped | Skipped {
+    c :: resolve(t, written)
+    if c is CNamed {
+        if c.name == "void" {
+            return Mapped { .text = "void" }
+        }
+        scalar :: scalar_of(t, c.name)
+        if scalar != null {
+            return Mapped { .text = scalar }
+        }
+        return Skipped { .reason = "`${c.name}`" }
+    }
+    if c is CPointerTo {
+        return Mapped { .text = pointer }
+    }
+    return Skipped { .reason = "`${display_c_type(c)}`" }
+}
+
+result_type :: fn(t: Translator, written: CType) -> Mapped | Skipped {
+    c :: resolve(t, written)
+    match c {
+        is CNamed -> {
+            if c.name == "void" {
+                return Mapped { .text = "void" }
+            }
+            scalar :: scalar_of(t, c.name)
+            if scalar != null {
+                return Mapped { .text = scalar, .c_type = integer_typedef(t, written, scalar) }
+            }
+            if c.name.starts_with("enum ") {
+                return Mapped { .text = "i32" }
+            }
+            if c.name.starts_with("struct ") && is_mirrorable(t, c.name) {
+                return Mapped { .text = note_mirror(t, c.name) }
+            }
+            return Skipped { .reason = "result of type `${c.name}`" }
+        }
+        is CPointerTo -> {
+            pointee :: resolve(t, c.pointee)
+            if pointee is CNamed {
+                // `char *` is text; `unsigned char *` is bytes C hands out.
+                if pointee.name == "char" {
+                    return Mapped { .text = "string | null" }
+                }
+                if pointee.name == "void" {
+                    return Mapped { .text = "CPointer | null" }
+                }
+                if is_opaque(t, pointee.name) {
+                    return Mapped { .text = "${note_handle(t, handle_name_of(t, c.pointee))} | null" }
+                }
+            }
+            return Mapped { .text = "CPointer | null" }
+        }
+        is CArrayOf | CFunctionType -> return Skipped { .reason = "result `${display_c_type(c)}`" }
+    }
+}
+
+// ---- writing --------------------------------------------------------------
+
+skip :: fn(t: Translator, name: string, reason: string) -> void {
+    t.skipped.push("${name}: ${reason}")
+    key :: reason.split("`")[0].trim()
+    t.reasons[key] = (t.reasons[key] else 0) + 1
+}
+
+/// The `@extern` of `f`, or null when one of its types maps to nothing.
+function_text :: fn(t: Translator, f: CFunction) -> string | null {
+    shape :: function_shape(t, f) else is Skipped {
+        skip(t, f.name, shape.reason)
+        return null
+    }
+    return extern_text(t, shape, snake_case(f.name))
+}
+
+/// The parts of the `@extern` of `f`, or why one of its types maps to nothing.
+function_shape :: fn(t: Translator, f: CFunction) -> FnShape | Skipped {
+    if f.is_inline {
+        return Skipped { .reason = "inline function" }
+    }
+    written :: parse_c_type(f.type)
+    if written !is CFunctionType {
+        return Skipped { .reason = "type not a function" }
+    }
+    if written.variadic {
+        return Skipped { .reason = "variadic" }
+    }
+    params: Parameter[]: []
+    for i in 0..<written.params.len() {
+        as_pointer :: written_as_pointer_at(f, i)
+        mapped :: parameter_at(t, written, i, as_pointer) else is Skipped { return mapped }
+        name :: parameter_name(param_name_at(f, i), i)
+        params.push(Parameter { .name, .mapped })
+    }
+    result :: result_type(t, written.result) else is Skipped { return result }
+    return FnShape {
+        .symbol = f.name,
+        .params,
+        .result,
+    }
+}
+
+// The parameters and result of `shape` as the type of its `@extern`.
+signature_text :: fn(shape: FnShape) -> string {
+    params :: shape.params
+        .map(p -> "${c_decorator(p.mapped)}${p.name}: ${p.mapped.text}")
+        .collect()
+    return "fn(${params.join(", ")}) -> ${c_decorator(shape.result)}${shape.result.text}"
+}
+
+// The `@extern` of `shape`, declared under the Vader name `name`.
+extern_text :: fn(t: Translator, shape: FnShape, name: string) -> string =
+    "${notes_text(shape)}${binding_text(t, shape, "export ${name}")}"
+
+// The `@extern` of `shape` and the declaration `declared` (`export f`, or the
+// bare name of a `@target` body) it binds, without the notes.
+binding_text :: fn(t: Translator, shape: FnShape, declared: string) -> string =
+    "@extern(${t.library}, \"${shape.symbol}\")\n${declared} :: ${signature_text(shape)}\n"
+
+// The comment lines a caller of `shape` must read, one per parameter that has one.
+notes_text :: fn(shape: FnShape) -> string = shape.params
+    .filter(p -> p.mapped.note != "")
+    .map(p -> "// `${p.name}`: ${p.mapped.note}.\n")
+    .collect()
+    .join("")
+
+// The `@c(...) ` that precedes a mapped parameter or result, "" when it says
+// nothing.
+c_decorator :: fn(mapped: Mapped) -> string {
+    fields: string[]: []
+    if mapped.access != "" {
+        fields.push(mapped.access)
+    }
+    if mapped.c_type != "" {
+        fields.push("type = \"${mapped.c_type}\"")
+    }
+    if fields.len() == 0 {
+        return ""
+    }
+    return "@c(${fields.join(", ")}) "
+}
+
+param_name_at :: fn(f: CFunction, i: i64) -> string = if i < f.params.len() { f.params[i].name } else { "" }
+
+written_as_pointer_at :: fn(f: CFunction, i: i64) -> bool =
+    i < f.params.len() && f.params[i].written_as_pointer
+
+mirror_text :: fn(t: Translator, key: string) -> string {
+    record :: t.header.records[key] else return ""
+    sb :: StringBuilder {}
+    sb.append("@c_struct(name = \"${c_spelling(t, key)}\")\n")
+    sb.append("export ${type_name(t, key)} :: struct {\n")
+    width :: record.fields.map(f -> f.name.byte_len()).fold(0, (a, b) -> if a > b { a } else { b })
+    for f in record.fields {
+        mapped :: field_type(t, parse_c_type(f.type)) else is Skipped { continue }
+        sb.append("    ${f.name}:${"".pad_end(width - f.name.byte_len() + 1, ' ')}${mapped.text}${field_default(mapped.text)}\n")
+    }
+    sb.append("}\n")
+    return sb.to_string()
+}
+
+// A zero for a field, so a mirror C fills is written `S {}`.
+field_default :: fn(text: string) -> string {
+    if text.ends_with("| null") {
+        return " = null"
+    }
+    if text == "bool" {
+        return " = false"
+    }
+    if text == "f32" || text == "f64" {
+        return " = 0.0"
+    }
+    if text.starts_with("i") || text.starts_with("u") {
+        return " = 0"
+    }
+    return " = ${text} {}"
+}
+
+// How C names the record: `Vector2` when a typedef of the same name stands
+// for it, `struct stat` otherwise.
+c_spelling :: fn(t: Translator, key: string) -> string {
+    bare :: tag_name(key)
+    def :: t.header.typedefs[bare] else return key
+    if def.type == key {
+        return bare
+    }
+    return key
+}
+
+enum_text :: fn(t: Translator, key: string) -> string {
+    found :: t.header.enums[key] else return ""
+    sb :: StringBuilder {}
+    sb.append("export ${type_name(t, key)} :: enum(i32) {\n")
+    seen :: Set<i64> {}
+    names :: variant_names(found.constants.map(c -> c.name).collect())
+    for i in 0..<found.constants.len() {
+        c :: found.constants[i]
+        if !seen.add(c.value) {
+            sb.append("    // ${c.name} = ${c.value}: same value as an earlier variant\n")
+            continue
+        }
+        sb.append("    ${names[i]} = ${c.value},\n")
+    }
+    sb.append("}\n")
+    return sb.to_string()
+}
+
+// The variants of an enum whose C constants are `names`, without the words
+// every one of them starts with, which the enum's name already says:
+// `KEY_SPACE` of `KeyboardKey` is `Space`. Every name keeps one word, and a
+// first word that would start with a digit keeps the word before it
+// (`SDL_KEY_0` beside `SDL_KEY_A` is `Key0`).
+variant_names :: fn(names: string[]) -> string[] {
+    words :: names.map(n -> n.split("_").filter(w -> w != "").collect()).collect()
+    if words.is_empty() || words.any_match(w -> w.is_empty()) {
+        return names.map(pascal_case).collect()
+    }
+    first :: words[0]
+    shared := 0
+    for words.all_match(w -> shared < w.len() - 1 && w[shared] == first[shared]) {
+        shared += 1
+    }
+    for shared > 0 && words.any_match(w -> is_digit_byte(w[shared].byte_at(0))) {
+        shared -= 1
+    }
+    return words.map(w -> pascal_case(w[shared..<w.len()].join("_"))).collect()
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+// A translator over a header declaring the opaque `struct db`, the complete
+// `struct point`, the integer typedefs `size_t`, `Bytef` and `int8_t`, the
+// pointer typedef `HANDLE`, and the wide text `LPWSTR` over `WCHAR`.
+sample_translator :: fn() -> Translator {
+    header :: Header {}
+    header.typedefs["HANDLE"] = CTypedef { .name = "HANDLE", .type = "void *", .file = "t.h" }
+    header.typedefs["wchar_t"] = CTypedef { .name = "wchar_t", .type = "unsigned short", .file = "t.h" }
+    header.typedefs["WCHAR"] = CTypedef { .name = "WCHAR", .type = "wchar_t", .file = "t.h" }
+    header.typedefs["LPWSTR"] = CTypedef { .name = "LPWSTR", .type = "WCHAR *", .file = "t.h" }
+    header.typedefs["size_t"] = CTypedef { .name = "size_t", .type = "unsigned long", .file = "t.h" }
+    header.typedefs["Bytef"] = CTypedef { .name = "Bytef", .type = "unsigned char", .file = "t.h" }
+    header.typedefs["int8_t"] = CTypedef { .name = "int8_t", .type = "signed char", .file = "t.h" }
+    header.records["struct db"] = CRecord {
+        .key = "struct db",
+        .is_union = false,
+        .complete = false,
+        .fields = [],
+        .file = "t.h",
+    }
+    header.records["struct point"] = CRecord {
+        .key = "struct point",
+        .is_union = false,
+        .complete = true,
+        .fields = [CField { .name = "x", .type = "int" }, CField { .name = "y", .type = "int" }],
+        .file = "t.h",
+    }
+    return Translator { .header, .target = Target {}, .library = "LIB" }
+}
+
+// A parameter named `name` whose text the header shows written `T *`.
+written_as_pointer_named :: fn(name: string) -> CParam = CParam {
+    .name,
+    .type = "",
+    .written_as_pointer = true,
+}
+
+// The `@extern` of the function `name` of C type `type`, its parameters named
+// `params`; `skipped` when one of its types maps to nothing.
+extern_of :: fn(name: string, type: string, params: string[]) -> string {
+    f :: CFunction {
+        .name,
+        .type,
+        .params = params.map(written_as_pointer_named).collect(),
+        .variadic = false,
+        .is_inline = false,
+        .file = "t.h",
+    }
+    return function_text(sample_translator(), f) else "skipped"
+}
+
+@test
+test_translate_a_handle_c_fills_is_an_output :: fn() -> void {
+    text :: extern_of("open", "int (const char *, struct db **)", ["path", "db"])
+    assert_eq(text, "@extern(LIB, \"open\")\nexport open :: fn(path: string, @c(.Out) db: Db | null) -> i32\n")
+}
+
+@test
+test_translate_another_pointer_to_pointers_is_a_lent_array :: fn() -> void {
+    text :: extern_of("free_table", "void (char **)", ["result"])
+    assert_eq(text, "@extern(LIB, \"free_table\")\nexport free_table :: fn(@c(.Writes) result: (CPointer | null)[]) -> void\n")
+}
+
+@test
+test_translate_a_mirror_is_read_when_const_and_written_otherwise :: fn() -> void {
+    text :: extern_of("move", "void (const struct point *, struct point *)", ["from", "to"])
+    assert_eq(text, "@extern(LIB, \"move\")\nexport move :: fn(@c(.Reads) from: Point, @c(.Writes) to: Point) -> void\n")
+}
+
+@test
+test_translate_a_callback_pointer_may_be_null :: fn() -> void {
+    text :: extern_of("each", "int (int (*)(void *, int))", ["visit"])
+    assert_eq(text, "@extern(LIB, \"each\")\nexport each :: fn(visit: fn(CPointer | null, i32) -> i32) -> i32\n")
+}
+
+@test
+test_translate_a_callback_result_pointer_is_not_nullable :: fn() -> void {
+    text :: extern_of("start", "int (void *(*)(void *))", ["routine"])
+    assert_eq(text, "@extern(LIB, \"start\")\nexport start :: fn(routine: fn(CPointer | null) -> CPointer) -> i32\n")
+}
+
+@test
+test_translate_an_integer_typedef_spells_its_c_type :: fn() -> void {
+    text :: extern_of("bound", "size_t (size_t, int)", ["length", "level"])
+    expected :: "export bound :: fn(@c(type = \"size_t\") length: u64, level: i32) -> @c(type = \"size_t\") u64\n"
+    assert(text.ends_with(expected), text)
+}
+
+@test
+test_translate_an_array_c_writes_spells_what_it_points_to :: fn() -> void {
+    text :: extern_of("fill", "int (Bytef *, size_t)", ["dest", "length"])
+    expected :: "fn(@c(.Writes, type = \"Bytef\") dest: u8[], @c(type = \"size_t\") length: u64) -> i32\n"
+    assert(text.ends_with(expected), text)
+}
+
+@test
+test_translate_signed_bytes_spell_no_type_beside_u8 :: fn() -> void {
+    text :: extern_of("fill_signed", "int (int8_t *)", ["dest"])
+    assert(text.ends_with("fn(@c(.Writes) dest: u8[]) -> i32\n"), text)
+}
+
+@test
+test_translate_a_number_c_writes_is_a_cell :: fn() -> void {
+    text :: extern_of("child_of", "int (int, int *)", ["pid", "status"])
+    assert(text.ends_with("fn(pid: i32, @c(.Writes) status: i32) -> i32\n"), text)
+}
+
+@test
+test_translate_numbers_an_integer_follows_are_an_array :: fn() -> void {
+    text :: extern_of("scale", "void (double *, int)", ["values", "count"])
+    assert(text.ends_with("fn(@c(.Writes) values: f64[], count: i32) -> void\n"), text)
+}
+
+@test
+test_translate_a_void_pointer_a_function_hands_back_is_no_buffer :: fn() -> void {
+    text :: extern_of("grow", "void *(void *, size_t)", ["block", "size"])
+    expected :: "fn(block: CPointer | null, @c(type = \"size_t\") size: u64) -> CPointer | null\n"
+    assert(text.ends_with(expected), text)
+}
+
+@test
+test_translate_numbers_written_as_an_array_stay_an_array :: fn() -> void {
+    f :: CFunction {
+        .name = "pipe",
+        .type = "int (int *)",
+        .params = [CParam { .name = "fds", .type = "int *" }],
+        .variadic = false,
+        .is_inline = false,
+        .file = "t.h",
+    }
+    text :: function_text(sample_translator(), f) else "skipped"
+    assert(text.ends_with("fn(@c(.Writes) fds: i32[]) -> i32\n"), text)
+}
+
+@test
+test_translate_a_void_pointer_a_size_follows_is_a_buffer :: fn() -> void {
+    text :: extern_of("put", "long (int, const void *, size_t)", ["fd", "data", "count"])
+    expected :: "fn(fd: i32, data: u8[], @c(type = \"size_t\") count: u64) -> i64\n"
+    assert(text.ends_with(expected), text)
+}
+
+@test
+test_translate_a_struct_the_caller_allocates_is_lent_as_bytes :: fn() -> void {
+    t :: sample_translator()
+    t.header.records["struct settings"] = CRecord {
+        .key = "struct settings",
+        .is_union = false,
+        .complete = true,
+        .fields = [CField { .name = "flags", .type = "unsigned char[20]" }],
+        .file = "t.h",
+    }
+    f :: CFunction {
+        .name = "load",
+        .type = "int (struct settings *)",
+        .params = [CParam { .name = "into", .type = "struct settings *" }],
+        .variadic = false,
+        .is_inline = false,
+        .file = "t.h",
+    }
+    text :: function_text(t, f) else "skipped"
+    expected :: """
+        // `into`: `sizeof(struct settings)` bytes.
+        @extern(LIB, "load")
+        export load :: fn(@c(.Writes) into: u8[]) -> i32
+        """
+    assert_eq(text, expected)
+}
+
+@test
+test_translate_a_mirror_names_its_c_type :: fn() -> void {
+    text :: mirror_text(sample_translator(), "struct point")
+    assert(text.starts_with("@c_struct(name = \"struct point\")\n"), text)
+}
+
+@test
+test_translate_a_reserved_typedef_is_spelled_by_its_public_name :: fn() -> void {
+    t :: sample_translator()
+    t.header.typedefs["__pid_t"] = CTypedef { .name = "__pid_t", .type = "int", .file = "t.h" }
+    t.header.typedefs["pid_t"] = CTypedef { .name = "pid_t", .type = "__pid_t", .file = "t.h" }
+    t.header.typedefs["__who_t"] = CTypedef { .name = "__who_t", .type = "int", .file = "t.h" }
+    f :: CFunction {
+        .name = "kill",
+        .type = "int (__pid_t, __who_t)",
+        .params = [CParam { .name = "pid", .type = "" }, CParam { .name = "who", .type = "" }],
+        .variadic = false,
+        .is_inline = false,
+        .file = "t.h",
+    }
+    expected :: """
+        @extern(LIB, "kill")
+        export kill :: fn(@c(type = "pid_t") pid: i32, @c(type = "__who_t") who: i32) -> i32
+        """
+    assert_eq(function_text(t, f) else "skipped", expected)
+}
+
+@test
+test_translate_a_transparent_union_crosses_as_its_first_member :: fn() -> void {
+    t :: sample_translator()
+    t.header.records["union address"] = CRecord {
+        .key = "union address",
+        .is_union = true,
+        .is_transparent = true,
+        .complete = true,
+        .fields = [CField { .name = "point", .type = "struct point *restrict" }],
+        .file = "t.h",
+    }
+    f :: CFunction {
+        .name = "locate",
+        .type = "int (union address)",
+        .params = [CParam { .name = "at", .type = "" }],
+        .variadic = false,
+        .is_inline = false,
+        .file = "t.h",
+    }
+    expected :: """
+        @extern(LIB, "locate")
+        export locate :: fn(@c(.Writes) at: Point) -> i32
+        """
+    assert_eq(function_text(t, f) else "skipped", expected)
+}
+
+@test
+test_translate_a_typedef_of_a_void_pointer_a_size_follows_is_no_buffer :: fn() -> void {
+    text :: extern_of("wait", "unsigned int (HANDLE, unsigned int)", ["handle", "milliseconds"])
+    assert(text.ends_with("fn(handle: CPointer | null, milliseconds: u32) -> u32\n"), text)
+}
+
+@test
+test_translate_wide_text_c_writes_is_an_array :: fn() -> void {
+    text :: extern_of("temp_path", "unsigned int (unsigned int, LPWSTR)", ["size", "buffer"])
+    assert(text.ends_with("fn(size: u32, @c(.Writes, type = \"WCHAR\") buffer: u16[]) -> u32\n"), text)
+}
+
+@test
+test_translate_enum_variants_drop_the_prefix_they_share :: fn() -> void {
+    names :: variant_names(["KEY_NULL", "KEY_SPACE", "KEY_LEFT_CONTROL"])
+    assert_eq(names.join(","), "Null,Space,LeftControl")
+}
+
+@test
+test_translate_a_variant_left_on_a_digit_keeps_the_word_before :: fn() -> void {
+    assert_eq(variant_names(["SDL_KEY_A", "SDL_KEY_0"]).join(","), "KeyA,Key0")
+}
+
+@test
+test_translate_a_lone_variant_keeps_its_last_word :: fn() -> void {
+    assert_eq(variant_names(["MOUSE_BUTTON_LEFT"]).join(","), "Left")
+}

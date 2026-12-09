@@ -91,6 +91,8 @@
     fn std_console$Stream$Equals$equals$guard
   std/core
     fn std.core.string.to_string  // std_core$string$Display$to_string
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
     fn std_core$CollectorStatistic$Equals$equals
     fn std_core$CollectorStatistic$Equals$equals$guard
     fn std_core$DecoratorTarget$Equals$equals

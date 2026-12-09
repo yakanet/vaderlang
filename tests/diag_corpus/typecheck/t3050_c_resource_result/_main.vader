@@ -1,0 +1,20 @@
+// On a result, `invalid` names the address C hands out for no resource, and
+// `.Lent` says C lends the one it hands out: the result is of a resource type.
+// `.Frees`, which takes one back, stands on a parameter instead.
+
+module "main"
+
+LIBC :: CLibrary { .name = "", .headers = ["<stdlib.h>"] }
+
+Block :: CResource
+
+@extern(LIBC, "malloc")
+raw :: fn(@c(type = "size_t") size: u64) -> @c(invalid = -1) CPointer | null
+
+@extern(LIBC, "malloc")
+taken :: fn(@c(type = "size_t") size: u64) -> @c(.Frees) Block | null
+
+@extern(LIBC, "getenv")
+lent_pointer :: fn(name: string) -> @c(.Lent) CPointer | null
+
+main :: fn() -> i32 = 0

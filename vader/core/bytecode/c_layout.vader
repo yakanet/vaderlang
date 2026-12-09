@@ -19,6 +19,8 @@
 
 module "vader/core/bytecode"
 
+import "std/abort"
+
 // ---- layout ---------------------------------------------------------------
 
 /// Size the interpreter gives every mirrored-struct block, at minimum.
@@ -53,7 +55,8 @@ export CLayout :: struct {
 ///
 /// A `CPointer | null` field is a box in Vader and a pointer in C: it reads as
 /// `.Pointer`, and `is_nullable_pointer_field` tells it apart for the
-/// conversion.
+/// conversion. A resource field is a pointer in C too, the address the resource
+/// holds, and `resource_at` tells it apart.
 ///
 /// @param f      the field.
 /// @param types  the module type table.
@@ -67,10 +70,55 @@ export c_field_val_type :: fn(f: BcField, types: BcType[]) -> ValType | null {
     if t is BcScalar {
         return t.val
     }
-    if is_nullable_pointer_field(f, types) {
+    if is_nullable_pointer_field(f, types) || resource_at(f, types) != null {
         return .Pointer
     }
     return null
+}
+
+/// The resource the mirrored field `f` holds (`Handle`, or `Handle | null`): the
+/// struct of `CResource`, whose `address` is what C reads and writes as the
+/// member itself. Null for any other field.
+///
+/// @param f      the field.
+/// @param types  the module type table.
+export resource_at :: fn(f: BcField, types: BcType[]) -> BcStruct | null {
+    if f.type_index < 0 || i64(f.type_index) >= types.len() {
+        return null
+    }
+    t :: types[f.type_index]
+    if t is BcUnion {
+        for variant in t.variants {
+            found :: resource_struct_at(types, variant)
+            if found != null {
+                return found
+            }
+        }
+        return null
+    }
+    return resource_struct_at(types, f.type_index)
+}
+
+// The struct of `CResource` at `type_index`, or null.
+resource_struct_at :: fn(types: BcType[], type_index: i32) -> BcStruct | null {
+    s :: struct_at(types, type_index) else return null
+    if s.c_resource {
+        return s
+    }
+    return null
+}
+
+/// The rank of the field of `resource`, the struct of `CResource`, that holds
+/// the address.
+///
+/// @param resource  the struct `resource_at` found.
+export resource_address_rank :: fn(resource: BcStruct) -> i64 {
+    for i in 0..<resource.fields.len() {
+        if resource.fields[i].name == "address" {
+            return i
+        }
+    }
+    panic("bytecode: `CResource` has no `address` field")
 }
 
 /// Whether the mirrored field `f` is a `CPointer | null`: null in Vader, NULL

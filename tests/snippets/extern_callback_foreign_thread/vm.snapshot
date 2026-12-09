@@ -1,0 +1,6 @@
+# stdout
+handing `noisy` to a thread of C
+# stderr
+vader: trap: C called the Vader function `noisy` from a thread that is not one of the program's
+# exit
+134

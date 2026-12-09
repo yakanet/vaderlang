@@ -603,6 +603,18 @@ vader_string_t vader_ffi_call_n(void* fn, vader_array_t* desc, vader_array_t* fr
                                 int64_t nfixed);
 /* One call to a generated adapter, described the same way: see rt/ffi.c. */
 vader_string_t vader_ffi_call_frame(void* fn, vader_array_t* desc, vader_array_t* frame);
+/* The C string at `address`, which the VM reads through this: it has no
+ * pointer of its own to read through (`vader/vm/c_memory.vader`). */
+const char* vader_c_string(int64_t address);
+/* An array of type `type_index` holding the `count` elements C holds at
+ * `address`, each stored raw at the width of `element_kind`, which is not a
+ * boxed or a reference one. `count` is not negative, and `address` is not NULL
+ * when `count` is positive. */
+vader_array_t* vader_c_elements(uint32_t type_index, int64_t address, int64_t count,
+                                uint8_t element_kind, uint32_t element_tag);
+/* Copy the `length` bytes C holds at `address` into `into`: how the VM reads
+ * the elements of a C array (`vader/vm/c_memory.vader`). */
+void vader_c_bytes(uint8_t* into, int64_t address, int64_t length);
 
 /* Contiguous read view over an array's raw element bytes: what an `@extern`
  * parameter lends to a C callee. `ptr` is valid ONLY for the duration of the
@@ -647,6 +659,30 @@ void vader_array_take_pointers(vader_array_t* a, void* const* lent, uint32_t poi
 extern uint8_t vader_ffi_callback_escaped;
 
 void vader_ffi_callback_first_escape(void);
+
+/* What a callback runs first: a trap naming `name`, the Vader function C called,
+ * when the calling thread is not one of the program's, which has no heap to
+ * allocate in. */
+void vader_callback_check_thread(const char* name);
+
+/* The callbacks of the VM (`vader/vm/callbacks.vader`). A pool of C functions at
+ * fixed addresses, `VADER_VM_CALLBACK_SLOTS` returning a word and as many a
+ * `double`, each forwarding its number, its six word arguments and its six
+ * floating ones to the entry the VM registers, which returns the result's bits.
+ * C passes word and floating arguments in registers of their own on SysV and
+ * AAPCS64, so a slot reads both in order whatever the callback interleaves. */
+#define VADER_VM_CALLBACK_SLOTS 32
+typedef int64_t (*vader_vm_callback_entry_t)(int64_t slot, int64_t a0, int64_t a1, int64_t a2,
+                                             int64_t a3, int64_t a4, int64_t a5, double f0,
+                                             double f1, double f2, double f3, double f4,
+                                             double f5);
+/* `entry` is a `vader_vm_callback_entry_t`, received as the address C gets of a
+ * Vader function. */
+void vader_vm_set_callback_entry(void* entry);
+/* Bind slot `slot` to the Vader function `name`, copied, which a trap on a
+ * foreign thread names, and give its address: below `VADER_VM_CALLBACK_SLOTS` a
+ * slot returning a word, above a slot returning a `double`. */
+int64_t vader_vm_callback_slot(int64_t slot, const char* name);
 
 /* Issued by every `fn.addr` the C emitter writes: a GC safepoint. The first
  * one collects (`vader_ffi_callback_first_escape`); the rest cost a test. */

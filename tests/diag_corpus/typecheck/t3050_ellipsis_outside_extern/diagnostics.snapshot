@@ -1,0 +1,3 @@
+[13:1] error[T3050] invalid `@extern` declaration: a variadic C function takes at least one fixed parameter before `...`: `everything` passes every one through it
+[17:43] error[T3050] invalid `@extern` declaration: C widens a `u8` it receives through `...` to `i32`: declare the parameter `i32`
+[9:23] error[T3050] invalid `@extern` declaration: `...` marks the variadic part of a C prototype: `sum` is not `@extern`

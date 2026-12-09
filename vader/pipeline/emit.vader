@@ -67,8 +67,8 @@ REFUSE_IMPLICIT_DECLARATIONS :: "-Werror=implicit-function-declaration"
 
 /// Makes a pointer argument the header's prototype does not accept an error, where
 /// clang and an older GCC only warn: a pointee of another type or width, as a
-/// `@c_type` naming the wrong integer gives. Under clang it also covers a dropped
-/// `const`, as an array lent without `@c_out` to a parameter C writes gives.
+/// `@c(type = ...)` naming the wrong integer gives. Under clang it also covers a dropped
+/// `const`, as an array lent without `@c(.Writes)` to a parameter C writes gives.
 REFUSE_INCOMPATIBLE_POINTERS :: "-Werror=incompatible-pointer-types"
 
 /// GCC's own name for a dropped `const`, which clang counts among the incompatible
@@ -277,11 +277,8 @@ push_library_flags :: fn(flags: NativeFlags, library: CLibrary) -> void {
 
 // The link flag of a `CLibrary.system` entry
 system_link :: fn(entry: string) -> string[] {
-    framework :: entry.trim_suffix(".framework")
-    if framework != entry {
-        return ["-framework", framework]
-    }
-    return ["-l${entry}"]
+    framework :: framework_bundle(entry) else return ["-l${entry}"]
+    return ["-framework", framework]
 }
 
 // Append the words of `flag` to `argv` unless `flags` has added them already, and

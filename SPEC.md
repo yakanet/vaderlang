@@ -532,7 +532,7 @@ count: int: 0                    // error: there is no type `int`
 
 - The eight integer types are ranges of `Int` (*Range types*, below), declared in the `std/core` prelude: a program built without the standard library has none of them.
 - Each numeric type has one name, giving its kind and width: no `int`, `long`, `float`, `double` or `byte`.
-- No integer type takes the width of the target: a foreign `size_t` is a `u64` that `@c_type` spells for C (§13), and a `CPointer` reads as an `i64` or a `u64`.
+- No integer type takes the width of the target: a foreign `size_t` is a `u64` that the `type` of `@c` spells for C (§13), and a `CPointer` converts to and from an `i64` or a `u64`.
 - A length, an index and a size are an `i64` on every target: `len()`, `byte_len()`, `@size_of(T)`.
 
 ```vader
@@ -2417,7 +2417,7 @@ a.is_disjoint([3, 4])           // true: no element in common
 - A generic `Equals` impl failing on a bound (`Box<T> implements<T: Equals> Equals` on a `Box<Raw>`) is an error naming the type argument that lacks it.
 - A generic body compares a `T: Equals` with the impl of the receiver's run-time type. When the other operand holds another type (`T` is a union, or the values are typed `Equals`), `equals` returns `false` without running it, except for a distinct type over an object, compared as its backing (*Unions*, above). An enum or a scalar distinct type equals only a value of its own type: `Color.Red` and `Fruit.Apple` differ, though both store `0`, and so do a `Meters(1.0)` and a `1.0` held in a `Meters | f64`.
 - A union variant that cannot be told apart at run time (*Unions*, above) may sit only beside `null`: a type parameter, or a generic struct instance with a type argument other than a primitive or an enum (`Box<Point>`). A union holding such an instance beside a variant other than `null` does not satisfy `Equals` either.
-- Where both types are known, a distinct type stands for its backing through any number of layers: `Meters(1.0) == 1.0` holds, two integers compare when one holds the other (`s == w` compares in `i64`, for `w: i64` and `s` of a distinct type over `Hour`), and two other scalars only when they are the same primitive. `h == INVALID_HANDLE` with `h: Handle` (`Handle :: CPointer`) against an `i64`, and `b == c` with `b: u8` and a `char` variable, are errors.
+- Where both types are known, a distinct type stands for its backing through any number of layers: `Meters(1.0) == 1.0` holds, two integers compare when one holds the other (`s == w` compares in `i64`, for `w: i64` and `s` of a distinct type over `Hour`), and two other scalars only when they are the same primitive. `h == n` with `h: Handle` (`Handle :: CPointer`) and `n: i64`, and `b == c` with `b: u8` and a `char` variable, are errors.
 
 #### Identity: `===` and `!==`
 
@@ -2556,7 +2556,7 @@ all :: pieces("abc").collect()                   // error: `collect` keeps each 
 
 The compiler reads from a function's body what it does with each parameter: which parts it assigns, grows or shrinks, keeps past the call or returns. Calls are followed over the whole program: a write at the end of a call chain counts at the call that lends a frozen value.
 
-A member of `Intrinsic` or `Runtime` is described by the compiler, an `@extern` by its `@c_out` parameters (§13), and a function value may do anything. The same reading decides whether an array argument may widen its element (§4 *Variance*).
+A member of `Intrinsic` or `Runtime` is described by the compiler, an `@extern` by its `@c(.Writes)` parameters (§13), and a function value may do anything. The same reading decides whether an array argument may widen its element (§4 *Variance*).
 
 ### No mutability marker
 
@@ -3669,12 +3669,10 @@ Decorators are written with `@`. The compiler's own, in the table below, are ins
 | `@alias` | constant naming a type | Declares a transparent alias of it (§4 *Distinct types*) |
 | `@comptime` | before the value of a constant, a `for` | Evaluates at compile time (§14) |
 | `@extern`, `@extern(symbol = "symbol")`, `@extern(LIBRARY, "symbol")` | fn without body | Declares a foreign function (§13) |
-| `@c_address` | parameter of an `@extern` fn | Lends the parameter by address, for C to read (§13) |
-| `@c_out` | parameter of an `@extern` fn | Lends the parameter by address, for C to write (§13) |
-| `@c_type("size_t")` | parameter or result of an `@extern` fn | The C spelling of an integer type, or of what an array points to (§13) |
+| `@c(.Writes, length = n, frees = f, type = "t")` | parameter or result of an `@extern` fn | What C does with the value: reads or writes it by address, fills an output, takes back a resource, how long an array is, who frees what C hands out, its C spelling, the address that means no resource (§13) |
+| `@c_refused("reason")` | `@extern` fn | Keeps the declaration and refuses every use of it (§13) |
 | `@c_header("<header.h>")` | `@extern` fn | Takes the prototype from a C header (§13) |
-| `@c_struct`, `@c_struct("struct name")` | struct | Mirrors a C struct (§13), named by an optional C type name |
-| `@c_variadic` | parameter of an `@extern` fn | C receives the parameter through `...` (§13) |
+| `@c_struct`, `@c_struct(name = "struct name")`, `@c_struct(LIBRARY, "struct name")` | struct | Mirrors a C struct (§13), under an optional C type name, declared by an optional library |
 | `@main_thread` | `@extern` fn | The C function runs on the main thread only, out of reach of every task (§13) |
 | `@c_blocking` | `@extern` fn | The C function may wait on the world outside; its task parks during the call (§13) |
 | `@test` | top-level fn | Marks a test, run by `vader test` and left out by every other command (`docs/TOOLING.md` *Tests*) |
@@ -3897,11 +3895,19 @@ A `CLibrary` (`std/core`) names a C library once; each `@extern` from it names t
 
 Anything else is an error, reported where the evaluation stopped. The fields:
 
-- `name`: the library `vader run` opens (`lib<name>.dylib` on macOS, `lib<name>.so` on Linux, `<name>.dll` on Windows, the running process when empty), unless `archives` is set, whose functions go through adapters (*VM behaviour*). A native build links only `archives` and `system`.
+- `name`: the library `vader run` opens first (`lib<name>.dylib` on macOS, `lib<name>.so` on Linux, `<name>.dll` on Windows, the running process when empty), unless `archives` is set, whose functions go through adapters (*VM behaviour*). A native build links only `archives` and `system`.
 - `headers`: the headers declaring the library's functions, each written as the argument of `@c_header`. They serve each `@extern` of the library without a `@c_header` of its own.
 - `include`: a header folder searched by every compilation, relative to the declaring module. A quoted header (`"raylib.h"`) is found there.
 - `archives`: static archives shipped with the binding, relative to the declaring module. A missing one stops the build before the C compiler runs, naming the path.
-- `system`: platform libraries by name (`"GL"` links `-lGL`) and Apple frameworks by bundle name (`"Cocoa.framework"` links `-framework Cocoa`).
+- `system`: platform libraries by name (`"GL"` links `-lGL`) and Apple frameworks by bundle name (`"Cocoa.framework"` links `-framework Cocoa`). `vader run` looks a function up in each of them after `name`.
+- `link`: what the library is made of, said once for both engines. Each entry is one of:
+  - a shared library by name, a `string`: a native build links it (`"sqlite3"` links `-lsqlite3`), and `vader run` looks a function up in each one in turn. The first is also the library's `name` when that field is empty;
+  - `CArchive { .path }`, an archive shipped with the binding, as `archives` lists it;
+  - `CFramework { .name }`, an Apple framework (`CFramework { .name = "Cocoa" }` links `-framework Cocoa`), which `vader run` opens from the system's frameworks.
+
+```vader
+SQLITE: CLibrary: CLibrary { .headers = ["<sqlite3.h>"], .link = ["sqlite3"] }
+```
 
 `system/libc` declares `LIBC`, the C standard library. Every process already holds it, so its `name` is empty: `@extern(LIBC, "getenv")`.
 
@@ -3913,54 +3919,217 @@ A library is its `name`: two constants of one name describe the same binary, and
 - `headers` may differ: the library's calls are compiled with the headers of both.
 - The empty name is the running process: constants of that name need not agree.
 
-### `@c_address`: a parameter C reads through an address
+### `@c`: what C does with a value
 
-A C function often takes a pointer where the value would do (`localtime(const time_t *)`). `@c_address` on the parameter passes C the address of a copy of the argument, valid for the call; no pointer type appears in Vader.
+`@c` on a parameter of an `@extern` function, or between its `->` and its result type, says what C does with the value when its type does not: whether C reads or writes it through an address, how many elements an array holds, who frees what C hands out, and how C spells it. On a resource, it says which function takes it back and which address beside NULL means none (*`CResource`*). The caller only handles Vader values; no pointer type appears in Vader.
 
 ```vader
-@c_header("<time.h>")
-@extern(symbol = "localtime")
-localtime :: fn(@c_type("time_t") @c_address t: i64) -> CPointer
+@extern(LIBC, "read")
+read :: fn(fd: i32, @c(.Writes, length = count) buf: u8[], count: u64) -> i64
+
+@extern(LIBC, "frexp")
+frexp :: fn(x: f64, @c(.Out) exponent: i32) -> f64
+
+@extern(LIBC, "strdup")
+duplicate :: fn(s: string) -> @c(frees = release) string
 ```
+
+Its fields, each optional, at least one given:
+
+| Field | Says |
+|---|---|
+| `access` | What C does with a parameter: `.Reads`, `.Writes`, `.Out` through its address (*Access*), `.Frees` to take back a resource, `.Lent` on a result for one C only lends (*`CResource`*). |
+| `length` | How many elements C reads or writes through an array, or points to in what it hands out (*`length`*). |
+| `frees` | The function that gives back to C the `string` or array it hands out (*`frees`*). |
+| `type` | The C spelling of an integer, or of what an array points to (*`type`*). |
+| `invalid` | The address beside NULL that C hands out for no resource (*`CResource`*). |
 
 A parameter crosses as the C prototype spells it:
 
 | C | Vader | What C receives |
 |---|---|---|
 | `T x` | `x: T` | A copy. |
-| `const T *x`, a scalar or a struct | `@c_address x: T` | The address of a copy, which it only reads. |
-| `T *x`, a struct | `@c_out x: T` | The address of a copy, read back after the call. |
+| `const T *x`, a scalar or a struct | `@c(.Reads) x: T` | The address of a copy, which it only reads. |
+| `T *x`, a struct | `@c(.Writes) x: T` | The address of a copy, read back after the call. |
 | `const T *x`, an array | `x: T[]` | The elements, which it only reads. |
-| `T *x`, an array | `@c_out x: T[]` | The elements, which it writes in place. |
+| `T *x`, an array | `@c(.Writes) x: T[]` | The elements, which it writes in place. |
+| `T *x`, one value C writes | `@c(.Out) x: T` | A cell, whose value the call returns. |
+| `T *x`, one value C reads and writes | `@c(.Writes) x: T`, a scalar | A cell holding the argument, whose value the call returns. |
+| `char **s` or `T **v`, a pointer C writes | `@c(.Out) s: string`, `@c(.Out, length = n) v: T[]` | A cell, whose pointer the call copies. |
 
-A scalar lent by address and an array cross as a `const void *` (a `void *` with `@c_out`), unless `@c_type` names what they point to (*`@c_type`*). A mirror crosses as the address of its C struct.
-
-`@c_address` applies to a scalar (a number, `bool`, `char`, `CPointer`, or a distinct type over one) or to a `@c_struct` mirror (below). A `string` and an array cross as pointers already.
+A scalar lent by address and an array cross as a `const void *` (a `void *` with `.Writes`), unless `type` names what they point to. A mirror crosses as the address of its C struct.
 
 An array of structs, mirrors included, does not cross. Lend the array of their members in order instead: `f32[]` for a `Vector2 *` whose struct holds two `float`.
 
 The following are errors:
 
-- any other decorator of the compiler on a parameter (a declared decorator may go there, §12 *Writing a declared decorator*);
-- `@c_address`, `@c_out` or `@c_variadic` on a declaration rather than on one of its parameters;
-- `@c_address`, `@c_out` or `@c_variadic` on a parameter of a function that is not `@extern`;
-- an argument to one of them;
-- `@c_address` on any other type;
-- `@c_address` beside `@c_out`, which lends the argument by address already.
+- `@c` on a declaration, rather than on one of its parameters or before its result type;
+- `@c` on a function that is not `@extern`;
+- `@c` without a field;
+- any other decorator of the compiler on a parameter or a result (a declared decorator may go there, §12 *Writing a declared decorator*).
 
-### `@c_out`: C writes through the parameter
+#### Access
+
+`.Reads` lends a scalar (a number, `bool`, `char`, `CPointer`, or a distinct type over one) or a `@c_struct` mirror (below) by address: C receives the address of a copy, valid for the call, as for `localtime(const time_t *)`. A `string` and an array cross as pointers already, which a native build passes `const`, so that a prototype taking `char *` requires `.Writes`. `.Reads` on one says that C only reads it all the same, as `BZ2_bzBuffToBuffCompress(..., char *source, ...)` does: the pointer goes without `const`, and a constant may be passed.
 
 ```vader
-@c_header("<unistd.h>")
-@extern(symbol = "read")
-sys_read :: fn(fd: i32, @c_out buf: u8[], count: i64) -> i64
+@c_header("<time.h>")
+@extern(symbol = "localtime")
+localtime :: fn(@c(.Reads, type = "time_t") t: i64) -> CPointer
 ```
 
-`@c_out` lends the argument by address, and C may read it as well as write it: it is filled before the call and read back after. C writes an array's elements in place, and a mirror's C struct is copied back into it. Without `@c_out`, C only reads what it is lent.
+`.Writes` lends the argument by address, and C may read it as well as write it: it is filled before the call and read back after. C writes an array's elements in place, and a mirror's C struct is copied back into it. Without `.Writes`, C only reads what it is lent. Passing a frozen value (§5 *Frozen values*) to such a parameter is an error, as to any parameter its callee modifies.
 
-`@c_out` needs storage that outlives the call, an array or a mirror: on a scalar or a `string`, it is an error. To read a scalar back on both backends, lend a one-element array (`@c_out written: u32[]`), the shape of every `T*` out-parameter (`WriteFile`'s `lpNumberOfBytesWritten`).
+On a scalar, `.Writes` lends a cell that starts at the argument: the call passes the value, and returns what C left in the cell as it returns an output (below). `int bump(int *counter)` is declared `bump :: fn(@c(.Writes) counter: i32) -> i32` and called `[before, after] :: bump(41)`. On a `string`, which C cannot write back through, `.Writes` is an error.
 
-Passing a frozen value (§5 *Frozen values*) to a `@c_out` parameter is an error, as to any parameter its callee modifies.
+`.Out` makes the parameter an output: it is not an argument of the call, C receives the address of a cell, and the call returns what C wrote there. The call returns C's own result first, unless it is `void`, then each output in the order of its parameters. Several values come back as a tuple, a single one as itself: `fn(@c(.Out) n: i32) -> void` is called `n :: f()`.
+
+```vader
+[mantissa, exponent] :: frexp(8.0)    // 0.5, 4
+```
+
+The cell starts at zero, `false`, or `null`, so an output is a number, `bool`, `char`, a distinct type over one of them, a `CPointer | null`, or one of the copies below. Any other type is an error.
+
+An output that is a `string` or an array adds one level of pointer, as for any other type: C writes a `char *` or a `T *` into the cell, and the call returns a copy of what it points to. An array is as long as its `length` says, read once C returned, and holds numbers, `bool`, `char`, or a distinct type over one of them. The copy is given back to C when `frees` names how; otherwise C keeps its memory.
+
+```vader
+@c_header("geo.h")
+@extern(symbol = "geo_list")
+list :: fn(@c(.Out, length = count, frees = release) items: f64[], @c(.Out) count: u64) -> i32
+
+[status, items] :: list()
+```
+
+An output that only gives the length of a copy is not returned. A `NULL` written to a copied output is `null` when the output is declared `| null`; otherwise a string stops the program, and an array is empty when its length is 0 and stops the program when it is not.
+
+#### `length`
+
+On an array parameter, `length` says how many elements C reads or writes through it: another parameter of the function, of an integer type, or an integer literal (`length = 3`). Each call checks it before C runs: an array holding fewer elements, or a negative length, stops the program.
+
+Before the result type, `length` says how many elements the array result points to. The call copies them into the array it returns; C keeps its memory unless `frees` gives it back.
+
+```vader
+@c_header("geo.h")
+@extern(symbol = "geo_samples")
+samples :: fn(@c(.Out) count: i32) -> @c(length = count, frees = release) f64[]
+
+values :: samples()
+```
+
+The length is a parameter of an integer type, read once C returned, or an integer literal. An output that holds it is not returned: the array holds its length, so `samples()` returns the array alone. The elements are numbers, `bool`, `char`, or a distinct type over one of them. A `NULL` result is `null` when the result is declared `| null`. Otherwise it is an empty array when the length is 0, and stops the program when it is not. A negative length stops the program too.
+
+It is an error on a parameter that is not an array, on a result that is not such an array, and when it names an output, a parameter of another type, or anything other than a parameter or a literal.
+
+#### `frees`
+
+A `string` result is borrowed from C unless the declaration says otherwise. `frees = function` says C hands it out: the call copies the string, passes the pointer to `function`, and returns the copy. A `NULL` result is `null` when the result is declared `string | null`, and stops the program otherwise. An array result `length` counts is copied and given back the same way, and so is a `string` or an array C writes through an output.
+
+```vader
+@c_header("<stdlib.h>")
+@extern(symbol = "free")
+release :: fn(p: CPointer) -> void
+```
+
+It is an error on a result other than `string`, `string | null` or a counted array, on a parameter that is not such an output, and when it names anything but a function taking one `CPointer`.
+
+#### `type`
+
+Without a header, the compiler spells a number by its Vader type (a `u64` is a `uint64_t`), which conflicts with a header that uses another name for the same width (`size_t`, `off_t`, `DWORD`). `type` names the C type:
+
+```vader
+@extern(symbol = "strnlen")
+c_strnlen :: fn(s: string, @c(type = "size_t") max: u64) -> @c(type = "size_t") u64
+```
+
+On a parameter, `type` spells that parameter, or for a scalar lent by address (`.Reads`) the type it points to; before the result type, the result. The value is converted to the C type and back, and the C type must be an integer exactly as wide as the Vader one, or a native build fails. With `@c_header`, the header gives the prototype and `type` only adds the conversions.
+
+On an array parameter, `type` names one element, the `T` of `T *x` in the table above: C receives a `T *` instead of a `void *` (a `const T *` without `.Writes`), and a header checks it against its prototype:
+
+```vader
+@extern(KERNEL32, "GetConsoleMode")
+get_console_mode :: fn(h: Handle, @c(.Writes, type = "DWORD") mode: u32[]) -> bool
+```
+
+The named type must be exactly as wide as one element, and of its signedness when it is an integer, or a native build fails. Any other C type, a struct or a union laid over the elements (`LARGE_INTEGER` over an `i64[]`), only has to be as wide. A byte buffer standing for a larger struct takes no `type`: C receives a `void *`.
+
+It is an error when it is not one plain string, on a parameter that is neither an integer, a distinct type over one, nor an array, on a result that is not an integer or a distinct type over one, and on a `@c_struct` mirror, which names its C type already.
+
+### `CResource`: what C hands out and takes back
+
+Many libraries hand out a pointer that one of their functions takes back: `sqlite3_open` and `sqlite3_close`, `malloc` and `free`. A distinct type over `CResource` (`std/core`) names one such kind, and `@c(.Frees)` marks the parameter of the function that takes it back:
+
+```vader
+SQLITE: CLibrary: CLibrary { .headers = ["<sqlite3.h>"], .link = ["sqlite3"] }
+
+Sqlite3 :: CResource
+
+@extern(SQLITE, "sqlite3_open")
+sqlite3_open :: fn(path: string, @c(.Out) db: Sqlite3 | null) -> i32
+
+@extern(SQLITE, "sqlite3_close")
+sqlite3_close :: fn(@c(.Frees) db: Sqlite3 | null) -> i32
+```
+
+A resource holds the address C handed out, and whether it was taken back. Vader code reads the address only as an integer, `i64(r)` or `u64(r)`, to name the resource where a number is wanted (a wait, a log); no integer converts into a resource. Two resources are equal (`==`) when they hold the same address, whether or not either was taken back.
+
+What a call does with one:
+
+- What C returns or writes through an output of a resource type is a new resource. A NULL is `null` when the declaration admits it, and stops the program otherwise.
+- A call that passes a resource hands C its address. It stops the program, before C runs, when the resource was taken back already: a use after it was freed, or freeing it twice.
+- A call that passes it as a `.Frees` parameter marks it taken back once C returns. Nothing takes one back on its own: `defer sqlite3_close(db)` does.
+- A resource admits `null` where its type does: passed `null`, C receives NULL.
+
+A resource in a field of a `@c_struct` mirror crosses as the address it holds:
+
+- C reads NULL for a `null`. A call stops the program, before C runs, when a field holds a resource taken back already.
+- Where C writes the mirror (`.Writes`), a field whose address C changed holds a new resource once C returns, NULL being `null` when the field admits it and stopping the program otherwise. A field C left as it was holds the resource it held.
+
+```vader
+@c_struct(name = "PROCESS_INFORMATION")
+ProcessInformation :: struct {
+    hProcess:    Handle | null = null
+    hThread:     Handle | null = null
+    dwProcessId: u32 = 0
+    dwThreadId:  u32 = 0
+}
+```
+
+Each resource is a value of its own: when C hands out an address it handed out before (`sqlite3_db_handle(stmt)` returns the database of a statement), the two resources do not share their state, and taking one back leaves the other as it was.
+
+Where a function hands out an address beside NULL for no resource, as `FindFirstFileW` does with `INVALID_HANDLE_VALUE`, `invalid` on its result or its output names it, and the call treats it as NULL:
+
+```vader
+FindHandle :: CResource
+
+@extern(KERNEL32, "FindFirstFileW")
+find_first_file :: fn(pattern: u16[], @c(.Writes) data: u16[]) -> @c(invalid = -1) FindHandle | null
+
+@extern(KERNEL32, "FindClose")
+find_close :: fn(@c(.Frees) handle: FindHandle) -> bool
+```
+
+Why C handed out none is the library's to say, read the way it reports it (`errno`, `GetLastError`).
+
+Some functions lend a resource that C keeps and takes back itself, as `GetStdHandle` does with the handles of the console. `.Lent` on the result says so: the resource it hands out passes to every call but a `.Frees` parameter, where it stops the program before C runs.
+
+```vader
+Handle :: CResource
+
+@extern(KERNEL32, "GetStdHandle")
+get_std_handle :: fn(which: i32) -> @c(.Lent, invalid = -1) Handle | null
+```
+
+It is an error when `.Frees` stands on a parameter that is not a resource type, beside `null` or not, or on a result, when `.Lent` stands anywhere but on a result of a resource type, and when `invalid` stands anywhere but on a result or an output of a resource type, or is not an integer literal other than `0`. A resource crosses as a parameter, an output, a result, or a field of the mirror a parameter passes: in an array, a nested mirror, a mirror a function returns, or the parameter of a callback, it is an error.
+
+### `@c_refused`: a declaration no use compiles
+
+```vader
+@c_refused("the header does not say who frees the result")
+@extern(symbol = "strdup")
+strdup :: fn(s: string) -> string
+```
+
+`@c_refused` keeps a declaration as its header has it and makes every use of it an error that gives the reason: a call, a call through UFCS, the function taken as a value. What would cross it is not checked, so a binding generated from a header declares every function, including those it cannot call safely. `@c_refused` on a function that is not `@extern` is an error.
 
 ### `@c_header`: letting the header own the prototype
 
@@ -3969,35 +4138,38 @@ Without a header, the compiler declares the C function from its Vader signature,
 ```vader
 @c_header("<time.h>")
 @extern(symbol = "clock_gettime")
-sys_clock_gettime :: fn(clock_id: i32, @c_out ts: i64[]) -> i32
+sys_clock_gettime :: fn(clock_id: i32, @c(.Writes) ts: i64[]) -> i32
 ```
 
-The C compiler then checks the arguments against the real declaration, and with clang or GCC a mismatch fails a native build. A pointer is checked on its `const`: an array lent without `@c_out` to a parameter C writes is a mismatch. What a `const void *` or a `void *` points to is not checked, since it converts to any pointer, unless `@c_type` names it (*`@c_address`*). Without a header nothing is checked: `isatty` declared as `fn(fd: i64) -> i64` compiles, links, and passes its argument wrongly.
+The C compiler then checks the arguments against the real declaration, and with clang or GCC a mismatch fails a native build. A pointer is checked on its `const`: an array lent without `.Writes` to a parameter C writes is a mismatch. What a `const void *` or a `void *` points to is not checked, since it converts to any pointer, unless the `type` of `@c` names it (*`@c`*). Without a header nothing is checked: `isatty` declared as `fn(fd: i64) -> i64` compiles, links, and passes its argument wrongly.
 
 The argument is written as in a C `#include`:
 
 - `"<time.h>"` is a system header;
 - `"\"my_header.h\""`, or a name without delimiters (`"raylib.h"`), is a local header, searched in the directory of the entry file wherever `--out` writes the C: `"\"include/my.h\""` is one folder below the entry.
 
-### `@c_variadic`: a variadic C function
+### `...`: a variadic C function
 
-A variadic C function (`fcntl`, `ioctl`) is declared once per argument list the program calls it with, each declaration taking its prototype from a header (`@c_header` or its library's `headers`) to share one symbol (*`@extern`*). `@c_variadic` marks each parameter the C prototype receives through its `...`:
+A variadic C function (`fcntl`, `ioctl`) is declared once per argument list the program calls it with, each declaration taking its prototype from a header (`@c_header` or its library's `headers`) to share one symbol (*`@extern`*). A `...` written alone among the parameters marks where the C prototype's `...` starts: each parameter after it goes through it.
 
 ```vader
 @c_header("<fcntl.h>")
 @extern(symbol = "fcntl")
-set_flags :: fn(fd: i32, command: i32, @c_variadic flags: i32) -> i32
+set_flags :: fn(fd: i32, command: i32, ..., flags: i32) -> i32
 ```
 
-A native build reads the prototype from the header, `vader run` reads the marks: without them, `vader run` calls the function as a fixed one, and on some systems (darwin-arm64) the function then reads its variadic arguments from the wrong place.
+Written last, `...` declares a call that passes nothing there.
+
+A native build reads the prototype from the header, `vader run` reads the mark: without it, `vader run` calls the function as a fixed one, and on some systems (darwin-arm64) the function then reads its variadic arguments from the wrong place.
 
 A parameter passed through `...` is declared as C receives it. C widens an integer narrower than `int` and a `bool` to `int`, and an `f32` to `double`: they are declared `i32` and `f64`.
 
 The following are errors:
 
 - a variadic declaration without a header;
-- `@c_variadic` on the first parameter, since a C prototype names at least one before `...`;
-- a parameter after a `@c_variadic` one that is not marked too;
+- `...` before the first parameter, since a C prototype names at least one before `...`;
+- `...` on a function that is not `@extern`, or in a lambda;
+- an output after `...`, and a second `...`;
 - a `@c_struct` mirror passed through `...` by value;
 - an integer narrower than `i32`, a `bool` or an `f32` passed through `...`.
 
@@ -4015,57 +4187,44 @@ draw :: fn() -> i64 = gpu_draw()
 t :: launch(draw)   // error: the task reaches `gpu_draw`
 ```
 
-### `@c_type`: the C spelling of an integer, or of what an array points to
-
-Without a header, the compiler spells a number by its Vader type (a `u64` is a `uint64_t`), which conflicts with a header that uses another name for the same width (`size_t`, `off_t`, `DWORD`). `@c_type` names the C type:
-
-```vader
-@c_type("size_t")
-@extern(symbol = "strnlen")
-c_strnlen :: fn(s: string, @c_type("size_t") max: u64) -> u64
-```
-
-On a parameter, `@c_type` spells that parameter, or for a scalar lent by address (`@c_address`) the type it points to; on the declaration, the result. The value is converted to the C type and back, and the C type must be an integer exactly as wide as the Vader one, or a native build fails. With `@c_header`, the header gives the prototype and `@c_type` only adds the conversions.
-
-On an array parameter, `@c_type` names one element, the `T` of `T *x` in the table of *`@c_address`*: C receives a `T *` instead of a `void *` (a `const T *` without `@c_out`), and a header checks it against its prototype:
-
-```vader
-@extern(KERNEL32, "GetConsoleMode")
-get_console_mode :: fn(h: Handle, @c_type("DWORD") @c_out mode: u32[]) -> bool
-```
-
-The named type must be exactly as wide as one element, and of its signedness when it is an integer, or a native build fails. Any other C type, a struct or a union laid over the elements (`LARGE_INTEGER` over an `i64[]`), only has to be as wide. A byte buffer standing for a larger struct takes no `@c_type`: C receives a `void *`.
-
-The following are errors:
-
-- `@c_type` without exactly one argument, a plain string;
-- `@c_type` on a parameter that is neither an integer, a distinct type over one, nor an array;
-- `@c_type` on a result that is not an integer, or a distinct type over one;
-- `@c_type` on a `@c_struct` mirror, which names its C type already;
-- `@c_type` outside an `@extern` declaration.
-
 ### `@c_struct`: mirroring a C struct
 
 A struct marked `@c_struct` mirrors a C struct, and can cross an `@extern` call as a parameter or as the result.
 
 ```vader
-@c_struct("div_t")
+@c_struct(name = "div_t")
 Div :: struct { quot: i32, rem: i32 }
 
-@extern fill_div :: fn(@c_out d: Div, quot: i32, rem: i32) -> void
+@extern fill_div :: fn(@c(.Writes) d: Div, quot: i32, rem: i32) -> void
 
 @c_header("<stdlib.h>")
 @extern(symbol = "div") c_div :: fn(numerator: i32, denominator: i32) -> Div
 ```
 
-`@c_struct` takes at most one argument, a plain string naming the C type (`"struct pollfd"`, `"div_t"`); without it, the C type is the struct's own name, read as a `typedef` name.
+`@c_struct` takes two optional arguments:
+
+- `name`, a plain string naming the C type (`"struct pollfd"`, `"div_t"`). Without it, the C type is the struct's own name, read as a `typedef` name.
+- `from`, a `CLibrary` constant whose headers declare the C type.
+
+A native build reads the C type from the headers of the calls the mirror crosses. `from` is needed only when one of them does not declare it, as when `memcpy` copies a `z_stream`:
+
+```vader
+ZLIB :: CLibrary { .name = "z", .headers = ["<zlib.h>"] }
+MEMORY :: CLibrary { .name = "", .headers = ["<string.h>"] }
+
+@c_struct(ZLIB, "z_stream")
+ZStream :: struct { next_in: CPointer | null, avail_in: u32 }
+
+@extern(MEMORY, "memcpy")
+load_stream :: fn(@c(.Writes) to: ZStream, from: CPointer, @c(type = "size_t") size: u64) -> void
+```
 
 Each field is copied to and from the C member of the same name, which the C compiler places from the real header:
 
-- by address, for a parameter with `@c_address` or `@c_out`, C receives a C struct filled from the mirror, copied back after the call with `@c_out`;
+- by address, for a parameter with `@c(.Reads)` or `@c(.Writes)`, C receives a C struct filled from the mirror, copied back after the call with `.Writes`;
 - by value otherwise, C receives a copy passed as the platform's ABI wants, and a result is copied into a new Vader struct, nested mirrors included.
 
-A mirrored field is a number, `bool`, `char`, `CPointer`, `CPointer | null`, an enum with a written width and no variant data, or another `@c_struct`. Any other field type, a plain struct included, is an error when the mirror crosses an `@extern`.
+A mirrored field is a number, `bool`, `char`, `CPointer`, `CPointer | null`, an enum with a written width and no variant data, a resource (*`CResource`*), or another `@c_struct`. Any other field type, a plain struct included, is an error when the mirror crosses an `@extern`.
 
 A mirror is a contiguous leading prefix of the C struct: its members in order, from the first, none skipped. Lent by address, it may stop early, and the rest is ignored. Crossing by value, it names every member; the check misses only a member small enough to hide in the struct's tail padding.
 
@@ -4081,12 +4240,12 @@ Under `vader run` alone, nothing reports a mirror breaking these rules, which ca
 A member that is itself a struct takes a nested mirror, a field whose type is another `@c_struct`: C holds it inline, Vader as a struct of its own, and each leaf is copied by its path (`.srWindow.Right`). A mirror nests at most 16 levels deep.
 
 ```vader
-@c_struct("SMALL_RECT")
+@c_struct(name = "SMALL_RECT")
 SmallRect :: struct { Left: i16, Top: i16, Right: i16, Bottom: i16 }
 
 // Whole, not `{ srWindow: SmallRect }`: `srWindow` is the fourth member, and a
 // mirror that skipped the three before it would fail the offset check.
-@c_struct("CONSOLE_SCREEN_BUFFER_INFO")
+@c_struct(name = "CONSOLE_SCREEN_BUFFER_INFO")
 ScreenBufferInfo :: struct {
     dwSize:              Coord
     dwCursorPosition:    Coord
@@ -4130,9 +4289,11 @@ The shapes below cross too, only in the direction given. Any other type in an `@
 | An enum with a written width | The integer value of its variant | Argument only |
 | A function type | The address of a named function | Argument only |
 
-A `string` argument reaches C as a NUL-terminated UTF-8 `const char*`, valid for the call only: nothing reports a callee that keeps it. A `string` result is copied before the arguments are released, so one pointing into an argument (`strstr`) reads correctly. Vader never frees the pointer C returns, which is right for one the library owns (`getenv`) and a leak for one the caller should free. A `NULL` `string` result is `""`, or `null` for a `string | null` result, telling "absent" from "empty" (`getenv`).
+A `string` argument reaches C as a NUL-terminated UTF-8 `const char*`, valid for the call only: nothing reports a callee that keeps it. A `string` result is copied before the arguments are released, so one pointing into an argument (`strstr`) reads correctly. Vader never frees the pointer C returns, which is right for one the library owns (`getenv`); one the caller should free is declared with `@c(frees = ...)` (*`frees`*).
 
-`CPointer` (§4 *Primitive types*) is an address C hands out: a program receives it, passes it back and compares it, but cannot read through it or build one. `Handle :: CPointer`, a distinct type, names a kind of handle. Wherever `CPointer | null` crosses, a parameter, a result, an element of a lent array or a field of a mirror, its `null` is `NULL` in C: an out-parameter C fills with a pointer is lent as a `(CPointer | null)[]` holding `[null]`. `CPointer | null` narrows on `NULL` alone: a sentinel that is not `NULL` (`INVALID_HANDLE_VALUE`, `MAP_FAILED`, both `-1`) is tested through `i64(p)` or `u64(p)`, which hold an address on every target. Converting a `CPointer` to a narrower integer or a float, or an integer to a `CPointer`, is an error.
+A result declared without `| null` says C never returns `NULL` there: a `NULL` `string`, `CPointer` or distinct type over `CPointer` stops the program with a trap naming the C function. Where `NULL` means something, the result is declared `string | null` or `CPointer | null`, and the `NULL` comes back as `null` (`getenv`, `readdir`).
+
+`CPointer` (§4 *Primitive types*) is an address C hands out: a program receives it, passes it back and compares it, but cannot read through it. `Handle :: CPointer`, a distinct type, names a kind of handle. Wherever `CPointer | null` crosses, a parameter, a result, an element of a lent array or a field of a mirror, its `null` is `NULL` in C: an out-parameter C fills with a pointer is lent as a `(CPointer | null)[]` holding `[null]`. `CPointer | null` narrows on `NULL` alone: a sentinel that is not `NULL` (`INVALID_HANDLE_VALUE`, `MAP_FAILED`, both `-1`) is built from its address and compared: `INVALID_HANDLE :: Handle(-1)`. One that C takes is built the same way: `CPointer(-1)` is sqlite's `SQLITE_TRANSIENT`, a destructor no symbol holds. `i64(p)` and `u64(p)` read a pointer back as an address, which they hold on every target. Converting a `CPointer` to a narrower integer or a float, or one of those to a `CPointer`, is an error.
 
 An array crosses as a pointer to its first element; a length the callee wants is a parameter of its own.
 
@@ -4150,7 +4311,7 @@ SPAWN: CLibrary: CLibrary { .name = "", .headers = ["<sys/wait.h>"] }
 
 @extern(SPAWN, "waitpid")
 @c_blocking
-wait_for_child :: fn(pid: i32, @c_out status: i32[], options: i32) -> i32
+wait_for_child :: fn(pid: i32, @c(.Writes) status: i32[], options: i32) -> i32
 ```
 
 - The call behaves as before for the program: same arguments, same result, and `errno` (`GetLastError` on Windows) as C left it.
@@ -4175,8 +4336,10 @@ call_twice((x: i32) -> x * 2)         // error: a lambda is not a named function
 ```
 
 - The argument names a function of a module, directly or through a namespace alias (`M.double_it`). A lambda, a closure, or a local or parameter holding a function is an error, whatever its type.
-- A callback runs only in a native build: under `vader run`, a call that passes one stops the program.
-- A callback's signature holds only numbers, `bool`, `char`, `CPointer`, distinct types over those, and a `void` result; any other type, `string` and arrays included, is an error. `qsort`'s comparator `int (*)(const void *, const void *)` is `fn(CPointer, CPointer) -> i32`.
+- A callback's signature holds numbers, `bool`, `char`, `CPointer`, distinct types over those, and a `void` result. A parameter may also be a `string`: C passes a `const char *`, and the callback receives a copy of the string, so C may free it once the call returns. A parameter may be `CPointer | null`, which receives `null` where C passes `NULL`. Any other type, arrays and a `string` result included, is an error. `qsort`'s comparator `int (*)(const void *, const void *)` is `fn(CPointer, CPointer) -> i32`.
+- An `@extern` taking a callback is only called: taken as a value, it is an error, since no call would name the function C receives. Any other `@extern` may be taken as a value, passed, stored, or lent to C as a callback itself.
+- C calls a callback from a thread of the program. A callback stays callable until the program ends, so an `atexit` handler may call one after `main` returns. A call from a thread C started itself stops the program, naming the function.
+- Under `vader run`, a callback takes at most six integer arguments and six floating ones, and none floating on Windows x64. Passing a function beyond these limits stops the program, as does passing a 33rd function whose result is of the same class, floating or not.
 
 ### Native target: code generation
 
@@ -4725,7 +4888,7 @@ export is_absolute :: fn(p: string) -> bool = p.starts_with("/")
 is_absolute :: fn(p: string) -> bool { /* drive letter, UNC */ }
 ```
 
-A bare `@target` marks the **declaration** of a function, carrying its signature, visibility, doc and decorators, and optionally a general body. `@target(.Os, ...)` marks a **body** for the OSes it lists, in any file of the module. A body may come from the linker (`@target(.Windows) @extern(symbol = "CreateFileW")`): the bare form makes a declaration, not the presence of `{ ... }`.
+A bare `@target` marks the **declaration** of a function, carrying its signature, visibility, doc and decorators, and optionally a general body. `@target(.Os, ...)` marks a **body** for the OSes it lists, in any file of the module. A body may come from the linker (`@target(.Windows) @extern(symbol = "CreateFileW")`): the bare form makes a declaration, not the presence of `{ ... }`. Such a body writes the `@c` of its parameters and result itself, in place of any the declaration writes (§13 *`@c`: what C does with a value*), since each OS may spell a C type its own way.
 
 A build keeps one body per declaration, the one listing the target's OS or else the general body, and gives it the parameters, return type and type parameters of the declaration. Bodies not selected are neither resolved nor type-checked; `vader check --target=<os>-<arch>` checks another platform's from any machine.
 
@@ -4750,11 +4913,26 @@ A declaration with no general body and no body for the OS being built is an erro
 
 #### `VADER_OS`: the target as a value
 
-`VADER_OS` and `VADER_ARCH` are prelude constants, known at compile time, holding the target's OS and architecture. Their types `Os` and `Arch` live in `std/target`: comparing with a bare variant needs no import (`VADER_OS == .Windows`), naming the type does (`Os.Windows`, a parameter typed `Os`).
+`VADER_OS` and `VADER_ARCH` are prelude constants, known at compile time, holding the target's OS and architecture, and `VADER_TARGET` the pair of the two (`.DarwinArm64`, `.LinuxX86_64`). Their types `Os`, `Arch` and `Platform` live in `std/target`: comparing with a bare variant needs no import (`VADER_OS == .Windows`), naming the type does (`Os.Windows`, a parameter typed `Os`).
 
 ```vader
 SEP :: if VADER_OS == .Windows { '\\' } else { '/' }
 ```
+
+A module constant may choose a type the same way: its right-hand side is an `if` or a `match` over these constants whose branches are types, and its name stands for the branch the target takes. The rules of a type alias apply to that type (*Type aliases*): `@alias` keeps it transparent, a primitive alone gives a distinct type.
+
+```vader
+@alias mode_t :: if VADER_OS == .Darwin { u16 } else { u32 }
+@alias struct_stat :: match VADER_TARGET {
+    .DarwinArm64 -> struct_stat_darwin_arm64
+    .LinuxX86_64 -> struct_stat_linux_x86_64
+    _            -> struct_stat_linux_arm64
+}
+```
+
+- A condition compares one of the three constants with a variant (`==`, `!=`), joined by `!`, `&&` and `||`; an arm names variants or `_`, without a guard. Each branch is one type.
+- Every branch is checked on every machine: a binding for linux-arm64 is checked from a Mac.
+- A local constant does not choose a type.
 
 `VADER_OS` says what the build is for, and `current_os()` (`std/target`) what the program runs on: they differ in a cross build, and wherever code runs on another machine than it was built for. Code that resolves a path, spawns a process or otherwise acts on its host uses `current_os()`.
 

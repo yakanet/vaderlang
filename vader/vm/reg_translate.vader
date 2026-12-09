@@ -329,11 +329,9 @@ translate_op :: fn(module: bc.BytecodeModule, f: bc.BcFunction, ft: FunctionTags
             emit(t, pc, .DeferRun, op.count, 0, 0)
         }
         is bc.FnAddr -> {
-            // The interpreter holds a function as an index: there is no machine
-            // code to address.
-            t.code.texts.push("fn.addr at pc=${pc}: the interpreter has no address for a Vader function")
-            emit(t, pc, .Trap, i32(t.code.texts.len() - 1), 0, 0)
-            push_register(t, canonical(t, t.stack.len()))
+            // A function value, which the call it is passed to turns into the
+            // address of a callback slot (`callbacks.vader`).
+            boxed(t, pc, bc.FnRef { .function_index = op.function_index, .type_id = -1 }, 0, 1)
         }
         is bc.Unreachable -> {
             t.code.texts.push("reached unreachable: ${op.reason}")

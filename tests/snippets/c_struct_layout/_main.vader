@@ -11,7 +11,7 @@ module "snippet"
 import "std/console"
 
 /// Mirror of C's `div_t`: a quotient and a remainder.
-@c_struct("div_t")
+@c_struct(name = "div_t")
 Div :: struct {
     quot: i32
     rem:  i32
@@ -20,7 +20,7 @@ Div :: struct {
 @c_header("<stdlib.h>")
 @extern(symbol = "abs") c_abs :: fn(x: i32) -> i32
 
-@extern fill_div :: fn(@c_out d: Div, quot: i32, rem: i32) -> void
+@extern fill_div :: fn(@c(.Writes) d: Div, quot: i32, rem: i32) -> void
 
 main :: fn() -> i32 {
     d :: Div { .quot = 0, .rem = 0 }

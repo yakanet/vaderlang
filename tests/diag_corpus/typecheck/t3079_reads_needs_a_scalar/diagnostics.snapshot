@@ -1,0 +1,1 @@
+[8:27] error[T3079] decorator not allowed on this parameter: `@c(.Reads)` needs a scalar, a `@c_struct`, a `string` or an array, got `CPointer | null`

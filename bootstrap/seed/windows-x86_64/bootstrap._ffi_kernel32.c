@@ -4,17 +4,26 @@
 #include <stdlib.h>
 #include <string.h>
 
+typedef struct vader_struct_std_core$CResource_t vader_struct_std_core$CResource_t;
+
+struct vader_struct_std_core$CResource_t {
+	vader_obj_header_t header;
+	vader_box_t f_address;
+	bool f_freed;
+	bool f_lent;
+};
+
 /* Headers named by `@c_header` or a `CLibrary`: they own the prototypes below. */
 #include <windows.h>
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
-void* vader_host_system_windows$get_std_handle(uint32_t a0) {
+vader_box_t vader_host_system_windows$get_std_handle$extern_import(uint32_t a0) {
 	VADER_FOREIGN_ENTER("GetStdHandle");
-	void* r = GetStdHandle(a0);
+	const void* r = GetStdHandle(a0);
 	VADER_FOREIGN_LEAVE();
-	return r;
+	return r == NULL ? vader_box_null() : vader_box_i64(701u, (int64_t) (intptr_t) (void*) r);
 }
 
 uint32_t vader_host_system_windows$get_module_file_name(vader_box_t a0, void* a1, uint32_t a2) {
@@ -49,12 +58,13 @@ uint32_t vader_host_system_windows$get_last_error(void) {
 	return r;
 }
 
-bool vader_host_system_windows$write_file(void* a0, void* a1, uint32_t a2, void* a3, vader_box_t a4) {
+bool vader_host_system_windows$write_file$extern_import(vader_box_t a0, void* a1, uint32_t a2, void* a3, vader_box_t a4) {
+	void* p0 = a0.tag == VADER_BOX_TAG_NULL ? NULL : (void*) (intptr_t) a0.payload.i;
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	vader_slice_t s3 = vader_array_bytes((vader_array_t*) a3);
 	void* p4 = a4.tag == VADER_BOX_TAG_NULL ? NULL : (void*) (intptr_t) a4.payload.i;
 	VADER_FOREIGN_ENTER("WriteFile");
-	bool r = WriteFile(a0, s1.ptr, a2, (void*) s3.ptr, p4);
+	bool r = WriteFile(p0, s1.ptr, a2, (void*) s3.ptr, p4);
 	VADER_FOREIGN_LEAVE();
 	return r;
 }
@@ -80,36 +90,38 @@ int32_t vader_host_system_windows$wide_char_to_multi_byte(uint32_t a0, uint32_t 
 	return r;
 }
 
-void* vader_host_system_windows$create_file_w(void* a0, uint32_t a1, uint32_t a2, vader_box_t a3, uint32_t a4, uint32_t a5, vader_box_t a6) {
+vader_box_t vader_host_system_windows$create_file_w$extern_import(void* a0, uint32_t a1, uint32_t a2, vader_box_t a3, uint32_t a4, uint32_t a5, vader_box_t a6) {
 	vader_slice_t s0 = vader_array_bytes((vader_array_t*) a0);
 	void* p3 = a3.tag == VADER_BOX_TAG_NULL ? NULL : (void*) (intptr_t) a3.payload.i;
 	void* p6 = a6.tag == VADER_BOX_TAG_NULL ? NULL : (void*) (intptr_t) a6.payload.i;
 	VADER_FOREIGN_ENTER("CreateFileW");
-	void* r = CreateFileW(s0.ptr, a1, a2, p3, a4, a5, p6);
+	const void* r = CreateFileW(s0.ptr, a1, a2, p3, a4, a5, p6);
 	VADER_FOREIGN_LEAVE();
-	return r;
+	return r == NULL ? vader_box_null() : vader_box_i64(701u, (int64_t) (intptr_t) (void*) r);
 }
 
-void* vader_host_system_windows$find_first_file(void* a0, void* a1) {
+vader_box_t vader_host_system_windows$find_first_file$extern_import(void* a0, void* a1) {
 	vader_slice_t s0 = vader_array_bytes((vader_array_t*) a0);
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	VADER_FOREIGN_ENTER("FindFirstFileW");
-	void* r = FindFirstFileW(s0.ptr, (void*) s1.ptr);
+	const void* r = FindFirstFileW(s0.ptr, (void*) s1.ptr);
 	VADER_FOREIGN_LEAVE();
-	return r;
+	return r == NULL ? vader_box_null() : vader_box_i64(701u, (int64_t) (intptr_t) (void*) r);
 }
 
-bool vader_host_system_windows$find_next_file(void* a0, void* a1) {
+bool vader_host_system_windows$find_next_file$extern_import(vader_box_t a0, void* a1) {
+	void* p0 = a0.tag == VADER_BOX_TAG_NULL ? NULL : (void*) (intptr_t) a0.payload.i;
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	VADER_FOREIGN_ENTER("FindNextFileW");
-	bool r = FindNextFileW(a0, (void*) s1.ptr);
+	bool r = FindNextFileW(p0, (void*) s1.ptr);
 	VADER_FOREIGN_LEAVE();
 	return r;
 }
 
-bool vader_host_system_windows$find_close(void* a0) {
+bool vader_host_system_windows$find_close$extern_import(vader_box_t a0) {
+	void* p0 = a0.tag == VADER_BOX_TAG_NULL ? NULL : (void*) (intptr_t) a0.payload.i;
 	VADER_FOREIGN_ENTER("FindClose");
-	bool r = FindClose(a0);
+	bool r = FindClose(p0);
 	VADER_FOREIGN_LEAVE();
 	return r;
 }
@@ -123,64 +135,71 @@ uint32_t vader_host_system_windows$get_environment_variable_w(void* a0, void* a1
 	return r;
 }
 
-bool vader_host_system_windows$get_console_mode(void* a0, void* a1) {
+bool vader_host_system_windows$get_console_mode$extern_import(vader_box_t a0, void* a1) {
+	void* p0 = a0.tag == VADER_BOX_TAG_NULL ? NULL : (void*) (intptr_t) a0.payload.i;
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	VADER_FOREIGN_ENTER("GetConsoleMode");
-	bool r = GetConsoleMode(a0, (void*) s1.ptr);
+	bool r = GetConsoleMode(p0, (void*) s1.ptr);
 	VADER_FOREIGN_LEAVE();
 	return r;
 }
 
-bool vader_host_system_windows$set_console_mode(void* a0, uint32_t a1) {
+bool vader_host_system_windows$set_console_mode$extern_import(vader_box_t a0, uint32_t a1) {
+	void* p0 = a0.tag == VADER_BOX_TAG_NULL ? NULL : (void*) (intptr_t) a0.payload.i;
 	VADER_FOREIGN_ENTER("SetConsoleMode");
-	bool r = SetConsoleMode(a0, a1);
+	bool r = SetConsoleMode(p0, a1);
 	VADER_FOREIGN_LEAVE();
 	return r;
 }
 
-bool vader_host_system_windows$write_console_w(void* a0, void* a1, uint32_t a2, void* a3, vader_box_t a4) {
+bool vader_host_system_windows$write_console_w$extern_import(vader_box_t a0, void* a1, uint32_t a2, void* a3, vader_box_t a4) {
+	void* p0 = a0.tag == VADER_BOX_TAG_NULL ? NULL : (void*) (intptr_t) a0.payload.i;
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	vader_slice_t s3 = vader_array_bytes((vader_array_t*) a3);
 	void* p4 = a4.tag == VADER_BOX_TAG_NULL ? NULL : (void*) (intptr_t) a4.payload.i;
 	VADER_FOREIGN_ENTER("WriteConsoleW");
-	bool r = WriteConsoleW(a0, s1.ptr, a2, (void*) s3.ptr, p4);
+	bool r = WriteConsoleW(p0, s1.ptr, a2, (void*) s3.ptr, p4);
 	VADER_FOREIGN_LEAVE();
 	return r;
 }
 
-bool vader_host_system_windows$read_file(void* a0, void* a1, uint32_t a2, void* a3, vader_box_t a4) {
+bool vader_host_system_windows$read_file$extern_import(vader_box_t a0, void* a1, uint32_t a2, void* a3, vader_box_t a4) {
+	void* p0 = a0.tag == VADER_BOX_TAG_NULL ? NULL : (void*) (intptr_t) a0.payload.i;
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	vader_slice_t s3 = vader_array_bytes((vader_array_t*) a3);
 	void* p4 = a4.tag == VADER_BOX_TAG_NULL ? NULL : (void*) (intptr_t) a4.payload.i;
 	VADER_FOREIGN_ENTER("ReadFile");
-	bool r = ReadFile(a0, (void*) s1.ptr, a2, (void*) s3.ptr, p4);
+	bool r = ReadFile(p0, (void*) s1.ptr, a2, (void*) s3.ptr, p4);
 	VADER_FOREIGN_LEAVE();
 	return r;
 }
 
-uint32_t vader_host_system_windows$get_file_type(void* a0) {
+uint32_t vader_host_system_windows$get_file_type$extern_import(vader_box_t a0) {
+	void* p0 = a0.tag == VADER_BOX_TAG_NULL ? NULL : (void*) (intptr_t) a0.payload.i;
 	VADER_FOREIGN_ENTER("GetFileType");
-	uint32_t r = GetFileType(a0);
+	uint32_t r = GetFileType(p0);
 	VADER_FOREIGN_LEAVE();
 	return r;
 }
 
-bool vader_host_system_windows$get_file_size_ex(void* a0, void* a1) {
+bool vader_host_system_windows$get_file_size_ex$extern_import(vader_box_t a0, void* a1) {
+	void* p0 = a0.tag == VADER_BOX_TAG_NULL ? NULL : (void*) (intptr_t) a0.payload.i;
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	VADER_FOREIGN_ENTER("GetFileSizeEx");
-	bool r = GetFileSizeEx(a0, (void*) s1.ptr);
+	bool r = GetFileSizeEx(p0, (void*) s1.ptr);
 	VADER_FOREIGN_LEAVE();
 	return r;
 }
 
-bool vader_host_system_windows$close_handle(void* a0) {
+bool vader_host_system_windows$close_handle$extern_import(vader_box_t a0) {
+	void* p0 = a0.tag == VADER_BOX_TAG_NULL ? NULL : (void*) (intptr_t) a0.payload.i;
 	VADER_FOREIGN_ENTER("CloseHandle");
-	bool r = CloseHandle(a0);
+	bool r = CloseHandle(p0);
 	VADER_FOREIGN_LEAVE();
 	return r;
 }
 
-bool vader_host_system_windows$query_performance_counter(void* a0) {
+bool vader_host_system_windows$query_performance_counter$extern_import(void* a0) {
 	vader_slice_t s0 = vader_array_bytes((vader_array_t*) a0);
 	VADER_FOREIGN_ENTER("QueryPerformanceCounter");
 	bool r = QueryPerformanceCounter((void*) s0.ptr);
@@ -188,7 +207,7 @@ bool vader_host_system_windows$query_performance_counter(void* a0) {
 	return r;
 }
 
-bool vader_host_system_windows$query_performance_frequency(void* a0) {
+bool vader_host_system_windows$query_performance_frequency$extern_import(void* a0) {
 	vader_slice_t s0 = vader_array_bytes((vader_array_t*) a0);
 	VADER_FOREIGN_ENTER("QueryPerformanceFrequency");
 	bool r = QueryPerformanceFrequency((void*) s0.ptr);

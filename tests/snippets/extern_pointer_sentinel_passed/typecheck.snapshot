@@ -1,0 +1,39 @@
+# Typecheck
+
+## tests/snippets/extern_pointer_sentinel_passed
+  FnDecl         destructor_kind      :: fn(CPointer | null) -> i32
+  ConstDecl      Handle               :: type
+  ConstDecl      INVALID              :: Handle
+  FnDecl         main                 :: fn() -> i32
+  ConstDecl      TRANSIENT            :: CPointer
+  expr 13:12    CallExpr       :: Handle
+  expr 13:12    IdentExpr      :: type
+  expr 15:11    StringLitExpr  :: string
+  expr 20:13    StringLitExpr  :: string
+  expr 20:22    CallExpr       :: i32
+  expr 20:22    IdentExpr      :: fn(CPointer | null) -> i32
+  expr 20:5     CallExpr       :: void
+  expr 20:5     IdentExpr      :: fn(T) -> void
+  expr 21:13    StringLitExpr  :: string
+  expr 21:27    CallExpr       :: i32
+  expr 21:27    IdentExpr      :: fn(CPointer | null) -> i32
+  expr 21:43    IdentExpr      :: CPointer
+  expr 21:5     CallExpr       :: void
+  expr 21:5     IdentExpr      :: fn(T) -> void
+  expr 23:13    StringLitExpr  :: string
+  expr 23:23    CallExpr       :: i32
+  expr 23:23    IdentExpr      :: fn(CPointer | null) -> i32
+  expr 23:39    CallExpr       :: CPointer
+  expr 23:39    IdentExpr      :: type
+  expr 23:48    IdentExpr      :: i64
+  expr 23:5     CallExpr       :: void
+  expr 23:5     IdentExpr      :: fn(T) -> void
+  expr 25:13    StringLitExpr  :: string
+  expr 25:25    BinaryExpr     :: bool
+  expr 25:25    IdentExpr      :: Handle
+  expr 25:36    CallExpr       :: Handle
+  expr 25:36    IdentExpr      :: type
+  expr 25:5     CallExpr       :: void
+  expr 25:5     IdentExpr      :: fn(T) -> void
+  expr 9:14     CallExpr       :: CPointer
+  expr 9:14     IdentExpr      :: type

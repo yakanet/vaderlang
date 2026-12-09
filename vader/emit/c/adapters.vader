@@ -36,8 +36,8 @@ export AdapterUnits :: struct {
 /// Emit the adapters of the imports `adapted` of `m`.
 ///
 /// @param m        the program.
-/// @param adapted  indices into `m.imports`, each an `@extern` with no callback
-///                 parameter (`vader/vm/adapters.vader::adapted_imports`).
+/// @param adapted  indices into `m.imports`, each an `@extern`
+///                 (`vader/vm/adapters.vader::adapted_imports`).
 /// @return         one unit per library the imports reach, sorted by name.
 export emit_adapter_units :: fn(m: BytecodeModule, adapted: i64[]) -> AdapterUnits {
     by_library :: Map<string, BcImport[]> {}
@@ -74,7 +74,7 @@ emit_adapter_unit :: fn(types: BcType[], struct_names: string[], library: string
     printer :: CPrinter {}
     printer.emit_preamble("${GENERATED_C_BANNER} ${adapter_banner(library)}")
     printer.print_item(CInclude { .path = "vader_adapter.h" })
-    emit_mirrored_struct_typedefs(types, struct_names, printer)
+    emit_mirrored_struct_typedefs(types, struct_names, false, printer)
     emit_foreign_declarations(printer, imports, types, block_crossings(imports, types))
     adapters: CTopLevel[]: []
     for imp in imports {
@@ -132,10 +132,14 @@ adapter_argument :: fn(imp: BcImport, types: BcType[], j: i64) -> CExpression {
     if mirror != "" {
         return CUnary { .operator = "*", .operand = cast("const ${mirror}*", address) }
     }
-    // A `@c_address` scalar was spilled into the frame; a pointer that may be
+    // A `@c(.Reads)` scalar was spilled into the frame; a pointer that may be
     // null rides as one.
     if param_is_by_address(sig, j) || is_abi_nullable_pointer(types, type_index) {
         return address
+    }
+    // Without `const` when `@c(.Reads)` says C only reads it all the same.
+    if sig.params[j] == .String && param_reads_without_const(sig, j) {
+        return cast(extern_parameter_type(imp, types, j), address)
     }
     if sig.params[j] == .String || is_abi_nullable_string(types, type_index) {
         return cast("const char*", address)

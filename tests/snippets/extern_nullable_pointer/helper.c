@@ -17,6 +17,8 @@ int count_null(void* const* cells, long n) {
     return count;
 }
 
+int is_anchor(void* p) { return p == &g_anchor; }
+
 /* Swaps what Vader lent: the cell that was NULL gets the anchor, the other NULL. */
 void fill_pointers(void** cells) {
     void* first = cells[0];

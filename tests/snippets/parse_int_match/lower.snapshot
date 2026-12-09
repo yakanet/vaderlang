@@ -94,6 +94,8 @@
     fn std.core.sd_scan  // std_core$sd_scan
     fn std.core.shl  // std_core$shl
     fn std.core.umul128  // std_core$umul128
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
     fn std_core$CollectorStatistic$Equals$equals
     fn std_core$CollectorStatistic$Equals$equals$guard
     fn std_core$DecoratorTarget$Equals$equals

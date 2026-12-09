@@ -7,6 +7,7 @@ module "vader/emit/c"
 import "std/abort"
 import "std/iter"
 import "vader/core/bytecode"
+import "vader/core/mangle"
 import "vader/emit/c/ast"
 // The opcode union pulls in ~120 names ; the namespace form keeps the
 // import to one line and tags every op site as `Bc.<Op>` at the match.
@@ -100,7 +101,7 @@ emit_fn_addr :: fn(s: FnState, op: Bc.FnAddr) -> void {
         temporary,
         cast(
             "void*",
-            address_of(verbatim(fn_symbol_name(s.ctx.module.functions, op.function_index))),
+            address_of(verbatim(callback_thunk_name(s.ctx.module.functions, op.function_index))),
         ),
     )
     // From here on C can call back into Vader, so a foreign call is a safepoint
@@ -242,6 +243,11 @@ emit_fn_trampolines :: fn(
             emit_closure_lift(ctx, wrappers, i)
         }
     }
+    for i in fns {
+        if usage.is_addressed[i] {
+            emit_callback_thunk(ctx, wrappers, i)
+        }
+    }
     printer.print_section(CSection { .items = wrappers })
 }
 
@@ -253,6 +259,8 @@ FnValueUsage :: struct {
     fn_ref_type: i32[]
     /// true at index `i` when a `make_closure` lifts fn `i`.
     is_closure: bool[]
+    /// true at index `i` when C receives the address of fn `i` (`fn.addr`).
+    is_addressed: bool[]
     /// true when the module has ANY fn-value op (else no wrappers exist).
     any: bool
 }
@@ -264,6 +272,7 @@ scan_fn_value_usage :: fn(fns: BcFunction[]) -> FnValueUsage {
     n :: fns.len()
     fn_ref_type: i32[]: [-1] * n
     is_closure: bool[]: [false] * n
+    is_addressed: bool[]: [false] * n
     any := false
     for f in fns {
         for op in f.body {
@@ -273,10 +282,13 @@ scan_fn_value_usage :: fn(fns: BcFunction[]) -> FnValueUsage {
             } else if op is Bc.MakeClosure {
                 is_closure[op.function_index] = true
                 any = true
+            } else if op is Bc.FnAddr {
+                is_addressed[op.function_index] = true
+                any = true
             }
         }
     }
-    return FnValueUsage { .fn_ref_type, .is_closure, .any }
+    return FnValueUsage { .fn_ref_type, .is_closure, .is_addressed, .any }
 }
 
 /// Forward decls for the address-taken fn-value closures: split builds only.
@@ -308,6 +320,11 @@ emit_closure_forward_decls :: fn(ctx: EmitCtx, printer: CPrinter, indices: i32[]
             trampoline :: trampoline_signature(ctx, name, fns[i].signature)
             declarations.push(CPrototype { .signature = trampoline })
             declarations.push(external("vader_fn_t", "vader_fn_static_${name}", null, false))
+        }
+    }
+    for i in indices {
+        if usage.is_addressed[i] {
+            declarations.push(CPrototype { .signature = callback_thunk_signature(ctx, i) })
         }
     }
     for i in indices {
@@ -436,4 +453,70 @@ forward_boxed :: fn(
         box_expr(forward, result, bc_single_result_type(sig))
     }
     return [CReturn { .value = boxed }]
+}
+
+// ---- callbacks -------------------------------------------------------------
+
+// The name of the function C calls in place of function `index`.
+callback_thunk_name :: fn(fns: BcFunction[], index: i32) -> string =
+    "vader_fn_callback_${fn_symbol_name(fns, index)}"
+
+// What C calls for function `index`: the function's own C signature, but a
+// `string` arrives as the `const char *` it is in C, and a `CPointer | null` as
+// the bare `void *`.
+callback_thunk_signature :: fn(ctx: EmitCtx, index: i32) -> CSignature {
+    own :: signature_for(ctx, index)
+    params :: ctx.module.functions[index].signature.params
+    parameters: CParameter[]: []
+    for i in 0..<own.parameters.len() {
+        parameter :: own.parameters[i]
+        if params[i] == .String {
+            parameters.push(CParameter { ...parameter, .type = "const char*" })
+        } else if nullable_pointer_parameter(ctx, index, i) != null {
+            parameters.push(CParameter { ...parameter, .type = "void*" })
+        } else {
+            parameters.push(parameter)
+        }
+    }
+    return CSignature {
+        ...own,
+        .storage = wrapper_storage(ctx.split),
+        .name = callback_thunk_name(ctx.module.functions, index),
+        .parameters,
+    }
+}
+
+// The variant of `CPointer | null` parameter `i` of function `index` holds a
+// pointer under; null when the parameter is not one.
+nullable_pointer_parameter :: fn(ctx: EmitCtx, index: i32, i: i64) -> i32 | null =
+    nullable_variant(ctx.module.types, ctx.module.functions[index].signature.param_types[i], .Pointer)
+
+// The function C receives in place of function `index`: it checks the thread C
+// calls from, turns each C string into a `string` and each pointer a
+// `CPointer | null` receives into one, NULL into null, and forwards.
+emit_callback_thunk :: fn(ctx: EmitCtx, items: CTopLevel[], index: i32) -> void {
+    signature :: callback_thunk_signature(ctx, index)
+    name :: fn_symbol_name(ctx.module.functions, index)
+    source :: mangle_last_segment(ctx.module.functions[index].name)
+    params :: ctx.module.functions[index].signature.params
+    arguments: CExpression[]: []
+    for i in 0..<signature.parameters.len() {
+        given :: verbatim(signature.parameters[i].name)
+        pointer_tag :: nullable_pointer_parameter(ctx, index, i)
+        if params[i] == .String {
+            arguments.push(interned(given))
+        } else if pointer_tag != null {
+            arguments.push(null_or(given, box_expr(given, .Pointer, pointer_tag)))
+        } else {
+            arguments.push(given)
+        }
+    }
+    forward :: call(name, arguments)
+    body: CStatement[]: [perform("vader_callback_check_thread", [verbatim(c_string_lit(source))])]
+    if signature.result == "void" {
+        body.push(CExpressionStatement { .expression = forward })
+    } else {
+        body.push(CReturn { .value = forward })
+    }
+    items.push(CFunction { .signature, .body = CBlock { .body } })
 }

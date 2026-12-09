@@ -1,0 +1,28 @@
+// A callback beside an output: the call returns the output after C's result, so
+// the binding lowers through a Vader function around the import, and the
+// callback crosses that function as the address the call took from the named
+// function, never as a fn value.
+//
+// `halve` forces a collection from inside the foreign call: the address sits in
+// a parameter of the Vader function around the import, which must not be a slot
+// the collector reads as an object.
+
+module "snippet"
+
+import "std/console"
+import "std/runtime"
+
+halve :: fn(x: i32) -> i32 {
+    collect()
+    return x / 2
+}
+
+@extern visit_squares :: fn(n: i32, visit: fn(i32) -> i32, @c(.Out) total: i32) -> i32
+
+main :: fn() -> i32 {
+    for _r in 0..<2 {
+        [visited, total] :: visit_squares(4, halve)
+        println("visited ${visited}, total ${total}")
+    }
+    return 0
+}

@@ -1,0 +1,4 @@
+{
+    "entries": { "cimport": "src/main.vader" },
+    "includePaths": ["../.."]
+}

@@ -302,6 +302,7 @@ walk_decl :: fn(self: ResolveState, d: AST.Decl) -> void {
             self.scope.pop()
         }
         is AST.ConstDecl -> {
+            self.walk_decorators(d.decorators)
             self.walk_opt_expr(d.ty)
             self.walk_expr(d.value)
         }
@@ -402,13 +403,9 @@ walk_fn_decl :: fn(self: ResolveState, d: AST.FnDecl) -> void {
         self.walk_opt_expr(p.default_value)
         self.bind_param(p)
     }
-    for contract in d.decorators {
-        if !is_contract_decorator(contract) {
-            continue
-        }
-        for a in contract.args {
-            self.walk_expr(a.value)
-        }
+    self.walk_parameter_readers(AST.decorators_on_result(d))
+    for p in d.params {
+        self.walk_parameter_readers(p.decorators)
     }
     self.walk_opt_expr(d.return_type)
     match b :: d.body {
@@ -600,9 +597,10 @@ walk_decorators :: fn(self: ResolveState, decs: AST.Decorator[]) -> void {
             self.check_target_selectors(d)
             continue
         }
-        // The condition of `@returns` and `@ensures` reads the parameters :
-        // `walk_fn_decl` walks it once they are bound.
-        if is_contract_decorator(d) {
+        // The condition of `@returns` and `@ensures`, and the length of a
+        // `@c(length = ...)`, read the parameters : `walk_fn_decl` walks them once they
+        // are bound.
+        if reads_parameters(d) {
             continue
         }
         self.walk_decorator_args(d)
@@ -646,9 +644,21 @@ check_target_selectors :: fn(self: ResolveState, d: AST.Decorator) -> void {
     }
 }
 
-// Whether `d` states a contract over a fn's parameters.
-is_contract_decorator :: fn(d: AST.Decorator) -> bool =
-    AST.is_compiler(d, .Returns) || AST.is_compiler(d, .Ensures)
+// Walk the arguments of the decorators among `decorators` that read the parameters,
+// once they are bound.
+walk_parameter_readers :: fn(self: ResolveState, decorators: AST.Decorator[]) -> void {
+    for d in decorators {
+        if reads_parameters(d) {
+            self.walk_decorator_args(d)
+        }
+    }
+}
+
+// Whether the arguments of `d` read the parameters of the fn it stands on (or of
+// the fn one of whose parameters it stands on): a contract, or a `@c`, whose
+// `length` may name a parameter.
+reads_parameters :: fn(d: AST.Decorator) -> bool =
+    AST.is_compiler(d, .Returns) || AST.is_compiler(d, .Ensures) || AST.is_compiler(d, .C)
 
 walk_opt_expr :: fn(self: ResolveState, e: AST.Expr | null) -> void {
     if e !is null {

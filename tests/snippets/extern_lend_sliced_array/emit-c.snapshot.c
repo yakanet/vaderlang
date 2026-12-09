@@ -36,6 +36,11 @@ static int64_t std_core$write_string_at(void* l0, int64_t l1, vader_string_t l2)
 typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 typedef vader_box_t (*vader_fn_erased_sig_1_t)(void* env, vader_box_t a0);
 
+static void vader_fn_callback_snippet$churn(int32_t l0) {
+	vader_callback_check_thread("churn");
+	snippet$churn(l0);
+}
+
 static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
@@ -155,7 +160,7 @@ static int32_t snippet$main(void) {
 	l0 = (void*) _a0_arr;
 	vader_array_t* _a1_arr = vader_array_slice((vader_array_t*) l0, (int64_t) INT64_C(2), (int64_t) INT64_C(6));
 	l1 = (void*) _a1_arr;
-	t0 = (void*) &snippet$churn;
+	t0 = (void*) &vader_fn_callback_snippet$churn;
 	vader_ffi_callback_escape();
 	vader_host_snippet$slice_set_cb(t0);
 	vader_host_snippet$slice_fill(l0, INT64_C(8));
@@ -407,6 +412,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_init();
 	(void) argc;
 	(void) argv;
 	return vader_scheduler_exit((int) snippet$main());

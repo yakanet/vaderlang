@@ -236,13 +236,13 @@ export string_field :: fn(d: Decorator, name: string, position: i64) -> string {
     return string_literal_text(value) else ""
 }
 
-/// The C type a `@c_type("...")` among `decs` names, or `""` when none does or its
-/// argument is not one plain string.
+/// The C type the `type` of a `@c` among `decs` names, or `""` when none does or
+/// it is not one plain string.
 ///
 /// @param decs  the decorators of an `@extern` declaration or of one parameter.
 export c_type_of :: fn(decs: Decorator[]) -> string {
-    d :: find_compiler_decorator(decs, .CType) else return ""
-    return string_field(d, "name", 0)
+    value :: c_field(decs, "type") else return ""
+    return string_literal_text(value) else ""
 }
 
 /// What an `@extern` writes, each part null when it is absent.
@@ -303,33 +303,35 @@ export extern_headers :: fn(decl: FnDecl, library: CLibrary | null) -> string[] 
 /// The index of the first parameter of an `@extern` declaration that C receives
 /// through the `...` of its prototype, or `-1` when it is not variadic.
 ///
-/// That is the first parameter marked `@c_variadic`.
+/// That is the first parameter written after a `...`.
 ///
 /// @param decl  the bodyless function declaration.
 export c_variadic_start :: fn(decl: FnDecl) -> i64 {
-    for i in 0..<decl.params.len() {
-        if has_compiler_decorator(decl.params[i].decorators, .CVariadic) {
-            return i
-        }
-    }
-    return -1
+    ellipsis :: decl.ellipsis else return -1
+    return ellipsis.at
 }
 
 /// The C type a struct declaration mirrors, or `""` when it carries no
 /// `@c_struct`.
 ///
-/// A bare `@c_struct` names the C type after the struct, read as a `typedef`
-/// name: `Color` mirrors `Color`. The argument spells a C type whose name differs
-/// (`@c_struct("struct pollfd")`). An argument that is not one plain string reads
-/// as `""`; the typecheck reports it.
+/// A `@c_struct` without `name` names the C type after the struct, read as a
+/// `typedef` name: `Color` mirrors `Color`. `name` spells a C type whose name
+/// differs (`@c_struct(POLL, "struct pollfd")`). One that is not a plain string
+/// reads as `""`; the typecheck reports it.
 ///
 /// @param decs         the struct's decorators.
 /// @param struct_name  the name the struct declares, never its mangled form.
 export c_struct_spelling :: fn(decs: Decorator[], struct_name: string) -> string {
     d :: find_compiler_decorator(decs, .CStruct) else return ""
-    value :: argument_named(d, "name", 0) else return struct_name
+    value :: argument_named(d, "name", 1) else return struct_name
     return string_literal_text(value) else ""
 }
+
+/// The library a `@c_struct` names, whose headers declare the C type: the
+/// argument as written, null when the decorator names none.
+///
+/// @param d  the `@c_struct` decorator.
+export c_struct_library :: fn(d: Decorator) -> Expr | null = argument_named(d, "from", 0)
 
 // ---- Declarations ---------------------------------------------------------
 
@@ -444,6 +446,7 @@ export decorator_sites :: fn(decl: Decl, place: string) -> Iterator<DecoratorSit
             for p in decl.params {
                 yield DecoratorSite { .place = "Parameter", .decorators = p.decorators }
             }
+            yield DecoratorSite { .place = "Result", .decorators = decl.result_decorators }
         }
         _ -> {}
     }
@@ -542,6 +545,8 @@ export FnDecl :: struct {
     /// empty one.
     params_span:           Span
     return_type:           TypeExpr | null
+    /// Written between the `->` and the result type: `@c` on an `@extern`.
+    result_decorators:     Decorator[] = []
     body:                  BlockExpr | null
     decorators:            Decorator[]
     sam_synthetic:         bool
@@ -559,11 +564,22 @@ export FnDecl :: struct {
     /// True when the source wrote a trailing comma after the last parameter.
     /// Drives the formatter's Dart-style layout: present -> one param per line.
     trailing_comma:        bool = false
+    /// The `...` written alone among the parameters of an `@extern`: where the
+    /// variadic part of the C prototype starts. Null when none is written.
+    ellipsis:              Ellipsis | null = null
     doc:                   DocComment | null = null
     /// For a member an impl inherits from its trait, the trait's member whose default
     /// body it runs: the body was checked once in the trait, and is lowered for each
     /// impl from there. Null for any other function.
     inherits:              FnDecl | null = null
+}
+
+/// A `...` written alone in a parameter list.
+export Ellipsis :: struct {
+    span: Span
+    /// The rank of the first parameter written after it: the parameter count when
+    /// it is written last.
+    at:   i64
 }
 
 /// Whether the compiler made `f` rather than the source: the helper the parser
@@ -594,7 +610,7 @@ export FnParam :: struct {
     ty:            TypeExpr | null
     default_value: Expr | null
     variadic:      bool
-    /// Decorators written before the parameter (`@c_out tv: TimeVal`).
+    /// Decorators written before the parameter (`@c(.Writes) tv: TimeVal`).
     decorators:    Decorator[]
     /// The pattern of a lambda's parameter written `[k, v]`, whose leaves the body
     /// sees. `name` is then `_` and `name_span` the pattern's.

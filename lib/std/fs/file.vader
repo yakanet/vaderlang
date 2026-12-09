@@ -245,9 +245,7 @@ system_open :: fn(path: string, options: OpenOptions) -> FileHandle | IOError {
     h :: create_file_w(to_wide(path), desired_access(options),
                        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, null,
                        disposition(options), FILE_ATTRIBUTE_NORMAL, null)
-    if i64(h) == INVALID_HANDLE {
-        return last_io_error("cannot open file").refine_directory_denial(path)
-    }
+        else return last_io_error("cannot open file").refine_directory_denial(path)
     return h
 }
 
@@ -329,15 +327,15 @@ system_read :: fn(handle: FileHandle, into: u8[], count: i64) -> i64 | IOError {
 
 @target(.Windows)
 system_read :: fn(handle: FileHandle, into: u8[], count: i64) -> i64 | IOError {
-    got: u32[]: [0]
-    if !read_file(handle_of(handle), into, u32(min(count, WHOLE_READ_MAX)), got, null) {
+    [filled, got] :: read_file(handle_of(handle), into, u32(min(count, WHOLE_READ_MAX)), null)
+    if !filled {
         // A pipe whose writer has closed ends this way, not with a read of 0.
         if get_last_error() == ERROR_BROKEN_PIPE {
             return 0
         }
         return last_io_error("read failed")
     }
-    return i64(got[0])
+    return i64(got)
 }
 
 // The size of the regular file `handle` is open on, -1 for anything else: a
@@ -357,11 +355,14 @@ system_size :: fn(handle: FileHandle) -> i64 {
 @target(.Windows)
 system_size :: fn(handle: FileHandle) -> i64 {
     h :: handle_of(handle)
-    size: i64[]: [-1]
-    if get_file_type(h) != FILE_TYPE_DISK || !get_file_size_ex(h, size) {
+    if get_file_type(h) != FILE_TYPE_DISK {
         return -1
     }
-    return size[0]
+    [sized, size] :: get_file_size_ex(h)
+    if !sized {
+        return -1
+    }
+    return size
 }
 
 // Write what one system call takes of `bytes`: how many.
@@ -384,12 +385,12 @@ system_write :: fn(handle: FileHandle, bytes: u8[]) -> i64 | IOError {
 
 @target(.Windows)
 system_write :: fn(handle: FileHandle, bytes: u8[]) -> i64 | IOError {
-    written: u32[]: [0]
     count :: u32(min(bytes.len(), WHOLE_READ_MAX))
-    if !write_file(handle_of(handle), bytes, count, written, null) {
+    [wrote, written] :: write_file(handle_of(handle), bytes, count, null)
+    if !wrote {
         return last_io_error("write failed")
     }
-    return i64(written[0])
+    return i64(written)
 }
 
 // Move the position `offset` bytes from `from`: the new one, from the start.
@@ -408,13 +409,13 @@ system_seek :: fn(handle: FileHandle, offset: i64, from: SeekFrom) -> i64 | IOEr
 
 @target(.Windows)
 system_seek :: fn(handle: FileHandle, offset: i64, from: SeekFrom) -> i64 | IOError {
-    // The distance goes in two halves, and the high one comes back in place.
-    high: i32[]: [i32(offset >> 32)]
-    low :: set_file_pointer(handle_of(handle), i32(offset), high, method_of(from))
+    // The distance goes in two halves, and the position comes back the same way.
+    h :: handle_of(handle)
+    [low, high] :: set_file_pointer(h, i32(offset), i32(offset >> 32), method_of(from))
     if low == INVALID_SET_FILE_POINTER && get_last_error() != 0 {
         return last_io_error("seek failed")
     }
-    return (i64(high[0]) << 32) | i64(low)
+    return (i64(high) << 32) | i64(low)
 }
 
 whence_of :: fn(from: SeekFrom) -> i32 = match from {

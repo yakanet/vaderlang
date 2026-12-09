@@ -1117,6 +1117,13 @@ serve_import :: fn(
     if id == .DeepCopy {
         return deep_copy_value(state.bc.types, args[0], origin)
     }
+    // The array copied takes the type of the import's result.
+    if id == .CElementsAt {
+        address :: read_i64(args[0], origin, "c_elements_at") else return address
+        count :: read_i64(args[1], origin, "c_elements_at") else return count
+        array_type :: info.signature.result_types[0]
+        return elements_at(state.bc.types, array_type, i64(address), i64(count), origin)
+    }
     // The working directory of a `@comptime` evaluation is the state's.
     if id == .ComptimeWorkingDirectory {
         directory :: state.comptime_working_directory else return HostOk { .value = NullVal {} }

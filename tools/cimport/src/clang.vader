@@ -1,0 +1,432 @@
+// tools/cimport/clang: reads the declarations of clang's JSON AST
+// (`-Xclang -ast-dump=json`) into a model of the header.
+//
+// clang writes a location's `file` only when it differs from the location it
+// wrote before, so the reader walks the nodes in the order clang wrote them
+// (`loc`, then `range`, then `inner`) and carries the last file it saw.
+
+module "cimport"
+
+import "json"
+import "std/collections"
+import "std/fs"
+import "std/iter"
+import "std/numbers"
+import "std/string"
+
+/// A field of a struct or a union.
+export CField :: struct {
+    name: string
+    type: string
+    is_bitfield: bool = false
+}
+
+/// A struct or a union, complete or only declared.
+export CRecord :: struct {
+    /// `struct NAME` or `union NAME`; for an anonymous record, the name of the
+    /// typedef that owns it.
+    key: string
+    is_union: bool
+    /// A union marked `transparent_union`, which C passes as its first member.
+    is_transparent: bool = false
+    complete: bool
+    fields: CField[]
+    file: string
+}
+
+export CConstant :: struct {
+    name: string
+    value: i64
+}
+
+export CEnum :: struct {
+    key: string
+    constants: CConstant[]
+    file: string
+}
+
+export CParam :: struct {
+    name: string
+    type: string
+    /// Written `T *`, read in the header's text: clang gives `T[N]` decayed to a
+    /// pointer too. False when the text could not tell (a macro wrote it).
+    written_as_pointer: bool = false
+}
+
+export CFunction :: struct {
+    name: string
+    /// The function's type as clang writes it: `int (const char *, int)`.
+    type: string
+    params: CParam[]
+    variadic: bool
+    is_inline: bool
+    file: string
+}
+
+export CTypedef :: struct {
+    name: string
+    type: string
+    file: string
+}
+
+/// Everything the reader kept of one translation unit.
+export Header :: struct {
+    typedefs: Map<string, CTypedef> = Map<string, CTypedef> {}
+    records: Map<string, CRecord> = Map<string, CRecord> {}
+    enums: Map<string, CEnum> = Map<string, CEnum> {}
+    functions: CFunction[] = []
+    /// Records and enums with no name, by the id clang gave them, until a
+    /// typedef names them.
+    anonymous_records: Map<string, CRecord> = Map<string, CRecord> {}
+    anonymous_enums: Map<string, CEnum> = Map<string, CEnum> {}
+    /// The text of each header a parameter's bounds were read in, by path:
+    /// what a dump carries for a reading on another machine.
+    texts: Map<string, string> = Map<string, string> {}
+}
+
+// The file of the last location clang wrote.
+Cursor :: struct {
+    file: string = ""
+    // Whether a header missing from `Header.texts` is read from the disk: not
+    // when the texts come from another machine.
+    reads_disk: bool = true
+}
+
+/// Read the top-level declarations of `root`, the whole JSON AST.
+///
+/// @param root     the parsed output of `-ast-dump=json`.
+/// @param sources  the text of the headers by path, as `Header.texts` held it
+///                 where the AST was dumped; null to read them from the disk.
+export read_header :: fn(root: JsonValue, sources: Map<string, string> | null) -> Header {
+    header :: Header {}
+    cursor :: Cursor {}
+    if sources != null {
+        header.texts = sources
+        cursor.reads_disk = false
+    }
+    nodes :: items_at(root, ["inner"]) else return header
+    for node in nodes {
+        read_node(header, cursor, node)
+    }
+    return header
+}
+
+read_node :: fn(header: Header, cursor: Cursor, node: JsonValue) -> void {
+    kind :: string_member(node, "kind") else ""
+    note_location(cursor, member(node, "loc"))
+    file :: cursor.file
+    range :: member(node, "range")
+    if range != null {
+        note_location(cursor, member(range, "begin"))
+        note_location(cursor, member(range, "end"))
+    }
+    match kind {
+        "TypedefDecl"  -> read_typedef(header, cursor, node, file)
+        "RecordDecl"   -> read_record(header, cursor, node, file)
+        "EnumDecl"     -> read_enum(header, cursor, node, file)
+        "FunctionDecl" -> read_function(header, cursor, node, file)
+        _              -> skip_children(cursor, node)
+    }
+}
+
+// Walk the children only for the locations they carry.
+skip_children :: fn(cursor: Cursor, node: JsonValue) -> void {
+    children :: items_at(node, ["inner"]) else return
+    for child in children {
+        note_location(cursor, member(child, "loc"))
+        range :: member(child, "range")
+        if range != null {
+            note_location(cursor, member(range, "begin"))
+            note_location(cursor, member(range, "end"))
+        }
+        skip_children(cursor, child)
+    }
+}
+
+note_location :: fn(cursor: Cursor, loc: JsonValue | null) -> void {
+    if loc == null {
+        return
+    }
+    spelling :: member(loc, "spellingLoc")
+    if spelling != null {
+        note_location(cursor, spelling)
+        note_location(cursor, member(loc, "expansionLoc"))
+        return
+    }
+    file :: string_member(loc, "file")
+    if file != null {
+        cursor.file = file
+    }
+}
+
+type_of :: fn(node: JsonValue) -> string = string_at(node, ["type", "qualType"]) else ""
+
+read_typedef :: fn(header: Header, cursor: Cursor, node: JsonValue, file: string) -> void {
+    name :: string_member(node, "name") else return
+    written :: type_of(node)
+    skip_children(cursor, node)
+    // A tag with no name of its own (`typedef enum { ... } KeyboardKey`) takes
+    // the typedef's: clang writes it `enum KeyboardKey`, or `(unnamed ...)`.
+    owned :: owned_tag_id(node)
+    record :: header.anonymous_records[owned] else null
+    if record != null {
+        key :: tag_key_of(written, "struct", name)
+        header.records[key] = CRecord { ...record, .key = key }
+        header.typedefs[name] = CTypedef { .name = name, .type = key, .file = file }
+        return
+    }
+    found :: header.anonymous_enums[owned] else null
+    if found != null {
+        key :: tag_key_of(written, "enum", name)
+        header.enums[key] = CEnum { ...found, .key = key }
+        header.typedefs[name] = CTypedef { .name = name, .type = key, .file = file }
+        return
+    }
+    header.typedefs[name] = CTypedef { .name = name, .type = written, .file = file }
+}
+
+// The key of an anonymous tag a typedef owns: what clang wrote when it named it,
+// else the typedef's name under `tag`.
+tag_key_of :: fn(written: string, tag: string, name: string) -> string {
+    if "(" in written || !(written.starts_with("struct ") || written.starts_with("union ") || written.starts_with("enum ")) {
+        return "${tag} ${name}"
+    }
+    return written
+}
+
+// The id of the tag a typedef names: a newer clang writes it `decl` of the
+// `RecordType` or `EnumType` the typedef holds, an older one `ownedTagDecl` of
+// an `ElaboratedType`. Only the typedef's own child counts in the newer form:
+// deeper, under a pointer, the tag is not what the typedef names. A tag that
+// has a name of its own is no anonymous tag, so its id finds nothing.
+owned_tag_id :: fn(node: JsonValue) -> string {
+    children :: items_at(node, ["inner"]) else return ""
+    for child in children {
+        kind :: string_member(child, "kind") else ""
+        declared :: string_at(child, ["decl", "id"])
+        if declared != null && (kind == "RecordType" || kind == "EnumType") {
+            return declared
+        }
+    }
+    return elaborated_tag_id(node)
+}
+
+elaborated_tag_id :: fn(node: JsonValue) -> string {
+    children :: items_at(node, ["inner"]) else return ""
+    for child in children {
+        id :: string_at(child, ["ownedTagDecl", "id"])
+        if id != null {
+            return id
+        }
+        deeper :: elaborated_tag_id(child)
+        if deeper != "" {
+            return deeper
+        }
+    }
+    return ""
+}
+
+read_record :: fn(header: Header, cursor: Cursor, node: JsonValue, file: string) -> void {
+    tag :: string_member(node, "tagUsed") else "struct"
+    complete :: member(node, "completeDefinition") is JsonBool
+    fields: CField[]: []
+    children :: items_at(node, ["inner"]) else []
+    is_transparent :: children.any_match(c -> string_member(c, "kind") == "TransparentUnionAttr")
+    for child in children {
+        note_location(cursor, member(child, "loc"))
+        range :: member(child, "range")
+        if range != null {
+            note_location(cursor, member(range, "begin"))
+            note_location(cursor, member(range, "end"))
+        }
+        kind :: string_member(child, "kind") else ""
+        if kind == "FieldDecl" {
+            fields.push(CField {
+                .name = string_member(child, "name") else "",
+                .type = type_of(child),
+                .is_bitfield = member(child, "isBitfield") is JsonBool,
+            })
+        }
+        skip_children(cursor, child)
+    }
+    name :: string_member(node, "name") else {
+        id :: string_member(node, "id") else return
+        header.anonymous_records[id] = CRecord {
+            .key = "",
+            .is_union = tag == "union",
+            .is_transparent,
+            .complete = complete,
+            .fields = fields,
+            .file = file,
+        }
+        return
+    }
+    key :: "${tag} ${name}"
+    known :: header.records[key] else null
+    if known != null && known.complete {
+        return
+    }
+    header.records[key] = CRecord {
+        .key = key,
+        .is_union = tag == "union",
+        .is_transparent,
+        .complete = complete,
+        .fields = fields,
+        .file = file,
+    }
+}
+
+read_enum :: fn(header: Header, cursor: Cursor, node: JsonValue, file: string) -> void {
+    constants: CConstant[]: []
+    next: i64 = 0
+    children :: items_at(node, ["inner"]) else []
+    for child in children {
+        if string_member(child, "kind") != "EnumConstantDecl" {
+            continue
+        }
+        written :: constant_value(child)
+        if written != null {
+            next = written
+        }
+        constants.push(CConstant { .name = string_member(child, "name") else "", .value = next })
+        next += 1
+    }
+    skip_children(cursor, node)
+    name :: string_member(node, "name") else {
+        id :: string_member(node, "id") else return
+        header.anonymous_enums[id] = CEnum { .key = "", .constants = constants, .file = file }
+        return
+    }
+    key :: "enum ${name}"
+    header.enums[key] = CEnum { .key = key, .constants = constants, .file = file }
+}
+
+// The value clang folded for an enumerator written with one.
+constant_value :: fn(node: JsonValue) -> i64 | null {
+    children :: items_at(node, ["inner"]) else return null
+    for child in children {
+        text :: string_member(child, "value")
+        if text != null {
+            return parse_int_in_base(text, 10) else null
+        }
+    }
+    return null
+}
+
+// Whether the parameter `node` of a function declared in `file` is written as a
+// pointer, not as an array (`int [2]`): the text between its bounds is read,
+// since its type is decayed. False when that text cannot be read: a macro wrote
+// it, whose bounds lie elsewhere, or the file is out of reach.
+written_as_pointer :: fn(header: Header, cursor: Cursor, node: JsonValue, file: string) -> bool {
+    range :: member(node, "range") else return false
+    begin :: member(range, "begin") else return false
+    end :: member(range, "end") else return false
+    if member(begin, "spellingLoc") != null || member(end, "spellingLoc") != null {
+        return false
+    }
+    from :: number_member(begin, "offset") else return false
+    to :: number_member(end, "offset") else return false
+    length :: number_member(end, "tokLen") else return false
+    text :: source_text(header, cursor, file)
+    last :: i64(to + length)
+    if last > text.byte_len() || from >= to + length {
+        return false
+    }
+    return !("[" in text.byte_slice(i64(from), last))
+}
+
+// The text of the header at `path`, read once; "" when it cannot be read.
+source_text :: fn(header: Header, cursor: Cursor, path: string) -> string {
+    known :: header.texts[path]
+    if known != null {
+        return known
+    }
+    if !cursor.reads_disk {
+        return ""
+    }
+    text :: read_file_string(path) else ""
+    header.texts[path] = text
+    return text
+}
+
+read_function :: fn(header: Header, cursor: Cursor, node: JsonValue, file: string) -> void {
+    name :: string_member(node, "name") else return
+    written :: type_of(node)
+    params: CParam[]: []
+    children :: items_at(node, ["inner"]) else []
+    for child in children {
+        if string_member(child, "kind") == "ParmVarDecl" {
+            params.push(CParam {
+                .name = string_member(child, "name") else "",
+                .type = type_of(child),
+                .written_as_pointer = written_as_pointer(header, cursor, child, file),
+            })
+        }
+    }
+    skip_children(cursor, node)
+    for f in header.functions {
+        if f.name == name {
+            return
+        }
+    }
+    header.functions.push(CFunction {
+        .name = name,
+        .type = written,
+        .params = params,
+        .variadic = member(node, "variadic") is JsonBool,
+        .is_inline = member(node, "inline") is JsonBool,
+        .file = file,
+    })
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/abort"
+import "std/testing"
+
+// A record with no name, then typedefs over it in the form a newer clang
+// writes: the `RecordType` of the first names it, the pointer of the second
+// only points to it.
+ANONYMOUS_RECORD_JSON :: """
+    {"inner": [
+        {"id": "0x1", "kind": "RecordDecl", "tagUsed": "struct", "completeDefinition": true,
+         "inner": [{"kind": "FieldDecl", "name": "x", "type": {"qualType": "int"}}]},
+        {"id": "0x2", "kind": "TypedefDecl", "name": "point_t",
+         "type": {"qualType": "struct point_t"},
+         "inner": [{"kind": "RecordType", "decl": {"id": "0x1"}}]},
+        {"id": "0x3", "kind": "TypedefDecl", "name": "point_p", "type": {"qualType": "point_t *"},
+         "inner": [{"kind": "PointerType",
+                    "inner": [{"kind": "RecordType", "decl": {"id": "0x1"}}]}]}
+    ]}
+    """
+
+@test
+test_read_header_a_typedef_names_the_record_it_holds :: fn() -> void {
+    root :: parse(ANONYMOUS_RECORD_JSON) else panic("the AST does not parse")
+    header :: read_header(root, Map<string, string> {})
+    record :: header.records["struct point_t"] else panic("no `struct point_t`")
+    assert_eq(record.fields.len(), 1)
+}
+
+@test
+test_read_header_a_typedef_of_a_pointer_names_no_record :: fn() -> void {
+    root :: parse(ANONYMOUS_RECORD_JSON) else panic("the AST does not parse")
+    header :: read_header(root, Map<string, string> {})
+    typedef :: header.typedefs["point_p"] else panic("no `point_p`")
+    assert_eq(typedef.type, "point_t *")
+}
+
+@test
+test_read_header_a_union_marked_transparent :: fn() -> void {
+    root :: parse("""
+        {"inner": [
+            {"id": "0x1", "kind": "RecordDecl", "name": "address", "tagUsed": "union",
+             "completeDefinition": true,
+             "inner": [{"kind": "TransparentUnionAttr"},
+                       {"kind": "FieldDecl", "name": "point", "type": {"qualType": "struct point *"}}]}
+        ]}
+        """) else panic("the AST does not parse")
+    header :: read_header(root, Map<string, string> {})
+    record :: header.records["union address"] else panic("no `union address`")
+    assert(record.is_transparent, "the union is marked transparent")
+}

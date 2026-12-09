@@ -1,0 +1,81 @@
+# Lower
+
+## snippet
+  snippet.name_colours :: fn(names: (CPointer | null)[], count: i32) -> void {  // snippet$name_colours
+      if (i64(count) < i64(0)) || (@array.len(names) < i64(count)) {
+          @unreachable("`name_colours`: `names` holds fewer elements than `count` says, or `count` is negative")
+      }
+      snippet$name_colours$extern_import(names, count)
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      names: (CPointer | null)[] = [null, null, null] :(CPointer | null)[]
+      snippet.name_colours(names, 3)
+      filled: i32 = 0
+      {
+          __for_arr_0: (CPointer | null)[] = names
+          __for_len_1: i64 = @array.len(__for_arr_0)
+          __for_i_2: i64 = 0
+          for __for_i_2 < __for_len_1 {
+              name: CPointer | null = __for_arr_0[__for_i_2]
+              if !(name is null) {
+                  filled = filled + 1
+              }
+          } @step {
+              __for_i_2 = __for_i_2 +% i64(1)
+          }
+      }
+      std.console.println<string>({
+          __buf_3: Buffer = std_core$Intrinsic$new_byte_buffer(i64(28))
+          __off_4: i64 = 0
+          __off_4 = std.core.write_string_at(__buf_3, __off_4, "filled: ")
+          __off_4 = std.core.write_int(__buf_3, __off_4, filled)
+          std.core.finish_buffer(__buf_3, __off_4)
+      } :string)
+      return 0
+  }
+  snippet$name_colours$extern_import :: fn(names: (CPointer | null)[], count: i32) -> void
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

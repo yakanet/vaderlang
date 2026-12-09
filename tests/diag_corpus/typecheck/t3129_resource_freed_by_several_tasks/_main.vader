@@ -1,0 +1,24 @@
+// T3129: two tasks take back the same resource. Taking it back writes it, as
+// `@c(.Frees)` marks, so the two takes race.
+module "snippet"
+
+import "std/task"
+
+LIBC :: CLibrary { .name = "", .headers = ["<stdlib.h>"] }
+
+Block :: CResource
+
+@extern(LIBC, "malloc")
+allocate :: fn(@c(type = "size_t") size: u64) -> Block | null
+
+@extern(LIBC, "free")
+release :: fn(@c(.Frees) block: Block) -> void
+
+main :: fn() -> i32 {
+    block :: allocate(16) else return 1
+    a :: launch(() -> release(block))
+    b :: launch(() -> release(block))
+    _ :: a.join()
+    _ :: b.join()
+    return 0
+}

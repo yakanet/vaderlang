@@ -120,6 +120,16 @@ export Runtime :: trait {
     /// The architecture the process runs on.
     current_arch :: fn() -> Arch
 
+    // ---- memory C holds ---------------------------------------------------
+
+    /// A copy of the NUL-terminated string C holds at `address`, which is not
+    /// NULL: the result of an `@extern` that `@c(frees = ...)` gives back to C.
+    c_string_at :: fn(address: i64) -> string
+    /// A copy of the `count` elements C holds at `address`, which is not NULL
+    /// when `count` is positive: the result of an `@extern` that `@c(length = ...)`
+    /// counts. Each is a number, `bool` or `char`, at the width C wrote it.
+    c_elements_at :: fn<T>(address: i64, count: i64) -> T[]
+
     // ---- the comptime evaluation ------------------------------------------
 
     /// The working directory of the `@comptime` evaluation running: the folder of
@@ -189,7 +199,7 @@ export Runtime :: trait {
     ///
     /// `nfixed` is how many of the callee's parameters are fixed when it is
     /// variadic, `-1` when it is not. Only the real prototype knows, so
-    /// `@c_variadic` declares it: a variadic callee called through a non-variadic
+    /// `...` declares it: a variadic callee called through a non-variadic
     /// cast reads its variadic arguments from the wrong place on darwin-arm64,
     /// silently.
     ///

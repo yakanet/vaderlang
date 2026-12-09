@@ -27,7 +27,8 @@ extern_word :: fn(v: Value, at_pc: i32, extern_name: string, i: i64) -> I64Val |
     if v is I64Val {
         return v
     }
-    return read_i64(v, at_pc, "extern `${extern_name}` arg ${i}")
+    // A distinct scalar in a union rides a `NominalVal`: C reads its integer.
+    return read_i64(representation_of(v), at_pc, "extern `${extern_name}` arg ${i}")
 }
 
 // The bytes C reads of `v`, a scalar lent by address or an element of a lent
@@ -153,8 +154,8 @@ export dispatch_import :: fn(
     // ---- std/string family ----------------------------------------------
     // Served by `serve_import` (`reg_exec.vader`), which holds the type table,
     // the imports and the working directory of a `@comptime` evaluation.
-    .DeepCopy | .ComptimeWorkingDirectory | .ComptimeSetWorkingDirectory | .WasmStreamRead
-        | .WasmFutureWait | .WasmStreamDrop | .WasmFutureDrop -> {}
+    .DeepCopy | .CElementsAt | .ComptimeWorkingDirectory | .ComptimeSetWorkingDirectory
+        | .WasmStreamRead | .WasmFutureWait | .WasmStreamDrop | .WasmFutureDrop -> {}
     .BytesToString -> {
         // bytes->string : the native interns the bytes verbatim (no UTF-8
         // validation): straight from the view a `s.bytes()` reads, else
@@ -166,6 +167,10 @@ export dispatch_import :: fn(
     .Bytes -> {
         s :: read_string(stack[arg_base], at_pc, "bytes receiver") else return s
         return HostOk { .value = bytes_to_value(string(s), u8_array_type_id) }
+    }
+    .CStringAt -> {
+        address :: read_i64(stack[arg_base], at_pc, "c_string_at") else return address
+        return HostOk { .value = StringVal(c_string(i64(address))) }
     }
     // `StringBuilder implements Display` is pure Vader ; the resolver
     // materialises its body (a `Buffer` filled by `write_string`, then interned),
@@ -266,8 +271,10 @@ BUILD_NATIVELY :: "build the program with `vader build`"
 // Why the library of `info` did not open. One that ships static archives never
 // gets here: `adapter_reason` sends it through an adapter.
 unopened_reason :: fn(info: bc.BcImport) -> string {
-    library :: info.library else return "cannot open the running process"
-    return "cannot open `${library.name}`"
+    if names_running_process(info) {
+        return "cannot open the running process"
+    }
+    return "cannot open any of `${shared_libraries(info).join("`, `")}`"
 }
 
 /// How one `@extern` import is called: none of it depends on the arguments, so
@@ -283,9 +290,35 @@ ForeignCall :: struct {
     result_mirror: ResultMirror | null
     /// The class the call's first slot carries (`ffi_result_class`).
     result_class: u8
-    /// Whether a zero result word is `null`: the slot is `string | null` or
-    /// `<pointer> | null`.
-    null_on_zero: bool
+    /// What a zero result word says.
+    zero_result: ZeroResult
+    /// The distinct type over `CPointer` a `Handle | null` result holds, null for
+    /// none: in a union, it rides a `NominalVal`.
+    nominal_result: i32 | null = null
+}
+
+// What a zero word in the result slot says, by the declared result. For a
+// `string` the word is the presence of the C pointer, which the runtime writes
+// back beside the returned atom.
+ZeroResult :: enum {
+    /// A value: `0` for an `i32`, `false` for a `bool`.
+    Value,
+    /// C's NULL, which a `string | null` or `<pointer> | null` result carries.
+    Null,
+    /// C's NULL, which a `string` or a pointer declared without `| null` refuses.
+    Refused,
+}
+
+// What a zero word in the result slot says for a result read back as `result`,
+// `nullable` when it is `string | null` or `<pointer> | null`.
+zero_result_of :: fn(nullable: bool, result: bc.ValType) -> ZeroResult {
+    if nullable {
+        return .Null
+    }
+    if result == .String || result == .Pointer {
+        return .Refused
+    }
+    return .Value
 }
 
 /// A result that comes back in a `@c_struct` mirror's block of the frame, which
@@ -326,19 +359,30 @@ foreign_call_of :: fn(state: VmState, index: i32, at_pc: i32) -> ForeignCall | T
     result :: bc.bc_single_result(info.signature)
     // C says "absent" with NULL, and only the declared type says whether a zero
     // word means that. The native shim reads it itself ; the VM calls the symbol
-    // directly, so it reads it here. Only for `string | null` and `CPointer | null`:
-    // for `i32 | null`, a 0 is a value.
+    // directly, so it reads it here. For `i32 | null`, a 0 is a value.
     string_opt :: bc.nullable_variant(types, result_type, .String) != null
+    pointer :: bc.nullable_variant(types, result_type, .Pointer)
+    nullable :: string_opt || pointer != null
     call :: ForeignCall {
         .callee = i64(callee),
         .through_adapter = adapter != 0,
         .result,
         .result_mirror,
         .result_class = u8(ffi_result_class(result, string_opt)),
-        .null_on_zero = string_opt || bc.nullable_variant(types, result_type, .Pointer) != null,
+        .zero_result = zero_result_of(nullable, result),
+        .nominal_result = nominal_variant(types, pointer),
     }
     state.foreign_calls[index] = call
     return call
+}
+
+// `variant`, the index of a type in `types`, when it is a distinct type; null
+// otherwise.
+nominal_variant :: fn(types: bc.BcType[], variant: i32 | null) -> i32 | null {
+    if variant != null && types[variant] is bc.BcNominal {
+        return variant
+    }
+    return null
 }
 
 // The address `info` is called at: its adapter, or the symbol its library
@@ -353,15 +397,54 @@ callee_of :: fn(state: VmState, info: bc.BcImport, adapter: i64, at_pc: i32) -> 
     if reason != null {
         return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: ${reason}; ${BUILD_NATIVELY}" }
     }
-    lib :: ffi_open(bc.library_name(info))
-    if lib == 0 {
+    // The C a run brought of its own is part of the running process.
+    if names_running_process(info) && state.program_library != 0 {
+        own :: ffi_symbol(state.program_library, info.extern_name)
+        if own != 0 {
+            return I64Val(own)
+        }
+    }
+    opened := false
+    for library in shared_libraries(info) {
+        lib :: open_shared_library(library)
+        if lib == 0 {
+            continue
+        }
+        opened = true
+        sym :: ffi_symbol(lib, info.extern_name)
+        if sym != 0 {
+            return I64Val(sym)
+        }
+    }
+    if !opened {
         return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: ${unopened_reason(info)}" }
     }
-    sym :: ffi_symbol(lib, info.extern_name)
-    if sym == 0 {
-        return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: symbol not found" }
+    return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: symbol not found" }
+}
+
+// Whether `info` names the running process: its library has no name, as when
+// there is no `CLibrary`, or one of headers alone.
+names_running_process :: fn(info: bc.BcImport) -> bool = bc.library_name(info) == ""
+
+// The shared libraries the symbol of `info` is looked up in, in turn: the one
+// its library's `name` opens, then each other one `system` lists, by name or as
+// a framework.
+shared_libraries :: fn(info: bc.BcImport) -> string[] {
+    names: string[]: [bc.library_name(info)]
+    library :: info.library else return names
+    for entry in library.system {
+        if entry !in names {
+            names.push(entry)
+        }
     }
-    return I64Val(sym)
+    return names
+}
+
+// The handle of the shared library `entry` names: a framework (`Cocoa.framework`)
+// from the system's frameworks, anything else by name (`ffi_open`).
+open_shared_library :: fn(entry: string) -> i64 {
+    bundle :: bc.framework_bundle(entry) else return ffi_open(entry)
+    return ffi_open_path("/System/Library/Frameworks/${entry}/${bundle}")
 }
 
 // Call `callee` on `frame`: an adapter takes the frame alone, a trampoline the
@@ -394,8 +477,7 @@ call_foreign :: fn(callee: i64, through_adapter: bool, desc: u8[], frame: u8[], 
 /// arguments. What it does not (`adapter_reason`) goes through the adapter the
 /// driver built, which `cc` compiled against the real prototype; without one,
 /// the call traps naming the reason, because calling with a mis-marshalled
-/// frame would corrupt the stack instead of failing. A callback traps either
-/// way: the interpreter has no address for a Vader function.
+/// frame would corrupt the stack instead of failing.
 ///
 /// The library is `BcImport.library` when the declaration names one, else the
 /// running process, which covers libc and anything linked into the binary.
@@ -447,11 +529,13 @@ dispatch_extern :: fn(
     lent_structs: LentStruct[]: []
     for i in 0..<params.len() {
         v :: stack[arg_base + i]
-        // Unreachable in practice: `exec` traps on `fn.addr` before the value
-        // could reach here, but a `.virt` read from elsewhere need not have
-        // come through that path. See `core/bytecode/op::FnAddr`.
+        // A callback: C receives the address of a slot that runs the function
+        // (`callbacks.vader`).
         if v is FnVal {
-            return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: argument ${i} is a callback, and the interpreter has no address for a Vader function" }
+            address :: callback_address(state, v.function_index) else return address
+            desc.push(u8(FFI_WORD))
+            slot_words.push(address)
+            continue
         }
         // Checked BEFORE the by-address branch: a mirror lent by address takes
         // it too, and that branch reads a SCALAR. The shim
@@ -496,12 +580,12 @@ dispatch_extern :: fn(
             continue
         }
         if bc.param_is_by_address(info.signature, i) {
-            // `@c_address`: the callee takes the ADDRESS of a scalar. Spill it
+            // `@c(.Reads)`: the callee takes the ADDRESS of a scalar. Spill it
             // into the frame's data area and hand over that offset: the mirror
             // of the stack temporary the native shim spills to.
             width :: i64(bc.size_of_val_type(params[i]))
             if width == 0 || width > 8 {
-                return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: `@c_address` on a ${bc.val_type_name(params[i])} parameter is not covered" }
+                return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: `@c(.Reads)` on a ${bc.val_type_name(params[i])} parameter is not covered" }
             }
             w :: lent_word(v, width, at_pc, info.extern_name, "arg ${i}") else return w
             desc.push(u8(FFI_ADDR))
@@ -654,15 +738,23 @@ dispatch_extern :: fn(
     }
     // NULL is C's "absent", and nothing downstream can tell a null pointer from
     // a pointer whose value is 0.
-    if call.null_on_zero && read_little_endian(frame, 0, 8, false) == 0 {
+    if call.zero_result != .Value && read_little_endian(frame, 0, 8, false) == 0 {
+        if call.zero_result == .Refused {
+            return Trap { .message = bc.undeclared_null_message(info.extern_name) }
+        }
         return HostOk { .value = NullVal {} }
     }
     // A `string` result comes back as the call's RETURN value, not through the
     // frame: it is an atom, and only C can turn the callee's pointer into one.
-    if call.result_class == u8(FFI_STR) || call.result_class == u8(FFI_STR_OPT) {
+    if call.result_class == u8(FFI_STR) {
         return HostOk { .value = StringVal(returned) }
     }
-    return extern_result(call.result, read_little_endian(frame, 0, 8, true))
+    value :: extern_result(call.result, read_little_endian(frame, 0, 8, true))
+    nominal :: call.nominal_result
+    if nominal != null && value is HostOk {
+        return HostOk { .value = NominalVal { .type_id = nominal, .inner = value.value } }
+    }
+    return value
 }
 
 /// Argument / result classes for `ffi_call`: mirrors `VADER_FFI_*` in
@@ -672,17 +764,16 @@ FFI_WORD :: 1
 FFI_F64  :: 2
 FFI_ADDR :: 3
 FFI_STR  :: 4
-FFI_STR_OPT :: 5
 
 /// The class a result is read back as.
 ///
 /// @param result      the import's declared result.
-/// @param string_opt  whether the result slot is `string | null`.
-/// @return            `FFI_VOID`, `FFI_F64`, `FFI_STR`, `FFI_STR_OPT` or
-///                    `FFI_WORD`.
+/// @param string_opt  whether the result slot is `string | null`, read back as
+///                    a `string` whose presence the first slot holds.
+/// @return            `FFI_VOID`, `FFI_F64`, `FFI_STR` or `FFI_WORD`.
 ffi_result_class :: fn(result: bc.ValType, string_opt: bool) -> i32 {
     if string_opt {
-        return FFI_STR_OPT
+        return FFI_STR
     }
     if result == .Void {
         return FFI_VOID
@@ -757,6 +848,17 @@ read_back_mirror :: fn(
         width :: bc.c_field_width(fields[j], types) else continue
         val :: field_val_type(types, fields[j])
         written :: written_scalar(frame, base + layout.offsets[j], width, val)
+        // The wrapper of the call put a resource of its own in the field: C wrote
+        // the address it holds.
+        resource :: bc.resource_at(fields[j], types)
+        if resource != null {
+            holder :: target.fields[j]
+            if holder !is StructVal {
+                panic("vm: a field C writes holds no resource of the call's own")
+            }
+            holder.fields[bc.resource_address_rank(resource)] = written.or_null_pointer(true)
+            continue
+        }
         target.fields[j] = written.or_null_pointer(bc.is_nullable_pointer_field(fields[j], types))
     }
 }
@@ -808,8 +910,11 @@ zeroed_mirror :: fn(type_index: i32, mirror: bc.BcStruct, types: bc.BcType[], de
 }
 
 // The C float of `width` bytes at `at` in `buf`.
-read_float :: fn(buf: u8[], at: i64, width: i64) -> f64 {
-    bits :: bc.read_le(buf, at, width)
+read_float :: fn(buf: u8[], at: i64, width: i64) -> f64 =
+    float_from_bits(bc.read_le(buf, at, width), width)
+
+// The C float of `width` bytes whose bits are the low ones of `bits`.
+float_from_bits :: fn(bits: u64, width: i64) -> f64 {
     if width == 4 {
         return f64(u32(bits).from_bits())
     }
@@ -863,7 +968,13 @@ serialise_mirror :: fn(
             continue
         }
         width :: bc.c_field_width(fields[j], types) else continue
-        field :: sv.fields[j]
+        resource :: bc.resource_at(fields[j], types)
+        if resource != null {
+            write_little_endian(data, base + layout.offsets[j], held_address(sv.fields[j], resource), width)
+            continue
+        }
+        // A distinct scalar in a union rides a `NominalVal`: C reads its integer.
+        field :: representation_of(sv.fields[j])
         if field is F64Val {
             write_float(data, base + layout.offsets[j], f64(field), width)
             continue
@@ -881,6 +992,19 @@ serialise_mirror :: fn(
         if cell is Trap { return cell }
         write_little_endian(data, base + layout.offsets[j], i64(cell), width)
     }
+}
+
+// The address the resource `held`, an object of `resource`, holds: `0` for a
+// `null`, and for a resource that holds none.
+held_address :: fn(held: Value, resource: bc.BcStruct) -> i64 {
+    if held !is StructVal {
+        return 0
+    }
+    address :: representation_of(held.fields[bc.resource_address_rank(resource)])
+    if address is I64Val {
+        return i64(address)
+    }
+    return 0
 }
 
 /// Write `value` into `buf` at `at`, little-endian, over `width` bytes.
@@ -1050,7 +1174,8 @@ retyped_int :: fn(old: Value, n: i64) -> Value {
 /// @param v      the field's value.
 /// @param at_pc  program counter, for the trap message.
 /// @param label  names the field in that message.
-read_scalar_word :: fn(v: Value, at_pc: i32, label: string) -> I64Val | Trap {
+read_scalar_word :: fn(value: Value, at_pc: i32, label: string) -> I64Val | Trap {
+    v :: representation_of(value)
     if v is BoolVal {
         return I64Val(if bool(v) { 1 } else { 0 })
     }
@@ -1156,6 +1281,8 @@ comptime_refusal :: fn(id: bc.RuntimeService) -> string | null = match id {
     .TargetCurrentOs | .TargetCurrentArch -> BUILD_MACHINE_REASON
     // Pure : the baked value depends only on the args, never external state.
     .Bytes | .BytesToString | .DeepCopy -> null
+    // A copy of what a foreign call made at comptime handed out.
+    .CStringAt | .CElementsAt -> null
     .RuntimeCollect | .RuntimeCountAllocations | .RuntimeStatistic -> null
     // A comptime evaluation treats threads as `vader run` does.
     .SchedulerSpawn | .SchedulerPark | .SchedulerWake | .SchedulerSleepFor -> null
@@ -1186,6 +1313,17 @@ import "std/testing"
     process :: ffi_open("")
     assert(process != 0, "the running process must expose its C runtime")
     assert(ffi_symbol(process, "strlen") != 0, "strlen must resolve")
+}
+
+// glibc's `libm.so` is a linker script naming the real library, which the
+// loader must follow as the linker does.
+@test test_ffi_opens_the_math_library_by_name :: fn() -> void {
+    if current_os() == .Windows {
+        return
+    }
+    math :: ffi_open("m")
+    assert(math != 0, "the math library must open by name")
+    assert(ffi_symbol(math, "cbrt") != 0, "cbrt must resolve")
 }
 
 @test test_ffi_missing_symbol_reports_zero :: fn() -> void {

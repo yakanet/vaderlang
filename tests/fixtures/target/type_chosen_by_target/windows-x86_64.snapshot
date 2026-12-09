@@ -1,0 +1,13 @@
+# Diagnostics
+[main.vader:16:5] error[T3001] type mismatch: expected string, got {integer}
+[main.vader:18:16] error[T3010] invalid cast: cannot cast string to i32
+[main.vader:18:23] error[T3017] operator not defined for these operand types: operator add on string expects string, found i64
+
+# Baked
+VADER_OS = .Windows
+VADER_ARCH = .X86_64
+VADER_TARGET = .WindowsX86_64
+VADER_BUILD = .Debug
+
+# Selected body
+(none)

@@ -1,0 +1,485 @@
+// vader/front/typecheck/extern_call: how an `@extern` is called, and what its
+// declaration says beside its types.
+//
+// The call leaves out a parameter marked `@c(.Out)`, one C writes a single value
+// through: the call returns the value, after C's own result when there is one,
+// so `f :: fn(a: i32, @c(.Out) b: i32) -> i32` is called `[r, b] :: f(1)`. A
+// result C hands out (`frees`), or an array result `length` counts, is a pointer
+// to C, copied by the call ; an output that only counts it is no result of the
+// call. The declaration's type is that call ; its C shape stays in
+// `extern_c_types`, which the checks of what crosses read.
+
+module "vader/front/typecheck"
+
+import "std/iter"
+import "toolchain/diagnostics"
+import "toolchain/span"
+import "vader/core/types"
+import "vader/front/resolver"
+
+AST :: import "toolchain/ast"
+
+/// Whether `decl` is an `@extern` whose call leaves a parameter out: an output.
+///
+/// @param decl  a function declaration.
+export omits_parameters :: fn(decl: AST.FnDecl) -> bool =
+    AST.has_compiler_decorator(decl.decorators, .Extern)
+        && decl.params.any_match(is_output_param)
+
+/// Whether `p` is an output, `@c(.Out)`: the call leaves it out and returns
+/// what C writes.
+///
+/// @param p  a parameter of an `@extern`.
+export is_output_param :: fn(p: AST.FnParam) -> bool = AST.c_access(p.decorators) == .Out
+
+/// Whether `p`, of type `t`, is a value C reads then writes: `@c(.Writes)` on a
+/// scalar. The call passes it, and returns what C wrote as it returns an output.
+///
+/// @param p  a parameter of an `@extern`.
+/// @param t  its type, as declared.
+export is_updated_scalar :: fn(p: AST.FnParam, t: Type) -> bool =
+    AST.c_access(p.decorators) == .Writes && is_plain_scalar(t)
+
+/// The type an `@extern` that `reshapes_call` is called at: the parameters it
+/// does not omit, and a result holding C's own (unless `void`) then each output
+/// in the order of its parameter, but for one that counts the result. One value
+/// alone is not a tuple.
+///
+/// @param decl         the declaration.
+/// @param params       the type of each of its parameters, as declared.
+/// @param return_type  C's result.
+export extern_call_type :: fn(decl: AST.FnDecl, params: Type[], return_type: Type) -> Type {
+    taken: Type[]: []
+    results: Type[]: []
+    if !is_void(return_type) {
+        results.push(return_type)
+    }
+    for i in 0..<decl.params.len() {
+        if is_output_param(decl.params[i]) {
+            if !counts_a_copy(decl, i) {
+                results.push(params[i])
+            }
+        } else {
+            taken.push(params[i])
+            if is_updated_scalar(decl.params[i], params[i]) {
+                results.push(params[i])
+            }
+        }
+    }
+    return mk_fn(taken, combined_result(results))
+}
+
+// None as `void`, one value as itself, several as a tuple.
+combined_result :: fn(results: Type[]) -> Type {
+    if results.len() == 0 {
+        return TY_VOID
+    }
+    if results.len() == 1 {
+        return results[0]
+    }
+    return mk_tuple(results)
+}
+
+/// What is wrong with `@c(.Out)` on a parameter of type `t` in C's shape, or
+/// null. C writes one value, which the call returns: a number, `bool`, `char` or
+/// a nullable pointer (a copied `string` or array included), each of which has a
+/// value to start from.
+///
+/// @param t  the parameter's type.
+export output_fault :: fn(t: Type) -> string | null {
+    if is_output_type(t) {
+        return null
+    }
+    return "`@c(.Out)` takes a number, `bool`, `char`, a nullable pointer, a `string` or an "
+        + "array, got `${display_type(t)}` (C writing into what the caller lends is `@c(.Writes)`)"
+}
+
+// A type an output may have: a value C writes, with a zero to start from.
+is_output_type :: fn(t: Type) -> bool = is_null_beside(t, "CPointer") || is_plain_scalar(t)
+
+// Whether `t` is a number, `bool` or `char`, or a distinct type over one: a value
+// C writes as it is held.
+is_plain_scalar :: fn(t: Type) -> bool {
+    bare :: strip_distinct(t)
+    if bare is PrimitiveType && bare.name == "CPointer" {
+        return false
+    }
+    return is_unmarshalled_scalar(t, false)
+}
+
+// ---- copied results ---------------------------------------------------------
+
+/// Whether the call reshapes the C function `decl` declares: it leaves a
+/// parameter out (`omits_parameters`), copies the result (`copies_result`), or
+/// returns a scalar C updates (`is_updated_scalar`).
+///
+/// @param decl    a function declaration.
+/// @param params  the type of each of its parameters, as declared.
+export reshapes_call :: fn(decl: AST.FnDecl, params: Type[]) -> bool =
+    omits_parameters(decl) || copies_result(decl) || updates_a_scalar(decl, params)
+
+// Whether a parameter of the `@extern` `decl`, typed `params`, is a scalar C
+// updates.
+updates_a_scalar :: fn(decl: AST.FnDecl, params: Type[]) -> bool {
+    if !AST.has_compiler_decorator(decl.decorators, .Extern) {
+        return false
+    }
+    for i in 0..<decl.params.len() {
+        if is_updated_scalar(decl.params[i], params[i]) {
+            return true
+        }
+    }
+    return false
+}
+
+/// Whether `decl` is an `@extern` whose result reaches the call as a copy of
+/// what C points to: C hands it out and takes it back (`frees`), or it is an
+/// array `length` counts, as the `@c` on its result says.
+///
+/// @param decl  a function declaration.
+export copies_result :: fn(decl: AST.FnDecl) -> bool =
+    AST.has_compiler_decorator(decl.decorators, .Extern)
+        && has_copy_decorator(AST.decorators_on_result(decl))
+
+// Whether `decorators` say the result is copied: a `@c` with `frees` or `length`.
+has_copy_decorator :: fn(decorators: AST.Decorator[]) -> bool =
+    AST.c_field(decorators, "frees") != null || AST.c_field(decorators, "length") != null
+
+/// Whether an output declared `t` is a copy of what C points to: a `string` or
+/// an array, which C writes as a pointer.
+///
+/// @param t  the output's type, as declared.
+export is_copied_output :: fn(t: Type) -> bool {
+    copied :: subtract_type(t, TY_NULL)
+    return equals_type(copied, TY_STRING) || array_backing(copied) != null
+}
+
+/// The C shape of the `@extern` `decl` that `reshapes_call` or
+/// `crosses_a_resource`: a copied output is the pointer C writes, a copied result
+/// the pointer C returns, and a resource the address it holds.
+///
+/// @param decl         the declaration.
+/// @param params       the type of each of its parameters, as declared.
+/// @param return_type  its result, as declared.
+export extern_c_shape :: fn(decl: AST.FnDecl, params: Type[], return_type: Type) -> Type {
+    pointer :: union_of([TY_CPOINTER, TY_NULL])
+    shape: Type[]: []
+    for i in 0..<params.len() {
+        copied :: is_output_param(decl.params[i]) && is_copied_output(params[i])
+        if copied || resource_kind(params[i]) != null {
+            shape.push(pointer)
+        } else {
+            shape.push(params[i])
+        }
+    }
+    returns_pointer :: copies_result(decl) || resource_kind(return_type) != null
+    return mk_fn(shape, if returns_pointer { pointer } else { return_type })
+}
+
+/// The function the `frees` of a `@c` among `decorators` names, as written, or
+/// null.
+///
+/// @param decorators  those on a result, or of a parameter.
+export freeing_function :: fn(decorators: AST.Decorator[]) -> AST.Expr | null =
+    AST.c_field(decorators, "frees")
+
+/// What is wrong with the result of `decl`, declared `return_type`, which the
+/// call copies, or null (`copy_fault`).
+///
+/// @param decl         an `@extern` declaration that `copies_result`.
+/// @param params       the type of each of its parameters, as declared.
+/// @param return_type  its result, as declared.
+export copied_result_fault :: fn(
+    decl: AST.FnDecl,
+    params: Type[],
+    return_type: Type,
+) -> string | null = copy_fault(decl, null, return_type, params)
+
+/// What is wrong with how parameter `index` of `decl` is copied, or null. An
+/// output that is a `string` or an array is copied (`copy_fault`) ; on any other
+/// parameter, `frees` and `length` (but on a lent array) have nothing to give
+/// back or count.
+///
+/// @param decl    an `@extern` declaration.
+/// @param index   the rank of one of its parameters.
+/// @param params  the type of each of its parameters, as declared.
+export parameter_copy_fault :: fn(decl: AST.FnDecl, index: i64, params: Type[]) -> string | null {
+    p :: decl.params[index]
+    t :: params[index]
+    output :: is_output_param(p)
+    if output && is_copied_output(t) {
+        return copy_fault(decl, index, t, params)
+    }
+    if freeing_function(p.decorators) != null {
+        if !output {
+            return "`frees` stands on an output, a `string` or an array C writes"
+        }
+        return "`frees` gives back a `string` or an array C writes, got `${display_type(t)}`"
+    }
+    if output && AST.c_field(p.decorators, "length") != null {
+        return "`length` on an output counts an array C writes, got `${display_type(t)}`"
+    }
+    return null
+}
+
+/// The length the `@c` of parameter `index` of `decl` declares, or the one on its
+/// result when `index` is null.
+///
+/// @param decl   an `@extern` declaration.
+/// @param index  the rank of one of its parameters, or null for the result.
+export copy_length :: fn(
+    decl: AST.FnDecl,
+    index: i64 | null,
+) -> LengthOfParameter | FixedLength | null {
+    if index == null {
+        return result_length(decl)
+    }
+    return declared_length(decl, index)
+}
+
+// What is wrong with copying `declared`, parameter `index` of `decl` or its
+// result (null), or null. The copy is of a string, which ends at its NUL, or of
+// an array of numbers, `bool` or `char` as long as its `length` says: a
+// parameter, read once C returned, or an integer literal.
+copy_fault :: fn(
+    decl: AST.FnDecl,
+    index: i64 | null,
+    declared: Type,
+    params: Type[],
+) -> string | null {
+    copied :: subtract_type(declared, TY_NULL)
+    written :: AST.c_field(AST.decorators_at(decl, index), "length")
+    if equals_type(copied, TY_STRING) {
+        if written != null {
+            return "`length` counts the elements of an array ; a `string` ends at its NUL"
+        }
+        return null
+    }
+    array :: array_backing(copied)
+        else return "the call copies a `string` or an array, got `${display_type(declared)}`"
+    if written == null {
+        return "the call copies an array C hands out as long as `length` says, which is missing"
+    }
+    if !is_plain_scalar(array.element) {
+        return "an array C hands out holds numbers, `bool` or `char`, got `${display_type(copied)}`"
+    }
+    match length :: copy_length(decl, index) {
+        is FixedLength       -> return null
+        is LengthOfParameter -> return integer_length_fault(decl, length, params)
+        is null              -> {}
+    }
+    if index == null {
+        return unread_length_fault(decl, written, "parameter", "a parameter")
+    }
+    return unread_length_fault(decl, written, "other parameter", "another parameter")
+}
+
+// What `frees` names.
+FREEING_FUNCTION :: "`frees` names a function of one `CPointer`, which frees what C hands out"
+
+/// Check the functions the `frees` of the `@extern` `decl` name, on its result
+/// and on its outputs: a function the pointer is passed to. Run with the bodies, so a
+/// name is typed as an expression is.
+///
+/// @param decl   a function declaration of the module.
+/// @param typed  the module.
+/// @param diags  receives T3050 when one names no such function.
+export check_freeing_functions :: fn(
+    decl: AST.FnDecl,
+    typed: TypedProgram,
+    diags: Diagnostic[],
+) -> void {
+    if !AST.has_compiler_decorator(decl.decorators, .Extern) {
+        return
+    }
+    check_freeing_function(AST.decorators_on_result(decl), typed, diags)
+    for p in decl.params {
+        check_freeing_function(p.decorators, typed, diags)
+    }
+}
+
+// Check the function the `frees` among `decorators` names, if there is one.
+check_freeing_function :: fn(
+    decorators: AST.Decorator[],
+    typed: TypedProgram,
+    diags: Diagnostic[],
+) -> void {
+    named :: freeing_function(decorators) else return
+    if named !is AST.IdentExpr | AST.FieldExpr {
+        diags.push(typecheck_error(.InvalidExternDecl, named.span, FREEING_FUNCTION))
+        return
+    }
+    t :: check_expr(named, null, typed, diags)
+    if t !is FnType || t.params.len() != 1 || !is_assignable(TY_CPOINTER, t.params[0]) {
+        detail :: "${FREEING_FUNCTION}, got `${display_type(t)}`"
+        diags.push(typecheck_error(.InvalidExternDecl, named.span, detail))
+    }
+}
+
+// ---- lengths ----------------------------------------------------------------
+
+/// A length `length` reads from a parameter of the function.
+export LengthOfParameter :: struct {
+    /// The rank of the parameter among the declaration's.
+    index: i64
+}
+
+/// A length `length` declares as a number.
+export FixedLength :: struct {
+    count: i64
+}
+
+/// The length the `@c` of parameter `index` of `decl` declares: null when it
+/// gives none, or when what it reads is no length (`length_fault` says why).
+///
+/// @param decl   an `@extern` declaration.
+/// @param index  the rank of one of its parameters.
+export declared_length :: fn(
+    decl: AST.FnDecl,
+    index: i64,
+) -> LengthOfParameter | FixedLength | null {
+    value :: AST.c_field(decl.params[index].decorators, "length") else return null
+    return length_read(decl, value, index)
+}
+
+/// The length the `@c` on the result of `decl` declares: null when it gives
+/// none, or when what it reads is no length (`copied_result_fault` says why).
+///
+/// @param decl  an `@extern` declaration.
+export result_length :: fn(decl: AST.FnDecl) -> LengthOfParameter | FixedLength | null {
+    value :: AST.c_field(AST.decorators_on_result(decl), "length") else return null
+    return length_read(decl, value, null)
+}
+
+/// Whether parameter `index` of `decl` is an output that only measures a copy:
+/// the length of the result, or of a copied output, reads it. The call returns
+/// the array, which holds its length, and not the output.
+///
+/// @param decl   an `@extern` declaration.
+/// @param index  the rank of one of its parameters.
+export counts_a_copy :: fn(decl: AST.FnDecl, index: i64) -> bool {
+    if !is_output_param(decl.params[index]) {
+        return false
+    }
+    if reads_parameter(result_length(decl), index) {
+        return true
+    }
+    // A length never reads its own parameter (`length_read`).
+    for i in 0..<decl.params.len() {
+        if is_output_param(decl.params[i]) && reads_parameter(declared_length(decl, i), index) {
+            return true
+        }
+    }
+    return false
+}
+
+// Whether `length` reads parameter `index`.
+reads_parameter :: fn(length: LengthOfParameter | FixedLength | null, index: i64) -> bool =
+    length is LengthOfParameter && length.index == index
+
+// The length `value`, written as a `length`, reads: an integer literal, or a
+// parameter of `decl` but the one at `counted` (null when it counts the result).
+length_read :: fn(
+    decl: AST.FnDecl,
+    value: AST.Expr,
+    counted: i64 | null,
+) -> LengthOfParameter | FixedLength | null {
+    if value is AST.IntLitExpr && value.value <= 0x7FFF_FFFF_FFFF_FFFF {
+        return FixedLength { .count = i64(value.value) }
+    }
+    if value is AST.IdentExpr {
+        for i in 0..<decl.params.len() {
+            if decl.params[i].name == value.name && i != counted {
+                return LengthOfParameter { .index = i }
+            }
+        }
+    }
+    return null
+}
+
+/// What is wrong with the `length` of parameter `index` of `decl`, typed
+/// `params`, or null. It counts the elements of an array, and reads another
+/// parameter, an integer the call passes, or an integer literal.
+///
+/// @param decl    an `@extern` declaration.
+/// @param index   the rank of the parameter whose `@c` gives a `length`.
+/// @param params  the type of each parameter, as declared.
+export length_fault :: fn(decl: AST.FnDecl, index: i64, params: Type[]) -> string | null {
+    if array_backing(params[index]) == null {
+        return "`length` counts the elements of an array, got `${display_type(params[index])}`"
+    }
+    written :: AST.c_field(decl.params[index].decorators, "length") else return null
+    match length :: declared_length(decl, index) {
+        is FixedLength -> return null
+        is LengthOfParameter -> {
+            read :: decl.params[length.index]
+            if is_output_param(read) {
+                return "`${read.name}` is an output, which C writes after the length is needed"
+            }
+            return integer_length_fault(decl, length, params)
+        }
+        is null -> {}
+    }
+    return unread_length_fault(decl, written, "other parameter", "another parameter")
+}
+
+// What is wrong with the parameter `length` reads among those of `decl`, typed
+// `params`, or null: it is an integer.
+integer_length_fault :: fn(decl: AST.FnDecl, length: LengthOfParameter, params: Type[]) -> string | null {
+    read :: params[length.index]
+    if strip_distinct(read) is RangeType {
+        return null
+    }
+    return "`${decl.params[length.index].name}` is `${display_type(read)}`, not an integer"
+}
+
+// Why the `length` `value` on `decl` reads no length: it reads `one`, a `kind`
+// of the function, or an integer literal.
+unread_length_fault :: fn(decl: AST.FnDecl, value: AST.Expr, kind: string, one: string) -> string {
+    if value is AST.IntLitExpr {
+        return "the length is past `i64`"
+    }
+    if value is AST.IdentExpr {
+        return "`${value.name}` is no ${kind} of `${decl.name}`"
+    }
+    return "`length` takes ${one} of the function or an integer literal"
+}
+
+// ---- refusals ---------------------------------------------------------------
+
+/// The reason `@c_refused` gives on `decl`, or null when it carries none.
+///
+/// @param decl  a function declaration.
+export refused_reason :: fn(decl: AST.FnDecl) -> string | null {
+    d :: AST.find_compiler_decorator(decl.decorators, .CRefused) else return null
+    return AST.string_field(d, "reason", 0)
+}
+
+// The function the member access `e` names, once typed: a member of a namespace,
+// or the one UFCS chose, as a callee or as a method value.
+member_fn_decl :: fn(e: AST.FieldExpr, typed: TypedProgram) -> AST.FnDecl | null {
+    if namespace_call_mod_id(e, typed) != null {
+        return lookup_callee_fn_decl(e, typed)
+    }
+    noted :: typed.callees[e.id]
+    taken :: if noted != null { noted } else { sites_of(typed.call_sites, .MethodValue)[e.id] }
+    if taken is DirectFn {
+        return taken.decl
+    }
+    return null
+}
+
+/// Report T3153 at `span`, a use of `reached`, when its binding refuses it.
+///
+/// @param reached  the function the use reaches, null when it reaches none.
+/// @param span     the use.
+/// @param diags    accumulator for T3153.
+export reject_refused_use :: fn(
+    reached: AST.FnDecl | null,
+    span: Span,
+    diags: Diagnostic[],
+) -> void {
+    decl :: reached else return
+    reason :: refused_reason(decl) else return
+    diags.push(typecheck_error(.RefusedForeignFunction, span, "`${decl.name}`: ${reason}"))
+}

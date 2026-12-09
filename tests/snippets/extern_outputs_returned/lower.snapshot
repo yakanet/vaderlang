@@ -1,0 +1,187 @@
+# Lower
+
+## snippet
+  snippet.frexp :: fn(x: f64) -> [f64, i32] {  // snippet$frexp
+      out1: i64[] = [i64(0)] :i64[]
+      returned: f64 = snippet$frexp$extern_import(x, out1)
+      [returned, i32(out1[i64(0)])] :[f64, i32]
+  }
+  snippet.sum_and_product :: fn(a: i32, b: i32) -> [i32, i32] {  // snippet$sum_and_product
+      out2: i64[] = [i64(0)] :i64[]
+      out3: i64[] = [i64(0)] :i64[]
+      snippet$sum_and_product$extern_import(a, b, out2, out3)
+      [i32(out2[i64(0)]), i32(out3[i64(0)])] :[i32, i32]
+  }
+  snippet.parity :: fn(n: i32) -> bool {  // snippet$parity
+      out1: u64[] = [u64(false)] :u64[]
+      snippet$parity$extern_import(n, out1)
+      out1[i64(0)] != u64(0)
+  }
+  snippet.boiling_point :: fn() -> Celsius {  // snippet$boiling_point
+      out0: Celsius[] = [Celsius(0.0)] :Celsius[]
+      snippet$boiling_point$extern_import(out0)
+      out0[i64(0)]
+  }
+  snippet.lookup :: fn(key: i32) -> [i32, CPointer | null] {  // snippet$lookup
+      out1: (CPointer | null)[] = [null] :(CPointer | null)[]
+      returned: i32 = snippet$lookup$extern_import(key, out1)
+      [returned, out1[i64(0)]] :[i32, CPointer | null]
+  }
+  snippet.anchor :: fn() -> CPointer  // snippet$anchor
+  snippet.main :: fn() -> i32 {  // snippet$main
+      __tup_0: [f64, i32] = snippet.frexp(8.0)
+      mantissa: f64 = __tup_0._0
+      exponent: i32 = __tup_0._1
+      std.console.println<string>({
+          __p_1: string = std.core.f64.to_string(mantissa)
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27) +% std_core$Intrinsic$byte_len(__p_1))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "frexp ")
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, __p_1)
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, exponent)
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      __tup_4: [i32, i32] = snippet.sum_and_product(3, 4)
+      sum: i32 = __tup_4._0
+      product: i32 = __tup_4._1
+      std.console.println<string>({
+          __buf_5: Buffer = std_core$Intrinsic$new_byte_buffer(i64(53))
+          __off_6: i64 = 0
+          __off_6 = std.core.write_string_at(__buf_5, __off_6, "sum ")
+          __off_6 = std.core.write_int(__buf_5, __off_6, sum)
+          __off_6 = std.core.write_string_at(__buf_5, __off_6, " product ")
+          __off_6 = std.core.write_int(__buf_5, __off_6, product)
+          std.core.finish_buffer(__buf_5, __off_6)
+      } :string)
+      std.console.println<string>({
+          __buf_7: Buffer = std_core$Intrinsic$new_byte_buffer(i64(18))
+          __off_8: i64 = 0
+          __off_8 = std.core.write_string_at(__buf_7, __off_8, "parity ")
+          __off_8 = std.core.write_bool(__buf_7, __off_8, snippet.parity(7))
+          __off_8 = std.core.write_string_at(__buf_7, __off_8, " ")
+          __off_8 = std.core.write_bool(__buf_7, __off_8, snippet.parity(8))
+          std.core.finish_buffer(__buf_7, __off_8)
+      } :string)
+      std.console.println<string>(concat_2("boiling ", std.core.f64.to_string(f64(snippet.boiling_point()))))
+      __tup_9: [i32, CPointer | null] = snippet.lookup(1)
+      hit: i32 = __tup_9._0
+      found: CPointer | null = __tup_9._1
+      std.console.println<string>({
+          __buf_10: Buffer = std_core$Intrinsic$new_byte_buffer(i64(36))
+          __off_11: i64 = 0
+          __off_11 = std.core.write_string_at(__buf_10, __off_11, "lookup 1: ")
+          __off_11 = std.core.write_int(__buf_10, __off_11, hit)
+          __off_11 = std.core.write_string_at(__buf_10, __off_11, " ")
+          __off_11 = std.core.write_bool(__buf_10, __off_11, found == snippet.anchor())
+          std.core.finish_buffer(__buf_10, __off_11)
+      } :string)
+      __tup_12: [i32, CPointer | null] = snippet.lookup(2)
+      miss: i32 = __tup_12._0
+      nothing: CPointer | null = __tup_12._1
+      std.console.println<string>({
+          __buf_13: Buffer = std_core$Intrinsic$new_byte_buffer(i64(36))
+          __off_14: i64 = 0
+          __off_14 = std.core.write_string_at(__buf_13, __off_14, "lookup 2: ")
+          __off_14 = std.core.write_int(__buf_13, __off_14, miss)
+          __off_14 = std.core.write_string_at(__buf_13, __off_14, " ")
+          __off_14 = std.core.write_bool(__buf_13, __off_14, nothing is null)
+          std.core.finish_buffer(__buf_13, __off_14)
+      } :string)
+      split: fn(f64) -> [f64, i32] = snippet.frexp
+      __tup_15: [f64, i32] = snippet.frexp(4.0)
+      half: f64 = __tup_15._0
+      two: i32 = __tup_15._1
+      std.console.println<string>({
+          __p_16: string = std.core.f64.to_string(half)
+          __buf_17: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27) +% std_core$Intrinsic$byte_len(__p_16))
+          __off_18: i64 = 0
+          __off_18 = std.core.write_string_at(__buf_17, __off_18, "value ")
+          __off_18 = std.core.write_string_at(__buf_17, __off_18, __p_16)
+          __off_18 = std.core.write_string_at(__buf_17, __off_18, " ")
+          __off_18 = std.core.write_int(__buf_17, __off_18, two)
+          std.core.finish_buffer(__buf_17, __off_18)
+      } :string)
+      return 0
+  }
+  snippet$frexp$extern_import :: fn(x: f64, exponent: i64[]) -> f64
+  snippet$sum_and_product$extern_import :: fn(a: i32, b: i32, sum: i64[], product: i64[]) -> void
+  snippet$parity$extern_import :: fn(n: i32, even: u64[]) -> void
+  snippet$boiling_point$extern_import :: fn(celsius: Celsius[]) -> void
+  snippet$lookup$extern_import :: fn(key: i32, found: (CPointer | null)[]) -> i32
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+  snippet$Celsius$Equals$equals :: fn(self: Celsius, other: Celsius) -> bool {
+      self == other
+  }
+  snippet$Celsius$Equals$equals$guard :: fn(self: Celsius, other: Any) -> bool {
+      (other is Celsius) && snippet$Celsius$Equals$equals(self, Celsius(other))
+  }
+  vtable std.core.Equals.equals for Celsius  snippet$Celsius$Equals$equals$guard
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    const POW5_128: u64[]  data pool #0
+    fn std.core.b2u  // std_core$b2u
+    fn std.core.chosen  // std_core$chosen
+    fn std.core.decimal_exponent  // std_core$decimal_exponent
+    fn std.core.decimal_width  // std_core$decimal_width
+    fn std.core.f64.to_string  // std_core$f64$Display$to_string
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.floor_log10_pow2  // std_core$floor_log10_pow2
+    fn std.core.floor_log10_three_quarters_pow2  // std_core$floor_log10_three_quarters_pow2
+    fn std.core.floor_log2_pow10  // std_core$floor_log2_pow10
+    fn std.core.format_f64  // std_core$format_f64
+    fn std.core.insert_point  // std_core$insert_point
+    fn std.core.minus_shifted  // std_core$minus_shifted
+    fn std.core.plus_shifted  // std_core$plus_shifted
+    fn std.core.power_of_ten  // std_core$power_of_ten
+    fn std.core.render  // std_core$render
+    fn std.core.round_to_odd  // std_core$round_to_odd
+    fn std.core.shifted  // std_core$shifted
+    fn std.core.shortest_between  // std_core$shortest_between
+    fn std.core.shortest_f64  // std_core$shortest_f64
+    fn std.core.shortest_f64_at  // std_core$shortest_f64_at
+    fn std.core.umul128  // std_core$umul128
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_decimal  // std_core$write_decimal
+    fn std.core.write_digits  // std_core$write_digits
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std.core.write_zeros  // std_core$write_zeros
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

@@ -222,6 +222,8 @@
     fn std.core.write_int  // std_core$write_int
     fn std.core.write_string_at  // std_core$write_string_at
     fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
     fn std_core$CollectorStatistic$Equals$equals
     fn std_core$CollectorStatistic$Equals$equals$guard
     fn std_core$DecoratorTarget$Equals$equals
@@ -335,7 +337,5 @@
     fn system_posix$Fd$Equals$equals
     fn system_posix$Fd$Equals$equals$guard
   system/windows
-    fn system_windows$PipeHandle$Equals$equals
-    fn system_windows$PipeHandle$Equals$equals$guard
     fn system_windows$SocketHandle$Equals$equals
     fn system_windows$SocketHandle$Equals$equals$guard

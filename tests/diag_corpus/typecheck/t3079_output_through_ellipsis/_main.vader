@@ -1,0 +1,11 @@
+// T3079: an output after a `...` written alone.
+//
+// The parameters after it go through the `...` of the C prototype, and none is
+// an output, a value the call returns.
+module "snippet"
+
+@c_header("<fcntl.h>")
+@extern(symbol = "fcntl")
+returned :: fn(fd: i32, command: i32, ..., @c(.Out) flags: i32) -> i32
+
+main :: fn() -> i32 { return 0 }

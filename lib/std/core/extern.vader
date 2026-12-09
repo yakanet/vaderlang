@@ -5,7 +5,8 @@
 // (`@extern(RAYLIB, "InitWindow")`). Only the module of an imported WIT
 // interface declares the functions of a `WasmInterface`; a `WasmReadable` and a
 // `WasmFuture` stand there for the WIT `stream` and `future` they return, which
-// no other Vader type spells. The compiler evaluates the constant when it builds, so its fields may
+// no other Vader type spells. A `CResource` is a pointer C hands out and takes
+// back, which every call that passes it checks. The compiler evaluates the constant when it builds, so its fields may
 // depend on the target through `VADER_OS` and `VADER_ARCH`. Part of `std/core`:
 // no import names it.
 
@@ -14,15 +15,15 @@ module "std/core"
 /// A C library that `@extern` declarations come from.
 ///
 /// A native build adds what it lists to the compilation and the link, and only
-/// when one of the library's functions is reached. The interpreter opens it by
-/// `name`, or, when it ships `archives`, calls it through adapters compiled with
-/// them.
+/// when one of the library's functions is reached. The interpreter opens `name`,
+/// then each library `system` lists, or, when it ships `archives`, calls it
+/// through adapters compiled with them.
 export CLibrary :: struct {
-    /// What the interpreter opens: `lib<name>.dylib`, `lib<name>.so` or
+    /// What the interpreter opens first: `lib<name>.dylib`, `lib<name>.so` or
     /// `<name>.dll`, the running process when empty, and what its adapters link
     /// when there are no `archives`. A native build links what `archives` and
     /// `system` list.
-    name: string
+    name: string = ""
     /// The headers declaring the library's functions, each written as
     /// `@c_header` writes it. They serve every `@extern` naming the library
     /// without a `@c_header` of its own.
@@ -36,6 +37,25 @@ export CLibrary :: struct {
     /// What the platform provides: a library by name (`"GL"` links `-lGL`), or an
     /// Apple framework by its bundle name (`"Cocoa.framework"`).
     system: string[] = []
+    /// What the library is made of, for both engines: a shared library by name
+    /// (`"sqlite3"`), which a native build links (`-lsqlite3`) and the
+    /// interpreter opens, an archive shipped with the binding (`CArchive`), or an
+    /// Apple framework (`CFramework`). The interpreter looks a function up in
+    /// each shared library and framework in turn, and calls the functions of a
+    /// library that links an archive through adapters compiled with it.
+    link: (string | CArchive | CFramework)[] = []
+}
+
+/// A static archive a `CLibrary` links, shipped with the binding.
+export CArchive :: struct {
+    /// Relative to the module declaring the constant.
+    path: string
+}
+
+/// An Apple framework a `CLibrary` links, by its bundle name without
+/// `.framework` (`"Cocoa"`).
+export CFramework :: struct {
+    name: string
 }
 
 /// An interface of the component model, as WIT names it:
@@ -64,3 +84,34 @@ export WasmReadable :: struct<T> {
 export WasmFuture :: struct<T> {
     handle: i32
 }
+
+/// A pointer C hands out and a function of its library takes back. A distinct
+/// type over it names one kind of resource, and `@c(.Frees)` marks the parameter
+/// of the function that takes it back:
+///
+/// ```
+/// Sqlite3 :: CResource
+///
+/// @extern(SQLITE, "sqlite3_close")
+/// sqlite3_close :: fn(@c(.Frees) db: Sqlite3 | null) -> i32
+/// ```
+///
+/// A call that passes a resource C already took back stops the program, and so
+/// does taking it back twice, or taking back one C only lent (`@c(.Lent)` on the
+/// result that hands it out). Vader code reads the address only as an integer,
+/// `i64(r)`, and two resources are equal (`==`) when they hold the same one.
+export CResource :: struct {
+    /// What C handed out.
+    @internal
+    address: CPointer | null = null
+    /// Whether a function C takes it back through (`@c(.Frees)`) did.
+    @internal
+    freed: bool = false
+    /// Whether C only lent it (`@c(.Lent)`): nothing takes it back.
+    @internal
+    lent: bool = false
+}
+
+// The same object of the system, whether or not either was taken back: two
+// resources made of one address hold their state apart.
+CResource implements Equals -> self.address == other.address

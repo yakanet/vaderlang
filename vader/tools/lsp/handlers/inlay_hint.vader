@@ -244,21 +244,49 @@ emit_operator_hint :: fn(
     out.push(build_hint(anchor.line, anchor.character, label, .None))
 }
 
-/// Emit the inferred-type hint for a `let` binding.
-///
-/// Currently handles the `SimpleBinding` case ; tuple-destructuring
-/// bindings are skipped (each leaf would need its own hint, and the
-/// static type isn't always useful on the destructure itself).
+/// Emit the inferred-type hints of a `let` binding: in its operator for one
+/// name, after each name it destructures (`[rc: i32, db: Db] :: open(path)`).
 emit_let_hint :: fn(ls: AST.LetStmt, ctx: HintCtx, out: JsonValue[]) -> void {
     match sb :: ls.binding {
         is AST.SimpleBinding -> {
-            ty :: ctx.typed.local_types[sb.name_span.hash()] else return
-            if ty is UnresolvedType { return }
-            if is_free_numeric(ty)  { return }
+            ty :: hinted_local_type(ctx, sb.name_span) else return
             emit_operator_hint(ctx, sb.name_span, ls.value.span, display_type(ty), out)
         }
-        _                    -> {}
+        is AST.TupleBinding -> emit_element_hints(sb, ctx, out)
+        is AST.WildcardBinding | AST.RestBinding -> {}
     }
+}
+
+/// Push `: T` after each name `binding` destructures, nested ones included.
+emit_element_hints :: fn(binding: AST.TupleBinding, ctx: HintCtx, out: JsonValue[]) -> void {
+    for element in binding.elements {
+        match element {
+            is AST.SimpleBinding -> emit_name_hint(element.name_span, ctx, out)
+            // A rest is typed under its whole span, `...` included, which ends
+            // where its name does.
+            is AST.RestBinding -> emit_name_hint(element.span, ctx, out)
+            is AST.TupleBinding -> emit_element_hints(element, ctx, out)
+            is AST.WildcardBinding -> {}
+        }
+    }
+}
+
+// Push `: T` right after the local typed under `typed_at`, which ends with its
+// name.
+emit_name_hint :: fn(typed_at: Span, ctx: HintCtx, out: JsonValue[]) -> void {
+    ty :: hinted_local_type(ctx, typed_at) else return
+    anchor :: anchor_at(ctx.li, typed_at.end)
+    out.push(build_hint(anchor.line, anchor.character, ": ${display_type(ty)}", .None))
+}
+
+// The type the local typed under `typed_at` took, when a hint should show it: not
+// for one that failed to type, nor a free literal no slot settled.
+hinted_local_type :: fn(ctx: HintCtx, typed_at: Span) -> Type | null {
+    ty :: ctx.typed.local_types[typed_at.hash()] else return null
+    if ty is UnresolvedType || is_free_numeric(ty) {
+        return null
+    }
+    return ty
 }
 
 /// Same shape as `emit_let_hint`, but for top-level `ConstDecl`. The

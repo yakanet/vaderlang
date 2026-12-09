@@ -1,0 +1,44 @@
+// T3050: `@c(length = ...)` on a declaration whose result it cannot count.
+//
+// The call copies the array of numbers, `bool` or `char` C's result points to,
+// as many elements as `@c(length = ...)` says: a parameter, read once C returned, or an
+// integer literal. A `string` ends at its NUL, an array `@c(frees = ...)` copies needs a
+// length, and a function with a Vader body has no result C hands out.
+module "snippet"
+
+@c_header("<stdlib.h>")
+@extern(symbol = "free")
+release :: fn(p: CPointer) -> void
+
+@c_header("<string.h>")
+@extern(symbol = "strdup")
+counted_string :: fn(s: string) -> @c(length = 4, frees = release) string
+
+@c_header("<stdlib.h>")
+@extern(symbol = "malloc")
+uncounted :: fn(size: u64) -> @c(frees = release) i32[]
+
+@c_header("<stdlib.h>")
+@extern(symbol = "malloc")
+names :: fn(size: u64) -> @c(length = 2) string[]
+
+@c_header("<stdlib.h>")
+@extern(symbol = "getenv")
+by_name :: fn(name: string) -> @c(length = name) u8[]
+
+@c_header("<stdlib.h>")
+@extern(symbol = "malloc")
+limited :: fn(size: u64) -> @c(length = LIMIT) u8[]
+
+LIMIT :: 4
+
+pair :: fn() -> @c(length = 2) i32[] = [1, 2]
+
+main :: fn() -> i32 {
+    counted_string("a")
+    uncounted(8)
+    names(16)
+    by_name("HOME")
+    limited(4)
+    return pair()[0]
+}

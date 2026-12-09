@@ -1,0 +1,11 @@
+# Typecheck
+
+## tests/snippets/extern_refused_declared
+  FnDecl         consume              :: fn(Opaque) -> void
+  FnDecl         main                 :: fn() -> i32
+  StructDecl     Opaque               :: Opaque
+  expr 14:12    StringLitExpr  :: string
+  expr 15:18    StringLitExpr  :: string
+  expr 19:13    StringLitExpr  :: string
+  expr 19:5     CallExpr       :: void
+  expr 19:5     IdentExpr      :: fn(T) -> void

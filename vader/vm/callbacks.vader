@@ -1,0 +1,224 @@
+// vader/vm/callbacks: a C callee calling a Vader function the VM runs.
+//
+// The VM holds a function as an index, with no machine code to hand C. The
+// runtime holds two pools of C functions at fixed addresses instead
+// (`runtime/c/rt/ffi.c`): one returning a word, one a `double`. Each forwards
+// its number, six word arguments and six floating ones to `enter_callback`,
+// which runs the function bound to that slot on a fresh register file, on the
+// thread C called from, and returns the bits of its result. A slot a test binds
+// stays bound until the test has returned (`exec_fn`); one a program binds, until
+// another program starts in the process (`exec_entry`), so that an `atexit`
+// handler may still call it once `main` has returned.
+//
+// C passes words and floats in registers of their own on SysV and AAPCS64, so a
+// slot reads the arguments of each class in order, whatever the callback
+// interleaves. Windows on x64 places them by rank instead: a callback taking a
+// float is refused there.
+
+module "vader/vm"
+
+bc :: import "vader/core/bytecode"
+
+import "std/abort"
+import "std/iter"
+import "std/target"
+import "vader/core/mangle"
+
+@c_header("vader.h")
+@extern(symbol = "vader_vm_set_callback_entry")
+set_callback_entry :: fn(
+    entry: fn(i64, i64, i64, i64, i64, i64, i64, f64, f64, f64, f64, f64, f64) -> i64,
+) -> void
+
+@c_header("vader.h")
+@extern(symbol = "vader_vm_callback_slot")
+callback_slot :: fn(slot: i64, name: string) -> i64
+
+// How many slots each pool holds: `VADER_VM_CALLBACK_SLOTS`.
+SLOTS :: 32
+
+// How many arguments of each class a slot forwards.
+WORDS :: 6
+
+// A function a slot runs, in the state it runs in.
+Binding :: struct {
+    state: VmState
+    function: i32
+    /// The address C calls.
+    address: i64
+}
+
+// What each slot runs, by slot number: those returning a word, then those
+// returning a float. A slot is null until bound, and again once its run ended.
+@singleton
+vm_callbacks :: fn() -> (Binding | null)[] = (2 * SLOTS).filled(() -> null)
+
+/// The C address a callee calls to run function `function` of `state`.
+///
+/// @param state     the program the VM runs.
+/// @param function  the index of the function C receives.
+/// @return          the address of the slot bound to it.
+/// @error           `Trap` when the function's signature is one no slot
+///                  forwards, or every slot of its pool is bound.
+@target
+callback_address :: fn(state: VmState, function: i32) -> i64 | Trap =
+    Trap { .message = "C receives a Vader function, and this host runs no C" }
+
+@target(.Linux, .Darwin, .Windows)
+callback_address :: fn(state: VmState, function: i32) -> i64 | Trap {
+    signature :: state.bc.functions[function].signature
+    name :: mangle_last_segment(state.bc.functions[function].name)
+    unforwarded :: unforwarded_reason(signature) else {
+        return bind(state, function, bc.is_float_val(bc.bc_single_result(signature)), name)
+    }
+    return Trap { .message = "C receives the Vader function `${name}`, ${unforwarded}" }
+}
+
+// Free the slots bound to functions of the states `released` picks, whose entry
+// has returned and whose threads have ended: C must not call them any more.
+release_callbacks :: fn(released: fn(VmState) -> bool) -> void {
+    slots :: vm_callbacks()
+    for slot in 0..<slots.len() {
+        binding :: slots[slot]
+        if binding != null && released(binding.state) {
+            slots[slot] = null
+        }
+    }
+}
+
+// Why no slot forwards a call of `signature`, or null.
+unforwarded_reason :: fn(signature: bc.BcSignature) -> string | null {
+    floats :: signature.params.filter(bc.is_float_val).count()
+    words :: signature.params.len() - floats
+    if words > WORDS || floats > WORDS {
+        return "and the VM forwards at most ${WORDS} arguments of each class to one"
+    }
+    if floats > 0 && current_os() == .Windows && current_arch() == .X86_64 {
+        return "whose float arguments Windows on x64 passes where the VM does not read them"
+    }
+    return null
+}
+
+// The address of the slot of the pool `floating` bound to `function` of
+// `state`, bound now if none is.
+bind :: fn(state: VmState, function: i32, floating: bool, name: string) -> i64 | Trap {
+    slots :: vm_callbacks()
+    first :: if floating { SLOTS } else { 0 }
+    free: i64 = -1
+    for slot in first..<first + SLOTS {
+        binding :: slots[slot]
+        if binding == null {
+            if free < 0 {
+                free = slot
+            }
+        } else if binding.state === state && binding.function == function {
+            return binding.address
+        }
+    }
+    if free < 0 {
+        return Trap {
+            .message = "C receives the Vader function `${name}`, and the VM has no callback slot left",
+        }
+    }
+    set_callback_entry(enter_callback)
+    address :: callback_slot(free, name)
+    slots[free] = Binding { .state, .function, .address }
+    return address
+}
+
+// What slot `slot` runs when C calls it with the words `a0` to `a5` and the
+// floats `f0` to `f5`: the bits of the result of the function bound to it.
+enter_callback :: fn(
+    slot: i64,
+    a0: i64,
+    a1: i64,
+    a2: i64,
+    a3: i64,
+    a4: i64,
+    a5: i64,
+    f0: f64,
+    f1: f64,
+    f2: f64,
+    f3: f64,
+    f4: f64,
+    f5: f64,
+) -> i64 {
+    binding :: vm_callbacks()[slot] else panic(
+        "C called a callback slot of the VM that nothing is bound to",
+    )
+    state :: binding.state
+    signature :: state.bc.functions[binding.function].signature
+    words :: [a0, a1, a2, a3, a4, a5]
+    floats :: [f0, f1, f2, f3, f4, f5]
+    m :: empty_machine(null)
+    reserve_registers(m, state.reg.functions[binding.function].registers)
+    word: i64 = 0
+    float: i64 = 0
+    for i in 0..<signature.params.len() {
+        kind :: signature.params[i]
+        if bc.is_float_val(kind) {
+            set_register(m, i, float_argument(kind, floats[float]))
+            float += 1
+        } else {
+            set_register(m, i, word_argument(kind, words[word]))
+            word += 1
+        }
+    }
+    outcome :: reg_call(state, state.reg, m, binding.function, 0, 0, 0, false) else {
+        unwind(state, state.reg, m, false)
+        panic("in a callback C called: ${outcome.message}")
+    }
+    result :: bc.bc_single_result(signature)
+    if result == .Void {
+        return 0
+    }
+    width :: i64(bc.size_of_val_type(result))
+    bits :: lent_word(register_value(m, 0), width, 0, "a callback", "result")
+        else panic("in a callback C called: ${bits.message}")
+    return i64(bits)
+}
+
+// The argument of class `kind` C passed as the word `word`. A callback's one
+// boxed parameter is a `CPointer | null`, which NULL leaves null.
+word_argument :: fn(kind: bc.ValType, word: i64) -> Value {
+    if kind == .String {
+        return StringVal(c_string(word))
+    }
+    if kind == .Any {
+        return or_null_pointer(I64Val(word), true)
+    }
+    return scalar_value(kind, word)
+}
+
+// The argument of class `kind` C passed in a floating register read as `value`:
+// an `f32` holds the low half of its bits.
+float_argument :: fn(kind: bc.ValType, value: f64) -> Value {
+    if kind == .F32 {
+        return F64Val(float_from_bits(value.to_bits(), 4))
+    }
+    return F64Val(value)
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_callbacks_a_program_binds_outlive_its_main :: fn() -> void {
+    module :: main_module(["module demo", "type 0 scalar i32", "fn 0 main () -> i32"], [
+        "i32.const 0",
+        "return",
+    ]) else return
+    first :: prepared(module) else return
+    second :: prepared(module) else return
+    slots :: vm_callbacks()
+    slots[0] = Binding { .state = first, .function = 0, .address = 0 }
+
+    ran_first :: exec(first, [])
+    assert(ran_first is Ok, "the first program runs")
+    assert(slots[0] != null, "a slot the program bound stays bound once its `main` returned")
+
+    ran_second :: exec(second, [])
+    assert(ran_second is Ok, "the second program runs")
+    assert(slots[0] == null, "another program starting frees the slot")
+}

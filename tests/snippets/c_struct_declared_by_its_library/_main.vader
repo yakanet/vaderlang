@@ -1,0 +1,26 @@
+// A mirror whose C type only its own library declares, crossing a call of
+// another library: `memset` comes with `<string.h>`, which knows nothing of
+// `tally_t`, so the native build reads the type from `TALLY`'s header.
+
+module "snippet"
+
+import "std/console"
+
+STRINGS :: CLibrary { .name = "", .headers = ["<string.h>"] }
+TALLY :: CLibrary { .name = "", .headers = ["helper.h"] }
+
+@c_struct(TALLY, "tally_t")
+Tally :: struct {
+    hits:   i32
+    misses: i32
+}
+
+@extern(STRINGS, "memset")
+clear :: fn(@c(.Writes) tally: Tally, value: i32, size: u64) -> void
+
+main :: fn() -> i32 {
+    tally :: Tally { .hits = 3, .misses = 4 }
+    clear(tally, 0, 8)
+    println("hits ${tally.hits}, misses ${tally.misses}")
+    return 0
+}

@@ -3,8 +3,8 @@
 // This module holds ONLY the vocabulary, because two very different things need
 // to speak it and they live in different layers:
 //
-//   - `VADER_OS` / `VADER_ARCH`: the COMPILATION target, baked at build time,
-//     and what `@target` filters on.
+//   - `VADER_OS` / `VADER_ARCH`, and `VADER_TARGET` their pair: the COMPILATION
+//     target, baked at build time, and what `@target` filters on.
 //   - `current_os()`: the OS the program is actually RUNNING on, answered at
 //     runtime by the C runtime.
 //
@@ -48,6 +48,27 @@ export Arch :: enum(u8) {
     X86_64,
     Arm64,
     Wasm32,
+}
+
+/// An operating system on an architecture: what `VADER_TARGET` names, so that one
+/// `match` chooses by both (`.LinuxArm64`). Every pair `--target=` accepts has a
+/// variant, those no toolchain builds for included.
+export Platform :: enum {
+    WindowsX86_64,
+    WindowsArm64,
+    WindowsWasm32,
+    LinuxX86_64,
+    LinuxArm64,
+    LinuxWasm32,
+    DarwinX86_64,
+    DarwinArm64,
+    DarwinWasm32,
+    WasiX86_64,
+    WasiArm64,
+    WasiWasm32,
+    BrowserX86_64,
+    BrowserArm64,
+    BrowserWasm32,
 }
 
 // Canonical spelling, and the one the `<os>-<arch>` command-line form uses.

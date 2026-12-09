@@ -4,14 +4,14 @@ module "snippet"
 @extern(symbol = "malloc")
 c_malloc :: fn(n: u64) -> CPointer
 
-// Reading a `CPointer` as a 64-bit integer is allowed: it is the only
-// way to test a non-NULL failure sentinel. Everything around it is not:
-// fabricating a pointer from an integer, and reading one into a target too
-// narrow to hold an address.
+// A `CPointer` reads as a 64-bit integer and is built from one: the sentinels
+// that are not NULL. An integer too narrow to hold an address converts neither
+// way.
 main :: fn() -> i32 {
     p :: c_malloc(16)
     a :: i64(p)
-    b :: CPointer(42)
+    narrow: i32: 42
+    b :: CPointer(narrow)
     c :: u8(p)
     return 0
 }

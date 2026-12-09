@@ -1,0 +1,9 @@
+// An `@extern` that lends C a callback, taken as a value: C receives the address
+// of the function each call names, so only a call of it can name one.
+module "snippet"
+
+@extern apply_to :: fn(f: fn(i32) -> i32, x: i32) -> i32
+
+call_with :: fn(g: fn(fn(i32) -> i32, i32) -> i32) -> i32 = g((x) -> x, 7)
+
+main :: fn() -> i32 = call_with(apply_to)

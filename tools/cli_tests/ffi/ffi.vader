@@ -40,11 +40,11 @@ WITHOUT_HEADER :: r"""
     import "std/console"
 
     @extern(symbol = "posix_spawnattr_getflags")
-    get_flags :: fn(attributes: u8[], @c_out flags: i16[]) -> i32
+    get_flags :: fn(attributes: u8[], @c(.Writes) flags: i16[]) -> i32
 
     @c_header("<spawn.h>")
     @extern(symbol = "posix_spawnattr_init")
-    init_attributes :: fn(@c_out attributes: u8[]) -> i32
+    init_attributes :: fn(@c(.Writes) attributes: u8[]) -> i32
 
     main :: fn() -> i32 {
         attributes: u8[]: [0] * 512
@@ -100,7 +100,7 @@ first_cell_program :: fn(parameter: string, element: string) -> string = """
 
     import "std/console"
 
-    @c_struct("first_t")
+    @c_struct(name = "first_t")
     First :: struct { value: i32 }
 
     @c_header("first.h")
@@ -170,6 +170,69 @@ in_project :: fn(dir: string) = RunOptions {
     .timeout = LONG_TIMEOUT,
 }
 
+// ---- a resource in a mirror field -------------------------------------------
+
+// A resource in a field of a mirror a `CLibrary`'s function writes, which a
+// native build compiles in a C unit of the library's own, with no other header
+// in sight: `gmtime_r` writes `tm_zone`, the name of a zone the library keeps.
+RESOURCE_FIELD :: r"""
+    module "main"
+
+    import "std/console"
+
+    LIBC :: CLibrary { .name = "c", .headers = ["<time.h>"] }
+
+    Zone :: CResource
+
+    @c_struct(name = "struct tm")
+    Tm :: struct {
+        tm_sec:    i32 = 0
+        tm_min:    i32 = 0
+        tm_hour:   i32 = 0
+        tm_mday:   i32 = 0
+        tm_mon:    i32 = 0
+        tm_year:   i32 = 0
+        tm_wday:   i32 = 0
+        tm_yday:   i32 = 0
+        tm_isdst:  i32 = 0
+        tm_gmtoff: i64 = 0
+        tm_zone:   Zone | null = null
+    }
+
+    @extern(LIBC, "gmtime_r")
+    gmtime :: fn(@c(.Reads) time: i64, @c(.Writes) out: Tm) -> CPointer | null
+
+    main :: fn() -> i32 {
+        day :: Tm {}
+        gmtime(86400, day)
+        println("${day.tm_mday} ${day.tm_zone != null}")
+        return 0
+    }
+    """
+
+// ---- callbacks --------------------------------------------------------------
+
+// A callback C calls once `main` has returned, from an `atexit` handler.
+AT_EXIT :: r"""
+    module "main"
+
+    import "std/console"
+
+    STDLIB :: CLibrary { .name = "", .headers = ["<stdlib.h>"] }
+
+    @extern(STDLIB, "atexit")
+    at_exit :: fn(handler: fn() -> void) -> i32
+
+    goodbye :: fn() -> void {
+        println("goodbye")
+    }
+
+    main :: fn() -> i32 {
+        println("registered ${at_exit(goodbye)}")
+        return 0
+    }
+    """
+
 // ---- tests ----------------------------------------------------------------
 
 import "std/testing"
@@ -187,6 +250,22 @@ test_an_extern_with_no_header_compiles_beside_a_header_declaring_it_otherwise ::
         output :: built_output(entry, flags, executable_path("${dir}/app"))
             else panic(output.message())
         assert_eq(output, "0 0 0\n")
+    }
+}
+
+@test
+test_a_resource_field_crosses_in_the_unit_of_its_library :: fn() -> void {
+    // `struct tm` has no `tm_zone` under Windows.
+    if current_os() == .Windows || !has_cc() {
+        return
+    }
+    dir :: scratch_dir("ffi_resource_field")
+    entry :: "${dir}/main.vader"
+    assert_succeeds(write_file(entry, RESOURCE_FIELD))
+    for flags in BUILD_MODES {
+        output :: built_output(entry, flags, executable_path("${dir}/app"))
+            else panic(output.message())
+        assert_eq(output, "2 true\n")
     }
 }
 
@@ -218,7 +297,7 @@ test_an_element_type_of_another_width_fails_every_path :: fn() -> void {
     if !has_cc() {
         return
     }
-    answers :: first_cell_paths("pointer_width", "@c_type(\"short\") @c_out cells: i16[]", "i16")
+    answers :: first_cell_paths("pointer_width", "@c(.Writes, type = \"short\") cells: i16[]", "i16")
     assert_each_refused(answers, "incompatible pointer type")
 }
 
@@ -235,7 +314,7 @@ test_a_parameter_the_header_accepts_passes_every_path :: fn() -> void {
     if !has_cc() {
         return
     }
-    answers :: first_cell_paths("pointer_match", "@c_type(\"int\") @c_out cells: i32[]", "i32")
+    answers :: first_cell_paths("pointer_match", "@c(.Writes, type = \"int\") cells: i32[]", "i32")
     for answer in answers {
         answered :: succeeded(answer) else panic(answered.message())
     }
@@ -281,6 +360,21 @@ test_runs_started_together_share_one_adapter_library :: fn() -> void {
     kept :: read_dir("${dir}/build/ffi") else panic(kept.message())
     assert_eq(kept.len(), 1)
     assert(exists("${dir}/build/ffi/${kept[0]}/built"), "a whole library")
+}
+
+@test
+test_vader_run_calls_a_callback_c_calls_after_main :: fn() -> void {
+    // glibc and the Windows CRT link `atexit` into each program from a static
+    // library: neither `libc.so.6` nor `ucrtbase.dll` exports one for the
+    // interpreter to call.
+    if current_os() != .Darwin {
+        return
+    }
+    entry :: scratch_source("ffi_at_exit", AT_EXIT)
+    ran :: run_vader(["run", entry], RunOptions { .timeout = LONG_TIMEOUT }) else panic(ran.message())
+    assert_eq(ran.stderr, "")
+    assert_eq(ran.stdout, "registered 0\ngoodbye\n")
+    assert_eq(ran.exit, 0)
 }
 
 @test

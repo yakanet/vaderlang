@@ -587,6 +587,51 @@ void* vader_ffi_open_path(const char* path) {
     return dlopen(path, RTLD_NOW | RTLD_LOCAL);
 }
 
+#if defined(__linux__)
+/* The library `script`, a GNU ld script, stands for: the first file it names
+ * whose name starts with `prefix` (`libm.so` in `GROUP ( /lib/.../libm.so.6
+ * AS_NEEDED ( ... ) )`), opened; NULL when it names none that opens. */
+static void* open_named_in_script(const char* script, const char* prefix) {
+    size_t prefix_length = strlen(prefix);
+    for (const char* at = strchr(script, '/'); at != NULL; at = strchr(at + 1, '/')) {
+        /* A path starts a word: `/` after a blank or a parenthesis. */
+        if (at > script && !isspace((unsigned char) at[-1]) && at[-1] != '(') { continue; }
+        size_t length = strcspn(at, " \t\r\n()");
+        char path[1024];
+        if (length >= sizeof path) { continue; }
+        memcpy(path, at, length);
+        path[length] = '\0';
+        const char* file = strrchr(path, '/') + 1;
+        if (strncmp(file, prefix, prefix_length) != 0) { continue; }
+        void* library = dlopen(path, RTLD_LAZY);
+        if (library != NULL) { return library; }
+    }
+    return NULL;
+}
+
+/* glibc ships some libraries as a GNU ld script (`libm.so`, `libc.so`), which
+ * the linker follows and `dlopen` refuses: open the library it names, as the
+ * native link of the same name does. `dlerror` names the file `dlopen` read,
+ * first: "/usr/lib/x86_64-linux-gnu/libm.so: invalid ELF header". */
+static void* open_through_linker_script(const char* file_name) {
+    const char* error = dlerror();
+    if (error == NULL || error[0] != '/') { return NULL; }
+    const char* end = strstr(error, ": ");
+    char path[1024];
+    if (end == NULL || (size_t) (end - error) >= sizeof path) { return NULL; }
+    memcpy(path, error, (size_t) (end - error));
+    path[end - error] = '\0';
+    FILE* file = fopen(path, "r");
+    if (file == NULL) { return NULL; }
+    char script[4096];
+    size_t count = fread(script, 1, sizeof script - 1, file);
+    fclose(file);
+    script[count] = '\0';
+    if (strstr(script, "GROUP") == NULL && strstr(script, "INPUT") == NULL) { return NULL; }
+    return open_named_in_script(script, file_name);
+}
+#endif
+
 void* vader_ffi_open(const char* name) {
     if (name == NULL || name[0] == '\0') {
         /* The running process: where a libc symbol lives. */
@@ -599,7 +644,11 @@ void* vader_ffi_open(const char* name) {
     int n = snprintf(buf, sizeof buf, "lib%s.so", name);
 #endif
     if (n < 0 || (size_t) n >= sizeof buf) { return NULL; }
-    return dlopen(buf, RTLD_LAZY);
+    void* library = dlopen(buf, RTLD_LAZY);
+#if defined(__linux__)
+    if (library == NULL) { library = open_through_linker_script(buf); }
+#endif
+    return library;
 }
 
 void* vader_ffi_symbol(void* lib, const char* symbol) {

@@ -1,0 +1,22 @@
+// The `@c` of an `@extern` that is the body of a `@target` group crosses with
+// it: C writes `out` through a `char *`, and `size` is the `size_t` the
+// native build checks. Both are written on the body, not on the declaration.
+
+module "snippet"
+
+import "std/console"
+
+@target
+@c_header("helper.h")
+fill :: fn(out: u8[], size: u64) -> i32
+
+@target(.Darwin, .Linux, .Windows)
+@extern(symbol = "fill")
+fill :: fn(@c(.Writes) out: u8[], @c(type = "size_t") size: u64) -> i32
+
+main :: fn() -> i32 {
+    out: u8[]: [0] * 4
+    written :: fill(out, 4)
+    println("${written}: ${bytes_to_string(out[0..<written])}")
+    return 0
+}

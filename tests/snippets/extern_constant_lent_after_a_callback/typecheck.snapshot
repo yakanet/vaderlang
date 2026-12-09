@@ -1,0 +1,26 @@
+# Typecheck
+
+## tests/snippets/extern_constant_lent_after_a_callback
+  FnDecl         count_matching       :: fn(i32[], i64, fn(i32) -> i32) -> i32
+  ConstDecl      EVENS_AND_ODDS       :: i32[]
+  FnDecl         is_even              :: fn(i32) -> i32
+  FnDecl         main                 :: fn() -> i32
+  expr 12:24    SeqLitExpr     :: i32[]
+  expr 14:32    IfExpr         :: i32
+  expr 14:35    BinaryExpr     :: bool
+  expr 14:35    BinaryExpr     :: i32
+  expr 14:35    IdentExpr      :: i32
+  expr 17:13    StringLitExpr  :: string
+  expr 17:22    CallExpr       :: i32
+  expr 17:22    IdentExpr      :: fn(i32[], i64, fn(i32) -> i32) -> i32
+  expr 17:37    IdentExpr      :: i32[]
+  expr 17:5     CallExpr       :: void
+  expr 17:5     IdentExpr      :: fn(T) -> void
+  expr 17:56    IdentExpr      :: fn(i32) -> i32
+  expr 18:13    StringLitExpr  :: string
+  expr 18:23    CallExpr       :: i32
+  expr 18:23    IdentExpr      :: fn(i32[], i64, fn(i32) -> i32) -> i32
+  expr 18:38    IdentExpr      :: i32[]
+  expr 18:5     CallExpr       :: void
+  expr 18:5     IdentExpr      :: fn(T) -> void
+  expr 18:57    IdentExpr      :: fn(i32) -> i32

@@ -1,0 +1,17 @@
+// A `CLibrary` that names no library of its own declares functions of the
+// program itself: the C it brings (`helper.c`) defines `twice`, which both
+// engines find, as they do for an `@extern` with no library.
+
+module "snippet"
+
+import "std/console"
+
+HELPER: CLibrary: CLibrary { .headers = ["helper.h"] }
+
+@extern(HELPER, "twice")
+twice :: fn(value: i32) -> i32
+
+main :: fn() -> i32 {
+    println("twice: ${twice(21)}")
+    return 0
+}

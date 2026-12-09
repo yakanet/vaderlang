@@ -1,0 +1,125 @@
+# Lower
+
+## snippet
+  snippet.counter_new :: fn(start: i32) -> Counter {  // snippet$counter_new
+      {
+          handed: CPointer | null = snippet$counter_new$extern_import(start)
+          if handed is null {
+              @unreachable("`counter_new` returned NULL, which its declaration does not allow")
+          }
+          Counter {
+              .address = handed,
+              .freed = false,
+              .lent = false,
+          }
+      } :Counter
+  }
+  snippet.counter_shared :: fn() -> Counter {  // snippet$counter_shared
+      {
+          handed: CPointer | null = snippet$counter_shared$extern_import()
+          if handed is null {
+              @unreachable("`counter_shared` returned NULL, which its declaration does not allow")
+          }
+          Counter {
+              .address = handed,
+              .freed = false,
+              .lent = true,
+          }
+      } :Counter
+  }
+  snippet.counter_next :: fn(counter: Counter) -> i32 {  // snippet$counter_next
+      snippet$counter_next$extern_import({
+          if counter.freed {
+              @unreachable("`counter_next`: `counter`, a `Counter`, was freed already")
+          }
+          counter.address
+      } :CPointer | null)
+  }
+  snippet.counter_close :: fn(counter: Counter) -> void {  // snippet$counter_close
+      {
+          snippet$counter_close$extern_import({
+              if counter.freed {
+                  @unreachable("`counter_close`: `counter`, a `Counter`, was freed already")
+              }
+              if counter.lent {
+                  @unreachable("`counter_close`: `counter`, a `Counter`, was only lent by C, which takes it back itself")
+              }
+              counter.address
+          } :CPointer | null)
+          counter.freed = true
+      }
+  }
+  snippet.main :: fn() -> i32 {  // snippet$main
+      owned: Counter = snippet.counter_new(1)
+      std.console.println<string>({
+          __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(27))
+          __off_1: i64 = 0
+          __off_1 = std.core.write_string_at(__buf_0, __off_1, "owned: ")
+          __off_1 = std.core.write_int(__buf_0, __off_1, snippet.counter_next(owned))
+          std.core.finish_buffer(__buf_0, __off_1)
+      } :string)
+      snippet.counter_close(owned)
+      shared: Counter = snippet.counter_shared()
+      std.console.println<string>({
+          __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(50))
+          __off_3: i64 = 0
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, "shared: ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.counter_next(shared))
+          __off_3 = std.core.write_string_at(__buf_2, __off_3, ", ")
+          __off_3 = std.core.write_int(__buf_2, __off_3, snippet.counter_next(shared))
+          std.core.finish_buffer(__buf_2, __off_3)
+      } :string)
+      snippet.counter_close(shared)
+      std.console.println<string>("shared taken back")
+      return 0
+  }
+  snippet$counter_new$extern_import :: fn(start: i32) -> CPointer | null
+  snippet$counter_shared$extern_import :: fn() -> CPointer | null
+  snippet$counter_next$extern_import :: fn(counter: CPointer | null) -> i32
+  snippet$counter_close$extern_import :: fn(counter: CPointer | null) -> void
+  concat_2 :: fn(p0: string, p1: string) -> string {
+      c0: i64 = std_core$Intrinsic$byte_len(p0)
+      c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)
+      buf: Buffer = std_core$Intrinsic$new_byte_buffer(c1)
+      std_core$Intrinsic$buffer_write_string(buf, i64(0), p0)
+      std_core$Intrinsic$buffer_write_string(buf, c0, p1)
+      std_core$Intrinsic$buffer_intern_string(buf, c1)
+  }
+
+## lowered in dependencies
+  std/console
+    fn std.console.println<string>  // std_console$println__string
+    fn std.console.write  // std_console$write
+    fn std.console.write_bytes  // std_console$write_bytes
+    fn std.console.write_text  // std_console$write_text
+    fn std_console$Stream$Equals$equals
+    fn std_console$Stream$Equals$equals$guard
+  std/core
+    fn std.core.finish_buffer  // std_core$finish_buffer
+    fn std.core.write_bool  // std_core$write_bool
+    fn std.core.write_int  // std_core$write_int
+    fn std.core.write_string_at  // std_core$write_string_at
+    fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CollectorStatistic$Equals$equals
+    fn std_core$CollectorStatistic$Equals$equals$guard
+    fn std_core$DecoratorTarget$Equals$equals
+    fn std_core$DecoratorTarget$Equals$equals$guard
+    fn std_core$Readiness$Equals$equals
+    fn std_core$Readiness$Equals$equals$guard
+    struct std.core.Buffer  // std_core$Buffer
+    struct std.core.CResource  // std_core$CResource
+  std/io
+    fn std_io$IOErrorKind$Equals$equals
+    fn std_io$IOErrorKind$Equals$equals$guard
+  std/target
+    fn std_target$Arch$Equals$equals
+    fn std_target$Arch$Equals$equals$guard
+    fn std_target$Os$Equals$equals
+    fn std_target$Os$Equals$equals$guard
+  std/time
+    fn std_time$Duration$Equals$equals
+    fn std_time$Duration$Equals$equals$guard
+    fn std_time$Monotonic$Equals$equals
+    fn std_time$Monotonic$Equals$equals$guard

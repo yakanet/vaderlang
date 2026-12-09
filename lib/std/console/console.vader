@@ -77,10 +77,11 @@ write_bytes :: fn(out: Stream, buf: u8[], count: i64) -> i32 {
 @target(.Windows)
 write_bytes :: fn(out: Stream, buf: u8[], count: i64) -> i32 {
     // A synchronous `WriteFile` writes everything or fails, so the count it
-    // reports adds nothing; it reads back all the same, for a caller that cares.
-    // Short writes belong to the overlapped path, unused here.
-    written: u32[]: [0]
-    if write_file(std_handle(out), buf, u32(count), written, null) {
+    // reports adds nothing. Short writes belong to the overlapped path, unused
+    // here.
+    handle :: std_handle(out) else return -1
+    [wrote, _] :: write_file(handle, buf, u32(count), null)
+    if wrote {
         return i32(count)
     }
     return -1
@@ -108,15 +109,15 @@ write_text :: fn(out: Stream, msg: string) -> bool {
     // which Win32 reports as a failure, and writes nothing either way.
     units: u16[]: [0] * size
     n :: multi_byte_to_wide_char(CP_UTF8, 0, msg, i32(size), units, i32(size))
-    if n > 0 {
-        written: u32[]: [0]
-        write_console_w(std_handle(out), units, u32(n), written, null)
+    handle :: std_handle(out)
+    if n > 0 && handle != null {
+        write_console_w(handle, units, u32(n), null)
     }
     return true
 }
 
-// The Win32 handle of `out`.
-std_handle :: fn(out: Stream) -> Handle = match out {
+// The Win32 handle of `out`, null when the process has none.
+std_handle :: fn(out: Stream) -> Handle | null = match out {
     .Stdout -> get_std_handle(STD_OUTPUT_HANDLE)
     .Stderr -> get_std_handle(STD_ERROR_HANDLE)
 }
@@ -137,9 +138,12 @@ stderr_is_console :: fn() -> bool = has_console_mode(std_handle(.Stderr))
 @singleton
 stdin_is_console :: fn() -> bool = has_console_mode(get_std_handle(STD_INPUT_HANDLE))
 
-has_console_mode :: fn(h: Handle) -> bool {
-    mode: u32[]: [0]
-    return get_console_mode(h, mode)
+has_console_mode :: fn(h: Handle | null) -> bool {
+    if h == null {
+        return false
+    }
+    [is_console, _] :: get_console_mode(h)
+    return is_console
 }
 
 // Sole I/O write primitive: appends `msg` to `out`, as text where the stream
@@ -334,9 +338,11 @@ read_ready :: fn(max: i64) -> u8[] | IOError {
     if stdin_is_console() {
         return read_console(max)
     }
+    // A process given no standard input has nothing to read.
+    input :: get_std_handle(STD_INPUT_HANDLE) else return END_OF_INPUT
     buf: u8[]: [0] * max
-    got: u32[]: [0]
-    if !read_file(get_std_handle(STD_INPUT_HANDLE), buf, u32(max), got, null) {
+    [filled, got] :: read_file(input, buf, u32(max), null)
+    if !filled {
         failed :: last_io_error("stdin read failed")
         // A pipe whose writer is gone has reached its end: reading it fails with
         // a broken pipe, where reading a file returns zero bytes.
@@ -346,10 +352,10 @@ read_ready :: fn(max: i64) -> u8[] | IOError {
         return failed
     }
     // A synchronous read returning true with zero bytes has reached end of file.
-    if got[0] == 0 {
+    if got == 0 {
         return END_OF_INPUT
     }
-    return buf[0..<i64(got[0])]
+    return buf[0..<i64(got)]
 }
 
 /// What a read at the end of stdin answers.
@@ -493,23 +499,20 @@ POLL_SLICE_MS: u32 : 5
 
 @target(.Windows)
 system_poll_stdin :: fn(timeout_ms: i32) -> bool {
-    h :: get_std_handle(STD_INPUT_HANDLE)
-    if i64(h) == INVALID_HANDLE {
-        return true
-    }
+    h :: get_std_handle(STD_INPUT_HANDLE) else return true
     if !await_stdin_reader(timeout_ms) {
         return false
     }
     waited: i32 = 0
     for {
-        avail: u32[]: [0]
         // False means not a pipe (console, redirected file) or the peer closed
         // it. Ready, so the next read proceeds or observes EOF, never a false
         // "idle" that could spin.
-        if !peek_named_pipe(h, null, 0, null, avail, null) {
+        [peeked, avail] :: peek_named_pipe(h, null, 0, null, null)
+        if !peeked {
             return true
         }
-        if avail[0] > 0 {
+        if avail > 0 {
             return true
         }
         if timeout_ms >= 0 && waited >= timeout_ms {

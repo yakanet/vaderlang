@@ -45,6 +45,8 @@
     fn std.core.write_int  // std_core$write_int
     fn std.core.write_string_at  // std_core$write_string_at
     fn std.core.write_unsigned  // std_core$write_unsigned
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
     fn std_core$CollectorStatistic$Equals$equals
     fn std_core$CollectorStatistic$Equals$equals$guard
     fn std_core$DecoratorTarget$Equals$equals
@@ -52,8 +54,9 @@
     fn std_core$Readiness$Equals$equals
     fn std_core$Readiness$Equals$equals$guard
     struct std.core.Buffer  // std_core$Buffer
+    struct std.core.CResource  // std_core$CResource
   std/io
-    const STDIN: Fd | PipeHandle | SocketHandle  inline
+    const STDIN: Fd | Handle | SocketHandle  inline
     fn std.io.classified_error  // std_io$classified_error
     fn std.io.describe_io_error_kind  // std_io$describe_io_error_kind
     fn std.io.descriptor_word  // std_io$descriptor_word
@@ -78,7 +81,5 @@
     fn system_posix$Fd$Equals$equals
     fn system_posix$Fd$Equals$equals$guard
   system/windows
-    fn system_windows$PipeHandle$Equals$equals
-    fn system_windows$PipeHandle$Equals$equals$guard
     fn system_windows$SocketHandle$Equals$equals
     fn system_windows$SocketHandle$Equals$equals$guard

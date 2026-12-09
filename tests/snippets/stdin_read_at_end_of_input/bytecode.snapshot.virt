@@ -8,16 +8,17 @@ type 5 scalar i64
 type 6 scalar bool
 type 7 scalar u8
 type 8 array 7
-type 9 union any 10,3
-type 10 struct std_io$IOError { msg:3,kind:7,code:2 }
-type 11 union ref 10,8
-type 12 union any 13,14,15
-type 13 nominal system_posix$Fd i32
-type 14 nominal system_windows$PipeHandle pointer
-type 15 nominal system_windows$SocketHandle u64
-type 16 array 10
-type 17 scalar pointer
-type 18 scalar u64
+type 9 struct std_core$CResource resource { address:10,freed:6,lent:6 }
+type 10 union any 11,0
+type 11 scalar pointer
+type 12 union any 13,3
+type 13 struct std_io$IOError { msg:3,kind:7,code:2 }
+type 14 union ref 13,8
+type 15 union any 16,9,17
+type 16 nominal system_posix$Fd i32
+type 17 nominal system_windows$SocketHandle u64
+type 18 array 13
+type 19 scalar u64
 string 0 "a line: "
 string 1 "an error: "
 string 2 "true"
@@ -45,7 +46,7 @@ string 23 "address not available"
 string 24 "not connected"
 string 25 "timed out"
 string 26 "too many open files"
-data 0 structs 10 3 1 strref 19 u8 0d i32 00000000
+data 0 structs 13 3 1 strref 19 u8 0d i32 00000000
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=8 param_types=3 param_c_out= param_by_address= (string) -> ref
 import 1 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=3 param_types=8 param_c_out= param_by_address= (ref) -> string
 import 2 wait_for std_core$Runtime$wait_for service=wait_for result_type=6 param_types=5,2,5,6 param_c_out= param_by_address= (i64,i32,i64,bool) -> bool
@@ -54,30 +55,31 @@ import 4 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h re
 import 5 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
 import 6 extern :read system_posix$sys_read headers=<unistd.h> result_type=5 param_types=2,8,5 param_c_out=0,1,0 param_by_address= (i32,ref,i64) -> i64
 impl 4 std_core$ByteAccess
-impl 10 std_core$Error
-impl 13 std_core$Display
-impl 13 std_core$Equals
-impl 13 std_core$Hash
-impl 13 std_core$Comparable
-impl 13 std_core$Step
-impl 13 std_core$Add
-impl 13 std_core$Sub
-impl 13 std_core$Mul
-impl 13 std_core$Div
-impl 13 std_core$Zero
-impl 13 std_core$One
-impl 15 std_core$Display
-impl 15 std_core$BitsFloat
-impl 15 std_core$Equals
-impl 15 std_core$Hash
-impl 15 std_core$Comparable
-impl 15 std_core$Step
-impl 15 std_core$Add
-impl 15 std_core$Sub
-impl 15 std_core$Mul
-impl 15 std_core$Div
-impl 15 std_core$Zero
-impl 15 std_core$One
+impl 9 std_core$Equals
+impl 13 std_core$Error
+impl 16 std_core$Display
+impl 16 std_core$Equals
+impl 16 std_core$Hash
+impl 16 std_core$Comparable
+impl 16 std_core$Step
+impl 16 std_core$Add
+impl 16 std_core$Sub
+impl 16 std_core$Mul
+impl 16 std_core$Div
+impl 16 std_core$Zero
+impl 16 std_core$One
+impl 17 std_core$Display
+impl 17 std_core$BitsFloat
+impl 17 std_core$Equals
+impl 17 std_core$Hash
+impl 17 std_core$Comparable
+impl 17 std_core$Step
+impl 17 std_core$Add
+impl 17 std_core$Sub
+impl 17 std_core$Mul
+impl 17 std_core$Div
+impl 17 std_core$Zero
+impl 17 std_core$One
 export main 0
 
 fn 0 snippet$main () -> i32
@@ -85,11 +87,11 @@ fn 0 snippet$main () -> i32
   local $cast_8 string
   call 6   ; std_console$read_line
   local.tee 0   ; line
-  type_check 10   ; std_io$IOError
+  type_check 13   ; std_io$IOError
   if $L0 void
     local.get 0   ; line
-    ref.cast 10   ; std_io$IOError
-    struct.get 10 1   ; std_io$IOError.kind
+    ref.cast 13   ; std_io$IOError
+    struct.get 13 1   ; std_io$IOError.kind
     i32.const 13
     i32.eq
     call 12   ; std_console$println__bool
@@ -114,8 +116,8 @@ fn 0 snippet$main () -> i32
     return
   end $L1
   local.get 0   ; line
-  ref.cast 10   ; std_io$IOError
-  struct.get 10 0   ; std_io$IOError.msg
+  ref.cast 13   ; std_io$IOError
+  struct.get 13 0   ; std_io$IOError.msg
   ref.cast 3   ; string
   local.set 1   ; $cast_8
   string.const 1   ; "an error: "
@@ -330,10 +332,10 @@ fn 6 std_console$read_line () -> any
       local.tee 3   ; __fallback_1
       local.set 4   ; b
       local.get 3   ; __fallback_1
-      type_check 10   ; std_io$IOError
+      type_check 13   ; std_io$IOError
       if $L2 void
         local.get 4   ; b
-        struct.get 10 1   ; std_io$IOError.kind
+        struct.get 13 1   ; std_io$IOError.kind
         i32.const 13
         i32.eq
         if $L3 void
@@ -414,7 +416,7 @@ fn 6 std_console$read_line () -> any
   string.const 4   ; "line too long"
   i32.const 0
   i32.const 0
-  struct.new 10   ; std_io$IOError
+  struct.new 13   ; std_io$IOError
   return
 end
 
@@ -431,7 +433,7 @@ fn 7 std_console$read_stdin_to_end () -> any
     local.tee 2   ; __fallback_0
     local.set 3   ; chunk
     local.get 2   ; __fallback_0
-    type_check 10   ; std_io$IOError
+    type_check 13   ; std_io$IOError
     if $L1 void
     else
       local.get 2   ; __fallback_0
@@ -443,7 +445,7 @@ fn 7 std_console$read_stdin_to_end () -> any
     end $L1
   end $L0
   local.get 3   ; chunk
-  struct.get 10 1   ; std_io$IOError.kind
+  struct.get 13 1   ; std_io$IOError.kind
   i32.const 13
   i32.eq
   if $L2 void
@@ -536,7 +538,7 @@ fn 9 std_console$read_ready (i64) -> ref
     i32.lt
     if $L1 void
       i32.const 0
-      retag 13   ; system_posix$Fd
+      retag 16   ; system_posix$Fd
       call 15   ; std_io$wait_readable
       i32.const 0
       local.get 1   ; buf
@@ -556,9 +558,9 @@ fn 9 std_console$read_ready (i64) -> ref
       i64.const 0
       i64.eq
       if $L3 void
-        data.const 0 16   ; pool[0] std_io$IOError[]
+        data.const 0 18   ; pool[0] std_io$IOError[]
         i64.const 0
-        array.get 16 safe   ; std_io$IOError[]
+        array.get 18 safe   ; std_io$IOError[]
         return
       end $L3
       local.get 2   ; __for_discard_0
@@ -707,8 +709,9 @@ end
 
 fn 17 std_io$descriptor_word (any) -> i64
   local if_res i64
+  local __held_0 any
   local.get 0   ; arg 0
-  type_check 13   ; system_posix$Fd
+  type_check 16   ; system_posix$Fd
   if $L0 void
     local.get 0   ; arg 0
     ref.cast 2   ; i32
@@ -717,21 +720,31 @@ fn 17 std_io$descriptor_word (any) -> i64
     return
   end $L0
   local.get 0   ; arg 0
-  type_check 14   ; system_windows$PipeHandle
+  type_check 9   ; std_core$CResource
   if $L1 void
     local.get 0   ; arg 0
-    ref.cast 17   ; pointer
-    ref.cast 5   ; i64
-    local.set 1   ; if_res
+    ref.cast 9   ; std_core$CResource
+    struct.get 9 0   ; std_core$CResource.address
+    local.tee 2   ; __held_0
+    type_check 0   ; null
+    if $L2 void
+      i64.const 0
+      local.set 1   ; if_res
+    else
+      local.get 2   ; __held_0
+      ref.cast 11   ; pointer
+      ref.cast 5   ; i64
+      local.set 1   ; if_res
+    end $L2
   else
     local.get 0   ; arg 0
-    type_check 15   ; system_windows$SocketHandle
-    if $L2 void
+    type_check 17   ; system_windows$SocketHandle
+    if $L3 void
     else
       unreachable "non-exhaustive match (T3013 should have caught this)"
-    end $L2
+    end $L3
     local.get 0   ; arg 0
-    ref.cast 18   ; u64
+    ref.cast 19   ; u64
     u64.to_i64
     local.set 1   ; if_res
   end $L1
@@ -757,7 +770,7 @@ fn 19 std_io$classified_error (string,u8,i32) -> ref
   call 21   ; std_io$describe_io_error_kind
   local.get 1   ; arg 1
   local.get 2   ; arg 2
-  struct.new 10   ; std_io$IOError
+  struct.new 13   ; std_io$IOError
   return
 end
 

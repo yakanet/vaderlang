@@ -98,7 +98,8 @@ export handle_completion :: fn(state: ServerState, params: JsonValue) -> JsonVal
             for d in visible_decls(idx, line, col) {
                 if seen[d.name] != null { continue }
                 seen[d.name] = true
-                item :: completion_item(d.name, ci_kind(d.kind), decl_detail(d, ctx.decls, ctx.typed))
+                detail :: called_detail(state, d, ctx) else decl_detail(d, ctx.decls, ctx.typed)
+                item :: completion_item(d.name, ci_kind(d.kind), detail)
                 items.push(scope_ranked(item, d, offset))
             }
 
@@ -186,6 +187,40 @@ decl_detail :: fn(d: DeclEntry, decls: AST.Decl[], typed: TypedProgram | null) -
         else return d.signature
     if ty is UnresolvedType || is_free_numeric(ty) { return d.signature }
     return display_type(ty)
+}
+
+// The detail of the C function `d` declares, as a call writes it, like its
+// signature help: `fn(text: string) -> [i32, f64]`. Null for anything else, and
+// without the typed program, which gives the outputs' types. The declaration is
+// the typed program's own: the index's is another parse, which its tables do not
+// know.
+called_detail :: fn(state: ServerState, d: DeclEntry, ctx: DetailCtx) -> string | null {
+    typed :: ctx.typed
+    indexed :: d.node
+    // The index's declaration says whether it is a C function, which spares the
+    // scan for every other function: completion runs at each keystroke.
+    if typed == null || indexed !is AST.FnDecl || !is_c_function(indexed) {
+        return null
+    }
+    fn_decl :: top_level_fn_of(ctx.decls, d) else return null
+    source :: state.source_for_path(fn_decl.span.start.file)
+    labels :: called_parameters(source, fn_decl).join(", ")
+    return "fn(${labels})${returned_suffix(source, typed, fn_decl)}"
+}
+
+// Whether `fn_decl` is an `@extern` without a body: a C function.
+is_c_function :: fn(fn_decl: AST.FnDecl) =
+    fn_decl.body == null && AST.has_compiler_decorator(fn_decl.decorators, .Extern)
+
+// The function of `decls` whose name starts where `d`'s does.
+top_level_fn_of :: fn(decls: AST.Decl[], d: DeclEntry) -> AST.FnDecl | null {
+    for fn_decl in decls.filter_is<AST.FnDecl>() {
+        at :: fn_decl.name_span.start
+        if at.line == d.name_span.start.line && at.column == d.name_span.start.column {
+            return fn_decl
+        }
+    }
+    return null
 }
 
 // Offer the names each wildcard import brings into scope, minus those its

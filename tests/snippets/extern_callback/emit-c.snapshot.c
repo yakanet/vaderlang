@@ -39,6 +39,16 @@ static int64_t std_core$write_string_at(void* l0, int64_t l1, vader_string_t l2)
 typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 typedef vader_box_t (*vader_fn_erased_sig_1_t)(void* env, vader_box_t a0);
 
+static int32_t vader_fn_callback_snippet$double_it(int32_t l0) {
+	vader_callback_check_thread("double_it");
+	return snippet$double_it(l0);
+}
+
+static int32_t vader_fn_callback_snippet$bump(int32_t l0) {
+	vader_callback_check_thread("bump");
+	return snippet$bump(l0);
+}
+
 static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
@@ -153,7 +163,7 @@ static int32_t snippet$main(void) {
 	l0 = (void*) vader_buffer_new((size_t) INT64_C(35));
 	l1 = INT64_C(0);
 	l1 = std_core$write_string_at(l0, l1, 1u);
-	t0 = (void*) &snippet$double_it;
+	t0 = (void*) &vader_fn_callback_snippet$double_it;
 	vader_ffi_callback_escape();
 	t1 = vader_host_snippet$call_twice(t0);
 	l2 = ((int64_t) (int32_t) t1);
@@ -163,7 +173,7 @@ static int32_t snippet$main(void) {
 	l3 = INT32_C(0);
 	l4 = INT32_C(0);
 	while ((l4 < INT32_C(2))) {
-		t0 = (void*) &snippet$bump;
+		t0 = (void*) &vader_fn_callback_snippet$bump;
 		vader_ffi_callback_escape();
 		l5 = t0;
 		l6 = vader_host_snippet$apply_twice(INT32_C(10), l5, INT32_C(3));
@@ -348,6 +358,7 @@ int main(int argc, char** argv) {
 	vader_atom_init_with_comptime(vader_atom_comptime_table, VADER_COMPTIME_ATOM_COUNT);
 	atexit(vader_atom_shutdown);
 	atexit(vader_gc_shutdown);
+	vader_gc_init();
 	(void) argc;
 	(void) argv;
 	return vader_scheduler_exit((int) snippet$main());

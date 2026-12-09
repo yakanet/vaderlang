@@ -1,0 +1,504 @@
+// tools/cimport/update: regenerate a module the developer has edited.
+//
+// Once written, the module is the developer's: a declaration already in it is
+// kept as written, with its marks, names and documentation. Regenerating adds
+// what the headers declare and the module lacks, under a banner at its end, and
+// writes nothing when a declaration no longer matches the headers: an `@extern`
+// whose symbol they lost, or whose parameters no longer count as C's do. Types
+// the native build compares against the header prototypes, which leaves the
+// count and the symbol to check here.
+//
+// A declaration is the same one in both texts when it binds the same C symbol
+// (an `@extern`, which the developer may rename) or the same name (anything
+// else).
+//
+// What is added is translated as cimport writes a module of its own, which the
+// developer's types may not serve: those are warned about, not fixed (a type
+// the module keeps private that an addition exposes, a type without defaults an
+// addition defaults a field to, a C struct mirrored under two names).
+
+module "cimport"
+
+import "std/collections"
+import "std/iter"
+import "std/string"
+import "std/string_builder"
+import "toolchain/ast"
+import "toolchain/parser"
+
+/// What starts the line of the module recording the options it was generated
+/// with, which `--update` reads back.
+export SETTINGS_PREFIX :: "// cimport: "
+
+/// A module brought up to date with what the headers declare.
+export Updated :: struct {
+    /// The module as the developer left it, then what it lacked.
+    text: string
+    /// What the headers declare that the module lacked, by C symbol or name.
+    added: string[]
+    /// What the additions take of the module's own types that may not serve
+    /// them, one line per type.
+    warnings: string[] = []
+}
+
+/// What stops an update: the declarations of the module that no longer match
+/// the headers, one line each.
+export UpdateConflict :: struct {
+    lines: string[]
+}
+
+/// The options `text` records, or null when it records none.
+///
+/// @param text  a module cimport generated.
+export recorded_settings :: fn(text: string) -> string[] | null {
+    line :: text.split("\n").find(l -> l.starts_with(SETTINGS_PREFIX)) else return null
+    return line.trim_prefix(SETTINGS_PREFIX).split(" ").filter(a -> a != "").collect()
+}
+
+/// Bring `current` up to date with `generated`.
+///
+/// @param current    the module as the developer left it.
+/// @param generated  the module the headers give now.
+/// @param symbols    every function the headers declare, kept or not.
+/// @param typedefs   the type every typedef of the headers names, by its name.
+/// @param library    the name of the `CLibrary` constant of the module.
+/// @return           `current` with what it lacked at its end.
+/// @error            `UpdateConflict` when `current` does not parse, or names a
+///                   symbol of `library` the headers lost, or declares an
+///                   `@extern` with another count of parameters than C's.
+export updated_module :: fn(
+    current: string,
+    generated: string,
+    symbols: Set<string>,
+    typedefs: Map<string, string>,
+    library: string,
+) -> Updated | UpdateConflict {
+    mine :: parse_source(current, "current.vader")
+    if mine.errors.len() > 0 {
+        lines :: mine.errors.map(e -> "the module does not parse: ${e.detail}").collect()
+        return UpdateConflict { .lines }
+    }
+    fresh :: parse_source(generated, "generated.vader")
+    if fresh.errors.len() > 0 {
+        lines :: fresh.errors.map(e -> "the generated module does not parse: ${e.detail}").collect()
+        return UpdateConflict { .lines }
+    }
+    known :: Map<string, Decl> {}
+    for d in mine.program.decls {
+        known[key_of(d)] = d
+    }
+    conflicts: string[]: []
+    for f in mine.program.decls.filter_is<FnDecl>() {
+        if is_lost(f, symbols, library) {
+            conflicts.push("`${extern_symbol_of(f)}`: no header declares it any more")
+        }
+    }
+    additions: Addition[]: []
+    at := end_of_module(fresh.program)
+    for d in fresh.program.decls {
+        piece :: generated.byte_slice(at, d.span.end.offset)
+        at = d.span.end.offset
+        key :: key_of(d)
+        kept :: known[key]
+        if kept == null {
+            if key != "" {
+                additions.push(Addition { .key, .decl = d, .text = without_banners(piece) })
+            }
+        } else if d is FnDecl && kept is FnDecl && kept.params.len() != d.params.len() {
+            c_count :: "C takes ${d.params.len()} parameters"
+            declared :: "the module declares ${kept.params.len()}"
+            conflicts.push("`${extern_symbol_of(d)}`: ${c_count}, ${declared}")
+        }
+    }
+    if conflicts.len() > 0 {
+        return UpdateConflict { .lines = conflicts }
+    }
+    added :: additions.map(a -> a.key).collect()
+    if added.is_empty() {
+        return Updated { .text = current, .added }
+    }
+    sb :: StringBuilder {}
+    sb.append(current.trim())
+    sb.append("\n\n")
+    sb.append(banner("added by cimport"))
+    sb.append(additions.map(a -> a.text).collect().join("\n\n"))
+    sb.append("\n")
+    return Updated {
+        .text = sb.to_string(),
+        .added,
+        .warnings = warnings_of(mine.program.decls, additions, typedefs),
+    }
+}
+
+// A declaration the module lacked: its key, as parsed, and its text with the
+// comments above it.
+Addition :: struct {
+    key: string
+    decl: Decl
+    text: string
+}
+
+// What a declaration is the same one by in both texts: `extern sym` for an
+// `@extern` binding `sym`, its name for anything else, "" for an import or an
+// assertion.
+key_of :: fn(d: Decl) -> string {
+    if d is FnDecl && has_compiler_decorator(d.decorators, .Extern) {
+        return "extern ${extern_symbol_of(d)}"
+    }
+    return decl_name(d)
+}
+
+// Whether `f` is an `@extern` of `library`, its header the library's, binding a
+// symbol none of `symbols` is.
+is_lost :: fn(f: FnDecl, symbols: Set<string>, library: string) -> bool {
+    extern :: find_compiler_decorator(f.decorators, .Extern) else return false
+    from :: extern_arguments(extern).from else return false
+    if from !is IdentExpr || from.name != library {
+        return false
+    }
+    if has_compiler_decorator(f.decorators, .CHeader) {
+        return false
+    }
+    return !(extern_symbol_of(f) in symbols)
+}
+
+// ---- warnings -------------------------------------------------------------
+
+// What the additions take of the module's types that may not serve them. Every
+// addition is exported, as cimport writes them all.
+warnings_of :: fn(mine: Decl[], additions: Addition[], typedefs: Map<string, string>) -> string[] {
+    out: string[]: []
+    for d in mine {
+        name :: decl_name(d)
+        if name != "" && is_private_type(d) {
+            exposing :: keys_where(additions, a -> name in named_types(a.decl))
+            if exposing.len() > 0 {
+                out.push("`${name}`, private in the module, is exposed by ${listed(exposing)}")
+            }
+        }
+        if d is StructDecl && d.fields.any_match(f -> f.default == null) {
+            defaulting :: keys_where(additions, a -> name in empty_defaults(a.decl))
+            if defaulting.len() > 0 {
+                lacking :: "the module's `${name}` has fields without a default"
+                field :: "a field of ${listed(defaulting)} defaults to `${name} {}`"
+                out.push("${field}, but ${lacking}")
+            }
+        }
+    }
+    mirrored :: Map<string, string> {}
+    for d in mine.filter_is<StructDecl>() {
+        c :: mirrored_struct(d) else continue
+        mirrored[resolved(c, typedefs)] = d.name
+    }
+    for a in additions {
+        d :: a.decl
+        if d !is StructDecl {
+            continue
+        }
+        c :: mirrored_struct(d) else continue
+        other :: mirrored[resolved(c, typedefs)] else continue
+        if other != d.name {
+            apart :: "what is added takes `${d.name}`, which does not mix with `${other}`"
+            out.push("`${d.name}` mirrors the C struct the module mirrors as `${other}`: ${apart}")
+        }
+    }
+    return out
+}
+
+// The keys of the additions `test` accepts, an `@extern` by its symbol alone.
+keys_where :: fn(additions: Addition[], test: fn(Addition) -> bool) -> string[] =
+    additions.filter(test).map(a -> a.key.trim_prefix("extern ")).collect()
+
+// The types `d` names in its parameters, its result or its fields.
+named_types :: fn(d: Decl) -> Set<string> {
+    out :: Set<string> {}
+    if d is FnDecl {
+        for p in d.params {
+            ty :: p.ty else continue
+            add_type_names(ty, out)
+        }
+        result :: d.return_type
+        if result != null {
+            add_type_names(result, out)
+        }
+    } else if d is StructDecl {
+        for f in d.fields {
+            add_type_names(f.ty, out)
+        }
+    }
+    return out
+}
+
+// Add to `out` every type `e` names: those of a union, an array, a generic
+// instance or a function type included.
+add_type_names :: fn(e: TypeExpr, out: Set<string>) -> void {
+    // @partial: the other expressions name no type in a signature cimport writes.
+    @partial match e {
+        is IdentExpr       -> out.add(e.name)
+        is BinaryExpr      -> {
+            add_type_names(e.left, out)
+            add_type_names(e.right, out)
+        }
+        is ArrayTypeExpr   -> add_type_names(e.element, out)
+        is GenericInstExpr -> {
+            for a in e.type_args {
+                add_type_names(a, out)
+            }
+        }
+        is FnTypeExpr      -> {
+            for p in e.params {
+                add_type_names(p, out)
+            }
+            result :: e.return_type
+            if result != null {
+                add_type_names(result, out)
+            }
+        }
+        _ -> {}
+    }
+}
+
+// The types `d` defaults a field to an empty literal of: `T` for
+// `field: T = T {}`.
+empty_defaults :: fn(d: Decl) -> Set<string> {
+    out :: Set<string> {}
+    if d !is StructDecl {
+        return out
+    }
+    for f in d.fields {
+        literal :: f.default
+        if literal is StructLitExpr && literal.items.is_empty() {
+            named :: literal.type_name
+            if named is IdentExpr {
+                out.add(named.name)
+            }
+        }
+    }
+    return out
+}
+
+// `keys` as a phrase: the first three, and how many more.
+listed :: fn(keys: string[]) -> string {
+    if keys.len() == 1 {
+        return "`${keys[0]}`"
+    }
+    shown :: keys.take(3).map(k -> "`${k}`").collect().join(", ")
+    if keys.len() <= 3 {
+        return shown
+    }
+    return "${shown} and ${keys.len() - 3} more"
+}
+
+is_private_type :: fn(d: Decl) -> bool = match d {
+    is StructDecl    -> d.visibility == .Private
+    is EnumDecl      -> d.visibility == .Private
+    is TypeAliasDecl -> d.visibility == .Private
+    is FnDecl | TraitDecl | ImplDecl | ConstDecl | ImportDecl | AssertDecl -> false
+}
+
+// The C type `d` mirrors, as its `@c_struct` spells it; null when `d` mirrors
+// none.
+mirrored_struct :: fn(d: StructDecl) -> string | null {
+    if !has_compiler_decorator(d.decorators, .CStruct) {
+        return null
+    }
+    return c_struct_spelling(d.decorators, d.name)
+}
+
+// The tag `name` stands for once every typedef is followed (`Texture2D` ->
+// `Texture` -> `struct Texture` -> `Texture`), so that a mirror spelled by its
+// tag meets one spelled by a typedef. A chain longer than any header writes is
+// a cycle, and stops.
+resolved :: fn(name: string, typedefs: Map<string, string>) -> string {
+    at := name
+    for _ in 0..<16 {
+        next :: typedefs[at] else break
+        at = next
+    }
+    return at.trim_prefix("struct ")
+}
+
+// Where the declarations of `p` start: past its `module` line.
+end_of_module :: fn(p: Program) -> i64 {
+    m :: p.module else return 0
+    return m.span.end.offset
+}
+
+// The text of a declaration and the comments above it, without the section
+// banners of the generated module and the blank lines around it.
+without_banners :: fn(piece: string) -> string =
+    piece.split("\n").filter(line -> !line.starts_with("// ----")).collect().join("\n").trim()
+
+// The name a declaration binds; "" for an import or an assertion.
+decl_name :: fn(d: Decl) -> string = match d {
+    is FnDecl        -> d.name
+    is StructDecl    -> d.name
+    is EnumDecl      -> d.name
+    is TraitDecl     -> d.name
+    is TypeAliasDecl -> d.name
+    is ConstDecl     -> d.name
+    is ImportDecl | ImplDecl | AssertDecl -> ""
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/abort"
+import "std/testing"
+
+GENERATED :: """
+    // m: generated by tools/cimport from t.h.
+    // cimport: --module=m --header=t.h
+
+    module "m"
+
+    export LIB: CLibrary: CLibrary { .headers = ["t.h"] }
+
+    // ---- types ----------------------------------------------------------------
+
+    export Db :: CPointer
+
+    // ---- functions ------------------------------------------------------------
+
+    @extern(LIB, "db_open")
+    export db_open :: fn(path: string) -> Db | null
+
+    @extern(LIB, "db_close")
+    export db_close :: fn(arg0: Db) -> i32
+
+    @extern(LIB, "db_count")
+    export db_count :: fn(arg0: Db) -> i32
+    """
+
+EDITED :: """
+    // m: generated by tools/cimport from t.h.
+    // cimport: --module=m --header=t.h
+
+    module "m"
+
+    export LIB: CLibrary: CLibrary { .headers = ["t.h"] }
+
+    /// A database.
+    export Db :: CResource
+
+    @extern(LIB, "db_open")
+    export db_open :: fn(path: string) -> Db | null
+
+    @extern(LIB, "db_close")
+    export close :: fn(@c(.Frees) db: Db) -> i32
+    """
+
+SYMBOLS :: ["db_open", "db_close", "db_count"]
+
+// What stops the update of `current` to `generated`, one line each; "" when
+// nothing does.
+conflict_of :: fn(current: string, generated: string, symbols: string[]) -> string {
+    known :: Set<string> {}
+    known.add_all(symbols)
+    r :: updated_module(current, generated, known, Map<string, string> {}, "LIB")
+    if r is UpdateConflict {
+        return r.lines.join("\n")
+    }
+    return ""
+}
+
+// `current` brought up to date with `generated`, every symbol declared.
+updated_text :: fn(current: string, generated: string) -> Updated =
+    updated_through(current, generated, Map<string, string> {})
+
+// `current` brought up to date with `generated`, through `typedefs`.
+updated_through :: fn(
+    current: string,
+    generated: string,
+    typedefs: Map<string, string>,
+) -> Updated {
+    known :: Set<string> {}
+    known.add_all(SYMBOLS)
+    r :: updated_module(current, generated, known, typedefs, "LIB")
+    if r is UpdateConflict {
+        panic(r.lines.join("\n"))
+    }
+    return r
+}
+
+@test
+test_update_reads_the_settings_back :: fn() -> void {
+    settings :: recorded_settings(GENERATED) else panic("no settings")
+    assert_eq(settings.join(" "), "--module=m --header=t.h")
+}
+
+@test
+test_update_keeps_what_the_developer_wrote_and_adds_what_is_new :: fn() -> void {
+    r :: updated_text(EDITED, GENERATED)
+    assert_eq(r.added.join(","), "extern db_count")
+    assert(r.text.starts_with(EDITED.trim()), r.text)
+    extern :: "@extern(LIB, \"db_count\")\nexport db_count :: fn(arg0: Db) -> i32\n"
+    tail :: banner("added by cimport") + extern
+    assert(r.text.ends_with(tail), r.text)
+}
+
+@test
+test_update_of_a_module_up_to_date_changes_nothing :: fn() -> void {
+    assert_eq(updated_text(GENERATED, GENERATED).text, GENERATED)
+}
+
+@test
+test_update_stops_on_a_symbol_the_headers_lost :: fn() -> void {
+    conflict :: conflict_of(EDITED, GENERATED, ["db_open", "db_count"])
+    assert_eq(conflict, "`db_close`: no header declares it any more")
+}
+
+@test
+test_update_stops_on_a_count_of_parameters_c_changed :: fn() -> void {
+    widened :: GENERATED.replace("db_close :: fn(arg0: Db)", "db_close :: fn(arg0: Db, arg1: i32)")
+    conflict :: conflict_of(EDITED, widened, SYMBOLS)
+    assert_eq(conflict, "`db_close`: C takes 2 parameters, the module declares 1")
+}
+
+@test
+test_update_leaves_an_extern_of_another_header_alone :: fn() -> void {
+    helper :: "@extern(LIB, \"helper\")\n@c_header(\"<other.h>\")\nexport helper :: fn() -> void\n"
+    own :: "${EDITED}\n${helper}"
+    assert_eq(conflict_of(own, GENERATED, SYMBOLS), "")
+}
+
+@test
+test_update_knows_an_extern_by_its_named_symbol :: fn() -> void {
+    named :: EDITED.replace("@extern(LIB, \"db_close\")", "@extern(LIB, symbol = \"db_close\")")
+    assert_eq(updated_text(named, GENERATED).added.join(","), "extern db_count")
+}
+
+// A module of `body` after the `CLibrary`, as the developer or cimport wrote it.
+module_of :: fn(body: string) -> string =
+    "module \"m\"\n\nexport LIB: CLibrary: CLibrary { .headers = [\"t.h\"] }\n\n${body}"
+
+@test
+test_update_warns_of_a_private_type_an_addition_exposes :: fn() -> void {
+    mine :: module_of("Image :: struct { width: i32 = 0 }\n")
+    load :: "@extern(LIB, \"load\")\nexport load :: fn() -> Image\n"
+    fresh :: module_of("export Image :: struct { width: i32 = 0 }\n\n${load}")
+    expected :: "`Image`, private in the module, is exposed by `load`"
+    assert_eq(updated_text(mine, fresh).warnings.join("\n"), expected)
+}
+
+@test
+test_update_warns_of_a_default_the_module_type_lacks :: fn() -> void {
+    mine :: module_of("export Rect :: struct { w: f32 }\n")
+    patch :: "export Patch :: struct { source: Rect = Rect {} }\n"
+    fresh :: module_of("export Rect :: struct { w: f32 = 0.0 }\n\n${patch}")
+    lacking :: "the module's `Rect` has fields without a default"
+    expected :: "a field of `Patch` defaults to `Rect {}`, but ${lacking}"
+    assert_eq(updated_text(mine, fresh).warnings.join("\n"), expected)
+}
+
+@test
+test_update_warns_of_a_c_struct_mirrored_under_two_names :: fn() -> void {
+    mine :: module_of("@c_struct\nexport Texture2D :: struct { id: u32 = 0 }\n")
+    fresh :: module_of("@c_struct(name = \"Texture\")\nexport Texture :: struct { id: u32 = 0 }\n")
+    typedefs :: Map<string, string> {}
+    typedefs["Texture2D"] = "Texture"
+    typedefs["Texture"] = "struct Texture"
+    warnings :: updated_through(mine, fresh, typedefs).warnings
+    assert_eq(warnings.len(), 1)
+    expected :: "`Texture` mirrors the C struct the module mirrors as `Texture2D`"
+    assert(warnings[0].starts_with(expected), warnings[0])
+}

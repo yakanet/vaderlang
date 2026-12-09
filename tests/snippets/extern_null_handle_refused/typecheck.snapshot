@@ -1,0 +1,29 @@
+# Typecheck
+
+## tests/snippets/extern_null_handle_refused
+  ConstDecl      Handle               :: type
+  FnDecl         handle_of            :: fn(i32) -> Handle
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         maybe_handle_of      :: fn(i32) -> Handle | null
+  expr 11:11    StringLitExpr  :: string
+  expr 15:11    StringLitExpr  :: string
+  expr 16:18    StringLitExpr  :: string
+  expr 20:13    StringLitExpr  :: string
+  expr 20:32    BinaryExpr     :: bool
+  expr 20:32    CallExpr       :: Handle | null
+  expr 20:32    IdentExpr      :: fn(i32) -> Handle | null
+  expr 20:5     CallExpr       :: void
+  expr 20:5     IdentExpr      :: fn(T) -> void
+  expr 20:54    CallExpr       :: Handle
+  expr 20:54    IdentExpr      :: fn(i32) -> Handle
+  expr 21:13    StringLitExpr  :: string
+  expr 21:40    BinaryExpr     :: bool
+  expr 21:40    CallExpr       :: Handle | null
+  expr 21:40    IdentExpr      :: fn(i32) -> Handle | null
+  expr 21:5     CallExpr       :: void
+  expr 21:5     IdentExpr      :: fn(T) -> void
+  expr 22:13    StringLitExpr  :: string
+  expr 22:5     CallExpr       :: void
+  expr 22:5     IdentExpr      :: fn(T) -> void
+  expr 23:5     CallExpr       :: Handle
+  expr 23:5     IdentExpr      :: fn(i32) -> Handle

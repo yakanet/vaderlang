@@ -71,13 +71,12 @@ int64_t vader_ffi_call_int(void* fn, const int64_t* args, size_t nargs);
 
 /* Argument / result classes for `vader_ffi_call_n`. Mirrored by
  * `vader/vm/host.vader`'s `FFI_VOID` / `FFI_WORD` / `FFI_F64` / `FFI_ADDR` /
- * `FFI_STR` / `FFI_STR_OPT`: the two must agree, values included. */
+ * `FFI_STR`: the two must agree, values included. */
 #define VADER_FFI_VOID 0u
 #define VADER_FFI_WORD 1u
 #define VADER_FFI_F64  2u
 #define VADER_FFI_ADDR 3u
 #define VADER_FFI_STR  4u
-#define VADER_FFI_STR_OPT 5u
 
 #define VADER_FFI_DISPATCH(RET)                                                       \
     switch (nargs) {                                                                  \
@@ -111,7 +110,7 @@ int64_t vader_ffi_call_int(void* fn, const int64_t* args, size_t nargs);
  * word.
  *
  * The fixed count cannot be derived from the argument count (only the callee's
- * real prototype knows it) so it is declared, by `@c_variadic`.
+ * real prototype knows it) so the declaration says it, by where it writes `...`.
  *
  * One prototype per fixed count, written out: the cast has to name the fixed
  * parameters, and C has no way to build a prototype from a count. */
@@ -194,14 +193,12 @@ static vader_slice_t vader_ffi_frame(vader_array_t* frame, const unsigned char* 
 /* A `string` result `p` of class `cls`, interned. Borrowed: never freed. The
  * worst case of that default is a leak on the C side, never a corruption, and
  * it is right for the library-owned pointers (`getenv`, `strerror`) it serves.
- * `char*` says "absent" with NULL, which `string` alone cannot carry: a
- * `VADER_FFI_STR_OPT` result leaves the presence flag in `first_slot`, and a
- * `VADER_FFI_STR` one turns NULL into the empty string. */
-static vader_string_t vader_ffi_string_result(unsigned char cls, const char* p, void* first_slot) {
-    if (cls == VADER_FFI_STR_OPT) {
-        int64_t present = p == NULL ? 0 : 1;
-        memcpy(first_slot, &present, sizeof present);
-    }
+ * `char*` says "absent" with NULL, which `string` alone cannot carry: the
+ * first slot takes the pointer's presence, and the caller, which knows whether
+ * the result was declared `| null`, reads a NULL there as null or refuses it. */
+static vader_string_t vader_ffi_string_result(const char* p, void* first_slot) {
+    int64_t present = p == NULL ? 0 : 1;
+    memcpy(first_slot, &present, sizeof present);
     return p == NULL ? VADER_ATOM_EMPTY : vader_atom_intern(p, strlen(p));
 }
 
@@ -268,8 +265,8 @@ vader_string_t vader_ffi_call_n(void* fn, vader_array_t* desc, vader_array_t* fr
         int64_t r = nfixed >= 0
             ? vader_ffi_call_va(fn, words, nargs, (size_t) nfixed)
             : vader_ffi_call_int(fn, words, nargs);
-        if (cls[0] == VADER_FFI_STR || cls[0] == VADER_FFI_STR_OPT) {
-            return vader_ffi_string_result(cls[0], (const char*) (intptr_t) r, (void*) fview.ptr);
+        if (cls[0] == VADER_FFI_STR) {
+            return vader_ffi_string_result((const char*) (intptr_t) r, (void*) fview.ptr);
         }
         if (cls[0] != VADER_FFI_VOID) {
             memcpy((void*) fview.ptr, &r, sizeof r);
@@ -326,15 +323,96 @@ vader_string_t vader_ffi_call_frame(void* fn, vader_array_t* desc, vader_array_t
         memcpy(slots + i * sizeof raw, &raw, sizeof raw);
     }
     ((void (*)(unsigned char*)) fn)(slots);
-    if (cls[0] == VADER_FFI_STR || cls[0] == VADER_FFI_STR_OPT) {
+    if (cls[0] == VADER_FFI_STR) {
         int64_t raw;
         memcpy(&raw, slots, sizeof raw);
-        return vader_ffi_string_result(cls[0], (const char*) (intptr_t) raw, slots);
+        return vader_ffi_string_result((const char*) (intptr_t) raw, slots);
     }
     return VADER_ATOM_EMPTY;
 }
 
 #undef VADER_FFI_DISPATCH
+
+const char* vader_c_string(int64_t address) {
+    return (const char*) (intptr_t) address;
+}
+
+vader_array_t* vader_c_elements(uint32_t type_index, int64_t address, int64_t count,
+                                uint8_t element_kind, uint32_t element_tag) {
+    vader_array_t* array = vader_array_new(type_index, (size_t) count, element_kind, element_tag);
+    if (count > 0) {
+        size_t width = vader_array_element_size(element_kind);
+        memcpy(array->buf->slots + vader_array_offset(array) * width,
+               (const void*) (intptr_t) address, (size_t) count * width);
+    }
+    return array;
+}
+
+void vader_callback_check_thread(const char* name) {
+    if (vader_worker.cards != NULL) {
+        return;
+    }
+    char message[256];
+    snprintf(message, sizeof message,
+             "C called the Vader function `%s` from a thread that is not one of the program's", name);
+    vader_trap(message);
+}
+
+static vader_vm_callback_entry_t vader_vm_callback_entry;
+static const char* vader_vm_callback_names[2 * VADER_VM_CALLBACK_SLOTS];
+
+void vader_vm_set_callback_entry(void* entry) {
+    vader_vm_callback_entry = (vader_vm_callback_entry_t) entry;
+}
+
+// One entry per slot of each pool: `VADER_VM_CALLBACK_SLOTS` of them.
+#define VADER_VM_CALLBACK_EACH(X)                                                              \
+    X(0) X(1) X(2) X(3) X(4) X(5) X(6) X(7) X(8) X(9) X(10) X(11) X(12) X(13) X(14) X(15)      \
+    X(16) X(17) X(18) X(19) X(20) X(21) X(22) X(23) X(24) X(25) X(26) X(27) X(28) X(29) X(30) \
+    X(31)
+
+static int64_t vader_vm_callback_enter(int64_t slot, int64_t a0, int64_t a1, int64_t a2,
+                                       int64_t a3, int64_t a4, int64_t a5, double f0, double f1,
+                                       double f2, double f3, double f4, double f5) {
+    vader_callback_check_thread(vader_vm_callback_names[slot]);
+    return vader_vm_callback_entry(slot, a0, a1, a2, a3, a4, a5, f0, f1, f2, f3, f4, f5);
+}
+
+#define VADER_VM_CALLBACK_SLOT(k)                                                              \
+    static int64_t vader_vm_callback_word_##k(int64_t a0, int64_t a1, int64_t a2, int64_t a3,  \
+                                              int64_t a4, int64_t a5, double f0, double f1,    \
+                                              double f2, double f3, double f4, double f5) {    \
+        return vader_vm_callback_enter(k, a0, a1, a2, a3, a4, a5, f0, f1, f2, f3, f4, f5);     \
+    }                                                                                          \
+    static double vader_vm_callback_float_##k(int64_t a0, int64_t a1, int64_t a2, int64_t a3,  \
+                                              int64_t a4, int64_t a5, double f0, double f1,    \
+                                              double f2, double f3, double f4, double f5) {    \
+        int64_t bits = vader_vm_callback_enter(VADER_VM_CALLBACK_SLOTS + k, a0, a1, a2, a3, a4, \
+                                               a5, f0, f1, f2, f3, f4, f5);                    \
+        double result;                                                                         \
+        memcpy(&result, &bits, sizeof result);                                                 \
+        return result;                                                                         \
+    }
+VADER_VM_CALLBACK_EACH(VADER_VM_CALLBACK_SLOT)
+
+#define VADER_VM_CALLBACK_WORD_ADDRESS(k) (void*) vader_vm_callback_word_##k,
+#define VADER_VM_CALLBACK_FLOAT_ADDRESS(k) (void*) vader_vm_callback_float_##k,
+static void* const vader_vm_callback_slots[2 * VADER_VM_CALLBACK_SLOTS] = {
+    VADER_VM_CALLBACK_EACH(VADER_VM_CALLBACK_WORD_ADDRESS)
+    VADER_VM_CALLBACK_EACH(VADER_VM_CALLBACK_FLOAT_ADDRESS)
+};
+
+int64_t vader_vm_callback_slot(int64_t slot, const char* name) {
+    free((void*) vader_vm_callback_names[slot]);
+    vader_vm_callback_names[slot] = strdup(name);
+    return (int64_t) (intptr_t) vader_vm_callback_slots[slot];
+}
+
+void vader_c_bytes(uint8_t* into, int64_t address, int64_t length) {
+    if (length > 0) {
+        memcpy(into, (const void*) (intptr_t) address, (size_t) length);
+    }
+}
 
 #if defined(__GNUC__) || defined(__clang__)
 #  pragma GCC diagnostic pop

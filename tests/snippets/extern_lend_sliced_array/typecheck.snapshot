@@ -7,6 +7,7 @@
   FnDecl         slice_set_cb         :: fn(fn(i32) -> void) -> void
   expr 19:5     CallExpr       :: void
   expr 19:5     IdentExpr      :: fn() -> void
+  expr 23:29    DotVariantExpr :: CAccess
   expr 26:16    SeqLitExpr     :: i32[]
   expr 27:14    IdentExpr      :: i32[]
   expr 27:14    IndexExpr      :: i32[]

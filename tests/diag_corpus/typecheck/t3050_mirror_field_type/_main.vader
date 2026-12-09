@@ -5,9 +5,9 @@
 // accepts, and the value would be wrong at run time with no build ever saying so.
 module "snippet"
 
-@c_struct("struct holder")
+@c_struct(name = "struct holder")
 Holder :: struct { name: string, n: i32 }
 
-@extern show :: fn(@c_address h: Holder) -> i32
+@extern show :: fn(@c(.Reads) h: Holder) -> i32
 
 main :: fn() -> i32 { return 0 }

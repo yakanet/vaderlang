@@ -4,15 +4,16 @@
 # Baked
 VADER_OS = .Windows
 VADER_ARCH = .X86_64
+VADER_TARGET = .WindowsX86_64
 VADER_BUILD = .Debug
 
 # Selected body
 main$pad <- main.vader:16
-std_console$read_ready <- lib/std/console/console.vader:332
-std_console$stdin_ready_within <- lib/std/console/console.vader:451
-std_console$system_poll_stdin <- lib/std/console/console.vader:495
+std_console$read_ready <- lib/std/console/console.vader:336
+std_console$stdin_ready_within <- lib/std/console/console.vader:457
+std_console$system_poll_stdin <- lib/std/console/console.vader:501
 std_console$write_bytes <- lib/std/console/console.vader:78
-std_console$write_text <- lib/std/console/console.vader:101
+std_console$write_text <- lib/std/console/console.vader:102
 std_env$current_executable_location <- lib/std/env/env.vader:232
 std_env$get_env <- lib/std/env/env.vader:41
 std_env$system_current_working_directory <- lib/std/env/env.vader:273
@@ -42,13 +43,13 @@ std_math$sqrt <- (extern)
 std_math$tan <- (extern)
 std_math$trunc <- (extern)
 std_runtime_wait$wait_for <- lib/std/runtime/wait/wait.vader:42
-std_time$monotonic_ns <- lib/std/time/time.vader:99
+std_time$monotonic_ns <- lib/std/time/time.vader:98
 std_time$now_unix_ms <- lib/std/time/time.vader:72
-std_tty$columns <- lib/std/tty/raw.vader:165
+std_tty$columns <- lib/std/tty/raw.vader:162
 std_tty$probe_tty <- lib/std/tty/tty.vader:67
 std_tty$raw_mode_begin <- lib/std/tty/raw.vader:103
-std_tty$raw_mode_end <- lib/std/tty/raw.vader:133
-std_tty$renders_unicode <- lib/std/tty/tty.vader:93
+std_tty$raw_mode_end <- lib/std/tty/raw.vader:130
+std_tty$renders_unicode <- lib/std/tty/tty.vader:90
 system_wasi$drop_future <- (no body)
 system_wasi$drop_stream <- (no body)
 system_wasi$read <- (no body)

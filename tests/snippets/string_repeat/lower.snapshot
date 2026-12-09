@@ -47,6 +47,8 @@
   std/core
     fn std.core.finish_buffer  // std_core$finish_buffer
     fn std.core.string.mul  // std_core$string$Mul$mul
+    fn std_core$CAccess$Equals$equals
+    fn std_core$CAccess$Equals$equals$guard
     fn std_core$CollectorStatistic$Equals$equals
     fn std_core$CollectorStatistic$Equals$equals$guard
     fn std_core$DecoratorTarget$Equals$equals

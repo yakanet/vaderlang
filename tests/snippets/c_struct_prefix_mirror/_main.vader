@@ -17,14 +17,14 @@ import "std/console"
 // widths and hands its address to the real callee, so a Vader field wider than
 // its C member would shift everything after it under `vader run`: invisibly,
 // since the interpreter reads its own block back.
-@c_struct("struct timeval")
+@c_struct(name = "struct timeval")
 TimeVal :: struct {
     tv_sec: i64,
 }
 
 @c_header("<sys/time.h>")
 @extern(symbol = "gettimeofday")
-sys_gettimeofday :: fn(@c_out tv: TimeVal, tz: CPointer | null) -> i32
+sys_gettimeofday :: fn(@c(.Writes) tv: TimeVal, tz: CPointer | null) -> i32
 
 main :: fn() -> i32 {
     tv :: TimeVal { .tv_sec = 0 }

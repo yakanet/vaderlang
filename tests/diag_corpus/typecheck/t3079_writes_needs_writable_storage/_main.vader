@@ -1,0 +1,10 @@
+// `@c(.Writes)` on a `string`: T3079.
+//
+// C writes into an array's buffer, a `@c_struct` mirror, or a scalar the call
+// returns. A `string` is read-only: C would write into the copy the call lends,
+// and nothing would reach Vader.
+module "snippet"
+
+@extern write_name :: fn(@c(.Writes) name: string) -> void
+
+main :: fn() -> i32 { return 0 }

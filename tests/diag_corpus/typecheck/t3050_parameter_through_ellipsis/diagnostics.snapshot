@@ -1,0 +1,4 @@
+[25:29] error[T3050] invalid `@extern` declaration: C widens a `u8` it receives through `...` to `i32`: declare the parameter `i32`
+[25:40] error[T3050] invalid `@extern` declaration: C widens a `bool` it receives through `...` to `i32`: declare the parameter `i32`
+[25:52] error[T3050] invalid `@extern` declaration: C widens a `f32` it receives through `...` to `f64`: declare the parameter `f64`
+[29:37] error[T3050] invalid `@extern` declaration: a `@c_struct` mirror cannot go through `...` by value: lend it with `@c(.Reads)` or `@c(.Writes)`

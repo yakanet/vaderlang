@@ -1,0 +1,20 @@
+// A callback C calls before the program has allocated anything: C keeps it from
+// one call and calls it from another, on the program's main thread, which is one
+// of the program's from its start.
+
+module "snippet"
+
+import "std/console"
+
+@extern remember :: fn(f: fn(i32) -> i32) -> void
+
+@extern fire :: fn(x: i32) -> i32
+
+double_it :: fn(x: i32) -> i32 = x * 2
+
+main :: fn() -> i32 {
+    remember(double_it)
+    fired :: fire(21)
+    println("fired: ${fired}")
+    return 0
+}

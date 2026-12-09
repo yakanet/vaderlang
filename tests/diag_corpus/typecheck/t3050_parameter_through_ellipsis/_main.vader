@@ -1,0 +1,39 @@
+// T3050: a parameter C receives through `...` that cannot go there.
+//
+// The parameters after `...` close the list, and each is declared as C reads it: no
+// mirror copied by value, and nothing the default promotions widen (`u8`,
+// `bool`, `f32`). A mirror lent by address passes, as its pointer, and so does an
+// enum with variant data whose written values are `i32`, though its rank fits a
+// `u8`.
+module "snippet"
+
+@c_struct(name = "div_t")
+Div :: struct {
+    quot: i32
+    rem: i32
+}
+
+CommandInfo :: struct { name: string }
+
+Command :: enum(CommandInfo, i32) {
+    GetFlags { .name = "F_GETFL" } = 3,
+    SetFlags { .name = "F_SETFL" } = 4,
+}
+
+@c_header("<fcntl.h>")
+@extern(symbol = "fcntl")
+widened :: fn(fd: i32, ..., small: u8, flag: bool, ratio: f32) -> i32
+
+@c_header("<fcntl.h>")
+@extern(symbol = "fcntl")
+mirror_by_value :: fn(fd: i32, ..., d: Div) -> i32
+
+@c_header("<fcntl.h>")
+@extern(symbol = "fcntl")
+mirror_by_address :: fn(fd: i32, ..., @c(.Writes) d: Div) -> i32
+
+@c_header("<fcntl.h>")
+@extern(symbol = "fcntl")
+enum_with_data :: fn(fd: i32, ..., command: Command) -> i32
+
+main :: fn() -> i32 { return 0 }

@@ -1,0 +1,45 @@
+// A `...` written alone among the parameters of an `@extern` marks where the
+// variadic part of the C prototype starts: each parameter after it goes through
+// `...`, one declaration per argument list. Written last, it declares a call
+// that passes nothing there. It sits beside a `@c` on the fixed parameters, and
+// a Vader function gives an argument its one value.
+
+module "snippet"
+
+import "std/console"
+
+@c_header("helper.h")
+@extern(symbol = "format_into")
+format_ints :: fn(
+    @c(.Writes, length = size) buf: u8[],
+    size: u64,
+    format: string,
+    ...,
+    a: i32,
+    b: i32,
+) -> i32
+
+format_pair :: fn(buf: u8[], size: u64, a: i32, b: i32) -> i32 =
+    format_ints(buf, size, "%d|%d", a, b)
+
+@c_header("helper.h")
+@extern(symbol = "format_into")
+format_real :: fn(@c(.Writes, length = size) buf: u8[], size: u64, format: string, ..., x: f64) -> i32
+
+@c_header("helper.h")
+@extern(symbol = "format_into")
+format_plain :: fn(@c(.Writes, length = size) buf: u8[], size: u64, format: string, ...) -> i32
+
+// The text C wrote: `written` bytes of `buf`.
+text_of :: fn(buf: u8[], written: i32) -> string = bytes_to_string(buf[0..<i64(written)])
+
+main :: fn() -> i32 {
+    buf: u8[]: [0] * 32
+    pair :: format_pair(buf, 32, 7, -2)
+    println("pair ${text_of(buf, pair)}")
+    real :: format_real(buf, 32, "%.2f", 2.5)
+    println("real ${text_of(buf, real)}")
+    plain :: format_plain(buf, 32, "plain")
+    println("plain ${text_of(buf, plain)}")
+    return 0
+}
