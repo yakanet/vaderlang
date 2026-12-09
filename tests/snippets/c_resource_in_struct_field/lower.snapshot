@@ -23,6 +23,24 @@
           slot.address
       } :CPointer | null)
   }
+  snippet.slot_same :: fn(slot: Slot) -> Slot {  // snippet$slot_same
+      {
+          handed: CPointer | null = snippet$slot_same$extern_import({
+              if slot.freed {
+                  @unreachable("`slot_same`: `slot`, a `Slot`, was freed already")
+              }
+              slot.address
+          } :CPointer | null)
+          if handed is null {
+              @unreachable("`slot_same` returned NULL, which its declaration does not allow")
+          }
+          Slot {
+              .address = handed,
+              .freed = false,
+              .lent = true,
+          }
+      } :Slot
+  }
   snippet.slot_give :: fn(slot: Slot) -> void {  // snippet$slot_give
       {
           snippet$slot_give$extern_import({
@@ -188,39 +206,54 @@
           } :i64))
           std.core.finish_buffer(__buf_10, __off_11)
       } :string)
+      std.console.println<string>({
+          __buf_14: Buffer = std_core$Intrinsic$new_byte_buffer(i64(19))
+          __off_15: i64 = 0
+          __off_15 = std.core.write_string_at(__buf_14, __off_15, "equal: ")
+          __off_15 = std.core.write_bool(__buf_14, __off_15, {
+              __eq_l_12: Slot = snippet.slot_same(first)
+              std.core.CResource.equals(__eq_l_12, first)
+          } :bool)
+          __off_15 = std.core.write_string_at(__buf_14, __off_15, ", ")
+          __off_15 = std.core.write_bool(__buf_14, __off_15, {
+              __eq_l_13: null | Slot = order.made
+              (__eq_l_13 is Slot) && std.core.CResource.equals(Slot(__eq_l_13), first)
+          } :bool)
+          std.core.finish_buffer(__buf_14, __off_15)
+      } :string)
       empty: Order = Order {
           .number = -1,
           .given = null,
           .made = null,
       }
       std.console.println<string>({
-          __p_12: i32 = snippet.order_fill(empty)
-          __p_13: string = snippet.shown(empty.made)
-          __buf_14: Buffer = std_core$Intrinsic$new_byte_buffer(i64(34) +% std_core$Intrinsic$byte_len(__p_13))
-          __off_15: i64 = 0
-          __off_15 = std.core.write_string_at(__buf_14, __off_15, "empty: ")
-          __off_15 = std.core.write_int(__buf_14, __off_15, __p_12)
-          __off_15 = std.core.write_string_at(__buf_14, __off_15, ", made ")
-          __off_15 = std.core.write_string_at(__buf_14, __off_15, __p_13)
-          std.core.finish_buffer(__buf_14, __off_15)
+          __p_16: i32 = snippet.order_fill(empty)
+          __p_17: string = snippet.shown(empty.made)
+          __buf_18: Buffer = std_core$Intrinsic$new_byte_buffer(i64(34) +% std_core$Intrinsic$byte_len(__p_17))
+          __off_19: i64 = 0
+          __off_19 = std.core.write_string_at(__buf_18, __off_19, "empty: ")
+          __off_19 = std.core.write_int(__buf_18, __off_19, __p_16)
+          __off_19 = std.core.write_string_at(__buf_18, __off_19, ", made ")
+          __off_19 = std.core.write_string_at(__buf_18, __off_19, __p_17)
+          std.core.finish_buffer(__buf_18, __off_19)
       } :string)
       made: Slot = {
-          __fallback_16: null | Slot = order.made
-          if __fallback_16 is null {
+          __fallback_20: null | Slot = order.made
+          if __fallback_20 is null {
               return 1
               @unreachable("an `else` clause leaves")
           } else {
-              Slot(__fallback_16)
+              Slot(__fallback_20)
           } :Slot
       }
       snippet.slot_give(made)
       given: Slot = {
-          __fallback_17: null | Slot = order.given
-          if __fallback_17 is null {
+          __fallback_21: null | Slot = order.given
+          if __fallback_21 is null {
               return 1
               @unreachable("an `else` clause leaves")
           } else {
-              Slot(__fallback_17)
+              Slot(__fallback_21)
           } :Slot
       }
       snippet.slot_give(given)
@@ -231,6 +264,7 @@
   }
   snippet$slot_take$extern_import :: fn(number: i32) -> CPointer | null
   snippet$slot_number$extern_import :: fn(slot: CPointer | null) -> i32
+  snippet$slot_same$extern_import :: fn(slot: CPointer | null) -> CPointer | null
   snippet$slot_give$extern_import :: fn(slot: CPointer | null) -> void
   snippet$order_fill$extern_import :: fn(order: Order) -> i32
   snippet$order_given$extern_import :: fn(order: Order) -> i32
@@ -252,6 +286,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
+    fn std.core.CResource.equals  // std_core$CResource$Equals$equals
     fn std.core.finish_buffer  // std_core$finish_buffer
     fn std.core.write_bool  // std_core$write_bool
     fn std.core.write_int  // std_core$write_int
@@ -259,6 +294,7 @@
     fn std.core.write_unsigned  // std_core$write_unsigned
     fn std_core$CAccess$Equals$equals
     fn std_core$CAccess$Equals$equals$guard
+    fn std_core$CResource$Equals$equals$guard
     fn std_core$CollectorStatistic$Equals$equals
     fn std_core$CollectorStatistic$Equals$equals$guard
     fn std_core$DecoratorTarget$Equals$equals

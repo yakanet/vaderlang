@@ -4070,7 +4070,7 @@ sqlite3_open :: fn(path: string, @c(.Out) db: Sqlite3 | null) -> i32
 sqlite3_close :: fn(@c(.Frees) db: Sqlite3 | null) -> i32
 ```
 
-A resource holds the address C handed out, and whether it was taken back. Vader code reads the address only as an integer, `i64(r)` or `u64(r)`, to name the resource where a number is wanted (a wait, a log); no integer converts into a resource.
+A resource holds the address C handed out, and whether it was taken back. Vader code reads the address only as an integer, `i64(r)` or `u64(r)`, to name the resource where a number is wanted (a wait, a log); no integer converts into a resource. Two resources are equal (`==`) when they hold the same address, whether or not either was taken back.
 
 What a call does with one:
 

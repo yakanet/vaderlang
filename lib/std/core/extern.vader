@@ -98,7 +98,8 @@ export WasmFuture :: struct<T> {
 ///
 /// A call that passes a resource C already took back stops the program, and so
 /// does taking it back twice, or taking back one C only lent (`@c(.Lent)` on the
-/// result that hands it out). The address stays out of reach of Vader code.
+/// result that hands it out). Vader code reads the address only as an integer,
+/// `i64(r)`, and two resources are equal (`==`) when they hold the same one.
 export CResource :: struct {
     /// What C handed out.
     @internal
@@ -110,3 +111,7 @@ export CResource :: struct {
     @internal
     lent: bool = false
 }
+
+// The same object of the system, whether or not either was taken back: two
+// resources made of one address hold their state apart.
+CResource implements Equals -> self.address == other.address

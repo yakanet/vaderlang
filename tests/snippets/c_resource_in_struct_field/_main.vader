@@ -2,7 +2,7 @@
 // holds, `NULL` for `null`; a field C writes holds a new resource, `null` for
 // `NULL`, while one C leaves as it was holds the same resource: taking it back
 // through the field takes back the one the program passed, and passing that one
-// again stops the program.
+// again stops the program. Two resources of one address are equal.
 
 module "snippet"
 
@@ -24,6 +24,10 @@ slot_take :: fn(number: i32) -> Slot
 @c_header("helper.h")
 @extern
 slot_number :: fn(slot: Slot) -> i32
+
+@c_header("helper.h")
+@extern
+slot_same :: fn(slot: Slot) -> @c(.Lent) Slot
 
 @c_header("helper.h")
 @extern
@@ -50,6 +54,7 @@ main :: fn() -> i32 {
     println("by value: ${order_given(order)}")
     println("filled: ${order_fill(order)}, made ${shown(order.made)}, given ${shown(order.given)}")
     println("same address: ${i64(order.given else first) == i64(first)}")
+    println("equal: ${slot_same(first) == first}, ${order.made == first}")
     empty :: Order { .number = -1 }
     println("empty: ${order_fill(empty)}, made ${shown(empty.made)}")
     made :: order.made else return 1

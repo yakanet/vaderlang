@@ -9,6 +9,14 @@ Accepted (2026-11-08). Amends 0128.
 back through `(Handle | null)[]` cells, and `run_attached` sets the handles of
 `PROCESS_INFORMATION` to `null`.
 
+**Amended by [0211](0211-a-c-resource-holds-its-own-state.md)'s second addendum
+(2026-12-09)**: the Windows member of both kinds is `Handle`, a resource, so
+`Descriptor :: Fd | Handle | SocketHandle` and `Process :: Pid | Handle`;
+`PipeHandle`, `ProcessHandle` and `RawHandle` are gone. In `system/windows` a
+pipe and a process now pass for one another, both a `Handle`; `std/io` and
+`std/process` still tell them apart, a `Descriptor` being no `Process`. The
+scheduler reads the address with `i64(h)`, and `==` compares it.
+
 ## Context
 
 Descriptors, pids and Windows handles travelled as `i64`: `watch_readable(fd: i64)`,

@@ -86,6 +86,7 @@ import 8 extern :close system_posix$sys_close headers=<unistd.h> result_type=3 p
 import 9 extern :open system_posix$sys_open variadic=2 headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> result_type=3 param_types=2,3,3 param_c_out= param_by_address= (string,i32,i32) -> i32
 impl 17 std_core$Error
 impl 9 std_core$ByteAccess
+impl 11 std_core$Equals
 impl 22 std_io$Reader
 impl 22 std_io$Writer
 impl 25 std_core$Display

@@ -2,6 +2,7 @@
 by value: 1
 filled: 1, made slot 2, given slot 1
 same address: true
+equal: true, false
 empty: -1, made none
 given back
 # stderr

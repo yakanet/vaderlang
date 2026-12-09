@@ -243,7 +243,5 @@
     fn system_posix$Fd$Equals$equals$guard
   system/windows
     fn system.windows.write_file  // system_windows$write_file
-    fn system_windows$PipeHandle$Equals$equals
-    fn system_windows$PipeHandle$Equals$equals$guard
     fn system_windows$SocketHandle$Equals$equals
     fn system_windows$SocketHandle$Equals$equals$guard

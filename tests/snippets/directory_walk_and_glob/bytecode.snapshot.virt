@@ -248,6 +248,7 @@ impl 66 std_core$Iterator
 impl 40 std_core$Error
 impl 93 std_core$Display
 impl 6 std_core$ByteAccess
+impl 24 std_core$Equals
 impl 35 std_core$Into
 impl 42 std_io$Reader
 impl 47 std_core$Display

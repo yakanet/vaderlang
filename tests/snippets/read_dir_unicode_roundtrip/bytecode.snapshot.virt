@@ -120,6 +120,7 @@ import 18 extern :getenv system_libc$sys_getenv headers=<stdio.h>,<stdlib.h> res
 impl 25 std_io$Writer
 impl 18 std_core$Error
 impl 4 std_core$ByteAccess
+impl 11 std_core$Equals
 impl 25 std_io$Reader
 impl 32 std_core$Display
 impl 32 std_core$Equals

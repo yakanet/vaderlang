@@ -13,6 +13,7 @@ typedef struct order {
 
 slot* slot_take(int number);
 int slot_number(slot* s);
+slot* slot_same(slot* s);
 void slot_give(slot* s);
 int order_fill(order* o);
 int order_given(order o);

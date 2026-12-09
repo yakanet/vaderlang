@@ -156,7 +156,5 @@
     fn system_posix$Fd$Equals$equals
     fn system_posix$Fd$Equals$equals$guard
   system/windows
-    fn system_windows$PipeHandle$Equals$equals
-    fn system_windows$PipeHandle$Equals$equals$guard
     fn system_windows$SocketHandle$Equals$equals
     fn system_windows$SocketHandle$Equals$equals$guard

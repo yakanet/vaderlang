@@ -15,6 +15,8 @@ slot* slot_take(int number) {
 
 int slot_number(slot* s) { return s->number; }
 
+slot* slot_same(slot* s) { return s; }
+
 void slot_give(slot* s) { free(s); }
 
 /* Makes a slot of the order's number, none for a negative one, and leaves the

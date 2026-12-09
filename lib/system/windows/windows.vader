@@ -14,27 +14,11 @@ KERNEL32 :: CLibrary { .name = "kernel32", .headers = ["<windows.h>"] }
 /// interpreter finds them in the running process, and `vader.h` declares them.
 VADER_RUNTIME :: CLibrary { .name = "", .headers = ["vader.h"] }
 
-/// A Win32 `HANDLE` the program opened (a file), or one the system lends it (a
-/// standard handle, a socket's event): `close_handle` takes back the first, and
-/// stops the program on the second.
+/// A Win32 `HANDLE`: one the program opened (a file, a pipe, a process), or one
+/// the system lends it (a standard handle, a socket's event). `close_handle` takes
+/// back the first, and stops the program on the second. `std/io` holds an end of
+/// a pipe as a `Descriptor`, and `std/process` a child as a `Process`.
 export Handle :: CResource
-
-/// A Win32 `HANDLE` held as its address: the ends of a pipe, a process and its
-/// thread. They cross inside `StartupInfo` and `ProcessInformation`, where a
-/// resource does not, and the scheduler is given their address. The functions of
-/// "raw handles" below take them.
-export RawHandle :: CPointer
-
-// `PipeHandle` and `ProcessHandle` are over `CPointer`, not `RawHandle`: a name
-// over a distinct type is an alias of it, and the two kinds would then pass for
-// one another and for any `RawHandle`.
-
-/// The read end of a pipe `create_overlapped_pipe` made. `std/io` holds one as
-/// a `Descriptor`.
-export PipeHandle :: CPointer
-
-/// A process `CreateProcess` started. `std/process` holds one as a `Process`.
-export ProcessHandle :: CPointer
 
 /// A socket Winsock opened: a number, as a `SOCKET` is. `std/net` holds one as
 /// a `Socket`, and `std/io` waits on one as a `Descriptor`.
@@ -51,7 +35,7 @@ export STD_ERROR_HANDLE: u32 : 0xFFFF_FFF4
 export STD_INPUT_HANDLE: u32 : 0xFFFF_FFF6
 
 /// `GetStdHandle`. The handle is the system's, which the process does not close.
-/// A child inherits one through `get_raw_std_handle`.
+/// A child inherits one through `StartupInfo`.
 ///
 /// @param which  one of the `STD_*_HANDLE` selectors.
 /// @return       the standard device's handle, null when the process has none
@@ -573,8 +557,8 @@ export await_stdin_reader :: fn(timeout_ms: i32) -> bool
 /// @param size       0 for the default buffer.
 @extern(KERNEL32, "CreatePipe")
 export create_pipe :: fn(
-    @c(.Out) read_end: RawHandle | null,
-    @c(.Out) write_end: RawHandle | null,
+    @c(.Out) read_end: Handle | null,
+    @c(.Out) write_end: Handle | null,
     security: CPointer | null,
     size: u32,
 ) -> bool
@@ -587,13 +571,13 @@ export create_pipe :: fn(
 /// @param write_end  the write end.
 @extern(VADER_RUNTIME, "vader_overlapped_pipe")
 export create_overlapped_pipe :: fn(
-    @c(.Out) read_end: RawHandle | null,
-    @c(.Out) write_end: RawHandle | null,
+    @c(.Out) read_end: Handle | null,
+    @c(.Out) write_end: Handle | null,
 ) -> bool
 
 /// `SetHandleInformation`. Changes the `mask` flags of `h` to `flags`.
 @extern(KERNEL32, "SetHandleInformation")
-export set_handle_information :: fn(h: RawHandle, mask: u32, flags: u32) -> bool
+export set_handle_information :: fn(h: Handle, mask: u32, flags: u32) -> bool
 
 /// `HANDLE_FLAG_INHERIT`: a child `CreateProcessW` starts receives the handle.
 export HANDLE_FLAG_INHERIT: u32 : 0x1
@@ -695,17 +679,18 @@ export StartupInfo :: struct {
     wShowWindow:     u16
     cbReserved2:     u16
     lpReserved2:     u64
-    hStdInput:       RawHandle | null
-    hStdOutput:      RawHandle | null
-    hStdError:       RawHandle | null
+    hStdInput:       Handle | null
+    hStdOutput:      Handle | null
+    hStdError:       Handle | null
 }
 
 /// `PROCESS_INFORMATION`: what `CreateProcess` hands back. The handles are null
-/// until a call fills them.
+/// until a call fills them, and the program owns those it fills: `close_handle`
+/// takes each back.
 @c_struct(name = "PROCESS_INFORMATION")
 export ProcessInformation :: struct {
-    hProcess:    RawHandle | null
-    hThread:     RawHandle | null
+    hProcess:    Handle | null
+    hThread:     Handle | null
     dwProcessId: u32
     dwThreadId:  u32
 }
@@ -746,7 +731,7 @@ export create_process :: fn(application: CPointer | null, @c(.Writes) command_li
 /// @param h           the process handle.
 /// @param timeout_ms  0.
 @extern(KERNEL32, "WaitForSingleObject")
-export wait_for_single_object :: fn(h: RawHandle, timeout_ms: u32) -> u32
+export wait_for_single_object :: fn(h: Handle, timeout_ms: u32) -> u32
 
 /// `WaitForSingleObject` with a timeout: the task parks until the process exits
 /// or the time runs out, and the other tasks run.
@@ -755,21 +740,21 @@ export wait_for_single_object :: fn(h: RawHandle, timeout_ms: u32) -> u32
 /// @param timeout_ms  how long to wait, `INFINITE` for no bound.
 @extern(KERNEL32, "WaitForSingleObject")
 @c_blocking
-export wait_for_single_object_blocking :: fn(h: RawHandle, timeout_ms: u32) -> u32
+export wait_for_single_object_blocking :: fn(h: Handle, timeout_ms: u32) -> u32
 
 /// `GetExitCodeProcess`.
 ///
 /// @param h     the process handle.
 /// @param code  the status, returned after whether the call succeeded.
 @extern(KERNEL32, "GetExitCodeProcess")
-export get_exit_code_process :: fn(h: RawHandle, @c(.Out) code: u32) -> bool
+export get_exit_code_process :: fn(h: Handle, @c(.Out) code: u32) -> bool
 
 /// `TerminateProcess`.
 ///
 /// @param h     the process handle.
 /// @param code  the exit status to report for the killed child.
 @extern(KERNEL32, "TerminateProcess")
-export terminate_process :: fn(h: RawHandle, code: u32) -> bool
+export terminate_process :: fn(h: Handle, code: u32) -> bool
 
 /// Console INPUT mode bits raw mode turns off (line buffering, echo, and the
 /// translation of Ctrl-C into a signal) plus the one it turns on, so escape
@@ -857,40 +842,6 @@ export VOLUME_NAME_DOS: u32 : 0x0
 /// has nothing to do about. It stops the program on a handle the system lent.
 @extern(KERNEL32, "CloseHandle")
 export close_handle :: fn(@c(.Frees) h: Handle) -> bool
-
-// ---- raw handles ----------------------------------------------------------
-//
-// The functions above that a `RawHandle` reaches too, declared again over it:
-// see `RawHandle` for why those handles are not resources.
-
-/// `CloseHandle`, on the end of a pipe, a process or its thread.
-@extern(KERNEL32, "CloseHandle")
-export close_raw_handle :: fn(h: RawHandle) -> bool
-
-/// `GetStdHandle`, for a handle a child inherits through `StartupInfo`.
-///
-/// @param which  one of the `STD_*_HANDLE` selectors.
-/// @return       the standard device's handle, null when the process has none,
-///               and `INVALID_HANDLE_VALUE` on failure, which the child then
-///               inherits as it is.
-@extern(KERNEL32, "GetStdHandle")
-export get_raw_std_handle :: fn(which: u32) -> RawHandle | null
-
-/// `ReadFile` on the end of a pipe: see `read_file`.
-@extern(KERNEL32, "ReadFile")
-export read_pipe :: fn(h: RawHandle, @c(.Writes) buf: u8[], count: u32, @c(.Out) read: u32,
-                       overlapped: CPointer | null) -> bool
-
-/// `WriteFile` on the end of a pipe: see `write_file`.
-@extern(KERNEL32, "WriteFile")
-export write_pipe :: fn(h: RawHandle, buf: u8[], count: u32,
-                        @c(.Out) written: u32, overlapped: CPointer | null) -> bool
-
-/// `PeekNamedPipe` on the end of a pipe: see `peek_named_pipe`.
-@extern(KERNEL32, "PeekNamedPipe")
-export peek_pipe :: fn(h: RawHandle, buf: CPointer | null, size: u32,
-                       read: CPointer | null, @c(.Out) available: u32,
-                       message: CPointer | null) -> bool
 
 // ---- clocks ---------------------------------------------------------------
 //

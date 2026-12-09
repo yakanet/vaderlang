@@ -177,6 +177,7 @@ impl 24 std_io$Reader
 impl 24 std_io$Writer
 impl 17 std_core$Error
 impl 4 std_core$ByteAccess
+impl 11 std_core$Equals
 impl 27 std_core$Display
 impl 27 std_core$Equals
 impl 27 std_core$Hash

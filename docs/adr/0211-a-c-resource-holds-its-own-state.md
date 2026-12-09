@@ -123,3 +123,13 @@ mirror so far hands out a lent resource or a sentinel.
 **`i64(r)` and `u64(r)` read the address a resource holds**, for every program:
 the scheduler names a pipe or a child by it, and a log may. No integer converts
 into a resource: only a call of C makes one.
+
+**Two resources are equal when they hold the same address**: the same object of
+the system, whatever the state each holds. `std/io`'s `Descriptor` and
+`std/process`'s `Process`, which compare with `==`, hold one on Windows. Equal
+by identity, two resources C made of one address would differ, and a resource
+read back from C would equal none the program held.
+
+`RawHandle` and its declarations over it are gone: a pipe, a process and its
+thread are each a `Handle`, and `CloseHandle` takes them back with its one
+`.Frees` declaration.

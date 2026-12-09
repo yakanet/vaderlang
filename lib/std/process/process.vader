@@ -71,7 +71,7 @@ export ProcessResult :: struct {
 
 /// A process this one started: a pid on POSIX, a process handle on Windows.
 /// Nothing computes with it: it converts to nothing, and compares with `==`.
-export Process :: Pid | ProcessHandle
+export Process :: Pid | Handle
 
 /// A child process `spawn_start` launched, with its stdout and stderr captured:
 /// `poll` follows it to its end, `kill` stops it.
@@ -113,7 +113,7 @@ export ChildProcess :: struct {
 }
 
 // On POSIX, every `Descriptor` is an `Fd` and every `Process` a `Pid`; on
-// Windows, a child's pipe is a `PipeHandle` and the child a `ProcessHandle`.
+// Windows, a child's pipe and the child are each a `Handle`.
 // The other member is a bug of this module, and stops the program.
 
 fd_of :: fn(d: Descriptor) -> i32 = @unreachable match d {
@@ -124,12 +124,12 @@ pid_of :: fn(p: Process) -> i32 = @unreachable match p {
     is Pid -> i32(p)
 }
 
-pipe_handle_of :: fn(d: Descriptor) -> RawHandle = @unreachable match d {
-    is PipeHandle -> RawHandle(d)
+pipe_handle_of :: fn(d: Descriptor) -> Handle = @unreachable match d {
+    is Handle -> d
 }
 
-process_handle_of :: fn(p: Process) -> RawHandle = @unreachable match p {
-    is ProcessHandle -> RawHandle(p)
+process_handle_of :: fn(p: Process) -> Handle = @unreachable match p {
+    is Handle -> p
 }
 
 // The machine words the scheduler names a pipe and a child by: the descriptor
@@ -137,13 +137,13 @@ process_handle_of :: fn(p: Process) -> RawHandle = @unreachable match p {
 
 descriptor_word :: fn(d: Descriptor) -> i64 = match d {
     is Fd           -> i64(d)
-    is PipeHandle   -> i64(d)
+    is Handle       -> i64(d)
     is SocketHandle -> i64(d)
 }
 
 process_word :: fn(p: Process) -> i64 = match p {
-    is Pid           -> i64(p)
-    is ProcessHandle -> i64(p)
+    is Pid    -> i64(p)
+    is Handle -> i64(p)
 }
 
 /// How much to ask for per drain. One page: large enough that a chatty child
@@ -620,7 +620,7 @@ close_descriptor :: fn(pipe: Descriptor) -> void {
 
 @target(.Windows)
 close_descriptor :: fn(pipe: Descriptor) -> void {
-    close_raw_handle(pipe_handle_of(pipe))
+    close_handle(pipe_handle_of(pipe))
 }
 
 @target(.Windows)
@@ -636,7 +636,7 @@ start_child :: fn(argv: string[], piped_input: bool, options: SpawnOptions) -> L
         err.close_pipe()
         return null
     }
-    input :: if in_pipe != null { in_pipe.read } else { get_raw_std_handle(STD_INPUT_HANDLE) }
+    input :: if in_pipe != null { in_pipe.read } else { get_std_handle(STD_INPUT_HANDLE) }
     si :: startup_with(input, out.write, err.write)
     pi :: ProcessInformation {
         .hProcess = null,
@@ -647,41 +647,41 @@ start_child :: fn(argv: string[], piped_input: bool, options: SpawnOptions) -> L
     ok :: create_child(argv, options, si, pi)
     // The parent drops the child's ends whatever happened: while it holds a
     // write end, the read end never reports EOF and the drain never finishes.
-    close_raw_handle(out.write)
-    close_raw_handle(err.write)
+    close_handle(out.write)
+    close_handle(err.write)
     if in_pipe != null {
-        close_raw_handle(in_pipe.read)
+        close_handle(in_pipe.read)
     }
     if !ok {
-        close_raw_handle(out.read)
-        close_raw_handle(err.read)
+        close_handle(out.read)
+        close_handle(err.read)
         if in_pipe != null {
-            close_raw_handle(in_pipe.write)
+            close_handle(in_pipe.write)
         }
         return null
     }
     // `CreateProcessW` fills both handles when it succeeds.
     process :: pi.hProcess else return null
     thread :: pi.hThread else return null
-    close_raw_handle(thread)
+    close_handle(thread)
     launched :: Launched {
         .child = ChildProcess {
             .program = argv[0],
-            .process = ProcessHandle(process),
-            .out_pipe = PipeHandle(out.read),
-            .err_pipe = PipeHandle(err.read),
+            .process = process,
+            .out_pipe = out.read,
+            .err_pipe = err.read,
         },
     }
     if in_pipe != null {
-        launched.input = PipeHandle(in_pipe.write)
+        launched.input = in_pipe.write
     }
     return launched
 }
 
 // The two ends of a pipe made for a child, on Windows.
 PipeEnds :: struct {
-    read:  RawHandle
-    write: RawHandle
+    read:  Handle
+    write: Handle
 }
 
 // A pipe a child writes into, which the scheduler can watch: its read end stays
@@ -709,7 +709,7 @@ input_pipe :: fn() -> PipeEnds | null {
 
 // The ends a call that made a pipe returned; null when either is missing, which
 // a call that succeeded never leaves.
-ends_of :: fn(read_end: RawHandle | null, write_end: RawHandle | null) -> PipeEnds | null {
+ends_of :: fn(read_end: Handle | null, write_end: Handle | null) -> PipeEnds | null {
     read :: read_end else return null
     write :: write_end else return null
     return PipeEnds { .read, .write }
@@ -718,7 +718,7 @@ ends_of :: fn(read_end: RawHandle | null, write_end: RawHandle | null) -> PipeEn
 // `ends` once `child_end`, one of them, is inheritable; null, both ends closed,
 // when it cannot be made so. Each end is created non-inheritable, so no child
 // another task starts meanwhile receives the end this process keeps.
-with_inheritable :: fn(ends: PipeEnds, child_end: RawHandle) -> PipeEnds | null {
+with_inheritable :: fn(ends: PipeEnds, child_end: Handle) -> PipeEnds | null {
     if !set_handle_information(child_end, HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT) {
         ends.close_pipe()
         return null
@@ -728,8 +728,8 @@ with_inheritable :: fn(ends: PipeEnds, child_end: RawHandle) -> PipeEnds | null 
 
 // Close both ends of `ends`.
 close_pipe :: fn(ends: PipeEnds) -> void {
-    close_raw_handle(ends.read)
-    close_raw_handle(ends.write)
+    close_handle(ends.read)
+    close_handle(ends.write)
 }
 
 /// The `STARTUPINFOA` that hands a child these three standard handles.
@@ -738,9 +738,9 @@ close_pipe :: fn(ends: PipeEnds) -> void {
 /// @param output  its standard output.
 /// @param error   its standard error.
 startup_with :: fn(
-    input: RawHandle | null,
-    output: RawHandle | null,
-    error: RawHandle | null,
+    input: Handle | null,
+    output: Handle | null,
+    error: Handle | null,
 ) -> StartupInfo = StartupInfo {
     .cb = 104,
     .lpReserved = 0,
@@ -893,7 +893,7 @@ drain_pipe :: fn(pipe: Descriptor, into: u8[]) -> bool {
     h :: pipe_handle_of(pipe)
     chunk: u8[]: [0] * DRAIN_CHUNK
     for {
-        [peeked, avail] :: peek_pipe(h, null, 0, null, null)
+        [peeked, avail] :: peek_named_pipe(h, null, 0, null, null)
         if !peeked {
             // The peek fails once the write end is gone: that is the EOF.
             return true
@@ -902,7 +902,7 @@ drain_pipe :: fn(pipe: Descriptor, into: u8[]) -> bool {
             return false
         }
         want :: if i64(avail) > DRAIN_CHUNK { u32(DRAIN_CHUNK) } else { avail }
-        [filled, got] :: read_pipe(h, chunk, want, null)
+        [filled, got] :: read_file(h, chunk, want, null)
         if !filled {
             return true
         }
@@ -938,7 +938,7 @@ poll_exit :: fn(child: ChildProcess) -> i32 {
     }
     [got, code] :: get_exit_code_process(proc)
     close_pipes(child)
-    close_raw_handle(proc)
+    close_handle(proc)
     // A crash is `SIGNALED`, never its code: `poll` branches on `SIGNALED`
     // alone, and would read a large positive code as a clean run.
     exit_code :: if !got {
@@ -961,7 +961,7 @@ kill :: fn(child: ChildProcess) -> void {
     terminate_process(proc, 1)
     wait_for_single_object_blocking(proc, 2000)
     close_pipes(child)
-    close_raw_handle(proc)
+    close_handle(proc)
     finish(child, SIGNALED)
 }
 
@@ -1137,7 +1137,7 @@ write_some :: fn(pipe: Descriptor, bytes: u8[]) -> i64 {
 
 @target(.Windows)
 write_some :: fn(pipe: Descriptor, bytes: u8[]) -> i64 {
-    [wrote, written] :: write_pipe(pipe_handle_of(pipe), bytes, u32(bytes.len()), null)
+    [wrote, written] :: write_file(pipe_handle_of(pipe), bytes, u32(bytes.len()), null)
     if !wrote {
         return -1
     }
@@ -1250,9 +1250,9 @@ run_attached :: fn(argv: string[], cwd: string | null = null) -> i32 | ProcessEr
         return ProcessError { .msg = "nothing to run: empty argv" }
     }
     si :: startup_with(
-        get_raw_std_handle(STD_INPUT_HANDLE),
-        get_raw_std_handle(STD_OUTPUT_HANDLE),
-        get_raw_std_handle(STD_ERROR_HANDLE),
+        get_std_handle(STD_INPUT_HANDLE),
+        get_std_handle(STD_OUTPUT_HANDLE),
+        get_std_handle(STD_ERROR_HANDLE),
     )
     pi :: ProcessInformation {
         .hProcess = null,
@@ -1266,10 +1266,10 @@ run_attached :: fn(argv: string[], cwd: string | null = null) -> i32 | ProcessEr
     // `CreateProcessW` fills both handles when it succeeds.
     process :: pi.hProcess else return cannot_launch(argv[0])
     thread :: pi.hThread else return cannot_launch(argv[0])
-    close_raw_handle(thread)
+    close_handle(thread)
     wait_for_single_object_blocking(process, INFINITE)
     [got, code] :: get_exit_code_process(process)
-    close_raw_handle(process)
+    close_handle(process)
     if !got {
         return ProcessError { .msg = "`${argv[0]}` could not be waited for" }
     }

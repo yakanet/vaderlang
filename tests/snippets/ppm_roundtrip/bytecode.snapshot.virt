@@ -126,6 +126,7 @@ impl 35 std_core$Error
 impl 33 std_core$Display
 impl 19 std_core$Error
 impl 4 std_core$ByteAccess
+impl 12 std_core$Equals
 impl 23 std_io$Reader
 impl 26 std_core$Display
 impl 26 std_core$Equals
