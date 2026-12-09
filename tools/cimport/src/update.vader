@@ -1,0 +1,277 @@
+// tools/cimport/update: regenerate a module the developer has edited.
+//
+// Once written, the module is the developer's: a declaration already in it is
+// kept as written, with its marks, names and documentation. Regenerating adds
+// what the headers declare and the module lacks, under a banner at its end, and
+// writes nothing when a declaration no longer matches the headers: an `@extern`
+// whose symbol they lost, or whose parameters no longer count as C's do. Types
+// the native build compares against the header prototypes, which leaves the
+// count and the symbol to check here.
+//
+// A declaration is the same one in both texts when it binds the same C symbol
+// (an `@extern`, which the developer may rename) or the same name (anything
+// else).
+
+module "cimport"
+
+import "std/collections"
+import "std/iter"
+import "std/string"
+import "std/string_builder"
+import "toolchain/ast"
+import "toolchain/parser"
+
+/// What starts the line of the module recording the options it was generated
+/// with, which `--update` reads back.
+export SETTINGS_PREFIX :: "// cimport: "
+
+/// A module brought up to date with what the headers declare.
+export Updated :: struct {
+    /// The module as the developer left it, then what it lacked.
+    text: string
+    /// What the headers declare that the module lacked, by C symbol or name.
+    added: string[]
+}
+
+/// What stops an update: the declarations of the module that no longer match
+/// the headers, one line each.
+export UpdateConflict :: struct {
+    lines: string[]
+}
+
+/// The options `text` records, or null when it records none.
+///
+/// @param text  a module cimport generated.
+export recorded_settings :: fn(text: string) -> string[] | null {
+    line :: text.split("\n").find(l -> l.starts_with(SETTINGS_PREFIX)) else return null
+    return line.trim_prefix(SETTINGS_PREFIX).split(" ").filter(a -> a != "").collect()
+}
+
+/// Bring `current` up to date with `generated`.
+///
+/// @param current    the module as the developer left it.
+/// @param generated  the module the headers give now.
+/// @param symbols    every function the headers declare, kept or not.
+/// @param library    the name of the `CLibrary` constant of the module.
+/// @return           `current` with what it lacked at its end.
+/// @error            `UpdateConflict` when `current` does not parse, or names a
+///                   symbol of `library` the headers lost, or declares an
+///                   `@extern` with another count of parameters than C's.
+export updated_module :: fn(
+    current: string,
+    generated: string,
+    symbols: Set<string>,
+    library: string,
+) -> Updated | UpdateConflict {
+    mine :: parse_source(current, "current.vader")
+    if mine.errors.len() > 0 {
+        lines :: mine.errors.map(e -> "the module does not parse: ${e.detail}").collect()
+        return UpdateConflict { .lines }
+    }
+    fresh :: parse_source(generated, "generated.vader")
+    if fresh.errors.len() > 0 {
+        lines :: fresh.errors.map(e -> "the generated module does not parse: ${e.detail}").collect()
+        return UpdateConflict { .lines }
+    }
+    known :: Map<string, Decl> {}
+    for d in mine.program.decls {
+        known[key_of(d)] = d
+    }
+    conflicts: string[]: []
+    for f in mine.program.decls.filter_is<FnDecl>() {
+        if is_lost(f, symbols, library) {
+            conflicts.push("`${extern_symbol_of(f)}`: no header declares it any more")
+        }
+    }
+    added: string[]: []
+    pieces: string[]: []
+    at := end_of_module(fresh.program)
+    for d in fresh.program.decls {
+        piece :: generated.byte_slice(at, d.span.end.offset)
+        at = d.span.end.offset
+        key :: key_of(d)
+        kept :: known[key]
+        if kept == null {
+            if key != "" {
+                added.push(key)
+                pieces.push(without_banners(piece))
+            }
+        } else if d is FnDecl && kept is FnDecl && kept.params.len() != d.params.len() {
+            counts :: "C takes ${d.params.len()} parameters, the module declares ${kept.params.len()}"
+            conflicts.push("`${extern_symbol_of(d)}`: ${counts}")
+        }
+    }
+    if conflicts.len() > 0 {
+        return UpdateConflict { .lines = conflicts }
+    }
+    if added.is_empty() {
+        return Updated { .text = current, .added }
+    }
+    sb :: StringBuilder {}
+    sb.append(current.trim())
+    sb.append("\n\n")
+    sb.append(banner("added by cimport"))
+    sb.append(pieces.join("\n\n"))
+    sb.append("\n")
+    return Updated { .text = sb.to_string(), .added }
+}
+
+// What a declaration is the same one by in both texts: `extern sym` for an
+// `@extern` binding `sym`, its name for anything else, "" for an import or an
+// assertion.
+key_of :: fn(d: Decl) -> string {
+    if d is FnDecl && has_compiler_decorator(d.decorators, .Extern) {
+        return "extern ${extern_symbol_of(d)}"
+    }
+    return decl_name(d)
+}
+
+// Whether `f` is an `@extern` of `library`, its header the library's, binding a
+// symbol none of `symbols` is.
+is_lost :: fn(f: FnDecl, symbols: Set<string>, library: string) -> bool {
+    extern :: find_compiler_decorator(f.decorators, .Extern) else return false
+    from :: extern_arguments(extern).from else return false
+    if from !is IdentExpr || from.name != library || has_compiler_decorator(f.decorators, .CHeader) {
+        return false
+    }
+    return !(extern_symbol_of(f) in symbols)
+}
+
+// Where the declarations of `p` start: past its `module` line.
+end_of_module :: fn(p: Program) -> i64 {
+    m :: p.module else return 0
+    return m.span.end.offset
+}
+
+// The text of a declaration and the comments above it, without the section
+// banners of the generated module and the blank lines around it.
+without_banners :: fn(piece: string) -> string =
+    piece.split("\n").filter(line -> !line.starts_with("// ----")).collect().join("\n").trim()
+
+// The name a declaration binds; "" for an import or an assertion.
+decl_name :: fn(d: Decl) -> string = match d {
+    is FnDecl        -> d.name
+    is StructDecl    -> d.name
+    is EnumDecl      -> d.name
+    is TraitDecl     -> d.name
+    is TypeAliasDecl -> d.name
+    is ConstDecl     -> d.name
+    is ImportDecl | ImplDecl | AssertDecl -> ""
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/abort"
+import "std/testing"
+
+GENERATED :: """
+    // m: generated by tools/cimport from t.h.
+    // cimport: --module=m --header=t.h
+
+    module "m"
+
+    export LIB: CLibrary: CLibrary { .headers = ["t.h"] }
+
+    // ---- types ----------------------------------------------------------------
+
+    export Db :: CPointer
+
+    // ---- functions ------------------------------------------------------------
+
+    @extern(LIB, "db_open")
+    export db_open :: fn(path: string) -> Db | null
+
+    @extern(LIB, "db_close")
+    export db_close :: fn(arg0: Db) -> i32
+
+    @extern(LIB, "db_count")
+    export db_count :: fn(arg0: Db) -> i32
+    """
+
+EDITED :: """
+    // m: generated by tools/cimport from t.h.
+    // cimport: --module=m --header=t.h
+
+    module "m"
+
+    export LIB: CLibrary: CLibrary { .headers = ["t.h"] }
+
+    /// A database.
+    export Db :: CResource
+
+    @extern(LIB, "db_open")
+    export db_open :: fn(path: string) -> Db | null
+
+    @extern(LIB, "db_close")
+    export close :: fn(@c(.Frees) db: Db) -> i32
+    """
+
+SYMBOLS :: ["db_open", "db_close", "db_count"]
+
+// What stops the update of `current` to `generated`, one line each; "" when
+// nothing does.
+conflict_of :: fn(current: string, generated: string, symbols: string[]) -> string {
+    known :: Set<string> {}
+    known.add_all(symbols)
+    r :: updated_module(current, generated, known, "LIB")
+    if r is UpdateConflict {
+        return r.lines.join("\n")
+    }
+    return ""
+}
+
+// `current` brought up to date with `generated`, every symbol declared.
+updated_text :: fn(current: string, generated: string) -> Updated {
+    known :: Set<string> {}
+    known.add_all(SYMBOLS)
+    r :: updated_module(current, generated, known, "LIB")
+    if r is UpdateConflict {
+        panic(r.lines.join("\n"))
+    }
+    return r
+}
+
+@test
+test_update_reads_the_settings_back :: fn() -> void {
+    settings :: recorded_settings(GENERATED) else panic("no settings")
+    assert_eq(settings.join(" "), "--module=m --header=t.h")
+}
+
+@test
+test_update_keeps_what_the_developer_wrote_and_adds_what_is_new :: fn() -> void {
+    r :: updated_text(EDITED, GENERATED)
+    assert_eq(r.added.join(","), "extern db_count")
+    assert(r.text.starts_with(EDITED.trim()), r.text)
+    tail :: banner("added by cimport") + "@extern(LIB, \"db_count\")\nexport db_count :: fn(arg0: Db) -> i32\n"
+    assert(r.text.ends_with(tail), r.text)
+}
+
+@test
+test_update_of_a_module_up_to_date_changes_nothing :: fn() -> void {
+    assert_eq(updated_text(GENERATED, GENERATED).text, GENERATED)
+}
+
+@test
+test_update_stops_on_a_symbol_the_headers_lost :: fn() -> void {
+    conflict :: conflict_of(EDITED, GENERATED, ["db_open", "db_count"])
+    assert_eq(conflict, "`db_close`: no header declares it any more")
+}
+
+@test
+test_update_stops_on_a_count_of_parameters_c_changed :: fn() -> void {
+    widened :: GENERATED.replace("db_close :: fn(arg0: Db)", "db_close :: fn(arg0: Db, arg1: i32)")
+    conflict :: conflict_of(EDITED, widened, SYMBOLS)
+    assert_eq(conflict, "`db_close`: C takes 2 parameters, the module declares 1")
+}
+
+@test
+test_update_leaves_an_extern_of_another_header_alone :: fn() -> void {
+    own :: EDITED + "\n@extern(LIB, \"helper\")\n@c_header(\"<other.h>\")\nexport helper :: fn() -> void\n"
+    assert_eq(conflict_of(own, GENERATED, SYMBOLS), "")
+}
+
+@test
+test_update_knows_an_extern_by_its_named_symbol :: fn() -> void {
+    named :: EDITED.replace("@extern(LIB, \"db_close\")", "@extern(LIB, symbol = \"db_close\")")
+    assert_eq(updated_text(named, GENERATED).added.join(","), "extern db_count")
+}
