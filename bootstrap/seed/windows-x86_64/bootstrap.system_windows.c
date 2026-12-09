@@ -1,22 +1,57 @@
 #include "bootstrap.split.h"
 
-static bool system_windows$Handle$Equals$equals(void* l0, void* l1);
 static uint32_t system_windows$u32_at(void* l0, int64_t l1);
 static void* system_windows$wide_to_utf8(void* l0, int32_t l1);
 
-static bool system_windows$Handle$Equals$equals(void* l0, void* l1) {
-	return l0 == l1;
+bool system_windows$close_handle(void* l0) {
+	bool l1;
+	bool t0;
+	void** gc_raw_roots[1] = { &l0 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_top = &gc_frame;
+	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
+	if (t0) {
+		vader_unreachable("`CloseHandle`: `h`, a `Handle`, was freed already");
+	} else {
+		t0 = ((vader_struct_std_core$CResource_t*) l0)->f_lent;
+		if (!(t0)) {
+			l1 = vader_host_system_windows$close_handle$extern_import(((vader_struct_std_core$CResource_t*) l0)->f_address);
+			((vader_struct_std_core$CResource_t*) l0)->f_freed = true;
+			{ bool __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
+		}
+		vader_unreachable("`CloseHandle`: `h`, a `Handle`, was only lent by C, which takes it back itself");
+	}
+	vader_gc_top = gc_frame.prev;
 }
 
-bool system_windows$Handle$Equals$equals$guard(void* l0, vader_box_t l1) {
-	void* l2;
-	bool t0;
-	if (l1.tag == 666u) {
-		l2 = ((void*) (intptr_t) l1.payload.i);
-		t0 = system_windows$Handle$Equals$equals(l0, l2);
-		return t0;
+void* system_windows$create_file_w(void* l0, uint32_t l1, uint32_t l2, vader_box_t l3, uint32_t l4, uint32_t l5, vader_box_t l6) {
+	vader_box_t l7 = vader_box_null();
+	bool l8;
+	void* t0;
+	int64_t t1;
+	void* t2 = NULL;
+	vader_box_t* gc_roots[3] = { &l3, &l6, &l7 };
+	void** gc_raw_roots[2] = { &l0, &t2 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 3u, 2u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_top = &gc_frame;
+	l7 = vader_host_system_windows$create_file_w$extern_import(l0, l1, l2, l3, l4, l5, l6);
+	if (l7.tag == 0u) {
+		l8 = true;
+	} else {
+		t0 = ((void*) (intptr_t) l7.payload.i);
+		t1 = (int64_t) (void*) t0;
+		l8 = t1 == INT64_C(-1);
 	}
-	return false;
+	if (l8) {
+		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL).payload.obj; }
+	}
+	vader_struct_std_core$CResource_t* _a0_obj = (vader_struct_std_core$CResource_t*) vader_gc_alloc(sizeof(vader_struct_std_core$CResource_t));
+	vader_obj_header_init(_a0_obj, 1211u);
+	_a0_obj->f_address = l7;
+	_a0_obj->f_freed = false;
+	_a0_obj->f_lent = false;
+	t2 = (void*) _a0_obj;
+	{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 bool system_windows$find_close(void* l0) {
@@ -26,12 +61,17 @@ bool system_windows$find_close(void* l0) {
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
-	if (!(t0)) {
-		l1 = vader_host_system_windows$find_close$extern_import(((vader_struct_std_core$CResource_t*) l0)->f_address);
-		((vader_struct_std_core$CResource_t*) l0)->f_freed = true;
-		{ bool __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
+	if (t0) {
+		vader_unreachable("`FindClose`: `handle`, a `FindHandle`, was freed already");
+	} else {
+		t0 = ((vader_struct_std_core$CResource_t*) l0)->f_lent;
+		if (!(t0)) {
+			l1 = vader_host_system_windows$find_close$extern_import(((vader_struct_std_core$CResource_t*) l0)->f_address);
+			((vader_struct_std_core$CResource_t*) l0)->f_freed = true;
+			{ bool __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
+		}
+		vader_unreachable("`FindClose`: `handle`, a `FindHandle`, was only lent by C, which takes it back itself");
 	}
-	vader_unreachable("`FindClose`: `handle`, a `FindHandle`, was freed already");
 	vader_gc_top = gc_frame.prev;
 }
 
@@ -111,6 +151,7 @@ void* system_windows$find_first_file(void* l0, void* l1) {
 	vader_obj_header_init(_a0_obj, 1211u);
 	_a0_obj->f_address = l2;
 	_a0_obj->f_freed = false;
+	_a0_obj->f_lent = false;
 	t2 = (void*) _a0_obj;
 	{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -147,40 +188,97 @@ void system_windows$get_console_mode(void* l0, bool* __o0, uint32_t* __o1) {
 	void* l1 = NULL;
 	bool l2;
 	uint32_t l3;
-	int64_t t0;
-	int32_t t1;
-	void** gc_raw_roots[1] = { &l1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	bool t0;
+	int64_t t1;
+	int32_t t2;
+	void** gc_raw_roots[2] = { &l0, &l1 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(38u, 1u, 4u, 707u);
 	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) ((int64_t) (uint32_t) INT32_C(0));
 	l1 = (void*) _a0_arr;
-	l2 = vader_host_system_windows$get_console_mode$extern_import(l0, l1);
-	vader_array_t* _a1_slotarr = ((vader_array_t*) l1);
-	VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
-	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, INT64_C(0))
-	t0 = ((int64_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0)];
-	t1 = ((int32_t) (int64_t) t0);
-	l3 = (uint32_t) (int32_t) t1;
-	{ *__o1 = l3; *__o0 = l2; vader_gc_top = gc_frame.prev; return; }
+	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
+	if (!(t0)) {
+		l2 = vader_host_system_windows$get_console_mode$extern_import(((vader_struct_std_core$CResource_t*) l0)->f_address, l1);
+		vader_array_t* _a1_slotarr = ((vader_array_t*) l1);
+		VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
+		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, INT64_C(0))
+		t1 = ((int64_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0)];
+		t2 = ((int32_t) (int64_t) t1);
+		l3 = (uint32_t) (int32_t) t2;
+		{ *__o1 = l3; *__o0 = l2; vader_gc_top = gc_frame.prev; return; }
+	}
+	vader_unreachable("`GetConsoleMode`: `h`, a `Handle`, was freed already");
+	vader_gc_top = gc_frame.prev;
 }
 
 void system_windows$get_file_size_ex(void* l0, bool* __o0, int64_t* __o1) {
 	void* l1 = NULL;
 	bool l2;
 	int64_t l3;
-	void** gc_raw_roots[1] = { &l1 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	bool t0;
+	void** gc_raw_roots[2] = { &l0, &l1 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(34u, 1u, 8u, 703u);
 	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) INT64_C(0);
 	l1 = (void*) _a0_arr;
-	l2 = vader_host_system_windows$get_file_size_ex$extern_import(l0, l1);
-	vader_array_t* _a1_slotarr = ((vader_array_t*) l1);
-	VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
-	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, INT64_C(0))
-	l3 = ((int64_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0)];
-	{ *__o1 = l3; *__o0 = l2; vader_gc_top = gc_frame.prev; return; }
+	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
+	if (!(t0)) {
+		l2 = vader_host_system_windows$get_file_size_ex$extern_import(((vader_struct_std_core$CResource_t*) l0)->f_address, l1);
+		vader_array_t* _a1_slotarr = ((vader_array_t*) l1);
+		VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
+		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, INT64_C(0))
+		l3 = ((int64_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0)];
+		{ *__o1 = l3; *__o0 = l2; vader_gc_top = gc_frame.prev; return; }
+	}
+	vader_unreachable("`GetFileSizeEx`: `h`, a `Handle`, was freed already");
+	vader_gc_top = gc_frame.prev;
+}
+
+uint32_t system_windows$get_file_type(void* l0) {
+	bool t0;
+	uint32_t t1;
+	void** gc_raw_roots[1] = { &l0 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_top = &gc_frame;
+	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
+	if (!(t0)) {
+		t1 = vader_host_system_windows$get_file_type$extern_import(((vader_struct_std_core$CResource_t*) l0)->f_address);
+		{ uint32_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
+	}
+	vader_unreachable("`GetFileType`: `h`, a `Handle`, was freed already");
+	vader_gc_top = gc_frame.prev;
+}
+
+void* system_windows$get_std_handle(uint32_t l0) {
+	vader_box_t l1 = vader_box_null();
+	bool l2;
+	void* t0;
+	int64_t t1;
+	void* t2 = NULL;
+	vader_box_t* gc_roots[1] = { &l1 };
+	void** gc_raw_roots[1] = { &t2 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL };
+	vader_gc_top = &gc_frame;
+	l1 = vader_host_system_windows$get_std_handle$extern_import(l0);
+	if (l1.tag == 0u) {
+		l2 = true;
+	} else {
+		t0 = ((void*) (intptr_t) l1.payload.i);
+		t1 = (int64_t) (void*) t0;
+		l2 = t1 == INT64_C(-1);
+	}
+	if (l2) {
+		{ vader_gc_top = gc_frame.prev; return vader_box_obj(0u, NULL).payload.obj; }
+	}
+	vader_struct_std_core$CResource_t* _a0_obj = (vader_struct_std_core$CResource_t*) vader_gc_alloc(sizeof(vader_struct_std_core$CResource_t));
+	vader_obj_header_init(_a0_obj, 1211u);
+	_a0_obj->f_address = l1;
+	_a0_obj->f_freed = false;
+	_a0_obj->f_lent = true;
+	t2 = (void*) _a0_obj;
+	{ void* __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 void system_windows$query_performance_counter(bool* __o0, int64_t* __o1) {
@@ -223,23 +321,43 @@ void system_windows$read_file(void* l0, void* l1, uint32_t l2, vader_box_t l3, b
 	void* l4 = NULL;
 	bool l5;
 	uint32_t l6;
-	int64_t t0;
-	int32_t t1;
+	bool t0;
+	int64_t t1;
+	int32_t t2;
 	vader_box_t* gc_roots[1] = { &l3 };
-	void** gc_raw_roots[2] = { &l1, &l4 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL };
+	void** gc_raw_roots[3] = { &l0, &l1, &l4 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(38u, 1u, 4u, 707u);
 	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) ((int64_t) (uint32_t) INT32_C(0));
 	l4 = (void*) _a0_arr;
-	l5 = vader_host_system_windows$read_file$extern_import(l0, l1, l2, l4, l3);
-	vader_array_t* _a1_slotarr = ((vader_array_t*) l4);
-	VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
-	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, INT64_C(0))
-	t0 = ((int64_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0)];
-	t1 = ((int32_t) (int64_t) t0);
-	l6 = (uint32_t) (int32_t) t1;
-	{ *__o1 = l6; *__o0 = l5; vader_gc_top = gc_frame.prev; return; }
+	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
+	if (!(t0)) {
+		l5 = vader_host_system_windows$read_file$extern_import(((vader_struct_std_core$CResource_t*) l0)->f_address, l1, l2, l4, l3);
+		vader_array_t* _a1_slotarr = ((vader_array_t*) l4);
+		VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
+		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, INT64_C(0))
+		t1 = ((int64_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0)];
+		t2 = ((int32_t) (int64_t) t1);
+		l6 = (uint32_t) (int32_t) t2;
+		{ *__o1 = l6; *__o0 = l5; vader_gc_top = gc_frame.prev; return; }
+	}
+	vader_unreachable("`ReadFile`: `h`, a `Handle`, was freed already");
+	vader_gc_top = gc_frame.prev;
+}
+
+bool system_windows$set_console_mode(void* l0, uint32_t l1) {
+	bool t0;
+	void** gc_raw_roots[1] = { &l0 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
+	vader_gc_top = &gc_frame;
+	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
+	if (!(t0)) {
+		t0 = vader_host_system_windows$set_console_mode$extern_import(((vader_struct_std_core$CResource_t*) l0)->f_address, l1);
+		{ bool __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
+	}
+	vader_unreachable("`SetConsoleMode`: `h`, a `Handle`, was freed already");
+	vader_gc_top = gc_frame.prev;
 }
 
 void* system_windows$to_wide(vader_string_t l0) {
@@ -335,44 +453,56 @@ void system_windows$write_console_w(void* l0, void* l1, uint32_t l2, vader_box_t
 	void* l4 = NULL;
 	bool l5;
 	uint32_t l6;
-	int64_t t0;
-	int32_t t1;
+	bool t0;
+	int64_t t1;
+	int32_t t2;
 	vader_box_t* gc_roots[1] = { &l3 };
-	void** gc_raw_roots[2] = { &l1, &l4 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL };
+	void** gc_raw_roots[3] = { &l0, &l1, &l4 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(38u, 1u, 4u, 707u);
 	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) ((int64_t) (uint32_t) INT32_C(0));
 	l4 = (void*) _a0_arr;
-	l5 = vader_host_system_windows$write_console_w$extern_import(l0, l1, l2, l4, l3);
-	vader_array_t* _a1_slotarr = ((vader_array_t*) l4);
-	VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
-	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, INT64_C(0))
-	t0 = ((int64_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0)];
-	t1 = ((int32_t) (int64_t) t0);
-	l6 = (uint32_t) (int32_t) t1;
-	{ *__o1 = l6; *__o0 = l5; vader_gc_top = gc_frame.prev; return; }
+	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
+	if (!(t0)) {
+		l5 = vader_host_system_windows$write_console_w$extern_import(((vader_struct_std_core$CResource_t*) l0)->f_address, l1, l2, l4, l3);
+		vader_array_t* _a1_slotarr = ((vader_array_t*) l4);
+		VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
+		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, INT64_C(0))
+		t1 = ((int64_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0)];
+		t2 = ((int32_t) (int64_t) t1);
+		l6 = (uint32_t) (int32_t) t2;
+		{ *__o1 = l6; *__o0 = l5; vader_gc_top = gc_frame.prev; return; }
+	}
+	vader_unreachable("`WriteConsoleW`: `h`, a `Handle`, was freed already");
+	vader_gc_top = gc_frame.prev;
 }
 
 void system_windows$write_file(void* l0, void* l1, uint32_t l2, vader_box_t l3, bool* __o0, uint32_t* __o1) {
 	void* l4 = NULL;
 	bool l5;
 	uint32_t l6;
-	int64_t t0;
-	int32_t t1;
+	bool t0;
+	int64_t t1;
+	int32_t t2;
 	vader_box_t* gc_roots[1] = { &l3 };
-	void** gc_raw_roots[2] = { &l1, &l4 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL };
+	void** gc_raw_roots[3] = { &l0, &l1, &l4 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(38u, 1u, 4u, 707u);
 	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) ((int64_t) (uint32_t) INT32_C(0));
 	l4 = (void*) _a0_arr;
-	l5 = vader_host_system_windows$write_file$extern_import(l0, l1, l2, l4, l3);
-	vader_array_t* _a1_slotarr = ((vader_array_t*) l4);
-	VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
-	VADER_ARRAY_CHECK_INDEX(_a1_slotarr, INT64_C(0))
-	t0 = ((int64_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0)];
-	t1 = ((int32_t) (int64_t) t0);
-	l6 = (uint32_t) (int32_t) t1;
-	{ *__o1 = l6; *__o0 = l5; vader_gc_top = gc_frame.prev; return; }
+	t0 = ((vader_struct_std_core$CResource_t*) l0)->f_freed;
+	if (!(t0)) {
+		l5 = vader_host_system_windows$write_file$extern_import(((vader_struct_std_core$CResource_t*) l0)->f_address, l1, l2, l4, l3);
+		vader_array_t* _a1_slotarr = ((vader_array_t*) l4);
+		VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
+		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, INT64_C(0))
+		t1 = ((int64_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) INT64_C(0)];
+		t2 = ((int32_t) (int64_t) t1);
+		l6 = (uint32_t) (int32_t) t2;
+		{ *__o1 = l6; *__o0 = l5; vader_gc_top = gc_frame.prev; return; }
+	}
+	vader_unreachable("`WriteFile`: `h`, a `Handle`, was freed already");
+	vader_gc_top = gc_frame.prev;
 }

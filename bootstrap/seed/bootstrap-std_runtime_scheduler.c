@@ -50,7 +50,7 @@ static void std_runtime_scheduler$await_gate(void* l0, int64_t l1) {
 	_a0_obj->f_cap_1 = l1;
 	t0 = (void*) _a0_obj;
 	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 557u);
+	vader_obj_header_init(_a1_closure, 558u);
 	_a1_closure->code = (void*) &vader_fn_lift___defer_std_runtime_scheduler_4;
 	_a1_closure->env = t0;
 	t0 = (void*) _a1_closure;
@@ -135,7 +135,7 @@ bool std_runtime_scheduler$run_gated(void* l0, void* l1) {
 	VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 	t0 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) INT64_C(0));
 	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 557u);
+	vader_obj_header_init(_a1_closure, 558u);
 	_a1_closure->code = (void*) &vader_fn_lift___defer_std_runtime_scheduler_0;
 	_a1_closure->env = t0;
 	t0 = (void*) _a1_closure;
@@ -160,7 +160,7 @@ bool std_runtime_scheduler$run_gated(void* l0, void* l1) {
 	_a2_obj->f_cap_0 = l0;
 	t0 = (void*) _a2_obj;
 	vader_fn_t* _a3_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a3_closure, 557u);
+	vader_obj_header_init(_a3_closure, 558u);
 	_a3_closure->code = (void*) &vader_fn_lift___defer_std_runtime_scheduler_2;
 	_a3_closure->env = t0;
 	t0 = (void*) _a3_closure;
@@ -187,7 +187,7 @@ vader_string_t std_runtime_scheduler$task_name(int64_t l0, vader_string_t l1) {
 	if (t0) {
 		l2 = (void*) vader_buffer_new((size_t) INT64_C(26));
 		l3 = INT64_C(0);
-		l3 = std_core$write_string_at(l2, l3, 3446u);
+		l3 = std_core$write_string_at(l2, l3, 3456u);
 		l3 = std_core$write_int(l2, l3, l0);
 		t1 = std_core$finish_buffer(l2, l3);
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -196,7 +196,7 @@ vader_string_t std_runtime_scheduler$task_name(int64_t l0, vader_string_t l1) {
 	l3 = (int64_t) vader_string_byte_len(l4);
 	l2 = (void*) vader_buffer_new((size_t) (INT64_C(41) + l3));
 	l3 = INT64_C(0);
-	l3 = std_core$write_string_at(l2, l3, 3446u);
+	l3 = std_core$write_string_at(l2, l3, 3456u);
 	l3 = std_core$write_int(l2, l3, l0);
 	l3 = std_core$write_string_at(l2, l3, 62u);
 	l3 = std_core$write_string_at(l2, l3, l4);

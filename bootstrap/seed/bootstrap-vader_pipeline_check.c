@@ -82,7 +82,7 @@ static void* __lambda_vader_pipeline_check_8(vader_string_t l0) {
 	};
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_pipeline_check$StageKey_t* _a0_obj = (vader_struct_vader_pipeline_check$StageKey_t*) vader_gc_alloc(sizeof(vader_struct_vader_pipeline_check$StageKey_t));
-	vader_obj_header_init(_a0_obj, 2243u);
+	vader_obj_header_init(_a0_obj, 2244u);
 	_a0_obj->f_module = l0;
 	t0 = (void*) _a0_obj;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
@@ -110,8 +110,8 @@ void* vader_pipeline_check$DeadCode$toolchain_stage$Stage$describe(void* l0) {
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_pipeline_check$CheckSpec_t* _a0_obj = (vader_struct_vader_pipeline_check$CheckSpec_t*) vader_gc_alloc(sizeof(vader_struct_vader_pipeline_check$CheckSpec_t));
-	vader_obj_header_init(_a0_obj, 2235u);
-	_a0_obj->f_name = 2416u;
+	vader_obj_header_init(_a0_obj, 2236u);
+	_a0_obj->f_name = 2422u;
 	_a0_obj->f_purpose = (uint8_t) 0;
 	_a0_obj->f_needs = (uint8_t) 1;
 	_a0_obj->f_per = (uint8_t) 1;
@@ -157,8 +157,8 @@ void* vader_pipeline_check$DeepCopies$toolchain_stage$Stage$describe(void* l0) {
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_pipeline_check$CheckSpec_t* _a0_obj = (vader_struct_vader_pipeline_check$CheckSpec_t*) vader_gc_alloc(sizeof(vader_struct_vader_pipeline_check$CheckSpec_t));
-	vader_obj_header_init(_a0_obj, 2235u);
-	_a0_obj->f_name = 2426u;
+	vader_obj_header_init(_a0_obj, 2236u);
+	_a0_obj->f_name = 2432u;
 	_a0_obj->f_purpose = (uint8_t) 0;
 	_a0_obj->f_needs = (uint8_t) 1;
 	_a0_obj->f_per = (uint8_t) 0;
@@ -195,8 +195,8 @@ void* vader_pipeline_check$Frozen$toolchain_stage$Stage$describe(void* l0) {
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_pipeline_check$CheckSpec_t* _a0_obj = (vader_struct_vader_pipeline_check$CheckSpec_t*) vader_gc_alloc(sizeof(vader_struct_vader_pipeline_check$CheckSpec_t));
-	vader_obj_header_init(_a0_obj, 2235u);
-	_a0_obj->f_name = 2689u;
+	vader_obj_header_init(_a0_obj, 2236u);
+	_a0_obj->f_name = 2696u;
 	_a0_obj->f_purpose = (uint8_t) 0;
 	_a0_obj->f_needs = (uint8_t) 1;
 	_a0_obj->f_per = (uint8_t) 0;
@@ -226,8 +226,8 @@ void* vader_pipeline_check$TaskFaults$toolchain_stage$Stage$describe(void* l0) {
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_pipeline_check$CheckSpec_t* _a0_obj = (vader_struct_vader_pipeline_check$CheckSpec_t*) vader_gc_alloc(sizeof(vader_struct_vader_pipeline_check$CheckSpec_t));
-	vader_obj_header_init(_a0_obj, 2235u);
-	_a0_obj->f_name = 3449u;
+	vader_obj_header_init(_a0_obj, 2236u);
+	_a0_obj->f_name = 3459u;
 	_a0_obj->f_purpose = (uint8_t) 0;
 	_a0_obj->f_needs = (uint8_t) 1;
 	_a0_obj->f_per = (uint8_t) 0;
@@ -257,8 +257,8 @@ void* vader_pipeline_check$UncoveredUses$toolchain_stage$Stage$describe(void* l0
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_pipeline_check$CheckSpec_t* _a0_obj = (vader_struct_vader_pipeline_check$CheckSpec_t*) vader_gc_alloc(sizeof(vader_struct_vader_pipeline_check$CheckSpec_t));
-	vader_obj_header_init(_a0_obj, 2235u);
-	_a0_obj->f_name = 3622u;
+	vader_obj_header_init(_a0_obj, 2236u);
+	_a0_obj->f_name = 3632u;
 	_a0_obj->f_purpose = (uint8_t) 0;
 	_a0_obj->f_needs = (uint8_t) 1;
 	_a0_obj->f_per = (uint8_t) 0;
@@ -302,8 +302,8 @@ void* vader_pipeline_check$UnusedExports$toolchain_stage$Stage$describe(void* l0
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_pipeline_check$CheckSpec_t* _a0_obj = (vader_struct_vader_pipeline_check$CheckSpec_t*) vader_gc_alloc(sizeof(vader_struct_vader_pipeline_check$CheckSpec_t));
-	vader_obj_header_init(_a0_obj, 2235u);
-	_a0_obj->f_name = 3663u;
+	vader_obj_header_init(_a0_obj, 2236u);
+	_a0_obj->f_name = 3673u;
 	_a0_obj->f_purpose = (uint8_t) 1;
 	_a0_obj->f_needs = (uint8_t) 0;
 	_a0_obj->f_per = (uint8_t) 0;
@@ -329,8 +329,8 @@ void* vader_pipeline_check$UnusedImports$toolchain_stage$Stage$describe(void* l0
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_pipeline_check$CheckSpec_t* _a0_obj = (vader_struct_vader_pipeline_check$CheckSpec_t*) vader_gc_alloc(sizeof(vader_struct_vader_pipeline_check$CheckSpec_t));
-	vader_obj_header_init(_a0_obj, 2235u);
-	_a0_obj->f_name = 3664u;
+	vader_obj_header_init(_a0_obj, 2236u);
+	_a0_obj->f_name = 3674u;
 	_a0_obj->f_purpose = (uint8_t) 0;
 	_a0_obj->f_needs = (uint8_t) 1;
 	_a0_obj->f_per = (uint8_t) 0;
@@ -367,8 +367,8 @@ void* vader_pipeline_check$Widening$toolchain_stage$Stage$describe(void* l0) {
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_pipeline_check$CheckSpec_t* _a0_obj = (vader_struct_vader_pipeline_check$CheckSpec_t*) vader_gc_alloc(sizeof(vader_struct_vader_pipeline_check$CheckSpec_t));
-	vader_obj_header_init(_a0_obj, 2235u);
-	_a0_obj->f_name = 3899u;
+	vader_obj_header_init(_a0_obj, 2236u);
+	_a0_obj->f_name = 3910u;
 	_a0_obj->f_purpose = (uint8_t) 0;
 	_a0_obj->f_needs = (uint8_t) 1;
 	_a0_obj->f_per = (uint8_t) 0;
@@ -593,7 +593,7 @@ static void* vader_pipeline_check$checked_over(void* l0, void* l1, void* l2, voi
 	l7 = ((vader_struct_vader_pipeline_check$CheckInput_t*) l5)->f_shown;
 	l8 = ((vader_struct_vader_pipeline_check$CheckInput_t*) l5)->f_uses_of_holes;
 	vader_struct_vader_pipeline_check$CheckInput_t* _a0_obj = (vader_struct_vader_pipeline_check$CheckInput_t*) vader_gc_alloc(sizeof(vader_struct_vader_pipeline_check$CheckInput_t));
-	vader_obj_header_init(_a0_obj, 2233u);
+	vader_obj_header_init(_a0_obj, 2234u);
 	_a0_obj->f_project = l6;
 	_a0_obj->f_result = l1;
 	_a0_obj->f_effects = l2;
@@ -605,7 +605,7 @@ static void* vader_pipeline_check$checked_over(void* l0, void* l1, void* l2, voi
 	l5 = vader_pipeline_check$run_checks(t1, l5);
 	vader_array_push_all((vader_array_t*) l3, (vader_array_t*) l5);
 	vader_struct_vader_pipeline_check$CheckedProject_t* _a1_obj = (vader_struct_vader_pipeline_check$CheckedProject_t*) vader_gc_alloc(sizeof(vader_struct_vader_pipeline_check$CheckedProject_t));
-	vader_obj_header_init(_a1_obj, 2237u);
+	vader_obj_header_init(_a1_obj, 2238u);
 	_a1_obj->f_result = l1;
 	_a1_obj->f_effects = l2;
 	t0 = (void*) _a1_obj;
@@ -644,7 +644,7 @@ static void* vader_pipeline_check$keys_per(uint8_t l0, void* l1) {
 		vader_array_t* _a0_slotarr = ((vader_array_t*) t0);
 		VADER_ARRAY_RESOLVE_BUF(_a0_slotarr)
 		t0 = vader_array_ref_load_obj(_a0_slotarr->buf, vader_array_offset(_a0_slotarr) + (size_t) INT64_C(0));
-		vader_array_t* _a1_arr = vader_array_new(458u, 1u, 13u, 2243u);
+		vader_array_t* _a1_arr = vader_array_new(459u, 1u, 13u, 2244u);
 		((void**) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 0u] = t0;
 		t0 = (void*) _a1_arr;
 		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
@@ -654,7 +654,7 @@ static void* vader_pipeline_check$keys_per(uint8_t l0, void* l1) {
 	}
 	l2 = vader_pipeline_check$shown_modules(l1);
 	t1 = vader_array_length(((vader_array_t*) l2));
-	vader_array_t* _a2_arr = vader_array_reserve(458u, (int64_t) t1, 13u, 2243u);
+	vader_array_t* _a2_arr = vader_array_reserve(459u, (int64_t) t1, 13u, 2244u);
 	l3 = (void*) _a2_arr;
 	l4 = vader_array_length(((vader_array_t*) l2));
 	l5 = INT64_C(0);
@@ -721,7 +721,7 @@ static void* vader_pipeline_check$parsed_body(void* l0, void* l1, void* l2, vade
 		l11 = (l11 + INT64_C(1));
 	}
 	l5 = ((vader_struct_toolchain_ast$FnDecl_t*) ((vader_struct_vader_front_resolver$LateFn_t*) l1)->f_decl)->f_name;
-	l5 = concat_5(1344u, l5, 1513u, l3, 1728u);
+	l5 = concat_5(1347u, l5, 1517u, l3, 1731u);
 	l7 = ((vader_struct_toolchain_ast$FnDecl_t*) ((vader_struct_vader_front_resolver$LateFn_t*) l1)->f_decl)->f_name_span;
 	l7 = toolchain_diagnostics$hook_error((uint8_t) 3, l7, l5);
 	vader_array_push_ref((vader_array_t*) l4, l7);
@@ -750,11 +750,11 @@ static void* vader_pipeline_check$plan_checks(void* l0, void* l1) {
 	l3 = l2;
 	if ((l2 != NULL && ((vader_obj_header_t*) l2)->type_index == 1412u)) {
 		l4 = ((vader_struct_toolchain_stage$PlanError_t*) l3)->f_message;
-		t0 = concat_2(2335u, l4);
+		t0 = concat_2(2341u, l4);
 		vader_host_std_core$Runtime$panic(t0);
 		vader_unreachable("a no-return call returned");
 	} else {
-		vader_array_t* _a0_arr = vader_array_new(457u, 0u, 13u, 2241u);
+		vader_array_t* _a0_arr = vader_array_new(458u, 0u, 13u, 2242u);
 		l3 = (void*) _a0_arr;
 		l5 = vader_array_length(((vader_array_t*) l2));
 		l6 = INT64_C(0);
@@ -772,7 +772,7 @@ static void* vader_pipeline_check$plan_checks(void* l0, void* l1) {
 				VADER_ARRAY_RESOLVE_BUF(_a2_slotarr)
 				l11 = vader_array_ref_load_obj(_a2_slotarr->buf, vader_array_offset(_a2_slotarr) + (size_t) l10);
 				vader_struct_vader_pipeline_check$Invocation_t* _a3_obj = (vader_struct_vader_pipeline_check$Invocation_t*) vader_gc_alloc(sizeof(vader_struct_vader_pipeline_check$Invocation_t));
-				vader_obj_header_init(_a3_obj, 2241u);
+				vader_obj_header_init(_a3_obj, 2242u);
 				_a3_obj->f_stage = l7;
 				_a3_obj->f_key = l11;
 				l12 = (void*) _a3_obj;
@@ -890,7 +890,7 @@ static void vader_pipeline_check$provide_late_bodies(void* l0, void* l1, void* l
 		if (t1) {
 			l13 = l12;
 			vader_struct_vader_pipeline_check$ModuleBodies_t* _a18_obj = (vader_struct_vader_pipeline_check$ModuleBodies_t*) vader_gc_alloc(sizeof(vader_struct_vader_pipeline_check$ModuleBodies_t));
-			vader_obj_header_init(_a18_obj, 2242u);
+			vader_obj_header_init(_a18_obj, 2243u);
 			_a18_obj->f_loaded = l0;
 			_a18_obj->f_module_id = l13;
 			_a18_obj->f_core_seed = l4;
@@ -945,7 +945,7 @@ static void vader_pipeline_check$provide_module_bodies(void* l0, void* l1, void*
 	l6 = std_collections$Map$std_core$Index$at__string__AnyObject(l4, l5);
 	if (l6 == NULL) {
 		l5 = ((vader_struct_vader_pipeline_check$ModuleBodies_t*) l0)->f_module_id;
-		t0 = concat_3(2943u, l5, 1665u);
+		t0 = concat_3(2952u, l5, 1669u);
 		vader_host_std_core$Runtime$panic(t0);
 		vader_unreachable("a no-return call returned");
 	} else {
@@ -955,7 +955,7 @@ static void vader_pipeline_check$provide_module_bodies(void* l0, void* l1, void*
 		l7 = std_collections$Map$std_core$Index$at__string__AnyObject(l7, l5);
 		if (l7 == NULL) {
 			l5 = ((vader_struct_vader_pipeline_check$ModuleBodies_t*) l0)->f_module_id;
-			t0 = concat_3(2943u, l5, 1666u);
+			t0 = concat_3(2952u, l5, 1670u);
 			vader_host_std_core$Runtime$panic(t0);
 			vader_unreachable("a no-return call returned");
 		} else {
@@ -1124,7 +1124,7 @@ static void* vader_pipeline_check$run_checks(void* l0, void* l1) {
 		l7 = ((vader_struct_vader_pipeline_check$Invocation_t*) l6)->f_stage;
 		l8 = ((vader_struct_vader_pipeline_check$Invocation_t*) l6)->f_key;
 		vader_struct_vader_pipeline_check$Checked_t* _a2_obj = (vader_struct_vader_pipeline_check$Checked_t*) vader_gc_alloc(sizeof(vader_struct_vader_pipeline_check$Checked_t));
-		vader_obj_header_init(_a2_obj, 2236u);
+		vader_obj_header_init(_a2_obj, 2237u);
 		_a2_obj->f_program = l1;
 		_a2_obj->f_key = l8;
 		t0 = (void*) _a2_obj;
@@ -1146,7 +1146,7 @@ static void* vader_pipeline_check$scoped_input(void* l0, void* l1) {
 	l2 = vader_pipeline_check$shown_by(l0, l1);
 	l3 = ((vader_struct_vader_pipeline_check$CheckScope_t*) l1)->f_uses_of_holes;
 	vader_struct_vader_pipeline_check$CheckInput_t* _a0_obj = (vader_struct_vader_pipeline_check$CheckInput_t*) vader_gc_alloc(sizeof(vader_struct_vader_pipeline_check$CheckInput_t));
-	vader_obj_header_init(_a0_obj, 2233u);
+	vader_obj_header_init(_a0_obj, 2234u);
 	_a0_obj->f_project = l0;
 	_a0_obj->f_result = vader_box_obj(0u, NULL).payload.obj;
 	_a0_obj->f_effects = vader_box_obj(0u, NULL).payload.obj;
@@ -1251,7 +1251,7 @@ static void* vader_pipeline_check$typed_project(void* l0, void* l1) {
 	void** gc_raw_roots[3] = { &l0, &l1, &t1 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	t0 = std_env$get_env(1197u);
+	t0 = std_env$get_env(1200u);
 	if (t0.tag == 0u) {
 		t1 = vader_front_typecheck$check_project_with_bodies(l0, l1);
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }

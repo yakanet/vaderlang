@@ -1348,6 +1348,7 @@ typedef struct vader_struct_vader_lower$PendingFnInstance_t vader_struct_vader_l
 typedef struct vader_struct_vader_lower$RangeLoopControl_t vader_struct_vader_lower$RangeLoopControl_t;
 typedef struct vader_struct_vader_lower$ReachedIntrinsic_t vader_struct_vader_lower$ReachedIntrinsic_t;
 typedef struct vader_struct_vader_lower$RecordedVirtual_t vader_struct_vader_lower$RecordedVirtual_t;
+typedef struct vader_struct_vader_lower$ResourceField_t vader_struct_vader_lower$ResourceField_t;
 typedef struct vader_struct_vader_lower$SingletonSlots_t vader_struct_vader_lower$SingletonSlots_t;
 typedef struct vader_struct_vader_lower$SplicedLanding_t vader_struct_vader_lower$SplicedLanding_t;
 typedef struct vader_struct_vader_lower$StepShape_t vader_struct_vader_lower$StepShape_t;
@@ -4956,6 +4957,7 @@ struct vader_struct_std_core$CResource_t {
 	vader_obj_header_t header;
 	vader_box_t f_address;
 	bool f_freed;
+	bool f_lent;
 };
 struct vader_struct_std_core$Cancelled_t {
 	vader_obj_header_t header;
@@ -6480,6 +6482,7 @@ struct vader_struct_vader_core_bytecode$BcStruct_t {
 	void* f_c_headers;
 	int32_t f_symbol_id;
 	bool f_shared;
+	bool f_c_resource;
 };
 struct vader_struct_vader_core_bytecode$BcUnion_t {
 	vader_obj_header_t header;
@@ -10206,6 +10209,12 @@ struct vader_struct_vader_lower$RecordedVirtual_t {
 	vader_obj_header_t header;
 	vader_string_t f_trait_key;
 };
+struct vader_struct_vader_lower$ResourceField_t {
+	vader_obj_header_t header;
+	vader_string_t f_name;
+	void* f_type;
+	void* f_kind;
+};
 struct vader_struct_vader_lower$SingletonSlots_t {
 	vader_obj_header_t header;
 	void* f_state;
@@ -12764,6 +12773,8 @@ vader_box_t vader_core_bytecode$parse_val_type(vader_string_t l0);
 vader_string_t vader_core_bytecode$qualified_interface_name(void* l0);
 uint64_t vader_core_bytecode$read_le(void* l0, int64_t l1, int64_t l2);
 void* vader_core_bytecode$remap_jump_table(void* l0, void* l1, int64_t l2);
+int64_t vader_core_bytecode$resource_address_rank(void* l0);
+void* vader_core_bytecode$resource_at(void* l0, void* l1);
 vader_box_t vader_core_bytecode$runtime_service(vader_string_t l0);
 vader_box_t vader_core_bytecode$scalar_type_index(void* l0, uint8_t l1);
 bool vader_core_bytecode$service_may_collect(vader_box_t l0);
@@ -13778,7 +13789,7 @@ void* toolchain_stage$BuildFiles$list_folder$$dispatch(vader_box_t recv, vader_b
 
 #include "bootstrap.imports.h"
 
-#define VADER_COMPTIME_ATOM_COUNT 3960u
+#define VADER_COMPTIME_ATOM_COUNT 3972u
 
 extern const vader_array_t vader_data_0;
 extern const vader_array_t vader_data_1;

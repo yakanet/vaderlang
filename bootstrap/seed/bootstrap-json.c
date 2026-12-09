@@ -28,7 +28,7 @@ static bool json$JsonBool$Equals$equals(bool l0, bool l1) {
 bool json$JsonBool$Equals$equals$guard(bool l0, vader_box_t l1) {
 	bool l2;
 	bool t0;
-	if (l1.tag == 660u) {
+	if (l1.tag == 661u) {
 		l2 = l1.payload.b;
 		t0 = json$JsonBool$Equals$equals(l0, l2);
 		return t0;
@@ -49,7 +49,7 @@ static bool json$JsonNumber$Equals$equals(double l0, double l1) {
 bool json$JsonNumber$Equals$equals$guard(double l0, vader_box_t l1) {
 	double l2;
 	bool t0;
-	if (l1.tag == 661u) {
+	if (l1.tag == 662u) {
 		l2 = ((double) l1.payload.f);
 		t0 = json$JsonNumber$Equals$equals(l0, l2);
 		return t0;
@@ -64,7 +64,7 @@ static bool json$JsonString$Equals$equals(vader_string_t l0, vader_string_t l1) 
 bool json$JsonString$Equals$equals$guard(vader_string_t l0, vader_box_t l1) {
 	vader_string_t l2;
 	bool t0;
-	if (l1.tag == 662u) {
+	if (l1.tag == 663u) {
 		l2 = l1.payload.s;
 		t0 = json$JsonString$Equals$equals(l0, l2);
 		return t0;
@@ -180,7 +180,7 @@ static vader_box_t json$expect_byte(void* l0, uint32_t l1) {
 	vader_gc_top = &gc_frame;
 	t0 = json$at_end(l0);
 	if (t0) {
-		t1 = json$fail(l0, 3625u);
+		t1 = json$fail(l0, 3635u);
 		{ vader_box_t __vret = vader_ref_box(t1); vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	t2 = json$peek_byte(l0);
@@ -188,7 +188,7 @@ static vader_box_t json$expect_byte(void* l0, uint32_t l1) {
 		json$advance(l0);
 		{ vader_gc_top = gc_frame.prev; return vader_box_obj(700u, NULL); }
 	}
-	t1 = json$fail(l0, 3624u);
+	t1 = json$fail(l0, 3634u);
 	{ vader_box_t __vret = vader_ref_box(t1); vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -253,7 +253,7 @@ vader_box_t json$parse(vader_string_t l0) {
 	json$skip_ws(l1);
 	t1 = json$at_end(l1);
 	if (!(t1)) {
-		t0 = json$fail(l1, 3535u);
+		t0 = json$fail(l1, 3545u);
 		{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	{ vader_box_t __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
@@ -277,7 +277,7 @@ static void* json$parse_array(void* l0, int32_t l1) {
 		t0 = l3.payload.obj;
 		{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	vader_array_t* _a0_arr = vader_array_new(490u, 0u, 0u, 2525u);
+	vader_array_t* _a0_arr = vader_array_new(491u, 0u, 0u, 2525u);
 	l4 = (void*) _a0_arr;
 	json$skip_ws(l0);
 	t1 = json$at_end(l0);
@@ -307,7 +307,7 @@ static void* json$parse_array(void* l0, int32_t l1) {
 			json$skip_ws(l0);
 			t1 = json$at_end(l0);
 			if (t1) {
-				t0 = json$fail(l0, 3655u);
+				t0 = json$fail(l0, 3665u);
 				{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 			}
 			l7 = json$peek_byte(l0);
@@ -317,7 +317,7 @@ static void* json$parse_array(void* l0, int32_t l1) {
 				continue;
 			}
 			if (!(l7 == 93u)) {
-				t0 = json$fail(l0, 2540u);
+				t0 = json$fail(l0, 2547u);
 				{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 			}
 			json$advance(l0);
@@ -329,7 +329,7 @@ static void* json$parse_array(void* l0, int32_t l1) {
 		}
 		break;
 	}
-	t0 = json$fail(l0, 3655u);
+	t0 = json$fail(l0, 3665u);
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -339,16 +339,16 @@ static vader_box_t json$parse_bool(void* l0) {
 	void** gc_raw_roots[2] = { &l0, &t1 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	t0 = json$match_keyword(l0, 3542u);
+	t0 = json$match_keyword(l0, 3552u);
 	if (t0) {
-		{ vader_gc_top = gc_frame.prev; return vader_box_bool(660u, true); }
+		{ vader_gc_top = gc_frame.prev; return vader_box_bool(661u, true); }
 	}
-	t0 = json$match_keyword(l0, 2614u);
+	t0 = json$match_keyword(l0, 2621u);
 	if (!(t0)) {
-		t1 = json$fail(l0, 2548u);
+		t1 = json$fail(l0, 2555u);
 		{ vader_box_t __vret = vader_ref_box(t1); vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	{ vader_gc_top = gc_frame.prev; return vader_box_bool(660u, false); }
+	{ vader_gc_top = gc_frame.prev; return vader_box_bool(661u, false); }
 }
 
 static void* json$parse_null(void* l0) {
@@ -357,9 +357,9 @@ static void* json$parse_null(void* l0) {
 	void** gc_raw_roots[2] = { &l0, &t1 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	t0 = json$match_keyword(l0, 3137u);
+	t0 = json$match_keyword(l0, 3147u);
 	if (!(t0)) {
-		t1 = json$fail(l0, 2547u);
+		t1 = json$fail(l0, 2554u);
 		{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	t1 = (void*) &vader_data_124;
@@ -400,7 +400,7 @@ static vader_box_t json$parse_number(void* l0) {
 		l2 = !(t1);
 	}
 	if (l2) {
-		t2 = json$fail(l0, 2558u);
+		t2 = json$fail(l0, 2565u);
 		{ vader_box_t __vret = vader_ref_box(t2); vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	l3 = json$peek_byte(l0);
@@ -411,7 +411,7 @@ static vader_box_t json$parse_number(void* l0) {
 			t0 = json$peek_byte(l0);
 			t1 = std_char$is_digit(t0);
 			if (t1) {
-				t2 = json$fail(l0, 2945u);
+				t2 = json$fail(l0, 2954u);
 				{ vader_box_t __vret = vader_ref_box(t2); vader_gc_top = gc_frame.prev; return __vret; }
 			}
 		}
@@ -443,7 +443,7 @@ static vader_box_t json$parse_number(void* l0) {
 				l2 = !(t1);
 			}
 			if (l2) {
-				t2 = json$fail(l0, 2559u);
+				t2 = json$fail(l0, 2566u);
 				{ vader_box_t __vret = vader_ref_box(t2); vader_gc_top = gc_frame.prev; return __vret; }
 			}
 			for (;;) {
@@ -501,7 +501,7 @@ static vader_box_t json$parse_number(void* l0) {
 			l2 = !(t1);
 		}
 		if (l2) {
-			t2 = json$fail(l0, 2560u);
+			t2 = json$fail(l0, 2567u);
 			{ vader_box_t __vret = vader_ref_box(t2); vader_gc_top = gc_frame.prev; return __vret; }
 		}
 		for (;;) {
@@ -523,12 +523,12 @@ static vader_box_t json$parse_number(void* l0) {
 	l7 = std_string$parse_float(vader_string_byte_slice(l5, l1, l6));
 	if (l7.tag == 709u) {
 		t3 = ((double) l7.payload.f);
-		{ vader_box_t __vret = vader_box_f64(661u, t3); vader_gc_top = gc_frame.prev; return __vret; }
+		{ vader_box_t __vret = vader_box_f64(662u, t3); vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (!(l7.tag == 1246u)) {
 		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 	}
-	t2 = json$fail(l0, 2896u);
+	t2 = json$fail(l0, 2904u);
 	{ vader_box_t __vret = vader_ref_box(t2); vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -558,7 +558,7 @@ static void* json$parse_object(void* l0, int32_t l1) {
 	}
 	vader_array_t* _a0_arr = vader_array_new(32u, 0u, 0u, 699u);
 	l4 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_new(490u, 0u, 0u, 2525u);
+	vader_array_t* _a1_arr = vader_array_new(491u, 0u, 0u, 2525u);
 	l5 = (void*) _a1_arr;
 	vader_array_t* _a2_arr = vader_array_new(33u, 0u, 7u, 702u);
 	l6 = (void*) _a2_arr;
@@ -615,7 +615,7 @@ static void* json$parse_object(void* l0, int32_t l1) {
 			json$skip_ws(l0);
 			t1 = json$at_end(l0);
 			if (t1) {
-				t0 = json$fail(l0, 3659u);
+				t0 = json$fail(l0, 3669u);
 				{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 			}
 			l14 = json$peek_byte(l0);
@@ -624,7 +624,7 @@ static void* json$parse_object(void* l0, int32_t l1) {
 				continue;
 			}
 			if (!(l14 == 125u)) {
-				t0 = json$fail(l0, 2541u);
+				t0 = json$fail(l0, 2548u);
 				{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 			}
 			json$advance(l0);
@@ -636,7 +636,7 @@ static void* json$parse_object(void* l0, int32_t l1) {
 		}
 		break;
 	}
-	t0 = json$fail(l0, 3659u);
+	t0 = json$fail(l0, 3669u);
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -691,7 +691,7 @@ static vader_box_t json$parse_string(void* l0) {
 		}
 		l4 = (l4 + INT64_C(1));
 	}
-	t0 = json$fail(l0, 3660u);
+	t0 = json$fail(l0, 3670u);
 	{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -728,7 +728,7 @@ static vader_box_t json$parse_string_with_escapes(void* l0, void* l1) {
 				json$advance(l0);
 				t0 = json$at_end(l0);
 				if (t0) {
-					t2 = json$fail(l0, 3658u);
+					t2 = json$fail(l0, 3668u);
 					{ vader_box_t __vret = vader_ref_box(t2); vader_gc_top = gc_frame.prev; return __vret; }
 				}
 				l5 = json$peek_byte(l0);
@@ -753,12 +753,12 @@ static vader_box_t json$parse_string_with_escapes(void* l0, void* l1) {
 					std_string__builder$append_char(l1, l7);
 				} else {
 					if (!(l5 == 117u)) {
-						t2 = json$fail(l0, 3634u);
+						t2 = json$fail(l0, 3644u);
 						{ vader_box_t __vret = vader_ref_box(t2); vader_gc_top = gc_frame.prev; return __vret; }
 					}
 					t0 = json$decode_unicode_escape(l0, l1);
 					if (!(t0)) {
-						t2 = json$fail(l0, 2883u);
+						t2 = json$fail(l0, 2891u);
 						{ vader_box_t __vret = vader_ref_box(t2); vader_gc_top = gc_frame.prev; return __vret; }
 					}
 				}
@@ -791,7 +791,7 @@ static vader_box_t json$parse_string_with_escapes(void* l0, void* l1) {
 		}
 		break;
 	}
-	t2 = json$fail(l0, 3660u);
+	t2 = json$fail(l0, 3670u);
 	{ vader_box_t __vret = vader_ref_box(t2); vader_gc_top = gc_frame.prev; return __vret; }
 }
 
@@ -813,13 +813,13 @@ static vader_box_t json$parse_value(void* l0, int32_t l1) {
 	};
 	vader_gc_top = &gc_frame;
 	if ((l1 > INT32_C(200))) {
-		t0 = json$fail(l0, 3020u);
+		t0 = json$fail(l0, 3030u);
 		{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	json$skip_ws(l0);
 	t1 = json$at_end(l0);
 	if (t1) {
-		t0 = json$fail(l0, 3625u);
+		t0 = json$fail(l0, 3635u);
 		{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	l2 = json$peek_byte(l0);
@@ -831,7 +831,7 @@ static vader_box_t json$parse_value(void* l0, int32_t l1) {
 			{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
 		}
 		t2 = l3.payload.s;
-		{ vader_box_t __vret = vader_box_string(662u, t2); vader_gc_top = gc_frame.prev; return __vret; }
+		{ vader_box_t __vret = vader_box_string(663u, t2); vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (l2 == 123u) {
 		l5 = json$parse_object(l0, l1);
@@ -862,7 +862,7 @@ static vader_box_t json$parse_value(void* l0, int32_t l1) {
 			{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
 		}
 		t1 = l3.payload.b;
-		{ vader_box_t __vret = vader_box_bool(660u, t1); vader_gc_top = gc_frame.prev; return __vret; }
+		{ vader_box_t __vret = vader_box_bool(661u, t1); vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	if (l2 == 110u) {
 		l5 = json$parse_null(l0);
@@ -878,7 +878,7 @@ static vader_box_t json$parse_value(void* l0, int32_t l1) {
 		l7 = std_char$is_digit(l2);
 	}
 	if (!(l7)) {
-		t0 = json$fail(l0, 3624u);
+		t0 = json$fail(l0, 3634u);
 		{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	l3 = json$parse_number(l0);
@@ -888,7 +888,7 @@ static vader_box_t json$parse_value(void* l0, int32_t l1) {
 		{ vader_box_t __vret = vader_ref_box(t0); vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	t3 = ((double) l3.payload.f);
-	{ vader_box_t __vret = vader_box_f64(661u, t3); vader_gc_top = gc_frame.prev; return __vret; }
+	{ vader_box_t __vret = vader_box_f64(662u, t3); vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 static uint32_t json$peek_byte(void* l0) {

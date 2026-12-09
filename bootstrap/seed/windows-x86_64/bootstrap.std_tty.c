@@ -19,7 +19,7 @@ vader_box_t vader_fn_tramp_std_tty$no_color_set$keep(void* env) {
 }
 
 vader_fn_t vader_fn_static_std_tty$no_color_set$keep = {
-	VADER_STATIC_HEADER(557u), (void*) &vader_fn_tramp_std_tty$no_color_set$keep, NULL,
+	VADER_STATIC_HEADER(558u), (void*) &vader_fn_tramp_std_tty$no_color_set$keep, NULL,
 };
 
 vader_box_t vader_fn_tramp_std_tty$stderr_is_tty$keep(void* env) {
@@ -29,7 +29,7 @@ vader_box_t vader_fn_tramp_std_tty$stderr_is_tty$keep(void* env) {
 }
 
 vader_fn_t vader_fn_static_std_tty$stderr_is_tty$keep = {
-	VADER_STATIC_HEADER(557u), (void*) &vader_fn_tramp_std_tty$stderr_is_tty$keep, NULL,
+	VADER_STATIC_HEADER(558u), (void*) &vader_fn_tramp_std_tty$stderr_is_tty$keep, NULL,
 };
 
 vader_box_t vader_fn_tramp_std_tty$stdout_is_tty$keep(void* env) {
@@ -39,24 +39,24 @@ vader_box_t vader_fn_tramp_std_tty$stdout_is_tty$keep(void* env) {
 }
 
 vader_fn_t vader_fn_static_std_tty$stdout_is_tty$keep = {
-	VADER_STATIC_HEADER(557u), (void*) &vader_fn_tramp_std_tty$stdout_is_tty$keep, NULL,
+	VADER_STATIC_HEADER(558u), (void*) &vader_fn_tramp_std_tty$stdout_is_tty$keep, NULL,
 };
 
 vader_string_t std_tty$bold(vader_string_t l0) {
 	vader_string_t t0;
-	t0 = std_tty$paint(562u, l0);
+	t0 = std_tty$paint(564u, l0);
 	return t0;
 }
 
 vader_string_t std_tty$cyan(vader_string_t l0) {
 	vader_string_t t0;
-	t0 = std_tty$paint(568u, l0);
+	t0 = std_tty$paint(570u, l0);
 	return t0;
 }
 
 vader_string_t std_tty$dim(vader_string_t l0) {
 	vader_string_t t0;
-	t0 = std_tty$paint(564u, l0);
+	t0 = std_tty$paint(566u, l0);
 	return t0;
 }
 
@@ -66,7 +66,7 @@ static vader_string_t std_tty$escape(bool l0, vader_string_t l1) {
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 0u, NULL, NULL, 0u, NULL, 2u, gc_atom_roots };
 	vader_gc_top = &gc_frame;
 	if (l0) {
-		t0 = concat_3(18u, l1, 2998u);
+		t0 = concat_3(18u, l1, 3008u);
 		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	{ vader_gc_top = gc_frame.prev; return 0u; }
@@ -100,7 +100,7 @@ static bool std_tty$is_tty(uint8_t l0) {
 
 vader_string_t std_tty$magenta(vader_string_t l0) {
 	vader_string_t t0;
-	t0 = std_tty$paint(567u, l0);
+	t0 = std_tty$paint(569u, l0);
 	return t0;
 }
 
@@ -156,7 +156,7 @@ static bool std_tty$no_color_set$singleton(void) {
 		vader_gc_top, 1u, 0u, gc_roots, NULL, 0u, NULL, 2u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	l0 = std_env$get_env(906u);
+	l0 = std_env$get_env(909u);
 	if (l0.tag == 0u) {
 		l1 = 0u;
 		l2 = 0u;
@@ -177,22 +177,20 @@ static vader_string_t std_tty$paint(vader_string_t l0, vader_string_t l1) {
 	vader_gc_top = &gc_frame;
 	l2 = std_tty$should_colorize();
 	l3 = std_tty$escape(l2, l0);
-	l4 = std_tty$escape(l2, 557u);
+	l4 = std_tty$escape(l2, 559u);
 	t0 = concat_3(l3, l1, l4);
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 static bool std_tty$probe_tty(uint8_t l0) {
-	uint32_t l1, l6;
-	void* l2;
-	void* l4;
-	vader_box_t l3 = vader_box_null();
-	bool l5;
+	uint32_t l1, l4;
+	void* l2 = NULL;
+	bool l3;
 	bool t0;
 	uint32_t t1;
 	int32_t t2;
-	vader_box_t* gc_roots[1] = { &l3 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 1u, 0u, gc_roots, NULL, 0u, NULL };
+	void** gc_raw_roots[1] = { &l2 };
+	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	if (l0 == INT32_C(0)) {
 		l1 = (uint32_t) -11;
@@ -202,31 +200,26 @@ static bool std_tty$probe_tty(uint8_t l0) {
 		}
 		l1 = (uint32_t) -12;
 	}
-	l3 = vader_host_system_windows$get_std_handle(l1);
-	if (l3.tag == 0u) {
-		{ vader_gc_top = gc_frame.prev; return false; }
-	}
-	l2 = ((void*) (intptr_t) l3.payload.i);
-	l4 = (void*) -1;
-	if (l2 == l4) {
+	l2 = system_windows$get_std_handle(l1);
+	if (l2 == NULL) {
 		{ vader_gc_top = gc_frame.prev; return false; }
 	}
 	system_windows$get_console_mode(l2, &t0, &t1);
-	l6 = t1;
-	l5 = t0;
-	l1 = l6;
-	if (!(l5)) {
+	l4 = t1;
+	l3 = t0;
+	l1 = l4;
+	if (!(l3)) {
 		{ vader_gc_top = gc_frame.prev; return false; }
 	}
 	t2 = (l1 | INT32_C(4));
 	l1 = (uint32_t) (int32_t) t2;
-	t0 = vader_host_system_windows$set_console_mode(l2, l1);
+	t0 = system_windows$set_console_mode(l2, l1);
 	{ bool __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 vader_string_t std_tty$red(vader_string_t l0) {
 	vader_string_t t0;
-	t0 = std_tty$paint(565u, l0);
+	t0 = std_tty$paint(567u, l0);
 	return t0;
 }
 
@@ -352,6 +345,6 @@ static bool std_tty$stdout_is_tty$singleton(void) {
 
 vader_string_t std_tty$yellow(vader_string_t l0) {
 	vader_string_t t0;
-	t0 = std_tty$paint(566u, l0);
+	t0 = std_tty$paint(568u, l0);
 	return t0;
 }

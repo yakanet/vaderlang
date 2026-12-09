@@ -453,7 +453,7 @@ void* std_iter$collect__vader_midir_ranges_RangeSite(vader_box_t l0) {
 	void** gc_raw_roots[3] = { &l1, &l3, &l4 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 3u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(450u, 0u, 13u, 2221u);
+	vader_array_t* _a0_arr = vader_array_new(451u, 0u, 13u, 2222u);
 	l1 = (void*) _a0_arr;
 	l2 = l0;
 	for (;;) {
@@ -479,7 +479,7 @@ void* std_iter$collect__vader_vm_GuestThread(vader_box_t l0) {
 	void** gc_raw_roots[3] = { &l1, &l3, &l4 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 3u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(474u, 0u, 13u, 2275u);
+	vader_array_t* _a0_arr = vader_array_new(475u, 0u, 13u, 2276u);
 	l1 = (void*) _a0_arr;
 	l2 = l0;
 	for (;;) {

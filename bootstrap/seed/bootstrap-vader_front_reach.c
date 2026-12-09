@@ -193,7 +193,7 @@ void vader_front_reach$collect_names(void* l0, void* l1) {
 	_a0_obj->f_cap_0 = l1;
 	t0 = (void*) _a0_obj;
 	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 649u);
+	vader_obj_header_init(_a1_closure, 650u);
 	_a1_closure->code = (void*) &vader_fn_lift___lambda_vader_front_reach_0;
 	_a1_closure->env = t0;
 	l2 = (void*) _a1_closure;
@@ -215,7 +215,7 @@ void vader_front_reach$collect_names_through(void* l0, void* l1, void* l2) {
 	_a0_obj->f_cap_1 = l2;
 	t0 = (void*) _a0_obj;
 	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 649u);
+	vader_obj_header_init(_a1_closure, 650u);
 	_a1_closure->code = (void*) &vader_fn_lift___lambda_vader_front_reach_2;
 	_a1_closure->env = t0;
 	l3 = (void*) _a1_closure;
@@ -234,8 +234,8 @@ bool vader_front_reach$is_module_root(bool l0, void* l1, vader_string_t l2, vade
 	if (l4) {
 		return true;
 	}
-	if (l3 == 2226u) {
-		l4 = l2 == 2226u;
+	if (l3 == 2231u) {
+		l4 = l2 == 2231u;
 	} else {
 		l4 = false;
 	}
@@ -247,7 +247,7 @@ bool vader_front_reach$is_wired_root(void* l0, vader_string_t l1) {
 	int64_t l3, l4;
 	void* t0;
 	bool t1;
-	if (l1 == 2999u) {
+	if (l1 == 3009u) {
 		return true;
 	}
 	l2 = l0;

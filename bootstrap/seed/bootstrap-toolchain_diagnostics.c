@@ -13,7 +13,7 @@ vader_box_t vader_fn_tramp_toolchain_diagnostics$diag_less(void* env, vader_box_
 }
 
 vader_fn_t vader_fn_static_toolchain_diagnostics$diag_less = {
-	VADER_STATIC_HEADER(600u), (void*) &vader_fn_tramp_toolchain_diagnostics$diag_less, NULL,
+	VADER_STATIC_HEADER(601u), (void*) &vader_fn_tramp_toolchain_diagnostics$diag_less, NULL,
 };
 
 vader_box_t vader_fn_tramp_toolchain_diagnostics$diag_less_with_file(void* env, vader_box_t a0, vader_box_t a1) {
@@ -22,7 +22,7 @@ vader_box_t vader_fn_tramp_toolchain_diagnostics$diag_less_with_file(void* env, 
 }
 
 vader_fn_t vader_fn_static_toolchain_diagnostics$diag_less_with_file = {
-	VADER_STATIC_HEADER(600u), (void*) &vader_fn_tramp_toolchain_diagnostics$diag_less_with_file,
+	VADER_STATIC_HEADER(601u), (void*) &vader_fn_tramp_toolchain_diagnostics$diag_less_with_file,
 	NULL,
 };
 
@@ -149,15 +149,15 @@ static vader_string_t toolchain_diagnostics$diag_key(void* l0) {
 	l7 = INT64_C(0);
 	l8 = ((int64_t) (int32_t) l1);
 	l7 = std_core$write_int(l9, l7, l8);
-	l7 = std_core$write_string_at(l9, l7, 3952u);
+	l7 = std_core$write_string_at(l9, l7, 3964u);
 	l7 = std_core$write_string_at(l9, l7, l2);
-	l7 = std_core$write_string_at(l9, l7, 3952u);
+	l7 = std_core$write_string_at(l9, l7, 3964u);
 	l7 = std_core$write_string_at(l9, l7, l3);
-	l7 = std_core$write_string_at(l9, l7, 3952u);
+	l7 = std_core$write_string_at(l9, l7, 3964u);
 	l7 = std_core$write_int(l9, l7, l4);
-	l7 = std_core$write_string_at(l9, l7, 3952u);
+	l7 = std_core$write_string_at(l9, l7, 3964u);
 	l7 = std_core$write_int(l9, l7, l5);
-	l7 = std_core$write_string_at(l9, l7, 3952u);
+	l7 = std_core$write_string_at(l9, l7, 3964u);
 	l7 = std_core$write_string_at(l9, l7, l6);
 	t0 = std_core$finish_buffer(l9, l7);
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
@@ -219,12 +219,12 @@ vader_string_t toolchain_diagnostics$dump_diagnostics_with_file(void* l0) {
 
 static vader_string_t toolchain_diagnostics$fix_label(uint8_t l0) {
 	if (l0 == INT32_C(0)) {
-		return 2653u;
+		return 2660u;
 	}
 	if (!(l0 == INT32_C(1))) {
 		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 	}
-	return 2752u;
+	return 2760u;
 }
 
 static void toolchain_diagnostics$format_diagnostic(void* l0, void* l1, void* l2) {
@@ -252,16 +252,16 @@ static void toolchain_diagnostics$format_diagnostic(void* l0, void* l1, void* l2
 	vader_gc_top = &gc_frame;
 	l4 = ((vader_struct_toolchain_diagnostics$Diagnostic_t*) l1)->f_severity;
 	if (l4 == INT32_C(0)) {
-		l3 = 2524u;
+		l3 = 2531u;
 	} else if (l4 == INT32_C(1)) {
-		l3 = 3871u;
+		l3 = 3882u;
 	} else if (l4 == INT32_C(2)) {
-		l3 = 2846u;
+		l3 = 2854u;
 	} else {
 		if (!(l4 == INT32_C(3))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
-		l3 = 2753u;
+		l3 = 2761u;
 	}
 	t0 = ((vader_struct_toolchain_diagnostics$Channel_t*) l2)->f_user;
 	if (t0) {
@@ -290,7 +290,7 @@ static void toolchain_diagnostics$format_diagnostic(void* l0, void* l1, void* l2
 	t0 = std_core$is_empty_1(t1);
 	if (!(t0)) {
 		l8 = ((vader_struct_toolchain_diagnostics$Diagnostic_t*) l1)->f_detail;
-		l3 = concat_2(570u, l8);
+		l3 = concat_2(572u, l8);
 	}
 	t0 = ((vader_struct_toolchain_diagnostics$Channel_t*) l2)->f_files;
 	if (t0) {
@@ -300,11 +300,11 @@ static void toolchain_diagnostics$format_diagnostic(void* l0, void* l1, void* l2
 		l11 = (void*) vader_buffer_new((size_t) (INT64_C(42) + l10));
 		l10 = INT64_C(0);
 		l10 = std_core$write_string_at(l11, l10, l9);
-		l10 = std_core$write_string_at(l11, l10, 569u);
+		l10 = std_core$write_string_at(l11, l10, 571u);
 		t2 = ((vader_struct_toolchain_span$Position_t*) l7)->f_line;
 		l12 = ((int64_t) (int32_t) t2);
 		l10 = std_core$write_int(l11, l10, l12);
-		l10 = std_core$write_string_at(l11, l10, 569u);
+		l10 = std_core$write_string_at(l11, l10, 571u);
 		t2 = ((vader_struct_toolchain_span$Position_t*) l7)->f_column;
 		l12 = ((int64_t) (int32_t) t2);
 		l10 = std_core$write_int(l11, l10, l12);
@@ -315,7 +315,7 @@ static void toolchain_diagnostics$format_diagnostic(void* l0, void* l1, void* l2
 		t2 = ((vader_struct_toolchain_span$Position_t*) l7)->f_line;
 		l12 = ((int64_t) (int32_t) t2);
 		l10 = std_core$write_int(l11, l10, l12);
-		l10 = std_core$write_string_at(l11, l10, 569u);
+		l10 = std_core$write_string_at(l11, l10, 571u);
 		t2 = ((vader_struct_toolchain_span$Position_t*) l7)->f_column;
 		l12 = ((int64_t) (int32_t) t2);
 		l10 = std_core$write_int(l11, l10, l12);
@@ -323,7 +323,7 @@ static void toolchain_diagnostics$format_diagnostic(void* l0, void* l1, void* l2
 	}
 	l9 = ((vader_struct_toolchain_diagnostics$CodeInfo_t*) ((vader_struct_toolchain_diagnostics$Diagnostic_t*) l1)->f_code)->f_id;
 	l13 = ((vader_struct_toolchain_diagnostics$CodeInfo_t*) ((vader_struct_toolchain_diagnostics$Diagnostic_t*) l1)->f_code)->f_message;
-	l3 = concat_9(1251u, l8, 1270u, l5, 1251u, l9, 1270u, l13, l3);
+	l3 = concat_9(1254u, l8, 1273u, l5, 1254u, l9, 1273u, l13, l3);
 	std_string__builder$append(l0, l3);
 	l7 = ((vader_struct_toolchain_diagnostics$Diagnostic_t*) l1)->f_related;
 	l10 = vader_array_length(((vader_array_t*) l7));
@@ -346,13 +346,13 @@ static void toolchain_diagnostics$format_diagnostic(void* l0, void* l1, void* l2
 		l21 = INT64_C(0);
 		l21 = std_core$write_string_at(l20, l21, 5u);
 		l21 = std_core$write_string_at(l20, l21, l3);
-		l21 = std_core$write_string_at(l20, l21, 569u);
+		l21 = std_core$write_string_at(l20, l21, 571u);
 		l22 = ((int64_t) (int32_t) l15);
 		l21 = std_core$write_int(l20, l21, l22);
-		l21 = std_core$write_string_at(l20, l21, 569u);
+		l21 = std_core$write_string_at(l20, l21, 571u);
 		l23 = ((int64_t) (int32_t) l16);
 		l21 = std_core$write_int(l20, l21, l23);
-		l21 = std_core$write_string_at(l20, l21, 1270u);
+		l21 = std_core$write_string_at(l20, l21, 1273u);
 		l21 = std_core$write_string_at(l20, l21, l5);
 		l8 = std_core$finish_buffer(l20, l21);
 		std_string__builder$append(l0, l8);
@@ -368,7 +368,7 @@ static void toolchain_diagnostics$format_diagnostic(void* l0, void* l1, void* l2
 		l11 = vader_array_ref_load_obj(_a1_slotarr->buf, vader_array_offset(_a1_slotarr) + (size_t) l12);
 		l3 = toolchain_diagnostics$fix_label(((vader_struct_toolchain_diagnostics$Fix_t*) l11)->f_applicability);
 		l5 = ((vader_struct_toolchain_diagnostics$Fix_t*) l11)->f_title;
-		l8 = concat_4(4u, l3, 570u, l5);
+		l8 = concat_4(4u, l3, 572u, l5);
 		std_string__builder$append(l0, l8);
 		l12 = (l12 + INT64_C(1));
 	}
@@ -517,11 +517,11 @@ vader_string_t toolchain_diagnostics$relative_to(vader_string_t l0, vader_string
 	if (t0) {
 		{ vader_string_t __vret = l0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t0 = std_string$ends_with(l1, 537u);
+	t0 = std_string$ends_with(l1, 539u);
 	if (t0) {
 		l2 = l1;
 	} else {
-		l2 = concat_2(l1, 537u);
+		l2 = concat_2(l1, 539u);
 	}
 	t0 = std_string$starts_with(l0, l2);
 	if (!(t0)) {
@@ -603,7 +603,7 @@ static vader_string_t toolchain_diagnostics$render_diagnostics(void* l0, void* l
 		std_string__builder$append_char(l4, 10u);
 		l6 = (void*) vader_buffer_new((size_t) INT64_C(47));
 		l7 = INT64_C(0);
-		l7 = std_core$write_string_at(l6, l7, 495u);
+		l7 = std_core$write_string_at(l6, l7, 497u);
 		t1 = vader_array_length(((vader_array_t*) l2));
 		l5 = vader_chk_sub(i64, t1, l5);
 		l7 = std_core$write_int(l6, l7, l5);
@@ -714,8 +714,8 @@ vader_string_t toolchain_diagnostics$wildcard_clash_detail(vader_string_t l0, vo
 	};
 	vader_gc_top = &gc_frame;
 	l2 = std_string$join(l1, 442u);
-	l2 = concat_4(1344u, l0, 1504u, l2);
-	l3 = concat_3(3225u, l0, 1689u);
+	l2 = concat_4(1347u, l0, 1508u, l2);
+	l3 = concat_3(3235u, l0, 1693u);
 	t0 = concat_6(l2, 90u, l3, 237u, l0, 113u);
 	{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }

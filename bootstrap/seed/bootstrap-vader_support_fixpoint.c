@@ -13,7 +13,7 @@ vader_box_t vader_fn_tramp___lambda_vader_support_fixpoint_0(void* env) {
 }
 
 vader_fn_t vader_fn_static___lambda_vader_support_fixpoint_0 = {
-	VADER_STATIC_HEADER(558u), (void*) &vader_fn_tramp___lambda_vader_support_fixpoint_0, NULL,
+	VADER_STATIC_HEADER(559u), (void*) &vader_fn_tramp___lambda_vader_support_fixpoint_0, NULL,
 };
 
 vader_box_t vader_fn_lift___lambda_vader_support_fixpoint_1(void* env, vader_box_t a0) {
@@ -172,7 +172,7 @@ void* vader_support_fixpoint$components_bottom_up(void* l0) {
 	vader_array_t* _a8_arr = vader_array_new(34u, 0u, 8u, 703u);
 	l7 = (void*) _a8_arr;
 	vader_struct_vader_support_fixpoint$TarjanWalk_t* _a9_obj = (vader_struct_vader_support_fixpoint$TarjanWalk_t*) vader_gc_alloc(sizeof(vader_struct_vader_support_fixpoint$TarjanWalk_t));
-	vader_obj_header_init(_a9_obj, 2252u);
+	vader_obj_header_init(_a9_obj, 2253u);
 	_a9_obj->f_order = l2;
 	_a9_obj->f_low = l3;
 	_a9_obj->f_on_stack = l4;
@@ -382,7 +382,7 @@ static void* vader_support_fixpoint$pop_component(void* l0, int32_t l1) {
 		}
 		break;
 	}
-	vader_host_std_core$Runtime$panic(3478u);
+	vader_host_std_core$Runtime$panic(3488u);
 	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
 }
@@ -398,7 +398,7 @@ static void* vader_support_fixpoint$reachability_step(void* l0, void* l1) {
 	_a0_obj->f_cap_1 = l0;
 	t0 = (void*) _a0_obj;
 	vader_fn_t* _a1_closure = (vader_fn_t*) vader_gc_alloc(sizeof(vader_fn_t));
-	vader_obj_header_init(_a1_closure, 581u);
+	vader_obj_header_init(_a1_closure, 582u);
 	_a1_closure->code = (void*) &vader_fn_lift___lambda_vader_support_fixpoint_1;
 	_a1_closure->env = t0;
 	t0 = (void*) _a1_closure;
