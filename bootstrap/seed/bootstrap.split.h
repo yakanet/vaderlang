@@ -186,27 +186,26 @@ typedef struct vader_struct___lambda_env_vader_front_typecheck_40_t vader_struct
 typedef struct vader_struct___lambda_env_vader_front_typecheck_42_t vader_struct___lambda_env_vader_front_typecheck_42_t;
 typedef struct vader_struct___lambda_env_vader_front_typecheck_44_t vader_struct___lambda_env_vader_front_typecheck_44_t;
 typedef struct vader_struct___lambda_env_vader_front_typecheck_46_t vader_struct___lambda_env_vader_front_typecheck_46_t;
-typedef struct vader_struct___lambda_env_vader_front_typecheck_48_t vader_struct___lambda_env_vader_front_typecheck_48_t;
-typedef struct vader_struct___lambda_env_vader_front_typecheck_56_t vader_struct___lambda_env_vader_front_typecheck_56_t;
+typedef struct vader_struct___lambda_env_vader_front_typecheck_54_t vader_struct___lambda_env_vader_front_typecheck_54_t;
+typedef struct vader_struct___lambda_env_vader_front_typecheck_57_t vader_struct___lambda_env_vader_front_typecheck_57_t;
 typedef struct vader_struct___lambda_env_vader_front_typecheck_59_t vader_struct___lambda_env_vader_front_typecheck_59_t;
 typedef struct vader_struct___lambda_env_vader_front_typecheck_61_t vader_struct___lambda_env_vader_front_typecheck_61_t;
 typedef struct vader_struct___lambda_env_vader_front_typecheck_63_t vader_struct___lambda_env_vader_front_typecheck_63_t;
-typedef struct vader_struct___lambda_env_vader_front_typecheck_65_t vader_struct___lambda_env_vader_front_typecheck_65_t;
+typedef struct vader_struct___lambda_env_vader_front_typecheck_67_t vader_struct___lambda_env_vader_front_typecheck_67_t;
 typedef struct vader_struct___lambda_env_vader_front_typecheck_69_t vader_struct___lambda_env_vader_front_typecheck_69_t;
 typedef struct vader_struct___lambda_env_vader_front_typecheck_71_t vader_struct___lambda_env_vader_front_typecheck_71_t;
 typedef struct vader_struct___lambda_env_vader_front_typecheck_73_t vader_struct___lambda_env_vader_front_typecheck_73_t;
 typedef struct vader_struct___lambda_env_vader_front_typecheck_75_t vader_struct___lambda_env_vader_front_typecheck_75_t;
 typedef struct vader_struct___lambda_env_vader_front_typecheck_77_t vader_struct___lambda_env_vader_front_typecheck_77_t;
-typedef struct vader_struct___lambda_env_vader_front_typecheck_79_t vader_struct___lambda_env_vader_front_typecheck_79_t;
 typedef struct vader_struct___lambda_env_vader_front_typecheck_8_t vader_struct___lambda_env_vader_front_typecheck_8_t;
+typedef struct vader_struct___lambda_env_vader_front_typecheck_80_t vader_struct___lambda_env_vader_front_typecheck_80_t;
 typedef struct vader_struct___lambda_env_vader_front_typecheck_82_t vader_struct___lambda_env_vader_front_typecheck_82_t;
-typedef struct vader_struct___lambda_env_vader_front_typecheck_84_t vader_struct___lambda_env_vader_front_typecheck_84_t;
+typedef struct vader_struct___lambda_env_vader_front_typecheck_85_t vader_struct___lambda_env_vader_front_typecheck_85_t;
 typedef struct vader_struct___lambda_env_vader_front_typecheck_87_t vader_struct___lambda_env_vader_front_typecheck_87_t;
 typedef struct vader_struct___lambda_env_vader_front_typecheck_89_t vader_struct___lambda_env_vader_front_typecheck_89_t;
 typedef struct vader_struct___lambda_env_vader_front_typecheck_91_t vader_struct___lambda_env_vader_front_typecheck_91_t;
 typedef struct vader_struct___lambda_env_vader_front_typecheck_93_t vader_struct___lambda_env_vader_front_typecheck_93_t;
 typedef struct vader_struct___lambda_env_vader_front_typecheck_95_t vader_struct___lambda_env_vader_front_typecheck_95_t;
-typedef struct vader_struct___lambda_env_vader_front_typecheck_97_t vader_struct___lambda_env_vader_front_typecheck_97_t;
 typedef struct vader_struct___lambda_env_vader_lower_1_t vader_struct___lambda_env_vader_lower_1_t;
 typedef struct vader_struct___lambda_env_vader_lower_11_t vader_struct___lambda_env_vader_lower_11_t;
 typedef struct vader_struct___lambda_env_vader_lower_13_t vader_struct___lambda_env_vader_lower_13_t;
@@ -2397,13 +2396,15 @@ struct vader_struct___lambda_env_vader_front_typecheck_46_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_typecheck_48_t {
-	vader_obj_header_t header;
-	void* f_cap_0;
-};
-struct vader_struct___lambda_env_vader_front_typecheck_56_t {
+struct vader_struct___lambda_env_vader_front_typecheck_54_t {
 	vader_obj_header_t header;
 	vader_string_t f_cap_0;
+};
+struct vader_struct___lambda_env_vader_front_typecheck_57_t {
+	vader_obj_header_t header;
+	void* f_cap_0;
+	void* f_cap_1;
+	void* f_cap_2;
 };
 struct vader_struct___lambda_env_vader_front_typecheck_59_t {
 	vader_obj_header_t header;
@@ -2414,19 +2415,18 @@ struct vader_struct___lambda_env_vader_front_typecheck_59_t {
 struct vader_struct___lambda_env_vader_front_typecheck_61_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
-	void* f_cap_1;
-	void* f_cap_2;
-};
-struct vader_struct___lambda_env_vader_front_typecheck_63_t {
-	vader_obj_header_t header;
-	void* f_cap_0;
 	vader_string_t f_cap_1;
 	void* f_cap_2;
 	void* f_cap_3;
 };
-struct vader_struct___lambda_env_vader_front_typecheck_65_t {
+struct vader_struct___lambda_env_vader_front_typecheck_63_t {
 	vader_obj_header_t header;
 	vader_string_t f_cap_0;
+};
+struct vader_struct___lambda_env_vader_front_typecheck_67_t {
+	vader_obj_header_t header;
+	void* f_cap_0;
+	void* f_cap_1;
 };
 struct vader_struct___lambda_env_vader_front_typecheck_69_t {
 	vader_obj_header_t header;
@@ -2436,7 +2436,6 @@ struct vader_struct___lambda_env_vader_front_typecheck_69_t {
 struct vader_struct___lambda_env_vader_front_typecheck_71_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
-	void* f_cap_1;
 };
 struct vader_struct___lambda_env_vader_front_typecheck_73_t {
 	vader_obj_header_t header;
@@ -2448,10 +2447,6 @@ struct vader_struct___lambda_env_vader_front_typecheck_75_t {
 };
 struct vader_struct___lambda_env_vader_front_typecheck_77_t {
 	vader_obj_header_t header;
-	void* f_cap_0;
-};
-struct vader_struct___lambda_env_vader_front_typecheck_79_t {
-	vader_obj_header_t header;
 	vader_string_t f_cap_0;
 	void* f_cap_1;
 };
@@ -2459,11 +2454,15 @@ struct vader_struct___lambda_env_vader_front_typecheck_8_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
+struct vader_struct___lambda_env_vader_front_typecheck_80_t {
+	vader_obj_header_t header;
+	void* f_cap_0;
+};
 struct vader_struct___lambda_env_vader_front_typecheck_82_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_typecheck_84_t {
+struct vader_struct___lambda_env_vader_front_typecheck_85_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 };
@@ -2481,13 +2480,9 @@ struct vader_struct___lambda_env_vader_front_typecheck_91_t {
 };
 struct vader_struct___lambda_env_vader_front_typecheck_93_t {
 	vader_obj_header_t header;
-	void* f_cap_0;
-};
-struct vader_struct___lambda_env_vader_front_typecheck_95_t {
-	vader_obj_header_t header;
 	vader_string_t f_cap_0;
 };
-struct vader_struct___lambda_env_vader_front_typecheck_97_t {
+struct vader_struct___lambda_env_vader_front_typecheck_95_t {
 	vader_obj_header_t header;
 	vader_string_t f_cap_0;
 	void* f_cap_1;
@@ -9626,7 +9621,6 @@ struct vader_struct_vader_front_typecheck$TypedProgram_t {
 	void* f_empty_array_inits;
 	void* f_decl_types;
 	void* f_extern_c_types;
-	void* f_resource_frees;
 	void* f_impl_method_decl_types;
 	void* f_param_types;
 	void* f_call_site_params;
@@ -11913,9 +11907,8 @@ bool __lambda_vader_front_resolver_34(void* l0, void* l1);
 bool __lambda_vader_front_resolver_40(void* l0, void* l1);
 void* __lambda_vader_front_resolver_5(void* l0);
 void* __lambda_vader_front_resolver_51(void* l0, void* l1);
-bool __lambda_vader_front_typecheck_101(void* l0);
-void* __lambda_vader_front_typecheck_102(void);
-void* __lambda_vader_front_typecheck_103(void);
+void* __lambda_vader_front_typecheck_100(void);
+void* __lambda_vader_front_typecheck_101(void);
 void* __lambda_vader_front_typecheck_11(void* l0);
 uint8_t __lambda_vader_front_typecheck_13(void* l0, void* l1);
 void* __lambda_vader_front_typecheck_15(void* l0);
@@ -11930,21 +11923,22 @@ void* __lambda_vader_front_typecheck_31(void* l0);
 void* __lambda_vader_front_typecheck_35(void);
 uint8_t __lambda_vader_front_typecheck_36(void* l0, void* l1);
 void* __lambda_vader_front_typecheck_38(void);
+void __lambda_vader_front_typecheck_39(void* l0, void* l1);
 bool __lambda_vader_front_typecheck_4(int32_t l0, int32_t l1);
-void __lambda_vader_front_typecheck_41(void* l0, void* l1);
-uint8_t __lambda_vader_front_typecheck_45(void* l0, void* l1);
-bool __lambda_vader_front_typecheck_47(void* l0, void* l1);
+uint8_t __lambda_vader_front_typecheck_43(void* l0, void* l1);
+bool __lambda_vader_front_typecheck_45(void* l0, void* l1);
+void* __lambda_vader_front_typecheck_49(void);
 void* __lambda_vader_front_typecheck_5(void);
-void* __lambda_vader_front_typecheck_51(void);
-void* __lambda_vader_front_typecheck_52(void);
-uint8_t __lambda_vader_front_typecheck_58(void* l0, void* l1);
+void* __lambda_vader_front_typecheck_50(void);
+uint8_t __lambda_vader_front_typecheck_56(void* l0, void* l1);
+void __lambda_vader_front_typecheck_58(void* l0, void* l1);
 void* __lambda_vader_front_typecheck_6(void);
 void __lambda_vader_front_typecheck_60(void* l0, void* l1);
-void __lambda_vader_front_typecheck_62(void* l0, void* l1);
 void __lambda_vader_front_typecheck_7(void* l0, void* l1);
-void __lambda_vader_front_typecheck_72(void* l0, void* l1);
+void __lambda_vader_front_typecheck_70(void* l0, void* l1);
+bool __lambda_vader_front_typecheck_88(void* l0, void* l1);
 void* __lambda_vader_front_typecheck_9(void* l0);
-bool __lambda_vader_front_typecheck_90(void* l0, void* l1);
+bool __lambda_vader_front_typecheck_97(void* l0);
 bool __lambda_vader_front_typecheck_99(void* l0);
 void __lambda_vader_lower_0(void* l0, void* l1);
 vader_string_t __lambda_vader_lower_16(void* l0);
@@ -12561,6 +12555,7 @@ vader_string_t toolchain_ast$binary_op_symbol(uint8_t l0);
 void* toolchain_ast$body_source(void* l0);
 uint8_t toolchain_ast$c_access(void* l0);
 void* toolchain_ast$c_field(void* l0, vader_string_t l1);
+vader_box_t toolchain_ast$c_invalid(void* l0);
 void* toolchain_ast$c_struct_library(void* l0);
 vader_string_t toolchain_ast$c_struct_spelling(void* l0, vader_string_t l1);
 vader_string_t toolchain_ast$c_type_of(void* l0);
@@ -13466,12 +13461,10 @@ vader_box_t vader_fn_tramp___lambda_vader_front_resolver_34(void* env, vader_box
 extern vader_fn_t vader_fn_static___lambda_vader_front_resolver_34;
 vader_box_t vader_fn_tramp___lambda_vader_front_resolver_5(void* env, vader_box_t a0);
 extern vader_fn_t vader_fn_static___lambda_vader_front_resolver_5;
-vader_box_t vader_fn_tramp___lambda_vader_front_typecheck_101(void* env, vader_box_t a0);
+vader_box_t vader_fn_tramp___lambda_vader_front_typecheck_100(void* env);
+extern vader_fn_t vader_fn_static___lambda_vader_front_typecheck_100;
+vader_box_t vader_fn_tramp___lambda_vader_front_typecheck_101(void* env);
 extern vader_fn_t vader_fn_static___lambda_vader_front_typecheck_101;
-vader_box_t vader_fn_tramp___lambda_vader_front_typecheck_102(void* env);
-extern vader_fn_t vader_fn_static___lambda_vader_front_typecheck_102;
-vader_box_t vader_fn_tramp___lambda_vader_front_typecheck_103(void* env);
-extern vader_fn_t vader_fn_static___lambda_vader_front_typecheck_103;
 vader_box_t vader_fn_tramp___lambda_vader_front_typecheck_22(void* env);
 extern vader_fn_t vader_fn_static___lambda_vader_front_typecheck_22;
 vader_box_t vader_fn_tramp___lambda_vader_front_typecheck_23(void* env);
@@ -13484,14 +13477,16 @@ vader_box_t vader_fn_tramp___lambda_vader_front_typecheck_38(void* env);
 extern vader_fn_t vader_fn_static___lambda_vader_front_typecheck_38;
 vader_box_t vader_fn_tramp___lambda_vader_front_typecheck_4(void* env, vader_box_t a0, vader_box_t a1);
 extern vader_fn_t vader_fn_static___lambda_vader_front_typecheck_4;
+vader_box_t vader_fn_tramp___lambda_vader_front_typecheck_49(void* env);
+extern vader_fn_t vader_fn_static___lambda_vader_front_typecheck_49;
 vader_box_t vader_fn_tramp___lambda_vader_front_typecheck_5(void* env);
 extern vader_fn_t vader_fn_static___lambda_vader_front_typecheck_5;
-vader_box_t vader_fn_tramp___lambda_vader_front_typecheck_51(void* env);
-extern vader_fn_t vader_fn_static___lambda_vader_front_typecheck_51;
-vader_box_t vader_fn_tramp___lambda_vader_front_typecheck_52(void* env);
-extern vader_fn_t vader_fn_static___lambda_vader_front_typecheck_52;
+vader_box_t vader_fn_tramp___lambda_vader_front_typecheck_50(void* env);
+extern vader_fn_t vader_fn_static___lambda_vader_front_typecheck_50;
 vader_box_t vader_fn_tramp___lambda_vader_front_typecheck_6(void* env);
 extern vader_fn_t vader_fn_static___lambda_vader_front_typecheck_6;
+vader_box_t vader_fn_tramp___lambda_vader_front_typecheck_97(void* env, vader_box_t a0);
+extern vader_fn_t vader_fn_static___lambda_vader_front_typecheck_97;
 vader_box_t vader_fn_tramp___lambda_vader_front_typecheck_99(void* env, vader_box_t a0);
 extern vader_fn_t vader_fn_static___lambda_vader_front_typecheck_99;
 vader_box_t vader_fn_tramp___lambda_vader_lower_2(void* env);
@@ -13721,16 +13716,16 @@ vader_box_t vader_fn_lift___lambda_vader_front_typecheck_27(void* env, vader_box
 vader_box_t vader_fn_lift___lambda_vader_front_typecheck_29(void* env);
 vader_box_t vader_fn_lift___lambda_vader_front_typecheck_31(void* env);
 vader_box_t vader_fn_lift___lambda_vader_front_typecheck_36(void* env, vader_box_t a0);
-vader_box_t vader_fn_lift___lambda_vader_front_typecheck_41(void* env, vader_box_t a0);
+vader_box_t vader_fn_lift___lambda_vader_front_typecheck_39(void* env, vader_box_t a0);
+vader_box_t vader_fn_lift___lambda_vader_front_typecheck_43(void* env, vader_box_t a0);
 vader_box_t vader_fn_lift___lambda_vader_front_typecheck_45(void* env, vader_box_t a0);
-vader_box_t vader_fn_lift___lambda_vader_front_typecheck_47(void* env, vader_box_t a0);
+vader_box_t vader_fn_lift___lambda_vader_front_typecheck_56(void* env, vader_box_t a0);
 vader_box_t vader_fn_lift___lambda_vader_front_typecheck_58(void* env, vader_box_t a0);
 vader_box_t vader_fn_lift___lambda_vader_front_typecheck_60(void* env, vader_box_t a0);
-vader_box_t vader_fn_lift___lambda_vader_front_typecheck_62(void* env, vader_box_t a0);
 vader_box_t vader_fn_lift___lambda_vader_front_typecheck_7(void* env, vader_box_t a0);
-vader_box_t vader_fn_lift___lambda_vader_front_typecheck_72(void* env, vader_box_t a0);
+vader_box_t vader_fn_lift___lambda_vader_front_typecheck_70(void* env, vader_box_t a0);
+vader_box_t vader_fn_lift___lambda_vader_front_typecheck_88(void* env, vader_box_t a0);
 vader_box_t vader_fn_lift___lambda_vader_front_typecheck_9(void* env);
-vader_box_t vader_fn_lift___lambda_vader_front_typecheck_90(void* env, vader_box_t a0);
 vader_box_t vader_fn_lift___lambda_vader_lower_0(void* env, vader_box_t a0);
 vader_box_t vader_fn_lift___lambda_vader_lower_16(void* env);
 vader_box_t vader_fn_lift___lambda_vader_lower_18(void* env, vader_box_t a0);
@@ -13777,7 +13772,7 @@ void* toolchain_stage$BuildFiles$list_folder$$dispatch(vader_box_t recv, vader_b
 
 #include "bootstrap.imports.h"
 
-#define VADER_COMPTIME_ATOM_COUNT 3958u
+#define VADER_COMPTIME_ATOM_COUNT 3960u
 
 extern const vader_array_t vader_data_0;
 extern const vader_array_t vader_data_1;

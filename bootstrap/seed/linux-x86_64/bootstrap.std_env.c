@@ -23,13 +23,13 @@ vader_string_t std_env$current_executable_location(void) {
 	l0 = (void*) _a1_arr;
 	t1 = vader_array_length(((vader_array_t*) l0));
 	l1 = vader_chk_sub(i64, t1, INT64_C(1));
-	t1 = vader_host_system_posix$sys_readlink(554u, l0, l1);
+	t1 = vader_host_system_posix$sys_readlink(555u, l0, l1);
 	if (!((t1 <= INT64_C(0)))) {
 		t2 = system_posix$up_to_nul(l0);
 		t3 = std_path$to_path(t2);
 		{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	{ vader_gc_top = gc_frame.prev; return 490u; }
+	{ vader_gc_top = gc_frame.prev; return 491u; }
 }
 
 vader_string_t std_env$current_working_directory(void) {
@@ -114,5 +114,5 @@ static vader_string_t std_env$system_current_working_directory(void) {
 		t3 = std_path$to_path(t2);
 		{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	{ vader_gc_top = gc_frame.prev; return 490u; }
+	{ vader_gc_top = gc_frame.prev; return 491u; }
 }
