@@ -113,22 +113,13 @@ resource_of :: fn(
         .type = pointer.type,
         .value = pointer,
     }
-    note_construction(ctx, kind)
-    made :: LoweredStructLit {
-        .span,
-        .type = kind,
-        .fields = [
-            LoweredStructLitField { .name = RESOURCE_ADDRESS, .value = address },
-            LoweredStructLitField {
-                .name = RESOURCE_FREED,
-                .value = LoweredBoolLit {
-                    .span,
-                    .type = TY_BOOL,
-                    .value = false,
-                },
-            },
-        ],
-    }
+    // The fields it leaves out take their default.
+    made :: build_core_struct_lit(
+        ctx,
+        kind,
+        [LoweredStructLitField { .name = RESOURCE_ADDRESS, .value = address }],
+        span,
+    )
     absent :: no_resource_at(address, invalid, span)
     if equals_type(declared, kind) {
         return LoweredBlock {
