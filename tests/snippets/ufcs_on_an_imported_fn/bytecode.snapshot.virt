@@ -11,7 +11,7 @@ type 8 scalar bool
 type 9 array 6
 type 10 union any 4,0
 type 11 union any 0,3
-type 12 struct std_core$CResource { address:13,freed:8,lent:8 }
+type 12 struct std_core$CResource resource { address:13,freed:8,lent:8 }
 type 13 union any 14,0
 type 14 scalar pointer
 type 15 struct std_core$WasmReadable__u8 { handle:2 }

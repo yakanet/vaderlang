@@ -555,6 +555,9 @@ export BcStruct :: struct {
     /// A struct tasks share by design (`is_task_shared`): a deep copy keeps it
     /// instead of copying it.
     shared: bool = false
+    /// `std/core`'s `CResource`: a mirror field of a resource type crosses as the
+    /// `address` it holds (`resource_at`).
+    c_resource: bool = false
 }
 
 /// Heap-allocated array of a single element type. `element` is a

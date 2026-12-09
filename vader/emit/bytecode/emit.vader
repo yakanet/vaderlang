@@ -144,6 +144,7 @@ reserve_cfg_struct :: fn(s: CFGStructDecl, ctx: EmitterCtx) -> void {
             .c_headers = s.c_headers,
             .symbol_id = sym_id,
             .shared = is_task_shared(sym, struct_decl_of(s.origin)),
+            .c_resource = struct_type is StructType && is_core_struct(struct_type, STRUCT_C_RESOURCE),
         }
         return
     }

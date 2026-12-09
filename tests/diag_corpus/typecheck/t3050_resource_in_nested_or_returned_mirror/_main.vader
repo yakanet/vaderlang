@@ -1,0 +1,23 @@
+// A resource in a field of a mirror a function returns, or of a nested one:
+// T3050. The call has no field to put a resource of its own in before C runs, so
+// nothing could make one of what C wrote there.
+module "snippet"
+
+Slot :: CResource
+
+@c_struct(name = "struct order")
+Order :: struct {
+    number: i32
+    made:   Slot | null
+}
+
+@c_struct(name = "struct batch")
+Batch :: struct {
+    first: Order
+}
+
+@extern take_order :: fn(number: i32) -> Order
+
+@extern fill_batch :: fn(@c(.Writes) batch: Batch) -> i32
+
+main :: fn() -> i32 { return 0 }

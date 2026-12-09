@@ -236,8 +236,9 @@ format_bc_type :: fn(t: BcType) -> string = match t {
     is BcNominal   -> "nominal ${quote_ident(t.name)} ${val_type_name(t.val)}"
     is BcStruct    -> {
         // `as "<c type>"` only when the struct mirrors one, `shared` only when tasks
-        // share it: an ordinary struct writes exactly what it did before.
-        "struct ${quote_ident(t.name)}${mirror_text(t)}${shared_marker(t)} { ${format_fields(t.fields)} }"
+        // share it, `resource` only on `CResource`: an ordinary struct writes
+        // exactly what it did before.
+        "struct ${quote_ident(t.name)}${mirror_text(t)}${shared_marker(t)}${resource_marker(t)} { ${format_fields(t.fields)} }"
     }
     is BcArray -> "array ${t.element}"
     is BcUnion -> "union ${val_type_name(t.val)} ${format_variants(t.variants)}"
@@ -275,6 +276,15 @@ ref_text :: fn(t: BcRef) -> string {
 shared_marker :: fn(s: BcStruct) -> string {
     if s.shared {
         return " shared"
+    }
+    return ""
+}
+
+// ` resource` after `CResource`, whose address a mirror field crosses as ; nothing
+// after any other struct.
+resource_marker :: fn(s: BcStruct) -> string {
+    if s.c_resource {
+        return " resource"
     }
     return ""
 }

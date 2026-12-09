@@ -3,7 +3,7 @@ type 0 scalar null
 type 1 scalar void
 type 2 scalar i32
 type 3 union ref 0,4
-type 4 struct std_core$CResource { address:7,freed:14,lent:14 }
+type 4 struct std_core$CResource resource { address:7,freed:14,lent:14 }
 type 5 struct __Tuple_2_e013ef3ea1ecb492 { _0:2,_1:3 }
 type 6 scalar string
 type 7 union any 8,0

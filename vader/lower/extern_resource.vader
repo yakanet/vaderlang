@@ -27,25 +27,22 @@ RESOURCE_FREED :: "freed"
 // Whether C only lent it.
 RESOURCE_LENT :: "lent"
 
-/// The address the resource `arg`, parameter `index` of `fn_decl`, holds: the
-/// call stops the program when it was freed, or, on a `.Frees` parameter, when C
-/// only lent it; it passes `null` for a `null` the parameter admits.
+/// The address the resource `arg` holds: the call stops the program when it was
+/// freed, or, on a `.Frees` parameter, when C only lent it; it passes `null` for a
+/// `null` the parameter admits.
 ///
-/// @param fn_decl  the declaration.
-/// @param index    the rank of the parameter.
-/// @param arg      what the Vader function received for it.
-/// @param kind     its resource type.
-/// @param frees    whether the parameter is `.Frees`.
-/// @param span     the declaration's span.
+/// @param named  the resource in the reason of a stop (`resource_named`).
+/// @param arg    what the Vader function received for it, read once.
+/// @param kind   its resource type.
+/// @param frees  whether the parameter is `.Frees`.
+/// @param span   the declaration's span.
 resource_address :: fn(
-    fn_decl: FnDecl,
-    index: i64,
+    named: string,
     arg: LoweredExpr,
     kind: DistinctType,
     frees: bool,
     span: Span,
 ) -> LoweredExpr {
-    named :: "`${extern_symbol_of(fn_decl)}`: `${fn_decl.params[index].name}`, a `${kind.symbol.name}`"
     resource :: narrowed_resource(arg, kind, span)
     stops: LoweredStmt[]: [
         stop_if(resource_field(resource, RESOURCE_FREED, TY_BOOL, span), "${named}, was freed already", span),
@@ -70,6 +67,112 @@ resource_address :: fn(
         .then_block = null_block(span),
         .else_block = wrap_as_block(checked, span),
     }
+}
+
+/// The resource `path` of `fn_decl`, a parameter or a field of one, of type
+/// `kind`, as the reason of a stop names it.
+///
+/// @param fn_decl  the declaration.
+/// @param path     `startup`, or `startup.hStdInput`.
+/// @param kind     its resource type.
+resource_named :: fn(fn_decl: FnDecl, path: string, kind: DistinctType) =
+    "`${extern_symbol_of(fn_decl)}`: `${path}`, a `${kind.symbol.name}`"
+
+/// Cross the resources the fields of the mirror `arg`, parameter `index` of
+/// `fn_decl`, hold. Each stops the program before C runs when it was freed, as a
+/// resource parameter does. Where C writes the mirror, each such field holds a
+/// resource of the call's own during the call, at the same address, so that C
+/// writes into no resource the program holds; once C returned, the field holds
+/// its resource again when C left the address as it was, else a resource made of
+/// what C wrote, NULL being `null` where the field admits it.
+///
+/// @param ctx      the Vader function being lowered.
+/// @param fn_decl  the declaration.
+/// @param index    the rank of the parameter.
+/// @param arg      what the Vader function received for it.
+/// @param written  whether C writes the mirror (`@c(.Writes)`).
+/// @param prelude  receives what runs before C.
+/// @param after    receives what runs once C returned.
+/// @param span     the declaration's span.
+cross_resource_fields :: fn(
+    ctx: FnLowerCtx,
+    fn_decl: FnDecl,
+    index: i64,
+    arg: LoweredExpr,
+    written: bool,
+    prelude: LoweredStmt[],
+    after: LoweredStmt[],
+    span: Span,
+) -> void {
+    for field in resource_fields(arg.type, ctx.typed) {
+        path :: "${fn_decl.params[index].name}.${field.name}"
+        named :: resource_named(fn_decl, path, field.kind)
+        slot :: LoweredFieldAccess {
+            .span,
+            .type = field.type,
+            .target = arg,
+            .field = field.name,
+        }
+        if !written {
+            prelude.push(LoweredExprStmt { .span, .expr = resource_address(named, slot, field.kind, false, span) })
+            continue
+        }
+        kept :: bind_to_local(ctx, slot, field.type, "kept", span, prelude)
+        address :: resource_address(named, kept, field.kind, false, span)
+        lent :: bind_to_local(ctx, address, address.type, "lent", span, prelude)
+        stand_in :: build_core_struct_lit(
+            ctx,
+            field.kind,
+            [LoweredStructLitField { .name = RESOURCE_ADDRESS, .value = lent }],
+            span,
+        )
+        prelude.push(LoweredAssign { .span, .target = slot, .value = converted(stand_in, field.type, span) })
+        read :: resource_field(narrowed_resource(slot, field.kind, span), RESOURCE_ADDRESS, nullable_pointer(), span)
+        wrote :: bind_to_local(ctx, read, read.type, "wrote", span, after)
+        refused :: "`${extern_symbol_of(fn_decl)}` wrote NULL to `${path}`, which its declaration does not allow"
+        made :: resource_of(ctx, wrote, field.type, field.kind, 0, false, refused, span)
+        unchanged :: LoweredBinary {
+            .span,
+            .type = TY_BOOL,
+            .op = .Eq,
+            .left = address_bits(wrote, span),
+            .right = address_bits(lent, span),
+        }
+        held :: LoweredIf {
+            .span,
+            .type = field.type,
+            .cond = unchanged,
+            .then_block = wrap_as_block(kept, span),
+            .else_block = wrap_as_block(converted(made, field.type, span), span),
+        }
+        after.push(LoweredAssign { .span, .target = slot, .value = held })
+    }
+}
+
+/// A field of a mirror that holds a resource.
+ResourceField :: struct {
+    name: string
+    /// As the mirror declares it: the resource type, maybe beside `null`.
+    type: Type
+    kind: DistinctType
+}
+
+/// The fields of `t` that hold a resource, empty when it is no struct. The
+/// typecheck admits one in the mirror a parameter passes, and nowhere else.
+///
+/// @param t      the type of a parameter.
+/// @param typed  the module, for the fields of a struct.
+resource_fields :: fn(t: Type, typed: TypedProgram) -> ResourceField[] {
+    found: ResourceField[]: []
+    if t !is StructType {
+        return found
+    }
+    declared :: typed.struct_fields[t.symbol.id] else return found
+    for [name, field] in declared {
+        kind :: resource_kind(field.ty) else continue
+        found.push(ResourceField { .name, .type = field.ty, .kind })
+    }
+    return found
 }
 
 /// `arg.freed = true`, which the call of the function its type names to take it
@@ -160,6 +263,49 @@ resource_of :: fn(
     }
 }
 
+/// `T(r)` for an integer `T`: the address the resource `r` holds, `0` when it
+/// holds none. Reading it leaves the resource as it was, taken back or not.
+///
+/// @param resource  the resource, read once.
+/// @param target    the integer type, at least as wide as an address.
+/// @param span      the conversion's span.
+resource_as_integer :: fn(ctx: FnLowerCtx, resource: LoweredExpr, target: Type, span: Span) -> LoweredExpr {
+    stmts: LoweredStmt[]: []
+    address :: resource_field(resource, RESOURCE_ADDRESS, nullable_pointer(), span)
+    held :: bind_to_local(ctx, address, address.type, "held", span, stmts)
+    return LoweredBlock {
+        .span,
+        .type = target,
+        .stmts,
+        .trailing = converted(address_bits(held, span), target, span),
+    }
+}
+
+// The bits of `address`, a `CPointer | null` read more than once: `0` for null.
+address_bits :: fn(address: LoweredExpr, span: Span) -> LoweredExpr {
+    zero :: LoweredIntLit {
+        .span,
+        .type = TY_I64,
+        .value = 0,
+    }
+    bits :: LoweredCast {
+        .span,
+        .type = TY_I64,
+        .value = LoweredCast {
+            .span,
+            .type = TY_CPOINTER,
+            .value = address,
+        },
+    }
+    return LoweredIf {
+        .span,
+        .type = TY_I64,
+        .cond = type_check(address, TY_NULL, span),
+        .then_block = wrap_as_block(zero, span),
+        .else_block = wrap_as_block(bits, span),
+    }
+}
+
 // Whether `address`, a `CPointer | null` C handed out, holds no resource: it is
 // NULL, or `invalid` when that is not `0`.
 no_resource_at :: fn(address: LoweredExpr, invalid: i64, span: Span) -> LoweredExpr {
@@ -167,6 +313,7 @@ no_resource_at :: fn(address: LoweredExpr, invalid: i64, span: Span) -> LoweredE
     if invalid == 0 {
         return null_test
     }
+    // Read once the null test failed: the cast needs no test of its own.
     bits :: LoweredCast {
         .span,
         .type = TY_I64,

@@ -588,16 +588,23 @@ is_c_integer :: fn(t: Type) -> bool = t is UnresolvedType || is_machine_integer(
 /// declared in another module, and a span from there would be attributed to
 /// this file. The detail names the field instead.
 ///
-/// @param t      the mirror type reached from the parameter; a non-struct is a
-///               no-op, so callers need not narrow first.
-/// @param span   the parameter, where the struct crosses.
-/// @param typed  the module, for `struct_decls` and `struct_fields`.
-/// @param seen   struct symbol ids already walked, so a cycle terminates.
-/// @param diags  accumulator for T3050.
+/// A resource field crosses as the address it holds, and only in a mirror a
+/// parameter passes: the call puts one of its own in every such field where C
+/// writes, and makes a resource of what C wrote there once it returns.
+///
+/// @param t          the mirror type reached from the parameter; a non-struct
+///                   is a no-op, so callers need not narrow first.
+/// @param span       the parameter, where the struct crosses.
+/// @param typed      the module, for `struct_decls` and `struct_fields`.
+/// @param resources  whether a field may be a resource: in the mirror a
+///                   parameter passes, not in a nested one nor in a result.
+/// @param seen       struct symbol ids already walked, so a cycle terminates.
+/// @param diags      accumulator for T3050.
 validate_mirror_fields :: fn(
     t: Type,
     span: Span,
     typed: TypedProgram,
+    resources: bool,
     seen: Set<i32>,
     diags: Diagnostic[],
 ) -> void {
@@ -613,7 +620,7 @@ validate_mirror_fields :: fn(
         fty :: field.ty
         if fty is StructType {
             if mirrors_a_c_struct(fty, typed) {
-                validate_mirror_fields(fty, span, typed, seen, diags)
+                validate_mirror_fields(fty, span, typed, false, seen, diags)
             } else {
                 diags.push(typecheck_error(
                     .InvalidExternDecl, span,
@@ -633,12 +640,21 @@ validate_mirror_fields :: fn(
             }
             continue
         }
+        if resource_kind(fty) != null {
+            if !resources {
+                diags.push(typecheck_error(
+                    .InvalidExternDecl, span,
+                    "field `${name}` of `@c_struct` `${sd.name}` is a resource, which crosses in the mirror a parameter passes, not in a nested mirror nor in a result",
+                ))
+            }
+            continue
+        }
         // A nullable foreign pointer is a box in Vader; the shim converts it
         // to the `void*` member, as it converts a parameter of that type.
         if !is_unmarshalled_scalar(fty, false) && !is_null_beside(fty, "CPointer") {
             diags.push(typecheck_error(
                 .InvalidExternDecl, span,
-                "field `${name}` of `@c_struct` `${sd.name}` has no C representation (`${display_type(fty)}`), and a mirrored field must be a numeric scalar, `bool`, `char`, `CPointer`, `CPointer | null`, an enum, or another `@c_struct`",
+                "field `${name}` of `@c_struct` `${sd.name}` has no C representation (`${display_type(fty)}`), and a mirrored field must be a numeric scalar, `bool`, `char`, `CPointer`, `CPointer | null`, an enum, a resource, or another `@c_struct`",
             ))
         }
     }
@@ -807,7 +823,7 @@ validate_extern_signature :: fn(
         // With `.Reads` or `.Writes` C gets the address of a copy, without either
         // the copy itself.
         if mirrors_a_c_struct(pt, typed) {
-            validate_mirror_fields(pt, decl.params[i].span, typed, Set<i32> {}, diags)
+            validate_mirror_fields(pt, decl.params[i].span, typed, true, Set<i32> {}, diags)
             continue
         }
         // C writes back through an array's buffer (a mirror is copied back, above) ;
@@ -883,7 +899,7 @@ validate_extern_signature :: fn(
     // A mirror comes back BY VALUE: the shim receives the C struct and copies it,
     // field by field, into a fresh Vader one.
     if mirrors_a_c_struct(return_type, typed) {
-        validate_mirror_fields(return_type, result_span, typed, Set<i32> {}, diags)
+        validate_mirror_fields(return_type, result_span, typed, false, Set<i32> {}, diags)
     } else if !is_extern_abi_type(return_type, true) {
         diags.push(
             typecheck_error(

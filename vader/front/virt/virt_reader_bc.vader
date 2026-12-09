@@ -414,6 +414,7 @@ parse_type_decl_bc :: fn(cleaned: string, types: BcType[]) -> void | DirectiveEr
             .c_name    = parsed.c_name,
             .symbol_id = i32(types.len()),
             .shared    = parsed.shared,
+            .c_resource = parsed.c_resource,
         })
         return
     }
@@ -493,9 +494,12 @@ parse_struct_type_bc :: fn(rest: string) -> BcStruct | DirectiveError {
     open :: after_struct.index_of('{')
     // `Name shared`: a struct tasks share, which a deep copy keeps. The marker
     // closes the text before `{`: a name holding a space is quoted.
+    // `Name resource`: `CResource`, after the `shared` marker.
     described :: before_first(after_struct, '{').trim()
-    shared :: described.ends_with(" shared")
-    raw_name :: described.trim_suffix(" shared")
+    c_resource :: described.ends_with(" resource")
+    unmarked :: described.trim_suffix(" resource")
+    shared :: unmarked.ends_with(" shared")
+    raw_name :: unmarked.trim_suffix(" shared")
     // The dump `emit/virt::quote_ident`-wraps a name carrying chars outside [A-Za-z0-9_$.]
     // (e.g. the `/` of a path-qualified synthetic Cell struct) in `"..."` by
     // `emit/virt::quote_string` ; unquote so `sanitise` derives the same C identifier as the
@@ -543,6 +547,7 @@ parse_struct_type_bc :: fn(rest: string) -> BcStruct | DirectiveError {
         .c_headers = mirror.c_headers,
         .symbol_id = -1,
         .shared,
+        .c_resource,
     }
 }
 
@@ -1273,6 +1278,17 @@ test_parse_struct_type_bc_mirror_headers :: fn() -> void {
     // body wired (4 ops) + parallel debug nulls
     assert_eq(f.body.len(), 4)
     assert_eq(f.debug.len(), 4)
+}
+
+@test
+test_parse_struct_type_bc_reads_the_resource_marker :: fn() -> void {
+    parsed :: parse_struct_type_bc("struct std_core\$CResource resource { address:7 }")
+    if parsed !is BcStruct {
+        assert(false, parsed.reason)
+        return
+    }
+    assert(parsed.c_resource, "the resource marker")
+    assert_eq(parsed.name, "std_core\$CResource")
 }
 
 @test

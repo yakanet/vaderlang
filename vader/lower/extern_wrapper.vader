@@ -53,7 +53,7 @@ is_c_function :: fn(fn_decl: FnDecl) =
 needs_extern_wrapper :: fn(fn_decl: FnDecl, param_types: Type[], typed: TypedProgram) =
     has_c_shape(fn_decl, typed)
         || fn_decl.params.any_match(has_length)
-        || param_types.any_match((t) -> data_enum_of(t, typed) != null)
+        || param_types.any_match((t) -> data_enum_of(t, typed) != null || resource_fields(t, typed).len() > 0)
 
 // Whether the typecheck gave `fn_decl` a C shape apart from its type: its call
 // reshapes what crosses (`reshapes_call`), or hands C a resource.
@@ -193,12 +193,15 @@ lower_extern_wrapper :: fn(
         if kind != null {
             import_params.push(LoweredParam { ...p, .type = c_params[i] })
             frees :: c_access(fn_decl.params[i].decorators) == .Frees
-            args.push(resource_address(fn_decl, i, arg, kind, frees, span))
+            named :: resource_named(fn_decl, fn_decl.params[i].name, kind)
+            args.push(resource_address(named, arg, kind, frees, span))
             if frees {
                 after.push(marked_freed(arg, kind, span))
             }
             continue
         }
+        written :: c_access(fn_decl.params[i].decorators) == .Writes
+        cross_resource_fields(ctx, fn_decl, i, arg, written, prelude, after, span)
         crossing :: cross_parameter(ctx, p, arg, typed, span)
         import_params.push(crossing.import_param)
         args.push(crossing.argument)

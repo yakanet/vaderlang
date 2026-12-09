@@ -23,7 +23,7 @@ type 20 union any 18,5
 type 21 scalar u32
 type 22 union any 7,0
 type 23 union any 0,5
-type 24 struct std_core$CResource { address:25,freed:4,lent:4 }
+type 24 struct std_core$CResource resource { address:25,freed:4,lent:4 }
 type 25 union any 26,0
 type 26 scalar pointer
 type 27 struct std_core$WasmReadable__u8 { handle:2 }

@@ -605,6 +605,10 @@ emit_value_cast :: fn(ctx: FnLowerCtx, call: CallExpr, type: Type) -> LoweredExp
     }
     // The cast itself calls nothing ; an `into` it runs is its value's site.
     observe_no_call(ctx, call, .Call, "cast")
+    if is_c_resource(ctx.types.expr_type(call.args[0].value)) {
+        resource :: lower_expr(ctx, call.args[0].value)
+        return named_as(resource_as_integer(ctx, resource, strip_distinct(type), call.span), type, call.span)
+    }
     // The checked type : it names the enum before the value is lowered.
     source :: enum_type_or_unwrap(ctx, ctx.types.expr_type(call.args[0].value))
     if source is EnumType && enum_data_of(source, type) != null {

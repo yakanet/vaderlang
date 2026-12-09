@@ -12,7 +12,7 @@ type 9 scalar u8
 type 10 union any 6,0
 type 11 struct std_core$Buffer {  }
 type 12 union any 0,3
-type 13 struct std_core$CResource { address:4,freed:7,lent:7 }
+type 13 struct std_core$CResource resource { address:4,freed:7,lent:7 }
 type 14 struct std_core$WasmReadable__u8 { handle:2 }
 type 15 struct std_core$WasmFuture__wasi_0filesystem_types_10_23_20_ErrorCodeCase___wasi_0filesystem_types_10_23_20_ErrorCodeOther___void { handle:2 }
 type 16 union any 3,8

@@ -1,0 +1,63 @@
+// A resource in a field of a `@c_struct` mirror. C reads the address the field
+// holds, `NULL` for `null`; a field C writes holds a new resource, `null` for
+// `NULL`, while one C leaves as it was holds the same resource: taking it back
+// through the field takes back the one the program passed, and passing that one
+// again stops the program.
+
+module "snippet"
+
+import "std/console"
+
+Slot :: CResource
+
+@c_struct(name = "order")
+Order :: struct {
+    number: i32
+    given:  Slot | null = null
+    made:   Slot | null = null
+}
+
+@c_header("helper.h")
+@extern
+slot_take :: fn(number: i32) -> Slot
+
+@c_header("helper.h")
+@extern
+slot_number :: fn(slot: Slot) -> i32
+
+@c_header("helper.h")
+@extern
+slot_give :: fn(@c(.Frees) slot: Slot) -> void
+
+@c_header("helper.h")
+@extern
+order_fill :: fn(@c(.Writes) order: Order) -> i32
+
+@c_header("helper.h")
+@extern
+order_given :: fn(order: Order) -> i32
+
+shown :: fn(slot: Slot | null) -> string {
+    if slot == null {
+        return "none"
+    }
+    return "slot ${slot_number(slot)}"
+}
+
+main :: fn() -> i32 {
+    first :: slot_take(1)
+    order :: Order { .number = 2, .given = first }
+    println("by value: ${order_given(order)}")
+    println("filled: ${order_fill(order)}, made ${shown(order.made)}, given ${shown(order.given)}")
+    println("same address: ${i64(order.given else first) == i64(first)}")
+    empty :: Order { .number = -1 }
+    println("empty: ${order_fill(empty)}, made ${shown(empty.made)}")
+    made :: order.made else return 1
+    slot_give(made)
+    given :: order.given else return 1
+    slot_give(given)
+    println("given back")
+    slot_give(first)
+    println("given back twice")
+    return 0
+}

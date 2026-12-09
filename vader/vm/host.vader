@@ -848,6 +848,17 @@ read_back_mirror :: fn(
         width :: bc.c_field_width(fields[j], types) else continue
         val :: field_val_type(types, fields[j])
         written :: written_scalar(frame, base + layout.offsets[j], width, val)
+        // The wrapper of the call put a resource of its own in the field: C wrote
+        // the address it holds.
+        resource :: bc.resource_at(fields[j], types)
+        if resource != null {
+            holder :: target.fields[j]
+            if holder !is StructVal {
+                panic("vm: a field C writes holds no resource of the call's own")
+            }
+            holder.fields[bc.resource_address_rank(resource)] = written.or_null_pointer(true)
+            continue
+        }
         target.fields[j] = written.or_null_pointer(bc.is_nullable_pointer_field(fields[j], types))
     }
 }
@@ -957,6 +968,11 @@ serialise_mirror :: fn(
             continue
         }
         width :: bc.c_field_width(fields[j], types) else continue
+        resource :: bc.resource_at(fields[j], types)
+        if resource != null {
+            write_little_endian(data, base + layout.offsets[j], held_address(sv.fields[j], resource), width)
+            continue
+        }
         // A distinct scalar in a union rides a `NominalVal`: C reads its integer.
         field :: representation_of(sv.fields[j])
         if field is F64Val {
@@ -976,6 +992,19 @@ serialise_mirror :: fn(
         if cell is Trap { return cell }
         write_little_endian(data, base + layout.offsets[j], i64(cell), width)
     }
+}
+
+// The address the resource `held`, an object of `resource`, holds: `0` for a
+// `null`, and for a resource that holds none.
+held_address :: fn(held: Value, resource: bc.BcStruct) -> i64 {
+    if held !is StructVal {
+        return 0
+    }
+    address :: representation_of(held.fields[bc.resource_address_rank(resource)])
+    if address is I64Val {
+        return i64(address)
+    }
+    return 0
 }
 
 /// Write `value` into `buf` at `at`, little-endian, over `width` bytes.

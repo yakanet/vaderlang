@@ -1,0 +1,10 @@
+# stdout
+by value: 1
+filled: 1, made slot 2, given slot 1
+same address: true
+empty: -1, made none
+given back
+# stderr
+vader: trap: reached unreachable: `slot_give`: `slot`, a `Slot`, was freed already
+# exit
+134

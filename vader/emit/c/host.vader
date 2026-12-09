@@ -19,6 +19,7 @@
 
 module "vader/emit/c"
 
+import "std/abort"
 import "std/collections"
 import "std/iter"
 import "std/sort"
@@ -361,17 +362,15 @@ push_member_copies :: fn(
         // `_Static_assert`. What it still allows is a member declared as a word
         // where a pointer was meant, which, for a member reserved and never
         // read, is the intent.
+        resource :: resource_at(f, types)
+        if resource != null {
+            push_resource_copy(types, resource, c_member, v_member, into_c, out)
+            continue
+        }
         // A `CPointer | null` is a box in Vader and a pointer in C, NULL for null.
         pointer_tag :: nullable_variant(types, f.type_index, .Pointer)
         if pointer_tag != null {
-            if into_c {
-                unboxed :: CParenthesized { .inner = pointer_of_box(v_member) }
-                pointer :: CCastToTypeOf { .model = c_member, .value = unboxed }
-                out.push(CAssign { .target = c_member, .value = pointer })
-            } else {
-                boxed :: box_expr(c_member, .Pointer, pointer_tag)
-                out.push(CAssign { .target = v_member, .value = null_or(c_member, boxed) })
-            }
+            out.push(pointer_copy(c_member, v_member, pointer_of_box(v_member), pointer_tag, into_c))
             continue
         }
         target :: if into_c { c_member } else { v_member }
@@ -379,6 +378,40 @@ push_member_copies :: fn(
         converted :: CCastToTypeOf { .model = target, .value = source }
         out.push(CAssign { .target, .value = converted })
     }
+}
+
+// Copy the address the resource `v_member` holds, an object of `resource`, to
+// or from the C member `c_member`. C reads NULL for a `null`; where C writes, the
+// wrapper of the call has put a resource of its own in every such field, so the
+// object is never NULL there.
+push_resource_copy :: fn(
+    types: BcType[], resource: BcStruct, c_member: CExpression, v_member: CExpression,
+    into_c: bool, out: CStatement[],
+) -> void {
+    holder :: CParenthesized { .inner = cast("${struct_c_name(resource.name)}*", v_member) }
+    address_field :: resource.fields[resource_address_rank(resource)]
+    address :: CMember { .base = holder, .member = "f_${address_field.name}", .arrow = true }
+    tag :: nullable_variant(types, address_field.type_index, .Pointer)
+        else panic("emit/c: the `address` of `CResource` is no `CPointer | null`")
+    held :: CConditional {
+        .condition = binary(.Equal, v_member, NULL_POINTER),
+        .then_value = NULL_POINTER,
+        .else_value = pointer_of_box(address),
+    }
+    out.push(pointer_copy(c_member, address, held, tag, into_c))
+}
+
+// The copy between the C pointer `c_member` and the `CPointer | null` box
+// `box`, of variant `tag`: `pointer` is the C pointer the box holds, which C
+// reads when `into_c`.
+pointer_copy :: fn(
+    c_member: CExpression, box: CExpression, pointer: CExpression, tag: i32, into_c: bool,
+) -> CStatement {
+    if into_c {
+        cast_pointer :: CCastToTypeOf { .model = c_member, .value = CParenthesized { .inner = pointer } }
+        return CAssign { .target = c_member, .value = cast_pointer }
+    }
+    return CAssign { .target = box, .value = null_or(c_member, box_expr(c_member, .Pointer, tag)) }
 }
 
 // The C pointer a `CPointer | null` box holds: NULL for null.
@@ -534,9 +567,10 @@ push_leaf_asserts :: fn(
 }
 
 // What a leaf `f` of the mirror `vader_ty` crosses as, for `sizeof`: the Vader
-// field, or a pointer for a `CPointer | null`, a box in Vader that crosses as one.
+// field, or a pointer for a `CPointer | null`, a box in Vader that crosses as one,
+// and for a resource, which crosses as the address it holds.
 leaf_c_width :: fn(types: BcType[], f: BcField, vader_ty: string) -> CExpression {
-    if is_nullable_pointer_field(f, types) {
+    if is_nullable_pointer_field(f, types) || resource_at(f, types) != null {
         return verbatim("void*")
     }
     return null_member(vader_ty, "f_${f.name}")

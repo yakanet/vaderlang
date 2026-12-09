@@ -90,3 +90,36 @@ handles of every kind, `GetStdHandle` lends one that must not be closed,
   (`else return last_io_error(...)`).
 - The type itself carries nothing but its name: every fact the call needs is in
   the declaration of the function, so no fact travels between modules.
+
+## Addendum: a resource in a mirror field, and its address as an integer
+
+Win32 hands out the ends of a pipe, a process and its thread inside
+`STARTUPINFOW` and `PROCESS_INFORMATION`, and the scheduler names a pipe or a
+child by a machine word. Neither was open to a resource, so `system/windows`
+held those handles as a `RawHandle :: CPointer` and declared again, over it,
+each function a resource reaches (`CloseHandle`, `ReadFile`, ...): the checks of
+this ADR did not reach them.
+
+**A field of a `@c_struct` mirror may be a resource, in the mirror a parameter
+passes.**
+
+- The call checks each such field before C runs, as it checks a resource
+  parameter: one taken back already stops the program.
+- Where C writes the mirror, the field holds, during the call, a resource of the
+  call's own at the same address, so C writes into no resource the program
+  holds. Once C returned, the field holds its own resource again when C left the
+  address as it was, and otherwise a new resource of what C wrote, NULL being
+  `null` where the field admits it.
+- Both engines only copy the address between the C member and the resource the
+  field holds; what the call checks and makes stays in the Vader function every
+  such `@extern` lowers through, as for a parameter.
+- A nested mirror and a mirror a function returns are refused: the call has no
+  field to put its own resource in before C runs.
+
+What C does with a field is that of a result: a new resource the program owns.
+The marks of a result (`.Lent`, `invalid`) are not written on a field yet; no
+mirror so far hands out a lent resource or a sentinel.
+
+**`i64(r)` and `u64(r)` read the address a resource holds**, for every program:
+the scheduler names a pipe or a child by it, and a log may. No integer converts
+into a resource: only a call of C makes one.

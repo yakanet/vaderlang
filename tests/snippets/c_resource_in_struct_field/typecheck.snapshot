@@ -1,0 +1,97 @@
+# Typecheck
+
+## tests/snippets/c_resource_in_struct_field
+  FnDecl         main                 :: fn() -> i32
+  StructDecl     Order                :: Order
+  FnDecl         order_fill           :: fn(Order) -> i32
+  FnDecl         order_given          :: fn(Order) -> i32
+  FnDecl         shown                :: fn(null | Slot) -> string
+  ConstDecl      Slot                 :: type
+  FnDecl         slot_give            :: fn(Slot) -> void
+  FnDecl         slot_number          :: fn(Slot) -> i32
+  FnDecl         slot_take            :: fn(i32) -> Slot
+  expr 13:18    StringLitExpr  :: string
+  expr 20:11    StringLitExpr  :: string
+  expr 24:11    StringLitExpr  :: string
+  expr 28:11    StringLitExpr  :: string
+  expr 30:20    DotVariantExpr :: CAccess
+  expr 32:11    StringLitExpr  :: string
+  expr 34:21    DotVariantExpr :: CAccess
+  expr 36:11    StringLitExpr  :: string
+  expr 41:5     IfExpr         :: void
+  expr 41:8     BinaryExpr     :: bool
+  expr 41:8     IdentExpr      :: null | Slot
+  expr 42:16    StringLitExpr  :: string
+  expr 44:12    StringLitExpr  :: string
+  expr 44:20    CallExpr       :: i32
+  expr 44:20    IdentExpr      :: fn(Slot) -> i32
+  expr 44:32    IdentExpr      :: Slot
+  expr 48:14    CallExpr       :: Slot
+  expr 48:14    IdentExpr      :: fn(i32) -> Slot
+  expr 49:14    StructLitExpr  :: Order
+  expr 49:44    IdentExpr      :: Slot
+  expr 50:13    StringLitExpr  :: string
+  expr 50:26    CallExpr       :: i32
+  expr 50:26    IdentExpr      :: fn(Order) -> i32
+  expr 50:38    IdentExpr      :: Order
+  expr 50:5     CallExpr       :: void
+  expr 50:5     IdentExpr      :: fn(T) -> void
+  expr 51:13    StringLitExpr  :: string
+  expr 51:24    CallExpr       :: i32
+  expr 51:24    IdentExpr      :: fn(Order) -> i32
+  expr 51:35    IdentExpr      :: Order
+  expr 51:5     CallExpr       :: void
+  expr 51:5     IdentExpr      :: fn(T) -> void
+  expr 51:51    CallExpr       :: string
+  expr 51:51    IdentExpr      :: fn(null | Slot) -> string
+  expr 51:57    FieldExpr      :: null | Slot
+  expr 51:57    IdentExpr      :: Order
+  expr 51:79    CallExpr       :: string
+  expr 51:79    IdentExpr      :: fn(null | Slot) -> string
+  expr 51:85    FieldExpr      :: null | Slot
+  expr 51:85    IdentExpr      :: Order
+  expr 52:13    StringLitExpr  :: string
+  expr 52:30    BinaryExpr     :: bool
+  expr 52:30    CallExpr       :: i64
+  expr 52:30    IdentExpr      :: type
+  expr 52:34    FallbackExpr   :: Slot
+  expr 52:34    FieldExpr      :: null | Slot
+  expr 52:34    IdentExpr      :: Order
+  expr 52:5     CallExpr       :: void
+  expr 52:5     IdentExpr      :: fn(T) -> void
+  expr 52:51    IdentExpr      :: Slot
+  expr 52:61    CallExpr       :: i64
+  expr 52:61    IdentExpr      :: type
+  expr 52:65    IdentExpr      :: Slot
+  expr 53:14    StructLitExpr  :: Order
+  expr 54:13    StringLitExpr  :: string
+  expr 54:23    CallExpr       :: i32
+  expr 54:23    IdentExpr      :: fn(Order) -> i32
+  expr 54:34    IdentExpr      :: Order
+  expr 54:5     CallExpr       :: void
+  expr 54:5     IdentExpr      :: fn(T) -> void
+  expr 54:50    CallExpr       :: string
+  expr 54:50    IdentExpr      :: fn(null | Slot) -> string
+  expr 54:56    FieldExpr      :: null | Slot
+  expr 54:56    IdentExpr      :: Order
+  expr 55:13    FallbackExpr   :: Slot
+  expr 55:13    FieldExpr      :: null | Slot
+  expr 55:13    IdentExpr      :: Order
+  expr 56:15    IdentExpr      :: Slot
+  expr 56:5     CallExpr       :: void
+  expr 56:5     IdentExpr      :: fn(Slot) -> void
+  expr 57:14    FallbackExpr   :: Slot
+  expr 57:14    FieldExpr      :: null | Slot
+  expr 57:14    IdentExpr      :: Order
+  expr 58:15    IdentExpr      :: Slot
+  expr 58:5     CallExpr       :: void
+  expr 58:5     IdentExpr      :: fn(Slot) -> void
+  expr 59:13    StringLitExpr  :: string
+  expr 59:5     CallExpr       :: void
+  expr 59:5     IdentExpr      :: fn(T) -> void
+  expr 60:15    IdentExpr      :: Slot
+  expr 60:5     CallExpr       :: void
+  expr 60:5     IdentExpr      :: fn(Slot) -> void
+  expr 61:13    StringLitExpr  :: string
+  expr 61:5     CallExpr       :: void
+  expr 61:5     IdentExpr      :: fn(T) -> void
