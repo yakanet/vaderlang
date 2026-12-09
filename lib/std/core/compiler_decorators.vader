@@ -109,9 +109,9 @@ export c_header :: decorator(.Function) {
     header: string
 }
 
-/// What C does through the address of a `@c` parameter. Left out, the value
-/// crosses as its type says: a scalar or a mirror by value, a `string` or an
-/// array as a pointer C reads through.
+/// What C does with a `@c` parameter, mostly through its address. Left out, the
+/// value crosses as its type says: a scalar or a mirror by value, a `string` or
+/// an array as a pointer C reads through, a resource as its address.
 export CAccess :: enum {
     /// C reads a scalar or a `@c_struct` mirror through its address. On a
     /// `string` or an array, C only reads through it, though its prototype
@@ -123,15 +123,18 @@ export CAccess :: enum {
     /// C fills it: the call leaves the parameter out and returns what C wrote,
     /// after C's own result when there is one.
     Out,
+    /// C takes back the resource it handed out: once C returns, the resource
+    /// is freed, and passing it again stops the program.
+    Frees,
 }
 
 /// On a parameter of an `@extern` function, or before its result type: what C
 /// does with the value. The call does what it says, on both engines, and the
 /// caller only handles Vader values. It says at least one of its fields.
 ///
-/// Above a distinct type over `CResource`, `frees` names the function that takes
-/// the resource back, and `invalid` the address beside NULL that C hands out for
-/// none.
+/// For a resource type (`Dir :: CResource`), `.Frees` marks the parameter of the
+/// function that takes it back, and `invalid`, on what hands one out, the
+/// address beside NULL that C hands out for none.
 ///
 /// ```
 /// @extern(LIBC, "read")
@@ -142,8 +145,11 @@ export CAccess :: enum {
 ///
 /// @extern(LIBC, "strdup")
 /// strdup :: fn(s: string) -> @c(frees = free) string
+///
+/// @extern(LIBC, "closedir")
+/// closedir :: fn(@c(.Frees) dir: Dir) -> i32
 /// ```
-export c :: decorator(.Parameter, .Result, .Constant) {
+export c :: decorator(.Parameter, .Result) {
     /// What C does through the address of a parameter. The default, `.Reads`,
     /// only counts when written.
     access:  CAccess = .Reads
@@ -152,14 +158,14 @@ export c :: decorator(.Parameter, .Result, .Constant) {
     /// that gives the length of the result is not returned.
     length:  CLength = CLength {}
     /// The function that gives back to C the `string` or array it hands out,
-    /// once the call copied it ; above a resource type, the function that takes
-    /// the resource back.
+    /// once the call copied it.
     frees:   CArgument = CArgument {}
     /// The C spelling of an integer, or of what an array points to (`"size_t"`,
     /// `"unsigned char"`), checked against the header by a native build.
     type:    string = ""
-    /// Above a resource type, the address C hands out for no resource beside
-    /// NULL (`INVALID_HANDLE_VALUE` is `-1`); `0`, NULL itself, when it has none.
+    /// On a result or an output of a resource type, the address beside NULL
+    /// that C hands out for none (`INVALID_HANDLE_VALUE` is `-1`), which the
+    /// call treats as NULL; `0`, NULL itself, when there is none.
     invalid: i64 = 0
 }
 

@@ -1,6 +1,6 @@
-// A resource type names the function that takes it back: a block `malloc` hands
-// out is one, which `free` takes back. A call may pass it until then; taking it
-// back twice stops the program before C sees it.
+// A block `malloc` hands out is a resource, which `free` takes back through its
+// `@c(.Frees)` parameter. A call may pass it until then; taking it back twice
+// stops the program before C sees it.
 
 module "snippet"
 
@@ -8,14 +8,13 @@ import "std/console"
 
 LIBC :: CLibrary { .name = "", .headers = ["<stdlib.h>", "<string.h>"] }
 
-@c(frees = release)
 Block :: CResource
 
 @extern(LIBC, "malloc")
 allocate :: fn(@c(type = "size_t") size: u64) -> Block | null
 
 @extern(LIBC, "free")
-release :: fn(block: Block) -> void
+release :: fn(@c(.Frees) block: Block) -> void
 
 @extern(LIBC, "memset")
 clear :: fn(block: Block, value: i32, @c(type = "size_t") size: u64) -> CPointer

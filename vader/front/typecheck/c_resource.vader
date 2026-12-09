@@ -1,20 +1,17 @@
-// vader/front/typecheck/c_resource: a resource type, and the `@extern` functions
-// that pass one to C or hand one out.
+// vader/front/typecheck/c_resource: the `@extern` functions that pass a resource to
+// C or hand one out.
 //
 // A distinct type over `CResource` (`Dir :: CResource`) names one kind of
-// resource, and the `@c` above it what goes with it: `frees`, the function that
-// takes a resource back, and `invalid`, an address beside NULL that C hands out
-// for none. The type carries both (`CResourceFacts`), so a module that imports it
-// reads what the declaring module wrote.
+// resource. What C does with one is written on each function, where its
+// documentation says it: `@c(.Frees)` on the parameter of the function that takes
+// it back, `@c(invalid = -1)` on the result or the output of one that hands out
+// an address beside NULL for none.
 
 module "vader/front/typecheck"
 
-import "std/collections"
 import "std/iter"
 import "toolchain/diagnostics"
-import "vader/core/symbol"
 import "vader/core/types"
-import "vader/front/resolver"
 
 AST :: import "toolchain/ast"
 
@@ -47,84 +44,51 @@ export resource_kind :: fn(t: Type) -> DistinctType | null {
     return null
 }
 
-/// What the `@c` above the constant `decl` says, `frees` as the resolver bound
-/// it: null when it names no `frees`, which `check_resource_decl` reports on a
-/// resource type.
+/// Check what the `@extern` `decl` writes of the resources it passes or hands
+/// out: `.Frees` stands on a parameter of a resource type, beside `null` or not;
+/// `invalid` on a result or an output of one, an integer literal other than `0`,
+/// which NULL already is.
 ///
-/// @param decl      a constant declaring a type.
-/// @param resolved  its module.
-export resource_facts :: fn(decl: AST.ConstDecl, resolved: ResolvedModule) -> CResourceFacts | null {
-    named :: AST.c_field(decl.decorators, "frees")
-    if named !is AST.IdentExpr {
+/// @param decl         the declaration.
+/// @param params       the type of each of its parameters, as declared.
+/// @param return_type  its result, as declared.
+/// @param diags        receives T3079 for a parameter, T3050 for the result.
+export check_resource_marks :: fn(
+    decl: AST.FnDecl,
+    params: Type[],
+    return_type: Type,
+    diags: Diagnostic[],
+) -> void {
+    for i in 0..<decl.params.len() {
+        p :: decl.params[i]
+        if AST.c_access(p.decorators) == .Frees && resource_kind(params[i]) == null {
+            detail :: "`.Frees` takes back a resource: the parameter is a resource type, maybe beside `null`, got `${display_type(params[i])}`"
+            diags.push(typecheck_error(.InvalidParameterDecorator, p.span, detail))
+        }
+        handed :: if is_output_param(p) { params[i] } else { TY_VOID }
+        fault :: invalid_fault(p.decorators, handed) else continue
+        diags.push(typecheck_error(.InvalidParameterDecorator, p.span, fault))
+    }
+    if AST.c_access(decl.result_decorators) == .Frees {
+        detail :: "`.Frees` stands on the parameter that hands a resource back to C"
+        diags.push(typecheck_error(.InvalidExternDecl, decl.name_span, detail))
+    }
+    fault :: invalid_fault(decl.result_decorators, return_type) else return
+    diags.push(typecheck_error(.InvalidExternDecl, decl.name_span, fault))
+}
+
+// What is wrong with the `invalid` among `decorators`, written where C hands out
+// `handed` (`void` where it hands out nothing), or null.
+invalid_fault :: fn(decorators: AST.Decorator[], handed: Type) -> string | null {
+    if AST.c_field(decorators, "invalid") == null {
         return null
     }
-    frees :: resolved.idents[named.span.hash()] else return null
-    written :: AST.c_field(decl.decorators, "invalid")
-    if written is AST.IntLitExpr {
-        return CResourceFacts { .frees, .invalid = AST.int_literal_value(written) }
+    if resource_kind(handed) == null {
+        return "`invalid` names the address C hands out for no resource: it stands on a result or an output of a resource type"
     }
-    return CResourceFacts { .frees }
+    address :: AST.c_invalid(decorators)
+    if address == null || address == 0 {
+        return "`invalid` is an integer literal other than `0`, which NULL already is"
+    }
+    return null
 }
-
-/// The function `bound`, the `frees` of `CResourceFacts`, refers to: `bound`
-/// itself, or the declaration an import binding stands for, as the module that
-/// wrote it sees it.
-///
-/// @param bound    `frees`, as the resolver bound it.
-/// @param modules  the typed modules, the one declaring the resource type among
-///                 them.
-export resource_function :: fn(bound: Symbol, modules: Map<string, TypedProgram>) -> Symbol {
-    writing :: modules[bound.module] else return bound
-    targets :: writing.import_targets else return bound
-    return resolve_import_redirect(bound, targets)
-}
-
-// ---- the declaration --------------------------------------------------------
-
-/// Check the `@c` above the constant `decl`: a distinct type over `CResource`
-/// carries `@c(frees = f)`, maybe beside `invalid = n`, and nothing else; `f` is
-/// a function whose one parameter is that type, beside `null` or not, and `n` an
-/// integer literal other than `0`, which NULL already is. No other constant
-/// carries a `@c`.
-///
-/// @param decl   a constant of the module.
-/// @param typed  the module, its constants declared.
-/// @param diags  receives T3154 for a declaration that breaks one of these.
-export check_resource_decl :: fn(decl: AST.ConstDecl, typed: TypedProgram, diags: Diagnostic[]) -> void {
-    sym :: symbol_declared_at(typed.resolved, decl.name_span) else return
-    declared :: typed.resolved.alias_types[sym.id]
-    c :: AST.find_compiler_decorator(decl.decorators, .C)
-    if declared == null || !is_c_resource(declared) {
-        if c != null {
-            detail :: "`@c` stands above a resource type, a distinct type over `CResource`"
-            diags.push(typecheck_error(.InvalidCResourceDecl, c.span, detail))
-        }
-        return
-    }
-    named :: AST.c_field(decl.decorators, "frees")
-    if c == null || named == null || has_other_c_field(decl.decorators) {
-        detail :: "`${decl.name}` takes `@c(frees = f)`, `f` the function that frees it, maybe beside `invalid = n`, and no other field of `@c`"
-        diags.push(typecheck_error(.InvalidCResourceDecl, decl.name_span, detail))
-        return
-    }
-    t :: check_expr(named, null, typed, diags)
-    if named !is AST.IdentExpr || !takes_one(t, declared) {
-        detail :: "`frees` names a function whose one parameter is `${decl.name}`, maybe beside `null`, got `${display_type(t)}`"
-        diags.push(typecheck_error(.InvalidCResourceDecl, named.span, detail))
-        return
-    }
-    written :: AST.c_field(decl.decorators, "invalid") else return
-    if written !is AST.IntLitExpr || AST.int_literal_value(written) == 0 {
-        detail :: "`invalid` is the address C hands out for no `${decl.name}` beside NULL, an integer literal other than `0`"
-        diags.push(typecheck_error(.InvalidCResourceDecl, written.span, detail))
-    }
-}
-
-// Whether `t` is a function whose one parameter is the resource type `kind`,
-// beside `null` or not.
-takes_one :: fn(t: Type, kind: Type) -> bool =
-    t is FnType && t.params.len() == 1 && equals_type(subtract_type(t.params[0], TY_NULL), kind)
-
-// Whether `decorators` write a field of `@c` a resource type does not take.
-has_other_c_field :: fn(decorators: AST.Decorator[]) -> bool =
-    ["access", "length", "type"].any_match((name) -> AST.c_field(decorators, name) != null)

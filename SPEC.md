@@ -3669,7 +3669,7 @@ Decorators are written with `@`. The compiler's own, in the table below, are ins
 | `@alias` | constant naming a type | Declares a transparent alias of it (§4 *Distinct types*) |
 | `@comptime` | before the value of a constant, a `for` | Evaluates at compile time (§14) |
 | `@extern`, `@extern(symbol = "symbol")`, `@extern(LIBRARY, "symbol")` | fn without body | Declares a foreign function (§13) |
-| `@c(.Writes, length = n, frees = f, type = "t")` | parameter or result of an `@extern` fn, a resource type | What C does with the value: reads or writes it by address, fills an output, how long an array is, who frees what C hands out, its C spelling; above a resource type, the function that takes it back and the address that means none (§13) |
+| `@c(.Writes, length = n, frees = f, type = "t")` | parameter or result of an `@extern` fn | What C does with the value: reads or writes it by address, fills an output, takes back a resource, how long an array is, who frees what C hands out, its C spelling, the address that means no resource (§13) |
 | `@c_refused("reason")` | `@extern` fn | Keeps the declaration and refuses every use of it (§13) |
 | `@c_header("<header.h>")` | `@extern` fn | Takes the prototype from a C header (§13) |
 | `@c_struct`, `@c_struct(name = "struct name")`, `@c_struct(LIBRARY, "struct name")` | struct | Mirrors a C struct (§13), under an optional C type name, declared by an optional library |
@@ -3921,7 +3921,7 @@ A library is its `name`: two constants of one name describe the same binary, and
 
 ### `@c`: what C does with a value
 
-`@c` on a parameter of an `@extern` function, or between its `->` and its result type, says what C does with the value when its type does not: whether C reads or writes it through an address, how many elements an array holds, who frees what C hands out, and how C spells it. Above a resource type, it names the function that takes the resource back, and the address beside NULL that C hands out for none (*`CResource`*). The caller only handles Vader values; no pointer type appears in Vader.
+`@c` on a parameter of an `@extern` function, or between its `->` and its result type, says what C does with the value when its type does not: whether C reads or writes it through an address, how many elements an array holds, who frees what C hands out, and how C spells it. On a resource, it says which function takes it back and which address beside NULL means none (*`CResource`*). The caller only handles Vader values; no pointer type appears in Vader.
 
 ```vader
 @extern(LIBC, "read")
@@ -3938,10 +3938,11 @@ Its fields, each optional, at least one given:
 
 | Field | Says |
 |---|---|
-| `access` | What C does through the address of a parameter: `.Reads`, `.Writes`, `.Out` (*Access*). |
+| `access` | What C does with a parameter: `.Reads`, `.Writes`, `.Out` through its address (*Access*), `.Frees` to take back a resource (*`CResource`*). |
 | `length` | How many elements C reads or writes through an array, or points to in what it hands out (*`length`*). |
 | `frees` | The function that gives back to C the `string` or array it hands out (*`frees`*). |
 | `type` | The C spelling of an integer, or of what an array points to (*`type`*). |
+| `invalid` | The address beside NULL that C hands out for no resource (*`CResource`*). |
 
 A parameter crosses as the C prototype spells it:
 
@@ -4055,43 +4056,44 @@ It is an error when it is not one plain string, on a parameter that is neither a
 
 ### `CResource`: what C hands out and takes back
 
-Many libraries hand out a pointer that one of their functions takes back: `sqlite3_open` and `sqlite3_close`, `malloc` and `free`. A distinct type over `CResource` (`std/core`) names one such kind, and `@c(frees = f)` above it names the function that takes it back:
+Many libraries hand out a pointer that one of their functions takes back: `sqlite3_open` and `sqlite3_close`, `malloc` and `free`. A distinct type over `CResource` (`std/core`) names one such kind, and `@c(.Frees)` marks the parameter of the function that takes it back:
 
 ```vader
 SQLITE: CLibrary: CLibrary { .headers = ["<sqlite3.h>"], .link = ["sqlite3"] }
 
-@c(frees = sqlite3_close)
 Sqlite3 :: CResource
 
 @extern(SQLITE, "sqlite3_open")
 sqlite3_open :: fn(path: string, @c(.Out) db: Sqlite3 | null) -> i32
 
 @extern(SQLITE, "sqlite3_close")
-sqlite3_close :: fn(db: Sqlite3 | null) -> i32
+sqlite3_close :: fn(@c(.Frees) db: Sqlite3 | null) -> i32
 ```
 
 A resource holds the address C handed out, which Vader code cannot read, and whether it was taken back:
 
 - What C returns or writes through an output of a resource type is a new resource. A NULL is `null` when the declaration admits it, and stops the program otherwise.
 - A call that passes a resource hands C its address. It stops the program, before C runs, when the resource was taken back already: a use after it was freed, or freeing it twice.
-- The call of the function `frees` names marks the resource taken back once C returns. Nothing takes one back on its own: `defer sqlite3_close(db)` does.
+- A call that passes it as a `.Frees` parameter marks it taken back once C returns. Nothing takes one back on its own: `defer sqlite3_close(db)` does.
 - A resource admits `null` where its type does: passed `null`, C receives NULL.
 
 Each resource is a value of its own: when C hands out an address it handed out before (`sqlite3_db_handle(stmt)` returns the database of a statement), the two resources do not share their state, and taking one back leaves the other as it was.
 
-Where C hands out an address beside NULL for no resource, as `CreateFileW` does with `INVALID_HANDLE_VALUE`, `invalid` names it, and a call treats it as NULL:
+Where a function hands out an address beside NULL for no resource, as `FindFirstFileW` does with `INVALID_HANDLE_VALUE`, `invalid` on its result or its output names it, and the call treats it as NULL:
 
 ```vader
-@c(frees = find_close, invalid = -1)
 FindHandle :: CResource
 
 @extern(KERNEL32, "FindFirstFileW")
-find_first_file :: fn(pattern: u16[], @c(.Writes) data: u16[]) -> FindHandle | null
+find_first_file :: fn(pattern: u16[], @c(.Writes) data: u16[]) -> @c(invalid = -1) FindHandle | null
+
+@extern(KERNEL32, "FindClose")
+find_close :: fn(@c(.Frees) handle: FindHandle) -> bool
 ```
 
 Why C handed out none is the library's to say, read the way it reports it (`errno`, `GetLastError`).
 
-It is an error when `@c` above a type gives anything but `frees` and `invalid`, when the type it stands above is not a distinct type over `CResource`, when a distinct type over `CResource` has no `frees`, when `f` is not a function whose one parameter is that type, beside `null` or not, and when `invalid` is not an integer literal other than `0`. A resource crosses as a parameter, an output or a result: in an array, a `@c_struct` field or the parameter of a callback, it is an error. `invalid` on a parameter or a result is an error.
+It is an error when `.Frees` stands on a parameter that is not a resource type, beside `null` or not, or on a result, and when `invalid` stands anywhere but on a result or an output of a resource type, or is not an integer literal other than `0`. A resource crosses as a parameter, an output or a result: in an array, a `@c_struct` field or the parameter of a callback, it is an error.
 
 ### `@c_refused`: a declaration no use compiles
 

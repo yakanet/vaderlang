@@ -193,7 +193,7 @@ lower_extern_wrapper :: fn(
         if kind != null {
             import_params.push(LoweredParam { ...p, .type = c_params[i] })
             args.push(resource_address(fn_decl, i, arg, kind, span))
-            if takes_back(ctx, entry, kind) {
+            if c_access(fn_decl.params[i].decorators) == .Frees {
                 after.push(marked_freed(arg, kind, span))
             }
             continue
@@ -230,7 +230,15 @@ lower_extern_wrapper :: fn(
         kind :: resource_kind(params[i].type)
         if kind != null {
             outputs.push(
-                resource_of(ctx, written, params[i].type, kind, refused_null(fn_decl, i), span),
+                resource_of(
+                    ctx,
+                    written,
+                    params[i].type,
+                    kind,
+                    c_invalid(fn_decl.params[i].decorators) else 0,
+                    refused_null(fn_decl, i),
+                    span,
+                ),
             )
             continue
         }

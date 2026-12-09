@@ -86,12 +86,14 @@ export WasmFuture :: struct<T> {
 }
 
 /// A pointer C hands out and a function of its library takes back. A distinct
-/// type over it names one kind of resource, and the `@c(frees = ...)` above that
-/// type names the function that takes it back:
+/// type over it names one kind of resource, and `@c(.Frees)` marks the parameter
+/// of the function that takes it back:
 ///
 /// ```
-/// @c(frees = sqlite3_close)
 /// Sqlite3 :: CResource
+///
+/// @extern(SQLITE, "sqlite3_close")
+/// sqlite3_close :: fn(@c(.Frees) db: Sqlite3 | null) -> i32
 /// ```
 ///
 /// A call that passes a resource C already took back stops the program, and so
@@ -100,7 +102,7 @@ export CResource :: struct {
     /// What C handed out.
     @internal
     address: CPointer | null = null
-    /// Whether the function `frees` names took it back.
+    /// Whether a function C takes it back through (`@c(.Frees)`) did.
     @internal
     freed: bool = false
 }

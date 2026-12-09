@@ -1,0 +1,17 @@
+// On a result, `invalid` names the address C hands out for no resource: the
+// result is of a resource type, and `.Frees`, which takes one back, stands on a
+// parameter instead.
+
+module "main"
+
+LIBC :: CLibrary { .name = "", .headers = ["<stdlib.h>"] }
+
+Block :: CResource
+
+@extern(LIBC, "malloc")
+raw :: fn(@c(type = "size_t") size: u64) -> @c(invalid = -1) CPointer | null
+
+@extern(LIBC, "malloc")
+taken :: fn(@c(type = "size_t") size: u64) -> @c(.Frees) Block | null
+
+main :: fn() -> i32 = 0

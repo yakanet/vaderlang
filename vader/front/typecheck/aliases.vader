@@ -197,7 +197,7 @@ register_alias_const :: fn(cd: AST.ConstDecl, typed: TypedProgram) -> bool {
     aliased :: type_from_expr(value, typed.resolved, diag_sink())
     // `alias_for` (decl.vader, same module) is the shared distinct promotion rule ;
     // this cross-project pass is the authoritative writer of `alias_types`.
-    typed.resolved.alias_types[sym.id] = alias_for(sym, aliased, cd, value, typed.resolved)
+    typed.resolved.alias_types[sym.id] = alias_for(sym, aliased, cd, value)
     return true
 }
 

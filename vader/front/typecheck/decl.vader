@@ -512,31 +512,17 @@ is_parameter_decorator :: fn(d: AST.Decorator) -> bool {
     return which == .C
 }
 
-// The decorators of each parameter of `decl` and of its result: where a `@c` of a
-// function stands.
-c_sites :: fn(decl: AST.FnDecl) -> AST.Decorator[][] =
-    decl.params.map((p) -> p.decorators).collect() + [decl.result_decorators]
-
 // A `@c` that gives none of its fields, on a parameter of `decl` or its result,
 // says nothing of what C does.
 refuse_bare_c :: fn(decl: AST.FnDecl, diags: Diagnostic[]) -> void {
-    for decorators in c_sites(decl) {
+    sites :: decl.params.map((p) -> p.decorators).collect() + [decl.result_decorators]
+    for decorators in sites {
         for d in decorators {
             if AST.is_compiler(d, .C) && d.args.len() == 0 {
                 diags.push(typecheck_error(.InvalidParameterDecorator, d.span,
                     "`@c` says what C does: give it an access, a `length`, `frees` or `type`"))
             }
         }
-    }
-}
-
-// An `invalid` in a `@c` on a parameter of `decl` or its result: it names the
-// address C hands out for no resource, above the resource type.
-refuse_c_invalid :: fn(decl: AST.FnDecl, diags: Diagnostic[]) -> void {
-    for decorators in c_sites(decl) {
-        written :: AST.c_field(decorators, "invalid") else continue
-        diags.push(typecheck_error(.InvalidParameterDecorator, written.span,
-            "`invalid` stands above a resource type, where it names the address C hands out for none"))
     }
 }
 
@@ -738,7 +724,7 @@ validate_extern :: fn(
     validate_param_decorators(decl, true, diags)
     validate_result_c_type(decl, return_type, diags)
     refuse_bare_c(decl, diags)
-    refuse_c_invalid(decl, diags)
+    check_resource_marks(decl, params, return_type, diags)
     if copies_result(decl) {
         fault :: copied_result_fault(decl, params, return_type)
         if fault != null {
@@ -1404,7 +1390,7 @@ declare_const :: fn(
         typed.decl_types[sym.id] = type_from_expr(annotation, resolved, diags)
     } else if is_type_expr(value, resolved) {
         alias_ty :: type_from_expr(value, resolved, diags)
-        resolved.alias_types[sym.id] = alias_for(sym, alias_ty, decl, value, resolved)
+        resolved.alias_types[sym.id] = alias_for(sym, alias_ty, decl, value)
         typed.decl_types[sym.id] = TY_TYPE
         check_target_alternatives(decl.value, value, resolved, diags)
         return
@@ -1488,25 +1474,13 @@ cleanly_resolved :: fn(e: AST.Expr, resolved: ResolvedModule) -> Type | null {
 /// @param decl      the declaration, for its decorators.
 /// @param value     the RHS as written, the branch the target took when it
 ///                  chooses (`chosen_type_expr`).
-/// @param resolved  the module, whose resolver bound the functions the `@c`
-///                  above a resource type names.
 /// @return          the distinct type, or `alias_ty` itself for a transparent alias.
-alias_for :: fn(
-    sym: Symbol,
-    alias_ty: Type,
-    decl: AST.ConstDecl,
-    value: AST.Expr,
-    resolved: ResolvedModule,
-) -> Type {
+alias_for :: fn(sym: Symbol, alias_ty: Type, decl: AST.ConstDecl, value: AST.Expr) -> Type {
     if AST.has_compiler_decorator(decl.decorators, .Alias) {
         return alias_ty
     }
     if distinct_backing(alias_ty) {
-        return DistinctType {
-            .symbol = sym,
-            .backing = alias_ty,
-            .resource = resource_facts(decl, resolved),
-        }
+        return mk_distinct(sym, alias_ty)
     }
     if alias_ty is RangeType {
         return named_range(sym, alias_ty, value)

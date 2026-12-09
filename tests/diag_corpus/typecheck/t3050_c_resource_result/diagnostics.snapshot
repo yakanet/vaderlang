@@ -1,0 +1,2 @@
+[12:1] error[T3050] invalid `@extern` declaration: `invalid` names the address C hands out for no resource: it stands on a result or an output of a resource type
+[15:1] error[T3050] invalid `@extern` declaration: `.Frees` stands on the parameter that hands a resource back to C

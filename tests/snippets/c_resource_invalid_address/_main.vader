@@ -1,7 +1,7 @@
-// A resource type naming the address beside NULL that C hands out for none, as
+// A function naming the address beside NULL that C hands out for no resource, as
 // `INVALID_HANDLE_VALUE` is: the call returns `null` for it as for NULL, as a
-// result or through an output, and the reason stays with the library. The type
-// is another module's.
+// result or through an output, and the reason stays with the library. The
+// resource type, and the function that takes one back, are another module's.
 
 module "snippet"
 
@@ -10,11 +10,11 @@ import "std/console"
 
 @c_header("helper.h")
 @extern
-slot_take :: fn(number: i32) -> Slot | null
+slot_take :: fn(number: i32) -> @c(invalid = -1) Slot | null
 
 @c_header("helper.h")
 @extern
-slot_take_into :: fn(number: i32, @c(.Out) slot: Slot | null) -> i32
+slot_take_into :: fn(number: i32, @c(.Out, invalid = -1) slot: Slot | null) -> i32
 
 @c_header("helper.h")
 @extern

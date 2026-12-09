@@ -1,13 +1,12 @@
 // vader/lower/extern_resource: a resource crossing an `@extern`.
 //
 // A resource (`Sqlite3 :: CResource`) holds the address C handed out, and whether
-// the function its type names to take it back (`@c(frees = ...)`) did. Passed to
-// C, it stops the program when it was freed, and hands C its address; the call
-// of that function marks it freed once C returned. What C hands out as a result
-// or an output of a resource type becomes a resource of its own: NULL, and the
-// address its type names `invalid`, is `null` where the declaration admits it,
-// and stops the program where it does not. The wrapper of `extern_wrapper.vader`
-// does all of it, on both backends.
+// C took it back. Passed to C, it stops the program when it was taken back, and
+// hands C its address; a parameter marked `@c(.Frees)` marks it taken back once C
+// returned. What C hands out as a result or an output of a resource type becomes
+// a resource of its own: NULL, and the address its declaration names `invalid`,
+// is `null` where the declaration admits it, and stops the program where it does
+// not. The wrapper of `extern_wrapper.vader` does all of it, on both backends.
 
 module "vader/lower"
 
@@ -15,7 +14,6 @@ Bc :: import "vader/core/bytecode"
 
 import "toolchain/ast"
 import "toolchain/span"
-import "vader/core/mono"
 import "vader/core/types"
 import "vader/front/typecheck"
 import "vader/lower/ir"
@@ -86,25 +84,15 @@ marked_freed :: fn(arg: LoweredExpr, kind: DistinctType, span: Span) -> LoweredS
     return if_then(maybe_negate(type_check(arg, TY_NULL, span), true, span), [set], span)
 }
 
-/// Whether the `@extern` `entry` is the function the resource type `kind` names
-/// to take it back.
-///
-/// @param entry  the declaration's entry.
-/// @param kind   the resource type of one of its parameters.
-takes_back :: fn(ctx: FnLowerCtx, entry: MonoEntry, kind: DistinctType) -> bool {
-    own :: entry.symbol else return false
-    facts :: kind.resource else return false
-    named :: resource_function(facts.frees, ctx.project.typed.modules)
-    return named.module == own.module && named.id == own.id
-}
-
 /// The resource C handed out at `pointer`, the result or an output declared
-/// `declared`: NULL, and the address the type names `invalid`, is `null` where
-/// `declared` admits it, and stops the program with `refused` where it does not.
+/// `declared`: NULL, and the address `invalid`, is `null` where `declared` admits
+/// it, and stops the program with `refused` where it does not.
 ///
 /// @param pointer   what C wrote or returned, a `CPointer | null`, read once.
 /// @param declared  the type the declaration gives it.
 /// @param kind      its resource type.
+/// @param invalid   the address beside NULL that C hands out for none, `0` for
+///                  none (`c_invalid`).
 /// @param refused   the reason of the stop on a NULL `declared` refuses.
 /// @param span      the declaration's span.
 resource_of :: fn(
@@ -112,6 +100,7 @@ resource_of :: fn(
     pointer: LoweredExpr,
     declared: Type,
     kind: DistinctType,
+    invalid: i64,
     refused: string,
     span: Span,
 ) -> LoweredExpr {
@@ -140,12 +129,12 @@ resource_of :: fn(
             },
         ],
     }
-    absent :: no_resource_at(address, kind, span)
+    absent :: no_resource_at(address, invalid, span)
     if equals_type(declared, kind) {
         return LoweredBlock {
             .span,
             .type = kind,
-            .stmts = [bound, stop_if(absent, refused_for(refused, kind), span)],
+            .stmts = [bound, stop_if(absent, refused_for(refused, invalid), span)],
             .trailing = made,
         }
     }
@@ -163,12 +152,11 @@ resource_of :: fn(
     }
 }
 
-// Whether `address`, a `CPointer | null` C handed out, holds no resource of
-// `kind`: it is NULL, or the address the type names `invalid`.
-no_resource_at :: fn(address: LoweredExpr, kind: DistinctType, span: Span) -> LoweredExpr {
+// Whether `address`, a `CPointer | null` C handed out, holds no resource: it is
+// NULL, or `invalid` when that is not `0`.
+no_resource_at :: fn(address: LoweredExpr, invalid: i64, span: Span) -> LoweredExpr {
     null_test :: type_check(address, TY_NULL, span)
-    facts :: kind.resource else return null_test
-    if facts.invalid == 0 {
+    if invalid == 0 {
         return null_test
     }
     bits :: LoweredCast {
@@ -180,17 +168,16 @@ no_resource_at :: fn(address: LoweredExpr, kind: DistinctType, span: Span) -> Lo
             .value = address,
         },
     }
-    return or_all(span, [null_test, bound_test(bits, .Eq, facts.invalid, TY_I64, span)])
+    return or_all(span, [null_test, bound_test(bits, .Eq, invalid, TY_I64, span)])
 }
 
-// `refused`, the reason of the stop on a NULL, naming the address `kind` names
-// `invalid` too when it has one.
-refused_for :: fn(refused: string, kind: DistinctType) -> string {
-    facts :: kind.resource else return refused
-    if facts.invalid == 0 {
+// `refused`, the reason of the stop on a NULL, naming the address `invalid` too
+// when it is not `0`.
+refused_for :: fn(refused: string, invalid: i64) -> string {
+    if invalid == 0 {
         return refused
     }
-    return "${refused}, nor `${facts.invalid}`, which `${kind.symbol.name}` names `invalid`"
+    return "${refused}, nor `${invalid}`, which it names `invalid`"
 }
 
 /// `call`, the import's call, with C's result made a resource when the
@@ -214,7 +201,8 @@ handed_result :: fn(
     // C's own result comes first among the outputs.
     declared :: if call_result is TupleType { call_result.elements[0] } else { call_result }
     kind :: resource_kind(declared) else return call
-    return resource_of(ctx, call, declared, kind, refused_null(fn_decl, null), span)
+    invalid :: c_invalid(fn_decl.result_decorators) else 0
+    return resource_of(ctx, call, declared, kind, invalid, refused_null(fn_decl, null), span)
 }
 
 /// The reason the call of `fn_decl` stops on a NULL that its result, or its

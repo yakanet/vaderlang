@@ -1,0 +1,3 @@
+[12:23] error[T3079] decorator not allowed on this parameter: `.Frees` takes back a resource: the parameter is a resource type, maybe beside `null`, got `CPointer`
+[15:24] error[T3079] decorator not allowed on this parameter: `invalid` names the address C hands out for no resource: it stands on a result or an output of a resource type
+[19:5] error[T3079] decorator not allowed on this parameter: `invalid` is an integer literal other than `0`, which NULL already is

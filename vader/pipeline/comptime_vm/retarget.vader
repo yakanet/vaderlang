@@ -58,7 +58,6 @@ retargeted_type :: fn(t: Type, into: TypedProject) -> Type = match t {
     is DistinctType -> DistinctType {
         .symbol = counterpart(t.symbol, into),
         .backing = retargeted_type(t.backing, into),
-        .resource = retargeted_facts(t.resource, into),
     }
     is ArrayType    -> mk_array(retargeted_type(t.element, into))
     is TupleType    -> mk_tuple(retargeted_types(t.elements, into))
@@ -95,14 +94,6 @@ retargeted_enum :: fn(t: EnumType, into: TypedProject) -> EnumType {
 // the compiler's own and keeps its id ; one declared in a source must be declared
 // at the same place in `into`, since both loads read the same sources: falling
 // back to `sym` would name whatever `into` gave its id to.
-// What a resource type says, its `frees` rebound as its symbol is.
-retargeted_facts :: fn(facts: CResourceFacts | null, into: TypedProject) -> CResourceFacts | null {
-    if facts == null {
-        return null
-    }
-    return CResourceFacts { ...facts, .frees = counterpart(facts.frees, into) }
-}
-
 counterpart :: fn(sym: Symbol, into: TypedProject) -> Symbol {
     span :: sym.defined_at else return sym
     program :: into.modules[sym.module]

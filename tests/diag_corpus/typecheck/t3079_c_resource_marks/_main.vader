@@ -1,0 +1,24 @@
+// `@c(.Frees)` takes back a resource: it stands on a parameter of a resource type,
+// beside `null` or not. `invalid` names the address C hands out for no resource:
+// it stands on an output of a resource type, an integer literal other than `0`.
+
+module "main"
+
+LIBC :: CLibrary { .name = "", .headers = ["<stdlib.h>", "<unistd.h>"] }
+
+Block :: CResource
+
+@extern(LIBC, "free")
+release_pointer :: fn(@c(.Frees) block: CPointer) -> void
+
+@extern(LIBC, "close")
+close_descriptor :: fn(@c(invalid = -1) fd: i32) -> i32
+
+@extern(LIBC, "posix_memalign")
+aligned :: fn(
+    @c(.Out, invalid = 0) block: Block | null,
+    @c(type = "size_t") align: u64,
+    @c(type = "size_t") size: u64,
+) -> i32
+
+main :: fn() -> i32 = 0

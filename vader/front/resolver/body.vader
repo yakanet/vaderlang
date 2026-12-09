@@ -303,12 +303,6 @@ walk_decl :: fn(self: ResolveState, d: AST.Decl) -> void {
         }
         is AST.ConstDecl -> {
             self.walk_decorators(d.decorators)
-            // The `@c(frees = ...)` above a resource type names a function, which
-            // no parameter scopes.
-            c :: AST.find_compiler_decorator(d.decorators, .C)
-            if c != null {
-                self.walk_decorator_args(c)
-            }
             self.walk_opt_expr(d.ty)
             self.walk_expr(d.value)
         }

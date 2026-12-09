@@ -166,21 +166,7 @@ enum_in_universe :: fn(universe: Universe, t: EnumType) -> EnumType | null {
 distinct_in_universe :: fn(universe: Universe, t: DistinctType) -> DistinctType | null {
     symbol :: symbol_in_universe(universe, t.symbol) else return null
     backing :: in_universe(universe, t.backing) else return null
-    return DistinctType {
-        .symbol,
-        .backing,
-        .resource = facts_in_universe(universe, t.resource),
-    }
-}
-
-// What a resource type says, in `universe`: null when its `frees` has no
-// counterpart there.
-facts_in_universe :: fn(universe: Universe, facts: CResourceFacts | null) -> CResourceFacts | null {
-    if facts == null {
-        return null
-    }
-    frees :: symbol_in_universe(universe, facts.frees) else return null
-    return CResourceFacts { ...facts, .frees }
+    return DistinctType { .symbol, .backing }
 }
 
 trait_in_universe :: fn(universe: Universe, t: TraitType) -> TraitType | null {

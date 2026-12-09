@@ -1,6 +1,5 @@
-// `@c` is declared for a parameter, a result and a constant (a resource type),
-// and `@c_struct` for a struct. Written on any other declaration they are
-// refused.
+// `@c` is declared for a parameter and for a result, and `@c_struct` for a
+// struct. Written on any other declaration they are refused.
 //
 // The `@extern` case is the trap: `@c(.Reads)` there LOOKS like it says
 // something about the call.
@@ -19,5 +18,9 @@ E :: enum(u8) { A, B }
 
 @c_struct(name = "other")
 Tr :: trait { m :: fn(self) -> i32 }
+
+// What C does with a resource is written on each function, not above its type.
+@c(invalid = -1)
+Handle :: CResource
 
 main :: fn() -> i32 = 0

@@ -23,21 +23,7 @@
           "kind": "IdentExpr",
           "name": "CResource"
         },
-        "decorators": [
-          {
-            "name": "c",
-            "args": [
-              {
-                "name": "frees",
-                "value": {
-                  "kind": "IdentExpr",
-                  "name": "counter_close"
-                },
-                "spread": false
-              }
-            ]
-          }
-        ]
+        "decorators": []
       },
       {
         "kind": "FnDecl",
@@ -238,7 +224,22 @@
               }
             },
             "defaultValue": null,
-            "variadic": false
+            "variadic": false,
+            "decorators": [
+              {
+                "name": "c",
+                "args": [
+                  {
+                    "name": null,
+                    "value": {
+                      "kind": "DotVariantExpr",
+                      "variant": "Frees"
+                    },
+                    "spread": false
+                  }
+                ]
+              }
+            ]
           }
         ],
         "returnType": {

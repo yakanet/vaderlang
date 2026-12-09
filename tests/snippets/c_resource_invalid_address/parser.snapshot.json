@@ -50,6 +50,21 @@
             "name": "null"
           }
         },
+        "resultDecorators": [
+          {
+            "name": "c",
+            "args": [
+              {
+                "name": "invalid",
+                "value": {
+                  "kind": "IntLitExpr",
+                  "value": "-1n"
+                },
+                "spread": false
+              }
+            ]
+          }
+        ],
         "body": null,
         "decorators": [
           {
@@ -116,6 +131,14 @@
                     "value": {
                       "kind": "DotVariantExpr",
                       "variant": "Out"
+                    },
+                    "spread": false
+                  },
+                  {
+                    "name": "invalid",
+                    "value": {
+                      "kind": "IntLitExpr",
+                      "value": "-1n"
                     },
                     "spread": false
                   }

@@ -85,10 +85,6 @@ export CLOCK_REALTIME: i32: 0
 /// `CLOCK_MONOTONIC`. The value is not portable: 6 on Darwin, 1 elsewhere.
 export CLOCK_MONOTONIC: i32: if VADER_OS == .Darwin { 6 } else { 1 }
 
-/// A directory stream: `sys_opendir` hands it out, `sys_closedir` takes it back.
-@c(frees = sys_closedir)
-export Dir :: CResource
-
 /// `opendir(3)`. NULL when `path` is not a directory, does not exist, or
 /// cannot be searched.
 ///
@@ -96,15 +92,15 @@ export Dir :: CResource
 /// `std/fs::is_dir` asks `sys_stat`, which needs traverse rights alone.
 ///
 /// @param path  the directory to open.
-/// @return      the stream, or null.
+/// @return      a `DIR*`, or null.
 @extern(FILE_SYSTEM, "opendir")
-export sys_opendir :: fn(path: string) -> Dir | null
+export sys_opendir :: fn(path: string) -> CPointer | null
 
 /// `closedir(3)`. Pairs with `sys_opendir`.
 ///
 /// @param dir  the handle `sys_opendir` returned.
 @extern(FILE_SYSTEM, "closedir")
-export sys_closedir :: fn(dir: Dir) -> i32
+export sys_closedir :: fn(dir: CPointer) -> i32
 
 /// `errno` values `std/io` classifies.
 ///
@@ -226,7 +222,7 @@ export S_IFLNK: i64: 0o120000
 /// @param dir  the handle `sys_opendir` returned.
 /// @return     a `struct dirent*`, or null at the end.
 @extern(FILE_SYSTEM, "readdir")
-export sys_readdir :: fn(dir: Dir) -> CPointer | null
+export sys_readdir :: fn(dir: CPointer) -> CPointer | null
 
 /// The `d_name` of a `struct dirent`, as a Vader string.
 ///

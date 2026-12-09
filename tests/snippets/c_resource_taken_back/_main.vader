@@ -1,12 +1,11 @@
 // A resource C hands out as a result or through an output: each call passes its
-// address, and the function its type names takes it back. A NULL is `null` where
-// the declaration admits it, and the function that takes it back may admit one.
+// address, and the function whose parameter is `@c(.Frees)` takes it back. A NULL
+// is `null` where the declaration admits it, and that function may admit one.
 
 module "snippet"
 
 import "std/console"
 
-@c(frees = counter_close)
 Counter :: CResource
 
 @c_header("helper.h")
@@ -23,7 +22,7 @@ counter_next :: fn(counter: Counter) -> i32
 
 @c_header("helper.h")
 @extern
-counter_close :: fn(counter: Counter | null) -> void
+counter_close :: fn(@c(.Frees) counter: Counter | null) -> void
 
 @c_header("helper.h")
 @extern
