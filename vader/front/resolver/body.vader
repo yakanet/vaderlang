@@ -189,6 +189,9 @@ ResolveState :: struct {
     trait_self_params: Map<i32, Symbol> = Map<i32, Symbol> {}
     /// The `Self` of the trait whose members are being walked ; null elsewhere.
     trait_self:       Symbol | null = null
+    /// The parameters of the function whose defaults are being walked: a default
+    /// is evaluated where the call is, which they are not.
+    default_parameters: Set<string> = Set<string> {}
     diags:            Diagnostic[]
     scope:            Scope
     module_path:      string
@@ -398,9 +401,16 @@ walk_fn_decl :: fn(self: ResolveState, d: AST.FnDecl) -> void {
     for tp in d.type_params {
         self.declare_type_param(tp)
     }
+    self.default_parameters = Set<string> {}
+    for p in d.params {
+        self.default_parameters.add(p.name)
+    }
     for p in d.params {
         self.walk_opt_expr(p.ty)
         self.walk_opt_expr(p.default_value)
+    }
+    self.default_parameters = Set<string> {}
+    for p in d.params {
         self.bind_param(p)
     }
     self.walk_parameter_readers(AST.decorators_on_result(d))
@@ -1003,10 +1013,25 @@ check_wildcard_ambiguity :: fn(self: ResolveState, name: string, span: Span, s: 
     self.diags.push(resolver_error(.AmbiguousWildcardImport, span, wildcard_clash_detail(name, mods)))
 }
 
+// Whether `name`, read in a default value, names a parameter of its function: not
+// a name the default binds itself (a lambda's parameter), the function's
+// parameters being bound only after their defaults are walked.
+reads_a_parameter_in_default :: fn(self: ResolveState, name: string) -> bool {
+    if !(name in self.default_parameters) {
+        return false
+    }
+    found :: self.scope.lookup(name) else return true
+    return !is_local_binding(found.kind)
+}
+
 // Bind `e` to the symbol its name designates. `called` when `e` is the callee
 // of a call: a name only functions of several wildcard imports provide is then
 // an overload, which the call's arguments resolve.
 walk_ident :: fn(self: ResolveState, e: AST.IdentExpr, called: bool) -> void {
+    if self.reads_a_parameter_in_default(e.name) {
+        self.diags.push(resolver_error(.DefaultReadsParameter, e.span, "`${e.name}`"))
+        return
+    }
     // R2006: the root scope must carry the core prelude (`build_core_seed`,
     // folded in by `file_root_scope`) ; otherwise bare references to `Range`,
     // `Display`, `Iterator`, ... would over-fire here.

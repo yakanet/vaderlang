@@ -2628,6 +2628,8 @@ greet("Bob", "Hi")                // "Hi, Bob"
 greet("Eve", prefix = "Hello")    // "Hello, Eve" (named parameter)
 ```
 
+A default is evaluated at each call that leaves its parameter out, as if the call wrote it. It reads no parameter of its function, which is an error: a value computed from the others is written in the body, from a parameter that defaults to `null`.
+
 A parameter of a function declaration written without a type takes the one its default gives on its own (a member of an impl takes its trait's instead, §4 *Traits*):
 
 ```vader

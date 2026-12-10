@@ -1,0 +1,16 @@
+// A default is evaluated where the call is, so it reads none of its function's
+// parameters: `buf` is R2048, and so is `limit` though a constant of the module
+// has its name. A name the default binds itself, a lambda's parameter, is read.
+module "snippet"
+
+limit :: 10
+
+export total :: fn(buf: u8[], n: i64 = buf.len()) -> i64 = n
+
+export capped :: fn(limit: i32, at: i32 = limit) -> i32 = at
+
+export scaled :: fn(factor: i32, by: fn(i32) -> i32 = factor -> factor * 2) -> i32 = by(factor)
+
+main :: fn() -> i32 {
+    return 0
+}
