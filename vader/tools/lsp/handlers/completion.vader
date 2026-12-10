@@ -86,7 +86,11 @@ export handle_completion :: fn(state: ServerState, params: JsonValue) -> JsonVal
             line :: line0 + 1
             col  :: lsp_span_column(li, line0, char0)
 
-            items: JsonValue[]: decorator_argument_items(state, uri, idx, offset)
+            arguments :: decorator_argument_items(state, uri, idx, offset) else DecoratorArgumentItems {}
+            if arguments.more == .Nothing {
+                return completion_list(arguments.items)
+            }
+            items: JsonValue[]: arguments.items
             seen :: Map<string, bool> {}
 
             // The typed cache lets us show a binding's *inferred* type
@@ -141,10 +145,22 @@ export handle_completion :: fn(state: ServerState, params: JsonValue) -> JsonVal
             // what is typed: the list is incomplete, the client asks again as the
             // name grows.
             to_import :: import_candidate_items(state, file_path, idx, offset, seen)
+            if arguments.more == .Functions {
+                return completion_list(functions_and_fields(items + to_import), to_import.len() > 0)
+            }
             return completion_list(items + to_import, to_import.len() > 0)
         }
     }
 }
+
+// What an argument naming a function takes among `items`: the functions, beside
+// the names of the decorator's fields.
+functions_and_fields :: fn(items: JsonValue[]) -> JsonValue[] = items
+    .filter(item -> has_kind(item, .Function) || has_kind(item, .Field))
+    .collect()
+
+has_kind :: fn(item: JsonValue, kind: CompletionItemKind) -> bool =
+    number_member(item, "kind") == f64(i32(kind))
 
 // The typed program plus the entry file's top-level decls: what `decl_detail`
 // needs to resolve a binding's inferred type, from a single (cached)

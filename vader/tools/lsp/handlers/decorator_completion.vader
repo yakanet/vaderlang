@@ -157,33 +157,69 @@ active_field :: fn(fields: [string, StructFieldInfo][], args: DecoratorArguments
     return -1
 }
 
-/// The names the argument at the cursor at `offset` may still give, written
-/// `name = `: the fields of the decorator not given yet, past the positional ones ;
-/// in the parentheses of a declaration, `repeatable` until it is written. An empty
-/// list elsewhere, or past an argument's own `=`.
+/// What completion offers in the arguments of a decorator: the names an argument
+/// may still give, and the values the field it fills may take.
+DecoratorArgumentItems :: struct {
+    items: JsonValue[] = []
+    /// What the names in scope add to `items`.
+    more:  ArgumentScope = .Everything
+}
+
+// The names in scope that complete an argument, beside its own items.
+ArgumentScope :: enum {
+    /// Any of them: the field's type does not tell its values.
+    Everything,
+    /// Its functions: the field names a function.
+    Functions,
+    /// None: the items are every value the field takes.
+    Nothing,
+}
+
+/// The items at the cursor at `offset` in the arguments of a decorator: the
+/// fields of the decorator not given yet, written `name = `, past the positional
+/// ones and before an argument's own `=` ; and the values of the field the
+/// argument fills, by its type: the variants of an enum, `true` and `false`, the
+/// other parameters of the function for a parameter or a length, its functions
+/// for a function. In the parentheses of a declaration, `repeatable` until it is
+/// written. Null outside a decorator's arguments.
 ///
 /// @param state   the server state, for the typed project.
 /// @param uri     the document.
 /// @param idx     the document's index.
 /// @param offset  the byte offset of the cursor.
-decorator_argument_items :: fn(state: ServerState, uri: string, idx: DocIndex, offset: i64) -> JsonValue[] {
-    args :: idx.decorator_arguments_at(offset) else return []
-    if args.named != "" {
-        return []
-    }
+decorator_argument_items :: fn(
+    state: ServerState, uri: string, idx: DocIndex, offset: i64,
+) -> DecoratorArgumentItems | null {
+    args :: idx.decorator_arguments_at(offset) else return null
     if args.declaration {
-        if REPEATABLE_OPTION in args.given {
-            return []
+        if args.named != "" || REPEATABLE_OPTION in args.given {
+            return DecoratorArgumentItems {}
         }
-        return [named_argument_item(REPEATABLE_OPTION, "bool")]
+        return DecoratorArgumentItems { .items = [named_argument_item(REPEATABLE_OPTION, "bool")] }
     }
-    file_path :: path_of_uri(uri) else return []
+    file_path :: path_of_uri(uri) else return null
     cached :: typed_project_for(state, file_path)
-    sym :: decorator_named(cached, idx, args) else return []
+    sym :: decorator_named(cached, idx, args) else return null
     fields :: decorator_fields(cached.result.typed, sym)
-    // The positional arguments come first and fill the first fields.
-    positional :: args.position - args.given.len()
+    names :: field_name_items(fields, args)
+    active :: active_field(fields, args)
+    // A positional argument after a named one fills no field.
+    if active < 0 || args.named == "" && args.given.len() > 0 {
+        return DecoratorArgumentItems { .items = names }
+    }
+    values :: field_value_items(cached.result.typed, idx, offset, fields[active].1)
+    return DecoratorArgumentItems { .items = names + values.items, .more = values.more }
+}
+
+// The items `name = ` of the fields an argument may still give: none past an
+// argument's own `=` ; the positional arguments come first and fill the first
+// fields.
+field_name_items :: fn(fields: [string, StructFieldInfo][], args: DecoratorArguments) -> JsonValue[] {
     out: JsonValue[]: []
+    if args.named != "" {
+        return out
+    }
+    positional :: args.position - args.given.len()
     for i in 0..<fields.len() {
         [name, info] :: fields[i]
         if i >= positional && !(name in args.given) {
@@ -191,6 +227,51 @@ decorator_argument_items :: fn(state: ServerState, uri: string, idx: DocIndex, o
         }
     }
     return out
+}
+
+// The values a field of type `info` takes, as an argument at the cursor at
+// `offset` writes them.
+field_value_items :: fn(
+    typed: TypedProgram, idx: DocIndex, offset: i64, info: StructFieldInfo,
+) -> DecoratorArgumentItems {
+    t :: argument_type(info)
+    enum_type :: as_enum_type(t, typed)
+    if enum_type != null {
+        return DecoratorArgumentItems { .items = leading_dot_items(enum_type), .more = .Nothing }
+    }
+    if t is PrimitiveType && t.name == TY_BOOL.name {
+        keywords :: ["true", "false"].map(keyword_item).collect()
+        return DecoratorArgumentItems { .items = keywords, .more = .Nothing }
+    }
+    if t !is StructType {
+        return DecoratorArgumentItems {}
+    }
+    if is_core_struct(t, STRUCT_C_PARAMETER_NAME) || is_core_struct(t, STRUCT_C_LENGTH) {
+        parameters :: idx.other_parameters_at(offset).map(parameter_item).collect()
+        return DecoratorArgumentItems { .items = parameters, .more = .Nothing }
+    }
+    if is_core_struct(t, STRUCT_C_FUNCTION_NAME) || is_core_struct(t, STRUCT_AROUND) {
+        return DecoratorArgumentItems { .more = .Functions }
+    }
+    return DecoratorArgumentItems {}
+}
+
+keyword_item :: fn(keyword: string) -> JsonValue = ranked(completion_item(keyword, .Keyword, ""), .Keyword)
+
+parameter_item :: fn(name: string) -> JsonValue = ranked(completion_item(name, .Variable, "parameter"), .Binding)
+
+// The variants of `et` as an argument writes them, after a leading dot.
+leading_dot_items :: fn(et: EnumType) -> JsonValue[] = enum_variant_items(et).map(with_leading_dot).collect()
+
+// `item`, a variant, inserting its leading dot.
+with_leading_dot :: fn(item: JsonValue) -> JsonValue {
+    if item !is JsonObject {
+        return item
+    }
+    label :: string_member(item, "label") else return item
+    item.entries["label"] = JsonString(".${label}")
+    item.entries["filterText"] = JsonString(label)
+    return ranked(item, .Field)
 }
 
 // The item that writes the argument `name = `.

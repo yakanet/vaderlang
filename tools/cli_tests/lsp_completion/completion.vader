@@ -866,6 +866,44 @@ test_completion_inside_decorator_arguments_offers_variants_and_fields :: fn() ->
     assert_eq(string_member(item_named(fields, "tags"), "insertText") else "", "tags = ")
 }
 
+C_ARGUMENTS_SOURCE :: r"""
+    module "demo"
+
+    release :: fn(p: CPointer | null) -> void {}
+
+    LIMIT :: 4
+
+    @extern(symbol = "read")
+    read :: fn(fd: i32, @c(.Writes) buf: u8[], @c(length_of = ) count: u64, @c() flag: i32) -> @c(free_with = ) string
+    """
+
+// Inside the arguments of `@c`, the values the field takes, and only them when its
+// type says them all: the other parameters after `length_of =`, the variants of
+// `access` and the fields at an argument's start, the functions after `free_with =`.
+@test
+test_completion_inside_c_arguments_offers_what_each_field_takes :: fn() -> void {
+    src :: C_ARGUMENTS_SOURCE
+    results :: drive(
+        "c_arguments",
+        src,
+        [
+            complete_at(position_of(src, "length_of = )", 12)),
+            complete_at(position_of(src, "@c() flag", 3)),
+            complete_at(position_of(src, "free_with = )", 12)),
+        ],
+    )
+    parameters :: results[0]
+    assert_eq(sorted_labels(parameters), "buf fd flag")
+    starts :: results[1]
+    assert(offers(starts, ".Writes"), shown(starts))
+    assert(offers(starts, "length_of"), shown(starts))
+    assert(!offers(starts, "LIMIT"), shown(starts))
+    functions :: results[2]
+    assert(offers(functions, "release"), shown(functions))
+    assert(!offers(functions, "LIMIT"), shown(functions))
+    assert(!offers(functions, "return"), shown(functions))
+}
+
 DECLARATION_ARGUMENTS_SOURCE :: r"""
     module "demo"
 

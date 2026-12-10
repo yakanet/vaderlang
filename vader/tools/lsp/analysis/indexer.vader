@@ -576,11 +576,15 @@ export tokens_before :: fn(tokens: Token[], offset: i64) -> i64 {
 ///
 /// @param idx     the document's index.
 /// @param offset  the byte offset of the cursor.
-export in_parameter_list :: fn(idx: DocIndex, offset: i64) -> bool {
-    tokens :: idx.tokens
-    open :: enclosing_open(tokens, tokens_before(tokens, offset))
+export in_parameter_list :: fn(idx: DocIndex, offset: i64) -> bool =
+    parameter_list_around(idx.tokens, tokens_before(idx.tokens, offset)) >= 0
+
+// The `(` of the parameter list that holds the tokens before `end`, -1 when none
+// does.
+parameter_list_around :: fn(tokens: Token[], end: i64) -> i64 {
+    open :: enclosing_open(tokens, end)
     if open < 1 || tokens[open].kind != .LParen {
-        return false
+        return -1
     }
     before := open - 1
     // Past the type parameters, `<T, U>`, to the `fn` they follow ; `>>` closes
@@ -601,14 +605,82 @@ export in_parameter_list :: fn(idx: DocIndex, offset: i64) -> bool {
     if depth == 0 && tokens[before].kind == .Lt {
         before -= 1
     }
-    return before >= 0 && tokens[before].kind == .KwFn
+    if before < 0 || tokens[before].kind != .KwFn {
+        return -1
+    }
+    return open
 }
 
-// Whether `tokens[open]` is the `(` of `@Name(` or `@Alias.Name(`.
+/// The parameters of the function whose signature holds the decorator arguments
+/// the cursor at byte `offset` is in, but the one they decorate: what
+/// `@c(length_of = |` may name. Read off the tokens, which need not parse ; empty
+/// outside such arguments.
+///
+/// @param idx     the document's index.
+/// @param offset  the byte offset of the cursor.
+export other_parameters_at :: fn(idx: DocIndex, offset: i64) -> string[] {
+    tokens :: idx.tokens
+    arguments :: enclosing_parenthesis(tokens, tokens_before(tokens, offset))
+    if arguments < 0 || !opens_decorator_arguments(tokens, arguments) {
+        return []
+    }
+    list :: decorated_parameter_list(tokens, decorator_at(tokens, arguments))
+    if list < 0 {
+        return []
+    }
+    names: string[]: []
+    // The first name past the decorator's arguments is the parameter it decorates.
+    skipped := false
+    depth := 0
+    for i in list + 1..<tokens.len() {
+        kind :: tokens[i].kind
+        if kind == .LParen || kind == .LBracket || kind == .LBrace {
+            depth += 1
+        } else if kind == .RParen || kind == .RBracket || kind == .RBrace {
+            if depth == 0 {
+                break
+            }
+            depth -= 1
+        } else if depth == 0 && names_a_parameter(tokens, i) {
+            if i > arguments && !skipped {
+                skipped = true
+            } else {
+                names.push(tokens[i].text)
+            }
+        }
+    }
+    return names
+}
+
+// The `@` of the decorator whose arguments the `(` at `open` opens: `@Name(` or
+// `@Alias.Name(`.
+decorator_at :: fn(tokens: Token[], open: i64) -> i64 {
+    if tokens[open - 2].kind == .Dot {
+        return open - 4
+    }
+    return open - 2
+}
+
+// The `(` of the parameter list of the signature the decorator at `at` is
+// written in: the list around it, or the one its result follows,
+// `fn(x: i32) -> @c(.Lent) T` ; -1 for neither.
+decorated_parameter_list :: fn(tokens: Token[], at: i64) -> i64 {
+    around :: parameter_list_around(tokens, at)
+    if around >= 0 || at < 2 || tokens[at - 1].kind != .Arrow || tokens[at - 2].kind != .RParen {
+        return around
+    }
+    return parameter_list_around(tokens, at - 2)
+}
+
+// Whether `tokens[i]` names a parameter: an identifier its `:` follows.
+names_a_parameter :: fn(tokens: Token[], i: i64) -> bool =
+    tokens[i].kind == .Ident && i + 1 < tokens.len() && tokens[i + 1].kind == .Colon
+
 // Whether the token at `i` comes right after an `@`: `@decorator(` is the
 // intrinsic, not a decorator declaration.
 follows_at :: fn(tokens: Token[], i: i64) -> bool = i >= 1 && tokens[i - 1].kind == .At
 
+// Whether `tokens[open]` is the `(` of `@Name(` or `@Alias.Name(`.
 opens_decorator_arguments :: fn(tokens: Token[], open: i64) -> bool {
     if open < 2 || tokens[open].kind != .LParen || tokens[open - 1].kind != .Ident {
         return false
@@ -1449,6 +1521,24 @@ Route :: decorator(.Function, .Struct, rep) {
     assert_eq(args.position, 2)
     assert_eq(args.variants.join(" "), "Function Struct")
     assert(idx.decorator_arguments_at(src.byte_len() - 4) == null, "in the body")
+}
+
+@test
+test_the_other_parameters_of_a_signature_are_read_off_the_tokens :: fn() -> void {
+    src :: """
+read :: fn(fd: i32, @c(.Writes) buf: u8[], @c(length_of = b) count: u64) -> @c(type = "x") i64
+"""
+    assert_eq(parameters_after(src, "length_of = "), "fd buf")
+    assert_eq(parameters_after(src, "@c(.W"), "fd count")
+    assert_eq(parameters_after(src, "type = "), "fd buf count")
+    assert_eq(parameters_after(src, "read :: fn(f"), "")
+}
+
+// The other parameters `other_parameters_at` reads at the end of `marker` in `src`.
+parameters_after :: fn(src: string, marker: string) -> string {
+    idx :: build_index("t.vader", src, .Utf16)
+    parts :: src.split_first(marker) else panic("no `${marker}` in the source")
+    return idx.other_parameters_at(parts.0.byte_len() + marker.byte_len()).join(" ")
 }
 
 @test
