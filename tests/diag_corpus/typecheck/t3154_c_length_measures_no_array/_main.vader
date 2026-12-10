@@ -1,0 +1,21 @@
+// A `@c_length` default that measures nothing the call passes: T3154.
+//
+// It stands on an integer of an `@extern`, which the call fills with the length
+// of another parameter, an array the call passes: a scalar, an output or the
+// integer itself has none, the length is one the call passes, which C does not
+// write, and a function Vader compiles a body for has no call to fill it.
+module "snippet"
+
+@extern fill :: fn(n: i32, count: u64 = @c_length(n)) -> void
+
+@extern take :: fn(@c(.Out) items: CPointer | null, count: u64 = @c_length(items)) -> void
+
+@extern grow :: fn(bytes: u8[], count: u64 = @c_length(count)) -> void
+
+@extern spell :: fn(bytes: u8[], count: string = @c_length(bytes)) -> void
+
+@extern read :: fn(bytes: u8[], @c(.Out) count: u64 = @c_length(bytes)) -> void
+
+measure :: fn(bytes: u8[], count: i64 = @c_length(bytes)) -> i64 = count
+
+main :: fn() -> i32 = i32(measure([1, 2]))

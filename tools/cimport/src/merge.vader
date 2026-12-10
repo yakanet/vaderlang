@@ -667,7 +667,7 @@ test_merge_a_length_one_view_names_counts_in_every_view :: fn() -> void {
     linux :: function_of("put", "int (int, int *, unsigned int)", ["fd", "data", "len"])
     expected :: """
         @extern(LIB, "put")
-        export put :: fn(fd: i32, @c(.Writes) data: i32[], @c(length_of = data) len: u32) -> i32
+        export put :: fn(fd: i32, @c(.Writes) data: i32[], len: u32 = @c_length(data)) -> i32
         """
     assert_eq(section_of(darwin_and_linux(darwin, linux), "functions"), expected.trim())
 }

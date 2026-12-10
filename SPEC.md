@@ -2628,7 +2628,7 @@ greet("Bob", "Hi")                // "Hi, Bob"
 greet("Eve", prefix = "Hello")    // "Hello, Eve" (named parameter)
 ```
 
-A default is evaluated at each call that leaves its parameter out, as if the call wrote it. It reads no parameter of its function, which is an error: a value computed from the others is written in the body, from a parameter that defaults to `null`.
+A default is evaluated at each call that leaves its parameter out, as if the call wrote it. It reads no parameter of its function, which is an error: a value computed from the others is written in the body, from a parameter that defaults to `null`. The one exception is `@c_length(buffer)` on an `@extern`, the length of an array parameter, which every call passes itself (§13 *The length of an array: `@c_length`*).
 
 A parameter of a function declaration written without a type takes the one its default gives on its own (a member of an impl takes its trait's instead, §4 *Traits*):
 
@@ -3927,7 +3927,7 @@ A library is its `name`: two constants of one name describe the same binary, and
 
 ```vader
 @extern(LIBC, "read")
-read :: fn(fd: i32, @c(.Writes) buf: u8[], @c(length_of = buf) count: u64) -> i64
+read :: fn(fd: i32, @c(.Writes) buf: u8[], count: u64 = @c_length(buf)) -> i64
 
 @extern(LIBC, "frexp")
 frexp :: fn(x: f64, @c(.Out) exponent: i32) -> f64
@@ -3945,7 +3945,6 @@ Its fields, each optional, at least one given:
 | `free_with` | The function that gives back to C the `string` or array it hands out (*`free_with`*). |
 | `type` | The C spelling of an integer, or of what an array points to (*`type`*). |
 | `invalid` | The address beside NULL that C hands out for no resource (*`CResource`*). |
-| `length_of` | On an integer, the array parameter whose length it is: the call passes it (*`length_of`*). |
 
 A parameter crosses as the C prototype spells it:
 
@@ -4021,21 +4020,23 @@ values :: samples()
 
 The length is a parameter of an integer type, read once C returned, or an integer literal. An output that holds it is not returned: the array holds its length, so `samples()` returns the array alone. The elements are numbers, `bool`, `char`, or a distinct type over one of them. A `NULL` result is `null` when the result is declared `| null`. Otherwise it is an empty array when the length is 0, and stops the program when it is not. A negative length stops the program too.
 
-#### `length_of`
+`length` is an error on a parameter that is not an array, on a result that is not such an array, and when it names an output, a parameter of another type, or anything other than a parameter or a literal.
 
-On an integer parameter, `length_of` names the array parameter whose length it is. A call leaves the integer out, and passes the length of the array it receives:
+#### The length of an array: `@c_length`
+
+An integer parameter whose default is `@c_length(buffer)` is the length of the array parameter `buffer`. A call leaves the integer out, and passes the length of the array it receives; it cannot pass the integer itself, by position or by name:
 
 ```vader
 @extern(LIBC, "write")
-write :: fn(fd: i32, buf: u8[], @c(length_of = buf) count: u64) -> i64
+write :: fn(fd: i32, buf: u8[], @c(type = "size_t") count: u64 = @c_length(buf)) -> i64
 
 written :: write(1, bytes)
 rest :: write(1, bytes[done..<bytes.len()])
 ```
 
-A call that hands C part of an array passes a slice of it. The array named is another parameter, one the call passes: neither an output nor a length itself.
+A call that hands C part of an array passes a slice of it. The array named is another parameter, written before or after the integer, one the call passes: neither an output nor a length itself. The integer takes no access, since C neither reads nor writes through it, but may take a `type`.
 
-It is an error on a parameter that is not an array, on a result that is not such an array, and when it names an output, a parameter of another type, or anything other than a parameter or a literal.
+`@c_length` is the whole default of an integer parameter of an `@extern`. Written anywhere else, as part of a default, on a function with a body, or naming anything but such an array, it is an error.
 
 #### `free_with`
 
@@ -4481,6 +4482,7 @@ An argument `T: type` is a type, a value of the metatype `type` (§4), fixed at 
 | `@field(x, name: string) -> <field type>` | Field `name` of `x`. |
 | `@decorator(f, D: type) -> D` | The decorator `D` written on the function `f`, every field filled (*`@decorator`*, below). |
 | `@call_site() -> SourceLocation \| null` | The place of each call, as the default of a parameter (§17 *The place of a call: `@call_site()`*). |
+| `@c_length(array)` | The length of an array parameter, as the default of an integer parameter of an `@extern` (§13 *The length of an array: `@c_length`*). |
 
 `@assert` checks them at build time:
 

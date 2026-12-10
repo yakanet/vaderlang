@@ -2,13 +2,13 @@ module "snippet"
 
 import "std/console"
 
-// `length_of` leaves the count of `strnlen` out of the call, which passes the
+// `@c_length` leaves the count of `strnlen` out of the call, which passes the
 // length of the array: the NUL at 3 stops the first count, the slice after it
 // holds none and counts whole.
 
 @c_header("<string.h>")
 @extern(symbol = "strnlen")
-measure :: fn(s: u8[], @c(length_of = s, type = "size_t") maxlen: u64) -> @c(type = "size_t") u64
+measure :: fn(s: u8[], @c(type = "size_t") maxlen: u64 = @c_length(s)) -> @c(type = "size_t") u64
 
 main :: fn() -> i32 {
     bytes: u8[]: ['a', 'b', 'c', 0, 'd', 'e']

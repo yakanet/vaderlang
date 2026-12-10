@@ -1,0 +1,6 @@
+[11:66] error[T3154] invalid `@c_length` default: `@c_length` names an array, `items` is `CPointer | null`
+[13:46] error[T3154] invalid `@c_length` default: `count` is no other parameter of `grow`
+[15:50] error[T3154] invalid `@c_length` default: `@c_length` is the default of an integer, got `string`
+[17:55] error[T3154] invalid `@c_length` default: `@c_length` is a length the call passes: C neither reads nor writes through it
+[19:41] error[T3154] invalid `@c_length` default: `measure` has no `@extern`, whose call alone passes a length itself
+[9:41] error[T3154] invalid `@c_length` default: `@c_length` names an array, `n` is `i32`

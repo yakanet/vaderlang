@@ -12,7 +12,7 @@
 // header writes. An output (`@c(.Out)`) is no argument of the call: the Vader
 // function lends C a one-element cell and returns what C wrote there, after
 // C's own result (`extern_call_type`). The length of an array
-// (`@c(length_of = buf)`) is no argument either: the Vader function passes it.
+// (`count: u64 = @c_length(buf)`) is no argument either: the Vader function passes it.
 // A scalar C updates (`@c(.Writes)`) is an argument, and a cell the same way: it
 // starts at what the caller passed. A result the call copies (`free_with`, or an
 // array `length` counts) comes back from the import as a pointer: the Vader
@@ -279,7 +279,7 @@ lower_extern_wrapper :: fn(
     }
 }
 
-// Each length the call leaves out (`length_of`), as the length of the array it
+// Each length the call leaves out (`@c_length`), as the length of the array it
 // names, the Vader function's own copy: what parameter `i` receives in `passed`,
 // holds in `held`, and is handed as in `args`.
 measured_lengths :: fn(
@@ -294,8 +294,9 @@ measured_lengths :: fn(
         if !is_length_param(fn_decl.params[i]) {
             continue
         }
-        counted :: length_of_index(fn_decl, i) else panic("lower: a `length_of` names no parameter")
-        array :: passed[counted] else panic("lower: a `length_of` names an array left out")
+        counted :: counted_array_index(fn_decl, i)
+            else panic("lower: a `@c_length` names no parameter")
+        array :: passed[counted] else panic("lower: a `@c_length` names an array left out")
         length :: LoweredArrayLen { .span, .type = TY_I64, .target = array }
         measured :: as_length(length, params[i].type, span)
         passed[i] = measured

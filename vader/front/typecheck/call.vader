@@ -897,7 +897,7 @@ type_call :: fn(
             typecheck_error(
                 .WrongArgCount,
                 c.span,
-                "expected ${callee_ty.params.len()}, got ${c.args.len()}",
+                "expected ${callee_ty.params.len()}, got ${c.args.len()}${left_out_note(named)}",
             ),
         )
     }

@@ -728,7 +728,7 @@ function_shape :: fn(t: Translator, f: CFunction) -> FnShape | Skipped {
 // The parameters and result of `shape` as the type of its `@extern`.
 signature_text :: fn(shape: FnShape) -> string {
     params :: shape.params
-        .map(p -> "${c_decorator(p.mapped)}${p.name}: ${p.mapped.text}")
+        .map(p -> "${c_decorator(p.mapped)}${p.name}: ${p.mapped.text}${default_text(p.mapped)}")
         .collect()
     return "fn(${params.join(", ")}) -> ${c_decorator(shape.result)}${shape.result.text}"
 }
@@ -774,9 +774,6 @@ is_length_word :: fn(word: string) -> bool = match word {
 // nothing.
 c_decorator :: fn(mapped: Mapped) -> string {
     fields: string[]: []
-    if mapped.length_of != "" {
-        fields.push("length_of = ${mapped.length_of}")
-    }
     if mapped.access != "" {
         fields.push(mapped.access)
     }
@@ -788,6 +785,10 @@ c_decorator :: fn(mapped: Mapped) -> string {
     }
     return "@c(${fields.join(", ")}) "
 }
+
+// The ` = @c_length(...)` that follows a length parameter, "" for any other.
+default_text :: fn(mapped: Mapped) -> string =
+    if mapped.length_of == "" { "" } else { " = @c_length(${mapped.length_of})" }
 
 param_name_at :: fn(f: CFunction, i: i64) -> string = if i < f.params.len() { f.params[i].name } else { "" }
 
@@ -973,7 +974,7 @@ test_translate_an_integer_typedef_spells_its_c_type :: fn() -> void {
 @test
 test_translate_an_array_c_writes_spells_what_it_points_to :: fn() -> void {
     text :: extern_of("fill", "int (Bytef *, size_t)", ["dest", "length"])
-    expected :: "fn(@c(.Writes, type = \"Bytef\") dest: u8[], @c(length_of = dest, type = \"size_t\") length: u64) -> i32\n"
+    expected :: "fn(@c(.Writes, type = \"Bytef\") dest: u8[], @c(type = \"size_t\") length: u64 = @c_length(dest)) -> i32\n"
     assert(text.ends_with(expected), text)
 }
 
@@ -992,7 +993,7 @@ test_translate_a_number_c_writes_is_a_cell :: fn() -> void {
 @test
 test_translate_numbers_an_integer_follows_are_an_array :: fn() -> void {
     text :: extern_of("scale", "void (double *, int)", ["values", "count"])
-    assert(text.ends_with("fn(@c(.Writes) values: f64[], @c(length_of = values) count: i32) -> void\n"), text)
+    assert(text.ends_with("fn(@c(.Writes) values: f64[], count: i32 = @c_length(values)) -> void\n"), text)
 }
 
 @test
@@ -1033,7 +1034,7 @@ test_translate_numbers_written_as_an_array_stay_an_array :: fn() -> void {
 @test
 test_translate_a_void_pointer_a_size_follows_is_a_buffer :: fn() -> void {
     text :: extern_of("put", "long (int, const void *, size_t)", ["fd", "data", "count"])
-    expected :: "fn(fd: i32, data: u8[], @c(length_of = data, type = \"size_t\") count: u64) -> i64\n"
+    expected :: "fn(fd: i32, data: u8[], @c(type = \"size_t\") count: u64 = @c_length(data)) -> i64\n"
     assert(text.ends_with(expected), text)
 }
 
@@ -1141,7 +1142,7 @@ test_translate_a_typedef_of_a_void_pointer_a_size_follows_is_no_buffer :: fn() -
 @test
 test_translate_a_typedef_of_a_const_void_pointer_a_size_follows_is_bytes :: fn() -> void {
     text :: extern_of("put", "int (LPCVOID, unsigned int)", ["data", "count"])
-    assert(text.ends_with("fn(data: u8[], @c(length_of = data) count: u32) -> i32\n"), text)
+    assert(text.ends_with("fn(data: u8[], count: u32 = @c_length(data)) -> i32\n"), text)
 }
 
 @test

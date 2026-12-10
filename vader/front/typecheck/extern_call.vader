@@ -4,16 +4,16 @@
 // The call leaves out a parameter marked `@c(.Out)`, one C writes a single value
 // through: the call returns the value, after C's own result when there is one,
 // so `f :: fn(a: i32, @c(.Out) b: i32) -> i32` is called `[r, b] :: f(1)`.
-// It leaves out the length of an array (`@c(length_of = buf)`) too, and
-// passes it itself. A
-// result C hands out (`free_with`), or an array result `length` counts, is a pointer
-// to C, copied by the call ; an output that only counts it is no result of the
-// call. The declaration's type is that call ; its C shape stays in
+// It leaves out the length of an array (`count: u64 = @c_length(buf)`) too,
+// and passes it itself. A result C hands out (`free_with`), or an array result
+// `length` counts, is a pointer to C, copied by the call ; an output that only
+// counts it is no result of the call. The declaration's type is that call ; its C shape stays in
 // `extern_c_types`, which the checks of what crosses read.
 
 module "vader/front/typecheck"
 
 import "std/iter"
+import "std/string"
 import "toolchain/diagnostics"
 import "toolchain/span"
 import "vader/core/types"
@@ -27,20 +27,29 @@ AST :: import "toolchain/ast"
 /// @param decl  a function declaration.
 export omits_parameters :: fn(decl: AST.FnDecl) -> bool =
     AST.has_compiler_decorator(decl.decorators, .Extern)
-        && decl.params.any_match((p) -> AST.left_out_of_call(p.decorators))
+        && decl.params.any_match((p) -> AST.left_out_of_call(p))
+
+// The parameters of `named`, an `@extern`, that no call passes (an output, a
+// length), as a count mismatch names them: "" for none.
+left_out_note :: fn(named: AST.FnDecl | null) -> string {
+    if named == null || !AST.has_compiler_decorator(named.decorators, .Extern) {
+        return ""
+    }
+    left_out :: named.params
+        .filter((p) -> AST.left_out_of_call(p))
+        .map((p) -> "`${p.name}`")
+        .collect()
+    if left_out.len() == 0 {
+        return ""
+    }
+    return ": every call leaves out ${left_out.join(", ")}"
+}
 
 /// Whether `p` is an output, `@c(.Out)`: the call leaves it out and returns
 /// what C writes.
 ///
 /// @param p  a parameter of an `@extern`.
 export is_output_param :: fn(p: AST.FnParam) -> bool = AST.c_access(p.decorators) == .Out
-
-/// Whether `p` is the length of another parameter (`@c(length_of = buf)`): the
-/// call leaves it out and passes that array's length.
-///
-/// @param p  a parameter of an `@extern`.
-export is_length_param :: fn(p: AST.FnParam) -> bool =
-    AST.c_field(p.decorators, "length_of") != null
 
 /// Whether `p`, of type `t`, is a value C reads then writes: `@c(.Writes)` on a
 /// scalar. The call passes it, and returns what C wrote as it returns an output.
@@ -65,7 +74,7 @@ export extern_call_type :: fn(decl: AST.FnDecl, params: Type[], return_type: Typ
         results.push(return_type)
     }
     for i in 0..<decl.params.len() {
-        if is_length_param(decl.params[i]) {
+        if AST.is_length_param(decl.params[i]) {
             continue
         }
         if is_output_param(decl.params[i]) {
@@ -445,42 +454,42 @@ export length_fault :: fn(decl: AST.FnDecl, index: i64, params: Type[]) -> strin
 }
 
 /// The rank of the array whose length parameter `index` of `decl` is
-/// (`length_of`): null when it names no other parameter.
+/// (`@c_length`): null when it names no other parameter.
 ///
 /// @param decl   an `@extern` declaration.
-/// @param index  the rank of a parameter `is_length_param` holds for.
-export length_of_index :: fn(decl: AST.FnDecl, index: i64) -> i64 | null {
-    name :: AST.c_length_of(decl.params[index].decorators) else return null
+/// @param index  the rank of a parameter `AST.is_length_param` holds for.
+export counted_array_index :: fn(decl: AST.FnDecl, index: i64) -> i64 | null {
+    name :: AST.c_length_of(decl.params[index]) else return null
     return rank_named(decl, name, index)
 }
 
-/// What is wrong with the `length_of` of parameter `index` of `decl`, typed
-/// `params`, or null. It is an integer the call passes, and names another
+/// What is wrong with the `@c_length` default of parameter `index` of `decl`,
+/// typed `params`, or null. It is an integer the call passes, and names another
 /// parameter: an array the call passes.
 ///
 /// @param decl    an `@extern` declaration.
-/// @param index   the rank of the parameter whose `@c` gives a `length_of`.
+/// @param index   the rank of the parameter whose default is `@c_length`.
 /// @param params  the type of each parameter, as declared.
-export length_of_fault :: fn(decl: AST.FnDecl, index: i64, params: Type[]) -> string | null {
+export c_length_fault :: fn(decl: AST.FnDecl, index: i64, params: Type[]) -> string | null {
     p :: decl.params[index]
-    if !(strip_distinct(params[index]) is RangeType) {
-        return "`length_of` stands on an integer, got `${display_type(params[index])}`"
+    if params[index] is UnresolvedType {
+        return null
+    }
+    if strip_distinct(params[index]) !is RangeType {
+        return "`@c_length` is the default of an integer, got `${display_type(params[index])}`"
     }
     if AST.c_access(p.decorators) != .None {
-        return "`length_of` is a length the call passes: C neither reads nor writes through it"
+        return "`@c_length` is a length the call passes: C neither reads nor writes through it"
     }
-    counted :: length_of_index(decl, index) else {
-        written :: AST.c_field(p.decorators, "length_of")
-        if written is AST.IdentExpr {
-            return "`${written.name}` is no other parameter of `${decl.name}`"
-        }
-        return "`length_of` takes another parameter of the function"
+    counted :: counted_array_index(decl, index) else {
+        named :: AST.c_length_of(p) else return "`@c_length` takes a parameter of the function"
+        return "`${named}` is no other parameter of `${decl.name}`"
     }
     array :: decl.params[counted]
     if array_backing(params[counted]) == null {
-        return "`length_of` names an array, `${array.name}` is `${display_type(params[counted])}`"
+        return "`@c_length` names an array, `${array.name}` is `${display_type(params[counted])}`"
     }
-    if AST.left_out_of_call(array.decorators) {
+    if AST.left_out_of_call(array) {
         return "`${array.name}` is left out of the call, which passes no array to measure"
     }
     return null

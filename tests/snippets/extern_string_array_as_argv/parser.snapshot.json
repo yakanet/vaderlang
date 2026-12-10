@@ -26,23 +26,17 @@
               "kind": "IdentExpr",
               "name": "i32"
             },
-            "defaultValue": null,
-            "variadic": false,
-            "decorators": [
-              {
-                "name": "c",
-                "args": [
-                  {
-                    "name": "length_of",
-                    "value": {
-                      "kind": "IdentExpr",
-                      "name": "argv"
-                    },
-                    "spread": false
-                  }
-                ]
-              }
-            ]
+            "defaultValue": {
+              "kind": "IntrinsicCallExpr",
+              "name": "c_length",
+              "args": [
+                {
+                  "kind": "IdentExpr",
+                  "name": "argv"
+                }
+              ]
+            },
+            "variadic": false
           },
           {
             "name": "argv",

@@ -1,0 +1,17 @@
+// `@call_site()` is the place of a call, and `@c_length(...)` the length of an
+// array, only as the whole default of a parameter: in a body, or as part of a
+// default, they are P1044.
+module "snippet"
+
+nested :: fn(site: SourceLocation | null = @call_site() else null) -> bool = site == null
+
+@extern grow :: fn(bytes: u8[], count: u64 = @c_length(bytes) + 1) -> void
+
+main :: fn() -> i32 {
+    here :: @call_site()
+    size :: @c_length(here)
+    if nested() {
+        return 0
+    }
+    return 1
+}

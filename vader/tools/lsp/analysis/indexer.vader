@@ -611,10 +611,10 @@ parameter_list_around :: fn(tokens: Token[], end: i64) -> i64 {
     return open
 }
 
-/// The parameters of the function whose signature holds the decorator arguments
-/// the cursor at byte `offset` is in, but the one they decorate: what
-/// `@c(length_of = |` may name. Read off the tokens, which need not parse ; empty
-/// outside such arguments.
+/// The parameters of the function whose signature holds the decorator or
+/// intrinsic arguments the cursor at byte `offset` is in, but the one they belong
+/// to: what `@c(length = |` or a default `@c_length(|` may name. Read off the
+/// tokens, which need not parse ; empty outside such arguments.
 ///
 /// @param idx     the document's index.
 /// @param offset  the byte offset of the cursor.
@@ -624,13 +624,16 @@ export other_parameters_at :: fn(idx: DocIndex, offset: i64) -> string[] {
     if arguments < 0 || !opens_decorator_arguments(tokens, arguments) {
         return []
     }
-    list :: decorated_parameter_list(tokens, decorator_at(tokens, arguments))
+    at :: decorator_at(tokens, arguments)
+    list :: decorated_parameter_list(tokens, at)
     if list < 0 {
         return []
     }
     names: string[]: []
-    // The first name past the decorator's arguments is the parameter it decorates.
-    skipped := false
+    // A default (`count: u64 = @c_length(|`) belongs to the last name before it,
+    // a decorator to the first name past its arguments.
+    in_default :: at >= 1 && tokens[at - 1].kind == .Assign
+    owner: i64 = -1
     depth := 0
     for i in list + 1..<tokens.len() {
         kind :: tokens[i].kind
@@ -642,14 +645,19 @@ export other_parameters_at :: fn(idx: DocIndex, offset: i64) -> string[] {
             }
             depth -= 1
         } else if depth == 0 && names_a_parameter(tokens, i) {
-            if i > arguments && !skipped {
-                skipped = true
-            } else {
-                names.push(tokens[i].text)
+            if in_default && i < at || !in_default && i > arguments && owner < 0 {
+                owner = names.len()
             }
+            names.push(tokens[i].text)
         }
     }
-    return names
+    others: string[]: []
+    for k in 0..<names.len() {
+        if k != owner {
+            others.push(names[k])
+        }
+    }
+    return others
 }
 
 // The `@` of the decorator whose arguments the `(` at `open` opens: `@Name(` or
@@ -1526,12 +1534,20 @@ Route :: decorator(.Function, .Struct, rep) {
 @test
 test_the_other_parameters_of_a_signature_are_read_off_the_tokens :: fn() -> void {
     src :: """
-read :: fn(fd: i32, @c(.Writes) buf: u8[], @c(length_of = b) count: u64) -> @c(type = "x") i64
+read :: fn(fd: i32, @c(.Writes, length = c) buf: u8[], count: u64) -> @c(type = "x") i64
 """
-    assert_eq(parameters_after(src, "length_of = "), "fd buf")
+    assert_eq(parameters_after(src, "length = "), "fd count")
     assert_eq(parameters_after(src, "@c(.W"), "fd count")
     assert_eq(parameters_after(src, "type = "), "fd buf count")
     assert_eq(parameters_after(src, "read :: fn(f"), "")
+}
+
+@test
+test_the_other_parameters_of_a_default_leave_out_its_own :: fn() -> void {
+    src :: """
+read :: fn(fd: i32, @c(.Writes) buf: u8[], count: u64 = @c_length(b), flags: i32) -> i64
+"""
+    assert_eq(parameters_after(src, "@c_length("), "fd buf flags")
 }
 
 // The other parameters `other_parameters_at` reads at the end of `marker` in `src`.

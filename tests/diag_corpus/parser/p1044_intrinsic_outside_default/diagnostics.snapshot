@@ -1,0 +1,4 @@
+[11:13] error[P1044] this intrinsic is only the default of a parameter: write it as the whole default: `site: SourceLocation | null = @call_site()`
+[12:13] error[P1044] this intrinsic is only the default of a parameter: write it as the whole default: `count: u64 = @c_length(buffer)`
+[6:44] error[P1044] this intrinsic is only the default of a parameter: write it as the whole default: `site: SourceLocation | null = @call_site()`
+[8:46] error[P1044] this intrinsic is only the default of a parameter: write it as the whole default: `count: u64 = @c_length(buffer)`

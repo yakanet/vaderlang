@@ -118,6 +118,8 @@ try_fold_static_intrinsic :: fn(
     .Decorator                   -> fold_decorator(ctx, intrinsic, type)
     // The place of a call, which `lower_call_args` gives the argument it fills.
     .CallSite                    -> stub(intrinsic.span, type, "@call_site() lowered away from a call")
+    // The length of an array, which the call of an `@extern` passes itself.
+    .CLength                     -> stub(intrinsic.span, type, "@c_length() off an @extern")
 }
 
 // `@decorator(f, D)`: the value the comptime pass computed for the `@D` the
@@ -193,7 +195,7 @@ type_query :: fn(intrinsic: CompilerIntrinsic, ty: Type, span: Span, type: Type)
             .value = type_kind_label(ty),
         }
         .FieldCount | .VariantCount | .FieldIndex | .Satisfies | .Min | .Max | .TypeOf
-            | .Fields | .TypeArgs | .Field | .Decorator | .CallSite -> null
+            | .Fields | .TypeArgs | .Field | .Decorator | .CallSite | .CLength -> null
     }
 
 // `@min(T)` or `@max(T)`, a literal of `type`, the integer `T` is held in ; of an

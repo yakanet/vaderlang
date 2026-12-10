@@ -1,10 +1,10 @@
 # Typecheck
 
-## tests/snippets/c_length_of_passes_the_array_length
+## tests/snippets/c_length_passes_the_array_length
   FnDecl         main                 :: fn() -> i32
   FnDecl         measure              :: fn(u8[]) -> u64
   expr 10:18    StringLitExpr  :: string
-  expr 11:49    StringLitExpr  :: string
+  expr 11:34    StringLitExpr  :: string
   expr 11:85    StringLitExpr  :: string
   expr 14:18    SeqLitExpr     :: u8[]
   expr 15:13    StringLitExpr  :: string

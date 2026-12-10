@@ -1016,7 +1016,7 @@ record_wrapped_callbacks :: fn(
         slots :: Set<i64> {}
         omitted: i64 = 0
         for i in 0..<fn_decl.params.len() {
-            if left_out_of_call(fn_decl.params[i].decorators) {
+            if left_out_of_call(fn_decl.params[i]) {
                 omitted += 1
             } else if i in import_slots {
                 slots.add(i - omitted)

@@ -20,12 +20,14 @@ export IntrinsicArgKind :: enum(u8) {
     TypeValue,
     /// A value whose static type is read and which never runs.
     Unevaluated,
+    /// The name of a parameter of the function, as written: neither resolved nor run.
+    Parameter,
 }
 
 /// Whether an argument of `kind` runs, so that what it lends or writes counts.
 export is_evaluated :: fn(kind: IntrinsicArgKind) -> bool = match kind {
-    .Value | .TypeValue -> true
-    .Type | .Unevaluated -> false
+    .Value | .TypeValue               -> true
+    .Type | .Unevaluated | .Parameter -> false
 }
 
 /// What the compiler knows of an intrinsic: the data each `CompilerIntrinsic` carries.
@@ -39,6 +41,9 @@ export IntrinsicInfo :: struct {
     signature: string
     /// What the intrinsic returns, in Markdown, as the LSP hover shows it.
     doc:       string
+    /// The default of a parameter it is written as, the one place it stands, as
+    /// an error shows it: "" for an intrinsic written anywhere.
+    default_form: string = ""
 }
 
 /// Every intrinsic the compiler knows, with its spelling, its arguments and its
@@ -157,6 +162,17 @@ export CompilerIntrinsic :: enum(IntrinsicInfo) {
         .result    = "call_site",
         .signature = "@call_site() -> SourceLocation | null",
         .doc       = "The place of the call, as the default of a parameter: a `SourceLocation` in a debug build, `null` in a release one, where the parameter is `null` whatever the call passes.",
+        .default_form = "site: SourceLocation | null = @call_site()",
+    },
+    // `@c_length(buffer)`: the length of the array parameter `buffer`, as the
+    // default of an integer parameter of an `@extern`. The call leaves the
+    // parameter out and passes the length itself.
+    CLength {
+        .name      = "c_length",
+        .result    = "c_length",
+        .signature = "@c_length(array) -> <the parameter's integer type>",
+        .doc       = "The length of the array parameter `array`, as the default of an integer parameter of an `@extern`: every call passes it, and none may pass the parameter itself.",
+        .default_form = "count: u64 = @c_length(buffer)",
     },
 }
 
@@ -202,7 +218,15 @@ export intrinsic_args :: fn(intrinsic: CompilerIntrinsic) -> IntrinsicArgKind[] 
     .Field        -> [.Value, .Value]
     .Decorator    -> [.Unevaluated, .Type]
     .CallSite     -> []
+    .CLength      -> [.Parameter]
 }
+
+/// Whether `intrinsic` stands only as the whole default of a parameter: its value
+/// is one the compiler gives each call.
+///
+/// @param intrinsic  the intrinsic written.
+export is_default_only :: fn(intrinsic: CompilerIntrinsic) -> bool =
+    IntrinsicInfo(intrinsic).default_form != ""
 
 /// The kind of argument `i` of `intrinsic`. One past those it declares is a
 /// value, as the parser, the typecheck and the effect walk all read it.

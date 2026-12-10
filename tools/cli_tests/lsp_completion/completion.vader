@@ -874,12 +874,13 @@ C_ARGUMENTS_SOURCE :: r"""
     LIMIT :: 4
 
     @extern(symbol = "read")
-    read :: fn(fd: i32, @c(.Writes) buf: u8[], @c(length_of = ) count: u64, @c() flag: i32) -> @c(free_with = ) string
+    read :: fn(fd: i32, @c(.Writes) buf: u8[], count: u64 = @c_length(), @c() flag: i32) -> @c(free_with = ) string
     """
 
 // Inside the arguments of `@c`, the values the field takes, and only them when its
-// type says them all: the other parameters after `length_of =`, the variants of
-// `access` and the fields at an argument's start, the functions after `free_with =`.
+// type says them all: the variants of `access` and the fields at an argument's
+// start, the functions after `free_with =`; inside a default `@c_length(`, the
+// other parameters.
 @test
 test_completion_inside_c_arguments_offers_what_each_field_takes :: fn() -> void {
     src :: C_ARGUMENTS_SOURCE
@@ -887,7 +888,7 @@ test_completion_inside_c_arguments_offers_what_each_field_takes :: fn() -> void 
         "c_arguments",
         src,
         [
-            complete_at(position_of(src, "length_of = )", 12)),
+            complete_at(position_of(src, "@c_length()", 10)),
             complete_at(position_of(src, "@c() flag", 3)),
             complete_at(position_of(src, "free_with = )", 12)),
         ],
@@ -896,7 +897,7 @@ test_completion_inside_c_arguments_offers_what_each_field_takes :: fn() -> void 
     assert_eq(sorted_labels(parameters), "buf fd flag")
     starts :: results[1]
     assert(offers(starts, ".Writes"), shown(starts))
-    assert(offers(starts, "length_of"), shown(starts))
+    assert(offers(starts, "length"), shown(starts))
     assert(!offers(starts, "LIMIT"), shown(starts))
     functions :: results[2]
     assert(offers(functions, "release"), shown(functions))

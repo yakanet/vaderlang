@@ -35,6 +35,8 @@ infer_intrinsic :: fn(e: AST.IntrinsicCallExpr, typed: TypedProgram, diags: Diag
                 typed.type_expr_types[e.args[i].span.hash()] = resolved
                 observe_reflected_type(resolved, typed)
             }
+            // The parameter is the declaration's to check (`c_length_fault`).
+            .Parameter -> {}
         }
     }
     // Every intrinsic takes as many arguments as `intrinsic_args` lists: past here, each
@@ -64,6 +66,9 @@ infer_intrinsic :: fn(e: AST.IntrinsicCallExpr, typed: TypedProgram, diags: Diag
         }
         .SizeOf | .AlignOf | .TypeName | .TypeKind | .FieldCount | .VariantCount
             | .Satisfies | .TypeArgs | .CallSite -> type_for_result(info.result, typed)
+        // A call takes `@c_length` only from a function that is no `@extern`, which
+        // its declaration reports (T3154): an `@extern`'s call leaves it out.
+        .CLength     -> TY_UNRESOLVED
     }
 }
 

@@ -483,13 +483,17 @@ c_struct_spelling_of :: fn(t: Type, typed: TypedProgram) -> string {
 /// `@extern` declaration: it says what C does with the value (`.Reads` the
 /// ADDRESS of a copy, `.Writes` through it, `.Out` one value the call returns),
 /// how many elements an array holds, and its C type. It means nothing for a fn
-/// Vader compiles a body for.
+/// Vader compiles a body for, and neither does a default `@c_length`.
 ///
 /// @param decl       the fn whose parameters to check.
 /// @param is_extern  whether the declaration carries `@extern`.
-/// @param diags      accumulator for T3079.
+/// @param diags      accumulator for T3079 and T3154.
 validate_param_decorators :: fn(decl: AST.FnDecl, is_extern: bool, diags: Diagnostic[]) -> void {
     for pm in decl.params {
+        if !is_extern && AST.is_length_param(pm) {
+            diags.push(typecheck_error(.InvalidCLength, default_span(pm),
+                "`${decl.name}` has no `@extern`, whose call alone passes a length itself"))
+        }
         for d in pm.decorators {
             // Whether it may stand on a parameter at all is the place its
             // declaration names (`check_decorator_uses`).
@@ -795,10 +799,10 @@ validate_extern_signature :: fn(
     return_type :: signature.return_type
     for i in 0..<decl.params.len() {
         pt :: params[i]
-        if is_length_param(decl.params[i]) {
-            fault :: length_of_fault(decl, i, params)
+        if AST.is_length_param(decl.params[i]) {
+            fault :: c_length_fault(decl, i, params)
             if fault != null {
-                diags.push(typecheck_error(.InvalidParameterDecorator, decl.params[i].span, fault))
+                diags.push(typecheck_error(.InvalidCLength, default_span(decl.params[i]), fault))
             }
         }
         if is_output_param(decl.params[i]) {
@@ -1308,6 +1312,12 @@ check_main_signature :: fn(
             "main takes either no parameters or a single `string[]` argument",
         ),
     )
+}
+
+// The span of the default of `p`, its own when it has none.
+default_span :: fn(p: AST.FnParam) -> Span {
+    written :: p.default_value else return p.span
+    return written.span
 }
 
 declare_fn_param :: fn(

@@ -1,5 +1,0 @@
-[10:53] error[T3079] decorator not allowed on this parameter: `length_of` names an array, `items` is `CPointer | null`
-[12:33] error[T3079] decorator not allowed on this parameter: `count` is no other parameter of `grow`
-[14:34] error[T3079] decorator not allowed on this parameter: `length_of` stands on an integer, got `string`
-[16:33] error[T3079] decorator not allowed on this parameter: `length_of` is a length the call passes: C neither reads nor writes through it
-[8:28] error[T3079] decorator not allowed on this parameter: `length_of` names an array, `n` is `i32`

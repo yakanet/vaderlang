@@ -1097,7 +1097,14 @@ walk_expr :: fn(self: ResolveState, e: AST.Expr) -> void {
             self.walk_expr(e.callee)
             for a in e.type_args { self.walk_expr(a) }
         }
-        is AST.IntrinsicCallExpr -> { for a in e.args { self.walk_expr(a) } }
+        is AST.IntrinsicCallExpr -> {
+            // A parameter an intrinsic names (`@c_length(buffer)`) is read as written.
+            for i in 0..<e.args.len() {
+                if AST.arg_kind(e.intrinsic, i) != .Parameter {
+                    self.walk_expr(e.args[i])
+                }
+            }
+        }
         is AST.DotVariantExpr -> {}
         is AST.FnTypeExpr -> {
             for p in e.params { self.walk_expr(p) }

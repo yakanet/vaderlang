@@ -209,9 +209,9 @@ Parser :: struct {
     // a match.
     no_dot_continuation_at: i32 = -1
     // The position of the token a parameter's default starts at, where `@call_site()`
-    // is allowed: the default of a parameter is the one place it may be written. -1
-    // outside a default, and once the `@call_site()` written there is read.
-    call_site_at: i32 = -1
+    // and `@c_length()` are allowed: the default of a parameter is the one place they
+    // may be written. -1 outside a default, and once the one written there is read.
+    default_only_at: i32 = -1
     // When non-null, the lexer's `>>` token has been split : its first `>`
     // was already consumed (and `pos` advanced past it), and this field
     // holds a synthetic `Gt` exposing the second `>`. The next
@@ -444,25 +444,29 @@ sync_to_top_level :: fn(p: Parser) -> void {
 
 // -------------------------------------------------------- error reporting
 
-CALL_SITE_HINT :: "write it as the whole default: `site: SourceLocation | null = @call_site()`"
+// How an intrinsic that is only a default is written.
+default_only_hint :: fn(intrinsic: CompilerIntrinsic) -> string =
+    "write it as the whole default: `${IntrinsicInfo(intrinsic).default_form}`"
 
-// A default that opens with `@call_site()` and goes on (`@call_site().line`) is not
-// the place of the call: `@call_site()` is the whole default or nothing.
-check_call_site_default :: fn(p: Parser, written: Expr, opened: bool) -> void {
+// A default from the token `start` that opens with `@call_site()` and goes on
+// (`@call_site().line`) is not the place of the call: such an intrinsic is the
+// whole default or nothing.
+check_default_only :: fn(p: Parser, written: Expr, start: i32, opened: bool) -> void {
     if written is IntrinsicCallExpr || !opened {
         return
     }
-    p.error(.CallSiteOutsideDefault, written.span, CALL_SITE_HINT)
+    read :: intrinsic_named(p.tokens[start + 1].text) else return
+    p.error(.IntrinsicOutsideDefault, written.span, default_only_hint(read))
 }
 
-// A `@call_site()` at the token `at`: the opening of the default being read, or
-// misplaced.
-read_call_site :: fn(p: Parser, at: i32, span: Span) -> void {
-    if at != p.call_site_at {
-        p.error(.CallSiteOutsideDefault, span, CALL_SITE_HINT)
+// An intrinsic that is only a default at the token `at`: the opening of the
+// default being read, or misplaced.
+read_default_only :: fn(p: Parser, intrinsic: CompilerIntrinsic, at: i32, span: Span) -> void {
+    if at != p.default_only_at {
+        p.error(.IntrinsicOutsideDefault, span, default_only_hint(intrinsic))
         return
     }
-    p.call_site_at = -1
+    p.default_only_at = -1
 }
 
 error :: fn(p: Parser, code: ParserCode, span: Span, detail: string) -> void {
@@ -1473,13 +1477,13 @@ parse_fn_signature_params :: fn(p: Parser) -> FnSignature {
             default_value: Expr | null = null
             if p.match_kind(.Assign) != null {
                 // Restored after: a default can hold a lambda with defaults of its own.
-                outer :: p.call_site_at
+                outer :: p.default_only_at
                 start :: p.pos
-                p.call_site_at = start
+                p.default_only_at = start
                 written :: p.parse_expr(0)
-                opened :: p.call_site_at != start
-                p.call_site_at = outer
-                p.check_call_site_default(written, opened)
+                opened :: p.default_only_at != start
+                p.default_only_at = outer
+                p.check_default_only(written, start, opened)
                 default_value = written
             }
 
@@ -3445,8 +3449,8 @@ parse_prefix :: fn(p: Parser) -> Expr {
                 return NullLitExpr { .span = p.span_of(at_tok, name_tok) }
             }
             is CompilerIntrinsic -> {
-                if intrinsic == .CallSite {
-                    p.read_call_site(at, p.span_of(at_tok, name_tok))
+                if is_default_only(intrinsic) {
+                    p.read_default_only(intrinsic, at, p.span_of(at_tok, name_tok))
                 }
                 p.expect(.LParen, "`(` after `@${name_tok.text}`")
                 args: Expr[]: []

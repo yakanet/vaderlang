@@ -38,20 +38,21 @@
               "kind": "IdentExpr",
               "name": "u64"
             },
-            "defaultValue": null,
+            "defaultValue": {
+              "kind": "IntrinsicCallExpr",
+              "name": "c_length",
+              "args": [
+                {
+                  "kind": "IdentExpr",
+                  "name": "s"
+                }
+              ]
+            },
             "variadic": false,
             "decorators": [
               {
                 "name": "c",
                 "args": [
-                  {
-                    "name": "length_of",
-                    "value": {
-                      "kind": "IdentExpr",
-                      "name": "s"
-                    },
-                    "spread": false
-                  },
                   {
                     "name": "type",
                     "value": {

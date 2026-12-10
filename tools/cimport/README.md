@@ -177,13 +177,13 @@ its length: `write(int fd, const void *buf, size_t nbyte)` becomes
 
 ```vader
 @extern(UNISTD, "write")
-export write :: fn(fd: i32, buf: u8[], @c(length_of = buf, type = "size_t") nbyte: u64) -> i64
+export write :: fn(fd: i32, buf: u8[], @c(type = "size_t") nbyte: u64 = @c_length(buf)) -> i64
 ```
 
 and a call passes the array alone, `write(fd, bytes)`, or a slice for a part
 of it, `bytes[0..<n]`: a slice shares the array, so what C writes there lands
 in it. Where the headers name no parameter on one target, the target that
-names them decides for all. Remove the field from an integer that counts
+names them decides for all. Remove the default from an integer that counts
 something else, and write it on a length the name hides.
 
 ## Truth values

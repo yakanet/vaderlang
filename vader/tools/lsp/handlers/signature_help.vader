@@ -110,7 +110,7 @@ signature_information :: fn(name: string, labels: string[], tail: string) -> Jso
 /// declaration writes it. Returns `null` on miss (no fn behind the callee).
 ///
 /// An `@extern` shows as it is called: without the parameters the call leaves
-/// out (`@c(.Out)`, `@c(length_of = ...)`), its outputs after C's result, and
+/// out (`@c(.Out)`, `@c_length(...)`), its outputs after C's result, and
 /// without the `@c` of the others, which the declaration's hover shows.
 build_signature :: fn(
     state: ServerState, call: AST.CallExpr, typed: TypedProgram,
@@ -127,7 +127,7 @@ build_signature :: fn(
 /// @param source   the document `fn_decl`'s spans index into.
 /// @param fn_decl  the function called.
 called_parameters :: fn(source: string, fn_decl: AST.FnDecl) -> string[] = fn_decl.params
-    .filter((fp) -> !AST.left_out_of_call(fp.decorators))
+    .filter((fp) -> !AST.left_out_of_call(fp))
     .map((fp) -> format_param_head(source, as_called(fp)).text)
     .collect()
 

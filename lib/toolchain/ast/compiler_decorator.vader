@@ -201,11 +201,30 @@ export c_field :: fn(decorators: Decorator[], name: string) -> Expr | null {
     return argument_named(c, name, c_field_rank(name))
 }
 
-/// The name of the parameter whose length the `@c` among `decorators` says the
-/// parameter is (`length_of`): null when it names none.
+/// Whether `p` is the length of an array parameter, its default `@c_length(...)`:
+/// the call leaves it out and passes that array's length.
 ///
-/// @param decorators  the decorators of a parameter.
-export c_length_of :: fn(decorators: Decorator[]) -> string | null {
+/// @param p  a parameter of an `@extern`.
+export is_length_param :: fn(p: FnParam) -> bool =
+    p.default_value is IntrinsicCallExpr && p.default_value.intrinsic == .CLength
+        || c_field(p.decorators, "length_of") != null
+
+/// The name of the array parameter whose length `p` is, its default
+/// `@c_length(name)`: null when it names none.
+///
+/// @param p  a parameter of an `@extern`.
+export c_length_of :: fn(p: FnParam) -> string | null {
+    written :: p.default_value else return written_length_of(p.decorators)
+    if is_length_param(p) && written is IntrinsicCallExpr && written.args.len() == 1 {
+        named :: written.args[0]
+        if named is IdentExpr {
+            return named.name
+        }
+    }
+    return null
+}
+
+written_length_of :: fn(decorators: Decorator[]) -> string | null {
     written :: c_field(decorators, "length_of")
     if written is IdentExpr {
         return written.name
@@ -213,12 +232,12 @@ export c_length_of :: fn(decorators: Decorator[]) -> string | null {
     return null
 }
 
-/// Whether a call leaves out the parameter with `decorators`: an output C fills
-/// (`.Out`), or the length of another parameter (`length_of`).
+/// Whether a call leaves out `p`: an output C fills (`.Out`), or the length of
+/// an array parameter (`@c_length`).
 ///
-/// @param decorators  the decorators of a parameter of an `@extern`.
-export left_out_of_call :: fn(decorators: Decorator[]) -> bool =
-    c_access(decorators) == .Out || c_field(decorators, "length_of") != null
+/// @param p  a parameter of an `@extern`.
+export left_out_of_call :: fn(p: FnParam) -> bool =
+    c_access(p.decorators) == .Out || is_length_param(p)
 
 /// The address the `@c` among `decorators` names `invalid`, on a result or an
 /// output of a resource type: null when it names none, or writes anything but

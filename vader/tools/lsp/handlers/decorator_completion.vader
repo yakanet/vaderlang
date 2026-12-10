@@ -191,6 +191,9 @@ decorator_argument_items :: fn(
     state: ServerState, uri: string, idx: DocIndex, offset: i64,
 ) -> DecoratorArgumentItems | null {
     args :: idx.decorator_arguments_at(offset) else return null
+    if names_a_parameter(args) {
+        return other_parameter_items(idx, offset)
+    }
     if args.declaration {
         if args.named != "" || REPEATABLE_OPTION in args.given {
             return DecoratorArgumentItems {}
@@ -246,14 +249,29 @@ field_value_items :: fn(
     if t !is StructType {
         return DecoratorArgumentItems {}
     }
-    if is_core_struct(t, STRUCT_C_PARAMETER_NAME) || is_core_struct(t, STRUCT_C_LENGTH) {
-        parameters :: idx.other_parameters_at(offset).map(parameter_item).collect()
-        return DecoratorArgumentItems { .items = parameters, .more = .Nothing }
+    if is_core_struct(t, STRUCT_C_LENGTH) {
+        return other_parameter_items(idx, offset)
     }
     if is_core_struct(t, STRUCT_C_FUNCTION_NAME) || is_core_struct(t, STRUCT_AROUND) {
         return DecoratorArgumentItems { .more = .Functions }
     }
     return DecoratorArgumentItems {}
+}
+
+// Whether `args` are those of an intrinsic whose argument there names a
+// parameter (`@c_length(|`).
+names_a_parameter :: fn(args: DecoratorArguments) -> bool {
+    if args.alias != "" {
+        return false
+    }
+    intrinsic :: AST.intrinsic_named(args.name) else return false
+    return AST.arg_kind(intrinsic, args.position) == .Parameter
+}
+
+// The other parameters of the signature the cursor at `offset` is in, alone.
+other_parameter_items :: fn(idx: DocIndex, offset: i64) -> DecoratorArgumentItems {
+    parameters :: idx.other_parameters_at(offset).map(parameter_item).collect()
+    return DecoratorArgumentItems { .items = parameters, .more = .Nothing }
 }
 
 keyword_item :: fn(keyword: string) -> JsonValue = ranked(completion_item(keyword, .Keyword, ""), .Keyword)
