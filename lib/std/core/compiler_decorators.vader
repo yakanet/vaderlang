@@ -29,6 +29,12 @@ export CLength :: struct {}
 /// each decorator's to say.
 export CArgument :: struct {}
 
+/// A function a `@c` names as written: a function in scope.
+export CFunctionName :: struct {}
+
+/// A parameter a `@c` names as written: another parameter of the function.
+export CParameterName :: struct {}
+
 /// Declares a transparent alias of the type on the right: `@alias Real :: f64`
 /// names `f64` itself, where `Real :: f64` declares a distinct type.
 export alias :: decorator(.Constant) {}
