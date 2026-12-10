@@ -26,7 +26,7 @@ vader_box_t vader_support_integer$checked_add(int64_t l0, bool l1, int64_t l2, i
 			t0 = l2;
 			l5 = (uint64_t) (int64_t) t0;
 			if (!((l4 < l5))) {
-				return vader_box_i64(703u, ((int64_t) (uint64_t) l4));
+				return vader_box_i64(705u, ((int64_t) (uint64_t) l4));
 			}
 			return vader_box_obj(0u, NULL);
 		}
@@ -40,7 +40,7 @@ vader_box_t vader_support_integer$checked_add(int64_t l0, bool l1, int64_t l2, i
 	l7 = (l2 ^ l6);
 	l8 = (l3 ^ l6);
 	if (!(((l7 & l8) < INT64_C(0)))) {
-		return vader_box_i64(703u, l6);
+		return vader_box_i64(705u, l6);
 	}
 	return vader_box_obj(0u, NULL);
 }
@@ -67,9 +67,9 @@ vader_box_t vader_support_integer$checked_mul(int64_t l0, bool l1, int64_t l2, i
 				if (l5 != l6) {
 					return vader_box_obj(0u, NULL);
 				}
-				return vader_box_i64(703u, ((int64_t) (uint64_t) l4));
+				return vader_box_i64(705u, ((int64_t) (uint64_t) l4));
 			}
-			return vader_box_i64(703u, ((int64_t) (uint64_t) l4));
+			return vader_box_i64(705u, ((int64_t) (uint64_t) l4));
 		}
 	}
 	if (l0 == INT64_C(64)) {
@@ -83,9 +83,9 @@ vader_box_t vader_support_integer$checked_mul(int64_t l0, bool l1, int64_t l2, i
 			if (t0 != l3) {
 				return vader_box_obj(0u, NULL);
 			}
-			return vader_box_i64(703u, l7);
+			return vader_box_i64(705u, l7);
 		}
-		return vader_box_i64(703u, l7);
+		return vader_box_i64(705u, l7);
 	}
 	if (l1) {
 		if (l0 == INT64_C(32)) {
@@ -117,7 +117,7 @@ vader_box_t vader_support_integer$checked_negation(int64_t l0, bool l1, int64_t 
 	int64_t t1;
 	if (l1) {
 		if (!(l2 != INT64_C(0))) {
-			return vader_box_i64(703u, INT64_C(0));
+			return vader_box_i64(705u, INT64_C(0));
 		}
 		return vader_box_obj(0u, NULL);
 	}
@@ -128,7 +128,7 @@ vader_box_t vader_support_integer$checked_negation(int64_t l0, bool l1, int64_t 
 	}
 	if (!(l2 == INT64_MIN)) {
 		t1 = vader_chk_neg(i64, l2);
-		return vader_box_i64(703u, t1);
+		return vader_box_i64(705u, t1);
 	}
 	return vader_box_obj(0u, NULL);
 }
@@ -145,7 +145,7 @@ vader_box_t vader_support_integer$checked_sub(int64_t l0, bool l1, int64_t l2, i
 			t0 = l3;
 			l5 = (uint64_t) (int64_t) t0;
 			if (!((l4 < l5))) {
-				return vader_box_i64(703u, (l2 - l3));
+				return vader_box_i64(705u, (l2 - l3));
 			}
 			return vader_box_obj(0u, NULL);
 		}
@@ -159,7 +159,7 @@ vader_box_t vader_support_integer$checked_sub(int64_t l0, bool l1, int64_t l2, i
 	l7 = (l2 ^ l3);
 	l8 = (l2 ^ l6);
 	if (!(((l7 & l8) < INT64_C(0)))) {
-		return vader_box_i64(703u, l6);
+		return vader_box_i64(705u, l6);
 	}
 	return vader_box_obj(0u, NULL);
 }
@@ -264,7 +264,7 @@ void* vader_support_integer$interval(int64_t l0, int64_t l1) {
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_support_integer$Interval_t* _a0_obj = (vader_struct_vader_support_integer$Interval_t*) vader_gc_alloc(sizeof(vader_struct_vader_support_integer$Interval_t));
-	vader_obj_header_init(_a0_obj, 2254u);
+	vader_obj_header_init(_a0_obj, 2257u);
 	_a0_obj->f_lo = l0;
 	_a0_obj->f_hi = l1;
 	_a0_obj->f_lo_open = false;
@@ -376,7 +376,7 @@ void* vader_support_integer$interval_from_ends(vader_box_t l0, vader_box_t l1) {
 	l5 = l0.tag == 0u;
 	l6 = l1.tag == 0u;
 	vader_struct_vader_support_integer$Interval_t* _a0_obj = (vader_struct_vader_support_integer$Interval_t*) vader_gc_alloc(sizeof(vader_struct_vader_support_integer$Interval_t));
-	vader_obj_header_init(_a0_obj, 2254u);
+	vader_obj_header_init(_a0_obj, 2257u);
 	_a0_obj->f_lo = l3;
 	_a0_obj->f_hi = l4;
 	_a0_obj->f_lo_open = l5;
@@ -410,7 +410,7 @@ void* vader_support_integer$interval_join(void* l0, void* l1) {
 	l6 = ((vader_struct_vader_support_integer$Interval_t*) l2)->f_hi_open;
 	l7 = ((vader_struct_vader_support_integer$Interval_t*) l2)->f_hi_past;
 	vader_struct_vader_support_integer$Interval_t* _a0_obj = (vader_struct_vader_support_integer$Interval_t*) vader_gc_alloc(sizeof(vader_struct_vader_support_integer$Interval_t));
-	vader_obj_header_init(_a0_obj, 2254u);
+	vader_obj_header_init(_a0_obj, 2257u);
 	_a0_obj->f_lo = l3;
 	_a0_obj->f_hi = l4;
 	_a0_obj->f_lo_open = l5;
@@ -448,7 +448,7 @@ void* vader_support_integer$interval_meet(void* l0, void* l1) {
 	l6 = ((vader_struct_vader_support_integer$Interval_t*) l4)->f_hi_open;
 	l7 = ((vader_struct_vader_support_integer$Interval_t*) l4)->f_hi_past;
 	vader_struct_vader_support_integer$Interval_t* _a0_obj = (vader_struct_vader_support_integer$Interval_t*) vader_gc_alloc(sizeof(vader_struct_vader_support_integer$Interval_t));
-	vader_obj_header_init(_a0_obj, 2254u);
+	vader_obj_header_init(_a0_obj, 2257u);
 	_a0_obj->f_lo = l2;
 	_a0_obj->f_hi = l3;
 	_a0_obj->f_lo_open = l5;
@@ -611,7 +611,7 @@ void* vader_support_integer$interval_remove(void* l0, void* l1) {
 	void** gc_raw_roots[9] = { &l0, &l1, &l2, &l3, &l6, &l7, &l8, &l13, &l18 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 9u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(466u, 0u, 13u, 2254u);
+	vader_array_t* _a0_arr = vader_array_new(466u, 0u, 13u, 2257u);
 	l2 = (void*) _a0_arr;
 	l3 = l0;
 	l4 = vader_array_length(((vader_array_t*) l3));
@@ -689,7 +689,7 @@ void* vader_support_integer$interval_up_to(int64_t l0, uint64_t l1) {
 		t0 = vader_chk_sub(u64, l1, l2);
 		l2 = (uint64_t) (int64_t) t0;
 		vader_struct_vader_support_integer$Interval_t* _a0_obj = (vader_struct_vader_support_integer$Interval_t*) vader_gc_alloc(sizeof(vader_struct_vader_support_integer$Interval_t));
-		vader_obj_header_init(_a0_obj, 2254u);
+		vader_obj_header_init(_a0_obj, 2257u);
 		_a0_obj->f_lo = l0;
 		_a0_obj->f_hi = INT64_C(9223372036854775807);
 		_a0_obj->f_lo_open = false;
@@ -1056,7 +1056,7 @@ static vader_box_t vader_support_integer$within(int64_t l0, bool l1, int64_t l2)
 		}
 		l3 = (INT64_C(1) << (l0 & 63));
 		if (!((l2 >= l3))) {
-			return vader_box_i64(703u, l2);
+			return vader_box_i64(705u, l2);
 		}
 		return vader_box_obj(0u, NULL);
 	}
@@ -1067,7 +1067,7 @@ static vader_box_t vader_support_integer$within(int64_t l0, bool l1, int64_t l2)
 		return vader_box_obj(0u, NULL);
 	}
 	if (!((l2 >= l3))) {
-		return vader_box_i64(703u, l2);
+		return vader_box_i64(705u, l2);
 	}
 	return vader_box_obj(0u, NULL);
 }

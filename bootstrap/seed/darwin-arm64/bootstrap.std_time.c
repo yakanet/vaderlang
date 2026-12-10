@@ -16,19 +16,16 @@ static int64_t std_time$monotonic_ns(void) {
 	void** gc_raw_roots[1] = { &l0 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(34u, 2u, 8u, 703u);
-	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (int64_t) INT64_C(0);
-	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) INT64_C(0);
-	l0 = (void*) _a0_arr;
-	t0 = vader_host_system_posix$sys_clock_gettime(INT32_C(6), l0);
+	vader_struct_system_posix$Timespec_t* _a0_obj = (vader_struct_system_posix$Timespec_t*) vader_gc_alloc(sizeof(vader_struct_system_posix$Timespec_t));
+	vader_obj_header_init(_a0_obj, 1256u);
+	_a0_obj->f_tv_sec = INT64_C(0);
+	_a0_obj->f_tv_nsec = INT64_C(0);
+	l0 = (void*) _a0_obj;
+	t0 = vader_host_system_posix$clock_gettime(INT32_C(6), l0);
 	if (!(t0 != INT32_C(0))) {
-		vader_array_t* _a1_slotarr = ((vader_array_t*) l0);
-		VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
-		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, INT32_C(0))
-		t1 = ((int64_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) INT32_C(0)];
+		t1 = ((vader_struct_system_posix$Timespec_t*) l0)->f_tv_sec;
 		l1 = vader_chk_mul(i64, t1, INT64_C(1000000000));
-		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, INT32_C(1))
-		l2 = ((int64_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) INT32_C(1)];
+		l2 = ((vader_struct_system_posix$Timespec_t*) l0)->f_tv_nsec;
 		t1 = vader_chk_add(i64, l1, l2);
 		{ int64_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}

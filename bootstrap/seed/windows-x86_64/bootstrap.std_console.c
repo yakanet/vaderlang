@@ -15,7 +15,7 @@ static bool std_console$write_text(uint8_t l0, vader_string_t l1);
 vader_box_t vader_fn_tramp_std_console$stderr_is_console$keep(void* env) {
 	(void) env;
 	std_console$stderr_is_console$keep();
-	return vader_box_obj(700u, NULL);
+	return vader_box_obj(702u, NULL);
 }
 
 vader_fn_t vader_fn_static_std_console$stderr_is_console$keep = {
@@ -25,7 +25,7 @@ vader_fn_t vader_fn_static_std_console$stderr_is_console$keep = {
 vader_box_t vader_fn_tramp_std_console$stdout_is_console$keep(void* env) {
 	(void) env;
 	std_console$stdout_is_console$keep();
-	return vader_box_obj(700u, NULL);
+	return vader_box_obj(702u, NULL);
 }
 
 vader_fn_t vader_fn_static_std_console$stdout_is_console$keep = {
@@ -300,7 +300,7 @@ static bool std_console$write_text(uint8_t l0, vader_string_t l1) {
 	t0 = std_console$is_console(l0);
 	if (t0) {
 		l2 = (int64_t) vader_string_byte_len(l1);
-		vader_array_t* _a0_arr = vader_array_new(36u, 1u, 2u, 705u);
+		vader_array_t* _a0_arr = vader_array_new(36u, 1u, 2u, 707u);
 		((uint16_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint16_t) INT32_C(0);
 		t1 = (void*) _a0_arr;
 		vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t1, (int64_t) l2);
