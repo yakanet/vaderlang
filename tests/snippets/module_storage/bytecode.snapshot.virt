@@ -14,11 +14,12 @@ type 11 struct snippet$Rule { name:5,modes:12,result:5 }
 type 12 array 13
 type 13 scalar u8
 type 14 struct std_core$Buffer {  }
-type 15 scalar f64
-type 16 array 15
-type 17 array 18
-type 18 scalar f32
-type 19 array 11
+type 15 scalar u64
+type 16 scalar f64
+type 17 array 16
+type 18 array 19
+type 19 scalar f32
+type 20 array 11
 string 0 "hello"
 string 1 " "
 string 2 "origin"
@@ -78,9 +79,9 @@ global 7 8 snippet queue.instance
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=12 param_types=5 param_c_out= param_by_address= (string) -> ref
 import 1 collect std_core$Runtime$collect service=collect result_type=1 () -> void
 import 2 collector_statistic std_core$Runtime$collector_statistic service=collector_statistic result_type=10 param_types=3 param_c_out= param_by_address= (i32) -> i64
-import 3 extern :write system_posix$sys_write headers=<unistd.h> result_type=10 param_types=3,12,10 param_c_out= param_by_address= (i32,ref,i64) -> i64
-import 4 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=3 () -> i32
-import 5 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
+import 3 extern :write system_posix$write headers=<unistd.h> result_type=10 param_types=3,12,15 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
+import 4 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=3 result_c_type=int32_t () -> i32
+import 5 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe headers=vader.h result_type=1 () -> void
 impl 14 std_core$ByteAccess
 export main 5
 
@@ -385,7 +386,7 @@ fn 5 snippet$main () -> i32
   string.const 4   ; "floats: "
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
-  data.const 2 16   ; pool[2] f64[]
+  data.const 2 17   ; pool[2] f64[]
   i32.const 1
   load_slot_f64
   f64.const 2.5 4612811918334230528
@@ -401,10 +402,10 @@ fn 5 snippet$main () -> i32
   string.const 1   ; " "
   call 12   ; std_core$write_string_at
   local.set 1   ; $call_3
-  data.const 3 17   ; pool[3] f32[]
+  data.const 3 18   ; pool[3] f32[]
   i32.const 0
-  array.get 17   ; f32[]
-  ref.cast 18   ; f32
+  array.get 18   ; f32[]
+  ref.cast 19   ; f32
   local.set 8   ; $idx_87
   f64.const 0.25 4598175219545276416
   local.set 9   ; $k_88
@@ -478,29 +479,29 @@ fn 5 snippet$main () -> i32
   local.get 1   ; $call_3
   call 11   ; std_core$finish_buffer
   call 18   ; std_console$println__string
-  data.const 6 19   ; pool[6] snippet$Rule[]
+  data.const 6 20   ; pool[6] snippet$Rule[]
   i32.const 1
-  array.get 19   ; snippet$Rule[]
+  array.get 20   ; snippet$Rule[]
   struct.get 11 0   ; snippet$Rule.name
   ref.cast 5   ; string
   call 18   ; std_console$println__string
-  data.const 6 19   ; pool[6] snippet$Rule[]
+  data.const 6 20   ; pool[6] snippet$Rule[]
   i32.const 1
-  array.get 19   ; snippet$Rule[]
+  array.get 20   ; snippet$Rule[]
   struct.get 11 1   ; snippet$Rule.modes
   array.len
   local.set 1   ; $call_3
-  data.const 6 19   ; pool[6] snippet$Rule[]
+  data.const 6 20   ; pool[6] snippet$Rule[]
   i32.const 1
-  array.get 19   ; snippet$Rule[]
+  array.get 20   ; snippet$Rule[]
   struct.get 11 1   ; snippet$Rule.modes
   i32.const 1
   array.get 12   ; u8[]
   u8.to_i32
   local.set 3   ; __p_4
-  data.const 6 19   ; pool[6] snippet$Rule[]
+  data.const 6 20   ; pool[6] snippet$Rule[]
   i32.const 0
-  array.get 19   ; snippet$Rule[]
+  array.get 20   ; snippet$Rule[]
   struct.get 11 2   ; snippet$Rule.result
   ref.cast 5   ; string
   local.tee 0   ; __p_0
@@ -1659,6 +1660,7 @@ end
 
 fn 17 std_console$write_bytes (u8,ref,i64) -> i32
   local fd i32
+  local $cast_8 u64
   local written i64
   local.get 0   ; arg 0
   i32.const 0
@@ -1670,28 +1672,31 @@ fn 17 std_console$write_bytes (u8,ref,i64) -> i32
     i32.const 2
     local.set 3   ; fd
   end $L0
+  local.get 2   ; arg 2
+  i64.to_i64
+  local.set 4   ; $cast_8
   local.get 3   ; fd
   local.get 1   ; arg 1
-  local.get 2   ; arg 2
-  call.import 3   ; system_posix$sys_write
-  local.tee 4   ; written
+  local.get 4   ; $cast_8
+  call.import 3   ; system_posix$write
+  local.tee 5   ; written
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 4   ; system_posix$sys_last_errno
+    call.import 4   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 5   ; system_posix$sys_end_on_broken_pipe
-      local.get 4   ; written
+      call.import 5   ; system_runtime$vader_end_on_broken_pipe
+      local.get 5   ; written
       i64.to_i32
       return
     end $L2
-    local.get 4   ; written
+    local.get 5   ; written
     i64.to_i32
     return
   end $L1
-  local.get 4   ; written
+  local.get 5   ; written
   i64.to_i32
   return
 end

@@ -11,6 +11,7 @@ typedef struct vader_struct_std_collections$Map__Any__bool_t vader_struct_std_co
 typedef struct vader_struct_std_collections$Set__Any_t vader_struct_std_collections$Set__Any_t;
 typedef struct vader_struct_std_collections$Map__i32___snippet_Seat__bool_t vader_struct_std_collections$Map__i32___snippet_Seat__bool_t;
 typedef struct vader_struct_std_collections$Set__i32___snippet_Seat_t vader_struct_std_collections$Set__i32___snippet_Seat_t;
+typedef struct vader_struct_system_posix$Timespec_t vader_struct_system_posix$Timespec_t;
 
 struct vader_struct_snippet$Pace_t {
 	vader_obj_header_t header;
@@ -51,6 +52,11 @@ struct vader_struct_std_collections$Map__i32___snippet_Seat__bool_t {
 struct vader_struct_std_collections$Set__i32___snippet_Seat_t {
 	vader_obj_header_t header;
 	void* f_inner;
+};
+struct vader_struct_system_posix$Timespec_t {
+	vader_obj_header_t header;
+	int64_t f_tv_sec;
+	int64_t f_tv_nsec;
 };
 
 /* Compile-time atom table. */
@@ -998,8 +1004,8 @@ const vader_type_info_t vader_type_info_table[50] = {
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 7u,
 	},
 	[47] = {
-		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 5u,
+		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_system_posix$Timespec_t),
+		.slot_size = 8,
 	},
 	[48] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
@@ -1013,9 +1019,25 @@ const vader_type_info_t vader_type_info_table[50] = {
 const size_t vader_type_info_count = 50;
 
 /* Headers named by `@c_header` or a `CLibrary`: they own the prototypes below. */
+#include <time.h>
 #include <unistd.h>
 #include "vader.h"
-#include <time.h>
+
+/* `@c(type = ...)` spellings, checked against the C types. */
+_Static_assert(sizeof(clockid_t) == sizeof(int32_t) && (clockid_t) 0.5 == 0, "@c(type = clockid_t) is an integer as wide as int32_t");
+_Static_assert(sizeof(size_t) == sizeof(uint64_t) && (size_t) 0.5 == 0, "@c(type = size_t) is an integer as wide as uint64_t");
+_Static_assert(sizeof(ssize_t) == sizeof(int64_t) && (ssize_t) 0.5 == 0, "@c(type = ssize_t) is an integer as wide as int64_t");
+_Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(type = int32_t) is an integer as wide as int32_t");
+
+/* `@c_struct` layout, checked against the real headers. */
+_Static_assert(16 <= sizeof(struct timespec), "struct timespec prefix");
+_Static_assert(sizeof(struct timespec) <= 4096, "struct timespec fits the interpreter block");
+_Static_assert(sizeof(((struct timespec*) 0)->tv_sec) == sizeof(((vader_struct_system_posix$Timespec_t*) 0)->f_tv_sec), "struct timespec.tv_sec");
+_Static_assert(__builtin_offsetof(struct timespec, tv_sec) == 0, "struct timespec.tv_sec offset");
+_Static_assert(((__typeof__(((struct timespec*) 0)->tv_sec)) -1 < 0) == 1, "struct timespec.tv_sec signedness");
+_Static_assert(sizeof(((struct timespec*) 0)->tv_nsec) == sizeof(((vader_struct_system_posix$Timespec_t*) 0)->f_tv_nsec), "struct timespec.tv_nsec");
+_Static_assert(__builtin_offsetof(struct timespec, tv_nsec) == 8, "struct timespec.tv_nsec offset");
+_Static_assert(((__typeof__(((struct timespec*) 0)->tv_nsec)) -1 < 0) == 1, "struct timespec.tv_nsec signedness");
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
@@ -1028,34 +1050,41 @@ static vader_string_t vader_host_std_core$Runtime$bytes_to_string(void* a0) {
 	return vader_string_as_string((vader_array_t*) a0);
 }
 
-static int64_t vader_host_system_posix$sys_write(int32_t a0, void* a1, int64_t a2) {
+static int32_t vader_host_system_posix$clock_gettime(int32_t a0, void* a1) {
+	struct timespec p1 = { 0 };
+	p1.tv_sec = (__typeof__(p1.tv_sec)) ((vader_struct_system_posix$Timespec_t*) a1)->f_tv_sec;
+	p1.tv_nsec = (__typeof__(p1.tv_nsec)) ((vader_struct_system_posix$Timespec_t*) a1)->f_tv_nsec;
+	void** __wb_roots[1] = { &a1 };
+	VADER_GC_PUSH_RAW(__wb_frame, __wb_roots, 1);
+	VADER_FOREIGN_ENTER("clock_gettime");
+	int32_t r = clock_gettime((clockid_t) a0, &p1);
+	VADER_FOREIGN_LEAVE();
+	VADER_GC_POP_FRAME(__wb_frame);
+	((vader_struct_system_posix$Timespec_t*) a1)->f_tv_sec = (__typeof__(((vader_struct_system_posix$Timespec_t*) a1)->f_tv_sec)) p1.tv_sec;
+	((vader_struct_system_posix$Timespec_t*) a1)->f_tv_nsec = (__typeof__(((vader_struct_system_posix$Timespec_t*) a1)->f_tv_nsec)) p1.tv_nsec;
+	return r;
+}
+
+static int64_t vader_host_system_posix$write(int32_t a0, void* a1, uint64_t a2) {
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	VADER_FOREIGN_ENTER("write");
-	int64_t r = write(a0, s1.ptr, a2);
+	int64_t r = (int64_t) write(a0, s1.ptr, (size_t) a2);
 	VADER_FOREIGN_LEAVE();
 	return r;
 }
 
-static int32_t vader_host_system_posix$sys_last_errno(void) {
+static int32_t vader_host_system_runtime$vader_last_errno(void) {
 	VADER_FOREIGN_ENTER("vader_last_errno");
-	int32_t r = vader_last_errno();
+	int32_t r = (int32_t) vader_last_errno();
 	VADER_FOREIGN_LEAVE();
 	return r;
 }
 
-static void vader_host_system_posix$sys_end_on_broken_pipe(void) {
+static void vader_host_system_runtime$vader_end_on_broken_pipe(void) {
 	VADER_FOREIGN_ENTER("vader_end_on_broken_pipe");
 	vader_end_on_broken_pipe();
 	VADER_FOREIGN_LEAVE();
 	return;
-}
-
-static int32_t vader_host_system_posix$sys_clock_gettime(int32_t a0, void* a1) {
-	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
-	VADER_FOREIGN_ENTER("clock_gettime");
-	int32_t r = clock_gettime(a0, (void*) s1.ptr);
-	VADER_FOREIGN_LEAVE();
-	return r;
 }
 
 #pragma GCC diagnostic pop
@@ -3159,8 +3188,10 @@ static bool std_console$write_text(uint8_t l0, vader_string_t l1) {
 
 static int32_t std_console$write_bytes(uint8_t l0, void* l1, int64_t l2) {
 	int32_t l3;
-	int64_t l4;
-	int32_t t0;
+	uint64_t l4;
+	int64_t l5;
+	int64_t t0;
+	int32_t t1;
 	void** gc_raw_roots[1] = { &l1 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
@@ -3169,16 +3200,18 @@ static int32_t std_console$write_bytes(uint8_t l0, void* l1, int64_t l2) {
 	} else {
 		l3 = INT32_C(2);
 	}
-	l4 = vader_host_system_posix$sys_write(l3, l1, l2);
-	if ((l4 < INT64_C(0))) {
-		t0 = vader_host_system_posix$sys_last_errno();
-		if (t0 == INT32_C(32)) {
-			vader_host_system_posix$sys_end_on_broken_pipe();
-			{ int32_t __vret = ((int32_t) (int64_t) l4); vader_gc_top = gc_frame.prev; return __vret; }
+	t0 = l2;
+	l4 = (uint64_t) (int64_t) t0;
+	l5 = vader_host_system_posix$write(l3, l1, l4);
+	if ((l5 < INT64_C(0))) {
+		t1 = vader_host_system_runtime$vader_last_errno();
+		if (t1 == INT32_C(32)) {
+			vader_host_system_runtime$vader_end_on_broken_pipe();
+			{ int32_t __vret = ((int32_t) (int64_t) l5); vader_gc_top = gc_frame.prev; return __vret; }
 		}
-		{ int32_t __vret = ((int32_t) (int64_t) l4); vader_gc_top = gc_frame.prev; return __vret; }
+		{ int32_t __vret = ((int32_t) (int64_t) l5); vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	{ int32_t __vret = ((int32_t) (int64_t) l4); vader_gc_top = gc_frame.prev; return __vret; }
+	{ int32_t __vret = ((int32_t) (int64_t) l5); vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 static void std_console$println__string(vader_string_t l0) {
@@ -3222,19 +3255,16 @@ static int64_t std_time$monotonic_ns(void) {
 	void** gc_raw_roots[1] = { &l0 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(47u, 2u, 8u, 5u);
-	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (int64_t) INT64_C(0);
-	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) INT64_C(0);
-	l0 = (void*) _a0_arr;
-	t0 = vader_host_system_posix$sys_clock_gettime(INT32_C(1), l0);
+	vader_struct_system_posix$Timespec_t* _a0_obj = (vader_struct_system_posix$Timespec_t*) vader_gc_alloc(sizeof(vader_struct_system_posix$Timespec_t));
+	vader_obj_header_init(_a0_obj, 47u);
+	_a0_obj->f_tv_sec = INT64_C(0);
+	_a0_obj->f_tv_nsec = INT64_C(0);
+	l0 = (void*) _a0_obj;
+	t0 = vader_host_system_posix$clock_gettime(INT32_C(1), l0);
 	if (!(t0 != INT32_C(0))) {
-		vader_array_t* _a1_slotarr = ((vader_array_t*) l0);
-		VADER_ARRAY_RESOLVE_BUF(_a1_slotarr)
-		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, INT32_C(0))
-		t1 = ((int64_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) INT32_C(0)];
+		t1 = ((vader_struct_system_posix$Timespec_t*) l0)->f_tv_sec;
 		l1 = vader_chk_mul(i64, t1, INT64_C(1000000000));
-		VADER_ARRAY_CHECK_INDEX(_a1_slotarr, INT32_C(1))
-		l2 = ((int64_t*) _a1_slotarr->buf->slots)[vader_array_offset(_a1_slotarr) + (size_t) INT32_C(1)];
+		l2 = ((vader_struct_system_posix$Timespec_t*) l0)->f_tv_nsec;
 		t1 = vader_chk_add(i64, l1, l2);
 		{ int64_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}

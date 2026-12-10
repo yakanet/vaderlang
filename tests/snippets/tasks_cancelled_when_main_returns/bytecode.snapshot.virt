@@ -36,18 +36,19 @@ type 33 array 20
 type 34 struct std_task$Task__std_core_Cancelled___void shared { number:10,thread:10,ended:14,result:33,waiters:31 }
 type 35 union ref 36,0
 type 36 struct std_task$Group { ended:12,taken:10 }
-type 37 union ref 38,0
-type 38 struct std_runtime_scheduler$InitGate { held:14,owner:10,waiters:12 }
-type 39 struct __defer_env_std_runtime_scheduler_1 {  }
-type 40 struct __defer_env_std_runtime_scheduler_3 { cap_0:38 }
-type 41 struct __defer_env_std_runtime_scheduler_5 { cap_0:38,cap_1:10 }
-type 42 fn () -> 6
-type 43 array 3
-type 44 array 4
-type 45 array 5
-type 46 array 28
-type 47 array 7
-type 48 array 39
+type 37 scalar u64
+type 38 union ref 39,0
+type 39 struct std_runtime_scheduler$InitGate { held:14,owner:10,waiters:12 }
+type 40 struct __defer_env_std_runtime_scheduler_1 {  }
+type 41 struct __defer_env_std_runtime_scheduler_3 { cap_0:39 }
+type 42 struct __defer_env_std_runtime_scheduler_5 { cap_0:39,cap_1:10 }
+type 43 fn () -> 6
+type 44 array 3
+type 45 array 4
+type 46 array 5
+type 47 array 28
+type 48 array 7
+type 49 array 40
 string 0 "main"
 string 1 "snippet"
 string 2 "tests/snippets/tasks_cancelled_when_main_returns/_main.vader"
@@ -66,10 +67,10 @@ data 1 structs 4 0 1
 data 2 structs 5 0 1
 data 3 structs 28 0 1
 data 4 structs 7 0 1
-data 5 structs 39 0 1
+data 5 structs 40 0 1
 global 0 2 std/task started.state
 global 1 18 std/task started.instance
-global 2 37 std/task started.gate
+global 2 38 std/task started.gate
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=16 param_types=8 param_c_out= param_by_address= (string) -> ref
 import 1 spawn_thread std_core$Runtime$spawn_thread service=spawn_thread result_type=10 param_types=17,10,8 param_c_out= param_by_address= (ref,i64,string) -> i64
 import 2 park std_core$Runtime$park service=park result_type=1 () -> void
@@ -80,9 +81,9 @@ import 6 is_cancelled std_core$Runtime$is_cancelled service=is_cancelled result_
 import 7 task_ended std_core$Runtime$task_ended service=task_ended result_type=1 () -> void
 import 8 monitor_enter std_core$Runtime$monitor_enter service=monitor_enter result_type=1 param_types=14 param_c_out= param_by_address= (bool) -> void
 import 9 monitor_exit std_core$Runtime$monitor_exit service=monitor_exit result_type=1 () -> void
-import 10 extern :write system_posix$sys_write headers=<unistd.h> result_type=10 param_types=2,16,10 param_c_out= param_by_address= (i32,ref,i64) -> i64
-import 11 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=2 () -> i32
-import 12 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
+import 10 extern :write system_posix$write headers=<unistd.h> result_type=10 param_types=2,16,37 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
+import 11 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=2 result_c_type=int32_t () -> i32
+import 12 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe headers=vader.h result_type=1 () -> void
 impl 11 std_core$Display
 impl 7 std_core$Error
 impl 7 std_core$Display
@@ -111,7 +112,7 @@ fn 0 snippet$main () -> i32
   local.get 1   ; $struct_6
   call 26   ; std_task$launch__void
   drop
-  fn.ref 6 42   ; __lambda_snippet_3 fn
+  fn.ref 6 43   ; __lambda_snippet_3 fn
   local.set 0   ; $fn_ref_0
   string.const 0   ; "main"
   string.const 1   ; "snippet"
@@ -140,9 +141,9 @@ fn 1 __defer_snippet_1 (ref) -> void
 end
 
 fn 2 __lambda_snippet_0 () -> void
-  data.const 0 43   ; pool[0] __defer_env_snippet_2[]
+  data.const 0 44   ; pool[0] __defer_env_snippet_2[]
   i64.const 0
-  array.get 43 safe   ; __defer_env_snippet_2[]
+  array.get 44 safe   ; __defer_env_snippet_2[]
   make_closure 1 17   ; __defer_snippet_1 fn
   defer.push
   i64.const 5
@@ -161,9 +162,9 @@ fn 3 __defer_snippet_5 (ref) -> void
 end
 
 fn 4 __lambda_snippet_4 () -> void
-  data.const 1 44   ; pool[1] __defer_env_snippet_6[]
+  data.const 1 45   ; pool[1] __defer_env_snippet_6[]
   i64.const 0
-  array.get 44 safe   ; __defer_env_snippet_6[]
+  array.get 45 safe   ; __defer_env_snippet_6[]
   make_closure 3 17   ; __defer_snippet_5 fn
   defer.push
   i64.const 20
@@ -196,9 +197,9 @@ fn 6 __lambda_snippet_3 () -> any
   local.get 1   ; $struct_6
   call 26   ; std_task$launch__void
   local.set 0   ; $fn_ref_0
-  data.const 2 45   ; pool[2] __defer_env_snippet_8[]
+  data.const 2 46   ; pool[2] __defer_env_snippet_8[]
   i64.const 0
-  array.get 45 safe   ; __defer_env_snippet_8[]
+  array.get 46 safe   ; __defer_env_snippet_8[]
   make_closure 5 17   ; __defer_snippet_7 fn
   defer.push
   local.get 0   ; $fn_ref_0
@@ -616,6 +617,7 @@ end
 
 fn 17 std_console$write_bytes (u8,ref,i64) -> i32
   local fd i32
+  local $cast_8 u64
   local written i64
   local.get 0   ; arg 0
   i32.const 0
@@ -627,28 +629,31 @@ fn 17 std_console$write_bytes (u8,ref,i64) -> i32
     i32.const 2
     local.set 3   ; fd
   end $L0
+  local.get 2   ; arg 2
+  i64.to_i64
+  local.set 4   ; $cast_8
   local.get 3   ; fd
   local.get 1   ; arg 1
-  local.get 2   ; arg 2
-  call.import 10   ; system_posix$sys_write
-  local.tee 4   ; written
+  local.get 4   ; $cast_8
+  call.import 10   ; system_posix$write
+  local.tee 5   ; written
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 11   ; system_posix$sys_last_errno
+    call.import 11   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 12   ; system_posix$sys_end_on_broken_pipe
-      local.get 4   ; written
+      call.import 12   ; system_runtime$vader_end_on_broken_pipe
+      local.get 5   ; written
       i64.to_i32
       return
     end $L2
-    local.get 4   ; written
+    local.get 5   ; written
     i64.to_i32
     return
   end $L1
-  local.get 4   ; written
+  local.get 5   ; written
   i64.to_i32
   return
 end
@@ -1090,9 +1095,9 @@ fn 34 std_task$join__void (ref) -> any
   local $struct_11 ref
   local __result_2 any
   call 41   ; std_runtime_scheduler$monitor_enter
-  data.const 3 46   ; pool[3] __defer_env_std_task_5[]
+  data.const 3 47   ; pool[3] __defer_env_std_task_5[]
   i64.const 0
-  array.get 46 safe   ; __defer_env_std_task_5[]
+  array.get 47 safe   ; __defer_env_std_task_5[]
   make_closure 35 17   ; __defer_std_task_4 fn
   defer.push
   local.get 0   ; arg 0
@@ -1175,9 +1180,9 @@ fn 37 std_task$outcome__void (ref) -> any
     void.const
     return
   end $L0
-  data.const 4 47   ; pool[4] std_core$Cancelled[]
+  data.const 4 48   ; pool[4] std_core$Cancelled[]
   i64.const 0
-  array.get 47 safe   ; std_core$Cancelled[]
+  array.get 48 safe   ; std_core$Cancelled[]
   return
 end
 
@@ -1267,7 +1272,7 @@ fn 42 std_runtime_scheduler$gate_or_new (ref) -> ref
     bool.const false
     i64.const 0
     local.get 2   ; $arr_6
-    struct.new 38   ; std_runtime_scheduler$InitGate
+    struct.new 39   ; std_runtime_scheduler$InitGate
     return
   end $L0
   local.get 1   ; __fallback_0
@@ -1276,19 +1281,19 @@ end
 
 fn 43 std_runtime_scheduler$run_gated (ref,ref) -> bool
   local me i64
-  data.const 5 48   ; pool[5] __defer_env_std_runtime_scheduler_1[]
+  data.const 5 49   ; pool[5] __defer_env_std_runtime_scheduler_1[]
   i64.const 0
-  array.get 48 safe   ; __defer_env_std_runtime_scheduler_1[]
+  array.get 49 safe   ; __defer_env_std_runtime_scheduler_1[]
   make_closure 44 17   ; __defer_std_runtime_scheduler_0 fn
   defer.push
   call.import 5   ; std_core$Runtime$current_thread
   local.set 2   ; me
   local.get 0   ; arg 0
-  struct.get 38 0   ; std_runtime_scheduler$InitGate.held
+  struct.get 39 0   ; std_runtime_scheduler$InitGate.held
   ref.cast 14   ; bool
   if $L0 void
     local.get 0   ; arg 0
-    struct.get 38 1   ; std_runtime_scheduler$InitGate.owner
+    struct.get 39 1   ; std_runtime_scheduler$InitGate.owner
     ref.cast 10   ; i64
     local.get 2   ; me
     i64.eq
@@ -1299,7 +1304,7 @@ fn 43 std_runtime_scheduler$run_gated (ref,ref) -> bool
     end $L1
   end $L0
   local.get 0   ; arg 0
-  struct.get 38 0   ; std_runtime_scheduler$InitGate.held
+  struct.get 39 0   ; std_runtime_scheduler$InitGate.held
   ref.cast 14   ; bool
   if $L2 void
     local.get 0   ; arg 0
@@ -1308,12 +1313,12 @@ fn 43 std_runtime_scheduler$run_gated (ref,ref) -> bool
   end $L2
   local.get 0   ; arg 0
   bool.const true
-  struct.set 38 0   ; std_runtime_scheduler$InitGate.held
+  struct.set 39 0   ; std_runtime_scheduler$InitGate.held
   local.get 0   ; arg 0
   local.get 2   ; me
-  struct.set 38 1   ; std_runtime_scheduler$InitGate.owner
+  struct.set 39 1   ; std_runtime_scheduler$InitGate.owner
   local.get 0   ; arg 0
-  struct.new 40   ; __defer_env_std_runtime_scheduler_3
+  struct.new 41   ; __defer_env_std_runtime_scheduler_3
   make_closure 45 17   ; __defer_std_runtime_scheduler_2 fn
   defer.push
   local.get 1   ; arg 1
@@ -1330,24 +1335,24 @@ end
 
 fn 45 __defer_std_runtime_scheduler_2 (ref) -> void
   local.get 0   ; arg 0
-  struct.get 40 0   ; __defer_env_std_runtime_scheduler_3.cap_0
+  struct.get 41 0   ; __defer_env_std_runtime_scheduler_3.cap_0
   call 48   ; std_runtime_scheduler$let_go
   return
 end
 
 fn 46 std_runtime_scheduler$await_gate (ref,i64) -> void
   local.get 0   ; arg 0
-  struct.get 38 2   ; std_runtime_scheduler$InitGate.waiters
+  struct.get 39 2   ; std_runtime_scheduler$InitGate.waiters
   local.get 1   ; arg 1
   array.push 10   ; i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  struct.new 41   ; __defer_env_std_runtime_scheduler_5
+  struct.new 42   ; __defer_env_std_runtime_scheduler_5
   make_closure 47 17   ; __defer_std_runtime_scheduler_4 fn
   defer.push
   loop $L0 void
     local.get 0   ; arg 0
-    struct.get 38 0   ; std_runtime_scheduler$InitGate.held
+    struct.get 39 0   ; std_runtime_scheduler$InitGate.held
     ref.cast 14   ; bool
     if $L1 void
       call.import 2   ; std_core$Runtime$park
@@ -1362,11 +1367,11 @@ fn 47 __defer_std_runtime_scheduler_4 (ref) -> void
   local $field_2 ref
   local $field_3 i64
   local.get 0   ; arg 0
-  struct.get 41 0   ; __defer_env_std_runtime_scheduler_5.cap_0
-  struct.get 38 2   ; std_runtime_scheduler$InitGate.waiters
+  struct.get 42 0   ; __defer_env_std_runtime_scheduler_5.cap_0
+  struct.get 39 2   ; std_runtime_scheduler$InitGate.waiters
   local.set 1   ; $field_2
   local.get 0   ; arg 0
-  struct.get 41 1   ; __defer_env_std_runtime_scheduler_5.cap_1
+  struct.get 42 1   ; __defer_env_std_runtime_scheduler_5.cap_1
   ref.cast 10   ; i64
   local.set 2   ; $field_3
   local.get 1   ; $field_2
@@ -1382,9 +1387,9 @@ fn 48 std_runtime_scheduler$let_go (ref) -> void
   local __for_i_2 i64
   local.get 0   ; arg 0
   bool.const false
-  struct.set 38 0   ; std_runtime_scheduler$InitGate.held
+  struct.set 39 0   ; std_runtime_scheduler$InitGate.held
   local.get 0   ; arg 0
-  struct.get 38 2   ; std_runtime_scheduler$InitGate.waiters
+  struct.get 39 2   ; std_runtime_scheduler$InitGate.waiters
   local.tee 1   ; __for_arr_0
   array.len
   local.set 2   ; __for_len_1

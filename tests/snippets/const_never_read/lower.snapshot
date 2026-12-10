@@ -52,6 +52,8 @@
     fn std_time$Duration$Equals$equals$guard
     fn std_time$Monotonic$Equals$equals
     fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    struct system.posix.Timespec  // system_posix$Timespec
 
 # Diagnostics
 [9:1] warning[W0007] declaration is never used in its module: `Point` is never used

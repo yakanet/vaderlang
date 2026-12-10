@@ -28,6 +28,7 @@ import "std/runtime/scheduler"
 import "std/task"
 import "system/libc"
 import "system/posix"
+import "system/runtime"
 import "system/windows"
 
 // `poll_exit` returns RUNNING while the child is alive, SIGNALED on abnormal
@@ -164,7 +165,7 @@ export processor_count :: fn() -> i32 {
 platform_processor_count :: fn() -> i64 = 1
 
 @target(.Linux, .Darwin)
-platform_processor_count :: fn() -> i64 = sys_sysconf(SC_NPROCESSORS_ONLN)
+platform_processor_count :: fn() -> i64 = sysconf(_SC_NPROCESSORS_ONLN)
 
 @target(.Windows)
 platform_processor_count :: fn() -> i64 = i64(get_active_processor_count(ALL_PROCESSOR_GROUPS))
@@ -178,7 +179,7 @@ export process_id :: fn() -> i64 = platform_process_id()
 platform_process_id :: fn() -> i64 = 0
 
 @target(.Linux, .Darwin)
-platform_process_id :: fn() -> i64 = i64(sys_getpid())
+platform_process_id :: fn() -> i64 = i64(getpid())
 
 @target(.Windows)
 platform_process_id :: fn() -> i64 = i64(get_current_process_id())
@@ -319,14 +320,14 @@ start_child :: fn(argv: string[], piped_input: bool, options: SpawnOptions) -> L
     out_fds: i32[]: [0, 0]
     err_fds: i32[]: [0, 0]
     in_fds: i32[]: [0, 0]
-    if sys_pipe(out_fds) != 0 {
+    if pipe(out_fds) != 0 {
         return null
     }
-    if sys_pipe(err_fds) != 0 {
+    if pipe(err_fds) != 0 {
         close_pair(out_fds)
         return null
     }
-    if piped_input && sys_pipe(in_fds) != 0 {
+    if piped_input && pipe(in_fds) != 0 {
         close_pair(out_fds)
         close_pair(err_fds)
         return null
@@ -350,32 +351,32 @@ start_child :: fn(argv: string[], piped_input: bool, options: SpawnOptions) -> L
         return null
     }
     // The child keeps only its own ends, dup'd onto its 0, 1 and 2.
-    sys_spawn_actions_addclose(actions, out_fds[0])
-    sys_spawn_actions_addclose(actions, err_fds[0])
-    sys_spawn_actions_adddup2(actions, out_fds[1], 1)
-    sys_spawn_actions_adddup2(actions, err_fds[1], 2)
-    sys_spawn_actions_addclose(actions, out_fds[1])
-    sys_spawn_actions_addclose(actions, err_fds[1])
+    posix_spawn_file_actions_addclose(actions, out_fds[0])
+    posix_spawn_file_actions_addclose(actions, err_fds[0])
+    posix_spawn_file_actions_adddup2(actions, out_fds[1], 1)
+    posix_spawn_file_actions_adddup2(actions, err_fds[1], 2)
+    posix_spawn_file_actions_addclose(actions, out_fds[1])
+    posix_spawn_file_actions_addclose(actions, err_fds[1])
     if piped_input {
         // A full pipe parks the writing task (`write_some`) rather than the
         // whole thread: another task drains the child meanwhile.
         set_non_blocking(in_fds[1])
-        sys_spawn_actions_adddup2(actions, in_fds[0], 0)
-        sys_spawn_actions_addclose(actions, in_fds[0])
+        posix_spawn_file_actions_adddup2(actions, in_fds[0], 0)
+        posix_spawn_file_actions_addclose(actions, in_fds[0])
     }
     pid :: spawn_with(argv, actions, options.env)
     // The parent holds the read ends only; the child owns the write ends now,
     // and leaving them open here would keep EOF from ever arriving.
-    sys_close(out_fds[1])
-    sys_close(err_fds[1])
+    close(out_fds[1])
+    close(err_fds[1])
     if piped_input {
-        sys_close(in_fds[0])
+        close(in_fds[0])
     }
     if pid == null {
-        sys_close(out_fds[0])
-        sys_close(err_fds[0])
+        close(out_fds[0])
+        close(err_fds[0])
         if piped_input {
-            sys_close(in_fds[1])
+            close(in_fds[1])
         }
         return null
     }
@@ -393,25 +394,17 @@ start_child :: fn(argv: string[], piped_input: bool, options: SpawnOptions) -> L
     return launched
 }
 
-/// `argv` as the NULL-terminated `char*` vector a spawn takes, in two views of
-/// one vector: `owned` holds the pointers so they can be freed, `vec` is the
-/// `u64[]` that lends as the `char**`.
-CArgv :: struct {
-    owned: CPointer[]
-    vec: u64[]
-}
-
 /// Initialise the file actions `actions`, a move to `cwd` first when one is
 /// given; false when that fails, with nothing left to destroy.
 ///
 /// @param actions  `SPAWN_ACTIONS_BYTES` of scratch.
 /// @param cwd      the working directory of the child; null for this process's.
 init_actions :: fn(actions: u8[], cwd: string | null) -> bool {
-    if sys_spawn_actions_init(actions) != 0 {
+    if posix_spawn_file_actions_init(actions) != 0 {
         return false
     }
-    if cwd != null && sys_spawn_actions_addchdir(actions, cwd) != 0 {
-        sys_spawn_actions_destroy(actions)
+    if cwd != null && posix_spawn_file_actions_addchdir_np(actions, cwd) != 0 {
+        posix_spawn_file_actions_destroy(actions)
         return false
     }
     return true
@@ -426,8 +419,8 @@ init_actions :: fn(actions: u8[], cwd: string | null) -> bool {
 spawn_with :: fn(argv: string[], actions: u8[], changes: [string, string | null][]) -> i32 | null {
     words :: c_argv(argv)
     environment :: c_argv(child_environment(changes))
-    [rc, pid] :: sys_posix_spawnp(argv[0], actions, null, words.vec, environment.vec)
-    sys_spawn_actions_destroy(actions)
+    [rc, pid] :: posix_spawnp(argv[0], actions, null, words, environment)
+    posix_spawn_file_actions_destroy(actions)
     free_c_argv(words)
     free_c_argv(environment)
     if rc != 0 {
@@ -436,41 +429,40 @@ spawn_with :: fn(argv: string[], actions: u8[], changes: [string, string | null]
     return pid
 }
 
-/// Copy `argv` into C strings, freed by `free_c_argv` once the spawn returns.
+/// `argv` as the NULL-terminated `char*` vector a spawn takes: copies in C
+/// strings, freed by `free_c_argv` once the spawn returns.
 ///
 /// @param argv  the words.
-c_argv :: fn(argv: string[]) -> CArgv {
-    words :: CArgv { .owned = [], .vec = [] }
+c_argv :: fn(argv: string[]) -> (CPointer | null)[] {
+    words: (CPointer | null)[]: []
     for a in argv {
-        p :: sys_strdup(a)
-        words.owned.push(p)
-        words.vec.push(u64(p))
+        words.push(strdup(a))
     }
-    words.vec.push(0)
+    words.push(null)
     return words
 }
 
 /// Free the C strings `c_argv` copied.
 ///
 /// @param words  what `c_argv` returned.
-free_c_argv :: fn(words: CArgv) -> void {
-    for p in words.owned {
-        sys_free(p)
+free_c_argv :: fn(words: (CPointer | null)[]) -> void {
+    for p in words {
+        free(p)
     }
 }
 
 /// Close both ends of a pipe pair.
 ///
-/// @param fds  the two descriptors `sys_pipe` filled.
+/// @param fds  the two descriptors `pipe` filled.
 close_pair :: fn(fds: i32[]) -> void {
-    sys_close(fds[0])
-    sys_close(fds[1])
+    close(fds[0])
+    close(fds[1])
     return
 }
 
 /// Close both ends of a pipe pair on exec.
 ///
-/// @param fds  the two descriptors `sys_pipe` filled.
+/// @param fds  the two descriptors `pipe` filled.
 close_pair_on_exec :: fn(fds: i32[]) -> void {
     set_close_on_exec(fds[0])
     set_close_on_exec(fds[1])
@@ -494,10 +486,10 @@ drain_pipe :: fn(pipe: Descriptor, into: u8[]) -> bool {
     chunk: u8[]: [0] * DRAIN_CHUNK
     pfd :: Pollfd { .fd, .events = POLLIN, .revents = 0 }
     for {
-        if sys_poll_one(pfd, 1, 0) <= 0 {
+        if poll(pfd, 1, 0) <= 0 {
             return false
         }
-        n :: sys_read(fd, chunk, DRAIN_CHUNK)
+        n :: read(fd, chunk, u64(DRAIN_CHUNK))
         if n == 0 {
             // `poll` said ready and the read returned nothing: the writer closed.
             return true
@@ -522,7 +514,7 @@ poll_exit :: fn(child: ChildProcess) -> i32 {
     }
     out_eof :: if child.out_eof { true } else { drain_pipe(child.out_pipe, child.out) }
     err_eof :: if child.err_eof { true } else { drain_pipe(child.err_pipe, child.err) }
-    [rc, status] :: sys_waitpid(pid_of(child.process), WNOHANG)
+    [rc, status] :: waitpid(pid_of(child.process), WNOHANG)
     if rc == 0 {
         child.out_eof = out_eof
         child.err_eof = err_eof
@@ -596,8 +588,8 @@ kill :: fn(child: ChildProcess) -> void {
     if child.done {
         return
     }
-    sys_kill(pid_of(child.process), SIGKILL)
-    sys_waitpid_blocking(pid_of(child.process), 0)
+    kill(pid_of(child.process), SIGKILL)
+    waitpid_blocking(pid_of(child.process), 0)
     close_pipes(child)
     finish(child, SIGNALED)
 }
@@ -615,7 +607,7 @@ close_descriptor :: fn(pipe: Descriptor) -> void = panic(NO_CHILD)
 
 @target(.Linux, .Darwin)
 close_descriptor :: fn(pipe: Descriptor) -> void {
-    sys_close(fd_of(pipe))
+    close(fd_of(pipe))
 }
 
 @target(.Windows)
@@ -1109,11 +1101,11 @@ write_some :: fn(pipe: Descriptor, bytes: u8[]) -> i64 = panic(NO_CHILD)
 write_some :: fn(pipe: Descriptor, bytes: u8[]) -> i64 {
     fd :: fd_of(pipe)
     for {
-        written :: sys_write(fd, bytes, bytes.len())
+        written :: write(fd, bytes, u64(bytes.len()))
         if written >= 0 {
             return written
         }
-        code :: sys_last_errno()
+        code :: vader_last_errno()
         if code == EAGAIN {
             wait_writable(pipe)
         } else if code != EINTR {
@@ -1220,7 +1212,7 @@ run_attached :: fn(argv: string[], cwd: string | null = null) -> i32 | ProcessEr
         return cannot_launch(argv[0])
     }
     pid :: spawn_with(argv, actions, []) else return cannot_launch(argv[0])
-    [waited, status] :: sys_waitpid_blocking(pid, 0)
+    [waited, status] :: waitpid_blocking(pid, 0)
     if waited < 0 {
         return ProcessError { .msg = "`${argv[0]}` could not be waited for" }
     }
@@ -1327,7 +1319,7 @@ inherited_by_children :: fn(pipe: Descriptor) -> bool | null
 
 @target(.Linux, .Darwin)
 inherited_by_children :: fn(pipe: Descriptor) -> bool | null =
-    sys_fcntl(fd_of(pipe), F_GETFD, 0) & FD_CLOEXEC == 0
+    fcntl(fd_of(pipe), F_GETFD, 0) & FD_CLOEXEC == 0
 
 @target(.Windows)
 inherited_by_children :: fn(pipe: Descriptor) -> bool | null = null

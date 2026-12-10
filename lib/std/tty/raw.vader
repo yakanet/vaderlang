@@ -71,18 +71,18 @@ raw_mode_begin :: fn() -> bool {
     if state.active {
         return true
     }
-    if sys_isatty(0) == 0 {
+    if isatty(0) == 0 {
         return false
     }
-    if sys_tcgetattr(0, state.termios) != 0 {
+    if tcgetattr(0, state.termios) != 0 {
         return false
     }
     work: u8[]: [0] * TERMIOS_BYTES
-    if sys_tcgetattr(0, work) != 0 {
+    if tcgetattr(0, work) != 0 {
         return false
     }
-    sys_cfmakeraw(work)
-    if sys_tcsetattr(0, TCSAFLUSH, work) != 0 {
+    cfmakeraw(work)
+    if tcsetattr(0, TCSAFLUSH, work) != 0 {
         return false
     }
     state.active = true
@@ -95,7 +95,7 @@ raw_mode_end :: fn() -> void {
     if !state.active {
         return
     }
-    sys_tcsetattr(0, TCSAFLUSH, state.termios)
+    tcsetattr(0, TCSAFLUSH, state.termios)
     state.active = false
 }
 
@@ -152,7 +152,7 @@ export columns :: fn() -> i32 | null {
 @target(.Linux, .Darwin)
 columns :: fn() -> i32 | null {
     ws :: Winsize { .ws_row = 0, .ws_col = 0, .ws_xpixel = 0, .ws_ypixel = 0 }
-    if sys_ioctl_winsize(1, TIOCGWINSZ, ws) != 0 || ws.ws_col == 0 {
+    if ioctl_winsize(1, TIOCGWINSZ, ws) != 0 || ws.ws_col == 0 {
         return null
     }
     return i32(ws.ws_col)

@@ -305,8 +305,7 @@ long_c_call :: fn() -> void {
 
 @target
 hold_core_for_300_ms :: fn() -> void {
-    rem: i64[]: [0, 0]
-    Posix.sys_nanosleep([0, 300_000_000], rem)
+    Posix.nanosleep(Posix.Timespec { .tv_nsec = 300_000_000 }, Posix.Timespec {})
 }
 
 @target(.Windows)

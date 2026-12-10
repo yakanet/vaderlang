@@ -56,8 +56,8 @@ probe_tty :: fn(stream: Stream) -> bool {
 
 @target(.Linux, .Darwin)
 probe_tty :: fn(stream: Stream) -> bool = match stream {
-    .Stdout -> sys_isatty(1) != 0
-    .Stderr -> sys_isatty(2) != 0
+    .Stdout -> isatty(1) != 0
+    .Stderr -> isatty(2) != 0
 }
 
 // The console must be interactive AND accept virtual-terminal processing: only

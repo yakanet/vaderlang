@@ -237,10 +237,22 @@ test_walk_reports_a_link_without_following_it :: fn() -> void {
     }
     root :: probe_tree("link")
     defer root.remove(RemoveOptions { .recursive = true })
-    sys_symlink("${root}/b", "${root}/link")
+    symlink("${root}/b", "${root}/link")
     expected :: "a.txt:1 b:1 b/c.txt:2 b/d:2 b/d/e.txt:3 link:1 z.vader:1"
     assert_eq(walked(root), expected)
 }
+
+// `chmod`, which POSIX alone has: the test that calls it returns first elsewhere.
+@target
+set_mode :: fn(path: string, mode: u32) -> void
+
+@target(.Linux, .Darwin)
+set_mode :: fn(path: string, mode: u32) -> void {
+    chmod(path, mode)
+}
+
+@target(.Windows, .Wasi)
+set_mode :: fn(path: string, mode: u32) -> void {}
 
 @test
 test_walk_skips_an_unreadable_directory_and_keeps_why :: fn() -> void {
@@ -250,8 +262,8 @@ test_walk_skips_an_unreadable_directory_and_keeps_why :: fn() -> void {
     }
     root :: probe_tree("unreadable")
     defer root.remove(RemoveOptions { .recursive = true })
-    sys_chmod("${root}/b/d", 0)
-    defer sys_chmod("${root}/b/d", 0o755)
+    set_mode("${root}/b/d", 0)
+    defer set_mode("${root}/b/d", 0o755)
     w :: walk(root) else {
         assert(false, "the root is walked")
         return

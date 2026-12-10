@@ -400,6 +400,8 @@
     fn std_time$Duration$Equals$equals$guard
     fn std_time$Monotonic$Equals$equals
     fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    struct system.posix.Timespec  // system_posix$Timespec
 
 # Diagnostics
 [126:12] warning[W0010] label on a loop that has an iteration variable: target it by its variable `r`

@@ -13,7 +13,8 @@ type 10 scalar i64
 type 11 scalar u8
 type 12 array 11
 type 13 scalar bool
-type 14 fn () -> 1
+type 14 scalar u64
+type 15 fn () -> 1
 string 0 "if="
 string 1 "match="
 string 2 "defer="
@@ -22,9 +23,9 @@ string 4 "s="
 string 5 "df="
 string 6 "\n"
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=12 param_types=8 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$sys_write headers=<unistd.h> result_type=10 param_types=6,12,10 param_c_out= param_by_address= (i32,ref,i64) -> i64
-import 2 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=6 () -> i32
-import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
+import 1 extern :write system_posix$write headers=<unistd.h> result_type=10 param_types=6,12,14 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
+import 2 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=6 result_c_type=int32_t () -> i32
+import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe headers=vader.h result_type=1 () -> void
 impl 9 std_core$ByteAccess
 export main 5
 
@@ -65,7 +66,7 @@ end
 fn 4 snippet$defer_form (ref) -> i32
   local.get 0   ; arg 0
   struct.new 7   ; __defer_env_snippet_3
-  make_closure 8 14   ; __defer_snippet_2 fn
+  make_closure 8 15   ; __defer_snippet_2 fn
   defer.push
   defer.pop_exec 1
   i32.const 3
@@ -537,6 +538,7 @@ end
 
 fn 15 std_console$write_bytes (u8,ref,i64) -> i32
   local fd i32
+  local $cast_8 u64
   local written i64
   local.get 0   ; arg 0
   i32.const 0
@@ -548,28 +550,31 @@ fn 15 std_console$write_bytes (u8,ref,i64) -> i32
     i32.const 2
     local.set 3   ; fd
   end $L0
+  local.get 2   ; arg 2
+  i64.to_i64
+  local.set 4   ; $cast_8
   local.get 3   ; fd
   local.get 1   ; arg 1
-  local.get 2   ; arg 2
-  call.import 1   ; system_posix$sys_write
-  local.tee 4   ; written
+  local.get 4   ; $cast_8
+  call.import 1   ; system_posix$write
+  local.tee 5   ; written
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 2   ; system_posix$sys_last_errno
+    call.import 2   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 3   ; system_posix$sys_end_on_broken_pipe
-      local.get 4   ; written
+      call.import 3   ; system_runtime$vader_end_on_broken_pipe
+      local.get 5   ; written
       i64.to_i32
       return
     end $L2
-    local.get 4   ; written
+    local.get 5   ; written
     i64.to_i32
     return
   end $L1
-  local.get 4   ; written
+  local.get 5   ; written
   i64.to_i32
   return
 end

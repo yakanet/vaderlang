@@ -51,11 +51,11 @@ now_unix_ms :: fn() -> i64
 
 @target(.Linux, .Darwin)
 now_unix_ms :: fn() -> i64 {
-    ts: i64[]: [0, 0]
-    if sys_clock_gettime(CLOCK_REALTIME, ts) != 0 {
+    ts :: Timespec {}
+    if clock_gettime(CLOCK_REALTIME, ts) != 0 {
         return 0
     }
-    return ts[0] * 1_000 + ts[1] / 1_000_000
+    return ts.tv_sec * 1_000 + ts.tv_nsec / 1_000_000
 }
 
 @target(.Wasi)
@@ -84,11 +84,11 @@ monotonic_ns :: fn() -> i64
 
 @target(.Linux, .Darwin)
 monotonic_ns :: fn() -> i64 {
-    ts: i64[]: [0, 0]
-    if sys_clock_gettime(CLOCK_MONOTONIC, ts) != 0 {
+    ts :: Timespec {}
+    if clock_gettime(CLOCK_MONOTONIC, ts) != 0 {
         return 0
     }
-    return ts[0] * 1_000_000_000 + ts[1]
+    return ts.tv_sec * 1_000_000_000 + ts.tv_nsec
 }
 
 // The mark is a `u64` of nanoseconds: its bits are the `i64` until the clock

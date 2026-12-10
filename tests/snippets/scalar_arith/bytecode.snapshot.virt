@@ -8,14 +8,15 @@ type 5 scalar i64
 type 6 scalar bool
 type 7 scalar u8
 type 8 array 7
+type 9 scalar u64
 string 0 " "
 string 1 "true"
 string 2 "false"
 string 3 "\n"
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=8 param_types=3 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$sys_write headers=<unistd.h> result_type=5 param_types=2,8,5 param_c_out= param_by_address= (i32,ref,i64) -> i64
-import 2 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=2 () -> i32
-import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
+import 1 extern :write system_posix$write headers=<unistd.h> result_type=5 param_types=2,8,9 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
+import 2 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=2 result_c_type=int32_t () -> i32
+import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe headers=vader.h result_type=1 () -> void
 impl 4 std_core$ByteAccess
 export main 2
 
@@ -570,6 +571,7 @@ end
 
 fn 10 std_console$write_bytes (u8,ref,i64) -> i32
   local fd i32
+  local $cast_8 u64
   local written i64
   local.get 0   ; arg 0
   i32.const 0
@@ -581,28 +583,31 @@ fn 10 std_console$write_bytes (u8,ref,i64) -> i32
     i32.const 2
     local.set 3   ; fd
   end $L0
+  local.get 2   ; arg 2
+  i64.to_i64
+  local.set 4   ; $cast_8
   local.get 3   ; fd
   local.get 1   ; arg 1
-  local.get 2   ; arg 2
-  call.import 1   ; system_posix$sys_write
-  local.tee 4   ; written
+  local.get 4   ; $cast_8
+  call.import 1   ; system_posix$write
+  local.tee 5   ; written
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 2   ; system_posix$sys_last_errno
+    call.import 2   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 3   ; system_posix$sys_end_on_broken_pipe
-      local.get 4   ; written
+      call.import 3   ; system_runtime$vader_end_on_broken_pipe
+      local.get 5   ; written
       i64.to_i32
       return
     end $L2
-    local.get 4   ; written
+    local.get 5   ; written
     i64.to_i32
     return
   end $L1
-  local.get 4   ; written
+  local.get 5   ; written
   i64.to_i32
   return
 end

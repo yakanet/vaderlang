@@ -11,8 +11,9 @@ type 8 scalar i64
 type 9 scalar u8
 type 10 array 9
 type 11 scalar bool
-type 12 array 2
-type 13 array 5
+type 12 scalar u64
+type 13 array 2
+type 14 array 5
 string 0 "square"
 string 1 "circle"
 string 2 "round"
@@ -21,9 +22,9 @@ string 4 "\n"
 data 0 structs 2 0 1
 data 1 structs 5 0 1
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=6 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$sys_write headers=<unistd.h> result_type=8 param_types=3,10,8 param_c_out= param_by_address= (i32,ref,i64) -> i64
-import 2 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=3 () -> i32
-import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
+import 1 extern :write system_posix$write headers=<unistd.h> result_type=8 param_types=3,10,12 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
+import 2 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=3 result_c_type=int32_t () -> i32
+import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe headers=vader.h result_type=1 () -> void
 impl 2 snippet_shapes$Maker
 impl 5 snippet_shapes$Maker
 impl 7 std_core$ByteAccess
@@ -64,13 +65,13 @@ fn 4 snippet$main () -> i32
   local __buf_2 ref
   local $cast_20 i64
   local $field_29 string
-  data.const 0 12   ; pool[0] snippet$Square[]
+  data.const 0 13   ; pool[0] snippet$Square[]
   i64.const 0
-  array.get 12 safe   ; snippet$Square[]
+  array.get 13 safe   ; snippet$Square[]
   local.set 0   ; square
-  data.const 1 13   ; pool[1] snippet$Circle[]
+  data.const 1 14   ; pool[1] snippet$Circle[]
   i64.const 0
-  array.get 13 safe   ; snippet$Circle[]
+  array.get 14 safe   ; snippet$Circle[]
   local.set 1   ; circle
   local.get 0   ; square
   virtual.call 1 snippet_shapes$Maker.make -> i32
@@ -403,6 +404,7 @@ end
 
 fn 12 std_console$write_bytes (u8,ref,i64) -> i32
   local fd i32
+  local $cast_8 u64
   local written i64
   local.get 0   ; arg 0
   i32.const 0
@@ -414,28 +416,31 @@ fn 12 std_console$write_bytes (u8,ref,i64) -> i32
     i32.const 2
     local.set 3   ; fd
   end $L0
+  local.get 2   ; arg 2
+  i64.to_i64
+  local.set 4   ; $cast_8
   local.get 3   ; fd
   local.get 1   ; arg 1
-  local.get 2   ; arg 2
-  call.import 1   ; system_posix$sys_write
-  local.tee 4   ; written
+  local.get 4   ; $cast_8
+  call.import 1   ; system_posix$write
+  local.tee 5   ; written
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 2   ; system_posix$sys_last_errno
+    call.import 2   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 3   ; system_posix$sys_end_on_broken_pipe
-      local.get 4   ; written
+      call.import 3   ; system_runtime$vader_end_on_broken_pipe
+      local.get 5   ; written
       i64.to_i32
       return
     end $L2
-    local.get 4   ; written
+    local.get 5   ; written
     i64.to_i32
     return
   end $L1
-  local.get 4   ; written
+  local.get 5   ; written
   i64.to_i32
   return
 end

@@ -120,6 +120,8 @@
     fn std_time$Duration$Equals$equals$guard
     fn std_time$Monotonic$Equals$equals
     fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    struct system.posix.Timespec  // system_posix$Timespec
 
 # Diagnostics
 [40:26] warning[W0016] the enum name adds nothing here, since the slot already pins it and the bare variant reads the same: write `.Trucks`

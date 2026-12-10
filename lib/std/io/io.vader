@@ -10,6 +10,7 @@ import "std/abort"
 Wait :: import "std/runtime/wait"
 import "std/time"
 import "system/posix"
+import "system/runtime"
 import "system/windows"
 
 /// What went wrong, classified so a caller can branch on it without
@@ -118,7 +119,7 @@ describe_io_error_kind :: fn(kind: IOErrorKind, fallback: string) -> string = ma
 export last_io_error :: fn(msg: string) -> IOError
 
 @target(.Linux, .Darwin)
-last_io_error :: fn(msg: string) -> IOError = io_error_of(sys_last_errno(), msg)
+last_io_error :: fn(msg: string) -> IOError = io_error_of(vader_last_errno(), msg)
 
 @target(.Windows)
 last_io_error :: fn(msg: string) -> IOError = io_error_of(i32(get_last_error()), msg)
@@ -158,11 +159,11 @@ io_error_of :: fn(code: i32, msg: string) -> IOError =
 /// `succeeded` is computed before this body runs, so nothing reaches the system
 /// between the call and the read of its error.
 ///
-/// @param succeeded  whether the call worked: `sys_rmdir(path) == 0`.
+/// @param succeeded  whether the call worked: `rmdir(path) == 0`.
 /// @param msg        the fallback diagnostic of `last_io_error`.
 /// @example
 ///   # import "system/posix"
-///   removed :: failure_unless(sys_rmdir("build/empty") == 0, "cannot remove directory")
+///   removed :: failure_unless(rmdir("build/empty") == 0, "cannot remove directory")
 export failure_unless :: fn(succeeded: bool, msg: string) -> void | IOError {
     if succeeded {
         return

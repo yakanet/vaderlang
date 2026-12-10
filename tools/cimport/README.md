@@ -115,9 +115,15 @@ any machine into one module, a function that differs going behind `@target`.
 A target's headers can also be read from another machine, when its compiler
 is installed there: `--target=windows-x86_64` passes `--target=x86_64-w64-mingw32`
 to clang, which then reads the headers of the MinGW toolchain beside it, found
-by asking `x86_64-w64-mingw32-gcc` for its sysroot. The compiler must be clang
-(Apple's `cc` is). The module records the option, so an update reads the
-headers the same way on any machine that has the toolchain.
+by asking `x86_64-w64-mingw32-gcc` for its sysroot. Linux is read the same way
+through `x86_64-unknown-linux-gnu-gcc` (on macOS: `brew install
+messense/macos-cross-toolchains/x86_64-unknown-linux-gnu`). The compiler must
+be clang (Apple's `cc` is). The module records the option, so an update reads
+the headers the same way on any machine that has the toolchains.
+
+`--target` repeats: `--target=darwin-arm64 --target=linux-x86_64` reads the
+headers once for each and merges the readings as `--view` does, with nothing
+to dump. The module `lib/system/posix` is written so.
 
 ## Options
 
@@ -133,7 +139,7 @@ headers the same way on any machine that has the toolchain.
 | `--only=a,b` | keep these functions alone, and write these integer `#define` as constants |
 | `--macros=PREFIX` | write the integer `#define` starting with `PREFIX` as constants; repeatable |
 | `--cc=PATH` | the C compiler to run, `$CC` else `cc` by default |
-| `--target=OS-ARCH` | read the headers as built for that target (below) |
+| `--target=OS-ARCH` | read the headers as built for that target (below); repeatable, the readings merged |
 | `--out=FILE` | where to write the module, standard output by default |
 | `--update=FILE` | bring `FILE` up to date (above) |
 | `--dump=DIR` | write the reading to `DIR` for a merge elsewhere |

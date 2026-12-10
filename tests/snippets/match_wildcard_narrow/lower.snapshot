@@ -63,6 +63,8 @@
     fn std_time$Duration$Equals$equals$guard
     fn std_time$Monotonic$Equals$equals
     fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    struct system.posix.Timespec  // system_posix$Timespec
 
 # Diagnostics
 [28:12] warning[W0005] wildcard arm on a closed union silences exhaustiveness checking ; enumerate the variants or mark the match `@partial`: `Cat | Dog | null`

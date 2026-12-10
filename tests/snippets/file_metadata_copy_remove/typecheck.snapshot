@@ -119,5 +119,5 @@
   expr 37:5     IdentExpr      :: fn(T) -> void
   expr 37:69    UnaryExpr      :: bool
   expr 37:73    IdentExpr      :: IOError
-  expr 388:60   StructLitExpr  :: RemoveOptions
-  expr 62:32    StructLitExpr  :: MetadataOptions
+  expr 389:60   StructLitExpr  :: RemoveOptions
+  expr 63:32    StructLitExpr  :: MetadataOptions

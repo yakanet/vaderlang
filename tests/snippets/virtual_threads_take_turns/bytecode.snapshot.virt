@@ -19,7 +19,8 @@ type 16 struct std_runtime_scheduler$InitGate { held:10,owner:5,waiters:11 }
 type 17 struct __defer_env_std_runtime_scheduler_1 {  }
 type 18 struct __defer_env_std_runtime_scheduler_3 { cap_0:16 }
 type 19 struct __defer_env_std_runtime_scheduler_5 { cap_0:16,cap_1:5 }
-type 20 array 17
+type 20 scalar u64
+type 21 array 17
 string 0 ""
 string 1 " step "
 string 2 " done"
@@ -41,9 +42,9 @@ import 3 wake std_core$Runtime$wake service=wake result_type=1 param_types=5 par
 import 4 current_thread std_core$Runtime$current_thread service=current_thread result_type=5 () -> i64
 import 5 monitor_enter std_core$Runtime$monitor_enter service=monitor_enter result_type=1 param_types=10 param_c_out= param_by_address= (bool) -> void
 import 6 monitor_exit std_core$Runtime$monitor_exit service=monitor_exit result_type=1 () -> void
-import 7 extern :write system_posix$sys_write headers=<unistd.h> result_type=5 param_types=6,14,5 param_c_out= param_by_address= (i32,ref,i64) -> i64
-import 8 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=6 () -> i32
-import 9 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
+import 7 extern :write system_posix$write headers=<unistd.h> result_type=5 param_types=6,14,20 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
+import 8 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=6 result_c_type=int32_t () -> i32
+import 9 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe headers=vader.h result_type=1 () -> void
 impl 9 std_core$ByteAccess
 export main 4
 
@@ -709,6 +710,7 @@ end
 
 fn 21 std_console$write_bytes (u8,ref,i64) -> i32
   local fd i32
+  local $cast_8 u64
   local written i64
   local.get 0   ; arg 0
   i32.const 0
@@ -720,28 +722,31 @@ fn 21 std_console$write_bytes (u8,ref,i64) -> i32
     i32.const 2
     local.set 3   ; fd
   end $L0
+  local.get 2   ; arg 2
+  i64.to_i64
+  local.set 4   ; $cast_8
   local.get 3   ; fd
   local.get 1   ; arg 1
-  local.get 2   ; arg 2
-  call.import 7   ; system_posix$sys_write
-  local.tee 4   ; written
+  local.get 4   ; $cast_8
+  call.import 7   ; system_posix$write
+  local.tee 5   ; written
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 8   ; system_posix$sys_last_errno
+    call.import 8   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 9   ; system_posix$sys_end_on_broken_pipe
-      local.get 4   ; written
+      call.import 9   ; system_runtime$vader_end_on_broken_pipe
+      local.get 5   ; written
       i64.to_i32
       return
     end $L2
-    local.get 4   ; written
+    local.get 5   ; written
     i64.to_i32
     return
   end $L1
-  local.get 4   ; written
+  local.get 5   ; written
   i64.to_i32
   return
 end
@@ -779,9 +784,9 @@ end
 
 fn 24 std_runtime_scheduler$run_gated (ref,ref) -> bool
   local me i64
-  data.const 0 20   ; pool[0] __defer_env_std_runtime_scheduler_1[]
+  data.const 0 21   ; pool[0] __defer_env_std_runtime_scheduler_1[]
   i64.const 0
-  array.get 20 safe   ; __defer_env_std_runtime_scheduler_1[]
+  array.get 21 safe   ; __defer_env_std_runtime_scheduler_1[]
   make_closure 25 3   ; __defer_std_runtime_scheduler_0 fn
   defer.push
   call.import 4   ; std_core$Runtime$current_thread

@@ -139,3 +139,5 @@
     fn std_time$Duration$Equals$equals$guard
     fn std_time$Monotonic$Equals$equals
     fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    struct system.posix.Timespec  // system_posix$Timespec

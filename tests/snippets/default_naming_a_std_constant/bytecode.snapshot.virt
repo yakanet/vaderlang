@@ -45,8 +45,11 @@ type 42 struct wasi_0filesystem_types_10_23_20$Descriptor { handle:2 }
 type 43 union ref 0,44
 type 44 struct std_fs$WasiRead { bytes:16,done:17 }
 type 45 union ref 13,0
-type 46 fn () -> 1
-type 47 array 20
+type 46 union any 47,0
+type 47 nominal system_posix$Dirent pointer
+type 48 scalar u64
+type 49 fn () -> 1
+type 50 array 20
 string 0 "/vader_default_naming_a_std_constant"
 string 1 "0123456789"
 string 2 "setup failed: "
@@ -103,22 +106,22 @@ import 0 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=4
 import 1 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=4 param_types=10 param_c_out= param_by_address= (ref) -> string
 import 2 current_os std_core$Runtime$current_os service=current_os result_type=7 () -> u8
 import 3 comptime_working_directory std_core$Runtime$comptime_working_directory service=comptime_working_directory result_type=12 () -> any
-import 4 extern :write system_posix$sys_write headers=<unistd.h> result_type=5 param_types=2,10,5 param_c_out= param_by_address= (i32,ref,i64) -> i64
-import 5 extern :opendir system_posix$sys_opendir$extern_import headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> result_type=14 param_types=4 param_c_out= param_by_address= (string) -> any
-import 6 extern :closedir system_posix$sys_closedir$extern_import headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> result_type=2 param_types=14 param_c_out= param_by_address= (any) -> i32
-import 7 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=2 () -> i32
-import 8 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
-import 9 extern :vader_stat system_posix$sys_stat headers=vader.h result_type=2 param_types=4,2,35 param_c_out=0,0,1 param_by_address= (string,i32,ref) -> i32
-import 10 extern :vader_fstat system_posix$sys_fstat headers=vader.h result_type=2 param_types=2,35 param_c_out=0,1 param_by_address= (i32,ref) -> i32
-import 11 extern :readdir system_posix$sys_readdir$extern_import headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> result_type=14 param_types=14 param_c_out= param_by_address= (any) -> any
-import 12 extern :vader_dirent_name system_posix$dirent_name headers=vader.h result_type=4 param_types=15 param_c_out= param_by_address= (pointer) -> string
-import 13 extern :vader_dirent_type system_posix$dirent_type headers=vader.h result_type=2 param_types=15 param_c_out= param_by_address= (pointer) -> i32
-import 14 extern :read system_posix$sys_read headers=<unistd.h> result_type=5 param_types=2,10,5 param_c_out=0,1,0 param_by_address= (i32,ref,i64) -> i64
-import 15 extern :close system_posix$sys_close headers=<unistd.h> result_type=2 param_types=2 param_c_out= param_by_address= (i32) -> i32
-import 16 extern :unlink system_posix$sys_unlink headers=<unistd.h> result_type=2 param_types=4 param_c_out= param_by_address= (string) -> i32
-import 17 extern :rmdir system_posix$sys_rmdir headers=<unistd.h> result_type=2 param_types=4 param_c_out= param_by_address= (string) -> i32
-import 18 extern :open system_posix$sys_open variadic=2 headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> result_type=2 param_types=4,2,2 param_c_out= param_by_address= (string,i32,i32) -> i32
-import 19 extern :getenv system_libc$sys_getenv headers=<stdio.h>,<stdlib.h> result_type=12 param_types=4 param_c_out= param_by_address= (string) -> any
+import 4 extern :opendir system_posix$opendir$extern_import headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> result_type=14 param_types=4 param_c_out= param_by_address= (string) -> any
+import 5 extern :closedir system_posix$closedir$extern_import headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> result_type=2 param_types=14 param_c_out= param_by_address= (any) -> i32
+import 6 extern :readdir system_posix$readdir$extern_import headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> result_type=46 param_types=14 param_c_out= param_by_address= (any) -> any
+import 7 extern :open system_posix$open variadic=2 headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> result_type=2 param_types=4,2,2 param_c_out= param_by_address= (string,i32,i32) -> i32
+import 8 extern :vader_stat system_posix$vader_stat headers=vader.h result_type=2 param_types=4,2,35 param_c_out=0,0,1 param_by_address= param_c_types=,int32_t,int64_t result_c_type=int32_t (string,i32,ref) -> i32
+import 9 extern :vader_fstat system_posix$vader_fstat headers=vader.h result_type=2 param_types=2,35 param_c_out=0,1 param_by_address= param_c_types=int32_t,int64_t result_c_type=int32_t (i32,ref) -> i32
+import 10 extern :vader_dirent_name system_posix$vader_dirent_name headers=vader.h result_type=4 param_types=15 param_c_out= param_by_address= (pointer) -> string
+import 11 extern :vader_dirent_type system_posix$vader_dirent_type headers=vader.h result_type=2 param_types=15 param_c_out= param_by_address= result_c_type=int32_t (pointer) -> i32
+import 12 extern :read system_posix$read headers=<unistd.h> result_type=5 param_types=2,10,48 param_c_out=0,1,0 param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
+import 13 extern :write system_posix$write headers=<unistd.h> result_type=5 param_types=2,10,48 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
+import 14 extern :close system_posix$close headers=<unistd.h> result_type=2 param_types=2 param_c_out= param_by_address= (i32) -> i32
+import 15 extern :unlink system_posix$unlink headers=<unistd.h> result_type=2 param_types=4 param_c_out= param_by_address= (string) -> i32
+import 16 extern :rmdir system_posix$rmdir headers=<unistd.h> result_type=2 param_types=4 param_c_out= param_by_address= (string) -> i32
+import 17 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=2 result_c_type=int32_t () -> i32
+import 18 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe headers=vader.h result_type=1 () -> void
+import 19 extern :getenv system_libc$getenv headers=<stdio.h>,<stdlib.h> result_type=12 param_types=4 param_c_out= param_by_address= (string) -> any
 impl 24 std_io$Writer
 impl 6 std_core$ByteAccess
 impl 13 std_core$Equals
@@ -171,7 +174,7 @@ fn 0 snippet$main () -> i32
   end $L0
   local.get 0   ; path
   struct.new 3   ; __defer_env_snippet_1
-  make_closure 1 46   ; __defer_snippet_0 fn
+  make_closure 1 49   ; __defer_snippet_0 fn
   defer.push
   local.get 0   ; path
   i64.const 16777216
@@ -1080,6 +1083,7 @@ end
 
 fn 16 std_console$write_bytes (u8,ref,i64) -> i32
   local fd i32
+  local $cast_8 u64
   local written i64
   local.get 0   ; arg 0
   i32.const 0
@@ -1091,28 +1095,31 @@ fn 16 std_console$write_bytes (u8,ref,i64) -> i32
     i32.const 2
     local.set 3   ; fd
   end $L0
+  local.get 2   ; arg 2
+  i64.to_i64
+  local.set 4   ; $cast_8
   local.get 3   ; fd
   local.get 1   ; arg 1
-  local.get 2   ; arg 2
-  call.import 4   ; system_posix$sys_write
-  local.tee 4   ; written
+  local.get 4   ; $cast_8
+  call.import 13   ; system_posix$write
+  local.tee 5   ; written
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 7   ; system_posix$sys_last_errno
+    call.import 17   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 8   ; system_posix$sys_end_on_broken_pipe
-      local.get 4   ; written
+      call.import 18   ; system_runtime$vader_end_on_broken_pipe
+      local.get 5   ; written
       i64.to_i32
       return
     end $L2
-    local.get 4   ; written
+    local.get 5   ; written
     i64.to_i32
     return
   end $L1
-  local.get 4   ; written
+  local.get 5   ; written
   i64.to_i32
   return
 end
@@ -1165,7 +1172,7 @@ end
 
 fn 20 std_env$get_env (string) -> any
   local.get 0   ; arg 0
-  call.import 19   ; system_libc$sys_getenv
+  call.import 19   ; system_libc$getenv
   return
 end
 
@@ -1208,9 +1215,9 @@ fn 22 std_fs$remove (string,ref) -> any
   local.get 0   ; arg 0
   call 26   ; std_fs$has_nul
   if $L0 void
-    data.const 0 47   ; pool[0] std_io$IOError[]
+    data.const 0 50   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 47 safe   ; std_io$IOError[]
+    array.get 50 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 0   ; arg 0
@@ -1335,7 +1342,7 @@ fn 28 std_fs$system_remove (string,ref) -> any
   if $L1 void
   else
     local.get 0   ; arg 0
-    call.import 16   ; system_posix$sys_unlink
+    call.import 15   ; system_posix$unlink
     i32.const 0
     i32.eq
     string.const 10   ; "cannot remove file"
@@ -1380,7 +1387,7 @@ fn 29 std_fs$read_file_bytes (string,i64) -> ref
   local.get 3   ; __fallback_0
   local.tee 2   ; f
   struct.new 26   ; __defer_env_std_fs_1
-  make_closure 30 46   ; __defer_std_fs_0 fn
+  make_closure 30 49   ; __defer_std_fs_0 fn
   defer.push
   array.new 10 0   ; u8[]
   local.set 3   ; __fallback_0
@@ -1541,7 +1548,7 @@ end
 fn 32 std_fs$system_close (any) -> any
   local.get 0   ; arg 0
   call 42   ; std_fs$fd_of
-  call.import 15   ; system_posix$sys_close
+  call.import 14   ; system_posix$close
   i32.const 0
   i32.ne
   if $L0 void
@@ -1585,7 +1592,7 @@ fn 34 std_fs$stat_record (string,bool) -> ref
   local.get 0   ; arg 0
   local.get 3   ; $call_7
   local.get 2   ; cells
-  call.import 9   ; system_posix$sys_stat
+  call.import 8   ; system_posix$vader_stat
   i32.const 0
   i32.ne
   if $L0 void
@@ -1674,7 +1681,7 @@ fn 36 std_fs$system_size (any) -> i64
   local.get 0   ; arg 0
   call 42   ; std_fs$fd_of
   local.get 1   ; cells
-  call.import 10   ; system_posix$sys_fstat
+  call.import 9   ; system_posix$vader_fstat
   i32.const 0
   i32.ne
   if $L0 void
@@ -1791,19 +1798,26 @@ fn 38 std_fs$read_into (any,ref) -> any
 end
 
 fn 39 std_fs$system_read (any,ref,i64) -> any
+  local $call_3 i32
+  local $cast_4 u64
   local n i64
   loop $L0 void
     local.get 0   ; arg 0
     call 42   ; std_fs$fd_of
-    local.get 1   ; arg 1
+    local.set 3   ; $call_3
     local.get 2   ; arg 2
-    call.import 14   ; system_posix$sys_read
-    local.tee 3   ; n
+    i64.to_i64
+    local.set 4   ; $cast_4
+    local.get 3   ; $call_3
+    local.get 1   ; arg 1
+    local.get 4   ; $cast_4
+    call.import 12   ; system_posix$read
+    local.tee 5   ; n
     i64.const 0
     i64.ge
     if $L1 void
     else
-      call.import 7   ; system_posix$sys_last_errno
+      call.import 17   ; system_runtime$vader_last_errno
       i32.const 4
       i32.ne
       if $L2 void
@@ -1815,7 +1829,7 @@ fn 39 std_fs$system_read (any,ref,i64) -> any
       return
     end $L1
   end $L0
-  local.get 3   ; n
+  local.get 5   ; n
   retag 5   ; i64
   return
 end
@@ -1825,9 +1839,9 @@ fn 40 std_fs$refusal_of (string,ref) -> any
   local.get 0   ; arg 0
   call 26   ; std_fs$has_nul
   if $L0 void
-    data.const 0 47   ; pool[0] std_io$IOError[]
+    data.const 0 50   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 47 safe   ; std_io$IOError[]
+    array.get 50 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 1   ; arg 1
@@ -1918,7 +1932,7 @@ fn 41 std_fs$system_open (string,ref) -> any
   local.get 0   ; arg 0
   local.get 2   ; $call_2
   i32.const 438
-  call.import 18   ; system_posix$sys_open
+  call.import 7   ; system_posix$open
   local.tee 2   ; $call_2
   i32.const 0
   i32.lt
@@ -1936,7 +1950,7 @@ fn 41 std_fs$system_open (string,ref) -> any
     call 51   ; std_fs$is_directory_descriptor
     if $L2 void
       local.get 2   ; $call_2
-      call.import 15   ; system_posix$sys_close
+      call.import 14   ; system_posix$close
       drop
       i32.const 21
       call 52   ; std_fs$is_a_directory
@@ -2015,9 +2029,9 @@ fn 45 std_fs$read_dir (string) -> ref
   local.get 0   ; arg 0
   call 26   ; std_fs$has_nul
   if $L0 void
-    data.const 0 47   ; pool[0] std_io$IOError[]
+    data.const 0 50   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 47 safe   ; std_io$IOError[]
+    array.get 50 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 0   ; arg 0
@@ -2067,7 +2081,7 @@ end
 
 fn 46 std_fs$system_remove_directory (string) -> any
   local.get 0   ; arg 0
-  call.import 17   ; system_posix$sys_rmdir
+  call.import 16   ; system_posix$rmdir
   i32.const 0
   i32.eq
   string.const 21   ; "cannot remove directory"
@@ -2211,7 +2225,7 @@ fn 51 std_fs$is_directory_descriptor (i32) -> bool
   local.set 1   ; cells
   local.get 0   ; arg 0
   local.get 1   ; cells
-  call.import 10   ; system_posix$sys_fstat
+  call.import 9   ; system_posix$vader_fstat
   i32.const 0
   i32.eq
   if $L0 void
@@ -2245,7 +2259,7 @@ fn 53 std_fs$list_dir (string) -> ref
   local kind u8
   local $struct_26 ref
   local.get 0   ; arg 0
-  call 65   ; system_posix$sys_opendir
+  call 65   ; system_posix$opendir
   local.tee 1   ; d
   type_check 0   ; null
   if $L0 void
@@ -2255,13 +2269,13 @@ fn 53 std_fs$list_dir (string) -> ref
   end $L0
   local.get 1   ; d
   struct.new 41   ; __defer_env_std_fs_3
-  make_closure 54 46   ; __defer_std_fs_2 fn
+  make_closure 54 49   ; __defer_std_fs_2 fn
   defer.push
   array.new 39 0   ; std_fs$ListedEntry[]
   local.set 2   ; out
   loop $L1 void
     local.get 1   ; d
-    call 67   ; system_posix$sys_readdir
+    call 67   ; system_posix$readdir
     local.tee 4   ; __fallback_2
     type_check 0   ; null
     if $L2 void
@@ -2269,7 +2283,7 @@ fn 53 std_fs$list_dir (string) -> ref
       local.get 4   ; __fallback_2
       ref.cast 15   ; pointer
       local.tee 3   ; p
-      call.import 12   ; system_posix$dirent_name
+      call.import 10   ; system_posix$vader_dirent_name
       local.tee 5   ; name
       string.const 25   ; "."
       string.ne
@@ -2285,7 +2299,7 @@ fn 53 std_fs$list_dir (string) -> ref
         br $L1
       end $L4
       local.get 3   ; p
-      call.import 13   ; system_posix$dirent_type
+      call.import 11   ; system_posix$vader_dirent_type
       local.set 6   ; $call_23
       local.get 0   ; arg 0
       local.get 5   ; name
@@ -2310,7 +2324,7 @@ end
 fn 54 __defer_std_fs_2 (ref) -> void
   local.get 0   ; arg 0
   struct.get 41 0   ; __defer_env_std_fs_3.cap_0
-  call 66   ; system_posix$sys_closedir
+  call 66   ; system_posix$closedir
   drop
   return
 end
@@ -2359,9 +2373,9 @@ fn 56 std_fs$File$std_io$Writer$write (ref,any) -> any
   struct.get 24 1   ; std_fs$File.closed
   ref.cast 9   ; bool
   if $L0 void
-    data.const 1 47   ; pool[1] std_io$IOError[]
+    data.const 1 50   ; pool[1] std_io$IOError[]
     i64.const 0
-    array.get 47 safe   ; std_io$IOError[]
+    array.get 50 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 1   ; arg 1
@@ -2425,7 +2439,7 @@ end
 
 fn 57 std_fs$system_write (any,ref) -> any
   local $call_2 i32
-  local $len_3 i64
+  local $cast_4 u64
   local n i64
   loop $L0 void
     local.get 0   ; arg 0
@@ -2433,17 +2447,18 @@ fn 57 std_fs$system_write (any,ref) -> any
     local.set 2   ; $call_2
     local.get 1   ; arg 1
     array.len
-    local.set 3   ; $len_3
+    i64.to_i64
+    local.set 3   ; $cast_4
     local.get 2   ; $call_2
     local.get 1   ; arg 1
-    local.get 3   ; $len_3
-    call.import 4   ; system_posix$sys_write
+    local.get 3   ; $cast_4
+    call.import 13   ; system_posix$write
     local.tee 4   ; n
     i64.const 0
     i64.ge
     if $L1 void
     else
-      call.import 7   ; system_posix$sys_last_errno
+      call.import 17   ; system_runtime$vader_last_errno
       i32.const 4
       i32.ne
       if $L2 void
@@ -2473,7 +2488,7 @@ fn 58 std_io$failure_unless (bool,string) -> any
 end
 
 fn 59 std_io$last_io_error (string) -> ref
-  call.import 7   ; system_posix$sys_last_errno
+  call.import 17   ; system_runtime$vader_last_errno
   local.get 0   ; arg 0
   call 60   ; std_io$io_error_of
   return
@@ -2850,10 +2865,10 @@ fn 64 std_io$bytes_of (any) -> ref
   return
 end
 
-fn 65 system_posix$sys_opendir (string) -> ref
+fn 65 system_posix$opendir (string) -> ref
   local handed any
   local.get 0   ; arg 0
-  call.import 5   ; system_posix$sys_opendir$extern_import
+  call.import 4   ; system_posix$opendir$extern_import
   local.tee 1   ; handed
   type_check 0   ; null
   if $L0 void
@@ -2867,13 +2882,13 @@ fn 65 system_posix$sys_opendir (string) -> ref
   return
 end
 
-fn 66 system_posix$sys_closedir (ref) -> i32
+fn 66 system_posix$closedir (ref) -> i32
   local returned i32
   local.get 0   ; arg 0
   struct.get 13 1   ; std_core$CResource.freed
   ref.cast 9   ; bool
   if $L0 void
-    unreachable "`closedir`: `dir`, a `Dir`, was freed already"
+    unreachable "`closedir`: `dirp`, a `Dir`, was freed already"
   else
     local.get 0   ; arg 0
     struct.get 13 2   ; std_core$CResource.lent
@@ -2882,7 +2897,7 @@ fn 66 system_posix$sys_closedir (ref) -> i32
     else
       local.get 0   ; arg 0
       struct.get 13 0   ; std_core$CResource.address
-      call.import 6   ; system_posix$sys_closedir$extern_import
+      call.import 5   ; system_posix$closedir$extern_import
       local.set 1   ; returned
       local.get 0   ; arg 0
       bool.const true
@@ -2890,11 +2905,11 @@ fn 66 system_posix$sys_closedir (ref) -> i32
       local.get 1   ; returned
       return
     end $L1
-    unreachable "`closedir`: `dir`, a `Dir`, was only lent by C, which takes it back itself"
+    unreachable "`closedir`: `dirp`, a `Dir`, was only lent by C, which takes it back itself"
   end $L0
 end
 
-fn 67 system_posix$sys_readdir (ref) -> any
+fn 67 system_posix$readdir (ref) -> any
   local.get 0   ; arg 0
   struct.get 13 1   ; std_core$CResource.freed
   ref.cast 9   ; bool
@@ -2902,10 +2917,10 @@ fn 67 system_posix$sys_readdir (ref) -> any
   else
     local.get 0   ; arg 0
     struct.get 13 0   ; std_core$CResource.address
-    call.import 11   ; system_posix$sys_readdir$extern_import
+    call.import 6   ; system_posix$readdir$extern_import
     return
   end $L0
-  unreachable "`readdir`: `dir`, a `Dir`, was freed already"
+  unreachable "`readdir`: `dirp`, a `Dir`, was freed already"
 end
 
 fn 68 std_path$to_path (string) -> string

@@ -38,21 +38,22 @@ type 35 fn (2) -> 3
 type 36 struct std_iter$__gen_state_std_iter_0 { s0:8,s1:35,s2:8,s3:10,s4:2,state:2 }
 type 37 fn (32) -> 2
 type 38 struct std_iter$__gen_state_std_iter_5 { s0:30,s1:37,s2:30,s3:34,s4:32,state:2 }
-type 39 ref std_core$Iterator
-type 40 ref $genstate_filter
-type 41 ref $genstate_upto
-type 42 ref $genstate_indexed
-type 43 fn (4) -> 3
-type 44 ref $genstate_filter
-type 45 ref $genstate_zip
-type 46 fn (6) -> 3
-type 47 ref $genstate_filter
-type 48 ref $genstate_window
-type 49 fn (7) -> 2
-type 50 ref $genstate_map
-type 51 ref $genstate_after_yield
-type 52 ref $genstate_relay
-type 53 array 11
+type 39 scalar u64
+type 40 ref std_core$Iterator
+type 41 ref $genstate_filter
+type 42 ref $genstate_upto
+type 43 ref $genstate_indexed
+type 44 fn (4) -> 3
+type 45 ref $genstate_filter
+type 46 ref $genstate_zip
+type 47 fn (6) -> 3
+type 48 ref $genstate_filter
+type 49 ref $genstate_window
+type 50 fn (7) -> 2
+type 51 ref $genstate_map
+type 52 ref $genstate_after_yield
+type 53 ref $genstate_relay
+type 54 array 11
 string 0 "filter state, count: "
 string 1 "filter state, is_empty: "
 string 2 "filter state, last: "
@@ -74,9 +75,9 @@ string 17 "false"
 string 18 "\n"
 data 0 structs 11 0 1
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=19 param_types=14 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$sys_write headers=<unistd.h> result_type=5 param_types=2,19,5 param_c_out= param_by_address= (i32,ref,i64) -> i64
-import 2 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=2 () -> i32
-import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
+import 1 extern :write system_posix$write headers=<unistd.h> result_type=5 param_types=2,19,39 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
+import 2 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=2 result_c_type=int32_t () -> i32
+import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe headers=vader.h result_type=1 () -> void
 impl 9 std_core$Iterator
 impl 12 std_core$Iterator
 impl 13 std_core$Iterator
@@ -709,7 +710,7 @@ fn 13 snippet$composite_sources () -> void
   call 23   ; std_core$$array$Into$into__i32
   call 36   ; std_iter$indexed__i32
   local.set 0   ; $call_5
-  fn.ref 3 43   ; snippet$big fn
+  fn.ref 3 44   ; snippet$big fn
   local.set 1   ; $fn_ref_6
   local.get 0   ; $call_5
   local.get 1   ; $fn_ref_6
@@ -780,7 +781,7 @@ fn 13 snippet$composite_sources () -> void
   local.get 1   ; $fn_ref_6
   call 32   ; std_iter$zip__i32__i32
   local.set 0   ; $call_5
-  fn.ref 4 46   ; snippet$both_odd fn
+  fn.ref 4 47   ; snippet$both_odd fn
   local.set 1   ; $fn_ref_6
   local.get 0   ; $call_5
   local.get 1   ; $fn_ref_6
@@ -848,7 +849,7 @@ fn 13 snippet$composite_sources () -> void
   i64.const 2
   call 34   ; std_iter$window__i32
   local.set 0   ; $call_5
-  fn.ref 5 49   ; snippet$total fn
+  fn.ref 5 50   ; snippet$total fn
   local.set 1   ; $fn_ref_6
   local.get 0   ; $call_5
   local.get 1   ; $fn_ref_6
@@ -1100,9 +1101,9 @@ fn 15 snippet$$genstate_upto$Iterator$next (ref) -> any
           i32.eq
           if $L7 void
           else
-            data.const 0 53   ; pool[0] std_core$Stop[]
+            data.const 0 54   ; pool[0] std_core$Stop[]
             i64.const 0
-            array.get 53 safe   ; std_core$Stop[]
+            array.get 54 safe   ; std_core$Stop[]
             return
           end $L7
           local.get 0   ; arg 0
@@ -1282,9 +1283,9 @@ fn 16 snippet$$genstate_after_yield$Iterator$next (ref) -> any
                 i32.eq
                 if $L12 void
                 else
-                  data.const 0 53   ; pool[0] std_core$Stop[]
+                  data.const 0 54   ; pool[0] std_core$Stop[]
                   i64.const 0
-                  array.get 53 safe   ; std_core$Stop[]
+                  array.get 54 safe   ; std_core$Stop[]
                   return
                 end $L12
                 local.get 0   ; arg 0
@@ -1680,9 +1681,9 @@ fn 17 snippet$$genstate_relay$Iterator$next (ref) -> any
                             i32.eq
                             if $L19 void
                             else
-                              data.const 0 53   ; pool[0] std_core$Stop[]
+                              data.const 0 54   ; pool[0] std_core$Stop[]
                               i64.const 0
-                              array.get 53 safe   ; std_core$Stop[]
+                              array.get 54 safe   ; std_core$Stop[]
                               return
                             end $L19
                             local.get 0   ; arg 0
@@ -2025,9 +2026,9 @@ fn 24 std_core$__gen_state_std_core_0$Iterator$next (ref) -> any
           i32.eq
           if $L7 void
           else
-            data.const 0 53   ; pool[0] std_core$Stop[]
+            data.const 0 54   ; pool[0] std_core$Stop[]
             i64.const 0
-            array.get 53 safe   ; std_core$Stop[]
+            array.get 54 safe   ; std_core$Stop[]
             return
           end $L7
           local.get 0   ; arg 0
@@ -2119,6 +2120,7 @@ end
 
 fn 27 std_console$write_bytes (u8,ref,i64) -> i32
   local fd i32
+  local $cast_8 u64
   local written i64
   local.get 0   ; arg 0
   i32.const 0
@@ -2130,28 +2132,31 @@ fn 27 std_console$write_bytes (u8,ref,i64) -> i32
     i32.const 2
     local.set 3   ; fd
   end $L0
+  local.get 2   ; arg 2
+  i64.to_i64
+  local.set 4   ; $cast_8
   local.get 3   ; fd
   local.get 1   ; arg 1
-  local.get 2   ; arg 2
-  call.import 1   ; system_posix$sys_write
-  local.tee 4   ; written
+  local.get 4   ; $cast_8
+  call.import 1   ; system_posix$write
+  local.tee 5   ; written
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 2   ; system_posix$sys_last_errno
+    call.import 2   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 3   ; system_posix$sys_end_on_broken_pipe
-      local.get 4   ; written
+      call.import 3   ; system_runtime$vader_end_on_broken_pipe
+      local.get 5   ; written
       i64.to_i32
       return
     end $L2
-    local.get 4   ; written
+    local.get 5   ; written
     i64.to_i32
     return
   end $L1
-  local.get 4   ; written
+  local.get 5   ; written
   i64.to_i32
   return
 end
@@ -2378,9 +2383,9 @@ fn 33 std_iter$__gen_state_std_iter_3$Iterator$next (ref) -> ref
             i32.eq
             if $L8 void
             else
-              data.const 0 53   ; pool[0] std_core$Stop[]
+              data.const 0 54   ; pool[0] std_core$Stop[]
               i64.const 0
-              array.get 53 safe   ; std_core$Stop[]
+              array.get 54 safe   ; std_core$Stop[]
               return
             end $L8
             local.get 0   ; arg 0
@@ -2568,9 +2573,9 @@ fn 35 std_iter$__gen_state_std_iter_4$Iterator$next (ref) -> ref
             i32.eq
             if $L8 void
             else
-              data.const 0 53   ; pool[0] std_core$Stop[]
+              data.const 0 54   ; pool[0] std_core$Stop[]
               i64.const 0
-              array.get 53 safe   ; std_core$Stop[]
+              array.get 54 safe   ; std_core$Stop[]
               return
             end $L8
             local.get 0   ; arg 0
@@ -2839,9 +2844,9 @@ fn 37 std_iter$__gen_state_std_iter_1$Iterator$next (ref) -> ref
                         i32.eq
                         if $L14 void
                         else
-                          data.const 0 53   ; pool[0] std_core$Stop[]
+                          data.const 0 54   ; pool[0] std_core$Stop[]
                           i64.const 0
-                          array.get 53 safe   ; std_core$Stop[]
+                          array.get 54 safe   ; std_core$Stop[]
                           return
                         end $L14
                         local.get 0   ; arg 0
@@ -3066,9 +3071,9 @@ fn 39 std_iter$__gen_state_std_iter_2$Iterator$next (ref) -> ref
                           i32.eq
                           if $L16 void
                           else
-                            data.const 0 53   ; pool[0] std_core$Stop[]
+                            data.const 0 54   ; pool[0] std_core$Stop[]
                             i64.const 0
-                            array.get 53 safe   ; std_core$Stop[]
+                            array.get 54 safe   ; std_core$Stop[]
                             return
                           end $L16
                           local.get 0   ; arg 0
@@ -3299,9 +3304,9 @@ fn 41 std_iter$__gen_state_std_iter_0$Iterator$next (ref) -> any
                           i32.eq
                           if $L16 void
                           else
-                            data.const 0 53   ; pool[0] std_core$Stop[]
+                            data.const 0 54   ; pool[0] std_core$Stop[]
                             i64.const 0
-                            array.get 53 safe   ; std_core$Stop[]
+                            array.get 54 safe   ; std_core$Stop[]
                             return
                           end $L16
                           local.get 0   ; arg 0
@@ -3503,9 +3508,9 @@ fn 43 std_iter$__gen_state_std_iter_5$Iterator$next (ref) -> any
                       i32.eq
                       if $L13 void
                       else
-                        data.const 0 53   ; pool[0] std_core$Stop[]
+                        data.const 0 54   ; pool[0] std_core$Stop[]
                         i64.const 0
-                        array.get 53 safe   ; std_core$Stop[]
+                        array.get 54 safe   ; std_core$Stop[]
                         return
                       end $L13
                       local.get 0   ; arg 0

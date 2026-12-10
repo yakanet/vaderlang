@@ -66,3 +66,4 @@
     fn std_time$Monotonic$Equals$equals$guard
   system/posix
     struct system.posix.Pollfd  // system_posix$Pollfd
+    struct system.posix.Timespec  // system_posix$Timespec

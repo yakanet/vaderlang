@@ -9,9 +9,10 @@ type 6 scalar bool
 type 7 struct std_core$Buffer {  }
 type 8 scalar i64
 type 9 array 2
-type 10 array 5
-type 11 array 12
-type 12 scalar u16
+type 10 scalar u64
+type 11 array 5
+type 12 array 13
+type 13 scalar u16
 string 0 "fine"
 string 1 "missing"
 string 2 "later"
@@ -42,9 +43,9 @@ data 1 u16 hex"c8009401f701"
 data 2 structs 5 3 3 i32 00000000 strref 19 bool 00 i32 00000000 strref 20 bool 00 i32 00000000 strref 21 bool 00
 data 3 structs 5 3 3 i32 00000000 strref 22 bool 00 i32 00000000 strref 23 bool 00 i32 00000000 strref 24 bool 00
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=9 param_types=3 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$sys_write headers=<unistd.h> result_type=8 param_types=4,9,8 param_c_out= param_by_address= (i32,ref,i64) -> i64
-import 2 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=4 () -> i32
-import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
+import 1 extern :write system_posix$write headers=<unistd.h> result_type=8 param_types=4,9,10 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
+import 2 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=4 result_c_type=int32_t () -> i32
+import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe headers=vader.h result_type=1 () -> void
 impl 7 std_core$ByteAccess
 export main 2
 
@@ -87,25 +88,25 @@ fn 1 snippet$describe_reply (u8) -> string
   local $cast_18 i64
   local $data_const_25 ref
   local $field_28 bool
-  data.const 0 10   ; pool[0] snippet$StatusInfo[]
+  data.const 0 11   ; pool[0] snippet$StatusInfo[]
   local.set 1   ; $data_const_1
   local.get 0   ; arg 0
   u8.to_i64
   local.set 2   ; $cast_2
   local.get 1   ; $data_const_1
   local.get 2   ; $cast_2
-  array.get 10   ; snippet$StatusInfo[]
+  array.get 11   ; snippet$StatusInfo[]
   struct.get 5 0   ; snippet$StatusInfo.code
   ref.cast 4   ; i32
   local.set 3   ; __p_0
-  data.const 0 10   ; pool[0] snippet$StatusInfo[]
+  data.const 0 11   ; pool[0] snippet$StatusInfo[]
   local.set 1   ; $data_const_1
   local.get 0   ; arg 0
   u8.to_i64
   local.set 2   ; $cast_2
   local.get 1   ; $data_const_1
   local.get 2   ; $cast_2
-  array.get 10   ; snippet$StatusInfo[]
+  array.get 11   ; snippet$StatusInfo[]
   struct.get 5 1   ; snippet$StatusInfo.reason
   ref.cast 3   ; string
   local.tee 4   ; __p_1
@@ -141,14 +142,14 @@ fn 1 snippet$describe_reply (u8) -> string
   string.const 4   ; " retry="
   call 6   ; std_core$write_string_at
   local.set 2   ; $cast_2
-  data.const 0 10   ; pool[0] snippet$StatusInfo[]
+  data.const 0 11   ; pool[0] snippet$StatusInfo[]
   local.set 6   ; $data_const_25
   local.get 0   ; arg 0
   u8.to_i64
   local.set 5   ; $cast_18
   local.get 6   ; $data_const_25
   local.get 5   ; $cast_18
-  array.get 10   ; snippet$StatusInfo[]
+  array.get 11   ; snippet$StatusInfo[]
   struct.get 5 2   ; snippet$StatusInfo.retry
   ref.cast 6   ; bool
   local.set 7   ; $field_28
@@ -208,28 +209,28 @@ fn 2 snippet$main () -> i32
       local.get 3   ; __for_i_2
       array.get 9   ; u8[]
       local.set 4   ; s
-      data.const 1 11   ; pool[1] u16[]
+      data.const 1 12   ; pool[1] u16[]
       local.set 5   ; $data_const_13
       local.get 4   ; s
       u8.to_i64
       local.set 6   ; $cast_14
       local.get 5   ; $data_const_13
       local.get 6   ; $cast_14
-      array.get 11   ; u16[]
-      ref.cast 12   ; u16
+      array.get 12   ; u16[]
+      ref.cast 13   ; u16
       u16.to_i32
       local.set 7   ; __p_3
       local.get 4   ; s
       call 3   ; snippet$HttpStatus$std_core$Display$to_string
       local.set 8   ; __p_4
-      data.const 2 10   ; pool[2] snippet$StatusInfo[]
+      data.const 2 11   ; pool[2] snippet$StatusInfo[]
       local.set 9   ; $data_const_20
       local.get 4   ; s
       u8.to_i64
       local.set 10   ; $cast_21
       local.get 9   ; $data_const_20
       local.get 10   ; $cast_21
-      array.get 10   ; snippet$StatusInfo[]
+      array.get 11   ; snippet$StatusInfo[]
       struct.get 5 1   ; snippet$StatusInfo.reason
       ref.cast 3   ; string
       local.set 11   ; __p_5
@@ -308,14 +309,14 @@ fn 2 snippet$main () -> i32
       string.const 6   ; " code="
       call 6   ; std_core$write_string_at
       local.set 19   ; __off_8
-      data.const 2 10   ; pool[2] snippet$StatusInfo[]
+      data.const 2 11   ; pool[2] snippet$StatusInfo[]
       local.set 21   ; $data_const_53
       local.get 4   ; s
       u8.to_i64
       local.set 22   ; $cast_54
       local.get 21   ; $data_const_53
       local.get 22   ; $cast_54
-      array.get 10   ; snippet$StatusInfo[]
+      array.get 11   ; snippet$StatusInfo[]
       struct.get 5 0   ; snippet$StatusInfo.code
       ref.cast 4   ; i32
       i32.to_i64
@@ -359,14 +360,14 @@ fn 2 snippet$main () -> i32
       i64.add
       i64.to_i32
       local.set 7   ; __p_3
-      data.const 3 10   ; pool[3] snippet$StatusInfo[]
+      data.const 3 11   ; pool[3] snippet$StatusInfo[]
       local.set 5   ; $data_const_13
       local.get 4   ; s
       u8.to_i64
       local.set 6   ; $cast_14
       local.get 5   ; $data_const_13
       local.get 6   ; $cast_14
-      array.get 10   ; snippet$StatusInfo[]
+      array.get 11   ; snippet$StatusInfo[]
       struct.get 5 1   ; snippet$StatusInfo.reason
       ref.cast 3   ; string
       local.tee 8   ; __p_4
@@ -492,25 +493,25 @@ fn 2 snippet$main () -> i32
       br $L4
     end $L5
   end $L4
-  data.const 0 10   ; pool[0] snippet$StatusInfo[]
+  data.const 0 11   ; pool[0] snippet$StatusInfo[]
   local.set 0   ; statuses
   i32.const 1
   u8.to_i64
   local.set 2   ; __for_len_1
   local.get 0   ; statuses
   local.get 2   ; __for_len_1
-  array.get 10   ; snippet$StatusInfo[]
+  array.get 11   ; snippet$StatusInfo[]
   struct.get 5 1   ; snippet$StatusInfo.reason
   ref.cast 3   ; string
   local.set 8   ; __p_4
-  data.const 3 10   ; pool[3] snippet$StatusInfo[]
+  data.const 3 11   ; pool[3] snippet$StatusInfo[]
   local.set 0   ; statuses
   i32.const 1
   u8.to_i64
   local.set 2   ; __for_len_1
   local.get 0   ; statuses
   local.get 2   ; __for_len_1
-  array.get 10   ; snippet$StatusInfo[]
+  array.get 11   ; snippet$StatusInfo[]
   struct.get 5 1   ; snippet$StatusInfo.reason
   ref.cast 3   ; string
   local.set 11   ; __p_5
@@ -884,6 +885,7 @@ end
 
 fn 11 std_console$write_bytes (u8,ref,i64) -> i32
   local fd i32
+  local $cast_8 u64
   local written i64
   local.get 0   ; arg 0
   i32.const 0
@@ -895,28 +897,31 @@ fn 11 std_console$write_bytes (u8,ref,i64) -> i32
     i32.const 2
     local.set 3   ; fd
   end $L0
+  local.get 2   ; arg 2
+  i64.to_i64
+  local.set 4   ; $cast_8
   local.get 3   ; fd
   local.get 1   ; arg 1
-  local.get 2   ; arg 2
-  call.import 1   ; system_posix$sys_write
-  local.tee 4   ; written
+  local.get 4   ; $cast_8
+  call.import 1   ; system_posix$write
+  local.tee 5   ; written
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 2   ; system_posix$sys_last_errno
+    call.import 2   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 3   ; system_posix$sys_end_on_broken_pipe
-      local.get 4   ; written
+      call.import 3   ; system_runtime$vader_end_on_broken_pipe
+      local.get 5   ; written
       i64.to_i32
       return
     end $L2
-    local.get 4   ; written
+    local.get 5   ; written
     i64.to_i32
     return
   end $L1
-  local.get 4   ; written
+  local.get 5   ; written
   i64.to_i32
   return
 end

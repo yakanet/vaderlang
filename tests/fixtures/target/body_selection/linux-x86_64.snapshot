@@ -9,13 +9,13 @@ VADER_BUILD = .Debug
 
 # Selected body
 main$platform_tag <- main-posix.vader:7
-std_console$read_ready <- lib/std/console/console.vader:318
-std_console$stdin_ready_within <- lib/std/console/console.vader:457
-std_console$system_poll_stdin <- lib/std/console/console.vader:487
-std_console$write_bytes <- lib/std/console/console.vader:64
-std_console$write_text <- lib/std/console/console.vader:99
-std_io$io_error_of <- lib/std/io/io.vader:145
-std_io$last_io_error <- lib/std/io/io.vader:121
+std_console$read_ready <- lib/std/console/console.vader:319
+std_console$stdin_ready_within <- lib/std/console/console.vader:458
+std_console$system_poll_stdin <- lib/std/console/console.vader:488
+std_console$write_bytes <- lib/std/console/console.vader:65
+std_console$write_text <- lib/std/console/console.vader:100
+std_io$io_error_of <- lib/std/io/io.vader:146
+std_io$last_io_error <- lib/std/io/io.vader:122
 std_math$acos <- (extern)
 std_math$asin <- (extern)
 std_math$atan <- (extern)
@@ -37,6 +37,9 @@ std_math$trunc <- (extern)
 std_runtime_wait$wait_for <- lib/std/runtime/wait/wait.vader:42
 std_time$monotonic_ns <- lib/std/time/time.vader:86
 std_time$now_unix_ms <- lib/std/time/time.vader:53
+system_posix$chmod <- lib/system/posix/file_system.vader:123
+system_posix$mkdir <- lib/system/posix/file_system.vader:63
+system_posix$poll <- lib/system/posix/poll.vader:40
 system_wasi$drop_future <- (no body)
 system_wasi$drop_stream <- (no body)
 system_wasi$read <- (no body)

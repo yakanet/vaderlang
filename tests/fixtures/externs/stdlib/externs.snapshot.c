@@ -1,25 +1,27 @@
 /* CLOCK (system/posix): <time.h> */
-int32_t clock_gettime(int32_t clock_id, void* ts);  // system_posix$sys_clock_gettime
-int32_t nanosleep(const void* req, void* rem);  // system_posix$sys_nanosleep
+int32_t clock_gettime(clockid_t clock_id, struct timespec* tp);  // system_posix$clock_gettime
+int32_t nanosleep(const struct timespec* rqtp, struct timespec* rmtp);  // system_posix$nanosleep
 
 /* DARWIN (system/darwin): <mach-o/dyld.h>, <mach/mach.h> */
-int32_t _NSGetExecutablePath(void* buf, void* size);  // system_darwin$ns_get_executable_path$extern_import
+int32_t _NSGetExecutablePath(void* buf, uint32_t* bufsize);  // system_darwin$ns_get_executable_path$extern_import
 uint32_t mach_task_self(void);  // system_darwin$mach_task_self
-int32_t task_info(uint32_t task, uint32_t flavor, void* info, void* count);  // system_darwin$task_info$extern_import
+kern_return_t task_info(task_name_t target_task, task_flavor_t flavor, void* task_info_out, mach_msg_type_number_t* task_info_out_cnt);  // system_darwin$task_info$extern_import
 
 /* ENVIRONMENT (system/posix): <stdlib.h> */
-int32_t setenv(const char* name, const char* value, int32_t overwrite);  // system_posix$sys_setenv
-int32_t unsetenv(const char* name);  // system_posix$sys_unsetenv
+int32_t setenv(const char* name, const char* value, int32_t overwrite);  // system_posix$setenv
+int32_t unsetenv(const char* name);  // system_posix$unsetenv
 
 /* FILE_SYSTEM (system/posix): <dirent.h>, <fcntl.h>, <stdlib.h>, <sys/stat.h> */
-int32_t chmod(const char* path, uint32_t mode);  // system_posix$sys_chmod
-int32_t closedir(void* dir);  // system_posix$sys_closedir$extern_import
-int32_t fcntl(int32_t fd, int32_t cmd, ...);  // system_posix$sys_fcntl, variadic: int32_t arg
-int32_t mkdir(const char* path, uint32_t mode);  // system_posix$sys_mkdir
-int32_t open(const char* path, int32_t flags, ...);  // system_posix$sys_open, variadic: int32_t mode
-void* opendir(const char* path);  // system_posix$sys_opendir$extern_import
-void* readdir(void* dir);  // system_posix$sys_readdir$extern_import
-void* realpath(const char* path, void* resolved);  // system_posix$sys_realpath
+int32_t chmod(const char* file, mode_t mode);  // system_posix$chmod_darwin
+int32_t chmod(const char* file, mode_t mode);  // system_posix$chmod_linux
+int32_t closedir(void* dirp);  // system_posix$closedir$extern_import
+int32_t fcntl(int32_t fd, int32_t cmd, ...);  // system_posix$fcntl, variadic: int32_t arg
+int32_t mkdir(const char* path, mode_t mode);  // system_posix$mkdir_darwin
+int32_t mkdir(const char* path, mode_t mode);  // system_posix$mkdir_linux
+int32_t open(const char* file, int32_t oflag, ...);  // system_posix$open, variadic: int32_t mode
+void* opendir(const char* name);  // system_posix$opendir$extern_import
+void* readdir(void* dirp);  // system_posix$readdir$extern_import
+const char* realpath(const char* name, void* resolved);  // system_posix$realpath
 
 /* KERNEL32 (system/windows), library kernel32: <windows.h> */
 bool CloseHandle(void* h_object);  // system_windows$close_handle$extern_import
@@ -75,9 +77,9 @@ bool WriteConsoleW(void* console_output, const void* buffer, DWORD number_of_cha
 bool WriteFile(void* h_file, const void* lp_buffer, DWORD n_number_of_bytes_to_write, DWORD* lp_number_of_bytes_written, void* lp_overlapped);  // system_windows$write_file$extern_import
 
 /* LIBC (system/libc): <stdio.h>, <stdlib.h> */
-void free(void* p);  // system_libc$sys_free
-const char* getenv(const char* name);  // system_libc$sys_getenv
-int32_t rename(const char* from, const char* to);  // system_libc$sys_rename
+void free(void* arg0);  // system_libc$free
+const char* getenv(const char* name);  // system_libc$getenv
+int32_t rename(const char* old, const char* new);  // system_libc$rename
 
 /* LIBM (std/math): <math.h> */
 double acos(double x);  // std_math$acos
@@ -100,73 +102,74 @@ double tan(double x);  // std_math$tan
 double trunc(double x);  // std_math$trunc
 
 /* POLL (system/posix): <poll.h> */
-int32_t poll(struct pollfd* fds, uint64_t nfds, int32_t timeout_ms);  // system_posix$sys_poll_one
+int32_t poll(struct pollfd* fds, nfds_t nfds, int32_t timeout);  // system_posix$poll_darwin
+int32_t poll(struct pollfd* fds, nfds_t nfds, int32_t timeout);  // system_posix$poll_linux
 
 /* RESOURCE (system/posix): <sys/resource.h> */
-int32_t getrusage(int32_t who, void* usage);  // system_posix$sys_getrusage
+int32_t getrusage(int32_t who, void* usage);  // system_posix$getrusage
 
-/* SOCKET (system/posix): <netinet/in.h>, <sys/socket.h> */
-int32_t accept(int32_t fd, void* address, void* length);  // system_posix$sys_accept
-int32_t bind(int32_t fd, const void* address, uint32_t length);  // system_posix$sys_bind
-int32_t connect(int32_t fd, const void* address, uint32_t length);  // system_posix$sys_connect
-int32_t getpeername(int32_t fd, void* address, void* length);  // system_posix$sys_getpeername$extern_import
-int32_t getsockname(int32_t fd, void* address, void* length);  // system_posix$sys_getsockname$extern_import
-int32_t getsockopt(int32_t fd, int32_t level, int32_t name, void* value, void* length);  // system_posix$sys_getsockopt$extern_import
-int32_t listen(int32_t fd, int32_t backlog);  // system_posix$sys_listen
-int32_t setsockopt(int32_t fd, int32_t level, int32_t name, const int32_t* value, uint32_t length);  // system_posix$sys_setsockopt
-int32_t shutdown(int32_t fd, int32_t how);  // system_posix$sys_shutdown
-int32_t socket(int32_t domain, int32_t kind, int32_t protocol);  // system_posix$sys_socket
+/* SOCKET (system/posix): <sys/socket.h>, <netinet/in.h>, <netinet/tcp.h> */
+int32_t accept(int32_t fd, void* addr, void* addr_len);  // system_posix$accept
+int32_t bind(int32_t fd, const void* addr, socklen_t len);  // system_posix$bind
+int32_t connect(int32_t fd, const void* addr, socklen_t len);  // system_posix$connect
+int32_t getpeername(int32_t fd, void* addr, socklen_t* len);  // system_posix$getpeername$extern_import
+int32_t getsockname(int32_t fd, void* addr, socklen_t* len);  // system_posix$getsockname$extern_import
+int32_t getsockopt(int32_t fd, int32_t level, int32_t optname, void* optval, socklen_t* optlen);  // system_posix$getsockopt$extern_import
+int32_t listen(int32_t fd, int32_t n);  // system_posix$listen
+int32_t setsockopt(int32_t fd, int32_t level, int32_t optname, const int32_t* optval, socklen_t optlen);  // system_posix$setsockopt
+int32_t shutdown(int32_t fd, int32_t how);  // system_posix$shutdown
+int32_t socket(int32_t domain, int32_t type_value, int32_t protocol);  // system_posix$socket
 
 /* SPAWN (system/posix): <signal.h>, <spawn.h>, <string.h>, <sys/wait.h> */
-int32_t kill(int32_t pid, int32_t sig);  // system_posix$sys_kill
-int32_t posix_spawn_file_actions_addchdir_np(void* actions, const char* path);  // system_posix$sys_spawn_actions_addchdir
-int32_t posix_spawn_file_actions_addclose(void* actions, int32_t fd);  // system_posix$sys_spawn_actions_addclose
-int32_t posix_spawn_file_actions_adddup2(void* actions, int32_t fd, int32_t newfd);  // system_posix$sys_spawn_actions_adddup2
-int32_t posix_spawn_file_actions_destroy(void* actions);  // system_posix$sys_spawn_actions_destroy
-int32_t posix_spawn_file_actions_init(void* actions);  // system_posix$sys_spawn_actions_init
-int32_t posix_spawnp(void* pid, const char* file, const void* actions, void* attrp, const void* argv, const void* envp);  // system_posix$sys_posix_spawnp$extern_import
-void* strdup(const char* s);  // system_posix$sys_strdup
-int32_t waitpid(int32_t pid, void* status, int32_t options);  // system_posix$sys_waitpid$extern_import
-int32_t waitpid(int32_t pid, void* status, int32_t options);  // system_posix$sys_waitpid_blocking$extern_import
+int32_t kill(pid_t pid, int32_t sig);  // system_posix$kill
+int32_t posix_spawn_file_actions_addchdir_np(void* file_actions, const char* path);  // system_posix$posix_spawn_file_actions_addchdir_np
+int32_t posix_spawn_file_actions_addclose(void* file_actions, int32_t fd);  // system_posix$posix_spawn_file_actions_addclose
+int32_t posix_spawn_file_actions_adddup2(void* file_actions, int32_t fd, int32_t newfd);  // system_posix$posix_spawn_file_actions_adddup2
+int32_t posix_spawn_file_actions_destroy(void* file_actions);  // system_posix$posix_spawn_file_actions_destroy
+int32_t posix_spawn_file_actions_init(void* file_actions);  // system_posix$posix_spawn_file_actions_init
+int32_t posix_spawnp(pid_t* pid, const char* file, const void* file_actions, void* attrp, const void* argv, const void* envp);  // system_posix$posix_spawnp$extern_import
+void* strdup(const char* s1);  // system_posix$strdup
+pid_t waitpid(pid_t pid, void* stat_loc, int32_t options);  // system_posix$waitpid$extern_import
+pid_t waitpid(pid_t pid, void* stat_loc, int32_t options);  // system_posix$waitpid_blocking$extern_import
 
 /* TERMINAL (system/posix): <sys/ioctl.h>, <termios.h> */
-void cfmakeraw(void* buf);  // system_posix$sys_cfmakeraw
-int32_t ioctl(int32_t fd, uint64_t request, ...);  // system_posix$sys_ioctl_winsize, variadic: struct winsize* ws
-int32_t tcgetattr(int32_t fd, void* buf);  // system_posix$sys_tcgetattr
-int32_t tcsetattr(int32_t fd, int32_t action, const void* buf);  // system_posix$sys_tcsetattr
+void cfmakeraw(void* termios_p);  // system_posix$cfmakeraw
+int32_t ioctl(int32_t fd, uint64_t request, ...);  // system_posix$ioctl_winsize, variadic: struct winsize* ws
+int32_t tcgetattr(int32_t fd, void* termios_p);  // system_posix$tcgetattr
+int32_t tcsetattr(int32_t fd, int32_t optional_actions, const void* termios_p);  // system_posix$tcsetattr
 
 /* UNISTD (system/posix): <unistd.h> */
-int32_t access(const char* path, int32_t mode);  // system_posix$sys_access
-int32_t chdir(const char* path);  // system_posix$sys_chdir
-int32_t close(int32_t fd);  // system_posix$sys_close
-void* getcwd(void* buf, int64_t size);  // system_posix$sys_getcwd
-int32_t getpid(void);  // system_posix$sys_getpid
-int32_t isatty(int32_t fd);  // system_posix$sys_isatty
-int64_t lseek(int32_t fd, int64_t offset, int32_t whence);  // system_posix$sys_lseek
-int32_t pipe(void* fds);  // system_posix$sys_pipe
-int64_t read(int32_t fd, void* buf, int64_t count);  // system_posix$sys_read
-int64_t readlink(const char* path, void* buf, int64_t size);  // system_posix$sys_readlink
-int32_t rmdir(const char* path);  // system_posix$sys_rmdir
-int32_t symlink(const char* target, const char* link);  // system_posix$sys_symlink
-int64_t sysconf(int32_t name);  // system_posix$sys_sysconf
-int32_t unlink(const char* path);  // system_posix$sys_unlink
-int64_t write(int32_t fd, const void* buf, int64_t count);  // system_posix$sys_write
+int32_t access(const char* name, int32_t type_value);  // system_posix$access
+int32_t chdir(const char* path);  // system_posix$chdir
+int32_t close(int32_t fd);  // system_posix$close
+const char* getcwd(void* buf, size_t size);  // system_posix$getcwd
+pid_t getpid(void);  // system_posix$getpid
+int32_t isatty(int32_t fd);  // system_posix$isatty
+off_t lseek(int32_t fd, off_t offset, int32_t whence);  // system_posix$lseek
+int32_t pipe(void* pipedes);  // system_posix$pipe
+ssize_t read(int32_t fd, void* buf, size_t nbytes);  // system_posix$read
+ssize_t readlink(const char* path, void* buf, size_t len);  // system_posix$readlink
+int32_t rmdir(const char* path);  // system_posix$rmdir
+int32_t symlink(const char* from, const char* to);  // system_posix$symlink
+int64_t sysconf(int32_t name);  // system_posix$sysconf
+int32_t unlink(const char* name);  // system_posix$unlink
+ssize_t write(int32_t fd, const void* buf, size_t nbyte);  // system_posix$write
 
 /* VADER_RUNTIME (system/posix): vader.h */
-const char* vader_dirent_name(void* ent);  // system_posix$dirent_name
-int32_t vader_dirent_type(void* ent);  // system_posix$dirent_type
-void vader_end_on_broken_pipe(void);  // system_posix$sys_end_on_broken_pipe
-const char* vader_environ_entry(int64_t index);  // system_posix$sys_environ_entry
-int32_t vader_fstat(int32_t fd, void* out);  // system_posix$sys_fstat
-int32_t vader_last_errno(void);  // system_posix$sys_last_errno
-int32_t vader_resolve(const char* host, void* out, int64_t capacity);  // system_posix$sys_resolve
-int32_t vader_stat(const char* path, int32_t follow_links, void* out);  // system_posix$sys_stat
+const char* vader_dirent_name(void* ent);  // system_posix$vader_dirent_name
+int32_t vader_dirent_type(void* ent);  // system_posix$vader_dirent_type
+int32_t vader_fstat(int32_t fd, int64_t* out);  // system_posix$vader_fstat
+int32_t vader_stat(const char* path, int32_t follow_links, int64_t* out);  // system_posix$vader_stat
+
+/* VADER_RUNTIME (system/runtime): vader.h */
+void vader_end_on_broken_pipe(void);  // system_runtime$vader_end_on_broken_pipe
+const char* vader_environ_entry(int64_t index);  // system_runtime$vader_environ_entry
+int32_t vader_last_errno(void);  // system_runtime$vader_last_errno
+int32_t vader_resolve(const char* host, uint8_t* out, int64_t capacity);  // system_runtime$vader_resolve
 
 /* VADER_RUNTIME (system/windows): vader.h */
 int64_t vader_console_read(void* buf, int64_t max);  // system_windows$vader_console_read
-const char* vader_environ_entry(int64_t index);  // system_windows$vader_environ_entry
 bool vader_overlapped_pipe(void* read_end, void* write_end);  // system_windows$vader_overlapped_pipe$extern_import
-int32_t vader_resolve(const char* host, uint8_t* out, int64_t capacity);  // system_windows$vader_resolve
 void* vader_socket_event(int64_t socket);  // system_windows$vader_socket_event$extern_import
 void vader_socket_forget(int64_t socket);  // system_windows$vader_socket_forget
 bool vader_stdin_await_reader(int32_t timeout_ms);  // system_windows$vader_stdin_await_reader

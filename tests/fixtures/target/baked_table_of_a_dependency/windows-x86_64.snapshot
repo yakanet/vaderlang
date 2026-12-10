@@ -9,21 +9,21 @@ VADER_BUILD = .Debug
 
 # Selected body
 main$pad <- main.vader:16
-std_console$read_ready <- lib/std/console/console.vader:336
-std_console$stdin_ready_within <- lib/std/console/console.vader:457
-std_console$system_poll_stdin <- lib/std/console/console.vader:501
-std_console$write_bytes <- lib/std/console/console.vader:78
-std_console$write_text <- lib/std/console/console.vader:102
-std_env$current_executable_location <- lib/std/env/env.vader:232
-std_env$get_env <- lib/std/env/env.vader:41
+std_console$read_ready <- lib/std/console/console.vader:337
+std_console$stdin_ready_within <- lib/std/console/console.vader:458
+std_console$system_poll_stdin <- lib/std/console/console.vader:502
+std_console$write_bytes <- lib/std/console/console.vader:79
+std_console$write_text <- lib/std/console/console.vader:103
+std_env$current_executable_location <- lib/std/env/env.vader:234
+std_env$get_env <- lib/std/env/env.vader:42
 std_env$system_current_working_directory <- lib/std/env/env.vader:273
-std_env$system_environ_entry <- lib/std/env/env.vader:94
+std_env$system_environ_entry <- lib/std/env/env.vader:92
 std_env$system_set_current_working_directory <- lib/std/env/env.vader:312
-std_env$system_set_env <- lib/std/env/env.vader:157
-std_env$system_unset_env <- lib/std/env/env.vader:172
+std_env$system_set_env <- lib/std/env/env.vader:155
+std_env$system_unset_env <- lib/std/env/env.vader:170
 std_env$temp_dir <- lib/std/env/env.vader:345
-std_io$io_error_of <- lib/std/io/io.vader:149
-std_io$last_io_error <- lib/std/io/io.vader:124
+std_io$io_error_of <- lib/std/io/io.vader:150
+std_io$last_io_error <- lib/std/io/io.vader:125
 std_math$acos <- (extern)
 std_math$asin <- (extern)
 std_math$atan <- (extern)
@@ -50,6 +50,9 @@ std_tty$probe_tty <- lib/std/tty/tty.vader:67
 std_tty$raw_mode_begin <- lib/std/tty/raw.vader:103
 std_tty$raw_mode_end <- lib/std/tty/raw.vader:130
 std_tty$renders_unicode <- lib/std/tty/tty.vader:90
+system_posix$chmod <- (no body)
+system_posix$mkdir <- (no body)
+system_posix$poll <- (no body)
 system_wasi$drop_future <- (no body)
 system_wasi$drop_stream <- (no body)
 system_wasi$read <- (no body)

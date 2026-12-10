@@ -65,7 +65,7 @@ export peak_resident_bytes :: fn() -> i64 | null = null
 @target(.Linux, .Darwin)
 peak_resident_bytes :: fn() -> i64 | null {
     usage: i64[]: [0] * RUSAGE_CELLS
-    if sys_getrusage(RUSAGE_SELF, usage) != 0 {
+    if getrusage(RUSAGE_SELF, usage) != 0 {
         return null
     }
     return usage[RU_MAXRSS_CELL] * RU_MAXRSS_UNIT
@@ -98,7 +98,7 @@ resident_bytes :: fn() -> i64 | null {
         return peak_resident_bytes()
     }
     pages :: parse_int_in_base(fields[1], 10) else return peak_resident_bytes()
-    return pages * sys_sysconf(SC_PAGESIZE)
+    return pages * sysconf(_SC_PAGESIZE)
 }
 
 // ---------------------------------------------------------------------- tests

@@ -29,11 +29,12 @@ type 26 scalar u8
 type 27 array 26
 type 28 struct std_core$Site__AnyObject { function:18,module:18,file:18,line:3,column:3,marker:11 }
 type 29 scalar bool
-type 30 fn (8) -> 3
-type 31 array 13
-type 32 array 19
-type 33 array 20
-type 34 array 24
+type 30 scalar u64
+type 31 fn (8) -> 3
+type 32 array 13
+type 33 array 19
+type 34 array 20
+type 35 array 24
 string 0 "fib"
 string 1 "snippet"
 string 2 "tests/snippets/interceptors_nest_in_written_order/_main.vader"
@@ -57,9 +58,9 @@ global 5 6 snippet add$$layer.instance
 global 6 3 snippet add$$layer2.state
 global 7 7 snippet add$$layer2.instance
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=27 param_types=18 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$sys_write headers=<unistd.h> result_type=2 param_types=3,27,2 param_c_out= param_by_address= (i32,ref,i64) -> i64
-import 2 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=3 () -> i32
-import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
+import 1 extern :write system_posix$write headers=<unistd.h> result_type=2 param_types=3,27,30 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
+import 2 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=3 result_c_type=int32_t () -> i32
+import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe headers=vader.h result_type=1 () -> void
 impl 25 std_core$ByteAccess
 export main 1
 
@@ -262,7 +263,7 @@ fn 7 snippet$add (i32,i32) -> i32
   local.get 1   ; arg 1
   struct.new 8   ; __Tuple_i32_i32_3103e027
   local.set 4   ; $struct_10
-  fn.ref 15 30   ; __lambda_snippet_2 fn
+  fn.ref 15 31   ; __lambda_snippet_2 fn
   local.set 5   ; $fn_ref_11
   local.get 3   ; $field_8
   local.get 2   ; layer
@@ -322,7 +323,7 @@ fn 9 snippet$add$$proceed2 (i32,i32) -> i32
   local.get 1   ; arg 1
   struct.new 8   ; __Tuple_i32_i32_3103e027
   local.set 4   ; $struct_10
-  fn.ref 17 30   ; __lambda_snippet_3 fn
+  fn.ref 17 31   ; __lambda_snippet_3 fn
   local.set 5   ; $fn_ref_11
   local.get 3   ; $field_8
   local.get 2   ; layer
@@ -335,13 +336,13 @@ end
 fn 10 snippet$fib$$layer$singleton () -> ref
   local $idx_2 ref
   local $idx_10 ref
-  data.const 0 31   ; pool[0] snippet$Trace__i64__i64[]
+  data.const 0 32   ; pool[0] snippet$Trace__i64__i64[]
   i64.const 0
-  array.get 31 safe   ; snippet$Trace__i64__i64[]
+  array.get 32 safe   ; snippet$Trace__i64__i64[]
   local.set 0   ; $idx_2
-  data.const 1 32   ; pool[1] snippet$Traced[]
+  data.const 1 33   ; pool[1] snippet$Traced[]
   i64.const 0
-  array.get 32 safe   ; snippet$Traced[]
+  array.get 33 safe   ; snippet$Traced[]
   local.set 1   ; $idx_10
   string.const 0   ; "fib"
   string.const 1   ; "snippet"
@@ -369,9 +370,9 @@ fn 12 snippet$fib$$layer2$singleton () -> ref
   i64.const 0
   struct.new 17   ; snippet$Count__i64__i64
   local.set 0   ; $struct_1
-  data.const 2 33   ; pool[2] snippet$Counted[]
+  data.const 2 34   ; pool[2] snippet$Counted[]
   i64.const 0
-  array.get 33 safe   ; snippet$Counted[]
+  array.get 34 safe   ; snippet$Counted[]
   local.set 1   ; $idx_9
   string.const 0   ; "fib"
   string.const 1   ; "snippet"
@@ -399,9 +400,9 @@ fn 14 snippet$add$$layer$singleton () -> ref
   i64.const 0
   struct.new 23   ; snippet$Count___Any__Any___i32
   local.set 0   ; $struct_1
-  data.const 2 33   ; pool[2] snippet$Counted[]
+  data.const 2 34   ; pool[2] snippet$Counted[]
   i64.const 0
-  array.get 33 safe   ; snippet$Counted[]
+  array.get 34 safe   ; snippet$Counted[]
   local.set 1   ; $idx_9
   string.const 3   ; "add"
   string.const 1   ; "snippet"
@@ -437,13 +438,13 @@ end
 fn 16 snippet$add$$layer2$singleton () -> ref
   local $idx_2 ref
   local $idx_10 ref
-  data.const 3 34   ; pool[3] snippet$Trace___Any__Any___i32[]
+  data.const 3 35   ; pool[3] snippet$Trace___Any__Any___i32[]
   i64.const 0
-  array.get 34 safe   ; snippet$Trace___Any__Any___i32[]
+  array.get 35 safe   ; snippet$Trace___Any__Any___i32[]
   local.set 0   ; $idx_2
-  data.const 1 32   ; pool[1] snippet$Traced[]
+  data.const 1 33   ; pool[1] snippet$Traced[]
   i64.const 0
-  array.get 32 safe   ; snippet$Traced[]
+  array.get 33 safe   ; snippet$Traced[]
   local.set 1   ; $idx_10
   string.const 3   ; "add"
   string.const 1   ; "snippet"
@@ -954,6 +955,7 @@ end
 
 fn 28 std_console$write_bytes (u8,ref,i64) -> i32
   local fd i32
+  local $cast_8 u64
   local written i64
   local.get 0   ; arg 0
   i32.const 0
@@ -965,28 +967,31 @@ fn 28 std_console$write_bytes (u8,ref,i64) -> i32
     i32.const 2
     local.set 3   ; fd
   end $L0
+  local.get 2   ; arg 2
+  i64.to_i64
+  local.set 4   ; $cast_8
   local.get 3   ; fd
   local.get 1   ; arg 1
-  local.get 2   ; arg 2
-  call.import 1   ; system_posix$sys_write
-  local.tee 4   ; written
+  local.get 4   ; $cast_8
+  call.import 1   ; system_posix$write
+  local.tee 5   ; written
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 2   ; system_posix$sys_last_errno
+    call.import 2   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 3   ; system_posix$sys_end_on_broken_pipe
-      local.get 4   ; written
+      call.import 3   ; system_runtime$vader_end_on_broken_pipe
+      local.get 5   ; written
       i64.to_i32
       return
     end $L2
-    local.get 4   ; written
+    local.get 5   ; written
     i64.to_i32
     return
   end $L1
-  local.get 4   ; written
+  local.get 5   ; written
   i64.to_i32
   return
 end

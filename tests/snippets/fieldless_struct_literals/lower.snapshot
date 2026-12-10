@@ -140,6 +140,8 @@
     fn std_time$Duration$Equals$equals$guard
     fn std_time$Monotonic$Equals$equals
     fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    struct system.posix.Timespec  // system_posix$Timespec
 
 # Diagnostics
 [27:52] warning[W0020] identity comparison of a struct with no field: test `Pin<i32>` with `is` ; compared by identity, a struct with no field gets an allocation at every literal

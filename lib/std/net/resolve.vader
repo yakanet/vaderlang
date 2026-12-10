@@ -10,7 +10,7 @@ module "std/net"
 
 import "std/io"
 import "std/string"
-import "system/posix"
+import "system/runtime"
 import "system/windows"
 
 /// The addresses `host` stands for, each given `port`, in the order the system
@@ -67,12 +67,12 @@ system_resolve :: fn(host: string, port: u16) -> SocketAddress[] | IOError {
 }
 
 // Have the system's resolver write the addresses of `host` into `slots`: how
-// many, or a negative code, as `sys_resolve` says.
+// many, or a negative code, as `vader_resolve` says.
 @target
 resolve_into :: fn(host: string, slots: u8[]) -> i32
 
 @target(.Linux, .Darwin)
-resolve_into :: fn(host: string, slots: u8[]) -> i32 = sys_resolve(host, slots, slots.len())
+resolve_into :: fn(host: string, slots: u8[]) -> i32 = vader_resolve(host, slots, slots.len())
 
 @target(.Windows)
 resolve_into :: fn(host: string, slots: u8[]) -> i32 {

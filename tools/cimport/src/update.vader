@@ -87,6 +87,11 @@ export updated_module :: fn(
     known :: Map<string, Decl> {}
     for d in mine.program.decls {
         known[key_of(d)] = d
+        // A name the module declares is taken, whatever its declaration binds.
+        name :: decl_name(d)
+        if name != "" {
+            known[name] = d
+        }
     }
     conflicts: string[]: []
     for f in mine.program.decls.filter_is<FnDecl>() {
@@ -532,6 +537,14 @@ test_update_leaves_an_extern_of_another_header_alone :: fn() -> void {
 test_update_knows_an_extern_by_its_named_symbol :: fn() -> void {
     named :: EDITED.replace("@extern(LIB, \"db_close\")", "@extern(LIB, symbol = \"db_close\")")
     assert_eq(updated_text(named, GENERATED).added.join(","), "extern db_count")
+}
+
+@test
+test_update_adds_no_dispatch_under_a_name_an_extern_takes :: fn() -> void {
+    extern :: "@extern(LIB, \"db_open\")\nexport db_open :: fn(path: string) -> Db | null\n"
+    dispatch :: "@target\nexport db_open :: fn(path: string) -> Db | null\n"
+    generated :: GENERATED.replace(extern, dispatch)
+    assert_eq(updated_text(EDITED, generated).added.join(","), "extern db_count")
 }
 
 // A module of `body` after the `CLibrary`, as the developer or cimport wrote it.

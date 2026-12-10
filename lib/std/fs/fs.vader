@@ -123,7 +123,7 @@ export write_file :: fn(path: string, content: u8[] | string) -> void | IOError 
 mkdir_one :: fn(path: string) -> bool = false
 
 @target(.Linux, .Darwin)
-mkdir_one :: fn(path: string) -> bool = sys_mkdir(path, 0o777) == 0 || system_is_dir(path)
+mkdir_one :: fn(path: string) -> bool = mkdir(path, 0o777) == 0 || system_is_dir(path)
 
 @target(.Windows)
 mkdir_one :: fn(path: string) -> bool = create_directory_w(to_wide(path), null) || system_is_dir(path)
@@ -171,7 +171,7 @@ export create_dir :: fn(path: string) -> void | IOError {
 mkdir_new :: fn(path: string) -> bool = false
 
 @target(.Linux, .Darwin)
-mkdir_new :: fn(path: string) -> bool = sys_mkdir(path, 0o777) == 0
+mkdir_new :: fn(path: string) -> bool = mkdir(path, 0o777) == 0
 
 @target(.Windows)
 mkdir_new :: fn(path: string) -> bool = create_directory_w(to_wide(path), null)
@@ -245,7 +245,7 @@ export exists :: fn(path: string) -> bool = system_exists(in_working_directory(p
 system_exists :: fn(path: string) -> bool = false
 
 @target(.Linux, .Darwin)
-system_exists :: fn(path: string) -> bool = sys_access(path, F_OK) == 0
+system_exists :: fn(path: string) -> bool = access(path, F_OK) == 0
 
 // The attribute query, NOT an open. The Windows CRT refuses to open a directory
 // as a file, so an `fopen`-shaped check reports every directory as missing,
@@ -273,7 +273,7 @@ system_is_dir :: fn(path: string) -> bool = false
 @target(.Linux, .Darwin)
 system_is_dir :: fn(path: string) -> bool {
     cells: i64[]: [0] * STAT_CELLS
-    return sys_stat(path, 1, cells) == 0 && kind_of_mode(cells[0]) == .Directory
+    return vader_stat(path, 1, cells) == 0 && kind_of_mode(cells[0]) == .Directory
 }
 
 @target(.Windows)
@@ -343,10 +343,8 @@ system_real_path :: fn(path: string) -> Path | IOError = NO_FILESYSTEM
 system_real_path :: fn(path: string) -> Path | IOError {
     // `PATH_MAX` is 1024 on Darwin and 4096 on Linux.
     resolved: u8[]: [0] * 4096
-    if sys_realpath(path, resolved) == null {
-        return last_io_error("cannot resolve path")
-    }
-    return up_to_nul(resolved).to_path()
+    real :: realpath(path, resolved) else return last_io_error("cannot resolve path")
+    return real.to_path()
 }
 
 @target(.Windows)
@@ -400,14 +398,14 @@ list_dir :: fn(path: string) -> ListedEntry[] | IOError = NO_FILESYSTEM
 
 @target(.Linux, .Darwin)
 list_dir :: fn(path: string) -> ListedEntry[] | IOError {
-    d :: sys_opendir(path) else return last_io_error("cannot read directory")
-    defer sys_closedir(d)
+    d :: opendir(path) else return last_io_error("cannot read directory")
+    defer closedir(d)
     out: ListedEntry[]: []
     for {
-        p :: sys_readdir(d) else break
-        name :: dirent_name(p)
+        p :: readdir(d) else break
+        name :: vader_dirent_name(p)
         if name != "." && name != ".." {
-            kind :: path.kind_of_dirent(name, dirent_type(p))
+            kind :: path.kind_of_dirent(name, vader_dirent_type(p))
             out.push(ListedEntry { .name, .kind })
         }
     }

@@ -1,0 +1,12 @@
+// system/darwin: the port of the calling task.
+//
+// Written by hand: `<mach/mach_init.h>` defines `mach_task_self()` as a macro
+// over the global `mach_task_self_`, which cimport does not read as a function.
+
+module "system/darwin"
+
+/// `mach_task_self()`: the port naming the calling task. C defines it as a
+/// macro over a global; the system library also exports it as a function,
+/// which is what `vader run` resolves.
+@extern(DARWIN, "mach_task_self")
+export mach_task_self :: fn() -> u32

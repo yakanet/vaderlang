@@ -11,10 +11,11 @@ type 8 struct snippet$WordInfo { keyword:3 }
 type 9 struct std_core$Buffer {  }
 type 10 scalar i64
 type 11 array 5
-type 12 array 8
-type 13 array 14
-type 14 scalar u16
-type 15 array 6
+type 12 scalar u64
+type 13 array 8
+type 14 array 15
+type 15 scalar u16
+type 16 array 6
 string 0 ""
 string 1 " "
 string 2 " retry="
@@ -40,9 +41,9 @@ data 1 structs 8 1 4 strref 0 strref 0 strref 15 strref 16
 data 2 u16 hex"9401c800f701"
 data 3 structs 6 2 3 strref 17 bool 00 strref 18 bool 00 strref 19 bool 01
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=11 param_types=3 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$sys_write headers=<unistd.h> result_type=10 param_types=4,11,10 param_c_out= param_by_address= (i32,ref,i64) -> i64
-import 2 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=4 () -> i32
-import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
+import 1 extern :write system_posix$write headers=<unistd.h> result_type=10 param_types=4,11,12 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
+import 2 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=4 result_c_type=int32_t () -> i32
+import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe headers=vader.h result_type=1 () -> void
 impl 2 std_core$Display
 impl 9 std_core$ByteAccess
 export main 1
@@ -67,27 +68,27 @@ fn 0 snippet$keywords () -> ref
     if $L1 void
       local.get 1   ; __for_v_0
       local.set 2   ; w
-      data.const 1 12   ; pool[1] snippet$WordInfo[]
+      data.const 1 13   ; pool[1] snippet$WordInfo[]
       local.set 3   ; $data_const_7
       local.get 2   ; w
       u8.to_i64
       local.set 4   ; $cast_8
       local.get 3   ; $data_const_7
       local.get 4   ; $cast_8
-      array.get 12   ; snippet$WordInfo[]
+      array.get 13   ; snippet$WordInfo[]
       struct.get 8 0   ; snippet$WordInfo.keyword
       ref.cast 3   ; string
       string.const 0   ; ""
       string.ne
       if $L2 void
-        data.const 1 12   ; pool[1] snippet$WordInfo[]
+        data.const 1 13   ; pool[1] snippet$WordInfo[]
         local.set 5   ; $data_const_13
         local.get 2   ; w
         u8.to_i64
         local.set 6   ; $cast_14
         local.get 5   ; $data_const_13
         local.get 6   ; $cast_14
-        array.get 12   ; snippet$WordInfo[]
+        array.get 13   ; snippet$WordInfo[]
         struct.get 8 0   ; snippet$WordInfo.keyword
         ref.cast 3   ; string
         local.set 7   ; $field_16
@@ -138,25 +139,25 @@ fn 1 snippet$main () -> i32
       local.tee 1   ; s
       call 2   ; snippet$HttpStatus$std_core$Display$to_string
       local.set 2   ; __p_0
-      data.const 2 13   ; pool[2] u16[]
+      data.const 2 14   ; pool[2] u16[]
       local.set 3   ; $data_const_7
       local.get 1   ; s
       u8.to_i64
       local.set 4   ; $cast_8
       local.get 3   ; $data_const_7
       local.get 4   ; $cast_8
-      array.get 13   ; u16[]
-      ref.cast 14   ; u16
+      array.get 14   ; u16[]
+      ref.cast 15   ; u16
       u16.to_i32
       local.set 5   ; __p_1
-      data.const 3 15   ; pool[3] snippet$StatusInfo[]
+      data.const 3 16   ; pool[3] snippet$StatusInfo[]
       local.set 6   ; $data_const_12
       local.get 1   ; s
       u8.to_i64
       local.set 7   ; $cast_13
       local.get 6   ; $data_const_12
       local.get 7   ; $cast_13
-      array.get 15   ; snippet$StatusInfo[]
+      array.get 16   ; snippet$StatusInfo[]
       struct.get 6 0   ; snippet$StatusInfo.reason
       ref.cast 3   ; string
       local.set 8   ; __p_2
@@ -210,14 +211,14 @@ fn 1 snippet$main () -> i32
       string.const 2   ; " retry="
       call 5   ; std_core$write_string_at
       local.set 13   ; __off_4
-      data.const 3 15   ; pool[3] snippet$StatusInfo[]
+      data.const 3 16   ; pool[3] snippet$StatusInfo[]
       local.set 15   ; $data_const_36
       local.get 1   ; s
       u8.to_i64
       local.set 16   ; $cast_37
       local.get 15   ; $data_const_36
       local.get 16   ; $cast_37
-      array.get 15   ; snippet$StatusInfo[]
+      array.get 16   ; snippet$StatusInfo[]
       struct.get 6 1   ; snippet$StatusInfo.retry
       ref.cast 7   ; bool
       local.set 17   ; $field_39
@@ -249,14 +250,14 @@ fn 1 snippet$main () -> i32
       if $L4 void
         local.get 0   ; __for_v_5
         local.set 1   ; s
-        data.const 3 15   ; pool[3] snippet$StatusInfo[]
+        data.const 3 16   ; pool[3] snippet$StatusInfo[]
         local.set 3   ; $data_const_7
         local.get 1   ; s
         u8.to_i64
         local.set 4   ; $cast_8
         local.get 3   ; $data_const_7
         local.get 4   ; $cast_8
-        array.get 15   ; snippet$StatusInfo[]
+        array.get 16   ; snippet$StatusInfo[]
         struct.get 6 1   ; snippet$StatusInfo.retry
         ref.cast 7   ; bool
         if $L5 void
@@ -705,6 +706,7 @@ end
 
 fn 12 std_console$write_bytes (u8,ref,i64) -> i32
   local fd i32
+  local $cast_8 u64
   local written i64
   local.get 0   ; arg 0
   i32.const 0
@@ -716,28 +718,31 @@ fn 12 std_console$write_bytes (u8,ref,i64) -> i32
     i32.const 2
     local.set 3   ; fd
   end $L0
+  local.get 2   ; arg 2
+  i64.to_i64
+  local.set 4   ; $cast_8
   local.get 3   ; fd
   local.get 1   ; arg 1
-  local.get 2   ; arg 2
-  call.import 1   ; system_posix$sys_write
-  local.tee 4   ; written
+  local.get 4   ; $cast_8
+  call.import 1   ; system_posix$write
+  local.tee 5   ; written
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 2   ; system_posix$sys_last_errno
+    call.import 2   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 3   ; system_posix$sys_end_on_broken_pipe
-      local.get 4   ; written
+      call.import 3   ; system_runtime$vader_end_on_broken_pipe
+      local.get 5   ; written
       i64.to_i32
       return
     end $L2
-    local.get 4   ; written
+    local.get 5   ; written
     i64.to_i32
     return
   end $L1
-  local.get 4   ; written
+  local.get 5   ; written
   i64.to_i32
   return
 end

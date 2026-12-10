@@ -226,12 +226,18 @@ is_mirrorable :: fn(t: Translator, key: string) -> bool {
     if !record.complete || record.is_union || record.fields.len() == 0 || !t.deciding.add(key) {
         return false
     }
+    // A field may note the mirror of its own struct: a record that turns out
+    // not mirrorable takes back what its fields noted.
+    noted :: t.mirrors.len()
     ok := true
     for f in record.fields {
         if f.is_bitfield || field_type(t, parse_c_type(f.type)) is Skipped {
             ok = false
             break
         }
+    }
+    for !ok && t.mirrors.len() > noted {
+        t.mirrors.drop_last()
     }
     t.deciding.remove(key)
     t.mirrorable_cache[key] = ok
@@ -979,6 +985,20 @@ test_translate_a_struct_the_caller_allocates_is_lent_as_bytes :: fn() -> void {
         export load :: fn(@c(.Writes) into: u8[]) -> i32
         """
     assert_eq(text, expected)
+}
+
+@test
+test_translate_a_struct_left_unmirrored_notes_no_mirror_of_its_fields :: fn() -> void {
+    t :: sample_translator()
+    t.header.records["struct usage"] = CRecord {
+        .key = "struct usage",
+        .is_union = false,
+        .complete = true,
+        .fields = [CField { .name = "at", .type = "struct point" }, CField { .name = "rest", .type = "long[4]" }],
+        .file = "t.h",
+    }
+    assert(!is_mirrorable(t, "struct usage"), "an array field is not mirrored")
+    assert_eq(t.mirrors.len(), 0)
 }
 
 @test

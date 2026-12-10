@@ -147,3 +147,5 @@
     struct std.uri.Authority  // std_uri$Authority
     struct std.uri.Uri  // std_uri$Uri
     struct std.uri.UriError  // std_uri$UriError
+  system/posix
+    struct system.posix.Timespec  // system_posix$Timespec

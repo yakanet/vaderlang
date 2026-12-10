@@ -11,6 +11,7 @@ module "std/console"
 import "std/io"
 import "std/time"
 import "system/posix"
+import "system/runtime"
 import "system/wasi"
 import "system/windows"
 WasiStderr :: import "wasi:cli/stderr@0.3.0"
@@ -62,12 +63,12 @@ write_bytes :: fn(out: Stream, buf: u8[], count: i64) -> i32 {
 
 @target(.Linux, .Darwin)
 write_bytes :: fn(out: Stream, buf: u8[], count: i64) -> i32 {
-    fd :: if out == .Stdout { STDOUT } else { STDERR }
-    written :: sys_write(fd, buf, count)
+    fd :: if out == .Stdout { STDOUT_FILENO } else { STDERR_FILENO }
+    written :: write(fd, buf, u64(count))
     // The raw code, not `last_io_error`: it allocates, and an allocation on this
     // cold path would give every write a GC frame.
-    if written < 0 && sys_last_errno() == EPIPE {
-        sys_end_on_broken_pipe()
+    if written < 0 && vader_last_errno() == EPIPE {
+        vader_end_on_broken_pipe()
     }
     // `ssize_t` down to the `i32` this reports. A single write never approaches
     // 2 GB, and the -1 failure value survives the narrowing.
@@ -321,7 +322,7 @@ read_ready :: fn(max: i64) -> u8[] | IOError {
     // in bursts, so a short return is normal and only `0` means end of file.
     for 0..<READ_ATTEMPTS {
         wait_readable(STDIN)
-        got :: sys_read(0, buf, max)
+        got :: read(0, buf, u64(max))
         if got > 0 {
             return buf[0..<got]
         }
@@ -488,7 +489,7 @@ system_poll_stdin :: fn(timeout_ms: i32) -> bool {
     fds :: Pollfd { .fd = 0, .events = POLLIN, .revents = 0 }
     // A negative result (`EINTR`, say) reads as "nothing pending": the caller
     // then proceeds to flush, which is harmless.
-    return sys_poll_one(fds, 1, timeout_ms) > 0
+    return poll(fds, 1, timeout_ms) > 0
 }
 
 /// How long a Windows poll waits between peeks.

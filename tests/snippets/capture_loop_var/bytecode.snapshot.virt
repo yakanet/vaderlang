@@ -13,9 +13,10 @@ type 10 scalar string
 type 11 struct std_core$Buffer {  }
 type 12 scalar u8
 type 13 array 12
-type 14 array 10
-type 15 array 16
-type 16 fn () -> 1
+type 14 scalar u64
+type 15 array 10
+type 16 array 17
+type 17 fn () -> 1
 string 0 "a"
 string 1 "b"
 string 2 "c"
@@ -27,9 +28,9 @@ string 7 "filtered defer z="
 string 8 "nested n="
 string 9 "\n"
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=13 param_types=10 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$sys_write headers=<unistd.h> result_type=9 param_types=2,13,9 param_c_out= param_by_address= (i32,ref,i64) -> i64
-import 2 extern :vader_last_errno system_posix$sys_last_errno headers=vader.h result_type=2 () -> i32
-import 3 extern :vader_end_on_broken_pipe system_posix$sys_end_on_broken_pipe headers=vader.h result_type=1 () -> void
+import 1 extern :write system_posix$write headers=<unistd.h> result_type=9 param_types=2,13,14 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
+import 2 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=2 result_c_type=int32_t () -> i32
+import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe headers=vader.h result_type=1 () -> void
 impl 11 std_core$ByteAccess
 export main 2
 
@@ -59,10 +60,10 @@ fn 2 snippet$main () -> i32
   string.const 0   ; "a"
   string.const 1   ; "b"
   string.const 2   ; "c"
-  array.new 14 3   ; string[]
+  array.new 15 3   ; string[]
   local.tee 0   ; labels
   array.len
-  array.reserve 15   ; fn[]
+  array.reserve 16   ; fn[]
   local.set 1   ; thunks
   local.get 0   ; labels
   array.len
@@ -76,14 +77,14 @@ fn 2 snippet$main () -> i32
     if $L1 void
       local.get 0   ; labels
       local.get 3   ; __for_i_2
-      array.get 14   ; string[]
+      array.get 15   ; string[]
       ref.cast 10   ; string
       struct.new 4   ; __lambda_env_snippet_1
-      make_closure 3 16   ; __lambda_snippet_0 fn
+      make_closure 3 17   ; __lambda_snippet_0 fn
       local.set 4   ; $closure_17
       local.get 1   ; thunks
       local.get 4   ; $closure_17
-      array.push 16   ; fn
+      array.push 17   ; fn
       local.get 3   ; __for_i_2
       i64.const 1
       i64.add
@@ -104,8 +105,8 @@ fn 2 snippet$main () -> i32
     if $L3 void
       local.get 0   ; labels
       local.get 3   ; __for_i_2
-      array.get 15   ; fn[]
-      call.indirect 16   ; fn
+      array.get 16   ; fn[]
+      call.indirect 17   ; fn
       local.get 3   ; __for_i_2
       i64.const 1
       i64.add
@@ -122,7 +123,7 @@ fn 2 snippet$main () -> i32
     if $L5 void
       local.get 5   ; i
       struct.new 5   ; __defer_env_snippet_3
-      make_closure 4 16   ; __defer_snippet_2 fn
+      make_closure 4 17   ; __defer_snippet_2 fn
       defer.push
       i64.const 33
       buffer.new
@@ -155,7 +156,7 @@ fn 2 snippet$main () -> i32
     end $L5
   end $L4
   i64.const 3
-  array.reserve 15   ; fn[]
+  array.reserve 16   ; fn[]
   local.set 0   ; labels
   i32.const 0
   local.set 5   ; i
@@ -167,11 +168,11 @@ fn 2 snippet$main () -> i32
       local.get 5   ; i
       call 0   ; snippet$tenfold
       struct.new 6   ; __lambda_env_snippet_5
-      make_closure 5 16   ; __lambda_snippet_4 fn
+      make_closure 5 17   ; __lambda_snippet_4 fn
       local.set 1   ; thunks
       local.get 0   ; labels
       local.get 1   ; thunks
-      array.push 16   ; fn
+      array.push 17   ; fn
       local.get 5   ; i
       i32.const 1
       i32.add
@@ -191,8 +192,8 @@ fn 2 snippet$main () -> i32
     if $L9 void
       local.get 0   ; labels
       local.get 3   ; __for_i_2
-      array.get 15   ; fn[]
-      call.indirect 16   ; fn
+      array.get 16   ; fn[]
+      call.indirect 17   ; fn
       local.get 3   ; __for_i_2
       i64.const 1
       i64.add
@@ -212,7 +213,7 @@ fn 2 snippet$main () -> i32
       if $L12 void
         local.get 5   ; i
         struct.new 7   ; __defer_env_snippet_7
-        make_closure 6 16   ; __defer_snippet_6 fn
+        make_closure 6 17   ; __defer_snippet_6 fn
         defer.push
         defer.pop_exec 1
       end $L12
@@ -608,6 +609,7 @@ end
 
 fn 15 std_console$write_bytes (u8,ref,i64) -> i32
   local fd i32
+  local $cast_8 u64
   local written i64
   local.get 0   ; arg 0
   i32.const 0
@@ -619,28 +621,31 @@ fn 15 std_console$write_bytes (u8,ref,i64) -> i32
     i32.const 2
     local.set 3   ; fd
   end $L0
+  local.get 2   ; arg 2
+  i64.to_i64
+  local.set 4   ; $cast_8
   local.get 3   ; fd
   local.get 1   ; arg 1
-  local.get 2   ; arg 2
-  call.import 1   ; system_posix$sys_write
-  local.tee 4   ; written
+  local.get 4   ; $cast_8
+  call.import 1   ; system_posix$write
+  local.tee 5   ; written
   i64.const 0
   i64.lt
   if $L1 void
-    call.import 2   ; system_posix$sys_last_errno
+    call.import 2   ; system_runtime$vader_last_errno
     i32.const 32
     i32.eq
     if $L2 void
-      call.import 3   ; system_posix$sys_end_on_broken_pipe
-      local.get 4   ; written
+      call.import 3   ; system_runtime$vader_end_on_broken_pipe
+      local.get 5   ; written
       i64.to_i32
       return
     end $L2
-    local.get 4   ; written
+    local.get 5   ; written
     i64.to_i32
     return
   end $L1
-  local.get 4   ; written
+  local.get 5   ; written
   i64.to_i32
   return
 end

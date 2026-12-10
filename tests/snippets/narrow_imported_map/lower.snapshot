@@ -103,6 +103,8 @@
     fn std_time$Duration$Equals$equals$guard
     fn std_time$Monotonic$Equals$equals
     fn std_time$Monotonic$Equals$equals$guard
+  system/posix
+    struct system.posix.Timespec  // system_posix$Timespec
 
 # Diagnostics
 [15:5] warning[W0022] a guard on the failure of the value just bound is the `else` of its binding: write `v :: ... else ...`

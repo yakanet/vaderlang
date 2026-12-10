@@ -11,6 +11,7 @@ module "std/fs"
 import "std/io"
 import "std/math"
 import "system/posix"
+import "system/runtime"
 import "system/windows"
 
 // ---- opening --------------------------------------------------------------
@@ -219,14 +220,14 @@ system_open :: fn(path: string, options: OpenOptions) -> FileHandle | IOError = 
 
 @target(.Linux, .Darwin)
 system_open :: fn(path: string, options: OpenOptions) -> FileHandle | IOError {
-    fd :: sys_open(path, open_flags(options), 0o666)
+    fd :: open(path, open_flags(options), 0o666)
     if fd < 0 {
         return last_io_error("cannot open file")
     }
     // `open` takes a directory for reading alone, and its first read fails; a
     // write refuses it with `EISDIR` already.
     if access_mode(options) == O_RDONLY && is_directory_descriptor(fd) {
-        sys_close(fd)
+        close(fd)
         return is_a_directory(EISDIR)
     }
     return Fd(fd)
@@ -235,7 +236,7 @@ system_open :: fn(path: string, options: OpenOptions) -> FileHandle | IOError {
 // Whether the descriptor `fd` is open on a directory.
 is_directory_descriptor :: fn(fd: i32) -> bool {
     cells: i64[]: [0] * STAT_CELLS
-    return sys_fstat(fd, cells) == 0 && kind_of_mode(cells[0]) == .Directory
+    return vader_fstat(fd, cells) == 0 && kind_of_mode(cells[0]) == .Directory
 }
 
 @target(.Windows)
@@ -314,12 +315,12 @@ system_read :: fn(handle: FileHandle, into: u8[], count: i64) -> i64 | IOError =
 @target(.Linux, .Darwin)
 system_read :: fn(handle: FileHandle, into: u8[], count: i64) -> i64 | IOError {
     for {
-        n :: sys_read(fd_of(handle), into, count)
+        n :: read(fd_of(handle), into, u64(count))
         if n >= 0 {
             return n
         }
         // A signal cut the read short before any byte came: ask again.
-        if sys_last_errno() != EINTR {
+        if vader_last_errno() != EINTR {
             return last_io_error("read failed")
         }
     }
@@ -346,7 +347,7 @@ system_size :: fn(handle: FileHandle) -> i64 = -1
 @target(.Linux, .Darwin)
 system_size :: fn(handle: FileHandle) -> i64 {
     cells: i64[]: [0] * STAT_CELLS
-    if sys_fstat(fd_of(handle), cells) != 0 || kind_of_mode(cells[0]) != .File {
+    if vader_fstat(fd_of(handle), cells) != 0 || kind_of_mode(cells[0]) != .File {
         return -1
     }
     return cells[1]
@@ -372,12 +373,12 @@ system_write :: fn(handle: FileHandle, bytes: u8[]) -> i64 | IOError = NO_FILESY
 @target(.Linux, .Darwin)
 system_write :: fn(handle: FileHandle, bytes: u8[]) -> i64 | IOError {
     for {
-        n :: sys_write(fd_of(handle), bytes, bytes.len())
+        n :: write(fd_of(handle), bytes, u64(bytes.len()))
         if n >= 0 {
             return n
         }
         // A signal cut the write short before any byte went: ask again.
-        if sys_last_errno() != EINTR {
+        if vader_last_errno() != EINTR {
             return last_io_error("write failed")
         }
     }
@@ -400,7 +401,7 @@ system_seek :: fn(handle: FileHandle, offset: i64, from: SeekFrom) -> i64 | IOEr
 
 @target(.Linux, .Darwin)
 system_seek :: fn(handle: FileHandle, offset: i64, from: SeekFrom) -> i64 | IOError {
-    position :: sys_lseek(fd_of(handle), offset, whence_of(from))
+    position :: lseek(fd_of(handle), offset, whence_of(from))
     if position < 0 {
         return last_io_error("seek failed")
     }
@@ -438,7 +439,7 @@ system_close :: fn(handle: FileHandle) -> void | IOError = NO_FILESYSTEM
 system_close :: fn(handle: FileHandle) -> void | IOError {
     // Not asked again on `EINTR`: Linux has closed the descriptor by then, and
     // another thread may already have it.
-    if sys_close(fd_of(handle)) != 0 {
+    if close(fd_of(handle)) != 0 {
         return last_io_error("close failed")
     }
 }

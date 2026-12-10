@@ -98,7 +98,7 @@ static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
 		{ 13u, 0u, { .obj = (void*) (struct vader_struct_std_io$IOError_t*) &vader_data_0_e0 } },
 	},
 };
-static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(18u, 1u, &vader_data_0_buf);
+static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(19u, 1u, &vader_data_0_buf);
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static int32_t snippet$main(void);
@@ -160,17 +160,22 @@ const vader_type_info_t vader_type_info_table[20] = {
 	[15] = { .slot_size = 16 },
 	[16] = { .slot_size = 4 },
 	[17] = { .slot_size = 8 },
-	[18] = {
+	[18] = { .slot_size = 8 },
+	[19] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 13u,
 	},
-	[19] = { .slot_size = 8 },
 };
 const size_t vader_type_info_count = 20;
 
 /* Headers named by `@c_header` or a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>
 #include "vader.h"
+
+/* `@c(type = ...)` spellings, checked against the C types. */
+_Static_assert(sizeof(size_t) == sizeof(uint64_t) && (size_t) 0.5 == 0, "@c(type = size_t) is an integer as wide as uint64_t");
+_Static_assert(sizeof(ssize_t) == sizeof(int64_t) && (ssize_t) 0.5 == 0, "@c(type = ssize_t) is an integer as wide as int64_t");
+_Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(type = int32_t) is an integer as wide as int32_t");
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
@@ -187,34 +192,34 @@ static bool vader_host_std_core$Runtime$wait_for(int64_t a0, int32_t a1, int64_t
 	return vader_scheduler_wait(a0, a1, a2, a3);
 }
 
-static int64_t vader_host_system_posix$sys_write(int32_t a0, void* a1, int64_t a2) {
+static int64_t vader_host_system_posix$read(int32_t a0, void* a1, uint64_t a2) {
+	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
+	VADER_FOREIGN_ENTER("read");
+	int64_t r = (int64_t) read(a0, (void*) s1.ptr, (size_t) a2);
+	VADER_FOREIGN_LEAVE();
+	return r;
+}
+
+static int64_t vader_host_system_posix$write(int32_t a0, void* a1, uint64_t a2) {
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	VADER_FOREIGN_ENTER("write");
-	int64_t r = write(a0, s1.ptr, a2);
+	int64_t r = (int64_t) write(a0, s1.ptr, (size_t) a2);
 	VADER_FOREIGN_LEAVE();
 	return r;
 }
 
-static int32_t vader_host_system_posix$sys_last_errno(void) {
+static int32_t vader_host_system_runtime$vader_last_errno(void) {
 	VADER_FOREIGN_ENTER("vader_last_errno");
-	int32_t r = vader_last_errno();
+	int32_t r = (int32_t) vader_last_errno();
 	VADER_FOREIGN_LEAVE();
 	return r;
 }
 
-static void vader_host_system_posix$sys_end_on_broken_pipe(void) {
+static void vader_host_system_runtime$vader_end_on_broken_pipe(void) {
 	VADER_FOREIGN_ENTER("vader_end_on_broken_pipe");
 	vader_end_on_broken_pipe();
 	VADER_FOREIGN_LEAVE();
 	return;
-}
-
-static int64_t vader_host_system_posix$sys_read(int32_t a0, void* a1, int64_t a2) {
-	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
-	VADER_FOREIGN_ENTER("read");
-	int64_t r = read(a0, (void*) s1.ptr, a2);
-	VADER_FOREIGN_LEAVE();
-	return r;
 }
 
 #pragma GCC diagnostic pop
@@ -503,8 +508,10 @@ static void std_console$write(uint8_t l0, vader_string_t l1) {
 static void* std_console$read_ready(int64_t l0) {
 	void* l1 = NULL;
 	int32_t l2;
-	int64_t l3;
+	uint64_t l3;
+	int64_t l4;
 	void* t0 = NULL;
+	int64_t t1;
 	void** gc_raw_roots[2] = { &l1, &t0 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
@@ -516,13 +523,15 @@ static void* std_console$read_ready(int64_t l0) {
 	l2 = INT32_C(0);
 	while ((l2 < INT32_C(3))) {
 		std_io$wait_readable(vader_box_i32(16u, INT32_C(0)));
-		l3 = vader_host_system_posix$sys_read(INT32_C(0), l1, l0);
-		if ((l3 > INT64_C(0))) {
-			vader_array_t* _a2_arr = vader_array_slice((vader_array_t*) l1, (int64_t) INT64_C(0), (int64_t) l3);
+		t1 = l0;
+		l3 = (uint64_t) (int64_t) t1;
+		l4 = vader_host_system_posix$read(INT32_C(0), l1, l3);
+		if ((l4 > INT64_C(0))) {
+			vader_array_t* _a2_arr = vader_array_slice((vader_array_t*) l1, (int64_t) INT64_C(0), (int64_t) l4);
 			t0 = (void*) _a2_arr;
 			{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 		}
-		if (l3 == INT64_C(0)) {
+		if (l4 == INT64_C(0)) {
 			t0 = (void*) &vader_data_0;
 			vader_array_t* _a3_slotarr = ((vader_array_t*) t0);
 			VADER_ARRAY_RESOLVE_BUF(_a3_slotarr)
@@ -541,8 +550,10 @@ static bool std_console$write_text(uint8_t l0, vader_string_t l1) {
 
 static int32_t std_console$write_bytes(uint8_t l0, void* l1, int64_t l2) {
 	int32_t l3;
-	int64_t l4;
-	int32_t t0;
+	uint64_t l4;
+	int64_t l5;
+	int64_t t0;
+	int32_t t1;
 	void** gc_raw_roots[1] = { &l1 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
@@ -551,16 +562,18 @@ static int32_t std_console$write_bytes(uint8_t l0, void* l1, int64_t l2) {
 	} else {
 		l3 = INT32_C(2);
 	}
-	l4 = vader_host_system_posix$sys_write(l3, l1, l2);
-	if ((l4 < INT64_C(0))) {
-		t0 = vader_host_system_posix$sys_last_errno();
-		if (t0 == INT32_C(32)) {
-			vader_host_system_posix$sys_end_on_broken_pipe();
-			{ int32_t __vret = ((int32_t) (int64_t) l4); vader_gc_top = gc_frame.prev; return __vret; }
+	t0 = l2;
+	l4 = (uint64_t) (int64_t) t0;
+	l5 = vader_host_system_posix$write(l3, l1, l4);
+	if ((l5 < INT64_C(0))) {
+		t1 = vader_host_system_runtime$vader_last_errno();
+		if (t1 == INT32_C(32)) {
+			vader_host_system_runtime$vader_end_on_broken_pipe();
+			{ int32_t __vret = ((int32_t) (int64_t) l5); vader_gc_top = gc_frame.prev; return __vret; }
 		}
-		{ int32_t __vret = ((int32_t) (int64_t) l4); vader_gc_top = gc_frame.prev; return __vret; }
+		{ int32_t __vret = ((int32_t) (int64_t) l5); vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	{ int32_t __vret = ((int32_t) (int64_t) l4); vader_gc_top = gc_frame.prev; return __vret; }
+	{ int32_t __vret = ((int32_t) (int64_t) l5); vader_gc_top = gc_frame.prev; return __vret; }
 }
 
 static void std_console$println__bool(bool l0) {
@@ -630,7 +643,7 @@ static void* std_io$last_io_error(vader_string_t l0) {
 		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	t0 = vader_host_system_posix$sys_last_errno();
+	t0 = vader_host_system_runtime$vader_last_errno();
 	t1 = std_io$io_error_of(t0, l0);
 	{ void* __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 }

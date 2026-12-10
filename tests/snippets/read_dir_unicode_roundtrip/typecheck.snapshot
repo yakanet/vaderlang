@@ -57,4 +57,4 @@
   expr 37:10    CallExpr       :: IOError | void
   expr 37:10    IdentExpr      :: fn(string, RemoveOptions) -> IOError | void
   expr 37:17    IdentExpr      :: string
-  expr 388:60   StructLitExpr  :: RemoveOptions
+  expr 389:60   StructLitExpr  :: RemoveOptions

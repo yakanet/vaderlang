@@ -43,8 +43,9 @@ Options :: struct {
     from: string[] = []
     only: string[] = []
     cc: string = ""
-    /// `os-arch` the headers are read for, "" for the host's own.
-    target: string = ""
+    /// `os-arch` the headers are read for, one reading each; none reads them
+    /// for the host.
+    targets: string[] = []
     out: string = ""
     /// The module `--update` brings up to date, "" for a new one.
     update: string = ""
@@ -69,7 +70,7 @@ read_options :: fn(args: string[]) -> Options {
             "--from"     -> o.from.push(value)
             "--only"     -> o.only = value.split(",")
             "--cc"       -> o.cc = value
-            "--target"   -> o.target = value
+            "--target"   -> o.targets.push(value)
             "--out"      -> o.out = value
             "--update"   -> o.update = value
             "--dump"     -> o.dump = value
@@ -190,7 +191,7 @@ triple_of :: fn(t: Tg.Target) -> string {
     }
     system :: match t.os {
         .Windows -> "w64-mingw32"
-        .Linux   -> "linux-gnu"
+        .Linux   -> "unknown-linux-gnu"
         .Darwin  -> "apple-darwin"
         .Wasi    -> "wasi"
         .Browser -> "unknown-unknown"
@@ -231,18 +232,29 @@ declared_in :: fn(o: Options, file: string) -> bool = o.from.any_match(h -> file
 main :: fn(args: string[]) -> i32 {
     run :: run_of(args) else return 1
     o :: run.options
+    if o.dump != "" && o.targets.len() > 1 {
+        eprintln("--dump writes one reading: give one --target")
+        return 1
+    }
+    // A reading alone is the whole module; several are merged by OS.
+    merged :: o.targets.len() + o.views.len() > 1
     views: View[]: []
-    if o.views.len() == 0 {
-        view :: local_view(o) else return 1
+    if o.targets.len() == 0 && o.views.len() == 0 {
+        view :: local_view(o, "", "") else return 1
         views.push(view)
+    }
+    for target in o.targets {
+        os :: os_of_view(target) else return 1
+        view :: local_view(o, target, if merged { os } else { "" }) else return 1
+        if !pushed_alone(views, view) {
+            return 1
+        }
     }
     for spec in o.views {
         view :: dumped_view(o, spec) else return 1
-        if views.any_match(v -> v.os == view.os) {
-            eprintln("two views for ${view.os}: `@target` chooses by OS alone")
+        if !pushed_alone(views, view) {
             return 1
         }
-        views.push(view)
     }
     module :: module_text(views, o.module, o.library, o.headers, run.recorded)
     for v in views {
@@ -390,9 +402,30 @@ included :: fn(header: string) -> string {
     return "\"${header}\""
 }
 
-// The reading of the headers on this machine, dumped when `--dump` asks.
-local_view :: fn(o: Options) -> View | null {
-    target :: target_flags(o.target) else return null
+// Push `view` unless `views` has its OS already: `@target` chooses by OS alone.
+pushed_alone :: fn(views: View[], view: View) -> bool {
+    if views.any_match(v -> v.os == view.os) {
+        eprintln("two readings for ${view.os}: `@target` chooses by OS alone")
+        return false
+    }
+    views.push(view)
+    return true
+}
+
+// The OS of the view `name` (`darwin-arm64`), as `@target` writes it: `Darwin`.
+os_of_view :: fn(name: string) -> string | null {
+    os_name :: name.split("-")[0]
+    if Tg.parse_os(os_name) == null {
+        eprintln("the view `${name}` names no OS: `${os_name}`")
+        return null
+    }
+    return pascal_case(os_name)
+}
+
+// The reading of the headers on this machine for `target` (`os-arch`, "" for
+// the host), named `os` in a merge, and dumped when `--dump` asks.
+local_view :: fn(o: Options, target_name: string, os: string) -> View | null {
+    target :: target_flags(target_name) else return null
     text :: ast_of(o, target) else return null
     defines :: run_compiler(o, target, ["-dM", "-E"]) else return null
     macros :: probed(o, target, defines) else return null
@@ -401,7 +434,7 @@ local_view :: fn(o: Options) -> View | null {
     if o.dump != "" && !dumped(o.dump, text, defines, macros, header) {
         return null
     }
-    return view_of(o, "", header, defines, macros)
+    return view_of(o, os, header, defines, macros)
 }
 
 // Write to `dir` what a reading on another machine needs.
@@ -436,13 +469,7 @@ dumped_view :: fn(o: Options, spec: string) -> View | null {
         eprintln("--view takes `os-arch=DIR`, got `${spec}`")
         return null
     }
-    os_name :: name.split("-")[0]
-    if Tg.parse_os(os_name) == null {
-        eprintln("the view `${name}` names no OS: `${os_name}`")
-        return null
-    }
-    // As `@target` writes it: `.Darwin`.
-    os :: pascal_case(os_name)
+    os :: os_of_view(name) else return null
     text :: dumped_file(dir, "ast.json") else return null
     defines :: dumped_file(dir, "defines.h") else return null
     macros :: dumped_macros(dir) else return null
@@ -552,6 +579,16 @@ import "std/testing"
 @test
 test_triple_of_windows_is_mingw :: fn() -> void {
     assert_eq(triple_of(Tg.Target { .os = .Windows, .arch = .X86_64 }), "x86_64-w64-mingw32")
+}
+
+@test
+test_triple_of_linux_is_the_cross_toolchain_name :: fn() -> void {
+    assert_eq(triple_of(Tg.Target { .os = .Linux, .arch = .X86_64 }), "x86_64-unknown-linux-gnu")
+}
+
+@test
+test_os_of_view_is_as_target_writes_it :: fn() -> void {
+    assert_eq(os_of_view("linux-x86_64") else "", "Linux")
 }
 
 @test

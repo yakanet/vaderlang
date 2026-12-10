@@ -106,7 +106,7 @@
   expr 37:26    IdentExpr      :: string
   expr 37:9     CallExpr       :: void
   expr 37:9     IdentExpr      :: fn(T) -> void
-  expr 388:60   StructLitExpr  :: RemoveOptions
+  expr 389:60   StructLitExpr  :: RemoveOptions
   expr 39:13    StringLitExpr  :: string
   expr 39:23    CallExpr       :: string
   expr 39:23    IdentExpr      :: fn(IOError | null | void) -> string
@@ -195,4 +195,4 @@
   expr 69:16    FieldExpr      :: string
   expr 69:16    IdentExpr      :: IOError
   expr 71:12    StringLitExpr  :: string
-  expr 77:56    StructLitExpr  :: OpenOptions
+  expr 78:56    StructLitExpr  :: OpenOptions

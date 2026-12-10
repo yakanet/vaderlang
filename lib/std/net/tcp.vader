@@ -22,6 +22,7 @@ import "std/math"
 import "std/task"
 import "std/time"
 import "system/posix"
+import "system/runtime"
 import "system/windows" {
     IPPROTO_IPV6 as WINSOCK_IPPROTO_IPV6,
     IPPROTO_TCP as WINSOCK_IPPROTO_TCP,
@@ -372,10 +373,10 @@ system_listen :: fn(address: SocketAddress, backlog: i32) -> Socket | IOError
 system_listen :: fn(address: SocketAddress, backlog: i32) -> Socket | IOError {
     fd :: open_posix_socket(address) else return fd
     encoded :: sockaddr_of(address)
-    if sys_setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, 1, 4) != 0
+    if setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, 1, 4) != 0
         || !takes_one_family(fd, address)
-        || sys_bind(fd, encoded, u32(encoded.len())) != 0
-        || sys_listen(fd, backlog) != 0
+        || bind(fd, encoded, u32(encoded.len())) != 0
+        || listen(fd, backlog) != 0
         || !set_non_blocking(fd) {
         return closing(fd, last_io_error("cannot listen on ${address}"))
     }
@@ -405,14 +406,14 @@ system_accept :: fn(socket: Socket, closed: AtomicBool) -> Socket | IOError
 system_accept :: fn(socket: Socket, closed: AtomicBool) -> Socket | IOError {
     fd :: fd_of(socket)
     for {
-        accepted :: sys_accept(fd, null, null)
+        accepted :: accept(fd, null, null)
         if accepted >= 0 {
             if !set_close_on_exec(accepted) || !set_non_blocking(accepted) {
                 return closing(accepted, last_io_error("cannot accept"))
             }
             return Fd(accepted)
         }
-        code :: sys_last_errno()
+        code :: vader_last_errno()
         if code == EAGAIN {
             parked :: park(socket, false, closed, NO_DEADLINE) else return parked
         } else if code != EINTR && code != ECONNABORTED {
@@ -455,11 +456,11 @@ system_connect :: fn(address: SocketAddress, within: Duration | null) -> Socket 
         return closing(fd, last_io_error("cannot connect to ${address}"))
     }
     encoded :: sockaddr_of(address)
-    if sys_connect(fd, encoded, u32(encoded.len())) == 0 {
+    if connect(fd, encoded, u32(encoded.len())) == 0 {
         return Fd(fd)
     }
     // A connection a signal interrupts goes on as one under way does.
-    code :: sys_last_errno()
+    code :: vader_last_errno()
     if code != EINPROGRESS && code != EINTR {
         return closing(fd, io_error_of(code, "cannot connect to ${address}"))
     }
@@ -468,7 +469,7 @@ system_connect :: fn(address: SocketAddress, within: Duration | null) -> Socket 
     }
     // Writable once the connection is made or has failed: the socket holds
     // which.
-    [read, failure, _] :: sys_getsockopt(fd, SOL_SOCKET, SO_ERROR, 4)
+    [read, failure, _] :: getsockopt(fd, SOL_SOCKET, SO_ERROR, 4)
     if read != 0 {
         return closing(fd, last_io_error("cannot connect to ${address}"))
     }
@@ -529,7 +530,7 @@ send_at_once :: fn(socket: Socket) -> void
 
 @target(.Linux, .Darwin)
 send_at_once :: fn(socket: Socket) -> void {
-    sys_setsockopt(fd_of(socket), IPPROTO_TCP, TCP_NODELAY, 1, 4)
+    setsockopt(fd_of(socket), IPPROTO_TCP, TCP_NODELAY, 1, 4)
 }
 
 @target(.Windows)
@@ -563,14 +564,14 @@ system_receive :: fn(
 ) -> i64 | null | IOError {
     fd :: fd_of(socket)
     for {
-        got :: sys_read(fd, into, into.len())
+        got :: read(fd, into, u64(into.len()))
         if got > 0 {
             return got
         }
         if got == 0 {
             return null
         }
-        code :: sys_last_errno()
+        code :: vader_last_errno()
         if code == EAGAIN {
             parked :: park(socket, false, closed, deadline) else return parked
         } else if code != EINTR {
@@ -624,7 +625,7 @@ system_send :: fn(
     done: i64 = 0
     for done < bytes.len() {
         rest :: bytes[done..<bytes.len()]
-        sent :: sys_write(fd, rest, rest.len())
+        sent :: write(fd, rest, u64(rest.len()))
         if sent > 0 {
             done += sent
             continue
@@ -634,7 +635,7 @@ system_send :: fn(
         if sent == 0 {
             return IOError { .msg = "write failed: nothing written" }
         }
-        code :: sys_last_errno()
+        code :: vader_last_errno()
         if code == EAGAIN {
             parked :: park(socket, true, closed, deadline) else return parked
         } else if code != EINTR {
@@ -680,9 +681,9 @@ system_address :: fn(socket: Socket, peer: bool) -> SocketAddress | IOError
 system_address :: fn(socket: Socket, peer: bool) -> SocketAddress | IOError {
     encoded: u8[]: [0] * SOCKADDR_IN6_BYTES
     [read, _] :: if peer {
-        sys_getpeername(fd_of(socket), encoded, u32(SOCKADDR_IN6_BYTES))
+        getpeername(fd_of(socket), encoded, u32(SOCKADDR_IN6_BYTES))
     } else {
-        sys_getsockname(fd_of(socket), encoded, u32(SOCKADDR_IN6_BYTES))
+        getsockname(fd_of(socket), encoded, u32(SOCKADDR_IN6_BYTES))
     }
     if read != 0 {
         return last_io_error("cannot read the address of the socket")
@@ -710,7 +711,7 @@ system_close_write :: fn(socket: Socket) -> void | IOError
 
 @target(.Linux, .Darwin)
 system_close_write :: fn(socket: Socket) -> void | IOError =
-    failure_unless(sys_shutdown(fd_of(socket), SHUT_WR) == 0, "cannot end the sending side")
+    failure_unless(shutdown(fd_of(socket), SHUT_WR) == 0, "cannot end the sending side")
 
 @target(.Windows)
 system_close_write :: fn(socket: Socket) -> void | IOError = failure_unless(
@@ -727,7 +728,7 @@ system_close :: fn(socket: Socket) -> void | IOError
 @target(.Linux, .Darwin)
 system_close :: fn(socket: Socket) -> void | IOError {
     stop_waiting(socket_descriptor(socket))
-    return failure_unless(sys_close(fd_of(socket)) == 0, "close failed")
+    return failure_unless(close(fd_of(socket)) == 0, "close failed")
 }
 
 // As on the other systems, the tasks parked on the socket are woken first;
@@ -750,7 +751,7 @@ fd_of :: fn(socket: Socket) -> i32 = @unreachable match socket {
 // runs: a child holding a listener would keep its port taken. A socket
 // `accept` takes is closed so on its own.
 open_posix_socket :: fn(address: SocketAddress) -> i32 | IOError {
-    fd :: sys_socket(family_of(address), SOCK_STREAM, 0)
+    fd :: socket(family_of(address), SOCK_STREAM, 0)
     if fd < 0 {
         return last_io_error("cannot open a socket")
     }
@@ -763,7 +764,7 @@ open_posix_socket :: fn(address: SocketAddress) -> i32 | IOError {
 // Have the listener `fd` on an IPv6 address take IPv6 alone: whether it also
 // takes IPv4 is otherwise up to the system, and the systems differ.
 takes_one_family :: fn(fd: i32, address: SocketAddress) -> bool =
-    address.ip is Ipv4 || sys_setsockopt(fd, IPPROTO_IPV6, IPV6_V6ONLY, 1, 4) == 0
+    address.ip is Ipv4 || setsockopt(fd, IPPROTO_IPV6, IPV6_V6ONLY, 1, 4) == 0
 
 // `takes_one_family` for a Windows socket.
 takes_one_family_on_windows :: fn(handle: SocketHandle, address: SocketAddress) -> bool =
@@ -773,7 +774,7 @@ takes_one_family_on_windows :: fn(handle: SocketHandle, address: SocketAddress) 
 // `error`, once the socket `fd` that met it is given back. The error is read
 // before this body runs: closing would replace it.
 closing :: fn(fd: i32, error: IOError) -> IOError {
-    sys_close(fd)
+    close(fd)
     return error
 }
 
@@ -1085,7 +1086,7 @@ sends_at_once :: fn(socket: Socket) -> bool
 
 @target(.Linux, .Darwin)
 sends_at_once :: fn(socket: Socket) -> bool {
-    [read, value, _] :: sys_getsockopt(fd_of(socket), IPPROTO_TCP, TCP_NODELAY, 4)
+    [read, value, _] :: getsockopt(fd_of(socket), IPPROTO_TCP, TCP_NODELAY, 4)
     return read == 0 && value != 0
 }
 
@@ -1143,7 +1144,7 @@ inherited_by_children :: fn(socket: Socket) -> bool | null
 
 @target(.Linux, .Darwin)
 inherited_by_children :: fn(socket: Socket) -> bool | null =
-    sys_fcntl(fd_of(socket), F_GETFD, 0) & FD_CLOEXEC == 0
+    fcntl(fd_of(socket), F_GETFD, 0) & FD_CLOEXEC == 0
 
 @target(.Windows)
 inherited_by_children :: fn(socket: Socket) -> bool | null = null
@@ -1163,7 +1164,7 @@ takes_ipv6_alone :: fn(socket: Socket) -> bool
 
 @target(.Linux, .Darwin)
 takes_ipv6_alone :: fn(socket: Socket) -> bool {
-    [read, value, _] :: sys_getsockopt(fd_of(socket), IPPROTO_IPV6, IPV6_V6ONLY, 4)
+    [read, value, _] :: getsockopt(fd_of(socket), IPPROTO_IPV6, IPV6_V6ONLY, 4)
     return read == 0 && value != 0
 }
 

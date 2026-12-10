@@ -9,21 +9,21 @@ VADER_BUILD = .Debug
 
 # Selected body
 main$pad <- main.vader:19
-std_console$read_ready <- lib/std/console/console.vader:318
-std_console$stdin_ready_within <- lib/std/console/console.vader:457
-std_console$system_poll_stdin <- lib/std/console/console.vader:487
-std_console$write_bytes <- lib/std/console/console.vader:64
-std_console$write_text <- lib/std/console/console.vader:99
-std_env$current_executable_location <- lib/std/env/env.vader:214
-std_env$get_env <- lib/std/env/env.vader:38
-std_env$system_current_working_directory <- lib/std/env/env.vader:264
-std_env$system_environ_entry <- lib/std/env/env.vader:91
+std_console$read_ready <- lib/std/console/console.vader:319
+std_console$stdin_ready_within <- lib/std/console/console.vader:458
+std_console$system_poll_stdin <- lib/std/console/console.vader:488
+std_console$write_bytes <- lib/std/console/console.vader:65
+std_console$write_text <- lib/std/console/console.vader:100
+std_env$current_executable_location <- lib/std/env/env.vader:212
+std_env$get_env <- lib/std/env/env.vader:39
+std_env$system_current_working_directory <- lib/std/env/env.vader:266
+std_env$system_environ_entry <- lib/std/env/env.vader:92
 std_env$system_set_current_working_directory <- lib/std/env/env.vader:305
-std_env$system_set_env <- lib/std/env/env.vader:152
-std_env$system_unset_env <- lib/std/env/env.vader:166
+std_env$system_set_env <- lib/std/env/env.vader:150
+std_env$system_unset_env <- lib/std/env/env.vader:164
 std_env$temp_dir <- lib/std/env/env.vader:328
-std_io$io_error_of <- lib/std/io/io.vader:145
-std_io$last_io_error <- lib/std/io/io.vader:121
+std_io$io_error_of <- lib/std/io/io.vader:146
+std_io$last_io_error <- lib/std/io/io.vader:122
 std_math$acos <- (extern)
 std_math$asin <- (extern)
 std_math$atan <- (extern)
@@ -50,6 +50,9 @@ std_tty$probe_tty <- lib/std/tty/tty.vader:58
 std_tty$raw_mode_begin <- lib/std/tty/raw.vader:69
 std_tty$raw_mode_end <- lib/std/tty/raw.vader:93
 std_tty$renders_unicode <- lib/std/tty/tty.vader:87
+system_posix$chmod <- lib/system/posix/file_system.vader:120
+system_posix$mkdir <- lib/system/posix/file_system.vader:60
+system_posix$poll <- lib/system/posix/poll.vader:37
 system_wasi$drop_future <- (no body)
 system_wasi$drop_stream <- (no body)
 system_wasi$read <- (no body)
