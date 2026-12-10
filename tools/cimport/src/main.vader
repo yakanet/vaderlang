@@ -98,11 +98,13 @@ AST_FLAGS :: ["-fsyntax-only", "-Xclang", "-ast-dump=json"]
 // The JSON AST of a unit that includes every header.
 ast_of :: fn(o: Options, target: string[]) -> string | null = run_compiler(o, target, AST_FLAGS)
 
-// The macros `--macros` and `--only` select among `defines`, as the compiler
-// evaluates them (`macros.vader`). The probe is dumped alone: the AST of the
-// headers is not dumped again.
-probed :: fn(o: Options, target: string[], defines: string) -> CMacro[] | null {
+// The macros `--macros` and `--only` select among `defines`, and the size of
+// each record the functions of `v` lend as bytes, as the compiler evaluates
+// them (`macros.vader`); `with_probe` tells the two apart. The probe is dumped
+// alone: the AST of the headers is not dumped again.
+probed :: fn(o: Options, target: string[], defines: string, v: View) -> CMacro[] | null {
     names :: macro_names(defines, o.macro_prefixes, o.only)
+        + buffers_of(v).map(key -> size_expression(v.translator, key)).collect()
     if names.is_empty() {
         return []
     }
@@ -110,11 +112,47 @@ probed :: fn(o: Options, target: string[], defines: string) -> CMacro[] | null {
     // An enumerator a macro which is no integer leaves in error, and the
     // compiler fails: the dump holds the others all the same.
     r :: compiled(o, target, flags, probe_source(names)) else return null
-    macros :: probed_macros(r.stdout, names) else {
+    values :: probed_macros(r.stdout, names) else {
         eprintln(r.stderr)
         return null
     }
-    return macros
+    return values
+}
+
+// `v` with what `probed` evaluated: its macros, and the size of each record its
+// functions lend as bytes.
+with_probe :: fn(v: View, values: CMacro[]) -> View {
+    buffer_of :: Map<string, string> {}
+    for key in buffers_of(v) {
+        buffer_of[size_expression(v.translator, key)] = key
+    }
+    macros: CMacro[]: []
+    sizes :: Map<string, i64> {}
+    for m in values {
+        key :: buffer_of[m.name]
+        if key == null {
+            macros.push(m)
+        } else {
+            sizes[key] = m.value
+        }
+    }
+    return View { ...v, .macros, .sizes }
+}
+
+size_expression :: fn(t: Translator, key: string) -> string = "sizeof(${c_spelling(t, key)})"
+
+// The records the functions of `v` lend as bytes, found by mapping them on a
+// translator of their own: `v`'s maps them again when the module is written.
+buffers_of :: fn(v: View) -> string[] {
+    t :: Translator {
+        .header = v.translator.header,
+        .target = v.translator.target,
+        .library = v.translator.library,
+    }
+    for f in v.functions {
+        _ :: function_shape(t, f)
+    }
+    return t.buffers
 }
 
 // What a native build compiles before the headers of a binding: the standard it
@@ -428,13 +466,14 @@ local_view :: fn(o: Options, target_name: string, os: string) -> View | null {
     target :: target_flags(target_name) else return null
     text :: ast_of(o, target) else return null
     defines :: run_compiler(o, target, ["-dM", "-E"]) else return null
-    macros :: probed(o, target, defines) else return null
     root :: parsed_ast(text) else return null
     header :: read_header(root, null)
-    if o.dump != "" && !dumped(o.dump, text, defines, macros, header) {
+    v :: view_of(o, os, header, defines, [])
+    values :: probed(o, target, defines, v) else return null
+    if o.dump != "" && !dumped(o.dump, text, defines, values, header) {
         return null
     }
-    return view_of(o, os, header, defines, macros)
+    return with_probe(v, values)
 }
 
 // Write to `dir` what a reading on another machine needs.
@@ -487,7 +526,7 @@ dumped_view :: fn(o: Options, spec: string) -> View | null {
             }
         }
     }
-    return view_of(o, os, read_header(root, sources), defines, macros)
+    return with_probe(view_of(o, os, read_header(root, sources), defines, []), macros)
 }
 
 macro_json :: fn(m: CMacro) -> JsonValue {

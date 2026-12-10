@@ -153,6 +153,22 @@ as C folds it, and the constant takes the value's C type
 (`export STD_OUTPUT_HANDLE: u32: 4294967285`). A macro that is no integer (a
 string, a pointer) is left out.
 
+A struct C fills and Vader cannot mirror (it holds an array: `termios`,
+`WSADATA`) crosses as its bytes, and the compiler gives its size too, which a
+caller reserves:
+
+```vader
+/// `sizeof(struct termios)`.
+export TERMIOS_BYTES: i64: if VADER_OS == .Darwin { 72 } else { 60 }
+
+// `termios_p`: `TERMIOS_BYTES` bytes.
+@extern(TERMINAL, "tcgetattr")
+export tcgetattr :: fn(fd: i32, @c(.Writes) termios_p: u8[]) -> i32
+```
+
+An update adds a size only for what it adds: a function the module keeps
+keeps the buffer it takes.
+
 ## Lengths
 
 An integer after an array, named as a length (`len`, `addrlen`, `nbytes`,

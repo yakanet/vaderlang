@@ -27,6 +27,8 @@ export View :: struct {
     /// The functions kept, already filtered.
     functions: CFunction[]
     macros: CMacro[]
+    /// The size of each record the translator lends as bytes, by key.
+    sizes: Map<string, i64> = Map<string, i64> {}
 }
 
 // A function as one view maps it.
@@ -71,7 +73,7 @@ export module_text :: fn(
     link :: if library_name == "" { "" } else { ", .link = [\"${library_name}\"]" }
     library :: views[0].translator.library
     sb.append("export ${library}: CLibrary: CLibrary { .headers = [${quoted}]${link} }\n\n")
-    constants :: constants_text(views)
+    constants :: constants_text(views) + sizes_text(views)
     if constants != "" {
         sb.append(banner("constants"))
         sb.append(constants)
@@ -511,6 +513,34 @@ constants_text :: fn(views: View[]) -> string {
     return sb.to_string()
 }
 
+// The size of each record some view lends as bytes, named and spelt as a view
+// that lends it names it. A view that lends it not, the record being another
+// type there (`posix_spawn_file_actions_t` is a `void *` on Darwin), binds
+// nothing that reads the constant: the constant keeps one name, its doc the
+// OSes it holds for.
+sizes_text :: fn(views: View[]) -> string {
+    sb :: StringBuilder {}
+    for key in views.flat_map(v -> v.translator.buffers).distinct() {
+        lending: View[]: []
+        texts: string[]: []
+        for v in views {
+            size :: v.sizes[key] else continue
+            lending.push(v)
+            texts.push("${size}")
+        }
+        if lending.is_empty() {
+            continue
+        }
+        oses :: lending.map(v -> v.os).collect()
+        t :: lending[0].translator
+        where :: if lending.len() < views.len() { " on ${oses.join(", ")}" } else { "" }
+        value :: if texts.all_match(text -> text == texts[0]) { texts[0] } else { target_choice(oses, texts) }
+        sb.append("/// `sizeof(${c_spelling(t, key)})`${where}.\n")
+        sb.append("export ${size_name(t, key)}: i64: ${value}\n")
+    }
+    return sb.to_string()
+}
+
 macros_by_name :: fn(v: View) -> Map<string, CMacro> {
     out :: Map<string, CMacro> {}
     for m in v.macros {
@@ -734,6 +764,41 @@ test_merge_a_cell_is_an_argument_the_dispatch_returns :: fn() -> void {
         """
     text :: section_of(darwin_and_linux(darwin, linux), "functions")
     assert(text.contains(expected.trim()), "dispatch of `bump`")
+}
+
+@test
+test_merge_a_size_that_differs_is_chosen_by_the_os :: fn() -> void {
+    f :: function_of("save", "int (struct termios *)", ["state"])
+    views :: darwin_and_linux(f, f)
+    for v in views {
+        v.translator.header.records["struct termios"] = CRecord {
+            .key = "struct termios",
+            .is_union = false,
+            .complete = true,
+            .fields = [CField { .name = "cc", .type = "unsigned char[20]" }],
+            .file = "t.h",
+        }
+    }
+    views[0].sizes["struct termios"] = 72
+    views[1].sizes["struct termios"] = 60
+    expected :: """
+        /// `sizeof(struct termios)`.
+        export TERMIOS_BYTES: i64: if VADER_OS == .Darwin { 72 } else { 60 }
+        """
+    assert_eq(section_of(views, "constants"), expected.trim())
+}
+
+@test
+test_merge_a_size_one_view_lends_keeps_its_name :: fn() -> void {
+    f :: function_of("save", "int (struct termios *)", ["state"])
+    views :: darwin_and_linux(f, f)
+    with_linux_record(views, "struct termios", [CField { .name = "cc", .type = "unsigned char[20]" }])
+    views[1].sizes["struct termios"] = 60
+    expected :: """
+        /// `sizeof(struct termios)` on Linux.
+        export TERMIOS_BYTES: i64: 60
+        """
+    assert_eq(section_of(views, "constants"), expected.trim())
 }
 
 @test

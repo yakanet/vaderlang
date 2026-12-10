@@ -68,8 +68,8 @@ export WSAETIMEDOUT: u32: 10060
 /// Nothing listens at the address.
 export WSAECONNREFUSED: u32: 10061
 
-/// The size of a `WSADATA`, rounded up: what `wsa_startup` fills.
-export WSADATA_BYTES: i64: 512
+/// `sizeof(struct WSAData)`: what `wsa_startup` fills.
+export WSADATA_BYTES: i64: 408
 
 /// `WSAStartup`. Zero once the process may call Winsock, else the code of the
 /// failure, which `get_last_error` does not hold.

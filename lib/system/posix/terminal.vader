@@ -14,14 +14,8 @@ module "system/posix"
 /// The headers of the calls below.
 export TERMINAL: CLibrary: CLibrary { .headers = ["<sys/ioctl.h>", "<termios.h>"] }
 
-/// Bytes to reserve for a `struct termios`. The LARGER of the sizes, 72 on
-/// Darwin and 60 on Linux, x86_64 and arm64 alike, the type being built from
-/// fixed-width members.
-///
-/// Do NOT narrow this to the per-system figure. The risk is asymmetric:
-/// over-reserving wastes 12 bytes on Linux, under-reserving is an out-of-bounds
-/// write by `tcgetattr`, which nothing here checks.
-export TERMIOS_BYTES: i64: 72
+/// `sizeof(struct termios)`.
+export TERMIOS_BYTES: i64: if VADER_OS == .Darwin { 72 } else { 60 }
 
 /// `TCSAFLUSH`: apply after draining output, DISCARDING pending input. That
 /// last part is why raw mode uses it: keystrokes meant for the shell must not

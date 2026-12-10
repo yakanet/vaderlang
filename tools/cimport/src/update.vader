@@ -142,8 +142,10 @@ export updated_module :: fn(
 
 // The additions the module needs. A type the generated form of a declaration
 // the module keeps names is left out, the module's own form naming its own
-// types, unless an addition names it, or a type an addition names does.
-needed :: fn(additions: Addition[], kept: Decl[]) -> Addition[] {
+// types, unless an addition names it, or a type an addition names does. So is
+// the size of a record only the notes of a kept declaration name.
+needed :: fn(all: Addition[], kept: Decl[]) -> Addition[] {
+    additions :: all.filter(a -> !is_size(a) || is_noted(all, decl_name(a.decl))).collect()
     types :: Map<string, Addition> {}
     for a in additions {
         if is_type(a.decl) {
@@ -161,6 +163,13 @@ needed :: fn(additions: Addition[], kept: Decl[]) -> Addition[] {
     wanted :: reached_from(roots, types)
     return additions.filter(a -> !is_type(a.decl) || decl_name(a.decl) in wanted).collect()
 }
+
+// Whether `a` is the size of a record lent as bytes.
+is_size :: fn(a: Addition) -> bool = a.decl is ConstDecl && decl_name(a.decl).ends_with(SIZE_SUFFIX)
+
+// Whether the notes of some addition name the size `name`.
+is_noted :: fn(additions: Addition[], name: string) -> bool =
+    additions.any_match(a -> !is_size(a) && a.text.contains("`${name}`"))
 
 // The types `roots` name, followed through the declarations of `types`: a
 // root that is a type included.
@@ -559,6 +568,18 @@ test_update_adds_no_type_only_a_kept_function_names :: fn() -> void {
     place :: "export Place :: struct { at: Spot = Spot {} }\n\nexport Spot :: CPointer\n"
     fresh :: module_of("${place}\n${generated}")
     assert_eq(updated_text(mine, fresh).added.len(), 0)
+}
+
+@test
+test_update_adds_the_size_only_an_addition_notes :: fn() -> void {
+    open :: "@extern(LIB, \"db_open\")\nexport db_open :: fn(@c(.Writes) at: CPointer) -> i32\n"
+    mine :: module_of(open)
+    size :: "/// `sizeof(struct place)`.\nexport PLACE_BYTES: i64: 16\n"
+    kept :: "// `at`: `PLACE_BYTES` bytes.\n@extern(LIB, \"db_open\")\nexport db_open :: fn(@c(.Writes) at: u8[]) -> i32\n"
+    assert_eq(updated_text(mine, module_of("${size}\n${kept}")).added.len(), 0)
+    added :: "// `at`: `PLACE_BYTES` bytes.\n@extern(LIB, \"db_load\")\nexport db_load :: fn(@c(.Writes) at: u8[]) -> i32\n"
+    fresh :: module_of("${size}\n${kept}\n${added}")
+    assert_eq(updated_text(mine, fresh).added.join(","), "PLACE_BYTES,extern db_load")
 }
 
 @test

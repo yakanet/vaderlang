@@ -54,6 +54,9 @@ export Translator :: struct {
     /// name every view agrees on.
     handles: string[] = []
     enums: string[] = []
+    /// Records lent as their bytes, by key, in the order met: each takes a
+    /// constant of its size, named by `size_name`.
+    buffers: string[] = []
     /// Why each skipped declaration was skipped.
     skipped: string[] = []
     /// How many times each reason fired.
@@ -156,6 +159,22 @@ tag_name :: fn(key: string) -> string {
     parts :: key.split(" ")
     return parts[parts.len() - 1]
 }
+
+// The constant holding the size of the record `key`, from how C names it:
+// `TERMIOS_BYTES` for `struct termios`, `POSIX_SPAWN_FILE_ACTIONS_BYTES` for
+// `posix_spawn_file_actions_t`, `WSANETWORKEVENTS_BYTES` for
+// `struct _WSANETWORKEVENTS`.
+size_name :: fn(t: Translator, key: string) -> string {
+    name := tag_name(c_spelling(t, key)).trim_suffix("_t")
+    for name.starts_with("_") {
+        name = name.trim_prefix("_")
+    }
+    return "${name.to_upper()}${SIZE_SUFFIX}"
+}
+
+// What ends the name of every constant `size_name` makes: an update tells the
+// sizes it adds by it.
+SIZE_SUFFIX :: "_BYTES"
 
 // ---- types ----------------------------------------------------------------
 
@@ -401,10 +420,13 @@ pointer_parameter :: fn(
         // hands out (`DIR`), or never shows whole, is a handle.
         record :: t.header.records[pointee.name]
         if record != null && record.complete && !is_handed_out(t, pointee.name) {
+            if !t.buffers.contains(pointee.name) {
+                t.buffers.push(pointee.name)
+            }
             return Mapped {
                 .text = "u8[]",
                 .access = write_access(pointee.is_const),
-                .note = "`sizeof(${c_spelling(t, pointee.name)})` bytes",
+                .note = "`${size_name(t, pointee.name)}` bytes",
             }
         }
         if is_tag_key(pointee.name) {
@@ -1035,11 +1057,12 @@ test_translate_a_struct_the_caller_allocates_is_lent_as_bytes :: fn() -> void {
     }
     text :: function_text(t, f) else "skipped"
     expected :: """
-        // `into`: `sizeof(struct settings)` bytes.
+        // `into`: `SETTINGS_BYTES` bytes.
         @extern(LIB, "load")
         export load :: fn(@c(.Writes) into: u8[]) -> i32
         """
     assert_eq(text, expected)
+    assert_eq(t.buffers.join(", "), "struct settings")
 }
 
 @test
