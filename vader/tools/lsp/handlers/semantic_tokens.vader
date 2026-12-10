@@ -574,6 +574,23 @@ test_local_never_rebound_is_readonly :: fn() -> void {
     assert(read != null && read.modifiers == modifier_bit(.Readonly), "`x` read is readonly")
 }
 
+// A decorator on a parameter stays a decorator, and a parameter `@c_length` names
+// paints as one.
+@test
+test_a_decorated_parameter_keeps_its_decorator :: fn() -> void {
+    src :: "@extern f :: fn(@c(.Writes) buf: u8[], n: u64 = @c_length(buf)) -> void\n"
+    toks :: build_sorted_for_test(src, "file:///d.vader")
+    assert(token_type_at(toks, offset_after(src, "fn(")) == .Decorator, "`@c` is a decorator")
+    named_at :: offset_after(src, "@c_length(")
+    assert(token_type_at(toks, named_at) == .Parameter, "`buf` in `@c_length` is a parameter")
+}
+
+// The byte offset just past the first `marker` of `src`, -1 for none.
+offset_after :: fn(src: string, marker: string) -> i64 {
+    parts :: src.split_first(marker) else return -1
+    return parts.0.byte_len() + marker.byte_len()
+}
+
 // A parameter nothing rebinds is `readonly` at its declaration, as at its reads.
 @test
 test_parameter_never_rebound_is_readonly :: fn() -> void {

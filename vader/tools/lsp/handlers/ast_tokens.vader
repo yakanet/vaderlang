@@ -121,7 +121,9 @@ refine_via_resolver :: fn(idx: DocIndex, project: ProjectIdents | null, out: Raw
 // A declaration's name is no `IdentExpr`, so it is found through `declared`, and
 // only on a token Phase 1 painted as a value: a symbol's `defined_at` may start
 // on a keyword. A name nothing reads is in neither and keeps Phase 1's paint. A
-// variable the file leaves unbound is asked of `project`.
+// variable the file leaves unbound is asked of `project`. A decorator reads no
+// symbol: a parameter's is keyed by its whole slot, which opens on its decorators,
+// so the `@c` of `@c(.Writes) buf` would read as `buf`.
 symbol_at :: fn(
     resolved: ResolvedFile,
     declared: Map<u64, Symbol>,
@@ -129,6 +131,9 @@ symbol_at :: fn(
     probe: Span,
     kind: TokenType,
 ) -> Symbol | null {
+    if kind == .Decorator {
+        return null
+    }
     key :: probe.hash()
     read :: resolved.idents[key]
     if read != null || (kind != .Variable && kind != .Parameter) {
@@ -233,6 +238,8 @@ Role :: enum {
     Type,
     // The callee of a call: its name paints as a function.
     Callee,
+    // A parameter an intrinsic names, `@c_length(buffer)`: its name paints as one.
+    Parameter,
     // Painted by someone else: a decorator's qualifier, which the decorator
     // token covers, and a `@comptime` argument, which its helper paints.
     Hidden,
@@ -446,10 +453,11 @@ paint_pattern :: fn(p: Painter, pattern: AST.Pattern) -> void {
 
 paint_expr :: fn(p: Painter, e: AST.Expr) -> AST.Walk {
     match role_of(p, e) {
-        .Hidden -> return .Skip
-        .Type   -> { paint_type(p, e) }
-        .Callee -> { paint_callee(p, e) }
-        .Value  -> { paint_value(p, e) }
+        .Hidden    -> return .Skip
+        .Type      -> { paint_type(p, e) }
+        .Callee    -> { paint_callee(p, e) }
+        .Parameter -> { push_span(p.out, e.span, .Parameter) }
+        .Value     -> { paint_value(p, e) }
     }
     return .Descend
 }
@@ -533,6 +541,11 @@ paint_value :: fn(p: Painter, e: AST.Expr) -> void {
         // `@name` paints as a decorator, as `@test` and `@extern` do.
         is AST.IntrinsicCallExpr -> {
             push_name_token(p.out, e.span.start, 1, AST.intrinsic_name(e.intrinsic), .Decorator)
+            for i in 0..<e.args.len() {
+                if AST.arg_kind(e.intrinsic, i) == .Parameter {
+                    hold(p, e.args[i], .Parameter)
+                }
+            }
         }
         is AST.DotVariantExpr    -> { push_span(p.out, e.span, .EnumMember) }
         is AST.FnTypeExpr        -> {
