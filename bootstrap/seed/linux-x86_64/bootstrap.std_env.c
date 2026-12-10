@@ -5,14 +5,12 @@ static vader_string_t std_env$system_current_working_directory(void);
 
 vader_string_t std_env$current_executable_location(void) {
 	void* l0 = NULL;
-	uint64_t l1;
-	int64_t l2;
+	int64_t l1;
 	void* t0 = NULL;
-	int64_t t1, t2;
-	vader_string_t t3 = 0;
-	vader_string_t t4 = 0;
+	vader_string_t t1 = 0;
+	vader_string_t t2 = 0;
 	void** gc_raw_roots[2] = { &l0, &t0 };
-	vader_string_t* gc_atom_roots[2] = { &t3, &t4 };
+	vader_string_t* gc_atom_roots[2] = { &t1, &t2 };
 	vader_gc_frame_t gc_frame = {
 		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
 	};
@@ -22,17 +20,13 @@ vader_string_t std_env$current_executable_location(void) {
 	t0 = (void*) _a0_arr;
 	vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) INT64_C(4096));
 	l0 = (void*) _a1_arr;
-	t1 = vader_array_length(((vader_array_t*) l0));
-	t2 = vader_chk_sub(i64, t1, INT64_C(1));
-	t1 = t2;
-	l1 = (uint64_t) (int64_t) t1;
-	l2 = vader_host_system_posix$readlink(557u, l0, l1);
-	if (!((l2 <= INT64_C(0)))) {
-		vader_array_t* _a2_arr = vader_array_slice((vader_array_t*) l0, (int64_t) INT64_C(0), (int64_t) l2);
+	l1 = system_posix$readlink(557u, l0);
+	if (!((l1 <= INT64_C(0)))) {
+		vader_array_t* _a2_arr = vader_array_slice((vader_array_t*) l0, (int64_t) INT64_C(0), (int64_t) l1);
 		t0 = (void*) _a2_arr;
-		t3 = vader_host_std_core$Runtime$bytes_to_string(t0);
-		t4 = std_path$to_path(t3);
-		{ vader_string_t __vret = t4; vader_gc_top = gc_frame.prev; return __vret; }
+		t1 = vader_host_std_core$Runtime$bytes_to_string(t0);
+		t2 = std_path$to_path(t1);
+		{ vader_string_t __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	{ vader_gc_top = gc_frame.prev; return 493u; }
 }
@@ -94,33 +88,27 @@ static bool std_env$is_flag_value_on(vader_string_t l0) {
 }
 
 static vader_string_t std_env$system_current_working_directory(void) {
-	void* l0 = NULL;
-	uint64_t l1;
-	vader_box_t l2 = vader_box_null();
+	vader_box_t l0 = vader_box_null();
 	void* t0 = NULL;
-	int64_t t1, t2;
-	vader_string_t t3 = 0;
-	vader_string_t t4 = 0;
-	vader_box_t* gc_roots[1] = { &l2 };
-	void** gc_raw_roots[2] = { &l0, &t0 };
-	vader_string_t* gc_atom_roots[2] = { &t3, &t4 };
+	vader_string_t t1 = 0;
+	vader_string_t t2 = 0;
+	vader_box_t* gc_roots[1] = { &l0 };
+	void** gc_raw_roots[1] = { &t0 };
+	vader_string_t* gc_atom_roots[2] = { &t1, &t2 };
 	vader_gc_frame_t gc_frame = {
-		vader_gc_top, 1u, 2u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
+		vader_gc_top, 1u, 1u, gc_roots, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
 	vader_array_t* _a0_arr = vader_array_new(35u, 1u, 1u, 706u);
 	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint8_t) INT32_C(0);
 	t0 = (void*) _a0_arr;
 	vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) INT64_C(4096));
-	l0 = (void*) _a1_arr;
-	t1 = vader_array_length(((vader_array_t*) l0));
-	t2 = t1;
-	l1 = (uint64_t) (int64_t) t2;
-	l2 = vader_host_system_posix$getcwd(l0, l1);
-	if (l2.tag == 0u) {
+	t0 = (void*) _a1_arr;
+	l0 = system_posix$getcwd(t0);
+	if (l0.tag == 0u) {
 		{ vader_gc_top = gc_frame.prev; return 493u; }
 	}
-	t3 = l2.payload.s;
-	t4 = std_path$to_path(t3);
-	{ vader_string_t __vret = t4; vader_gc_top = gc_frame.prev; return __vret; }
+	t1 = l0.payload.s;
+	t2 = std_path$to_path(t1);
+	{ vader_string_t __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
 }

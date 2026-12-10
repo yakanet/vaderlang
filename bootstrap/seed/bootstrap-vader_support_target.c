@@ -45,7 +45,7 @@ bool vader_support_target$Target$std_core$Equals$equals$guard(void* l0, vader_bo
 vader_string_t vader_support_target$arch_variant(uint8_t l0) {
 	vader_string_t l1;
 	if (l0 == INT32_C(0)) {
-		l1 = 1253u;
+		l1 = 1255u;
 		return l1;
 	}
 	if (l0 == INT32_C(1)) {
@@ -54,7 +54,7 @@ vader_string_t vader_support_target$arch_variant(uint8_t l0) {
 		if (!(l0 == INT32_C(2))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
-		l1 = 1245u;
+		l1 = 1247u;
 	}
 	return l1;
 }
@@ -73,13 +73,13 @@ vader_string_t vader_support_target$baked_module_source(void* l0, uint8_t l1) {
 	};
 	vader_gc_top = &gc_frame;
 	l2 = vader_support_target$os_variant(((vader_struct_vader_support_target$Target_t*) l0)->f_os);
-	l2 = concat_2(2585u, l2);
+	l2 = concat_2(2587u, l2);
 	l3 = vader_support_target$arch_variant(((vader_struct_vader_support_target$Target_t*) l0)->f_arch);
-	l3 = concat_2(2583u, l3);
+	l3 = concat_2(2585u, l3);
 	l4 = vader_support_target$platform_variant(l0);
-	l4 = concat_2(2586u, l4);
+	l4 = concat_2(2588u, l4);
 	l5 = vader_support_target$build_variant(l1);
-	l5 = concat_2(2584u, l5);
+	l5 = concat_2(2586u, l5);
 	vader_array_t* _a0_arr = vader_array_new(32u, 20u, 0u, 701u);
 	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 19u] = vader_box_string(701u, 0u);
 	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 18u] = vader_box_string(701u, l5);
@@ -94,9 +94,9 @@ vader_string_t vader_support_target$baked_module_source(void* l0, uint8_t l1) {
 	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 9u] = vader_box_string(701u, l2);
 	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 8u] = vader_box_string(701u, 551u);
 	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 7u] = vader_box_string(701u, 0u);
-	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 6u] = vader_box_string(701u, 2835u);
+	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 6u] = vader_box_string(701u, 2837u);
 	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 5u] = vader_box_string(701u, 0u);
-	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 4u] = vader_box_string(701u, 3073u);
+	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 4u] = vader_box_string(701u, 3075u);
 	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 3u] = vader_box_string(701u, 0u);
 	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 2u] = vader_box_string(701u, 547u);
 	vader_array_box_slots(_a0_arr->buf)[vader_array_offset(_a0_arr) + 1u] = vader_box_string(701u, 545u);
@@ -115,12 +115,12 @@ uint8_t vader_support_target$build_for(bool l0) {
 
 static vader_string_t vader_support_target$build_variant(uint8_t l0) {
 	if (l0 == INT32_C(0)) {
-		return 751u;
+		return 753u;
 	}
 	if (!(l0 == INT32_C(1))) {
 		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 	}
-	return 1012u;
+	return 1014u;
 }
 
 void* vader_support_target$host_target(void) {
@@ -142,15 +142,15 @@ void* vader_support_target$host_target(void) {
 vader_string_t vader_support_target$os_variant(uint8_t l0) {
 	vader_string_t l1;
 	if (l0 == INT32_C(0)) {
-		l1 = 1250u;
+		l1 = 1252u;
 		return l1;
 	}
 	if (l0 == INT32_C(1)) {
-		l1 = 892u;
+		l1 = 894u;
 	} else if (l0 == INT32_C(2)) {
-		l1 = 750u;
+		l1 = 752u;
 	} else if (l0 == INT32_C(3)) {
-		l1 = 1244u;
+		l1 = 1246u;
 	} else {
 		if (!(l0 == INT32_C(4))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
@@ -162,17 +162,17 @@ vader_string_t vader_support_target$os_variant(uint8_t l0) {
 
 vader_box_t vader_support_target$parse_os(vader_string_t l0) {
 	vader_box_t l1;
-	if (l0 == 3922u) {
+	if (l0 == 3924u) {
 		l1 = vader_box_i32(665u, INT32_C(0));
 		return l1;
 	}
-	if (l0 == 2974u) {
+	if (l0 == 2976u) {
 		l1 = vader_box_i32(665u, INT32_C(1));
-	} else if (l0 == 2424u) {
+	} else if (l0 == 2426u) {
 		l1 = vader_box_i32(665u, INT32_C(2));
-	} else if (l0 == 3892u) {
+	} else if (l0 == 3894u) {
 		l1 = vader_box_i32(665u, INT32_C(3));
-	} else if (l0 == 2219u) {
+	} else if (l0 == 2221u) {
 		l1 = vader_box_i32(665u, INT32_C(4));
 	} else {
 		l1 = vader_box_obj(0u, NULL);

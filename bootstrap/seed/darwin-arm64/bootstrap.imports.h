@@ -276,7 +276,7 @@ static inline int32_t vader_host_system_posix$vader_dirent_type(void* a0) {
 	return r;
 }
 
-static inline int64_t vader_host_system_posix$read(int32_t a0, void* a1, uint64_t a2) {
+static inline int64_t vader_host_system_posix$read$extern_import(int32_t a0, void* a1, uint64_t a2) {
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	VADER_FOREIGN_ENTER("read");
 	int64_t r = (int64_t) read(a0, (void*) s1.ptr, (size_t) a2);
@@ -284,7 +284,7 @@ static inline int64_t vader_host_system_posix$read(int32_t a0, void* a1, uint64_
 	return r;
 }
 
-static inline int64_t vader_host_system_posix$write(int32_t a0, void* a1, uint64_t a2) {
+static inline int64_t vader_host_system_posix$write$extern_import(int32_t a0, void* a1, uint64_t a2) {
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	VADER_FOREIGN_ENTER("write");
 	int64_t r = (int64_t) write(a0, s1.ptr, (size_t) a2);
@@ -306,7 +306,7 @@ static inline int32_t vader_host_system_posix$isatty(int32_t a0) {
 	return r;
 }
 
-static inline vader_box_t vader_host_system_posix$getcwd(void* a0, uint64_t a1) {
+static inline vader_box_t vader_host_system_posix$getcwd$extern_import(void* a0, uint64_t a1) {
 	vader_slice_t s0 = vader_array_bytes((vader_array_t*) a0);
 	VADER_FOREIGN_ENTER("getcwd");
 	const char* r = getcwd((void*) s0.ptr, (size_t) a1);
@@ -425,5 +425,8 @@ static inline void* vader_host___copy__vader_emit_c_ast_CAssign(void* a0) {
 void system_darwin$ns_get_executable_path(void* l0, uint32_t l1, int32_t* __o0, uint32_t* __o1);
 bool system_posix$Fd$Equals$equals$guard(int32_t l0, vader_box_t l1);
 int32_t system_posix$closedir(void* l0);
+vader_box_t system_posix$getcwd(void* l0);
 void* system_posix$opendir(vader_string_t l0);
+int64_t system_posix$read(int32_t l0, void* l1);
 vader_box_t system_posix$readdir(void* l0);
+int64_t system_posix$write(int32_t l0, void* l1);

@@ -45,7 +45,7 @@ vader_box_t vader_host_system_windows$get_std_handle$extern_import(uint32_t a0) 
 	return r == NULL ? vader_box_null() : vader_box_i64(703u, (int64_t) (intptr_t) (void*) r);
 }
 
-uint32_t vader_host_system_windows$get_module_file_name_w(vader_box_t a0, void* a1, uint32_t a2) {
+uint32_t vader_host_system_windows$get_module_file_name_w$extern_import(vader_box_t a0, void* a1, uint32_t a2) {
 	void* p0 = a0.tag == VADER_BOX_TAG_NULL ? NULL : (void*) (intptr_t) a0.payload.i;
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	VADER_FOREIGN_ENTER("GetModuleFileNameW");
@@ -54,7 +54,7 @@ uint32_t vader_host_system_windows$get_module_file_name_w(vader_box_t a0, void* 
 	return r;
 }
 
-uint32_t vader_host_system_windows$get_environment_variable_w(void* a0, void* a1, uint32_t a2) {
+uint32_t vader_host_system_windows$get_environment_variable_w$extern_import(void* a0, void* a1, uint32_t a2) {
 	vader_slice_t s0 = vader_array_bytes((vader_array_t*) a0);
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	VADER_FOREIGN_ENTER("GetEnvironmentVariableW");
@@ -63,7 +63,7 @@ uint32_t vader_host_system_windows$get_environment_variable_w(void* a0, void* a1
 	return r;
 }
 
-uint32_t vader_host_system_windows$get_current_directory_w(uint32_t a0, void* a1) {
+uint32_t vader_host_system_windows$get_current_directory_w$extern_import(uint32_t a0, void* a1) {
 	vader_slice_t s1 = vader_array_bytes((vader_array_t*) a1);
 	VADER_FOREIGN_ENTER("GetCurrentDirectoryW");
 	uint32_t r = (uint32_t) GetCurrentDirectoryW((DWORD) a0, (WCHAR*) s1.ptr);
@@ -71,7 +71,7 @@ uint32_t vader_host_system_windows$get_current_directory_w(uint32_t a0, void* a1
 	return r;
 }
 
-int32_t vader_host_system_windows$multi_byte_to_wide_char(uint32_t a0, uint32_t a1, vader_string_t a2, int32_t a3, void* a4, int32_t a5) {
+int32_t vader_host_system_windows$multi_byte_to_wide_char$extern_import(uint32_t a0, uint32_t a1, vader_string_t a2, int32_t a3, void* a4, int32_t a5) {
 	const char* c2 = vader_string_to_cstr(a2);
 	vader_slice_t s4 = vader_array_bytes((vader_array_t*) a4);
 	VADER_FOREIGN_ENTER("MultiByteToWideChar");
@@ -81,7 +81,7 @@ int32_t vader_host_system_windows$multi_byte_to_wide_char(uint32_t a0, uint32_t 
 	return r;
 }
 
-int32_t vader_host_system_windows$wide_char_to_multi_byte(uint32_t a0, uint32_t a1, void* a2, int32_t a3, void* a4, int32_t a5, vader_box_t a6, vader_box_t a7) {
+int32_t vader_host_system_windows$wide_char_to_multi_byte$extern_import(uint32_t a0, uint32_t a1, void* a2, int32_t a3, void* a4, int32_t a5, vader_box_t a6, vader_box_t a7) {
 	vader_slice_t s2 = vader_array_bytes((vader_array_t*) a2);
 	vader_slice_t s4 = vader_array_bytes((vader_array_t*) a4);
 	void* p6 = a6.tag == VADER_BOX_TAG_NULL ? NULL : (void*) (intptr_t) a6.payload.i;

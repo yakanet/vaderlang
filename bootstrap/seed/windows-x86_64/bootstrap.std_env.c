@@ -10,12 +10,10 @@ vader_string_t std_env$current_executable_location(void) {
 	int64_t l3, l4;
 	int32_t l5;
 	void* t0 = NULL;
-	int64_t t1;
-	int32_t t2;
-	vader_string_t t3 = 0;
-	vader_string_t t4 = 0;
+	vader_string_t t1 = 0;
+	vader_string_t t2 = 0;
 	void** gc_raw_roots[2] = { &l0, &t0 };
-	vader_string_t* gc_atom_roots[2] = { &t3, &t4 };
+	vader_string_t* gc_atom_roots[2] = { &t1, &t2 };
 	vader_gc_frame_t gc_frame = {
 		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
 	};
@@ -25,10 +23,7 @@ vader_string_t std_env$current_executable_location(void) {
 	t0 = (void*) _a0_arr;
 	vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) INT64_C(4096));
 	l0 = (void*) _a1_arr;
-	t1 = vader_array_length(((vader_array_t*) l0));
-	t2 = ((int32_t) (int64_t) t1);
-	l1 = (uint32_t) (int32_t) t2;
-	l1 = vader_host_system_windows$get_module_file_name_w(vader_box_obj(0u, NULL), l0, l1);
+	l1 = system_windows$get_module_file_name_w(vader_box_obj(0u, NULL), l0);
 	if (l1 == INT32_C(0)) {
 		l2 = true;
 	} else {
@@ -38,10 +33,10 @@ vader_string_t std_env$current_executable_location(void) {
 	}
 	if (!(l2)) {
 		l5 = ((int32_t) (uint32_t) l1);
-		t3 = system_windows$from_wide(l0, l5);
-		t4 = std_path$to_posix(t3);
-		t3 = std_path$to_path(t4);
-		{ vader_string_t __vret = t3; vader_gc_top = gc_frame.prev; return __vret; }
+		t1 = system_windows$from_wide(l0, l5);
+		t2 = std_path$to_posix(t1);
+		t1 = std_path$to_path(t2);
+		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	{ vader_gc_top = gc_frame.prev; return 493u; }
 }
@@ -83,7 +78,7 @@ vader_box_t std_env$get_env(vader_string_t l0) {
 	vader_array_t* _a0_arr = vader_array_new(36u, 0u, 2u, 707u);
 	l2 = (void*) _a0_arr;
 	for (;;) {
-		l3 = vader_host_system_windows$get_environment_variable_w(l1, l2, (uint32_t) 0);
+		l3 = system_windows$get_environment_variable_w(l1, l2);
 		if (!(l3 == INT32_C(0))) {
 			vader_array_t* _a1_arr = vader_array_new(36u, 1u, 2u, 707u);
 			((uint16_t*) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 0u] = (uint16_t) INT32_C(0);
@@ -91,7 +86,7 @@ vader_box_t std_env$get_env(vader_string_t l0) {
 			l5 = ((int64_t) (uint32_t) l3);
 			vader_array_t* _a2_arr = vader_array_repeat((vader_array_t*) l4, (int64_t) l5);
 			l6 = (void*) _a2_arr;
-			l7 = vader_host_system_windows$get_environment_variable_w(l1, l6, l3);
+			l7 = system_windows$get_environment_variable_w(l1, l6);
 			if (!((l7 < l3))) {
 				continue;
 			}
@@ -137,11 +132,10 @@ static vader_string_t std_env$system_current_working_directory(void) {
 	int64_t l3, l4;
 	int32_t l5;
 	void* t0 = NULL;
-	int64_t t1;
+	vader_string_t t1 = 0;
 	vader_string_t t2 = 0;
-	vader_string_t t3 = 0;
 	void** gc_raw_roots[2] = { &l0, &t0 };
-	vader_string_t* gc_atom_roots[2] = { &t2, &t3 };
+	vader_string_t* gc_atom_roots[2] = { &t1, &t2 };
 	vader_gc_frame_t gc_frame = {
 		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
 	};
@@ -151,8 +145,7 @@ static vader_string_t std_env$system_current_working_directory(void) {
 	t0 = (void*) _a0_arr;
 	vader_array_t* _a1_arr = vader_array_repeat((vader_array_t*) t0, (int64_t) INT64_C(4096));
 	l0 = (void*) _a1_arr;
-	t1 = vader_array_length(((vader_array_t*) l0));
-	l1 = vader_host_system_windows$get_current_directory_w((uint32_t) (int32_t) ((int32_t) (int64_t) t1), l0);
+	l1 = system_windows$get_current_directory_w(l0);
 	if (l1 == INT32_C(0)) {
 		l2 = true;
 	} else {
@@ -162,10 +155,10 @@ static vader_string_t std_env$system_current_working_directory(void) {
 	}
 	if (!(l2)) {
 		l5 = ((int32_t) (uint32_t) l1);
-		t2 = system_windows$from_wide(l0, l5);
-		t3 = std_path$to_posix(t2);
-		t2 = std_path$to_path(t3);
-		{ vader_string_t __vret = t2; vader_gc_top = gc_frame.prev; return __vret; }
+		t1 = system_windows$from_wide(l0, l5);
+		t2 = std_path$to_posix(t1);
+		t1 = std_path$to_path(t2);
+		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
 	{ vader_gc_top = gc_frame.prev; return 493u; }
 }

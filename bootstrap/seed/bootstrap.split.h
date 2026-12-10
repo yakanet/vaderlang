@@ -13794,7 +13794,7 @@ void* toolchain_stage$BuildFiles$list_folder$$dispatch(vader_box_t recv, vader_b
 
 #include "bootstrap.imports.h"
 
-#define VADER_COMPTIME_ATOM_COUNT 3981u
+#define VADER_COMPTIME_ATOM_COUNT 3983u
 
 extern const vader_array_t vader_data_0;
 extern const vader_array_t vader_data_1;

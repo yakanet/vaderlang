@@ -3098,12 +3098,12 @@ static vader_string_t std_core$format_f64(double l0) {
 	l1 = (uint64_t) (int64_t) t0;
 	if (l1 == INT64_C(2047)) {
 		if (l3 != INT64_C(0)) {
-			{ vader_gc_top = gc_frame.prev; return 3100u; }
+			{ vader_gc_top = gc_frame.prev; return 3102u; }
 		}
 		if (l2) {
 			{ vader_gc_top = gc_frame.prev; return 492u; }
 		}
-		{ vader_gc_top = gc_frame.prev; return 2859u; }
+		{ vader_gc_top = gc_frame.prev; return 2861u; }
 	}
 	if (l1 == INT64_C(0)) {
 		if (l3 == INT64_C(0)) {
@@ -4820,10 +4820,10 @@ void* std_core$utf8_encode(uint32_t l0) {
 int64_t std_core$write_bool(void* l0, int64_t l1, bool l2) {
 	int64_t t0;
 	if (!(l2)) {
-		t0 = std_core$write_string_at(l0, l1, 2627u);
+		t0 = std_core$write_string_at(l0, l1, 2629u);
 		return t0;
 	}
-	t0 = std_core$write_string_at(l0, l1, 3561u);
+	t0 = std_core$write_string_at(l0, l1, 3563u);
 	return t0;
 }
 

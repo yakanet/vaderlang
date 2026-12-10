@@ -234,8 +234,8 @@ bool vader_front_reach$is_module_root(bool l0, void* l1, vader_string_t l2, vade
 	if (l4) {
 		return true;
 	}
-	if (l3 == 2237u) {
-		l4 = l2 == 2237u;
+	if (l3 == 2239u) {
+		l4 = l2 == 2239u;
 	} else {
 		l4 = false;
 	}
@@ -247,7 +247,7 @@ bool vader_front_reach$is_wired_root(void* l0, vader_string_t l1) {
 	int64_t l3, l4;
 	void* t0;
 	bool t1;
-	if (l1 == 3018u) {
+	if (l1 == 3020u) {
 		return true;
 	}
 	l2 = l0;
