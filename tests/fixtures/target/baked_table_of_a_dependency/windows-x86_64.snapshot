@@ -43,7 +43,7 @@ std_math$sqrt <- (extern)
 std_math$tan <- (extern)
 std_math$trunc <- (extern)
 std_runtime_wait$wait_for <- lib/std/runtime/wait/wait.vader:42
-std_time$monotonic_ns <- lib/std/time/time.vader:98
+std_time$monotonic_ns <- lib/std/time/time.vader:100
 std_time$now_unix_ms <- lib/std/time/time.vader:72
 std_tty$columns <- lib/std/tty/raw.vader:162
 std_tty$probe_tty <- lib/std/tty/tty.vader:67

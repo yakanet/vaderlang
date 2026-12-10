@@ -66,3 +66,6 @@
     fn std_time$Duration$Equals$equals$guard
     fn std_time$Monotonic$Equals$equals
     fn std_time$Monotonic$Equals$equals$guard
+  system/windows
+    fn system_windows$SocketHandle$Equals$equals
+    fn system_windows$SocketHandle$Equals$equals$guard

@@ -103,15 +103,15 @@ system_metadata :: fn(path: string, follow_links: bool) -> Metadata | IOError {
     // Runs once a `return` has computed its value: `last_io_error` reads the
     // last-error slot before `CloseHandle` overwrites it.
     defer close_handle(h)
-    info: u32[]: [0] * FILE_INFORMATION_CELLS
+    info :: ByHandleFileInformation {}
     if !get_file_information_by_handle(h, info) {
         return last_io_error("cannot probe file")
     }
-    attributes :: info[0]
+    attributes :: info.dwFileAttributes
     return Metadata {
         .kind = kind_of_attributes(attributes, h.reparse_tag_of(attributes, follow_links)),
-        .size = (i64(info[8]) << 32) | i64(info[9]),
-        .modification_time = nanoseconds_of_filetime(info[5], info[6]),
+        .size = (i64(info.nFileSizeHigh) << 32) | i64(info.nFileSizeLow),
+        .modification_time = nanoseconds_of_filetime(info.ftLastWriteTime),
         .read_only = (attributes & FILE_ATTRIBUTE_READONLY) != 0,
     }
 }
@@ -192,11 +192,11 @@ reparse_tag_of :: fn(h: Handle, attributes: u32, follow_links: bool) -> u32 {
     if follow_links || (attributes & FILE_ATTRIBUTE_REPARSE_POINT) == 0 {
         return 0
     }
-    tag: u32[]: [0, 0]
+    tag :: FileAttributeTagInfo {}
     if !get_file_information_by_handle_ex(h, FILE_ATTRIBUTE_TAG_INFO, tag, 8) {
         return IO_REPARSE_TAG_NAME_SURROGATE
     }
-    return tag[1]
+    return tag.ReparseTag
 }
 
 @target
@@ -212,7 +212,7 @@ system_set_read_only :: fn(path: string, read_only: bool) -> void | IOError {
 @target(.Windows)
 system_set_read_only :: fn(path: string, read_only: bool) -> void | IOError {
     wide :: to_wide(path)
-    attributes :: get_file_attributes(wide)
+    attributes :: get_file_attributes_w(wide)
     if attributes == INVALID_FILE_ATTRIBUTES {
         return last_io_error("cannot probe file")
     }
@@ -413,7 +413,7 @@ system_remove :: fn(path: string, options: RemoveOptions) -> void | IOError {
 @target(.Windows)
 system_remove :: fn(path: string, options: RemoveOptions) -> void | IOError {
     wide :: to_wide(path)
-    attributes :: get_file_attributes(wide)
+    attributes :: get_file_attributes_w(wide)
     if attributes == INVALID_FILE_ATTRIBUTES {
         return last_io_error("cannot remove")
     }
@@ -421,7 +421,7 @@ system_remove :: fn(path: string, options: RemoveOptions) -> void | IOError {
         set_file_attributes_w(wide, attributes_with(attributes, false))
     }
     if (attributes & FILE_ATTRIBUTE_DIRECTORY) == 0 {
-        return failure_unless(delete_file(wide) != 0, "cannot remove file")
+        return failure_unless(delete_file_w(wide), "cannot remove file")
     }
     // A link to a directory is a directory to Windows: `RemoveDirectoryW` takes
     // it and leaves what it points to. A reparse point that cannot be probed

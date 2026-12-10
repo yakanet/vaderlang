@@ -147,6 +147,12 @@ as C folds it, and the constant takes the value's C type
 (`export STD_OUTPUT_HANDLE: u32: 4294967285`). A macro that is no integer (a
 string, a pointer) is left out.
 
+## Truth values
+
+Win32 holds a truth value in an integer typedef, `BOOL` (`WINBOOL` in MinGW's
+headers): a parameter or a result of one is written `bool`, which C converts
+to and from the integer.
+
 ## Limits
 
 - A type you rename is generated again under its own name when a new

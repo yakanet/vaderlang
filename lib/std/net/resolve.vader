@@ -79,7 +79,7 @@ resolve_into :: fn(host: string, slots: u8[]) -> i32 {
     if !winsock_started() {
         return RESOLVER_FAILED
     }
-    return winsock_resolve(host, slots, slots.len())
+    return vader_resolve(host, slots, slots.len())
 }
 
 // What the resolver returns when it failed in a way that may pass, and in any

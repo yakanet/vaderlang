@@ -687,7 +687,7 @@ PipeEnds :: struct {
 // A pipe a child writes into, which the scheduler can watch: its read end stays
 // here, its write end is inheritable. Null when it cannot be made.
 watched_pipe :: fn() -> PipeEnds | null {
-    [made, read_end, write_end] :: create_overlapped_pipe()
+    [made, read_end, write_end] :: vader_overlapped_pipe()
     if !made {
         return null
     }
@@ -732,7 +732,7 @@ close_pipe :: fn(ends: PipeEnds) -> void {
     close_handle(ends.write)
 }
 
-/// The `STARTUPINFOA` that hands a child these three standard handles.
+/// The `STARTUPINFOW` that hands a child these three standard handles.
 ///
 /// @param input   its standard input.
 /// @param output  its standard output.
@@ -741,22 +741,9 @@ startup_with :: fn(
     input: Handle | null,
     output: Handle | null,
     error: Handle | null,
-) -> StartupInfo = StartupInfo {
+) -> Startupinfow = Startupinfow {
     .cb = 104,
-    .lpReserved = 0,
-    .lpDesktop = 0,
-    .lpTitle = 0,
-    .dwX = 0,
-    .dwY = 0,
-    .dwXSize = 0,
-    .dwYSize = 0,
-    .dwXCountChars = 0,
-    .dwYCountChars = 0,
-    .dwFillAttribute = 0,
     .dwFlags = STARTF_USESTDHANDLES,
-    .wShowWindow = 0,
-    .cbReserved2 = 0,
-    .lpReserved2 = 0,
     .hStdInput = input,
     .hStdOutput = output,
     .hStdError = error,
@@ -773,9 +760,9 @@ startup_with :: fn(
 create_child :: fn(
     argv: string[],
     options: SpawnOptions,
-    si: StartupInfo,
+    si: Startupinfow,
     pi: ProcessInformation,
-) -> bool = create_process(
+) -> bool = create_process_w(
     null,
     command_line_wide(argv),
     null,

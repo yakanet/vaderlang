@@ -126,7 +126,7 @@ mkdir_one :: fn(path: string) -> bool = false
 mkdir_one :: fn(path: string) -> bool = sys_mkdir(path, 0o777) == 0 || system_is_dir(path)
 
 @target(.Windows)
-mkdir_one :: fn(path: string) -> bool = create_directory(to_wide(path), null) || system_is_dir(path)
+mkdir_one :: fn(path: string) -> bool = create_directory_w(to_wide(path), null) || system_is_dir(path)
 
 /// Create `path` and every missing parent, the way `mkdir -p` does.
 ///
@@ -174,7 +174,7 @@ mkdir_new :: fn(path: string) -> bool = false
 mkdir_new :: fn(path: string) -> bool = sys_mkdir(path, 0o777) == 0
 
 @target(.Windows)
-mkdir_new :: fn(path: string) -> bool = create_directory(to_wide(path), null)
+mkdir_new :: fn(path: string) -> bool = create_directory_w(to_wide(path), null)
 
 // How many names `create_unique_dir` tries before it gives up.
 UNIQUE_DIR_ATTEMPTS :: 64
@@ -254,7 +254,7 @@ system_exists :: fn(path: string) -> bool = sys_access(path, F_OK) == 0
 // indexing anything, and every compile on Windows then fails with R2001.
 @target(.Windows)
 system_exists :: fn(path: string) -> bool =
-    get_file_attributes(to_wide(path)) != INVALID_FILE_ATTRIBUTES
+    get_file_attributes_w(to_wide(path)) != INVALID_FILE_ATTRIBUTES
 
 /// True iff `path` exists AND is a directory. Errors collapse to `false`.
 ///
@@ -278,7 +278,7 @@ system_is_dir :: fn(path: string) -> bool {
 
 @target(.Windows)
 system_is_dir :: fn(path: string) -> bool {
-    attrs :: get_file_attributes(to_wide(path))
+    attrs :: get_file_attributes_w(to_wide(path))
     if attrs == INVALID_FILE_ATTRIBUTES {
         return false
     }
@@ -305,16 +305,16 @@ system_modification_time :: fn(path: string) -> i64 | IOError {
 
 @target(.Windows)
 system_modification_time :: fn(path: string) -> i64 | IOError {
-    data: u32[]: [0] * 9
-    if !get_file_attributes_ex(to_wide(path), GET_FILE_EX_INFO_STANDARD, data) {
+    data :: Win32FileAttributeData {}
+    if !get_file_attributes_ex_w(to_wide(path), GET_FILE_EX_INFO_STANDARD, data) {
         return last_io_error("cannot probe file")
     }
-    return nanoseconds_of_filetime(data[5], data[6])
+    return nanoseconds_of_filetime(data.ftLastWriteTime)
 }
 
-// The nanoseconds since the Unix epoch of a `FILETIME`, given as its two halves.
-nanoseconds_of_filetime :: fn(low: u32, high: u32) -> i64 {
-    ticks :: i64(low) | (i64(high) << 32)
+// The nanoseconds since the Unix epoch of a `FILETIME`.
+nanoseconds_of_filetime :: fn(time: Filetime) -> i64 {
+    ticks :: i64(time.dwLowDateTime) | (i64(time.dwHighDateTime) << 32)
     return (ticks - FILETIME_UNIX_EPOCH_TICKS) * 100
 }
 
@@ -453,7 +453,7 @@ list_dir :: fn(path: string) -> ListedEntry[] | IOError {
     // reason: in Win32 it means "the current directory on C", not `C:\`.
     sep :: glob_separator(path)
     data: u16[]: [0] * FIND_DATA_UNITS
-    h :: find_first_file(to_wide("${path}${sep}*"), data)
+    h :: find_first_file_w(to_wide("${path}${sep}*"), data)
         else return last_io_error("cannot read directory")
     defer find_close(h)
     out: ListedEntry[]: []
@@ -463,7 +463,7 @@ list_dir :: fn(path: string) -> ListedEntry[] | IOError {
             kind :: kind_of_attributes(find_data_attributes(data), find_data_reparse_tag(data))
             out.push(ListedEntry { .name, .kind })
         }
-        if !find_next_file(h, data) {
+        if !find_next_file_w(h, data) {
             break
         }
     }

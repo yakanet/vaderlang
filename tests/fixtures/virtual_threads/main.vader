@@ -310,7 +310,7 @@ hold_core_for_300_ms :: fn() -> void {
 }
 
 @target(.Windows)
-hold_core_for_300_ms :: fn() -> void = Win.sleep_ms(300)
+hold_core_for_300_ms :: fn() -> void = Win.sleep(300)
 
 // Main waits for a child that answers after 200 ms, a call to C marked
 // `@c_blocking`: a task ticks meanwhile.
@@ -455,7 +455,7 @@ pipe_watches :: fn() -> void = println("a pipe of Windows")
 
 @target(.Windows)
 pipe_watches :: fn() -> void {
-    [made, r, w] :: Win.create_overlapped_pipe()
+    [made, r, w] :: Win.vader_overlapped_pipe()
     if !made {
         println("create_overlapped_pipe failed")
         return

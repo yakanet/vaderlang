@@ -22,57 +22,57 @@ void* readdir(void* dir);  // system_posix$sys_readdir$extern_import
 void* realpath(const char* path, void* resolved);  // system_posix$sys_realpath
 
 /* KERNEL32 (system/windows), library kernel32: <windows.h> */
-bool CloseHandle(void* h);  // system_windows$close_handle$extern_import
-bool CopyFileW(const void* from, const void* to, bool fail_if_exists);  // system_windows$copy_file_w
-bool CreateDirectoryW(const void* path, void* security);  // system_windows$create_directory
-void* CreateFileW(const void* path, uint32_t access, uint32_t share, void* security, uint32_t disposition, uint32_t flags, void* template);  // system_windows$create_file_w$extern_import
-bool CreatePipe(void* read_end, void* write_end, void* security, uint32_t size);  // system_windows$create_pipe$extern_import
-bool CreateProcessW(void* application, void* command_line, void* proc_attrs, void* thread_attrs, bool inherit, uint32_t flags, void* environment, const void* directory, STARTUPINFOW* startup, PROCESS_INFORMATION* info);  // system_windows$create_process$extern_import
-int32_t DeleteFileW(const void* path);  // system_windows$delete_file
-bool FindClose(void* handle);  // system_windows$find_close$extern_import
-void* FindFirstFileW(const void* pattern, void* data);  // system_windows$find_first_file$extern_import
-bool FindNextFileW(void* handle, void* data);  // system_windows$find_next_file$extern_import
-bool FlushConsoleInputBuffer(void* h);  // system_windows$flush_console_input_buffer$extern_import
-uint32_t GetActiveProcessorCount(uint16_t group);  // system_windows$get_active_processor_count
-bool GetConsoleMode(void* h, void* mode);  // system_windows$get_console_mode$extern_import
-bool GetConsoleScreenBufferInfo(void* h, CONSOLE_SCREEN_BUFFER_INFO* info);  // system_windows$get_console_screen_buffer_info$extern_import
-uint32_t GetCurrentDirectoryW(uint32_t size, void* buf);  // system_windows$get_current_directory
-uint32_t GetCurrentProcessId(void);  // system_windows$get_current_process_id
-uint32_t GetEnvironmentVariableW(const void* name, void* buf, uint32_t size);  // system_windows$get_environment_variable_w
-bool GetExitCodeProcess(void* h, void* code);  // system_windows$get_exit_code_process$extern_import
-bool GetFileAttributesExW(const void* path, int32_t level, void* data);  // system_windows$get_file_attributes_ex
-uint32_t GetFileAttributesW(const void* path);  // system_windows$get_file_attributes
-bool GetFileInformationByHandle(void* h, void* info);  // system_windows$get_file_information_by_handle$extern_import
-bool GetFileInformationByHandleEx(void* h, int32_t class, void* info, uint32_t size);  // system_windows$get_file_information_by_handle_ex$extern_import
-bool GetFileSizeEx(void* h, void* size);  // system_windows$get_file_size_ex$extern_import
-uint32_t GetFileType(void* h);  // system_windows$get_file_type$extern_import
-uint32_t GetFinalPathNameByHandleW(void* h, void* buf, uint32_t size, uint32_t flags);  // system_windows$get_final_path_name_by_handle_w$extern_import
-uint32_t GetLastError(void);  // system_windows$get_last_error
-uint32_t GetModuleFileNameW(void* module, void* buf, uint32_t size);  // system_windows$get_module_file_name
-void* GetStdHandle(uint32_t which);  // system_windows$get_std_handle$extern_import
-void GetSystemTimePreciseAsFileTime(void* ft);  // system_windows$get_system_time_precise_as_file_time$extern_import
-uint32_t GetTempPathW(uint32_t size, void* buf);  // system_windows$get_temp_path
-bool MoveFileExW(const void* from, const void* to, uint32_t flags);  // system_windows$move_file_ex_w
-int32_t MultiByteToWideChar(uint32_t code_page, uint32_t flags, const char* src, int32_t src_len, void* dst, int32_t dst_len);  // system_windows$multi_byte_to_wide_char
-bool PeekNamedPipe(void* h, void* buf, uint32_t size, void* read, void* available, void* message);  // system_windows$peek_named_pipe$extern_import
-bool QueryPerformanceCounter(void* counter);  // system_windows$query_performance_counter$extern_import
-bool QueryPerformanceFrequency(void* freq);  // system_windows$query_performance_frequency$extern_import
-bool ReadFile(void* h, void* buf, uint32_t count, void* read, void* overlapped);  // system_windows$read_file$extern_import
-bool RemoveDirectoryW(const void* path);  // system_windows$remove_directory_w
-bool SetConsoleMode(void* h, uint32_t mode);  // system_windows$set_console_mode$extern_import
-int32_t SetCurrentDirectoryW(const void* path);  // system_windows$set_current_directory
-bool SetEnvironmentVariableW(const void* name, const void* value);  // system_windows$set_environment_variable_w
-bool SetEnvironmentVariableW(const void* name, void* value);  // system_windows$unset_environment_variable_w
-bool SetFileAttributesW(const void* path, uint32_t attributes);  // system_windows$set_file_attributes_w
-uint32_t SetFilePointer(void* h, int32_t low, void* high, uint32_t method);  // system_windows$set_file_pointer$extern_import
-bool SetHandleInformation(void* h, uint32_t mask, uint32_t flags);  // system_windows$set_handle_information$extern_import
-void Sleep(uint32_t ms);  // system_windows$sleep_ms
-bool TerminateProcess(void* h, uint32_t code);  // system_windows$terminate_process$extern_import
-uint32_t WaitForSingleObject(void* h, uint32_t timeout_ms);  // system_windows$wait_for_single_object$extern_import
-uint32_t WaitForSingleObject(void* h, uint32_t timeout_ms);  // system_windows$wait_for_single_object_blocking$extern_import
-int32_t WideCharToMultiByte(uint32_t code_page, uint32_t flags, const void* src, int32_t src_len, void* dst, int32_t dst_len, void* default_char, void* used_default);  // system_windows$wide_char_to_multi_byte
-bool WriteConsoleW(void* h, const void* text, uint32_t count, void* written, void* reserved);  // system_windows$write_console_w$extern_import
-bool WriteFile(void* h, const void* buf, uint32_t count, void* written, void* overlapped);  // system_windows$write_file$extern_import
+bool CloseHandle(void* h_object);  // system_windows$close_handle$extern_import
+bool CopyFileW(const WCHAR* lp_existing_file_name, const WCHAR* lp_new_file_name, bool b_fail_if_exists);  // system_windows$copy_file_w
+bool CreateDirectoryW(const WCHAR* lp_path_name, void* lp_security_attributes);  // system_windows$create_directory_w
+void* CreateFileW(const WCHAR* lp_file_name, DWORD dw_desired_access, DWORD dw_share_mode, void* lp_security_attributes, DWORD dw_creation_disposition, DWORD dw_flags_and_attributes, void* h_template_file);  // system_windows$create_file_w$extern_import
+bool CreatePipe(void* h_read_pipe, void* h_write_pipe, void* lp_pipe_attributes, DWORD n_size);  // system_windows$create_pipe$extern_import
+bool CreateProcessW(void* lp_application_name, WCHAR* lp_command_line, void* lp_process_attributes, void* lp_thread_attributes, bool b_inherit_handles, DWORD dw_creation_flags, void* lp_environment, const WCHAR* lp_current_directory, struct _STARTUPINFOW* lp_startup_info, struct _PROCESS_INFORMATION* lp_process_information);  // system_windows$create_process_w$extern_import
+bool DeleteFileW(const WCHAR* lp_file_name);  // system_windows$delete_file_w
+bool FindClose(void* h_find_file);  // system_windows$find_close$extern_import
+void* FindFirstFileW(const WCHAR* lp_file_name, void* lp_find_file_data);  // system_windows$find_first_file_w$extern_import
+bool FindNextFileW(void* h_find_file, void* lp_find_file_data);  // system_windows$find_next_file_w$extern_import
+bool FlushConsoleInputBuffer(void* console_input);  // system_windows$flush_console_input_buffer$extern_import
+DWORD GetActiveProcessorCount(WORD group_number);  // system_windows$get_active_processor_count
+bool GetConsoleMode(void* console_handle, DWORD* mode);  // system_windows$get_console_mode$extern_import
+bool GetConsoleScreenBufferInfo(void* console_output, struct _CONSOLE_SCREEN_BUFFER_INFO* console_screen_buffer_info);  // system_windows$get_console_screen_buffer_info$extern_import
+DWORD GetCurrentDirectoryW(DWORD n_buffer_length, WCHAR* lp_buffer);  // system_windows$get_current_directory_w
+DWORD GetCurrentProcessId(void);  // system_windows$get_current_process_id
+DWORD GetEnvironmentVariableW(const WCHAR* lp_name, WCHAR* lp_buffer, DWORD n_size);  // system_windows$get_environment_variable_w
+bool GetExitCodeProcess(void* h_process, DWORD* lp_exit_code);  // system_windows$get_exit_code_process$extern_import
+bool GetFileAttributesExW(const WCHAR* lp_file_name, int32_t f_info_level_id, struct _WIN32_FILE_ATTRIBUTE_DATA* lp_file_information);  // system_windows$get_file_attributes_ex_w
+DWORD GetFileAttributesW(const WCHAR* lp_file_name);  // system_windows$get_file_attributes_w
+bool GetFileInformationByHandle(void* h_file, struct _BY_HANDLE_FILE_INFORMATION* lp_file_information);  // system_windows$get_file_information_by_handle$extern_import
+bool GetFileInformationByHandleEx(void* h_file, int32_t file_information_class, struct _FILE_ATTRIBUTE_TAG_INFO* lp_file_information, DWORD dw_buffer_size);  // system_windows$get_file_information_by_handle_ex$extern_import
+bool GetFileSizeEx(void* h_file, void* lp_file_size);  // system_windows$get_file_size_ex$extern_import
+DWORD GetFileType(void* h_file);  // system_windows$get_file_type$extern_import
+DWORD GetFinalPathNameByHandleW(void* h_file, WCHAR* lpsz_file_path, DWORD cch_file_path, DWORD dw_flags);  // system_windows$get_final_path_name_by_handle_w$extern_import
+DWORD GetLastError(void);  // system_windows$get_last_error
+DWORD GetModuleFileNameW(void* h_module, WCHAR* lp_filename, DWORD n_size);  // system_windows$get_module_file_name_w
+void* GetStdHandle(DWORD n_std_handle);  // system_windows$get_std_handle$extern_import
+void GetSystemTimePreciseAsFileTime(struct _FILETIME* lp_system_time_as_file_time);  // system_windows$get_system_time_precise_as_file_time
+DWORD GetTempPathW(DWORD n_buffer_length, WCHAR* lp_buffer);  // system_windows$get_temp_path_w
+bool MoveFileExW(const WCHAR* lp_existing_file_name, const WCHAR* lp_new_file_name, DWORD dw_flags);  // system_windows$move_file_ex_w
+int32_t MultiByteToWideChar(UINT code_page, DWORD dw_flags, const char* lp_multi_byte_str, int32_t cb_multi_byte, WCHAR* lp_wide_char_str, int32_t cch_wide_char);  // system_windows$multi_byte_to_wide_char
+bool PeekNamedPipe(void* h_named_pipe, void* lp_buffer, DWORD n_buffer_size, void* lp_bytes_read, DWORD* lp_total_bytes_avail, void* lp_bytes_left_this_message);  // system_windows$peek_named_pipe$extern_import
+bool QueryPerformanceCounter(void* lp_performance_count);  // system_windows$query_performance_counter$extern_import
+bool QueryPerformanceFrequency(void* lp_frequency);  // system_windows$query_performance_frequency$extern_import
+bool ReadFile(void* h_file, void* lp_buffer, DWORD n_number_of_bytes_to_read, DWORD* lp_number_of_bytes_read, void* lp_overlapped);  // system_windows$read_file$extern_import
+bool RemoveDirectoryW(const WCHAR* lp_path_name);  // system_windows$remove_directory_w
+bool SetConsoleMode(void* console_handle, DWORD mode);  // system_windows$set_console_mode$extern_import
+bool SetCurrentDirectoryW(const WCHAR* lp_path_name);  // system_windows$set_current_directory_w
+bool SetEnvironmentVariableW(const WCHAR* lp_name, const WCHAR* lp_value);  // system_windows$set_environment_variable_w
+bool SetEnvironmentVariableW(const WCHAR* lp_name, void* lp_value);  // system_windows$unset_environment_variable_w
+bool SetFileAttributesW(const WCHAR* lp_file_name, DWORD dw_file_attributes);  // system_windows$set_file_attributes_w
+DWORD SetFilePointer(void* h_file, LONG l_distance_to_move, LONG* lp_distance_to_move_high, DWORD dw_move_method);  // system_windows$set_file_pointer$extern_import
+bool SetHandleInformation(void* h_object, DWORD dw_mask, DWORD dw_flags);  // system_windows$set_handle_information$extern_import
+void Sleep(DWORD dw_milliseconds);  // system_windows$sleep
+bool TerminateProcess(void* h_process, UINT u_exit_code);  // system_windows$terminate_process$extern_import
+DWORD WaitForSingleObject(void* h_handle, DWORD dw_milliseconds);  // system_windows$wait_for_single_object$extern_import
+DWORD WaitForSingleObject(void* h_handle, DWORD dw_milliseconds);  // system_windows$wait_for_single_object_blocking$extern_import
+int32_t WideCharToMultiByte(UINT code_page, DWORD dw_flags, const WCHAR* lp_wide_char_str, int32_t cch_wide_char, void* lp_multi_byte_str, int32_t cb_multi_byte, void* lp_default_char, void* lp_used_default_char);  // system_windows$wide_char_to_multi_byte
+bool WriteConsoleW(void* console_output, const void* buffer, DWORD number_of_chars_to_write, DWORD* number_of_chars_written, void* reserved);  // system_windows$write_console_w$extern_import
+bool WriteFile(void* h_file, const void* lp_buffer, DWORD n_number_of_bytes_to_write, DWORD* lp_number_of_bytes_written, void* lp_overlapped);  // system_windows$write_file$extern_import
 
 /* LIBC (system/libc): <stdio.h>, <stdlib.h> */
 void free(void* p);  // system_libc$sys_free
@@ -163,28 +163,28 @@ int32_t vader_resolve(const char* host, void* out, int64_t capacity);  // system
 int32_t vader_stat(const char* path, int32_t follow_links, void* out);  // system_posix$sys_stat
 
 /* VADER_RUNTIME (system/windows): vader.h */
-int64_t vader_console_read(void* buf, int64_t max);  // system_windows$console_read
-const char* vader_environ_entry(int64_t index);  // system_windows$environment_entry
-bool vader_overlapped_pipe(void* read_end, void* write_end);  // system_windows$create_overlapped_pipe$extern_import
-int32_t vader_resolve(const char* host, void* out, int64_t capacity);  // system_windows$winsock_resolve
-void* vader_socket_event(int64_t socket);  // system_windows$follow_socket$extern_import
-void vader_socket_forget(int64_t socket);  // system_windows$forget_socket
-bool vader_stdin_await_reader(int32_t timeout_ms);  // system_windows$await_stdin_reader
+int64_t vader_console_read(void* buf, int64_t max);  // system_windows$vader_console_read
+const char* vader_environ_entry(int64_t index);  // system_windows$vader_environ_entry
+bool vader_overlapped_pipe(void* read_end, void* write_end);  // system_windows$vader_overlapped_pipe$extern_import
+int32_t vader_resolve(const char* host, uint8_t* out, int64_t capacity);  // system_windows$vader_resolve
+void* vader_socket_event(int64_t socket);  // system_windows$vader_socket_event$extern_import
+void vader_socket_forget(int64_t socket);  // system_windows$vader_socket_forget
+bool vader_stdin_await_reader(int32_t timeout_ms);  // system_windows$vader_stdin_await_reader
 
 /* WS2_32 (system/windows), library ws2_32: <winsock2.h> */
-int32_t WSAEnumNetworkEvents(uint64_t socket, void* event, void* happened);  // system_windows$wsa_enum_network_events$extern_import
-int32_t WSAEventSelect(uint64_t socket, void* event, int32_t events);  // system_windows$wsa_event_select$extern_import
-uint64_t WSASocketW(int32_t family, int32_t kind, int32_t protocol, void* info, uint32_t group, uint32_t flags);  // system_windows$winsock_socket
-int32_t WSAStartup(uint16_t version, void* data);  // system_windows$wsa_startup
-uint64_t accept(uint64_t socket, void* address, void* length);  // system_windows$winsock_accept
-int32_t bind(uint64_t socket, const void* address, int32_t length);  // system_windows$winsock_bind
-int32_t closesocket(uint64_t socket);  // system_windows$close_socket
-int32_t connect(uint64_t socket, const void* address, int32_t length);  // system_windows$winsock_connect
-int32_t getpeername(uint64_t socket, void* address, void* length);  // system_windows$winsock_peer_name$extern_import
-int32_t getsockname(uint64_t socket, void* address, void* length);  // system_windows$winsock_local_name$extern_import
-int32_t getsockopt(uint64_t socket, int32_t level, int32_t name, void* value, void* length);  // system_windows$winsock_get_option$extern_import
-int32_t listen(uint64_t socket, int32_t backlog);  // system_windows$winsock_listen
-int32_t recv(uint64_t socket, void* into, int32_t length, int32_t flags);  // system_windows$winsock_receive
-int32_t send(uint64_t socket, const void* bytes, int32_t length, int32_t flags);  // system_windows$winsock_send
-int32_t setsockopt(uint64_t socket, int32_t level, int32_t name, const int32_t* value, int32_t length);  // system_windows$winsock_set_option
-int32_t shutdown(uint64_t socket, int32_t how);  // system_windows$winsock_shutdown
+int32_t WSAEnumNetworkEvents(SOCKET s, void* h_event_object, void* lp_network_events);  // system_windows$wsa_enum_network_events$extern_import
+int32_t WSAEventSelect(SOCKET s, void* h_event_object, int32_t l_network_events);  // system_windows$wsa_event_select$extern_import
+SOCKET WSASocketW(int32_t af, int32_t type_value, int32_t protocol, void* lp_protocol_info, GROUP g, DWORD dw_flags);  // system_windows$wsa_socket_w
+int32_t WSAStartup(WORD w_version_requested, void* lp_wsa_data);  // system_windows$wsa_startup
+SOCKET accept(SOCKET s, void* addr, void* addrlen);  // system_windows$accept
+int32_t bind(SOCKET s, const void* name, int32_t namelen);  // system_windows$bind
+int32_t closesocket(SOCKET s);  // system_windows$closesocket
+int32_t connect(SOCKET s, const void* name, int32_t namelen);  // system_windows$connect
+int32_t getpeername(SOCKET s, void* name, void* namelen);  // system_windows$getpeername$extern_import
+int32_t getsockname(SOCKET s, void* name, void* namelen);  // system_windows$getsockname$extern_import
+int32_t getsockopt(SOCKET s, int32_t level, int32_t optname, void* optval, void* optlen);  // system_windows$getsockopt$extern_import
+int32_t listen(SOCKET s, int32_t backlog);  // system_windows$listen
+int32_t recv(SOCKET s, void* buf, int32_t len, int32_t flags);  // system_windows$recv
+int32_t send(SOCKET s, const void* buf, int32_t len, int32_t flags);  // system_windows$send
+int32_t setsockopt(SOCKET s, int32_t level, int32_t optname, const int32_t* optval, int32_t optlen);  // system_windows$setsockopt
+int32_t shutdown(SOCKET s, int32_t how);  // system_windows$shutdown

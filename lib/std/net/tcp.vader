@@ -22,7 +22,13 @@ import "std/math"
 import "std/task"
 import "std/time"
 import "system/posix"
-import "system/windows"
+import "system/windows" {
+    IPPROTO_IPV6 as WINSOCK_IPPROTO_IPV6,
+    IPPROTO_TCP as WINSOCK_IPPROTO_TCP,
+    IPV6_V6ONLY as WINSOCK_IPV6_V6ONLY,
+    SOCK_STREAM as WINSOCK_SOCK_STREAM,
+    TCP_NODELAY as WINSOCK_TCP_NODELAY,
+}
 
 // ---- what the system holds ------------------------------------------------
 
@@ -383,8 +389,8 @@ system_listen :: fn(address: SocketAddress, backlog: i32) -> Socket | IOError {
     handle :: open_windows_socket(address) else is IOError { return handle }
     encoded :: sockaddr_of(address)
     if !takes_one_family_on_windows(handle, address)
-        || winsock_bind(handle, encoded, i32(encoded.len())) != 0
-        || winsock_listen(handle, backlog) != 0 {
+        || bind(handle, encoded, i32(encoded.len())) != 0
+        || listen(handle, backlog) != 0 {
         return abandoning(handle, last_io_error("cannot listen on ${address}"))
     }
     return handle
@@ -421,7 +427,7 @@ system_accept :: fn(socket: Socket, closed: AtomicBool) -> Socket | IOError {
 system_accept :: fn(socket: Socket, closed: AtomicBool) -> Socket | IOError {
     listener :: handle_of(socket)
     for {
-        accepted :: winsock_accept(listener, null, null)
+        accepted :: accept(listener, null, null)
         if accepted != INVALID_SOCKET {
             return followed(accepted)
         }
@@ -477,7 +483,7 @@ system_connect :: fn(address: SocketAddress, within: Duration | null) -> Socket 
     deadline :: deadline_after(within)
     handle :: open_windows_socket(address) else is IOError { return handle }
     encoded :: sockaddr_of(address)
-    if winsock_connect(handle, encoded, i32(encoded.len())) == 0 {
+    if connect(handle, encoded, i32(encoded.len())) == 0 {
         return handle
     }
     code :: get_last_error()
@@ -528,7 +534,7 @@ send_at_once :: fn(socket: Socket) -> void {
 
 @target(.Windows)
 send_at_once :: fn(socket: Socket) -> void {
-    winsock_set_option(
+    setsockopt(
         handle_of(socket),
         WINSOCK_IPPROTO_TCP,
         WINSOCK_TCP_NODELAY,
@@ -582,7 +588,7 @@ system_receive :: fn(
 ) -> i64 | null | IOError {
     stream :: handle_of(socket)
     for {
-        got :: winsock_receive(stream, into, winsock_length(into), 0)
+        got :: recv(stream, into, winsock_length(into), 0)
         if got > 0 {
             return i64(got)
         }
@@ -648,7 +654,7 @@ system_send :: fn(
     done: i64 = 0
     for done < bytes.len() {
         rest :: bytes[done..<bytes.len()]
-        sent :: winsock_send(stream, rest, winsock_length(rest), 0)
+        sent :: send(stream, rest, winsock_length(rest), 0)
         if sent > 0 {
             done += i64(sent)
             continue
@@ -689,9 +695,9 @@ system_address :: fn(socket: Socket, peer: bool) -> SocketAddress | IOError {
     handle :: handle_of(socket)
     encoded: u8[]: [0] * SOCKADDR_IN6_BYTES
     [read, _] :: if peer {
-        winsock_peer_name(handle, encoded, i32(SOCKADDR_IN6_BYTES))
+        getpeername(handle, encoded, i32(SOCKADDR_IN6_BYTES))
     } else {
-        winsock_local_name(handle, encoded, i32(SOCKADDR_IN6_BYTES))
+        getsockname(handle, encoded, i32(SOCKADDR_IN6_BYTES))
     }
     if read != 0 {
         return last_io_error("cannot read the address of the socket")
@@ -708,7 +714,7 @@ system_close_write :: fn(socket: Socket) -> void | IOError =
 
 @target(.Windows)
 system_close_write :: fn(socket: Socket) -> void | IOError = failure_unless(
-    winsock_shutdown(handle_of(socket), SD_SEND) == 0,
+    shutdown(handle_of(socket), SD_SEND) == 0,
     "cannot end the sending side",
 )
 
@@ -730,8 +736,8 @@ system_close :: fn(socket: Socket) -> void | IOError {
 system_close :: fn(socket: Socket) -> void | IOError {
     handle :: handle_of(socket)
     stop_waiting(handle)
-    forget_socket(i64(handle))
-    return failure_unless(close_socket(handle) == 0, "close failed")
+    vader_socket_forget(i64(handle))
+    return failure_unless(closesocket(handle) == 0, "close failed")
 }
 
 // A socket is an `Fd` on POSIX: the other member is a bug of this module, and
@@ -762,7 +768,7 @@ takes_one_family :: fn(fd: i32, address: SocketAddress) -> bool =
 // `takes_one_family` for a Windows socket.
 takes_one_family_on_windows :: fn(handle: SocketHandle, address: SocketAddress) -> bool =
     address.ip is Ipv4
-        || winsock_set_option(handle, WINSOCK_IPPROTO_IPV6, WINSOCK_IPV6_V6ONLY, 1, 4) == 0
+        || setsockopt(handle, WINSOCK_IPPROTO_IPV6, WINSOCK_IPV6_V6ONLY, 1, 4) == 0
 
 // `error`, once the socket `fd` that met it is given back. The error is read
 // before this body runs: closing would replace it.
@@ -803,7 +809,7 @@ open_windows_socket :: fn(address: SocketAddress) -> SocketHandle | IOError {
         return IOError { .msg = "cannot start Winsock" }
     }
     flags :: WSA_FLAG_OVERLAPPED | WSA_FLAG_NO_HANDLE_INHERIT
-    handle :: winsock_socket(family_of(address), WINSOCK_SOCK_STREAM, 0, null, 0, flags)
+    handle :: wsa_socket_w(family_of(address), WINSOCK_SOCK_STREAM, 0, null, 0, flags)
     if handle == INVALID_SOCKET {
         return last_io_error("cannot open a socket")
     }
@@ -817,8 +823,8 @@ open_windows_socket :: fn(address: SocketAddress) -> SocketHandle | IOError {
 // task waits after such a call, never before. On failure `handle` is given
 // back.
 followed :: fn(handle: SocketHandle) -> SocketHandle | IOError {
-    event :: follow_socket(i64(handle)) else {
-        close_socket(handle)
+    event :: vader_socket_event(i64(handle)) else {
+        closesocket(handle)
         return IOError { .msg = "cannot follow a socket" }
     }
     if wsa_event_select(handle, event, SOCKET_EVENTS) != 0 {
@@ -830,8 +836,8 @@ followed :: fn(handle: SocketHandle) -> SocketHandle | IOError {
 // `error`, once the socket `handle` that met it is given back, as `closing`
 // does.
 abandoning :: fn(handle: SocketHandle, error: IOError) -> IOError {
-    forget_socket(i64(handle))
-    close_socket(handle)
+    vader_socket_forget(i64(handle))
+    closesocket(handle)
     return error
 }
 
@@ -1086,7 +1092,7 @@ sends_at_once :: fn(socket: Socket) -> bool {
 @target(.Windows)
 sends_at_once :: fn(socket: Socket) -> bool {
     stream :: handle_of(socket)
-    [read, value, _] :: winsock_get_option(stream, WINSOCK_IPPROTO_TCP, WINSOCK_TCP_NODELAY, 4)
+    [read, value, _] :: getsockopt(stream, WINSOCK_IPPROTO_TCP, WINSOCK_TCP_NODELAY, 4)
     return read == 0 && value != 0
 }
 
@@ -1164,7 +1170,7 @@ takes_ipv6_alone :: fn(socket: Socket) -> bool {
 @target(.Windows)
 takes_ipv6_alone :: fn(socket: Socket) -> bool {
     listener :: handle_of(socket)
-    [read, value, _] :: winsock_get_option(listener, WINSOCK_IPPROTO_IPV6, WINSOCK_IPV6_V6ONLY, 4)
+    [read, value, _] :: getsockopt(listener, WINSOCK_IPPROTO_IPV6, WINSOCK_IPV6_V6ONLY, 4)
     return read == 0 && value != 0
 }
 

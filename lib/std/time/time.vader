@@ -70,10 +70,12 @@ FILETIME_TO_UNIX_MS: i64: 11_644_473_600_000
 
 @target(.Windows)
 now_unix_ms :: fn() -> i64 {
-    ft :: get_system_time_precise_as_file_time()
+    ft :: Filetime {}
+    get_system_time_precise_as_file_time(ft)
+    ticks :: i64((u64(ft.dwHighDateTime) << 32) | u64(ft.dwLowDateTime))
     // 100-ns ticks -> ms, then rebase. Dividing first is exact: the offset is a
     // whole number of milliseconds.
-    return ft / 10_000 - FILETIME_TO_UNIX_MS
+    return ticks / 10_000 - FILETIME_TO_UNIX_MS
 }
 
 // Monotonic nanoseconds since an arbitrary, process-stable epoch.

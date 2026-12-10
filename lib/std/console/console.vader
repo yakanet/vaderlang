@@ -361,10 +361,10 @@ read_ready :: fn(max: i64) -> u8[] | IOError {
 /// What a read at the end of stdin answers.
 END_OF_INPUT :: IOError { .msg = "end of input", .kind = .EndOfInput }
 
-// What `console_read` hands out, as a read of stdin answers it.
+// What `vader_console_read` hands out, as a read of stdin answers it.
 read_console :: fn(max: i64) -> u8[] | IOError {
     buf: u8[]: [0] * max
-    got :: console_read(buf, max)
+    got :: vader_console_read(buf, max)
     if got < 0 {
         return last_io_error("stdin read failed")
     }
@@ -500,7 +500,7 @@ POLL_SLICE_MS: u32 : 5
 @target(.Windows)
 system_poll_stdin :: fn(timeout_ms: i32) -> bool {
     h :: get_std_handle(STD_INPUT_HANDLE) else return true
-    if !await_stdin_reader(timeout_ms) {
+    if !vader_stdin_await_reader(timeout_ms) {
         return false
     }
     waited: i32 = 0
@@ -525,7 +525,7 @@ system_poll_stdin :: fn(timeout_ms: i32) -> bool {
                 slice = remaining
             }
         }
-        sleep_ms(slice)
+        sleep(slice)
         waited += i32(slice)
     }
 }

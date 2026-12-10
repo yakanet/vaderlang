@@ -161,7 +161,7 @@ columns :: fn() -> i32 | null {
 @target(.Windows)
 columns :: fn() -> i32 | null {
     h :: get_std_handle(STD_OUTPUT_HANDLE) else return null
-    info :: ScreenBufferInfo {
+    info :: ConsoleScreenBufferInfo {
         .dwSize              = Coord { .X = 0, .Y = 0 },
         .dwCursorPosition    = Coord { .X = 0, .Y = 0 },
         .wAttributes         = 0,

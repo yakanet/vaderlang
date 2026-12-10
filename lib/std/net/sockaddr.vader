@@ -14,7 +14,10 @@ module "std/net"
 
 import "std/io"
 import "system/posix"
-import "system/windows"
+import "system/windows" {
+    AF_INET as WINSOCK_AF_INET,
+    AF_INET6 as WINSOCK_AF_INET6,
+}
 
 SOCKADDR_IN_BYTES: i64: 16
 // The longer of the two: room for either.

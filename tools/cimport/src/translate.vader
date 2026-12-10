@@ -288,6 +288,9 @@ field_type :: fn(t: Translator, written: CType) -> Mapped | Skipped {
 }
 
 parameter :: fn(t: Translator, written: CType, is_array: bool) -> Mapped | Skipped {
+    if is_truth(written) {
+        return Mapped { .text = "bool" }
+    }
     c :: resolve(t, written)
     match c {
         is CNamed -> {
@@ -584,7 +587,17 @@ callback_value :: fn(t: Translator, written: CType, pointer: string) -> Mapped |
     return Skipped { .reason = "`${display_c_type(c)}`" }
 }
 
+// The integer typedefs Win32 holds a truth value in: `BOOL` in Microsoft's
+// headers, `WINBOOL` in MinGW's, where `BOOL` is a macro over it. A parameter
+// or a result of one is a `bool`, which C converts to and from the integer.
+TRUTH_TYPEDEFS :: ["BOOL", "WINBOOL"]
+
+is_truth :: fn(written: CType) -> bool = written is CNamed && TRUTH_TYPEDEFS.contains(written.name)
+
 result_type :: fn(t: Translator, written: CType) -> Mapped | Skipped {
+    if is_truth(written) {
+        return Mapped { .text = "bool" }
+    }
     c :: resolve(t, written)
     match c {
         is CNamed -> {
@@ -799,13 +812,14 @@ import "std/testing"
 
 // A translator over a header declaring the opaque `struct db`, the complete
 // `struct point`, the integer typedefs `size_t`, `Bytef` and `int8_t`, the
-// pointer typedefs `HANDLE`, `LPCVOID` and `PINT`, and the wide text `LPWSTR`
-// over `WCHAR`.
+// pointer typedefs `HANDLE`, `LPCVOID` and `PINT`, the truth `WINBOOL`, and the
+// wide text `LPWSTR` over `WCHAR`.
 sample_translator :: fn() -> Translator {
     header :: Header {}
     header.typedefs["HANDLE"] = CTypedef { .name = "HANDLE", .type = "void *", .file = "t.h" }
     header.typedefs["LPCVOID"] = CTypedef { .name = "LPCVOID", .type = "const void *", .file = "t.h" }
     header.typedefs["PINT"] = CTypedef { .name = "PINT", .type = "int *", .file = "t.h" }
+    header.typedefs["WINBOOL"] = CTypedef { .name = "WINBOOL", .type = "int", .file = "t.h" }
     header.typedefs["wchar_t"] = CTypedef { .name = "wchar_t", .type = "unsigned short", .file = "t.h" }
     header.typedefs["WCHAR"] = CTypedef { .name = "WCHAR", .type = "wchar_t", .file = "t.h" }
     header.typedefs["LPWSTR"] = CTypedef { .name = "LPWSTR", .type = "WCHAR *", .file = "t.h" }
@@ -1036,6 +1050,12 @@ test_translate_a_typedef_of_a_const_void_pointer_a_size_follows_is_bytes :: fn()
 test_translate_a_typedef_of_a_pointer_an_integer_follows_is_one_value :: fn() -> void {
     text :: extern_of("seek", "unsigned int (PINT, unsigned int)", ["high", "method"])
     assert(text.ends_with("fn(@c(.Writes) high: i32, method: u32) -> u32\n"), text)
+}
+
+@test
+test_translate_a_win32_truth_is_a_bool :: fn() -> void {
+    text :: extern_of("copy", "WINBOOL (WINBOOL)", ["fail_if_exists"])
+    assert(text.ends_with("fn(fail_if_exists: bool) -> bool\n"), text)
 }
 
 @test

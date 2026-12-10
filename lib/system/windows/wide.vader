@@ -1,0 +1,100 @@
+// system/windows/wide: UTF-16 text, as the `W` entry points of Win32 take it.
+//
+// The `W` entry points are the exact ones: the `A` ones speak the system ANSI
+// code page, which cannot represent a path like `C:\Users\Zoé`. Vader strings
+// are UTF-8, so every path crosses through `to_wide` and `from_wide`. Every
+// LENGTH here is in UTF-16 UNITS, which for a `u16[]` is also the buffer's
+// length, not its size in bytes.
+
+module "system/windows"
+
+/// `s` as a NUL-terminated UTF-16 buffer; empty on failure.
+///
+/// @param s  the text to convert.
+export to_wide :: fn(s: string) -> u16[] {
+    empty: u16[]: []
+    // `-1` measures the NUL-terminated input AND counts the terminator, so the
+    // result is directly usable as an `LPCWSTR`.
+    units :: multi_byte_to_wide_char(CP_UTF8, 0, s, -1, empty, 0)
+    if units <= 0 {
+        return []
+    }
+    out: u16[]: [0] * i64(units)
+    if multi_byte_to_wide_char(CP_UTF8, 0, s, -1, out, units) <= 0 {
+        return []
+    }
+    return out
+}
+
+/// `units` UTF-16 units back to UTF-8; empty when the conversion fails.
+///
+/// @param w      the UTF-16 buffer a Win32 call filled.
+/// @param units  how many units to read, EXCLUDING any NUL, which is what
+///               every Win32 length already reports.
+export from_wide :: fn(w: u16[], units: i32) -> string = wide_to_utf8(w, units).bytes_to_string()
+
+// `units` UTF-16 units as UTF-8 bytes; empty when the conversion fails, and for
+// no units at all.
+wide_to_utf8 :: fn(w: u16[], units: i32) -> u8[] {
+    empty: u8[]: []
+    n :: wide_char_to_multi_byte(CP_UTF8, 0, w, units, empty, 0, null, null)
+    if n <= 0 {
+        return []
+    }
+    out: u8[]: [0] * i64(n)
+    if wide_char_to_multi_byte(CP_UTF8, 0, w, units, out, n, null, null) <= 0 {
+        return []
+    }
+    return out
+}
+
+// ---- WIN32_FIND_DATAW -----------------------------------------------------
+
+/// UTF-16 units to reserve for a `WIN32_FIND_DATAW`, which `find_first_file_w`
+/// fills.
+///
+/// Nothing checks this number (the callee writes `sizeof(WIN32_FIND_DATAW)`
+/// bytes whatever it says) so it is taken HIGH on purpose: the real size is
+/// 592 bytes, 296 units. Over-reserving wastes a few hundred bytes,
+/// under-reserving corrupts.
+export FIND_DATA_UNITS: i64: 512
+
+// Where the members `find_data_*` read sit in a `WIN32_FIND_DATAW`, in UTF-16
+// units. The Windows ABI lays the struct out alike on every architecture, so
+// the offsets are fixed: `dwFileAttributes` at byte 0, `dwReserved0` at 36,
+// `cFileName` at 44.
+FIND_DATA_ATTRIBUTES_AT: i64: 0
+FIND_DATA_RESERVED0_AT: i64: 18
+FIND_DATA_NAME_AT: i64: 22
+
+// The units `cFileName` holds, its NUL included.
+MAX_PATH: i64: 260
+
+/// The `cFileName` of a filled `WIN32_FIND_DATAW`, as a Vader string.
+///
+/// @param data  the buffer `find_first_file_w` filled.
+/// @return      the entry name.
+export find_data_name :: fn(data: u16[]) -> string {
+    n: i64 = 0
+    for n < MAX_PATH && data[FIND_DATA_NAME_AT + n] != 0 {
+        n += 1
+    }
+    units: u16[]: [0] * n
+    data.copy_to(FIND_DATA_NAME_AT, units, 0, n)
+    return from_wide(units, i32(n))
+}
+
+/// The `dwFileAttributes` of a filled `WIN32_FIND_DATAW`.
+///
+/// @param data  the buffer `find_first_file_w` filled.
+export find_data_attributes :: fn(data: u16[]) -> u32 = data.u32_at(FIND_DATA_ATTRIBUTES_AT)
+
+/// The reparse tag of a filled `WIN32_FIND_DATAW`: its `dwReserved0`, which
+/// means one only when `find_data_attributes` has
+/// `FILE_ATTRIBUTE_REPARSE_POINT`.
+///
+/// @param data  the buffer `find_first_file_w` filled.
+export find_data_reparse_tag :: fn(data: u16[]) -> u32 = data.u32_at(FIND_DATA_RESERVED0_AT)
+
+// The little-endian `u32` whose low half is unit `i` of `data`.
+u32_at :: fn(data: u16[], i: i64) -> u32 = u32(data[i]) | (u32(data[i + 1]) << 16)

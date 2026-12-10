@@ -35,7 +35,7 @@ std_math$sqrt <- lib/std/math/math.vader:28
 std_math$tan <- lib/std/math/math.vader:182
 std_math$trunc <- lib/std/math/math.vader:101
 std_runtime_wait$wait_for <- (no body)
-std_time$monotonic_ns <- lib/std/time/time.vader:95
+std_time$monotonic_ns <- lib/std/time/time.vader:97
 std_time$now_unix_ms <- lib/std/time/time.vader:62
 system_wasi$drop_future <- lib/system/wasi/wasi.vader:63
 system_wasi$drop_stream <- lib/system/wasi/wasi.vader:57

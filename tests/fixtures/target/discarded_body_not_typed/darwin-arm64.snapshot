@@ -36,7 +36,7 @@ std_math$sqrt <- (extern)
 std_math$tan <- (extern)
 std_math$trunc <- (extern)
 std_runtime_wait$wait_for <- lib/std/runtime/wait/wait.vader:42
-std_time$monotonic_ns <- lib/std/time/time.vader:84
+std_time$monotonic_ns <- lib/std/time/time.vader:86
 std_time$now_unix_ms <- lib/std/time/time.vader:53
 system_wasi$drop_future <- (no body)
 system_wasi$drop_stream <- (no body)
