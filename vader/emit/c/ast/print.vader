@@ -131,6 +131,7 @@ write_top_level :: fn(out: CPrinter, item: CTopLevel) -> void {
             out.append_line(");")
         }
         is CPragma                 -> out.append_line("#pragma ${item.text}")
+        is CDirective              -> out.append_line(item.text)
     }
 }
 

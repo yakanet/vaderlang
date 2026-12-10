@@ -78,7 +78,8 @@ export CFunction :: struct {
     body: CBlock
 }
 
-/// A preprocessor line (`#line`), written at column 0.
+/// A preprocessor line (`#line`, `#if`), written at column 0: among statements
+/// or between top-level items.
 export CDirective :: struct {
     text: string
 }
@@ -548,6 +549,7 @@ export CTopLevel :: CInclude
            | CFunction
            | CStaticAssert
            | CPragma
+           | CDirective
 
 /// `#include "path"`, or `#include <path>` for a `system` header: searched on
 /// the system include path only.

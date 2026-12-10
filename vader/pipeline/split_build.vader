@@ -332,6 +332,12 @@ test_split_link_exports_symbols_for_a_linux_target :: fn() -> void {
 }
 
 @test
+test_split_link_enters_through_wmain_for_a_windows_target :: fn() -> void {
+    assert("-municode" in link_line_for(.Windows), "a Windows target enters through `wmain`")
+    assert(!("-municode" in link_line_for(.Linux)), "only a Windows target takes -municode")
+}
+
+@test
 test_split_link_keeps_linux_flags_off_other_targets :: fn() -> void {
     line :: link_line_for(.Darwin)
     assert(!("-rdynamic" in line), "a Darwin target takes no -rdynamic, whatever the host")

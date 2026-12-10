@@ -2897,3 +2897,11 @@ int main(int argc, char** argv) {
 	(void) argv;
 	return vader_scheduler_exit((int) snippet$main());
 }
+
+#if defined(_WIN32)
+
+int wmain(int argc, wchar_t** argv) {
+	return main(argc, vader_runtime_utf8_argv(argc, argv));
+}
+
+#endif

@@ -613,3 +613,11 @@ int main(int argc, char** argv) {
 	void* __args = (void*) vader_runtime_argv(argc, argv, 7u, 3u);
 	return vader_scheduler_exit((int) snippet$main(__args));
 }
+
+#if defined(_WIN32)
+
+int wmain(int argc, wchar_t** argv) {
+	return main(argc, vader_runtime_utf8_argv(argc, argv));
+}
+
+#endif

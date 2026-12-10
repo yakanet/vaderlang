@@ -1514,6 +1514,29 @@ emit_main :: fn(ctx: EmitCtx, printer: CPrinter, entry_mangled: string) -> void 
     }
     body :: CBlock { .body = main_body(ctx, entry_mangled) }
     printer.print_item(CFunction { .signature, .body })
+    printer.print_section(CSection { .items = wide_entry() })
+}
+
+// On Windows the CRT gives `main` its arguments in the ANSI code page, which
+// cannot spell most of a command line: a program linked with `-municode` enters
+// through `wmain` instead, which hands `main` the UTF-8 of the UTF-16 it gets.
+// Linked without it, a program enters through `main` as before.
+wide_entry :: fn() -> CTopLevel[] {
+    signature :: CSignature {
+        .result = "int",
+        .name = "wmain",
+        .parameters = [
+            CParameter { .type = "int", .name = "argc" },
+            CParameter { .type = "wchar_t**", .name = "argv" },
+        ],
+    }
+    utf8 :: call("vader_runtime_utf8_argv", [verbatim("argc"), verbatim("argv")])
+    body :: CBlock { .body = [CReturn { .value = call("main", [verbatim("argc"), utf8]) }] }
+    return [
+        CDirective { .text = "#if defined(_WIN32)" },
+        CFunction { .signature, .body },
+        CDirective { .text = "#endif" },
+    ]
 }
 
 // The statements of `int main`.

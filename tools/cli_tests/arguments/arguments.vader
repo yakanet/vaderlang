@@ -102,6 +102,16 @@ test_run_hands_on_everything_past_the_path_flags_included :: fn() -> void {
 }
 
 @test
+test_run_forwards_arguments_beyond_ascii_whole :: fn() -> void {
+    // On Windows the C runtime hands `main` the ANSI code page, which spells
+    // neither: the arguments reach the program through `wmain`.
+    file :: scratch_source("arguments_beyond_ascii", ECHO_ARGUMENTS)
+    ran :: vader(["run", file, "héllo", "日本"])
+    assert_eq(ran.exit, 0)
+    assert_eq(ran.stdout, "héllo\n日本\n")
+}
+
+@test
 test_help_on_an_action_prints_its_options :: fn() -> void {
     // Asking for help succeeds: it is no usage error.
     flag :: vader(["build", "--help"])

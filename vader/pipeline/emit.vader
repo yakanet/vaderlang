@@ -180,7 +180,8 @@ export lto_flags :: fn(flavour: CcFlavour, release: bool, linking: bool, jobs: i
 }
 
 /// Append what every link for `os` takes, whatever the program: the math
-/// library, and on Linux the export of the executable's own symbols.
+/// library, on Linux the export of the executable's own symbols, and on Windows
+/// the wide entry point.
 ///
 /// Shared by BOTH link paths: the mono `cc_argv` here and the split
 /// `cc_link_argv` in `split_build.vader`. Only the split one produces a `--release`
@@ -193,6 +194,16 @@ export lto_flags :: fn(flavour: CcFlavour, release: bool, linking: bool, jobs: i
 export push_os_link_flags :: fn(argv: string[], os: Os) -> void {
     push_math_library(argv, os)
     push_export_dynamic(argv, os)
+    push_wide_entry(argv, os)
+}
+
+// For a Windows target, the flag that makes the C runtime enter through the
+// emitted `wmain`, which receives the arguments in UTF-16: `main` would get them
+// in the ANSI code page, which cannot spell most of a command line.
+push_wide_entry :: fn(argv: string[], os: Os) -> void {
+    if os == .Windows {
+        argv.push("-municode")
+    }
 }
 
 // The math library, and for a Linux target the flag that keeps it linked.

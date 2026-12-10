@@ -10,6 +10,28 @@
 #include <fcntl.h>   /* _O_BINARY */
 #include <io.h>      /* _setmode, _fileno */
 
+/* ---- arguments ----------------------------------------------------------- */
+
+/* See vader.h. The CRT hands `main` the arguments in the ANSI code page, which
+ * cannot spell most of what a command line holds: `wmain` gets them whole. */
+char** vader_runtime_utf8_argv(int argc, wchar_t** argv) {
+    char** out = (char**) malloc(((size_t) argc + 1) * sizeof(char*));
+    if (out == NULL) vader_trap("vader_runtime_utf8_argv: out of memory");
+    for (int i = 0; i < argc; i++) {
+        /* The count holds the closing NUL; 0 only for text UTF-8 cannot hold,
+         * which is left empty. */
+        int bytes = WideCharToMultiByte(CP_UTF8, 0, argv[i], -1, NULL, 0, NULL, NULL);
+        out[i] = (char*) malloc((size_t) bytes + 1);
+        if (out[i] == NULL) vader_trap("vader_runtime_utf8_argv: out of memory");
+        out[i][0] = '\0';
+        if (bytes > 0) {
+            WideCharToMultiByte(CP_UTF8, 0, argv[i], -1, out[i], bytes, NULL, NULL);
+        }
+    }
+    out[argc] = NULL;
+    return out;
+}
+
 /* ---- memory -------------------------------------------------------------- */
 
 static char* vader_os_reserve(size_t bytes) {

@@ -1927,6 +1927,13 @@ vader_string_t vader_string_as_string(vader_array_t* a);
 vader_array_t* vader_runtime_argv(int argc, char** argv,
                                   uint32_t arr_type, uint32_t str_type);
 
+#if defined(_WIN32)
+/* The arguments `wmain` receives, in UTF-16, as the UTF-8 `char **` `main`
+ * takes, closed by a NULL: the emitted `wmain` passes them on to `main`. They
+ * live as long as the process. */
+char** vader_runtime_utf8_argv(int argc, wchar_t** argv);
+#endif
+
 /* ----------------------------------------------------------------- time */
 
 #include <time.h>
