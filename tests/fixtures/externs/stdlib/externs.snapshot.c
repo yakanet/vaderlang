@@ -120,15 +120,14 @@ int32_t setsockopt(int32_t fd, int32_t level, int32_t optname, const int32_t* op
 int32_t shutdown(int32_t fd, int32_t how);  // system_posix$shutdown
 int32_t socket(int32_t domain, int32_t type_value, int32_t protocol);  // system_posix$socket
 
-/* SPAWN (system/posix): <signal.h>, <spawn.h>, <string.h>, <sys/wait.h> */
+/* SPAWN (system/posix): <signal.h>, <spawn.h>, <sys/wait.h> */
 int32_t kill(pid_t pid, int32_t sig);  // system_posix$kill
 int32_t posix_spawn_file_actions_addchdir_np(void* file_actions, const char* path);  // system_posix$posix_spawn_file_actions_addchdir_np
 int32_t posix_spawn_file_actions_addclose(void* file_actions, int32_t fd);  // system_posix$posix_spawn_file_actions_addclose
 int32_t posix_spawn_file_actions_adddup2(void* file_actions, int32_t fd, int32_t newfd);  // system_posix$posix_spawn_file_actions_adddup2
 int32_t posix_spawn_file_actions_destroy(void* file_actions);  // system_posix$posix_spawn_file_actions_destroy
 int32_t posix_spawn_file_actions_init(void* file_actions);  // system_posix$posix_spawn_file_actions_init
-int32_t posix_spawnp(pid_t* pid, const char* file, const void* file_actions, void* attrp, const void* argv, const void* envp);  // system_posix$posix_spawnp$extern_import
-void* strdup(const char* s1);  // system_posix$strdup
+int32_t posix_spawnp(pid_t* pid, const char* file, const void* file_actions, void* attrp, char** argv, char** envp);  // system_posix$posix_spawnp$extern_import
 pid_t waitpid(pid_t pid, void* stat_loc, int32_t options);  // system_posix$waitpid$extern_import
 pid_t waitpid(pid_t pid, void* stat_loc, int32_t options);  // system_posix$waitpid_blocking$extern_import
 

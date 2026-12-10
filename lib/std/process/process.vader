@@ -26,7 +26,6 @@ import "std/iter"
 import "std/numbers"
 import "std/runtime/scheduler"
 import "std/task"
-import "system/libc"
 import "system/posix"
 import "system/runtime"
 import "system/windows"
@@ -417,38 +416,12 @@ init_actions :: fn(actions: u8[], cwd: string | null) -> bool {
 /// @param changes  what `SpawnOptions.env` changes.
 /// @return         the pid of the child; null when it did not start.
 spawn_with :: fn(argv: string[], actions: u8[], changes: [string, string | null][]) -> i32 | null {
-    words :: c_argv(argv)
-    environment :: c_argv(child_environment(changes))
-    [rc, pid] :: posix_spawnp(argv[0], actions, null, words, environment)
+    [rc, pid] :: posix_spawnp(argv[0], actions, null, argv, child_environment(changes))
     posix_spawn_file_actions_destroy(actions)
-    free_c_argv(words)
-    free_c_argv(environment)
     if rc != 0 {
         return null
     }
     return pid
-}
-
-/// `argv` as the NULL-terminated `char*` vector a spawn takes: copies in C
-/// strings, freed by `free_c_argv` once the spawn returns.
-///
-/// @param argv  the words.
-c_argv :: fn(argv: string[]) -> (CPointer | null)[] {
-    words: (CPointer | null)[]: []
-    for a in argv {
-        words.push(strdup(a))
-    }
-    words.push(null)
-    return words
-}
-
-/// Free the C strings `c_argv` copied.
-///
-/// @param words  what `c_argv` returned.
-free_c_argv :: fn(words: (CPointer | null)[]) -> void {
-    for p in words {
-        free(p)
-    }
 }
 
 /// Close both ends of a pipe pair.
