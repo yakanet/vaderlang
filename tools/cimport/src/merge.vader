@@ -248,10 +248,20 @@ agree_on_names :: fn(bindings: Binding[]) -> void {
             continue
         }
         for i in 0..<b.own.params.len() {
-            name :: best.own.params[i].name
-            b.own.params[i] = Parameter { ...b.own.params[i], .name }
-            b.shared.params[i] = Parameter { ...b.shared.params[i], .name }
+            b.own.params[i] = agreed(b.own.params, i, best.own.params)
+            b.shared.params[i] = agreed(b.shared.params, i, best.own.params)
         }
+    }
+}
+
+// Parameter `i` of `params`, named as `best[i]` and counting the array `best[i]`
+// counts: only a name reveals a length, so the view that names it decides for all.
+agreed :: fn(params: Parameter[], i: i64, best: Parameter[]) -> Parameter {
+    length_of :: best[i].mapped.length_of
+    counts :: length_of != "" && params[i - 1].mapped.text.ends_with("[]")
+    return Parameter {
+        .name = best[i].name,
+        .mapped = Mapped { ...params[i].mapped, .length_of = if counts { length_of } else { "" } },
     }
 }
 
@@ -617,6 +627,17 @@ test_merge_parameters_take_the_names_a_view_writes :: fn() -> void {
     expected :: """
         @extern(LIB, "access")
         export access :: fn(name: string, type_value: i32) -> i32
+        """
+    assert_eq(section_of(darwin_and_linux(darwin, linux), "functions"), expected.trim())
+}
+
+@test
+test_merge_a_length_one_view_names_counts_in_every_view :: fn() -> void {
+    darwin :: function_of("put", "int (int, int *, unsigned int)", ["", "", ""])
+    linux :: function_of("put", "int (int, int *, unsigned int)", ["fd", "data", "len"])
+    expected :: """
+        @extern(LIB, "put")
+        export put :: fn(fd: i32, @c(.Writes) data: i32[], @c(length_of = data) len: u32) -> i32
         """
     assert_eq(section_of(darwin_and_linux(darwin, linux), "functions"), expected.trim())
 }

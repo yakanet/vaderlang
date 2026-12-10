@@ -148,4 +148,6 @@
     struct std.uri.Uri  // std_uri$Uri
     struct std.uri.UriError  // std_uri$UriError
   system/posix
+    fn system.posix.read  // system_posix$read
+    fn system.posix.write  // system_posix$write
     struct system.posix.Timespec  // system_posix$Timespec

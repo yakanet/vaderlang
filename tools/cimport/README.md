@@ -155,10 +155,20 @@ string, a pointer) is left out.
 
 ## Lengths
 
-An integer after an array is its length (`write(int, const void *, size_t)`):
-cimport writes it `@c(length_of = buf)`, so a call passes the array alone,
-`write(fd, bytes)`, and a slice for a part of it. Remove the field from an
-integer that counts something else.
+An integer after an array, named as a length (`len`, `addrlen`, `nbytes`,
+`size`, `count`, `capacity`, `number_of_...`, Win32's `cch...` and `cb...`), is
+its length: `write(int fd, const void *buf, size_t nbyte)` becomes
+
+```vader
+@extern(UNISTD, "write")
+export write :: fn(fd: i32, buf: u8[], @c(length_of = buf, type = "size_t") nbyte: u64) -> i64
+```
+
+and a call passes the array alone, `write(fd, bytes)`, or a slice for a part
+of it, `bytes[0..<n]`: a slice shares the array, so what C writes there lands
+in it. Where the headers name no parameter on one target, the target that
+names them decides for all. Remove the field from an integer that counts
+something else, and write it on a length the name hides.
 
 ## Truth values
 

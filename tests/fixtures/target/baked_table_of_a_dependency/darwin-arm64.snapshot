@@ -9,11 +9,11 @@ VADER_BUILD = .Debug
 
 # Selected body
 main$pad <- main.vader:19
-std_console$read_ready <- lib/std/console/console.vader:319
-std_console$stdin_ready_within <- lib/std/console/console.vader:458
-std_console$system_poll_stdin <- lib/std/console/console.vader:488
-std_console$write_bytes <- lib/std/console/console.vader:65
-std_console$write_text <- lib/std/console/console.vader:100
+std_console$read_ready <- lib/std/console/console.vader:317
+std_console$stdin_ready_within <- lib/std/console/console.vader:456
+std_console$system_poll_stdin <- lib/std/console/console.vader:486
+std_console$write_bytes <- lib/std/console/console.vader:63
+std_console$write_text <- lib/std/console/console.vader:98
 std_env$current_executable_location <- lib/std/env/env.vader:212
 std_env$get_env <- lib/std/env/env.vader:39
 std_env$system_current_working_directory <- lib/std/env/env.vader:266

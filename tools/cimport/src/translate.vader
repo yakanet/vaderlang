@@ -681,7 +681,7 @@ function_shape :: fn(t: Translator, f: CFunction) -> FnShape | Skipped {
         params.push(Parameter { .name, .mapped })
     }
     for i in 1..<params.len() {
-        if measures(t, params[i - 1].mapped, params[i].mapped, written.params[i]) {
+        if measures(t, params[i - 1].mapped, params[i], written.params[i]) {
             params[i] = Parameter {
                 ...params[i],
                 .mapped = Mapped { ...params[i].mapped, .length_of = params[i - 1].name },
@@ -721,9 +721,25 @@ notes_text :: fn(shape: FnShape) -> string = shape.params
     .join("")
 
 // Whether `count`, the parameter after `array`, written `c`, is its length: an
-// integer C only reads, after an array.
-measures :: fn(t: Translator, array: Mapped, count: Mapped, c: CType) -> bool =
-    array.text.ends_with("[]") && count.access == "" && is_integer(t, c)
+// integer C only reads, after an array, named as a length. The name decides where
+// the type cannot: a `DWORD` after a buffer is as often a set of flags.
+measures :: fn(t: Translator, array: Mapped, count: Parameter, c: CType) -> bool =
+    array.text.ends_with("[]")
+        && count.mapped.access == ""
+        && is_integer(t, c)
+        && names_a_length(count.name)
+
+// Whether a parameter's name says it counts: `len`, `addrlen`, `nbytes`, `size`,
+// `n_number_of_bytes_to_write`, and the `cch_` and `cb_` of Win32.
+names_a_length :: fn(name: string) -> bool {
+    words :: name.split("_")
+    return words[0] == "cch" || words[0] == "cb" || words.any_match(w -> is_length_word(w))
+}
+
+is_length_word :: fn(word: string) -> bool = match word {
+    "size" | "count" | "capacity" | "length" | "number" | "nbyte" | "nbytes" -> true
+    _                                                                         -> word.ends_with("len")
+}
 
 // The `@c(...) ` that precedes a mapped parameter or result, "" when it says
 // nothing.
@@ -948,6 +964,12 @@ test_translate_a_number_c_writes_is_a_cell :: fn() -> void {
 test_translate_numbers_an_integer_follows_are_an_array :: fn() -> void {
     text :: extern_of("scale", "void (double *, int)", ["values", "count"])
     assert(text.ends_with("fn(@c(.Writes) values: f64[], @c(length_of = values) count: i32) -> void\n"), text)
+}
+
+@test
+test_translate_an_integer_named_as_no_length_counts_no_array :: fn() -> void {
+    text :: extern_of("add_close", "int (int *, int)", ["actions", "fd"])
+    assert(text.ends_with("fn(@c(.Writes) actions: i32[], fd: i32) -> i32\n"), text)
 }
 
 @test

@@ -58,9 +58,9 @@ export socket :: fn(domain: i32, type_value: i32, protocol: i32) -> i32
 ///
 /// @param fd    the socket.
 /// @param addr  the bytes of a `sockaddr_in` or a `sockaddr_in6`.
-/// @param len   how many bytes `addr` holds.
+/// @param len   left out of a call: the length of `addr`.
 @extern(SOCKET, "bind")
-export bind :: fn(fd: i32, addr: u8[], @c(type = "socklen_t") len: u32) -> i32
+export bind :: fn(fd: i32, addr: u8[], @c(length_of = addr, type = "socklen_t") len: u32) -> i32
 
 /// `listen(2)`. 0 on success, -1 with `errno` set.
 ///
@@ -82,9 +82,9 @@ export accept :: fn(fd: i32, addr: CPointer | null, addr_len: CPointer | null) -
 ///
 /// @param fd    the socket.
 /// @param addr  the bytes of a `sockaddr_in` or a `sockaddr_in6`.
-/// @param len   how many bytes `addr` holds.
+/// @param len   left out of a call: the length of `addr`.
 @extern(SOCKET, "connect")
-export connect :: fn(fd: i32, addr: u8[], @c(type = "socklen_t") len: u32) -> i32
+export connect :: fn(fd: i32, addr: u8[], @c(length_of = addr, type = "socklen_t") len: u32) -> i32
 
 /// `getsockname(2)`: the address `fd` is bound to. 0 on success, -1 with
 /// `errno` set.

@@ -375,7 +375,7 @@ system_listen :: fn(address: SocketAddress, backlog: i32) -> Socket | IOError {
     encoded :: sockaddr_of(address)
     if setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, 1, 4) != 0
         || !takes_one_family(fd, address)
-        || bind(fd, encoded, u32(encoded.len())) != 0
+        || bind(fd, encoded) != 0
         || listen(fd, backlog) != 0
         || !set_non_blocking(fd) {
         return closing(fd, last_io_error("cannot listen on ${address}"))
@@ -390,7 +390,7 @@ system_listen :: fn(address: SocketAddress, backlog: i32) -> Socket | IOError {
     handle :: open_windows_socket(address) else is IOError { return handle }
     encoded :: sockaddr_of(address)
     if !takes_one_family_on_windows(handle, address)
-        || bind(handle, encoded, i32(encoded.len())) != 0
+        || bind(handle, encoded) != 0
         || listen(handle, backlog) != 0 {
         return abandoning(handle, last_io_error("cannot listen on ${address}"))
     }
@@ -456,7 +456,7 @@ system_connect :: fn(address: SocketAddress, within: Duration | null) -> Socket 
         return closing(fd, last_io_error("cannot connect to ${address}"))
     }
     encoded :: sockaddr_of(address)
-    if connect(fd, encoded, u32(encoded.len())) == 0 {
+    if connect(fd, encoded) == 0 {
         return Fd(fd)
     }
     // A connection a signal interrupts goes on as one under way does.
@@ -484,7 +484,7 @@ system_connect :: fn(address: SocketAddress, within: Duration | null) -> Socket 
     deadline :: deadline_after(within)
     handle :: open_windows_socket(address) else is IOError { return handle }
     encoded :: sockaddr_of(address)
-    if connect(handle, encoded, i32(encoded.len())) == 0 {
+    if connect(handle, encoded) == 0 {
         return handle
     }
     code :: get_last_error()
@@ -564,7 +564,7 @@ system_receive :: fn(
 ) -> i64 | null | IOError {
     fd :: fd_of(socket)
     for {
-        got :: read(fd, into, u64(into.len()))
+        got :: read(fd, into)
         if got > 0 {
             return got
         }
@@ -589,7 +589,7 @@ system_receive :: fn(
 ) -> i64 | null | IOError {
     stream :: handle_of(socket)
     for {
-        got :: recv(stream, into, winsock_length(into), 0)
+        got :: recv(stream, one_call(into), 0)
         if got > 0 {
             return i64(got)
         }
@@ -625,7 +625,7 @@ system_send :: fn(
     done: i64 = 0
     for done < bytes.len() {
         rest :: bytes[done..<bytes.len()]
-        sent :: write(fd, rest, u64(rest.len()))
+        sent :: write(fd, rest)
         if sent > 0 {
             done += sent
             continue
@@ -655,7 +655,7 @@ system_send :: fn(
     done: i64 = 0
     for done < bytes.len() {
         rest :: bytes[done..<bytes.len()]
-        sent :: send(stream, rest, winsock_length(rest), 0)
+        sent :: send(stream, one_call(rest), 0)
         if sent > 0 {
             done += i64(sent)
             continue
@@ -842,11 +842,14 @@ abandoning :: fn(handle: SocketHandle, error: IOError) -> IOError {
     return error
 }
 
-// How many bytes of `bytes` one Winsock call is asked for: its lengths are 32
-// bits wide.
+// How many bytes one Winsock call is asked for at most: its lengths are 32 bits
+// wide.
 WINSOCK_CHUNK: i64: 0x4000_0000
 
-winsock_length :: fn(bytes: u8[]) -> i32 = i32(min(bytes.len(), WINSOCK_CHUNK))
+// What one Winsock call is handed of `bytes`: a slice only past `WINSOCK_CHUNK`,
+// since a slice is an allocation.
+one_call :: fn(bytes: u8[]) -> u8[] =
+    if bytes.len() <= WINSOCK_CHUNK { bytes } else { bytes[0..<WINSOCK_CHUNK] }
 
 // Park the running task until `socket` has something to read, or takes a
 // write when `to_write`. Null once it is worth asking again; an error when

@@ -50,7 +50,7 @@ export read_file_bytes :: fn(path: string, max_bytes: i64 = READ_LIMIT_DEFAULT) 
         if out.len() > max_bytes {
             return IOError { .msg = "file too large" }
         }
-        n :: system_read(f.handle, chunk, READ_CHUNK) else return n
+        n :: system_read(f.handle, chunk) else return n
         if n == 0 {
             return out
         }
@@ -69,7 +69,7 @@ reads_whole :: fn(size: i64, max_bytes: i64) =
 read_into :: fn(handle: FileHandle, into: u8[]) -> i64 | IOError {
     got: i64 = 0
     for got < into.len() {
-        n :: system_read(handle, into[got..<into.len()], into.len() - got) else return n
+        n :: system_read(handle, into[got..<into.len()]) else return n
         if n == 0 {
             return got
         }
@@ -358,7 +358,7 @@ system_real_path :: fn(path: string) -> Path | IOError {
     defer close_handle(h)
     // The longest path Windows names, in UTF-16 units, and its NUL.
     buf: u16[]: [0] * 32768
-    n :: get_final_path_name_by_handle_w(h, buf, u32(buf.len()), VOLUME_NAME_DOS)
+    n :: get_final_path_name_by_handle_w(h, buf, VOLUME_NAME_DOS)
     if n == 0 {
         return last_io_error("cannot resolve path")
     }

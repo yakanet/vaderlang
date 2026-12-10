@@ -62,7 +62,7 @@ string 19 "\n"
 string 20 ""
 data 0 structs 16 0 1
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=22 param_types=3 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$write headers=<unistd.h> result_type=5 param_types=2,22,13 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
+import 1 extern :write system_posix$write$extern_import headers=<unistd.h> result_type=5 param_types=2,22,13 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
 import 2 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=2 result_c_type=int32_t () -> i32
 import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe headers=vader.h result_type=1 () -> void
 impl 6 std_core$Into
@@ -321,7 +321,7 @@ fn 0 snippet$main () -> i32
       local.set 11   ; x
       local.get 7   ; __buf_2
       local.get 11   ; x
-      call 33   ; std_collections$add__i32
+      call 34   ; std_collections$add__i32
       if $L12 void
         local.get 11   ; x
         local.set 14   ; x
@@ -1315,9 +1315,8 @@ fn 15 std_console$write (u8,string) -> void
   local $len_7 i64
   local $len_9 i64
   local chunk ref
-  local $len_12 i64
   local n i32
-  local $cast_17 i64
+  local $cast_16 i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   call 16   ; std_console$write_text
@@ -1345,24 +1344,21 @@ fn 15 std_console$write (u8,string) -> void
       local.get 3   ; sent
       local.get 5   ; $len_9
       array.slice 22   ; u8[]
-      local.tee 6   ; chunk
-      array.len
-      local.set 7   ; $len_12
+      local.set 6   ; chunk
       local.get 0   ; arg 0
       local.get 6   ; chunk
-      local.get 7   ; $len_12
       call 17   ; std_console$write_bytes
-      local.tee 8   ; n
+      local.tee 7   ; n
       i32.const 0
       i32.le
       if $L3 void
         return
       end $L3
-      local.get 8   ; n
+      local.get 7   ; n
       i32.to_i64
-      local.set 9   ; $cast_17
+      local.set 8   ; $cast_16
       local.get 3   ; sent
-      local.get 9   ; $cast_17
+      local.get 8   ; $cast_16
       i64.checked_add
       local.set 3   ; sent
       br $L1
@@ -1376,28 +1372,23 @@ fn 16 std_console$write_text (u8,string) -> bool
   return
 end
 
-fn 17 std_console$write_bytes (u8,ref,i64) -> i32
+fn 17 std_console$write_bytes (u8,ref) -> i32
   local fd i32
-  local $cast_8 u64
   local written i64
   local.get 0   ; arg 0
   i32.const 0
   i32.eq
   if $L0 void
     i32.const 1
-    local.set 3   ; fd
+    local.set 2   ; fd
   else
     i32.const 2
-    local.set 3   ; fd
+    local.set 2   ; fd
   end $L0
-  local.get 2   ; arg 2
-  i64.to_i64
-  local.set 4   ; $cast_8
-  local.get 3   ; fd
+  local.get 2   ; fd
   local.get 1   ; arg 1
-  local.get 4   ; $cast_8
-  call.import 1   ; system_posix$write
-  local.tee 5   ; written
+  call 25   ; system_posix$write
+  local.tee 3   ; written
   i64.const 0
   i64.lt
   if $L1 void
@@ -1406,15 +1397,15 @@ fn 17 std_console$write_bytes (u8,ref,i64) -> i32
     i32.eq
     if $L2 void
       call.import 3   ; system_runtime$vader_end_on_broken_pipe
-      local.get 5   ; written
+      local.get 3   ; written
       i64.to_i32
       return
     end $L2
-    local.get 5   ; written
+    local.get 3   ; written
     i64.to_i32
     return
   end $L1
-  local.get 5   ; written
+  local.get 3   ; written
   i64.to_i32
   return
 end
@@ -1964,7 +1955,7 @@ fn 22 std_iter$__gen_state_std_iter_1$Iterator$next (ref) -> any
                     local.set 2   ; $field_42
                     local.get 1   ; $field_41
                     local.get 2   ; $field_42
-                    call 34   ; std_collections$add__string
+                    call 35   ; std_collections$add__string
                     if $L11 void
                       local.get 0   ; arg 0
                       i32.const 8
@@ -2321,7 +2312,20 @@ fn 24 std_iter$__gen_state_std_iter_2$Iterator$next (ref) -> any
   end $L0
 end
 
-fn 25 std_collections$first_slot (u64,i64) -> i64
+fn 25 system_posix$write (i32,ref) -> i64
+  local $cast_3 u64
+  local.get 1   ; arg 1
+  array.len
+  i64.to_i64
+  local.set 2   ; $cast_3
+  local.get 0   ; arg 0
+  local.get 1   ; arg 1
+  local.get 2   ; $cast_3
+  call.import 1   ; system_posix$write$extern_import
+  return
+end
+
+fn 26 std_collections$first_slot (u64,i64) -> i64
   local.get 0   ; arg 0
   u64.to_i64
   local.get 1   ; arg 1
@@ -2329,7 +2333,7 @@ fn 25 std_collections$first_slot (u64,i64) -> i64
   return
 end
 
-fn 26 std_collections$next_slot (i64,u64,i64) -> i64
+fn 27 std_collections$next_slot (i64,u64,i64) -> i64
   local $mul_4 i64
   local $cast_5 i64
   local.get 0   ; arg 0
@@ -2349,7 +2353,7 @@ fn 26 std_collections$next_slot (i64,u64,i64) -> i64
   return
 end
 
-fn 27 std_collections$rehash__i32__bool (ref,i64) -> void
+fn 28 std_collections$rehash__i32__bool (ref,i64) -> void
   local if_res i64
   local fresh ref
   local e i64
@@ -2409,7 +2413,7 @@ fn 27 std_collections$rehash__i32__bool (ref,i64) -> void
       call 10   ; std_core$i32$Hash$hash
       local.tee 6   ; perturb
       local.get 2   ; if_res
-      call 25   ; std_collections$first_slot
+      call 26   ; std_collections$first_slot
       local.set 7   ; s
       loop $L5 void
         local.get 3   ; fresh
@@ -2425,7 +2429,7 @@ fn 27 std_collections$rehash__i32__bool (ref,i64) -> void
           local.get 7   ; s
           local.get 6   ; perturb
           local.get 2   ; if_res
-          call 26   ; std_collections$next_slot
+          call 27   ; std_collections$next_slot
           local.set 7   ; s
           br $L5
         end $L6
@@ -2467,7 +2471,7 @@ fn 27 std_collections$rehash__i32__bool (ref,i64) -> void
   return
 end
 
-fn 28 std_collections$rehash__string__bool (ref,i64) -> void
+fn 29 std_collections$rehash__string__bool (ref,i64) -> void
   local if_res i64
   local fresh ref
   local e i64
@@ -2528,7 +2532,7 @@ fn 28 std_collections$rehash__string__bool (ref,i64) -> void
       string.hash
       local.tee 6   ; perturb
       local.get 2   ; if_res
-      call 25   ; std_collections$first_slot
+      call 26   ; std_collections$first_slot
       local.set 7   ; s
       loop $L5 void
         local.get 3   ; fresh
@@ -2544,7 +2548,7 @@ fn 28 std_collections$rehash__string__bool (ref,i64) -> void
           local.get 7   ; s
           local.get 6   ; perturb
           local.get 2   ; if_res
-          call 26   ; std_collections$next_slot
+          call 27   ; std_collections$next_slot
           local.set 7   ; s
           br $L5
         end $L6
@@ -2586,7 +2590,7 @@ fn 28 std_collections$rehash__string__bool (ref,i64) -> void
   return
 end
 
-fn 29 std_collections$grow_index__i32__bool (ref) -> void
+fn 30 std_collections$grow_index__i32__bool (ref) -> void
   local new_count i64
   local $mul_checked_5 i64
   local $mul_checked_7 i64
@@ -2616,11 +2620,11 @@ fn 29 std_collections$grow_index__i32__bool (ref) -> void
   end $L0
   local.get 0   ; arg 0
   local.get 1   ; new_count
-  call 27   ; std_collections$rehash__i32__bool
+  call 28   ; std_collections$rehash__i32__bool
   return
 end
 
-fn 30 std_collections$grow_index__string__bool (ref) -> void
+fn 31 std_collections$grow_index__string__bool (ref) -> void
   local new_count i64
   local $mul_checked_5 i64
   local $mul_checked_7 i64
@@ -2650,11 +2654,11 @@ fn 30 std_collections$grow_index__string__bool (ref) -> void
   end $L0
   local.get 0   ; arg 0
   local.get 1   ; new_count
-  call 28   ; std_collections$rehash__string__bool
+  call 29   ; std_collections$rehash__string__bool
   return
 end
 
-fn 31 std_collections$put__i32__bool (ref,i32,bool) -> bool
+fn 32 std_collections$put__i32__bool (ref,i32,bool) -> bool
   local first_tomb i64
   local empty i64
   local perturb u64
@@ -2682,7 +2686,7 @@ fn 31 std_collections$put__i32__bool (ref,i32,bool) -> bool
     local.set 6   ; $field_13
     local.get 5   ; perturb
     local.get 6   ; $field_13
-    call 25   ; std_collections$first_slot
+    call 26   ; std_collections$first_slot
     local.set 6   ; $field_13
     loop $L1 void
       local.get 0   ; arg 0
@@ -2738,7 +2742,7 @@ fn 31 std_collections$put__i32__bool (ref,i32,bool) -> bool
         local.get 6   ; $field_13
         local.get 5   ; perturb
         local.get 9   ; $field_36
-        call 26   ; std_collections$next_slot
+        call 27   ; std_collections$next_slot
         local.set 6   ; $field_13
         br $L1
       end $L2
@@ -2802,7 +2806,7 @@ fn 31 std_collections$put__i32__bool (ref,i32,bool) -> bool
   i64.ge
   if $L7 void
     local.get 0   ; arg 0
-    call 29   ; std_collections$grow_index__i32__bool
+    call 30   ; std_collections$grow_index__i32__bool
     bool.const true
     return
   end $L7
@@ -2849,7 +2853,7 @@ fn 31 std_collections$put__i32__bool (ref,i32,bool) -> bool
   return
 end
 
-fn 32 std_collections$put__string__bool (ref,string,bool) -> bool
+fn 33 std_collections$put__string__bool (ref,string,bool) -> bool
   local first_tomb i64
   local empty i64
   local perturb u64
@@ -2877,7 +2881,7 @@ fn 32 std_collections$put__string__bool (ref,string,bool) -> bool
     local.set 6   ; $field_13
     local.get 5   ; perturb
     local.get 6   ; $field_13
-    call 25   ; std_collections$first_slot
+    call 26   ; std_collections$first_slot
     local.set 6   ; $field_13
     loop $L1 void
       local.get 0   ; arg 0
@@ -2934,7 +2938,7 @@ fn 32 std_collections$put__string__bool (ref,string,bool) -> bool
         local.get 6   ; $field_13
         local.get 5   ; perturb
         local.get 9   ; $field_36
-        call 26   ; std_collections$next_slot
+        call 27   ; std_collections$next_slot
         local.set 6   ; $field_13
         br $L1
       end $L2
@@ -2998,7 +3002,7 @@ fn 32 std_collections$put__string__bool (ref,string,bool) -> bool
   i64.ge
   if $L7 void
     local.get 0   ; arg 0
-    call 30   ; std_collections$grow_index__string__bool
+    call 31   ; std_collections$grow_index__string__bool
     bool.const true
     return
   end $L7
@@ -3045,20 +3049,20 @@ fn 32 std_collections$put__string__bool (ref,string,bool) -> bool
   return
 end
 
-fn 33 std_collections$add__i32 (ref,i32) -> bool
+fn 34 std_collections$add__i32 (ref,i32) -> bool
   local.get 0   ; arg 0
   struct.get 32 0   ; std_collections$Set__i32.inner
   local.get 1   ; arg 1
   bool.const true
-  call 31   ; std_collections$put__i32__bool
+  call 32   ; std_collections$put__i32__bool
   return
 end
 
-fn 34 std_collections$add__string (ref,string) -> bool
+fn 35 std_collections$add__string (ref,string) -> bool
   local.get 0   ; arg 0
   struct.get 29 0   ; std_collections$Set__string.inner
   local.get 1   ; arg 1
   bool.const true
-  call 32   ; std_collections$put__string__bool
+  call 33   ; std_collections$put__string__bool
   return
 end

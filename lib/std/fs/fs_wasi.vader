@@ -154,7 +154,7 @@ descriptor_stat :: fn(descriptor: WasiFs.Descriptor) -> WasiFs.DescriptorStat | 
 }
 
 @target(.Wasi)
-system_read :: fn(handle: FileHandle, into: u8[], count: i64) -> i64 | IOError {
+system_read :: fn(handle: FileHandle, into: u8[]) -> i64 | IOError {
     file :: wasi_file_of(handle)
     if file.ended {
         return 0
@@ -165,7 +165,7 @@ system_read :: fn(handle: FileHandle, into: u8[], count: i64) -> i64 | IOError {
         file.read = started
         started
     }
-    chunk :: read.bytes.read(count, -1) else {
+    chunk :: read.bytes.read(into.len(), -1) else {
         file.read = null
         file.ended = true
         outcome :: read.done.wait() else is WasiFs.ErrorCode {

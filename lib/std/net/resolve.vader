@@ -72,14 +72,14 @@ system_resolve :: fn(host: string, port: u16) -> SocketAddress[] | IOError {
 resolve_into :: fn(host: string, slots: u8[]) -> i32
 
 @target(.Linux, .Darwin)
-resolve_into :: fn(host: string, slots: u8[]) -> i32 = vader_resolve(host, slots, slots.len())
+resolve_into :: fn(host: string, slots: u8[]) -> i32 = vader_resolve(host, slots)
 
 @target(.Windows)
 resolve_into :: fn(host: string, slots: u8[]) -> i32 {
     if !winsock_started() {
         return RESOLVER_FAILED
     }
-    return vader_resolve(host, slots, slots.len())
+    return vader_resolve(host, slots)
 }
 
 // What the resolver returns when it failed in a way that may pass, and in any

@@ -36,18 +36,18 @@ export STDERR_FILENO: i32: 2
 ///
 /// @param fd      the descriptor; `0` is stdin.
 /// @param buf     receives the bytes.
-/// @param nbytes  how many to ask for, at most `buf.len()`.
+/// @param nbytes  left out of a call: the length of `buf`.
 /// @return        bytes read, `0` at EOF, `-1` on error.
 @extern(UNISTD, "read")
-export read :: fn(fd: i32, @c(.Writes) buf: u8[], @c(type = "size_t") nbytes: u64) -> @c(type = "ssize_t") i64
+export read :: fn(fd: i32, @c(.Writes) buf: u8[], @c(length_of = buf, type = "size_t") nbytes: u64) -> @c(type = "ssize_t") i64
 
 /// `write(2)`. Byte count written, or -1 with `errno` set.
 ///
 /// @param fd     the descriptor.
 /// @param buf    the bytes to write.
-/// @param nbyte  how many of them, at most `buf.len()`.
+/// @param nbyte  left out of a call: the length of `buf`.
 @extern(UNISTD, "write")
-export write :: fn(fd: i32, buf: u8[], @c(type = "size_t") nbyte: u64) -> @c(type = "ssize_t") i64
+export write :: fn(fd: i32, buf: u8[], @c(length_of = buf, type = "size_t") nbyte: u64) -> @c(type = "ssize_t") i64
 
 /// `close(2)`.
 ///
@@ -89,9 +89,9 @@ export isatty :: fn(fd: i32) -> i32
 /// is too small or the directory is unreadable.
 ///
 /// @param buf   room for the path.
-/// @param size  `buf`'s capacity in bytes.
+/// @param size  left out of a call: the length of `buf`.
 @extern(UNISTD, "getcwd")
-export getcwd :: fn(@c(.Writes) buf: u8[], @c(type = "size_t") size: u64) -> string | null
+export getcwd :: fn(@c(.Writes) buf: u8[], @c(length_of = buf, type = "size_t") size: u64) -> string | null
 
 /// `chdir(2)`. 0 on success, -1 with `errno` set.
 ///
@@ -133,7 +133,7 @@ export symlink :: fn(from: string, to: string) -> i32
 ///
 /// Linux reads the running binary's path from `/proc/self/exe`.
 @extern(UNISTD, "readlink")
-export readlink :: fn(path: string, @c(.Writes) buf: u8[], @c(type = "size_t") len: u64) -> @c(type = "ssize_t") i64
+export readlink :: fn(path: string, @c(.Writes) buf: u8[], @c(length_of = buf, type = "size_t") len: u64) -> @c(type = "ssize_t") i64
 
 // ---- system ---------------------------------------------------------------
 

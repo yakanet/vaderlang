@@ -15,12 +15,12 @@ export to_wide :: fn(s: string) -> u16[] {
     empty: u16[]: []
     // `-1` measures the NUL-terminated input AND counts the terminator, so the
     // result is directly usable as an `LPCWSTR`.
-    units :: multi_byte_to_wide_char(CP_UTF8, 0, s, -1, empty, 0)
+    units :: multi_byte_to_wide_char(CP_UTF8, 0, s, -1, empty)
     if units <= 0 {
         return []
     }
     out: u16[]: [0] * i64(units)
-    if multi_byte_to_wide_char(CP_UTF8, 0, s, -1, out, units) <= 0 {
+    if multi_byte_to_wide_char(CP_UTF8, 0, s, -1, out) <= 0 {
         return []
     }
     return out
@@ -36,13 +36,14 @@ export from_wide :: fn(w: u16[], units: i32) -> string = wide_to_utf8(w, units).
 // `units` UTF-16 units as UTF-8 bytes; empty when the conversion fails, and for
 // no units at all.
 wide_to_utf8 :: fn(w: u16[], units: i32) -> u8[] {
+    read :: w[0..<units]
     empty: u8[]: []
-    n :: wide_char_to_multi_byte(CP_UTF8, 0, w, units, empty, 0, null, null)
+    n :: wide_char_to_multi_byte(CP_UTF8, 0, read, empty, null, null)
     if n <= 0 {
         return []
     }
     out: u8[]: [0] * i64(n)
-    if wide_char_to_multi_byte(CP_UTF8, 0, w, units, out, n, null, null) <= 0 {
+    if wide_char_to_multi_byte(CP_UTF8, 0, read, out, null, null) <= 0 {
         return []
     }
     return out

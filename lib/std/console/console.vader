@@ -34,37 +34,35 @@ export Stream :: enum {
 // enough that `@target` selects a BODY rather than just a symbol. Descriptors
 // and handles never meet: each body reaches its own platform's module.
 
-/// Write `count` bytes of `buf` to `out`.
+/// Write `buf` to `out`.
 ///
 /// @param out    the stream to write to.
 /// @param buf    the bytes to lend, for the duration of the call.
-/// @param count  how many of them.
 /// @return       the count written, or `-1` on failure.
 /// The general body covers a browser, which has no standard streams: reporting
 /// failure is what the caller already handles.
 @target
-write_bytes :: fn(out: Stream, buf: u8[], count: i64) -> i32 {
+write_bytes :: fn(out: Stream, buf: u8[]) -> i32 {
     return -1
 }
 
 // WASI writes a stream, the whole of it before the call returns.
 @target(.Wasi)
-write_bytes :: fn(out: Stream, buf: u8[], count: i64) -> i32 {
-    data :: buf[0..<count]
+write_bytes :: fn(out: Stream, buf: u8[]) -> i32 {
     written :: match out {
-        .Stdout -> WasiStdout.write_via_stream(data)
-        .Stderr -> WasiStderr.write_via_stream(data)
+        .Stdout -> WasiStdout.write_via_stream(buf)
+        .Stderr -> WasiStderr.write_via_stream(buf)
     }
     if written.wait() is WasiCli.ErrorCode {
         return -1
     }
-    return i32(count)
+    return i32(buf.len())
 }
 
 @target(.Linux, .Darwin)
-write_bytes :: fn(out: Stream, buf: u8[], count: i64) -> i32 {
+write_bytes :: fn(out: Stream, buf: u8[]) -> i32 {
     fd :: if out == .Stdout { STDOUT_FILENO } else { STDERR_FILENO }
-    written :: write(fd, buf, u64(count))
+    written :: write(fd, buf)
     // The raw code, not `last_io_error`: it allocates, and an allocation on this
     // cold path would give every write a GC frame.
     if written < 0 && vader_last_errno() == EPIPE {
@@ -76,14 +74,14 @@ write_bytes :: fn(out: Stream, buf: u8[], count: i64) -> i32 {
 }
 
 @target(.Windows)
-write_bytes :: fn(out: Stream, buf: u8[], count: i64) -> i32 {
+write_bytes :: fn(out: Stream, buf: u8[]) -> i32 {
     // A synchronous `WriteFile` writes everything or fails, so the count it
     // reports adds nothing. Short writes belong to the overlapped path, unused
     // here.
     handle :: std_handle(out) else return -1
-    [wrote, _] :: write_file(handle, buf, u32(count), null)
+    [wrote, _] :: write_file(handle, buf, null)
     if wrote {
-        return i32(count)
+        return i32(buf.len())
     }
     return -1
 }
@@ -109,10 +107,10 @@ write_text :: fn(out: Stream, msg: string) -> bool {
     // No more UTF-16 units than UTF-8 bytes. An empty `msg` converts to nothing,
     // which Win32 reports as a failure, and writes nothing either way.
     units: u16[]: [0] * size
-    n :: multi_byte_to_wide_char(CP_UTF8, 0, msg, i32(size), units, i32(size))
+    n :: multi_byte_to_wide_char(CP_UTF8, 0, msg, i32(size), units)
     handle :: std_handle(out)
     if n > 0 && handle != null {
-        write_console_w(handle, units, u32(n), null)
+        write_console_w(handle, units[0..<n], null)
     }
     return true
 }
@@ -167,7 +165,7 @@ write :: fn(out: Stream, msg: string) -> void {
             return
         }
         chunk :: buf[sent..<buf.len()]
-        n :: write_bytes(out, chunk, chunk.len())
+        n :: write_bytes(out, chunk)
         if n <= 0 {
             return
         }
@@ -322,7 +320,7 @@ read_ready :: fn(max: i64) -> u8[] | IOError {
     // in bursts, so a short return is normal and only `0` means end of file.
     for 0..<READ_ATTEMPTS {
         wait_readable(STDIN)
-        got :: read(0, buf, u64(max))
+        got :: read(0, buf)
         if got > 0 {
             return buf[0..<got]
         }
@@ -342,7 +340,7 @@ read_ready :: fn(max: i64) -> u8[] | IOError {
     // A process given no standard input has nothing to read.
     input :: get_std_handle(STD_INPUT_HANDLE) else return END_OF_INPUT
     buf: u8[]: [0] * max
-    [filled, got] :: read_file(input, buf, u32(max), null)
+    [filled, got] :: read_file(input, buf, null)
     if !filled {
         failed :: last_io_error("stdin read failed")
         // A pipe whose writer is gone has reached its end: reading it fails with

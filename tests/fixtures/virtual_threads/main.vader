@@ -479,7 +479,7 @@ pipe_watches :: fn() -> void {
 parks_until_written :: fn(r: Win.Handle, w: Win.Handle, id: i64) -> i64 {
     spawn(fn() {
         sleep(300.millis())
-        Win.write_file(w, [0x79], 1, null)
+        Win.write_file(w, [0x79], null)
     })
     parks := 0
     for !pipe_holds_data(r) {

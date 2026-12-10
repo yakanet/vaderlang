@@ -489,7 +489,7 @@ drain_pipe :: fn(pipe: Descriptor, into: u8[]) -> bool {
         if poll(pfd, 1, 0) <= 0 {
             return false
         }
-        n :: read(fd, chunk, u64(DRAIN_CHUNK))
+        n :: read(fd, chunk)
         if n == 0 {
             // `poll` said ready and the read returned nothing: the writer closed.
             return true
@@ -880,8 +880,7 @@ drain_pipe :: fn(pipe: Descriptor, into: u8[]) -> bool {
         if avail == 0 {
             return false
         }
-        want :: if i64(avail) > DRAIN_CHUNK { u32(DRAIN_CHUNK) } else { avail }
-        [filled, got] :: read_file(h, chunk, want, null)
+        [filled, got] :: read_file(h, chunk[0..<avail], null)
         if !filled {
             return true
         }
@@ -1101,7 +1100,7 @@ write_some :: fn(pipe: Descriptor, bytes: u8[]) -> i64 = panic(NO_CHILD)
 write_some :: fn(pipe: Descriptor, bytes: u8[]) -> i64 {
     fd :: fd_of(pipe)
     for {
-        written :: write(fd, bytes, u64(bytes.len()))
+        written :: write(fd, bytes)
         if written >= 0 {
             return written
         }
@@ -1116,7 +1115,7 @@ write_some :: fn(pipe: Descriptor, bytes: u8[]) -> i64 {
 
 @target(.Windows)
 write_some :: fn(pipe: Descriptor, bytes: u8[]) -> i64 {
-    [wrote, written] :: write_file(pipe_handle_of(pipe), bytes, u32(bytes.len()), null)
+    [wrote, written] :: write_file(pipe_handle_of(pipe), bytes, null)
     if !wrote {
         return -1
     }

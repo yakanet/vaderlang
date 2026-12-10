@@ -38,13 +38,13 @@ export vader_end_on_broken_pipe :: fn() -> void
 /// @param host      the name to resolve.
 /// @param out       receives each `sockaddr_in` or `sockaddr_in6` in a slot of
 ///                  28 bytes, zero padded.
-/// @param capacity  the bytes `out` holds.
+/// @param capacity  left out of a call: the length of `out`.
 /// @return          how many addresses, 0 when the name stands for none; -1
 ///                  when the resolver failed in a way that may pass, -2
 ///                  otherwise.
 @extern(VADER_RUNTIME, "vader_resolve")
 @c_blocking
-export vader_resolve :: fn(host: string, @c(.Writes, type = "uint8_t") out: u8[], @c(type = "int64_t") capacity: i64) -> @c(type = "int32_t") i32
+export vader_resolve :: fn(host: string, @c(.Writes, type = "uint8_t") out: u8[], @c(length_of = out, type = "int64_t") capacity: i64) -> @c(type = "int32_t") i32
 
 /// The `index`-th `NAME=value` of the environment, null past the last. On
 /// Windows, from the system's environment block: the `=C:` entries naming each

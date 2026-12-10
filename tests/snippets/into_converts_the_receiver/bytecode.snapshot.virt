@@ -38,7 +38,7 @@ string 6 ""
 data 0 structs 10 0 1
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=18 param_types=4 param_c_out= param_by_address= (string) -> ref
 import 1 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=4 param_types=18 param_c_out= param_by_address= (ref) -> string
-import 2 extern :write system_posix$write headers=<unistd.h> result_type=13 param_types=7,18,20 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
+import 2 extern :write system_posix$write$extern_import headers=<unistd.h> result_type=13 param_types=7,18,20 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
 import 3 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=7 result_c_type=int32_t () -> i32
 import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe headers=vader.h result_type=1 () -> void
 impl 2 std_core$Into
@@ -1692,9 +1692,8 @@ fn 22 std_console$write (u8,string) -> void
   local $len_7 i64
   local $len_9 i64
   local chunk ref
-  local $len_12 i64
   local n i32
-  local $cast_17 i64
+  local $cast_16 i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   call 23   ; std_console$write_text
@@ -1722,24 +1721,21 @@ fn 22 std_console$write (u8,string) -> void
       local.get 3   ; sent
       local.get 5   ; $len_9
       array.slice 18   ; u8[]
-      local.tee 6   ; chunk
-      array.len
-      local.set 7   ; $len_12
+      local.set 6   ; chunk
       local.get 0   ; arg 0
       local.get 6   ; chunk
-      local.get 7   ; $len_12
       call 24   ; std_console$write_bytes
-      local.tee 8   ; n
+      local.tee 7   ; n
       i32.const 0
       i32.le
       if $L3 void
         return
       end $L3
-      local.get 8   ; n
+      local.get 7   ; n
       i32.to_i64
-      local.set 9   ; $cast_17
+      local.set 8   ; $cast_16
       local.get 3   ; sent
-      local.get 9   ; $cast_17
+      local.get 8   ; $cast_16
       i64.checked_add
       local.set 3   ; sent
       br $L1
@@ -1753,28 +1749,23 @@ fn 23 std_console$write_text (u8,string) -> bool
   return
 end
 
-fn 24 std_console$write_bytes (u8,ref,i64) -> i32
+fn 24 std_console$write_bytes (u8,ref) -> i32
   local fd i32
-  local $cast_8 u64
   local written i64
   local.get 0   ; arg 0
   i32.const 0
   i32.eq
   if $L0 void
     i32.const 1
-    local.set 3   ; fd
+    local.set 2   ; fd
   else
     i32.const 2
-    local.set 3   ; fd
+    local.set 2   ; fd
   end $L0
-  local.get 2   ; arg 2
-  i64.to_i64
-  local.set 4   ; $cast_8
-  local.get 3   ; fd
+  local.get 2   ; fd
   local.get 1   ; arg 1
-  local.get 4   ; $cast_8
-  call.import 2   ; system_posix$write
-  local.tee 5   ; written
+  call 31   ; system_posix$write
+  local.tee 3   ; written
   i64.const 0
   i64.lt
   if $L1 void
@@ -1783,15 +1774,15 @@ fn 24 std_console$write_bytes (u8,ref,i64) -> i32
     i32.eq
     if $L2 void
       call.import 4   ; system_runtime$vader_end_on_broken_pipe
-      local.get 5   ; written
+      local.get 3   ; written
       i64.to_i32
       return
     end $L2
-    local.get 5   ; written
+    local.get 3   ; written
     i64.to_i32
     return
   end $L1
-  local.get 5   ; written
+  local.get 3   ; written
   i64.to_i32
   return
 end
@@ -1933,7 +1924,7 @@ fn 28 std_string$to_upper (string) -> string
         local.set 8   ; $cast_28
         local.get 1   ; sb
         local.get 8   ; $cast_28
-        call 31   ; std_string__builder$append_char
+        call 32   ; std_string__builder$append_char
         br $L0
       end $L2
       local.get 2   ; self
@@ -1999,12 +1990,12 @@ fn 28 std_string$to_upper (string) -> string
       local.set 14   ; $cast_57
       local.get 1   ; sb
       local.get 14   ; $cast_57
-      call 31   ; std_string__builder$append_char
+      call 32   ; std_string__builder$append_char
       br $L0
     end $L1
   end $L0
   local.get 1   ; sb
-  call 33   ; std_string__builder$StringBuilder$std_core$Display$to_string
+  call 34   ; std_string__builder$StringBuilder$std_core$Display$to_string
   return
 end
 
@@ -2032,7 +2023,7 @@ fn 29 std_string$join (ref,string) -> string
       if $L2 void
         local.get 2   ; sb
         local.get 1   ; arg 1
-        call 32   ; std_string__builder$append
+        call 33   ; std_string__builder$append
       end $L2
       local.get 0   ; arg 0
       local.get 3   ; i
@@ -2041,7 +2032,7 @@ fn 29 std_string$join (ref,string) -> string
       local.set 5   ; $idx_12
       local.get 2   ; sb
       local.get 5   ; $idx_12
-      call 32   ; std_string__builder$append
+      call 33   ; std_string__builder$append
       local.get 3   ; i
       i64.const 1
       i64.add
@@ -2050,7 +2041,7 @@ fn 29 std_string$join (ref,string) -> string
     end $L1
   end $L0
   local.get 2   ; sb
-  call 33   ; std_string__builder$StringBuilder$std_core$Display$to_string
+  call 34   ; std_string__builder$StringBuilder$std_core$Display$to_string
   return
 end
 
@@ -2143,7 +2134,20 @@ fn 30 std_string$to_upper_cp (u32) -> u32
   return
 end
 
-fn 31 std_string__builder$append_char (ref,char) -> void
+fn 31 system_posix$write (i32,ref) -> i64
+  local $cast_3 u64
+  local.get 1   ; arg 1
+  array.len
+  i64.to_i64
+  local.set 2   ; $cast_3
+  local.get 0   ; arg 0
+  local.get 1   ; arg 1
+  local.get 2   ; $cast_3
+  call.import 2   ; system_posix$write$extern_import
+  return
+end
+
+fn 32 std_string__builder$append_char (ref,char) -> void
   local $field_2 ref
   local $call_4 string
   local.get 0   ; arg 0
@@ -2159,7 +2163,7 @@ fn 31 std_string__builder$append_char (ref,char) -> void
   return
 end
 
-fn 32 std_string__builder$append (ref,string) -> void
+fn 33 std_string__builder$append (ref,string) -> void
   local.get 0   ; arg 0
   struct.get 26 0   ; std_string__builder$StringBuilder.parts
   local.get 1   ; arg 1
@@ -2167,7 +2171,7 @@ fn 32 std_string__builder$append (ref,string) -> void
   return
 end
 
-fn 33 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> string
+fn 34 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> string
   local n i64
   local buf ref
   local off i64
@@ -2198,7 +2202,7 @@ fn 33 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
     return
   end $L1
   local.get 0   ; arg 0
-  call 34   ; std_string__builder$byte_len
+  call 35   ; std_string__builder$byte_len
   local.tee 1   ; n
   buffer.new
   local.set 2   ; buf
@@ -2245,7 +2249,7 @@ fn 33 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
   return
 end
 
-fn 34 std_string__builder$byte_len (ref) -> i64
+fn 35 std_string__builder$byte_len (ref) -> i64
   local total i64
   local __for_arr_0 ref
   local __for_len_1 i64

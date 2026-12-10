@@ -115,4 +115,7 @@
     fn std_time$Monotonic$Equals$equals
     fn std_time$Monotonic$Equals$equals$guard
   system/posix
+    fn system.posix.write  // system_posix$write
     struct system.posix.Timespec  // system_posix$Timespec
+  system/windows
+    fn system.windows.multi_byte_to_wide_char  // system_windows$multi_byte_to_wide_char

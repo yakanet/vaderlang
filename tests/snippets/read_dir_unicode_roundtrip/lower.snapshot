@@ -214,7 +214,9 @@
   system/posix
     fn system.posix.closedir  // system_posix$closedir
     fn system.posix.opendir  // system_posix$opendir
+    fn system.posix.read  // system_posix$read
     fn system.posix.readdir  // system_posix$readdir
+    fn system.posix.write  // system_posix$write
     fn system_posix$Dirent$Equals$equals
     fn system_posix$Dirent$Equals$equals$guard
     fn system_posix$Fd$Equals$equals

@@ -134,7 +134,7 @@ File implements Reader {
         if into.len() == 0 {
             return 0
         }
-        count :: system_read(self.handle, into, into.len()) else return count
+        count :: system_read(self.handle, into) else return count
         if count == 0 {
             return null
         }
@@ -308,14 +308,14 @@ disposition :: fn(options: OpenOptions) -> u32 {
     return OPEN_EXISTING
 }
 
-// Read at most `count` bytes into `into`: how many, 0 at the end of the file.
+// Read at most `into.len()` bytes into `into`: how many, 0 at the end of the file.
 @target
-system_read :: fn(handle: FileHandle, into: u8[], count: i64) -> i64 | IOError = NO_FILESYSTEM
+system_read :: fn(handle: FileHandle, into: u8[]) -> i64 | IOError = NO_FILESYSTEM
 
 @target(.Linux, .Darwin)
-system_read :: fn(handle: FileHandle, into: u8[], count: i64) -> i64 | IOError {
+system_read :: fn(handle: FileHandle, into: u8[]) -> i64 | IOError {
     for {
-        n :: read(fd_of(handle), into, u64(count))
+        n :: read(fd_of(handle), into)
         if n >= 0 {
             return n
         }
@@ -327,8 +327,8 @@ system_read :: fn(handle: FileHandle, into: u8[], count: i64) -> i64 | IOError {
 }
 
 @target(.Windows)
-system_read :: fn(handle: FileHandle, into: u8[], count: i64) -> i64 | IOError {
-    [filled, got] :: read_file(handle_of(handle), into, u32(min(count, WHOLE_READ_MAX)), null)
+system_read :: fn(handle: FileHandle, into: u8[]) -> i64 | IOError {
+    [filled, got] :: read_file(handle_of(handle), one_call(into), null)
     if !filled {
         // A pipe whose writer has closed ends this way, not with a read of 0.
         if get_last_error() == ERROR_BROKEN_PIPE {
@@ -373,7 +373,7 @@ system_write :: fn(handle: FileHandle, bytes: u8[]) -> i64 | IOError = NO_FILESY
 @target(.Linux, .Darwin)
 system_write :: fn(handle: FileHandle, bytes: u8[]) -> i64 | IOError {
     for {
-        n :: write(fd_of(handle), bytes, u64(bytes.len()))
+        n :: write(fd_of(handle), bytes)
         if n >= 0 {
             return n
         }
@@ -384,10 +384,14 @@ system_write :: fn(handle: FileHandle, bytes: u8[]) -> i64 | IOError {
     }
 }
 
+// What one `ReadFile` or `WriteFile` call can take of `bytes`: a slice only past
+// the 32-bit cap, since a slice is an allocation.
+one_call :: fn(bytes: u8[]) -> u8[] =
+    if bytes.len() <= WHOLE_READ_MAX { bytes } else { bytes[0..<WHOLE_READ_MAX] }
+
 @target(.Windows)
 system_write :: fn(handle: FileHandle, bytes: u8[]) -> i64 | IOError {
-    count :: u32(min(bytes.len(), WHOLE_READ_MAX))
-    [wrote, written] :: write_file(handle_of(handle), bytes, count, null)
+    [wrote, written] :: write_file(handle_of(handle), one_call(bytes), null)
     if !wrote {
         return last_io_error("write failed")
     }

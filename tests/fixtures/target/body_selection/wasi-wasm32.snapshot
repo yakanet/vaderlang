@@ -9,11 +9,11 @@ VADER_BUILD = .Debug
 
 # Selected body
 main$platform_tag <- main.vader:14
-std_console$read_ready <- lib/std/console/console.vader:399
-std_console$stdin_ready_within <- lib/std/console/console.vader:463
-std_console$system_poll_stdin <- lib/std/console/console.vader:481
-std_console$write_bytes <- lib/std/console/console.vader:52
-std_console$write_text <- lib/std/console/console.vader:100
+std_console$read_ready <- lib/std/console/console.vader:397
+std_console$stdin_ready_within <- lib/std/console/console.vader:461
+std_console$system_poll_stdin <- lib/std/console/console.vader:479
+std_console$write_bytes <- lib/std/console/console.vader:51
+std_console$write_text <- lib/std/console/console.vader:98
 std_io$io_error_of <- lib/std/io/io.vader:154
 std_io$last_io_error <- lib/std/io/io.vader:131
 std_math$acos <- lib/std/math/math.vader:204

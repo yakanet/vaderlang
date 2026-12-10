@@ -111,7 +111,7 @@ import 9 extern :vader_stat system_posix$vader_stat headers=vader.h result_type=
 import 10 extern :vader_fstat system_posix$vader_fstat headers=vader.h result_type=2 param_types=2,29 param_c_out=0,1 param_by_address= param_c_types=int32_t,int64_t result_c_type=int32_t (i32,ref) -> i32
 import 11 extern :vader_dirent_name system_posix$vader_dirent_name headers=vader.h result_type=3 param_types=5 param_c_out= param_by_address= (pointer) -> string
 import 12 extern :vader_dirent_type system_posix$vader_dirent_type headers=vader.h result_type=2 param_types=5 param_c_out= param_by_address= result_c_type=int32_t (pointer) -> i32
-import 13 extern :write system_posix$write headers=<unistd.h> result_type=6 param_types=2,8,43 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
+import 13 extern :write system_posix$write$extern_import headers=<unistd.h> result_type=6 param_types=2,8,43 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
 import 14 extern :close system_posix$close headers=<unistd.h> result_type=2 param_types=2 param_c_out= param_by_address= (i32) -> i32
 import 15 extern :unlink system_posix$unlink headers=<unistd.h> result_type=2 param_types=3 param_c_out= param_by_address= (string) -> i32
 import 16 extern :rmdir system_posix$rmdir headers=<unistd.h> result_type=2 param_types=3 param_c_out= param_by_address= (string) -> i32
@@ -413,9 +413,8 @@ fn 6 std_console$write (u8,string) -> void
   local $len_7 i64
   local $len_9 i64
   local chunk ref
-  local $len_12 i64
   local n i32
-  local $cast_17 i64
+  local $cast_16 i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   call 7   ; std_console$write_text
@@ -443,24 +442,21 @@ fn 6 std_console$write (u8,string) -> void
       local.get 3   ; sent
       local.get 5   ; $len_9
       array.slice 8   ; u8[]
-      local.tee 6   ; chunk
-      array.len
-      local.set 7   ; $len_12
+      local.set 6   ; chunk
       local.get 0   ; arg 0
       local.get 6   ; chunk
-      local.get 7   ; $len_12
       call 8   ; std_console$write_bytes
-      local.tee 8   ; n
+      local.tee 7   ; n
       i32.const 0
       i32.le
       if $L3 void
         return
       end $L3
-      local.get 8   ; n
+      local.get 7   ; n
       i32.to_i64
-      local.set 9   ; $cast_17
+      local.set 8   ; $cast_16
       local.get 3   ; sent
-      local.get 9   ; $cast_17
+      local.get 8   ; $cast_16
       i64.checked_add
       local.set 3   ; sent
       br $L1
@@ -474,28 +470,23 @@ fn 7 std_console$write_text (u8,string) -> bool
   return
 end
 
-fn 8 std_console$write_bytes (u8,ref,i64) -> i32
+fn 8 std_console$write_bytes (u8,ref) -> i32
   local fd i32
-  local $cast_8 u64
   local written i64
   local.get 0   ; arg 0
   i32.const 0
   i32.eq
   if $L0 void
     i32.const 1
-    local.set 3   ; fd
+    local.set 2   ; fd
   else
     i32.const 2
-    local.set 3   ; fd
+    local.set 2   ; fd
   end $L0
-  local.get 2   ; arg 2
-  i64.to_i64
-  local.set 4   ; $cast_8
-  local.get 3   ; fd
+  local.get 2   ; fd
   local.get 1   ; arg 1
-  local.get 4   ; $cast_8
-  call.import 13   ; system_posix$write
-  local.tee 5   ; written
+  call 53   ; system_posix$write
+  local.tee 3   ; written
   i64.const 0
   i64.lt
   if $L1 void
@@ -504,15 +495,15 @@ fn 8 std_console$write_bytes (u8,ref,i64) -> i32
     i32.eq
     if $L2 void
       call.import 18   ; system_runtime$vader_end_on_broken_pipe
-      local.get 5   ; written
+      local.get 3   ; written
       i64.to_i32
       return
     end $L2
-    local.get 5   ; written
+    local.get 3   ; written
     i64.to_i32
     return
   end $L1
-  local.get 5   ; written
+  local.get 3   ; written
   i64.to_i32
   return
 end
@@ -556,7 +547,7 @@ fn 11 std_env$temp_dir_of (any) -> string
   if $L1 void
   else
     local.get 1   ; e
-    call 53   ; std_path$to_path
+    call 54   ; std_path$to_path
     return
   end $L1
   string.const 12   ; "/tmp"
@@ -791,7 +782,7 @@ fn 22 std_fs$in_evaluation_directory (string,u8) -> string
   ref.cast 3   ; string
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 55   ; std_path$join_on
+  call 56   ; std_path$join_on
   return
 end
 
@@ -1492,22 +1483,13 @@ fn 41 std_fs$File$std_io$Writer$write (ref,any) -> any
 end
 
 fn 42 std_fs$system_write (any,ref) -> any
-  local $call_2 i32
-  local $cast_4 u64
   local n i64
   loop $L0 void
     local.get 0   ; arg 0
     call 27   ; std_fs$fd_of
-    local.set 2   ; $call_2
     local.get 1   ; arg 1
-    array.len
-    i64.to_i64
-    local.set 3   ; $cast_4
-    local.get 2   ; $call_2
-    local.get 1   ; arg 1
-    local.get 3   ; $cast_4
-    call.import 13   ; system_posix$write
-    local.tee 4   ; n
+    call 53   ; system_posix$write
+    local.tee 2   ; n
     i64.const 0
     i64.ge
     if $L1 void
@@ -1524,7 +1506,7 @@ fn 42 std_fs$system_write (any,ref) -> any
       return
     end $L1
   end $L0
-  local.get 4   ; n
+  local.get 2   ; n
   retag 6   ; i64
   return
 end
@@ -1977,11 +1959,24 @@ fn 52 system_posix$readdir (ref) -> any
   unreachable "`readdir`: `dirp`, a `Dir`, was freed already"
 end
 
-fn 53 std_path$to_path (string) -> string
+fn 53 system_posix$write (i32,ref) -> i64
+  local $cast_3 u64
+  local.get 1   ; arg 1
+  array.len
+  i64.to_i64
+  local.set 2   ; $cast_3
+  local.get 0   ; arg 0
+  local.get 1   ; arg 1
+  local.get 2   ; $cast_3
+  call.import 13   ; system_posix$write$extern_import
+  return
+end
+
+fn 54 std_path$to_path (string) -> string
   local $call_4 u8
   local.get 0   ; arg 0
   string.const 16   ; "/"
-  call 62   ; std_string$ends_with
+  call 63   ; std_string$ends_with
   if $L0 void
   else
     local.get 0   ; arg 0
@@ -1991,11 +1986,11 @@ fn 53 std_path$to_path (string) -> string
   local.set 1   ; $call_4
   local.get 0   ; arg 0
   local.get 1   ; $call_4
-  call 54   ; std_path$without_trailing_separators
+  call 55   ; std_path$without_trailing_separators
   return
 end
 
-fn 54 std_path$without_trailing_separators (string,u8) -> string
+fn 55 std_path$without_trailing_separators (string,u8) -> string
   local n i64
   local $sub_checked_7 i64
   local $sub_checked_16 i64
@@ -2023,7 +2018,7 @@ fn 54 std_path$without_trailing_separators (string,u8) -> string
   end $L1
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 56   ; std_path$root_length
+  call 57   ; std_path$root_length
   local.set 3   ; $sub_checked_7
   block $L2 void
     loop $L3 void
@@ -2059,7 +2054,7 @@ fn 54 std_path$without_trailing_separators (string,u8) -> string
   return
 end
 
-fn 55 std_path$join_on (string,string,u8) -> string
+fn 56 std_path$join_on (string,string,u8) -> string
   local or_res bool
   local $call_15 i64
   local $call_25 i64
@@ -2069,12 +2064,12 @@ fn 55 std_path$join_on (string,string,u8) -> string
   if $L0 void
     local.get 0   ; arg 0
     local.get 2   ; arg 2
-    call 54   ; std_path$without_trailing_separators
+    call 55   ; std_path$without_trailing_separators
     return
   end $L0
   local.get 1   ; arg 1
   local.get 2   ; arg 2
-  call 57   ; std_path$prefix_length
+  call 58   ; std_path$prefix_length
   i64.const 0
   i64.gt
   if $L1 void
@@ -2083,23 +2078,23 @@ fn 55 std_path$join_on (string,string,u8) -> string
   else
     local.get 1   ; arg 1
     local.get 2   ; arg 2
-    call 58   ; std_path$is_absolute_on
+    call 59   ; std_path$is_absolute_on
     local.set 3   ; or_res
   end $L1
   local.get 3   ; or_res
   if $L2 void
     local.get 1   ; arg 1
     local.get 2   ; arg 2
-    call 54   ; std_path$without_trailing_separators
+    call 55   ; std_path$without_trailing_separators
     return
   end $L2
   local.get 1   ; arg 1
   string.const 16   ; "/"
-  call 63   ; std_string$starts_with
+  call 64   ; std_string$starts_with
   if $L3 void
     local.get 0   ; arg 0
     local.get 2   ; arg 2
-    call 57   ; std_path$prefix_length
+    call 58   ; std_path$prefix_length
     local.set 4   ; $call_15
     local.get 0   ; arg 0
     i64.const 0
@@ -2108,12 +2103,12 @@ fn 55 std_path$join_on (string,string,u8) -> string
     local.get 1   ; arg 1
     call 1   ; concat_2
     local.get 2   ; arg 2
-    call 54   ; std_path$without_trailing_separators
+    call 55   ; std_path$without_trailing_separators
     return
   end $L3
   local.get 0   ; arg 0
   string.const 16   ; "/"
-  call 62   ; std_string$ends_with
+  call 63   ; std_string$ends_with
   if $L4 void
     bool.const true
     local.set 3   ; or_res
@@ -2123,7 +2118,7 @@ fn 55 std_path$join_on (string,string,u8) -> string
     local.set 4   ; $call_15
     local.get 0   ; arg 0
     local.get 2   ; arg 2
-    call 57   ; std_path$prefix_length
+    call 58   ; std_path$prefix_length
     local.set 5   ; $call_25
     local.get 4   ; $call_15
     local.get 5   ; $call_25
@@ -2139,7 +2134,7 @@ fn 55 std_path$join_on (string,string,u8) -> string
     local.get 1   ; arg 1
     call 2   ; concat_3
     local.get 2   ; arg 2
-    call 54   ; std_path$without_trailing_separators
+    call 55   ; std_path$without_trailing_separators
     return
   end $L5
   string.const 16   ; "/"
@@ -2149,16 +2144,16 @@ fn 55 std_path$join_on (string,string,u8) -> string
   local.get 1   ; arg 1
   call 2   ; concat_3
   local.get 2   ; arg 2
-  call 54   ; std_path$without_trailing_separators
+  call 55   ; std_path$without_trailing_separators
   return
 end
 
-fn 56 std_path$root_length (string,u8) -> i64
+fn 57 std_path$root_length (string,u8) -> i64
   local prefix i64
   local $call_4 i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 57   ; std_path$prefix_length
+  call 58   ; std_path$prefix_length
   local.set 2   ; prefix
   local.get 0   ; arg 0
   string.byte_len
@@ -2185,7 +2180,7 @@ fn 56 std_path$root_length (string,u8) -> i64
   return
 end
 
-fn 57 std_path$prefix_length (string,u8) -> i64
+fn 58 std_path$prefix_length (string,u8) -> i64
   local n i64
   local __fallback_0 any
   local $add_checked_39 i64
@@ -2205,7 +2200,7 @@ fn 57 std_path$prefix_length (string,u8) -> i64
     local.get 0   ; arg 0
     i64.const 0
     string.byte_at
-    call 59   ; std_path$is_ascii_letter
+    call 60   ; std_path$is_ascii_letter
     if $L2 void
       local.get 0   ; arg 0
       i64.const 1
@@ -2254,7 +2249,7 @@ fn 57 std_path$prefix_length (string,u8) -> i64
   end $L7
   local.get 0   ; arg 0
   i64.const 2
-  call 60   ; std_path$next_separator
+  call 61   ; std_path$next_separator
   local.tee 3   ; __fallback_0
   type_check 0   ; null
   if $L8 void
@@ -2268,7 +2263,7 @@ fn 57 std_path$prefix_length (string,u8) -> i64
   local.set 4   ; $add_checked_39
   local.get 0   ; arg 0
   local.get 4   ; $add_checked_39
-  call 60   ; std_path$next_separator
+  call 61   ; std_path$next_separator
   local.tee 3   ; __fallback_0
   type_check 0   ; null
   if $L9 void
@@ -2280,11 +2275,11 @@ fn 57 std_path$prefix_length (string,u8) -> i64
   return
 end
 
-fn 58 std_path$is_absolute_on (string,u8) -> bool
+fn 59 std_path$is_absolute_on (string,u8) -> bool
   local or_res bool
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 61   ; std_path$is_anchored
+  call 62   ; std_path$is_anchored
   if $L0 void
     local.get 1   ; arg 1
     i32.const 0
@@ -2295,7 +2290,7 @@ fn 58 std_path$is_absolute_on (string,u8) -> bool
     else
       local.get 0   ; arg 0
       local.get 1   ; arg 1
-      call 57   ; std_path$prefix_length
+      call 58   ; std_path$prefix_length
       i64.const 0
       i64.gt
       local.set 2   ; or_res
@@ -2307,7 +2302,7 @@ fn 58 std_path$is_absolute_on (string,u8) -> bool
   return
 end
 
-fn 59 std_path$is_ascii_letter (u8) -> bool
+fn 60 std_path$is_ascii_letter (u8) -> bool
   local and_res bool
   local.get 0   ; arg 0
   i32.const 97
@@ -2342,7 +2337,7 @@ fn 59 std_path$is_ascii_letter (u8) -> bool
   return
 end
 
-fn 60 std_path$next_separator (string,i64) -> any
+fn 61 std_path$next_separator (string,i64) -> any
   local i i64
   local __for_hi_0 i64
   local.get 1   ; arg 1
@@ -2376,16 +2371,16 @@ fn 60 std_path$next_separator (string,i64) -> any
   return
 end
 
-fn 61 std_path$is_anchored (string,u8) -> bool
+fn 62 std_path$is_anchored (string,u8) -> bool
   local root i64
   local and_res bool
   local.get 0   ; arg 0
   local.get 1   ; arg 1
-  call 56   ; std_path$root_length
+  call 57   ; std_path$root_length
   local.set 2   ; root
   local.get 0   ; arg 0
   string.const 16   ; "/"
-  call 63   ; std_string$starts_with
+  call 64   ; std_string$starts_with
   if $L0 void
     bool.const true
     return
@@ -2412,7 +2407,7 @@ fn 61 std_path$is_anchored (string,u8) -> bool
   return
 end
 
-fn 62 std_string$ends_with (string,string) -> bool
+fn 63 std_string$ends_with (string,string) -> bool
   local $call_2 i64
   local $call_3 i64
   local.get 1   ; arg 1
@@ -2446,7 +2441,7 @@ fn 62 std_string$ends_with (string,string) -> bool
   return
 end
 
-fn 63 std_string$starts_with (string,string) -> bool
+fn 64 std_string$starts_with (string,string) -> bool
   local.get 0   ; arg 0
   i64.const 0
   local.get 1   ; arg 1

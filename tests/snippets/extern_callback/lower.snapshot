@@ -97,6 +97,8 @@
     fn std_time$Monotonic$Equals$equals
     fn std_time$Monotonic$Equals$equals$guard
   system/posix
+    fn system.posix.read  // system_posix$read
+    fn system.posix.write  // system_posix$write
     fn system_posix$Fd$Equals$equals
     fn system_posix$Fd$Equals$equals$guard
     struct system.posix.Timespec  // system_posix$Timespec

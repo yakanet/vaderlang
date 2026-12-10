@@ -15,7 +15,7 @@ string 1 "\n"
 data 0 i32 hex"00000000010000000400000009000000100000001900000024000000310000004000000051000000640000007900000090000000a9000000c4000000e10000000001000021010000440100006901000090010000b9010000e4010000110200004002000071020000a4020000d9020000100300004903000084030000c1030000000400004104000084040000c90400001005000059050000a4050000f10500004006000091060000e40600003907000090070000e907000044080000a10800000009000061090000c4090000290a0000900a0000f90a0000640b0000d10b0000400c0000b10c0000240d0000990d0000100e0000890e0000040f0000810f000000100000811000000411000089110000101200009912000024130000b113000040140000d114000064150000f91500009016000029170000c41700006118000000190000a1190000441a0000e91a0000901b0000391c0000e41c0000911d0000401e0000f11e0000a41f00005920000010210000c9210000842200004123000000240000c1240000842500004926000010270000d9270000a428000071290000402a0000112b0000e42b0000b92c0000902d0000692e0000442f00002130000000310000e1310000c4320000a9330000903400007935000064360000513700004038000031390000243a0000193b0000103c0000093d0000043e0000013f000000400000014100000442000009430000104400001945000024460000314700004048000051490000644a0000794b0000904c0000a94d0000c44e0000e14f00000051000021520000445300006954000090550000b9560000e457000011590000405a0000715b0000a45c0000d95d0000105f00004960000084610000c1620000006400004165000084660000c967000010690000596a0000a46b0000f16c0000406e0000916f0000e47000003972000090730000e974000044760000a177000000790000617a0000c47b0000297d0000907e0000f97f000064810000d182000040840000b18500002487000099880000108a0000898b0000048d0000818e000000900000819100000493000089940000109600009997000024990000b19a0000409c0000d19d0000649f0000f9a0000090a2000029a40000c4a5000061a7000000a90000a1aa000044ac0000e9ad000090af000039b10000e4b2000091b4000040b60000f1b70000a4b9000059bb000010bd0000c9be000084c0000041c2000000c40000c1c5000084c7000049c9000010cb0000d9cc0000a4ce000071d0000040d2000011d40000e4d50000b9d7000090d9000069db000044dd000021df000000e10000e1e20000c4e40000a9e6000090e8000079ea000064ec000051ee000040f0000031f2000024f4000019f6000010f8000009fa000004fc000001fe00000000010001020100040401000906010010080100190a0100240c0100310e01004010010051120100641401007916010090180100a91a0100c41c0100e11e01000021010021230100442501006927010090290100b92b0100e42d0100113001004032010071340100a4360100d9380100103b0100493d0100843f0100c1410100004401004146010084480100c94a0100104d0100594f0100a4510100f15301004056010091580100e45a0100395d0100"
 import 0 __copy__i32__ __copy__i32__ service=deep_copy result_type=4 param_types=4 param_c_out= param_by_address= (ref) -> ref
 import 1 bytes std_core$Runtime$bytes service=bytes result_type=8 param_types=3 param_c_out= param_by_address= (string) -> ref
-import 2 extern :write system_posix$write headers=<unistd.h> result_type=6 param_types=2,8,10 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
+import 2 extern :write system_posix$write$extern_import headers=<unistd.h> result_type=6 param_types=2,8,10 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
 import 3 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=2 result_c_type=int32_t () -> i32
 import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe headers=vader.h result_type=1 () -> void
 impl 5 std_core$ByteAccess
@@ -269,9 +269,8 @@ fn 5 std_console$write (u8,string) -> void
   local $len_7 i64
   local $len_9 i64
   local chunk ref
-  local $len_12 i64
   local n i32
-  local $cast_17 i64
+  local $cast_16 i64
   local.get 0   ; arg 0
   local.get 1   ; arg 1
   call 6   ; std_console$write_text
@@ -299,24 +298,21 @@ fn 5 std_console$write (u8,string) -> void
       local.get 3   ; sent
       local.get 5   ; $len_9
       array.slice 8   ; u8[]
-      local.tee 6   ; chunk
-      array.len
-      local.set 7   ; $len_12
+      local.set 6   ; chunk
       local.get 0   ; arg 0
       local.get 6   ; chunk
-      local.get 7   ; $len_12
       call 7   ; std_console$write_bytes
-      local.tee 8   ; n
+      local.tee 7   ; n
       i32.const 0
       i32.le
       if $L3 void
         return
       end $L3
-      local.get 8   ; n
+      local.get 7   ; n
       i32.to_i64
-      local.set 9   ; $cast_17
+      local.set 8   ; $cast_16
       local.get 3   ; sent
-      local.get 9   ; $cast_17
+      local.get 8   ; $cast_16
       i64.checked_add
       local.set 3   ; sent
       br $L1
@@ -330,28 +326,23 @@ fn 6 std_console$write_text (u8,string) -> bool
   return
 end
 
-fn 7 std_console$write_bytes (u8,ref,i64) -> i32
+fn 7 std_console$write_bytes (u8,ref) -> i32
   local fd i32
-  local $cast_8 u64
   local written i64
   local.get 0   ; arg 0
   i32.const 0
   i32.eq
   if $L0 void
     i32.const 1
-    local.set 3   ; fd
+    local.set 2   ; fd
   else
     i32.const 2
-    local.set 3   ; fd
+    local.set 2   ; fd
   end $L0
-  local.get 2   ; arg 2
-  i64.to_i64
-  local.set 4   ; $cast_8
-  local.get 3   ; fd
+  local.get 2   ; fd
   local.get 1   ; arg 1
-  local.get 4   ; $cast_8
-  call.import 2   ; system_posix$write
-  local.tee 5   ; written
+  call 9   ; system_posix$write
+  local.tee 3   ; written
   i64.const 0
   i64.lt
   if $L1 void
@@ -360,15 +351,15 @@ fn 7 std_console$write_bytes (u8,ref,i64) -> i32
     i32.eq
     if $L2 void
       call.import 4   ; system_runtime$vader_end_on_broken_pipe
-      local.get 5   ; written
+      local.get 3   ; written
       i64.to_i32
       return
     end $L2
-    local.get 5   ; written
+    local.get 3   ; written
     i64.to_i32
     return
   end $L1
-  local.get 5   ; written
+  local.get 3   ; written
   i64.to_i32
   return
 end
@@ -382,5 +373,18 @@ fn 8 std_console$println__string (string) -> void
   i32.const 0
   local.get 1   ; $call_3
   call 5   ; std_console$write
+  return
+end
+
+fn 9 system_posix$write (i32,ref) -> i64
+  local $cast_3 u64
+  local.get 1   ; arg 1
+  array.len
+  i64.to_i64
+  local.set 2   ; $cast_3
+  local.get 0   ; arg 0
+  local.get 1   ; arg 1
+  local.get 2   ; $cast_3
+  call.import 2   ; system_posix$write$extern_import
   return
 end

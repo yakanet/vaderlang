@@ -97,9 +97,9 @@ export wsa_socket_w :: fn(af: i32, type_value: i32, protocol: i32, lp_protocol_i
 ///
 /// @param s        the socket to name.
 /// @param name     a `sockaddr_in` or a `sockaddr_in6`.
-/// @param namelen  the bytes of `name`.
+/// @param namelen  left out of a call: the length of `name`.
 @extern(WS2_32, "bind")
-export bind :: fn(@c(type = "SOCKET") s: SocketHandle, name: u8[], namelen: i32) -> i32
+export bind :: fn(@c(type = "SOCKET") s: SocketHandle, name: u8[], @c(length_of = name) namelen: i32) -> i32
 
 /// `listen`. Zero on success.
 ///
@@ -122,27 +122,27 @@ export accept :: fn(@c(type = "SOCKET") s: SocketHandle, addr: CPointer | null, 
 ///
 /// @param s        the socket to connect.
 /// @param name     a `sockaddr_in` or a `sockaddr_in6`.
-/// @param namelen  the bytes of `name`.
+/// @param namelen  left out of a call: the length of `name`.
 @extern(WS2_32, "connect")
-export connect :: fn(@c(type = "SOCKET") s: SocketHandle, name: u8[], namelen: i32) -> i32
+export connect :: fn(@c(type = "SOCKET") s: SocketHandle, name: u8[], @c(length_of = name) namelen: i32) -> i32
 
 /// `recv`. The bytes read, 0 at the end of the stream, negative on failure.
 ///
 /// @param s      a connected socket.
 /// @param buf    receives the bytes.
-/// @param len    how many bytes `buf` takes at most.
+/// @param len    left out of a call: the length of `buf`.
 /// @param flags  0.
 @extern(WS2_32, "recv")
-export recv :: fn(@c(type = "SOCKET") s: SocketHandle, @c(.Writes) buf: u8[], len: i32, flags: i32) -> i32
+export recv :: fn(@c(type = "SOCKET") s: SocketHandle, @c(.Writes) buf: u8[], @c(length_of = buf) len: i32, flags: i32) -> i32
 
 /// `send`. The bytes taken, which may be fewer than `len`; negative on failure.
 ///
 /// @param s      a connected socket.
 /// @param buf    what to send.
-/// @param len    how many bytes of `buf` to send.
+/// @param len    left out of a call: the length of `buf`.
 /// @param flags  0.
 @extern(WS2_32, "send")
-export send :: fn(@c(type = "SOCKET") s: SocketHandle, buf: u8[], len: i32, flags: i32) -> i32
+export send :: fn(@c(type = "SOCKET") s: SocketHandle, buf: u8[], @c(length_of = buf) len: i32, flags: i32) -> i32
 
 /// `shutdown`. Zero on success.
 ///
