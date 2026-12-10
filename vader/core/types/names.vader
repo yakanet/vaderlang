@@ -316,8 +316,6 @@ export STRUCT_C_LENGTH: string: @type_name(CLength)
 /// `std/core::CFunctionName`, the function a `@c(free_with = ...)` names.
 export STRUCT_C_FUNCTION_NAME: string: @type_name(CFunctionName)
 
-/// `std/core::CParameterName`, the parameter a `@c(length_of = ...)` names.
-export STRUCT_C_PARAMETER_NAME: string: @type_name(CParameterName)
 
 /// `std/core::Around`, the function an `@interceptor` names.
 export STRUCT_AROUND: string: @type_name(Around)

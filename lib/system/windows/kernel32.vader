@@ -101,7 +101,7 @@ export get_current_process_id :: fn() -> @c(type = "DWORD") u32
 /// @param lp_filename  receives the path.
 /// @param n_size       left out of a call: the length of `lp_filename`.
 @extern(KERNEL32, "GetModuleFileNameW")
-export get_module_file_name_w :: fn(h_module: Hinstance | null, @c(.Writes, type = "WCHAR") lp_filename: u16[], @c(length_of = lp_filename, type = "DWORD") n_size: u32) -> @c(type = "DWORD") u32
+export get_module_file_name_w :: fn(h_module: Hinstance | null, @c(.Writes, type = "WCHAR") lp_filename: u16[], @c(type = "DWORD") n_size: u32 = @c_length(lp_filename)) -> @c(type = "DWORD") u32
 
 /// `GetEnvironmentVariableW`: the value of `lp_name` into `lp_buffer`, and its
 /// length in UTF-16 units. When `lp_buffer` is too small, the size it needs, its
@@ -111,7 +111,7 @@ export get_module_file_name_w :: fn(h_module: Hinstance | null, @c(.Writes, type
 /// @param lp_buffer  receives the value.
 /// @param n_size     left out of a call: the length of `lp_buffer`.
 @extern(KERNEL32, "GetEnvironmentVariableW")
-export get_environment_variable_w :: fn(@c(type = "WCHAR") lp_name: u16[], @c(.Writes, type = "WCHAR") lp_buffer: u16[], @c(length_of = lp_buffer, type = "DWORD") n_size: u32) -> @c(type = "DWORD") u32
+export get_environment_variable_w :: fn(@c(type = "WCHAR") lp_name: u16[], @c(.Writes, type = "WCHAR") lp_buffer: u16[], @c(type = "DWORD") n_size: u32 = @c_length(lp_buffer)) -> @c(type = "DWORD") u32
 
 /// `SetEnvironmentVariableW`: `lp_name` takes `lp_value`. False on failure.
 ///
@@ -135,7 +135,7 @@ export unset_environment_variable_w :: fn(@c(type = "WCHAR") lp_name: u16[], lp_
 /// @param n_buffer_length  left out of a call: the length of `lp_buffer`.
 /// @param lp_buffer        receives the path, NUL-terminated.
 @extern(KERNEL32, "GetCurrentDirectoryW")
-export get_current_directory_w :: fn(@c(length_of = lp_buffer, type = "DWORD") n_buffer_length: u32, @c(.Writes, type = "WCHAR") lp_buffer: u16[]) -> @c(type = "DWORD") u32
+export get_current_directory_w :: fn(@c(type = "DWORD") n_buffer_length: u32 = @c_length(lp_buffer), @c(.Writes, type = "WCHAR") lp_buffer: u16[]) -> @c(type = "DWORD") u32
 
 /// `SetCurrentDirectoryW`. False on failure.
 ///
@@ -152,7 +152,7 @@ export set_current_directory_w :: fn(@c(type = "WCHAR") lp_path_name: u16[]) -> 
 /// @param lp_buffer        receives the path, NUL-terminated.
 /// @return                 UTF-16 units written, excluding the NUL.
 @extern(KERNEL32, "GetTempPathW")
-export get_temp_path_w :: fn(@c(length_of = lp_buffer, type = "DWORD") n_buffer_length: u32, @c(.Writes, type = "WCHAR") lp_buffer: u16[]) -> @c(type = "DWORD") u32
+export get_temp_path_w :: fn(@c(type = "DWORD") n_buffer_length: u32 = @c_length(lp_buffer), @c(.Writes, type = "WCHAR") lp_buffer: u16[]) -> @c(type = "DWORD") u32
 
 /// `Sleep`. Milliseconds, and it is the only wait Win32 offers without a handle.
 ///
@@ -181,7 +181,7 @@ export CP_UTF8: u32: 65001
 /// @return                   units written (or required, when measuring); 0 on
 ///                           failure.
 @extern(KERNEL32, "MultiByteToWideChar")
-export multi_byte_to_wide_char :: fn(@c(type = "UINT") code_page: u32, @c(type = "DWORD") dw_flags: u32, lp_multi_byte_str: string, cb_multi_byte: i32, @c(.Writes, type = "WCHAR") lp_wide_char_str: u16[], @c(length_of = lp_wide_char_str) cch_wide_char: i32) -> i32
+export multi_byte_to_wide_char :: fn(@c(type = "UINT") code_page: u32, @c(type = "DWORD") dw_flags: u32, lp_multi_byte_str: string, cb_multi_byte: i32, @c(.Writes, type = "WCHAR") lp_wide_char_str: u16[], cch_wide_char: i32 = @c_length(lp_wide_char_str)) -> i32
 
 /// `WideCharToMultiByte`. The two trailing `lp_default_char` /
 /// `lp_used_default_char` arguments must be null for `CP_UTF8`; Windows fails
@@ -198,7 +198,7 @@ export multi_byte_to_wide_char :: fn(@c(type = "UINT") code_page: u32, @c(type =
 /// @return                      bytes written (or required, when measuring); 0
 ///                              on failure.
 @extern(KERNEL32, "WideCharToMultiByte")
-export wide_char_to_multi_byte :: fn(@c(type = "UINT") code_page: u32, @c(type = "DWORD") dw_flags: u32, @c(type = "WCHAR") lp_wide_char_str: u16[], @c(length_of = lp_wide_char_str) cch_wide_char: i32, @c(.Writes) lp_multi_byte_str: u8[], @c(length_of = lp_multi_byte_str) cb_multi_byte: i32, lp_default_char: CPointer | null, lp_used_default_char: CPointer | null) -> i32
+export wide_char_to_multi_byte :: fn(@c(type = "UINT") code_page: u32, @c(type = "DWORD") dw_flags: u32, @c(type = "WCHAR") lp_wide_char_str: u16[], cch_wide_char: i32 = @c_length(lp_wide_char_str), @c(.Writes) lp_multi_byte_str: u8[], cb_multi_byte: i32 = @c_length(lp_multi_byte_str), lp_default_char: CPointer | null, lp_used_default_char: CPointer | null) -> i32
 
 // ---- files ----------------------------------------------------------------
 
@@ -271,7 +271,7 @@ export close_handle :: fn(@c(.Frees) h_object: Handle) -> bool
 ///                                   synchronous call.
 /// @param lp_overlapped              always null: this is the synchronous form.
 @extern(KERNEL32, "ReadFile")
-export read_file :: fn(h_file: Handle, @c(.Writes) lp_buffer: u8[], @c(length_of = lp_buffer, type = "DWORD") n_number_of_bytes_to_read: u32, @c(.Out, type = "DWORD") lp_number_of_bytes_read: u32, lp_overlapped: CPointer | null) -> bool
+export read_file :: fn(h_file: Handle, @c(.Writes) lp_buffer: u8[], @c(type = "DWORD") n_number_of_bytes_to_read: u32 = @c_length(lp_buffer), @c(.Out, type = "DWORD") lp_number_of_bytes_read: u32, lp_overlapped: CPointer | null) -> bool
 
 /// `WriteFile`. False on failure: the caller reads `get_last_error`.
 ///
@@ -283,7 +283,7 @@ export read_file :: fn(h_file: Handle, @c(.Writes) lp_buffer: u8[], @c(length_of
 ///                                     NOT pass it as null.
 /// @param lp_overlapped                always null: this is the synchronous form.
 @extern(KERNEL32, "WriteFile")
-export write_file :: fn(h_file: Handle, lp_buffer: u8[], @c(length_of = lp_buffer, type = "DWORD") n_number_of_bytes_to_write: u32, @c(.Out, type = "DWORD") lp_number_of_bytes_written: u32, lp_overlapped: CPointer | null) -> bool
+export write_file :: fn(h_file: Handle, lp_buffer: u8[], @c(type = "DWORD") n_number_of_bytes_to_write: u32 = @c_length(lp_buffer), @c(.Out, type = "DWORD") lp_number_of_bytes_written: u32, lp_overlapped: CPointer | null) -> bool
 
 /// `SetFilePointer` origins: the start.
 export FILE_BEGIN: u32: 0
@@ -345,7 +345,7 @@ export VOLUME_NAME_DOS: u32: 0
 ///                        more than `cch_file_path` (the capacity needed) when
 ///                        `lpsz_file_path` is too small.
 @extern(KERNEL32, "GetFinalPathNameByHandleW")
-export get_final_path_name_by_handle_w :: fn(h_file: Handle, @c(.Writes, type = "WCHAR") lpsz_file_path: u16[], @c(length_of = lpsz_file_path, type = "DWORD") cch_file_path: u32, @c(type = "DWORD") dw_flags: u32) -> @c(type = "DWORD") u32
+export get_final_path_name_by_handle_w :: fn(h_file: Handle, @c(.Writes, type = "WCHAR") lpsz_file_path: u16[], @c(type = "DWORD") cch_file_path: u32 = @c_length(lpsz_file_path), @c(type = "DWORD") dw_flags: u32) -> @c(type = "DWORD") u32
 
 /// `FILETIME`: 100-ns ticks since 1601, as two halves.
 @c_struct(name = "struct _FILETIME")
@@ -715,7 +715,7 @@ export set_console_mode :: fn(console_handle: Handle, @c(type = "DWORD") mode: u
 ///                                  write succeeded.
 /// @param reserved                  always null.
 @extern(KERNEL32, "WriteConsoleW")
-export write_console_w :: fn(console_output: Handle, buffer: u16[], @c(length_of = buffer, type = "DWORD") number_of_chars_to_write: u32, @c(.Out, type = "DWORD") number_of_chars_written: u32, reserved: CPointer | null) -> bool
+export write_console_w :: fn(console_output: Handle, buffer: u16[], @c(type = "DWORD") number_of_chars_to_write: u32 = @c_length(buffer), @c(.Out, type = "DWORD") number_of_chars_written: u32, reserved: CPointer | null) -> bool
 
 /// `FlushConsoleInputBuffer`: drop what was typed at the console and not read
 /// yet. False on failure.

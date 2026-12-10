@@ -191,7 +191,7 @@ export lends_address :: fn(decorators: Decorator[]) -> bool = match c_access(dec
 }
 
 /// The field `name` of the `@c` among `decorators`, as written: `length`,
-/// `free_with`, `type`, `invalid` or `length_of`. Null when there is no `@c`, or it leaves the
+/// `free_with`, `type` or `invalid`. Null when there is no `@c`, or it leaves the
 /// field out.
 ///
 /// @param decorators  the decorators of a parameter, or those on a result.
@@ -207,27 +207,18 @@ export c_field :: fn(decorators: Decorator[], name: string) -> Expr | null {
 /// @param p  a parameter of an `@extern`.
 export is_length_param :: fn(p: FnParam) -> bool =
     p.default_value is IntrinsicCallExpr && p.default_value.intrinsic == .CLength
-        || c_field(p.decorators, "length_of") != null
 
 /// The name of the array parameter whose length `p` is, its default
 /// `@c_length(name)`: null when it names none.
 ///
 /// @param p  a parameter of an `@extern`.
 export c_length_of :: fn(p: FnParam) -> string | null {
-    written :: p.default_value else return written_length_of(p.decorators)
+    written :: p.default_value else return null
     if is_length_param(p) && written is IntrinsicCallExpr && written.args.len() == 1 {
         named :: written.args[0]
         if named is IdentExpr {
             return named.name
         }
-    }
-    return null
-}
-
-written_length_of :: fn(decorators: Decorator[]) -> string | null {
-    written :: c_field(decorators, "length_of")
-    if written is IdentExpr {
-        return written.name
     }
     return null
 }
@@ -260,7 +251,6 @@ c_field_rank :: fn(name: string) -> i64 = match name {
     "free_with" -> 2
     "type"      -> 3
     "invalid"   -> 4
-    "length_of" -> 5
     _           -> -1
 }
 

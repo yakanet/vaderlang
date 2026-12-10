@@ -44,7 +44,7 @@ export vader_end_on_broken_pipe :: fn() -> void
 ///                  otherwise.
 @extern(VADER_RUNTIME, "vader_resolve")
 @c_blocking
-export vader_resolve :: fn(host: string, @c(.Writes, type = "uint8_t") out: u8[], @c(length_of = out, type = "int64_t") capacity: i64) -> @c(type = "int32_t") i32
+export vader_resolve :: fn(host: string, @c(.Writes, type = "uint8_t") out: u8[], @c(type = "int64_t") capacity: i64 = @c_length(out)) -> @c(type = "int32_t") i32
 
 /// The `index`-th `NAME=value` of the environment, null past the last. On
 /// Windows, from the system's environment block: the `=C:` entries naming each

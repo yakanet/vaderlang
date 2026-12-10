@@ -50,7 +50,7 @@ export vader_overlapped_pipe :: fn(@c(.Out) read_end: Handle | null, @c(.Out) wr
 /// @return      how many bytes `buf` received: 0 at the end of the pipe, -1 on
 ///              a failure, whose error `get_last_error` then gives.
 @extern(VADER_RUNTIME, "vader_pipe_read")
-export vader_pipe_read :: fn(pipe: Handle, @c(.Writes) buf: u8[], @c(length_of = buf, type = "int64_t") len: i64) -> @c(type = "int64_t") i64
+export vader_pipe_read :: fn(pipe: Handle, @c(.Writes) buf: u8[], @c(type = "int64_t") len: i64 = @c_length(buf)) -> @c(type = "int64_t") i64
 
 /// Have the scheduler follow `socket`. The event returned is the runtime's:
 /// once `wsa_event_select` has the system signal it for the socket, each signal

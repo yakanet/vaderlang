@@ -28,9 +28,6 @@ export CLength :: struct {}
 /// A function a `@c` names as written: a function in scope.
 export CFunctionName :: struct {}
 
-/// A parameter a `@c` names as written: another parameter of the function.
-export CParameterName :: struct {}
-
 /// Declares a transparent alias of the type on the right: `@alias Real :: f64`
 /// names `f64` itself, where `Real :: f64` declares a distinct type.
 export alias :: decorator(.Constant) {}
@@ -143,7 +140,7 @@ export CAccess :: enum {
 ///
 /// ```
 /// @extern(LIBC, "read")
-/// read :: fn(fd: i32, @c(.Writes) buffer: u8[], @c(length_of = buffer) count: u64) -> i64
+/// read :: fn(fd: i32, @c(.Writes) buffer: u8[], count: u64 = @c_length(buffer)) -> i64
 ///
 /// @extern(LIBC, "frexp")
 /// frexp :: fn(x: f64, @c(.Out) exponent: i32) -> f64
@@ -172,9 +169,6 @@ export c :: decorator(.Parameter, .Result) {
     /// that C hands out for none (`INVALID_HANDLE_VALUE` is `-1`), which the
     /// call treats as NULL; `0`, NULL itself, when there is none.
     invalid:   i64 = 0
-    /// On an integer parameter, the array parameter whose length it is. The
-    /// call leaves the integer out and passes the array's length.
-    length_of: CParameterName = CParameterName {}
 }
 
 /// On an `@extern` function: the function is declared, as its header has it, but
