@@ -1,163 +1,126 @@
-// tools/cimport/macros: the `#define` of a header whose value is an integer,
-// from `cc -dM -E`.
+// tools/cimport/macros: the `#define` of a header whose value is an integer.
 //
-// A value is folded when it is an integer expression over literals and macros
-// already folded: `0x40`, `0170000`, `(SQLITE_IOERR | (1<<8))`, `-1`. Anything
-// else (a cast, a compound literal, a call) is left out.
+// The compiler evaluates them: after the headers, a probe gives each macro an
+// enumerator, which holds its value, and a typedef of its type, and the AST of
+// the probe holds both. A cast (`((DWORD)-11)`), a macro with parameters around
+// a literal (`__MSABI_LONG(2)`) and a macro of macros fold as C folds them, and
+// the value keeps C's type. A macro that is no integer constant (a string, a
+// pointer, a keyword) leaves its enumerator in error, without a value: it is
+// left out.
 
 module "cimport"
 
+import "json"
 import "std/collections"
 import "std/iter"
 import "std/numbers"
 import "std/string"
+import "std/string_builder"
 
 export CMacro :: struct {
     name: string
+    /// The value's bits: an unsigned 64-bit value above `i64`'s range wraps.
     value: i64
+    /// The C type of the value, its typedefs followed (`unsigned long`).
+    c_type: string
 }
 
-/// Fold every `#define` of `text` whose name starts with one of `prefixes`.
+/// Where the names the probe declares start: what `-ast-dump-filter` keeps.
+export PROBE_PREFIX :: "__cimport_"
+
+// The enumerator holding a macro's value, then the typedef of its type.
+VALUE_PREFIX :: "${PROBE_PREFIX}value_"
+TYPE_PREFIX :: "${PROBE_PREFIX}type_"
+
+/// The object-like `#define` of `text` that `prefixes` or `names` select.
 ///
 /// @param text      the output of `cc -dM -E`.
-/// @param prefixes  the names to keep, by prefix.
-export fold_macros :: fn(text: string, prefixes: string[]) -> CMacro[] {
-    written :: Map<string, string> {}
-    order: string[]: []
+/// @param prefixes  the names to keep, by prefix (`--macros`).
+/// @param names     the names to keep whole (`--only`).
+export macro_names :: fn(text: string, prefixes: string[], names: string[]) -> string[] {
+    out: string[]: []
     for line in text.split("\n") {
         if !line.starts_with("#define ") {
             continue
         }
         rest :: line.byte_slice(8, line.byte_len())
-        [name, value] :: rest.split_first(" ") else continue
+        [name, _] :: rest.split_first(" ") else continue
         if name.contains_char('(') {
             continue
         }
-        written[name] = value.trim()
-        order.push(name)
-    }
-    folded :: Map<string, i64> {}
-    out: CMacro[]: []
-    for name in order {
-        if !prefixes.any_match(p -> name.starts_with(p)) {
-            continue
+        if names.contains(name) || prefixes.any_match(p -> name.starts_with(p)) {
+            out.push(name)
         }
-        value :: fold(written, folded, name, 0) else continue
-        out.push(CMacro { .name = name, .value = value })
     }
     return out
 }
 
-fold :: fn(written: Map<string, string>, folded: Map<string, i64>, name: string, depth: i32) -> i64 | null {
-    known :: folded[name] else null
-    if known != null {
-        return known
+/// The C the compiler reads after the headers to evaluate `names`: for the
+/// macro at `i`, the enumerator `__cimport_value_<i>` holds its value and the
+/// typedef `__cimport_type_<i>` names its type.
+///
+/// @param names  the macros to evaluate.
+export probe_source :: fn(names: string[]) -> string {
+    sb :: StringBuilder {}
+    for i in 0..<names.len() {
+        name :: names[i]
+        sb.append("enum { ${VALUE_PREFIX}${i} = (${name}) };\n")
+        sb.append("typedef __typeof__((${name})) ${TYPE_PREFIX}${i};\n")
     }
-    text :: written[name] else return null
-    if depth > 16 {
+    return sb.to_string()
+}
+
+/// The macros the probe of `names` evaluated, in the order of `names`.
+///
+/// @param dump   what `-ast-dump=json -ast-dump-filter=__cimport_` wrote: one
+///               object per declaration, one after the other.
+/// @param names  the macros `probe_source` was given.
+/// @return       every macro whose value is an integer constant.
+/// @error        `JsonError` when `dump` does not parse.
+export probed_macros :: fn(dump: string, names: string[]) -> CMacro[] | JsonError {
+    // Each object opens and closes at the first column, on any line ending.
+    objects :: dump.replace_all("\r\n", "\n").trim().replace_all("\n}\n{", "\n},\n{")
+    root :: parse("[${objects}]") else return root
+    values :: Map<i64, i64> {}
+    types :: Map<i64, string> {}
+    if root !is JsonArray {
+        return []
+    }
+    for node in root.items {
+        name :: string_member(node, "name") else continue
+        kind :: string_member(node, "kind") else continue
+        if kind == "EnumConstantDecl" {
+            index :: probe_index(name, VALUE_PREFIX) else continue
+            values[index] = constant_value(node) else continue
+        } else if kind == "TypedefDecl" {
+            index :: probe_index(name, TYPE_PREFIX) else continue
+            types[index] = type_spelling(node) else continue
+        }
+    }
+    out: CMacro[]: []
+    for i in 0..<names.len() {
+        value :: values[i] else continue
+        c_type :: types[i] else continue
+        out.push(CMacro { .name = names[i], .value, .c_type })
+    }
+    return out
+}
+
+// The type a typedef names, its own typedefs followed.
+type_spelling :: fn(node: JsonValue) -> string | null {
+    desugared :: string_at(node, ["type", "desugaredQualType"])
+    if desugared != null {
+        return desugared
+    }
+    return string_at(node, ["type", "qualType"])
+}
+
+// The index `name` holds after `prefix`, null for another name.
+probe_index :: fn(name: string, prefix: string) -> i64 | null {
+    if !name.starts_with(prefix) {
         return null
     }
-    e :: Folder { .tokens = tokenize(text), .written = written, .folded = folded, .depth = depth }
-    value :: expression(e, 0) else return null
-    if e.at != e.tokens.len() {
-        return null
-    }
-    folded[name] = value
-    return value
-}
-
-Folder :: struct {
-    tokens: string[]
-    at: i64 = 0
-    written: Map<string, string>
-    folded: Map<string, i64>
-    depth: i32
-}
-
-current :: fn(e: Folder) -> string = if e.at < e.tokens.len() { e.tokens[e.at] } else { "" }
-
-// Binding power of a binary operator; 0 for none.
-power :: fn(op: string) -> i32 = match op {
-    "|"       -> 1
-    "^"       -> 2
-    "&"       -> 3
-    "<" | ">" -> 4
-    "+" | "-" -> 5
-    "*" | "/" -> 6
-    _         -> 0
-}
-
-expression :: fn(e: Folder, min: i32) -> i64 | null {
-    left := operand(e) else return null
-    for {
-        op := e.current()
-        // `<<` and `>>` arrive as two tokens.
-        if (op == "<" || op == ">") && e.at + 1 < e.tokens.len() && e.tokens[e.at + 1] == op {
-            op = "${op}${op}"
-        }
-        p :: power(op.byte_slice(0, 1))
-        if p == 0 || p <= min {
-            return left
-        }
-        e.at += op.byte_len()
-        right :: expression(e, p) else return null
-        left = apply(op, left, right) else return null
-    }
-}
-
-apply :: fn(op: string, a: i64, b: i64) -> i64 | null = match op {
-    "|"  -> a | b
-    "^"  -> a ^ b
-    "&"  -> a & b
-    "<<" -> a << b
-    ">>" -> a >> b
-    "+"  -> a + b
-    "-"  -> a - b
-    "*"  -> a * b
-    "/"  -> if b == 0 { null } else { a / b }
-    _    -> null
-}
-
-operand :: fn(e: Folder) -> i64 | null {
-    t :: e.current()
-    e.at += 1
-    if t == "(" {
-        inner :: expression(e, 0) else return null
-        if e.current() != ")" {
-            return null
-        }
-        e.at += 1
-        return inner
-    }
-    if t == "-" {
-        v :: operand(e) else return null
-        return -v
-    }
-    if t == "~" {
-        v :: operand(e) else return null
-        return ~v
-    }
-    if t != "" && is_digit(t.byte_at(0)) {
-        return integer_literal(t)
-    }
-    if t != "" && is_word_byte(t.byte_at(0)) {
-        return fold(e.written, e.folded, t, e.depth + 1)
-    }
-    return null
-}
-
-integer_literal :: fn(written: string) -> i64 | null {
-    digits := written
-    for digits.byte_len() > 0 && "uUlL".contains_char(char(digits.byte_at(digits.byte_len() - 1))) {
-        digits = digits.byte_slice(0, digits.byte_len() - 1)
-    }
-    if digits.starts_with("0x") || digits.starts_with("0X") {
-        return parse_int_in_base(digits.byte_slice(2, digits.byte_len()), 16) else null
-    }
-    if digits.byte_len() > 1 && digits.starts_with("0") {
-        return parse_int_in_base(digits.byte_slice(1, digits.byte_len()), 8) else null
-    }
-    return parse_int_in_base(digits, 10) else null
+    return parse_int_in_base(name.trim_prefix(prefix), 10) else null
 }
 
 // ---- tests ----------------------------------------------------------------
@@ -165,22 +128,89 @@ integer_literal :: fn(written: string) -> i64 | null {
 import "std/testing"
 
 @test
-test_fold_macros_expression :: fn() -> void {
-    text :: "#define SQLITE_IOERR 10\n#define SQLITE_IOERR_READ (SQLITE_IOERR | (1<<8))\n"
-    got :: fold_macros(text, ["SQLITE_"])
-    assert_eq(got.len(), 2)
-    assert_eq(got[1].value, 266)
+test_macro_names_by_prefix_and_whole :: fn() -> void {
+    text :: "#define S_IFMT 0170000\n#define MAX(a, b) a\n#define INFINITE 0xffffffff\n#define X 1\n"
+    assert_eq(macro_names(text, ["S_"], ["INFINITE"]).join(","), "S_IFMT,INFINITE")
 }
 
 @test
-test_fold_macros_octal_and_suffix :: fn() -> void {
-    got :: fold_macros("#define S_IFMT 0170000\n#define BIG 0x10UL\n", ["S_", "BIG"])
-    assert_eq(got[0].value, 61440)
-    assert_eq(got[1].value, 16)
+test_probe_source_names_each_macro_by_its_index :: fn() -> void {
+    enumerator :: "enum { __cimport_value_0 = (FILE_BEGIN) };\n"
+    typedef :: "typedef __typeof__((FILE_BEGIN)) __cimport_type_0;\n"
+    assert_eq(probe_source(["FILE_BEGIN"]), enumerator + typedef)
+}
+
+// What clang writes for a probe of `STD_OUTPUT_HANDLE`, `INVALID_SOCKET`, a
+// pointer and `-1`, trimmed to what is read.
+PROBE_DUMP :: """
+    {
+      "kind": "EnumConstantDecl",
+      "name": "__cimport_value_0",
+      "inner": [{"kind": "ImplicitCastExpr",
+                 "inner": [{"kind": "ConstantExpr", "value": "4294967285"}]}]
+    }
+    {
+      "kind": "TypedefDecl",
+      "name": "__cimport_type_0",
+      "type": {"qualType": "typeof ((((DWORD)-11)))", "desugaredQualType": "unsigned long"}
+    }
+    {
+      "kind": "EnumConstantDecl",
+      "name": "__cimport_value_1",
+      "inner": [{"kind": "ConstantExpr", "value": "18446744073709551615"}]
+    }
+    {
+      "kind": "TypedefDecl",
+      "name": "__cimport_type_1",
+      "type": {"qualType": "typeof (((SOCKET)(~0)))", "desugaredQualType": "unsigned long long"}
+    }
+    {
+      "kind": "EnumConstantDecl",
+      "name": "__cimport_value_2"
+    }
+    {
+      "kind": "TypedefDecl",
+      "name": "__cimport_type_2",
+      "type": {"qualType": "typeof (((HANDLE)-1))", "desugaredQualType": "void *"}
+    }
+    {
+      "kind": "EnumConstantDecl",
+      "name": "__cimport_value_3",
+      "inner": [{"kind": "ConstantExpr", "value": "-1"}]
+    }
+    {
+      "kind": "TypedefDecl",
+      "name": "__cimport_type_3",
+      "type": {"qualType": "int"}
+    }
+    """
+
+PROBED :: ["STD_OUTPUT_HANDLE", "INVALID_SOCKET", "INVALID_HANDLE_VALUE", "NOOP"]
+
+@test
+test_probed_macros_keep_the_c_type :: fn() -> void {
+    got :: probed_macros(PROBE_DUMP, PROBED) else return assert(false, "the dump parses")
+    assert_eq(got[0].value, 4294967285)
+    assert_eq(got[0].c_type, "unsigned long")
 }
 
 @test
-test_fold_macros_cast_left_out :: fn() -> void {
-    got :: fold_macros("#define SQLITE_STATIC ((sqlite3_destructor_type)0)\n", ["SQLITE_"])
-    assert_eq(got.len(), 0)
+test_probed_macros_wrap_an_unsigned_value :: fn() -> void {
+    got :: probed_macros(PROBE_DUMP, PROBED) else return assert(false, "the dump parses")
+    assert_eq(got[1].value, -1)
+    assert_eq(got[1].c_type, "unsigned long long")
 }
+
+@test
+test_probed_macros_read_a_negative_value :: fn() -> void {
+    got :: probed_macros(PROBE_DUMP, PROBED) else return assert(false, "the dump parses")
+    assert_eq(got[2].value, -1)
+    assert_eq(got[2].c_type, "int")
+}
+
+@test
+test_probed_macros_leave_out_what_is_no_integer :: fn() -> void {
+    got :: probed_macros(PROBE_DUMP, PROBED) else return assert(false, "the dump parses")
+    assert_eq(got.len(), 3)
+}
+

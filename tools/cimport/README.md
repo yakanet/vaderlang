@@ -130,7 +130,7 @@ headers the same way on any machine that has the toolchain.
 | `--include=DIR` | a folder of headers (`-I`); repeatable |
 | `--define=NAME[=VALUE]` | a macro for the headers (`-D`); repeatable |
 | `--from=FILE` | keep what this header file declares; repeatable |
-| `--only=a,b` | keep these functions alone |
+| `--only=a,b` | keep these functions alone, and write these integer `#define` as constants |
 | `--macros=PREFIX` | write the integer `#define` starting with `PREFIX` as constants; repeatable |
 | `--cc=PATH` | the C compiler to run, `$CC` else `cc` by default |
 | `--target=OS-ARCH` | read the headers as built for that target (below) |
@@ -138,6 +138,14 @@ headers the same way on any machine that has the toolchain.
 | `--update=FILE` | bring `FILE` up to date (above) |
 | `--dump=DIR` | write the reading to `DIR` for a merge elsewhere |
 | `--view=OS-ARCH=DIR` | merge a reading dumped on another machine |
+
+## Constants
+
+The compiler evaluates each `#define` a binding asks for, after the headers:
+a cast (`((DWORD)-11)`) or a macro around a literal (`__MSABI_LONG(2)`) folds
+as C folds it, and the constant takes the value's C type
+(`export STD_OUTPUT_HANDLE: u32: 4294967285`). A macro that is no integer (a
+string, a pointer) is left out.
 
 ## Limits
 

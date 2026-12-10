@@ -313,16 +313,36 @@ read_enum :: fn(header: Header, cursor: Cursor, node: JsonValue, file: string) -
     header.enums[key] = CEnum { .key = key, .constants = constants, .file = file }
 }
 
-// The value clang folded for an enumerator written with one.
-constant_value :: fn(node: JsonValue) -> i64 | null {
+/// The value clang folded for an enumerator written with one: an unsigned
+/// value above `i64`'s range keeps its bits. A value of another type than the
+/// enum's is folded under the conversion clang adds.
+///
+/// @param node  an `EnumConstantDecl` of the JSON AST.
+export constant_value :: fn(node: JsonValue) -> i64 | null {
     children :: items_at(node, ["inner"]) else return null
     for child in children {
         text :: string_member(child, "value")
         if text != null {
-            return parse_int_in_base(text, 10) else null
+            return integer_of(text)
+        }
+        if string_member(child, "kind") == "ImplicitCastExpr" {
+            return constant_value(child)
         }
     }
     return null
+}
+
+/// The decimal integer `text`, signed or past `i64`'s range, whose bits an
+/// `i64` keeps; null when `text` is no such integer.
+///
+/// @param text  a value as clang writes it (`-1`, `18446744073709551615`).
+export integer_of :: fn(text: string) -> i64 | null {
+    if text.starts_with("-") {
+        magnitude :: parse_int_in_base(text.trim_prefix("-"), 10) else return null
+        return -magnitude
+    }
+    unsigned :: parse_uint_in_base(text, 10) else return null
+    return i64(unsigned)
 }
 
 // Whether the parameter `node` of a function declared in `file` is written as a

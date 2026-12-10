@@ -467,41 +467,67 @@ converted :: fn(value: string, to: string, from: string) -> string {
 // ---- constants and skips --------------------------------------------------
 
 // Each `#define`: once, its value chosen by `VADER_OS` where the views differ,
-// or once per OS under a suffixed name where some view lacks it.
+// or once per OS under a suffixed name where some view lacks it. Its type is
+// C's where the views agree on one (`common_type`), as wide as its values
+// otherwise.
 constants_text :: fn(views: View[]) -> string {
     sb :: StringBuilder {}
     by_name :: views.map(v -> macros_by_name(v)).collect()
     for name in views.flat_map(v -> v.macros.map(m -> m.name).collect()).distinct() {
         oses: string[]: []
         values: i64[]: []
+        types: string[]: []
         for i in 0..<views.len() {
-            value :: by_name[i][name] else continue
+            m :: by_name[i][name] else continue
             oses.push(views[i].os)
-            values.push(value)
+            values.push(m.value)
+            types.push(macro_type(views[i].translator, m.c_type))
         }
-        width :: constant_type(values)
+        typed :: common_type(types) else ""
+        width :: if typed == "" { constant_type(values) } else { typed }
+        texts :: values.map(value -> integer_text(value, width)).collect()
         if oses.len() < views.len() {
             for i in 0..<oses.len() {
-                sb.append("export ${name}_${oses[i].to_upper()}: ${width}: ${values[i]}\n")
+                sb.append("export ${name}_${oses[i].to_upper()}: ${width}: ${texts[i]}\n")
             }
             continue
         }
-        if values.all_match(value -> value == values[0]) {
-            sb.append("export ${name}: ${width}: ${values[0]}\n")
+        if texts.all_match(text -> text == texts[0]) {
+            sb.append("export ${name}: ${width}: ${texts[0]}\n")
         } else {
-            texts :: values.map(value -> "${value}").collect()
             sb.append("export ${name}: ${width}: ${target_choice(oses, texts)}\n")
         }
     }
     return sb.to_string()
 }
 
-macros_by_name :: fn(v: View) -> Map<string, i64> {
-    out :: Map<string, i64> {}
+macros_by_name :: fn(v: View) -> Map<string, CMacro> {
+    out :: Map<string, CMacro> {}
     for m in v.macros {
-        out[m.name] = m.value
+        out[m.name] = m
     }
     return out
+}
+
+// The Vader integer of the C type `c_type`, "" for none: a macro of an enum's
+// type is an `int`.
+macro_type :: fn(t: Translator, c_type: string) -> string {
+    if c_type.starts_with("enum ") {
+        return "i32"
+    }
+    scalar :: scalar_of(t, c_type) else return ""
+    if scalar == "bool" || scalar == "f32" || scalar == "f64" {
+        return ""
+    }
+    return scalar
+}
+
+// `value` as a literal of `width`: a `u64` holds its bits above `i64`'s range.
+integer_text :: fn(value: i64, width: string) -> string {
+    if width == "u64" {
+        return "${u64(value)}"
+    }
+    return "${value}"
 }
 
 // A `#define` has no type: an `i32` where every value fits, as C's `int`.
@@ -782,9 +808,9 @@ test_merge_a_handle_on_one_target_and_a_mirror_on_another_are_renamed :: fn() ->
 test_merge_a_constant_that_differs_is_chosen_by_the_os :: fn() -> void {
     darwin :: view_of("Darwin", [])
     linux :: view_of("Linux", [])
-    darwin.macros.push(CMacro { .name = "O_CREAT", .value = 512 })
-    linux.macros.push(CMacro { .name = "O_CREAT", .value = 64 })
-    linux.macros.push(CMacro { .name = "O_DIRECT", .value = 16384 })
+    darwin.macros.push(CMacro { .name = "O_CREAT", .value = 512, .c_type = "int" })
+    linux.macros.push(CMacro { .name = "O_CREAT", .value = 64, .c_type = "int" })
+    linux.macros.push(CMacro { .name = "O_DIRECT", .value = 16384, .c_type = "int" })
     expected :: """
         export O_CREAT: i32: if VADER_OS == .Darwin { 512 } else { 64 }
         export O_DIRECT_LINUX: i32: 16384
