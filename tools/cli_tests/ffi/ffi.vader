@@ -387,7 +387,7 @@ test_an_adapter_that_does_not_link_stops_vader_run_and_names_the_extern :: fn() 
     ran :: run_vader(["run", "${dir}/_main.vader"], RunOptions { .timeout = LONG_TIMEOUT })
         else panic(ran.message())
     assert_eq(ran.exit, 1)
-    said :: "extern `takes_div` is called through an adapter (argument 0 passes a struct by value)"
+    said :: "extern `takes_div` is called through an adapter (argument 1 passes a struct by value)"
     assert(said in ran.stderr, ran.stderr)
     assert("build the program with `vader build`" in ran.stderr, ran.stderr)
 }

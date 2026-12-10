@@ -38,13 +38,13 @@ export adapter_reason :: fn(imp: bc.BcImport, types: bc.BcType[]) -> string | nu
     for j in 0..<sig.params.len() {
         by_address :: bc.param_is_by_address(sig, j)
         if !by_address && bc.mirror_at(types, sig.param_types[j]) != null {
-            return "argument ${j} passes a struct by value"
+            return "argument ${j + 1} passes a struct by value"
         }
         if sig.params[j] == .F32 {
-            return "argument ${j} is an `f32`"
+            return "argument ${j + 1} is an `f32`"
         }
         if sig.params[j] == .Char {
-            return "argument ${j} is a `char`"
+            return "argument ${j + 1} is a `char`"
         }
         if sig.params[j] == .F64 && !by_address {
             reals += 1
@@ -188,7 +188,7 @@ test_adapter_reason_none_for_two_doubles :: fn() -> void {
 
 @test
 test_adapter_reason_for_an_f32_argument :: fn() -> void {
-    assert_eq(adapter_reason(extern_of([.F32], []), []) else "", "argument 0 is an `f32`")
+    assert_eq(adapter_reason(extern_of([.F32], []), []) else "", "argument 1 is an `f32`")
 }
 
 @test

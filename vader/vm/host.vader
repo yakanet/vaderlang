@@ -28,7 +28,7 @@ extern_word :: fn(v: Value, at_pc: i32, extern_name: string, i: i64) -> I64Val |
         return v
     }
     // A distinct scalar in a union rides a `NominalVal`: C reads its integer.
-    return read_i64(representation_of(v), at_pc, "extern `${extern_name}` arg ${i}")
+    return read_i64(representation_of(v), at_pc, "extern `${extern_name}` argument ${i + 1}")
 }
 
 // The bytes C reads of `v`, a scalar lent by address or an element of a lent
@@ -543,7 +543,7 @@ dispatch_extern :: fn(
         // build one at run time.
         if v is StructVal {
             fields :: mirrored_struct_fields(types, info.signature.param_types, i) else {
-                return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: argument ${i} is a struct the type table does not describe" }
+                return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: argument ${i + 1} is a struct the type table does not describe" }
             }
             layout :: bc.c_struct_layout(fields, types)
             // Every offset from that field on is arithmetic the C compiler never
@@ -551,7 +551,7 @@ dispatch_extern :: fn(
             // language can widen that, which is why the message states the shape
             // rather than offering a remedy.
             if layout.unknown_field != null {
-                return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: argument ${i} mirrors a C struct whose field `${layout.unknown_field}` is not a C scalar and cannot be laid out" }
+                return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: argument ${i + 1} mirrors a C struct whose field `${layout.unknown_field}` is not a C scalar and cannot be laid out" }
             }
             // The block is what the native shim's `struct stat p1;` is: storage
             // the callee writes through. Zero-filled, because padding the mirror
@@ -587,7 +587,7 @@ dispatch_extern :: fn(
             if width == 0 || width > 8 {
                 return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: `@c(.Reads)` on a ${bc.val_type_name(params[i])} parameter is not covered" }
             }
-            w :: lent_word(v, width, at_pc, info.extern_name, "arg ${i}") else return w
+            w :: lent_word(v, width, at_pc, info.extern_name, "argument ${i + 1}") else return w
             desc.push(u8(FFI_ADDR))
             addr_slots.push(slot_words.len())
             slot_words.push(data.len())
@@ -607,7 +607,7 @@ dispatch_extern :: fn(
             for k in 0..<count {
                 cell :: v.elements[k]
                 if cell !is StringVal {
-                    return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: argument ${i} holds a non-string element" }
+                    return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: argument ${i + 1} holds a non-string element" }
                 }
                 bc.write_le(data, vector + k * 8, 8, u64(data.len() - vector))
                 data.push_all(string(cell).bytes())
@@ -618,7 +618,7 @@ dispatch_extern :: fn(
             slot_words.push(vector)
         } else if v is ArrayVal {
             elem :: lent_element_val_type(types, v.type_id) else {
-                return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: argument ${i} is an array whose element type the VM cannot lend (only C scalar elements are covered)" }
+                return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: argument ${i + 1} is an array whose element type the VM cannot lend (only C scalar elements are covered)" }
             }
             // NULL, as the native lend passes an empty array: a callee that
             // reads NULL as "none" (`mbstowcs` measuring) answers alike on both

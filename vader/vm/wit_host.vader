@@ -163,7 +163,7 @@ result_node :: fn(call: WitCall) -> HeldNode {
 
 arg :: fn(call: WitCall, i: i64) -> Value = call.stack[call.arg_base + i]
 
-arg_label :: fn(call: WitCall, i: i64) -> string = "${call.info.extern_name} argument ${i}"
+arg_label :: fn(call: WitCall, i: i64) -> string = "${call.info.extern_name} argument ${i + 1}"
 
 // The handle a resource, a stream or a future holds in its one field.
 handle_of :: fn(v: Value, at_pc: i32, label: string) -> i32 | Trap {
