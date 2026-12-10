@@ -38,7 +38,7 @@ vader_string_t std_env$current_executable_location(void) {
 		t1 = std_path$to_path(t2);
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	{ vader_gc_top = gc_frame.prev; return 494u; }
+	{ vader_gc_top = gc_frame.prev; return 496u; }
 }
 
 vader_string_t std_env$current_working_directory(void) {
@@ -160,5 +160,5 @@ static vader_string_t std_env$system_current_working_directory(void) {
 		t1 = std_path$to_path(t2);
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	{ vader_gc_top = gc_frame.prev; return 494u; }
+	{ vader_gc_top = gc_frame.prev; return 496u; }
 }
