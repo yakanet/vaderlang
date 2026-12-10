@@ -74,7 +74,7 @@ collect_ast_idents :: fn(idx: DocIndex, project: ProjectIdents | null, out: RawT
     for d in program.decls {
         AST.inspect(d, visit)
     }
-    refine_via_resolver(idx, project, out)
+    refine_via_resolver(idx, project, painter.param_slots, out)
 }
 
 /// Walk every ident through the body-resolver and override matching Phase-1
@@ -91,7 +91,15 @@ collect_ast_idents :: fn(idx: DocIndex, project: ProjectIdents | null, out: RawT
 /// Sibling-file and imported names need the project's module graph: `project`
 /// resolves them when its analysis is cached, and they keep the `Variable`
 /// fallback otherwise.
-refine_via_resolver :: fn(idx: DocIndex, project: ProjectIdents | null, out: RawToken[]) -> void {
+///
+/// `param_slots` sends a decorated parameter's name to its slot, where the
+/// resolver keys the parameter.
+refine_via_resolver :: fn(
+    idx: DocIndex,
+    project: ProjectIdents | null,
+    param_slots: Map<u64, u64>,
+    out: RawToken[],
+) -> void {
     program :: idx.program
     uri :: idx.uri
     li :: idx.line_index
@@ -109,7 +117,8 @@ refine_via_resolver :: fn(idx: DocIndex, project: ProjectIdents | null, out: Raw
         column :: span_column(li, rt.line, rt.start_offset)
         probe_pos :: Position { .file = uri, .offset = 0, .line = rt.line + 1, .column }
         probe :: Span { .start = probe_pos, .end = probe_pos }
-        hit :: symbol_at(resolved, declared, project, probe, rt.token_type) else continue
+        hit :: symbol_at(resolved, declared, project, param_slots, probe, rt.token_type)
+            else continue
         // Only the token type + modifiers are refined ; offsets stay canonical
         // and column/length are still derived later by `reencode_columns`.
         out[i].token_type = token_type_of_symbol(hit.kind)
@@ -123,18 +132,21 @@ refine_via_resolver :: fn(idx: DocIndex, project: ProjectIdents | null, out: Raw
 // on a keyword. A name nothing reads is in neither and keeps Phase 1's paint. A
 // variable the file leaves unbound is asked of `project`. A decorator reads no
 // symbol: a parameter's is keyed by its whole slot, which opens on its decorators,
-// so the `@c` of `@c(.Writes) buf` would read as `buf`.
+// so the `@c` of `@c(.Writes) buf` would read as `buf`, and the name `buf` is
+// probed at the slot through `param_slots`.
 symbol_at :: fn(
     resolved: ResolvedFile,
     declared: Map<u64, Symbol>,
     project: ProjectIdents | null,
+    param_slots: Map<u64, u64>,
     probe: Span,
     kind: TokenType,
 ) -> Symbol | null {
     if kind == .Decorator {
         return null
     }
-    key :: probe.hash()
+    probed :: probe.hash()
+    key :: param_slots[probed] else probed
     read :: resolved.idents[key]
     if read != null || (kind != .Variable && kind != .Parameter) {
         return read
@@ -249,8 +261,12 @@ Role :: enum {
 // expression it holds, keyed by the expression's span. `inspect`
 // visits a parent before its children, so the role is set when the child comes.
 Painter :: struct {
-    out:   RawToken[]
-    roles: Map<Span, Role> = Map<Span, Role> {}
+    out:         RawToken[]
+    roles:       Map<Span, Role> = Map<Span, Role> {}
+    /// A decorated parameter's name, keyed by its `Span.hash()`, to that of its
+    /// slot: the resolver keys a parameter by the slot, which opens on the
+    /// decorators.
+    param_slots: Map<u64, u64> = Map<u64, u64> {}
 }
 
 hold :: fn(p: Painter, e: AST.Expr | null, role: Role) -> void {
@@ -363,6 +379,9 @@ paint_fn :: fn(p: Painter, d: AST.FnDecl) -> void {
 paint_params :: fn(p: Painter, params: AST.FnParam[]) -> void {
     for param in params {
         paint_decorators(p, param.decorators)
+        if param.decorators.len() > 0 {
+            p.param_slots[param.name_span.hash()] = param.span.hash()
+        }
         if param.pattern is AST.TupleBinding {
             paint_binding(p, param.pattern)
         } else {

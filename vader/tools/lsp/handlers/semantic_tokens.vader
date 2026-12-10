@@ -585,6 +585,18 @@ test_a_decorated_parameter_keeps_its_decorator :: fn() -> void {
     assert(token_type_at(toks, named_at) == .Parameter, "`buf` in `@c_length` is a parameter")
 }
 
+// A decorated parameter is `readonly` at its name as an undecorated one is,
+// though the resolver keys it by a slot that opens on the decorator.
+@test
+test_a_decorated_parameter_never_rebound_is_readonly :: fn() -> void {
+    src :: "@extern f :: fn(@c(.Writes) buf: u8[]) -> void\n"
+    toks :: build_sorted_for_test(src, "file:///r.vader")
+    name_at :: offset_after(src, "(.Writes) ")
+    name :: toks.find(t -> t.start_offset == name_at)
+    assert(name != null && name.token_type == .Parameter, "`buf` is a parameter")
+    assert(name != null && name.modifiers == modifier_bit(.Readonly), "`buf` is readonly")
+}
+
 // The byte offset just past the first `marker` of `src`, -1 for none.
 offset_after :: fn(src: string, marker: string) -> i64 {
     parts :: src.split_first(marker) else return -1
