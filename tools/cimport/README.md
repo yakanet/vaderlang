@@ -110,6 +110,13 @@ A header that differs by OS is read once per platform and merged:
 `--view=darwin-arm64=DIR --view=windows-x86_64=DIR2` merges those readings on
 any machine into one module, a function that differs going behind `@target`.
 
+A target's headers can also be read from another machine, when its compiler
+is installed there: `--target=windows-x86_64` passes `--target=x86_64-w64-mingw32`
+to clang, which then reads the headers of the MinGW toolchain beside it, found
+by asking `x86_64-w64-mingw32-gcc` for its sysroot. The compiler must be clang
+(Apple's `cc` is). The module records the option, so an update reads the
+headers the same way on any machine that has the toolchain.
+
 ## Options
 
 | Option | Meaning |
@@ -124,6 +131,7 @@ any machine into one module, a function that differs going behind `@target`.
 | `--only=a,b` | keep these functions alone |
 | `--macros=PREFIX` | write the integer `#define` starting with `PREFIX` as constants; repeatable |
 | `--cc=PATH` | the C compiler to run, `$CC` else `cc` by default |
+| `--target=OS-ARCH` | read the headers as built for that target (below) |
 | `--out=FILE` | where to write the module, standard output by default |
 | `--update=FILE` | bring `FILE` up to date (above) |
 | `--dump=DIR` | write the reading to `DIR` for a merge elsewhere |

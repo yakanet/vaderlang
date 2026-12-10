@@ -9,7 +9,8 @@
 // The module records these options: `cimport --update=sqlite.vader` generates it
 // again from them, keeping what the developer changed (`update.vader`).
 // `--define=_GNU_SOURCE` defines a macro for the headers, which may declare a
-// function only under one.
+// function only under one. `--target=windows-x86_64` reads the headers of
+// another target with clang, from the cross toolchain installed here.
 //
 // A module for several targets is merged from one reading per target, each
 // made on its own platform. `--dump=DIR` writes what a reading needs to `DIR`
@@ -29,7 +30,7 @@ import "std/iter"
 import "std/path"
 import "std/process"
 import "std/string"
-import "vader/support/target"
+Tg :: import "vader/support/target"
 
 Options :: struct {
     module: string = "c"
@@ -42,6 +43,8 @@ Options :: struct {
     from: string[] = []
     only: string[] = []
     cc: string = ""
+    /// `os-arch` the headers are read for, "" for the host's own.
+    target: string = ""
     out: string = ""
     /// The module `--update` brings up to date, "" for a new one.
     update: string = ""
@@ -66,6 +69,7 @@ read_options :: fn(args: string[]) -> Options {
             "--from"     -> o.from.push(value)
             "--only"     -> o.only = value.split(",")
             "--cc"       -> o.cc = value
+            "--target"   -> o.target = value
             "--out"      -> o.out = value
             "--update"   -> o.update = value
             "--dump"     -> o.dump = value
@@ -89,8 +93,8 @@ compiler_of :: fn(o: Options) -> string {
 }
 
 // The JSON AST of a unit that includes every header.
-ast_of :: fn(o: Options) -> string | null =
-    run_compiler(o, ["-fsyntax-only", "-Xclang", "-ast-dump=json"])
+ast_of :: fn(o: Options, target: string[]) -> string | null =
+    run_compiler(o, target, ["-fsyntax-only", "-Xclang", "-ast-dump=json"])
 
 // What a native build compiles before the headers of a binding: the standard it
 // asks for (`vader/pipeline/emit.vader`) and the macro `runtime/c/vader.h`
@@ -104,10 +108,12 @@ BUILD_PRELUDE :: """
     #endif
     """
 
-// What `flags` make the compiler write for a unit that includes every header.
-run_compiler :: fn(o: Options, flags: string[]) -> string | null {
+// What `flags` make the compiler write for a unit that includes every header,
+// read for the target `target` selects (`target_flags`).
+run_compiler :: fn(o: Options, target: string[], flags: string[]) -> string | null {
     source :: BUILD_PRELUDE + o.headers.map(h -> "#include ${included(h)}\n").collect().join("")
     argv: string[]: [compiler_of(o), BUILD_STANDARD]
+    argv.push_all(target)
     argv.push_all(flags)
     argv.push_all(["-x", "c", "-"])
     for dir in o.includes {
@@ -125,6 +131,55 @@ run_compiler :: fn(o: Options, flags: string[]) -> string | null {
         return null
     }
     return r.stdout
+}
+
+// What reads the headers of `target` on this machine: the clang triple, and
+// the sysroot of the GCC built for that triple, where its headers are (MinGW's
+// `windows.h`). Clang searches its own places when there is no such GCC. Only
+// the sysroot is taken from it: the folders of GCC's own headers break clang.
+target_flags :: fn(target: string) -> string[] | null {
+    if target == "" {
+        return []
+    }
+    t :: Tg.parse_target(target) else {
+        eprintln("--target=${target}: ${t.reason}")
+        return null
+    }
+    if t == Tg.host_target() {
+        return []
+    }
+    triple :: triple_of(t)
+    sysroot :: sysroot_of(triple) else return ["--target=${triple}"]
+    return ["--target=${triple}", "--sysroot=${sysroot}"]
+}
+
+// The clang triple of `t`, its C library included: MinGW on Windows, as the
+// cross build links.
+triple_of :: fn(t: Tg.Target) -> string {
+    arch :: match t.arch {
+        .X86_64 -> "x86_64"
+        .Arm64  -> "aarch64"
+        .Wasm32 -> "wasm32"
+    }
+    system :: match t.os {
+        .Windows -> "w64-mingw32"
+        .Linux   -> "linux-gnu"
+        .Darwin  -> "apple-darwin"
+        .Wasi    -> "wasi"
+        .Browser -> "unknown-unknown"
+    }
+    return "${arch}-${system}"
+}
+
+// The sysroot `<triple>-gcc` was built with, null when there is no such GCC or
+// it names none.
+sysroot_of :: fn(triple: string) -> string | null {
+    r :: spawn(["${triple}-gcc", "-print-sysroot"], SpawnOptions {}) else return null
+    sysroot :: r.stdout.trim()
+    if r.exit != 0 || sysroot == "" {
+        return null
+    }
+    return sysroot
 }
 
 // The widths the compiler builds for: `long` is 32 bits on Windows.
@@ -310,8 +365,9 @@ included :: fn(header: string) -> string {
 
 // The reading of the headers on this machine, dumped when `--dump` asks.
 local_view :: fn(o: Options) -> View | null {
-    text :: ast_of(o) else return null
-    defines :: run_compiler(o, ["-dM", "-E"]) else return null
+    target :: target_flags(o.target) else return null
+    text :: ast_of(o, target) else return null
+    defines :: run_compiler(o, target, ["-dM", "-E"]) else return null
     root :: parsed_ast(text) else return null
     header :: read_header(root, null)
     if o.dump != "" && !dumped(o.dump, text, defines, header) {
@@ -352,7 +408,7 @@ dumped_view :: fn(o: Options, spec: string) -> View | null {
         return null
     }
     os_name :: name.split("-")[0]
-    if parse_os(os_name) == null {
+    if Tg.parse_os(os_name) == null {
         eprintln("the view `${name}` names no OS: `${os_name}`")
         return null
     }
@@ -428,4 +484,24 @@ report :: fn(o: Options, v: View, many: bool) -> void {
     for [reason, n] in t.reasons {
         eprintln("  ${n} x ${reason}")
     }
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_triple_of_windows_is_mingw :: fn() -> void {
+    assert_eq(triple_of(Tg.Target { .os = .Windows, .arch = .X86_64 }), "x86_64-w64-mingw32")
+}
+
+@test
+test_target_flags_of_the_host_are_none :: fn() -> void {
+    flags :: target_flags("${Tg.host_target()}") else return assert(false, "the host is a target")
+    assert_eq(flags.len(), 0)
+}
+
+@test
+test_target_flags_refuse_an_unknown_target :: fn() -> void {
+    assert(target_flags("windows-x86") == null, "an unknown architecture is refused")
 }
