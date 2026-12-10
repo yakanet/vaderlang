@@ -704,6 +704,11 @@ extern_decl :: fn(imp: BcImport, types: BcType[]) -> CTopLevel {
 extern_parameter_type :: fn(imp: BcImport, types: BcType[], j: i64) -> string {
     sig :: imp.signature
     writes :: param_is_c_out(sig, j)
+    if lends_strings(types, sig.param_types[j]) {
+        // A `char **`, which a `char *const *` or a `const char *const *`
+        // prototype takes as it is ; `@c(type = ...)` names the element.
+        return "${param_c_type(imp, j) else "char*"}*"
+    }
     if is_abi_array(types, sig.param_types[j]) {
         // One Vader array = ONE C argument, a bare pointer. A length, when
         // the callee wants one, is an ordinary declared parameter, so the
@@ -1225,10 +1230,11 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
     if imp.blocking {
         for j in 0..<sig.params.len() {
             array :: is_abi_array(types, sig.param_types[j])
-            // An array of `CPointer | null` lends a copy off the heap: nothing
-            // to pin. It is rooted all the same, the copy being made after
-            // the young generation is emptied, which moves the array.
-            copied :: array && lent_pointer_tag(types, sig.param_types[j]) != null
+            // An array of `CPointer | null` or of `string` lends a copy off the
+            // heap: nothing to pin. It is rooted all the same, the copy being made
+            // after the young generation is emptied, which moves the array.
+            copied :: array
+                && (lent_pointer_tag(types, sig.param_types[j]) != null || lends_strings(types, sig.param_types[j]))
             lent :: (array && !copied) || mirrored_c_struct(types, sig.param_types[j]) != ""
             if lent || copied {
                 relay_roots.push(address_of(argument(j)))
@@ -1251,7 +1257,14 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
     for j in 0..<sig.params.len() {
         a :: argument(j)
         pointer_tag :: lent_pointer_tag(types, sig.param_types[j])
-        if pointer_tag != null {
+        if lends_strings(types, sig.param_types[j]) {
+            // An array of `string` lends a NULL-terminated vector of C strings,
+            // copies off the heap that C only reads.
+            vector :: call("vader_array_lend_strings", [cast("vader_array_t*", a)])
+            before.push(declaration("char**", "p${j}", vector))
+            call_args.push(cast(extern_parameter_type(imp, types, j), verbatim("p${j}")))
+            frees.push(perform("free", [verbatim("p${j}")]))
+        } else if pointer_tag != null {
             // An array of `CPointer | null` holds boxes C cannot read: it lends a
             // copy as C pointers, which a `@c(.Writes)` writes back from. The copy is
             // off the heap, and the array is rooted for the write-back.

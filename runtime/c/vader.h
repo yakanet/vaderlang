@@ -652,6 +652,12 @@ void** vader_array_lend_pointers(vader_array_t* a);
  * `pointer_tag`. */
 void vader_array_take_pointers(vader_array_t* a, void* const* lent, uint32_t pointer_tag);
 
+/* The lend of an array of `string`, whose atoms C cannot read: a vector of
+ * NUL-terminated copies closed by a NULL, the shape of `argv`, in one block the
+ * caller `free`s after the call. An empty array lends the NULL alone: C reads an
+ * empty vector, never a missing one. */
+char** vader_array_lend_strings(vader_array_t* a);
+
 /* Set the first time a Vader function's address is handed to C. Read by
  * `vader_array_bytes` to decide whether a lend must be secured against a
  * collection, and by `vader_array_slice` to decide whether a shared buffer must

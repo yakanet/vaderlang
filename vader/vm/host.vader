@@ -592,6 +592,30 @@ dispatch_extern :: fn(
             addr_slots.push(slot_words.len())
             slot_words.push(data.len())
             push_little_endian(data, i64(w), width)
+        } else if v is ArrayVal && bc.lends_strings(types, v.type_id) {
+            // A `char **`: a vector of offsets from its own start, closed by a 0,
+            // then each string NUL-terminated. The runtime turns the offsets into
+            // addresses, as the native shim's `vader_array_lend_strings` copies.
+            for data.len() % 8 != 0 {
+                data.push(0)
+            }
+            vector :: data.len()
+            count :: element_count(v)
+            for _word in 0..<(count + 1) * 8 {
+                data.push(0)
+            }
+            for k in 0..<count {
+                cell :: v.elements[k]
+                if cell !is StringVal {
+                    return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: argument ${i} holds a non-string element" }
+                }
+                bc.write_le(data, vector + k * 8, 8, u64(data.len() - vector))
+                data.push_all(string(cell).bytes())
+                data.push(0)
+            }
+            desc.push(u8(FFI_STRINGS))
+            addr_slots.push(slot_words.len())
+            slot_words.push(vector)
         } else if v is ArrayVal {
             elem :: lent_element_val_type(types, v.type_id) else {
                 return Trap { .message = "extern `${info.extern_name}` at pc=${at_pc}: argument ${i} is an array whose element type the VM cannot lend (only C scalar elements are covered)" }
@@ -764,6 +788,9 @@ FFI_WORD :: 1
 FFI_F64  :: 2
 FFI_ADDR :: 3
 FFI_STR  :: 4
+/// An ADDR slot whose bytes are a vector of offsets from its own start, closed
+/// by a 0: a `string[]`.
+FFI_STRINGS :: 5
 
 /// The class a result is read back as.
 ///

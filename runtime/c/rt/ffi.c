@@ -71,12 +71,16 @@ int64_t vader_ffi_call_int(void* fn, const int64_t* args, size_t nargs);
 
 /* Argument / result classes for `vader_ffi_call_n`. Mirrored by
  * `vader/vm/host.vader`'s `FFI_VOID` / `FFI_WORD` / `FFI_F64` / `FFI_ADDR` /
- * `FFI_STR`: the two must agree, values included. */
-#define VADER_FFI_VOID 0u
-#define VADER_FFI_WORD 1u
-#define VADER_FFI_F64  2u
-#define VADER_FFI_ADDR 3u
-#define VADER_FFI_STR  4u
+ * `FFI_STR` / `FFI_STRINGS`: the two must agree, values included. A STRINGS
+ * slot is an ADDR slot whose bytes are a vector of eight-byte offsets from its
+ * own start, closed by a 0: a lent `string[]`, each offset a NUL-terminated
+ * string. */
+#define VADER_FFI_VOID    0u
+#define VADER_FFI_WORD    1u
+#define VADER_FFI_F64     2u
+#define VADER_FFI_ADDR    3u
+#define VADER_FFI_STR     4u
+#define VADER_FFI_STRINGS 5u
 
 #define VADER_FFI_DISPATCH(RET)                                                       \
     switch (nargs) {                                                                  \
@@ -202,6 +206,36 @@ static vader_string_t vader_ffi_string_result(const char* p, void* first_slot) {
     return p == NULL ? VADER_ATOM_EMPTY : vader_atom_intern(p, strlen(p));
 }
 
+/* The address the ADDR slot `raw` names in the frame `fview`. */
+static int64_t vader_ffi_lent_address(vader_slice_t fview, int64_t raw) {
+    if (raw < 0 || (size_t) raw > fview.len) {
+        vader_trap("vader_ffi: lent offset outside the frame");
+    }
+    return (int64_t) (intptr_t) ((unsigned char*) fview.ptr + raw);
+}
+
+/* Turn the offsets of the STRINGS vector at `raw` in the frame `fview` into
+ * addresses, in place, up to the 0 that closes it: C reads a `char **`. Each
+ * offset counts from the vector's start. */
+static void vader_ffi_lend_strings(vader_slice_t fview, int64_t raw) {
+    for (size_t k = 0;; k++) {
+        int64_t word;
+        size_t at = (size_t) raw + k * sizeof word;
+        if (at + sizeof word > fview.len) {
+            vader_trap("vader_ffi: string vector outside the frame");
+        }
+        memcpy(&word, (unsigned char*) fview.ptr + at, sizeof word);
+        if (word == 0) {
+            return;
+        }
+        if (word < 0 || (size_t) word > fview.len) {
+            vader_trap("vader_ffi: lent string outside the frame");
+        }
+        word = vader_ffi_lent_address(fview, raw + word);
+        memcpy((unsigned char*) fview.ptr + at, &word, sizeof word);
+    }
+}
+
 /* One foreign call, described by DATA rather than by its shape.
  *
  * `desc` is one byte per slot: `desc[0]` classifies the RESULT, `desc[1+i]` the
@@ -237,12 +271,11 @@ vader_string_t vader_ffi_call_n(void* fn, vader_array_t* desc, vader_array_t* fr
         switch (cls[i + 1]) {
         case VADER_FFI_WORD: words[nword++] = raw; break;
         case VADER_FFI_F64:  { double d; memcpy(&d, &raw, sizeof d); reals[nreal++] = d; break; }
-        case VADER_FFI_ADDR:
-            if (raw < 0 || (size_t) raw > fview.len) {
-                vader_trap("vader_ffi: lent offset outside the frame");
-            }
-            words[nword++] = (int64_t) (intptr_t) ((unsigned char*) fview.ptr + raw);
+        case VADER_FFI_STRINGS:
+            words[nword++] = vader_ffi_lent_address(fview, raw);
+            vader_ffi_lend_strings(fview, raw);
             break;
+        case VADER_FFI_ADDR: words[nword++] = vader_ffi_lent_address(fview, raw); break;
         default: vader_trap("vader_ffi: unknown argument class");
         }
     }
@@ -312,15 +345,15 @@ vader_string_t vader_ffi_call_frame(void* fn, vader_array_t* desc, vader_array_t
     slots = (unsigned char*) fview.ptr;
     for (i = 0; i < nslots; i++) {
         int64_t raw;
-        if (cls[i + 1] != VADER_FFI_ADDR) {
+        if (cls[i + 1] != VADER_FFI_ADDR && cls[i + 1] != VADER_FFI_STRINGS) {
             continue;
         }
         memcpy(&raw, slots + i * sizeof raw, sizeof raw);
-        if (raw < 0 || (size_t) raw > fview.len) {
-            vader_trap("vader_ffi: lent offset outside the frame");
+        int64_t address = vader_ffi_lent_address(fview, raw);
+        if (cls[i + 1] == VADER_FFI_STRINGS) {
+            vader_ffi_lend_strings(fview, raw);
         }
-        raw = (int64_t) (intptr_t) (slots + raw);
-        memcpy(slots + i * sizeof raw, &raw, sizeof raw);
+        memcpy(slots + i * sizeof address, &address, sizeof address);
     }
     ((void (*)(unsigned char*)) fn)(slots);
     if (cls[0] == VADER_FFI_STR) {

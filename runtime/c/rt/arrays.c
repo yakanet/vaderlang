@@ -235,6 +235,42 @@ void** vader_array_lend_pointers(vader_array_t* a) {
     return lent;
 }
 
+/* Lend an array of `string` as a NULL-terminated vector of C strings, see the
+ * contract in vader.h. One block holds the vector, then a NUL-terminated copy of
+ * each string: one `free` releases the lend. */
+char** vader_array_lend_strings(vader_array_t* a) {
+    size_t n = 0;
+    vader_box_t* cells = NULL;
+    if (a != NULL) {
+        a = vader_array_resolve(a);
+        n = vader_array_length(a);
+    }
+    size_t bytes = (n + 1) * sizeof(char*);
+    if (n > 0) {
+        vader_array_resolve_buf(a);
+        if (a->buf == NULL || a->buf->element_kind != VADER_ARRAY_KIND_BOXED) {
+            vader_trap("vader_array_lend_strings: an array of `string` holds boxes");
+        }
+        cells = vader_array_box_slots(a->buf) + a->offset;
+    }
+    for (size_t i = 0; i < n; i++) {
+        bytes += vader_atom_len(cells[i].payload.s) + 1;
+    }
+    char** lent = (char**) malloc(bytes);
+    if (lent == NULL) vader_trap("vader_array_lend_strings: out of memory");
+    char* text = (char*) (lent + n + 1);
+    for (size_t i = 0; i < n; i++) {
+        vader_string_t s = cells[i].payload.s;
+        size_t len = vader_atom_len(s);
+        memcpy(text, vader_atom_data(s), len);
+        text[len] = '\0';
+        lent[i] = text;
+        text += len + 1;
+    }
+    lent[n] = NULL;
+    return lent;
+}
+
 /* Copy back what a callee wrote into a lend of `CPointer | null`, see the
  * contract in vader.h. A box holds no object here, so the stores need no
  * barrier. */

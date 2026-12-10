@@ -515,6 +515,19 @@ export nullable_variant :: fn(types: BcType[], type_index: i32, val: ValType) ->
     return if has_null { found } else { null }
 }
 
+/// Whether the slot at `type_index` is an array of `string`, which C reads as a
+/// NULL-terminated `char **`.
+///
+/// @param types       the module's type table.
+/// @param type_index  a slot of `types`.
+export lends_strings :: fn(types: BcType[], type_index: i32) -> bool {
+    if type_index < 0 || i64(type_index) >= types.len() {
+        return false
+    }
+    array :: types[type_index]
+    return array is BcArray && is_scalar_at(types, array.element, .String)
+}
+
 /// The struct whose layout a field access on the union `union_index` reads : its
 /// first variant, which the typecheck makes agree with every other up to the field.
 ///

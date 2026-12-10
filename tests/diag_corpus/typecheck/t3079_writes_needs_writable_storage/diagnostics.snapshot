@@ -1,1 +1,2 @@
+[10:27] error[T3079] decorator not allowed on this parameter: `@c(.Writes)` cannot take a `string[]`: C reads copies of its strings
 [8:26] error[T3079] decorator not allowed on this parameter: `@c(.Writes)` needs an array, a `@c_struct` or a scalar for C to write into, got `string`

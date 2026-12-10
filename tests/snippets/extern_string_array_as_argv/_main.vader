@@ -1,0 +1,19 @@
+module "snippet"
+
+import "std/console"
+
+// A `string[]` crosses as the NULL-terminated `char **` `getopt` reads, its count
+// passed by `length_of`: the options come back in order, then -1 once they end.
+
+@c_header("<unistd.h>")
+@extern(symbol = "getopt")
+next_option :: fn(@c(length_of = argv) argc: i32, argv: string[], options: string) -> i32
+
+main :: fn() -> i32 {
+    argv: string[]: ["prog", "-a", "-b"]
+    first :: next_option(argv, "ab")
+    second :: next_option(argv, "ab")
+    end :: next_option(argv, "ab")
+    println("${first} ${second} ${end}")
+    return 0
+}

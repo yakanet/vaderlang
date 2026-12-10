@@ -4300,6 +4300,7 @@ The shapes below cross too, only in the direction given. Any other type in an `@
 | `CPointer \| null` | An address, with `null` as `NULL` | Both |
 | `string \| null` | A C string, with `null` as `NULL` | Result only |
 | An array of scalars other than `string`, or of `CPointer \| null` | A pointer to its first element | Argument only |
+| An array of `string` | A `char **` closed by `NULL` | Argument only |
 | A `@c_struct` mirror | A C struct, by address or by value | Both |
 | An enum with a written width | The integer value of its variant | Argument only |
 | A function type | The address of a named function | Argument only |
@@ -4310,7 +4311,7 @@ A result declared without `| null` says C never returns `NULL` there: a `NULL` `
 
 `CPointer` (§4 *Primitive types*) is an address C hands out: a program receives it, passes it back and compares it, but cannot read through it. `Handle :: CPointer`, a distinct type, names a kind of handle. Wherever `CPointer | null` crosses, a parameter, a result, an element of a lent array or a field of a mirror, its `null` is `NULL` in C: an out-parameter C fills with a pointer is lent as a `(CPointer | null)[]` holding `[null]`. `CPointer | null` narrows on `NULL` alone: a sentinel that is not `NULL` (`INVALID_HANDLE_VALUE`, `MAP_FAILED`, both `-1`) is built from its address and compared: `INVALID_HANDLE :: Handle(-1)`. One that C takes is built the same way: `CPointer(-1)` is sqlite's `SQLITE_TRANSIENT`, a destructor no symbol holds. `i64(p)` and `u64(p)` read a pointer back as an address, which they hold on every target. Converting a `CPointer` to a narrower integer or a float, or one of those to a `CPointer`, is an error.
 
-An array crosses as a pointer to its first element; a length the callee wants is a parameter of its own.
+An array crosses as a pointer to its first element; a length the callee wants is a parameter of its own. An array of `string` crosses as the vector `argv` is: a `char *` per string, NUL-terminated, then `NULL`. C reads copies, valid for the call only, so `@c(.Writes)` on one is an error.
 
 An enum with a written width (§4 *Representation*) crosses as its variant's integer at that width; an enum with variant data crosses as the value written after its `=` (§4 *Variant data*). The following are errors:
 

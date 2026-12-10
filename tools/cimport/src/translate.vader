@@ -338,6 +338,13 @@ pointer_parameter :: fn(
         // `const T *` where `T` is a pointer typedef, or `T *const *`: C reads
         // an array of pointers.
         if is_const_written(c.pointee) || pointee.is_const {
+            text :: resolve(t, pointee.pointee)
+            if text is CNamed && text.name == "char" {
+                // `char *const argv[]`: a vector of strings, closed by NULL. A
+                // `string[]` lends `char *` unless `@c(type = ...)` says otherwise.
+                element :: if text.is_const { "const char*" } else { "" }
+                return Mapped { .text = "string[]", .c_type = element }
+            }
             cell :: opaque_handle(t, c, pointee) else "CPointer"
             return Mapped { .text = "(${cell} | null)[]" }
         }
@@ -964,6 +971,14 @@ test_translate_a_number_c_writes_is_a_cell :: fn() -> void {
 test_translate_numbers_an_integer_follows_are_an_array :: fn() -> void {
     text :: extern_of("scale", "void (double *, int)", ["values", "count"])
     assert(text.ends_with("fn(@c(.Writes) values: f64[], @c(length_of = values) count: i32) -> void\n"), text)
+}
+
+@test
+test_translate_a_vector_of_strings_c_reads_is_a_string_array :: fn() -> void {
+    text :: extern_of("spawn", "int (const char *, char *const *)", ["file", "argv"])
+    assert(text.ends_with("fn(file: string, argv: string[]) -> i32\n"), text)
+    named :: extern_of("names", "int (const char *const *)", ["names"])
+    assert(named.ends_with("fn(@c(type = \"const char*\") names: string[]) -> i32\n"), named)
 }
 
 @test

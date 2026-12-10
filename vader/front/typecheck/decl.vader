@@ -832,6 +832,18 @@ validate_extern_signature :: fn(
             validate_mirror_fields(pt, decl.params[i].span, typed, true, Set<i32> {}, diags)
             continue
         }
+        // A `string[]` crosses as copies C only reads: nothing it wrote would
+        // come back.
+        if AST.c_access(decl.params[i].decorators) == .Writes && is_string_array(pt) {
+            diags.push(
+                typecheck_error(
+                    .InvalidParameterDecorator,
+                    decl.params[i].span,
+                    "`@c(.Writes)` cannot take a `string[]`: C reads copies of its strings",
+                ),
+            )
+            continue
+        }
         // C writes back through an array's buffer (a mirror is copied back, above) ;
         // into a scalar's temporary it writes for nothing, the temporary dying at
         // the return.
@@ -873,7 +885,7 @@ validate_extern_signature :: fn(
                 typecheck_error(
                     .InvalidExternDecl,
                     decl.params[i].span,
-                    "`@extern` parameter type must be a primitive, `string`, an enum, an array of primitives or of `CPointer | null`, or a `@c_struct`, got `${display_type(pt)}`",
+                    "`@extern` parameter type must be a primitive, `string`, an enum, an array of primitives, of `string` or of `CPointer | null`, or a `@c_struct`, got `${display_type(pt)}`",
                 ),
             )
         }
@@ -1150,7 +1162,8 @@ is_extern_abi_type :: fn(t: Type, is_return: bool) -> bool {
             if is_return {
                 return false
             }
-            return is_extern_abi_element(t.element)
+            // An array of `string` crosses as a NULL-terminated `char **`.
+            return is_extern_abi_element(t.element) || is_string_array(t)
         }
         is FnType        -> {
             // A CALLBACK, in parameter position only. What crosses is the
@@ -1257,6 +1270,12 @@ is_extern_abi_element :: fn(t: Type) -> bool {
         is UnionType      -> return is_null_beside(t, "CPointer")
         _                     -> return false
     }
+}
+
+// Whether `t` is an array of `string`, which C reads as a `char **`.
+is_string_array :: fn(t: Type) -> bool {
+    array :: array_backing(t) else return false
+    return is_string(strip_distinct(array.element))
 }
 
 // `main` must return i32 and either take no params or a single

@@ -1,0 +1,29 @@
+# Typecheck
+
+## tests/snippets/extern_string_array_as_argv
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         next_option          :: fn(string[], string) -> i32
+  expr 13:21    SeqLitExpr     :: string[]
+  expr 13:22    StringLitExpr  :: string
+  expr 13:30    StringLitExpr  :: string
+  expr 13:36    StringLitExpr  :: string
+  expr 14:14    CallExpr       :: i32
+  expr 14:14    IdentExpr      :: fn(string[], string) -> i32
+  expr 14:26    IdentExpr      :: string[]
+  expr 14:32    StringLitExpr  :: string
+  expr 15:15    CallExpr       :: i32
+  expr 15:15    IdentExpr      :: fn(string[], string) -> i32
+  expr 15:27    IdentExpr      :: string[]
+  expr 15:33    StringLitExpr  :: string
+  expr 16:12    CallExpr       :: i32
+  expr 16:12    IdentExpr      :: fn(string[], string) -> i32
+  expr 16:24    IdentExpr      :: string[]
+  expr 16:30    StringLitExpr  :: string
+  expr 17:13    StringLitExpr  :: string
+  expr 17:16    IdentExpr      :: i32
+  expr 17:25    IdentExpr      :: i32
+  expr 17:35    IdentExpr      :: i32
+  expr 17:5     CallExpr       :: void
+  expr 17:5     IdentExpr      :: fn(T) -> void
+  expr 8:11     StringLitExpr  :: string
+  expr 9:18     StringLitExpr  :: string
