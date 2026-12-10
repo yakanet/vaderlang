@@ -198,7 +198,16 @@ export multi_byte_to_wide_char :: fn(@c(type = "UINT") code_page: u32, @c(type =
 /// @return                      bytes written (or required, when measuring); 0
 ///                              on failure.
 @extern(KERNEL32, "WideCharToMultiByte")
-export wide_char_to_multi_byte :: fn(@c(type = "UINT") code_page: u32, @c(type = "DWORD") dw_flags: u32, @c(type = "WCHAR") lp_wide_char_str: u16[], cch_wide_char: i32 = @c_length(lp_wide_char_str), @c(.Writes) lp_multi_byte_str: u8[], cb_multi_byte: i32 = @c_length(lp_multi_byte_str), lp_default_char: CPointer | null, lp_used_default_char: CPointer | null) -> i32
+export wide_char_to_multi_byte :: fn(
+    @c(type = "UINT") code_page: u32,
+    @c(type = "DWORD") dw_flags: u32,
+    @c(type = "WCHAR") lp_wide_char_str: u16[],
+    cch_wide_char: i32 = @c_length(lp_wide_char_str),
+    @c(.Writes) lp_multi_byte_str: u8[],
+    cb_multi_byte: i32 = @c_length(lp_multi_byte_str),
+    lp_default_char: CPointer | null,
+    lp_used_default_char: CPointer | null
+) -> i32
 
 // ---- files ----------------------------------------------------------------
 
