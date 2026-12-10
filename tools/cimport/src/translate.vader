@@ -419,24 +419,40 @@ is_handed_out :: fn(t: Translator, key: string) -> bool {
 
 // The parameter at `i` of the function `f`, `as_pointer` when the header's text
 // shows it written `T *`. A `void *` an unsigned integer follows is a buffer of
-// that many bytes: C reads a `const` one (`write`), and writes another unless
-// the function hands out a pointer, which makes it an address C manages
-// (`realloc`, `mmap`). Only a `void *` the parameter writes: a typedef of one
-// (`HANDLE`, `LPVOID`) names what it holds, which no size reveals. Anything else
-// maps as `parameter` says, and a pointer an integer follows is an array it
-// counts.
+// that many bytes (`bytes_at`). Anything else maps as `parameter` says, and a
+// `T *` an integer follows is an array it counts. A typedef of a pointer
+// (`PLONG`, `LPDWORD`) names a pointer to one value, whatever follows it.
 parameter_at :: fn(t: Translator, f: CFunctionType, i: i64, as_pointer: bool) -> Mapped | Skipped {
     params :: f.params
-    written :: params[i]
-    counted :: i + 1 < params.len() && is_integer(t, params[i + 1])
-    if written is CPointerTo && i + 1 < params.len() && is_unsigned_integer(t, params[i + 1]) {
-        pointee :: resolve(t, written.pointee)
-        hands_out :: resolve(t, f.result) is CPointerTo
-        if pointee is CNamed && pointee.name == "void" && (pointee.is_const || !hands_out) {
-            return Mapped { .text = "u8[]", .access = write_access(pointee.is_const) }
+    followed :: i + 1 < params.len()
+    counted :: params[i] is CPointerTo && followed && is_integer(t, params[i + 1])
+    if followed && is_unsigned_integer(t, params[i + 1]) {
+        buffer :: bytes_at(t, f, params[i])
+        if buffer != null {
+            return buffer
         }
     }
     return parameter(t, params[i], !as_pointer || counted)
+}
+
+// The `void *` `written` as a buffer of bytes, null when it is none. C reads a
+// `const` one (`write`, and `WriteFile`'s `LPCVOID`: no handle is `const`). It
+// writes another written `void *` unless the function hands out a pointer, which
+// makes it an address C manages (`realloc`, `mmap`). A typedef of a `void *`
+// C may write (`HANDLE`, `LPVOID`) names what it holds, which no size reveals.
+bytes_at :: fn(t: Translator, f: CFunctionType, written: CType) -> Mapped | null {
+    pointer :: resolve(t, written)
+    if !(pointer is CPointerTo) {
+        return null
+    }
+    pointee :: resolve(t, pointer.pointee)
+    if !(pointee is CNamed && pointee.name == "void") {
+        return null
+    }
+    if !pointee.is_const && (written !is CPointerTo || resolve(t, f.result) is CPointerTo) {
+        return null
+    }
+    return Mapped { .text = "u8[]", .access = write_access(pointee.is_const) }
 }
 
 is_integer :: fn(t: Translator, written: CType) -> bool {
@@ -783,10 +799,13 @@ import "std/testing"
 
 // A translator over a header declaring the opaque `struct db`, the complete
 // `struct point`, the integer typedefs `size_t`, `Bytef` and `int8_t`, the
-// pointer typedef `HANDLE`, and the wide text `LPWSTR` over `WCHAR`.
+// pointer typedefs `HANDLE`, `LPCVOID` and `PINT`, and the wide text `LPWSTR`
+// over `WCHAR`.
 sample_translator :: fn() -> Translator {
     header :: Header {}
     header.typedefs["HANDLE"] = CTypedef { .name = "HANDLE", .type = "void *", .file = "t.h" }
+    header.typedefs["LPCVOID"] = CTypedef { .name = "LPCVOID", .type = "const void *", .file = "t.h" }
+    header.typedefs["PINT"] = CTypedef { .name = "PINT", .type = "int *", .file = "t.h" }
     header.typedefs["wchar_t"] = CTypedef { .name = "wchar_t", .type = "unsigned short", .file = "t.h" }
     header.typedefs["WCHAR"] = CTypedef { .name = "WCHAR", .type = "wchar_t", .file = "t.h" }
     header.typedefs["LPWSTR"] = CTypedef { .name = "LPWSTR", .type = "WCHAR *", .file = "t.h" }
@@ -1005,6 +1024,18 @@ test_translate_a_transparent_union_crosses_as_its_first_member :: fn() -> void {
 test_translate_a_typedef_of_a_void_pointer_a_size_follows_is_no_buffer :: fn() -> void {
     text :: extern_of("wait", "unsigned int (HANDLE, unsigned int)", ["handle", "milliseconds"])
     assert(text.ends_with("fn(handle: CPointer | null, milliseconds: u32) -> u32\n"), text)
+}
+
+@test
+test_translate_a_typedef_of_a_const_void_pointer_a_size_follows_is_bytes :: fn() -> void {
+    text :: extern_of("put", "int (LPCVOID, unsigned int)", ["data", "count"])
+    assert(text.ends_with("fn(data: u8[], count: u32) -> i32\n"), text)
+}
+
+@test
+test_translate_a_typedef_of_a_pointer_an_integer_follows_is_one_value :: fn() -> void {
+    text :: extern_of("seek", "unsigned int (PINT, unsigned int)", ["high", "method"])
+    assert(text.ends_with("fn(@c(.Writes) high: i32, method: u32) -> u32\n"), text)
 }
 
 @test

@@ -76,7 +76,9 @@ and:
   `@extern` is matched by the C symbol it binds, so `close_database` above
   stays the binding of `sqlite3_close`; anything else is matched by name;
 - adds what the headers declare and the module lacks, at its end, under a
-  `// ---- added by cimport` banner;
+  `// ---- added by cimport` banner. A type is not added when only the
+  generated form of a declaration the module keeps would name it: your form
+  names your own types;
 - writes nothing, and lists why, when an `@extern` of the module's library
   binds a symbol no header declares any more, or takes another count of
   parameters than C's. Fix the declaration by hand, then update again.

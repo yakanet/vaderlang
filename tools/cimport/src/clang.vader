@@ -87,6 +87,8 @@ export Header :: struct {
 // The file of the last location clang wrote.
 Cursor :: struct {
     file: string = ""
+    /// The file the last spelling location named: where a macro spelled a name.
+    spelled_in: string = ""
     // Whether a header missing from `Header.texts` is read from the disk: not
     // when the texts come from another machine.
     reads_disk: bool = true
@@ -113,7 +115,9 @@ export read_header :: fn(root: JsonValue, sources: Map<string, string> | null) -
 
 read_node :: fn(header: Header, cursor: Cursor, node: JsonValue) -> void {
     kind :: string_member(node, "kind") else ""
+    cursor.spelled_in = ""
     note_location(cursor, member(node, "loc"))
+    pasted :: cursor.spelled_in == PASTED_TOKENS
     file :: cursor.file
     range :: member(node, "range")
     if range != null {
@@ -122,7 +126,7 @@ read_node :: fn(header: Header, cursor: Cursor, node: JsonValue) -> void {
     }
     match kind {
         "TypedefDecl"  -> read_typedef(header, cursor, node, file)
-        "RecordDecl"   -> read_record(header, cursor, node, file)
+        "RecordDecl"   -> read_record(header, cursor, node, file, pasted)
         "EnumDecl"     -> read_enum(header, cursor, node, file)
         "FunctionDecl" -> read_function(header, cursor, node, file)
         _              -> skip_children(cursor, node)
@@ -150,6 +154,7 @@ note_location :: fn(cursor: Cursor, loc: JsonValue | null) -> void {
     spelling :: member(loc, "spellingLoc")
     if spelling != null {
         note_location(cursor, spelling)
+        cursor.spelled_in = cursor.file
         note_location(cursor, member(loc, "expansionLoc"))
         return
     }
@@ -226,9 +231,16 @@ elaborated_tag_id :: fn(node: JsonValue) -> string {
     return ""
 }
 
-read_record :: fn(header: Header, cursor: Cursor, node: JsonValue, file: string) -> void {
+// Where clang spells the tokens `##` pastes.
+PASTED_TOKENS :: "<scratch space>"
+
+// A record whose name a macro pastes is the macro's own detail: Windows'
+// `DECLARE_HANDLE(HINSTANCE)` declares `struct HINSTANCE__ { int unused; }` for
+// a handle's type. It is read as only declared, so the binding holds a handle. A
+// name a macro spells whole names a real record (`_STRUCT_TIMESPEC` on macOS).
+read_record :: fn(header: Header, cursor: Cursor, node: JsonValue, file: string, pasted: bool) -> void {
     tag :: string_member(node, "tagUsed") else "struct"
-    complete :: member(node, "completeDefinition") is JsonBool
+    complete :: member(node, "completeDefinition") is JsonBool && !pasted
     fields: CField[]: []
     children :: items_at(node, ["inner"]) else []
     is_transparent :: children.any_match(c -> string_member(c, "kind") == "TransparentUnionAttr")
@@ -414,6 +426,38 @@ test_read_header_a_typedef_of_a_pointer_names_no_record :: fn() -> void {
     header :: read_header(root, Map<string, string> {})
     typedef :: header.typedefs["point_p"] else panic("no `point_p`")
     assert_eq(typedef.type, "point_t *")
+}
+
+@test
+test_read_header_a_record_a_macro_pastes_is_incomplete :: fn() -> void {
+    root :: parse("""
+        {"inner": [
+            {"id": "0x1", "kind": "RecordDecl", "name": "HINSTANCE__", "tagUsed": "struct",
+             "completeDefinition": true,
+             "loc": {"spellingLoc": {"offset": 50, "file": "<scratch space>"},
+                     "expansionLoc": {"offset": 73, "file": "windef.h"}},
+             "inner": [{"kind": "FieldDecl", "name": "unused", "type": {"qualType": "int"}}]}
+        ]}
+        """) else panic("the AST does not parse")
+    header :: read_header(root, Map<string, string> {})
+    record :: header.records["struct HINSTANCE__"] else panic("no `struct HINSTANCE__`")
+    assert(!record.complete, "a record a macro pastes is read as only declared")
+}
+
+@test
+test_read_header_a_record_a_macro_names_whole_is_complete :: fn() -> void {
+    root :: parse("""
+        {"inner": [
+            {"id": "0x1", "kind": "RecordDecl", "name": "timespec", "tagUsed": "struct",
+             "completeDefinition": true,
+             "loc": {"spellingLoc": {"offset": 50, "file": "_timespec.h"},
+                     "expansionLoc": {"offset": 73}},
+             "inner": [{"kind": "FieldDecl", "name": "tv_sec", "type": {"qualType": "long"}}]}
+        ]}
+        """) else panic("the AST does not parse")
+    header :: read_header(root, Map<string, string> {})
+    record :: header.records["struct timespec"] else panic("no `struct timespec`")
+    assert(record.complete, "a record a macro names whole is a record")
 }
 
 @test

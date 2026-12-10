@@ -25,6 +25,7 @@ import "std/string"
 import "std/string_builder"
 import "toolchain/ast"
 import "toolchain/parser"
+Fmt :: import "vader/tools/fmt"
 
 /// What starts the line of the module recording the options it was generated
 /// with, which `--update` reads back.
@@ -94,17 +95,20 @@ export updated_module :: fn(
         }
     }
     additions: Addition[]: []
+    kept_fresh: Decl[]: []
     at := end_of_module(fresh.program)
     for d in fresh.program.decls {
         piece :: generated.byte_slice(at, d.span.end.offset)
         at = d.span.end.offset
         key :: key_of(d)
-        kept :: known[key]
-        if kept == null {
+        kept :: known[key] else {
             if key != "" {
                 additions.push(Addition { .key, .decl = d, .text = without_banners(piece) })
             }
-        } else if d is FnDecl && kept is FnDecl && kept.params.len() != d.params.len() {
+            continue
+        }
+        kept_fresh.push(d)
+        if d is FnDecl && kept is FnDecl && kept.params.len() != d.params.len() {
             c_count :: "C takes ${d.params.len()} parameters"
             declared :: "the module declares ${kept.params.len()}"
             conflicts.push("`${extern_symbol_of(d)}`: ${c_count}, ${declared}")
@@ -113,7 +117,8 @@ export updated_module :: fn(
     if conflicts.len() > 0 {
         return UpdateConflict { .lines = conflicts }
     }
-    added :: additions.map(a -> a.key).collect()
+    wanted :: needed(additions, kept_fresh)
+    added :: wanted.map(a -> a.key).collect()
     if added.is_empty() {
         return Updated { .text = current, .added }
     }
@@ -121,13 +126,73 @@ export updated_module :: fn(
     sb.append(current.trim())
     sb.append("\n\n")
     sb.append(banner("added by cimport"))
-    sb.append(additions.map(a -> a.text).collect().join("\n\n"))
+    sb.append(wanted.map(a -> a.text).collect().join("\n\n"))
     sb.append("\n")
     return Updated {
         .text = sb.to_string(),
         .added,
-        .warnings = warnings_of(mine.program.decls, additions, typedefs),
+        .warnings = warnings_of(mine.program.decls, wanted, typedefs),
     }
+}
+
+// The additions the module needs. A type the generated form of a declaration
+// the module keeps names is left out, the module's own form naming its own
+// types, unless an addition names it, or a type an addition names does.
+needed :: fn(additions: Addition[], kept: Decl[]) -> Addition[] {
+    types :: Map<string, Addition> {}
+    for a in additions {
+        if is_type(a.decl) {
+            types[decl_name(a.decl)] = a
+        }
+    }
+    if types.is_empty() {
+        return additions
+    }
+    behind_kept :: reached_from(kept, types)
+    roots :: additions
+        .filter(a -> !is_type(a.decl) || !(decl_name(a.decl) in behind_kept))
+        .map(a -> a.decl)
+        .collect()
+    wanted :: reached_from(roots, types)
+    return additions.filter(a -> !is_type(a.decl) || decl_name(a.decl) in wanted).collect()
+}
+
+// The types `roots` name, followed through the declarations of `types`: a
+// root that is a type included.
+reached_from :: fn(roots: Decl[], types: Map<string, Addition>) -> Set<string> {
+    names: string[]: []
+    for d in roots {
+        if is_type(d) {
+            names.push(decl_name(d))
+        }
+        push_named_types(d, names)
+    }
+    reached :: Set<string> {}
+    i: i64 = 0
+    for i < names.len() {
+        name :: names[i]
+        i += 1
+        if !reached.add(name) {
+            continue
+        }
+        added :: types[name] else continue
+        push_named_types(added.decl, names)
+    }
+    return reached
+}
+
+push_named_types :: fn(d: Decl, names: string[]) -> void {
+    for name in named_types(d) {
+        names.push(name)
+    }
+}
+
+// Whether `d` declares a type: a handle is written `Db :: CPointer`, which
+// parses as a constant whose value reads as a type.
+is_type :: fn(d: Decl) -> bool = match d {
+    is StructDecl | EnumDecl | TypeAliasDecl -> true
+    is ConstDecl -> Fmt.is_type_value(d.value)
+    is FnDecl | TraitDecl | ImplDecl | ImportDecl | AssertDecl -> false
 }
 
 // A declaration the module lacked: its key, as parsed, and its text with the
@@ -225,6 +290,8 @@ named_types :: fn(d: Decl) -> Set<string> {
         for f in d.fields {
             add_type_names(f.ty, out)
         }
+    } else if d is ConstDecl && Fmt.is_type_value(d.value) {
+        add_type_names(d.value, out)
     }
     return out
 }
@@ -470,6 +537,25 @@ test_update_knows_an_extern_by_its_named_symbol :: fn() -> void {
 // A module of `body` after the `CLibrary`, as the developer or cimport wrote it.
 module_of :: fn(body: string) -> string =
     "module \"m\"\n\nexport LIB: CLibrary: CLibrary { .headers = [\"t.h\"] }\n\n${body}"
+
+@test
+test_update_adds_no_type_only_a_kept_function_names :: fn() -> void {
+    open :: "@extern(LIB, \"db_open\")\nexport db_open :: fn(@c(.Writes) at: CPointer) -> i32\n"
+    mine :: module_of(open)
+    generated :: "@extern(LIB, \"db_open\")\nexport db_open :: fn(@c(.Writes) at: Place) -> i32\n"
+    place :: "export Place :: struct { at: Spot = Spot {} }\n\nexport Spot :: CPointer\n"
+    fresh :: module_of("${place}\n${generated}")
+    assert_eq(updated_text(mine, fresh).added.len(), 0)
+}
+
+@test
+test_update_adds_the_types_an_addition_names :: fn() -> void {
+    mine :: module_of("")
+    load :: "@extern(LIB, \"load\")\nexport load :: fn() -> Image\n"
+    image :: "export Image :: struct { size: Size = Size {} }\n\nexport Size :: struct { w: i32 = 0 }\n"
+    fresh :: module_of("${image}\n${load}")
+    assert_eq(updated_text(mine, fresh).added.join(","), "Image,Size,extern load")
+}
 
 @test
 test_update_warns_of_a_private_type_an_addition_exposes :: fn() -> void {
