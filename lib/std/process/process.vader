@@ -853,14 +853,11 @@ drain_pipe :: fn(pipe: Descriptor, into: u8[]) -> bool {
         if avail == 0 {
             return false
         }
-        [filled, got] :: read_file(h, chunk[0..<avail], null)
-        if !filled {
+        got :: vader_pipe_read(h, chunk[0..<avail])
+        if got <= 0 {
             return true
         }
-        if got == 0 {
-            return true
-        }
-        for i in 0..<i64(got) {
+        for i in 0..<got {
             into.push(chunk[i])
         }
     }

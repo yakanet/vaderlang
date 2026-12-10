@@ -169,6 +169,7 @@ int32_t vader_resolve(const char* host, uint8_t* out, int64_t capacity);  // sys
 /* VADER_RUNTIME (system/windows): vader.h */
 int64_t vader_console_read(void* buf, int64_t max);  // system_windows$vader_console_read
 bool vader_overlapped_pipe(void* read_end, void* write_end);  // system_windows$vader_overlapped_pipe$extern_import
+int64_t vader_pipe_read(void* pipe, void* buf, int64_t len);  // system_windows$vader_pipe_read$extern_import
 void* vader_socket_event(int64_t socket);  // system_windows$vader_socket_event$extern_import
 void vader_socket_forget(int64_t socket);  // system_windows$vader_socket_forget
 bool vader_stdin_await_reader(int32_t timeout_ms);  // system_windows$vader_stdin_await_reader

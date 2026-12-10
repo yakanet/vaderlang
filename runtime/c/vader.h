@@ -1845,6 +1845,9 @@ VADER_HOST_EXPORT const char* vader_environ_entry(int64_t index);
 VADER_HOST_EXPORT int64_t     vader_console_read(void* buf, int64_t max);
 VADER_HOST_EXPORT int32_t     vader_stdin_await_reader(int32_t timeout_ms);
 VADER_HOST_EXPORT int32_t     vader_overlapped_pipe(void* read_end, void* write_end);
+/* Up to `len` bytes of `pipe`, a read end `vader_overlapped_pipe` made, waiting
+ * until the read ends: how many, 0 at the end, -1 on a failure. */
+VADER_HOST_EXPORT int64_t     vader_pipe_read(void* pipe, void* buf, int64_t len);
 VADER_HOST_EXPORT void*       vader_socket_event(int64_t socket);
 VADER_HOST_EXPORT void        vader_socket_forget(int64_t socket);
 #else

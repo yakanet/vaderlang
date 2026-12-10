@@ -569,20 +569,29 @@ static void vader_os_bell_ring(int64_t ringer) {
     WriteFile((HANDLE) (intptr_t) ringer, &byte, 1, &written, NULL);
 }
 
-/* The read end takes overlapped reads only. The low bit of the event keeps the
- * completion off the port, where no watch would claim it. */
-static void vader_os_bell_take(int64_t bell) {
-    HANDLE h = (HANDLE) (intptr_t) bell;
-    HANDLE event = CreateEventA(NULL, TRUE, FALSE, NULL);
+/* Up to `len` bytes of `h`, the read end of a `vader_overlapped_pipe`, which
+ * takes overlapped reads only: how many, -1 on a failure. The read waits on an
+ * event of its own, whose low bit keeps the completion off the scheduler's
+ * port, which holds the pipe and where no watch would claim it. */
+static int64_t vader_os_read_overlapped(HANDLE h, void* buf, DWORD len) {
+    HANDLE event = CreateEventW(NULL, TRUE, FALSE, NULL);
+    if (event == NULL) return -1;
     OVERLAPPED overlapped;
     memset(&overlapped, 0, sizeof overlapped);
     overlapped.hEvent = (HANDLE) ((uintptr_t) event | 1u);
-    char byte = 0;
     DWORD got = 0;
-    if (!ReadFile(h, &byte, 1, &got, &overlapped) && GetLastError() == ERROR_IO_PENDING) {
-        GetOverlappedResult(h, &overlapped, &got, TRUE);
+    BOOL ended = ReadFile(h, buf, len, NULL, &overlapped);
+    if (ended || GetLastError() == ERROR_IO_PENDING) {
+        ended = GetOverlappedResult(h, &overlapped, &got, TRUE);
     }
     CloseHandle(event);
+    if (!ended) return -1;
+    return (int64_t) got;
+}
+
+static void vader_os_bell_take(int64_t bell) {
+    char byte = 0;
+    vader_os_read_overlapped((HANDLE) (intptr_t) bell, &byte, 1);
 }
 
 static int vader_os_error(void) {
@@ -884,6 +893,12 @@ int32_t vader_overlapped_pipe(void* read_end, void* write_end) {
     ((HANDLE*) read_end)[0] = r;
     ((HANDLE*) write_end)[0] = w;
     return 1;
+}
+
+/* See vader.h. */
+VADER_HOST_EXPORT
+int64_t vader_pipe_read(void* pipe, void* buf, int64_t len) {
+    return vader_os_read_overlapped((HANDLE) pipe, buf, (DWORD) len);
 }
 
 /* ---- library loader ------------------------------------------------------ */
