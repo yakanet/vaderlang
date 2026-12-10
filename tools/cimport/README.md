@@ -153,6 +153,13 @@ as C folds it, and the constant takes the value's C type
 (`export STD_OUTPUT_HANDLE: u32: 4294967285`). A macro that is no integer (a
 string, a pointer) is left out.
 
+## Lengths
+
+An integer after an array is its length (`write(int, const void *, size_t)`):
+cimport writes it `@c(length_of = buf)`, so a call passes the array alone,
+`write(fd, bytes)`, and a slice for a part of it. Remove the field from an
+integer that counts something else.
+
 ## Truth values
 
 Win32 holds a truth value in an integer typedef, `BOOL` (`WINBOOL` in MinGW's

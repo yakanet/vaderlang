@@ -3,7 +3,9 @@
 //
 // The call leaves out a parameter marked `@c(.Out)`, one C writes a single value
 // through: the call returns the value, after C's own result when there is one,
-// so `f :: fn(a: i32, @c(.Out) b: i32) -> i32` is called `[r, b] :: f(1)`. A
+// so `f :: fn(a: i32, @c(.Out) b: i32) -> i32` is called `[r, b] :: f(1)`.
+// It leaves out the length of an array (`@c(length_of = buf)`) too, and
+// passes it itself. A
 // result C hands out (`free_with`), or an array result `length` counts, is a pointer
 // to C, copied by the call ; an output that only counts it is no result of the
 // call. The declaration's type is that call ; its C shape stays in
@@ -19,18 +21,26 @@ import "vader/front/resolver"
 
 AST :: import "toolchain/ast"
 
-/// Whether `decl` is an `@extern` whose call leaves a parameter out: an output.
+/// Whether `decl` is an `@extern` whose call leaves a parameter out: an output,
+/// or the length of an array.
 ///
 /// @param decl  a function declaration.
 export omits_parameters :: fn(decl: AST.FnDecl) -> bool =
     AST.has_compiler_decorator(decl.decorators, .Extern)
-        && decl.params.any_match(is_output_param)
+        && decl.params.any_match((p) -> AST.left_out_of_call(p.decorators))
 
 /// Whether `p` is an output, `@c(.Out)`: the call leaves it out and returns
 /// what C writes.
 ///
 /// @param p  a parameter of an `@extern`.
 export is_output_param :: fn(p: AST.FnParam) -> bool = AST.c_access(p.decorators) == .Out
+
+/// Whether `p` is the length of another parameter (`@c(length_of = buf)`): the
+/// call leaves it out and passes that array's length.
+///
+/// @param p  a parameter of an `@extern`.
+export is_length_param :: fn(p: AST.FnParam) -> bool =
+    AST.c_field(p.decorators, "length_of") != null
 
 /// Whether `p`, of type `t`, is a value C reads then writes: `@c(.Writes)` on a
 /// scalar. The call passes it, and returns what C wrote as it returns an output.
@@ -55,6 +65,9 @@ export extern_call_type :: fn(decl: AST.FnDecl, params: Type[], return_type: Typ
         results.push(return_type)
     }
     for i in 0..<decl.params.len() {
+        if is_length_param(decl.params[i]) {
+            continue
+        }
         if is_output_param(decl.params[i]) {
             if !counts_a_copy(decl, i) {
                 results.push(params[i])
@@ -388,10 +401,18 @@ length_read :: fn(
         return FixedLength { .count = i64(value.value) }
     }
     if value is AST.IdentExpr {
-        for i in 0..<decl.params.len() {
-            if decl.params[i].name == value.name && i != counted {
-                return LengthOfParameter { .index = i }
-            }
+        index :: rank_named(decl, value.name, counted) else return null
+        return LengthOfParameter { .index }
+    }
+    return null
+}
+
+// The rank of the parameter of `decl` named `name`, but the one at `except`:
+// null when there is none.
+rank_named :: fn(decl: AST.FnDecl, name: string, except: i64 | null) -> i64 | null {
+    for i in 0..<decl.params.len() {
+        if decl.params[i].name == name && i != except {
+            return i
         }
     }
     return null
@@ -421,6 +442,48 @@ export length_fault :: fn(decl: AST.FnDecl, index: i64, params: Type[]) -> strin
         is null -> {}
     }
     return unread_length_fault(decl, written, "other parameter", "another parameter")
+}
+
+/// The rank of the array whose length parameter `index` of `decl` is
+/// (`length_of`): null when it names no other parameter.
+///
+/// @param decl   an `@extern` declaration.
+/// @param index  the rank of a parameter `is_length_param` holds for.
+export length_of_index :: fn(decl: AST.FnDecl, index: i64) -> i64 | null {
+    name :: AST.c_length_of(decl.params[index].decorators) else return null
+    return rank_named(decl, name, index)
+}
+
+/// What is wrong with the `length_of` of parameter `index` of `decl`, typed
+/// `params`, or null. It is an integer the call passes, and names another
+/// parameter: an array the call passes.
+///
+/// @param decl    an `@extern` declaration.
+/// @param index   the rank of the parameter whose `@c` gives a `length_of`.
+/// @param params  the type of each parameter, as declared.
+export length_of_fault :: fn(decl: AST.FnDecl, index: i64, params: Type[]) -> string | null {
+    p :: decl.params[index]
+    if !(strip_distinct(params[index]) is RangeType) {
+        return "`length_of` stands on an integer, got `${display_type(params[index])}`"
+    }
+    if AST.c_access(p.decorators) != .None {
+        return "`length_of` is a length the call passes: C neither reads nor writes through it"
+    }
+    counted :: length_of_index(decl, index) else {
+        written :: AST.c_field(p.decorators, "length_of")
+        if written is AST.IdentExpr {
+            return "`${written.name}` is no other parameter of `${decl.name}`"
+        }
+        return "`length_of` takes another parameter of the function"
+    }
+    array :: decl.params[counted]
+    if array_backing(params[counted]) == null {
+        return "`length_of` names an array, `${array.name}` is `${display_type(params[counted])}`"
+    }
+    if AST.left_out_of_call(array.decorators) {
+        return "`${array.name}` is left out of the call, which passes no array to measure"
+    }
+    return null
 }
 
 // What is wrong with the parameter `length` reads among those of `decl`, typed

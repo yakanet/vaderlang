@@ -3925,7 +3925,7 @@ A library is its `name`: two constants of one name describe the same binary, and
 
 ```vader
 @extern(LIBC, "read")
-read :: fn(fd: i32, @c(.Writes, length = count) buf: u8[], count: u64) -> i64
+read :: fn(fd: i32, @c(.Writes) buf: u8[], @c(length_of = buf) count: u64) -> i64
 
 @extern(LIBC, "frexp")
 frexp :: fn(x: f64, @c(.Out) exponent: i32) -> f64
@@ -3943,6 +3943,7 @@ Its fields, each optional, at least one given:
 | `free_with` | The function that gives back to C the `string` or array it hands out (*`free_with`*). |
 | `type` | The C spelling of an integer, or of what an array points to (*`type`*). |
 | `invalid` | The address beside NULL that C hands out for no resource (*`CResource`*). |
+| `length_of` | On an integer, the array parameter whose length it is: the call passes it (*`length_of`*). |
 
 A parameter crosses as the C prototype spells it:
 
@@ -4017,6 +4018,20 @@ values :: samples()
 ```
 
 The length is a parameter of an integer type, read once C returned, or an integer literal. An output that holds it is not returned: the array holds its length, so `samples()` returns the array alone. The elements are numbers, `bool`, `char`, or a distinct type over one of them. A `NULL` result is `null` when the result is declared `| null`. Otherwise it is an empty array when the length is 0, and stops the program when it is not. A negative length stops the program too.
+
+#### `length_of`
+
+On an integer parameter, `length_of` names the array parameter whose length it is. A call leaves the integer out, and passes the length of the array it receives:
+
+```vader
+@extern(LIBC, "write")
+write :: fn(fd: i32, buf: u8[], @c(length_of = buf) count: u64) -> i64
+
+written :: write(1, bytes)
+rest :: write(1, bytes[done..<bytes.len()])
+```
+
+A call that hands C part of an array passes a slice of it. The array named is another parameter, one the call passes: neither an output nor a length itself.
 
 It is an error on a parameter that is not an array, on a result that is not such an array, and when it names an output, a parameter of another type, or anything other than a parameter or a literal.
 

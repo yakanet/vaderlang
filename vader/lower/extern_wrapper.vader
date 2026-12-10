@@ -11,13 +11,15 @@
 // and C expects the value the source writes after `=`, at the width the enum's
 // header writes. An output (`@c(.Out)`) is no argument of the call: the Vader
 // function lends C a one-element cell and returns what C wrote there, after
-// C's own result (`extern_call_type`). A scalar C updates (`@c(.Writes)`) is an
-// argument, and a cell the same way: it starts at what the caller passed. A
-// result the call copies (`free_with`, or an array `length` counts) comes back from
-// the import as a pointer: the Vader function copies what it points to, gives it
-// back to C when `free_with` says how, and returns the copy. An output that is a
-// `string` or an array is a pointer C writes, copied the same way. An output that
-// only counts a copy is read for it, and not returned.
+// C's own result (`extern_call_type`). The length of an array
+// (`@c(length_of = buf)`) is no argument either: the Vader function passes it.
+// A scalar C updates (`@c(.Writes)`) is an argument, and a cell the same way: it
+// starts at what the caller passed. A result the call copies (`free_with`, or an
+// array `length` counts) comes back from the import as a pointer: the Vader
+// function copies what it points to, gives it back to C when `free_with` says
+// how, and returns the copy. An output that is a `string` or an array is a
+// pointer C writes, copied the same way. An output that only counts a copy is
+// read for it, and not returned.
 
 module "vader/lower"
 
@@ -147,6 +149,14 @@ lower_extern_wrapper :: fn(
     after: LoweredStmt[]: []
     for i in 0..<params.len() {
         p :: params[i]
+        if is_length_param(fn_decl.params[i]) {
+            // Its array may come after it: `measured_lengths` fills it in.
+            passed.push(null)
+            held.push(null)
+            import_params.push(p)
+            args.push(zero_value_lit(span, p.type))
+            continue
+        }
         updated :: is_updated_scalar(fn_decl.params[i], p.type)
         if is_output_param(fn_decl.params[i]) || updated {
             // A copied output is the pointer C writes ; a scalar C updates starts
@@ -206,6 +216,7 @@ lower_extern_wrapper :: fn(
         import_params.push(crossing.import_param)
         args.push(crossing.argument)
     }
+    measured_lengths(fn_decl, params, passed, held, args, span)
     // Its own symbol, so neither of the two identities `emit/bytecode/emit` indexes a
     // function by is shared with the Vader function.
     import_origin :: MonoEntry {
@@ -266,6 +277,39 @@ lower_extern_wrapper :: fn(
         .body,
         .origin = entry,
     }
+}
+
+// Each length the call leaves out (`length_of`), as the length of the array it
+// names, the Vader function's own copy: what parameter `i` receives in `passed`,
+// holds in `held`, and is handed as in `args`.
+measured_lengths :: fn(
+    fn_decl: FnDecl,
+    params: LoweredParam[],
+    passed: (LoweredExpr | null)[],
+    held: (LoweredExpr | null)[],
+    args: LoweredExpr[],
+    span: Span,
+) -> void {
+    for i in 0..<params.len() {
+        if !is_length_param(fn_decl.params[i]) {
+            continue
+        }
+        counted :: length_of_index(fn_decl, i) else panic("lower: a `length_of` names no parameter")
+        array :: passed[counted] else panic("lower: a `length_of` names an array left out")
+        length :: LoweredArrayLen { .span, .type = TY_I64, .target = array }
+        measured :: as_length(length, params[i].type, span)
+        passed[i] = measured
+        held[i] = measured
+        args[i] = measured
+    }
+}
+
+// `length`, an `i64`, as the integer type `wanted` of the parameter it fills.
+as_length :: fn(length: LoweredExpr, wanted: Type, span: Span) -> LoweredExpr {
+    if equals_type(wanted, TY_I64) {
+        return length
+    }
+    return LoweredCast { .span, .type = wanted, .value = length }
 }
 
 // The Vader function's own copy of parameter `p`. An `@extern`'s parameters have no

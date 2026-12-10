@@ -191,7 +191,7 @@ export lends_address :: fn(decorators: Decorator[]) -> bool = match c_access(dec
 }
 
 /// The field `name` of the `@c` among `decorators`, as written: `length`,
-/// `free_with`, `type` or `invalid`. Null when there is no `@c`, or it leaves the
+/// `free_with`, `type`, `invalid` or `length_of`. Null when there is no `@c`, or it leaves the
 /// field out.
 ///
 /// @param decorators  the decorators of a parameter, or those on a result.
@@ -200,6 +200,25 @@ export c_field :: fn(decorators: Decorator[], name: string) -> Expr | null {
     c :: find_c(decorators) else return null
     return argument_named(c, name, c_field_rank(name))
 }
+
+/// The name of the parameter whose length the `@c` among `decorators` says the
+/// parameter is (`length_of`): null when it names none.
+///
+/// @param decorators  the decorators of a parameter.
+export c_length_of :: fn(decorators: Decorator[]) -> string | null {
+    written :: c_field(decorators, "length_of")
+    if written is IdentExpr {
+        return written.name
+    }
+    return null
+}
+
+/// Whether a call leaves out the parameter with `decorators`: an output C fills
+/// (`.Out`), or the length of another parameter (`length_of`).
+///
+/// @param decorators  the decorators of a parameter of an `@extern`.
+export left_out_of_call :: fn(decorators: Decorator[]) -> bool =
+    c_access(decorators) == .Out || c_field(decorators, "length_of") != null
 
 /// The address the `@c` among `decorators` names `invalid`, on a result or an
 /// output of a resource type: null when it names none, or writes anything but
@@ -222,6 +241,7 @@ c_field_rank :: fn(name: string) -> i64 = match name {
     "free_with" -> 2
     "type"      -> 3
     "invalid"   -> 4
+    "length_of" -> 5
     _           -> -1
 }
 

@@ -1,0 +1,24 @@
+# Typecheck
+
+## tests/snippets/c_length_of_passes_the_array_length
+  FnDecl         main                 :: fn() -> i32
+  FnDecl         measure              :: fn(u8[]) -> u64
+  expr 10:18    StringLitExpr  :: string
+  expr 11:49    StringLitExpr  :: string
+  expr 11:85    StringLitExpr  :: string
+  expr 14:18    SeqLitExpr     :: u8[]
+  expr 15:13    StringLitExpr  :: string
+  expr 15:16    CallExpr       :: u64
+  expr 15:16    IdentExpr      :: fn(u8[]) -> u64
+  expr 15:24    IdentExpr      :: u8[]
+  expr 15:34    CallExpr       :: u64
+  expr 15:34    IdentExpr      :: fn(u8[]) -> u64
+  expr 15:42    IdentExpr      :: u8[]
+  expr 15:42    IndexExpr      :: u8[]
+  expr 15:48    RangeExpr      :: Range<i32>
+  expr 15:5     CallExpr       :: void
+  expr 15:5     IdentExpr      :: fn(T) -> void
+  expr 15:59    CallExpr       :: u64
+  expr 15:59    IdentExpr      :: fn(u8[]) -> u64
+  expr 15:67    SeqLitExpr     :: u8[]
+  expr 9:11     StringLitExpr  :: string

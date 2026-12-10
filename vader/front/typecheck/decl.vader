@@ -795,6 +795,12 @@ validate_extern_signature :: fn(
     return_type :: signature.return_type
     for i in 0..<decl.params.len() {
         pt :: params[i]
+        if is_length_param(decl.params[i]) {
+            fault :: length_of_fault(decl, i, params)
+            if fault != null {
+                diags.push(typecheck_error(.InvalidParameterDecorator, decl.params[i].span, fault))
+            }
+        }
         if is_output_param(decl.params[i]) {
             fault :: output_fault(pt)
             if fault != null {
