@@ -275,7 +275,7 @@ static void* toolchain_stage$plan_order__toolchain_stage_SourceSpec(void* l0) {
 		t1 = std_collections$add__string(l2, l7);
 		if (!(t1)) {
 			l8 = toolchain_stage$SourceSpec$Placed$stage_name(l4);
-			t2 = concat_3(3575u, l8, 1349u);
+			t2 = concat_3(3576u, l8, 1349u);
 			vader_struct_toolchain_stage$PlanError_t* _a6_obj = (vader_struct_toolchain_stage$PlanError_t*) vader_gc_alloc(sizeof(vader_struct_toolchain_stage$PlanError_t));
 			vader_obj_header_init(_a6_obj, 1415u);
 			_a6_obj->f_message = t2;
@@ -332,7 +332,7 @@ static void* toolchain_stage$plan_order__toolchain_stage_SourceSpec(void* l0) {
 			l10 = toolchain_stage$first_free(l2, l9);
 			if (l10.tag == 0u) {
 				l7 = toolchain_stage$waits__toolchain_stage_SourceSpec(l0, l2, l3, l9);
-				t2 = concat_2(3134u, l7);
+				t2 = concat_2(3135u, l7);
 				vader_struct_toolchain_stage$PlanError_t* _a13_obj = (vader_struct_toolchain_stage$PlanError_t*) vader_gc_alloc(sizeof(vader_struct_toolchain_stage$PlanError_t));
 				vader_obj_header_init(_a13_obj, 1415u);
 				_a13_obj->f_message = t2;
@@ -405,7 +405,7 @@ static void* toolchain_stage$plan_order__vader_pipeline_check_CheckSpec(void* l0
 		t1 = std_collections$add__string(l2, l7);
 		if (!(t1)) {
 			l8 = vader_pipeline_check$CheckSpec$toolchain_stage$Placed$stage_name(l4);
-			t2 = concat_3(3575u, l8, 1349u);
+			t2 = concat_3(3576u, l8, 1349u);
 			vader_struct_toolchain_stage$PlanError_t* _a6_obj = (vader_struct_toolchain_stage$PlanError_t*) vader_gc_alloc(sizeof(vader_struct_toolchain_stage$PlanError_t));
 			vader_obj_header_init(_a6_obj, 1415u);
 			_a6_obj->f_message = t2;
@@ -462,7 +462,7 @@ static void* toolchain_stage$plan_order__vader_pipeline_check_CheckSpec(void* l0
 			l10 = toolchain_stage$first_free(l2, l9);
 			if (l10.tag == 0u) {
 				l7 = toolchain_stage$waits__vader_pipeline_check_CheckSpec(l0, l2, l3, l9);
-				t2 = concat_2(3134u, l7);
+				t2 = concat_2(3135u, l7);
 				vader_struct_toolchain_stage$PlanError_t* _a13_obj = (vader_struct_toolchain_stage$PlanError_t*) vader_gc_alloc(sizeof(vader_struct_toolchain_stage$PlanError_t));
 				vader_obj_header_init(_a13_obj, 1415u);
 				_a13_obj->f_message = t2;
@@ -710,7 +710,7 @@ static vader_string_t toolchain_stage$waits__toolchain_stage_SourceSpec(void* l0
 				VADER_ARRAY_CHECK_INDEX(_a9_slotarr, l7)
 				t3 = vader_array_box_slots(_a9_slotarr->buf)[vader_array_offset(_a9_slotarr) + (size_t) l7];
 				l12 = t3.payload.s;
-				l13 = concat_7(1349u, l10, 1364u, l11, 1351u, l12, 394u);
+				l13 = concat_7(1349u, l10, 1364u, l11, 1351u, l12, 395u);
 				vader_array_push_scalar((vader_array_t*) l4, vader_box_string(701u, l13));
 			}
 			l7 = (l7 + INT64_C(1));
@@ -793,7 +793,7 @@ static vader_string_t toolchain_stage$waits__vader_pipeline_check_CheckSpec(void
 				VADER_ARRAY_CHECK_INDEX(_a9_slotarr, l7)
 				t3 = vader_array_box_slots(_a9_slotarr->buf)[vader_array_offset(_a9_slotarr) + (size_t) l7];
 				l12 = t3.payload.s;
-				l13 = concat_7(1349u, l10, 1364u, l11, 1351u, l12, 394u);
+				l13 = concat_7(1349u, l10, 1364u, l11, 1351u, l12, 395u);
 				vader_array_push_scalar((vader_array_t*) l4, vader_box_string(701u, l13));
 			}
 			l7 = (l7 + INT64_C(1));

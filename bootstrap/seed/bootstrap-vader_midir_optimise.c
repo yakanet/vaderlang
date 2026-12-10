@@ -2875,7 +2875,7 @@ void vader_midir_optimise$report_heap_allocations(void* l0) {
 	l3 = std_core$write_string_at(l2, l3, 48u);
 	l4 = vader_array_length(((vader_array_t*) ((vader_struct_vader_midir_optimise$EscapeStats_t*) l0)->f_heap_sites));
 	l3 = std_core$write_int(l2, l3, l4);
-	l3 = std_core$write_string_at(l2, l3, 228u);
+	l3 = std_core$write_string_at(l2, l3, 229u);
 	t2 = ((vader_struct_vader_midir_optimise$EscapeStats_t*) l0)->f_total_allocs;
 	l4 = ((int64_t) (int32_t) t2);
 	l3 = std_core$write_int(l2, l3, l4);
@@ -2883,7 +2883,7 @@ void vader_midir_optimise$report_heap_allocations(void* l0) {
 	t2 = ((vader_struct_vader_midir_optimise$EscapeStats_t*) l0)->f_stack_promoted;
 	l4 = ((int64_t) (int32_t) t2);
 	l3 = std_core$write_int(l2, l3, l4);
-	l3 = std_core$write_string_at(l2, l3, 396u);
+	l3 = std_core$write_string_at(l2, l3, 397u);
 	l5 = std_core$finish_buffer(l2, l3);
 	std_string__builder$append(l1, l5);
 	l2 = ((vader_struct_vader_midir_optimise$EscapeStats_t*) l0)->f_heap_sites;

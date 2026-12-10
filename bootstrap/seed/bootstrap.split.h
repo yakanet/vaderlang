@@ -12761,6 +12761,7 @@ bool vader_core_bytecode$is_u32_class(uint8_t l0);
 bool vader_core_bytecode$is_u64_class(uint8_t l0);
 bool vader_core_bytecode$is_unsigned_val(uint8_t l0);
 bool vader_core_bytecode$is_void_at(void* l0, int32_t l1);
+bool vader_core_bytecode$lends_strings(void* l0, int32_t l1);
 vader_string_t vader_core_bytecode$library_name(void* l0);
 int32_t vader_core_bytecode$main_function_index(void* l0);
 void* vader_core_bytecode$mark_jump_targets(void* l0, int64_t l1);
@@ -13794,7 +13795,7 @@ void* toolchain_stage$BuildFiles$list_folder$$dispatch(vader_box_t recv, vader_b
 
 #include "bootstrap.imports.h"
 
-#define VADER_COMPTIME_ATOM_COUNT 3983u
+#define VADER_COMPTIME_ATOM_COUNT 3985u
 
 extern const vader_array_t vader_data_0;
 extern const vader_array_t vader_data_1;

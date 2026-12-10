@@ -1036,27 +1036,27 @@ static vader_string_t vader_midir_ranges$counts_line(void* l0) {
 	t0 = vader_midir_ranges$site_count(l0);
 	l3 = ((int64_t) (int32_t) t0);
 	l2 = std_core$write_int(l1, l2, l3);
-	l2 = std_core$write_string_at(l1, l2, 266u);
+	l2 = std_core$write_string_at(l1, l2, 267u);
 	t0 = ((vader_struct_vader_midir_ranges$VerdictCounts_t*) l0)->f_proven;
 	l3 = ((int64_t) (int32_t) t0);
 	l2 = std_core$write_int(l1, l2, l3);
-	l2 = std_core$write_string_at(l1, l2, 447u);
+	l2 = std_core$write_string_at(l1, l2, 448u);
 	t0 = ((vader_struct_vader_midir_ranges$VerdictCounts_t*) l0)->f_already_safe;
 	l3 = ((int64_t) (int32_t) t0);
 	l2 = std_core$write_int(l1, l2, l3);
-	l2 = std_core$write_string_at(l1, l2, 442u);
+	l2 = std_core$write_string_at(l1, l2, 443u);
 	l4 = std_core$finish_buffer(l1, l2);
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(100));
 	l2 = INT64_C(0);
-	l2 = std_core$write_string_at(l1, l2, 3665u);
+	l2 = std_core$write_string_at(l1, l2, 3666u);
 	t0 = ((vader_struct_vader_midir_ranges$VerdictCounts_t*) l0)->f_unproven;
 	l3 = ((int64_t) (int32_t) t0);
 	l2 = std_core$write_int(l1, l2, l3);
-	l2 = std_core$write_string_at(l1, l2, 456u);
+	l2 = std_core$write_string_at(l1, l2, 457u);
 	t0 = ((vader_struct_vader_midir_ranges$VerdictCounts_t*) l0)->f_certain_fault;
 	l3 = ((int64_t) (int32_t) t0);
 	l2 = std_core$write_int(l1, l2, l3);
-	l2 = std_core$write_string_at(l1, l2, 468u);
+	l2 = std_core$write_string_at(l1, l2, 469u);
 	t0 = ((vader_struct_vader_midir_ranges$VerdictCounts_t*) l0)->f_unreachable;
 	l3 = ((int64_t) (int32_t) t0);
 	l2 = std_core$write_int(l1, l2, l3);
@@ -3206,7 +3206,7 @@ void vader_midir_ranges$report_ranges(void* l0) {
 					l22 = toolchain_span$source_position(((vader_struct_vader_midir_ranges$RangeSite_t*) l21)->f_span);
 					l23 = ((vader_struct_vader_midir_ranges$RangeSite_t*) l21)->f_what;
 					l24 = ((vader_struct_vader_midir_ranges$FunctionRanges_t*) l17)->f_mangled;
-					l25 = concat_7(33u, l22, 1275u, l23, 179u, l24, 2u);
+					l25 = concat_7(33u, l22, 1275u, l23, 180u, l24, 2u);
 					vader_array_push_scalar((vader_array_t*) l5, vader_box_string(701u, l25));
 				}
 				l20 = (l20 + INT64_C(1));
@@ -3265,7 +3265,7 @@ void vader_midir_ranges$report_ranges(void* l0) {
 		l3 = vader_array_ref_load_obj(_a15_slotarr->buf, vader_array_offset(_a15_slotarr) + (size_t) l10);
 		l22 = ((vader_struct___Tuple_2_471c43984d8ea035_t*) l3)->f__0;
 		l23 = vader_midir_ranges$tally_line(((vader_struct___Tuple_2_471c43984d8ea035_t*) l3)->f__1);
-		l24 = concat_5(21u, l22, 572u, l23, 2u);
+		l24 = concat_5(21u, l22, 573u, l23, 2u);
 		std_string__builder$append(l2, l24);
 		l10 = (l10 + INT64_C(1));
 	}
@@ -3682,7 +3682,7 @@ static vader_string_t vader_midir_ranges$site_label(void* l0, void* l1) {
 		}
 		l3 = ((vader_struct_vader_midir$InstrUnOp_t*) l1)->f_operand;
 		l4 = vader_midir_ranges$local_name(l0, l3);
-		l2 = concat_2(480u, l4);
+		l2 = concat_2(481u, l4);
 	}
 	{ vader_string_t __vret = l2; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -3830,7 +3830,7 @@ static vader_string_t vader_midir_ranges$tally_line(void* l0) {
 	vader_gc_top = &gc_frame;
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(77));
 	l2 = INT64_C(0);
-	l2 = std_core$write_string_at(l1, l2, 2053u);
+	l2 = std_core$write_string_at(l1, l2, 2054u);
 	t0 = ((vader_struct_vader_midir_ranges$VerdictCounts_t*) ((vader_struct_vader_midir_ranges$RangeTally_t*) l0)->f_accesses)->f_proven;
 	l3 = ((int64_t) (int32_t) t0);
 	l2 = std_core$write_int(l1, l2, l3);
@@ -3842,11 +3842,11 @@ static vader_string_t vader_midir_ranges$tally_line(void* l0) {
 	t0 = vader_midir_ranges$site_count(((vader_struct_vader_midir_ranges$RangeTally_t*) l0)->f_accesses);
 	l3 = ((int64_t) (int32_t) t0);
 	l2 = std_core$write_int(l1, l2, l3);
-	l2 = std_core$write_string_at(l1, l2, 442u);
+	l2 = std_core$write_string_at(l1, l2, 443u);
 	l4 = std_core$finish_buffer(l1, l2);
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(51));
 	l2 = INT64_C(0);
-	l2 = std_core$write_string_at(l1, l2, 2350u);
+	l2 = std_core$write_string_at(l1, l2, 2351u);
 	t0 = ((vader_struct_vader_midir_ranges$VerdictCounts_t*) ((vader_struct_vader_midir_ranges$RangeTally_t*) l0)->f_checked)->f_proven;
 	l3 = ((int64_t) (int32_t) t0);
 	l2 = std_core$write_int(l1, l2, l3);

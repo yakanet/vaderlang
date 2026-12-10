@@ -1010,11 +1010,11 @@ static bool vader_lower_optimise$is_fresh_array(void* l0) {
 		return false;
 	}
 	t0 = ((vader_struct_vader_lower_ir$LoweredIntrinsicCall_t*) l0)->f_name;
-	if (t0 == 2153u) {
+	if (t0 == 2154u) {
 		return true;
 	}
 	t0 = ((vader_struct_vader_lower_ir$LoweredIntrinsicCall_t*) l0)->f_name;
-	if (t0 == 2150u) {
+	if (t0 == 2151u) {
 		t1 = vader_array_length(((vader_array_t*) ((vader_struct_vader_lower_ir$LoweredIntrinsicCall_t*) l0)->f_args));
 		l1 = t1 == INT64_C(2);
 	} else {

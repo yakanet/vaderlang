@@ -234,8 +234,8 @@ bool vader_front_reach$is_module_root(bool l0, void* l1, vader_string_t l2, vade
 	if (l4) {
 		return true;
 	}
-	if (l3 == 2239u) {
-		l4 = l2 == 2239u;
+	if (l3 == 2240u) {
+		l4 = l2 == 2240u;
 	} else {
 		l4 = false;
 	}
@@ -247,7 +247,7 @@ bool vader_front_reach$is_wired_root(void* l0, vader_string_t l1) {
 	int64_t l3, l4;
 	void* t0;
 	bool t1;
-	if (l1 == 3020u) {
+	if (l1 == 3021u) {
 		return true;
 	}
 	l2 = l0;
@@ -303,7 +303,7 @@ static uint8_t vader_front_reach$name_through(void* l0, void* l1, void* l2) {
 
 vader_string_t vader_front_reach$qualified_name(vader_string_t l0, vader_string_t l1) {
 	vader_string_t t0;
-	t0 = concat_3(l0, 325u, l1);
+	t0 = concat_3(l0, 326u, l1);
 	return t0;
 }
 

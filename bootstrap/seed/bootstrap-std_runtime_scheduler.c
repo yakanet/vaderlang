@@ -187,7 +187,7 @@ vader_string_t std_runtime_scheduler$task_name(int64_t l0, vader_string_t l1) {
 	if (t0) {
 		l2 = (void*) vader_buffer_new((size_t) INT64_C(26));
 		l3 = INT64_C(0);
-		l3 = std_core$write_string_at(l2, l3, 3467u);
+		l3 = std_core$write_string_at(l2, l3, 3468u);
 		l3 = std_core$write_int(l2, l3, l0);
 		t1 = std_core$finish_buffer(l2, l3);
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
@@ -196,11 +196,11 @@ vader_string_t std_runtime_scheduler$task_name(int64_t l0, vader_string_t l1) {
 	l3 = (int64_t) vader_string_byte_len(l4);
 	l2 = (void*) vader_buffer_new((size_t) (INT64_C(41) + l3));
 	l3 = INT64_C(0);
-	l3 = std_core$write_string_at(l2, l3, 3467u);
+	l3 = std_core$write_string_at(l2, l3, 3468u);
 	l3 = std_core$write_int(l2, l3, l0);
 	l3 = std_core$write_string_at(l2, l3, 62u);
 	l3 = std_core$write_string_at(l2, l3, l4);
-	l3 = std_core$write_string_at(l2, l3, 394u);
+	l3 = std_core$write_string_at(l2, l3, 395u);
 	t1 = std_core$finish_buffer(l2, l3);
 	{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 }

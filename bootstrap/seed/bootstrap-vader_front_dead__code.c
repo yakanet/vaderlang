@@ -63,7 +63,7 @@ static bool __lambda_vader_front_dead__code_11(void* l0) {
 	vader_string_t t0;
 	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 1294u)) {
 		t0 = ((vader_struct_toolchain_ast$FnDecl_t*) l0)->f_name;
-		return t0 == 3020u;
+		return t0 == 3021u;
 	}
 	return false;
 }
@@ -711,7 +711,7 @@ void vader_front_dead__code$check_unused_imports(void* l0, void* l1, void* l2, v
 														l48 = (void*) _a17_arr;
 														vader_struct_toolchain_diagnostics$Fix_t* _a18_obj = (vader_struct_toolchain_diagnostics$Fix_t*) vader_gc_alloc(sizeof(vader_struct_toolchain_diagnostics$Fix_t));
 														vader_obj_header_init(_a18_obj, 1360u);
-														_a18_obj->f_title = 3280u;
+														_a18_obj->f_title = 3281u;
 														_a18_obj->f_applicability = (uint8_t) 0;
 														_a18_obj->f_edits = l48;
 														l49 = (void*) _a18_obj;
