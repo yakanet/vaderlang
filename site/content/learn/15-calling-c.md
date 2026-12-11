@@ -11,11 +11,11 @@ A `CLibrary` names where the functions come from, and `@extern` names the librar
 # import "std/console"
 MATH: CLibrary: CLibrary { .headers = ["<math.h>"] }
 
-// double cbrt(double x);
-@extern(MATH, "cbrt")
-cube_root :: fn(x: f64) -> f64
+// double sqrt(double x);
+@extern(MATH, "sqrt")
+square_root :: fn(x: f64) -> f64
 # main :: fn() -> i32 {
-#     println("${cube_root(27.0)}")
+#     println("${square_root(9.0)}")
 #     return 0
 # }
 ```
