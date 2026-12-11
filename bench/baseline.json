@@ -559,73 +559,73 @@
   },
   "tasks_alloc@1": {
     "vader-native": {
-      "minMs": 236.54312500001106,
+      "minMs": 241.2970830000013,
       "checksum": "tasks_alloc total=18728960"
     },
     "bun-ts": {
-      "minMs": 59.633417000004556,
+      "minMs": 60.08645799999795,
       "checksum": "tasks_alloc total=18728960"
     },
     "go": {
-      "minMs": 129.68866700000945,
+      "minMs": 121.77137499999662,
       "checksum": "tasks_alloc total=18728960"
     },
     "java": {
-      "minMs": 175.7961670000077,
+      "minMs": 180.0427090000012,
       "checksum": "tasks_alloc total=18728960"
     }
   },
   "tasks_alloc@2": {
     "vader-native": {
-      "minMs": 172.60670899999968,
+      "minMs": 149.51929100000052,
       "checksum": "tasks_alloc total=18728960"
     },
     "bun-ts": {
-      "minMs": 42.75995900000271,
+      "minMs": 41.669832999999926,
       "checksum": "tasks_alloc total=18728960"
     },
     "go": {
-      "minMs": 76.41229100000055,
+      "minMs": 69.44245800000135,
       "checksum": "tasks_alloc total=18728960"
     },
     "java": {
-      "minMs": 235.92095800000243,
+      "minMs": 274.3825419999994,
       "checksum": "tasks_alloc total=18728960"
     }
   },
   "tasks_alloc@4": {
     "vader-native": {
-      "minMs": 222.99508299998706,
+      "minMs": 109.63137500000084,
       "checksum": "tasks_alloc total=18728960"
     },
     "bun-ts": {
-      "minMs": 35.7935839999991,
+      "minMs": 33.85270800000217,
       "checksum": "tasks_alloc total=18728960"
     },
     "go": {
-      "minMs": 46.818250000011176,
+      "minMs": 42.350375000001804,
       "checksum": "tasks_alloc total=18728960"
     },
     "java": {
-      "minMs": 267.78808300000674,
+      "minMs": 274.0399589999979,
       "checksum": "tasks_alloc total=18728960"
     }
   },
   "tasks_alloc@8": {
     "vader-native": {
-      "minMs": 230.9890000000014,
+      "minMs": 114.02995799999917,
       "checksum": "tasks_alloc total=18728960"
     },
     "bun-ts": {
-      "minMs": 37.885249999992084,
+      "minMs": 35.55366700000013,
       "checksum": "tasks_alloc total=18728960"
     },
     "go": {
-      "minMs": 34.097291999991285,
+      "minMs": 34.216208999998344,
       "checksum": "tasks_alloc total=18728960"
     },
     "java": {
-      "minMs": 273.5942090000026,
+      "minMs": 304.143333,
       "checksum": "tasks_alloc total=18728960"
     }
   },

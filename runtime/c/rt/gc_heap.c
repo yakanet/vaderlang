@@ -56,7 +56,8 @@ static size_t g_old_capacity  = 0;      /* reservation size in bytes (== the cap
 static size_t g_old_live_bytes = 0;     /* slot bytes held by live old objects (accumulates the workers' reports; recomputed exact at sweep) */
 /* What the atoms minted at run time hold outside the heap: an entry each, and the
  * bytes of those that own theirs. Only a major frees them, so they weigh on its
- * trigger as the old generation does. */
+ * trigger as the old generation does (accumulates the workers' reports;
+ * recomputed exact at the atoms' sweep). */
 static size_t g_atom_live_bytes = 0;
 static size_t g_live_after_major = 0;  /* old and atom bytes right after the last major: the reclamation-trigger baseline */
 static int    g_old_alloc_failed_at_cap = 0;  /* set when a carve hit the cap with no region to reuse */
@@ -344,10 +345,19 @@ static size_t vader_old_live(void) {
     return __atomic_load_n(&g_old_live_bytes, __ATOMIC_RELAXED);
 }
 
+/* Add what `w` allocated in old, and what its atoms hold, to the totals the
+ * major trigger reads. A worker counts in its own fields and adds them in a
+ * batch: one shared counter written on every allocation is a cache line all
+ * the workers fight over. */
 static void vader_old_report(vader_worker_t* w) {
-    if (w->old_allocated == 0u) return;
-    __atomic_fetch_add(&g_old_live_bytes, w->old_allocated, __ATOMIC_RELAXED);
-    w->old_allocated = 0u;
+    if (w->old_allocated != 0u) {
+        __atomic_fetch_add(&g_old_live_bytes, w->old_allocated, __ATOMIC_RELAXED);
+        w->old_allocated = 0u;
+    }
+    if (w->atom_bytes != 0u) {
+        __atomic_fetch_add(&g_atom_live_bytes, w->atom_bytes, __ATOMIC_RELAXED);
+        w->atom_bytes = 0u;
+    }
 }
 
 /* Whether the small region `r` can take one more object. */
@@ -697,6 +707,7 @@ void vader_gc_shutdown(void) {
         free(w->gray_stack);
         memset(w->old_current, 0, sizeof w->old_current);
         w->old_allocated = 0u;
+        w->atom_bytes = 0u;
         w->cards = NULL;
         w->card_shadow = NULL;
         w->card_groups = NULL;

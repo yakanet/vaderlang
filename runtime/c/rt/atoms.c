@@ -593,8 +593,8 @@ static vader_atom_t vader_atom_alloc_slot(void) {
     return g_atoms.count++;
 }
 
-/* What an atom minted at run time holds outside the heap, counted in
- * `g_atom_live_bytes`: its entry, and its bytes when it owns them (`parent` 0). */
+/* What an atom minted at run time holds outside the heap, counted in its
+ * worker's `atom_bytes`: its entry, and its bytes when it owns them (`parent` 0). */
 static size_t vader_atom_held_bytes(vader_atom_t parent, size_t len) {
     size_t held = sizeof(vader_atom_entry_t);
     if (parent == 0) held += len + 1u;
@@ -631,7 +631,7 @@ static vader_atom_t vader_atom_install(vader_atom_t a, uint64_t hash, const char
         return found;
     }
     const vader_atom_entry_t* e = &vader_atom_entries[a];
-    __atomic_fetch_add(&g_atom_live_bytes, vader_atom_held_bytes(e->parent, e->len), __ATOMIC_RELAXED);
+    vader_worker.atom_bytes += vader_atom_held_bytes(e->parent, e->len);
     return a;
 }
 

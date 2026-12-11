@@ -146,7 +146,11 @@ static void vader_atom_free_list_push(vader_u32_t id) {
     g_atoms.free_list[g_atoms.free_count++] = id;
 }
 
+/* Free the atoms no root marked, and recount what the survivors hold: every
+ * worker's `atom_bytes` names atoms this sweep has seen, so the recount
+ * replaces them. Runs with the world stopped. */
 static void vader_atom_sweep(void) {
+    size_t live = 0;
     for (vader_u32_t i = 1; i < g_atoms.count; i++) {
         vader_atom_entry_t* e = &vader_atom_entries[i];
         if (e->flags & VADER_ATOM_FLAG_PERM) continue;
@@ -155,12 +159,12 @@ static void vader_atom_sweep(void) {
         if (e->data == NULL && e->len == 0 && e->parent == 0) continue;
         if (e->flags & VADER_ATOM_FLAG_MARK) {
             e->flags &= ~VADER_ATOM_FLAG_MARK;
+            live += vader_atom_held_bytes(e->parent, e->len);
             continue;
         }
         if (e->parent == 0 && e->data != NULL && e->len > 0) {
             free((void*) e->data);
         }
-        g_atom_live_bytes -= vader_atom_held_bytes(e->parent, e->len);
         e->parent        = 0;
         e->parent_offset = 0;
         e->len           = 0;
@@ -168,6 +172,8 @@ static void vader_atom_sweep(void) {
         e->data          = NULL;
         vader_atom_free_list_push(i);
     }
+    g_atom_live_bytes = live;
+    for (size_t i = 0; i < g_worker_count; i++) g_workers[i]->atom_bytes = 0u;
 
     /* Rebuild the hash index over the surviving atoms: clearing single slots
      * would break the probe chains that run through them. No reader runs, so

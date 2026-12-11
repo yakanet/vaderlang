@@ -1471,6 +1471,9 @@ typedef struct vader_worker {
     struct vader_old_region*     old_current[VADER_OLD_NUM_CLASSES];
     /* The bytes it allocated in old since it last added them to the total. */
     size_t                       old_allocated;
+    /* What the atoms it minted hold outside the heap since it last added them
+     * to the total (rt/atoms.c). */
+    size_t                       atom_bytes;
 } vader_worker_t;
 
 extern _Thread_local vader_worker_t vader_worker;
