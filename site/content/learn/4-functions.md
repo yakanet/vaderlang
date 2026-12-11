@@ -37,7 +37,7 @@ The rules: §6 *Declaration*.
 
 ## Defaults and named arguments
 
-A parameter with a default may be left out. An argument may name its parameter, in any order.
+A parameter with a default may be left out: the default is evaluated at each call that leaves it out, and reads no other parameter. An argument may name its parameter, in any order.
 
 ```vader
 # module "main"

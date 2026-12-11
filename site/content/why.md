@@ -18,6 +18,10 @@ There are no classes and no inheritance. `a.f(b)` calls `f(a, b)`, so any functi
 
 `@comptime` runs ordinary Vader during the build and keeps what it computes: tables, constants, checks.
 
+## C without glue
+
+An `@extern` declares a C function in Vader, and the compiler writes each call. A resource freed twice stops the program before C runs.
+
 ## Written in Vader
 
 The compiler compiles itself, to the same C byte for byte, and a C compiler is enough to rebuild it from the seed in the repository.

@@ -1,5 +1,5 @@
 - `vader run`: runs a program on the bytecode VM, with no build step.
-- `vader build`: compiles a program to a native binary, through C, or to a [WebAssembly](/learn/15-webassembly/) component. A project can drive its own build, with [plugins](/learn/13-build-plugins/) that check or write code.
+- `vader build`: compiles a program to a native binary, through C, or to a [WebAssembly](/learn/16-webassembly/) component. A project can drive its own build, with [plugins](/learn/13-build-plugins/) that check or write code.
 - `vader test`: runs the `@test` functions of a project.
 - `vader fmt`: formats the sources; it has no configuration.
 - `vader doc`: writes the API reference of a project, and with `-o` a site like the [Library](/lib/), which needs Node.js.

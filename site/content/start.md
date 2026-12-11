@@ -8,7 +8,7 @@ Download the archive for your system from the [download page](/download/), extra
 ./vader-linux-x64/vader --version
 ```
 
-The folder holds everything `vader` needs: keep it whole, and add it to your `PATH`. `vader run` needs nothing else, unless the program calls a C library of its own; `vader build` also needs a C compiler (clang or gcc). You can also [build Vader from source](/download/#build-from-source) with a C compiler alone.
+The folder holds everything `vader` needs: keep it whole, and add it to your `PATH`. `vader run` needs nothing else, unless the program [calls a C library](/learn/15-calling-c/) of its own; `vader build` also needs a C compiler (clang or gcc). You can also [build Vader from source](/download/#build-from-source) with a C compiler alone.
 
 ## Your first program
 
