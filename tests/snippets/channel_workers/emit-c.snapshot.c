@@ -128,6 +128,7 @@ struct vader_struct_std_runtime_scheduler$Mutex_t {
 struct vader_struct_std_runtime_scheduler$ParkingLock_t {
 	vader_obj_header_t header;
 	uint32_t f_word;
+	int64_t f_holder;
 };
 struct vader_struct_std_task$Started_t {
 	vader_obj_header_t header;
@@ -4397,6 +4398,7 @@ static void* std_task$shared__string__(void* l0) {
 	vader_struct_std_runtime_scheduler$ParkingLock_t* _a0_obj = (vader_struct_std_runtime_scheduler$ParkingLock_t*) vader_gc_alloc(sizeof(vader_struct_std_runtime_scheduler$ParkingLock_t));
 	vader_obj_header_init(_a0_obj, 38u);
 	_a0_obj->f_word = (uint32_t) 0;
+	_a0_obj->f_holder = INT64_C(-1);
 	t0 = (void*) _a0_obj;
 	vader_struct_std_task$Shared__string___t* _a1_obj = (vader_struct_std_task$Shared__string___t*) vader_gc_alloc(sizeof(vader_struct_std_task$Shared__string___t));
 	vader_obj_header_init(_a1_obj, 16u);

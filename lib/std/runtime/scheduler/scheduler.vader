@@ -235,14 +235,19 @@ export wait :: fn(mutex: Mutex) -> void = Runtime.mutex_wait(mutex)
 /// meanwhile ; its holder may park too, and keeps it.
 ///
 /// It is not reentrant: a thread that takes it twice waits for itself. A
-/// thread that holds a mutex does not take it. What the holder allocates is
-/// readable from every system thread once it lets it go, and so is what it
-/// made before it took it.
+/// thread that holds a mutex does not take it. Threads that wait for each
+/// other's parking locks, and for nothing else, stop the program, which names
+/// them. What the holder allocates is readable from every system thread once
+/// it lets it go, and so is what it made before it took it.
 export ParkingLock :: struct {
     /// Free, held, or held while another thread waits for it: the runtime
     /// alone reads and writes it.
     @internal
     word: u32 = 0
+    /// The thread that holds it, -1 when free: what a deadlock between locks
+    /// names.
+    @internal
+    holder: i64 = -1
 }
 
 /// Take `parking` for the running thread, parking while another holds it.

@@ -446,6 +446,21 @@ test_a_thread_waiting_for_a_parking_lock_parks_until_its_holder_lets_it_go :: fn
     }
 }
 
+// Only the native runtime finds a cycle of waits between locks, on one worker
+// or several: the VM waits until every task waits.
+@test
+test_tasks_taking_two_locks_in_opposite_orders_stop_the_program :: fn() -> void {
+    for engine in [Engine.Debug, Engine.Release] {
+        for threads in ["1", "8"] {
+            ran :: run_case(engine, "locks_in_opposite_orders", [["VADER_THREADS", threads]])
+                else continue
+            assert(ran.exit != 0, "`locks_in_opposite_orders` on ${threads} workers stops")
+            said :: "virtual threads: a deadlock between locks:"
+            assert(said in ran.stderr, ran.stderr)
+        }
+    }
+}
+
 // Only a native build runs threads on several workers.
 @test
 test_two_shared_values_are_locked_at_once :: fn() -> void {

@@ -481,7 +481,10 @@ and the thread checks again.
 While a watch is set, the scheduler asks the system without waiting once it has
 run every thread that was ready, at most every millisecond. With none ready, it waits on the system until
 the nearest sleep ends; with no sleep and no watch, every thread waits on
-another, and it stops the program on a deadlock that names them. Under
+another, and it stops the program on a deadlock that names them. A cycle of
+threads each waiting for a parking lock the next one holds stops the program as
+soon as it closes, naming them, while other threads still run
+([ADR 0215](adr/0215-a-cycle-of-waits-between-locks-stops-the-program.md)). Under
 `VADER_VIRTUAL_CLOCK`, the clock counts the sleeps alone: with nothing ready and
 no thread waiting on the system, the scheduler jumps to the end of the nearest
 sleep. A thread that waits on the system holds the clock: the scheduler waits on

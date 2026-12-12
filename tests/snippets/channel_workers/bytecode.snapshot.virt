@@ -37,7 +37,7 @@ type 34 array 4
 type 35 union any 4,0
 type 36 fn () -> 1
 type 37 struct std_runtime_scheduler$Mutex { word:21 }
-type 38 struct std_runtime_scheduler$ParkingLock { word:21 }
+type 38 struct std_runtime_scheduler$ParkingLock { word:21,holder:4 }
 type 39 fn (3,3) -> 11
 type 40 union any 4,32
 type 41 struct std_task$Started { count:4 }
@@ -4966,6 +4966,7 @@ end
 
 fn 103 std_task$shared__string__ (ref) -> ref
   i32.const 0
+  i64.const -1
   struct.new 38   ; std_runtime_scheduler$ParkingLock
   local.get 0   ; arg 0
   struct.new 16   ; std_task$Shared__string__

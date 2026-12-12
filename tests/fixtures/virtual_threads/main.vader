@@ -921,6 +921,32 @@ lock_waiter_cancelled :: fn() -> void {
     panic("the cancelled waiter took the lock")
 }
 
+// Take `first`, leave the other task the time to take `second`, then take
+// `second`.
+takes_in_order :: fn(first: ParkingLock, second: ParkingLock) -> i64 {
+    lock(first)
+    defer unlock(first)
+    sleep_for(20_000_000)
+    lock(second)
+    defer unlock(second)
+    return 0
+}
+
+// Two tasks take two parking locks in opposite orders while a third sleeps: the
+// program stops on the cycle, before every task waits.
+locks_in_opposite_orders :: fn() -> void {
+    one_way :: ParkingLock {}
+    other_way :: ParkingLock {}
+    sleeper :: launch(() -> sleep_for(2_000_000_000))
+    first :: launch(() -> takes_in_order(one_way, other_way))
+    second :: launch(() -> takes_in_order(other_way, one_way))
+    for task in [first, second] {
+        task.join() else panic("a task was cancelled")
+    }
+    sleeper.join() else panic("the sleeper was cancelled")
+    println("both tasks took both locks")
+}
+
 main :: fn() -> i32 {
     case :: get_env("THREADS_CASE") else ""
     match case {
@@ -960,6 +986,7 @@ main :: fn() -> i32 {
         "two_cells_at_once"     -> two_cells_at_once()
         "lock_held_asleep"      -> lock_held_asleep()
         "lock_waiter_cancelled" -> lock_waiter_cancelled()
+        "locks_in_opposite_orders" -> locks_in_opposite_orders()
         _                       -> {
             eprintln("THREADS_CASE: `${case}` names no case")
             return 2
