@@ -106,6 +106,17 @@ export Runtime :: trait {
     parking_lock :: fn<T>(lock: T) -> void
     /// Let go of `lock`.
     parking_unlock :: fn<T>(lock: T) -> void
+    /// What the first field of `cell` holds, an `i64` every system thread
+    /// reads and writes atomically: the value of an `AtomicInt` or an
+    /// `AtomicBool` of `std/task`, which `std/core` cannot name.
+    atomic_load :: fn<T>(cell: T) -> i64
+    /// Make the first field of `cell` hold `n`.
+    atomic_store :: fn<T>(cell: T, n: i64) -> void
+    /// Add `n` to the first field of `cell` ; what it held before.
+    atomic_add :: fn<T>(cell: T, n: i64) -> i64
+    /// Make the first field of `cell` hold `next` when it holds `expected` ;
+    /// whether it did.
+    atomic_compare_and_set :: fn<T>(cell: T, expected: i64, next: i64) -> bool
 
     // ---- waits on a descriptor ------------------------------------------
 

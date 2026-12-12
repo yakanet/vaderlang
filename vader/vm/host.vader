@@ -192,6 +192,36 @@ export dispatch_import :: fn(
         }
         return HostOk { .value = I64Val(0) }
     }
+    // One system thread runs every guest thread: an atomic operation reads and
+    // writes the first field of its cell as any field.
+    .AtomicLoad -> {
+        cell :: read_struct(stack[arg_base], at_pc, "atomic_load") else return cell
+        return HostOk { .value = cell.fields[0] }
+    }
+    .AtomicStore -> {
+        cell :: read_struct(stack[arg_base], at_pc, "atomic_store") else return cell
+        n :: read_i64(stack[arg_base + 1], at_pc, "atomic_store") else return n
+        cell.fields[0] = n
+        return HostOk { .value = NullVal {} }
+    }
+    .AtomicAdd -> {
+        cell :: read_struct(stack[arg_base], at_pc, "atomic_add") else return cell
+        before :: read_i64(cell.fields[0], at_pc, "atomic_add value") else return before
+        n :: read_i64(stack[arg_base + 1], at_pc, "atomic_add") else return n
+        cell.fields[0] = I64Val(i64(before) + i64(n))
+        return HostOk { .value = before }
+    }
+    .AtomicCompareAndSet -> {
+        cell :: read_struct(stack[arg_base], at_pc, "atomic_compare_and_set") else return cell
+        held :: read_i64(cell.fields[0], at_pc, "atomic_compare_and_set value") else return held
+        expected :: read_i64(stack[arg_base + 1], at_pc, "atomic_compare_and_set") else return expected
+        next :: read_i64(stack[arg_base + 2], at_pc, "atomic_compare_and_set") else return next
+        if held != expected {
+            return HostOk { .value = BoolVal(false) }
+        }
+        cell.fields[0] = next
+        return HostOk { .value = BoolVal(true) }
+    }
     // One system thread runs every guest thread: no other worker to keep out.
     .SchedulerMonitorEnter | .SchedulerMonitorGive | .SchedulerMonitorExit | .SchedulerPublish
         | .SchedulerMutexLock | .SchedulerMutexUnlock | .SchedulerTaskEnded -> {
@@ -1320,6 +1350,7 @@ comptime_refusal :: fn(id: bc.RuntimeService) -> string | null = match id {
     .SchedulerTaskEnded -> null
     .SchedulerPublish | .SchedulerMutexLock | .SchedulerMutexUnlock | .SchedulerMutexWait -> null
     .SchedulerParkingLock | .SchedulerParkingUnlock -> null
+    .AtomicLoad | .AtomicStore | .AtomicAdd | .AtomicCompareAndSet -> null
     .WaitStop | .WaitFor -> null
     // Traps, which the evaluation reports.
     .WasmStreamRead | .WasmFutureWait | .WasmThreadNew | .WasmThreadSuspend | .WasmThreadResumeLater | .WasmThreadYield

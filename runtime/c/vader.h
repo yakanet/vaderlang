@@ -1786,6 +1786,25 @@ static inline void vader_scheduler_mutex_unlock(void* mutex) {
 /* Let go of `mutex`, park, then take it back; a thread cancelled meanwhile
  * takes it back before its defers run. */
 void    vader_scheduler_mutex_wait(void* mutex);
+/* The value of an `AtomicInt` or an `AtomicBool` of `std/task`: the first
+ * field of its struct, an `i64`, which every system thread reads and writes
+ * through these, sequentially consistent. */
+static inline int64_t* vader_atomic_cell(void* cell) {
+    return (int64_t*) ((char*) cell + sizeof(vader_obj_header_t));
+}
+static inline int64_t vader_atomic_load(void* cell) {
+    return __atomic_load_n(vader_atomic_cell(cell), __ATOMIC_SEQ_CST);
+}
+static inline void vader_atomic_store(void* cell, int64_t n) {
+    __atomic_store_n(vader_atomic_cell(cell), n, __ATOMIC_SEQ_CST);
+}
+static inline int64_t vader_atomic_add(void* cell, int64_t n) {
+    return __atomic_fetch_add(vader_atomic_cell(cell), n, __ATOMIC_SEQ_CST);
+}
+static inline bool vader_atomic_compare_and_set(void* cell, int64_t expected, int64_t next) {
+    return __atomic_compare_exchange_n(vader_atomic_cell(cell), &expected, next, false,
+                                       __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+}
 /* Take and let go of `lock`, a `ParkingLock` of `std/runtime/scheduler`: a
  * thread that waits for it parks, and its holder may park. It is not
  * reentrant, and a thread that holds a mutex does not take it. */

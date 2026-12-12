@@ -89,6 +89,7 @@ serve_thread_primitive :: fn(
     .Bytes | .BytesToString | .DeepCopy | .CStringAt | .CElementsAt | .RuntimeCollect
         | .RuntimeCountAllocations | .RuntimeStatistic | .SchedulerTaskEnded | .SchedulerMonitorEnter | .SchedulerMonitorGive
         | .SchedulerMonitorExit | .SchedulerPublish | .SchedulerMutexLock | .SchedulerMutexUnlock
+        | .AtomicLoad | .AtomicStore | .AtomicAdd | .AtomicCompareAndSet
         | .WasmStreamRead | .WasmFutureWait | .WasmStreamDrop | .WasmFutureDrop | .WasmThreadNew
         | .WasmThreadSuspend | .WasmThreadResumeLater | .WasmThreadYield | .WasmThreadIndex
         | .WasmThreadExit | .AbortPanic | .TargetCurrentOs | .TargetCurrentArch | .FfiOpen
@@ -147,10 +148,8 @@ parked :: fn() -> HostCallResult {
 // Take the guest's `ParkingLock` `lock`, parking while another guest thread holds
 // it: one thread of the OS runs them all, so nothing comes between the read of
 // its word and the park.
-take_parking_lock :: fn(lock: Value, origin: i32) -> HostCallResult {
-    if lock !is StructVal {
-        return not_a_lock("parking_lock", origin)
-    }
+take_parking_lock :: fn(guest: Value, origin: i32) -> HostCallResult {
+    lock :: read_struct(guest, origin, "parking_lock") else return lock
     for is_held(lock) {
         await_parking_lock(guest_threads())
     }
@@ -167,10 +166,8 @@ await_parking_lock :: fn(threads: GuestThreads) -> void {
 }
 
 // Let go of the guest's `ParkingLock` `lock`, and wake the threads waiting for one.
-let_go_parking_lock :: fn(lock: Value, origin: i32) -> HostCallResult {
-    if lock !is StructVal {
-        return not_a_lock("parking_unlock", origin)
-    }
+let_go_parking_lock :: fn(guest: Value, origin: i32) -> HostCallResult {
+    lock :: read_struct(guest, origin, "parking_unlock") else return lock
     lock.fields[0] = I32Val(0)
     for thread in guest_threads().lock_waiters {
         wake(thread)
@@ -187,10 +184,6 @@ is_held :: fn(lock: StructVal) -> bool {
     }
     return false
 }
-
-// The trap of the primitive `name` handed something other than a lock.
-not_a_lock :: fn(name: string, origin: i32) -> HostCallResult =
-    Trap { .message = "${name}: not a lock, at ${origin}" }
 
 // Run the host's own `primitive` on the `i64` the guest handed it, which a trap
 // names as `name`.

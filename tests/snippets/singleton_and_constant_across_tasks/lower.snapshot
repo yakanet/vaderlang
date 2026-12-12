@@ -190,7 +190,7 @@
       @global(0) = 2
   }
   snippet$pool_entered$singleton :: fn() -> AtomicBool {
-      AtomicBool { .value = false }
+      AtomicBool { .value = i64(0) }
   }
   snippet$pool_entered$keep :: fn() -> void {
       if @global(3) == 2 {
@@ -396,6 +396,7 @@
     fn std.task.cancel<string>  // std_task$cancel__string
     fn std.task.end<i32>  // std_task$end__i32
     fn std.task.end<string>  // std_task$end__string
+    fn std.task.flag_of  // std_task$flag_of
     fn std.task.join<i32>  // std_task$join__i32
     fn std.task.join<string>  // std_task$join__string
     fn std.task.launch<i32>  // std_task$launch__i32

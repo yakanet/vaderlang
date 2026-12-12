@@ -5,8 +5,7 @@
 // is an `AtomicInt` / `AtomicBool`. A `Shared` has a lock of its own, which one task
 // holds at a time, whatever system thread runs it: a task waiting for it parks, and
 // a `locked` body runs to its end, since nothing may park there, not even another
-// `locked`. An atomic operation holds the monitor of `std/runtime/scheduler`, and is
-// one step.
+// `locked`. An operation of an atomic is one step of the processor.
 
 module "std/task"
 
@@ -30,12 +29,7 @@ export Shared :: struct<T> {
 ///       counts[0] += 1
 ///   })
 @task_primitive(gives = "value")
-export shared :: fn<T>(value: T) -> Shared<T> {
-    monitor_enter_to_give(value)
-    cell :: Shared<T> { .value }
-    monitor_exit()
-    return cell
-}
+export shared :: fn<T>(value: T) -> Shared<T> = Shared<T> { .value }
 
 /// Run `body` on the value of `cell`, holding its lock, once no other task holds
 /// it: a task that waits for it parks.
@@ -64,6 +58,10 @@ export AtomicInt :: struct {
     value: i64 = 0
 }
 
+// Each operation of an atomic has a body for a target that runs its tasks on
+// one system thread, where it is a plain read or write, and one for the native
+// targets, where it is an atomic operation of the runtime on the first field.
+
 /// Add `n` to `cell`, and hand back what it held before.
 ///
 /// @param cell  the integer to add to.
@@ -72,36 +70,39 @@ export AtomicInt :: struct {
 ///   done :: AtomicInt {}
 ///   done.fetch_add(2)   // 0
 ///   done.load()         // 2
+@target
 @task_primitive(writes = "value")
 export fetch_add :: fn(cell: AtomicInt, n: i64) -> i64 {
-    monitor_enter()
     before :: cell.value
     cell.value += n
-    monitor_exit()
     return before
 }
+
+@target(.Linux, .Darwin, .Windows)
+fetch_add :: fn(cell: AtomicInt, n: i64) -> i64 = Runtime.atomic_add(cell, n)
 
 /// What `cell` holds.
 ///
 /// @param cell  the integer to read.
+@target
 @task_primitive
-export load :: fn(cell: AtomicInt) -> i64 {
-    monitor_enter()
-    value :: cell.value
-    monitor_exit()
-    return value
-}
+export load :: fn(cell: AtomicInt) -> i64 = cell.value
+
+@target(.Linux, .Darwin, .Windows)
+load :: fn(cell: AtomicInt) -> i64 = Runtime.atomic_load(cell)
 
 /// Make `cell` hold `n`.
 ///
 /// @param cell  the integer to write.
 /// @param n     what it holds from now on.
+@target
 @task_primitive(writes = "value")
 export store :: fn(cell: AtomicInt, n: i64) -> void {
-    monitor_enter()
     cell.value = n
-    monitor_exit()
 }
+
+@target(.Linux, .Darwin, .Windows)
+store :: fn(cell: AtomicInt, n: i64) -> void = Runtime.atomic_store(cell, n)
 
 /// Make `cell` hold `next` when it holds `expected` ; whether it did.
 ///
@@ -112,45 +113,55 @@ export store :: fn(cell: AtomicInt, n: i64) -> void {
 ///   owner :: AtomicInt {}
 ///   owner.compare_and_set(0, 7)   // true
 ///   owner.compare_and_set(0, 9)   // false
+@target
 @task_primitive(writes = "value")
 export compare_and_set :: fn(cell: AtomicInt, expected: i64, next: i64) -> bool {
-    monitor_enter()
-    set :: cell.value == expected
-    if set {
-        cell.value = next
+    if cell.value != expected {
+        return false
     }
-    monitor_exit()
-    return set
+    cell.value = next
+    return true
 }
+
+@target(.Linux, .Darwin, .Windows)
+compare_and_set :: fn(cell: AtomicInt, expected: i64, next: i64) -> bool =
+    Runtime.atomic_compare_and_set(cell, expected, next)
 
 /// A flag several tasks read and write at once.
 @task_shared
 export AtomicBool :: struct {
+    /// 1 when set: an atomic operation of the runtime reads an `i64`.
     @internal
-    value: bool = false
+    value: i64 = 0
 }
 
 /// What `cell` holds.
 ///
 /// @param cell  the flag to read.
 @task_primitive
-export load :: fn(cell: AtomicBool) -> bool {
-    monitor_enter()
-    flag :: cell.value
-    monitor_exit()
-    return flag
-}
+export load :: fn(cell: AtomicBool) -> bool = flag_of(cell)
 
 /// Make `cell` hold `flag`.
 ///
 /// @param cell  the flag to write.
 /// @param flag  what it holds from now on.
 @task_primitive(writes = "value")
-export store :: fn(cell: AtomicBool, flag: bool) -> void {
-    monitor_enter()
-    cell.value = flag
-    monitor_exit()
+export store :: fn(cell: AtomicBool, flag: bool) -> void = set_flag(cell, if flag { 1 } else { 0 })
+
+@target
+flag_of :: fn(cell: AtomicBool) -> bool = cell.value != 0
+
+@target(.Linux, .Darwin, .Windows)
+flag_of :: fn(cell: AtomicBool) -> bool = Runtime.atomic_load(cell) != 0
+
+// Make `cell` hold `word`, 1 or 0.
+@target
+set_flag :: fn(cell: AtomicBool, word: i64) -> void {
+    cell.value = word
 }
+
+@target(.Linux, .Darwin, .Windows)
+set_flag :: fn(cell: AtomicBool, word: i64) -> void = Runtime.atomic_store(cell, word)
 
 // ---- tests ----------------------------------------------------------------
 

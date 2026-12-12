@@ -13,7 +13,7 @@
               } else {
                   job: i64 = i64(__step_1)
                   std.task.send<i64>(pipes.results, job * job)
-                  std.task.fetch_add(pipes.done, i64(1))
+                  std_core$Runtime$atomic_add__std_task_AtomicInt(pipes.done, i64(1))
                   std.task.locked<string[], void>(pipes.log, @closure(__lambda_snippet_0, __lambda_env_snippet_1 { .cap_0 = name, .cap_1 = job }))
                   taken = taken + i64(1)
               }
@@ -125,7 +125,7 @@
           __buf_9: Buffer = std_core$Intrinsic$new_byte_buffer(i64(53))
           __off_10: i64 = 0
           __off_10 = std.core.write_string_at(__buf_9, __off_10, "done ")
-          __off_10 = std.core.write_int(__buf_9, __off_10, std.task.load(pipes.done))
+          __off_10 = std.core.write_int(__buf_9, __off_10, std_core$Runtime$atomic_load__std_task_AtomicInt(pipes.done))
           __off_10 = std.core.write_string_at(__buf_9, __off_10, ", total ")
           __off_10 = std.core.write_int(__buf_9, __off_10, total)
           std.core.finish_buffer(__buf_9, __off_10)
@@ -406,13 +406,11 @@
     fn std.task.await_room<i64>  // std_task$await_room__i64
     fn std.task.close<i64>  // std_task$close__i64
     fn std.task.end<i64>  // std_task$end__i64
-    fn std.task.fetch_add  // std_task$fetch_add
     fn std.task.gave_up_receiving<i64>  // std_task$gave_up_receiving__i64
     fn std.task.gave_up_sending<i64>  // std_task$gave_up_sending__i64
     fn std.task.join<i64>  // std_task$join__i64
     fn std.task.join_all<i64>  // std_task$join_all__i64
     fn std.task.launch<i64>  // std_task$launch__i64
-    fn std.task.load  // std_task$load
     fn std.task.locked<string[], string>  // std_task$locked__string____string
     fn std.task.locked<string[], void>  // std_task$locked__string____void
     fn std.task.outcome<i64>  // std_task$outcome__i64

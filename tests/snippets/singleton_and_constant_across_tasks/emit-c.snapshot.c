@@ -29,7 +29,7 @@ typedef struct vader_struct___defer_env_std_runtime_scheduler_5_t vader_struct__
 
 struct vader_struct_std_task$AtomicBool_t {
 	vader_obj_header_t header;
-	bool f_value;
+	int64_t f_value;
 };
 struct vader_struct_std_task$Task__i32_t {
 	vader_obj_header_t header;
@@ -1084,6 +1084,7 @@ static vader_string_t std_task$Task$std_core$Display$to_string__string(void* l0)
 static void std_task$cancel__string(void* l0);
 static void std_task$end__i32(void* l0);
 static void std_task$end__string(void* l0);
+static bool std_task$flag_of(void* l0);
 static vader_box_t std_task$join__i32(void* l0);
 static vader_box_t std_task$join__string(void* l0);
 static void* std_task$launch__i32(void* l0, void* l1);
@@ -1553,6 +1554,14 @@ static void vader_host_std_core$Runtime$monitor_exit(void) {
 	vader_scheduler_monitor_exit();
 }
 
+static int64_t vader_host_std_core$Runtime$atomic_load__std_task_AtomicBool(void* a0) {
+	return vader_atomic_load(a0);
+}
+
+static void vader_host_std_core$Runtime$atomic_store__std_task_AtomicBool(void* a0, int64_t a1) {
+	vader_atomic_store(a0, a1);
+}
+
 static void vader_host_std_core$Runtime$panic(vader_string_t a0) {
 	vader_panic(a0);
 }
@@ -2015,7 +2024,7 @@ static void* snippet$pool_entered$singleton(void) {
 	vader_gc_top = &gc_frame;
 	vader_struct_std_task$AtomicBool_t* _a0_obj = (vader_struct_std_task$AtomicBool_t*) vader_gc_alloc(sizeof(vader_struct_std_task$AtomicBool_t));
 	vader_obj_header_init(_a0_obj, 3u);
-	_a0_obj->f_value = false;
+	_a0_obj->f_value = INT64_C(0);
 	t0 = (void*) _a0_obj;
 	{ void* __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 }
@@ -3548,24 +3557,21 @@ static void std_task$sleep(int64_t l0) {
 }
 
 static void std_task$store_1(void* l0, bool l1) {
-	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
-	vader_gc_top = &gc_frame;
-	std_runtime_scheduler$monitor_enter();
-	((vader_struct_std_task$AtomicBool_t*) l0)->f_value = l1;
-	vader_host_std_core$Runtime$monitor_exit();
-	{ vader_gc_top = gc_frame.prev; return; }
+	int64_t l2;
+	if (l1) {
+		l2 = INT64_C(1);
+		vader_host_std_core$Runtime$atomic_store__std_task_AtomicBool(l0, l2);
+		return;
+	}
+	l2 = INT64_C(0);
+	vader_host_std_core$Runtime$atomic_store__std_task_AtomicBool(l0, l2);
+	return;
 }
 
 static bool std_task$load_1(void* l0) {
-	bool l1;
-	void** gc_raw_roots[1] = { &l0 };
-	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
-	vader_gc_top = &gc_frame;
-	std_runtime_scheduler$monitor_enter();
-	l1 = ((vader_struct_std_task$AtomicBool_t*) l0)->f_value;
-	vader_host_std_core$Runtime$monitor_exit();
-	{ bool __vret = l1; vader_gc_top = gc_frame.prev; return __vret; }
+	bool t0;
+	t0 = std_task$flag_of(l0);
+	return t0;
 }
 
 static void* std_task$started(void) {
@@ -3646,6 +3652,12 @@ static int64_t std_task$start_thread(void* l0, vader_string_t l1) {
 	l3 = ((vader_struct_std_task$Started_t*) l2)->f_count;
 	t1 = vader_host_std_core$Runtime$spawn_thread(l0, l3, l1);
 	{ int64_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
+}
+
+static bool std_task$flag_of(void* l0) {
+	int64_t t0;
+	t0 = vader_host_std_core$Runtime$atomic_load__std_task_AtomicBool(l0);
+	return t0 != INT64_C(0);
 }
 
 static void* std_task$launch__i32(void* l0, void* l1) {

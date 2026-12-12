@@ -84,6 +84,12 @@ export RuntimeService :: enum(ServiceFacts) {
     // it empties the young generation of the worker.
     SchedulerParkingLock   { .member = "parking_lock", .during_call = .Suspends },
     SchedulerParkingUnlock { .member = "parking_unlock", .during_call = .NothingMoves },
+    // std/task: the atomic operations on the first field of an `AtomicInt` or an
+    // `AtomicBool`, which the native targets alone reach.
+    AtomicLoad          { .member = "atomic_load", .during_call = .NothingMoves },
+    AtomicStore         { .member = "atomic_store", .during_call = .NothingMoves },
+    AtomicAdd           { .member = "atomic_add", .during_call = .NothingMoves },
+    AtomicCompareAndSet { .member = "atomic_compare_and_set", .during_call = .NothingMoves },
     // std/runtime/wait: a read or a write that suspends while another thread runs
     WaitStop { .member = "stop_waiting", .during_call = .NothingMoves },
     WaitFor  { .member = "wait_for", .during_call = .Suspends },

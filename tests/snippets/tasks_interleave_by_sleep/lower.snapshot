@@ -2,7 +2,7 @@
 
 ## snippet
   snippet.nap :: fn(name: string, delay: i64, started: AtomicInt) -> i64 {  // snippet$nap
-      std.task.fetch_add(started, i64(1))
+      std_core$Runtime$atomic_add__std_task_AtomicInt(started, i64(1))
       std.task.sleep(std.time.millis(delay))
       std.console.println<string>({
           __p_0: string = name
@@ -12,7 +12,7 @@
           __off_2 = std.core.write_string_at(__buf_1, __off_2, ": end (slept ")
           __off_2 = std.core.write_int(__buf_1, __off_2, delay)
           __off_2 = std.core.write_string_at(__buf_1, __off_2, ", ")
-          __off_2 = std.core.write_int(__buf_1, __off_2, std.task.load(started))
+          __off_2 = std.core.write_int(__buf_1, __off_2, std_core$Runtime$atomic_load__std_task_AtomicInt(started))
           __off_2 = std.core.write_string_at(__buf_1, __off_2, " started)")
           std.core.finish_buffer(__buf_1, __off_2)
       } :string)
@@ -180,11 +180,9 @@
     fn std.task.Task<i64>.equals  // std_task$Task$std_core$Equals$equals__i64
     fn std.task.Task<i64>.to_string  // std_task$Task$std_core$Display$to_string__i64
     fn std.task.end<i64>  // std_task$end__i64
-    fn std.task.fetch_add  // std_task$fetch_add
     fn std.task.join<i64>  // std_task$join__i64
     fn std.task.join_all<i64>  // std_task$join_all__i64
     fn std.task.launch<i64>  // std_task$launch__i64
-    fn std.task.load  // std_task$load
     fn std.task.outcome<i64>  // std_task$outcome__i64
     fn std.task.run<i64>  // std_task$run__i64
     fn std.task.sleep  // std_task$sleep

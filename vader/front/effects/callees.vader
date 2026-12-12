@@ -630,6 +630,12 @@ service_summary :: fn(service: RuntimeService) -> MemberSummary = match service 
         | .SchedulerMutexWait | .SchedulerParkingLock | .SchedulerParkingUnlock -> MemberSummary {
         .params = [none()],
     }
+    // Read or write the value of the cell, a scalar field.
+    .AtomicLoad -> MemberSummary { .params = [none()] }
+    .AtomicStore | .AtomicAdd -> MemberSummary { .params = [effects_of(.Assigned, EVERYWHERE), none()] }
+    .AtomicCompareAndSet -> MemberSummary {
+        .params = [effects_of(.Assigned, EVERYWHERE), none(), none()],
+    }
 }
 
 // `self.push(value)` and `self.push_all(other)`: `self` grows, and keeps the value
