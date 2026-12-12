@@ -1493,59 +1493,7 @@ typedef struct vader_worker {
     size_t                       spare_len;
 } vader_worker_t;
 
-/* The state of the worker of each system thread. Code reaches it through
- * `vader_worker`; read by this name, its `cards` say whether the calling
- * system thread is one of the program's. */
-extern _Thread_local vader_worker_t vader_worker_storage;
-
-/* The worker of the system thread that runs the caller, read again from the
- * thread register at each access: a virtual thread that parks may come back on
- * another system thread, and the C compiler keeps the address of a
- * thread-local from one call to the next. `VADER_WORKER_REREAD` says whether
- * the target has such a read; without it, a started thread stays on its
- * worker. */
-#if defined(__APPLE__) && defined(__aarch64__)
-#  define VADER_WORKER_REREAD 1
-extern long vader_worker_slot;
-static inline vader_worker_t* vader_current_worker(void) {
-    uintptr_t base;
-    __asm__ volatile("mrs %0, tpidrro_el0" : "=r"(base));
-    return ((vader_worker_t* const*) (base & ~(uintptr_t) 7))[vader_worker_slot];
-}
-#elif defined(__APPLE__) && defined(__x86_64__)
-#  define VADER_WORKER_REREAD 1
-extern long vader_worker_slot;
-static inline vader_worker_t* vader_current_worker(void) {
-    vader_worker_t* w;
-    __asm__ volatile("movq %%gs:(,%1,8), %0" : "=r"(w) : "r"(vader_worker_slot));
-    return w;
-}
-#elif defined(__linux__) && (defined(__x86_64__) || defined(__aarch64__))
-#  define VADER_WORKER_REREAD 1
-/* The thread register. A thread-local of the executable lies at the same
- * distance from it on every system thread: the runtime is linked into the
- * program, never loaded as a shared object. */
-static inline uintptr_t vader_thread_base(void) {
-    uintptr_t base;
-#  if defined(__x86_64__)
-    __asm__ volatile("movq %%fs:0, %0" : "=r"(base));
-#  else
-    __asm__ volatile("mrs %0, tpidr_el0" : "=r"(base));
-#  endif
-    return base;
-}
-extern intptr_t vader_worker_offset;
-static inline vader_worker_t* vader_current_worker(void) {
-    return (vader_worker_t*) (vader_thread_base() + (uintptr_t) vader_worker_offset);
-}
-#else
-#  define VADER_WORKER_REREAD 0
-static inline vader_worker_t* vader_current_worker(void) {
-    return &vader_worker_storage;
-}
-#endif
-
-#define vader_worker (*vader_current_worker())
+extern _Thread_local vader_worker_t vader_worker;
 
 /* The names the emitted C writes. */
 #define vader_gc_top        (vader_worker.running.gc_top)

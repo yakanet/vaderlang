@@ -6,6 +6,19 @@ Accepted (2026-12-12). Lifts the first obstacle
 [0163](0163-a-started-task-stays-on-the-worker-that-started-it.md) names to
 moving a started task; a started task still stays on its worker.
 
+**Withdrawn (2026-12-12)**: the moves it made possible did not pay, and the
+worker is a thread-local again. A prototype moved a parked task that had
+allocated nothing in young since its worker's last minor emptied it, let an idle
+worker take ready tasks in batches, asked a busy one to empty its young when none
+could move, brought a task woken towards a resting worker to the waker's, and let
+an idle worker look for work for 50 µs before resting. Medians of fifteen
+interleaved runs, macOS arm64: `tasks_shifting_load` 180 -> 147 ms on 2 workers
+and 121 -> 110 on 8, but `tasks_pool` 412 -> 445 on 2 and 78 -> 137 on 8,
+`tasks_many_waiting` 418 -> 530 on 2. A task that allocates stays on its worker
+until a minor of that worker, however fast the wake; and `tasks_many_waiting`
+costs what it costs on one worker. A young generation that follows its task
+would lift the first limit.
+
 ## Context
 
 The state of a worker (the shadow stack of the thread it runs, its young

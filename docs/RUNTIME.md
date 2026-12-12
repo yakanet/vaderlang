@@ -482,10 +482,7 @@ worker keeps its queues and the scheduling state of its threads under a lock of
 its own; one global lock, always taken before a worker's, keeps the sleeps, the
 watches, the waits for parking locks and the end of the program; a worker keeps
 free thread records of its own, so a launch rarely takes a shared lock
-([ADR 0219](adr/0219-a-worker-keeps-its-threads-under-a-lock-of-its-own.md)). Code
-reads the state of its worker from the thread register at each access, on macOS
-and Linux, so that a thread could come back from a park on another system thread
-([ADR 0220](adr/0220-the-worker-is-read-again-at-each-access.md)). A thread can watch a
+([ADR 0219](adr/0219-a-worker-keeps-its-threads-under-a-lock-of-its-own.md)). A thread can watch a
 descriptor until it reads, or a child until it ends, for the length of its next
 park: kqueue follows them on macOS, epoll on Linux, where the end of a child
 reads on a pidfd the runtime opens, and a completion port on Windows. There, a

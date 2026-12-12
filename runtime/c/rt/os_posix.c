@@ -19,40 +19,6 @@
 #include <time.h>
 #include <unistd.h>
 
-/* ---- the worker of the system thread --------------------------------------- */
-
-/* What `vader_current_worker` reads the worker through: a slot of the system
- * thread's own data (macOS), or the distance of the storage from the thread
- * register (Linux). Set as the program loads: the emitted `main` writes
- * `vader_gc_top` first thing. */
-#if VADER_WORKER_REREAD && defined(__APPLE__)
-long vader_worker_slot;
-#elif VADER_WORKER_REREAD
-intptr_t vader_worker_offset;
-#endif
-
-static void vader_worker_bind(void) {
-#if VADER_WORKER_REREAD && defined(__APPLE__)
-    if (pthread_setspecific((pthread_key_t) vader_worker_slot, &vader_worker_storage) != 0) {
-        vader_trap("virtual threads: no slot for the worker");
-    }
-#endif
-}
-
-/* A layout the read does not expect stops the program as it loads, not at its
- * first wrong read. */
-__attribute__((constructor)) static void vader_worker_bind_first(void) {
-#if VADER_WORKER_REREAD && defined(__APPLE__)
-    pthread_key_t key;
-    if (pthread_key_create(&key, NULL) != 0) abort();
-    vader_worker_slot = (long) key;
-#elif VADER_WORKER_REREAD
-    vader_worker_offset = (intptr_t) ((uintptr_t) &vader_worker_storage - vader_thread_base());
-#endif
-    vader_worker_bind();
-    if (vader_current_worker() != &vader_worker_storage) abort();
-}
-
 #if defined(__APPLE__)
 #  include <sys/event.h>
 #elif defined(__linux__)

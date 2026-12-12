@@ -10,11 +10,6 @@
 #include <fcntl.h>   /* _O_BINARY */
 #include <io.h>      /* _setmode, _fileno */
 
-/* The worker of a system thread is its thread-local storage itself
- * (`VADER_WORKER_REREAD` is 0): nothing to bind. */
-static void vader_worker_bind(void) {
-}
-
 /* ---- arguments ----------------------------------------------------------- */
 
 /* See vader.h. The CRT hands `main` the arguments in the ANSI code page, which
