@@ -1,0 +1,45 @@
+// Tasks on several cores, each under a lock of its own: eight tasks each run
+// many short bodies under the lock of their own shared value. No two tasks want
+// the same lock, so the bodies can run side by side.
+
+module "main"
+
+import "std/abort"
+import "std/console"
+import "std/task"
+
+TASKS: i64: 8
+ROUNDS: i64: 20_000
+STEPS: i64: 300
+
+/// Run `ROUNDS` bodies of `STEPS` steps under the lock of `cell`.
+bump :: fn(cell: Shared<i64[]>) -> i64 {
+    for i in 0..<ROUNDS {
+        cell.locked(fn(counts) {
+            for j in 0..<STEPS {
+                counts[0] += (counts[0] ^ j) & 1
+            }
+        })
+    }
+    return 0
+}
+
+main :: fn() -> i32 {
+    cells: Shared<i64[]>[]: []
+    for k in 0..<TASKS {
+        cells.push(shared([i64(0)]))
+    }
+    tasks: Task<i64>[]: []
+    for cell in cells {
+        tasks.push(launch(() -> bump(cell)))
+    }
+    for task in tasks {
+        task.join() else panic("the task was cancelled")
+    }
+    total: i64 = 0
+    for cell in cells {
+        total += cell.locked((counts) -> counts[0])
+    }
+    println("tasks_locked total=${total}")
+    return 0
+}

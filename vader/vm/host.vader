@@ -198,7 +198,8 @@ export dispatch_import :: fn(
         return HostOk { .value = NullVal {} }
     }
     .SchedulerSpawn | .SchedulerPark | .SchedulerWake | .SchedulerSleepFor | .SchedulerCancel
-        | .SchedulerMutexWait | .SchedulerCurrent | .SchedulerIsCancelled | .SchedulerIsLeaving | .SchedulerWatchReadable
+        | .SchedulerMutexWait | .SchedulerParkingLock | .SchedulerParkingUnlock | .SchedulerCurrent
+        | .SchedulerIsCancelled | .SchedulerIsLeaving | .SchedulerWatchReadable
         | .SchedulerWatchExit | .WaitStop | .WaitFor -> {
         message :: "${info.mangled_name}: a thread primitive reached the host dispatch"
         return Trap { .message }
@@ -1318,6 +1319,7 @@ comptime_refusal :: fn(id: bc.RuntimeService) -> string | null = match id {
     .SchedulerMonitorEnter | .SchedulerMonitorGive | .SchedulerMonitorExit -> null
     .SchedulerTaskEnded -> null
     .SchedulerPublish | .SchedulerMutexLock | .SchedulerMutexUnlock | .SchedulerMutexWait -> null
+    .SchedulerParkingLock | .SchedulerParkingUnlock -> null
     .WaitStop | .WaitFor -> null
     // Traps, which the evaluation reports.
     .WasmStreamRead | .WasmFutureWait | .WasmThreadNew | .WasmThreadSuspend | .WasmThreadResumeLater | .WasmThreadYield

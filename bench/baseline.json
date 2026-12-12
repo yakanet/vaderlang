@@ -701,6 +701,30 @@
       "checksum": "tasks_pool done=20000 sum=596075009"
     }
   },
+  "tasks_locked@1": {
+    "vader-native": {
+      "minMs": 41.031167000000096,
+      "checksum": "tasks_locked total=47999992"
+    }
+  },
+  "tasks_locked@2": {
+    "vader-native": {
+      "minMs": 30.059791000000132,
+      "checksum": "tasks_locked total=47999992"
+    }
+  },
+  "tasks_locked@4": {
+    "vader-native": {
+      "minMs": 20.373125000000073,
+      "checksum": "tasks_locked total=47999992"
+    }
+  },
+  "tasks_locked@8": {
+    "vader-native": {
+      "minMs": 16.608375000000024,
+      "checksum": "tasks_locked total=47999992"
+    }
+  },
   "plb2_nqueen": {
     "vader-native": {
       "minMs": 2643.6129159999837,

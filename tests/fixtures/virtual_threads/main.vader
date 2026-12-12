@@ -1,8 +1,8 @@
 // tests/fixtures/virtual_threads: virtual threads under the collector, past the
 // end of their stack, through a panic, inside a call to C, asleep, waiting for
 // stdin or a child, cancelled with the threads they launched, before they start
-// or not, deadlocked, alive when `main` returns, and holding young values under
-// the monitor on several workers.
+// or not, deadlocked, alive when `main` returns, holding young values under the
+// monitor on several workers, and taking locks a waiting thread parks on.
 // `tools/cli_tests/threads` builds it once per profile and runs each case,
 // which `THREADS_CASE` names.
 
@@ -800,6 +800,127 @@ race_young_array :: fn() -> void {
     println("160 races over young arrays")
 }
 
+// Whether `flag` is set within two seconds, spinning.
+set_soon :: fn(flag: AtomicBool) -> bool {
+    started :: monotonic()
+    for !flag.load() && started.since().to_seconds() < 2 {
+    }
+    return flag.load()
+}
+
+// Hold the lock of `mine`, say so through `holding`, and wait for the task
+// holding another cell to say so through `seen`: whether it did.
+holds_until_seen :: fn(mine: Shared<i64[]>, holding: AtomicBool, seen: AtomicBool) -> bool {
+    return mine.locked(fn(cells) -> bool {
+        holding.store(true)
+        return set_soon(seen)
+    })
+}
+
+// Once the other task holds its cell, say so through `seen`, holding the lock of
+// `mine`.
+says_under_its_lock :: fn(mine: Shared<i64[]>, holding: AtomicBool, seen: AtomicBool) -> bool {
+    if !set_soon(holding) {
+        return false
+    }
+    return mine.locked(fn(cells) -> bool {
+        seen.store(true)
+        return true
+    })
+}
+
+// Two tasks hold the locks of two cells at once: each cell has a lock of its own.
+two_cells_at_once :: fn() -> void {
+    first :: shared([i64(0)])
+    second :: shared([i64(0)])
+    holding :: AtomicBool {}
+    seen :: AtomicBool {}
+    holder :: launch(() -> holds_until_seen(first, holding, seen))
+    sayer :: launch(() -> says_under_its_lock(second, holding, seen))
+    sayer.join() else panic("a task was cancelled")
+    held :: holder.join() else panic("a task was cancelled")
+    println(if held { "two cells held at once" } else { "the cells took turns" })
+}
+
+// Hold `parking` across a sleep, with rows made before it and after it.
+holds_asleep :: fn(parking: ParkingLock, phase: AtomicInt) -> i64 {
+    lock(parking)
+    defer unlock(parking)
+    phase.store(1)
+    before :: young_rows()
+    sleep_for(100_000_000)
+    after :: young_rows()
+    check_rows(before)
+    check_rows(after)
+    phase.store(2)
+    return 0
+}
+
+// Take `parking` after `delay` nanoseconds, once its holder is done with it:
+// `phase` reads 2 then.
+takes_after :: fn(parking: ParkingLock, phase: AtomicInt, delay: i64) -> i64 {
+    sleep_for(delay)
+    lock(parking)
+    defer unlock(parking)
+    if phase.load() != 2 {
+        panic("a parking lock taken while its holder slept, at phase ${phase.load()}")
+    }
+    return 0
+}
+
+// A task holds a parking lock across a sleep while another waits for it and the
+// tasks of the workers fill their young generations.
+lock_held_asleep :: fn() -> void {
+    parking :: ParkingLock {}
+    phase :: AtomicInt {}
+    tasks: Task<i64>[]: [launch(() -> holds_asleep(parking, phase))]
+    tasks.push(launch(() -> takes_after(parking, phase, 20_000_000)))
+    for seed in 0..<6 {
+        tasks.push(launch(() -> churn(seed, 200)))
+    }
+    for task in tasks {
+        task.join() else panic("a task was cancelled")
+    }
+    println("the parking lock waited for its holder")
+}
+
+// Hold `parking` for `nanos` nanoseconds.
+holds_for :: fn(parking: ParkingLock, nanos: i64) -> i64 {
+    lock(parking)
+    defer unlock(parking)
+    sleep_for(nanos)
+    return 0
+}
+
+// Wait for `parking`, then count it in `taken`.
+waits_for :: fn(parking: ParkingLock, taken: AtomicInt) -> i64 {
+    lock(parking)
+    defer unlock(parking)
+    taken.fetch_add(1)
+    return 0
+}
+
+// Of two tasks waiting for a parking lock, the first is cancelled: the second
+// takes it once its holder lets it go.
+lock_waiter_cancelled :: fn() -> void {
+    parking :: ParkingLock {}
+    taken :: AtomicInt {}
+    holder :: launch(() -> holds_for(parking, 50_000_000))
+    sleep_for(5_000_000)
+    first :: launch(() -> waits_for(parking, taken))
+    sleep_for(5_000_000)
+    second :: launch(() -> waits_for(parking, taken))
+    sleep_for(5_000_000)
+    first.cancel()
+    holder.join() else panic("the holder was cancelled")
+    second.join() else panic("the second waiter was cancelled")
+    first.join() else {
+        println("a cancelled waiter left the lock to the next: ${taken.load()} took it")
+        return
+    }
+    panic("the cancelled waiter took the lock")
+}
+
 main :: fn() -> i32 {
     case :: get_env("THREADS_CASE") else ""
     match case {
@@ -836,6 +957,9 @@ main :: fn() -> i32 {
         "bursts"                -> bursts()
         "born_under_monitor"    -> born_under_monitor()
         "race_young_array"      -> race_young_array()
+        "two_cells_at_once"     -> two_cells_at_once()
+        "lock_held_asleep"      -> lock_held_asleep()
+        "lock_waiter_cancelled" -> lock_waiter_cancelled()
         _                       -> {
             eprintln("THREADS_CASE: `${case}` names no case")
             return 2

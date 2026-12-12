@@ -627,7 +627,7 @@ service_summary :: fn(service: RuntimeService) -> MemberSummary = match service 
     // Read where their value lies, or take and let go of a mutex its holder
     // alone writes, which no task sees as a write of the value.
     .SchedulerPublish | .SchedulerMutexLock | .SchedulerMutexUnlock
-        | .SchedulerMutexWait -> MemberSummary {
+        | .SchedulerMutexWait | .SchedulerParkingLock | .SchedulerParkingUnlock -> MemberSummary {
         .params = [none()],
     }
 }

@@ -1,0 +1,1 @@
+[10:24] error[T3132] shared block parks: this block holds the lock while it calls `locked`, which may park ; call `locked` before the block, and store its result under the lock

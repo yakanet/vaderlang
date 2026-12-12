@@ -101,6 +101,11 @@ export Runtime :: trait {
     mutex_unlock :: fn<T>(mutex: T) -> void
     /// Let go of `mutex`, park, then take it back.
     mutex_wait :: fn<T>(mutex: T) -> void
+    /// Take `lock`, a `ParkingLock` of `std/runtime/scheduler`, parking while
+    /// another thread holds it.
+    parking_lock :: fn<T>(lock: T) -> void
+    /// Let go of `lock`.
+    parking_unlock :: fn<T>(lock: T) -> void
 
     // ---- waits on a descriptor ------------------------------------------
 

@@ -432,9 +432,12 @@ below are the defaults of `runtime/c/vader.h`.
   store of a pointer into an object, and a minor visits only the dirty cards, not
   the whole old generation
   ([ADR 0105](adr/0105-a-major-leaves-the-card-table-as-its-minor-left-it.md)).
-  An object born in old under a monitor or a mutex is written with no barrier:
-  its cards are dirty from its birth, and a minor of its worker before it is
-  published scans it whole.
+  An object born in old under a lock (the monitor, a mutex, a parking lock) is
+  written with no barrier: its cards are dirty from its birth, and a minor of its
+  worker before it is published scans it whole. A thread that parks holding a
+  parking lock publishes what it allocated under it, and allocates in old again
+  as it comes back
+  ([ADR 0213](adr/0213-a-shared-value-has-a-lock-of-its-own.md)).
 
 **Collections.** A **major** marks what is live in the old generation and frees
 the rest in place. It runs after a minor once the old generation and the atoms'

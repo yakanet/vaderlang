@@ -1068,6 +1068,8 @@ shim_body :: fn(imp: BcImport, types: BcType[]) -> CStatement[] {
     .SchedulerMutexLock     -> return [perform("vader_scheduler_mutex_lock", [a0])]
     .SchedulerMutexUnlock   -> return [perform("vader_scheduler_mutex_unlock", [a0])]
     .SchedulerMutexWait     -> return [perform("vader_scheduler_mutex_wait", [a0])]
+    .SchedulerParkingLock   -> return [perform("vader_scheduler_parking_lock", [a0])]
+    .SchedulerParkingUnlock -> return [perform("vader_scheduler_parking_unlock", [a0])]
     // std/runtime/wait: a read or a write that parks (`runtime/c/rt/scheduler.c`).
     .WaitStop               -> return [perform("vader_scheduler_stop_waiting", [a0])]
     .WaitFor                -> {

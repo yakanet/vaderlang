@@ -432,6 +432,31 @@ UNDER_THE_MONITOR: [string, string][]: [
     ["race_young_array", "160 races over young arrays\n"],
 ]
 
+// The cases where a thread waits for a parking lock, and what each prints.
+PARKING_LOCKS: [string, string][]: [
+    ["lock_held_asleep", "the parking lock waited for its holder\n"],
+    ["lock_waiter_cancelled", "a cancelled waiter left the lock to the next: 1 took it\n"],
+]
+
+@test
+test_a_thread_waiting_for_a_parking_lock_parks_until_its_holder_lets_it_go :: fn() -> void {
+    for case in PARKING_LOCKS {
+        expect_clean(case.0, case.1)
+        expect_clean(case.0, case.1, SMALL_YOUNG_ON_EIGHT)
+    }
+}
+
+// Only a native build runs threads on several workers.
+@test
+test_two_shared_values_are_locked_at_once :: fn() -> void {
+    for engine in [Engine.Debug, Engine.Release] {
+        ran :: run_case(engine, "two_cells_at_once", [["VADER_THREADS", "8"]]) else continue
+        said :: "`two_cells_at_once` on ${engine_name(engine)}: exit ${ran.exit}\n${ran.stderr}"
+        assert(ran.exit == 0 && ran.stderr == "", said)
+        assert_eq(ran.stdout, "two cells held at once\n")
+    }
+}
+
 // Only a native build runs threads on several workers.
 @test
 test_an_object_born_under_the_monitor_keeps_the_young_values_it_holds :: fn() -> void {

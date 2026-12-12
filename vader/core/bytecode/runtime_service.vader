@@ -80,6 +80,10 @@ export RuntimeService :: enum(ServiceFacts) {
     SchedulerMutexLock    { .member = "mutex_lock", .during_call = .MayCollect },
     SchedulerMutexUnlock  { .member = "mutex_unlock", .during_call = .NothingMoves },
     SchedulerMutexWait    { .member = "mutex_wait", .during_call = .Suspends },
+    // A thread that waits for a parking lock parks, and the others run ; taking
+    // it empties the young generation of the worker.
+    SchedulerParkingLock   { .member = "parking_lock", .during_call = .Suspends },
+    SchedulerParkingUnlock { .member = "parking_unlock", .during_call = .NothingMoves },
     // std/runtime/wait: a read or a write that suspends while another thread runs
     WaitStop { .member = "stop_waiting", .during_call = .NothingMoves },
     WaitFor  { .member = "wait_for", .during_call = .Suspends },

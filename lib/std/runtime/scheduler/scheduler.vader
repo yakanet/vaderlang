@@ -197,9 +197,9 @@ export publish :: fn<T>(value: T) -> void = Runtime.publish(value)
 /// allocates is readable from every system thread.
 ///
 /// It serves the standard library, for a short body over a value's state: it
-/// is not reentrant, and it is a leaf. Its holder takes no other mutex and not
-/// the monitor, and does not park: `wait` lets it go to park. A thread may hold
-/// the monitor when it takes one.
+/// is not reentrant, and it is a leaf. Its holder takes no other mutex, nor the
+/// monitor or a parking lock, and does not park: `wait` lets it go to park. A
+/// thread may hold the monitor or a parking lock when it takes one.
 export Mutex :: struct {
     /// Free, held, or held while another system thread waits for it: the
     /// runtime alone reads and writes it.
@@ -228,6 +228,35 @@ export unlock :: fn(mutex: Mutex) -> void = Runtime.mutex_unlock(mutex)
 /// @param mutex  a mutex the running thread holds.
 @target
 export wait :: fn(mutex: Mutex) -> void = Runtime.mutex_wait(mutex)
+
+/// An exclusive lock over a value several tasks share, which one thread holds
+/// at a time, whichever system thread runs it: a `Shared` has one. A thread
+/// that waits for it parks, and its system thread runs other threads
+/// meanwhile ; its holder may park too, and keeps it.
+///
+/// It is not reentrant: a thread that takes it twice waits for itself. A
+/// thread that holds a mutex does not take it. What the holder allocates is
+/// readable from every system thread once it lets it go, and so is what it
+/// made before it took it.
+export ParkingLock :: struct {
+    /// Free, held, or held while another thread waits for it: the runtime
+    /// alone reads and writes it.
+    @internal
+    word: u32 = 0
+}
+
+/// Take `parking` for the running thread, parking while another holds it.
+///
+/// @param parking  the lock of the value the thread reads or writes.
+/// @error          stops the program when the running thread holds a mutex.
+export lock :: fn(parking: ParkingLock) -> void = Runtime.parking_lock(parking)
+
+/// Let go of `parking`, and wake a thread waiting for it.
+///
+/// @param parking  a lock the running thread holds.
+/// @error          stops the program when the running thread holds no
+///                 parking lock.
+export unlock :: fn(parking: ParkingLock) -> void = Runtime.parking_unlock(parking)
 
 // ---- gates ----------------------------------------------------------------
 

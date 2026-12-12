@@ -2,10 +2,11 @@
 //
 // A value tasks only read needs nothing: the task check lets every task read it.
 // A value several tasks write goes in a `Shared`, reached through `locked` only, or
-// is an `AtomicInt` / `AtomicBool`. Both hold the monitor of `std/runtime/scheduler`,
-// which one task holds at a time, whatever system thread runs it: a `locked` body
-// runs to its end, since nothing may park there, and an atomic operation is one
-// step.
+// is an `AtomicInt` / `AtomicBool`. A `Shared` has a lock of its own, which one task
+// holds at a time, whatever system thread runs it: a task waiting for it parks, and
+// a `locked` body runs to its end, since nothing may park there, not even another
+// `locked`. An atomic operation holds the monitor of `std/runtime/scheduler`, and is
+// one step.
 
 module "std/task"
 
@@ -14,6 +15,8 @@ import "std/runtime/scheduler"
 /// A value several tasks share, each reaching it through `locked`.
 @task_shared
 export Shared :: struct<T> {
+    @internal
+    guard: ParkingLock = ParkingLock {}
     @internal
     value: T
 }
@@ -34,11 +37,12 @@ export shared :: fn<T>(value: T) -> Shared<T> {
     return cell
 }
 
-/// Run `body` on the value of `cell`, holding its lock.
+/// Run `body` on the value of `cell`, holding its lock, once no other task holds
+/// it: a task that waits for it parks.
 ///
 /// `body` must not park, and nothing it reaches of the value may outlive it: the
-/// task check refuses a `send`, a `join` or a `receive` in it, and a part of the
-/// value it stores elsewhere.
+/// task check refuses a `send`, a `join`, a `receive` or another `locked` in it,
+/// and a part of the value it stores elsewhere.
 ///
 /// @param cell  the shared value.
 /// @param body  what to do with the value.
@@ -46,10 +50,10 @@ export shared :: fn<T>(value: T) -> Shared<T> {
 /// @example
 ///   names :: shared(["ada"])
 ///   names.locked((all) -> all.len())   // 1
-@task_primitive(exclusive = "body", guards = "value")
+@task_primitive(exclusive = "body", guards = "value", parks = true)
 export locked :: fn<T, R>(cell: Shared<T>, body: fn(T) -> R) -> R {
-    monitor_enter_to_publish()
-    defer monitor_exit()
+    lock(cell.guard)
+    defer unlock(cell.guard)
     return body(cell.value)
 }
 

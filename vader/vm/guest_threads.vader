@@ -52,6 +52,9 @@ GuestThreads :: struct {
     waiter: i64 = -1
     /// The register file of the entry while it runs.
     entry_machine: RegMachine | null = null
+    /// The threads waiting for a parking lock, whichever: each tries its own
+    /// again when one is let go.
+    lock_waiters: i64[] = []
 }
 
 @singleton
@@ -70,6 +73,8 @@ serve_thread_primitive :: fn(
 ) -> HostCallResult | null = match id {
     .SchedulerSpawn -> start_guest_thread(state, args, origin, is_comptime, debug_controller(m))
     .SchedulerPark | .SchedulerMutexWait -> parked()
+    .SchedulerParkingLock -> take_parking_lock(args[0], origin)
+    .SchedulerParkingUnlock -> let_go_parking_lock(args[0], origin)
     .SchedulerWake -> on_i64(args[0], origin, "wake", (n) -> wake(n))
     .SchedulerSleepFor -> on_i64(args[0], origin, "sleep_for", (n) -> sleep_for(n))
     .SchedulerWatchReadable -> on_i64(args[0], origin, "watch_readable", (n) -> watch_readable(n))
@@ -138,6 +143,54 @@ parked :: fn() -> HostCallResult {
     park()
     return void_result()
 }
+
+// Take the guest's `ParkingLock` `lock`, parking while another guest thread holds
+// it: one thread of the OS runs them all, so nothing comes between the read of
+// its word and the park.
+take_parking_lock :: fn(lock: Value, origin: i32) -> HostCallResult {
+    if lock !is StructVal {
+        return not_a_lock("parking_lock", origin)
+    }
+    for is_held(lock) {
+        await_parking_lock(guest_threads())
+    }
+    lock.fields[0] = I32Val(1)
+    return void_result()
+}
+
+// Park once among the threads waiting for a parking lock.
+await_parking_lock :: fn(threads: GuestThreads) -> void {
+    me :: current_thread()
+    threads.lock_waiters.push(me)
+    defer threads.lock_waiters.remove_value(me)
+    park()
+}
+
+// Let go of the guest's `ParkingLock` `lock`, and wake the threads waiting for one.
+let_go_parking_lock :: fn(lock: Value, origin: i32) -> HostCallResult {
+    if lock !is StructVal {
+        return not_a_lock("parking_unlock", origin)
+    }
+    lock.fields[0] = I32Val(0)
+    for thread in guest_threads().lock_waiters {
+        wake(thread)
+    }
+    return void_result()
+}
+
+// Whether the word of the guest's lock `lock` says it is held: a `u32` field holds
+// an `I32Val`.
+is_held :: fn(lock: StructVal) -> bool {
+    word :: lock.fields[0]
+    if word is I32Val {
+        return i32(word) != 0
+    }
+    return false
+}
+
+// The trap of the primitive `name` handed something other than a lock.
+not_a_lock :: fn(name: string, origin: i32) -> HostCallResult =
+    Trap { .message = "${name}: not a lock, at ${origin}" }
 
 // Run the host's own `primitive` on the `i64` the guest handed it, which a trap
 // names as `name`.

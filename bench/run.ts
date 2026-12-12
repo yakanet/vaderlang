@@ -87,6 +87,7 @@ const WORKLOADS: readonly Workload[] = [
   { name: "tasks_compute",  description: "16 tasks search 2 M Collatz chains, no allocation",    outputMatch: "tasks_compute", maxRuns: 5, threads: [1, 2, 4, 8] },
   { name: "tasks_alloc",    description: "16 tasks build and join 480 k short strings",          outputMatch: "tasks_alloc",   maxRuns: 5, threads: [1, 2, 4, 8] },
   { name: "tasks_pool",     description: "8 workers take 20 k jobs from one channel",            outputMatch: "tasks_pool",    maxRuns: 5, threads: [1, 2, 4, 8] },
+  { name: "tasks_locked",   description: "8 tasks run 160 k bodies, each under its own lock",   outputMatch: "tasks_locked",  maxRuns: 5, threads: [1, 2, 4, 8] },
   // plb2 (github.com/attractivechaos/plb2) at its published sizes, so the rows
   // compare with its own tables: one to three seconds a run.
   { name: "plb2_nqueen", description: "plb2: count the 15-queens solutions by bitmask backtracking",  outputMatch: "plb2_nqueen", maxRuns: 5 },

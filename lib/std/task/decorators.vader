@@ -3,9 +3,9 @@
 // The body of a primitive shares a task's state with the threads of the scheduler,
 // which no task may race on: the task check reads its decorator instead of its body.
 // What a primitive does is a contract of the runtime, not a property of its code
-// (`locked` runs its body alone only because the scheduler never preempts it), so it
-// is said where the primitive is declared. Both decorators are private: no other
-// module can claim to be a primitive.
+// (`locked` runs its body alone because the runtime gives its lock to one task at a
+// time), so it is said where the primitive is declared. Both decorators are private:
+// no other module can claim to be a primitive.
 //
 // A field names a parameter of the primitive, or a field of the struct the primitive
 // is lent first, by its name; `""` names none. The check stops the compiler on a name

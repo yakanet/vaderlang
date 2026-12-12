@@ -1360,6 +1360,11 @@ typedef struct {
      * `vader_scheduler_mutex_wait`, which takes it back as the thread returns
      * there or before the defers of its cancellation run: NULL otherwise. */
     void**            mutex_away;
+    /* How many parking locks it holds, and the root that holds the one it
+     * parks to wait for, which the unwinding of a cancellation reads
+     * (`vader_parking_give_up`): NULL otherwise. */
+    uint32_t          parking_locks;
+    void**            parking_wait;
 } vader_thread_state_t;
 
 /* A bump region: objects from `base` up to `cur`, room up to `end`. */
@@ -1449,14 +1454,13 @@ typedef struct vader_worker {
     char**                       gray_stack;
     size_t                       gray_len;
     size_t                       gray_cap;
-    /* What the thread it runs holds over shared state: the monitor, a mutex,
-     * as the bits `VADER_HOLDS_MONITOR` and `VADER_HOLDS_MUTEX` (rt/internal.h).
-     * Either one, it allocates in the old generation, which keeps its young one
-     * empty. */
+    /* What the thread it runs holds over shared state: the monitor, a mutex, a
+     * parking lock, as the bits `VADER_HOLDS_*` (rt/internal.h). Any one, it
+     * allocates in the old generation, which keeps its young one empty. */
     uint8_t                      in_monitor;
-    /* What it allocated in old under the monitor or a mutex: unmarked, so that
-     * no scan reads them before they are whole, until it lets them go. Its
-     * minors scan them meanwhile (`vader_gc_scan_monitor_born`). */
+    /* What it allocated in old under a lock: unmarked, so that no scan reads
+     * them before they are whole, until it lets them go. Its minors scan them
+     * meanwhile (`vader_gc_scan_monitor_born`). */
     char**                       monitor_born;
     size_t                       monitor_born_len;
     size_t                       monitor_born_cap;
@@ -1782,6 +1786,11 @@ static inline void vader_scheduler_mutex_unlock(void* mutex) {
 /* Let go of `mutex`, park, then take it back; a thread cancelled meanwhile
  * takes it back before its defers run. */
 void    vader_scheduler_mutex_wait(void* mutex);
+/* Take and let go of `lock`, a `ParkingLock` of `std/runtime/scheduler`: a
+ * thread that waits for it parks, and its holder may park. It is not
+ * reentrant, and a thread that holds a mutex does not take it. */
+void    vader_scheduler_parking_lock(void* lock);
+void    vader_scheduler_parking_unlock(void* lock);
 /* Whether the running thread was cancelled: one cancelled before it started
  * runs its entry all the same, which asks. */
 bool    vader_scheduler_is_cancelled(void);

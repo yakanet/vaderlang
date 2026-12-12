@@ -1,0 +1,12 @@
+// T3132 : the block run under the lock of one shared value takes the lock of
+// another, which parks while the first is held.
+module "snippet"
+
+import "std/task"
+
+main :: fn() -> i32 {
+    hits :: shared([0])
+    misses :: shared([0])
+    hits.locked((h) -> misses.locked((m) -> h[0] + m[0]))
+    return 0
+}
