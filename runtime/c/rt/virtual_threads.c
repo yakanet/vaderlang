@@ -18,7 +18,7 @@
 
 #include "internal.h"
 
-_Thread_local vader_worker_t vader_worker;
+_Thread_local vader_worker_t vader_worker_storage;
 
 #if defined(_WIN32)
 #  define VADER_VIRTUAL_THREAD_SUPPORTED 1

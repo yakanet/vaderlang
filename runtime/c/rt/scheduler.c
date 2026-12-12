@@ -1382,6 +1382,7 @@ static void vader_scheduler_loop(void) {
 /* What a worker of the pool other than the main thread runs: `arg` is its
  * index. Its scheduler holds its lock from then on. */
 static void vader_scheduler_worker_main(void* arg) {
+    vader_worker_bind();
     vader_worker.index = (uint32_t) (uintptr_t) arg;
     vader_virtual_thread_init_worker();
     vader_scheduler_lock_global();

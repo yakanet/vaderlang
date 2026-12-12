@@ -354,6 +354,9 @@ static void vader_virtual_thread_each_unstarted(void (*fn)(const vader_virtual_t
  * thread has one from the start. One thread is the scheduler's, which runs
  * `vader_scheduler_loop` and which a thread switches to when it ends. */
 
+/* Make the calling system thread's storage the worker `vader_worker` reads:
+ * first thing on a system thread that runs Vader code. */
+static void vader_worker_bind(void);
 /* Make the scheduler's thread, once. */
 static void vader_virtual_thread_start_scheduler(void);
 /* Several workers start: the pool of records takes a lock of its own. */

@@ -381,10 +381,13 @@ vader_array_t* vader_c_elements(uint32_t type_index, int64_t address, int64_t co
     return array;
 }
 
+/* The storage of a system thread the program did not start is empty, its
+ * `cards` NULL; bound, it is what the trap below reads as `vader_worker`. */
 void vader_callback_check_thread(const char* name) {
-    if (vader_worker.cards != NULL) {
+    if (vader_worker_storage.cards != NULL) {
         return;
     }
+    vader_worker_bind();
     char message[256];
     snprintf(message, sizeof message,
              "C called the Vader function `%s` from a thread that is not one of the program's", name);
