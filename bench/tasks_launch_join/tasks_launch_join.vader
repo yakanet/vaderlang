@@ -1,0 +1,40 @@
+// Tasks on several cores, launched one at a time: eight chains each launch a
+// tiny task and join it at once, again and again. A chain has no parallelism of
+// its own, the eight chains do: a runtime that runs each task where its
+// launcher waits keeps every chain on one core, and the run time divides by the
+// cores up to eight (`VADER_THREADS`). What it measures is the cost of a task
+// and where the runtime puts it.
+
+module "main"
+
+import "std/abort"
+import "std/console"
+import "std/task"
+
+CHAINS: i64: 8
+TASKS: i64: 50_000
+
+tiny :: fn(n: i64) -> i64 = n * 3 + 1
+
+/// Launch `TASKS` tasks one after the other, joining each before the next.
+chain :: fn(base: i64) -> i64 {
+    sum: i64 = 0
+    for i in 0..<TASKS {
+        child :: launch(() -> tiny(base + i))
+        sum += child.join() else panic("a task was cancelled")
+    }
+    return sum
+}
+
+main :: fn() -> i32 {
+    chains: Task<i64>[]: []
+    for c in 0..<CHAINS {
+        chains.push(launch(() -> chain(c * TASKS)))
+    }
+    total: i64 = 0
+    for c in chains {
+        total += c.join() else panic("a chain was cancelled")
+    }
+    println("tasks_launch_join launched=${CHAINS * TASKS} total=${total}")
+    return 0
+}

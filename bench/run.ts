@@ -88,6 +88,10 @@ const WORKLOADS: readonly Workload[] = [
   { name: "tasks_alloc",    description: "16 tasks build and join 480 k short strings",          outputMatch: "tasks_alloc",   maxRuns: 5, threads: [1, 2, 4, 8] },
   { name: "tasks_pool",     description: "8 workers take 20 k jobs from one channel",            outputMatch: "tasks_pool",    maxRuns: 5, threads: [1, 2, 4, 8] },
   { name: "tasks_locked",   description: "8 tasks run 160 k bodies, each under its own lock",   outputMatch: "tasks_locked",  maxRuns: 5, threads: [1, 2, 4, 8] },
+  { name: "tasks_launch_join",   description: "8 chains each launch and join 50 k tiny tasks",          outputMatch: "tasks_launch_join",   maxRuns: 5, threads: [1, 2, 4, 8] },
+  { name: "tasks_divide",        description: "divide and conquer over 2 M terms, 16 k tasks",          outputMatch: "tasks_divide",        maxRuns: 5, threads: [1, 2, 4, 8] },
+  { name: "tasks_shifting_load", description: "64 servers, 8 random ones busy each of 200 rounds",      outputMatch: "tasks_shifting_load", maxRuns: 5, threads: [1, 2, 4, 8] },
+  { name: "tasks_many_waiting",  description: "10 k parked tasks woken 20 times each",                  outputMatch: "tasks_many_waiting",  maxRuns: 5, threads: [1, 2, 4, 8] },
   // plb2 (github.com/attractivechaos/plb2) at its published sizes, so the rows
   // compare with its own tables: one to three seconds a run.
   { name: "plb2_nqueen", description: "plb2: count the 15-queens solutions by bitmask backtracking",  outputMatch: "plb2_nqueen", maxRuns: 5 },

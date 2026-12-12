@@ -725,6 +725,294 @@
       "checksum": "tasks_locked total=47999992"
     }
   },
+  "tasks_launch_join@1": {
+    "vader-native": {
+      "minMs": 102.02499999999986,
+      "checksum": "tasks_launch_join launched=400000 total=239999800000"
+    },
+    "bun-ts": {
+      "minMs": 26.029833999999937,
+      "checksum": "tasks_launch_join launched=400000 total=239999800000"
+    },
+    "go": {
+      "minMs": 79.66637500000024,
+      "checksum": "tasks_launch_join launched=400000 total=239999800000"
+    },
+    "java": {
+      "minMs": 318.2567079999999,
+      "checksum": "tasks_launch_join launched=400000 total=239999800000"
+    }
+  },
+  "tasks_launch_join@2": {
+    "vader-native": {
+      "minMs": 773.7165420000001,
+      "checksum": "tasks_launch_join launched=400000 total=239999800000"
+    },
+    "bun-ts": {
+      "minMs": 26.19170900000063,
+      "checksum": "tasks_launch_join launched=400000 total=239999800000"
+    },
+    "go": {
+      "minMs": 61.31670900000063,
+      "checksum": "tasks_launch_join launched=400000 total=239999800000"
+    },
+    "java": {
+      "minMs": 361.9509170000001,
+      "checksum": "tasks_launch_join launched=400000 total=239999800000"
+    }
+  },
+  "tasks_launch_join@4": {
+    "vader-native": {
+      "minMs": 1648.3822910000017,
+      "checksum": "tasks_launch_join launched=400000 total=239999800000"
+    },
+    "bun-ts": {
+      "minMs": 27.37883299999885,
+      "checksum": "tasks_launch_join launched=400000 total=239999800000"
+    },
+    "go": {
+      "minMs": 42.97008300000016,
+      "checksum": "tasks_launch_join launched=400000 total=239999800000"
+    },
+    "java": {
+      "minMs": 370.4100409999992,
+      "checksum": "tasks_launch_join launched=400000 total=239999800000"
+    }
+  },
+  "tasks_launch_join@8": {
+    "vader-native": {
+      "minMs": 3893.143750000003,
+      "checksum": "tasks_launch_join launched=400000 total=239999800000"
+    },
+    "bun-ts": {
+      "minMs": 26.73700000000099,
+      "checksum": "tasks_launch_join launched=400000 total=239999800000"
+    },
+    "go": {
+      "minMs": 46.595375000004424,
+      "checksum": "tasks_launch_join launched=400000 total=239999800000"
+    },
+    "java": {
+      "minMs": 277.6299999999974,
+      "checksum": "tasks_launch_join launched=400000 total=239999800000"
+    }
+  },
+  "tasks_divide@1": {
+    "vader-native": {
+      "minMs": 132.38670799999818,
+      "checksum": "tasks_divide count=2097152 sum=485141783"
+    },
+    "bun-ts": {
+      "minMs": 592.8396670000002,
+      "checksum": "tasks_divide count=2097152 sum=485141783"
+    },
+    "go": {
+      "minMs": 63.88570900000195,
+      "checksum": "tasks_divide count=2097152 sum=485141783"
+    },
+    "java": {
+      "minMs": 139.5046250000014,
+      "checksum": "tasks_divide count=2097152 sum=485141783"
+    }
+  },
+  "tasks_divide@2": {
+    "vader-native": {
+      "minMs": 3119.452250000002,
+      "checksum": "tasks_divide count=2097152 sum=485141783"
+    },
+    "bun-ts": {
+      "minMs": 592.226582999996,
+      "checksum": "tasks_divide count=2097152 sum=485141783"
+    },
+    "go": {
+      "minMs": 34.10304200000246,
+      "checksum": "tasks_divide count=2097152 sum=485141783"
+    },
+    "java": {
+      "minMs": 126.80016699999396,
+      "checksum": "tasks_divide count=2097152 sum=485141783"
+    }
+  },
+  "tasks_divide@4": {
+    "vader-native": {
+      "minMs": 940.7519579999935,
+      "checksum": "tasks_divide count=2097152 sum=485141783"
+    },
+    "bun-ts": {
+      "minMs": 592.8039590000117,
+      "checksum": "tasks_divide count=2097152 sum=485141783"
+    },
+    "go": {
+      "minMs": 19.956208000003244,
+      "checksum": "tasks_divide count=2097152 sum=485141783"
+    },
+    "java": {
+      "minMs": 108.60854200000176,
+      "checksum": "tasks_divide count=2097152 sum=485141783"
+    }
+  },
+  "tasks_divide@8": {
+    "vader-native": {
+      "minMs": 342.57387500000186,
+      "checksum": "tasks_divide count=2097152 sum=485141783"
+    },
+    "bun-ts": {
+      "minMs": 593.3054580000025,
+      "checksum": "tasks_divide count=2097152 sum=485141783"
+    },
+    "go": {
+      "minMs": 13.002416999996058,
+      "checksum": "tasks_divide count=2097152 sum=485141783"
+    },
+    "java": {
+      "minMs": 93.92983300000196,
+      "checksum": "tasks_divide count=2097152 sum=485141783"
+    }
+  },
+  "tasks_shifting_load@1": {
+    "vader-native": {
+      "minMs": 262.49041600000055,
+      "checksum": "tasks_shifting_load served=1600 sum=577406384"
+    },
+    "bun-ts": {
+      "minMs": 1548.6381249999977,
+      "checksum": "tasks_shifting_load served=1600 sum=577406384"
+    },
+    "go": {
+      "minMs": 262.67699999999604,
+      "checksum": "tasks_shifting_load served=1600 sum=577406384"
+    },
+    "java": {
+      "minMs": 301.28008299999055,
+      "checksum": "tasks_shifting_load served=1600 sum=577406384"
+    }
+  },
+  "tasks_shifting_load@2": {
+    "vader-native": {
+      "minMs": 174.5023749999964,
+      "checksum": "tasks_shifting_load served=1600 sum=577406384"
+    },
+    "bun-ts": {
+      "minMs": 974.1800840000069,
+      "checksum": "tasks_shifting_load served=1600 sum=577406384"
+    },
+    "go": {
+      "minMs": 138.75187500000175,
+      "checksum": "tasks_shifting_load served=1600 sum=577406384"
+    },
+    "java": {
+      "minMs": 186.05554199998733,
+      "checksum": "tasks_shifting_load served=1600 sum=577406384"
+    }
+  },
+  "tasks_shifting_load@4": {
+    "vader-native": {
+      "minMs": 136.5346669999999,
+      "checksum": "tasks_shifting_load served=1600 sum=577406384"
+    },
+    "bun-ts": {
+      "minMs": 679.5702919999894,
+      "checksum": "tasks_shifting_load served=1600 sum=577406384"
+    },
+    "go": {
+      "minMs": 80.89533400000073,
+      "checksum": "tasks_shifting_load served=1600 sum=577406384"
+    },
+    "java": {
+      "minMs": 132.1388750000042,
+      "checksum": "tasks_shifting_load served=1600 sum=577406384"
+    }
+  },
+  "tasks_shifting_load@8": {
+    "vader-native": {
+      "minMs": 98.64737500000047,
+      "checksum": "tasks_shifting_load served=1600 sum=577406384"
+    },
+    "bun-ts": {
+      "minMs": 502.91454199998407,
+      "checksum": "tasks_shifting_load served=1600 sum=577406384"
+    },
+    "go": {
+      "minMs": 52.90237500000512,
+      "checksum": "tasks_shifting_load served=1600 sum=577406384"
+    },
+    "java": {
+      "minMs": 105.24566700001014,
+      "checksum": "tasks_shifting_load served=1600 sum=577406384"
+    }
+  },
+  "tasks_many_waiting@1": {
+    "vader-native": {
+      "minMs": 495.02270799997495,
+      "checksum": "tasks_many_waiting answered=200000 sum=998295667"
+    },
+    "bun-ts": {
+      "minMs": 34.4910830000008,
+      "checksum": "tasks_many_waiting answered=200000 sum=998295667"
+    },
+    "go": {
+      "minMs": 53.16041700000642,
+      "checksum": "tasks_many_waiting answered=200000 sum=998295667"
+    },
+    "java": {
+      "minMs": 307.8835839999956,
+      "checksum": "tasks_many_waiting answered=200000 sum=998295667"
+    }
+  },
+  "tasks_many_waiting@2": {
+    "vader-native": {
+      "minMs": 7683.790915999998,
+      "checksum": "tasks_many_waiting answered=200000 sum=998295667"
+    },
+    "bun-ts": {
+      "minMs": 35.89549999998417,
+      "checksum": "tasks_many_waiting answered=200000 sum=998295667"
+    },
+    "go": {
+      "minMs": 47.231291000003694,
+      "checksum": "tasks_many_waiting answered=200000 sum=998295667"
+    },
+    "java": {
+      "minMs": 436.50083299999824,
+      "checksum": "tasks_many_waiting answered=200000 sum=998295667"
+    }
+  },
+  "tasks_many_waiting@4": {
+    "vader-native": {
+      "minMs": 2280.904292000021,
+      "checksum": "tasks_many_waiting answered=200000 sum=998295667"
+    },
+    "bun-ts": {
+      "minMs": 35.68337499999325,
+      "checksum": "tasks_many_waiting answered=200000 sum=998295667"
+    },
+    "go": {
+      "minMs": 44.99008300001151,
+      "checksum": "tasks_many_waiting answered=200000 sum=998295667"
+    },
+    "java": {
+      "minMs": 370.05850000001374,
+      "checksum": "tasks_many_waiting answered=200000 sum=998295667"
+    }
+  },
+  "tasks_many_waiting@8": {
+    "vader-native": {
+      "minMs": 1774.3537080000096,
+      "checksum": "tasks_many_waiting answered=200000 sum=998295667"
+    },
+    "bun-ts": {
+      "minMs": 36.445624999993015,
+      "checksum": "tasks_many_waiting answered=200000 sum=998295667"
+    },
+    "go": {
+      "minMs": 55.436458000011044,
+      "checksum": "tasks_many_waiting answered=200000 sum=998295667"
+    },
+    "java": {
+      "minMs": 609.8257080000185,
+      "checksum": "tasks_many_waiting answered=200000 sum=998295667"
+    }
+  },
   "plb2_nqueen": {
     "vader-native": {
       "minMs": 2643.6129159999837,

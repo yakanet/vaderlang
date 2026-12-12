@@ -1,0 +1,47 @@
+// Tasks on several cores, divide and conquer: a sum over two million integers
+// splits its range in two until a piece holds `GRAIN` of them, launching a task
+// for the left half and computing the right half itself. The tree holds 16 k
+// small tasks that may all run side by side: a runtime that lets an idle core
+// take the pending halves of a busy one divides the run time by the cores
+// (`VADER_THREADS`).
+
+module "main"
+
+import "std/abort"
+import "std/console"
+import "std/task"
+
+COUNT: i64: 2_097_152
+GRAIN: i64: 128
+STEPS: i64: 16
+MODULUS: i64: 1_000_000_007
+
+/// The term `n`: `STEPS` rounds of a modular recurrence seeded with `n`.
+term :: fn(n: i64) -> i64 {
+    acc: i64 = n
+    for i in 0..<STEPS {
+        acc = (acc * 31 + i) % MODULUS
+    }
+    return acc
+}
+
+/// The sum of the terms in `lo..<hi`, modulo `MODULUS`.
+sum_range :: fn(lo: i64, hi: i64) -> i64 {
+    if hi - lo <= GRAIN {
+        acc: i64 = 0
+        for n in lo..<hi {
+            acc = (acc + term(n)) % MODULUS
+        }
+        return acc
+    }
+    middle :: lo + (hi - lo) / 2
+    left :: launch(() -> sum_range(lo, middle))
+    right :: sum_range(middle, hi)
+    left_sum :: left.join() else panic("a half was cancelled")
+    return (left_sum + right) % MODULUS
+}
+
+main :: fn() -> i32 {
+    println("tasks_divide count=${COUNT} sum=${sum_range(0, COUNT)}")
+    return 0
+}

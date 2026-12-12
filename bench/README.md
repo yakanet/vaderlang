@@ -36,6 +36,10 @@ Every workload lives in its own directory `bench/<name>/` with all four language
 | `tasks_compute`  | tasks on several cores, pure arithmetic          | 16 tasks each find the longest Collatz chain of a slice of the integers | 2 M starts, at 1, 2, 4 and 8 cores |
 | `tasks_alloc`    | tasks on several cores, young-generation churn   | 16 tasks each join four short strings again and again, summing the lengths | 480 k joins, at 1, 2, 4 and 8 cores |
 | `tasks_pool`     | a pool of workers behind two channels            | 8 workers take jobs from one channel, send results on another   | 20 k jobs, at 1, 2, 4 and 8 cores     |
+| `tasks_launch_join` | the cost of a task, and where it runs         | 8 chains each launch a tiny task and join it at once, again and again | 400 k tasks, at 1, 2, 4 and 8 cores |
+| `tasks_divide`   | small tasks that may run side by side            | a sum split in two until 128 terms, the left half a task each time | 2 M terms, 16 k tasks, at 1, 2, 4 and 8 cores |
+| `tasks_shifting_load` | a server whose busy tasks change            | 64 servers on their inboxes, 8 random ones given a long job each round | 200 rounds, at 1, 2, 4 and 8 cores |
+| `tasks_many_waiting` | parks and wakes of many tasks                | 10 k tasks parked on their inboxes, each woken once a round     | 20 rounds, at 1, 2, 4 and 8 cores     |
 | `plb2_nqueen`    | bitmask backtracking, integer ops                | count the solutions of the 15-queens problem                            | N = 15                        |
 | `plb2_matmul`    | f64 multiply-add streaming two rows              | i-k-j multiply of two generated square matrices                         | 1500 × 1500                   |
 | `plb2_sudoku`    | exact-cover search over small-integer tables     | solve hard sudokus, branching on the most constrained constraint        | 20 puzzles × 200              |

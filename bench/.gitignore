@@ -45,3 +45,7 @@ c/
 /tasks_alloc/tasks_alloc
 /tasks_pool/tasks_pool
 /tasks_locked/tasks_locked
+/tasks_launch_join/tasks_launch_join
+/tasks_divide/tasks_divide
+/tasks_shifting_load/tasks_shifting_load
+/tasks_many_waiting/tasks_many_waiting

@@ -1,0 +1,79 @@
+// Tasks on several cores, a server whose load moves: 64 server tasks wait on
+// their own inbox, and each round sends a long job to eight of them, picked at
+// random, then waits for the eight replies. Each round has eight jobs for eight
+// cores, but which servers run them changes from round to round: a runtime that
+// keeps a task on the core it started on runs two or three jobs of a round on
+// one core whenever their servers share it, while one that moves a task to an
+// idle core divides the run time by the cores (`VADER_THREADS`).
+
+module "main"
+
+import "std/abort"
+import "std/console"
+import "std/task"
+
+SERVERS: i64: 64
+ACTIVE: i64: 8
+ROUNDS: i64: 200
+STEPS: i64: 50_000
+MODULUS: i64: 1_000_000_007
+
+/// The job `n`: `STEPS` rounds of a modular recurrence seeded with `n`.
+work :: fn(n: i64) -> i64 {
+    acc: i64 = n
+    for i in 0..<STEPS {
+        acc = (acc * 31 + i) % MODULUS
+    }
+    return acc
+}
+
+/// Do the jobs `inbox` brings until it closes, sending each result on `replies`.
+serve :: fn(inbox: Channel<i64>, replies: Channel<i64>) -> void {
+    for job in inbox {
+        replies.send(work(job))
+    }
+}
+
+/// The next state of a linear congruential generator.
+next_seed :: fn(seed: i64) -> i64 = (seed * 1_103_515_245 + 12_345) % 2_147_483_648
+
+main :: fn() -> i32 {
+    replies :: Channel<i64> { .capacity = ACTIVE }
+    inboxes: Channel<i64>[]: []
+    servers: Task<void>[]: []
+    for _ in 0..<SERVERS {
+        inboxes.push(Channel<i64> { .capacity = 1 })
+    }
+    for inbox in inboxes {
+        servers.push(launch(() -> serve(inbox, replies)))
+    }
+    seed: i64 = 12_345
+    sum: i64 = 0
+    for round in 0..<ROUNDS {
+        picked :: [false] * SERVERS
+        chosen: i64 = 0
+        for chosen < ACTIVE {
+            seed = next_seed(seed)
+            s :: (seed / 65_536) % SERVERS
+            if !picked[s] {
+                picked[s] = true
+                inboxes[s].send(round * SERVERS + s)
+                chosen += 1
+            }
+        }
+        for _ in 0..<ACTIVE {
+            reply :: replies.receive()
+            if reply is i64 {
+                sum = (sum + reply) % MODULUS
+            }
+        }
+    }
+    for inbox in inboxes {
+        inbox.close()
+    }
+    for server in servers {
+        server.join() else panic("a server was cancelled")
+    }
+    println("tasks_shifting_load served=${ROUNDS * ACTIVE} sum=${sum}")
+    return 0
+}

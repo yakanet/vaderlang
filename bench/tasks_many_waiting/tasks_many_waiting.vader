@@ -1,0 +1,60 @@
+// Tasks on several cores, many waiting: 10 000 tasks park on their own inbox,
+// as the connections of a server wait for a request. Each round sends every one
+// of them a value and collects their replies, so each round wakes 10 000 tasks
+// that do a little work and park again. What it measures is the cost of a park
+// and a wake across the cores (`VADER_THREADS`), beside the launch of the
+// 10 000 tasks, once.
+
+module "main"
+
+import "std/abort"
+import "std/console"
+import "std/task"
+
+WAITERS: i64: 10_000
+ROUNDS: i64: 20
+MODULUS: i64: 1_000_000_007
+
+/// Answer each value `inbox` brings until it closes, on `replies`.
+answer :: fn(inbox: Channel<i64>, replies: Channel<i64>) -> void {
+    for value in inbox {
+        replies.send((value * 31 + 7) % MODULUS)
+    }
+}
+
+main :: fn() -> i32 {
+    replies :: Channel<i64> { .capacity = 1_024 }
+    inboxes: Channel<i64>[]: []
+    waiters: Task<void>[]: []
+    for _ in 0..<WAITERS {
+        inboxes.push(Channel<i64> { .capacity = 1 })
+    }
+    for inbox in inboxes {
+        waiters.push(launch(() -> answer(inbox, replies)))
+    }
+    sum: i64 = 0
+    for round in 0..<ROUNDS {
+        // The sends go on while the first replies come back: a reply waits in
+        // the channel, or its waiter parks until the round's receives start.
+        sender :: launch(fn() {
+            for w in 0..<WAITERS {
+                inboxes[w].send(round * WAITERS + w)
+            }
+        })
+        for _ in 0..<WAITERS {
+            reply :: replies.receive()
+            if reply is i64 {
+                sum = (sum + reply) % MODULUS
+            }
+        }
+        sender.join() else panic("the sender was cancelled")
+    }
+    for inbox in inboxes {
+        inbox.close()
+    }
+    for waiter in waiters {
+        waiter.join() else panic("a waiter was cancelled")
+    }
+    println("tasks_many_waiting answered=${ROUNDS * WAITERS} sum=${sum}")
+    return 0
+}
