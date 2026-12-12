@@ -404,6 +404,9 @@ static void vader_virtual_thread_give_back_cold(void);
 
 /* The scheduler's thread: runs the ready threads, never returns. */
 static void vader_scheduler_loop(void);
+/* Call `fn` with each thread no worker started and `ctx`, with every worker's
+ * lock held or the world stopped. */
+static void vader_scheduler_each_unstarted(void (*fn)(int64_t thread, void* ctx), void* ctx);
 /* On an ending thread's stack, once it has run its last defer, holding no lock
  * of the scheduler. */
 static void vader_scheduler_ending(void);

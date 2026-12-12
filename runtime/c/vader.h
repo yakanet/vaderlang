@@ -1407,6 +1407,9 @@ typedef enum {
  * (rt/gc_heap.c). */
 #define VADER_OLD_NUM_CLASSES 64u
 
+/* The free thread records a worker keeps for itself (rt/virtual_threads.c). */
+#define VADER_SPARE_RECORDS 16u
+
 /* What one worker of the runtime, a system thread, holds: each system thread has
  * its own, so a task always reads the state of the worker it runs on. */
 typedef struct vader_worker {
@@ -1484,6 +1487,10 @@ typedef struct vader_worker {
     /* What the atoms it minted hold outside the heap since it last added them
      * to the total (rt/atoms.c). */
     size_t                       atom_bytes;
+    /* Free thread records with a warm stack, which only it takes and gives
+     * back: a thread that ends and the next one it launches skip the pool. */
+    struct vader_virtual_thread* spare[VADER_SPARE_RECORDS];
+    size_t                       spare_len;
 } vader_worker_t;
 
 extern _Thread_local vader_worker_t vader_worker;

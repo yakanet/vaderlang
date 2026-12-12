@@ -780,6 +780,13 @@ static int vader_scheduler_take_unstarted(vader_scheduler_worker_t* me, int64_t*
     return 1;
 }
 
+static void vader_scheduler_each_unstarted(void (*fn)(int64_t thread, void* ctx), void* ctx) {
+    for (uint32_t i = 0; i < g_scheduler_threads; i++) {
+        const vader_scheduler_ring_t* r = &g_scheduler_workers[i].unstarted;
+        for (size_t k = 0; k < r->len; k++) fn(r->items[(r->head + k) & (r->cap - 1u)], ctx);
+    }
+}
+
 /* `me` looked for work; when it `found` some, it rouses another worker to look
  * if threads no worker started still wait, letting its own lock go meanwhile. */
 static void vader_scheduler_arrived(vader_scheduler_worker_t* me, int found) {

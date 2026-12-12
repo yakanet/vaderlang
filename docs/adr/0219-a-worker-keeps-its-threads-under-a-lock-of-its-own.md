@@ -25,8 +25,8 @@ worker.
   over all the threads.
 - **The order is fixed**: the global lock before a worker's, never the other way;
   never two workers' locks, but to walk every thread, under the global lock, all
-  of them in the order of the workers. The records and the free stacks have a
-  leaf lock of their own.
+  of them in the order of the workers. The pool of records and free stacks has
+  a leaf lock of its own.
 - **A sleep or a watch is armed under the global lock before the thread counts
   its park under its own.** A timer fired in between still wakes it: it counts
   for the park it was armed for and for the one before. The park then returns
@@ -66,3 +66,28 @@ Measured on macOS arm64, native release, best of five runs, against 0218:
   locks instead of one.
 - A thread that ends counts down its launcher's children without a lock; only
   the last child of a launcher takes the launcher's lock.
+
+## Amendment (2026-12-12): a launch rarely takes a shared lock
+
+With the locks above, `sample` of `tasks_launch_join` on 8 workers still found
+the threads waiting for a mutex 74 % of their time: the leaf lock of the
+records, taken by every launch and every end, and the list of the threads no
+worker started, which it also guarded.
+
+- **A worker keeps up to 16 free records for itself**, which only it takes and
+  gives back: it takes 8 from the pool's warm ones under one hold of the leaf
+  lock when it has none left, and gives 8 back when it has no room.
+- **The threads no worker started are held in the rings of the scheduler
+  alone.** The collector and the walks over every thread read them there; the
+  leaf lock no longer guards them.
+
+Measured as above, against the first version of this record:
+
+| | 1 worker | 2 | 8 |
+|---|---|---|---|
+| `tasks_launch_join` | 118 -> 120 ms | 381 -> 302 ms | 860 -> 218 ms |
+| `tasks_divide` | 137 -> 139 ms | 47 -> 45 ms | 48 -> 22 ms |
+
+The other benchmarks do not move beyond the noise. A worker now keeps up to 16
+warm stacks beyond the pool's 64.
+
