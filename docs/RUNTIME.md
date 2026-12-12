@@ -477,7 +477,11 @@ runs the ready threads in the order they became ready. A thread launched under
 a lock waits on the worker of the thread that launched it, which runs the newest
 of those once its own threads wait; a worker with nothing to run takes the oldest
 from the worker that has the most waiting
-([ADR 0218](adr/0218-a-launched-task-waits-on-its-launchers-worker.md)). A thread can watch a
+([ADR 0218](adr/0218-a-launched-task-waits-on-its-launchers-worker.md)). Each
+worker keeps its queues and the scheduling state of its threads under a lock of
+its own; one global lock, always taken before a worker's, keeps the sleeps, the
+watches, the waits for parking locks and the end of the program
+([ADR 0219](adr/0219-a-worker-keeps-its-threads-under-a-lock-of-its-own.md)). A thread can watch a
 descriptor until it reads, or a child until it ends, for the length of its next
 park: kqueue follows them on macOS, epoll on Linux, where the end of a child
 reads on a pidfd the runtime opens, and a completion port on Windows. There, a

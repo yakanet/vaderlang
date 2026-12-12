@@ -356,6 +356,8 @@ static void vader_virtual_thread_each_unstarted(void (*fn)(const vader_virtual_t
 
 /* Make the scheduler's thread, once. */
 static void vader_virtual_thread_start_scheduler(void);
+/* Several workers start: the pool of records takes a lock of its own. */
+static void vader_virtual_thread_start_pool(void);
 /* On a system thread of the pool other than the main thread: its own stack
  * runs its scheduler. */
 static void vader_virtual_thread_init_worker(void);
@@ -386,7 +388,8 @@ static int vader_virtual_thread_is_live(int64_t handle);
 static uint32_t vader_virtual_thread_index(int64_t handle);
 /* How many threads have not ended, the main thread and the scheduler's aside. */
 static size_t vader_virtual_thread_count(void);
-/* Call `fn` with each thread that has not ended, the scheduler's aside. */
+/* Call `fn` with each thread that has not ended, the scheduler's aside. The
+ * caller holds the lock of every worker; `fn` takes none. */
 static void vader_virtual_thread_each_live(void (*fn)(int64_t handle));
 /* Give back to the OS the stacks kept past the warm ones. */
 static void vader_virtual_thread_give_back_cold(void);
@@ -401,14 +404,14 @@ static void vader_virtual_thread_give_back_cold(void);
 
 /* The scheduler's thread: runs the ready threads, never returns. */
 static void vader_scheduler_loop(void);
-/* On an ending thread's stack, once it has run its last defer. */
+/* On an ending thread's stack, once it has run its last defer, holding no lock
+ * of the scheduler. */
 static void vader_scheduler_ending(void);
 static int g_scheduler_slow_end;
-/* Take and let go the scheduler's lock, which guards every state of the
- * scheduler and of the threads. A worker holds it from an entry of the
- * scheduler to its return, across the switches in between: a thread a switch
- * goes to lets it go once it returns to its own code. With one worker there is
- * no lock to take. */
+/* Take and let go the lock of the calling worker, which guards its queues and
+ * the threads it runs. A worker holds it from an entry of the scheduler to its
+ * return, across the switches in between: a thread a switch goes to lets it go
+ * once it returns to its own code. With one worker there is no lock to take. */
 static void vader_scheduler_lock(void);
 static void vader_scheduler_unlock(void);
 

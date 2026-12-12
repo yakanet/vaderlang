@@ -85,14 +85,15 @@ typedef struct vader_virtual_thread {
     vader_gc_frame_t entry_frame;
     /* A handle is the generation in the high half and the index in the low
      * one: a record outlives its thread, and a reuse bumps the generation. */
-    uint32_t index;         /* in `g_virtual_thread_records` */
-    uint32_t generation;
+    uint32_t index;         /* in `g_virtual_thread_record_pages` */
+    /* Read without a lock by a worker that wakes or cancels the thread. */
+    _Atomic uint32_t generation;
     size_t   live_slot;     /* in its worker's `live`, or among the unstarted */
     /* The worker that runs it, from its start to its end: the worker of the
      * thread that created it, or the first to take it from the threads no
      * worker started, NULL until then. */
     vader_worker_t* worker;
-    uint8_t  state;
+    _Atomic uint8_t state;
     /* Windows: whether its fiber can run the next thread, which it does from
      * where the last one ended. One that ended deep in its stack cannot. */
     uint8_t  reusable;
@@ -103,10 +104,16 @@ static vader_virtual_thread_t  g_virtual_thread_main;
  * bottom of the main thread's shadow stack, which `main` installs before any
  * other frame. */
 static vader_gc_frame_t* g_virtual_thread_global_frame = NULL;
-/* Every record ever made, never freed, so a handle always reads one. */
-static vader_virtual_thread_t** g_virtual_thread_records = NULL;
-static size_t g_virtual_thread_record_count = 0;
-static size_t g_virtual_thread_record_cap = 0;
+/* Every record ever made, never freed, so a handle always reads one: in pages
+ * that never move, which any worker reads without a lock. */
+#define VADER_VIRTUAL_THREAD_RECORD_PAGE_BITS 10u
+#define VADER_VIRTUAL_THREAD_RECORD_PAGE      (1u << VADER_VIRTUAL_THREAD_RECORD_PAGE_BITS)
+#define VADER_VIRTUAL_THREAD_RECORD_PAGES     16384u
+static vader_virtual_thread_t** g_virtual_thread_record_pages[VADER_VIRTUAL_THREAD_RECORD_PAGES];
+static _Atomic size_t g_virtual_thread_record_count = 0;
+/* Guards the free records, the making of a record and the threads no worker
+ * started. A leaf: nothing else is taken under it. NULL with one worker. */
+static vader_os_lock_t* g_virtual_thread_pool_guard = NULL;
 /* Free records: with a warm stack, with a stack whose pages went back, and
  * with no stack. */
 static vader_virtual_thread_t** g_virtual_thread_warm = NULL;
@@ -119,11 +126,11 @@ static vader_virtual_thread_t** g_virtual_thread_bare = NULL;
 static size_t g_virtual_thread_bare_len = 0;
 static size_t g_virtual_thread_bare_cap = 0;
 /* The threads `vader_virtual_thread_create` started that have not ended. */
-static size_t g_virtual_thread_count = 0;
+static _Atomic size_t g_virtual_thread_count = 0;
 /* The threads no worker started yet, in no order: the scheduler says which
  * worker takes which. The `live_slot` of each is its place here. */
 static vader_virtual_thread_t** g_virtual_thread_unstarted = NULL;
-static size_t g_virtual_thread_unstarted_len = 0;
+static _Atomic size_t g_virtual_thread_unstarted_len = 0;
 static size_t g_virtual_thread_unstarted_cap = 0;
 
 static void vader_virtual_thread_push(vader_virtual_thread_t*** items, size_t* len, size_t* cap,
@@ -140,6 +147,34 @@ static void vader_virtual_thread_push(vader_virtual_thread_t*** items, size_t* l
     (*items)[(*len)++] = t;
 }
 
+static void vader_virtual_thread_pool_lock(void) {
+    if (g_virtual_thread_pool_guard != NULL) vader_os_lock(g_virtual_thread_pool_guard);
+}
+
+static void vader_virtual_thread_pool_unlock(void) {
+    if (g_virtual_thread_pool_guard != NULL) vader_os_unlock(g_virtual_thread_pool_guard);
+}
+
+static vader_virtual_thread_t* vader_virtual_thread_record(uint32_t index) {
+    return g_virtual_thread_record_pages[index >> VADER_VIRTUAL_THREAD_RECORD_PAGE_BITS]
+                                        [index & (VADER_VIRTUAL_THREAD_RECORD_PAGE - 1u)];
+}
+
+/* Give `t` the next index, with the pool's lock held. */
+static void vader_virtual_thread_add_record(vader_virtual_thread_t* t) {
+    size_t index = atomic_load_explicit(&g_virtual_thread_record_count, memory_order_relaxed);
+    size_t page = index >> VADER_VIRTUAL_THREAD_RECORD_PAGE_BITS;
+    if (page >= VADER_VIRTUAL_THREAD_RECORD_PAGES) vader_trap("virtual threads: too many threads at once");
+    if (g_virtual_thread_record_pages[page] == NULL) {
+        g_virtual_thread_record_pages[page] = (vader_virtual_thread_t**) calloc(
+            VADER_VIRTUAL_THREAD_RECORD_PAGE, sizeof(vader_virtual_thread_t*));
+        if (g_virtual_thread_record_pages[page] == NULL) vader_trap("virtual threads: out of memory");
+    }
+    g_virtual_thread_record_pages[page][index & (VADER_VIRTUAL_THREAD_RECORD_PAGE - 1u)] = t;
+    t->index = (uint32_t) index;
+    atomic_store_explicit(&g_virtual_thread_record_count, index + 1u, memory_order_release);
+}
+
 static int64_t vader_virtual_thread_handle(const vader_virtual_thread_t* t) {
     return (int64_t) (((uint64_t) t->generation << 32) | (uint64_t) t->index);
 }
@@ -151,8 +186,8 @@ static uint32_t vader_virtual_thread_index(int64_t handle) {
 /* The thread `handle` names, or NULL once it has ended. */
 static vader_virtual_thread_t* vader_virtual_thread_of(int64_t handle) {
     uint32_t index = vader_virtual_thread_index(handle);
-    if (index >= g_virtual_thread_record_count) return NULL;
-    vader_virtual_thread_t* t = g_virtual_thread_records[index];
+    if (index >= atomic_load_explicit(&g_virtual_thread_record_count, memory_order_acquire)) return NULL;
+    vader_virtual_thread_t* t = vader_virtual_thread_record(index);
     if (t->generation != (uint32_t) ((uint64_t) handle >> 32) || t->state != VADER_VIRTUAL_THREAD_LIVE) return NULL;
     return t;
 }
@@ -435,9 +470,7 @@ static void vader_virtual_thread_init(void) {
     while (bottom != NULL && bottom->prev != NULL) bottom = bottom->prev;
     g_virtual_thread_global_frame = bottom;
     vader_virtual_thread_adopt(&g_virtual_thread_main);
-    g_virtual_thread_main.index = (uint32_t) g_virtual_thread_record_count;
-    vader_virtual_thread_push(&g_virtual_thread_records, &g_virtual_thread_record_count,
-            &g_virtual_thread_record_cap, &g_virtual_thread_main);
+    vader_virtual_thread_add_record(&g_virtual_thread_main);
     vader_virtual_thread_live_add(&g_virtual_thread_main);
 }
 
@@ -454,23 +487,25 @@ static void vader_virtual_thread_init_worker(void) {
  * one given a stack again, or a new one. */
 static vader_virtual_thread_t* vader_virtual_thread_take(vader_fn_t* entry) {
     vader_virtual_thread_t* t = NULL;
+    int bare = 0;
+    vader_virtual_thread_pool_lock();
     if (g_virtual_thread_warm_len > 0u) {
         t = g_virtual_thread_warm[--g_virtual_thread_warm_len];
     } else if (g_virtual_thread_cold_len > 0u) {
         t = g_virtual_thread_cold[--g_virtual_thread_cold_len];
     } else if (g_virtual_thread_bare_len > 0u) {
         t = g_virtual_thread_bare[--g_virtual_thread_bare_len];
-        vader_virtual_thread_reserve(t);
+        bare = 1;
     } else {
         t = (vader_virtual_thread_t*) calloc(1, sizeof(vader_virtual_thread_t));
         if (t == NULL) vader_trap("virtual threads: out of memory");
-        t->index = (uint32_t) g_virtual_thread_record_count;
         t->entry_slot[0] = (void**) &t->entry;
         t->entry_frame = (vader_gc_frame_t) { NULL, 0u, 1u, NULL, t->entry_slot };
-        vader_virtual_thread_push(&g_virtual_thread_records, &g_virtual_thread_record_count,
-                &g_virtual_thread_record_cap, t);
-        vader_virtual_thread_reserve(t);
+        vader_virtual_thread_add_record(t);
+        bare = 1;
     }
+    vader_virtual_thread_pool_unlock();
+    if (bare) vader_virtual_thread_reserve(t);
     t->entry = entry;
     t->saved.gc_top = &t->entry_frame;
     t->saved.monitor_depth = 0u;
@@ -504,18 +539,25 @@ static VADER_NOINLINE void vader_virtual_thread_release_ended(void) {
     t->generation++;
     if (!t->reusable) {
         vader_virtual_thread_give_back(t);
+        vader_virtual_thread_pool_lock();
         vader_virtual_thread_push(&g_virtual_thread_bare, &g_virtual_thread_bare_len,
                 &g_virtual_thread_bare_cap, t);
+        vader_virtual_thread_pool_unlock();
         return;
     }
+    vader_virtual_thread_pool_lock();
     if (g_virtual_thread_warm_len < VADER_VIRTUAL_THREAD_WARM_STACKS) {
         vader_virtual_thread_push(&g_virtual_thread_warm, &g_virtual_thread_warm_len,
                 &g_virtual_thread_warm_cap, t);
+        vader_virtual_thread_pool_unlock();
         return;
     }
+    vader_virtual_thread_pool_unlock();
     vader_virtual_thread_discard(t);
+    vader_virtual_thread_pool_lock();
     vader_virtual_thread_push(&g_virtual_thread_cold, &g_virtual_thread_cold_len,
             &g_virtual_thread_cold_cap, t);
+    vader_virtual_thread_pool_unlock();
 }
 
 /* Leave the running thread for `next`; back here when something switches to
@@ -546,7 +588,6 @@ static void vader_virtual_thread_switch_to(vader_virtual_thread_t* next) {
 
 /* End the running thread `t`: the scheduler frees its stack. */
 static void vader_virtual_thread_finish(vader_virtual_thread_t* t) {
-    vader_scheduler_ending();
     t->state = VADER_VIRTUAL_THREAD_ENDED;
     g_virtual_thread_count--;
     vader_worker.ended = t;
@@ -563,6 +604,7 @@ VADER_VIRTUAL_THREAD_RUN_LINKAGE void vader_virtual_thread_run(vader_virtual_thr
     vader_scheduler_unlock();
     ((vader_box_t (*)(void*)) t->entry->code)(t->entry->env);
     if (VADER_UNLIKELY(g_scheduler_slow_end)) vader_os_sleep_ns(1000000);
+    vader_scheduler_ending();
     vader_scheduler_lock();
     vader_virtual_thread_finish(t);
 #  if !VADER_VIRTUAL_THREAD_FIBERS
@@ -571,6 +613,10 @@ VADER_VIRTUAL_THREAD_RUN_LINKAGE void vader_virtual_thread_run(vader_virtual_thr
 }
 
 /* ---- what the scheduler drives --------------------------------------------- */
+
+static void vader_virtual_thread_start_pool(void) {
+    g_virtual_thread_pool_guard = vader_os_lock_new();
+}
 
 static void vader_virtual_thread_start_scheduler(void) {
     vader_virtual_thread_init();
@@ -593,9 +639,12 @@ static int64_t vader_virtual_thread_create_unstarted(vader_fn_t* entry) {
     g_virtual_thread_count++;
     vader_virtual_thread_t* t = vader_virtual_thread_take(entry);
     t->worker = NULL;
-    t->live_slot = g_virtual_thread_unstarted_len;
-    vader_virtual_thread_push(&g_virtual_thread_unstarted, &g_virtual_thread_unstarted_len,
-            &g_virtual_thread_unstarted_cap, t);
+    vader_virtual_thread_pool_lock();
+    size_t len = g_virtual_thread_unstarted_len;
+    t->live_slot = len;
+    vader_virtual_thread_push(&g_virtual_thread_unstarted, &len, &g_virtual_thread_unstarted_cap, t);
+    g_virtual_thread_unstarted_len = len;
+    vader_virtual_thread_pool_unlock();
     return vader_virtual_thread_handle(t);
 }
 
@@ -604,10 +653,12 @@ static size_t vader_virtual_thread_unstarted_count(void) {
 }
 
 static void vader_virtual_thread_adopt_unstarted(int64_t handle) {
-    vader_virtual_thread_t* t = g_virtual_thread_records[vader_virtual_thread_index(handle)];
+    vader_virtual_thread_t* t = vader_virtual_thread_record(vader_virtual_thread_index(handle));
+    vader_virtual_thread_pool_lock();
     vader_virtual_thread_t* last = g_virtual_thread_unstarted[--g_virtual_thread_unstarted_len];
     g_virtual_thread_unstarted[t->live_slot] = last;
     last->live_slot = t->live_slot;
+    vader_virtual_thread_pool_unlock();
     vader_virtual_thread_live_add(t);
 }
 
@@ -645,7 +696,7 @@ static int vader_virtual_thread_is_live(int64_t handle) {
 
 /* The worker of the live thread `handle`. */
 static vader_worker_t* vader_virtual_thread_worker(int64_t handle) {
-    return g_virtual_thread_records[vader_virtual_thread_index(handle)]->worker;
+    return vader_virtual_thread_record(vader_virtual_thread_index(handle))->worker;
 }
 
 static size_t vader_virtual_thread_count(void) {
@@ -663,18 +714,22 @@ static void vader_virtual_thread_each_live(void (*fn)(int64_t handle)) {
             fn(vader_virtual_thread_handle(t));
         }
     }
+    vader_virtual_thread_pool_lock();
     for (size_t i = 0; i < g_virtual_thread_unstarted_len; i++) {
         fn(vader_virtual_thread_handle(g_virtual_thread_unstarted[i]));
     }
+    vader_virtual_thread_pool_unlock();
 }
 
 static void vader_virtual_thread_give_back_cold(void) {
+    vader_virtual_thread_pool_lock();
     while (g_virtual_thread_cold_len > 0u) {
         vader_virtual_thread_t* t = g_virtual_thread_cold[--g_virtual_thread_cold_len];
         vader_virtual_thread_give_back(t);
         vader_virtual_thread_push(&g_virtual_thread_bare, &g_virtual_thread_bare_len,
                 &g_virtual_thread_bare_cap, t);
     }
+    vader_virtual_thread_pool_unlock();
 }
 
 /* ---- what the collector reads ---------------------------------------------- */
@@ -759,6 +814,9 @@ static void vader_virtual_thread_each_unstarted(void (*fn)(const vader_virtual_t
 }
 
 #else
+
+static void vader_virtual_thread_start_pool(void) {
+}
 
 static void vader_virtual_thread_start_scheduler(void) {
     vader_trap("virtual threads: no stack switch on this target");
