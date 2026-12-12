@@ -87,8 +87,13 @@ static int      g_scheduler_exiting = 0;
 /* Some thread was still running, not cancelled, when `main` returned. */
 static int      g_scheduler_left_running = 0;
 
-static vader_scheduler_slot_t* g_scheduler_slots = NULL;
-static size_t g_scheduler_slot_cap = 0;
+/* The slots, in pages that never move once made: a thread reads its own slot
+ * without the lock while another worker adds a page. The pages hold 16 Mi
+ * threads at once. */
+#define VADER_SCHEDULER_SLOT_PAGE_BITS 10u
+#define VADER_SCHEDULER_SLOT_PAGE      (1u << VADER_SCHEDULER_SLOT_PAGE_BITS)
+#define VADER_SCHEDULER_SLOT_PAGES     16384u
+static vader_scheduler_slot_t* g_scheduler_slot_pages[VADER_SCHEDULER_SLOT_PAGES];
 
 /* What the scheduler keeps of one worker, at its index, on a cache line of its
  * own. */
@@ -492,24 +497,21 @@ static void vader_scheduler_wait_on(vader_scheduler_worker_t* w, int64_t timeout
 
 /* The slot of the live thread `thread`. */
 static vader_scheduler_slot_t* vader_scheduler_slot_of(int64_t thread) {
-    return &g_scheduler_slots[vader_virtual_thread_index(thread)];
+    size_t index = vader_virtual_thread_index(thread);
+    return &g_scheduler_slot_pages[index >> VADER_SCHEDULER_SLOT_PAGE_BITS]
+                                  [index & (VADER_SCHEDULER_SLOT_PAGE - 1u)];
 }
 
 /* Give `thread` a fresh slot, numbered `number`, which owns `site`. */
 static void vader_scheduler_fresh_slot(int64_t thread, uint64_t number, char* site) {
-    size_t index = vader_virtual_thread_index(thread);
-    if (index >= g_scheduler_slot_cap) {
-        size_t cap = 64u;
-        while (cap <= index) cap *= 2u;
-        vader_scheduler_slot_t* grown = (vader_scheduler_slot_t*) realloc(
-            g_scheduler_slots, cap * sizeof(vader_scheduler_slot_t));
-        if (grown == NULL) vader_trap("virtual threads: out of memory");
-        memset(grown + g_scheduler_slot_cap, 0,
-               (cap - g_scheduler_slot_cap) * sizeof(vader_scheduler_slot_t));
-        g_scheduler_slots = grown;
-        g_scheduler_slot_cap = cap;
+    size_t page = vader_virtual_thread_index(thread) >> VADER_SCHEDULER_SLOT_PAGE_BITS;
+    if (page >= VADER_SCHEDULER_SLOT_PAGES) vader_trap("virtual threads: too many threads at once");
+    if (g_scheduler_slot_pages[page] == NULL) {
+        g_scheduler_slot_pages[page] = (vader_scheduler_slot_t*) calloc(
+            VADER_SCHEDULER_SLOT_PAGE, sizeof(vader_scheduler_slot_t));
+        if (g_scheduler_slot_pages[page] == NULL) vader_trap("virtual threads: out of memory");
     }
-    vader_scheduler_slot_t* s = &g_scheduler_slots[index];
+    vader_scheduler_slot_t* s = vader_scheduler_slot_of(thread);
     free(s->site);
     memset(s, 0, sizeof(vader_scheduler_slot_t));
     s->number = number;
@@ -1413,8 +1415,7 @@ static int vader_scheduler_must_unwind(const vader_scheduler_slot_t* s) {
 
 /* Leave the running thread, whose slot is `s`, for the scheduler; back when it
  * runs again. A thread cancelled before it started unwinds instead of leaving,
- * one cancelled meanwhile instead of returning. The slots move when a thread
- * is launched, so the slot is read again after the switch. */
+ * one cancelled meanwhile instead of returning. */
 static void vader_scheduler_block(vader_scheduler_slot_t* s) {
     if (g_scheduler_trapping && !s->queued && !s->on_clock_or_os) {
         vader_scheduler_abort_after_trap();
@@ -1426,9 +1427,7 @@ static void vader_scheduler_block(vader_scheduler_slot_t* s) {
     vader_virtual_thread_switch_to_scheduler();
     vader_parking_locks_come_back();
     if (timed) vader_scheduler_count_timed(-1);
-    if (vader_scheduler_must_unwind(vader_scheduler_slot_of(vader_virtual_thread_current()))) {
-        vader_scheduler_unwind();
-    }
+    if (vader_scheduler_must_unwind(s)) vader_scheduler_unwind();
 }
 
 static void vader_scheduler_stop_for_trap(void) {
@@ -1470,10 +1469,9 @@ static void vader_scheduler_count_timed(int delta) {
 
 /* Park the running thread, whose slot is `s`, for the clock or the OS. */
 static void vader_scheduler_park_timed(vader_scheduler_slot_t* s) {
-    int64_t thread = vader_virtual_thread_current();
     s->on_clock_or_os = 1;
     vader_scheduler_park_locked();
-    vader_scheduler_slot_of(thread)->on_clock_or_os = 0;
+    s->on_clock_or_os = 0;
 }
 
 static void vader_scheduler_cancel_locked(int64_t thread) {
@@ -1485,7 +1483,8 @@ static void vader_scheduler_cancel_locked(int64_t thread) {
     /* Already on its way out: queued, or parked in its cancellation, which a
      * wake would cut short. */
     if (s->cancelled) return;
-    s->cancelled = 1;
+    /* The thread reads it without the lock (`vader_scheduler_is_cancelled`). */
+    __atomic_store_n(&s->cancelled, 1, __ATOMIC_RELAXED);
     if (thread != vader_virtual_thread_current()) {
         vader_scheduler_enqueue(thread);
         return;
@@ -1553,8 +1552,6 @@ static bool vader_scheduler_wait_for_locked(int kind, int64_t fd, int64_t nanos,
                                 (vader_scheduler_timer_t) { deadline, began, thread, sleep });
         }
         vader_scheduler_park_timed(s);
-        /* The slot may have moved: a park lets other threads launch. */
-        s = vader_scheduler_slot_of(thread);
         if (s->released) return true;
         if (s->reported && by_level) return true;
     }
@@ -2018,10 +2015,10 @@ int64_t vader_scheduler_current(void) {
 
 bool vader_scheduler_is_cancelled(void) {
     if (!g_scheduler_started) return false;
-    vader_scheduler_lock();
-    bool cancelled = vader_scheduler_slot_of(vader_virtual_thread_current())->cancelled != 0;
-    vader_scheduler_unlock();
-    return cancelled;
+    /* Set once, under the lock, while the thread lives: a read that misses it
+     * leaves the thread to unwind at its next park. */
+    vader_scheduler_slot_t* s = vader_scheduler_slot_of(vader_virtual_thread_current());
+    return __atomic_load_n(&s->cancelled, __ATOMIC_RELAXED) != 0;
 }
 
 static bool vader_scheduler_is_leaving_locked(int64_t thread) {
