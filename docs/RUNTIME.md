@@ -473,7 +473,11 @@ thread's shadow stack and which any thread writes. Windows switches through
 fibers, whose stacks the system guards.
 
 The scheduler is C and runs on a thread of its own, which runs no Vader code. It
-runs the ready threads in the order they became ready. A thread can watch a
+runs the ready threads in the order they became ready. A thread launched under
+a lock waits on the worker of the thread that launched it, which runs the newest
+of those once its own threads wait; a worker with nothing to run takes the oldest
+from the worker that has the most waiting
+([ADR 0218](adr/0218-a-launched-task-waits-on-its-launchers-worker.md)). A thread can watch a
 descriptor until it reads, or a child until it ends, for the length of its next
 park: kqueue follows them on macOS, epoll on Linux, where the end of a child
 reads on a pidfd the runtime opens, and a completion port on Windows. There, a

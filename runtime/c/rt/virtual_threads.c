@@ -87,7 +87,7 @@ typedef struct vader_virtual_thread {
      * one: a record outlives its thread, and a reuse bumps the generation. */
     uint32_t index;         /* in `g_virtual_thread_records` */
     uint32_t generation;
-    size_t   live_slot;     /* in its worker's `live`, while not free */
+    size_t   live_slot;     /* in its worker's `live`, or among the unstarted */
     /* The worker that runs it, from its start to its end: the worker of the
      * thread that created it, or the first to take it from the threads no
      * worker started, NULL until then. */
@@ -120,11 +120,10 @@ static size_t g_virtual_thread_bare_len = 0;
 static size_t g_virtual_thread_bare_cap = 0;
 /* The threads `vader_virtual_thread_create` started that have not ended. */
 static size_t g_virtual_thread_count = 0;
-/* The threads no worker started yet, oldest first, in [head, end): any worker
- * may take one. */
+/* The threads no worker started yet, in no order: the scheduler says which
+ * worker takes which. The `live_slot` of each is its place here. */
 static vader_virtual_thread_t** g_virtual_thread_unstarted = NULL;
-static size_t g_virtual_thread_unstarted_head = 0;
-static size_t g_virtual_thread_unstarted_end = 0;
+static size_t g_virtual_thread_unstarted_len = 0;
 static size_t g_virtual_thread_unstarted_cap = 0;
 
 static void vader_virtual_thread_push(vader_virtual_thread_t*** items, size_t* len, size_t* cap,
@@ -594,33 +593,22 @@ static int64_t vader_virtual_thread_create_unstarted(vader_fn_t* entry) {
     g_virtual_thread_count++;
     vader_virtual_thread_t* t = vader_virtual_thread_take(entry);
     t->worker = NULL;
-    /* Room taken already at the start goes to the new one before the array grows. */
-    if (g_virtual_thread_unstarted_end == g_virtual_thread_unstarted_cap
-        && g_virtual_thread_unstarted_head > 0u) {
-        size_t waiting = g_virtual_thread_unstarted_end - g_virtual_thread_unstarted_head;
-        memmove(g_virtual_thread_unstarted, g_virtual_thread_unstarted + g_virtual_thread_unstarted_head,
-                waiting * sizeof(vader_virtual_thread_t*));
-        g_virtual_thread_unstarted_head = 0u;
-        g_virtual_thread_unstarted_end = waiting;
-    }
-    vader_virtual_thread_push(&g_virtual_thread_unstarted, &g_virtual_thread_unstarted_end,
+    t->live_slot = g_virtual_thread_unstarted_len;
+    vader_virtual_thread_push(&g_virtual_thread_unstarted, &g_virtual_thread_unstarted_len,
             &g_virtual_thread_unstarted_cap, t);
     return vader_virtual_thread_handle(t);
 }
 
-static int vader_virtual_thread_has_unstarted(void) {
-    return g_virtual_thread_unstarted_head != g_virtual_thread_unstarted_end;
+static size_t vader_virtual_thread_unstarted_count(void) {
+    return g_virtual_thread_unstarted_len;
 }
 
-static int64_t vader_virtual_thread_adopt_unstarted(void) {
-    vader_virtual_thread_t* t = g_virtual_thread_unstarted[g_virtual_thread_unstarted_head++];
-    /* Taken all: the next one goes back to the start. */
-    if (g_virtual_thread_unstarted_head == g_virtual_thread_unstarted_end) {
-        g_virtual_thread_unstarted_head = 0u;
-        g_virtual_thread_unstarted_end = 0u;
-    }
+static void vader_virtual_thread_adopt_unstarted(int64_t handle) {
+    vader_virtual_thread_t* t = g_virtual_thread_records[vader_virtual_thread_index(handle)];
+    vader_virtual_thread_t* last = g_virtual_thread_unstarted[--g_virtual_thread_unstarted_len];
+    g_virtual_thread_unstarted[t->live_slot] = last;
+    last->live_slot = t->live_slot;
     vader_virtual_thread_live_add(t);
-    return vader_virtual_thread_handle(t);
 }
 
 static void vader_virtual_thread_switch(int64_t to) {
@@ -675,7 +663,7 @@ static void vader_virtual_thread_each_live(void (*fn)(int64_t handle)) {
             fn(vader_virtual_thread_handle(t));
         }
     }
-    for (size_t i = g_virtual_thread_unstarted_head; i < g_virtual_thread_unstarted_end; i++) {
+    for (size_t i = 0; i < g_virtual_thread_unstarted_len; i++) {
         fn(vader_virtual_thread_handle(g_virtual_thread_unstarted[i]));
     }
 }
@@ -764,7 +752,7 @@ static void vader_virtual_thread_forget_ran(vader_worker_t* w) {
 static void vader_virtual_thread_each_unstarted(void (*fn)(const vader_virtual_thread_roots_t*, void* ctx),
                                                 void* ctx) {
     vader_virtual_thread_roots_t r;
-    for (size_t i = g_virtual_thread_unstarted_head; i < g_virtual_thread_unstarted_end; i++) {
+    for (size_t i = 0; i < g_virtual_thread_unstarted_len; i++) {
         vader_virtual_thread_roots_of(g_virtual_thread_unstarted[i], &r);
         fn(&r, ctx);
     }
@@ -794,11 +782,12 @@ static int64_t vader_virtual_thread_create_unstarted(vader_fn_t* entry) {
     return vader_virtual_thread_create(entry);
 }
 
-static int vader_virtual_thread_has_unstarted(void) {
+static size_t vader_virtual_thread_unstarted_count(void) {
     return 0;
 }
 
-static int64_t vader_virtual_thread_adopt_unstarted(void) {
+static void vader_virtual_thread_adopt_unstarted(int64_t handle) {
+    (void) handle;
     vader_trap("virtual threads: no stack switch on this target");
 }
 

@@ -3,6 +3,8 @@
 ## Status
 
 Accepted (2026-11-20), on the branch that spreads tasks over several cores.
+Where an unstarted task starts is now
+[0218](0218-a-launched-task-waits-on-its-launchers-worker.md).
 
 ## Context
 
