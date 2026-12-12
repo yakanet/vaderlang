@@ -31,6 +31,7 @@ typedef struct vader_struct___defer_env_std_task_7_t vader_struct___defer_env_st
 typedef struct vader_struct___defer_env_std_task_9_t vader_struct___defer_env_std_task_9_t;
 typedef struct vader_struct___defer_env_vader_vm_21_t vader_struct___defer_env_vader_vm_21_t;
 typedef struct vader_struct___defer_env_vader_vm_23_t vader_struct___defer_env_vader_vm_23_t;
+typedef struct vader_struct___defer_env_vader_vm_25_t vader_struct___defer_env_vader_vm_25_t;
 typedef struct vader_struct___lambda_env_std_task_1_t vader_struct___lambda_env_std_task_1_t;
 typedef struct vader_struct___lambda_env_toolchain_ast_1_t vader_struct___lambda_env_toolchain_ast_1_t;
 typedef struct vader_struct___lambda_env_toolchain_ast_3_t vader_struct___lambda_env_toolchain_ast_3_t;
@@ -1710,6 +1711,11 @@ struct vader_struct___defer_env_vader_vm_21_t {
 	int64_t f_cap_1;
 };
 struct vader_struct___defer_env_vader_vm_23_t {
+	vader_obj_header_t header;
+	void* f_cap_0;
+	int64_t f_cap_1;
+};
+struct vader_struct___defer_env_vader_vm_25_t {
 	vader_obj_header_t header;
 	void* f_cap_0;
 	void* f_cap_1;
@@ -11613,6 +11619,7 @@ struct vader_struct_vader_vm$GuestThreads_t {
 	int64_t f_entry_thread;
 	int64_t f_waiter;
 	void* f_entry_machine;
+	void* f_lock_waiters;
 };
 struct vader_struct_vader_vm$HostOk_t {
 	vader_obj_header_t header;
@@ -11848,6 +11855,7 @@ void __defer_std_task_6(void* l0);
 void __defer_std_task_8(void* l0);
 void __defer_vader_vm_20(void* l0);
 void __defer_vader_vm_22(void* l0);
+void __defer_vader_vm_24(void* l0);
 bool __lambda_std_numbers_0(uint32_t l0);
 bool __lambda_std_path_0(uint32_t l0);
 bool __lambda_std_path_1(uint32_t l0);
@@ -12005,7 +12013,7 @@ void __lambda_vader_vm_16(int64_t l0);
 void __lambda_vader_vm_17(int64_t l0);
 void __lambda_vader_vm_18(void* l0);
 bool __lambda_vader_vm_2(void);
-void* __lambda_vader_vm_24(void);
+void* __lambda_vader_vm_26(void);
 bool __lambda_vader_vm_5(void* l0, int64_t l1, int64_t l2);
 vader_box_t __lambda_vader_vm_7(void);
 void* __lambda_vader_vm_8(void* l0);
@@ -13547,8 +13555,8 @@ vader_box_t vader_fn_tramp___lambda_vader_vm_17(void* env, vader_box_t a0);
 extern vader_fn_t vader_fn_static___lambda_vader_vm_17;
 vader_box_t vader_fn_tramp___lambda_vader_vm_2(void* env);
 extern vader_fn_t vader_fn_static___lambda_vader_vm_2;
-vader_box_t vader_fn_tramp___lambda_vader_vm_24(void* env);
-extern vader_fn_t vader_fn_static___lambda_vader_vm_24;
+vader_box_t vader_fn_tramp___lambda_vader_vm_26(void* env);
+extern vader_fn_t vader_fn_static___lambda_vader_vm_26;
 vader_box_t vader_fn_tramp___lambda_vader_vm_7(void* env);
 extern vader_fn_t vader_fn_static___lambda_vader_vm_7;
 vader_box_t vader_fn_tramp_std_string$compare_ascending(void* env, vader_box_t a0, vader_box_t a1);
@@ -13702,6 +13710,7 @@ vader_box_t vader_fn_lift___defer_std_task_6(void* env);
 vader_box_t vader_fn_lift___defer_std_task_8(void* env);
 vader_box_t vader_fn_lift___defer_vader_vm_20(void* env);
 vader_box_t vader_fn_lift___defer_vader_vm_22(void* env);
+vader_box_t vader_fn_lift___defer_vader_vm_24(void* env);
 vader_box_t vader_fn_lift___lambda_std_task_0(void* env);
 vader_box_t vader_fn_lift___lambda_toolchain_ast_2(void* env, vader_box_t a0);
 vader_box_t vader_fn_lift___lambda_toolchain_parser_0(void* env, vader_box_t a0);
@@ -13798,7 +13807,7 @@ void* toolchain_stage$BuildFiles$list_folder$$dispatch(vader_box_t recv, vader_b
 
 #include "bootstrap.imports.h"
 
-#define VADER_COMPTIME_ATOM_COUNT 3999u
+#define VADER_COMPTIME_ATOM_COUNT 4004u
 
 extern const vader_array_t vader_data_0;
 extern const vader_array_t vader_data_1;

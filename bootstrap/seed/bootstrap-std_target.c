@@ -5,16 +5,16 @@ static bool std_target$Os$Equals$equals(uint8_t l0, uint8_t l1);
 vader_string_t std_target$Arch$std_core$Display$to_string(uint8_t l0) {
 	vader_string_t l1;
 	if (l0 == INT32_C(0)) {
-		l1 = 3976u;
+		l1 = 3981u;
 		return l1;
 	}
 	if (l0 == INT32_C(1)) {
-		l1 = 2129u;
+		l1 = 2130u;
 	} else {
 		if (!(l0 == INT32_C(2))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
-		l1 = 3910u;
+		l1 = 3915u;
 	}
 	return l1;
 }
@@ -37,20 +37,20 @@ bool std_target$Os$Equals$equals$guard(uint8_t l0, vader_box_t l1) {
 vader_string_t std_target$Os$std_core$Display$to_string(uint8_t l0) {
 	vader_string_t l1;
 	if (l0 == INT32_C(0)) {
-		l1 = 3939u;
+		l1 = 3944u;
 		return l1;
 	}
 	if (l0 == INT32_C(1)) {
-		l1 = 2986u;
+		l1 = 2987u;
 	} else if (l0 == INT32_C(2)) {
-		l1 = 2436u;
+		l1 = 2437u;
 	} else if (l0 == INT32_C(3)) {
-		l1 = 3908u;
+		l1 = 3913u;
 	} else {
 		if (!(l0 == INT32_C(4))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
-		l1 = 2229u;
+		l1 = 2230u;
 	}
 	return l1;
 }

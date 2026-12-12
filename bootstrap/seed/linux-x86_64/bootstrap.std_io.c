@@ -41,7 +41,7 @@ static void* std_io$classified_error(vader_string_t l0, uint8_t l1, int32_t l2) 
 	vader_gc_top = &gc_frame;
 	t0 = std_io$describe_io_error_kind(l1, l0);
 	vader_struct_std_io$IOError_t* _a0_obj = (vader_struct_std_io$IOError_t*) vader_gc_alloc(sizeof(vader_struct_std_io$IOError_t));
-	vader_obj_header_init(_a0_obj, 1242u);
+	vader_obj_header_init(_a0_obj, 1243u);
 	_a0_obj->f_msg = t0;
 	_a0_obj->f_kind = l1;
 	_a0_obj->f_code = l2;
@@ -52,47 +52,47 @@ static void* std_io$classified_error(vader_string_t l0, uint8_t l1, int32_t l2) 
 static vader_string_t std_io$describe_io_error_kind(uint8_t l0, vader_string_t l1) {
 	vader_string_t l2;
 	if (l0 == INT32_C(1)) {
-		l2 = 2673u;
+		l2 = 2674u;
 		return l2;
 	}
 	if (l0 == INT32_C(2)) {
-		l2 = 3238u;
+		l2 = 3241u;
 	} else if (l0 == INT32_C(3)) {
-		l2 = 2899u;
+		l2 = 2900u;
 	} else if (l0 == INT32_C(4)) {
-		l2 = 2075u;
+		l2 = 2076u;
 	} else if (l0 == INT32_C(5)) {
-		l2 = 3158u;
+		l2 = 3159u;
 	} else if (l0 == INT32_C(6)) {
-		l2 = 2926u;
+		l2 = 2927u;
 	} else if (l0 == INT32_C(7)) {
-		l2 = 3945u;
+		l2 = 3950u;
 	} else if (l0 == INT32_C(8)) {
-		l2 = 2228u;
+		l2 = 2229u;
 	} else if (l0 == INT32_C(9)) {
-		l2 = 3147u;
+		l2 = 3148u;
 	} else if (l0 == INT32_C(10)) {
-		l2 = 2914u;
+		l2 = 2915u;
 	} else if (l0 == INT32_C(11)) {
-		l2 = 2469u;
+		l2 = 2470u;
 	} else if (l0 == INT32_C(12)) {
-		l2 = 2190u;
+		l2 = 2191u;
 	} else if (l0 == INT32_C(13)) {
-		l2 = 2521u;
+		l2 = 2522u;
 	} else if (l0 == INT32_C(14)) {
-		l2 = 2402u;
-	} else if (l0 == INT32_C(15)) {
 		l2 = 2403u;
+	} else if (l0 == INT32_C(15)) {
+		l2 = 2404u;
 	} else if (l0 == INT32_C(16)) {
-		l2 = 2067u;
-	} else if (l0 == INT32_C(17)) {
 		l2 = 2068u;
+	} else if (l0 == INT32_C(17)) {
+		l2 = 2069u;
 	} else if (l0 == INT32_C(18)) {
-		l2 = 3160u;
+		l2 = 3161u;
 	} else if (l0 == INT32_C(19)) {
-		l2 = 3560u;
+		l2 = 3563u;
 	} else if (l0 == INT32_C(20)) {
-		l2 = 3566u;
+		l2 = 3569u;
 	} else {
 		if (!(l0 == INT32_C(0))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
