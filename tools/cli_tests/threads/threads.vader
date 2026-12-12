@@ -42,6 +42,7 @@ GC_MODES: string[]: [
     "VADER_GC_STRESS_SWITCH",
     "VADER_GC_CHECK_BOX",
     "VADER_GC_NO_CSTACK_SCAN",
+    "VADER_GC_VERIFY",
 ]
 VM_GC_MODES: string[]: [
     "",
@@ -207,23 +208,43 @@ PARKED_ROOTS :: """
     garbage 2000800000
     """
 
+// What the case `parked_twice` prints when every parked frame stays rooted.
+PARKED_TWICE :: """
+    thread-0 ok
+    thread-1 ok
+    thread-2 ok
+    garbage 2000800000
+    """
+
 // ---- tests ----------------------------------------------------------------
 
 import "std/testing"
 
-@test
-test_parked_threads_stay_rooted_under_every_mode_of_the_collector :: fn() -> void {
-    // Their shadow-stack frames, stack objects, atoms and pending defers.
+// Check that the case `name` prints `stdout` and nothing on stderr on every
+// engine, under every mode of the collector each one has.
+expect_rooted_in_every_mode :: fn(name: string, stdout: string) -> void {
     for engine in ENGINES {
         modes :: if engine == .Vm { VM_GC_MODES } else { GC_MODES }
         for mode in modes {
             env: [string, string | null][]: if mode == "" { [] } else { [[mode, "1"]] }
-            ran :: run_case(engine, "parked_roots", env) else continue
+            ran :: run_case(engine, name, env) else continue
             assert(ran.stderr == "", "${engine_name(engine)} under `${mode}`: ${ran.stderr}")
-            assert_eq(ran.stdout, PARKED_ROOTS)
+            assert_eq(ran.stdout, stdout)
             assert_eq(ran.exit else -1, 0)
         }
     }
+}
+
+@test
+test_parked_threads_stay_rooted_under_every_mode_of_the_collector :: fn() -> void {
+    // Their shadow-stack frames, stack objects, atoms and pending defers.
+    expect_rooted_in_every_mode("parked_roots", PARKED_ROOTS)
+}
+
+@test
+test_a_thread_that_parks_again_stays_rooted :: fn() -> void {
+    // A collection that read a thread before reads it again once it ran.
+    expect_rooted_in_every_mode("parked_twice", PARKED_TWICE)
 }
 
 @test

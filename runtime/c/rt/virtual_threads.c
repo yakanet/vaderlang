@@ -75,6 +75,8 @@ typedef struct vader_virtual_thread {
     char*  sp;              /* while it does not run: the switch frame */
     void*  fiber;           /* Windows: the fiber that runs it */
     char*  hi;              /* top of the stack: the scans stop there */
+    /* Whether it is in the `ran` list of its worker. */
+    uint8_t ran_since_minor;
     vader_thread_state_t saved;  /* its state while it does not run */
     /* The function it runs. `entry_frame` roots it, at the bottom of the
      * thread's shadow stack, until the thread ends. */
@@ -405,14 +407,23 @@ static void vader_virtual_thread_adopt(vader_virtual_thread_t* t) {
     vader_worker.current = t;
 }
 
+/* Put the live thread `t` of `w` in the list its minors read. */
+static void vader_virtual_thread_note_ran(vader_worker_t* w, vader_virtual_thread_t* t) {
+    if (t->ran_since_minor) return;
+    t->ran_since_minor = 1;
+    vader_virtual_thread_push(&w->ran, &w->ran_count, &w->ran_cap, t);
+}
+
 /* Make `t` one of the live threads of the calling worker, which runs it until
  * it ends; its removal is the swap with the last one that `t->live_slot` makes
  * possible. */
 static void vader_virtual_thread_live_add(vader_virtual_thread_t* t) {
     t->worker = &vader_worker;
+    t->ran_since_minor = 0;
     t->live_slot = vader_worker.live_count;
     vader_virtual_thread_push(&vader_worker.live, &vader_worker.live_count,
             &vader_worker.live_cap, t);
+    vader_virtual_thread_note_ran(&vader_worker, t);
 }
 
 static void vader_virtual_thread_init(void) {
@@ -513,6 +524,7 @@ static void vader_virtual_thread_switch_to(vader_virtual_thread_t* next) {
      * cannot while this one holds the scheduler's lock. */
     if (g_gc_stress_switch && g_worker_count <= 1u) vader_major_collect();
     cur->saved = worker->running;
+    vader_virtual_thread_note_ran(worker, next);
     worker->current = next;
     worker->running = next->saved;
 #  if VADER_VIRTUAL_THREAD_FIBERS
@@ -701,6 +713,37 @@ static void vader_virtual_thread_each_waiting(const vader_worker_t* w,
     }
 }
 
+/* A thread of the list `ran` stays there once it ends, and its record may run
+ * another thread since, of `w` or of another worker: only a live thread of `w`
+ * counts. */
+static int vader_virtual_thread_lives_on(const vader_worker_t* w, const vader_virtual_thread_t* t) {
+    return t->worker == w && t->live_slot < w->live_count && w->live[t->live_slot] == t;
+}
+
+static void vader_virtual_thread_each_ran(const vader_worker_t* w,
+                                          void (*fn)(const vader_virtual_thread_roots_t*, void* ctx),
+                                          void* ctx) {
+    vader_virtual_thread_roots_t r;
+    for (size_t i = 0; i < w->ran_count; i++) {
+        vader_virtual_thread_t* t = w->ran[i];
+        if (t == w->current || !vader_virtual_thread_lives_on(w, t)) continue;
+        if (t->state != VADER_VIRTUAL_THREAD_LIVE) continue;
+        vader_virtual_thread_roots_of(t, &r);
+        fn(&r, ctx);
+    }
+}
+
+static void vader_virtual_thread_forget_ran(vader_worker_t* w) {
+    for (size_t i = 0; i < w->ran_count; i++) {
+        vader_virtual_thread_t* t = w->ran[i];
+        if (vader_virtual_thread_lives_on(w, t)) t->ran_since_minor = 0;
+    }
+    w->ran_count = 0;
+    if (w->current != NULL && vader_virtual_thread_lives_on(w, w->current)) {
+        vader_virtual_thread_note_ran(w, w->current);
+    }
+}
+
 static void vader_virtual_thread_each_unstarted(void (*fn)(const vader_virtual_thread_roots_t*, void* ctx),
                                                 void* ctx) {
     vader_virtual_thread_roots_t r;
@@ -789,6 +832,18 @@ static void vader_virtual_thread_each_waiting(const vader_worker_t* w,
     (void) w;
     (void) fn;
     (void) ctx;
+}
+
+static void vader_virtual_thread_each_ran(const vader_worker_t* w,
+                                          void (*fn)(const vader_virtual_thread_roots_t*, void* ctx),
+                                          void* ctx) {
+    (void) w;
+    (void) fn;
+    (void) ctx;
+}
+
+static void vader_virtual_thread_forget_ran(vader_worker_t* w) {
+    (void) w;
 }
 
 static void vader_virtual_thread_each_unstarted(void (*fn)(const vader_virtual_thread_roots_t*, void* ctx),

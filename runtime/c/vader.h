@@ -1433,6 +1433,11 @@ typedef struct vader_worker {
     struct vader_virtual_thread** live;
     size_t                       live_count;
     size_t                       live_cap;
+    /* Those of its live threads that ran since its last minor emptied young, or
+     * joined it since, once each: the only waiting threads its minors read. */
+    struct vader_virtual_thread** ran;
+    size_t                       ran_count;
+    size_t                       ran_cap;
     /* Its young generation, which only its own minors collect: no other worker
      * holds a pointer into it. */
     vader_gen_t                  young;

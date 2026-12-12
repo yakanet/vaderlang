@@ -164,6 +164,51 @@ parked_roots :: fn() -> void {
     println("garbage ${garbage}")
 }
 
+// Park on `gate`, build a chain once woken, park again, then check the chain:
+// the collection made while it parks the second time reads a thread that the
+// one before read already.
+worker_twice :: fn(id: i64, gate: Channel<i64>) -> void {
+    gate.receive()
+    nodes :: chain(50, id * 1000)
+    gate.receive()
+    expected: i64: 50 * id * 1000 + 49 * 50 / 2
+    if sum(nodes) != expected {
+        println("thread-${id}: expected ${expected}, got ${sum(nodes)}")
+        return
+    }
+    println("thread-${id} ok")
+}
+
+// Three threads park, a collection reads them, they wake and park again holding
+// new chains, and main makes garbage and collects before it wakes them. Each
+// thread has a gate of its own, so that it parks again whatever the others do.
+parked_twice :: fn() -> void {
+    gates: Channel<i64>[]: []
+    for _ in 0..<3 {
+        gates.push(Channel<i64> { .capacity = 1 })
+    }
+    for id in 0..<3 {
+        gate :: gates[id]
+        spawn(() -> worker_twice(id, gate))
+    }
+    yield_now()
+    collect()
+    for gate in gates {
+        gate.send(0)
+    }
+    yield_now()
+    garbage: i64 = 0
+    for k in 0..<20000 {
+        garbage += sum(chain(10, k))
+    }
+    collect()
+    for gate in gates {
+        gate.send(0)
+    }
+    join_all()
+    println("garbage ${garbage}")
+}
+
 // ---- a thread past the end of its stack -----------------------------------
 
 depth :: fn(n: i64, label: string) -> i64 {
@@ -951,6 +996,7 @@ main :: fn() -> i32 {
     case :: get_env("THREADS_CASE") else ""
     match case {
         "parked_roots"          -> parked_roots()
+        "parked_twice"          -> parked_twice()
         "overflow"              -> overflow()
         "panic_alone"           -> panic_alone()
         "switch_in_callback"    -> switch_in_callback()

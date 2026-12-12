@@ -499,6 +499,15 @@ static void vader_gc_scan_roots(vader_worker_t* w, const vader_worker_t* x) {
     vader_gc_each_root_thread(x, vader_gc_scan_root_thread, w);
 }
 
+/* Forward the roots a minor of `w` reads: those of the thread it runs, and of
+ * its waiting threads that ran since its last minor emptied young. */
+static void vader_gc_scan_minor_roots(vader_worker_t* w) {
+    const vader_thread_state_t* running = &w->running;
+    vader_gc_scan_thread(w, running->gc_top, running->defer_stack, running->defer_len);
+    vader_gc_root_visit_t visit = { vader_gc_scan_root_thread, w };
+    vader_virtual_thread_each_ran(w, vader_gc_visit_waiting_roots, &visit);
+}
+
 /* The first index in [i, hi] marked in `table`, or hi + 1. Steps over unmarked
  * bytes sixty-four, then eight at a time. */
 static inline size_t vader_next_marked(const uint8_t* table, size_t i, size_t hi) {
@@ -682,7 +691,7 @@ static void vader_gc_minor(vader_worker_t* w) {
     char* young_scan = young->to.base;
     w->gray_len = 0;                                     /* promotions queue here */
 
-    vader_gc_scan_roots(w, w);
+    vader_gc_scan_minor_roots(w);
     vader_gc_scan_old_dirty_cards(w);
     vader_gc_scan_monitor_born(w);
 
@@ -716,6 +725,9 @@ static void vader_gc_minor(vader_worker_t* w) {
     } else {
         young->from.cur = young->from.base;
     }
+    /* Survivors that stayed young, the old generation being full, keep the
+     * threads that may hold them in the list. */
+    if (young->from.cur == young->from.base) vader_virtual_thread_forget_ran(w);
     vader_alloc_limit_refresh(w);
     if (VADER_UNLIKELY(g_gc_verify)) vader_gc_verify_minor(w, abandoned.base, abandoned.cur);
     if (VADER_UNLIKELY(g_gc_poison)) {
@@ -954,9 +966,9 @@ static void vader_gc_verify_reach(vader_worker_t* w, void* p) {
     if (t_verify_left_end != NULL) {
         const char* q = (const char*) p;
         if (q >= t_verify_left_base && q < t_verify_left_end) {
-            fprintf(stderr, "VADER_GC_VERIFY: an old object points to %p, in the young memory "
-                    "worker %zu left in a minor\n", p, vader_gc_verify_worker_index(w));
-            vader_trap("VADER_GC_VERIFY: an old object kept a young referent the minor moved");
+            fprintf(stderr, "VADER_GC_VERIFY: an old object or a root points to %p, in the young "
+                    "memory worker %zu left in a minor\n", p, vader_gc_verify_worker_index(w));
+            vader_trap("VADER_GC_VERIFY: an old object or a root kept a young referent the minor moved");
         }
         return;
     }
@@ -1028,6 +1040,8 @@ static void vader_gc_verify_minor(vader_worker_t* w, const char* left_base, cons
     for (size_t i = 0; i < w->monitor_born_len; i++) {
         (void) vader_gc_scan_object(w, w->monitor_born[i]);
     }
+    /* Every thread, the minor read only those that ran. */
+    vader_gc_scan_roots(w, w);
     t_verify_left_end = NULL;
     w->cycle = saved;
 }

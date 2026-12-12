@@ -463,9 +463,11 @@ C stack conservatively, as a backstop for what no frame lists
 stack of its own: 8 MiB reserved and committed as it is written, ended by a
 guard zone of 64 KiB that stops a thread running past it. A switch stores the
 registers the C calling convention preserves on the stack it leaves. Each thread
-has its own shadow stack and defer stack, and a collection walks those of every
-thread; a major scans each parked stack conservatively, its saved registers
-included. Windows switches through fibers, whose stacks the system guards.
+has its own shadow stack and defer stack. A major walks those of every thread,
+and scans each parked stack conservatively, its saved registers included. A minor
+walks those of the thread its worker runs, and of the parked threads that ran
+since the last minor of that worker emptied young: the others hold nothing young
+([ADR 0216](adr/0216-a-minor-reads-only-the-threads-that-ran.md)). Windows switches through fibers, whose stacks the system guards.
 
 The scheduler is C and runs on a thread of its own, which runs no Vader code. It
 runs the ready threads in the order they became ready. A thread can watch a
@@ -572,7 +574,7 @@ in every build ([ADR 0002](adr/0002-gc-diagnostics-are-runtime-flags.md)):
 | `VADER_GC_CHECK_BOX` | traps on a box whose tag is out of range |
 | `VADER_GC_POISON` | fills the abandoned semi-space after each minor |
 | `VADER_GC_SCAN_ALL_OLD` | every card counts as dirty |
-| `VADER_GC_VERIFY` | at each major, traps when a worker reaches the young generation of another, or an unstarted task any young object; after each minor, when an old object points into the young memory it left; at each card scan, on a published buffer larger than its slot |
+| `VADER_GC_VERIFY` | at each major, traps when a worker reaches the young generation of another, or an unstarted task any young object; after each minor, when an old object or a thread points into the young memory it left; at each card scan, on a published buffer larger than its slot |
 | `VADER_GC_NO_CSTACK_SCAN` | skips the conservative scan for objects (not atoms), to find what only it keeps alive |
 | `VADER_GC_HISTOGRAM` | the old live set after a major, at each new high |
 | `VADER_GC_PROFILE`, `VADER_ALLOC_BY_TYPE`, `VADER_ATOM_PROFILE` | reports at exit: the heap's occupancy by type (what no collection has freed yet, dead objects included), allocations by type, the atom table |
