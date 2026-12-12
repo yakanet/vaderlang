@@ -499,13 +499,15 @@ static void vader_gc_scan_roots(vader_worker_t* w, const vader_worker_t* x) {
     vader_gc_each_root_thread(x, vader_gc_scan_root_thread, w);
 }
 
-/* Forward the roots a minor of `w` reads: those of the thread it runs, and of
- * its waiting threads that ran since its last minor emptied young. */
+/* Forward the roots a minor of `w` reads: those of the thread it runs, of its
+ * waiting threads that ran since its last minor emptied young, and the global
+ * ones, which a thread that did not run may have written. */
 static void vader_gc_scan_minor_roots(vader_worker_t* w) {
     const vader_thread_state_t* running = &w->running;
     vader_gc_scan_thread(w, running->gc_top, running->defer_stack, running->defer_len);
     vader_gc_root_visit_t visit = { vader_gc_scan_root_thread, w };
     vader_virtual_thread_each_ran(w, vader_gc_visit_waiting_roots, &visit);
+    vader_virtual_thread_each_global_root(w, vader_gc_visit_waiting_roots, &visit);
 }
 
 /* The first index in [i, hi] marked in `table`, or hi + 1. Steps over unmarked

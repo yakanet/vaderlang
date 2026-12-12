@@ -209,6 +209,29 @@ parked_twice :: fn() -> void {
     println("garbage ${garbage}")
 }
 
+// What a thread makes once, which main reads after the thread ends.
+Kept :: struct {
+    nodes: Node
+}
+
+@singleton
+kept :: fn() -> Kept = Kept { .nodes = chain(50, 7) }
+
+// A thread makes a singleton, then garbage, while main waits: the collections
+// of the thread read the singleton, which no thread's frames hold.
+singleton_from_thread :: fn() -> void {
+    spawn(fn() {
+        _ :: kept()
+        garbage: i64 = 0
+        for k in 0..<20000 {
+            garbage += sum(chain(10, k))
+        }
+        println("garbage ${garbage}")
+    })
+    join_all()
+    println("kept ${sum(kept().nodes)}")
+}
+
 // ---- a thread past the end of its stack -----------------------------------
 
 depth :: fn(n: i64, label: string) -> i64 {
@@ -997,6 +1020,7 @@ main :: fn() -> i32 {
     match case {
         "parked_roots"          -> parked_roots()
         "parked_twice"          -> parked_twice()
+        "singleton_from_thread" -> singleton_from_thread()
         "overflow"              -> overflow()
         "panic_alone"           -> panic_alone()
         "switch_in_callback"    -> switch_in_callback()

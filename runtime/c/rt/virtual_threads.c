@@ -99,6 +99,10 @@ typedef struct vader_virtual_thread {
 } vader_virtual_thread_t;
 
 static vader_virtual_thread_t  g_virtual_thread_main;
+/* The frame of the program's global roots, the cells of its singletons: the
+ * bottom of the main thread's shadow stack, which `main` installs before any
+ * other frame. */
+static vader_gc_frame_t* g_virtual_thread_global_frame = NULL;
 /* Every record ever made, never freed, so a handle always reads one. */
 static vader_virtual_thread_t** g_virtual_thread_records = NULL;
 static size_t g_virtual_thread_record_count = 0;
@@ -428,6 +432,9 @@ static void vader_virtual_thread_live_add(vader_virtual_thread_t* t) {
 
 static void vader_virtual_thread_init(void) {
     if (vader_worker.current != NULL) return;
+    vader_gc_frame_t* bottom = vader_worker.running.gc_top;
+    while (bottom != NULL && bottom->prev != NULL) bottom = bottom->prev;
+    g_virtual_thread_global_frame = bottom;
     vader_virtual_thread_adopt(&g_virtual_thread_main);
     g_virtual_thread_main.index = (uint32_t) g_virtual_thread_record_count;
     vader_virtual_thread_push(&g_virtual_thread_records, &g_virtual_thread_record_count,
@@ -733,6 +740,16 @@ static void vader_virtual_thread_each_ran(const vader_worker_t* w,
     }
 }
 
+static void vader_virtual_thread_each_global_root(const vader_worker_t* w,
+                                                  void (*fn)(const vader_virtual_thread_roots_t*, void* ctx),
+                                                  void* ctx) {
+    if (g_virtual_thread_global_frame == NULL || g_virtual_thread_main.worker != w) return;
+    /* Running, or among those that ran, its whole stack is read already. */
+    if (w->current == &g_virtual_thread_main || g_virtual_thread_main.ran_since_minor) return;
+    vader_virtual_thread_roots_t r = { g_virtual_thread_global_frame, NULL, 0u, NULL, NULL };
+    fn(&r, ctx);
+}
+
 static void vader_virtual_thread_forget_ran(vader_worker_t* w) {
     for (size_t i = 0; i < w->ran_count; i++) {
         vader_virtual_thread_t* t = w->ran[i];
@@ -837,6 +854,14 @@ static void vader_virtual_thread_each_waiting(const vader_worker_t* w,
 static void vader_virtual_thread_each_ran(const vader_worker_t* w,
                                           void (*fn)(const vader_virtual_thread_roots_t*, void* ctx),
                                           void* ctx) {
+    (void) w;
+    (void) fn;
+    (void) ctx;
+}
+
+static void vader_virtual_thread_each_global_root(const vader_worker_t* w,
+                                                  void (*fn)(const vader_virtual_thread_roots_t*, void* ctx),
+                                                  void* ctx) {
     (void) w;
     (void) fn;
     (void) ctx;

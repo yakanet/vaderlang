@@ -216,6 +216,11 @@ PARKED_TWICE :: """
     garbage 2000800000
     """
 
+SINGLETON_FROM_THREAD :: """
+    garbage 2000800000
+    kept 1575
+    """
+
 // ---- tests ----------------------------------------------------------------
 
 import "std/testing"
@@ -245,6 +250,13 @@ test_parked_threads_stay_rooted_under_every_mode_of_the_collector :: fn() -> voi
 test_a_thread_that_parks_again_stays_rooted :: fn() -> void {
     // A collection that read a thread before reads it again once it ran.
     expect_rooted_in_every_mode("parked_twice", PARKED_TWICE)
+}
+
+@test
+test_a_singleton_a_thread_made_stays_rooted :: fn() -> void {
+    // Its cell is a global root, under the frames of the main thread, which
+    // waits while the thread collects.
+    expect_rooted_in_every_mode("singleton_from_thread", SINGLETON_FROM_THREAD)
 }
 
 @test

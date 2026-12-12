@@ -332,10 +332,17 @@ static void vader_virtual_thread_each_waiting(const vader_worker_t* w,
 /* Call `fn` with the roots of each thread of `w` alive but the one it runs
  * that ran since the last minor of `w` emptied young: no other holds anything
  * young, since that minor promoted all it reached, and only a thread writes
- * its frames and defers. */
+ * its frames and defers, but for the global roots under the main thread's
+ * (`vader_virtual_thread_each_global_root`). */
 static void vader_virtual_thread_each_ran(const vader_worker_t* w,
                                           void (*fn)(const vader_virtual_thread_roots_t*, void* ctx),
                                           void* ctx);
+/* Call `fn` with the program's global roots when the main thread lives on `w`
+ * and does not run: they sit at the bottom of its stack, which a minor of `w`
+ * reads whether or not the thread ran since the last one. */
+static void vader_virtual_thread_each_global_root(const vader_worker_t* w,
+                                                  void (*fn)(const vader_virtual_thread_roots_t*, void* ctx),
+                                                  void* ctx);
 /* Count the threads of `w` as not having run, but the one it runs: a minor
  * just emptied young. */
 static void vader_virtual_thread_forget_ran(vader_worker_t* w);

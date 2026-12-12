@@ -467,7 +467,10 @@ has its own shadow stack and defer stack. A major walks those of every thread,
 and scans each parked stack conservatively, its saved registers included. A minor
 walks those of the thread its worker runs, and of the parked threads that ran
 since the last minor of that worker emptied young: the others hold nothing young
-([ADR 0216](adr/0216-a-minor-reads-only-the-threads-that-ran.md)). Windows switches through fibers, whose stacks the system guards.
+([ADR 0216](adr/0216-a-minor-reads-only-the-threads-that-ran.md)). It also walks
+the global roots, the cells of the singletons, which sit at the bottom of the main
+thread's shadow stack and which any thread writes. Windows switches through
+fibers, whose stacks the system guards.
 
 The scheduler is C and runs on a thread of its own, which runs no Vader code. It
 runs the ready threads in the order they became ready. A thread can watch a

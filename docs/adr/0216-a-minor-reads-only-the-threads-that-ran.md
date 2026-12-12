@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-12).
+Accepted (2026-12-12). Amended the same day: the global roots.
 
 ## Context
 
@@ -34,6 +34,10 @@ parked on channels, woken twenty times):
 - **The list holds records, not live threads.** A thread that ended stays in it,
   and its record may run another thread since: the minor skips a record that is
   not a live thread of its worker.
+- **A minor also reads the global roots**, the cells of the singletons. They
+  sit at the bottom of the main thread's shadow stack, and a thread other than
+  the main one writes them when it makes a singleton: with one worker, the gate
+  of a singleton takes no lock, and the instance is young.
 - **`VADER_GC_VERIFY` walks every thread after each minor**, those it skipped
   included, and stops the program on a root that points into the young memory
   the minor left.
