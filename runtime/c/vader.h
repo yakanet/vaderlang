@@ -1455,7 +1455,8 @@ typedef struct vader_worker {
      * empty. */
     uint8_t                      in_monitor;
     /* What it allocated in old under the monitor or a mutex: unmarked, so that
-     * no scan reads them before they are whole, until it lets them go. */
+     * no scan reads them before they are whole, until it lets them go. Its
+     * minors scan them meanwhile (`vader_gc_scan_monitor_born`). */
     char**                       monitor_born;
     size_t                       monitor_born_len;
     size_t                       monitor_born_cap;

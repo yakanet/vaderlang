@@ -135,6 +135,10 @@ static inline int vader_obj_is_published(const vader_obj_header_t* h) {
 static void vader_gc_minor(vader_worker_t* w);
 /* What the `VADER_GC_VERIFY` walk does with each slot it reads. */
 static void vader_gc_verify_reach(vader_worker_t* w, void* p);
+/* The `VADER_GC_VERIFY` checks of the old generation after a minor, and of a
+ * published buffer the scan of the cards reads. */
+static void vader_gc_verify_minor(vader_worker_t* w, const char* left_base, const char* left_end);
+static void vader_gc_verify_whole(char* s, size_t slot_size);
 /* Make ready, once the pool starts, what a major needs to stop the other
  * workers. */
 static void vader_gc_pool_start(void);

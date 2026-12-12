@@ -1,7 +1,8 @@
 // tests/fixtures/virtual_threads: virtual threads under the collector, past the
 // end of their stack, through a panic, inside a call to C, asleep, waiting for
 // stdin or a child, cancelled with the threads they launched, before they start
-// or not, deadlocked, and alive when `main` returns.
+// or not, deadlocked, alive when `main` returns, and holding young values under
+// the monitor on several workers.
 // `tools/cli_tests/threads` builds it once per profile and runs each case,
 // which `THREADS_CASE` names.
 
@@ -706,6 +707,99 @@ bursts :: fn() -> void {
     println("three bursts of 200 threads")
 }
 
+// Fill the young generation of whichever worker runs it: each round leaves 300
+// small arrays behind.
+churn :: fn(seed: i64, rounds: i64) -> i64 {
+    total: i64 = 0
+    for round in 0..<rounds {
+        junk: i64[][]: []
+        for i in 0..<300 {
+            junk.push([seed, i, round])
+        }
+        total += junk.len()
+    }
+    return total
+}
+
+// Stop when a row of `rows` is not the one `young_rows` made.
+check_rows :: fn(rows: i64[][]) -> void {
+    for i in 0..<rows.len() {
+        row :: rows[i]
+        if row.len() != 21 || row[20] != i {
+            panic("stale row ${i}, of length ${row.len()}")
+        }
+    }
+}
+
+// A hundred rows of 21, the last element of each its index.
+young_rows :: fn() -> i64[][] {
+    rows: i64[][]: []
+    for i in 0..<100 {
+        row: i64[]: []
+        for j in 0..<20 {
+            row.push(j)
+        }
+        row.push(i)
+        rows.push(row)
+    }
+    return rows
+}
+
+// Take the monitor with young rows in hand: the defer, allocated under the
+// monitor, holds them, and reads them after a sleep.
+holds_rows_under_the_monitor :: fn() -> i64 {
+    rows :: young_rows()
+    monitor_enter()
+    defer monitor_exit()
+    defer check_rows(rows)
+    sleep_for(100_000_000)
+    return 0
+}
+
+// A task holds young rows under the monitor and sleeps while the tasks of its
+// worker fill the young generation.
+born_under_monitor :: fn() -> void {
+    tasks: Task<i64>[]: [launch(holds_rows_under_the_monitor)]
+    for seed in 0..<12 {
+        tasks.push(launch(() -> churn(seed, 400)))
+    }
+    for task in tasks {
+        task.join() else panic("a task was cancelled")
+    }
+    println("the rows held under the monitor survived")
+}
+
+// Twenty races of twelve tasks, the first one fast, over an array made after
+// the last launch, which empties the young generation: the array is young when
+// `race` takes the monitor and waits.
+races_over_young_arrays :: fn() -> i64 {
+    for _ in 0..<20 {
+        launched: Task<i64>[]: [launch(() -> churn(0, 1))]
+        for seed in 1..<12 {
+            launched.push(launch(() -> churn(seed, 200)))
+        }
+        racers: Task<i64>[]: []
+        for task in launched {
+            racers.push(task)
+        }
+        race(racers) else panic("a race was cancelled")
+    }
+    return 0
+}
+
+// Eight tasks race at once, while the racers fill the young generation of the
+// workers.
+race_young_array :: fn() -> void {
+    tasks: Task<i64>[]: []
+    for _ in 0..<8 {
+        tasks.push(launch(races_over_young_arrays))
+    }
+    for task in tasks {
+        task.join() else panic("a task was cancelled")
+    }
+    println("160 races over young arrays")
+}
+
 main :: fn() -> i32 {
     case :: get_env("THREADS_CASE") else ""
     match case {
@@ -740,6 +834,8 @@ main :: fn() -> i32 {
         "exit_defer_launches"   -> exit_defer_launches()
         "exit_names_in_order"   -> exit_names_in_order()
         "bursts"                -> bursts()
+        "born_under_monitor"    -> born_under_monitor()
+        "race_young_array"      -> race_young_array()
         _                       -> {
             eprintln("THREADS_CASE: `${case}` names no case")
             return 2

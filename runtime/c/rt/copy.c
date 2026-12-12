@@ -12,9 +12,12 @@
  * start, once old has grown past its trigger, since a copy fills old and not
  * young. A walk that finds old full stops, a major makes room, and the copy
  * starts over once: the copies the first walk made are garbage, which the major
- * frees. A copy is born marked for the current epoch, as a promoted object is,
- * and a reference it keeps to a young object (a kept shared struct) marks its
- * card, as the write barrier would.
+ * frees. A copy is marked for the current epoch once its fields are written, as
+ * a promoted object is: a minor of another worker scans an old object only once
+ * its mark is set. Its references are pointed at copies after that; meanwhile
+ * they point at sources, old or young in the copier, which no other worker
+ * moves. A reference it keeps to a young object (a kept shared struct) marks
+ * its card, as the write barrier would.
  *
  * A flat value, which holds no reference, needs no walk: its copy is its bytes,
  * allocated in young as any new object (`vader_copy_flat`). */
@@ -99,18 +102,15 @@ static void* vader_copy_carve(vader_copy_t* c, size_t bytes) {
     return p;
 }
 
-/* The header of a copy: live in the current old epoch, as a promoted object. */
-static void vader_copy_header(void* copy, uint32_t type_index) {
-    vader_obj_header_init(copy, type_index);
-    ((vader_obj_header_t*) copy)->mark = g_mark_value;
-}
-
-/* A copy of the object `obj` of `bytes`, its references still the source's. */
+/* A copy of the object `obj` of `bytes`, its references still the source's.
+ * Marked once its body is written: the source's mark is not copied. */
 static void* vader_copy_raw(vader_copy_t* c, void* obj, size_t bytes) {
     void* copy = vader_copy_carve(c, bytes);
     if (copy == NULL) return obj;
-    memcpy(copy, obj, bytes);
-    vader_copy_header(copy, ((vader_obj_header_t*) obj)->type_index);
+    size_t header = sizeof(vader_obj_header_t);
+    vader_obj_header_init(copy, ((vader_obj_header_t*) obj)->type_index);
+    memcpy((char*) copy + header, (const char*) obj + header, bytes - header);
+    vader_obj_publish_mark((vader_obj_header_t*) copy);
     vader_copy_note(c, obj, copy);
     return copy;
 }
@@ -130,18 +130,20 @@ static void* vader_copy_array(vader_copy_t* c, vader_array_t* a) {
     size_t buf_bytes = vader_array_buf_bytes(capacity, kind);
     vader_array_buf_t* buf = (vader_array_buf_t*) vader_copy_carve(c, buf_bytes);
     if (buf == NULL) return source;
-    vader_copy_header(buf, VADER_TYPE_INDEX_ARRAY_BUF);
+    vader_obj_header_init(buf, VADER_TYPE_INDEX_ARRAY_BUF);
     buf->capacity = capacity;
     buf->length = length;
     buf->element_kind = kind;
     buf->element_tag = tag;
     if (length > 0u) memcpy(buf->slots, data, length * element_size);
+    vader_obj_publish_mark(&buf->header);
     vader_array_t* copy = (vader_array_t*) vader_copy_carve(c, sizeof(vader_array_t));
     if (copy == NULL) return source;
-    vader_copy_header(copy, a->header.type_index);
+    vader_obj_header_init(copy, a->header.type_index);
     vader_array_set_extent(copy, length, capacity);
     copy->offset = 0;
     copy->buf = buf;
+    vader_obj_publish_mark(&copy->header);
     vader_copy_note(c, source, copy);
     return copy;
 }

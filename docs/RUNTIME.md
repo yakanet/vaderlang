@@ -432,6 +432,9 @@ below are the defaults of `runtime/c/vader.h`.
   store of a pointer into an object, and a minor visits only the dirty cards, not
   the whole old generation
   ([ADR 0105](adr/0105-a-major-leaves-the-card-table-as-its-minor-left-it.md)).
+  An object born in old under a monitor or a mutex is written with no barrier:
+  its cards are dirty from its birth, and a minor of its worker before it is
+  published scans it whole.
 
 **Collections.** A **major** marks what is live in the old generation and frees
 the rest in place. It runs after a minor once the old generation and the atoms'
@@ -563,7 +566,7 @@ in every build ([ADR 0002](adr/0002-gc-diagnostics-are-runtime-flags.md)):
 | `VADER_GC_CHECK_BOX` | traps on a box whose tag is out of range |
 | `VADER_GC_POISON` | fills the abandoned semi-space after each minor |
 | `VADER_GC_SCAN_ALL_OLD` | every card counts as dirty |
-| `VADER_GC_VERIFY` | at each major, traps when a worker reaches the young generation of another, or an unstarted task any young object |
+| `VADER_GC_VERIFY` | at each major, traps when a worker reaches the young generation of another, or an unstarted task any young object; after each minor, when an old object points into the young memory it left; at each card scan, on a published buffer larger than its slot |
 | `VADER_GC_NO_CSTACK_SCAN` | skips the conservative scan for objects (not atoms), to find what only it keeps alive |
 | `VADER_GC_HISTOGRAM` | the old live set after a major, at each new high |
 | `VADER_GC_PROFILE`, `VADER_ALLOC_BY_TYPE`, `VADER_ATOM_PROFILE` | reports at exit: the heap's occupancy by type (what no collection has freed yet, dead objects included), allocations by type, the atom table |

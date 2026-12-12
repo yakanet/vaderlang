@@ -446,15 +446,18 @@ static void* vader_old_alloc(vader_worker_t* w, size_t bytes) {
     return r->base;
 }
 
-/* Walk every LIVE old object (mark == g_mark_value) and invoke `fn`. Used by the
- * histogram and the profiler: every consumer that needs to enumerate the old
- * live set, which spans several regions. */
+/* Walk every LIVE old object (published: mark == g_mark_value) and invoke `fn`.
+ * Used by the histogram, the profiler and the `VADER_GC_VERIFY` walk after a
+ * minor: every consumer that needs to enumerate the old live set, which spans
+ * several regions. Other workers may carve and fill regions meanwhile, each
+ * published whole under the bump and each object by its mark. */
 static void vader_old_foreach_live(void (*fn)(char* obj, uint32_t type_index, void* ctx), void* ctx) {
-    for (size_t i = g_old_region_count; i-- > 0;) {
+    for (size_t i = __atomic_load_n(&g_old_region_count, __ATOMIC_ACQUIRE); i-- > 0;) {
         const vader_old_region_t* r = &g_old_region_table[i];
-        for (char* slot = r->base; slot < r->cur; slot += r->slot_size) {
+        char* used_end = __atomic_load_n(&r->cur, __ATOMIC_RELAXED);
+        for (char* slot = r->base; slot < used_end; slot += r->slot_size) {
             vader_obj_header_t* h = (vader_obj_header_t*) slot;
-            if (h->mark == g_mark_value) fn(slot, h->type_index, ctx);
+            if (vader_obj_is_published(h)) fn(slot, h->type_index, ctx);
         }
     }
 }
@@ -827,7 +830,12 @@ static void vader_old_make_room(void) {
 /* `bytes` in the old generation for `w`, which holds the monitor, and which a
  * major makes room in when it is full. An old slot starts on the alignment of
  * an array buffer. The object stays unmarked until `w` lets the monitor go
- * (`vader_gc_mark_monitor_born`). */
+ * (`vader_gc_mark_monitor_born`).
+ *
+ * Its stores go through no barrier, as a young object's: its cards are dirty
+ * from birth, and a minor of `w` before it is marked scans it from the list
+ * (`vader_gc_scan_monitor_born`). Like a young object, it is whole by the next
+ * safepoint. */
 static void* vader_gc_alloc_old(vader_worker_t* w, size_t bytes) {
     void* p = vader_old_alloc(w, bytes);
     if (p == NULL) {
@@ -844,6 +852,8 @@ static void* vader_gc_alloc_old(vader_worker_t* w, size_t bytes) {
         w->monitor_born_cap = cap;
     }
     w->monitor_born[w->monitor_born_len++] = (char*) p;
+    for (size_t at = 0u; at < bytes; at += VADER_CARD_BYTES) VADER_CARD_MARK(w, (char*) p + at);
+    VADER_CARD_MARK(w, (char*) p + bytes - 1u);
     return p;
 }
 

@@ -88,9 +88,10 @@ static inline bool vader_gray_pop(vader_worker_t* w, char** obj) {
 /* Mark dirty, in `w`'s card table, the card of `slot` when it lies in old and
  * points into `w`'s young generation after forwarding. Not in the mark of a
  * major: the minor that drained young left every card exact, and a young
- * referent there may be another worker's, whose card table is its own. */
+ * referent there may be another worker's, whose card table is its own. Nor in
+ * a `VADER_GC_VERIFY` walk, which changes nothing it checks. */
 static inline void vader_gc_dirty_card(vader_worker_t* w, const void* slot) {
-    if (w->cycle == VADER_CYCLE_MAJOR) return;
+    if (w->cycle >= VADER_CYCLE_MAJOR) return;
     VADER_CARD_MARK(w, slot);
 }
 
@@ -556,6 +557,7 @@ typedef struct {
  * dirtied lies in a region carved before it started. */
 static bool vader_gc_scan_old_card(vader_worker_t* w, vader_card_scan_t* scan, size_t c) {
     if (scan->region == scan->count) return false;
+    const int verify = g_gc_verify;
     char* card_start = (char*) (vader_old_base + (uintptr_t) c * VADER_CARD_BYTES);
     char* card_end = card_start + VADER_CARD_BYTES;
     size_t k = vader_old_region_at(scan->count, scan->region, card_start);
@@ -573,7 +575,9 @@ static bool vader_gc_scan_old_card(vader_worker_t* w, vader_card_scan_t* scan, s
         if (s < scan->cursor) s = scan->cursor;
         for (; s < card_end && s < used_end; s += r->slot_size) {
             vader_obj_header_t* hdr = (vader_obj_header_t*) s;
-            if (vader_obj_is_published(hdr)) (void) vader_gc_scan_object(w, s);
+            if (!vader_obj_is_published(hdr)) continue;
+            if (VADER_UNLIKELY(verify)) vader_gc_verify_whole(s, r->slot_size);
+            (void) vader_gc_scan_object(w, s);
         }
         if (s > scan->cursor) scan->cursor = s;
         if (r->end > card_end) break;                   /* the next card may lie in `r` too */
@@ -657,6 +661,16 @@ static char* vader_gc_drain(vader_worker_t* w, char* scan, const vader_arena_t* 
     return scan;
 }
 
+/* Forward what the objects `w` allocated in old under the monitor, still
+ * unmarked, point to: the scan of the cards passes over an unmarked object, and
+ * clears the cards they were born under. A slot left pointing young dirties
+ * its card again, which covers it once the object is marked. */
+static void vader_gc_scan_monitor_born(vader_worker_t* w) {
+    for (size_t i = 0; i < w->monitor_born_len; i++) {
+        (void) vader_gc_scan_object(w, w->monitor_born[i]);
+    }
+}
+
 static void vader_gc_minor(vader_worker_t* w) {
     if (!g_gc_initialized) return;
     vader_gen_t* young = &w->young;
@@ -670,6 +684,7 @@ static void vader_gc_minor(vader_worker_t* w) {
 
     vader_gc_scan_roots(w, w);
     vader_gc_scan_old_dirty_cards(w);
+    vader_gc_scan_monitor_born(w);
 
     /* Drain young.to and the gray worklist until neither advances: forwarding a
      * young root can promote into the (scattered, non-contiguous) slab, and
@@ -702,6 +717,7 @@ static void vader_gc_minor(vader_worker_t* w) {
         young->from.cur = young->from.base;
     }
     vader_alloc_limit_refresh(w);
+    if (VADER_UNLIKELY(g_gc_verify)) vader_gc_verify_minor(w, abandoned.base, abandoned.cur);
     if (VADER_UNLIKELY(g_gc_poison)) {
         memset(abandoned.base, VADER_GC_POISON_BYTE, (size_t)(abandoned.cur - abandoned.base));
     }
@@ -867,6 +883,12 @@ typedef struct {
 
 static vader_gc_verify_walk_t g_verify_walk;
 
+/* After a minor of the worker of this thread, the young memory it left: its
+ * walk reads the slots of each old object once, for a pointer there. Workers
+ * run their minors at once, each its own walk. */
+static _Thread_local const char* t_verify_left_base;
+static _Thread_local const char* t_verify_left_end;
+
 /* The index of `x` among the workers, or the worker count for NULL. */
 static size_t vader_gc_verify_worker_index(const vader_worker_t* x) {
     for (size_t i = 0; i < g_worker_count; i++) {
@@ -929,6 +951,15 @@ static int vader_gc_verify_first_visit(char* obj) {
  * off-heap pointer ends the walk there. */
 static void vader_gc_verify_reach(vader_worker_t* w, void* p) {
     if (p == NULL) return;
+    if (t_verify_left_end != NULL) {
+        const char* q = (const char*) p;
+        if (q >= t_verify_left_base && q < t_verify_left_end) {
+            fprintf(stderr, "VADER_GC_VERIFY: an old object points to %p, in the young memory "
+                    "worker %zu left in a minor\n", p, vader_gc_verify_worker_index(w));
+            vader_trap("VADER_GC_VERIFY: an old object kept a young referent the minor moved");
+        }
+        return;
+    }
     if (!vader_in_old(p)) {
         int young = 0;
         for (size_t i = 0; i < g_worker_count && !young; i++) {
@@ -974,6 +1005,48 @@ static void vader_gc_verify_workers(vader_worker_t* w) {
     vader_gc_scan_unstarted(w);
     vader_gc_verify_drain(w);
     w->cycle = saved;
+}
+
+/* Scan the old object `obj` for the `VADER_GC_VERIFY` walk after a minor, by
+ * the worker `ctx`. */
+static void vader_gc_verify_old_object(char* obj, uint32_t type_index, void* ctx) {
+    (void) type_index;
+    (void) vader_gc_scan_object((vader_worker_t*) ctx, obj);
+}
+
+/* After a minor of `w`, which left `[left_base, left_end)`: no old object points
+ * there, published or among those `w` allocated in old and has not published.
+ * One that does held a young referent the minor did not see, and keeps its old
+ * address. Run by `w` before it runs Vader code again. */
+static void vader_gc_verify_minor(vader_worker_t* w, const char* left_base, const char* left_end) {
+    if (left_base == left_end) return;
+    vader_cycle_t saved = w->cycle;
+    w->cycle = VADER_CYCLE_VERIFY;
+    t_verify_left_base = left_base;
+    t_verify_left_end = left_end;
+    vader_old_foreach_live(vader_gc_verify_old_object, w);
+    for (size_t i = 0; i < w->monitor_born_len; i++) {
+        (void) vader_gc_scan_object(w, w->monitor_born[i]);
+    }
+    t_verify_left_end = NULL;
+    w->cycle = saved;
+}
+
+/* A published array buffer or byte buffer fits the slot `s` of `slot_size`
+ * bytes it lies in, and an array buffer holds no more elements than it has
+ * room for: a copy published before it is written breaks both. */
+static void vader_gc_verify_whole(char* s, size_t slot_size) {
+    uint32_t type_index = ((vader_obj_header_t*) s)->type_index;
+    if (type_index != VADER_TYPE_INDEX_ARRAY_BUF && type_index != VADER_TYPE_INDEX_BUFFER) return;
+    size_t bytes = vader_gc_obj_size(s, type_index);
+    int whole = bytes <= slot_size;
+    if (type_index == VADER_TYPE_INDEX_ARRAY_BUF) {
+        const vader_array_buf_t* buf = (const vader_array_buf_t*) s;
+        whole = whole && buf->length <= buf->capacity;
+    }
+    if (whole) return;
+    fprintf(stderr, "VADER_GC_VERIFY: buffer %p of %zu bytes in a slot of %zu\n", (void*) s, bytes, slot_size);
+    vader_trap("VADER_GC_VERIFY: a published buffer is not whole");
 }
 
 /* ---- the major ----------------------------------------------------------- */
