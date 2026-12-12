@@ -2,9 +2,10 @@
 
 ## Status
 
-Accepted (2026-11-26). Amends 0127. Not implemented yet: the global monitor
-still stands in the code until the redesign of the concurrency model replaces
-it.
+Accepted (2026-11-26). Amends 0127. Implemented in part: a `Shared` has a lock
+of its own (0213), the atomics are the processor's (0214), and a task keeps its
+state under a lock of its own (0217). The gates of the singletons stay under
+the global monitor.
 
 ## Context
 

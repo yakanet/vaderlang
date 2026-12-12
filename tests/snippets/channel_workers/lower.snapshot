@@ -388,7 +388,6 @@
     fn std.runtime.scheduler.await_gate  // std_runtime_scheduler$await_gate
     fn std.runtime.scheduler.gate_or_new  // std_runtime_scheduler$gate_or_new
     fn std.runtime.scheduler.let_go  // std_runtime_scheduler$let_go
-    fn std.runtime.scheduler.monitor_enter  // std_runtime_scheduler$monitor_enter
     fn std.runtime.scheduler.monitor_enter_to_publish  // std_runtime_scheduler$monitor_enter_to_publish
     fn std.runtime.scheduler.run_gated  // std_runtime_scheduler$run_gated
     struct __defer_env_std_runtime_scheduler_1
@@ -417,7 +416,7 @@
     fn std_target$Os$Equals$equals$guard
   std/task
     global #0 i32  started.state
-    global #1 Started  started.instance
+    global #1 AtomicInt  started.instance
     global #2 InitGate | null  started.gate
     fn __defer_std_task_0
     fn __defer_std_task_10
@@ -443,13 +442,14 @@
     fn std.task.launch<i64>  // std_task$launch__i64
     fn std.task.locked<string[], string>  // std_task$locked__string____string
     fn std.task.locked<string[], void>  // std_task$locked__string____void
+    fn std.task.next_number  // std_task$next_number
+    fn std.task.note_ended  // std_task$note_ended
     fn std.task.outcome<i64>  // std_task$outcome__i64
     fn std.task.put<i64>  // std_task$put__i64
     fn std.task.receive<i64>  // std_task$receive__i64
     fn std.task.run<i64>  // std_task$run__i64
     fn std.task.send<i64>  // std_task$send__i64
     fn std.task.shared<string[]>  // std_task$shared__string__
-    fn std.task.start_thread  // std_task$start_thread
     fn std.task.started  // std_task$started
     fn std.task.stop_waiting<i64>  // std_task$stop_waiting__i64
     fn std.task.taken<i64>  // std_task$taken__i64
@@ -472,7 +472,6 @@
     struct std.task.Group  // std_task$Group
     struct std.task.Parked  // std_task$Parked
     struct std.task.Shared<string[]>  // std_task$Shared__string__
-    struct std.task.Started  // std_task$Started
     struct std.task.Task<i64>  // std_task$Task__i64
     struct std.task.Waiter  // std_task$Waiter
     struct std.task.Waiters  // std_task$Waiters

@@ -104,13 +104,13 @@
     fn std.runtime.scheduler.await_gate  // std_runtime_scheduler$await_gate
     fn std.runtime.scheduler.gate_or_new  // std_runtime_scheduler$gate_or_new
     fn std.runtime.scheduler.let_go  // std_runtime_scheduler$let_go
-    fn std.runtime.scheduler.monitor_enter  // std_runtime_scheduler$monitor_enter
     fn std.runtime.scheduler.monitor_enter_to_publish  // std_runtime_scheduler$monitor_enter_to_publish
     fn std.runtime.scheduler.run_gated  // std_runtime_scheduler$run_gated
     struct __defer_env_std_runtime_scheduler_1
     struct __defer_env_std_runtime_scheduler_3
     struct __defer_env_std_runtime_scheduler_5
     struct std.runtime.scheduler.InitGate  // std_runtime_scheduler$InitGate
+    struct std.runtime.scheduler.Mutex  // std_runtime_scheduler$Mutex
   std/target
     fn std_target$Arch$Equals$equals
     fn std_target$Arch$Equals$equals$guard
@@ -118,7 +118,7 @@
     fn std_target$Os$Equals$equals$guard
   std/task
     global #0 i32  started.state
-    global #1 Started  started.instance
+    global #1 AtomicInt  started.instance
     global #2 InitGate | null  started.gate
     fn __defer_std_task_10
     fn __defer_std_task_4
@@ -135,11 +135,12 @@
     fn std.task.join<void>  // std_task$join__void
     fn std.task.launch<Cancelled | void>  // std_task$launch__std_core_Cancelled___void
     fn std.task.launch<void>  // std_task$launch__void
+    fn std.task.next_number  // std_task$next_number
+    fn std.task.note_ended  // std_task$note_ended
     fn std.task.outcome<void>  // std_task$outcome__void
     fn std.task.run<Any>  // std_task$run__Any
     fn std.task.run<void>  // std_task$run__void
     fn std.task.sleep  // std_task$sleep
-    fn std.task.start_thread  // std_task$start_thread
     fn std.task.started  // std_task$started
     fn std.task.stop_waiting<void>  // std_task$stop_waiting__void
     fn std_task$Task$std_core$Equals$equals__void$guard
@@ -151,8 +152,8 @@
     struct __defer_env_std_task_9
     struct __lambda_env_std_task_1
     struct __lambda_env_std_task_3
+    struct std.task.AtomicInt  // std_task$AtomicInt
     struct std.task.Group  // std_task$Group
-    struct std.task.Started  // std_task$Started
     struct std.task.Task<Any>  // std_task$Task__Any
     struct std.task.Task<Cancelled | void>  // std_task$Task__std_core_Cancelled___void
     struct std.task.Task<void>  // std_task$Task__void

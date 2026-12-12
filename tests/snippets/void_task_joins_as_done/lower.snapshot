@@ -108,13 +108,13 @@
     fn std.runtime.scheduler.await_gate  // std_runtime_scheduler$await_gate
     fn std.runtime.scheduler.gate_or_new  // std_runtime_scheduler$gate_or_new
     fn std.runtime.scheduler.let_go  // std_runtime_scheduler$let_go
-    fn std.runtime.scheduler.monitor_enter  // std_runtime_scheduler$monitor_enter
     fn std.runtime.scheduler.monitor_enter_to_publish  // std_runtime_scheduler$monitor_enter_to_publish
     fn std.runtime.scheduler.run_gated  // std_runtime_scheduler$run_gated
     struct __defer_env_std_runtime_scheduler_1
     struct __defer_env_std_runtime_scheduler_3
     struct __defer_env_std_runtime_scheduler_5
     struct std.runtime.scheduler.InitGate  // std_runtime_scheduler$InitGate
+    struct std.runtime.scheduler.Mutex  // std_runtime_scheduler$Mutex
   std/target
     fn std_target$Arch$Equals$equals
     fn std_target$Arch$Equals$equals$guard
@@ -122,12 +122,11 @@
     fn std_target$Os$Equals$equals$guard
   std/task
     global #0 i32  started.state
-    global #1 Started  started.instance
+    global #1 AtomicInt  started.instance
     global #2 InitGate | null  started.gate
     fn __defer_std_task_12
     fn __defer_std_task_14
     fn __defer_std_task_16
-    fn __defer_std_task_18
     fn __defer_std_task_2
     fn __defer_std_task_4
     fn __defer_std_task_6
@@ -139,14 +138,19 @@
     fn std.task.cancel<void>  // std_task$cancel__void
     fn std.task.cancel_and_wait<void>  // std_task$cancel_and_wait__void
     fn std.task.end<void>  // std_task$end__void
+    fn std.task.flag_of  // std_task$flag_of
+    fn std.task.is_ready<void>  // std_task$is_ready__void
     fn std.task.join<void>  // std_task$join__void
     fn std.task.join_all<void>  // std_task$join_all__void
     fn std.task.launch<void>  // std_task$launch__void
+    fn std.task.load  // std_task$load_1
+    fn std.task.next_number  // std_task$next_number
+    fn std.task.note_ended  // std_task$note_ended
     fn std.task.outcome<void>  // std_task$outcome__void
     fn std.task.run<void>  // std_task$run__void
-    fn std.task.start_thread  // std_task$start_thread
     fn std.task.started  // std_task$started
     fn std.task.stop_waiting<void>  // std_task$stop_waiting__void
+    fn std.task.store  // std_task$store_1
     fn std.task.timeout<void>  // std_task$timeout__void
     fn std_task$Task$std_core$Equals$equals__void$guard
     fn std_task$started$keep
@@ -154,16 +158,15 @@
     struct __defer_env_std_task_13
     struct __defer_env_std_task_15
     struct __defer_env_std_task_17
-    struct __defer_env_std_task_19
     struct __defer_env_std_task_3
     struct __defer_env_std_task_5
     struct __defer_env_std_task_7
     struct __defer_env_std_task_9
     struct __lambda_env_std_task_1
     struct __lambda_env_std_task_11
-    struct std.task.Alarm  // std_task$Alarm
+    struct std.task.AtomicBool  // std_task$AtomicBool
+    struct std.task.AtomicInt  // std_task$AtomicInt
     struct std.task.Group  // std_task$Group
-    struct std.task.Started  // std_task$Started
     struct std.task.Task<void>  // std_task$Task__void
     struct std.task.TimeoutError  // std_task$TimeoutError
     struct std.task.Waiter  // std_task$Waiter

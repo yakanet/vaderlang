@@ -6,15 +6,18 @@
 // The threads are the runtime's (`std/runtime/scheduler`); this module keeps
 // what a task is to the program: its number, its result, who waits for it.
 //
-// What tasks share, this module touches holding the monitor of
-// `std/runtime/scheduler`, taken to publish where a value the caller made goes
-// in (the captures of `launch`, the result and the end of a task): any system
-// thread may then run a task launched, and read what another task left.
+// The state of a task (its end, its result, who waits for it) is under the
+// task's own mutex, and the indices a `Group` collects under the group's: two
+// tasks never wait for each other's lock. A mutex is a leaf, so a function
+// never holds a task's and a group's at once. What a task's state reaches is
+// published before it goes in (the captures of `launch`, the result of a
+// task): any system thread may then run a task launched, and read what
+// another task left.
 //
 // Every thread this module starts counts in `started()`, a task's and a timer
-// of `timeout`'s alike: the runtime numbers its threads in the order they
-// start, so a task's number is the one the runtime's reports give it, as long
-// as the program starts no thread of its own through `std/runtime/scheduler`.
+// of `timeout`'s alike: a task's number is the one the runtime's reports give
+// it, as long as the program starts no thread of its own through
+// `std/runtime/scheduler`.
 //
 // A combinator returns once every task it was given has ended: one it cancels
 // has run its `defer`s, so no task outlives the call. Those that cancel (`race`,
@@ -37,8 +40,12 @@ import "std/time"
 export Task :: struct<T> {
     @internal
     number: i64
+    /// Written by `launch` before the task leaves it, read-only from then on.
     @internal
     thread: i64 = -1
+    /// Held over `ended`, `result` and `waiters`.
+    @internal
+    mutex: Mutex = Mutex {}
     @internal
     ended: bool = false
     /// What the task returned: empty when it was cancelled.
@@ -53,21 +60,13 @@ Task<T> implements<T> Display -> "task #${self.number}"
 
 Task<T> implements<T> Equals -> self === other
 
-// The threads this module started.
-Started :: struct {
-    count: i64 = 0
-}
-
+// How many threads this module started. Tasks of several system threads start
+// them, so the count is atomic.
 @singleton
-started :: fn() -> Started = Started {}
+started :: fn() -> AtomicInt = AtomicInt {}
 
-// Start `entry` on a thread, numbered by the count of those started, launched
-// at `site`, empty when the program keeps no place.
-start_thread :: fn(entry: fn() -> void, site: string = "") -> i64 {
-    s :: started()
-    s.count += 1
-    return spawn_thread(entry, s.count, site)
-}
+// The number of the next thread this module starts.
+next_number :: fn() -> i64 = started().fetch_add(1) + 1
 
 /// Launch a task that runs `entry`.
 ///
@@ -89,12 +88,18 @@ start_thread :: fn(entry: fn() -> void, site: string = "") -> i64 {
 @task_primitive(runs = "entry")
 export launch :: fn<T>(entry: fn() -> T, site: SourceLocation | null = @call_site()) -> Task<T> {
     // Written here, where a release build reads `site` as `null` and drops it;
-    // before the monitor, which the formatting would hold.
+    // before the mutex, which the formatting would hold.
     text :: if site != null { "${site}" } else { "" }
-    monitor_enter_to_publish()
-    task :: Task<T> { .number = started().count + 1 }
-    task.thread = start_thread(() -> run(task, entry), text)
-    monitor_exit()
+    task :: Task<T> { .number = next_number() }
+    // The task is young, so publishing it empties the whole young generation:
+    // the captures of `entry` go with it.
+    publish(task)
+    // Under the mutex, the entry built below is allocated in old, where every
+    // system thread reads it, and the runtime lets another worker start the
+    // thread.
+    task.mutex.lock()
+    task.thread = spawn_thread(() -> run(task, entry), task.number, text)
+    task.mutex.unlock()
     return task
 }
 
@@ -117,6 +122,8 @@ Waiter :: struct {
 
 // Tasks a thread waits on together, which note the order they end in.
 Group :: struct {
+    /// Held over `ended` and `taken`.
+    mutex: Mutex = Mutex {}
     /// The indices of those that ended, in the order they ended.
     ended: i64[] = []
     /// How many of `ended` the thread has taken.
@@ -127,17 +134,36 @@ Group :: struct {
 // what it wrote in the values it was given, become readable from every system
 // thread.
 end :: fn<T>(task: Task<T>) -> void {
-    monitor_enter_to_publish()
+    publish(task)
     task_ended()
+    task.mutex.lock()
     task.ended = true
+    grouped: Waiter[]: []
     for waiter in task.waiters {
+        if waiter.group != null {
+            grouped.push(waiter)
+        } else {
+            wake(waiter.thread)
+        }
+    }
+    task.mutex.unlock()
+    // A group's mutex is taken once the task's is let go: a thread that left
+    // the group meanwhile takes a wake it does not wait for, as any park may.
+    for waiter in grouped {
         group :: waiter.group
         if group != null {
-            group.ended.push(waiter.index)
+            note_ended(group, waiter.index, waiter.thread)
         }
-        wake(waiter.thread)
     }
-    monitor_exit()
+}
+
+// The task at `index` of `group` ended: `thread`, which waits on the group,
+// takes it next.
+note_ended :: fn(group: Group, index: i64, thread: i64) -> void {
+    group.mutex.lock()
+    group.ended.push(index)
+    wake(thread)
+    group.mutex.unlock()
 }
 
 /// Wait for the end of `task`, and give back what it returned.
@@ -150,14 +176,16 @@ end :: fn<T>(task: Task<T>) -> void {
 /// @return      what the task returned, or `Cancelled` when it was cancelled.
 @task_primitive(joins = "task", parks = true)
 export join :: fn<T>(task: Task<T>) -> T | Cancelled {
-    monitor_enter()
-    defer monitor_exit()
+    task.mutex.lock()
+    // A thread cancelled in `wait` takes the mutex back before its defers run,
+    // so this one lets it go on both ways out.
+    defer task.mutex.unlock()
     if !task.ended {
         me :: current_thread()
         task.waiters.push(Waiter { .thread = me })
         defer stop_waiting(task, me)
         for !task.ended {
-            park()
+            task.mutex.wait()
         }
     }
     return outcome(task)
@@ -175,9 +203,9 @@ outcome :: fn<T>(task: Task<T>) -> T | Cancelled {
 /// @param task  a task `launch` returned.
 @task_primitive
 export is_ready :: fn<T>(task: Task<T>) -> bool {
-    monitor_enter()
+    task.mutex.lock()
     ended :: task.ended
-    monitor_exit()
+    task.mutex.unlock()
     return ended
 }
 
@@ -194,15 +222,20 @@ export is_ready :: fn<T>(task: Task<T>) -> bool {
 /// @param task  a task `launch` returned.
 @task_primitive
 export cancel :: fn<T>(task: Task<T>) -> void {
-    monitor_enter()
-    defer monitor_exit()
-    if task.ended {
-        return
+    if task.thread == current_thread() {
+        // It unwinds at once, and does not come back to let a mutex go.
+        cancel_thread(task.thread)
     }
-    cancel_thread(task.thread)
+    // Under the mutex, a task that has not ended still runs: its handle names
+    // no other thread yet.
+    task.mutex.lock()
+    if !task.ended {
+        cancel_thread(task.thread)
+    }
+    task.mutex.unlock()
 }
 
-// `thread` waits for `task` no longer.
+// `thread` waits for `task` no longer. The caller holds the task's mutex.
 stop_waiting :: fn<T>(task: Task<T>, thread: i64) -> void {
     waiters :: task.waiters
     for i in 0..<waiters.len() {
@@ -239,8 +272,6 @@ export join_all :: fn<T>(tasks: Task<T>[]) -> (T | Cancelled)[] {
 ///               order they ended.
 @task_primitive(joins = "tasks", parks = true)
 export try_join_all :: fn<T>(tasks: Task<T>[]) -> T[] | Error {
-    monitor_enter()
-    defer monitor_exit()
     defer cancel_and_wait(tasks)
     group :: watch(tasks)
     defer stop_waiting_all(tasks)
@@ -265,8 +296,6 @@ export race :: fn<T>(tasks: Task<T>[]) -> T | Cancelled {
     if tasks.len() == 0 {
         panic("race: no task to wait for")
     }
-    monitor_enter()
-    defer monitor_exit()
     defer cancel_and_wait(tasks)
     group :: watch(tasks)
     defer stop_waiting_all(tasks)
@@ -285,8 +314,6 @@ export join_any :: fn<T>(tasks: Task<T>[]) -> T | Cancelled {
     if tasks.len() == 0 {
         panic("join_any: no task to wait for")
     }
-    monitor_enter()
-    defer monitor_exit()
     defer cancel_and_wait(tasks)
     group :: watch(tasks)
     defer stop_waiting_all(tasks)
@@ -303,17 +330,25 @@ export join_any :: fn<T>(tasks: Task<T>[]) -> T | Cancelled {
 // the order they end, those that had ended before in the order of `tasks`.
 watch :: fn<T>(tasks: Task<T>[]) -> Group {
     group :: Group {}
+    // The end of a task reads the group from its own system thread.
+    publish(group)
     me :: current_thread()
     for i in 0..<tasks.len() {
         task :: tasks[i]
-        if task.ended {
-            group.ended.push(i)
-        } else {
+        task.mutex.lock()
+        ended :: task.ended
+        if !ended {
             task.waiters.push(Waiter {
                 .thread = me,
                 .group,
                 .index = i,
             })
+        }
+        task.mutex.unlock()
+        if ended {
+            group.mutex.lock()
+            group.ended.push(i)
+            group.mutex.unlock()
         }
     }
     return group
@@ -321,8 +356,11 @@ watch :: fn<T>(tasks: Task<T>[]) -> Group {
 
 // The index of the next task of `group` to end, parking until one has.
 next_ended :: fn(group: Group) -> i64 {
+    group.mutex.lock()
+    // Let go on both ways out, as in `join`.
+    defer group.mutex.unlock()
     for group.taken == group.ended.len() {
-        park()
+        group.mutex.wait()
     }
     group.taken += 1
     return group.ended[group.taken - 1]
@@ -331,7 +369,9 @@ next_ended :: fn(group: Group) -> i64 {
 stop_waiting_all :: fn<T>(tasks: Task<T>[]) -> void {
     me :: current_thread()
     for task in tasks {
+        task.mutex.lock()
         stop_waiting(task, me)
+        task.mutex.unlock()
     }
 }
 
@@ -416,11 +456,6 @@ TimeoutError implements Error {
 
 TimeoutError implements Display -> self.message()
 
-// Whether the timer of a `timeout` went off.
-Alarm :: struct {
-    rang: bool = false
-}
-
 /// Wait for the end of `task` for at most `d`, then cancel it and wait until its
 /// `defer`s have run.
 ///
@@ -435,29 +470,35 @@ Alarm :: struct {
 ///   slow.timeout(10.millis())   // a TimeoutError, after 10 ms
 @task_primitive(joins = "task", parks = true)
 export timeout :: fn<T>(task: Task<T>, d: Duration) -> T | Cancelled | TimeoutError {
-    monitor_enter()
-    defer monitor_exit()
-    if task.ended {
-        return outcome(task)
+    if task.is_ready() {
+        return task.join()
     }
     defer cancel_and_wait([task])
     me :: current_thread()
-    alarm :: Alarm {}
-    timer :: start_thread(fn() {
-        if is_cancelled() {
-            return
-        }
-        sleep_for(i64(d))
-        monitor_enter()
-        alarm.rang = true
-        wake(me)
-        monitor_exit()
-    })
+    number :: next_number()
+    task.mutex.lock()
+    // Let go before `cancel_and_wait` joins the task.
+    defer task.mutex.unlock()
+    // Allocated under the mutex, the flag and the timer are where every system
+    // thread reads them, and the timer runs on any of them, as a task does.
+    rang :: AtomicBool {}
+    timer :: spawn_thread(
+        fn() {
+            if is_cancelled() {
+                return
+            }
+            sleep_for(i64(d))
+            rang.store(true)
+            // A wake that comes before the wait ends it at once: no lock is due.
+            wake(me)
+        },
+        number,
+    )
     defer cancel_thread(timer)
     task.waiters.push(Waiter { .thread = me })
     defer stop_waiting(task, me)
-    for !task.ended && !alarm.rang {
-        park()
+    for !task.ended && !rang.load() {
+        task.mutex.wait()
     }
     if task.ended {
         return outcome(task)
@@ -491,7 +532,6 @@ import "std/testing"
     assert(ran.load(), "the other task ran")
     _ :: other.join()
 }
-
 
 park_forever :: fn() -> void {
     for {

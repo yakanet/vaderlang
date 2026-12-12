@@ -125,7 +125,6 @@
     fn std.runtime.scheduler.await_gate  // std_runtime_scheduler$await_gate
     fn std.runtime.scheduler.gate_or_new  // std_runtime_scheduler$gate_or_new
     fn std.runtime.scheduler.let_go  // std_runtime_scheduler$let_go
-    fn std.runtime.scheduler.monitor_enter  // std_runtime_scheduler$monitor_enter
     fn std.runtime.scheduler.monitor_enter_to_publish  // std_runtime_scheduler$monitor_enter_to_publish
     fn std.runtime.scheduler.run_gated  // std_runtime_scheduler$run_gated
     struct __defer_env_std_runtime_scheduler_1
@@ -140,7 +139,7 @@
     fn std_target$Os$Equals$equals$guard
   std/task
     global #0 i32  started.state
-    global #1 Started  started.instance
+    global #1 AtomicInt  started.instance
     global #2 InitGate | null  started.gate
     fn __defer_std_task_10
     fn __defer_std_task_2
@@ -159,12 +158,13 @@
     fn std.task.gave_up_sending<i64>  // std_task$gave_up_sending__i64
     fn std.task.join<Closed | i64>  // std_task$join__std_task_Closed___i64
     fn std.task.launch<Closed | i64>  // std_task$launch__std_task_Closed___i64
+    fn std.task.next_number  // std_task$next_number
+    fn std.task.note_ended  // std_task$note_ended
     fn std.task.outcome<Any>  // std_task$outcome__Any
     fn std.task.put<i64>  // std_task$put__i64
     fn std.task.receive<i64>  // std_task$receive__i64
     fn std.task.run<Any>  // std_task$run__Any
     fn std.task.send<i64>  // std_task$send__i64
-    fn std.task.start_thread  // std_task$start_thread
     fn std.task.started  // std_task$started
     fn std.task.stop_waiting<Any>  // std_task$stop_waiting__Any
     fn std.task.taken<i64>  // std_task$taken__i64
@@ -177,11 +177,11 @@
     struct __defer_env_std_task_7
     struct __defer_env_std_task_9
     struct __lambda_env_std_task_1
+    struct std.task.AtomicInt  // std_task$AtomicInt
     struct std.task.Channel<i64>  // std_task$Channel__i64
     struct std.task.Closed  // std_task$Closed
     struct std.task.Group  // std_task$Group
     struct std.task.Parked  // std_task$Parked
-    struct std.task.Started  // std_task$Started
     struct std.task.Task<Any>  // std_task$Task__Any
     struct std.task.Task<Closed | i64>  // std_task$Task__std_task_Closed___i64
     struct std.task.Waiter  // std_task$Waiter

@@ -48,4 +48,4 @@
   expr 19:65    FieldExpr      :: Task<i32>
   expr 19:65    FieldExpr      :: fn() -> Cancelled | i32
   expr 19:65    IdentExpr      :: Holder
-  expr 90:72    IntrinsicCallExpr :: null | SourceLocation
+  expr 89:72    IntrinsicCallExpr :: null | SourceLocation
