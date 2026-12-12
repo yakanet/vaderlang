@@ -31,18 +31,27 @@ export Channel :: struct<T> {
     messages: Queue<T> = Queue<T> {}
     @internal
     closed: bool = false
-    /// The threads parked on a full channel, in the order they came.
+    /// The threads parked on a full channel.
     @internal
-    senders: i64[] = []
-    /// The threads parked on an empty channel, in the order they came.
+    senders: Waiters = Waiters {}
+    /// The threads parked on an empty channel.
     @internal
-    receivers: i64[] = []
-    /// A sender was woken and has not run since: no other wake is due.
-    @internal
-    sender_woken: bool = false
-    /// A receiver was woken and has not run since: no other wake is due.
-    @internal
-    receiver_woken: bool = false
+    receivers: Waiters = Waiters {}
+}
+
+// The threads parked on one side of a channel, in the order they came.
+Waiters :: struct {
+    /// A thread that left stays here until the next wake finds it at the front.
+    parked: Queue<Parked> = Queue<Parked> {}
+    /// A thread was woken and has not run since: no other wake is due.
+    woken: bool = false
+}
+
+Parked :: struct {
+    thread: i64
+    /// The thread stopped waiting: it took what it waited for, saw the channel
+    /// closed, or was cancelled.
+    left: bool = false
 }
 
 /// The capacity of a channel that never makes a sender wait.
@@ -177,9 +186,9 @@ export offer :: fn<T>(channel: Channel<T>, message: T) -> T | Sent {
 // receiver while messages are left.
 taken :: fn<T>(channel: Channel<T>) -> T {
     message :: channel.messages.remove_first()
-    wake_sender(channel)
+    wake_first(channel.senders)
     if !channel.messages.is_empty() {
-        wake_receiver(channel)
+        wake_first(channel.receivers)
     }
     channel.mutex.unlock()
     return message
@@ -190,9 +199,9 @@ taken :: fn<T>(channel: Channel<T>) -> T {
 // is left.
 put :: fn<T>(channel: Channel<T>, message: T) -> void {
     channel.messages.push(message)
-    wake_receiver(channel)
+    wake_first(channel.receivers)
     if channel.messages.len() < channel.capacity {
-        wake_sender(channel)
+        wake_first(channel.senders)
     }
     channel.mutex.unlock()
 }
@@ -205,49 +214,46 @@ put :: fn<T>(channel: Channel<T>, message: T) -> void {
 export close :: fn<T>(channel: Channel<T>) -> void {
     channel.mutex.lock()
     channel.closed = true
-    for thread in channel.receivers {
-        wake(thread)
-    }
-    for thread in channel.senders {
-        wake(thread)
-    }
+    wake_all(channel.receivers)
+    wake_all(channel.senders)
     channel.mutex.unlock()
 }
 
 // Park until `channel` has room or is closed.
 await_room :: fn<T>(channel: Channel<T>) -> void {
-    me :: current_thread()
-    channel.senders.push(me)
+    me :: Parked { .thread = current_thread() }
+    channel.senders.parked.push(me)
     defer gave_up_sending(channel, me)
     for channel.messages.len() >= channel.capacity && !channel.closed {
         channel.mutex.wait()
-        channel.sender_woken = false
+        channel.senders.woken = false
     }
-    channel.senders.remove_value(me)
+    me.left = true
 }
 
 // Park until `channel` holds a message or is closed.
 await_message :: fn<T>(channel: Channel<T>) -> void {
-    me :: current_thread()
-    channel.receivers.push(me)
+    me :: Parked { .thread = current_thread() }
+    channel.receivers.parked.push(me)
     defer gave_up_receiving(channel, me)
     for channel.messages.is_empty() && !channel.closed {
         channel.mutex.wait()
-        channel.receiver_woken = false
+        channel.receivers.woken = false
     }
-    channel.receivers.remove_value(me)
+    me.left = true
 }
 
 // `me` stopped waiting for room without taking it, cancelled: room a `receive`
 // woke it for goes to the next sender. The cancelled sender never returns to
 // `send`, so the mutex its wait took back is let go here.
-gave_up_sending :: fn<T>(channel: Channel<T>, me: i64) -> void {
-    if !channel.senders.remove_value(me) {
+gave_up_sending :: fn<T>(channel: Channel<T>, me: Parked) -> void {
+    if me.left {
         return
     }
-    channel.sender_woken = false
+    me.left = true
+    channel.senders.woken = false
     if channel.messages.len() < channel.capacity {
-        wake_sender(channel)
+        wake_first(channel.senders)
     }
     channel.mutex.unlock()
 }
@@ -255,30 +261,47 @@ gave_up_sending :: fn<T>(channel: Channel<T>, me: i64) -> void {
 // `me` stopped waiting for a message without taking it, cancelled: a message a
 // `send` woke it for goes to the next receiver. The mutex goes as in
 // `gave_up_sending`.
-gave_up_receiving :: fn<T>(channel: Channel<T>, me: i64) -> void {
-    if !channel.receivers.remove_value(me) {
+gave_up_receiving :: fn<T>(channel: Channel<T>, me: Parked) -> void {
+    if me.left {
         return
     }
-    channel.receiver_woken = false
+    me.left = true
+    channel.receivers.woken = false
     if !channel.messages.is_empty() {
-        wake_receiver(channel)
+        wake_first(channel.receivers)
     }
     channel.mutex.unlock()
 }
 
-// Wake the first parked sender, unless a sender woken before has not run yet.
-wake_sender :: fn<T>(channel: Channel<T>) -> void {
-    if !channel.sender_woken && channel.senders.len() > 0 {
-        channel.sender_woken = true
-        wake(channel.senders[0])
+// Wake the first thread of `waiters` still waiting, unless one woken before has
+// not run yet.
+wake_first :: fn(waiters: Waiters) -> void {
+    if waiters.woken {
+        return
+    }
+    first :: first_waiting(waiters) else return
+    waiters.woken = true
+    wake(first.thread)
+}
+
+// Wake every thread of `waiters` still waiting: the channel is closed, so none
+// parks on it again.
+wake_all :: fn(waiters: Waiters) -> void {
+    for {
+        next :: first_waiting(waiters) else return
+        waiters.parked.remove_first()
+        wake(next.thread)
     }
 }
 
-// Wake the first parked receiver, as `wake_sender` does a sender.
-wake_receiver :: fn<T>(channel: Channel<T>) -> void {
-    if !channel.receiver_woken && channel.receivers.len() > 0 {
-        channel.receiver_woken = true
-        wake(channel.receivers[0])
+// The first thread of `waiters` still waiting, dropping those that left before it.
+first_waiting :: fn(waiters: Waiters) -> Parked | null {
+    for {
+        first :: waiters.parked.peek() else return null
+        if !first.left {
+            return first
+        }
+        waiters.parked.remove_first()
     }
 }
 
@@ -397,4 +420,23 @@ test_cancelled_receiver_hands_its_message_on :: fn() -> void {
     channel.send(7)
     first.cancel()
     assert_eq("${second.join()} ${first.join()}", "7 cancelled")
+}
+
+@test
+test_cancelled_sender_in_the_middle_is_passed_over :: fn() -> void {
+    channel :: Channel<i32> { .capacity = 1 }
+    channel.send(0)
+    first :: launch(() -> channel.send(1))
+    second :: launch(() -> channel.send(2))
+    third :: launch(() -> channel.send(3))
+    yield_now()
+    second.cancel()
+    out: string[]: []
+    for _ in 0..<3 {
+        out.push("${channel.receive()}")
+    }
+    assert_eq(out.join(" "), "0 1 3")
+    assert(first.join() !is Cancelled, "the first sender ends")
+    assert(second.join() is Cancelled, "the cancelled sender ends cancelled")
+    assert(third.join() !is Cancelled, "the third sender ends")
 }

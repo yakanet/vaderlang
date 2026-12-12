@@ -33,10 +33,22 @@
                   .size = i64(0),
               },
               .closed = false,
-              .senders = [] :i64[],
-              .receivers = [] :i64[],
-              .sender_woken = false,
-              .receiver_woken = false,
+              .senders = Waiters {
+                  .parked = Queue<AnyObject> {
+                      .items = [] :AnyObject[],
+                      .head = i64(0),
+                      .size = i64(0),
+                  },
+                  .woken = false,
+              },
+              .receivers = Waiters {
+                  .parked = Queue<AnyObject> {
+                      .items = [] :AnyObject[],
+                      .head = i64(0),
+                      .size = i64(0),
+                  },
+                  .woken = false,
+              },
           },
           .results = Channel<i64> {
               .capacity = i64(9223372036854775807),
@@ -47,10 +59,22 @@
                   .size = i64(0),
               },
               .closed = false,
-              .senders = [] :i64[],
-              .receivers = [] :i64[],
-              .sender_woken = false,
-              .receiver_woken = false,
+              .senders = Waiters {
+                  .parked = Queue<AnyObject> {
+                      .items = [] :AnyObject[],
+                      .head = i64(0),
+                      .size = i64(0),
+                  },
+                  .woken = false,
+              },
+              .receivers = Waiters {
+                  .parked = Queue<AnyObject> {
+                      .items = [] :AnyObject[],
+                      .head = i64(0),
+                      .size = i64(0),
+                  },
+                  .woken = false,
+              },
           },
           .done = AtomicInt { .value = i64(0) },
           .log = std.task.shared<string[]>(lines),
@@ -257,12 +281,17 @@
 
 ## lowered in dependencies
   std/collections
+    fn std.collections.Queue<AnyObject>.peek  // std_collections$Queue$std_core$Peek$peek__AnyObject
     fn std.collections.Queue<i64>.peek  // std_collections$Queue$std_core$Peek$peek__i64
     fn std.collections.is_empty<i64>  // std_collections$is_empty__i64
     fn std.collections.len<i64>  // std_collections$len__i64
+    fn std.collections.push<Parked>  // std_collections$push__std_task_Parked
     fn std.collections.push<i64>  // std_collections$push__i64
+    fn std.collections.remove_first<Parked>  // std_collections$remove_first__std_task_Parked
     fn std.collections.remove_first<i64>  // std_collections$remove_first__i64
     fn std.collections.ring_index  // std_collections$ring_index
+    struct std.collections.Queue<AnyObject>  // std_collections$Queue__AnyObject
+    struct std.collections.Queue<Parked>  // std_collections$Queue__std_task_Parked
     struct std.collections.Queue<i64>  // std_collections$Queue__i64
   std/console
     fn std.console.println<string>  // std_console$println__string
@@ -406,6 +435,7 @@
     fn std.task.await_room<i64>  // std_task$await_room__i64
     fn std.task.close<i64>  // std_task$close__i64
     fn std.task.end<i64>  // std_task$end__i64
+    fn std.task.first_waiting  // std_task$first_waiting
     fn std.task.gave_up_receiving<i64>  // std_task$gave_up_receiving__i64
     fn std.task.gave_up_sending<i64>  // std_task$gave_up_sending__i64
     fn std.task.join<i64>  // std_task$join__i64
@@ -423,8 +453,8 @@
     fn std.task.started  // std_task$started
     fn std.task.stop_waiting<i64>  // std_task$stop_waiting__i64
     fn std.task.taken<i64>  // std_task$taken__i64
-    fn std.task.wake_receiver<i64>  // std_task$wake_receiver__i64
-    fn std.task.wake_sender<i64>  // std_task$wake_sender__i64
+    fn std.task.wake_all  // std_task$wake_all
+    fn std.task.wake_first  // std_task$wake_first
     fn std_task$Task$std_core$Equals$equals__i64$guard
     fn std_task$started$keep
     fn std_task$started$singleton
@@ -440,10 +470,12 @@
     struct std.task.Channel<i64>  // std_task$Channel__i64
     struct std.task.Closed  // std_task$Closed
     struct std.task.Group  // std_task$Group
+    struct std.task.Parked  // std_task$Parked
     struct std.task.Shared<string[]>  // std_task$Shared__string__
     struct std.task.Started  // std_task$Started
     struct std.task.Task<i64>  // std_task$Task__i64
     struct std.task.Waiter  // std_task$Waiter
+    struct std.task.Waiters  // std_task$Waiters
   std/time
     fn std_time$Duration$Equals$equals
     fn std_time$Duration$Equals$equals$guard
