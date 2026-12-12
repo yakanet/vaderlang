@@ -363,22 +363,25 @@ real_sleep :: fn() -> void {
 
 // ---- calls to C that wait -------------------------------------------------
 
-// Main holds its core in a call to C that waits 300 ms and is not marked
+// Main holds its core in a call to C that waits a second and is not marked
 // `@c_blocking`, while another thread sleeps: the runtime says so on stderr.
+// The watch dates a call from its first look, then looks twice per period of
+// `VADER_WARN_BLOCKING_MS`; a loaded machine delays the looks, and the call
+// must outlast them.
 long_c_call :: fn() -> void {
     spawn(() -> sleep_for(10_000_000))
-    hold_core_for_300_ms()
+    hold_core_for_a_second()
     join_all()
     println("back from the call")
 }
 
 @target
-hold_core_for_300_ms :: fn() -> void {
-    Posix.nanosleep(Posix.Timespec { .tv_nsec = 300_000_000 }, Posix.Timespec {})
+hold_core_for_a_second :: fn() -> void {
+    Posix.nanosleep(Posix.Timespec { .tv_sec = 1 }, Posix.Timespec {})
 }
 
 @target(.Windows)
-hold_core_for_300_ms :: fn() -> void = Win.sleep(300)
+hold_core_for_a_second :: fn() -> void = Win.sleep(1_000)
 
 // Main waits for a child that answers after 200 ms, a call to C marked
 // `@c_blocking`: a task ticks meanwhile.
