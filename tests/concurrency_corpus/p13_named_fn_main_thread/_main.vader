@@ -7,8 +7,10 @@ module "snippet"
 
 import "std/task"
 
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
 // The GPU draws from the main thread only.
-@extern
+@extern(PROCESS)
 @main_thread
 gpu_draw :: fn() -> i64
 

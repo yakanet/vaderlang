@@ -271,35 +271,6 @@ export extern_symbol_of :: fn(decl: FnDecl) -> string {
     return string_literal_text(symbol) else decl.name
 }
 
-/// The header an `@extern` declaration's own `@c_header` names, verbatim with
-/// its brackets, or `""` when it carries none.
-///
-/// @param decl  the bodyless function declaration.
-export c_header_of :: fn(decl: FnDecl) -> string {
-    d :: find_compiler_decorator(decl.decorators, .CHeader) else return ""
-    return string_field(d, "header", 0)
-}
-
-/// The headers that own the prototype of an `@extern` declaration: its own
-/// `@c_header`, else the `headers` of the library it names. Empty when none does.
-///
-/// The backend INCLUDES those headers instead of synthesising a prototype: one
-/// of them already has the real one, and a synthesised one that differs is a
-/// conflicting declaration the C compiler refuses outright.
-///
-/// @param decl     the bodyless function declaration.
-/// @param library  the `CLibrary` it names, as evaluated ; null for none.
-export extern_headers :: fn(decl: FnDecl, library: CLibrary | null) -> string[] {
-    own :: c_header_of(decl)
-    if own != "" {
-        return [own]
-    }
-    if library == null {
-        return []
-    }
-    return library.headers
-}
-
 /// The index of the first parameter of an `@extern` declaration that C receives
 /// through the `...` of its prototype, or `-1` when it is not variadic.
 ///

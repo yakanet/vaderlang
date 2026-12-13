@@ -84,7 +84,7 @@ export CFGExternDecl :: struct {
     /// that the linker resolves). False for a member of `Intrinsic`, which the
     /// c-emit shim switch serves.
     is_extern:   bool
-    /// See `extern_headers` (`toolchain/ast`).
+    /// See `BcImport.c_headers`.
     c_headers:   string[]
     /// See `BcImport.c_variadic_fixed`.
     c_variadic_fixed: i32 = -1

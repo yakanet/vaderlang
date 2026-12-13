@@ -12,12 +12,14 @@ module "snippet"
 import "std/console"
 import "std/runtime"
 
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
 halve :: fn(x: i32) -> i32 {
     collect()
     return x / 2
 }
 
-@extern visit_squares :: fn(n: i32, visit: fn(i32) -> i32, @c(.Out) total: i32) -> i32
+@extern(PROCESS) visit_squares :: fn(n: i32, visit: fn(i32) -> i32, @c(.Out) total: i32) -> i32
 
 main :: fn() -> i32 {
     for _r in 0..<2 {

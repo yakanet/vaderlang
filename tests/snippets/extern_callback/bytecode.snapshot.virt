@@ -14,8 +14,10 @@ type 11 scalar pointer
 string 0 "only argument: "
 string 1 "argument in a slot, GC inside: "
 string 2 "\n"
-import 0 extern call_twice snippet$call_twice result_type=2 param_types=4 param_c_out= param_by_address= (ref) -> i32
-import 1 extern apply_twice snippet$apply_twice result_type=2 param_types=2,4,2 param_c_out= param_by_address= (i32,ref,i32) -> i32
+string 3 ""
+string 4 "helper.h"
+import 0 extern :call_twice snippet$call_twice headers=helper.h result_type=2 param_types=4 param_c_out= param_by_address= (ref) -> i32
+import 1 extern :apply_twice snippet$apply_twice headers=helper.h result_type=2 param_types=2,4,2 param_c_out= param_by_address= (i32,ref,i32) -> i32
 import 2 bytes std_core$Runtime$bytes service=bytes result_type=8 param_types=3 param_c_out= param_by_address= (string) -> ref
 import 3 collect std_core$Runtime$collect service=collect result_type=1 () -> void
 import 4 extern :write system_posix$write$extern_import headers=<unistd.h> result_type=6 param_types=2,8,10 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64

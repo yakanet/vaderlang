@@ -6,13 +6,12 @@
 //     the runtime's `vader_*` helpers by their service (`import_shim`).
 //   - `@extern` user FFI (`is_extern = true`): a forwarding shim that
 //     marshals `vader_string_t` args to `const char*` and calls the real
-//     foreign symbol (`user_extern_shim`), declared once via an `extern`.
+//     foreign symbol (`user_extern_shim`), which a header of its library declares.
 //
-// The shims of a `CLibrary`'s `@extern`s get a C unit of their own
+// The shims of a named `CLibrary`'s `@extern`s get a C unit of their own
 // (`emit_foreign_unit`), the rest of the program reaching them through
 // prototypes: two libraries' headers need not agree with each other, as
-// `raylib.h` and `<windows.h>` do not (`Rectangle`, `CloseWindow`). So do the
-// `@extern`s no header declares (`foreign_unit_of`).
+// `raylib.h` and `<windows.h>` do not (`Rectangle`, `CloseWindow`).
 //
 // Same module (`vader/emit/c`), so `EmitCtx` + `c_type_for_val_bare` are
 // in scope without imports.
@@ -55,17 +54,14 @@ emit_import_shims :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
         }
     }
     printer.print_section(CSection {
-        .comment = ["Shims defined in a unit of their own: a `CLibrary`'s, or the headerless one."],
+        .comment = ["Shims defined in a unit of their own: a named `CLibrary`'s."],
         .items = prototypes,
     })
 }
 
 /// The unit `imp`'s shim is defined in under `library_units`: `""` for the
-/// imports header every unit includes, else a unit of its own. A `CLibrary`'s
-/// `@extern`s share their library's (`library_unit_name`). An `@extern` outside
-/// any whose prototype no header owns goes to `HEADERLESS_UNIT`: the prototype
-/// written from its Vader signature may contradict a header that the imports
-/// header includes for another import.
+/// imports header every unit includes, else a unit of its own. The `@extern`s of
+/// a named `CLibrary` share their library's (`library_unit_name`).
 ///
 /// @param imp  the import.
 foreign_unit_of :: fn(imp: BcImport) -> string {
@@ -73,20 +69,12 @@ foreign_unit_of :: fn(imp: BcImport) -> string {
     if library != "" {
         return library_unit_name(library)
     }
-    if synthesises_prototype(imp) {
-        return HEADERLESS_UNIT
-    }
     return ""
 }
 
-// Whether `imp` is an `@extern` whose C prototype the compiler writes from its
-// Vader signature, no header owning one.
-synthesises_prototype :: fn(imp: BcImport) = imp.is_extern && imp.c_headers.len() == 0
-
 /// The C unit `unit` names: the headers, layout assertions and shims of its
-/// imports, with no header of another unit in sight. A `CLibrary`'s unit has
-/// its library's headers, `HEADERLESS_UNIT` none beyond the preamble. It needs
-/// nothing of the program but the runtime and the mirrors' Vader layout.
+/// imports, with no header of another unit in sight: its library's alone. It
+/// needs nothing of the program but the runtime and the mirrors' Vader layout.
 ///
 /// @param ctx   the emit context of the program, under `library_units`.
 /// @param unit  a name `foreign_units` lists.
@@ -101,13 +89,8 @@ emit_foreign_unit :: fn(ctx: EmitCtx, unit: string) -> string {
 }
 
 // What the unit of `imports`, one `foreign_units` lists, says it holds.
-foreign_unit_banner :: fn(imports: BcImport[]) -> string {
-    library :: library_name(imports[0])
-    if library == "" {
-        return "Foreign symbols no header declares."
-    }
-    return "Foreign library `${library}`."
-}
+foreign_unit_banner :: fn(imports: BcImport[]) -> string =
+    "Foreign library `${library_name(imports[0])}`."
 
 /// The foreign units the program's imports need (`foreign_unit_of`), sorted.
 ///
@@ -152,27 +135,16 @@ emit_import_group :: fn(ctx: EmitCtx, printer: CPrinter, imports: BcImport[]) ->
     printer.print_section(CSection { .items = shims })
 }
 
-// The headers and `extern` declarations of the foreign symbols `imports` call,
-// and the assertions that hold the declarations to them: the `@c(type = ...)`
-// spellings, and the layout of the mirrors that cross as `crossings` says.
+// The headers declaring the foreign symbols `imports` call, and the assertions
+// that hold the calls to them: the `@c(type = ...)` spellings, and the layout of
+// the mirrors that cross as `crossings` says.
 emit_foreign_declarations :: fn(
     printer: CPrinter, imports: BcImport[], types: BcType[], crossings: MirrorCrossings,
 ) -> void {
-    extern_decls: CTopLevel[]: []
-    seen_extern: string[]: []
     headers: string[]: []
     for imp in imports {
-        if imp.is_extern && !(imp.extern_name in seen_extern) {
-            seen_extern.push(imp.extern_name)
-            if synthesises_prototype(imp) {
-                extern_decls.push(extern_decl(imp, types))
-            } else {
-                // The header carries the real prototype. Synthesising one beside
-                // it is a CONFLICTING DECLARATION the C compiler refuses, which
-                // is what blocked `WriteFile` against `<windows.h>` and
-                // `clock_gettime` against `<time.h>`.
-                add_headers(headers, imp.c_headers)
-            }
+        if imp.is_extern {
+            add_headers(headers, imp.c_headers)
         }
     }
     // The C type of a mirror is declared by the headers of its own library, which
@@ -184,12 +156,8 @@ emit_foreign_declarations :: fn(
         includes.push(include_of(h))
     }
     printer.print_section(CSection {
-        .comment = ["Headers named by `@c_header` or a `CLibrary`: they own the prototypes below."],
+        .comment = ["Headers named by a `CLibrary`: they own the prototypes below."],
         .items = includes,
-    })
-    printer.print_section(CSection {
-        .comment = ["User @extern foreign symbols, resolved by the linker."],
-        .items = extern_decls,
     })
     // A `@c(type = ...)` renames a Vader integer for C : the VM hands the real callee
     // the Vader width, in an integer register, so the C type must be an integer
@@ -230,7 +198,7 @@ add_mirror_headers :: fn(headers: string[], crossed: Set<i32>, types: BcType[]) 
     }
 }
 
-// The `#include` an `@c_header` operand names : `<path>` is a system header,
+// The `#include` a header of a `CLibrary` names : `<path>` is a system header,
 // `"path"` a local one. An operand written without delimiters is taken as a
 // local path, which C also searches on the system path.
 include_of :: fn(operand: string) -> CInclude {
@@ -682,23 +650,6 @@ null_member :: fn(type: string, member: string) -> CExpression = pointer_member(
     number(0),
     member,
 )
-
-/// `extern <ret> <name>(<params>);` for an `@extern` import: foreign ABI
-/// types (`string` -> `const char*`), declared once per distinct symbol.
-extern_decl :: fn(imp: BcImport, types: BcType[]) -> CTopLevel {
-    parameters: CParameter[]: []
-    for j in 0..<imp.signature.params.len() {
-        parameters.push(CParameter { .type = extern_parameter_type(imp, types, j) })
-    }
-    result :: extern_result_type(imp, types)
-    signature :: CSignature {
-        .storage = .Declaration,
-        .result,
-        .name = imp.extern_name,
-        .parameters,
-    }
-    return CPrototype { .signature }
-}
 
 // The C type the foreign symbol declares for parameter `j` of `imp`.
 extern_parameter_type :: fn(imp: BcImport, types: BcType[], j: i64) -> string {
@@ -1650,8 +1601,8 @@ extern_c_type :: fn(v: ValType) -> string {
 
 import "std/testing"
 
-// An `@extern` of no parameter and no result, outside any library, with no header.
-BARE_EXTERN :: BcImport {
+// An `@extern` of no parameter and no result, of the running process.
+PROCESS_EXTERN :: BcImport {
     .extern_name = "f",
     .mangled_name = r"m$f",
     .signature = BcSignature {
@@ -1662,37 +1613,24 @@ BARE_EXTERN :: BcImport {
         .param_names = [],
     },
     .is_extern = true,
+    .c_headers = ["vader.h"],
+    .library = CLibrary { .name = "", .headers = ["vader.h"] },
 }
 
 @test
 test_foreign_unit_of_an_intrinsic_is_the_imports_header :: fn() -> void {
-    assert_eq(foreign_unit_of(BcImport { ...BARE_EXTERN, .is_extern = false }), "")
-}
-
-@test
-test_foreign_unit_of_an_extern_with_a_header_is_the_imports_header :: fn() -> void {
-    assert_eq(foreign_unit_of(BcImport { ...BARE_EXTERN, .c_headers = ["<spawn.h>"] }), "")
+    assert_eq(foreign_unit_of(BcImport { ...PROCESS_EXTERN, .is_extern = false }), "")
 }
 
 @test
 test_foreign_unit_of_an_extern_of_the_process_is_the_imports_header :: fn() -> void {
-    runtime :: BcImport {
-        ...BARE_EXTERN,
-        .c_headers = ["vader.h"],
-        .library = CLibrary { .name = "", .headers = ["vader.h"] },
-    }
-    assert_eq(foreign_unit_of(runtime), "")
-}
-
-@test
-test_foreign_unit_of_a_headerless_extern_is_its_own_unit :: fn() -> void {
-    assert_eq(foreign_unit_of(BARE_EXTERN), HEADERLESS_UNIT)
+    assert_eq(foreign_unit_of(PROCESS_EXTERN), "")
 }
 
 @test
 test_foreign_unit_of_an_extern_of_a_library_is_the_library_unit :: fn() -> void {
     raylib :: BcImport {
-        ...BARE_EXTERN,
+        ...PROCESS_EXTERN,
         .c_headers = ["raylib.h"],
         .library = CLibrary { .name = "raylib", .headers = ["raylib.h"] },
     }

@@ -15,6 +15,40 @@
         "decorators": []
       },
       {
+        "kind": "ConstDecl",
+        "name": "PROCESS",
+        "visibility": "private",
+        "type": null,
+        "value": {
+          "kind": "StructLitExpr",
+          "typeName": {
+            "kind": "IdentExpr",
+            "name": "CLibrary"
+          },
+          "items": [
+            {
+              "kind": "field",
+              "name": "headers",
+              "value": {
+                "kind": "SeqLitExpr",
+                "elements": [
+                  {
+                    "kind": "StringLitExpr",
+                    "parts": [
+                      {
+                        "kind": "text",
+                        "value": "helper.h"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "decorators": []
+      },
+      {
         "kind": "FnDecl",
         "name": "some_context",
         "visibility": "private",
@@ -28,7 +62,16 @@
         "decorators": [
           {
             "name": "extern",
-            "args": []
+            "args": [
+              {
+                "name": null,
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "PROCESS"
+                },
+                "spread": false
+              }
+            ]
           }
         ]
       },
@@ -82,7 +125,16 @@
         "decorators": [
           {
             "name": "extern",
-            "args": []
+            "args": [
+              {
+                "name": null,
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "PROCESS"
+                },
+                "spread": false
+              }
+            ]
           }
         ]
       },

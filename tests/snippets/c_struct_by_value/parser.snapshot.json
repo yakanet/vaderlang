@@ -15,6 +15,49 @@
         "decorators": []
       },
       {
+        "kind": "ConstDecl",
+        "name": "PROCESS",
+        "visibility": "private",
+        "type": null,
+        "value": {
+          "kind": "StructLitExpr",
+          "typeName": {
+            "kind": "IdentExpr",
+            "name": "CLibrary"
+          },
+          "items": [
+            {
+              "kind": "field",
+              "name": "headers",
+              "value": {
+                "kind": "SeqLitExpr",
+                "elements": [
+                  {
+                    "kind": "StringLitExpr",
+                    "parts": [
+                      {
+                        "kind": "text",
+                        "value": "<stdlib.h>"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "StringLitExpr",
+                    "parts": [
+                      {
+                        "kind": "text",
+                        "value": "helper.h"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "decorators": []
+      },
+      {
         "kind": "StructDecl",
         "name": "Div",
         "visibility": "private",
@@ -265,28 +308,18 @@
         "body": null,
         "decorators": [
           {
-            "name": "c_header",
+            "name": "extern",
             "args": [
               {
                 "name": null,
                 "value": {
-                  "kind": "StringLitExpr",
-                  "parts": [
-                    {
-                      "kind": "text",
-                      "value": "<stdlib.h>"
-                    }
-                  ]
+                  "kind": "IdentExpr",
+                  "name": "PROCESS"
                 },
                 "spread": false
-              }
-            ]
-          },
-          {
-            "name": "extern",
-            "args": [
+              },
               {
-                "name": "symbol",
+                "name": null,
                 "value": {
                   "kind": "StringLitExpr",
                   "parts": [
@@ -325,26 +358,17 @@
         "body": null,
         "decorators": [
           {
-            "name": "c_header",
+            "name": "extern",
             "args": [
               {
                 "name": null,
                 "value": {
-                  "kind": "StringLitExpr",
-                  "parts": [
-                    {
-                      "kind": "text",
-                      "value": "helper.h"
-                    }
-                  ]
+                  "kind": "IdentExpr",
+                  "name": "PROCESS"
                 },
                 "spread": false
               }
             ]
-          },
-          {
-            "name": "extern",
-            "args": []
           }
         ]
       },
@@ -371,26 +395,17 @@
         "body": null,
         "decorators": [
           {
-            "name": "c_header",
+            "name": "extern",
             "args": [
               {
                 "name": null,
                 "value": {
-                  "kind": "StringLitExpr",
-                  "parts": [
-                    {
-                      "kind": "text",
-                      "value": "helper.h"
-                    }
-                  ]
+                  "kind": "IdentExpr",
+                  "name": "PROCESS"
                 },
                 "spread": false
               }
             ]
-          },
-          {
-            "name": "extern",
-            "args": []
           }
         ]
       },
@@ -426,26 +441,17 @@
         "body": null,
         "decorators": [
           {
-            "name": "c_header",
+            "name": "extern",
             "args": [
               {
                 "name": null,
                 "value": {
-                  "kind": "StringLitExpr",
-                  "parts": [
-                    {
-                      "kind": "text",
-                      "value": "helper.h"
-                    }
-                  ]
+                  "kind": "IdentExpr",
+                  "name": "PROCESS"
                 },
                 "spread": false
               }
             ]
-          },
-          {
-            "name": "extern",
-            "args": []
           }
         ]
       },
@@ -481,26 +487,17 @@
         "body": null,
         "decorators": [
           {
-            "name": "c_header",
+            "name": "extern",
             "args": [
               {
                 "name": null,
                 "value": {
-                  "kind": "StringLitExpr",
-                  "parts": [
-                    {
-                      "kind": "text",
-                      "value": "helper.h"
-                    }
-                  ]
+                  "kind": "IdentExpr",
+                  "name": "PROCESS"
                 },
                 "spread": false
               }
             ]
-          },
-          {
-            "name": "extern",
-            "args": []
           }
         ]
       },
@@ -527,26 +524,17 @@
         "body": null,
         "decorators": [
           {
-            "name": "c_header",
+            "name": "extern",
             "args": [
               {
                 "name": null,
                 "value": {
-                  "kind": "StringLitExpr",
-                  "parts": [
-                    {
-                      "kind": "text",
-                      "value": "helper.h"
-                    }
-                  ]
+                  "kind": "IdentExpr",
+                  "name": "PROCESS"
                 },
                 "spread": false
               }
             ]
-          },
-          {
-            "name": "extern",
-            "args": []
           }
         ]
       },
@@ -573,26 +561,17 @@
         "body": null,
         "decorators": [
           {
-            "name": "c_header",
+            "name": "extern",
             "args": [
               {
                 "name": null,
                 "value": {
-                  "kind": "StringLitExpr",
-                  "parts": [
-                    {
-                      "kind": "text",
-                      "value": "helper.h"
-                    }
-                  ]
+                  "kind": "IdentExpr",
+                  "name": "PROCESS"
                 },
                 "spread": false
               }
             ]
-          },
-          {
-            "name": "extern",
-            "args": []
           }
         ]
       },
@@ -619,26 +598,17 @@
         "body": null,
         "decorators": [
           {
-            "name": "c_header",
+            "name": "extern",
             "args": [
               {
                 "name": null,
                 "value": {
-                  "kind": "StringLitExpr",
-                  "parts": [
-                    {
-                      "kind": "text",
-                      "value": "helper.h"
-                    }
-                  ]
+                  "kind": "IdentExpr",
+                  "name": "PROCESS"
                 },
                 "spread": false
               }
             ]
-          },
-          {
-            "name": "extern",
-            "args": []
           }
         ]
       },

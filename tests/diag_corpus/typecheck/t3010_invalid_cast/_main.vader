@@ -1,7 +1,8 @@
 module "snippet"
 
-@c_header("<stdlib.h>")
-@extern(symbol = "malloc")
+PROCESS :: CLibrary { .headers = ["<stdlib.h>"] }
+
+@extern(PROCESS, "malloc")
 c_malloc :: fn(n: u64) -> CPointer
 
 // A `CPointer` reads as a 64-bit integer and is built from one: the sentinels

@@ -14,9 +14,11 @@ module "snippet"
 
 import "std/console"
 
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
 twice :: fn(x: i32) -> i32 = x * 2
 
-@extern apply :: fn(f: fn(i32) -> i32, x: i32) -> i32
+@extern(PROCESS) apply :: fn(f: fn(i32) -> i32, x: i32) -> i32
 
 main :: fn() -> i32 {
     xs: i32[]: [10, 20, 30]

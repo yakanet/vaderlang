@@ -502,8 +502,8 @@ too, which the bytecode emitter sets once every struct is reserved
 `vader_host_<mangled>` (`vader/emit/c/host.vader`), reached by the import's
 `call.import`. It converts the values from the representations of
 [`RUNTIME.md`](RUNTIME.md) to what SPEC §13 *Allowed signature types* says crosses,
-and calls the foreign symbol, declared by the headers that `@c_header` or the
-`CLibrary` names, else by an `extern` synthesised from the Vader signature. A
+and calls the foreign symbol, declared by the headers of its `CLibrary`, which
+lists at least one (`vader/front/comptime/extern_headers.vader`). A
 `@c_struct` mirror is copied field by field, by name, into a real C struct, so `cc`
 takes every offset from the header.
 
@@ -522,10 +522,7 @@ Each `CLibrary`'s shims go in their own C unit, with that library's headers only
 so two libraries whose headers declare the same names bind in one program. Two
 constants of one `name` share a unit, which includes the headers of both: the
 comptime engine has checked that they describe one binary
-(`vader/front/comptime/libraries.vader`). The shims of the `@extern`s no header
-declares share one more unit, which includes only what every unit opens with: the
-`extern` synthesised for one of them may contradict a header that another
-`@extern` names.
+(`vader/front/comptime/libraries.vader`).
 
 **`vader run`.** The VM calls an `@extern` dynamically (`runtime/c/rt/ffi.c`),
 opening the library, looking the symbol up and calling it through a trampoline per

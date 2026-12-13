@@ -19,6 +19,8 @@ module "snippet"
 
 import "std/console"
 
+PROCESS :: CLibrary { .headers = ["<stdlib.h>", "helper.h"] }
+
 @c_struct(name = "div_t")
 Div :: struct {
     quot: i32
@@ -54,36 +56,28 @@ Texture :: struct {
     format: i32
 }
 
-@c_header("<stdlib.h>")
-@extern(symbol = "div")
+@extern(PROCESS, "div")
 c_div :: fn(numerator: i32, denominator: i32) -> Div
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 rgba_invert :: fn(c: Rgba) -> Rgba
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 rgba_sum :: fn(c: Rgba) -> i32
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 vec2_scale :: fn(v: Vec2, k: f32) -> Vec2
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 box2_grow :: fn(b: Box2, by: f32) -> Box2
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 box2_area :: fn(b: Box2) -> f32
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 texture_load :: fn(id: u32) -> Texture
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 texture_checksum :: fn(t: Texture) -> i32
 
 main :: fn() -> i32 {

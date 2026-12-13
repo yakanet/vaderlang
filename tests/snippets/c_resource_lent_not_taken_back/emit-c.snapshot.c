@@ -23,7 +23,8 @@ static const char vader_atom_blob[] =
 	"shared: " "\0"
 	", " "\0"
 	"shared taken back" "\0"
-	"\n" "\0";
+	"\n" "\0"
+	"helper.h" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	{ 0u, 0u, 7u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
@@ -31,9 +32,10 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	{ 0u, 0u, 2u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[17] },
 	{ 0u, 0u, 17u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[20] },
 	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[38] },
+	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[40] },
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 5u
+#define VADER_COMPTIME_ATOM_COUNT 6u
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static void snippet$counter_close(void* l0);
@@ -80,7 +82,7 @@ const vader_type_info_t vader_type_info_table[13] = {
 };
 const size_t vader_type_info_count = 13;
 
-/* Headers named by `@c_header` or a `CLibrary`: they own the prototypes below. */
+/* Headers named by a `CLibrary`: they own the prototypes below. */
 #include "helper.h"
 #include <unistd.h>
 #include "vader.h"

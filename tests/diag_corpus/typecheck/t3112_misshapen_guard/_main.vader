@@ -5,6 +5,8 @@
 // contract holds a fn with no body.
 module "snippet"
 
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
 export Weekday :: Int in 0..=6
 export Weekend :: Int in 5..=6
 
@@ -32,7 +34,7 @@ export weekend_days :: fn(d: Weekday) -> Iterator<Weekday> {
 }
 
 @ensures(d in Weekend)
-@extern
+@extern(PROCESS)
 export check_day :: fn(d: i64) -> void
 
 export main :: fn() -> i32 {

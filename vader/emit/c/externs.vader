@@ -2,8 +2,9 @@
 //
 // The view behind `vader dump --stage=externs`: what the compiler believes each
 // foreign function takes and returns, written as C, to compare by eye with the
-// header of its library. The types are the ones `extern_decl` (`host.vader`)
-// declares for a shim, so a lent array reads `void*`, as it crosses.
+// header of its library. The types are the ones a shim passes
+// (`extern_parameter_type`, `host.vader`), so a lent array reads `void*`, as it
+// crosses.
 
 module "vader/emit/c"
 
@@ -90,9 +91,6 @@ listed_before :: fn(a: ListedExtern, b: ListedExtern) -> bool {
 // headers that declare it.
 extern_section :: fn(imp: BcImport, constant: LibraryConstant | null) -> string {
     owner :: library_owner(imp, constant)
-    if synthesises_prototype(imp) {
-        return "${owner}, no header: the compiler writes the prototype"
-    }
     return "${owner}: ${imp.c_headers.join(", ")}"
 }
 
@@ -171,7 +169,7 @@ named_parameter :: fn(imp: BcImport, types: BcType[], j: i64) -> CParameter {
 import "std/testing"
 
 // An `@extern` named `name`, mangled `mangled`, taking `params` (named
-// `names`) and returning `result`, outside any library and with no header.
+// `names`) and returning `result`; a test gives it its library and headers.
 listed_extern :: fn(
     name: string,
     mangled: string,
@@ -209,10 +207,18 @@ test_dump_externs_groups_by_constant_and_headers :: fn() -> void {
         .c_headers = ["<windows.h>"],
         .library = CLibrary { .name = "kernel32", .headers = ["<windows.h>"] },
     }
-    errno :: listed_extern("last_errno", r"rt$last_errno", [], [], .I32)
+    errno :: BcImport {
+        ...listed_extern("last_errno", r"rt$last_errno", [], [], .I32),
+        .c_headers = ["vader.h"],
+        .library = CLibrary { .name = "", .headers = ["vader.h"] },
+    }
     constants :: Map<string, LibraryConstant> {}
     constants[r"posix$write"] = LibraryConstant { .name = "UNISTD", .module = "system/posix" }
     constants[r"windows$sleep"] = LibraryConstant { .name = "KERNEL32", .module = "system/windows" }
+    constants[r"rt$last_errno"] = LibraryConstant {
+        .name = "VADER_RUNTIME",
+        .module = "system/runtime",
+    }
     expected :: [
         "/* KERNEL32 (system/windows), library kernel32: <windows.h> */",
         "void Sleep(uint32_t ms);  // windows\$sleep",
@@ -220,7 +226,7 @@ test_dump_externs_groups_by_constant_and_headers :: fn() -> void {
         "/* UNISTD (system/posix): <unistd.h> */",
         "int64_t write(int32_t fd, int64_t count);  // posix\$write",
         "",
-        "/* no CLibrary, no header: the compiler writes the prototype */",
+        "/* VADER_RUNTIME (system/runtime): vader.h */",
         "int32_t last_errno(void);  // rt\$last_errno",
         "",
     ]

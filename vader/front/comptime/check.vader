@@ -58,7 +58,7 @@ export evaluate_project :: fn(
     }
     evaluate_extern_libraries(constants, project, diags)
     evaluate_extern_interfaces(constants, project, diags)
-    check_extern_symbols(loaded, project.libraries, project.interfaces, diags)
+    check_extern_headers(loaded, typed, project.libraries, diags)
     return project
 }
 

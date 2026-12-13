@@ -23,7 +23,8 @@ static const char vader_atom_blob[] =
 	"inf" "\0"
 	"-0.0" "\0"
 	"0.0" "\0"
-	"\n" "\0";
+	"\n" "\0"
+	"helper.h" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	{ 0u, 0u, 7u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
@@ -38,9 +39,10 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[56] },
 	{ 0u, 0u, 3u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[61] },
 	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[65] },
+	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[67] },
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 12u
+#define VADER_COMPTIME_ATOM_COUNT 13u
 
 /* Comptime data pool: read-only arrays in `.rodata`.
  * Out-of-arena pointers are immortal to the GC (it never copies /
@@ -791,15 +793,10 @@ const vader_type_info_t vader_type_info_table[14] = {
 };
 const size_t vader_type_info_count = 14;
 
-/* Headers named by `@c_header` or a `CLibrary`: they own the prototypes below. */
+/* Headers named by a `CLibrary`: they own the prototypes below. */
+#include "helper.h"
 #include <unistd.h>
 #include "vader.h"
-
-/* User @extern foreign symbols, resolved by the linker. */
-extern void count_into(void*);
-extern void flag_into(void*);
-extern void step_back(void*);
-extern void half_into(void*);
 
 /* `@c(type = ...)` spellings, checked against the C types. */
 _Static_assert(sizeof(size_t) == sizeof(uint64_t) && (size_t) 0.5 == 0, "@c(type = size_t) is an integer as wide as uint64_t");

@@ -4,7 +4,7 @@
   FnDecl         main                 :: fn() -> i32
   FnDecl         maybe_name_of        :: fn(i32) -> null | string
   FnDecl         name_of              :: fn(i32) -> string
-  expr 12:11    StringLitExpr  :: string
+  ConstDecl      PROCESS              :: CLibrary
   expr 13:18    StringLitExpr  :: string
   expr 17:13    StringLitExpr  :: string
   expr 17:24    CallExpr       :: string
@@ -22,4 +22,6 @@
   expr 19:24    IdentExpr      :: fn(i32) -> string
   expr 19:5     CallExpr       :: void
   expr 19:5     IdentExpr      :: fn(T) -> void
-  expr 8:11     StringLitExpr  :: string
+  expr 8:12     StructLitExpr  :: CLibrary
+  expr 8:34     SeqLitExpr     :: string[]
+  expr 8:35     StringLitExpr  :: string

@@ -6,12 +6,13 @@ module "snippet"
 
 import "std/console"
 
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
 @target
-@c_header("helper.h")
 fill :: fn(out: u8[], size: u64) -> i32
 
 @target(.Darwin, .Linux, .Windows)
-@extern(symbol = "fill")
+@extern(PROCESS, "fill")
 fill :: fn(@c(.Writes) out: u8[], @c(type = "size_t") size: u64) -> i32
 
 main :: fn() -> i32 {

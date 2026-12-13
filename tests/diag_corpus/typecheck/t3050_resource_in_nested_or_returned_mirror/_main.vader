@@ -3,6 +3,8 @@
 // nothing could make one of what C wrote there.
 module "snippet"
 
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
 Slot :: CResource
 
 @c_struct(name = "struct order")
@@ -16,8 +18,8 @@ Batch :: struct {
     first: Order
 }
 
-@extern take_order :: fn(number: i32) -> Order
+@extern(PROCESS) take_order :: fn(number: i32) -> Order
 
-@extern fill_batch :: fn(@c(.Writes) batch: Batch) -> i32
+@extern(PROCESS) fill_batch :: fn(@c(.Writes) batch: Batch) -> i32
 
 main :: fn() -> i32 { return 0 }

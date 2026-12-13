@@ -5,14 +5,15 @@ module "main"
 
 import "std/console"
 
+PROCESS :: CLibrary { .headers = ["<stdlib.h>"] }
+
 @c_struct(name = "div_t")
 Div :: struct {
     quot: i32
     rem: i32
 }
 
-@c_header("<stdlib.h>")
-@extern(symbol = "div")
+@extern(PROCESS, "div")
 c_div :: fn(numerator: i32, denominator: i32) -> Div
 
 main :: fn() -> i32 {

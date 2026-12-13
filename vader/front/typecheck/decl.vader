@@ -935,8 +935,7 @@ validate_extern_signature :: fn(
 
 // The parameters `decl` passes through the `...` of its C prototype: those written
 // after a `...`. They close the list, after at least one parameter C names, and
-// each is declared as C receives it ; an output is not one of them. The header a
-// variadic needs is checked once its library is evaluated (C4021).
+// each is declared as C receives it ; an output is not one of them.
 validate_variadic_parameters :: fn(
     decl: AST.FnDecl,
     params: Type[],

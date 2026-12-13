@@ -13,8 +13,10 @@ module "snippet"
 import "std/console"
 import "std/runtime"
 
-// `<stdlib.h>` is pulled in by the `abs` declaration below, which is what makes
-// `div_t` a complete type where the shim needs it.
+PROCESS :: CLibrary { .headers = ["<stdlib.h>", "helper.h"] }
+
+// `<stdlib.h>`, a header of `PROCESS`, makes `div_t` a complete type where the
+// shim needs it.
 @c_struct(name = "div_t")
 Div :: struct { quot: i32, rem: i32 }
 
@@ -22,12 +24,11 @@ churn :: fn(x: i32) -> void {
     collect()
 }
 
-@extern lend_set_cb :: fn(cb: fn(i32) -> void) -> void
-@extern lend_fill_array :: fn(@c(.Writes) q: i32[], n: i64) -> void
-@extern lend_fill_div :: fn(@c(.Writes) d: Div) -> void
+@extern(PROCESS) lend_set_cb :: fn(cb: fn(i32) -> void) -> void
+@extern(PROCESS) lend_fill_array :: fn(@c(.Writes) q: i32[], n: i64) -> void
+@extern(PROCESS) lend_fill_div :: fn(@c(.Writes) d: Div) -> void
 
-@c_header("<stdlib.h>")
-@extern(symbol = "abs") c_abs :: fn(x: i32) -> i32
+@extern(PROCESS, "abs") c_abs :: fn(x: i32) -> i32
 
 main :: fn() -> i32 {
     lend_set_cb(churn)

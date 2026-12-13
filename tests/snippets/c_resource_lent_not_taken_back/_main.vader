@@ -6,22 +6,20 @@ module "snippet"
 
 import "std/console"
 
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
 Counter :: CResource
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 counter_new :: fn(start: i32) -> Counter
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 counter_shared :: fn() -> @c(.Lent) Counter
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 counter_next :: fn(counter: Counter) -> i32
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 counter_close :: fn(@c(.Frees) counter: Counter) -> void
 
 main :: fn() -> i32 {

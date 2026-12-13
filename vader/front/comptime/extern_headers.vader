@@ -1,0 +1,52 @@
+// vader/front/comptime/extern_headers: every C function an `@extern` declares has
+// a header, checked once the libraries are evaluated.
+//
+// The native build includes the headers of an `@extern`'s `CLibrary`, and `cc`
+// checks each call against the prototype they declare. That is the only check
+// that a declaration matches the function it binds: nothing else compares the
+// Vader signature with C. So a library that an `@extern` names lists at least one
+// header. Two declarations of one symbol may then differ, as `stat` does with the
+// mirror each system fills: `cc` checks each call.
+
+module "vader/front/comptime"
+
+import "std/collections"
+import "std/iter"
+import "toolchain/ast"
+import "toolchain/diagnostics"
+import "vader/front/resolver"
+import "vader/front/typecheck"
+
+// Report each `CLibrary` constant that an `@extern` names and that lists no
+// header (C4020), once, on its declaration: the constant is what the fix edits.
+// Every module is read, not only what the program reaches.
+check_extern_headers :: fn(
+    loaded: LoadedProject,
+    typed: TypedProject,
+    libraries: Map<i64, CLibrary>,
+    diags: Diagnostic[],
+) -> void {
+    reported :: Set<i32> {}
+    for [module_id, module] in loaded.modules {
+        module_typed :: typed.modules[module_id] else continue
+        for decl in concat_file_decls(module.module.files).filter_is<FnDecl>() {
+            if decl.body != null {
+                continue
+            }
+            // A function of a component interface has no library: it is in no map.
+            library :: libraries[decl.id] else continue
+            if library.headers.len() > 0 {
+                continue
+            }
+            constant :: module_typed.extern_libraries[decl.id] else continue
+            if constant.id in reported {
+                continue
+            }
+            reported.add(constant.id)
+            span :: constant.defined_at else decl.name_span
+            detail :: "`${constant.name}`, which `${decl.name}` names: add the header declaring "
+                + "`${extern_symbol_of(decl)}` to its `headers`"
+            diags.push(comptime_error(.ExternWithoutHeader, span, detail))
+        }
+    }
+}

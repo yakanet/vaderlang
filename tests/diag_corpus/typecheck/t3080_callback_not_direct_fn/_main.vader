@@ -4,6 +4,8 @@
 // right in both cases: this is a shape rule.
 module "snippet"
 
-@extern call_twice :: fn(f: fn(i32) -> i32) -> i32
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
+@extern(PROCESS) call_twice :: fn(f: fn(i32) -> i32) -> i32
 
 main :: fn() -> i32 = call_twice((x: i32) -> x * 2)

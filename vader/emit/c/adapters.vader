@@ -59,8 +59,8 @@ export emit_adapter_units :: fn(m: BytecodeModule, adapted: i64[]) -> AdapterUni
     return AdapterUnits { .names, .units }
 }
 
-// The unit name of the adapters of the `CLibrary` called `library`, `""` for
-// the `@extern`s outside any.
+// The unit name of the adapters of the `CLibrary` called `library`, `""` for a
+// nameless one, the running process.
 adapter_unit_name :: fn(library: string) -> string {
     if library == "" {
         return "adapters"
@@ -87,7 +87,7 @@ emit_adapter_unit :: fn(types: BcType[], struct_names: string[], library: string
 // What the unit of the adapters of `library` says it holds.
 adapter_banner :: fn(library: string) -> string {
     if library == "" {
-        return "Interpreter adapters of the `@extern`s outside any `CLibrary`."
+        return "Interpreter adapters of the running process."
     }
     return "Interpreter adapters of the `CLibrary` `${library}`."
 }

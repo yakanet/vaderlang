@@ -6,15 +6,17 @@
 // write, and a function Vader compiles a body for has no call to fill it.
 module "snippet"
 
-@extern fill :: fn(n: i32, count: u64 = @c_length(n)) -> void
+PROCESS :: CLibrary { .headers = ["helper.h"] }
 
-@extern take :: fn(@c(.Out) items: CPointer | null, count: u64 = @c_length(items)) -> void
+@extern(PROCESS) fill :: fn(n: i32, count: u64 = @c_length(n)) -> void
 
-@extern grow :: fn(bytes: u8[], count: u64 = @c_length(count)) -> void
+@extern(PROCESS) take :: fn(@c(.Out) items: CPointer | null, count: u64 = @c_length(items)) -> void
 
-@extern spell :: fn(bytes: u8[], count: string = @c_length(bytes)) -> void
+@extern(PROCESS) grow :: fn(bytes: u8[], count: u64 = @c_length(count)) -> void
 
-@extern read :: fn(bytes: u8[], @c(.Out) count: u64 = @c_length(bytes)) -> void
+@extern(PROCESS) spell :: fn(bytes: u8[], count: string = @c_length(bytes)) -> void
+
+@extern(PROCESS) read :: fn(bytes: u8[], @c(.Out) count: u64 = @c_length(bytes)) -> void
 
 measure :: fn(bytes: u8[], count: i64 = @c_length(bytes)) -> i64 = count
 

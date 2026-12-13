@@ -8,47 +8,39 @@ module "snippet"
 
 import "std/console"
 
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
 Celsius :: f64
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 release :: fn(p: CPointer) -> void
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 released :: fn() -> i32
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 samples :: fn(@c(.Out) count: i32) -> @c(length = count, free_with = release) f64[]
 
-@c_header("helper.h")
-@extern(symbol = "samples")
+@extern(PROCESS, "samples")
 temperatures :: fn(@c(.Out) count: i32) -> @c(length = count, free_with = release) Celsius[]
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 first_primes :: fn(n: i64) -> @c(length = n) i32[]
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 rgb :: fn() -> @c(length = 3) u8[]
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 @c_blocking
 flags :: fn(@c(.Out) count: i32) -> @c(length = count) bool[]
 
-@c_header("helper.h")
-@extern(symbol = "list_of")
+@extern(PROCESS, "list_of")
 maybe_list :: fn(want: i32, @c(.Out) count: i32) -> @c(length = count, free_with = release) i32[] | null
 
-@c_header("helper.h")
-@extern(symbol = "list_of")
+@extern(PROCESS, "list_of")
 list_of :: fn(want: i32, @c(.Out) count: i32) -> @c(length = count, free_with = release) i32[]
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 broken_list :: fn(@c(.Out) count: i32) -> @c(length = count, free_with = release) i32[]
 
 main :: fn() -> i32 {

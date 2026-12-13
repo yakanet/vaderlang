@@ -1,6 +1,8 @@
 # Lower
 
 ## snippet
+  storage
+    const PROCESS: CLibrary  data pool #0, element 0
   snippet.with_name :: fn(f: fn(string) -> i32) -> i32  // snippet$with_name
   snippet.blend :: fn(f: fn(f64, i32, f32) -> f64, x: f64) -> f64  // snippet$blend
   snippet.halve :: fn(f: fn(f32) -> f32) -> f32  // snippet$halve
@@ -66,7 +68,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
-    const POW5_128: u64[]  data pool #0
+    const POW5_128: u64[]  data pool #1
     fn std.core.b2u  // std_core$b2u
     fn std.core.chosen  // std_core$chosen
     fn std.core.decimal_exponent  // std_core$decimal_exponent
@@ -109,6 +111,9 @@
     fn std_core$Readiness$Equals$equals
     fn std_core$Readiness$Equals$equals$guard
     struct std.core.Buffer  // std_core$Buffer
+    struct std.core.CArchive  // std_core$CArchive
+    struct std.core.CFramework  // std_core$CFramework
+    struct std.core.CLibrary  // std_core$CLibrary
   std/io
     fn std_io$IOErrorKind$Equals$equals
     fn std_io$IOErrorKind$Equals$equals$guard

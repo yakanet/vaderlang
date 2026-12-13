@@ -2,11 +2,12 @@ module "snippet"
 
 import "std/console"
 
+PROCESS :: CLibrary { .headers = ["<unistd.h>"] }
+
 // A `string[]` crosses as the NULL-terminated `char **` `getopt` reads, its count
 // passed by `@c_length`: the options come back in order, then -1 once they end.
 
-@c_header("<unistd.h>")
-@extern(symbol = "getopt")
+@extern(PROCESS, "getopt")
 next_option :: fn(argc: i32 = @c_length(argv), argv: string[], options: string) -> i32
 
 main :: fn() -> i32 {

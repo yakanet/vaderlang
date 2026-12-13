@@ -334,9 +334,9 @@ export push_ldflags :: fn(argv: string[], ldflags: string) -> void {
     }
 }
 
-/// The directory a quoted `@c_header("\"my.h\"")` resolves against: the entry
-/// file's. The generated C is written beside `--out`, not always beside the
-/// source, so `cc` is handed this directory as `-iquote`.
+/// The directory a quoted header (`"\"my.h\""` in `CLibrary.headers`) resolves
+/// against: the entry file's. The generated C is written beside `--out`, not
+/// always beside the source, so `cc` is handed this directory as `-iquote`.
 ///
 /// @param entry  the file the build was asked for.
 export quote_include_dir :: fn(entry: Path) -> string = folder_of(entry)
@@ -395,7 +395,7 @@ stem_in :: fn(out: Path, subdir: string) -> Path | null {
 ///
 /// @param argv       the command line being built, appended to in place.
 /// @param rt         the directory holding `vader.h`.
-/// @param quote_dir  where a quoted `@c_header` resolves (`quote_include_dir`).
+/// @param quote_dir  where a quoted header resolves (`quote_include_dir`).
 export push_include_flags :: fn(argv: string[], rt: string, quote_dir: string) -> void {
     argv.push("-I")
     argv.push(rt)
@@ -415,7 +415,7 @@ export push_include_flags :: fn(argv: string[], rt: string, quote_dir: string) -
 ///                      must pass it: the driver binary lives under the
 ///                      project's `build/`, so the probe would look there.
 /// @param flavour       the toolchain `cc` is (`cc_flavour`).
-/// @param quote_dir     where a quoted `@c_header` resolves (`quote_include_dir`).
+/// @param quote_dir     where a quoted header resolves (`quote_include_dir`).
 /// @param os            the OS the binary is built for (`push_os_link_flags`).
 export cc_argv :: fn(
     cc: string,
@@ -515,7 +515,7 @@ export cc_or_default :: fn(cc: string) -> string {
 /// @param release       passed to the opt flags.
 /// @param ldflags       raw linker flags, appended verbatim.
 /// @param runtime_root  see `cc_argv`.
-/// @param quote_dir     where a quoted `@c_header` resolves (`quote_include_dir`).
+/// @param quote_dir     where a quoted header resolves (`quote_include_dir`).
 /// @param native        what the C libraries of the program add.
 /// @param os            the OS the binary is built for (`push_os_link_flags`).
 /// @return              the binary and its C.

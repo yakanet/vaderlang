@@ -6,9 +6,11 @@ module "snippet"
 
 import "std/console"
 
-@extern negate :: fn(x: i32) -> i32
+PROCESS :: CLibrary { .headers = ["helper.h"] }
 
-@extern apply_to :: fn(f: fn(i32) -> i32, x: i32) -> i32
+@extern(PROCESS) negate :: fn(x: i32) -> i32
+
+@extern(PROCESS) apply_to :: fn(f: fn(i32) -> i32, x: i32) -> i32
 
 twice :: fn(f: fn(i32) -> i32, x: i32) -> i32 = f(f(x))
 

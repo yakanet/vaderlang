@@ -4,10 +4,10 @@
   FnDecl         count_letter         :: fn(string, char) -> i32
   ConstDecl      DIGITS               :: u8[]
   FnDecl         main                 :: fn() -> i32
+  ConstDecl      PROCESS              :: CLibrary
   FnDecl         sum_bytes            :: fn(u8[], i32) -> i32
-  expr 11:11    StringLitExpr  :: string
-  expr 13:20    DotVariantExpr :: CAccess
-  expr 15:11    StringLitExpr  :: string
+  expr 11:15    SeqLitExpr     :: u8[]
+  expr 14:20    DotVariantExpr :: CAccess
   expr 17:23    DotVariantExpr :: CAccess
   expr 20:13    StringLitExpr  :: string
   expr 20:26    CallExpr       :: i32
@@ -29,4 +29,6 @@
   expr 22:25    StringLitExpr  :: string
   expr 22:5     CallExpr       :: void
   expr 22:5     IdentExpr      :: fn(T) -> void
-  expr 9:15     SeqLitExpr     :: u8[]
+  expr 9:12     StructLitExpr  :: CLibrary
+  expr 9:34     SeqLitExpr     :: string[]
+  expr 9:35     StringLitExpr  :: string

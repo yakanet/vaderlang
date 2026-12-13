@@ -4,12 +4,13 @@ module "snippet/other"
 GREETER :: CLibrary {
     .name = "greeter",
     .include = "greeter",
+    .headers = ["greeter.h"],
     .archives = ["../lib/libgreeter.a"],
     .system = ["pthread"],
 }
 
-PROCESS :: CLibrary { .name = "", .include = "other_include" }
-ZLIB    :: CLibrary { .name = "z", .include = "../vendor/include" }
+PROCESS :: CLibrary { .name = "", .headers = ["process.h"], .include = "other_include" }
+ZLIB    :: CLibrary { .name = "z", .headers = ["<zlib.h>"], .include = "../vendor/include" }
 PNG     :: CLibrary { .name = "png", .headers = ["<png.h>", "<pngconf.h>"] }
 
 @extern(GREETER, "greet_again")

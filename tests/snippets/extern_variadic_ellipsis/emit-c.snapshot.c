@@ -18,7 +18,8 @@ static const char vader_atom_blob[] =
 	"real " "\0"
 	"plain" "\0"
 	"plain " "\0"
-	"\n" "\0";
+	"\n" "\0"
+	"helper.h" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
@@ -28,9 +29,10 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[23] },
 	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[29] },
 	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[36] },
+	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[38] },
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 7u
+#define VADER_COMPTIME_ATOM_COUNT 8u
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static int32_t snippet$format_ints(void* l0, uint64_t l1, vader_string_t l2, int32_t l3, int32_t l4);
@@ -68,7 +70,7 @@ const vader_type_info_t vader_type_info_table[11] = {
 };
 const size_t vader_type_info_count = 11;
 
-/* Headers named by `@c_header` or a `CLibrary`: they own the prototypes below. */
+/* Headers named by a `CLibrary`: they own the prototypes below. */
 #include "helper.h"
 #include <unistd.h>
 #include "vader.h"

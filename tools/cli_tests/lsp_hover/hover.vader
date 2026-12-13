@@ -573,13 +573,15 @@ test_signature_help_writes_each_parameter_as_declared :: fn() -> void {
 EXTERN_SIGNATURE_SOURCE :: r"""
     module "lsptest"
 
-    @extern
+    PROCESS :: CLibrary { .headers = ["helper.h"] }
+
+    @extern(PROCESS)
     split_pair :: fn(text: string, @c(.Out) first: i32, @c(.Out) second: f64) -> i32
 
-    @extern
+    @extern(PROCESS)
     scaled :: fn(@c(.Out) low: i32, factor: i32) -> void
 
-    @extern
+    @extern(PROCESS)
     fill :: fn(@c(.Writes, length = count) buffer: u8[], count: u64) -> i64
 
     main :: fn() -> i32 {

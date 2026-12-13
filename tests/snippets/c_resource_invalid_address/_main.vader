@@ -8,20 +8,18 @@ module "snippet"
 import "snippet/pool"
 import "std/console"
 
-@c_header("helper.h")
-@extern
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
+@extern(PROCESS)
 slot_take :: fn(number: i32) -> @c(invalid = -1) Slot | null
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 slot_take_into :: fn(number: i32, @c(.Out, invalid = -1) slot: Slot | null) -> i32
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 slot_number :: fn(slot: Slot) -> i32
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 slot_last_error :: fn() -> i32
 
 shown :: fn(taken: Slot | null) -> string {

@@ -6,8 +6,9 @@ module "snippet"
 
 import "std/console"
 
-@c_header("helper.h")
-@extern
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
+@extern(PROCESS)
 call_on_thread :: fn(f: fn(i32) -> i32) -> i32
 
 noisy :: fn(x: i32) -> i32 {

@@ -5,5 +5,7 @@
   FnDecl         log                  :: fn(i32, i32) -> void
   FnDecl         main                 :: fn() -> i32
   expr 3:27     StringLitExpr  :: string
+  expr 3:45     SeqLitExpr     :: string[]
+  expr 3:46     StringLitExpr  :: string
   expr 3:8      StructLitExpr  :: CLibrary
   expr 5:14     StringLitExpr  :: string

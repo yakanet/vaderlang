@@ -15,6 +15,40 @@
         "decorators": []
       },
       {
+        "kind": "ConstDecl",
+        "name": "PROCESS",
+        "visibility": "private",
+        "type": null,
+        "value": {
+          "kind": "StructLitExpr",
+          "typeName": {
+            "kind": "IdentExpr",
+            "name": "CLibrary"
+          },
+          "items": [
+            {
+              "kind": "field",
+              "name": "headers",
+              "value": {
+                "kind": "SeqLitExpr",
+                "elements": [
+                  {
+                    "kind": "StringLitExpr",
+                    "parts": [
+                      {
+                        "kind": "text",
+                        "value": "<sys/time.h>"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "decorators": []
+      },
+      {
         "kind": "StructDecl",
         "name": "TimeVal",
         "visibility": "private",
@@ -106,28 +140,18 @@
         "body": null,
         "decorators": [
           {
-            "name": "c_header",
+            "name": "extern",
             "args": [
               {
                 "name": null,
                 "value": {
-                  "kind": "StringLitExpr",
-                  "parts": [
-                    {
-                      "kind": "text",
-                      "value": "<sys/time.h>"
-                    }
-                  ]
+                  "kind": "IdentExpr",
+                  "name": "PROCESS"
                 },
                 "spread": false
-              }
-            ]
-          },
-          {
-            "name": "extern",
-            "args": [
+              },
               {
-                "name": "symbol",
+                "name": null,
                 "value": {
                   "kind": "StringLitExpr",
                   "parts": [

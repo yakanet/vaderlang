@@ -19,6 +19,7 @@ struct vader_struct_snippet_status$StatusInfo_t {
 static const char vader_atom_blob[] =
 	" " "\0"
 	"\n" "\0"
+	"<stdlib.h>" "\0"
 	"OK" "\0"
 	"Not Found" "\0"
 	"I'm a teapot" "\0";
@@ -26,24 +27,25 @@ static const char vader_atom_blob[] =
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
 	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[2] },
-	{ 0u, 0u, 2u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[4] },
-	{ 0u, 0u, 9u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[7] },
-	{ 0u, 0u, 12u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[17] },
+	{ 0u, 0u, 10u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[4] },
+	{ 0u, 0u, 2u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[15] },
+	{ 0u, 0u, 9u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[18] },
+	{ 0u, 0u, 12u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[28] },
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 5u
+#define VADER_COMPTIME_ATOM_COUNT 6u
 
 /* Comptime data pool: read-only arrays in `.rodata`.
  * Out-of-arena pointers are immortal to the GC (it never copies /
  * relocates them), so `data.const` boxes a zero-copy view. */
 static const struct vader_struct_snippet_status$StatusInfo_t vader_data_0_e0 = {
-	VADER_STATIC_HEADER(9u), 3u,
-};
-static const struct vader_struct_snippet_status$StatusInfo_t vader_data_0_e1 = {
 	VADER_STATIC_HEADER(9u), 4u,
 };
-static const struct vader_struct_snippet_status$StatusInfo_t vader_data_0_e2 = {
+static const struct vader_struct_snippet_status$StatusInfo_t vader_data_0_e1 = {
 	VADER_STATIC_HEADER(9u), 5u,
+};
+static const struct vader_struct_snippet_status$StatusInfo_t vader_data_0_e2 = {
+	VADER_STATIC_HEADER(9u), 6u,
 };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 3) vader_data_0_buf = {
 	VADER_STATIC_BUF_HEADER(9u, 0u, 3u),
@@ -139,7 +141,7 @@ const vader_type_info_t vader_type_info_table[16] = {
 };
 const size_t vader_type_info_count = 16;
 
-/* Headers named by `@c_header` or a `CLibrary`: they own the prototypes below. */
+/* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <stdlib.h>
 #include <unistd.h>
 #include "vader.h"

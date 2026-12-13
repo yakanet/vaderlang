@@ -7,16 +7,15 @@ module "snippet"
 
 import "std/console"
 
-@c_header("helper.h")
-@extern
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
+@extern(PROCESS)
 sum :: fn(@c(length = count) values: i32[], count: i64) -> i32
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 fill :: fn(@c(.Writes, length = count) out: i32[], count: u64, value: i32) -> void
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 sum_of_three :: fn(@c(length = 3) values: i32[]) -> i32
 
 main :: fn() -> i32 {

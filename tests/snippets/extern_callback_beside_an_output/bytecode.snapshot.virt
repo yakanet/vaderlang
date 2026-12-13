@@ -15,7 +15,9 @@ type 12 scalar u64
 string 0 "visited "
 string 1 ", total "
 string 2 "\n"
-import 0 extern visit_squares snippet$visit_squares$extern_import result_type=2 param_types=2,5,6 param_c_out=0,0,1 param_by_address= (i32,ref,ref) -> i32
+string 3 ""
+string 4 "helper.h"
+import 0 extern :visit_squares snippet$visit_squares$extern_import headers=helper.h result_type=2 param_types=2,5,6 param_c_out=0,0,1 param_by_address= (i32,ref,ref) -> i32
 import 1 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=4 param_c_out= param_by_address= (string) -> ref
 import 2 collect std_core$Runtime$collect service=collect result_type=1 () -> void
 import 3 extern :write system_posix$write$extern_import headers=<unistd.h> result_type=7 param_types=2,10,12 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64

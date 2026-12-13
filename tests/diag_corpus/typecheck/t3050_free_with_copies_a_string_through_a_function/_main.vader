@@ -6,20 +6,18 @@
 // with a Vader body has no result C hands out.
 module "snippet"
 
-@c_header("<stdlib.h>")
-@extern(symbol = "free")
+PROCESS :: CLibrary { .headers = ["<stdlib.h>", "<string.h>"] }
+
+@extern(PROCESS, "free")
 release :: fn(p: CPointer) -> void
 
-@c_header("<stdlib.h>")
-@extern(symbol = "abs")
+@extern(PROCESS, "abs")
 number :: fn(n: i32) -> @c(free_with = release) i32
 
-@c_header("<string.h>")
-@extern(symbol = "strdup")
+@extern(PROCESS, "strdup")
 copy_once :: fn(s: string) -> @c(free_with = 42) string
 
-@c_header("<string.h>")
-@extern(symbol = "strdup")
+@extern(PROCESS, "strdup")
 copy_twice :: fn(s: string) -> @c(free_with = twice) string
 
 twice :: fn(n: i32) -> i32 = n * 2

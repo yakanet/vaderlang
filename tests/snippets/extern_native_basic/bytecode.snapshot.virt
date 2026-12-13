@@ -14,9 +14,12 @@ string 1 "add="
 string 2 " strlen="
 string 3 " strnlen="
 string 4 "\n"
-import 0 extern add_i32 snippet$add_i32 result_type=2 param_types=2,2 param_c_out= param_by_address= (i32,i32) -> i32
-import 1 extern strlen snippet$c_strlen result_type=4 param_types=3 param_c_out= param_by_address= result_c_type=size_t (string) -> u64
-import 2 extern strnlen snippet$c_strnlen result_type=4 param_types=3,4 param_c_out= param_by_address= param_c_types=,size_t result_c_type=size_t (string,u64) -> u64
+string 5 ""
+string 6 "helper.h"
+string 7 "<string.h>"
+import 0 extern :add_i32 snippet$add_i32 headers=helper.h,<string.h> result_type=2 param_types=2,2 param_c_out= param_by_address= (i32,i32) -> i32
+import 1 extern :strlen snippet$c_strlen headers=helper.h,<string.h> result_type=4 param_types=3 param_c_out= param_by_address= result_c_type=size_t (string) -> u64
+import 2 extern :strnlen snippet$c_strnlen headers=helper.h,<string.h> result_type=4 param_types=3,4 param_c_out= param_by_address= param_c_types=,size_t result_c_type=size_t (string,u64) -> u64
 import 3 bytes std_core$Runtime$bytes service=bytes result_type=8 param_types=3 param_c_out= param_by_address= (string) -> ref
 import 4 extern :write system_posix$write$extern_import headers=<unistd.h> result_type=6 param_types=2,8,4 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
 import 5 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=2 result_c_type=int32_t () -> i32

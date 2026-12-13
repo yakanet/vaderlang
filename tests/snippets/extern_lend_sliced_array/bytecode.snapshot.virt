@@ -16,8 +16,10 @@ string 0 "early="
 string 1 " "
 string 2 "view="
 string 3 "\n"
-import 0 extern slice_set_cb snippet$slice_set_cb result_type=1 param_types=4 param_c_out= param_by_address= (ref) -> void
-import 1 extern slice_fill snippet$slice_fill result_type=1 param_types=5,6 param_c_out=1,0 param_by_address= (ref,i64) -> void
+string 4 ""
+string 5 "helper.h"
+import 0 extern :slice_set_cb snippet$slice_set_cb headers=helper.h result_type=1 param_types=4 param_c_out= param_by_address= (ref) -> void
+import 1 extern :slice_fill snippet$slice_fill headers=helper.h result_type=1 param_types=5,6 param_c_out=1,0 param_by_address= (ref,i64) -> void
 import 2 bytes std_core$Runtime$bytes service=bytes result_type=9 param_types=3 param_c_out= param_by_address= (string) -> ref
 import 3 collect std_core$Runtime$collect service=collect result_type=1 () -> void
 import 4 extern :write system_posix$write$extern_import headers=<unistd.h> result_type=6 param_types=2,9,11 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64

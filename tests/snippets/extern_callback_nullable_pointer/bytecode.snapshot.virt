@@ -14,8 +14,10 @@ type 11 scalar bool
 type 12 scalar u64
 string 0 "visited: "
 string 1 "\n"
-import 0 extern some_context snippet$some_context result_type=3 () -> pointer
-import 1 extern visit_twice snippet$visit_twice result_type=4 param_types=6,3 param_c_out= param_by_address= (ref,pointer) -> i32
+string 2 ""
+string 3 "helper.h"
+import 0 extern :some_context snippet$some_context headers=helper.h result_type=3 () -> pointer
+import 1 extern :visit_twice snippet$visit_twice headers=helper.h result_type=4 param_types=6,3 param_c_out= param_by_address= (ref,pointer) -> i32
 import 2 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=5 param_c_out= param_by_address= (string) -> ref
 import 3 extern :write system_posix$write$extern_import headers=<unistd.h> result_type=8 param_types=4,10,12 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
 import 4 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=4 result_c_type=int32_t () -> i32

@@ -1,9 +1,11 @@
 // `@extern` with a non-ABI param type (struct): T3050.
 module "snippet"
 
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
 User :: struct { name: string }
 
-@extern(symbol = "c_send_user")
+@extern(PROCESS, "c_send_user")
 send_user :: fn(u: User) -> i32
 
 main :: fn() -> i32 { return 0 }

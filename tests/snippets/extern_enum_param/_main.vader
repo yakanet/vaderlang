@@ -2,6 +2,8 @@ module "snippet"
 
 import "std/console"
 
+PROCESS :: CLibrary { .headers = ["<stdlib.h>"] }
+
 // An enum with a written width crosses `@extern` as the integer its variant
 // stores, at that width: `After` follows `Plus` and stores 6, not its rank.
 // `abs` and `labs` echo the value back, on both the VM and native.
@@ -17,12 +19,10 @@ Wide :: enum(u8) {
     Big   = 200,
 }
 
-@c_header("<stdlib.h>")
-@extern(symbol = "abs")
+@extern(PROCESS, "abs")
 abs_sign :: fn(x: Sign) -> i32
 
-@c_header("<stdlib.h>")
-@extern(symbol = "labs")
+@extern(PROCESS, "labs")
 labs_wide :: fn(x: Wide) -> i64
 
 main :: fn() -> i32 {

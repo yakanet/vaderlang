@@ -4,6 +4,8 @@
 // none to count.
 module "snippet"
 
-@extern clear :: fn(@c(length = 4) n: i32) -> void
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
+@extern(PROCESS) clear :: fn(@c(length = 4) n: i32) -> void
 
 main :: fn() -> i32 { return 0 }

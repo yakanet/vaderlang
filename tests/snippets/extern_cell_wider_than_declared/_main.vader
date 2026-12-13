@@ -6,13 +6,15 @@ module "snippet"
 
 import "std/console"
 
-@extern count_into :: fn(@c(.Out) count: u32) -> void
+PROCESS :: CLibrary { .headers = ["helper.h"] }
 
-@extern flag_into :: fn(@c(.Out) flag: bool) -> void
+@extern(PROCESS) count_into :: fn(@c(.Out) count: u32) -> void
 
-@extern step_back :: fn(@c(.Writes) value: i32) -> void
+@extern(PROCESS) flag_into :: fn(@c(.Out) flag: bool) -> void
 
-@extern half_into :: fn(@c(.Out) half: f32) -> void
+@extern(PROCESS) step_back :: fn(@c(.Writes) value: i32) -> void
+
+@extern(PROCESS) half_into :: fn(@c(.Out) half: f32) -> void
 
 main :: fn() -> i32 {
     println("count: ${count_into()}")

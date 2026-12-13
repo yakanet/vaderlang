@@ -6,14 +6,14 @@ module "snippet"
 
 import "std/console"
 
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
 DIGITS: u8[]: [1, 2, 3, 4]
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 sum_bytes :: fn(@c(.Reads, length = count) data: u8[], count: i32) -> i32
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 count_letter :: fn(@c(.Reads) text: string, letter: char) -> i32
 
 main :: fn() -> i32 {

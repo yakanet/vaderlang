@@ -20,6 +20,8 @@ import "std/runtime/scheduler"
 import "std/task"
 import "std/time"
 
+PROCESS :: CLibrary { .headers = ["<stdlib.h>"] }
+
 // The threads `spawn` started, which `join_all` waits for.
 Threads :: struct {
     running: i64 = 0
@@ -276,8 +278,7 @@ panic_alone :: fn() -> void {
 
 // ---- a switch inside a call to C ------------------------------------------
 
-@c_header("<stdlib.h>")
-@extern(symbol = "qsort")
+@extern(PROCESS, "qsort")
 c_qsort :: fn(
     @c(.Writes) base: i32[],
     count: u64,

@@ -24,7 +24,9 @@ static const char vader_atom_blob[] =
 	" abs=" "\0"
 	"true" "\0"
 	"false" "\0"
-	"\n" "\0";
+	"\n" "\0"
+	"<stdlib.h>" "\0"
+	"helper.h" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
@@ -34,9 +36,11 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	{ 0u, 0u, 4u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[23] },
 	{ 0u, 0u, 5u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[28] },
 	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[34] },
+	{ 0u, 0u, 10u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[36] },
+	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[47] },
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 7u
+#define VADER_COMPTIME_ATOM_COUNT 9u
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static void snippet$churn(int32_t l0);
@@ -92,15 +96,11 @@ const vader_type_info_t vader_type_info_table[14] = {
 };
 const size_t vader_type_info_count = 14;
 
-/* Headers named by `@c_header` or a `CLibrary`: they own the prototypes below. */
+/* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <stdlib.h>
+#include "helper.h"
 #include <unistd.h>
 #include "vader.h"
-
-/* User @extern foreign symbols, resolved by the linker. */
-extern void lend_set_cb(void*);
-extern void lend_fill_array(void*, int64_t);
-extern void lend_fill_div(div_t*);
 
 /* `@c(type = ...)` spellings, checked against the C types. */
 _Static_assert(sizeof(size_t) == sizeof(uint64_t) && (size_t) 0.5 == 0, "@c(type = size_t) is an integer as wide as uint64_t");

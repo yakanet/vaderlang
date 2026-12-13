@@ -3,6 +3,8 @@
 // told it.
 module "snippet"
 
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
 Mode :: enum {
     Quiet,
     Loud,
@@ -11,6 +13,6 @@ Mode :: enum {
 @c_struct(name = "struct reply")
 Reply :: struct { mode: Mode, n: i32 }
 
-@extern send :: fn(@c(.Reads) r: Reply) -> i32
+@extern(PROCESS) send :: fn(@c(.Reads) r: Reply) -> i32
 
 main :: fn() -> i32 { return 0 }

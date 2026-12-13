@@ -2,6 +2,8 @@ module "snippet"
 
 import "std/console"
 
+PROCESS :: CLibrary { .headers = ["<stdlib.h>"] }
+
 export add :: fn(a: i32, b: i32) -> i32 {
     return a + b
 }
@@ -10,7 +12,7 @@ export greet :: fn(name: string, prefix: string = "Hello") -> string {
     return prefix
 }
 
-@extern
+@extern(PROCESS)
 export host_log :: fn(level: i32, msg: string) -> void
 
 main :: fn() -> i32 {

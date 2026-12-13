@@ -8,6 +8,8 @@ module "snippet"
 
 import "std/console"
 
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
 Slot :: CResource
 
 @c_struct(name = "order")
@@ -17,28 +19,22 @@ Order :: struct {
     made:   Slot | null = null
 }
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 slot_take :: fn(number: i32) -> Slot
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 slot_number :: fn(slot: Slot) -> i32
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 slot_same :: fn(slot: Slot) -> @c(.Lent) Slot
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 slot_give :: fn(@c(.Frees) slot: Slot) -> void
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 order_fill :: fn(@c(.Writes) order: Order) -> i32
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 order_given :: fn(order: Order) -> i32
 
 shown :: fn(slot: Slot | null) -> string {

@@ -22,6 +22,8 @@ module "snippet"
 import "std/console"
 import "std/runtime"
 
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
 double_it :: fn(x: i32) -> i32 = x * 2
 
 bump :: fn(x: i32) -> i32 {
@@ -29,9 +31,9 @@ bump :: fn(x: i32) -> i32 {
     return x + 1
 }
 
-@extern call_twice :: fn(f: fn(i32) -> i32) -> i32
+@extern(PROCESS) call_twice :: fn(f: fn(i32) -> i32) -> i32
 
-@extern apply_twice :: fn(base: i32, f: fn(i32) -> i32, scale: i32) -> i32
+@extern(PROCESS) apply_twice :: fn(base: i32, f: fn(i32) -> i32, scale: i32) -> i32
 
 main :: fn() -> i32 {
     println("only argument: ${call_twice(double_it)}")

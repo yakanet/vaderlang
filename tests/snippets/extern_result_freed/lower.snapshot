@@ -1,6 +1,8 @@
 # Lower
 
 ## snippet
+  storage
+    const PROCESS: CLibrary  data pool #0, element 0
   snippet.release :: fn(p: CPointer) -> void  // snippet$release
   snippet.released :: fn() -> i32  // snippet$released
   snippet.make_greeting :: fn(name: string) -> string {  // snippet$make_greeting
@@ -99,6 +101,9 @@
     fn std_core$Readiness$Equals$equals
     fn std_core$Readiness$Equals$equals$guard
     struct std.core.Buffer  // std_core$Buffer
+    struct std.core.CArchive  // std_core$CArchive
+    struct std.core.CFramework  // std_core$CFramework
+    struct std.core.CLibrary  // std_core$CLibrary
   std/io
     fn std_io$IOErrorKind$Equals$equals
     fn std_io$IOErrorKind$Equals$equals$guard

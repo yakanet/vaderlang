@@ -3,6 +3,8 @@
 // variant is added, so C cannot be told it.
 module "snippet"
 
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
 StatusInfo :: struct { reason: string }
 
 HttpStatus :: enum(StatusInfo) {
@@ -10,6 +12,6 @@ HttpStatus :: enum(StatusInfo) {
     NotFound { .reason = "Not Found" } = 404,
 }
 
-@extern send_status :: fn(status: HttpStatus) -> i32
+@extern(PROCESS) send_status :: fn(status: HttpStatus) -> i32
 
 main :: fn() -> i32 { return 0 }

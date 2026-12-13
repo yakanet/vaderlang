@@ -10,11 +10,13 @@ module "snippet"
 
 import "std/console"
 
-@extern add_i32 :: fn(a: i32, b: i32) -> i32
-@extern(symbol = "strlen")
+PROCESS :: CLibrary { .headers = ["helper.h", "<string.h>"] }
+
+@extern(PROCESS) add_i32 :: fn(a: i32, b: i32) -> i32
+@extern(PROCESS, "strlen")
 c_strlen :: fn(s: string) -> @c(type = "size_t") u64
 
-@extern(symbol = "strnlen")
+@extern(PROCESS, "strnlen")
 c_strnlen :: fn(s: string, @c(type = "size_t") max: u64) -> @c(type = "size_t") u64
 
 main :: fn() -> i32 {

@@ -5,8 +5,7 @@
   FnDecl         handle_of            :: fn(i32) -> Handle
   FnDecl         main                 :: fn() -> i32
   FnDecl         maybe_handle_of      :: fn(i32) -> Handle | null
-  expr 11:11    StringLitExpr  :: string
-  expr 15:11    StringLitExpr  :: string
+  ConstDecl      PROCESS              :: CLibrary
   expr 16:18    StringLitExpr  :: string
   expr 20:13    StringLitExpr  :: string
   expr 20:32    BinaryExpr     :: bool
@@ -27,3 +26,6 @@
   expr 22:5     IdentExpr      :: fn(T) -> void
   expr 23:5     CallExpr       :: Handle
   expr 23:5     IdentExpr      :: fn(i32) -> Handle
+  expr 9:12     StructLitExpr  :: CLibrary
+  expr 9:34     SeqLitExpr     :: string[]
+  expr 9:35     StringLitExpr  :: string

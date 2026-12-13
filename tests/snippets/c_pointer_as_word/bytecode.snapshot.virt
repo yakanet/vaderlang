@@ -15,8 +15,10 @@ string 1 "readings_agree="
 string 2 "true"
 string 3 "false"
 string 4 "\n"
-import 0 extern malloc snippet$c_malloc headers=<stdlib.h> result_type=5 param_types=4 param_c_out= param_by_address= (u64) -> pointer
-import 1 extern free snippet$c_free headers=<stdlib.h> result_type=1 param_types=5 param_c_out= param_by_address= (pointer) -> void
+string 5 ""
+string 6 "<stdlib.h>"
+import 0 extern :malloc snippet$c_malloc headers=<stdlib.h> result_type=5 param_types=4 param_c_out= param_by_address= (u64) -> pointer
+import 1 extern :free snippet$c_free headers=<stdlib.h> result_type=1 param_types=5 param_c_out= param_by_address= (pointer) -> void
 import 2 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=3 param_c_out= param_by_address= (string) -> ref
 import 3 extern :write system_posix$write$extern_import headers=<unistd.h> result_type=7 param_types=2,10,4 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
 import 4 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=2 result_c_type=int32_t () -> i32

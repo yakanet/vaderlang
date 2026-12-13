@@ -13,13 +13,12 @@ module "vader/vm"
 bc :: import "vader/core/bytecode"
 
 import "std/abort"
+import "system/runtime"
 
-@c_header("vader.h")
-@extern(symbol = "vader_c_string")
+@extern(VADER_RUNTIME, "vader_c_string")
 string_at_address :: fn(address: i64) -> string
 
-@c_header("vader.h")
-@extern(symbol = "vader_c_bytes")
+@extern(VADER_RUNTIME, "vader_c_bytes")
 copy_bytes_at :: fn(@c(.Writes, length = length) into: u8[], address: i64, length: i64) -> void
 
 // A copy of the NUL-terminated string C holds at `address`, which is not NULL.

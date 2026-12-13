@@ -2,6 +2,8 @@ module "snippet"
 
 import "std/console"
 
+PROCESS :: CLibrary { .headers = ["<stdlib.h>"] }
+
 // Reading a foreign pointer as an integer. The point is the FAILURE
 // sentinels that are not NULL: a Win32 `HANDLE` reports failure as
 // `INVALID_HANDLE_VALUE` (-1) and `mmap` as `MAP_FAILED` (-1), neither of which
@@ -9,12 +11,10 @@ import "std/console"
 //
 // `malloc` rather than one of those two because it is the one allocator every
 // target has, MinGW included; the conversion under test is the same.
-@c_header("<stdlib.h>")
-@extern(symbol = "malloc")
+@extern(PROCESS, "malloc")
 c_malloc :: fn(n: u64) -> CPointer
 
-@c_header("<stdlib.h>")
-@extern(symbol = "free")
+@extern(PROCESS, "free")
 c_free :: fn(p: CPointer) -> void
 
 main :: fn() -> i32 {

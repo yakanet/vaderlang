@@ -24,12 +24,12 @@ import "std/console"
 import "std/env"
 import "std/fs"
 
-@c_header("<stdio.h>")
-@extern(symbol = "fopen")
+PROCESS :: CLibrary { .headers = ["<stdio.h>"] }
+
+@extern(PROCESS, "fopen")
 c_fopen :: fn(path: string, mode: string) -> CPointer | null
 
-@c_header("<stdio.h>")
-@extern(symbol = "fclose")
+@extern(PROCESS, "fclose")
 c_fclose :: fn(f: CPointer) -> i32
 
 main :: fn() -> i32 {

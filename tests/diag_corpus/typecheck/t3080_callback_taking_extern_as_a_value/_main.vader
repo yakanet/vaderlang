@@ -2,7 +2,9 @@
 // of the function each call names, so only a call of it can name one.
 module "snippet"
 
-@extern apply_to :: fn(f: fn(i32) -> i32, x: i32) -> i32
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
+@extern(PROCESS) apply_to :: fn(f: fn(i32) -> i32, x: i32) -> i32
 
 call_with :: fn(g: fn(fn(i32) -> i32, i32) -> i32) -> i32 = g((x) -> x, 7)
 

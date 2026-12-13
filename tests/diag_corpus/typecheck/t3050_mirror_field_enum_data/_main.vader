@@ -4,6 +4,8 @@
 // C would read 1 where the source says 404.
 module "snippet"
 
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
 StatusInfo :: struct { reason: string }
 
 HttpStatus :: enum(StatusInfo) {
@@ -14,6 +16,6 @@ HttpStatus :: enum(StatusInfo) {
 @c_struct(name = "struct reply")
 Reply :: struct { status: HttpStatus, n: i32 }
 
-@extern send :: fn(@c(.Reads) r: Reply) -> i32
+@extern(PROCESS) send :: fn(@c(.Reads) r: Reply) -> i32
 
 main :: fn() -> i32 { return 0 }

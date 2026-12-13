@@ -8,7 +8,9 @@ module "snippet"
 
 import "std/task"
 
-@extern
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
+@extern(PROCESS)
 @main_thread
 gpu_upload :: fn(size: i64) -> i64
 

@@ -1,1 +1,1 @@
-[21:10] error[T3133] main-thread function reached from a task: the task launched at line 21 calls `work`, which calls `draws`, which calls `gpu_draw`, which runs on the main thread only ; return what it needs, and call `gpu_draw` after the join
+[23:10] error[T3133] main-thread function reached from a task: the task launched at line 23 calls `work`, which calls `draws`, which calls `gpu_draw`, which runs on the main thread only ; return what it needs, and call `gpu_draw` after the join

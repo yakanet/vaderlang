@@ -14,15 +14,17 @@ struct vader_struct_std_core$Buffer_t {
 static const char vader_atom_blob[] =
 	"only argument: " "\0"
 	"argument in a slot, GC inside: " "\0"
-	"\n" "\0";
+	"\n" "\0"
+	"helper.h" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	{ 0u, 0u, 15u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
 	{ 0u, 0u, 31u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[16] },
 	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[48] },
+	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[50] },
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 3u
+#define VADER_COMPTIME_ATOM_COUNT 4u
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static int32_t snippet$bump(int32_t l0);
@@ -76,13 +78,10 @@ const vader_type_info_t vader_type_info_table[12] = {
 };
 const size_t vader_type_info_count = 12;
 
-/* Headers named by `@c_header` or a `CLibrary`: they own the prototypes below. */
+/* Headers named by a `CLibrary`: they own the prototypes below. */
+#include "helper.h"
 #include <unistd.h>
 #include "vader.h"
-
-/* User @extern foreign symbols, resolved by the linker. */
-extern int32_t call_twice(void*);
-extern int32_t apply_twice(int32_t, void*, int32_t);
 
 /* `@c(type = ...)` spellings, checked against the C types. */
 _Static_assert(sizeof(size_t) == sizeof(uint64_t) && (size_t) 0.5 == 0, "@c(type = size_t) is an integer as wide as uint64_t");

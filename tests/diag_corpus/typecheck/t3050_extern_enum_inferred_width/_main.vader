@@ -3,11 +3,13 @@
 // `enum(u8)`, lets the enum cross.
 module "snippet"
 
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
 Direction :: enum {
     North,
     South,
 }
 
-@extern turn :: fn(direction: Direction) -> i32
+@extern(PROCESS) turn :: fn(direction: Direction) -> i32
 
 main :: fn() -> i32 { return 0 }

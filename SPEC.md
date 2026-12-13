@@ -3670,10 +3670,9 @@ Decorators are written with `@`. The compiler's own, in the table below, are ins
 |-----------|--------|---------|
 | `@alias` | constant naming a type | Declares a transparent alias of it (§4 *Distinct types*) |
 | `@comptime` | before the value of a constant, a `for` | Evaluates at compile time (§14) |
-| `@extern`, `@extern(symbol = "symbol")`, `@extern(LIBRARY, "symbol")` | fn without body | Declares a foreign function (§13) |
+| `@extern(LIBRARY)`, `@extern(LIBRARY, "symbol")` | fn without body | Declares a foreign function (§13) |
 | `@c(.Writes, length = n, free_with = f, type = "t")` | parameter or result of an `@extern` fn | What C does with the value: reads or writes it by address, fills an output, takes back a resource, how long an array is, who frees what C hands out, its C spelling, the address that means no resource (§13) |
 | `@c_refused("reason")` | `@extern` fn | Keeps the declaration and refuses every use of it (§13) |
-| `@c_header("<header.h>")` | `@extern` fn | Takes the prototype from a C header (§13) |
 | `@c_struct`, `@c_struct(name = "struct name")`, `@c_struct(LIBRARY, "struct name")` | struct | Mirrors a C struct (§13), under an optional C type name, declared by an optional library |
 | `@main_thread` | `@extern` fn | The C function runs on the main thread only, out of reach of every task (§13) |
 | `@c_blocking` | `@extern` fn | The C function may wait on the world outside; its task parks during the call (§13) |
@@ -3843,28 +3842,28 @@ A program calls a C function by declaring it with `@extern`: a signature without
 ### `@extern`: declaring imports
 
 ```vader
-LIBM: CLibrary: CLibrary { .name = "", .headers = ["<math.h>"] }
+STDIO: CLibrary: CLibrary { .headers = ["<stdio.h>"] }
+LIBM: CLibrary: CLibrary { .headers = ["<math.h>"] }
 
-@extern add_i32 :: fn(a: i32, b: i32) -> i32                // C symbol: add_i32
-@extern(symbol = "puts") c_puts :: fn(s: string) -> i32     // C symbol: puts
-@extern(LIBM, "cbrt") cube_root :: fn(x: f64) -> f64        // C symbol: cbrt, from LIBM
+@extern(STDIO) puts :: fn(s: string) -> i32                  // C symbol: puts
+@extern(LIBM, "cbrt") cube_root :: fn(x: f64) -> f64         // C symbol: cbrt
+@extern(LIBM, symbol = "floor") round_down :: fn(x: f64) -> f64
 ```
 
-`@extern` takes 0 to 2 arguments:
+`@extern` takes 1 or 2 arguments:
 
-- without arguments, the symbol is the function's own name;
-- the first, `from`, is where the function comes from: a `CLibrary` constant (below), or a `WasmInterface` constant, the component interface a WASM build imports it from, which only the module of an imported interface names (*WASM imports*). Without one, the symbol is one the program links anyway, such as a C library function;
-- the symbol, a string, comes last, positional after `from` or written `symbol = "..."`: the C linker symbol, or the name of the function the interface exports.
+- the first, `from`, is where the function comes from: a `CLibrary` constant (below), whose headers declare it, or a `WasmInterface` constant, the component interface a WASM build imports it from, which only the module of an imported interface names (*WASM imports*). A `CLibrary` without a `name` is the running process: what the program links anyway, such as a function of the C library;
+- the symbol, a string, positional after `from` or written `symbol = "..."`: the C linker symbol, or the name of the function the interface exports. Without it, the symbol is the function's own name.
 
 A free function without a body must be `@extern`. One whose parameters are types alone is a function type instead (*Type aliases*).
 
 The following are errors:
 
 - a body;
-- more than two arguments;
+- no argument, or more than two;
 - a symbol that is not a plain string literal, an interpolated string included;
 - a `from` that is not a constant of type `CLibrary` or `WasmInterface`;
-- two `@extern` declarations of one C symbol, even in two modules, unless both take their prototype from a header (*`@c_header`*).
+- a `CLibrary` that lists no header (*Headers: what a call is checked against*).
 
 #### `CLibrary`: the library a binding calls
 
@@ -3898,7 +3897,7 @@ A `CLibrary` (`std/core`) names a C library once; each `@extern` from it names t
 Anything else is an error, reported where the evaluation stopped. The fields:
 
 - `name`: the library `vader run` opens first (`lib<name>.dylib` on macOS, `lib<name>.so` on Linux, `<name>.dll` on Windows, the running process when empty), unless `archives` is set, whose functions go through adapters (*VM behaviour*). A native build links only `archives` and `system`.
-- `headers`: the headers declaring the library's functions, each written as the argument of `@c_header`. They serve each `@extern` of the library without a `@c_header` of its own.
+- `headers`: the headers declaring the library's functions, each written as in a C `#include`. `"<time.h>"` is a system header. `"\"my_header.h\""`, or a name without delimiters (`"raylib.h"`), is a local header, searched in `include` and in the directory of the entry file wherever `--out` writes the C: `"\"include/my.h\""` is one folder below the entry. A library an `@extern` names lists at least one.
 - `include`: a header folder searched by every compilation, relative to the declaring module. A quoted header (`"raylib.h"`) is found there.
 - `archives`: static archives shipped with the binding, relative to the declaring module. A missing one stops the build before the C compiler runs, naming the path.
 - `system`: platform libraries by name (`"GL"` links `-lGL`) and Apple frameworks by bundle name (`"Cocoa.framework"` links `-framework Cocoa`). `vader run` looks a function up in each of them after `name`.
@@ -3975,8 +3974,7 @@ The following are errors:
 `.Reads` lends a scalar (a number, `bool`, `char`, `CPointer`, or a distinct type over one) or a `@c_struct` mirror (below) by address: C receives the address of a copy, valid for the call, as for `localtime(const time_t *)`. A `string` and an array cross as pointers already, which a native build passes `const`, so that a prototype taking `char *` requires `.Writes`. `.Reads` on one says that C only reads it all the same, as `BZ2_bzBuffToBuffCompress(..., char *source, ...)` does: the pointer goes without `const`, and a constant may be passed.
 
 ```vader
-@c_header("<time.h>")
-@extern(symbol = "localtime")
+@extern(TIME, "localtime")
 localtime :: fn(@c(.Reads, type = "time_t") t: i64) -> CPointer
 ```
 
@@ -3995,8 +3993,7 @@ The cell starts at zero, `false`, or `null`, so an output is a number, `bool`, `
 An output that is a `string` or an array adds one level of pointer, as for any other type: C writes a `char *` or a `T *` into the cell, and the call returns a copy of what it points to. An array is as long as its `length` says, read once C returned, and holds numbers, `bool`, `char`, or a distinct type over one of them. The copy is given back to C when `free_with` names how; otherwise C keeps its memory.
 
 ```vader
-@c_header("geo.h")
-@extern(symbol = "geo_list")
+@extern(GEO, "geo_list")
 list :: fn(@c(.Out, length = count, free_with = release) items: f64[], @c(.Out) count: u64) -> i32
 
 [status, items] :: list()
@@ -4011,8 +4008,7 @@ On an array parameter, `length` says how many elements C reads or writes through
 Before the result type, `length` says how many elements the array result points to. The call copies them into the array it returns; C keeps its memory unless `free_with` gives it back.
 
 ```vader
-@c_header("geo.h")
-@extern(symbol = "geo_samples")
+@extern(GEO, "geo_samples")
 samples :: fn(@c(.Out) count: i32) -> @c(length = count, free_with = release) f64[]
 
 values :: samples()
@@ -4043,8 +4039,7 @@ A call that hands C part of an array passes a slice of it. The array named is an
 A `string` result is borrowed from C unless the declaration says otherwise. `free_with = function` says C hands it out: the call copies the string, passes the pointer to `function`, and returns the copy. A `NULL` result is `null` when the result is declared `string | null`, and stops the program otherwise. An array result `length` counts is copied and given back the same way, and so is a `string` or an array C writes through an output.
 
 ```vader
-@c_header("<stdlib.h>")
-@extern(symbol = "free")
+@extern(LIBC, "free")
 release :: fn(p: CPointer) -> void
 ```
 
@@ -4052,14 +4047,14 @@ It is an error on a result other than `string`, `string | null` or a counted arr
 
 #### `type`
 
-Without a header, the compiler spells a number by its Vader type (a `u64` is a `uint64_t`), which conflicts with a header that uses another name for the same width (`size_t`, `off_t`, `DWORD`). `type` names the C type:
+The compiler spells a number by its Vader type (a `u64` is a `uint64_t`), where a header may use another name for the same width (`size_t`, `off_t`, `DWORD`). `type` names the C type:
 
 ```vader
-@extern(symbol = "strnlen")
+@extern(LIBC, "strnlen")
 c_strnlen :: fn(s: string, @c(type = "size_t") max: u64) -> @c(type = "size_t") u64
 ```
 
-On a parameter, `type` spells that parameter, or for a scalar lent by address (`.Reads`) the type it points to; before the result type, the result. The value is converted to the C type and back, and the C type must be an integer exactly as wide as the Vader one, or a native build fails. With `@c_header`, the header gives the prototype and `type` only adds the conversions.
+On a parameter, `type` spells that parameter, or for a scalar lent by address (`.Reads`) the type it points to; before the result type, the result. The value is converted to the C type and back, and the C type must be an integer exactly as wide as the Vader one, or a native build fails.
 
 On an array parameter, `type` names one element, the `T` of `T *x` in the table above: C receives a `T *` instead of a `void *` (a `const T *` without `.Writes`), and a header checks it against its prototype:
 
@@ -4143,36 +4138,33 @@ It is an error when `.Frees` stands on a parameter that is not a resource type, 
 
 ```vader
 @c_refused("the header does not say who frees the result")
-@extern(symbol = "strdup")
+@extern(LIBC, "strdup")
 strdup :: fn(s: string) -> string
 ```
 
 `@c_refused` keeps a declaration as its header has it and makes every use of it an error that gives the reason: a call, a call through UFCS, the function taken as a value. What would cross it is not checked, so a binding generated from a header declares every function, including those it cannot call safely. `@c_refused` on a function that is not `@extern` is an error.
 
-### `@c_header`: letting the header own the prototype
+### Headers: what a call is checked against
 
-Without a header, the compiler declares the C function from its Vader signature, which fails the build when the C compiler already sees a prototype (`clock_gettime` in `<time.h>`). `@c_header` includes the header instead, and the compiler declares nothing:
+A native build includes the headers of each `@extern`'s library, and the C compiler checks every call against the declaration they give: with clang or GCC a mismatch fails the build. A pointer is checked on its `const`: an array lent without `.Writes` to a parameter C writes is a mismatch. What a `const void *` or a `void *` points to is not checked, since it converts to any pointer, unless the `type` of `@c` names it (*`@c`*).
+
+Nothing else compares a declaration with the C function it binds, so a library an `@extern` names lists at least one header. Two declarations of one C symbol may differ, in one module or two: each call is checked against the header.
 
 ```vader
-@c_header("<time.h>")
-@extern(symbol = "clock_gettime")
+TIME: CLibrary: CLibrary { .headers = ["<time.h>"] }
+
+@extern(TIME, "clock_gettime")
 sys_clock_gettime :: fn(clock_id: i32, @c(.Writes) ts: i64[]) -> i32
 ```
 
-The C compiler then checks the arguments against the real declaration, and with clang or GCC a mismatch fails a native build. A pointer is checked on its `const`: an array lent without `.Writes` to a parameter C writes is a mismatch. What a `const void *` or a `void *` points to is not checked, since it converts to any pointer, unless the `type` of `@c` names it (*`@c`*). Without a header nothing is checked: `isatty` declared as `fn(fd: i64) -> i64` compiles, links, and passes its argument wrongly.
-
-The argument is written as in a C `#include`:
-
-- `"<time.h>"` is a system header;
-- `"\"my_header.h\""`, or a name without delimiters (`"raylib.h"`), is a local header, searched in the directory of the entry file wherever `--out` writes the C: `"\"include/my.h\""` is one folder below the entry.
+`vader run` does not read headers: a declaration that disagrees with its header runs there with the declared types.
 
 ### `...`: a variadic C function
 
-A variadic C function (`fcntl`, `ioctl`) is declared once per argument list the program calls it with, each declaration taking its prototype from a header (`@c_header` or its library's `headers`) to share one symbol (*`@extern`*). A `...` written alone among the parameters marks where the C prototype's `...` starts: each parameter after it goes through it.
+A variadic C function (`fcntl`, `ioctl`) is declared once per argument list the program calls it with, the declarations sharing one symbol (*Headers: what a call is checked against*). A `...` written alone among the parameters marks where the C prototype's `...` starts: each parameter after it goes through it.
 
 ```vader
-@c_header("<fcntl.h>")
-@extern(symbol = "fcntl")
+@extern(FCNTL, "fcntl")
 set_flags :: fn(fd: i32, command: i32, ..., flags: i32) -> i32
 ```
 
@@ -4184,7 +4176,6 @@ A parameter passed through `...` is declared as C receives it. C widens an integ
 
 The following are errors:
 
-- a variadic declaration without a header;
 - `...` before the first parameter, since a C prototype names at least one before `...`;
 - `...` on a function that is not `@extern`, or in a lambda;
 - an output after `...`, and a second `...`;
@@ -4196,7 +4187,7 @@ The following are errors:
 Some C libraries must be called from the thread that started the program: a window system, a GPU context. `@main_thread` on an `@extern` function says so. A task of `std/task` that may call it, directly or through any function it calls, a callback it hands C included, is an error: the code that launches the task calls it instead, before the launch or after the join.
 
 ```vader
-@extern
+@extern(GPU)
 @main_thread
 gpu_draw :: fn() -> i64
 
@@ -4213,10 +4204,9 @@ A struct marked `@c_struct` mirrors a C struct, and can cross an `@extern` call 
 @c_struct(name = "div_t")
 Div :: struct { quot: i32, rem: i32 }
 
-@extern fill_div :: fn(@c(.Writes) d: Div, quot: i32, rem: i32) -> void
+@extern(HELPER) fill_div :: fn(@c(.Writes) d: Div, quot: i32, rem: i32) -> void
 
-@c_header("<stdlib.h>")
-@extern(symbol = "div") c_div :: fn(numerator: i32, denominator: i32) -> Div
+@extern(LIBC, "div") c_div :: fn(numerator: i32, denominator: i32) -> Div
 ```
 
 `@c_struct` takes two optional arguments:
@@ -4348,7 +4338,7 @@ A parameter of function type is a C callback: C receives the function's address 
 ```vader
 double_it :: fn(x: i32) -> i32 = x * 2
 
-@extern call_twice :: fn(f: fn(i32) -> i32) -> i32
+@extern(HELPER) call_twice :: fn(f: fn(i32) -> i32) -> i32
 
 call_twice(double_it)                 // ok
 call_twice((x: i32) -> x * 2)         // error: a lambda is not a named function
@@ -4362,7 +4352,7 @@ call_twice((x: i32) -> x * 2)         // error: a lambda is not a named function
 
 ### Native target: code generation
 
-A native build calls each `@extern` as a C function linked into the binary (*Linking*). The compiler writes every conversion the call needs, and the prototype when no header gives it (*`@c_header`*), so a program never writes C glue.
+A native build calls each `@extern` as a C function linked into the binary (*Linking*), declared by the headers of its library. The compiler writes every conversion the call needs, so a program never writes C glue.
 
 ### Linking
 
@@ -4371,13 +4361,13 @@ A native build links what the program's `CLibrary` constants declare. Anything e
 ### VM behaviour
 
 ```vader
-// with c_puts and cube_root of *`@extern`*
-NOPE: CLibrary: CLibrary { .name = "nosuchlib" }
+// with puts and cube_root of *`@extern`*
+NOPE: CLibrary: CLibrary { .name = "nosuchlib", .headers = ["nope.h"] }
 
 @extern(NOPE, "f") f :: fn() -> i32
-@extern(symbol = "no_such_fn") missing :: fn() -> i32
+@extern(STDIO, "no_such_fn") missing :: fn() -> i32
 
-c_puts("hi")       // prints hi: puts, from the running process
+puts("hi")         // prints hi: puts, from the running process
 cube_root(27.0)    // 3.0: cbrt, from the running process too
 f()                // stops the program, naming `f` and the library
 missing()          // stops the program, naming the symbol
@@ -4908,7 +4898,7 @@ export is_absolute :: fn(p: string) -> bool = p.starts_with("/")
 is_absolute :: fn(p: string) -> bool { /* drive letter, UNC */ }
 ```
 
-A bare `@target` marks the **declaration** of a function, carrying its signature, visibility, doc and decorators, and optionally a general body. `@target(.Os, ...)` marks a **body** for the OSes it lists, in any file of the module. A body may come from the linker (`@target(.Windows) @extern(symbol = "CreateFileW")`): the bare form makes a declaration, not the presence of `{ ... }`. Such a body writes the `@c` of its parameters and result itself, in place of any the declaration writes (§13 *`@c`: what C does with a value*), since each OS may spell a C type its own way.
+A bare `@target` marks the **declaration** of a function, carrying its signature, visibility, doc and decorators, and optionally a general body. `@target(.Os, ...)` marks a **body** for the OSes it lists, in any file of the module. A body may come from the linker (`@target(.Windows) @extern(KERNEL32, "CreateFileW")`): the bare form makes a declaration, not the presence of `{ ... }`. Such a body writes the `@c` of its parameters and result itself, in place of any the declaration writes (§13 *`@c`: what C does with a value*), since each OS may spell a C type its own way.
 
 A build keeps one body per declaration, the one listing the target's OS or else the general body, and gives it the parameters, return type and type parameters of the declaration. Bodies not selected are neither resolved nor type-checked; `vader check --target=<os>-<arch>` checks another platform's from any machine.
 

@@ -6,9 +6,11 @@ module "snippet"
 
 import "std/console"
 
-@extern remember :: fn(f: fn(i32) -> i32) -> void
+PROCESS :: CLibrary { .headers = ["helper.h"] }
 
-@extern fire :: fn(x: i32) -> i32
+@extern(PROCESS) remember :: fn(f: fn(i32) -> i32) -> void
+
+@extern(PROCESS) fire :: fn(x: i32) -> i32
 
 double_it :: fn(x: i32) -> i32 = x * 2
 

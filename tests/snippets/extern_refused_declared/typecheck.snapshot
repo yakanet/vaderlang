@@ -4,8 +4,12 @@
   FnDecl         consume              :: fn(Opaque) -> void
   FnDecl         main                 :: fn() -> i32
   StructDecl     Opaque               :: Opaque
-  expr 14:12    StringLitExpr  :: string
-  expr 15:18    StringLitExpr  :: string
-  expr 19:13    StringLitExpr  :: string
-  expr 19:5     CallExpr       :: void
-  expr 19:5     IdentExpr      :: fn(T) -> void
+  ConstDecl      PROCESS              :: CLibrary
+  expr 10:12    StructLitExpr  :: CLibrary
+  expr 10:34    SeqLitExpr     :: string[]
+  expr 10:35    StringLitExpr  :: string
+  expr 16:12    StringLitExpr  :: string
+  expr 17:18    StringLitExpr  :: string
+  expr 21:13    StringLitExpr  :: string
+  expr 21:5     CallExpr       :: void
+  expr 21:5     IdentExpr      :: fn(T) -> void

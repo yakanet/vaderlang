@@ -6,28 +6,24 @@
 // length, and a function with a Vader body has no result C hands out.
 module "snippet"
 
-@c_header("<stdlib.h>")
-@extern(symbol = "free")
+PROCESS :: CLibrary { .headers = ["<stdlib.h>", "<string.h>"] }
+
+@extern(PROCESS, "free")
 release :: fn(p: CPointer) -> void
 
-@c_header("<string.h>")
-@extern(symbol = "strdup")
+@extern(PROCESS, "strdup")
 counted_string :: fn(s: string) -> @c(length = 4, free_with = release) string
 
-@c_header("<stdlib.h>")
-@extern(symbol = "malloc")
+@extern(PROCESS, "malloc")
 uncounted :: fn(size: u64) -> @c(free_with = release) i32[]
 
-@c_header("<stdlib.h>")
-@extern(symbol = "malloc")
+@extern(PROCESS, "malloc")
 names :: fn(size: u64) -> @c(length = 2) string[]
 
-@c_header("<stdlib.h>")
-@extern(symbol = "getenv")
+@extern(PROCESS, "getenv")
 by_name :: fn(name: string) -> @c(length = name) u8[]
 
-@c_header("<stdlib.h>")
-@extern(symbol = "malloc")
+@extern(PROCESS, "malloc")
 limited :: fn(size: u64) -> @c(length = LIMIT) u8[]
 
 LIMIT :: 4

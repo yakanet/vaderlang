@@ -21,7 +21,6 @@ export CompilerDecorator :: enum(DecoratorName) {
     Assert      { .text = "assert" },
     C           { .text = "c" },
     CBlocking   { .text = "c_blocking" },
-    CHeader     { .text = "c_header" },
     CRefused    { .text = "c_refused" },
     CStruct     { .text = "c_struct" },
     Comptime    { .text = "comptime" },
@@ -50,7 +49,6 @@ export compiler_decorator_named :: fn(name: string) -> CompilerDecorator | null 
     "assert"       -> .Assert
     "c"            -> .C
     "c_blocking"   -> .CBlocking
-    "c_header"     -> .CHeader
     "c_refused"    -> .CRefused
     "c_struct"     -> .CStruct
     "comptime"     -> .Comptime
@@ -261,7 +259,7 @@ import "std/testing"
 @test
 test_a_compiler_decorator_reads_back_from_its_name :: fn() -> void {
     every: CompilerDecorator[]: [
-        .Alias, .AllowUnused, .Assert, .C, .CBlocking, .CHeader,
+        .Alias, .AllowUnused, .Assert, .C, .CBlocking,
         .CRefused, .CStruct, .Comptime,
         .Deprecated, .Displayable, .Ensures, .Extern, .Interceptor, .Internal, .MainThread,
         .NoReturn, .Partial, .Returns, .Singleton, .Target, .Test, .Unreachable,

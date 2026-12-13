@@ -6,14 +6,14 @@
 // promotions widen).
 module "snippet"
 
+PROCESS :: CLibrary { .headers = ["<stdio.h>", "<fcntl.h>"] }
+
 sum :: fn(first: i32, ..., second: i32) -> i32 = first + second
 
-@c_header("<stdio.h>")
-@extern(symbol = "printf")
+@extern(PROCESS, "printf")
 everything :: fn(..., format: string) -> i32
 
-@c_header("<fcntl.h>")
-@extern(symbol = "fcntl")
+@extern(PROCESS, "fcntl")
 widened :: fn(fd: i32, command: i32, ..., small: u8) -> i32
 
 main :: fn() -> i32 { return sum(1, 2) }

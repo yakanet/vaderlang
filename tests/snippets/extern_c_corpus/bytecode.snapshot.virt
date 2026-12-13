@@ -14,8 +14,8 @@ type 11 array 5
 type 12 union any 10,0
 type 13 array 12
 type 14 struct std_core$Buffer {  }
-type 15 scalar bool
-type 16 array 6
+type 15 array 6
+type 16 scalar bool
 string 0 "fill: "
 string 1 " "
 string 2 "load: "
@@ -35,16 +35,18 @@ string 15 ", "
 string 16 "]"
 string 17 "0"
 string 18 "\n"
-import 0 extern release snippet$release headers=helper.h result_type=1 param_types=10 param_c_out= param_by_address= (pointer) -> void
-import 1 extern released snippet$released headers=helper.h result_type=7 () -> i32
-import 2 extern unload_data snippet$unload_data headers=helper.h result_type=1 param_types=10 param_c_out= param_by_address= (pointer) -> void
-import 3 extern square_of snippet$square_of headers=helper.h result_type=7 param_types=7 param_c_out= param_by_address=1 (i32) -> i32
-import 4 extern fill snippet$fill$extern_import headers=helper.h result_type=5 param_types=2,4 param_c_out=1,0 param_by_address= (ref,u64) -> i64
-import 5 extern load_data snippet$load_data$extern_import headers=helper.h result_type=12 param_types=6,11 param_c_out=0,1 param_by_address= (string,ref) -> any
-import 6 extern duplicate snippet$duplicate$extern_import headers=helper.h result_type=12 param_types=6 param_c_out= param_by_address= (string) -> any
-import 7 extern make_name snippet$make_name$extern_import headers=helper.h result_type=7 param_types=7,13 param_c_out=0,1 param_by_address= (i32,ref) -> i32
-import 8 extern lookup_label snippet$lookup_label$extern_import headers=helper.h result_type=1 param_types=7,13 param_c_out=0,1 param_by_address= (i32,ref) -> void
-import 9 extern bump snippet$bump$extern_import headers=helper.h result_type=7 param_types=11 param_c_out=1 param_by_address= (ref) -> i32
+string 19 ""
+string 20 "helper.h"
+import 0 extern :release snippet$release headers=helper.h result_type=1 param_types=10 param_c_out= param_by_address= (pointer) -> void
+import 1 extern :released snippet$released headers=helper.h result_type=7 () -> i32
+import 2 extern :unload_data snippet$unload_data headers=helper.h result_type=1 param_types=10 param_c_out= param_by_address= (pointer) -> void
+import 3 extern :square_of snippet$square_of headers=helper.h result_type=7 param_types=7 param_c_out= param_by_address=1 (i32) -> i32
+import 4 extern :fill snippet$fill$extern_import headers=helper.h result_type=5 param_types=2,4 param_c_out=1,0 param_by_address= (ref,u64) -> i64
+import 5 extern :load_data snippet$load_data$extern_import headers=helper.h result_type=12 param_types=6,11 param_c_out=0,1 param_by_address= (string,ref) -> any
+import 6 extern :duplicate snippet$duplicate$extern_import headers=helper.h result_type=12 param_types=6 param_c_out= param_by_address= (string) -> any
+import 7 extern :make_name snippet$make_name$extern_import headers=helper.h result_type=7 param_types=7,13 param_c_out=0,1 param_by_address= (i32,ref) -> i32
+import 8 extern :lookup_label snippet$lookup_label$extern_import headers=helper.h result_type=1 param_types=7,13 param_c_out=0,1 param_by_address= (i32,ref) -> void
+import 9 extern :bump snippet$bump$extern_import headers=helper.h result_type=7 param_types=11 param_c_out=1 param_by_address= (ref) -> i32
 import 10 __c_elements_at_u8__ __c_elements_at_u8__ service=c_elements_at result_type=2 param_types=5,5 param_c_out= param_by_address= (i64,i64) -> ref
 import 11 __c_string_at __c_string_at service=c_string_at result_type=6 param_types=5 param_c_out= param_by_address= (i64) -> string
 import 12 bytes std_core$Runtime$bytes service=bytes result_type=2 param_types=6 param_c_out= param_by_address= (string) -> ref
@@ -675,7 +677,7 @@ fn 11 std_core$$array$Display$to_string__u8 (ref) -> string
   local $call_16 i64
   local.get 0   ; arg 0
   array.len
-  array.reserve 16   ; string[]
+  array.reserve 15   ; string[]
   local.set 1   ; parts
   i64.const 2
   local.set 2   ; size
@@ -760,7 +762,7 @@ fn 11 std_core$$array$Display$to_string__u8 (ref) -> string
       end $L5
       local.get 1   ; parts
       local.get 4   ; __for_len_1
-      array.get 16   ; string[]
+      array.get 15   ; string[]
       ref.cast 6   ; string
       local.set 6   ; part
       local.get 3   ; __for_arr_0

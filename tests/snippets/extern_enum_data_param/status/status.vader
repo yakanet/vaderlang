@@ -2,6 +2,8 @@
 // entry module, one of them returning nothing.
 module "snippet/status"
 
+PROCESS :: CLibrary { .headers = ["<stdlib.h>"] }
+
 /// What a status reads as.
 export StatusInfo :: struct { reason: string }
 
@@ -15,13 +17,11 @@ export HttpStatus :: enum(StatusInfo, i32) {
 /// The absolute value of `status`'s code.
 ///
 /// @param status  the status whose code C reads.
-@c_header("<stdlib.h>")
-@extern(symbol = "abs")
+@extern(PROCESS, "abs")
 export abs_status :: fn(status: HttpStatus) -> i32
 
 /// Seed C's `rand` with `status`'s code.
 ///
 /// @param status  the status whose code seeds it.
-@c_header("<stdlib.h>")
-@extern(symbol = "srand")
+@extern(PROCESS, "srand")
 export seed_with :: fn(status: HttpStatus) -> void

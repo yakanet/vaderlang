@@ -3,7 +3,8 @@ type 0 scalar null
 type 1 scalar void
 type 2 scalar i32
 string 0 "env"
-string 1 ""
+string 1 "env.h"
+string 2 ""
 export main 0
 
 fn 0 snippet$main () -> i32

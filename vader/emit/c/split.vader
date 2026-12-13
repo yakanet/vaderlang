@@ -20,9 +20,8 @@
 //                     size in mangle-sorted order (deterministic -> stable for
 //                     the bootstrap fixed point). Unit 0 also carries the
 //                     trampolines, dispatchers, and `main`.
-//   - the foreign units (`foreign_unit_of`): one per `CLibrary`
-//     (`library_unit_name`), holding its shims beside its headers alone, plus
-//     `HEADERLESS_UNIT`.
+//   - the foreign units (`foreign_unit_of`): one per named `CLibrary`
+//     (`library_unit_name`), holding its shims beside its headers alone.
 //
 // A symbol keeps external linkage only when another unit refers to it
 // (`internal_fn_flags`); the rest stay `static` in their own TU so `cc` can
@@ -66,7 +65,7 @@ export CProgram :: struct {
 export CUnits :: struct {
     main:  string
     /// The foreign units' names, as files are named after them
-    /// (`library_unit_name`, `HEADERLESS_UNIT`).
+    /// (`library_unit_name`).
     names: string[]
     units: string[]
 }
@@ -92,11 +91,6 @@ export emit_c_units :: fn(m: BytecodeModule, opts: CEmitOptions) -> CUnits {
 ///
 /// @param library  the library's name.
 export library_unit_name :: fn(library: string) -> string = "_ffi_${sanitise_ident(library)}"
-
-/// The unit name of the `@extern`s outside any `CLibrary` that no header
-/// declares. Distinct from every `library_unit_name`, which has a `_` after
-/// `_ffi`.
-HEADERLESS_UNIT :: "_ffi"
 
 // Append to `names` and `units` each foreign unit of `ctx`'s program.
 push_foreign_units :: fn(ctx: EmitCtx, names: string[], units: string[]) -> void {

@@ -1,67 +1,67 @@
 # effects
 
 ## summaries
-fn origin 20:8
+fn origin 22:8
   none
-fn reads_only 24:8
+fn reads_only 26:8
   none
-fn sets_field 26:8
+fn sets_field 28:8
   assigned p.x
-fn sets_nested_field 30:8
+fn sets_nested_field 32:8
   assigned h.inner.x
-fn sets_element 34:8
+fn sets_element 36:8
   assigned xs[]
   stored p
-fn sets_element_field 38:8
+fn sets_element_field 40:8
   assigned xs[].x
-fn pushes 42:8
+fn pushes 44:8
   resized xs
   stored p
-fn clears 46:8
+fn clears 48:8
   shrunk xs
-fn through_local 52:8
+fn through_local 54:8
   resized h.items
-fn through_loop 57:8
+fn through_loop 59:8
   assigned xs[].x
-fn through_narrowing 63:8
+fn through_narrowing 65:8
   assigned s.x
-fn through_alias 69:8
+fn through_alias 71:8
   shrunk s.items
-fn items_of 76:8
+fn items_of 78:8
   returned s.items
-fn returns_param 85:8
+fn returns_param 87:8
   returned p
-fn returns_field 87:8
+fn returns_field 89:8
   returned h.inner
-fn writes_what_a_callee_returns 89:8
+fn writes_what_a_callee_returns 91:8
   assigned h.inner.x
-fn stores_in_struct 93:8
+fn stores_in_struct 95:8
   stored p
-fn captures 95:8
+fn captures 97:8
   none
-fn hands_out_its_capture 97:8
+fn hands_out_its_capture 99:8
   stored p
-fn copies_with_spread 99:8
+fn copies_with_spread 101:8
   stored h.items
-fn calls_a_writer 103:8
+fn calls_a_writer 105:8
   assigned p.x
-fn calls_a_function_value 107:8
+fn calls_a_function_value 109:8
   handed p
-fn writes_then_recurses 111:8
+fn writes_then_recurses 113:8
   shrunk xs
-fn recurses_back 117:8
+fn recurses_back 119:8
   shrunk xs
-fn bump 127:5
+fn bump 129:5
   assigned self.x
-fn bump 133:5
+fn bump 135:5
   shrunk self.items
-fn through_a_trait_value 138:8
+fn through_a_trait_value 140:8
   assigned b.x
   shrunk b.items
-fn through_a_bound 142:8
+fn through_a_bound 144:8
   assigned t.x
   shrunk t.items
-fn into_a_map 146:8
+fn into_a_map 148:8
   assigned m.ekeys[]
   assigned m.evals[]
   assigned m.grow_at
@@ -73,22 +73,22 @@ fn into_a_map 146:8
   resized m.ekeys
   resized m.evals
   stored p
-fn concatenates 152:8
+fn concatenates 154:8
   stored a[]
   stored b[]
-fn bumps_an_entry 154:8
+fn bumps_an_entry 156:8
   assigned m.evals[].x
-fn next 164:5
+fn next 166:5
   assigned self.n
-fn drains 173:8
+fn drains 175:8
   assigned it.n
-fn yields_points 183:8
+fn yields_points 185:8
   returned xs[] at <item>
-fn writes_what_it_pulls 189:8
+fn writes_what_it_pulls 191:8
   assigned xs[].x
-fn reads_what_it_pulls 195:8
+fn reads_what_it_pulls 197:8
   none
-fn fills 212:8
+fn fills 214:8
   assigned d...
 
 # frozen

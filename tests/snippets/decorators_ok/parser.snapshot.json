@@ -30,6 +30,24 @@
                   }
                 ]
               }
+            },
+            {
+              "kind": "field",
+              "name": "headers",
+              "value": {
+                "kind": "SeqLitExpr",
+                "elements": [
+                  {
+                    "kind": "StringLitExpr",
+                    "parts": [
+                      {
+                        "kind": "text",
+                        "value": "env.h"
+                      }
+                    ]
+                  }
+                ]
+              }
             }
           ]
         },

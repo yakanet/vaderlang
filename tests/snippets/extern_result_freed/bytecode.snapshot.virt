@@ -19,11 +19,13 @@ string 3 "none"
 string 4 "name 2: "
 string 5 "asking for name 2"
 string 6 "\n"
-import 0 extern release snippet$release headers=helper.h result_type=1 param_types=5 param_c_out= param_by_address= (pointer) -> void
-import 1 extern released snippet$released headers=helper.h result_type=3 () -> i32
-import 2 extern make_greeting snippet$make_greeting$extern_import headers=helper.h result_type=6 param_types=2 param_c_out= param_by_address= (string) -> any
-import 3 extern lookup_name snippet$maybe_name$extern_import headers=helper.h result_type=6 param_types=3 param_c_out= param_by_address= (i32) -> any
-import 4 extern lookup_name snippet$name_of$extern_import headers=helper.h result_type=6 param_types=3 param_c_out= param_by_address= (i32) -> any
+string 7 ""
+string 8 "helper.h"
+import 0 extern :release snippet$release headers=helper.h result_type=1 param_types=5 param_c_out= param_by_address= (pointer) -> void
+import 1 extern :released snippet$released headers=helper.h result_type=3 () -> i32
+import 2 extern :make_greeting snippet$make_greeting$extern_import headers=helper.h result_type=6 param_types=2 param_c_out= param_by_address= (string) -> any
+import 3 extern :lookup_name snippet$maybe_name$extern_import headers=helper.h result_type=6 param_types=3 param_c_out= param_by_address= (i32) -> any
+import 4 extern :lookup_name snippet$name_of$extern_import headers=helper.h result_type=6 param_types=3 param_c_out= param_by_address= (i32) -> any
 import 5 __c_string_at __c_string_at service=c_string_at result_type=2 param_types=7 param_c_out= param_by_address= (i64) -> string
 import 6 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=2 param_c_out= param_by_address= (string) -> ref
 import 7 extern :write system_posix$write$extern_import headers=<unistd.h> result_type=7 param_types=3,10,12 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64

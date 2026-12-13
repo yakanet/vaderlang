@@ -3,22 +3,25 @@
 ## tests/snippets/c_length_passes_the_array_length
   FnDecl         main                 :: fn() -> i32
   FnDecl         measure              :: fn(u8[]) -> u64
-  expr 10:18    StringLitExpr  :: string
-  expr 11:34    StringLitExpr  :: string
-  expr 11:85    StringLitExpr  :: string
-  expr 14:18    SeqLitExpr     :: u8[]
-  expr 15:13    StringLitExpr  :: string
-  expr 15:16    CallExpr       :: u64
-  expr 15:16    IdentExpr      :: fn(u8[]) -> u64
-  expr 15:24    IdentExpr      :: u8[]
-  expr 15:34    CallExpr       :: u64
-  expr 15:34    IdentExpr      :: fn(u8[]) -> u64
-  expr 15:42    IdentExpr      :: u8[]
-  expr 15:42    IndexExpr      :: u8[]
-  expr 15:48    RangeExpr      :: Range<i32>
-  expr 15:5     CallExpr       :: void
-  expr 15:5     IdentExpr      :: fn(T) -> void
-  expr 15:59    CallExpr       :: u64
-  expr 15:59    IdentExpr      :: fn(u8[]) -> u64
-  expr 15:67    SeqLitExpr     :: u8[]
-  expr 9:11     StringLitExpr  :: string
+  ConstDecl      PROCESS              :: CLibrary
+  expr 11:18    StringLitExpr  :: string
+  expr 12:34    StringLitExpr  :: string
+  expr 12:85    StringLitExpr  :: string
+  expr 15:18    SeqLitExpr     :: u8[]
+  expr 16:13    StringLitExpr  :: string
+  expr 16:16    CallExpr       :: u64
+  expr 16:16    IdentExpr      :: fn(u8[]) -> u64
+  expr 16:24    IdentExpr      :: u8[]
+  expr 16:34    CallExpr       :: u64
+  expr 16:34    IdentExpr      :: fn(u8[]) -> u64
+  expr 16:42    IdentExpr      :: u8[]
+  expr 16:42    IndexExpr      :: u8[]
+  expr 16:48    RangeExpr      :: Range<i32>
+  expr 16:5     CallExpr       :: void
+  expr 16:5     IdentExpr      :: fn(T) -> void
+  expr 16:59    CallExpr       :: u64
+  expr 16:59    IdentExpr      :: fn(u8[]) -> u64
+  expr 16:67    SeqLitExpr     :: u8[]
+  expr 5:12     StructLitExpr  :: CLibrary
+  expr 5:34     SeqLitExpr     :: string[]
+  expr 5:35     StringLitExpr  :: string

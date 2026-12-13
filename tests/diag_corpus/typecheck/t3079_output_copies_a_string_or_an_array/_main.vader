@@ -6,29 +6,30 @@
 // give back or count, and `@c(free_with = ...)` stands on outputs only, of `@extern`s.
 module "snippet"
 
-@c_header("<stdlib.h>")
-@extern(symbol = "free")
+PROCESS :: CLibrary { .headers = ["<stdlib.h>"] }
+
+@extern(PROCESS, "free")
 release :: fn(p: CPointer) -> void
 
-@extern(symbol = "freed_number")
+@extern(PROCESS, "freed_number")
 freed_number :: fn(@c(.Out, free_with = release) n: i32) -> void
 
-@extern(symbol = "counted_number")
+@extern(PROCESS, "counted_number")
 counted_number :: fn(@c(.Out, length = 2) n: i32) -> void
 
-@extern(symbol = "uncounted")
+@extern(PROCESS, "uncounted")
 uncounted :: fn(@c(.Out) items: f64[]) -> void
 
-@extern(symbol = "names")
+@extern(PROCESS, "names")
 names :: fn(@c(.Out, length = 2) items: string[]) -> void
 
-@extern(symbol = "counted_text")
+@extern(PROCESS, "counted_text")
 counted_text :: fn(@c(.Out, length = 2) text: string) -> void
 
-@extern(symbol = "freed_input")
+@extern(PROCESS, "freed_input")
 freed_input :: fn(@c(free_with = release) text: string) -> void
 
-@extern(symbol = "by_name")
+@extern(PROCESS, "by_name")
 by_name :: fn(name: string, @c(.Out, length = name) bytes: u8[]) -> void
 
 freed_here :: fn(@c(free_with = release) text: string) -> void {}

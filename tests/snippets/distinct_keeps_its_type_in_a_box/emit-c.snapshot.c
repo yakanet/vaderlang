@@ -1020,7 +1020,7 @@ const vader_type_info_t vader_type_info_table[50] = {
 };
 const size_t vader_type_info_count = 50;
 
-/* Headers named by `@c_header` or a `CLibrary`: they own the prototypes below. */
+/* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <time.h>
 #include <unistd.h>
 #include "vader.h"

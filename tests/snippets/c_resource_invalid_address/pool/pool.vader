@@ -3,12 +3,13 @@
 
 module "snippet/pool"
 
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
 /// A slot of the pool.
 export Slot :: CResource
 
 /// Give `slot` back to the pool.
 ///
 /// @param slot  a slot the pool handed out.
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 export slot_give :: fn(@c(.Frees) slot: Slot) -> void

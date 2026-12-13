@@ -7,30 +7,26 @@ module "snippet"
 
 import "std/console"
 
+PROCESS :: CLibrary { .headers = ["<math.h>", "helper.h"] }
+
 Celsius :: f64
 
-@c_header("<math.h>")
-@extern(symbol = "frexp")
+@extern(PROCESS, "frexp")
 frexp :: fn(x: f64, @c(.Out) exponent: i32) -> f64
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 sum_and_product :: fn(a: i32, b: i32, @c(.Out) sum: i32, @c(.Out) product: i32) -> void
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 parity :: fn(n: i32, @c(.Out) even: bool) -> void
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 boiling_point :: fn(@c(.Out) celsius: Celsius) -> void
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 lookup :: fn(key: i32, @c(.Out) found: CPointer | null) -> i32
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 anchor :: fn() -> CPointer
 
 main :: fn() -> i32 {

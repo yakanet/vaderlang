@@ -49,7 +49,7 @@ export AdapterBuildError :: struct {
 ///                   `@extern` with no library is looked up in first.
 /// @param root       the project folder; the library goes under its `build/ffi/`.
 /// @param cc         the C compiler (`cc_or_default`).
-/// @param quote_dir  where a quoted `@c_header` resolves (`quote_include_dir`).
+/// @param quote_dir  where a quoted header resolves (`quote_include_dir`).
 /// @return           the library's path.
 /// @error            `AdapterBuildError` when an archive is missing, a file
 ///                   cannot be written, or `cc` cannot be started or fails.
@@ -242,7 +242,7 @@ shared_library_extension :: fn() -> string = match current_os() {
 /// building them into a library when there are any.
 ///
 /// The library is kept under the `build/` of `project_root`, or of the folder of
-/// `entry` for a file on its own; a quoted `@c_header` resolves from that folder
+/// `entry` for a file on its own; a quoted header resolves from that folder
 /// too.
 ///
 /// @param state         the program, prepared to run.

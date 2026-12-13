@@ -3,6 +3,8 @@ module "snippet"
 import "snippet/status"
 import "std/console"
 
+PROCESS :: CLibrary { .headers = ["<stdlib.h>"] }
+
 // An enum with variant data stores its variant's rank, and crosses `@extern` as
 // the value written after `=`, at the width its header writes: `abs` and `labs`
 // echo it back. `HttpStatus` reads its values from a table and is declared in
@@ -17,8 +19,7 @@ Step :: enum(StepInfo, i64) {
     Third  { .label = "third" },
 }
 
-@c_header("<stdlib.h>")
-@extern(symbol = "labs")
+@extern(PROCESS, "labs")
 labs_step :: fn(step: Step) -> i64
 
 apply :: fn(f: fn(HttpStatus) -> i32, status: HttpStatus) -> i32 = f(status)

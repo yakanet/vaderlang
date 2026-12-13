@@ -165,7 +165,9 @@ test_completion_shows_a_locals_inferred_type_as_detail :: fn() -> void {
 EXTERN_DETAIL_SOURCE :: r"""
     module "lsptest"
 
-    @extern
+    PROCESS :: CLibrary { .headers = ["helper.h"] }
+
+    @extern(PROCESS)
     split_pair :: fn(text: string, @c(.Out) first: i32, @c(.Writes) count: i32) -> i32
 
     main :: fn() -> i32 {
@@ -869,11 +871,13 @@ test_completion_inside_decorator_arguments_offers_variants_and_fields :: fn() ->
 C_ARGUMENTS_SOURCE :: r"""
     module "demo"
 
+    PROCESS :: CLibrary { .headers = ["<unistd.h>"] }
+
     release :: fn(p: CPointer | null) -> void {}
 
     LIMIT :: 4
 
-    @extern(symbol = "read")
+    @extern(PROCESS, "read")
     read :: fn(fd: i32, @c(.Writes) buf: u8[], count: u64 = @c_length(), @c() flag: i32) -> @c(free_with = ) string
     """
 

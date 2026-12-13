@@ -3,8 +3,9 @@
 // A C prototype names at least one parameter before `...`.
 module "snippet"
 
-@c_header("<fcntl.h>")
-@extern(symbol = "fcntl")
+PROCESS :: CLibrary { .headers = ["<fcntl.h>"] }
+
+@extern(PROCESS, "fcntl")
 all_variadic :: fn(..., fd: i32, command: i32) -> i32
 
 main :: fn() -> i32 { return 0 }

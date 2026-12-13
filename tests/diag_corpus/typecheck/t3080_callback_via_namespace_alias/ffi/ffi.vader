@@ -1,3 +1,5 @@
 module "snippet/ffi"
 
-@extern export call_twice :: fn(f: fn(i32) -> i32) -> i32
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
+@extern(PROCESS) export call_twice :: fn(f: fn(i32) -> i32) -> i32

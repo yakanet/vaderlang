@@ -5,11 +5,13 @@
 // neither, and C writing into what the caller lends is `@c(.Writes)`.
 module "snippet"
 
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
 Point :: struct {
     x: i32
     y: i32
 }
 
-@extern fill :: fn(@c(.Out) point: Point) -> void
+@extern(PROCESS) fill :: fn(@c(.Out) point: Point) -> void
 
 main :: fn() -> i32 { return 0 }

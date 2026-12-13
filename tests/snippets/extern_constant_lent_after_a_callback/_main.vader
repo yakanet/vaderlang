@@ -7,7 +7,9 @@ module "snippet"
 
 import "std/console"
 
-@extern count_matching :: fn(@c(length = count) items: i32[], count: i64, keep: fn(i32) -> i32) -> i32
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
+@extern(PROCESS) count_matching :: fn(@c(length = count) items: i32[], count: i64, keep: fn(i32) -> i32) -> i32
 
 EVENS_AND_ODDS: i32[]: [1, 2, 3, 4, 5, 6]
 

@@ -218,8 +218,8 @@ export BcImport :: struct {
     /// The member of `Runtime` this import calls (`runtime_service`), which each
     /// backend serves ; null for any other import.
     service: RuntimeService | null = null
-    /// Headers to `#include` instead of synthesising a prototype, empty for
-    /// none. See `extern_headers` (`toolchain/ast`).
+    /// The headers that own the prototype: those of the `CLibrary` the
+    /// declaration names, empty for an import no library supplies.
     c_headers: string[] = []
     /// The `CLibrary` the declaration names, as evaluated for the build target
     /// (`include` and `archives` resolved) ; null for none. What a native build
@@ -245,7 +245,7 @@ export BcImport :: struct {
     /// The interpreter needs it and cannot derive it: a variadic callee called
     /// through a non-variadic cast reads its variadic arguments from the wrong
     /// place on darwin-arm64, where they travel on the stack rather than in
-    /// registers. `cc` gets the same fact from `@c_header`; nothing gave it to us.
+    /// registers. `cc` gets the same fact from the header; nothing gave it to us.
     c_variadic_fixed: i32 = -1
     /// Per-parameter `@c(type = ...)`, parallel to the signature's params: the C type the
     /// foreign callee declares, or the one an array parameter points to ; `""`

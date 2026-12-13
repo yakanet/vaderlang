@@ -227,15 +227,11 @@ key_of :: fn(d: Decl) -> string {
     return decl_name(d)
 }
 
-// Whether `f` is an `@extern` of `library`, its header the library's, binding a
-// symbol none of `symbols` is.
+// Whether `f` is an `@extern` of `library` binding a symbol none of `symbols` is.
 is_lost :: fn(f: FnDecl, symbols: Set<string>, library: string) -> bool {
     extern :: find_compiler_decorator(f.decorators, .Extern) else return false
     from :: extern_arguments(extern).from else return false
     if from !is IdentExpr || from.name != library {
-        return false
-    }
-    if has_compiler_decorator(f.decorators, .CHeader) {
         return false
     }
     return !(extern_symbol_of(f) in symbols)
@@ -536,8 +532,8 @@ test_update_stops_on_a_count_of_parameters_c_changed :: fn() -> void {
 }
 
 @test
-test_update_leaves_an_extern_of_another_header_alone :: fn() -> void {
-    helper :: "@extern(LIB, \"helper\")\n@c_header(\"<other.h>\")\nexport helper :: fn() -> void\n"
+test_update_leaves_an_extern_of_another_library_alone :: fn() -> void {
+    helper :: "@extern(OTHER, \"helper\")\nexport helper :: fn() -> void\n"
     own :: "${EDITED}\n${helper}"
     assert_eq(conflict_of(own, GENERATED, SYMBOLS), "")
 }

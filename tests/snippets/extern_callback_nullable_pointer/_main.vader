@@ -5,9 +5,11 @@ module "snippet"
 
 import "std/console"
 
-@extern some_context :: fn() -> CPointer
+PROCESS :: CLibrary { .headers = ["helper.h"] }
 
-@extern visit_twice :: fn(visit: fn(CPointer | null) -> i32, context: CPointer) -> i32
+@extern(PROCESS) some_context :: fn() -> CPointer
+
+@extern(PROCESS) visit_twice :: fn(visit: fn(CPointer | null) -> i32, context: CPointer) -> i32
 
 present :: fn(context: CPointer | null) -> i32 = if context == null { 0 } else { 1 }
 

@@ -1,6 +1,8 @@
 # Lower
 
 ## snippet
+  storage
+    const PROCESS: CLibrary  data pool #0, element 0
   snippet.format_ints :: fn(buf: u8[], size: u64, format: string, a: i32, b: i32) -> i32 {  // snippet$format_ints
       if (i64(size) < i64(0)) || (@array.len(buf) < i64(size)) {
           @unreachable("`format_ints`: `buf` holds fewer elements than `size` says, or `size` is negative")
@@ -65,6 +67,9 @@
     fn std_core$Readiness$Equals$equals
     fn std_core$Readiness$Equals$equals$guard
     struct std.core.Buffer  // std_core$Buffer
+    struct std.core.CArchive  // std_core$CArchive
+    struct std.core.CFramework  // std_core$CFramework
+    struct std.core.CLibrary  // std_core$CLibrary
   std/io
     fn std_io$IOErrorKind$Equals$equals
     fn std_io$IOErrorKind$Equals$equals$guard

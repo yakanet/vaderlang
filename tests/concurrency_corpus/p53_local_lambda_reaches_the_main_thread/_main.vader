@@ -8,8 +8,10 @@ module "snippet"
 
 import "std/task"
 
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
 // The GPU takes uploads from the main thread only.
-@extern
+@extern(PROCESS)
 @main_thread
 gpu_upload :: fn(size: i64) -> i64
 

@@ -31,39 +31,15 @@ GREETED  :: "hello from C: 42\nscaled: 3.0 -4.0\nunboxed: 7\n"
 
 // ---- headers ----------------------------------------------------------------
 
-// An `@extern` with no header beside another whose header declares the same
-// function otherwise: `int posix_spawnattr_getflags(const posix_spawnattr_t *,
-// short *)`, which only `<spawn.h>` declares.
-WITHOUT_HEADER :: r"""
-    module "main"
-
-    import "std/console"
-
-    @extern(symbol = "posix_spawnattr_getflags")
-    get_flags :: fn(attributes: u8[], @c(.Writes) flags: i16[]) -> i32
-
-    @c_header("<spawn.h>")
-    @extern(symbol = "posix_spawnattr_init")
-    init_attributes :: fn(@c(.Writes) attributes: u8[]) -> i32
-
-    main :: fn() -> i32 {
-        attributes: u8[]: [0] * 512
-        flags: i16[]: [7]
-        initialised :: init_attributes(attributes)
-        read :: get_flags(attributes, flags)
-        println("${initialised} ${read} ${flags[0]}")
-        return 0
-    }
-    """
-
-// A quoted `@c_header`, beside the entry.
+// A quoted header, beside the entry.
 QUOTED_HEADER :: r"""
     module "main"
 
     import "std/console"
 
-    @c_header("\"my.h\"")
-    @extern(symbol = "abs")
+    MINE :: CLibrary { .headers = ["\"my.h\""] }
+
+    @extern(MINE, "abs")
     c_abs :: fn(x: i32) -> i32
 
     main :: fn() -> i32 {
@@ -100,11 +76,12 @@ first_cell_program :: fn(parameter: string, element: string) -> string = """
 
     import "std/console"
 
+    FIRST :: CLibrary { .headers = ["first.h"] }
+
     @c_struct(name = "first_t")
     First :: struct { value: i32 }
 
-    @c_header("first.h")
-    @extern(symbol = "first_cell")
+    @extern(FIRST, "first_cell")
     first_cell :: fn(${parameter}) -> First
 
     main :: fn() -> i32 {
@@ -236,22 +213,6 @@ AT_EXIT :: r"""
 // ---- tests ----------------------------------------------------------------
 
 import "std/testing"
-
-@test
-test_an_extern_with_no_header_compiles_beside_a_header_declaring_it_otherwise :: fn() -> void {
-    // `<spawn.h>` does not exist under Windows.
-    if current_os() == .Windows || !has_cc() {
-        return
-    }
-    dir :: scratch_dir("ffi_without_header")
-    entry :: "${dir}/main.vader"
-    assert_succeeds(write_file(entry, WITHOUT_HEADER))
-    for flags in BUILD_MODES {
-        output :: built_output(entry, flags, executable_path("${dir}/app"))
-            else panic(output.message())
-        assert_eq(output, "0 0 0\n")
-    }
-}
 
 @test
 test_a_resource_field_crosses_in_the_unit_of_its_library :: fn() -> void {

@@ -184,17 +184,14 @@ test_the_server_applies_the_ranged_changes_of_a_notification_in_order :: fn() ->
 }
 
 @test
-test_the_server_publishes_an_extern_claimed_twice_and_a_variadic_with_no_header :: fn() -> void {
+test_the_server_publishes_an_extern_whose_library_lists_no_header :: fn() -> void {
     source :: """
         module "snippet"
-        @extern(symbol = "abs")
+        PROCESS :: CLibrary {}
+        @extern(PROCESS, "abs")
         c_abs :: fn(x: i32) -> i32
-        @extern(symbol = "abs")
-        c_abs_again :: fn(x: i32) -> i32
-        @extern(symbol = "snprintf")
-        format :: fn(out: u8[], size: usize, pattern: string, ..., value: i32) -> i32
         """
-    assert_eq(comptime_codes(diagnostics_for("externs", source)), "C4020 C4021")
+    assert_eq(comptime_codes(diagnostics_for("externs", source)), "C4020")
 }
 
 @test

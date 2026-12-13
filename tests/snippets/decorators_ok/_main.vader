@@ -1,6 +1,6 @@
 module "snippet"
 
-ENV :: CLibrary { .name = "env" }
+ENV :: CLibrary { .name = "env", .headers = ["env.h"] }
 
 @extern(ENV, "console_log")
 export log :: fn(ptr: i32, len: i32)

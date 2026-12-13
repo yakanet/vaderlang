@@ -4,9 +4,11 @@
   FnDecl         c_fclose             :: fn(CPointer) -> i32
   FnDecl         c_fopen              :: fn(string, string) -> CPointer | null
   FnDecl         main                 :: fn() -> i32
-  expr 27:11    StringLitExpr  :: string
-  expr 28:18    StringLitExpr  :: string
-  expr 31:11    StringLitExpr  :: string
+  ConstDecl      PROCESS              :: CLibrary
+  expr 27:12    StructLitExpr  :: CLibrary
+  expr 27:34    SeqLitExpr     :: string[]
+  expr 27:35    StringLitExpr  :: string
+  expr 29:18    StringLitExpr  :: string
   expr 32:18    StringLitExpr  :: string
   expr 36:13    StringLitExpr  :: string
   expr 36:16    CallExpr       :: Path

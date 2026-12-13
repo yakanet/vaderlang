@@ -3,12 +3,13 @@ module "snippet"
 import "std/console"
 import "system/posix"
 
+PROCESS :: CLibrary { .headers = ["<poll.h>"] }
+
 // A mirror declared by another module (`Pollfd`, from `system/posix`) crosses an
 // `@extern` of this one. `poll` ignores a negative descriptor and zeroes its
 // `revents`: the 7 written before the call reads back 0.
 
-@c_header("<poll.h>")
-@extern(symbol = "poll")
+@extern(PROCESS, "poll")
 lend_pollfd :: fn(@c(.Writes) fds: Pollfd, nfds: u64, timeout_ms: i32) -> i32
 
 main :: fn() -> i32 {

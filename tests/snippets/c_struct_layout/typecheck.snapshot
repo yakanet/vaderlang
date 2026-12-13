@@ -5,10 +5,14 @@
   StructDecl     Div                  :: Div
   FnDecl         fill_div             :: fn(Div, i32, i32) -> void
   FnDecl         main                 :: fn() -> i32
-  expr 14:18    StringLitExpr  :: string
-  expr 20:11    StringLitExpr  :: string
+  ConstDecl      PROCESS              :: CLibrary
+  expr 12:12    StructLitExpr  :: CLibrary
+  expr 12:34    SeqLitExpr     :: string[]
+  expr 12:35    StringLitExpr  :: string
+  expr 12:49    StringLitExpr  :: string
+  expr 15:18    StringLitExpr  :: string
   expr 21:18    StringLitExpr  :: string
-  expr 23:27    DotVariantExpr :: CAccess
+  expr 23:36    DotVariantExpr :: CAccess
   expr 26:10    StructLitExpr  :: Div
   expr 27:14    IdentExpr      :: Div
   expr 27:5     CallExpr       :: void

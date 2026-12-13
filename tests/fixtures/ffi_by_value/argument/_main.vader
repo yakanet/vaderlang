@@ -6,13 +6,15 @@ module "main"
 
 import "std/console"
 
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
 @c_struct(name = "div_t")
 Div :: struct {
     quot: i32
     rem: i32
 }
 
-@extern
+@extern(PROCESS)
 takes_div :: fn(d: Div) -> i32
 
 main :: fn() -> i32 {

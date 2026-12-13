@@ -264,20 +264,19 @@ export ResolverCode :: enum(CodeInfo) {
 
 // C-codes belong to the comptime evaluator.
 export ComptimeCode :: enum(CodeInfo) {
-    CannotEvaluate              { .id = "C4001", .message = "expression cannot be evaluated at compile time" },
-    EvaluationPanic             { .id = "C4002", .message = "comptime evaluation panicked" },
-    DivisionByZero              { .id = "C4005", .message = "comptime division by zero" },
-    TypeMismatch                { .id = "C4007", .message = "comptime value has incompatible type" },
-    DependencyCycle             { .id = "C4009", .message = "comptime evaluation depends on itself" },
-    FeatureNotSupported         { .id = "C4011", .message = "comptime feature not yet supported" },
-    AssertFailed                { .id = "C4015", .message = "compile-time assertion failed" },
-    HostRefusedAtComptime       { .id = "C4016", .message = "a comptime evaluation cannot call this host" },
-    IntegerOverflow             { .id = "C4017", .message = "integer overflow in a constant expression" },
-    SingletonAtComptime         { .id = "C4018", .message = "a `@singleton` function cannot run at comptime" },
-    LibrariesDisagree           { .id = "C4019", .message = "two `CLibrary` constants of one name describe different binaries" },
-    ExternSymbolClaimedTwice    { .id = "C4020", .message = "two `@extern` declarations claim one C symbol" },
-    VariadicExternWithoutHeader { .id = "C4021", .message = "a variadic `@extern` names no header" },
-    LateBodyAtComptime          { .id = "C4022", .message = "a comptime evaluation cannot call a function whose body a stage gives after it" },
+    CannotEvaluate        { .id = "C4001", .message = "expression cannot be evaluated at compile time" },
+    EvaluationPanic       { .id = "C4002", .message = "comptime evaluation panicked" },
+    DivisionByZero        { .id = "C4005", .message = "comptime division by zero" },
+    TypeMismatch          { .id = "C4007", .message = "comptime value has incompatible type" },
+    DependencyCycle       { .id = "C4009", .message = "comptime evaluation depends on itself" },
+    FeatureNotSupported   { .id = "C4011", .message = "comptime feature not yet supported" },
+    AssertFailed          { .id = "C4015", .message = "compile-time assertion failed" },
+    HostRefusedAtComptime { .id = "C4016", .message = "a comptime evaluation cannot call this host" },
+    IntegerOverflow       { .id = "C4017", .message = "integer overflow in a constant expression" },
+    SingletonAtComptime   { .id = "C4018", .message = "a `@singleton` function cannot run at comptime" },
+    LibrariesDisagree     { .id = "C4019", .message = "two `CLibrary` constants of one name describe different binaries" },
+    ExternWithoutHeader   { .id = "C4020", .message = "the library of an `@extern` lists no header" },
+    LateBodyAtComptime    { .id = "C4022", .message = "a comptime evaluation cannot call a function whose body a stage gives after it" },
 }
 
 // M-codes belong to the lowering pass (AST -> Lowered IR). The `M` prefix

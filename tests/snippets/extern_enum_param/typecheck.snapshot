@@ -4,11 +4,10 @@
   FnDecl         abs_sign             :: fn(Sign) -> i32
   FnDecl         labs_wide            :: fn(Wide) -> i64
   FnDecl         main                 :: fn() -> i32
+  ConstDecl      PROCESS              :: CLibrary
   EnumDecl       Sign                 :: Sign
   EnumDecl       Wide                 :: Wide
-  expr 20:11    StringLitExpr  :: string
-  expr 21:18    StringLitExpr  :: string
-  expr 24:11    StringLitExpr  :: string
+  expr 22:18    StringLitExpr  :: string
   expr 25:18    StringLitExpr  :: string
   expr 29:13    StringLitExpr  :: string
   expr 29:16    CallExpr       :: i32
@@ -31,3 +30,6 @@
   expr 30:47    DotVariantExpr :: Wide
   expr 30:5     CallExpr       :: void
   expr 30:5     IdentExpr      :: fn(T) -> void
+  expr 5:12     StructLitExpr  :: CLibrary
+  expr 5:34     SeqLitExpr     :: string[]
+  expr 5:35     StringLitExpr  :: string

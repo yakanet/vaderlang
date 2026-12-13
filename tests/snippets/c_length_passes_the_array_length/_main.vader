@@ -2,12 +2,13 @@ module "snippet"
 
 import "std/console"
 
+PROCESS :: CLibrary { .headers = ["<string.h>"] }
+
 // `@c_length` leaves the count of `strnlen` out of the call, which passes the
 // length of the array: the NUL at 3 stops the first count, the slice after it
 // holds none and counts whole.
 
-@c_header("<string.h>")
-@extern(symbol = "strnlen")
+@extern(PROCESS, "strnlen")
 measure :: fn(s: u8[], @c(type = "size_t") maxlen: u64 = @c_length(s)) -> @c(type = "size_t") u64
 
 main :: fn() -> i32 {

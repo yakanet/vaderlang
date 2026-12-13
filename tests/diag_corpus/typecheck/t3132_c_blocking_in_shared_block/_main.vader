@@ -4,7 +4,9 @@ module "snippet"
 
 import "std/task"
 
-@extern
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
+@extern(PROCESS)
 @c_blocking
 fetch :: fn(key: i64) -> i64
 

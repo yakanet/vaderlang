@@ -8,44 +8,38 @@ module "snippet"
 
 import "std/console"
 
-@c_header("helper.h")
-@extern
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
+@extern(PROCESS)
 release :: fn(p: CPointer) -> void
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 released :: fn() -> i32
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 make_name :: fn(key: i32, @c(.Out, free_with = release) name: string) -> i32
 
-@c_header("helper.h")
-@extern(symbol = "lookup_label")
+@extern(PROCESS, "lookup_label")
 maybe_label :: fn(key: i32, @c(.Out) label: string | null) -> void
 
-@c_header("helper.h")
-@extern(symbol = "lookup_label")
+@extern(PROCESS, "lookup_label")
 label_of :: fn(key: i32, @c(.Out) label: string) -> void
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 list_values :: fn(
     want: i32,
     @c(.Out, length = count, free_with = release) items: f64[],
     @c(.Out) count: u64,
 ) -> i32
 
-@c_header("helper.h")
-@extern(symbol = "list_values")
+@extern(PROCESS, "list_values")
 maybe_values :: fn(
     want: i32,
     @c(.Out, length = count, free_with = release) items: f64[] | null,
     @c(.Out) count: u64,
 ) -> i32
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 digits :: fn(@c(.Out, length = 4) out: u8[]) -> void
 
 main :: fn() -> i32 {

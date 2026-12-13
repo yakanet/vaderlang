@@ -174,7 +174,7 @@ reserve_cfg_struct :: fn(s: CFGStructDecl, ctx: EmitterCtx) -> void {
 ///
 /// Read from the AST decl rather than a symbol table: `MonoEntry` already
 /// carries the declaration a lowered struct came from, which is the same route
-/// `headers_of` takes for `@c_header`.
+/// `of_declaration` (`vader/midir/build.vader`) takes for the library of an `@extern`.
 ///
 /// @param origin  the lowered struct's monomorphisation entry.
 /// @return        the C type spelling, or `""` for an ordinary Vader struct.

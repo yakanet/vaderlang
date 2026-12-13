@@ -10,12 +10,13 @@ import "snippet/other"
 GREETER :: CLibrary {
     .name = "greeter",
     .include = "greeter",
+    .headers = ["greeter.h"],
     .archives = ["lib/libgreeter.a"],
     .system = ["m"],
 }
 
-PROCESS :: CLibrary { .name = "", .include = "include" }
-ZLIB    :: CLibrary { .name = "z", .include = "vendor/include" }
+PROCESS :: CLibrary { .name = "", .headers = ["process.h"], .include = "include" }
+ZLIB    :: CLibrary { .name = "z", .headers = ["<zlib.h>"], .include = "vendor/include" }
 PNG     :: CLibrary { .name = "png", .headers = ["<png.h>"] }
 
 @extern(GREETER, "greet")

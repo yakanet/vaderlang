@@ -11,6 +11,8 @@ module "snippet"
 
 import "std/console"
 
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
 Handle :: CPointer
 
 @c_struct
@@ -19,32 +21,25 @@ Slot :: struct {
     tag:    i32
 }
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 anchor :: fn() -> CPointer
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 count_null :: fn(cells: (CPointer | null)[], n: i64) -> i32
 
-@c_header("helper.h")
-@extern(symbol = "count_null")
+@extern(PROCESS, "count_null")
 count_null_handles :: fn(cells: Handle[], n: i64) -> i32
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 is_anchor :: fn(h: Handle | null) -> bool
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 fill_pointers :: fn(@c(.Writes) cells: (CPointer | null)[]) -> void
 
-@c_header("helper.h")
-@extern(symbol = "fill_pointers")
+@extern(PROCESS, "fill_pointers")
 fill_handles :: fn(@c(.Writes) cells: (Handle | null)[]) -> void
 
-@c_header("helper.h")
-@extern
+@extern(PROCESS)
 flip_slot :: fn(@c(.Writes) s: Slot) -> void
 
 // What `p` holds, as the output reads it.

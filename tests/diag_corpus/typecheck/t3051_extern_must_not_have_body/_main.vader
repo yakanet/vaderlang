@@ -1,7 +1,9 @@
 // `@extern` decl with a body: T3051.
 module "snippet"
 
-@extern(symbol = "c_strlen")
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
+@extern(PROCESS, "c_strlen")
 strlen :: fn(s: string) -> i32 {
     return 0
 }

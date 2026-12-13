@@ -5,6 +5,8 @@
 // nullable pointer is none of these.
 module "snippet"
 
-@extern keep_handle :: fn(@c(.Reads) handle: CPointer | null) -> void
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
+@extern(PROCESS) keep_handle :: fn(@c(.Reads) handle: CPointer | null) -> void
 
 main :: fn() -> i32 { return 0 }

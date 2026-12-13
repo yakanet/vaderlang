@@ -8,43 +8,47 @@
   FnDecl         lend_fill_div        :: fn(Div) -> void
   FnDecl         lend_set_cb          :: fn(fn(i32) -> void) -> void
   FnDecl         main                 :: fn() -> i32
-  expr 18:18    StringLitExpr  :: string
-  expr 22:5     CallExpr       :: void
-  expr 22:5     IdentExpr      :: fn() -> void
-  expr 26:34    DotVariantExpr :: CAccess
-  expr 27:32    DotVariantExpr :: CAccess
-  expr 29:11    StringLitExpr  :: string
-  expr 30:18    StringLitExpr  :: string
-  expr 33:17    IdentExpr      :: fn(i32) -> void
-  expr 33:5     CallExpr       :: void
-  expr 33:5     IdentExpr      :: fn(fn(i32) -> void) -> void
-  expr 35:16    SeqLitExpr     :: i32[]
-  expr 36:21    IdentExpr      :: i32[]
-  expr 36:5     CallExpr       :: void
-  expr 36:5     IdentExpr      :: fn(i32[], i64) -> void
-  expr 38:14    RangeExpr      :: Range<i32>
-  expr 39:12    BinaryExpr     :: bool
-  expr 39:12    IdentExpr      :: i32[]
-  expr 39:12    IndexExpr      :: i32
-  expr 39:15    IdentExpr      :: i32
-  expr 39:21    BinaryExpr     :: i32
-  expr 39:28    IdentExpr      :: i32
-  expr 39:9     IfExpr         :: void
-  expr 40:13    IdentExpr      :: bool
-  expr 43:13    StringLitExpr  :: string
-  expr 43:22    IdentExpr      :: bool
-  expr 43:5     CallExpr       :: void
-  expr 43:5     IdentExpr      :: fn(T) -> void
-  expr 45:10    StructLitExpr  :: Div
-  expr 46:19    IdentExpr      :: Div
-  expr 46:5     CallExpr       :: void
-  expr 46:5     IdentExpr      :: fn(Div) -> void
-  expr 47:13    StringLitExpr  :: string
-  expr 47:23    FieldExpr      :: i32
-  expr 47:23    IdentExpr      :: Div
-  expr 47:33    FieldExpr      :: i32
-  expr 47:33    IdentExpr      :: Div
-  expr 47:46    CallExpr       :: i32
-  expr 47:46    IdentExpr      :: fn(i32) -> i32
+  ConstDecl      PROCESS              :: CLibrary
+  expr 16:12    StructLitExpr  :: CLibrary
+  expr 16:34    SeqLitExpr     :: string[]
+  expr 16:35    StringLitExpr  :: string
+  expr 16:49    StringLitExpr  :: string
+  expr 20:18    StringLitExpr  :: string
+  expr 24:5     CallExpr       :: void
+  expr 24:5     IdentExpr      :: fn() -> void
+  expr 28:43    DotVariantExpr :: CAccess
+  expr 29:41    DotVariantExpr :: CAccess
+  expr 31:18    StringLitExpr  :: string
+  expr 34:17    IdentExpr      :: fn(i32) -> void
+  expr 34:5     CallExpr       :: void
+  expr 34:5     IdentExpr      :: fn(fn(i32) -> void) -> void
+  expr 36:16    SeqLitExpr     :: i32[]
+  expr 37:21    IdentExpr      :: i32[]
+  expr 37:5     CallExpr       :: void
+  expr 37:5     IdentExpr      :: fn(i32[], i64) -> void
+  expr 39:14    RangeExpr      :: Range<i32>
+  expr 40:12    BinaryExpr     :: bool
+  expr 40:12    IdentExpr      :: i32[]
+  expr 40:12    IndexExpr      :: i32
+  expr 40:15    IdentExpr      :: i32
+  expr 40:21    BinaryExpr     :: i32
+  expr 40:28    IdentExpr      :: i32
+  expr 40:9     IfExpr         :: void
+  expr 41:13    IdentExpr      :: bool
+  expr 44:13    StringLitExpr  :: string
+  expr 44:22    IdentExpr      :: bool
+  expr 44:5     CallExpr       :: void
+  expr 44:5     IdentExpr      :: fn(T) -> void
+  expr 46:10    StructLitExpr  :: Div
+  expr 47:19    IdentExpr      :: Div
   expr 47:5     CallExpr       :: void
-  expr 47:5     IdentExpr      :: fn(T) -> void
+  expr 47:5     IdentExpr      :: fn(Div) -> void
+  expr 48:13    StringLitExpr  :: string
+  expr 48:23    FieldExpr      :: i32
+  expr 48:23    IdentExpr      :: Div
+  expr 48:33    FieldExpr      :: i32
+  expr 48:33    IdentExpr      :: Div
+  expr 48:46    CallExpr       :: i32
+  expr 48:46    IdentExpr      :: fn(i32) -> i32
+  expr 48:5     CallExpr       :: void
+  expr 48:5     IdentExpr      :: fn(T) -> void

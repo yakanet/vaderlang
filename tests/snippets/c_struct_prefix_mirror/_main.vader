@@ -2,6 +2,8 @@ module "snippet"
 
 import "std/console"
 
+PROCESS :: CLibrary { .headers = ["<sys/time.h>"] }
+
 // A PREFIX mirror: `struct timeval` has two members and this names one.
 //
 // `tv_sec` is `time_t`, 8 bytes on POSIX, so the width assert holds exactly
@@ -22,8 +24,7 @@ TimeVal :: struct {
     tv_sec: i64,
 }
 
-@c_header("<sys/time.h>")
-@extern(symbol = "gettimeofday")
+@extern(PROCESS, "gettimeofday")
 sys_gettimeofday :: fn(@c(.Writes) tv: TimeVal, tz: CPointer | null) -> i32
 
 main :: fn() -> i32 {

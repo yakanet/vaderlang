@@ -1,6 +1,8 @@
 # Lower
 
 ## snippet
+  storage
+    const PROCESS: CLibrary  data pool #0, element 0
   snippet.StepInfo :: struct { label: string }  // snippet$StepInfo
   snippet.labs_step :: fn(step: Step) -> i64 {  // snippet$labs_step
       snippet$labs_step$extern_import(i64(i64(step) +% i64(10)))
@@ -61,8 +63,8 @@
 
 ## snippet/status
   storage
-    const HttpStatus$data: StatusInfo[]  data pool #0
-    const HttpStatus$value: i16[]  data pool #1
+    const HttpStatus$data: StatusInfo[]  data pool #1
+    const HttpStatus$value: i16[]  data pool #2
   snippet_status$abs_status$extern_import :: fn(status: i32) -> i32
   snippet.status.abs_status :: fn(status: HttpStatus) -> i32 {  // snippet_status$abs_status
       snippet_status$abs_status$extern_import(i32(snippet.status.HttpStatus$value[i64(status)]))
@@ -103,6 +105,9 @@
     fn std_core$Readiness$Equals$equals
     fn std_core$Readiness$Equals$equals$guard
     struct std.core.Buffer  // std_core$Buffer
+    struct std.core.CArchive  // std_core$CArchive
+    struct std.core.CFramework  // std_core$CFramework
+    struct std.core.CLibrary  // std_core$CLibrary
   std/io
     fn std_io$IOErrorKind$Equals$equals
     fn std_io$IOErrorKind$Equals$equals$guard

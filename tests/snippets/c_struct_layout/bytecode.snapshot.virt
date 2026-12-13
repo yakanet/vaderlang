@@ -14,8 +14,11 @@ string 0 "quot="
 string 1 " abs="
 string 2 " rem="
 string 3 "\n"
-import 0 extern abs snippet$c_abs headers=<stdlib.h> result_type=2 param_types=2 param_c_out= param_by_address= (i32) -> i32
-import 1 extern fill_div snippet$fill_div result_type=1 param_types=4,2,2 param_c_out=1,0,0 param_by_address=1,0,0 (ref,i32,i32) -> void
+string 4 ""
+string 5 "<stdlib.h>"
+string 6 "helper.h"
+import 0 extern :abs snippet$c_abs headers=<stdlib.h>,helper.h result_type=2 param_types=2 param_c_out= param_by_address= (i32) -> i32
+import 1 extern :fill_div snippet$fill_div headers=<stdlib.h>,helper.h result_type=1 param_types=4,2,2 param_c_out=1,0,0 param_by_address=1,0,0 (ref,i32,i32) -> void
 import 2 bytes std_core$Runtime$bytes service=bytes result_type=8 param_types=3 param_c_out= param_by_address= (string) -> ref
 import 3 extern :write system_posix$write$extern_import headers=<unistd.h> result_type=6 param_types=2,8,10 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
 import 4 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=2 result_c_type=int32_t () -> i32

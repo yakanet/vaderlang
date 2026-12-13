@@ -6,8 +6,10 @@
 
 module "main"
 
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
 @c(.Reads)
-@extern(symbol = "abs")
+@extern(PROCESS, "abs")
 sys_abs :: fn(v: i32) -> i32
 
 @c_struct(name = "thing")

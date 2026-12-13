@@ -345,9 +345,8 @@ write_imports :: fn(sb: StringBuilder, imports: BcImport[]) -> void {
         // instead of `kernel32`, so every `.virt` re-read failed on Windows
         // while the direct run worked.
         lib :: library_prefix(imp)
-        // The headers, when they own the prototype. Same reason as the library:
-        // without them a `.virt` re-read SYNTHESISES a prototype, which is the
-        // conflicting declaration `@c_header` exists to avoid. Written BEFORE
+        // The headers that declare the prototype. Same reason as the library:
+        // without them a `.virt` re-read includes no header. Written BEFORE
         // the signature: `front/virt::parse_signature_bc` reads the return type
         // to the end of the line, so a trailing field lands inside it.
         headers :: headers_attribute(imp.c_headers)
@@ -490,7 +489,7 @@ service_attribute :: fn(service: RuntimeService | null) -> string {
 
 // The `library_*` attributes of an import whose declaration names a `CLibrary`,
 // `""` for none. Its name is the `<lib>:` prefix already, and its headers are
-// `headers=` when no `@c_header` of the declaration overrides them.
+// `headers=`.
 library_attributes :: fn(library: CLibrary | null) -> string {
     if library == null {
         return ""

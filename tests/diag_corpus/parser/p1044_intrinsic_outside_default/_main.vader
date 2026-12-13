@@ -3,9 +3,11 @@
 // default, they are P1044.
 module "snippet"
 
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
 nested :: fn(site: SourceLocation | null = @call_site() else null) -> bool = site == null
 
-@extern grow :: fn(bytes: u8[], count: u64 = @c_length(bytes) + 1) -> void
+@extern(PROCESS) grow :: fn(bytes: u8[], count: u64 = @c_length(bytes) + 1) -> void
 
 main :: fn() -> i32 {
     here :: @call_site()

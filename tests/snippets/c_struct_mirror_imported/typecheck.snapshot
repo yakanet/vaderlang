@@ -3,15 +3,18 @@
 ## tests/snippets/c_struct_mirror_imported
   FnDecl         lend_pollfd          :: fn(Pollfd, u64, i32) -> i32
   FnDecl         main                 :: fn() -> i32
-  expr 10:11    StringLitExpr  :: string
-  expr 11:18    StringLitExpr  :: string
-  expr 12:22    DotVariantExpr :: CAccess
-  expr 15:12    StructLitExpr  :: Pollfd
-  expr 16:13    StringLitExpr  :: string
-  expr 16:21    CallExpr       :: i32
-  expr 16:21    IdentExpr      :: fn(Pollfd, u64, i32) -> i32
-  expr 16:33    IdentExpr      :: Pollfd
-  expr 16:5     CallExpr       :: void
-  expr 16:5     IdentExpr      :: fn(T) -> void
-  expr 16:56    FieldExpr      :: i16
-  expr 16:56    IdentExpr      :: Pollfd
+  ConstDecl      PROCESS              :: CLibrary
+  expr 12:18    StringLitExpr  :: string
+  expr 13:22    DotVariantExpr :: CAccess
+  expr 16:12    StructLitExpr  :: Pollfd
+  expr 17:13    StringLitExpr  :: string
+  expr 17:21    CallExpr       :: i32
+  expr 17:21    IdentExpr      :: fn(Pollfd, u64, i32) -> i32
+  expr 17:33    IdentExpr      :: Pollfd
+  expr 17:5     CallExpr       :: void
+  expr 17:5     IdentExpr      :: fn(T) -> void
+  expr 17:56    FieldExpr      :: i16
+  expr 17:56    IdentExpr      :: Pollfd
+  expr 6:12     StructLitExpr  :: CLibrary
+  expr 6:34     SeqLitExpr     :: string[]
+  expr 6:35     StringLitExpr  :: string

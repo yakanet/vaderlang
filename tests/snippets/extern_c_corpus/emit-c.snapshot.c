@@ -36,7 +36,8 @@ static const char vader_atom_blob[] =
 	", " "\0"
 	"]" "\0"
 	"0" "\0"
-	"\n" "\0";
+	"\n" "\0"
+	"helper.h" "\0";
 
 static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	{ 0u, 0u, 6u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[0] },
@@ -58,9 +59,10 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[125] },
 	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[127] },
 	{ 0u, 0u, 1u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[129] },
+	{ 0u, 0u, 8u, VADER_ATOM_FLAG_PERM, 0u, &vader_atom_blob[131] },
 };
 
-#define VADER_COMPTIME_ATOM_COUNT 19u
+#define VADER_COMPTIME_ATOM_COUNT 20u
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static void snippet$bump(int32_t l0, int32_t* __o0, int32_t* __o1);
@@ -117,15 +119,15 @@ const vader_type_info_t vader_type_info_table[17] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
 		.slot_size = 8,
 	},
-	[15] = { .slot_size = 1 },
-	[16] = {
+	[15] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 6u,
 	},
+	[16] = { .slot_size = 1 },
 };
 const size_t vader_type_info_count = 17;
 
-/* Headers named by `@c_header` or a `CLibrary`: they own the prototypes below. */
+/* Headers named by a `CLibrary`: they own the prototypes below. */
 #include "helper.h"
 #include <unistd.h>
 #include "vader.h"
@@ -655,7 +657,7 @@ static vader_string_t std_core$$array$Display$to_string__u8(void* l0) {
 	};
 	vader_gc_top = &gc_frame;
 	t0 = vader_array_length(((vader_array_t*) l0));
-	vader_array_t* _a0_arr = vader_array_reserve(16u, (int64_t) t0, 0u, 6u);
+	vader_array_t* _a0_arr = vader_array_reserve(15u, (int64_t) t0, 0u, 6u);
 	l1 = (void*) _a0_arr;
 	l2 = INT64_C(2);
 	l3 = l0;

@@ -7,37 +7,37 @@
   FnDecl         counter_next         :: fn(Counter) -> i32
   FnDecl         counter_shared       :: fn() -> Counter
   FnDecl         main                 :: fn() -> i32
-  expr 11:11    StringLitExpr  :: string
-  expr 15:11    StringLitExpr  :: string
+  ConstDecl      PROCESS              :: CLibrary
   expr 17:30    DotVariantExpr :: CAccess
-  expr 19:11    StringLitExpr  :: string
-  expr 23:11    StringLitExpr  :: string
-  expr 25:24    DotVariantExpr :: CAccess
-  expr 28:14    CallExpr       :: Counter
-  expr 28:14    IdentExpr      :: fn(i32) -> Counter
-  expr 29:13    StringLitExpr  :: string
-  expr 29:23    CallExpr       :: i32
-  expr 29:23    IdentExpr      :: fn(Counter) -> i32
-  expr 29:36    IdentExpr      :: Counter
-  expr 29:5     CallExpr       :: void
-  expr 29:5     IdentExpr      :: fn(T) -> void
-  expr 30:19    IdentExpr      :: Counter
+  expr 23:24    DotVariantExpr :: CAccess
+  expr 26:14    CallExpr       :: Counter
+  expr 26:14    IdentExpr      :: fn(i32) -> Counter
+  expr 27:13    StringLitExpr  :: string
+  expr 27:23    CallExpr       :: i32
+  expr 27:23    IdentExpr      :: fn(Counter) -> i32
+  expr 27:36    IdentExpr      :: Counter
+  expr 27:5     CallExpr       :: void
+  expr 27:5     IdentExpr      :: fn(T) -> void
+  expr 28:19    IdentExpr      :: Counter
+  expr 28:5     CallExpr       :: void
+  expr 28:5     IdentExpr      :: fn(Counter) -> void
+  expr 29:15    CallExpr       :: Counter
+  expr 29:15    IdentExpr      :: fn() -> Counter
+  expr 30:13    StringLitExpr  :: string
+  expr 30:24    CallExpr       :: i32
+  expr 30:24    IdentExpr      :: fn(Counter) -> i32
+  expr 30:37    IdentExpr      :: Counter
+  expr 30:49    CallExpr       :: i32
+  expr 30:49    IdentExpr      :: fn(Counter) -> i32
   expr 30:5     CallExpr       :: void
-  expr 30:5     IdentExpr      :: fn(Counter) -> void
-  expr 31:15    CallExpr       :: Counter
-  expr 31:15    IdentExpr      :: fn() -> Counter
+  expr 30:5     IdentExpr      :: fn(T) -> void
+  expr 30:62    IdentExpr      :: Counter
+  expr 31:19    IdentExpr      :: Counter
+  expr 31:5     CallExpr       :: void
+  expr 31:5     IdentExpr      :: fn(Counter) -> void
   expr 32:13    StringLitExpr  :: string
-  expr 32:24    CallExpr       :: i32
-  expr 32:24    IdentExpr      :: fn(Counter) -> i32
-  expr 32:37    IdentExpr      :: Counter
-  expr 32:49    CallExpr       :: i32
-  expr 32:49    IdentExpr      :: fn(Counter) -> i32
   expr 32:5     CallExpr       :: void
   expr 32:5     IdentExpr      :: fn(T) -> void
-  expr 32:62    IdentExpr      :: Counter
-  expr 33:19    IdentExpr      :: Counter
-  expr 33:5     CallExpr       :: void
-  expr 33:5     IdentExpr      :: fn(Counter) -> void
-  expr 34:13    StringLitExpr  :: string
-  expr 34:5     CallExpr       :: void
-  expr 34:5     IdentExpr      :: fn(T) -> void
+  expr 9:12     StructLitExpr  :: CLibrary
+  expr 9:34     SeqLitExpr     :: string[]
+  expr 9:35     StringLitExpr  :: string

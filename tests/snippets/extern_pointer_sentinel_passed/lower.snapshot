@@ -3,6 +3,7 @@
 ## snippet
   storage
     const INVALID: Handle  inline
+    const PROCESS: CLibrary  data pool #0, element 0
     const TRANSIENT: CPointer  inline
   snippet.TRANSIENT: CPointer: CPointer(i64(-1))  // snippet$TRANSIENT
   snippet.INVALID: Handle: Handle(i64(-1))  // snippet$INVALID
@@ -78,6 +79,9 @@
     fn std_core$Readiness$Equals$equals
     fn std_core$Readiness$Equals$equals$guard
     struct std.core.Buffer  // std_core$Buffer
+    struct std.core.CArchive  // std_core$CArchive
+    struct std.core.CFramework  // std_core$CFramework
+    struct std.core.CLibrary  // std_core$CLibrary
   std/io
     fn std_io$IOErrorKind$Equals$equals
     fn std_io$IOErrorKind$Equals$equals$guard

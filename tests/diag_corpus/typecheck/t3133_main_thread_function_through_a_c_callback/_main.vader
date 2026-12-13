@@ -4,11 +4,13 @@ module "snippet"
 
 import "std/task"
 
-@extern
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
+@extern(PROCESS)
 @main_thread
 gpu_draw :: fn() -> i64
 
-@extern call_twice :: fn(f: fn(i32) -> i32) -> i32
+@extern(PROCESS) call_twice :: fn(f: fn(i32) -> i32) -> i32
 
 draws :: fn(x: i32) -> i32 {
     _ :: gpu_draw()

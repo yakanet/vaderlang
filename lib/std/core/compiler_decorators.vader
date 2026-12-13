@@ -42,13 +42,14 @@ export comptime :: decorator(.Expression) {}
 /// Declares a bodyless function supplied across the FFI, by a C library or the
 /// running process, or imported from a component interface by a WASM build.
 ///
-/// Pair it with `@c_header`, or a header of its library, so `cc` checks the call
-/// against the real prototype.
+/// A C library lists the headers that declare its functions, so that `cc` checks
+/// each call against the real prototype: an `@extern` of a library that lists
+/// none is an error.
 export extern :: decorator(.Function) {
     /// Where the function comes from: a C library, whose headers, archives and
-    /// platform libraries a native build adds, or a component interface, which a
-    /// WASM build imports. The running process when left out.
-    from:   CLibrary | WasmInterface = CLibrary { .name = "" }
+    /// platform libraries a native build adds (the running process when it has no
+    /// `name`), or a component interface, which a WASM build imports.
+    from:   CLibrary | WasmInterface
     /// The C symbol, or the function of the interface, the function's own name
     /// when left out.
     symbol: string = ""
@@ -99,13 +100,6 @@ export allow_unused :: decorator(.Function, .Struct, .Enum, .Trait, .Constant, .
 export target :: decorator(.Function) {
     /// The operating systems the body is for; none marks the declaration.
     ...oses: Os[]
-}
-
-/// Includes `header` instead of synthesising a prototype for an `@extern`
-/// function, so `cc` checks the call against the real declaration.
-export c_header :: decorator(.Function) {
-    /// Written as `#include` takes it: `"<math.h>"` or `"raylib.h"`.
-    header: string
 }
 
 /// What C does with a `@c` parameter, mostly through its address. Left out, the

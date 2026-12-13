@@ -3,20 +3,23 @@
 ## tests/snippets/extern_pointer_cells_typed
   FnDecl         main                 :: fn() -> i32
   FnDecl         name_colours         :: fn((CPointer | null)[], i32) -> void
-  expr 12:24    StringLitExpr  :: string
-  expr 12:8     DotVariantExpr :: CAccess
-  expr 17:33    SeqLitExpr     :: (CPointer | null)[]
-  expr 18:18    IdentExpr      :: (CPointer | null)[]
-  expr 18:5     CallExpr       :: void
-  expr 18:5     IdentExpr      :: fn((CPointer | null)[], i32) -> void
-  expr 20:17    IdentExpr      :: (CPointer | null)[]
-  expr 21:12    BinaryExpr     :: bool
-  expr 21:12    IdentExpr      :: CPointer | null
-  expr 21:9     IfExpr         :: void
-  expr 22:13    BinaryExpr     :: i32
-  expr 22:13    IdentExpr      :: i32
-  expr 25:13    StringLitExpr  :: string
-  expr 25:24    IdentExpr      :: i32
-  expr 25:5     CallExpr       :: void
-  expr 25:5     IdentExpr      :: fn(T) -> void
-  expr 9:11     StringLitExpr  :: string
+  ConstDecl      PROCESS              :: CLibrary
+  expr 13:24    StringLitExpr  :: string
+  expr 13:8     DotVariantExpr :: CAccess
+  expr 18:33    SeqLitExpr     :: (CPointer | null)[]
+  expr 19:18    IdentExpr      :: (CPointer | null)[]
+  expr 19:5     CallExpr       :: void
+  expr 19:5     IdentExpr      :: fn((CPointer | null)[], i32) -> void
+  expr 21:17    IdentExpr      :: (CPointer | null)[]
+  expr 22:12    BinaryExpr     :: bool
+  expr 22:12    IdentExpr      :: CPointer | null
+  expr 22:9     IfExpr         :: void
+  expr 23:13    BinaryExpr     :: i32
+  expr 23:13    IdentExpr      :: i32
+  expr 26:13    StringLitExpr  :: string
+  expr 26:24    IdentExpr      :: i32
+  expr 26:5     CallExpr       :: void
+  expr 26:5     IdentExpr      :: fn(T) -> void
+  expr 9:12     StructLitExpr  :: CLibrary
+  expr 9:34     SeqLitExpr     :: string[]
+  expr 9:35     StringLitExpr  :: string
