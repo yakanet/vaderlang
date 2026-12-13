@@ -137,6 +137,7 @@ walk_bodies :: fn(decls: AST.Decl[], typed: TypedProgram, diags: Diagnostic[]) -
     }
     for decl in decls.filter_is<AST.StructDecl>() {
         check_c_struct_source(decl, typed, diags)
+        check_c_pad_fields(decl, typed, diags)
     }
     settle_fn_references(typed, diags)
     zonk_module_tables(typed)

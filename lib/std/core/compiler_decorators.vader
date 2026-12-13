@@ -198,6 +198,22 @@ export c_struct :: decorator(.Struct) {
     name: string = ""
 }
 
+/// Marks a field of a `@c_struct` mirror as padding: it holds the place of a C
+/// member that only shifts the next ones, whatever C names it. It counts in the
+/// layout, and nothing copies it to or from C; the offset of the field after it
+/// checks its place.
+///
+/// ```
+/// @c_struct(FILE_SYSTEM, "struct stat")
+/// Stat :: struct {
+///     st_rdev: u64 = 0
+///     @c_pad
+///     pad:     u64 = 0
+///     st_size: i64 = 0
+/// }
+/// ```
+export c_pad :: decorator(.Field) {}
+
 /// Generates the enum's `Display`: each variant renders as its own name. An
 /// `implements Display` written beside it is an error.
 export displayable :: decorator(.Enum) {}

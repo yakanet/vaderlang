@@ -531,12 +531,14 @@ parse_struct_type_bc :: fn(rest: string) -> BcStruct | DirectiveError {
                     }
                 }
                 fname :: pt.byte_slice(0, colon).trim()
-                tidtext :: pt.byte_slice(colon + 1, pt.byte_len()).trim()
+                typed_text :: pt.byte_slice(colon + 1, pt.byte_len()).trim()
+                c_pad :: typed_text.ends_with(":pad")
+                tidtext :: typed_text.trim_suffix(":pad")
                 tid :: parse_int_in_base(tidtext, 10) else {
                     detail :: "field `${fname}` type index \"${tidtext}\" is not a number"
                     return DirectiveError { .reason = "struct `${name}`: ${detail}" }
                 }
-                fields.push(BcField { .name = fname, .type_index = i32(tid) })
+                fields.push(BcField { .name = fname, .type_index = i32(tid), .c_pad })
             }
         }
     }
@@ -1210,6 +1212,18 @@ vt_or_void :: fn(name: string) -> ValType {
 // ---- tests ----------------------------------------------------------------
 
 import "std/testing"
+
+@test
+test_parse_struct_type_bc_reads_a_padding_field :: fn() -> void {
+    parsed :: parse_struct_type_bc("struct Gap as \"struct gap\" { a:2,hole:2:pad,b:5 }")
+    if parsed !is BcStruct {
+        assert(false, parsed.reason)
+        return
+    }
+    assert(!parsed.fields[0].c_pad && !parsed.fields[2].c_pad, "the fields around it")
+    assert(parsed.fields[1].c_pad, "the `:pad` after the type index")
+    assert_eq(parsed.fields[1].type_index, 2)
+}
 
 @test
 test_parse_struct_type_bc_mirror_headers :: fn() -> void {

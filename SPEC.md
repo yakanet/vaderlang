@@ -3674,6 +3674,7 @@ Decorators are written with `@`. The compiler's own, in the table below, are ins
 | `@c(.Writes, length = n, free_with = f, type = "t")` | parameter or result of an `@extern` fn | What C does with the value: reads or writes it by address, fills an output, takes back a resource, how long an array is, who frees what C hands out, its C spelling, the address that means no resource (§13) |
 | `@c_refused("reason")` | `@extern` fn | Keeps the declaration and refuses every use of it (§13) |
 | `@c_struct(LIBRARY)`, `@c_struct(LIBRARY, "struct name")` | struct | Mirrors a C struct (§13) that the library declares, under an optional C type name |
+| `@c_pad` | field of a `@c_struct` | Holds the place of a C padding member, whatever C names it (§13) |
 | `@main_thread` | `@extern` fn | The C function runs on the main thread only, out of reach of every task (§13) |
 | `@c_blocking` | `@extern` fn | The C function may wait on the world outside; its task parks during the call (§13) |
 | `@test` | top-level fn | Marks a test, run by `vader test` and left out by every other command (`docs/TOOLING.md` *Tests*) |
@@ -4235,6 +4236,20 @@ Each field is copied to and from the C member of the same name, which the C comp
 A mirrored field is a number, `bool`, `char`, `CPointer`, `CPointer | null`, an enum with a written width and no variant data, a resource (*`CResource`*), or another `@c_struct`. Any other field type, a plain struct included, is an error when the mirror crosses an `@extern`.
 
 A mirror is a contiguous leading prefix of the C struct: its members in order, from the first, none skipped. Lent by address, it may stop early, and the rest is ignored. Crossing by value, it names every member; the check misses only a member small enough to hide in the struct's tail padding.
+
+A member that only shifts the next ones, as glibc's `__pad1` in the `struct stat` of arm64, takes a field marked `@c_pad`. Its name is free, since systems name such a member differently (musl writes `__pad`): the field holds its place in the mirror, nothing copies it to or from C, and the offset of the field after it checks where it sits. It is an error on a field that is not a number, and on a struct that mirrors nothing.
+
+```vader
+@c_struct(FILE_SYSTEM, "struct stat")
+LinuxArm64Stat :: struct {
+    st_dev:  u64 = 0
+    // ...
+    st_rdev: u64 = 0
+    @c_pad
+    pad:     u64 = 0
+    st_size: i64 = 0
+}
+```
 
 A native build checks each mirror against the header, and fails when:
 

@@ -205,9 +205,7 @@ remap_type :: fn(t: BcType, remap: i32[]) -> BcType = match t {
     is BcStruct -> {
         fields: BcField[]: []
         for f in t.fields {
-            fields.push(BcField {
-                .name = f.name, .type_index = remap_idx(remap, f.type_index),
-            })
+            fields.push(BcField { ...f, .type_index = remap_idx(remap, f.type_index) })
         }
         BcStruct { ...t, .fields }
     }

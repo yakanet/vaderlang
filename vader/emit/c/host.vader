@@ -309,7 +309,11 @@ push_member_copies :: fn(
     if depth >= NEST_CAP {
         return
     }
+    // A `@c_pad` field names no C member: C keeps whatever its padding holds.
     for f in fields {
+        if f.c_pad {
+            continue
+        }
         c_member :: CMember { .base = c_expr, .member = c_field_name(f) }
         v_member :: CMember { .base = v_expr, .member = "f_${f.name}", .arrow = true }
         nested :: nested_mirror(f, types)
@@ -505,6 +509,11 @@ push_leaf_asserts :: fn(
     layout :: c_struct_layout(fields, types)
     for i in 0..<fields.len() {
         f :: fields[i]
+        // A `@c_pad` field names no C member: the offset of the next field
+        // pins its place.
+        if f.c_pad {
+            continue
+        }
         cf :: "${c_prefix}${c_field_name(f)}"
         at :: base + layout.offsets[i]
         nested :: nested_mirror(f, types)

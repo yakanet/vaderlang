@@ -21,6 +21,7 @@ export CompilerDecorator :: enum(DecoratorName) {
     Assert      { .text = "assert" },
     C           { .text = "c" },
     CBlocking   { .text = "c_blocking" },
+    CPad        { .text = "c_pad" },
     CRefused    { .text = "c_refused" },
     CStruct     { .text = "c_struct" },
     Comptime    { .text = "comptime" },
@@ -49,6 +50,7 @@ export compiler_decorator_named :: fn(name: string) -> CompilerDecorator | null 
     "assert"       -> .Assert
     "c"            -> .C
     "c_blocking"   -> .CBlocking
+    "c_pad"        -> .CPad
     "c_refused"    -> .CRefused
     "c_struct"     -> .CStruct
     "comptime"     -> .Comptime

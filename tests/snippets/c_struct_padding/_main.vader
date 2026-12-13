@@ -1,0 +1,36 @@
+// `@c_pad`: a mirror holds the place of a C padding member under a name of its
+// own. The native build neither copies nor asserts it, so `hole` and `tail`
+// need not repeat `__reserved_a` and `__reserved_c`; the offsets of `b` and of
+// the end of the struct still check where they sit. The padding is not printed:
+// `vader run` hands C the block itself, and reads back what C wrote there.
+
+module "snippet"
+
+import "std/console"
+
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
+@c_struct(PROCESS, "struct gap")
+Gap :: struct {
+    a:    i32 = 0
+    @c_pad
+    hole: i32 = 0
+    b:    i64 = 0
+    c:    u32 = 0
+    @c_pad
+    tail: u32 = 0
+}
+
+@extern(PROCESS)
+fill_gap :: fn(@c(.Writes) g: Gap) -> void
+
+@extern(PROCESS)
+sum_gap :: fn(g: Gap) -> i64
+
+main :: fn() -> i32 {
+    g :: Gap {}
+    fill_gap(g)
+    println("a=${g.a} b=${g.b} c=${g.c}")
+    println("sum=${sum_gap(Gap { .a = 4, .b = 50, .c = 600 })}")
+    return 0
+}

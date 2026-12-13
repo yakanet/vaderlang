@@ -115,6 +115,8 @@ export CFGStructDecl :: struct {
 export CFGStructField :: struct {
     name: string
     type: Type
+    /// See `BcField.c_pad`.
+    c_pad: bool = false
 }
 
 export CFGParam :: struct {

@@ -295,6 +295,11 @@ format_fields :: fn(fields: BcField[]) -> string {
     for i in 0..<fields.len() {
         if i > 0 { sb.append(",") }
         sb.append("${fields[i].name}:${fields[i].type_index}")
+        // `@c_pad`: a `.virt` rebuilt into a binary copies and asserts the
+        // members the source build does.
+        if fields[i].c_pad {
+            sb.append(":pad")
+        }
     }
     return "${sb}"
 }

@@ -134,7 +134,7 @@ reserve_cfg_struct :: fn(s: CFGStructDecl, ctx: EmitterCtx) -> void {
         fields: BcField[]: []
         for f in s.fields {
             type_index :: intern_type(f.type, ctx)
-            fields.push(BcField { .name = f.name, .type_index })
+            fields.push(BcField { .name = f.name, .type_index, .c_pad = f.c_pad })
         }
         ctx.types[idx] = BcStruct {
             .name = s.mangled,
@@ -156,7 +156,7 @@ reserve_cfg_struct :: fn(s: CFGStructDecl, ctx: EmitterCtx) -> void {
     fields: BcField[]: []
     for f in s.fields {
         type_index :: intern_type(f.type, ctx)
-        fields.push(BcField { .name = f.name, .type_index })
+        fields.push(BcField { .name = f.name, .type_index, .c_pad = f.c_pad })
     }
     ctx.types[new_index] = BcStruct {
         .name = s.mangled,

@@ -387,6 +387,9 @@ export BcNominal :: struct {
 export BcField :: struct {
     name: string
     type_index: i32
+    /// `@c_pad`: a member of a mirror that only places the next ones. It counts
+    /// in the layout, and the native build neither copies nor asserts it.
+    c_pad: bool = false
 }
 
 /// Index of the scalar of stack class `val` in `types`, or `null` when the table

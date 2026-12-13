@@ -1,0 +1,23 @@
+// T3050: `@c_pad` holds the place of a C padding member, so it belongs on a
+// numeric field of a `@c_struct` mirror. `Plain` mirrors nothing, and `name`
+// is a `string`, whose bytes C would not lay out as Vader does.
+module "snippet"
+
+PROCESS :: CLibrary { .headers = ["<stdlib.h>"] }
+
+Plain :: struct {
+    @c_pad
+    hole: i32 = 0
+}
+
+@c_struct(PROCESS, "div_t")
+Division :: struct {
+    quot: i32 = 0
+    @c_pad
+    name: string = ""
+}
+
+@extern(PROCESS, "div")
+c_div :: fn(numerator: i32, denominator: i32) -> Division
+
+main :: fn() -> i32 = c_div(7, 2).quot + Plain {}.hole

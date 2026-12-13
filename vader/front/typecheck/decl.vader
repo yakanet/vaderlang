@@ -1069,6 +1069,36 @@ export check_c_struct_source :: fn(
     }
 }
 
+/// Check each `@c_pad` field of `decl`: T3050 on a struct that mirrors no C
+/// type, and on a field that is not a number, the only type whose bytes Vader
+/// and C lay out alike.
+///
+/// @param decl   a struct declaration.
+/// @param typed  the module.
+/// @param diags  where a refusal goes.
+export check_c_pad_fields :: fn(
+    decl: AST.StructDecl,
+    typed: TypedProgram,
+    diags: Diagnostic[],
+) -> void {
+    mirror :: AST.has_compiler_decorator(decl.decorators, .CStruct)
+    sym :: symbol_declared_at(typed.resolved, decl.name_span) else return
+    fields :: typed.struct_fields[sym.id] else return
+    for f in decl.fields {
+        written :: AST.find_compiler_decorator(f.decorators, .CPad) else continue
+        if !mirror {
+            detail :: "`@c_pad` on `${f.name}`, but `${decl.name}` mirrors no C struct"
+            diags.push(typecheck_error(.InvalidExternDecl, written.span, detail))
+            continue
+        }
+        info :: fields[f.name] else continue
+        if !is_numeric(info.ty) {
+            detail :: "`@c_pad` field `${f.name}` of `${decl.name}` is a `${display_type(info.ty)}` ; padding is a number"
+            diags.push(typecheck_error(.InvalidExternDecl, f.ty.span, detail))
+        }
+    }
+}
+
 // The constant `argument` names as the source of a C declaration: null when it
 // names none, reported when it is no constant. `wanted` names the types a source
 // may have, `example` shows one written. A constant whose value failed to type is

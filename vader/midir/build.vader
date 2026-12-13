@@ -255,9 +255,14 @@ fn_metadata :: fn(d: LoweredFnDecl) -> FnMetadata {
 }
 
 make_struct_decl :: fn(d: LoweredStructDecl) -> CFGStructDecl {
+    origin :: origin_struct(d)
     fields: CFGStructField[]: []
     for f in d.fields {
-        fields.push(CFGStructField { .name = f.name, .type = f.type })
+        fields.push(CFGStructField {
+            .name = f.name,
+            .type = f.type,
+            .c_pad = is_padding(origin, f.name),
+        })
     }
     return CFGStructDecl {
         .mangled = d.mangled,
@@ -269,12 +274,32 @@ make_struct_decl :: fn(d: LoweredStructDecl) -> CFGStructDecl {
 // The headers of the library the `@c_struct` of `d` names, which declare the C
 // type it mirrors: empty for any other struct.
 mirror_headers :: fn(d: LoweredStructDecl, libraries: Map<i64, CLibrary>) -> string[] {
-    decl :: d.origin.decl
-    if decl !is StructDecl {
-        return []
-    }
+    decl :: origin_struct(d) else return []
     library :: libraries[decl.id] else return []
     return library.headers
+}
+
+// The struct declaration `d` was lowered from, null for a synthesised one.
+origin_struct :: fn(d: LoweredStructDecl) -> StructDecl | null {
+    decl :: d.origin.decl
+    if decl is StructDecl {
+        return decl
+    }
+    return null
+}
+
+// Whether the field `name` of `origin` is written `@c_pad`, which only a mirror
+// has.
+is_padding :: fn(origin: StructDecl | null, name: string) -> bool {
+    if origin == null {
+        return false
+    }
+    for f in origin.fields {
+        if f.name == name {
+            return has_compiler_decorator(f.decorators, .CPad)
+        }
+    }
+    return false
 }
 
 make_extern_decl :: fn(d: LoweredFnDecl, lp: LoweredProject) -> CFGExternDecl {
