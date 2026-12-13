@@ -22,15 +22,15 @@ bc :: import "vader/core/bytecode"
 import "std/abort"
 import "std/iter"
 import "std/target"
-import "system/runtime"
+Rt :: import "system/runtime"
 import "vader/core/mangle"
 
-@extern(VADER_RUNTIME, "vader_vm_set_callback_entry")
+@extern(Rt.VADER_RUNTIME, "vader_vm_set_callback_entry")
 set_callback_entry :: fn(
     entry: fn(i64, i64, i64, i64, i64, i64, i64, f64, f64, f64, f64, f64, f64) -> i64,
 ) -> void
 
-@extern(VADER_RUNTIME, "vader_vm_callback_slot")
+@extern(Rt.VADER_RUNTIME, "vader_vm_callback_slot")
 callback_slot :: fn(slot: i64, name: string) -> i64
 
 // How many slots each pool holds: `VADER_VM_CALLBACK_SLOTS`.
