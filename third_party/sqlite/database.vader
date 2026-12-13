@@ -1,0 +1,212 @@
+// third_party/sqlite/database: a small Vader layer over the SQLite binding.
+//
+// A database and a statement are the resources of `sqlite.vader` under shorter
+// names; a failure is a `SqliteError` holding SQLite's code and message instead
+// of a code to compare. A value is bound by one `bind`, whatever its type, and a
+// string is always copied by SQLite (`SQLITE_TRANSIENT`), as a Vader string lives
+// only for the call. Nothing is closed on its own: `defer db.close()` and
+// `defer statement.finalize()` do, as in C.
+
+module "sqlite"
+
+/// A connection to a database, opened by `open_database`.
+@alias
+export Database :: Sqlite3
+
+/// A compiled SQL statement, made by `prepare`. While its rows are walked, it is
+/// also the row being read.
+@alias
+export Statement :: Sqlite3Stmt
+
+/// A call SQLite refused: its result code and its message.
+export SqliteError :: struct {
+    /// The result code, `SQLITE_ERROR`, `SQLITE_CONSTRAINT`, ...
+    code:    i32
+    message: string
+}
+
+SqliteError implements Error {
+    message :: fn(self) -> string = "${self.message} (code ${self.code})"
+}
+
+// The error `code` reported on `db`, with the message SQLite holds for it.
+failure :: fn(db: Database, code: i32) = SqliteError { .code, .message = db.sqlite3_errmsg() }
+
+// The error `code` reported on the database of `statement`.
+statement_failure :: fn(statement: Statement, code: i32) =
+    failure(statement.sqlite3_db_handle(), code)
+
+/// Open the database at `path`, creating it when it does not exist.
+///
+/// @param path   a file name, or `":memory:"` for a database that lives in memory
+///               until it is closed.
+/// @return       the open database, to close with `close`.
+/// @error        `SqliteError` when the file cannot be opened or is no database.
+/// @example
+///   # import "std/abort"
+///   db :: open_database(":memory:") else panic(db.message())
+///   defer db.close()
+export open_database :: fn(path: string) -> Database | SqliteError {
+    [code, db] :: sqlite3_open_v2(path, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, null)
+    if db == null {
+        return SqliteError { .code, .message = "out of memory" }
+    }
+    if code != SQLITE_OK {
+        error :: failure(db, code)
+        db.sqlite3_close_v2()
+        return error
+    }
+    return db
+}
+
+/// Close `db`. Its statements not finalized yet keep it open until they are.
+///
+/// @param db  the database to close.
+export close :: fn(db: Database) -> void {
+    db.sqlite3_close_v2()
+}
+
+/// Run `sql`, one or more statements whose rows, if any, are dropped.
+///
+/// @param db   the database.
+/// @param sql  the statements, separated by `;`.
+/// @error      `SqliteError` from the first statement that fails.
+export execute :: fn(db: Database, sql: string) -> void | SqliteError {
+    [code, message] :: db.sqlite3_exec(sql, null, null)
+    if code != SQLITE_OK {
+        return SqliteError { .code, .message = message else db.sqlite3_errmsg() }
+    }
+}
+
+/// Compile the first statement of `sql`.
+///
+/// @param db   the database.
+/// @param sql  the statement; `?1`, `?2`, ... mark the values `bind` gives it.
+/// @return     the statement, to finalize with `finalize`.
+/// @error      `SqliteError` when `sql` does not compile.
+export prepare :: fn(db: Database, sql: string) -> Statement | SqliteError {
+    tail: (CPointer | null)[]: [null]
+    [code, statement] :: db.sqlite3_prepare_v2(sql, -1, tail)
+    if code != SQLITE_OK {
+        return failure(db, code)
+    }
+    if statement == null {
+        return SqliteError { .code, .message = "no statement in `${sql}`" }
+    }
+    return statement
+}
+
+/// Free `statement`.
+///
+/// @param statement  the statement, used no more afterwards.
+export finalize :: fn(statement: Statement) -> void {
+    statement.sqlite3_finalize()
+}
+
+/// Give the parameter `index` of `statement` the value `value`, `null` being
+/// SQL's `NULL`.
+///
+/// @param statement  the statement, before its first `step` or after a `reset`.
+/// @param index      the parameter, `1` for `?1`.
+/// @param value      the value; a string is copied.
+/// @error            `SqliteError` when `index` names no parameter.
+export bind :: fn(
+    statement: Statement,
+    index: i32,
+    value: string | i64 | f64 | null,
+) -> void | SqliteError {
+    code :: match value {
+        is string -> statement.sqlite3_bind_text(index, value, -1, SQLITE_TRANSIENT)
+        is i64    -> statement.sqlite3_bind_int64(index, value)
+        is f64    -> statement.sqlite3_bind_double(index, value)
+        is null   -> statement.sqlite3_bind_null(index)
+    }
+    if code != SQLITE_OK {
+        return statement_failure(statement, code)
+    }
+}
+
+/// Run `statement` to its next row.
+///
+/// @param statement  the statement.
+/// @return           true when a row is ready to read, false when the statement
+///                   has run to its end.
+/// @error            `SqliteError` when the statement fails.
+export step :: fn(statement: Statement) -> bool | SqliteError {
+    code :: statement.sqlite3_step()
+    if code == SQLITE_ROW {
+        return true
+    }
+    if code == SQLITE_DONE {
+        return false
+    }
+    return statement_failure(statement, code)
+}
+
+/// Bring `statement` back to before its first `step`, its values bound still.
+///
+/// @param statement  the statement to run again.
+export reset :: fn(statement: Statement) -> void {
+    statement.sqlite3_reset()
+}
+
+/// The rows of a statement, each one the statement itself, read before the
+/// next. A failure is an element of its own, after which the walk ends.
+export Rows :: struct {
+    statement:        Statement
+    @internal failed: bool = false
+}
+
+Rows implements Iterator<Statement | SqliteError> {
+    next :: fn(self) -> Statement | SqliteError | Stop {
+        if self.failed {
+            return Stop {}
+        }
+        more :: self.statement.step() else {
+            self.failed = true
+            return more
+        }
+        if !more {
+            return Stop {}
+        }
+        return self.statement
+    }
+}
+
+/// Walk the rows `statement` yields.
+///
+/// @param statement  the statement, its values bound.
+/// @example
+///   # import "std/abort"
+///   # import "std/console"
+///   # db :: open_database(":memory:") else panic(db.message())
+///   query :: db.prepare("SELECT 'one', 1") else panic(query.message())
+///   defer query.finalize()
+///   for row in query.rows() {
+///       if row is SqliteError {
+///           panic(row.message())
+///       }
+///       println("${row.text(0) else "?"} ${row.integer(1)}")
+///   }
+export rows :: fn(statement: Statement) -> Rows = Rows { .statement }
+
+/// The column `column` of the current row as text, `null` for SQL's `NULL`.
+///
+/// @param statement  the statement, on a row.
+/// @param column     the column, `0` for the first.
+export text :: fn(statement: Statement, column: i32) -> string | null =
+    statement.sqlite3_column_text(column)
+
+/// The column `column` of the current row as an integer, `0` for SQL's `NULL`.
+///
+/// @param statement  the statement, on a row.
+/// @param column     the column, `0` for the first.
+export integer :: fn(statement: Statement, column: i32) -> i64 =
+    statement.sqlite3_column_int64(column)
+
+/// The column `column` of the current row as a float, `0` for SQL's `NULL`.
+///
+/// @param statement  the statement, on a row.
+/// @param column     the column, `0` for the first.
+export real :: fn(statement: Statement, column: i32) -> f64 =
+    statement.sqlite3_column_double(column)

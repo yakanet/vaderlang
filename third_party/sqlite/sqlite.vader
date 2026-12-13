@@ -6,7 +6,8 @@
 // sqlite3.h is read in: an edit anywhere here stays, and what the header adds
 // lands under `added by cimport`. The library block, the two resources, the
 // parameters marked with `@c`, the two destructor sentinels and the parameters
-// that take them are written by hand; the rest is cimport's output.
+// that take them, and the results of `sqlite3_errmsg` and `sqlite3_db_handle`,
+// which are never NULL, are written by hand; the rest is cimport's output.
 //
 // SQLite ships as a static archive, which the VM's trampolines do not reach:
 // under `vader run` every call goes through an adapter compiled with `cc`
@@ -1014,7 +1015,7 @@ export sqlite3_errcode :: fn(db: Sqlite3) -> i32
 export sqlite3_extended_errcode :: fn(db: Sqlite3) -> i32
 
 @extern(SQLITE, "sqlite3_errmsg")
-export sqlite3_errmsg :: fn(arg0: Sqlite3) -> string | null
+export sqlite3_errmsg :: fn(arg0: Sqlite3) -> string
 
 @extern(SQLITE, "sqlite3_errmsg16")
 export sqlite3_errmsg16 :: fn(arg0: Sqlite3) -> CPointer | null
@@ -1395,7 +1396,7 @@ export sqlite3_win32_set_directory16 :: fn(type_value: u64, z_value: CPointer | 
 export sqlite3_get_autocommit :: fn(arg0: Sqlite3) -> i32
 
 @extern(SQLITE, "sqlite3_db_handle")
-export sqlite3_db_handle :: fn(arg0: Sqlite3Stmt) -> Sqlite3 | null
+export sqlite3_db_handle :: fn(arg0: Sqlite3Stmt) -> @c(.Lent) Sqlite3
 
 @extern(SQLITE, "sqlite3_db_name")
 export sqlite3_db_name :: fn(db: Sqlite3, n: i32) -> string | null

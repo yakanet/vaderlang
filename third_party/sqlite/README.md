@@ -8,6 +8,10 @@ it: the binding `sqlite.vader`, SQLite's header, and a static archive per target
 edited since; a new header is read in with
 `cimport --update=third_party/sqlite/sqlite.vader`, which keeps what is written
 there and adds what the header declares anew (`tools/cimport/README.md`).
+`database.vader`, written by hand, is a small layer over it in the same module:
+`Database` and `Statement`, one `bind` for every value, rows walked by `for`,
+and failures returned as `SqliteError`. What it leaves out is called through
+the binding on the same values.
 
 A project reaches it by naming the toolchain's `third_party/` folder in its
 `vader.json`:
