@@ -12,7 +12,7 @@ typedef struct vader_struct___Tuple_2_6a15c9be4dad7d04_t vader_struct___Tuple_2_
 typedef struct vader_struct___Tuple_2_864b311187fca879_t vader_struct___Tuple_2_864b311187fca879_t;
 typedef struct vader_struct___Tuple_2_9c27202d7e8e2320_t vader_struct___Tuple_2_9c27202d7e8e2320_t;
 typedef struct vader_struct___Tuple_2_c40319dcec665bde_t vader_struct___Tuple_2_c40319dcec665bde_t;
-typedef struct vader_struct___Tuple_Array_u32_u32_6fc96a7e_t vader_struct___Tuple_Array_u32_u32_6fc96a7e_t;
+typedef struct vader_struct___Tuple_Array_u32_u32_c13d5104_t vader_struct___Tuple_Array_u32_u32_c13d5104_t;
 typedef struct vader_struct___Tuple_i32_i32_3103e027_t vader_struct___Tuple_i32_i32_3103e027_t;
 typedef struct vader_struct___Tuple_i64_i64_f049c617_t vader_struct___Tuple_i64_i64_f049c617_t;
 typedef struct vader_struct___Tuple_i64_i64_i64_2cc25dbf_t vader_struct___Tuple_i64_i64_i64_2cc25dbf_t;
@@ -752,6 +752,7 @@ typedef struct vader_struct_vader_core_bytecode$BufferNew_t vader_struct_vader_c
 typedef struct vader_struct_vader_core_bytecode$BufferToString_t vader_struct_vader_core_bytecode$BufferToString_t;
 typedef struct vader_struct_vader_core_bytecode$BufferWriteString_t vader_struct_vader_core_bytecode$BufferWriteString_t;
 typedef struct vader_struct_vader_core_bytecode$BytecodeModule_t vader_struct_vader_core_bytecode$BytecodeModule_t;
+typedef struct vader_struct_vader_core_bytecode$CArrayMember_t vader_struct_vader_core_bytecode$CArrayMember_t;
 typedef struct vader_struct_vader_core_bytecode$CLayout_t vader_struct_vader_core_bytecode$CLayout_t;
 typedef struct vader_struct_vader_core_bytecode$Call_t vader_struct_vader_core_bytecode$Call_t;
 typedef struct vader_struct_vader_core_bytecode$CallImport_t vader_struct_vader_core_bytecode$CallImport_t;
@@ -1557,6 +1558,7 @@ typedef struct vader_struct_vader_support_target$AllTargets_t vader_struct_vader
 typedef struct vader_struct_vader_support_target$HostBodies_t vader_struct_vader_support_target$HostBodies_t;
 typedef struct vader_struct_vader_support_target$Target_t vader_struct_vader_support_target$Target_t;
 typedef struct vader_struct_vader_vm$ArrayVal_t vader_struct_vader_vm$ArrayVal_t;
+typedef struct vader_struct_vader_vm$ArrayView_t vader_struct_vader_vm$ArrayView_t;
 typedef struct vader_struct_vader_vm$Binding_t vader_struct_vader_vm$Binding_t;
 typedef struct vader_struct_vader_vm$Blocks_t vader_struct_vader_vm$Blocks_t;
 typedef struct vader_struct_vader_vm$CopyWalk_t vader_struct_vader_vm$CopyWalk_t;
@@ -1638,7 +1640,7 @@ struct vader_struct___Tuple_2_c40319dcec665bde_t {
 	void* f__0;
 	vader_string_t f__1;
 };
-struct vader_struct___Tuple_Array_u32_u32_6fc96a7e_t {
+struct vader_struct___Tuple_Array_u32_u32_c13d5104_t {
 	vader_obj_header_t header;
 	void* f__0;
 	uint32_t f__1;
@@ -6427,6 +6429,9 @@ struct vader_struct_vader_core_bytecode$BcAggregateData_t {
 struct vader_struct_vader_core_bytecode$BcArray_t {
 	vader_obj_header_t header;
 	int32_t f_element;
+	uint8_t f_kind;
+	int64_t f_length;
+	int32_t f_held;
 };
 struct vader_struct_vader_core_bytecode$BcExport_t {
 	vader_obj_header_t header;
@@ -6604,6 +6609,11 @@ struct vader_struct_vader_core_bytecode$BytecodeModule_t {
 	void* f_impl_table;
 	void* f_vtables;
 	void* f_globals;
+};
+struct vader_struct_vader_core_bytecode$CArrayMember_t {
+	vader_obj_header_t header;
+	int64_t f_length;
+	uint8_t f_element;
 };
 struct vader_struct_vader_core_bytecode$CLayout_t {
 	vader_obj_header_t header;
@@ -11584,6 +11594,11 @@ struct vader_struct_vader_vm$ArrayVal_t {
 	void* f_elements;
 	void* f_raw;
 };
+struct vader_struct_vader_vm$ArrayView_t {
+	vader_obj_header_t header;
+	int32_t f_type_id;
+	void* f_elements;
+};
 struct vader_struct_vader_vm$Binding_t {
 	vader_obj_header_t header;
 	void* f_state;
@@ -12383,6 +12398,7 @@ void* std_core$clone__i64(void* l0);
 void* std_core$clone__std_collections_Map_string__vader_front_typecheck_StructFieldInfo_(void* l0);
 void* std_core$clone__string(void* l0);
 void* std_core$clone__string__(void* l0);
+void* std_core$clone__toolchain_ast_AssignStmt___toolchain_ast_BreakStmt___toolchain_ast_ContinueStmt___toolchain_ast_DeferStmt___toolchain_ast_DestructureAssignStmt___toolchain_ast_ExprStmt___toolchain_ast_ForStmt___toolchain_ast_LetStmt___toolchain_ast_ReturnStmt___toolchain_ast_YieldStmt(void* l0);
 void* std_core$clone__toolchain_ast_FnDecl(void* l0);
 void* std_core$clone__toolchain_ast_StructDecl(void* l0);
 void* std_core$clone__toolchain_ast_TraitDecl(void* l0);
@@ -12406,13 +12422,19 @@ void* std_core$clone__vader_front_typecheck_StructSpreads(void* l0);
 void* std_core$clone__vader_front_typecheck_TypeParamBound(void* l0);
 void* std_core$clone__vader_front_typecheck_TypedProgram(void* l0);
 void* std_core$clone__vader_lower_PendingFnInstance(void* l0);
+void* std_core$clone__vader_lower_ir_LoweredArrayLen___vader_lower_ir_LoweredArrayLit___vader_lower_ir_LoweredArrayPush___vader_lower_ir_LoweredArraySlice___vader_lower_ir_LoweredBinary___vader_lower_ir_LoweredBlock___vader_lower_ir_LoweredBoolLit___vader_lower_ir_LoweredCall___vader_lower_ir_LoweredCast___vader_lower_ir_LoweredCellGet___vader_lower_ir_LoweredCellNew___vader_lower_ir_LoweredCharLit___vader_lower_ir_LoweredDataConst___vader_lower_ir_LoweredFieldAccess___vader_lower_ir_LoweredFloatLit___vader_lower_ir_LoweredGlobalGet___vader_lower_ir_LoweredIdent___vader_lower_ir_LoweredIf___vader_lower_ir_LoweredIndex___vader_lower_ir_LoweredIntLit___vader_lower_ir_LoweredIntrinsicCall___vader_lower_ir_LoweredMakeClosure___vader_lower_ir_LoweredNullLit___vader_lower_ir_LoweredStringLit___vader_lower_ir_LoweredStructLit___vader_lower_ir_LoweredTypeCheck___vader_lower_ir_LoweredTypeConst___vader_lower_ir_LoweredUnary___vader_lower_ir_LoweredUnionField___vader_lower_ir_LoweredUnreachable___vader_lower_ir_LoweredVirtualCall(void* l0);
+void* std_core$clone__vader_midir$LocalId(void* l0);
 void* std_core$clone__vader_midir_ranges_RangeSite(void* l0);
-void* std_core$clone__vader_vm_ArrayVal___vader_vm_BoolVal___vader_vm_CharVal___vader_vm_F64Val___vader_vm_FnVal___vader_vm_I32Val___vader_vm_I64Val___vader_vm_NominalVal___vader_vm_NullVal___vader_vm_ObjVal___vader_vm_StringVal___vader_vm_StructVal___vader_vm_TypeVal___vader_vm_VoidVal(void* l0);
+void* std_core$clone__vader_vm_ArrayVal___vader_vm_ArrayView___vader_vm_BoolVal___vader_vm_CharVal___vader_vm_F64Val___vader_vm_FnVal___vader_vm_I32Val___vader_vm_I64Val___vader_vm_NominalVal___vader_vm_NullVal___vader_vm_ObjVal___vader_vm_StringVal___vader_vm_StructVal___vader_vm_TypeVal___vader_vm_VoidVal(void* l0);
 void* std_core$clone__vader_vm_GuestThread(void* l0);
 void std_core$codepoint_at_byte(vader_string_t l0, int64_t l1, uint32_t* __o0, int64_t* __o1);
 bool std_core$content_equals__string(void* l0, void* l1);
 bool std_core$content_equals__vader_midir$LocalId(void* l0, void* l1);
 void std_core$decode_tail(vader_string_t l0, uint8_t l1, int64_t l2, uint32_t* __o0, int64_t* __o1);
+void std_core$drop_last__i32(void* l0);
+void std_core$drop_last__vader_core_bytecode_ArrayClear___vader_core_bytecode_ArrayCopy___vader_core_bytecode_ArrayGet___vader_core_bytecode_ArrayLen___vader_core_bytecode_ArrayNew___vader_core_bytecode_ArrayPush___vader_core_bytecode_ArrayPushAll___vader_core_bytecode_ArrayRemoveLast___vader_core_bytecode_ArrayRepeat___vader_core_bytecode_ArrayReserve___vader_core_bytecode_ArraySet___vader_core_bytecode_ArraySlice___vader_core_bytecode_BitsToF32___vader_core_bytecode_BitsToF64___vader_core_bytecode_Block___vader_core_bytecode_BoolConst___vader_core_bytecode_BoolEq___vader_core_bytecode_BoolNe___vader_core_bytecode_BoolNot___vader_core_bytecode_Branch___vader_core_bytecode_BranchIf___vader_core_bytecode_BufferNew___vader_core_bytecode_BufferToString___vader_core_bytecode_BufferWriteString___vader_core_bytecode_Call___vader_core_bytecode_CallImport___vader_core_bytecode_CallIndirect___vader_core_bytecode_CharConst___vader_core_bytecode_CheckedArith___vader_core_bytecode_CheckedNeg___vader_core_bytecode_Convert___vader_core_bytecode_DataConst___vader_core_bytecode_DeferPopExec___vader_core_bytecode_DeferPush___vader_core_bytecode_Drop___vader_core_bytecode_Else___vader_core_bytecode_End___vader_core_bytecode_F32Add___vader_core_bytecode_F32Div___vader_core_bytecode_F32Mul___vader_core_bytecode_F32Sub___vader_core_bytecode_F32ToBits___vader_core_bytecode_F64Add___vader_core_bytecode_F64Const___vader_core_bytecode_F64Div___vader_core_bytecode_F64Eq___vader_core_bytecode_F64Ge___vader_core_bytecode_F64Gt___vader_core_bytecode_F64Le___vader_core_bytecode_F64Lt___vader_core_bytecode_F64Mul___vader_core_bytecode_F64Ne___vader_core_bytecode_F64Neg___vader_core_bytecode_F64Sub___vader_core_bytecode_F64ToBits___vader_core_bytecode_FnAddr___vader_core_bytecode_FnRef___vader_core_bytecode_GlobalGet___vader_core_bytecode_GlobalSet___vader_core_bytecode_I32Add___vader_core_bytecode_I32BitAnd___vader_core_bytecode_I32BitNot___vader_core_bytecode_I32BitOr___vader_core_bytecode_I32BitXor___vader_core_bytecode_I32Const___vader_core_bytecode_I32Div___vader_core_bytecode_I32Eq___vader_core_bytecode_I32Ge___vader_core_bytecode_I32Gt___vader_core_bytecode_I32Le___vader_core_bytecode_I32Lt___vader_core_bytecode_I32Mod___vader_core_bytecode_I32Mul___vader_core_bytecode_I32Ne___vader_core_bytecode_I32Neg___vader_core_bytecode_I32Shl___vader_core_bytecode_I32Shr___vader_core_bytecode_I32ShrU___vader_core_bytecode_I32Sub___vader_core_bytecode_I64Add___vader_core_bytecode_I64BitAnd___vader_core_bytecode_I64BitNot___vader_core_bytecode_I64BitOr___vader_core_bytecode_I64BitXor___vader_core_bytecode_I64Const___vader_core_bytecode_I64Div___vader_core_bytecode_I64Eq___vader_core_bytecode_I64Ge___vader_core_bytecode_I64Gt___vader_core_bytecode_I64Le___vader_core_bytecode_I64Lt___vader_core_bytecode_I64Mod___vader_core_bytecode_I64Mul___vader_core_bytecode_I64Ne___vader_core_bytecode_I64Neg___vader_core_bytecode_I64Shl___vader_core_bytecode_I64Shr___vader_core_bytecode_I64ShrU___vader_core_bytecode_I64Sub___vader_core_bytecode_If___vader_core_bytecode_LoadSlotF64___vader_core_bytecode_LoadSlotI32___vader_core_bytecode_LoadSlotI64___vader_core_bytecode_LoadU8___vader_core_bytecode_LocalGet___vader_core_bytecode_LocalSet___vader_core_bytecode_LocalTee___vader_core_bytecode_Loop___vader_core_bytecode_MakeClosure___vader_core_bytecode_MemoryCopy___vader_core_bytecode_NullConst___vader_core_bytecode_RefCast___vader_core_bytecode_RefEq___vader_core_bytecode_RefNe___vader_core_bytecode_Retag___vader_core_bytecode_Return___vader_core_bytecode_SizeOfType___vader_core_bytecode_StoreSlotF64___vader_core_bytecode_StoreSlotI32___vader_core_bytecode_StoreSlotI64___vader_core_bytecode_StoreU8___vader_core_bytecode_StringByteAt___vader_core_bytecode_StringByteLen___vader_core_bytecode_StringByteSlice___vader_core_bytecode_StringCompare___vader_core_bytecode_StringConst___vader_core_bytecode_StringEq___vader_core_bytecode_StringHash___vader_core_bytecode_StringIsAscii___vader_core_bytecode_StringNe___vader_core_bytecode_StructGet___vader_core_bytecode_StructNew___vader_core_bytecode_StructSet___vader_core_bytecode_TypeCheck___vader_core_bytecode_TypeConst___vader_core_bytecode_U32Div___vader_core_bytecode_U32Ge___vader_core_bytecode_U32Gt___vader_core_bytecode_U32Le___vader_core_bytecode_U32Lt___vader_core_bytecode_U32Mod___vader_core_bytecode_U64Div___vader_core_bytecode_U64Ge___vader_core_bytecode_U64Gt___vader_core_bytecode_U64Le___vader_core_bytecode_U64Lt___vader_core_bytecode_U64Mod___vader_core_bytecode_UnionFieldGet___vader_core_bytecode_UnionFieldSet___vader_core_bytecode_Unreachable___vader_core_bytecode_VirtualCall___vader_core_bytecode_VoidConst(void* l0);
+void std_core$drop_last__vader_emit_c_ScopeKind(void* l0);
+void std_core$drop_last__vader_emit_c_StackExpr___vader_emit_c_StackLit___vader_emit_c_StackLocalRef___vader_emit_c_StackTemporary(void* l0);
 bool std_core$f32$Equals$equals$guard(float l0, vader_box_t l1);
 vader_string_t std_core$f64$Display$to_string(double l0);
 bool std_core$f64$Equals$equals$guard(double l0, vader_box_t l1);
@@ -12429,7 +12451,7 @@ void* std_core$filled__vader_front_effects_Reach(int64_t l0, void* l1);
 void* std_core$filled__vader_front_effects_Sending(int64_t l0, void* l1);
 void* std_core$filled__vader_front_effects_SingletonTouch__(int64_t l0, void* l1);
 void* std_core$filled__vader_midir_BlockId__(int64_t l0, void* l1);
-void* std_core$filled__vader_vm_ArrayVal___vader_vm_BoolVal___vader_vm_CharVal___vader_vm_F64Val___vader_vm_FnVal___vader_vm_I32Val___vader_vm_I64Val___vader_vm_NominalVal___vader_vm_NullVal___vader_vm_ObjVal___vader_vm_StringVal___vader_vm_StructVal___vader_vm_TypeVal___vader_vm_VoidVal(int64_t l0, void* l1);
+void* std_core$filled__vader_vm_ArrayVal___vader_vm_ArrayView___vader_vm_BoolVal___vader_vm_CharVal___vader_vm_F64Val___vader_vm_FnVal___vader_vm_I32Val___vader_vm_I64Val___vader_vm_NominalVal___vader_vm_NullVal___vader_vm_ObjVal___vader_vm_StringVal___vader_vm_StructVal___vader_vm_TypeVal___vader_vm_VoidVal(int64_t l0, void* l1);
 void* std_core$filled__vader_vm_Binding___null(int64_t l0, void* l1);
 void* std_core$filled_indexed__i32__(int64_t l0, void* l1);
 vader_string_t std_core$finish_buffer(void* l0, int64_t l1);
@@ -12781,6 +12803,7 @@ bool vader_core_bytecode$RuntimeService$Equals$equals$guard(uint8_t l0, vader_bo
 bool vader_core_bytecode$ValType$Equals$equals$guard(uint8_t l0, vader_box_t l1);
 uint8_t vader_core_bytecode$array_kind_from_name(vader_string_t l0);
 int32_t vader_core_bytecode$array_kind_index(uint8_t l0);
+vader_string_t vader_core_bytecode$array_kind_marker(uint8_t l0, int64_t l1);
 vader_string_t vader_core_bytecode$array_kind_name(uint8_t l0);
 uint8_t vader_core_bytecode$array_kind_of(void* l0);
 uint8_t vader_core_bytecode$array_kind_of_val(uint8_t l0);
@@ -12790,6 +12813,7 @@ int64_t vader_core_bytecode$bc_results_arity(void* l0);
 uint8_t vader_core_bytecode$bc_single_result(void* l0);
 int32_t vader_core_bytecode$bc_single_result_type(void* l0);
 vader_string_t vader_core_bytecode$bc_type_key(void* l0, int32_t l1);
+void vader_core_bytecode$c_array_member(void* l0, void* l1, int32_t* __o0, int64_t* __o1, uint8_t* __o2);
 vader_box_t vader_core_bytecode$c_field_val_type(void* l0, void* l1);
 vader_box_t vader_core_bytecode$c_field_width(void* l0, void* l1);
 vader_box_t vader_core_bytecode$c_result_type(void* l0);
@@ -12809,6 +12833,7 @@ vader_box_t vader_core_bytecode$entry_function_index(void* l0, vader_string_t l1
 int32_t vader_core_bytecode$find_string_array_type_id(void* l0);
 void* vader_core_bytecode$fn_at(void* l0, int32_t l1);
 vader_box_t vader_core_bytecode$framework_bundle(vader_string_t l0);
+int32_t vader_core_bytecode$held_type(void* l0, int32_t l1);
 vader_box_t vader_core_bytecode$import_intrinsic(bool l0, vader_string_t l1);
 vader_box_t vader_core_bytecode$import_service(bool l0, vader_string_t l1);
 vader_box_t vader_core_bytecode$intrinsic_id(vader_string_t l0);
@@ -12896,6 +12921,7 @@ vader_string_t vader_core_types$any_name(void* l0);
 bool vader_core_types$any_type(void* l0, void* l1);
 void* vader_core_types$array_backing(void* l0);
 bool vader_core_types$array_kind_fits(void* l0, void* l1);
+void* vader_core_types$array_kinds_meet(void* l0, void* l1);
 void* vader_core_types$bound_range(void* l0, void* l1);
 bool vader_core_types$boxes_as_representation(void* l0);
 vader_string_t vader_core_types$canonical_args_key(void* l0);
@@ -12973,6 +12999,7 @@ bool vader_core_types$mentions_infer_var(void* l0, int32_t l1);
 void* vader_core_types$mk_array(void* l0);
 void* vader_core_types$mk_distinct(void* l0, void* l1);
 void* vader_core_types$mk_dynamic_array(void* l0);
+void* vader_core_types$mk_fixed_array(void* l0, int64_t l1);
 void* vader_core_types$mk_fn(void* l0, void* l1, void* l2);
 void* vader_core_types$mk_fn_drop_self(void* l0);
 void* vader_core_types$mk_primitive(vader_string_t l0);
@@ -13023,8 +13050,8 @@ bool vader_core_types$type_contains_unresolved(void* l0);
 bool vader_core_types$type_list_equals(void* l0, void* l1);
 void* vader_core_types$type_to_target_symbol(void* l0);
 bool vader_core_types$types_overlap(void* l0, void* l1);
-void vader_core_types$unify_infer(void* l0, void* l1, void* l2, void* l3);
-void vader_core_types$unify_infer_each(void* l0, void* l1, void* l2, void* l3);
+void vader_core_types$unify_infer(void* l0, void* l1, void* l2, void* l3, bool l4);
+void vader_core_types$unify_infer_each(void* l0, void* l1, void* l2, void* l3, bool l4);
 void vader_core_types$unify_type_param(void* l0, void* l1, void* l2);
 void* vader_core_types$union_leftovers(void* l0, void* l1);
 void* vader_core_types$union_literal_candidates(void* l0, void* l1);
@@ -13187,7 +13214,7 @@ void vader_front_typecheck$check_late_bodies(void* l0, void* l1, void* l2);
 void* vader_front_typecheck$check_project_by_module(void* l0, void* l1);
 void* vader_front_typecheck$check_project_with_bodies(void* l0, void* l1);
 void vader_front_typecheck$collect_impls(void* l0, void* l1, void* l2, void* l3);
-bool vader_front_typecheck$copies_result(void* l0);
+bool vader_front_typecheck$copies_result(void* l0, void* l1);
 void* vader_front_typecheck$copy_length(void* l0, vader_box_t l1);
 vader_box_t vader_front_typecheck$counted_array_index(void* l0, int64_t l1);
 bool vader_front_typecheck$counts_a_copy(void* l0, int64_t l1);
@@ -13867,7 +13894,7 @@ void* toolchain_stage$BuildFiles$list_folder$$dispatch(vader_box_t recv, vader_b
 
 #include "bootstrap.imports.h"
 
-#define VADER_COMPTIME_ATOM_COUNT 4026u
+#define VADER_COMPTIME_ATOM_COUNT 4037u
 
 extern const vader_array_t vader_data_0;
 extern const vader_array_t vader_data_1;
