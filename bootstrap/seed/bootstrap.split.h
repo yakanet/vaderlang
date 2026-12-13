@@ -5287,6 +5287,8 @@ struct vader_struct_toolchain_ast$ArrayTypeExpr_t {
 	void* f_span;
 	int64_t f_id;
 	void* f_element;
+	uint8_t f_kind;
+	int64_t f_length;
 };
 struct vader_struct_toolchain_ast$AssertDecl_t {
 	vader_obj_header_t header;
@@ -7120,6 +7122,8 @@ struct vader_struct_vader_core_types$AnyType_t {
 struct vader_struct_vader_core_types$ArrayType_t {
 	vader_obj_header_t header;
 	void* f_element;
+	uint8_t f_kind;
+	int64_t f_length;
 };
 struct vader_struct_vader_core_types$DistinctType_t {
 	vader_obj_header_t header;
@@ -12623,6 +12627,7 @@ bool toolchain_ast$CompilerDecorator$Equals$equals$guard(uint8_t l0, vader_box_t
 bool toolchain_ast$CompilerIntrinsic$Equals$equals$guard(uint8_t l0, vader_box_t l1);
 uint8_t toolchain_ast$arg_kind(uint8_t l0, int64_t l1);
 void* toolchain_ast$argument_named(void* l0, vader_string_t l1, int64_t l2);
+vader_string_t toolchain_ast$array_suffix_text(uint8_t l0, int64_t l1);
 void* toolchain_ast$assign_places(void* l0);
 vader_string_t toolchain_ast$binary_op_symbol(uint8_t l0);
 void* toolchain_ast$body_source(void* l0);
@@ -12890,6 +12895,7 @@ bool vader_core_types$any_contains_type_param(void* l0);
 vader_string_t vader_core_types$any_name(void* l0);
 bool vader_core_types$any_type(void* l0, void* l1);
 void* vader_core_types$array_backing(void* l0);
+bool vader_core_types$array_kind_fits(void* l0, void* l1);
 void* vader_core_types$bound_range(void* l0, void* l1);
 bool vader_core_types$boxes_as_representation(void* l0);
 vader_string_t vader_core_types$canonical_args_key(void* l0);
@@ -13855,7 +13861,7 @@ void* toolchain_stage$BuildFiles$list_folder$$dispatch(vader_box_t recv, vader_b
 
 #include "bootstrap.imports.h"
 
-#define VADER_COMPTIME_ATOM_COUNT 4018u
+#define VADER_COMPTIME_ATOM_COUNT 4022u
 
 extern const vader_array_t vader_data_0;
 extern const vader_array_t vader_data_1;
