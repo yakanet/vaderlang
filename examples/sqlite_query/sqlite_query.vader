@@ -16,7 +16,7 @@ import "std/console"
 
 // Run `sql`, which returns no rows, and stop on an error.
 execute :: fn(db: Sqlite3, sql: string) -> void {
-    [code, message] :: sqlite3_exec(db, sql, null, null)
+    [code, message] :: db.sqlite3_exec(sql, null, null)
     if code != SQLITE_OK {
         panic("`${sql}` failed: ${message else "no message"}")
     }
@@ -25,9 +25,9 @@ execute :: fn(db: Sqlite3, sql: string) -> void {
 // Compile `sql` into a statement, and stop on an error.
 prepare :: fn(db: Sqlite3, sql: string) -> Sqlite3Stmt {
     tail: (CPointer | null)[]: [null]
-    [prepared, statement] :: sqlite3_prepare_v2(db, sql, -1, tail)
+    [prepared, statement] :: db.sqlite3_prepare_v2(sql, -1, tail)
     if prepared != SQLITE_OK || statement == null {
-        panic("cannot prepare `${sql}`: ${sqlite3_errmsg(db) else "no message"}")
+        panic("cannot prepare `${sql}`: ${db.sqlite3_errmsg() else "no message"}")
     }
     return statement
 }
@@ -35,12 +35,12 @@ prepare :: fn(db: Sqlite3, sql: string) -> Sqlite3Stmt {
 // Insert one planet, its name bound as a parameter: SQLite copies it
 // (`SQLITE_TRANSIENT`), the string living only for the call.
 insert_planet :: fn(db: Sqlite3, name: string, moons: i64) -> void {
-    statement :: prepare(db, "INSERT INTO planet VALUES (?1, ?2)")
-    defer sqlite3_finalize(statement)
-    bound :: sqlite3_bind_text(statement, 1, name, -1, SQLITE_TRANSIENT) == SQLITE_OK
-        && sqlite3_bind_int64(statement, 2, moons) == SQLITE_OK
-    if !bound || sqlite3_step(statement) != SQLITE_DONE {
-        panic("cannot insert ${name}: ${sqlite3_errmsg(db) else "no message"}")
+    statement :: db.prepare("INSERT INTO planet VALUES (?1, ?2)")
+    defer statement.sqlite3_finalize()
+    bound :: statement.sqlite3_bind_text(1, name, -1, SQLITE_TRANSIENT) == SQLITE_OK
+        && statement.sqlite3_bind_int64(2, moons) == SQLITE_OK
+    if !bound || statement.sqlite3_step() != SQLITE_DONE {
+        panic("cannot insert ${name}: ${db.sqlite3_errmsg() else "no message"}")
     }
 }
 
@@ -49,16 +49,20 @@ main :: fn() -> i32 {
     if opened != SQLITE_OK || db == null {
         panic("cannot open an in-memory database")
     }
-    defer sqlite3_close_v2(db)
-    execute(db, "CREATE TABLE planet (name TEXT, moons INTEGER)")
-    insert_planet(db, "Earth", 1)
-    insert_planet(db, "Mars", 2)
-    insert_planet(db, "Jupiter", 97)
-    statement :: prepare(db, "SELECT name, moons FROM planet WHERE moons > 1 ORDER BY moons")
-    defer sqlite3_finalize(statement)
-    for sqlite3_step(statement) == SQLITE_ROW {
-        name :: sqlite3_column_text(statement, 0) else "?"
-        println("${name}: ${sqlite3_column_int64(statement, 1)} moons")
+    defer db.sqlite3_close_v2()
+    db.execute("CREATE TABLE planet (name TEXT, moons INTEGER)")
+    db.insert_planet("Earth", 1)
+    db.insert_planet("Mars", 2)
+    db.insert_planet("Jupiter", 97)
+    statement :: db.prepare("""
+        SELECT name, moons
+        FROM planet
+        WHERE moons > 1 ORDER BY moons
+        """)
+    defer statement.sqlite3_finalize()
+    for statement.sqlite3_step() == SQLITE_ROW {
+        name :: statement.sqlite3_column_text(0) else "?"
+        println("${name}: ${statement.sqlite3_column_int64(1)} moons")
     }
     return 0
 }
