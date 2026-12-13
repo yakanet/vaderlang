@@ -192,6 +192,23 @@ export monitor_exit :: fn() -> void = Runtime.monitor_exit()
 /// @param value  what the running thread is about to store in shared state.
 export publish :: fn<T>(value: T) -> void = Runtime.publish(value)
 
+/// Make `value` readable from every system thread, as `publish` does, and give
+/// back what to hand to the other thread: `value` itself, or a copy that costs
+/// less to publish. A closure whose captures hold no heap reference is copied;
+/// a function has no identity, so the copy runs the same.
+///
+/// @param value  what the running thread hands to a thread it starts.
+/// @return       `value`, or its copy.
+export hand_over :: fn<T>(value: T) -> T = Runtime.hand_over(value)
+
+/// Allocate where every system thread reads, from `allocate_old(true)` to
+/// `allocate_old(false)`, as the holder of a mutex does, but holding none: the
+/// values built meanwhile need no publication. The stretch neither parks nor
+/// takes a mutex.
+///
+/// @param on  whether the stretch starts or ends.
+export allocate_old :: fn(on: bool) -> void = Runtime.allocate_old(on)
+
 /// An exclusive lock over the state of one value, which one thread holds at a
 /// time, whichever system thread runs it: a channel has one. What the holder
 /// allocates is readable from every system thread.

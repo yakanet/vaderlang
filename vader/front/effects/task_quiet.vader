@@ -70,3 +70,103 @@ holds_no_heap_value :: fn(t: Type) -> bool {
     return t is PrimitiveType | RangeType | EnumType
 }
 
+// ---- tests ----------------------------------------------------------------
+
+import "std/abort"
+import "std/testing"
+import "toolchain/diagnostics"
+import "vader/front/resolver"
+import "vader/front/typecheck"
+
+// How many launches of `source`, the entry of a project, which must check, the
+// lowering would call in their quiet form.
+quiet_launch_count :: fn(source: string) -> i64 {
+    entry :: "/no/such/vader_task_quiet/main.vader"
+    overlay :: Map<string, string> {}
+    overlay[entry] = "module \"main\"\n\nimport \"std/task\"\n\n" + source
+    project :: load_project(entry, overlay = overlay)
+    diags: Diagnostic[*]: []
+    diags.push_all(project.diags)
+    result :: check_project_with_bodies(project, diags)
+    for d in diags.filter((d) -> d.severity == .Error) {
+        panic("the project should check: ${d.code.id} ${d.detail}")
+    }
+    summary :: summarise_effects(project, result)
+    for f in summary.tasks {
+        panic("the project should launch its tasks safely: ${f.detail}")
+    }
+    return summary.quiet_launches.len()
+}
+
+@test
+test_quiet_launch_of_a_task_returning_a_number :: fn() -> void {
+    source :: """
+        main :: fn() -> i32 {
+            n :: 41
+            task :: launch(() -> n + 1)
+            return task.join() else 0
+        }
+        """
+    assert_eq(quiet_launch_count(source), 1)
+}
+
+@test
+test_quiet_launch_of_a_named_function :: fn() -> void {
+    source :: """
+        answer :: fn() -> string = "forty-two"
+
+        main :: fn() -> i32 {
+            task :: launch(answer)
+            text :: task.join() else ""
+            return i32(text.byte_len())
+        }
+        """
+    assert_eq(quiet_launch_count(source), 1)
+}
+
+@test
+test_quiet_launch_of_a_task_that_sends :: fn() -> void {
+    source :: """
+        main :: fn() -> i32 {
+            channel :: Channel<i32> { .capacity = 1 }
+            task :: launch(() -> channel.send(7))
+            got :: channel.receive()
+            task.join() else return 1
+            if got is i32 {
+                return got
+            }
+            return 0
+        }
+        """
+    assert_eq(quiet_launch_count(source), 1)
+}
+
+@test
+test_quiet_launch_not_for_a_task_returning_an_array :: fn() -> void {
+    source :: """
+        main :: fn() -> i32 {
+            n :: 41
+            task :: launch(fn() -> i32[*] {
+                return [n]
+            })
+            numbers :: task.join() else return 1
+            return i32(numbers.len())
+        }
+        """
+    assert_eq(quiet_launch_count(source), 0)
+}
+
+@test
+test_quiet_launch_not_for_a_task_that_writes_what_it_captures :: fn() -> void {
+    source :: """
+        main :: fn() -> i32 {
+            numbers: i32[*]: [1]
+            task :: launch(fn() -> i32 {
+                numbers.push(2)
+                return 0
+            })
+            return task.join() else 1
+        }
+        """
+    assert_eq(quiet_launch_count(source), 0)
+}

@@ -205,9 +205,6 @@ lent_field :: fn(reading: PrimitiveReading, name: string) -> string {
 // The function the field `quiet` names in the module of the primitive, which takes
 // as many parameters and type parameters ; null when it names none.
 quiet_form :: fn(reading: PrimitiveReading) -> AST.FnDecl | null {
-    if "quiet" !in reading.fields {
-        return null
-    }
     named :: reading.named_by("quiet") else return null
     overloads :: reading.typed.resolved.fn_overloads[named] else []
     if overloads.len() != 1 {

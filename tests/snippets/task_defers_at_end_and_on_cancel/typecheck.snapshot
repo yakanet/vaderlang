@@ -67,4 +67,4 @@
   expr 38:16    IdentExpr      :: Task<i32>
   expr 38:5     CallExpr       :: void
   expr 38:5     IdentExpr      :: fn(T) -> void
-  expr 89:72    IntrinsicCallExpr :: null | SourceLocation
+  expr 91:72    IntrinsicCallExpr :: null | SourceLocation

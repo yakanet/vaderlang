@@ -20,19 +20,19 @@
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       started: AtomicInt = AtomicInt { .value = i64(0) }
-      naps: Task<i64>[3] = [std.task.launch<i64>(@closure(__lambda_snippet_0, __lambda_env_snippet_1 { .cap_0 = started }), SourceLocation {
+      naps: Task<i64>[3] = [std.task.launch_quiet<i64>(@closure(__lambda_snippet_0, __lambda_env_snippet_1 { .cap_0 = started }), SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/tasks_interleave_by_sleep/_main.vader",
           .line = 23,
           .column = 9,
-      }), std.task.launch<i64>(@closure(__lambda_snippet_2, __lambda_env_snippet_3 { .cap_0 = started }), SourceLocation {
+      }), std.task.launch_quiet<i64>(@closure(__lambda_snippet_2, __lambda_env_snippet_3 { .cap_0 = started }), SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/tasks_interleave_by_sleep/_main.vader",
           .line = 24,
           .column = 9,
-      }), std.task.launch<i64>(@closure(__lambda_snippet_4, __lambda_env_snippet_5 { .cap_0 = started }), SourceLocation {
+      }), std.task.launch_quiet<i64>(@closure(__lambda_snippet_4, __lambda_env_snippet_5 { .cap_0 = started }), SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/tasks_interleave_by_sleep/_main.vader",
@@ -182,12 +182,13 @@
     fn std.task.end<i64>  // std_task$end__i64
     fn std.task.join<i64>  // std_task$join__i64
     fn std.task.join_all<i64>  // std_task$join_all__i64
-    fn std.task.launch<i64>  // std_task$launch__i64
+    fn std.task.launch_quiet<i64>  // std_task$launch_quiet__i64
     fn std.task.next_number  // std_task$next_number
     fn std.task.note_ended  // std_task$note_ended
     fn std.task.outcome<i64>  // std_task$outcome__i64
     fn std.task.run<i64>  // std_task$run__i64
     fn std.task.sleep  // std_task$sleep
+    fn std.task.start<i64>  // std_task$start__i64
     fn std.task.started  // std_task$started
     fn std.task.stop_waiting<i64>  // std_task$stop_waiting__i64
     fn std_task$Task$std_core$Equals$equals__i64$guard

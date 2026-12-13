@@ -437,7 +437,12 @@ below are the defaults of `runtime/c/vader.h`.
   worker before it is published scans it whole. A thread that parks holding a
   parking lock publishes what it allocated under it, and allocates in old again
   as it comes back
-  ([ADR 0213](adr/0213-a-shared-value-has-a-lock-of-its-own.md)).
+  ([ADR 0213](adr/0213-a-shared-value-has-a-lock-of-its-own.md)). A `Task` is
+  born in old the same way, holding no lock, so that `launch` publishes nothing;
+  an entry that captures no value of the heap is copied to old, any other is
+  published; and a task the compiler proves has nothing to publish ends without
+  a minor
+  ([ADR 0223](adr/0223-a-task-is-born-old-and-a-quiet-one-ends-publishing-nothing.md)).
 
 **Collections.** A **major** marks what is live in the old generation and frees
 the rest in place. It runs after a minor once the old generation and the atoms'

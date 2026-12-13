@@ -224,7 +224,7 @@
   }
   __lambda_env_snippet_3 :: struct { cap_0: Pipes }
   __lambda_snippet_2 :: fn(__env_1: __lambda_env_snippet_3, name: string) -> Task<i64> {
-      std.task.launch<i64>(@closure(__lambda_snippet_4, __lambda_env_snippet_5 { .cap_0 = __env_1.cap_0, .cap_1 = name }), SourceLocation {
+      std.task.launch_quiet<i64>(@closure(__lambda_snippet_4, __lambda_env_snippet_5 { .cap_0 = __env_1.cap_0, .cap_1 = name }), SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/channel_workers/_main.vader",
@@ -422,10 +422,10 @@
     fn __defer_std_task_10
     fn __defer_std_task_12
     fn __defer_std_task_14
+    fn __defer_std_task_2
     fn __defer_std_task_4
-    fn __defer_std_task_6
     fn __defer_std_task_8
-    fn __lambda_std_task_2
+    fn __lambda_std_task_6
     fn std.task.Channel<i64>.next  // std_task$Channel$std_core$Iterator$next__i64
     fn std.task.Closed.to_string  // std_task$Closed$std_core$Display$to_string
     fn std.task.Task<i64>.equals  // std_task$Task$std_core$Equals$equals__i64
@@ -439,7 +439,7 @@
     fn std.task.gave_up_sending<i64>  // std_task$gave_up_sending__i64
     fn std.task.join<i64>  // std_task$join__i64
     fn std.task.join_all<i64>  // std_task$join_all__i64
-    fn std.task.launch<i64>  // std_task$launch__i64
+    fn std.task.launch_quiet<i64>  // std_task$launch_quiet__i64
     fn std.task.locked<string[*], string>  // std_task$locked__string____string
     fn std.task.locked<string[*], void>  // std_task$locked__string____void
     fn std.task.next_number  // std_task$next_number
@@ -450,6 +450,7 @@
     fn std.task.run<i64>  // std_task$run__i64
     fn std.task.send<i64>  // std_task$send__i64
     fn std.task.shared<string[*]>  // std_task$shared__string__
+    fn std.task.start<i64>  // std_task$start__i64
     fn std.task.started  // std_task$started
     fn std.task.stop_waiting<i64>  // std_task$stop_waiting__i64
     fn std.task.taken<i64>  // std_task$taken__i64
@@ -462,10 +463,10 @@
     struct __defer_env_std_task_11
     struct __defer_env_std_task_13
     struct __defer_env_std_task_15
+    struct __defer_env_std_task_3
     struct __defer_env_std_task_5
-    struct __defer_env_std_task_7
     struct __defer_env_std_task_9
-    struct __lambda_env_std_task_3
+    struct __lambda_env_std_task_7
     struct std.task.AtomicInt  // std_task$AtomicInt
     struct std.task.Channel<i64>  // std_task$Channel__i64
     struct std.task.Closed  // std_task$Closed

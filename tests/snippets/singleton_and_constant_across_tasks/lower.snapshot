@@ -108,14 +108,14 @@
       snippet.LOOP + 1
   }
   snippet.main :: fn(argv: string[]) -> i32 {  // snippet$main
-      first: Task<string> = std.task.launch<string>(__lambda_snippet_0, SourceLocation {
+      first: Task<string> = std.task.launch_quiet<string>(__lambda_snippet_0, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/singleton_and_constant_across_tasks/_main.vader",
           .line = 62,
           .column = 14,
       })
-      second: Task<string> = std.task.launch<string>(__lambda_snippet_1, SourceLocation {
+      second: Task<string> = std.task.launch_quiet<string>(__lambda_snippet_1, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/singleton_and_constant_across_tasks/_main.vader",
@@ -123,7 +123,7 @@
           .column = 15,
       })
       std.console.println<string>(concat_5(@vcall(std.core.Display.to_string, std.task.join<string>(first)), " ", @vcall(std.core.Display.to_string, std.task.join<string>(second)), " ", if @global(0) == 2 { @global(1) } else { snippet.config() } :string))
-      cancelled: Task<string> = std.task.launch<string>(__lambda_snippet_2, SourceLocation {
+      cancelled: Task<string> = std.task.launch_quiet<string>(__lambda_snippet_2, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/singleton_and_constant_across_tasks/_main.vader",
@@ -133,7 +133,7 @@
       for !std.task.load(if @global(3) == 2 { @global(4) } else { snippet.pool_entered() } :AtomicBool) {
           std.task.sleep(std.time.millis(i64(1)))
       }
-      waiting: Task<string> = std.task.launch<string>(__lambda_snippet_3, SourceLocation {
+      waiting: Task<string> = std.task.launch_quiet<string>(__lambda_snippet_3, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/singleton_and_constant_across_tasks/_main.vader",
@@ -143,14 +143,14 @@
       std.task.sleep(std.time.millis(i64(1)))
       std.task.cancel<string>(cancelled)
       std.console.println<string>(concat_3(@vcall(std.core.Display.to_string, std.task.join<string>(cancelled)), " ", @vcall(std.core.Display.to_string, std.task.join<string>(waiting))))
-      reader: Task<i32> = std.task.launch<i32>(snippet.read_answer, SourceLocation {
+      reader: Task<i32> = std.task.launch_quiet<i32>(snippet.read_answer, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/singleton_and_constant_across_tasks/_main.vader",
           .line = 73,
           .column = 15,
       })
-      other: Task<i32> = std.task.launch<i32>(snippet.read_answer, SourceLocation {
+      other: Task<i32> = std.task.launch_quiet<i32>(snippet.read_answer, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/singleton_and_constant_across_tasks/_main.vader",
@@ -158,7 +158,7 @@
           .column = 14,
       })
       std.console.println<string>(concat_3(@vcall(std.core.Display.to_string, std.task.join<i32>(reader)), " ", @vcall(std.core.Display.to_string, std.task.join<i32>(other))))
-      joiner: Task<i32> = std.task.launch<i32>(__lambda_snippet_4, SourceLocation {
+      joiner: Task<i32> = std.task.launch_quiet<i32>(__lambda_snippet_4, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/singleton_and_constant_across_tasks/_main.vader",
@@ -214,7 +214,7 @@
       @global(6) = 2
   }
   snippet$warmup$singleton :: fn() -> Task<i32> {
-      std.task.launch<i32>(snippet.warm, SourceLocation {
+      std.task.launch_quiet<i32>(snippet.warm, SourceLocation {
           .function = "warmup",
           .module = "snippet",
           .file = "tests/snippets/singleton_and_constant_across_tasks/_main.vader",
@@ -380,14 +380,14 @@
     global #12 i32  started.state
     global #13 AtomicInt  started.instance
     global #14 InitGate | null  started.gate
-    fn __defer_std_task_10
+    fn __defer_std_task_0
     fn __defer_std_task_12
     fn __defer_std_task_14
+    fn __defer_std_task_2
     fn __defer_std_task_4
     fn __defer_std_task_6
-    fn __defer_std_task_8
-    fn __lambda_std_task_0
-    fn __lambda_std_task_2
+    fn __lambda_std_task_10
+    fn __lambda_std_task_8
     fn std.task.Task<i32>.equals  // std_task$Task$std_core$Equals$equals__i32
     fn std.task.Task<i32>.to_string  // std_task$Task$std_core$Display$to_string__i32
     fn std.task.Task<string>.equals  // std_task$Task$std_core$Equals$equals__string
@@ -398,8 +398,8 @@
     fn std.task.flag_of  // std_task$flag_of
     fn std.task.join<i32>  // std_task$join__i32
     fn std.task.join<string>  // std_task$join__string
-    fn std.task.launch<i32>  // std_task$launch__i32
-    fn std.task.launch<string>  // std_task$launch__string
+    fn std.task.launch_quiet<i32>  // std_task$launch_quiet__i32
+    fn std.task.launch_quiet<string>  // std_task$launch_quiet__string
     fn std.task.load  // std_task$load_1
     fn std.task.next_number  // std_task$next_number
     fn std.task.note_ended  // std_task$note_ended
@@ -408,6 +408,8 @@
     fn std.task.run<i32>  // std_task$run__i32
     fn std.task.run<string>  // std_task$run__string
     fn std.task.sleep  // std_task$sleep
+    fn std.task.start<i32>  // std_task$start__i32
+    fn std.task.start<string>  // std_task$start__string
     fn std.task.started  // std_task$started
     fn std.task.stop_waiting<i32>  // std_task$stop_waiting__i32
     fn std.task.stop_waiting<string>  // std_task$stop_waiting__string
@@ -416,14 +418,14 @@
     fn std_task$Task$std_core$Equals$equals__string$guard
     fn std_task$started$keep
     fn std_task$started$singleton
-    struct __defer_env_std_task_11
+    struct __defer_env_std_task_1
     struct __defer_env_std_task_13
     struct __defer_env_std_task_15
+    struct __defer_env_std_task_3
     struct __defer_env_std_task_5
     struct __defer_env_std_task_7
-    struct __defer_env_std_task_9
-    struct __lambda_env_std_task_1
-    struct __lambda_env_std_task_3
+    struct __lambda_env_std_task_11
+    struct __lambda_env_std_task_9
     struct std.task.AtomicBool  // std_task$AtomicBool
     struct std.task.AtomicInt  // std_task$AtomicInt
     struct std.task.Group  // std_task$Group

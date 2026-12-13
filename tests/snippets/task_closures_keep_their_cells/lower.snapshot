@@ -16,13 +16,13 @@
       return @cell(acc)
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      workers: Task<i32>[2] = [std.task.launch<i32>(__lambda_snippet_2, SourceLocation {
+      workers: Task<i32>[2] = [std.task.launch_quiet<i32>(__lambda_snippet_2, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/task_closures_keep_their_cells/_main.vader",
           .line = 22,
           .column = 17,
-      }), std.task.launch<i32>(__lambda_snippet_3, SourceLocation {
+      }), std.task.launch_quiet<i32>(__lambda_snippet_3, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/task_closures_keep_their_cells/_main.vader",
@@ -170,12 +170,13 @@
     fn std.task.end<i32>  // std_task$end__i32
     fn std.task.join<i32>  // std_task$join__i32
     fn std.task.join_all<i32>  // std_task$join_all__i32
-    fn std.task.launch<i32>  // std_task$launch__i32
+    fn std.task.launch_quiet<i32>  // std_task$launch_quiet__i32
     fn std.task.next_number  // std_task$next_number
     fn std.task.note_ended  // std_task$note_ended
     fn std.task.outcome<i32>  // std_task$outcome__i32
     fn std.task.run<i32>  // std_task$run__i32
     fn std.task.sleep  // std_task$sleep
+    fn std.task.start<i32>  // std_task$start__i32
     fn std.task.started  // std_task$started
     fn std.task.stop_waiting<i32>  // std_task$stop_waiting__i32
     fn std_task$Task$std_core$Equals$equals__i32$guard

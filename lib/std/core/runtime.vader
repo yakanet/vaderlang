@@ -94,6 +94,12 @@ export Runtime :: trait {
     monitor_exit :: fn() -> void
     /// Make `value`, and what it reaches, readable from every system thread.
     publish :: fn<T>(value: T) -> void
+    /// `value`, readable from every system thread, to hand to another thread:
+    /// itself, published as `publish` does, or its copy.
+    hand_over :: fn<T>(value: T) -> T
+    /// From `allocate_old(true)` to `allocate_old(false)`, what the running
+    /// thread allocates is readable from every system thread, as under a mutex.
+    allocate_old :: fn(on: bool) -> void
     /// Take `mutex`, a `Mutex` of `std/runtime/scheduler`, which `std/core`
     /// cannot name.
     mutex_lock :: fn<T>(mutex: T) -> void

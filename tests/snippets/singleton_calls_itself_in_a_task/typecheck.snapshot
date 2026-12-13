@@ -23,4 +23,4 @@
   expr 18:29    IdentExpr      :: fn() -> i32
   expr 18:5     CallExpr       :: void
   expr 18:5     IdentExpr      :: fn(T) -> void
-  expr 89:72    IntrinsicCallExpr :: null | SourceLocation
+  expr 91:72    IntrinsicCallExpr :: null | SourceLocation

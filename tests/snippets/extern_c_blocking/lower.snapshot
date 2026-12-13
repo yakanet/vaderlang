@@ -141,12 +141,12 @@
     global #0 i32  started.state
     global #1 AtomicInt  started.instance
     global #2 InitGate | null  started.gate
+    fn __defer_std_task_0
     fn __defer_std_task_10
     fn __defer_std_task_2
-    fn __defer_std_task_4
     fn __defer_std_task_6
     fn __defer_std_task_8
-    fn __lambda_std_task_0
+    fn __lambda_std_task_4
     fn std.task.Channel<i64>.next  // std_task$Channel$std_core$Iterator$next__i64
     fn std.task.Task<Any>.equals  // std_task$Task$std_core$Equals$equals__Any
     fn std.task.Task<Any>.to_string  // std_task$Task$std_core$Display$to_string__Any
@@ -165,18 +165,19 @@
     fn std.task.receive<i64>  // std_task$receive__i64
     fn std.task.run<Any>  // std_task$run__Any
     fn std.task.send<i64>  // std_task$send__i64
+    fn std.task.start<Any>  // std_task$start__Any
     fn std.task.started  // std_task$started
     fn std.task.stop_waiting<Any>  // std_task$stop_waiting__Any
     fn std.task.taken<i64>  // std_task$taken__i64
     fn std.task.wake_first  // std_task$wake_first
     fn std_task$started$keep
     fn std_task$started$singleton
+    struct __defer_env_std_task_1
     struct __defer_env_std_task_11
     struct __defer_env_std_task_3
-    struct __defer_env_std_task_5
     struct __defer_env_std_task_7
     struct __defer_env_std_task_9
-    struct __lambda_env_std_task_1
+    struct __lambda_env_std_task_5
     struct std.task.AtomicInt  // std_task$AtomicInt
     struct std.task.Channel<i64>  // std_task$Channel__i64
     struct std.task.Closed  // std_task$Closed
