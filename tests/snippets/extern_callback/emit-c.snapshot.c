@@ -40,7 +40,6 @@ static int64_t std_core$write_string_at(void* l0, int64_t l1, vader_string_t l2)
 static int64_t system_posix$write(int32_t l0, void* l1);
 
 typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
-typedef vader_box_t (*vader_fn_erased_sig_1_t)(void* env, vader_box_t a0);
 
 static int32_t vader_fn_callback_snippet$double_it(int32_t l0) {
 	vader_callback_check_thread("double_it");
@@ -52,16 +51,12 @@ static int32_t vader_fn_callback_snippet$bump(int32_t l0) {
 	return snippet$bump(l0);
 }
 
-static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[12] = {
+const vader_type_info_t vader_type_info_table[11] = {
 	[2] = { .slot_size = 4 },
 	[3] = { .slot_size = 4 },
-	[4] = {
-		.kind = VADER_TYPE_KIND_FN, .size = sizeof(vader_fn_t), .slot_size = 8,
-		.ref_offsets = vader_fn_ref_offsets, .ref_count = 1,
-	},
+	[4] = { .slot_size = 8 },
 	[5] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
 		.slot_size = 8,
@@ -74,9 +69,8 @@ const vader_type_info_t vader_type_info_table[12] = {
 	},
 	[9] = { .slot_size = 1 },
 	[10] = { .slot_size = 8 },
-	[11] = { .slot_size = 8 },
 };
-const size_t vader_type_info_count = 12;
+const size_t vader_type_info_count = 11;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include "helper.h"

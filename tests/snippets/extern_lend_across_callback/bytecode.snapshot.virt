@@ -3,7 +3,7 @@ type 0 scalar null
 type 1 scalar void
 type 2 scalar i32
 type 3 scalar string
-type 4 fn (2) -> 1
+type 4 scalar pointer
 type 5 array 2
 type 6 scalar i64
 type 7 struct snippet$Div as "div_t" headers=<stdlib.h>,helper.h { quot:2,rem:2 }
@@ -12,8 +12,7 @@ type 9 scalar bool
 type 10 scalar u8
 type 11 array 10
 type 12 scalar u64
-type 13 scalar pointer
-type 14 array* 2 5
+type 13 array* 2 5
 string 0 "array="
 string 1 "mirror="
 string 2 " "
@@ -24,7 +23,7 @@ string 6 "\n"
 string 7 ""
 string 8 "<stdlib.h>"
 string 9 "helper.h"
-import 0 extern :lend_set_cb snippet$lend_set_cb result_type=1 param_types=4 param_c_out= param_by_address= library_headers=<stdlib.h>,helper.h (ref) -> void
+import 0 extern :lend_set_cb snippet$lend_set_cb result_type=1 param_types=4 param_c_out= param_by_address= library_headers=<stdlib.h>,helper.h (pointer) -> void
 import 1 extern :lend_fill_array snippet$lend_fill_array result_type=1 param_types=5,6 param_c_out=1,0 param_by_address= library_headers=<stdlib.h>,helper.h (ref,i64) -> void
 import 2 extern :lend_fill_div snippet$lend_fill_div result_type=1 param_types=7 param_c_out=1 param_by_address=1 library_headers=<stdlib.h>,helper.h (ref) -> void
 import 3 extern :abs snippet$c_abs result_type=2 param_types=2 param_c_out= param_by_address= library_headers=<stdlib.h>,helper.h (i32) -> i32

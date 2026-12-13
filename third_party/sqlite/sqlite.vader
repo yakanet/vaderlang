@@ -4,8 +4,9 @@
 // Binds the whole of `include/sqlite3.h` under SQLite's own names. The file is
 // the source `cimport --update=third_party/sqlite/sqlite.vader` keeps when a new
 // sqlite3.h is read in: an edit anywhere here stays, and what the header adds
-// lands under `added by cimport`. The library block, the two resources and the
-// parameters marked with `@c` are written by hand; the rest is cimport's output.
+// lands under `added by cimport`. The library block, the two resources, the
+// parameters marked with `@c`, the two destructor sentinels and the parameters
+// that take them are written by hand; the rest is cimport's output.
 //
 // SQLite ships as a static archive, which the VM's trampolines do not reach:
 // under `vader run` every call goes through an adapter compiled with `cc`
@@ -27,6 +28,16 @@ export SQLITE: CLibrary: CLibrary {
         .Darwin | .Windows | .Wasi | .Browser -> []
     },
 }
+
+// ---- destructor sentinels ------------------------------------------------
+
+/// The destructor of a value SQLite neither copies nor frees: it must outlive
+/// its use by the statement, which no Vader `string` does.
+export SQLITE_STATIC: i32: 0
+
+/// The destructor of a value SQLite copies before the call returns: the one a
+/// Vader `string` takes, as it lives only for the call.
+export SQLITE_TRANSIENT: i32: -1
 
 // ---- constants ------------------------------------------------------------
 
@@ -1057,10 +1068,10 @@ export sqlite3_stmt_explain :: fn(p_stmt: Sqlite3Stmt, e_mode: i32) -> i32
 export sqlite3_stmt_busy :: fn(arg0: Sqlite3Stmt) -> i32
 
 @extern(SQLITE, "sqlite3_bind_blob")
-export sqlite3_bind_blob :: fn(arg0: Sqlite3Stmt, arg1: i32, arg2: CPointer | null, n: i32, arg4: fn(CPointer | null) -> void) -> i32
+export sqlite3_bind_blob :: fn(arg0: Sqlite3Stmt, arg1: i32, arg2: CPointer | null, n: i32, arg4: i32 | fn(CPointer | null) -> void) -> i32
 
 @extern(SQLITE, "sqlite3_bind_blob64")
-export sqlite3_bind_blob64 :: fn(arg0: Sqlite3Stmt, arg1: i32, arg2: u8[], @c(type = "sqlite3_uint64") arg3: u64, arg4: fn(CPointer | null) -> void) -> i32
+export sqlite3_bind_blob64 :: fn(arg0: Sqlite3Stmt, arg1: i32, arg2: u8[], @c(type = "sqlite3_uint64") arg3: u64, arg4: i32 | fn(CPointer | null) -> void) -> i32
 
 @extern(SQLITE, "sqlite3_bind_double")
 export sqlite3_bind_double :: fn(arg0: Sqlite3Stmt, arg1: i32, arg2: f64) -> i32
@@ -1075,13 +1086,13 @@ export sqlite3_bind_int64 :: fn(arg0: Sqlite3Stmt, arg1: i32, @c(type = "sqlite3
 export sqlite3_bind_null :: fn(arg0: Sqlite3Stmt, arg1: i32) -> i32
 
 @extern(SQLITE, "sqlite3_bind_text")
-export sqlite3_bind_text :: fn(arg0: Sqlite3Stmt, arg1: i32, arg2: string, arg3: i32, arg4: fn(CPointer | null) -> void) -> i32
+export sqlite3_bind_text :: fn(arg0: Sqlite3Stmt, arg1: i32, arg2: string, arg3: i32, arg4: i32 | fn(CPointer | null) -> void) -> i32
 
 @extern(SQLITE, "sqlite3_bind_text16")
-export sqlite3_bind_text16 :: fn(arg0: Sqlite3Stmt, arg1: i32, arg2: CPointer | null, arg3: i32, arg4: fn(CPointer | null) -> void) -> i32
+export sqlite3_bind_text16 :: fn(arg0: Sqlite3Stmt, arg1: i32, arg2: CPointer | null, arg3: i32, arg4: i32 | fn(CPointer | null) -> void) -> i32
 
 @extern(SQLITE, "sqlite3_bind_text64")
-export sqlite3_bind_text64 :: fn(arg0: Sqlite3Stmt, arg1: i32, arg2: string, @c(type = "sqlite3_uint64") arg3: u64, arg4: fn(CPointer | null) -> void, encoding: u8) -> i32
+export sqlite3_bind_text64 :: fn(arg0: Sqlite3Stmt, arg1: i32, arg2: string, @c(type = "sqlite3_uint64") arg3: u64, arg4: i32 | fn(CPointer | null) -> void, encoding: u8) -> i32
 
 @extern(SQLITE, "sqlite3_bind_value")
 export sqlite3_bind_value :: fn(arg0: Sqlite3Stmt, arg1: i32, arg2: Sqlite3Value) -> i32
@@ -1291,10 +1302,10 @@ export sqlite3_get_clientdata :: fn(arg0: Sqlite3, arg1: string) -> CPointer | n
 export sqlite3_set_clientdata :: fn(arg0: Sqlite3, arg1: string, arg2: CPointer | null, arg3: fn(CPointer | null) -> void) -> i32
 
 @extern(SQLITE, "sqlite3_result_blob")
-export sqlite3_result_blob :: fn(arg0: Sqlite3Context, arg1: CPointer | null, arg2: i32, arg3: fn(CPointer | null) -> void) -> void
+export sqlite3_result_blob :: fn(arg0: Sqlite3Context, arg1: CPointer | null, arg2: i32, arg3: i32 | fn(CPointer | null) -> void) -> void
 
 @extern(SQLITE, "sqlite3_result_blob64")
-export sqlite3_result_blob64 :: fn(arg0: Sqlite3Context, arg1: u8[], @c(type = "sqlite3_uint64") arg2: u64, arg3: fn(CPointer | null) -> void) -> void
+export sqlite3_result_blob64 :: fn(arg0: Sqlite3Context, arg1: u8[], @c(type = "sqlite3_uint64") arg2: u64, arg3: i32 | fn(CPointer | null) -> void) -> void
 
 @extern(SQLITE, "sqlite3_result_double")
 export sqlite3_result_double :: fn(arg0: Sqlite3Context, arg1: f64) -> void
@@ -1324,19 +1335,19 @@ export sqlite3_result_int64 :: fn(arg0: Sqlite3Context, @c(type = "sqlite3_int64
 export sqlite3_result_null :: fn(arg0: Sqlite3Context) -> void
 
 @extern(SQLITE, "sqlite3_result_text")
-export sqlite3_result_text :: fn(arg0: Sqlite3Context, arg1: string, arg2: i32, arg3: fn(CPointer | null) -> void) -> void
+export sqlite3_result_text :: fn(arg0: Sqlite3Context, arg1: string, arg2: i32, arg3: i32 | fn(CPointer | null) -> void) -> void
 
 @extern(SQLITE, "sqlite3_result_text64")
-export sqlite3_result_text64 :: fn(arg0: Sqlite3Context, z: string, @c(type = "sqlite3_uint64") n: u64, arg3: fn(CPointer | null) -> void, encoding: u8) -> void
+export sqlite3_result_text64 :: fn(arg0: Sqlite3Context, z: string, @c(type = "sqlite3_uint64") n: u64, arg3: i32 | fn(CPointer | null) -> void, encoding: u8) -> void
 
 @extern(SQLITE, "sqlite3_result_text16")
-export sqlite3_result_text16 :: fn(arg0: Sqlite3Context, arg1: CPointer | null, arg2: i32, arg3: fn(CPointer | null) -> void) -> void
+export sqlite3_result_text16 :: fn(arg0: Sqlite3Context, arg1: CPointer | null, arg2: i32, arg3: i32 | fn(CPointer | null) -> void) -> void
 
 @extern(SQLITE, "sqlite3_result_text16le")
-export sqlite3_result_text16le :: fn(arg0: Sqlite3Context, arg1: CPointer | null, arg2: i32, arg3: fn(CPointer | null) -> void) -> void
+export sqlite3_result_text16le :: fn(arg0: Sqlite3Context, arg1: CPointer | null, arg2: i32, arg3: i32 | fn(CPointer | null) -> void) -> void
 
 @extern(SQLITE, "sqlite3_result_text16be")
-export sqlite3_result_text16be :: fn(arg0: Sqlite3Context, arg1: CPointer | null, arg2: i32, arg3: fn(CPointer | null) -> void) -> void
+export sqlite3_result_text16be :: fn(arg0: Sqlite3Context, arg1: CPointer | null, arg2: i32, arg3: i32 | fn(CPointer | null) -> void) -> void
 
 @extern(SQLITE, "sqlite3_result_value")
 export sqlite3_result_value :: fn(arg0: Sqlite3Context, arg1: Sqlite3Value) -> void
@@ -1688,10 +1699,10 @@ export sqlite3_serialize :: fn(db: Sqlite3, z_schema: string, @c(.Writes, type =
 export sqlite3_deserialize :: fn(db: Sqlite3, z_schema: string, @c(.Writes) p_data: u8[], @c(type = "sqlite3_int64") sz_db: i64, @c(type = "sqlite3_int64") sz_buf: i64, m_flags: u32) -> i32
 
 @extern(SQLITE, "sqlite3_carray_bind_v2")
-export sqlite3_carray_bind_v2 :: fn(p_stmt: Sqlite3Stmt, i: i32, a_data: CPointer | null, n_data: i32, m_flags: i32, x_del: fn(CPointer | null) -> void, p_del: CPointer | null) -> i32
+export sqlite3_carray_bind_v2 :: fn(p_stmt: Sqlite3Stmt, i: i32, a_data: CPointer | null, n_data: i32, m_flags: i32, x_del: i32 | fn(CPointer | null) -> void, p_del: CPointer | null) -> i32
 
 @extern(SQLITE, "sqlite3_carray_bind")
-export sqlite3_carray_bind :: fn(p_stmt: Sqlite3Stmt, i: i32, a_data: CPointer | null, n_data: i32, m_flags: i32, x_del: fn(CPointer | null) -> void) -> i32
+export sqlite3_carray_bind :: fn(p_stmt: Sqlite3Stmt, i: i32, a_data: CPointer | null, n_data: i32, m_flags: i32, x_del: i32 | fn(CPointer | null) -> void) -> i32
 
 @extern(SQLITE, "sqlite3_rtree_geometry_callback")
 export sqlite3_rtree_geometry_callback :: fn(db: Sqlite3, z_geom: string, x_geom: fn(CPointer | null, i32, CPointer | null, CPointer | null) -> i32, p_context: CPointer | null) -> i32

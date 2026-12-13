@@ -309,7 +309,10 @@ make_extern_decl :: fn(d: LoweredFnDecl, lp: LoweredProject) -> CFGExternDecl {
     for i in 0..<d.params.len() {
         p :: d.params[i]
         params.push(CFGParam {
-            .name = p.name, .symbol = p.symbol, .type = p.type, .local = LocalId(i32(i)),
+            .name = p.name,
+            .symbol = p.symbol,
+            .type = import_param_type(p.type, meta.is_extern),
+            .local = LocalId(i32(i)),
         })
     }
     interface :: of_declaration(d, lp.interfaces)
@@ -327,6 +330,16 @@ make_extern_decl :: fn(d: LoweredFnDecl, lp: LoweredProject) -> CFGExternDecl {
         .wit_types        = of_declaration(d, lp.wit_types) else [],
         .intrinsic        = d.intrinsic,
     }
+}
+
+// The type an import receives a parameter of type `t` as: an `@extern`, the
+// address `build_extern_args` builds for a callback; a member of `Intrinsic` or
+// `Runtime`, the function value.
+import_param_type :: fn(t: Type, is_extern: bool) -> Type {
+    if is_extern {
+        return crossing_type(t)
+    }
+    return t
 }
 
 // The entry of `by_declaration` for the declaration `d`, keyed by its node id:
@@ -957,6 +970,14 @@ build_extern_args :: fn(
             out.push(emit_const(fn_ctx, TY_CPOINTER, ConstNull {}, a.span))
             continue
         }
+        // An integer instead of a callback: C receives the address it holds, as
+        // `CPointer(n)` builds one.
+        if is_machine_integer(a.type) {
+            value :: kept_in(fn_ctx, build_held(fn_ctx, a, a.type), args, i, a.span)
+                else return null
+            out.push(address_of_integer(fn_ctx, value, a.type, a.span))
+            continue
+        }
         if a !is LoweredIdent {
             panic("midir/build: argument ${i + 1} of `${callee}` is a callback that names no function. Typecheck should have refused it (T3080)")
         }
@@ -984,6 +1005,17 @@ build_extern_args :: fn(
         out.push(dst)
     }
     return out
+}
+
+// The address C receives for `value`, an integer of type `t`: widened to `i64`
+// with its sign first, as `CPointer(n)` is built.
+address_of_integer :: fn(fn_ctx: FnCtx, value: LocalId, t: Type, span: Span) -> LocalId {
+    wide :: if t is RangeType && t.name == "i64" {
+        value
+    } else {
+        cast_local(fn_ctx, value, TY_I64, "wide", span)
+    }
+    return cast_local(fn_ctx, wide, TY_CPOINTER, "address", span)
 }
 
 // Record the ranks of the parameters a call of import `d` fills with a

@@ -36,42 +36,36 @@ static int64_t std_core$write_string_at(void* l0, int64_t l1, vader_string_t l2)
 static int64_t system_posix$write(int32_t l0, void* l1);
 
 typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
-typedef vader_box_t (*vader_fn_erased_sig_1_t)(void* env, vader_box_t a0);
 
 static int32_t vader_fn_callback_snippet$halve(int32_t l0) {
 	vader_callback_check_thread("halve");
 	return snippet$halve(l0);
 }
 
-static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[13] = {
+const vader_type_info_t vader_type_info_table[12] = {
 	[2] = { .slot_size = 4 },
 	[3] = { .slot_size = 8 },
 	[4] = { .slot_size = 4 },
 	[5] = {
-		.kind = VADER_TYPE_KIND_FN, .size = sizeof(vader_fn_t), .slot_size = 8,
-		.ref_offsets = vader_fn_ref_offsets, .ref_count = 1,
-	},
-	[6] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 7u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 6u,
 	},
-	[7] = { .slot_size = 8 },
-	[8] = {
+	[6] = { .slot_size = 8 },
+	[7] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
 		.slot_size = 8,
 	},
-	[9] = { .slot_size = 1 },
-	[10] = {
+	[8] = { .slot_size = 1 },
+	[9] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 9u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 8u,
 	},
-	[11] = { .slot_size = 1 },
-	[12] = { .slot_size = 8 },
+	[10] = { .slot_size = 1 },
+	[11] = { .slot_size = 8 },
 };
-const size_t vader_type_info_count = 13;
+const size_t vader_type_info_count = 12;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include "helper.h"
@@ -95,7 +89,7 @@ static int32_t vader_host_snippet$visit_squares$extern_import(int32_t a0, void* 
 }
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 10u, 9u);
+	return (void*) vader_string_bytes_view(a0, 9u, 8u);
 }
 
 static void vader_host_std_core$Runtime$collect(void) {
@@ -142,7 +136,7 @@ static void snippet$visit_squares(int32_t l0, void* l1, int32_t* __o0, int32_t* 
 	void** gc_raw_roots[1] = { &l2 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(6u, 1u, 8u, 7u);
+	vader_array_t* _a0_arr = vader_array_new(5u, 1u, 8u, 6u);
 	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) ((int64_t) 0);
 	l2 = (void*) _a0_arr;
 	l3 = vader_host_snippet$visit_squares$extern_import(l0, l1, l2);

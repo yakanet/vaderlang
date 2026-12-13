@@ -330,7 +330,8 @@ export TY_I64 :: RangeType { .bounds = Interval { .lo = I64_MIN, .hi = I64_MAX }
 export is_null_type :: fn(t: Type) -> bool = t is PrimitiveType && t.name == "null"
 
 /// The function type a parameter of type `t` hands C as a callback: `t` itself,
-/// or the function beside `null`, which C receives as NULL.
+/// or the function beside `null`, which C receives as NULL, or beside an integer,
+/// which C receives as the address it holds (sqlite's `SQLITE_TRANSIENT`, `-1`).
 ///
 /// @param t  the parameter type.
 /// @return   null when `t` takes no callback.
@@ -338,7 +339,7 @@ export callback_type :: fn(t: Type) -> FnType | null {
     if t is FnType {
         return t
     }
-    if t !is UnionType || t.variants.len() != 2 || !t.variants.any_match(is_null_type) {
+    if t !is UnionType || t.variants.len() != 2 || !t.variants.any_match(stands_in_for_a_callback) {
         return null
     }
     for v in t.variants {
@@ -347,6 +348,21 @@ export callback_type :: fn(t: Type) -> FnType | null {
         }
     }
     return null
+}
+
+// Whether a value of `t` takes the place of a callback: `null`, or an integer
+// that C reads as an address.
+stands_in_for_a_callback :: fn(t: Type) = is_null_type(t) || is_machine_integer(t)
+
+/// The type an `@extern` receives a parameter of type `t` as: a callback, or what
+/// stands in its place, crosses as the address the call builds.
+///
+/// @param t  the declared parameter type.
+export crossing_type :: fn(t: Type) -> Type {
+    if callback_type(t) != null {
+        return TY_CPOINTER
+    }
+    return t
 }
 
 /// Whether one of `params` hands C a callback (`callback_type`).

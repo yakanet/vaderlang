@@ -901,7 +901,6 @@ type_call :: fn(
             ),
         )
     }
-    reject_indirect_callbacks(c, callee_ty, typed, diags)
     // `@no_return` callees (`panic` / `todo` / `unreachable`) yield `never`.
     // Resolved once here, applied at each return below: args are still
     // type-checked first so a bad argument to `todo(...)` is still flagged.
@@ -928,6 +927,7 @@ type_call :: fn(
     if overloaded {
         typed.overloaded_arg_depth = typed.overloaded_arg_depth - 1
     }
+    reject_indirect_callbacks(c, callee_ty, typed, diags)
     return call_result(c, callee_ty.return_type, diverges, typed)
 }
 
@@ -1448,8 +1448,10 @@ reject_indirect_callbacks :: fn(
     }
     n :: min(c.args.len(), callee_ty.params.len())
     for i in 0..<n {
-        // A `null` stands for no callback; the slot's type says whether it may.
-        if callback_type(callee_ty.params[i]) == null || c.args[i].value is AST.NullLitExpr {
+        // A `null` or an integer stands in for a callback; the slot's type says
+        // whether it may.
+        param :: callee_ty.params[i]
+        if callback_type(param) == null || written_in_place_of_a_callback(c.args[i].value, typed) {
             continue
         }
         // The SAME question `midir/build::build_extern_args` asks: does this
@@ -1463,6 +1465,18 @@ reject_indirect_callbacks :: fn(
             "argument ${i + 1} of `${callee_name(c.callee)}`",
         ))
     }
+}
+
+// Whether the argument `value` is written in place of a callback: a `null`, or an
+// integer C receives as an address. A machine integer only, as `callback_type`
+// admits: a `char` or a narrower range is no address. A literal is still free here;
+// the lowering gives it the integer type of the slot.
+written_in_place_of_a_callback :: fn(value: AST.Expr, typed: TypedProgram) -> bool {
+    if value is AST.NullLitExpr {
+        return true
+    }
+    t :: typed.expr_types[value.id] else return false
+    return is_machine_integer(t) || t is FreeIntType
 }
 
 /// Reject `expr` taking as a value an `@extern` that lends C a callback (T3080):

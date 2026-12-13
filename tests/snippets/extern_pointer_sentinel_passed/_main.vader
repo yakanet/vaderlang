@@ -1,6 +1,8 @@
 // A sentinel C takes where a pointer goes, built from its address: sqlite's
 // `SQLITE_TRANSIENT` is the destructor `-1`, which no symbol holds. C sees the
 // very address on both engines, through a prototype taking a function pointer.
+// A parameter declared as an integer or a callback takes either: the integer
+// reaches C as the address it holds, the function as its own.
 
 module "snippet"
 
@@ -17,6 +19,19 @@ INVALID :: Handle(-1)
 @extern(PROCESS)
 destructor_kind :: fn(destructor: CPointer | null) -> i32
 
+STATIC: i32: 0
+
+DESTRUCTOR_TRANSIENT: i32: -1
+
+@extern(PROCESS)
+release_with :: fn(data: CPointer | null, destructor: i32 | fn(CPointer | null) -> void) -> i32
+
+release :: fn(data: CPointer | null) -> void {
+    if data != null {
+        println("released ${i64(data)}")
+    }
+}
+
 main :: fn() -> i32 {
     println("null: ${destructor_kind(null)}")
     println("transient: ${destructor_kind(TRANSIENT)}")
@@ -24,5 +39,11 @@ main :: fn() -> i32 {
     println("other: ${destructor_kind(CPointer(address))}")
     // A distinct type over `CPointer` is built the same way, and compares as one.
     println("invalid: ${INVALID == Handle(-1)}")
+    println("static: ${release_with(null, STATIC)}")
+    println("transient: ${release_with(null, DESTRUCTOR_TRANSIENT)}")
+    println("literal: ${release_with(null, -1)}")
+    held: i32: -1
+    println("held: ${release_with(null, held)}")
+    println("function: ${release_with(CPointer(address), release)}")
     return 0
 }

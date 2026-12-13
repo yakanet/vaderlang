@@ -3,5 +3,11 @@ null: 0
 transient: 1
 other: 2
 invalid: true
+static: 0
+transient: 1
+literal: 1
+held: 1
+released 8
+function: 2
 # exit
 0

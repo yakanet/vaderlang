@@ -22,6 +22,28 @@ execute :: fn(db: Sqlite3, sql: string) -> void {
     }
 }
 
+// Compile `sql` into a statement, and stop on an error.
+prepare :: fn(db: Sqlite3, sql: string) -> Sqlite3Stmt {
+    tail: (CPointer | null)[]: [null]
+    [prepared, statement] :: sqlite3_prepare_v2(db, sql, -1, tail)
+    if prepared != SQLITE_OK || statement == null {
+        panic("cannot prepare `${sql}`: ${sqlite3_errmsg(db) else "no message"}")
+    }
+    return statement
+}
+
+// Insert one planet, its name bound as a parameter: SQLite copies it
+// (`SQLITE_TRANSIENT`), the string living only for the call.
+insert_planet :: fn(db: Sqlite3, name: string, moons: i64) -> void {
+    statement :: prepare(db, "INSERT INTO planet VALUES (?1, ?2)")
+    defer sqlite3_finalize(statement)
+    bound :: sqlite3_bind_text(statement, 1, name, -1, SQLITE_TRANSIENT) == SQLITE_OK
+        && sqlite3_bind_int64(statement, 2, moons) == SQLITE_OK
+    if !bound || sqlite3_step(statement) != SQLITE_DONE {
+        panic("cannot insert ${name}: ${sqlite3_errmsg(db) else "no message"}")
+    }
+}
+
 main :: fn() -> i32 {
     [opened, db] :: sqlite3_open_v2(":memory:", SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, null)
     if opened != SQLITE_OK || db == null {
@@ -29,13 +51,10 @@ main :: fn() -> i32 {
     }
     defer sqlite3_close_v2(db)
     execute(db, "CREATE TABLE planet (name TEXT, moons INTEGER)")
-    execute(db, "INSERT INTO planet VALUES ('Earth', 1), ('Mars', 2), ('Jupiter', 97)")
-    tail: (CPointer | null)[*]: [null]
-    query :: "SELECT name, moons FROM planet WHERE moons > 1 ORDER BY moons"
-    [prepared, statement] :: sqlite3_prepare_v2(db, query, -1, tail)
-    if prepared != SQLITE_OK || statement == null {
-        panic("cannot prepare: ${sqlite3_errmsg(db) else "no message"}")
-    }
+    insert_planet(db, "Earth", 1)
+    insert_planet(db, "Mars", 2)
+    insert_planet(db, "Jupiter", 97)
+    statement :: prepare(db, "SELECT name, moons FROM planet WHERE moons > 1 ORDER BY moons")
     defer sqlite3_finalize(statement)
     for sqlite3_step(statement) == SQLITE_ROW {
         name :: sqlite3_column_text(statement, 0) else "?"

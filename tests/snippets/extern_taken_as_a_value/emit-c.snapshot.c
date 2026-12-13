@@ -70,27 +70,27 @@ const vader_type_info_t vader_type_info_table[14] = {
 	},
 	[3] = { .slot_size = 4 },
 	[4] = { .slot_size = 4 },
-	[5] = {
+	[5] = { .slot_size = 8 },
+	[6] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
 		.slot_size = 8,
 	},
-	[6] = { .slot_size = 8 },
-	[7] = { .slot_size = 1 },
-	[8] = {
+	[7] = { .slot_size = 8 },
+	[8] = { .slot_size = 1 },
+	[9] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 7u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 8u,
 	},
-	[9] = { .slot_size = 1 },
-	[10] = { .slot_size = 8 },
-	[11] = {
-		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2u,
-	},
+	[10] = { .slot_size = 1 },
+	[11] = { .slot_size = 8 },
 	[12] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2u,
 	},
-	[13] = { .slot_size = 8 },
+	[13] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2u,
+	},
 };
 const size_t vader_type_info_count = 14;
 
@@ -122,7 +122,7 @@ static int32_t vader_host_snippet$apply_to(void* a0, int32_t a1) {
 }
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 8u, 7u);
+	return (void*) vader_string_bytes_view(a0, 9u, 8u);
 }
 
 static int64_t vader_host_system_posix$write$extern_import(int32_t a0, void* a1, uint64_t a2) {
@@ -199,7 +199,7 @@ static int32_t snippet$main(void) {
 	t1 = std_core$finish_buffer(l0, l1);
 	std_console$println__string(t1);
 	t2 = (void*) &vader_fn_static_snippet$negate$extern_value;
-	vader_array_t* _a0_arr = vader_array_new(11u, 1u, 13u, 2u);
+	vader_array_t* _a0_arr = vader_array_new(12u, 1u, 13u, 2u);
 	((void**) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = t2;
 	l0 = (void*) _a0_arr;
 	l3 = (void*) vader_buffer_new((size_t) INT64_C(28));

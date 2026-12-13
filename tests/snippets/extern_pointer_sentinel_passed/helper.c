@@ -9,3 +9,11 @@ int destructor_kind(destructor_type destructor) {
     }
     return 2;
 }
+
+int release_with(void *data, destructor_type destructor) {
+    int kind = destructor_kind(destructor);
+    if (kind == 2) {
+        destructor(data);
+    }
+    return kind;
+}

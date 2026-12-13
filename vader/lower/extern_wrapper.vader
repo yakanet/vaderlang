@@ -338,8 +338,10 @@ freeing_callee :: fn(ctx: FnLowerCtx, named: Expr) -> LoweredExpr {
 // address the call took from the function it names (`build_extern_args`,
 // `vader/midir/build.vader`), NULL for a `null`, which it hands the import as it
 // is. A fn-typed slot would be a GC root the collector reads as an object.
-received :: fn(p: LoweredParam) -> LoweredParam =
-    if callback_type(p.type) != null { LoweredParam { ...p, .type = TY_CPOINTER } } else { p }
+received :: fn(p: LoweredParam) -> LoweredParam = LoweredParam {
+    ...p,
+    .type = crossing_type(p.type),
+}
 
 // A scalar narrower than a word, as a cell holds it: C, whatever width it writes,
 // then stays inside the cell. The value goes in widened, with its sign, and comes

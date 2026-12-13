@@ -2,41 +2,86 @@
 
 ## tests/snippets/extern_pointer_sentinel_passed
   FnDecl         destructor_kind      :: fn(CPointer | null) -> i32
+  ConstDecl      DESTRUCTOR_TRANSIENT :: i32
   ConstDecl      Handle               :: type
   ConstDecl      INVALID              :: Handle
   FnDecl         main                 :: fn() -> i32
   ConstDecl      PROCESS              :: CLibrary
+  FnDecl         release              :: fn(CPointer | null) -> void
+  FnDecl         release_with         :: fn(CPointer | null, fn(CPointer | null) -> void | i32) -> i32
+  ConstDecl      STATIC               :: i32
   ConstDecl      TRANSIENT            :: CPointer
-  expr 11:14    CallExpr       :: CPointer
-  expr 11:14    IdentExpr      :: type
-  expr 15:12    CallExpr       :: Handle
-  expr 15:12    IdentExpr      :: type
-  expr 21:13    StringLitExpr  :: string
-  expr 21:22    CallExpr       :: i32
-  expr 21:22    IdentExpr      :: fn(CPointer | null) -> i32
-  expr 21:5     CallExpr       :: void
-  expr 21:5     IdentExpr      :: fn(T) -> void
-  expr 22:13    StringLitExpr  :: string
-  expr 22:27    CallExpr       :: i32
-  expr 22:27    IdentExpr      :: fn(CPointer | null) -> i32
-  expr 22:43    IdentExpr      :: CPointer
-  expr 22:5     CallExpr       :: void
-  expr 22:5     IdentExpr      :: fn(T) -> void
-  expr 24:13    StringLitExpr  :: string
-  expr 24:23    CallExpr       :: i32
-  expr 24:23    IdentExpr      :: fn(CPointer | null) -> i32
-  expr 24:39    CallExpr       :: CPointer
-  expr 24:39    IdentExpr      :: type
-  expr 24:48    IdentExpr      :: i64
-  expr 24:5     CallExpr       :: void
-  expr 24:5     IdentExpr      :: fn(T) -> void
-  expr 26:13    StringLitExpr  :: string
-  expr 26:25    BinaryExpr     :: bool
-  expr 26:25    IdentExpr      :: Handle
-  expr 26:36    CallExpr       :: Handle
-  expr 26:36    IdentExpr      :: type
-  expr 26:5     CallExpr       :: void
-  expr 26:5     IdentExpr      :: fn(T) -> void
-  expr 9:12     StructLitExpr  :: CLibrary
-  expr 9:34     SeqLitExpr     :: string[*]
-  expr 9:35     StringLitExpr  :: string
+  expr 11:12    StructLitExpr  :: CLibrary
+  expr 11:34    SeqLitExpr     :: string[*]
+  expr 11:35    StringLitExpr  :: string
+  expr 13:14    CallExpr       :: CPointer
+  expr 13:14    IdentExpr      :: type
+  expr 17:12    CallExpr       :: Handle
+  expr 17:12    IdentExpr      :: type
+  expr 30:5     IfExpr         :: void
+  expr 30:8     BinaryExpr     :: bool
+  expr 30:8     IdentExpr      :: CPointer | null
+  expr 31:17    StringLitExpr  :: string
+  expr 31:29    CallExpr       :: i64
+  expr 31:29    IdentExpr      :: type
+  expr 31:33    IdentExpr      :: CPointer
+  expr 31:9     CallExpr       :: void
+  expr 31:9     IdentExpr      :: fn(T) -> void
+  expr 36:13    StringLitExpr  :: string
+  expr 36:22    CallExpr       :: i32
+  expr 36:22    IdentExpr      :: fn(CPointer | null) -> i32
+  expr 36:5     CallExpr       :: void
+  expr 36:5     IdentExpr      :: fn(T) -> void
+  expr 37:13    StringLitExpr  :: string
+  expr 37:27    CallExpr       :: i32
+  expr 37:27    IdentExpr      :: fn(CPointer | null) -> i32
+  expr 37:43    IdentExpr      :: CPointer
+  expr 37:5     CallExpr       :: void
+  expr 37:5     IdentExpr      :: fn(T) -> void
+  expr 39:13    StringLitExpr  :: string
+  expr 39:23    CallExpr       :: i32
+  expr 39:23    IdentExpr      :: fn(CPointer | null) -> i32
+  expr 39:39    CallExpr       :: CPointer
+  expr 39:39    IdentExpr      :: type
+  expr 39:48    IdentExpr      :: i64
+  expr 39:5     CallExpr       :: void
+  expr 39:5     IdentExpr      :: fn(T) -> void
+  expr 41:13    StringLitExpr  :: string
+  expr 41:25    BinaryExpr     :: bool
+  expr 41:25    IdentExpr      :: Handle
+  expr 41:36    CallExpr       :: Handle
+  expr 41:36    IdentExpr      :: type
+  expr 41:5     CallExpr       :: void
+  expr 41:5     IdentExpr      :: fn(T) -> void
+  expr 42:13    StringLitExpr  :: string
+  expr 42:24    CallExpr       :: i32
+  expr 42:24    IdentExpr      :: fn(CPointer | null, fn(CPointer | null) -> void | i32) -> i32
+  expr 42:43    IdentExpr      :: i32
+  expr 42:5     CallExpr       :: void
+  expr 42:5     IdentExpr      :: fn(T) -> void
+  expr 43:13    StringLitExpr  :: string
+  expr 43:27    CallExpr       :: i32
+  expr 43:27    IdentExpr      :: fn(CPointer | null, fn(CPointer | null) -> void | i32) -> i32
+  expr 43:46    IdentExpr      :: i32
+  expr 43:5     CallExpr       :: void
+  expr 43:5     IdentExpr      :: fn(T) -> void
+  expr 44:13    StringLitExpr  :: string
+  expr 44:25    CallExpr       :: i32
+  expr 44:25    IdentExpr      :: fn(CPointer | null, fn(CPointer | null) -> void | i32) -> i32
+  expr 44:5     CallExpr       :: void
+  expr 44:5     IdentExpr      :: fn(T) -> void
+  expr 46:13    StringLitExpr  :: string
+  expr 46:22    CallExpr       :: i32
+  expr 46:22    IdentExpr      :: fn(CPointer | null, fn(CPointer | null) -> void | i32) -> i32
+  expr 46:41    IdentExpr      :: i32
+  expr 46:5     CallExpr       :: void
+  expr 46:5     IdentExpr      :: fn(T) -> void
+  expr 47:13    StringLitExpr  :: string
+  expr 47:26    CallExpr       :: i32
+  expr 47:26    IdentExpr      :: fn(CPointer | null, fn(CPointer | null) -> void | i32) -> i32
+  expr 47:39    CallExpr       :: CPointer
+  expr 47:39    IdentExpr      :: type
+  expr 47:48    IdentExpr      :: i64
+  expr 47:5     CallExpr       :: void
+  expr 47:5     IdentExpr      :: fn(T) -> void
+  expr 47:58    IdentExpr      :: fn(CPointer | null) -> void
