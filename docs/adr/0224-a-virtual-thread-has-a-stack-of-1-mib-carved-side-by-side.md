@@ -4,6 +4,10 @@
 
 Accepted (2026-12-13).
 
+**Amended by [0225](0225-a-virtual-thread-takes-its-stack-when-it-first-runs.md)
+(2026-12-14)**: a record no longer keeps its stack for good; on Darwin and Linux
+a thread takes a stack when it first runs, from a free record when one has it.
+
 ## Context
 
 Each virtual thread had a reservation of its own, 8 MiB with a guard zone of

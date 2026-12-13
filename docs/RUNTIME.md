@@ -470,6 +470,9 @@ guard zone of 64 KiB that stops a thread running past it. The stacks are carved
 side by side from regions of 8, so that the tops of many parked threads, which a
 switch between them reads, stay close
 ([ADR 0224](adr/0224-a-virtual-thread-has-a-stack-of-1-mib-carved-side-by-side.md)).
+On Darwin and Linux a thread takes its stack when it first runs, from a free
+record when one has it: a thread launched and not started holds none
+([ADR 0225](adr/0225-a-virtual-thread-takes-its-stack-when-it-first-runs.md)).
 A switch stores the registers the C calling convention preserves on the stack it
 leaves. Each thread
 has its own shadow stack and defer stack. A major walks those of every thread,
