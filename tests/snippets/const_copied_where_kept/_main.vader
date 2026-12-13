@@ -14,8 +14,8 @@ Counter :: struct {
 }
 
 START :: Counter { .n = 1 }
-PRIMES :: [2, 3, 5]
-STARTS :: [START, START]
+PRIMES: i32[*]: [2, 3, 5]
+STARTS: Counter[*]: [START, START]
 ALIAS :: START
 
 start :: fn() -> Counter = START

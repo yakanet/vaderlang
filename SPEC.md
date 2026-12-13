@@ -916,7 +916,8 @@ view[3]                   // still 40
 - `T[]` is a view on an array whose length is known at run time: it reads and writes the elements, and never grows. `i32[][]` is a view on `i32` arrays.
 - `T[*]` is an array that grows, and `T[N]`, for an integer literal `N`, an array of `N` elements: `u8[256]`. Each suffix applies to what stands on its left, so `i32[2][*]` is a growing array of `i32[2]`.
 - A `T[*]` or a `T[N]` goes where a `T[]` is expected, as a view on its elements: a function that takes an `i32[]` reads both. The other way is an error, as is a `T[N]` where another length is expected.
-- A literal takes the length of a `T[N]` it initialises, and it is an error when its element count differs: `a: i32[3]: [1, 2]` is rejected. A literal whose slot gives no type is a `T[*]`.
+- A literal takes the length of a `T[N]` it initialises, and it is an error when its element count differs: `a: i32[3]: [1, 2]` is rejected. A literal whose slot gives no type has its own length: `xs :: [1, 2, 3]` is an `i32[3]`, and `xs: i32[*]: [1, 2, 3]` one that grows.
+- Two kinds of one array meet in the slice: the arms of an `if`, and a type parameter bound by both (`pick(xs, PAIR)`, with `xs: i32[*]` and `PAIR :: [1, 2]`, binds `T` to `i32[]`).
 - `push`, `push_all`, `remove_last` and `clear` take a `T[*]`. A fresh array is one: `clone()`, `collect()`, `[x] * n`, `a + b`.
 - An impl on an array is written on `T[]` and serves the three kinds; one on a `T[*]` or a `T[N]` is an error.
 - A push never changes an element another array reads. The first push to a slice, or to an array that was sliced and has since shrunk (`remove_last`, `clear`), gives it elements of its own: its writes stop reaching the other.

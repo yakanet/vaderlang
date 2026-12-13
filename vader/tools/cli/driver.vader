@@ -370,7 +370,7 @@ export run_build_driver :: fn(command: string, root: string, request: DriverRequ
         .cc,
         .ldflags = request.build.ldflags,
     }
-    argv :: [exe]
+    argv: string[*]: [exe]
     argv.push_all(launch_args(launch))
     rooted :: DriverRequest {
         ...request,

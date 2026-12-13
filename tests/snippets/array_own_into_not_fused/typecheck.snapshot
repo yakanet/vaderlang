@@ -5,7 +5,7 @@
   FnDecl         join_labels          :: fn(Iterator<Label>) -> string
   StructDecl     Label                :: Label
   FnDecl         labels               :: fn(Mon[]) -> Iterator<Label>
-  ConstDecl      LIST                 :: Mon[*]
+  ConstDecl      LIST                 :: Mon[2]
   FnDecl         main                 :: fn() -> i32
   StructDecl     Mon                  :: Mon
   StructDecl     Pt                   :: Pt
@@ -51,26 +51,26 @@
   expr 65:12    IdentExpr      :: string
   expr 68:10    StructLitExpr  :: Mon
   expr 68:26    StructLitExpr  :: Mon
-  expr 68:9     SeqLitExpr     :: Mon[*]
+  expr 68:9     SeqLitExpr     :: Mon[2]
   expr 71:13    StringLitExpr  :: string
   expr 71:16    CallExpr       :: i32
   expr 71:16    IdentExpr      :: fn(Iterator<Mon>) -> i32
-  expr 71:22    IdentExpr      :: Mon[*]
+  expr 71:22    IdentExpr      :: Mon[2]
   expr 71:5     CallExpr       :: void
   expr 71:5     IdentExpr      :: fn(T) -> void
   expr 72:13    CallExpr       :: string
   expr 72:13    IdentExpr      :: fn(Iterator<Label>) -> string
-  expr 72:25    IdentExpr      :: Mon[*]
+  expr 72:25    IdentExpr      :: Mon[2]
   expr 72:5     CallExpr       :: void
   expr 72:5     IdentExpr      :: fn(T) -> void
-  expr 73:11    SeqLitExpr     :: Pt[*]
+  expr 73:11    SeqLitExpr     :: Pt[2]
   expr 73:12    StructLitExpr  :: Pt
   expr 73:27    StructLitExpr  :: Pt
   expr 75:14    CallExpr       :: Iterator<Pt>
   expr 75:14    CallExpr       :: Iterator<i32>
   expr 75:14    FieldExpr      :: fn() -> Iterator<Pt>
   expr 75:14    FieldExpr      :: fn(fn(Pt) -> i32) -> Iterator<i32>
-  expr 75:14    IdentExpr      :: Pt[*]
+  expr 75:14    IdentExpr      :: Pt[2]
   expr 75:28    LambdaExpr     :: fn(Pt) -> i32
   expr 75:35    FieldExpr      :: i32
   expr 75:35    IdentExpr      :: Pt

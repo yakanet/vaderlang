@@ -35,9 +35,9 @@
       } :string
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      statuses: HttpStatus[*] = [HttpStatus(0), HttpStatus(1), HttpStatus(2)] :HttpStatus[*]
+      statuses: HttpStatus[3] = [HttpStatus(0), HttpStatus(1), HttpStatus(2)] :HttpStatus[3]
       {
-          __for_arr_0: HttpStatus[*] = statuses
+          __for_arr_0: HttpStatus[3] = statuses
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -66,7 +66,7 @@
           }
       }
       {
-          __for_arr_9: Level[*] = [Level(0), Level(1), Level(2)] :Level[*]
+          __for_arr_9: Level[3] = [Level(0), Level(1), Level(2)] :Level[3]
           __for_len_10: i64 = @array.len(__for_arr_9)
           __for_i_11: i64 = 0
           for __for_i_11 < __for_len_10 {
@@ -98,7 +98,7 @@
           std.core.finish_buffer(__buf_16, __off_17)
       } :string)
       {
-          __for_arr_18: Reply[*] = [Reply(0), Reply(1), Reply(2)] :Reply[*]
+          __for_arr_18: Reply[3] = [Reply(0), Reply(1), Reply(2)] :Reply[3]
           __for_len_19: i64 = @array.len(__for_arr_18)
           __for_i_20: i64 = 0
           for __for_i_20 < __for_len_19 {

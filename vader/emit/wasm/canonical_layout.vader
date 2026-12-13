@@ -454,7 +454,7 @@ test_flags_take_the_bytes_their_count_needs :: fn() -> void {
 
 @test
 test_a_record_lays_out_its_fields_as_a_tuple :: fn() -> void {
-    fields :: [WitParam { .name = "kind", .type = .U8 }, WitParam { .name = "size", .type = .U64 }]
+    fields: WitParam[*]: [WitParam { .name = "kind", .type = .U8 }, WitParam { .name = "size", .type = .U64 }]
     t :: WitRecord { .name = "stat", .owner = TEST_OWNER, .fields }
     assert_eq(size_of(t), 16)
     assert_eq(alignment_of(t), 8)
@@ -464,7 +464,7 @@ test_a_record_lays_out_its_fields_as_a_tuple :: fn() -> void {
 
 @test
 test_a_variant_places_its_payload_past_its_case :: fn() -> void {
-    cases :: [
+    cases: WitCase[*]: [
         WitCase { .name = "access" },
         WitCase { .name = "other", .type = WitOption { .value = .String } },
     ]
@@ -478,7 +478,7 @@ test_a_variant_places_its_payload_past_its_case :: fn() -> void {
 @test
 test_the_parameters_of_open_at_cross_through_the_memory :: fn() -> void {
     flags :: WitFlags { .name = "path-flags", .owner = TEST_OWNER, .flags = ["symlink-follow"] }
-    params :: [
+    params: WitParam[*]: [
         WitParam { .name = "path-flags", .type = flags },
         WitParam { .name = "path", .type = .String },
         WitParam { .name = "open-flags", .type = flags },

@@ -87,7 +87,7 @@
       if !std.collections.Map<string, i32>.contains(words, "z") {
           std.console.println<string>("string keys: z !in")
       }
-      keys: string[*] = ["alpha", "beta", "gamma", "collection", "x", "hello world", "a", ""] :string[*]
+      keys: string[8] = ["alpha", "beta", "gamma", "collection", "x", "hello world", "a", ""] :string[8]
       table: Map<string, i32> = Map<string, i32> {
           .ekeys = [] :string[*],
           .evals = [] :i32[*],
@@ -99,7 +99,7 @@
       }
       i: i32 = 0
       {
-          __for_arr_8: string[*] = keys
+          __for_arr_8: string[8] = keys
           __for_len_9: i64 = @array.len(__for_arr_8)
           __for_i_10: i64 = 0
           for __for_i_10 < __for_len_9 {
@@ -111,7 +111,7 @@
           }
       }
       {
-          __for_arr_11: string[*] = keys
+          __for_arr_11: string[8] = keys
           __for_len_12: i64 = @array.len(__for_arr_11)
           __for_i_13: i64 = 0
           for __for_i_13 < __for_len_12 {

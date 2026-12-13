@@ -186,7 +186,8 @@ count_hits :: fn(hits: Shared<i32[*]>, n: i32) -> i32 {
 
 @test
 test_shared_value_is_written_by_every_task :: fn() -> void {
-    hits :: shared([0])
+    cells: i32[*]: [0]
+    hits :: shared(cells)
     first :: launch(() -> count_hits(hits, 3))
     second :: launch(() -> count_hits(hits, 4))
     assert_eq("${first.join()} ${second.join()}", "3 4")

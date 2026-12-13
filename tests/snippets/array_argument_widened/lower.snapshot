@@ -41,14 +41,14 @@
       }
       return n
   }
-  snippet.rows_present :: fn(rows: (Circle | null)[*][]) -> i32 {  // snippet$rows_present
+  snippet.rows_present :: fn(rows: (Circle | null)[][]) -> i32 {  // snippet$rows_present
       n: i32 = 0
       {
-          __for_arr_0: (Circle | null)[*][] = rows
+          __for_arr_0: (Circle | null)[][] = rows
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
-              row: (Circle | null)[*] = __for_arr_0[__for_i_2]
+              row: (Circle | null)[] = __for_arr_0[__for_i_2]
               n = n + snippet.present(row)
           } @step {
               __for_i_2 = __for_i_2 +% i64(1)
@@ -57,7 +57,7 @@
       return n
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      circles: Circle[*] = [Circle { .r = 1 }, Circle { .r = 2 }] :Circle[*]
+      circles: Circle[2] = [Circle { .r = 1 }, Circle { .r = 2 }] :Circle[2]
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
           __off_1: i64 = 0
@@ -79,7 +79,7 @@
       std.console.println<string>({
           __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
           __off_7: i64 = 0
-          __off_7 = std.core.write_int(__buf_6, __off_7, snippet.rows_present([circles, circles] :Circle[*][]))
+          __off_7 = std.core.write_int(__buf_6, __off_7, snippet.rows_present([circles, circles] :Circle[2][]))
           std.core.finish_buffer(__buf_6, __off_7)
       } :string)
       mixed: Shape[*] = [Circle { .r = 1 }, Square { .s = 4 }] :Shape[*]

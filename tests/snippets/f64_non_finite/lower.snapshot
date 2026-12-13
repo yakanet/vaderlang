@@ -9,7 +9,7 @@
   snippet.NEG_INF: f64: -inf  // snippet$NEG_INF
   snippet.NOT_A_NUM: f64: nan  // snippet$NOT_A_NUM
   snippet.main :: fn() -> i32 {  // snippet$main
-      arr: f64[*] = [inf, -inf] :f64[*]
+      arr: f64[2] = [inf, -inf] :f64[2]
       std.console.println<string>(concat_9(std.core.f64.to_string(inf), " ", std.core.f64.to_string(-inf), " ", std.core.f64.to_string(nan), " ", std.core.f64.to_string(arr[0]), " ", std.core.f64.to_string(arr[1])))
       return 0
   }

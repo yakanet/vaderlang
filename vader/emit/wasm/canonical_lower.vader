@@ -218,7 +218,7 @@ test_a_record_is_read_back_as_its_flat_values :: fn() -> void {
         .package = WitPackageName { .namespace = "wasi", .name = "filesystem" },
         .interface = "types",
     }
-    fields :: [
+    fields: WitParam[*]: [
         WitParam { .name = "kind", .type = .U8 },
         WitParam { .name = "name", .type = .String },
     ]

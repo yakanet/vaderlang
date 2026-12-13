@@ -185,7 +185,7 @@
   expr 123:82   IdentExpr      :: Iterator<Point>
   expr 125:14   CallExpr       :: Iterator<string>
   expr 125:14   FieldExpr      :: fn(fn(string) -> string) -> Iterator<string>
-  expr 125:14   SeqLitExpr     :: string[*]
+  expr 125:14   SeqLitExpr     :: string[4]
   expr 125:15   StringLitExpr  :: string
   expr 125:20   StringLitExpr  :: string
   expr 125:25   StringLitExpr  :: string
@@ -194,7 +194,7 @@
   expr 125:49   IdentExpr      :: string
   expr 126:22   CallExpr       :: Iterator<string>
   expr 126:22   FieldExpr      :: fn(fn(string) -> string) -> Iterator<string>
-  expr 126:22   SeqLitExpr     :: string[*]
+  expr 126:22   SeqLitExpr     :: string[4]
   expr 126:23   StringLitExpr  :: string
   expr 126:28   StringLitExpr  :: string
   expr 126:33   StringLitExpr  :: string
@@ -208,7 +208,7 @@
   expr 127:5    IdentExpr      :: fn(Iterator<string>) -> void
   expr 128:22   CallExpr       :: Iterator<string>
   expr 128:22   FieldExpr      :: fn(fn(string) -> string) -> Iterator<string>
-  expr 128:22   SeqLitExpr     :: string[*]
+  expr 128:22   SeqLitExpr     :: string[2]
   expr 128:23   StringLitExpr  :: string
   expr 128:28   StringLitExpr  :: string
   expr 128:37   LambdaExpr     :: fn(string) -> string

@@ -442,8 +442,7 @@
                     "kind": "IdentExpr",
                     "name": "null"
                   }
-                },
-                "suffix": "[*]"
+                }
               }
             },
             "defaultValue": null,

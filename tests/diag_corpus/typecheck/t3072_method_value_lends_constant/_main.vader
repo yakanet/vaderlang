@@ -5,7 +5,7 @@ module "main"
 
 import "std/console"
 
-WEIGHTS :: [1, 2]
+WEIGHTS: i32[*]: [1, 2]
 
 main :: fn() -> i32 {
     add :: WEIGHTS.push

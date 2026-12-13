@@ -9,12 +9,12 @@
   expr 17:33    BinaryExpr     :: bool
   expr 17:33    BinaryExpr     :: i32
   expr 17:33    IdentExpr      :: i32
-  expr 21:15    SeqLitExpr     :: string[*]
+  expr 21:15    SeqLitExpr     :: string[3]
   expr 21:16    StringLitExpr  :: string
   expr 21:21    StringLitExpr  :: string
   expr 21:26    StringLitExpr  :: string
   expr 22:32    SeqLitExpr     :: (fn() -> void)[*]
-  expr 23:18    IdentExpr      :: string[*]
+  expr 23:18    IdentExpr      :: string[3]
   expr 24:21    LambdaExpr     :: fn() -> void
   expr 24:29    CallExpr       :: void
   expr 24:29    IdentExpr      :: fn(T) -> void

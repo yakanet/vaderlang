@@ -38,7 +38,7 @@
   }
   snippet.consumed :: fn(t: Tally) -> void {  // snippet$consumed
       {
-          __fuse_arr_0: i32[*] = [1, 2, 3] :i32[*]
+          __fuse_arr_0: i32[3] = [1, 2, 3] :i32[3]
           f: fn(i32) -> i32 = snippet.twice
           t: Tally = t
           {

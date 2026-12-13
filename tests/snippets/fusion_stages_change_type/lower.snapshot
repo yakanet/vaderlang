@@ -14,7 +14,7 @@
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       lazy: string = ""
-      it: Iterator<i64> = std.iter.map<string, i64>(std.iter.map<i32, string>(std.core.i32[].into([1, 22, 333] :i32[*]), snippet.to_text), snippet.text_len)
+      it: Iterator<i64> = std.iter.map<string, i64>(std.iter.map<i32, string>(std.core.i32[].into([1, 22, 333] :i32[3]), snippet.to_text), snippet.text_len)
       {
           __iter_0: Iterator<i64> = it
           for {
@@ -36,7 +36,7 @@
       std.console.println<string>(concat_2("lazy:", lazy))
       fused: string = ""
       {
-          __fuse_arr_6: i32[*] = [1, 22, 333] :i32[*]
+          __fuse_arr_6: i32[3] = [1, 22, 333] :i32[3]
           f: fn(i32) -> string = snippet.to_text
           f: fn(string) -> i64 = snippet.text_len
           __fuse_len_7: i64 = @array.len(__fuse_arr_6)

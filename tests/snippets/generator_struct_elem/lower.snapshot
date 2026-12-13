@@ -18,9 +18,9 @@
       }
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      files: FileMod[*] = [FileMod { .decls = [Decl { .name = "a", .id = 1 }, Decl { .name = "b", .id = 2 }] :Decl[*] }, FileMod { .decls = [] :Decl[*] }, FileMod { .decls = [Decl { .name = "c", .id = 3 }] :Decl[*] }] :FileMod[*]
+      files: FileMod[3] = [FileMod { .decls = [Decl { .name = "a", .id = 1 }, Decl { .name = "b", .id = 2 }] :Decl[*] }, FileMod { .decls = [] :Decl[*] }, FileMod { .decls = [Decl { .name = "c", .id = 3 }] :Decl[*] }] :FileMod[3]
       {
-          __fuse_arr_3: FileMod[*] = files
+          __fuse_arr_3: FileMod[3] = files
           __fuse_len_4: i64 = @array.len(__fuse_arr_3)
           __fuse_i_5: i64 = 0
           for __fuse_i_5 < __fuse_len_4 {

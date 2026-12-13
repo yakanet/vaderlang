@@ -16,7 +16,7 @@
       return @cell(acc)
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      workers: Task<i32>[*] = [std.task.launch<i32>(__lambda_snippet_2, SourceLocation {
+      workers: Task<i32>[2] = [std.task.launch<i32>(__lambda_snippet_2, SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/task_closures_keep_their_cells/_main.vader",
@@ -28,7 +28,7 @@
           .file = "tests/snippets/task_closures_keep_their_cells/_main.vader",
           .line = 22,
           .column = 46,
-      })] :Task<i32>[*]
+      })] :Task<i32>[2]
       {
           __for_arr_0: (Cancelled | i32)[*] = std.task.join_all<i32>(workers)
           __for_len_1: i64 = @array.len(__for_arr_0)

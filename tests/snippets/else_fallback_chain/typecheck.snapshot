@@ -50,7 +50,7 @@
   expr 43:17    IdentExpr      :: i32
   expr 44:12    BinaryExpr     :: i32
   expr 44:12    IdentExpr      :: i32
-  expr 49:14    SeqLitExpr     :: i32[*]
+  expr 49:14    SeqLitExpr     :: i32[4]
   expr 50:14    CallExpr       :: i32 | null
   expr 50:14    FallbackExpr   :: i32
   expr 50:14    IdentExpr      :: fn(i32) -> i32 | null

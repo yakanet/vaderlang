@@ -40,7 +40,10 @@ export unify_type_param :: fn(
             existing :: out.get_or_put(param_type.symbol.id, arg_type)
             if is_free_numeric(existing) && !is_free_numeric(arg_type) {
                 out[param_type.symbol.id] = arg_type
+                return
             }
+            meet :: array_kinds_meet(existing, arg_type) else return
+            out[param_type.symbol.id] = meet
             return
         }
         is ArrayType -> {
@@ -212,53 +215,56 @@ find_unused_equal :: fn(types: Type[], used: bool[], target: Type) -> i32 {
 /// @param actual     the type the argument (or the result slot) has.
 /// @param solutions  the bindings so far, by variable id ; extended in place.
 /// @param held       the variables an explicit `<...>` fixed. Null holds none.
+/// @param slot       `actual` is the slot the result fills: its kind of an array
+///                   wins over the slice it would meet an argument's in.
 export unify_infer :: fn(
     pattern: Type,
     actual: Type,
     solutions: Map<i32, Type>,
     held: Set<i32> | null = null,
+    slot: bool = false,
 ) -> void {
     // @partial: only a variable binds, and only the composite variants nest one.
     @partial match pattern {
-        is InferVar -> { bind_infer_var(pattern, actual, solutions, held) }
+        is InferVar -> { bind_infer_var(pattern, actual, solutions, held, slot) }
         is ArrayType -> {
             if actual is ArrayType {
-                unify_infer(pattern.element, actual.element, solutions, held)
+                unify_infer(pattern.element, actual.element, solutions, held, slot)
             }
         }
         is TupleType -> {
             if actual is TupleType && pattern.elements.len() == actual.elements.len() {
                 for i in 0..<pattern.elements.len() {
-                    unify_infer(pattern.elements[i], actual.elements[i], solutions, held)
+                    unify_infer(pattern.elements[i], actual.elements[i], solutions, held, slot)
                 }
             }
         }
         is StructType -> {
             if actual is StructType && pattern.symbol.id == actual.symbol.id {
-                unify_infer_each(pattern.args, actual.args, solutions, held)
+                unify_infer_each(pattern.args, actual.args, solutions, held, slot)
             }
         }
         is TraitType -> {
             if actual is TraitType && pattern.symbol.id == actual.symbol.id {
-                unify_infer_each(pattern.args, actual.args, solutions, held)
+                unify_infer_each(pattern.args, actual.args, solutions, held, slot)
             } else if actual is ArrayType {
                 // An array reaches an `Iterator<T>` parameter through the blanket
                 // `T[] -> Iterator<T>` conversion : its element binds `T`.
                 element :: core_trait_arg(pattern, TRAIT_ITERATOR)
                 if element != null {
-                    unify_infer(element, actual.element, solutions, held)
+                    unify_infer(element, actual.element, solutions, held, slot)
                 }
             }
         }
         is FnType -> {
             if actual is FnType {
-                unify_infer_each(pattern.params, actual.params, solutions, held)
-                unify_infer(pattern.return_type, actual.return_type, solutions, held)
+                unify_infer_each(pattern.params, actual.params, solutions, held, slot)
+                unify_infer(pattern.return_type, actual.return_type, solutions, held, slot)
             }
         }
         is UnionType -> {
             for pair in union_leftovers(pattern.variants, union_variants(actual) else [actual]) {
-                unify_infer(pair.pattern, pair.actual, solutions, held)
+                unify_infer(pair.pattern, pair.actual, solutions, held, slot)
             }
         }
         _ -> {}
@@ -271,14 +277,16 @@ export unify_infer :: fn(
 /// @param actuals    the types the arguments have.
 /// @param solutions  the bindings so far, by variable id ; extended in place.
 /// @param held       the variables an explicit `<...>` fixed. Null holds none.
+/// @param slot       the actuals are the result slot's, as for `unify_infer`.
 export unify_infer_each :: fn(
     patterns: Type[],
     actuals: Type[],
     solutions: Map<i32, Type>,
     held: Set<i32> | null,
+    slot: bool = false,
 ) -> void {
     for i in 0..<min(patterns.len(), actuals.len()) {
-        unify_infer(patterns[i], actuals[i], solutions, held)
+        unify_infer(patterns[i], actuals[i], solutions, held, slot)
     }
 }
 
@@ -295,20 +303,24 @@ bind_infer_var :: fn(
     actual: Type,
     solutions: Map<i32, Type>,
     held: Set<i32> | null,
+    slot: bool,
 ) -> void {
     if type_contains_unresolved(actual) || mentions_infer_var(actual, v.id) {
         return
     }
     // A miss stores `actual` and leaves at the first test, `existing` being `actual`.
     existing :: solutions.get_or_put(v.id, actual)
-    if !is_free_numeric(existing) || is_free_numeric(actual) {
-        return
-    }
     if held != null && v.id in held {
         return
     }
-    solutions[v.id] = actual
+    if is_free_numeric(existing) && !is_free_numeric(actual) {
+        solutions[v.id] = actual
+        return
+    }
+    meet :: array_kinds_meet(existing, actual) else return
+    solutions[v.id] = if slot { actual } else { meet }
 }
+
 
 /// Whether `t` mentions the inference variable `id`.
 ///
@@ -469,4 +481,40 @@ test_zonk_follows_a_chain_of_solutions :: fn() -> void {
 test_unresolved_inside_trait_arguments_is_seen :: fn() -> void {
     iterator :: mk_trait(fresh_symbol(9, "Iterator", .Trait), [TY_UNRESOLVED])
     assert(type_contains_unresolved(iterator), "`Iterator<?>` says nothing")
+}
+
+@test
+test_unify_infer_meets_two_kinds_of_one_array_in_the_slice :: fn() -> void {
+    v :: InferVar { .id = 0, .origin = fresh_type_param(1, "T") }
+    solutions :: Map<i32, Type> {}
+    unify_infer(v, mk_dynamic_array(TY_I32), solutions)
+    unify_infer(v, mk_fixed_array(TY_I32, 2), solutions)
+    assert_eq(display_type(solutions[0] else TY_UNRESOLVED), "i32[]")
+}
+
+@test
+test_unify_infer_keeps_the_first_of_two_unrelated_arrays :: fn() -> void {
+    v :: InferVar { .id = 0, .origin = fresh_type_param(1, "T") }
+    solutions :: Map<i32, Type> {}
+    unify_infer(v, mk_dynamic_array(TY_I32), solutions)
+    unify_infer(v, mk_fixed_array(TY_STRING, 2), solutions)
+    assert_eq(display_type(solutions[0] else TY_UNRESOLVED), "i32[*]")
+}
+
+@test
+test_unify_type_param_meets_two_kinds_of_one_array_in_the_slice :: fn() -> void {
+    t :: fresh_type_param(1, "T")
+    out :: Map<i32, Type> {}
+    unify_type_param(mk_type_param(t), mk_fixed_array(TY_I32, 3), out)
+    unify_type_param(mk_type_param(t), mk_dynamic_array(TY_I32), out)
+    assert_eq(display_type(out[t.id] else TY_UNRESOLVED), "i32[]")
+}
+
+@test
+test_unify_infer_takes_the_kind_of_the_result_slot :: fn() -> void {
+    v :: InferVar { .id = 0, .origin = fresh_type_param(1, "T") }
+    solutions :: Map<i32, Type> {}
+    unify_infer(v, mk_fixed_array(TY_I32, 2), solutions)
+    unify_infer(v, mk_dynamic_array(TY_I32), solutions, null, true)
+    assert_eq(display_type(solutions[0] else TY_UNRESOLVED), "i32[*]")
 }

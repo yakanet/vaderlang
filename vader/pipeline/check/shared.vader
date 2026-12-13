@@ -301,7 +301,7 @@ test_the_documents_of_a_shared_analysis_are_checked_as_their_own_loads_check_the
     files :: shared_files(root)
     app :: "${root}/app/main.vader"
     shared :: SharedAnalysis { .load = load_project(app, [], root, overlay = files) }
-    documents :: [
+    documents: string[*]: [
         shared.join(app, [], files) else "",
         shared.join("${root}/tool/main.vader", [], files) else "",
     ]

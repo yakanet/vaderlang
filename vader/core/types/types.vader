@@ -873,6 +873,25 @@ export instance_type :: fn(t: Type) -> Type = slices_within(collapse_distinct(t,
 /// @param args  the concrete type arguments.
 export instance_types :: fn(args: Type[]) -> Type[*] = slices_within_each(collapse_each(args, true))
 
+/// The slice two kinds of one array meet in (`i32[*]` and `i32[2]` meet in `i32[]`),
+/// where a value may be either: the arms of an `if`, two bindings of one type
+/// parameter.
+///
+/// @param a  one type.
+/// @param b  the other.
+/// @return   the slice, or null when `a` and `b` are the same type or not two
+///           kinds of one array.
+export array_kinds_meet :: fn(a: Type, b: Type) -> Type | null {
+    if a !is ArrayType || b !is ArrayType || equals_type(a, b) {
+        return null
+    }
+    meet :: slices_within(a)
+    if !equals_type(meet, slices_within(b)) {
+        return null
+    }
+    return meet
+}
+
 /// `t` with every array in it, at any depth, read as a slice: the type `t` is held
 /// as, since the three kinds of an array are held alike. What keys an impl or an
 /// instance, and where two kinds of one array meet.

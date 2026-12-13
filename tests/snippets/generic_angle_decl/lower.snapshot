@@ -41,7 +41,7 @@
           __off_7 = std.core.write_int(__buf_6, __off_7, s)
           std.core.finish_buffer(__buf_6, __off_7)
       } :string)
-      arr: i32[*] = [10, 20, 30] :i32[*]
+      arr: i32[3] = [10, 20, 30] :i32[3]
       v: i32 = snippet.first<i32>(arr, 0)
       std.console.println<string>({
           __buf_8: Buffer = std_core$Intrinsic$new_byte_buffer(i64(34))

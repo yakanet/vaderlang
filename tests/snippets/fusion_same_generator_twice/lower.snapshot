@@ -37,7 +37,7 @@
   snippet.map_map :: fn() -> void {  // snippet$map_map
       fused: string = ""
       {
-          __fuse_arr_2: i32[*] = [1, 2, 3] :i32[*]
+          __fuse_arr_2: i32[3] = [1, 2, 3] :i32[3]
           f: fn(i32) -> i32 = snippet.inc
           f: fn(i32) -> i32 = snippet.twice
           __fuse_len_3: i64 = @array.len(__fuse_arr_2)
@@ -58,7 +58,7 @@
           }
       }
       lazy: string = ""
-      it: Iterator<i32> = std.iter.map<i32, i32>(std.iter.map<i32, i32>(std.core.i32[].into([1, 2, 3] :i32[*]), snippet.inc), snippet.twice)
+      it: Iterator<i32> = std.iter.map<i32, i32>(std.iter.map<i32, i32>(std.core.i32[].into([1, 2, 3] :i32[3]), snippet.inc), snippet.twice)
       {
           __iter_5: Iterator<i32> = it
           for {
@@ -81,7 +81,7 @@
   }
   snippet.filter_filter :: fn() -> void {  // snippet$filter_filter
       fused: i64 = {
-          __fuse_arr_0: i32[*] = [1, 2, 3, 4, 5, 6, 7] :i32[*]
+          __fuse_arr_0: i32[7] = [1, 2, 3, 4, 5, 6, 7] :i32[7]
           pred: fn(i32) -> bool = snippet.odd
           pred: fn(i32) -> bool = snippet.small
           total: i64 = 0
@@ -104,7 +104,7 @@
           total
       }
       lazy: i32 = 0
-      it: Iterator<i32> = std.iter.filter<i32>(std.iter.filter<i32>(std.core.i32[].into([1, 2, 3, 4, 5, 6, 7] :i32[*]), snippet.odd), snippet.small)
+      it: Iterator<i32> = std.iter.filter<i32>(std.iter.filter<i32>(std.core.i32[].into([1, 2, 3, 4, 5, 6, 7] :i32[7]), snippet.odd), snippet.small)
       {
           __iter_2: Iterator<i32> = it
           for {
@@ -129,7 +129,7 @@
   }
   snippet.take_take :: fn() -> void {  // snippet$take_take
       fused: i64 = {
-          __fuse_arr_0: i32[*] = [1, 2, 3, 4, 5, 6, 7] :i32[*]
+          __fuse_arr_0: i32[7] = [1, 2, 3, 4, 5, 6, 7] :i32[7]
           n: i64 = 5
           n: i64 = 2
           total: i64 = 0
@@ -168,7 +168,7 @@
           total
       }
       lazy: i32 = 0
-      it: Iterator<i32> = std.iter.take<i32>(std.iter.take<i32>(std.core.i32[].into([1, 2, 3, 4, 5, 6, 7] :i32[*]), i64(5)), i64(2))
+      it: Iterator<i32> = std.iter.take<i32>(std.iter.take<i32>(std.core.i32[].into([1, 2, 3, 4, 5, 6, 7] :i32[7]), i64(5)), i64(2))
       {
           __iter_2: Iterator<i32> = it
           for {
@@ -193,7 +193,7 @@
   }
   snippet.skip_skip :: fn() -> void {  // snippet$skip_skip
       fused: i64 = {
-          __fuse_arr_0: i32[*] = [1, 2, 3, 4, 5, 6, 7] :i32[*]
+          __fuse_arr_0: i32[7] = [1, 2, 3, 4, 5, 6, 7] :i32[7]
           n: i64 = 1
           n: i64 = 2
           total: i64 = 0
@@ -220,7 +220,7 @@
           total
       }
       lazy: i32 = 0
-      it: Iterator<i32> = std.iter.skip<i32>(std.iter.skip<i32>(std.core.i32[].into([1, 2, 3, 4, 5, 6, 7] :i32[*]), i64(1)), i64(2))
+      it: Iterator<i32> = std.iter.skip<i32>(std.iter.skip<i32>(std.core.i32[].into([1, 2, 3, 4, 5, 6, 7] :i32[7]), i64(1)), i64(2))
       {
           __iter_2: Iterator<i32> = it
           for {
@@ -244,13 +244,13 @@
       } :string)
   }
   snippet.chain_of_maps :: fn() -> void {  // snippet$chain_of_maps
-      a: i32[*] = [1, 2, 3] :i32[*]
-      b: i32[*] = [10, 20] :i32[*]
+      a: i32[3] = [1, 2, 3] :i32[3]
+      b: i32[2] = [10, 20] :i32[2]
       fused: i32 = 0
       {
-          __fuse_arr_0: i32[*] = a
+          __fuse_arr_0: i32[3] = a
           f: fn(i32) -> i32 = snippet.inc
-          __fuse_arr_1: i32[*] = b
+          __fuse_arr_1: i32[2] = b
           f: fn(i32) -> i32 = snippet.twice
           __fuse_len_2: i64 = @array.len(__fuse_arr_0)
           __fuse_i_3: i64 = 0
@@ -300,7 +300,7 @@
   snippet.user_stage_twice :: fn() -> void {  // snippet$user_stage_twice
       fused: string = ""
       {
-          __fuse_arr_2: i32[*] = [1, 2] :i32[*]
+          __fuse_arr_2: i32[2] = [1, 2] :i32[2]
           k: i32 = 10
           k: i32 = 3
           __fuse_len_3: i64 = @array.len(__fuse_arr_2)
@@ -321,7 +321,7 @@
           }
       }
       lazy: string = ""
-      it: Iterator<i32> = snippet.scale(snippet.scale(std.core.i32[].into([1, 2] :i32[*]), 10), 3)
+      it: Iterator<i32> = snippet.scale(snippet.scale(std.core.i32[].into([1, 2] :i32[2]), 10), 3)
       {
           __iter_5: Iterator<i32> = it
           for {
@@ -417,7 +417,7 @@
   snippet.nested_take :: fn() -> void {  // snippet$nested_take
       fused: i32 = 0
       {
-          __fuse_arr_5: i32[*] = [1, 2, 3] :i32[*]
+          __fuse_arr_5: i32[3] = [1, 2, 3] :i32[3]
           n: i64 = 2
           $exit$i162: {
               if n <= i64(0) {
@@ -430,7 +430,7 @@
                   x: i32 = __fuse_arr_5[__fuse_i_7]
                   a: i32 = x
                   {
-                      __fuse_arr_2: i32[*] = [4, 5, 6] :i32[*]
+                      __fuse_arr_2: i32[3] = [4, 5, 6] :i32[3]
                       n: i64 = 1
                       $exit$i167: {
                           if n <= i64(0) {
@@ -473,7 +473,7 @@
           }
       }
       lazy: i32 = 0
-      outer: Iterator<i32> = std.iter.take<i32>(std.core.i32[].into([1, 2, 3] :i32[*]), i64(2))
+      outer: Iterator<i32> = std.iter.take<i32>(std.core.i32[].into([1, 2, 3] :i32[3]), i64(2))
       {
           __iter_8: Iterator<i32> = outer
           for {
@@ -482,7 +482,7 @@
                   break
               } else {
                   a: i32 = i32(__step_9)
-                  inner: Iterator<i32> = std.iter.take<i32>(std.core.i32[].into([4, 5, 6] :i32[*]), i64(1))
+                  inner: Iterator<i32> = std.iter.take<i32>(std.core.i32[].into([4, 5, 6] :i32[3]), i64(1))
                   {
                       __iter_10: Iterator<i32> = inner
                       for {
@@ -561,7 +561,7 @@
   snippet.sum_map_map :: fn() -> i32 {  // snippet$sum_map_map
       total: i32 = 0
       {
-          __fuse_arr_0: i32[*] = [1, 2, 3] :i32[*]
+          __fuse_arr_0: i32[3] = [1, 2, 3] :i32[3]
           f: fn(i32) -> i32 = snippet.inc
           f: fn(i32) -> i32 = snippet.twice
           __fuse_len_1: i64 = @array.len(__fuse_arr_0)
@@ -579,7 +579,7 @@
   }
   snippet.sum_map_map_lazy :: fn() -> i32 {  // snippet$sum_map_map_lazy
       total: i32 = 0
-      it: Iterator<i32> = std.iter.map<i32, i32>(std.iter.map<i32, i32>(std.core.i32[].into([1, 2, 3] :i32[*]), snippet.inc), snippet.twice)
+      it: Iterator<i32> = std.iter.map<i32, i32>(std.iter.map<i32, i32>(std.core.i32[].into([1, 2, 3] :i32[3]), snippet.inc), snippet.twice)
       {
           __iter_0: Iterator<i32> = it
           for {

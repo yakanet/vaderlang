@@ -9,7 +9,7 @@
   expr 11:18    FieldExpr      :: Decl[*]
   expr 11:18    IdentExpr      :: FileMod
   expr 11:34    IdentExpr      :: Decl
-  expr 16:14    SeqLitExpr     :: FileMod[*]
+  expr 16:14    SeqLitExpr     :: FileMod[3]
   expr 17:28    SeqLitExpr     :: Decl[*]
   expr 17:29    StructLitExpr  :: Decl
   expr 17:44    StringLitExpr  :: string
@@ -24,7 +24,7 @@
   expr 19:9     StructLitExpr  :: FileMod
   expr 21:14    CallExpr       :: Iterator<Decl>
   expr 21:14    IdentExpr      :: fn(FileMod[]) -> Iterator<Decl>
-  expr 21:27    IdentExpr      :: FileMod[*]
+  expr 21:27    IdentExpr      :: FileMod[3]
   expr 21:36    CallExpr       :: void
   expr 21:36    IdentExpr      :: fn(T) -> void
   expr 21:44    StringLitExpr  :: string

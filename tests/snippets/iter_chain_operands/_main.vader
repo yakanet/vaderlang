@@ -14,7 +14,7 @@ module "snippet"
 import "std/console"
 import "std/iter"
 
-source :: fn(name: string, xs: i32[*]) -> i32[*] {
+source :: fn(name: string, xs: i32[]) -> i32[] {
     println("source ${name}")
     return xs
 }

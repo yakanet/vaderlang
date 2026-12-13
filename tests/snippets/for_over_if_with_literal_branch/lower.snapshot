@@ -7,7 +7,7 @@
   snippet.count :: fn(g: Group, one: A | B, many: bool) -> i32 {  // snippet$count
       total: i32 = 0
       {
-          __for_arr_0: (A | B)[*] = if many { g.items } else { [one] :(A | B)[*] }
+          __for_arr_0: (A | B)[] = if many { g.items } else { [one] :(A | B)[1] }
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

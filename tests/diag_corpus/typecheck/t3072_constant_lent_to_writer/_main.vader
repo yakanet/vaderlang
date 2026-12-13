@@ -16,7 +16,7 @@ bump :: fn(c: Cfg) -> void {
     c.count += 1
 }
 
-write_first :: fn(a: i32[*]) -> void {
+write_first :: fn(a: i32[]) -> void {
     a[0] = 99
 }
 

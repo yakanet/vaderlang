@@ -1345,7 +1345,23 @@ fits_argument :: fn(typed: TypedProgram, arg: AST.Expr, from: Type, to: Type) ->
         widen_empty_array_local(typed, arg, from, to)
         return true
     }
+    if regrows_literal(typed, arg, from, to) {
+        return true
+    }
     return fits_by_widening(typed, arg, from, to)
+}
+
+// A literal argument of fixed length fits a growing parameter of the same array:
+// it is a fresh array. Retypes the literal to the parameter when it does.
+regrows_literal :: fn(typed: TypedProgram, arg: AST.Expr, from: Type, to: Type) -> bool {
+    if arg !is AST.SeqLitExpr || from !is ArrayType || to !is ArrayType {
+        return false
+    }
+    if from.kind != .Fixed || to.kind != .Dynamic || array_kinds_meet(from, to) == null {
+        return false
+    }
+    typed.expr_types[arg.id] = to
+    return true
 }
 
 // Whether `arg` fits its parameter by widening an array (`widening_depth`): the

@@ -76,7 +76,7 @@
           }
       }
       std.console.println<string>({
-          __p_14: i32 = ([-1, -2] :i32[*])[1]
+          __p_14: i32 = ([-1, -2] :i32[2])[1]
           __p_15: string = snippet.sign(-1)
           __p_16: string = snippet.sign(-2)
           __buf_17: Buffer = std_core$Intrinsic$new_byte_buffer(i64(85) +% (std_core$Intrinsic$byte_len(__p_15) +% std_core$Intrinsic$byte_len(__p_16)))

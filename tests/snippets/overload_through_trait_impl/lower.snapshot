@@ -121,7 +121,7 @@
           __off_7: i64 = 0
           __off_7 = std.core.write_int(__buf_6, __off_7, snippet.other<i32>(std.core.i32[].into([1, 2] :i32[*])))
           __off_7 = std.core.write_string_at(__buf_6, __off_7, " ")
-          __off_7 = std.core.write_int(__buf_6, __off_7, snippet.other<i32>(std.core.i32[].into([1, 2] :i32[*])))
+          __off_7 = std.core.write_int(__buf_6, __off_7, snippet.other<i32>(std.core.i32[].into([1, 2] :i32[2])))
           std.core.finish_buffer(__buf_6, __off_7)
       } :string)
       std.console.println<string>(snippet.maybe_shown(Feet { .v = 4 }))

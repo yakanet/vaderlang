@@ -21,10 +21,10 @@
   }
   snippet.array_elements :: fn() -> i32 {  // snippet$array_elements
       x: i32 = 1
-      xs: i32[*] = [x, {
+      xs: i32[2] = [x, {
           x = 5
           x
-      } :i32] :i32[*]
+      } :i32] :i32[2]
       return (xs[0] * 10) + xs[1]
   }
   snippet.struct_fields :: fn() -> i32 {  // snippet$struct_fields
@@ -57,9 +57,9 @@
       return (first.a * 10) + p.a
   }
   snippet.indexed :: fn() -> i32 {  // snippet$indexed
-      xs: i32[*] = [10, 20] :i32[*]
+      xs: i32[2] = [10, 20] :i32[2]
       return xs[{
-          xs = [30, 40] :i32[*]
+          xs = [30, 40] :i32[2]
           0
       } :i32]
   }

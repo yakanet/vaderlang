@@ -2,7 +2,7 @@
 
 ## snippet
   storage
-    const LIST: Mon[*]  data pool #0
+    const LIST: Mon[2]  data pool #0
   snippet.Mon :: struct { v: i32 }  // snippet$Mon
   snippet.Label :: struct { s: string }  // snippet$Label
   snippet.scaled :: fn(xs: Mon[]) -> Iterator<Mon> {  // snippet$scaled
@@ -76,7 +76,7 @@
           std.core.finish_buffer(__buf_0, __off_1)
       } :string)
       std.console.println<string>(snippet.join_labels(snippet$$array$std_core$Into$into__snippet_Mon$1(snippet.LIST)))
-      ps: Pt[*] = [Pt { .x = 1 }, Pt { .x = 2 }] :Pt[*]
+      ps: Pt[2] = [Pt { .x = 1 }, Pt { .x = 2 }] :Pt[2]
       sum: i32 = 0
       {
           self: Iterator<Pt> = snippet.Pt[].into(ps)

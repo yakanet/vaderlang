@@ -33,7 +33,7 @@
           __off_3 = std.core.write_string_at(__buf_2, __off_3, "in       : ")
           __off_3 = std.core.write_bool(__buf_2, __off_3, std.core.(f64 | string)[].contains(us, u))
           __off_3 = std.core.write_string_at(__buf_2, __off_3, " ")
-          __off_3 = std.core.write_bool(__buf_2, __off_3, std.core.(f64 | string)[].contains([n] :(f64 | string)[*], n))
+          __off_3 = std.core.write_bool(__buf_2, __off_3, std.core.(f64 | string)[].contains([n] :(f64 | string)[1], n))
           std.core.finish_buffer(__buf_2, __off_3)
       } :string)
       std.console.println<string>(concat_4("match    : ", snippet.pick(u), " ", snippet.pick(n)))

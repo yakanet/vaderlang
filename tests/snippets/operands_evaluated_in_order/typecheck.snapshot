@@ -21,15 +21,15 @@
   expr 23:12    IdentExpr      :: i32
   expr 24:9     IdentExpr      :: i32
   expr 25:9     IdentExpr      :: i32
-  expr 31:11    SeqLitExpr     :: i32[*]
+  expr 31:11    SeqLitExpr     :: i32[2]
   expr 31:12    IdentExpr      :: i32
   expr 32:9     IdentExpr      :: i32
   expr 33:9     IdentExpr      :: i32
   expr 35:12    BinaryExpr     :: i32
   expr 35:12    BinaryExpr     :: i32
-  expr 35:12    IdentExpr      :: i32[*]
+  expr 35:12    IdentExpr      :: i32[2]
   expr 35:12    IndexExpr      :: i32
-  expr 35:25    IdentExpr      :: i32[*]
+  expr 35:25    IdentExpr      :: i32[2]
   expr 35:25    IndexExpr      :: i32
   expr 40:10    StructLitExpr  :: Pair
   expr 40:22    IdentExpr      :: i32
@@ -64,11 +64,11 @@
   expr 66:12    IdentExpr      :: Pair
   expr 66:27    FieldExpr      :: i32
   expr 66:27    IdentExpr      :: Pair
-  expr 71:11    SeqLitExpr     :: i32[*]
-  expr 72:12    IdentExpr      :: i32[*]
+  expr 71:11    SeqLitExpr     :: i32[2]
+  expr 72:12    IdentExpr      :: i32[2]
   expr 72:12    IndexExpr      :: i32
-  expr 73:14    SeqLitExpr     :: i32[*]
-  expr 73:9     IdentExpr      :: i32[*]
+  expr 73:14    SeqLitExpr     :: i32[2]
+  expr 73:9     IdentExpr      :: i32[2]
   expr 81:13    LambdaExpr     :: fn() -> i32
   expr 82:9     IdentExpr      :: i32
   expr 83:9     IdentExpr      :: i32

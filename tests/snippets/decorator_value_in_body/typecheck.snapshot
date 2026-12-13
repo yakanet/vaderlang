@@ -12,7 +12,7 @@
   expr 10:22    StringLitExpr  :: string
   expr 11:23    SeqLitExpr     :: string[*]
   expr 15:12    StringLitExpr  :: string
-  expr 16:17    SeqLitExpr     :: string[*]
+  expr 16:17    SeqLitExpr     :: string[2]
   expr 16:18    StringLitExpr  :: string
   expr 16:25    IdentExpr      :: string
   expr 17:15    BinaryExpr     :: string

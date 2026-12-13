@@ -274,20 +274,20 @@ test_module_for_prefix :: fn() -> void {
 
 @test
 test_module_of_folder_under_a_plain_root :: fn() -> void {
-    roots :: [IncludePath { .dir = "/p/lib", .prefix = "", .origin = .Build }]
+    roots: IncludePath[*]: [IncludePath { .dir = "/p/lib", .prefix = "", .origin = .Build }]
     assert_eq(named(roots, "/p/lib/std/io"), "std/io")
 }
 
 @test
 test_module_of_folder_under_a_namespace :: fn() -> void {
-    roots :: [IncludePath { .dir = "/p/app", .prefix = "main", .origin = .Build }]
+    roots: IncludePath[*]: [IncludePath { .dir = "/p/app", .prefix = "main", .origin = .Build }]
     assert_eq(named(roots, "/p/app"), "main")
     assert_eq(named(roots, "/p/app/config/"), "main/config")
 }
 
 @test
 test_module_of_folder_takes_the_innermost_root :: fn() -> void {
-    roots :: [
+    roots: IncludePath[*]: [
         IncludePath { .dir = "/p", .prefix = "", .origin = .Build },
         IncludePath { .dir = "/p/lib", .prefix = "", .origin = .Build },
     ]
@@ -307,7 +307,7 @@ test_module_of_folder_names_no_folder_a_walk_skips :: fn() -> void {
 
 @test
 test_module_of_folder_leaves_out_a_namespace_its_place_names :: fn() -> void {
-    roots :: [
+    roots: IncludePath[*]: [
         IncludePath { .dir = "/p/geo", .prefix = "geo", .origin = .Build },
         IncludePath { .dir = "/p", .prefix = "", .origin = .Build },
     ]
@@ -318,7 +318,7 @@ test_module_of_folder_leaves_out_a_namespace_its_place_names :: fn() -> void {
 
 @test
 test_module_of_folder_keeps_a_namespace_its_place_does_not_name :: fn() -> void {
-    roots :: [
+    roots: IncludePath[*]: [
         IncludePath { .dir = "/p/app", .prefix = "main", .origin = .Build },
         IncludePath { .dir = "/p", .prefix = "", .origin = .Build },
     ]
@@ -328,7 +328,7 @@ test_module_of_folder_keeps_a_namespace_its_place_does_not_name :: fn() -> void 
 
 @test
 test_module_of_folder_takes_the_first_root_of_one_folder :: fn() -> void {
-    roots :: [
+    roots: IncludePath[*]: [
         IncludePath { .dir = "/p", .prefix = "main", .origin = .Build },
         IncludePath { .dir = "/p", .prefix = "", .origin = .Build },
     ]

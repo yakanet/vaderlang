@@ -2,7 +2,7 @@
 // at the read and be lost. T3072, `push` modifying what it is lent.
 module "snippet"
 
-WORDS :: ["fn", "if"]
+WORDS: string[*]: ["fn", "if"]
 
 main :: fn() -> i32 {
     WORDS.push("else")

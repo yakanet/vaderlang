@@ -12,7 +12,7 @@ pop :: fn(xs: i32[*]) -> void {
 }
 
 main :: fn() -> i32 {
-    xs :: [1, 2, 3, 4, 5]
+    xs: i32[*]: [1, 2, 3, 4, 5]
     for xs.len() > 2 {
         pop(xs)
     }

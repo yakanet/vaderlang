@@ -1489,7 +1489,7 @@ test_array_element_write_out_of_bounds_traps :: fn() -> void {
 // A module whose `main` runs `body` with the string constant 0, "héllo" (68 C3 A9 6C
 // 6C 6F).
 string_module :: fn(body: string[*]) -> bc.BytecodeModule | null {
-    header :: [
+    header: string[*]: [
         "module demo",
         "type 0 scalar i32",
         "string 0 \"héllo\"",
@@ -1554,7 +1554,7 @@ main_runs :: fn(module: bc.BytecodeModule, op: RegOp) -> bool {
 // A module whose `main` runs `body` with the structs `Marker` (type 1) and `Other`
 // (type 2), its local 0 `any`.
 marker_module :: fn(body: string[*]) -> bc.BytecodeModule | null {
-    header :: [
+    header: string[*]: [
         "module demo",
         "type 0 scalar i32",
         r"type 1 struct demo$Marker {  }",

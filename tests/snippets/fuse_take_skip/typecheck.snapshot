@@ -4,14 +4,14 @@
   FnDecl         main                 :: fn() -> i32
   expr 10:14    CallExpr       :: Iterator<i32>
   expr 10:14    FieldExpr      :: fn(i64) -> Iterator<i32>
-  expr 10:14    SeqLitExpr     :: i32[*]
+  expr 10:14    SeqLitExpr     :: i32[5]
   expr 10:45    CallExpr       :: void
   expr 10:45    IdentExpr      :: fn(T) -> void
   expr 10:53    StringLitExpr  :: string
   expr 10:58    IdentExpr      :: i32
   expr 11:14    CallExpr       :: Iterator<i32>
   expr 11:14    FieldExpr      :: fn(i64) -> Iterator<i32>
-  expr 11:14    SeqLitExpr     :: i32[*]
+  expr 11:14    SeqLitExpr     :: i32[5]
   expr 11:45    CallExpr       :: void
   expr 11:45    IdentExpr      :: fn(T) -> void
   expr 11:53    StringLitExpr  :: string
@@ -20,7 +20,7 @@
   expr 12:14    CallExpr       :: Iterator<i32>
   expr 12:14    FieldExpr      :: fn(i64) -> Iterator<i32>
   expr 12:14    FieldExpr      :: fn(i64) -> Iterator<i32>
-  expr 12:14    SeqLitExpr     :: i32[*]
+  expr 12:14    SeqLitExpr     :: i32[5]
   expr 12:53    CallExpr       :: void
   expr 12:53    IdentExpr      :: fn(T) -> void
   expr 12:61    StringLitExpr  :: string

@@ -7,7 +7,7 @@
   StructDecl     Node                 :: Node
   StructDecl     Point                :: Point
   StructDecl     Shape                :: Shape
-  expr 27:11    SeqLitExpr     :: i32[*]
+  expr 27:17    SeqLitExpr     :: i32[*]
   expr 29:33    FallbackExpr   :: Node
   expr 29:33    FieldExpr      :: Node | null
   expr 29:33    IdentExpr      :: Node
@@ -109,8 +109,8 @@
   expr 51:67    BinaryExpr     :: bool
   expr 51:67    IdentExpr      :: Node
   expr 51:74    IdentExpr      :: Node
-  expr 53:11    SeqLitExpr     :: i32[*]
-  expr 54:13    IdentExpr      :: i32[*]
+  expr 53:11    SeqLitExpr     :: i32[4]
+  expr 54:13    IdentExpr      :: i32[4]
   expr 54:13    IndexExpr      :: i32[]
   expr 54:16    RangeExpr      :: Range<i32>
   expr 55:11    CallExpr       :: i32[]
@@ -119,7 +119,7 @@
   expr 56:5     IdentExpr      :: i32[]
   expr 56:5     IndexExpr      :: i32
   expr 57:13    StringLitExpr  :: string
-  expr 57:21    IdentExpr      :: i32[*]
+  expr 57:21    IdentExpr      :: i32[4]
   expr 57:21    IndexExpr      :: i32
   expr 57:30    CallExpr       :: i64
   expr 57:30    FieldExpr      :: fn() -> i64

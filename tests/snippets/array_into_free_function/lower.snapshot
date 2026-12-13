@@ -1,7 +1,7 @@
 # Lower
 
 ## snippet
-  snippet.Reversed :: struct { items: i32[*], pos: i32 }  // snippet$Reversed
+  snippet.Reversed :: struct { items: i32[], pos: i32 }  // snippet$Reversed
   snippet.Reversed.next :: fn(self: Reversed) -> i32 | Stop {  // snippet$Reversed$std_core$Iterator$next
       if self.pos >= @array.len(self.items) {
           return Stop {}
@@ -9,11 +9,11 @@
       self.pos = self.pos + 1
       return self.items[@array.len(self.items) - self.pos]
   }
-  snippet.into :: fn(xs: i32[*]) -> Reversed {  // snippet$into
+  snippet.into :: fn(xs: i32[]) -> Reversed {  // snippet$into
       Reversed { .items = xs, .pos = 0 }
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      xs: i32[*] = [1, 2, 3] :i32[*]
+      xs: i32[3] = [1, 2, 3] :i32[3]
       walked: i32[*] = [] :i32[*]
       {
           __iter_0: Reversed = snippet.into(xs)
@@ -46,9 +46,9 @@
           }
           out
       } :i32[*]))
-      words: string[*] = ["a", "b"] :string[*]
+      words: string[2] = ["a", "b"] :string[2]
       std.console.println<string>(std.core.string[].to_string({
-          __fuse_arr_4: string[*] = words
+          __fuse_arr_4: string[2] = words
           f: fn(string) -> string = __lambda_snippet_1
           out: string[*] = @array.reserve(@array.len(__fuse_arr_4))
           {

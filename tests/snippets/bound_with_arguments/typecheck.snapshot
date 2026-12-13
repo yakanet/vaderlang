@@ -101,7 +101,7 @@
   expr 79:13    StringLitExpr  :: string
   expr 79:23    CallExpr       :: i64
   expr 79:23    IdentExpr      :: fn(T) -> i64
-  expr 79:28    SeqLitExpr     :: Money[*]
+  expr 79:28    SeqLitExpr     :: Money[2]
   expr 79:29    StructLitExpr  :: Money
   expr 79:5     CallExpr       :: void
   expr 79:5     IdentExpr      :: fn(T) -> void

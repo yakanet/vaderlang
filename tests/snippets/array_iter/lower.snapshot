@@ -2,10 +2,10 @@
 
 ## snippet
   snippet.main :: fn() -> i32 {  // snippet$main
-      arr: i32[*] = [10, 20, 30, 40] :i32[*]
+      arr: i32[4] = [10, 20, 30, 40] :i32[4]
       sum: i32 = 0
       {
-          __for_arr_0: i32[*] = arr
+          __for_arr_0: i32[4] = arr
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

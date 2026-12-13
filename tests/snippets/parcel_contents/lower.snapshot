@@ -10,7 +10,7 @@
   }
   snippet.first_of_batch :: fn() -> Gift {  // snippet$first_of_batch
       gift: Gift = Gift { .value = 77 }
-      batch: Gift[*] = [gift] :Gift[*]
+      batch: Gift[1] = [gift] :Gift[1]
       return batch[0]
   }
   snippet.main :: fn() -> i32 {  // snippet$main

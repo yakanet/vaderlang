@@ -4,7 +4,7 @@
   storage
     const DIGITS: string[*]  data pool #0
     const GREETING: string  inline
-    const LIMITS: i32[*]  data pool #1
+    const LIMITS: i32[3]  data pool #1
     const MAX: i32  inline
     const MODE: Mode  inline
     const NARROW: f32[*]  data pool #3
@@ -321,7 +321,7 @@
       } :string)
       total: i32 = 0
       {
-          __for_arr_43: i32[*] = snippet.LIMITS
+          __for_arr_43: i32[3] = snippet.LIMITS
           __for_len_44: i64 = @array.len(__for_arr_43)
           __for_i_45: i64 = 0
           for __for_i_45 < __for_len_44 {

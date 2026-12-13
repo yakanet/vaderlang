@@ -109,18 +109,18 @@
   expr 49:54    IdentExpr      :: fn(V, T) -> bool
   expr 49:66    IdentExpr      :: Circle | Square
   expr 49:70    StructLitExpr  :: Square
-  expr 50:16    SeqLitExpr     :: Circle[*]
+  expr 50:16    SeqLitExpr     :: Circle[1]
   expr 50:17    StructLitExpr  :: Circle
-  expr 51:16    SeqLitExpr     :: Square[*]
+  expr 51:16    SeqLitExpr     :: Square[1]
   expr 51:17    StructLitExpr  :: Square
   expr 52:13    StringLitExpr  :: string
   expr 52:16    CallExpr       :: bool
   expr 52:16    IdentExpr      :: fn(T[], Circle | Square) -> bool
-  expr 52:35    IdentExpr      :: Circle[*]
+  expr 52:35    IdentExpr      :: Circle[1]
   expr 52:44    IdentExpr      :: Circle | Square
   expr 52:5     CallExpr       :: void
   expr 52:5     IdentExpr      :: fn(T) -> void
   expr 52:51    CallExpr       :: bool
   expr 52:51    IdentExpr      :: fn(T[], Circle | Square) -> bool
-  expr 52:70    IdentExpr      :: Square[*]
+  expr 52:70    IdentExpr      :: Square[1]
   expr 52:79    IdentExpr      :: Circle | Square

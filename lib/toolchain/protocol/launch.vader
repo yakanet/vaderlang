@@ -64,7 +64,7 @@ test_launch_args_read_back :: fn() -> void {
         .cc = "clang",
         .ldflags = "-lm",
     }
-    args :: ["driver"]
+    args: string[*]: ["driver"]
     args.push_all(launch_args(sent))
     received :: read_launch(args)
     assert_eq(received.project_root, "/tmp/proj")

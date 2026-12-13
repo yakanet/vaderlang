@@ -180,9 +180,9 @@
   expr 64:5     IfExpr         :: void
   expr 64:8     BinaryExpr     :: bool
   expr 64:8     IdentExpr      :: bool
-  expr 71:14    SeqLitExpr     :: bool[*]
-  expr 72:18    SeqLitExpr     :: bool[*]
-  expr 73:22    SeqLitExpr     :: bool[*]
+  expr 71:14    SeqLitExpr     :: bool[2]
+  expr 72:18    SeqLitExpr     :: bool[2]
+  expr 73:22    SeqLitExpr     :: bool[2]
   expr 74:17    CallExpr       :: void
   expr 74:17    IdentExpr      :: fn(T) -> void
   expr 74:25    StringLitExpr  :: string
@@ -194,19 +194,19 @@
   expr 74:51    IdentExpr      :: bool
   expr 74:54    IdentExpr      :: bool
   expr 74:57    IdentExpr      :: bool
-  expr 78:11    SeqLitExpr     :: i32[*]
+  expr 78:11    SeqLitExpr     :: i32[5]
   expr 79:13    StringLitExpr  :: string
   expr 79:16    CallExpr       :: i64
   expr 79:16    IdentExpr      :: fn(i32[], i32, i32) -> i64
-  expr 79:27    IdentExpr      :: i32[*]
+  expr 79:27    IdentExpr      :: i32[5]
   expr 79:41    CallExpr       :: i64
   expr 79:41    IdentExpr      :: fn(i32[], i32, i32) -> i64
   expr 79:5     CallExpr       :: void
   expr 79:5     IdentExpr      :: fn(T) -> void
-  expr 79:52    IdentExpr      :: i32[*]
+  expr 79:52    IdentExpr      :: i32[5]
   expr 79:66    CallExpr       :: i64
   expr 79:66    IdentExpr      :: fn(i32[], i32, i32) -> i64
-  expr 79:77    IdentExpr      :: i32[*]
+  expr 79:77    IdentExpr      :: i32[5]
   expr 80:13    StringLitExpr  :: string
   expr 80:16    CallExpr       :: i32
   expr 80:16    IdentExpr      :: fn(i32 | null, i32) -> i32

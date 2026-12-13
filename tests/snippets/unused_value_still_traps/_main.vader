@@ -17,7 +17,7 @@ main :: fn(argv: string[]) -> i32 {
     some :: i32(argv.len())
     // 0, and not a constant.
     zero :: some >> 4
-    xs :: [1, 2, 3]
+    xs: i32[*]: [1, 2, 3]
     case :: case_of(argv)
     println("before")
     if case == "index"     { xs[some + 4] }

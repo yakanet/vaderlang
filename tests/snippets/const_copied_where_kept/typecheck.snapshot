@@ -14,10 +14,10 @@
   ConstDecl      STARTS               :: Counter[*]
   FnDecl         starts               :: fn() -> Counter[*]
   expr 16:10    StructLitExpr  :: Counter
-  expr 17:11    SeqLitExpr     :: i32[*]
-  expr 18:11    SeqLitExpr     :: Counter[*]
-  expr 18:12    IdentExpr      :: Counter
-  expr 18:19    IdentExpr      :: Counter
+  expr 17:17    SeqLitExpr     :: i32[*]
+  expr 18:21    SeqLitExpr     :: Counter[*]
+  expr 18:22    IdentExpr      :: Counter
+  expr 18:29    IdentExpr      :: Counter
   expr 19:10    IdentExpr      :: Counter
   expr 21:28    IdentExpr      :: Counter
   expr 23:30    IdentExpr      :: i32[*]

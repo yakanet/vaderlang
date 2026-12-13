@@ -3,11 +3,11 @@
 ## snippet
   storage
     const ORIGIN: Spec  data pool #1, element 0
-    const SPECS: Spec[*]  data pool #0
+    const SPECS: Spec[2]  data pool #0
   snippet.Spec :: struct { name: string, arity: i32 }  // snippet$Spec
   snippet.find :: fn(name: string) -> null | Spec {  // snippet$find
       {
-          __for_arr_0: Spec[*] = snippet.SPECS
+          __for_arr_0: Spec[2] = snippet.SPECS
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

@@ -129,18 +129,18 @@
   expr 90:63    IdentExpr      :: fn(T) -> string
   expr 90:68    CallExpr       :: Wrapper<i32>
   expr 90:68    IdentExpr      :: fn(T) -> Wrapper<T>
-  expr 91:11    SeqLitExpr     :: MonType[*]
+  expr 91:11    SeqLitExpr     :: MonType[1]
   expr 91:12    IdentExpr      :: MonType
-  expr 92:11    SeqLitExpr     :: Other[*]
+  expr 92:11    SeqLitExpr     :: Other[2]
   expr 92:12    IdentExpr      :: Other
   expr 92:15    IdentExpr      :: Other
   expr 93:13    StringLitExpr  :: string
   expr 93:16    CallExpr       :: string
   expr 93:16    FieldExpr      :: fn() -> string
-  expr 93:16    IdentExpr      :: MonType[*]
+  expr 93:16    IdentExpr      :: MonType[1]
   expr 93:29    CallExpr       :: string
   expr 93:29    FieldExpr      :: fn() -> string
-  expr 93:29    IdentExpr      :: Other[*]
+  expr 93:29    IdentExpr      :: Other[2]
   expr 93:42    CallExpr       :: MonType[*]
   expr 93:42    CallExpr       :: string
   expr 93:42    FieldExpr      :: fn() -> string
@@ -156,18 +156,18 @@
   expr 94:13    StringLitExpr  :: string
   expr 94:16    CallExpr       :: string
   expr 94:16    IdentExpr      :: fn(Poke) -> string
-  expr 94:21    IdentExpr      :: MonType[*]
+  expr 94:21    IdentExpr      :: MonType[1]
   expr 94:28    CallExpr       :: string
   expr 94:28    IdentExpr      :: fn(Poke) -> string
-  expr 94:33    IdentExpr      :: Other[*]
+  expr 94:33    IdentExpr      :: Other[2]
   expr 94:40    CallExpr       :: string
   expr 94:40    IdentExpr      :: fn(T) -> string
-  expr 94:48    IdentExpr      :: MonType[*]
+  expr 94:48    IdentExpr      :: MonType[1]
   expr 94:5     CallExpr       :: void
   expr 94:5     IdentExpr      :: fn(T) -> void
   expr 94:55    CallExpr       :: string
   expr 94:55    IdentExpr      :: fn(T) -> string
-  expr 94:63    IdentExpr      :: Other[*]
+  expr 94:63    IdentExpr      :: Other[2]
   expr 95:13    StringLitExpr  :: string
   expr 95:16    CallExpr       :: string
   expr 95:16    IdentExpr      :: fn(Wrapper<MonType> | Wrapper<Other>) -> string

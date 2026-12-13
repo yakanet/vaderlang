@@ -903,8 +903,10 @@ says_under_its_lock :: fn(mine: Shared<i64[*]>, holding: AtomicBool, seen: Atomi
 
 // Two tasks hold the locks of two cells at once: each cell has a lock of its own.
 two_cells_at_once :: fn() -> void {
-    first :: shared([i64(0)])
-    second :: shared([i64(0)])
+    first_cells: i64[*]: [0]
+    second_cells: i64[*]: [0]
+    first :: shared(first_cells)
+    second :: shared(second_cells)
     holding :: AtomicBool {}
     seen :: AtomicBool {}
     holder :: launch(() -> holds_until_seen(first, holding, seen))

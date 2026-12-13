@@ -47,24 +47,24 @@
   expr 48:20    IdentExpr      :: Wrapper<Mon>
   expr 48:5     CallExpr       :: void
   expr 48:5     IdentExpr      :: fn(T) -> void
-  expr 49:11    SeqLitExpr     :: Mon[*]
+  expr 49:11    SeqLitExpr     :: Mon[2]
   expr 49:12    StructLitExpr  :: Mon
   expr 49:28    StructLitExpr  :: Mon
   expr 50:13    CallExpr       :: string
   expr 50:13    IdentExpr      :: fn(Label) -> string
-  expr 50:18    IdentExpr      :: Mon[*]
+  expr 50:18    IdentExpr      :: Mon[2]
   expr 50:5     CallExpr       :: void
   expr 50:5     IdentExpr      :: fn(T) -> void
   expr 51:13    StringLitExpr  :: string
   expr 51:16    CallExpr       :: i32
   expr 51:16    IdentExpr      :: fn(Tag) -> i32
-  expr 51:20    IdentExpr      :: Mon[*]
+  expr 51:20    IdentExpr      :: Mon[2]
   expr 51:5     CallExpr       :: void
   expr 51:5     IdentExpr      :: fn(T) -> void
   expr 52:13    CallExpr       :: Label
   expr 52:13    FieldExpr      :: string
   expr 52:13    IdentExpr      :: Label
-  expr 52:19    IdentExpr      :: Mon[*]
+  expr 52:19    IdentExpr      :: Mon[2]
   expr 52:5     CallExpr       :: void
   expr 52:5     IdentExpr      :: fn(T) -> void
   expr 53:13    StringLitExpr  :: string

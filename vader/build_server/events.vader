@@ -373,7 +373,7 @@ test_build_events_with_an_unknown_entry_reports_h6009 :: fn() -> void {
 test_build_events_with_one_output_for_two_entries_reports_h6011 :: fn() -> void {
     request :: request_for("/tmp/proj")
     request.build.out = "/tmp/app"
-    entries :: [
+    entries: ManifestEntry[*]: [
         ManifestEntry { .name = "app", .path = "src/main.vader" },
         ManifestEntry { .name = "tool", .path = "tool.vader" },
     ]

@@ -79,9 +79,9 @@
           .done = AtomicInt { .value = i64(0) },
           .log = std.task.shared<string[*]>(lines),
       }
-      names: string[*] = ["a", "b", "c"] :string[*]
+      names: string[3] = ["a", "b", "c"] :string[3]
       workers: Task<i64>[*] = {
-          __fuse_arr_0: string[*] = names
+          __fuse_arr_0: string[3] = names
           f: __lambda_env_snippet_3 = __lambda_env_snippet_3 { .cap_0 = pipes }
           out: Task<i64>[*] = @array.reserve(@array.len(__fuse_arr_0))
           {
@@ -245,10 +245,10 @@
   __lambda_snippet_11 :: fn(__env_1: __lambda_env_snippet_12, name: string) -> bool {
       std.string.starts_with(__env_1.cap_0, concat_2(name, ":"))
   }
-  __lambda_env_snippet_10 :: struct { cap_0: string[*] }
+  __lambda_env_snippet_10 :: struct { cap_0: string[3] }
   __lambda_snippet_9 :: fn(__env_14: __lambda_env_snippet_10, line: string) -> bool {
       {
-          __fuse_arr_0: string[*] = __env_14.cap_0
+          __fuse_arr_0: string[3] = __env_14.cap_0
           pred: __lambda_env_snippet_12 = __lambda_env_snippet_12 { .cap_0 = line }
           __consumed_2: bool = false
           $exit$i76: {

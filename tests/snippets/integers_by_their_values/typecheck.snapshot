@@ -88,12 +88,12 @@
   expr 68:12    IndexExpr      :: i32
   expr 68:22    IdentExpr      :: i32[*]
   expr 68:22    IndexExpr      :: i32
-  expr 72:14    SeqLitExpr     :: string[*]
+  expr 72:14    SeqLitExpr     :: string[4]
   expr 72:15    StringLitExpr  :: string
   expr 72:27    StringLitExpr  :: string
   expr 72:34    StringLitExpr  :: string
   expr 72:41    StringLitExpr  :: string
-  expr 74:13    IdentExpr      :: string[*]
+  expr 74:13    IdentExpr      :: string[4]
   expr 74:13    IndexExpr      :: string
   expr 74:19    IdentExpr      :: Hour
   expr 74:5     CallExpr       :: void
@@ -102,7 +102,7 @@
   expr 76:5     IfExpr         :: void
   expr 76:8     BinaryExpr     :: bool
   expr 76:8     IdentExpr      :: i64
-  expr 77:17    IdentExpr      :: string[*]
+  expr 77:17    IdentExpr      :: string[4]
   expr 77:17    IndexExpr      :: string
   expr 77:23    IdentExpr      :: 0..=3
   expr 77:9     CallExpr       :: void

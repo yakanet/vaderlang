@@ -47,7 +47,7 @@ debug :: fn(
     program :: scratch_source("dap_${name}", source)
     breakpoints :: lines.map((line) -> """{"line":${line}}""").collect().join(",")
     placed :: """{"source":{"path":${quoted(program)}},"breakpoints":[${breakpoints}]}"""
-    sent :: [
+    sent: string[*]: [
         request(1, "initialize", r"""{"adapterID":"vader"}"""),
         request(2, "launch", """{"program":${quoted(program)}}"""),
         request(3, "setBreakpoints", placed),

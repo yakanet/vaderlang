@@ -153,12 +153,12 @@
       return out
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      a: i32[*] = [1, 2, 3, 4, 5] :i32[*]
+      a: i32[5] = [1, 2, 3, 4, 5] :i32[5]
       snippet.show("array", snippet.over_array(a))
       snippet.show("range", snippet.over_range(2, 6))
       snippet.show("empty range", snippet.over_range(6, 2))
       snippet.show("collect", {
-          __fuse_arr_0: i32[*] = a
+          __fuse_arr_0: i32[5] = a
           f: fn(i32) -> i64 = snippet.square
           out: i64[*] = @array.reserve(@array.len(__fuse_arr_0))
           {

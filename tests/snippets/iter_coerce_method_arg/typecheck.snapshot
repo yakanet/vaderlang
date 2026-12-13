@@ -18,8 +18,8 @@
   expr 27:16    IdentExpr      :: i32
   expr 27:9     BinaryExpr     :: i32
   expr 27:9     IdentExpr      :: i32
-  expr 32:12    SeqLitExpr     :: i32[*]
-  expr 33:12    IdentExpr      :: i32[*]
+  expr 32:12    SeqLitExpr     :: i32[3]
+  expr 33:12    IdentExpr      :: i32[3]
   expr 39:14    IdentExpr      :: Iterator<i32>
   expr 40:18    IdentExpr      :: i32
   expr 40:9     BinaryExpr     :: i32
@@ -58,19 +58,19 @@
   expr 75:39    IdentExpr      :: i32
   expr 75:5     CallExpr       :: void
   expr 75:5     IdentExpr      :: fn(T) -> void
-  expr 77:11    SeqLitExpr     :: i32[*]
-  expr 78:11    SeqLitExpr     :: i32[*]
+  expr 77:11    SeqLitExpr     :: i32[3]
+  expr 78:11    SeqLitExpr     :: i32[2]
   expr 81:13    StringLitExpr  :: string
   expr 81:42    CallExpr       :: i32
   expr 81:42    IdentExpr      :: fn(Iterator<i32>, Iterator<i32>) -> i32
   expr 81:5     CallExpr       :: void
   expr 81:5     IdentExpr      :: fn(T) -> void
-  expr 81:51    IdentExpr      :: i32[*]
-  expr 81:55    IdentExpr      :: i32[*]
+  expr 81:51    IdentExpr      :: i32[3]
+  expr 81:55    IdentExpr      :: i32[2]
   expr 81:67    CallExpr       :: i32
   expr 81:67    FieldExpr      :: fn(Iterator<i32>) -> i32
-  expr 81:67    IdentExpr      :: i32[*]
-  expr 81:79    IdentExpr      :: i32[*]
+  expr 81:67    IdentExpr      :: i32[3]
+  expr 81:79    IdentExpr      :: i32[2]
   expr 85:10    StructLitExpr  :: Tally
   expr 86:13    StringLitExpr  :: string
   expr 86:48    CallExpr       :: i32
@@ -78,4 +78,4 @@
   expr 86:48    IdentExpr      :: Tally
   expr 86:5     CallExpr       :: void
   expr 86:5     IdentExpr      :: fn(T) -> void
-  expr 86:58    IdentExpr      :: i32[*]
+  expr 86:58    IdentExpr      :: i32[3]

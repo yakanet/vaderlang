@@ -69,12 +69,12 @@
   expr 48:5     IdentExpr      :: fn(T) -> void
   expr 49:13    CallExpr       :: string
   expr 49:13    FieldExpr      :: fn(U) -> string
-  expr 49:13    SeqLitExpr     :: i32[*]
+  expr 49:13    SeqLitExpr     :: i32[2]
   expr 49:5     CallExpr       :: void
   expr 49:5     IdentExpr      :: fn(T) -> void
   expr 50:13    CallExpr       :: string
   expr 50:13    FieldExpr      :: fn(U) -> string
-  expr 50:13    SeqLitExpr     :: string[*]
+  expr 50:13    SeqLitExpr     :: string[1]
   expr 50:14    StringLitExpr  :: string
   expr 50:5     CallExpr       :: void
   expr 50:5     IdentExpr      :: fn(T) -> void

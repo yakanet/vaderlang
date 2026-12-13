@@ -468,7 +468,7 @@ SYMBOLS :: ["db_open", "db_close", "db_count"]
 
 // What stops the update of `current` to `generated`, one line each; "" when
 // nothing does.
-conflict_of :: fn(current: string, generated: string, symbols: string[*]) -> string {
+conflict_of :: fn(current: string, generated: string, symbols: string[]) -> string {
     known :: Set<string> {}
     known.add_all(symbols)
     r :: updated_module(current, generated, known, Map<string, string> {}, "LIB")

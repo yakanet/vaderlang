@@ -38,7 +38,7 @@
   expr 30:32    IdentExpr      :: (f64 | string)[*]
   expr 30:38    BinaryExpr     :: bool
   expr 30:38    IdentExpr      :: f64 | string
-  expr 30:43    SeqLitExpr     :: (f64 | string)[*]
+  expr 30:43    SeqLitExpr     :: (f64 | string)[1]
   expr 30:44    IdentExpr      :: f64 | string
   expr 30:5     CallExpr       :: void
   expr 30:5     IdentExpr      :: fn(T) -> void

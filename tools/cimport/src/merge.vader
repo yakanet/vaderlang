@@ -705,7 +705,7 @@ test_merge_a_function_one_view_lacks_is_bound_where_it_is :: fn() -> void {
         @extern(LIB, "getpagesize")
         getpagesize :: fn() -> i32
         """
-    views :: [view_of("Darwin", [f]), view_of("Linux", [])]
+    views: View[*]: [view_of("Darwin", [f]), view_of("Linux", [])]
     assert_eq(section_of(views, "functions"), expected.trim())
 }
 

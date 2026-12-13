@@ -9,7 +9,7 @@ A function or a struct may take types as parameters, written `<T>`. A bound, `<T
 ```vader
 # module "main"
 # import "std/console"
-last :: fn<T>(items: T[*], fallback: T) -> T {
+last :: fn<T>(items: T[], fallback: T) -> T {
     if items.len() == 0 {
         return fallback
     }

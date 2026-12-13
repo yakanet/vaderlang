@@ -62,7 +62,7 @@
       return into[1] + into[2]
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      names: string[*] = ["midnight", "one", "two", "three"] :string[*]
+      names: string[4] = ["midnight", "one", "two", "three"] :string[4]
       h: Hour = 2
       std.console.println<string>(names[h])
       n: i64 = 3

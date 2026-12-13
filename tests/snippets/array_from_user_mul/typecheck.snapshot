@@ -23,7 +23,7 @@
   expr 20:5     IdentExpr      :: fn(T) -> void
   expr 21:13    StringLitExpr  :: string
   expr 21:16    BinaryExpr     :: i32[*]
-  expr 21:16    SeqLitExpr     :: i32[*]
+  expr 21:16    SeqLitExpr     :: i32[2]
   expr 21:5     CallExpr       :: void
   expr 21:5     IdentExpr      :: fn(T) -> void
   expr 22:23    BinaryExpr     :: i32[*]

@@ -14,8 +14,8 @@
   expr 19:24    IdentExpr      :: i32
   expr 19:5     CallExpr       :: void
   expr 19:5     IdentExpr      :: fn(T) -> void
-  expr 6:12     SeqLitExpr     :: i32[*]
-  expr 8:14     IdentExpr      :: i32[*]
+  expr 6:12     SeqLitExpr     :: i32[4]
+  expr 8:14     IdentExpr      :: i32[4]
   expr 9:15     BinaryExpr     :: i32
   expr 9:15     IdentExpr      :: i32
   expr 9:21     IdentExpr      :: i32

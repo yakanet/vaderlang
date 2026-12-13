@@ -373,7 +373,7 @@ The two arms write the result to the same local, `if_res`, and meet at `bb2`.
 ### Loops
 
 ```vader
-sum :: fn(xs: i32[*]) -> i32 {
+sum :: fn(xs: i32[]) -> i32 {
     total := 0
     for i in 0..<xs.len() {
         total += xs[i]
@@ -439,7 +439,7 @@ flowchart TD
 this loop over the elements of `xs`:
 
 ```vader
-count_positive :: fn(xs: i32[*]) -> i32 {
+count_positive :: fn(xs: i32[]) -> i32 {
     n := 0
     for x in xs {
         if x == 0 {

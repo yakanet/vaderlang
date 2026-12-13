@@ -37,13 +37,13 @@ main :: fn() -> i32 {
     if buf.len() == 5 && buf[0] == 0 && buf[4] == 4 { pass = pass + 1 }
 
     // `push_all`: bulk append.
-    a :: [1, 2, 3]
+    a: i32[*]: [1, 2, 3]
     extra :: [4, 5]
     a.push_all(extra)
     if a.len() == 5 && a[2] == 3 && a[3] == 4 && a[4] == 5 { pass = pass + 1 }
 
     // `push_all` of an array onto itself (aliased src == dst doubles).
-    dup :: [8, 9]
+    dup: i32[*]: [8, 9]
     dup.push_all(dup)
     if dup.len() == 4 && dup[0] == 8 && dup[1] == 9 && dup[2] == 8 && dup[3] == 9 { pass = pass + 1 }
 
@@ -59,7 +59,7 @@ main :: fn() -> i32 {
     if ov[0] == 1 && ov[1] == 1 && ov[2] == 2 && ov[3] == 3 { pass = pass + 1 }
 
     // `remove_last`: non-empty returns the element, shrinks the array.
-    st :: [100, 200]
+    st: i32[*]: [100, 200]
     last :: st.remove_last()
     if last != null && last == 200 && st.len() == 1 && st[0] == 100 { pass = pass + 1 }
 
@@ -69,7 +69,7 @@ main :: fn() -> i32 {
     if gone == null { pass = pass + 1 }
 
     // `clear` then reuse.
-    c :: [1, 2, 3, 4]
+    c: i32[*]: [1, 2, 3, 4]
     c.clear()
     c.push(42)
     if c.len() == 1 && c[0] == 42 { pass = pass + 1 }

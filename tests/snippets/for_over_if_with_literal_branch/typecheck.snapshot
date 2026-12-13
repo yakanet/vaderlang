@@ -7,11 +7,11 @@
   StructDecl     Group                :: Group
   FnDecl         main                 :: fn() -> i32
   ConstDecl      Shape                :: type
-  expr 16:14    IfExpr         :: (A | B)[*]
+  expr 16:14    IfExpr         :: (A | B)[]
   expr 16:17    IdentExpr      :: bool
   expr 16:24    FieldExpr      :: (A | B)[*]
   expr 16:24    IdentExpr      :: Group
-  expr 16:41    SeqLitExpr     :: (A | B)[*]
+  expr 16:41    SeqLitExpr     :: (A | B)[1]
   expr 16:42    IdentExpr      :: A | B
   expr 17:9     BinaryExpr     :: i32
   expr 17:9     IdentExpr      :: i32

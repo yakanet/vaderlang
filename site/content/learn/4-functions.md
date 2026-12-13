@@ -148,7 +148,7 @@ Two functions may share a name when their first parameters have different types.
 # import "std/console"
 describe :: fn(n: i32) -> string = "the number ${n}"
 describe :: fn(s: string) -> string = "the text \"${s}\""
-describe :: fn(flags: bool[*]) -> string = "${flags.len()} flags"
+describe :: fn(flags: bool[]) -> string = "${flags.len()} flags"
 # main :: fn() -> i32 {
 #     println(describe(7))
 #     println(describe("seven"))

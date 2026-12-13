@@ -20,7 +20,7 @@
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       started: AtomicInt = AtomicInt { .value = i64(0) }
-      naps: Task<i64>[*] = [std.task.launch<i64>(@closure(__lambda_snippet_0, __lambda_env_snippet_1 { .cap_0 = started }), SourceLocation {
+      naps: Task<i64>[3] = [std.task.launch<i64>(@closure(__lambda_snippet_0, __lambda_env_snippet_1 { .cap_0 = started }), SourceLocation {
           .function = "main",
           .module = "snippet",
           .file = "tests/snippets/tasks_interleave_by_sleep/_main.vader",
@@ -38,7 +38,7 @@
           .file = "tests/snippets/tasks_interleave_by_sleep/_main.vader",
           .line = 25,
           .column = 9,
-      })] :Task<i64>[*]
+      })] :Task<i64>[3]
       {
           __for_arr_3: (Cancelled | i64)[*] = std.task.join_all<i64>(naps)
           __for_len_4: i64 = @array.len(__for_arr_3)

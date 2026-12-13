@@ -54,7 +54,7 @@ EXPLAINED: [string, string][*]: [
 // What an example is built as: one `--entry=` per entry of a project, as
 // `vader info` lists them (one `--out` serves one entry), nothing for a single
 // file or a project that names no entry.
-entry_flags :: fn(input: string) -> string[*][*] {
+entry_flags :: fn(input: string) -> string[][*] {
     if !is_dir(input) {
         return [[]]
     }

@@ -105,7 +105,7 @@ The rules: §10 *Explicit match*.
 ```vader
 # module "main"
 # import "std/console"
-first_long_word :: fn(words: string[*]) -> string | null {
+first_long_word :: fn(words: string[]) -> string | null {
     for word in words {
         if word.byte_len() > 5 {
             return word
@@ -114,7 +114,7 @@ first_long_word :: fn(words: string[*]) -> string | null {
     return null
 }
 
-shout :: fn(words: string[*]) -> string {
+shout :: fn(words: string[]) -> string {
     word :: first_long_word(words) else return "nothing to shout"
     return "${word}!"
 }

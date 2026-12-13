@@ -147,7 +147,7 @@ import "toolchain/parser"
 // as `Type:Trait`.
 left_of :: fn(source: string) -> string {
     parsed :: parse_source(source, "t.vader")
-    files :: [SourceFile { .path = "t.vader", .content = source, .program = parsed.program }]
+    files: SourceFile[*]: [SourceFile { .path = "t.vader", .content = source, .program = parsed.program }]
     names: string[*]: []
     for d in without_tests(files, "t").files[0].program.decls {
         if d is AST.ImplDecl {

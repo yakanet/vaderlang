@@ -85,7 +85,7 @@ type_generic_call :: fn(
     }
     // A result slot still waiting on an enclosing call's variables pins nothing.
     if expected != null && !type_contains_infer_var(expected) {
-        unify_infer(ctx.inst.return_type, expected, solutions, ctx.held)
+        unify_infer(ctx.inst.return_type, expected, solutions, ctx.held, true)
     }
     if lambdas.len() > 0 {
         solve_through_lambdas(ctx, lambdas)

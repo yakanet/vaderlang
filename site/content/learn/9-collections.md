@@ -4,13 +4,13 @@ Arrays are built in; maps and sets come from `std/collections`. A chain of steps
 
 ## Arrays
 
-An array grows with `push` and shrinks with `remove_last`. `x in array` tests whether it holds a value, and `a[i]` reads an element, checked against the length.
+An array written `T[*]` grows with `push` and shrinks with `remove_last`; a literal alone has its own length (`[2, 3, 5]` is an `i32[3]`), so one that grows says so. `x in array` tests whether it holds a value, and `a[i]` reads an element, checked against the length.
 
 ```vader
 # module "main"
 # import "std/console"
 # main :: fn() -> i32 {
-    primes :: [2, 3, 5]
+    primes: i32[*]: [2, 3, 5]
     primes.push(7)
     primes.push_all([11, 13])
     println("${primes.len()} primes, the last is ${primes[primes.len() - 1]}")
@@ -99,7 +99,7 @@ The rules: §15 *Iteration*.
 # import "std/sort"
 Person :: struct { name: string, age: i32 }
 
-youngest_first :: fn(people: Person[*]) -> Person[*] = people.sort((a, b) -> a.age < b.age)
+youngest_first :: fn(people: Person[]) -> Person[*] = people.sort((a, b) -> a.age < b.age)
 # main :: fn() -> i32 {
 #     people :: [
 #         Person { .name = "grace", .age = 85 },

@@ -8,7 +8,7 @@
   snippet.main :: fn() -> i32 {  // snippet$main
       v: Vec = Vec { .x = 1, .y = 2 }
       std.console.println<string>(std.core.i32[].to_string(snippet.Vec.mul(v, 3)))
-      std.console.println<string>(std.core.i32[].to_string(@array.repeat([7, 9] :i32[*], 2)))
+      std.console.println<string>(std.core.i32[].to_string(@array.repeat([7, 9] :i32[2], 2)))
       reserved: i32[*] = @array.reserve(4)
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))

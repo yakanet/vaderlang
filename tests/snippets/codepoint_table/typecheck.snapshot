@@ -44,7 +44,7 @@
   expr 46:46    IdentExpr      :: char
   expr 46:5     CallExpr       :: void
   expr 46:5     IdentExpr      :: fn(T) -> void
-  expr 47:14    SeqLitExpr     :: i32[*]
+  expr 47:14    SeqLitExpr     :: i32[8]
   expr 48:17    CallExpr       :: string
   expr 48:17    IdentExpr      :: fn(i64) -> string
   expr 48:26    IdentExpr      :: i32

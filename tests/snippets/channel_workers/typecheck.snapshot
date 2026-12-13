@@ -40,7 +40,7 @@
   expr 38:16    CallExpr       :: Shared<string[*]>
   expr 38:16    IdentExpr      :: fn(T) -> Shared<T>
   expr 38:23    IdentExpr      :: string[*]
-  expr 40:14    SeqLitExpr     :: string[*]
+  expr 40:14    SeqLitExpr     :: string[3]
   expr 40:15    StringLitExpr  :: string
   expr 40:20    StringLitExpr  :: string
   expr 40:25    StringLitExpr  :: string
@@ -48,7 +48,7 @@
   expr 41:16    CallExpr       :: Task<i64>[*]
   expr 41:16    FieldExpr      :: fn() -> Task<i64>[*]
   expr 41:16    FieldExpr      :: fn(fn(string) -> Task<i64>) -> Iterator<Task<i64>>
-  expr 41:16    IdentExpr      :: string[*]
+  expr 41:16    IdentExpr      :: string[3]
   expr 41:26    LambdaExpr     :: fn(string) -> Task<i64>
   expr 41:36    CallExpr       :: Task<i64>
   expr 41:36    IdentExpr      :: fn(fn() -> T, null | SourceLocation) -> Task<T>
@@ -138,7 +138,7 @@
   expr 58:32    LambdaExpr     :: fn(string) -> bool
   expr 58:42    CallExpr       :: bool
   expr 58:42    FieldExpr      :: fn(fn(string) -> bool) -> bool
-  expr 58:42    IdentExpr      :: string[*]
+  expr 58:42    IdentExpr      :: string[3]
   expr 58:58    LambdaExpr     :: fn(string) -> bool
   expr 58:68    CallExpr       :: bool
   expr 58:68    FieldExpr      :: fn(string) -> bool

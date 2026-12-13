@@ -46,7 +46,7 @@
       Point {
           .x = n,
           .y = {
-              __fuse_arr_0: i32[*] = [n, 2 * n] :i32[*]
+              __fuse_arr_0: i32[2] = [n, 2 * n] :i32[2]
               f: fn(i32) -> i32 = __lambda_snippet_2
               init: i32 = 0
               f: fn(i32, i32) -> i32 = __lambda_snippet_3
@@ -71,7 +71,7 @@
           if k == Kind(1) {
               {
                   {
-                      __fuse_arr_0: i32[*] = [1, 2, 3] :i32[*]
+                      __fuse_arr_0: i32[3] = [1, 2, 3] :i32[3]
                       f: fn(i32) -> i32 = __lambda_snippet_4
                       init: i32 = 0
                       f: fn(i32, i32) -> i32 = __lambda_snippet_5
@@ -98,7 +98,7 @@
       } :i32
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      counts: i32[*] = [57, 43, 55, 76] :i32[*]
+      counts: i32[4] = [57, 43, 55, 76] :i32[4]
       top: i32[*] = {
           __fuse_arr_0: i32[*] = std.sort.sort_by<i32, i32>(std.core.i32[].into(counts), __lambda_snippet_6)
           n: i64 = 2

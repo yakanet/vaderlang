@@ -8,10 +8,10 @@
       (v % 2) == 0
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      labels: string[*] = ["a", "b", "c"] :string[*]
+      labels: string[3] = ["a", "b", "c"] :string[3]
       thunks: (fn() -> void)[*] = @array.reserve(@array.len(labels))
       {
-          __for_arr_0: string[*] = labels
+          __for_arr_0: string[3] = labels
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

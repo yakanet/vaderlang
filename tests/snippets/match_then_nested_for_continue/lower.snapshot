@@ -4,7 +4,7 @@
   snippet.Pair :: struct { a: i32 }  // snippet$Pair
   snippet.Wrap :: struct { b: i32 }  // snippet$Wrap
   snippet.run :: fn(u: Pair | Wrap, gate1: bool, gate2: bool) -> i32 {  // snippet$run
-      items: i32[*] = [1, 2, 3] :i32[*]
+      items: i32[3] = [1, 2, 3] :i32[3]
       base: i32 = 0
       {
           if u is Pair {
@@ -23,7 +23,7 @@
       if gate1 {
           if gate2 {
               {
-                  __for_arr_0: i32[*] = items
+                  __for_arr_0: i32[3] = items
                   __for_len_1: i64 = @array.len(__for_arr_0)
                   __for_i_2: i64 = 0
                   for __for_i_2 < __for_len_1 {

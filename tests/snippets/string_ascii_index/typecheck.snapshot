@@ -24,7 +24,7 @@
   expr 20:10    StringLitExpr  :: string
   expr 20:19    CallExpr       :: string
   expr 20:19    FieldExpr      :: fn(string) -> string
-  expr 20:19    SeqLitExpr     :: string[*]
+  expr 20:19    SeqLitExpr     :: string[2]
   expr 20:20    StringLitExpr  :: string
   expr 20:26    StringLitExpr  :: string
   expr 20:37    StringLitExpr  :: string

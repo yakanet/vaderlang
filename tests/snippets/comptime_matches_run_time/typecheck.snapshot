@@ -67,11 +67,11 @@
   expr 32:1     IdentExpr      :: fn() -> string
   expr 32:10    CallExpr       :: string
   expr 32:20    StringLitExpr  :: string
-  expr 32:23    SeqLitExpr     :: i32[*]
+  expr 32:23    SeqLitExpr     :: i32[2]
   expr 33:1     IdentExpr      :: fn() -> i32[*]
   expr 33:10    CallExpr       :: i32[*]
   expr 33:20    BinaryExpr     :: i32[*]
-  expr 33:20    SeqLitExpr     :: i32[*]
+  expr 33:20    SeqLitExpr     :: i32[1]
   expr 34:1     IdentExpr      :: fn() -> string
   expr 34:18    StringLitExpr  :: string
   expr 34:21    IntrinsicCallExpr :: Color
@@ -120,7 +120,7 @@
   expr 41:87    IdentExpr      :: i32
   expr 42:13    StringLitExpr  :: string
   expr 42:16    IdentExpr      :: string
-  expr 42:27    SeqLitExpr     :: i32[*]
+  expr 42:27    SeqLitExpr     :: i32[2]
   expr 42:5     CallExpr       :: void
   expr 42:5     IdentExpr      :: fn(T) -> void
   expr 43:13    StringLitExpr  :: string
@@ -130,7 +130,7 @@
   expr 43:34    BinaryExpr     :: i32[*]
   expr 43:34    CallExpr       :: i64
   expr 43:34    FieldExpr      :: fn() -> i64
-  expr 43:34    SeqLitExpr     :: i32[*]
+  expr 43:34    SeqLitExpr     :: i32[1]
   expr 43:5     CallExpr       :: void
   expr 43:5     IdentExpr      :: fn(T) -> void
   expr 44:13    StringLitExpr  :: string

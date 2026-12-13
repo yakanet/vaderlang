@@ -89,7 +89,7 @@
       return self.n
   }
   snippet.Counter.into :: fn(self: Counter) -> Iterator<string> {  // snippet$Counter$std_core$Into$into
-      std.core.string[].into(["a", "b"] :string[*])
+      std.core.string[].into(["a", "b"] :string[2])
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       v: Vec2 = Vec2 { .x = 1.0, .y = 2.0 }

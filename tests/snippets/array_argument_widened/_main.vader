@@ -44,7 +44,7 @@ present :: fn(xs: (Circle | null)[]) -> i32 {
     return n
 }
 
-rows_present :: fn(rows: (Circle | null)[*][]) -> i32 {
+rows_present :: fn(rows: (Circle | null)[][]) -> i32 {
     n := 0
     for row in rows {
         n += present(row)

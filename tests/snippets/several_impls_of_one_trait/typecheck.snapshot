@@ -75,7 +75,7 @@
   expr 180:16   IdentExpr      :: Counter
   expr 185:44   CallExpr       :: Iterator<string>
   expr 185:44   FieldExpr      :: fn() -> Iterator<string>
-  expr 185:44   SeqLitExpr     :: string[*]
+  expr 185:44   SeqLitExpr     :: string[2]
   expr 185:45   StringLitExpr  :: string
   expr 185:50   StringLitExpr  :: string
   expr 193:43   IdentExpr      :: Pile<T>

@@ -10,16 +10,16 @@
   snippet.copy_f64s :: fn(to: f64[], from: f64[], bytes: u64) -> CPointer  // snippet$copy_f64s
   snippet.to_wide :: fn(to: u32[], from: string, count: u64) -> u64  // snippet$to_wide
   snippet.main :: fn() -> i32 {  // snippet$main
-      bools: bool[*] = [false, false, false] :bool[*]
+      bools: bool[3] = [false, false, false] :bool[3]
       snippet.copy_bools(bools, [true, false, true] :bool[], u64(3))
       std.console.println<string>(std.core.bool[].to_string(bools))
-      chars: char[*] = ['-', '-'] :char[*]
+      chars: char[2] = ['-', '-'] :char[2]
       snippet.copy_chars(chars, ['\u{e9}', 'z'] :char[], u64(8))
       std.console.println<string>(std.core.char[].to_string(chars))
       singles: f32[*] = [f32(0.0), f32(0.0)] :f32[*]
       snippet.copy_f32s(singles, [f32(1.5), f32(-2.25)] :f32[], u64(8))
       std.console.println<string>(std.core.f32[].to_string(singles))
-      doubles: f64[*] = [0.0, 0.0] :f64[*]
+      doubles: f64[2] = [0.0, 0.0] :f64[2]
       snippet.copy_f64s(doubles, [3.5, -0.125] :f64[], u64(16))
       std.console.println<string>(std.core.f64[].to_string(doubles))
       std.console.println<string>({

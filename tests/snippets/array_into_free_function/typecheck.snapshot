@@ -1,7 +1,7 @@
 # Typecheck
 
 ## tests/snippets/array_into_free_function
-  FnDecl         into                 :: fn(i32[*]) -> Reversed
+  FnDecl         into                 :: fn(i32[]) -> Reversed
   FnDecl         main                 :: fn() -> i32
   StructDecl     Reversed             :: Reversed
   expr 16:12    BinaryExpr     :: bool
@@ -9,30 +9,30 @@
   expr 16:12    IdentExpr      :: Reversed
   expr 16:24    CallExpr       :: i64
   expr 16:24    FieldExpr      :: fn() -> i64
-  expr 16:24    FieldExpr      :: i32[*]
+  expr 16:24    FieldExpr      :: i32[]
   expr 16:24    IdentExpr      :: Reversed
   expr 16:9     IfExpr         :: void
   expr 17:20    StructLitExpr  :: Stop
   expr 19:9     BinaryExpr     :: i32
   expr 19:9     FieldExpr      :: i32
   expr 19:9     IdentExpr      :: Reversed
-  expr 20:16    FieldExpr      :: i32[*]
+  expr 20:16    FieldExpr      :: i32[]
   expr 20:16    IdentExpr      :: Reversed
   expr 20:16    IndexExpr      :: i32
   expr 20:27    BinaryExpr     :: i64
   expr 20:27    CallExpr       :: i64
   expr 20:27    FieldExpr      :: fn() -> i64
-  expr 20:27    FieldExpr      :: i32[*]
+  expr 20:27    FieldExpr      :: i32[]
   expr 20:27    IdentExpr      :: Reversed
   expr 20:46    FieldExpr      :: i32
   expr 20:46    IdentExpr      :: Reversed
-  expr 24:38    StructLitExpr  :: Reversed
-  expr 24:58    IdentExpr      :: i32[*]
-  expr 27:11    SeqLitExpr     :: i32[*]
+  expr 24:37    StructLitExpr  :: Reversed
+  expr 24:57    IdentExpr      :: i32[]
+  expr 27:11    SeqLitExpr     :: i32[3]
   expr 28:21    SeqLitExpr     :: i32[*]
   expr 29:14    CallExpr       :: Reversed
-  expr 29:14    IdentExpr      :: fn(i32[*]) -> Reversed
-  expr 29:19    IdentExpr      :: i32[*]
+  expr 29:14    IdentExpr      :: fn(i32[]) -> Reversed
+  expr 29:19    IdentExpr      :: i32[3]
   expr 30:21    IdentExpr      :: i32
   expr 30:9     CallExpr       :: void
   expr 30:9     FieldExpr      :: fn(i32) -> void
@@ -47,14 +47,14 @@
   expr 33:16    CallExpr       :: i32[*]
   expr 33:16    FieldExpr      :: fn() -> i32[*]
   expr 33:16    FieldExpr      :: fn(fn(i32) -> i32) -> Iterator<i32>
-  expr 33:16    IdentExpr      :: fn(i32[*]) -> Reversed
-  expr 33:21    IdentExpr      :: i32[*]
+  expr 33:16    IdentExpr      :: fn(i32[]) -> Reversed
+  expr 33:21    IdentExpr      :: i32[3]
   expr 33:29    LambdaExpr     :: fn(i32) -> i32
   expr 33:34    BinaryExpr     :: i32
   expr 33:34    IdentExpr      :: i32
   expr 33:5     CallExpr       :: void
   expr 33:5     IdentExpr      :: fn(T) -> void
-  expr 34:14    SeqLitExpr     :: string[*]
+  expr 34:14    SeqLitExpr     :: string[2]
   expr 34:15    StringLitExpr  :: string
   expr 34:20    StringLitExpr  :: string
   expr 35:13    StringLitExpr  :: string
@@ -64,7 +64,7 @@
   expr 35:16    FieldExpr      :: fn() -> Iterator<string>
   expr 35:16    FieldExpr      :: fn() -> string[*]
   expr 35:16    FieldExpr      :: fn(fn(string) -> string) -> Iterator<string>
-  expr 35:16    IdentExpr      :: string[*]
+  expr 35:16    IdentExpr      :: string[2]
   expr 35:33    LambdaExpr     :: fn(string) -> string
   expr 35:38    StringLitExpr  :: string
   expr 35:41    IdentExpr      :: string

@@ -48,8 +48,8 @@
           __off_9 = std.core.write_bool(__buf_8, __off_9, snippet.relay_twice<Square, Circle | Square>(sq, Square { .s = 0 }))
           std.core.finish_buffer(__buf_8, __off_9)
       } :string)
-      circles: Circle[*] = [Circle { .r = 0 }] :Circle[*]
-      squares: Square[*] = [Square { .s = 0 }] :Square[*]
+      circles: Circle[1] = [Circle { .r = 0 }] :Circle[1]
+      squares: Square[1] = [Square { .s = 0 }] :Square[1]
       std.console.println<string>({
           __buf_10: Buffer = std_core$Intrinsic$new_byte_buffer(i64(11))
           __off_11: i64 = 0

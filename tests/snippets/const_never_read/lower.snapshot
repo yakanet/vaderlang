@@ -2,9 +2,9 @@
 
 ## snippet
   storage
-    const CORNERS: Point[*]  data pool #1
+    const CORNERS: Point[2]  data pool #1
     const DIAGONAL: Segment  data pool #3, element 0
-    const GRID: Point[*][*]  data pool #2
+    const GRID: Point[1][1]  data pool #2
     const ORIGIN: Point  data pool #0, element 0
   snippet.Point :: struct { x: i32, y: i32 }  // snippet$Point
   snippet.Segment :: struct { from: Point, to: Point }  // snippet$Segment

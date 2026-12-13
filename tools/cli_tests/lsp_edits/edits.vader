@@ -914,7 +914,7 @@ test_a_name_is_renamed_inside_the_clauses_of_its_else :: fn() -> void {
             ask_at("textDocument/rename", position_of(src, "listener.code")),
         ],
     )
-    needles :: ["listener ::", "listener.code", "listener\n"]
+    needles: string[*]: ["listener ::", "listener.code", "listener\n"]
     assert_renamed(src, results[0], "listener", needles)
     assert_renamed(src, results[1], "listener", needles)
 }

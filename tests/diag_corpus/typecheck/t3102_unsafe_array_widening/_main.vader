@@ -50,7 +50,7 @@ same :: fn(shapes: Shape[*]) -> Shape[*] = shapes
 apply :: fn(f: fn(Shape[*]) -> i32, circles: Circle[*]) -> i32 = f(circles)
 
 main :: fn() -> i32 {
-    circles :: [Circle { .r = 2 }]
+    circles: Circle[*]: [Circle { .r = 2 }]
     n :: total(circles) + head(circles).area()
     add_square(circles)
     circles.add_square()

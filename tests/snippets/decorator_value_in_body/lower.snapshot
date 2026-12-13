@@ -7,7 +7,7 @@
   snippet.versioned :: fn(path: string) -> string {  // snippet$versioned
       out: string = ""
       {
-          __for_arr_0: string[*] = ["/v2", path] :string[*]
+          __for_arr_0: string[2] = ["/v2", path] :string[2]
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

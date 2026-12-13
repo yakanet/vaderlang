@@ -24,7 +24,7 @@ Node :: struct {
     next: Node | null = null
 }
 
-LIMITS :: [10, 20, 30]
+LIMITS: i32[*]: [10, 20, 30]
 
 follow :: fn(n: Node) -> Node = n.next else n
 

@@ -32,8 +32,8 @@
       std.console.println<string>(out)
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      a: i32[*] = [1, 5, 3, 8] :i32[*]
-      b: i32[*] = [4, 2, 6] :i32[*]
+      a: i32[4] = [1, 5, 3, 8] :i32[4]
+      b: i32[3] = [4, 2, 6] :i32[3]
       snippet.show("map fused", {
           self: i32[] = a
           other: i32[] = b

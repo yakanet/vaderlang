@@ -153,12 +153,12 @@
   expr 74:51    RangeExpr      :: Range<i32>
   expr 74:61    BinaryExpr     :: bool
   expr 74:67    RangeExpr      :: Range<i32>
-  expr 75:15    SeqLitExpr     :: i32[*]
+  expr 75:15    SeqLitExpr     :: i32[5]
   expr 76:13    StringLitExpr  :: string
   expr 76:27    BinaryExpr     :: bool
-  expr 76:32    IdentExpr      :: i32[*]
+  expr 76:32    IdentExpr      :: i32[5]
   expr 76:42    BinaryExpr     :: bool
-  expr 76:48    IdentExpr      :: i32[*]
+  expr 76:48    IdentExpr      :: i32[5]
   expr 76:5     CallExpr       :: void
   expr 76:5     IdentExpr      :: fn(T) -> void
   expr 77:15    CallExpr       :: u8[]

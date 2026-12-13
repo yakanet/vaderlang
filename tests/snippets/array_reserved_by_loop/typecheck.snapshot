@@ -21,11 +21,11 @@
   expr 102:9    FieldExpr      :: fn(i64) -> void
   expr 102:9    IdentExpr      :: i64[*]
   expr 104:12   IdentExpr      :: i64[*]
-  expr 108:10   SeqLitExpr     :: i32[*]
+  expr 108:10   SeqLitExpr     :: i32[5]
   expr 109:10   StringLitExpr  :: string
   expr 109:19   CallExpr       :: i64[*]
   expr 109:19   IdentExpr      :: fn(i32[]) -> i64[*]
-  expr 109:30   IdentExpr      :: i32[*]
+  expr 109:30   IdentExpr      :: i32[5]
   expr 109:5    CallExpr       :: void
   expr 109:5    IdentExpr      :: fn(string, i64[]) -> void
   expr 110:10   StringLitExpr  :: string
@@ -43,7 +43,7 @@
   expr 112:21   CallExpr       :: i64[*]
   expr 112:21   FieldExpr      :: fn() -> i64[*]
   expr 112:21   FieldExpr      :: fn(fn(i32) -> i64) -> Iterator<i64>
-  expr 112:21   IdentExpr      :: i32[*]
+  expr 112:21   IdentExpr      :: i32[5]
   expr 112:27   IdentExpr      :: fn(i32) -> i64
   expr 112:5    CallExpr       :: void
   expr 112:5    IdentExpr      :: fn(string, i64[]) -> void
@@ -59,13 +59,13 @@
   expr 114:10   StringLitExpr  :: string
   expr 114:22   CallExpr       :: i64[*]
   expr 114:22   IdentExpr      :: fn(i32[]) -> i64[*]
-  expr 114:34   IdentExpr      :: i32[*]
+  expr 114:34   IdentExpr      :: i32[5]
   expr 114:5    CallExpr       :: void
   expr 114:5    IdentExpr      :: fn(string, i64[]) -> void
   expr 115:10   StringLitExpr  :: string
   expr 115:19   CallExpr       :: i64[*]
   expr 115:19   IdentExpr      :: fn(i32[]) -> i64[*]
-  expr 115:29   IdentExpr      :: i32[*]
+  expr 115:29   IdentExpr      :: i32[5]
   expr 115:5    CallExpr       :: void
   expr 115:5    IdentExpr      :: fn(string, i64[]) -> void
   expr 116:20   SeqLitExpr     :: i32[*]
@@ -100,7 +100,7 @@
   expr 122:13   StringLitExpr  :: string
   expr 122:23   CallExpr       :: i64
   expr 122:23   IdentExpr      :: fn(i32[]) -> i64
-  expr 122:29   IdentExpr      :: i32[*]
+  expr 122:29   IdentExpr      :: i32[5]
   expr 122:5    CallExpr       :: void
   expr 122:5    IdentExpr      :: fn(T) -> void
   expr 15:31    BinaryExpr     :: i64

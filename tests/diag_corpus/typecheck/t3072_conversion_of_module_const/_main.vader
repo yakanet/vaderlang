@@ -2,7 +2,7 @@
 // writes what it is lent. T3072.
 module "snippet"
 
-Ids :: i32[*]
+Ids :: i32[]
 
 TABLE :: [1, 2, 3]
 

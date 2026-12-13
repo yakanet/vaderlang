@@ -227,7 +227,7 @@ runs_vader :: fn(case: Case) -> bool =
 
 // The argv of a worker: this binary, as a worker.
 worker_command :: fn(update: bool) -> string[*] {
-    command :: [string(current_executable_location()), "--worker"]
+    command: string[*]: [string(current_executable_location()), "--worker"]
     if update {
         command.push("--update")
     }

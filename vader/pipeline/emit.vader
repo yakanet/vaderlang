@@ -637,7 +637,7 @@ export write_c_units :: fn(c_file: Path, c: CUnits) -> string[*] | null {
     if write_out(c_file, c.main) != 0 {
         return null
     }
-    files :: [string(c_file)]
+    files: string[*]: [string(c_file)]
     base :: string(c_file).trim_suffix(".c").to_path()
     for k in 0..<c.units.len() {
         unit :: unit_path(base, "", c.names[k])

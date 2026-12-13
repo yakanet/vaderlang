@@ -73,7 +73,7 @@
           std.core.finish_buffer(__buf_4, __off_5)
       } :string)
       {
-          __for_arr_6: Level[*] = [Level(-128), Level(-1), Level(0), Level(127)] :Level[*]
+          __for_arr_6: Level[4] = [Level(-128), Level(-1), Level(0), Level(127)] :Level[4]
           __for_len_7: i64 = @array.len(__for_arr_6)
           __for_i_8: i64 = 0
           for __for_i_8 < __for_len_7 {

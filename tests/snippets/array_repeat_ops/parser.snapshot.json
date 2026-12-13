@@ -688,7 +688,14 @@
                 "kind": "SimpleBinding",
                 "name": "a"
               },
-              "type": null,
+              "type": {
+                "kind": "ArrayTypeExpr",
+                "element": {
+                  "kind": "IdentExpr",
+                  "name": "i32"
+                },
+                "suffix": "[*]"
+              },
               "value": {
                 "kind": "SeqLitExpr",
                 "elements": [
@@ -881,7 +888,14 @@
                 "kind": "SimpleBinding",
                 "name": "dup"
               },
-              "type": null,
+              "type": {
+                "kind": "ArrayTypeExpr",
+                "element": {
+                  "kind": "IdentExpr",
+                  "name": "i32"
+                },
+                "suffix": "[*]"
+              },
               "value": {
                 "kind": "SeqLitExpr",
                 "elements": [
@@ -1512,7 +1526,14 @@
                 "kind": "SimpleBinding",
                 "name": "st"
               },
-              "type": null,
+              "type": {
+                "kind": "ArrayTypeExpr",
+                "element": {
+                  "kind": "IdentExpr",
+                  "name": "i32"
+                },
+                "suffix": "[*]"
+              },
               "value": {
                 "kind": "SeqLitExpr",
                 "elements": [
@@ -1745,7 +1766,14 @@
                 "kind": "SimpleBinding",
                 "name": "c"
               },
-              "type": null,
+              "type": {
+                "kind": "ArrayTypeExpr",
+                "element": {
+                  "kind": "IdentExpr",
+                  "name": "i32"
+                },
+                "suffix": "[*]"
+              },
               "value": {
                 "kind": "SeqLitExpr",
                 "elements": [

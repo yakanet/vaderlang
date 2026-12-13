@@ -3,7 +3,7 @@
 ## snippet
   snippet.main :: fn() -> i32 {  // snippet$main
       {
-          __fuse_arr_2: i32[*] = [1, 2, 3, 4, 5] :i32[*]
+          __fuse_arr_2: i32[5] = [1, 2, 3, 4, 5] :i32[5]
           f: fn(i32) -> i32 = __lambda_snippet_0
           __fuse_len_3: i64 = @array.len(__fuse_arr_2)
           __fuse_i_4: i64 = 0
@@ -22,7 +22,7 @@
           }
       }
       {
-          __fuse_arr_7: i32[*] = [1, 2, 3, 4, 5] :i32[*]
+          __fuse_arr_7: i32[5] = [1, 2, 3, 4, 5] :i32[5]
           pred: fn(i32) -> bool = __lambda_snippet_1
           __fuse_len_8: i64 = @array.len(__fuse_arr_7)
           __fuse_i_9: i64 = 0

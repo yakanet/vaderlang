@@ -1019,7 +1019,7 @@ test_evaluate_runs_the_lambda_a_callee_hands_a_value_to :: fn() -> void {
     first: i64: 0
     lambda :: LambdaArg { .params = [lambda_param] }
     s.add_site([CalleeNode { .node = 0 }], [first, null], UNSET, empty_span(), [], [null, lambda])
-    facts :: [[hands_elements(t), ParamEffects {}]]
+    facts: ParamEffects[*][*]: [[hands_elements(t), ParamEffects {}]]
     assert_eq(rendered(t, evaluated(s, test_ctx(facts)), 0), "assigned [].x")
 }
 
@@ -1029,7 +1029,7 @@ test_evaluate_hands_an_unknown_function_value_anything :: fn() -> void {
     s :: new_skeleton(1)
     first: i64: 0
     s.add_site([CalleeNode { .node = 0 }], [first, null], UNSET, empty_span())
-    facts :: [[hands_elements(t), ParamEffects {}]]
+    facts: ParamEffects[*][*]: [[hands_elements(t), ParamEffects {}]]
     assert_eq(rendered(t, evaluated(s, test_ctx(facts)), 0), "stored []..., unknown []...")
 }
 

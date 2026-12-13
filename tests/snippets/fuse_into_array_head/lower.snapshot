@@ -10,7 +10,7 @@
   snippet.main :: fn() -> i32 {  // snippet$main
       total: i32 = 0
       {
-          __fuse_arr_0: i32[*] = [1, 2, 3, 4] :i32[*]
+          __fuse_arr_0: i32[4] = [1, 2, 3, 4] :i32[4]
           f: fn(i32) -> i32 = snippet.triple
           pred: fn(i32) -> bool = snippet.keep_hi
           __fuse_len_1: i64 = @array.len(__fuse_arr_0)
@@ -27,7 +27,7 @@
           }
       }
       drained: i32[*] = {
-          __fuse_arr_3: i32[*] = [10, 20] :i32[*]
+          __fuse_arr_3: i32[2] = [10, 20] :i32[2]
           f: fn(i32) -> i32 = snippet.triple
           out: i32[*] = @array.reserve(@array.len(__fuse_arr_3))
           {

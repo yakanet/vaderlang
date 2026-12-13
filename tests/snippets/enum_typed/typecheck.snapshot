@@ -68,7 +68,7 @@
   expr 80:80    IdentExpr      :: type
   expr 80:84    FieldExpr      :: Op
   expr 80:84    IdentExpr      :: Op
-  expr 82:14    SeqLitExpr     :: Level[*]
+  expr 82:14    SeqLitExpr     :: Level[4]
   expr 82:15    FieldExpr      :: Level
   expr 82:15    IdentExpr      :: Level
   expr 82:26    FieldExpr      :: Level

@@ -10,8 +10,8 @@
       t
   }
   snippet.from_array :: fn() -> i32 {  // snippet$from_array
-      p: i32[*] = [3, 7] :i32[*]
-      __tup_0: i32[*] = p
+      p: i32[2] = [3, 7] :i32[2]
+      __tup_0: i32[2] = p
       i: i32 = __tup_0[i64(0)]
       x: i32 = __tup_0[i64(1)]
       f: __lambda_env_snippet_1 = __lambda_env_snippet_1 { .cap_0 = x, .cap_1 = i }
@@ -27,11 +27,11 @@
   snippet.over_pairs :: fn() -> i32 {  // snippet$over_pairs
       total: i32 = 0
       {
-          __for_arr_1: i32[*][*] = [[1, 10] :i32[*], [2, 20] :i32[*]] :i32[*][*]
+          __for_arr_1: i32[2][2] = [[1, 10] :i32[2], [2, 20] :i32[2]] :i32[2][2]
           __for_len_2: i64 = @array.len(__for_arr_1)
           __for_i_3: i64 = 0
           for __for_i_3 < __for_len_2 {
-              __for_elem_5: i32[*] = __for_arr_1[__for_i_3]
+              __for_elem_5: i32[2] = __for_arr_1[__for_i_3]
               i: i32 = __for_elem_5[i64(0)]
               x: i32 = __for_elem_5[i64(1)]
               f: __lambda_env_snippet_5 = __lambda_env_snippet_5 { .cap_0 = x, .cap_1 = i }
@@ -45,7 +45,7 @@
   snippet.over_fused_indexed :: fn() -> i32 {  // snippet$over_fused_indexed
       total: i32 = 0
       {
-          __fuse_arr_2: i32[*] = [10, 20, 30] :i32[*]
+          __fuse_arr_2: i32[3] = [10, 20, 30] :i32[3]
           i: i64 = 0
           __fuse_len_4: i64 = @array.len(__fuse_arr_2)
           __fuse_i_5: i64 = 0
@@ -64,7 +64,7 @@
       return total
   }
   snippet.with_rest :: fn() -> i32 {  // snippet$with_rest
-      __tup_0: i32[*] = [3, 7, 9] :i32[*]
+      __tup_0: i32[3] = [3, 7, 9] :i32[3]
       head: i32 = __tup_0[i64(0)]
       tail: i32[] = [] :i32[]
       __i_1: i64 = 1
@@ -76,7 +76,7 @@
       return __lambda_snippet_8(f)
   }
   snippet.reassigned :: fn() -> i32 {  // snippet$reassigned
-      __tup_0: i32[*] = [1, 2] :i32[*]
+      __tup_0: i32[2] = [1, 2] :i32[2]
       a: @cell<i32> = @cell_new(__tup_0[i64(0)])
       b: i32 = __tup_0[i64(1)]
       f: __lambda_env_snippet_11 = __lambda_env_snippet_11 { .cap_0 = a, .cap_1 = b }
@@ -130,7 +130,7 @@
   snippet.over_fused_combinator :: fn() -> i32 {  // snippet$over_fused_combinator
       total: i32 = 0
       {
-          __fuse_arr_0: i32[*] = [1, 2, 3] :i32[*]
+          __fuse_arr_0: i32[3] = [1, 2, 3] :i32[3]
           k: i32 = 4
           times: __lambda_env_snippet_21 = __lambda_env_snippet_21 { .cap_0 = k }
           __fuse_len_1: i64 = @array.len(__fuse_arr_0)
@@ -147,7 +147,7 @@
   }
   snippet.over_lazy_indexed :: fn() -> i32 {  // snippet$over_lazy_indexed
       total: i32 = 0
-      it: Iterator<[i32, i64]> = std.iter.indexed<i32>(std.core.i32[].into([10, 20, 30] :i32[*]))
+      it: Iterator<[i32, i64]> = std.iter.indexed<i32>(std.core.i32[].into([10, 20, 30] :i32[3]))
       {
           __iter_1: Iterator<[i32, i64]> = it
           for {
@@ -256,7 +256,7 @@
   __lambda_snippet_6 :: fn(__env_1: __lambda_env_snippet_7) -> i32 {
       __env_1.cap_0 * i32(__env_1.cap_1)
   }
-  __lambda_env_snippet_9 :: struct { cap_0: i32, cap_1: i32[*] }
+  __lambda_env_snippet_9 :: struct { cap_0: i32, cap_1: i32[3] }
   __lambda_snippet_8 :: fn(__env_2: __lambda_env_snippet_9) -> i32 {
       (__env_2.cap_0 * 10) + i32(@array.len(__env_2.cap_1))
   }

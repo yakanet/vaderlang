@@ -348,7 +348,7 @@ run_of :: fn(args: string[]) -> Run | null {
         return null
     }
     folder :: options.update.to_path().containing_folder()
-    all :: ["cimport"]
+    all: string[*]: ["cimport"]
     all.push_all(recorded.map(o -> with_folder(o, d -> string(folder / d))).collect())
     all.push_all(given)
     return Run {

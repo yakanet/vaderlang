@@ -399,9 +399,9 @@
           __off_31 = std.core.write_int(__buf_30, __off_31, @array.len(std.iter.collect<Point>(thirds)))
           std.core.finish_buffer(__buf_30, __off_31)
       } :string)
-      words: Iterator<string> = std.iter.map<string, string>(std.core.string[].into(["a", "b", "stop", "c"] :string[*]), __lambda_snippet_7)
+      words: Iterator<string> = std.iter.map<string, string>(std.core.string[].into(["a", "b", "stop", "c"] :string[4]), __lambda_snippet_7)
       {
-          __fuse_arr_32: string[*] = ["a", "b", "stop", "c"] :string[*]
+          __fuse_arr_32: string[4] = ["a", "b", "stop", "c"] :string[4]
           f: fn(string) -> string = __lambda_snippet_8
           $exit$i153: {
               {
@@ -423,7 +423,7 @@
       }
       snippet.print_until_stop(words)
       {
-          __fuse_arr_34: string[*] = ["x", "y"] :string[*]
+          __fuse_arr_34: string[2] = ["x", "y"] :string[2]
           f: fn(string) -> string = __lambda_snippet_9
           $exit$i165: {
               {

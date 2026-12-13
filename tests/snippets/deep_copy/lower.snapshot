@@ -81,7 +81,7 @@
           __off_12 = std.core.write_bool(__buf_11, __off_12, cb == b)
           std.core.finish_buffer(__buf_11, __off_12)
       } :string)
-      xs: i32[*] = [10, 20, 30, 40] :i32[*]
+      xs: i32[4] = [10, 20, 30, 40] :i32[4]
       part: i32[] = xs[1..<3]
       pc: i32[] = std_core$Runtime$deep_copy__i32__(part)
       pc[0] = 99

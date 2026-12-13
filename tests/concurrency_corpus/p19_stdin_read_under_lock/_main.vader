@@ -9,7 +9,7 @@ import "std/console"
 import "std/task"
 
 main :: fn() -> i32 {
-    names :: shared(["nobody"])
+    names :: shared<string[*]>(["nobody"])
     names.locked(n -> {
         line :: read_line()
         if line is string {

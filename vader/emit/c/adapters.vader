@@ -115,7 +115,7 @@ adapter_function :: fn(imp: BcImport, types: BcType[]) -> CFunction {
         .name = adapter_symbol(imp),
         .parameters = [CParameter { .type = "unsigned char*", .name = "frame" }],
     }
-    body :: [adapter_return(imp, types, call(imp.extern_name, arguments))]
+    body: CStatement[*]: [adapter_return(imp, types, call(imp.extern_name, arguments))]
     return CFunction { .signature, .body = CBlock { .body } }
 }
 

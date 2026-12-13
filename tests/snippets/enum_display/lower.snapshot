@@ -24,7 +24,7 @@
       if !(v is null) {
           std.console.println<string>(concat_2("narrowed ", snippet.Direction.to_string(Direction(v))))
       }
-      std.console.println<string>(std.core.Direction[].to_string([Direction(0), Direction(3)] :Direction[*]))
+      std.console.println<string>(std.core.Direction[].to_string([Direction(0), Direction(3)] :Direction[2]))
       std.console.println<string>({
           __p_0: string = snippet.Status.to_string(Status(1))
           __buf_1: Buffer = std_core$Intrinsic$new_byte_buffer(i64(21) +% std_core$Intrinsic$byte_len(__p_0))

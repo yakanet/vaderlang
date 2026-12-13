@@ -2,12 +2,12 @@
 
 ## snippet
   snippet.main :: fn() -> i32 {  // snippet$main
-      a: i32[*] = [1, 2, 3] :i32[*]
-      b: i32[*] = [10, 20, 30] :i32[*]
+      a: i32[3] = [1, 2, 3] :i32[3]
+      b: i32[3] = [10, 20, 30] :i32[3]
       first: i32 = 0
       {
-          __fuse_arr_0: i32[*] = a
-          __fuse_arr_1: i32[*] = b
+          __fuse_arr_0: i32[3] = a
+          __fuse_arr_1: i32[3] = b
           $leave6: {
               __fuse_len_2: i64 = @array.len(__fuse_arr_0)
               __fuse_i_3: i64 = 0
@@ -45,8 +45,8 @@
       } :string)
       second: i32 = 0
       {
-          __fuse_arr_8: i32[*] = a
-          __fuse_arr_9: i32[*] = b
+          __fuse_arr_8: i32[3] = a
+          __fuse_arr_9: i32[3] = b
           $leave20: {
               __fuse_len_10: i64 = @array.len(__fuse_arr_8)
               __fuse_i_11: i64 = 0
@@ -84,8 +84,8 @@
       } :string)
       labelled: i32 = 0
       {
-          __fuse_arr_16: i32[*] = a
-          __fuse_arr_17: i32[*] = b
+          __fuse_arr_16: i32[3] = a
+          __fuse_arr_17: i32[3] = b
           $leave34: {
               __fuse_len_18: i64 = @array.len(__fuse_arr_16)
               __fuse_i_19: i64 = 0
@@ -123,8 +123,8 @@
       } :string)
       kept: i32 = 0
       {
-          __fuse_arr_24: i32[*] = a
-          __fuse_arr_25: i32[*] = b
+          __fuse_arr_24: i32[3] = a
+          __fuse_arr_25: i32[3] = b
           __fuse_len_26: i64 = @array.len(__fuse_arr_24)
           __fuse_i_27: i64 = 0
           for __fuse_i_27 < __fuse_len_26 {
@@ -160,8 +160,8 @@
       } :string)
       whole: i32 = 0
       {
-          __fuse_arr_32: i32[*] = a
-          __fuse_arr_33: i32[*] = b
+          __fuse_arr_32: i32[3] = a
+          __fuse_arr_33: i32[3] = b
           __fuse_len_34: i64 = @array.len(__fuse_arr_32)
           __fuse_i_35: i64 = 0
           for __fuse_i_35 < __fuse_len_34 {
@@ -191,7 +191,7 @@
       } :string)
       mapped: i32 = 0
       {
-          __fuse_arr_40: i32[*] = a
+          __fuse_arr_40: i32[3] = a
           f: fn(i32) -> i32 = __lambda_snippet_0
           __fuse_len_41: i64 = @array.len(__fuse_arr_40)
           __fuse_i_42: i64 = 0
@@ -216,15 +216,15 @@
       } :string)
       nested: i32 = 0
       {
-          __fuse_arr_48: i32[*] = a
-          __fuse_arr_49: i32[*] = b
+          __fuse_arr_48: i32[3] = a
+          __fuse_arr_49: i32[3] = b
           __fuse_len_50: i64 = @array.len(__fuse_arr_48)
           __fuse_i_51: i64 = 0
           for __fuse_i_51 < __fuse_len_50 {
               x: i32 = __fuse_arr_48[__fuse_i_51]
               x: i32 = x
               {
-                  __for_arr_45: i32[*] = a
+                  __for_arr_45: i32[3] = a
                   __for_len_46: i64 = @array.len(__for_arr_45)
                   __for_i_47: i64 = 0
                   for __for_i_47 < __for_len_46 {
@@ -246,7 +246,7 @@
               y: i32 = __fuse_arr_49[__fuse_i_53]
               x: i32 = y
               {
-                  __for_arr_45: i32[*] = a
+                  __for_arr_45: i32[3] = a
                   __for_len_46: i64 = @array.len(__for_arr_45)
                   __for_i_47: i64 = 0
                   for __for_i_47 < __for_len_46 {

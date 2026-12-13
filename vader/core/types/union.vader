@@ -170,12 +170,10 @@ collect_variant :: fn(v: Type, into: Type[*]) -> void {
                 }
                 // Every kind of array is held alike, so no value tells two kinds of
                 // one array apart: they meet in the slice that views both.
-                if existing is ArrayType && v is ArrayType {
-                    held :: slices_within(v)
-                    if equals_type(slices_within(existing), held) {
-                        into[i] = held
-                        return
-                    }
+                meet :: array_kinds_meet(existing, v)
+                if meet != null {
+                    into[i] = meet
+                    return
                 }
             }
             into.push(v)

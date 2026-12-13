@@ -187,11 +187,12 @@ infer_no_expected :: fn(e: AST.SeqLitExpr, typed: TypedProgram, diags: Diagnosti
     merged :: union_of(widened)
     // Heterogeneous elements stay UnionType -> treat as a tuple. Elements that
     // all share one type are an array of it, even when that type is itself a
-    // union : `[shape]` with `shape: A | B` is a `(A | B)[*]`, not a 1-tuple.
+    // union : `[shape]` with `shape: A | B` is a `(A | B)[1]`, not a 1-tuple. The
+    // array has the literal's length: a slot that wants it to grow says `T[*]`.
     if merged is UnionType && !all_same_type(widened) {
         return mk_tuple(widened)
     }
-    return mk_dynamic_array(merged)
+    return mk_fixed_array(merged, e.elements.len())
 }
 
 // ---- helpers -------------------------------------------------------------
@@ -284,7 +285,7 @@ test_seq_homogeneous_int_returns_array :: fn() -> void {
     es :: expect_seq(src)
     diags: Diagnostic[*]: []
     ty :: infer_seq_lit(es.sl, null, es.typed, diags)
-    assert_eq(display_type(ty), "i32[*]")
+    assert_eq(display_type(ty), "i32[3]")
 }
 
 @test

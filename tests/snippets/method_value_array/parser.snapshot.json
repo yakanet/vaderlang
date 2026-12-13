@@ -208,7 +208,14 @@
                 "kind": "SimpleBinding",
                 "name": "xs"
               },
-              "type": null,
+              "type": {
+                "kind": "ArrayTypeExpr",
+                "element": {
+                  "kind": "IdentExpr",
+                  "name": "i32"
+                },
+                "suffix": "[*]"
+              },
               "value": {
                 "kind": "SeqLitExpr",
                 "elements": [

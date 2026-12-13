@@ -47,7 +47,7 @@
   expr 46:5     IdentExpr      :: Tally
   expr 50:16    CallExpr       :: Iterator<i32>
   expr 50:16    FieldExpr      :: fn(fn(i32) -> i32) -> Iterator<i32>
-  expr 50:16    SeqLitExpr     :: i32[*]
+  expr 50:16    SeqLitExpr     :: i32[3]
   expr 50:30    IdentExpr      :: fn(i32) -> i32
   expr 50:38    IdentExpr      :: Tally
   expr 50:5     CallExpr       :: void

@@ -33,12 +33,12 @@
   expr 101:5    IdentExpr      :: fn(T) -> void
   expr 102:13   CallExpr       :: i32
   expr 102:13   FieldExpr      :: fn() -> i32
-  expr 102:13   SeqLitExpr     :: i32[*]
+  expr 102:13   SeqLitExpr     :: i32[3]
   expr 102:5    CallExpr       :: void
   expr 102:5    IdentExpr      :: fn(T) -> void
   expr 103:13   CallExpr       :: f64
   expr 103:13   FieldExpr      :: fn() -> f64
-  expr 103:13   SeqLitExpr     :: f64[*]
+  expr 103:13   SeqLitExpr     :: f64[2]
   expr 103:5    CallExpr       :: void
   expr 103:5    IdentExpr      :: fn(T) -> void
   expr 104:13   CallExpr       :: bool
@@ -142,7 +142,7 @@
   expr 96:5     IdentExpr      :: fn(T) -> void
   expr 97:13    CallExpr       :: f64
   expr 97:13    FieldExpr      :: fn() -> f64
-  expr 97:13    SeqLitExpr     :: f64[*]
+  expr 97:13    SeqLitExpr     :: f64[2]
   expr 97:5     CallExpr       :: void
   expr 97:5     IdentExpr      :: fn(T) -> void
   expr 98:11    CallExpr       :: P

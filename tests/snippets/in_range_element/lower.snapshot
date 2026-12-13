@@ -132,7 +132,7 @@
           __off_17 = std.core.write_bool(__buf_16, __off_17, (0 <= 10) && (10 <= 10))
           std.core.finish_buffer(__buf_16, __off_17)
       } :string)
-      primes: i32[*] = [2, 3, 5, 7, 11] :i32[*]
+      primes: i32[5] = [2, 3, 5, 7, 11] :i32[5]
       std.console.println<string>({
           __buf_18: Buffer = std_core$Intrinsic$new_byte_buffer(i64(22))
           __off_19: i64 = 0

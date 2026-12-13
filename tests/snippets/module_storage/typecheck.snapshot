@@ -6,7 +6,7 @@
   ConstDecl      DIGITS               :: string[*]
   FnDecl         flags                :: fn() -> bool[*]
   ConstDecl      GREETING             :: string
-  ConstDecl      LIMITS               :: i32[*]
+  ConstDecl      LIMITS               :: i32[3]
   FnDecl         main                 :: fn() -> i32
   ConstDecl      MAX                  :: i32
   ConstDecl      MODE                 :: Mode
@@ -25,7 +25,7 @@
   expr 100:13   StringLitExpr  :: string
   expr 100:16   IdentExpr      :: string[*]
   expr 100:16   IndexExpr      :: string
-  expr 100:29   IdentExpr      :: i32[*]
+  expr 100:29   IdentExpr      :: i32[3]
   expr 100:29   IndexExpr      :: i32
   expr 100:42   FieldExpr      :: string
   expr 100:42   IdentExpr      :: Spec[*]
@@ -249,7 +249,7 @@
   expr 164:62   FieldExpr      :: i32
   expr 164:62   IdentExpr      :: fn() -> Spec[*]
   expr 164:62   IndexExpr      :: Spec
-  expr 167:14   IdentExpr      :: i32[*]
+  expr 167:14   IdentExpr      :: i32[3]
   expr 168:18   IdentExpr      :: i32
   expr 168:9    BinaryExpr     :: i32
   expr 168:9    IdentExpr      :: i32
@@ -263,7 +263,7 @@
   expr 50:21    StringLitExpr  :: string
   expr 50:26    StringLitExpr  :: string
   expr 50:31    StringLitExpr  :: string
-  expr 52:11    SeqLitExpr     :: i32[*]
+  expr 52:11    SeqLitExpr     :: i32[3]
   expr 53:15    SeqLitExpr     :: f64[*]
   expr 54:17    SeqLitExpr     :: f32[*]
   expr 55:20    SeqLitExpr     :: string[*]

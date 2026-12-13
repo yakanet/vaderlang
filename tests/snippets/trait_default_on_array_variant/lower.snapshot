@@ -20,7 +20,7 @@
   snippet.main :: fn() -> i32 {  // snippet$main
       std.console.println<string>(snippet.show(A { .n = 3 }))
       std.console.println<string>(snippet.show([1, 2, 3, 4] :i32[]))
-      xs: i32[*] = [5, 6] :i32[*]
+      xs: i32[2] = [5, 6] :i32[2]
       std.console.println<string>(snippet.i32[].describe(xs))
       return 0
   }
