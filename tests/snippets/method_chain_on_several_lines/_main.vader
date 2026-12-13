@@ -28,7 +28,7 @@ pick :: fn(k: Kind) -> Kind {
     .Star
 }
 
-total :: fn(xs: i32[*]) -> i32 = xs
+total :: fn(xs: i32[]) -> i32 = xs
     .map(v -> v + 1)
     .fold(0, (acc, v) -> acc + v)
 

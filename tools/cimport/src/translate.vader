@@ -860,7 +860,7 @@ enum_text :: fn(t: Translator, key: string) -> string {
 // `KEY_SPACE` of `KeyboardKey` is `Space`. Every name keeps one word, and a
 // first word that would start with a digit keeps the word before it
 // (`SDL_KEY_0` beside `SDL_KEY_A` is `Key0`).
-variant_names :: fn(names: string[*]) -> string[*] {
+variant_names :: fn(names: string[]) -> string[*] {
     words :: names.map(n -> n.split("_").filter(w -> w != "").collect()).collect()
     if words.is_empty() || words.any_match(w -> w.is_empty()) {
         return names.map(pascal_case).collect()

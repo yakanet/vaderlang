@@ -66,10 +66,10 @@
       } :i64
   }
   snippet.ODD_SQUARES: i64: 3  // snippet$ODD_SQUARES
-  snippet.show :: fn(label: string, xs: i32[*]) -> void {  // snippet$show
+  snippet.show :: fn(label: string, xs: i32[]) -> void {  // snippet$show
       out: string = concat_2(label, ":")
       {
-          __for_arr_0: i32[*] = xs
+          __for_arr_0: i32[] = xs
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

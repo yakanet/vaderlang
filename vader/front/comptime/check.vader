@@ -75,7 +75,7 @@ lookup_module_decls :: fn(loaded: LoadedProject, module_id: string) -> AST.Decl[
 }
 
 evaluate_module_decls :: fn(
-    decls: AST.Decl[*], program: EvaluatedProgram, project: EvaluatedProject,
+    decls: AST.Decl[], program: EvaluatedProgram, project: EvaluatedProject,
     module_id: string, constants: ProjectConstants, diags: Diagnostic[*],
 ) -> void {
     typed :: program.typed
@@ -142,7 +142,7 @@ evaluate_declared :: fn(decl: AST.ConstDecl, symbol: Symbol | null, context: Com
 // constant would stop the program. It is reported by the first constant whose
 // evaluation meets it, a later one reading the same constant gives up silently.
 fold_plain_constants :: fn(
-    decls: AST.Decl[*], program: EvaluatedProgram, constants: ProjectConstants,
+    decls: AST.Decl[], program: EvaluatedProgram, constants: ProjectConstants,
     diags: Diagnostic[*],
 ) -> void {
     typed :: program.typed

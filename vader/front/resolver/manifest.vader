@@ -179,7 +179,7 @@ export write_manifest_json :: fn(out: Map<string, JsonValue>, manifest: Manifest
 }
 
 // `strings` as a JSON array.
-string_array :: fn(strings: string[*]) -> JsonValue {
+string_array :: fn(strings: string[]) -> JsonValue {
     items: JsonValue[*]: []
     for s in strings {
         items.push(JsonString(s))

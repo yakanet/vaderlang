@@ -155,12 +155,12 @@ export solve_bottom_up :: fn(g: Graph, step: fn(i32) -> bool, cap: i32) -> i32[*
 
 // Whether `component` can call back into itself: several nodes, or one that calls
 // itself.
-is_cycle :: fn(g: Graph, component: i32[*]) -> bool =
+is_cycle :: fn(g: Graph, component: i32[]) -> bool =
     component.len() > 1 || component[0] in g.successors[component[0]]
 
 // Sweep `component` until a sweep moves nothing ; false when `cap` sweeps did not
 // get there.
-sweep_until_settled :: fn(component: i32[*], step: fn(i32) -> bool, cap: i32) -> bool {
+sweep_until_settled :: fn(component: i32[], step: fn(i32) -> bool, cap: i32) -> bool {
     for 0..<cap {
         changed := false
         for node in component {
@@ -182,7 +182,7 @@ sweep_until_settled :: fn(component: i32[*], step: fn(i32) -> bool, cap: i32) ->
 /// @param g       the graph.
 /// @param marked  one flag per node, updated in place.
 /// @return        the step to hand to `solve_bottom_up`.
-export reachability_step :: fn(g: Graph, marked: bool[*]) -> fn(i32) -> bool = fn(node: i32) {
+export reachability_step :: fn(g: Graph, marked: bool[]) -> fn(i32) -> bool = fn(node: i32) {
     if marked[node] {
         return false
     }
@@ -200,7 +200,7 @@ export reachability_step :: fn(g: Graph, marked: bool[*]) -> fn(i32) -> bool = f
 /// @param g       the graph.
 /// @param marked  one flag per node: on entry the nodes that hold by themselves, on
 ///                return every node that reaches one.
-export solve_reachability :: fn(g: Graph, marked: bool[*]) -> void {
+export solve_reachability :: fn(g: Graph, marked: bool[]) -> void {
     cap :: i32(g.successors.len()) + 1
     for node in solve_bottom_up(g, reachability_step(g, marked), cap) {
         marked[node] = true

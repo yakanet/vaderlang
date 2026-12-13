@@ -65,7 +65,7 @@ export scan_comments :: fn(source: string) -> CommentMap =
 ///
 /// @param source  the text of the file.
 /// @param spans   the comments' spans (`ParsedSource.comments`).
-export comments_of :: fn(source: string, spans: Span[*]) -> CommentMap {
+export comments_of :: fn(source: string, spans: Span[]) -> CommentMap {
     out: Comment[*]: []
     for span in spans {
         out.push(comment_at(source, span))

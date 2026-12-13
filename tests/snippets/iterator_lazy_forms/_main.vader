@@ -58,7 +58,7 @@ after_yield :: fn(n: i32) -> Iterator<i32> {
     }
 }
 
-relay :: fn(xs: i32[*]) -> Iterator<i32> {
+relay :: fn(xs: i32[]) -> Iterator<i32> {
     for x in xs.map(inc).map(twice) {
         yield x
         for y in xs.map(inc).map(twice) {

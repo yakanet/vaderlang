@@ -10,11 +10,11 @@
   FnDecl         kind                 :: fn(bool | Color | i32 | Meters | Point | string) -> string
   FnDecl         main                 :: fn() -> i32
   StructDecl     Meters               :: Meters
-  FnDecl         numbers_as_display   :: fn(i32[*]) -> Display
+  FnDecl         numbers_as_display   :: fn(i32[]) -> Display
   FnDecl         open                 :: fn(Display | Point) -> string
   StructDecl     Point                :: Point
-  FnDecl         shown                :: fn(i32[*] | Point) -> string
-  FnDecl         shown_points         :: fn(Point[*] | string) -> string
+  FnDecl         shown                :: fn(i32[] | Point) -> string
+  FnDecl         shown_points         :: fn(Point[] | string) -> string
   StructDecl     Tagged               :: Tagged
   expr 22:29    BinaryExpr     :: bool
   expr 22:29    FieldExpr      :: i32
@@ -59,7 +59,7 @@
   expr 57:13    IdentExpr      :: Display
   expr 57:5     IfExpr         :: void
   expr 57:8     BinaryExpr     :: bool
-  expr 57:8     IdentExpr      :: i32[*] | Point
+  expr 57:8     IdentExpr      :: i32[] | Point
   expr 58:16    CallExpr       :: string
   expr 58:16    FieldExpr      :: fn() -> string
   expr 58:16    IdentExpr      :: Display
@@ -67,7 +67,7 @@
   expr 64:13    IdentExpr      :: Display
   expr 64:5     IfExpr         :: void
   expr 64:8     BinaryExpr     :: bool
-  expr 64:8     IdentExpr      :: Point[*] | string
+  expr 64:8     IdentExpr      :: Point[] | string
   expr 65:16    StringLitExpr  :: string
   expr 67:12    StringLitExpr  :: string
   expr 71:13    IdentExpr      :: Equals
@@ -87,7 +87,7 @@
   expr 81:21    FieldExpr      :: i32
   expr 81:21    IdentExpr      :: Point
   expr 84:39    IdentExpr      :: i32
-  expr 86:56    IdentExpr      :: i32[*]
+  expr 86:55    IdentExpr      :: i32[]
   expr 89:13    StringLitExpr  :: string
   expr 89:16    CallExpr       :: string
   expr 89:16    IdentExpr      :: fn(bool | Color | i32 | Meters | Point | string) -> string
@@ -142,22 +142,22 @@
   expr 93:88    StringLitExpr  :: string
   expr 94:13    StringLitExpr  :: string
   expr 94:16    CallExpr       :: string
-  expr 94:16    IdentExpr      :: fn(i32[*] | Point) -> string
-  expr 94:22    SeqLitExpr     :: i32[*]
+  expr 94:16    IdentExpr      :: fn(i32[] | Point) -> string
+  expr 94:22    SeqLitExpr     :: i32[]
   expr 94:33    CallExpr       :: string
-  expr 94:33    IdentExpr      :: fn(i32[*] | Point) -> string
+  expr 94:33    IdentExpr      :: fn(i32[] | Point) -> string
   expr 94:39    StructLitExpr  :: Point
   expr 94:5     CallExpr       :: void
   expr 94:5     IdentExpr      :: fn(T) -> void
   expr 95:13    StringLitExpr  :: string
   expr 95:16    CallExpr       :: string
-  expr 95:16    IdentExpr      :: fn(Point[*] | string) -> string
-  expr 95:29    SeqLitExpr     :: Point[*]
+  expr 95:16    IdentExpr      :: fn(Point[] | string) -> string
+  expr 95:29    SeqLitExpr     :: Point[]
   expr 95:30    StructLitExpr  :: Point
   expr 95:5     CallExpr       :: void
   expr 95:5     IdentExpr      :: fn(T) -> void
   expr 95:52    CallExpr       :: string
-  expr 95:52    IdentExpr      :: fn(Point[*] | string) -> string
+  expr 95:52    IdentExpr      :: fn(Point[] | string) -> string
   expr 95:65    StringLitExpr  :: string
   expr 96:13    CallExpr       :: string
   expr 96:13    IdentExpr      :: fn(Display | Point) -> string
@@ -177,7 +177,7 @@
   expr 98:13    CallExpr       :: string
   expr 98:13    IdentExpr      :: fn(Display | Point) -> string
   expr 98:23    CallExpr       :: Display
-  expr 98:23    IdentExpr      :: fn(i32[*]) -> Display
-  expr 98:42    SeqLitExpr     :: i32[*]
+  expr 98:23    IdentExpr      :: fn(i32[]) -> Display
+  expr 98:42    SeqLitExpr     :: i32[]
   expr 98:5     CallExpr       :: void
   expr 98:5     IdentExpr      :: fn(T) -> void

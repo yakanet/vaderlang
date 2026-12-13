@@ -106,13 +106,13 @@ ONE_PAGE_OR_MORE: u8[*]: [0x00, 0x01]
 // The byte that closes an expression, a function body included.
 END: u8: 0x0B
 
-push_section :: fn(out: u8[*], id: SectionId, content: u8[*]) -> void {
+push_section :: fn(out: u8[*], id: SectionId, content: u8[]) -> void {
     out.push(u8(id))
     out.push_sized(content)
 }
 
 // One table of functions, of exactly as many slots as `table` holds.
-table_section :: fn(table: i32[*]) -> u8[*] {
+table_section :: fn(table: i32[]) -> u8[*] {
     out: u8[*]: [0x01]
     out.push_table_type(table.len())
     return out
@@ -126,7 +126,7 @@ push_table_type :: fn(out: u8[*], slots: i64) -> void {
 }
 
 // Each tag an exception, of the function type it names.
-tag_section :: fn(tags: i32[*]) -> u8[*] {
+tag_section :: fn(tags: i32[]) -> u8[*] {
     out: u8[*]: []
     out.push_count(tags.len())
     for t in tags {
@@ -145,7 +145,7 @@ EMPTY_BLOCK: u8: 0x40
 CATCH_TAG: u8: 0x00
 
 // One active segment that fills the table from its first slot with `table`.
-element_section :: fn(table: i32[*]) -> u8[*] {
+element_section :: fn(table: i32[]) -> u8[*] {
     out: u8[*]: [0x01, 0x00, 0x41, 0x00, 0x0B]
     out.push_count(table.len())
     for function in table {
@@ -165,7 +165,7 @@ push_count :: fn(out: u8[*], count: i64) -> void = out.push_unsigned(u64(count))
 
 // The struct and array types as one recursion group, then each function type
 // alone.
-type_section :: fn(gc_types: WasmGcType[*], types: WasmFuncType[*]) -> u8[*] {
+type_section :: fn(gc_types: WasmGcType[], types: WasmFuncType[]) -> u8[*] {
     out: u8[*]: []
     group_count: i64: if gc_types.len() > 0 { 1 } else { 0 }
     out.push_count(group_count + types.len())
@@ -298,7 +298,7 @@ export encode_memory_module :: fn(allocator_slot: i32 | null, table_slots: i64 |
 
 // Each segment passive (flag 1): `array.new_data` reads it, nothing copies it
 // into a memory.
-data_section :: fn(segments: u8[*][*]) -> u8[*] {
+data_section :: fn(segments: u8[*][]) -> u8[*] {
     out: u8[*]: []
     out.push_count(segments.len())
     for segment in segments {
@@ -310,7 +310,7 @@ data_section :: fn(segments: u8[*][*]) -> u8[*] {
 }
 
 // Each global mutable, its initial value the zero or the null of its type.
-global_section :: fn(globals: WasmValType[*]) -> u8[*] {
+global_section :: fn(globals: WasmValType[]) -> u8[*] {
     out: u8[*]: []
     out.push_count(globals.len())
     for t in globals {
@@ -329,7 +329,7 @@ push_zero :: fn(out: u8[*], t: WasmValType) -> void = match t {
     .EqRef -> { out.push_all([0xD0, HEAP_EQ]) }
 }
 
-function_section :: fn(functions: WasmFunction[*]) -> u8[*] {
+function_section :: fn(functions: WasmFunction[]) -> u8[*] {
     out: u8[*]: []
     out.push_count(functions.len())
     for f in functions {
@@ -338,7 +338,7 @@ function_section :: fn(functions: WasmFunction[*]) -> u8[*] {
     return out
 }
 
-export_section :: fn(exports: WasmExport[*]) -> u8[*] {
+export_section :: fn(exports: WasmExport[]) -> u8[*] {
     out: u8[*]: []
     out.push_count(exports.len())
     for e in exports {
@@ -349,7 +349,7 @@ export_section :: fn(exports: WasmExport[*]) -> u8[*] {
     return out
 }
 
-code_section :: fn(functions: WasmFunction[*]) -> u8[*] {
+code_section :: fn(functions: WasmFunction[]) -> u8[*] {
     out: u8[*]: []
     out.push_count(functions.len())
     for f in functions {
@@ -381,7 +381,7 @@ LocalRun :: struct {
     value_type: WasmValType
 }
 
-local_runs :: fn(locals: WasmValType[*]) -> LocalRun[*] {
+local_runs :: fn(locals: WasmValType[]) -> LocalRun[*] {
     runs: LocalRun[*]: []
     for t in locals {
         if runs.len() > 0 && runs[runs.len() - 1].value_type == t {
@@ -493,7 +493,7 @@ array_get_code :: fn(extension: Extension) -> u8 = match extension {
 }
 
 // A Wasm GC instruction and its index immediates.
-push_gc :: fn(out: u8[*], code: u8, immediates: i32[*]) -> void {
+push_gc :: fn(out: u8[*], code: u8, immediates: i32[]) -> void {
     out.push(GC_PREFIX)
     out.push_count(i64(code))
     for i in immediates {
@@ -617,7 +617,7 @@ opcode :: fn(op: WasmOp) -> u8 = match op {
     .RefEq             -> 0xD3
 }
 
-push_value_types :: fn(out: u8[*], types: WasmValType[*]) -> void {
+push_value_types :: fn(out: u8[*], types: WasmValType[]) -> void {
     out.push_count(types.len())
     for t in types {
         out.push(value_type_byte(t))

@@ -39,7 +39,7 @@ export AdapterUnits :: struct {
 /// @param adapted  indices into `m.imports`, each an `@extern`
 ///                 (`vader/vm/adapters.vader::adapted_imports`).
 /// @return         one unit per library the imports reach, sorted by name.
-export emit_adapter_units :: fn(m: BytecodeModule, adapted: i64[*]) -> AdapterUnits {
+export emit_adapter_units :: fn(m: BytecodeModule, adapted: i64[]) -> AdapterUnits {
     by_library :: Map<string, BcImport[*]> {}
     for i in adapted {
         by_library.get_or_put_with(library_name(m.imports[i]), () -> []).push(m.imports[i])
@@ -70,7 +70,7 @@ adapter_unit_name :: fn(library: string) -> string {
 
 // The unit of the adapters of `imports`, all of `library`. `types` is the
 // module type table, `struct_names` its struct C names.
-emit_adapter_unit :: fn(types: BcType[*], struct_names: string[*], library: string, imports: BcImport[*]) -> string {
+emit_adapter_unit :: fn(types: BcType[], struct_names: string[], library: string, imports: BcImport[]) -> string {
     printer :: CPrinter {}
     printer.emit_preamble("${GENERATED_C_BANNER} ${adapter_banner(library)}")
     printer.print_item(CInclude { .path = "vader_adapter.h" })
@@ -95,7 +95,7 @@ adapter_banner :: fn(library: string) -> string {
 // How the mirrors of `imports` cross under an adapter: the interpreter lays
 // every one out in a block of its own, so each is lent besides whatever else it
 // is, and the block must hold it.
-block_crossings :: fn(imports: BcImport[*], types: BcType[*]) -> MirrorCrossings {
+block_crossings :: fn(imports: BcImport[], types: BcType[]) -> MirrorCrossings {
     crossings :: mirror_crossings(imports, types)
     for t in crossings.copied {
         crossings.lent.add(t)
@@ -105,7 +105,7 @@ block_crossings :: fn(imports: BcImport[*], types: BcType[*]) -> MirrorCrossings
 
 // The adapter of `imp`: each argument read from its slot, the foreign symbol
 // called with them, the result written back.
-adapter_function :: fn(imp: BcImport, types: BcType[*]) -> CFunction {
+adapter_function :: fn(imp: BcImport, types: BcType[]) -> CFunction {
     arguments: CExpression[*]: []
     for j in 0..<imp.signature.params.len() {
         arguments.push(adapter_argument(imp, types, j))
@@ -120,7 +120,7 @@ adapter_function :: fn(imp: BcImport, types: BcType[*]) -> CFunction {
 }
 
 // Argument `j` of `imp`, read from its slot as `dispatch_extern` filled it.
-adapter_argument :: fn(imp: BcImport, types: BcType[*], j: i64) -> CExpression {
+adapter_argument :: fn(imp: BcImport, types: BcType[], j: i64) -> CExpression {
     sig :: imp.signature
     type_index :: sig.param_types[j]
     address :: frame_read("vader_adapter_address", j)
@@ -155,7 +155,7 @@ adapter_argument :: fn(imp: BcImport, types: BcType[*], j: i64) -> CExpression {
 
 // The statement that makes the call `forwarded` and writes its result where
 // `dispatch_extern` reads it.
-adapter_return :: fn(imp: BcImport, types: BcType[*], forwarded: CExpression) -> CStatement {
+adapter_return :: fn(imp: BcImport, types: BcType[], forwarded: CExpression) -> CStatement {
     sig :: imp.signature
     result :: bc_single_result(sig)
     result_type :: bc_single_result_type(sig)
@@ -182,7 +182,7 @@ adapter_return :: fn(imp: BcImport, types: BcType[*], forwarded: CExpression) ->
 frame_read :: fn(reader: string, slot: i64) -> CExpression = call(reader, [verbatim("frame"), number(slot)])
 
 // Whether a result of class `result`, type `result_type`, is an address.
-is_pointer_result :: fn(result: ValType, types: BcType[*], result_type: i32) -> bool =
+is_pointer_result :: fn(result: ValType, types: BcType[], result_type: i32) -> bool =
     result == .String
         || result == .Pointer
         || is_abi_nullable_pointer(types, result_type)

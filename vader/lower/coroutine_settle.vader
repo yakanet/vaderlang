@@ -44,7 +44,7 @@ settle_block :: fn(ctx: FnLowerCtx, b: LoweredBlock) -> LoweredBlock {
     return LoweredBlock { ...b, .stmts, .trailing = null }
 }
 
-settle_stmts :: fn(ctx: FnLowerCtx, stmts: LoweredStmt[*], out: LoweredStmt[*]) -> void {
+settle_stmts :: fn(ctx: FnLowerCtx, stmts: LoweredStmt[], out: LoweredStmt[*]) -> void {
     for s in stmts {
         settle_stmt(ctx, s, out)
     }
@@ -431,7 +431,7 @@ with_operands :: fn(e: LoweredExpr, ops: LoweredExpr[*]) -> LoweredExpr = match 
     is LoweredUnreachable | LoweredGlobalGet -> e
 }
 
-prepended :: fn(first: LoweredExpr, rest: LoweredExpr[*]) -> LoweredExpr[*] {
+prepended :: fn(first: LoweredExpr, rest: LoweredExpr[]) -> LoweredExpr[*] {
     out: LoweredExpr[*]: [first]
     for e in rest {
         out.push(e)
@@ -439,7 +439,7 @@ prepended :: fn(first: LoweredExpr, rest: LoweredExpr[*]) -> LoweredExpr[*] {
     return out
 }
 
-field_values :: fn(fields: LoweredStructLitField[*]) -> LoweredExpr[*] {
+field_values :: fn(fields: LoweredStructLitField[]) -> LoweredExpr[*] {
     out: LoweredExpr[*]: []
     for f in fields {
         out.push(f.value)
@@ -448,8 +448,8 @@ field_values :: fn(fields: LoweredStructLitField[*]) -> LoweredExpr[*] {
 }
 
 with_field_values :: fn(
-    fields: LoweredStructLitField[*],
-    values: LoweredExpr[*],
+    fields: LoweredStructLitField[],
+    values: LoweredExpr[],
 ) -> LoweredStructLitField[*] {
     out: LoweredStructLitField[*]: []
     for i in 0..<fields.len() {

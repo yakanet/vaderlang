@@ -44,9 +44,9 @@
       } :string)
       return 0
   }
-  snippet.first_present<i32 | string> :: fn(xs: (i32 | null | string)[*]) -> i32 | null | string {  // snippet$first_present__i32___string
+  snippet.first_present<i32 | string> :: fn(xs: (i32 | null | string)[]) -> i32 | null | string {  // snippet$first_present__i32___string
       {
-          __for_arr_0: (i32 | null | string)[*] = xs
+          __for_arr_0: (i32 | null | string)[] = xs
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

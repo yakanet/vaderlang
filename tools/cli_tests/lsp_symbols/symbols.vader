@@ -21,7 +21,7 @@ search_for :: fn(method: string, search: string) -> Query =
     Query { ...ask(method, 0, 0), .search }
 
 // The `name` of each item of `items`.
-names_of :: fn(items: JsonValue[*]) -> string[*] =
+names_of :: fn(items: JsonValue[]) -> string[*] =
     items.map((item) -> string_member(item, "name") else "").collect()
 
 // The name and the kind of `item`, as `<name>:<kind>`.
@@ -29,7 +29,7 @@ name_and_kind :: fn(item: JsonValue) -> string =
     "${string_member(item, "name") else ""}:${int_at(item, ["kind"])}"
 
 // The target of the first link of `links` that starts on `line`; null when none does.
-target_at :: fn(links: JsonValue[*], line: i64) -> string | null {
+target_at :: fn(links: JsonValue[], line: i64) -> string | null {
     for link in links {
         if int_at(link, ["range", "start", "line"]) == line {
             return string_member(link, "target")

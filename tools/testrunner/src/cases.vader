@@ -262,7 +262,7 @@ Discovery :: struct {
 // first: a module is compiled whole with what it imports, a project by its
 // driver, and an example by a `vader` of its own, the longest cases of a run,
 // which a pool should not start last.
-find_cases :: fn(phases: string[*]) -> Discovery {
+find_cases :: fn(phases: string[]) -> Discovery {
     found :: Discovery {}
     if phases.contains(TESTS_PHASE) {
         find_module_tests(found)
@@ -326,7 +326,7 @@ entries_where :: fn(found: Discovery, root: string, keep: fn(string) -> bool) ->
 
 // The snippets under `SNIPPETS`, with the phases of `phases` their `_config.json`
 // lets run.
-find_snippets :: fn(found: Discovery, phases: string[*]) -> void {
+find_snippets :: fn(found: Discovery, phases: string[]) -> void {
     for name in case_folders(found, SNIPPETS) {
         dir :: "${SNIPPETS}/${name}"
         config :: read_config(dir)
@@ -365,7 +365,7 @@ find_snippets :: fn(found: Discovery, phases: string[*]) -> void {
 
 // The dump phases of `phases` the snippet's `config` lets run, in the order of
 // `STAGES`: all of them when it names none.
-phases_of :: fn(config: SnippetConfig, phases: string[*]) -> string[*] {
+phases_of :: fn(config: SnippetConfig, phases: string[]) -> string[*] {
     kept: string[*]: []
     for stage in STAGES {
         if stage.dump != null && phases.contains(stage.phase) && covers(config, stage.phase) {

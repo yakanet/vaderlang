@@ -79,13 +79,13 @@ dump_bytecode_impl :: fn(module: BytecodeModule, entry_mangled: string, annotate
 
 // Global slots, one line each: `global N <type_id> <module> <name>`. Round-trips through
 // `virt_reader_bc`.
-write_globals :: fn(sb: StringBuilder, globals: BcGlobal[*]) -> void {
+write_globals :: fn(sb: StringBuilder, globals: BcGlobal[]) -> void {
     for i in 0..<globals.len() {
         sb.append("global ${i} ${globals[i].type_id} ${globals[i].module} ${globals[i].name}\n")
     }
 }
 
-write_types :: fn(sb: StringBuilder, types: BcType[*]) -> void {
+write_types :: fn(sb: StringBuilder, types: BcType[]) -> void {
     for i in 0..<types.len() {
         sb.append("type ${i} ${format_bc_type(types[i])}\n")
     }
@@ -97,7 +97,7 @@ write_types :: fn(sb: StringBuilder, types: BcType[*]) -> void {
 // Round-trips through `front/virt/virt_reader_bc::parse_data_decl_bc` so the VM reconstructs
 // the pool ; without this the `.virt` carries `data.const N` ops with no backing
 // entry (pool_index out of range).
-write_data_pool :: fn(sb: StringBuilder, data_pool: BcDataEntry[*], strings: string[*]) -> void {
+write_data_pool :: fn(sb: StringBuilder, data_pool: BcDataEntry[], strings: string[]) -> void {
     // Only aggregate entries reference the pool via `strref` ; skip the index
     // build for pools without one (`string[]` / primitive tables) so a dump
     // over a large `module.strings` stays free.
@@ -163,14 +163,14 @@ homogeneous_struct :: fn(ad: BcAggregateData) -> HomogeneousAgg {
 
 // True when the pool has an aggregate entry: the only kind that dumps `strref`
 // (and so the only reason to build the string->index map).
-data_pool_has_aggregate :: fn(data_pool: BcDataEntry[*]) -> bool {
+data_pool_has_aggregate :: fn(data_pool: BcDataEntry[]) -> bool {
     for e in data_pool { if e is BcAggregateData { return true } }
     return false
 }
 
 // Map each pooled string value to its `string N` index, so string leaves dump as
 // `strref <i>` rather than re-emitting the value inline.
-build_string_index :: fn(strings: string[*]) -> Map<string, i32> {
+build_string_index :: fn(strings: string[]) -> Map<string, i32> {
     m :: Map<string, i32> {}
     for i in 0..<strings.len() { m[strings[i]] = i32(i) }
     return m
@@ -290,7 +290,7 @@ resource_marker :: fn(s: BcStruct) -> string {
 }
 
 /// `name:idx` joined by `,` for struct fields.
-format_fields :: fn(fields: BcField[*]) -> string {
+format_fields :: fn(fields: BcField[]) -> string {
     sb :: StringBuilder {}
     for i in 0..<fields.len() {
         if i > 0 { sb.append(",") }
@@ -305,7 +305,7 @@ format_fields :: fn(fields: BcField[*]) -> string {
 }
 
 /// Type-indices joined by `,`. Used by union and fn param/return formats.
-format_variants :: fn(items: i32[*]) -> string {
+format_variants :: fn(items: i32[]) -> string {
     sb :: StringBuilder {}
     for i in 0..<items.len() {
         if i > 0 { sb.append(",") }
@@ -334,13 +334,13 @@ is_simple_ident :: fn(s: string) -> bool {
     return true
 }
 
-write_strings :: fn(sb: StringBuilder, strings: string[*]) -> void {
+write_strings :: fn(sb: StringBuilder, strings: string[]) -> void {
     for i in 0..<strings.len() {
         sb.append("string ${i} ${quote_string(strings[i])}\n")
     }
 }
 
-write_imports :: fn(sb: StringBuilder, imports: BcImport[*]) -> void {
+write_imports :: fn(sb: StringBuilder, imports: BcImport[]) -> void {
     for i in 0..<imports.len() {
         imp :: imports[i]
         prefix :: if imp.is_extern { "extern " } else { "" }
@@ -428,7 +428,7 @@ write_imports :: fn(sb: StringBuilder, imports: BcImport[*]) -> void {
 /// left out rather than written as a run of zeroes.
 ///
 /// @param xs  the signature's per-parameter `BcType` indices.
-all_zero :: fn(xs: i32[*]) -> bool {
+all_zero :: fn(xs: i32[]) -> bool {
     for x in xs {
         if x != 0 {
             return false
@@ -441,7 +441,7 @@ all_zero :: fn(xs: i32[*]) -> bool {
 /// splits on.
 ///
 /// @param xs  the signature's per-parameter `BcType` indices.
-join_indices :: fn(xs: i32[*]) -> string {
+join_indices :: fn(xs: i32[]) -> string {
     sb :: StringBuilder {}
     for i in 0..<xs.len() {
         if i > 0 {
@@ -515,7 +515,7 @@ library_attributes :: fn(library: CLibrary | null) -> string {
 /// Render per-parameter flags as a comma-separated run of `0` / `1`.
 ///
 /// @param xs  one flag per parameter.
-join_flags :: fn(xs: bool[*]) -> string {
+join_flags :: fn(xs: bool[]) -> string {
     sb :: StringBuilder {}
     for i in 0..<xs.len() {
         if i > 0 {
@@ -526,14 +526,14 @@ join_flags :: fn(xs: bool[*]) -> string {
     return sb.to_string()
 }
 
-write_impl_table :: fn(sb: StringBuilder, impls: ImplEntry[*]) -> void {
+write_impl_table :: fn(sb: StringBuilder, impls: ImplEntry[]) -> void {
     for i in 0..<impls.len() {
         row :: impls[i]
         sb.append("impl ${row.type_index} ${row.trait_name}\n")
     }
 }
 
-write_vtable_rows :: fn(sb: StringBuilder, vtables: VtableRow[*]) -> void {
+write_vtable_rows :: fn(sb: StringBuilder, vtables: VtableRow[]) -> void {
     for row in vtables {
         for e in row.entries {
             sb.append("vtable ${row.key} ${e.receiver_type_index} ${e.fn_index}\n")
@@ -546,7 +546,7 @@ write_vtable_rows :: fn(sb: StringBuilder, vtables: VtableRow[*]) -> void {
 // `is_main` flag, so `parse_virt_bc` recovers the entry from this directive
 // alone: a module without it has no entry. `entry_mangled == ""` (no known
 // entry) emits nothing.
-write_entry_main :: fn(sb: StringBuilder, functions: BcFunction[*], entry_mangled: string) -> void {
+write_entry_main :: fn(sb: StringBuilder, functions: BcFunction[], entry_mangled: string) -> void {
     if entry_mangled == "" { return }
     entry_idx: i32 = -1
     for i in 0..<functions.len() {
@@ -555,7 +555,7 @@ write_entry_main :: fn(sb: StringBuilder, functions: BcFunction[*], entry_mangle
     if entry_idx >= 0 { sb.append("export main ${entry_idx}\n") }
 }
 
-write_exports :: fn(sb: StringBuilder, exports: BcExport[*], functions: BcFunction[*]) -> void {
+write_exports :: fn(sb: StringBuilder, exports: BcExport[], functions: BcFunction[]) -> void {
     // Iterate the emitted exports list only, no implicit `export main`.
     // The host recognises the entry via `BcFunction.is_main`, not via an
     // export directive.
@@ -576,7 +576,7 @@ write_signature :: fn(sb: StringBuilder, signature: BcSignature) -> void {
 
 // One result bare (`i32`), several in parentheses (`(i32,i32)`), as WASM spells
 // a multi-value result.
-write_results :: fn(sb: StringBuilder, results: ValType[*]) -> void {
+write_results :: fn(sb: StringBuilder, results: ValType[]) -> void {
     if results.len() == 1 {
         sb.append(val_type_name(results[0]))
         return
@@ -712,7 +712,7 @@ push_scope_entry :: fn(
 
 // The pc of the `End` closing the scope opened at `opener_pc`. `Else` keeps the
 // scope open, so only the openers and `End` move the depth.
-matching_end_pc :: fn(body: Op[*], opener_pc: i64) -> i32 {
+matching_end_pc :: fn(body: Op[], opener_pc: i64) -> i32 {
     d: i32 = 0
     for k in opener_pc..<body.len() {
         op :: body[k]
@@ -734,7 +734,7 @@ matching_end_pc :: fn(body: Op[*], opener_pc: i64) -> i32 {
 // reader resolves the label it reads, so the jump lands inside a scope the
 // branch meant to leave.
 branch_label_for_target :: fn(
-    labels: string[*], opener_pc: i32[*], end_pc: i32[*], is_loop: bool[*], sp: i64, target_pc: i32,
+    labels: string[], opener_pc: i32[], end_pc: i32[], is_loop: bool[], sp: i64, target_pc: i32,
 ) -> string {
     loop_label :: scope_label_before(labels, opener_pc, is_loop, true, sp, target_pc)
     if loop_label != "" {
@@ -746,7 +746,7 @@ branch_label_for_target :: fn(
 // The label of the innermost open scope of the `want_loop` kind whose anchor
 // pc sits immediately before `target_pc`, or "" when none does.
 scope_label_before :: fn(
-    labels: string[*], anchor_pc: i32[*], is_loop: bool[*], want_loop: bool, sp: i64, target_pc: i32,
+    labels: string[], anchor_pc: i32[], is_loop: bool[], want_loop: bool, sp: i64, target_pc: i32,
 ) -> string {
     i: i64 = sp - 1
     for i >= 0 {
@@ -1021,7 +1021,7 @@ export annotate_op :: fn(module: BytecodeModule, function: BcFunction, op: Op) -
 
 // The names `refs` point at, separated by blanks ; a field is glued to the
 // struct type before it (`json$JsonError.msg`).
-annotate_refs :: fn(module: BytecodeModule, function: BcFunction, refs: OperandRef[*]) -> string {
+annotate_refs :: fn(module: BytecodeModule, function: BcFunction, refs: OperandRef[]) -> string {
     if refs.len() == 0 {
         return ""
     }

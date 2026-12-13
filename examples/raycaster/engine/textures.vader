@@ -121,7 +121,7 @@ load_sprite :: fn(path: string, scale: f64) -> u32[*] {
 load_mipmapped :: fn(path: string) -> u32[*] = with_mipmaps(load_texture(path))
 
 // `texture` followed by its smaller levels, each half the size of the one before.
-with_mipmaps :: fn(texture: u32[*]) -> u32[*] {
+with_mipmaps :: fn(texture: u32[]) -> u32[*] {
     out :: texture.clone()
     above := texture
     size := TEXTURE_SIZE
@@ -136,7 +136,7 @@ with_mipmaps :: fn(texture: u32[*]) -> u32[*] {
 
 // The `size`-square picture `texture` at half its size, each texel the average of
 // the four it covers.
-halved :: fn(texture: u32[*], size: i32) -> u32[*] {
+halved :: fn(texture: u32[], size: i32) -> u32[*] {
     half :: size / 2
     out: u32[*]: [] * i64(half * half)
     for y in 0..<half {
@@ -197,7 +197,7 @@ level_start :: fn(level: i32) -> i64 {
 // A door made from the metal plate `base`: a dark frame, a seam down the middle
 // where the two halves meet, two handles, and yellow and black hazard stripes
 // across its foot.
-compose_door :: fn(base: u32[*]) -> u32[*] {
+compose_door :: fn(base: u32[]) -> u32[*] {
     door: u32[*]: [] * base.len()
     for y in 0..<TEXTURE_SIZE {
         for x in 0..<TEXTURE_SIZE {
@@ -207,7 +207,7 @@ compose_door :: fn(base: u32[*]) -> u32[*] {
     return door
 }
 
-door_texel :: fn(base: u32[*], x: i32, y: i32) -> u32 {
+door_texel :: fn(base: u32[], x: i32, y: i32) -> u32 {
     plate :: base[i64(y * TEXTURE_SIZE + x)]
     edge :: min(min(x, TEXTURE_SIZE - 1 - x), min(y, TEXTURE_SIZE - 1 - y))
     if edge < 4 {
@@ -248,7 +248,7 @@ MUZZLE_COLUMN: i32: 61
 
 // The pistol `gun` (a canvas from `load_sprite`) firing: the flash in the PPM
 // file at `path` drawn over its muzzle.
-compose_shot :: fn(gun: u32[*], path: string) -> u32[*] {
+compose_shot :: fn(gun: u32[], path: string) -> u32[*] {
     flash :: load_picture(path)
     shot :: gun.clone()
     shot.stamp(flash, MUZZLE_COLUMN - flash.width / 2, FLASH_TOP, flash.width, flash.height)
@@ -273,7 +273,7 @@ compose_exit :: fn(panel_path: string) -> u32[*] {
 // at row `top`, twice as wide as it is. The plate stretches over the whole
 // height of a wall (`Cell.Exit`), so the picture is drawn shorter by as much, to
 // keep its pixels square.
-stamp_centred :: fn(exit: u32[*], picture: Picture, top: i32) -> void {
+stamp_centred :: fn(exit: u32[], picture: Picture, top: i32) -> void {
     width :: picture.width * 2
     height :: i32(round(f64(picture.height * 2) / WALL_HEIGHT))
     exit.stamp(picture, (TEXTURE_SIZE - width) / 2, top, width, height)
@@ -283,7 +283,7 @@ stamp_centred :: fn(exit: u32[*], picture: Picture, top: i32) -> void {
 // `width` by `height` texels, its top left corner at `(left, top)`; its
 // transparent texels leave the texture showing.
 stamp :: fn(
-    texture: u32[*],
+    texture: u32[],
     picture: Picture,
     left: i32,
     top: i32,

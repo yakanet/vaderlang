@@ -128,7 +128,7 @@ region_of :: fn(body: TaskBody, door: Door) -> Region {
 // door again, or leaves `span`: the join's block lies in `span` and nothing leaves
 // it before the join, but a `break` of `span` when it is the innermost loop around
 // the door.
-ended_inside :: fn(joins: JoinPoint[*], span: Span, innermost: bool) -> bool =
+ended_inside :: fn(joins: JoinPoint[], span: Span, innermost: bool) -> bool =
     joins.any_match((j) -> contains(span, j.block) && stays_until_joined(j, innermost))
 
 stays_until_joined :: fn(j: JoinPoint, innermost: bool) -> bool {
@@ -276,7 +276,7 @@ keeps_param :: fn(ctx: TaskCtx, target: CallTarget, q: i64) -> bool {
 // Where an access at `at`, which takes effect at `p`, happens as the task `door`
 // opens sees it: from the door of another task whose lambda makes it, and inside a
 // lambda that may run later, at the earliest past the door.
-effective_offset :: fn(body: TaskBody, door: Door, escaping: Span[*], at: Span, p: i64) -> i64 {
+effective_offset :: fn(body: TaskBody, door: Door, escaping: Span[], at: Span, p: i64) -> i64 {
     for other in body.doors {
         entry :: other.entry else continue
         if body.is_other_task(door, other) && inside(entry.span, at) {

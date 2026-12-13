@@ -166,7 +166,7 @@ gb_is_leaf :: fn(s: LoweredStmt) -> bool {
 
 // Compile a stmt list so that, when it finishes, control goes to state `cont`.
 // Returns the ENTRY state index. Leading leaves batch into one state.
-gb_compile_seq :: fn(gb: GenBuild, stmts: LoweredStmt[*], cont: i64) -> i64 {
+gb_compile_seq :: fn(gb: GenBuild, stmts: LoweredStmt[], cont: i64) -> i64 {
     // Split off the leading run of leaves.
     leaves: LoweredStmt[*]: []
     i: i64 = 0

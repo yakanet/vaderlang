@@ -120,7 +120,7 @@ tally_line :: fn(t: RangeTally) -> string =
 /// @param p      the CFG after every midir pass, as the bytecode emitter
 ///               receives it.
 /// @param scope  the modules to render (`module_in_scope`).
-export dump_ranges_project :: fn(p: CFGProject, scope: string[*]) -> string {
+export dump_ranges_project :: fn(p: CFGProject, scope: string[]) -> string {
     sb :: StringBuilder {}
     sb.append("# ranges\n")
     shrinks :: shrink_predicate(summarise_array_shrinking(p))

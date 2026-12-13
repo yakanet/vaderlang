@@ -36,7 +36,7 @@ export deep_copy_value :: fn(types: bc.BcType[*], v: Value, at_pc: i32) -> HostC
 
 // The copy of a struct that holds no heap value, which needs no walk: its fields
 // copied as they are. Null for any other value.
-flat_copy :: fn(types: bc.BcType[*], v: Value) -> Value | null {
+flat_copy :: fn(types: bc.BcType[], v: Value) -> Value | null {
     if v !is StructVal {
         return null
     }

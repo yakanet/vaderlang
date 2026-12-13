@@ -338,7 +338,7 @@ is_fn_alias :: fn(ctx: FnLowerCtx, name_span: Span) -> bool {
 }
 
 // Whether `bindings` leaves one of `declared` unbound.
-leaves_unbound :: fn(declared: Symbol[*], bindings: Map<i32, Type>) -> bool {
+leaves_unbound :: fn(declared: Symbol[], bindings: Map<i32, Type>) -> bool {
     for tp in declared {
         if bindings[tp.id] == null {
             return true

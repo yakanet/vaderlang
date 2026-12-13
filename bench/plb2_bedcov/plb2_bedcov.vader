@@ -88,7 +88,7 @@ generate_intervals :: fn(num: i64, rng: SplitMix32, start_bits: u64, len_bits: u
     return intervals
 }
 
-inplace_radix_sort :: fn(intervals: Interval[*]) -> void {
+inplace_radix_sort :: fn(intervals: Interval[]) -> void {
     max_start := intervals[0].start
     for interval in intervals {
         max_start = larger(max_start, interval.start)
@@ -101,7 +101,7 @@ inplace_radix_sort :: fn(intervals: Interval[*]) -> void {
 }
 
 // Sorts `intervals[lo, hi)` on `bit`, then each half on the bits below it.
-radix_sort_recursive :: fn(intervals: Interval[*], lo: i64, hi: i64, bit: u64) -> void {
+radix_sort_recursive :: fn(intervals: Interval[], lo: i64, hi: i64, bit: u64) -> void {
     if hi - lo <= 1 {
         return
     }

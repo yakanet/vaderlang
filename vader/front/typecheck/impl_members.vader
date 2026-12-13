@@ -320,7 +320,7 @@ trait_param_types :: fn(
 }
 
 // The type `types` holds at `i`, null past its ends or without types.
-given_at :: fn(types: Type[*] | null, i: i64) -> Type | null {
+given_at :: fn(types: Type[] | null, i: i64) -> Type | null {
     if types == null || i < 0 || i >= types.len() {
         return null
     }

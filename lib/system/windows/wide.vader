@@ -31,11 +31,11 @@ export to_wide :: fn(s: string) -> u16[*] {
 /// @param w      the UTF-16 buffer a Win32 call filled.
 /// @param units  how many units to read, EXCLUDING any NUL, which is what
 ///               every Win32 length already reports.
-export from_wide :: fn(w: u16[*], units: i32) -> string = wide_to_utf8(w, units).bytes_to_string()
+export from_wide :: fn(w: u16[], units: i32) -> string = wide_to_utf8(w, units).bytes_to_string()
 
 // `units` UTF-16 units as UTF-8 bytes; empty when the conversion fails, and for
 // no units at all.
-wide_to_utf8 :: fn(w: u16[*], units: i32) -> u8[*] {
+wide_to_utf8 :: fn(w: u16[], units: i32) -> u8[*] {
     read :: w[0..<units]
     empty: u8[*]: []
     n :: wide_char_to_multi_byte(CP_UTF8, 0, read, empty, null, null)
@@ -75,7 +75,7 @@ MAX_PATH: i64: 260
 ///
 /// @param data  the buffer `find_first_file_w` filled.
 /// @return      the entry name.
-export find_data_name :: fn(data: u16[*]) -> string {
+export find_data_name :: fn(data: u16[]) -> string {
     n: i64 = 0
     for n < MAX_PATH && data[FIND_DATA_NAME_AT + n] != 0 {
         n += 1
@@ -88,14 +88,14 @@ export find_data_name :: fn(data: u16[*]) -> string {
 /// The `dwFileAttributes` of a filled `WIN32_FIND_DATAW`.
 ///
 /// @param data  the buffer `find_first_file_w` filled.
-export find_data_attributes :: fn(data: u16[*]) -> u32 = data.u32_at(FIND_DATA_ATTRIBUTES_AT)
+export find_data_attributes :: fn(data: u16[]) -> u32 = data.u32_at(FIND_DATA_ATTRIBUTES_AT)
 
 /// The reparse tag of a filled `WIN32_FIND_DATAW`: its `dwReserved0`, which
 /// means one only when `find_data_attributes` has
 /// `FILE_ATTRIBUTE_REPARSE_POINT`.
 ///
 /// @param data  the buffer `find_first_file_w` filled.
-export find_data_reparse_tag :: fn(data: u16[*]) -> u32 = data.u32_at(FIND_DATA_RESERVED0_AT)
+export find_data_reparse_tag :: fn(data: u16[]) -> u32 = data.u32_at(FIND_DATA_RESERVED0_AT)
 
 // The little-endian `u32` whose low half is unit `i` of `data`.
-u32_at :: fn(data: u16[*], i: i64) -> u32 = u32(data[i]) | (u32(data[i + 1]) << 16)
+u32_at :: fn(data: u16[], i: i64) -> u32 = u32(data[i]) | (u32(data[i + 1]) << 16)

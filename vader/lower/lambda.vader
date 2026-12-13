@@ -90,7 +90,7 @@ lift_fn :: fn(
 
 // The leaves of the destructured parameters among `params`, bound to their
 // elements as a `for [k, v]` loop binds its own: what the body opens with.
-destructured_params :: fn(ctx: FnLowerCtx, params: AST.FnParam[*]) -> LoweredStmt[*] {
+destructured_params :: fn(ctx: FnLowerCtx, params: AST.FnParam[]) -> LoweredStmt[*] {
     out: LoweredStmt[*]: []
     for param in params {
         pattern :: param.pattern else continue

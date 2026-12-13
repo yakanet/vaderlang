@@ -6,10 +6,10 @@
   FnDecl         doubled              :: fn(i64, Hour) -> i64
   FnDecl         either               :: fn(i64, Hour, bool) -> i64
   FnDecl         from_input           :: fn(i64) -> string
-  FnDecl         head                 :: fn(T[*]) -> T
+  FnDecl         head                 :: fn(T[]) -> T
   ConstDecl      Hour                 :: type
   FnDecl         label                :: fn(Hour) -> string
-  FnDecl         main                 :: fn(string[*]) -> i32
+  FnDecl         main                 :: fn(string[]) -> i32
   FnDecl         millis               :: fn(Hour) -> i64
   ConstDecl      Morning              :: type
   expr 16:34    StringLitExpr  :: string
@@ -55,8 +55,8 @@
   expr 46:12    CallExpr       :: i64
   expr 46:12    IdentExpr      :: type
   expr 46:16    IdentExpr      :: Hour
-  expr 49:32    IdentExpr      :: T[*]
-  expr 49:32    IndexExpr      :: T
+  expr 49:31    IdentExpr      :: T[]
+  expr 49:31    IndexExpr      :: T
   expr 52:14    IdentExpr      :: Hour
   expr 52:5     IfExpr         :: void
   expr 52:8     BinaryExpr     :: bool
@@ -66,15 +66,15 @@
   expr 55:12    CallExpr       :: i64
   expr 55:12    IdentExpr      :: type
   expr 55:16    CallExpr       :: Hour
-  expr 55:16    IdentExpr      :: fn(T[*]) -> T
-  expr 55:21    SeqLitExpr     :: Hour[*]
+  expr 55:16    IdentExpr      :: fn(T[]) -> T
+  expr 55:21    SeqLitExpr     :: Hour[]
   expr 55:22    IdentExpr      :: Hour
   expr 55:25    IdentExpr      :: Hour
   expr 55:38    CallExpr       :: i64
   expr 55:38    IdentExpr      :: type
   expr 55:42    CallExpr       :: Hour
-  expr 55:42    IdentExpr      :: fn(T[*]) -> T
-  expr 55:47    SeqLitExpr     :: Hour[*]
+  expr 55:42    IdentExpr      :: fn(T[]) -> T
+  expr 55:47    SeqLitExpr     :: Hour[]
   expr 55:48    IdentExpr      :: Hour
   expr 55:51    IdentExpr      :: Hour
   expr 60:13    StringLitExpr  :: string

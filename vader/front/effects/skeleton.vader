@@ -313,7 +313,7 @@ SlotRoots :: struct {
 /// @param out  one set per parameter, which may be the function's own fact: a call
 ///             back into the function then reads what this evaluation has added.
 /// @return     whether a set of `out` grew.
-evaluate :: fn(s: Skeleton, ctx: EvalCtx, out: ParamEffects[*]) -> bool =
+evaluate :: fn(s: Skeleton, ctx: EvalCtx, out: ParamEffects[]) -> bool =
     apply_constraints(s, settled_slots(s, ctx, false), ctx, out, out)
 
 /// What the function does with each of its extra roots, by its own writes and
@@ -369,8 +369,8 @@ apply_constraints :: fn(
     s: Skeleton,
     slots: SlotRoots,
     ctx: EvalCtx,
-    marked: ParamEffects[*],
-    lent: ParamEffects[*],
+    marked: ParamEffects[],
+    lent: ParamEffects[],
 ) -> bool {
     grew := false
     for i in 0..<s.marks.len() {
@@ -411,7 +411,7 @@ settled_slots :: fn(s: Skeleton, ctx: EvalCtx, extra: bool) -> SlotRoots {
 
 // Carry the roots `slots` holds along `flows` and through the calls of `s` until
 // none moves.
-spread :: fn(slots: SlotRoots, s: Skeleton, ctx: EvalCtx, flows: Flow[*]) -> void {
+spread :: fn(slots: SlotRoots, s: Skeleton, ctx: EvalCtx, flows: Flow[]) -> void {
     // How many roots of its source each flow has carried, and each argument of each
     // call has had collected: a round reads only the roots that arrived since, those
     // before it land where they already are. The callees' facts hold still meanwhile.
@@ -634,7 +634,7 @@ reroot_below :: fn(
 // gained since the last round, as many as `collected` counts for each, and the
 // parameters of a lambda it hands them what they hand the lambda ; true when a slot
 // gained a root.
-collect_returned :: fn(slots: SlotRoots, site: Site, ctx: EvalCtx, collected: i64[*]) -> bool {
+collect_returned :: fn(slots: SlotRoots, site: Site, ctx: EvalCtx, collected: i64[]) -> bool {
     grew := false
     for target in site.targets {
         recursive :: ctx.recursive(target)
@@ -703,7 +703,7 @@ fn_value_of :: fn(site: Site, target: CallTarget, a: Access) -> LambdaArg | Para
 // not an effect on the argument: the caller holds it through the result, whose
 // slot carries it on. The roots below `params` are the body's parameters.
 apply_site :: fn(
-    out: ParamEffects[*],
+    out: ParamEffects[],
     slots: SlotRoots,
     site: Site,
     index: i64,
@@ -744,8 +744,8 @@ apply_site :: fn(
 // body's own callers settle ; a root that is no parameter, or a function value the
 // walk does not know, is handed to unknown code.
 mark_handed :: fn(
-    out: ParamEffects[*],
-    roots: Root[*],
+    out: ParamEffects[],
+    roots: Root[],
     a: Access,
     value: LambdaArg | ParamArg | null,
     params: i64,
@@ -780,7 +780,7 @@ mark_handed :: fn(
 // What the callee does with each of its parameters ; null for a callee nothing is
 // known of, which a function value the body holds is to code that does not resolve
 // it (`target_effects`).
-known_params :: fn(target: CallTarget, facts: ParamEffects[*][*]) -> ParamEffects[*] | null =
+known_params :: fn(target: CallTarget, facts: ParamEffects[*][]) -> ParamEffects[*] | null =
     match target {
         is CalleeNode              -> facts[target.node]
         is KnownEffects            -> target.params
@@ -792,7 +792,7 @@ known_params :: fn(target: CallTarget, facts: ParamEffects[*][*]) -> ParamEffect
 // parameter of the body holds. The keys of an origin are those of this set.
 target_effects :: fn(
     target: CallTarget,
-    facts: ParamEffects[*][*],
+    facts: ParamEffects[*][],
     q: i64,
     any: ParamEffects,
 ) -> ParamEffects {
@@ -807,7 +807,7 @@ target_effects :: fn(
 // The accesses a callee makes through its parameter `q` ; those of `any` when
 // nothing is known of the callee, or of that parameter.
 effects_of_param :: fn(
-    params: ParamEffects[*] | null, q: i64, any: ParamEffects,
+    params: ParamEffects[] | null, q: i64, any: ParamEffects,
 ) -> ParamEffects {
     if params == null || q >= params.len() {
         return any
@@ -819,8 +819,8 @@ effects_of_param :: fn(
 // constraint `how` carrying the callee's access `then` ; true when a set grew. A
 // value returned lies in the result where the value it is a part of does.
 mark_roots :: fn(
-    out: ParamEffects[*],
-    roots: Root[*],
+    out: ParamEffects[],
+    roots: Root[],
     a: Access,
     recursive: bool,
     how: i64,

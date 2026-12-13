@@ -3,14 +3,14 @@
 ## tests/snippets/generic_bound_free_fn_call
   FnDecl         apply                :: fn(fn() -> string) -> string
   FnDecl         counted              :: fn(I) -> i64
-  FnDecl         first_shown          :: fn(U[*]) -> string
+  FnDecl         first_shown          :: fn(U[]) -> string
   FnDecl         main                 :: fn() -> i32
   StructDecl     P                    :: P
   FnDecl         passed               :: fn(T) -> string
   FnDecl         returned             :: fn(T) -> Display
   FnDecl         show                 :: fn(Display) -> string
   FnDecl         shown                :: fn(T) -> string
-  FnDecl         shown_first          :: fn(T[*]) -> string
+  FnDecl         shown_first          :: fn(T[]) -> string
   FnDecl         shown_later          :: fn(T) -> string
   FnDecl         stepped              :: fn(I) -> i32
   FnDecl         steps                :: fn(Iterator<T>) -> i32
@@ -32,10 +32,10 @@
   expr 34:44    IdentExpr      :: fn(Display) -> string
   expr 34:49    IdentExpr      :: T
   expr 36:47    IdentExpr      :: T
-  expr 38:53    CallExpr       :: string
-  expr 38:53    FieldExpr      :: fn() -> string
-  expr 38:53    IdentExpr      :: U[*]
-  expr 38:53    IndexExpr      :: U
+  expr 38:52    CallExpr       :: string
+  expr 38:52    FieldExpr      :: fn() -> string
+  expr 38:52    IdentExpr      :: U[]
+  expr 38:52    IndexExpr      :: U
   expr 40:43    CallExpr       :: string
   expr 40:43    FieldExpr      :: fn() -> string
   expr 40:43    IdentExpr      :: T
@@ -45,9 +45,9 @@
   expr 42:61    CallExpr       :: string
   expr 42:61    FieldExpr      :: fn() -> string
   expr 42:61    IdentExpr      :: T
-  expr 44:53    CallExpr       :: string
-  expr 44:53    FieldExpr      :: fn() -> string
-  expr 44:53    IdentExpr      :: T[*]
+  expr 44:52    CallExpr       :: string
+  expr 44:52    FieldExpr      :: fn() -> string
+  expr 44:52    IdentExpr      :: T[]
   expr 46:48    CallExpr       :: i32
   expr 46:48    FieldExpr      :: fn() -> i32
   expr 46:48    IdentExpr      :: I
@@ -90,10 +90,10 @@
   expr 57:51    StructLitExpr  :: P
   expr 58:13    StringLitExpr  :: string
   expr 58:46    CallExpr       :: string
-  expr 58:46    IdentExpr      :: fn(T[*]) -> string
+  expr 58:46    IdentExpr      :: fn(T[]) -> string
   expr 58:5     CallExpr       :: void
   expr 58:5     IdentExpr      :: fn(T) -> void
-  expr 58:58    SeqLitExpr     :: P[*]
+  expr 58:58    SeqLitExpr     :: P[]
   expr 58:59    StructLitExpr  :: P
   expr 59:13    StringLitExpr  :: string
   expr 59:41    CallExpr       :: i32

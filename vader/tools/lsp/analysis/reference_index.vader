@@ -460,7 +460,7 @@ add_recorded_sites :: fn(
 
 // An implicit site at `e` for each of `decls` not `listed` yet.
 add_implicit_sites :: fn(
-    index: IndexBuilder, e: AST.Expr, decls: AST.FnDecl[*], listed: i64[*],
+    index: IndexBuilder, e: AST.Expr, decls: AST.FnDecl[], listed: i64[*],
 ) -> void {
     for decl in decls {
         key :: fn_key(decl)
@@ -713,7 +713,7 @@ collect_decl_idents :: fn(d: AST.Decl, out: Collected) -> void {
     }
 }
 
-collect_decorators :: fn(ds: AST.Decorator[*], out: Collected) -> void {
+collect_decorators :: fn(ds: AST.Decorator[], out: Collected) -> void {
     for deco in ds {
         collect_opt_expr(deco.qualifier, out)
         for a in deco.args {
@@ -725,7 +725,7 @@ collect_decorators :: fn(ds: AST.Decorator[*], out: Collected) -> void {
 // A type parameter's DECL name isn't collected : `TypeParam.span` covers the
 // whole `T: Bound` slot, so it is neither a clean rename target nor a precise
 // reference range. Its uses are still collected.
-collect_type_params :: fn(ps: AST.TypeParam[*], out: Collected) -> void {
+collect_type_params :: fn(ps: AST.TypeParam[], out: Collected) -> void {
     for p in ps { collect_opt_type(p.bound, out) }
 }
 
@@ -973,7 +973,7 @@ collect_opt_type :: fn(e: AST.Expr | null, out: Collected) -> void {
     }
 }
 
-collect_struct_lit_items :: fn(items: AST.StructLitItem[*], out: Collected) -> void {
+collect_struct_lit_items :: fn(items: AST.StructLitItem[], out: Collected) -> void {
     for it in items {
         if it is AST.StructLitField {
             collect_expr(it.value, out)

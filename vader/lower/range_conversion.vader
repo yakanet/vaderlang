@@ -57,7 +57,7 @@ lower_char_conversion :: fn(ctx: FnLowerCtx, call: CallExpr) -> LoweredExpr {
 lower_runs_conversion :: fn(
     ctx: FnLowerCtx,
     call: CallExpr,
-    runs: Interval[*],
+    runs: Interval[],
     result: Type,
     reason: string,
 ) -> LoweredExpr {
@@ -161,7 +161,7 @@ checked_into :: fn(
     ctx: FnLowerCtx,
     value: LoweredExpr,
     source: Interval | null,
-    runs: Interval[*],
+    runs: Interval[],
     result: Type,
     reason: string,
     span: Span,
@@ -211,7 +211,7 @@ converted :: fn(value: LoweredExpr, result: Type, span: Span) -> LoweredExpr {
 stops_outside :: fn(
     value: LoweredExpr,
     source: Interval,
-    runs: Interval[*],
+    runs: Interval[],
     compared: Type,
     reason: string,
     span: Span,
@@ -344,7 +344,7 @@ cast_source_values :: fn(e: LoweredExpr) -> Interval | null {
 }
 
 // The parts of `runs` a value of `source` may lie in, each cut to `source`.
-reachable_runs :: fn(source: Interval, runs: Interval[*]) -> Interval[*] {
+reachable_runs :: fn(source: Interval, runs: Interval[]) -> Interval[*] {
     out: Interval[*]: []
     for run in runs {
         met :: interval_meet(run, source) else continue
@@ -355,7 +355,7 @@ reachable_runs :: fn(source: Interval, runs: Interval[*]) -> Interval[*] {
 
 // Whether a value of `source` lies in one of `runs` whatever it is : false when none
 // is reachable, true when one holds all of `source` ; null when only the value tells.
-decided_inside :: fn(source: Interval, runs: Interval[*]) -> bool | null {
+decided_inside :: fn(source: Interval, runs: Interval[]) -> bool | null {
     reachable :: reachable_runs(source, runs)
     if reachable.len() == 0 {
         return false
@@ -367,7 +367,7 @@ decided_inside :: fn(source: Interval, runs: Interval[*]) -> bool | null {
 }
 
 // How many comparisons `inside_test` makes on a value of `source`.
-comparison_count :: fn(source: Interval, runs: Interval[*]) -> i64 {
+comparison_count :: fn(source: Interval, runs: Interval[]) -> i64 {
     count: i64 = 0
     for run in reachable_runs(source, runs) {
         if is_single_value(run) {
@@ -400,7 +400,7 @@ is_single_value :: fn(run: Interval) -> bool = run.lo == run.hi && !run.lo_open 
 inside_test :: fn(
     value: LoweredExpr,
     source: Interval,
-    runs: Interval[*],
+    runs: Interval[],
     compared: Type,
     span: Span,
 ) -> LoweredExpr {
@@ -416,7 +416,7 @@ inside_test :: fn(
 outside_test :: fn(
     value: LoweredExpr,
     source: Interval,
-    runs: Interval[*],
+    runs: Interval[],
     compared: Type,
     span: Span,
 ) -> LoweredExpr {

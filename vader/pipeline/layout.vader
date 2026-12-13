@@ -228,7 +228,7 @@ export write_text :: fn(path: string, content: string) -> bool {
 
 // Point each diagnostic of `diags` in a file `written` names at the file written
 // for it.
-repoint :: fn(diags: Diagnostic[*], written: Map<string, string>) -> void {
+repoint :: fn(diags: Diagnostic[], written: Map<string, string>) -> void {
     for i in 0..<diags.len() {
         d :: diags[i]
         path :: written[d.primary.start.file] else continue
@@ -267,7 +267,7 @@ ASSET_READ_LIMIT: i64: 1024 * 1024 * 1024
 /// @param assets  the files and folders to copy.
 /// @param into    the folder holding the binaries.
 /// @return        false after saying which asset could not be copied.
-export copy_assets :: fn(dir: string, assets: string[*], into: string) -> bool {
+export copy_assets :: fn(dir: string, assets: string[], into: string) -> bool {
     for asset in assets {
         source :: join_path(dir, asset)
         if !exists(source) {

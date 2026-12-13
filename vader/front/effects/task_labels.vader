@@ -68,7 +68,7 @@ root_type :: fn(body: TaskBody, root: i64) -> Type | null {
 
 // The places `ts` touch below their root, each once, as a detail lists them:
 // `total.lines`, `total.errors` and `total.by_path`.
-places_of :: fn(ctx: TaskCtx, body: TaskBody, ts: Touch[*]) -> string[*] {
+places_of :: fn(ctx: TaskCtx, body: TaskBody, ts: Touch[]) -> string[*] {
     out: string[*]: []
     for t in ts {
         place :: "`${ctx.place_of(body, t.root, t.path)}`"
@@ -80,7 +80,7 @@ places_of :: fn(ctx: TaskCtx, body: TaskBody, ts: Touch[*]) -> string[*] {
 }
 
 // `items` as prose: `a`, `a and b`, `a, b and c`.
-listed :: fn(items: string[*]) -> string {
+listed :: fn(items: string[]) -> string {
     if items.len() < 2 {
         return items.join("")
     }
@@ -108,7 +108,7 @@ verb_of :: fn(t: Touch) -> string = match t.kind {
 // The callee the touches `ts` go through, and where in its body it makes them, as
 // the detail names it: ` (through `merge`, which writes them at lines 31 and 32)`.
 // `what` is how the detail refers to the places touched, `it` or `them`.
-through :: fn(ctx: TaskCtx, body: TaskBody, ts: Touch[*], what: string) -> string {
+through :: fn(ctx: TaskCtx, body: TaskBody, ts: Touch[], what: string) -> string {
     by :: ts[0].by
     if by == "" {
         return ""
@@ -133,7 +133,7 @@ through :: fn(ctx: TaskCtx, body: TaskBody, ts: Touch[*], what: string) -> strin
 }
 
 // `lines`, in order, as a detail names them: `line 3`, `lines 3 and 7`.
-lines_label :: fn(lines: i32[*]) -> string {
+lines_label :: fn(lines: i32[]) -> string {
     sorted :: lines.sort((a, b) -> a < b)
     if sorted.len() == 1 {
         return "line ${sorted[0]}"

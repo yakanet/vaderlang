@@ -152,7 +152,7 @@ target_group_name_at :: fn(
 // How many OS selectors a `@target` carries: 0 for the bare form (THE
 // declaration), more for a body. Returns 0 when there is no `@target` at all:
 // callers pair it with `AST.has_compiler_decorator`, which separates the two cases.
-target_selector_count :: fn(decorators: AST.Decorator[*]) -> i64 {
+target_selector_count :: fn(decorators: AST.Decorator[]) -> i64 {
     target :: AST.find_compiler_decorator(decorators, .Target) else return 0
     return target.args.len()
 }

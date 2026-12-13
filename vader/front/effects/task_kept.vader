@@ -35,7 +35,7 @@ KeptInto :: struct {
 
 // Per node, the parameters it keeps in other parameters. A node that stores nothing
 // keeps only what its callees keep, so it waits for one of them to grow.
-settle_kept_into :: fn(ctx: TaskCtx, callers: i32[*][*]) -> KeptInto[*][*] {
+settle_kept_into :: fn(ctx: TaskCtx, callers: i32[*][]) -> KeptInto[*][*] {
     kept: KeptInto[*][*]: ctx.skeletons.len().filled(() -> [])
     work: i32[*]: []
     queued :: Set<i32> {}
@@ -62,7 +62,7 @@ settle_kept_into :: fn(ctx: TaskCtx, callers: i32[*][*]) -> KeptInto[*][*] {
 
 // Add to `kept[node]` what its body keeps of a parameter in another: its own stores
 // and its calls' ; true when it grew.
-note_kept_into :: fn(ctx: TaskCtx, kept: KeptInto[*][*], node: i32) -> bool {
+note_kept_into :: fn(ctx: TaskCtx, kept: KeptInto[*][], node: i32) -> bool {
     s :: ctx.skeletons[node]
     moves: Flow[*]: []
     moves.push_all(s.stores)
@@ -140,7 +140,7 @@ source_type :: fn(typed: TypedProgram, site: Site, q: i64) -> Type | null {
 
 // What the calls of `node` keep of an argument in another. A value that holds no
 // reference, a string or a number, is a copy wherever it is kept.
-callee_stores :: fn(ctx: TaskCtx, node: i32, kept: KeptInto[*][*]) -> CalleeStore[*] {
+callee_stores :: fn(ctx: TaskCtx, node: i32, kept: KeptInto[*][]) -> CalleeStore[*] {
     typed :: ctx.index.functions[node].typed
     out: CalleeStore[*]: []
     for site in ctx.skeletons[node].sites {

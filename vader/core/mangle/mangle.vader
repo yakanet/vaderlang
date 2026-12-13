@@ -135,7 +135,7 @@ export impl_overload_suffix :: fn(earlier: i64) -> string = if earlier == 0 { ""
 /// The suffix of an instance, one segment per type argument: `__i32__string`.
 ///
 /// @param segments  the arguments, each already a segment (`mangle_type_arg`).
-export instance_suffix :: fn(segments: string[*]) -> string {
+export instance_suffix :: fn(segments: string[]) -> string {
     sb :: StringBuilder {}
     for segment in segments {
         sb.append(INSTANCE_SEPARATOR)

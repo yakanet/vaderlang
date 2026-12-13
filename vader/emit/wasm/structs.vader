@@ -484,7 +484,7 @@ push_retag :: fn(
 }
 
 // The box a `retag` to `types[index]` makes.
-retag_box :: fn(gc: GcTypes, types: Bc.BcType[*], index: i32) -> i32 | null {
+retag_box :: fn(gc: GcTypes, types: Bc.BcType[], index: i32) -> i32 | null {
     nominal :: gc.of_nominal[index]
     if nominal != null {
         return nominal

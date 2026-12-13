@@ -41,7 +41,7 @@ SingletonTouch :: struct {
 
 // The reach of every node: what the functions it calls declare, carried
 // up to its callers, and to the functions that hand it to a callee that runs it.
-settle_reach :: fn(ctx: TaskCtx, callers: i32[*][*]) -> Reach[*] {
+settle_reach :: fn(ctx: TaskCtx, callers: i32[*][]) -> Reach[*] {
     reach: Reach[*]: ctx.skeletons.len().filled(() -> Reach {})
     handed_by: i32[*][*]: ctx.skeletons.len().filled(() -> [])
     work: i32[*]: []
@@ -121,7 +121,7 @@ took :: fn(r: Reach, callee: Reach, name: string) -> bool {
 }
 
 // The calls from `name` down through `chain`.
-calls_down :: fn(name: string, chain: string[*]) -> string[*] {
+calls_down :: fn(name: string, chain: string[]) -> string[*] {
     out: string[*]: [name]
     out.push_all(chain)
     return out
@@ -185,7 +185,7 @@ reached_chain :: fn(
 }
 
 // How a detail names a chain of calls: `a`, then what each step calls.
-display_chain :: fn(chain: string[*]) -> string {
+display_chain :: fn(chain: string[]) -> string {
     out := "`${chain[0]}`"
     for i in 1..<chain.len() {
         out = "${out}, which calls `${chain[i]}`"
@@ -221,7 +221,7 @@ check_main_thread :: fn(ctx: TaskCtx, body: TaskBody, door: Door, out: TaskFault
     }
 }
 
-main_thread_fault :: fn(at: Span, line: i32, chain: string[*]) -> TaskFault = TaskFault {
+main_thread_fault :: fn(at: Span, line: i32, chain: string[]) -> TaskFault = TaskFault {
     .kind = .MainThreadInTask,
     .span = at,
     .detail = "the task launched at line ${line} calls ${display_chain(chain)}, which runs "

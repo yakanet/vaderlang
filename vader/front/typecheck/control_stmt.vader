@@ -197,7 +197,7 @@ check_loop_jump :: fn(
 // The nearest enclosing loop whose iteration variable OR label is `name`
 // (innermost-first), or null. Mirrors the backward loop-stack scan of
 // `resolve_loop_frame` (midir) / `gb_resolve_loop_frame` (lower/coroutine.vader).
-resolve_loop_target :: fn(stack: EnclosingLoop[*], name: string) -> EnclosingLoop | null {
+resolve_loop_target :: fn(stack: EnclosingLoop[], name: string) -> EnclosingLoop | null {
     i := stack.len()
     for i > 0 {
         i = i - 1

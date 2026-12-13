@@ -11,7 +11,7 @@ I8_SUM: i8: 120 +% 10
 U16_PRODUCT: u16: 300 *% 300
 U32_BELOW: u32: 0 -% 1
 
-main :: fn(argv: string[*]) -> i32 {
+main :: fn(argv: string[]) -> i32 {
     // Read from the arguments, so the operations below run instead of folding.
     one :: i32(argv.len())
     top: i32: 2_147_483_647

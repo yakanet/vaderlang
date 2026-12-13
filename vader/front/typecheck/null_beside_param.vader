@@ -56,7 +56,7 @@ note_params_beside_null :: fn(typed: TypedProgram, id: i64, fn_ty: FnType) -> vo
 
 // T3150 for each of `params` that `bindings` binds to a type that can hold `null`.
 reject_nullable_instances :: fn(
-    params: Symbol[*],
+    params: Symbol[],
     bindings: Map<i32, Type>,
     owner: string,
     span: Span,

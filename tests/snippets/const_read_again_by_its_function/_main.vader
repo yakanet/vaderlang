@@ -20,7 +20,7 @@ LOOP :: next()
 
 next :: fn() -> i32 = LOOP + 1
 
-main :: fn(argv: string[*]) -> i32 {
+main :: fn(argv: string[]) -> i32 {
     total := 0
     for _ in 0..<3 {
         total += CACHED

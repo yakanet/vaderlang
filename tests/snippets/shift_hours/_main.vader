@@ -14,7 +14,7 @@ Month :: Int in 1..=12
 
 later :: fn<T: Add>(start: T, length: T) -> T = start + length
 
-total :: fn<T: Add & Zero>(lengths: T[*]) -> T {
+total :: fn<T: Add & Zero>(lengths: T[]) -> T {
     sum := T.zero()
     for length in lengths {
         sum += length

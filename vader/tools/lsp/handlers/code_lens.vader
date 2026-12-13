@@ -159,7 +159,7 @@ test_lenses :: fn(program: Program, uri: string, folder: string, li: LineIndex) 
     return lenses
 }
 
-run_lens :: fn(span: Span, title: string, arguments: string[*], li: LineIndex) -> JsonValue =
+run_lens :: fn(span: Span, title: string, arguments: string[], li: LineIndex) -> JsonValue =
     lens_json(span, title, RUN_TEST_COMMAND, string_array(arguments), li)
 
 // A lens at `span`, titled `title`, that runs the client command `name` with

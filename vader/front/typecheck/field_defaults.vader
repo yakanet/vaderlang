@@ -41,7 +41,7 @@ FillingDefault :: struct {
 // `Q :: struct { n: i32 = D }` is a cycle (T3099). Outside a const's value, nothing
 // needs them before their turn.
 settle_literal_defaults :: fn(
-    struct_id: i32, provided: string[*], span: Span, typed: TypedProgram,
+    struct_id: i32, provided: string[], span: Span, typed: TypedProgram,
 ) -> void {
     if typed.const_walk.typing.len() == 0 {
         return
@@ -87,7 +87,7 @@ cycle_detail :: fn(fill: DefaultFill, closing: FillingDefault) -> string {
 // reached again while it is being filled in, `fill.filling` then ending with the
 // chain from it ; null when the filling ends.
 fill_omitted_defaults :: fn(
-    struct_id: i32, provided: string[*], fill: DefaultFill, typed: TypedProgram,
+    struct_id: i32, provided: string[], fill: DefaultFill, typed: TypedProgram,
 ) -> FillingDefault | null {
     fields :: typed.struct_fields[struct_id] else return null
     for [name, field] in fields {

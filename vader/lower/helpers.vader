@@ -84,8 +84,8 @@ lower_converted :: fn(ctx: FnLowerCtx, value: Expr) -> LoweredExpr {
 /// @return            a fresh list, each argument lowered and prepared for its slot.
 lower_call_args :: fn(
     ctx: FnLowerCtx,
-    args: CallArg[*],
-    params: Type[*],
+    args: CallArg[],
+    params: Type[],
     first_slot: i64,
 ) -> LoweredExpr[*] {
     lowered: LoweredExpr[*]: []
@@ -110,7 +110,7 @@ lower_call_args :: fn(
 /// @param ctx       the fn-body context.
 /// @param operands  the expressions, in the order the source evaluates them.
 /// @return          each one lowered, in the same order.
-lower_in_order :: fn(ctx: FnLowerCtx, operands: Expr[*]) -> LoweredExpr[*] {
+lower_in_order :: fn(ctx: FnLowerCtx, operands: Expr[]) -> LoweredExpr[*] {
     out: LoweredExpr[*]: []
     for operand in operands {
         out.push(lower_expr(ctx, operand))
@@ -172,7 +172,7 @@ block_stmts_with_trailing :: fn(block: LoweredBlock) -> LoweredStmt[*] {
 /// @param span   span attached to every synthesised binary node.
 /// @param parts  individual boolean expressions.
 /// @return       the OR-chained expression.
-or_all :: fn(span: Span, parts: LoweredExpr[*]) -> LoweredExpr = chain_all(span, parts, .Or)
+or_all :: fn(span: Span, parts: LoweredExpr[]) -> LoweredExpr = chain_all(span, parts, .Or)
 
 /// Combine a list of boolean expressions with short-circuit AND, left to
 /// right: a later part is only evaluated once every earlier one held. Empty
@@ -181,11 +181,11 @@ or_all :: fn(span: Span, parts: LoweredExpr[*]) -> LoweredExpr = chain_all(span,
 /// @param span   span attached to every synthesised binary node.
 /// @param parts  individual boolean expressions.
 /// @return       the AND-chained expression.
-and_all :: fn(span: Span, parts: LoweredExpr[*]) -> LoweredExpr = chain_all(span, parts, .And)
+and_all :: fn(span: Span, parts: LoweredExpr[]) -> LoweredExpr = chain_all(span, parts, .And)
 
 // A literal part that settles nothing (`true` in an AND) is dropped ; one that
 // settles the chain ends it, the parts after it never running.
-chain_all :: fn(span: Span, parts: LoweredExpr[*], op: LoweredBinaryOp) -> LoweredExpr {
+chain_all :: fn(span: Span, parts: LoweredExpr[], op: LoweredBinaryOp) -> LoweredExpr {
     neutral :: op == .And
     kept: LoweredExpr[*]: []
     for part in parts {
@@ -273,7 +273,7 @@ cell_aware_let :: fn(
 // slot) or, for a capture that lives in a cell, that cell. Computed once per
 // closure, so the env literal that writes a field and the lifted body that reads it
 // agree.
-env_slots :: fn(ctx: FnLowerCtx, captures: Capture[*]) -> EnvSlot[*] {
+env_slots :: fn(ctx: FnLowerCtx, captures: Capture[]) -> EnvSlot[*] {
     slots: EnvSlot[*]: []
     for i in 0..<captures.len() {
         symbol :: captures[i].symbol
@@ -288,7 +288,7 @@ env_slots :: fn(ctx: FnLowerCtx, captures: Capture[*]) -> EnvSlot[*] {
 }
 
 // The env struct's fields, one per slot ; a cell is an opaque ref.
-env_struct_fields :: fn(slots: EnvSlot[*]) -> LoweredStructField[*] {
+env_struct_fields :: fn(slots: EnvSlot[]) -> LoweredStructField[*] {
     fields: LoweredStructField[*]: []
     for slot in slots {
         field_type :: slot.value_type else TY_UNRESOLVED
@@ -299,7 +299,7 @@ env_struct_fields :: fn(slots: EnvSlot[*]) -> LoweredStructField[*] {
 
 // The env literal's fields: each capture's value, or its cell, as the fn being
 // lowered right now reaches it.
-env_lit_fields :: fn(ctx: FnLowerCtx, span: Span, captures: Capture[*], slots: EnvSlot[*]) -> LoweredStructLitField[*] {
+env_lit_fields :: fn(ctx: FnLowerCtx, span: Span, captures: Capture[], slots: EnvSlot[]) -> LoweredStructLitField[*] {
     fields: LoweredStructLitField[*]: []
     for i in 0..<captures.len() {
         symbol :: captures[i].symbol
@@ -319,7 +319,7 @@ env_lit_fields :: fn(ctx: FnLowerCtx, span: Span, captures: Capture[*], slots: E
 }
 
 // The slots keyed by captured symbol id, for the lifted body.
-slots_by_symbol :: fn(captures: Capture[*], slots: EnvSlot[*]) -> Map<i32, EnvSlot> {
+slots_by_symbol :: fn(captures: Capture[], slots: EnvSlot[]) -> Map<i32, EnvSlot> {
     map :: Map<i32, EnvSlot> {}
     for i in 0..<captures.len() {
         map[captures[i].symbol.id] = slots[i]
@@ -367,7 +367,7 @@ env_field :: fn(lifted: LiftedFnContext, field: string, span: Span, type: Type) 
 /// @param block   the body to prepend onto.
 /// @return        a fresh `LoweredBlock` ; `block` is returned untouched when
 ///                `prefix` is empty.
-prepend_stmts_to_block :: fn(prefix: LoweredStmt[*], block: LoweredBlock) -> LoweredBlock {
+prepend_stmts_to_block :: fn(prefix: LoweredStmt[], block: LoweredBlock) -> LoweredBlock {
     if prefix.len() == 0 { return block }
     stmts: LoweredStmt[*]: []
     stmts.push_all(prefix)

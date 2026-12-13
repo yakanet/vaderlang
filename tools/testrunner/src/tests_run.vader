@@ -71,7 +71,7 @@ check_tests :: fn(case: Case) -> StageReport | CaseFailure {
 }
 
 // The tests `facts` name that are not among `tests`, those the compile found.
-not_found :: fn(facts: FileFacts[*], tests: DiscoveredTest[*]) -> string[*] {
+not_found :: fn(facts: FileFacts[], tests: DiscoveredTest[]) -> string[*] {
     found :: Set<string> {}
     for t in tests {
         found.add(t.display)
@@ -88,7 +88,7 @@ not_found :: fn(facts: FileFacts[*], tests: DiscoveredTest[*]) -> string[*] {
 }
 
 // The failure of a module whose compile reports the errors among `diagnostics`.
-does_not_compile :: fn(diagnostics: Diagnostic[*]) -> CaseFailure {
+does_not_compile :: fn(diagnostics: Diagnostic[]) -> CaseFailure {
     errors :: diagnostics.filter((d) -> d.severity == .Error).collect()
     return tests_failure("the module does not compile\n${errors.dump_diagnostics_with_file()}")
 }

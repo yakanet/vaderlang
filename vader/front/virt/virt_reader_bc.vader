@@ -612,7 +612,7 @@ parse_union_type_bc :: fn(rest: string) -> BcUnion | DirectiveError {
 /// Parse `import N [extern ]EXTERN_NAME MANGLED (sig) -> ret`. The `extern`
 /// keyword (when present) shifts the name/mangled tokens by one.
 parse_import_decl_bc :: fn(
-    cleaned: string, imports: BcImport[*], types: BcType[*],
+    cleaned: string, imports: BcImport[*], types: BcType[],
 ) -> void | DirectiveError {
     after :: cleaned.trim_prefix("import ")
     open :: after.index_of('(')
@@ -988,7 +988,7 @@ parse_quoted_strings :: fn(s: string) -> string[*] {
 // Parse the `agg` payload `<count> <value>...` into a `BcAggregateData`. Values
 // are count-prefixed (no paren balancing), see `emit/virt::write_data_value`.
 // `strings` resolves any `strref <i>` leaf back to its pooled value.
-parse_agg_decl :: fn(payload: string, strings: string[*]) -> BcAggregateData {
+parse_agg_decl :: fn(payload: string, strings: string[]) -> BcAggregateData {
     tokens :: tokenize_agg(payload)
     if tokens.len() < 1 {
         return BcAggregateData { .elements = [] }
@@ -1003,7 +1003,7 @@ parse_agg_decl :: fn(payload: string, strings: string[*]) -> BcAggregateData {
 // Parse the compact homogeneous-struct form `<typeidx> <nfields> <count> <field>...`
 // (the dumper's `structs` header). Every element is a `BcValStruct` of the
 // hoisted type ; its `nfields` field values are read flat from the stream.
-parse_structs_decl :: fn(payload: string, strings: string[*]) -> BcAggregateData {
+parse_structs_decl :: fn(payload: string, strings: string[]) -> BcAggregateData {
     tokens :: tokenize_agg(payload)
     if tokens.len() < 3 {
         return BcAggregateData { .elements = [] }
@@ -1023,7 +1023,7 @@ parse_structs_decl :: fn(payload: string, strings: string[*]) -> BcAggregateData
 
 // Recursive descent over the token stream (`pos` is a 1-element mutable cursor).
 // `strings` resolves a `strref <i>` leaf to the `string N` pool value.
-parse_data_value :: fn(tokens: string[*], pos: i32[*], strings: string[*]) -> BcDataValue {
+parse_data_value :: fn(tokens: string[], pos: i32[], strings: string[]) -> BcDataValue {
     tag :: take_token(tokens, pos)
     if tag == "str" { return BcValStr { .value = take_token(tokens, pos) } }
     if tag == "null" { return BcValNull {} }
@@ -1076,7 +1076,7 @@ widened_bits :: fn(kind: ArrayKind, bits: u64, esz: i64) -> u64 {
 }
 
 // Read the token at the cursor and advance it ; "" past the end.
-take_token :: fn(tokens: string[*], pos: i32[*]) -> string {
+take_token :: fn(tokens: string[], pos: i32[]) -> string {
     if !(i64(pos[0]) in 0..<tokens.len()) { return "" }
     t :: tokens[pos[0]]
     pos[0] = pos[0] + 1
@@ -1131,7 +1131,7 @@ tokenize_agg :: fn(s: string) -> string[*] {
 /// The `.virt` carries only ValType names ; `param_types` / `result_type`
 /// (BcType indices) are reconstructed via `class_tag_of` : exact for
 /// scalar slots, `0` for ref/any (which `c_emit` doesn't tag).
-parse_signature_bc :: fn(line: string, types: BcType[*]) -> BcSignature {
+parse_signature_bc :: fn(line: string, types: BcType[]) -> BcSignature {
     open :: line.index_of('(')
     close :: line.index_of(')')
     params: ValType[*]: []

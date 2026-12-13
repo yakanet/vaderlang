@@ -93,7 +93,7 @@ SOURCES: string[*]: ["vader", "lib", "tools/testrunner", "tools/cli_tests"]
 // The folder of the tests of the command line.
 CLI_TESTS :: "tools/cli_tests/"
 
-main :: fn(argv: string[*]) -> i32 {
+main :: fn(argv: string[]) -> i32 {
     parsed :: parse(argv[1..<argv.len()], FLAGS)
     for problem in parsed.errors {
         eprintln("testrunner: ${problem}")
@@ -157,9 +157,9 @@ main :: fn(argv: string[*]) -> i32 {
 // the cases that pass left out when `only_failures`: the tally of the run, null
 // when the reporter died.
 run_all :: fn(
-    cases: Case[*],
-    problems: string[*],
-    command: string[*],
+    cases: Case[],
+    problems: string[],
+    command: string[],
     update: bool,
     only_failures: bool,
     k: i32,

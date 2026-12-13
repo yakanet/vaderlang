@@ -101,7 +101,7 @@ FixRound :: struct {
 // Check `entries` and apply their fixes to the files under `scope`, round after
 // round, until none is left.
 fix_entries :: fn(
-    entries: Path[*], project_root: string | null, scope: string, request: FixRequest,
+    entries: Path[], project_root: string | null, scope: string, request: FixRequest,
 ) -> i32 {
     root :: real_path(scope) else Path(scope)
     applied := 0
@@ -143,7 +143,7 @@ fix_entries :: fn(
 
 // The diagnostics a check of `entries` reports, as `vader check` prints them.
 checked_diagnostics :: fn(
-    entries: Path[*], project_root: string | null, request: FixRequest,
+    entries: Path[], project_root: string | null, request: FixRequest,
 ) -> Diagnostic[*] {
     all: Diagnostic[*]: []
     for entry in entries {
@@ -155,7 +155,7 @@ checked_diagnostics :: fn(
 }
 
 // How many errors of each code `diags` holds.
-error_counts :: fn(diags: Diagnostic[*]) -> Map<string, i32> {
+error_counts :: fn(diags: Diagnostic[]) -> Map<string, i32> {
     counts :: Map<string, i32> {}
     for d in diags {
         if d.severity == .Error {
@@ -178,7 +178,7 @@ new_error :: fn(before: Map<string, i32>, after: Map<string, i32>) -> string | n
 // The safe fixes of `diags` that `request` keeps, by the file their edits name:
 // a fix naming a file outside `root`, code the compiler wrote, or more than one
 // file is left out.
-fixes_by_file :: fn(diags: Diagnostic[*], root: Path, request: FixRequest) -> Map<string, Fix[*]> {
+fixes_by_file :: fn(diags: Diagnostic[], root: Path, request: FixRequest) -> Map<string, Fix[*]> {
     out :: Map<string, Fix[*]> {}
     // Whether each file met lies under `root`, resolved once.
     under :: Map<string, bool> {}

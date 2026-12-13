@@ -231,7 +231,7 @@ parse_alternation :: fn(p: Parser) -> void | RegexError {
 // Whole-fragment form: the common case for the quantifier wrappers.
 push_atom_rebased :: fn(dst: Inst[*], atom: Inst[*], old_start: i64) = push_fragment_rebased(dst, atom, 0, atom.len(), old_start)
 
-push_fragment_rebased :: fn(dst: Inst[*], src: Inst[*], lo: i64, hi: i64, old_start: i64) -> void {
+push_fragment_rebased :: fn(dst: Inst[*], src: Inst[], lo: i64, hi: i64, old_start: i64) -> void {
     shift :: dst.len() - old_start
     for i in lo..<hi {
         inst :: src[i]
@@ -591,14 +591,14 @@ next_codepoint :: fn(s: string, offset: i64) = offset + s.codepoint_at_byte(offs
 // `arr[lo..<hi]` (ArraySlice op) and `dst.push_all(src)` (ArrayPushAll op) are
 // intrinsics that see the concrete element type post-mono, so they don't.
 // `push_all` itself is now a built-in array method: no local helper needed.
-extract_range :: fn(arr: Inst[*], start: i64, end: i64) -> Inst[*] {
+extract_range :: fn(arr: Inst[], start: i64, end: i64) -> Inst[*] {
     view :: arr[start..<end]
     out: Inst[*]: [] * view.len()
     out.push_all(view)
     return out
 }
 
-truncate_to :: fn(arr: Inst[*], n: i64) = extract_range(arr, 0, n)
+truncate_to :: fn(arr: Inst[], n: i64) = extract_range(arr, 0, n)
 
 // ---- Match / Search -------------------------------------------------------
 
@@ -835,7 +835,7 @@ add_thread :: fn(
     p: Pattern,
     input: string,
     pos: i64,
-    seen: i64[*],
+    seen: i64[],
     gen: i64,
 ) -> void {
     // Iterative epsilon-closure (was recursive). A long ACYCLIC epsilon chain
@@ -883,7 +883,7 @@ add_thread :: fn(
     }
 }
 
-captured_groups :: fn(groups: i64[*], input: string) -> string[*] {
+captured_groups :: fn(groups: i64[], input: string) -> string[*] {
     n_groups :: groups.len() / 2
     out: string[*]: []
     for i in 0..<n_groups {
@@ -898,7 +898,7 @@ captured_groups :: fn(groups: i64[*], input: string) -> string[*] {
     return out
 }
 
-truncate_threads :: fn(threads: Thread[*], cutoff: i64) -> Thread[*] {
+truncate_threads :: fn(threads: Thread[], cutoff: i64) -> Thread[*] {
     out: Thread[*]: []
     for i in 0..<cutoff {
         out.push(threads[i])

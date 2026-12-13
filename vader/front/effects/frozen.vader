@@ -292,7 +292,7 @@ struct_key :: fn(t: StructType) -> string = "s${t.symbol.id}"
 
 // A callee the compiler knows without a body writes what it is lent at the call:
 // record the type of `arg` when it fills a parameter one of `targets` writes.
-note_known_writes :: fn(ctx: WalkCtx, targets: CallTarget[*], param: i64, arg: AST.Expr) -> void {
+note_known_writes :: fn(ctx: WalkCtx, targets: CallTarget[], param: i64, arg: AST.Expr) -> void {
     for target in targets {
         if target is KnownEffects && param < target.params.len() {
             if target.params[param].accesses.any_match(modifies) {

@@ -117,7 +117,7 @@ defer_pop_exec :: fn(ctx: ModuleCtx) -> i32 {
 
 // A call of the function value in the local `value` with `arguments`, through
 // its entry: its environment, then its slot.
-entry_call :: fn(ctx: ModuleCtx, value: i32, arguments: WasmExpression[*]) -> WasmExpression {
+entry_call :: fn(ctx: ModuleCtx, value: i32, arguments: WasmExpression[]) -> WasmExpression {
     ctx.table_read = true
     closure :: ctx.gc.closure
     environment :: struct_get(closure, CLOSURE_ENVIRONMENT, local_get(value))

@@ -2,7 +2,7 @@
 
 ## snippet
   snippet.Foo :: struct { v: i32 }  // snippet$Foo
-  snippet.leaf :: fn(x: Foo, arr: i32[*]) -> i32 {  // snippet$leaf
+  snippet.leaf :: fn(x: Foo, arr: i32[]) -> i32 {  // snippet$leaf
       acc: i32 = 0
       {
           _: i32 = 0

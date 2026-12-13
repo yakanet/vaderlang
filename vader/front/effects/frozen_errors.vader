@@ -102,7 +102,7 @@ modified_how :: fn(site: FrozenSite) -> string {
 }
 
 // The calls after the first, ` through `b`, `c``, or nothing.
-through :: fn(callees: string[*]) -> string {
+through :: fn(callees: string[]) -> string {
     if callees.len() < 2 {
         return ""
     }

@@ -112,7 +112,7 @@ answers :: fn(ctx: ModuleCtx, fn_index: i32, op: Bc.VirtualCall) -> bool {
 implementation_call :: fn(
     ctx: ModuleCtx,
     fn_index: i32,
-    site: WasmValType[*],
+    site: WasmValType[],
     op: Bc.VirtualCall,
     function: string,
 ) -> WasmExpression | WasmUnsupported {

@@ -111,7 +111,7 @@ collecting_loop :: fn(block: AST.BlockExpr, ctx: ActionCtx) -> CollectingLoop | 
 }
 
 // The statements from `i` read as a loop filling an empty array, or null.
-loop_at :: fn(stmts: AST.Stmt[*], i: i64) -> CollectingLoop | null {
+loop_at :: fn(stmts: AST.Stmt[], i: i64) -> CollectingLoop | null {
     declared :: stmts[i]
     if declared !is AST.LetStmt || declared.ty == null {
         return null
@@ -198,7 +198,7 @@ pushed_into :: fn(call: AST.Expr, name: string) -> AST.Expr | null {
 }
 
 // `return name` at `stmts[i]`, or null.
-returned_after :: fn(stmts: AST.Stmt[*], i: i64, name: string) -> AST.ReturnStmt | null {
+returned_after :: fn(stmts: AST.Stmt[], i: i64, name: string) -> AST.ReturnStmt | null {
     if i >= stmts.len() {
         return null
     }
@@ -438,7 +438,7 @@ one_line :: fn(e: AST.Expr, source: string) -> string | null {
 
 // The statement holding the chain: the declaration, or the `return` it folds.
 // Past `MAX_LINE` columns the chain breaks before each `.`, one level deeper.
-chain_statement :: fn(found: CollectingLoop, links: string[*], source: string) -> string {
+chain_statement :: fn(found: CollectingLoop, links: string[], source: string) -> string {
     head :: statement_head(found, source)
     indent :: found.declared.span.start.column - 1
     whole :: "${head}${links.join(".")}"

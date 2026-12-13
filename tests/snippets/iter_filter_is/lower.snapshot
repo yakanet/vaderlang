@@ -3,10 +3,10 @@
 ## snippet
   snippet.Cat :: struct { name: string }  // snippet$Cat
   snippet.Dog :: struct { tricks: i32 }  // snippet$Dog
-  snippet.total_tricks :: fn(pets: (Cat | Dog)[*]) -> i32 {  // snippet$total_tricks
+  snippet.total_tricks :: fn(pets: (Cat | Dog)[]) -> i32 {  // snippet$total_tricks
       n: i32 = 0
       {
-          __fuse_arr_0: (Cat | Dog)[*] = pets
+          __fuse_arr_0: (Cat | Dog)[] = pets
           __fuse_len_1: i64 = @array.len(__fuse_arr_0)
           __fuse_i_2: i64 = 0
           for __fuse_i_2 < __fuse_len_1 {

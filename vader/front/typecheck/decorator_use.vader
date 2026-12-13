@@ -29,7 +29,7 @@ import "vader/front/resolver"
 ///               shared.
 /// @param diags  where T3141, T3142, T3143 and the argument errors go.
 export check_decorator_uses :: fn(
-    decls: AST.Decl[*], typed: TypedProgram, diags: Diagnostic[*],
+    decls: AST.Decl[], typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
     check_decorators_at(typed.resolved.module_decorators, "Module", typed, diags)
     for decl in decls {
@@ -50,7 +50,7 @@ check_sites :: fn(
 
 // The decorators of one declaration, written at `place`.
 check_decorators_at :: fn(
-    decs: AST.Decorator[*], place: string, typed: TypedProgram, diags: Diagnostic[*],
+    decs: AST.Decorator[], place: string, typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
     if decs.len() == 0 {
         return
@@ -150,7 +150,7 @@ place_phrase :: fn(place: string) -> string = match place {
 }
 
 // `phrases` as one alternative: `a, b or c`.
-either_of :: fn(phrases: string[*]) -> string {
+either_of :: fn(phrases: string[]) -> string {
     if phrases.len() == 1 {
         return phrases[0]
     }

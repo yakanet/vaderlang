@@ -49,9 +49,9 @@
       if (n < i64(0)) || (n > i64(23)) {
           return i64(-1)
       }
-      return (i64(snippet.head<Hour>([n, n] :Hour[*])) * i64(100)) + i64(snippet.head<Hour>([h, h] :Hour[*]))
+      return (i64(snippet.head<Hour>([n, n] :Hour[])) * i64(100)) + i64(snippet.head<Hour>([h, h] :Hour[]))
   }
-  snippet.main :: fn(argv: string[*]) -> i32 {  // snippet$main
+  snippet.main :: fn(argv: string[]) -> i32 {  // snippet$main
       late: Hour = 15
       std.console.println<string>(concat_7(snippet.label(Hour(0)), ", ", snippet.label(Hour(9)), ", ", snippet.label(Hour(12)), ", ", snippet.label(late)))
       std.console.println<string>(concat_3(snippet.from_input(i64(7)), ", ", snippet.from_input(i64(40))))
@@ -81,7 +81,7 @@
       } :string)
       return 0
   }
-  snippet.head<Hour> :: fn(xs: Hour[*]) -> Hour {  // snippet$head__Int_in_0___23
+  snippet.head<Hour> :: fn(xs: Hour[]) -> Hour {  // snippet$head__Int_in_0___23
       xs[0]
   }
   concat_2 :: fn(p0: string, p1: string) -> string {

@@ -127,7 +127,7 @@ is_core_file :: fn(program: AST.Program) -> bool {
 /// @param module_path  the module's id in the project.
 /// @param factory      mints the locals.
 export resolve_module_programs :: fn(
-    programs: AST.Program[*], file_scopes: Map<string, FileScope>,
+    programs: AST.Program[], file_scopes: Map<string, FileScope>,
     module_path: string, factory: SymbolFactory,
 ) -> ResolvedFile {
     state :: ResolveState {
@@ -589,7 +589,7 @@ walk_impl_decl :: fn(self: ResolveState, d: AST.ImplDecl) -> void {
     self.scope.pop()
 }
 
-walk_decorators :: fn(self: ResolveState, decs: AST.Decorator[*]) -> void {
+walk_decorators :: fn(self: ResolveState, decs: AST.Decorator[]) -> void {
     for d in decs {
         // `@Alias.Name`: the alias is a name like any other ; the member, declared
         // in another module, is found by the typecheck.
@@ -662,7 +662,7 @@ check_target_selectors :: fn(self: ResolveState, d: AST.Decorator) -> void {
 
 // Walk the arguments of the decorators among `decorators` that read the parameters,
 // once they are bound.
-walk_parameter_readers :: fn(self: ResolveState, decorators: AST.Decorator[*]) -> void {
+walk_parameter_readers :: fn(self: ResolveState, decorators: AST.Decorator[]) -> void {
     for d in decorators {
         if reads_parameters(d) {
             self.walk_decorator_args(d)
@@ -788,7 +788,7 @@ walk_let :: fn(self: ResolveState, s: AST.LetStmt) -> void {
 }
 
 // `x :: e else ...` : the `x` of the clauses stands for the declared `x`.
-note_fallback_name :: fn(self: ResolveState, value: AST.Expr, bound: Symbol[*]) -> void {
+note_fallback_name :: fn(self: ResolveState, value: AST.Expr, bound: Symbol[]) -> void {
     if value !is AST.FallbackExpr || bound.len() != 1 {
         return
     }
@@ -997,7 +997,7 @@ report_unreassigned_mutables :: fn(self: ResolveState) -> void {
     }
 }
 
-has_reassignment :: fn(self: ResolveState, syms: Symbol[*]) -> bool {
+has_reassignment :: fn(self: ResolveState, syms: Symbol[]) -> bool {
     for sym in syms {
         if sym.id in self.reassigned {
             return true
@@ -1255,7 +1255,7 @@ walk_struct_lit :: fn(self: ResolveState, s: AST.StructLitExpr) -> void {
     self.walk_struct_lit_items(s.items)
 }
 
-walk_struct_lit_items :: fn(self: ResolveState, items: AST.StructLitItem[*]) -> void {
+walk_struct_lit_items :: fn(self: ResolveState, items: AST.StructLitItem[]) -> void {
     for it in items {
         if it is AST.StructLitField {
             self.walk_expr(it.value)

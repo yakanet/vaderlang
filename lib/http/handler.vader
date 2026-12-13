@@ -63,7 +63,7 @@ export Middleware :: trait {
 ///       handle :: fn(self, request: Request) -> Response | Error = new_response(STATUS_OK, "hello\n")
 ///   }
 ///   with_middlewares(Hello {}, [])
-export with_middlewares :: fn(handler: Handler, middlewares: Middleware[*]) -> Handler {
+export with_middlewares :: fn(handler: Handler, middlewares: Middleware[]) -> Handler {
     chained := handler
     for i in 0..<middlewares.len() {
         chained = Link { .middleware = middlewares[middlewares.len() - 1 - i], .next = chained }

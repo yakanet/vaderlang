@@ -117,7 +117,7 @@ export parse_module_header :: fn(source: string, file: string) -> ModuleHeader |
 
 // The index of the first token past the lines of decorators that open on
 // `tokens[from]`, blank lines included ; -1 when `tokens` ends inside one.
-past_decorator_lines :: fn(tokens: Token[*], from: i64) -> i64 {
+past_decorator_lines :: fn(tokens: Token[], from: i64) -> i64 {
     at := from
     for at < tokens.len() {
         kind :: tokens[at].kind
@@ -137,7 +137,7 @@ past_decorator_lines :: fn(tokens: Token[*], from: i64) -> i64 {
 
 // The index past the decorator opening at `tokens[at]`: its line ends at the first
 // line break outside its arguments ; -1 when `tokens` ends first.
-past_decorator :: fn(tokens: Token[*], at: i64) -> i64 {
+past_decorator :: fn(tokens: Token[], at: i64) -> i64 {
     depth := 0
     for i in at..<tokens.len() {
         match tokens[i].kind {
@@ -155,7 +155,7 @@ past_decorator :: fn(tokens: Token[*], at: i64) -> i64 {
 }
 
 // The header `module "<name>"` that `tokens[first]` opens, null when it is none.
-header_at :: fn(tokens: Token[*], first: i64) -> ModuleHeader | null {
+header_at :: fn(tokens: Token[], first: i64) -> ModuleHeader | null {
     // `module`, then the name: `StringBegin`, its `StringPart` unless it is empty,
     // `StringEnd`. An empty name is the parser's to refuse (P1028).
     if tokens.len() - first < 3 || !opens_module_line(tokens, first) {
@@ -1631,7 +1631,7 @@ check_variadic_field :: fn(p: Parser, field: StructField, in_decorator: bool) ->
 
 // `...Base` in a struct body, after `written` fields. A spread brings the base's
 // fields as they are declared, so it takes no decorator.
-parse_struct_spread :: fn(p: Parser, decorators: Decorator[*], written: i64) -> StructSpread {
+parse_struct_spread :: fn(p: Parser, decorators: Decorator[], written: i64) -> StructSpread {
     for d in decorators {
         p.error(.UnknownDecoratorPlacement, d.span, "`@${d.name}` does not apply to a spread")
     }
@@ -3856,7 +3856,7 @@ is_angle_scan_bailout :: fn(k: TokenKind) -> bool {
     return false
 }
 
-looks_like_struct_lit_body :: fn(tokens: Token[*], pos_at_lbrace: i32) -> bool {
+looks_like_struct_lit_body :: fn(tokens: Token[], pos_at_lbrace: i32) -> bool {
     n :: i32(tokens.len())
     i := pos_at_lbrace + 1
     for i < n {
@@ -4035,7 +4035,7 @@ parse_lambda_of_one_param :: fn(p: Parser, param: FnParam) -> LambdaExpr {
 }
 
 // A named function's parameter names itself, which a call may pass an argument by.
-reject_destructured_parameters :: fn(p: Parser, params: FnParam[*]) -> void {
+reject_destructured_parameters :: fn(p: Parser, params: FnParam[]) -> void {
     for param in params {
         pattern :: param.pattern else continue
         p.error(

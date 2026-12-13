@@ -38,7 +38,7 @@ export expr_runs_code :: fn(e: LoweredExpr) -> bool = match e {
         | LoweredUnreachable | LoweredGlobalGet -> false
 }
 
-exprs_run_code :: fn(items: LoweredExpr[*]) -> bool = items.any_match(expr_runs_code)
+exprs_run_code :: fn(items: LoweredExpr[]) -> bool = items.any_match(expr_runs_code)
 
 opt_expr_runs_code :: fn(e: LoweredExpr | null) -> bool {
     if e == null {

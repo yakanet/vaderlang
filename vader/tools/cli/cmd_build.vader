@@ -243,7 +243,7 @@ program_path :: fn(request: BuildRequest, stem: Path) -> Path {
 // Run the program a build for `target` wrote at `binary` with `program_args`, on
 // this process's terminal, and answer its exit code; 1 after saying why it did
 // not run to an exit.
-run_built :: fn(binary: Path, program_args: string[*], target: Target | null) -> i32 {
+run_built :: fn(binary: Path, program_args: string[], target: Target | null) -> i32 {
     argv :: launch_line(binary, target) else return 1
     argv.push_all(program_args)
     outcome :: run_attached(argv) else {
@@ -502,7 +502,7 @@ emit_c_for_targets :: fn(file: Path, out: Path, request: BuildRequest) -> i32 {
 // then; the rest go under `<out>.<os>-<arch>.split.<k>.c`. Which units differ is
 // data, not a rule: with one `@target` body in the closure it was exactly one
 // out of 39, 28 KB against 11.3 MB.
-write_deduplicated :: fn(out: Path, targets: Target[*], progs: CProgram[*]) -> i32 {
+write_deduplicated :: fn(out: Path, targets: Target[], progs: CProgram[]) -> i32 {
     first :: progs[0]
     // The shared header USUALLY matches across targets, because the `@extern`
     // declarations and their shims (the part a target changes most) live in
@@ -596,7 +596,7 @@ write_deduplicated :: fn(out: Path, targets: Target[*], progs: CProgram[*]) -> i
 }
 
 // The names of the units any of `progs` holds, each once, in first-seen order.
-every_unit_name :: fn(progs: CProgram[*]) -> string[*] {
+every_unit_name :: fn(progs: CProgram[]) -> string[*] {
     names: string[*]: []
     for prog in progs {
         for name in prog.unit_names {
@@ -643,7 +643,7 @@ parse_target_list :: fn(spec: string) -> Target[*] | null {
 
 // Every non-empty literal any target uses, sorted. Sorted and not first-seen so
 // the ids are a property of the SET, not of the order the targets were given.
-union_of_string_pools :: fn(mods: CfgBytecode[*]) -> string[*] {
+union_of_string_pools :: fn(mods: CfgBytecode[]) -> string[*] {
     seen: Set<string>: Set<string> {}
     out: string[*]: []
     for m in mods {

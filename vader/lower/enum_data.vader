@@ -140,7 +140,7 @@ lower_enum_value :: fn(
 rank_of :: fn(value: LoweredExpr, span: Span) -> LoweredExpr =
     LoweredCast { .span, .type = TY_I64, .value }
 
-is_consecutive :: fn(values: i64[*]) -> bool {
+is_consecutive :: fn(values: i64[]) -> bool {
     for rank in 0..<values.len() {
         if values[rank] != values[0] + rank {
             return false

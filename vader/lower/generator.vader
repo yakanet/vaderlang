@@ -116,7 +116,7 @@ push_generator_decls :: fn(
 /// @param return_type   the declared `Iterator<T>` return type (source of `T`).
 /// @return              the rewritten `g` body.
 lower_generator_fn :: fn(
-    fn_ctx: FnLowerCtx, fn_decl: FnDecl, params: LoweredParam[*],
+    fn_ctx: FnLowerCtx, fn_decl: FnDecl, params: LoweredParam[],
     lowered_body: LoweredBlock, return_type: Type,
 ) -> LoweredBlock {
     span :: fn_decl.span

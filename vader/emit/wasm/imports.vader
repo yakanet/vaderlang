@@ -139,7 +139,7 @@ imported_functions :: fn(
 }
 
 // Add the built-ins of `builtins` not imported yet.
-add_builtins :: fn(imports: ImportedFunctions, builtins: CanonicalBuiltin[*]) -> void {
+add_builtins :: fn(imports: ImportedFunctions, builtins: CanonicalBuiltin[]) -> void {
     for b in builtins {
         name :: builtin_name(b)
         if !imports.builtins.any_match((known) -> builtin_name(known) == name) {
@@ -152,7 +152,7 @@ add_builtins :: fn(imports: ImportedFunctions, builtins: CanonicalBuiltin[*]) ->
 // `type_id`: `t` itself, or the elements of a tuple.
 record_handles :: fn(
     imports: ImportedFunctions,
-    types: Bc.BcType[*],
+    types: Bc.BcType[],
     t: WitType,
     type_id: i32,
     holders: WitHolders,

@@ -87,7 +87,7 @@ block_entry_states :: fn(
 }
 
 // The blocks a retreating edge of `order` enters.
-loop_headers :: fn(fn_: CFGFunction, order: BlockId[*]) -> bool[*] {
+loop_headers :: fn(fn_: CFGFunction, order: BlockId[]) -> bool[*] {
     positions :: rpo_positions(order, fn_.blocks.len())
     headers: bool[*]: [false] * fn_.blocks.len()
     for b in fn_.blocks {

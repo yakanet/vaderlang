@@ -78,7 +78,7 @@ export pop :: fn<T: Comparable>(self: PriorityQueue<T>) -> T | null {
     }
 }
 
-swap_items :: fn<T>(items: T[*], a: i64, b: i64) -> void {
+swap_items :: fn<T>(items: T[], a: i64, b: i64) -> void {
     held :: items[a]
     items[a] = items[b]
     items[b] = held

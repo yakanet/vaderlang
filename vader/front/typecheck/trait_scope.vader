@@ -120,7 +120,7 @@ export members_in_scope :: fn(
 }
 
 // The members of `members` whose trait `file` sees, in a new array.
-seen_members :: fn(members: ImplMethod[*], file: string, typed: TypedProgram) -> ImplMethod[*] {
+seen_members :: fn(members: ImplMethod[], file: string, typed: TypedProgram) -> ImplMethod[*] {
     out: ImplMethod[*]: []
     for m in members {
         if member_in_scope(m, file, typed) {

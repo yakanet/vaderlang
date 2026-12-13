@@ -29,7 +29,7 @@
           __off_4 = std.core.write_string_at(__buf_3, __off_4, " ")
           __off_4 = std.core.write_int(__buf_3, __off_4, snippet.Crate.scale(c, 3))
           __off_4 = std.core.write_string_at(__buf_3, __off_4, " ")
-          __off_4 = std.core.write_int(__buf_3, __off_4, snippet.shapes.total<Crate>([c, Crate { .n = 1 }] :Crate[*]))
+          __off_4 = std.core.write_int(__buf_3, __off_4, snippet.shapes.total<Crate>([c, Crate { .n = 1 }] :Crate[]))
           std.core.finish_buffer(__buf_3, __off_4)
       } :string)
       return 0
@@ -47,10 +47,10 @@
   vtable snippet.shapes.Sized.size for Crate  snippet.Crate.size  // snippet$Crate$snippet_shapes$Sized$size
 
 ## snippet/shapes
-  snippet.shapes.total<Crate> :: fn(xs: Crate[*]) -> i32 {  // snippet_shapes$total__snippet_Crate
+  snippet.shapes.total<Crate> :: fn(xs: Crate[]) -> i32 {  // snippet_shapes$total__snippet_Crate
       sum: i32 = 0
       {
-          __for_arr_0: Crate[*] = xs
+          __for_arr_0: Crate[] = xs
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

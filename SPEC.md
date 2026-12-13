@@ -2612,7 +2612,7 @@ The program starts at the top-level function `main`. It has one of two signature
 
 ```vader
 main :: fn() -> i32                 // ignore argv
-main :: fn(argv: string[*]) -> i32   // receive process args
+main :: fn(argv: string[]) -> i32   // receive process args
 ```
 
 - `argv[0]` is implementation-defined: the script path under `vader run`, the binary path natively. The user's arguments start at `argv[1]`.
@@ -3463,14 +3463,14 @@ A driver's `ctx.emit_module("app", ...)` can therefore extend the project's own 
 
 A project drives its own build with a `build.vader` at its root, which the command compiles and runs as a program of its own (`docs/TOOLING.md` *Build drivers*). The driver decides what to compile, and the command compiles it. Its folder is the project of the entries it adds.
 
-`build.vader` declares `module "build"` and `build :: fn(args: string[*]) -> i32`. The name is reserved, as `main` is in a program. A `build.vader` that declares another module is an ordinary source file of its folder, not a driver.
+`build.vader` declares `module "build"` and `build :: fn(args: string[]) -> i32`. The name is reserved, as `main` is in a program. A `build.vader` that declares another module is an ordinary source file of its folder, not a driver.
 
 ```vader
 module "build"
 
 import "toolchain/build"
 
-build :: fn(args: string[*]) -> i32 {
+build :: fn(args: string[]) -> i32 {
     ctx :: new_build_context(args)
     ctx.add_entry("myapp", "src/main.vader")
     return ctx.emit_native()
@@ -3532,7 +3532,7 @@ StructNames implements BuildPlugin {
     }
 }
 
-build :: fn(args: string[*]) -> i32 {
+build :: fn(args: string[]) -> i32 {
     ctx :: new_build_context(args)
     ctx.add_entry("myapp", "src/main.vader")
     ctx.use(StructNames {})
@@ -3578,7 +3578,7 @@ Greeter implements SourceStage {
     }
 }
 
-build :: fn(args: string[*]) -> i32 {
+build :: fn(args: string[]) -> i32 {
     ctx :: new_build_context(args)
     ctx.add_entry("app", "src/main.vader")
     ctx.use(Greeter {})

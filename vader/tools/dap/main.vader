@@ -136,7 +136,7 @@ store_breakpoints :: fn(bps: Map<string, Set<i32>>, args: JsonValue) -> void {
 // its breakpoint stops to a nested DAP conversation, then emit `exited` +
 // `terminated` when it finishes. A `null` / failed program reports the compile
 // error and terminates without running.
-run_program :: fn(prog: DapProgram | null, seq_cell: i32[*], bps: Map<string, Set<i32>>) -> void {
+run_program :: fn(prog: DapProgram | null, seq_cell: i32[], bps: Map<string, Set<i32>>) -> void {
     if prog == null {
         emit_event(seq_cell, "terminated", empty_body())
         return
@@ -188,19 +188,19 @@ run_program :: fn(prog: DapProgram | null, seq_cell: i32[*], bps: Map<string, Se
 
 // Pause on a crash so VSCode shows "Paused on exception" with the trap message,
 // letting the user read it before the session ends.
-stop_on_trap :: fn(ctx: PauseCtx, seq_cell: i32[*], bps: Map<string, Set<i32>>) -> void {
+stop_on_trap :: fn(ctx: PauseCtx, seq_cell: i32[], bps: Map<string, Set<i32>>) -> void {
     emit_output(seq_cell, "stderr", "${stop_line(ctx.text)}\n")
     run_pause_loop(ctx, seq_cell, bps)
 }
 
 // Tell the client the program has ended.
-close_session :: fn(seq_cell: i32[*], exit_code: i32) -> void {
+close_session :: fn(seq_cell: i32[], exit_code: i32) -> void {
     emit_exited(seq_cell, exit_code)
     emit_event(seq_cell, "terminated", empty_body())
 }
 
 // Answer the client until it disconnects, once nothing is left to run.
-answer_until_disconnect :: fn(seq_cell: i32[*]) -> void {
+answer_until_disconnect :: fn(seq_cell: i32[]) -> void {
     for {
         frame :: read_frame() else return
         msg :: parse(frame)
@@ -223,7 +223,7 @@ answer_until_disconnect :: fn(seq_cell: i32[*]) -> void {
 // the `StepMode` the resume command maps to (`continue` -> Continue, `next` ->
 // StepOver, `stepIn` -> StepInto, `stepOut` -> StepOut ; `disconnect` / EOF ->
 // Continue so the program runs to its end).
-run_pause_loop :: fn(ctx: PauseCtx, seq_cell: i32[*], bps: Map<string, Set<i32>>) -> StepMode {
+run_pause_loop :: fn(ctx: PauseCtx, seq_cell: i32[], bps: Map<string, Set<i32>>) -> StepMode {
     emit_stopped(seq_cell, ctx)
     view :: PauseView { .threads = ctx.threads }
     show_stack(view, ctx.thread_id, ctx.frames)
@@ -309,7 +309,7 @@ mint_reference :: fn(view: PauseView, vars: PauseVar[*]) -> i32 {
 }
 
 // Give the frames of `thread_id` their ids.
-show_stack :: fn(view: PauseView, thread_id: i32, frames: PauseFrame[*]) -> ShownFrame[*] {
+show_stack :: fn(view: PauseView, thread_id: i32, frames: PauseFrame[]) -> ShownFrame[*] {
     shown: ShownFrame[*]: []
     for frame in frames {
         shown.push(ShownFrame { .id = mint_reference(view, frame.locals), .frame })
@@ -333,7 +333,7 @@ stack_of :: fn(view: PauseView, thread_id: i32) -> ShownFrame[*] {
 // non-empty `text` (the trap message on an exception stop) surfaces in VSCode's
 // "Paused on exception" banner. Every thread stops with the one that did, since
 // the interpreter runs on one thread of the OS.
-emit_stopped :: fn(seq_cell: i32[*], ctx: PauseCtx) -> void {
+emit_stopped :: fn(seq_cell: i32[], ctx: PauseCtx) -> void {
     body :: Map<string, JsonValue> {}
     body["reason"]             = JsonString(ctx.reason)
     body["threadId"]           = JsonNumber(f64(ctx.thread_id))
@@ -348,19 +348,19 @@ emit_stopped :: fn(seq_cell: i32[*], ctx: PauseCtx) -> void {
 // ---- frame helpers ----------------------------------------------------------
 
 // Bump the shared seq and write a response frame.
-respond :: fn(seq_cell: i32[*], request_seq: i32, command: string, success: bool, body: JsonValue) -> void {
+respond :: fn(seq_cell: i32[], request_seq: i32, command: string, success: bool, body: JsonValue) -> void {
     seq_cell[0] = seq_cell[0] + 1
     write_frame(encode_response(seq_cell[0], request_seq, command, success, body))
 }
 
 // Bump the shared seq and write an event frame.
-emit_event :: fn(seq_cell: i32[*], event: string, body: JsonValue) -> void {
+emit_event :: fn(seq_cell: i32[], event: string, body: JsonValue) -> void {
     seq_cell[0] = seq_cell[0] + 1
     write_frame(encode_event(seq_cell[0], event, body))
 }
 
 // Emit an `output` event (`category` = "stdout" / "stderr", `text` = payload).
-emit_output :: fn(seq_cell: i32[*], category: string, text: string) -> void {
+emit_output :: fn(seq_cell: i32[], category: string, text: string) -> void {
     body :: Map<string, JsonValue> {}
     body["category"] = JsonString(category)
     body["output"]   = JsonString(text)
@@ -368,7 +368,7 @@ emit_output :: fn(seq_cell: i32[*], category: string, text: string) -> void {
 }
 
 // Emit an `exited` event carrying the program's exit code.
-emit_exited :: fn(seq_cell: i32[*], code: i32) -> void {
+emit_exited :: fn(seq_cell: i32[], code: i32) -> void {
     body :: Map<string, JsonValue> {}
     body["exitCode"] = JsonNumber(f64(code))
     emit_event(seq_cell, "exited", JsonObject { .entries = body })
@@ -413,7 +413,7 @@ breakpoints_body :: fn(args: JsonValue) -> JsonValue {
 idle_threads :: fn() -> PauseThread[*] = [main_thread(() -> [])]
 
 // The body of `threads`.
-threads_body :: fn(threads: PauseThread[*]) -> JsonValue {
+threads_body :: fn(threads: PauseThread[]) -> JsonValue {
     listed: JsonValue[*]: []
     for thread in threads {
         t :: Map<string, JsonValue> {}

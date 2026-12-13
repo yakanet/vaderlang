@@ -125,7 +125,7 @@ move_register :: fn(m: RegMachine, to: i64, from: i64) -> void {
 
 /// Run `code.functions[entry_index]` ; see `exec_entry` for the parameters.
 reg_run :: fn(
-    state: VmState, code: RegModule, entry_index: i32, host_argv: string[*], capture: Value[*] | null,
+    state: VmState, code: RegModule, entry_index: i32, host_argv: string[*], capture: Value[] | null,
     is_comptime: bool, debug: DebugController | null, given: Value[*] | null,
 ) -> VmResult | StackOverflow {
     entry_function :: state.bc.functions[entry_index]
@@ -1113,7 +1113,7 @@ serve_import :: fn(
     m: RegMachine,
     index: i32,
     info: bc.BcImport,
-    args: Value[*],
+    args: Value[],
     origin: i32,
     is_comptime: bool,
 ) -> HostCallResult {
@@ -1327,7 +1327,7 @@ grow_frame_records :: fn(m: RegMachine, code: RegFunction, base: i64, resume: i6
 }
 
 // The outermost frame returned, its value (if any) in register 0.
-finish_run :: fn(m: RegMachine, has_value: bool, capture: Value[*] | null) -> VmResult {
+finish_run :: fn(m: RegMachine, has_value: bool, capture: Value[] | null) -> VmResult {
     if capture != null {
         if has_value {
             capture[0] = register_value(m, 0)
@@ -1341,10 +1341,10 @@ finish_run :: fn(m: RegMachine, has_value: bool, capture: Value[*] | null) -> Vm
     return Ok { .value = i32(code) }
 }
 
-bits_of :: fn(bits: i64[*], base: i64, register: i32) = bits[base + i64(register)]
+bits_of :: fn(bits: i64[], base: i64, register: i32) = bits[base + i64(register)]
 
 // `op` on r[b] and r[c] read as the integer class `kind` (`checked_arith`).
-checked_registers :: fn(op: bc.CheckedOp, kind: bc.ValType, bits: i64[*], base: i64, w: i64) -> i64 | null =
+checked_registers :: fn(op: bc.CheckedOp, kind: bc.ValType, bits: i64[], base: i64, w: i64) -> i64 | null =
     bc.checked_arith(op, kind, bits_of(bits, base, operand_b(w)), bits_of(bits, base, operand_c(w)))
 
 // The trap of a checked `op` on a `kind` at `pc`.
@@ -1357,28 +1357,28 @@ checked_neg_trap :: fn(kind: bc.ValType, f: RegFunction, pc: i64) = Trap {
     .message = "${bc.checked_neg_message(kind)} at pc=${f.origin[pc]}",
 }
 
-i32_of :: fn(bits: i64[*], base: i64, register: i32) = i32(bits[base + i64(register)])
+i32_of :: fn(bits: i64[], base: i64, register: i32) = i32(bits[base + i64(register)])
 
-u64_of :: fn(bits: i64[*], base: i64, register: i32) = u64(bits[base + i64(register)])
+u64_of :: fn(bits: i64[], base: i64, register: i32) = u64(bits[base + i64(register)])
 
-u32_of :: fn(bits: i64[*], base: i64, register: i32) = u32(i32(bits[base + i64(register)]))
+u32_of :: fn(bits: i64[], base: i64, register: i32) = u32(i32(bits[base + i64(register)]))
 
-f64_of :: fn(bits: i64[*], base: i64, register: i32) = (u64(bits[base + i64(register)])).from_bits()
+f64_of :: fn(bits: i64[], base: i64, register: i32) = (u64(bits[base + i64(register)])).from_bits()
 
-set_i32 :: fn(bits: i64[*], tags: StackTag[*], base: i64, register: i32, v: i32) -> void {
+set_i32 :: fn(bits: i64[], tags: StackTag[], base: i64, register: i32, v: i32) -> void {
     at :: base + i64(register)
     bits[at] = i64(v)
     tags[at] = .I32
 }
 
-set_i64 :: fn(bits: i64[*], tags: StackTag[*], base: i64, register: i32, v: i64) -> void {
+set_i64 :: fn(bits: i64[], tags: StackTag[], base: i64, register: i32, v: i64) -> void {
     at :: base + i64(register)
     bits[at] = v
     tags[at] = .I64
 }
 
 // r[register] <- `v`, the result of a checked op on a `kind`, under that kind's tag.
-set_integer :: fn(bits: i64[*], tags: StackTag[*], base: i64, register: i32, kind: bc.ValType, v: i64) -> void {
+set_integer :: fn(bits: i64[], tags: StackTag[], base: i64, register: i32, kind: bc.ValType, v: i64) -> void {
     if bc.is_64_bit_int_val(kind) {
         set_i64(bits, tags, base, register, v)
     } else {
@@ -1386,7 +1386,7 @@ set_integer :: fn(bits: i64[*], tags: StackTag[*], base: i64, register: i32, kin
     }
 }
 
-set_f64 :: fn(bits: i64[*], tags: StackTag[*], base: i64, register: i32, v: f64) -> void {
+set_f64 :: fn(bits: i64[], tags: StackTag[], base: i64, register: i32, v: f64) -> void {
     at :: base + i64(register)
     bits[at] = i64(v.to_bits())
     tags[at] = .F64
@@ -1394,14 +1394,14 @@ set_f64 :: fn(bits: i64[*], tags: StackTag[*], base: i64, register: i32, v: f64)
 
 // r[register] = the `char` of codepoint `code`, which the program's own conversion
 // checked before this op.
-set_char_code :: fn(bits: i64[*], tags: StackTag[*], base: i64, register: i32, code: u32) -> void {
+set_char_code :: fn(bits: i64[], tags: StackTag[], base: i64, register: i32, code: u32) -> void {
     at :: base + i64(register)
     bits[at] = i64(code)
     tags[at] = .Char
 }
 
 // r[register] as an i64, an `I32` holding an unsigned value zero-extended.
-zero_extended :: fn(bits: i64[*], tags: StackTag[*], base: i64, register: i32) -> i64 {
+zero_extended :: fn(bits: i64[], tags: StackTag[], base: i64, register: i32) -> i64 {
     at :: base + i64(register)
     if tags[at] == .I32 {
         return i64(u32(i32(bits[at])))
@@ -1409,7 +1409,7 @@ zero_extended :: fn(bits: i64[*], tags: StackTag[*], base: i64, register: i32) -
     return bits[at]
 }
 
-set_bool :: fn(bits: i64[*], tags: StackTag[*], base: i64, register: i32, v: bool) -> void {
+set_bool :: fn(bits: i64[], tags: StackTag[], base: i64, register: i32, v: bool) -> void {
     at :: base + i64(register)
     bits[at] = if v { 1 } else { 0 }
     tags[at] = .Bool

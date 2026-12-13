@@ -51,7 +51,7 @@ MIXED :: @comptime build_mixed()
 
 show :: fn(d: Display) -> string = d.to_string()
 
-kind :: fn(v: u8[*] | string | null) -> string {
+kind :: fn(v: u8[] | string | null) -> string {
     if v == null {
         return "null"
     }

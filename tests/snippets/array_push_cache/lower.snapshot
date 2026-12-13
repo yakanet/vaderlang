@@ -76,10 +76,10 @@
       }
       return out
   }
-  snippet.break_mid :: fn(a: i32[*]) -> i32[*] {  // snippet$break_mid
+  snippet.break_mid :: fn(a: i32[]) -> i32[*] {  // snippet$break_mid
       out: i32[*] = [] :i32[*]
       {
-          __for_arr_0: i32[*] = a
+          __for_arr_0: i32[] = a
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -95,10 +95,10 @@
       }
       return out
   }
-  snippet.early_return :: fn(a: i32[*]) -> i32 {  // snippet$early_return
+  snippet.early_return :: fn(a: i32[]) -> i32 {  // snippet$early_return
       out: i32[*] = [] :i32[*]
       {
-          __for_arr_0: i32[*] = a
+          __for_arr_0: i32[] = a
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -323,11 +323,11 @@
       }
       return i32(@array.len(out))
   }
-  snippet.one_shot :: fn(a: i32[*]) -> i32 {  // snippet$one_shot
+  snippet.one_shot :: fn(a: i32[]) -> i32 {  // snippet$one_shot
       out: i32[*] = [] :i32[*]
       seen: i64 = 0
       {
-          __for_arr_0: i32[*] = a
+          __for_arr_0: i32[] = a
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -365,9 +365,9 @@
           out
       } :i32[*]
   }
-  snippet.filtered :: fn(a: i32[*]) -> i32[*] {  // snippet$filtered
+  snippet.filtered :: fn(a: i32[]) -> i32[*] {  // snippet$filtered
       {
-          __fuse_arr_0: i32[*] = a
+          __fuse_arr_0: i32[] = a
           pred: fn(i32) -> bool = snippet.is_odd
           f: fn(i32) -> i32 = snippet.triple
           out: i32[*] = [] :i32[*]
@@ -388,9 +388,9 @@
           out
       } :i32[*]
   }
-  snippet.taken :: fn(a: i32[*]) -> i32[*] {  // snippet$taken
+  snippet.taken :: fn(a: i32[]) -> i32[*] {  // snippet$taken
       {
-          __fuse_arr_0: i32[*] = a
+          __fuse_arr_0: i32[] = a
           f: fn(i32) -> i32 = snippet.triple
           n: i64 = 3
           out: i32[*] = [] :i32[*]
@@ -419,10 +419,10 @@
           out
       } :i32[*]
   }
-  snippet.sum :: fn(a: i32[*]) -> i32 {  // snippet$sum
+  snippet.sum :: fn(a: i32[]) -> i32 {  // snippet$sum
       t: i32 = 0
       {
-          __for_arr_0: i32[*] = a
+          __for_arr_0: i32[] = a
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -434,10 +434,10 @@
       }
       return t
   }
-  snippet.join :: fn(a: string[*]) -> string {  // snippet$join
+  snippet.join :: fn(a: string[]) -> string {  // snippet$join
       s: string = ""
       {
-          __for_arr_0: string[*] = a
+          __for_arr_0: string[] = a
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -491,18 +491,18 @@
           __buf_8: Buffer = std_core$Intrinsic$new_byte_buffer(i64(56))
           __off_9: i64 = 0
           __off_9 = std.core.write_string_at(__buf_8, __off_9, "break_mid    ")
-          __off_9 = std.core.write_int(__buf_8, __off_9, snippet.sum(snippet.break_mid([1, 2, -3, 4] :i32[*])))
+          __off_9 = std.core.write_int(__buf_8, __off_9, snippet.sum(snippet.break_mid([1, 2, -3, 4] :i32[])))
           __off_9 = std.core.write_string_at(__buf_8, __off_9, " n=")
-          __off_9 = std.core.write_int(__buf_8, __off_9, @array.len(snippet.break_mid([1, 2, -3, 4] :i32[*])))
+          __off_9 = std.core.write_int(__buf_8, __off_9, @array.len(snippet.break_mid([1, 2, -3, 4] :i32[])))
           std.core.finish_buffer(__buf_8, __off_9)
       } :string)
       std.console.println<string>({
           __buf_10: Buffer = std_core$Intrinsic$new_byte_buffer(i64(54))
           __off_11: i64 = 0
           __off_11 = std.core.write_string_at(__buf_10, __off_11, "early_return ")
-          __off_11 = std.core.write_int(__buf_10, __off_11, snippet.early_return([1, 2, 3] :i32[*]))
+          __off_11 = std.core.write_int(__buf_10, __off_11, snippet.early_return([1, 2, 3] :i32[]))
           __off_11 = std.core.write_string_at(__buf_10, __off_11, " ")
-          __off_11 = std.core.write_int(__buf_10, __off_11, snippet.early_return([1, -1, 2] :i32[*]))
+          __off_11 = std.core.write_int(__buf_10, __off_11, snippet.early_return([1, -1, 2] :i32[]))
           std.core.finish_buffer(__buf_10, __off_11)
       } :string)
       std.console.println<string>({
@@ -560,7 +560,7 @@
           __buf_26: Buffer = std_core$Intrinsic$new_byte_buffer(i64(33))
           __off_27: i64 = 0
           __off_27 = std.core.write_string_at(__buf_26, __off_27, "one_shot     ")
-          __off_27 = std.core.write_int(__buf_26, __off_27, snippet.one_shot([1, 2, 3] :i32[*]))
+          __off_27 = std.core.write_int(__buf_26, __off_27, snippet.one_shot([1, 2, 3] :i32[]))
           std.core.finish_buffer(__buf_26, __off_27)
       } :string)
       std.console.println<string>({
@@ -576,18 +576,18 @@
           __buf_30: Buffer = std_core$Intrinsic$new_byte_buffer(i64(56))
           __off_31: i64 = 0
           __off_31 = std.core.write_string_at(__buf_30, __off_31, "filtered     ")
-          __off_31 = std.core.write_int(__buf_30, __off_31, snippet.sum(snippet.filtered([1, 2, 3, 5] :i32[*])))
+          __off_31 = std.core.write_int(__buf_30, __off_31, snippet.sum(snippet.filtered([1, 2, 3, 5] :i32[])))
           __off_31 = std.core.write_string_at(__buf_30, __off_31, " n=")
-          __off_31 = std.core.write_int(__buf_30, __off_31, @array.len(snippet.filtered([1, 2, 3, 5] :i32[*])))
+          __off_31 = std.core.write_int(__buf_30, __off_31, @array.len(snippet.filtered([1, 2, 3, 5] :i32[])))
           std.core.finish_buffer(__buf_30, __off_31)
       } :string)
       std.console.println<string>({
           __buf_32: Buffer = std_core$Intrinsic$new_byte_buffer(i64(56))
           __off_33: i64 = 0
           __off_33 = std.core.write_string_at(__buf_32, __off_33, "taken        ")
-          __off_33 = std.core.write_int(__buf_32, __off_33, snippet.sum(snippet.taken([1, 2, 3, 4, 5] :i32[*])))
+          __off_33 = std.core.write_int(__buf_32, __off_33, snippet.sum(snippet.taken([1, 2, 3, 4, 5] :i32[])))
           __off_33 = std.core.write_string_at(__buf_32, __off_33, " n=")
-          __off_33 = std.core.write_int(__buf_32, __off_33, @array.len(snippet.taken([1, 2, 3, 4, 5] :i32[*])))
+          __off_33 = std.core.write_int(__buf_32, __off_33, @array.len(snippet.taken([1, 2, 3, 4, 5] :i32[])))
           std.core.finish_buffer(__buf_32, __off_33)
       } :string)
       return 0

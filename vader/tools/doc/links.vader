@@ -32,7 +32,7 @@ export DocSegment :: struct {
 }
 
 // The text of `segments`, without their links: what a list shows.
-segments_text :: fn(segments: DocSegment[*]) -> string =
+segments_text :: fn(segments: DocSegment[]) -> string =
     segments.map((s: DocSegment) -> s.text).collect().join("")
 
 // `head` as segments, each name it wrote that resolves to a documented
@@ -59,7 +59,7 @@ type_segments :: fn(t: Ty.Type) -> DocSegment[*] {
 // `text` cut at each range of `links` that names a documented declaration. A
 // range starting inside the one kept before it is dropped: a member access
 // `Ns.Name` comes before the name it starts with.
-segments_of :: fn(text: string, links: Ty.NamedRange[*]) -> DocSegment[*] {
+segments_of :: fn(text: string, links: Ty.NamedRange[]) -> DocSegment[*] {
     out: DocSegment[*]: []
     at: i64 = 0
     for link in sort(links, starts_first) {
@@ -86,7 +86,7 @@ starts_first :: fn(a: Ty.NamedRange, b: Ty.NamedRange) -> bool =
     a.start < b.start || a.start == b.start && a.end > b.end
 
 // Add the segments `more` to `out`, a plain text joining the plain text before it.
-append_segments :: fn(out: DocSegment[*], more: DocSegment[*]) -> void {
+append_segments :: fn(out: DocSegment[*], more: DocSegment[]) -> void {
     for s in more {
         if s.module == "" {
             out.push_text(s.text)

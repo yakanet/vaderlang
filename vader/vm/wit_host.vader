@@ -36,11 +36,11 @@ FILESYSTEM_PREOPENS :: "wasi:filesystem/preopens@0.3.0"
 /// @return          the function's result, or a `Trap` when no function of an
 ///                  interface can be served here.
 @target
-serve_wit_import :: fn(info: bc.BcImport, stack: Value[*], arg_base: i64, at_pc: i32) -> HostCallResult =
+serve_wit_import :: fn(info: bc.BcImport, stack: Value[], arg_base: i64, at_pc: i32) -> HostCallResult =
     wit_trap(info, at_pc, "only a WASM build serves a function of a WIT interface")
 
 @target(.Wasi)
-serve_wit_import :: fn(info: bc.BcImport, stack: Value[*], arg_base: i64, at_pc: i32) -> HostCallResult {
+serve_wit_import :: fn(info: bc.BcImport, stack: Value[], arg_base: i64, at_pc: i32) -> HostCallResult {
     interface :: info.wasm_interface else return wit_trap(info, at_pc, UNSERVED)
     wit :: info.wit else return wit_trap(info, at_pc, UNSERVED)
     // Every node a value is built for is then held (`held_type`).
@@ -87,7 +87,7 @@ serve_wit_handle :: fn(
     state: VmState,
     id: bc.RuntimeService,
     info: bc.BcImport,
-    args: Value[*],
+    args: Value[],
     at_pc: i32,
 ) -> HostCallResult = wit_trap(info, at_pc, "only a WASM build reads a component stream")
 
@@ -96,7 +96,7 @@ serve_wit_handle :: fn(
     state: VmState,
     id: bc.RuntimeService,
     info: bc.BcImport,
-    args: Value[*],
+    args: Value[],
     at_pc: i32,
 ) -> HostCallResult {
     label :: "${info.extern_name} handle"
@@ -127,7 +127,7 @@ serve_wit_handle :: fn(
 WitCall :: struct {
     info: bc.BcImport
     wit: WitFunction
-    stack: Value[*]
+    stack: Value[]
     arg_base: i64
     at_pc: i32
 }
@@ -385,7 +385,7 @@ serve_byte_stream :: fn(
     state: VmState,
     id: bc.RuntimeService,
     stream: WasmReadable<u8>,
-    args: Value[*],
+    args: Value[],
     at_pc: i32,
 ) -> HostCallResult {
     if id == .WasmStreamDrop {

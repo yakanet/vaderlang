@@ -148,7 +148,7 @@ laid_out :: fn(
     decl: AST.StructDecl,
     spreads: StructSpreads,
     written: Map<string, StructFieldInfo>,
-    received: Map<string, StructFieldInfo>[*],
+    received: Map<string, StructFieldInfo>[],
 ) -> Map<string, StructFieldInfo> {
     given :: x.given_names(spreads, decl.spreads, written, received)
     out :: Map<string, StructFieldInfo> {}
@@ -185,9 +185,9 @@ laid_out :: fn(
 given_names :: fn(
     x: SpreadExpansion,
     spreads: StructSpreads,
-    syntax: AST.StructSpread[*],
+    syntax: AST.StructSpread[],
     written: Map<string, StructFieldInfo>,
-    received: Map<string, StructFieldInfo>[*],
+    received: Map<string, StructFieldInfo>[],
 ) -> Map<string, i64> {
     first_giver :: Map<string, i64> {}
     for i in 0..<received.len() {

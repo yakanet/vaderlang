@@ -246,7 +246,7 @@ emit_let_leaf_array :: fn(
 emit_let_leaf :: fn(
     ctx: FnLowerCtx, leaf: LetBinding, target: LoweredExpr,
     target_type: Type, index: i64, span: Span, out: LoweredStmt[*],
-    field_names: string[*] | null,
+    field_names: string[] | null,
 ) -> void {
     match leaf {
         is WildcardBinding -> {}
@@ -327,7 +327,7 @@ destructure_backing :: fn(t: Type) -> Type {
 // names, not `._0` / `._1`).
 build_leaf_access :: fn(
     target: LoweredExpr, target_type: Type, elem_type: Type, span: Span, index: i64,
-    field_names: string[*] | null,
+    field_names: string[] | null,
 ) -> LoweredExpr {
     if target_type is ArrayType {
         return LoweredIndex {
@@ -345,7 +345,7 @@ build_leaf_access :: fn(
 
 // The field a leaf reads : the `Into<[...]>` impl's `field_names[index]` when
 // present, else the positional tuple field `_<index>`.
-leaf_field_name :: fn(field_names: string[*] | null, index: i64) -> string {
+leaf_field_name :: fn(field_names: string[] | null, index: i64) -> string {
     if field_names == null { return "_${index}" }
     if index >= field_names.len() { return "_${index}" }
     return field_names[index]

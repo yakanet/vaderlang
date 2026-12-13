@@ -44,7 +44,7 @@ staged_bundle :: fn(name: string) -> string {
 }
 
 // What the `vader` of the bundle in `bundle` did with `args`, run in `dir`.
-bundled :: fn(bundle: string, dir: string, args: string[*]) -> ProcessResult {
+bundled :: fn(bundle: string, dir: string, args: string[]) -> ProcessResult {
     binary :: "${bundle}/${Path(vader_binary()).filename()}"
     options :: RunOptions { .cwd = dir, .timeout = HEAVY_TIMEOUT }
     ran :: run_command([binary] + args, options) else panic(ran.message())

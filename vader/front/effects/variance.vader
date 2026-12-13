@@ -93,8 +93,8 @@ note_widened :: fn(
 /// @param index      the paths the facts name, and the set of a callee nothing is
 ///                   known of.
 settle_widenings :: fn(
-    widenings: PendingWidening[*],
-    facts: ParamEffects[*][*],
+    widenings: PendingWidening[],
+    facts: ParamEffects[*][],
     index: CalleeIndex,
 ) -> WideningSite[*] {
     out: WideningSite[*]: []
@@ -107,7 +107,7 @@ settle_widenings :: fn(
 // The site with its verdict, the worst over its targets.
 widening_outcome :: fn(
     w: PendingWidening,
-    facts: ParamEffects[*][*],
+    facts: ParamEffects[*][],
     any: ParamEffects,
 ) -> WideningSite {
     for target in w.targets {

@@ -52,7 +52,7 @@ join_branch_types :: fn(
 settle_branch :: fn(
     value: AST.Expr,
     t: Type,
-    siblings: Type[*],
+    siblings: Type[],
     typed: TypedProgram,
     diags: Diagnostic[*],
 ) -> Type {
@@ -310,7 +310,7 @@ push_one_narrow :: fn(
 
 // Unwind in reverse (LIFO) so stacked pushes on the same slot restore cleanly.
 // Shared by the then and else sides: a pushed record carries everything needed.
-pop_narrows :: fn(pushed: PushedNarrow[*], typed: TypedProgram) -> void {
+pop_narrows :: fn(pushed: PushedNarrow[], typed: TypedProgram) -> void {
     for k in 0..<pushed.len() {
         rec :: pushed[pushed.len() - 1 - k]
         if rec.field_key == "" { pop_narrow(typed, rec.sym_id, rec.prev) }

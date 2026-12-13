@@ -136,7 +136,7 @@ span_text :: fn(state: ServerState, span: Span) -> string =
 /// @param loaded    the modules already in the document's project, by name.
 /// @return          the module names, each once, in walk order.
 export modules_mentioning :: fn(
-    state: ServerState, roots: IncludePath[*], name: string, spelling: string,
+    state: ServerState, roots: IncludePath[], name: string, spelling: string,
     loaded: Map<string, LoadedModule>,
 ) -> string[*] =
     // Nothing to learn from a module the document's project already holds.
@@ -154,7 +154,7 @@ export modules_mentioning :: fn(
 /// @param state   the server state, whose overlay is read before the disk.
 /// @param roots   the roots to search.
 /// @param module  the module imported.
-export modules_spelling :: fn(state: ServerState, roots: IncludePath[*], module: string) -> string[*] {
+export modules_spelling :: fn(state: ServerState, roots: IncludePath[], module: string) -> string[*] {
     spelling :: "\"${module}\""
     return modules_with_a_file(state, roots, (m: string) -> m == module, (text: string) -> spelling in text)
 }
@@ -162,7 +162,7 @@ export modules_spelling :: fn(state: ServerState, roots: IncludePath[*], module:
 // The modules under `roots`, but those `skipped` keeps out, with a file whose
 // text `holds` accepts and which declares the module its folder maps to.
 modules_with_a_file :: fn(
-    state: ServerState, roots: IncludePath[*], skipped: fn(string) -> bool, holds: fn(string) -> bool,
+    state: ServerState, roots: IncludePath[], skipped: fn(string) -> bool, holds: fn(string) -> bool,
 ) -> string[*] {
     found :: Set<string> {}
     walk_module_folders(roots, (module: string, files: string[*]) -> {

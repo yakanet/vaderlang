@@ -7,10 +7,10 @@
   snippet.odd :: fn(x: i32) -> bool {  // snippet$odd
       (x % 2) == 1
   }
-  snippet.show :: fn(label: string, xs: i64[*]) -> void {  // snippet$show
+  snippet.show :: fn(label: string, xs: i64[]) -> void {  // snippet$show
       out: string = concat_2(label, ":")
       {
-          __for_arr_0: i64[*] = xs
+          __for_arr_0: i64[] = xs
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -30,10 +30,10 @@
       }
       std.console.println<string>(out)
   }
-  snippet.over_array :: fn(a: i32[*]) -> i64[*] {  // snippet$over_array
+  snippet.over_array :: fn(a: i32[]) -> i64[*] {  // snippet$over_array
       out: i64[*] = @array.reserve(@array.len(a))
       {
-          __for_arr_0: i32[*] = a
+          __for_arr_0: i32[] = a
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -99,12 +99,12 @@
       }
       return out
   }
-  snippet.split :: fn(a: i32[*]) -> i64 {  // snippet$split
+  snippet.split :: fn(a: i32[]) -> i64 {  // snippet$split
       squares: i64[*] = @array.reserve(@array.len(a))
       doubles: i64[*] = @array.reserve(@array.len(a))
       offset: i32 = 100
       {
-          __for_arr_0: i32[*] = a
+          __for_arr_0: i32[] = a
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -117,10 +117,10 @@
       }
       return squares[@array.len(squares) - i64(1)] + doubles[0]
   }
-  snippet.odd_squares :: fn(a: i32[*]) -> i64[*] {  // snippet$odd_squares
+  snippet.odd_squares :: fn(a: i32[]) -> i64[*] {  // snippet$odd_squares
       out: i64[*] = [] :i64[*]
       {
-          __for_arr_0: i32[*] = a
+          __for_arr_0: i32[] = a
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -134,10 +134,10 @@
       }
       return out
   }
-  snippet.until_big :: fn(a: i32[*]) -> i64[*] {  // snippet$until_big
+  snippet.until_big :: fn(a: i32[]) -> i64[*] {  // snippet$until_big
       out: i64[*] = [] :i64[*]
       {
-          __for_arr_0: i32[*] = a
+          __for_arr_0: i32[] = a
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

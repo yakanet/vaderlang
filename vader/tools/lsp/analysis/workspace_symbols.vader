@@ -179,7 +179,7 @@ is_lower_or_digit_byte :: fn(b: u8) -> bool = (b >= 'a' && b <= 'z') || (b >= '0
 // Whether `query` from `at` is a prefix of a word of `words` from `from`, then
 // the rest a prefix of a later word, and so on : `refsites` reads `ref` from
 // `reference` and `sites` from `sites`.
-words_match :: fn(words: string[*], from: i64, query: string, at: i64) -> bool {
+words_match :: fn(words: string[], from: i64, query: string, at: i64) -> bool {
     if at == query.byte_len() {
         return true
     }

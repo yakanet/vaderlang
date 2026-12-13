@@ -97,7 +97,7 @@
   snippet.later<u8> :: fn(start: u8, length: u8) -> u8 {  // snippet$later__u8
       start + length
   }
-  snippet.total<Hour> :: fn(lengths: Hour[*]) -> Hour {  // snippet$total__Int_in_0___23
+  snippet.total<Hour> :: fn(lengths: Hour[]) -> Hour {  // snippet$total__Int_in_0___23
       sum: Hour = {
           __in_range_0: u8 = std_core$u8$Zero$zero()
           if __in_range_0 > u8(23) {
@@ -106,7 +106,7 @@
           __in_range_0
       }
       {
-          __for_arr_1: Hour[*] = lengths
+          __for_arr_1: Hour[] = lengths
           __for_len_2: i64 = @array.len(__for_arr_1)
           __for_i_3: i64 = 0
           for __for_i_3 < __for_len_2 {

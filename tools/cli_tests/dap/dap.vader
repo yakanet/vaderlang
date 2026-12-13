@@ -40,8 +40,8 @@ hover :: fn(expression: string, frame: i64) -> string =
 debug :: fn(
     name: string,
     source: string,
-    lines: i64[*],
-    during: [string, string][*],
+    lines: i64[],
+    during: [string, string][],
     aborts: bool = false,
 ) -> JsonValue[*] {
     program :: scratch_source("dap_${name}", source)
@@ -63,7 +63,7 @@ debug :: fn(
 // ---- reading a session ----------------------------------------------------
 
 // The JSON at the end of `path` from `value`; `null` when there is none.
-json_at :: fn(value: JsonValue, path: string[*]) -> string =
+json_at :: fn(value: JsonValue, path: string[]) -> string =
     stringify(member_at(value, path) else JsonNull {})
 
 // Whether the response `response` says its request succeeded.
@@ -74,24 +74,24 @@ responds_to :: fn(frame: JsonValue, command: string) -> bool =
     string_member(frame, "type") == "response" && string_member(frame, "command") == command
 
 // The responses of `frames` to the requests `command`, in order.
-responses_to :: fn(frames: JsonValue[*], command: string) -> JsonValue[*] =
+responses_to :: fn(frames: JsonValue[], command: string) -> JsonValue[*] =
     frames.filter((f) -> responds_to(f, command)).collect()
 
 // The first response of `frames` to a request `command`; a JSON null when none
 // came.
-response_to :: fn(frames: JsonValue[*], command: string) -> JsonValue =
+response_to :: fn(frames: JsonValue[], command: string) -> JsonValue =
     responses_to(frames, command).first() else JsonNull {}
 
 // The events of `frames` named `name`, in order.
-events_named :: fn(frames: JsonValue[*], name: string) -> JsonValue[*] =
+events_named :: fn(frames: JsonValue[], name: string) -> JsonValue[*] =
     frames.filter((f) -> string_member(f, "event") == name).collect()
 
 // The first event of `frames` named `name`; a JSON null when none came.
-event_named :: fn(frames: JsonValue[*], name: string) -> JsonValue =
+event_named :: fn(frames: JsonValue[], name: string) -> JsonValue =
     events_named(frames, name).first() else JsonNull {}
 
 // What the program wrote on its stream `category`: `stdout` or `stderr`.
-written :: fn(frames: JsonValue[*], category: string) -> string {
+written :: fn(frames: JsonValue[], category: string) -> string {
     out: string[*]: []
     for e in events_named(frames, "output") {
         if body_text(e, "category") == category {
@@ -102,7 +102,7 @@ written :: fn(frames: JsonValue[*], category: string) -> string {
 }
 
 // The exit code the `exited` event of `frames` reports; -1 when none came.
-exit_code :: fn(frames: JsonValue[*]) -> i64 =
+exit_code :: fn(frames: JsonValue[]) -> i64 =
     int_at(event_named(frames, "exited"), ["body", "exitCode"])
 
 // The frames of the stack trace `response`, the innermost first.
@@ -112,15 +112,15 @@ stack_of :: fn(response: JsonValue) -> JsonValue[*] = array_at(response, ["body"
 variables_in :: fn(response: JsonValue) -> JsonValue[*] = array_at(response, ["body", "variables"])
 
 // The names of `variables`, in order.
-names_of :: fn(variables: JsonValue[*]) -> string[*] =
+names_of :: fn(variables: JsonValue[]) -> string[*] =
     variables.map(name_of).collect()
 
 // The variable `name` of `variables`; a JSON null when there is none.
-variable :: fn(variables: JsonValue[*], name: string) -> JsonValue =
+variable :: fn(variables: JsonValue[], name: string) -> JsonValue =
     variables.filter((v) -> name_of(v) == name).collect().first() else JsonNull {}
 
 // The value the variable `name` of `variables` shows; "" when there is none.
-value_of :: fn(variables: JsonValue[*], name: string) -> string =
+value_of :: fn(variables: JsonValue[], name: string) -> string =
     string_member(variable(variables, name), "value") else ""
 
 // The text member `key` of the body of `frame`; "" when there is none.
@@ -130,7 +130,7 @@ body_text :: fn(frame: JsonValue, key: string) -> string = string_at(frame, ["bo
 name_of :: fn(value: JsonValue) -> string = string_member(value, "name") else ""
 
 // The outermost frame of `stack`; a JSON null when it is empty.
-outermost :: fn(stack: JsonValue[*]) -> JsonValue = stack.last() else JsonNull {}
+outermost :: fn(stack: JsonValue[]) -> JsonValue = stack.last() else JsonNull {}
 
 // Why the `stopped` event `event` stopped the program, and on which thread, as
 // `<reason>@<thread>`.
@@ -138,11 +138,11 @@ reason_and_thread :: fn(event: JsonValue) -> string =
     "${body_text(event, "reason")}@${int_at(event, ["body", "threadId"])}"
 
 // The threads the first response to `threads` in `frames` lists.
-threads_in :: fn(frames: JsonValue[*]) -> JsonValue[*] =
+threads_in :: fn(frames: JsonValue[]) -> JsonValue[*] =
     array_at(response_to(frames, "threads"), ["body", "threads"])
 
 // The ids of the frames `stack`, in order.
-ids_of :: fn(stack: JsonValue[*]) -> string[*] = stack.map((f) -> "${int_at(f, ["id"])}").collect()
+ids_of :: fn(stack: JsonValue[]) -> string[*] = stack.map((f) -> "${int_at(f, ["id"])}").collect()
 
 // ---- tests ----------------------------------------------------------------
 

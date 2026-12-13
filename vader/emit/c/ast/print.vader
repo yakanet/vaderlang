@@ -162,7 +162,7 @@ write_signature :: fn(out: CPrinter, signature: CSignature) -> void {
 }
 
 // `parameters` separated by `, `: `void` when there is none.
-write_parameters :: fn(out: CPrinter, parameters: CParameter[*]) -> void {
+write_parameters :: fn(out: CPrinter, parameters: CParameter[]) -> void {
     if parameters.len() == 0 {
         out.append("void")
     }
@@ -201,7 +201,7 @@ write_block :: fn(out: CPrinter, block: CBlock, depth: i32) -> void = write_stat
 // `statements[from..<to]`, `depth` levels deep.
 write_statements :: fn(
     out: CPrinter,
-    statements: CStatement[*],
+    statements: CStatement[],
     from: i64,
     to: i64,
     depth: i32,
@@ -543,7 +543,7 @@ write_switch :: fn(out: CPrinter, node: CSwitch, depth: i32) -> void {
 
 // A clause's statements on its `case` line, then `break;` unless the last one
 // already leaves the switch or the clause is the switch's last.
-write_case_body :: fn(out: CPrinter, body: CCaseStatement[*], last_clause: bool) -> void {
+write_case_body :: fn(out: CPrinter, body: CCaseStatement[], last_clause: bool) -> void {
     for statement in body {
         out.append(" ")
         match statement {
@@ -692,7 +692,7 @@ write_laid_out :: fn(
 }
 
 // Whether every one of `elements` is a list, bare or designated.
-is_table :: fn(elements: CExpression[*]) -> bool {
+is_table :: fn(elements: CExpression[]) -> bool {
     for element in elements {
         listed :: if element is CDesignated { element.value } else { element }
         if listed !is CInitializerList {
@@ -704,7 +704,7 @@ is_table :: fn(elements: CExpression[*]) -> bool {
 
 // `elements` at `depth`, each followed by `,`, as many on a line as fit in
 // the line width ; one too wide for a line of its own is laid out on its own lines.
-write_filled :: fn(out: CPrinter, elements: CExpression[*], depth: i32) -> void {
+write_filled :: fn(out: CPrinter, elements: CExpression[], depth: i32) -> void {
     start :: i64(depth) * out.layout.indent_columns
     column := start
     for element in elements {
@@ -758,7 +758,7 @@ text_of :: fn(expression: CExpression) -> string {
 }
 
 // `expressions` separated by `, `.
-write_list :: fn(out: CPrinter, expressions: CExpression[*]) -> void {
+write_list :: fn(out: CPrinter, expressions: CExpression[]) -> void {
     for k in 0..<expressions.len() {
         if k > 0 {
             out.append(", ")

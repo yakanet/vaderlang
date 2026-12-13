@@ -3,7 +3,7 @@ module "snippet"
 
 import "std/console"
 
-positives_until_big :: fn(xs: i32[*]) -> Iterator<i32> {
+positives_until_big :: fn(xs: i32[]) -> Iterator<i32> {
     for x in xs {
         if x < 0 { continue }
         yield x

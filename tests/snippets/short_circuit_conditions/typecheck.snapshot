@@ -2,7 +2,7 @@
 
 ## tests/snippets/short_circuit_conditions
   FnDecl         diverge              :: fn(i32 | null, bool) -> i32
-  FnDecl         first_over           :: fn(i32[*], i32, i32) -> i64
+  FnDecl         first_over           :: fn(i32[], i32, i32) -> i64
   FnDecl         guard                :: fn(i32 | null, i32) -> i32
   FnDecl         main                 :: fn() -> i32
   FnDecl         shapes               :: fn(bool, bool, bool) -> string
@@ -138,16 +138,16 @@
   expr 42:12    IdentExpr      :: StringBuilder
   expr 47:13    CallExpr       :: i64
   expr 47:13    FieldExpr      :: fn() -> i64
-  expr 47:13    IdentExpr      :: i32[*]
+  expr 47:13    IdentExpr      :: i32[]
   expr 47:25    UnaryExpr      :: bool
   expr 47:27    BinaryExpr     :: bool
   expr 47:27    BinaryExpr     :: bool
-  expr 47:27    IdentExpr      :: i32[*]
+  expr 47:27    IdentExpr      :: i32[]
   expr 47:27    IndexExpr      :: i32
   expr 47:30    IdentExpr      :: i64
   expr 47:35    IdentExpr      :: i32
   expr 47:40    BinaryExpr     :: bool
-  expr 47:40    IdentExpr      :: i32[*]
+  expr 47:40    IdentExpr      :: i32[]
   expr 47:40    IndexExpr      :: i32
   expr 47:43    IdentExpr      :: i64
   expr 47:49    IdentExpr      :: i32
@@ -197,15 +197,15 @@
   expr 78:11    SeqLitExpr     :: i32[*]
   expr 79:13    StringLitExpr  :: string
   expr 79:16    CallExpr       :: i64
-  expr 79:16    IdentExpr      :: fn(i32[*], i32, i32) -> i64
+  expr 79:16    IdentExpr      :: fn(i32[], i32, i32) -> i64
   expr 79:27    IdentExpr      :: i32[*]
   expr 79:41    CallExpr       :: i64
-  expr 79:41    IdentExpr      :: fn(i32[*], i32, i32) -> i64
+  expr 79:41    IdentExpr      :: fn(i32[], i32, i32) -> i64
   expr 79:5     CallExpr       :: void
   expr 79:5     IdentExpr      :: fn(T) -> void
   expr 79:52    IdentExpr      :: i32[*]
   expr 79:66    CallExpr       :: i64
-  expr 79:66    IdentExpr      :: fn(i32[*], i32, i32) -> i64
+  expr 79:66    IdentExpr      :: fn(i32[], i32, i32) -> i64
   expr 79:77    IdentExpr      :: i32[*]
   expr 80:13    StringLitExpr  :: string
   expr 80:16    CallExpr       :: i32

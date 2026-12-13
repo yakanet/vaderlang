@@ -74,7 +74,7 @@ named_decl :: fn(decl: LoweredDecl, typed: TypedProject) -> NamedDecl = match de
 }
 
 named :: fn(
-    mangled: string, origin: MonoEntry, params: LoweredParam[*], typed: TypedProject,
+    mangled: string, origin: MonoEntry, params: LoweredParam[], typed: TypedProject,
 ) -> NamedDecl = NamedDecl {
     .mangled,
     .origin,
@@ -83,7 +83,7 @@ named :: fn(
 
 // A trait's key (`trait_key_of`) to its qualified name, for every trait of a
 // module some declaration was lowered from.
-trait_names :: fn(named: NamedDecl[*], typed: TypedProject) -> Map<string, string> {
+trait_names :: fn(named: NamedDecl[], typed: TypedProject) -> Map<string, string> {
     seen :: Set<string> {}
     traits :: Map<string, string> {}
     for n in named {
@@ -104,7 +104,7 @@ trait_names :: fn(named: NamedDecl[*], typed: TypedProject) -> Map<string, strin
 // `module.Receiver.name`. A static impl member names no receiver, so it keeps its
 // mangled name, as does what the lowering made up.
 qualified_name :: fn(
-    origin: MonoEntry, mangled: string, params: LoweredParam[*], typed: TypedProject,
+    origin: MonoEntry, mangled: string, params: LoweredParam[], typed: TypedProject,
 ) -> string {
     symbol :: origin.symbol
     if symbol != null && is_made_up(symbol) {

@@ -136,7 +136,7 @@ remember_tokens :: fn(state: ServerState, uri: string, data: i32[*]) -> string {
 
 // The one edit that turns `before` into `after`: what lies between their common
 // head and their common tail. Null when they are equal.
-tokens_edit :: fn(before: i32[*], after: i32[*]) -> JsonValue | null {
+tokens_edit :: fn(before: i32[], after: i32[]) -> JsonValue | null {
     shortest :: min(before.len(), after.len())
     head: i64 = 0
     for head < shortest && before[head] == after[head] {
@@ -182,7 +182,7 @@ document_tokens :: fn(idx: DocIndex, project: ProjectIdents | null) -> RawToken[
 // Derive every token's `column` + `length` from its byte offsets in the negotiated
 // encoding. Run once, after all producers have filled the offsets. This is the
 // sole place the position encoding is applied: producers stay encoding-agnostic.
-reencode_columns :: fn(out: RawToken[*], li: LineIndex) -> void {
+reencode_columns :: fn(out: RawToken[], li: LineIndex) -> void {
     for i in 0..<out.len() {
         column :: li_character(li, out[i].line, out[i].start_offset)
         out[i].column = column
@@ -202,7 +202,7 @@ collect_token_kinds :: fn(lexed: Token[*], out: RawToken[*]) -> void {
 // The semantic type of `tokens[i]`. The `!` of `!is` / `!in` is part of the
 // negated operator, so it is a keyword too: as an operator, the two halves would
 // colour differently (mirrors the `!is` / `!in` patterns in the TextMate grammar).
-semantic_type_at :: fn(tokens: Token[*], i: i64) -> TokenType | null {
+semantic_type_at :: fn(tokens: Token[], i: i64) -> TokenType | null {
     t :: tokens[i]
     negates :: i + 1 < tokens.len() && (tokens[i + 1].kind == .KwIs || tokens[i + 1].kind == .KwIn)
     if t.kind == .Bang && negates {
@@ -345,11 +345,11 @@ doc_tag_token :: fn(c: Comment, start: i64, end: i64, kind: TokenType) -> RawTok
 // `tokens` in the order `encode_delta` reads them: by line, then by column. Each
 // producer emits in source order, one after the other. Stable: tokens at one
 // position keep their order.
-in_document_order :: fn(tokens: RawToken[*]) -> RawToken[*] =
+in_document_order :: fn(tokens: RawToken[]) -> RawToken[*] =
     sort(tokens, (a, b) -> a.line < b.line || (a.line == b.line && a.column < b.column))
 
 // `tokens`, in document order, as the 5-tuples the protocol carries.
-encode_delta :: fn(tokens: RawToken[*]) -> i32[*] {
+encode_delta :: fn(tokens: RawToken[]) -> i32[*] {
     out: i32[*]: []
     previous_line: i32 = 0
     previous_column: i32 = 0

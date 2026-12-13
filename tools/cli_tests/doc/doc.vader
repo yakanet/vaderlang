@@ -33,7 +33,7 @@ DRIVER :: r"""
 
     import "toolchain/build"
 
-    build :: fn(args: string[*]) -> i32 {
+    build :: fn(args: string[]) -> i32 {
         ctx :: new_build_context(args)
         ctx.include_paths.push(".")
         ctx.add_entry("shapes", "app/main.vader")

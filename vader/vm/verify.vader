@@ -111,7 +111,7 @@ flow_to :: fn(
 
 // Record `at`'s depth, or check it against the one already recorded.
 merge :: fn(
-    f: bc.BcFunction, depth: i64[*], work: i64[*], at: i64, d: i64, from: i64,
+    f: bc.BcFunction, depth: i64[], work: i64[*], at: i64, d: i64, from: i64,
 ) -> void | VerifyError {
     if depth[at] < 0 {
         depth[at] = d

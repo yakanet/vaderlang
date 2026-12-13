@@ -133,7 +133,7 @@ declaring_context :: fn(module: string, context: ComptimeContext) -> ComptimeCon
 /// @param span       the call, for a C4001.
 evaluate_with_arguments :: fn(
     fn_decl: AST.FnDecl,
-    arguments: ComptimeValue[*],
+    arguments: ComptimeValue[],
     bindings: Map<i32, ComptimeValue>,
     context: ComptimeContext,
     span: Span,

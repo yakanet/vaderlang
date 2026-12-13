@@ -421,7 +421,7 @@ collect_tested_type :: fn(n: AST.Node, tested: AST.TypeExpr[*]) -> AST.Walk {
 /// @param late   functions of the module, their bodies attached.
 /// @param typed  the module's typed program, written in place.
 /// @param diags  receives what the bodies' typing reports.
-export check_late_bodies :: fn(late: LateFn[*], typed: TypedProgram, diags: Diagnostic[*]) -> void {
+export check_late_bodies :: fn(late: LateFn[], typed: TypedProgram, diags: Diagnostic[*]) -> void {
     typed.return_walk = ReturnWalk { .diags }
     files :: Set<string> {}
     for l in late {

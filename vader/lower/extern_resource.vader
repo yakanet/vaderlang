@@ -388,7 +388,7 @@ refused_null :: fn(fn_decl: FnDecl, index: i64 | null) -> string {
 /// @param call   the call of the import.
 /// @param after  what runs once C returned.
 /// @param span   the declaration's span.
-then_after :: fn(ctx: FnLowerCtx, call: LoweredExpr, after: LoweredStmt[*], span: Span) -> LoweredExpr {
+then_after :: fn(ctx: FnLowerCtx, call: LoweredExpr, after: LoweredStmt[], span: Span) -> LoweredExpr {
     if after.len() == 0 {
         return call
     }

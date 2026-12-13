@@ -69,7 +69,7 @@ flat_map_take_calls :: fn() -> void {
     println("flat_map.take(1), calls: ${fused} | ${calls}")
 }
 
-pairs :: fn(xs: i32[*], ys: i32[*]) -> Iterator<i32> {
+pairs :: fn(xs: i32[], ys: i32[]) -> Iterator<i32> {
     for i in 0..<xs.len() {
         yield xs[i]
         yield ys[i]

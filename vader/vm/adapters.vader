@@ -24,7 +24,7 @@ bc :: import "vader/core/bytecode"
 /// @param imp    an `@extern` import.
 /// @param types  the module type table, which says what a parameter mirrors.
 /// @return       the reason, worded to follow "extern `name`:".
-export adapter_reason :: fn(imp: bc.BcImport, types: bc.BcType[*]) -> string | null {
+export adapter_reason :: fn(imp: bc.BcImport, types: bc.BcType[]) -> string | null {
     library :: imp.library
     if library != null && library.archives.len() > 0 {
         return "its binding `${library.name}` ships static archives, which no library the interpreter opens holds"
@@ -114,7 +114,7 @@ AdapterError implements Error -> self.message
 /// @param adapted  the adapted imports (`adapted_imports`).
 /// @error          `AdapterError` when the library does not open or does not serve
 ///                 them all.
-export attach_adapters :: fn(state: VmState, path: string, adapted: i64[*]) -> void | AdapterError {
+export attach_adapters :: fn(state: VmState, path: string, adapted: i64[]) -> void | AdapterError {
     library :: ffi_open_path(path)
     if library == 0 {
         return AdapterError { .message = "cannot open `${path}`" }

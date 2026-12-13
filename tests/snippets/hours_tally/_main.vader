@@ -11,7 +11,7 @@ Hour :: Int in 0..=23
 
 LIMIT: i64: 256
 
-tally :: fn(xs: i64[*]) -> i64 {
+tally :: fn(xs: i64[]) -> i64 {
     total: i64 = 0
     for x in xs {
         if x in Hour {

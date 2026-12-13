@@ -115,7 +115,7 @@ lazy_locals_problem :: fn(case: Case, stage: Stage, lowered: string) -> string |
 
 // Why the task check answers otherwise on the `diagnostics` of `case` than the
 // header of its fixture says, or null; null too for a case with no such header.
-task_verdict_problem :: fn(case: Case, diagnostics: Diagnostic[*]) -> string | null {
+task_verdict_problem :: fn(case: Case, diagnostics: Diagnostic[]) -> string | null {
     expected :: case.expected_tasks else return null
     answered :: task_verdict(diagnostics)
     if answered == expected {
@@ -126,7 +126,7 @@ task_verdict_problem :: fn(case: Case, diagnostics: Diagnostic[*]) -> string | n
 
 // What the task check answers in `diagnostics`, as a header writes it: its codes,
 // each once, in order, or `accepted`.
-task_verdict :: fn(diagnostics: Diagnostic[*]) -> string {
+task_verdict :: fn(diagnostics: Diagnostic[]) -> string {
     codes: string[*]: []
     for d in diagnostics {
         id :: d.code.id

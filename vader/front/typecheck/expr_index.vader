@@ -237,7 +237,7 @@ index_key_expected :: fn(
 // The `Range` key of the only member of `members` taking one, when `index` is a
 // range literal ; null otherwise.
 range_literal_key :: fn(
-    index: AST.Expr, members: ImplMethod[*], target: Type, typed: TypedProgram,
+    index: AST.Expr, members: ImplMethod[], target: Type, typed: TypedProgram,
 ) -> Type | null {
     if index !is AST.RangeExpr {
         return null

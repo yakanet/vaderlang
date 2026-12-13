@@ -34,7 +34,7 @@ diagnostics_for :: fn(name: string, source: string) -> JsonValue[*] {
 }
 
 // The codes of `diagnostics` the evaluation at compile time reports, sorted.
-comptime_codes :: fn(diagnostics: JsonValue[*]) -> string {
+comptime_codes :: fn(diagnostics: JsonValue[]) -> string {
     found :: diagnostics.map(code_of).filter((c) -> c.starts_with("C")).collect()
     return sort(found, compare_ascending).join(" ")
 }

@@ -44,7 +44,7 @@
   expr 25:9     CallExpr       :: Task<i64>
   expr 25:9     IdentExpr      :: fn(fn() -> T, null | SourceLocation) -> Task<T>
   expr 27:14    CallExpr       :: (Cancelled | i64)[*]
-  expr 27:14    IdentExpr      :: fn(Task<T>[*]) -> (Cancelled | T)[*]
+  expr 27:14    IdentExpr      :: fn(Task<T>[]) -> (Cancelled | T)[*]
   expr 27:23    IdentExpr      :: Task<i64>[*]
   expr 28:17    StringLitExpr  :: string
   expr 28:20    IdentExpr      :: Cancelled | i64

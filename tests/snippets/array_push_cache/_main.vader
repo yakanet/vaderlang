@@ -71,7 +71,7 @@ with_break :: fn(n: i32) -> i32[*] {
 
 // A `break` between two pushes: the last round's first push has landed and its
 // second has not, so the length must count exactly one of them.
-break_mid :: fn(a: i32[*]) -> i32[*] {
+break_mid :: fn(a: i32[]) -> i32[*] {
     out: i32[*]: []
     for x in a {
         out.push(x)
@@ -84,7 +84,7 @@ break_mid :: fn(a: i32[*]) -> i32[*] {
 }
 
 // A `return` leaves without passing the loop's end, so it is declined.
-early_return :: fn(a: i32[*]) -> i32 {
+early_return :: fn(a: i32[]) -> i32 {
     out: i32[*]: []
     for x in a {
         if x < 0 {
@@ -245,7 +245,7 @@ len_after :: fn(n: i32) -> i32 {
 
 // A loop that runs once has no back edge, so it compiles to no loop of its own
 // and its push lands in the enclosing loop: whose body reads the length.
-one_shot :: fn(a: i32[*]) -> i32 {
+one_shot :: fn(a: i32[]) -> i32 {
     out: i32[*]: []
     seen: i64 = 0
     for x in a {
@@ -265,12 +265,12 @@ is_odd :: fn(x: i32) -> bool = x % 2 == 1
 
 collected :: fn(n: i32) -> i32[*] = (0..<n).map(triple).collect()
 
-filtered :: fn(a: i32[*]) -> i32[*] = a.filter(is_odd).map(triple).collect()
+filtered :: fn(a: i32[]) -> i32[*] = a.filter(is_odd).map(triple).collect()
 
 // `take` fuses to a `break` once `n` elements are through.
-taken :: fn(a: i32[*]) -> i32[*] = a.map(triple).take(3).collect()
+taken :: fn(a: i32[]) -> i32[*] = a.map(triple).take(3).collect()
 
-sum :: fn(a: i32[*]) -> i32 {
+sum :: fn(a: i32[]) -> i32 {
     t := 0
     for x in a {
         t = t + x
@@ -278,7 +278,7 @@ sum :: fn(a: i32[*]) -> i32 {
     return t
 }
 
-join :: fn(a: string[*]) -> string {
+join :: fn(a: string[]) -> string {
     s := ""
     for x in a {
         s = s + x + "|"

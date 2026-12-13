@@ -148,7 +148,7 @@ ranges_overlap :: fn(a: SlotRange, b: SlotRange) -> bool {
 }
 
 extend_into_loops :: fn(
-    ranges: SlotRange[*], has_range: bool[*], total_slots: i64, loops: SlotRange[*],
+    ranges: SlotRange[], has_range: bool[], total_slots: i64, loops: SlotRange[],
 ) -> bool {
     changed := false
     for s in 0..<total_slots {
@@ -175,7 +175,7 @@ extend_into_loops :: fn(
 // Linear scan to collect `(loop_pc, end_pc)` pairs. Pushes onto a
 // stack on `Block` / `Loop` / `If` ; pops on `End` and records when
 // the popped scope was a loop.
-find_loop_ranges :: fn(body: Op[*]) -> SlotRange[*] {
+find_loop_ranges :: fn(body: Op[]) -> SlotRange[*] {
     out: SlotRange[*]: []
     kinds: string[*]: []
     starts: i32[*]: []

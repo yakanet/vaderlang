@@ -30,12 +30,12 @@ driver_of :: fn(dir: string) -> string = executable_path("${dir}/build/driver/dr
 
 // What `vader` with `args` did in the project `dir`, against the toolchain of the
 // repository, with the wait a build of its driver takes.
-driven :: fn(dir: string, args: string[*]) -> ProcessResult =
+driven :: fn(dir: string, args: string[]) -> ProcessResult =
     vader_in(dir, args, [], HEAVY_TIMEOUT)
 
 // What the program `binary` did, run in `dir` with the changes `env` to its
 // environment.
-ran_in :: fn(dir: string, binary: string, env: [string, string | null][*] = []) -> ProcessResult {
+ran_in :: fn(dir: string, binary: string, env: [string, string | null][] = []) -> ProcessResult {
     ran :: run_command([binary], RunOptions { .cwd = dir, .env }) else panic(ran.message())
     return ran
 }
@@ -68,7 +68,7 @@ DRIVER_THAT_PANICS :: r"""
     import "std/abort"
     import "toolchain/build"
 
-    build :: fn(args: string[*]) -> i32 {
+    build :: fn(args: string[]) -> i32 {
         ctx :: new_build_context(args)
         ctx.add_entry("app", "src/main.vader")
         if ctx.mode() == .Build {

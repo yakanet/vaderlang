@@ -72,7 +72,7 @@ name_through :: fn(n: AST.Node, aliases: Map<string, string>, out: string[*]) ->
 ///
 /// @param decorators  the decorators to read.
 /// @param out         receives the names, one per reference.
-export collect_decorator_names :: fn(decorators: AST.Decorator[*], out: string[*]) -> void {
+export collect_decorator_names :: fn(decorators: AST.Decorator[], out: string[*]) -> void {
     for d in decorators {
         out.push(d.name)
         qualifier :: d.qualifier
@@ -115,7 +115,7 @@ referenced_name :: fn(n: AST.Node, out: string[*]) -> AST.Walk {
 ///
 /// @param decorators  the decorators of the declaration.
 /// @param name        the name it declares.
-export is_wired_root :: fn(decorators: AST.Decorator[*], name: string) -> bool {
+export is_wired_root :: fn(decorators: AST.Decorator[], name: string) -> bool {
     if name == "main" {
         return true
     }
@@ -139,7 +139,7 @@ export is_wired_root :: fn(decorators: AST.Decorator[*], name: string) -> bool {
 /// @param module_name  the module that declares it.
 export is_module_root :: fn(
     public: bool,
-    decorators: AST.Decorator[*],
+    decorators: AST.Decorator[],
     name: string,
     module_name: string,
 ) -> bool = public || is_wired_root(decorators, name) || module_name == DRIVER_MODULE && name == DRIVER_ENTRY
@@ -177,8 +177,8 @@ export register_refs :: fn(edges: Map<string, string[*]>, name: string, refs: st
 ///                      own, reached as well.
 /// @param refs_by_name  the names each name references (`register_refs`).
 export bfs_reachable :: fn(
-    root_names: string[*],
-    seed_refs: string[*],
+    root_names: string[],
+    seed_refs: string[],
     refs_by_name: Map<string, string[*]>,
 ) -> Set<string> {
     reachable :: Set<string> {}

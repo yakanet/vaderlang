@@ -60,7 +60,7 @@ Translation :: struct {
 ///                    run: an op with no register form, or an operand past its
 ///                    encoding (`pack_operands`).
 translate_module :: fn(
-    module: bc.BytecodeModule, facts: FunctionTags[*], debug: bool,
+    module: bc.BytecodeModule, facts: FunctionTags[], debug: bool,
 ) -> RegModule | VerifyError {
     functions: RegFunction[*]: [] * module.functions.len()
     ridden :: nominal_tags(module.types)
@@ -450,7 +450,7 @@ void_constant :: fn(t: Translation, pc: i64) -> void {
 
 // The tags of the scalars a `NominalVal` of `types` may ride: those of its
 // `BcNominal` rows, and of its scalar rows a `retag` wraps (`rides_wrapped`).
-nominal_tags :: fn(types: bc.BcType[*]) -> u8 {
+nominal_tags :: fn(types: bc.BcType[]) -> u8 {
     out: u8 = 0
     for t in types.filter(is_wrapping_row) {
         out = out | tags_of_val(bc.class_of_row(t))
@@ -865,7 +865,7 @@ reset_stack :: fn(t: Translation, depth: i64) -> void {
 }
 
 // Return the values on top of the stack, each truncated to its own class.
-return_many :: fn(t: Translation, pc: i64, results: bc.ValType[*]) -> void {
+return_many :: fn(t: Translation, pc: i64, results: bc.ValType[]) -> void {
     flush(t, pc)
     count :: results.len()
     first :: t.stack.len() - count

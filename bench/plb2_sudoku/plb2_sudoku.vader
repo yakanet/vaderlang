@@ -82,7 +82,7 @@ sd_genmat :: fn() -> SdAux {
     return SdAux { .r = r_table, .c = c_table }
 }
 
-sd_update_forward :: fn(aux: SdAux, sr: i8[*], sc: u8[*], r: u16) -> i64 {
+sd_update_forward :: fn(aux: SdAux, sr: i8[], sc: u8[], r: u16) -> i64 {
     c_table :: aux.c
     r_table :: aux.r
     min: u8 = 10
@@ -114,7 +114,7 @@ sd_update_forward :: fn(aux: SdAux, sr: i8[*], sc: u8[*], r: u16) -> i64 {
     return (i64(min) << 16) | i64(min_c)
 }
 
-sd_update_revert :: fn(aux: SdAux, sr: i8[*], sc: u8[*], r: u16) -> void {
+sd_update_revert :: fn(aux: SdAux, sr: i8[], sc: u8[], r: u16) -> void {
     c_table :: aux.c
     r_table :: aux.r
     rows :: i64(r) * 4
@@ -138,7 +138,7 @@ sd_update_revert :: fn(aux: SdAux, sr: i8[*], sc: u8[*], r: u16) -> void {
     }
 }
 
-sd_solve :: fn(aux: SdAux, s: u8[*], tally: Tally) -> void {
+sd_solve :: fn(aux: SdAux, s: u8[], tally: Tally) -> void {
     r_table :: aux.r
     sr: i8[*]: [0] * 729
     cr: i8[*]: [0] * 81

@@ -4,10 +4,10 @@
   StructDecl     Cat                  :: Cat
   StructDecl     Dog                  :: Dog
   FnDecl         main                 :: fn() -> i32
-  FnDecl         total_tricks         :: fn((Cat | Dog)[*]) -> i32
+  FnDecl         total_tricks         :: fn((Cat | Dog)[]) -> i32
   expr 16:14    CallExpr       :: Iterator<Dog>
   expr 16:14    FieldExpr      :: fn() -> Iterator<Dog>
-  expr 16:14    IdentExpr      :: (Cat | Dog)[*]
+  expr 16:14    IdentExpr      :: (Cat | Dog)[]
   expr 17:14    FieldExpr      :: i32
   expr 17:14    IdentExpr      :: Dog
   expr 17:9     BinaryExpr     :: i32
@@ -32,7 +32,7 @@
   expr 25:41    StringLitExpr  :: string
   expr 26:13    StringLitExpr  :: string
   expr 26:23    CallExpr       :: i32
-  expr 26:23    IdentExpr      :: fn((Cat | Dog)[*]) -> i32
+  expr 26:23    IdentExpr      :: fn((Cat | Dog)[]) -> i32
   expr 26:36    IdentExpr      :: (Cat | Dog)[*]
   expr 26:5     CallExpr       :: void
   expr 26:5     IdentExpr      :: fn(T) -> void

@@ -55,7 +55,7 @@ Options :: struct {
     views: string[*] = []
 }
 
-read_options :: fn(args: string[*]) -> Options {
+read_options :: fn(args: string[]) -> Options {
     o :: Options {}
     for i in 1..<args.len() {
         a :: args[i]
@@ -96,13 +96,13 @@ compiler_of :: fn(o: Options) -> string {
 AST_FLAGS :: ["-fsyntax-only", "-Xclang", "-ast-dump=json"]
 
 // The JSON AST of a unit that includes every header.
-ast_of :: fn(o: Options, target: string[*]) -> string | null = run_compiler(o, target, AST_FLAGS)
+ast_of :: fn(o: Options, target: string[]) -> string | null = run_compiler(o, target, AST_FLAGS)
 
 // The macros `--macros` and `--only` select among `defines`, and the size of
 // each record the functions of `v` lend as bytes, as the compiler evaluates
 // them (`macros.vader`); `with_probe` tells the two apart. The probe is dumped
 // alone: the AST of the headers is not dumped again.
-probed :: fn(o: Options, target: string[*], defines: string, v: View) -> CMacro[*] | null {
+probed :: fn(o: Options, target: string[], defines: string, v: View) -> CMacro[*] | null {
     names :: macro_names(defines, o.macro_prefixes, o.only)
         + buffers_of(v).map(key -> size_expression(v.translator, key)).collect()
     if names.is_empty() {
@@ -121,7 +121,7 @@ probed :: fn(o: Options, target: string[*], defines: string, v: View) -> CMacro[
 
 // `v` with what `probed` evaluated: its macros, and the size of each record its
 // functions lend as bytes.
-with_probe :: fn(v: View, values: CMacro[*]) -> View {
+with_probe :: fn(v: View, values: CMacro[]) -> View {
     buffer_of :: Map<string, string> {}
     for key in buffers_of(v) {
         buffer_of[size_expression(v.translator, key)] = key
@@ -169,7 +169,7 @@ BUILD_PRELUDE :: """
 
 // What `flags` make the compiler write for a unit that includes every header,
 // read for the target `target` selects (`target_flags`).
-run_compiler :: fn(o: Options, target: string[*], flags: string[*]) -> string | null {
+run_compiler :: fn(o: Options, target: string[], flags: string[]) -> string | null {
     r :: compiled(o, target, flags, "") else return null
     if r.exit != 0 {
         eprintln(r.stderr)
@@ -179,7 +179,7 @@ run_compiler :: fn(o: Options, target: string[*], flags: string[*]) -> string | 
 }
 
 // The compiler run on a unit that includes every header, then holds `after`.
-compiled :: fn(o: Options, target: string[*], flags: string[*], after: string) -> ProcessResult | null {
+compiled :: fn(o: Options, target: string[], flags: string[], after: string) -> ProcessResult | null {
     headers :: o.headers.map(h -> "#include ${included(h)}\n").collect().join("")
     source :: BUILD_PRELUDE + headers + after
     argv: string[*]: [compiler_of(o), BUILD_STANDARD]
@@ -267,7 +267,7 @@ kept :: fn(o: Options, f: CFunction) -> bool {
 // Whether `file` is one of the headers `--from` names.
 declared_in :: fn(o: Options, file: string) -> bool = o.from.any_match(h -> file.ends_with(h))
 
-main :: fn(args: string[*]) -> i32 {
+main :: fn(args: string[]) -> i32 {
     run :: run_of(args) else return 1
     o :: run.options
     if o.dump != "" && o.targets.len() > 1 {
@@ -324,7 +324,7 @@ Run :: struct {
 // The folders the module records are relative to the module's own folder, as
 // the `include` of a `CLibrary` is: written so from the folders given, read
 // back against it.
-run_of :: fn(args: string[*]) -> Run | null {
+run_of :: fn(args: string[]) -> Run | null {
     given :: args[1..<args.len()]
     options :: read_options(args)
     if options.update == "" {
@@ -402,7 +402,7 @@ is_recorded :: fn(option: string) -> bool {
 }
 
 // Bring the module `o.update` names, `current`, up to date with `module`.
-update :: fn(o: Options, views: View[*], module: string, current: string) -> i32 {
+update :: fn(o: Options, views: View[], module: string, current: string) -> i32 {
     symbols :: Set<string> {}
     typedefs :: Map<string, string> {}
     for v in views {
@@ -477,7 +477,7 @@ local_view :: fn(o: Options, target_name: string, os: string) -> View | null {
 }
 
 // Write to `dir` what a reading on another machine needs.
-dumped :: fn(dir: string, ast: string, defines: string, macros: CMacro[*], header: Header) -> bool {
+dumped :: fn(dir: string, ast: string, defines: string, macros: CMacro[], header: Header) -> bool {
     made :: create_dir(dir) else {
         eprintln("cannot create ${dir}: ${made.msg}")
         return false

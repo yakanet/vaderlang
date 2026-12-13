@@ -230,7 +230,7 @@ emit_for_pattern_destructure :: fn(
     return out
 }
 
-build_body_stmts :: fn(bind_stmts: LoweredStmt[*], user_body: LoweredBlock) -> LoweredStmt[*] {
+build_body_stmts :: fn(bind_stmts: LoweredStmt[], user_body: LoweredBlock) -> LoweredStmt[*] {
     out: LoweredStmt[*]: []
     out.push_all(bind_stmts)
     for stmt in user_body.stmts { out.push(stmt) }
@@ -605,7 +605,7 @@ walk_enum_values :: fn(
     for_stmt: AST.ForStmt,
     in_form: AST.InFor,
     walked: EnumType,
-    values: i64[*],
+    values: i64[],
     var_type: Type,
 ) -> LoweredStmt | null {
     span :: for_stmt.span

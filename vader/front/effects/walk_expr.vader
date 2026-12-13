@@ -239,7 +239,7 @@ passes_receiver :: fn(
 }
 
 // The one argument of a conversion.
-single :: fn(args: (i64 | null)[*]) -> i64 | null {
+single :: fn(args: (i64 | null)[]) -> i64 | null {
     if args.len() == 1 {
         return args[0]
     }

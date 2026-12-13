@@ -102,7 +102,7 @@ build_call_graph :: fn(p: CFGProject) -> CallGraph {
 /// @param p      the CFG ; read only.
 /// @param roots  mangled names of functions of `p`.
 /// @return       one set per root, in order; empty for a root `p` does not define.
-export functions_run_from :: fn(p: CFGProject, roots: string[*]) -> Set<string>[*] {
+export functions_run_from :: fn(p: CFGProject, roots: string[]) -> Set<string>[*] {
     calls :: build_call_graph(p)
     node_of :: Map<string, i32> {}
     for i in 0..<calls.nodes.len() {

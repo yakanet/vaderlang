@@ -51,7 +51,7 @@ import "vader/support/target"
 export add_document :: fn(
     project: LoadedProject,
     entry_path: string,
-    include_path_flags: string[*],
+    include_path_flags: string[],
     overlay: Map<string, string>,
 ) -> string | null {
     ctx :: project.state else return null
@@ -316,7 +316,7 @@ export module_of_file :: fn(project: LoadedProject, path: string) -> string | nu
 ///
 /// @param project  a load.
 /// @param ids      module ids of the load.
-export readers_of :: fn(project: LoadedProject, ids: string[*]) -> string[*] {
+export readers_of :: fn(project: LoadedProject, ids: string[]) -> string[*] {
     readers :: Map<string, string[*]> {}
     for [m, targets] in module_dependencies(project) {
         for t in targets {
@@ -436,7 +436,7 @@ read_of :: fn(ctx: LoadState, id: string) -> DeferredModule | null {
 }
 
 // The modules the imports of `sources` name, as the load resolved them.
-imported_modules :: fn(ctx: LoadState, sources: SourceFile[*]) -> DiscoveredModule[*] {
+imported_modules :: fn(ctx: LoadState, sources: SourceFile[]) -> DiscoveredModule[*] {
     out: DiscoveredModule[*]: []
     for edge in import_paths_of(sources) {
         out.push(ctx.index[edge.path] else continue)
@@ -511,13 +511,13 @@ abandoned :: fn(change: LoadChange) -> void {
 }
 
 // Whether two lists of import paths name the same modules.
-same_imports :: fn(a: ImportPath[*], b: ImportPath[*]) -> bool {
+same_imports :: fn(a: ImportPath[], b: ImportPath[]) -> bool {
     left :: imported_paths(a)
     right :: imported_paths(b)
     return left.len() == right.len() && b.all_match((edge) -> edge.path in left)
 }
 
-imported_paths :: fn(edges: ImportPath[*]) -> Set<string> {
+imported_paths :: fn(edges: ImportPath[]) -> Set<string> {
     paths :: Set<string> {}
     for edge in edges {
         paths.add(edge.path)
@@ -527,7 +527,7 @@ imported_paths :: fn(edges: ImportPath[*]) -> Set<string> {
 
 // The roots `paths` of a load as one key, the namespace of its entry left out
 // (`include_paths` puts it first).
-roots_key :: fn(paths: IncludePath[*]) -> string {
+roots_key :: fn(paths: IncludePath[]) -> string {
     plain :: paths[min(1, paths.len())..<paths.len()]
     return plain.map((p) -> "${p.dir}|${p.prefix}|${p.origin}|${p.merge}").collect().join("\n")
 }

@@ -2,7 +2,7 @@
 
 ## tests/snippets/trait_static_member
   TraitDecl      A                    :: A
-  FnDecl         areas                :: fn(Shape[*]) -> i32
+  FnDecl         areas                :: fn(Shape[]) -> i32
   TraitDecl      B                    :: B
   FnDecl         build                :: fn(i32) -> S
   FnDecl         is_zero              :: fn(Limbs) -> bool
@@ -90,7 +90,7 @@
   expr 71:12    BinaryExpr     :: bool
   expr 71:12    IdentExpr      :: u32
   expr 71:9     IfExpr         :: void
-  expr 80:14    IdentExpr      :: Shape[*]
+  expr 80:14    IdentExpr      :: Shape[]
   expr 81:14    CallExpr       :: i32
   expr 81:14    FieldExpr      :: fn() -> i32
   expr 81:14    IdentExpr      :: Shape
@@ -118,7 +118,7 @@
   expr 92:5     FieldExpr      :: fn(Shape) -> void
   expr 92:5     IdentExpr      :: Shape[*]
   expr 93:13    CallExpr       :: i32
-  expr 93:13    IdentExpr      :: fn(Shape[*]) -> i32
+  expr 93:13    IdentExpr      :: fn(Shape[]) -> i32
   expr 93:19    IdentExpr      :: Shape[*]
   expr 93:5     CallExpr       :: void
   expr 93:5     IdentExpr      :: fn(T) -> void

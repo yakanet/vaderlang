@@ -66,7 +66,7 @@ talking :: fn() -> Talk | null {
 
 // What `curl` printed, run with `flags` on the targets `targets` of the server
 // of `talk`, in one run.
-asked :: fn(talk: Talk, flags: string[*], targets: string[*]) -> string {
+asked :: fn(talk: Talk, flags: string[], targets: string[]) -> string {
     argv: string[*]: [CURL, "--silent", "--show-error", "--max-time", "20"]
     argv.push_all(flags)
     for target in targets {

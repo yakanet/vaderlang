@@ -3,13 +3,13 @@
 ## tests/snippets/elapsed_millis
   ConstDecl      Hour                 :: type
   FnDecl         is_morning           :: fn(Hour) -> bool
-  FnDecl         main                 :: fn(string[*]) -> i32
+  FnDecl         main                 :: fn(string[]) -> i32
   expr 16:37    BinaryExpr     :: bool
   expr 16:37    IdentExpr      :: Hour
   expr 19:13    BinaryExpr     :: i64
   expr 19:13    CallExpr       :: i64
   expr 19:13    FieldExpr      :: fn() -> i64
-  expr 19:13    IdentExpr      :: string[*]
+  expr 19:13    IdentExpr      :: string[]
   expr 20:14    IdentExpr      :: Hour
   expr 20:5     IfExpr         :: void
   expr 20:8     BinaryExpr     :: bool
@@ -41,7 +41,7 @@
   expr 31:12    IdentExpr      :: type
   expr 31:15    CallExpr       :: i64
   expr 31:15    FieldExpr      :: fn() -> i64
-  expr 31:15    IdentExpr      :: string[*]
+  expr 31:15    IdentExpr      :: string[]
   expr 32:14    RangeExpr      :: Range<u8>
   expr 32:5     IfExpr         :: void
   expr 32:8     BinaryExpr     :: bool
@@ -58,13 +58,13 @@
   expr 39:16    IdentExpr      :: type
   expr 39:20    CallExpr       :: i64
   expr 39:20    FieldExpr      :: fn() -> i64
-  expr 39:20    IdentExpr      :: string[*]
+  expr 39:20    IdentExpr      :: string[]
   expr 40:18    BinaryExpr     :: i32
   expr 40:18    CallExpr       :: i32
   expr 40:18    IdentExpr      :: type
   expr 40:22    CallExpr       :: i64
   expr 40:22    FieldExpr      :: fn() -> i64
-  expr 40:22    IdentExpr      :: string[*]
+  expr 40:22    IdentExpr      :: string[]
   expr 41:17    RangeExpr      :: Range<u32>
   expr 41:26    BinaryExpr     :: bool
   expr 41:26    IdentExpr      :: i32

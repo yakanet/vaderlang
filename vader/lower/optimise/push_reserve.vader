@@ -30,7 +30,7 @@ import "vader/lower/ir"
 /// sees a reserved array as the fresh array it is.
 ///
 /// @param stmts  the block's statements so far ; the `let`s are rewritten in place.
-export reserve_push_tail :: fn(stmts: LoweredStmt[*]) -> void {
+export reserve_push_tail :: fn(stmts: LoweredStmt[]) -> void {
     n :: stmts.len()
     if n < 2 || stmts[n - 2] !is LoweredLet {
         return
@@ -117,7 +117,7 @@ names_local :: fn(e: LoweredExpr, symbol: Symbol) -> bool =
 is_int_lit :: fn(e: LoweredExpr, value: i64) -> bool = e is LoweredIntLit && e.value == value
 
 // The `let` among `lets` that defines `symbol`.
-defining_let :: fn(lets: LoweredLet[*], symbol: Symbol) -> LoweredLet | null {
+defining_let :: fn(lets: LoweredLet[], symbol: Symbol) -> LoweredLet | null {
     for l in lets {
         if l.symbol.id == symbol.id {
             return l
@@ -238,7 +238,7 @@ count_lit :: fn(value: i64, span: Span) -> LoweredExpr = LoweredIntLit {
 // and an array's length are the values a counter loop starts from or runs to ;
 // a call may not be re-run early. Read early, a value some `let` in between does
 // change only mis-sizes the capacity.
-hoisted :: fn(e: LoweredExpr, lets: LoweredLet[*]) -> LoweredExpr | null {
+hoisted :: fn(e: LoweredExpr, lets: LoweredLet[]) -> LoweredExpr | null {
     if e is LoweredIntLit {
         return e
     }

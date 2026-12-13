@@ -591,8 +591,7 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "string"
-              },
-              "suffix": "[*]"
+              }
             },
             "defaultValue": null,
             "variadic": false

@@ -116,7 +116,7 @@ export listed_tests :: fn(entry: TestEntry, diagnostics: Diagnostic[*]) -> Disco
 }
 
 // The tests `declared` of the module of `entry`, each at its rank.
-discovered :: fn(entry: TestEntry, declared: DeclaredTest[*]) -> DiscoveredTest[*] {
+discovered :: fn(entry: TestEntry, declared: DeclaredTest[]) -> DiscoveredTest[*] {
     tests: DiscoveredTest[*]: []
     for [test, rank] in declared.indexed() {
         tests.push(DiscoveredTest {

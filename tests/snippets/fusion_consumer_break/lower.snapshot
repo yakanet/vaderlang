@@ -238,7 +238,7 @@
           std.core.finish_buffer(__buf_6, __off_7)
       } :string)
   }
-  snippet.pairs :: fn(xs: i32[*], ys: i32[*]) -> Iterator<i32> {  // snippet$pairs
+  snippet.pairs :: fn(xs: i32[], ys: i32[]) -> Iterator<i32> {  // snippet$pairs
       return $genstate_pairs {
           .s0 = xs,
           .s1 = ys,
@@ -250,8 +250,8 @@
   snippet.two_yields_break :: fn() -> void {  // snippet$two_yields_break
       fused: i32 = 0
       {
-          xs: i32[*] = [1, 2] :i32[*]
-          ys: i32[*] = [3, 4] :i32[*]
+          xs: i32[] = [1, 2] :i32[]
+          ys: i32[] = [3, 4] :i32[]
           $leave88: {
               {
                   i: i64 = 0
@@ -267,7 +267,7 @@
           }
       }
       lazy: i32 = 0
-      it: Iterator<i32> = snippet.pairs([1, 2] :i32[*], [3, 4] :i32[*])
+      it: Iterator<i32> = snippet.pairs([1, 2] :i32[], [3, 4] :i32[])
       {
           __iter_0: Iterator<i32> = it
           for {
@@ -690,8 +690,8 @@
   snippet.generator_break_by_name :: fn() -> void {  // snippet$generator_break_by_name
       fused: i32 = 0
       {
-          xs: i32[*] = [1, 2] :i32[*]
-          ys: i32[*] = [3, 4] :i32[*]
+          xs: i32[] = [1, 2] :i32[]
+          ys: i32[] = [3, 4] :i32[]
           $leave218: {
               {
                   i: i64 = 0
@@ -734,7 +734,7 @@
           }
       }
       lazy: i32 = 0
-      it: Iterator<i32> = snippet.pairs([1, 2] :i32[*], [3, 4] :i32[*])
+      it: Iterator<i32> = snippet.pairs([1, 2] :i32[], [3, 4] :i32[])
       {
           __iter_3: Iterator<i32> = it
           v: for {
@@ -789,7 +789,7 @@
       @cell(__env_0.cap_0) = @cell(__env_0.cap_0) + 1
       return snippet.spread(x)
   }
-  snippet$$genstate_pairs :: struct { s0: i32[*], s1: i32[*], s2: i64, s3: i64, state: i32 }
+  snippet$$genstate_pairs :: struct { s0: i32[], s1: i32[], s2: i64, s3: i64, state: i32 }
   snippet$$genstate_pairs$Iterator$next :: fn(self: $genstate_pairs) -> i32 | Stop {
       dispatch$: for {
           if __self_1.state == 0 {

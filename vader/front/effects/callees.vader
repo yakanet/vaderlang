@@ -522,7 +522,7 @@ per_instance_trait :: fn(index: CalleeIndex, callee: DirectFn) -> string[*] {
     return [entry.trait_key]
 }
 
-each_targets :: fn(index: CalleeIndex, callees: Callee[*]) -> CallTarget[*] =
+each_targets :: fn(index: CalleeIndex, callees: Callee[]) -> CallTarget[*] =
     callees.flat_map((c) -> index.targets_of(c)).collect()
 
 // What running `decl` does: its node, or what it does without a body. A

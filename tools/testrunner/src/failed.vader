@@ -33,7 +33,7 @@ read_record :: fn() -> string[*] {
     return text.lines().filter((line) -> line != "").collect()
 }
 
-write_record :: fn(lines: string[*]) -> void {
+write_record :: fn(lines: string[]) -> void {
     written :: write_file(FAILED_FILE, lines.map((line) -> "${line}\n").collect().join(""))
     if written is IOError {
         eprintln("testrunner: ${FAILED_FILE}: ${written.msg}")
@@ -42,7 +42,7 @@ write_record :: fn(lines: string[*]) -> void {
 
 // The record after a run of `cases` that found `failing`: those lines, and of
 // the `previous` record the stages the run did not run again.
-next_record :: fn(previous: string[*], cases: Case[*], failing: string[*]) -> string[*] {
+next_record :: fn(previous: string[], cases: Case[], failing: string[*]) -> string[*] {
     if previous.len() == 0 {
         return failing
     }
@@ -58,7 +58,7 @@ next_record :: fn(previous: string[*], cases: Case[*], failing: string[*]) -> st
 }
 
 // The cases of `cases` that `record` names, each narrowed to its recorded stages.
-recorded_cases :: fn(cases: Case[*], record: string[*]) -> Case[*] {
+recorded_cases :: fn(cases: Case[], record: string[]) -> Case[*] {
     named :: Set<string> {}
     named.add_all(record)
     out: Case[*]: []

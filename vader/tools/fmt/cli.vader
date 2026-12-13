@@ -83,7 +83,7 @@ collect_files :: fn(root: string, out: string[*]) -> void {
 ///   run_fmt(["src/main.vader"], false, false)   // formats in place, returns 0
 ///   run_fmt(["lib/"], true, false)              // returns 1 if any file would change
 ///   run_fmt(["foo.vader"], false, true)         // prints the formatted file
-export run_fmt :: fn(paths: string[*], check: bool, stdout: bool) -> i32 {
+export run_fmt :: fn(paths: string[], check: bool, stdout: bool) -> i32 {
     // `--check` and `--stdout` are mutually exclusive in effect; `--stdout`
     // wins, matching the old `parse_args` where the last flag seen set the mode.
     mode :: if stdout {

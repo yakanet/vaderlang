@@ -16,7 +16,7 @@ import "vader/front/resolver"
 // equivalent types always match. Returns null for a blanket / generic receiver
 // (`T implements ...`, `T[] implements ...`): their overlap rules are subtler than
 // concrete-vs-concrete, so they're left unchecked for now.
-coherence_key :: fn(for_ty: Type, trait_key: string, args: Type[*]) -> string | null {
+coherence_key :: fn(for_ty: Type, trait_key: string, args: Type[]) -> string | null {
     if type_contains_type_param(for_ty) {
         return null
     }
@@ -168,7 +168,7 @@ may_coincide :: fn(a: Type, b: Type) -> bool {
     }
 }
 
-may_coincide_each :: fn(a: Type[*], b: Type[*]) -> bool {
+may_coincide_each :: fn(a: Type[], b: Type[]) -> bool {
     if a.len() != b.len() {
         return false
     }

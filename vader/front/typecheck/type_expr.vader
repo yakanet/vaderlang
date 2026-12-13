@@ -222,7 +222,7 @@ through_trait_aliases :: fn(t: Type, resolved: ResolvedModule) -> Type {
 // Substitute an alias's type-params with the call-site's args.
 // `Maybe<T> :: T | null` instantiated as `Maybe(i32)` walks the
 // alias body and replaces every `TypeParam<T>` with `i32`.
-substitute_alias_args :: fn(t: Type, params: TypeParamType[*], args: Type[*]) -> Type {
+substitute_alias_args :: fn(t: Type, params: TypeParamType[], args: Type[]) -> Type {
     bindings :: Map<i32, Type> {}
     for i in 0..<min(params.len(), args.len()) {
         bindings[params[i].symbol.id] = args[i]
@@ -252,7 +252,7 @@ instance_of_named :: fn(target: Symbol, args: Type[*], resolved: ResolvedModule)
 
 // What the alias `target` stands for at `args`, its parameters substituted, one
 // alias deep ; null when `target` is no alias.
-alias_instance :: fn(target: Symbol, args: Type[*], resolved: ResolvedModule) -> Type | null {
+alias_instance :: fn(target: Symbol, args: Type[], resolved: ResolvedModule) -> Type | null {
     aliased :: resolved.alias_types[target.id] else return null
     params :: resolved.alias_params[target.id] else return aliased
     return substitute_alias_args(aliased, params, args)
@@ -284,7 +284,7 @@ lower_call_in_type_position :: fn(
 
 // Written type arguments: a generic instance's, an impl clause's trait arguments.
 written_type_args :: fn(
-    written: AST.TypeExpr[*], resolved: ResolvedModule, diags: Diagnostic[*],
+    written: AST.TypeExpr[], resolved: ResolvedModule, diags: Diagnostic[*],
 ) -> Type[*] {
     out: Type[*]: []
     for a in written {

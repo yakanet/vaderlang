@@ -164,7 +164,7 @@ export AppliedFixes :: struct {
 ///   edit :: Edit { .span = span, .new_text = "::", .expected = ":=" }
 ///   fix :: Fix { .title = "declare it with `::`", .edits = [edit] }
 ///   apply_fixes("x := 1", "a.vader", [fix]).text   // "x :: 1"
-export apply_fixes :: fn(text: string, file: string, fixes: Fix[*]) -> AppliedFixes {
+export apply_fixes :: fn(text: string, file: string, fixes: Fix[]) -> AppliedFixes {
     taken: SettledEdit[*]: []
     applied: Fix[*]: []
     skipped: Fix[*]: []
@@ -186,7 +186,7 @@ export apply_fixes :: fn(text: string, file: string, fixes: Fix[*]) -> AppliedFi
 // The edits of `fix` settled against `text`, or null when one names another file
 // than `file`, does not settle, or overlaps one of `taken` or of the fix itself.
 settle_fix :: fn(
-    text: string, file: string, fix: Fix, taken: SettledEdit[*],
+    text: string, file: string, fix: Fix, taken: SettledEdit[],
 ) -> SettledEdit[*] | null {
     if fix_file(fix) != file {
         return null
@@ -203,7 +203,7 @@ settle_fix :: fn(
 }
 
 // Whether `edit` overlaps one of `edits`.
-overlaps_any :: fn(edits: SettledEdit[*], edit: SettledEdit) -> bool {
+overlaps_any :: fn(edits: SettledEdit[], edit: SettledEdit) -> bool {
     for e in edits {
         if overlaps(e, edit) {
             return true
@@ -218,7 +218,7 @@ overlaps :: fn(a: SettledEdit, b: SettledEdit) -> bool =
     (a.start < b.end && b.start < a.end) || a.start == b.start
 
 // `text` with `edits`, none overlapping another, applied.
-with_edits :: fn(text: string, edits: SettledEdit[*]) -> string {
+with_edits :: fn(text: string, edits: SettledEdit[]) -> string {
     sb :: StringBuilder {}
     at: i64 = 0
     for edit in sort(edits, (a, b) -> a.start < b.start) {

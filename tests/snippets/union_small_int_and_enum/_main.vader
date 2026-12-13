@@ -50,7 +50,7 @@ Plain implements Shower {
     shown :: fn(self, v: Byte) -> string = show_byte(v)
 }
 
-main :: fn(argv: string[*]) -> i32 {
+main :: fn(argv: string[]) -> i32 {
     println(show_byte(5))
     b: u8: 6
     println(show_byte(b))

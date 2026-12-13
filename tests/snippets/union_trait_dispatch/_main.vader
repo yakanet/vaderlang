@@ -33,7 +33,7 @@ f64[] implements Shape {
     area :: fn(self) -> f64 = 0.5
 }
 
-area_of :: fn(u: Sq | Circle | f64[*]) -> f64 = u.area()
+area_of :: fn(u: Sq | Circle | f64[]) -> f64 = u.area()
 
 Loud :: trait {
     loud :: fn(self) -> string
@@ -105,9 +105,9 @@ Odd implements Contains<i64> {
     contains :: fn(self, x: i64) -> bool = x % 2 == 1
 }
 
-holds :: fn(c: i64[*] | Odd, k: i64) -> bool = k in c
+holds :: fn(c: i64[] | Odd, k: i64) -> bool = k in c
 
-lacks :: fn(c: i64[*] | Odd, k: i64) -> bool = k !in c
+lacks :: fn(c: i64[] | Odd, k: i64) -> bool = k !in c
 
 holds_value :: fn(c: Contains<i64>, k: i64) -> bool = k in c
 

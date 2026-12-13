@@ -43,7 +43,7 @@ render :: fn(d: Display | null) -> string {
     return d.to_string()
 }
 
-as_poke :: fn(xs: string[*]) -> Poke = xs
+as_poke :: fn(xs: string[]) -> Poke = xs
 
 main :: fn() -> i32 {
     println(show([Tile { .id = 1 }]))

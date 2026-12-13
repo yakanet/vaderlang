@@ -61,7 +61,7 @@ export DriverNames :: struct {
 /// @param files         the files of the load a stage reads.
 /// @param project_root  the project folder; null or empty for a file on its own,
 ///                      whose records are under the working directory.
-export driver_names :: fn(files: string[*], project_root: string | null) -> DriverNames {
+export driver_names :: fn(files: string[], project_root: string | null) -> DriverNames {
     names :: DriverNames {}
     root :: normalized_path(records_folder(project_root))
     for file in files {
@@ -109,14 +109,14 @@ export request_files :: fn(request: BodyRequest) -> string[*] {
 ///
 /// @param reports  what the stage reported.
 /// @param names    how the driver named the files (`driver_names`).
-export reports_read :: fn(reports: ReportFrame[*], names: DriverNames) -> ReportFrame[*] =
+export reports_read :: fn(reports: ReportFrame[], names: DriverNames) -> ReportFrame[*] =
     reports.map((r) -> ReportFrame { ...r, .span = renamed_span(r.span, names.read) }).collect()
 
 /// `anchors` a source stage of the driver answered, named as the load names them.
 ///
 /// @param anchors  the spans the generated declarations report at.
 /// @param names    how the driver named the files (`driver_names`).
-export anchors_read :: fn(anchors: Span[*], names: DriverNames) -> Span[*] =
+export anchors_read :: fn(anchors: Span[], names: DriverNames) -> Span[*] =
     anchors.map((a) -> renamed_span(a, names.read)).collect()
 
 /// The key of the files `sources` hands the stage `stage`: equal for files that
@@ -269,7 +269,7 @@ ReplayedBodyStage implements BodyStage {
 
 // The reports a record holds as diagnostics, but for one naming no hook code: a
 // record of another compiler's codes still replays.
-replayed_diagnostics :: fn(reports: ReportFrame[*]) -> Diagnostic[*] {
+replayed_diagnostics :: fn(reports: ReportFrame[]) -> Diagnostic[*] {
     diagnostics: Diagnostic[*]: []
     for report in reports {
         d :: hook_diagnostic(report) else continue

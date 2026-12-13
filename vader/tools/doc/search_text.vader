@@ -55,7 +55,7 @@ module_header :: fn(catalog: Catalog, m: IndexModule) -> string {
 }
 
 // `entries` in full, a blank line between two.
-entries_text :: fn(ctx: TextCtx, entries: IndexEntry[*]) -> string {
+entries_text :: fn(ctx: TextCtx, entries: IndexEntry[]) -> string {
     lines: string[*]: []
     for e in entries {
         if lines.len() > 0 {
@@ -67,7 +67,7 @@ entries_text :: fn(ctx: TextCtx, entries: IndexEntry[*]) -> string {
 }
 
 // `lines` as one text, each without the blanks it ends with.
-text_of :: fn(lines: string[*]) -> string {
+text_of :: fn(lines: string[]) -> string {
     trimmed :: lines.map((line: string) -> line.right_trim()).collect()
     return trimmed.join("\n") + "\n"
 }
@@ -158,8 +158,8 @@ module_line :: fn(ctx: TextCtx, path: string) -> string =
 head_of :: fn(
     ctx: TextCtx,
     name: string,
-    signature: DocSegment[*],
-    inferred_type: DocSegment[*],
+    signature: DocSegment[],
+    inferred_type: DocSegment[],
     function: DocFunction | null,
 ) -> string {
     head :: painted_code(ctx, segments_text(signature), name)
@@ -219,7 +219,7 @@ behind :: fn(indent: string, lines: string[]) -> string[*] =
     lines.map((line: string) -> indent + line).collect()
 
 // `title`, then each of `texts` wrapped under it; nothing without texts.
-section :: fn(ctx: TextCtx, title: string, texts: string[*]) -> string[*] {
+section :: fn(ctx: TextCtx, title: string, texts: string[]) -> string[*] {
     if texts.len() == 0 {
         return []
     }
@@ -235,7 +235,7 @@ section :: fn(ctx: TextCtx, title: string, texts: string[*]) -> string[*] {
 WRAP_WIDTH: i64: 80
 
 // The list of what contains `needle`, after saying that `query` names nothing.
-list_text :: fn(ctx: TextCtx, query: string, needle: string, listed: Listed[*]) -> string {
+list_text :: fn(ctx: TextCtx, query: string, needle: string, listed: Listed[]) -> string {
     width :: widest(listed.map((l: Listed) -> l.name).collect())
     opening :: "nothing is named `${query}`; names that contain `${needle}`:"
     lines: string[*]: [painted_paragraphs(ctx, [opening])[0]]

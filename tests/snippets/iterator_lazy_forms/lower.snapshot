@@ -63,7 +63,7 @@
           .state = 9,
       }
   }
-  snippet.relay :: fn(xs: i32[*]) -> Iterator<i32> {  // snippet$relay
+  snippet.relay :: fn(xs: i32[]) -> Iterator<i32> {  // snippet$relay
       return $genstate_relay {
           .s0 = xs,
           .s1 = null,
@@ -187,8 +187,8 @@
           __off_18: i64 = 0
           __off_18 = std.core.write_string_at(__buf_17, __off_18, "zip, count: ")
           __off_18 = std.core.write_int(__buf_17, __off_18, {
-              self: i32[*] = [1, 2] :i32[*]
-              other: i32[*] = [3, 4, 5] :i32[*]
+              self: i32[] = [1, 2] :i32[]
+              other: i32[] = [3, 4, 5] :i32[]
               total: i64 = 0
               {
                   n: i64 = if @array.len(self) < @array.len(other) { @array.len(self) } else { @array.len(other) }
@@ -248,7 +248,7 @@
               }
           }
       }
-      zipped: Iterator<[i32, i32]> = std.iter.filter<[i32, i64]>(std.iter.zip<i32, i32>([1, 2, 3] :i32[*], [5, 6, 7] :i32[*]), snippet.both_odd)
+      zipped: Iterator<[i32, i32]> = std.iter.filter<[i32, i64]>(std.iter.zip<i32, i32>([1, 2, 3] :i32[], [5, 6, 7] :i32[]), snippet.both_odd)
       {
           __iter_7: Iterator<[i32, i32]> = zipped
           for {
@@ -316,7 +316,7 @@
       }
       std.console.println<string>(concat_2("local after a yield:", s))
       r: string = ""
-      rl: Iterator<i32> = snippet.relay([1, 2, 3] :i32[*])
+      rl: Iterator<i32> = snippet.relay([1, 2, 3] :i32[])
       {
           __iter_4: Iterator<i32> = rl
           for {
@@ -406,7 +406,7 @@
           }
       }
   }
-  snippet$$genstate_relay :: struct { s0: i32[*], s1: i32[*], s2: fn(i32) -> i32, s3: fn(i32) -> i32, s4: i64, s5: i64, s6: i32, s7: i32, s8: i32, s9: i32[*], s10: fn(i32) -> i32, s11: fn(i32) -> i32, s12: i64, s13: i64, s14: i32, s15: i32, s16: i32, state: i32 }
+  snippet$$genstate_relay :: struct { s0: i32[], s1: i32[], s2: fn(i32) -> i32, s3: fn(i32) -> i32, s4: i64, s5: i64, s6: i32, s7: i32, s8: i32, s9: i32[], s10: fn(i32) -> i32, s11: fn(i32) -> i32, s12: i64, s13: i64, s14: i32, s15: i32, s16: i32, state: i32 }
   snippet$$genstate_relay$Iterator$next :: fn(self: $genstate_relay) -> i32 | Stop {
       dispatch$: for {
           if __self_6.state == 0 {

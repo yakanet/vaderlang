@@ -28,7 +28,7 @@ Bc :: import "vader/core/bytecode"
 /// @param import_may_collect  per import, whether calling it can collect
 ///                            (`imports_may_collect`).
 /// @return                    per function of `fns`, whether it may.
-compute_may_alloc :: fn(fns: BcFunction[*], import_may_collect: bool[*]) -> bool[*] {
+compute_may_alloc :: fn(fns: BcFunction[], import_may_collect: bool[]) -> bool[*] {
     may_alloc :: fns.map((f) -> fn_has_direct_alloc(f, import_may_collect)).collect()
     solve_reachability(Graph { .successors = fns.map(direct_callees).collect() }, may_alloc)
     return may_alloc
@@ -53,14 +53,14 @@ fn_builds_stack_object :: fn(fn_decl: BcFunction) -> bool =
     fn_decl.body.any_match((op) -> op is Bc.StructNew && op.stack)
 
 /// True when `fn_decl` contains an op that can trigger a collection.
-fn_has_direct_alloc :: fn(fn_decl: BcFunction, import_may_collect: bool[*]) -> bool =
+fn_has_direct_alloc :: fn(fn_decl: BcFunction, import_may_collect: bool[]) -> bool =
     fn_decl.body.any_match((op) -> op_may_collect(op, import_may_collect))
 
 /// Per import, whether calling it can trigger a collection. An `@extern` or an
 /// unknown host names no service, and stays a safepoint.
 ///
 /// @param imports  the module's imports, in `call.import` index order.
-imports_may_collect :: fn(imports: BcImport[*]) -> bool[*] =
+imports_may_collect :: fn(imports: BcImport[]) -> bool[*] =
     imports.map((imp) -> service_may_collect(imp.service)).collect()
 
 // Whether an op can trigger a collection. Drives `may_alloc` -> whether the fn
@@ -72,7 +72,7 @@ imports_may_collect :: fn(imports: BcImport[*]) -> bool[*] =
 // with the runtime: an op belongs in the `true` arm iff its emitted C reaches
 // `vader_gc_alloc` (directly or transitively). A host call answers for its host:
 // `import_may_collect` holds `service_may_collect` per import.
-op_may_collect :: fn(op: Bc.Op, import_may_collect: bool[*]) -> bool = match op {
+op_may_collect :: fn(op: Bc.Op, import_may_collect: bool[]) -> bool = match op {
     is Bc.StructNew -> !op.stack
     is Bc.CallImport -> import_may_collect[op.index]
     is Bc.BufferNew | Bc.ArrayNew | Bc.ArrayPush | Bc.ArrayReserve | Bc.ArrayRepeat | Bc.ArrayPushAll | Bc.ArraySlice | Bc.BufferToString | Bc.MakeClosure | Bc.CallIndirect | Bc.VirtualCall | Bc.FnAddr -> true

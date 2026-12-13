@@ -34,7 +34,7 @@ export structure_loops :: fn(root: CBlock) -> void {
 
 // Rewrite the loops in `block`, innermost first. `exits` are the labels control
 // reaches by falling off the end of `block`.
-rewrite_block :: fn(block: CBlock, exits: string[*]) -> void {
+rewrite_block :: fn(block: CBlock, exits: string[]) -> void {
     end :: statements_end(block.body)
     for k in 0..<block.body.len() {
         statement :: block.body[k]
@@ -62,7 +62,7 @@ rewrite_block :: fn(block: CBlock, exits: string[*]) -> void {
 
 // The labels reached by falling off a statement ending on `end_label` : that
 // label, and the block's `exits` when nothing follows the statement there.
-exits_after :: fn(end_label: string, exits: string[*], falls_out: bool) -> string[*] {
+exits_after :: fn(end_label: string, exits: string[], falls_out: bool) -> string[*] {
     out: string[*]: []
     if end_label != "" {
         out.push(end_label)
@@ -101,7 +101,7 @@ push_tail_labels :: fn(block: CBlock, labels: string[*]) -> void {
 // In a loop's body, `goto <continue_label>` becomes `continue` and a `goto` to
 // one of `breaks` becomes `break`: outside any inner loop or `switch`, which
 // would take the jump for themselves.
-substitute_jumps :: fn(block: CBlock, continue_label: string, breaks: string[*]) -> void {
+substitute_jumps :: fn(block: CBlock, continue_label: string, breaks: string[]) -> void {
     for k in 0..<block.body.len() {
         statement :: block.body[k]
         if statement is CGoto {
@@ -155,7 +155,7 @@ loop_of :: fn(scope: CScope) -> CStatement {
 
 // `branch` without its closing `continue`, between the loop body's leading and
 // trailing directives.
-spliced :: fn(statements: CStatement[*], lead: i64, trail: i64, branch: CBlock) -> CBlock {
+spliced :: fn(statements: CStatement[], lead: i64, trail: i64, branch: CBlock) -> CBlock {
     body :: CBlock { .body = [] }
     body.body.push_all(statements[0..<lead])
     continuing :: statements_end(branch.body) - 1
@@ -179,7 +179,7 @@ ends_with_continue :: fn(block: CBlock) -> bool {
 is_empty :: fn(block: CBlock) -> bool = leading_directives(block.body) == block.body.len()
 
 // Whether control can fall off the end of `statements`.
-end_is_reachable :: fn(statements: CStatement[*]) -> bool {
+end_is_reachable :: fn(statements: CStatement[]) -> bool {
     tail :: tail_statement(statements) else return true
     // @partial: every other statement hands control to the next one.
     return @partial match tail {
@@ -191,13 +191,13 @@ end_is_reachable :: fn(statements: CStatement[*]) -> bool {
 }
 
 // The index just past the last statement that is not a `#line` directive.
-statements_end :: fn(statements: CStatement[*]) -> i64 = statements.len() - trailing_directives(
+statements_end :: fn(statements: CStatement[]) -> i64 = statements.len() - trailing_directives(
     statements,
     0,
 )
 
 // The last statement that is not a `#line` directive, or null.
-tail_statement :: fn(statements: CStatement[*]) -> CStatement | null {
+tail_statement :: fn(statements: CStatement[]) -> CStatement | null {
     end :: statements_end(statements)
     if end == 0 {
         return null
@@ -236,7 +236,7 @@ collect_goto_labels :: fn(block: CBlock, used: Set<string>) -> void {
 }
 
 // The labels the `goto`s of a switch clause name.
-collect_clause_labels :: fn(body: CCaseStatement[*], used: Set<string>) -> void {
+collect_clause_labels :: fn(body: CCaseStatement[], used: Set<string>) -> void {
     for statement in body.filter_is<CGoto>() {
         used.add(statement.label)
     }

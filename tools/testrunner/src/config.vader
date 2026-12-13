@@ -132,7 +132,7 @@ listed_modules :: fn(value: JsonValue | null, problems: string[*]) -> string[*] 
 run_of :: fn(
     side: string,
     value: JsonValue | null,
-    keys: string[*],
+    keys: string[],
     problems: string[*],
 ) -> RunConfig {
     if value == null {

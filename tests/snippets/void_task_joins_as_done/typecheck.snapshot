@@ -45,7 +45,7 @@
   expr 24:42    IdentExpr      :: fn(fn() -> T, null | SourceLocation) -> Task<T>
   expr 24:49    IdentExpr      :: fn() -> void
   expr 25:19    CallExpr       :: (Cancelled | void)[*]
-  expr 25:19    IdentExpr      :: fn(Task<T>[*]) -> (Cancelled | T)[*]
+  expr 25:19    IdentExpr      :: fn(Task<T>[]) -> (Cancelled | T)[*]
   expr 25:28    IdentExpr      :: Task<void>[*]
   expr 26:17    CallExpr       :: string
   expr 26:17    IdentExpr      :: fn(Cancelled | TimeoutError | void) -> string

@@ -92,7 +92,7 @@ export exprs_mention_symbol :: fn(
     return false
 }
 
-fields_mention :: fn(fields: LoweredStructLitField[*], symbol_id: i32, kinds: MentionKinds) -> bool {
+fields_mention :: fn(fields: LoweredStructLitField[], symbol_id: i32, kinds: MentionKinds) -> bool {
     for f in fields {
         if expr_mentions(f.value, symbol_id, kinds) {
             return true

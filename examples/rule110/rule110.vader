@@ -25,7 +25,7 @@ next_cell :: fn(left: i32, mid: i32, right: i32) -> i32 {
 }
 
 // The next row, built fresh from `row`.
-step :: fn(row: i32[*]) -> i32[*] {
+step :: fn(row: i32[]) -> i32[*] {
     n :: row.len()
     next: i32[*]: []
     for i in 0..<n {
@@ -38,7 +38,7 @@ step :: fn(row: i32[*]) -> i32[*] {
     return next
 }
 
-format_row :: fn(row: i32[*]) -> string {
+format_row :: fn(row: i32[]) -> string {
     sb :: StringBuilder {}
     for cell in row {
         if cell == 1 {

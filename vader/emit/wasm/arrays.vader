@@ -70,7 +70,7 @@ add_array_types :: fn(gc: GcTypes, m: Bc.BytecodeModule) -> void {
 }
 
 // Whether `t` is an array type whose elements are of the class `class`.
-stores_class :: fn(types: Bc.BcType[*], t: Bc.BcType, class: Bc.ValType) -> bool {
+stores_class :: fn(types: Bc.BcType[], t: Bc.BcType, class: Bc.ValType) -> bool {
     if t !is Bc.BcArray {
         return false
     }

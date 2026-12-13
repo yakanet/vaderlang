@@ -1,13 +1,13 @@
 # Lower
 
 ## snippet
-  snippet.case_of :: fn(argv: string[*]) -> string {  // snippet$case_of
+  snippet.case_of :: fn(argv: string[]) -> string {  // snippet$case_of
       if @array.len(argv) > i64(1) {
           return argv[1]
       }
       return "index"
   }
-  snippet.main :: fn(argv: string[*]) -> i32 {  // snippet$main
+  snippet.main :: fn(argv: string[]) -> i32 {  // snippet$main
       some: i32 = i32(@array.len(argv))
       zero: i32 = some >> 4
       xs: i32[*] = [1, 2, 3] :i32[*]

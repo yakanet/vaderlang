@@ -24,7 +24,7 @@ import "vader/pipeline"
 ///
 /// @param argv  `argv[1]` the input `.vader`, `argv[2]` the output prefix.
 /// @return      0 on success, 1 on a usage, compile or write error.
-main :: fn(argv: string[*]) -> i32 {
+main :: fn(argv: string[]) -> i32 {
     if argv.len() < 3 {
         eprintln("usage: bootstrap <input.vader> <output-prefix>")
         return 1

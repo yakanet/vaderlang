@@ -69,13 +69,13 @@ system_resolve :: fn(host: string, port: u16) -> SocketAddress[*] | IOError {
 // Have the system's resolver write the addresses of `host` into `slots`: how
 // many, or a negative code, as `vader_resolve` says.
 @target
-resolve_into :: fn(host: string, slots: u8[*]) -> i32
+resolve_into :: fn(host: string, slots: u8[]) -> i32
 
 @target(.Linux, .Darwin)
-resolve_into :: fn(host: string, slots: u8[*]) -> i32 = vader_resolve(host, slots)
+resolve_into :: fn(host: string, slots: u8[]) -> i32 = vader_resolve(host, slots)
 
 @target(.Windows)
-resolve_into :: fn(host: string, slots: u8[*]) -> i32 {
+resolve_into :: fn(host: string, slots: u8[]) -> i32 {
     if !winsock_started() {
         return RESOLVER_FAILED
     }
@@ -89,7 +89,7 @@ RESOLVER_FAILED: i32: -2
 
 // The `count` addresses the resolver wrote to `slots` for `host`, each given
 // `port`; or why there are none.
-resolved :: fn(host: string, port: u16, slots: u8[*], count: i32) -> SocketAddress[*] | IOError {
+resolved :: fn(host: string, port: u16, slots: u8[], count: i32) -> SocketAddress[*] | IOError {
     if count == 0 {
         return IOError { .msg = "`${host}` stands for no address", .kind = .NotFound }
     }

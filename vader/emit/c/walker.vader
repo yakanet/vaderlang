@@ -217,7 +217,7 @@ emit_local_decls :: fn(
 /// Declare the temp slots `tN`, bucketed like the locals ; `slot_types[N]` is
 /// the ValType of `tN`.
 emit_temporary_declarations :: fn(
-    slot_types: ValType[*],
+    slot_types: ValType[],
     prologue: CStatement[*],
     root_addrs: CExpression[*],
     raw_root_addrs: CExpression[*],
@@ -246,7 +246,7 @@ emit_temporary_declarations :: fn(
 /// diverges past 10 slots of one type.
 emit_slot_decls :: fn(
     prologue: CStatement[*],
-    vals: ValType[*],
+    vals: ValType[],
     names: string[*],
     root_addrs: CExpression[*],
     raw_root_addrs: CExpression[*],

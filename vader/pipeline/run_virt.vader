@@ -30,7 +30,7 @@ export run_virt_text :: fn(
     path: Path,
     forward: string[*],
     io: VM.ProgramIo | null,
-    sources: string[*] = [],
+    sources: string[] = [],
 ) -> i32 {
     module :: parse_virt_bc(text) else is VirtParseError {
         write_run_failure(io, module.display_virt_parse_error("vader run", path.to_native()))

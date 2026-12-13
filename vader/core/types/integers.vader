@@ -234,7 +234,7 @@ export type_bounds :: fn(t: Type) -> Interval | null {
 }
 
 // From the least to the greatest value of `runs`, sorted ; null for none.
-interval_hull :: fn(runs: Interval[*]) -> Interval | null {
+interval_hull :: fn(runs: Interval[]) -> Interval | null {
     if runs.len() == 0 {
         return null
     }

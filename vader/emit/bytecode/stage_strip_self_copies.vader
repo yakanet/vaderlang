@@ -75,7 +75,7 @@ strip_self_copies :: fn(function: BcFunction) -> BcFunction {
 // (`local.get N ; local.tee/set N`) safe to fold. The store op must NOT be a
 // branch target : a jump landing on it arrives with a foreign stack top, where
 // the store is a real write, not a self-copy.
-foldable_self_copy :: fn(body: Op[*], i: i64, n: i64, is_jump_target: bool[*]) -> bool {
+foldable_self_copy :: fn(body: Op[], i: i64, n: i64, is_jump_target: bool[]) -> bool {
     if i + 1 >= n { return false }
     if is_jump_target[i + 1] { return false }
     g :: body[i]

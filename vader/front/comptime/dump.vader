@@ -31,7 +31,7 @@ import "vader/support/text"
 /// @param project  the evaluated project, its VM-required decls baked.
 /// @param scope    in-scope module ids / prefixes (see `module_in_scope`).
 /// @return         the formatted dump, no trailing newline.
-export dump_evaluated :: fn(project: EvaluatedProject, scope: string[*]) -> string {
+export dump_evaluated :: fn(project: EvaluatedProject, scope: string[]) -> string {
     sb :: StringBuilder {}
     sb.append("# Comptime")
     module_ids :: project.modules.keys().collect().sort(compare_ascending)

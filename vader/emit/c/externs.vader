@@ -36,8 +36,8 @@ export LibraryConstant :: struct {
 ///                   when it has a name, and the headers, then one prototype per
 ///                   line followed by its Vader mangle.
 export dump_externs :: fn(
-    imports: BcImport[*],
-    types: BcType[*],
+    imports: BcImport[],
+    types: BcType[],
     constants: Map<string, LibraryConstant>,
 ) -> string {
     listed: ListedExtern[*]: []
@@ -110,7 +110,7 @@ library_owner :: fn(imp: BcImport, constant: LibraryConstant | null) -> string {
 
 // `imp` as a C prototype with its parameters named, then its Vader mangle and the
 // arguments it passes through `...`, which C names none of.
-extern_prototype :: fn(imp: BcImport, types: BcType[*]) -> string {
+extern_prototype :: fn(imp: BcImport, types: BcType[]) -> string {
     fixed :: fixed_parameters(imp)
     parameters: CParameter[*]: []
     for j in 0..<fixed {
@@ -142,7 +142,7 @@ fixed_parameters :: fn(imp: BcImport) -> i64 {
 
 // `, variadic: ` then the parameters of `imp` from `fixed` on, those it passes
 // through `...`: empty when there is none.
-variadic_arguments :: fn(imp: BcImport, types: BcType[*], fixed: i64) -> string {
+variadic_arguments :: fn(imp: BcImport, types: BcType[], fixed: i64) -> string {
     passed: string[*]: []
     for j in fixed..<imp.signature.params.len() {
         parameter :: named_parameter(imp, types, j)
@@ -155,7 +155,7 @@ variadic_arguments :: fn(imp: BcImport, types: BcType[*], fixed: i64) -> string 
 }
 
 // Parameter `j` of `imp` with its C type, and its Vader name when it has one.
-named_parameter :: fn(imp: BcImport, types: BcType[*], j: i64) -> CParameter {
+named_parameter :: fn(imp: BcImport, types: BcType[], j: i64) -> CParameter {
     type :: extern_parameter_type(imp, types, j)
     names :: imp.signature.param_names
     if j >= names.len() {

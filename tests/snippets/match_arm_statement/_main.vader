@@ -20,7 +20,7 @@ area :: fn(s: Shape) -> i32 {
 }
 
 // A statement match: assignments, `continue` and `break` on the loop.
-tally :: fn(shapes: Shape[*]) -> i32 {
+tally :: fn(shapes: Shape[]) -> i32 {
     round := 0
     square := 0
     for s in shapes {

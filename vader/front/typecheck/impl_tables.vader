@@ -232,7 +232,7 @@ trait_members :: fn(
 // `t` : the same trait, at arguments some instantiation makes equal once the generic
 // impl's own parameters take `t`'s (`Into<Iterator<T>>` at `MonType[]`).
 hides_trait_instance :: fn(
-    own: ImplMethod[*],
+    own: ImplMethod[],
     member: ImplMethod,
     t: Type,
     typed: TypedProgram,
@@ -502,7 +502,7 @@ unmet_bound_of :: fn(t: Type, impl_key: u64, typed: TypedProgram) -> UnmetBound 
 
 // The first of `bounds`, by position, that `args` leave unmet.
 first_unmet_bound :: fn(
-    args: Type[*], bounds: ArgBound[*], typed: TypedProgram,
+    args: Type[], bounds: ArgBound[], typed: TypedProgram,
 ) -> UnmetBound | null {
     for bound in bounds {
         if bound.position >= args.len() {
@@ -574,7 +574,7 @@ untagged_beside_variant :: fn(u: UnionType) -> Type | null {
     return if held > 1 { untagged } else { null }
 }
 
-all_satisfy_bound :: fn(types: Type[*], trait_key: string, typed: TypedProgram) -> bool {
+all_satisfy_bound :: fn(types: Type[], trait_key: string, typed: TypedProgram) -> bool {
     for t in types {
         if !satisfies_bound(t, trait_key, typed) {
             return false
@@ -682,7 +682,7 @@ export instances_dispatched_apart :: fn(typed: TypedProgram) -> Map<string, stri
 /// @param trait_key  the trait.
 /// @param args       its arguments, as a value or an impl names them.
 /// @param typed      reads the project's impl tables.
-export instance_dispatch_key :: fn(trait_key: string, args: Type[*], typed: TypedProgram) -> string | null =
+export instance_dispatch_key :: fn(trait_key: string, args: Type[], typed: TypedProgram) -> string | null =
     dispatched_instance_key(trait_key, args, instances_dispatched_apart(typed))
 
 /// The traits each declaration implements, by its symbol id, as a run-time `is`
@@ -736,7 +736,7 @@ trait_arg_lists_at :: fn(typed: TypedProgram, key: string, trait_key: string) ->
     return lists
 }
 
-coincides_with_any :: fn(lists: Type[*][*], args: Type[*]) -> bool {
+coincides_with_any :: fn(lists: Type[*][], args: Type[]) -> bool {
     for l in lists {
         if may_coincide_each(l, args) {
             return true

@@ -67,7 +67,7 @@ export type_intern_key :: fn(t: Type) -> string = match t {
 /// monsters opaque.
 ///
 /// @param elements  the tuple's element types, in order.
-export tuple_shape_name :: fn(elements: Type[*]) -> string {
+export tuple_shape_name :: fn(elements: Type[]) -> string {
     exact :: type_key_join(elements, "_")
     return spelled_shape(exact) else "${elements.len()}_${fnv1a_hex(exact)}"
 }
@@ -168,7 +168,7 @@ symbol_key :: fn(sym: Symbol) -> string {
 
 // A struct nested in an argument or a variant keys by its declaration, through
 // `type_intern_key`.
-type_key_join :: fn(args: Type[*], sep: string) -> string =
+type_key_join :: fn(args: Type[], sep: string) -> string =
     args.map(type_intern_key).collect().join(sep)
 
 // A struct's or trait's type arguments as its instance keys them : an enum or a
@@ -176,7 +176,7 @@ type_key_join :: fn(args: Type[*], sep: string) -> string =
 // function type, since an instance over one is its own (`instance_type`) and must
 // not share its representation's tag and vtable rows ; any other type as a value
 // of it keys. `argument_hash` and `same_argument_class` follow the same rule.
-argument_keys :: fn(args: Type[*]) -> string {
+argument_keys :: fn(args: Type[]) -> string {
     out := ""
     separator := ""
     for a in args {
@@ -306,7 +306,7 @@ symbol_hash :: fn(sym: Symbol) -> u64 {
     return mix64(mix64(FNV_OFFSET_64, sym.module_name.hash()), sym.name.hash())
 }
 
-type_args_hash :: fn(seed: u64, args: Type[*]) -> u64 {
+type_args_hash :: fn(seed: u64, args: Type[]) -> u64 {
     h := seed
     for a in args {
         h = mix64(h, type_intern_hash(a))
@@ -315,7 +315,7 @@ type_args_hash :: fn(seed: u64, args: Type[*]) -> u64 {
 }
 
 // `argument_keys` as a hash, folded as `type_args_hash` folds.
-argument_hashes :: fn(seed: u64, args: Type[*]) -> u64 {
+argument_hashes :: fn(seed: u64, args: Type[]) -> u64 {
     h := seed
     for a in args {
         h = mix64(h, argument_hash(a))
@@ -397,7 +397,7 @@ same_symbol_class :: fn(a: Symbol, b: Symbol) -> bool {
     return a.module_name == b.module_name && a.name == b.name
 }
 
-same_class_list :: fn(a: Type[*], b: Type[*]) -> bool {
+same_class_list :: fn(a: Type[], b: Type[]) -> bool {
     if a.len() != b.len() { return false }
     for i in 0..<a.len() {
         if !same_intern_class(a[i], b[i]) { return false }
@@ -405,7 +405,7 @@ same_class_list :: fn(a: Type[*], b: Type[*]) -> bool {
     return true
 }
 
-same_argument_list :: fn(a: Type[*], b: Type[*]) -> bool {
+same_argument_list :: fn(a: Type[], b: Type[]) -> bool {
     if a.len() != b.len() { return false }
     for i in 0..<a.len() {
         if !same_argument_class(a[i], b[i]) { return false }

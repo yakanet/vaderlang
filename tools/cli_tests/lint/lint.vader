@@ -43,7 +43,7 @@ STRAY_BUILD :: r"""
     import "std/console"
 
     /// Reached by nothing, and no driver entry: `app` is not `build`.
-    export build :: fn(args: string[*]) -> i32 = 7
+    export build :: fn(args: string[]) -> i32 = 7
 
     main :: fn() -> i32 {
         println("x")

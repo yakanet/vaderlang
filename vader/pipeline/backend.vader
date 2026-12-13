@@ -101,7 +101,7 @@ export module_name_from_file :: fn(file: Path) -> string = canonicalise(file).na
 ///
 /// @param loaded  the loaded project.
 /// @param scope   module display paths, from `dump_scope`.
-export in_scope_diag_files :: fn(loaded: LoadedProject, scope: string[*]) -> string[*] {
+export in_scope_diag_files :: fn(loaded: LoadedProject, scope: string[]) -> string[*] {
     out: string[*]: []
     for [id, lm] in loaded.modules {
         if module_in_scope(lm.module.display_path, scope) {
@@ -131,7 +131,7 @@ export gather_pipeline_diags :: fn(pipeline: EvaluatedPipeline) -> Diagnostic[*]
 ///
 /// @param pre    the front end's diagnostics (`CfgBytecode.pre_diags`).
 /// @param lower  the lowering's and the back end's (`CfgBytecode.lower_diags`).
-export flush_build_diags :: fn(pre: Diagnostic[*], lower: Diagnostic[*]) -> bool {
+export flush_build_diags :: fn(pre: Diagnostic[], lower: Diagnostic[]) -> bool {
     all :: pre + lower
     print_diagnostics(all)
     return !any_error_diag(all)
@@ -141,7 +141,7 @@ export flush_build_diags :: fn(pre: Diagnostic[*], lower: Diagnostic[*]) -> bool
 /// nothing when there are none.
 ///
 /// @param diagnostics  what a compile reported.
-export print_diagnostics :: fn(diagnostics: Diagnostic[*]) -> void {
+export print_diagnostics :: fn(diagnostics: Diagnostic[]) -> void {
     if diagnostics.len() > 0 {
         eprintln(diagnostics.dump_diagnostics_with_file())
     }

@@ -171,7 +171,7 @@ parsed_message :: fn(body: string) -> JsonValue | null {
 }
 
 // The ids, as JSON text, of the requests a `$/cancelRequest` of `messages` names.
-cancelled_requests :: fn(messages: JsonValue[*]) -> Set<string> {
+cancelled_requests :: fn(messages: JsonValue[]) -> Set<string> {
     out :: Set<string> {}
     for msg in messages {
         if P.method_name(msg) == "$/cancelRequest" {

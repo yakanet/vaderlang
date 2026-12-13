@@ -27,7 +27,7 @@ DOC_FORMAT_VERSION: f64: 2.0
 /// @param dir      the folder to write in, created when missing.
 /// @param modules  the documented modules.
 /// @error          `IOError` when a folder or a file cannot be written.
-export write_doc_data :: fn(dir: string, modules: DocModule[*]) -> void | IOError {
+export write_doc_data :: fn(dir: string, modules: DocModule[]) -> void | IOError {
     // Absent on a first write.
     _ :: remove(join_path(dir, STAMP_FILE))
     remove_previous_modules(dir)
@@ -81,7 +81,7 @@ remove_previous_modules :: fn(dir: string) -> void {
 
 // `index.json`: the modules, and every export, impl and member with what a list
 // shows of it.
-index_json :: fn(modules: DocModule[*]) -> JsonValue {
+index_json :: fn(modules: DocModule[]) -> JsonValue {
     module_items: JsonValue[*]: []
     entries: JsonValue[*]: []
     for m in modules {
@@ -122,7 +122,7 @@ index_entry :: fn(
     id: string,
     name: string,
     kind: string,
-    signature: DocSegment[*],
+    signature: DocSegment[],
     doc: DocSections | null,
     owner: string,
 ) -> JsonValue {
@@ -228,7 +228,7 @@ parameter_json :: fn(p: DocParameter) -> JsonValue {
 
 // A signature or a type: its segments in order, each `{ "text" }`, with the
 // `module` and the `name` of the declaration a name links to.
-segments_json :: fn(segments: DocSegment[*]) -> JsonValue = JsonArray {
+segments_json :: fn(segments: DocSegment[]) -> JsonValue = JsonArray {
     .items = segments.map(segment_json).collect(),
 }
 
@@ -285,6 +285,6 @@ summary_of :: fn(doc: DocSections | null) -> string {
 
 json_text :: fn(value: string) -> JsonValue = JsonString(value)
 
-json_texts :: fn(values: string[*]) -> JsonValue = JsonArray {
+json_texts :: fn(values: string[]) -> JsonValue = JsonArray {
     .items = values.map(json_text).collect(),
 }

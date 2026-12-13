@@ -144,7 +144,7 @@ active_stages :: fn(purpose: Purpose) -> CheckStage[*] =
 /// Whether a stage of `stages` needs the program typed.
 ///
 /// @param stages  the stages of a plan.
-needs_typing :: fn(stages: CheckStage[*]) -> bool =
+needs_typing :: fn(stages: CheckStage[]) -> bool =
     stages.any_match((stage) -> stage.describe().needs == .Typed)
 
 /// The diagnostics of the checks `.Lint` runs on `project`, compiled only as far
@@ -158,7 +158,7 @@ export lint_project :: fn(project: LoadedProject) -> Diagnostic[*] {
 }
 
 // What `stages` read of `project`: typed only when one of them needs it.
-input_for :: fn(project: LoadedProject, stages: CheckStage[*]) -> CheckInput {
+input_for :: fn(project: LoadedProject, stages: CheckStage[]) -> CheckInput {
     if !needs_typing(stages) {
         return CheckInput { .project }
     }
@@ -175,7 +175,7 @@ input_for :: fn(project: LoadedProject, stages: CheckStage[*]) -> CheckInput {
 ///
 /// @param stages  the stages, in the order their diagnostics are reported.
 /// @param input   what they read: the keys of a stage come from its grain.
-plan_checks :: fn(stages: CheckStage[*], input: CheckInput) -> Invocation[*] {
+plan_checks :: fn(stages: CheckStage[], input: CheckInput) -> Invocation[*] {
     planned :: plan_stages(stages) else panic("check stages: ${planned.message}")
     plan: Invocation[*]: []
     for stage in planned {
@@ -214,7 +214,7 @@ checked_modules :: fn(project: LoadedProject) -> string[*] {
 ///
 /// @param plan   the invocations.
 /// @param input  what they read.
-run_checks :: fn(plan: Invocation[*], input: CheckInput) -> Diagnostic[*] {
+run_checks :: fn(plan: Invocation[], input: CheckInput) -> Diagnostic[*] {
     merged: Diagnostic[*]: []
     for invocation in plan {
         merged.push_all(invocation.stage.run(Checked { .program = input, .key = invocation.key }))

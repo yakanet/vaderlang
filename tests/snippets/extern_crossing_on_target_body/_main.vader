@@ -9,7 +9,7 @@ import "std/console"
 PROCESS :: CLibrary { .headers = ["helper.h"] }
 
 @target
-fill :: fn(out: u8[*], size: u64) -> i32
+fill :: fn(out: u8[], size: u64) -> i32
 
 @target(.Darwin, .Linux, .Windows)
 @extern(PROCESS, "fill")

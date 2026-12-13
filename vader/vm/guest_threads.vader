@@ -67,7 +67,7 @@ serve_thread_primitive :: fn(
     state: VmState,
     m: RegMachine,
     id: bc.RuntimeService,
-    args: Value[*],
+    args: Value[],
     origin: i32,
     is_comptime: bool,
 ) -> HostCallResult | null = match id {
@@ -102,7 +102,7 @@ serve_thread_primitive :: fn(
 // launched at.
 start_guest_thread :: fn(
     state: VmState,
-    args: Value[*],
+    args: Value[],
     origin: i32,
     is_comptime: bool,
     debug: DebugController | null,
@@ -202,11 +202,11 @@ on_i64 :: fn(
 // read the stdin the VM serves, which is at its end and readable at once. A host
 // with no descriptor to wait on, a WASI one, fails the guest's run instead.
 @target
-serve_wait_for :: fn(state: VmState, args: Value[*], origin: i32) -> HostCallResult =
+serve_wait_for :: fn(state: VmState, args: Value[], origin: i32) -> HostCallResult =
     Trap { .message = "wait_for: this host has no descriptor to wait on" }
 
 @target(.Linux, .Darwin, .Windows)
-serve_wait_for :: fn(state: VmState, args: Value[*], origin: i32) -> HostCallResult {
+serve_wait_for :: fn(state: VmState, args: Value[], origin: i32) -> HostCallResult {
     fd :: read_i64(args[0], origin, "wait_for") else return fd
     ordinal :: read_i32(args[1], origin, "wait_for") else return ordinal
     nanos :: read_i64(args[2], origin, "wait_for") else return nanos

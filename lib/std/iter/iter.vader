@@ -38,7 +38,7 @@ export is_empty :: fn<T>(it: Iterator<T>) -> bool {
 /// How many elements `arr` holds: its length, O(1).
 ///
 /// @param arr  source array.
-export count :: fn<T>(arr: T[*]) -> i64 = arr.len()
+export count :: fn<T>(arr: T[]) -> i64 = arr.len()
 
 /// Drain `it`, returning how many elements it yielded: O(n).
 ///
@@ -134,7 +134,7 @@ export product :: fn<T: Mul & One>(self: Iterator<T>) -> T {
 /// @param other  right source array.
 /// @return       a lazy `Iterator([T, U])`: `(self[0], other[0])`, ... capped at
 ///               `min(self.len(), other.len())`.
-export zip :: fn<T, U>(self: T[*], other: U[*]) -> Iterator<[T, U]> {
+export zip :: fn<T, U>(self: T[], other: U[]) -> Iterator<[T, U]> {
     n :: if self.len() < other.len() { self.len() } else { other.len() }
     for i in 0..<n {
         yield [self[i], other[i]]

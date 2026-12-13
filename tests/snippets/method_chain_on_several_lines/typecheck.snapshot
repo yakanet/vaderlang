@@ -8,7 +8,7 @@
   StructDecl     Point                :: Point
   FnDecl         point                :: fn(i32) -> Point
   FnDecl         symbol               :: fn(Kind) -> string
-  FnDecl         total                :: fn(i32[*]) -> i32
+  FnDecl         total                :: fn(i32[]) -> i32
   expr 17:35    MatchExpr      :: string
   expr 17:41    IdentExpr      :: Kind
   expr 18:14    StringLitExpr  :: string
@@ -20,11 +20,11 @@
   expr 25:8     IdentExpr      :: Kind
   expr 26:16    DotVariantExpr :: Kind
   expr 28:5     DotVariantExpr :: Kind
-  expr 31:34    CallExpr       :: Iterator<i32>
-  expr 31:34    CallExpr       :: i32
-  expr 31:34    FieldExpr      :: fn(fn(i32) -> i32) -> Iterator<i32>
-  expr 31:34    FieldExpr      :: fn(i32, fn(i32, i32) -> i32) -> i32
-  expr 31:34    IdentExpr      :: i32[*]
+  expr 31:33    CallExpr       :: Iterator<i32>
+  expr 31:33    CallExpr       :: i32
+  expr 31:33    FieldExpr      :: fn(fn(i32) -> i32) -> Iterator<i32>
+  expr 31:33    FieldExpr      :: fn(i32, fn(i32, i32) -> i32) -> i32
+  expr 31:33    IdentExpr      :: i32[]
   expr 32:10    LambdaExpr     :: fn(i32) -> i32
   expr 32:15    BinaryExpr     :: i32
   expr 32:15    IdentExpr      :: i32
@@ -86,8 +86,8 @@
   expr 64:5     CallExpr       :: void
   expr 64:5     IdentExpr      :: fn(T) -> void
   expr 65:13    CallExpr       :: i32
-  expr 65:13    IdentExpr      :: fn(i32[*]) -> i32
-  expr 65:19    SeqLitExpr     :: i32[*]
+  expr 65:13    IdentExpr      :: fn(i32[]) -> i32
+  expr 65:19    SeqLitExpr     :: i32[]
   expr 65:5     CallExpr       :: void
   expr 65:5     IdentExpr      :: fn(T) -> void
   expr 66:13    CallExpr       :: Point

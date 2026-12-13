@@ -24,7 +24,7 @@
   expr 18:29    StringLitExpr  :: string
   expr 19:13    SeqLitExpr     :: i32[*]
   expr 20:19    CallExpr       :: Iterator<[string, i32]>
-  expr 20:19    IdentExpr      :: fn(T[*], U[*]) -> Iterator<[T, U]>
+  expr 20:19    IdentExpr      :: fn(T[], U[]) -> Iterator<[T, U]>
   expr 20:23    IdentExpr      :: string[*]
   expr 20:29    IdentExpr      :: i32[*]
   expr 21:17    StringLitExpr  :: string

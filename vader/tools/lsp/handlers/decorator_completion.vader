@@ -103,7 +103,7 @@ decorator_item :: fn(typed: TypedProgram, sym: Symbol, slot: DecoratorSlot) -> J
 
 // Whether a decorator declared for `places` may be written at `place`: no place
 // declared means anywhere, and an unknown `place` ("") anything.
-fits :: fn(places: string[*], place: string) -> bool =
+fits :: fn(places: string[], place: string) -> bool =
     places.len() == 0 || place == "" || place in places
 
 // ---- inside the arguments ---------------------------------------------------
@@ -138,7 +138,7 @@ decorator_fields :: fn(typed: TypedProgram, sym: Symbol) -> [string, StructField
 
 // The rank among `fields` of the field the argument at the cursor fills: the one
 // it names, else the one at its rank ; -1 for none.
-active_field :: fn(fields: [string, StructFieldInfo][*], args: DecoratorArguments) -> i64 {
+active_field :: fn(fields: [string, StructFieldInfo][], args: DecoratorArguments) -> i64 {
     for i in 0..<fields.len() {
         if fields[i].0 == args.named {
             return i
@@ -217,7 +217,7 @@ decorator_argument_items :: fn(
 // The items `name = ` of the fields an argument may still give: none past an
 // argument's own `=` ; the positional arguments come first and fill the first
 // fields.
-field_name_items :: fn(fields: [string, StructFieldInfo][*], args: DecoratorArguments) -> JsonValue[*] {
+field_name_items :: fn(fields: [string, StructFieldInfo][], args: DecoratorArguments) -> JsonValue[*] {
     out: JsonValue[*]: []
     if args.named != "" {
         return out
@@ -391,7 +391,7 @@ walk_decorator_lines :: fn(by_line: Map<i32, Token[*]>, line: i32, step: i32, na
 
 // The names `@Name` and `@Alias.Name` write on one line, the one at `skipped`
 // left out.
-decorator_names :: fn(line: Token[*], skipped: Token | null) -> string[*] {
+decorator_names :: fn(line: Token[], skipped: Token | null) -> string[*] {
     out: string[*]: []
     for i in 0..<line.len() {
         t :: line[i]
@@ -421,7 +421,7 @@ member_place_on :: fn(idx: DocIndex, owner: string) -> string {
 // The place of the declaration on `line`, whose tokens are `tokens`: the index's
 // entry there, a field or a declaration, else an import or an `implements` block,
 // which have no entry ; "" when none says.
-place_on_line :: fn(idx: DocIndex, tokens: Token[*], line: i32) -> string {
+place_on_line :: fn(idx: DocIndex, tokens: Token[], line: i32) -> string {
     for entry in idx.decls {
         sp :: entry.name_span
         if sp.start.line <= line && line <= sp.end.line {

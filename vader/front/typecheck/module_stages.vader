@@ -248,7 +248,7 @@ copies_sharing :: fn(base: StageBase) -> Map<string, TypedProgram> {
 // The group of `members` as `cache` keeps it, typed from the reads `view` holds
 // of them ; null when it keeps none: one of them was read again since, or the
 // group is another.
-kept_group :: fn(cache: TypedModules, view: LoadedProject, members: string[*]) -> TypedGroup | null {
+kept_group :: fn(cache: TypedModules, view: LoadedProject, members: string[]) -> TypedGroup | null {
     group :: group_of(cache, view, members[0]) else return null
     if group.reads.len() != members.len() {
         return null
@@ -302,7 +302,7 @@ type_group :: fn(
 }
 
 // The base `contributions` make, composed in their order.
-composed :: fn(contributions: StageBase[*]) -> StageBase {
+composed :: fn(contributions: StageBase[]) -> StageBase {
     whole :: StageBase {}
     for c in contributions {
         add_contribution(whole, c)
@@ -358,7 +358,7 @@ members :: fn(self: ModuleGroups, g: i64) -> string[*] =
 
 // The base the group `g` is typed over: the contributions of the groups it reads,
 // of `contributions`, one per group before it.
-base_of :: fn(self: ModuleGroups, g: i64, contributions: StageBase[*]) -> StageBase {
+base_of :: fn(self: ModuleGroups, g: i64, contributions: StageBase[]) -> StageBase {
     below :: groups_below(self.groups[g], self.successors, self.group_of)
     base :: StageBase {}
     for h in 0..<g {
@@ -371,7 +371,7 @@ base_of :: fn(self: ModuleGroups, g: i64, contributions: StageBase[*]) -> StageB
 
 // The groups the modules `members` reach through their dependencies, their own
 // left out.
-groups_below :: fn(members: i32[*], successors: i32[*][*], group_of: i32[*]) -> Set<i32> {
+groups_below :: fn(members: i32[], successors: i32[*][], group_of: i32[]) -> Set<i32> {
     own :: group_of[members[0]]
     out :: Set<i32> {}
     seen :: Set<i32> {}

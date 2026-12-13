@@ -22,7 +22,7 @@ AST :: import "toolchain/ast"
 /// Per node, the parameters whose function value it runs.
 ///
 /// @param callers  per node, the nodes whose body calls it.
-settle_runs :: fn(ctx: TaskCtx, callers: i32[*][*]) -> i64[*][*] {
+settle_runs :: fn(ctx: TaskCtx, callers: i32[*][]) -> i64[*][*] {
     runs: i64[*][*]: ctx.skeletons.len().filled(() -> [])
     work: i32[*]: []
     for node in 0..<ctx.skeletons.len() {
@@ -50,7 +50,7 @@ settle_runs :: fn(ctx: TaskCtx, callers: i32[*][*]) -> i64[*][*] {
 
 // Add to what `caller` runs the parameters it hands `callee` where `callee` runs
 // them ; true when it grew.
-runs_through :: fn(ctx: TaskCtx, runs: i64[*][*], caller: i32, callee: i32) -> bool {
+runs_through :: fn(ctx: TaskCtx, runs: i64[*][], caller: i32, callee: i32) -> bool {
     grew := false
     for site in ctx.skeletons[caller].sites {
         if !site.targets.any_match((t) -> t is CalleeNode && t.node == callee) {

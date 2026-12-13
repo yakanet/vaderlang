@@ -56,7 +56,7 @@
   snippet.Plain.shown :: fn(self: Plain, v: string | u8) -> string {  // snippet$Plain$Shower$shown
       snippet.show_byte(v)
   }
-  snippet.main :: fn(argv: string[*]) -> i32 {  // snippet$main
+  snippet.main :: fn(argv: string[]) -> i32 {  // snippet$main
       std.console.println<string>(snippet.show_byte(u8(5)))
       b: u8 = 6
       std.console.println<string>(snippet.show_byte(b))

@@ -40,7 +40,7 @@ export DeclaredTest :: struct {
 /// it by.
 ///
 /// @param programs  the files of one module, in the order the load holds them.
-export tests_declared :: fn(programs: AST.Program[*]) -> DeclaredTest[*] {
+export tests_declared :: fn(programs: AST.Program[]) -> DeclaredTest[*] {
     found: DeclaredTest[*]: []
     for program in programs {
         for d in program.decls.filter_is<AST.FnDecl>() {

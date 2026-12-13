@@ -47,10 +47,10 @@
   snippet.apply_tag<i32> :: fn(x: i32) -> i32 {  // snippet$apply_tag__i32
       snippet.i32.tag(x) + snippet.i32.tag(x)
   }
-  snippet.count_matching<i32> :: fn(items: i32[*], target: i32) -> i32 {  // snippet$count_matching__i32
+  snippet.count_matching<i32> :: fn(items: i32[], target: i32) -> i32 {  // snippet$count_matching__i32
       n: i32 = 0
       {
-          __for_arr_0: i32[*] = items
+          __for_arr_0: i32[] = items
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -64,10 +64,10 @@
       }
       return n
   }
-  snippet.count_matching<string> :: fn(items: string[*], target: string) -> i32 {  // snippet$count_matching__string
+  snippet.count_matching<string> :: fn(items: string[], target: string) -> i32 {  // snippet$count_matching__string
       n: i32 = 0
       {
-          __for_arr_0: string[*] = items
+          __for_arr_0: string[] = items
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

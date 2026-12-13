@@ -50,7 +50,7 @@ PlanError implements Error {
 /// @error         `PlanError` naming two stages of one name, or the stages that
 ///                wait on one another.
 export plan_stages :: fn<In, Out, Spec: Placed>(
-    stages: Stage<In, Out, Spec>[*],
+    stages: Stage<In, Out, Spec>[],
 ) -> Stage<In, Out, Spec>[*] | PlanError {
     specs: Spec[*]: []
     for stage in stages {
@@ -71,7 +71,7 @@ export plan_stages :: fn<In, Out, Spec: Placed>(
 /// @return       the index of each description, in planned order.
 /// @error        `PlanError` naming two stages of one name, or the stages that
 ///               wait on one another.
-plan_order :: fn<Spec: Placed>(specs: Spec[*]) -> i64[*] | PlanError {
+plan_order :: fn<Spec: Placed>(specs: Spec[]) -> i64[*] | PlanError {
     n :: specs.len()
     names :: Set<string> {}
     for spec in specs {
@@ -107,7 +107,7 @@ plan_order :: fn<Spec: Placed>(specs: Spec[*]) -> i64[*] | PlanError {
 }
 
 // The earliest registered stage not placed whose predecessors all are.
-first_free :: fn(before: i64[*][*], placed: bool[*]) -> i64 | null {
+first_free :: fn(before: i64[*][], placed: bool[]) -> i64 | null {
     for i in 0..<before.len() {
         if !placed[i] && before[i].all_match((j) -> placed[j]) {
             return i
@@ -118,10 +118,10 @@ first_free :: fn(before: i64[*][*], placed: bool[*]) -> i64 | null {
 
 // What the stages not placed wait on among themselves, and why.
 waits :: fn<Spec: Placed>(
-    specs: Spec[*],
-    before: i64[*][*],
-    why: string[*][*],
-    placed: bool[*],
+    specs: Spec[],
+    before: i64[*][],
+    why: string[*][],
+    placed: bool[],
 ) -> string {
     lines: string[*]: []
     for i in 0..<specs.len() {

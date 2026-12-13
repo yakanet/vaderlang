@@ -104,7 +104,7 @@ flat_scalar_types :: fn(s: WitScalar) -> WasmValType[*] = match s {
 }
 
 // A tuple or a record flattens to its elements, one after the other.
-flat_sequence_types :: fn(types: WitType[*]) -> WasmValType[*] | WasmUnsupported {
+flat_sequence_types :: fn(types: WitType[]) -> WasmValType[*] | WasmUnsupported {
     out: WasmValType[*]: []
     for e in types {
         flat :: flat_types_of(e) else return flat
@@ -149,7 +149,7 @@ case_types :: fn(v: WitVariant) -> (WitType | null)[*] = v.cases.map((c) -> c.ty
 
 // A variant flattens to its case, then the values of its payloads, each position
 // the join of what the cases hold there.
-flat_variant_types :: fn(cases: (WitType | null)[*]) -> WasmValType[*] | WasmUnsupported {
+flat_variant_types :: fn(cases: (WitType | null)[]) -> WasmValType[*] | WasmUnsupported {
     joined: WasmValType[*]: []
     for c in cases {
         payload :: c else continue
@@ -219,7 +219,7 @@ ElementOffsets :: struct {
 }
 
 // Where each of `types`, laid one after the other, starts, and where the last ends.
-sequence_offsets :: fn(types: WitType[*]) -> ElementOffsets {
+sequence_offsets :: fn(types: WitType[]) -> ElementOffsets {
     starts: i32[*]: []
     at: i32 = 0
     for e in types {
@@ -231,10 +231,10 @@ sequence_offsets :: fn(types: WitType[*]) -> ElementOffsets {
 }
 
 // The bytes of `types` laid one after the other, padded to their alignment.
-sequence_size :: fn(types: WitType[*]) -> i32 =
+sequence_size :: fn(types: WitType[]) -> i32 =
     align_to(sequence_offsets(types).end, max_alignment(types))
 
-max_alignment :: fn(types: WitType[*]) -> i32 {
+max_alignment :: fn(types: WitType[]) -> i32 {
     out: i32 = 1
     for t in types {
         out = max(out, alignment_of(t))
@@ -264,7 +264,7 @@ scalar_alignment :: fn(s: WitScalar) -> i32 = match s {
 // The bytes the case of a variant of `count` cases is stored in.
 case_bytes :: fn(count: i64) -> i32 = i32(enum_case_bits(count) / 8)
 
-variant_size :: fn(cases: (WitType | null)[*]) -> i32 {
+variant_size :: fn(cases: (WitType | null)[]) -> i32 {
     largest: i32 = 0
     for c in cases {
         payload :: c else continue
@@ -273,10 +273,10 @@ variant_size :: fn(cases: (WitType | null)[*]) -> i32 {
     return align_to(payload_offset(cases) + largest, variant_alignment(cases))
 }
 
-variant_alignment :: fn(cases: (WitType | null)[*]) -> i32 =
+variant_alignment :: fn(cases: (WitType | null)[]) -> i32 =
     max(case_bytes(cases.len()), max_payload_alignment(cases))
 
-max_payload_alignment :: fn(cases: (WitType | null)[*]) -> i32 {
+max_payload_alignment :: fn(cases: (WitType | null)[]) -> i32 {
     out: i32 = 1
     for c in cases {
         payload :: c else continue
@@ -286,7 +286,7 @@ max_payload_alignment :: fn(cases: (WitType | null)[*]) -> i32 {
 }
 
 // Where the payload of a variant of `cases` starts, past its case.
-payload_offset :: fn(cases: (WitType | null)[*]) -> i32 =
+payload_offset :: fn(cases: (WitType | null)[]) -> i32 =
     align_to(case_bytes(cases.len()), max_payload_alignment(cases))
 
 // `at` rounded up to a multiple of `alignment`, a power of two.

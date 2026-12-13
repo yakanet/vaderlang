@@ -41,7 +41,7 @@ pop_args_boxed :: fn(s: FnState, count: i32) -> CExpression[*] {
 /// Pop the arguments of a call through the erased ABI, one box per parameter of
 /// `params` (type indices into `types`). A `void` parameter pushed nothing: it
 /// gets the box of the `void` value.
-pop_erased_args :: fn(s: FnState, params: i32[*], types: BcType[*]) -> CExpression[*] {
+pop_erased_args :: fn(s: FnState, params: i32[], types: BcType[]) -> CExpression[*] {
     count :: params.len()
     args: CExpression[*]: [verbatim("")] * count
     for k in 0..<count {
@@ -66,7 +66,7 @@ pop_erased_args :: fn(s: FnState, params: i32[*], types: BcType[*]) -> CExpressi
 /// @param fns    the module's function table.
 /// @param index  the function's index in it.
 /// @return       the sanitised mangled name.
-fn_symbol_name :: fn(fns: BcFunction[*], index: i32) -> string {
+fn_symbol_name :: fn(fns: BcFunction[], index: i32) -> string {
     if index < 0 || i64(index) >= fns.len() {
         panic("c_emit: op names function ${index}, which the module table does not hold")
     }
@@ -227,7 +227,7 @@ emit_virtual_call :: fn(s: FnState, op: Bc.VirtualCall) -> void {
 /// @param usage    the module's `scan_fn_value_usage`.
 /// @param fns      the functions whose wrappers this unit holds.
 emit_fn_trampolines :: fn(
-    ctx: EmitCtx, printer: CPrinter, usage: FnValueUsage, fns: i32[*],
+    ctx: EmitCtx, printer: CPrinter, usage: FnValueUsage, fns: i32[],
 ) -> void {
     if !usage.any {
         return
@@ -268,7 +268,7 @@ FnValueUsage :: struct {
 /// Walk every fn body once, recording which fns are taken by `fn.ref`
 /// (need a static `vader_fn_t` + trampoline) and which are lifted by
 /// `make_closure` (need a lift wrapper). Indices are parallel to `fns`.
-scan_fn_value_usage :: fn(fns: BcFunction[*]) -> FnValueUsage {
+scan_fn_value_usage :: fn(fns: BcFunction[]) -> FnValueUsage {
     n :: fns.len()
     fn_ref_type: i32[*]: [-1] * n
     is_closure: bool[*]: [false] * n
@@ -304,7 +304,7 @@ scan_fn_value_usage :: fn(fns: BcFunction[*]) -> FnValueUsage {
 /// @param ctx      the emit context.
 /// @param printer  receives the declarations.
 /// @param indices  the functions to declare: `ctx.header_fns` or `ctx.imports_fns`.
-emit_closure_forward_decls :: fn(ctx: EmitCtx, printer: CPrinter, indices: i32[*]) -> void {
+emit_closure_forward_decls :: fn(ctx: EmitCtx, printer: CPrinter, indices: i32[]) -> void {
     if !ctx.split {
         return
     }
@@ -406,7 +406,7 @@ lift_signature :: fn(ctx: EmitCtx, name: string, signature: BcSignature) -> CSig
 
 /// Unbox `a0..a<n-1>` to the concrete `params` classes: the `fn.ref`
 /// trampoline's argument list (params map 1:1 to `a<j>`).
-tramp_unbox_args :: fn(params: ValType[*]) -> CExpression[*] {
+tramp_unbox_args :: fn(params: ValType[]) -> CExpression[*] {
     arguments: CExpression[*]: []
     for j in 0..<params.len() {
         if params[j] != .Void {
@@ -418,7 +418,7 @@ tramp_unbox_args :: fn(params: ValType[*]) -> CExpression[*] {
 
 /// Unbox the lift wrapper's tail `a0..` to `params[1..]` (param 0 is the env
 /// slot).
-lift_unbox_tail :: fn(params: ValType[*]) -> CExpression[*] {
+lift_unbox_tail :: fn(params: ValType[]) -> CExpression[*] {
     arguments: CExpression[*]: []
     for j in 1..<params.len() {
         if params[j] != .Void {
@@ -458,7 +458,7 @@ forward_boxed :: fn(
 // ---- callbacks -------------------------------------------------------------
 
 // The name of the function C calls in place of function `index`.
-callback_thunk_name :: fn(fns: BcFunction[*], index: i32) -> string =
+callback_thunk_name :: fn(fns: BcFunction[], index: i32) -> string =
     "vader_fn_callback_${fn_symbol_name(fns, index)}"
 
 // What C calls for function `index`: the function's own C signature, but a

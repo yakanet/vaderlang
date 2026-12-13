@@ -19,7 +19,7 @@ import "vader/front/resolver"
 ///
 /// @param session  the build.
 /// @param files    what the driver was just sent.
-export remember_delivered :: fn(session: BuildSession, files: SourceFile[*]) -> void {
+export remember_delivered :: fn(session: BuildSession, files: SourceFile[]) -> void {
     for f in files {
         session.received.get_or_put(f.path, []).push(f)
     }
@@ -80,7 +80,7 @@ doc_in :: fn(decl: AST.Decl, span: Span) -> AST.DocComment | null {
     return null
 }
 
-member_doc :: fn(members: AST.FnDecl[*], span: Span) -> AST.DocComment | null {
+member_doc :: fn(members: AST.FnDecl[], span: Span) -> AST.DocComment | null {
     for m in members {
         if m.span == span {
             return m.doc

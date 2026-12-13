@@ -89,7 +89,7 @@ join_range_states :: fn(a: RangeState, b: RangeState) -> RangeState {
 /// @param new         `old` joined with what reached the header since, so it
 ///                    knows nothing `old` does not; widened in place.
 /// @param thresholds  the values worth stopping at, ascending.
-widen_range_states :: fn(old: RangeState, new: RangeState, thresholds: i64[*]) -> void {
+widen_range_states :: fn(old: RangeState, new: RangeState, thresholds: i64[]) -> void {
     // Written as it is walked: only keys already there, which the walk allows.
     for [local, iv] in new.intervals {
         before :: old.intervals[local] else continue

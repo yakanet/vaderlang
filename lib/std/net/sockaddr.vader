@@ -63,7 +63,7 @@ pad_to :: fn(out: u8[*], length: i64) -> void {
 }
 
 // The address the bytes `encoded` hold, which a socket call filled.
-address_of :: fn(encoded: u8[*]) -> SocketAddress | IOError {
+address_of :: fn(encoded: u8[]) -> SocketAddress | IOError {
     family :: family_in(encoded)
     port :: (u16(encoded[2]) << 8) | u16(encoded[3])
     if family == FAMILY_IPV4 {
@@ -89,7 +89,7 @@ push_family :: fn(out: u8[*], family: i32, length: i64) -> void {
     out.push(0)
 }
 
-family_in :: fn(encoded: u8[*]) -> i32 {
+family_in :: fn(encoded: u8[]) -> i32 {
     if VADER_OS == .Darwin {
         return i32(encoded[1])
     }

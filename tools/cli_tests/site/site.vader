@@ -130,7 +130,7 @@ programs_of :: fn(page: string, text: string) -> Program[*] {
 
 // The programs `shown`, each build driver given the program before it, which a
 // driver right after it builds instead of running it on its own.
-with_drivers :: fn(shown: Program[*]) -> Program[*] {
+with_drivers :: fn(shown: Program[]) -> Program[*] {
     out: Program[*]: []
     program: Program | null = null
     for i in 0..<shown.len() {
@@ -154,7 +154,7 @@ is_driver :: fn(source: string) -> bool =
 
 // What the block at `next` of `blocks` says the program before it prints: a
 // `text` block right after it; null for any other.
-output_after :: fn(blocks: Block[*], next: i64) -> string | null {
+output_after :: fn(blocks: Block[], next: i64) -> string | null {
     if next < blocks.len() && blocks[next].info == "text" && blocks[next].adjacent {
         return blocks[next].body
     }

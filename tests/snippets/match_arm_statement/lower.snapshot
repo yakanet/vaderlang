@@ -21,11 +21,11 @@
       }
       return side * side
   }
-  snippet.tally :: fn(shapes: Shape[*]) -> i32 {  // snippet$tally
+  snippet.tally :: fn(shapes: Shape[]) -> i32 {  // snippet$tally
       round: i32 = 0
       square: i32 = 0
       {
-          __for_arr_0: Shape[*] = shapes
+          __for_arr_0: Shape[] = shapes
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -86,7 +86,7 @@
       std.console.println<i32>(snippet.area(Shape(1)))
       std.console.println<i32>(snippet.area(Shape(2)))
       std.console.println<i32>(snippet.area(Shape(3)))
-      std.console.println<i32>(snippet.tally([Shape(0), Shape(1), Shape(2), Shape(0), Shape(1), Shape(3), Shape(0)] :Shape[*]))
+      std.console.println<i32>(snippet.tally([Shape(0), Shape(1), Shape(2), Shape(0), Shape(1), Shape(3), Shape(0)] :Shape[]))
       std.console.println<string>(snippet.describe(null))
       std.console.println<string>(snippet.describe("abc"))
       std.console.println<string>(snippet.describe(41))

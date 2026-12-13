@@ -288,8 +288,7 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "f64"
-                },
-                "suffix": "[*]"
+                }
               }
             },
             "defaultValue": null,
@@ -1370,8 +1369,7 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "i64"
-                },
-                "suffix": "[*]"
+                }
               },
               "right": {
                 "kind": "IdentExpr",
@@ -1430,8 +1428,7 @@
                 "element": {
                   "kind": "IdentExpr",
                   "name": "i64"
-                },
-                "suffix": "[*]"
+                }
               },
               "right": {
                 "kind": "IdentExpr",

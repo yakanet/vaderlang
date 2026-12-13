@@ -8,7 +8,7 @@
 
 module "snippet"
 
-second :: fn<T>(xs: T[*]) -> T = xs[1]
+second :: fn<T>(xs: T[]) -> T = xs[1]
 
 Point :: struct { x: i32 }
 

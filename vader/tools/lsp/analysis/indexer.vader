@@ -198,7 +198,7 @@ LjFrame :: struct { span: Span, binding: string | null, label: string | null }
 /// Collect every `break` / `continue` -> target-loop mapping. Lambdas are not
 /// descended (a jump there can't target an enclosing loop) ; unresolved jumps
 /// (outside any loop, or a name matching nothing) are simply not recorded.
-collect_loop_jumps :: fn(decls: Decl[*]) -> LoopJump[*] {
+collect_loop_jumps :: fn(decls: Decl[]) -> LoopJump[*] {
     out: LoopJump[*]: []
     for d in decls {
         lj_decl(d, out)
@@ -308,7 +308,7 @@ lj_for_binding :: fn(f: ForStmt) -> string | null {
     return null
 }
 
-lj_record :: fn(jump_span: Span, label: string | null, stack: LjFrame[*], out: LoopJump[*]) -> void {
+lj_record :: fn(jump_span: Span, label: string | null, stack: LjFrame[], out: LoopJump[*]) -> void {
     target :: lj_resolve(stack, label)
     if target != null {
         out.push(LoopJump { .jump_span, .target_span = target.span })
@@ -317,7 +317,7 @@ lj_record :: fn(jump_span: Span, label: string | null, stack: LjFrame[*], out: L
 
 // Bare jump -> innermost loop ; labeled jump -> nearest enclosing loop matching
 // by iteration variable or label (innermost-first). Null when unresolved.
-lj_resolve :: fn(stack: LjFrame[*], label: string | null) -> LjFrame | null {
+lj_resolve :: fn(stack: LjFrame[], label: string | null) -> LjFrame | null {
     n :: stack.len()
     if n == 0        { return null }
     if label == null { return stack[n - 1] }
@@ -369,7 +369,7 @@ export find_at :: fn(idx: DocIndex, line: i32, character: i32) -> DeclEntry | nu
 // The binding or member named `name` whose own declaration sits at `offset` : a
 // parameter is declared before the body its scope covers, and a field or a
 // variant is reached by name through a value alone.
-declared_at :: fn(decls: DeclEntry[*], name: string, offset: i64) -> DeclEntry | null {
+declared_at :: fn(decls: DeclEntry[], name: string, offset: i64) -> DeclEntry | null {
     for d in decls {
         at :: d.name_span
         covers :: at.start.offset <= offset && offset < at.end.offset
@@ -426,7 +426,7 @@ export names_a_decorator_argument :: fn(idx: DocIndex, line: i32, character: i32
 /// @param tokens  a document's tokens, in source order.
 /// @param at      the index of the token the bracket encloses.
 /// @return        the index of the bracket, -1 at the top level.
-export enclosing_open :: fn(tokens: Token[*], at: i64) -> i64 {
+export enclosing_open :: fn(tokens: Token[], at: i64) -> i64 {
     depth := 0
     j := at - 1
     for j >= 0 {
@@ -481,7 +481,7 @@ export decorator_arguments_at :: fn(idx: DocIndex, offset: i64) -> DecoratorArgu
 
 // What the `(` at `open` opens: the arguments of `@Name(` or `@Alias.Name(`, the
 // places of `decorator(` ; null for anything else.
-written_or_declared :: fn(tokens: Token[*], open: i64) -> DecoratorArguments | null {
+written_or_declared :: fn(tokens: Token[], open: i64) -> DecoratorArguments | null {
     if open >= 1 && tokens[open - 1].kind == .KwDecorator && !follows_at(tokens, open - 1) {
         return DecoratorArguments { .declaration = true }
     }
@@ -498,7 +498,7 @@ written_or_declared :: fn(tokens: Token[*], open: i64) -> DecoratorArguments | n
 // The parenthesis around the tokens before `end`, out through the brackets and
 // braces of a value (`tags = [|]`) ; -1 outside any. A call inside a value is
 // its own: its parenthesis is the one found.
-enclosing_parenthesis :: fn(tokens: Token[*], end: i64) -> i64 {
+enclosing_parenthesis :: fn(tokens: Token[], end: i64) -> i64 {
     open := enclosing_open(tokens, end)
     for open >= 0 && tokens[open].kind != .LParen {
         open = enclosing_open(tokens, open)
@@ -508,7 +508,7 @@ enclosing_parenthesis :: fn(tokens: Token[*], end: i64) -> i64 {
 
 // Fill `out` from the arguments between the `(` at `open` and the cursor, past the
 // tokens before `end`.
-read_arguments :: fn(tokens: Token[*], open: i64, end: i64, out: DecoratorArguments) -> void {
+read_arguments :: fn(tokens: Token[], open: i64, end: i64, out: DecoratorArguments) -> void {
     depth := 0
     argument_start := open + 1
     for i in open + 1..<end {
@@ -535,7 +535,7 @@ read_arguments :: fn(tokens: Token[*], open: i64, end: i64, out: DecoratorArgume
 
 // The name the argument starting at `tokens[start]` gives, when it writes
 // `name =` before `end`.
-argument_name :: fn(tokens: Token[*], start: i64, end: i64) -> string | null {
+argument_name :: fn(tokens: Token[], start: i64, end: i64) -> string | null {
     if start + 1 < end && tokens[start].kind == .Ident && tokens[start + 1].kind == .Assign {
         return tokens[start].text
     }
@@ -544,7 +544,7 @@ argument_name :: fn(tokens: Token[*], start: i64, end: i64) -> string | null {
 
 // The variant the argument from `tokens[start]` to `tokens[end]` writes alone,
 // `.Function`.
-argument_variant :: fn(tokens: Token[*], start: i64, end: i64) -> string | null {
+argument_variant :: fn(tokens: Token[], start: i64, end: i64) -> string | null {
     if end == start + 2 && tokens[start].kind == .Dot && tokens[start + 1].kind == .Ident {
         return tokens[start + 1].text
     }
@@ -556,7 +556,7 @@ argument_variant :: fn(tokens: Token[*], start: i64, end: i64) -> string | null 
 ///
 /// @param tokens  a document's tokens, in source order.
 /// @param offset  a byte offset in the document.
-export tokens_before :: fn(tokens: Token[*], offset: i64) -> i64 {
+export tokens_before :: fn(tokens: Token[], offset: i64) -> i64 {
     low: i64 = 0
     high: i64 = tokens.len()
     for low < high {
@@ -581,7 +581,7 @@ export in_parameter_list :: fn(idx: DocIndex, offset: i64) -> bool =
 
 // The `(` of the parameter list that holds the tokens before `end`, -1 when none
 // does.
-parameter_list_around :: fn(tokens: Token[*], end: i64) -> i64 {
+parameter_list_around :: fn(tokens: Token[], end: i64) -> i64 {
     open :: enclosing_open(tokens, end)
     if open < 1 || tokens[open].kind != .LParen {
         return -1
@@ -662,7 +662,7 @@ export other_parameters_at :: fn(idx: DocIndex, offset: i64) -> string[*] {
 
 // The `@` of the decorator whose arguments the `(` at `open` opens: `@Name(` or
 // `@Alias.Name(`.
-decorator_at :: fn(tokens: Token[*], open: i64) -> i64 {
+decorator_at :: fn(tokens: Token[], open: i64) -> i64 {
     if tokens[open - 2].kind == .Dot {
         return open - 4
     }
@@ -672,7 +672,7 @@ decorator_at :: fn(tokens: Token[*], open: i64) -> i64 {
 // The `(` of the parameter list of the signature the decorator at `at` is
 // written in: the list around it, or the one its result follows,
 // `fn(x: i32) -> @c(.Lent) T` ; -1 for neither.
-decorated_parameter_list :: fn(tokens: Token[*], at: i64) -> i64 {
+decorated_parameter_list :: fn(tokens: Token[], at: i64) -> i64 {
     around :: parameter_list_around(tokens, at)
     if around >= 0 || at < 2 || tokens[at - 1].kind != .Arrow || tokens[at - 2].kind != .RParen {
         return around
@@ -681,15 +681,15 @@ decorated_parameter_list :: fn(tokens: Token[*], at: i64) -> i64 {
 }
 
 // Whether `tokens[i]` names a parameter: an identifier its `:` follows.
-names_a_parameter :: fn(tokens: Token[*], i: i64) -> bool =
+names_a_parameter :: fn(tokens: Token[], i: i64) -> bool =
     tokens[i].kind == .Ident && i + 1 < tokens.len() && tokens[i + 1].kind == .Colon
 
 // Whether the token at `i` comes right after an `@`: `@decorator(` is the
 // intrinsic, not a decorator declaration.
-follows_at :: fn(tokens: Token[*], i: i64) -> bool = i >= 1 && tokens[i - 1].kind == .At
+follows_at :: fn(tokens: Token[], i: i64) -> bool = i >= 1 && tokens[i - 1].kind == .At
 
 // Whether `tokens[open]` is the `(` of `@Name(` or `@Alias.Name(`.
-opens_decorator_arguments :: fn(tokens: Token[*], open: i64) -> bool {
+opens_decorator_arguments :: fn(tokens: Token[], open: i64) -> bool {
     if open < 2 || tokens[open].kind != .LParen || tokens[open - 1].kind != .Ident {
         return false
     }
@@ -730,7 +730,7 @@ export decorator_name_at :: fn(idx: DocIndex, line: i32, character: i32) -> stri
 
 // The text of `tokens[name]` when it starts where the `@` at `tokens[at]` ends,
 // "" otherwise: `@ test` is no decorator.
-glued_name :: fn(tokens: Token[*], at: i64, name: i64) -> string {
+glued_name :: fn(tokens: Token[], at: i64, name: i64) -> string {
     if name >= tokens.len() {
         return ""
     }
@@ -1125,7 +1125,7 @@ index_fn_body :: fn(f: FnDecl, source: string, entries: DeclEntry[*]) -> void {
     inspect(body, (n) -> enter_local(n, w), (n) -> leave_local(n, w))
 }
 
-index_params :: fn(ps: FnParam[*], scope: Span, source: string, entries: DeclEntry[*]) -> void {
+index_params :: fn(ps: FnParam[], scope: Span, source: string, entries: DeclEntry[*]) -> void {
     for p in ps {
         // A destructured parameter names nothing but its leaves.
         if p.pattern is TupleBinding {
@@ -1353,7 +1353,7 @@ param_tag_offset :: fn(line: DocCommentLine, name: string) -> i64 {
 
 // ---- token-based position resolution -------------------------------------
 
-token_name_at :: fn(tokens: Token[*], offset: i64) -> string {
+token_name_at :: fn(tokens: Token[], offset: i64) -> string {
     for t in tokens {
         if t.kind != .Ident {
             continue
@@ -1365,7 +1365,7 @@ token_name_at :: fn(tokens: Token[*], offset: i64) -> string {
     return ""
 }
 
-token_span_at :: fn(tokens: Token[*], offset: i64) -> Span | null {
+token_span_at :: fn(tokens: Token[], offset: i64) -> Span | null {
     for t in tokens {
         if t.kind != .Ident {
             continue
@@ -1379,7 +1379,7 @@ token_span_at :: fn(tokens: Token[*], offset: i64) -> Span | null {
 
 // Find the entry matching `name` whose scope most tightly contains
 // `offset`. Top-level (scope_span = null) acts as a fallback.
-lookup_innermost :: fn(decls: DeclEntry[*], name: string, offset: i64) -> DeclEntry | null {
+lookup_innermost :: fn(decls: DeclEntry[], name: string, offset: i64) -> DeclEntry | null {
     has_best := false
     best_idx: i64 = 0
     best_size: i64 = 0

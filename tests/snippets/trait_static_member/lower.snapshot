@@ -41,10 +41,10 @@
       }
       return true
   }
-  snippet.areas :: fn(xs: Shape[*]) -> i32 {  // snippet$areas
+  snippet.areas :: fn(xs: Shape[]) -> i32 {  // snippet$areas
       t: i32 = 0
       {
-          __for_arr_0: Shape[*] = xs
+          __for_arr_0: Shape[] = xs
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

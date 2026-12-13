@@ -26,7 +26,7 @@ wrap_next :: fn<T: Int>(x: T) -> T =
 
 span_of :: fn<T: Int>(a: T, b: T) -> i64 = b - a
 
-lowest :: fn<T: Int>(xs: T[*]) -> T {
+lowest :: fn<T: Int>(xs: T[]) -> T {
     best := @max(T)
     for x in xs {
         if x < best {
@@ -40,7 +40,7 @@ show :: fn<T: Int & Display>(x: T) -> string = "${x} of ${@min(T)}..=${@max(T)}"
 
 exactly :: fn<T: Int>(n: i64) -> T = T(n)
 
-main :: fn(argv: string[*]) -> i32 {
+main :: fn(argv: string[]) -> i32 {
     late: Hour: clamp_to(30)
     early: Month: clamp_to(-4)
     byte: u8: clamp_to(1000)

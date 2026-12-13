@@ -68,7 +68,7 @@ Interceptor :: struct {
 /// @param from     the first module of `modules` wrapped: those before it declare
 ///                 interceptors and decorators, wrapped by an earlier call.
 intercept_functions :: fn(
-    modules: DeferredModule[*],
+    modules: DeferredModule[],
     project: string | null,
     ids: NodeIdFactory,
     diags: Diagnostic[*],
@@ -93,7 +93,7 @@ intercept_functions :: fn(
 }
 
 // The interceptors `modules` declare.
-declared_interceptors :: fn(modules: DeferredModule[*], diags: Diagnostic[*]) -> Interceptor[*] {
+declared_interceptors :: fn(modules: DeferredModule[], diags: Diagnostic[*]) -> Interceptor[*] {
     out: Interceptor[*]: []
     for m in modules {
         for source in m.sources {
@@ -130,7 +130,7 @@ wrap_file :: fn(
     source: SourceFile,
     module_name: string,
     project: string | null,
-    interceptors: Interceptor[*],
+    interceptors: Interceptor[],
     declared: Map<string, Set<string>>,
     ids: NodeIdFactory,
     diags: Diagnostic[*],
@@ -215,7 +215,7 @@ interceptions_of :: fn(
     program: Program,
     module_name: string,
     f: FnDecl,
-    interceptors: Interceptor[*],
+    interceptors: Interceptor[],
     declared: Map<string, Set<string>>,
 ) -> Interception[*] {
     out: Interception[*]: []
@@ -242,7 +242,7 @@ qualifier_of :: fn(d: Decorator) -> string {
 }
 
 // Why `f`, marked by `interceptions`, cannot be wrapped, null when it can.
-refusal :: fn(f: FnDecl, interceptions: Interception[*]) -> string | null {
+refusal :: fn(f: FnDecl, interceptions: Interception[]) -> string | null {
     repeated :: repeated_interceptor(interceptions)
     if repeated != null {
         return "`${f.name}` is marked twice by `${repeated}`, which wraps a function once"
@@ -269,7 +269,7 @@ refusal :: fn(f: FnDecl, interceptions: Interception[*]) -> string | null {
 }
 
 // The name of the interceptor written twice in `interceptions`, null when none is.
-repeated_interceptor :: fn(interceptions: Interception[*]) -> string | null {
+repeated_interceptor :: fn(interceptions: Interception[]) -> string | null {
     for i in 1..<interceptions.len() {
         origin :: interceptions[i].interceptor.origin
         for j in 0..<i {
@@ -302,7 +302,7 @@ layer_text :: fn(
     file: string,
     f: FnDecl,
     result: TypeExpr,
-    interceptions: Interception[*],
+    interceptions: Interception[],
     depth: i64,
 ) -> string {
     content :: source.content
@@ -358,7 +358,7 @@ arguments_type :: fn(content: string, f: FnDecl) -> string {
 }
 
 // `items` as one value: the one item, or their tuple. `spread` takes it apart.
-tupled :: fn(items: string[*]) -> string {
+tupled :: fn(items: string[]) -> string {
     if items.len() == 1 {
         return items[0]
     }

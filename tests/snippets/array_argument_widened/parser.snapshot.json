@@ -219,8 +219,7 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "Shape"
-              },
-              "suffix": "[*]"
+              }
             },
             "defaultValue": null,
             "variadic": false
@@ -325,8 +324,7 @@
                   "kind": "IdentExpr",
                   "name": "null"
                 }
-              },
-              "suffix": "[*]"
+              }
             },
             "defaultValue": null,
             "variadic": false
@@ -446,8 +444,7 @@
                   }
                 },
                 "suffix": "[*]"
-              },
-              "suffix": "[*]"
+              }
             },
             "defaultValue": null,
             "variadic": false

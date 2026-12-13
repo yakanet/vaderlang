@@ -60,7 +60,7 @@ engine_name :: fn(engine: Engine) -> string = match engine {
 
 // The fixture built natively with `flags`, named after `profile`; null without a
 // C compiler.
-built :: fn(profile: string, flags: string[*]) -> string | null {
+built :: fn(profile: string, flags: string[]) -> string | null {
     if !has_cc() {
         return null
     }
@@ -80,7 +80,7 @@ release_build :: fn() -> string | null = built("release", ["--release"])
 run_case :: fn(
     engine: Engine,
     name: string,
-    env: [string, string | null][*] = [],
+    env: [string, string | null][] = [],
     feed: Feed | null = null,
 ) -> Ran | null {
     changes: [string, string | null][*]: [["THREADS_CASE", name], ["VADER_GC_POISON", "1"]]
@@ -109,7 +109,7 @@ native_build :: fn(engine: Engine) -> string | null {
 expect_clean :: fn(
     name: string,
     stdout: string,
-    env: [string, string | null][*] = [],
+    env: [string, string | null][] = [],
     feed: Feed | null = null,
 ) -> void {
     for engine in ENGINES {

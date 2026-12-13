@@ -254,7 +254,7 @@ stop_waiting :: fn<T>(task: Task<T>, thread: i64) -> void {
 /// @param tasks  the tasks to wait for.
 /// @return       what each returned, or `Cancelled`, in the order of `tasks`.
 @task_primitive(joins = "tasks", parks = true)
-export join_all :: fn<T>(tasks: Task<T>[*]) -> (T | Cancelled)[*] {
+export join_all :: fn<T>(tasks: Task<T>[]) -> (T | Cancelled)[*] {
     out: (T | Cancelled)[*]: []
     for task in tasks {
         out.push(join(task))
@@ -271,7 +271,7 @@ export join_all :: fn<T>(tasks: Task<T>[*]) -> (T | Cancelled)[*] {
 /// @error        the first error a task ended with, `Cancelled` included, in the
 ///               order they ended.
 @task_primitive(joins = "tasks", parks = true)
-export try_join_all :: fn<T>(tasks: Task<T>[*]) -> T[*] | Error {
+export try_join_all :: fn<T>(tasks: Task<T>[]) -> T[*] | Error {
     defer cancel_and_wait(tasks)
     group :: watch(tasks)
     defer stop_waiting_all(tasks)
@@ -292,7 +292,7 @@ export try_join_all :: fn<T>(tasks: Task<T>[*]) -> T[*] | Error {
 /// @param tasks  the tasks to race, at least one.
 /// @return       what the first to end returned, or `Cancelled`.
 @task_primitive(joins = "tasks", parks = true)
-export race :: fn<T>(tasks: Task<T>[*]) -> T | Cancelled {
+export race :: fn<T>(tasks: Task<T>[]) -> T | Cancelled {
     if tasks.len() == 0 {
         panic("race: no task to wait for")
     }
@@ -310,7 +310,7 @@ export race :: fn<T>(tasks: Task<T>[*]) -> T | Cancelled {
 /// @return       what the first to succeed returned, or the error of the last
 ///               to end when every one fails.
 @task_primitive(joins = "tasks", parks = true)
-export join_any :: fn<T>(tasks: Task<T>[*]) -> T | Cancelled {
+export join_any :: fn<T>(tasks: Task<T>[]) -> T | Cancelled {
     if tasks.len() == 0 {
         panic("join_any: no task to wait for")
     }
@@ -328,7 +328,7 @@ export join_any :: fn<T>(tasks: Task<T>[*]) -> T | Cancelled {
 
 // Wait on every task of `tasks` together: `next_ended` gives their indices in
 // the order they end, those that had ended before in the order of `tasks`.
-watch :: fn<T>(tasks: Task<T>[*]) -> Group {
+watch :: fn<T>(tasks: Task<T>[]) -> Group {
     group :: Group {}
     // The end of a task reads the group from its own system thread.
     publish(group)
@@ -366,7 +366,7 @@ next_ended :: fn(group: Group) -> i64 {
     return group.ended[group.taken - 1]
 }
 
-stop_waiting_all :: fn<T>(tasks: Task<T>[*]) -> void {
+stop_waiting_all :: fn<T>(tasks: Task<T>[]) -> void {
     me :: current_thread()
     for task in tasks {
         task.mutex.lock()
@@ -377,7 +377,7 @@ stop_waiting_all :: fn<T>(tasks: Task<T>[*]) -> void {
 
 // Cancel the tasks of `tasks` that have not ended, then wait until each has run
 // its `defer`s: all are cancelled first, so that they unwind together.
-cancel_and_wait :: fn<T>(tasks: Task<T>[*]) -> void {
+cancel_and_wait :: fn<T>(tasks: Task<T>[]) -> void {
     for task in tasks {
         cancel(task)
     }

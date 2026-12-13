@@ -13,7 +13,7 @@ import "std/iter"
 
 Point :: struct { x: i32, y: i32 }
 
-products :: fn(a: i32[*], b: i32[*]) -> i64[*] {
+products :: fn(a: i32[], b: i32[]) -> i64[*] {
     out: i64[*]: []
     for [x, y] in zip(a, b) {
         out.push(i64(x) * i64(y))

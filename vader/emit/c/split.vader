@@ -242,7 +242,7 @@ including :: fn(header_name: string) -> CPrinter {
 /// @param ctx      the emit context, for the per-fn linkage decision.
 /// @param bucket   function indices belonging to this unit.
 /// @param printer  receives the declarations.
-emit_internal_forward_decls :: fn(ctx: EmitCtx, bucket: i32[*], printer: CPrinter) -> void {
+emit_internal_forward_decls :: fn(ctx: EmitCtx, bucket: i32[], printer: CPrinter) -> void {
     prototypes: CTopLevel[*]: []
     for idx in bucket {
         if module_function_storage(ctx, idx) == .Internal {
@@ -274,7 +274,7 @@ emit_internal_forward_decls :: fn(ctx: EmitCtx, bucket: i32[*], printer: CPrinte
 /// @param buckets        unit -> function indices, from `partition_functions`.
 /// @param entry_mangled  mangled name of the entry fn, `""` when there is none.
 /// @return               flags parallel to `m.functions`.
-internal_fn_flags :: fn(m: BytecodeModule, buckets: i32[*][*], entry_mangled: string) -> bool[*] {
+internal_fn_flags :: fn(m: BytecodeModule, buckets: i32[*][], entry_mangled: string) -> bool[*] {
     n :: m.functions.len()
     unit_of: i32[*]: [-1] * n
     external: bool[*]: [false] * n
@@ -370,7 +370,7 @@ emit_data_global_externs :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
 ///
 /// @param fns  the module's functions (index == position).
 /// @return     bucket 0 (empty, for the fixed code) then one per module.
-partition_functions :: fn(fns: BcFunction[*]) -> i32[*][*] {
+partition_functions :: fn(fns: BcFunction[]) -> i32[*][*] {
     // GROUPED, not run-detected. Sorting by mangled name does NOT make a
     // module's functions contiguous: a name with no module (`main`, `concat_3`,
     // a lifted lambda) sorts among the module-qualified ones by its own first
@@ -422,7 +422,7 @@ sorted_module_stems :: fn(of_module: Map<string, i32[*]>) -> string[*] {
 // from back when runs were detected instead of grouped. Grouping closed the
 // route that produced several `_root`s; the check closes the one a module
 // literally stemmed `_glue` or `_root` would still take.
-unit_names_of :: fn(fns: BcFunction[*], buckets: i32[*][*]) -> string[*] {
+unit_names_of :: fn(fns: BcFunction[], buckets: i32[*][]) -> string[*] {
     out: string[*]: [GLUE_UNIT]
     for k in 1..<buckets.len() {
         stem :: unit_module_of(fns[buckets[k][0]].name)
@@ -452,7 +452,7 @@ unit_names_of :: fn(fns: BcFunction[*], buckets: i32[*][*]) -> string[*] {
 }
 
 /// Fn indices sorted by mangled name: the deterministic visit order.
-sorted_fn_indices :: fn(fns: BcFunction[*]) -> i32[*] {
+sorted_fn_indices :: fn(fns: BcFunction[]) -> i32[*] {
     idxs: i32[*]: []
     for i in 0..<fns.len() { idxs.push(i32(i)) }
     return sort(idxs, (a: i32, b: i32) -> compare_ascending(fns[a].name, fns[b].name))

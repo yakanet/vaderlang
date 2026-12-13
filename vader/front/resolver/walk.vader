@@ -25,7 +25,7 @@ WALK_DEPTH_MAX: i64: 12
 /// @param listings  the folders an earlier walk listed, which this one lists
 ///                  again only where an entry came or went.
 export walk_module_folders :: fn(
-    roots: IncludePath[*],
+    roots: IncludePath[],
     visit: fn(string, string[*]) -> void,
     listings: FolderListings = FolderListings {},
 ) -> void {
@@ -177,7 +177,7 @@ descends_into :: fn(entry: string, depth: i64) -> bool =
 /// @example
 ///   roots :: [IncludePath { .dir = "/p/lib", .prefix = "", .origin = .Build }]
 ///   module_of_folder(roots, "/p/lib/std/io")   // "std/io"
-export module_of_folder :: fn(roots: IncludePath[*], folder: string) -> string | null =
+export module_of_folder :: fn(roots: IncludePath[], folder: string) -> string | null =
     innermost_name(naming_roots(roots), folder)
 
 /// `roots` without the namespace roots that name their own folder as the plain
@@ -185,7 +185,7 @@ export module_of_folder :: fn(roots: IncludePath[*], folder: string) -> string |
 /// folder drops them first, or the moved folder would keep its old name.
 ///
 /// @param roots  the roots, as the loader searches them.
-export naming_roots :: fn(roots: IncludePath[*]) -> IncludePath[*] {
+export naming_roots :: fn(roots: IncludePath[]) -> IncludePath[*] {
     plain :: roots.filter((root: IncludePath) -> root.prefix == "").collect()
     names :: (root: IncludePath) ->
         root.prefix == "" || innermost_name(plain, root.dir) != root.prefix
@@ -194,7 +194,7 @@ export naming_roots :: fn(roots: IncludePath[*]) -> IncludePath[*] {
 
 // The name the innermost of `roots` holding `folder` gives it, the first of two
 // roots of one folder winning.
-innermost_name :: fn(roots: IncludePath[*], folder: string) -> string | null {
+innermost_name :: fn(roots: IncludePath[], folder: string) -> string | null {
     trimmed :: folder.trim_suffix("/")
     innermost: i64 = -1
     name: string | null = null

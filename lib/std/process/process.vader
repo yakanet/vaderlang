@@ -206,7 +206,7 @@ export SpawnOptions :: struct {
 /// @error          `ProcessError` when `argv` is empty or the program cannot be
 ///                 launched, its working directory included.
 export spawn_start :: fn(
-    argv: string[*],
+    argv: string[],
     options: SpawnOptions = SpawnOptions {},
 ) -> ChildProcess | ProcessError {
     launched :: launch_child(argv, false, options) else return launched
@@ -224,7 +224,7 @@ export spawn_start :: fn(
 /// @error          `ProcessError` when `argv` is empty or the program cannot be
 ///                 launched, its working directory included.
 export spawn_interactive :: fn(
-    argv: string[*],
+    argv: string[],
     options: SpawnOptions = SpawnOptions {},
 ) -> ChildProcess | ProcessError {
     launched :: launch_child(argv, true, options) else return launched
@@ -240,7 +240,7 @@ Launched :: struct {
 }
 
 launch_child :: fn(
-    argv: string[*],
+    argv: string[],
     piped_input: bool,
     options: SpawnOptions,
 ) -> Launched | ProcessError {
@@ -270,12 +270,12 @@ NO_CHILD :: "no process on this target: nothing launched one"
 /// @return             the child and the write end of its stdin, or null when it
 ///                     could not be launched.
 @target
-start_child :: fn(argv: string[*], piped_input: bool, options: SpawnOptions) -> Launched | null =
+start_child :: fn(argv: string[], piped_input: bool, options: SpawnOptions) -> Launched | null =
     null
 
 // The `NAME=value` entries of the environment a child launched with `changes`
 // sees: this process's, each change applied in turn.
-child_environment :: fn(changes: [string, string | null][*]) -> string[*] {
+child_environment :: fn(changes: [string, string | null][]) -> string[*] {
     vars := env_vars()
     for [name, value] in changes {
         vars = vars.filter((v) -> !same_variable(v.name, name)).collect()
@@ -315,7 +315,7 @@ poll_exit :: fn(child: ChildProcess) -> i32 = panic(NO_CHILD)
 export kill :: fn(child: ChildProcess) -> void = panic(NO_CHILD)
 
 @target(.Linux, .Darwin)
-start_child :: fn(argv: string[*], piped_input: bool, options: SpawnOptions) -> Launched | null {
+start_child :: fn(argv: string[], piped_input: bool, options: SpawnOptions) -> Launched | null {
     out_fds: i32[*]: [0, 0]
     err_fds: i32[*]: [0, 0]
     in_fds: i32[*]: [0, 0]
@@ -398,7 +398,7 @@ start_child :: fn(argv: string[*], piped_input: bool, options: SpawnOptions) -> 
 ///
 /// @param actions  `SPAWN_ACTIONS_BYTES` of scratch.
 /// @param cwd      the working directory of the child; null for this process's.
-init_actions :: fn(actions: u8[*], cwd: string | null) -> bool {
+init_actions :: fn(actions: u8[], cwd: string | null) -> bool {
     if posix_spawn_file_actions_init(actions) != 0 {
         return false
     }
@@ -415,7 +415,7 @@ init_actions :: fn(actions: u8[*], cwd: string | null) -> bool {
 /// @param actions  what `init_actions` set up.
 /// @param changes  what `SpawnOptions.env` changes.
 /// @return         the pid of the child; null when it did not start.
-spawn_with :: fn(argv: string[*], actions: u8[*], changes: [string, string | null][*]) -> i32 | null {
+spawn_with :: fn(argv: string[], actions: u8[], changes: [string, string | null][]) -> i32 | null {
     [rc, pid] :: posix_spawnp(argv[0], actions, null, argv, child_environment(changes))
     posix_spawn_file_actions_destroy(actions)
     if rc != 0 {
@@ -427,7 +427,7 @@ spawn_with :: fn(argv: string[*], actions: u8[*], changes: [string, string | nul
 /// Close both ends of a pipe pair.
 ///
 /// @param fds  the two descriptors `pipe` filled.
-close_pair :: fn(fds: i32[*]) -> void {
+close_pair :: fn(fds: i32[]) -> void {
     close(fds[0])
     close(fds[1])
     return
@@ -436,7 +436,7 @@ close_pair :: fn(fds: i32[*]) -> void {
 /// Close both ends of a pipe pair on exec.
 ///
 /// @param fds  the two descriptors `pipe` filled.
-close_pair_on_exec :: fn(fds: i32[*]) -> void {
+close_pair_on_exec :: fn(fds: i32[]) -> void {
     set_close_on_exec(fds[0])
     set_close_on_exec(fds[1])
 }
@@ -589,7 +589,7 @@ close_descriptor :: fn(pipe: Descriptor) -> void {
 }
 
 @target(.Windows)
-start_child :: fn(argv: string[*], piped_input: bool, options: SpawnOptions) -> Launched | null {
+start_child :: fn(argv: string[], piped_input: bool, options: SpawnOptions) -> Launched | null {
     out :: watched_pipe() else return null
     err :: watched_pipe() else {
         out.close_pipe()
@@ -723,7 +723,7 @@ startup_with :: fn(
 /// @param pi       filled with the handles and the ids of the child.
 /// @return         false when it did not start.
 create_child :: fn(
-    argv: string[*],
+    argv: string[],
     options: SpawnOptions,
     si: Startupinfow,
     pi: ProcessInformation,
@@ -745,7 +745,7 @@ create_child :: fn(
 ///
 /// @param argv  the words.
 /// @return      the command line, NUL-terminated.
-command_line_wide :: fn(argv: string[*]) -> u16[*] {
+command_line_wide :: fn(argv: string[]) -> u16[*] {
     out: u8[*]: []
     for i in 0..<argv.len() {
         if i > 0 {
@@ -760,7 +760,7 @@ command_line_wide :: fn(argv: string[*]) -> u16[*] {
 /// takes it: each `NAME=value` NUL-terminated, then one more NUL.
 ///
 /// @param changes  what `SpawnOptions.env` changes.
-environment_block :: fn(changes: [string, string | null][*]) -> u16[*] {
+environment_block :: fn(changes: [string, string | null][]) -> u16[*] {
     block: u16[*]: []
     for entry in child_environment(changes) {
         block.push_all(to_wide(entry))
@@ -954,7 +954,7 @@ export poll :: fn(child: ChildProcess) -> ProcessResult | ProcessError | null {
 ///   b :: launch(() -> spawn(["cc", "-c", "b.c"]))
 ///   join_all([a, b])   // both compiles run at once
 export spawn :: fn(
-    argv: string[*],
+    argv: string[],
     options: SpawnOptions = SpawnOptions {},
 ) -> ProcessResult | ProcessError {
     input :: options.input
@@ -975,7 +975,7 @@ export spawn :: fn(
 
 // Write `input` on `pipe`, then close it. A failed write is no error: the
 // child's output and exit are the answer.
-feed :: fn(program: string, pipe: Descriptor, input: u8[*] | string) -> void {
+feed :: fn(program: string, pipe: Descriptor, input: u8[] | string) -> void {
     _ :: write_all(program, pipe, input.bytes_of())
     close_descriptor(pipe)
 }
@@ -1167,11 +1167,11 @@ has_news :: fn(child: ChildProcess) -> bool =
 /// @error       `ProcessError` when `argv` is empty, the program cannot be
 ///              launched, or a signal (an exception, on Windows) ended it.
 @target
-export run_attached :: fn(argv: string[*], cwd: string | null = null) -> i32 | ProcessError =
+export run_attached :: fn(argv: string[], cwd: string | null = null) -> i32 | ProcessError =
     ProcessError { .msg = "no process can be launched on this target" }
 
 @target(.Linux, .Darwin)
-run_attached :: fn(argv: string[*], cwd: string | null = null) -> i32 | ProcessError {
+run_attached :: fn(argv: string[], cwd: string | null = null) -> i32 | ProcessError {
     if argv.len() == 0 {
         return ProcessError { .msg = "nothing to run: empty argv" }
     }
@@ -1193,7 +1193,7 @@ run_attached :: fn(argv: string[*], cwd: string | null = null) -> i32 | ProcessE
 }
 
 @target(.Windows)
-run_attached :: fn(argv: string[*], cwd: string | null = null) -> i32 | ProcessError {
+run_attached :: fn(argv: string[], cwd: string | null = null) -> i32 | ProcessError {
     if argv.len() == 0 {
         return ProcessError { .msg = "nothing to run: empty argv" }
     }

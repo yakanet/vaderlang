@@ -135,7 +135,7 @@ relay :: fn(driver: PipedDriver, printed: string) -> void {
 ///                     started.
 export serve_driver :: fn(
     command: string,
-    argv: string[*],
+    argv: string[],
     request: DriverRequest,
     fingerprint: string,
 ) -> i32 {

@@ -175,7 +175,7 @@ split_point :: fn(before: string[], after: string[]) -> [i64, i64] | null {
 // The x a path of `d` edits enters diagonal `k` at, `reach[at]` being that
 // diagonal's slot: down from diagonal `k + 1`, or right from `k - 1`, whichever
 // went further on the previous edit.
-entry_x :: fn(reach: i64[*], at: i64, k: i64, d: i64) -> i64 {
+entry_x :: fn(reach: i64[], at: i64, k: i64, d: i64) -> i64 {
     if k == -d || k != d && reach[at - 1] < reach[at + 1] {
         return reach[at + 1]
     }
@@ -185,7 +185,7 @@ entry_x :: fn(reach: i64[*], at: i64, k: i64, d: i64) -> i64 {
 // The x `reach` holds at slot `at`, -1 for a diagonal no path has reached: the
 // diagonal a path from the other end mirrors may lie outside those this end
 // follows.
-reached :: fn(reach: i64[*], at: i64) -> i64 {
+reached :: fn(reach: i64[], at: i64) -> i64 {
     if at < 0 || at >= reach.len() {
         return -1
     }
@@ -193,7 +193,7 @@ reached :: fn(reach: i64[*], at: i64) -> i64 {
 }
 
 // `script` with the removals of each run of changes ahead of its additions.
-grouped :: fn(script: DiffLine[*]) -> DiffLine[*] {
+grouped :: fn(script: DiffLine[]) -> DiffLine[*] {
     out: DiffLine[*]: [] * script.len()
     added: DiffLine[*] = []
     for line in script {
@@ -273,7 +273,7 @@ lines_of :: fn(text: string) -> string[*] {
 // The hunks of `script`, as ranges of its lines: each run of changes with up to
 // `context` kept lines on each side, two runs at most `2 * context` kept lines
 // apart sharing one hunk.
-hunks_of :: fn(script: DiffLine[*], context: i64) -> [i64, i64][*] {
+hunks_of :: fn(script: DiffLine[], context: i64) -> [i64, i64][*] {
     hunks: [i64, i64][*]: []
     i: i64 = 0
     // Where the previous hunk ends, which the next one may not start before.
@@ -293,7 +293,7 @@ hunks_of :: fn(script: DiffLine[*], context: i64) -> [i64, i64][*] {
 
 // Where the hunk whose first change is at `first` ends: past its last change and
 // up to `context` kept lines after it.
-hunk_end :: fn(script: DiffLine[*], first: i64, context: i64) -> i64 {
+hunk_end :: fn(script: DiffLine[], first: i64, context: i64) -> i64 {
     end := first
     for end < script.len() {
         if script[end].op != .Kept {

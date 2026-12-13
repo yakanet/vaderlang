@@ -278,4 +278,4 @@ task_spans :: fn(body: TaskBody, entry: AST.LambdaExpr) -> Span[*] {
 }
 
 // Whether code at `at` lies in one of `spans`.
-runs_in :: fn(spans: Span[*], at: Span) -> bool = spans.any_match((s) -> inside(s, at))
+runs_in :: fn(spans: Span[], at: Span) -> bool = spans.any_match((s) -> inside(s, at))

@@ -55,8 +55,8 @@ export AdapterBuildError :: struct {
 ///                   cannot be written, or `cc` cannot be started or fails.
 export build_ffi_adapters :: fn(
     module: BytecodeModule,
-    adapted: i64[*],
-    sources: string[*],
+    adapted: i64[],
+    sources: string[],
     root: string,
     cc: string,
     quote_dir: string,
@@ -168,7 +168,7 @@ adapter_flags :: fn(cc: string, native: NativeFlags, rt: string, quote_dir: stri
 // What the adapter library links: the archives and `system` libraries of every
 // binding, and, for an adapted import of a library that ships no archive, the
 // library the interpreter would open by its name.
-adapter_links :: fn(module: BytecodeModule, adapted: i64[*], native: NativeFlags) -> string[*] {
+adapter_links :: fn(module: BytecodeModule, adapted: i64[], native: NativeFlags) -> string[*] {
     links :: native.links.clone()
     for i in adapted {
         library :: module.imports[i].library else continue
@@ -184,9 +184,9 @@ adapter_links :: fn(module: BytecodeModule, adapted: i64[*], native: NativeFlags
 // header it may include, and of the compiler that wrote the C.
 fingerprint :: fn(
     units: AdapterUnits,
-    sources: string[*],
-    flags: string[*],
-    links: string[*],
+    sources: string[],
+    flags: string[],
+    links: string[],
     rt: string,
     quote_dir: string,
 ) -> string {
@@ -215,7 +215,7 @@ fingerprint :: fn(
 }
 
 // The folders the `-I` flags of `flags` name.
-include_dirs :: fn(flags: string[*]) -> string[*] {
+include_dirs :: fn(flags: string[]) -> string[*] {
     dirs: string[*]: []
     for k in 1..<flags.len() {
         if flags[k - 1] == "-I" {
@@ -255,7 +255,7 @@ export attach_ffi_adapters :: fn(
     state: VM.VmState,
     project_root: string | null,
     entry: Path,
-    sources: string[*] = [],
+    sources: string[] = [],
 ) -> void | VM.AdapterError {
     adapted :: VM.adapted_imports(state.bc)
     if adapted.len() == 0 && sources.len() == 0 {

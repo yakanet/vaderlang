@@ -145,10 +145,10 @@ dump_dst :: fn(d: LocalId | null) -> string {
 }
 
 // The destinations of a call, `%a, %b = ` when it hands back several.
-dump_dsts :: fn(dsts: LocalId[*]) -> string =
+dump_dsts :: fn(dsts: LocalId[]) -> string =
     if dsts.len() == 0 { "" } else { "${dump_args(dsts)} = " }
 
-dump_args :: fn(a: LocalId[*]) -> string {
+dump_args :: fn(a: LocalId[]) -> string {
     sb :: StringBuilder {}
     first := true
     for x in a {

@@ -9,7 +9,7 @@
   }
   snippet.ROWS: i64: 40  // snippet$ROWS
   snippet.PER_ROW: i64: 9  // snippet$PER_ROW
-  snippet.fill :: fn(rows: i32[*][*]) -> void {  // snippet$fill
+  snippet.fill :: fn(rows: i32[*][]) -> void {  // snippet$fill
       {
           i: i64 = 0
           __for_hi_0: i64 = @array.len(rows)
@@ -27,7 +27,7 @@
           }
       }
   }
-  snippet.mismatches :: fn(rows: i32[*][*]) -> i32 {  // snippet$mismatches
+  snippet.mismatches :: fn(rows: i32[*][]) -> i32 {  // snippet$mismatches
       bad: i32 = 0
       {
           i: i64 = 0

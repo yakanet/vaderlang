@@ -48,7 +48,7 @@ export handle_document_link :: fn(state: ServerState, params: JsonValue) -> Json
 
 // One `DocumentLink` for an import, or null when no root holds its module.
 import_link :: fn(
-    state: ServerState, imp: ImportDecl, source: string, paths: IncludePath[*], li: LineIndex,
+    state: ServerState, imp: ImportDecl, source: string, paths: IncludePath[], li: LineIndex,
 ) -> JsonValue | null {
     module :: module_named(state, imp.path, paths) else return null
     if module.files.len() == 0 {

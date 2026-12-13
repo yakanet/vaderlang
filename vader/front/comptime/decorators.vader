@@ -48,7 +48,7 @@ evaluate_decorator_uses :: fn(
 ///                   module when null. The others keep waiting.
 /// @param diags      where an argument or a default that fails is reported.
 export evaluate_awaiting_decorator_uses :: fn(
-    evaluated: EvaluatedProject, owners: string[*] | null, diags: Diagnostic[*],
+    evaluated: EvaluatedProject, owners: string[] | null, diags: Diagnostic[*],
 ) -> void {
     constants :: ProjectConstants { .typed = evaluated.typed }
     for [module_id, program] in evaluated.modules {
@@ -174,7 +174,7 @@ export WrittenArguments :: struct {
 export deliver_decorators :: fn(
     typed: TypedProgram,
     evaluated: EvaluatedProgram | null,
-    paths: string[*],
+    paths: string[],
 ) -> WrittenArguments[*] {
     out: WrittenArguments[*]: []
     for [_, use] in typed.decorator_uses {
@@ -196,7 +196,7 @@ export deliver_decorators :: fn(
 /// Give each decorator of `written` back the arguments it was written with.
 ///
 /// @param written  what `deliver_decorators` returned.
-export restore_written_arguments :: fn(written: WrittenArguments[*]) -> void {
+export restore_written_arguments :: fn(written: WrittenArguments[]) -> void {
     for w in written {
         w.written.args = w.args
     }

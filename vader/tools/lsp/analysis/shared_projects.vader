@@ -257,7 +257,7 @@ first_difference :: fn(shared: string, whole: string) -> string {
 }
 
 // The diagnostics of `diags` in `files`, one line each, sorted.
-listed :: fn(diags: Diagnostic[*], files: Set<string>) -> string {
+listed :: fn(diags: Diagnostic[], files: Set<string>) -> string {
     lines: string[*]: []
     for d in dedup_diagnostics(diags) {
         if d.primary.start.file in files {

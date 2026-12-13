@@ -25,7 +25,7 @@ import "vader/lower/ir"
 /// @param ctx      the emit context the strings and types are interned into.
 /// @param entries  the data pool `lower/inline_consts` registered.
 /// @return         one entry per lowered entry, in the same order.
-convert_data_pool :: fn(ctx: EmitterCtx, entries: DataPoolEntry[*]) -> BcDataEntry[*] {
+convert_data_pool :: fn(ctx: EmitterCtx, entries: DataPoolEntry[]) -> BcDataEntry[*] {
     out: BcDataEntry[*]: []
     for e in entries {
         match e {
@@ -124,7 +124,7 @@ boxes_field :: fn(ctx: EmitterCtx, row: BcType, name: string) -> bool {
 /// and that may be no more than a `ref` (`SHAPES: Shape[]` types under a trait).
 ///
 /// @param data_pool  the entries some `data.const` still reads.
-data_pool_type_roots :: fn(data_pool: BcDataEntry[*]) -> i32[*] {
+data_pool_type_roots :: fn(data_pool: BcDataEntry[]) -> i32[*] {
     roots: i32[*]: []
     for entry in data_pool.filter_is<BcAggregateData>() {
         for v in entry.elements {
@@ -155,22 +155,22 @@ collect_baked_types :: fn(v: BcDataValue, roots: i32[*]) -> void {
 ///
 /// @param data_pool  the module's data pool.
 /// @param remap      old type index -> new one.
-remap_data_pool :: fn(data_pool: BcDataEntry[*], remap: i32[*]) -> BcDataEntry[*] =
+remap_data_pool :: fn(data_pool: BcDataEntry[], remap: i32[]) -> BcDataEntry[*] =
     data_pool.map((entry) -> remap_data_entry(entry, remap)).collect()
 
-remap_data_entry :: fn(entry: BcDataEntry, remap: i32[*]) -> BcDataEntry {
+remap_data_entry :: fn(entry: BcDataEntry, remap: i32[]) -> BcDataEntry {
     if entry is BcAggregateData {
         return BcAggregateData { .elements = remap_data_values(entry.elements, remap) }
     }
     return entry
 }
 
-remap_data_values :: fn(values: BcDataValue[*], remap: i32[*]) -> BcDataValue[*] =
+remap_data_values :: fn(values: BcDataValue[], remap: i32[]) -> BcDataValue[*] =
     values.map((v) -> remap_data_value(v, remap)).collect()
 
 // Names both fields of `BcValStruct` and `BcValArray` rather than spreading them:
 // each one is renumbered, so a field added later has to be decided here.
-remap_data_value :: fn(v: BcDataValue, remap: i32[*]) -> BcDataValue = match v {
+remap_data_value :: fn(v: BcDataValue, remap: i32[]) -> BcDataValue = match v {
     is BcValStruct          -> BcValStruct {
         .type_id = remap_idx(remap, v.type_id),
         .fields = remap_data_values(v.fields, remap),
@@ -183,5 +183,5 @@ remap_data_value :: fn(v: BcDataValue, remap: i32[*]) -> BcDataValue = match v {
     is BcValStr | BcValNull -> v
 }
 
-remapped_tag :: fn(remap: i32[*], tag: i32) -> i32 =
+remapped_tag :: fn(remap: i32[], tag: i32) -> i32 =
     if tag < 0 { tag } else { remap_idx(remap, tag) }

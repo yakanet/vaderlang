@@ -74,10 +74,10 @@ dispatched :: fn<T>(body: fn() -> T) -> T {
 }
 
 // Hand `msg` to each of `plugins`, in order.
-tell_plugins :: fn(ctx: BuildContext, plugins: BuildPlugin[*], msg: Message) -> void =
+tell_plugins :: fn(ctx: BuildContext, plugins: BuildPlugin[], msg: Message) -> void =
     dispatched(() -> tell_each(ctx, plugins, msg))
 
-tell_each :: fn(ctx: BuildContext, plugins: BuildPlugin[*], msg: Message) -> void {
+tell_each :: fn(ctx: BuildContext, plugins: BuildPlugin[], msg: Message) -> void {
     for plugin in plugins {
         match msg {
             is TypecheckedMessage -> plugin.on_module(ctx, msg)

@@ -50,7 +50,7 @@ QUOTED_HEADER :: r"""
 
 // Build the program `source` with `flags` into `binary`, and run it: what it
 // printed, or why it was not built or did not run.
-built_output :: fn(source: string, flags: string[*], binary: string) -> string | ProcessError {
+built_output :: fn(source: string, flags: string[], binary: string) -> string | ProcessError {
     argv :: ["build"] + flags + ["--out=${binary}", source]
     built :: succeeded(run_vader(argv, RunOptions { .timeout = LONG_TIMEOUT }))
         else return built
@@ -109,7 +109,7 @@ first_cell_paths :: fn(name: string, parameter: string, element: string) -> (Pro
 }
 
 // Check that each of `answers` failed and said `said`.
-assert_each_refused :: fn(answers: (ProcessResult | ProcessError)[*], said: string) -> void {
+assert_each_refused :: fn(answers: (ProcessResult | ProcessError)[], said: string) -> void {
     for answer in answers {
         refused :: answer else panic(refused.message())
         assert(refused.exit != 0 && said in refused.stderr, refused.stderr)

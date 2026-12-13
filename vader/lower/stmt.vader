@@ -73,7 +73,7 @@ lower_block :: fn(
     }
 }
 
-last_stmt_diverges :: fn(stmts: LoweredStmt[*]) -> bool =
+last_stmt_diverges :: fn(stmts: LoweredStmt[]) -> bool =
     stmts.len() > 0 && stmt_diverges(stmts[stmts.len() - 1])
 
 // The trailing value of a fn's own body is what the fn returns. None when a

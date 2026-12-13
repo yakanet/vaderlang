@@ -62,7 +62,7 @@ export CLayout :: struct {
 /// @param types  the module type table.
 /// @return       the field's `ValType`, or `null` when its type is not a
 ///               primitive, or its index is not one the table holds.
-export c_field_val_type :: fn(f: BcField, types: BcType[*]) -> ValType | null {
+export c_field_val_type :: fn(f: BcField, types: BcType[]) -> ValType | null {
     if f.type_index < 0 || i64(f.type_index) >= types.len() {
         return null
     }
@@ -82,7 +82,7 @@ export c_field_val_type :: fn(f: BcField, types: BcType[*]) -> ValType | null {
 ///
 /// @param f      the field.
 /// @param types  the module type table.
-export resource_at :: fn(f: BcField, types: BcType[*]) -> BcStruct | null {
+export resource_at :: fn(f: BcField, types: BcType[]) -> BcStruct | null {
     if f.type_index < 0 || i64(f.type_index) >= types.len() {
         return null
     }
@@ -100,7 +100,7 @@ export resource_at :: fn(f: BcField, types: BcType[*]) -> BcStruct | null {
 }
 
 // The struct of `CResource` at `type_index`, or null.
-resource_struct_at :: fn(types: BcType[*], type_index: i32) -> BcStruct | null {
+resource_struct_at :: fn(types: BcType[], type_index: i32) -> BcStruct | null {
     s :: struct_at(types, type_index) else return null
     if s.c_resource {
         return s
@@ -126,7 +126,7 @@ export resource_address_rank :: fn(resource: BcStruct) -> i64 {
 ///
 /// @param f      the field.
 /// @param types  the module type table.
-export is_nullable_pointer_field :: fn(f: BcField, types: BcType[*]) -> bool =
+export is_nullable_pointer_field :: fn(f: BcField, types: BcType[]) -> bool =
     nullable_variant(types, f.type_index, .Pointer) != null
 
 /// The width a mirrored field occupies in the C struct.
@@ -143,7 +143,7 @@ export is_nullable_pointer_field :: fn(f: BcField, types: BcType[*]) -> bool =
 /// @param types  the module type table, to size the field's own type.
 /// @return       the width in bytes, or `null` when the field's type carries
 ///               none: a mirror nothing can lay out.
-export c_field_width :: fn(f: BcField, types: BcType[*]) -> i64 | null {
+export c_field_width :: fn(f: BcField, types: BcType[]) -> i64 | null {
     return c_field_width_at(f, types, 0)
 }
 
@@ -156,14 +156,14 @@ export c_field_width :: fn(f: BcField, types: BcType[*]) -> i64 | null {
 ///
 /// @param f      the field.
 /// @param types  the module type table.
-export nested_mirror :: fn(f: BcField, types: BcType[*]) -> BcStruct | null = mirror_at(types, f.type_index)
+export nested_mirror :: fn(f: BcField, types: BcType[]) -> BcStruct | null = mirror_at(types, f.type_index)
 
 /// The `@c_struct` mirror at `type_index`, or `null` when the slot holds anything
 /// else or lies outside the table.
 ///
 /// @param types       the module type table.
 /// @param type_index  the slot; `-1` is absent.
-export mirror_at :: fn(types: BcType[*], type_index: i32) -> BcStruct | null {
+export mirror_at :: fn(types: BcType[], type_index: i32) -> BcStruct | null {
     t :: struct_at(types, type_index) else return null
     if t.c_name == "" {
         return null
@@ -178,7 +178,7 @@ export mirror_at :: fn(types: BcType[*], type_index: i32) -> BcStruct | null {
 /// from recursing forever rather than reporting.
 export NEST_CAP: i32: 16
 
-c_field_width_at :: fn(f: BcField, types: BcType[*], depth: i32) -> i64 | null {
+c_field_width_at :: fn(f: BcField, types: BcType[], depth: i32) -> i64 | null {
     v :: c_field_val_type(f, types)
     if v != null {
         return i64(size_of_val_type(v))
@@ -196,7 +196,7 @@ c_field_width_at :: fn(f: BcField, types: BcType[*], depth: i32) -> i64 | null {
 
 /// The alignment a mirrored field imposes: its own width for a scalar, the
 /// strictest of its members for a nested mirror.
-c_field_align_at :: fn(f: BcField, types: BcType[*], depth: i32) -> i64 | null {
+c_field_align_at :: fn(f: BcField, types: BcType[], depth: i32) -> i64 | null {
     v :: c_field_val_type(f, types)
     if v != null {
         return i64(size_of_val_type(v))
@@ -226,10 +226,10 @@ c_field_align_at :: fn(f: BcField, types: BcType[*], depth: i32) -> i64 | null {
 /// @param fields  the mirror's fields, in declaration order.
 /// @param types   the module type table.
 /// @return        the offsets, the total size, and the first underivable field.
-export c_struct_layout :: fn(fields: BcField[*], types: BcType[*]) -> CLayout =
+export c_struct_layout :: fn(fields: BcField[], types: BcType[]) -> CLayout =
     c_struct_layout_at(fields, types, 0)
 
-c_struct_layout_at :: fn(fields: BcField[*], types: BcType[*], depth: i32) -> CLayout {
+c_struct_layout_at :: fn(fields: BcField[], types: BcType[], depth: i32) -> CLayout {
     offsets: i64[*]: []
     at: i64 = 0
     strictest: i64 = 1

@@ -16,7 +16,7 @@
       }
       return @vcall(std.core.Display.to_string, Display(d))
   }
-  snippet.as_poke :: fn(xs: string[*]) -> Poke {  // snippet$as_poke
+  snippet.as_poke :: fn(xs: string[]) -> Poke {  // snippet$as_poke
       xs
   }
   snippet.main :: fn() -> i32 {  // snippet$main
@@ -28,7 +28,7 @@
       std.console.println<string>(@vcall(snippet.Poke.poke, p))
       h: Holder = Holder { .item = [true] :bool[*] }
       std.console.println<string>(@vcall(snippet.Poke.poke, h.item))
-      std.console.println<string>(@vcall(snippet.Poke.poke, snippet.as_poke(["x"] :string[*])))
+      std.console.println<string>(@vcall(snippet.Poke.poke, snippet.as_poke(["x"] :string[])))
       std.console.println<string>(snippet.render(["u", "v"] :string[*]))
       pokes: Poke[*] = [[1.5] :f64[*], [2.5, 3.5] :f64[*]] :Poke[*]
       {

@@ -179,7 +179,7 @@ GlobRange :: struct {
 GlobToken :: GlobLiteral | GlobAnyChar | GlobStar | GlobDeepStar | GlobDirectories | GlobBracket
 
 // The token that opens at `i`, and the index after what it consumed.
-token_at :: fn(chars: char[*], i: i64, options: GlobOptions) -> [GlobToken, i64] | GlobError {
+token_at :: fn(chars: char[], i: i64, options: GlobOptions) -> [GlobToken, i64] | GlobError {
     c :: chars[i]
     if c == '\\' && i + 1 == chars.len() {
         return GlobError { .msg = "a trailing `\\` quotes nothing", .offset = i }
@@ -196,7 +196,7 @@ token_at :: fn(chars: char[*], i: i64, options: GlobOptions) -> [GlobToken, i64]
 // The token for the run of `*` at `i`, and the index after what it consumed.
 // With `globstar`, a `**` that is a whole segment spans directories; any other
 // run is one `*`.
-star_token :: fn(chars: char[*], i: i64, globstar: bool) -> [GlobToken, i64] {
+star_token :: fn(chars: char[], i: i64, globstar: bool) -> [GlobToken, i64] {
     end := i
     for end < chars.len() && chars[end] == '*' {
         end += 1
@@ -216,7 +216,7 @@ star_token :: fn(chars: char[*], i: i64, globstar: bool) -> [GlobToken, i64] {
 // The bracket expression opening at `i`, and the index after its `]`. When the
 // `[` opens none, it stands for itself: no `]` closes it, or, in a path, a `/`
 // comes first.
-bracket_token :: fn(chars: char[*], i: i64, pathname: bool) -> [GlobToken, i64] | GlobError {
+bracket_token :: fn(chars: char[], i: i64, pathname: bool) -> [GlobToken, i64] | GlobError {
     itself: [GlobToken, i64]: [GlobLiteral { .ch = '[' }, i + 1]
     j := i + 1
     negated :: j < chars.len() && (chars[j] == '!' || chars[j] == '^')
@@ -275,7 +275,7 @@ bracket_token :: fn(chars: char[*], i: i64, pathname: bool) -> [GlobToken, i64] 
 
 // The class `[:name:]` opening at `j`, and the index after it. Null when `j`
 // opens no class.
-class_at :: fn(chars: char[*], j: i64) -> [PosixClass, i64] | GlobError | null {
+class_at :: fn(chars: char[], j: i64) -> [PosixClass, i64] | GlobError | null {
     bounds :: delimited_at(chars, j, ':') else return null
     [start, close] :: bounds
     name :: chars_between(chars, start, close)
@@ -286,7 +286,7 @@ class_at :: fn(chars: char[*], j: i64) -> [PosixClass, i64] | GlobError | null {
 
 // The character a bracket lists at `j`, and the index after it: itself, quoted
 // by `\`, or written `[=c=]` or `[.c.]`. Null when the pattern ends first.
-endpoint_at :: fn(chars: char[*], j: i64) -> [char, i64] | GlobError | null {
+endpoint_at :: fn(chars: char[], j: i64) -> [char, i64] | GlobError | null {
     if chars[j] == '\\' {
         if j + 1 == chars.len() {
             return null
@@ -310,7 +310,7 @@ endpoint_at :: fn(chars: char[*], j: i64) -> [char, i64] | GlobError | null {
 
 // The high end of a range whose `-` sits at `j`, and the index after it. Null
 // when `j` holds no `-`, or a `-` that closes the list and stands for itself.
-range_end_at :: fn(chars: char[*], j: i64) -> [char, i64] | GlobError | null {
+range_end_at :: fn(chars: char[], j: i64) -> [char, i64] | GlobError | null {
     if j + 1 >= chars.len() || chars[j] != '-' || chars[j + 1] == ']' {
         return null
     }
@@ -323,7 +323,7 @@ range_end_at :: fn(chars: char[*], j: i64) -> [char, i64] | GlobError | null {
 // The name a `[:name:]`, `[=name=]` or `[.name.]` opening at `j` holds, as the
 // index of its first character and the index of the `delimiter` that closes it.
 // Null when `j` opens no such name, or nothing closes it.
-delimited_at :: fn(chars: char[*], j: i64, delimiter: char) -> [i64, i64] | null {
+delimited_at :: fn(chars: char[], j: i64, delimiter: char) -> [i64, i64] | null {
     if j + 1 >= chars.len() || chars[j] != '[' || chars[j + 1] != delimiter {
         return null
     }
@@ -337,7 +337,7 @@ delimited_at :: fn(chars: char[*], j: i64, delimiter: char) -> [i64, i64] | null
     return null
 }
 
-chars_between :: fn(chars: char[*], from: i64, to: i64) -> string {
+chars_between :: fn(chars: char[], from: i64, to: i64) -> string {
     sb :: StringBuilder {}
     for k in from..<to {
         sb.append_char(chars[k])
@@ -403,9 +403,9 @@ holds :: fn(class: PosixClass, ch: char) -> bool = match class {
 // the cell on its right; every cell is written.
 fill_row :: fn(
     token: GlobToken,
-    chars: char[*],
-    later: bool[*],
-    row: bool[*],
+    chars: char[],
+    later: bool[],
+    row: bool[],
     options: GlobOptions,
 ) -> void {
     n :: chars.len()

@@ -18,7 +18,7 @@ import "tools/cli_tests/cli"
 
 // What `vader` with `args` did, run in `cwd` with the changes `env` to its
 // environment.
-vader :: fn(args: string[*], cwd: string, env: [string, string | null][*] = []) -> ProcessResult {
+vader :: fn(args: string[], cwd: string, env: [string, string | null][] = []) -> ProcessResult {
     options :: RunOptions { .cwd, .env }
     ran :: run_vader(args, options) else panic(ran.message())
     return ran
@@ -36,7 +36,7 @@ declared :: fn(stdout: string) -> string {
 }
 
 // Whether each of `files` exists under `dir`.
-holds :: fn(dir: string, files: string[*]) -> bool {
+holds :: fn(dir: string, files: string[]) -> bool {
     for file in files {
         if !exists("${dir}/${file}") {
             return false

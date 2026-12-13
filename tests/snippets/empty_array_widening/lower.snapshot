@@ -1,10 +1,10 @@
 # Lower
 
 ## snippet
-  snippet.sum_of :: fn(xs: i32[*]) -> i32 {  // snippet$sum_of
+  snippet.sum_of :: fn(xs: i32[]) -> i32 {  // snippet$sum_of
       total: i32 = 0
       {
-          __for_arr_0: i32[*] = xs
+          __for_arr_0: i32[] = xs
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

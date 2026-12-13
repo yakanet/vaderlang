@@ -28,7 +28,7 @@
   expr 22:59    CallExpr       :: i32
   expr 22:59    IdentExpr      :: fn(i32, i32) -> i32
   expr 23:14    CallExpr       :: (Cancelled | i32)[*]
-  expr 23:14    IdentExpr      :: fn(Task<T>[*]) -> (Cancelled | T)[*]
+  expr 23:14    IdentExpr      :: fn(Task<T>[]) -> (Cancelled | T)[*]
   expr 23:23    IdentExpr      :: Task<i32>[*]
   expr 24:17    StringLitExpr  :: string
   expr 24:20    IdentExpr      :: Cancelled | i32

@@ -9,7 +9,7 @@
       }
       snippet$format_ints$extern_import(buf, size, format, a, b)
   }
-  snippet.format_pair :: fn(buf: u8[*], size: u64, a: i32, b: i32) -> i32 {  // snippet$format_pair
+  snippet.format_pair :: fn(buf: u8[], size: u64, a: i32, b: i32) -> i32 {  // snippet$format_pair
       snippet.format_ints(buf, size, "%d|%d", a, b)
   }
   snippet.format_real :: fn(buf: u8[], size: u64, format: string, x: f64) -> i32 {  // snippet$format_real
@@ -24,7 +24,7 @@
       }
       snippet$format_plain$extern_import(buf, size, format)
   }
-  snippet.text_of :: fn(buf: u8[*], written: i32) -> string {  // snippet$text_of
+  snippet.text_of :: fn(buf: u8[], written: i32) -> string {  // snippet$text_of
       std_core$Runtime$bytes_to_string(buf[i64(0)..<i64(written)])
   }
   snippet.main :: fn() -> i32 {  // snippet$main

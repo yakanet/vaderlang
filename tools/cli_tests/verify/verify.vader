@@ -80,7 +80,7 @@ example_inputs :: fn() -> string[*] {
 build_verified :: fn(
     entry: string,
     out: string,
-    flags: string[*] = [],
+    flags: string[] = [],
 ) -> ProcessResult | ProcessError {
     argv :: ["build", "--emit=bytecode-text", "--out=${out}", "--verify"] + flags + [entry]
     return succeeded(run_vader(argv, RunOptions { .timeout = LONG_TIMEOUT }))

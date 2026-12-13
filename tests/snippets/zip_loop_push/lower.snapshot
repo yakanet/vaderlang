@@ -2,11 +2,11 @@
 
 ## snippet
   snippet.Point :: struct { x: i32, y: i32 }  // snippet$Point
-  snippet.products :: fn(a: i32[*], b: i32[*]) -> i64[*] {  // snippet$products
+  snippet.products :: fn(a: i32[], b: i32[]) -> i64[*] {  // snippet$products
       out: i64[*] = [] :i64[*]
       {
-          self: i32[*] = a
-          other: i32[*] = b
+          self: i32[] = a
+          other: i32[] = b
           n: i64 = if @array.len(self) < @array.len(other) { @array.len(self) } else { @array.len(other) }
           {
               i: i64 = 0
@@ -23,7 +23,7 @@
       return out
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      p: i64[*] = snippet.products([1, 2, 3, 4] :i32[*], [10, 20, 30] :i32[*])
+      p: i64[*] = snippet.products([1, 2, 3, 4] :i32[], [10, 20, 30] :i32[])
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(68))
           __off_1: i64 = 0
@@ -38,8 +38,8 @@
       labels: string[*] = ["a", "b", "c"] :string[*]
       pts: Point[*] = [Point { .x = 10, .y = 1 }, Point { .x = 20, .y = 2 }, Point { .x = 30, .y = 3 }] :Point[*]
       {
-          self: string[*] = labels
-          other: Point[*] = pts
+          self: string[] = labels
+          other: Point[] = pts
           n: i64 = if @array.len(self) < @array.len(other) { @array.len(self) } else { @array.len(other) }
           {
               i: i64 = 0

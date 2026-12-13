@@ -105,7 +105,7 @@ implementing_type :: fn(owner: AST.ImplDecl | null) -> string {
 }
 
 // The structs among `decls` marked `@json`.
-json_structs :: fn(decls: AST.Decl[*]) -> AST.StructDecl[*] =
+json_structs :: fn(decls: AST.Decl[]) -> AST.StructDecl[*] =
     decls.filter_is<AST.StructDecl>().filter(is_json_struct).collect()
 
 is_json_struct :: fn(d: AST.StructDecl) -> bool = json_decorator(d.decorators, "json") != null
@@ -114,7 +114,7 @@ NUMERIC_TYPES :: ["i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "f32", "
 
 // The decorator of `json` called `name` among `decorators`, null when none is
 // written.
-json_decorator :: fn(decorators: AST.Decorator[*], name: string) -> AST.Decorator | null =
+json_decorator :: fn(decorators: AST.Decorator[], name: string) -> AST.Decorator | null =
     AST.find_declared_decorator(decorators, JSON_MODULE, name)
 
 // The module that declares the decorators the stage reads.
@@ -157,7 +157,7 @@ write_body :: fn(
 held_fields :: fn(
     reports: Diagnostic[*],
     s: AST.StructDecl,
-    module_structs: AST.StructDecl[*],
+    module_structs: AST.StructDecl[],
 ) -> AST.StructField[*] {
     out: AST.StructField[*]: []
     for member in AST.struct_members(s) {
@@ -182,7 +182,7 @@ held_fields :: fn(
 // module or a generic one.
 spread_base :: fn(
     spread: AST.StructSpread,
-    module_structs: AST.StructDecl[*],
+    module_structs: AST.StructDecl[],
 ) -> AST.StructDecl | null {
     written :: spread.base
     if written !is AST.IdentExpr {
@@ -199,7 +199,7 @@ write_field :: fn(
     out: StringBuilder,
     reports: Diagnostic[*],
     f: AST.StructField,
-    siblings: string[*],
+    siblings: string[],
 ) -> void {
     if json_decorator(f.decorators, "json_skip") != null {
         return
@@ -248,7 +248,7 @@ key_of :: fn(reports: Diagnostic[*], f: AST.StructField) -> string {
 // `siblings` only, through its impl: the stage sees no other module's. The trait
 // is in scope through `JSON_ALIAS` alone, so its method is called qualified: the
 // method form does not reach through an alias (T3078).
-value_expression :: fn(ty: AST.TypeExpr, access: string, siblings: string[*]) -> string | null {
+value_expression :: fn(ty: AST.TypeExpr, access: string, siblings: string[]) -> string | null {
     if ty !is AST.IdentExpr {
         return null
     }

@@ -387,7 +387,7 @@ covering :: fn(
 }
 
 // Whether `taken` shares a value with one of `set`.
-meets_any :: fn(set: Interval[*], taken: Interval) -> bool {
+meets_any :: fn(set: Interval[], taken: Interval) -> bool {
     for part in set {
         if interval_meet(part, taken) != null {
             return true
@@ -482,8 +482,8 @@ uncovered_variant_detail :: fn(
     remaining: Type,
     scrut: Type,
     counted: Type | null,
-    whole: Interval[*] | null,
-    uncovered: Interval[*] | null,
+    whole: Interval[] | null,
+    uncovered: Interval[] | null,
     typed: TypedProgram,
 ) -> string {
     if counted != null && whole != null && uncovered != null && took_some(whole, uncovered)
@@ -495,7 +495,7 @@ uncovered_variant_detail :: fn(
 }
 
 // Whether arms took some of the values `whole` : what is left differs from it.
-took_some :: fn(whole: Interval[*], left: Interval[*]) -> bool {
+took_some :: fn(whole: Interval[], left: Interval[]) -> bool {
     if whole.len() != left.len() {
         return true
     }
@@ -513,7 +513,7 @@ took_some :: fn(whole: Interval[*], left: Interval[*]) -> bool {
 missing_enum_variant_name :: fn(
     en: EnumType,
     typed: TypedProgram,
-    covered: string[*],
+    covered: string[],
 ) -> string {
     for [name, _] in en.indices {
         found := false
@@ -606,7 +606,7 @@ arm_narrow_for :: fn(
     p: AST.Pattern,
     remaining: Type,
     counted: Type | null,
-    uncovered: Interval[*] | null,
+    uncovered: Interval[] | null,
     typed: TypedProgram,
 ) -> Type | null = match p {
     // `is T` narrows to `T`, the wildcard to what the arms above leave, a literal or
@@ -648,7 +648,7 @@ arm_values :: fn(p: AST.Pattern) -> Interval | null {
 
 // What the wildcard narrows the scrutinee to : what the arms above leave, the one
 // interval of an integer scrutinee no arm took when that is all that is left.
-left_values :: fn(remaining: Type, counted: Type | null, uncovered: Interval[*] | null) -> Type {
+left_values :: fn(remaining: Type, counted: Type | null, uncovered: Interval[] | null) -> Type {
     if counted == null || uncovered == null || uncovered.len() != 1
         || !equals_type(remaining, counted) {
         return remaining

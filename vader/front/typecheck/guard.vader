@@ -632,8 +632,8 @@ facts_of :: fn(cond: AST.Expr, params: ParamSlots, typed: TypedProgram) -> Guard
 narrowed_params :: fn(
     cond: AST.Expr,
     truth: bool,
-    symbols: i32[*],
-    declared: Type[*],
+    symbols: i32[],
+    declared: Type[],
     typed: TypedProgram,
 ) -> Type[*] {
     pushed :: push_cond_narrows(cond, truth, typed, diag_sink())
@@ -692,7 +692,7 @@ push_ensured_call :: fn(call: AST.CallExpr, typed: TypedProgram, pushed: PushedN
 argument_narrowings :: fn(
     call: AST.CallExpr,
     decl: AST.FnDecl,
-    facts: GuardFact[*],
+    facts: GuardFact[],
     typed: TypedProgram,
 ) -> IsNarrow[*] {
     offset :: receiver_offset(call, decl, typed)

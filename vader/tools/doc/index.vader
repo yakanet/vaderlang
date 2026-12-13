@@ -115,7 +115,7 @@ export DocMember :: struct {
 /// @param scope    the modules to document (`doc_scope`).
 /// @param base     the absolute folder file paths are written relative to, when
 ///                 they lie under it, however the loader spelled them.
-export index_modules :: fn(checked: DocCheck, scope: DiscoveredModule[*], base: string) -> Documented {
+export index_modules :: fn(checked: DocCheck, scope: DiscoveredModule[], base: string) -> Documented {
     loaded :: module_index_by_name(checked.project)
     modules: DocModule[*]: []
     left_out: string[*]: []
@@ -256,7 +256,7 @@ impl_decl :: fn(ctx: FileContext, d: ImplDecl) -> DocDecl {
 
 // Give each entry of `module` its id, and each member its own: an overloaded
 // name numbers its declarations in source order.
-assign_ids :: fn(module: string, decls: DocDecl[*]) -> void {
+assign_ids :: fn(module: string, decls: DocDecl[]) -> void {
     counts :: Map<string, i64> {}
     for d in decls {
         counts[d.name] = (counts[d.name] else 0) + 1
@@ -307,7 +307,7 @@ const_kind :: fn(d: ConstDecl) -> string {
 // module's `@target` declarations as written. Empty when the bare declaration has
 // a body, its own or one the host provides: the function exists everywhere, and
 // its other bodies are how, not where. Empty too when `d` heads no group.
-targets_of :: fn(d: Decl, target_decls: FnDecl[*]) -> string[*] {
+targets_of :: fn(d: Decl, target_decls: FnDecl[]) -> string[*] {
     if d !is FnDecl || target_selectors(d.decorators) == null {
         return []
     }
@@ -393,7 +393,7 @@ members_of :: fn(ctx: FileContext, d: Decl) -> DocMember[*] = match d {
 
 // The methods of a trait or an impl, as members: those its source writes, not
 // those the typecheck added to an impl (a trait's default body, a host stub).
-methods_of :: fn(ctx: FileContext, methods: FnDecl[*]) -> DocMember[*] =
+methods_of :: fn(ctx: FileContext, methods: FnDecl[]) -> DocMember[*] =
     methods.filter((fd: FnDecl) -> !fd.materialized).map((fd: FnDecl) -> method_member(ctx, fd)).collect()
 
 method_member :: fn(ctx: FileContext, fd: FnDecl) -> DocMember {

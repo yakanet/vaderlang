@@ -21,8 +21,8 @@
       keys: string[*] = ["a", "b", "c", "d"] :string[*]
       vals: i32[*] = [1, 2, 3] :i32[*]
       {
-          self: string[*] = keys
-          other: i32[*] = vals
+          self: string[] = keys
+          other: i32[] = vals
           n: i64 = if @array.len(self) < @array.len(other) { @array.len(self) } else { @array.len(other) }
           {
               i: i64 = 0

@@ -78,7 +78,7 @@ renameable_at :: fn(
 // imports, re-export shims) ; an implicit site holds no name at all.
 sites_to_rename :: fn(
     state: ServerState,
-    sites: RefSite[*],
+    sites: RefSite[],
     old_name: string,
     sources: Map<string, string>,
 ) -> RefSite[*] {
@@ -95,7 +95,7 @@ sites_to_rename :: fn(
 
 // The `@param` tags naming a renamed parameter in the vaderdoc of the fn whose
 // signature declares it : a tag naming no parameter documents nothing.
-param_doc_tags :: fn(state: ServerState, sites: RefSite[*], old_name: string) -> RefSite[*] {
+param_doc_tags :: fn(state: ServerState, sites: RefSite[], old_name: string) -> RefSite[*] {
     out: RefSite[*]: []
     for s in sites {
         if !s.is_decl {
@@ -130,7 +130,7 @@ in_signature :: fn(f: DeclEntry, offset: i64) -> bool {
 
 // `{ changes: { <uri>: TextEdit[] } }` grouping the edits by file.
 workspace_edit_json :: fn(
-    edits: RefSite[*],
+    edits: RefSite[],
     old_name: string,
     new_name: string,
     state: ServerState,

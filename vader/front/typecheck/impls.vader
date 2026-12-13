@@ -111,7 +111,7 @@ export clone_registry :: fn(r: ImplRegistry) -> ImplRegistry = ImplRegistry {
 ///                  ones alone.
 export collect_impls :: fn(
     self: ImplRegistry,
-    decls: Decl[*],
+    decls: Decl[],
     resolved: ResolvedModule,
     typed: TypedProgram | null = null,
 ) -> void {
@@ -171,7 +171,7 @@ export implemented_trait_args :: fn(
 /// @param typed      a typed program once the traits are declared.
 export trait_param_bindings :: fn(
     trait_sym: Symbol,
-    args: Type[*],
+    args: Type[],
     self_type: Type,
     typed: TypedProgram,
 ) -> Map<i32, Type> {
@@ -331,7 +331,7 @@ export impls_on :: fn(self: ImplRegistry, target: string) -> ImplEntry[*] {
 export impl_covers :: fn(entry: ImplEntry, receiver: Type) -> bool =
     !entry.instance || impl_type_key(entry.for_type) == impl_type_key(default_if_free(receiver))
 
-any_instance_impl :: fn(entries: ImplEntry[*]) -> bool {
+any_instance_impl :: fn(entries: ImplEntry[]) -> bool {
     for entry in entries {
         if entry.instance {
             return true
@@ -392,7 +392,7 @@ export covering_first :: fn(entries: ImplEntry[*], receiver: Type) -> ImplEntry[
 /// @param trait_key  the trait.
 /// @param args       the trait arguments the use site names.
 export impl_at_args :: fn(
-    self: ImplRegistry, receiver: Type, trait_key: string, args: Type[*],
+    self: ImplRegistry, receiver: Type, trait_key: string, args: Type[],
 ) -> ImplEntry | null {
     covering :: self.impls_for(receiver, trait_key)
     if covering.len() < 2 {
@@ -412,7 +412,7 @@ export impl_at_args :: fn(
 // trait instance `generic` does there : it then serves that receiver instead.
 // `receiver` binds `generic`'s own parameters (`T[] implements<T>
 // Into<Iterator<T>!>` at `MonType[]` is `Into<Iterator<MonType>!>`).
-hidden_by :: fn(own: ImplEntry[*], generic: ImplEntry, receiver: Type) -> bool {
+hidden_by :: fn(own: ImplEntry[], generic: ImplEntry, receiver: Type) -> bool {
     if !any_of_trait(own, generic.trait_key) {
         return false
     }
@@ -425,7 +425,7 @@ hidden_by :: fn(own: ImplEntry[*], generic: ImplEntry, receiver: Type) -> bool {
     return false
 }
 
-any_of_trait :: fn(entries: ImplEntry[*], trait_key: string) -> bool {
+any_of_trait :: fn(entries: ImplEntry[], trait_key: string) -> bool {
     for entry in entries {
         if entry.trait_key == trait_key {
             return true

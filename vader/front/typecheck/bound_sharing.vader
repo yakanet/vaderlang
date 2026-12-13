@@ -71,7 +71,7 @@ record_struct_bounds :: fn(
 // position on top of its own : a literal or a member it reaches through `T`
 // is then judged as the struct's own would be.
 inherit_struct_bounds :: fn(
-    decls: AST.Decl[*],
+    decls: AST.Decl[],
     resolved: ResolvedModule,
     struct_bounds: Map<i32, ArgBound[*]>,
     shared: Map<i32, TypeParamBound>,
@@ -104,7 +104,7 @@ inherit_struct_bounds :: fn(
 
 // `own` with the struct's traits it does not already name.
 with_struct_traits :: fn(
-    own: TypeParamBound | null, name: string, inherited: TraitType[*],
+    own: TypeParamBound | null, name: string, inherited: TraitType[],
 ) -> TypeParamBound {
     traits: TraitType[*]: []
     if own != null {
@@ -122,7 +122,7 @@ with_struct_traits :: fn(
     }
 }
 
-names_trait :: fn(traits: TraitType[*], t: TraitType) -> bool {
+names_trait :: fn(traits: TraitType[], t: TraitType) -> bool {
     for have in traits {
         if have.symbol.id == t.symbol.id {
             return true

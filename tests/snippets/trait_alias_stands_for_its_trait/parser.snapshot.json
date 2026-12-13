@@ -475,8 +475,7 @@
                     "name": "Out"
                   }
                 ]
-              },
-              "suffix": "[*]"
+              }
             },
             "defaultValue": null,
             "variadic": false

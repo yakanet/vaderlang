@@ -130,9 +130,9 @@ declared_type_params :: fn(decl: AST.FnDecl, owner: TypedProgram) -> Symbol[*] |
 // `fallback` binds what no pattern reached ; null when one stays unbound.
 unify_type_args :: fn(
     ctx: FnLowerCtx,
-    patterns: Type[*],
-    actuals: Type[*],
-    type_params: Symbol[*],
+    patterns: Type[],
+    actuals: Type[],
+    type_params: Symbol[],
     fallback: Map<i32, Type>,
 ) -> Type[*] | null {
     bindings :: Map<i32, Type> {}
@@ -253,7 +253,7 @@ trait_concrete_args :: fn(tt: TraitType, concrete: Type, ctx: FnLowerCtx) -> Typ
 // subst. Concrete whatever the arguments: an inlined body is never shared, so
 // erasing its references would only lose the types its values have. Null when an
 // argument stays a free type parameter (the caller bails to the boxed path).
-subst_from_concrete :: fn(fn_decl: AST.FnDecl, owner_typed: TypedProgram, args: Type[*]) -> Substitution | null {
+subst_from_concrete :: fn(fn_decl: AST.FnDecl, owner_typed: TypedProgram, args: Type[]) -> Substitution | null {
     concrete :: instance_types(args)
     if !all_concrete(concrete) { return null }
     return build_concrete_subst(fn_decl.type_params, concrete, owner_typed)
@@ -398,7 +398,7 @@ try_descend_gen_combinator :: fn(ctx: FnLowerCtx, call: AST.CallExpr) -> IterCha
 }
 
 // The source loop over param `param_index`, or null when no loop iterates it.
-find_source_loop :: fn(loops: GenSourceLoop[*], param_index: i64) -> GenSourceLoop | null {
+find_source_loop :: fn(loops: GenSourceLoop[], param_index: i64) -> GenSourceLoop | null {
     for l in loops { if l.param_index == param_index { return l } }
     return null
 }

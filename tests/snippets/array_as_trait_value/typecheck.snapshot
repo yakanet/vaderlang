@@ -1,7 +1,7 @@
 # Typecheck
 
 ## tests/snippets/array_as_trait_value
-  FnDecl         as_poke              :: fn(string[*]) -> Poke
+  FnDecl         as_poke              :: fn(string[]) -> Poke
   StructDecl     Holder               :: Holder
   FnDecl         main                 :: fn() -> i32
   TraitDecl      Poke                 :: Poke
@@ -30,7 +30,7 @@
   expr 43:12    CallExpr       :: string
   expr 43:12    FieldExpr      :: fn() -> string
   expr 43:12    IdentExpr      :: Display
-  expr 46:40    IdentExpr      :: string[*]
+  expr 46:39    IdentExpr      :: string[]
   expr 49:13    CallExpr       :: string
   expr 49:13    IdentExpr      :: fn(Poke) -> string
   expr 49:18    SeqLitExpr     :: Tile[*]
@@ -69,8 +69,8 @@
   expr 57:13    CallExpr       :: Poke
   expr 57:13    CallExpr       :: string
   expr 57:13    FieldExpr      :: fn() -> string
-  expr 57:13    IdentExpr      :: fn(string[*]) -> Poke
-  expr 57:21    SeqLitExpr     :: string[*]
+  expr 57:13    IdentExpr      :: fn(string[]) -> Poke
+  expr 57:21    SeqLitExpr     :: string[]
   expr 57:22    StringLitExpr  :: string
   expr 57:5     CallExpr       :: void
   expr 57:5     IdentExpr      :: fn(T) -> void

@@ -85,7 +85,7 @@ reject_unmet_struct_bounds :: fn(
 /// @param st     the struct the items build.
 /// @return       `st`.
 check_struct_items :: fn(
-    items: AST.StructLitItem[*],
+    items: AST.StructLitItem[],
     span: Span,
     st: StructType,
     typed: TypedProgram,
@@ -236,7 +236,7 @@ check_field :: fn(
 }
 
 check_missing_fields :: fn(
-    span: Span, st: StructType, provided: string[*], typed: TypedProgram, diags: Diagnostic[*],
+    span: Span, st: StructType, provided: string[], typed: TypedProgram, diags: Diagnostic[*],
 ) -> void {
     fields :: typed.struct_fields[st.symbol.id] else return
     missing: string[*]: []

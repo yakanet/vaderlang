@@ -140,7 +140,7 @@ single :: fn(t: WasmValType | WasmUnsupported) -> WasmValType[*] | WasmUnsupport
 
 // How the field `field_index` of the struct `type_id` is held.
 field_type :: fn(
-    types: Bc.BcType[*],
+    types: Bc.BcType[],
     type_id: i32,
     field_index: i32,
     f: Bc.BcFunction,
@@ -151,7 +151,7 @@ field_type :: fn(
 
 // How an element of the array type `type_id` is held.
 element_type :: fn(
-    types: Bc.BcType[*],
+    types: Bc.BcType[],
     type_id: i32,
     f: Bc.BcFunction,
 ) -> WasmValType | WasmUnsupported {
@@ -163,7 +163,7 @@ element_type :: fn(
 }
 
 // The values a call leaves: none for a `void` one, which declares one `Void`.
-held_types :: fn(values: Bc.ValType[*]) -> WasmValType[*] {
+held_types :: fn(values: Bc.ValType[]) -> WasmValType[*] {
     out: WasmValType[*]: []
     for v in values {
         if v != .Void {
@@ -173,7 +173,7 @@ held_types :: fn(values: Bc.ValType[*]) -> WasmValType[*] {
     return out
 }
 
-indirect_results :: fn(types: Bc.BcType[*], type_id: i32) -> WasmValType[*] {
+indirect_results :: fn(types: Bc.BcType[], type_id: i32) -> WasmValType[*] {
     t :: Bc.fn_at(types, type_id) else return []
     if Bc.is_void_at(types, t.return_type) {
         return []

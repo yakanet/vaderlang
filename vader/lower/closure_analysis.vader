@@ -78,7 +78,7 @@ analyze_module :: fn(project: LowerProjectCtx, loaded: LoadedModule, typed: Type
     }
 }
 
-analyze_fn_bodies :: fn(ctx: WalkCtx, fns: AST.FnDecl[*]) -> void {
+analyze_fn_bodies :: fn(ctx: WalkCtx, fns: AST.FnDecl[]) -> void {
     for f in fns {
         analyze_fn_body(ctx, f)
     }
@@ -372,7 +372,7 @@ collect_captures :: fn(body: AST.Node, scope: Set<i32>, w: BodyWalk) -> Capture[
 
 // Fold a nested body's captures into the enclosing body's, skipping the symbols the
 // enclosing body declares: those are shared, no captures of its own.
-fold_captures :: fn(captures: Capture[*], w: BodyWalk) -> void {
+fold_captures :: fn(captures: Capture[], w: BodyWalk) -> void {
     outer :: w.captures else return
     for capture in captures {
         if capture.symbol.id !in outer.scope && outer.seen.add(capture.symbol.id) {

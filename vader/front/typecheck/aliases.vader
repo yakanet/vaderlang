@@ -20,7 +20,7 @@ import "vader/support/fixpoint"
 // alias naming a type not yet registered. The module's own order is settled here
 // (`Value :: I32Val | StringVal` above the distincts it names) ; what another
 // module declares is `settle_project_aliases`'.
-register_aliases :: fn(typed: TypedProgram, decls: AST.Decl[*]) -> AST.Decl[*] {
+register_aliases :: fn(typed: TypedProgram, decls: AST.Decl[]) -> AST.Decl[*] {
     pending: AST.Decl[*]: []
     for decl in decls {
         if !register_alias_decl(decl, typed) {
@@ -70,7 +70,7 @@ register_alias :: fn(
     typed: TypedProgram,
     name_span: Span,
     aliased: AST.TypeExpr,
-    params: AST.TypeParam[*],
+    params: AST.TypeParam[],
 ) -> bool {
     sym :: symbol_declared_at(typed.resolved, name_span) else return true
     stands_for :: type_from_expr(aliased, typed.resolved, diag_sink())
@@ -220,7 +220,7 @@ SettledAlias :: struct {
 report_alias_cycles :: fn(
     project: LoadedProject,
     per_module: Map<string, TypedProgram>,
-    order: string[*],
+    order: string[],
     diags: Diagnostic[*],
 ) -> void {
     aliases: SettledAlias[*]: []
@@ -300,11 +300,11 @@ named_alias_step :: fn(
 
 // Whether the strongly connected `component` is a cycle: more than one alias, or
 // one that names itself.
-is_cycle :: fn(component: i32[*], successors: i32[*][*]) -> bool =
+is_cycle :: fn(component: i32[], successors: i32[*][]) -> bool =
     component.len() > 1 || successors[component[0]].index_of(component[0]) != null
 
 // The error for the cycle `members`, in declaration order, at the first one.
-cycle_error :: fn(members: i32[*], aliases: SettledAlias[*]) -> Diagnostic {
+cycle_error :: fn(members: i32[], aliases: SettledAlias[]) -> Diagnostic {
     names: string[*]: []
     for member in members {
         names.push("`${aliases[member].name}`")

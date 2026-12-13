@@ -108,7 +108,7 @@ gb_retarget_block :: fn(gb: GenBuild, b: LoweredBlock) -> LoweredBlock {
 gb_retarget_opt :: fn(gb: GenBuild, e: LoweredExpr | null) -> LoweredExpr | null =
     if e == null { null } else { gb_retarget_expr(gb, e) }
 
-gb_retarget_exprs :: fn(gb: GenBuild, es: LoweredExpr[*]) -> LoweredExpr[*] {
+gb_retarget_exprs :: fn(gb: GenBuild, es: LoweredExpr[]) -> LoweredExpr[*] {
     out: LoweredExpr[*]: []
     for e in es {
         out.push(gb_retarget_expr(gb, e))

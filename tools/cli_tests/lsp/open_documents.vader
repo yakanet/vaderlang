@@ -33,7 +33,7 @@ WHOLE_FILE :: r"""{"start":{"line":0,"character":0},"end":{"line":100,"character
 
 // A fresh project `name` tells apart, holding each of `files`: its name, then its
 // text.
-project :: fn(name: string, files: [string, string][*]) -> string {
+project :: fn(name: string, files: [string, string][]) -> string {
     dir :: scratch_dir("lsp_open_${name}")
     for file in files {
         assert_succeeds(write_file("${dir}/${file.0}", file.1))
@@ -59,14 +59,14 @@ hints_of :: fn(client: Client, uri: string) -> string {
 
 // The notification that the files `changes` name changed on the disk: the URI of
 // each, then its kind (1 created, 2 changed, 3 deleted).
-watched_changes :: fn(changes: [string, i32][*]) -> string {
+watched_changes :: fn(changes: [string, i32][]) -> string {
     listed :: changes.map((c) -> """{"uri":${quoted(c.0)},"type":${c.1}}""").collect()
     return notification("workspace/didChangeWatchedFiles", """{"changes":[${listed.join(",")}]}""")
 }
 
 // The diagnostics of `diagnostics` a resolver or a typecheck reports, as
 // `<code>@<line>`.
-error_places :: fn(diagnostics: JsonValue[*]) -> string {
+error_places :: fn(diagnostics: JsonValue[]) -> string {
     places: string[*]: []
     for d in errors(diagnostics) {
         places.push("${code_of(d)}@${int_at(d, ["range", "start", "line"])}")

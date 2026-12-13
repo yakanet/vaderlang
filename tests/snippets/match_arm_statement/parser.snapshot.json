@@ -167,8 +167,7 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "Shape"
-              },
-              "suffix": "[*]"
+              }
             },
             "defaultValue": null,
             "variadic": false

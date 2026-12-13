@@ -41,7 +41,7 @@ export compute_liveness :: fn(fn_: CFGFunction) -> Liveness =
 
 // The dataflow over what it reads of a function: its blocks, and how many
 // locals it has.
-block_liveness :: fn(blocks: BasicBlock[*], local_count: i64) -> Liveness {
+block_liveness :: fn(blocks: BasicBlock[], local_count: i64) -> Liveness {
     n :: blocks.len()
     words :: (local_count + 63) / 64
     use_: u64[*]: [0] * (n * words)
@@ -99,9 +99,9 @@ block_liveness :: fn(blocks: BasicBlock[*], local_count: i64) -> Liveness {
 }
 
 // `base` is the first word of the block in `bits`.
-has_bit :: fn(bits: u64[*], base: i64, l: LocalId) = bits[base + i64(l) / 64] & bit_mask(l) != 0
+has_bit :: fn(bits: u64[], base: i64, l: LocalId) = bits[base + i64(l) / 64] & bit_mask(l) != 0
 
-set_bit :: fn(bits: u64[*], base: i64, l: LocalId) -> void {
+set_bit :: fn(bits: u64[], base: i64, l: LocalId) -> void {
     k :: base + i64(l) / 64
     bits[k] = bits[k] | bit_mask(l)
 }

@@ -2,10 +2,10 @@
 
 ## snippet
   snippet.Reading :: struct { level: i64, at: i64 }  // snippet$Reading
-  snippet.total :: fn(readings: u8[*]) -> i32 {  // snippet$total
+  snippet.total :: fn(readings: u8[]) -> i32 {  // snippet$total
       sum: i32 = 0
       {
-          __for_arr_0: u8[*] = readings
+          __for_arr_0: u8[] = readings
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -24,7 +24,7 @@
       picked: i32 = if first { a } else { b }
       return picked
   }
-  snippet.last_seen :: fn(readings: u8[*]) -> i64 | null {  // snippet$last_seen
+  snippet.last_seen :: fn(readings: u8[]) -> i64 | null {  // snippet$last_seen
       if @array.len(readings) == i64(0) {
           return null
       }
@@ -34,10 +34,10 @@
   snippet.Tally.add :: fn(self: Tally, more: i64) -> Tally {  // snippet$Tally$std_core$Add$add
       Tally { .sum = self.sum + more }
   }
-  snippet.window :: fn(readings: u8[*], stamp: u32) -> [u32, u8] {  // snippet$window
+  snippet.window :: fn(readings: u8[], stamp: u32) -> [u32, u8] {  // snippet$window
       [stamp, readings[0]] :[u32, u8]
   }
-  snippet.main :: fn(argv: string[*]) -> i32 {  // snippet$main
+  snippet.main :: fn(argv: string[]) -> i32 {  // snippet$main
       readings: u8[*] = [u8(12), u8(250), u8(7)] :u8[*]
       stamp: u32 = 4000000000
       std.console.println<string>({

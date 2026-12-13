@@ -152,7 +152,7 @@ judge_sites :: fn(
 
 // A copy of the entry state of block `id`, to walk the block with; null when no
 // path reaches it or the analysis gave up.
-walking_state :: fn(states: (RangeState | null)[*] | null, id: BlockId) -> RangeState | null {
+walking_state :: fn(states: (RangeState | null)[] | null, id: BlockId) -> RangeState | null {
     if states == null {
         return null
     }

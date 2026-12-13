@@ -139,7 +139,7 @@ lower_match :: fn(ctx: FnLowerCtx, expr: MatchExpr, result_type: Type) -> Lowere
 // True when any arm carries an `if <guard>`. A guard is the only user code that
 // runs between two arms' predicates, so it's the only thing that can mutate the
 // scrutinee mid-match: the gate for scrutinee-temp elision.
-any_arm_guarded :: fn(arms: MatchArm[*]) -> bool {
+any_arm_guarded :: fn(arms: MatchArm[]) -> bool {
     for arm in arms {
         if arm.guard != null {
             return true

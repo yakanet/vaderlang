@@ -176,7 +176,7 @@ export resolve_module :: fn(program: Program, module_path: string, factory: Symb
 /// @param core_seed     the shared core-prelude seed from `build_core_seed`.
 /// @return              the module's resolution, every file's merged.
 export resolve_module_files :: fn(
-    files: SourceFile[*], module_path: string, display_path: string, factory: SymbolFactory,
+    files: SourceFile[], module_path: string, display_path: string, factory: SymbolFactory,
     collected: CollectedModule, name_index: Map<string, LoadedModule>,
     core_seed: Map<string, Symbol>,
 ) -> ResolvedModule {
@@ -354,11 +354,11 @@ binding_clashes :: fn(collected: CollectedModule, imports: FileImports) -> Diagn
     return out
 }
 
-sort_by_name :: fn(syms: Symbol[*]) -> Symbol[*] {
+sort_by_name :: fn(syms: Symbol[]) -> Symbol[*] {
     return sort(syms, (a: Symbol, b: Symbol) -> compare_ascending(a.name, b.name))
 }
 
 /// The decorators written above the `module` line of each of `files`, in file
 /// order: the module's.
-export decorators_above_module :: fn(files: SourceFile[*]) -> Decorator[*] =
+export decorators_above_module :: fn(files: SourceFile[]) -> Decorator[*] =
     files.flat_map((f) -> module_decorators(f.program)).collect()

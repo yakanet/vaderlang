@@ -5,7 +5,7 @@
   FnDecl         compute_answer       :: fn() -> i32
   FnDecl         config               :: fn() -> string
   ConstDecl      LOOP                 :: i32
-  FnDecl         main                 :: fn(string[*]) -> i32
+  FnDecl         main                 :: fn(string[]) -> i32
   FnDecl         next                 :: fn() -> i32
   FnDecl         pool                 :: fn() -> string
   FnDecl         pool_entered         :: fn() -> AtomicBool
@@ -152,7 +152,7 @@
   expr 77:5     CallExpr       :: void
   expr 77:5     IdentExpr      :: fn(T) -> void
   expr 78:26    BinaryExpr     :: bool
-  expr 78:26    IdentExpr      :: string[*]
+  expr 78:26    IdentExpr      :: string[]
   expr 78:26    IndexExpr      :: string
   expr 78:37    StringLitExpr  :: string
   expr 78:5     IfExpr         :: void
@@ -160,7 +160,7 @@
   expr 78:8     BinaryExpr     :: bool
   expr 78:8     CallExpr       :: i64
   expr 78:8     FieldExpr      :: fn() -> i64
-  expr 78:8     IdentExpr      :: string[*]
+  expr 78:8     IdentExpr      :: string[]
   expr 79:17    StringLitExpr  :: string
   expr 79:20    IdentExpr      :: i32
   expr 79:9     CallExpr       :: void

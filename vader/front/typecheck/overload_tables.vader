@@ -23,7 +23,7 @@ import "vader/support/target"
 // divergence SPEC §UFCS rules out ("resolves ... exactly as `foo(x)` would").
 populate_imported_fn_overloads :: fn(
     entry_typed: TypedProgram,
-    wildcards: FileImports[*],
+    wildcards: FileImports[],
     typed_by_name: Map<string, TypedProgram>,
 ) -> void {
     // Loop-invariant : the prelude is the same module for every file.

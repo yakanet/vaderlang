@@ -3,12 +3,12 @@
 ## tests/snippets/zip_loop_push
   FnDecl         main                 :: fn() -> i32
   StructDecl     Point                :: Point
-  FnDecl         products             :: fn(i32[*], i32[*]) -> i64[*]
+  FnDecl         products             :: fn(i32[], i32[]) -> i64[*]
   expr 17:18    SeqLitExpr     :: i64[*]
   expr 18:19    CallExpr       :: Iterator<[i32, i32]>
-  expr 18:19    IdentExpr      :: fn(T[*], U[*]) -> Iterator<[T, U]>
-  expr 18:23    IdentExpr      :: i32[*]
-  expr 18:26    IdentExpr      :: i32[*]
+  expr 18:19    IdentExpr      :: fn(T[], U[]) -> Iterator<[T, U]>
+  expr 18:23    IdentExpr      :: i32[]
+  expr 18:26    IdentExpr      :: i32[]
   expr 19:18    BinaryExpr     :: i64
   expr 19:18    CallExpr       :: i64
   expr 19:18    IdentExpr      :: type
@@ -21,9 +21,9 @@
   expr 19:9     IdentExpr      :: i64[*]
   expr 21:12    IdentExpr      :: i64[*]
   expr 25:10    CallExpr       :: i64[*]
-  expr 25:10    IdentExpr      :: fn(i32[*], i32[*]) -> i64[*]
-  expr 25:19    SeqLitExpr     :: i32[*]
-  expr 25:33    SeqLitExpr     :: i32[*]
+  expr 25:10    IdentExpr      :: fn(i32[], i32[]) -> i64[*]
+  expr 25:19    SeqLitExpr     :: i32[]
+  expr 25:33    SeqLitExpr     :: i32[]
   expr 26:13    StringLitExpr  :: string
   expr 26:22    CallExpr       :: i64
   expr 26:22    FieldExpr      :: fn() -> i64
@@ -43,7 +43,7 @@
   expr 31:9     StructLitExpr  :: Point
   expr 32:9     StructLitExpr  :: Point
   expr 34:24    CallExpr       :: Iterator<[string, Point]>
-  expr 34:24    IdentExpr      :: fn(T[*], U[*]) -> Iterator<[T, U]>
+  expr 34:24    IdentExpr      :: fn(T[], U[]) -> Iterator<[T, U]>
   expr 34:28    IdentExpr      :: string[*]
   expr 34:36    IdentExpr      :: Point[*]
   expr 35:17    StringLitExpr  :: string

@@ -191,7 +191,7 @@ load_level :: fn(path: string) -> Level {
 // to south. Refused when the rows differ in length, when a character is not in
 // `LEGEND`, when the border has a gap, when a door has no wall on either side,
 // or when there is not exactly one start.
-parse_level :: fn(rows: string[*]) -> Level | LevelError {
+parse_level :: fn(rows: string[]) -> Level | LevelError {
     if rows.len() == 0 {
         return LevelError {
             .message = "no rows",

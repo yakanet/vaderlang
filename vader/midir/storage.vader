@@ -350,7 +350,7 @@ element_slot :: fn(t: Type) -> Type | null {
 /// The type at position `i` of `types` ; null past its end.
 ///
 /// @param types  slot types, by position : parameters, results, literal fields.
-type_at :: fn(types: Type[*], i: i64) -> Type | null {
+type_at :: fn(types: Type[], i: i64) -> Type | null {
     if i >= types.len() {
         return null
     }

@@ -406,7 +406,7 @@ path_slot :: fn(ctx: WalkCtx, value: i64 | null, path: PartPath) -> i64 | null {
 
 // A slot holding what each of `values` holds ; the value itself when only one holds
 // anything.
-union_of :: fn(ctx: WalkCtx, values: (i64 | null)[*]) -> i64 | null {
+union_of :: fn(ctx: WalkCtx, values: (i64 | null)[]) -> i64 | null {
     first: i64 | null = null
     count := 0
     pure := true
@@ -437,7 +437,7 @@ union_of :: fn(ctx: WalkCtx, values: (i64 | null)[*]) -> i64 | null {
 // What evaluates to one of `values`, the branches of an `if`, a `match` or an `else`.
 // A branch that holds nothing lent may still be shared, a lambda's parameter: a
 // join of frozen values with one gets a slot of its own, outside `pure`.
-one_of :: fn(ctx: WalkCtx, values: (i64 | null)[*]) -> i64 | null {
+one_of :: fn(ctx: WalkCtx, values: (i64 | null)[]) -> i64 | null {
     joined :: ctx.union_of(values) else return null
     if joined !in ctx.pure || values.all_match((v) -> v != null) {
         return joined
@@ -459,7 +459,7 @@ call :: fn(
     callee: Callee | null,
     args: (i64 | null)[*],
     at: Span,
-    sources: (AST.Expr | null)[*] = [],
+    sources: (AST.Expr | null)[] = [],
     fn_args: (LambdaArg | ParamArg | null)[*] = [],
     called: i64 | null = null,
 ) -> i64 | null {
@@ -511,7 +511,7 @@ param_named :: fn(ctx: WalkCtx, e: AST.Expr) -> i64 | null {
 // A call that grows its first argument and keeps its second makes the second a
 // part of the first, as `push` does with an element and `push_all` with the
 // elements of another array: a store the task check follows.
-note_appended :: fn(ctx: WalkCtx, targets: CallTarget[*], args: (i64 | null)[*], at: Span) -> void {
+note_appended :: fn(ctx: WalkCtx, targets: CallTarget[], args: (i64 | null)[], at: Span) -> void {
     if targets.len() != 1 || args.len() != 2 {
         return
     }

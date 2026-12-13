@@ -70,7 +70,7 @@ encloses_strictly :: fn(outer: Span, inner: Span) -> bool =
 
 // `{ range, parent: { range, parent: ... } }`, the smallest range outermost in the
 // JSON : the chain read from its first span.
-selection_json :: fn(chain: Span[*], li: LineIndex) -> JsonValue {
+selection_json :: fn(chain: Span[], li: LineIndex) -> JsonValue {
     if chain.len() == 0 {
         return JsonNull {}
     }
@@ -78,7 +78,7 @@ selection_json :: fn(chain: Span[*], li: LineIndex) -> JsonValue {
 }
 
 // The node of `chain[i]`, the larger spans after it as its parents.
-selection_node :: fn(chain: Span[*], i: i64, li: LineIndex) -> JsonValue {
+selection_node :: fn(chain: Span[], i: i64, li: LineIndex) -> JsonValue {
     obj :: Map<string, JsonValue> {}
     obj["range"] = range_json(chain[i].span_to_range_json(li))
     if i + 1 < chain.len() {

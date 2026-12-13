@@ -78,7 +78,7 @@ export WitDependency :: fn(WitPackageName) -> WitPackage | WitError
 ///       .text = "package a:b; interface clock { now: func() -> u64; }",
 ///   }
 ///   read :: read_wit_package([source], (name) -> panic("no other package"))
-export read_wit_package :: fn(sources: WitSource[*], dependency: WitDependency) -> WitPackage | WitError {
+export read_wit_package :: fn(sources: WitSource[], dependency: WitDependency) -> WitPackage | WitError {
     documents: WitDocument[*]: []
     for source in sources {
         document :: read_wit_document(source.text, source.path) else return document
@@ -111,7 +111,7 @@ export read_wit_package :: fn(sources: WitSource[*], dependency: WitDependency) 
 
 // The name the `package` declarations of the folder give: any file may write
 // one, and those that do agree.
-package_of :: fn(documents: WitDocument[*], sources: WitSource[*]) -> WitPackageName | WitError {
+package_of :: fn(documents: WitDocument[], sources: WitSource[]) -> WitPackageName | WitError {
     found: WitPackageName | null = null
     for document in documents {
         declared :: document.package else continue

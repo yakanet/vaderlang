@@ -13,7 +13,7 @@ module "vader/core/bytecode"
 /// @param old_jt      the jump table in old PC space.
 /// @param old_to_new  the new PC of each old one, `< 0` for a removed op.
 /// @param new_len     the rewritten body's length.
-export remap_jump_table :: fn(old_jt: i32[*], old_to_new: i32[*], new_len: i64) -> i32[*] {
+export remap_jump_table :: fn(old_jt: i32[], old_to_new: i32[], new_len: i64) -> i32[*] {
     new_jt: i32[*]: [-1] * new_len
     old_n :: old_jt.len()
     i: i64 = 0
@@ -50,7 +50,7 @@ export remap_jump_table :: fn(old_jt: i32[*], old_to_new: i32[*], new_len: i64) 
 /// @param jump_table  the function's PC->target table.
 /// @param n           body length (bitmap size).
 /// @return            length-`n` bool array, `true` at each branch target.
-export mark_jump_targets :: fn(jump_table: i32[*], n: i64) -> bool[*] {
+export mark_jump_targets :: fn(jump_table: i32[], n: i64) -> bool[*] {
     is_target: bool[*]: [false] * n
     for k in 0..<jump_table.len() {
         t :: jump_table[k]

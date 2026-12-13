@@ -9,7 +9,7 @@ module "snippet"
 import "std/console"
 import "std/iter"
 
-tally :: fn<T>(arr: T[*]) -> i32 = 100
+tally :: fn<T>(arr: T[]) -> i32 = 100
 tally :: fn<T>(it: Iterator<T>) -> i32 = 5
 
 other :: fn(s: string) -> i32 = 1

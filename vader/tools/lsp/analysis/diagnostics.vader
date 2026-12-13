@@ -105,7 +105,7 @@ export clear_diagnostics_for_uri :: fn(uri: string) -> void =
 /// compiler detects, cascade noise included :
 /// the diagnostics come straight from the shared `check_file`, the same path
 /// `vader dump --stage=typed-ast` uses.
-publish :: fn(self: ServerState, uri: string, file_path: string, diags: Diagnostic[*]) -> void {
+publish :: fn(self: ServerState, uri: string, file_path: string, diags: Diagnostic[]) -> void {
     // Every published diagnostic is filtered to `file_path` below, so one index
     // for the open document encodes them all.
     li :: self.line_index_for_path(file_path)

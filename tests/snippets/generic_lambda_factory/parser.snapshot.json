@@ -218,8 +218,7 @@
                   "name": "i32"
                 },
                 "suffix": "[*]"
-              },
-              "suffix": "[*]"
+              }
             },
             "defaultValue": null,
             "variadic": false
@@ -384,8 +383,7 @@
                   "name": "i32"
                 },
                 "suffix": "[*]"
-              },
-              "suffix": "[*]"
+              }
             },
             "defaultValue": null,
             "variadic": false

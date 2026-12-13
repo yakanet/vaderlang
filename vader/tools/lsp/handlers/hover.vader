@@ -273,7 +273,7 @@ param_item :: fn(p: AST.DocParam) -> string {
 }
 
 // `items` as a Markdown bullet list.
-bullets :: fn(items: string[*]) -> string {
+bullets :: fn(items: string[]) -> string {
     out: string[*]: []
     for item in items {
         out.push("- " + item)

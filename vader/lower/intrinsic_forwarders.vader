@@ -69,7 +69,7 @@ lower_forwarding :: fn(
 /// @param type      the operation's result type.
 forwarded_binary :: fn(
     forwarding: ForwardedOperator,
-    operands: LoweredExpr[*],
+    operands: LoweredExpr[],
     type: Type,
     span: Span,
 ) -> LoweredExpr = LoweredBinary {
@@ -121,7 +121,7 @@ library_call :: fn(
 }
 
 // The type of the first of `operands` ; null when there is none.
-first_operand_type :: fn(operands: LoweredExpr[*]) -> Type | null =
+first_operand_type :: fn(operands: LoweredExpr[]) -> Type | null =
     if operands.is_empty() { null } else { operands[0].type }
 
 /// Note every function of the project that forwards to a primitive operation

@@ -688,7 +688,7 @@ export strings_of :: fn(value: JsonValue) -> string[*] | null {
 ///
 /// @param value  the object to check.
 /// @param known  the keys it may hold.
-export unknown_keys :: fn(value: JsonObject, known: string[*]) -> string[*] {
+export unknown_keys :: fn(value: JsonObject, known: string[]) -> string[*] {
     out: string[*]: []
     for key in value.entries.keys() {
         if key !in known {
@@ -707,7 +707,7 @@ export unknown_keys :: fn(value: JsonObject, known: string[*]) -> string[*] {
 ///   # config :: parse(r"""{"build": {"out": "dist"}}""") else JsonNull {}
 ///   member_at(config, ["build", "out"])    // the string "dist"
 ///   member_at(config, ["build", "mode"])   // null
-export member_at :: fn(value: JsonValue, path: string[*]) -> JsonValue | null {
+export member_at :: fn(value: JsonValue, path: string[]) -> JsonValue | null {
     current: JsonValue = value
     for key in path {
         current = member(current, key) else return null
@@ -720,7 +720,7 @@ export member_at :: fn(value: JsonValue, path: string[*]) -> JsonValue | null {
 ///
 /// @param value  the value to read, an object or any other shape.
 /// @param path   the keys to follow, the outermost first.
-export string_at :: fn(value: JsonValue, path: string[*]) -> string | null {
+export string_at :: fn(value: JsonValue, path: string[]) -> string | null {
     found :: member_at(value, path)
     if found is JsonString {
         return string(found)
@@ -733,7 +733,7 @@ export string_at :: fn(value: JsonValue, path: string[*]) -> string | null {
 ///
 /// @param value  the value to read, an object or any other shape.
 /// @param path   the keys to follow, the outermost first.
-export number_at :: fn(value: JsonValue, path: string[*]) -> f64 | null {
+export number_at :: fn(value: JsonValue, path: string[]) -> f64 | null {
     found :: member_at(value, path)
     if found is JsonNumber {
         return f64(found)
@@ -747,7 +747,7 @@ export number_at :: fn(value: JsonValue, path: string[*]) -> f64 | null {
 /// @param value  the value to read, an object or any other shape.
 /// @param path   the keys to follow, the outermost first: none reads `value`
 ///               itself.
-export items_at :: fn(value: JsonValue, path: string[*]) -> JsonValue[*] | null {
+export items_at :: fn(value: JsonValue, path: string[]) -> JsonValue[*] | null {
     found :: member_at(value, path)
     if found is JsonArray {
         return found.items

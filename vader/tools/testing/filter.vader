@@ -43,7 +43,7 @@ export InvalidFilter :: struct {
 ///
 /// @param texts  the values.
 /// @error        `InvalidFilter` for the first value that is no filter.
-export parse_test_filters :: fn(texts: string[*]) -> TestFilter[*] | InvalidFilter {
+export parse_test_filters :: fn(texts: string[]) -> TestFilter[*] | InvalidFilter {
     filters: TestFilter[*]: []
     for text in texts {
         filter :: parse_test_filter(text) else is GlobError {
@@ -132,7 +132,7 @@ coordinate :: fn(text: string) -> string = escape_glob(text).replace_all(":", "\
 ///
 /// @param filters  the values of `--filter`, read.
 /// @param t        a test a compile found.
-export keeps :: fn(filters: TestFilter[*], t: DiscoveredTest) -> bool =
+export keeps :: fn(filters: TestFilter[], t: DiscoveredTest) -> bool =
     filters.len() == 0 || filters.any_match((filter) -> filter_keeps(filter, t))
 
 filter_keeps :: fn(filter: TestFilter, t: DiscoveredTest) -> bool = match filter {
@@ -146,7 +146,7 @@ filter_keeps :: fn(filter: TestFilter, t: DiscoveredTest) -> bool = match filter
 // before compiling it from `facts`: `keeps`, with the test names the file may
 // hold. A module that declares no name (`""`) is compiled, so that its compile
 // reports why.
-may_hold :: fn(filters: TestFilter[*], module: string, file: Path, facts: FileFacts) -> bool {
+may_hold :: fn(filters: TestFilter[], module: string, file: Path, facts: FileFacts) -> bool {
     if !facts.has_tests {
         return false
     }

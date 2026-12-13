@@ -161,7 +161,7 @@ try_impl_method_ufcs :: fn(
 // fits the function type of the slot it fills. T3032 when no slot, or several
 // members, fit.
 settle_member_in_slot :: fn(
-    candidates: ImplMethod[*],
+    candidates: ImplMethod[],
     e: AST.FieldExpr,
     target_ty: Type,
     expected: Type | null,
@@ -187,7 +187,7 @@ settle_member_in_slot :: fn(
 }
 
 // Whether `members` all come from impls of one trait.
-of_one_trait :: fn(members: ImplMethod[*]) -> bool {
+of_one_trait :: fn(members: ImplMethod[]) -> bool {
     for m in members {
         if m.trait_key != members[0].trait_key {
             return false
@@ -316,7 +316,7 @@ own_params :: fn(chosen: ImplMethod, typed: TypedProgram) -> Set<i32> | null {
 }
 
 // T3032 : the members `sigs` several impls offer as `field` all `what`.
-member_ambiguity_error :: fn(field: AST.FieldExpr, sigs: Type[*], what: string) -> Diagnostic {
+member_ambiguity_error :: fn(field: AST.FieldExpr, sigs: Type[], what: string) -> Diagnostic {
     names: string[*]: []
     for s in sigs {
         names.push("`${display_type(s)}`")
@@ -1024,7 +1024,7 @@ report_namespace_alias_method :: fn(
 
 // Whether one of `overloads` takes `receiver` as its first argument, as the UFCS
 // dispatch tests it.
-takes_receiver :: fn(overloads: FnCandidate[*], receiver: Type, typed: TypedProgram) -> bool {
+takes_receiver :: fn(overloads: FnCandidate[], receiver: Type, typed: TypedProgram) -> bool {
     for candidate in overloads {
         if try_curry_receiver(candidate.ty, receiver, typed) != null {
             return true
@@ -1290,7 +1290,7 @@ substitute_struct_args :: fn(t: Type, st: StructType, typed: TypedProgram) -> Ty
 /// @param args   the arguments, one per parameter ; fewer leaves the rest.
 /// @param typed  the program whose shared parameter table is read.
 substitute_type_params :: fn(
-    t: Type, tps: AST.TypeParam[*], args: Type[*], typed: TypedProgram,
+    t: Type, tps: AST.TypeParam[], args: Type[], typed: TypedProgram,
 ) -> Type {
     // A function type's quantifier may name the parameters its signature does not.
     if tps.len() == 0 || args.len() == 0 || (t !is FnType && !type_contains_type_param(t)) {
@@ -1308,7 +1308,7 @@ substitute_type_params :: fn(
 ///               out.
 /// @param typed  the program whose shared parameter table is read.
 export type_param_bindings :: fn(
-    tps: AST.TypeParam[*], args: Type[*], typed: TypedProgram,
+    tps: AST.TypeParam[], args: Type[], typed: TypedProgram,
 ) -> Map<i32, Type> {
     bindings :: Map<i32, Type> {}
     for i in 0..<min(tps.len(), args.len()) {
@@ -1351,7 +1351,7 @@ check_trait_ambiguity :: fn(
 
 // The traits of `keys` by name, a name two of them share qualified by its module
 // (`snippet/tr_a.Describe`), so the message tells homonymous traits apart.
-trait_names_apart :: fn(keys: string[*], typed: TypedProgram) -> string[*] {
+trait_names_apart :: fn(keys: string[], typed: TypedProgram) -> string[*] {
     short: string[*]: []
     for key in keys {
         short.push(trait_key_name(key))
@@ -1367,7 +1367,7 @@ trait_names_apart :: fn(keys: string[*], typed: TypedProgram) -> string[*] {
     return out
 }
 
-short_name_count :: fn(names: string[*], name: string) -> i64 =
+short_name_count :: fn(names: string[], name: string) -> i64 =
     names.filter((candidate) -> candidate == name).count()
 
 // `module.Name` of the trait whose key is `key`. The key's module segment is
@@ -1458,9 +1458,9 @@ field_layout :: fn(st: StructType, name: string, typed: TypedProgram) -> Type[*]
 // declare, the field being last in each ; null when they agree.
 layout_clash :: fn(
     a: StructType,
-    a_types: Type[*],
+    a_types: Type[],
     b: StructType,
-    b_types: Type[*],
+    b_types: Type[],
 ) -> LayoutClash | null {
     last :: a_types.len() - 1
     if b_types.len() != a_types.len() {
@@ -1585,7 +1585,7 @@ find_trait_id :: fn(key: string, typed: TypedProgram) -> i32 | null {
 // the caller's `substitute_self(target_ty)` then maps it to the receiver type.
 pad_trait_default_args :: fn(
     args: Type[*],
-    tps: AST.TypeParam[*],
+    tps: AST.TypeParam[],
     resolved: ResolvedModule,
 ) -> Type[*] {
     if args.len() >= tps.len() {
@@ -1702,7 +1702,7 @@ try_free_fn_ufcs_with_first :: fn(
 // module import different things (SPEC §"Modules"). With `converting`, each
 // candidate sees what the receiver becomes through its `Into` toward the param.
 ranked_ufcs_candidate :: fn(
-    candidates: FnCandidate[*],
+    candidates: FnCandidate[],
     target_ty: Type,
     converting: bool,
     typed: TypedProgram,

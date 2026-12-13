@@ -3,8 +3,8 @@
 ## snippet
   snippet.Tag :: struct { n: i32 }  // snippet$Tag
   snippet.main :: fn() -> i32 {  // snippet$main
-      ints: i32[*] = snippet.dup<i32>([4, 5, 6] :i32[*])
-      tags: Tag[*] = snippet.dup<Tag>([Tag { .n = 7 }, Tag { .n = 8 }] :Tag[*])
+      ints: i32[*] = snippet.dup<i32>([4, 5, 6] :i32[])
+      tags: Tag[*] = snippet.dup<Tag>([Tag { .n = 7 }, Tag { .n = 8 }] :Tag[])
       @array.push(ints, 9)
       std.console.println<string>({
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(83))
@@ -20,12 +20,12 @@
       } :string)
       return 0
   }
-  snippet.dup<i32> :: fn(src: i32[*]) -> i32[*] {  // snippet$dup__i32
+  snippet.dup<i32> :: fn(src: i32[]) -> i32[*] {  // snippet$dup__i32
       out: i32[*] = @array.reserve(@array.len(src))
       @array.push_all(out, src)
       return out
   }
-  snippet.dup<Tag> :: fn(src: Tag[*]) -> Tag[*] {  // snippet$dup__snippet_Tag
+  snippet.dup<Tag> :: fn(src: Tag[]) -> Tag[*] {  // snippet$dup__snippet_Tag
       out: Tag[*] = @array.reserve(@array.len(src))
       @array.push_all(out, src)
       return out

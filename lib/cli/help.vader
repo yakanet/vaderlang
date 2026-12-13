@@ -35,7 +35,7 @@ INDENT :: "  "
 /// @param commands  every action, in the order to list them.
 /// @param common    flags accepted by every action.
 /// @return          the full help text, newline-terminated.
-export render_help :: fn(program: string, version: string, tagline: string, commands: CommandSpec[*], common: FlagSpec[*]) -> string {
+export render_help :: fn(program: string, version: string, tagline: string, commands: CommandSpec[], common: FlagSpec[]) -> string {
     out :: StringBuilder {}
     out.append("${program} ${version}: ${tagline}\n\n")
     out.append("USAGE:\n")
@@ -70,7 +70,7 @@ export render_help :: fn(program: string, version: string, tagline: string, comm
 /// @param cmd      the action to describe.
 /// @param common   flags accepted by every action, listed after the action's own.
 /// @return         the action's help text, newline-terminated.
-export render_command_help :: fn(program: string, cmd: CommandSpec, common: FlagSpec[*]) -> string {
+export render_command_help :: fn(program: string, cmd: CommandSpec, common: FlagSpec[]) -> string {
     out :: StringBuilder {}
     out.append(render_program_help("${program} ${cmd.name}", cmd.usage, cmd.summary, cmd.flags))
     if common.len() > 0 {
@@ -94,7 +94,7 @@ export render_program_help :: fn(
     program: string,
     usage: string,
     summary: string,
-    flags: FlagSpec[*],
+    flags: FlagSpec[],
 ) -> string {
     out :: StringBuilder {}
     out.append("${with_usage(program, usage)}: ${summary}\n")
@@ -129,7 +129,7 @@ with_usage :: fn(name: string, usage: string) -> string {
 // enumerated values as an inner block. `depth` is in `INDENT` units. Labels are
 // built once and reused for both the measurement and the output: computing them
 // twice is how a label and its column silently disagree.
-render_flag_block :: fn(flags: FlagSpec[*], depth: i64) -> string {
+render_flag_block :: fn(flags: FlagSpec[], depth: i64) -> string {
     labels: string[*]: []
     for f in flags {
         labels.push(flag_label(f))
@@ -172,7 +172,7 @@ flag_description :: fn(spec: FlagSpec) -> string =
 // short labels doesn't crowd its text. One function for all three kinds of block
 // (actions, flags, enumerated values): they only differed in how the label was
 // built, which the caller now does.
-column_of :: fn(labels: string[*]) -> i64 {
+column_of :: fn(labels: string[]) -> i64 {
     want :: widest(labels) + 2
     if want < MIN_DESCRIPTION_COLUMN {
         return MIN_DESCRIPTION_COLUMN

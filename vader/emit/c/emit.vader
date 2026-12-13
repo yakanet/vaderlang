@@ -180,7 +180,7 @@ new_ctx :: fn(m: BytecodeModule, opts: CEmitOptions, internal_fns: bool[*] = [])
 /// `vader_struct_<sanitised>_t` per `BcStruct` slot of `types`, `""` elsewhere.
 ///
 /// @param types  a module type table.
-struct_c_names_of :: fn(types: BcType[*]) -> string[*] {
+struct_c_names_of :: fn(types: BcType[]) -> string[*] {
     names: string[*]: []
     for t in types {
         match t {
@@ -228,7 +228,7 @@ module_function_storage :: fn(ctx: EmitCtx, index: i32) -> CStorage {
 ///
 /// @param strings  the bytecode string-literal pool.
 /// @return         atom ids parallel to `strings`.
-compute_atom_ids :: fn(strings: string[*], universe: string[*]) -> i32[*] {
+compute_atom_ids :: fn(strings: string[], universe: string[]) -> i32[*] {
     if universe.is_empty() {
         ids: i32[*]: []
         next_id: i32 = 1
@@ -263,7 +263,7 @@ compute_atom_ids :: fn(strings: string[*], universe: string[*]) -> i32[*] {
 
 // The literals the table holds, in id order: the universe when one is given,
 // otherwise this module's own non-empty literals in pool order.
-atom_table_of :: fn(strings: string[*], universe: string[*]) -> string[*] {
+atom_table_of :: fn(strings: string[], universe: string[*]) -> string[*] {
     if universe.len() != 0 {
         return universe
     }
@@ -284,7 +284,7 @@ atom_table_of :: fn(strings: string[*], universe: string[*]) -> string[*] {
 /// @param strings   a module's literal pool.
 /// @param universe  the shared atom universe.
 /// @return          the uncovered literals, empty when the universe is complete.
-export atom_universe_gaps :: fn(strings: string[*], universe: string[*]) -> string[*] {
+export atom_universe_gaps :: fn(strings: string[], universe: string[]) -> string[*] {
     have :: Set<string> {}
     for u in universe {
         have.add(u)
@@ -383,7 +383,7 @@ emit_type_decls :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
 /// @param resources  whether to emit `CResource` beside the mirrors.
 /// @param printer    receives the typedefs and definitions.
 emit_mirrored_struct_typedefs :: fn(
-    types: BcType[*], names: string[*], resources: bool, printer: CPrinter,
+    types: BcType[], names: string[], resources: bool, printer: CPrinter,
 ) -> void {
     forwards: CTopLevel[*]: []
     definitions: CTopLevel[*]: []
@@ -541,7 +541,7 @@ external :: fn(
 /// @param names       its struct C names (`struct_c_names_of`).
 /// @param s           the struct decl to render.
 /// @param type_index  index of `s` in `types`.
-struct_definition :: fn(types: BcType[*], names: string[*], s: BcStruct, type_index: i64) -> CStructDefinition {
+struct_definition :: fn(types: BcType[], names: string[], s: BcStruct, type_index: i64) -> CStructDefinition {
     fields: CField[*]: [CField { .type = "vader_obj_header_t", .name = "header" }]
     for f in s.fields {
         // A `void` field (a type parameter bound to `void`) holds nothing.
@@ -740,7 +740,7 @@ export GlobalClash :: struct {
 /// @param modules  the program of each target.
 /// @return         the union.
 /// @error          `GlobalClash` when two programs hold a global at two classes.
-export union_of_globals :: fn(modules: BytecodeModule[*]) -> CGlobalSlot[*] | GlobalClash {
+export union_of_globals :: fn(modules: BytecodeModule[]) -> CGlobalSlot[*] | GlobalClash {
     seen :: Map<string, ValType> {}
     out: CGlobalSlot[*]: []
     for m in modules {
@@ -761,7 +761,7 @@ export union_of_globals :: fn(modules: BytecodeModule[*]) -> CGlobalSlot[*] | Gl
 /// another does not: the `target_only_functions` of a seed.
 ///
 /// @param modules  the program of each target.
-export functions_some_target_lacks :: fn(modules: BytecodeModule[*]) -> Set<string> {
+export functions_some_target_lacks :: fn(modules: BytecodeModule[]) -> Set<string> {
     counts :: Map<string, i32> {}
     for m in modules {
         for f in m.functions {
@@ -806,7 +806,7 @@ zero_of :: fn(val: ValType) -> CExpression {
 }
 
 // The address of every global of class `val`.
-global_slot_addresses :: fn(globals: CGlobalSlot[*], val: ValType) -> CExpression[*] =
+global_slot_addresses :: fn(globals: CGlobalSlot[], val: ValType) -> CExpression[*] =
     globals.filter((g) -> g.val == val).map((g) -> address_of(verbatim(g.name))).collect()
 
 // A root array of the permanent frame: a `type` array named `name` listing
@@ -1000,11 +1000,11 @@ box_slot :: fn(
 
 // The tag a boxed baked number carries: an enum's own (`BcValPrim.tag`), else
 // its kind's scalar.
-prim_tag :: fn(types: BcType[*], v: BcValPrim) -> i32 =
+prim_tag :: fn(types: BcType[], v: BcValPrim) -> i32 =
     if v.tag >= 0 { v.tag } else { scalar_tag(types, v.kind) }
 
 // Type-table index of the scalar a baked number of `kind` is, or 0.
-scalar_tag :: fn(types: BcType[*], kind: ArrayKind) -> i32 {
+scalar_tag :: fn(types: BcType[], kind: ArrayKind) -> i32 {
     for i in 0..<types.len() {
         p :: types[i]
         if p is BcScalar {
@@ -1081,7 +1081,7 @@ build_string_atom_map :: fn(ctx: EmitCtx) -> Map<string, i32> {
 }
 
 // Does the pool hold any string array ? Gates the (whole-string-table) map build.
-has_str_data :: fn(data_pool: BcDataEntry[*]) -> bool {
+has_str_data :: fn(data_pool: BcDataEntry[]) -> bool {
     for e in data_pool {
         if e is BcStrData { return true }
         if e is BcAggregateData { return true }
@@ -1136,7 +1136,7 @@ c_type_for_array_kind :: fn(k: ArrayKind) -> string = match k {
 /// @param ctx      the emit context.
 /// @param printer  receives the declarations.
 /// @param fns      the functions to declare: `ctx.header_fns` or `ctx.imports_fns`.
-emit_forward_decls :: fn(ctx: EmitCtx, printer: CPrinter, fns: i32[*]) -> void {
+emit_forward_decls :: fn(ctx: EmitCtx, printer: CPrinter, fns: i32[]) -> void {
     prototypes: CTopLevel[*]: []
     for i in fns {
         storage :: module_function_storage(ctx, i)
@@ -1209,7 +1209,7 @@ emit_fn_sig_typedefs :: fn(ctx: EmitCtx, printer: CPrinter) -> void {
 
 /// Highest arity across every `BcFn` type in the module. Returns `0`
 /// for an empty type table so the 0-arity typedef is always emitted.
-max_fn_arity :: fn(types: BcType[*]) -> i64 {
+max_fn_arity :: fn(types: BcType[]) -> i64 {
     best: i64 = 0
     for t in types {
         if t is BcFn && t.params.len() > best {
@@ -1246,7 +1246,7 @@ boxed_parameters :: fn(first: CParameter, count: i64) -> CParameter[*] {
 ///
 /// @param slots   the parameters' stack classes.
 /// @param prefix  the name every parameter shares, before its index.
-value_parameters :: fn(slots: ValType[*], prefix: string) -> CParameter[*] {
+value_parameters :: fn(slots: ValType[], prefix: string) -> CParameter[*] {
     parameters: CParameter[*]: []
     for i in 0..<slots.len() {
         // A `void` parameter (a type parameter bound to `void`) holds nothing.
@@ -1375,7 +1375,7 @@ single_reference_row :: fn(
     type: string,
     slot_size: i32,
     offsets: string,
-    more: CExpression[*],
+    more: CExpression[],
 ) -> CExpression {
     members: CExpression[*]: [
         designated(".kind", verbatim("VADER_TYPE_KIND_${kind}")),

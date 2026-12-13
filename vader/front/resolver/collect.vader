@@ -118,7 +118,7 @@ export collect_module :: fn(
 // drops. Flag the second import so the author collapses to one. Namespace
 // bindings (`X :: import "p"`) don't conflict: they qualify, they don't inject
 // names.
-check_import_form_conflict :: fn(decls: Decl[*], diags: Diagnostic[*]) -> void {
+check_import_form_conflict :: fn(decls: Decl[], diags: Diagnostic[*]) -> void {
     wildcard_of :: Map<string, Span> {}
     modifiers_of :: Map<string, Span> {}
     for d in decls.filter_is<ImportDecl>() {
@@ -261,7 +261,7 @@ collect_import :: fn(
     module_name: string,
     factory: SymbolFactory,
     index: Map<string, DiscoveredModule>,
-    paths: IncludePath[*],
+    paths: IncludePath[],
     diags: Diagnostic[*],
 ) -> void {
     if d.path == "" {
@@ -377,7 +377,7 @@ importer_origin :: fn(
 /// failed.
 diagnose_import_path :: fn(
     raw_path: string, span: Span, from_module_name: string,
-    index: Map<string, DiscoveredModule>, paths: IncludePath[*], diags: Diagnostic[*],
+    index: Map<string, DiscoveredModule>, paths: IncludePath[], diags: Diagnostic[*],
 ) -> string | null {
     if raw_path.starts_with("./") || raw_path.starts_with("../") {
         diags.push(resolver_error(.RelativeImportRemoved, span, "`${raw_path}`"))

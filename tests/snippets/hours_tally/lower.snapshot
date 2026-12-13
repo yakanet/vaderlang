@@ -4,10 +4,10 @@
   storage
     const LIMIT: i64  inline
   snippet.LIMIT: i64: 256  // snippet$LIMIT
-  snippet.tally :: fn(xs: i64[*]) -> i64 {  // snippet$tally
+  snippet.tally :: fn(xs: i64[]) -> i64 {  // snippet$tally
       total: i64 = 0
       {
-          __for_arr_0: i64[*] = xs
+          __for_arr_0: i64[] = xs
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

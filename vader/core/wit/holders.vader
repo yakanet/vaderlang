@@ -26,7 +26,7 @@ export NO_HOLDERS :: WitHolders {}
 ///
 /// @param table  the table of the import (`BcImport.wit_types`).
 /// @param wit    the WIT type of the import.
-export holders_of_roots :: fn(table: i32[*], wit: WitFunction) -> WitHolders[*] {
+export holders_of_roots :: fn(table: i32[], wit: WitFunction) -> WitHolders[*] {
     out: WitHolders[*]: []
     at: i64 = 0
     for root in wit_roots(wit) {
@@ -41,7 +41,7 @@ export holders_of_roots :: fn(table: i32[*], wit: WitFunction) -> WitHolders[*] 
 ///
 /// @param table  the table of the import (`BcImport.wit_types`).
 /// @param wit    the WIT type of the import.
-export result_holders :: fn(table: i32[*], wit: WitFunction) -> WitHolders {
+export result_holders :: fn(table: i32[], wit: WitFunction) -> WitHolders {
     if wit.result == null {
         return NO_HOLDERS
     }

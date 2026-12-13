@@ -38,7 +38,7 @@
       }
       return std.string_builder.StringBuilder.to_string(sb)
   }
-  snippet.first_over :: fn(xs: i32[*], n: i32, stop: i32) -> i64 {  // snippet$first_over
+  snippet.first_over :: fn(xs: i32[], n: i32, stop: i32) -> i64 {  // snippet$first_over
       i: i64 = 0
       for (i < @array.len(xs)) && (!((xs[i] > n) || (xs[i] == stop))) {
           i = i + i64(1)

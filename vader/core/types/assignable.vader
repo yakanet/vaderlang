@@ -263,7 +263,7 @@ fn_param_compatible :: fn(a: Type, b: Type) -> bool {
 ///
 /// @param a  the arguments of the value's type.
 /// @param b  the arguments of the slot's type.
-export struct_args_compatible :: fn(a: Type[*], b: Type[*]) -> bool {
+export struct_args_compatible :: fn(a: Type[], b: Type[]) -> bool {
     if a.len() != b.len() { return false }
     for i in 0..<a.len() {
         if equals_type(a[i], b[i]) { continue }

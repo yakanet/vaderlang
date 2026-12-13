@@ -678,8 +678,7 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "Hour"
-              },
-              "suffix": "[*]"
+              }
             },
             "defaultValue": null,
             "variadic": false

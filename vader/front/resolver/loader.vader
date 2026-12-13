@@ -148,10 +148,10 @@ export LoadedModule :: struct {
 /// @param build         how the build is made, which `VADER_BUILD` holds.
 export load_project :: fn(
     entry_path: string,
-    include_path_flags: string[*] = [],
+    include_path_flags: string[] = [],
     project_root: string | null = null,
     selection: Selection | null = null,
-    extra_seeds: string[*] = [],
+    extra_seeds: string[] = [],
     overlay: Map<string, string> = Map<string, string> {},
     keep_docs: bool = false,
     under_test: bool = false,
@@ -348,7 +348,7 @@ export SearchRoots :: struct {
 /// @param diags               R2020 / R2022 from scanning the entry's folder.
 /// @return                    the entry module and the ordered roots.
 export search_roots :: fn(
-    entry: string, include_path_flags: string[*], project_root: string | null,
+    entry: string, include_path_flags: string[], project_root: string | null,
     overlay: Map<string, string>, diags: Diagnostic[*],
 ) -> SearchRoots {
     plain :: project_include_paths(project_root, manifest_at(project_root), include_path_flags)
@@ -389,7 +389,7 @@ declared_roots :: fn() -> Map<string, string[*]> = Map<string, string[*]> {}
 /// @param project_root  the project folder, with `\` or `/` separators.
 /// @param roots         the roots, each relative to the project or under
 ///                      `$VADER_HOME`.
-export register_project_roots :: fn(project_root: string, roots: string[*]) -> void {
+export register_project_roots :: fn(project_root: string, roots: string[]) -> void {
     // Keyed as the loader looks it up: it normalises the project folder. A
     // copy: what a caller does with its array afterwards must not move the
     // roots of loads to come.
@@ -544,7 +544,7 @@ load_baked_target :: fn(ctx: LoadState, baked_for: Target, build: Build) -> void
 // The modules of one level of the BFS are read and parsed by a few tasks, before
 // the load ingests them in the order they were queued, numbering their nodes
 // then: the ids and the diagnostics are those a load one module at a time gives.
-drain_load_queue :: fn(ctx: LoadState, queue: DiscoveredModule[*]) -> void {
+drain_load_queue :: fn(ctx: LoadState, queue: DiscoveredModule[]) -> void {
     // The tasks read a copy of the overlay: the load goes on with its own.
     overlay :: ctx.overlay.deep_copy()
     level := ctx.unloaded(queue)
@@ -568,7 +568,7 @@ drain_load_queue :: fn(ctx: LoadState, queue: DiscoveredModule[*]) -> void {
 // when there is one, which the tasks of the level read alone.
 with_written_texts :: fn(
     overlay: Map<string, string>,
-    level: DiscoveredModule[*],
+    level: DiscoveredModule[],
 ) -> Map<string, string> {
     if level.all_match((m) -> m.texts.is_empty()) {
         return overlay
@@ -584,7 +584,7 @@ with_written_texts :: fn(
 
 // The modules of `queue` not loaded yet, each once, in the order of their first
 // place in it.
-unloaded :: fn(ctx: LoadState, queue: DiscoveredModule[*]) -> DiscoveredModule[*] {
+unloaded :: fn(ctx: LoadState, queue: DiscoveredModule[]) -> DiscoveredModule[*] {
     seen :: Set<string> {}
     out: DiscoveredModule[*]: []
     for m in queue {
@@ -603,7 +603,7 @@ PARSE_TASKS: i64: 8
 // The files of each module of `level`, read and parsed, in its order: a task
 // parses each run of consecutive modules.
 parse_level :: fn(
-    level: DiscoveredModule[*], overlay: Map<string, string>, keep_docs: bool,
+    level: DiscoveredModule[], overlay: Map<string, string>, keep_docs: bool,
 ) -> ParsedFile[*][*] {
     if level.len() == 1 {
         return [read_and_parse(level[0].files, overlay, keep_docs)]
@@ -619,7 +619,7 @@ parse_level :: fn(
     return lots.flat_map(lot -> lot).collect()
 }
 
-parse_lot :: fn(lot: string[*][*], overlay: Map<string, string>, keep_docs: bool) -> ParsedFile[*][*] =
+parse_lot :: fn(lot: string[*][], overlay: Map<string, string>, keep_docs: bool) -> ParsedFile[*][*] =
     lot.map(files -> read_and_parse(files, overlay, keep_docs)).collect()
 
 // A file of a module, read and parsed, its nodes not yet numbered for the project.
@@ -632,7 +632,7 @@ ParsedFile :: struct {
 
 // Read and parse `paths`, skipping a file neither `overlay` nor the disk has.
 read_and_parse :: fn(
-    paths: string[*], overlay: Map<string, string>, keep_docs: bool,
+    paths: string[], overlay: Map<string, string>, keep_docs: bool,
 ) -> ParsedFile[*] {
     out: ParsedFile[*]: []
     for path in paths {
@@ -655,7 +655,7 @@ read_and_parse :: fn(
 // module of each file: those in no file of a module stay unplaced.
 place_diagnostics :: fn(
     ctx: LoadState,
-    diags: Diagnostic[*],
+    diags: Diagnostic[],
     owners: Map<string, LoadedModule>,
 ) -> void {
     for d in diags {
@@ -805,7 +805,7 @@ walk_import_cycle :: fn(
 // SourceFile + CollectedModule downstream expects. `ctx.index` is what lets
 // `collect_files` resolve each import path and emit R2001/R2024/R2025/R2028 with
 // the right span.
-ingest_module :: fn(ctx: LoadState, m: DiscoveredModule, files: ParsedFile[*]) -> void {
+ingest_module :: fn(ctx: LoadState, m: DiscoveredModule, files: ParsedFile[]) -> void {
     if m.files.len() == 0 { return }
     read :: number_module_files(ctx, files)
     if read.len() == 0 { return }
@@ -871,7 +871,7 @@ loaded_module :: fn(ctx: LoadState, read: DeferredModule, collected: CollectedMo
 }
 
 // Every `import "path"` of `sources`, in source order.
-import_paths_of :: fn(sources: SourceFile[*]) -> ImportPath[*] {
+import_paths_of :: fn(sources: SourceFile[]) -> ImportPath[*] {
     paths: ImportPath[*]: []
     for f in sources {
         for d in f.program.decls {
@@ -937,7 +937,7 @@ load_stage_imports :: fn(ctx: LoadState, first: i64, end: i64) -> void {
 
 // The functions of `late` that `sources` still declare, once a dependency is
 // trimmed to what the program reaches.
-still_declared :: fn(late: LateFn[*], sources: SourceFile[*]) -> LateFn[*] {
+still_declared :: fn(late: LateFn[*], sources: SourceFile[]) -> LateFn[*] {
     if late.is_empty() {
         return late
     }
@@ -1029,7 +1029,7 @@ read_buffer_or_disk :: fn(overlay: Map<string, string>, path: string) -> string 
 }
 
 // The sources of `files`, their parse errors reported and their nodes numbered.
-number_module_files :: fn(ctx: LoadState, files: ParsedFile[*]) -> SourceFile[*] {
+number_module_files :: fn(ctx: LoadState, files: ParsedFile[]) -> SourceFile[*] {
     // ONE factory threaded across the WHOLE project, so AST node ids are
     // globally unique, not just module-unique: the side-tables keyed by raw
     // node id (`expr_types`, `call_sites`) may record a node of
@@ -1075,7 +1075,7 @@ parse_file :: fn(content: string, path: string, keep_docs: bool) -> ParsedSource
 // a flag came from the caller, the sidecar probe found a planted root, a manifest
 // entry may be either. See `ModuleOrigin`.
 project_include_paths :: fn(
-    project_root: string | null, manifest: Manifest, flag_paths: string[*],
+    project_root: string | null, manifest: Manifest, flag_paths: string[],
 ) -> IncludePath[*] {
     roots: IncludePath[*]: []
     // A flag is probed exactly like a manifest entry: the marker decides, never
@@ -1118,7 +1118,7 @@ project_include_paths :: fn(
 ///
 /// @param project_root        the project's folder, or null for a file on its own.
 /// @param include_path_flags  the host's `--include-paths`.
-export library_roots :: fn(project_root: string | null, include_path_flags: string[*]) -> IncludePath[*] {
+export library_roots :: fn(project_root: string | null, include_path_flags: string[]) -> IncludePath[*] {
     roots :: project_include_paths(project_root, manifest_at(project_root), include_path_flags)
     return roots.filter((root) -> root.dir != project_root).collect()
 }

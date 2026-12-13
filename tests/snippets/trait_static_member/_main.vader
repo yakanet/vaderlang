@@ -75,7 +75,7 @@ is_zero :: fn(self: Limbs) -> bool {
     return true
 }
 
-areas :: fn(xs: Shape[*]) -> i32 {
+areas :: fn(xs: Shape[]) -> i32 {
     t := 0
     for x in xs {
         t += x.area()

@@ -6,14 +6,14 @@
   FnDecl         later                :: fn(T, T) -> T
   FnDecl         main                 :: fn() -> i32
   ConstDecl      Month                :: type
-  FnDecl         total                :: fn(T[*]) -> T
+  FnDecl         total                :: fn(T[]) -> T
   expr 15:49    BinaryExpr     :: T
   expr 15:49    IdentExpr      :: T
   expr 15:57    IdentExpr      :: T
   expr 18:12    CallExpr       :: T
   expr 18:12    FieldExpr      :: fn() -> T
   expr 18:12    IdentExpr      :: T
-  expr 19:19    IdentExpr      :: T[*]
+  expr 19:19    IdentExpr      :: T[]
   expr 20:16    IdentExpr      :: T
   expr 20:9     BinaryExpr     :: T
   expr 20:9     IdentExpr      :: T

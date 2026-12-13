@@ -82,7 +82,7 @@ until_eleven :: fn() -> void {
 
 // A combinator that yields ahead of its source loop: the consumer's `continue`
 // and a `find`'s own exit reach the loop over the chain.
-with_header :: fn(xs: i32[*]) -> Iterator<i32> {
+with_header :: fn(xs: i32[]) -> Iterator<i32> {
     yield 0
     for x in xs {
         yield x

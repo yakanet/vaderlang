@@ -98,7 +98,7 @@ refine_via_resolver :: fn(
     idx: DocIndex,
     project: ProjectIdents | null,
     param_slots: Map<u64, u64>,
-    out: RawToken[*],
+    out: RawToken[],
 ) -> void {
     program :: idx.program
     uri :: idx.uri
@@ -275,7 +275,7 @@ hold :: fn(p: Painter, e: AST.Expr | null, role: Role) -> void {
     }
 }
 
-hold_all :: fn(p: Painter, es: AST.Expr[*], role: Role) -> void {
+hold_all :: fn(p: Painter, es: AST.Expr[], role: Role) -> void {
     for e in es {
         hold(p, e, role)
     }
@@ -334,7 +334,7 @@ paint_decl :: fn(p: Painter, d: AST.Decl) -> AST.Walk {
     return .Descend
 }
 
-paint_decorators :: fn(p: Painter, ds: AST.Decorator[*]) -> void {
+paint_decorators :: fn(p: Painter, ds: AST.Decorator[]) -> void {
     for deco in ds {
         // `deco.span` covers `@name(args)` whole ; tag only `@name` (or
         // `@Alias.name`) so the argument tokens don't sit inside a Decorator token.
@@ -348,7 +348,7 @@ paint_decorators :: fn(p: Painter, ds: AST.Decorator[*]) -> void {
     }
 }
 
-paint_type_params :: fn(p: Painter, ps: AST.TypeParam[*]) -> void {
+paint_type_params :: fn(p: Painter, ps: AST.TypeParam[]) -> void {
     for tp in ps {
         push_span(p.out, tp.span, .Type)
         hold(p, tp.bound, .Type)
@@ -376,7 +376,7 @@ paint_fn :: fn(p: Painter, d: AST.FnDecl) -> void {
     hold(p, d.return_type, .Type)
 }
 
-paint_params :: fn(p: Painter, params: AST.FnParam[*]) -> void {
+paint_params :: fn(p: Painter, params: AST.FnParam[]) -> void {
     for param in params {
         paint_decorators(p, param.decorators)
         if param.decorators.len() > 0 {
@@ -420,7 +420,7 @@ paint_enum :: fn(p: Painter, d: AST.EnumDecl) -> void {
 
 // A `.x` field is painted as the value it reads: its name is the value's span, and
 // tokens must not overlap.
-paint_field_names :: fn(p: Painter, items: AST.StructLitItem[*]) -> void {
+paint_field_names :: fn(p: Painter, items: AST.StructLitItem[]) -> void {
     for field in items.filter_is<AST.StructLitField>() {
         if !field.shorthand {
             push_span(p.out, field.name_span, .Property)

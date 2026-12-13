@@ -72,7 +72,7 @@
   expr 46:14    CallExpr       :: i64
   expr 46:14    FieldExpr      :: fn() -> Iterator<i64>
   expr 46:14    FieldExpr      :: fn() -> i64
-  expr 46:14    IdentExpr      :: fn(Task<T>[*]) -> (Cancelled | T)[*]
+  expr 46:14    IdentExpr      :: fn(Task<T>[]) -> (Cancelled | T)[*]
   expr 46:23    IdentExpr      :: Task<i64>[*]
   expr 47:5     CallExpr       :: void
   expr 47:5     FieldExpr      :: Channel<i64>

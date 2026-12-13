@@ -239,7 +239,7 @@ line_end :: fn(s: string, start: i64, newline: i64) -> i64 {
 /// @param sep    separator inserted between elements only (no leading
 ///               or trailing copy).
 /// @return       the concatenation, or `""` when `parts` is empty.
-export join :: fn(parts: string[*], sep: string) -> string {
+export join :: fn(parts: string[], sep: string) -> string {
     sb :: StringBuilder {}
     for i in 0..<parts.len() {
         if i > 0 { sb.append(sep) }
@@ -492,7 +492,7 @@ export pad_end :: fn(s: string, width: i64, fill: char) -> string {
 /// @return       0 for no entries.
 /// @example
 ///   widest(["a", "abc", "ab"])   // 3
-export widest :: fn(texts: string[*]) -> i64 {
+export widest :: fn(texts: string[]) -> i64 {
     width: i64 = 0
     for t in texts {
         if t.len() > width {

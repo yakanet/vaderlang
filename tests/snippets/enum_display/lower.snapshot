@@ -35,7 +35,7 @@
           std.core.finish_buffer(__buf_1, __off_2)
       } :string)
       std.console.println<string>(concat_5(snippet.show<Direction>(d), " ", snippet.show<Status>(Status(0)), " ", snippet.pair<Direction>(Direction(0), Direction(1))))
-      std.console.println<string>(snippet.listed<Direction>([Direction(1), Direction(2)] :Direction[*]))
+      std.console.println<string>(snippet.listed<Direction>([Direction(1), Direction(2)] :Direction[]))
       std.console.println<string>(concat_3(snippet.show<Weight>(Weight(u8(3))), " ", snippet.show<u8>(u8(3))))
       std.console.println<string>(concat_2("byte ", @vcall(std.core.Display.to_string, snippet.maybe_byte(true))))
       return 0
@@ -88,7 +88,7 @@
   snippet.pair<Direction> :: fn(a: Direction, b: Direction) -> string {  // snippet$pair__snippet_Direction
       concat_3(snippet.Direction.to_string(a), "/", snippet.Direction.to_string(b))
   }
-  snippet.listed<Direction> :: fn(values: Direction[*]) -> string {  // snippet$listed__snippet_Direction
+  snippet.listed<Direction> :: fn(values: Direction[]) -> string {  // snippet$listed__snippet_Direction
       std.core.Direction[].to_string(values)
   }
   concat_5 :: fn(p0: string, p1: string, p2: string, p3: string, p4: string) -> string {

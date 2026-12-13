@@ -228,7 +228,7 @@ peek_owned_array :: fn(frame: Frame, idx: i64, at_pc: i32, label: string) -> Arr
 /// @param fn_body  the frame's function.
 /// @param slots    its parameters then locals, in slot order.
 /// @param at_pc    the op it stands at, in `fn_body.body`'s pc space.
-pause_frame :: fn(bc_mod: bc.BytecodeModule, fn_body: bc.BcFunction, slots: Value[*], at_pc: i32) -> PauseFrame {
+pause_frame :: fn(bc_mod: bc.BytecodeModule, fn_body: bc.BcFunction, slots: Value[], at_pc: i32) -> PauseFrame {
     file := ""
     line := 0
     if at_pc >= 0 && i64(at_pc) < fn_body.debug.len() {
@@ -255,7 +255,7 @@ DEBUG_MAX_ELEMS: i64: 64
 // `[0..params)` are params (no source names in `BcSignature` -> `arg0`, `arg1`,
 // ...) ; `locals[k]` lives at slot `params + k`. Accurate when the target is
 // compiled `optimize = false` (no slot coalescing): the DAP compile's mode.
-project_locals :: fn(slots: Value[*], at_pc: i32, fn_body: bc.BcFunction, bc_mod: bc.BytecodeModule) -> PauseVar[*] {
+project_locals :: fn(slots: Value[], at_pc: i32, fn_body: bc.BcFunction, bc_mod: bc.BytecodeModule) -> PauseVar[*] {
     param_count :: fn_body.signature.params.len()
     total_slots :: param_count + fn_body.locals.len()
     // Per-slot [first, last] touch pc: a slot's live window. A local shows only
@@ -293,7 +293,7 @@ project_locals :: fn(slots: Value[*], at_pc: i32, fn_body: bc.BcFunction, bc_mod
 }
 
 // True when `slot`'s live window (`[first, last]` touch pc) contains `pc`.
-slot_in_scope :: fn(first: i32[*], last: i32[*], slot: i64, pc: i32) -> bool {
+slot_in_scope :: fn(first: i32[], last: i32[], slot: i64, pc: i32) -> bool {
     if first[slot] < 0 { return false }
     return first[slot] <= pc && pc <= last[slot]
 }
@@ -355,7 +355,7 @@ project_struct_fields :: fn(s: StructVal, bc_mod: bc.BytecodeModule, depth: i32)
 ///                        (`"call.indirect"`, `"defer.pop_exec"`, ...).
 /// @error                 a `Trap` if out of range.
 /// @error                 `function_index < 0` or `>= functions.len()`.
-validate_fn_index :: fn(function_index: i32, functions: bc.BcFunction[*], at_pc: i32, op_label: string) -> void | Trap {
+validate_fn_index :: fn(function_index: i32, functions: bc.BcFunction[], at_pc: i32, op_label: string) -> void | Trap {
     if is_fn_index_out_of_range(function_index, functions) {
         return fn_index_trap(function_index, at_pc, op_label)
     }
@@ -364,7 +364,7 @@ validate_fn_index :: fn(function_index: i32, functions: bc.BcFunction[*], at_pc:
 // `VirtualCall` tests with this predicate and builds the trap only on failure: a
 // fn that may build a `Trap` carries a GC frame, so calling `validate_fn_index`
 // on the hot path pays that frame on every call.
-is_fn_index_out_of_range :: fn(function_index: i32, functions: bc.BcFunction[*]) = function_index < 0 || i64(function_index) >= functions.len()
+is_fn_index_out_of_range :: fn(function_index: i32, functions: bc.BcFunction[]) = function_index < 0 || i64(function_index) >= functions.len()
 
 fn_index_trap :: fn(function_index: i32, at_pc: i32, op_label: string) = Trap {
     .message = "${op_label} function ${function_index} out of range at pc=${at_pc}",
@@ -420,7 +420,7 @@ apply_eq_binop :: fn(frame: Frame, op_label: string, negate: bool) -> void | Tra
 ///                               parameter, or one that cannot hold a `string[]`.
 build_main_args :: fn(
     entry: bc.BcFunction,
-    host_argv: string[*],
+    host_argv: string[],
     string_array_type_id: i32,
 ) -> Value[*] | Trap {
     out: Value[*]: []
@@ -450,7 +450,7 @@ build_main_args :: fn(
 // them, else the command line a `main` takes (`build_main_args`).
 entry_args :: fn(
     entry: bc.BcFunction,
-    host_argv: string[*],
+    host_argv: string[],
     given: Value[*] | null,
     string_array_type_id: i32,
 ) -> Value[*] | Trap {
@@ -585,7 +585,7 @@ slot_valtype :: fn(body: bc.BcFunction, slot: i32) -> bc.ValType {
 // A non-primitive field returns `Ref` (never narrow), so `narrow_mask` no-ops.
 // Backs the `struct.new` narrow-field mask : a struct literal builds its fields
 // straight from the stack (`build_struct`) with no intervening narrow `local.set`.
-field_valtype :: fn(types: bc.BcType[*], type_index: i32) -> bc.ValType {
+field_valtype :: fn(types: bc.BcType[], type_index: i32) -> bc.ValType {
     if type_index < 0 || i64(type_index) >= types.len() { return .Ref }
     t :: types[type_index]
     if t is bc.BcScalar { return t.val }
@@ -679,7 +679,7 @@ build_array :: fn(type_id: i32, length: i32, frame: Frame) -> void | Trap {
 /// @error          `type_id` out of range ; type-table entry isn't a
 ///                 `BcStruct` ; stack carries fewer than `field_count`
 ///                 values.
-build_struct :: fn(types: bc.BcType[*], type_id: i32, frame: Frame) -> void | Trap {
+build_struct :: fn(types: bc.BcType[], type_id: i32, frame: Frame) -> void | Trap {
     type_decl :: types[type_id]
     if !(type_decl is bc.BcStruct) {
         return Trap { .message = "struct.new type ${type_id} is not a struct at pc=${frame.pc}" }
@@ -718,7 +718,7 @@ build_struct :: fn(types: bc.BcType[*], type_id: i32, frame: Frame) -> void | Tr
 /// @error              a `Trap` on stack underflow /
 ///                     negative size.
 /// @error              empty stack ; negative size.
-build_buffer :: fn(frame: Frame, handle_cell: i32[*]) -> void | Trap {
+build_buffer :: fn(frame: Frame, handle_cell: i32[]) -> void | Trap {
     size_unwrap :: read_i32(peek_val(frame, frame.sp - 1), frame.pc, "buffer.new size")
         else return size_unwrap
     if size_unwrap < 0 {

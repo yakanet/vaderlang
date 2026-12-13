@@ -353,7 +353,7 @@ alias_free :: fn(t: WitType) -> WitType = match t {
 
 case_alias_free :: fn(c: WitCase) -> WitCase = WitCase { ...c, .type = optional_alias_free(c.type) }
 
-alias_free_params :: fn(params: WitParam[*]) -> WitParam[*] =
+alias_free_params :: fn(params: WitParam[]) -> WitParam[*] =
     params.map((p) -> WitParam { ...p, .type = alias_free(p.type) }).collect()
 
 optional_alias_free :: fn(t: WitType | null) -> WitType | null {
@@ -610,7 +610,7 @@ export wit_roots :: fn(f: WitFunction) -> WitType[*] {
 }
 
 // The types of `types` that are there.
-present :: fn(types: (WitType | null)[*]) -> WitType[*] {
+present :: fn(types: (WitType | null)[]) -> WitType[*] {
     out: WitType[*]: []
     for t in types {
         if t != null {

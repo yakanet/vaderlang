@@ -2,7 +2,7 @@
 
 ## tests/snippets/hours_as_ranges
   StructDecl     Clock                :: Clock
-  FnDecl         first_free           :: fn(Hour[*]) -> Hour | null
+  FnDecl         first_free           :: fn(Hour[]) -> Hour | null
   ConstDecl      Hour                 :: type
   FnDecl         later                :: fn(Clock, Clock) -> bool
   FnDecl         low_bits             :: fn(Offset) -> i8
@@ -64,7 +64,7 @@
   expr 46:12    UnaryExpr      :: bool
   expr 46:13    CallExpr       :: bool
   expr 46:13    FieldExpr      :: fn(fn(Hour) -> bool) -> bool
-  expr 46:13    IdentExpr      :: Hour[*]
+  expr 46:13    IdentExpr      :: Hour[]
   expr 46:29    LambdaExpr     :: fn(Hour) -> bool
   expr 46:36    BinaryExpr     :: bool
   expr 46:36    IdentExpr      :: Hour
@@ -134,7 +134,7 @@
   expr 63:13    StringLitExpr  :: string
   expr 63:27    CallExpr       :: Hour | null
   expr 63:27    FallbackExpr   :: Hour
-  expr 63:27    IdentExpr      :: fn(Hour[*]) -> Hour | null
+  expr 63:27    IdentExpr      :: fn(Hour[]) -> Hour | null
   expr 63:38    IdentExpr      :: Hour[*]
   expr 63:5     CallExpr       :: void
   expr 63:5     IdentExpr      :: fn(T) -> void

@@ -205,7 +205,7 @@ conversion_name :: fn(t: Type) -> string {
 cast_text :: fn(names: DumpNames, e: LoweredCast, indent: string) -> string =
     "${conversion_name(e.type)}(${slot_value_text(names, e.value, e.type, indent)})"
 
-list_text :: fn(names: DumpNames, items: LoweredExpr[*], indent: string) -> string {
+list_text :: fn(names: DumpNames, items: LoweredExpr[], indent: string) -> string {
     shown: string[*]: []
     for item in items {
         shown.push(expr_text(names, item, indent))

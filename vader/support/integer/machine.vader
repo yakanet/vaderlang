@@ -144,13 +144,13 @@ export narrowest_machine_integer :: fn(values: Interval) -> MachineInteger {
 /// negative. An enum's inferred width, and the one its written values cross C at.
 ///
 /// @param values  the values to hold ; none is held by the narrowest of all.
-export narrowest_width :: fn(values: i64[*]) -> MachineInteger {
+export narrowest_width :: fn(values: i64[]) -> MachineInteger {
     [smallest, largest] :: value_bounds(values)
     return narrowest_machine_integer(interval(smallest, largest))
 }
 
 // `[smallest, largest]` of `values` ; `[0, 0]` when there are none.
-value_bounds :: fn(values: i64[*]) -> [i64, i64] {
+value_bounds :: fn(values: i64[]) -> [i64, i64] {
     if values.len() == 0 {
         return [0, 0]
     }

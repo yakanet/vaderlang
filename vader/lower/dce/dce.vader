@@ -38,7 +38,7 @@ import "vader/lower/ir"
 /// @param roots  the declarations (node ids) of more fns to keep: what a caller
 ///               runs by itself, which no call of the program reaches.
 /// @return       a new `LoweredProject` with unreachable fns removed.
-export prune_unreachable_fns :: fn(lp: LoweredProject, roots: i64[*] = []) -> LoweredProject {
+export prune_unreachable_fns :: fn(lp: LoweredProject, roots: i64[] = []) -> LoweredProject {
     by_sym_id :: Map<i32, LoweredDecl> {}
     by_mangle :: Map<string, LoweredDecl> {}
     reachable_sym :: Set<i32> {}
@@ -296,7 +296,7 @@ is_fn_root :: fn(
     fn_decl: LoweredFnDecl,
     is_entry: bool,
     has_main: bool,
-    roots: i64[*],
+    roots: i64[],
     interfaces: Map<i64, WasmInterface>,
 ) -> bool {
     if is_entry && !has_main { return true }

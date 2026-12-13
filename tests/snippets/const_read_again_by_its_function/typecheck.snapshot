@@ -4,7 +4,7 @@
   FnDecl         build                :: fn(bool) -> i32
   ConstDecl      CACHED               :: i32
   ConstDecl      LOOP                 :: i32
-  FnDecl         main                 :: fn(string[*]) -> i32
+  FnDecl         main                 :: fn(string[]) -> i32
   FnDecl         next                 :: fn() -> i32
   expr 10:11    CallExpr       :: i32
   expr 10:11    IdentExpr      :: fn(bool) -> i32
@@ -27,7 +27,7 @@
   expr 28:5     CallExpr       :: void
   expr 28:5     IdentExpr      :: fn(T) -> void
   expr 29:26    BinaryExpr     :: bool
-  expr 29:26    IdentExpr      :: string[*]
+  expr 29:26    IdentExpr      :: string[]
   expr 29:26    IndexExpr      :: string
   expr 29:37    StringLitExpr  :: string
   expr 29:5     IfExpr         :: void
@@ -35,7 +35,7 @@
   expr 29:8     BinaryExpr     :: bool
   expr 29:8     CallExpr       :: i64
   expr 29:8     FieldExpr      :: fn() -> i64
-  expr 29:8     IdentExpr      :: string[*]
+  expr 29:8     IdentExpr      :: string[]
   expr 30:17    StringLitExpr  :: string
   expr 30:20    IdentExpr      :: i32
   expr 30:9     CallExpr       :: void

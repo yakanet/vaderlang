@@ -55,7 +55,7 @@ needs_frame :: fn(ctx: EmitCtx, fn_index: i32, function: BcFunction) -> bool {
 ///
 /// @param functions  the module's functions, where a `call` finds its callee.
 /// @param body       the op stream to classify.
-is_tail_forwarder :: fn(functions: BcFunction[*], body: Bc.Op[*]) -> bool {
+is_tail_forwarder :: fn(functions: BcFunction[], body: Bc.Op[]) -> bool {
     reads :: leading_pure_reads(body)
     if reads == body.len() {
         return false
@@ -69,7 +69,7 @@ is_tail_forwarder :: fn(functions: BcFunction[*], body: Bc.Op[*]) -> bool {
 }
 
 // How many pure reads open `body`.
-leading_pure_reads :: fn(body: Bc.Op[*]) -> i64 {
+leading_pure_reads :: fn(body: Bc.Op[]) -> i64 {
     for i in 0..<body.len() {
         if !is_pure_read(body[i]) {
             return i
@@ -83,7 +83,7 @@ leading_pure_reads :: fn(body: Bc.Op[*]) -> i64 {
 is_pure_read :: fn(op: Bc.Op) -> bool = op is Bc.LocalGet | Bc.StructGet || const_op_of(op) != null
 
 // How many values the first `reads` ops of `body`, all pure reads, leave.
-values_left :: fn(body: Bc.Op[*], reads: i64) -> i64 {
+values_left :: fn(body: Bc.Op[], reads: i64) -> i64 {
     values: i64 = 0
     for i in 0..<reads {
         if body[i] !is Bc.StructGet {
@@ -95,7 +95,7 @@ values_left :: fn(body: Bc.Op[*], reads: i64) -> i64 {
 
 // How many values `op` leaves when it is a safepoint a forwarder may end on and
 // takes exactly `operands` values, `null` otherwise.
-safepoint_result_arity :: fn(functions: BcFunction[*], op: Bc.Op, operands: i64) -> i64 | null {
+safepoint_result_arity :: fn(functions: BcFunction[], op: Bc.Op, operands: i64) -> i64 | null {
     if op is Bc.ArrayPush {
         if operands != 2 {
             return null
@@ -115,7 +115,7 @@ safepoint_result_arity :: fn(functions: BcFunction[*], op: Bc.Op, operands: i64)
 
 // Whether the body ends at `at`, or with a `return` there, or with a constant
 // and a `return`.
-returns_at :: fn(body: Bc.Op[*], at: i64) -> bool {
+returns_at :: fn(body: Bc.Op[], at: i64) -> bool {
     rest :: body.len() - at
     if rest == 0 { return true }
     if rest == 1 { return body[at] is Bc.Return }

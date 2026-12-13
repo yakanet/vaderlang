@@ -181,7 +181,7 @@ walk_nodes :: fn(
 // Solve the facts of `nodes`, every node calling one of them among them, the
 // others settled already: their components numbered past every node's. The
 // nodes whose component did not settle at the cap.
-solve_nodes :: fn(base: EffectBase, nodes: i32[*]) -> i32[*] {
+solve_nodes :: fn(base: EffectBase, nodes: i32[]) -> i32[*] {
     local :: base.successors.len().filled(() -> -1)
     for i in 0..<nodes.len() {
         local[nodes[i]] = i32(i)
@@ -252,7 +252,7 @@ settled :: fn(base: EffectBase) -> EffectSummary {
 }
 
 // Per node, the nodes whose calls run it.
-callers_of :: fn(successors: i32[*][*]) -> i32[*][*] {
+callers_of :: fn(successors: i32[*][]) -> i32[*][*] {
     callers: i32[*][*]: successors.len().filled(() -> [])
     for node in 0..<successors.len() {
         for callee in successors[node] {
@@ -263,7 +263,7 @@ callers_of :: fn(successors: i32[*][*]) -> i32[*][*] {
 }
 
 // Trait key -> the nodes of `skeletons` whose calls may run its impls' members.
-dispatching_nodes :: fn(skeletons: Skeleton[*]) -> Map<string, i32[*]> {
+dispatching_nodes :: fn(skeletons: Skeleton[]) -> Map<string, i32[*]> {
     out :: Map<string, i32[*]> {}
     for node in 0..<skeletons.len() {
         seen :: Set<string> {}
@@ -306,8 +306,8 @@ nodes_dispatching_on :: fn(layer: EffectBase, implemented: Set<string>) -> i32[*
 // fresh read and no constant use, which the settling decides.
 walk_again :: fn(
     index: CalleeIndex,
-    nodes: i32[*],
-    skeletons: Skeleton[*],
+    nodes: i32[],
+    skeletons: Skeleton[],
     frozen: FrozenSites,
     widenings: PendingWidening[*],
 ) -> void {
@@ -334,7 +334,7 @@ walk_again :: fn(
 
 // The nodes the entry changes: its own, from `first` to `count`, those of the layer
 // `touched` names, and every node of the layer that calls one of those.
-dirty_nodes :: fn(layer: EffectBase, first: i64, count: i64, touched: i32[*]) -> i32[*] {
+dirty_nodes :: fn(layer: EffectBase, first: i64, count: i64, touched: i32[]) -> i32[*] {
     marked :: count.filled(() -> false)
     out: i32[*]: []
     for node in first..<count {
@@ -429,7 +429,7 @@ Clock :: struct {
 }
 
 // Whether `node`, whose calls run `callees`, may find its fact moved.
-has_news :: fn(clock: Clock, node: i32, callees: i32[*]) -> bool {
+has_news :: fn(clock: Clock, node: i32, callees: i32[]) -> bool {
     last :: clock.evaluated_at[node]
     return last == 0 || callees.any_match((c) -> clock.grew_at[c] > last)
 }

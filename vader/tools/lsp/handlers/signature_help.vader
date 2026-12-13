@@ -87,7 +87,7 @@ decorator_signature :: fn(
 
 // The SignatureInformation `name(p1, p2)tail`, one parameter per label: each
 // label is a substring of the signature's, as the protocol requires.
-signature_information :: fn(name: string, labels: string[*], tail: string) -> JsonValue {
+signature_information :: fn(name: string, labels: string[], tail: string) -> JsonValue {
     params: JsonValue[*]: []
     for label in labels {
         param :: Map<string, JsonValue> {}

@@ -13,7 +13,7 @@ import "std/iter"
 
 describe :: fn(v: i32 | string) -> string = if v is i32 { "int ${v}" } else { "str ${v}" }
 
-first_present :: fn<T>(xs: (T | null)[*]) -> T | null {
+first_present :: fn<T>(xs: (T | null)[]) -> T | null {
     for x in xs {
         if x != null {
             return x

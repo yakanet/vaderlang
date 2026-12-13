@@ -3,7 +3,7 @@
 ## snippet
   storage
     const PROCESS: CLibrary  data pool #0, element 0
-  snippet.fill :: fn(out: u8[*], size: u64) -> i32  // snippet$fill
+  snippet.fill :: fn(out: u8[], size: u64) -> i32  // snippet$fill
   snippet.main :: fn() -> i32 {  // snippet$main
       out: u8[*] = @array.repeat([u8(0)] :u8[*], 4)
       written: i32 = snippet.fill(out, u64(4))

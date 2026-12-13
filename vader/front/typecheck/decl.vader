@@ -36,7 +36,7 @@ import "toolchain/span"
 /// `typed.decl_types`. The pass is single-shot: re-running it is
 /// idempotent if `decl_types` is cleared first.
 declare_module :: fn(
-    program_decls: AST.Decl[*],
+    program_decls: AST.Decl[],
     resolved: ResolvedModule,
     typed: TypedProgram,
     diags: Diagnostic[*],
@@ -56,7 +56,7 @@ register_deprecated :: fn(decl: AST.Decl, resolved: ResolvedModule) -> void {
     resolved.deprecated_messages[sym.id] = msg
 }
 
-deprecated_message :: fn(decs: AST.Decorator[*]) -> string | null {
+deprecated_message :: fn(decs: AST.Decorator[]) -> string | null {
     for d in decs {
         if !AST.is_compiler(d, .Deprecated) {
             continue
@@ -182,7 +182,7 @@ listed_type_params :: fn(decl: AST.Decl) -> AST.TypeParam[*] {
 /// type parameters themselves (`declared_type_args`).
 declare_named_with_args :: fn(
     sym: Symbol,
-    type_params: AST.TypeParam[*],
+    type_params: AST.TypeParam[],
     typed: TypedProgram,
     mk: fn(Symbol, Type[*]) -> Type,
 ) -> void {
@@ -192,7 +192,7 @@ declare_named_with_args :: fn(
 
 // `tps` as the declaration's own fields and members write them : each under the
 // symbol the resolver gave it. Null when one has none.
-declared_type_args :: fn(tps: AST.TypeParam[*], typed: TypedProgram) -> Type[*] | null {
+declared_type_args :: fn(tps: AST.TypeParam[], typed: TypedProgram) -> Type[*] | null {
     out: Type[*]: []
     for tp in tps {
         sym :: typed.type_param_symbols[tp.span.hash()] else return null
@@ -286,7 +286,7 @@ declare_fn :: fn(
 ///
 /// @param params    the written parameters.
 /// @param resolved  the module declaring them, whose `idents` bind the names.
-quantifier_of :: fn(params: AST.TypeParam[*], resolved: ResolvedModule) -> TypeParamType[*] {
+quantifier_of :: fn(params: AST.TypeParam[], resolved: ResolvedModule) -> TypeParamType[*] {
     out: TypeParamType[*]: []
     for tp in params {
         sym :: resolved.idents[tp.span.hash()] else continue
@@ -430,7 +430,7 @@ export first_unexported_type :: fn(t: Type) -> Symbol | null {
     }
 }
 
-first_unexported_in :: fn(types: Type[*]) -> Symbol | null {
+first_unexported_in :: fn(types: Type[]) -> Symbol | null {
     for t in types {
         r :: first_unexported_type(t)
         if r != null {
@@ -535,7 +535,7 @@ refuse_bare_c :: fn(decl: AST.FnDecl, diags: Diagnostic[*]) -> void {
 // compiler sees: `meaning` says what it does for C.
 refuse_without_extern :: fn(
     decl: AST.FnDecl,
-    decorators: AST.Decorator[*],
+    decorators: AST.Decorator[],
     which: AST.CompilerDecorator,
     meaning: string,
     diags: Diagnostic[*],
@@ -693,7 +693,7 @@ pinned_header :: fn(e: EnumType) -> string {
 
 // The index of the first parameter of `params` that takes a function, null for
 // none.
-first_callback :: fn(params: Type[*]) -> i64 | null {
+first_callback :: fn(params: Type[]) -> i64 | null {
     for i in 0..<params.len() {
         if params[i] is FnType {
             return i
@@ -706,7 +706,7 @@ first_callback :: fn(params: Type[*]) -> i64 | null {
 // that may cross; null otherwise. Such an enum reaches C through a Vader
 // function that converts its rank, which would receive the callback as a value,
 // and C calls only a named function (T3080).
-callback_beside_enum_values :: fn(params: Type[*]) -> i64 | null {
+callback_beside_enum_values :: fn(params: Type[]) -> i64 | null {
     callback: i64 | null = null
     values := false
     for i in 0..<params.len() {
@@ -938,7 +938,7 @@ validate_extern_signature :: fn(
 // each is declared as C receives it ; an output is not one of them.
 validate_variadic_parameters :: fn(
     decl: AST.FnDecl,
-    params: Type[*],
+    params: Type[],
     typed: TypedProgram,
     diags: Diagnostic[*],
 ) -> void {
@@ -1339,7 +1339,7 @@ is_string_array :: fn(t: Type) -> bool {
 // `string[]` arg: emitters wire the entry point assuming both.
 check_main_signature :: fn(
     decl: AST.FnDecl,
-    params: Type[*],
+    params: Type[],
     return_type: Type,
     diags: Diagnostic[*],
 ) -> void {

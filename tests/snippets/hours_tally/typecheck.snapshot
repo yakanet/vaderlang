@@ -6,8 +6,8 @@
   FnDecl         hour_of              :: fn(i64) -> Hour
   ConstDecl      LIMIT                :: i64
   FnDecl         main                 :: fn() -> i32
-  FnDecl         tally                :: fn(i64[*]) -> i64
-  expr 16:14    IdentExpr      :: i64[*]
+  FnDecl         tally                :: fn(i64[]) -> i64
+  expr 16:14    IdentExpr      :: i64[]
   expr 17:12    BinaryExpr     :: bool
   expr 17:12    IdentExpr      :: i64
   expr 17:17    IdentExpr      :: Hour
@@ -43,7 +43,7 @@
   expr 40:17    SeqLitExpr     :: i64[*]
   expr 41:13    StringLitExpr  :: string
   expr 41:16    CallExpr       :: i64
-  expr 41:16    IdentExpr      :: fn(i64[*]) -> i64
+  expr 41:16    IdentExpr      :: fn(i64[]) -> i64
   expr 41:22    IdentExpr      :: i64[*]
   expr 41:5     CallExpr       :: void
   expr 41:5     IdentExpr      :: fn(T) -> void

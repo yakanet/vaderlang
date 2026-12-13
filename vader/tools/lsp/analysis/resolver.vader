@@ -124,7 +124,7 @@ export resolve_compiler_decorator :: fn(
 // one declaration of the right name beats landing on nothing; a precise answer
 // wants the dispatched declaration recorded per call site (see TODO).
 resolve_member :: fn(
-    state: ServerState, paths: IncludePath[*], idx: DocIndex, name: string,
+    state: ServerState, paths: IncludePath[], idx: DocIndex, name: string,
 ) -> ExternalHit | null {
     for path in idx.wildcards.paths {
         if idx.wildcards.drops(path, name) {
@@ -140,7 +140,7 @@ resolve_member :: fn(
 
 // `find_in_module`'s shape, looking for a member instead of a top-level decl.
 member_in_module :: fn(
-    state: ServerState, paths: IncludePath[*], module_path: string, name: string,
+    state: ServerState, paths: IncludePath[], module_path: string, name: string,
 ) -> ExternalHit | null {
     module :: module_named(state, module_path, paths) else return null
     return first_in_files(state, module.files, null, (sub: DocIndex) -> sub.find_member(name))
@@ -171,7 +171,7 @@ export resolve_in_module :: fn(
 // only the module's public surface ; a rename may name a private decl, which
 // still deserves the jump.
 find_in_module :: fn(
-    state: ServerState, paths: IncludePath[*], module_path: string, name: string, exported_only: bool,
+    state: ServerState, paths: IncludePath[], module_path: string, name: string, exported_only: bool,
 ) -> ExternalHit | null {
     module :: module_named(state, module_path, paths) else return null
     return first_in_files(state, module.files, null, (sub: DocIndex) -> if exported_only {
@@ -195,7 +195,7 @@ find_in_module :: fn(
 /// @param query  the decl to look for in one file's index.
 export first_in_files :: fn(
     state: ServerState,
-    files: string[*],
+    files: string[],
     skip: string | null,
     query: fn(DocIndex) -> DeclEntry | null,
 ) -> ExternalHit | null {
@@ -320,7 +320,7 @@ export roots_of :: fn(state: ServerState, path: string) -> SearchRoots {
 /// file's identity.
 ///
 /// @param roots  the roots, as the loader lists them.
-export absolute_roots :: fn(roots: IncludePath[*]) -> IncludePath[*] =
+export absolute_roots :: fn(roots: IncludePath[]) -> IncludePath[*] =
     roots.map((root) -> IncludePath { ...root, .dir = absolute_path(root.dir) }).collect()
 
 /// The module `name` names when searched in `paths`: the folder of the first
@@ -330,7 +330,7 @@ export absolute_roots :: fn(roots: IncludePath[*]) -> IncludePath[*] =
 /// @param state  carries the open documents.
 /// @param name   the module name, as an `import` spells it.
 /// @param paths  the roots, from `document_roots`.
-export module_named :: fn(state: ServerState, name: string, paths: IncludePath[*]) -> DiscoveredModule | null {
+export module_named :: fn(state: ServerState, name: string, paths: IncludePath[]) -> DiscoveredModule | null {
     index :: Map<string, DiscoveredModule> {}
     server :: module_server_for(paths, state.wit_stage)
     return resolve_lazy(name, paths, index, doc_overlay(state), [], server)

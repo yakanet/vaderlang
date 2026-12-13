@@ -178,9 +178,9 @@ library_constants :: fn(
 // The imports among `imports` that a module of `scope` declares, those of a
 // component interface aside: they have no C prototype.
 imports_in_scope :: fn(
-    imports: BcImport[*],
+    imports: BcImport[],
     lowered: LoweredProject,
-    scope: string[*],
+    scope: string[],
 ) -> BcImport[*] {
     declared :: Set<string> {}
     for [_, m] in lowered.modules {

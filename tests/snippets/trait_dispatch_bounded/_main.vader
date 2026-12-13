@@ -22,7 +22,7 @@ i32 implements Tagger {
 
 export apply_tag :: fn<T: Tagger>(x: T) -> i32 = x.tag() + x.tag()
 
-export count_matching :: fn<T: Hash & Equals>(items: T[*], target: T) -> i32 {
+export count_matching :: fn<T: Hash & Equals>(items: T[], target: T) -> i32 {
     n := 0
     for x in items {
         if x.hash() == target.hash() && x.equals(target) {

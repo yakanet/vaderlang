@@ -76,7 +76,7 @@ export frames_of :: fn(text: string) -> Frames {
 ///
 /// @param value  a message, or a value in one.
 /// @param path   the keys to follow, the outermost first.
-export int_at :: fn(value: JsonValue, path: string[*]) -> i64 {
+export int_at :: fn(value: JsonValue, path: string[]) -> i64 {
     found :: number_at(value, path) else panic(missing("number", value, path))
     return i64(found)
 }
@@ -88,11 +88,11 @@ export int_at :: fn(value: JsonValue, path: string[*]) -> i64 {
 /// @param value  a message, or a value in one.
 /// @param path   the keys to follow, the outermost first: none reads `value`
 ///               itself.
-export array_at :: fn(value: JsonValue, path: string[*]) -> JsonValue[*] =
+export array_at :: fn(value: JsonValue, path: string[]) -> JsonValue[*] =
     items_at(value, path) else panic(missing("array", value, path))
 
 // Why a test stops: no `shape` at `path` in `value`.
-missing :: fn(shape: string, value: JsonValue, path: string[*]) -> string =
+missing :: fn(shape: string, value: JsonValue, path: string[]) -> string =
     "no ${shape} at `${path.join(".")}` in ${stringify(value)}"
 
 // The length the header `header` gives the body; null when it names none.
@@ -119,7 +119,7 @@ body_length :: fn(header: string) -> i64 | null {
 /// @param messages  the JSON of each message, in the order it is sent.
 /// @param aborts    whether a signal ends the server once it has sent its
 ///                  messages, as a trap in a task ends `vader dap`.
-export exchange :: fn(args: string[*], messages: string[*], aborts: bool = false) -> JsonValue[*] {
+export exchange :: fn(args: string[], messages: string[], aborts: bool = false) -> JsonValue[*] {
     input :: messages.map(frame).collect().join("")
     ran :: run_vader(args, RunOptions { .stdin = input })
     if ran is ProcessError && (!aborts || ran.stdout == "") {
@@ -144,7 +144,7 @@ export Session :: struct {
 /// @param options  where it runs and the changes to its environment.
 /// @error          `ProcessError` when it cannot be launched.
 export open_session :: fn(
-    args: string[*],
+    args: string[],
     options: RunOptions = RunOptions {},
 ) -> Session | ProcessError {
     child :: spawn_vader(args, options) else return child

@@ -152,7 +152,7 @@ memory_aliases :: fn(allocating: bool) -> u8[*] {
 
 // Whether the host writes into room it asks the allocator for: a function of
 // `interfaces` returns a string or a list, or a read of `builtins` does.
-host_allocates :: fn(interfaces: ComponentInterface[*], builtins: CanonicalBuiltin[*]) -> bool =
+host_allocates :: fn(interfaces: ComponentInterface[], builtins: CanonicalBuiltin[]) -> bool =
     interfaces.any_match((i) -> i.functions.any_match((f) -> allocates(f.type)))
         || builtins.any_match((b) -> builtin_allocates(b))
 
@@ -339,7 +339,7 @@ CANONICAL_RESOURCE_DROP: u8: 0x03
 INSTANTIATE: u8: 0x00
 INSTANCE_OF_EXPORTS: u8: 0x01
 
-count_functions :: fn(interfaces: ComponentInterface[*]) -> i64 {
+count_functions :: fn(interfaces: ComponentInterface[]) -> i64 {
     count: i64 = 0
     for i in interfaces {
         count += i.functions.len()
@@ -347,7 +347,7 @@ count_functions :: fn(interfaces: ComponentInterface[*]) -> i64 {
     return count
 }
 
-count_drops :: fn(interfaces: ComponentInterface[*]) -> i64 {
+count_drops :: fn(interfaces: ComponentInterface[]) -> i64 {
     count: i64 = 0
     for i in interfaces {
         count += i.drops.len()
@@ -383,7 +383,7 @@ TypeScope :: struct {
 // type `outer` holds for it.
 instance_scope_of :: fn(
     interface: ComponentInterface,
-    owned: WitResource[*],
+    owned: WitResource[],
     outer: Map<string, i64>,
 ) -> TypeScope {
     scope :: TypeScope { .in_instance = true, .interface = interface.name, .outer }
@@ -397,7 +397,7 @@ instance_scope_of :: fn(
     return scope
 }
 
-instance_types :: fn(scopes: TypeScope[*]) -> u8[*] {
+instance_types :: fn(scopes: TypeScope[]) -> u8[*] {
     out: u8[*]: []
     out.push_count(scopes.len())
     for scope in scopes {
@@ -527,7 +527,7 @@ type_index :: fn(scope: TypeScope, t: WitType) -> i64 {
 }
 
 // Write the definition of a type and return its index.
-define :: fn(scope: TypeScope, definition: u8[*]) -> i64 {
+define :: fn(scope: TypeScope, definition: u8[]) -> i64 {
     if scope.in_instance {
         scope.items.push(DECLARE_TYPE)
     }
@@ -589,7 +589,7 @@ export_type :: fn(scope: TypeScope, name: string, index: i64) -> i64 {
 }
 
 // Declare the export of `index` under `name`, of the sort `sort` opens.
-declare_export :: fn(scope: TypeScope, name: string, sort: u8[*], index: i64) -> void {
+declare_export :: fn(scope: TypeScope, name: string, sort: u8[], index: i64) -> void {
     scope.items.push_all([DECLARE_EXPORT, PLAIN_NAME])
     scope.items.push_name(name)
     scope.items.push_all(sort)
@@ -617,7 +617,7 @@ ImportedInterfaces :: struct {
 
 // Each interface in turn: its instance type, its import as the instance `i`, then
 // the resources of its own that the interfaces after it name, aliased out of it.
-push_interface_imports :: fn(out: u8[*], interfaces: ComponentInterface[*]) -> ImportedInterfaces {
+push_interface_imports :: fn(out: u8[*], interfaces: ComponentInterface[]) -> ImportedInterfaces {
     named_elsewhere :: aliased_resources(interfaces)
     outer: Map<string, i64>: Map<string, i64> {}
     scopes: TypeScope[*]: []
@@ -659,7 +659,7 @@ push_interface_imports :: fn(out: u8[*], interfaces: ComponentInterface[*]) -> I
 // of is added with none: the core module is still instantiated with its empty
 // core instance, which keeps the instance of interface `i` at index `i`
 // everywhere.
-import_order :: fn(interfaces: ComponentInterface[*]) -> ComponentInterface[*] {
+import_order :: fn(interfaces: ComponentInterface[]) -> ComponentInterface[*] {
     owners: string[*]: aliased_resources(interfaces).keys().collect()
     ordered: ComponentInterface[*]: []
     for owner in owners {
@@ -679,7 +679,7 @@ import_order :: fn(interfaces: ComponentInterface[*]) -> ComponentInterface[*] {
 // the name of the owner, each once: those another interface of `interfaces`
 // names, and those the program drops. A handle names its resource itself, the
 // WIT stage having taken its aliases out.
-aliased_resources :: fn(interfaces: ComponentInterface[*]) -> Map<string, WitResource[*]> {
+aliased_resources :: fn(interfaces: ComponentInterface[]) -> Map<string, WitResource[*]> {
     out :: Map<string, WitResource[*]> {}
     for interface in interfaces {
         for r in interface.drops {
@@ -710,7 +710,7 @@ add_resource :: fn(out: Map<string, WitResource[*]>, r: WitResource) -> void {
 
 // Each imported function out of the instance of its interface, in order: the
 // component function `k` is the `k`-th function of the interfaces in a row.
-function_aliases :: fn(interfaces: ComponentInterface[*], count: i64) -> u8[*] {
+function_aliases :: fn(interfaces: ComponentInterface[], count: i64) -> u8[*] {
     out: u8[*]: []
     out.push_count(count)
     for i in 0..<interfaces.len() {
@@ -727,7 +727,7 @@ function_aliases :: fn(interfaces: ComponentInterface[*], count: i64) -> u8[*] {
 // one that `allocates` through the memory 0 and the allocator, its strings
 // UTF-8; then each drop, `resource.drop` on the component's type `resources`
 // holds for its resource.
-core_functions :: fn(interfaces: ComponentInterface[*], resources: Map<string, i64>) -> u8[*] {
+core_functions :: fn(interfaces: ComponentInterface[], resources: Map<string, i64>) -> u8[*] {
     out: u8[*]: []
     out.push_count(count_functions(interfaces) + count_drops(interfaces))
     k: i64 = 0
@@ -756,8 +756,8 @@ core_functions :: fn(interfaces: ComponentInterface[*], resources: Map<string, i
 // futures the host hands back are of that type.
 push_builtin_sections :: fn(
     out: u8[*],
-    builtins: CanonicalBuiltin[*],
-    scopes: TypeScope[*],
+    builtins: CanonicalBuiltin[],
+    scopes: TypeScope[],
     types: TypeScope,
 ) -> void {
     enums: WitEnum[*]: []
@@ -845,7 +845,7 @@ push_nested :: fn(out: WitType[*], t: WitType | null) -> void {
 }
 
 // The imported instance whose type exports `e`.
-exporting_instance :: fn(scopes: TypeScope[*], e: WitEnum) -> i64 {
+exporting_instance :: fn(scopes: TypeScope[], e: WitEnum) -> i64 {
     key :: wit_type_text(e)
     for i in 0..<scopes.len() {
         if key in scopes[i].indices {

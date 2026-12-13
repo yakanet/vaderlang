@@ -94,7 +94,7 @@ export new_session :: fn(
 /// @param stages   the stand-ins of the driver's source stages.
 /// @param bodies   the stand-ins of its body stages.
 /// @error          H6015 when they cannot run ; the build then compiles nothing.
-plug_stages :: fn(session: BuildSession, stages: SourceStage[*], bodies: BodyStage[*]) -> void {
+plug_stages :: fn(session: BuildSession, stages: SourceStage[], bodies: BodyStage[]) -> void {
     problem :: project_stages_problem(stages, bodies)
     if problem != "" {
         session.report_driver(.DriverStagesCannotRun, problem)

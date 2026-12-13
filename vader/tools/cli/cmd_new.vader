@@ -549,7 +549,7 @@ import "std/testing"
     // entry shim beside it that shares this module.
     src :: render_driver(scaffolded_manifest("demo"))
     assert("module \"build\"" in src, "the driver declares `module \"build\"`")
-    assert("build :: fn(args: string[*]) -> i32" in src, "with the reserved shape")
+    assert("build :: fn(args: string[]) -> i32" in src, "with the reserved shape")
     assert("add_entry(\"demo\", \"src/main.vader\")" in src, "and adds the entry, named after the project")
     assert("return ctx.emit_native()" in src, "and returns what the build answered")
 }

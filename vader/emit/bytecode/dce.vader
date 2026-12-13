@@ -152,7 +152,7 @@ export prune_unused_globals :: fn(ctx: EmitterCtx) -> void {
 /// drop the fns the walk didn't visit. Surviving fns are renumbered
 /// dense from 0 ; every fn-index reference (in bodies + exports +
 /// fn_index_by_symbol_id) is rewritten.
-export prune_unused_functions :: fn(ctx: EmitterCtx, vtable_roots: i32[*], keep_mangles: string[*]) -> void {
+export prune_unused_functions :: fn(ctx: EmitterCtx, vtable_roots: i32[], keep_mangles: string[]) -> void {
     n :: ctx.functions.len()
     reachable :: Map<i32, bool> {}
 
@@ -377,7 +377,7 @@ export prune_unused_types :: fn(ctx: EmitterCtx, data_pool: BcDataEntry[*]) -> B
 ///
 /// @param globals  the global slots of a module.
 /// @param remap    old type index -> new one.
-remap_globals :: fn(globals: BcGlobal[*], remap: i32[*]) -> BcGlobal[*] =
+remap_globals :: fn(globals: BcGlobal[], remap: i32[]) -> BcGlobal[*] =
     globals.map((g) -> BcGlobal { ...g, .type_id = remap_idx(remap, g.type_id) }).collect()
 
 /// One index through a remap table. `-1` in stays `-1`: it is the "no type"
@@ -391,14 +391,14 @@ remap_globals :: fn(globals: BcGlobal[*], remap: i32[*]) -> BcGlobal[*] =
 /// @param remap  old index -> new index.
 /// @param idx    the index to translate.
 /// @return       the new index, or `-1`.
-export remap_idx :: fn(remap: i32[*], idx: i32) -> i32 {
+export remap_idx :: fn(remap: i32[], idx: i32) -> i32 {
     if idx < 0 { return idx }
     if i64(idx) >= remap.len() { return -1 }
     return remap[idx]
 }
 
 /// `remap_idx` over a list: a signature's `result_types`, a struct's fields.
-export remap_type_indices :: fn(remap: i32[*], indices: i32[*]) -> i32[*] =
+export remap_type_indices :: fn(remap: i32[], indices: i32[]) -> i32[*] =
     indices.map((i) -> remap_idx(remap, i)).collect()
 
 /// The type-table index an op carries, or -1 when it carries none.
@@ -475,7 +475,7 @@ visit_type :: fn(idx: i32, ctx: EmitterCtx, reachable: Set<i32>) -> void {
 ///
 /// @param op     a bytecode op.
 /// @param remap  old type index -> new one (`-1` for a pruned slot).
-export remap_type_in_op :: fn(op: Op, remap: i32[*]) -> Op = match op {
+export remap_type_in_op :: fn(op: Op, remap: i32[]) -> Op = match op {
     is StructNew     -> StructNew { ...op, .type_id = remap_idx(remap, op.type_id) }
     is StructGet     -> StructGet { ...op, .type_id = remap_idx(remap, op.type_id) }
     is StructSet     -> StructSet { ...op, .type_id = remap_idx(remap, op.type_id) }

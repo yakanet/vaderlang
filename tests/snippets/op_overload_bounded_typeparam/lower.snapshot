@@ -9,19 +9,19 @@
       self.x - other.x
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      std.console.println<i64>(snippet.total<i64>([i64(3000000000), i64(1)] :i64[*]))
-      std.console.println<f64>(snippet.total<f64>([1.5, 2.25] :f64[*]))
-      std.console.println<string>(snippet.total<string>(["ab", "cd"] :string[*]))
-      std.console.println<i32>(snippet.total<V>([V { .x = 2 }, V { .x = 3 }] :V[*]).x)
-      std.console.println<i32>(snippet.largest<i32>([3, 9, 4] :i32[*]))
-      std.console.println<i32>(snippet.largest<V>([V { .x = 7 }, V { .x = 1 }] :V[*]).x)
-      std.console.println<i32>(snippet.count_of<string>(["a", "b", "a"] :string[*], "a"))
+      std.console.println<i64>(snippet.total<i64>([i64(3000000000), i64(1)] :i64[]))
+      std.console.println<f64>(snippet.total<f64>([1.5, 2.25] :f64[]))
+      std.console.println<string>(snippet.total<string>(["ab", "cd"] :string[]))
+      std.console.println<i32>(snippet.total<V>([V { .x = 2 }, V { .x = 3 }] :V[]).x)
+      std.console.println<i32>(snippet.largest<i32>([3, 9, 4] :i32[]))
+      std.console.println<i32>(snippet.largest<V>([V { .x = 7 }, V { .x = 1 }] :V[]).x)
+      std.console.println<i32>(snippet.count_of<string>(["a", "b", "a"] :string[], "a"))
       std.console.println<bool>(snippet.holds<i32[*]>([4, 5] :i32[*], 5))
       std.console.println<bool>(snippet.holds<i32[*]>([4, 5] :i32[*], 6))
       std.console.println<bool>(snippet.matches<i32>(7, 7))
       return 0
   }
-  snippet.total<f64> :: fn(xs: f64[*]) -> f64 {  // snippet$total__f64
+  snippet.total<f64> :: fn(xs: f64[]) -> f64 {  // snippet$total__f64
       s: f64 = xs[0]
       {
           __for_arr_0: f64[] = xs[i64(1)..<@array.len(xs)]
@@ -36,7 +36,7 @@
       }
       return s
   }
-  snippet.total<i64> :: fn(xs: i64[*]) -> i64 {  // snippet$total__i64
+  snippet.total<i64> :: fn(xs: i64[]) -> i64 {  // snippet$total__i64
       s: i64 = xs[0]
       {
           __for_arr_0: i64[] = xs[i64(1)..<@array.len(xs)]
@@ -51,7 +51,7 @@
       }
       return s
   }
-  snippet.total<V> :: fn(xs: V[*]) -> V {  // snippet$total__snippet_V
+  snippet.total<V> :: fn(xs: V[]) -> V {  // snippet$total__snippet_V
       s: V = xs[0]
       {
           __for_arr_0: V[] = xs[i64(1)..<@array.len(xs)]
@@ -66,7 +66,7 @@
       }
       return s
   }
-  snippet.total<string> :: fn(xs: string[*]) -> string {  // snippet$total__string
+  snippet.total<string> :: fn(xs: string[]) -> string {  // snippet$total__string
       s: string = xs[0]
       {
           __for_arr_0: string[] = xs[i64(1)..<@array.len(xs)]
@@ -81,10 +81,10 @@
       }
       return s
   }
-  snippet.largest<i32> :: fn(xs: i32[*]) -> i32 {  // snippet$largest__i32
+  snippet.largest<i32> :: fn(xs: i32[]) -> i32 {  // snippet$largest__i32
       best: i32 = xs[0]
       {
-          __for_arr_0: i32[*] = xs
+          __for_arr_0: i32[] = xs
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -98,10 +98,10 @@
       }
       return best
   }
-  snippet.largest<V> :: fn(xs: V[*]) -> V {  // snippet$largest__snippet_V
+  snippet.largest<V> :: fn(xs: V[]) -> V {  // snippet$largest__snippet_V
       best: V = xs[0]
       {
-          __for_arr_0: V[*] = xs
+          __for_arr_0: V[] = xs
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -115,10 +115,10 @@
       }
       return best
   }
-  snippet.count_of<string> :: fn(xs: string[*], wanted: string) -> i32 {  // snippet$count_of__string
+  snippet.count_of<string> :: fn(xs: string[], wanted: string) -> i32 {  // snippet$count_of__string
       n: i32 = 0
       {
-          __for_arr_0: string[*] = xs
+          __for_arr_0: string[] = xs
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

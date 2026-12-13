@@ -144,7 +144,7 @@ export updated_module :: fn(
 // the module keeps names is left out, the module's own form naming its own
 // types, unless an addition names it, or a type an addition names does. So is
 // the size of a record only the notes of a kept declaration name.
-needed :: fn(all: Addition[*], kept: Decl[*]) -> Addition[*] {
+needed :: fn(all: Addition[], kept: Decl[]) -> Addition[*] {
     additions :: all.filter(a -> !is_size(a) || is_noted(all, decl_name(a.decl))).collect()
     types :: Map<string, Addition> {}
     for a in additions {
@@ -168,12 +168,12 @@ needed :: fn(all: Addition[*], kept: Decl[*]) -> Addition[*] {
 is_size :: fn(a: Addition) -> bool = a.decl is ConstDecl && decl_name(a.decl).ends_with(SIZE_SUFFIX)
 
 // Whether the notes of some addition name the size `name`.
-is_noted :: fn(additions: Addition[*], name: string) -> bool =
+is_noted :: fn(additions: Addition[], name: string) -> bool =
     additions.any_match(a -> !is_size(a) && a.text.contains("`${name}`"))
 
 // The types `roots` name, followed through the declarations of `types`: a
 // root that is a type included.
-reached_from :: fn(roots: Decl[*], types: Map<string, Addition>) -> Set<string> {
+reached_from :: fn(roots: Decl[], types: Map<string, Addition>) -> Set<string> {
     names: string[*]: []
     for d in roots {
         if is_type(d) {
@@ -241,7 +241,7 @@ is_lost :: fn(f: FnDecl, symbols: Set<string>, library: string) -> bool {
 
 // What the additions take of the module's types that may not serve them. Every
 // addition is exported, as cimport writes them all.
-warnings_of :: fn(mine: Decl[*], additions: Addition[*], typedefs: Map<string, string>) -> string[*] {
+warnings_of :: fn(mine: Decl[], additions: Addition[], typedefs: Map<string, string>) -> string[*] {
     out: string[*]: []
     for d in mine {
         name :: decl_name(d)
@@ -281,7 +281,7 @@ warnings_of :: fn(mine: Decl[*], additions: Addition[*], typedefs: Map<string, s
 }
 
 // The keys of the additions `test` accepts, an `@extern` by its symbol alone.
-keys_where :: fn(additions: Addition[*], test: fn(Addition) -> bool) -> string[*] =
+keys_where :: fn(additions: Addition[], test: fn(Addition) -> bool) -> string[*] =
     additions.filter(test).map(a -> a.key.trim_prefix("extern ")).collect()
 
 // The types `d` names in its parameters, its result or its fields.
@@ -355,7 +355,7 @@ empty_defaults :: fn(d: Decl) -> Set<string> {
 }
 
 // `keys` as a phrase: the first three, and how many more.
-listed :: fn(keys: string[*]) -> string {
+listed :: fn(keys: string[]) -> string {
     if keys.len() == 1 {
         return "`${keys[0]}`"
     }

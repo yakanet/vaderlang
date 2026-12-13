@@ -181,7 +181,7 @@ inspect_if :: fn(i: IfExpr, visit: fn(Node) -> Walk, leave: fn(Node) -> void) ->
 }
 
 inspect_clauses :: fn(
-    clauses: FallbackClause[*],
+    clauses: FallbackClause[],
     visit: fn(Node) -> Walk,
     leave: fn(Node) -> void,
 ) -> bool {
@@ -193,7 +193,7 @@ inspect_clauses :: fn(
     return false
 }
 
-inspect_arms :: fn(arms: MatchArm[*], visit: fn(Node) -> Walk, leave: fn(Node) -> void) -> bool {
+inspect_arms :: fn(arms: MatchArm[], visit: fn(Node) -> Walk, leave: fn(Node) -> void) -> bool {
     for arm in arms {
         if inspect(arm.pattern, visit, leave) || inspect_maybe(arm.guard, visit, leave)
             || inspect(arm.body, visit, leave) {
@@ -208,7 +208,7 @@ inspect_lambda :: fn(l: LambdaExpr, visit: fn(Node) -> Walk, leave: fn(Node) -> 
         || inspect(l.body, visit, leave)
 
 inspect_items :: fn(
-    items: StructLitItem[*],
+    items: StructLitItem[],
     visit: fn(Node) -> Walk,
     leave: fn(Node) -> void,
 ) -> bool {
@@ -226,7 +226,7 @@ struct_item_value :: fn(item: StructLitItem) -> Expr = match item {
 }
 
 inspect_parts :: fn(
-    parts: StringLitPart[*],
+    parts: StringLitPart[],
     visit: fn(Node) -> Walk,
     leave: fn(Node) -> void,
 ) -> bool {
@@ -238,7 +238,7 @@ inspect_parts :: fn(
     return false
 }
 
-inspect_exprs :: fn(es: Expr[*], visit: fn(Node) -> Walk, leave: fn(Node) -> void) -> bool {
+inspect_exprs :: fn(es: Expr[], visit: fn(Node) -> Walk, leave: fn(Node) -> void) -> bool {
     for e in es {
         if inspect(e, visit, leave) {
             return true
@@ -259,7 +259,7 @@ inspect_assign :: fn(s: AssignStmt, visit: fn(Node) -> Walk, leave: fn(Node) -> 
 }
 
 inspect_targets :: fn(
-    targets: AssignTarget[*],
+    targets: AssignTarget[],
     visit: fn(Node) -> Walk,
     leave: fn(Node) -> void,
 ) -> bool {
@@ -295,7 +295,7 @@ inspect_defer :: fn(
     is DeferBlockBody -> inspect(body.block, visit, leave)
 }
 
-inspect_stmts :: fn(ss: Stmt[*], visit: fn(Node) -> Walk, leave: fn(Node) -> void) -> bool {
+inspect_stmts :: fn(ss: Stmt[], visit: fn(Node) -> Walk, leave: fn(Node) -> void) -> bool {
     for s in ss {
         if inspect(s, visit, leave) {
             return true
@@ -307,7 +307,7 @@ inspect_stmts :: fn(ss: Stmt[*], visit: fn(Node) -> Walk, leave: fn(Node) -> voi
 // ---- patterns -------------------------------------------------------------
 
 inspect_pattern_fields :: fn(
-    fields: StructPatternField[*],
+    fields: StructPatternField[],
     visit: fn(Node) -> Walk,
     leave: fn(Node) -> void,
 ) -> bool {
@@ -320,7 +320,7 @@ inspect_pattern_fields :: fn(
     return false
 }
 
-inspect_patterns :: fn(ps: Pattern[*], visit: fn(Node) -> Walk, leave: fn(Node) -> void) -> bool {
+inspect_patterns :: fn(ps: Pattern[], visit: fn(Node) -> Walk, leave: fn(Node) -> void) -> bool {
     for p in ps {
         if inspect(p, visit, leave) {
             return true
@@ -410,7 +410,7 @@ own_const_type :: fn(c: ConstDecl) -> TypeExpr | null {
     return c.ty
 }
 
-inspect_fns :: fn(fs: FnDecl[*], visit: fn(Node) -> Walk, leave: fn(Node) -> void) -> bool {
+inspect_fns :: fn(fs: FnDecl[], visit: fn(Node) -> Walk, leave: fn(Node) -> void) -> bool {
     for f in fs {
         if inspect(f, visit, leave) {
             return true
@@ -419,7 +419,7 @@ inspect_fns :: fn(fs: FnDecl[*], visit: fn(Node) -> Walk, leave: fn(Node) -> voi
     return false
 }
 
-inspect_params :: fn(ps: FnParam[*], visit: fn(Node) -> Walk, leave: fn(Node) -> void) -> bool {
+inspect_params :: fn(ps: FnParam[], visit: fn(Node) -> Walk, leave: fn(Node) -> void) -> bool {
     for p in ps {
         if inspect_decorators(p.decorators, visit, leave)
             || inspect_maybe(p.ty, visit, leave)
@@ -431,7 +431,7 @@ inspect_params :: fn(ps: FnParam[*], visit: fn(Node) -> Walk, leave: fn(Node) ->
 }
 
 inspect_type_params :: fn(
-    ps: TypeParam[*],
+    ps: TypeParam[],
     visit: fn(Node) -> Walk,
     leave: fn(Node) -> void,
 ) -> bool {
@@ -445,7 +445,7 @@ inspect_type_params :: fn(
 }
 
 inspect_decorators :: fn(
-    ds: Decorator[*],
+    ds: Decorator[],
     visit: fn(Node) -> Walk,
     leave: fn(Node) -> void,
 ) -> bool {

@@ -18,13 +18,13 @@ import "tools/cli_tests/lsp"
 import "tools/cli_tests/rpc"
 
 // The start of each of `items`, sorted.
-starts :: fn(items: JsonValue[*]) -> string[*] = sorted(items.map(start_of).collect())
+starts :: fn(items: JsonValue[]) -> string[*] = sorted(items.map(start_of).collect())
 
 // `keys` sorted.
-sorted :: fn(keys: string[*]) -> string[*] = sort(keys, compare_ascending)
+sorted :: fn(keys: string[]) -> string[*] = sort(keys, compare_ascending)
 
 // The positions `spots`, sorted as `starts` sorts them, apart by a space.
-spots_shown :: fn(spots: Spot[*]) -> string = sorted(spots.map(display_spot).collect()).join(" ")
+spots_shown :: fn(spots: Spot[]) -> string = sorted(spots.map(display_spot).collect()).join(" ")
 
 // The last two segments of the URI `uri`: the folder and the file.
 tail_of :: fn(uri: string) -> string {
@@ -71,7 +71,7 @@ has_match :: fn(text: string, pattern: string) -> bool {
 }
 
 // The range of each of `edits` reads `name` in `source`.
-assert_names :: fn(source: string, edits: JsonValue[*], name: string) -> void {
+assert_names :: fn(source: string, edits: JsonValue[], name: string) -> void {
     for edit in edits {
         range :: member(edit, "range") else panic("no range in ${stringify(edit)}")
         assert_eq(text_at(source, range), name)

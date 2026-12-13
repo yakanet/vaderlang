@@ -13,7 +13,7 @@ Vec implements Mul<i32, i32[*]> {
     mul :: fn(self, k: i32) -> i32[*] = [self.x * k, self.y * k]
 }
 
-repeat_twice :: fn<T>(xs: T[*]) -> T[*] = xs * 2
+repeat_twice :: fn<T>(xs: T[]) -> T[*] = xs * 2
 
 main :: fn() -> i32 {
     v :: Vec { .x = 1, .y = 2 }

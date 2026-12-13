@@ -126,7 +126,7 @@ typed_score :: fn(name: string, typed: string, wanted: string) -> i32 {
 
 // Whether one of `overloads` takes `target`, a type of the universe's load, as its
 // first parameter.
-takes_receiver :: fn(overloads: FnCandidate[*], target: Type, typed: TypedProgram) -> bool {
+takes_receiver :: fn(overloads: FnCandidate[], target: Type, typed: TypedProgram) -> bool {
     for overload in overloads {
         if try_curry_receiver(overload.ty, target, typed) != null {
             return true
@@ -164,7 +164,7 @@ ImportCandidate :: struct {
 }
 
 // The proposals of `found`, the best first, as many as one answer holds.
-candidate_items :: fn(idx: DocIndex, found: ImportCandidate[*]) -> JsonValue[*] {
+candidate_items :: fn(idx: DocIndex, found: ImportCandidate[]) -> JsonValue[*] {
     items: JsonValue[*]: []
     for candidate in sort(found, ranks_first) {
         if items.len() == MAX_IMPORT_CANDIDATES {

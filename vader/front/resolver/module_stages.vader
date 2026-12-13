@@ -31,7 +31,7 @@ export ModuleServer :: struct {
 /// @param bases  the roots of the load (`SearchRoots.paths`).
 /// @param wit    the WIT stage, which keeps the packages it read: a fresh one for
 ///               a load, the one a language server keeps between requests.
-export module_server_for :: fn(bases: IncludePath[*], wit: WitStage = WitStage {}) -> ModuleServer {
+export module_server_for :: fn(bases: IncludePath[], wit: WitStage = WitStage {}) -> ModuleServer {
     roots: ModuleRoot[*]: [ModuleRoot { .path = toolchain_runtime(), .of_toolchain = true }]
     seen :: Set<string> {}
     for base in bases {

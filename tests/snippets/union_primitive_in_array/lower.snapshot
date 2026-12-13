@@ -14,7 +14,7 @@
           concat_2("text ", string(c))
       } :string
   }
-  snippet.first_name :: fn(names: (null | string)[*]) -> null | string {  // snippet$first_name
+  snippet.first_name :: fn(names: (null | string)[]) -> null | string {  // snippet$first_name
       names[0]
   }
   snippet.main :: fn() -> i32 {  // snippet$main

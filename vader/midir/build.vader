@@ -938,8 +938,8 @@ end_after_no_return :: fn(fn_ctx: FnCtx, e: LoweredCall, dst: LocalId | null) ->
 /// @param callee  the callee's name, for the failure message.
 build_extern_args :: fn(
     fn_ctx: FnCtx,
-    args: LoweredExpr[*],
-    params: Type[*],
+    args: LoweredExpr[],
+    params: Type[],
     slots: Set<i64>,
     callee: string,
 ) -> LocalId[*] | null {
@@ -1042,7 +1042,7 @@ record_wrapped_callbacks :: fn(
 }
 
 // Each of `args` as the parameter of `params` it fills holds it, where known.
-build_args :: fn(fn_ctx: FnCtx, args: LoweredExpr[*], params: Type[*]) -> LocalId[*] | null {
+build_args :: fn(fn_ctx: FnCtx, args: LoweredExpr[], params: Type[]) -> LocalId[*] | null {
     out: LocalId[*]: []
     for i in 0..<args.len() {
         built :: held_or_nothing(fn_ctx, args[i], type_at(params, i))

@@ -31,7 +31,7 @@ claim_impl_member :: fn(project_ctx: LowerProjectCtx, mangled: string) -> bool =
 /// `<module>$<for-type>$<trait-segment>$<method>`. `self` is its first
 /// parameter, typed by the impl's `for_type`.
 lower_impl_member_list :: fn(
-    impl_decl: ImplDecl, typed: TypedProgram, project_ctx: LowerProjectCtx, diags: Diagnostic[*],
+    impl_decl: ImplDecl, typed: TypedProgram, project_ctx: LowerProjectCtx, diags: Diagnostic[],
 ) -> LoweredDecl[*] {
     out: LoweredDecl[*]: []
     // Skip generic impls entirely: the mono pass binds them via a
@@ -154,7 +154,7 @@ synth_impl_entry :: fn(
 // skipped here: they're materialised per concrete instance by the mono
 // pass (`mono_fn.vader`) ; this path handles non-generic decls only.
 lower_fn_decl :: fn(
-    fn_decl: FnDecl, typed: TypedProgram, project_ctx: LowerProjectCtx, diags: Diagnostic[*],
+    fn_decl: FnDecl, typed: TypedProgram, project_ctx: LowerProjectCtx, diags: Diagnostic[],
 ) -> LoweredDecl | null {
     if fn_decl.type_params.len() > 0 { return null }
     subst :: new_substitution()
@@ -270,7 +270,7 @@ lower_fn_body :: fn(
 /// @return        `block` unchanged when no param is captured, else a new block
 ///                with the cell-promoting prologue prepended.
 promote_cell_params :: fn(
-    fn_ctx: FnLowerCtx, params: FnParam[*], block: LoweredBlock,
+    fn_ctx: FnLowerCtx, params: FnParam[], block: LoweredBlock,
 ) -> LoweredBlock {
     // Common case: a closure-free project never promotes anything, so skip the
     // per-param symbol lookups entirely.
@@ -291,7 +291,7 @@ promote_cell_params :: fn(
 // StructDecl -> `LoweredStructDecl` with resolved field types (the dump
 // format includes the field list, so they're resolved eagerly here).
 lower_struct_decl :: fn(
-    struct_decl: StructDecl, typed: TypedProgram, project_ctx: LowerProjectCtx, diags: Diagnostic[*],
+    struct_decl: StructDecl, typed: TypedProgram, project_ctx: LowerProjectCtx, diags: Diagnostic[],
 ) -> LoweredDecl | null {
     if struct_decl.type_params.len() > 0 { return null }
     sym :: decl_symbol(typed.resolved, struct_decl)
@@ -316,7 +316,7 @@ lower_struct_decl :: fn(
 // `lookup_comptime_value`) so downstream phases see the materialised literal.
 // Type-alias / metatype consts have no runtime slot and are skipped.
 lower_const_decl :: fn(
-    const_decl: ConstDecl, typed: TypedProgram, project_ctx: LowerProjectCtx, diags: Diagnostic[*],
+    const_decl: ConstDecl, typed: TypedProgram, project_ctx: LowerProjectCtx, diags: Diagnostic[],
 ) -> LoweredDecl | null {
     subst :: new_substitution()
     types :: make_entry_types(typed, subst)

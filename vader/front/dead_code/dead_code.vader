@@ -132,11 +132,11 @@ named_decl :: fn(
 /// @param decorators   those written above the `module` line of its files: what
 ///                     they name counts as reached.
 export check_dead_code :: fn(
-    decls: AST.Decl[*],
+    decls: AST.Decl[],
     module_name: string,
     diags: Diagnostic[*],
-    discarded: AST.FnDecl[*] = [],
-    decorators: AST.Decorator[*] = [],
+    discarded: AST.FnDecl[] = [],
+    decorators: AST.Decorator[] = [],
 ) -> void {
     refs_by_name :: Map<string, string[*]> {}
     root_names: string[*]: []
@@ -208,7 +208,7 @@ export ExportRefs :: struct {
 
 // Add the declarations `decls` and the bodies target selection discarded from
 // their module, `discarded`, to `refs`.
-add_decls :: fn(refs: ExportRefs, decls: AST.Decl[*], discarded: AST.FnDecl[*] = []) -> void {
+add_decls :: fn(refs: ExportRefs, decls: AST.Decl[], discarded: AST.FnDecl[] = []) -> void {
     for d in decls {
         nd :: collect_decl_refs(d, refs.seed_refs) else continue
         register_refs(refs.refs_by_name, nd.name, nd.refs)
@@ -303,7 +303,7 @@ add_module :: fn(refs: ExportRefs, lm: LoadedModule) -> void {
 }
 
 // Whether `decls` declare `main`.
-declares_main :: fn(decls: AST.Decl[*]) -> bool =
+declares_main :: fn(decls: AST.Decl[]) -> bool =
     decls.any_match((d) -> d is AST.FnDecl && d.name == "main")
 
 /// Whether a module of `project`, not one the toolchain ships, declares `main`:
@@ -324,7 +324,7 @@ export project_declares_main :: fn(project: LoadedProject) -> bool {
 /// the LSP.
 ///
 /// @param es  the dead exported fns to report.
-export dead_export_diags :: fn(es: DeadExport[*]) -> Diagnostic[*] =
+export dead_export_diags :: fn(es: DeadExport[]) -> Diagnostic[*] =
     es.map((e) -> warning(.UnusedExport, e.name_span, "`${e.name}` is never used")).collect()
 
 // ---- tests ----------------------------------------------------------------
@@ -351,7 +351,7 @@ dead_count_in :: fn(src: string, module_name: string) -> i64 {
     // their driver was dead code.
     // The module NAME is what decides, not the source text: the lint is handed
     // the name its caller resolved.
-    src :: "module \"t\"\nbuild :: fn(args: string[*]) -> i32 = 0\n"
+    src :: "module \"t\"\nbuild :: fn(args: string[]) -> i32 = 0\n"
     assert_eq(dead_count_in(src, DRIVER_MODULE), 0)
     assert_eq(dead_count_in(src, "elsewhere"), 1)
 }

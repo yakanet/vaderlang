@@ -19,7 +19,7 @@
       }
       return label
   }
-  snippet.lookup :: fn(names: string[*], i: i64) -> string {  // snippet$lookup
+  snippet.lookup :: fn(names: string[], i: i64) -> string {  // snippet$lookup
       found: string = {
           __fallback_0: null | string = if i < @array.len(names) { names[i] } else { null }
           if __fallback_0 is null {
@@ -37,8 +37,8 @@
   snippet.main :: fn() -> i32 {  // snippet$main
       std.console.println<string>(snippet.describe(3, true))
       std.console.println<string>(snippet.describe(4, false))
-      std.console.println<string>(snippet.lookup(["ada", "bob"] :string[*], i64(1)))
-      std.console.println<string>(snippet.lookup(["ada"] :string[*], i64(5)))
+      std.console.println<string>(snippet.lookup(["ada", "bob"] :string[], i64(1)))
+      std.console.println<string>(snippet.lookup(["ada"] :string[], i64(5)))
       total: i32 = (2 * 3) + (4 % 3)
       std.console.println<i32>(total)
       std.console.println<bool>(snippet.in_range(5))

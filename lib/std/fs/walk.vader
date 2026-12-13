@@ -108,7 +108,7 @@ every_directory :: fn(entry: WalkEntry) -> bool = true
 // on `pending`: the first by name last, so that it comes off first.
 push_entries :: fn(
     pending: WalkEntry[*],
-    listed: ListedEntry[*],
+    listed: ListedEntry[],
     dir: string,
     relative: string,
     depth: i64,

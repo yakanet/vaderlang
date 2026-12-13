@@ -37,7 +37,7 @@ export SearchResult :: struct {
 /// @return         what the query names in full, else the modules and the names
 ///                 that contain its last part; not `found` when none does.
 export search_doc :: fn(
-    dirs: string[*],
+    dirs: string[],
     query: string,
     base: string,
     here: string,
@@ -87,7 +87,7 @@ Catalog :: struct {
 
 // The catalog of the data under `dirs`. A folder whose index does not read
 // holds nothing.
-read_catalog :: fn(dirs: string[*]) -> Catalog {
+read_catalog :: fn(dirs: string[]) -> Catalog {
     catalog :: Catalog {
         .modules = [],
         .entries = [],
@@ -137,7 +137,7 @@ MEMBER_KINDS :: ["field", "variant", "method"]
 
 // What the dot-separated `parts` of a query name: one module, else exports or
 // members, none when no reading names anything.
-named_by :: fn(catalog: Catalog, parts: string[*]) -> IndexModule | IndexEntry[*] {
+named_by :: fn(catalog: Catalog, parts: string[]) -> IndexModule | IndexEntry[*] {
     if parts.len() == 1 {
         modules :: modules_named(catalog, parts[0])
         if modules.len() > 0 {
@@ -301,7 +301,7 @@ Listed :: struct {
 // The modules and the entries whose name contains `needle`, in lower case:
 // those of the modules the first of several `parts` names, when that lists any;
 // those of every module otherwise.
-holding :: fn(catalog: Catalog, parts: string[*], needle: string) -> Listed[*] {
+holding :: fn(catalog: Catalog, parts: string[], needle: string) -> Listed[*] {
     if needle == "" {
         return []
     }
@@ -320,7 +320,7 @@ holding :: fn(catalog: Catalog, parts: string[*], needle: string) -> Listed[*] {
 
 // What contains `needle` among the entries of the modules `paths`, among every
 // module and entry when it is null.
-listed_in :: fn(catalog: Catalog, paths: string[*] | null, needle: string) -> Listed[*] {
+listed_in :: fn(catalog: Catalog, paths: string[] | null, needle: string) -> Listed[*] {
     listed: Listed[*]: []
     if paths == null {
         for m in catalog.modules {

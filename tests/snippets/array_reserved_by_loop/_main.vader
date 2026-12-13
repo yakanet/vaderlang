@@ -16,7 +16,7 @@ square :: fn(x: i32) -> i64 = i64(x) * i64(x)
 
 odd :: fn(x: i32) -> bool = x % 2 == 1
 
-show :: fn(label: string, xs: i64[*]) -> void {
+show :: fn(label: string, xs: i64[]) -> void {
     out := "${label}:"
     for x in xs {
         out = "${out} ${x}"
@@ -24,7 +24,7 @@ show :: fn(label: string, xs: i64[*]) -> void {
     println(out)
 }
 
-over_array :: fn(a: i32[*]) -> i64[*] {
+over_array :: fn(a: i32[]) -> i64[*] {
     out: i64[*]: []
     for x in a {
         out.push(square(x))
@@ -70,7 +70,7 @@ over_field :: fn(bag: Bag) -> i64[*] {
 }
 
 // Two arrays filled by one loop, a `let` between them and the loop.
-split :: fn(a: i32[*]) -> i64 {
+split :: fn(a: i32[]) -> i64 {
     squares: i64[*]: []
     doubles: i64[*]: []
     offset :: 100
@@ -82,7 +82,7 @@ split :: fn(a: i32[*]) -> i64 {
 }
 
 // Not reserved: the push is conditional.
-odd_squares :: fn(a: i32[*]) -> i64[*] {
+odd_squares :: fn(a: i32[]) -> i64[*] {
     out: i64[*]: []
     for x in a {
         if odd(x) {
@@ -93,7 +93,7 @@ odd_squares :: fn(a: i32[*]) -> i64[*] {
 }
 
 // Not reserved: the loop may stop early.
-until_big :: fn(a: i32[*]) -> i64[*] {
+until_big :: fn(a: i32[]) -> i64[*] {
     out: i64[*]: []
     for x in a {
         if x > 3 {

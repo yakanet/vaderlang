@@ -95,7 +95,7 @@
   snippet.pick_second<i32, i32> :: fn(a: i32, b: i32) -> i32 {  // snippet$pick_second__i32__i32
       b
   }
-  snippet.first<i32> :: fn(arr: i32[*], fallback: i32) -> i32 {  // snippet$first__i32
+  snippet.first<i32> :: fn(arr: i32[], fallback: i32) -> i32 {  // snippet$first__i32
       if @array.len(arr) > i64(0) {
           return arr[0]
       }

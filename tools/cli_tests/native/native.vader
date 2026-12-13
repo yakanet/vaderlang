@@ -170,15 +170,15 @@ LEFT_RUNNING :: r"""
 // binary with `args`, and say what it did; or why it could not be built.
 build_and_run :: fn(
     name: string,
-    flags: string[*],
+    flags: string[],
     source: string,
-    args: string[*] = [],
+    args: string[] = [],
 ) -> Ran | ProcessError {
     binary :: build_binary(name, flags, source) else return binary
     return ran_of(run_command([binary] + args))
 }
 
-vm_run :: fn(program: string, args: string[*] = []) -> Ran =
+vm_run :: fn(program: string, args: string[] = []) -> Ran =
     ran_of(run_vader(["run", program] + args, RunOptions { .timeout = LONG_TIMEOUT }))
 
 // The `# stdout` section of the `vm.snapshot` of the snippet in `dir`.

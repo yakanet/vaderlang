@@ -1,13 +1,13 @@
 # Typecheck
 
 ## tests/snippets/counts_below_zero
-  FnDecl         main                 :: fn(string[*]) -> i32
+  FnDecl         main                 :: fn(string[]) -> i32
   expr 10:17    BinaryExpr     :: i64
   expr 10:17    CallExpr       :: i64
   expr 10:17    IdentExpr      :: type
   expr 10:21    CallExpr       :: i64
   expr 10:21    FieldExpr      :: fn() -> i64
-  expr 10:21    IdentExpr      :: string[*]
+  expr 10:21    IdentExpr      :: string[]
   expr 11:11    SeqLitExpr     :: i32[*]
   expr 12:13    StringLitExpr  :: string
   expr 12:24    BinaryExpr     :: i32[*]

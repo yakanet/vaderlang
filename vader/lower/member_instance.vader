@@ -48,7 +48,7 @@ member_instance :: fn(
     target: Type,
     member: FnDecl,
     entry: ImplEntry,
-    own_args: Type[*],
+    own_args: Type[],
 ) -> UfcsMember | null {
     if own_args.len() != member.type_params.len() {
         return null

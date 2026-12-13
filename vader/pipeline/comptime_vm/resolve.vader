@@ -58,7 +58,7 @@ Vm :: import "vader/vm"
 ///                   its result `Value` can't be bridged (cf. `bridge.vader`).
 export resolve_vm_required_decls :: fn(
     loaded: LoadedProject, typed: TypedProject, evaluated: Ct.EvaluatedProject,
-    owners: string[*] | null, diags: Diagnostic[*],
+    owners: string[] | null, diags: Diagnostic[*],
 ) -> void {
     home :: current_working_directory()
     pending: Ct.VmRequiredDecl[*] = decls_of(evaluated.vm_required, owners)
@@ -68,7 +68,7 @@ export resolve_vm_required_decls :: fn(
 }
 
 // The decls of `pending` a module of `owners` declares ; all of them when null.
-decls_of :: fn(pending: Ct.VmRequiredDecl[*], owners: string[*] | null) -> Ct.VmRequiredDecl[*] {
+decls_of :: fn(pending: Ct.VmRequiredDecl[*], owners: string[] | null) -> Ct.VmRequiredDecl[*] {
     if owners == null {
         return pending
     }
@@ -95,7 +95,7 @@ evaluate_layer :: fn(
     loaded: LoadedProject,
     typed: TypedProject,
     evaluated: Ct.EvaluatedProject,
-    pending: Ct.VmRequiredDecl[*],
+    pending: Ct.VmRequiredDecl[],
     home: string,
     diags: Diagnostic[*],
 ) -> Ct.VmRequiredDecl[*] {
@@ -235,7 +235,7 @@ bake_decl :: fn(
 // such a callee to the next frame running it, the callees of `by_callee` in
 // between ; null when no such callee runs twice.
 reentered_callees :: fn(
-    frames: string[*],
+    frames: string[],
     by_callee: Map<string, Ct.VmRequiredDecl>,
 ) -> string[*] | null {
     first_frame :: Map<string, i64> {}
@@ -254,7 +254,7 @@ reentered_callees :: fn(
 
 // Report the dependency cycle the callees `cycle` form, at the decl of the first.
 report_cycle :: fn(
-    cycle: string[*],
+    cycle: string[],
     by_callee: Map<string, Ct.VmRequiredDecl>,
     diags: Diagnostic[*],
 ) -> void {
@@ -279,8 +279,8 @@ stage_to_cfg :: fn(
     loaded: LoadedProject,
     typed: TypedProject,
     evaluated: Ct.EvaluatedProject,
-    pending: Ct.VmRequiredDecl[*],
-    roots: i64[*],
+    pending: Ct.VmRequiredDecl[],
+    roots: i64[],
     diags: Diagnostic[*],
 ) -> CFGProject {
     // Stage only the modules owning pending consts (+ their harvested closure),
@@ -299,11 +299,11 @@ stage_to_cfg :: fn(
 
 // The callees of the `pending` decls that only a decorator reads: no use site
 // inlines their call, so the staging keeps them by itself.
-read_at_compile_time :: fn(pending: Ct.VmRequiredDecl[*]) -> i64[*] =
+read_at_compile_time :: fn(pending: Ct.VmRequiredDecl[]) -> i64[*] =
     pending.filter((v) -> v.read_at_compile_time).map((v) -> v.callee_decl_id).collect()
 
 // The mangles of the staged functions the nodes `decl_ids` declare.
-mangles_of :: fn(cfg: CFGProject, decl_ids: i64[*]) -> string[*] {
+mangles_of :: fn(cfg: CFGProject, decl_ids: i64[]) -> string[*] {
     out: string[*]: []
     if decl_ids.len() == 0 {
         return out

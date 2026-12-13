@@ -11,7 +11,7 @@ product :: fn(p: [i32, i32]) -> i32 = p.0 * p.1
 
 left_bigger :: fn(p: [i32, i32]) -> bool = p.0 > p.1
 
-show :: fn(label: string, xs: i32[*]) -> void {
+show :: fn(label: string, xs: i32[]) -> void {
     line :: "${label}:"
     out := line
     for x in xs {

@@ -113,7 +113,7 @@ record_declaration :: fn(g: Generation, name: string, r: WitRecord) -> string | 
 }
 
 // An enum of the cases, the width of the canonical ABI's case.
-enum_declaration :: fn(name: string, cases: string[*]) -> string {
+enum_declaration :: fn(name: string, cases: string[]) -> string {
     written :: cases.map((c) -> "    ${pascal_name(c)},\n").collect()
     return "export ${name} :: enum(u${enum_case_bits(cases.len())}) {\n${written.join("")}}\n"
 }
@@ -277,7 +277,7 @@ variant_error_impl :: fn(name: string, v: WitVariant) -> string {
     return out.to_string()
 }
 
-enum_error_impl :: fn(name: string, cases: string[*]) -> string {
+enum_error_impl :: fn(name: string, cases: string[]) -> string {
     arms :: cases.map((c) -> "        .${pascal_name(c)} -> \"${c}\"\n").collect()
     return "\n${name} implements Error {\n"
         + "    message :: fn(self) -> string = match self {\n${arms.join("")}    }\n}\n"
@@ -531,7 +531,7 @@ enum_tag :: fn(owner: WitOwner | null, name: string) -> string =
 
 shares_tag :: fn(a: WitType, b: WitType) -> bool = tags_meet(tags_of(a), tags_of(b))
 
-tags_meet :: fn(a: string[*], b: string[*]) -> bool = a.any_match((t) -> t in b)
+tags_meet :: fn(a: string[], b: string[]) -> bool = a.any_match((t) -> t in b)
 
 // ---- types ------------------------------------------------------------------
 

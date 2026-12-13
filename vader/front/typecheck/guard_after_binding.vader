@@ -21,7 +21,7 @@ import "vader/core/types"
 /// @param stmts  the statements of a block, already type-checked.
 /// @param typed  the typed program the statements were checked into.
 /// @param diags  where the warnings go.
-warn_guards_after_bindings :: fn(stmts: AST.Stmt[*], typed: TypedProgram, diags: Diagnostic[*]) -> void {
+warn_guards_after_bindings :: fn(stmts: AST.Stmt[], typed: TypedProgram, diags: Diagnostic[*]) -> void {
     for i in 1..<stmts.len() {
         decl :: stmts[i - 1]
         guard :: stmts[i]

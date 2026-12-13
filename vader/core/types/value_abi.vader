@@ -68,7 +68,7 @@ export value_abi_tuple_elements :: fn(t: Type) -> Type[*] | null {
 ///
 /// @param members  the leaves to sum, in the order they cross.
 /// @return         the total byte size, or -1.
-export value_abi_sum_leaves :: fn(members: Type[*]) -> i64 {
+export value_abi_sum_leaves :: fn(members: Type[]) -> i64 {
     if members.len() == 0 {
         return -1
     }

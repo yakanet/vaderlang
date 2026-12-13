@@ -70,7 +70,7 @@ ends_on_a_lone_bracket :: fn(source: string, span: Span) -> bool {
     return opens_its_line(source, closing)
 }
 
-folding_range_json :: fn(regions: Fold[*]) -> JsonValue {
+folding_range_json :: fn(regions: Fold[]) -> JsonValue {
     items: JsonValue[*]: []
     for f in regions {
         items.push(fold_json(f))

@@ -99,7 +99,7 @@ captured_name :: fn(ctx: TaskCtx, body: TaskBody, t: Touch) -> string {
 }
 
 // How the help names the code it moves, `also` being the other lines it covers.
-moved_label :: fn(also: i32[*]) -> string {
+moved_label :: fn(also: i32[]) -> string {
     if also.is_empty() {
         return "this"
     }
@@ -108,7 +108,7 @@ moved_label :: fn(also: i32[*]) -> string {
 
 // How a detail adds the other lines that do as the code it points at does:
 // `, and so does line 31`.
-also_label :: fn(also: i32[*]) -> string {
+also_label :: fn(also: i32[]) -> string {
     if also.is_empty() {
         return ""
     }

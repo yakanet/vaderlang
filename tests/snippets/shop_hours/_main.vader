@@ -24,7 +24,7 @@ day_of :: fn(n: i32) -> string {
     return "${Weekday(n)}"
 }
 
-main :: fn(argv: string[*]) -> i32 {
+main :: fn(argv: string[]) -> i32 {
     println("week ${@min(Weekday)} to ${@max(Weekday)}")
     println("discounts ${@min(Discount)} to ${@max(Discount)}")
     println("${day_of(4)}, ${day_of(7)}")

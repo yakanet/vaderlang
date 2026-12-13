@@ -70,7 +70,7 @@ structure_function :: fn(ctx: FnEmitCfg) -> void {
     }
 }
 
-shape_of :: fn(fn_: CFGFunction, preds: BlockId[*][*], idom: i32[*]) -> StructureShape {
+shape_of :: fn(fn_: CFGFunction, preds: BlockId[*][], idom: i32[]) -> StructureShape {
     n :: fn_.blocks.len()
     rpo :: reverse_postorder(fn_)
     rpo_index :: rpo_positions(rpo, n)
@@ -195,10 +195,10 @@ leaves_header :: fn(
 // their immediate dominator: none passes through an exit emitted after a loop
 // that holds `parent`.
 emitted_beneath :: fn(
-    preds: BlockId[*],
-    rpo_index: i32[*],
-    idom: i32[*],
-    exit_of: i32[*],
+    preds: BlockId[],
+    rpo_index: i32[],
+    idom: i32[],
+    exit_of: i32[],
     parent: i32,
 ) -> bool {
     for p in preds {
@@ -222,7 +222,7 @@ ends_function :: fn(t: Terminator) -> bool = t is TermReturn | TermUnreachable
 // True when a loop's own test, at its header, leaves the loop for `b`.
 entered_by_test :: fn(
     loops: Map<BlockId, Set<BlockId>>,
-    preds: BlockId[*],
+    preds: BlockId[],
     b: BlockId,
 ) -> bool {
     for p in preds {
@@ -255,7 +255,7 @@ tests_its_exit :: fn(
 // The header of the outermost loop that holds `inside` but not `b`, or -1.
 outermost_loop_left :: fn(
     loops: Map<BlockId, Set<BlockId>>,
-    rpo_index: i32[*],
+    rpo_index: i32[],
     inside: BlockId,
     b: BlockId,
 ) -> i32 {
@@ -327,7 +327,7 @@ emit_body :: fn(
 // Open one `block` per block in `ys`, the latest in reverse postorder
 // outermost. Returns where the code inside falls through to: the first of
 // `ys`, or `next` when there is none.
-open_blocks :: fn(ctx: FnEmitCfg, ys: BlockId[*], next: BlockId) -> BlockId {
+open_blocks :: fn(ctx: FnEmitCfg, ys: BlockId[], next: BlockId) -> BlockId {
     for i in 0..<ys.len() {
         y :: ys[ys.len() - 1 - i]
         cf_block(ctx, ctx.fn_.blocks[i32(y)].span, y)
@@ -337,7 +337,7 @@ open_blocks :: fn(ctx: FnEmitCfg, ys: BlockId[*], next: BlockId) -> BlockId {
 
 // Close the `block`s `open_blocks` opened for `ys`, each block in `ys` emitted
 // after its own `end` and falling through to the next one, the last to `next`.
-close_blocks :: fn(ctx: FnEmitCfg, shape: StructureShape, ys: BlockId[*], next: BlockId) -> void {
+close_blocks :: fn(ctx: FnEmitCfg, shape: StructureShape, ys: BlockId[], next: BlockId) -> void {
     for i in 0..<ys.len() {
         falls_to :: if i + 1 < ys.len() { ys[i + 1] } else { next }
         cf_end(ctx, ctx.fn_.blocks[i32(ys[i])].span)

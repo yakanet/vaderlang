@@ -52,7 +52,7 @@ cmd_expand :: fn(args: string[]) -> i32 {
 
 // `sources`, each under a line naming the file a build writes it to, from `root`,
 // in the order of those names.
-expanded_text :: fn(sources: GeneratedSource[*], root: string) -> string {
+expanded_text :: fn(sources: GeneratedSource[], root: string) -> string {
     named: [string, string][*]: []
     for source in sources {
         name :: expanded_name(source.file, root) else continue

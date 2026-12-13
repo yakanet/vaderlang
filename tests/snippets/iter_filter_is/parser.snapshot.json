@@ -79,8 +79,7 @@
                   "kind": "IdentExpr",
                   "name": "Dog"
                 }
-              },
-              "suffix": "[*]"
+              }
             },
             "defaultValue": null,
             "variadic": false

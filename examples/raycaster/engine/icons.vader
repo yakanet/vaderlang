@@ -60,7 +60,7 @@ holds :: fn(box: Bounds, x: i32, y: i32) -> bool =
 
 // The opaque part of `canvas`, a sprite `TEXTURE_SIZE` texels square; the whole
 // canvas when nothing in it is opaque.
-opaque_bounds :: fn(canvas: u32[*]) -> Bounds {
+opaque_bounds :: fn(canvas: u32[]) -> Bounds {
     left := TEXTURE_SIZE
     top := TEXTURE_SIZE
     right := -1

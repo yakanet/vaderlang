@@ -114,7 +114,7 @@ resolve_impl_member :: fn(
     target_type: Type,
     trait_key: string,
     name: string,
-    own_args: Type[*] | null = null,
+    own_args: Type[] | null = null,
 ) -> UfcsMember | null {
     if type_surface_name(target_type) == "" { return null }
     target :: impl_base_key(target_type)
@@ -421,7 +421,7 @@ member_named :: fn(
     entry: ImplEntry,
     receiver: Type,
     name: string,
-    own_args: Type[*] | null = null,
+    own_args: Type[] | null = null,
 ) -> UfcsMember | null {
     m :: select_member(entry, name) else return null
     return member_or_instance(ctx, receiver, m, entry, own_args)
@@ -430,7 +430,7 @@ member_named :: fn(
 // The member `m` of `entry`'s impl on `target`, at `own_args` when it has type
 // parameters of its own.
 member_or_instance :: fn(
-    ctx: FnLowerCtx, target: Type, m: FnDecl, entry: ImplEntry, own_args: Type[*] | null,
+    ctx: FnLowerCtx, target: Type, m: FnDecl, entry: ImplEntry, own_args: Type[] | null,
 ) -> UfcsMember | null {
     if m.type_params.len() > 0 {
         return member_instance(ctx, target, m, entry, own_args else [])

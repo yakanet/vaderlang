@@ -2,7 +2,7 @@
 
 ## tests/snippets/enum_display
   EnumDecl       Direction            :: Direction
-  FnDecl         listed               :: fn(T[*]) -> string
+  FnDecl         listed               :: fn(T[]) -> string
   FnDecl         main                 :: fn() -> i32
   FnDecl         maybe_byte           :: fn(bool) -> null | u8
   FnDecl         maybe_direction      :: fn(bool) -> Direction | null
@@ -24,8 +24,8 @@
   expr 29:48    StringLitExpr  :: string
   expr 29:51    IdentExpr      :: T
   expr 29:56    IdentExpr      :: T
-  expr 31:52    StringLitExpr  :: string
-  expr 31:55    IdentExpr      :: T[*]
+  expr 31:51    StringLitExpr  :: string
+  expr 31:54    IdentExpr      :: T[]
   expr 33:58    IfExpr         :: Direction | null
   expr 33:61    IdentExpr      :: bool
   expr 33:69    DotVariantExpr :: Direction
@@ -85,8 +85,8 @@
   expr 46:68    DotVariantExpr :: Direction
   expr 47:13    StringLitExpr  :: string
   expr 47:16    CallExpr       :: string
-  expr 47:16    IdentExpr      :: fn(T[*]) -> string
-  expr 47:23    SeqLitExpr     :: Direction[*]
+  expr 47:16    IdentExpr      :: fn(T[]) -> string
+  expr 47:23    SeqLitExpr     :: Direction[]
   expr 47:24    FieldExpr      :: Direction
   expr 47:24    IdentExpr      :: Direction
   expr 47:40    FieldExpr      :: Direction

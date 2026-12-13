@@ -76,8 +76,7 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "FileMod"
-              },
-              "suffix": "[*]"
+              }
             },
             "defaultValue": null,
             "variadic": false

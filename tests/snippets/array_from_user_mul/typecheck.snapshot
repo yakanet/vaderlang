@@ -2,7 +2,7 @@
 
 ## tests/snippets/array_from_user_mul
   FnDecl         main                 :: fn() -> i32
-  FnDecl         repeat_twice         :: fn(T[*]) -> T[*]
+  FnDecl         repeat_twice         :: fn(T[]) -> T[*]
   StructDecl     Vec                  :: Vec
   expr 13:41    SeqLitExpr     :: i32[*]
   expr 13:42    BinaryExpr     :: i32
@@ -13,8 +13,8 @@
   expr 13:54    FieldExpr      :: i32
   expr 13:54    IdentExpr      :: Vec
   expr 13:63    IdentExpr      :: i32
-  expr 16:43    BinaryExpr     :: T[*]
-  expr 16:43    IdentExpr      :: T[*]
+  expr 16:42    BinaryExpr     :: T[*]
+  expr 16:42    IdentExpr      :: T[]
   expr 19:10    StructLitExpr  :: Vec
   expr 20:13    StringLitExpr  :: string
   expr 20:16    BinaryExpr     :: i32[*]
@@ -36,8 +36,8 @@
   expr 23:5     IdentExpr      :: fn(T) -> void
   expr 24:13    StringLitExpr  :: string
   expr 24:16    CallExpr       :: string[*]
-  expr 24:16    IdentExpr      :: fn(T[*]) -> T[*]
-  expr 24:29    SeqLitExpr     :: string[*]
+  expr 24:16    IdentExpr      :: fn(T[]) -> T[*]
+  expr 24:29    SeqLitExpr     :: string[]
   expr 24:30    StringLitExpr  :: string
   expr 24:5     CallExpr       :: void
   expr 24:5     IdentExpr      :: fn(T) -> void

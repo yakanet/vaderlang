@@ -15,7 +15,7 @@ V :: struct {
 V implements Add -> V { .x = self.x + other.x }
 V implements Comparable -> self.x - other.x
 
-total :: fn<T: Add>(xs: T[*]) -> T {
+total :: fn<T: Add>(xs: T[]) -> T {
     s := xs[0]
     for x in xs[1..<xs.len()] {
         s += x
@@ -23,7 +23,7 @@ total :: fn<T: Add>(xs: T[*]) -> T {
     return s
 }
 
-largest :: fn<T: Comparable>(xs: T[*]) -> T {
+largest :: fn<T: Comparable>(xs: T[]) -> T {
     best := xs[0]
     for x in xs {
         if x > best {
@@ -33,7 +33,7 @@ largest :: fn<T: Comparable>(xs: T[*]) -> T {
     return best
 }
 
-count_of :: fn<T: Equals>(xs: T[*], wanted: T) -> i32 {
+count_of :: fn<T: Equals>(xs: T[], wanted: T) -> i32 {
     n := 0
     for x in xs {
         if x == wanted {

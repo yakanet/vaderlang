@@ -187,7 +187,7 @@ export for_each_read_in_terminator :: fn(t: Terminator, visit: fn(LocalId) -> vo
 /// one entry per back-edge target. Pure-fn: caller passes the preds
 /// + idom they already computed.
 export natural_loop_bodies :: fn(
-    fn_: CFGFunction, preds: BlockId[*][*], idom: i32[*],
+    fn_: CFGFunction, preds: BlockId[*][], idom: i32[],
 ) -> Map<BlockId, Set<BlockId>> {
     out :: Map<BlockId, Set<BlockId>> {}
     for h in 0..<fn_.blocks.len() {
@@ -262,7 +262,7 @@ export reverse_postorder :: fn(fn_: CFGFunction) -> BlockId[*] {
 ///
 /// @param rpo  a function's blocks in reverse postorder.
 /// @param n    the function's block count.
-export rpo_positions :: fn(rpo: BlockId[*], n: i64) -> i32[*] {
+export rpo_positions :: fn(rpo: BlockId[], n: i64) -> i32[*] {
     positions: i32[*]: [-1] * n
     for i in 0..<rpo.len() {
         positions[i32(rpo[i])] = i32(i)
@@ -270,7 +270,7 @@ export rpo_positions :: fn(rpo: BlockId[*], n: i64) -> i32[*] {
     return positions
 }
 
-walk_rpo :: fn(fn_: CFGFunction, b: BlockId, visited: bool[*], order: BlockId[*]) -> void {
+walk_rpo :: fn(fn_: CFGFunction, b: BlockId, visited: bool[], order: BlockId[*]) -> void {
     if visited[i32(b)] { return }
     visited[i32(b)] = true
     for s in successors_of(fn_.blocks[i32(b)]) { walk_rpo(fn_, s, visited, order) }
@@ -280,7 +280,7 @@ walk_rpo :: fn(fn_: CFGFunction, b: BlockId, visited: bool[*], order: BlockId[*]
 /// Cooper-Harvey-Kennedy iterative dominator computation. Returns
 /// `idom[b]` = immediate dominator of `b` (entry's idom is itself ;
 /// unreachable blocks return -1: interpreted as "no known idom").
-export compute_dominators :: fn(fn_: CFGFunction, preds: BlockId[*][*]) -> i32[*] {
+export compute_dominators :: fn(fn_: CFGFunction, preds: BlockId[*][]) -> i32[*] {
     n :: fn_.blocks.len()
     idom: i32[*]: [-1] * n
     idom[i32(fn_.entry)] = i32(fn_.entry)
@@ -313,7 +313,7 @@ export compute_dominators :: fn(fn_: CFGFunction, preds: BlockId[*][*]) -> i32[*
 /// known ancestor. We fall back to the LCA walk because block IDs
 /// don't follow RPO order after CFG construction (block IDs reflect
 /// creation order in the converter, not RPO).
-export intersect_dom_tree :: fn(a: BlockId, b: BlockId, idom: i32[*]) -> BlockId {
+export intersect_dom_tree :: fn(a: BlockId, b: BlockId, idom: i32[]) -> BlockId {
     seen :: Set<i32> {}
     x := a
     for x != -1 && seen.add(i32(x)) {
@@ -337,7 +337,7 @@ export intersect_dom_tree :: fn(a: BlockId, b: BlockId, idom: i32[*]) -> BlockId
 
 /// True iff `a` dominates `b` (every path from entry to `b` passes
 /// through `a`). Walks `b`'s idom chain.
-export dominates :: fn(idom: i32[*], a: BlockId, b: BlockId) -> bool {
+export dominates :: fn(idom: i32[], a: BlockId, b: BlockId) -> bool {
     cur := b
     for cur != -1 {
         if cur == a {

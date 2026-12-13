@@ -45,7 +45,7 @@ import "vader/support/text"
 /// @param typed    the typed project it was lowered from, which names its declarations.
 /// @param scope    in-scope module ids / prefixes (see `module_in_scope`).
 /// @return         the formatted dump (no trailing newline).
-export dump_lowered :: fn(project: LoweredProject, typed: TypedProject, scope: string[*]) -> string {
+export dump_lowered :: fn(project: LoweredProject, typed: TypedProject, scope: string[]) -> string {
     lines: string[*]: []
     lines.push("# Lower")
     dependencies: string[*]: []
@@ -80,7 +80,7 @@ export dump_lowered :: fn(project: LoweredProject, typed: TypedProject, scope: s
     return lines.join("\n")
 }
 
-push_indented :: fn(lines: string[*], items: string[*], indent: string) -> void {
+push_indented :: fn(lines: string[*], items: string[], indent: string) -> void {
     for item in items {
         lines.push("${indent}${item}")
     }
@@ -118,7 +118,7 @@ emit_fn :: fn(names: DumpNames, lines: string[*], decl: LoweredFnDecl, indent: s
     lines.push("${indent}}")
 }
 
-params_text :: fn(params: LoweredParam[*]) -> string {
+params_text :: fn(params: LoweredParam[]) -> string {
     shown: string[*]: []
     for param in params {
         shown.push("${param.name}: ${display_type(param.type)}")
@@ -126,7 +126,7 @@ params_text :: fn(params: LoweredParam[*]) -> string {
     return shown.join(", ")
 }
 
-fields_text :: fn(fields: LoweredStructField[*]) -> string {
+fields_text :: fn(fields: LoweredStructField[]) -> string {
     if fields.len() == 0 {
         return "{}"
     }

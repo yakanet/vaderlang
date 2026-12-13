@@ -58,9 +58,9 @@ fold_moves :: fn(f: CFGFunction) -> CFGFunction {
 
 fold_moves_in_block :: fn(
     b: BasicBlock,
-    locals: CFGLocal[*],
-    use_count: i32[*],
-    is_param: bool[*],
+    locals: CFGLocal[],
+    use_count: i32[],
+    is_param: bool[],
 ) -> Instruction[*] {
     folded: Instruction[*]: []
     for i in 0..<b.instructions.len() {
@@ -128,7 +128,7 @@ must_run :: fn(ins: Instruction) -> bool =
     instruction_has_side_effect(ins) || instruction_may_trap(ins)
 
 // Flag the local `l` as read in `referenced`, one flag per local.
-mark_referenced :: fn(referenced: bool[*], l: LocalId) -> void {
+mark_referenced :: fn(referenced: bool[], l: LocalId) -> void {
     if i64(l) in 0..<referenced.len() {
         referenced[i64(l)] = true
     }
@@ -217,18 +217,18 @@ compact_locals :: fn(f: CFGFunction) -> CFGFunction {
     return CFGFunction { ...f, .params = new_params, .locals = new_locals, .blocks = new_blocks }
 }
 
-remap_local :: fn(m: i32[*], l: LocalId) -> LocalId {
+remap_local :: fn(m: i32[], l: LocalId) -> LocalId {
     if i64(l) in 0..<m.len() { return LocalId(m[i64(l)]) }
     return l
 }
 
-remap_local_opt :: fn(m: i32[*], l: LocalId | null) -> LocalId | null {
+remap_local_opt :: fn(m: i32[], l: LocalId | null) -> LocalId | null {
     if l is null { return null }
     if l is LocalId { return remap_local(m, l) }
     return null
 }
 
-remap_locals :: fn(m: i32[*], ls: LocalId[*]) -> LocalId[*] {
+remap_locals :: fn(m: i32[], ls: LocalId[]) -> LocalId[*] {
     out: LocalId[*]: []
     for l in ls { out.push(remap_local(m, l)) }
     return out
@@ -236,7 +236,7 @@ remap_locals :: fn(m: i32[*], ls: LocalId[*]) -> LocalId[*] {
 
 // Each rebuild lists its fields instead of spreading `ins`: an operand added
 // without a default then breaks the build here rather than escaping the remap.
-remap_instr :: fn(ins: Instruction, m: i32[*]) -> Instruction = match ins {
+remap_instr :: fn(ins: Instruction, m: i32[]) -> Instruction = match ins {
     is InstrConst         -> InstrConst {
         .span = ins.span,
         .dst = remap_local(m, ins.dst),
@@ -448,7 +448,7 @@ remap_instr :: fn(ins: Instruction, m: i32[*]) -> Instruction = match ins {
 }
 
 // Fields listed, not spread: same reason as `remap_instr`.
-remap_terminator :: fn(t: Terminator, m: i32[*]) -> Terminator {
+remap_terminator :: fn(t: Terminator, m: i32[]) -> Terminator {
     if t is TermBranch          { return t }
     if t is TermUnreachable     { return t }
     if t is TermCondBranch {
@@ -501,7 +501,7 @@ with_dst :: fn(ins: Instruction, new_dst: LocalId) -> Instruction = match ins {
 ///
 /// @param locals  the function's locals, indexed by slot.
 /// @param m       the move to judge.
-move_retags :: fn(locals: CFGLocal[*], m: InstrMove) -> bool =
+move_retags :: fn(locals: CFGLocal[], m: InstrMove) -> bool =
     is_boxed_slot(locals[i64(m.dst)].type)
         && is_scalar_class(val_type_of_type(locals[i64(m.src)].type))
 

@@ -54,7 +54,7 @@ check_unknown_calls :: fn(
     }
 }
 
-unknown_fault :: fn(at: Span, line: i32, chain: string[*]) -> TaskFault = TaskFault {
+unknown_fault :: fn(at: Span, line: i32, chain: string[]) -> TaskFault = TaskFault {
     .kind = .UnknownFunctionValue,
     .span = at,
     .detail = "the task launched at line ${line} ${display_unknown(chain)}, a function value "
@@ -64,7 +64,7 @@ unknown_fault :: fn(at: Span, line: i32, chain: string[*]) -> TaskFault = TaskFa
 
 // How a detail says what a task runs of a function value whose body the check
 // cannot see: the calls of `chain` down to it, then the value.
-display_unknown :: fn(chain: string[*]) -> string {
+display_unknown :: fn(chain: string[]) -> string {
     value :: "runs `${chain[chain.len() - 1]}`"
     if chain.len() == 1 {
         return value

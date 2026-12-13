@@ -156,7 +156,7 @@ cc_parallelism :: fn(cc_jobs: i32) -> i32 = if cc_jobs > 0 { cc_jobs } else { pr
 
 // Run the compiles of `jobs` one at a time, each time the next one that no
 // other task took, until none is left.
-compile_from :: fn(jobs: CompileJob[*], next: AtomicInt) -> CompileOutcome[*] {
+compile_from :: fn(jobs: CompileJob[], next: AtomicInt) -> CompileOutcome[*] {
     outcomes: CompileOutcome[*]: []
     k := next.fetch_add(1)
     for k < jobs.len() {
@@ -282,7 +282,7 @@ cc_compile_argv :: fn(
     release: bool,
     flavour: CcFlavour,
     quote_dir: string,
-    includes: string[*],
+    includes: string[],
 ) -> string[*] {
     argv: string[*]: [cc]
     argv.push_all(cc_opt_flags(release, flavour))
@@ -299,8 +299,8 @@ cc_compile_argv :: fn(
 // `cc` linking `objs` into `out`, with the link-time optimisation flags, the
 // native libraries, the user's `ldflags` and the link flags of `os`.
 cc_link_argv :: fn(
-    cc: string, objs: string[*], out: Path, ldflags: string, release: bool, flavour: CcFlavour,
-    jobs: i32, links: string[*], os: Os,
+    cc: string, objs: string[], out: Path, ldflags: string, release: bool, flavour: CcFlavour,
+    jobs: i32, links: string[], os: Os,
 ) -> string[*] {
     argv: string[*]: [cc]
     argv.push_all(lto_flags(flavour, release, true, jobs))

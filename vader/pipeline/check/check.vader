@@ -145,10 +145,10 @@ export FileCheck :: struct {
 export check_file :: fn(
     entry_path: string,
     overlay: Map<string, string>,
-    include_path_flags: string[*],
+    include_path_flags: string[],
     project_root: string | null,
     selection: Selection | null = null,
-    extra_seeds: string[*] = [],
+    extra_seeds: string[] = [],
     under_test: bool = false,
     scope: CheckScope = CheckScope {},
 ) -> FileCheck {
@@ -170,7 +170,7 @@ export check_file :: fn(
 export file_check :: fn(
     project: LoadedProject,
     checked: CheckedProject,
-    diags: Diagnostic[*],
+    diags: Diagnostic[],
 ) -> FileCheck = FileCheck {
     .project,
     .result = checked.result,

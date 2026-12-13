@@ -103,7 +103,7 @@ relocated :: fn(op: bc.Op, base: i32) -> bc.Op {
 }
 
 // `functions[index]` with its calls to inline leaves expanded.
-inline_into :: fn(functions: bc.BcFunction[*], leaf: bool[*], index: i64) -> bc.BcFunction {
+inline_into :: fn(functions: bc.BcFunction[], leaf: bool[], index: i64) -> bc.BcFunction {
     caller :: functions[index]
     body :: caller.body
     if !body.any_match((op) -> op is bc.Call && leaf[op.function_index]) {

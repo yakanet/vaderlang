@@ -55,7 +55,7 @@ import "vader/core/bytecode"
 /// @param temporaries  every temp of the body, indexed by id ; each receives
 ///                     its `slot`.
 /// @return             the ValType of each slot, indexed by slot.
-export coalesce_temporaries :: fn(root: CBlock, temporaries: CTemporary[*]) -> ValType[*] {
+export coalesce_temporaries :: fn(root: CBlock, temporaries: CTemporary[]) -> ValType[*] {
     n :: temporaries.len()
     if n == 0 {
         return []
@@ -94,7 +94,7 @@ export coalesce_temporaries :: fn(root: CBlock, temporaries: CTemporary[*]) -> V
 
 // Temp ids `0..<first.len()` that are used, ordered by first use (ties by id,
 // via the stable sort).
-order_by_first :: fn(first: i32[*]) -> i64[*] {
+order_by_first :: fn(first: i32[]) -> i64[*] {
     used: i64[*]: []
     for id in 0..<first.len() {
         if first[id] >= 0 {
@@ -118,7 +118,7 @@ TemporaryUsage :: struct {
 
 scan_block :: fn(block: CBlock, usage: TemporaryUsage) -> void = scan_statements(block.body, usage)
 
-scan_statements :: fn(statements: CStatement[*], usage: TemporaryUsage) -> void {
+scan_statements :: fn(statements: CStatement[], usage: TemporaryUsage) -> void {
     for statement in statements {
         usage.position += 1
         match statement {
@@ -188,7 +188,7 @@ scan_statements :: fn(statements: CStatement[*], usage: TemporaryUsage) -> void 
 }
 
 // A switch clause's statements.
-scan_clause :: fn(body: CCaseStatement[*], usage: TemporaryUsage) -> void {
+scan_clause :: fn(body: CCaseStatement[], usage: TemporaryUsage) -> void {
     for statement in body {
         match statement {
             is CExpressionStatement -> scan_expression(statement.expression, usage)

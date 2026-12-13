@@ -292,7 +292,7 @@ test_run_runs_a_wasm_build_under_wasmtime :: fn() -> void {
 
         import "std/console"
 
-        main :: fn(args: string[*]) -> i32 {
+        main :: fn(args: string[]) -> i32 {
             println(args[1])
             return i32(args.len()) - 2
         }

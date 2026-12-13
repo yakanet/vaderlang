@@ -201,7 +201,7 @@ struct_decl_of :: fn(origin: MonoEntry) -> StructDecl | null {
 /// @param param_types  the type of each parameter, which says whether `.Reads`
 ///                     lends an address or a pointer without `const`.
 /// @return             the signature with its flags filled.
-with_param_decorators :: fn(sig: BcSignature, origin: MonoEntry, param_types: Type[*]) -> BcSignature {
+with_param_decorators :: fn(sig: BcSignature, origin: MonoEntry, param_types: Type[]) -> BcSignature {
     d :: origin.decl
     if d !is FnDecl {
         return sig
@@ -296,7 +296,7 @@ result_c_type_of :: fn(origin: MonoEntry) -> string {
 }
 
 build_cfg_signature :: fn(
-    params: CFGParam[*], return_type: Type, scalarised_results: Type[*], ctx: EmitterCtx,
+    params: CFGParam[], return_type: Type, scalarised_results: Type[], ctx: EmitterCtx,
 ) -> BcSignature {
     params_val: ValType[*]: []
     param_types: i32[*]: []
@@ -504,7 +504,7 @@ resolve_fn_index :: fn(fn_symbol: Symbol, ctx: EmitterCtx) -> i32 | null {
 /// lookup. Entries whose fn target was pruned drop silently. Rows
 /// whose `<trait>.<method>` key isn't referenced by any `VirtualCall`
 /// op also drop.
-build_vtables_from_entries :: fn(entries: LoweredVtableEntry[*], ctx: EmitterCtx) -> VtableRow[*] {
+build_vtables_from_entries :: fn(entries: LoweredVtableEntry[], ctx: EmitterCtx) -> VtableRow[*] {
     // Collect every `(trait, method)` key referenced by a surviving
     // VirtualCall: only rows in this set survive.
     used_keys :: Map<string, bool> {}
@@ -552,7 +552,7 @@ build_vtables_from_entries :: fn(entries: LoweredVtableEntry[*], ctx: EmitterCtx
 // leaf carries, or an import hands a lifted value under.
 add_rows_boxed_outside_code :: fn(
     ctx: EmitterCtx,
-    data_pool: BcDataEntry[*],
+    data_pool: BcDataEntry[],
     boxed: Set<i32>,
 ) -> void {
     for index in data_pool_type_roots(data_pool) {
@@ -568,7 +568,7 @@ add_rows_boxed_outside_code :: fn(
 // Give each nominal row, in every vtable row, the entry of the nearest row it is
 // stored as, when it has none of its own: an enum's `Hash` is its integer's, a
 // `Meters :: f64` with no `Display` of its own renders as an `f64`.
-inherit_representation_entries :: fn(ctx: EmitterCtx, rows: VtableRow[*]) -> void {
+inherit_representation_entries :: fn(ctx: EmitterCtx, rows: VtableRow[]) -> void {
     chains :: Map<i32, i32[*]> {}
     for i in 0..<ctx.types.len() {
         held :: nominal_at(ctx, i32(i)) else continue
@@ -655,7 +655,7 @@ has_receiver :: fn(row: VtableRow, type_index: i32) -> bool {
 // trait_name) seen in the vtable entries, for a struct, an array or an enum
 // receiver, the shapes whose run-time tag names their own type. Sole builder: the CFG emit path
 // is the only bytecode emit path there is.
-build_impl_table_from_vtable :: fn(entries: LoweredVtableEntry[*], membership: Map<i32, string[*]>, ctx: EmitterCtx) -> BcImplEntry[*] {
+build_impl_table_from_vtable :: fn(entries: LoweredVtableEntry[], membership: Map<i32, string[*]>, ctx: EmitterCtx) -> BcImplEntry[*] {
     out: BcImplEntry[*]: []
     seen :: Map<string, bool> {}
     for entry in entries {
@@ -1023,7 +1023,7 @@ emit_retag_into :: fn(ctx: FnEmitCfg, value: LocalId, boxed: bool, span: Span) -
 // Push `operands` in order, the first through the scheduler's elision, each
 // tagged when its slot boxes it (`boxed_slots[i]` ; none past its end).
 emit_operands_into :: fn(
-    ctx: FnEmitCfg, pos: i64, operands: LocalId[*], boxed_slots: bool[*], span: Span,
+    ctx: FnEmitCfg, pos: i64, operands: LocalId[], boxed_slots: bool[], span: Span,
 ) -> void {
     for i in 0..<operands.len() {
         if i == 0 {
@@ -1048,7 +1048,7 @@ is_union_slot :: fn(t: Type) -> bool =
 // Every operand of a call through a function value or a vtable, the receiver
 // included, is boxed natively whatever its parameter declares : the function or
 // the impl reached may be a shared instance that erases it and reads its tag.
-every_operand_boxed :: fn(operands: LocalId[*]) -> bool[*] = [true] * operands.len()
+every_operand_boxed :: fn(operands: LocalId[]) -> bool[*] = [true] * operands.len()
 
 boxed_params_of :: fn(ctx: EmitterCtx, sig: BcSignature) -> bool[*] =
     sig.param_types.map((i) -> is_boxed_row(ctx.types, i)).collect()
@@ -1730,7 +1730,7 @@ emit_result_if_any :: fn(ctx: FnEmitCfg, pos: i64, dst: LocalId | null, span: Sp
 // The callee pushed them in the order the caller receives them, so the LAST is
 // on top and they store back to front. Only the first store can take the
 // scheduler's skip hint: the ones under it have values above them on the stack.
-emit_call_results :: fn(ctx: FnEmitCfg, pos: i64, dsts: LocalId[*], span: Span) -> void {
+emit_call_results :: fn(ctx: FnEmitCfg, pos: i64, dsts: LocalId[], span: Span) -> void {
     if dsts.len() <= 1 {
         emit_result_if_any(ctx, pos, if dsts.len() == 0 { null } else { dsts[0] }, span)
         return

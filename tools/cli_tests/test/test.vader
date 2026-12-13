@@ -52,11 +52,11 @@ read_sequence :: fn(stdout: string) -> Sequence {
 }
 
 // The `event` of each of `events`.
-kinds :: fn(events: JsonValue[*]) -> string =
+kinds :: fn(events: JsonValue[]) -> string =
     events.map((event) -> string_member(event, "event") else "?").collect().join(" ")
 
 // The lines `vader test` with `args` printed, which must succeed.
-listed :: fn(args: string[*], options: RunOptions = RunOptions {}) -> string {
+listed :: fn(args: string[], options: RunOptions = RunOptions {}) -> string {
     ran :: succeeded(run_vader(["test"] + args, options)) else panic(ran.message())
     return ran.stdout.trim()
 }

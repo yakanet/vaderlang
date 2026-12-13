@@ -505,7 +505,7 @@ check_operator_rhs :: fn(
 // `other` takes `operand` best (`overload_rank`) when several impls of the trait
 // offer it. Filed as the operator's site, which the lowering calls.
 pick_operator_member :: fn(
-    candidates: ImplMethod[*],
+    candidates: ImplMethod[],
     recv: Type,
     operand: Type,
     e: AST.BinaryExpr,
@@ -1081,7 +1081,7 @@ may_hold_object :: fn(t: Type) -> bool = match t {
         | TypeMetaType | FreeIntType | FreeFloatType | FreeCharType -> false
 }
 
-some_may_hold_object :: fn(types: Type[*]) -> bool {
+some_may_hold_object :: fn(types: Type[]) -> bool {
     for t in types {
         if may_hold_object(t) {
             return true
@@ -1163,7 +1163,7 @@ reject_untagged_beside_variants :: fn(e: AST.BinaryExpr, t: Type, diags: Diagnos
 }
 
 // The first of `types` with a part that has no `==`.
-first_without_equality :: fn(types: Type[*], typed: TypedProgram) -> Type | null {
+first_without_equality :: fn(types: Type[], typed: TypedProgram) -> Type | null {
     for t in types {
         bad :: part_without_equality(t, typed)
         if bad != null {

@@ -199,7 +199,7 @@ export Decorator :: struct {
 /// @param module_name  the module that declares the decorator (`json`).
 /// @param name         the decorator name, without the `@`.
 export find_declared_decorator :: fn(
-    decs: Decorator[*], module_name: string, name: string,
+    decs: Decorator[], module_name: string, name: string,
 ) -> Decorator | null = decs.find((d) -> d.module_name == module_name && d.name == name)
 
 /// The argument written for the field `name` of `d`: by name, or as the
@@ -240,7 +240,7 @@ export string_field :: fn(d: Decorator, name: string, position: i64) -> string {
 /// it is not one plain string.
 ///
 /// @param decs  the decorators of an `@extern` declaration or of one parameter.
-export c_type_of :: fn(decs: Decorator[*]) -> string {
+export c_type_of :: fn(decs: Decorator[]) -> string {
     value :: c_field(decs, "type") else return ""
     return string_literal_text(value) else ""
 }
@@ -292,7 +292,7 @@ export c_variadic_start :: fn(decl: FnDecl) -> i64 {
 ///
 /// @param decs         the struct's decorators.
 /// @param struct_name  the name the struct declares, never its mangled form.
-export c_struct_spelling :: fn(decs: Decorator[*], struct_name: string) -> string {
+export c_struct_spelling :: fn(decs: Decorator[], struct_name: string) -> string {
     d :: find_compiler_decorator(decs, .CStruct) else return ""
     value :: argument_named(d, "name", 1) else return struct_name
     return string_literal_text(value) else ""

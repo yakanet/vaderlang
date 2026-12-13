@@ -120,7 +120,7 @@ ReturnsNull :: struct {}
 ReturnsStruct :: struct { fields: LocalId[*], type: Type }
 
 // Walked backwards: the answer is the LAST definition, so the first hit ends it.
-return_source :: fn(instrs: Instruction[*], returned: LocalId) -> ReturnSource | null {
+return_source :: fn(instrs: Instruction[], returned: LocalId) -> ReturnSource | null {
     n :: instrs.len()
     for i in 0..<n {
         ins :: instrs[n - 1 - i]
@@ -140,7 +140,7 @@ return_source :: fn(instrs: Instruction[*], returned: LocalId) -> ReturnSource |
 }
 
 // The declared results of a nullable return: the tag, then the fields.
-nullable_results :: fn(elements: Type[*]) -> Type[*] {
+nullable_results :: fn(elements: Type[]) -> Type[*] {
     out: Type[*]: [TY_TAG]
     out.push_all(elements)
     return out
@@ -150,7 +150,7 @@ nullable_results :: fn(elements: Type[*]) -> Type[*] {
 TY_TAG :: TY_I32
 
 rewrite_nullable_return :: fn(
-    b: BasicBlock, elements: Type[*], locals: CFGLocal[*],
+    b: BasicBlock, elements: Type[], locals: CFGLocal[*],
 ) -> BasicBlock {
     t :: b.terminator
     if t !is TermReturn {
@@ -244,7 +244,7 @@ absent_arm :: fn(
 
 // `obj = S { field... }`, then on to the join. The fields skip index 0, the tag.
 present_arm :: fn(
-    ins: InstrCall, dst: LocalId, fields: LocalId[*], struct_type: Type,
+    ins: InstrCall, dst: LocalId, fields: LocalId[], struct_type: Type,
     id: BlockId, join: BlockId, span: Span,
 ) -> BasicBlock {
     payload :: fields[1..<fields.len()].clone()

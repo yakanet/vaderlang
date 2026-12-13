@@ -31,11 +31,11 @@ relay :: fn<T, V>(x: V, sample: T) -> bool = same_kind(x, sample)
 
 relay_twice :: fn<T, V>(x: V, sample: T) -> bool = relay(x, sample)
 
-holds_kind :: fn<T>(samples: T[*], x: Circle | Square) -> bool = x is T
+holds_kind :: fn<T>(samples: T[], x: Circle | Square) -> bool = x is T
 
-relay_method :: fn<T>(samples: T[*], x: Circle | Square) -> bool = samples.holds_kind(x)
+relay_method :: fn<T>(samples: T[], x: Circle | Square) -> bool = samples.holds_kind(x)
 
-relay_method_twice :: fn<T>(samples: T[*], x: Circle | Square) -> bool = relay_method(samples, x)
+relay_method_twice :: fn<T>(samples: T[], x: Circle | Square) -> bool = relay_method(samples, x)
 
 main :: fn() -> i32 {
     sq: Circle | Square: Square { .s = 2 }

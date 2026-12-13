@@ -41,7 +41,7 @@ low_bits :: fn(o: Offset) -> i8 = i8(o) & 7
 
 six_later :: fn(h: Hour) -> Hour = (h + 2 * 3) % 24
 
-first_free :: fn(taken: Hour[*]) -> Hour | null {
+first_free :: fn(taken: Hour[]) -> Hour | null {
     for h in 0..<24 {
         if !taken.any_match((t) -> t == h) {
             return Hour(h)

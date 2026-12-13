@@ -18,7 +18,7 @@ Cell :: i32 | string
 
 show :: fn(c: Cell) -> string = if c is i32 { "int ${c}" } else { "text ${c}" }
 
-first_name :: fn(names: (string | null)[*]) -> string | null = names[0]
+first_name :: fn(names: (string | null)[]) -> string | null = names[0]
 
 main :: fn() -> i32 {
     cells: Cell[*]: [4, "four"]

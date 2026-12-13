@@ -78,7 +78,7 @@ lower_intrinsic :: fn(ctx: FnLowerCtx, intrinsic: IntrinsicCallExpr, type: Type)
 /// see). Returns null when the pattern doesn't match ; caller falls
 /// through to the runtime `LoweredIntrinsicCall`.
 try_late_fold_type_arg :: fn(
-    intrinsic: CompilerIntrinsic, args: LoweredExpr[*], span: Span, type: Type,
+    intrinsic: CompilerIntrinsic, args: LoweredExpr[], span: Span, type: Type,
 ) -> LoweredExpr | null {
     if args.len() != 1 {
         return null
@@ -92,7 +92,7 @@ try_late_fold_type_arg :: fn(
 
 // The name of the runtime intrinsic a call to `intrinsic` lowers to: `@size_of`
 // over a `type` value has its own.
-runtime_intrinsic_name :: fn(intrinsic: CompilerIntrinsic, args: LoweredExpr[*]) -> string {
+runtime_intrinsic_name :: fn(intrinsic: CompilerIntrinsic, args: LoweredExpr[]) -> string {
     if intrinsic == .SizeOf && args.len() == 1 {
         return INTRINSIC_SIZE_OF_TYPE
     }

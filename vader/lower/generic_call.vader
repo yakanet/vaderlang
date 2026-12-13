@@ -52,7 +52,7 @@ try_lower_generic_fn_call :: fn(ctx: FnLowerCtx, call: CallExpr, type: Type) -> 
 // fn takes no type argument or they are not all concrete (recovery: the caller
 // falls through to its non-generic handling).
 emit_generic_fn_call :: fn(
-    ctx: FnLowerCtx, call: CallExpr, type: Type, fn_sym: Symbol, params: Type[*], callee_span: Span,
+    ctx: FnLowerCtx, call: CallExpr, type: Type, fn_sym: Symbol, params: Type[], callee_span: Span,
 ) -> LoweredExpr | null {
     mangled :: recorded_instance_mangle(ctx, call, .Call, fn_sym) else return null
     lowered_args :: lower_call_args(ctx, call.args, params, 0)
@@ -148,7 +148,7 @@ register_fn_instance_mangle :: fn(
     }
 }
 
-all_concrete :: fn(args: Type[*]) -> bool {
+all_concrete :: fn(args: Type[]) -> bool {
     for a in args {
         if type_contains_type_param(a) { return false }
         if a is UnresolvedType { return false }
@@ -156,7 +156,7 @@ all_concrete :: fn(args: Type[*]) -> bool {
     return true
 }
 
-mono_suffix :: fn(args: Type[*]) -> string = instance_suffix(args.map(mangle_instance_arg).collect())
+mono_suffix :: fn(args: Type[]) -> string = instance_suffix(args.map(mangle_instance_arg).collect())
 
 // A type argument as it names an instance. A distinct keeps its own name rather
 // than its backing's, since one reaching here is kept by a concrete instance

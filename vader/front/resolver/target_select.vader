@@ -33,7 +33,7 @@ AST :: import "toolchain/ast"
 // Whether THIS body's code is still present anywhere in the selected files. The
 // merged node keeps the winner's body verbatim, spans included, so the body's own
 // span is what identifies it: the declaration's name does not.
-body_survives :: fn(fd: AST.FnDecl, kept: SourceFile[*]) -> bool {
+body_survives :: fn(fd: AST.FnDecl, kept: SourceFile[]) -> bool {
     b :: fd.body else return false
     for f in kept {
         for d in f.program.decls.filter_is<AST.FnDecl>() {
@@ -93,7 +93,7 @@ export discarded_bodies :: fn(files: SourceFile[*], target: Target | null) -> AS
 /// carries (`graft_body`).
 ///
 /// @param files  the module's parsed files, before selection.
-export target_declarations :: fn(files: SourceFile[*]) -> AST.FnDecl[*] {
+export target_declarations :: fn(files: SourceFile[]) -> AST.FnDecl[*] {
     out: AST.FnDecl[*]: []
     for f in files {
         for d in f.program.decls {
@@ -192,7 +192,7 @@ export select_target_bodies :: fn(
 // A body may not carry `export` for the same reason: the declaration owns the
 // visibility, so a body carrying its own would make a group's public surface
 // depend on which target you built.
-check_groups :: fn(files: SourceFile[*], diags: Diagnostic[*]) -> void {
+check_groups :: fn(files: SourceFile[], diags: Diagnostic[*]) -> void {
     // Where each name's bare declaration is, and which platforms its bodies have
     // already claimed. Both carry a SPAN rather than a flag: a conflict
     // diagnostic that cannot name the other side leaves the reader to find it.
@@ -356,7 +356,7 @@ export UncoveredDecl :: struct {
 // Push to `uncovered` each bare declaration of `files` that neither a general
 // body nor a body of `winners` covers for `target`.
 note_uncovered :: fn(
-    files: SourceFile[*],
+    files: SourceFile[],
     target: Target,
     winners: Map<string, AST.FnDecl>,
     covered: Map<string, string>,
@@ -479,7 +479,7 @@ graft_body :: fn(decl: AST.FnDecl, body: AST.FnDecl) -> AST.FnDecl {
 
 // The decorators of a slot of the declaration, `declared`, with the `@c` of the
 // same slot of the body, `written`, in place of its own when the body has one.
-with_crossing :: fn(declared: AST.Decorator[*], written: AST.Decorator[*]) -> AST.Decorator[*] {
+with_crossing :: fn(declared: AST.Decorator[*], written: AST.Decorator[]) -> AST.Decorator[*] {
     crossing :: written.filter(d -> AST.is_compiler(d, .C)).collect()
     if crossing.len() == 0 {
         return declared
@@ -521,7 +521,7 @@ export selector_exprs :: fn(d: AST.Decorator) -> AST.Expr[*] {
 /// The `@target` a declaration carries, or null when it has none.
 ///
 /// @param decorators  the declaration's decorators.
-export target_selectors :: fn(decorators: AST.Decorator[*]) -> TargetSelectors | null {
+export target_selectors :: fn(decorators: AST.Decorator[]) -> TargetSelectors | null {
     for d in decorators {
         if !AST.is_compiler(d, .Target) {
             continue
@@ -547,7 +547,7 @@ export target_selectors :: fn(decorators: AST.Decorator[*]) -> TargetSelectors |
 // when it wins and the body itself is gone when it loses, so a typo inside one
 // reached no check at all. A wrong selector on any body is an error on the
 // machine that wrote it, whichever platform is being built.
-check_selectors :: fn(files: SourceFile[*], diags: Diagnostic[*]) -> void {
+check_selectors :: fn(files: SourceFile[], diags: Diagnostic[*]) -> void {
     for f in files {
         for d in f.program.decls.filter_is<AST.FnDecl>() {
             for dec in d.decorators {
@@ -581,7 +581,7 @@ check_selectors :: fn(files: SourceFile[*], diags: Diagnostic[*]) -> void {
     }
 }
 
-matches_target :: fn(selectors: Os[*], target: Target) -> bool {
+matches_target :: fn(selectors: Os[], target: Target) -> bool {
     for os in selectors {
         if os == target.os {
             return true

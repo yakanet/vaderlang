@@ -12,7 +12,7 @@ grows :: fn(x: i32) -> bool = x +% 1 > x
 
 grows_wide :: fn(x: i64) -> bool = x +% 1 > x
 
-main :: fn(argv: string[*]) -> i32 {
+main :: fn(argv: string[]) -> i32 {
     top :: i32(argv.len()) + 2147483646
     println("i32 sum: ${top +% 1}")
     println("i32 product: ${top *% 2}")

@@ -5,4 +5,4 @@
 
 module "build"
 
-build :: fn(args: string[*]) -> void {}
+build :: fn(args: string[]) -> void {}

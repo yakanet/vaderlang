@@ -315,7 +315,7 @@ reduce_large :: fn(x: f64) -> LargeReduction {
 
 // The reduction of the value of `digits` 2^exponent, `count` digits of 24
 // bits, the first non-zero, negated when `negative`.
-reduce_digits :: fn(digits: f64[*], count: i64, exponent: i64, negative: bool) -> LargeReduction {
+reduce_digits :: fn(digits: f64[], count: i64, exponent: i64, negative: bool) -> LargeReduction {
     last_digit :: count - 1
     // The entry of 2/pi from which the product reaches the units, and the
     // exponent of the last product.
@@ -462,7 +462,7 @@ reduce_digits :: fn(digits: f64[*], count: i64, exponent: i64, negative: bool) -
 }
 
 // The product of `digits` and the factors of 2/pi that land on the term `i`.
-digit_product :: fn(digits: f64[*], last_digit: i64, factors: f64[*], i: i64) -> f64 {
+digit_product :: fn(digits: f64[], last_digit: i64, factors: f64[], i: i64) -> f64 {
     sum := 0.0
     for j in 0..=last_digit {
         sum += digits[j] * factors[last_digit + i - j]
@@ -472,7 +472,7 @@ digit_product :: fn(digits: f64[*], last_digit: i64, factors: f64[*], i: i64) ->
 
 // Whether `digits` from `first` to `end` (excluded) are all zero: the fraction
 // then vanished on the terms taken.
-are_zero :: fn(digits: i64[*], first: i64, end: i64) -> bool {
+are_zero :: fn(digits: i64[], first: i64, end: i64) -> bool {
     for i in first..<end {
         if digits[i] != 0 {
             return false

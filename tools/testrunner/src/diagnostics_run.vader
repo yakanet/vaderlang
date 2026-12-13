@@ -34,7 +34,7 @@ check_diagnostics :: fn(case: Case, input: DumpInput, update: bool) -> StageRepo
 is_error_or_warning :: fn(d: Diagnostic) -> bool = d.severity == .Error || d.severity == .Warning
 
 // The text of the snapshot of `diagnostics`.
-diagnostics_text :: fn(diagnostics: Diagnostic[*]) -> string {
+diagnostics_text :: fn(diagnostics: Diagnostic[]) -> string {
     lines :: dedup_diagnostics(diagnostics).map((d) -> diagnostic_line(d).right_trim()).collect()
     if lines.len() == 0 {
         return NO_DIAGNOSTICS

@@ -278,7 +278,7 @@ is_hidden_example_line :: fn(line: string) -> bool {
 }
 
 // The indentation the non-blank lines of `lines` share, in bytes; 0 without any.
-common_indent :: fn(lines: string[*]) -> i64 {
+common_indent :: fn(lines: string[]) -> i64 {
     common: i64 = -1
     for ln in lines {
         if ln.trim().byte_len() > 0 {

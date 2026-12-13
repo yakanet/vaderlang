@@ -54,7 +54,7 @@ lent_word :: fn(
 // an address, a descriptor and a frame, passed on as real byte arrays. An adapter
 // takes no `nfixed`: `-1`.
 hosted_frame_call :: fn(
-    stack: Value[*],
+    stack: Value[],
     arg_base: i64,
     at_pc: i32,
     label: string,
@@ -123,9 +123,9 @@ hosted_frame_call :: fn(
 ///                  generic `C4002`.
 export dispatch_import :: fn(
     info: bc.BcImport,
-    stack: Value[*],
+    stack: Value[],
     arg_base: i64,
-    gc_state: i64[*],
+    gc_state: i64[],
     at_pc: i32,
     string_array_type_id: i32,
     u8_array_type_id: i32,
@@ -411,7 +411,7 @@ foreign_call_of :: fn(state: VmState, index: i32, at_pc: i32) -> ForeignCall | T
 
 // `variant`, the index of a type in `types`, when it is a distinct type; null
 // otherwise.
-nominal_variant :: fn(types: bc.BcType[*], variant: i32 | null) -> i32 | null {
+nominal_variant :: fn(types: bc.BcType[], variant: i32 | null) -> i32 | null {
     if variant != null && types[variant] is bc.BcNominal {
         return variant
     }
@@ -526,7 +526,7 @@ call_foreign :: fn(callee: i64, through_adapter: bool, desc: u8[], frame: u8[], 
 dispatch_extern :: fn(
     state: VmState,
     index: i32,
-    stack: Value[*],
+    stack: Value[],
     arg_base: i64,
     at_pc: i32,
 ) -> HostCallResult {
@@ -865,7 +865,7 @@ LentStruct :: struct {
 ///
 /// `param_types` is absent from a `.virt` re-read, which is why this returns an
 /// option rather than trapping on an index.
-mirrored_struct_fields :: fn(types: bc.BcType[*], param_types: i32[*], i: i64) -> bc.BcField[*] | null {
+mirrored_struct_fields :: fn(types: bc.BcType[], param_types: i32[], i: i64) -> bc.BcField[*] | null {
     if i >= param_types.len() {
         return null
     }
@@ -874,7 +874,7 @@ mirrored_struct_fields :: fn(types: bc.BcType[*], param_types: i32[*], i: i64) -
 }
 
 /// A mirrored field's own value class, for the sign of the read-back.
-field_val_type :: fn(types: bc.BcType[*], f: bc.BcField) -> bc.ValType =
+field_val_type :: fn(types: bc.BcType[], f: bc.BcField) -> bc.ValType =
     bc.c_field_val_type(f, types) else .I64
 
 /// Read a mirrored struct back out of the frame block, descending into a nested
@@ -887,8 +887,8 @@ field_val_type :: fn(types: bc.BcType[*], f: bc.BcField) -> bc.ValType =
 /// @param fields  the mirror's fields at this level.
 /// @param depth   guards a malformed self-referential mirror.
 read_back_mirror :: fn(
-    frame: u8[*], base: i64, target: StructVal, fields: bc.BcField[*],
-    types: bc.BcType[*], depth: i32,
+    frame: u8[], base: i64, target: StructVal, fields: bc.BcField[],
+    types: bc.BcType[], depth: i32,
 ) -> void {
     if depth >= bc.NEST_CAP {
         return
@@ -926,7 +926,7 @@ read_back_mirror :: fn(
 
 // The scalar of class `val` C left in the `width` bytes at `at` of `buf`, a
 // mirror field or an element of a lent array.
-written_scalar :: fn(buf: u8[*], at: i64, width: i64, val: bc.ValType) -> Value {
+written_scalar :: fn(buf: u8[], at: i64, width: i64, val: bc.ValType) -> Value {
     if bc.is_float_val(val) {
         return F64Val(read_float(buf, at, width))
     }
@@ -949,7 +949,7 @@ scalar_value :: fn(val: bc.ValType, raw: i64) -> Value = match val {
 
 // A fresh value of the mirror `mirror`, of type `type_index`, read from the
 // block at `base`: what C returned by value.
-mirror_value :: fn(frame: u8[*], base: i64, type_index: i32, mirror: bc.BcStruct, types: bc.BcType[*]) -> StructVal {
+mirror_value :: fn(frame: u8[], base: i64, type_index: i32, mirror: bc.BcStruct, types: bc.BcType[]) -> StructVal {
     value :: zeroed_mirror(type_index, mirror, types, 0)
     read_back_mirror(frame, base, value, mirror.fields, types, 0)
     return value
@@ -957,7 +957,7 @@ mirror_value :: fn(frame: u8[*], base: i64, type_index: i32, mirror: bc.BcStruct
 
 // A value of the mirror `mirror`, of type `type_index`, whose fields are all
 // zero, nested mirrors included.
-zeroed_mirror :: fn(type_index: i32, mirror: bc.BcStruct, types: bc.BcType[*], depth: i32) -> StructVal {
+zeroed_mirror :: fn(type_index: i32, mirror: bc.BcStruct, types: bc.BcType[], depth: i32) -> StructVal {
     fields: Value[*]: []
     for f in mirror.fields {
         nested :: bc.nested_mirror(f, types)
@@ -971,7 +971,7 @@ zeroed_mirror :: fn(type_index: i32, mirror: bc.BcStruct, types: bc.BcType[*], d
 }
 
 // The C float of `width` bytes at `at` in `buf`.
-read_float :: fn(buf: u8[*], at: i64, width: i64) -> f64 =
+read_float :: fn(buf: u8[], at: i64, width: i64) -> f64 =
     float_from_bits(bc.read_le(buf, at, width), width)
 
 // The C float of `width` bytes whose bits are the low ones of `bits`.
@@ -983,7 +983,7 @@ float_from_bits :: fn(bits: u64, width: i64) -> f64 {
 }
 
 // Write `value` into `buf` at `at` as the C float of `width` bytes.
-write_float :: fn(buf: u8[*], at: i64, value: f64, width: i64) -> void =
+write_float :: fn(buf: u8[], at: i64, value: f64, width: i64) -> void =
     bc.write_le(buf, at, width, float_bits(value, width))
 
 // The bits of `value` as a C float of `width` bytes.
@@ -1008,7 +1008,7 @@ float_bits :: fn(value: f64, width: i64) -> u64 {
 /// @param depth   guards a malformed self-referential mirror.
 /// @error         a `Trap` naming the field otherwise.
 serialise_mirror :: fn(
-    data: u8[*], base: i64, sv: StructVal, fields: bc.BcField[*], types: bc.BcType[*],
+    data: u8[], base: i64, sv: StructVal, fields: bc.BcField[], types: bc.BcType[],
     at_pc: i32, extern_name: string, depth: i32,
 ) -> void | Trap {
     if depth >= bc.NEST_CAP {
@@ -1069,7 +1069,7 @@ held_address :: fn(held: Value, resource: bc.BcStruct) -> i64 {
 }
 
 /// Write `value` into `buf` at `at`, little-endian, over `width` bytes.
-write_little_endian :: fn(buf: u8[*], at: i64, value: i64, width: i64) -> void {
+write_little_endian :: fn(buf: u8[], at: i64, value: i64, width: i64) -> void {
     v :: u64(value)
     for k in 0..<width {
         buf[at + k] = u8((v >> u64(k * 8)) & 0xFF)
@@ -1097,7 +1097,7 @@ LentArray :: struct {
 /// @param types          the module type table.
 /// @param array_type_id  the `ArrayVal`'s own type index.
 /// @return               the element's value class, or `null` when not lendable.
-lent_element_val_type :: fn(types: bc.BcType[*], array_type_id: i32) -> bc.ValType | null {
+lent_element_val_type :: fn(types: bc.BcType[], array_type_id: i32) -> bc.ValType | null {
     if array_type_id < 0 || i64(array_type_id) >= types.len() {
         return null
     }
@@ -1125,7 +1125,7 @@ lent_element_val_type :: fn(types: bc.BcType[*], array_type_id: i32) -> bc.ValTy
 
 // Whether the array of type `array_type_id` holds `CPointer | null` elements,
 // which the lend passes as C pointers.
-lends_nullable_pointers :: fn(types: bc.BcType[*], array_type_id: i32) -> bool {
+lends_nullable_pointers :: fn(types: bc.BcType[], array_type_id: i32) -> bool {
     if array_type_id < 0 || i64(array_type_id) >= types.len() {
         return false
     }
@@ -1159,7 +1159,7 @@ is_lendable_element :: fn(val: bc.ValType) -> bool =
 /// @param width   how many bytes it occupies.
 /// @param signed  whether to sign-extend a narrow value.
 /// @return        the integer C left there.
-read_little_endian :: fn(buf: u8[*], at: i64, width: i64, signed: bool) -> i64 =
+read_little_endian :: fn(buf: u8[], at: i64, width: i64, signed: bool) -> i64 =
     at_width(i64(bc.read_le(buf, at, width)), width, signed)
 
 // The low `width` bytes of `value`, extended to a word: by its sign when

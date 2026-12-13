@@ -4,8 +4,8 @@
   FnDecl         clamp_to             :: fn(i64) -> T
   FnDecl         exactly              :: fn(i64) -> T
   ConstDecl      Hour                 :: type
-  FnDecl         lowest               :: fn(T[*]) -> T
-  FnDecl         main                 :: fn(string[*]) -> i32
+  FnDecl         lowest               :: fn(T[]) -> T
+  FnDecl         main                 :: fn(string[]) -> i32
   ConstDecl      Month                :: type
   FnDecl         show                 :: fn(T) -> string
   FnDecl         span_of              :: fn(T, T) -> i64
@@ -38,7 +38,7 @@
   expr 27:44    IdentExpr      :: T
   expr 27:48    IdentExpr      :: T
   expr 30:13    IntrinsicCallExpr :: T
-  expr 31:14    IdentExpr      :: T[*]
+  expr 31:14    IdentExpr      :: T[]
   expr 32:12    BinaryExpr     :: bool
   expr 32:12    IdentExpr      :: T
   expr 32:16    IdentExpr      :: T
@@ -98,7 +98,7 @@
   expr 53:14    BinaryExpr     :: i64
   expr 53:14    CallExpr       :: i64
   expr 53:14    FieldExpr      :: fn() -> i64
-  expr 53:14    IdentExpr      :: string[*]
+  expr 53:14    IdentExpr      :: string[]
   expr 54:17    CallExpr       :: Month
   expr 54:17    IdentExpr      :: fn(i64) -> T
   expr 54:25    BinaryExpr     :: i64

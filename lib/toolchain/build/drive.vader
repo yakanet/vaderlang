@@ -144,7 +144,7 @@ hand_over :: fn(ctx: BuildContext, link: ServerLink, closing: NextFrame | StopFr
 // The next message of the stream, once the plugins heard it, the end as
 // `finished` settles it. A link `vader` closed ends the stream on a failure. A
 // stage the build runs meanwhile is answered on the spot.
-next_message :: fn(ctx: BuildContext, link: ServerLink, plugins: BuildPlugin[*]) -> Message {
+next_message :: fn(ctx: BuildContext, link: ServerLink, plugins: BuildPlugin[]) -> Message {
     for {
         if ctx.lost {
             return finished(ctx, link, plugins, CompleteFrame { .code = 1 })
@@ -206,7 +206,7 @@ report_of :: fn(d: Diagnostic) -> ReportFrame =
 lost_build :: fn(
     ctx: BuildContext,
     link: ServerLink,
-    plugins: BuildPlugin[*],
+    plugins: BuildPlugin[],
     why: string,
 ) -> Message {
     ctx.lose_build(why)
@@ -238,7 +238,7 @@ message_of :: fn(frame: TypecheckedFrame | PhaseFrame) -> Message {
 finished :: fn(
     ctx: BuildContext,
     link: ServerLink,
-    plugins: BuildPlugin[*],
+    plugins: BuildPlugin[],
     frame: CompleteFrame,
 ) -> CompleteMessage {
     ctx.generated = frame.generated
@@ -274,7 +274,7 @@ outcome :: fn(ctx: BuildContext, code: i32) -> i32 {
 /// @error              H6014, from the build, for a module handed to it once
 ///                     its rounds ran: emitted after the last `BeforeEmit`, or
 ///                     before the driver left the loop there.
-export run_driver :: fn(fingerprint: string, build: fn(string[*]) -> i32, args: string[*]) -> i32 {
+export run_driver :: fn(fingerprint: string, build: fn(string[]) -> i32, args: string[]) -> i32 {
     driver_process().fingerprint = fingerprint
     result := build(args)
     for ctx in driver_process().contexts {

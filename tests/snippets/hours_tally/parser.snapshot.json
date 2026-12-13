@@ -68,8 +68,7 @@
               "element": {
                 "kind": "IdentExpr",
                 "name": "i64"
-              },
-              "suffix": "[*]"
+              }
             },
             "defaultValue": null,
             "variadic": false

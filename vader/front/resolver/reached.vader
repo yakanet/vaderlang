@@ -71,7 +71,7 @@ Reached :: struct {
 /// @param compiler_called  the names the compiler calls by itself, reached
 ///                         whatever the sources write.
 /// @return                 what is left of each unit, in the order of `units`.
-only_reached :: fn(units: ReachUnit[*], compiler_called: string[*] = []) -> Reached[*] {
+only_reached :: fn(units: ReachUnit[], compiler_called: string[] = []) -> Reached[*] {
     dependency_types :: Set<string> {}
     // The names that reach a declaration of a trimmed module. Any other name a
     // declaration writes leads nowhere, and is not kept: a program writes far
@@ -201,7 +201,7 @@ add_leading_names :: fn(d: AST.Decl, own: string, leading: Set<string>) -> void 
 
 // Seed the walk with each of `names` that leads to a trimmed module, once.
 seed_leading :: fn(
-    names: string[*],
+    names: string[],
     leading: Set<string>,
     seeded: Set<string>,
     seed_refs: string[*],

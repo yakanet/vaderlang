@@ -15,7 +15,7 @@ Reading :: struct {
     at:    i64
 }
 
-total :: fn(readings: u8[*]) -> i32 {
+total :: fn(readings: u8[]) -> i32 {
     sum: i32 = 0
     for r in readings {
         sum += r
@@ -30,7 +30,7 @@ louder :: fn(a: u8, b: i32, first: bool) -> i32 {
     return picked
 }
 
-last_seen :: fn(readings: u8[*]) -> i64 | null {
+last_seen :: fn(readings: u8[]) -> i64 | null {
     if readings.len() == 0 {
         return null
     }
@@ -47,9 +47,9 @@ Tally implements Add<i64, Tally> {
 
 later :: fn<T>(a: T, b: T) -> T = b
 
-window :: fn(readings: u8[*], stamp: u32) -> [u32, u8] = [stamp, readings[0]]
+window :: fn(readings: u8[], stamp: u32) -> [u32, u8] = [stamp, readings[0]]
 
-main :: fn(argv: string[*]) -> i32 {
+main :: fn(argv: string[]) -> i32 {
     readings: u8[*]: [12, 250, 7]
     stamp: u32: 4_000_000_000
     println("total ${total(readings)}, offset ${offset(readings[1], 300)}")

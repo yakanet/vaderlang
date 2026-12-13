@@ -95,7 +95,7 @@ FIRE_UNTIL: i32: 90
 // The characters a thumbnail is drawn with, darker to brighter.
 RAMP :: " .:-=+*#%@"
 
-main :: fn(argv: string[*]) -> i32 {
+main :: fn(argv: string[]) -> i32 {
     out_dir :: argument_at(argv, 1)
     level :: LEVELS[0]
     lights :: light_map(level)
@@ -156,7 +156,7 @@ fight :: fn(lights: LightMap, frame: Frame) -> void {
 }
 
 // The argument at `index`, or `null` when there are fewer.
-argument_at :: fn(argv: string[*], index: i64) -> string | null {
+argument_at :: fn(argv: string[], index: i64) -> string | null {
     if argv.len() > index {
         return argv[index]
     }

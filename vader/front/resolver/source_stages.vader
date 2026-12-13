@@ -60,8 +60,8 @@ driver_stages :: fn() -> Map<string, DriverStages> = Map<string, DriverStages> {
 /// @param bodies        the body stages, each named like one of `stages`.
 export register_project_stages :: fn(
     project_root: string,
-    stages: SourceStage[*],
-    bodies: BodyStage[*],
+    stages: SourceStage[],
+    bodies: BodyStage[],
 ) -> void {
     driver_stages()[project_root.to_posix()] = DriverStages {
         .sources = stages.clone(),
@@ -82,7 +82,7 @@ export forget_project_stages :: fn(project_root: string) -> void {
 ///
 /// @param stages  the driver's source stages, in the order it plugged them.
 /// @param bodies  its body stages.
-export project_stages_problem :: fn(stages: SourceStage[*], bodies: BodyStage[*]) -> string {
+export project_stages_problem :: fn(stages: SourceStage[], bodies: BodyStage[]) -> string {
     planned :: plan_stages(with_compiler_stages(stages)) else return planned.message
     sources :: Set<string> {}
     for stage in stages {
@@ -166,7 +166,7 @@ body_stages_of_driver :: fn(project: string | null) -> BodyStage[*] {
 }
 
 // The compiler's source stages, then `driver`'s.
-with_compiler_stages :: fn(driver: SourceStage[*]) -> SourceStage[*] {
+with_compiler_stages :: fn(driver: SourceStage[]) -> SourceStage[*] {
     stages :: source_stages()
     stages.push_all(driver)
     return stages
@@ -230,9 +230,9 @@ export late_fn_label :: fn(decl: FnDecl, owner: ImplDecl | null) -> string {
 /// @error          H6017 at a function written without a body by a stage no body
 ///                 stage is named like.
 run_source_stages :: fn(
-    modules: DeferredModule[*],
+    modules: DeferredModule[],
     first: i64,
-    stages: SourceStage[*],
+    stages: SourceStage[],
     bodies: Set<string>,
     ids: NodeIdFactory,
     diags: Diagnostic[*],
@@ -351,7 +351,7 @@ name_sites :: fn(
 
 // The decorators each module of `modules` declares, when one of `specs` is given
 // a declared decorator: empty otherwise, which no stage then reads.
-declared_by :: fn(modules: DeferredModule[*], specs: SourceSpec[*]) -> Map<string, Set<string>> {
+declared_by :: fn(modules: DeferredModule[], specs: SourceSpec[]) -> Map<string, Set<string>> {
     if !specs.any_match((spec) -> spec.given.any_match((g) -> g is DecoratorOrigin)) {
         return Map<string, Set<string>> {}
     }
@@ -363,7 +363,7 @@ declared_by :: fn(modules: DeferredModule[*], specs: SourceSpec[*]) -> Map<strin
 writes_given :: fn(
     program: Program,
     module_name: string,
-    given: Given[*],
+    given: Given[],
     declared: Map<string, Set<string>>,
 ) -> bool {
     for d in program.decls {
@@ -393,7 +393,7 @@ names_given :: fn(
 
 // Give each impl of `program`, which the stage `stage` wrote, the span of its
 // anchor, in order: the origin of each impl so anchored.
-anchor_impls :: fn(program: Program, anchors: Span[*], stage: string) -> CodeOrigin[*] {
+anchor_impls :: fn(program: Program, anchors: Span[], stage: string) -> CodeOrigin[*] {
     origins: CodeOrigin[*]: []
     message :: "the code `${stage}` writes here"
     i: i64 = 0

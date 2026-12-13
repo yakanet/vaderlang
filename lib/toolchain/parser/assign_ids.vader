@@ -332,7 +332,7 @@ walk_expr :: fn(e: Expr, f: NodeIdFactory) -> void {
 
 // ---- block / stmt / pattern walkers ---------------------------------------
 
-walk_struct_lit_items :: fn(items: StructLitItem[*], f: NodeIdFactory) -> void {
+walk_struct_lit_items :: fn(items: StructLitItem[], f: NodeIdFactory) -> void {
     for item in items {
         item.id = f.mint()
         if item is StructLitField {

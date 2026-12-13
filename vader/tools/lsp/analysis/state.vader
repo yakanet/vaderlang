@@ -425,7 +425,7 @@ export typed_project_for :: fn(self: ServerState, file_path: string) -> ProjectC
 export check_with_modules :: fn(
     self: ServerState,
     file_path: string,
-    extra_seeds: string[*],
+    extra_seeds: string[],
     scope: CheckScope = CheckScope {},
 ) -> FileCheck =
     check_file(
@@ -558,7 +558,7 @@ learn_expanded_copies :: fn(self: ServerState, loaded: LoadedProject, entry: str
 /// rather than another file's data.
 export source_file_for_path :: fn(
     self: ServerState,
-    files: SourceFile[*],
+    files: SourceFile[],
     file_path: string,
 ) -> SourceFile | null {
     analysed :: self.analysed_path(file_path)
@@ -934,7 +934,7 @@ is_deletion :: fn(change: JsonValue, path: string) -> bool =
 // Whether one of the files `changed` can move the analysis of the document at
 // `path`: it sits in the document's project, or in its folder when it has none.
 // Each document marked costs a typecheck of its own.
-touches_document :: fn(changed: string[*], path: string) -> bool {
+touches_document :: fn(changed: string[], path: string) -> bool {
     scope :: project_or_folder_of_document(path)
     for file in changed {
         if file.starts_with("${scope}/") {

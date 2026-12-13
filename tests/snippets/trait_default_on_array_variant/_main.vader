@@ -21,7 +21,7 @@ T[] implements<T> Sized {
     size :: fn(self) -> i32 = i32(self.len())
 }
 
-show :: fn(x: A | i32[*]) -> string = x.describe()
+show :: fn(x: A | i32[]) -> string = x.describe()
 
 main :: fn() -> i32 {
     println(show(A { .n = 3 }))

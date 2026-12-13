@@ -47,7 +47,7 @@ import "vader/support/text"
 export dump_typed_project :: fn(
     project: LoadedProject,
     modules: Map<string, TypedProgram>,
-    scope: string[*],
+    scope: string[],
 ) -> string {
     sb :: StringBuilder {}
     sb.append("# Typecheck")
@@ -67,7 +67,7 @@ DumpedModule :: struct {
 modules_in_scope :: fn(
     project: LoadedProject,
     modules: Map<string, TypedProgram>,
-    scope: string[*],
+    scope: string[],
 ) -> DumpedModule[*] {
     selected: DumpedModule[*]: []
     for [id, typed] in modules {
@@ -81,7 +81,7 @@ modules_in_scope :: fn(
 }
 
 // The expressions `decls` write, by node id.
-written_exprs :: fn(decls: AST.Decl[*]) -> Map<i64, AST.Expr> {
+written_exprs :: fn(decls: AST.Decl[]) -> Map<i64, AST.Expr> {
     out :: Map<i64, AST.Expr> {}
     for d in decls {
         AST.inspect(d, (n) -> {
@@ -149,7 +149,7 @@ build_decl_lines :: fn(typed: TypedProgram) -> string[*] {
     return out
 }
 
-sort_syms_by_name :: fn(syms: Symbol[*]) -> Symbol[*] {
+sort_syms_by_name :: fn(syms: Symbol[]) -> Symbol[*] {
     return sort(syms, (a: Symbol, b: Symbol) -> compare_ascending_ci(a.name, b.name))
 }
 
@@ -219,7 +219,7 @@ lookup_decl_type :: fn(typed: TypedProgram, s: Symbol) -> string {
 export dump_call_sites_project :: fn(
     project: LoadedProject,
     modules: Map<string, TypedProgram>,
-    scope: string[*],
+    scope: string[],
 ) -> string {
     sb :: StringBuilder {}
     sb.append("# callees\n")

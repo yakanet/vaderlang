@@ -1,10 +1,10 @@
 # Lower
 
 ## snippet
-  snippet.sum_ids :: fn(ids: UserId[*]) -> i32 {  // snippet$sum_ids
+  snippet.sum_ids :: fn(ids: UserId[]) -> i32 {  // snippet$sum_ids
       total: i32 = 0
       {
-          __for_arr_0: UserId[*] = ids
+          __for_arr_0: UserId[] = ids
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

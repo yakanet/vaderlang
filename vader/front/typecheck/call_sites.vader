@@ -342,7 +342,7 @@ file_in_fn :: fn(typed: TypedProgram, node: i64) -> void {
 note_call_bindings :: fn(
     typed: TypedProgram,
     c: AST.CallExpr,
-    quantifier: TypeParamType[*],
+    quantifier: TypeParamType[],
     bindings: Map<i32, Type>,
 ) -> void {
     default_free_bindings(bindings)
@@ -382,7 +382,7 @@ names_impl_param :: fn(bindings: Map<i32, Type>, impl_params: Set<i32>) -> bool 
 
 // The type `bindings` gives each of `quantifier`, in order ; unresolved for one it
 // leaves unbound.
-in_order :: fn(quantifier: TypeParamType[*], bindings: Map<i32, Type>) -> Type[*] {
+in_order :: fn(quantifier: TypeParamType[], bindings: Map<i32, Type>) -> Type[*] {
     out: Type[*]: []
     for tp in quantifier {
         out.push(bindings[tp.symbol.id] else TY_UNRESOLVED)
@@ -665,7 +665,7 @@ shared_variants :: fn(left: Type, right: Type) -> Type[*] {
 // What comparing each of `parts` with itself runs : `Builtin` when none calls, every
 // call otherwise: a list even of one, which names the `equals` of a part and no
 // dispatch of the compared value.
-parts_equality :: fn(parts: Type[*], typed: TypedProgram) -> Callee {
+parts_equality :: fn(parts: Type[], typed: TypedProgram) -> Callee {
     calls: Callee[*]: []
     for part in parts {
         callee :: equality_callee(part, part, typed)

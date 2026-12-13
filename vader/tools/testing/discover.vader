@@ -85,7 +85,7 @@ export discover_vader_files :: fn(target: Path) -> Path[*] {
 /// @param target   the path the run was given.
 /// @param files    the `.vader` files under it (`discover_vader_files`).
 /// @param filters  `--filter`: a module they cannot keep a test of is left out.
-export test_entries :: fn(target: Path, files: Path[*], filters: TestFilter[*]) -> TestEntry[*] {
+export test_entries :: fn(target: Path, files: Path[], filters: TestFilter[]) -> TestEntry[*] {
     if target.extension() == "vader" {
         return files.map((f) -> TestEntry { .path = f, .module = file_facts(f).declared }).collect()
     }
@@ -95,7 +95,7 @@ export test_entries :: fn(target: Path, files: Path[*], filters: TestFilter[*]) 
 // One entry per module that holds a test. Only the entry module of a compile is
 // lowered with its bodies, so a module's tests run only when it is the entry:
 // none runs through a module that imports it.
-pick_module_representatives :: fn(files: Path[*], filters: TestFilter[*]) -> TestEntry[*] {
+pick_module_representatives :: fn(files: Path[], filters: TestFilter[]) -> TestEntry[*] {
     by_dir :: Map<string, Path[*]> {}
     for f in files {
         by_dir.get_or_put_with(string(f.containing_folder()), () -> []).push(f)
@@ -118,9 +118,9 @@ pick_module_representatives :: fn(files: Path[*], filters: TestFilter[*]) -> Tes
 /// @param filters  `--filter`: a module they cannot keep a test of is left out.
 group_representatives :: fn(
     dir: string,
-    group: Path[*],
-    facts: FileFacts[*],
-    filters: TestFilter[*] = [],
+    group: Path[],
+    facts: FileFacts[],
+    filters: TestFilter[] = [],
 ) -> TestEntry[*] {
     if group.len() > 1 && is_folder_module(facts) {
         module :: facts[0].declared
@@ -234,7 +234,7 @@ note_test :: fn(facts: FileFacts, text: string) -> void {
 // of a folder module (a folder holds at most one module; mixed names are R2022).
 // A folder module is compiled once, as its directory: taking each of its files
 // for a module of its own would compile the whole folder once per file.
-is_folder_module :: fn(facts: FileFacts[*]) -> bool {
+is_folder_module :: fn(facts: FileFacts[]) -> bool {
     if facts.len() == 0 {
         return false
     }

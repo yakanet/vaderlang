@@ -235,7 +235,7 @@ arm_holds :: fn(body: AST.ArmBody, into_loops: bool, test: fn(AST.Stmt) -> bool)
     return stmt_holds(body, into_loops, test)
 }
 
-arms_hold :: fn(arms: AST.MatchArm[*], into_loops: bool, test: fn(AST.Stmt) -> bool) -> bool {
+arms_hold :: fn(arms: AST.MatchArm[], into_loops: bool, test: fn(AST.Stmt) -> bool) -> bool {
     for arm in arms {
         if arm_holds(arm.body, into_loops, test) {
             return true

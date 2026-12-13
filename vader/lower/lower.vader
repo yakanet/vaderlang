@@ -76,9 +76,9 @@ export begin_lowering :: fn(
     loaded: LoadedProject,
     typed: TypedProject,
     evaluated: EvaluatedProject,
-    diags: Diagnostic[*],
+    diags: Diagnostic[],
     keep_frames: bool = false,
-    roots: Symbol[*] = [],
+    roots: Symbol[] = [],
 ) -> Lowering = begin_lowering_of(loaded, typed, evaluated, [], diags, keep_frames, roots)
 
 /// VM-backed-comptime staging variant : lower ONLY the closure reachable from
@@ -100,8 +100,8 @@ export lower_project_staged :: fn(
 
 begin_lowering_of :: fn(
     loaded: LoadedProject, typed: TypedProject, evaluated: EvaluatedProject,
-    eager_modules: string[*], diags: Diagnostic[*], keep_frames: bool = false,
-    roots: Symbol[*] = [],
+    eager_modules: string[], diags: Diagnostic[], keep_frames: bool = false,
+    roots: Symbol[] = [],
 ) -> Lowering {
     // Staging mode narrows the eager (with-body) set from the single entry to
     // `eager_modules`; the whole-project generic-struct materialization is
@@ -249,7 +249,7 @@ begin_lowering_of :: fn(
 // They only grow, so their combined length says whether one did: loop until
 // a round ends with every queue empty and that length unchanged.
 drain_lowering_queues :: fn(
-    project_ctx: LowerProjectCtx, project: LoweredProject, diags: Diagnostic[*],
+    project_ctx: LowerProjectCtx, project: LoweredProject, diags: Diagnostic[],
 ) -> void {
     loaded :: project_ctx.loaded
     typed :: project_ctx.typed
@@ -382,8 +382,8 @@ emit_report :: fn(report: string) -> void {
 // into this module's `decls` list: they were spawned while lowering
 // this module's bodies, so they ship alongside the regular decls.
 lower_module :: fn(
-    module_id: string, display_path: string, typed: TypedProgram, decls: Decl[*],
-    project_ctx: LowerProjectCtx, diags: Diagnostic[*],
+    module_id: string, display_path: string, typed: TypedProgram, decls: Decl[],
+    project_ctx: LowerProjectCtx, diags: Diagnostic[],
 ) -> LoweredModule {
     out_decls: LoweredDecl[*]: []
     // First pass : every regular decl in source order. Impl members
@@ -414,7 +414,7 @@ lower_module :: fn(
 /// ConstDecl yields at most one ; every other kind yields none, since it
 /// produces no runtime slot.
 lower_decl_list :: fn(
-    decl: Decl, typed: TypedProgram, project_ctx: LowerProjectCtx, diags: Diagnostic[*],
+    decl: Decl, typed: TypedProgram, project_ctx: LowerProjectCtx, diags: Diagnostic[],
 ) -> LoweredDecl[*] = match decl {
     is ImplDecl   -> lower_impl_member_list(decl, typed, project_ctx, diags)
     is FnDecl     -> zero_or_one(lower_fn_decl(decl, typed, project_ctx, diags))
@@ -434,7 +434,7 @@ zero_or_one :: fn(d: LoweredDecl | null) -> LoweredDecl[*] {
 // The modules lowered with their bodies : the entry, or in staging the modules
 // owning a constant the comptime VM evaluates. Every other module is lowered on
 // demand, through the call-site harvest.
-is_eager_module :: fn(module_id: string, loaded: LoadedProject, eager_modules: string[*]) -> bool {
+is_eager_module :: fn(module_id: string, loaded: LoadedProject, eager_modules: string[]) -> bool {
     if eager_modules.len() > 0 {
         return module_id in eager_modules
     }

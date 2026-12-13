@@ -197,7 +197,7 @@ parse_groups :: fn(text: string) -> u16[*] | null {
     return groups
 }
 
-octets_of :: fn(groups: u16[*]) -> u8[*] {
+octets_of :: fn(groups: u16[]) -> u8[*] {
     octets: u8[*]: []
     for group in groups {
         octets.push(u8(group >> 8))
@@ -254,7 +254,7 @@ SocketAddress implements Display {
     }
 }
 
-groups_of :: fn(octets: u8[*]) -> u16[*] {
+groups_of :: fn(octets: u8[]) -> u16[*] {
     groups: u16[*]: []
     for i in 0..<octets.len() / 2 {
         groups.push((u16(octets[2 * i]) << 8) | u16(octets[2 * i + 1]))
@@ -264,7 +264,7 @@ groups_of :: fn(octets: u8[*]) -> u16[*] {
 
 // Where the longest run of zero groups starts and how long it is, the first of
 // two runs of one length.
-longest_zero_run :: fn(groups: u16[*]) -> [i64, i64] {
+longest_zero_run :: fn(groups: u16[]) -> [i64, i64] {
     best_start: i64 = 0
     best_length: i64 = 0
     start: i64 = 0

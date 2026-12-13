@@ -193,7 +193,7 @@ io_error :: fn(path: string, message: string) -> WitError = WitError {
     .span = WitSpan { .file = path },
 }
 
-two_folders :: fn(name: string, found: PackageFolder[*]) -> Diagnostic {
+two_folders :: fn(name: string, found: PackageFolder[]) -> Diagnostic {
     first :: found[0]
     second :: found[1].path
     detail :: if first.of_toolchain {

@@ -38,7 +38,7 @@ Reverse implements ListStage<string> {
     }
 }
 
-run_all :: fn<In, Out>(stages: Stage<In, Out>[*], input: In) -> Out[*] {
+run_all :: fn<In, Out>(stages: Stage<In, Out>[], input: In) -> Out[*] {
     out: Out[*]: []
     for s in stages {
         out.push(s.run(input))

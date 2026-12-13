@@ -21,7 +21,7 @@ AST :: import "toolchain/ast"
 /// @param constants the project's constants, which a condition may read.
 /// @param diags     diagnostics emitted by the walker.
 evaluate_assert_decls :: fn(
-    decls: AST.Decl[*], program: EvaluatedProgram, constants: ProjectConstants,
+    decls: AST.Decl[], program: EvaluatedProgram, constants: ProjectConstants,
     diags: Diagnostic[*],
 ) -> void {
     context :: module_context(program, constants)

@@ -129,7 +129,7 @@ export write_stamp :: fn(
     dir: string,
     inputs: DocInputs,
     checked: DocCheck,
-    left_out: string[*],
+    left_out: string[],
 ) -> void {
     if inputs.header.len() == 0 {
         return
@@ -210,7 +210,7 @@ loaded_lines :: fn(checked: DocCheck) -> FolderLines {
 // What `folders` hold now, in the lines `loaded_lines` writes: their source
 // files as the loader takes them, an empty or unreadable one left out as it
 // leaves it out. A folder gone holds nothing.
-disk_lines :: fn(folders: string[*]) -> string[*] {
+disk_lines :: fn(folders: string[]) -> string[*] {
     lines: string[*]: []
     for folder in folders {
         lines.push("folder ${folder}")
@@ -236,7 +236,7 @@ file_line :: fn(path: string, content: string) -> string =
 
 // The key of the data a run on `inputs` writes, the folders of the files it read
 // holding what `lines` say.
-input_key :: fn(inputs: DocInputs, lines: string[*]) -> string =
+input_key :: fn(inputs: DocInputs, lines: string[]) -> string =
     sha256(inputs.header.join("\n") + "\n" + lines.join("\n"))
 
 // The hash of the `vader.json` of the project `root`, "" without one.

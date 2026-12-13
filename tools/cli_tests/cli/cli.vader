@@ -27,7 +27,7 @@ export RunOptions :: struct {
     /// The working directory of the command; the test's when null.
     cwd: string | null = null
     /// Changes to its environment, made once `VADER_HOME` is left out.
-    env: [string, string | null][*] = []
+    env: [string, string | null][] = []
     /// What it reads on its stdin, which is closed after; nothing when null.
     stdin: string | null = null
     /// A line its stdin holds once its stdout shows a cue, which a program that
@@ -85,7 +85,7 @@ executable_path :: fn(base: string) -> string = "${base}.exe"
 /// @error          `ProcessError` when it cannot be launched, a signal ends it
 ///                 or it outlives `options.timeout`.
 export run_vader :: fn(
-    args: string[*],
+    args: string[],
     options: RunOptions = RunOptions {},
 ) -> ProcessResult | ProcessError = run_command([vader_binary()] + args, options)
 
@@ -100,8 +100,8 @@ export run_vader :: fn(
 /// @return         what it wrote and its exit code.
 export vader_in :: fn(
     dir: string,
-    args: string[*],
-    env: [string, string | null][*] = [],
+    args: string[],
+    env: [string, string | null][] = [],
     timeout: Duration = DEFAULT_TIMEOUT,
 ) -> ProcessResult {
     options :: RunOptions {
@@ -121,13 +121,13 @@ export vader_in :: fn(
 ///                 `stdin`, `feed` and `timeout` are the test's to handle.
 /// @error          `ProcessError` when it cannot be launched.
 export spawn_vader :: fn(
-    args: string[*],
+    args: string[],
     options: RunOptions = RunOptions {},
 ) -> ChildProcess | ProcessError = spawn_command([vader_binary()] + args, options)
 
 // Start `argv` where `options` says, its environment without `VADER_HOME` but
 // for the changes of `options`.
-spawn_command :: fn(argv: string[*], options: RunOptions) -> ChildProcess | ProcessError {
+spawn_command :: fn(argv: string[], options: RunOptions) -> ChildProcess | ProcessError {
     changes: [string, string | null][*]: [[HOME_VARIABLE, null]]
     spawned :: SpawnOptions { .cwd = options.cwd, .env = changes + options.env }
     return spawn_interactive(argv, spawned)
@@ -141,7 +141,7 @@ spawn_command :: fn(argv: string[*], options: RunOptions) -> ChildProcess | Proc
 /// @error          `ProcessError` when it cannot be launched, a signal ends it
 ///                 or it outlives `options.timeout`.
 export run_command :: fn(
-    argv: string[*],
+    argv: string[],
     options: RunOptions = RunOptions {},
 ) -> ProcessResult | ProcessError {
     child :: spawn_command(argv, options) else return child
@@ -296,7 +296,7 @@ export ran_of :: fn(ran: ProcessResult | ProcessError) -> Ran {
 /// @param source  the program built.
 /// @return        the path of the binary.
 /// @error         `ProcessError` when the build fails, its stderr in the message.
-export build_binary :: fn(name: string, flags: string[*], source: string) -> string | ProcessError {
+export build_binary :: fn(name: string, flags: string[], source: string) -> string | ProcessError {
     binary :: executable_path("${scratch_dir(name)}/${name}")
     argv :: ["build"] + flags + ["--out=${binary}", source]
     built :: succeeded(run_vader(argv, RunOptions { .timeout = LONG_TIMEOUT }))
@@ -431,7 +431,7 @@ export stale_vader :: fn() -> string | null {
 /// @param roots   the folders it is built from, those of them that exist.
 /// @return        the path of that file; null when none is newer, or when
 ///                `binary` cannot be read.
-export newer_source :: fn(binary: string, roots: string[*]) -> string | null {
+export newer_source :: fn(binary: string, roots: string[]) -> string | null {
     built :: modification_time(binary) else return null
     for root in roots {
         walker :: walk(root) else continue

@@ -34,7 +34,7 @@ import "toolchain/span"
 // Whether a callee with these `candidates` names a fn with 2+ overloads: the only
 // shape where an argument's enum prefix is load-bearing, and where `pick_overload`
 // picks.
-has_overloads :: fn(candidates: FnCandidate[*] | null) = candidates != null && candidates.len() >= 2
+has_overloads :: fn(candidates: FnCandidate[] | null) = candidates != null && candidates.len() >= 2
 
 // Inspect the callee : when it names a fn with 2+ overloads (`candidates`, from
 // `overload_candidates`), a bare name or a namespace member (`M.max`), pre-walk
@@ -42,7 +42,7 @@ has_overloads :: fn(candidates: FnCandidate[*] | null) = candidates != null && c
 // initial type when there is nothing to pick or none match.
 pick_overload :: fn(
     c: AST.CallExpr,
-    candidates: FnCandidate[*] | null,
+    candidates: FnCandidate[] | null,
     initial: Type,
     typed: TypedProgram,
     diags: Diagnostic[*],
@@ -73,7 +73,7 @@ OverloadPick :: struct {
 // `Into`: `Into` is considered only when no overload takes it as it is.
 best_overload :: fn(
     c: AST.CallExpr,
-    candidates: FnCandidate[*],
+    candidates: FnCandidate[],
     arg0: Type,
     typed: TypedProgram,
 ) -> OverloadPick | null {
@@ -90,7 +90,7 @@ best_overload :: fn(
 // `arg0` becomes through its `Into` toward the param (`argument_in_slot`).
 ranked_overload :: fn(
     c: AST.CallExpr,
-    candidates: FnCandidate[*],
+    candidates: FnCandidate[],
     arg0: Type,
     converting: bool,
     typed: TypedProgram,
@@ -272,7 +272,7 @@ ArgPick :: struct {
 /// @param sigs   the members' signatures ; one that is no `FnType` is skipped.
 /// @param arg    the type of the use site's first argument.
 /// @param arity  the use site's argument count, which an exact arity ranks above.
-pick_by_first_arg :: fn(sigs: Type[*], arg: Type, arity: i64, typed: TypedProgram) -> ArgPick {
+pick_by_first_arg :: fn(sigs: Type[], arg: Type, arity: i64, typed: TypedProgram) -> ArgPick {
     pick := ArgPick {}
     best_rank: i32 = -1
     for i in 0..<sigs.len() {
@@ -429,7 +429,7 @@ overload_specificity :: fn(arg0: Type, param0: Type, typed: TypedProgram) -> i32
 // The best `overload_specificity` the variants of a union parameter offer one
 // variant `av` of the argument : a variant it fits as it is, else a trait it
 // implements.
-variant_specificity :: fn(av: Type, variants: Type[*], typed: TypedProgram) -> i32 {
+variant_specificity :: fn(av: Type, variants: Type[], typed: TypedProgram) -> i32 {
     best: i32 = 0
     for pv in variants {
         if pv is TypeParamType {
@@ -512,7 +512,7 @@ default_argument_span :: fn(default: AST.Expr, c: AST.CallExpr) -> Span =
 // express `...rest`), or an error:
 // T3003 too many / positional-after-named, T3004 unknown name, T3005 missing
 // required, T3025 a named arg duplicating a filled slot.
-normalize_call_args :: fn(params: AST.FnParam[*], c: AST.CallExpr, diags: Diagnostic[*]) -> AST.CallArg[*] | null {
+normalize_call_args :: fn(params: AST.FnParam[], c: AST.CallExpr, diags: Diagnostic[*]) -> AST.CallArg[*] | null {
     for pr in params {
         if pr.variadic {
             return null
@@ -611,7 +611,7 @@ normalize_call_args :: fn(params: AST.FnParam[*], c: AST.CallExpr, diags: Diagno
 
 // Whether every argument of `args` sits at its parameter's position : unnamed, or
 // named after the parameter at its index.
-in_parameter_order :: fn(params: AST.FnParam[*], args: AST.CallArg[*]) -> bool {
+in_parameter_order :: fn(params: AST.FnParam[], args: AST.CallArg[]) -> bool {
     for i in 0..<args.len() {
         name :: args[i].name
         if name != null && name != params[i].name {
@@ -625,7 +625,7 @@ in_parameter_order :: fn(params: AST.FnParam[*], args: AST.CallArg[*]) -> bool {
 ///
 /// @param params  a function's parameters, in order.
 /// @param name    the name looked for.
-export param_index_by_name :: fn(params: AST.FnParam[*], name: string) -> i64 | null {
+export param_index_by_name :: fn(params: AST.FnParam[], name: string) -> i64 | null {
     for i in 0..<params.len() {
         if params[i].name == name {
             return i
@@ -1188,7 +1188,7 @@ converts_into_runs :: fn(
     value: AST.Expr,
     src: Type,
     target: Type,
-    runs: Interval[*],
+    runs: Interval[],
     diags: Diagnostic[*],
 ) -> bool {
     literal :: int_literal_i64(value)
@@ -1308,7 +1308,7 @@ ufcs_generic_signature :: fn(callee: AST.Expr, callee_ty: Type, typed: TypedProg
 reject_ufcs_receiver_at_instance :: fn(
     c: AST.CallExpr,
     bindings: Map<i32, Type>,
-    unsolved: Symbol[*],
+    unsolved: Symbol[],
     typed: TypedProgram,
     diags: Diagnostic[*],
 ) -> void {

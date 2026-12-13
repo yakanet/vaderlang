@@ -180,7 +180,7 @@ export prepare_document :: fn(self: SharedAnalysis, id: string, overlay: Map<str
 /// read again before an analysis reads them.
 ///
 /// @param ids  module ids of the load.
-export mark_changed :: fn(self: SharedAnalysis, ids: string[*]) -> void {
+export mark_changed :: fn(self: SharedAnalysis, ids: string[]) -> void {
     marked :: ids.clone()
     marked.push_all(readers_of(self.load, ids))
     self.stale.add_all(marked)
@@ -200,7 +200,7 @@ export mark_changed :: fn(self: SharedAnalysis, ids: string[*]) -> void {
 export join :: fn(
     self: SharedAnalysis,
     entry_path: string,
-    include_path_flags: string[*],
+    include_path_flags: string[],
     overlay: Map<string, string>,
 ) -> string | null {
     id :: add_document(self.load, entry_path, include_path_flags, overlay) else return null

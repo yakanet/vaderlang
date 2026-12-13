@@ -240,7 +240,7 @@ box_call :: fn(class: string, type_index: i32, value: CExpression) -> CExpressio
 /// @param types  the module type table.
 /// @param val    the stack class to find a tag for.
 /// @return       the BcType index, or `0` if absent.
-export class_tag_of :: fn(types: BcType[*], val: ValType) -> i32 {
+export class_tag_of :: fn(types: BcType[], val: ValType) -> i32 {
     exact :: scalar_type_index(types, val)
     if exact != null {
         return exact
@@ -263,14 +263,14 @@ export class_tag_of :: fn(types: BcType[*], val: ValType) -> i32 {
 /// tag is its stack class's own BcType index (`class_tag_of`). Used by
 /// `coerce_expr` when widening a primitive into a `ref` / `any` slot (fn-arg
 /// boxing, dispatcher result wrapping).
-box_expr_unknown :: fn(types: BcType[*], value: CExpression, val: ValType) -> CExpression =
+box_expr_unknown :: fn(types: BcType[], value: CExpression, val: ValType) -> CExpression =
     box_expr(value, val, class_tag_of(types, val))
 
 
 /// True when the type at `type_index` is exactly the scalar of class
 /// `slot_val` : the compile-time answer for `type_check` on a value held in
 /// a scalar slot (no runtime tag to inspect).
-export class_matches_type :: fn(types: BcType[*], slot_val: ValType, type_index: i32) -> bool {
+export class_matches_type :: fn(types: BcType[], slot_val: ValType, type_index: i32) -> bool {
     t :: types[type_index]
     if t is BcScalar { return t.val == slot_val }
     return false
@@ -286,7 +286,7 @@ export class_matches_type :: fn(types: BcType[*], slot_val: ValType, type_index:
 /// @param from   its current stack class.
 /// @param to     the destination stack class.
 /// @return       an expression of `to`'s storage type.
-coerce_expr :: fn(types: BcType[*], value: CExpression, from: ValType, to: ValType) -> CExpression {
+coerce_expr :: fn(types: BcType[], value: CExpression, from: ValType, to: ValType) -> CExpression {
     if from == to { return value }
     // Erasure boundary: `.Ref` is a raw `void*`, `.Any`/`.Null` are boxes.
     // Narrow a boxed dynamic value (or `null`) into a raw concrete ref.
@@ -328,7 +328,7 @@ scalar_cast :: fn(value: CExpression, from: ValType, to: ValType) -> CExpression
 /// verbatim : the op's typed C operator drives any width / signedness
 /// conversion implicitly (and re-casting it would add noise without changing
 /// behaviour). Used by `push_binop` / `push_cmp` / `push_unop` / `push_eager`.
-coerce_operand :: fn(types: BcType[*], value: CExpression, from: ValType, to: ValType) -> CExpression {
+coerce_operand :: fn(types: BcType[], value: CExpression, from: ValType, to: ValType) -> CExpression {
     if is_ref_val(from) { return coerce_expr(types, value, from, to) }
     return value
 }
@@ -353,7 +353,7 @@ export is_ref_val :: fn(v: ValType) -> bool = v == .Ref || v == .Any
 /// Stack value class of the field / slot whose `BcType` lives at
 /// `type_index` in `types`. The field-store / field-read / arg paths use it
 /// to spell the C-storage type of a struct field.
-export val_type_of_field :: fn(types: BcType[*], type_index: i32) -> ValType =
+export val_type_of_field :: fn(types: BcType[], type_index: i32) -> ValType =
     class_of_row(types[type_index])
 
 /// Canonical C identifier for a `BcStruct` slot. Format is

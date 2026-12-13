@@ -85,7 +85,7 @@ export did_change :: fn(uri: string, version: i64, text: string) -> string =
 /// @param uri      the URI of the document.
 /// @param version  its version after the changes.
 /// @param changes  each change, as JSON: a `ranged` one, or a whole text.
-export did_change_by :: fn(uri: string, version: i64, changes: string[*]) -> string {
+export did_change_by :: fn(uri: string, version: i64, changes: string[]) -> string {
     document :: """{"uri":${quoted(uri)},"version":${version}}"""
     return notification(
         "textDocument/didChange",
@@ -117,15 +117,15 @@ publishes_for :: fn(message: JsonValue, uri: string) -> bool =
 code_of :: fn(diagnostic: JsonValue) -> string = string_member(diagnostic, "code") else ""
 
 // The diagnostics of `diagnostics` a resolver or a typecheck reports.
-errors :: fn(diagnostics: JsonValue[*]) -> JsonValue[*] =
+errors :: fn(diagnostics: JsonValue[]) -> JsonValue[*] =
     diagnostics.filter((d) -> code_of(d).starts_with("R") || code_of(d).starts_with("T")).collect()
 
 // The diagnostics of `diagnostics` whose code is `code`.
-coded :: fn(diagnostics: JsonValue[*], code: string) -> JsonValue[*] =
+coded :: fn(diagnostics: JsonValue[], code: string) -> JsonValue[*] =
     diagnostics.filter((d) -> code_of(d) == code).collect()
 
 // The codes of `diagnostics`, in order.
-codes :: fn(diagnostics: JsonValue[*]) -> string = diagnostics.map(code_of).collect().join(" ")
+codes :: fn(diagnostics: JsonValue[]) -> string = diagnostics.map(code_of).collect().join(" ")
 
 // ---- one document, every request at once ---------------------------------
 
@@ -212,7 +212,7 @@ export Project :: struct {
 export drive :: fn(
     name: string,
     source: string,
-    queries: Query[*],
+    queries: Query[],
     project: Project = Project {},
 ) -> JsonValue[*] {
     dir :: scratch_dir("lsp_${name}")
@@ -243,7 +243,7 @@ export drive :: fn(
 ///
 /// @param dir    the folder of the project.
 /// @param files  the files written.
-export write_files :: fn(dir: string, files: [string, string][*]) -> void {
+export write_files :: fn(dir: string, files: [string, string][]) -> void {
     for file in files {
         path :: "${dir}/${file.0}"
         assert_succeeds(create_dir(to_path(path).parent()))
@@ -285,7 +285,7 @@ range_json :: fn(start: Spot, end: Spot) -> string =
 ///
 /// @param messages  what the server sent.
 /// @param id        the id of the request.
-export result_of :: fn(messages: JsonValue[*], id: i64) -> JsonValue {
+export result_of :: fn(messages: JsonValue[], id: i64) -> JsonValue {
     for message in messages {
         if answers(message, id) {
             return member(message, "result") else JsonNull {}
@@ -374,14 +374,14 @@ export display_spot :: fn(spot: Spot) -> string = "${spot.line}:${spot.character
 ///
 /// @param value  a message, or a part of one.
 /// @param path   the members leading to the position, `["range", "start"]` say.
-export position_at :: fn(value: JsonValue, path: string[*]) -> string =
+export position_at :: fn(value: JsonValue, path: string[]) -> string =
     "${int_at(value, path + ["line"])}:${int_at(value, path + ["character"])}"
 
 /// The range at `path` in `value`, as `<line>:<character>-<line>:<character>`.
 ///
 /// @param value  a message, or a part of one.
 /// @param path   the members leading to the range, `[]` for `value` itself.
-export range_at :: fn(value: JsonValue, path: string[*]) -> string =
+export range_at :: fn(value: JsonValue, path: string[]) -> string =
     "${position_at(value, path + ["start"])}-${position_at(value, path + ["end"])}"
 
 /// Where the range of `item`, a location or a text edit, starts, as
@@ -395,7 +395,7 @@ export start_of :: fn(item: JsonValue) -> string = position_at(item, ["range", "
 ///
 /// @param entry  the file dumped, relative to the repository.
 /// @param flags  the options given before it.
-export bytecode_dump :: fn(entry: string, flags: string[*] = []) -> string {
+export bytecode_dump :: fn(entry: string, flags: string[] = []) -> string {
     argv :: ["dump", "--stage=bytecode"] + flags + [entry]
     dumped :: succeeded(run_vader(argv, RunOptions { .timeout = LONG_TIMEOUT }))
         else panic(dumped.message())

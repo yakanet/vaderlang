@@ -42,7 +42,7 @@ sum_of :: fn(w: i32[]) -> i32 {
 // A fused source evaluated at compile time.
 ODD_SQUARES :: @comptime squares(5).filter(odd).count()
 
-show :: fn(label: string, xs: i32[*]) -> void {
+show :: fn(label: string, xs: i32[]) -> void {
     out := "${label}:"
     for x in xs {
         out = "${out} ${x}"

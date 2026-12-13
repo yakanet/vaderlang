@@ -9,7 +9,7 @@ import "std/console"
 
 add_u8 :: fn(a: u8, b: u8) -> u8 = a +% b
 
-main :: fn(argv: string[*]) -> i32 {
+main :: fn(argv: string[]) -> i32 {
     a :: u8(argv.len() + 199)
     b: u8: 100
     println("u8 sum: ${a +% b}")

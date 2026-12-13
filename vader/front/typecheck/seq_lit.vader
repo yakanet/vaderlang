@@ -123,7 +123,7 @@ infer_against_tuple :: fn(
 // Whether every element type fits its slot of `tup`, a trait slot through an impl,
 // none of which names a type parameter : generic inference pins those from the
 // elements.
-fits_tuple_slots :: fn(elem_types: Type[*], tup: TupleType, typed: TypedProgram) -> bool {
+fits_tuple_slots :: fn(elem_types: Type[], tup: TupleType, typed: TypedProgram) -> bool {
     for i in 0..<elem_types.len() {
         slot :: tup.elements[i]
         if type_contains_type_param(slot) || !fits_or_implements(elem_types[i], slot, typed) {
@@ -209,10 +209,10 @@ walk_elements :: fn(
     return out
 }
 
-default_each :: fn(types: Type[*]) -> Type[*] = types.map((t) -> default_if_free(t)).collect()
+default_each :: fn(types: Type[]) -> Type[*] = types.map((t) -> default_if_free(t)).collect()
 
 // Same type, the rule `union_of` merges variants by.
-all_same_type :: fn(types: Type[*]) -> bool {
+all_same_type :: fn(types: Type[]) -> bool {
     for t in types {
         if !equals_type(t, types[0]) {
             return false

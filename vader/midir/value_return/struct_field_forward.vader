@@ -92,7 +92,7 @@ forward_struct_fields_in_fn :: fn(fn_: CFGFunction) -> CFGFunction {
 // A predecessor not yet walked (a back edge, on the first round) contributes
 // nothing, which costs coverage on that round and is recovered by the next.
 join_of_predecessors :: fn(
-    preds: BlockId[*][*], exits: Map<i32, Map<i32, LocalId[*]>>, id: BlockId,
+    preds: BlockId[*][], exits: Map<i32, Map<i32, LocalId[*]>>, id: BlockId,
 ) -> Map<i32, LocalId[*]> {
     fresh :: Map<i32, LocalId[*]> {}
     if i64(id) !in 0..<preds.len() {
@@ -127,7 +127,7 @@ join_of_predecessors :: fn(
 // The intra-block walk, starting from `built` rather than from nothing. Mutates
 // `built` so the caller can hand it to a single successor.
 forward_block_with :: fn(
-    instrs: Instruction[*], built: Map<i32, LocalId[*]>,
+    instrs: Instruction[], built: Map<i32, LocalId[*]>,
 ) -> Instruction[*] {
     out: Instruction[*]: []
     for ins in instrs {

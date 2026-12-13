@@ -38,7 +38,7 @@ check_door :: fn(
     ctx: TaskCtx,
     body: TaskBody,
     door: Door,
-    escaping: Span[*],
+    escaping: Span[],
     out: TaskFault[*],
     seen: Set<string>,
 ) -> void {
@@ -190,7 +190,7 @@ add_line :: fn(lines: i32[*], line: i32, anchor: i32) -> void {
 
 // The task's touch that `s` clashes with, the strongest first: a write, a keep,
 // then a read ; null when they do not clash.
-strongest_clash :: fn(task: Touch[*], s: Touch) -> Touch | null {
+strongest_clash :: fn(task: Touch[], s: Touch) -> Touch | null {
     found: Touch | null = null
     for t in task {
         if t.root != s.root || (t.kind == .Read && s.kind == .Read) {
@@ -231,7 +231,7 @@ keep_outermost :: fn(
     ctx: TaskCtx,
     body: TaskBody,
     door: Door,
-    candidates: Candidate[*],
+    candidates: Candidate[],
     out: TaskFault[*],
     seen: Set<string>,
 ) -> void {
@@ -313,7 +313,7 @@ clash :: fn(
     t: Touch,
     s: Touch,
     join: JoinPoint | null,
-    also: i32[*],
+    also: i32[],
 ) -> TaskFault {
     place :: ctx.place_of(body, s.root, s.path)
     task :: task_label(door)
@@ -362,7 +362,7 @@ task_label :: fn(door: Door) -> string {
 
 // The writes of `task`, one per place: a write below another of the same root is
 // the outer one's.
-outermost_writes :: fn(task: Touch[*]) -> Touch[*] {
+outermost_writes :: fn(task: Touch[]) -> Touch[*] {
     out: Touch[*]: []
     for t in task {
         if t.kind != .Write {
@@ -383,7 +383,7 @@ outermost_writes :: fn(task: Touch[*]) -> Touch[*] {
 
 // `writes` in groups of one root each, written through one callee, in the order
 // they come.
-by_root_and_callee :: fn(writes: Touch[*]) -> Touch[*][*] {
+by_root_and_callee :: fn(writes: Touch[]) -> Touch[*][*] {
     groups: Touch[*][*]: []
     for t in writes {
         group :: groups.find((g) -> g[0].root == t.root && g[0].by == t.by)
@@ -443,7 +443,7 @@ check_rebinds :: fn(
     body: TaskBody,
     door: Door,
     region: Region,
-    escaping: Span[*],
+    escaping: Span[],
     out: TaskFault[*],
     seen: Set<string>,
 ) -> void {

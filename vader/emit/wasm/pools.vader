@@ -70,7 +70,7 @@ data_storage :: fn(
 // A storage of `storage` holding `values`.
 storage_of_values :: fn(
     ctx: ModuleCtx,
-    values: Bc.BcDataValue[*],
+    values: Bc.BcDataValue[],
     storage: WasmStorageType,
     function: string,
 ) -> WasmExpression | WasmUnsupported {
@@ -95,7 +95,7 @@ storage_of_values :: fn(
 // the storage's width: no code per element, and no bound on their count.
 scalar_storage :: fn(
     ctx: ModuleCtx,
-    values: Bc.BcDataValue[*],
+    values: Bc.BcDataValue[],
     storage: WasmStorageType,
     function: string,
 ) -> WasmExpression | WasmUnsupported {

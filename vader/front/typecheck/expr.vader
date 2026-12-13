@@ -401,7 +401,7 @@ has_display :: fn(t: Type, typed: TypedProgram) -> bool = match t {
     is TupleType | FnType | TypeMetaType -> false
 }
 
-all_display :: fn(types: Type[*], typed: TypedProgram) -> bool {
+all_display :: fn(types: Type[], typed: TypedProgram) -> bool {
     for t in types {
         if !has_display(t, typed) {
             return false

@@ -307,7 +307,7 @@ chosen_entries :: fn(session: BuildSession) -> ManifestEntry[*] | null {
 
 // The files not delivered yet, marking them delivered as it goes. Empty when the
 // module has nothing new.
-undelivered_files :: fn(files: SourceFile[*], delivered: Set<string>) -> SourceFile[*] {
+undelivered_files :: fn(files: SourceFile[], delivered: Set<string>) -> SourceFile[*] {
     fresh: SourceFile[*]: []
     for f in files {
         if delivered.add(f.path) {

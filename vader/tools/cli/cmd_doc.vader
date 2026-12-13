@@ -242,7 +242,7 @@ refresh_data :: fn(inputs: Doc.DocInputs, home: string, out_dir: string) -> Refr
 }
 
 // The lines that say the modules of `left_out` are left out.
-left_out_lines :: fn(left_out: string[*]) -> string[*] =
+left_out_lines :: fn(left_out: string[]) -> string[*] =
     left_out.map((line: string) -> "vader doc: ${line}, left out").collect()
 
 // The project of `vader doc` and the entry its load starts from: the project of

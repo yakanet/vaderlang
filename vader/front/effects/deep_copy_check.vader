@@ -95,7 +95,7 @@ tuple_path :: fn(walk: FunctionSearch, t: TupleType) -> string | null {
 
 // The first of `variants` that can hold a function value: a union holds one of
 // them, and the path is the same.
-first_path :: fn(walk: FunctionSearch, variants: Type[*]) -> string | null {
+first_path :: fn(walk: FunctionSearch, variants: Type[]) -> string | null {
     for v in variants {
         found :: walk.function_path(v) else continue
         return found

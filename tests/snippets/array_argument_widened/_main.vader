@@ -26,7 +26,7 @@ Square implements Shape {
     area :: fn(self) -> i32 = self.s * self.s
 }
 
-total :: fn(shapes: Shape[*]) -> i32 {
+total :: fn(shapes: Shape[]) -> i32 {
     sum := 0
     for s in shapes {
         sum += s.area()
@@ -34,7 +34,7 @@ total :: fn(shapes: Shape[*]) -> i32 {
     return sum
 }
 
-present :: fn(xs: (Circle | null)[*]) -> i32 {
+present :: fn(xs: (Circle | null)[]) -> i32 {
     n := 0
     for x in xs {
         if x != null {
@@ -44,7 +44,7 @@ present :: fn(xs: (Circle | null)[*]) -> i32 {
     return n
 }
 
-rows_present :: fn(rows: (Circle | null)[*][*]) -> i32 {
+rows_present :: fn(rows: (Circle | null)[*][]) -> i32 {
     n := 0
     for row in rows {
         n += present(row)

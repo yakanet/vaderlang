@@ -9,10 +9,10 @@
   snippet.Square.area :: fn(self: Square) -> i32 {  // snippet$Square$Shape$area
       self.s * self.s
   }
-  snippet.total :: fn(shapes: Shape[*]) -> i32 {  // snippet$total
+  snippet.total :: fn(shapes: Shape[]) -> i32 {  // snippet$total
       sum: i32 = 0
       {
-          __for_arr_0: Shape[*] = shapes
+          __for_arr_0: Shape[] = shapes
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -24,10 +24,10 @@
       }
       return sum
   }
-  snippet.present :: fn(xs: (Circle | null)[*]) -> i32 {  // snippet$present
+  snippet.present :: fn(xs: (Circle | null)[]) -> i32 {  // snippet$present
       n: i32 = 0
       {
-          __for_arr_0: (Circle | null)[*] = xs
+          __for_arr_0: (Circle | null)[] = xs
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -41,10 +41,10 @@
       }
       return n
   }
-  snippet.rows_present :: fn(rows: (Circle | null)[*][*]) -> i32 {  // snippet$rows_present
+  snippet.rows_present :: fn(rows: (Circle | null)[*][]) -> i32 {  // snippet$rows_present
       n: i32 = 0
       {
-          __for_arr_0: (Circle | null)[*][*] = rows
+          __for_arr_0: (Circle | null)[*][] = rows
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -79,7 +79,7 @@
       std.console.println<string>({
           __buf_6: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
           __off_7: i64 = 0
-          __off_7 = std.core.write_int(__buf_6, __off_7, snippet.rows_present([circles, circles] :Circle[*][*]))
+          __off_7 = std.core.write_int(__buf_6, __off_7, snippet.rows_present([circles, circles] :Circle[*][]))
           std.core.finish_buffer(__buf_6, __off_7)
       } :string)
       mixed: Shape[*] = [Circle { .r = 1 }, Square { .s = 4 }] :Shape[*]
@@ -92,7 +92,7 @@
       std.console.println<string>({
           __buf_10: Buffer = std_core$Intrinsic$new_byte_buffer(i64(20))
           __off_11: i64 = 0
-          __off_11 = std.core.write_int(__buf_10, __off_11, snippet.total([Square { .s = 3 }] :Shape[*]))
+          __off_11 = std.core.write_int(__buf_10, __off_11, snippet.total([Square { .s = 3 }] :Shape[]))
           std.core.finish_buffer(__buf_10, __off_11)
       } :string)
       return 0

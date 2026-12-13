@@ -111,13 +111,13 @@ local :: fn(frame: HelperFrame, t: WasmValType) -> i32 {
 }
 
 // The instructions of `body`, the locals they take added to `frame`.
-flatten :: fn(frame: HelperFrame, body: WasmExpression[*]) -> WasmInstr[*] {
+flatten :: fn(frame: HelperFrame, body: WasmExpression[]) -> WasmInstr[*] {
     out: WasmInstr[*]: []
     out.push_body(frame, body)
     return out
 }
 
-push_body :: fn(out: WasmInstr[*], frame: HelperFrame, body: WasmExpression[*]) -> void {
+push_body :: fn(out: WasmInstr[*], frame: HelperFrame, body: WasmExpression[]) -> void {
     for e in body {
         out.push_expression(frame, e)
     }
@@ -189,7 +189,7 @@ fill_tree_helper :: fn(
     ctx: ModuleCtx,
     index: i32,
     frame: HelperFrame,
-    body: WasmExpression[*],
+    body: WasmExpression[],
 ) -> void {
     instructions :: flatten(frame, body)
     ctx.fill_helper(index, frame.locals, instructions)
@@ -210,7 +210,7 @@ define_tree_helper :: fn(
     ctx: ModuleCtx,
     key: string,
     frame: HelperFrame,
-    body: WasmExpression[*],
+    body: WasmExpression[],
 ) -> i32 {
     instructions :: flatten(frame, body)
     return ctx.define_helper(key, frame.signature, frame.locals, instructions)
@@ -529,7 +529,7 @@ when_else :: fn(
 
 // `body` inside a `try_table` that catches the exception of the tag `tag`: what
 // it throws of `tag` lands past the scope around it.
-catching :: fn(tag: i32, body: WasmExpression[*]) -> WasmExpression {
+catching :: fn(tag: i32, body: WasmExpression[]) -> WasmExpression {
     opened: WasmExpression[*]: [
         apply(Plain { .op = .Block }, []),
         apply(TryTable { .tag }, []),

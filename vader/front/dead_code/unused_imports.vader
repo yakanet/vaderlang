@@ -115,7 +115,7 @@ is_shown :: fn(shown: Set<string> | null, id: string) -> bool {
 
 // The names the declarations `decls` of one file write, its imports left out: a
 // name bound by an import is not a use of it.
-names_written :: fn(decls: AST.Decl[*]) -> Set<string> {
+names_written :: fn(decls: AST.Decl[]) -> Set<string> {
     written: string[*]: []
     for d in decls {
         if d !is AST.ImportDecl {
@@ -172,7 +172,7 @@ impls_run :: fn(
 // Note what the node `n` runs, when one of `tables` holds a site at it.
 note_site :: fn(
     n: AST.Node,
-    tables: Map<i64, Callee>[*],
+    tables: Map<i64, Callee>[],
     module_of_file: Map<string, string>,
     run: ImplsRun,
 ) -> AST.Walk {

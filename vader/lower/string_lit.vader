@@ -114,7 +114,7 @@ fold_literal_runs :: fn(operands: LoweredExpr[*], span: Span) -> LoweredExpr[*] 
 // drop, or two adjacent literals to merge. The shape a `${}` lowers to
 // (`"x=" + v + ", y=" + w`) has neither, so it keeps its own operand array and
 // the fold costs one scan instead of a fresh array plus a copy per leaf.
-has_foldable_leaf :: fn(operands: LoweredExpr[*]) -> bool {
+has_foldable_leaf :: fn(operands: LoweredExpr[]) -> bool {
     after_literal := false
     for op in operands {
         if op is LoweredStringLit {
@@ -132,7 +132,7 @@ has_foldable_leaf :: fn(operands: LoweredExpr[*]) -> bool {
 // Append `lit`'s bytes to `out`'s trailing leaf when that leaf is itself a
 // literal, and report whether it happened. The merged span covers the whole run,
 // so a diagnostic on the folded value still points at every part the user wrote.
-merge_into_literal_tail :: fn(out: LoweredExpr[*], lit: LoweredStringLit) -> bool {
+merge_into_literal_tail :: fn(out: LoweredExpr[], lit: LoweredStringLit) -> bool {
     last :: out.len()
     if last == 0 {
         return false
@@ -341,7 +341,7 @@ writes_directly :: fn(k: WriterKind) = k == .Signed || k == .Unsigned || k == .B
 
 // The index of the last part bound to a local ahead of the buffer (a string, a
 // `${Display}`), 0 when there is none : no part precedes it then.
-last_bound_part :: fn(kinds: WriterKind[*]) -> i64 {
+last_bound_part :: fn(kinds: WriterKind[]) -> i64 {
     last: i64 = 0
     for i in 0..<kinds.len() {
         if kinds[i] == .Str || kinds[i] == .Display {

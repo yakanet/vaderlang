@@ -347,7 +347,7 @@ name_of :: fn(walk: UseWalk, id: i64) -> string {
 
 // R2041 for the declaration `u`, which `steps` lead to from a root: at the
 // deepest use the project writes, the uses past it and the declaration related.
-uncovered_use :: fn(u: UncoveredDecl, steps: UseStep[*]) -> Diagnostic {
+uncovered_use :: fn(u: UncoveredDecl, steps: UseStep[]) -> Diagnostic {
     d :: u.decl
     detail :: "`${d.name}` has no body for `${u.target}` and no general body ; "
         + "its `@target` bodies cover ${u.covered} ; ${display_way(steps)}"
@@ -372,7 +372,7 @@ uncovered_use :: fn(u: UncoveredDecl, steps: UseStep[*]) -> Diagnostic {
 
 // The index of the step the diagnostic points at: the deepest use the project
 // writes, else the deepest use written ; null for none.
-primary_step :: fn(steps: UseStep[*]) -> i64 | null {
+primary_step :: fn(steps: UseStep[]) -> i64 | null {
     deepest: i64 | null = null
     deepest_in_project: i64 | null = null
     for i in 0..<steps.len() {
@@ -392,7 +392,7 @@ primary_step :: fn(steps: UseStep[*]) -> i64 | null {
 }
 
 // The way from a root to the declaration, as a message says it.
-display_way :: fn(steps: UseStep[*]) -> string {
+display_way :: fn(steps: UseStep[]) -> string {
     if steps.is_empty() {
         return "it is a root of the program"
     }

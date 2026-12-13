@@ -152,12 +152,12 @@ write_form :: fn(w: DeclWriter, form: string, span: Span) -> void {
     w.write_span(span)
 }
 
-write_exprs :: fn(w: DeclWriter, exprs: AST.Expr[*]) -> void = w.write_list(exprs, write_expr)
+write_exprs :: fn(w: DeclWriter, exprs: AST.Expr[]) -> void = w.write_list(exprs, write_expr)
 
 write_optional_expr :: fn(w: DeclWriter, e: AST.Expr | null) -> void =
     w.write_optional(e, write_expr)
 
-write_string_parts :: fn(w: DeclWriter, parts: AST.StringLitPart[*]) -> void =
+write_string_parts :: fn(w: DeclWriter, parts: AST.StringLitPart[]) -> void =
     w.write_list(parts, write_string_part)
 
 write_string_part :: fn(w: DeclWriter, part: AST.StringLitPart) -> void {
@@ -170,7 +170,7 @@ write_string_part :: fn(w: DeclWriter, part: AST.StringLitPart) -> void {
     }
 }
 
-write_call_args :: fn(w: DeclWriter, args: AST.CallArg[*]) -> void =
+write_call_args :: fn(w: DeclWriter, args: AST.CallArg[]) -> void =
     w.write_list(args, write_call_arg)
 
 write_call_arg :: fn(w: DeclWriter, a: AST.CallArg) -> void {
@@ -184,7 +184,7 @@ write_call_arg :: fn(w: DeclWriter, a: AST.CallArg) -> void {
 }
 
 // The items of a struct literal, or the data of an enum variant.
-write_struct_items :: fn(w: DeclWriter, items: AST.StructLitItem[*]) -> void =
+write_struct_items :: fn(w: DeclWriter, items: AST.StructLitItem[]) -> void =
     w.write_list(items, write_struct_item)
 
 write_struct_item :: fn(w: DeclWriter, item: AST.StructLitItem) -> void {

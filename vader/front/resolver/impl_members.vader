@@ -137,7 +137,7 @@ check_short_impl_arity :: fn(
 /// True when `decls` declares at least one impl.
 ///
 /// @param decls  the declarations of one file.
-export has_impl_decl :: fn(decls: AST.Decl[*]) -> bool = !decls.filter_is<AST.ImplDecl>().is_empty()
+export has_impl_decl :: fn(decls: AST.Decl[]) -> bool = !decls.filter_is<AST.ImplDecl>().is_empty()
 
 // The declaration of the trait an impl in `loaded` names. Runs before the
 // resolver, so it walks the scope the resolver will build : `scope`

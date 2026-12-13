@@ -285,7 +285,7 @@ without_trait_arms :: fn(pattern: Type, actual: Type, typed: TypedProgram) -> Ty
 // variable another lambda's parameter waits on. A round that binds nothing ends
 // them ; each other one binds a variable, so there are at most as many rounds as
 // variables.
-solve_through_lambdas :: fn(ctx: CallInference, lambdas: i64[*]) -> void {
+solve_through_lambdas :: fn(ctx: CallInference, lambdas: i64[]) -> void {
     if !lambda_slot_open(ctx, lambdas) {
         return
     }
@@ -381,7 +381,7 @@ unify_struct_to_trait_infer :: fn(
 
 // Whether a lambda argument's parameter still names a variable of this call that a
 // round over the lambdas could bind, or one only a free literal solved.
-lambda_slot_open :: fn(ctx: CallInference, lambdas: i64[*]) -> bool {
+lambda_slot_open :: fn(ctx: CallInference, lambdas: i64[]) -> bool {
     for i in lambdas {
         slot :: zonk(ctx.inst.params[i], ctx.solutions)
         if any_type(slot, is_free_numeric) {
@@ -407,7 +407,7 @@ solved_count :: fn(ctx: CallInference) -> i64 {
 }
 
 // Whether `t` names one of `params`.
-names_any :: fn(t: Type, params: Symbol[*]) -> bool {
+names_any :: fn(t: Type, params: Symbol[]) -> bool {
     if params.len() == 0 {
         return false
     }
@@ -422,7 +422,7 @@ names_any :: fn(t: Type, params: Symbol[*]) -> bool {
 // which T3003 / T3005 already name, and on an argument already reported (`?`),
 // which may be the one that would have bound it.
 report_unsolved :: fn(
-    c: AST.CallExpr, unsolved: Symbol[*], callee_ty: FnType, arg_types: Type[*], diags: Diagnostic[*],
+    c: AST.CallExpr, unsolved: Symbol[], callee_ty: FnType, arg_types: Type[], diags: Diagnostic[*],
 ) -> void {
     if unsolved.len() == 0 || arg_types.len() != callee_ty.params.len() {
         return

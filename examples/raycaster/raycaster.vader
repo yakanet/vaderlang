@@ -262,7 +262,7 @@ lower_case :: fn(code: i32) -> char {
 // The phase after this frame's keys and `typed` characters: from the title,
 // Enter plays and Escape leaves; Escape pauses the game, and from the pause plays
 // on, or Q leaves.
-next_phase :: fn(phase: Phase, typed: char[*]) -> Phase {
+next_phase :: fn(phase: Phase, typed: char[]) -> Phase {
     match phase {
         .Title   -> {
             if is_key_pressed(.Enter)  { return .Playing }
@@ -296,7 +296,7 @@ use_cursor_for :: fn(phase: Phase) -> void {
 // then the doors, the zombies and the player's own clocks.
 //
 // @param noises  what the player hears, appended to.
-play :: fn(level: Level, player: Player, seconds: f64, typed: char[*], noises: Noise[*]) -> void {
+play :: fn(level: Level, player: Player, seconds: f64, typed: char[], noises: Noise[*]) -> void {
     if player.health > 0 {
         steer(player, level, seconds)
         player.collect(level, noises)

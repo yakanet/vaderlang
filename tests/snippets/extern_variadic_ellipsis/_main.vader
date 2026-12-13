@@ -20,7 +20,7 @@ format_ints :: fn(
     b: i32,
 ) -> i32
 
-format_pair :: fn(buf: u8[*], size: u64, a: i32, b: i32) -> i32 =
+format_pair :: fn(buf: u8[], size: u64, a: i32, b: i32) -> i32 =
     format_ints(buf, size, "%d|%d", a, b)
 
 @extern(PROCESS, "format_into")
@@ -30,7 +30,7 @@ format_real :: fn(@c(.Writes, length = size) buf: u8[], size: u64, format: strin
 format_plain :: fn(@c(.Writes, length = size) buf: u8[], size: u64, format: string, ...) -> i32
 
 // The text C wrote: `written` bytes of `buf`.
-text_of :: fn(buf: u8[*], written: i32) -> string = bytes_to_string(buf[0..<i64(written)])
+text_of :: fn(buf: u8[], written: i32) -> string = bytes_to_string(buf[0..<i64(written)])
 
 main :: fn() -> i32 {
     buf: u8[*]: [0] * 32

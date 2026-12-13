@@ -50,7 +50,7 @@ Slot :: struct {
 
 // Take indices of `cases` from `queue` until it is closed, run each case on the
 // slot's worker, and tell `events` what happens.
-serve :: fn(slot: Slot, cases: Case[*], queue: Channel<i64>, events: Channel<Progress>) -> void {
+serve :: fn(slot: Slot, cases: Case[], queue: Channel<i64>, events: Channel<Progress>) -> void {
     for i in queue {
         run_case(slot, cases[i], events)
     }

@@ -44,7 +44,7 @@ c_bytes :: fn(address: i64, length: i64) -> u8[*] {
 // `address`, each a number, `bool` or `char` C wrote at its own width: what
 // `c_elements_at` returns. `count` is not negative.
 elements_at :: fn(
-    types: bc.BcType[*],
+    types: bc.BcType[],
     array_type: i32,
     address: i64,
     count: i64,

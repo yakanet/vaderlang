@@ -144,7 +144,7 @@ stage_line :: fn(stage: ListedStage) -> string {
     return line.to_string()
 }
 
-displayed_givens :: fn(givens: Given[*]) -> string = givens.map(display_given).collect().join(", ")
+displayed_givens :: fn(givens: Given[]) -> string = givens.map(display_given).collect().join(", ")
 
 // A decorator a stage reads or writes: `@displayable`, or `@Greeting of `app``.
 display_given :: fn(given: Given) -> string = match given {
@@ -193,7 +193,7 @@ resolution_json :: fn(resolution: Resolution) -> Json.JsonValue {
 // the decorators it reads (`given`) and writes (`generates`), each a `decorator`
 // and, when a module declares it, its `module`, and whether a body stage of its
 // name follows it (`bodies`).
-stages_json :: fn(stages: ListedStage[*]) -> Json.JsonValue {
+stages_json :: fn(stages: ListedStage[]) -> Json.JsonValue {
     items: Json.JsonValue[*]: []
     for stage in stages {
         item :: Map<string, Json.JsonValue> {}
@@ -208,7 +208,7 @@ stages_json :: fn(stages: ListedStage[*]) -> Json.JsonValue {
 
 // The decorators of `givens` in the JSON report, each its `decorator`, then the
 // `module` that declares it, none for the compiler's.
-givens_json :: fn(givens: Given[*]) -> Json.JsonValue {
+givens_json :: fn(givens: Given[]) -> Json.JsonValue {
     items: Json.JsonValue[*]: []
     for given in givens {
         item :: Map<string, Json.JsonValue> {}
@@ -224,7 +224,7 @@ givens_json :: fn(givens: Given[*]) -> Json.JsonValue {
 }
 
 // `paths` as a JSON array, what the project writes for each under `label`.
-paths_json :: fn(paths: ResolvedPath[*], label: string) -> Json.JsonValue {
+paths_json :: fn(paths: ResolvedPath[], label: string) -> Json.JsonValue {
     items: Json.JsonValue[*]: []
     for p in paths {
         item :: Map<string, Json.JsonValue> {}

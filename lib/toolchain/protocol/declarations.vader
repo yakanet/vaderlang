@@ -37,7 +37,7 @@ import "toolchain/span"
 ///
 /// @param decls  the declarations, in the order of the module's files ; each
 ///               one `crosses`.
-export encode_declarations :: fn(decls: AST.Decl[*]) -> string {
+export encode_declarations :: fn(decls: AST.Decl[]) -> string {
     out :: StringBuilder {}
     out.write_declarations(decls)
     return out.to_string()
@@ -53,7 +53,7 @@ DeclWriter :: struct {
 // `names` renames the files the spans name, a file it leaves out keeping its own.
 write_declarations :: fn(
     out: StringBuilder,
-    decls: AST.Decl[*],
+    decls: AST.Decl[],
     names: Map<string, string> = Map<string, string> {},
 ) -> void {
     w :: DeclWriter {}
@@ -64,7 +64,7 @@ write_declarations :: fn(
 
 // The decorators above the `module` line of a module's files, then its
 // declarations: one table of files for both.
-write_module :: fn(out: StringBuilder, decorators: AST.Decorator[*], decls: AST.Decl[*]) -> void {
+write_module :: fn(out: StringBuilder, decorators: AST.Decorator[], decls: AST.Decl[]) -> void {
     w :: DeclWriter {}
     w.write_decorators(decorators)
     w.write_list(decls, write_decl)
@@ -73,7 +73,7 @@ write_module :: fn(out: StringBuilder, decorators: AST.Decorator[*], decls: AST.
 }
 
 // A list: its count, then each item as `item` writes it.
-write_list :: fn<T>(w: DeclWriter, items: T[*], item: fn(DeclWriter, T) -> void) -> void {
+write_list :: fn<T>(w: DeclWriter, items: T[], item: fn(DeclWriter, T) -> void) -> void {
     w.out.write_integer(items.len())
     for x in items {
         item(w, x)
@@ -116,7 +116,7 @@ write_head :: fn(
     name: string,
     name_span: Span,
     visibility: AST.Visibility,
-    decorators: AST.Decorator[*],
+    decorators: AST.Decorator[],
 ) -> void {
     w.write_span(span)
     w.out.write_field(name)
@@ -126,7 +126,7 @@ write_head :: fn(
 }
 
 // The decorators written above a declaration, a field or a parameter.
-write_decorators :: fn(w: DeclWriter, decorators: AST.Decorator[*]) -> void =
+write_decorators :: fn(w: DeclWriter, decorators: AST.Decorator[]) -> void =
     w.write_list(decorators, write_decorator)
 
 write_decorator :: fn(w: DeclWriter, dec: AST.Decorator) -> void {
@@ -195,7 +195,7 @@ write_ellipsis :: fn(w: DeclWriter, ellipsis: AST.Ellipsis) -> void {
 }
 
 // The parameters of a function or a lambda.
-write_params :: fn(w: DeclWriter, params: AST.FnParam[*]) -> void = w.write_list(params, write_param)
+write_params :: fn(w: DeclWriter, params: AST.FnParam[]) -> void = w.write_list(params, write_param)
 
 write_param :: fn(w: DeclWriter, p: AST.FnParam) -> void {
     w.write_span(p.span)
@@ -242,7 +242,7 @@ write_impl :: fn(w: DeclWriter, d: AST.ImplDecl) -> void {
     w.write_members(d.members)
 }
 
-write_members :: fn(w: DeclWriter, members: AST.FnDecl[*]) -> void {
+write_members :: fn(w: DeclWriter, members: AST.FnDecl[]) -> void {
     written :: members.filter((m: AST.FnDecl) -> !AST.is_compiler_made(m)).collect()
     w.write_list(written, write_function)
 }
@@ -270,7 +270,7 @@ write_assert :: fn(w: DeclWriter, d: AST.AssertDecl) -> void {
     w.write_optional_span(d.message_span)
 }
 
-write_type_params :: fn(w: DeclWriter, params: AST.TypeParam[*]) -> void =
+write_type_params :: fn(w: DeclWriter, params: AST.TypeParam[]) -> void =
     w.write_list(params, write_type_param)
 
 write_type_param :: fn(w: DeclWriter, p: AST.TypeParam) -> void {

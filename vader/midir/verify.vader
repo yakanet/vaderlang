@@ -70,7 +70,7 @@ build_cfg_resolution :: fn(project: CFGProject) -> CfgResolution {
 }
 
 // The type of each of `params`, in order.
-param_types :: fn(params: CFGParam[*]) -> Type[*] {
+param_types :: fn(params: CFGParam[]) -> Type[*] {
     out: Type[*]: []
     for p in params {
         out.push(p.type)
@@ -258,7 +258,7 @@ check_return_storage :: fn(check: StorageCheck, t: TermReturn) -> void {
 }
 
 // Each of `values` against the slot of `slots` at its position, where known.
-check_values :: fn(check: StorageCheck, values: LocalId[*], slots: Type[*], span: Span) -> void {
+check_values :: fn(check: StorageCheck, values: LocalId[], slots: Type[], span: Span) -> void {
     for i in 0..<values.len() {
         check_slot(check, values[i], type_at(slots, i), span)
     }
@@ -531,7 +531,7 @@ fn_value_kind :: fn(ins: InstrFnRef | InstrFnAddr | InstrMakeClosure) = match in
 
 // Whether every value the terminator names is `never`: the result of a
 // divergent call, which produces nothing to hand back.
-returns_only_never :: fn(function: CFGFunction, values: LocalId[*]) -> bool {
+returns_only_never :: fn(function: CFGFunction, values: LocalId[]) -> bool {
     for v in values {
         if i64(v) !in 0..<function.locals.len() {
             return false

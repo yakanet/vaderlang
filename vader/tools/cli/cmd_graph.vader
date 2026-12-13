@@ -137,7 +137,7 @@ collect_graph :: fn(loaded: LoadedProject, include_all: bool) -> GraphNode[*] {
 /// @param nodes   the graph, already filtered and sorted.
 /// @param format  which syntax to emit.
 /// @return        the full document, no trailing newline.
-render_graph :: fn(nodes: GraphNode[*], format: GraphFormat) -> string =
+render_graph :: fn(nodes: GraphNode[], format: GraphFormat) -> string =
     if format == .Dot { render_dot(nodes) } else { render_mermaid(nodes) }
 
 // Mermaid node ids must be identifier-ish, so `vader/lower` becomes
@@ -147,7 +147,7 @@ mermaid_id :: fn(name: string) -> string = name.replace_all("/", "_").replace_al
 // Top-to-bottom, not left-to-right: a dependency graph is read as layers, and
 // module names are wide enough that `LR` spends its width on labels rather than
 // on depth.
-render_mermaid :: fn(nodes: GraphNode[*]) -> string {
+render_mermaid :: fn(nodes: GraphNode[]) -> string {
     sb :: StringBuilder {}
     sb.append("graph TB\n")
     for n in nodes {
@@ -162,7 +162,7 @@ render_mermaid :: fn(nodes: GraphNode[*]) -> string {
     return sb.to_string().trim_suffix("\n")
 }
 
-render_dot :: fn(nodes: GraphNode[*]) -> string {
+render_dot :: fn(nodes: GraphNode[]) -> string {
     sb :: StringBuilder {}
     sb.append("digraph modules {\n")
     sb.append("    rankdir=TB;\n")

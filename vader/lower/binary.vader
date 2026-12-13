@@ -134,7 +134,7 @@ holds_type :: fn(ctx: FnLowerCtx, held: Type, check: Type) -> bool | null = matc
     is FreeIntType | FreeFloatType | FreeCharType -> null
 }
 
-holds_some_variant :: fn(ctx: FnLowerCtx, held: Type, variants: Type[*]) -> bool | null {
+holds_some_variant :: fn(ctx: FnLowerCtx, held: Type, variants: Type[]) -> bool | null {
     for variant in variants {
         answer :: holds_type(ctx, held, variant) else return null
         if answer {

@@ -107,7 +107,7 @@ find_module_id :: fn(project: LoadedProject, name: string) -> string | null {
 ///                        list (`FileImports.excludes`): skipped here.
 export seed_wildcard_exports :: fn(
     root: Map<string, Symbol>, name_index: Map<string, LoadedModule>,
-    wildcard_paths: string[*], excludes: Map<string, string[*]>,
+    wildcard_paths: string[], excludes: Map<string, string[*]>,
 ) -> void {
     for path in wildcard_paths {
         target :: name_index[path] else continue
@@ -137,7 +137,7 @@ export wildcard_exposable :: fn(k: SymbolKind) -> bool = k == .Fn
 ///
 /// @param sym      an export of the wildcard-imported module.
 /// @param dropped  the names the import's modifier list drops ; null for none.
-export wildcard_exposes :: fn(sym: Symbol, dropped: string[*] | null) -> bool {
+export wildcard_exposes :: fn(sym: Symbol, dropped: string[] | null) -> bool {
     // The compiler's decorators are never values: they would take `test` or
     // `target` from every program.
     if !wildcard_exposable(sym.kind) || sym.visibility != .Public || is_compiler_decorator_symbol(sym) {
@@ -157,7 +157,7 @@ export wildcard_exposes :: fn(sym: Symbol, dropped: string[*] | null) -> bool {
 /// unqualified reference actually resolves to one of these ambiguous names.
 export wildcard_ambiguities :: fn(
     name_index: Map<string, LoadedModule>,
-    wildcard_paths: string[*],
+    wildcard_paths: string[],
     excludes: Map<string, string[*]>,
     base: Map<string, Symbol>,
 ) -> Map<string, string[*]> {
@@ -210,7 +210,7 @@ function_clashes :: fn(
 
 // True when every module of `mods` exports `name` as a function.
 exports_only_functions :: fn(
-    name_index: Map<string, LoadedModule>, mods: string[*], name: string,
+    name_index: Map<string, LoadedModule>, mods: string[], name: string,
 ) -> bool {
     for path in mods {
         target :: name_index[path] else continue

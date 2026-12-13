@@ -140,7 +140,7 @@ narrow_for_binding :: fn(typed: TypedProgram, sym_id: i32, static_ty: Type) -> T
 /// `fields` must be ordered root-to-leaf. The `#` separator avoids
 /// collisions with `.`-prefixed identifiers and field names like `0`
 /// (tuple positional access).
-chain_key :: fn(root_sym_id: i32, fields: string[*]) -> string {
+chain_key :: fn(root_sym_id: i32, fields: string[]) -> string {
     key := "${root_sym_id}"
     for f in fields {
         key = "${key}#${f}"

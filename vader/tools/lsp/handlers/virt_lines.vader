@@ -56,7 +56,7 @@ line_words :: fn(text: string, start: i64) -> Range<i64>[*] {
 
 // The index of the word `cursor` falls inside, or null when it is on a blank, a
 // comment, or past the code.
-word_at :: fn(words: Range<i64>[*], cursor: i64) -> i64 | null {
+word_at :: fn(words: Range<i64>[], cursor: i64) -> i64 | null {
     for i in 0..<words.len() {
         if cursor in words[i] {
             return i

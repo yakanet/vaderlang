@@ -23,8 +23,8 @@ import "vader/core/bytecode"
 /// @param new_len     length of the rewritten body.
 /// @return            a fresh debug table of length `new_len`.
 remap_debug :: fn(
-    old_debug: (DebugPos | null)[*],
-    old_to_new: i32[*],
+    old_debug: (DebugPos | null)[],
+    old_to_new: i32[],
     new_len: i64,
 ) -> (DebugPos | null)[*] {
     // `old_debug` and `old_to_new` are always parallel to the old body (both
@@ -49,7 +49,7 @@ remap_debug :: fn(
 /// that forgets leaves a stale number behind; the emitter checks the hint
 /// against the array it actually pops and declines to lift on a mismatch, so the
 /// cost of forgetting is a missed optimisation, not a miscompile.
-remap_push_cache_slot :: fn(op: Op, remap: i32[*]) -> Op {
+remap_push_cache_slot :: fn(op: Op, remap: i32[]) -> Op {
     if !(op is ArrayPush) {
         return op
     }

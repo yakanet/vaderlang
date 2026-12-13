@@ -75,7 +75,7 @@ export expr_under :: fn(cursor: TypedCursor) -> AST.Expr | null =
 /// @param typed  the typed program (a node only matches if it carries a type).
 /// @return       the innermost typed expression at the cursor, or `null`.
 export find_expr_at :: fn(
-    decls: AST.Decl[*],
+    decls: AST.Decl[],
     line: i32,
     col: i32,
     typed: TypedProgram,
@@ -99,7 +99,7 @@ export find_expr_at :: fn(
 /// @param typed    the typed program (a node only matches if it carries a type).
 /// @return         the receiver expression, or `null`.
 export find_receiver_before_dot :: fn(
-    decls: AST.Decl[*],
+    decls: AST.Decl[],
     line: i32,
     dot_col: i32,
     typed: TypedProgram,
@@ -124,7 +124,7 @@ FindState :: struct {
 // Shared driver behind `find_expr_at` / `find_receiver_before_dot` : walks
 // `decls`, keeping the best expression under `mode` (see `consider_expr`).
 find_expr_with_mode :: fn(
-    decls: AST.Decl[*],
+    decls: AST.Decl[],
     line: i32,
     col: i32,
     mode: FindMode,
@@ -204,7 +204,7 @@ improves :: fn(sp: Span, st: FindState) -> bool {
 ///               `local_types` for a destructuring slot.
 /// @return       the binding's inferred type, or `null`.
 export find_binding_rhs_type_at :: fn(
-    decls: AST.Decl[*],
+    decls: AST.Decl[],
     line: i32,
     col: i32,
     typed: TypedProgram,
@@ -353,7 +353,7 @@ leaf_type_at :: fn(b: AST.LetBinding, typed: TypedProgram, line: i32, col: i32) 
 /// @param col    1-based cursor column.
 /// @return       the innermost enclosing `AST.CallExpr`, or `null`.
 export find_enclosing_call :: fn(
-    decls: AST.Decl[*],
+    decls: AST.Decl[],
     line: i32,
     col: i32,
 ) -> AST.CallExpr | null {
@@ -378,7 +378,7 @@ export find_enclosing_call :: fn(
 /// @param line   1-based cursor line.
 /// @param col    1-based cursor column.
 /// @return       the containing expressions, innermost (smallest span) first.
-export enclosing_exprs :: fn(decls: AST.Decl[*], line: i32, col: i32) -> AST.Expr[*] {
+export enclosing_exprs :: fn(decls: AST.Decl[], line: i32, col: i32) -> AST.Expr[*] {
     st :: EncloseState { .line, .col }
     walk_enclosing(decls, st)
     return st.acc
@@ -398,7 +398,7 @@ EncloseState :: struct {
 /// @param decls  the file's top-level declarations to descend.
 /// @param line   1-based cursor line.
 /// @param col    1-based cursor column.
-export enclosing_spans :: fn(decls: AST.Decl[*], line: i32, col: i32) -> Span[*] {
+export enclosing_spans :: fn(decls: AST.Decl[], line: i32, col: i32) -> Span[*] {
     st :: EncloseState { .line, .col }
     walk_enclosing(decls, st)
     out: Span[*]: []
@@ -411,7 +411,7 @@ export enclosing_spans :: fn(decls: AST.Decl[*], line: i32, col: i32) -> Span[*]
 
 // A node is recorded once its children are, so both chains come out innermost
 // first.
-walk_enclosing :: fn(decls: AST.Decl[*], st: EncloseState) -> void {
+walk_enclosing :: fn(decls: AST.Decl[], st: EncloseState) -> void {
     for d in decls {
         AST.inspect(d, enclosing_step, (n) -> record_enclosing(n, st))
     }

@@ -19,7 +19,7 @@ setting :: fn(key: string) -> i32 | null {
 resolve :: fn(key: string) -> i32 = setting(key) else 0
 
 // `else continue` : skip missing entries while scanning for the first present one.
-first_present :: fn(keys: string[*]) -> i32 {
+first_present :: fn(keys: string[]) -> i32 {
     for k in keys {
         value :: setting(k) else continue
         return value
@@ -28,7 +28,7 @@ first_present :: fn(keys: string[*]) -> i32 {
 }
 
 // `else break` : stop the running sum at the first missing entry.
-sum_prefix :: fn(keys: string[*]) -> i32 {
+sum_prefix :: fn(keys: string[]) -> i32 {
     total: i32 = 0
     for k in keys {
         total += setting(k) else break
@@ -42,7 +42,7 @@ required :: fn(key: string) -> i32 {
 }
 
 // `else { block }` : run side effects, then diverge.
-count_missing :: fn(keys: string[*]) -> i32 {
+count_missing :: fn(keys: string[]) -> i32 {
     missing: i32 = 0
     for k in keys {
         present :: setting(k) else {

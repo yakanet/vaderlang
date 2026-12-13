@@ -200,7 +200,7 @@ lesser_upper :: fn(a: Interval, b: Interval) -> Interval {
 /// @param set      disjoint closed intervals, the least first.
 /// @param removed  a closed interval.
 /// @return         the intervals left, disjoint, the least first.
-export interval_remove :: fn(set: Interval[*], removed: Interval) -> Interval[*] {
+export interval_remove :: fn(set: Interval[], removed: Interval) -> Interval[*] {
     out: Interval[*]: []
     for part in set {
         met :: interval_meet(part, removed) else {

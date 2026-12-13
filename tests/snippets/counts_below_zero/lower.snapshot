@@ -1,7 +1,7 @@
 # Lower
 
 ## snippet
-  snippet.main :: fn(argv: string[*]) -> i32 {  // snippet$main
+  snippet.main :: fn(argv: string[]) -> i32 {  // snippet$main
       below: i64 = i64(@array.len(argv)) - i64(2)
       xs: i32[*] = [10, 20, 30] :i32[*]
       std.console.println<string>({

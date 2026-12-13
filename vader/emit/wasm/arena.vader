@@ -334,7 +334,7 @@ room_for :: fn(ctx: ModuleCtx, t: WitType) -> WasmExpression =
 
 // `body`, then the arena taken back to where it was before it: what `body` takes
 // in the arena is handed back.
-arena_scope :: fn(ctx: ModuleCtx, frame: HelperFrame, body: WasmExpression[*]) -> WasmExpression[*] {
+arena_scope :: fn(ctx: ModuleCtx, frame: HelperFrame, body: WasmExpression[]) -> WasmExpression[*] {
     block :: frame.local(.I32)
     mark :: frame.local(.I32)
     out: WasmExpression[*]: [

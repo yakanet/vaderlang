@@ -22,7 +22,7 @@ AST :: import "toolchain/ast"
 /// @param decl         a function declaration.
 /// @param params       the type of each of its parameters, as declared.
 /// @param return_type  its result, as declared, or the type of its call.
-export crosses_a_resource :: fn(decl: AST.FnDecl, params: Type[*], return_type: Type) -> bool {
+export crosses_a_resource :: fn(decl: AST.FnDecl, params: Type[], return_type: Type) -> bool {
     if !AST.has_compiler_decorator(decl.decorators, .Extern) {
         return false
     }
@@ -55,7 +55,7 @@ export resource_kind :: fn(t: Type) -> DistinctType | null {
 /// @param diags        receives T3079 for a parameter, T3050 for the result.
 export check_resource_marks :: fn(
     decl: AST.FnDecl,
-    params: Type[*],
+    params: Type[],
     return_type: Type,
     diags: Diagnostic[*],
 ) -> void {
@@ -89,7 +89,7 @@ export check_resource_marks :: fn(
 
 // What is wrong with the `invalid` among `decorators`, written where C hands out
 // `handed` (`void` where it hands out nothing), or null.
-invalid_fault :: fn(decorators: AST.Decorator[*], handed: Type) -> string | null {
+invalid_fault :: fn(decorators: AST.Decorator[], handed: Type) -> string | null {
     if AST.c_field(decorators, "invalid") == null {
         return null
     }

@@ -10,7 +10,7 @@ import "toolchain/build"
 
 VERSION :: "1.4.2"
 
-build :: fn(args: string[*]) -> i32 {
+build :: fn(args: string[]) -> i32 {
     ctx :: new_build_context(args)
     ctx.add_entry("app", "src/main.vader")
     ctx.emit_module("gen/version", "export VERSION :: \"${VERSION}\"\n")

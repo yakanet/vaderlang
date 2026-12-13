@@ -347,7 +347,7 @@ export driver_payload :: fn(frame: DriverFrame) -> string {
     return out.to_string()
 }
 
-write_specs :: fn(out: StringBuilder, specs: SourceSpec[*]) -> void {
+write_specs :: fn(out: StringBuilder, specs: SourceSpec[]) -> void {
     out.write_integer(specs.len())
     for spec in specs {
         out.write_field(spec.name)
@@ -388,7 +388,7 @@ export decode_stage_plan :: fn(text: string) -> StagePlan | ProtocolError {
     return StagePlan { .sources, .bodies }
 }
 
-write_reports :: fn(out: StringBuilder, reports: ReportFrame[*]) -> void {
+write_reports :: fn(out: StringBuilder, reports: ReportFrame[]) -> void {
     out.write_integer(reports.len())
     for report in reports {
         out.write_report(report)
@@ -403,7 +403,7 @@ write_report :: fn(out: StringBuilder, report: ReportFrame) -> void {
 
 // A decorator of the compiler as its name, one a module declares as the module
 // and the name.
-write_givens :: fn(out: StringBuilder, givens: Given[*]) -> void {
+write_givens :: fn(out: StringBuilder, givens: Given[]) -> void {
     out.write_integer(givens.len())
     for given in givens {
         if given is DecoratedWith {
@@ -424,7 +424,7 @@ write_field :: fn(out: StringBuilder, text: string) -> void {
 
 write_integer :: fn(out: StringBuilder, value: i64) -> void = out.write_field("${value}")
 
-write_strings :: fn(out: StringBuilder, texts: string[*]) -> void {
+write_strings :: fn(out: StringBuilder, texts: string[]) -> void {
     out.write_integer(texts.len())
     for t in texts {
         out.write_field(t)

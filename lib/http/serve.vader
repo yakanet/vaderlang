@@ -253,7 +253,7 @@ is_last :: fn(pace: Pace, taken: i64, began: Monotonic) -> bool {
 // Stop the connections of `serving`: those waiting for a request at once,
 // the others after the exchange they serve. They are waited for, `grace` in
 // all; `cut` ends those still served after it.
-wind_down :: fn(serving: Connection[*], grace: Duration | null) -> void {
+wind_down :: fn(serving: Connection[], grace: Duration | null) -> void {
     tasks: Task<void>[*]: []
     for connection in serving {
         halt(connection)
@@ -302,7 +302,7 @@ instant_in :: fn(timeout: Duration | null) -> Monotonic | null {
 // closed. All are cancelled first, so that they unwind together. A task
 // cancelled before it started runs nothing, its `defer` included: its stream
 // is closed here.
-cut :: fn(serving: Connection[*]) -> void {
+cut :: fn(serving: Connection[]) -> void {
     for connection in serving {
         connection.task.cancel()
     }

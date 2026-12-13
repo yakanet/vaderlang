@@ -188,7 +188,7 @@ export intro :: fn(title: string) -> void {
 ///
 /// @param title  the step, as a folded question would read.
 /// @param lines  shown under it, one per rail line.
-export note :: fn(title: string, lines: string[*]) -> void {
+export note :: fn(title: string, lines: string[]) -> void {
     g :: glyphs_on(.Stdout)
     println(TTY.gray(g.bar))
     println(on_rail(TTY.green(g.done), title))
@@ -368,7 +368,7 @@ render_step :: fn(
     tint: fn(string) -> string,
     glyph: string,
     question: string,
-    rows: string[*],
+    rows: string[],
     width: i32,
     g: Glyphs,
 ) -> string {
@@ -418,7 +418,7 @@ option_row :: fn(
 }
 
 // The widest label of `choices`, which their hints align after.
-label_width_of :: fn(choices: Choice[*]) -> i64 =
+label_width_of :: fn(choices: Choice[]) -> i64 =
     widest(choices.map((c: Choice) -> c.label).collect())
 
 // The marker of a radio option.
@@ -442,7 +442,7 @@ radio :: fn(on: bool, g: Glyphs) -> string {
 /// @return          the frame, newline-separated, with no trailing newline.
 render_select :: fn(
     question: string,
-    choices: Choice[*],
+    choices: Choice[],
     cursor: i64,
     width: i32,
     g: Glyphs,
@@ -467,7 +467,7 @@ render_select :: fn(
 /// @error           `.NoTerminal` when stdin is not interactive: name the flag
 ///                  to pass instead; `.Cancelled` on Escape or Ctrl-C;
 ///                  `.InputClosed` when input ends first.
-export select :: fn(question: string, choices: Choice[*]) -> i64 | PromptError {
+export select :: fn(question: string, choices: Choice[]) -> i64 | PromptError {
     if choices.len() == 0 {
         return no_terminal(question)
     }
@@ -527,8 +527,8 @@ pointer_at :: fn(under: bool, g: Glyphs) -> string {
 /// @param cursor   index of the option Space toggles.
 render_multiselect :: fn(
     question: string,
-    choices: Choice[*],
-    checked: bool[*],
+    choices: Choice[],
+    checked: bool[],
     cursor: i64,
     width: i32,
     g: Glyphs,
@@ -549,7 +549,7 @@ render_multiselect :: fn(
 ///
 /// @return the indices checked, in order; empty when none were.
 /// @error  as `select`.
-export multiselect :: fn(question: string, choices: Choice[*]) -> i64[*] | PromptError {
+export multiselect :: fn(question: string, choices: Choice[]) -> i64[*] | PromptError {
     if choices.len() == 0 {
         return no_terminal(question)
     }
@@ -575,7 +575,7 @@ export multiselect :: fn(question: string, choices: Choice[*]) -> i64[*] | Promp
 }
 
 /// The indices set in `checked`, in order.
-export checked_indices :: fn(checked: bool[*]) -> i64[*] {
+export checked_indices :: fn(checked: bool[]) -> i64[*] {
     out: i64[*]: []
     for i in 0..<checked.len() {
         if checked[i] {
@@ -586,7 +586,7 @@ export checked_indices :: fn(checked: bool[*]) -> i64[*] {
 }
 
 // The labels of the options at `indices`, as the folded step reads them back.
-checked_labels :: fn(choices: Choice[*], indices: i64[*]) -> string {
+checked_labels :: fn(choices: Choice[], indices: i64[]) -> string {
     if indices.len() == 0 {
         return "none"
     }

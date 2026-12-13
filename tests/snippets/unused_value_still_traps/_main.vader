@@ -6,14 +6,14 @@ module "snippet"
 
 import "std/console"
 
-case_of :: fn(argv: string[*]) -> string {
+case_of :: fn(argv: string[]) -> string {
     if argv.len() > 1 {
         return argv[1]
     }
     return "index"
 }
 
-main :: fn(argv: string[*]) -> i32 {
+main :: fn(argv: string[]) -> i32 {
     some :: i32(argv.len())
     // 0, and not a constant.
     zero :: some >> 4

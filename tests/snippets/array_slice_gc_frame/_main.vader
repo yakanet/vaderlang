@@ -11,7 +11,7 @@ import "std/console"
 
 Foo :: struct { v: i32 }
 
-leaf :: fn(x: Foo, arr: i32[*]) -> i32 {
+leaf :: fn(x: Foo, arr: i32[]) -> i32 {
     acc := 0
     for _ in 0..<5000 {
         s :: arr[0..<3]

@@ -82,7 +82,7 @@ with_spread :: fn(spreads: LiteralSpread[*] | null, spread: LiteralSpread) -> Li
 }
 
 // The last of `spreads` whose source holds the field `name`, null when none does.
-last_spread_holding :: fn(spreads: LiteralSpread[*] | null, name: string) -> LiteralSpread | null {
+last_spread_holding :: fn(spreads: LiteralSpread[] | null, name: string) -> LiteralSpread | null {
     listed :: spreads else return null
     found: LiteralSpread | null = null
     for spread in listed {
@@ -241,7 +241,7 @@ enum_type_or_unwrap :: fn(ctx: FnLowerCtx, type: Type) -> Type {
 // foreign struct decl) resolves its idents / expr-types against the right
 // module's tables instead of the construction site's. No-op (returns `ctx`)
 // when the module isn't in the project's typed set.
-ctx_in_owning_module :: fn(ctx: FnLowerCtx, module_id: string, decl: StructDecl, args: Type[*]) -> FnLowerCtx {
+ctx_in_owning_module :: fn(ctx: FnLowerCtx, module_id: string, decl: StructDecl, args: Type[]) -> FnLowerCtx {
     owner_typed :: ctx.project.evaluated.typed.modules[module_id] else return ctx
     // Thread the instance's type-args into the subst so a field DEFAULT that
     // references the struct's own type-param (`ekeys: K[] = []`) lowers with `K`
@@ -267,7 +267,7 @@ ctx_in_owning_module :: fn(ctx: FnLowerCtx, module_id: string, decl: StructDecl,
 build_struct_lit_fields :: fn(
     ctx: FnLowerCtx, type: Type,
     provided: Map<string, Expr>, lit: StructLitExpr,
-    spreads: LiteralSpread[*] | null,
+    spreads: LiteralSpread[] | null,
 ) -> LoweredStructLitField[*] {
     out: LoweredStructLitField[*]: []
     // `struct_backing` unwraps a struct-backed distinct newtype so declared-order
@@ -342,7 +342,7 @@ literal_field_type :: fn(ctx: FnLowerCtx, st: StructType, field: StructField) ->
 // site naming it. Panics on an unrecorded struct or a declared field with
 // neither a value nor a default: both are compiler invariants for a
 // synthesised build (fail loud, never a silent wrong-slot write).
-build_core_struct_lit :: fn(ctx: FnLowerCtx, type: Type, fields: LoweredStructLitField[*], span: Span) -> LoweredExpr {
+build_core_struct_lit :: fn(ctx: FnLowerCtx, type: Type, fields: LoweredStructLitField[], span: Span) -> LoweredExpr {
     st :: struct_backing(type) else panic("build_core_struct_lit: not a struct type")
     declared :: ctx.typed.struct_fields[st.symbol.id]
         else panic("build_core_struct_lit: struct fields not indexed for ${st.symbol.name}")
@@ -372,7 +372,7 @@ build_core_struct_lit :: fn(ctx: FnLowerCtx, type: Type, fields: LoweredStructLi
 
 // Linear lookup of a provided field by name: synthesised core structs have
 // only a handful of fields, so no map is warranted.
-find_lowered_field :: fn(fields: LoweredStructLitField[*], name: string) -> LoweredStructLitField | null {
+find_lowered_field :: fn(fields: LoweredStructLitField[], name: string) -> LoweredStructLitField | null {
     for f in fields {
         if f.name == name {
             return f

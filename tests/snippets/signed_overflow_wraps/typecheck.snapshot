@@ -3,7 +3,7 @@
 ## tests/snippets/signed_overflow_wraps
   FnDecl         grows                :: fn(i32) -> bool
   FnDecl         grows_wide           :: fn(i64) -> bool
-  FnDecl         main                 :: fn(string[*]) -> i32
+  FnDecl         main                 :: fn(string[]) -> i32
   expr 11:31    BinaryExpr     :: bool
   expr 11:31    BinaryExpr     :: i32
   expr 11:31    IdentExpr      :: i32
@@ -17,7 +17,7 @@
   expr 16:12    IdentExpr      :: type
   expr 16:16    CallExpr       :: i64
   expr 16:16    FieldExpr      :: fn() -> i64
-  expr 16:16    IdentExpr      :: string[*]
+  expr 16:16    IdentExpr      :: string[]
   expr 17:13    StringLitExpr  :: string
   expr 17:25    BinaryExpr     :: i32
   expr 17:25    IdentExpr      :: i32
@@ -62,7 +62,7 @@
   expr 30:17    BinaryExpr     :: i64
   expr 30:17    CallExpr       :: i64
   expr 30:17    FieldExpr      :: fn() -> i64
-  expr 30:17    IdentExpr      :: string[*]
+  expr 30:17    IdentExpr      :: string[]
   expr 31:13    StringLitExpr  :: string
   expr 31:25    BinaryExpr     :: i64
   expr 31:25    IdentExpr      :: i64

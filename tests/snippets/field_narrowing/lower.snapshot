@@ -6,7 +6,7 @@
   snippet.Decl :: struct { body: Block | null, name: string }  // snippet$Decl
   snippet.Inner :: struct { flag: i32 | null }  // snippet$Inner
   snippet.Outer :: struct { inner: Inner }  // snippet$Outer
-  snippet.count :: fn(items: i32[*]) -> i32 {  // snippet$count
+  snippet.count :: fn(items: i32[]) -> i32 {  // snippet$count
       i32(@array.len(items))
   }
   snippet.report :: fn(b: Bag) -> void {  // snippet$report

@@ -2,7 +2,7 @@
 
 ## tests/snippets/generic_param_over_wide_union
   FnDecl         describe             :: fn(i32 | string) -> string
-  FnDecl         first_present        :: fn((null | T)[*]) -> null | T
+  FnDecl         first_present        :: fn((null | T)[]) -> null | T
   FnDecl         main                 :: fn() -> i32
   FnDecl         or_zero              :: fn(null | T, T) -> T
   expr 14:45    IfExpr         :: string
@@ -13,7 +13,7 @@
   expr 14:66    IdentExpr      :: i32
   expr 14:79    StringLitExpr  :: string
   expr 14:86    IdentExpr      :: string
-  expr 17:14    IdentExpr      :: (null | T)[*]
+  expr 17:14    IdentExpr      :: (null | T)[]
   expr 18:12    BinaryExpr     :: bool
   expr 18:12    IdentExpr      :: null | T
   expr 18:9     IfExpr         :: void
@@ -34,7 +34,7 @@
   expr 30:9     CallExpr       :: void
   expr 30:9     IdentExpr      :: fn(T) -> void
   expr 32:10    CallExpr       :: i32 | null | string
-  expr 32:10    IdentExpr      :: fn((null | T)[*]) -> null | T
+  expr 32:10    IdentExpr      :: fn((null | T)[]) -> null | T
   expr 32:24    IdentExpr      :: (i32 | null | string)[*]
   expr 33:5     IfExpr         :: void
   expr 33:8     BinaryExpr     :: bool

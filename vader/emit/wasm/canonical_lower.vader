@@ -120,7 +120,7 @@ handle_store :: fn(l: Lower, type_id: i32) -> WasmExpression[*] | WasmUnsupporte
 // element lies.
 sequence_store :: fn(
     l: Lower,
-    types: WitType[*],
+    types: WitType[],
     type_id: i32,
 ) -> WasmExpression[*] | WasmUnsupported {
     held_struct :: sequence_struct(l.ctx, type_id, types, l.function) else return held_struct
@@ -194,7 +194,7 @@ scalar_flat_loads :: fn(s: WitScalar, address: WasmExpression) -> WasmExpression
 }
 
 sequence_flat_loads :: fn(
-    types: WitType[*],
+    types: WitType[],
     address: WasmExpression,
     function: string,
 ) -> WasmExpression[*] | WasmUnsupported {

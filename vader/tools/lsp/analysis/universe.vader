@@ -191,7 +191,7 @@ union_in_universe :: fn(universe: Universe, t: UnionType) -> Type | null {
 }
 
 // Each of `types` in the universe ; null when one of them is not.
-all_in_universe :: fn(universe: Universe, types: Type[*]) -> Type[*] | null {
+all_in_universe :: fn(universe: Universe, types: Type[]) -> Type[*] | null {
     out: Type[*]: []
     for t in types {
         out.push(in_universe(universe, t) else return null)
@@ -224,7 +224,7 @@ UNIVERSE_MODULE :: "lsp_universe"
 /// own: an alias brings no name into scope, so no two of them clash.
 ///
 /// @param modules  the modules imported, by name.
-export universe_source :: fn(modules: string[*]) -> string {
+export universe_source :: fn(modules: string[]) -> string {
     lines: string[*]: ["module \"${UNIVERSE_MODULE}\""]
     for i in 0..<modules.len() {
         lines.push("M${i} :: import \"${modules[i]}\"")

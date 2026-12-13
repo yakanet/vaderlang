@@ -286,7 +286,7 @@ build_ufcs_args :: fn(
     target: Expr,
     receiver: LoweredExpr,
     call: CallExpr,
-    params: Type[*],
+    params: Type[],
     first_slot: i64,
 ) -> LoweredExpr[*] {
     args: LoweredExpr[*]: []

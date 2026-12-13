@@ -58,7 +58,7 @@ LOOP :: next()
 
 next :: fn() -> i32 = LOOP + 1
 
-main :: fn(argv: string[*]) -> i32 {
+main :: fn(argv: string[]) -> i32 {
     first :: launch(() -> config())
     second :: launch(() -> config())
     println("${first.join()} ${second.join()} ${config()}")

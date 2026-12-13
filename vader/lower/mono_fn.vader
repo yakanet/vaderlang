@@ -28,7 +28,7 @@ import "vader/core/symbol"
 /// `std/json::write_object` body). The sort + erasure-dedup + push happens once
 /// in `flush_generic_fn_instances`.
 drain_generic_fn_instances :: fn(
-    typed: TypedProject, project_ctx: LowerProjectCtx, project: LoweredProject, diags: Diagnostic[*],
+    typed: TypedProject, project_ctx: LowerProjectCtx, project: LoweredProject, diags: Diagnostic[],
 ) -> void {
     // Transitive monomorphisation : lowering an instance body can register
     // *new* instances (`outer<T>` calling `inner<T>`) on the queue it drains,
@@ -137,7 +137,7 @@ pending_fn_instance_less :: fn(a: PendingFnInstance, b: PendingFnInstance) = com
 lower_generator_body :: fn(
     project_ctx: LowerProjectCtx, entry: MonoEntry, typed: TypedProgram,
     subst: Substitution, fn_decl: FnDecl, gen_body: BlockExpr,
-    params: LoweredParam[*], return_type: Type,
+    params: LoweredParam[], return_type: Type,
 ) -> LoweredBlock {
     gen_ctx :: new_fn_lower_ctx(project_ctx, entry, typed, subst, return_type)
     gen_ctx.in_generator = true
@@ -151,7 +151,7 @@ lower_generator_body :: fn(
 // those up. Returns null when the owner module / source decl is
 // missing.
 build_fn_instance_decl :: fn(
-    inst: GenericFnInstance, typed: TypedProject, project_ctx: LowerProjectCtx, diags: Diagnostic[*],
+    inst: GenericFnInstance, typed: TypedProject, project_ctx: LowerProjectCtx, diags: Diagnostic[],
 ) -> PendingFnInstance | null {
     // Bracket the synth_decls this instance's body lowering spawns (lambdas /
     // defers) so the push loop can drain exactly this window, see
@@ -271,7 +271,7 @@ InstanceFlavor :: enum { Mono, Mixed, Erased }
 // is checked before Mixed so an array-returning fn with a primitive arg stays
 // full-concrete.
 fn_instance_flavor :: fn(
-    impls: ImplRegistry, fn_decl: FnDecl, owner_typed: TypedProgram, type_args: Type[*],
+    impls: ImplRegistry, fn_decl: FnDecl, owner_typed: TypedProgram, type_args: Type[],
 ) -> InstanceFlavor {
     if owner_typed.fn_needs_concrete_instances[fn_decl.id] is bool
         || owner_typed.fn_observes_type_params[fn_decl.id] is bool {
@@ -291,7 +291,7 @@ fn_instance_flavor :: fn(
 // miss: safe, because an Erased instance resolves by symbol-id and never matches
 // on its mangle, so its suffix is irrelevant. The suffix the call site derives from
 // this MUST equal the flavor the materialiser computes for the same instance.
-call_site_fn_flavor :: fn(ctx: FnLowerCtx, fn_sym: Symbol, type_args: Type[*]) -> InstanceFlavor {
+call_site_fn_flavor :: fn(ctx: FnLowerCtx, fn_sym: Symbol, type_args: Type[]) -> InstanceFlavor {
     owner_typed :: ctx.project.typed.modules[fn_sym.module] else return .Erased
     fd :: owner_typed.fn_decls[fn_sym.id] else return .Erased
     return fn_instance_flavor(ctx.project.impls, fd, owner_typed, type_args)
@@ -323,7 +323,7 @@ instance_type_args :: fn(ctx: FnLowerCtx, fn_sym: Symbol, args: Type[*]) -> Type
 // `[string, Any]` reconcile on one body), else `mono_suffix`. Read by
 // `register_fn_instance_mangle`, which every generic call site goes through, so the
 // registered mangle and inst_key reconcile with the body.
-call_site_instance_suffix :: fn(ctx: FnLowerCtx, fn_sym: Symbol, concrete_args: Type[*]) -> string {
+call_site_instance_suffix :: fn(ctx: FnLowerCtx, fn_sym: Symbol, concrete_args: Type[]) -> string {
     if call_site_fn_flavor(ctx, fn_sym, concrete_args) == .Mixed {
         return mixed_any_suffix(ctx.project.impls, concrete_args)
     }
@@ -338,7 +338,7 @@ call_site_instance_suffix :: fn(ctx: FnLowerCtx, fn_sym: Symbol, concrete_args: 
 // `write_string_at` and other non-generic fns of non-entry modules are dropped
 // (only GENERIC instances are otherwise harvested).
 materialize_nongeneric_imported_fns :: fn(
-    typed: TypedProject, project_ctx: LowerProjectCtx, project: LoweredProject, diags: Diagnostic[*],
+    typed: TypedProject, project_ctx: LowerProjectCtx, project: LoweredProject, diags: Diagnostic[],
 ) -> void {
     // The queue grows while it drains: lowering one stdlib body can harvest
     // further non-generic stdlib fns it calls. The materialise<->surface
@@ -373,7 +373,7 @@ materialize_nongeneric_imported_fns :: fn(
 // `build_ident` emits `unreachable`, truncating the caller. Sibling of
 // `materialize_nongeneric_imported_fns`.
 materialize_nongeneric_imported_consts :: fn(
-    typed: TypedProject, project_ctx: LowerProjectCtx, project: LoweredProject, diags: Diagnostic[*],
+    typed: TypedProject, project_ctx: LowerProjectCtx, project: LoweredProject, diags: Diagnostic[],
 ) -> void {
     // The queue grows while it drains: lowering one const value can harvest
     // further stdlib fns / consts it references. A popped entry leaves the

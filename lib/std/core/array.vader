@@ -172,7 +172,7 @@ export is_permutation_of :: fn<T: Equals>(self: T[], other: T[]) -> bool {
 
 // The index of the first element of `other` equal to `item` that `matched` does not
 // mark yet ; null when there is none.
-first_unmatched :: fn<T: Equals>(other: T[], matched: bool[*], item: T) -> i64 | null {
+first_unmatched :: fn<T: Equals>(other: T[], matched: bool[], item: T) -> i64 | null {
     for i in 0..<other.len() {
         if !matched[i] && other[i] == item {
             return i

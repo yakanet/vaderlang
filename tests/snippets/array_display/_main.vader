@@ -14,7 +14,7 @@ Box<T> implements<T: Display> Display -> "Box ${self.value}"
 
 show :: fn<T: Display>(value: T) -> string = "<${value}>"
 
-listed :: fn<T: Display>(values: T[*]) -> string = "${values.len()}: ${values}"
+listed :: fn<T: Display>(values: T[]) -> string = "${values.len()}: ${values}"
 
 main :: fn() -> i32 {
     empty: i32[*]: []

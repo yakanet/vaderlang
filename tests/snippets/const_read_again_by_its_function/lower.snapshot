@@ -33,7 +33,7 @@
   snippet.next :: fn() -> i32 {  // snippet$next
       snippet.LOOP + 1
   }
-  snippet.main :: fn(argv: string[*]) -> i32 {  // snippet$main
+  snippet.main :: fn(argv: string[]) -> i32 {  // snippet$main
       total: i32 = 0
       {
           _: i32 = 0

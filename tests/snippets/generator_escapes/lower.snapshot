@@ -8,7 +8,7 @@
           .state = 5,
       }
   }
-  snippet.pairs :: fn(xs: i32[*], ys: i32[*]) -> Iterator<i32> {  // snippet$pairs
+  snippet.pairs :: fn(xs: i32[], ys: i32[]) -> Iterator<i32> {  // snippet$pairs
       return $genstate_pairs {
           .s0 = xs,
           .s1 = ys,
@@ -43,7 +43,7 @@
               }
           }
       }
-      p: Iterator<i32> = snippet.pairs([1, 2] :i32[*], [10, 20] :i32[*])
+      p: Iterator<i32> = snippet.pairs([1, 2] :i32[], [10, 20] :i32[])
       {
           __iter_4: Iterator<i32> = p
           for {
@@ -91,7 +91,7 @@
           }
       }
   }
-  snippet$$genstate_pairs :: struct { s0: i32[*], s1: i32[*], s2: i32[*], s3: i64, s4: i64, s5: i32, s6: i32[*], s7: i64, s8: i64, s9: i32, state: i32 }
+  snippet$$genstate_pairs :: struct { s0: i32[], s1: i32[], s2: i32[], s3: i64, s4: i64, s5: i32, s6: i32[], s7: i64, s8: i64, s9: i32, state: i32 }
   snippet$$genstate_pairs$Iterator$next :: fn(self: $genstate_pairs) -> i32 | Stop {
       dispatch$: for {
           if __self_6.state == 0 {

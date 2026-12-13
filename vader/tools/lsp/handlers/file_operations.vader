@@ -114,7 +114,7 @@ export handle_did_rename_files :: fn(state: ServerState, params: JsonValue) -> v
 hold_moved_edits :: fn(
     state: ServerState,
     changes: Map<string, JsonValue[*]>,
-    renamed: [string, string][*],
+    renamed: [string, string][],
 ) -> void {
     state.pending_moved_edits.clear()
     left: string[*]: []
@@ -276,8 +276,8 @@ is_under :: fn(path: string, root: string) -> bool = path == root || path.starts
 checked_name :: fn(
     state: ServerState,
     edits: FileEdits,
-    naming: IncludePath[*],
-    roots: IncludePath[*],
+    naming: IncludePath[],
+    roots: IncludePath[],
     folder: string,
     leaving: string,
 ) -> string | null {
@@ -299,7 +299,7 @@ checked_name :: fn(
 // Rewrite each import of a module `renamed` holds, under `roots`, to its new
 // name.
 rewrite_imports :: fn(
-    state: ServerState, edits: FileEdits, roots: IncludePath[*], renamed: Map<string, string>,
+    state: ServerState, edits: FileEdits, roots: IncludePath[], renamed: Map<string, string>,
 ) -> void {
     if renamed.is_empty() {
         return
@@ -346,7 +346,7 @@ move_files :: fn(state: ServerState, edits: FileEdits, move: FileMove) -> void {
 // The module the folder `folder` holds, or will hold once files move there from
 // `leaving`: the one its files declare, else the one `checked_name` gives it.
 target_module :: fn(
-    state: ServerState, edits: FileEdits, roots: IncludePath[*], folder: string, leaving: string,
+    state: ServerState, edits: FileEdits, roots: IncludePath[], folder: string, leaving: string,
 ) -> string | null {
     declared :: declared_module(state, folder)
     if declared != null {
@@ -389,7 +389,7 @@ uses_across :: fn(
     move: FileMove,
     from: string,
     to: string,
-    roots: IncludePath[*],
+    roots: IncludePath[],
 ) -> UsesAcross {
     out :: UsesAcross {}
     wide :: state.check_with_modules(move.files[0], modules_spelling(state, roots, from))
