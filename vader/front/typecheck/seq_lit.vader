@@ -141,7 +141,7 @@ infer_against_array :: fn(
 ) -> Type {
     elem_types :: walk_elements(e, arr.element, typed, diags)
     if arr.kind == .Fixed && e.elements.len() != arr.length {
-        detail :: "expected ${arr.length} elements for `${display_type(arr)}`, got ${e.elements.len()}"
+        detail :: fixed_length_mismatch(arr, e.elements.len())
         diags.push(typecheck_error(.TypeMismatch, e.span, detail))
         return arr
     }
@@ -166,6 +166,10 @@ infer_against_array :: fn(
     }
     return ArrayType { ...arr, .element = actual }
 }
+
+// The detail of a `T[N]` initialised with `got` elements.
+fixed_length_mismatch :: fn(arr: ArrayType, got: i64) =
+    "expected ${arr.length} elements for `${display_type(arr)}`, got ${got}"
 
 // The element `E` of an `Iterator<E>` slot : an array literal reaches it as an
 // `E[]`, so its elements, an empty literal's included, take `E`, a type parameter

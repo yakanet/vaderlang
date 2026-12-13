@@ -1,0 +1,2 @@
+[7:28] error[T3001] type mismatch: the count of a repetition that fills `u8[4]` is an integer literal
+[8:22] error[T3001] type mismatch: expected 3 elements for `u8[3]`, got 4

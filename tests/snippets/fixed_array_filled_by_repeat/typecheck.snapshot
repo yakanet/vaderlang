@@ -1,0 +1,40 @@
+# Typecheck
+
+## tests/snippets/fixed_array_filled_by_repeat
+  StructDecl     Board                :: Board
+  FnDecl         main                 :: fn() -> i32
+  expr 13:18    BinaryExpr     :: u8[4]
+  expr 13:18    SeqLitExpr     :: u8[]
+  expr 14:20    BinaryExpr     :: i32[6]
+  expr 14:20    SeqLitExpr     :: i32[]
+  expr 15:14    StructLitExpr  :: Board
+  expr 16:5     FieldExpr      :: u8[4]
+  expr 16:5     IdentExpr      :: Board
+  expr 16:5     IndexExpr      :: u8
+  expr 17:13    StringLitExpr  :: string
+  expr 17:21    CallExpr       :: i64
+  expr 17:21    FieldExpr      :: fn() -> i64
+  expr 17:21    IdentExpr      :: u8[4]
+  expr 17:40    IdentExpr      :: u8[4]
+  expr 17:40    IndexExpr      :: u8
+  expr 17:5     CallExpr       :: void
+  expr 17:5     IdentExpr      :: fn(T) -> void
+  expr 18:13    StringLitExpr  :: string
+  expr 18:22    CallExpr       :: i64
+  expr 18:22    FieldExpr      :: fn() -> i64
+  expr 18:22    IdentExpr      :: i32[6]
+  expr 18:42    IdentExpr      :: i32[6]
+  expr 18:42    IndexExpr      :: i32
+  expr 18:5     CallExpr       :: void
+  expr 18:5     IdentExpr      :: fn(T) -> void
+  expr 19:13    StringLitExpr  :: string
+  expr 19:22    FieldExpr      :: u8[4]
+  expr 19:22    IdentExpr      :: Board
+  expr 19:22    IndexExpr      :: u8
+  expr 19:40    FieldExpr      :: u8[4]
+  expr 19:40    IdentExpr      :: Board
+  expr 19:40    IndexExpr      :: u8
+  expr 19:5     CallExpr       :: void
+  expr 19:5     IdentExpr      :: fn(T) -> void
+  expr 9:20     BinaryExpr     :: u8[4]
+  expr 9:20     SeqLitExpr     :: u8[]

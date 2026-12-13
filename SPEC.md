@@ -916,7 +916,7 @@ pair :: [1, 2]                 // an i32[2]: a literal alone has its own length
 An array has one of three kinds, written after its element type:
 
 - `T[*]` is an array that grows: `push`, `push_all`, `remove_last`, `drop_last` and `clear` take one. A fresh array is one: `clone()`, `collect()`, `[x] * n`, `a + b`.
-- `T[N]`, for an integer literal `N`, has `N` elements: `u8[256]`. A literal alone is one, of its own length, and `xs: i32[*]: [1, 2, 3]` makes it grow. A literal that initialises a `T[N]` holds `N` elements: `a: i32[3]: [1, 2]` is an error.
+- `T[N]`, for an integer literal `N`, has `N` elements: `u8[256]`. A literal alone is one, of its own length, and `xs: i32[*]: [1, 2, 3]` makes it grow. A literal that initialises a `T[N]` holds `N` elements: `a: i32[3]: [1, 2]` is an error. A repetition with a literal count fills one: `buf: u8[256]: [0] * 256` (§4 *Repeat / preallocate: `[lhs] * n`*).
 - A `T[N]` takes a name as any type does: `Date :: i32[3]` declares a distinct type over it, and `@alias` names the array itself. Written after a value, `xs[3]` stays an index.
 - `T[]` is a slice, a view on the elements of an array: it reads and writes them, and never grows. `arr[r]`, for a range `r` of any integer type, is a slice of `arr`; its bounds, read as `i64`, are clamped at 0 and at the length.
 
@@ -988,6 +988,13 @@ A type is printed as written (`i32[]`, `Box<Cfg>`), and `@type_name` gives the s
 ```vader
 zeros :: [0] * 3          // [0, 0, 0]
 pair  :: [7, 9] * 2       // [7, 9, 7, 9]
+```
+
+The result grows, except in the place of a `T[N]`, which it fills when `n` is an integer literal and the result has `N` elements. Any other count there is an error.
+
+```vader
+cells: u8[4]: [0] * 4        // a u8[4]
+grid: i32[6]: [1, 2] * 3     // [1, 2, 1, 2, 1, 2]
 ```
 
 `[] * n` is an empty array with room reserved for `n` elements, the way to preallocate (there is no `with_capacity`).

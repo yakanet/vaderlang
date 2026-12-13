@@ -33,7 +33,8 @@ infer_binary :: fn(
     // expectation into the LHS so an empty `[]` (or a `[lit]` whose element is a
     // free literal) recovers its element type from the slot: extends `[]`'s
     // existing context-typing across the `*`. See `check_arith`'s Mul/array case.
-    left_ctx :: if e.op == .Mul && expected is ArrayType { expected } else { null }
+    fixed :: fixed_repeat_slot(e, expected)
+    left_ctx :: repeated_literal_slot(e, expected, fixed)
     record_site(typed, e, .Operator, operator_default(e.op))
     // `.Variant == x` : the variant's enum comes from the right operand, checked
     // first. A literal calls nothing and narrows nothing, so the order changes
@@ -94,7 +95,9 @@ infer_binary :: fn(
         right = check_expr(e.right, oc, typed, diags)
     }
     return match classify(e.op) {
-        .Arith    -> { check_arith(e, left, right, typed, diags) }
+        .Arith    -> {
+            filled_fixed_array(e, fixed, check_arith(e, left, right, typed, diags), diags)
+        }
         .Compare  -> { check_compare(e, left, right, typed, diags) }
         .Logical  -> { check_logical(e, left, right, diags) }
         .Integral -> { check_integral(e, left, right, typed, diags) }
@@ -104,6 +107,56 @@ infer_binary :: fn(
         .In       -> { check_in(e, left, right, typed, diags) }
     }
 }
+
+// The `T[N]` slot `[x] * n` fills ; null for any other expression and slot.
+fixed_repeat_slot :: fn(e: AST.BinaryExpr, expected: Type | null) -> ArrayType | null {
+    if e.op != .Mul || expected !is ArrayType || expected.kind != .Fixed {
+        return null
+    }
+    return expected
+}
+
+// The slot of the literal `[x]` in `[x] * n` : an array slot's, as a slice when
+// the repetition fills a `T[N]`, whose length the literal alone does not make.
+repeated_literal_slot :: fn(
+    e: AST.BinaryExpr,
+    expected: Type | null,
+    fixed: ArrayType | null,
+) -> Type | null {
+    if fixed != null {
+        return mk_array(fixed.element)
+    }
+    if e.op != .Mul || expected !is ArrayType {
+        return null
+    }
+    return expected
+}
+
+// `[x] * n` filling `fixed` is that `T[N]` when `n` is an integer literal and the
+// repetition makes `N` elements ; T3001 otherwise, the count named.
+filled_fixed_array :: fn(
+    e: AST.BinaryExpr,
+    fixed: ArrayType | null,
+    result: Type,
+    diags: Diagnostic[*],
+) -> Type {
+    pattern :: e.left
+    if fixed == null || pattern !is AST.SeqLitExpr || !has_element(result, fixed.element) {
+        return result
+    }
+    count :: int_literal_i64(e.right) else {
+        diags.push(typecheck_error(.TypeMismatch, e.right.span,
+            "the count of a repetition that fills `${display_type(fixed)}` is an integer literal"))
+        return fixed
+    }
+    made :: if count > 0 { pattern.elements.len() * count } else { 0 }
+    if made != fixed.length {
+        diags.push(typecheck_error(.TypeMismatch, e.span, fixed_length_mismatch(fixed, made)))
+    }
+    return fixed
+}
+
+has_element :: fn(t: Type, element: Type) = t is ArrayType && equals_type(t.element, element)
 
 // The type of the right operand of `e`, checked first when the left one is a
 // `.Variant` it gives the enum of ; null otherwise.

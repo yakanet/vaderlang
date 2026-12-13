@@ -1,0 +1,21 @@
+// A repetition with a literal count fills a `T[N]`: a local, a pattern of two
+// elements, and a field default.
+
+module "snippet"
+
+import "std/console"
+
+Board :: struct {
+    cells: u8[4] = [0] * 4
+}
+
+main :: fn() -> i32 {
+    ones: u8[4]: [1] * 4
+    pairs: i32[6]: [1, 2] * 3
+    board :: Board {}
+    board.cells[2] = 9
+    println("ones ${ones.len()} last ${ones[3]}")
+    println("pairs ${pairs.len()} last ${pairs[5]}")
+    println("board ${board.cells[0]} ${board.cells[2]}")
+    return 0
+}

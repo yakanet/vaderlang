@@ -1,0 +1,10 @@
+// A repetition fills a `T[N]` only with a literal count making `N` elements:
+// a count known at run time, and a count making too many, are T3001.
+module "snippet"
+
+main :: fn() -> i32 {
+    n :: 4
+    by_value: u8[4]: [0] * n
+    too_many: u8[3]: [0] * 4
+    return i32(by_value[0] + too_many[0])
+}
