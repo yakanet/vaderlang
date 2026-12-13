@@ -1,0 +1,12 @@
+// `render` is private to `std/core`, which the prelude imports: a program naming
+// it gets R2008, as for a private name of a module it imports.
+
+module "snippet"
+
+import "std/console"
+
+main :: fn() -> i32 {
+    m: u64: 15
+    println(render(m, 0, false))
+    return 0
+}

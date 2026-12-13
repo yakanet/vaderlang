@@ -35,6 +35,9 @@ export FileScope :: struct {
     /// The names of `ambiguous` only functions provide, which a call resolves
     /// by overload.
     overloaded: Set<string> = Set<string> {}
+    /// The modules the file imports by wildcard, `std/core` the prelude imports
+    /// included: where a name no scope binds may be declared without `export`.
+    wildcards:  LoadedModule[] = []
 }
 
 /// Why a local may not be rebound (T3041).
@@ -205,6 +208,7 @@ ResolveState :: struct {
     ambiguous:        Map<string, string[]>
     /// The names of `ambiguous` only functions provide: no R2031 on a call.
     overloaded:       Set<string> = Set<string> {}
+    wildcards:        LoadedModule[] = []
     /// Every file of the module -> its scope.
     file_scopes:      Map<string, FileScope>
 }
@@ -216,9 +220,11 @@ enter_file :: fn(self: ResolveState, scope: FileScope) -> FileScope {
         .root       = self.scope.swap_root(scope.root),
         .ambiguous  = self.ambiguous,
         .overloaded = self.overloaded,
+        .wildcards  = self.wildcards,
     }
     self.ambiguous = scope.ambiguous
     self.overloaded = scope.overloaded
+    self.wildcards = scope.wildcards
     return previous
 }
 
@@ -1024,6 +1030,18 @@ reads_a_parameter_in_default :: fn(self: ResolveState, name: string) -> bool {
     return !is_local_binding(found.kind)
 }
 
+// The module the file imports by wildcard that declares `name` without exporting
+// it ; null when none does.
+private_owner :: fn(self: ResolveState, name: string) -> string | null {
+    for target in self.wildcards {
+        sym :: target.collected.symbols[name] else continue
+        if sym.visibility == .Private {
+            return sym.module_name
+        }
+    }
+    return null
+}
+
 // Bind `e` to the symbol its name designates. `called` when `e` is the callee
 // of a call: a name only functions of several wildcard imports provide is then
 // an overload, which the call's arguments resolve.
@@ -1036,7 +1054,12 @@ walk_ident :: fn(self: ResolveState, e: AST.IdentExpr, called: bool) -> void {
     // folded in by `file_root_scope`) ; otherwise bare references to `Range`,
     // `Display`, `Iterator`, ... would over-fire here.
     v :: self.scope.lookup(e.name) else {
-        self.diags.push(resolver_error(.UnresolvedIdent, e.span, "`${e.name}`"))
+        owner :: self.private_owner(e.name) else {
+            self.diags.push(resolver_error(.UnresolvedIdent, e.span, "`${e.name}`"))
+            return
+        }
+        detail :: "`${e.name}`, declared in `${owner}` without `export`"
+        self.diags.push(resolver_error(.SymbolNotExported, e.span, detail))
         return
     }
     self.idents[e.span.hash()] = v

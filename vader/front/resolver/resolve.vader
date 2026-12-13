@@ -233,10 +233,19 @@ file_scope :: fn(
     builtins: Map<string, Symbol>,
 ) -> FileScope {
     ambiguous :: wildcard_ambiguities(name_index, imports.paths, imports.excludes, core_seed)
+    // The prelude is a wildcard import of `std/core` no file writes.
+    paths: string[]: [CORE_MODULE]
+    paths.push_all(imports.paths)
+    wildcards: LoadedModule[]: []
+    for path in paths {
+        target :: name_index[path] else continue
+        wildcards.push(target)
+    }
     return FileScope {
         .root       = file_root_scope(builtins, collected, imports, name_index, core_seed),
         .ambiguous,
         .overloaded = function_clashes(name_index, ambiguous),
+        .wildcards,
     }
 }
 

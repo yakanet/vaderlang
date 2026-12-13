@@ -1,0 +1,11 @@
+// A name a wildcard-imported module declares without `export` is out of reach:
+// R2008, as through a namespace alias, naming the module that keeps it private.
+
+module "snippet"
+
+import "snippet/lib"
+
+main :: fn() -> i32 {
+    _ :: greet()
+    return LIMIT
+}
