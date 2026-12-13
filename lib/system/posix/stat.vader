@@ -44,9 +44,8 @@ export LinuxX86Stat :: struct {
     st_mtim: Timespec = Timespec {}
 }
 
-/// `struct stat` on Linux arm64, the generic layout, up to `st_mtim`. The padding
-/// after `st_rdev` is named, since a mirror field matches its member by name, and
-/// the name is glibc's: musl calls it `__pad`.
+/// `struct stat` on Linux arm64, the generic layout, up to `st_mtim`. The two
+/// paddings are `@c_pad`: glibc names the first `__pad1`, musl `__pad`.
 @c_struct(FILE_SYSTEM, "struct stat")
 export LinuxArm64Stat :: struct {
     st_dev: u64 = 0
@@ -56,10 +55,12 @@ export LinuxArm64Stat :: struct {
     st_uid: u32 = 0
     st_gid: u32 = 0
     st_rdev: u64 = 0
-    __pad1: u64 = 0
+    @c_pad
+    pad_after_rdev: u64 = 0
     st_size: i64 = 0
     st_blksize: i32 = 0
-    __pad2: i32 = 0
+    @c_pad
+    pad_after_blksize: i32 = 0
     st_blocks: i64 = 0
     st_atim: Timespec = Timespec {}
     st_mtim: Timespec = Timespec {}
