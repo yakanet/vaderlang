@@ -93,7 +93,7 @@ vader_string_t vader_core_mangle$generated_name(vader_string_t l0, uint8_t l1) {
 		t1 = concat_3(l0, 334u, l2);
 		{ vader_string_t __vret = t1; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	t1 = concat_3(2747u, l0, 1550u);
+	t1 = concat_3(2754u, l0, 1551u);
 	vader_host_std_core$Runtime$panic(t1);
 	vader_unreachable("a no-return call returned");
 	vader_gc_top = gc_frame.prev;
@@ -102,20 +102,20 @@ vader_string_t vader_core_mangle$generated_name(vader_string_t l0, uint8_t l1) {
 static vader_string_t vader_core_mangle$generated_word(uint8_t l0) {
 	vader_string_t l1;
 	if (l0 == INT32_C(0)) {
-		l1 = 2895u;
+		l1 = 2902u;
 		return l1;
 	}
 	if (l0 == INT32_C(1)) {
-		l1 = 2976u;
+		l1 = 2983u;
 	} else if (l0 == INT32_C(2)) {
 		l1 = 895u;
 	} else if (l0 == INT32_C(3)) {
-		l1 = 3254u;
+		l1 = 3261u;
 	} else {
 		if (!(l0 == INT32_C(4))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
-		l1 = 3324u;
+		l1 = 3331u;
 	}
 	return l1;
 }

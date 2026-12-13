@@ -71,7 +71,7 @@ void* __lambda_vader_support_profile_0(void) {
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
 	vader_struct_vader_support_profile$Counters_t* _a0_obj = (vader_struct_vader_support_profile$Counters_t*) vader_gc_alloc(sizeof(vader_struct_vader_support_profile$Counters_t));
-	vader_obj_header_init(_a0_obj, 2267u);
+	vader_obj_header_init(_a0_obj, 2268u);
 	_a0_obj->f_peak_rss = INT64_C(0);
 	_a0_obj->f_copied = INT64_C(0);
 	_a0_obj->f_allocated = INT64_C(0);
@@ -79,7 +79,7 @@ void* __lambda_vader_support_profile_0(void) {
 	_a0_obj->f_collections = INT64_C(0);
 	l0 = (void*) _a0_obj;
 	vader_struct_vader_support_profile$PassTotals_t* _a1_obj = (vader_struct_vader_support_profile$PassTotals_t*) vader_gc_alloc(sizeof(vader_struct_vader_support_profile$PassTotals_t));
-	vader_obj_header_init(_a1_obj, 2269u);
+	vader_obj_header_init(_a1_obj, 2270u);
 	_a1_obj->f_wall_ns = INT64_C(0);
 	_a1_obj->f_calls = INT64_C(0);
 	_a1_obj->f_change = l0;
@@ -210,14 +210,14 @@ static void* vader_support_profile$build_log$singleton(void) {
 	void** gc_raw_roots[4] = { &l0, &l1, &l2, &t0 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(468u, 0u, 13u, 2268u);
+	vader_array_t* _a0_arr = vader_array_new(468u, 0u, 13u, 2269u);
 	l0 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_new(470u, 0u, 13u, 2271u);
+	vader_array_t* _a1_arr = vader_array_new(470u, 0u, 13u, 2272u);
 	l1 = (void*) _a1_arr;
 	vader_array_t* _a2_arr = vader_array_new(34u, 0u, 0u, 701u);
 	l2 = (void*) _a2_arr;
 	vader_struct_vader_support_profile$BuildLog_t* _a3_obj = (vader_struct_vader_support_profile$BuildLog_t*) vader_gc_alloc(sizeof(vader_struct_vader_support_profile$BuildLog_t));
-	vader_obj_header_init(_a3_obj, 2266u);
+	vader_obj_header_init(_a3_obj, 2267u);
 	_a3_obj->f_verbose = false;
 	_a3_obj->f_step = INT32_C(-1);
 	_a3_obj->f_passes = l0;
@@ -334,7 +334,7 @@ static void vader_support_profile$log_end(uint8_t l0, int64_t l1) {
 	}
 	l2 = ((vader_struct_vader_support_profile$BuildLog_t*) l2)->f_passes;
 	vader_struct_vader_support_profile$PassTime_t* _a1_obj = (vader_struct_vader_support_profile$PassTime_t*) vader_gc_alloc(sizeof(vader_struct_vader_support_profile$PassTime_t));
-	vader_obj_header_init(_a1_obj, 2268u);
+	vader_obj_header_init(_a1_obj, 2269u);
 	_a1_obj->f_name = l3;
 	_a1_obj->f_ns = l1;
 	l4 = (void*) _a1_obj;
@@ -421,7 +421,7 @@ void vader_support_profile$note_stage(vader_string_t l0, bool l1, int64_t l2) {
 	if (l4 == NULL) {
 		l5 = ((vader_struct_vader_support_profile$BuildLog_t*) l3)->f_stages;
 		vader_struct_vader_support_profile$StageTime_t* _a2_obj = (vader_struct_vader_support_profile$StageTime_t*) vader_gc_alloc(sizeof(vader_struct_vader_support_profile$StageTime_t));
-		vader_obj_header_init(_a2_obj, 2271u);
+		vader_obj_header_init(_a2_obj, 2272u);
 		_a2_obj->f_name = l0;
 		_a2_obj->f_sources_ns = INT64_C(0);
 		_a2_obj->f_bodies_ns = INT64_C(0);
@@ -457,7 +457,7 @@ static vader_string_t vader_support_profile$open_name(vader_box_t l0) {
 		t1 = vader_support_profile$phase_name(t0);
 		return t1;
 	}
-	return 3160u;
+	return 3167u;
 }
 
 static vader_string_t vader_support_profile$painted_name(int64_t l0, vader_string_t l1) {
@@ -482,38 +482,38 @@ static vader_string_t vader_support_profile$painted_name(int64_t l0, vader_strin
 static vader_string_t vader_support_profile$phase_name(uint8_t l0) {
 	vader_string_t l1;
 	if (l0 == INT32_C(0)) {
-		l1 = 2995u;
+		l1 = 3002u;
 		return l1;
 	}
 	if (l0 == INT32_C(1)) {
-		l1 = 3618u;
+		l1 = 3625u;
 	} else if (l0 == INT32_C(2)) {
-		l1 = 2387u;
+		l1 = 2393u;
 	} else if (l0 == INT32_C(3)) {
-		l1 = 3013u;
+		l1 = 3020u;
 	} else if (l0 == INT32_C(4)) {
-		l1 = 3256u;
+		l1 = 3263u;
 	} else if (l0 == INT32_C(5)) {
-		l1 = 2350u;
+		l1 = 2356u;
 	} else if (l0 == INT32_C(6)) {
-		l1 = 2351u;
+		l1 = 2357u;
 	} else if (l0 == INT32_C(7)) {
-		l1 = 2554u;
+		l1 = 2561u;
 	} else if (l0 == INT32_C(8)) {
-		l1 = 2271u;
+		l1 = 2276u;
 	} else if (l0 == INT32_C(9)) {
-		l1 = 2286u;
+		l1 = 2291u;
 	} else if (l0 == INT32_C(10)) {
-		l1 = 2347u;
+		l1 = 2353u;
 	} else if (l0 == INT32_C(11)) {
-		l1 = 2989u;
+		l1 = 2996u;
 	} else if (l0 == INT32_C(12)) {
-		l1 = 3886u;
+		l1 = 3893u;
 	} else {
 		if (!(l0 == INT32_C(13))) {
 			vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 		}
-		l1 = 3268u;
+		l1 = 3275u;
 	}
 	return l1;
 }
@@ -623,7 +623,7 @@ static void vader_support_profile$print_step(void* l0) {
 			}
 		}
 		l9 = ((vader_struct_vader_support_profile$BuildLog_t*) l0)->f_stages;
-		vader_array_t* _a3_arr = vader_array_new(470u, 0u, 13u, 2271u);
+		vader_array_t* _a3_arr = vader_array_new(470u, 0u, 13u, 2272u);
 		l10 = (void*) _a3_arr;
 		l1 = vader_array_length(((vader_array_t*) l9));
 		l3 = INT64_C(0);
@@ -655,7 +655,7 @@ static void vader_support_profile$print_step(void* l0) {
 				l1 = vader_chk_add(i64, l1, l14);
 				l4 = (l4 + INT64_C(1));
 			}
-			vader_support_profile$print_line(INT64_C(1), 3383u, 0u, l1);
+			vader_support_profile$print_line(INT64_C(1), 3390u, 0u, l1);
 			l1 = vader_array_length(((vader_array_t*) l2));
 			l3 = INT64_C(0);
 			while ((l3 < l1)) {
@@ -876,7 +876,7 @@ static void* vader_support_profile$profiler$singleton(void) {
 	_a3_obj->f_tombs = INT64_C(0);
 	l0 = (void*) _a3_obj;
 	vader_struct_vader_support_profile$Counters_t* _a4_obj = (vader_struct_vader_support_profile$Counters_t*) vader_gc_alloc(sizeof(vader_struct_vader_support_profile$Counters_t));
-	vader_obj_header_init(_a4_obj, 2267u);
+	vader_obj_header_init(_a4_obj, 2268u);
 	_a4_obj->f_peak_rss = INT64_C(0);
 	_a4_obj->f_copied = INT64_C(0);
 	_a4_obj->f_allocated = INT64_C(0);
@@ -884,7 +884,7 @@ static void* vader_support_profile$profiler$singleton(void) {
 	_a4_obj->f_collections = INT64_C(0);
 	l1 = (void*) _a4_obj;
 	vader_struct_vader_support_profile$Profiler_t* _a5_obj = (vader_struct_vader_support_profile$Profiler_t*) vader_gc_alloc(sizeof(vader_struct_vader_support_profile$Profiler_t));
-	vader_obj_header_init(_a5_obj, 2270u);
+	vader_obj_header_init(_a5_obj, 2271u);
 	_a5_obj->f_totals = l0;
 	_a5_obj->f_open = vader_box_obj(0u, NULL);
 	_a5_obj->f_start = l1;
@@ -966,7 +966,7 @@ static void* vader_support_profile$read_counters(void) {
 	l4 = std_runtime$allocations();
 	l5 = std_runtime$collections();
 	vader_struct_vader_support_profile$Counters_t* _a0_obj = (vader_struct_vader_support_profile$Counters_t*) vader_gc_alloc(sizeof(vader_struct_vader_support_profile$Counters_t));
-	vader_obj_header_init(_a0_obj, 2267u);
+	vader_obj_header_init(_a0_obj, 2268u);
 	_a0_obj->f_peak_rss = l1;
 	_a0_obj->f_copied = l2;
 	_a0_obj->f_allocated = l3;
@@ -999,14 +999,14 @@ static vader_string_t vader_support_profile$stage_detail(void* l0) {
 	if ((t0 > INT64_C(0))) {
 		t0 = ((vader_struct_vader_support_profile$StageTime_t*) l0)->f_sources_ns;
 		l2 = vader_support_profile$display_duration(t0);
-		l2 = concat_2(3377u, l2);
+		l2 = concat_2(3384u, l2);
 		vader_array_push_scalar((vader_array_t*) l1, vader_box_string(701u, l2));
 	}
 	t0 = ((vader_struct_vader_support_profile$StageTime_t*) l0)->f_bodies_ns;
 	if ((t0 > INT64_C(0))) {
 		t0 = ((vader_struct_vader_support_profile$StageTime_t*) l0)->f_bodies_ns;
 		l2 = vader_support_profile$display_duration(t0);
-		l2 = concat_2(2215u, l2);
+		l2 = concat_2(2220u, l2);
 		vader_array_push_scalar((vader_array_t*) l1, vader_box_string(701u, l2));
 		l2 = 445u;
 		t1 = std_string$join(l1, l2);

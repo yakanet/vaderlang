@@ -1065,6 +1065,7 @@ typedef struct vader_struct_vader_emit_virt$OperandRef_t vader_struct_vader_emit
 typedef struct vader_struct_vader_front_comptime$ArrayValue_t vader_struct_vader_front_comptime$ArrayValue_t;
 typedef struct vader_struct_vader_front_comptime$AssertCheck_t vader_struct_vader_front_comptime$AssertCheck_t;
 typedef struct vader_struct_vader_front_comptime$BoolValue_t vader_struct_vader_front_comptime$BoolValue_t;
+typedef struct vader_struct_vader_front_comptime$CDeclaration_t vader_struct_vader_front_comptime$CDeclaration_t;
 typedef struct vader_struct_vader_front_comptime$CharValue_t vader_struct_vader_front_comptime$CharValue_t;
 typedef struct vader_struct_vader_front_comptime$ComptimeContext_t vader_struct_vader_front_comptime$ComptimeContext_t;
 typedef struct vader_struct_vader_front_comptime$DecoratorValue_t vader_struct_vader_front_comptime$DecoratorValue_t;
@@ -6434,6 +6435,7 @@ struct vader_struct_vader_core_bytecode$BcField_t {
 	vader_obj_header_t header;
 	vader_string_t f_name;
 	int32_t f_type_index;
+	bool f_c_pad;
 };
 struct vader_struct_vader_core_bytecode$BcFn_t {
 	vader_obj_header_t header;
@@ -6465,7 +6467,6 @@ struct vader_struct_vader_core_bytecode$BcImport_t {
 	bool f_is_extern;
 	vader_box_t f_intrinsic;
 	vader_box_t f_service;
-	void* f_c_headers;
 	void* f_library;
 	void* f_wasm_interface;
 	void* f_wit;
@@ -8094,6 +8095,13 @@ struct vader_struct_vader_front_comptime$AssertCheck_t {
 struct vader_struct_vader_front_comptime$BoolValue_t {
 	vader_obj_header_t header;
 	bool f_value;
+};
+struct vader_struct_vader_front_comptime$CDeclaration_t {
+	vader_obj_header_t header;
+	int64_t f_id;
+	vader_string_t f_name;
+	void* f_name_span;
+	vader_string_t f_c_name;
 };
 struct vader_struct_vader_front_comptime$CharValue_t {
 	vader_obj_header_t header;
@@ -10767,7 +10775,6 @@ struct vader_struct_vader_midir$CFGExternDecl_t {
 	void* f_origin;
 	vader_string_t f_extern_name;
 	bool f_is_extern;
-	void* f_c_headers;
 	int32_t f_c_variadic_fixed;
 	void* f_library;
 	void* f_wasm_interface;
@@ -10828,6 +10835,7 @@ struct vader_struct_vader_midir$CFGStructField_t {
 	vader_obj_header_t header;
 	vader_string_t f_name;
 	void* f_type;
+	bool f_c_pad;
 };
 struct vader_struct_vader_midir$CallGraph_t {
 	vader_obj_header_t header;
@@ -12812,6 +12820,7 @@ bool vader_core_bytecode$is_u64_class(uint8_t l0);
 bool vader_core_bytecode$is_unsigned_val(uint8_t l0);
 bool vader_core_bytecode$is_void_at(void* l0, int32_t l1);
 bool vader_core_bytecode$lends_strings(void* l0, int32_t l1);
+void* vader_core_bytecode$library_headers(void* l0);
 vader_string_t vader_core_bytecode$library_name(void* l0);
 int32_t vader_core_bytecode$main_function_index(void* l0);
 void* vader_core_bytecode$mark_jump_targets(void* l0, int64_t l1);
@@ -13846,7 +13855,7 @@ void* toolchain_stage$BuildFiles$list_folder$$dispatch(vader_box_t recv, vader_b
 
 #include "bootstrap.imports.h"
 
-#define VADER_COMPTIME_ATOM_COUNT 4011u
+#define VADER_COMPTIME_ATOM_COUNT 4018u
 
 extern const vader_array_t vader_data_0;
 extern const vader_array_t vader_data_1;

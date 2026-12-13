@@ -375,7 +375,7 @@ void* std_iter$collect__vader_front_effects_LambdaCalls(vader_box_t l0) {
 	void** gc_raw_roots[3] = { &l1, &l3, &l4 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 3u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(317u, 0u, 13u, 1843u);
+	vader_array_t* _a0_arr = vader_array_new(317u, 0u, 13u, 1844u);
 	l1 = (void*) _a0_arr;
 	l2 = l0;
 	for (;;) {
@@ -401,7 +401,7 @@ void* std_iter$collect__vader_front_resolver_GeneratedSource(vader_box_t l0) {
 	void** gc_raw_roots[3] = { &l1, &l3, &l4 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 3u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(345u, 0u, 13u, 1895u);
+	vader_array_t* _a0_arr = vader_array_new(345u, 0u, 13u, 1896u);
 	l1 = (void*) _a0_arr;
 	l2 = l0;
 	for (;;) {
@@ -427,7 +427,7 @@ void* std_iter$collect__vader_lower_PendingFnInstance(vader_box_t l0) {
 	void** gc_raw_roots[3] = { &l1, &l3, &l4 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 3u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(416u, 0u, 13u, 2069u);
+	vader_array_t* _a0_arr = vader_array_new(416u, 0u, 13u, 2070u);
 	l1 = (void*) _a0_arr;
 	l2 = l0;
 	for (;;) {
@@ -453,7 +453,7 @@ void* std_iter$collect__vader_midir_ranges_RangeSite(vader_box_t l0) {
 	void** gc_raw_roots[3] = { &l1, &l3, &l4 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 3u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(451u, 0u, 13u, 2232u);
+	vader_array_t* _a0_arr = vader_array_new(451u, 0u, 13u, 2233u);
 	l1 = (void*) _a0_arr;
 	l2 = l0;
 	for (;;) {
@@ -479,7 +479,7 @@ void* std_iter$collect__vader_vm_GuestThread(vader_box_t l0) {
 	void** gc_raw_roots[3] = { &l1, &l3, &l4 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 3u, 3u, gc_roots, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(475u, 0u, 13u, 2286u);
+	vader_array_t* _a0_arr = vader_array_new(475u, 0u, 13u, 2287u);
 	l1 = (void*) _a0_arr;
 	l2 = l0;
 	for (;;) {
