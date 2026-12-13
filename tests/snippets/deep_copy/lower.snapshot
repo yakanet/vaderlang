@@ -82,8 +82,8 @@
           std.core.finish_buffer(__buf_11, __off_12)
       } :string)
       xs: i32[*] = [10, 20, 30, 40] :i32[*]
-      part: i32[*] = xs[1..<3]
-      pc: i32[*] = std_core$Runtime$deep_copy__i32__(part)
+      part: i32[] = xs[1..<3]
+      pc: i32[] = std_core$Runtime$deep_copy__i32__(part)
       pc[0] = 99
       std.console.println<string>({
           __buf_13: Buffer = std_core$Intrinsic$new_byte_buffer(i64(88))
@@ -114,15 +114,15 @@
           __off_16 = std.core.write_int(__buf_15, __off_16, limits[0])
           std.core.finish_buffer(__buf_15, __off_16)
       } :string)
-      bytes: u8[*] = std_core$Runtime$deep_copy__u8__(std_core$Runtime$bytes("hey"))
-      @array.push(bytes, u8(33))
+      bytes: u8[] = std_core$Runtime$deep_copy__u8__(std_core$Runtime$bytes("hey"))
+      bytes[0] = 72
       std.console.println<string>({
           __buf_17: Buffer = std_core$Intrinsic$new_byte_buffer(i64(47))
           __off_18: i64 = 0
           __off_18 = std.core.write_string_at(__buf_17, __off_18, "bytes ")
           __off_18 = std.core.write_int(__buf_17, __off_18, @array.len(bytes))
           __off_18 = std.core.write_string_at(__buf_17, __off_18, " ")
-          __off_18 = std.core.write_unsigned(__buf_17, __off_18, bytes[3])
+          __off_18 = std.core.write_unsigned(__buf_17, __off_18, bytes[0])
           std.core.finish_buffer(__buf_17, __off_18)
       } :string)
       v: Point | string = Point { .x = 5, .y = 6 }

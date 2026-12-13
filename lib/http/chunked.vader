@@ -93,7 +93,7 @@ ChunkedBody :: struct {
 }
 
 ChunkedBody implements Reader {
-    read :: fn(self, into: u8[*]) -> i64 | null | IOError {
+    read :: fn(self, into: u8[]) -> i64 | null | IOError {
         failure :: self.failure
         if failure != null {
             return IOError { ...failure }
@@ -161,7 +161,7 @@ open_chunk :: fn(body: ChunkedBody) -> i64 | IOError {
 
 // `chunk-size [ chunk-ext ]`: hexadecimal digits, then extensions, which are
 // checked for their form and skipped.
-chunk_size :: fn(line: u8[*]) -> i64 | IOError {
+chunk_size :: fn(line: u8[]) -> i64 | IOError {
     digits: i64 = 0
     for digits < line.len() && is_hex_byte(line[digits]) {
         digits += 1
@@ -179,7 +179,7 @@ chunk_size :: fn(line: u8[*]) -> i64 | IOError {
 
 // `*( BWS ";" BWS name [ BWS "=" BWS value ] )`, a name being a token and a
 // value a token or a quoted string.
-are_chunk_extensions :: fn(text: u8[*]) -> bool {
+are_chunk_extensions :: fn(text: u8[]) -> bool {
     at: i64 = 0
     for at < text.len() {
         at = after_blanks(text, at)
@@ -205,7 +205,7 @@ are_chunk_extensions :: fn(text: u8[*]) -> bool {
 
 // Where the token or the quoted string that opens at `at` ends, null when
 // there is neither.
-after_extension_value :: fn(text: u8[*], at: i64) -> i64 | null {
+after_extension_value :: fn(text: u8[], at: i64) -> i64 | null {
     if at < text.len() && text[at] == '"' {
         return after_quoted_string(text, at)
     }
@@ -216,7 +216,7 @@ after_extension_value :: fn(text: u8[*], at: i64) -> i64 | null {
     return end
 }
 
-after_blanks :: fn(text: u8[*], from: i64) -> i64 {
+after_blanks :: fn(text: u8[], from: i64) -> i64 {
     at: i64 = from
     for at < text.len() && is_blank(text[at]) {
         at += 1
@@ -224,7 +224,7 @@ after_blanks :: fn(text: u8[*], from: i64) -> i64 {
     return at
 }
 
-after_token :: fn(text: u8[*], from: i64) -> i64 {
+after_token :: fn(text: u8[], from: i64) -> i64 {
     at: i64 = from
     for at < text.len() && is_token_byte(text[at]) {
         at += 1
@@ -234,7 +234,7 @@ after_token :: fn(text: u8[*], from: i64) -> i64 {
 
 // Where the quoted string that opens at `from` ends, null when it does not
 // close or holds a byte none may: `DQUOTE *( qdtext / quoted-pair ) DQUOTE`.
-after_quoted_string :: fn(text: u8[*], from: i64) -> i64 | null {
+after_quoted_string :: fn(text: u8[], from: i64) -> i64 | null {
     at: i64 = from + 1
     for at < text.len() {
         b :: text[at]
@@ -331,7 +331,7 @@ test_the_size_of_a_chunk_is_hexadecimal_in_either_case :: fn() -> void {
 test_what_follows_a_size_is_an_extension_or_nothing :: fn() -> void {
     for opening in ["5;", "5;;a", "5;=x", "5;a=", "5;a=b c", "5;\"x\"", "5 ", "5;a=\"x", "5;a ;"] {
         assert(
-            chunked_failure("${opening}\r\nhello\r\n0\r\n\r\n") == IOErrorKind.InvalidInput,
+            chunked_failure("${opening}\r\nhello\r\n0\r\n\r\n") == .InvalidInput,
             "`${opening}` opens no chunk",
         )
     }
@@ -365,25 +365,25 @@ test_the_request_after_a_chunked_body_is_found_whole :: fn() -> void {
 
 @test
 test_a_chunk_that_is_no_chunk_fails_the_read :: fn() -> void {
-    assert(chunked_failure("xyz\r\n") == IOErrorKind.InvalidInput, "no hexadecimal")
-    assert(chunked_failure("\r\n") == IOErrorKind.InvalidInput, "no size")
-    assert(chunked_failure("+5\r\nhello\r\n0\r\n\r\n") == IOErrorKind.InvalidInput, "a sign")
-    assert(chunked_failure("0x5\r\nhello\r\n0\r\n\r\n") == IOErrorKind.InvalidInput, "a prefix")
-    assert(chunked_failure("5 x\r\nhello\r\n0\r\n\r\n") == IOErrorKind.InvalidInput, "no extension")
+    assert(chunked_failure("xyz\r\n") == .InvalidInput, "no hexadecimal")
+    assert(chunked_failure("\r\n") == .InvalidInput, "no size")
+    assert(chunked_failure("+5\r\nhello\r\n0\r\n\r\n") == .InvalidInput, "a sign")
+    assert(chunked_failure("0x5\r\nhello\r\n0\r\n\r\n") == .InvalidInput, "a prefix")
+    assert(chunked_failure("5 x\r\nhello\r\n0\r\n\r\n") == .InvalidInput, "no extension")
     assert(
-        chunked_failure("5\r\nhelloXX0\r\n\r\n") == IOErrorKind.InvalidInput,
+        chunked_failure("5\r\nhelloXX0\r\n\r\n") == .InvalidInput,
         "no break after data",
     )
     assert(
-        chunked_failure("5\nhello\r\n0\r\n\r\n") == IOErrorKind.InvalidInput,
+        chunked_failure("5\nhello\r\n0\r\n\r\n") == .InvalidInput,
         "a line feed alone",
     )
     assert(
-        chunked_failure("FFFFFFFFFFFFFFFFF\r\n") == IOErrorKind.InvalidInput,
+        chunked_failure("FFFFFFFFFFFFFFFFF\r\n") == .InvalidInput,
         "a size too large to count",
     )
     assert(
-        chunked_failure("0\r\nX Sum: 1\r\n\r\n") == IOErrorKind.InvalidInput,
+        chunked_failure("0\r\nX Sum: 1\r\n\r\n") == .InvalidInput,
         "a trailer that is no field",
     )
     assert(chunked_failure("5\r\nhello\r\n0\r\n\r\n") == null, "a body that is whole")
@@ -404,11 +404,11 @@ test_a_chunked_body_that_failed_fails_again :: fn() -> void {
 
 @test
 test_a_chunked_body_cut_short_fails_as_ended :: fn() -> void {
-    assert(chunked_failure("5\r\nhel") == IOErrorKind.EndOfInput, "in the data")
-    assert(chunked_failure("5\r\nhello") == IOErrorKind.EndOfInput, "before the break of a chunk")
-    assert(chunked_failure("5\r\nhello\r\n") == IOErrorKind.EndOfInput, "before the last chunk")
-    assert(chunked_failure("5\r\nhello\r\n0\r\n") == IOErrorKind.EndOfInput, "before the last line")
-    assert(chunked_failure("5") == IOErrorKind.EndOfInput, "in a size")
+    assert(chunked_failure("5\r\nhel") == .EndOfInput, "in the data")
+    assert(chunked_failure("5\r\nhello") == .EndOfInput, "before the break of a chunk")
+    assert(chunked_failure("5\r\nhello\r\n") == .EndOfInput, "before the last chunk")
+    assert(chunked_failure("5\r\nhello\r\n0\r\n") == .EndOfInput, "before the last line")
+    assert(chunked_failure("5") == .EndOfInput, "in a size")
 }
 
 @test
@@ -416,7 +416,7 @@ test_the_line_that_opens_a_chunk_is_bounded :: fn() -> void {
     limits :: Limits { .chunk_line = 8 }
     assert(chunked_failure("5;abcdef\r\nhello\r\n0\r\n\r\n", limits) == null, "8 bytes fit")
     assert(
-        chunked_failure("5;abcdefg\r\nhello\r\n0\r\n\r\n", limits) == IOErrorKind.InvalidInput,
+        chunked_failure("5;abcdefg\r\nhello\r\n0\r\n\r\n", limits) == .InvalidInput,
         "9 bytes do not",
     )
 }

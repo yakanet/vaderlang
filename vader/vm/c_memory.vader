@@ -19,7 +19,7 @@ Rt :: import "system/runtime"
 string_at_address :: fn(address: i64) -> string
 
 @extern(Rt.VADER_RUNTIME, "vader_c_bytes")
-copy_bytes_at :: fn(@c(.Writes, length = length) into: u8[*], address: i64, length: i64) -> void
+copy_bytes_at :: fn(@c(.Writes, length = length) into: u8[], address: i64, length: i64) -> void
 
 // A copy of the NUL-terminated string C holds at `address`, which is not NULL.
 @target

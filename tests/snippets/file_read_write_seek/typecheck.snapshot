@@ -19,7 +19,7 @@
   expr 15:9     CallExpr       :: void
   expr 15:9     IdentExpr      :: fn(T) -> void
   expr 18:21    CallExpr       :: IOError | void
-  expr 18:21    FieldExpr      :: fn(string | u8[*]) -> IOError | void
+  expr 18:21    FieldExpr      :: fn(string | u8[]) -> IOError | void
   expr 18:21    IdentExpr      :: File
   expr 18:29    StringLitExpr  :: string
   expr 18:5     CallExpr       :: void
@@ -44,7 +44,7 @@
   expr 26:5     IfExpr         :: void
   expr 26:8     BinaryExpr     :: bool
   expr 26:8     CallExpr       :: i64 | IOError | null
-  expr 26:8     FieldExpr      :: fn(u8[*]) -> i64 | IOError | null
+  expr 26:8     FieldExpr      :: fn(u8[]) -> i64 | IOError | null
   expr 26:8     IdentExpr      :: File
   expr 27:17    StringLitExpr  :: string
   expr 27:26    CallExpr       :: string
@@ -62,7 +62,7 @@
   expr 29:5     CallExpr       :: void
   expr 29:5     IdentExpr      :: fn(T) -> void
   expr 30:21    CallExpr       :: IOError | void
-  expr 30:21    FieldExpr      :: fn(string | u8[*]) -> IOError | void
+  expr 30:21    FieldExpr      :: fn(string | u8[]) -> IOError | void
   expr 30:21    IdentExpr      :: File
   expr 30:29    StringLitExpr  :: string
   expr 30:5     CallExpr       :: void
@@ -138,7 +138,7 @@
   expr 42:5     CallExpr       :: void
   expr 42:5     IdentExpr      :: fn(T) -> void
   expr 43:14    CallExpr       :: i64 | IOError | null
-  expr 43:14    FieldExpr      :: fn(u8[*]) -> i64 | IOError | null
+  expr 43:14    FieldExpr      :: fn(u8[]) -> i64 | IOError | null
   expr 43:14    IdentExpr      :: File
   expr 43:21    IdentExpr      :: u8[*]
   expr 44:17    IdentExpr      :: IOError

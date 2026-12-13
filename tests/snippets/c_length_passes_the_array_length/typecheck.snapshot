@@ -2,26 +2,26 @@
 
 ## tests/snippets/c_length_passes_the_array_length
   FnDecl         main                 :: fn() -> i32
-  FnDecl         measure              :: fn(u8[*]) -> u64
+  FnDecl         measure              :: fn(u8[]) -> u64
   ConstDecl      PROCESS              :: CLibrary
   expr 11:18    StringLitExpr  :: string
-  expr 12:35    StringLitExpr  :: string
-  expr 12:86    StringLitExpr  :: string
+  expr 12:34    StringLitExpr  :: string
+  expr 12:85    StringLitExpr  :: string
   expr 15:19    SeqLitExpr     :: u8[*]
   expr 16:13    StringLitExpr  :: string
   expr 16:16    CallExpr       :: u64
-  expr 16:16    IdentExpr      :: fn(u8[*]) -> u64
+  expr 16:16    IdentExpr      :: fn(u8[]) -> u64
   expr 16:24    IdentExpr      :: u8[*]
   expr 16:34    CallExpr       :: u64
-  expr 16:34    IdentExpr      :: fn(u8[*]) -> u64
+  expr 16:34    IdentExpr      :: fn(u8[]) -> u64
   expr 16:42    IdentExpr      :: u8[*]
-  expr 16:42    IndexExpr      :: u8[*]
+  expr 16:42    IndexExpr      :: u8[]
   expr 16:48    RangeExpr      :: Range<i32>
   expr 16:5     CallExpr       :: void
   expr 16:5     IdentExpr      :: fn(T) -> void
   expr 16:59    CallExpr       :: u64
-  expr 16:59    IdentExpr      :: fn(u8[*]) -> u64
-  expr 16:67    SeqLitExpr     :: u8[*]
+  expr 16:59    IdentExpr      :: fn(u8[]) -> u64
+  expr 16:67    SeqLitExpr     :: u8[]
   expr 5:12     StructLitExpr  :: CLibrary
   expr 5:34     SeqLitExpr     :: string[*]
   expr 5:35     StringLitExpr  :: string

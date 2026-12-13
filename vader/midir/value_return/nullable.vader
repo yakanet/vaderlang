@@ -247,7 +247,7 @@ present_arm :: fn(
     ins: InstrCall, dst: LocalId, fields: LocalId[*], struct_type: Type,
     id: BlockId, join: BlockId, span: Span,
 ) -> BasicBlock {
-    payload :: fields[1..<fields.len()]
+    payload :: fields[1..<fields.len()].clone()
     return BasicBlock {
         .id,
         .instructions = [

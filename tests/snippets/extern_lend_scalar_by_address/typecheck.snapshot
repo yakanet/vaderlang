@@ -1,26 +1,26 @@
 # Typecheck
 
 ## tests/snippets/extern_lend_scalar_by_address
-  FnDecl         copy_bool            :: fn(u8[*], bool, u64) -> void
-  FnDecl         copy_char            :: fn(u8[*], char, u64) -> void
-  FnDecl         copy_f32             :: fn(u8[*], f32, u64) -> void
-  FnDecl         copy_f64             :: fn(u8[*], f64, u64) -> void
+  FnDecl         copy_bool            :: fn(u8[], bool, u64) -> void
+  FnDecl         copy_char            :: fn(u8[], char, u64) -> void
+  FnDecl         copy_f32             :: fn(u8[], f32, u64) -> void
+  FnDecl         copy_f64             :: fn(u8[], f64, u64) -> void
   FnDecl         format_time          :: fn(CPointer) -> string
   FnDecl         main                 :: fn() -> i32
   ConstDecl      PROCESS              :: CLibrary
   FnDecl         utc_time             :: fn(i64) -> CPointer
   expr 12:18    StringLitExpr  :: string
   expr 13:19    DotVariantExpr :: CAccess
-  expr 13:44    DotVariantExpr :: CAccess
+  expr 13:43    DotVariantExpr :: CAccess
   expr 15:18    StringLitExpr  :: string
   expr 16:19    DotVariantExpr :: CAccess
-  expr 16:44    DotVariantExpr :: CAccess
+  expr 16:43    DotVariantExpr :: CAccess
   expr 18:18    StringLitExpr  :: string
   expr 19:20    DotVariantExpr :: CAccess
-  expr 19:45    DotVariantExpr :: CAccess
+  expr 19:44    DotVariantExpr :: CAccess
   expr 21:18    StringLitExpr  :: string
   expr 22:20    DotVariantExpr :: CAccess
-  expr 22:45    DotVariantExpr :: CAccess
+  expr 22:44    DotVariantExpr :: CAccess
   expr 24:18    StringLitExpr  :: string
   expr 25:19    DotVariantExpr :: CAccess
   expr 25:34    StringLitExpr  :: string
@@ -28,7 +28,7 @@
   expr 31:18    SeqLitExpr     :: u8[*]
   expr 32:14    IdentExpr      :: u8[*]
   expr 32:5     CallExpr       :: void
-  expr 32:5     IdentExpr      :: fn(u8[*], f64, u64) -> void
+  expr 32:5     IdentExpr      :: fn(u8[], f64, u64) -> void
   expr 33:13    StringLitExpr  :: string
   expr 33:20    IdentExpr      :: u8[*]
   expr 33:5     CallExpr       :: void
@@ -36,7 +36,7 @@
   expr 34:20    SeqLitExpr     :: u8[*]
   expr 35:14    IdentExpr      :: u8[*]
   expr 35:5     CallExpr       :: void
-  expr 35:5     IdentExpr      :: fn(u8[*], f32, u64) -> void
+  expr 35:5     IdentExpr      :: fn(u8[], f32, u64) -> void
   expr 36:13    StringLitExpr  :: string
   expr 36:20    IdentExpr      :: u8[*]
   expr 36:5     CallExpr       :: void
@@ -44,7 +44,7 @@
   expr 37:18    SeqLitExpr     :: u8[*]
   expr 38:15    IdentExpr      :: u8[*]
   expr 38:5     CallExpr       :: void
-  expr 38:5     IdentExpr      :: fn(u8[*], bool, u64) -> void
+  expr 38:5     IdentExpr      :: fn(u8[], bool, u64) -> void
   expr 39:13    StringLitExpr  :: string
   expr 39:21    IdentExpr      :: u8[*]
   expr 39:5     CallExpr       :: void
@@ -52,7 +52,7 @@
   expr 40:20    SeqLitExpr     :: u8[*]
   expr 41:15    IdentExpr      :: u8[*]
   expr 41:5     CallExpr       :: void
-  expr 41:5     IdentExpr      :: fn(u8[*], char, u64) -> void
+  expr 41:5     IdentExpr      :: fn(u8[], char, u64) -> void
   expr 42:13    StringLitExpr  :: string
   expr 42:21    IdentExpr      :: u8[*]
   expr 42:5     CallExpr       :: void

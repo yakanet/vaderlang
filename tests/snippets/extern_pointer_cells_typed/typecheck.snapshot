@@ -2,14 +2,14 @@
 
 ## tests/snippets/extern_pointer_cells_typed
   FnDecl         main                 :: fn() -> i32
-  FnDecl         name_colours         :: fn((CPointer | null)[*], i32) -> void
+  FnDecl         name_colours         :: fn((CPointer | null)[], i32) -> void
   ConstDecl      PROCESS              :: CLibrary
   expr 13:24    StringLitExpr  :: string
   expr 13:8     DotVariantExpr :: CAccess
   expr 18:34    SeqLitExpr     :: (CPointer | null)[*]
   expr 19:18    IdentExpr      :: (CPointer | null)[*]
   expr 19:5     CallExpr       :: void
-  expr 19:5     IdentExpr      :: fn((CPointer | null)[*], i32) -> void
+  expr 19:5     IdentExpr      :: fn((CPointer | null)[], i32) -> void
   expr 21:17    IdentExpr      :: (CPointer | null)[*]
   expr 22:12    BinaryExpr     :: bool
   expr 22:12    IdentExpr      :: CPointer | null

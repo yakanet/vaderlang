@@ -5,7 +5,7 @@
       name: string = "vader_rd_café_日本.txt"
       path: string = concat_3(std.env.temp_dir(), "/", name)
       written: void = {
-          __fallback_0: IOError | void = std.fs.write_file(path, [u8(104), u8(105)] :u8[*])
+          __fallback_0: IOError | void = std.fs.write_file(path, [u8(104), u8(105)] :u8[])
           written: IOError | void = __fallback_0
           if __fallback_0 is Error {
               {

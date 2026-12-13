@@ -4,7 +4,7 @@
   snippet.main :: fn() -> i32 {  // snippet$main
       path: string = concat_2(std.env.temp_dir(), "/vader_héllo_zoé_日本.txt")
       written: void = {
-          __fallback_0: IOError | void = std.fs.write_file(path, [u8(104), u8(101), u8(108), u8(108), u8(111)] :u8[*])
+          __fallback_0: IOError | void = std.fs.write_file(path, [u8(104), u8(101), u8(108), u8(108), u8(111)] :u8[])
           written: IOError | void = __fallback_0
           if __fallback_0 is Error {
               {
@@ -15,17 +15,17 @@
               void(__fallback_0)
           }
       }
-      read_back: u8[*] = {
-          __fallback_1: IOError | u8[*] = std.fs.read_file_bytes(path, i64(16777216))
-          read_back: IOError | u8[*] = __fallback_1
+      read_back: u8[] = {
+          __fallback_1: IOError | u8[] = std.fs.read_file_bytes(path, i64(16777216))
+          read_back: IOError | u8[] = __fallback_1
           if __fallback_1 is IOError {
               {
                   std.console.println<string>(concat_2("read failed: ", std.io.IOError.message(IOError(read_back))))
                   return 1
               }
           } else {
-              u8[*](__fallback_1)
-          } :u8[*]
+              u8[](__fallback_1)
+          } :u8[]
       }
       std.console.println<string>({
           __buf_2: Buffer = std_core$Intrinsic$new_byte_buffer(i64(15))

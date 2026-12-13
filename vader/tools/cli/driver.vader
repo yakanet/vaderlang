@@ -145,7 +145,7 @@ read_toolchain_fingerprint :: fn() -> string | IOError {
 /// the compiler decides what everything it builds or writes holds.
 compiler_digest :: fn() -> string | null =
     match exe :: read_file_bytes(current_executable_location(), READ_LIMIT_DEFAULT) {
-        is u8[*]    -> sha256(exe)
+        is u8[]     -> sha256(exe)
         is IOError -> null
     }
 

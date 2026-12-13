@@ -16,7 +16,7 @@ import "vader/tools/dump"
 
 // ----------------------------------------------------------- dump
 
-cmd_dump :: fn(args: string[*]) -> i32 {
+cmd_dump :: fn(args: string[]) -> i32 {
     parsed :: parse_action("dump", args)
     if parsed is i32 {
         return parsed

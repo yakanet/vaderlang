@@ -1534,7 +1534,7 @@ Route :: decorator(.Function, .Struct, rep) {
 @test
 test_the_other_parameters_of_a_signature_are_read_off_the_tokens :: fn() -> void {
     src :: """
-read :: fn(fd: i32, @c(.Writes, length = c) buf: u8[*], count: u64) -> @c(type = "x") i64
+read :: fn(fd: i32, @c(.Writes, length = c) buf: u8[], count: u64) -> @c(type = "x") i64
 """
     assert_eq(parameters_after(src, "length = "), "fd count")
     assert_eq(parameters_after(src, "@c(.W"), "fd count")
@@ -1545,7 +1545,7 @@ read :: fn(fd: i32, @c(.Writes, length = c) buf: u8[*], count: u64) -> @c(type =
 @test
 test_the_other_parameters_of_a_default_leave_out_its_own :: fn() -> void {
     src :: """
-read :: fn(fd: i32, @c(.Writes) buf: u8[*], count: u64 = @c_length(b), flags: i32) -> i64
+read :: fn(fd: i32, @c(.Writes) buf: u8[], count: u64 = @c_length(b), flags: i32) -> i64
 """
     assert_eq(parameters_after(src, "@c_length("), "fd buf flags")
 }

@@ -42,7 +42,7 @@ export Runtime :: trait {
     // ---- strings and values ---------------------------------------------
 
     /// The bytes of `s`, a view that aliases the interned string.
-    bytes :: fn(s: string) -> u8[*]
+    bytes :: fn(s: string) -> u8[]
     /// The string that holds the bytes `bs`.
     bytes_to_string :: fn(bs: u8[]) -> string
     /// A copy of `value` that shares nothing it can write, walked by the layout
@@ -221,7 +221,7 @@ export Runtime :: trait {
     ///
     /// The interned string for a `string`-returning callee, the empty string
     /// otherwise: an atom id cannot travel through the frame.
-    ffi_call :: fn(fn_ptr: i64, desc: u8[*], frame: u8[*], nfixed: i64) -> string
+    ffi_call :: fn(fn_ptr: i64, desc: u8[], frame: u8[], nfixed: i64) -> string
     /// One call to a generated adapter, a C function of the frame alone that reads
     /// each argument from its slot and writes the result back
     /// (`runtime/c/vader_adapter.h`). `cc` compiled it against the real prototype,
@@ -229,5 +229,5 @@ export Runtime :: trait {
     /// slots are laid out as for `ffi_call`, and each address slot is resolved
     /// before the call. The interned string for a `string` result, the empty
     /// string otherwise.
-    ffi_call_frame :: fn(fn_ptr: i64, desc: u8[*], frame: u8[*]) -> string
+    ffi_call_frame :: fn(fn_ptr: i64, desc: u8[], frame: u8[]) -> string
 }

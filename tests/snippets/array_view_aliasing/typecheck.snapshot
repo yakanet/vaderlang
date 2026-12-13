@@ -4,9 +4,9 @@
   FnDecl         main                 :: fn() -> i32
   expr 11:12    SeqLitExpr     :: i32[*]
   expr 12:13    IdentExpr      :: i32[*]
-  expr 12:13    IndexExpr      :: i32[*]
+  expr 12:13    IndexExpr      :: i32[]
   expr 12:17    RangeExpr      :: Range<i32>
-  expr 13:5     IdentExpr      :: i32[*]
+  expr 13:5     IdentExpr      :: i32[]
   expr 13:5     IndexExpr      :: i32
   expr 15:13    StringLitExpr  :: string
   expr 15:5     CallExpr       :: void
@@ -37,27 +37,39 @@
   expr 20:5     CallExpr       :: void
   expr 20:5     IdentExpr      :: fn(T) -> void
   expr 21:13    StringLitExpr  :: string
-  expr 21:24    IdentExpr      :: i32[*]
+  expr 21:24    IdentExpr      :: i32[]
   expr 21:24    IndexExpr      :: i32
   expr 21:5     CallExpr       :: void
   expr 21:5     IdentExpr      :: fn(T) -> void
   expr 22:13    StringLitExpr  :: string
-  expr 22:24    IdentExpr      :: i32[*]
+  expr 22:24    IdentExpr      :: i32[]
   expr 22:24    IndexExpr      :: i32
   expr 22:5     CallExpr       :: void
   expr 22:5     IdentExpr      :: fn(T) -> void
   expr 23:13    StringLitExpr  :: string
-  expr 23:24    IdentExpr      :: i32[*]
+  expr 23:24    IdentExpr      :: i32[]
   expr 23:24    IndexExpr      :: i32
   expr 23:5     CallExpr       :: void
   expr 23:5     IdentExpr      :: fn(T) -> void
-  expr 27:14    IdentExpr      :: i32[*]
+  expr 25:14    CallExpr       :: i32[*]
+  expr 25:14    FieldExpr      :: fn() -> i32[*]
+  expr 25:14    IdentExpr      :: i32[]
+  expr 26:5     CallExpr       :: void
+  expr 26:5     FieldExpr      :: fn(i32) -> void
+  expr 26:5     IdentExpr      :: i32[*]
+  expr 27:5     IdentExpr      :: i32[*]
+  expr 27:5     IndexExpr      :: i32
+  expr 28:13    StringLitExpr  :: string
   expr 28:5     CallExpr       :: void
-  expr 28:5     FieldExpr      :: fn(i32) -> void
-  expr 28:5     IdentExpr      :: i32[*]
-  expr 29:5     IdentExpr      :: i32[*]
-  expr 29:5     IndexExpr      :: i32
+  expr 28:5     IdentExpr      :: fn(T) -> void
+  expr 29:13    StringLitExpr  :: string
+  expr 29:25    IdentExpr      :: i32[*]
+  expr 29:25    IndexExpr      :: i32
+  expr 29:5     CallExpr       :: void
+  expr 29:5     IdentExpr      :: fn(T) -> void
   expr 30:13    StringLitExpr  :: string
+  expr 30:25    IdentExpr      :: i32[*]
+  expr 30:25    IndexExpr      :: i32
   expr 30:5     CallExpr       :: void
   expr 30:5     IdentExpr      :: fn(T) -> void
   expr 31:13    StringLitExpr  :: string
@@ -71,22 +83,12 @@
   expr 32:5     CallExpr       :: void
   expr 32:5     IdentExpr      :: fn(T) -> void
   expr 33:13    StringLitExpr  :: string
-  expr 33:25    IdentExpr      :: i32[*]
-  expr 33:25    IndexExpr      :: i32
+  expr 33:23    IdentExpr      :: i32[*]
+  expr 33:23    IndexExpr      :: i32
   expr 33:5     CallExpr       :: void
   expr 33:5     IdentExpr      :: fn(T) -> void
   expr 34:13    StringLitExpr  :: string
-  expr 34:25    IdentExpr      :: i32[*]
-  expr 34:25    IndexExpr      :: i32
+  expr 34:24    IdentExpr      :: i32[]
+  expr 34:24    IndexExpr      :: i32
   expr 34:5     CallExpr       :: void
   expr 34:5     IdentExpr      :: fn(T) -> void
-  expr 35:13    StringLitExpr  :: string
-  expr 35:23    IdentExpr      :: i32[*]
-  expr 35:23    IndexExpr      :: i32
-  expr 35:5     CallExpr       :: void
-  expr 35:5     IdentExpr      :: fn(T) -> void
-  expr 36:13    StringLitExpr  :: string
-  expr 36:24    IdentExpr      :: i32[*]
-  expr 36:24    IndexExpr      :: i32
-  expr 36:5     CallExpr       :: void
-  expr 36:5     IdentExpr      :: fn(T) -> void

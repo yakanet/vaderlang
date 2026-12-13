@@ -33,17 +33,17 @@
               void(__fallback_1)
           }
       }
-      raw: u8[*] = {
-          __fallback_2: IOError | u8[*] = std.fs.read_file_bytes(path, i64(16777216))
-          raw: IOError | u8[*] = __fallback_2
+      raw: u8[] = {
+          __fallback_2: IOError | u8[] = std.fs.read_file_bytes(path, i64(16777216))
+          raw: IOError | u8[] = __fallback_2
           if __fallback_2 is IOError {
               {
                   std.console.println<string>(concat_2("read failed: ", std.io.IOError.message(IOError(raw))))
                   return 1
               }
           } else {
-              u8[*](__fallback_2)
-          } :u8[*]
+              u8[](__fallback_2)
+          } :u8[]
       }
       dec: Ppm = {
           __fallback_3: Ppm | PpmError = images.ppm.decode(raw)

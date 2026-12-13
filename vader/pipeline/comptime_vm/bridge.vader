@@ -58,7 +58,7 @@ value_to_comptime :: fn(
     is Vm.CharVal   -> Ct.CharValue { .value = u32(value) }
     is Vm.StringVal -> Ct.string_val(string(value))
     is Vm.NullVal   -> Ct.VAL_NULL
-    is Vm.ArrayVal  -> array_to_comptime(ctx, value, ty, span)
+    is Vm.AnyArray  -> array_to_comptime(ctx, value, ty, span)
     is Vm.StructVal -> struct_to_comptime(ctx, value, ty, span)
     is Vm.FnVal     -> unsupported(span, "a function reference")
     is Vm.TypeVal   -> unsupported(span, "a type value")
@@ -92,7 +92,7 @@ prim_name :: fn(ty: Type, fallback: string) -> string {
 // `length`).
 array_to_comptime :: fn(
     ctx: BakeScope,
-    array: Vm.ArrayVal,
+    array: Vm.AnyArray,
     ty: Type,
     span: Span,
 ) -> Ct.ComptimeValue | Diagnostic {

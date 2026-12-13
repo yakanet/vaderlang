@@ -9,9 +9,9 @@
   expr 17:30    IdentExpr      :: string
   expr 18:16    CallExpr       :: IOError | void
   expr 18:16    FallbackExpr   :: void
-  expr 18:16    IdentExpr      :: fn(string, string | u8[*]) -> IOError | void
+  expr 18:16    IdentExpr      :: fn(string, string | u8[]) -> IOError | void
   expr 18:27    IdentExpr      :: string
-  expr 18:33    SeqLitExpr     :: u8[*]
+  expr 18:33    SeqLitExpr     :: u8[]
   expr 18:53    IdentExpr      :: Error
   expr 19:17    StringLitExpr  :: string
   expr 19:34    CallExpr       :: string
@@ -36,8 +36,8 @@
   expr 29:9     IfExpr         :: void
   expr 32:9     IdentExpr      :: bool
   expr 33:20    BinaryExpr     :: bool
-  expr 33:20    CallExpr       :: IOError | u8[*]
-  expr 33:20    IdentExpr      :: fn(string, i64) -> IOError | u8[*]
+  expr 33:20    CallExpr       :: IOError | u8[]
+  expr 33:20    IdentExpr      :: fn(string, i64) -> IOError | u8[]
   expr 33:36    StringLitExpr  :: string
   expr 33:39    CallExpr       :: Path
   expr 33:39    IdentExpr      :: fn() -> Path

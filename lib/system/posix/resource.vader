@@ -29,4 +29,4 @@ export RU_MAXRSS_UNIT: i64: if VADER_OS == .Darwin { 1 } else { 1024 }
 ///
 /// @param usage  `RUSAGE_CELLS` cells.
 @extern(RESOURCE, "getrusage")
-export getrusage :: fn(who: i32, @c(.Writes) usage: i64[*]) -> i32
+export getrusage :: fn(who: i32, @c(.Writes) usage: i64[]) -> i32

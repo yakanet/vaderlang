@@ -3,7 +3,7 @@
 ## snippet
   snippet.main :: fn() -> i32 {  // snippet$main
       arr: i32[*] = [10, 20, 30, 40, 50] :i32[*]
-      view: i32[*] = arr[1..<4]
+      view: i32[] = arr[1..<4]
       view[1] = 99
       std.console.println<string>("after view[1]=99")
       std.console.println<string>({
@@ -62,7 +62,7 @@
           __off_15 = std.core.write_int(__buf_14, __off_15, view[2])
           std.core.finish_buffer(__buf_14, __off_15)
       } :string)
-      indep: i32[*] = view
+      indep: i32[*] = std.core.clone<i32>(view)
       @array.push(indep, -1)
       indep[0] = -2
       std.console.println<string>("after indep mutations")
@@ -128,6 +128,7 @@
     fn std_console$Stream$Equals$equals
     fn std_console$Stream$Equals$equals$guard
   std/core
+    fn std.core.clone<i32>  // std_core$clone__i32
     fn std.core.finish_buffer  // std_core$finish_buffer
     fn std.core.write_bool  // std_core$write_bool
     fn std.core.write_int  // std_core$write_int

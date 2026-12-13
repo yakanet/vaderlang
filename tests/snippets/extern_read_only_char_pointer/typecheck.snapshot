@@ -5,20 +5,20 @@
   ConstDecl      DIGITS               :: u8[*]
   FnDecl         main                 :: fn() -> i32
   ConstDecl      PROCESS              :: CLibrary
-  FnDecl         sum_bytes            :: fn(u8[*], i32) -> i32
+  FnDecl         sum_bytes            :: fn(u8[], i32) -> i32
   expr 11:16    SeqLitExpr     :: u8[*]
   expr 14:20    DotVariantExpr :: CAccess
   expr 17:23    DotVariantExpr :: CAccess
   expr 20:13    StringLitExpr  :: string
   expr 20:26    CallExpr       :: i32
-  expr 20:26    IdentExpr      :: fn(u8[*], i32) -> i32
+  expr 20:26    IdentExpr      :: fn(u8[], i32) -> i32
   expr 20:36    IdentExpr      :: u8[*]
   expr 20:5     CallExpr       :: void
   expr 20:5     IdentExpr      :: fn(T) -> void
   expr 21:13    StringLitExpr  :: string
   expr 21:22    CallExpr       :: i32
-  expr 21:22    CallExpr       :: u8[*]
-  expr 21:22    FieldExpr      :: fn() -> u8[*]
+  expr 21:22    CallExpr       :: u8[]
+  expr 21:22    FieldExpr      :: fn() -> u8[]
   expr 21:22    FieldExpr      :: fn(i32) -> i32
   expr 21:22    StringLitExpr  :: string
   expr 21:5     CallExpr       :: void

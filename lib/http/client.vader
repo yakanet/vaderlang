@@ -293,7 +293,7 @@ ClientBody :: struct {
 }
 
 ClientBody implements Reader {
-    read :: fn(self, into: u8[*]) -> i64 | null | IOError {
+    read :: fn(self, into: u8[]) -> i64 | null | IOError {
         if self.over {
             return IOError {
                 .msg = "the body of a response is read before the next request, not after",
@@ -552,7 +552,7 @@ SilentFirst :: struct {
 }
 
 SilentFirst implements Reader {
-    read :: fn(self, into: u8[*]) -> i64 | null | IOError {
+    read :: fn(self, into: u8[]) -> i64 | null | IOError {
         if self.silent {
             self.silent = false
             return IOError { .msg = "timed out", .kind = .TimedOut }

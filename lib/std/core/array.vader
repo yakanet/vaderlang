@@ -39,7 +39,7 @@ export push_all :: fn<T>(xs: T[*], other: T[]) -> void = Intrinsic.array_push_al
 export copy_to :: fn<T>(
     xs: T[],
     source_offset: i64,
-    destination: T[*],
+    destination: T[],
     destination_offset: i64,
     count: i64,
 ) -> void = Intrinsic.array_copy_to(xs, source_offset, destination, destination_offset, count)

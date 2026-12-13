@@ -352,7 +352,7 @@ OVERLOADS_SOURCE :: r"""
     digits :: fn(s: string) -> i32 = digits(s.bytes())
 
     /// Of its bytes.
-    digits :: fn(b: u8[*]) -> i32 = i32(b.len())
+    digits :: fn(b: u8[]) -> i32 = i32(b.len())
     """
 
 // The call in the body of the `string` overload passes a `u8[]`: it runs the

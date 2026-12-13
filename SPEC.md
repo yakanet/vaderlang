@@ -876,7 +876,7 @@ for c in greeting {               // c: char, one code point at a time
     ...
 }
 
-bytes :: greeting.bytes()         // the UTF-8 bytes, a frozen u8[*] view
+bytes :: greeting.bytes()         // the UTF-8 bytes, a frozen u8[] view
 copy :: bytes.clone()             // a u8[*] of its own, which may be written
 greeting.byte_at(1)               // 195, the first byte of é
 ```
@@ -1878,7 +1878,7 @@ A call writes explicit type arguments after the callee's name, in any call form 
 Generic functions and structs:
 
 ```vader
-map :: fn<T, U>(items: T[*], f: fn(T) -> U) -> U[*] {
+map :: fn<T, U>(items: T[], f: fn(T) -> U) -> U[*] {
     result: U[*]: []
     for x in items {
         result.push(f(x))
@@ -2005,7 +2005,7 @@ Zero :: trait {
 
 i64 implements Zero -> 0
 
-sum :: fn<T: Add & Zero>(xs: T[*]) -> T {
+sum :: fn<T: Add & Zero>(xs: T[]) -> T {
     s := T.zero()
     for x in xs {
         s += x
@@ -3932,7 +3932,7 @@ A library is its `name`: two constants of one name describe the same binary, and
 
 ```vader
 @extern(LIBC, "read")
-read :: fn(fd: i32, @c(.Writes) buf: u8[*], count: u64 = @c_length(buf)) -> i64
+read :: fn(fd: i32, @c(.Writes) buf: u8[], count: u64 = @c_length(buf)) -> i64
 
 @extern(LIBC, "frexp")
 frexp :: fn(x: f64, @c(.Out) exponent: i32) -> f64
@@ -4030,7 +4030,7 @@ An integer parameter whose default is `@c_length(buffer)` is the length of the a
 
 ```vader
 @extern(LIBC, "write")
-write :: fn(fd: i32, buf: u8[*], @c(type = "size_t") count: u64 = @c_length(buf)) -> i64
+write :: fn(fd: i32, buf: u8[], @c(type = "size_t") count: u64 = @c_length(buf)) -> i64
 
 written :: write(1, bytes)
 rest :: write(1, bytes[done..<bytes.len()])
@@ -4066,7 +4066,7 @@ On an array parameter, `type` names one element, the `T` of `T *x` in the table 
 
 ```vader
 @extern(KERNEL32, "GetConsoleMode")
-get_console_mode :: fn(h: Handle, @c(.Writes, type = "DWORD") mode: u32[*]) -> bool
+get_console_mode :: fn(h: Handle, @c(.Writes, type = "DWORD") mode: u32[]) -> bool
 ```
 
 The named type must be exactly as wide as one element, and of its signedness when it is an integer, or a native build fails. Any other C type, a struct or a union laid over the elements (`LARGE_INTEGER` over an `i64[]`), only has to be as wide. A byte buffer standing for a larger struct takes no `type`: C receives a `void *`.
@@ -4121,7 +4121,7 @@ Where a function hands out an address beside NULL for no resource, as `FindFirst
 FindHandle :: CResource
 
 @extern(KERNEL32, "FindFirstFileW")
-find_first_file :: fn(pattern: u16[*], @c(.Writes) data: u16[*]) -> @c(invalid = -1) FindHandle | null
+find_first_file :: fn(pattern: u16[], @c(.Writes) data: u16[]) -> @c(invalid = -1) FindHandle | null
 
 @extern(KERNEL32, "FindClose")
 find_close :: fn(@c(.Frees) handle: FindHandle) -> bool
@@ -4160,7 +4160,7 @@ Nothing else compares a declaration with the C function it binds, so a library a
 TIME: CLibrary: CLibrary { .headers = ["<time.h>"] }
 
 @extern(TIME, "clock_gettime")
-sys_clock_gettime :: fn(clock_id: i32, @c(.Writes) ts: i64[*]) -> i32
+sys_clock_gettime :: fn(clock_id: i32, @c(.Writes) ts: i64[]) -> i32
 ```
 
 `vader run` does not read headers: a declaration that disagrees with its header runs there with the declared types.
@@ -4340,7 +4340,7 @@ SPAWN: CLibrary: CLibrary { .name = "", .headers = ["<sys/wait.h>"] }
 
 @extern(SPAWN, "waitpid")
 @c_blocking
-wait_for_child :: fn(pid: i32, @c(.Writes) status: i32[*], options: i32) -> i32
+wait_for_child :: fn(pid: i32, @c(.Writes) status: i32[], options: i32) -> i32
 ```
 
 - The call behaves as before for the program: same arguments, same result, and `errno` (`GetLastError` on Windows) as C left it.

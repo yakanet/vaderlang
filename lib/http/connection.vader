@@ -148,7 +148,7 @@ ExchangeBody :: struct {
 }
 
 ExchangeBody implements Reader {
-    read :: fn(self, into: u8[*]) -> i64 | null | IOError {
+    read :: fn(self, into: u8[]) -> i64 | null | IOError {
         if self.exchange.over {
             return IOError { .msg = "the body of a request is read while it is served, not after" }
         }
@@ -166,7 +166,7 @@ ExchangeBody implements Reader {
     }
 }
 
-read_once :: fn(body: ExchangeBody, into: u8[*]) -> i64 | null | IOError {
+read_once :: fn(body: ExchangeBody, into: u8[]) -> i64 | null | IOError {
     writer :: body.exchange.continue_on
     if writer != null {
         if body.exchange.answered {
@@ -324,11 +324,11 @@ test_an_interim_response_says_nothing_of_the_connection :: fn() -> void {
     )
     old :: Request { .method = .Get, .target = "/", .version = .Http10 }
     assert(
-        response_wire(Response { .status = STATUS_CONTINUE }, old) == HttpErrorKind.Malformed,
+        response_wire(Response { .status = STATUS_CONTINUE }, old) == .Malformed,
         "an HTTP/1.0 client reads no interim response",
     )
     assert(
-        response_wire(Response { .status = STATUS_CONTINUE }, null) == HttpErrorKind.Malformed,
+        response_wire(Response { .status = STATUS_CONTINUE }, null) == .Malformed,
         "nor one whose request could not be read",
     )
 }
@@ -498,11 +498,11 @@ test_a_client_that_is_gone_fails_the_read_of_the_body :: fn() -> void {
 test_a_request_that_carries_nothing_expects_no_100 :: fn() -> void {
     empty :: request_for(.Put, "/file")
     empty.headers.set("Expect", "100-continue")
-    assert(request_wire(empty) == HttpErrorKind.Malformed, "no body")
+    assert(request_wire(empty) == .Malformed, "no body")
     declared :: request_for(.Put, "/file")
     declared.headers.set("Expect", "100-continue")
     declared.headers.set("Content-Length", "0")
-    assert(request_wire(declared) == HttpErrorKind.Malformed, "a length of zero")
+    assert(request_wire(declared) == .Malformed, "a length of zero")
     full :: new_request(.Put, "/file", "hi")
     full.headers.set("Host", "example.org")
     full.headers.set("Expect", "100-continue")

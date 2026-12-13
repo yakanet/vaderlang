@@ -4,8 +4,8 @@
   storage
     const CLOCK: CLibrary  data pool #1, element 0
     const MATH: CLibrary  data pool #0, element 0
-  snippet.split_float :: fn(x: f64, exponent: i32[*]) -> f64  // snippet$split_float
-  snippet.now :: fn(at: i64[*]) -> i64  // snippet$now
+  snippet.split_float :: fn(x: f64, exponent: i32[]) -> f64  // snippet$split_float
+  snippet.now :: fn(at: i64[]) -> i64  // snippet$now
   snippet.main :: fn() -> i32 {  // snippet$main
       exponent: i32[*] = [0] :i32[*]
       mantissa: f64 = snippet.split_float(8.0, exponent)

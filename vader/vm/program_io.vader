@@ -139,7 +139,7 @@ serve_read :: fn(info: bc.BcImport, stack: Value[*], arg_base: i64, at_pc: i32) 
     }
     read :: read_array(stack[arg_base + 3], at_pc, "ReadFile count") else return read
     if element_count(read) > 0 {
-        read.elements[0] = retyped_int(read.elements[0], 0)
+        elements_of(read)[0] = retyped_int(element_at(read, 0), 0)
     }
     return HostOk { .value = BoolVal(true) }
 }

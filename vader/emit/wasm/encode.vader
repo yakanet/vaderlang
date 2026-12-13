@@ -155,7 +155,7 @@ element_section :: fn(table: i32[*]) -> u8[*] {
 }
 
 // `content` preceded by its byte size, as a section or a function body is.
-push_sized :: fn(out: u8[*], content: u8[*]) -> void {
+push_sized :: fn(out: u8[*], content: u8[]) -> void {
     out.push_count(content.len())
     out.push_all(content)
 }
@@ -722,7 +722,7 @@ signed_bytes :: fn(value: i64) -> u8[*] {
 }
 
 // `assert_eq` takes no array: an array has no `Equals`.
-assert_bytes :: fn(actual: u8[*], expected: u8[*]) -> void =
+assert_bytes :: fn(actual: u8[], expected: u8[]) -> void =
     assert(actual.content_equals(expected), "expected ${expected}, got ${actual}")
 
 @test

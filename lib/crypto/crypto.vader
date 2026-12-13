@@ -46,7 +46,7 @@ put_hex_u8 :: fn(out: u8[*], at: i64, x: u8) -> void {
 /// Operates on the UTF-8 bytes of the source string ; non-ASCII content
 /// hashes consistently with `shasum -a 256` provided the caller hasn't
 /// re-encoded the input upstream.
-export sha256 :: fn(input: string | u8[*]) -> string = hex_of_bytes(sha256_bytes(input))
+export sha256 :: fn(input: string | u8[]) -> string = hex_of_bytes(sha256_bytes(input))
 
 /// SHA-256 digest as the raw 32-byte hash: the byte-level core that `sha256`
 /// hex-encodes and `hmac_sha256` chains. Use this when a downstream primitive
@@ -56,7 +56,7 @@ export sha256 :: fn(input: string | u8[*]) -> string = hex_of_bytes(sha256_bytes
 ///
 /// @param input  the message : a `string` or a `u8[]` (e.g. `s.bytes()`).
 /// @return       the 32-byte big-endian digest.
-export sha256_bytes :: fn(input: string | u8[*]) -> u8[*] {
+export sha256_bytes :: fn(input: string | u8[]) -> u8[*] {
     data :: to_bytes(input)
     // The eight working hash values (SHA-256 initial constants : the first 32
     // bits of the fractional parts of the square roots of the first 8 primes).
@@ -146,7 +146,7 @@ export hex_of_bytes :: fn(bytes: u8[*]) -> string {
 /// @param key  the secret key : a `string` or raw bytes (`u8[]`).
 /// @param msg  the message : a `string` or raw bytes.
 /// @return     the 32-byte HMAC.
-export hmac_sha256 :: fn(key: string | u8[*], msg: string | u8[*]) -> u8[*] {
+export hmac_sha256 :: fn(key: string | u8[], msg: string | u8[]) -> u8[*] {
     BLOCK : i64 : 64
     kb :: to_bytes(key)
     mb :: to_bytes(msg)
@@ -184,7 +184,7 @@ export hmac_sha256 :: fn(key: string | u8[*], msg: string | u8[*]) -> u8[*] {
 // Coerce a `string | u8[]` hash/HMAC input to bytes: a string
 // contributes its UTF-8 bytes; raw bytes pass through. Shared by sha256_bytes
 // and hmac_sha256 so both accept either form.
-to_bytes :: fn(x: string | u8[*]) -> u8[*] {
+to_bytes :: fn(x: string | u8[]) -> u8[] {
     if x is string { return x.bytes() }
     return x
 }
@@ -223,7 +223,7 @@ SHA256_K :: @comptime {
 
 // SHA-256 padding : append `0x80`, then zeros until length ≡ 56 mod 64,
 // then the message-length-in-bits as a big-endian 64-bit suffix.
-pad_sha256_bytes :: fn(ib: u8[*]) -> u8[*] {
+pad_sha256_bytes :: fn(ib: u8[]) -> u8[*] {
     n :: ib.len()
     bit_len :: u64(n) * 8
     out :: ib.clone()

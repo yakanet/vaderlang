@@ -786,7 +786,7 @@ environment_block :: fn(changes: [string, string | null][*]) -> u16[*] {
 ///
 /// @param word  the argument's bytes.
 /// @param out   the command line being built.
-push_quoted :: fn(word: u8[*], out: u8[*]) -> void {
+push_quoted :: fn(word: u8[], out: u8[*]) -> void {
     if word.len() > 0 && !needs_quoting(word) {
         for b in word {
             out.push(b)
@@ -831,7 +831,7 @@ push_quoted :: fn(word: u8[*], out: u8[*]) -> void {
 /// whether or not anything else forces the quoting.
 ///
 /// @param word  the argument's bytes.
-needs_quoting :: fn(word: u8[*]) -> bool {
+needs_quoting :: fn(word: u8[]) -> bool {
     for b in word {
         if b == ' ' || b == '\t' || b == '\n' || b == 11 || b == '"' {
             return true
@@ -1036,7 +1036,7 @@ await_child :: fn(child: ChildProcess) -> void {
 /// @error        `ProcessError` when the child has no stdin pipe (another
 ///               launch, or `close_input`), reads no more input (it closed its
 ///               stdin, or ended), or the write fails.
-export write_input :: fn(child: ChildProcess, data: u8[*]) -> void | ProcessError {
+export write_input :: fn(child: ChildProcess, data: u8[]) -> void | ProcessError {
     pipe :: child.in_pipe else return ProcessError {
         .msg = "\"${child.program}\" has no stdin to write",
     }
@@ -1044,7 +1044,7 @@ export write_input :: fn(child: ChildProcess, data: u8[*]) -> void | ProcessErro
 }
 
 // Write `data` on `pipe`, the stdin of the child `program` names.
-write_all :: fn(program: string, pipe: Descriptor, data: u8[*]) -> void | ProcessError {
+write_all :: fn(program: string, pipe: Descriptor, data: u8[]) -> void | ProcessError {
     rest := data
     for rest.len() > 0 {
         n :: write_some(pipe, rest)
@@ -1064,10 +1064,10 @@ write_all :: fn(program: string, pipe: Descriptor, data: u8[*]) -> void | Proces
 // Write the start of `bytes` on `pipe`, the task parked while the pipe is full:
 // how many bytes, or -1 on a failure, whose error `last_io_error` gives.
 @target
-write_some :: fn(pipe: Descriptor, bytes: u8[*]) -> i64 = panic(NO_CHILD)
+write_some :: fn(pipe: Descriptor, bytes: u8[]) -> i64 = panic(NO_CHILD)
 
 @target(.Linux, .Darwin)
-write_some :: fn(pipe: Descriptor, bytes: u8[*]) -> i64 {
+write_some :: fn(pipe: Descriptor, bytes: u8[]) -> i64 {
     fd :: fd_of(pipe)
     for {
         written :: write(fd, bytes)
@@ -1084,7 +1084,7 @@ write_some :: fn(pipe: Descriptor, bytes: u8[*]) -> i64 {
 }
 
 @target(.Windows)
-write_some :: fn(pipe: Descriptor, bytes: u8[*]) -> i64 {
+write_some :: fn(pipe: Descriptor, bytes: u8[]) -> i64 {
     [wrote, written] :: write_file(pipe_handle_of(pipe), bytes, null)
     if !wrote {
         return -1

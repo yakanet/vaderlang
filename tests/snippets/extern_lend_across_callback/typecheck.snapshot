@@ -4,7 +4,7 @@
   FnDecl         c_abs                :: fn(i32) -> i32
   FnDecl         churn                :: fn(i32) -> void
   StructDecl     Div                  :: Div
-  FnDecl         lend_fill_array      :: fn(i32[*], i64) -> void
+  FnDecl         lend_fill_array      :: fn(i32[], i64) -> void
   FnDecl         lend_fill_div        :: fn(Div) -> void
   FnDecl         lend_set_cb          :: fn(fn(i32) -> void) -> void
   FnDecl         main                 :: fn() -> i32
@@ -25,7 +25,7 @@
   expr 36:17    SeqLitExpr     :: i32[*]
   expr 37:21    IdentExpr      :: i32[*]
   expr 37:5     CallExpr       :: void
-  expr 37:5     IdentExpr      :: fn(i32[*], i64) -> void
+  expr 37:5     IdentExpr      :: fn(i32[], i64) -> void
   expr 39:14    RangeExpr      :: Range<i32>
   expr 40:12    BinaryExpr     :: bool
   expr 40:12    IdentExpr      :: i32[*]

@@ -154,7 +154,7 @@ descriptor_stat :: fn(descriptor: WasiFs.Descriptor) -> WasiFs.DescriptorStat | 
 }
 
 @target(.Wasi)
-system_read :: fn(handle: FileHandle, into: u8[*]) -> i64 | IOError {
+system_read :: fn(handle: FileHandle, into: u8[]) -> i64 | IOError {
     file :: wasi_file_of(handle)
     if file.ended {
         return 0
@@ -181,7 +181,7 @@ system_read :: fn(handle: FileHandle, into: u8[*]) -> i64 | IOError {
 }
 
 @target(.Wasi)
-system_write :: fn(handle: FileHandle, bytes: u8[*]) -> i64 | IOError {
+system_write :: fn(handle: FileHandle, bytes: u8[]) -> i64 | IOError {
     file :: wasi_file_of(handle)
     file.moved()
     done :: if file.append {

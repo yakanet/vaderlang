@@ -45,7 +45,7 @@ flat_copy :: fn(types: bc.BcType[*], v: Value) -> Value | null {
         return null
     }
     for field in v.fields {
-        if field is StructVal | ArrayVal | ObjVal | FnVal {
+        if field is StructVal | ArrayVal | ArrayView | ObjVal | FnVal {
             return null
         }
     }
@@ -78,14 +78,14 @@ copy_all :: fn(walk: CopyWalk, v: Value) -> Value | Trap {
 // Point the values the copy `copy` holds at their copies.
 copy_inside :: fn(walk: CopyWalk, copy: Value) -> void | Trap = match copy {
     is StructVal -> walk.copy_each(copy.fields)
-    is ArrayVal -> walk.copy_each(copy.elements)
+    is AnyArray -> walk.copy_each(elements_of(copy))
     is ObjVal -> walk.copy_each(copy.slots)
     is FnVal | I32Val | I64Val | F64Val | StringVal | NullVal | VoidVal | BoolVal | CharVal
      | TypeVal | NominalVal -> {}
 }
 
 // Replace each of `values`, held by a copy, by its copy.
-copy_each :: fn(walk: CopyWalk, values: Value[*]) -> void | Trap {
+copy_each :: fn(walk: CopyWalk, values: Value[]) -> void | Trap {
     for i in 0..<values.len() {
         copied :: walk.copy_of(values[i]) else return copied
         values[i] = copied
@@ -96,7 +96,7 @@ copy_each :: fn(walk: CopyWalk, values: Value[*]) -> void | Trap {
 // it can be written.
 copy_of :: fn(walk: CopyWalk, v: Value) -> Value | Trap = match v {
     is StructVal -> walk.copy_struct(v)
-    is ArrayVal -> walk.copy_array(v)
+    is AnyArray -> walk.copy_array(v)
     is ObjVal -> walk.copy_object(v)
     is FnVal -> Trap {
         .message = "deep_copy: a function value cannot be copied at pc=${walk.at_pc}",
@@ -120,7 +120,7 @@ copy_struct :: fn(walk: CopyWalk, s: StructVal) -> Value {
 
 // A view is copied as an array of the elements it shows, and the bytes of a string
 // as boxed elements.
-copy_array :: fn(walk: CopyWalk, a: ArrayVal) -> Value {
+copy_array :: fn(walk: CopyWalk, a: AnyArray) -> Value {
     if a.type_id < 0 {
         return walk.copies[-a.type_id - 1]
     }
@@ -164,10 +164,10 @@ restore :: fn(walk: CopyWalk) -> void {
         source :: walk.sources[rank]
         kept :: walk.kept_ids[rank]
         match source {
-            is StructVal       -> source.type_id = kept
-            is ArrayVal        -> source.type_id = kept
-            is ObjVal          -> source.type_id = kept
-            is FnVal           -> {}
+            is StructVal -> source.type_id = kept
+            is AnyArray  -> source.type_id = kept
+            is ObjVal    -> source.type_id = kept
+            is FnVal     -> {}
         }
     }
 }

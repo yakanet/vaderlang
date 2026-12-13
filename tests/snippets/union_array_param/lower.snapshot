@@ -1,11 +1,11 @@
 # Lower
 
 ## snippet
-  snippet.byte_count :: fn(x: string | u8[*]) -> i64 {  // snippet$byte_count
+  snippet.byte_count :: fn(x: string | u8[]) -> i64 {  // snippet$byte_count
       if x is string {
           return @array.len(std_core$Runtime$bytes(string(x)))
       }
-      return @array.len(u8[*](x))
+      return @array.len(u8[](x))
   }
   snippet.main :: fn() -> i32 {  // snippet$main
       a: u8[*] = [u8(1), u8(2), u8(3), u8(4)] :u8[*]

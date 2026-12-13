@@ -72,7 +72,7 @@ fn 1 snippet$main () -> i32
   local $field_92 ref
   local $field_93 ref
   local $eq_94 bool
-  local $cast_242 u64
+  local $cast_243 u64
   local v any
   local cv any
   i32.const 1
@@ -565,8 +565,9 @@ fn 1 snippet$main () -> i32
   call.import 0   ; std_core$Runtime$bytes
   call.import 4   ; std_core$Runtime$deep_copy__u8__
   local.tee 0   ; p
-  i32.const 33
-  array.push 13   ; u8
+  i32.const 0
+  i32.const 72
+  array.set 14   ; u8[]
   i64.const 47
   buffer.new
   local.set 1   ; $struct_7
@@ -591,14 +592,14 @@ fn 1 snippet$main () -> i32
   call 4   ; std_core$write_string_at
   local.set 3   ; __off_1
   local.get 0   ; p
-  i32.const 3
+  i32.const 0
   array.get 14   ; u8[]
   ref.cast 13   ; u8
   u8.to_i64
-  local.set 12   ; $cast_242
+  local.set 12   ; $cast_243
   local.get 1   ; $struct_7
   local.get 3   ; __off_1
-  local.get 12   ; $cast_242
+  local.get 12   ; $cast_243
   call 6   ; std_core$write_unsigned
   local.set 3   ; __off_1
   local.get 1   ; $struct_7

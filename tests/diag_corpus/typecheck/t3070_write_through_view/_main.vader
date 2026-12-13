@@ -3,7 +3,7 @@
 // one too, while a copy is the program's own. T3070, twice.
 module "snippet"
 
-bytes_of :: fn(s: string) -> u8[*] = s.bytes()
+bytes_of :: fn(s: string) -> u8[] = s.bytes()
 
 main :: fn() -> i32 {
     view :: "abc".bytes()

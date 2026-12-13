@@ -4,8 +4,8 @@
   ConstDecl      CLOCK                :: CLibrary
   FnDecl         main                 :: fn() -> i32
   ConstDecl      MATH                 :: CLibrary
-  FnDecl         now                  :: fn(i64[*]) -> i64
-  FnDecl         split_float          :: fn(f64, i32[*]) -> f64
+  FnDecl         now                  :: fn(i64[]) -> i64
+  FnDecl         split_float          :: fn(f64, i32[]) -> f64
   expr 11:10    StructLitExpr  :: CLibrary
   expr 11:29    StringLitExpr  :: string
   expr 11:44    SeqLitExpr     :: string[*]
@@ -18,7 +18,7 @@
   expr 17:30    StringLitExpr  :: string
   expr 20:23    SeqLitExpr     :: i32[*]
   expr 21:17    CallExpr       :: f64
-  expr 21:17    IdentExpr      :: fn(f64, i32[*]) -> f64
+  expr 21:17    IdentExpr      :: fn(f64, i32[]) -> f64
   expr 21:34    IdentExpr      :: i32[*]
   expr 22:13    StringLitExpr  :: string
   expr 22:16    IdentExpr      :: f64
@@ -28,7 +28,7 @@
   expr 22:5     IdentExpr      :: fn(T) -> void
   expr 23:17    SeqLitExpr     :: i64[*]
   expr 24:17    CallExpr       :: i64
-  expr 24:17    IdentExpr      :: fn(i64[*]) -> i64
+  expr 24:17    IdentExpr      :: fn(i64[]) -> i64
   expr 24:21    IdentExpr      :: i64[*]
   expr 25:13    StringLitExpr  :: string
   expr 25:16    BinaryExpr     :: bool

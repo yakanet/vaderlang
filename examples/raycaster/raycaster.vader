@@ -494,7 +494,7 @@ EXIT_WAV :: @comptime read_sound("assets/sounds/dsswtchx.wav")
 
 // The bytes of the sound file at `path`, relative to this source file: one that
 // is missing stops the build.
-read_sound :: fn(path: string) -> u8[*] {
+read_sound :: fn(path: string) -> u8[] {
     data :: read_file_bytes(path) else
         panic("cannot read `${path}`: ${data.message()}")
     return data
@@ -517,7 +517,7 @@ load_sounds :: fn() -> Sounds = Sounds {
 
 // The sound in the WAV file `data`. The files are the build's, so one that does
 // not decode is a broken build.
-decode_sound :: fn(data: u8[*]) -> Sound =
+decode_sound :: fn(data: u8[]) -> Sound =
     load_sound_from_memory(".wav", data)
         else panic("a sound baked into the program does not decode")
 

@@ -4,7 +4,7 @@
   storage
     const STRING_H: CLibrary  data pool #0, element 0
   snippet.relayed_length :: fn(text: string) -> i64  // snippet$relayed_length
-  snippet.relayed_fill :: fn(into: u8[*], byte: i32, count: i64) -> void  // snippet$relayed_fill
+  snippet.relayed_fill :: fn(into: u8[], byte: i32, count: i64) -> void  // snippet$relayed_fill
   snippet.main :: fn() -> i32 {  // snippet$main
       gate: Channel<i64> = Channel<i64> {
           .capacity = i64(1),

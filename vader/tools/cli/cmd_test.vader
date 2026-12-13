@@ -33,7 +33,7 @@ import "vader/tools/testing"
 /// @return      0 when every test passed, 1 on any failure, a module that does
 ///              not compile or an invalid filter, 2 when no `.vader` files / no
 ///              `@test` fns were found, or none the filter keeps.
-cmd_test :: fn(args: string[*]) -> i32 {
+cmd_test :: fn(args: string[]) -> i32 {
     began :: monotonic()
     parsed :: parse_action("test", args)
     if parsed is i32 {

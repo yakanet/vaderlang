@@ -112,7 +112,7 @@ StallingReader :: struct {
 }
 
 StallingReader implements Reader {
-    read :: fn(self, into: u8[*]) -> i64 | null | IOError {
+    read :: fn(self, into: u8[]) -> i64 | null | IOError {
         got :: self.content.read(into) else is null {
             return IOError { .msg = "timed out", .kind = .TimedOut }
         }

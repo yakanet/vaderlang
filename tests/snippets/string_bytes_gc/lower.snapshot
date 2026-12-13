@@ -1,7 +1,7 @@
 # Lower
 
 ## snippet
-  snippet.view_of :: fn(seed: i32) -> u8[*] {  // snippet$view_of
+  snippet.view_of :: fn(seed: i32) -> u8[] {  // snippet$view_of
       s: string = {
           __buf_0: Buffer = std_core$Intrinsic$new_byte_buffer(i64(44))
           __off_1: i64 = 0
@@ -11,10 +11,10 @@
       }
       return std_core$Runtime$bytes(s)
   }
-  snippet.fold :: fn(v: u8[*]) -> u64 {  // snippet$fold
+  snippet.fold :: fn(v: u8[]) -> u64 {  // snippet$fold
       acc: u64 = u64(0)
       {
-          __for_arr_0: u8[*] = v
+          __for_arr_0: u8[] = v
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -27,10 +27,10 @@
       return acc
   }
   snippet.main :: fn() -> i32 {  // snippet$main
-      va: u8[*] = snippet.view_of(1)
-      vb: u8[*] = snippet.view_of(22)
-      vc: u8[*] = snippet.view_of(333)
-      vd: u8[*] = snippet.view_of(4444)
+      va: u8[] = snippet.view_of(1)
+      vb: u8[] = snippet.view_of(22)
+      vc: u8[] = snippet.view_of(333)
+      vd: u8[] = snippet.view_of(4444)
       sa: u64 = snippet.fold(va)
       sb: u64 = snippet.fold(vb)
       sc: u64 = snippet.fold(vc)

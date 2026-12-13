@@ -123,7 +123,7 @@ LIBC: CLibrary: CLibrary { .headers = ["<string.h>"] }
 // void *memset(void *s, int c, size_t n);
 @extern(LIBC, "memset")
 fill :: fn(
-    @c(.Writes) buffer: u8[*],
+    @c(.Writes) buffer: u8[],
     value: i32,
     @c(type = "size_t") count: u64 = @c_length(buffer),
 ) -> CPointer

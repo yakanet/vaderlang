@@ -3,7 +3,7 @@
 // operator, is an error. T3070, five times.
 module "snippet"
 
-Bytes :: u8[*]
+Bytes :: u8[]
 
 string implements Into<Bytes> {
     into :: fn(self) -> Bytes = Bytes(self.bytes())
@@ -14,8 +14,8 @@ Chunks :: struct {
     done: bool = false
 }
 
-Chunks implements Iterator<u8[*]> {
-    next :: fn(self) -> u8[*] | Stop {
+Chunks implements Iterator<u8[]> {
+    next :: fn(self) -> u8[] | Stop {
         if self.done {
             return Stop {}
         }
@@ -28,16 +28,16 @@ Words :: struct {
     text: string
 }
 
-Words implements Index<i64, u8[*]> {
-    at :: fn(self, i: i64) -> u8[*] = self.text.bytes()
+Words implements Index<i64, u8[]> {
+    at :: fn(self, i: i64) -> u8[] = self.text.bytes()
 }
 
 Blob :: struct {
     text: string
 }
 
-Blob implements Add<Blob, u8[*]> {
-    add :: fn(self, other: Blob) -> u8[*] = self.text.bytes()
+Blob implements Add<Blob, u8[]> {
+    add :: fn(self, other: Blob) -> u8[] = self.text.bytes()
 }
 
 as_bytes :: fn(s: string) -> Bytes {

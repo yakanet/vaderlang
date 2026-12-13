@@ -25,19 +25,19 @@ Slot :: struct {
 anchor :: fn() -> CPointer
 
 @extern(PROCESS)
-count_null :: fn(cells: (CPointer | null)[*], n: i64) -> i32
+count_null :: fn(cells: (CPointer | null)[], n: i64) -> i32
 
 @extern(PROCESS, "count_null")
-count_null_handles :: fn(cells: Handle[*], n: i64) -> i32
+count_null_handles :: fn(cells: Handle[], n: i64) -> i32
 
 @extern(PROCESS)
 is_anchor :: fn(h: Handle | null) -> bool
 
 @extern(PROCESS)
-fill_pointers :: fn(@c(.Writes) cells: (CPointer | null)[*]) -> void
+fill_pointers :: fn(@c(.Writes) cells: (CPointer | null)[]) -> void
 
 @extern(PROCESS, "fill_pointers")
-fill_handles :: fn(@c(.Writes) cells: (Handle | null)[*]) -> void
+fill_handles :: fn(@c(.Writes) cells: (Handle | null)[]) -> void
 
 @extern(PROCESS)
 flip_slot :: fn(@c(.Writes) s: Slot) -> void

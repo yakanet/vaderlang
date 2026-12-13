@@ -13,7 +13,7 @@ fill :: fn(out: u8[*], size: u64) -> i32
 
 @target(.Darwin, .Linux, .Windows)
 @extern(PROCESS, "fill")
-fill :: fn(@c(.Writes) out: u8[*], @c(type = "size_t") size: u64) -> i32
+fill :: fn(@c(.Writes) out: u8[], @c(type = "size_t") size: u64) -> i32
 
 main :: fn() -> i32 {
     out: u8[*]: [0] * 4

@@ -9,6 +9,6 @@ PROCESS :: CLibrary { .headers = ["helper.h"] }
 
 @extern(PROCESS) write_name :: fn(@c(.Writes) name: string) -> void
 
-@extern(PROCESS) write_names :: fn(@c(.Writes) names: string[*]) -> void
+@extern(PROCESS) write_names :: fn(@c(.Writes) names: string[]) -> void
 
 main :: fn() -> i32 { return 0 }

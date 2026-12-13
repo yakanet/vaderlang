@@ -61,7 +61,7 @@ ufcs_ok :: fn(c: AST.CallExpr) -> bool {
 // `f(x, rest...)` -> `x.f(rest...)`, reusing the receiver + remaining args verbatim.
 to_method_call :: fn(c: AST.CallExpr) -> AST.CallExpr {
     recv :: c.args[0].value
-    rest :: c.args[1..<c.args.len()]
+    rest :: c.args[1..<c.args.len()].clone()
     field :: AST.FieldExpr {
         .span = c.span, .target = recv, .field = ident_name(c.callee),
         .field_span = c.span, .is_numeric = false,

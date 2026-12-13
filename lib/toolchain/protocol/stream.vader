@@ -98,7 +98,7 @@ export ScannedOutput :: struct {
 /// @param chunk    the bytes `read_output` gave.
 /// @return         what the driver printed, and the frames it sent.
 /// @error          `ProtocolError` on a malformed frame.
-export scan_output :: fn(scanner: OutputScanner, chunk: u8[*]) -> ScannedOutput | ProtocolError {
+export scan_output :: fn(scanner: OutputScanner, chunk: u8[]) -> ScannedOutput | ProtocolError {
     scanner.pending.append(chunk.bytes_to_string())
     scanner.held += chunk.len()
     if scanner.held < scanner.awaited {

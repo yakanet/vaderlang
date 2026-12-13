@@ -135,15 +135,19 @@ export writes_a_view :: fn(s: string) -> void {
 }
 
 export Bytes :: struct {
-    b: u8[*]
+    b: u8[]
 }
 
 export keeps_a_view :: fn(s: string) -> Bytes = Bytes { .b = s.bytes() }
 
-export hands_a_view :: fn(s: string) -> u8[*] = s.bytes()
+export hands_a_view :: fn(s: string) -> u8[] = s.bytes()
 
-export grows_a_handed_view :: fn(s: string) -> void {
-    hands_a_view(s).push(0)
+zero_first :: fn(b: u8[]) -> void {
+    b[0] = 0
+}
+
+export writes_a_handed_view :: fn(s: string) -> void {
+    zero_first(hands_a_view(s))
 }
 
 // A copy is the way out: its bytes are its own.
@@ -157,7 +161,7 @@ export Failure :: struct {
     msg: string
 }
 
-export view_or_failure :: fn(s: string, fail: bool) -> u8[*] | Failure {
+export view_or_failure :: fn(s: string, fail: bool) -> u8[] | Failure {
     if fail {
         return Failure { .msg = "no" }
     }

@@ -28,7 +28,7 @@ both_odd :: fn(p: [i32, i32]) -> bool {
     return a % 2 == 1 && b % 2 == 1
 }
 
-total :: fn(w: i32[*]) -> i32 {
+total :: fn(w: i32[]) -> i32 {
     s := 0
     for x in w {
         s += x

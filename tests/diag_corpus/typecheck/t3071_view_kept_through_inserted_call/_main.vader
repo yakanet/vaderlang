@@ -3,7 +3,7 @@
 // twice.
 module "snippet"
 
-Bytes :: u8[*]
+Bytes :: u8[]
 
 string implements Into<Bytes> {
     into :: fn(self) -> Bytes = Bytes(self.bytes())
@@ -14,8 +14,8 @@ Chunks :: struct {
     done: bool = false
 }
 
-Chunks implements Iterator<u8[*]> {
-    next :: fn(self) -> u8[*] | Stop {
+Chunks implements Iterator<u8[]> {
+    next :: fn(self) -> u8[] | Stop {
         if self.done {
             return Stop {}
         }
@@ -30,10 +30,10 @@ Packet :: struct {
 
 main :: fn() -> i32 {
     packet :: Packet { .payload = "hello" }
-    kept: u8[*][*]: []
+    kept: u8[][*]: []
     chunks :: Chunks { .text = "hello" }
     for chunk in chunks {
         kept.push(chunk)
     }
-    return i32(u8[*](packet.payload).len() + kept.len())
+    return i32(u8[](packet.payload).len() + kept.len())
 }

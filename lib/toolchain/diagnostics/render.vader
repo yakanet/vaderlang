@@ -89,7 +89,7 @@ export diagnostic_line :: fn(d: Diagnostic) -> string {
 /// the file a `[line:col]` can't be traced back to a module. The dump stages run
 /// one file at a time and omit it so their snapshots stay machine-independent.
 /// This is the user-facing channel, so the block is capped.
-export dump_diagnostics_with_file :: fn(diags: Diagnostic[*]) -> string {
+export dump_diagnostics_with_file :: fn(diags: Diagnostic[]) -> string {
     // Read at RUNTIME, once per render. A module-level
     // `CWD :: current_working_directory()` would be comptime-folded and bake the
     // build machine's directory into the binary: the same trap that made
@@ -133,7 +133,7 @@ MAX_SHOWN_DIAGNOSTICS: i64: 100
 // channel collapses the tail past `MAX_SHOWN_DIAGNOSTICS`; a machine channel's
 // contract is complete output. Duplicates are always dropped (lossless on any
 // channel).
-render_diagnostics :: fn(diags: Diagnostic[*], channel: Channel) -> string {
+render_diagnostics :: fn(diags: Diagnostic[], channel: Channel) -> string {
     sorted :: if channel.files { sort(diags, diag_less_with_file) } else { sort(diags, diag_less) }
     unique :: dedup_diagnostics(sorted)
     limit :: if channel.user { min(unique.len(), MAX_SHOWN_DIAGNOSTICS) } else { unique.len() }

@@ -107,7 +107,7 @@ export open :: fn(file: string, oflag: i32, ..., mode: i32) -> i32
 /// @param name      the path to resolve.
 /// @param resolved  room for `PATH_MAX` bytes.
 @extern(FILE_SYSTEM, "realpath")
-export realpath :: fn(name: string, @c(.Writes) resolved: u8[*]) -> string | null
+export realpath :: fn(name: string, @c(.Writes) resolved: u8[]) -> string | null
 
 /// `chmod(2)`. 0 on success, -1 with `errno` set.
 ///

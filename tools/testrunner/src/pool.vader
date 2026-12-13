@@ -104,7 +104,7 @@ run_case :: fn(slot: Slot, case: Case, events: Channel<Progress>) -> void {
                 },
             )
         }
-        todo = left[1..<left.len()]
+        todo = left[1..<left.len()].clone()
     }
 }
 

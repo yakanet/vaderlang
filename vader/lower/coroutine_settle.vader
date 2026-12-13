@@ -403,11 +403,11 @@ operands_of :: fn(e: LoweredExpr) -> LoweredExpr[*] = match e {
 }
 
 with_operands :: fn(e: LoweredExpr, ops: LoweredExpr[*]) -> LoweredExpr = match e {
-    is LoweredCall -> LoweredCall { ...e, .callee = ops[0], .args = ops[1..<ops.len()] }
+    is LoweredCall -> LoweredCall { ...e, .callee = ops[0], .args = ops[1..<ops.len()].clone() }
     is LoweredVirtualCall -> LoweredVirtualCall {
         ...e,
         .receiver = ops[0],
-        .args = ops[1..<ops.len()],
+        .args = ops[1..<ops.len()].clone(),
     }
     is LoweredIntrinsicCall -> LoweredIntrinsicCall { ...e, .args = ops }
     is LoweredFieldAccess -> LoweredFieldAccess { ...e, .target = ops[0] }

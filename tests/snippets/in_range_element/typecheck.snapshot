@@ -161,16 +161,16 @@
   expr 76:48    IdentExpr      :: i32[*]
   expr 76:5     CallExpr       :: void
   expr 76:5     IdentExpr      :: fn(T) -> void
-  expr 77:15    CallExpr       :: u8[*]
-  expr 77:15    FieldExpr      :: fn() -> u8[*]
+  expr 77:15    CallExpr       :: u8[]
+  expr 77:15    FieldExpr      :: fn() -> u8[]
   expr 77:15    StringLitExpr  :: string
   expr 78:13    StringLitExpr  :: string
   expr 78:28    BinaryExpr     :: bool
-  expr 78:35    IdentExpr      :: u8[*]
+  expr 78:35    IdentExpr      :: u8[]
   expr 78:45    BinaryExpr     :: bool
   expr 78:5     CallExpr       :: void
   expr 78:5     IdentExpr      :: fn(T) -> void
-  expr 78:53    IdentExpr      :: u8[*]
+  expr 78:53    IdentExpr      :: u8[]
   expr 79:15    StructLitExpr  :: DigitSet
   expr 79:35    BinaryExpr     :: i32
   expr 79:35    BinaryExpr     :: i32

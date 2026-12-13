@@ -42,8 +42,9 @@ exec_array_copy :: fn(frame: Frame) -> void | Trap {
         window.push(element_at(src_unwrap, ss + j))
     }
     own_bytes(dst_unwrap)
+    dst :: elements_of(dst_unwrap)
     for j in 0..<n {
-        dst_unwrap.elements[ds + j] = window[j]
+        dst[ds + j] = window[j]
     }
     frame.sp = frame.sp - 5
     frame.pc = frame.pc + 1
@@ -72,12 +73,12 @@ exec_array_slice :: fn(frame: Frame, instr: bc.ArraySlice) -> void | Trap {
 
 // The view `[lo, hi)` of `array`, of the array type `type_id`: a slice of its
 // elements, or a narrower window of the string bytes it reads.
-view_of :: fn(array: ArrayVal, type_id: i32, lo: i64, hi: i64) -> ArrayVal {
-    raw :: array.raw
-        else return ArrayVal { .type_id, .elements = array.elements[lo..<hi] }
+view_of :: fn(array: AnyArray, type_id: i32, lo: i64, hi: i64) -> AnyArray {
+    raw :: string_window_of(array)
+        else return ArrayView { .type_id, .elements = elements_of(array)[lo..<hi] }
     return ArrayVal {
         .type_id,
-        .elements = array.elements,
+        .elements = [],
         .raw = StringWindow {
             ...raw,
             .offset = raw.offset + lo,
@@ -90,15 +91,15 @@ view_of :: fn(array: ArrayVal, type_id: i32, lo: i64, hi: i64) -> ArrayVal {
 exec_array_push_all :: fn(frame: Frame) -> void | Trap {
     src_unwrap :: peek_array_mut(frame, frame.sp - 1, frame.pc, "array.push_all source")
         else return src_unwrap
-    dst_unwrap :: peek_array_mut(frame, frame.sp - 2, frame.pc, "array.push_all receiver")
+    dst_unwrap :: peek_owned_array(frame, frame.sp - 2, frame.pc, "array.push_all receiver")
         else return dst_unwrap
     own_bytes(dst_unwrap)
-    if src_unwrap.raw == null {
-        dst_unwrap.elements.push_all(src_unwrap.elements)
-    } else {
+    if string_window_of(src_unwrap) != null {
         for j in 0..<element_count(src_unwrap) {
             dst_unwrap.elements.push(element_at(src_unwrap, j))
         }
+    } else {
+        dst_unwrap.elements.push_all(elements_of(src_unwrap))
     }
     frame.sp = frame.sp - 2
     frame.pc = frame.pc + 1

@@ -165,7 +165,7 @@ send_head :: fn(
     writer: Writer,
     head: StringBuilder,
     answer: Answer | null,
-    content: u8[*] = [],
+    content: u8[] = [],
 ) -> void | HttpError {
     if answer != null {
         settle(head, answer)
@@ -342,7 +342,7 @@ write_chunks :: fn(writer: Writer, body: Reader, chunk: u8[*]) -> void | HttpErr
 }
 
 // `data` as one chunk: its size, its bytes and its line break.
-chunk_of :: fn(data: u8[*]) -> u8[*] =
+chunk_of :: fn(data: u8[]) -> u8[*] =
     "${u64(data.len()).to_hex()}\r\n".bytes() + data + "\r\n".bytes()
 
 // How many bytes of a body go from its reader to the writer at a time.
@@ -391,7 +391,7 @@ read_counted :: fn(body: Reader, chunk: u8[*], left: i64) -> i64 | HttpError {
 // What a read of `body` into `into`, which has room, came to. A reader that
 // says it read nothing, or more than it had room for, is not believed: the
 // message would be framed around bytes that are not there.
-read_some :: fn(body: Reader, into: u8[*]) -> i64 | null | HttpError {
+read_some :: fn(body: Reader, into: u8[]) -> i64 | null | HttpError {
     got :: body.read(into) else is IOError { return transport(got) }
     if got == null {
         return null
@@ -490,7 +490,7 @@ test_an_http_1_0_peer_is_sent_no_chunk :: fn() -> void {
     request :: Request { .method = .Post, .target = "/", .version = .Http10 }
     request.body = FragmentedReader { .source = BytesReader { .content = "0123456789" }, .size = 4 }
     assert(
-        request_wire(request) == HttpErrorKind.Malformed,
+        request_wire(request) == .Malformed,
         "an HTTP/1.0 request of no declared length is not held whole to be counted",
     )
     declared :: new_request(.Post, "/", "0123456789")
@@ -520,7 +520,7 @@ WriteLog :: struct {
 }
 
 WriteLog implements Writer {
-    write :: fn(self, content: u8[*] | string) -> void | IOError {
+    write :: fn(self, content: u8[] | string) -> void | IOError {
         self.writes.push(content.bytes_of().bytes_to_string())
     }
 }
@@ -607,22 +607,22 @@ test_a_declared_length_is_how_much_of_the_body_goes :: fn() -> void {
     short :: request_for(.Post, "/")
     short.headers.set("Content-Length", "40")
     short.body = BytesReader { .content = "0123456789" }
-    assert(request_wire(short) == HttpErrorKind.Incomplete, "a body shorter than declared")
+    assert(request_wire(short) == .Incomplete, "a body shorter than declared")
 }
 
 @test
 test_a_request_no_server_would_read_as_meant_is_refused :: fn() -> void {
     assert(
-        request_wire(request_for(.Get, "/a b")) == HttpErrorKind.Malformed,
+        request_wire(request_for(.Get, "/a b")) == .Malformed,
         "a space in the target",
     )
-    assert(request_wire(request_for(.Get, "")) == HttpErrorKind.Malformed, "no target")
+    assert(request_wire(request_for(.Get, "")) == .Malformed, "no target")
     assert(
-        request_wire(request_for(.Get, "/\r\nX: y")) == HttpErrorKind.Malformed,
+        request_wire(request_for(.Get, "/\r\nX: y")) == .Malformed,
         "a line break in the target",
     )
     no_host :: Request { .method = .Get, .target = "/" }
-    assert(request_wire(no_host) == HttpErrorKind.Malformed, "no host in HTTP/1.1")
+    assert(request_wire(no_host) == .Malformed, "no host in HTTP/1.1")
     old :: Request { .method = .Get, .target = "/", .version = .Http10 }
     assert(old.request_wire() is string, "HTTP/1.0 needs none")
 }
@@ -631,20 +631,20 @@ test_a_request_no_server_would_read_as_meant_is_refused :: fn() -> void {
 test_a_field_cannot_carry_a_line_break :: fn() -> void {
     injected :: request_for(.Get, "/")
     injected.headers.add("X-Note", "one\r\nX-Admin: yes")
-    assert(request_wire(injected) == HttpErrorKind.Malformed, "a line break in a value")
+    assert(request_wire(injected) == .Malformed, "a line break in a value")
     named :: request_for(.Get, "/")
     named.headers.add("X Note", "one")
-    assert(request_wire(named) == HttpErrorKind.Malformed, "a space in a name")
+    assert(request_wire(named) == .Malformed, "a space in a name")
     coded :: request_for(.Post, "/")
     coded.headers.add("Transfer-Encoding", "chunked")
-    assert(request_wire(coded) == HttpErrorKind.CodingNotImplemented, "a transfer coding")
+    assert(request_wire(coded) == .CodingNotImplemented, "a transfer coding")
     listed :: request_for(.Post, "/")
     listed.headers.add("Content-Length", "2, 2")
-    assert(request_wire(listed) == HttpErrorKind.Malformed, "a list of lengths")
+    assert(request_wire(listed) == .Malformed, "a list of lengths")
     twice :: request_for(.Post, "/")
     twice.headers.add("Content-Length", "2")
     twice.headers.add("Content-Length", "2")
-    assert(request_wire(twice) == HttpErrorKind.Malformed, "two lines of length")
+    assert(request_wire(twice) == .Malformed, "two lines of length")
 }
 
 @test
@@ -666,11 +666,11 @@ test_a_status_with_no_name_keeps_the_space_after_its_code :: fn() -> void {
         "an unnamed code",
     )
     assert(
-        response_wire(Response { .status = Status(99) }, asking()) == HttpErrorKind.Malformed,
+        response_wire(Response { .status = Status(99) }, asking()) == .Malformed,
         "two digits",
     )
     assert(
-        response_wire(Response { .status = Status(600) }, asking()) == HttpErrorKind.Malformed,
+        response_wire(Response { .status = Status(600) }, asking()) == .Malformed,
         "600",
     )
 }
@@ -687,7 +687,7 @@ test_a_response_with_no_content_writes_none :: fn() -> void {
     coded :: Response { .status = STATUS_NO_CONTENT }
     coded.headers.add("Transfer-Encoding", "chunked")
     assert(
-        response_wire(coded, asking()) == HttpErrorKind.CodingNotImplemented,
+        response_wire(coded, asking()) == .CodingNotImplemented,
         "a 204 carries no transfer coding",
     )
 }

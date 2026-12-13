@@ -49,7 +49,7 @@ Doc :: import "vader/tools/doc"
 ///              folder of the site holds other files, the site lacks Node.js,
 ///              the query is empty, or a set of data to search cannot be
 ///              written.
-cmd_doc :: fn(args: string[*]) -> i32 {
+cmd_doc :: fn(args: string[]) -> i32 {
     parsed :: parse_action("doc", args)
     if parsed is i32 {
         return parsed

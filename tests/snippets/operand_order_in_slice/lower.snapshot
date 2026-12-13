@@ -43,7 +43,7 @@
       }
       std.collections.add<i32>(seen, 2)
       std.console.println<string>(if std.collections.Set<i32>.contains(seen, snippet.say("x", 2)) { "set: yes" } else { "set: no" } :string)
-      part: i32[*] = {
+      part: i32[] = {
           __slice_target_2: i32[*] = snippet.pool("target")
           __slice_r_3: Range<i64> = snippet.window("range")
           __slice_target_2[__slice_r_3.start..<__slice_r_3.end +% (if __slice_r_3.inclusive { i64(1) } else { i64(0) } :i64)]

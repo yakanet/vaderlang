@@ -10,16 +10,16 @@ PROCESS :: CLibrary { .headers = ["<string.h>", "<time.h>"] }
 // `<time.h>` checks against its prototype.
 
 @extern(PROCESS, "memcpy")
-copy_f64 :: fn(@c(.Writes) into: u8[*], @c(.Reads) x: f64, count: u64) -> void
+copy_f64 :: fn(@c(.Writes) into: u8[], @c(.Reads) x: f64, count: u64) -> void
 
 @extern(PROCESS, "memcpy")
-copy_f32 :: fn(@c(.Writes) into: u8[*], @c(.Reads) x: f32, count: u64) -> void
+copy_f32 :: fn(@c(.Writes) into: u8[], @c(.Reads) x: f32, count: u64) -> void
 
 @extern(PROCESS, "memcpy")
-copy_bool :: fn(@c(.Writes) into: u8[*], @c(.Reads) x: bool, count: u64) -> void
+copy_bool :: fn(@c(.Writes) into: u8[], @c(.Reads) x: bool, count: u64) -> void
 
 @extern(PROCESS, "memcpy")
-copy_char :: fn(@c(.Writes) into: u8[*], @c(.Reads) x: char, count: u64) -> void
+copy_char :: fn(@c(.Writes) into: u8[], @c(.Reads) x: char, count: u64) -> void
 
 @extern(PROCESS, "gmtime")
 utc_time :: fn(@c(.Reads, type = "time_t") seconds: i64) -> CPointer

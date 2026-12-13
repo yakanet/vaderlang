@@ -10,7 +10,7 @@ module "vader/tools/cli"
 import "cli"
 import "vader/tools/lsp"
 
-cmd_lsp :: fn(args: string[*]) -> i32 {
+cmd_lsp :: fn(args: string[]) -> i32 {
     parsed :: parse_action("lsp", args)
     if parsed is i32 {
         return parsed

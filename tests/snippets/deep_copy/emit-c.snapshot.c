@@ -446,28 +446,31 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t2);
 	t0 = vader_host_std_core$Runtime$bytes(11u);
 	l0 = vader_host_std_core$Runtime$deep_copy__u8__(t0);
-	vader_array_push_u8((vader_array_t*) l0, INT32_C(33));
+	vader_array_t* _a20_slotarr = ((vader_array_t*) l0);
+	VADER_ARRAY_RESOLVE_BUF(_a20_slotarr)
+	VADER_ARRAY_CHECK_INDEX(_a20_slotarr, INT32_C(0))
+	((uint8_t*) _a20_slotarr->buf->slots)[vader_array_offset(_a20_slotarr) + (size_t) INT32_C(0)] = (uint8_t) INT32_C(72);
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(47));
 	l3 = INT64_C(0);
 	l3 = std_core$write_string_at(l1, l3, 12u);
 	l4 = vader_array_length(((vader_array_t*) l0));
 	l3 = std_core$write_int(l1, l3, l4);
 	l3 = std_core$write_string_at(l1, l3, 3u);
-	vader_array_t* _a20_slotarr = ((vader_array_t*) l0);
-	VADER_ARRAY_RESOLVE_BUF(_a20_slotarr)
-	VADER_ARRAY_CHECK_INDEX(_a20_slotarr, INT32_C(3))
-	t3 = vader_array_read_u8(_a20_slotarr, vader_array_offset(_a20_slotarr) + (size_t) INT32_C(3), 13u);
+	vader_array_t* _a21_slotarr = ((vader_array_t*) l0);
+	VADER_ARRAY_RESOLVE_BUF(_a21_slotarr)
+	VADER_ARRAY_CHECK_INDEX(_a21_slotarr, INT32_C(0))
+	t3 = vader_array_read_u8(_a21_slotarr, vader_array_offset(_a21_slotarr) + (size_t) INT32_C(0), 13u);
 	t4 = ((uint8_t) t3.payload.i);
 	t5 = ((int64_t) (uint8_t) t4);
 	l12 = (uint64_t) (int64_t) t5;
 	l3 = std_core$write_unsigned(l1, l3, l12);
 	t2 = std_core$finish_buffer(l1, l3);
 	std_console$println__string(t2);
-	vader_struct_snippet$Point_t* _a21_obj = (vader_struct_snippet$Point_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Point_t));
-	vader_obj_header_init(_a21_obj, 5u);
-	_a21_obj->f_x = INT32_C(5);
-	_a21_obj->f_y = INT32_C(6);
-	t0 = (void*) _a21_obj;
+	vader_struct_snippet$Point_t* _a22_obj = (vader_struct_snippet$Point_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Point_t));
+	vader_obj_header_init(_a22_obj, 5u);
+	_a22_obj->f_x = INT32_C(5);
+	_a22_obj->f_y = INT32_C(6);
+	t0 = (void*) _a22_obj;
 	l13 = vader_ref_box(t0);
 	l14 = vader_host_std_core$Runtime$deep_copy__snippet_Point___string(l13);
 	if (l14.tag == 5u) {

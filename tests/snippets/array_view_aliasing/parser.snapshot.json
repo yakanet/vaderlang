@@ -453,8 +453,16 @@
               },
               "type": null,
               "value": {
-                "kind": "IdentExpr",
-                "name": "view"
+                "kind": "CallExpr",
+                "callee": {
+                  "kind": "FieldExpr",
+                  "target": {
+                    "kind": "IdentExpr",
+                    "name": "view"
+                  },
+                  "field": "clone"
+                },
+                "args": []
               }
             },
             {

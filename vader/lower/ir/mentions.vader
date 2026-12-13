@@ -82,7 +82,7 @@ expr_mentions :: fn(e: LoweredExpr, symbol_id: i32, kinds: MentionKinds) -> bool
 /// @param symbol_id  the symbol looked for.
 /// @param kinds      which positions count.
 export exprs_mention_symbol :: fn(
-    items: LoweredExpr[*], symbol_id: i32, kinds: MentionKinds,
+    items: LoweredExpr[], symbol_id: i32, kinds: MentionKinds,
 ) -> bool {
     for it in items {
         if expr_mentions(it, symbol_id, kinds) {

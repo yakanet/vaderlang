@@ -42,13 +42,13 @@ export Stream :: enum {
 /// The general body covers a browser, which has no standard streams: reporting
 /// failure is what the caller already handles.
 @target
-write_bytes :: fn(out: Stream, buf: u8[*]) -> i32 {
+write_bytes :: fn(out: Stream, buf: u8[]) -> i32 {
     return -1
 }
 
 // WASI writes a stream, the whole of it before the call returns.
 @target(.Wasi)
-write_bytes :: fn(out: Stream, buf: u8[*]) -> i32 {
+write_bytes :: fn(out: Stream, buf: u8[]) -> i32 {
     written :: match out {
         .Stdout -> WasiStdout.write_via_stream(buf)
         .Stderr -> WasiStderr.write_via_stream(buf)
@@ -60,7 +60,7 @@ write_bytes :: fn(out: Stream, buf: u8[*]) -> i32 {
 }
 
 @target(.Linux, .Darwin)
-write_bytes :: fn(out: Stream, buf: u8[*]) -> i32 {
+write_bytes :: fn(out: Stream, buf: u8[]) -> i32 {
     fd :: if out == .Stdout { STDOUT_FILENO } else { STDERR_FILENO }
     written :: write(fd, buf)
     // The raw code, not `last_io_error`: it allocates, and an allocation on this
@@ -74,7 +74,7 @@ write_bytes :: fn(out: Stream, buf: u8[*]) -> i32 {
 }
 
 @target(.Windows)
-write_bytes :: fn(out: Stream, buf: u8[*]) -> i32 {
+write_bytes :: fn(out: Stream, buf: u8[]) -> i32 {
     // A synchronous `WriteFile` writes everything or fails, so the count it
     // reports adds nothing. Short writes belong to the overlapped path, unused
     // here.
@@ -304,7 +304,7 @@ export read_stdin_to_end :: fn() -> string | IOError {
 /// `browser-wasm32`. Reporting failure is what every caller already handles, and
 /// it is what `write_bytes` does on the same target.
 @target
-read_ready :: fn(max: i64) -> u8[*] | IOError {
+read_ready :: fn(max: i64) -> u8[] | IOError {
     return IOError { .msg = "stdin is not available on this target" }
 }
 
@@ -314,7 +314,7 @@ read_ready :: fn(max: i64) -> u8[*] | IOError {
 READ_ATTEMPTS :: 3
 
 @target(.Linux, .Darwin)
-read_ready :: fn(max: i64) -> u8[*] | IOError {
+read_ready :: fn(max: i64) -> u8[] | IOError {
     buf: u8[*]: [0] * max
     // `read` hands over what has ARRIVED, not what was asked: a pipe delivers
     // in bursts, so a short return is normal and only `0` means end of file.
@@ -332,7 +332,7 @@ read_ready :: fn(max: i64) -> u8[*] | IOError {
 }
 
 @target(.Windows)
-read_ready :: fn(max: i64) -> u8[*] | IOError {
+read_ready :: fn(max: i64) -> u8[] | IOError {
     wait_readable(STDIN)
     if stdin_is_console() {
         return read_console(max)
@@ -361,7 +361,7 @@ read_ready :: fn(max: i64) -> u8[*] | IOError {
 END_OF_INPUT :: IOError { .msg = "end of input", .kind = .EndOfInput }
 
 // What `vader_console_read` hands out, as a read of stdin answers it.
-read_console :: fn(max: i64) -> u8[*] | IOError {
+read_console :: fn(max: i64) -> u8[] | IOError {
     buf: u8[*]: [0] * max
     got :: vader_console_read(buf, max)
     if got < 0 {
@@ -394,7 +394,7 @@ wasi_stdin :: fn() -> WasiStdinState {
 }
 
 @target(.Wasi)
-read_ready :: fn(max: i64) -> u8[*] | IOError {
+read_ready :: fn(max: i64) -> u8[] | IOError {
     stdin :: wasi_stdin()
     if stdin.has_ahead() {
         return stdin.take_ahead(max)
@@ -413,7 +413,7 @@ read_ready :: fn(max: i64) -> u8[*] | IOError {
 has_ahead :: fn(stdin: WasiStdinState) -> bool = stdin.ahead_at < stdin.ahead.len()
 
 // Up to `max` of the bytes a poll read ahead, copying only those.
-take_ahead :: fn(stdin: WasiStdinState, max: i64) -> u8[*] {
+take_ahead :: fn(stdin: WasiStdinState, max: i64) -> u8[] {
     from :: stdin.ahead_at
     left :: stdin.ahead.len() - from
     to :: from + if max < left { max } else { left }

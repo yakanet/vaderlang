@@ -30,7 +30,7 @@ import "vader/pipeline"
 ///
 /// @param args  the action's zone, then the folder, the current one by default.
 /// @return      0, or 1 when the folder describes no project.
-cmd_info :: fn(args: string[*]) -> i32 {
+cmd_info :: fn(args: string[]) -> i32 {
     parsed :: parse_action("info", args)
     if parsed is i32 {
         return parsed

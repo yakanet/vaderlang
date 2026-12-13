@@ -213,7 +213,7 @@ export ExampleLine :: struct {
 ///
 /// @param sections  a split vaderdoc.
 /// @return          none without an example.
-export example_lines :: fn(sections: DocSections) -> ExampleLine[*] {
+export example_lines :: fn(sections: DocSections) -> ExampleLine[] {
     shown :: sections.example.filter((ln: string) -> !is_hidden_example_line(ln)).collect()
     common :: common_indent(shown)
     lines: ExampleLine[*]: []
@@ -314,7 +314,7 @@ unmarked :: fn(line: string) -> string {
 }
 
 // `lines` without the blank lines they open and end with.
-without_blank_ends :: fn(lines: ExampleLine[*]) -> ExampleLine[*] {
+without_blank_ends :: fn(lines: ExampleLine[]) -> ExampleLine[] {
     start: i64 = 0
     end :: lines.len()
     for start < end && lines[start].text.trim() == "" {

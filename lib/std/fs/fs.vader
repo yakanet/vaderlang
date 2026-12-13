@@ -30,7 +30,7 @@ import "system/windows"
 /// @return           the file's raw bytes.
 /// @error            `IOError` if the file can't be opened or read, or if it
 ///                   passes `max_bytes`: `"file too large"`.
-export read_file_bytes :: fn(path: string, max_bytes: i64 = READ_LIMIT_DEFAULT) -> u8[*] | IOError {
+export read_file_bytes :: fn(path: string, max_bytes: i64 = READ_LIMIT_DEFAULT) -> u8[] | IOError {
     f :: open(path) else return f
     defer f.close()
     out: u8[*] = []
@@ -103,7 +103,7 @@ export READ_LIMIT_DEFAULT: i64: 16 * 1024 * 1024
 /// @param path     filesystem path.
 /// @param content  what the file holds afterwards.
 /// @error          `IOError` if the file can't be opened or written.
-export write_file :: fn(path: string, content: u8[*] | string) -> void | IOError {
+export write_file :: fn(path: string, content: u8[] | string) -> void | IOError {
     f :: path.create() else return f
     written :: f.write(content)
     // Closed either way, and its failure reported: some file systems keep for

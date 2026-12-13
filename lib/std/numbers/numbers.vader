@@ -57,7 +57,7 @@ export parse_int_in_base :: fn(s: string, base: i32) -> i64 | ParseError =
 ///                value past the greatest `i64` (carries `.msg = "overflow"`).
 /// @example
 ///   parse_int_in_base("ff".bytes(), 16)   // 255
-export parse_int_in_base :: fn(digits: u8[*], base: i32) -> i64 | ParseError {
+export parse_int_in_base :: fn(digits: u8[], base: i32) -> i64 | ParseError {
     magnitude :: parse_uint_in_base(digits, base) else return magnitude
     if magnitude > u64(@max(i64)) {
         return ParseError { .msg = "overflow" }
@@ -85,7 +85,7 @@ export parse_uint_in_base :: fn(s: string, base: i32) -> u64 | ParseError =
 /// @return        the parsed `u64`.
 /// @error         `ParseError` on empty input, any out-of-base digit, or a
 ///                magnitude exceeding `u64.MAX` (carries `.msg = "overflow"`).
-export parse_uint_in_base :: fn(digits: u8[*], base: i32) -> u64 | ParseError {
+export parse_uint_in_base :: fn(digits: u8[], base: i32) -> u64 | ParseError {
     if digits.is_empty() {
         return ParseError { .msg = "empty input" }
     }

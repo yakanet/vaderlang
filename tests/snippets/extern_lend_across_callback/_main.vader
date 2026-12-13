@@ -25,7 +25,7 @@ churn :: fn(x: i32) -> void {
 }
 
 @extern(PROCESS) lend_set_cb :: fn(cb: fn(i32) -> void) -> void
-@extern(PROCESS) lend_fill_array :: fn(@c(.Writes) q: i32[*], n: i64) -> void
+@extern(PROCESS) lend_fill_array :: fn(@c(.Writes) q: i32[], n: i64) -> void
 @extern(PROCESS) lend_fill_div :: fn(@c(.Writes) d: Div) -> void
 
 @extern(PROCESS, "abs") c_abs :: fn(x: i32) -> i32

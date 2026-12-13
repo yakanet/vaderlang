@@ -582,7 +582,7 @@ EXTERN_SIGNATURE_SOURCE :: r"""
     scaled :: fn(@c(.Out) low: i32, factor: i32) -> void
 
     @extern(PROCESS)
-    fill :: fn(@c(.Writes, length = count) buffer: u8[*], count: u64) -> i64
+    fill :: fn(@c(.Writes, length = count) buffer: u8[], count: u64) -> i64
 
     main :: fn() -> i32 {
         [rc, a, b] :: split_pair("1 2.5")
@@ -628,7 +628,7 @@ test_signature_help_of_an_extern_leaves_out_what_c_does :: fn() -> void {
         src,
         [ask_at("textDocument/signatureHelp", position_of(src, "buffer, 4", 0))],
     )
-    assert_eq(signature_label(results[0]), "fill(buffer: u8[*], count: u64) -> i64")
+    assert_eq(signature_label(results[0]), "fill(buffer: u8[], count: u64) -> i64")
 }
 
 SHADOWED_SOURCE :: r"""

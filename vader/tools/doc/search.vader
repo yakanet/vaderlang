@@ -163,7 +163,7 @@ named_by :: fn(catalog: Catalog, parts: string[*]) -> IndexModule | IndexEntry[*
 // What `parts` name in the module `m`, in every module when it is null: for one
 // name, the exports it names, else the members; for a type and a member, the
 // members of that name of the types it names, wherever their impls are.
-named_in :: fn(catalog: Catalog, m: IndexModule | null, parts: string[*]) -> IndexEntry[*] {
+named_in :: fn(catalog: Catalog, m: IndexModule | null, parts: string[]) -> IndexEntry[*] {
     if parts.len() == 2 {
         return members_named(catalog, owners_named(catalog, m, parts[0]), parts[1])
     }

@@ -535,11 +535,11 @@
 [64:38-64:39] RParen             ")"
 [65:1-65:1  ] Newline            "\n"
 [65:5-65:10 ] Ident              "bytes"
-[65:10-65:11] Dot                "."
-[65:11-65:15] Ident              "push"
-[65:15-65:16] LParen             "("
-[65:16-65:19] CharLit            "'!'" =U+0021
-[65:19-65:20] RParen             ")"
+[65:10-65:11] LBracket           "["
+[65:11-65:12] IntLit             "0" =0n
+[65:12-65:13] RBracket           "]"
+[65:14-65:15] Assign             "="
+[65:16-65:19] CharLit            "'H'" =U+0048
 [66:1-66:1  ] Newline            "\n"
 [66:5-66:12 ] Ident              "println"
 [66:12-66:13] LParen             "("
@@ -556,7 +556,7 @@
 [66:35-66:37] InterpolationOpen  "\${"
 [66:37-66:42] Ident              "bytes"
 [66:42-66:43] LBracket           "["
-[66:43-66:44] IntLit             "3" =3n
+[66:43-66:44] IntLit             "0" =0n
 [66:44-66:45] RBracket           "]"
 [66:45-66:46] InterpolationClose "}"
 [66:46-66:47] StringEnd          "\""

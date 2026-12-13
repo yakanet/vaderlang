@@ -37,8 +37,8 @@ ScopeInfo :: struct {
 /// `branch_target`.
 precompute_scopes :: fn(function: BcFunction) -> ScopeInfo[*] {
     scopes: ScopeInfo[*]: []
-    open_pc: i32[*] = []
-    open_kind: ScopeKind[*] = []
+    open_pc: i32[*]: []
+    open_kind: ScopeKind[*]: []
     body :: function.body
     for pc in 0..<body.len() {
         op :: body[pc]
@@ -61,8 +61,8 @@ precompute_scopes :: fn(function: BcFunction) -> ScopeInfo[*] {
                         .end_pc = i32(pc),
                     },
                 )
-                open_pc = open_pc[0..<n - 1]
-                open_kind = open_kind[0..<n - 1]
+                open_pc.drop_last()
+                open_kind.drop_last()
             }
         }
     }

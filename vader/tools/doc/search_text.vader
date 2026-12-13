@@ -215,7 +215,7 @@ doc_lines :: fn(ctx: TextCtx, doc: DocSections | null) -> string[*] {
 INDENT :: "    "
 
 // `lines`, each behind `indent`.
-behind :: fn(indent: string, lines: string[*]) -> string[*] =
+behind :: fn(indent: string, lines: string[]) -> string[*] =
     lines.map((line: string) -> indent + line).collect()
 
 // `title`, then each of `texts` wrapped under it; nothing without texts.

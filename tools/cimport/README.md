@@ -163,7 +163,7 @@ export TERMIOS_BYTES: i64: if VADER_OS == .Darwin { 72 } else { 60 }
 
 // `termios_p`: `TERMIOS_BYTES` bytes.
 @extern(TERMINAL, "tcgetattr")
-export tcgetattr :: fn(fd: i32, @c(.Writes) termios_p: u8[*]) -> i32
+export tcgetattr :: fn(fd: i32, @c(.Writes) termios_p: u8[]) -> i32
 ```
 
 An update adds a size only for what it adds: a function the module keeps

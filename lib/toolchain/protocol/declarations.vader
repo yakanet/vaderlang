@@ -961,7 +961,7 @@ test_a_decorator_crosses_as_written_with_its_module :: fn() -> void {
         H :: import "http"
 
         @H.Route(.Get, path = @comptime prefix("a"))
-        show :: fn(@c(.Writes) buffer: u8[*]) -> void {}
+        show :: fn(@c(.Writes) buffer: u8[]) -> void {}
         """
     decls :: parse_source(source, "src/app.vader").program.decls.filter(crosses).collect()
     show :: decls[1]

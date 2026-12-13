@@ -6,7 +6,7 @@
   ConstDecl      PROCESS              :: CLibrary
   expr 15:18    StringLitExpr  :: string
   expr 16:15    DotVariantExpr :: CAccess
-  expr 16:46    StringLitExpr  :: string
+  expr 16:45    StringLitExpr  :: string
   expr 19:17    BinaryExpr     :: u8[*]
   expr 19:17    SeqLitExpr     :: u8[*]
   expr 20:16    CallExpr       :: i32
@@ -17,7 +17,7 @@
   expr 21:28    CallExpr       :: string
   expr 21:28    IdentExpr      :: fn(u8[]) -> string
   expr 21:44    IdentExpr      :: u8[*]
-  expr 21:44    IndexExpr      :: u8[*]
+  expr 21:44    IndexExpr      :: u8[]
   expr 21:48    RangeExpr      :: Range<i32>
   expr 21:5     CallExpr       :: void
   expr 21:5     IdentExpr      :: fn(T) -> void

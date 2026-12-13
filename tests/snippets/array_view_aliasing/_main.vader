@@ -1,7 +1,7 @@
 // `arr[r]` is a zero-copy view onto the parent's backing buffer.
-// Writes through the view alias the parent (Go-style). The user opts
-// out by calling `.clone()` to get an owning copy. `push` detaches
-// to avoid clobbering tail slots aliased by sibling views.
+// Writes through the view alias the parent (Go-style). A view never
+// grows: `.clone()` gives an owning copy, which grows and writes on
+// its own.
 
 module "snippet"
 
@@ -22,10 +22,8 @@ main :: fn() -> i32 {
     println("view[1]=${view[1]}")
     println("view[2]=${view[2]}")
 
-    // `push` on a view detaches into a fresh backing buffer: that is what
-    // disowns the aliasing, with no explicit `clone`.
-    indep :: view
-    indep.push(-1)                   // view -> detached ; arr unchanged
+    indep :: view.clone()
+    indep.push(-1)                   // the copy grows ; arr unchanged
     indep[0] = -2                    // mutates indep only
     println("after indep mutations")
     println("indep[0]=${indep[0]}")

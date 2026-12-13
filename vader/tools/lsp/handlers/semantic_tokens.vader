@@ -157,7 +157,7 @@ tokens_edit :: fn(before: i32[*], after: i32[*]) -> JsonValue | null {
 }
 
 // `data` as a JSON array of numbers.
-numbers_json :: fn(data: i32[*]) -> JsonValue {
+numbers_json :: fn(data: i32[]) -> JsonValue {
     items: JsonValue[*]: []
     for n in data {
         items.push(JsonNumber(f64(n)))

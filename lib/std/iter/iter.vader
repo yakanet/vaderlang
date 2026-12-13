@@ -157,7 +157,7 @@ export zip :: fn<T, U>(self: T[*], other: U[*]) -> Iterator<[T, U]> {
 ///              while the window fits.
 /// @example
 ///   for w in [1, 2, 3, 4, 5].window(3) { println("${w}") }   // [1,2,3] [2,3,4] [3,4,5]
-export window :: fn<T>(self: T[*], size: i64) -> Iterator<T[*]> {
+export window :: fn<T>(self: T[], size: i64) -> Iterator<T[]> {
     n :: self.len()
     count :: if size > 0 && n >= size { n - size + 1 } else { 0 }
     for start in 0..<count {
@@ -619,7 +619,7 @@ import "std/testing"
 }
 
 @test test_window :: fn() -> void {
-    windows: i32[*][*]: []
+    windows: i32[][*]: []
     for w in [1, 2, 3, 4, 5].window(3) {
         windows.push(w)
     }
@@ -630,14 +630,14 @@ import "std/testing"
     assert_eq(windows[2][2], 5)
 
     // no partial windows : size > len yields nothing
-    over: i32[*][*]: []
+    over: i32[][*]: []
     for w in [1, 2, 3].window(5) {
         over.push(w)
     }
     assert_eq(over.len(), 0)
 
     // size 0 yields nothing
-    zero: i32[*][*]: []
+    zero: i32[][*]: []
     for w in [1, 2, 3].window(0) {
         zero.push(w)
     }

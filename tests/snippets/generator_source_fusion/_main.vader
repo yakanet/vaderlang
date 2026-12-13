@@ -31,7 +31,7 @@ odd :: fn(x: i32) -> bool = x % 2 == 1
 
 double :: fn(x: i32) -> i32 = x * 2
 
-sum_of :: fn(w: i32[*]) -> i32 {
+sum_of :: fn(w: i32[]) -> i32 {
     total := 0
     for x in w {
         total += x

@@ -238,7 +238,7 @@ build_method_call :: fn(
             target.trait_key,
             field.field,
             operands[0],
-            operands[1..<operands.len()],
+            operands[1..<operands.len()].clone(),
             ret,
             span,
             target.params,

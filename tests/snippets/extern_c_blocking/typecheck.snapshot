@@ -2,7 +2,7 @@
 
 ## tests/snippets/extern_c_blocking
   FnDecl         main                 :: fn() -> i32
-  FnDecl         relayed_fill         :: fn(u8[*], i32, i64) -> void
+  FnDecl         relayed_fill         :: fn(u8[], i32, i64) -> void
   FnDecl         relayed_length       :: fn(string) -> i64
   ConstDecl      STRING_H             :: CLibrary
   expr 10:13    StructLitExpr  :: CLibrary
@@ -28,7 +28,7 @@
   expr 24:17    SeqLitExpr     :: u8[*]
   expr 25:18    IdentExpr      :: u8[*]
   expr 25:5     CallExpr       :: void
-  expr 25:5     IdentExpr      :: fn(u8[*], i32, i64) -> void
+  expr 25:5     IdentExpr      :: fn(u8[], i32, i64) -> void
   expr 26:13    StringLitExpr  :: string
   expr 26:24    IdentExpr      :: u8[*]
   expr 26:5     CallExpr       :: void

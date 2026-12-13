@@ -25,7 +25,7 @@ export BytesReader :: struct {
 }
 
 BytesReader implements Reader {
-    read :: fn(self, into: u8[*]) -> i64 | null | IOError {
+    read :: fn(self, into: u8[]) -> i64 | null | IOError {
         if into.len() == 0 {
             return 0
         }
@@ -54,7 +54,7 @@ export BytesWriter :: struct {
 }
 
 BytesWriter implements Writer {
-    write :: fn(self, content: u8[*] | string) -> void | IOError {
+    write :: fn(self, content: u8[] | string) -> void | IOError {
         self.written.push_all(content.bytes_of())
     }
 }
@@ -77,7 +77,7 @@ export FragmentedReader :: struct {
 }
 
 FragmentedReader implements Reader {
-    read :: fn(self, into: u8[*]) -> i64 | null | IOError =
+    read :: fn(self, into: u8[]) -> i64 | null | IOError =
         self.source.read(into[0..<min(into.len(), self.size)])
 }
 
@@ -97,7 +97,7 @@ export FailingReader :: struct {
 }
 
 FailingReader implements Reader {
-    read :: fn(self, into: u8[*]) -> i64 | null | IOError {
+    read :: fn(self, into: u8[]) -> i64 | null | IOError {
         if self.seen >= self.calls {
             // A copy: an impl hands back nothing it keeps.
             return IOError { ...self.failure }
@@ -120,7 +120,7 @@ export FailingWriter :: struct {
 }
 
 FailingWriter implements Writer {
-    write :: fn(self, content: u8[*] | string) -> void | IOError {
+    write :: fn(self, content: u8[] | string) -> void | IOError {
         if self.seen >= self.calls {
             // A copy: an impl hands back nothing it keeps.
             return IOError { ...self.failure }
@@ -139,9 +139,9 @@ import "std/testing"
 
 // What a read gave, as a text: the bytes as UTF-8, the end and a failure as
 // words no content spells.
-shown :: fn(got: string | u8[*] | null | IOError) -> string = match got {
+shown :: fn(got: string | u8[] | null | IOError) -> string = match got {
     is string  -> got
-    is u8[*]    -> got.bytes_to_string()
+    is u8[]    -> got.bytes_to_string()
     is IOError -> "<failed: ${got.kind}>"
     is null    -> "<end>"
 }

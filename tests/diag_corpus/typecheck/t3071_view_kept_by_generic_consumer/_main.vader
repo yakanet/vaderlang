@@ -11,8 +11,8 @@ Chunks :: struct {
     done: bool = false
 }
 
-Chunks implements Iterator<u8[*]> {
-    next :: fn(self) -> u8[*] | Stop {
+Chunks implements Iterator<u8[]> {
+    next :: fn(self) -> u8[] | Stop {
         if self.done {
             return Stop {}
         }
@@ -45,7 +45,7 @@ keep_first :: fn<T>(it: Iterator<T>, into: T[*]) -> void {
 
 main :: fn() -> i32 {
     chunks :: Chunks { .text = "hello" }.collect()
-    kept: u8[*][*]: []
+    kept: u8[][*]: []
     keep_first(Chunks { .text = "hello" }, kept)
     numbers :: Count {}.collect()
     firsts: i32[*]: []

@@ -99,7 +99,7 @@
   expr 31:15    StructLitExpr  :: BufferedWriter
   expr 31:40    IdentExpr      :: BytesWriter
   expr 32:21    CallExpr       :: IOError | void
-  expr 32:21    FieldExpr      :: fn(string | u8[*]) -> IOError | void
+  expr 32:21    FieldExpr      :: fn(string | u8[]) -> IOError | void
   expr 32:21    IdentExpr      :: BufferedWriter
   expr 32:34    StringLitExpr  :: string
   expr 32:5     CallExpr       :: void
@@ -112,7 +112,7 @@
   expr 33:5     CallExpr       :: void
   expr 33:5     IdentExpr      :: fn(T) -> void
   expr 34:21    CallExpr       :: IOError | void
-  expr 34:21    FieldExpr      :: fn(string | u8[*]) -> IOError | void
+  expr 34:21    FieldExpr      :: fn(string | u8[]) -> IOError | void
   expr 34:21    IdentExpr      :: BufferedWriter
   expr 34:34    StringLitExpr  :: string
   expr 34:5     CallExpr       :: void
@@ -125,9 +125,9 @@
   expr 35:5     CallExpr       :: void
   expr 35:5     IdentExpr      :: fn(T) -> void
   expr 36:21    CallExpr       :: IOError | void
-  expr 36:21    FieldExpr      :: fn(string | u8[*]) -> IOError | void
+  expr 36:21    FieldExpr      :: fn(string | u8[]) -> IOError | void
   expr 36:21    IdentExpr      :: BufferedWriter
-  expr 36:34    SeqLitExpr     :: u8[*]
+  expr 36:34    SeqLitExpr     :: u8[]
   expr 36:5     CallExpr       :: void
   expr 36:5     IdentExpr      :: fn(Error | void) -> void
   expr 37:13    StringLitExpr  :: string
@@ -191,7 +191,7 @@
   expr 64:26    CallExpr       :: string
   expr 64:26    IdentExpr      :: fn(IOError | null | void) -> string
   expr 64:34    CallExpr       :: IOError | void
-  expr 64:34    FieldExpr      :: fn(string | u8[*]) -> IOError | void
+  expr 64:34    FieldExpr      :: fn(string | u8[]) -> IOError | void
   expr 64:34    IdentExpr      :: BufferedWriter
   expr 64:48    StringLitExpr  :: string
   expr 64:5     CallExpr       :: void

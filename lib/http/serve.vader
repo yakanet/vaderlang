@@ -806,7 +806,7 @@ test_a_client_that_stops_reading_is_let_go :: fn() -> void {
 Endless :: struct {}
 
 Endless implements Reader {
-    read :: fn(self, into: u8[*]) -> i64 | null | IOError {
+    read :: fn(self, into: u8[]) -> i64 | null | IOError {
         for i in 0..<into.len() {
             into[i] = 'x'
         }

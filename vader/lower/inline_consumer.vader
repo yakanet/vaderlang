@@ -362,7 +362,7 @@ value_tail :: fn(body: AST.BlockExpr) -> AST.BlockExpr {
         value :: last.value else return body
         return AST.BlockExpr {
             .span = body.span,
-            .stmts = body.stmts[0..<n - 1],
+            .stmts = body.stmts[0..<n - 1].clone(),
             .trailing = value,
         }
     }

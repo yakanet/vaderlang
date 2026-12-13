@@ -22,7 +22,7 @@ import "vader/vm"
 //   vader run compiler.virt dump --stage=bytecode vader/tools/cli/main.vader
 // A `--` is still accepted, but as a zone-closer BEFORE the path, which is how a
 // path starting with a dash is named (`vader run -- -weird.vader`).
-cmd_run :: fn(args: string[*]) -> i32 {
+cmd_run :: fn(args: string[]) -> i32 {
     parsed :: parse_action("run", args)
     if parsed is i32 {
         return parsed

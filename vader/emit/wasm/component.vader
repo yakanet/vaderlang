@@ -76,7 +76,7 @@ export RUN_EXPORT: string: "run"
 ///                   or a module optimized from it, which keeps its imports and
 ///                   its exports.
 /// @return           the bytes of a `.wasm` file holding a component.
-export encode_component :: fn(component: WasmComponent, core: u8[*]) -> u8[*] {
+export encode_component :: fn(component: WasmComponent, core: u8[]) -> u8[*] {
     out: u8[*]: [0x00, 0x61, 0x73, 0x6D, 0x0D, 0x00, 0x01, 0x00]
     // Every index below follows the order of `c.interfaces`, never `component`'s.
     c :: WasmComponent { ...component, .interfaces = import_order(component.interfaces) }
@@ -233,7 +233,7 @@ ComponentSectionId :: enum(u8) {
     Export       = 11,
 }
 
-push_component_section :: fn(out: u8[*], id: ComponentSectionId, content: u8[*]) -> void {
+push_component_section :: fn(out: u8[*], id: ComponentSectionId, content: u8[]) -> void {
     out.push(u8(id))
     out.push_sized(content)
 }

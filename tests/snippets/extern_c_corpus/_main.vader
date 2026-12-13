@@ -19,7 +19,7 @@ release :: fn(p: CPointer) -> void
 released :: fn() -> i32
 
 @extern(PROCESS)
-fill :: fn(@c(.Writes, length = count) buf: u8[*], count: u64) -> i64
+fill :: fn(@c(.Writes, length = count) buf: u8[], count: u64) -> i64
 
 @extern(PROCESS)
 unload_data :: fn(data: CPointer) -> void

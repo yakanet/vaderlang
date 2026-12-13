@@ -72,7 +72,7 @@ painted_paragraphs :: fn(ctx: TextCtx, lines: string[*]) -> string[*] {
 }
 
 // The lines of one paragraph, painted as `painted_paragraphs` says.
-painted_paragraph :: fn(ctx: TextCtx, lines: string[*]) -> string[*] {
+painted_paragraph :: fn(ctx: TextCtx, lines: string[]) -> string[] {
     ticks: i64 = 0
     for line in lines {
         ticks += line.split("`").len() - 1

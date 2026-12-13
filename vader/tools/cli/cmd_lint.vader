@@ -28,7 +28,7 @@ import "vader/pipeline/check"
 /// @param args  positional args ; `args[0]` is the entry `.vader` file.
 /// @return      0 when clean (or a rootless library), 1 on any finding, a
 ///              load/parse error, or a missing file argument.
-cmd_lint :: fn(args: string[*]) -> i32 {
+cmd_lint :: fn(args: string[]) -> i32 {
     parsed :: parse_action("lint", args)
     if parsed is i32 {
         return parsed

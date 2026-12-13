@@ -34,7 +34,7 @@ MAX_FIX_ROUNDS: i32: 8
 /// @return      0 once no fix is left, 1 when the input names nothing to check,
 ///              a file cannot be written, or a fix broke the program, 2 on an
 ///              `--entry` given with a file.
-export cmd_fix :: fn(args: string[*]) -> i32 {
+export cmd_fix :: fn(args: string[]) -> i32 {
     parsed :: parse_action("fix", args)
     if parsed is i32 {
         return parsed

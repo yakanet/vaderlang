@@ -644,6 +644,9 @@ reg_call :: fn(
                 at :: base + i64(operand_a(w))
                 array :: array_at(m, at)
                     else return receiver_trap(m, at, f, pc, "array.push", "array")
+                if array is ArrayView {
+                    return receiver_trap(m, at, f, pc, "array.push", "array that grows")
+                }
                 // Tested here: `own_bytes` sets up its GC frame before its own test,
                 // and almost no array pushed to reads a string's bytes.
                 if array.raw != null {
@@ -703,7 +706,7 @@ reg_call :: fn(
                         // (`receiver_type_id_of`), in `resolve_virtual`.
                         @partial match receiver {
                             is StructVal  -> receiver.type_id
-                            is ArrayVal   -> receiver.type_id
+                            is AnyArray   -> receiver.type_id
                             is NominalVal -> receiver.type_id
                             _             -> -1
                         }
@@ -796,10 +799,10 @@ reg_call :: fn(
 // The array register `at` holds, writable (the in-place ops grow or overwrite the
 // very object the register holds), or null when it holds something else. Allocates
 // nothing, so a caller on a hot path takes no GC frame for it.
-array_at :: fn(m: RegMachine, at: i64) -> ArrayVal | null {
+array_at :: fn(m: RegMachine, at: i64) -> AnyArray | null {
     if m.tags[at] == .Ref {
         v :: m.refs[at]
-        if v is ArrayVal {
+        if v is AnyArray {
             return v
         }
     }
@@ -860,7 +863,7 @@ try_get_element :: fn(
 ) -> bool {
     array :: array_at(m, base + i64(array_reg)) else return false
     index :: i32(m.bits[base + i64(index_reg)])
-    raw :: array.raw
+    raw :: string_window_of(array)
     if raw != null {
         if index < 0 || i64(index) >= raw.length {
             return false
@@ -868,10 +871,11 @@ try_get_element :: fn(
         set_i32(m.bits, m.tags, base, dst, i32(raw.byte_at(i64(index))))
         return true
     }
-    if index < 0 || i64(index) >= array.elements.len() {
+    elements :: elements_of(array)
+    if index < 0 || i64(index) >= elements.len() {
         return false
     }
-    set_register(m, base + i64(dst), array.elements[index])
+    set_register(m, base + i64(dst), elements[index])
     return true
 }
 
@@ -883,10 +887,14 @@ try_set_element :: fn(
 ) -> bool {
     array :: array_at(m, base + i64(array_reg)) else return false
     index :: i32(m.bits[base + i64(index_reg)])
-    if array.raw != null || index < 0 || i64(index) >= array.elements.len() {
+    if string_window_of(array) != null {
         return false
     }
-    array.elements[index] = register_value(m, base + i64(value))
+    elements :: elements_of(array)
+    if index < 0 || i64(index) >= elements.len() {
+        return false
+    }
+    elements[index] = register_value(m, base + i64(value))
     return true
 }
 
@@ -928,7 +936,7 @@ set_element :: fn(
         return element_trap(m, base, array_reg, index_reg, f, pc, op)
     }
     own_bytes(array)
-    array.elements[index] = register_value(m, base + i64(value))
+    elements_of(array)[index] = register_value(m, base + i64(value))
 }
 
 // The name an element op traps under: a `load_slot*` or `store_slot*` has its own.

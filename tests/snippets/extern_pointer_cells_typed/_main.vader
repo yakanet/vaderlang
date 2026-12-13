@@ -10,7 +10,7 @@ PROCESS :: CLibrary { .headers = ["helper.h"] }
 
 @extern(PROCESS)
 name_colours :: fn(
-    @c(.Writes, type = "const char *", length = count) names: (CPointer | null)[*],
+    @c(.Writes, type = "const char *", length = count) names: (CPointer | null)[],
     count: i32,
 ) -> void
 

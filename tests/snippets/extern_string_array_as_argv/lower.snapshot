@@ -3,7 +3,7 @@
 ## snippet
   storage
     const PROCESS: CLibrary  data pool #0, element 0
-  snippet.next_option :: fn(argv: string[*], options: string) -> i32 {  // snippet$next_option
+  snippet.next_option :: fn(argv: string[], options: string) -> i32 {  // snippet$next_option
       snippet$next_option$extern_import(i32(@array.len(argv)), argv, options)
   }
   snippet.main :: fn() -> i32 {  // snippet$main
@@ -23,7 +23,7 @@
       } :string)
       return 0
   }
-  snippet$next_option$extern_import :: fn(argc: i32, argv: string[*], options: string) -> i32
+  snippet$next_option$extern_import :: fn(argc: i32, argv: string[], options: string) -> i32
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

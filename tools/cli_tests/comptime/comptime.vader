@@ -97,7 +97,7 @@ ASSETS :: r"""
     import "std/console"
     import "std/fs"
 
-    export ICON: u8[*]: @comptime {
+    export ICON: u8[]: @comptime {
         println("reading the icon")
         read :: read_file_bytes("icon.bin") else panic("cannot read `icon.bin`: ${read.message()}")
         return read

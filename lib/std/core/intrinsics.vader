@@ -54,7 +54,7 @@ export Intrinsic :: trait {
     array_copy_to :: fn<T>(
         xs: T[],
         source_offset: i64,
-        destination: T[*],
+        destination: T[],
         destination_offset: i64,
         count: i64,
     ) -> void

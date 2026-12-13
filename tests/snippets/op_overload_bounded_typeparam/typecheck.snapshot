@@ -22,7 +22,7 @@
   expr 19:10    IdentExpr      :: T[*]
   expr 19:10    IndexExpr      :: T
   expr 20:14    IdentExpr      :: T[*]
-  expr 20:14    IndexExpr      :: T[*]
+  expr 20:14    IndexExpr      :: T[]
   expr 20:17    RangeExpr      :: Range<i64>
   expr 20:21    CallExpr       :: i64
   expr 20:21    FieldExpr      :: fn() -> i64

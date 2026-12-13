@@ -31,11 +31,12 @@ infer_index :: fn(e: AST.IndexExpr, typed: TypedProgram, diags: Diagnostic[*]) -
         return TY_UNRESOLVED
     }
     // A `Range` index on an array, or on an array-backed distinct, slices it : no
-    // impl of a distinct's own takes a `Range` key.
+    // impl of a distinct's own takes a `Range` key. The view reads the elements of
+    // an array it does not own, so it is a slice whatever the array's kind.
     arr_view :: array_backing(target)
     if arr_view != null && is_range_type(index) {
         record_site(typed, e, .IndexRead, BUILTIN_CALLEE)
-        return arr_view
+        return mk_array(arr_view.element)
     }
     if dispatched != null {
         reject_index_key(e.index, index, key_ty, diags)

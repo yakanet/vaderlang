@@ -96,11 +96,11 @@ export rooted :: fn(h: WitHolders, id: i32) -> WitHolders {
 export holders_text :: fn(h: WitHolders) -> string = h.ids.map((id) -> "${id}").collect().join(",")
 
 // The `count` entries of `ids` from `at`, none when the table is short of them.
-slice_of :: fn(ids: i32[*], at: i64, count: i64) -> WitHolders {
+slice_of :: fn(ids: i32[], at: i64, count: i64) -> WitHolders {
     if at + count > ids.len() {
         return NO_HOLDERS
     }
-    return WitHolders { .ids = ids[at..<at + count] }
+    return WitHolders { .ids = ids[at..<at + count].clone() }
 }
 
 // ---- tests ----------------------------------------------------------------

@@ -47,14 +47,14 @@ export DiffLine :: struct {
 /// @example
 ///   script :: diff_lines(["a", "b", "c"], ["a", "c", "d"])
 ///   script.len()   // 4: `a` kept, `b` removed, `c` kept, `d` added
-export diff_lines :: fn(before: string[*], after: string[*]) -> DiffLine[*] {
+export diff_lines :: fn(before: string[], after: string[]) -> DiffLine[*] {
     script: DiffLine[*]: []
     edit_into(script, before, after)
     return grouped(script)
 }
 
 // Append to `script` a shortest edit script from `before` to `after`.
-edit_into :: fn(script: DiffLine[*], before: string[*], after: string[*]) -> void {
+edit_into :: fn(script: DiffLine[*], before: string[], after: string[]) -> void {
     head :: common_head(before, after)
     tail :: common_tail(before[head..<before.len()], after[head..<after.len()])
     script.push_lines(.Kept, before[0..<head])
@@ -78,7 +78,7 @@ edit_into :: fn(script: DiffLine[*], before: string[*], after: string[*]) -> voi
 }
 
 // How many lines `before` and `after` start with in common.
-common_head :: fn(before: string[*], after: string[*]) -> i64 {
+common_head :: fn(before: string[], after: string[]) -> i64 {
     n: i64 = 0
     for n < before.len() && n < after.len() && before[n] == after[n] {
         n += 1
@@ -87,7 +87,7 @@ common_head :: fn(before: string[*], after: string[*]) -> i64 {
 }
 
 // How many lines `before` and `after` end with in common.
-common_tail :: fn(before: string[*], after: string[*]) -> i64 {
+common_tail :: fn(before: string[], after: string[]) -> i64 {
     n: i64 = 0
     for n < before.len() && n < after.len()
         && before[before.len() - 1 - n] == after[after.len() - 1 - n] {
@@ -96,7 +96,7 @@ common_tail :: fn(before: string[*], after: string[*]) -> i64 {
     return n
 }
 
-push_lines :: fn(script: DiffLine[*], op: DiffOp, lines: string[*]) -> void {
+push_lines :: fn(script: DiffLine[*], op: DiffOp, lines: string[]) -> void {
     for line in lines {
         script.push(DiffLine { .op, .text = line })
     }
@@ -114,7 +114,7 @@ push_lines :: fn(script: DiffLine[*], op: DiffOp, lines: string[*]) -> void {
 // furthest x a path of d edits from (0, 0) reaches on diagonal k, and
 // `backward[offset + k]` the same from the far corner, both texts read
 // backwards. A diagonal a path has left the graph on is not followed again.
-split_point :: fn(before: string[*], after: string[*]) -> [i64, i64] | null {
+split_point :: fn(before: string[], after: string[]) -> [i64, i64] | null {
     n :: before.len()
     m :: after.len()
     limit :: (n + m + 1) / 2
@@ -313,7 +313,7 @@ hunk_end :: fn(script: DiffLine[*], first: i64, context: i64) -> i64 {
 }
 
 // How many lines of `lines` are in the text that `other` lines are not from.
-counted :: fn(lines: DiffLine[*], other: DiffOp) -> i64 =
+counted :: fn(lines: DiffLine[], other: DiffOp) -> i64 =
     lines.filter((line) -> line.op != other).count()
 
 // The `l,n` of a hunk header for `count` lines from line `start`: `l` alone for

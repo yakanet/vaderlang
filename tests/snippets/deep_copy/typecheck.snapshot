@@ -111,24 +111,24 @@
   expr 51:74    IdentExpr      :: Node
   expr 53:11    SeqLitExpr     :: i32[*]
   expr 54:13    IdentExpr      :: i32[*]
-  expr 54:13    IndexExpr      :: i32[*]
+  expr 54:13    IndexExpr      :: i32[]
   expr 54:16    RangeExpr      :: Range<i32>
-  expr 55:11    CallExpr       :: i32[*]
-  expr 55:11    FieldExpr      :: fn() -> i32[*]
-  expr 55:11    IdentExpr      :: i32[*]
-  expr 56:5     IdentExpr      :: i32[*]
+  expr 55:11    CallExpr       :: i32[]
+  expr 55:11    FieldExpr      :: fn() -> i32[]
+  expr 55:11    IdentExpr      :: i32[]
+  expr 56:5     IdentExpr      :: i32[]
   expr 56:5     IndexExpr      :: i32
   expr 57:13    StringLitExpr  :: string
   expr 57:21    IdentExpr      :: i32[*]
   expr 57:21    IndexExpr      :: i32
   expr 57:30    CallExpr       :: i64
   expr 57:30    FieldExpr      :: fn() -> i64
-  expr 57:30    IdentExpr      :: i32[*]
-  expr 57:42    IdentExpr      :: i32[*]
+  expr 57:30    IdentExpr      :: i32[]
+  expr 57:42    IdentExpr      :: i32[]
   expr 57:42    IndexExpr      :: i32
   expr 57:5     CallExpr       :: void
   expr 57:5     IdentExpr      :: fn(T) -> void
-  expr 57:51    IdentExpr      :: i32[*]
+  expr 57:51    IdentExpr      :: i32[]
   expr 57:51    IndexExpr      :: i32
   expr 59:15    CallExpr       :: i32[*]
   expr 59:15    FieldExpr      :: fn() -> i32[*]
@@ -151,19 +151,18 @@
   expr 62:54    IdentExpr      :: i32[*]
   expr 62:70    IdentExpr      :: i32[*]
   expr 62:70    IndexExpr      :: i32
-  expr 64:14    CallExpr       :: u8[*]
-  expr 64:14    CallExpr       :: u8[*]
-  expr 64:14    FieldExpr      :: fn() -> u8[*]
-  expr 64:14    FieldExpr      :: fn() -> u8[*]
+  expr 64:14    CallExpr       :: u8[]
+  expr 64:14    CallExpr       :: u8[]
+  expr 64:14    FieldExpr      :: fn() -> u8[]
+  expr 64:14    FieldExpr      :: fn() -> u8[]
   expr 64:14    StringLitExpr  :: string
-  expr 65:5     CallExpr       :: void
-  expr 65:5     FieldExpr      :: fn(u8) -> void
-  expr 65:5     IdentExpr      :: u8[*]
+  expr 65:5     IdentExpr      :: u8[]
+  expr 65:5     IndexExpr      :: u8
   expr 66:13    StringLitExpr  :: string
   expr 66:22    CallExpr       :: i64
   expr 66:22    FieldExpr      :: fn() -> i64
-  expr 66:22    IdentExpr      :: u8[*]
-  expr 66:37    IdentExpr      :: u8[*]
+  expr 66:22    IdentExpr      :: u8[]
+  expr 66:37    IdentExpr      :: u8[]
   expr 66:37    IndexExpr      :: u8
   expr 66:5     CallExpr       :: void
   expr 66:5     IdentExpr      :: fn(T) -> void

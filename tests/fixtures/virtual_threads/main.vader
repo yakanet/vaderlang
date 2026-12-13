@@ -280,7 +280,7 @@ panic_alone :: fn() -> void {
 
 @extern(PROCESS, "qsort")
 c_qsort :: fn(
-    @c(.Writes) base: i32[*],
+    @c(.Writes) base: i32[],
     count: u64,
     size: u64,
     compare: fn(CPointer, CPointer) -> i32,

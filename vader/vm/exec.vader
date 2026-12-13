@@ -192,18 +192,33 @@ peek_owned :: fn(frame: Frame, idx: i64) -> Value = match frame.tag[idx] {
 /// @param idx    slot index within the frame, as for `peek_val`.
 /// @param at_pc  informational: the pc quoted in the trap message.
 /// @param label  informational: names the operand in the trap message.
-/// @return       the writable `ArrayVal`, or a `Trap` when the slot holds
-///               anything else.
-peek_array_mut :: fn(frame: Frame, idx: i64, at_pc: i32, label: string) -> ArrayVal | Trap {
+/// @return       the array, owned or a view, whose elements may be read and
+///               written ; a `Trap` when the slot holds anything else.
+peek_array_mut :: fn(frame: Frame, idx: i64, at_pc: i32, label: string) -> AnyArray | Trap {
     if frame.tag[idx] == .Ref {
         v :: frame.stack[idx]
-        if v is ArrayVal {
+        if v is AnyArray {
             return v
         }
     }
     return Trap {
         .message = "${label} at pc=${at_pc}: expected array, got ${describe_value_tag(peek_val(frame, idx))}",
     }
+}
+
+/// The array at `idx`, to grow or shrink: one the program owns. A view there is
+/// a trap: a well-typed program never grows a slice.
+///
+/// @param frame  the executing frame.
+/// @param idx    slot index within the frame, as for `peek_val`.
+/// @param at_pc  informational: the pc quoted in the trap message.
+/// @param label  informational: names the operand in the trap message.
+peek_owned_array :: fn(frame: Frame, idx: i64, at_pc: i32, label: string) -> ArrayVal | Trap {
+    array :: peek_array_mut(frame, idx, at_pc, label) else return array
+    if array is ArrayView {
+        return Trap { .message = "${label} at pc=${at_pc}: a slice cannot grow or shrink" }
+    }
+    return array
 }
 
 
@@ -297,7 +312,7 @@ param_display_name :: fn(sig: bc.BcSignature, p: i64) -> string {
 project_var :: fn(name: string, v: Value, bc_mod: bc.BytecodeModule, depth: i32) -> PauseVar {
     children: PauseVar[*] = []
     if depth < DEBUG_MAX_DEPTH {
-        if v is ArrayVal {
+        if v is AnyArray {
             shown :: min(element_count(v), DEBUG_MAX_ELEMS)
             for i in 0..<shown {
                 children.push(project_var("[${i}]", element_at(v, i), bc_mod, depth + 1))
@@ -942,7 +957,7 @@ apply_boxed :: fn(
             outcome :: exec_array_copy(frame) else return outcome
         }
         is bc.ArrayRemoveLast -> {
-            array_unwrap :: peek_array_mut(frame, frame.sp - 1, frame.pc, "array.remove_last receiver")
+            array_unwrap :: peek_owned_array(frame, frame.sp - 1, frame.pc, "array.remove_last receiver")
                 else return array_unwrap
             if array_unwrap.raw != null {
                 own_bytes(array_unwrap)
@@ -956,7 +971,7 @@ apply_boxed :: fn(
             frame.pc = frame.pc + 1
         }
         is bc.ArrayClear -> {
-            array_unwrap :: peek_array_mut(frame, frame.sp - 1, frame.pc, "array.clear receiver")
+            array_unwrap :: peek_owned_array(frame, frame.sp - 1, frame.pc, "array.clear receiver")
                 else return array_unwrap
             array_unwrap.raw = null
             array_unwrap.elements.clear()

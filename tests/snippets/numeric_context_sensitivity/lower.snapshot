@@ -84,7 +84,7 @@
       }
       arr: i32[*] = [10, 20, 30, 40, 50] :i32[*]
       n: i64 = @array.len(arr)
-      sub: i32[*] = arr[i64(0)..<n - i64(1)]
+      sub: i32[] = arr[i64(0)..<n - i64(1)]
       std.console.println<string>({
           __buf_8: Buffer = std_core$Intrinsic$new_byte_buffer(i64(33))
           __off_9: i64 = 0

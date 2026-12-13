@@ -40,7 +40,7 @@ import "vader/support/target"
 /// @return      0 when the front end is clean, 1 on any error-severity
 ///              diagnostic, a missing file or a folder that names no entry, 2 on
 ///              a malformed `--target` or an `--entry` given with a file.
-export cmd_check :: fn(args: string[*]) -> i32 {
+export cmd_check :: fn(args: string[]) -> i32 {
     parsed :: parse_action("check", args)
     if parsed is i32 {
         return parsed

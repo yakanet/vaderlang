@@ -5,109 +5,79 @@
   FnDecl         main                 :: fn() -> i32
   FnDecl         make_nodes           :: fn(i32) -> Node[*]
   StructDecl     Node                 :: Node
-  FnDecl         print_nodes          :: fn(string, Node[*]) -> void
-  expr 18:21    SeqLitExpr     :: Node[*]
-  expr 19:14    RangeExpr      :: Range<i32>
-  expr 19:18    IdentExpr      :: i32
-  expr 20:20    StructLitExpr  :: Node
-  expr 20:32    BinaryExpr     :: i32
-  expr 20:32    IdentExpr      :: i32
-  expr 20:9     CallExpr       :: void
-  expr 20:9     FieldExpr      :: fn(Node) -> void
-  expr 20:9     IdentExpr      :: Node[*]
-  expr 22:12    IdentExpr      :: Node[*]
-  expr 27:5     CallExpr       :: void
-  expr 27:5     IdentExpr      :: fn() -> void
-  expr 28:20    SeqLitExpr     :: Node[*]
-  expr 29:14    RangeExpr      :: Range<i32>
-  expr 30:19    StructLitExpr  :: Node
-  expr 30:9     CallExpr       :: void
-  expr 30:9     FieldExpr      :: fn(Node) -> void
-  expr 30:9     IdentExpr      :: Node[*]
-  expr 32:5     CallExpr       :: void
-  expr 32:5     IdentExpr      :: fn() -> void
-  expr 36:11    IdentExpr      :: string
-  expr 36:5     CallExpr       :: void
-  expr 36:5     IdentExpr      :: fn(T) -> void
-  expr 37:14    IdentExpr      :: Node[*]
-  expr 38:15    StringLitExpr  :: string
-  expr 38:19    FieldExpr      :: i32
-  expr 38:19    IdentExpr      :: Node
-  expr 38:9     CallExpr       :: void
-  expr 38:9     IdentExpr      :: fn(T) -> void
-  expr 40:13    StringLitExpr  :: string
-  expr 40:5     CallExpr       :: void
-  expr 40:5     IdentExpr      :: fn(T) -> void
-  expr 44:16    CallExpr       :: Node[*]
-  expr 44:16    IdentExpr      :: fn(i32) -> Node[*]
-  expr 45:14    IdentExpr      :: Node[*]
-  expr 45:14    IndexExpr      :: Node[*]
-  expr 45:22    RangeExpr      :: Range<i32>
+  FnDecl         print_nodes          :: fn(string, Node[]) -> void
+  expr 16:21    SeqLitExpr     :: Node[*]
+  expr 17:14    RangeExpr      :: Range<i32>
+  expr 17:18    IdentExpr      :: i32
+  expr 18:20    StructLitExpr  :: Node
+  expr 18:32    BinaryExpr     :: i32
+  expr 18:32    IdentExpr      :: i32
+  expr 18:9     CallExpr       :: void
+  expr 18:9     FieldExpr      :: fn(Node) -> void
+  expr 18:9     IdentExpr      :: Node[*]
+  expr 20:12    IdentExpr      :: Node[*]
+  expr 25:5     CallExpr       :: void
+  expr 25:5     IdentExpr      :: fn() -> void
+  expr 26:20    SeqLitExpr     :: Node[*]
+  expr 27:14    RangeExpr      :: Range<i32>
+  expr 28:19    StructLitExpr  :: Node
+  expr 28:9     CallExpr       :: void
+  expr 28:9     FieldExpr      :: fn(Node) -> void
+  expr 28:9     IdentExpr      :: Node[*]
+  expr 30:5     CallExpr       :: void
+  expr 30:5     IdentExpr      :: fn() -> void
+  expr 34:11    IdentExpr      :: string
+  expr 34:5     CallExpr       :: void
+  expr 34:5     IdentExpr      :: fn(T) -> void
+  expr 35:14    IdentExpr      :: Node[]
+  expr 36:15    StringLitExpr  :: string
+  expr 36:19    FieldExpr      :: i32
+  expr 36:19    IdentExpr      :: Node
+  expr 36:9     CallExpr       :: void
+  expr 36:9     IdentExpr      :: fn(T) -> void
+  expr 38:13    StringLitExpr  :: string
+  expr 38:5     CallExpr       :: void
+  expr 38:5     IdentExpr      :: fn(T) -> void
+  expr 42:16    CallExpr       :: Node[*]
+  expr 42:16    IdentExpr      :: fn(i32) -> Node[*]
+  expr 43:14    IdentExpr      :: Node[*]
+  expr 43:14    IndexExpr      :: Node[]
+  expr 43:22    RangeExpr      :: Range<i32>
+  expr 44:5     CallExpr       :: void
+  expr 44:5     FieldExpr      :: fn() -> void
+  expr 44:5     IdentExpr      :: Node[*]
+  expr 45:5     CallExpr       :: void
+  expr 45:5     IdentExpr      :: fn() -> void
+  expr 46:17    StringLitExpr  :: string
+  expr 46:33    IdentExpr      :: Node[]
   expr 46:5     CallExpr       :: void
-  expr 46:5     FieldExpr      :: fn() -> void
-  expr 46:5     IdentExpr      :: Node[*]
-  expr 47:5     CallExpr       :: void
-  expr 47:5     IdentExpr      :: fn() -> void
-  expr 48:17    StringLitExpr  :: string
-  expr 48:33    IdentExpr      :: Node[*]
-  expr 48:5     CallExpr       :: void
-  expr 48:5     IdentExpr      :: fn(string, Node[*]) -> void
-  expr 50:15    CallExpr       :: Node[*]
-  expr 50:15    IdentExpr      :: fn(i32) -> Node[*]
-  expr 51:13    IdentExpr      :: Node[*]
-  expr 51:13    IndexExpr      :: Node[*]
-  expr 51:20    RangeExpr      :: Range<i32>
-  expr 52:5     CallExpr       :: Node | null
-  expr 52:5     FieldExpr      :: fn() -> Node | null
-  expr 52:5     IdentExpr      :: Node[*]
-  expr 53:5     CallExpr       :: Node | null
-  expr 53:5     FieldExpr      :: fn() -> Node | null
-  expr 53:5     IdentExpr      :: Node[*]
-  expr 54:5     CallExpr       :: void
-  expr 54:5     IdentExpr      :: fn() -> void
-  expr 55:17    StringLitExpr  :: string
-  expr 55:39    IdentExpr      :: Node[*]
+  expr 46:5     IdentExpr      :: fn(string, Node[]) -> void
+  expr 48:15    CallExpr       :: Node[*]
+  expr 48:15    IdentExpr      :: fn(i32) -> Node[*]
+  expr 49:13    IdentExpr      :: Node[*]
+  expr 49:13    IndexExpr      :: Node[]
+  expr 49:20    RangeExpr      :: Range<i32>
+  expr 50:5     CallExpr       :: Node | null
+  expr 50:5     FieldExpr      :: fn() -> Node | null
+  expr 50:5     IdentExpr      :: Node[*]
+  expr 51:5     CallExpr       :: Node | null
+  expr 51:5     FieldExpr      :: fn() -> Node | null
+  expr 51:5     IdentExpr      :: Node[*]
+  expr 52:5     CallExpr       :: void
+  expr 52:5     IdentExpr      :: fn() -> void
+  expr 53:17    StringLitExpr  :: string
+  expr 53:39    IdentExpr      :: Node[]
+  expr 53:5     CallExpr       :: void
+  expr 53:5     IdentExpr      :: fn(string, Node[]) -> void
+  expr 55:17    StructLitExpr  :: Node
   expr 55:5     CallExpr       :: void
-  expr 55:5     IdentExpr      :: fn(string, Node[*]) -> void
-  expr 57:17    StructLitExpr  :: Node
+  expr 55:5     FieldExpr      :: fn(Node) -> void
+  expr 55:5     IdentExpr      :: Node[*]
+  expr 56:17    StringLitExpr  :: string
+  expr 56:38    IdentExpr      :: Node[*]
+  expr 56:5     CallExpr       :: void
+  expr 56:5     IdentExpr      :: fn(string, Node[]) -> void
+  expr 57:17    StringLitExpr  :: string
+  expr 57:37    IdentExpr      :: Node[]
   expr 57:5     CallExpr       :: void
-  expr 57:5     FieldExpr      :: fn(Node) -> void
-  expr 57:5     IdentExpr      :: Node[*]
-  expr 58:17    StringLitExpr  :: string
-  expr 58:38    IdentExpr      :: Node[*]
-  expr 58:5     CallExpr       :: void
-  expr 58:5     IdentExpr      :: fn(string, Node[*]) -> void
-  expr 59:17    StringLitExpr  :: string
-  expr 59:37    IdentExpr      :: Node[*]
-  expr 59:5     CallExpr       :: void
-  expr 59:5     IdentExpr      :: fn(string, Node[*]) -> void
-  expr 61:14    SeqLitExpr     :: i32[*]
-  expr 62:19    IdentExpr      :: i32[*]
-  expr 62:19    IndexExpr      :: i32[*]
-  expr 62:25    RangeExpr      :: Range<i32>
-  expr 63:5     CallExpr       :: void
-  expr 63:5     FieldExpr      :: fn() -> void
-  expr 63:5     IdentExpr      :: i32[*]
-  expr 64:5     CallExpr       :: void
-  expr 64:5     FieldExpr      :: fn(i32) -> void
-  expr 64:5     IdentExpr      :: i32[*]
-  expr 65:13    StringLitExpr  :: string
-  expr 65:38    IdentExpr      :: i32[*]
-  expr 65:47    IdentExpr      :: i32[*]
-  expr 65:5     CallExpr       :: void
-  expr 65:5     IdentExpr      :: fn(T) -> void
-  expr 67:14    SeqLitExpr     :: i32[*]
-  expr 68:19    IdentExpr      :: i32[*]
-  expr 68:19    IndexExpr      :: i32[*]
-  expr 68:25    RangeExpr      :: Range<i32>
-  expr 69:5     CallExpr       :: i32 | null
-  expr 69:5     FieldExpr      :: fn() -> i32 | null
-  expr 69:5     IdentExpr      :: i32[*]
-  expr 70:5     CallExpr       :: void
-  expr 70:5     FieldExpr      :: fn(i32) -> void
-  expr 70:5     IdentExpr      :: i32[*]
-  expr 71:13    StringLitExpr  :: string
-  expr 71:44    IdentExpr      :: i32[*]
-  expr 71:5     CallExpr       :: void
-  expr 71:5     IdentExpr      :: fn(T) -> void
-  expr 71:53    IdentExpr      :: i32[*]
+  expr 57:5     IdentExpr      :: fn(string, Node[]) -> void

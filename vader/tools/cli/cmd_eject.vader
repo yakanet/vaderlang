@@ -28,7 +28,7 @@ import "vader/front/resolver"
 /// @param args  the action's zone, then the folder, the current one by default.
 /// @return      0, or 1 when the folder holds no `vader.json` to eject, already
 ///              holds a `build.vader`, or a file could not be written or removed.
-cmd_eject :: fn(args: string[*]) -> i32 {
+cmd_eject :: fn(args: string[]) -> i32 {
     parsed :: parse_action("eject", args)
     if parsed is i32 {
         return parsed

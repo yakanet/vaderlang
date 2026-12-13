@@ -62,8 +62,8 @@ main :: fn() -> i32 {
     println("constant ${LIMITS.len()} ${LIMITS[0]} ${limits.len()} ${limits[0]}")
 
     bytes :: "hey".bytes().deep_copy()
-    bytes.push('!')
-    println("bytes ${bytes.len()} ${bytes[3]}")
+    bytes[0] = 'H'
+    println("bytes ${bytes.len()} ${bytes[0]}")
 
     v: Point | string: Point { .x = 5, .y = 6 }
     cv :: v.deep_copy()

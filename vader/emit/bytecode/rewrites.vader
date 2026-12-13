@@ -43,16 +43,6 @@ remap_debug :: fn(
     return new_debug
 }
 
-/// Append `value` when the cursor is at the end ; overwrite in place
-/// otherwise: the write primitive every peephole in this file goes through.
-push_or_assign :: fn(items: Op[*], sp: i64, value: Op) -> void {
-    if sp == items.len() {
-        items.push(value)
-    } else {
-        items[sp] = value
-    }
-}
-
 /// Rewrite `ArrayPush.cache_slot` through a slot renumbering, leaving every
 /// other op alone. The hint is a SLOT NUMBER, so every pass that renumbers slots
 /// has to carry it: `drop_dead_stores` and `coalesce_slots` are the two. A pass

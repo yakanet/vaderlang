@@ -28,7 +28,7 @@ export TCSAFLUSH: i32: 2
 /// @param termios_p  receives the state, `TERMIOS_BYTES` long.
 /// @return           0 on success, -1 otherwise.
 @extern(TERMINAL, "tcgetattr")
-export tcgetattr :: fn(fd: i32, @c(.Writes) termios_p: u8[*]) -> i32
+export tcgetattr :: fn(fd: i32, @c(.Writes) termios_p: u8[]) -> i32
 
 /// `tcsetattr(3)`. Applies a state read by `tcgetattr`.
 ///
@@ -37,7 +37,7 @@ export tcgetattr :: fn(fd: i32, @c(.Writes) termios_p: u8[*]) -> i32
 /// @param termios_p         the state to install.
 /// @return                  0 on success, -1 otherwise.
 @extern(TERMINAL, "tcsetattr")
-export tcsetattr :: fn(fd: i32, optional_actions: i32, termios_p: u8[*]) -> i32
+export tcsetattr :: fn(fd: i32, optional_actions: i32, termios_p: u8[]) -> i32
 
 /// `cfmakeraw(3)`. Turns a state into the raw one, in place.
 ///
@@ -46,7 +46,7 @@ export tcsetattr :: fn(fd: i32, optional_actions: i32, termios_p: u8[*]) -> i32
 /// clears `OPOST`, so `\n` no longer returns the carriage and a caller must write
 /// `\r\n` itself.
 @extern(TERMINAL, "cfmakeraw")
-export cfmakeraw :: fn(@c(.Writes) termios_p: u8[*]) -> void
+export cfmakeraw :: fn(@c(.Writes) termios_p: u8[]) -> void
 
 /// `struct winsize`: the terminal size `TIOCGWINSZ` fills in.
 @c_struct(TERMINAL, "struct winsize")

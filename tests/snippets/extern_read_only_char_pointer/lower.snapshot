@@ -4,7 +4,7 @@
   storage
     const DIGITS: u8[*]  data pool #1
     const PROCESS: CLibrary  data pool #0, element 0
-  snippet.sum_bytes :: fn(data: u8[*], count: i32) -> i32 {  // snippet$sum_bytes
+  snippet.sum_bytes :: fn(data: u8[], count: i32) -> i32 {  // snippet$sum_bytes
       if (i64(count) < i64(0)) || (@array.len(data) < i64(count)) {
           @unreachable("`sum_bytes`: `data` holds fewer elements than `count` says, or `count` is negative")
       }
@@ -35,7 +35,7 @@
       } :string)
       return 0
   }
-  snippet$sum_bytes$extern_import :: fn(data: u8[*], count: i32) -> i32
+  snippet$sum_bytes$extern_import :: fn(data: u8[], count: i32) -> i32
   concat_2 :: fn(p0: string, p1: string) -> string {
       c0: i64 = std_core$Intrinsic$byte_len(p0)
       c1: i64 = c0 +% std_core$Intrinsic$byte_len(p1)

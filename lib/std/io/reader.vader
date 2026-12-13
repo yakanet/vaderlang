@@ -27,7 +27,7 @@ export Reader :: trait {
     ///              empty, and `null` once the source has ended.
     /// @error       `IOError` when the source cannot be read. The next call asks
     ///              it again.
-    read :: fn(self, into: u8[*]) -> i64 | null | IOError
+    read :: fn(self, into: u8[]) -> i64 | null | IOError
 }
 
 // ---- the buffered reader --------------------------------------------------
@@ -65,7 +65,7 @@ export BufferedReader :: struct {
 }
 
 BufferedReader implements Reader {
-    read :: fn(self, into: u8[*]) -> i64 | null | IOError {
+    read :: fn(self, into: u8[]) -> i64 | null | IOError {
         if into.len() == 0 {
             return 0
         }
@@ -112,7 +112,7 @@ export read_line :: fn(
 
 // How many bytes the line break `line` ends with takes: 0 for a last line that
 // has none.
-line_break_of :: fn(line: u8[*]) -> i64 {
+line_break_of :: fn(line: u8[]) -> i64 {
     count :: line.len()
     if count == 0 || line[count - 1] != '\n' {
         return 0
@@ -173,7 +173,7 @@ export read_until :: fn(r: BufferedReader, delimiter: u8, max: i64) -> u8[*] | n
 ///   reader :: BufferedReader { .source = BytesReader { .content = "a\r\nb" } }
 ///   reader.read_through('\n', 16)   // [97, 13, 10]
 ///   reader.read_through('\n', 16)   // [98]: the source ended first
-export read_through :: fn(r: BufferedReader, delimiter: u8, max: i64) -> u8[*] | null | IOError {
+export read_through :: fn(r: BufferedReader, delimiter: u8, max: i64) -> u8[] | null | IOError {
     run :: r.take_through(delimiter, max) else is null { return null }
     if run is IOError {
         return run
@@ -185,7 +185,7 @@ export read_through :: fn(r: BufferedReader, delimiter: u8, max: i64) -> u8[*] |
 // short by the end of the source lacks; `max` counts the bytes before it. A run
 // that sits whole in the buffer comes as a slice of it: the next read of `r`
 // writes over it, so the caller copies it first.
-take_through :: fn(r: BufferedReader, delimiter: u8, max: i64) -> u8[*] | null | IOError {
+take_through :: fn(r: BufferedReader, delimiter: u8, max: i64) -> u8[] | null | IOError {
     run: u8[*]: []
     for {
         if r.next == r.filled {

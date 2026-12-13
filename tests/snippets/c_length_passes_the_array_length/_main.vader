@@ -9,7 +9,7 @@ PROCESS :: CLibrary { .headers = ["<string.h>"] }
 // holds none and counts whole.
 
 @extern(PROCESS, "strnlen")
-measure :: fn(s: u8[*], @c(type = "size_t") maxlen: u64 = @c_length(s)) -> @c(type = "size_t") u64
+measure :: fn(s: u8[], @c(type = "size_t") maxlen: u64 = @c_length(s)) -> @c(type = "size_t") u64
 
 main :: fn() -> i32 {
     bytes: u8[*]: ['a', 'b', 'c', 0, 'd', 'e']

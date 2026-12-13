@@ -235,7 +235,7 @@ export mk_fixed_array :: fn(element: Type, length: i64) -> Type = ArrayType {
 ///
 /// @param src  the fn type before the receiver is dropped ; it has one at least.
 export mk_fn_drop_self :: fn(src: FnType) -> FnType = FnType {
-    .params      = src.params[1..<src.params.len()],
+    .params      = src.params[1..<src.params.len()].clone(),
     .return_type = src.return_type,
     .type_params = src.type_params,
 }

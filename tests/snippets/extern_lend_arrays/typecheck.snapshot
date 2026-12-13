@@ -1,14 +1,14 @@
 # Typecheck
 
 ## tests/snippets/extern_lend_arrays
-  FnDecl         copy_bools           :: fn(bool[*], bool[*], u64) -> CPointer
-  FnDecl         copy_chars           :: fn(char[*], char[*], u64) -> CPointer
-  FnDecl         copy_f32s            :: fn(f32[*], f32[*], u64) -> CPointer
-  FnDecl         copy_f64s            :: fn(f64[*], f64[*], u64) -> CPointer
+  FnDecl         copy_bools           :: fn(bool[], bool[], u64) -> CPointer
+  FnDecl         copy_chars           :: fn(char[], char[], u64) -> CPointer
+  FnDecl         copy_f32s            :: fn(f32[], f32[], u64) -> CPointer
+  FnDecl         copy_f64s            :: fn(f64[], f64[], u64) -> CPointer
   FnDecl         main                 :: fn() -> i32
   ConstDecl      STDLIB               :: CLibrary
   ConstDecl      STRING               :: CLibrary
-  FnDecl         to_wide              :: fn(u32[*], string, u64) -> u64
+  FnDecl         to_wide              :: fn(u32[], string, u64) -> u64
   expr 11:11    StructLitExpr  :: CLibrary
   expr 11:30    StringLitExpr  :: string
   expr 11:45    SeqLitExpr     :: string[*]
@@ -25,44 +25,44 @@
   expr 26:18    DotVariantExpr :: CAccess
   expr 29:14    SeqLitExpr     :: bool[*]
   expr 30:16    IdentExpr      :: bool[*]
-  expr 30:23    SeqLitExpr     :: bool[*]
+  expr 30:23    SeqLitExpr     :: bool[]
   expr 30:5     CallExpr       :: CPointer
-  expr 30:5     IdentExpr      :: fn(bool[*], bool[*], u64) -> CPointer
+  expr 30:5     IdentExpr      :: fn(bool[], bool[], u64) -> CPointer
   expr 31:13    StringLitExpr  :: string
   expr 31:16    IdentExpr      :: bool[*]
   expr 31:5     CallExpr       :: void
   expr 31:5     IdentExpr      :: fn(T) -> void
   expr 32:14    SeqLitExpr     :: char[*]
   expr 33:16    IdentExpr      :: char[*]
-  expr 33:23    SeqLitExpr     :: char[*]
+  expr 33:23    SeqLitExpr     :: char[]
   expr 33:5     CallExpr       :: CPointer
-  expr 33:5     IdentExpr      :: fn(char[*], char[*], u64) -> CPointer
+  expr 33:5     IdentExpr      :: fn(char[], char[], u64) -> CPointer
   expr 34:13    StringLitExpr  :: string
   expr 34:16    IdentExpr      :: char[*]
   expr 34:5     CallExpr       :: void
   expr 34:5     IdentExpr      :: fn(T) -> void
   expr 35:22    SeqLitExpr     :: f32[*]
   expr 36:15    IdentExpr      :: f32[*]
-  expr 36:24    SeqLitExpr     :: f32[*]
+  expr 36:24    SeqLitExpr     :: f32[]
   expr 36:5     CallExpr       :: CPointer
-  expr 36:5     IdentExpr      :: fn(f32[*], f32[*], u64) -> CPointer
+  expr 36:5     IdentExpr      :: fn(f32[], f32[], u64) -> CPointer
   expr 37:13    StringLitExpr  :: string
   expr 37:16    IdentExpr      :: f32[*]
   expr 37:5     CallExpr       :: void
   expr 37:5     IdentExpr      :: fn(T) -> void
   expr 38:16    SeqLitExpr     :: f64[*]
   expr 39:15    IdentExpr      :: f64[*]
-  expr 39:24    SeqLitExpr     :: f64[*]
+  expr 39:24    SeqLitExpr     :: f64[]
   expr 39:5     CallExpr       :: CPointer
-  expr 39:5     IdentExpr      :: fn(f64[*], f64[*], u64) -> CPointer
+  expr 39:5     IdentExpr      :: fn(f64[], f64[], u64) -> CPointer
   expr 40:13    StringLitExpr  :: string
   expr 40:16    IdentExpr      :: f64[*]
   expr 40:5     CallExpr       :: void
   expr 40:5     IdentExpr      :: fn(T) -> void
   expr 41:13    StringLitExpr  :: string
   expr 41:16    CallExpr       :: u64
-  expr 41:16    IdentExpr      :: fn(u32[*], string, u64) -> u64
-  expr 41:24    SeqLitExpr     :: u32[*]
+  expr 41:16    IdentExpr      :: fn(u32[], string, u64) -> u64
+  expr 41:24    SeqLitExpr     :: u32[]
   expr 41:28    StringLitExpr  :: string
   expr 41:5     CallExpr       :: void
   expr 41:5     IdentExpr      :: fn(T) -> void

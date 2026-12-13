@@ -77,7 +77,7 @@ ENTRY_PATH :: "${SOURCE_DIR}/${ENTRY_FILENAME}"
 /// @return      0 when every file was written, 1 on a rejected target or a
 ///              failed write. A `--git` that could not run is a warning, not a
 ///              failure: the project is already on disk by then.
-cmd_new :: fn(args: string[*]) -> i32 {
+cmd_new :: fn(args: string[]) -> i32 {
     parsed :: parse_action("new", args)
     if parsed is i32 {
         return parsed

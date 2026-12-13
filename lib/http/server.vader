@@ -278,7 +278,7 @@ Wire :: struct {
 }
 
 Wire implements Writer {
-    write :: fn(self, content: u8[*] | string) -> void | IOError {
+    write :: fn(self, content: u8[] | string) -> void | IOError {
         failure :: self.failure
         if failure != null {
             return IOError { ...failure }
@@ -309,7 +309,7 @@ CountingWriter :: struct {
 }
 
 CountingWriter implements Writer {
-    write :: fn(self, content: u8[*] | string) -> void | IOError {
+    write :: fn(self, content: u8[] | string) -> void | IOError {
         self.count += content.bytes_of().len()
         return self.sink.write(content)
     }
@@ -674,7 +674,7 @@ LyingReader :: struct {
 }
 
 LyingReader implements Reader {
-    read :: fn(self, into: u8[*]) -> i64 | null | IOError = self.claimed
+    read :: fn(self, into: u8[]) -> i64 | null | IOError = self.claimed
 }
 
 @test
@@ -737,7 +737,7 @@ FlakyWriter :: struct {
 }
 
 FlakyWriter implements Writer {
-    write :: fn(self, content: u8[*] | string) -> void | IOError {
+    write :: fn(self, content: u8[] | string) -> void | IOError {
         self.writes += 1
         if self.writes - 1 == self.fails_at {
             return IOError { .msg = "the write failed" }
@@ -772,7 +772,7 @@ TurningBody :: struct {
 }
 
 TurningBody implements Reader {
-    read :: fn(self, into: u8[*]) -> i64 | null | IOError {
+    read :: fn(self, into: u8[]) -> i64 | null | IOError {
         response :: self.response
         if response != null {
             response.status = STATUS_CONTINUE

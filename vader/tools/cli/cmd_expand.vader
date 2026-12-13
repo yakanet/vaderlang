@@ -21,7 +21,7 @@ import "vader/pipeline"
 ///
 /// @param args  positional args ; `args[0]` is the entry file or project folder.
 /// @return      0 on success, 1 on a missing argument or a load error.
-cmd_expand :: fn(args: string[*]) -> i32 {
+cmd_expand :: fn(args: string[]) -> i32 {
     parsed :: parse_action("expand", args)
     if parsed is i32 {
         return parsed

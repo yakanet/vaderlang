@@ -8,7 +8,7 @@ PROCESS :: CLibrary { .headers = ["<unistd.h>"] }
 // passed by `@c_length`: the options come back in order, then -1 once they end.
 
 @extern(PROCESS, "getopt")
-next_option :: fn(argc: i32 = @c_length(argv), argv: string[*], options: string) -> i32
+next_option :: fn(argc: i32 = @c_length(argv), argv: string[], options: string) -> i32
 
 main :: fn() -> i32 {
     argv: string[*]: ["prog", "-a", "-b"]

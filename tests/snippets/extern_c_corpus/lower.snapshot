@@ -5,7 +5,7 @@
     const PROCESS: CLibrary  data pool #0, element 0
   snippet.release :: fn(p: CPointer) -> void  // snippet$release
   snippet.released :: fn() -> i32  // snippet$released
-  snippet.fill :: fn(buf: u8[*], count: u64) -> i64 {  // snippet$fill
+  snippet.fill :: fn(buf: u8[], count: u64) -> i64 {  // snippet$fill
       if (i64(count) < i64(0)) || (@array.len(buf) < i64(count)) {
           @unreachable("`fill`: `buf` holds fewer elements than `count` says, or `count` is negative")
       }
@@ -148,7 +148,7 @@
       } :string)
       return 0
   }
-  snippet$fill$extern_import :: fn(buf: u8[*], count: u64) -> i64
+  snippet$fill$extern_import :: fn(buf: u8[], count: u64) -> i64
   snippet$load_data$extern_import :: fn(name: string, size: i64[]) -> CPointer | null
   snippet$duplicate$extern_import :: fn(s: string) -> CPointer | null
   snippet$make_name$extern_import :: fn(key: i32, name: (CPointer | null)[]) -> i32

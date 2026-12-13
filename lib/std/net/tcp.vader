@@ -210,7 +210,7 @@ export connect_host :: fn(host: string, port: u16, within: Duration | null = nul
 }
 
 TcpStream implements Reader {
-    read :: fn(self, into: u8[*]) -> i64 | null | IOError {
+    read :: fn(self, into: u8[]) -> i64 | null | IOError {
         // Before the checks: the stream may be closed, or its deadline pass,
         // while others run.
         give_way_now_and_then()
@@ -229,7 +229,7 @@ TcpStream implements Reader {
 }
 
 TcpStream implements Writer {
-    write :: fn(self, content: u8[*] | string) -> void | IOError {
+    write :: fn(self, content: u8[] | string) -> void | IOError {
         // Before the checks, as `read` does.
         give_way_now_and_then()
         if self.closed.load() {
@@ -550,7 +550,7 @@ send_at_once :: fn(socket: Socket) -> void {
 @target
 system_receive :: fn(
     socket: Socket,
-    into: u8[*],
+    into: u8[],
     closed: AtomicBool,
     deadline: i64,
 ) -> i64 | null | IOError
@@ -558,7 +558,7 @@ system_receive :: fn(
 @target(.Linux, .Darwin)
 system_receive :: fn(
     socket: Socket,
-    into: u8[*],
+    into: u8[],
     closed: AtomicBool,
     deadline: i64,
 ) -> i64 | null | IOError {
@@ -583,7 +583,7 @@ system_receive :: fn(
 @target(.Windows)
 system_receive :: fn(
     socket: Socket,
-    into: u8[*],
+    into: u8[],
     closed: AtomicBool,
     deadline: i64,
 ) -> i64 | null | IOError {
@@ -609,7 +609,7 @@ system_receive :: fn(
 @target
 system_send :: fn(
     socket: Socket,
-    bytes: u8[*],
+    bytes: u8[],
     closed: AtomicBool,
     deadline: i64,
 ) -> void | IOError
@@ -617,7 +617,7 @@ system_send :: fn(
 @target(.Linux, .Darwin)
 system_send :: fn(
     socket: Socket,
-    bytes: u8[*],
+    bytes: u8[],
     closed: AtomicBool,
     deadline: i64,
 ) -> void | IOError {
@@ -647,7 +647,7 @@ system_send :: fn(
 @target(.Windows)
 system_send :: fn(
     socket: Socket,
-    bytes: u8[*],
+    bytes: u8[],
     closed: AtomicBool,
     deadline: i64,
 ) -> void | IOError {
@@ -848,7 +848,7 @@ WINSOCK_CHUNK: i64: 0x4000_0000
 
 // What one Winsock call is handed of `bytes`: a slice only past `WINSOCK_CHUNK`,
 // since a slice is an allocation.
-one_call :: fn(bytes: u8[*]) -> u8[*] =
+one_call :: fn(bytes: u8[]) -> u8[] =
     if bytes.len() <= WINSOCK_CHUNK { bytes } else { bytes[0..<WINSOCK_CHUNK] }
 
 // Park the running task until `socket` has something to read, or takes a

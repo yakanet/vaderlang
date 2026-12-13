@@ -1326,27 +1326,21 @@
               }
             },
             {
-              "kind": "ExprStmt",
-              "expr": {
-                "kind": "CallExpr",
-                "callee": {
-                  "kind": "FieldExpr",
-                  "target": {
-                    "kind": "IdentExpr",
-                    "name": "bytes"
-                  },
-                  "field": "push"
+              "kind": "AssignStmt",
+              "target": {
+                "kind": "IndexExpr",
+                "target": {
+                  "kind": "IdentExpr",
+                  "name": "bytes"
                 },
-                "args": [
-                  {
-                    "name": null,
-                    "value": {
-                      "kind": "CharLitExpr",
-                      "value": 33
-                    },
-                    "spread": false
-                  }
-                ]
+                "index": {
+                  "kind": "IntLitExpr",
+                  "value": "0n"
+                }
+              },
+              "value": {
+                "kind": "CharLitExpr",
+                "value": 72
               }
             },
             {
@@ -1396,7 +1390,7 @@
                             },
                             "index": {
                               "kind": "IntLitExpr",
-                              "value": "3n"
+                              "value": "0n"
                             }
                           }
                         }

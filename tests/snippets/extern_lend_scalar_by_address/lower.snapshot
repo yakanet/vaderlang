@@ -3,10 +3,10 @@
 ## snippet
   storage
     const PROCESS: CLibrary  data pool #0, element 0
-  snippet.copy_f64 :: fn(into: u8[*], x: f64, count: u64) -> void  // snippet$copy_f64
-  snippet.copy_f32 :: fn(into: u8[*], x: f32, count: u64) -> void  // snippet$copy_f32
-  snippet.copy_bool :: fn(into: u8[*], x: bool, count: u64) -> void  // snippet$copy_bool
-  snippet.copy_char :: fn(into: u8[*], x: char, count: u64) -> void  // snippet$copy_char
+  snippet.copy_f64 :: fn(into: u8[], x: f64, count: u64) -> void  // snippet$copy_f64
+  snippet.copy_f32 :: fn(into: u8[], x: f32, count: u64) -> void  // snippet$copy_f32
+  snippet.copy_bool :: fn(into: u8[], x: bool, count: u64) -> void  // snippet$copy_bool
+  snippet.copy_char :: fn(into: u8[], x: char, count: u64) -> void  // snippet$copy_char
   snippet.utc_time :: fn(seconds: i64) -> CPointer  // snippet$utc_time
   snippet.format_time :: fn(time: CPointer) -> string  // snippet$format_time
   snippet.main :: fn() -> i32 {  // snippet$main

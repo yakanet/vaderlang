@@ -21,7 +21,7 @@ import "vader/lower/dce"
 // bytecode VM. The compile step is injected as a callback so `vader/tools/dap` stays
 // free of a `vader/tools/cli` dependency (which would close an import cycle): the
 // pipeline (lower -> cfg -> bytecode -> prepare) lives here.
-cmd_dap :: fn(args: string[*]) -> i32 {
+cmd_dap :: fn(args: string[]) -> i32 {
     parsed :: parse_action("dap", args)
     if parsed is i32 {
         return parsed

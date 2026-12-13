@@ -17,7 +17,7 @@
   expr 17:9     IdentExpr      :: fn(T) -> void
   expr 20:11    CallExpr       :: IOError | void
   expr 20:11    FallbackExpr   :: void
-  expr 20:11    IdentExpr      :: fn(string, string | u8[*]) -> IOError | void
+  expr 20:11    IdentExpr      :: fn(string, string | u8[]) -> IOError | void
   expr 20:22    IdentExpr      :: string
   expr 20:28    IdentExpr      :: u8[*]
   expr 20:41    IdentExpr      :: Error
@@ -28,9 +28,9 @@
   expr 21:56    IdentExpr      :: string
   expr 21:9     CallExpr       :: void
   expr 21:9     IdentExpr      :: fn(T) -> void
-  expr 24:12    CallExpr       :: IOError | u8[*]
-  expr 24:12    FallbackExpr   :: u8[*]
-  expr 24:12    IdentExpr      :: fn(string, i64) -> IOError | u8[*]
+  expr 24:12    CallExpr       :: IOError | u8[]
+  expr 24:12    FallbackExpr   :: u8[]
+  expr 24:12    IdentExpr      :: fn(string, i64) -> IOError | u8[]
   expr 24:28    IdentExpr      :: string
   expr 24:34    IdentExpr      :: i64
   expr 25:17    StringLitExpr  :: string
@@ -41,8 +41,8 @@
   expr 25:9     IdentExpr      :: fn(T) -> void
   expr 28:12    CallExpr       :: Ppm | PpmError
   expr 28:12    FallbackExpr   :: Ppm
-  expr 28:12    IdentExpr      :: fn(u8[*]) -> Ppm | PpmError
-  expr 28:19    IdentExpr      :: u8[*]
+  expr 28:12    IdentExpr      :: fn(u8[]) -> Ppm | PpmError
+  expr 28:19    IdentExpr      :: u8[]
   expr 29:17    StringLitExpr  :: string
   expr 29:9     CallExpr       :: void
   expr 29:9     IdentExpr      :: fn(T) -> void

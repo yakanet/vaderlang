@@ -139,7 +139,7 @@ export ParsedArgs :: struct {
 /// @error        one entry in `errors` per unknown flag, per `Str` flag with no
 ///               value, per `Bool` flag given something other than
 ///               `true` / `false`, and per value outside a flag's `values` set.
-export parse :: fn(args: string[*], specs: FlagSpec[*]) -> ParsedArgs {
+export parse :: fn(args: string[], specs: FlagSpec[]) -> ParsedArgs {
     flags :: Map<string, string> {}
     repeated :: Map<string, string[*]> {}
     positionals: string[*]: []
@@ -289,7 +289,7 @@ value_placeholder :: fn(spec: FlagSpec) -> string =
 // the token is matched against: `--name` against `name`, `-n` against `alias`.
 // An empty `alias` can't be matched, since `name` is never empty for a real
 // spec and a bare `-` was handled before we got here.
-find_spec :: fn(specs: FlagSpec[*], name: string, long: bool) -> FlagSpec | null {
+find_spec :: fn(specs: FlagSpec[], name: string, long: bool) -> FlagSpec | null {
     for s in specs {
         if long && s.name == name {
             return s

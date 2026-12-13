@@ -2,7 +2,7 @@
 
 ## tests/snippets/extern_string_array_as_argv
   FnDecl         main                 :: fn() -> i32
-  FnDecl         next_option          :: fn(string[*], string) -> i32
+  FnDecl         next_option          :: fn(string[], string) -> i32
   ConstDecl      PROCESS              :: CLibrary
   expr 10:18    StringLitExpr  :: string
   expr 14:22    SeqLitExpr     :: string[*]
@@ -10,15 +10,15 @@
   expr 14:31    StringLitExpr  :: string
   expr 14:37    StringLitExpr  :: string
   expr 15:14    CallExpr       :: i32
-  expr 15:14    IdentExpr      :: fn(string[*], string) -> i32
+  expr 15:14    IdentExpr      :: fn(string[], string) -> i32
   expr 15:26    IdentExpr      :: string[*]
   expr 15:32    StringLitExpr  :: string
   expr 16:15    CallExpr       :: i32
-  expr 16:15    IdentExpr      :: fn(string[*], string) -> i32
+  expr 16:15    IdentExpr      :: fn(string[], string) -> i32
   expr 16:27    IdentExpr      :: string[*]
   expr 16:33    StringLitExpr  :: string
   expr 17:12    CallExpr       :: i32
-  expr 17:12    IdentExpr      :: fn(string[*], string) -> i32
+  expr 17:12    IdentExpr      :: fn(string[], string) -> i32
   expr 17:24    IdentExpr      :: string[*]
   expr 17:30    StringLitExpr  :: string
   expr 18:13    StringLitExpr  :: string

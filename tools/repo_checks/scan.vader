@@ -100,7 +100,7 @@ run_at :: fn(text: string, at: i64, keeps: fn(u8) -> bool) -> string {
 
 // What follows each `opening` in `text`, up to the next; none when `text` holds
 // none, the case of almost every line, which then costs no split.
-after_each :: fn(text: string, opening: string) -> string[*] {
+after_each :: fn(text: string, opening: string) -> string[] {
     if opening !in text {
         return []
     }

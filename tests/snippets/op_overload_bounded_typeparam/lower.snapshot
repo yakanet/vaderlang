@@ -24,7 +24,7 @@
   snippet.total<f64> :: fn(xs: f64[*]) -> f64 {  // snippet$total__f64
       s: f64 = xs[0]
       {
-          __for_arr_0: f64[*] = xs[i64(1)..<@array.len(xs)]
+          __for_arr_0: f64[] = xs[i64(1)..<@array.len(xs)]
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -39,7 +39,7 @@
   snippet.total<i64> :: fn(xs: i64[*]) -> i64 {  // snippet$total__i64
       s: i64 = xs[0]
       {
-          __for_arr_0: i64[*] = xs[i64(1)..<@array.len(xs)]
+          __for_arr_0: i64[] = xs[i64(1)..<@array.len(xs)]
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -54,7 +54,7 @@
   snippet.total<V> :: fn(xs: V[*]) -> V {  // snippet$total__snippet_V
       s: V = xs[0]
       {
-          __for_arr_0: V[*] = xs[i64(1)..<@array.len(xs)]
+          __for_arr_0: V[] = xs[i64(1)..<@array.len(xs)]
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {
@@ -69,7 +69,7 @@
   snippet.total<string> :: fn(xs: string[*]) -> string {  // snippet$total__string
       s: string = xs[0]
       {
-          __for_arr_0: string[*] = xs[i64(1)..<@array.len(xs)]
+          __for_arr_0: string[] = xs[i64(1)..<@array.len(xs)]
           __for_len_1: i64 = @array.len(__for_arr_0)
           __for_i_2: i64 = 0
           for __for_i_2 < __for_len_1 {

@@ -8,7 +8,6 @@ break_mid    30 n=5
 early_return 3 -1
 break_outer  7
 boxed        x|x|x|x|
-into_view    353 n=5
 nested       20
 widths       11175/33525/16762
 aliased      36

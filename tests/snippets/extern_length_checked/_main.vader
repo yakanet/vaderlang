@@ -10,13 +10,13 @@ import "std/console"
 PROCESS :: CLibrary { .headers = ["helper.h"] }
 
 @extern(PROCESS)
-sum :: fn(@c(length = count) values: i32[*], count: i64) -> i32
+sum :: fn(@c(length = count) values: i32[], count: i64) -> i32
 
 @extern(PROCESS)
-fill :: fn(@c(.Writes, length = count) out: i32[*], count: u64, value: i32) -> void
+fill :: fn(@c(.Writes, length = count) out: i32[], count: u64, value: i32) -> void
 
 @extern(PROCESS)
-sum_of_three :: fn(@c(length = 3) values: i32[*]) -> i32
+sum_of_three :: fn(@c(length = 3) values: i32[]) -> i32
 
 main :: fn() -> i32 {
     values: i32[*]: [1, 2, 3, 4]

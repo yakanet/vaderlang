@@ -95,7 +95,7 @@ export describe_value_tag :: fn(v: Value) -> string = match v {
     is F64Val     -> "f64"
     is StringVal  -> "string"
     is StructVal  -> "struct"
-    is ArrayVal   -> "array"
+    is AnyArray   -> "array"
     is FnVal      -> "fn"
     is NullVal    -> "null"
     is VoidVal    -> "void"
@@ -262,8 +262,8 @@ export read_struct_field :: fn(v: Value, field_index: i32, at_pc: i32, label: st
 
 /// Unwrap an `ArrayVal` from a `Value`. Used by the array-op arms
 /// (`array.push` / `array.get` / `array.set` / `array.len`).
-export read_array :: fn(v: Value, at_pc: i32, label: string) -> ArrayVal | Trap {
-    if v is ArrayVal { return v }
+export read_array :: fn(v: Value, at_pc: i32, label: string) -> AnyArray | Trap {
+    if v is AnyArray { return v }
     return Trap { .message = "${label} at pc=${at_pc}: expected array, got ${describe_value_tag(v)}" }
 }
 
@@ -322,7 +322,7 @@ export value_ref_eq :: fn(a: Value, b: Value) -> bool = match a {
 }
 
 // The values the VM allocates, each an object with an identity.
-HeapVal :: StructVal | ArrayVal | FnVal | ObjVal
+HeapVal :: StructVal | ArrayVal | ArrayView | FnVal | ObjVal
 
 /// Type-check : does `v`'s runtime tag match `state.bc.types[type_id]` ?
 /// Returns `false` for `BcFn`.
@@ -337,9 +337,9 @@ export type_matches :: fn(state: VmState, v: Value, type_id: i32) -> bool {
             is StructVal -> v.type_id == type_id
             _            -> false
         }
-        // @partial: only ArrayVal carries a matchable tag; every other Value -> false.
+        // @partial: only an array carries a matchable tag; every other Value -> false.
         is bc.BcArray         -> @partial match v {
-            is ArrayVal -> v.type_id == type_id
+            is AnyArray -> v.type_id == type_id
             _           -> false
         }
         is bc.BcUnion -> union_matches(state, v, type_decl.variants)
@@ -354,16 +354,16 @@ ref_type_matches :: fn(state: VmState, v: Value, trait_name: string) -> bool {
     if trait_name == "" {
         // @partial: `ref _` accepts any heap variant; primitives/null -> false.
         return @partial match v {
-            is StructVal  -> true
-            is ArrayVal   -> true
-            is FnVal      -> true
-            _                -> false
+            is StructVal -> true
+            is AnyArray  -> true
+            is FnVal     -> true
+            _            -> false
         }
     }
     // @partial: only a StructVal, an ArrayVal, a FnVal or a NominalVal names its
     // type, which the impl table lists ; else false.
     return @partial match v {
-        is StructVal | ArrayVal | FnVal | NominalVal ->
+        is StructVal | ArrayVal | ArrayView | FnVal | NominalVal ->
             trait_implemented_by(state, trait_name, v.type_id)
         _ -> false
     }
@@ -391,7 +391,7 @@ export receiver_type_id_of :: fn(state: VmState, v: Value) -> i32 {
     // @partial: struct, array and fn receivers carry a type_id; primitives resolve
     // via the table.
     return @partial match v {
-        is StructVal | ArrayVal | FnVal | NominalVal -> v.type_id
+        is StructVal | ArrayVal | ArrayView | FnVal | NominalVal -> v.type_id
         _ -> primitive_type_id(state, v)
     }
 }
@@ -536,6 +536,7 @@ export Value :: I32Val
        | StringVal
        | StructVal
        | ArrayVal
+       | ArrayView
        | FnVal
        | NullVal
        | VoidVal
@@ -553,11 +554,9 @@ export StructVal :: struct {
     fields: Value[*]
 }
 
-/// Heap-allocated array payload. `type_id` indexes into `Module.types` (an
-/// `ArrayType`). `elements` is an array of the host, and `array.slice` slices
-/// it: a view shares its parent's elements, a write through it reaches the
-/// parent, and a push, a `remove_last` or a `clear` follows the host's rules,
-/// which are the native build's (docs/adr/0122).
+/// Heap-allocated array payload: an array that owns its elements, a `T[*]` or a
+/// `T[N]` of the program. `type_id` indexes into `Module.types` (an
+/// `ArrayType`) ; `elements` is an array of the host, which grows with it.
 export ArrayVal :: struct {
     type_id:  i32
     elements: Value[*]
@@ -567,6 +566,19 @@ export ArrayVal :: struct {
     /// cannot be kept in a field.
     raw: StringWindow | null = null
 }
+
+/// A slice of the program (`xs[lo..<hi]`): a view on the elements of an array it
+/// does not own. `elements` is a slice of the host over the owner's, so a write
+/// through the view reaches the owner, and the view keeps the storage it was
+/// taken on when the owner grows, as natively (docs/adr/0122). Nothing grows a
+/// view: the typecheck refuses it.
+export ArrayView :: struct {
+    type_id:  i32
+    elements: Value[]
+}
+
+/// An array of the program, owned or viewed: what reads and writes its elements.
+export AnyArray :: ArrayVal | ArrayView
 
 /// The bytes `[offset, offset + length)` of `text`.
 export StringWindow :: struct {
@@ -579,32 +591,46 @@ export StringWindow :: struct {
 export byte_at :: fn(w: StringWindow, at: i64) -> u8 = w.text.byte_at(w.offset + at)
 
 /// The window's first `count` bytes, read in place.
-export first_bytes :: fn(w: StringWindow, count: i64) -> u8[*] =
+export first_bytes :: fn(w: StringWindow, count: i64) -> u8[] =
     w.text.bytes()[w.offset..<w.offset + count]
 
 /// Element `at` of `a`, counted from its first.
-export element_at :: fn(a: ArrayVal, at: i64) -> Value {
-    raw :: a.raw
+export element_at :: fn(a: AnyArray, at: i64) -> Value {
+    raw :: string_window_of(a)
     if raw != null {
         return I32Val(i32(raw.byte_at(at)))
     }
-    return a.elements[at]
+    return elements_of(a)[at]
 }
 
+/// The string bytes `a` reads in place of elements, or null: a view reads none.
+///
+/// @param a  the array.
+export string_window_of :: fn(a: AnyArray) -> StringWindow | null = if a is ArrayVal { a.raw } else { null }
+
+/// The elements of `a`, which may be read and written in place. A `u8[]` that
+/// reads a string's bytes has none until `own_bytes` gives it some.
+///
+/// @param a  the array.
+export elements_of :: fn(a: AnyArray) -> Value[] = if a is ArrayVal { a.elements } else { a.elements }
+
 /// The number of elements of `a`.
-export element_count :: fn(a: ArrayVal) -> i64 {
-    raw :: a.raw
+export element_count :: fn(a: AnyArray) -> i64 {
+    raw :: string_window_of(a)
     if raw != null {
         return raw.length
     }
-    return a.elements.len()
+    return elements_of(a).len()
 }
 
 /// Give `a` boxed elements of its own in place of the bytes it reads: before
 /// anything writes or grows it. A no-op when it reads none.
 ///
-/// @param a  the array; mutated in place.
-export own_bytes :: fn(a: ArrayVal) -> void {
+/// @param a  the array; mutated in place. A view reads no string's bytes.
+export own_bytes :: fn(a: AnyArray) -> void {
+    if a is ArrayView {
+        return
+    }
     raw :: a.raw else return
     fresh: Value[*]: [] * raw.length
     for j in 0..<raw.length {
@@ -742,17 +768,16 @@ StructVal implements Display {
 
 /// Renders as `[elem0, elem1, ...]`: empty arrays as `[]`. Example :
 /// `[1, 2, 3]`.
-ArrayVal implements Display {
-    to_string :: fn(self) -> string {
-        sb :: StringBuilder {}
-        sb.append("[")
-        for i in 0..<element_count(self) {
-            if i > 0 { sb.append(", ") }
-            sb.append(display_value(element_at(self, i)))
-        }
-        sb.append("]")
-        return "${sb}"
+// `[elem0, elem1, ...]`, an owned array or a view alike.
+display_array :: fn(a: AnyArray) -> string {
+    sb :: StringBuilder {}
+    sb.append("[")
+    for i in 0..<element_count(a) {
+        if i > 0 { sb.append(", ") }
+        sb.append(display_value(element_at(a, i)))
     }
+    sb.append("]")
+    return "${sb}"
 }
 
 /// Free-fn dispatcher for `Value.to_string()`. Narrows `v` to a concrete
@@ -767,7 +792,7 @@ export display_value :: fn(v: Value) -> string = match v {
     is F64Val -> v.to_string()
     is StringVal -> v.to_string()
     is StructVal -> v.to_string()
-    is ArrayVal -> v.to_string()
+    is AnyArray -> display_array(v)
     is FnVal -> v.to_string()
     is NullVal -> v.to_string()
     is VoidVal -> v.to_string()
