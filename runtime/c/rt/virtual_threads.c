@@ -47,18 +47,24 @@ _Thread_local vader_worker_t vader_worker;
 #define VADER_VIRTUAL_THREAD_LIVE  1u
 #define VADER_VIRTUAL_THREAD_ENDED 2u
 
-/* Reserved per stack: what the main thread gets on Darwin and Linux, so that a
- * thread runs what `main` runs. Only the pages written are resident. The part
- * at the low end is never writable: wide enough that no frame steps over it. */
-#define VADER_VIRTUAL_THREAD_STACK_BYTES (8u * 1024u * 1024u)
+/* Reserved per stack. Only the pages written are resident. The part at the low
+ * end is never writable: wide enough that no frame steps over it. */
+#define VADER_VIRTUAL_THREAD_STACK_BYTES (1024u * 1024u)
 #define VADER_VIRTUAL_THREAD_GUARD_BYTES (64u * 1024u)
 
+/* Stacks are carved side by side from regions of this many: a thread writes the
+ * top of its stack, and a switch between many parked threads translates those
+ * addresses, which stay close. ADR 0224 holds the measurements that size a
+ * region. A record keeps its stack for good: handing it back hands back its
+ * pages, not its place. */
+#define VADER_VIRTUAL_THREAD_REGION_STACKS 8u
+
 /* Stacks kept warm for the next threads, their pages left resident: handing
- * pages back walks the whole reservation on Darwin, whatever was written. A
- * stack freed past this many keeps its reservation and hands back the pages of
- * its top, where a thread writes; the scheduler gives the reservation back
- * once no thread is ready (`vader_virtual_thread_give_back_cold`), since
- * giving it back costs more than a thread's whole run. */
+ * pages back walks the whole range on Darwin, whatever was written. A stack
+ * freed past this many hands back the pages of its top, where a thread writes;
+ * the scheduler hands back the rest once no thread is ready
+ * (`vader_virtual_thread_give_back_cold`), since that costs more than a
+ * thread's whole run. */
 #define VADER_VIRTUAL_THREAD_WARM_STACKS 64u
 #define VADER_VIRTUAL_THREAD_DISCARD_BYTES (256u * 1024u)
 
@@ -74,7 +80,9 @@ _Thread_local vader_worker_t vader_worker;
 typedef struct vader_virtual_thread {
     char*  sp;              /* while it does not run: the switch frame */
     void*  fiber;           /* Windows: the fiber that runs it */
-    char*  hi;              /* top of the stack: the scans stop there */
+    /* Top of the stack: the scans stop there. On Darwin and Linux a record keeps
+     * it from its first stack on, its pages given back or not; NULL until then. */
+    char*  hi;
     /* Whether it is in the `ran` list of its worker. */
     uint8_t ran_since_minor;
     vader_thread_state_t saved;  /* its state while it does not run */
@@ -114,8 +122,8 @@ static _Atomic size_t g_virtual_thread_record_count = 0;
 /* Guards the free records and the making of a record. A leaf: nothing else is
  * taken under it. NULL with one worker. */
 static vader_os_lock_t* g_virtual_thread_pool_guard = NULL;
-/* Free records: with a warm stack, with a stack whose pages went back, and
- * with no stack. */
+/* Free records: with a warm stack, with the top of its stack given back, and
+ * with every page of it given back (Windows: with no fiber). */
 static vader_virtual_thread_t** g_virtual_thread_warm = NULL;
 static size_t g_virtual_thread_warm_len = 0;
 static size_t g_virtual_thread_warm_cap = 0;
@@ -362,8 +370,10 @@ static void vader_virtual_thread_first_frame(vader_virtual_thread_t* t) {
 
 #  if VADER_VIRTUAL_THREAD_FIBERS
 
-/* A fiber to run `t`, which bounds its stack when it first runs. */
+/* A fiber to run `t`, unless it has one, which bounds its stack when it first
+ * runs. */
 static void vader_virtual_thread_reserve(vader_virtual_thread_t* t) {
+    if (t->fiber != NULL) return;
     t->fiber = CreateFiberEx(0, VADER_VIRTUAL_THREAD_STACK_BYTES, FIBER_FLAG_FLOAT_SWITCH,
                              vader_virtual_thread_fiber_main, t);
     if (t->fiber == NULL) vader_trap("virtual threads: no room for a fiber");
@@ -399,24 +409,46 @@ static void vader_virtual_thread_adopt_stack(vader_virtual_thread_t* t) {
 
 #  else
 
+/* What is left of the region stacks are carved from, under the pool's lock. */
+static char* g_virtual_thread_region_next = NULL;
+static char* g_virtual_thread_region_end = NULL;
+
+/* The low end of a stack carved from the region, a new region when it is used
+ * up. The caller holds no lock. */
+static char* vader_virtual_thread_carve(void) {
+    vader_virtual_thread_pool_lock();
+    if (g_virtual_thread_region_next == g_virtual_thread_region_end) {
+        size_t bytes = (size_t) VADER_VIRTUAL_THREAD_REGION_STACKS * VADER_VIRTUAL_THREAD_STACK_BYTES;
+        char* region = (char*) mmap(NULL, bytes, PROT_READ | PROT_WRITE,
+                                    VADER_VIRTUAL_THREAD_MAP_FLAGS, -1, 0);
+        if (region == (char*) MAP_FAILED) vader_trap("virtual threads: no room for a stack");
+#    if defined(MADV_NOHUGEPAGE)
+        /* Linux may back the first write with a huge page, which leaves the whole
+         * 2 MiB around it resident for a thread that uses a few KiB. */
+        madvise(region, bytes, MADV_NOHUGEPAGE);
+#    endif
+        g_virtual_thread_region_next = region;
+        g_virtual_thread_region_end = region + bytes;
+    }
+    char* lo = g_virtual_thread_region_next;
+    g_virtual_thread_region_next += VADER_VIRTUAL_THREAD_STACK_BYTES;
+    vader_virtual_thread_pool_unlock();
+    return lo;
+}
+
+/* A stack for `t`: the one it kept, else one carved, its guard zone made. */
 static void vader_virtual_thread_reserve(vader_virtual_thread_t* t) {
-    char* lo = (char*) mmap(NULL, VADER_VIRTUAL_THREAD_STACK_BYTES, PROT_READ | PROT_WRITE,
-                            VADER_VIRTUAL_THREAD_MAP_FLAGS, -1, 0);
-    if (lo == (char*) MAP_FAILED) vader_trap("virtual threads: no room for a stack");
+    if (t->hi != NULL) return;
+    char* lo = vader_virtual_thread_carve();
     if (mprotect(lo, VADER_VIRTUAL_THREAD_GUARD_BYTES, PROT_NONE) != 0) {
         vader_trap("virtual threads: the guard zone was refused");
     }
-#    if defined(MADV_NOHUGEPAGE)
-    /* Linux may back the first write with a huge page, which leaves the whole
-     * 2 MiB around it resident for a thread that uses a few KiB. */
-    madvise(lo, VADER_VIRTUAL_THREAD_STACK_BYTES, MADV_NOHUGEPAGE);
-#    endif
     t->hi = lo + VADER_VIRTUAL_THREAD_STACK_BYTES;
 }
 
 static void vader_virtual_thread_give_back(vader_virtual_thread_t* t) {
-    vader_os_release(t->hi - VADER_VIRTUAL_THREAD_STACK_BYTES, VADER_VIRTUAL_THREAD_STACK_BYTES);
-    t->hi = NULL;
+    char* lo = t->hi - VADER_VIRTUAL_THREAD_STACK_BYTES;
+    vader_os_discard(lo + VADER_VIRTUAL_THREAD_GUARD_BYTES, t->hi);
 }
 
 static void vader_virtual_thread_discard(vader_virtual_thread_t* t) {
@@ -485,11 +517,10 @@ static void vader_virtual_thread_init_worker(void) {
 #define VADER_VIRTUAL_THREAD_SPARE_BATCH (VADER_SPARE_RECORDS / 2u)
 
 /* A free record from the pool, with the pool's lock held: a warm one, a cold
- * one, a bare one, or a new one; `*bare` when it has no stack. */
-static vader_virtual_thread_t* vader_virtual_thread_take_pooled(int* bare) {
+ * one, a bare one, or a new one. */
+static vader_virtual_thread_t* vader_virtual_thread_take_pooled(void) {
     if (g_virtual_thread_warm_len > 0u) return g_virtual_thread_warm[--g_virtual_thread_warm_len];
     if (g_virtual_thread_cold_len > 0u) return g_virtual_thread_cold[--g_virtual_thread_cold_len];
-    *bare = 1;
     if (g_virtual_thread_bare_len > 0u) return g_virtual_thread_bare[--g_virtual_thread_bare_len];
     vader_virtual_thread_t* t = (vader_virtual_thread_t*) calloc(1, sizeof(vader_virtual_thread_t));
     if (t == NULL) vader_trap("virtual threads: out of memory");
@@ -508,18 +539,17 @@ static void vader_virtual_thread_refill_spares(void) {
 }
 
 /* A record with a stack, ready to run `entry`: a spare one of the calling
- * worker, else one from the pool, given a stack when it has none. */
+ * worker, else one from the pool, given a stack when it never had one. */
 static vader_virtual_thread_t* vader_virtual_thread_take(vader_fn_t* entry) {
     vader_virtual_thread_t* t = NULL;
-    int bare = 0;
     if (vader_worker.spare_len == 0u) {
         vader_virtual_thread_pool_lock();
         vader_virtual_thread_refill_spares();
-        if (vader_worker.spare_len == 0u) t = vader_virtual_thread_take_pooled(&bare);
+        if (vader_worker.spare_len == 0u) t = vader_virtual_thread_take_pooled();
         vader_virtual_thread_pool_unlock();
     }
     if (t == NULL) t = vader_worker.spare[--vader_worker.spare_len];
-    if (bare) vader_virtual_thread_reserve(t);
+    vader_virtual_thread_reserve(t);
     t->entry = entry;
     t->saved.gc_top = &t->entry_frame;
     t->saved.monitor_depth = 0u;
@@ -741,15 +771,26 @@ static void vader_virtual_thread_each_live(void (*fn)(int64_t handle)) {
     vader_scheduler_each_unstarted(vader_virtual_thread_call_with, &fn);
 }
 
+/* Given back a batch at a time, the pool's lock let go meanwhile: handing pages
+ * back is a system call per stack, which the other workers would wait on. */
 static void vader_virtual_thread_give_back_cold(void) {
-    vader_virtual_thread_pool_lock();
-    while (g_virtual_thread_cold_len > 0u) {
-        vader_virtual_thread_t* t = g_virtual_thread_cold[--g_virtual_thread_cold_len];
-        vader_virtual_thread_give_back(t);
-        vader_virtual_thread_push(&g_virtual_thread_bare, &g_virtual_thread_bare_len,
-                &g_virtual_thread_bare_cap, t);
+    vader_virtual_thread_t* batch[VADER_VIRTUAL_THREAD_SPARE_BATCH];
+    for (;;) {
+        size_t len = 0;
+        vader_virtual_thread_pool_lock();
+        while (len < VADER_VIRTUAL_THREAD_SPARE_BATCH && g_virtual_thread_cold_len > 0u) {
+            batch[len++] = g_virtual_thread_cold[--g_virtual_thread_cold_len];
+        }
+        vader_virtual_thread_pool_unlock();
+        if (len == 0u) return;
+        for (size_t i = 0; i < len; i++) vader_virtual_thread_give_back(batch[i]);
+        vader_virtual_thread_pool_lock();
+        for (size_t i = 0; i < len; i++) {
+            vader_virtual_thread_push(&g_virtual_thread_bare, &g_virtual_thread_bare_len,
+                    &g_virtual_thread_bare_cap, batch[i]);
+        }
+        vader_virtual_thread_pool_unlock();
     }
-    vader_virtual_thread_pool_unlock();
 }
 
 /* ---- what the collector reads ---------------------------------------------- */

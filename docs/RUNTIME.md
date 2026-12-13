@@ -465,9 +465,13 @@ C stack conservatively, as a backstop for what no frame lists
 ([ADR 0008](adr/0008-precise-shadow-stack-with-conservative-backstops.md)).
 
 **Virtual threads.** A thread that `std/runtime/scheduler` starts runs on a
-stack of its own: 8 MiB reserved and committed as it is written, ended by a
-guard zone of 64 KiB that stops a thread running past it. A switch stores the
-registers the C calling convention preserves on the stack it leaves. Each thread
+stack of its own: 1 MiB reserved and committed as it is written, ended by a
+guard zone of 64 KiB that stops a thread running past it. The stacks are carved
+side by side from regions of 8, so that the tops of many parked threads, which a
+switch between them reads, stay close
+([ADR 0224](adr/0224-a-virtual-thread-has-a-stack-of-1-mib-carved-side-by-side.md)).
+A switch stores the registers the C calling convention preserves on the stack it
+leaves. Each thread
 has its own shadow stack and defer stack. A major walks those of every thread,
 and scans each parked stack conservatively, its saved registers included. A minor
 walks those of the thread its worker runs, and of the parked threads that ran

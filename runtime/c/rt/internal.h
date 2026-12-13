@@ -391,7 +391,7 @@ static size_t vader_virtual_thread_count(void);
 /* Call `fn` with each thread that has not ended, the scheduler's aside. The
  * caller holds the lock of every worker; `fn` takes none. */
 static void vader_virtual_thread_each_live(void (*fn)(int64_t handle));
-/* Give back to the OS the stacks kept past the warm ones. */
+/* Give back to the OS the pages of the stacks kept past the warm ones. */
 static void vader_virtual_thread_give_back_cold(void);
 
 /* ---- scheduler.c --------------------------------------------------------- */
