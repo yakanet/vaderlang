@@ -23,6 +23,7 @@ export is_type_value :: fn(e: p.Expr) -> bool = @partial match e {
     is p.IdentExpr -> is_type_name(e.name)
     is p.FieldExpr -> is_member_type(e)
     is p.GenericInstExpr | p.FnTypeExpr | p.ArrayTypeExpr -> true
+    is p.IndexExpr -> e.index is p.IntLitExpr && is_type_value(e.target)
     is p.BinaryExpr -> is_type_join(e)
     is p.SeqLitExpr -> is_tuple_type(e.elements)
     is p.IfExpr -> is_type_choice(e)
@@ -118,6 +119,12 @@ test_type_value_choice_by_condition :: fn() -> void {
     assert(reads_as_type(mode), "both branches are types")
     separator :: "SEP :: if VADER_OS == .Windows { 1 } else { 2 }"
     assert(!reads_as_type(separator), "both branches are values")
+}
+
+@test
+test_type_value_fixed_array :: fn() -> void {
+    assert(reads_as_type("Date :: i32[3]"), "a type indexed by a literal")
+    assert(!reads_as_type("LAST :: xs[3]"), "a value indexed")
 }
 
 @test

@@ -917,6 +917,7 @@ An array has one of three kinds, written after its element type:
 
 - `T[*]` is an array that grows: `push`, `push_all`, `remove_last`, `drop_last` and `clear` take one. A fresh array is one: `clone()`, `collect()`, `[x] * n`, `a + b`.
 - `T[N]`, for an integer literal `N`, has `N` elements: `u8[256]`. A literal alone is one, of its own length, and `xs: i32[*]: [1, 2, 3]` makes it grow. A literal that initialises a `T[N]` holds `N` elements: `a: i32[3]: [1, 2]` is an error.
+- A `T[N]` takes a name as any type does: `Date :: i32[3]` declares a distinct type over it, and `@alias` names the array itself. Written after a value, `xs[3]` stays an index.
 - `T[]` is a slice, a view on the elements of an array: it reads and writes them, and never grows. `arr[r]`, for a range `r` of any integer type, is a slice of `arr`; its bounds, read as `i64`, are clamped at 0 and at the length.
 
 The kinds mix in one direction:

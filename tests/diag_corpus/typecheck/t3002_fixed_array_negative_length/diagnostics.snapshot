@@ -1,0 +1,2 @@
+[6:18] error[T3002] expected an expression of a known type: the length of a fixed array is an integer literal, not negative
+[6:1] warning[W0007] declaration is never used in its module: `Backwards` is never used

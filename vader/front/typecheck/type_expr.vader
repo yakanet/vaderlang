@@ -78,6 +78,9 @@ export type_from_expr :: fn(
             .kind = expr.kind,
             .length = expr.length,
         }
+        // `Date :: i32[3]`: in value position the parser reads an index, which
+        // `is_type_expr` takes for a fixed array when it indexes a type.
+        is AST.IndexExpr -> return fixed_array_of(expr, resolved, diags)
         is AST.NullLitExpr -> return TY_NULL
         is AST.SeqLitExpr -> {
             elements: Type[*]: []
@@ -96,6 +99,18 @@ export type_from_expr :: fn(
             return TY_UNRESOLVED
         }
     }
+}
+
+// The `T[N]` an index of a type by an integer literal writes; T3002 for any other
+// index, a negative literal included, which names no length.
+fixed_array_of :: fn(e: AST.IndexExpr, resolved: ResolvedModule, diags: Diagnostic[*]) -> Type {
+    length :: e.index
+    if length !is AST.IntLitExpr || length.negative {
+        diags.push(typecheck_error(.ExpectedKnownType, e.index.span,
+            "the length of a fixed array is an integer literal, not negative"))
+        return TY_UNRESOLVED
+    }
+    return mk_fixed_array(type_from_expr(e.target, resolved, diags), i64(length.value))
 }
 
 /// Resolve `P.Decl` in type position via the per-namespace exports
@@ -606,6 +621,11 @@ is_type_expr :: fn(e: AST.Expr, resolved: ResolvedModule) -> bool {
     if e is AST.GenericInstExpr { return true }
     if e is AST.FnTypeExpr      { return true }
     if e is AST.ArrayTypeExpr   { return true }
+    // `Date :: i32[3]`: an index of a type by an integer literal is a fixed array,
+    // an index of a value stays one (`x :: xs[3]`).
+    if e is AST.IndexExpr {
+        return e.index is AST.IntLitExpr && is_type_expr(e.target, resolved)
+    }
     // `Coord :: [i32, i32]`: a >= 2-element all-type bracketed list is a tuple
     // type alias (1-tuples are forbidden).
     if e is AST.SeqLitExpr {

@@ -1,0 +1,8 @@
+// A fixed array named with a negative length: T3002.
+//
+// `Date :: i32[3]` names a `T[N]`; a length below zero names none.
+module "snippet"
+
+Backwards :: i32[-3]
+
+main :: fn() -> i32 { return 0 }

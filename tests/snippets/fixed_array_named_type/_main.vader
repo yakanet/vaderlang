@@ -1,0 +1,30 @@
+// A fixed array takes a name as any type does: `Date :: i32[3]` declares a
+// distinct type over `i32[3]`, which carries an impl of its own, and `@alias`
+// names the array itself. An index of a value keeps reading as an index.
+
+module "snippet"
+
+import "std/console"
+
+Total :: trait {
+    total :: fn(self) -> i32
+}
+
+Date :: i32[3]
+
+Date implements Total {
+    total :: fn(self) -> i32 = self[0] + self[1] + self[2]
+}
+
+@alias
+Triple :: i32[3]
+
+main :: fn() -> i32 {
+    d :: Date([2026, 12, 13])
+    t: Triple: [1, 2, 3]
+    xs :: [10, 20, 30, 40]
+    x :: xs[3]
+    println("date total ${d.total()}, year ${d[0]}")
+    println("triple of ${t.len()}, x ${x}")
+    return 0
+}
