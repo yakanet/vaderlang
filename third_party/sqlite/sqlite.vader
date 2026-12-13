@@ -844,7 +844,7 @@ export sqlite3_close :: fn(@c(.Frees) db: Sqlite3) -> i32
 export sqlite3_close_v2 :: fn(@c(.Frees) db: Sqlite3) -> i32
 
 @extern(SQLITE, "sqlite3_exec")
-export sqlite3_exec :: fn(arg0: Sqlite3, sql: string, callback: fn(CPointer | null, i32, CPointer | null, CPointer | null) -> i32, arg3: CPointer | null, @c(.Out, free_with = sqlite3_free) errmsg: string | null) -> i32
+export sqlite3_exec :: fn(arg0: Sqlite3, sql: string, callback: (fn(CPointer | null, i32, CPointer | null, CPointer | null) -> i32) | null, arg3: CPointer | null, @c(.Out, free_with = sqlite3_free) errmsg: string | null) -> i32
 
 @extern(SQLITE, "sqlite3_initialize")
 export sqlite3_initialize :: fn() -> i32
@@ -964,7 +964,7 @@ export sqlite3_open :: fn(filename: string, @c(.Out) pp_db: Sqlite3 | null) -> i
 export sqlite3_open16 :: fn(filename: CPointer | null, @c(.Out) pp_db: Sqlite3 | null) -> i32
 
 @extern(SQLITE, "sqlite3_open_v2")
-export sqlite3_open_v2 :: fn(filename: string, @c(.Out) pp_db: Sqlite3 | null, flags: i32, z_vfs: string) -> i32
+export sqlite3_open_v2 :: fn(filename: string, @c(.Out) pp_db: Sqlite3 | null, flags: i32, z_vfs: string | null) -> i32
 
 @extern(SQLITE, "sqlite3_uri_parameter")
 export sqlite3_uri_parameter :: fn(z: string, z_param: string) -> string | null

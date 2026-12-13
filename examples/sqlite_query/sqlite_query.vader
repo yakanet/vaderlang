@@ -14,24 +14,16 @@ import "sqlite"
 import "std/abort"
 import "std/console"
 
-// What `sqlite3_exec` calls for each row: `execute` reads none.
-ignore_row :: fn(
-    context: CPointer | null,
-    count: i32,
-    values: CPointer | null,
-    names: CPointer | null,
-) -> i32 = 0
-
 // Run `sql`, which returns no rows, and stop on an error.
 execute :: fn(db: Sqlite3, sql: string) -> void {
-    [code, message] :: sqlite3_exec(db, sql, ignore_row, null)
+    [code, message] :: sqlite3_exec(db, sql, null, null)
     if code != SQLITE_OK {
         panic("`${sql}` failed: ${message else "no message"}")
     }
 }
 
 main :: fn() -> i32 {
-    [opened, db] :: sqlite3_open(":memory:")
+    [opened, db] :: sqlite3_open_v2(":memory:", SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, null)
     if opened != SQLITE_OK || db == null {
         panic("cannot open an in-memory database")
     }

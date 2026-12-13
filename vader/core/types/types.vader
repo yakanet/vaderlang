@@ -16,6 +16,7 @@ module "vader/core/types"
 
 import "std/abort"
 import "std/collections"
+import "std/iter"
 import "std/string_builder"
 AST :: import "toolchain/ast"
 import "vader/core/mangle"
@@ -327,6 +328,38 @@ export TY_I64 :: RangeType { .bounds = Interval { .lo = I64_MIN, .hi = I64_MAX }
 ///
 /// @param t  the type to test.
 export is_null_type :: fn(t: Type) -> bool = t is PrimitiveType && t.name == "null"
+
+/// The function type a parameter of type `t` hands C as a callback: `t` itself,
+/// or the function beside `null`, which C receives as NULL.
+///
+/// @param t  the parameter type.
+/// @return   null when `t` takes no callback.
+export callback_type :: fn(t: Type) -> FnType | null {
+    if t is FnType {
+        return t
+    }
+    if t !is UnionType || t.variants.len() != 2 || !t.variants.any_match(is_null_type) {
+        return null
+    }
+    for v in t.variants {
+        if v is FnType {
+            return v
+        }
+    }
+    return null
+}
+
+/// Whether one of `params` hands C a callback (`callback_type`).
+///
+/// @param params  the parameter types of a function.
+export takes_a_callback :: fn(params: Type[]) -> bool {
+    for p in params {
+        if callback_type(p) != null {
+            return true
+        }
+    }
+    return false
+}
 
 /// True when `t` is the `void` primitive: by name, so a `void` built anywhere
 /// passes, not only the `TY_VOID` singleton.

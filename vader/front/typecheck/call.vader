@@ -1439,7 +1439,7 @@ reject_indirect_callbacks :: fn(
 ) -> void {
     // Nothing to look up unless a parameter is a fn type: this runs on every
     // call expression in the program, and almost none has one.
-    if callee_ty.params.filter_is<FnType>().is_empty() {
+    if !takes_a_callback(callee_ty.params) {
         return
     }
     decl :: lookup_callee_fn_decl(c.callee, typed) else return
@@ -1448,7 +1448,8 @@ reject_indirect_callbacks :: fn(
     }
     n :: min(c.args.len(), callee_ty.params.len())
     for i in 0..<n {
-        if callee_ty.params[i] !is FnType {
+        // A `null` stands for no callback; the slot's type says whether it may.
+        if callback_type(callee_ty.params[i]) == null || c.args[i].value is AST.NullLitExpr {
             continue
         }
         // The SAME question `midir/build::build_extern_args` asks: does this
@@ -1477,7 +1478,7 @@ reject_callback_taking_value :: fn(
 ) -> void {
     // Checked first: this runs on every function value, and almost none takes a
     // function.
-    if fn_type.params.filter_is<FnType>().is_empty() {
+    if !takes_a_callback(fn_type.params) {
         return
     }
     decl :: lookup_callee_fn_decl(expr, typed) else return

@@ -1,0 +1,7 @@
+# stdout
+with a callback: 42
+without: -1
+text 5, null -1, held 4
+held null -1
+# exit
+0

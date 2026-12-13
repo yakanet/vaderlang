@@ -4358,7 +4358,7 @@ The shapes below cross too, only in the direction given. Any other type in an `@
 | An enum with a written width | The integer value of its variant | Argument only |
 | A function type | The address of a named function | Argument only |
 
-A `string` argument reaches C as a NUL-terminated UTF-8 `const char*`, valid for the call only: nothing reports a callee that keeps it. A `string` result is copied before the arguments are released, so one pointing into an argument (`strstr`) reads correctly. Vader never frees the pointer C returns, which is right for one the library owns (`getenv`); one the caller should free is declared with `@c(free_with = ...)` (*`free_with`*).
+A `string` argument reaches C as a NUL-terminated UTF-8 `const char*`, valid for the call only: nothing reports a callee that keeps it. A parameter declared `string | null` takes a `null` too, which C receives as `NULL`, for a function that picks a default itself (`sqlite3_open_v2`'s VFS). A `string` result is copied before the arguments are released, so one pointing into an argument (`strstr`) reads correctly. Vader never frees the pointer C returns, which is right for one the library owns (`getenv`); one the caller should free is declared with `@c(free_with = ...)` (*`free_with`*).
 
 A result declared without `| null` says C never returns `NULL` there: a `NULL` `string`, `CPointer` or distinct type over `CPointer` stops the program with a trap naming the C function. Where `NULL` means something, the result is declared `string | null` or `CPointer | null`, and the `NULL` comes back as `null` (`getenv`, `readdir`).
 
@@ -4405,6 +4405,7 @@ call_twice((x: i32) -> x * 2)         // error: a lambda is not a named function
 ```
 
 - The argument names a function of a module, directly or through a namespace alias (`M.double_it`). A lambda, a closure, or a local or parameter holding a function is an error, whatever its type.
+- A callback C can do without is declared beside `null`, `(fn(i32) -> i32) | null`: a `null` argument reaches C as `NULL`.
 - A callback's signature holds numbers, `bool`, `char`, `CPointer`, distinct types over those, and a `void` result. A parameter may also be a `string`: C passes a `const char *`, and the callback receives a copy of the string, so C may free it once the call returns. A parameter may be `CPointer | null`, which receives `null` where C passes `NULL`. Any other type, arrays and a `string` result included, is an error. `qsort`'s comparator `int (*)(const void *, const void *)` is `fn(CPointer, CPointer) -> i32`.
 - An `@extern` taking a callback is only called: taken as a value, it is an error, since no call would name the function C receives. Any other `@extern` may be taken as a value, passed, stored, or lent to C as a callback itself.
 - C calls a callback from a thread of the program. A callback stays callable until the program ends, so an `atexit` handler may call one after `main` returns. A call from a thread C started itself stops the program, naming the function.

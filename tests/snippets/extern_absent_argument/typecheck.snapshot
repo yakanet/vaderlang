@@ -1,0 +1,43 @@
+# Typecheck
+
+## tests/snippets/extern_absent_argument
+  FnDecl         apply_or_default     :: fn(fn(i32) -> i32 | null, i32) -> i32
+  FnDecl         doubled              :: fn(i32) -> i32
+  ConstDecl      HELPER               :: CLibrary
+  FnDecl         length_or_default    :: fn(null | string) -> i32
+  FnDecl         main                 :: fn() -> i32
+  expr 17:32    BinaryExpr     :: i32
+  expr 17:32    IdentExpr      :: i32
+  expr 20:13    StringLitExpr  :: string
+  expr 20:33    CallExpr       :: i32
+  expr 20:33    IdentExpr      :: fn(fn(i32) -> i32 | null, i32) -> i32
+  expr 20:5     CallExpr       :: void
+  expr 20:5     IdentExpr      :: fn(T) -> void
+  expr 20:50    IdentExpr      :: fn(i32) -> i32
+  expr 21:13    StringLitExpr  :: string
+  expr 21:25    CallExpr       :: i32
+  expr 21:25    IdentExpr      :: fn(fn(i32) -> i32 | null, i32) -> i32
+  expr 21:5     CallExpr       :: void
+  expr 21:5     IdentExpr      :: fn(T) -> void
+  expr 22:28    StringLitExpr  :: string
+  expr 23:108   IdentExpr      :: null | string
+  expr 23:13    StringLitExpr  :: string
+  expr 23:21    CallExpr       :: i32
+  expr 23:21    IdentExpr      :: fn(null | string) -> i32
+  expr 23:39    StringLitExpr  :: string
+  expr 23:5     CallExpr       :: void
+  expr 23:5     IdentExpr      :: fn(T) -> void
+  expr 23:57    CallExpr       :: i32
+  expr 23:57    IdentExpr      :: fn(null | string) -> i32
+  expr 23:90    CallExpr       :: i32
+  expr 23:90    IdentExpr      :: fn(null | string) -> i32
+  expr 24:5     IdentExpr      :: null | string
+  expr 25:13    StringLitExpr  :: string
+  expr 25:26    CallExpr       :: i32
+  expr 25:26    IdentExpr      :: fn(null | string) -> i32
+  expr 25:44    IdentExpr      :: null | string
+  expr 25:5     CallExpr       :: void
+  expr 25:5     IdentExpr      :: fn(T) -> void
+  expr 9:11     StructLitExpr  :: CLibrary
+  expr 9:33     SeqLitExpr     :: string[*]
+  expr 9:34     StringLitExpr  :: string

@@ -436,6 +436,29 @@ pointer_of_box :: fn(box: CExpression) -> CExpression {
     }
 }
 
+// The `string` argument `a` of class `class` holds: itself, or what a
+// `string | null` box holds, read whatever its tag.
+string_argument :: fn(class: ValType, a: CExpression) -> CExpression {
+    if class == .String {
+        return a
+    }
+    return CMember { .base = CMember { .base = a, .member = "payload" }, .member = "s" }
+}
+
+// The C string of the `string` argument `a` of class `class`: NULL for the `null`
+// of a `string | null` box.
+c_string_of :: fn(class: ValType, a: CExpression) -> CExpression {
+    copy :: call("vader_string_to_cstr", [string_argument(class, a)])
+    if class == .String {
+        return copy
+    }
+    return CConditional {
+        .condition = binary(.Equal, CMember { .base = a, .member = "tag" }, verbatim("VADER_BOX_TAG_NULL")),
+        .then_value = NULL_POINTER,
+        .else_value = copy,
+    }
+}
+
 /// The capture, copy and return of a mirror result, which C hands back by value.
 ///
 /// A nested mirror is a separate Vader object, so a result can take several
@@ -1366,9 +1389,12 @@ user_extern_shim :: fn(imp: BcImport, types: BcType[]) -> CStatement[*] {
             // The union rides as a box inside Vader; C wants a bare `void*`.
             before.push(declaration("void*", "p${j}", pointer_of_box(a)))
             call_args.push(verbatim("p${j}"))
-        } else if sig.params[j] == .String {
-            before.push(declaration("const char*", "c${j}", call("vader_string_to_cstr", [a])))
-            frees.push(perform("vader_cstr_free_for", [a, verbatim("c${j}")]))
+        } else if sig.params[j] == .String || is_abi_nullable_string(types, sig.param_types[j]) {
+            // `vader_cstr_free_for` passes over a NULL, so a `null` needs no test
+            // at the release.
+            text :: string_argument(sig.params[j], a)
+            before.push(declaration("const char*", "c${j}", c_string_of(sig.params[j], a)))
+            frees.push(perform("vader_cstr_free_for", [text, verbatim("c${j}")]))
             call_args.push(read_string_argument(imp, types, j))
         } else {
             call_args.push(renamed_argument(imp, j, a))

@@ -719,7 +719,7 @@ pinned_header :: fn(e: EnumType) -> string {
 // none.
 first_callback :: fn(params: Type[]) -> i64 | null {
     for i in 0..<params.len() {
-        if params[i] is FnType {
+        if callback_type(params[i]) != null {
             return i
         }
     }
@@ -738,7 +738,7 @@ callback_beside_enum_values :: fn(params: Type[]) -> i64 | null {
         if pt is EnumType && pt.data != null && pt.written_width != null {
             values = true
         }
-        if pt is FnType && callback == null {
+        if callback_type(pt) != null && callback == null {
             callback = i
         }
     }
@@ -1259,11 +1259,12 @@ is_extern_abi_type :: fn(t: Type, is_return: bool) -> bool {
             return is_extern_abi_type(t.backing, is_return)
         }
         is UnionType          -> {
-            // Two union shapes cross. A nullable foreign pointer, because C has
-            // no other nullable scalar. And `string | null` as a RESULT: a C
-            // function returning a `char*` says "absent" with NULL, and folding
-            // that onto `""` would lose the distinction `getenv` rests on.
-            return is_null_beside(t, "CPointer") || (is_return && is_null_beside(t, "string"))
+            // A nullable foreign pointer, C having no other nullable scalar;
+            // `string | null`, NULL standing for "absent" where `""` would not;
+            // and, in a parameter, a callback C can do without.
+            callback :: callback_type(t)
+            return is_null_beside(t, "CPointer") || is_null_beside(t, "string")
+                || (!is_return && callback != null && is_extern_abi_type(callback, false))
         }
         is ArrayType     -> {
             // A borrowed array crosses as ONE bare pointer; a length, when the

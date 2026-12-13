@@ -952,6 +952,11 @@ build_extern_args :: fn(
             out.push(local)
             continue
         }
+        // No callback: C receives NULL, as an address and not a boxed `null`.
+        if a is LoweredNullLit {
+            out.push(emit_const(fn_ctx, TY_CPOINTER, ConstNull {}, a.span))
+            continue
+        }
         if a !is LoweredIdent {
             panic("midir/build: argument ${i + 1} of `${callee}` is a callback that names no function. Typecheck should have refused it (T3080)")
         }
@@ -1002,7 +1007,7 @@ record_callback_slots :: fn(
     }
     slots :: Set<i64> {}
     for i in 0..<d.params.len() {
-        if d.params[i].type is FnType {
+        if callback_type(d.params[i].type) != null {
             slots.add(i)
         }
     }

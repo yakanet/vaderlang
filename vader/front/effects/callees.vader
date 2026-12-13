@@ -413,7 +413,7 @@ callback_positions :: fn(declared: Type | null) -> i64[*] {
     out: i64[*]: []
     if declared is FnType {
         for i in 0..<declared.params.len() {
-            if declared.params[i] is FnType {
+            if callback_type(declared.params[i]) != null {
                 out.push(i)
             }
         }

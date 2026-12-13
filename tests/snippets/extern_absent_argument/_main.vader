@@ -1,0 +1,27 @@
+// A callback or a string C can do without is declared beside `null`: a `null`
+// argument reaches C as NULL, a named function as its address, and a string as
+// its bytes.
+
+module "snippet"
+
+import "std/console"
+
+HELPER :: CLibrary { .headers = ["helper.h"] }
+
+@extern(HELPER)
+apply_or_default :: fn(transform: (fn(i32) -> i32) | null, value: i32) -> i32
+
+@extern(HELPER)
+length_or_default :: fn(text: string | null) -> i32
+
+doubled :: fn(x: i32) -> i32 = x * 2
+
+main :: fn() -> i32 {
+    println("with a callback: ${apply_or_default(doubled, 21)}")
+    println("without: ${apply_or_default(null, 21)}")
+    maybe: string | null = "four"
+    println("text ${length_or_default("hello")}, null ${length_or_default(null)}, held ${length_or_default(maybe)}")
+    maybe = null
+    println("held null ${length_or_default(maybe)}")
+    return 0
+}
