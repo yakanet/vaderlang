@@ -38,7 +38,7 @@ Inside a generic body, a value of type `T` can do only what its bound allows: `T
 ```vader
 # module "main"
 # import "std/console"
-largest :: fn<T: Comparable>(items: T[*]) -> T | null {
+largest :: fn<T: Comparable>(items: T[]) -> T | null {
     if items.len() == 0 {
         return null
     }

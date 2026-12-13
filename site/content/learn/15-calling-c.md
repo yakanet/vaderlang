@@ -77,7 +77,7 @@ And of a C result:
 | `const char *`, never `NULL` | `-> string` | Returns a copy; a `NULL` stops the program. |
 | `const char *`, `NULL` for none | `-> string \| null` | Returns a copy, or `null`. |
 | `char *`, which the caller frees | `-> @c(free_with = release) string` | Returns a copy, and passes the original to `release`. |
-| `T *`, `count` elements | `-> @c(length = count) T[]` | Returns a copy of the elements. |
+| `T *`, `count` elements | `-> @c(length = count) T[*]` | Returns a copy of the elements. |
 | `struct S` | `-> S` | Returns a copy. |
 | `void *` | `-> CPointer`, or `-> CPointer \| null` | Returns the address; a `NULL` stops the program, or is `null`. |
 | `db *`, a resource C opens | `-> Db \| null` | Returns a new resource, or `null`. |
