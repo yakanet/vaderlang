@@ -11,7 +11,7 @@ import "std/collections"
 
 export or_default :: fn<T>(x: T | null, fallback: T) -> T = x else fallback
 
-export last_of :: fn<T>(xs: T[*]) -> T | null = xs.last()
+export last_of :: fn<T>(xs: T[]) -> T | null = xs.last()
 
 export apply :: fn(f: fn() -> i32 | null) -> i32 | null = f()
 

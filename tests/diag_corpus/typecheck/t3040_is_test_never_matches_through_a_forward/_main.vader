@@ -13,9 +13,9 @@ export Dog :: struct { name: string }
 export Bird :: struct { song: string }
 export Pet :: Cat | Dog
 
-keep :: fn<V, W>(xs: W[*]) -> i64 = xs.filter_is<V>().count()
+keep :: fn<V, W>(xs: W[]) -> i64 = xs.filter_is<V>().count()
 
-keep_pets :: fn<V>(pets: Pet[*]) -> i64 = keep<V, Pet>(pets)
+keep_pets :: fn<V>(pets: Pet[]) -> i64 = keep<V, Pet>(pets)
 
 walk :: fn<V, W>(xs: W[*], n: i32) -> i64 {
     if n == 0 {
@@ -24,16 +24,16 @@ walk :: fn<V, W>(xs: W[*], n: i32) -> i64 {
     return walk<V, W>(xs, n - 1)
 }
 
-birds_of :: fn<W>(xs: W[*]) -> i64 = xs.filter_is<Bird>().count()
+birds_of :: fn<W>(xs: W[]) -> i64 = xs.filter_is<Bird>().count()
 
-export kept_birds :: fn(pets: Pet[*]) -> i64 = keep<Bird, Pet>(pets)
+export kept_birds :: fn(pets: Pet[]) -> i64 = keep<Bird, Pet>(pets)
 
-export kept_cats :: fn(pets: Pet[*]) -> i64 = keep<Cat, Pet>(pets)
+export kept_cats :: fn(pets: Pet[]) -> i64 = keep<Cat, Pet>(pets)
 
-export pet_birds :: fn(pets: Pet[*]) -> i64 = keep_pets<Bird>(pets)
+export pet_birds :: fn(pets: Pet[]) -> i64 = keep_pets<Bird>(pets)
 
 export walked_birds :: fn(pets: Pet[*]) -> i64 = walk<Bird, Pet>(pets, 2)
 
 export walked_dogs :: fn(pets: Pet[*]) -> i64 = walk<Dog, Pet>(pets, 2)
 
-export birds_among :: fn(pets: Pet[*]) -> i64 = birds_of(pets)
+export birds_among :: fn(pets: Pet[]) -> i64 = birds_of(pets)

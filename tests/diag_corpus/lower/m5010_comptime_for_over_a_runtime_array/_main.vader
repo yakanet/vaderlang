@@ -2,7 +2,7 @@
 // array is only known at run time (M5010).
 module "snippet"
 
-count :: fn(xs: i32[*]) -> i32 {
+count :: fn(xs: i32[]) -> i32 {
     n := 0
     @comptime for x in xs {
         n += 1

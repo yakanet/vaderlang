@@ -961,7 +961,7 @@ parse_export_decl_bc :: fn(cleaned: string, exports: BcExport[*]) -> i32 {
 /// `virt_reader::parse_data_decl` but keeps the unmaterialised form `emit_c`
 /// lowers to `.rodata` (the VM reader materialises to values in `reduce_data_pool`).
 parse_data_decl_bc :: fn(
-    cleaned: string, data_pool: BcDataEntry[*], strings: string[*],
+    cleaned: string, data_pool: BcDataEntry[*], strings: string[],
 ) -> void | DirectiveError {
     after :: cleaned.trim_prefix("data ")
     sp1 :: after.index_of(' ') else {

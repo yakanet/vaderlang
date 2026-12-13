@@ -1475,7 +1475,7 @@ struct_info_row :: fn(
 // `.<prefix>_offsets = (const uint16_t[]){ offsets... }, .<prefix>_count = N`,
 // nothing when `offsets` is empty. The list is a compound literal : static
 // storage, used by this row alone, so it needs no name.
-push_offset_list :: fn(members: CExpression[*], prefix: string, offsets: string[*]) -> void {
+push_offset_list :: fn(members: CExpression[*], prefix: string, offsets: string[]) -> void {
     if offsets.len() == 0 {
         return
     }

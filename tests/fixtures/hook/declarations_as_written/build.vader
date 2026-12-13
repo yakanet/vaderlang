@@ -51,7 +51,7 @@ shape :: fn(e: AST.Expr) -> string = @partial match e {
     _                    -> "another expression"
 }
 
-arguments :: fn(args: AST.CallArg[*]) -> string {
+arguments :: fn(args: AST.CallArg[]) -> string {
     shown: string[*]: []
     for a in args {
         name :: a.name else "_"
@@ -60,7 +60,7 @@ arguments :: fn(args: AST.CallArg[*]) -> string {
     return listed(shown)
 }
 
-field_defaults :: fn(fields: AST.StructField[*]) -> string {
+field_defaults :: fn(fields: AST.StructField[]) -> string {
     shown: string[*]: []
     for f in fields {
         if f.default != null {
@@ -70,7 +70,7 @@ field_defaults :: fn(fields: AST.StructField[*]) -> string {
     return listed(shown)
 }
 
-parameter_defaults :: fn(params: AST.FnParam[*]) -> string {
+parameter_defaults :: fn(params: AST.FnParam[]) -> string {
     shown: string[*]: []
     for p in params {
         if p.default_value != null {
@@ -80,7 +80,7 @@ parameter_defaults :: fn(params: AST.FnParam[*]) -> string {
     return listed(shown)
 }
 
-listed :: fn(items: string[*]) -> string {
+listed :: fn(items: string[]) -> string {
     if items.len() == 0 {
         return "(none)"
     }

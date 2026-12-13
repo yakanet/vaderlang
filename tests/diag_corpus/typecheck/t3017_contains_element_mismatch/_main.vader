@@ -14,9 +14,9 @@ export maybe_in_range :: fn(n: i32 | null) -> bool = n in 0..=9
 
 export maybe_in_literal :: fn(n: i32 | null) -> bool = n in [1, 2]
 
-export maybe_in_array :: fn(n: i32 | null, xs: i32[*]) -> bool = n in xs
+export maybe_in_array :: fn(n: i32 | null, xs: i32[]) -> bool = n in xs
 
-export meters_in :: fn(m: Meters, xs: i64[*]) -> bool = m in xs
+export meters_in :: fn(m: Meters, xs: i64[]) -> bool = m in xs
 
 main :: fn() -> i32 {
     return 0

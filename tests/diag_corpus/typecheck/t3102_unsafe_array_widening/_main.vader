@@ -37,7 +37,7 @@ total :: fn(shapes: Shape[*]) -> i32 {
     return sum
 }
 
-head :: fn(shapes: Shape[*]) -> Shape = shapes[0]
+head :: fn(shapes: Shape[]) -> Shape = shapes[0]
 
 add_square :: fn(shapes: Shape[*]) -> void {
     shapes.push(Square { .s = 1 })

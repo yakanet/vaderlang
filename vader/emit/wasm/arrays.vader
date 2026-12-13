@@ -309,7 +309,7 @@ push_widened :: fn(
     out: WasmInstr[*],
     scratch: Scratch,
     stack: OperandStack,
-    depths: i64[*],
+    depths: i64[],
     function: string,
 ) -> void | WasmUnsupported {
     count :: stack.types.len()

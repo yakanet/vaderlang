@@ -247,7 +247,7 @@ emit_temporary_declarations :: fn(
 emit_slot_decls :: fn(
     prologue: CStatement[*],
     vals: ValType[],
-    names: string[*],
+    names: string[],
     root_addrs: CExpression[*],
     raw_root_addrs: CExpression[*],
     atom_root_addrs: CExpression[*],

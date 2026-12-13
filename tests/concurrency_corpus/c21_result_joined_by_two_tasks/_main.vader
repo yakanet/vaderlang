@@ -13,7 +13,7 @@ Index :: struct {
     words: string[*] = []
 }
 
-build_index :: fn(files: string[*]) -> Index = Index { .words = ["vader"] }
+build_index :: fn(files: string[]) -> Index = Index { .words = ["vader"] }
 
 // Writes the index.
 add_synonyms :: fn(index: Index) -> i64 {

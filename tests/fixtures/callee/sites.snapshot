@@ -38,7 +38,7 @@
   sites.vader:195:46 call value
   sites.vader:197:36 call builtin
   sites.vader:199:46 call builtin
-  sites.vader:201:44 call fn len
+  sites.vader:201:43 call fn len
   sites.vader:203:43 call fn same
   sites.vader:205:34 call fn println
   sites.vader:207:55 call fn scaled
@@ -63,7 +63,7 @@
   sites.vader:242:5 index-write fn set_at
   sites.vader:242:5 operator builtin
   sites.vader:245:48 index fn at
-  sites.vader:247:47 index builtin
+  sites.vader:247:46 index builtin
   sites.vader:249:52 call builtin
   sites.vader:249:56 into fn into
   sites.vader:252:13 into fn into

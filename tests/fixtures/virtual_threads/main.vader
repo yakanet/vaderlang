@@ -794,7 +794,7 @@ churn :: fn(seed: i64, rounds: i64) -> i64 {
 }
 
 // Stop when a row of `rows` is not the one `young_rows` made.
-check_rows :: fn(rows: i64[*][*]) -> void {
+check_rows :: fn(rows: i64[*][]) -> void {
     for i in 0..<rows.len() {
         row :: rows[i]
         if row.len() != 21 || row[20] != i {

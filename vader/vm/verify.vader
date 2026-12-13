@@ -99,7 +99,7 @@ verify_function :: fn(module: bc.BytecodeModule, f: bc.BcFunction) -> i64 | Veri
 // Control reaching `at` with `d` values: past the last op it leaves the function,
 // which must then hold its results ; anywhere else the depth is merged.
 flow_to :: fn(
-    f: bc.BcFunction, depth: i64[*], work: i64[*], at: i64, d: i64, from: i64, results: i64,
+    f: bc.BcFunction, depth: i64[], work: i64[*], at: i64, d: i64, from: i64, results: i64,
 ) -> void | VerifyError {
     if at < f.body.len() {
         return merge(f, depth, work, at, d, from)

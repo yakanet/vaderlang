@@ -1,3 +1,3 @@
-[29:48] error[T3040] test can never match, since its operands have no overlapping values: `Bird` is never a value of `Cat | Dog`, in the test against `U` of `filter_is`
-[33:47] error[T3040] test can never match, since its operands have no overlapping values: `Bird` is never a value of `Cat | Dog`, in the test against `U` of `filter_is`
+[29:47] error[T3040] test can never match, since its operands have no overlapping values: `Bird` is never a value of `Cat | Dog`, in the test against `U` of `filter_is`
+[33:46] error[T3040] test can never match, since its operands have no overlapping values: `Bird` is never a value of `Cat | Dog`, in the test against `U` of `filter_is`
 [35:50] error[T3040] test can never match, since its operands have no overlapping values: `Bird` is never a value of `Cat | Dog`, in the test against `U` of `filter_is`

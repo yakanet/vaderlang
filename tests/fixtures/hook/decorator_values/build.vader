@@ -52,7 +52,7 @@ named :: fn(d: AST.Decl) -> string = @partial match d {
 described :: fn(dec: AST.Decorator) -> string =
     "@${dec.name} of `${dec.module_name}` (${arguments(dec.args)})"
 
-arguments :: fn(args: AST.CallArg[*]) -> string {
+arguments :: fn(args: AST.CallArg[]) -> string {
     shown: string[*]: []
     for a in args {
         name :: a.name else "_"

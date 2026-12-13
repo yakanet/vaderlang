@@ -18,6 +18,6 @@ PROCESS :: CLibrary { .headers = ["helper.h"] }
 
 @extern(PROCESS) read :: fn(bytes: u8[*], @c(.Out) count: u64 = @c_length(bytes)) -> void
 
-measure :: fn(bytes: u8[*], count: i64 = @c_length(bytes)) -> i64 = count
+measure :: fn(bytes: u8[], count: i64 = @c_length(bytes)) -> i64 = count
 
 main :: fn() -> i32 = i32(measure([1, 2]))

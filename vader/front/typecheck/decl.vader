@@ -351,7 +351,7 @@ report_private_leak :: fn(
 // corresponds to `decl.params[i]` (built in the same order by `declare_fn`).
 check_public_fn_visibility :: fn(
     decl: AST.FnDecl,
-    params: Type[*],
+    params: Type[],
     return_type: Type,
     diags: Diagnostic[*],
 ) -> void {
@@ -752,7 +752,7 @@ callback_beside_enum_values :: fn(params: Type[]) -> i64 | null {
 // (`validate_extern_types`).
 validate_extern :: fn(
     decl: AST.FnDecl,
-    params: Type[*],
+    params: Type[],
     return_type: Type,
     diags: Diagnostic[*],
 ) -> void {

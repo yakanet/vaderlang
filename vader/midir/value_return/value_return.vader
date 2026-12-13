@@ -135,7 +135,7 @@ rewrite_callee :: fn(f: CFGFunction, elements: Type[*], nullable: bool) -> CFGFu
 }
 
 rewrite_return_block :: fn(
-    b: BasicBlock, elements: Type[*], locals: CFGLocal[*],
+    b: BasicBlock, elements: Type[], locals: CFGLocal[*],
 ) -> BasicBlock {
     t :: b.terminator
     if t !is TermReturn {

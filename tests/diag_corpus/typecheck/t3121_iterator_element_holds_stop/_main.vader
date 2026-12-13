@@ -17,7 +17,7 @@ Stops implements Iterator<Stop> {
 
 export relay :: fn<T>(it: Iterator<T>) -> Iterator<T> = it
 
-export first_of :: fn(xs: Stop[*]) -> i32 {
+export first_of :: fn(xs: Stop[]) -> i32 {
     n := 0
     for x in xs {
         n += 1

@@ -241,7 +241,7 @@ export seed_entry :: fn(
 ///                 before the disk ; empty outside the LSP.
 /// @param diags    collects R2001 and friends when a path doesn't resolve.
 export preresolve_imports :: fn(
-    sources: SourceFile[], paths: IncludePath[*],
+    sources: SourceFile[], paths: IncludePath[],
     index: Map<string, DiscoveredModule>, overlay: Map<string, string>,
     diags: Diagnostic[*], server: ModuleServer,
 ) -> void {

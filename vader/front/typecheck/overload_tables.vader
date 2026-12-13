@@ -113,7 +113,7 @@ push_module_exported_fns :: fn(
     from: TypedProgram,
     into: TypedProgram,
     table: Map<string, FnCandidate[*]>,
-    excluded: string[*],
+    excluded: string[],
 ) -> void {
     if from.resolved.path == into.resolved.path {
         return

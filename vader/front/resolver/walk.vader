@@ -262,7 +262,7 @@ import "std/env"
 import "std/testing"
 
 // The name of `folder`, "" when it has none.
-named :: fn(roots: IncludePath[*], folder: string) -> string =
+named :: fn(roots: IncludePath[], folder: string) -> string =
     module_of_folder(roots, folder) else ""
 
 @test

@@ -321,8 +321,8 @@ written_vars :: fn(
 // Fix the variables an explicit `<...>` writes, in the order the callee declares its
 // parameters. Returns the ids of the variables it fixed.
 seed_explicit_infer :: fn(
-    type_args: AST.TypeExpr[*],
-    own: InferVar[*],
+    type_args: AST.TypeExpr[],
+    own: InferVar[],
     typed: TypedProgram,
     solutions: Map<i32, Type>,
     diags: Diagnostic[*],

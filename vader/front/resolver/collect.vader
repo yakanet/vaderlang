@@ -94,7 +94,7 @@ export drops :: fn(self: FileImports, path: string, name: string) -> bool {
 export collect_module :: fn(
     program: Program, module_path: string, module_name: string,
     factory: SymbolFactory,
-    index: Map<string, DiscoveredModule>, paths: IncludePath[*], diags: Diagnostic[*],
+    index: Map<string, DiscoveredModule>, paths: IncludePath[], diags: Diagnostic[*],
 ) -> CollectedModule {
     // One `FileImports` per collect_module call: this pass sees exactly one
     // file, and `collect_files` appends each file's entry into the merged view.
@@ -155,7 +155,7 @@ export collect_module_no_index :: fn(
 collect_decl :: fn(
     self: CollectedModule, d: Decl, module_path: string, module_name: string,
     factory: SymbolFactory,
-    index: Map<string, DiscoveredModule>, paths: IncludePath[*], diags: Diagnostic[*],
+    index: Map<string, DiscoveredModule>, paths: IncludePath[], diags: Diagnostic[*],
 ) -> void {
     match d {
         is ImportDecl    -> { self.collect_import(d, module_path, module_name, factory, index, paths, diags) }

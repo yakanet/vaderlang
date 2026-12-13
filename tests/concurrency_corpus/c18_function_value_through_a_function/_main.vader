@@ -7,7 +7,7 @@ module "snippet"
 
 import "std/task"
 
-count :: fn(words: string[*]) -> i64 = words.len()
+count :: fn(words: string[]) -> i64 = words.len()
 
 run_later :: fn(job: fn() -> i64) -> Task<i64> = launch(job)
 

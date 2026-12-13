@@ -192,7 +192,7 @@ reencode_columns :: fn(out: RawToken[], li: LineIndex) -> void {
 
 // ---- lexer tokens -> semantic tokens --------------------------------------
 
-collect_token_kinds :: fn(lexed: Token[*], out: RawToken[*]) -> void {
+collect_token_kinds :: fn(lexed: Token[], out: RawToken[*]) -> void {
     for i in 0..<lexed.len() {
         token_type :: semantic_type_at(lexed, i) else continue
         push_span(out, lexed[i].span, token_type)

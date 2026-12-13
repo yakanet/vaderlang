@@ -918,7 +918,7 @@ rewritten :: fn(request: Request) -> Response {
     return new_response(STATUS_OK, "ok")
 }
 
-partly_read :: fn(request: Request, buffer: u8[*]) -> Response {
+partly_read :: fn(request: Request, buffer: u8[]) -> Response {
     _ :: request.body.read(buffer[0..<1])
     return new_response(STATUS_OK, "ok")
 }

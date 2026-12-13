@@ -51,7 +51,7 @@ program_arguments :: fn(parsed: ParsedArgs, path: Path) -> string[*] {
 // within `project_root` (null for a file on its own).
 run_file :: fn(
     path: Path,
-    forward: string[*],
+    forward: string[],
     include_path_flags: string[*],
     project_root: string | null,
 ) -> i32 {
@@ -64,7 +64,7 @@ run_file :: fn(
 // Run the `.virt` text bytecode module at `path`, with the adapters of its
 // `@extern`s, as a source run has. The exit code of its `main`, or 1 after
 // saying why it could not run.
-run_virt :: fn(path: Path, forward: string[*]) -> i32 {
+run_virt :: fn(path: Path, forward: string[]) -> i32 {
     source :: read_file_string(path) else {
         eprintln("vader run: cannot read ${path.to_native()}")
         return 1
@@ -74,7 +74,7 @@ run_virt :: fn(path: Path, forward: string[*]) -> i32 {
 
 run_source :: fn(
     file: Path,
-    host_argv: string[*],
+    host_argv: string[],
     include_path_flags: string[*],
     project_root: string | null,
 ) -> i32 {

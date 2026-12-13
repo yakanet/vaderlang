@@ -220,7 +220,7 @@ pick_member_index :: fn(
     c: AST.CallExpr,
     skipped: i64,
     field: AST.FieldExpr,
-    sigs: Type[*],
+    sigs: Type[],
     expected: Type | null,
     typed: TypedProgram,
     diags: Diagnostic[*],
@@ -935,7 +935,7 @@ type_call :: fn(
 // call or as a value ; it may be written with fewer, and the rest are inferred.
 reject_extra_type_args :: fn(
     callee: AST.Expr,
-    type_args: AST.TypeExpr[*],
+    type_args: AST.TypeExpr[],
     callee_ty: FnType,
     typed: TypedProgram,
     diags: Diagnostic[*],

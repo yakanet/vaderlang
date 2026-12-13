@@ -229,7 +229,7 @@ parse_alternation :: fn(p: Parser) -> void | RegexError {
 // composite fragment un-rebased (`(a|b)*`, `(a*)*`, `(a|b){2,3}`)
 // self-loops or jumps into the wrong instruction.
 // Whole-fragment form: the common case for the quantifier wrappers.
-push_atom_rebased :: fn(dst: Inst[*], atom: Inst[*], old_start: i64) = push_fragment_rebased(dst, atom, 0, atom.len(), old_start)
+push_atom_rebased :: fn(dst: Inst[*], atom: Inst[], old_start: i64) = push_fragment_rebased(dst, atom, 0, atom.len(), old_start)
 
 push_fragment_rebased :: fn(dst: Inst[*], src: Inst[], lo: i64, hi: i64, old_start: i64) -> void {
     shift :: dst.len() - old_start

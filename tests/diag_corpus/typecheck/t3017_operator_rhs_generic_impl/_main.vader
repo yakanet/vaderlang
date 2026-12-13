@@ -12,7 +12,7 @@ Pair<T> implements<T> Add<Pair<T>> {
     add :: fn(self, other: Pair<T>) -> Pair<T> = Pair<T> { .a = self.a, .b = other.b }
 }
 
-export mixed :: fn(a: i32[*], b: string[*]) -> i32[*] = a + b
+export mixed :: fn(a: i32[], b: string[]) -> i32[*] = a + b
 
 export pairs :: fn(p: Pair<i32>, q: Pair<string>) -> Pair<i32> = p + q
 

@@ -130,7 +130,7 @@ LAYERED_APP :: r"""
         size :: fn(self) -> i64 = 0
     }
 
-    total_size :: fn(items: Sized[*]) -> i64 {
+    total_size :: fn(items: Sized[]) -> i64 {
         total: i64 = 0
         for item in items {
             total += item.size()

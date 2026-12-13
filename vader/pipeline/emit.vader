@@ -294,7 +294,7 @@ system_link :: fn(entry: string) -> string[*] {
 
 // Append the words of `flag` to `argv` unless `flags` has added them already, and
 // say whether it did: a binding names its library on every function.
-push_once :: fn(flags: NativeFlags, argv: string[*], flag: string[*]) -> bool {
+push_once :: fn(flags: NativeFlags, argv: string[*], flag: string[]) -> bool {
     if !flags.added.add(flag.join(" ")) {
         return false
     }

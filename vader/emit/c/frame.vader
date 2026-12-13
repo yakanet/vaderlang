@@ -152,7 +152,7 @@ forwarded_callees :: fn() -> BcFunction[*] = [
     callee([.Ref, .I64], [.Ref]),
 ]
 
-forwards :: fn(body: Bc.Op[*]) -> bool = is_tail_forwarder(forwarded_callees(), body)
+forwards :: fn(body: Bc.Op[]) -> bool = is_tail_forwarder(forwarded_callees(), body)
 
 @test
 test_tail_forwarder_relays_a_dropped_result :: fn() -> void {

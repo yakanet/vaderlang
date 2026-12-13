@@ -58,8 +58,8 @@ fn verdicts$negative_index
   172:12 xs[i] -> certain fault
 
 fn verdicts$last_element
-  177:48 xs[$sub_checked_3] -> unproven
-  177:51 $len_1 - $k_2 -> unproven
+  177:47 xs[$sub_checked_3] -> unproven
+  177:50 $len_1 - $k_2 -> unproven
 
 fn verdicts$guarded_last
   183:16 xs[$sub_checked_6] -> proven

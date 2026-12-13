@@ -17,7 +17,7 @@ Level :: struct {
     bots: Bot[*] = []
 }
 
-each :: fn(bots: Bot[*], f: fn(Bot) -> void) -> void {
+each :: fn(bots: Bot[], f: fn(Bot) -> void) -> void {
     for b in bots {
         f(b)
     }

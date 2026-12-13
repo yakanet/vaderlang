@@ -1,6 +1,6 @@
 module "snippet"
 
-export gen :: fn(xs: i32[*]) -> Iterator<i32> {
+export gen :: fn(xs: i32[]) -> Iterator<i32> {
     f :: fn() { yield 1 }
     yield 2
 }

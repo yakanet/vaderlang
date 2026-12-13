@@ -75,7 +75,7 @@ instance_in_slot :: fn(
     site: AST.Expr,
     decl: AST.FnDecl,
     fn_ty: FnType,
-    type_args: AST.TypeExpr[*],
+    type_args: AST.TypeExpr[],
     expected: Type | null,
     typed: TypedProgram,
     diags: Diagnostic[*],

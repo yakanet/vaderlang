@@ -1,4 +1,4 @@
-[24:43] error[T3040] test can never match, since its operands have no overlapping values: `Bird` is never a value of `Cat | Dog`, in the test against `U` of `filter_is`
+[24:42] error[T3040] test can never match, since its operands have no overlapping values: `Bird` is never a value of `Cat | Dog`, in the test against `U` of `filter_is`
 [28:40] error[T3040] test can never match, since its operands have no overlapping values: `Bird` is never a value of `Cat | Dog`, in the test against `U` of `is_a`
 [30:44] error[T3040] test can never match, since its operands have no overlapping values: `Bird` is never a value of `Cat | Dog`, in the test against `U` of `kind`
 [34:47] error[T3040] test can never match, since its operands have no overlapping values: `Bird` is never a value of `Cat | Dog`, in the test against `U` of `is_a`

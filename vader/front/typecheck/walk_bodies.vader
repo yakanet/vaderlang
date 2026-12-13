@@ -64,7 +64,7 @@ return_to_write :: fn(ret: Type) -> string {
 /// declared type (post `default_if_free`) so `IdentExpr` lookups
 /// against it return a concrete type. Ends with the free literals past
 /// their default (`report_literals_past_default`).
-walk_bodies :: fn(decls: AST.Decl[*], typed: TypedProgram, diags: Diagnostic[*]) -> void {
+walk_bodies :: fn(decls: AST.Decl[], typed: TypedProgram, diags: Diagnostic[*]) -> void {
     // Pre-pass : the member declarations and the checks of every impl of the
     // module, before any fn body is walked, so a body that references an impl
     // member declared later in file order resolves. The impl tables are filled

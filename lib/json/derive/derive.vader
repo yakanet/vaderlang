@@ -139,8 +139,8 @@ write_body :: fn(
     out: StringBuilder,
     reports: Diagnostic[*],
     s: AST.StructDecl,
-    siblings: string[*],
-    module_structs: AST.StructDecl[*],
+    siblings: string[],
+    module_structs: AST.StructDecl[],
 ) -> void {
     out.append("{\n")
     out.append("    entries :: Map<string, ${JSON_ALIAS}.JsonValue> {}\n")

@@ -47,7 +47,7 @@ writes_a_fresh_row_or_a_copy :: fn(flag: bool) -> i32 {
     return fresh.n
 }
 
-writes_a_row_or_a_copy :: fn(rows: Cfg[*]) -> void {
+writes_a_row_or_a_copy :: fn(rows: Cfg[]) -> void {
     c := CFG
     if rows.len() > 0 {
         c = rows[0]

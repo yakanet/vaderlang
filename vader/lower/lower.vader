@@ -94,7 +94,7 @@ export begin_lowering :: fn(
 ///                       non-empty (use `lower_project` for the whole project).
 export lower_project_staged :: fn(
     loaded: LoadedProject, typed: TypedProject, evaluated: EvaluatedProject,
-    eager_modules: string[*], diags: Diagnostic[*],
+    eager_modules: string[], diags: Diagnostic[*],
 ) -> LoweredProject =
     finish_lowering(begin_lowering_of(loaded, typed, evaluated, eager_modules, diags), diags)
 

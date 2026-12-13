@@ -1,5 +1,5 @@
 module "snippet"
 
-export gen :: fn(xs: i32[*]) -> i32[*] {
+export gen :: fn(xs: i32[]) -> i32[*] {
     for x in xs { yield x }
 }

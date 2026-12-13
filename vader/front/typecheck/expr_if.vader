@@ -32,8 +32,8 @@ AST :: import "toolchain/ast"
 /// @param values  the expression each branch gives, in source order.
 /// @param types   the branches' types, in the same order.
 join_branch_types :: fn(
-    values: AST.Expr[*],
-    types: Type[*],
+    values: AST.Expr[],
+    types: Type[],
     typed: TypedProgram,
     diags: Diagnostic[*],
 ) -> Type {

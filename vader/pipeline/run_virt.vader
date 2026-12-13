@@ -28,7 +28,7 @@ VM :: import "vader/vm"
 export run_virt_text :: fn(
     text: string,
     path: Path,
-    forward: string[*],
+    forward: string[],
     io: VM.ProgramIo | null,
     sources: string[] = [],
 ) -> i32 {

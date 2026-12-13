@@ -471,7 +471,7 @@ entry_args :: fn(
 /// @param host_argv  forwarded CLI argv for a one-parameter `main`.
 /// @return           `Ok(value)` when `main` returns ; the `Trap` of any VM-level
 ///                   error otherwise.
-export exec :: fn(state: VmState, host_argv: string[*]) -> VmResult = exec_entry(state, state.main_index, host_argv, null, false, null)
+export exec :: fn(state: VmState, host_argv: string[]) -> VmResult = exec_entry(state, state.main_index, host_argv, null, false, null)
 
 /// Run the fn named `mangled` as the entry: used by `vader test` to run each
 /// test in isolation. A `Trap` (e.g. a failed `assert`) is the test failure ;
@@ -606,7 +606,7 @@ field_valtype :: fn(types: bc.BcType[], type_index: i32) -> bc.ValType {
 ///                     comes from `prepare_debug`.
 /// @return             the exit code, or the trap that stopped the run.
 export exec_entry :: fn(
-    state: VmState, entry_index: i32, host_argv: string[*], capture: Value[*] | null, is_comptime: bool,
+    state: VmState, entry_index: i32, host_argv: string[], capture: Value[*] | null, is_comptime: bool,
     debug: DebugController | null,
 ) -> VmResult {
     // The program run before in the process has ended. Its slots stayed bound for
@@ -627,7 +627,7 @@ without_frames :: fn(outcome: VmResult | StackOverflow) -> VmResult {
 // `exec_entry`, a call past `MAX_FRAME_DEPTH` keeping the call stack. The entry
 // takes `given` when the host passes its arguments, the command line otherwise.
 run_entry :: fn(
-    state: VmState, entry_index: i32, host_argv: string[*], capture: Value[*] | null, is_comptime: bool,
+    state: VmState, entry_index: i32, host_argv: string[], capture: Value[*] | null, is_comptime: bool,
     debug: DebugController | null, given: Value[*] | null = null,
 ) -> VmResult | StackOverflow {
     if entry_index < 0 || i64(entry_index) >= state.bc.functions.len() {

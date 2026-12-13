@@ -8,9 +8,9 @@ module "snippet"
 import "std/task"
 
 // Reads the words only.
-count :: fn(words: string[*]) -> i64 = words.len()
+count :: fn(words: string[]) -> i64 = words.len()
 
-count_later :: fn(words: string[*]) -> Task<i64> = launch(() -> count(words))
+count_later :: fn(words: string[]) -> Task<i64> = launch(() -> count(words))
 
 main :: fn() -> i32 {
     words: string[*]: ["a"]
