@@ -12941,6 +12941,7 @@ bool vader_core_types$is_char(void* l0);
 bool vader_core_types$is_core_struct(void* l0, vader_string_t l1);
 bool vader_core_types$is_core_trait(void* l0, vader_string_t l1);
 bool vader_core_types$is_counting_type(void* l0);
+bool vader_core_types$is_dynamic_or_fixed_array(void* l0);
 bool vader_core_types$is_empty_substitution(void* l0);
 bool vader_core_types$is_extern_source(void* l0);
 bool vader_core_types$is_float_name(vader_string_t l0);
@@ -12971,6 +12972,7 @@ bool vader_core_types$may_share_tag(void* l0);
 bool vader_core_types$mentions_infer_var(void* l0, int32_t l1);
 void* vader_core_types$mk_array(void* l0);
 void* vader_core_types$mk_distinct(void* l0, void* l1);
+void* vader_core_types$mk_dynamic_array(void* l0);
 void* vader_core_types$mk_fn(void* l0, void* l1, void* l2);
 void* vader_core_types$mk_fn_drop_self(void* l0);
 void* vader_core_types$mk_primitive(vader_string_t l0);
@@ -12994,6 +12996,8 @@ void* vader_core_types$refinement_of(void* l0);
 vader_string_t vader_core_types$representation_name(void* l0);
 void* vader_core_types$representation_of(void* l0);
 void* vader_core_types$scalar_backing(void* l0);
+void* vader_core_types$slices_within(void* l0);
+void* vader_core_types$slices_within_each(void* l0);
 int64_t vader_core_types$slot_byte_align(void* l0);
 int64_t vader_core_types$slot_byte_size(void* l0);
 void* vader_core_types$storage_integer(void* l0);
@@ -13683,6 +13687,8 @@ vader_box_t vader_fn_tramp_toolchain_protocol$write_type_param(void* env, vader_
 extern vader_fn_t vader_fn_static_toolchain_protocol$write_type_param;
 vader_box_t vader_fn_tramp_toolchain_protocol$write_variant(void* env, vader_box_t a0, vader_box_t a1);
 extern vader_fn_t vader_fn_static_toolchain_protocol$write_variant;
+vader_box_t vader_fn_tramp_vader_core_types$is_dynamic_or_fixed_array(void* env, vader_box_t a0);
+extern vader_fn_t vader_fn_static_vader_core_types$is_dynamic_or_fixed_array;
 vader_box_t vader_fn_tramp_vader_core_types$is_free_numeric(void* env, vader_box_t a0);
 extern vader_fn_t vader_fn_static_vader_core_types$is_free_numeric;
 vader_box_t vader_fn_tramp_vader_core_types$mk_struct(void* env, vader_box_t a0, vader_box_t a1);
@@ -13861,7 +13867,7 @@ void* toolchain_stage$BuildFiles$list_folder$$dispatch(vader_box_t recv, vader_b
 
 #include "bootstrap.imports.h"
 
-#define VADER_COMPTIME_ATOM_COUNT 4022u
+#define VADER_COMPTIME_ATOM_COUNT 4026u
 
 extern const vader_array_t vader_data_0;
 extern const vader_array_t vader_data_1;
