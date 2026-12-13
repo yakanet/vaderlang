@@ -61,9 +61,9 @@ string 32 "@"
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=9 param_types=3 param_c_out= param_by_address= (string) -> ref
 import 1 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=3 param_types=9 param_c_out= param_by_address= (ref) -> string
 import 2 current_os std_core$Runtime$current_os service=current_os result_type=6 () -> u8
-import 3 extern :write system_posix$write$extern_import headers=<unistd.h> result_type=4 param_types=2,9,23 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
-import 4 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=2 result_c_type=int32_t () -> i32
-import 5 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe headers=vader.h result_type=1 () -> void
+import 3 extern :write system_posix$write$extern_import result_type=4 param_types=2,9,23 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 4 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
+import 5 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 13 std_core$Display
 impl 17 std_core$Display
 impl 24 std_core$Display

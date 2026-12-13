@@ -273,7 +273,8 @@ mirror_headers :: fn(d: LoweredStructDecl, libraries: Map<i64, CLibrary>) -> str
     if decl !is StructDecl {
         return []
     }
-    return headers_of(libraries[decl.id])
+    library :: libraries[decl.id] else return []
+    return library.headers
 }
 
 make_extern_decl :: fn(d: LoweredFnDecl, lp: LoweredProject) -> CFGExternDecl {
@@ -294,7 +295,6 @@ make_extern_decl :: fn(d: LoweredFnDecl, lp: LoweredProject) -> CFGExternDecl {
         .origin           = d.origin,
         .extern_name      = meta.extern_name,
         .is_extern        = meta.is_extern,
-        .c_headers        = headers_of(library),
         .c_variadic_fixed = meta.c_variadic_fixed,
         .library,
         .wasm_interface   = interface,
@@ -313,15 +313,6 @@ of_declaration :: fn<T>(d: LoweredFnDecl, by_declaration: Map<i64, T>) -> T | nu
         return by_declaration[decl.id]
     }
     return null
-}
-
-// The headers `library` lists, none without a library: a mirror's may be
-// unknown, and a function of a component interface has none.
-headers_of :: fn(library: CLibrary | null) -> string[] {
-    if library == null {
-        return []
-    }
-    return library.headers
 }
 
 /// Convert one body-having `LoweredFnDecl` into a `CFGFunction`.

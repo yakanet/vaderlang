@@ -345,11 +345,6 @@ write_imports :: fn(sb: StringBuilder, imports: BcImport[]) -> void {
         // instead of `kernel32`, so every `.virt` re-read failed on Windows
         // while the direct run worked.
         lib :: library_prefix(imp)
-        // The headers that declare the prototype. Same reason as the library:
-        // without them a `.virt` re-read includes no header. Written BEFORE
-        // the signature: `front/virt::parse_signature_bc` reads the return type
-        // to the end of the line, so a trailing field lands inside it.
-        headers :: headers_attribute(imp.c_headers)
         // The fixed-argument count of a VARIADIC callee. Read back without it, a
         // `...` import calls through a non-variadic cast again: the
         // exact silent corruption the marker exists to stop.
@@ -403,8 +398,11 @@ write_imports :: fn(sb: StringBuilder, imports: BcImport[]) -> void {
         } else {
             "result_c_type=${c_type_token(imp.result_c_type)} "
         }
-        // What a native build adds for the library (`native_flags`): a `.virt`
-        // rebuilt into a binary links what the source build would have.
+        // The headers that declare the prototype, and what a native build adds
+        // for the library (`native_flags`): a `.virt` rebuilt into a binary
+        // includes and links what the source build would have. Written BEFORE
+        // the signature, as every attribute: `front/virt::parse_signature_bc`
+        // reads the return type to the end of the line.
         li :: library_attributes(imp.library)
         // The member of `Intrinsic` or `Runtime` an import calls: a `.virt`
         // re-read has no other way to tell.
@@ -414,7 +412,7 @@ write_imports :: fn(sb: StringBuilder, imports: BcImport[]) -> void {
         // source build does.
         bl :: if imp.blocking { "blocking " } else { "" }
         interface :: interface_attributes(imp)
-        attributes :: "${im}${sv}${va}${headers}${rt}${pt}${pm}${pa}${pr}${ct}${rc}${bl}${li}${interface}"
+        attributes :: "${im}${sv}${va}${rt}${pt}${pm}${pa}${pr}${ct}${rc}${bl}${li}${interface}"
         sb.append("import ${i} ${prefix}${lib}${imp.extern_name} ${imp.mangled_name} ${attributes}")
         write_signature(sb, imp.signature)
         sb.append("\n")
@@ -488,13 +486,15 @@ service_attribute :: fn(service: RuntimeService | null) -> string {
 }
 
 // The `library_*` attributes of an import whose declaration names a `CLibrary`,
-// `""` for none. Its name is the `<lib>:` prefix already, and its headers are
-// `headers=`.
+// `""` for none. Its name is the `<lib>:` prefix already.
 library_attributes :: fn(library: CLibrary | null) -> string {
     if library == null {
         return ""
     }
     sb :: StringBuilder {}
+    if library.headers.len() > 0 {
+        sb.append("library_headers=${path_tokens(library.headers)} ")
+    }
     if library.include != "" {
         sb.append("library_include=${path_token(library.include)} ")
     }
@@ -505,15 +505,6 @@ library_attributes :: fn(library: CLibrary | null) -> string {
         sb.append("library_system=${path_tokens(library.system)} ")
     }
     return sb.to_string()
-}
-
-// The `headers=` attribute of an import whose prototype headers own, `""` for
-// none.
-headers_attribute :: fn(headers: string[]) -> string {
-    if headers.len() == 0 {
-        return ""
-    }
-    return "headers=${path_tokens(headers)} "
 }
 
 /// Render per-parameter flags as a comma-separated run of `0` / `1`.

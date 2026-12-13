@@ -154,24 +154,24 @@ import 1 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_strin
 import 2 panic std_core$Runtime$panic service=panic result_type=1 param_types=6 param_c_out= param_by_address= (string) -> void
 import 3 current_os std_core$Runtime$current_os service=current_os result_type=11 () -> u8
 import 4 comptime_working_directory std_core$Runtime$comptime_working_directory service=comptime_working_directory result_type=13 () -> any
-import 5 extern :opendir system_posix$opendir$extern_import headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> result_type=15 param_types=6 param_c_out= param_by_address= (string) -> any
-import 6 extern :closedir system_posix$closedir$extern_import headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> result_type=2 param_types=15 param_c_out= param_by_address= (any) -> i32
-import 7 extern :readdir system_posix$readdir$extern_import headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> result_type=50 param_types=15 param_c_out= param_by_address= (any) -> any
-import 8 extern :open system_posix$open variadic=2 headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> result_type=2 param_types=6,2,2 param_c_out= param_by_address= (string,i32,i32) -> i32
-import 9 extern :vader_dirent_name system_posix$vader_dirent_name headers=vader.h result_type=6 param_types=16 param_c_out= param_by_address= (pointer) -> string
-import 10 extern :vader_dirent_type system_posix$vader_dirent_type headers=vader.h result_type=2 param_types=16 param_c_out= param_by_address= result_c_type=int32_t (pointer) -> i32
-import 11 extern :stat system_posix$stat headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> result_type=2 param_types=6,30 param_c_out=0,1 param_by_address=0,1 (string,ref) -> i32
-import 12 extern :lstat system_posix$lstat headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> result_type=2 param_types=6,30 param_c_out=0,1 param_by_address=0,1 (string,ref) -> i32
-import 13 extern :fstat system_posix$fstat headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> result_type=2 param_types=2,30 param_c_out=0,1 param_by_address=0,1 (i32,ref) -> i32
-import 14 extern :read system_posix$read$extern_import headers=<unistd.h> result_type=4 param_types=2,10,53 param_c_out=0,1,0 param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
-import 15 extern :write system_posix$write$extern_import headers=<unistd.h> result_type=4 param_types=2,10,53 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
-import 16 extern :close system_posix$close headers=<unistd.h> result_type=2 param_types=2 param_c_out= param_by_address= (i32) -> i32
-import 17 extern :lseek system_posix$lseek headers=<unistd.h> result_type=4 param_types=2,4,2 param_c_out= param_by_address= param_c_types=,off_t, result_c_type=off_t (i32,i64,i32) -> i64
-import 18 extern :unlink system_posix$unlink headers=<unistd.h> result_type=2 param_types=6 param_c_out= param_by_address= (string) -> i32
-import 19 extern :rmdir system_posix$rmdir headers=<unistd.h> result_type=2 param_types=6 param_c_out= param_by_address= (string) -> i32
-import 20 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=2 result_c_type=int32_t () -> i32
-import 21 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe headers=vader.h result_type=1 () -> void
-import 22 extern :getenv system_libc$getenv headers=<stdio.h>,<stdlib.h> result_type=13 param_types=6 param_c_out= param_by_address= (string) -> any
+import 5 extern :opendir system_posix$opendir$extern_import result_type=15 param_types=6 param_c_out= param_by_address= library_headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> (string) -> any
+import 6 extern :closedir system_posix$closedir$extern_import result_type=2 param_types=15 param_c_out= param_by_address= library_headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> (any) -> i32
+import 7 extern :readdir system_posix$readdir$extern_import result_type=50 param_types=15 param_c_out= param_by_address= library_headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> (any) -> any
+import 8 extern :open system_posix$open variadic=2 result_type=2 param_types=6,2,2 param_c_out= param_by_address= library_headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> (string,i32,i32) -> i32
+import 9 extern :vader_dirent_name system_posix$vader_dirent_name result_type=6 param_types=16 param_c_out= param_by_address= library_headers=vader.h (pointer) -> string
+import 10 extern :vader_dirent_type system_posix$vader_dirent_type result_type=2 param_types=16 param_c_out= param_by_address= result_c_type=int32_t library_headers=vader.h (pointer) -> i32
+import 11 extern :stat system_posix$stat result_type=2 param_types=6,30 param_c_out=0,1 param_by_address=0,1 library_headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> (string,ref) -> i32
+import 12 extern :lstat system_posix$lstat result_type=2 param_types=6,30 param_c_out=0,1 param_by_address=0,1 library_headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> (string,ref) -> i32
+import 13 extern :fstat system_posix$fstat result_type=2 param_types=2,30 param_c_out=0,1 param_by_address=0,1 library_headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> (i32,ref) -> i32
+import 14 extern :read system_posix$read$extern_import result_type=4 param_types=2,10,53 param_c_out=0,1,0 param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 15 extern :write system_posix$write$extern_import result_type=4 param_types=2,10,53 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 16 extern :close system_posix$close result_type=2 param_types=2 param_c_out= param_by_address= library_headers=<unistd.h> (i32) -> i32
+import 17 extern :lseek system_posix$lseek result_type=4 param_types=2,4,2 param_c_out= param_by_address= param_c_types=,off_t, result_c_type=off_t library_headers=<unistd.h> (i32,i64,i32) -> i64
+import 18 extern :unlink system_posix$unlink result_type=2 param_types=6 param_c_out= param_by_address= library_headers=<unistd.h> (string) -> i32
+import 19 extern :rmdir system_posix$rmdir result_type=2 param_types=6 param_c_out= param_by_address= library_headers=<unistd.h> (string) -> i32
+import 20 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
+import 21 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
+import 22 extern :getenv system_libc$getenv result_type=13 param_types=6 param_c_out= param_by_address= library_headers=<stdio.h>,<stdlib.h> (string) -> any
 impl 20 std_io$Reader
 impl 20 std_io$Writer
 impl 5 std_core$Error

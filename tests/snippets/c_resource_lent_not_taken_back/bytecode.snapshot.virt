@@ -19,14 +19,14 @@ string 3 "shared taken back"
 string 4 "\n"
 string 5 ""
 string 6 "helper.h"
-import 0 extern :counter_new snippet$counter_new$extern_import headers=helper.h result_type=5 param_types=2 param_c_out= param_by_address= (i32) -> any
-import 1 extern :counter_shared snippet$counter_shared$extern_import headers=helper.h result_type=5 () -> any
-import 2 extern :counter_next snippet$counter_next$extern_import headers=helper.h result_type=2 param_types=5 param_c_out= param_by_address= (any) -> i32
-import 3 extern :counter_close snippet$counter_close$extern_import headers=helper.h result_type=1 param_types=5 param_c_out= param_by_address= (any) -> void
+import 0 extern :counter_new snippet$counter_new$extern_import result_type=5 param_types=2 param_c_out= param_by_address= library_headers=helper.h (i32) -> any
+import 1 extern :counter_shared snippet$counter_shared$extern_import result_type=5 library_headers=helper.h () -> any
+import 2 extern :counter_next snippet$counter_next$extern_import result_type=2 param_types=5 param_c_out= param_by_address= library_headers=helper.h (any) -> i32
+import 3 extern :counter_close snippet$counter_close$extern_import result_type=1 param_types=5 param_c_out= param_by_address= library_headers=helper.h (any) -> void
 import 4 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=4 param_c_out= param_by_address= (string) -> ref
-import 5 extern :write system_posix$write$extern_import headers=<unistd.h> result_type=8 param_types=2,10,12 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
-import 6 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=2 result_c_type=int32_t () -> i32
-import 7 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe headers=vader.h result_type=1 () -> void
+import 5 extern :write system_posix$write$extern_import result_type=8 param_types=2,10,12 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 6 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
+import 7 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 3 std_core$Equals
 impl 7 std_core$ByteAccess
 export main 4

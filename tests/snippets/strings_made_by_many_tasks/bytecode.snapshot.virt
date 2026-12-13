@@ -71,9 +71,9 @@ import 10 mutex_lock std_core$Runtime$mutex_lock__std_runtime_scheduler_Mutex se
 import 11 mutex_unlock std_core$Runtime$mutex_unlock__std_runtime_scheduler_Mutex service=mutex_unlock result_type=1 param_types=15 param_c_out= param_by_address= (ref) -> void
 import 12 mutex_wait std_core$Runtime$mutex_wait__std_runtime_scheduler_Mutex service=mutex_wait result_type=1 param_types=15 param_c_out= param_by_address= (ref) -> void
 import 13 atomic_add std_core$Runtime$atomic_add__std_task_AtomicInt service=atomic_add result_type=6 param_types=16,6 param_c_out= param_by_address= (ref,i64) -> i64
-import 14 extern :write system_posix$write$extern_import headers=<unistd.h> result_type=6 param_types=4,12,30 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
-import 15 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=4 result_c_type=int32_t () -> i32
-import 16 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe headers=vader.h result_type=1 () -> void
+import 14 extern :write system_posix$write$extern_import result_type=6 param_types=4,12,30 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 15 extern :vader_last_errno system_runtime$vader_last_errno result_type=4 result_c_type=int32_t library_headers=vader.h () -> i32
+import 16 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 7 std_core$Display
 impl 5 std_core$ByteAccess
 impl 14 std_core$Display

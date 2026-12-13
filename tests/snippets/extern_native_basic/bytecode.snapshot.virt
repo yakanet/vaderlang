@@ -17,13 +17,13 @@ string 4 "\n"
 string 5 ""
 string 6 "helper.h"
 string 7 "<string.h>"
-import 0 extern :add_i32 snippet$add_i32 headers=helper.h,<string.h> result_type=2 param_types=2,2 param_c_out= param_by_address= (i32,i32) -> i32
-import 1 extern :strlen snippet$c_strlen headers=helper.h,<string.h> result_type=4 param_types=3 param_c_out= param_by_address= result_c_type=size_t (string) -> u64
-import 2 extern :strnlen snippet$c_strnlen headers=helper.h,<string.h> result_type=4 param_types=3,4 param_c_out= param_by_address= param_c_types=,size_t result_c_type=size_t (string,u64) -> u64
+import 0 extern :add_i32 snippet$add_i32 result_type=2 param_types=2,2 param_c_out= param_by_address= library_headers=helper.h,<string.h> (i32,i32) -> i32
+import 1 extern :strlen snippet$c_strlen result_type=4 param_types=3 param_c_out= param_by_address= result_c_type=size_t library_headers=helper.h,<string.h> (string) -> u64
+import 2 extern :strnlen snippet$c_strnlen result_type=4 param_types=3,4 param_c_out= param_by_address= param_c_types=,size_t result_c_type=size_t library_headers=helper.h,<string.h> (string,u64) -> u64
 import 3 bytes std_core$Runtime$bytes service=bytes result_type=8 param_types=3 param_c_out= param_by_address= (string) -> ref
-import 4 extern :write system_posix$write$extern_import headers=<unistd.h> result_type=6 param_types=2,8,4 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
-import 5 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=2 result_c_type=int32_t () -> i32
-import 6 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe headers=vader.h result_type=1 () -> void
+import 4 extern :write system_posix$write$extern_import result_type=6 param_types=2,8,4 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 5 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
+import 6 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 5 std_core$ByteAccess
 export main 0
 

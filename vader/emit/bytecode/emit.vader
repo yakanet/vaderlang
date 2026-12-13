@@ -73,7 +73,6 @@ reserve_cfg_extern :: fn(ext: CFGExternDecl, ctx: EmitterCtx) -> void {
         .is_extern = ext.is_extern,
         .intrinsic = import_intrinsic(ext.is_extern, ext.intrinsic),
         .service = import_service(ext.is_extern, ext.intrinsic),
-        .c_headers = ext.c_headers,
         .library = ext.library,
         .wasm_interface = ext.wasm_interface,
         .wit = ext.wit,

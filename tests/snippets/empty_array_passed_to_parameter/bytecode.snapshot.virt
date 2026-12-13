@@ -17,9 +17,9 @@ string 0 " "
 string 1 "\n"
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=2 param_types=7 param_c_out= param_by_address= (string) -> ref
 import 1 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=7 param_types=2 param_c_out= param_by_address= (ref) -> string
-import 2 extern :write system_posix$write$extern_import headers=<unistd.h> result_type=10 param_types=4,2,11 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
-import 3 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=4 result_c_type=int32_t () -> i32
-import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe headers=vader.h result_type=1 () -> void
+import 2 extern :write system_posix$write$extern_import result_type=10 param_types=4,2,11 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 3 extern :vader_last_errno system_runtime$vader_last_errno result_type=4 result_c_type=int32_t library_headers=vader.h () -> i32
+import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 9 std_core$ByteAccess
 export main 2
 

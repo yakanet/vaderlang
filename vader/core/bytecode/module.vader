@@ -218,9 +218,6 @@ export BcImport :: struct {
     /// The member of `Runtime` this import calls (`runtime_service`), which each
     /// backend serves ; null for any other import.
     service: RuntimeService | null = null
-    /// The headers that own the prototype: those of the `CLibrary` the
-    /// declaration names, empty for an import no library supplies.
-    c_headers: string[] = []
     /// The `CLibrary` the declaration names, as evaluated for the build target
     /// (`include` and `archives` resolved) ; null for none. What a native build
     /// adds to the compilation and the link for it (`native_flags`), and what
@@ -276,6 +273,15 @@ export undeclared_null_message :: fn(symbol: string) -> string =
 export library_name :: fn(imp: BcImport) -> string {
     library :: imp.library else return ""
     return library.name
+}
+
+/// The headers that declare the prototype of `imp`: those of its library,
+/// none for an import no library supplies.
+///
+/// @param imp  the import.
+export library_headers :: fn(imp: BcImport) -> string[] {
+    library :: imp.library else return []
+    return library.headers
 }
 
 /// The bundle a `CLibrary.system` entry names when it is an Apple framework

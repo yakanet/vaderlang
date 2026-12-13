@@ -91,7 +91,7 @@ listed_before :: fn(a: ListedExtern, b: ListedExtern) -> bool {
 // headers that declare it.
 extern_section :: fn(imp: BcImport, constant: LibraryConstant | null) -> string {
     owner :: library_owner(imp, constant)
-    return "${owner}: ${imp.c_headers.join(", ")}"
+    return "${owner}: ${library_headers(imp).join(", ")}"
 }
 
 // `constant` and the module declaring it, then the library it opens or links.
@@ -199,17 +199,14 @@ listed_extern :: fn(
 test_dump_externs_groups_by_constant_and_headers :: fn() -> void {
     write :: BcImport {
         ...listed_extern("write", r"posix$write", [.I32, .I64], ["fd", "count"], .I64),
-        .c_headers = ["<unistd.h>"],
         .library = CLibrary { .name = "", .headers = ["<unistd.h>"] },
     }
     sleep :: BcImport {
         ...listed_extern("Sleep", r"windows$sleep", [.U32], ["ms"], .Void),
-        .c_headers = ["<windows.h>"],
         .library = CLibrary { .name = "kernel32", .headers = ["<windows.h>"] },
     }
     errno :: BcImport {
         ...listed_extern("last_errno", r"rt$last_errno", [], [], .I32),
-        .c_headers = ["vader.h"],
         .library = CLibrary { .name = "", .headers = ["vader.h"] },
     }
     constants :: Map<string, LibraryConstant> {}
@@ -247,7 +244,7 @@ test_dump_externs_comments_the_variadic_arguments :: fn() -> void {
     parameters: ValType[]: [.I32, .U64, .Pointer]
     ioctl :: BcImport {
         ...listed_extern("ioctl", r"posix$ioctl", parameters, ["fd", "request", "arg"], .I32),
-        .c_headers = ["<sys/ioctl.h>"],
+        .library = CLibrary { .name = "", .headers = ["<sys/ioctl.h>"] },
         .c_variadic_fixed = 2,
     }
     listing :: dump_externs([ioctl], [], Map<string, LibraryConstant> {})

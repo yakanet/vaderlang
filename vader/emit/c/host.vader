@@ -144,7 +144,7 @@ emit_foreign_declarations :: fn(
     headers: string[]: []
     for imp in imports {
         if imp.is_extern {
-            add_headers(headers, imp.c_headers)
+            add_headers(headers, library_headers(imp))
         }
     }
     // The C type of a mirror is declared by the headers of its own library, which
@@ -1613,7 +1613,6 @@ PROCESS_EXTERN :: BcImport {
         .param_names = [],
     },
     .is_extern = true,
-    .c_headers = ["vader.h"],
     .library = CLibrary { .name = "", .headers = ["vader.h"] },
 }
 
@@ -1631,7 +1630,6 @@ test_foreign_unit_of_an_extern_of_the_process_is_the_imports_header :: fn() -> v
 test_foreign_unit_of_an_extern_of_a_library_is_the_library_unit :: fn() -> void {
     raylib :: BcImport {
         ...PROCESS_EXTERN,
-        .c_headers = ["raylib.h"],
         .library = CLibrary { .name = "raylib", .headers = ["raylib.h"] },
     }
     assert_eq(foreign_unit_of(raylib), "_ffi_raylib")

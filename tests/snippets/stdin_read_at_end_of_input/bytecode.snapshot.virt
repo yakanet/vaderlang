@@ -50,10 +50,10 @@ data 0 structs 13 3 1 strref 19 u8 0d i32 00000000
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=8 param_types=3 param_c_out= param_by_address= (string) -> ref
 import 1 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=3 param_types=8 param_c_out= param_by_address= (ref) -> string
 import 2 wait_for std_core$Runtime$wait_for service=wait_for result_type=6 param_types=5,2,5,6 param_c_out= param_by_address= (i64,i32,i64,bool) -> bool
-import 3 extern :read system_posix$read$extern_import headers=<unistd.h> result_type=5 param_types=2,8,18 param_c_out=0,1,0 param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
-import 4 extern :write system_posix$write$extern_import headers=<unistd.h> result_type=5 param_types=2,8,18 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
-import 5 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=2 result_c_type=int32_t () -> i32
-import 6 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe headers=vader.h result_type=1 () -> void
+import 3 extern :read system_posix$read$extern_import result_type=5 param_types=2,8,18 param_c_out=0,1,0 param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 4 extern :write system_posix$write$extern_import result_type=5 param_types=2,8,18 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 5 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
+import 6 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 4 std_core$ByteAccess
 impl 9 std_core$Equals
 impl 13 std_core$Error

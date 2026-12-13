@@ -127,9 +127,9 @@ import 17 atomic_store std_core$Runtime$atomic_store__std_task_AtomicBool servic
 import 18 atomic_add std_core$Runtime$atomic_add__std_task_AtomicInt service=atomic_add result_type=8 param_types=27,8 param_c_out= param_by_address= (ref,i64) -> i64
 import 19 panic std_core$Runtime$panic service=panic result_type=1 param_types=2 param_c_out= param_by_address= (string) -> void
 import 20 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=2 param_types=21 param_c_out= param_by_address= (ref) -> string
-import 21 extern :write system_posix$write$extern_import headers=<unistd.h> result_type=8 param_types=4,21,9 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t (i32,ref,u64) -> i64
-import 22 extern :vader_last_errno system_runtime$vader_last_errno headers=vader.h result_type=4 result_c_type=int32_t () -> i32
-import 23 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe headers=vader.h result_type=1 () -> void
+import 21 extern :write system_posix$write$extern_import result_type=8 param_types=4,21,9 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 22 extern :vader_last_errno system_runtime$vader_last_errno result_type=4 result_c_type=int32_t library_headers=vader.h () -> i32
+import 23 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 10 std_core$Display
 impl 20 std_core$Display
 impl 5 std_core$Display
