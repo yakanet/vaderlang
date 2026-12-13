@@ -12,6 +12,10 @@ replaces.
 room too, and the VM's views are slices of the host's arrays, so
 `detach_array_view` is gone.
 
+**Amended by
+[0222](0222-an-array-grows-has-a-fixed-length-or-views-another.md)
+(2026-12-13)**: a slice is a `T[]`, which never grows, so no push detaches it.
+
 ## Context
 
 The two backends disagreed on `arr[r]`. The native runtime returned a second

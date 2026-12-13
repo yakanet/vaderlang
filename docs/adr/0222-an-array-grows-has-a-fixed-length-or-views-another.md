@@ -1,0 +1,51 @@
+# 0222: An array grows, has a fixed length, or views another
+
+## Status
+
+Accepted (2026-12-13). Amends
+[0108](0108-a-slice-shares-its-parents-buffer-and-a-push-detaches-it.md): a slice
+no longer grows, so its first push detaches nothing.
+
+## Context
+
+One array type, `T[]`, served every use: a buffer a function fills, a table of
+known length, a view on part of another array. Nothing in a signature said which.
+A function that only read its argument looked like one that pushed into it, a
+push on a slice silently gave it a buffer of its own (0108), and a C mirror had
+no way to say that a member holds `N` elements in place (`struct dirent`).
+
+## Decision
+
+- **Three kinds, one representation.** `T[*]` grows, `T[N]` holds `N` elements,
+  `T[]` views the elements of an array. All three are the same header over a
+  buffer at run time, so a conversion costs nothing.
+- **The kinds mix in one direction.** A `T[*]` or a `T[N]` goes where a `T[]` is
+  expected; the other way is an error. `push`, `push_all`, `remove_last`,
+  `drop_last` and `clear` take a `T[*]`.
+- **A slice writes its elements and never grows.** `arr[r]` is a `T[]`; a write
+  through it reaches the array it views. Refusing the write as well was weighed
+  and dropped: the readers that fill a sub-range of a buffer (`read_into`) need it,
+  and a growing view was the only case that changed meaning silently.
+- **A literal alone has its own length.** `[1, 2, 3]` is an `i32[3]`; a slot says
+  `T[*]` to make it grow. A homogeneous tuple as the default was weighed and
+  dropped: it reads as `t.0` and converts to no slice.
+- **Two kinds of one array meet in the slice**, wherever a value may be either:
+  the arms of an `if`, a type parameter bound by both. Strict inference, the
+  first binding winning, was weighed and dropped: the order of the arguments
+  would decide whether `assert_eq([1, 2], xs)` compiles. The slot a call's
+  result fills decides over its arguments, and a literal argument takes the
+  growing parameter it is solved to.
+- **An impl on an array is written on `T[]`** and serves the three kinds: one on
+  `T[*]` or `T[N]` is refused, so a trait is never looked up per kind.
+
+## Consequences
+
+- Read-only parameters across the tree take `T[]`, `main` and `build` included;
+  `std` exposes the growing operations on `T[*]` alone.
+- The VM holds a guest slice as a value of its own beside the owned array, since
+  its own owned arrays grow.
+- A function is not contravariant on the kind: a `fn(i32[*])` does not go where a
+  `fn(i32[])` is expected, so a `build` written over `string[*]` no longer fits
+  the driver's entry.
+- Still to come: `T[N]` in place in a C mirror. A `T[N]` elsewhere stays a
+  reference, like the other two kinds.

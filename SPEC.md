@@ -892,36 +892,42 @@ greeting.byte_at(1)               // 195, the first byte of é
 ### Arrays
 
 ```vader
-xs :: [10, 20, 30, 40]
-same :: xs                // the same array: an array is a reference
-same[0] = 11              // xs is [11, 20, 30, 40]
-copy :: xs.clone()        // a fresh array
+xs: i32[*]: [10, 20, 30, 40]   // an array that grows
+same :: xs                     // the same array: an array is a reference
+same[0] = 11                   // xs is [11, 20, 30, 40]
+copy :: xs.clone()             // a fresh array
 
 h: Hour: 3
-xs[h]                     // 40: any integer type indexes, a range too
-xs[4]                     // stops the program: 4 is outside 0..<4
+xs[h]                          // 40: any integer type indexes, a range too
+xs[4]                          // stops the program: 4 is outside 0..<4
 
-part :: xs[1..<3]         // [20, 30]: a view on xs
-part[0] = 21              // xs is [11, 21, 30, 40]
-part.push(50)             // part is [21, 30, 50], an array of its own
-part[0] = 0               // xs is still [11, 21, 30, 40]
-xs[2..<99]                // [30, 40]: the bounds are clamped
+part :: xs[1..<3]              // [20, 30]: a view on xs
+part[0] = 21                   // xs is [11, 21, 30, 40]
+xs[2..<99]                     // [30, 40]: the bounds are clamped
 
 view :: xs[0..<4]
-xs.remove_last()          // xs is [11, 21, 30]
-xs.push(0)                // xs is [11, 21, 30, 0], an array of its own
-view[3]                   // still 40
+xs.remove_last()               // xs is [11, 21, 30]
+xs.push(0)                     // xs is [11, 21, 30, 0]
+view[3]                        // still 40
+
+pair :: [1, 2]                 // an i32[2]: a literal alone has its own length
 ```
 
-- `T[]` is a view on an array whose length is known at run time: it reads and writes the elements, and never grows. `i32[][]` is a view on `i32` arrays.
-- `T[*]` is an array that grows, and `T[N]`, for an integer literal `N`, an array of `N` elements: `u8[256]`. Each suffix applies to what stands on its left, so `i32[2][*]` is a growing array of `i32[2]`.
-- A `T[*]` or a `T[N]` goes where a `T[]` is expected, as a view on its elements: a function that takes an `i32[]` reads both. The other way is an error, as is a `T[N]` where another length is expected.
-- A literal takes the length of a `T[N]` it initialises, and it is an error when its element count differs: `a: i32[3]: [1, 2]` is rejected. A literal whose slot gives no type has its own length: `xs :: [1, 2, 3]` is an `i32[3]`, and `xs: i32[*]: [1, 2, 3]` one that grows.
-- Two kinds of one array meet in the slice: the arms of an `if`, and a type parameter bound by both (`pick(xs, PAIR)`, with `xs: i32[*]` and `PAIR :: [1, 2]`, binds `T` to `i32[]`).
-- `push`, `push_all`, `remove_last` and `clear` take a `T[*]`. A fresh array is one: `clone()`, `collect()`, `[x] * n`, `a + b`.
+An array has one of three kinds, written after its element type:
+
+- `T[*]` is an array that grows: `push`, `push_all`, `remove_last`, `drop_last` and `clear` take one. A fresh array is one: `clone()`, `collect()`, `[x] * n`, `a + b`.
+- `T[N]`, for an integer literal `N`, has `N` elements: `u8[256]`. A literal alone is one, of its own length, and `xs: i32[*]: [1, 2, 3]` makes it grow. A literal that initialises a `T[N]` holds `N` elements: `a: i32[3]: [1, 2]` is an error.
+- `T[]` is a slice, a view on the elements of an array: it reads and writes them, and never grows. `arr[r]`, for a range `r` of any integer type, is a slice of `arr`; its bounds, read as `i64`, are clamped at 0 and at the length.
+
+The kinds mix in one direction:
+
+- A `T[*]` or a `T[N]` goes where a `T[]` is expected, so a function that only reads an array, or writes its elements, takes a `T[]`. The other way is an error, as is a `T[N]` where another length is expected.
+- `clone()` gives an array of its own, which grows, from any kind.
+- Two kinds of one array meet in the slice: the arms of an `if`, and a type parameter bound by both (`pick(xs, PAIR)`, with `xs: i32[*]` and `PAIR :: [1, 2]`, binds `T` to `i32[]`). The slot a call's result fills decides over its arguments.
+- Each suffix applies to what stands on its left: `i32[2][*]` is a growing array of `i32[2]`, and `i32[][]` a view on `i32` arrays.
 - An impl on an array is written on `T[]` and serves the three kinds; one on a `T[*]` or a `T[N]` is an error.
-- A push never changes an element another array reads. The first push to a slice, or to an array that was sliced and has since shrunk (`remove_last`, `clear`), gives it elements of its own: its writes stop reaching the other.
-- `arr[r]`, for a range `r` of any integer type, is a slice of `arr`; its bounds, read as `i64`, are clamped at 0 too, and `arr[r].clone()` gives an independent copy.
+
+A slice and the array it views see each other's writes. When that array shrinks (`remove_last`, `clear`), the slice keeps every element it was made over, and the array's next push writes elements of its own.
 
 ```vader
 a: i32 | string[*]: 5             // an i32, or an array of strings
@@ -961,8 +967,8 @@ A fresh literal is built with the slot's element type, so `xs: (i32 | string)[*]
 A module constant is frozen (§5 *Frozen values*): nothing can write it. A module keeps its state in a `@singleton` function (§12).
 
 ```vader
-DIGITS: string[*]: ["0", "1", "2"]   // frozen, built at compile time
-LIMITS :: [10, 20, 30]              // same storage, inferred
+DIGITS :: ["0", "1", "2"]           // a string[3], frozen, built at compile time
+LIMITS: i32[*]: [10, 20, 30]        // frozen all the same: it never grows
 
 @singleton
 counts :: fn() -> i32[*] = [0, 0, 0] // state: one instance, built on first call
@@ -1004,7 +1010,7 @@ grid :: 3.filled(() -> [])                     // UFCS on the count reads fine t
 #### Mutation methods
 
 ```vader
-dst :: [1, 2]
+dst: i32[*]: [1, 2]
 dst.push_all([3, 4])              // [1, 2, 3, 4]
 [7, 8, 9].copy_to(0, dst, 1, 2)   // [1, 7, 8, 4]: 2 elements, from index 0 to index 1
 dst.copy_to(0, dst, 1, 2)         // [1, 1, 7, 4]: the two ranges may overlap
@@ -1015,10 +1021,10 @@ dst.remove_last()                 // null: dst is empty
 
 buf: u8[*]: []
 buf.push_all("hé".bytes())        // [104, 195, 169]: a string's bytes may be read
-"hé".bytes().clear()              // error: a string's bytes cannot be written
+"hé".bytes()[0] = 72              // error: a string's bytes cannot be written
 ```
 
-Besides `push(v)`, arrays have:
+Besides `push(v)`, an array that grows has `push_all`, `remove_last`, `drop_last` and `clear`; `copy_to` writes into any kind:
 
 | Method | Effect |
 |---|---|

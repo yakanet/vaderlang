@@ -306,10 +306,10 @@ reallocate. Their slots past the length stay uninitialised until a push writes
 them: the collector reads a buffer's slots only up to its own `length`.
 
 **A slice** `arr[r]` is a second header over the same buffer, with its own
-`offset` and `length`. A write through it reaches the parent, while its first push
-detaches it into a buffer of its own, since a slice is created with a capacity
-equal to its length
+`offset` and `length`, and a capacity equal to its length
 ([ADR 0108](adr/0108-a-slice-shares-its-parents-buffer-and-a-push-detaches-it.md)).
+A write through it reaches the parent. It never grows: its type, `T[]`, takes no
+`push`. The VM holds a slice as a value of its own over the parent's elements.
 
 A header writes in place only the slots between its length and its capacity, which
 no other header sees. Slicing marks a heap buffer as shared, and a header that pops
