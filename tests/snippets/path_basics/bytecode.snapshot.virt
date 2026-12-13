@@ -13,7 +13,8 @@ type 10 array 2
 type 11 array 8
 type 12 union any 5,0
 type 13 scalar u64
-type 14 struct std_string__builder$StringBuilder { parts:10 }
+type 14 struct std_string__builder$StringBuilder { parts:15 }
+type 15 array* 2 10
 string 0 "="
 string 1 "src/parser/expr.ts"
 string 2 "path"
@@ -1568,7 +1569,7 @@ fn 31 std_path$normalize_on (string,u8) -> string
         local.set 12   ; $sub_checked_36
         local.get 5   ; kept
         local.get 12   ; $sub_checked_36
-        array.get 10   ; string[]
+        array.get 15   ; string[*]
         ref.cast 2   ; string
         string.const 39   ; ".."
         string.ne
@@ -1646,7 +1647,7 @@ fn 31 std_path$normalize_on (string,u8) -> string
       end $L15
       local.get 5   ; kept
       local.get 2   ; n
-      array.get 10   ; string[]
+      array.get 15   ; string[*]
       ref.cast 2   ; string
       local.set 9   ; segment
       local.get 14   ; out
@@ -2170,7 +2171,7 @@ fn 45 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
     local.get 0   ; arg 0
     struct.get 14 0   ; std_string__builder$StringBuilder.parts
     i32.const 0
-    array.get 10   ; string[]
+    array.get 15   ; string[*]
     ref.cast 2   ; string
     return
   end $L1
@@ -2195,7 +2196,7 @@ fn 45 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
     if $L3 void
       local.get 4   ; __for_arr_0
       local.get 6   ; __for_i_2
-      array.get 10   ; string[]
+      array.get 15   ; string[*]
       ref.cast 2   ; string
       local.set 7   ; p
       local.get 2   ; buf
@@ -2244,7 +2245,7 @@ fn 46 std_string__builder$byte_len (ref) -> i64
     if $L1 void
       local.get 2   ; __for_arr_0
       local.get 4   ; __for_i_2
-      array.get 10   ; string[]
+      array.get 15   ; string[*]
       ref.cast 2   ; string
       string.byte_len
       local.set 5   ; $call_12

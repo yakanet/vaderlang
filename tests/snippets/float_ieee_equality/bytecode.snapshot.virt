@@ -21,6 +21,8 @@ type 18 scalar u64
 type 19 scalar f32
 type 20 scalar char
 type 21 array 12
+type 22 array* 2 11
+type 23 array[1] 2 11
 string 0 "zero"
 string 1 "other"
 string 2 "union    : "

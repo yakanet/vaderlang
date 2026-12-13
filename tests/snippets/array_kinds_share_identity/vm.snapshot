@@ -1,0 +1,9 @@
+# stdout
+bytes 3
+bytes 3
+bytes 2
+string
+ints 1
+held as a slice of 3
+# exit
+0

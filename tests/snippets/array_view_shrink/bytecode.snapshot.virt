@@ -2,15 +2,16 @@ module _main
 type 0 scalar null
 type 1 scalar void
 type 2 scalar i32
-type 3 array 4
-type 4 struct snippet$Node { v:2 }
-type 5 scalar string
-type 6 struct std_core$Buffer {  }
-type 7 scalar i64
-type 8 scalar u8
-type 9 array 8
-type 10 scalar bool
-type 11 scalar u64
+type 3 array* 5 4
+type 4 array 5
+type 5 struct snippet$Node { v:2 }
+type 6 scalar string
+type 7 struct std_core$Buffer {  }
+type 8 scalar i64
+type 9 scalar u8
+type 10 array 9
+type 11 scalar bool
+type 12 scalar u64
 string 0 " "
 string 1 ""
 string 2 "after clear:"
@@ -18,12 +19,12 @@ string 3 "after remove_last:"
 string 4 "owner after push:"
 string 5 "view after push:"
 string 6 "\n"
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=9 param_types=5 param_c_out= param_by_address= (string) -> ref
+import 0 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=6 param_c_out= param_by_address= (string) -> ref
 import 1 collect std_core$Runtime$collect service=collect result_type=1 () -> void
-import 2 extern :write system_posix$write$extern_import result_type=7 param_types=2,9,11 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 2 extern :write system_posix$write$extern_import result_type=8 param_types=2,10,12 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
 import 3 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
 import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
-impl 6 std_core$ByteAccess
+impl 7 std_core$ByteAccess
 export main 3
 
 fn 0 snippet$make_nodes (i32) -> ref
@@ -43,7 +44,7 @@ fn 0 snippet$make_nodes (i32) -> ref
     local.set 1   ; if_res
   end $L0
   local.get 1   ; if_res
-  array.reserve 3   ; snippet$Node[]
+  array.reserve 4   ; snippet$Node[]
   local.set 2   ; nodes
   i32.const 0
   local.set 3   ; i
@@ -55,11 +56,11 @@ fn 0 snippet$make_nodes (i32) -> ref
       local.get 3   ; i
       i32.const 7
       i32.checked_mul
-      struct.new 4   ; snippet$Node
+      struct.new 5   ; snippet$Node
       local.set 4   ; $struct_13
       local.get 2   ; nodes
       local.get 4   ; $struct_13
-      array.push 4   ; snippet$Node
+      array.push 5   ; snippet$Node
       local.get 3   ; i
       i32.const 1
       i32.add
@@ -77,7 +78,7 @@ fn 1 snippet$collect_and_churn () -> void
   local $struct_8 ref
   call.import 1   ; std_core$Runtime$collect
   i64.const 100000
-  array.reserve 3   ; snippet$Node[]
+  array.reserve 4   ; snippet$Node[]
   local.set 0   ; junk
   i32.const 0
   local.set 1   ; _
@@ -87,11 +88,11 @@ fn 1 snippet$collect_and_churn () -> void
     i32.lt
     if $L1 void
       i32.const -1
-      struct.new 4   ; snippet$Node
+      struct.new 5   ; snippet$Node
       local.set 2   ; $struct_8
       local.get 0   ; junk
       local.get 2   ; $struct_8
-      array.push 4   ; snippet$Node
+      array.push 5   ; snippet$Node
       local.get 1   ; _
       i32.const 1
       i32.add
@@ -126,7 +127,7 @@ fn 2 snippet$print_nodes (string,ref) -> void
     if $L1 void
       local.get 2   ; __for_arr_0
       local.get 4   ; __for_i_2
-      array.get 3   ; snippet$Node[]
+      array.get 4   ; snippet$Node[]
       local.set 5   ; n
       i64.const 21
       buffer.new
@@ -139,7 +140,7 @@ fn 2 snippet$print_nodes (string,ref) -> void
       call 6   ; std_core$write_string_at
       local.set 7   ; __off_4
       local.get 5   ; n
-      struct.get 4 0   ; snippet$Node.v
+      struct.get 5 0   ; snippet$Node.v
       ref.cast 2   ; i32
       i32.to_i64
       local.set 8   ; $cast_18
@@ -173,7 +174,7 @@ fn 3 snippet$main () -> i32
   local.tee 0   ; cleared
   i64.const 0
   i64.const 10
-  array.slice 3   ; snippet$Node[]
+  array.slice 4   ; snippet$Node[]
   local.set 1   ; whole
   local.get 0   ; cleared
   array.clear
@@ -186,7 +187,7 @@ fn 3 snippet$main () -> i32
   local.tee 0   ; cleared
   i64.const 0
   i64.const 4
-  array.slice 3   ; snippet$Node[]
+  array.slice 4   ; snippet$Node[]
   local.set 1   ; whole
   local.get 0   ; cleared
   array.remove_last
@@ -199,11 +200,11 @@ fn 3 snippet$main () -> i32
   local.get 1   ; whole
   call 2   ; snippet$print_nodes
   i32.const 99
-  struct.new 4   ; snippet$Node
+  struct.new 5   ; snippet$Node
   local.set 2   ; $struct_19
   local.get 0   ; cleared
   local.get 2   ; $struct_19
-  array.push 4   ; snippet$Node
+  array.push 5   ; snippet$Node
   string.const 4   ; "owner after push:"
   local.get 0   ; cleared
   call 2   ; snippet$print_nodes
@@ -418,7 +419,7 @@ fn 9 std_console$write (u8,string) -> void
       local.get 2   ; buf
       local.get 3   ; sent
       local.get 5   ; $len_9
-      array.slice 9   ; u8[]
+      array.slice 10   ; u8[]
       local.set 6   ; chunk
       local.get 0   ; arg 0
       local.get 6   ; chunk

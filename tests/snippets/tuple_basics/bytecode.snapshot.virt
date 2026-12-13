@@ -16,9 +16,11 @@ type 13 scalar u8
 type 14 array 13
 type 15 scalar u64
 type 16 array 2
-type 17 struct __Tuple_string_i32_4ccf6d4f { _0:4,_1:3 }
-type 18 array 17
-type 19 array 3
+type 17 array* 2 16
+type 18 struct __Tuple_string_i32_4ccf6d4f { _0:4,_1:3 }
+type 19 array 18
+type 20 array* 18 19
+type 21 array 3
 string 0 "answer"
 string 1 "ignored"
 string 2 "seven"
@@ -494,7 +496,7 @@ fn 3 snippet$main () -> i32
     if $L1 void
       local.get 0   ; p
       local.get 4   ; $cast_15
-      array.get 16   ; __Tuple_i32_string_d0b3dcb6[]
+      array.get 17   ; __Tuple_i32_string_d0b3dcb6[*]
       local.tee 6   ; __buf_23
       struct.get 2 0   ; __Tuple_i32_string_d0b3dcb6._0
       ref.cast 3   ; i32
@@ -548,20 +550,20 @@ fn 3 snippet$main () -> i32
   end $L0
   string.const 25   ; "a"
   i32.const 1
-  struct.new_stack 17   ; __Tuple_string_i32_4ccf6d4f
+  struct.new_stack 18   ; __Tuple_string_i32_4ccf6d4f
   local.set 0   ; p
   string.const 26   ; "b"
   i32.const 2
-  struct.new_stack 17   ; __Tuple_string_i32_4ccf6d4f
+  struct.new_stack 18   ; __Tuple_string_i32_4ccf6d4f
   local.set 6   ; __buf_23
   string.const 27   ; "c"
   i32.const 3
-  struct.new_stack 17   ; __Tuple_string_i32_4ccf6d4f
+  struct.new_stack 18   ; __Tuple_string_i32_4ccf6d4f
   local.set 7   ; $struct_193
   local.get 0   ; p
   local.get 6   ; __buf_23
   local.get 7   ; $struct_193
-  array.new 18 3   ; __Tuple_string_i32_4ccf6d4f[]
+  array.new 19 3   ; __Tuple_string_i32_4ccf6d4f[]
   local.tee 0   ; p
   array.len
   local.set 3   ; $call_7
@@ -574,13 +576,13 @@ fn 3 snippet$main () -> i32
     if $L3 void
       local.get 0   ; p
       local.get 4   ; $cast_15
-      array.get 18   ; __Tuple_string_i32_4ccf6d4f[]
+      array.get 20   ; __Tuple_string_i32_4ccf6d4f[*]
       local.tee 6   ; __buf_23
-      struct.get 17 0   ; __Tuple_string_i32_4ccf6d4f._0
+      struct.get 18 0   ; __Tuple_string_i32_4ccf6d4f._0
       ref.cast 4   ; string
       local.set 2   ; __p_1
       local.get 6   ; __buf_23
-      struct.get 17 1   ; __Tuple_string_i32_4ccf6d4f._1
+      struct.get 18 1   ; __Tuple_string_i32_4ccf6d4f._1
       ref.cast 3   ; i32
       local.set 1   ; __p_0
       local.get 2   ; __p_1
@@ -630,7 +632,7 @@ fn 3 snippet$main () -> i32
   i32.const 10
   i32.const 20
   i32.const 30
-  array.new 19 3   ; i32[]
+  array.new 21 3   ; i32[]
   local.tee 0   ; p
   array.len
   local.set 3   ; $call_7

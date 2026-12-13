@@ -205,7 +205,7 @@ static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
 		{ 18u, 0u, { .obj = (void*) (struct vader_struct_std_io$IOError_t*) &vader_data_0_e0 } },
 	},
 };
-static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(40u, 1u, &vader_data_0_buf);
+static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(41u, 1u, &vader_data_0_buf);
 static const struct vader_struct_std_io$IOError_t vader_data_1_e0 = {
 	VADER_STATIC_HEADER(18u), 44u, (uint8_t) UINT64_C(12), (int32_t) UINT64_C(0),
 };
@@ -215,7 +215,7 @@ static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_1_buf = {
 		{ 18u, 0u, { .obj = (void*) (struct vader_struct_std_io$IOError_t*) &vader_data_1_e0 } },
 	},
 };
-static const vader_array_t vader_data_1 = VADER_STATIC_ARRAY(40u, 1u, &vader_data_1_buf);
+static const vader_array_t vader_data_1 = VADER_STATIC_ARRAY(41u, 1u, &vader_data_1_buf);
 
 static void __defer_std_fs_0(void* l0);
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
@@ -293,7 +293,7 @@ static vader_box_t vader_fn_lift___defer_std_fs_0(void* env) {
 static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[41] = {
+const vader_type_info_t vader_type_info_table[42] = {
 	[2] = { .slot_size = 4 },
 	[3] = { .slot_size = 4 },
 	[4] = {
@@ -393,10 +393,14 @@ const vader_type_info_t vader_type_info_table[41] = {
 	},
 	[40] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 8u,
+	},
+	[41] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 18u,
 	},
 };
-const size_t vader_type_info_count = 41;
+const size_t vader_type_info_count = 42;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <dirent.h>

@@ -45,7 +45,7 @@ static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
 		{ 2u, 0u, { .obj = (void*) (struct vader_struct_snippet$Hello_t*) &vader_data_0_e0 } },
 	},
 };
-static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(15u, 1u, &vader_data_0_buf);
+static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(16u, 1u, &vader_data_0_buf);
 static const struct vader_struct_std_core$Stop_t vader_data_1_e0 = { VADER_STATIC_HEADER(9u) };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_1_buf = {
 	VADER_STATIC_BUF_HEADER(9u, 0u, 1u),
@@ -53,7 +53,7 @@ static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_1_buf = {
 		{ 9u, 0u, { .obj = (void*) (struct vader_struct_std_core$Stop_t*) &vader_data_1_e0 } },
 	},
 };
-static const vader_array_t vader_data_1 = VADER_STATIC_ARRAY(16u, 1u, &vader_data_1_buf);
+static const vader_array_t vader_data_1 = VADER_STATIC_ARRAY(17u, 1u, &vader_data_1_buf);
 
 static int32_t snippet$Hello$Greeter$greet(void* l0);
 static int32_t snippet$count__i32(vader_box_t l0);
@@ -70,7 +70,7 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[17] = {
+const vader_type_info_t vader_type_info_table[18] = {
 	[2] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Hello_t),
 		.slot_size = 8,
@@ -100,17 +100,21 @@ const vader_type_info_t vader_type_info_table[17] = {
 	},
 	[12] = { .slot_size = 1 },
 	[13] = { .slot_size = 8 },
-	[14] = { .slot_size = 16 },
-	[15] = {
+	[14] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3u,
+	},
+	[15] = { .slot_size = 16 },
+	[16] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2u,
 	},
-	[16] = {
+	[17] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 9u,
 	},
 };
-const size_t vader_type_info_count = 17;
+const size_t vader_type_info_count = 18;
 
 /* vtable forwards */
 static int32_t snippet$Greeter$greet$$dispatch(vader_box_t recv);

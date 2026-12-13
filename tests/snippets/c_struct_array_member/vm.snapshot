@@ -1,0 +1,7 @@
+# stdout
+sum: 275
+filled: id=9 tag=[102, 105, 108, 108, 101, 100, 0, 0] codes=[60000, 60001, 60002] weight=2.5
+made: id=3 tag=[109, 97, 100, 101, 0, 0, 0, 0] codes=[1, 2, 3] weight=0.5
+lengths: 8 3
+# exit
+0

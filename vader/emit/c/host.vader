@@ -339,6 +339,11 @@ push_member_copies :: fn(
             push_resource_copy(types, resource, c_member, v_member, into_c, out)
             continue
         }
+        array :: c_array_member(f, types)
+        if array != null {
+            out.push(array_member_copy(types, f.type_index, array.length, c_member, v_member, into_c))
+            continue
+        }
         // A `CPointer | null` is a box in Vader and a pointer in C, NULL for null.
         pointer_tag :: nullable_variant(types, f.type_index, .Pointer)
         if pointer_tag != null {
@@ -350,6 +355,33 @@ push_member_copies :: fn(
         converted :: CCastToTypeOf { .model = target, .value = source }
         out.push(CAssign { .target, .value = converted })
     }
+}
+
+// Copy the C array member `c_member` of a `T[N]` field to or from the array
+// `v_member` holds. C reads the elements in place, zero past those of a shorter
+// array; where C writes, the field takes a fresh array of the `length` it holds.
+array_member_copy :: fn(
+    types: BcType[], type_index: i32, length: i64, c_member: CExpression, v_member: CExpression,
+    into_c: bool,
+) -> CStatement {
+    if into_c {
+        return perform(
+            "vader_c_array_fill",
+            [c_member, cast("vader_array_t*", v_member), call("sizeof", [c_member])],
+        )
+    }
+    element :: array_element_tag(types, type_index)
+    copied :: call(
+        "vader_c_elements",
+        [
+            unsigned(i64(held_type(types, type_index))),
+            address_as_integer(c_member),
+            number(length),
+            unsigned(i64(array_kind_index(array_kind_of(types[element])))),
+            unsigned(i64(element)),
+        ],
+    )
+    return CAssign { .target = v_member, .value = cast("void*", copied) }
 }
 
 // Copy the address the resource `v_member` holds, an object of `resource`, to
@@ -545,8 +577,13 @@ push_leaf_asserts :: fn(
 
 // What a leaf `f` of the mirror `vader_ty` crosses as, for `sizeof`: the Vader
 // field, or a pointer for a `CPointer | null`, a box in Vader that crosses as one,
-// and for a resource, which crosses as the address it holds.
+// and for a resource, which crosses as the address it holds. An array crosses its
+// elements in place, as a C array of them.
 leaf_c_width :: fn(types: BcType[], f: BcField, vader_ty: string) -> CExpression {
+    array :: c_array_member(f, types)
+    if array != null {
+        return verbatim("${c_type_for_val_bare(array.element)}[${array.length}]")
+    }
     if is_nullable_pointer_field(f, types) || resource_at(f, types) != null {
         return verbatim("void*")
     }
@@ -1120,7 +1157,7 @@ elements_at_return :: fn(imp: BcImport, types: BcType[]) -> CStatement {
     copied :: call(
         "vader_c_elements",
         [
-            unsigned(i64(array)),
+            unsigned(i64(held_type(types, array))),
             argument(0),
             argument(1),
             unsigned(i64(array_kind_index(kind))),

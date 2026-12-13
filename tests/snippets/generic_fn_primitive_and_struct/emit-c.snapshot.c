@@ -23,7 +23,7 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[8] = {
+const vader_type_info_t vader_type_info_table[10] = {
 	[2] = { .slot_size = 4 },
 	[3] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
@@ -40,10 +40,18 @@ const vader_type_info_t vader_type_info_table[8] = {
 	},
 	[7] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2u,
+	},
+	[8] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 6u,
+	},
+	[9] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 6u,
 	},
 };
-const size_t vader_type_info_count = 8;
+const size_t vader_type_info_count = 10;
 
 static int32_t snippet$main(void) {
 	int32_t l0, l3;
@@ -69,7 +77,7 @@ static int32_t snippet$main(void) {
 	vader_obj_header_init(_a2_obj, 6u);
 	_a2_obj->f_x = INT32_C(2);
 	l2 = (void*) _a2_obj;
-	vader_array_t* _a3_arr = vader_array_new(7u, 2u, 13u, 6u);
+	vader_array_t* _a3_arr = vader_array_new(8u, 2u, 13u, 6u);
 	((void**) _a3_arr->buf->slots)[vader_array_offset(_a3_arr) + 1u] = l2;
 	((void**) _a3_arr->buf->slots)[vader_array_offset(_a3_arr) + 0u] = l1;
 	t0 = (void*) _a3_arr;

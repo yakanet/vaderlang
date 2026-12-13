@@ -21,6 +21,7 @@ module "vader/emit/virt"
 
 import "vader/core/bytecode"
 import "vader/core/wit"
+AST :: import "toolchain/ast"
 import "std/string_builder"
 import "std/numbers"
 import "std/string"
@@ -240,10 +241,17 @@ format_bc_type :: fn(t: BcType) -> string = match t {
         // exactly what it did before.
         "struct ${quote_ident(t.name)}${mirror_text(t)}${shared_marker(t)}${resource_marker(t)} { ${format_fields(t.fields)} }"
     }
-    is BcArray -> "array ${t.element}"
+    is BcArray -> array_text(t)
     is BcUnion -> "union ${val_type_name(t.val)} ${format_variants(t.variants)}"
     is BcRef   -> ref_text(t)
     is BcFn    -> "fn (${format_variants(t.params)}) -> ${t.return_type}"
+}
+
+// `array<kind> <element>`, then the slice its values are tagged with when it is
+// not the array itself: `array 3`, `array* 3 7`, `array[8] 3 7`.
+array_text :: fn(t: BcArray) -> string {
+    held :: if t.held >= 0 { " ${t.held}" } else { "" }
+    return "array${array_kind_marker(t.kind, t.length)} ${t.element}${held}"
 }
 
 // ` as "<c type>"` for a mirror, then the headers declaring the type when its
@@ -1113,7 +1121,7 @@ type_label_at :: fn(module: BytecodeModule, type_id: i32, depth: i32) -> string 
         is BcScalar    -> val_type_name(p.val)
         is BcNominal   -> p.name
         is BcStruct    -> p.name
-        is BcArray     -> "${type_label_at(module, p.element, depth + 1)}[]"
+        is BcArray     -> "${type_label_at(module, p.element, depth + 1)}${AST.array_suffix_text(p.kind, p.length)}"
         is BcUnion     -> "union"
         is BcRef       -> open_ref_label(p)
         is BcFn        -> "fn"

@@ -11,14 +11,15 @@ type 8 scalar u8
 type 9 scalar u32
 type 10 scalar bool
 type 11 scalar char
-type 12 array 8
-type 13 scalar u64
+type 12 array* 8 13
+type 13 array 8
+type 14 scalar u64
 string 0 "ab"
 string 1 "field "
 string 2 "\n"
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=12 param_types=3 param_c_out= param_by_address= (string) -> ref
-import 1 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=3 param_types=12 param_c_out= param_by_address= (ref) -> string
-import 2 extern :write system_posix$write$extern_import result_type=7 param_types=4,12,13 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 0 bytes std_core$Runtime$bytes service=bytes result_type=13 param_types=3 param_c_out= param_by_address= (string) -> ref
+import 1 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=3 param_types=13 param_c_out= param_by_address= (ref) -> string
+import 2 extern :write system_posix$write$extern_import result_type=7 param_types=4,13,14 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
 import 3 extern :vader_last_errno system_runtime$vader_last_errno result_type=4 result_c_type=int32_t library_headers=vader.h () -> i32
 import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 6 std_core$ByteAccess
@@ -636,10 +637,10 @@ fn 10 std_core$utf8_encode (char) -> ref
     u32.to_i32
     i32.const 255
     i32.bitand
-    array.new 12 1   ; u8[]
+    array.new 13 1   ; u8[]
     return
   end $L0
-  array.new 12 0   ; u8[]
+  array.new 13 0   ; u8[]
   local.set 2   ; out
   local.get 1   ; cp
   i32.const 2048
@@ -824,7 +825,7 @@ fn 11 std_console$write (u8,string) -> void
       local.get 2   ; buf
       local.get 3   ; sent
       local.get 5   ; $len_9
-      array.slice 12   ; u8[]
+      array.slice 13   ; u8[]
       local.set 6   ; chunk
       local.get 0   ; arg 0
       local.get 6   ; chunk

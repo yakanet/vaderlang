@@ -11,12 +11,16 @@ type 8 scalar u64
 type 9 scalar u8
 type 10 array 9
 type 11 struct std_collections$Map__i32__i32 { ekeys:15,evals:15,index:15,mask:6,grow_at:6,size:6,tombs:6 }
-type 12 struct std_collections$Map__string__i32 { ekeys:16,evals:15,index:15,mask:6,grow_at:6,size:6,tombs:6 }
-type 13 struct std_collections$Map__i32__bool { ekeys:15,evals:17,index:15,mask:6,grow_at:6,size:6,tombs:6 }
+type 12 struct std_collections$Map__string__i32 { ekeys:17,evals:15,index:15,mask:6,grow_at:6,size:6,tombs:6 }
+type 13 struct std_collections$Map__i32__bool { ekeys:15,evals:19,index:15,mask:6,grow_at:6,size:6,tombs:6 }
 type 14 struct std_collections$Set__i32 { inner:13 }
-type 15 array 4
-type 16 array 2
-type 17 array 7
+type 15 array* 4 16
+type 16 array 4
+type 17 array* 2 18
+type 18 array 2
+type 19 array* 7 20
+type 20 array 7
+type 21 array[8] 2 18
 string 0 " missing"
 string 1 "="
 string 2 "i32 keys: size="
@@ -154,11 +158,11 @@ fn 1 snippet$main () -> i32
   local $call_204 i64
   local __off_19 i64
   local $cast_215 i64
-  array.new 15 0   ; i32[]
+  array.new 16 0   ; i32[]
   local.set 0   ; $arr_0
-  array.new 15 0   ; i32[]
+  array.new 16 0   ; i32[]
   local.set 1   ; $arr_1
-  array.new 15 0   ; i32[]
+  array.new 16 0   ; i32[]
   local.set 2   ; $arr_2
   local.get 0   ; $arr_0
   local.get 1   ; $arr_1
@@ -264,11 +268,11 @@ fn 1 snippet$main () -> i32
   string.const 7   ; "i32 keys: 1 updated"
   local.get 5   ; $call_27
   call 0   ; snippet$show
-  array.new 16 0   ; string[]
+  array.new 18 0   ; string[]
   local.set 0   ; $arr_0
-  array.new 15 0   ; i32[]
+  array.new 16 0   ; i32[]
   local.set 1   ; $arr_1
-  array.new 15 0   ; i32[]
+  array.new 16 0   ; i32[]
   local.set 2   ; $arr_2
   local.get 0   ; $arr_0
   local.get 1   ; $arr_1
@@ -397,13 +401,13 @@ fn 1 snippet$main () -> i32
   string.const 27   ; "hello world"
   string.const 28   ; "a"
   string.const 29   ; ""
-  array.new 16 8   ; string[]
+  array.new 18 8   ; string[]
   local.set 0   ; $arr_0
-  array.new 16 0   ; string[]
+  array.new 18 0   ; string[]
   local.set 1   ; $arr_1
-  array.new 15 0   ; i32[]
+  array.new 16 0   ; i32[]
   local.set 2   ; $arr_2
-  array.new 15 0   ; i32[]
+  array.new 16 0   ; i32[]
   local.set 7   ; $arr_122
   local.get 1   ; $arr_1
   local.get 2   ; $arr_2
@@ -429,7 +433,7 @@ fn 1 snippet$main () -> i32
     if $L3 void
       local.get 2   ; $arr_2
       local.get 4   ; $call_22
-      array.get 16   ; string[]
+      array.get 21   ; string[8]
       ref.cast 2   ; string
       local.set 9   ; k
       local.get 1   ; $arr_1
@@ -459,7 +463,7 @@ fn 1 snippet$main () -> i32
     if $L5 void
       local.get 0   ; $arr_0
       local.get 4   ; $call_22
-      array.get 16   ; string[]
+      array.get 21   ; string[8]
       ref.cast 2   ; string
       local.set 9   ; k
       string.const 30   ; "read back: '"
@@ -503,11 +507,11 @@ fn 1 snippet$main () -> i32
   local.get 3   ; __off_1
   call 4   ; std_core$finish_buffer
   call 40   ; std_console$println__string
-  array.new 16 0   ; string[]
+  array.new 18 0   ; string[]
   local.set 0   ; $arr_0
-  array.new 15 0   ; i32[]
+  array.new 16 0   ; i32[]
   local.set 1   ; $arr_1
-  array.new 15 0   ; i32[]
+  array.new 16 0   ; i32[]
   local.set 2   ; $arr_2
   local.get 0   ; $arr_0
   local.get 1   ; $arr_1
@@ -550,7 +554,7 @@ fn 1 snippet$main () -> i32
     if $L7 void
       local.get 1   ; $arr_1
       local.get 3   ; __off_1
-      array.get 16   ; string[]
+      array.get 17   ; string[*]
       ref.cast 2   ; string
       local.set 9   ; k
       local.get 2   ; $arr_2
@@ -631,11 +635,11 @@ fn 1 snippet$main () -> i32
   local.get 3   ; __off_1
   call 4   ; std_core$finish_buffer
   call 40   ; std_console$println__string
-  array.new 15 0   ; i32[]
+  array.new 16 0   ; i32[]
   local.set 0   ; $arr_0
-  array.new 17 0   ; bool[]
+  array.new 20 0   ; bool[]
   local.set 1   ; $arr_1
-  array.new 15 0   ; i32[]
+  array.new 16 0   ; i32[]
   local.set 2   ; $arr_2
   local.get 0   ; $arr_0
   local.get 1   ; $arr_1
@@ -1127,7 +1131,7 @@ fn 19 std_collections$rehash__i32__bool (ref,i64) -> void
     local.set 2   ; if_res
   end $L0
   local.get 2   ; if_res
-  array.reserve 15   ; i32[]
+  array.reserve 16   ; i32[]
   local.set 3   ; fresh
   i64.const 0
   local.set 2   ; if_res
@@ -1245,7 +1249,7 @@ fn 20 std_collections$rehash__i32__i32 (ref,i64) -> void
     local.set 2   ; if_res
   end $L0
   local.get 2   ; if_res
-  array.reserve 15   ; i32[]
+  array.reserve 16   ; i32[]
   local.set 3   ; fresh
   i64.const 0
   local.set 2   ; if_res
@@ -1363,7 +1367,7 @@ fn 21 std_collections$rehash__string__i32 (ref,i64) -> void
     local.set 2   ; if_res
   end $L0
   local.get 2   ; if_res
-  array.reserve 15   ; i32[]
+  array.reserve 16   ; i32[]
   local.set 3   ; fresh
   i64.const 0
   local.set 2   ; if_res
@@ -1400,7 +1404,7 @@ fn 21 std_collections$rehash__string__i32 (ref,i64) -> void
       local.get 0   ; arg 0
       struct.get 12 0   ; std_collections$Map__string__i32.ekeys
       local.get 4   ; e
-      array.get 16   ; string[]
+      array.get 17   ; string[*]
       ref.cast 2   ; string
       string.hash
       local.tee 6   ; perturb
@@ -1633,7 +1637,7 @@ fn 25 std_collections$put__i32__bool (ref,i32,bool) -> bool
             struct.get 13 1   ; std_collections$Map__i32__bool.evals
             local.get 8   ; ei
             local.get 2   ; arg 2
-            array.set 17   ; bool[]
+            array.set 19   ; bool[*]
             bool.const false
             return
           end $L5
@@ -1678,7 +1682,7 @@ fn 25 std_collections$put__i32__bool (ref,i32,bool) -> bool
     struct.get 13 1   ; std_collections$Map__i32__bool.evals
     local.get 6   ; $field_13
     local.get 2   ; arg 2
-    array.set 17   ; bool[]
+    array.set 19   ; bool[*]
   else
     local.get 0   ; arg 0
     struct.get 13 0   ; std_collections$Map__i32__bool.ekeys
@@ -2015,7 +2019,7 @@ fn 27 std_collections$put__string__i32 (ref,string,i32) -> bool
           local.get 0   ; arg 0
           struct.get 12 0   ; std_collections$Map__string__i32.ekeys
           local.get 8   ; ei
-          array.get 16   ; string[]
+          array.get 17   ; string[*]
           ref.cast 2   ; string
           local.get 1   ; arg 1
           string.eq
@@ -2064,7 +2068,7 @@ fn 27 std_collections$put__string__i32 (ref,string,i32) -> bool
     struct.get 12 0   ; std_collections$Map__string__i32.ekeys
     local.get 6   ; $field_13
     local.get 1   ; arg 1
-    array.set 16   ; string[]
+    array.set 17   ; string[*]
     local.get 0   ; arg 0
     struct.get 12 1   ; std_collections$Map__string__i32.evals
     local.get 6   ; $field_13
@@ -2279,7 +2283,7 @@ fn 29 std_collections$get__string__i32 (ref,string) -> any
         local.get 0   ; arg 0
         struct.get 12 0   ; std_collections$Map__string__i32.ekeys
         local.get 5   ; ei
-        array.get 16   ; string[]
+        array.get 17   ; string[*]
         ref.cast 2   ; string
         local.get 1   ; arg 1
         string.eq
@@ -2512,7 +2516,7 @@ fn 32 std_collections$contains_key__string__i32 (ref,string) -> bool
         local.get 0   ; arg 0
         struct.get 12 0   ; std_collections$Map__string__i32.ekeys
         local.get 5   ; ei
-        array.get 16   ; string[]
+        array.get 17   ; string[*]
         ref.cast 2   ; string
         local.get 1   ; arg 1
         string.eq

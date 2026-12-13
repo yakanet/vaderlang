@@ -12,6 +12,7 @@ type 9 array 8
 type 10 scalar bool
 type 11 scalar u64
 type 12 array 4
+type 13 array[2] 4 12
 string 0 ": unknown"
 string 1 ": "
 string 2 "field"
@@ -47,7 +48,7 @@ fn 0 snippet$find (string) -> ref
     if $L1 void
       local.get 1   ; __for_arr_0
       local.get 3   ; __for_i_2
-      array.get 12   ; snippet$Spec[]
+      array.get 13   ; snippet$Spec[2]
       local.tee 4   ; s
       struct.get 4 0   ; snippet$Spec.name
       ref.cast 2   ; string

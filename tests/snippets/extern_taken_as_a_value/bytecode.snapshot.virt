@@ -11,7 +11,8 @@ type 8 array 7
 type 9 scalar bool
 type 10 scalar u64
 type 11 array 2
-type 12 scalar pointer
+type 12 array* 2 11
+type 13 scalar pointer
 string 0 "called: "
 string 1 "passed: "
 string 2 "stored: "
@@ -106,7 +107,7 @@ fn 1 snippet$main () -> i32
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
   i32.const 0
-  array.get 11   ; fn[]
+  array.get 12   ; fn[*]
   local.set 0   ; __buf_0
   i32.const 5
   retag 3   ; i32

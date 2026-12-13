@@ -13,7 +13,9 @@ type 10 scalar char
 type 11 scalar i64
 type 12 scalar pointer
 type 13 struct std_core$Buffer {  }
-type 14 array 3
+type 14 array* 3 15
+type 15 array 3
+type 16 array* 5 4
 string 0 "f64 "
 string 1 "f32 "
 string 2 "bool "
@@ -164,7 +166,7 @@ fn 2 std_core$$array$Display$to_string__u8 (ref) -> string
   local $call_16 i64
   local.get 0   ; arg 0
   array.len
-  array.reserve 14   ; string[]
+  array.reserve 15   ; string[]
   local.set 1   ; parts
   i64.const 2
   local.set 2   ; size
@@ -249,7 +251,7 @@ fn 2 std_core$$array$Display$to_string__u8 (ref) -> string
       end $L5
       local.get 1   ; parts
       local.get 4   ; __for_len_1
-      array.get 14   ; string[]
+      array.get 14   ; string[*]
       ref.cast 3   ; string
       local.set 6   ; part
       local.get 3   ; __for_arr_0

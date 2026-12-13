@@ -24,10 +24,12 @@ type 21 scalar u8
 type 22 array 21
 type 23 scalar bool
 type 24 scalar u64
-type 25 array 13
-type 26 ref $genstate_scaled
-type 27 ref $genstate_labels
-type 28 ref $genstate_shifted
+type 25 array[2] 3 2
+type 26 array[2] 7 6
+type 27 array 13
+type 28 ref $genstate_scaled
+type 29 ref $genstate_labels
+type 30 ref $genstate_shifted
 string 0 ""
 string 1 " "
 string 2 "L"
@@ -375,9 +377,9 @@ fn 6 snippet$$genstate_scaled$Iterator$next (ref) -> ref
             i32.eq
             if $L8 void
             else
-              data.const 1 25   ; pool[1] std_core$Stop[]
+              data.const 1 27   ; pool[1] std_core$Stop[]
               i64.const 0
-              array.get 25 safe   ; std_core$Stop[]
+              array.get 27 safe   ; std_core$Stop[]
               return
             end $L8
             local.get 0   ; arg 0
@@ -554,9 +556,9 @@ fn 7 snippet$$genstate_labels$Iterator$next (ref) -> ref
             i32.eq
             if $L8 void
             else
-              data.const 1 25   ; pool[1] std_core$Stop[]
+              data.const 1 27   ; pool[1] std_core$Stop[]
               i64.const 0
-              array.get 25 safe   ; std_core$Stop[]
+              array.get 27 safe   ; std_core$Stop[]
               return
             end $L8
             local.get 0   ; arg 0
@@ -712,9 +714,9 @@ fn 8 snippet$$genstate_shifted$Iterator$next (ref) -> ref
             i32.eq
             if $L8 void
             else
-              data.const 1 25   ; pool[1] std_core$Stop[]
+              data.const 1 27   ; pool[1] std_core$Stop[]
               i64.const 0
-              array.get 25 safe   ; std_core$Stop[]
+              array.get 27 safe   ; std_core$Stop[]
               return
             end $L8
             local.get 0   ; arg 0

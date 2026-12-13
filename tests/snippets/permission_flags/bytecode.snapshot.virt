@@ -9,6 +9,7 @@ type 6 scalar u64
 type 7 scalar bool
 type 8 array 9
 type 9 scalar u8
+type 10 array* 9 8
 string 0 "true"
 string 1 "false"
 string 2 "\n"
@@ -147,7 +148,7 @@ fn 0 snippet$main () -> i32
   i32.const 10
   i32.const 20
   i32.const 30
-  array.new 8 3   ; u8[]
+  array.new 10 3   ; u8[*]
   local.set 2   ; __buf_0
   i64.const 5
   buffer.new

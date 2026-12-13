@@ -22,6 +22,7 @@ module "vader/front/virt"
 
 import "std/numbers"
 import "std/string"
+AST :: import "toolchain/ast"
 import "vader/core/bytecode"
 import "vader/core/wit"
 
@@ -434,14 +435,9 @@ parse_type_decl_bc :: fn(cleaned: string, types: BcType[*]) -> void | DirectiveE
         types.push(BcNominal { .val = vt_or_void(kind), .name })
         return
     }
-    if rest.starts_with("array ") {
-        element_text :: rest.trim_prefix("array ").trim()
-        parsed :: parse_int_in_base(element_text, 10) else {
-            return DirectiveError {
-                .reason = "array type: element index \"${element_text}\" is not a number",
-            }
-        }
-        types.push(BcArray { .element = i32(parsed) })
+    if rest.starts_with("array") {
+        array :: parse_array_type(rest.trim_prefix("array")) else return array
+        types.push(array)
         return
     }
     if rest.starts_with("ref ") {
@@ -461,6 +457,62 @@ parse_type_decl_bc :: fn(cleaned: string, types: BcType[*]) -> void | DirectiveE
         return
     }
     return DirectiveError { .reason = "unrecognised type kind in `${rest}`" }
+}
+
+// `<kind> <element> [<held>]`, what follows `array` in a type directive: the kind
+// is nothing for a slice, `*` for an array that grows, `[N]` for a fixed length.
+parse_array_type :: fn(text: string) -> BcArray | DirectiveError {
+    words :: text.trim().split(" ")
+    shape :: parse_array_shape(words[0]) else return shape
+    numbers :: words[shape.words..<words.len()]
+    if numbers.len() == 0 || numbers.len() > 2 {
+        return DirectiveError { .reason = "array type: expected an element and a held slot in `${text}`" }
+    }
+    element :: parse_type_slot(numbers[0], "element index") else return element
+    held :: if numbers.len() == 2 { parse_type_slot(numbers[1], "held slot") } else { -1 }
+    if held is DirectiveError {
+        return held
+    }
+    return BcArray {
+        .element,
+        .kind   = shape.kind,
+        .length = shape.length,
+        .held,
+    }
+}
+
+// The kind an array type directive writes first, and how many words it takes.
+ArrayShape :: struct {
+    kind:   AST.ArrayTypeKind = .Slice
+    length: i64 = 0
+    words:  i64 = 0
+}
+
+// The shape `word` writes: `*`, `[N]`, or none when it is already the element.
+parse_array_shape :: fn(word: string) -> ArrayShape | DirectiveError {
+    if word == "*" {
+        return ArrayShape { .kind = .Dynamic, .words = 1 }
+    }
+    if !word.starts_with("[") {
+        return ArrayShape {}
+    }
+    length_text :: word.trim_prefix("[").trim_suffix("]")
+    length :: parse_int_in_base(length_text, 10) else {
+        return DirectiveError { .reason = "array type: length \"${length_text}\" is not a number" }
+    }
+    return ArrayShape {
+        .kind  = .Fixed,
+        .length,
+        .words = 1,
+    }
+}
+
+// The type slot `text` writes, named `what` in the error.
+parse_type_slot :: fn(text: string, what: string) -> i32 | DirectiveError {
+    parsed :: parse_int_in_base(text, 10) else {
+        return DirectiveError { .reason = "array type: ${what} \"${text}\" is not a number" }
+    }
+    return i32(parsed)
 }
 
 /// Byte offset of the ` as "` that introduces a mirrored C type, or null.
@@ -1212,6 +1264,47 @@ vt_or_void :: fn(name: string) -> ValType {
 // ---- tests ----------------------------------------------------------------
 
 import "std/testing"
+
+@test
+test_parse_array_type_reads_a_slice :: fn() -> void {
+    parsed :: parse_array_type(" 3")
+    if parsed !is BcArray {
+        assert(false, parsed.reason)
+        return
+    }
+    assert(parsed.kind == .Slice, "no kind after `array` is a slice")
+    assert_eq(parsed.element, 3)
+    assert_eq(parsed.held, -1)
+}
+
+@test
+test_parse_array_type_reads_a_growing_array :: fn() -> void {
+    parsed :: parse_array_type("* 3 7")
+    if parsed !is BcArray {
+        assert(false, parsed.reason)
+        return
+    }
+    assert(parsed.kind == .Dynamic, "`*` is an array that grows")
+    assert_eq(parsed.element, 3)
+    assert_eq(parsed.held, 7)
+}
+
+@test
+test_parse_array_type_reads_a_fixed_length :: fn() -> void {
+    parsed :: parse_array_type("[8] 3 7")
+    if parsed !is BcArray {
+        assert(false, parsed.reason)
+        return
+    }
+    assert(parsed.kind == .Fixed, "`[8]` is a fixed length")
+    assert_eq(parsed.length, 8)
+    assert_eq(parsed.held, 7)
+}
+
+@test
+test_parse_array_type_refuses_an_unknown_kind :: fn() -> void {
+    assert(parse_array_type("[x] 3 7") is DirectiveError, "a length that is no number")
+}
 
 @test
 test_parse_struct_type_bc_reads_a_padding_field :: fn() -> void {

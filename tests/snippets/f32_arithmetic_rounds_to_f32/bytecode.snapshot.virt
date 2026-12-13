@@ -13,7 +13,8 @@ type 10 scalar i64
 type 11 array 12
 type 12 scalar u8
 type 13 array 2
-type 14 array 7
+type 14 array* 2 13
+type 15 array 7
 string 0 " "
 string 1 "nan"
 string 2 "-inf"
@@ -97,7 +98,7 @@ fn 3 snippet$main () -> i32
   call 0   ; snippet$third
   array.new 13 1   ; f32[]
   i32.const 0
-  array.get 13   ; f32[]
+  array.get 14   ; f32[*]
   ref.cast 2   ; f32
   f32.to_f64
   call 6   ; std_core$f64$Display$to_string
@@ -798,11 +799,11 @@ fn 14 std_core$power_of_ten (i32) -> (u64,u64)
   local.get 1   ; $cast_4
   i64.checked_mul
   local.set 1   ; $cast_4
-  data.const 0 14   ; pool[0] u64[]
+  data.const 0 15   ; pool[0] u64[]
   local.get 1   ; $cast_4
   load_slot_i64
   local.set 2   ; high
-  data.const 0 14   ; pool[0] u64[]
+  data.const 0 15   ; pool[0] u64[]
   local.set 3   ; $data_const_10
   local.get 1   ; $cast_4
   i64.const 1

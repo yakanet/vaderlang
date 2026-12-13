@@ -49,7 +49,10 @@ type 46 scalar u64
 type 47 scalar u32
 type 48 ref std_core$Error
 type 49 fn () -> 1
-type 50 array 18
+type 50 array* 8 7
+type 51 array 18
+type 52 array* 3 34
+type 53 array* 37 36
 string 0 "/vader_héllo_zoé_日本.txt"
 string 1 "write failed: "
 string 2 "read failed: "
@@ -858,9 +861,9 @@ fn 20 std_fs$remove (string,ref) -> any
   local.get 0   ; arg 0
   call 30   ; std_fs$has_nul
   if $L0 void
-    data.const 0 50   ; pool[0] std_io$IOError[]
+    data.const 0 51   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 50 safe   ; std_io$IOError[]
+    array.get 51 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 0   ; arg 0
@@ -1209,9 +1212,9 @@ fn 33 std_fs$refusal_of (string,ref) -> any
   local.get 0   ; arg 0
   call 30   ; std_fs$has_nul
   if $L0 void
-    data.const 0 50   ; pool[0] std_io$IOError[]
+    data.const 0 51   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 50 safe   ; std_io$IOError[]
+    array.get 51 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 1   ; arg 1
@@ -1498,7 +1501,7 @@ fn 39 std_fs$remove_directory (string,ref) -> any
       if $L3 void
         local.get 2   ; __fallback_0
         local.get 5   ; __for_i_3
-        array.get 34   ; string[]
+        array.get 52   ; string[*]
         ref.cast 3   ; string
         local.set 6   ; name
         local.get 0   ; arg 0
@@ -1701,9 +1704,9 @@ fn 46 std_fs$read_dir (string) -> ref
   local.get 0   ; arg 0
   call 30   ; std_fs$has_nul
   if $L0 void
-    data.const 0 50   ; pool[0] std_io$IOError[]
+    data.const 0 51   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 50 safe   ; std_io$IOError[]
+    array.get 51 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 0   ; arg 0
@@ -1733,7 +1736,7 @@ fn 46 std_fs$read_dir (string) -> ref
     if $L3 void
       local.get 1   ; listed
       local.get 4   ; __for_i_3
-      array.get 36   ; std_fs$ListedEntry[]
+      array.get 53   ; std_fs$ListedEntry[*]
       struct.get 37 0   ; std_fs$ListedEntry.name
       ref.cast 3   ; string
       local.set 5   ; $field_24
@@ -1885,9 +1888,9 @@ fn 51 std_fs$File$std_io$Writer$write (ref,any) -> any
   struct.get 23 1   ; std_fs$File.closed
   ref.cast 6   ; bool
   if $L0 void
-    data.const 1 50   ; pool[1] std_io$IOError[]
+    data.const 1 51   ; pool[1] std_io$IOError[]
     i64.const 0
-    array.get 50 safe   ; std_io$IOError[]
+    array.get 51 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 1   ; arg 1

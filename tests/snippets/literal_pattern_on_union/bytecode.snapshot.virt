@@ -17,10 +17,12 @@ type 14 struct std_core$Buffer {  }
 type 15 scalar u8
 type 16 scalar u32
 type 17 scalar char
-type 18 array 15
-type 19 scalar u64
-type 20 struct std_string__builder$StringBuilder { parts:21 }
-type 21 array 2
+type 18 array* 15 19
+type 19 array 15
+type 20 scalar u64
+type 21 struct std_string__builder$StringBuilder { parts:22 }
+type 22 array* 2 23
+type 23 array 2
 string 0 "five"
 string 1 "a"
 string 2 "letter a"
@@ -46,12 +48,12 @@ string 21 "true"
 string 22 "false"
 string 23 "\n"
 string 24 ""
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=18 param_types=2 param_c_out= param_by_address= (string) -> ref
-import 1 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=2 param_types=18 param_c_out= param_by_address= (ref) -> string
-import 2 extern :write system_posix$write$extern_import result_type=5 param_types=13,18,19 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 0 bytes std_core$Runtime$bytes service=bytes result_type=19 param_types=2 param_c_out= param_by_address= (string) -> ref
+import 1 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=2 param_types=19 param_c_out= param_by_address= (ref) -> string
+import 2 extern :write system_posix$write$extern_import result_type=5 param_types=13,19,20 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
 import 3 extern :vader_last_errno system_runtime$vader_last_errno result_type=13 result_c_type=int32_t library_headers=vader.h () -> i32
 import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
-impl 20 std_core$Display
+impl 21 std_core$Display
 impl 14 std_core$ByteAccess
 export main 8
 
@@ -995,10 +997,10 @@ fn 17 std_core$utf8_encode (char) -> ref
     u32.to_i32
     i32.const 255
     i32.bitand
-    array.new 18 1   ; u8[]
+    array.new 19 1   ; u8[]
     return
   end $L0
-  array.new 18 0   ; u8[]
+  array.new 19 0   ; u8[]
   local.set 2   ; out
   local.get 1   ; cp
   i32.const 2048
@@ -1192,7 +1194,7 @@ fn 19 std_console$write (u8,string) -> void
       local.get 2   ; buf
       local.get 3   ; sent
       local.get 5   ; $len_9
-      array.slice 18   ; u8[]
+      array.slice 19   ; u8[]
       local.set 6   ; chunk
       local.get 0   ; arg 0
       local.get 6   ; chunk
@@ -1287,8 +1289,8 @@ fn 23 std_string$to_lower (string) -> string
   local or_res bool
   local $cast_57 char
   local $call_elem_60 i64
-  array.new 21 0   ; string[]
-  struct.new 20   ; std_string__builder$StringBuilder
+  array.new 23 0   ; string[]
+  struct.new 21   ; std_string__builder$StringBuilder
   local.set 1   ; sb
   local.get 0   ; arg 0
   local.set 2   ; self
@@ -1524,7 +1526,7 @@ fn 26 std_string__builder$append_char (ref,char) -> void
   local $field_2 ref
   local $call_4 string
   local.get 0   ; arg 0
-  struct.get 20 0   ; std_string__builder$StringBuilder.parts
+  struct.get 21 0   ; std_string__builder$StringBuilder.parts
   local.set 2   ; $field_2
   local.get 1   ; arg 1
   call 17   ; std_core$utf8_encode
@@ -1546,7 +1548,7 @@ fn 27 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
   local p string
   local $call_27 i64
   local.get 0   ; arg 0
-  struct.get 20 0   ; std_string__builder$StringBuilder.parts
+  struct.get 21 0   ; std_string__builder$StringBuilder.parts
   array.len
   local.tee 1   ; n
   i64.const 0
@@ -1560,9 +1562,9 @@ fn 27 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
   i64.eq
   if $L1 void
     local.get 0   ; arg 0
-    struct.get 20 0   ; std_string__builder$StringBuilder.parts
+    struct.get 21 0   ; std_string__builder$StringBuilder.parts
     i32.const 0
-    array.get 21   ; string[]
+    array.get 22   ; string[*]
     ref.cast 2   ; string
     return
   end $L1
@@ -1574,7 +1576,7 @@ fn 27 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
   i64.const 0
   local.set 3   ; off
   local.get 0   ; arg 0
-  struct.get 20 0   ; std_string__builder$StringBuilder.parts
+  struct.get 21 0   ; std_string__builder$StringBuilder.parts
   local.tee 4   ; __for_arr_0
   array.len
   local.set 5   ; __for_len_1
@@ -1587,7 +1589,7 @@ fn 27 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
     if $L3 void
       local.get 4   ; __for_arr_0
       local.get 6   ; __for_i_2
-      array.get 21   ; string[]
+      array.get 22   ; string[*]
       ref.cast 2   ; string
       local.set 7   ; p
       local.get 2   ; buf
@@ -1623,7 +1625,7 @@ fn 28 std_string__builder$byte_len (ref) -> i64
   i64.const 0
   local.set 1   ; total
   local.get 0   ; arg 0
-  struct.get 20 0   ; std_string__builder$StringBuilder.parts
+  struct.get 21 0   ; std_string__builder$StringBuilder.parts
   local.tee 2   ; __for_arr_0
   array.len
   local.set 3   ; __for_len_1
@@ -1636,7 +1638,7 @@ fn 28 std_string__builder$byte_len (ref) -> i64
     if $L1 void
       local.get 2   ; __for_arr_0
       local.get 4   ; __for_i_2
-      array.get 21   ; string[]
+      array.get 22   ; string[*]
       ref.cast 2   ; string
       string.byte_len
       local.set 5   ; $call_12

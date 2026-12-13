@@ -18,7 +18,8 @@ type 15 union any 16,9,17
 type 16 nominal system_posix$Fd i32
 type 17 nominal system_windows$SocketHandle u64
 type 18 scalar u64
-type 19 array 13
+type 19 array* 7 8
+type 20 array 13
 string 0 "a line: "
 string 1 "an error: "
 string 2 "true"
@@ -375,7 +376,7 @@ fn 6 std_console$read_line () -> any
           local.set 5   ; $sub_checked_31
           local.get 0   ; out
           local.get 5   ; $sub_checked_31
-          array.get 8   ; u8[]
+          array.get 19   ; u8[*]
           ref.cast 7   ; u8
           i32.const 13
           i32.eq
@@ -553,9 +554,9 @@ fn 9 std_console$read_ready (i64) -> ref
       i64.const 0
       i64.eq
       if $L3 void
-        data.const 0 19   ; pool[0] std_io$IOError[]
+        data.const 0 20   ; pool[0] std_io$IOError[]
         i64.const 0
-        array.get 19 safe   ; std_io$IOError[]
+        array.get 20 safe   ; std_io$IOError[]
         return
       end $L3
       local.get 2   ; __for_discard_0

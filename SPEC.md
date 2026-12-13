@@ -4245,7 +4245,22 @@ Each field is copied to and from the C member of the same name, which the C comp
 - by address, for a parameter with `@c(.Reads)` or `@c(.Writes)`, C receives a C struct filled from the mirror, copied back after the call with `.Writes`;
 - by value otherwise, C receives a copy passed as the platform's ABI wants, and a result is copied into a new Vader struct, nested mirrors included.
 
-A mirrored field is a number, `bool`, `char`, `CPointer`, `CPointer | null`, an enum with a written width and no variant data, a resource (*`CResource`*), or another `@c_struct`. Any other field type, a plain struct included, is an error when the mirror crosses an `@extern`.
+A mirrored field is a number, `bool`, `char`, `CPointer`, `CPointer | null`, an enum with a written width and no variant data, a resource (*`CResource`*), an array of numbers with a fixed length, or another `@c_struct`. Any other field type, a plain struct included, is an error when the mirror crosses an `@extern`.
+
+A member that is a C array, as `char d_name[256]`, takes a field of fixed length, `u8[256]`, whose elements C holds in place:
+
+- C reads the elements of the array the field holds;
+- where C writes the struct, the field takes a new array of that length;
+- the width check compares the member with the length times the width of an element, and the signedness of the elements is not checked.
+
+```vader
+@c_struct(HELPER, "struct label")
+Label :: struct {
+    id:    i32
+    tag:   u8[8]
+    codes: u16[3]
+}
+```
 
 A mirror is a contiguous leading prefix of the C struct: its members in order, from the first, none skipped. Lent by address, it may stop early, and the rest is ignored. Crossing by value, it names every member; the check misses only a member small enough to hide in the struct's tail padding.
 

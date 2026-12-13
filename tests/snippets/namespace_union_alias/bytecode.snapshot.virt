@@ -13,6 +13,7 @@ type 10 array 9
 type 11 scalar bool
 type 12 scalar u64
 type 13 array 2
+type 14 array* 2 13
 string 0 "area "
 string 1 " perimeter "
 string 2 "measure "
@@ -79,7 +80,7 @@ fn 1 snippet$main () -> i32
     if $L1 void
       local.get 0   ; $struct_1
       local.get 3   ; __for_i_2
-      array.get 13   ; union[]
+      array.get 14   ; union[*]
       local.set 1   ; $struct_3
       i64.const 56
       buffer.new

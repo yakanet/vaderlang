@@ -13,6 +13,7 @@ type 10 scalar u64
 type 11 array 12
 type 12 ref snippet$Shape
 type 13 nominal snippet$Square i32
+type 14 array* 12 11
 string 0 "\n"
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=8 param_types=4 param_c_out= param_by_address= (string) -> ref
 import 1 extern :write system_posix$write$extern_import result_type=6 param_types=2,8,10 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
@@ -93,14 +94,14 @@ fn 2 snippet$main () -> i32
   i32.const 0
   i32.const 5
   retag 13   ; snippet$Square
-  array.set 11   ; ref snippet$Shape[]
+  array.set 14   ; ref snippet$Shape[*]
   i32.const 4
   struct.new 3   ; snippet$Circle
   local.set 1   ; $struct_5
   local.get 0   ; shapes
   i32.const 1
   local.get 1   ; $struct_5
-  array.set 11   ; ref snippet$Shape[]
+  array.set 14   ; ref snippet$Shape[*]
   local.get 0   ; shapes
   array.len
   local.set 2   ; __for_len_1
@@ -113,7 +114,7 @@ fn 2 snippet$main () -> i32
     if $L1 void
       local.get 0   ; shapes
       local.get 3   ; __for_i_2
-      array.get 11   ; ref snippet$Shape[]
+      array.get 14   ; ref snippet$Shape[*]
       local.set 4   ; s
       i64.const 20
       buffer.new

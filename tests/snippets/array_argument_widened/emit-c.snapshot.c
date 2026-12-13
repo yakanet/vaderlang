@@ -48,7 +48,7 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[19] = {
+const vader_type_info_t vader_type_info_table[22] = {
 	[2] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Circle_t),
 		.slot_size = 8,
@@ -91,10 +91,22 @@ const vader_type_info_t vader_type_info_table[19] = {
 	},
 	[18] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2u,
+	},
+	[19] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 17u,
 	},
+	[20] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 18u,
+	},
+	[21] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 6u,
+	},
 };
-const size_t vader_type_info_count = 19;
+const size_t vader_type_info_count = 22;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>
@@ -274,7 +286,7 @@ static int32_t snippet$main(void) {
 	std_console$println__string(t1);
 	l1 = (void*) vader_buffer_new((size_t) INT64_C(20));
 	l2 = INT64_C(0);
-	vader_array_t* _a3_arr = vader_array_new(18u, 2u, 13u, 17u);
+	vader_array_t* _a3_arr = vader_array_new(19u, 2u, 13u, 17u);
 	((void**) _a3_arr->buf->slots)[vader_array_offset(_a3_arr) + 1u] = l0;
 	((void**) _a3_arr->buf->slots)[vader_array_offset(_a3_arr) + 0u] = l0;
 	t2 = (void*) _a3_arr;

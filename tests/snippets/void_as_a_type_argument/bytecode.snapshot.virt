@@ -13,6 +13,7 @@ type 10 scalar u8
 type 11 array 10
 type 12 scalar u64
 type 13 array 1
+type 14 array* 1 13
 string 0 "true"
 string 1 "false"
 string 2 "\n"
@@ -56,13 +57,13 @@ fn 1 snippet$main () -> i32
   local.get 2   ; written
   i32.const 0
   local.get 0   ; $k_0
-  array.set 13   ; void[]
+  array.set 14   ; void[*]
   local.get 2   ; written
   array.len
   call 13   ; std_console$println__i64
   local.get 2   ; written
   i32.const 2
-  array.get 13   ; void[]
+  array.get 14   ; void[*]
   call 2   ; snippet$kept__void
   type_check 1   ; void
   call 12   ; std_console$println__bool

@@ -46,14 +46,14 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
 /* Comptime data pool: read-only arrays in `.rodata`.
  * Out-of-arena pointers are immortal to the GC (it never copies /
  * relocates them), so `data.const` boxes a zero-copy view. */
-static const struct vader_struct_snippet$Marker_t vader_data_0_e0 = { VADER_STATIC_HEADER(7u) };
+static const struct vader_struct_snippet$Marker_t vader_data_0_e0 = { VADER_STATIC_HEADER(8u) };
 static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
-	VADER_STATIC_BUF_HEADER(7u, 0u, 1u),
+	VADER_STATIC_BUF_HEADER(8u, 0u, 1u),
 	.slots = {
-		{ 7u, 0u, { .obj = (void*) (struct vader_struct_snippet$Marker_t*) &vader_data_0_e0 } },
+		{ 8u, 0u, { .obj = (void*) (struct vader_struct_snippet$Marker_t*) &vader_data_0_e0 } },
 	},
 };
-static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(13u, 1u, &vader_data_0_buf);
+static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(14u, 1u, &vader_data_0_buf);
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static vader_string_t snippet$describe(void* l0);
@@ -71,7 +71,7 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[14] = {
+const vader_type_info_t vader_type_info_table[15] = {
 	[2] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Route_t),
 		.slot_size = 8,
@@ -88,26 +88,30 @@ const vader_type_info_t vader_type_info_table[14] = {
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3u,
 	},
 	[7] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3u,
+	},
+	[8] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Marker_t),
 		.slot_size = 8,
 	},
-	[8] = {
+	[9] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
 		.slot_size = 8,
 	},
-	[9] = { .slot_size = 8 },
-	[10] = {
+	[10] = { .slot_size = 8 },
+	[11] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 5u,
 	},
-	[11] = { .slot_size = 1 },
-	[12] = { .slot_size = 8 },
-	[13] = {
+	[12] = { .slot_size = 1 },
+	[13] = { .slot_size = 8 },
+	[14] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 7u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 8u,
 	},
 };
-const size_t vader_type_info_count = 14;
+const size_t vader_type_info_count = 15;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>
@@ -122,7 +126,7 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 10u, 5u);
+	return (void*) vader_string_bytes_view(a0, 11u, 5u);
 }
 
 static int64_t vader_host_system_posix$write$extern_import(int32_t a0, void* a1, uint64_t a2) {
@@ -192,7 +196,7 @@ static int32_t snippet$main(void) {
 		vader_gc_top, 0u, 2u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(6u, 0u, 0u, 3u);
+	vader_array_t* _a0_arr = vader_array_new(7u, 0u, 0u, 3u);
 	l0 = (void*) _a0_arr;
 	vader_struct_snippet$Route_t* _a1_obj = (vader_struct_snippet$Route_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Route_t));
 	vader_obj_header_init(_a1_obj, 2u);
@@ -202,7 +206,7 @@ static int32_t snippet$main(void) {
 	t0 = (void*) _a1_obj;
 	t1 = snippet$describe(t0);
 	std_console$println__string(t1);
-	vader_array_t* _a2_arr = vader_array_new(6u, 1u, 0u, 3u);
+	vader_array_t* _a2_arr = vader_array_new(7u, 1u, 0u, 3u);
 	vader_array_box_slots(_a2_arr->buf)[vader_array_offset(_a2_arr) + 0u] = vader_box_string(3u, 6u);
 	l0 = (void*) _a2_arr;
 	vader_struct_snippet$Route_t* _a3_obj = (vader_struct_snippet$Route_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Route_t));

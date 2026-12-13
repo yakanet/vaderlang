@@ -17,8 +17,9 @@ type 14 scalar bool
 type 15 scalar u8
 type 16 array 15
 type 17 array 4
-type 18 ref snippet$Named
-type 19 array 12
+type 18 array* 4 17
+type 19 ref snippet$Named
+type 20 array 12
 string 0 "square"
 string 1 "int "
 string 2 "float "
@@ -224,7 +225,7 @@ fn 4 snippet$main () -> i32
     if $L1 void
       local.get 0   ; $struct_1
       local.get 3   ; __for_i_2
-      array.get 17   ; ref snippet$Shape[]
+      array.get 18   ; ref snippet$Shape[*]
       local.tee 4   ; s
       call 1   ; snippet$describe
       call 40   ; std_console$println__string
@@ -236,7 +237,7 @@ fn 4 snippet$main () -> i32
       call.indirect 6   ; fn
       call 40   ; std_console$println__string
       local.get 4   ; s
-      type_check 18   ; ref snippet$Named
+      type_check 19   ; ref snippet$Named
       if $L2 void
         local.get 4   ; s
         virtual.call 1 snippet$Named.name -> string
@@ -1139,11 +1140,11 @@ fn 21 std_core$power_of_ten (i32) -> (u64,u64)
   local.get 1   ; $cast_4
   i64.checked_mul
   local.set 1   ; $cast_4
-  data.const 0 19   ; pool[0] u64[]
+  data.const 0 20   ; pool[0] u64[]
   local.get 1   ; $cast_4
   load_slot_i64
   local.set 2   ; high
-  data.const 0 19   ; pool[0] u64[]
+  data.const 0 20   ; pool[0] u64[]
   local.set 3   ; $data_const_10
   local.get 1   ; $cast_4
   i64.const 1

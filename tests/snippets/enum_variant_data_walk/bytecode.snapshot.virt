@@ -1,21 +1,22 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 array 3
-type 3 scalar string
-type 4 scalar i32
-type 5 scalar u8
-type 6 struct snippet$StatusInfo { reason:3,retry:7 }
-type 7 scalar bool
-type 8 struct snippet$WordInfo { keyword:3 }
-type 9 struct std_core$Buffer {  }
-type 10 scalar i64
-type 11 array 5
-type 12 scalar u64
-type 13 array 8
-type 14 array 15
-type 15 scalar u16
-type 16 array 6
+type 2 array* 4 3
+type 3 array 4
+type 4 scalar string
+type 5 scalar i32
+type 6 scalar u8
+type 7 struct snippet$StatusInfo { reason:4,retry:8 }
+type 8 scalar bool
+type 9 struct snippet$WordInfo { keyword:4 }
+type 10 struct std_core$Buffer {  }
+type 11 scalar i64
+type 12 array 6
+type 13 scalar u64
+type 14 array 9
+type 15 array 16
+type 16 scalar u16
+type 17 array 7
 string 0 ""
 string 1 " "
 string 2 " retry="
@@ -37,15 +38,15 @@ string 17 "Not Found"
 string 18 "OK"
 string 19 "Service Unavailable"
 data 0 str "if" "else"
-data 1 structs 8 1 4 strref 0 strref 0 strref 15 strref 16
+data 1 structs 9 1 4 strref 0 strref 0 strref 15 strref 16
 data 2 u16 hex"9401c800f701"
-data 3 structs 6 2 3 strref 17 bool 00 strref 18 bool 00 strref 19 bool 01
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=11 param_types=3 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$write$extern_import result_type=10 param_types=4,11,12 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
-import 2 extern :vader_last_errno system_runtime$vader_last_errno result_type=4 result_c_type=int32_t library_headers=vader.h () -> i32
+data 3 structs 7 2 3 strref 17 bool 00 strref 18 bool 00 strref 19 bool 01
+import 0 bytes std_core$Runtime$bytes service=bytes result_type=12 param_types=4 param_c_out= param_by_address= (string) -> ref
+import 1 extern :write system_posix$write$extern_import result_type=11 param_types=5,12,13 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 2 extern :vader_last_errno system_runtime$vader_last_errno result_type=5 result_c_type=int32_t library_headers=vader.h () -> i32
 import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
-impl 2 std_core$Display
-impl 9 std_core$ByteAccess
+impl 3 std_core$Display
+impl 10 std_core$ByteAccess
 export main 1
 
 fn 0 snippet$keywords () -> ref
@@ -57,7 +58,7 @@ fn 0 snippet$keywords () -> ref
   local $data_const_13 ref
   local $cast_14 i64
   local $field_16 string
-  array.new 2 0   ; string[]
+  array.new 3 0   ; string[]
   local.set 0   ; out
   i32.const 0
   local.set 1   ; __for_v_0
@@ -68,33 +69,33 @@ fn 0 snippet$keywords () -> ref
     if $L1 void
       local.get 1   ; __for_v_0
       local.set 2   ; w
-      data.const 1 13   ; pool[1] snippet$WordInfo[]
+      data.const 1 14   ; pool[1] snippet$WordInfo[]
       local.set 3   ; $data_const_7
       local.get 2   ; w
       u8.to_i64
       local.set 4   ; $cast_8
       local.get 3   ; $data_const_7
       local.get 4   ; $cast_8
-      array.get 13   ; snippet$WordInfo[]
-      struct.get 8 0   ; snippet$WordInfo.keyword
-      ref.cast 3   ; string
+      array.get 14   ; snippet$WordInfo[]
+      struct.get 9 0   ; snippet$WordInfo.keyword
+      ref.cast 4   ; string
       string.const 0   ; ""
       string.ne
       if $L2 void
-        data.const 1 13   ; pool[1] snippet$WordInfo[]
+        data.const 1 14   ; pool[1] snippet$WordInfo[]
         local.set 5   ; $data_const_13
         local.get 2   ; w
         u8.to_i64
         local.set 6   ; $cast_14
         local.get 5   ; $data_const_13
         local.get 6   ; $cast_14
-        array.get 13   ; snippet$WordInfo[]
-        struct.get 8 0   ; snippet$WordInfo.keyword
-        ref.cast 3   ; string
+        array.get 14   ; snippet$WordInfo[]
+        struct.get 9 0   ; snippet$WordInfo.keyword
+        ref.cast 4   ; string
         local.set 7   ; $field_16
         local.get 0   ; out
         local.get 7   ; $field_16
-        array.push 3 0   ; string out
+        array.push 4 0   ; string out
       end $L2
       local.get 1   ; __for_v_0
       i32.const 1
@@ -139,27 +140,27 @@ fn 1 snippet$main () -> i32
       local.tee 1   ; s
       call 2   ; snippet$HttpStatus$std_core$Display$to_string
       local.set 2   ; __p_0
-      data.const 2 14   ; pool[2] u16[]
+      data.const 2 15   ; pool[2] u16[]
       local.set 3   ; $data_const_7
       local.get 1   ; s
       u8.to_i64
       local.set 4   ; $cast_8
       local.get 3   ; $data_const_7
       local.get 4   ; $cast_8
-      array.get 14   ; u16[]
-      ref.cast 15   ; u16
+      array.get 15   ; u16[]
+      ref.cast 16   ; u16
       u16.to_i32
       local.set 5   ; __p_1
-      data.const 3 16   ; pool[3] snippet$StatusInfo[]
+      data.const 3 17   ; pool[3] snippet$StatusInfo[]
       local.set 6   ; $data_const_12
       local.get 1   ; s
       u8.to_i64
       local.set 7   ; $cast_13
       local.get 6   ; $data_const_12
       local.get 7   ; $cast_13
-      array.get 16   ; snippet$StatusInfo[]
-      struct.get 6 0   ; snippet$StatusInfo.reason
-      ref.cast 3   ; string
+      array.get 17   ; snippet$StatusInfo[]
+      struct.get 7 0   ; snippet$StatusInfo.reason
+      ref.cast 4   ; string
       local.set 8   ; __p_2
       local.get 2   ; __p_0
       string.byte_len
@@ -211,16 +212,16 @@ fn 1 snippet$main () -> i32
       string.const 2   ; " retry="
       call 5   ; std_core$write_string_at
       local.set 13   ; __off_4
-      data.const 3 16   ; pool[3] snippet$StatusInfo[]
+      data.const 3 17   ; pool[3] snippet$StatusInfo[]
       local.set 15   ; $data_const_36
       local.get 1   ; s
       u8.to_i64
       local.set 16   ; $cast_37
       local.get 15   ; $data_const_36
       local.get 16   ; $cast_37
-      array.get 16   ; snippet$StatusInfo[]
-      struct.get 6 1   ; snippet$StatusInfo.retry
-      ref.cast 7   ; bool
+      array.get 17   ; snippet$StatusInfo[]
+      struct.get 7 1   ; snippet$StatusInfo.retry
+      ref.cast 8   ; bool
       local.set 17   ; $field_39
       local.get 12   ; __buf_3
       local.get 13   ; __off_4
@@ -250,16 +251,16 @@ fn 1 snippet$main () -> i32
       if $L4 void
         local.get 0   ; __for_v_5
         local.set 1   ; s
-        data.const 3 16   ; pool[3] snippet$StatusInfo[]
+        data.const 3 17   ; pool[3] snippet$StatusInfo[]
         local.set 3   ; $data_const_7
         local.get 1   ; s
         u8.to_i64
         local.set 4   ; $cast_8
         local.get 3   ; $data_const_7
         local.get 4   ; $cast_8
-        array.get 16   ; snippet$StatusInfo[]
-        struct.get 6 1   ; snippet$StatusInfo.retry
-        ref.cast 7   ; bool
+        array.get 17   ; snippet$StatusInfo[]
+        struct.get 7 1   ; snippet$StatusInfo.retry
+        ref.cast 8   ; bool
         if $L5 void
           local.get 1   ; s
           call 2   ; snippet$HttpStatus$std_core$Display$to_string
@@ -280,7 +281,7 @@ fn 1 snippet$main () -> i32
       end $L4
     end $L3
   end $L2
-  data.const 0 2   ; pool[0] string[]
+  data.const 0 3   ; pool[0] string[]
   call 8   ; std_core$$array$Display$to_string__string
   local.set 2   ; __p_0
   string.const 4   ; "folded: "
@@ -521,7 +522,7 @@ fn 8 std_core$$array$Display$to_string__string (ref) -> string
   local $call_16 i64
   local.get 0   ; arg 0
   array.len
-  array.reserve 2   ; string[]
+  array.reserve 3   ; string[]
   local.set 1   ; parts
   i64.const 2
   local.set 2   ; size
@@ -538,8 +539,8 @@ fn 8 std_core$$array$Display$to_string__string (ref) -> string
     if $L1 void
       local.get 3   ; __for_arr_0
       local.get 5   ; __for_i_2
-      array.get 2   ; string[]
-      ref.cast 3   ; string
+      array.get 3   ; string[]
+      ref.cast 4   ; string
       call 9   ; std_core$string$Display$to_string
       local.tee 6   ; part
       string.byte_len
@@ -550,7 +551,7 @@ fn 8 std_core$$array$Display$to_string__string (ref) -> string
       local.set 2   ; size
       local.get 1   ; parts
       local.get 6   ; part
-      array.push 3   ; string
+      array.push 4   ; string
       local.get 5   ; __for_i_2
       i64.const 1
       i64.add
@@ -606,8 +607,8 @@ fn 8 std_core$$array$Display$to_string__string (ref) -> string
       end $L5
       local.get 1   ; parts
       local.get 4   ; __for_len_1
-      array.get 2   ; string[]
-      ref.cast 3   ; string
+      array.get 2   ; string[*]
+      ref.cast 4   ; string
       local.set 6   ; part
       local.get 3   ; __for_arr_0
       local.get 2   ; size
@@ -671,7 +672,7 @@ fn 10 std_console$write (u8,string) -> void
       local.get 2   ; buf
       local.get 3   ; sent
       local.get 5   ; $len_9
-      array.slice 11   ; u8[]
+      array.slice 12   ; u8[]
       local.set 6   ; chunk
       local.get 0   ; arg 0
       local.get 6   ; chunk

@@ -47,40 +47,44 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[14] = {
+const vader_type_info_t vader_type_info_table[15] = {
 	[2] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 4u,
 	},
-	[3] = { .slot_size = 8 },
-	[4] = {
+	[3] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 4u,
+	},
+	[4] = { .slot_size = 8 },
+	[5] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet_types$Cat_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet_types$Cat_t, f_name) },
 		.string_count = 1,
 	},
-	[5] = {
+	[6] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet_types$Dog_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet_types$Dog_t, f_name) },
 		.string_count = 1,
 	},
-	[6] = { .slot_size = 4 },
 	[7] = { .slot_size = 4 },
-	[8] = { .slot_size = 8 },
-	[9] = {
+	[8] = { .slot_size = 4 },
+	[9] = { .slot_size = 8 },
+	[10] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
 		.slot_size = 8,
 	},
-	[10] = {
+	[11] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 11u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 12u,
 	},
-	[11] = { .slot_size = 1 },
 	[12] = { .slot_size = 1 },
-	[13] = { .slot_size = 8 },
+	[13] = { .slot_size = 1 },
+	[14] = { .slot_size = 8 },
 };
-const size_t vader_type_info_count = 14;
+const size_t vader_type_info_count = 15;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>
@@ -95,7 +99,7 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 10u, 11u);
+	return (void*) vader_string_bytes_view(a0, 11u, 12u);
 }
 
 static int64_t vader_host_system_posix$write$extern_import(int32_t a0, void* a1, uint64_t a2) {
@@ -136,12 +140,12 @@ static vader_string_t snippet$describe(void* l0) {
 		vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL, 2u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 4u)) {
+	if ((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 5u)) {
 		l1 = ((vader_struct_snippet_types$Cat_t*) l0)->f_name;
 		t0 = concat_2(1u, l1);
 		{ vader_string_t __vret = t0; vader_gc_top = gc_frame.prev; return __vret; }
 	}
-	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 5u))) {
+	if (!((l0 != NULL && ((vader_obj_header_t*) l0)->type_index == 6u))) {
 		vader_unreachable("non-exhaustive match (T3013 should have caught this)");
 	}
 	l1 = ((vader_struct_snippet_types$Dog_t*) l0)->f_name;
@@ -161,15 +165,15 @@ static int32_t snippet$main(void) {
 		vader_gc_top, 0u, 3u, NULL, gc_raw_roots, 0u, NULL, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(2u, 0u, 13u, 3u);
+	vader_array_t* _a0_arr = vader_array_new(3u, 0u, 13u, 4u);
 	l0 = (void*) _a0_arr;
 	vader_struct_snippet_types$Cat_t* _a1_obj = (vader_struct_snippet_types$Cat_t*) vader_gc_alloc(sizeof(vader_struct_snippet_types$Cat_t));
-	vader_obj_header_init(_a1_obj, 4u);
+	vader_obj_header_init(_a1_obj, 5u);
 	_a1_obj->f_name = 3u;
 	l1 = (void*) _a1_obj;
 	snippet$push_pet(l0, l1);
 	vader_struct_snippet_types$Dog_t* _a2_obj = (vader_struct_snippet_types$Dog_t*) vader_gc_alloc(sizeof(vader_struct_snippet_types$Dog_t));
-	vader_obj_header_init(_a2_obj, 5u);
+	vader_obj_header_init(_a2_obj, 6u);
 	_a2_obj->f_name = 4u;
 	l1 = (void*) _a2_obj;
 	snippet$push_pet(l0, l1);

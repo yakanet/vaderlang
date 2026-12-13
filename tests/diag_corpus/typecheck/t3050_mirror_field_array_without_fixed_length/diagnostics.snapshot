@@ -1,0 +1,2 @@
+[17:29] error[T3050] invalid `@extern` declaration: field `name` of `@c_struct` `Entry` is a `u8[*]`, and an array member must have a fixed length and numeric elements, e.g. `u8[16]`
+[17:29] error[T3050] invalid `@extern` declaration: field `tags` of `@c_struct` `Entry` is a `string[4]`, and an array member must have a fixed length and numeric elements, e.g. `u8[16]`

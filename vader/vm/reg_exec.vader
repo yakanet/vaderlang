@@ -1129,7 +1129,7 @@ serve_import :: fn(
     if id == .CElementsAt {
         address :: read_i64(args[0], origin, "c_elements_at") else return address
         count :: read_i64(args[1], origin, "c_elements_at") else return count
-        array_type :: info.signature.result_types[0]
+        array_type :: bc.held_type(state.bc.types, info.signature.result_types[0])
         return elements_at(state.bc.types, array_type, i64(address), i64(count), origin)
     }
     // The working directory of a `@comptime` evaluation is the state's.

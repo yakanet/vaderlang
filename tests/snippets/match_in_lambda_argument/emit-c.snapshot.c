@@ -61,7 +61,7 @@ static vader_fn_t vader_fn_static___lambda_snippet_0 = {
 static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[15] = {
+const vader_type_info_t vader_type_info_table[16] = {
 	[2] = { .slot_size = 8 },
 	[3] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Circle_t),
@@ -93,8 +93,12 @@ const vader_type_info_t vader_type_info_table[15] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2u,
 	},
+	[15] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2u,
+	},
 };
-const size_t vader_type_info_count = 15;
+const size_t vader_type_info_count = 16;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>

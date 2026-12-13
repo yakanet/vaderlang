@@ -87,7 +87,7 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[20] = {
+const vader_type_info_t vader_type_info_table[22] = {
 	[2] = { .slot_size = 4 },
 	[3] = { .slot_size = 4 },
 	[4] = {
@@ -129,21 +129,29 @@ const vader_type_info_t vader_type_info_table[20] = {
 	},
 	[16] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 12u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2u,
 	},
 	[17] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 12u,
+	},
+	[18] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 12u,
+	},
+	[19] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet_lib$Wrap_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_snippet_lib$Wrap_t, f_items) },
 		.ref_count = 1,
 	},
-	[18] = {
+	[20] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet_lib$Out_t),
 		.slot_size = 8,
 	},
-	[19] = { .slot_size = 16 },
+	[21] = { .slot_size = 16 },
 };
-const size_t vader_type_info_count = 20;
+const size_t vader_type_info_count = 22;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>
@@ -202,11 +210,11 @@ static int32_t snippet$main(void) {
 		vader_gc_top, 0u, 4u, NULL, gc_raw_roots, 1u, gc_stack_objs, 1u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(15u, 0u, 7u, 2u);
+	vader_array_t* _a0_arr = vader_array_new(16u, 0u, 7u, 2u);
 	l0 = (void*) _a0_arr;
-	vader_array_t* _a1_arr = vader_array_new(16u, 0u, 0u, 12u);
+	vader_array_t* _a1_arr = vader_array_new(18u, 0u, 0u, 12u);
 	l1 = (void*) _a1_arr;
-	vader_array_t* _a2_arr = vader_array_new(15u, 0u, 7u, 2u);
+	vader_array_t* _a2_arr = vader_array_new(16u, 0u, 7u, 2u);
 	l2 = (void*) _a2_arr;
 	vader_struct_std_collections$Map__i32__Any___AnyObject_t* _a3_obj = (vader_struct_std_collections$Map__i32__Any___AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__i32__Any___AnyObject_t));
 	vader_obj_header_init(_a3_obj, 10u);
@@ -218,12 +226,12 @@ static int32_t snippet$main(void) {
 	_a3_obj->f_size = INT64_C(0);
 	_a3_obj->f_tombs = INT64_C(0);
 	l0 = (void*) _a3_obj;
-	vader_array_t* _a4_arr = vader_array_new(15u, 2u, 7u, 2u);
+	vader_array_t* _a4_arr = vader_array_new(16u, 2u, 7u, 2u);
 	((int32_t*) _a4_arr->buf->slots)[vader_array_offset(_a4_arr) + 1u] = (int32_t) INT32_C(7);
 	((int32_t*) _a4_arr->buf->slots)[vader_array_offset(_a4_arr) + 0u] = (int32_t) INT32_C(42);
 	t0 = (void*) _a4_arr;
 	vader_struct_snippet_lib$Wrap_t* _a5_obj = (vader_struct_snippet_lib$Wrap_t*) vader_gc_alloc(sizeof(vader_struct_snippet_lib$Wrap_t));
-	vader_obj_header_init(_a5_obj, 17u);
+	vader_obj_header_init(_a5_obj, 19u);
 	_a5_obj->f_items = t0;
 	l1 = (void*) _a5_obj;
 	std_collections$Map$std_core$IndexSet$set_at__i32__Any(l0, INT32_C(1), vader_ref_box(l1));
@@ -233,7 +241,7 @@ static int32_t snippet$main(void) {
 		l0 = vader_box_obj(0u, NULL).payload.obj;
 	} else {
 		vader_struct_snippet_lib$Out_t* _a7_obj = &_a6_storage;
-		vader_obj_header_init(_a7_obj, 18u);
+		vader_obj_header_init(_a7_obj, 20u);
 		_a7_obj->f_first = l5;
 		l0 = (void*) _a7_obj;
 	}
@@ -446,7 +454,7 @@ static void std_collections$rehash__i32__Any(void* l0, int64_t l1) {
 	} else {
 		l2 = INT64_C(0);
 	}
-	vader_array_t* _a0_arr = vader_array_reserve(15u, (int64_t) l2, 7u, 2u);
+	vader_array_t* _a0_arr = vader_array_reserve(16u, (int64_t) l2, 7u, 2u);
 	l3 = (void*) _a0_arr;
 	l2 = INT64_C(0);
 	vader_array_t* _pc15_hdr = (vader_array_t*) l3;
@@ -691,7 +699,7 @@ static void snippet_lib$pick(void* l0, int32_t l1, int32_t* __o0, int32_t* __o1)
 	if (l2.tag == 0u) {
 		*__o1 = INT32_C(0); *__o0 = INT32_C(0); return;
 	}
-	if (!(l2.tag == 17u)) {
+	if (!(l2.tag == 19u)) {
 		*__o1 = INT32_C(0); *__o0 = INT32_C(0); return;
 	}
 	t0 = l2.payload.obj;

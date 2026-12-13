@@ -21,6 +21,7 @@ type 18 array 17
 type 19 scalar bool
 type 20 scalar u64
 type 21 array 4
+type 22 array* 3 16
 string 0 "("
 string 1 ", "
 string 2 ")"
@@ -643,7 +644,7 @@ fn 17 std_core$$array$Display$to_string__string (ref) -> string
       end $L5
       local.get 1   ; parts
       local.get 4   ; __for_len_1
-      array.get 16   ; string[]
+      array.get 22   ; string[*]
       ref.cast 3   ; string
       local.set 6   ; part
       local.get 3   ; __for_arr_0

@@ -11,6 +11,7 @@ type 8 scalar u64
 type 9 array 2
 type 10 scalar bool
 type 11 array 4
+type 12 array[4] 4 11
 string 0 "N"
 string 1 "S"
 string 2 "E"
@@ -308,7 +309,7 @@ fn 2 snippet$main () -> i32
     if $L5 void
       local.get 4   ; __buf_2
       local.get 3   ; $call_8
-      array.get 11   ; i8[]
+      array.get 12   ; i8[4]
       local.tee 6   ; l
       call 1   ; snippet$name
       local.tee 0   ; __p_0

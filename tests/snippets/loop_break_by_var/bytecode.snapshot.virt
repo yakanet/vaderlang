@@ -11,6 +11,8 @@ type 8 scalar bool
 type 9 scalar u64
 type 10 array 2
 type 11 array 10
+type 12 array[3] 13 11
+type 13 array[3] 2 10
 string 0 "scan "
 string 1 ","
 string 2 "sift "
@@ -154,7 +156,7 @@ fn 1 snippet$sift () -> void
       if $L2 void
         local.get 0   ; $arr_3
         local.get 4   ; __for_i_2
-        array.get 11   ; i32[][]
+        array.get 12   ; i32[3][3]
         local.tee 1   ; $arr_7
         array.len
         local.set 5   ; __for_len_4

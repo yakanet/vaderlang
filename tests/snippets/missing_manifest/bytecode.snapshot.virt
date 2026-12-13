@@ -36,7 +36,8 @@ type 33 struct system_posix$LinuxX86Stat as "struct stat" headers=<dirent.h>,<fc
 type 34 scalar u64
 type 35 scalar u32
 type 36 fn () -> 1
-type 37 array 17
+type 37 array* 7 6
+type 38 array 17
 string 0 "unreadable ("
 string 1 " / "
 string 2 ")"
@@ -936,9 +937,9 @@ fn 22 std_fs$refusal_of (string,ref) -> any
   local.get 0   ; arg 0
   call 28   ; std_fs$has_nul
   if $L0 void
-    data.const 0 37   ; pool[0] std_io$IOError[]
+    data.const 0 38   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 37 safe   ; std_io$IOError[]
+    array.get 38 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 1   ; arg 1

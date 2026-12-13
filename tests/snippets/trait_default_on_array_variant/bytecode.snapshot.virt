@@ -12,6 +12,7 @@ type 9 scalar u8
 type 10 array 9
 type 11 scalar bool
 type 12 scalar u64
+type 13 array[2] 3 6
 string 0 "size "
 string 1 "\n"
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=4 param_c_out= param_by_address= (string) -> ref

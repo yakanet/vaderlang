@@ -211,7 +211,7 @@ static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
 		{ 4u, 0u, { .obj = (void*) (struct vader_struct_std_io$IOError_t*) &vader_data_0_e0 } },
 	},
 };
-static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(31u, 1u, &vader_data_0_buf);
+static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(32u, 1u, &vader_data_0_buf);
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static vader_string_t concat_3(vader_string_t l0, vader_string_t l1, vader_string_t l2);
@@ -257,7 +257,7 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[32] = {
+const vader_type_info_t vader_type_info_table[33] = {
 	[2] = { .slot_size = 4 },
 	[3] = { .slot_size = 16 },
 	[4] = {
@@ -280,8 +280,12 @@ const vader_type_info_t vader_type_info_table[32] = {
 	},
 	[11] = { .slot_size = 8 },
 	[12] = { .slot_size = 16 },
-	[13] = { .slot_size = 1 },
-	[14] = {
+	[13] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 8u,
+	},
+	[14] = { .slot_size = 1 },
+	[15] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_io$BufferedReader_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_std_io$BufferedReader_t, f_source) },
@@ -289,8 +293,8 @@ const vader_type_info_t vader_type_info_table[32] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_std_io$BufferedReader_t, f_error), offsetof(vader_struct_std_io$BufferedReader_t, f_buffer) },
 		.ref_count = 2,
 	},
-	[15] = { .slot_size = 8 },
-	[16] = {
+	[16] = { .slot_size = 8 },
+	[17] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_io$BufferedWriter_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_std_io$BufferedWriter_t, f_sink) },
@@ -298,28 +302,28 @@ const vader_type_info_t vader_type_info_table[32] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_std_io$BufferedWriter_t, f_buffer) },
 		.ref_count = 1,
 	},
-	[17] = { .slot_size = 16 },
 	[18] = { .slot_size = 16 },
-	[19] = {
+	[19] = { .slot_size = 16 },
+	[20] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_io$BytesReader_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_std_io$BytesReader_t, f_content) },
 		.ptr_count = 1,
 	},
-	[20] = {
+	[21] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_io$BytesWriter_t),
 		.slot_size = 8,
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_std_io$BytesWriter_t, f_written) },
 		.ref_count = 1,
 	},
-	[21] = { .slot_size = 16 },
-	[22] = {
+	[22] = { .slot_size = 16 },
+	[23] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_io$FragmentedReader_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_std_io$FragmentedReader_t, f_source) },
 		.ptr_count = 1,
 	},
-	[23] = {
+	[24] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_io$FailingReader_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_std_io$FailingReader_t, f_source) },
@@ -327,7 +331,7 @@ const vader_type_info_t vader_type_info_table[32] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_std_io$FailingReader_t, f_failure) },
 		.ref_count = 1,
 	},
-	[24] = {
+	[25] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_io$FailingWriter_t),
 		.slot_size = 8,
 		.ptr_offsets = (const uint16_t[]){ offsetof(vader_struct_std_io$FailingWriter_t, f_sink) },
@@ -335,18 +339,18 @@ const vader_type_info_t vader_type_info_table[32] = {
 		.ref_offsets = (const uint16_t[]){ offsetof(vader_struct_std_io$FailingWriter_t, f_failure) },
 		.ref_count = 1,
 	},
-	[25] = { .slot_size = 16 },
-	[26] = { .slot_size = 8 },
-	[27] = { .slot_size = 16 },
+	[26] = { .slot_size = 16 },
+	[27] = { .slot_size = 8 },
 	[28] = { .slot_size = 16 },
 	[29] = { .slot_size = 16 },
-	[30] = { .slot_size = 8 },
-	[31] = {
+	[30] = { .slot_size = 16 },
+	[31] = { .slot_size = 8 },
+	[32] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 4u,
 	},
 };
-const size_t vader_type_info_count = 32;
+const size_t vader_type_info_count = 33;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>
@@ -420,19 +424,19 @@ static int32_t snippet$main(void) {
 	};
 	vader_gc_top = &gc_frame;
 	vader_struct_std_io$BytesReader_t* _a0_obj = (vader_struct_std_io$BytesReader_t*) vader_gc_alloc(sizeof(vader_struct_std_io$BytesReader_t));
-	vader_obj_header_init(_a0_obj, 19u);
+	vader_obj_header_init(_a0_obj, 20u);
 	_a0_obj->f_content = vader_box_string(5u, 1u);
 	_a0_obj->f_position = INT64_C(0);
 	t0 = (void*) _a0_obj;
 	vader_struct_std_io$FragmentedReader_t* _a1_obj = (vader_struct_std_io$FragmentedReader_t*) vader_gc_alloc(sizeof(vader_struct_std_io$FragmentedReader_t));
-	vader_obj_header_init(_a1_obj, 22u);
+	vader_obj_header_init(_a1_obj, 23u);
 	_a1_obj->f_source = vader_ref_box(t0);
 	_a1_obj->f_size = INT64_C(3);
 	l0 = (void*) _a1_obj;
 	vader_array_t* _a2_arr = vader_array_new(7u, 0u, 1u, 8u);
 	l1 = (void*) _a2_arr;
 	vader_struct_std_io$BufferedReader_t* _a3_obj = (vader_struct_std_io$BufferedReader_t*) vader_gc_alloc(sizeof(vader_struct_std_io$BufferedReader_t));
-	vader_obj_header_init(_a3_obj, 14u);
+	vader_obj_header_init(_a3_obj, 15u);
 	_a3_obj->f_source = vader_ref_box(l0);
 	_a3_obj->f_capacity = INT64_C(16);
 	_a3_obj->f_error = vader_box_obj(0u, NULL).payload.obj;
@@ -477,14 +481,14 @@ static int32_t snippet$main(void) {
 	t2 = concat_2(11u, l2);
 	std_console$println__string(t2);
 	vader_struct_std_io$BytesReader_t* _a4_obj = (vader_struct_std_io$BytesReader_t*) vader_gc_alloc(sizeof(vader_struct_std_io$BytesReader_t));
-	vader_obj_header_init(_a4_obj, 19u);
+	vader_obj_header_init(_a4_obj, 20u);
 	_a4_obj->f_content = vader_box_string(5u, 12u);
 	_a4_obj->f_position = INT64_C(0);
 	l0 = (void*) _a4_obj;
 	vader_array_t* _a5_arr = vader_array_new(7u, 0u, 1u, 8u);
 	l1 = (void*) _a5_arr;
 	vader_struct_std_io$BufferedReader_t* _a6_obj = (vader_struct_std_io$BufferedReader_t*) vader_gc_alloc(sizeof(vader_struct_std_io$BufferedReader_t));
-	vader_obj_header_init(_a6_obj, 14u);
+	vader_obj_header_init(_a6_obj, 15u);
 	_a6_obj->f_source = vader_ref_box(l0);
 	_a6_obj->f_capacity = INT64_C(8192);
 	_a6_obj->f_error = vader_box_obj(0u, NULL).payload.obj;
@@ -499,13 +503,13 @@ static int32_t snippet$main(void) {
 	vader_array_t* _a7_arr = vader_array_new(7u, 0u, 1u, 8u);
 	t0 = (void*) _a7_arr;
 	vader_struct_std_io$BytesWriter_t* _a8_obj = (vader_struct_std_io$BytesWriter_t*) vader_gc_alloc(sizeof(vader_struct_std_io$BytesWriter_t));
-	vader_obj_header_init(_a8_obj, 20u);
+	vader_obj_header_init(_a8_obj, 21u);
 	_a8_obj->f_written = t0;
 	l0 = (void*) _a8_obj;
 	vader_array_t* _a9_arr = vader_array_new(7u, 0u, 1u, 8u);
 	l1 = (void*) _a9_arr;
 	vader_struct_std_io$BufferedWriter_t* _a10_obj = (vader_struct_std_io$BufferedWriter_t*) vader_gc_alloc(sizeof(vader_struct_std_io$BufferedWriter_t));
-	vader_obj_header_init(_a10_obj, 16u);
+	vader_obj_header_init(_a10_obj, 17u);
 	_a10_obj->f_sink = vader_ref_box(l0);
 	_a10_obj->f_capacity = INT64_C(16);
 	_a10_obj->f_buffer = l1;
@@ -551,14 +555,14 @@ static int32_t snippet$main(void) {
 	t2 = std_core$finish_buffer(l1, l4);
 	std_console$println__string(t2);
 	vader_struct_std_io$BytesReader_t* _a12_obj = (vader_struct_std_io$BytesReader_t*) vader_gc_alloc(sizeof(vader_struct_std_io$BytesReader_t));
-	vader_obj_header_init(_a12_obj, 19u);
+	vader_obj_header_init(_a12_obj, 20u);
 	_a12_obj->f_content = vader_ref_box(((vader_struct_std_io$BytesWriter_t*) l0)->f_written);
 	_a12_obj->f_position = INT64_C(0);
 	l0 = (void*) _a12_obj;
 	vader_array_t* _a13_arr = vader_array_new(7u, 0u, 1u, 8u);
 	l1 = (void*) _a13_arr;
 	vader_struct_std_io$BufferedReader_t* _a14_obj = (vader_struct_std_io$BufferedReader_t*) vader_gc_alloc(sizeof(vader_struct_std_io$BufferedReader_t));
-	vader_obj_header_init(_a14_obj, 14u);
+	vader_obj_header_init(_a14_obj, 15u);
 	_a14_obj->f_source = vader_ref_box(l0);
 	_a14_obj->f_capacity = INT64_C(8192);
 	_a14_obj->f_error = vader_box_obj(0u, NULL).payload.obj;
@@ -584,12 +588,12 @@ static int32_t snippet$main(void) {
 		break;
 	}
 	vader_struct_std_io$BytesReader_t* _a15_obj = (vader_struct_std_io$BytesReader_t*) vader_gc_alloc(sizeof(vader_struct_std_io$BytesReader_t));
-	vader_obj_header_init(_a15_obj, 19u);
+	vader_obj_header_init(_a15_obj, 20u);
 	_a15_obj->f_content = vader_box_string(5u, 21u);
 	_a15_obj->f_position = INT64_C(0);
 	t0 = (void*) _a15_obj;
 	vader_struct_std_io$FragmentedReader_t* _a16_obj = (vader_struct_std_io$FragmentedReader_t*) vader_gc_alloc(sizeof(vader_struct_std_io$FragmentedReader_t));
-	vader_obj_header_init(_a16_obj, 22u);
+	vader_obj_header_init(_a16_obj, 23u);
 	_a16_obj->f_source = vader_ref_box(t0);
 	_a16_obj->f_size = INT64_C(4);
 	l0 = (void*) _a16_obj;
@@ -598,7 +602,7 @@ static int32_t snippet$main(void) {
 	VADER_ARRAY_RESOLVE_BUF(_a17_slotarr)
 	l1 = vader_array_ref_load_obj(_a17_slotarr->buf, vader_array_offset(_a17_slotarr) + (size_t) INT64_C(0));
 	vader_struct_std_io$FailingReader_t* _a18_obj = (vader_struct_std_io$FailingReader_t*) vader_gc_alloc(sizeof(vader_struct_std_io$FailingReader_t));
-	vader_obj_header_init(_a18_obj, 23u);
+	vader_obj_header_init(_a18_obj, 24u);
 	_a18_obj->f_source = vader_ref_box(l0);
 	_a18_obj->f_calls = INT64_C(1);
 	_a18_obj->f_failure = l1;
@@ -607,7 +611,7 @@ static int32_t snippet$main(void) {
 	vader_array_t* _a19_arr = vader_array_new(7u, 0u, 1u, 8u);
 	l1 = (void*) _a19_arr;
 	vader_struct_std_io$BufferedReader_t* _a20_obj = (vader_struct_std_io$BufferedReader_t*) vader_gc_alloc(sizeof(vader_struct_std_io$BufferedReader_t));
-	vader_obj_header_init(_a20_obj, 14u);
+	vader_obj_header_init(_a20_obj, 15u);
 	_a20_obj->f_source = vader_ref_box(l0);
 	_a20_obj->f_capacity = INT64_C(8192);
 	_a20_obj->f_error = vader_box_obj(0u, NULL).payload.obj;
@@ -626,7 +630,7 @@ static int32_t snippet$main(void) {
 	vader_array_t* _a21_arr = vader_array_new(7u, 0u, 1u, 8u);
 	t0 = (void*) _a21_arr;
 	vader_struct_std_io$BytesWriter_t* _a22_obj = (vader_struct_std_io$BytesWriter_t*) vader_gc_alloc(sizeof(vader_struct_std_io$BytesWriter_t));
-	vader_obj_header_init(_a22_obj, 20u);
+	vader_obj_header_init(_a22_obj, 21u);
 	_a22_obj->f_written = t0;
 	l0 = (void*) _a22_obj;
 	vader_struct_std_io$IOError_t* _a23_obj = (vader_struct_std_io$IOError_t*) vader_gc_alloc(sizeof(vader_struct_std_io$IOError_t));
@@ -636,7 +640,7 @@ static int32_t snippet$main(void) {
 	_a23_obj->f_code = INT32_C(0);
 	l1 = (void*) _a23_obj;
 	vader_struct_std_io$FailingWriter_t* _a24_obj = (vader_struct_std_io$FailingWriter_t*) vader_gc_alloc(sizeof(vader_struct_std_io$FailingWriter_t));
-	vader_obj_header_init(_a24_obj, 24u);
+	vader_obj_header_init(_a24_obj, 25u);
 	_a24_obj->f_sink = vader_ref_box(l0);
 	_a24_obj->f_calls = INT64_C(0);
 	_a24_obj->f_failure = l1;
@@ -645,7 +649,7 @@ static int32_t snippet$main(void) {
 	vader_array_t* _a25_arr = vader_array_new(7u, 0u, 1u, 8u);
 	l1 = (void*) _a25_arr;
 	vader_struct_std_io$BufferedWriter_t* _a26_obj = (vader_struct_std_io$BufferedWriter_t*) vader_gc_alloc(sizeof(vader_struct_std_io$BufferedWriter_t));
-	vader_obj_header_init(_a26_obj, 16u);
+	vader_obj_header_init(_a26_obj, 17u);
 	_a26_obj->f_sink = vader_ref_box(l0);
 	_a26_obj->f_capacity = INT64_C(8192);
 	_a26_obj->f_buffer = l1;
@@ -1743,7 +1747,7 @@ static void std_testing$assert_succeeds(vader_box_t l0) {
 		vader_gc_top, 1u, 0u, gc_roots, NULL, 0u, NULL, 2u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	if (!((l0.tag == 29u) || (l0.tag == 4u))) {
+	if (!((l0.tag == 30u) || (l0.tag == 4u))) {
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
 	l1 = std_core$Error$message$$dispatch(l0);
@@ -1784,10 +1788,10 @@ static vader_string_t std_core$Error$message$$dispatch(vader_box_t recv) {
 
 static vader_box_t std_io$Reader$read$$dispatch(vader_box_t recv, vader_box_t a0) {
 	switch (recv.tag) {
-		case 19u: return std_io$BytesReader$Reader$read(recv.payload.obj, a0.payload.obj);
-		case 22u: return std_io$FragmentedReader$Reader$read(recv.payload.obj, a0.payload.obj);
-		case 23u: return std_io$FailingReader$Reader$read(recv.payload.obj, a0.payload.obj);
-		case 14u: return std_io$BufferedReader$Reader$read(recv.payload.obj, a0.payload.obj);
+		case 20u: return std_io$BytesReader$Reader$read(recv.payload.obj, a0.payload.obj);
+		case 23u: return std_io$FragmentedReader$Reader$read(recv.payload.obj, a0.payload.obj);
+		case 24u: return std_io$FailingReader$Reader$read(recv.payload.obj, a0.payload.obj);
+		case 15u: return std_io$BufferedReader$Reader$read(recv.payload.obj, a0.payload.obj);
 		default: vader_unreachable("vtable miss in std_io$Reader.read");
 	}
 	vader_unreachable("vtable miss in std_io$Reader.read");
@@ -1795,9 +1799,9 @@ static vader_box_t std_io$Reader$read$$dispatch(vader_box_t recv, vader_box_t a0
 
 static vader_box_t std_io$Writer$write$$dispatch(vader_box_t recv, vader_box_t a0) {
 	switch (recv.tag) {
-		case 20u: return std_io$BytesWriter$Writer$write(recv.payload.obj, a0);
-		case 24u: return std_io$FailingWriter$Writer$write(recv.payload.obj, a0);
-		case 16u: return std_io$BufferedWriter$Writer$write(recv.payload.obj, a0);
+		case 21u: return std_io$BytesWriter$Writer$write(recv.payload.obj, a0);
+		case 25u: return std_io$FailingWriter$Writer$write(recv.payload.obj, a0);
+		case 17u: return std_io$BufferedWriter$Writer$write(recv.payload.obj, a0);
 		default: vader_unreachable("vtable miss in std_io$Writer.write");
 	}
 	vader_unreachable("vtable miss in std_io$Writer.write");

@@ -12,25 +12,26 @@ type 9 union any 4,0,1
 type 10 struct std_core$Buffer {  }
 type 11 scalar i64
 type 12 union any 11,0
-type 13 scalar bool
-type 14 struct std_io$BufferedReader { source:25,capacity:11,error:26,buffer:7,next:11,filled:11 }
-type 15 union ref 4,7
-type 16 struct std_io$BufferedWriter { sink:27,capacity:11,buffer:7 }
-type 17 union any 4,1
-type 18 union any 11,4,0
-type 19 struct std_io$BytesReader { content:21,position:11 }
-type 20 struct std_io$BytesWriter { written:7 }
-type 21 union any 5,7
-type 22 struct std_io$FragmentedReader { source:25,size:11 }
-type 23 struct std_io$FailingReader { source:25,calls:11,failure:4,seen:11 }
-type 24 struct std_io$FailingWriter { sink:27,calls:11,failure:4,seen:11 }
-type 25 ref std_io$Reader
-type 26 union ref 4,0
-type 27 ref std_io$Writer
-type 28 union any 29,1
-type 29 ref std_core$Error
-type 30 scalar u64
-type 31 array 4
+type 13 array* 8 7
+type 14 scalar bool
+type 15 struct std_io$BufferedReader { source:26,capacity:11,error:27,buffer:13,next:11,filled:11 }
+type 16 union ref 4,7
+type 17 struct std_io$BufferedWriter { sink:28,capacity:11,buffer:13 }
+type 18 union any 4,1
+type 19 union any 11,4,0
+type 20 struct std_io$BytesReader { content:22,position:11 }
+type 21 struct std_io$BytesWriter { written:13 }
+type 22 union any 5,7
+type 23 struct std_io$FragmentedReader { source:26,size:11 }
+type 24 struct std_io$FailingReader { source:26,calls:11,failure:4,seen:11 }
+type 25 struct std_io$FailingWriter { sink:28,calls:11,failure:4,seen:11 }
+type 26 ref std_io$Reader
+type 27 union ref 4,0
+type 28 ref std_io$Writer
+type 29 union any 30,1
+type 30 ref std_core$Error
+type 31 scalar u64
+type 32 array 4
 string 0 "POST /notes HTTP/1.1\r\nContent-Length: 5\r\n\r\nhello and more"
 string 1 "start: "
 string 2 "header: "
@@ -97,26 +98,26 @@ data 0 structs 4 3 1 strref 61 u8 00 i32 00000000
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=7 param_types=5 param_c_out= param_by_address= (string) -> ref
 import 1 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=5 param_types=7 param_c_out= param_by_address= (ref) -> string
 import 2 panic std_core$Runtime$panic service=panic result_type=1 param_types=5 param_c_out= param_by_address= (string) -> void
-import 3 extern :write system_posix$write$extern_import result_type=11 param_types=2,7,30 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 3 extern :write system_posix$write$extern_import result_type=11 param_types=2,7,31 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
 import 4 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
 import 5 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 4 std_core$Error
-impl 19 std_io$Reader
-impl 20 std_io$Writer
-impl 22 std_io$Reader
+impl 20 std_io$Reader
+impl 21 std_io$Writer
 impl 23 std_io$Reader
-impl 24 std_io$Writer
-impl 14 std_io$Reader
-impl 16 std_io$Writer
+impl 24 std_io$Reader
+impl 25 std_io$Writer
+impl 15 std_io$Reader
+impl 17 std_io$Writer
 impl 10 std_core$ByteAccess
 vtable std_core$Error.message 4 26
-vtable std_io$Reader.read 19 27
-vtable std_io$Reader.read 22 29
-vtable std_io$Reader.read 23 30
-vtable std_io$Reader.read 14 32
-vtable std_io$Writer.write 20 28
-vtable std_io$Writer.write 24 31
-vtable std_io$Writer.write 16 33
+vtable std_io$Reader.read 20 27
+vtable std_io$Reader.read 23 29
+vtable std_io$Reader.read 24 30
+vtable std_io$Reader.read 15 32
+vtable std_io$Writer.write 21 28
+vtable std_io$Writer.write 25 31
+vtable std_io$Writer.write 17 33
 export main 0
 
 fn 0 snippet$main () -> i32
@@ -131,9 +132,9 @@ fn 0 snippet$main () -> i32
   string.const 0   ; "POST /notes HTTP/1.1\r\nContent-Length: 5\r\n\r\nhello and more"
   retag 5   ; string
   i64.const 0
-  struct.new 19   ; std_io$BytesReader
+  struct.new 20   ; std_io$BytesReader
   i64.const 3
-  struct.new 22   ; std_io$FragmentedReader
+  struct.new 23   ; std_io$FragmentedReader
   local.set 0   ; $struct_5
   array.new 7 0   ; u8[]
   local.set 1   ; $arr_8
@@ -143,7 +144,7 @@ fn 0 snippet$main () -> i32
   local.get 1   ; $arr_8
   i64.const 0
   i64.const 0
-  struct.new 14   ; std_io$BufferedReader
+  struct.new 15   ; std_io$BufferedReader
   local.tee 0   ; $struct_5
   i64.const 1048576
   call 15   ; std_io$read_line
@@ -233,7 +234,7 @@ fn 0 snippet$main () -> i32
   string.const 11   ; "a body past its limit"
   retag 5   ; string
   i64.const 0
-  struct.new 19   ; std_io$BytesReader
+  struct.new 20   ; std_io$BytesReader
   local.set 0   ; $struct_5
   array.new 7 0   ; u8[]
   local.set 1   ; $arr_8
@@ -243,7 +244,7 @@ fn 0 snippet$main () -> i32
   local.get 1   ; $arr_8
   i64.const 0
   i64.const 0
-  struct.new 14   ; std_io$BufferedReader
+  struct.new 15   ; std_io$BufferedReader
   i64.const 4
   call 19   ; std_io$read_to_end
   call 2   ; snippet$bytes_text
@@ -253,14 +254,14 @@ fn 0 snippet$main () -> i32
   call 4   ; concat_2
   call 14   ; std_console$println__string
   array.new 7 0   ; u8[]
-  struct.new 20   ; std_io$BytesWriter
+  struct.new 21   ; std_io$BytesWriter
   local.set 0   ; $struct_5
   array.new 7 0   ; u8[]
   local.set 1   ; $arr_8
   local.get 0   ; $struct_5
   i64.const 16
   local.get 1   ; $arr_8
-  struct.new 16   ; std_io$BufferedWriter
+  struct.new 17   ; std_io$BufferedWriter
   local.tee 1   ; $arr_8
   string.const 13   ; "HTTP/1.1 "
   retag 5   ; string
@@ -277,7 +278,7 @@ fn 0 snippet$main () -> i32
   call 7   ; std_core$write_string_at
   local.set 4   ; __off_1
   local.get 0   ; $struct_5
-  struct.get 20 0   ; std_io$BytesWriter.written
+  struct.get 21 0   ; std_io$BytesWriter.written
   array.len
   local.set 5   ; $len_95
   local.get 3   ; __buf_0
@@ -305,7 +306,7 @@ fn 0 snippet$main () -> i32
   call 7   ; std_core$write_string_at
   local.set 4   ; __off_1
   local.get 0   ; $struct_5
-  struct.get 20 0   ; std_io$BytesWriter.written
+  struct.get 21 0   ; std_io$BytesWriter.written
   array.len
   local.set 5   ; $len_95
   local.get 3   ; __buf_0
@@ -336,7 +337,7 @@ fn 0 snippet$main () -> i32
   call 7   ; std_core$write_string_at
   local.set 4   ; __off_1
   local.get 0   ; $struct_5
-  struct.get 20 0   ; std_io$BytesWriter.written
+  struct.get 21 0   ; std_io$BytesWriter.written
   array.len
   local.set 5   ; $len_95
   local.get 3   ; __buf_0
@@ -362,7 +363,7 @@ fn 0 snippet$main () -> i32
   call 7   ; std_core$write_string_at
   local.set 4   ; __off_1
   local.get 0   ; $struct_5
-  struct.get 20 0   ; std_io$BytesWriter.written
+  struct.get 21 0   ; std_io$BytesWriter.written
   array.len
   local.set 5   ; $len_95
   local.get 1   ; $arr_8
@@ -375,9 +376,9 @@ fn 0 snippet$main () -> i32
   call 6   ; std_core$finish_buffer
   call 14   ; std_console$println__string
   local.get 0   ; $struct_5
-  struct.get 20 0   ; std_io$BytesWriter.written
+  struct.get 21 0   ; std_io$BytesWriter.written
   i64.const 0
-  struct.new 19   ; std_io$BytesReader
+  struct.new 20   ; std_io$BytesReader
   local.set 0   ; $struct_5
   array.new 7 0   ; u8[]
   local.set 1   ; $arr_8
@@ -387,7 +388,7 @@ fn 0 snippet$main () -> i32
   local.get 1   ; $arr_8
   i64.const 0
   i64.const 0
-  struct.new 14   ; std_io$BufferedReader
+  struct.new 15   ; std_io$BufferedReader
   local.set 0   ; $struct_5
   block $L0 void
     loop $L1 void
@@ -407,7 +408,7 @@ fn 0 snippet$main () -> i32
           local.set 1   ; $arr_8
           local.get 0   ; $struct_5
           local.get 1   ; $arr_8
-          struct.set 14 2   ; std_io$BufferedReader.error
+          struct.set 15 2   ; std_io$BufferedReader.error
           br $L0
         end $L3
         local.get 6   ; line
@@ -425,19 +426,19 @@ fn 0 snippet$main () -> i32
   string.const 20   ; "one\ntwo\n"
   retag 5   ; string
   i64.const 0
-  struct.new 19   ; std_io$BytesReader
+  struct.new 20   ; std_io$BytesReader
   i64.const 4
-  struct.new 22   ; std_io$FragmentedReader
+  struct.new 23   ; std_io$FragmentedReader
   local.set 0   ; $struct_5
-  data.const 0 31   ; pool[0] std_io$IOError[]
+  data.const 0 32   ; pool[0] std_io$IOError[]
   i64.const 0
-  array.get 31 safe   ; std_io$IOError[]
+  array.get 32 safe   ; std_io$IOError[]
   local.set 1   ; $arr_8
   local.get 0   ; $struct_5
   i64.const 1
   local.get 1   ; $arr_8
   i64.const 0
-  struct.new 23   ; std_io$FailingReader
+  struct.new 24   ; std_io$FailingReader
   local.set 0   ; $struct_5
   array.new 7 0   ; u8[]
   local.set 1   ; $arr_8
@@ -447,7 +448,7 @@ fn 0 snippet$main () -> i32
   local.get 1   ; $arr_8
   i64.const 0
   i64.const 0
-  struct.new 14   ; std_io$BufferedReader
+  struct.new 15   ; std_io$BufferedReader
   local.tee 0   ; $struct_5
   i64.const 1048576
   call 15   ; std_io$read_line
@@ -467,7 +468,7 @@ fn 0 snippet$main () -> i32
   call 4   ; concat_2
   call 14   ; std_console$println__string
   array.new 7 0   ; u8[]
-  struct.new 20   ; std_io$BytesWriter
+  struct.new 21   ; std_io$BytesWriter
   local.set 0   ; $struct_5
   string.const 23   ; "the peer left"
   i32.const 8
@@ -478,14 +479,14 @@ fn 0 snippet$main () -> i32
   i64.const 0
   local.get 1   ; $arr_8
   i64.const 0
-  struct.new 24   ; std_io$FailingWriter
+  struct.new 25   ; std_io$FailingWriter
   local.set 0   ; $struct_5
   array.new 7 0   ; u8[]
   local.set 1   ; $arr_8
   local.get 0   ; $struct_5
   i64.const 8192
   local.get 1   ; $arr_8
-  struct.new 16   ; std_io$BufferedWriter
+  struct.new 17   ; std_io$BufferedWriter
   local.tee 0   ; $struct_5
   string.const 25   ; "late"
   retag 5   ; string
@@ -514,7 +515,7 @@ fn 1 snippet$line_text (any) -> string
   if $L0 void
   else
     local.get 0   ; arg 0
-    ref.cast 26   ; union
+    ref.cast 27   ; union
     call 3   ; snippet$outcome
     return
   end $L0
@@ -1047,7 +1048,7 @@ fn 17 std_io$peek (ref,i64) -> ref
     local.set 2   ; or_res
   else
     local.get 0   ; arg 0
-    struct.get 14 1   ; std_io$BufferedReader.capacity
+    struct.get 15 1   ; std_io$BufferedReader.capacity
     ref.cast 11   ; i64
     local.set 3   ; $field_6
     local.get 1   ; arg 1
@@ -1078,7 +1079,7 @@ fn 17 std_io$peek (ref,i64) -> ref
     call 7   ; std_core$write_string_at
     local.set 3   ; $field_6
     local.get 0   ; arg 0
-    struct.get 14 1   ; std_io$BufferedReader.capacity
+    struct.get 15 1   ; std_io$BufferedReader.capacity
     ref.cast 11   ; i64
     local.set 5   ; $field_18
     local.get 4   ; __buf_0
@@ -1095,11 +1096,11 @@ fn 17 std_io$peek (ref,i64) -> ref
     return
   end $L1
   local.get 0   ; arg 0
-  struct.get 14 5   ; std_io$BufferedReader.filled
+  struct.get 15 5   ; std_io$BufferedReader.filled
   ref.cast 11   ; i64
   local.set 3   ; $field_6
   local.get 0   ; arg 0
-  struct.get 14 4   ; std_io$BufferedReader.next
+  struct.get 15 4   ; std_io$BufferedReader.next
   ref.cast 11   ; i64
   local.set 5   ; $field_18
   local.get 3   ; $field_6
@@ -1114,11 +1115,11 @@ fn 17 std_io$peek (ref,i64) -> ref
   block $L3 void
     loop $L4 void
       local.get 0   ; arg 0
-      struct.get 14 5   ; std_io$BufferedReader.filled
+      struct.get 15 5   ; std_io$BufferedReader.filled
       ref.cast 11   ; i64
       local.set 3   ; $field_6
       local.get 0   ; arg 0
-      struct.get 14 4   ; std_io$BufferedReader.next
+      struct.get 15 4   ; std_io$BufferedReader.next
       ref.cast 11   ; i64
       local.set 5   ; $field_18
       local.get 3   ; $field_6
@@ -1128,17 +1129,17 @@ fn 17 std_io$peek (ref,i64) -> ref
       i64.lt
       if $L5 void
         local.get 0   ; arg 0
-        struct.get 14 0   ; std_io$BufferedReader.source
+        struct.get 15 0   ; std_io$BufferedReader.source
         local.set 7   ; $field_33
         local.get 0   ; arg 0
-        struct.get 14 3   ; std_io$BufferedReader.buffer
+        struct.get 15 3   ; std_io$BufferedReader.buffer
         local.set 4   ; __buf_0
         local.get 0   ; arg 0
-        struct.get 14 5   ; std_io$BufferedReader.filled
+        struct.get 15 5   ; std_io$BufferedReader.filled
         ref.cast 11   ; i64
         local.set 8   ; $field_35
         local.get 0   ; arg 0
-        struct.get 14 1   ; std_io$BufferedReader.capacity
+        struct.get 15 1   ; std_io$BufferedReader.capacity
         ref.cast 11   ; i64
         local.set 9   ; $field_36
         local.get 4   ; __buf_0
@@ -1159,7 +1160,7 @@ fn 17 std_io$peek (ref,i64) -> ref
           return
         end $L6
         local.get 0   ; arg 0
-        struct.get 14 5   ; std_io$BufferedReader.filled
+        struct.get 15 5   ; std_io$BufferedReader.filled
         ref.cast 11   ; i64
         local.set 11   ; $field_44
         local.get 6   ; got
@@ -1171,17 +1172,17 @@ fn 17 std_io$peek (ref,i64) -> ref
         local.set 13   ; $add_checked_46
         local.get 0   ; arg 0
         local.get 13   ; $add_checked_46
-        struct.set 14 5   ; std_io$BufferedReader.filled
+        struct.set 15 5   ; std_io$BufferedReader.filled
         br $L4
       end $L5
     end $L4
   end $L3
   local.get 0   ; arg 0
-  struct.get 14 5   ; std_io$BufferedReader.filled
+  struct.get 15 5   ; std_io$BufferedReader.filled
   ref.cast 11   ; i64
   local.set 3   ; $field_6
   local.get 0   ; arg 0
-  struct.get 14 4   ; std_io$BufferedReader.next
+  struct.get 15 4   ; std_io$BufferedReader.next
   ref.cast 11   ; i64
   local.set 5   ; $field_18
   local.get 3   ; $field_6
@@ -1200,14 +1201,14 @@ fn 17 std_io$peek (ref,i64) -> ref
     end $L8
   end $L7
   local.get 0   ; arg 0
-  struct.get 14 3   ; std_io$BufferedReader.buffer
+  struct.get 15 3   ; std_io$BufferedReader.buffer
   local.set 4   ; __buf_0
   local.get 0   ; arg 0
-  struct.get 14 4   ; std_io$BufferedReader.next
+  struct.get 15 4   ; std_io$BufferedReader.next
   ref.cast 11   ; i64
   local.set 5   ; $field_18
   local.get 0   ; arg 0
-  struct.get 14 4   ; std_io$BufferedReader.next
+  struct.get 15 4   ; std_io$BufferedReader.next
   ref.cast 11   ; i64
   local.set 8   ; $field_35
   local.get 3   ; $field_6
@@ -1350,11 +1351,11 @@ fn 19 std_io$read_to_end (ref,i64) -> ref
   local.set 2   ; out
   loop $L0 void
     local.get 0   ; arg 0
-    struct.get 14 4   ; std_io$BufferedReader.next
+    struct.get 15 4   ; std_io$BufferedReader.next
     ref.cast 11   ; i64
     local.set 3   ; $field_4
     local.get 0   ; arg 0
-    struct.get 14 5   ; std_io$BufferedReader.filled
+    struct.get 15 5   ; std_io$BufferedReader.filled
     ref.cast 11   ; i64
     local.set 4   ; $field_5
     local.get 3   ; $field_4
@@ -1379,14 +1380,14 @@ fn 19 std_io$read_to_end (ref,i64) -> ref
       end $L3
     end $L1
     local.get 0   ; arg 0
-    struct.get 14 3   ; std_io$BufferedReader.buffer
+    struct.get 15 3   ; std_io$BufferedReader.buffer
     local.set 7   ; $field_14
     local.get 0   ; arg 0
-    struct.get 14 4   ; std_io$BufferedReader.next
+    struct.get 15 4   ; std_io$BufferedReader.next
     ref.cast 11   ; i64
     local.set 8   ; $field_15
     local.get 0   ; arg 0
-    struct.get 14 5   ; std_io$BufferedReader.filled
+    struct.get 15 5   ; std_io$BufferedReader.filled
     ref.cast 11   ; i64
     local.set 9   ; $field_16
     local.get 7   ; $field_14
@@ -1438,12 +1439,12 @@ fn 19 std_io$read_to_end (ref,i64) -> ref
     local.get 10   ; unread
     array.push_all
     local.get 0   ; arg 0
-    struct.get 14 5   ; std_io$BufferedReader.filled
+    struct.get 15 5   ; std_io$BufferedReader.filled
     ref.cast 11   ; i64
     local.set 15   ; $field_37
     local.get 0   ; arg 0
     local.get 15   ; $field_37
-    struct.set 14 4   ; std_io$BufferedReader.next
+    struct.set 15 4   ; std_io$BufferedReader.next
     br $L0
   end $L0
 end
@@ -1451,22 +1452,22 @@ end
 fn 20 std_io$flush (ref) -> any
   local $field_6 any
   local.get 0   ; arg 0
-  struct.get 16 2   ; std_io$BufferedWriter.buffer
+  struct.get 17 2   ; std_io$BufferedWriter.buffer
   array.len
   i64.const 0
   i64.eq
   if $L0 void
   else
     local.get 0   ; arg 0
-    struct.get 16 0   ; std_io$BufferedWriter.sink
+    struct.get 17 0   ; std_io$BufferedWriter.sink
     local.set 1   ; $field_6
     local.get 0   ; arg 0
-    struct.get 16 2   ; std_io$BufferedWriter.buffer
+    struct.get 17 2   ; std_io$BufferedWriter.buffer
     local.get 1   ; $field_6
     virtual.call 2 std_io$Writer.write -> any
     local.set 1   ; $field_6
     local.get 0   ; arg 0
-    struct.get 16 2   ; std_io$BufferedWriter.buffer
+    struct.get 17 2   ; std_io$BufferedWriter.buffer
     array.clear
     local.get 1   ; $field_6
     return
@@ -1501,11 +1502,11 @@ fn 21 std_io$take_through (ref,u8,i64) -> ref
   local.set 3   ; run
   loop $L0 void
     local.get 0   ; arg 0
-    struct.get 14 4   ; std_io$BufferedReader.next
+    struct.get 15 4   ; std_io$BufferedReader.next
     ref.cast 11   ; i64
     local.set 4   ; $field_5
     local.get 0   ; arg 0
-    struct.get 14 5   ; std_io$BufferedReader.filled
+    struct.get 15 5   ; std_io$BufferedReader.filled
     ref.cast 11   ; i64
     local.set 5   ; $field_6
     local.get 4   ; $field_5
@@ -1540,14 +1541,14 @@ fn 21 std_io$take_through (ref,u8,i64) -> ref
       end $L3
     end $L1
     local.get 0   ; arg 0
-    struct.get 14 3   ; std_io$BufferedReader.buffer
+    struct.get 15 3   ; std_io$BufferedReader.buffer
     local.set 8   ; $field_20
     local.get 0   ; arg 0
-    struct.get 14 4   ; std_io$BufferedReader.next
+    struct.get 15 4   ; std_io$BufferedReader.next
     ref.cast 11   ; i64
     local.set 9   ; $field_21
     local.get 0   ; arg 0
-    struct.get 14 5   ; std_io$BufferedReader.filled
+    struct.get 15 5   ; std_io$BufferedReader.filled
     ref.cast 11   ; i64
     local.set 10   ; $field_22
     local.get 8   ; $field_20
@@ -1611,16 +1612,16 @@ fn 21 std_io$take_through (ref,u8,i64) -> ref
       local.get 11   ; unread
       array.push_all
       local.get 0   ; arg 0
-      struct.get 14 5   ; std_io$BufferedReader.filled
+      struct.get 15 5   ; std_io$BufferedReader.filled
       ref.cast 11   ; i64
       local.set 23   ; $field_65
       local.get 0   ; arg 0
       local.get 23   ; $field_65
-      struct.set 14 4   ; std_io$BufferedReader.next
+      struct.set 15 4   ; std_io$BufferedReader.next
       br $L0
     end $L7
     local.get 0   ; arg 0
-    struct.get 14 4   ; std_io$BufferedReader.next
+    struct.get 15 4   ; std_io$BufferedReader.next
     ref.cast 11   ; i64
     local.set 17   ; $field_50
     local.get 13   ; taken
@@ -1633,7 +1634,7 @@ fn 21 std_io$take_through (ref,u8,i64) -> ref
     local.set 19   ; $add_checked_53
     local.get 0   ; arg 0
     local.get 19   ; $add_checked_53
-    struct.set 14 4   ; std_io$BufferedReader.next
+    struct.set 15 4   ; std_io$BufferedReader.next
     local.get 3   ; run
     array.len
     i64.const 0
@@ -1726,11 +1727,11 @@ fn 23 std_io$compact (ref) -> void
   local.get 0   ; arg 0
   call 25   ; std_io$reserve
   local.get 0   ; arg 0
-  struct.get 14 5   ; std_io$BufferedReader.filled
+  struct.get 15 5   ; std_io$BufferedReader.filled
   ref.cast 11   ; i64
   local.set 1   ; $field_1
   local.get 0   ; arg 0
-  struct.get 14 4   ; std_io$BufferedReader.next
+  struct.get 15 4   ; std_io$BufferedReader.next
   ref.cast 11   ; i64
   local.set 2   ; $field_2
   local.get 1   ; $field_1
@@ -1738,14 +1739,14 @@ fn 23 std_io$compact (ref) -> void
   i64.checked_sub
   local.set 1   ; $field_1
   local.get 0   ; arg 0
-  struct.get 14 3   ; std_io$BufferedReader.buffer
+  struct.get 15 3   ; std_io$BufferedReader.buffer
   local.set 3   ; $field_5
   local.get 0   ; arg 0
-  struct.get 14 4   ; std_io$BufferedReader.next
+  struct.get 15 4   ; std_io$BufferedReader.next
   ref.cast 11   ; i64
   local.set 2   ; $field_2
   local.get 0   ; arg 0
-  struct.get 14 3   ; std_io$BufferedReader.buffer
+  struct.get 15 3   ; std_io$BufferedReader.buffer
   local.set 4   ; $field_7
   local.get 3   ; $field_5
   local.get 2   ; $field_2
@@ -1755,10 +1756,10 @@ fn 23 std_io$compact (ref) -> void
   array.copy
   local.get 0   ; arg 0
   i64.const 0
-  struct.set 14 4   ; std_io$BufferedReader.next
+  struct.set 15 4   ; std_io$BufferedReader.next
   local.get 0   ; arg 0
   local.get 1   ; $field_1
-  struct.set 14 5   ; std_io$BufferedReader.filled
+  struct.set 15 5   ; std_io$BufferedReader.filled
   return
 end
 
@@ -1769,10 +1770,10 @@ fn 24 std_io$refill (ref) -> any
   local.get 0   ; arg 0
   call 25   ; std_io$reserve
   local.get 0   ; arg 0
-  struct.get 14 0   ; std_io$BufferedReader.source
+  struct.get 15 0   ; std_io$BufferedReader.source
   local.set 1   ; got
   local.get 0   ; arg 0
-  struct.get 14 3   ; std_io$BufferedReader.buffer
+  struct.get 15 3   ; std_io$BufferedReader.buffer
   local.get 1   ; got
   virtual.call 2 std_io$Reader.read -> any
   local.tee 2   ; __fallback_0
@@ -1788,13 +1789,13 @@ fn 24 std_io$refill (ref) -> any
   else
     local.get 0   ; arg 0
     i64.const 0
-    struct.set 14 4   ; std_io$BufferedReader.next
+    struct.set 15 4   ; std_io$BufferedReader.next
     local.get 1   ; got
     ref.cast 11   ; i64
     local.set 3   ; $cast_12
     local.get 0   ; arg 0
     local.get 3   ; $cast_12
-    struct.set 14 5   ; std_io$BufferedReader.filled
+    struct.set 15 5   ; std_io$BufferedReader.filled
     local.get 1   ; got
     ref.cast 11   ; i64
     retag 11   ; i64
@@ -1809,7 +1810,7 @@ fn 25 std_io$reserve (ref) -> void
   local $arr_6 ref
   local $field_7 i64
   local.get 0   ; arg 0
-  struct.get 14 3   ; std_io$BufferedReader.buffer
+  struct.get 15 3   ; std_io$BufferedReader.buffer
   array.len
   i64.const 0
   i64.eq
@@ -1818,7 +1819,7 @@ fn 25 std_io$reserve (ref) -> void
     array.new 7 1   ; u8[]
     local.set 1   ; $arr_6
     local.get 0   ; arg 0
-    struct.get 14 1   ; std_io$BufferedReader.capacity
+    struct.get 15 1   ; std_io$BufferedReader.capacity
     ref.cast 11   ; i64
     local.set 2   ; $field_7
     local.get 1   ; $arr_6
@@ -1827,7 +1828,7 @@ fn 25 std_io$reserve (ref) -> void
     local.set 1   ; $arr_6
     local.get 0   ; arg 0
     local.get 1   ; $arr_6
-    struct.set 14 3   ; std_io$BufferedReader.buffer
+    struct.set 15 3   ; std_io$BufferedReader.buffer
     return
   end $L0
   return
@@ -1854,13 +1855,13 @@ fn 27 std_io$BytesReader$Reader$read (ref,ref) -> any
     return
   end $L0
   local.get 0   ; arg 0
-  struct.get 19 0   ; std_io$BytesReader.content
+  struct.get 20 0   ; std_io$BytesReader.content
   call 35   ; std_io$bytes_of
   local.tee 2   ; bytes
   array.len
   local.set 3   ; $len_9
   local.get 0   ; arg 0
-  struct.get 19 1   ; std_io$BytesReader.position
+  struct.get 20 1   ; std_io$BytesReader.position
   ref.cast 11   ; i64
   local.set 4   ; $field_10
   local.get 3   ; $len_9
@@ -1879,7 +1880,7 @@ fn 27 std_io$BytesReader$Reader$read (ref,ref) -> any
     call 38   ; std_math$min__i64
     local.set 3   ; $len_9
     local.get 0   ; arg 0
-    struct.get 19 1   ; std_io$BytesReader.position
+    struct.get 20 1   ; std_io$BytesReader.position
     ref.cast 11   ; i64
     local.set 4   ; $field_10
     local.get 2   ; bytes
@@ -1889,14 +1890,14 @@ fn 27 std_io$BytesReader$Reader$read (ref,ref) -> any
     local.get 3   ; $len_9
     array.copy
     local.get 0   ; arg 0
-    struct.get 19 1   ; std_io$BytesReader.position
+    struct.get 20 1   ; std_io$BytesReader.position
     ref.cast 11   ; i64
     local.get 3   ; $len_9
     i64.checked_add
     local.set 4   ; $field_10
     local.get 0   ; arg 0
     local.get 4   ; $field_10
-    struct.set 19 1   ; std_io$BytesReader.position
+    struct.set 20 1   ; std_io$BytesReader.position
     local.get 3   ; $len_9
     retag 11   ; i64
     return
@@ -1909,7 +1910,7 @@ fn 28 std_io$BytesWriter$Writer$write (ref,any) -> any
   local $field_2 ref
   local $call_3 ref
   local.get 0   ; arg 0
-  struct.get 20 0   ; std_io$BytesWriter.written
+  struct.get 21 0   ; std_io$BytesWriter.written
   local.set 2   ; $field_2
   local.get 1   ; arg 1
   call 35   ; std_io$bytes_of
@@ -1926,13 +1927,13 @@ fn 29 std_io$FragmentedReader$Reader$read (ref,ref) -> any
   local $len_4 i64
   local $field_5 i64
   local.get 0   ; arg 0
-  struct.get 22 0   ; std_io$FragmentedReader.source
+  struct.get 23 0   ; std_io$FragmentedReader.source
   local.set 2   ; $field_2
   local.get 1   ; arg 1
   array.len
   local.set 3   ; $len_4
   local.get 0   ; arg 0
-  struct.get 22 1   ; std_io$FragmentedReader.size
+  struct.get 23 1   ; std_io$FragmentedReader.size
   ref.cast 11   ; i64
   local.set 4   ; $field_5
   local.get 3   ; $len_4
@@ -1957,11 +1958,11 @@ fn 30 std_io$FailingReader$Reader$read (ref,ref) -> any
   local $field_9 i32
   local $field_14 any
   local.get 0   ; arg 0
-  struct.get 23 3   ; std_io$FailingReader.seen
+  struct.get 24 3   ; std_io$FailingReader.seen
   ref.cast 11   ; i64
   local.set 2   ; $field_2
   local.get 0   ; arg 0
-  struct.get 23 1   ; std_io$FailingReader.calls
+  struct.get 24 1   ; std_io$FailingReader.calls
   ref.cast 11   ; i64
   local.set 3   ; $field_3
   local.get 2   ; $field_2
@@ -1970,16 +1971,16 @@ fn 30 std_io$FailingReader$Reader$read (ref,ref) -> any
   if $L0 void
   else
     local.get 0   ; arg 0
-    struct.get 23 3   ; std_io$FailingReader.seen
+    struct.get 24 3   ; std_io$FailingReader.seen
     ref.cast 11   ; i64
     i64.const 1
     i64.checked_add
     local.set 2   ; $field_2
     local.get 0   ; arg 0
     local.get 2   ; $field_2
-    struct.set 23 3   ; std_io$FailingReader.seen
+    struct.set 24 3   ; std_io$FailingReader.seen
     local.get 0   ; arg 0
-    struct.get 23 0   ; std_io$FailingReader.source
+    struct.get 24 0   ; std_io$FailingReader.source
     local.set 8   ; $field_14
     local.get 1   ; arg 1
     local.get 8   ; $field_14
@@ -1987,7 +1988,7 @@ fn 30 std_io$FailingReader$Reader$read (ref,ref) -> any
     return
   end $L0
   local.get 0   ; arg 0
-  struct.get 23 2   ; std_io$FailingReader.failure
+  struct.get 24 2   ; std_io$FailingReader.failure
   local.tee 4   ; __spread_0
   struct.get 4 0   ; std_io$IOError.msg
   ref.cast 5   ; string
@@ -2015,11 +2016,11 @@ fn 31 std_io$FailingWriter$Writer$write (ref,any) -> any
   local $field_9 i32
   local $field_14 any
   local.get 0   ; arg 0
-  struct.get 24 3   ; std_io$FailingWriter.seen
+  struct.get 25 3   ; std_io$FailingWriter.seen
   ref.cast 11   ; i64
   local.set 2   ; $field_2
   local.get 0   ; arg 0
-  struct.get 24 1   ; std_io$FailingWriter.calls
+  struct.get 25 1   ; std_io$FailingWriter.calls
   ref.cast 11   ; i64
   local.set 3   ; $field_3
   local.get 2   ; $field_2
@@ -2028,16 +2029,16 @@ fn 31 std_io$FailingWriter$Writer$write (ref,any) -> any
   if $L0 void
   else
     local.get 0   ; arg 0
-    struct.get 24 3   ; std_io$FailingWriter.seen
+    struct.get 25 3   ; std_io$FailingWriter.seen
     ref.cast 11   ; i64
     i64.const 1
     i64.checked_add
     local.set 2   ; $field_2
     local.get 0   ; arg 0
     local.get 2   ; $field_2
-    struct.set 24 3   ; std_io$FailingWriter.seen
+    struct.set 25 3   ; std_io$FailingWriter.seen
     local.get 0   ; arg 0
-    struct.get 24 0   ; std_io$FailingWriter.sink
+    struct.get 25 0   ; std_io$FailingWriter.sink
     local.set 8   ; $field_14
     local.get 1   ; arg 1
     local.get 8   ; $field_14
@@ -2045,7 +2046,7 @@ fn 31 std_io$FailingWriter$Writer$write (ref,any) -> any
     return
   end $L0
   local.get 0   ; arg 0
-  struct.get 24 2   ; std_io$FailingWriter.failure
+  struct.get 25 2   ; std_io$FailingWriter.failure
   local.tee 4   ; __spread_0
   struct.get 4 0   ; std_io$IOError.msg
   ref.cast 5   ; string
@@ -2080,11 +2081,11 @@ fn 32 std_io$BufferedReader$Reader$read (ref,ref) -> any
     return
   end $L0
   local.get 0   ; arg 0
-  struct.get 14 4   ; std_io$BufferedReader.next
+  struct.get 15 4   ; std_io$BufferedReader.next
   ref.cast 11   ; i64
   local.set 2   ; $field_6
   local.get 0   ; arg 0
-  struct.get 14 5   ; std_io$BufferedReader.filled
+  struct.get 15 5   ; std_io$BufferedReader.filled
   ref.cast 11   ; i64
   local.set 3   ; $field_7
   local.get 2   ; $field_6
@@ -2095,7 +2096,7 @@ fn 32 std_io$BufferedReader$Reader$read (ref,ref) -> any
     array.len
     local.set 2   ; $field_6
     local.get 0   ; arg 0
-    struct.get 14 1   ; std_io$BufferedReader.capacity
+    struct.get 15 1   ; std_io$BufferedReader.capacity
     ref.cast 11   ; i64
     local.set 3   ; $field_7
     local.get 2   ; $field_6
@@ -2103,7 +2104,7 @@ fn 32 std_io$BufferedReader$Reader$read (ref,ref) -> any
     i64.ge
     if $L2 void
       local.get 0   ; arg 0
-      struct.get 14 0   ; std_io$BufferedReader.source
+      struct.get 15 0   ; std_io$BufferedReader.source
       local.set 4   ; $field_12
       local.get 1   ; arg 1
       local.get 4   ; $field_12
@@ -2128,11 +2129,11 @@ fn 32 std_io$BufferedReader$Reader$read (ref,ref) -> any
     end $L4
   end $L1
   local.get 0   ; arg 0
-  struct.get 14 5   ; std_io$BufferedReader.filled
+  struct.get 15 5   ; std_io$BufferedReader.filled
   ref.cast 11   ; i64
   local.set 2   ; $field_6
   local.get 0   ; arg 0
-  struct.get 14 4   ; std_io$BufferedReader.next
+  struct.get 15 4   ; std_io$BufferedReader.next
   ref.cast 11   ; i64
   local.set 3   ; $field_7
   local.get 2   ; $field_6
@@ -2147,10 +2148,10 @@ fn 32 std_io$BufferedReader$Reader$read (ref,ref) -> any
   call 38   ; std_math$min__i64
   local.set 2   ; $field_6
   local.get 0   ; arg 0
-  struct.get 14 3   ; std_io$BufferedReader.buffer
+  struct.get 15 3   ; std_io$BufferedReader.buffer
   local.set 6   ; $field_28
   local.get 0   ; arg 0
-  struct.get 14 4   ; std_io$BufferedReader.next
+  struct.get 15 4   ; std_io$BufferedReader.next
   ref.cast 11   ; i64
   local.set 3   ; $field_7
   local.get 6   ; $field_28
@@ -2160,14 +2161,14 @@ fn 32 std_io$BufferedReader$Reader$read (ref,ref) -> any
   local.get 2   ; $field_6
   array.copy
   local.get 0   ; arg 0
-  struct.get 14 4   ; std_io$BufferedReader.next
+  struct.get 15 4   ; std_io$BufferedReader.next
   ref.cast 11   ; i64
   local.get 2   ; $field_6
   i64.checked_add
   local.set 3   ; $field_7
   local.get 0   ; arg 0
   local.get 3   ; $field_7
-  struct.set 14 4   ; std_io$BufferedReader.next
+  struct.set 15 4   ; std_io$BufferedReader.next
   local.get 2   ; $field_6
   retag 11   ; i64
   return
@@ -2183,7 +2184,7 @@ fn 33 std_io$BufferedWriter$Writer$write (ref,any) -> any
   call 35   ; std_io$bytes_of
   local.set 2   ; bytes
   local.get 0   ; arg 0
-  struct.get 16 2   ; std_io$BufferedWriter.buffer
+  struct.get 17 2   ; std_io$BufferedWriter.buffer
   array.len
   local.set 3   ; $len_5
   local.get 2   ; bytes
@@ -2194,7 +2195,7 @@ fn 33 std_io$BufferedWriter$Writer$write (ref,any) -> any
   i64.checked_add
   local.set 3   ; $len_5
   local.get 0   ; arg 0
-  struct.get 16 1   ; std_io$BufferedWriter.capacity
+  struct.get 17 1   ; std_io$BufferedWriter.capacity
   ref.cast 11   ; i64
   local.set 4   ; $len_6
   local.get 3   ; $len_5
@@ -2217,7 +2218,7 @@ fn 33 std_io$BufferedWriter$Writer$write (ref,any) -> any
   array.len
   local.set 3   ; $len_5
   local.get 0   ; arg 0
-  struct.get 16 1   ; std_io$BufferedWriter.capacity
+  struct.get 17 1   ; std_io$BufferedWriter.capacity
   ref.cast 11   ; i64
   local.set 4   ; $len_6
   local.get 3   ; $len_5
@@ -2226,14 +2227,14 @@ fn 33 std_io$BufferedWriter$Writer$write (ref,any) -> any
   if $L2 void
   else
     local.get 0   ; arg 0
-    struct.get 16 2   ; std_io$BufferedWriter.buffer
+    struct.get 17 2   ; std_io$BufferedWriter.buffer
     local.get 2   ; bytes
     array.push_all
     void.const
     return
   end $L2
   local.get 0   ; arg 0
-  struct.get 16 0   ; std_io$BufferedWriter.sink
+  struct.get 17 0   ; std_io$BufferedWriter.sink
   local.set 5   ; __fallback_0
   local.get 2   ; bytes
   local.get 5   ; __fallback_0
@@ -2433,7 +2434,7 @@ end
 fn 36 std_testing$assert_succeeds (any) -> void
   local $vcall_4 string
   local.get 0   ; arg 0
-  type_check 29   ; ref std_core$Error
+  type_check 30   ; ref std_core$Error
   if $L0 void
   else
     return

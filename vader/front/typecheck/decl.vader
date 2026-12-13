@@ -653,15 +653,38 @@ validate_mirror_fields :: fn(
             }
             continue
         }
+        // A C array member is held in place, so only a length the type fixes
+        // gives the struct its size, and only numbers copy element by element.
+        if fty is ArrayType {
+            if fty.kind != .Fixed || !is_numeric_element(fty.element) {
+                diags.push(typecheck_error(
+                    .InvalidExternDecl, span,
+                    "field `${name}` of `@c_struct` `${sd.name}` is a `${display_type(fty)}`, and an array member must have a fixed length and numeric elements, e.g. `u8[16]`",
+                ))
+            }
+            continue
+        }
         // A nullable foreign pointer is a box in Vader; the shim converts it
         // to the `void*` member, as it converts a parameter of that type.
         if !is_unmarshalled_scalar(fty, false) && !is_null_beside(fty, "CPointer") {
             diags.push(typecheck_error(
                 .InvalidExternDecl, span,
-                "field `${name}` of `@c_struct` `${sd.name}` has no C representation (`${display_type(fty)}`), and a mirrored field must be a numeric scalar, `bool`, `char`, `CPointer`, `CPointer | null`, an enum, a resource, or another `@c_struct`",
+                "field `${name}` of `@c_struct` `${sd.name}` has no C representation (`${display_type(fty)}`), and a mirrored field must be a numeric scalar, `bool`, `char`, `CPointer`, `CPointer | null`, an enum, a resource, a numeric array of fixed length, or another `@c_struct`",
             ))
         }
     }
+}
+
+// Whether `t` is an integer or a float, through a distinct: what a C array member
+// of a mirror may hold.
+is_numeric_element :: fn(t: Type) -> bool {
+    if t is DistinctType {
+        return is_numeric_element(t.backing)
+    }
+    if t is RangeType {
+        return is_machine_range(t)
+    }
+    return t is PrimitiveType && is_numeric_name(t.name)
 }
 
 // Why `e` cannot be a `@c_struct` field; null when it can. The shim copies the

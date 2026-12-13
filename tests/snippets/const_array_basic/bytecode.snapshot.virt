@@ -10,6 +10,8 @@ type 7 scalar u8
 type 8 array 7
 type 9 scalar bool
 type 10 scalar u64
+type 11 array[3] 3 2
+type 12 array[2] 3 2
 string 0 "first="
 string 1 " "
 string 2 "\n"

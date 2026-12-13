@@ -1344,7 +1344,7 @@ emit_instr :: fn(ctx: FnEmitCfg, ins: Instruction, pos: i64) -> void {
         return
     }
     if ins is InstrArraySlice {
-        type_index :: intern_type(ins.type, ctx.project)
+        type_index :: intern_box_tag(ins.type, ctx.project)
         emit_first_get(ctx, pos, ins.target, ins.span)
         emit_get(ctx, ins.lo, ins.span)
         emit_get(ctx, ins.hi, ins.span)
@@ -1360,7 +1360,7 @@ emit_instr :: fn(ctx: FnEmitCfg, ins: Instruction, pos: i64) -> void {
         return
     }
     if ins is InstrArrayNew {
-        type_index :: intern_type(ins.type, ctx.project)
+        type_index :: intern_box_tag(ins.type, ctx.project)
         boxed_elements :: [boxed_element(ins.type)] * ins.elements.len()
         emit_operands_into(ctx, pos, ins.elements, boxed_elements, ins.span)
         push_emit(ctx, ArrayNew { .type_id = type_index, .length = ins.length }, ins.span)
@@ -1368,7 +1368,7 @@ emit_instr :: fn(ctx: FnEmitCfg, ins: Instruction, pos: i64) -> void {
         return
     }
     if ins is InstrDataConst {
-        type_index :: intern_type(ins.type, ctx.project)
+        type_index :: intern_box_tag(ins.type, ctx.project)
         push_emit(ctx, DataConst { .pool_index = ins.pool_index, .type_id = type_index }, ins.span)
         emit_result(ctx, pos, ins.dst, ins.span)
         return
@@ -1514,7 +1514,7 @@ emit_instr :: fn(ctx: FnEmitCfg, ins: Instruction, pos: i64) -> void {
 typed_intrinsic_op :: fn(ctx: FnEmitCfg, op: Op, ins: InstrIntrinsic) -> Op {
     dst :: ins.dst
     if op is ArrayReserve && dst != null {
-        return ArrayReserve { .type_id = intern_type(ctx.fn_.locals[i64(dst)].type, ctx.project) }
+        return ArrayReserve { .type_id = intern_box_tag(ctx.fn_.locals[i64(dst)].type, ctx.project) }
     }
     return op
 }

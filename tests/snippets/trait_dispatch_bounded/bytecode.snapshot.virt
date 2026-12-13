@@ -11,6 +11,8 @@ type 8 scalar i64
 type 9 scalar u64
 type 10 scalar u8
 type 11 array 10
+type 12 array[6] 2 3
+type 13 array[5] 5 4
 string 0 "user trait on i32:  "
 string 1 "hash+equals i32:    "
 string 2 "foo"

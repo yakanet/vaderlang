@@ -14,6 +14,8 @@ type 11 scalar i64
 type 12 scalar u8
 type 13 array 12
 type 14 scalar u64
+type 15 array[1] 4 3
+type 16 array[1] 6 8
 string 0 " "
 string 1 "yes"
 string 2 "no"

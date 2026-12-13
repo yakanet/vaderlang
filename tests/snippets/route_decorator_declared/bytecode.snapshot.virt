@@ -5,14 +5,15 @@ type 2 struct snippet$Route { method:5,path:3,tags:6 }
 type 3 scalar string
 type 4 scalar i32
 type 5 scalar u8
-type 6 array 3
-type 7 struct snippet$Marker {  }
-type 8 struct std_core$Buffer {  }
-type 9 scalar i64
-type 10 array 5
-type 11 scalar bool
-type 12 scalar u64
-type 13 array 7
+type 6 array* 3 7
+type 7 array 3
+type 8 struct snippet$Marker {  }
+type 9 struct std_core$Buffer {  }
+type 10 scalar i64
+type 11 array 5
+type 12 scalar bool
+type 13 scalar u64
+type 14 array 8
 string 0 "GET"
 string 1 "POST"
 string 2 " "
@@ -20,12 +21,12 @@ string 3 "/users/{id}"
 string 4 "/users"
 string 5 "admin"
 string 6 "\n"
-data 0 structs 7 0 1
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=3 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$write$extern_import result_type=9 param_types=4,10,12 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+data 0 structs 8 0 1
+import 0 bytes std_core$Runtime$bytes service=bytes result_type=11 param_types=3 param_c_out= param_by_address= (string) -> ref
+import 1 extern :write system_posix$write$extern_import result_type=10 param_types=4,11,13 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
 import 2 extern :vader_last_errno system_runtime$vader_last_errno result_type=4 result_c_type=int32_t library_headers=vader.h () -> i32
 import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
-impl 8 std_core$ByteAccess
+impl 9 std_core$ByteAccess
 export main 1
 
 fn 0 snippet$describe (ref) -> string
@@ -103,7 +104,7 @@ end
 
 fn 1 snippet$main () -> i32
   local $arr_2 ref
-  array.new 6 0   ; string[]
+  array.new 7 0   ; string[]
   local.set 0   ; $arr_2
   i32.const 0
   string.const 3   ; "/users/{id}"
@@ -112,7 +113,7 @@ fn 1 snippet$main () -> i32
   call 0   ; snippet$describe
   call 9   ; std_console$println__string
   string.const 5   ; "admin"
-  array.new 6 1   ; string[]
+  array.new 7 1   ; string[]
   local.set 0   ; $arr_2
   i32.const 1
   string.const 4   ; "/users"
@@ -120,7 +121,7 @@ fn 1 snippet$main () -> i32
   struct.new 2   ; snippet$Route
   call 0   ; snippet$describe
   call 9   ; std_console$println__string
-  data.const 0 13   ; pool[0] snippet$Marker[]
+  data.const 0 14   ; pool[0] snippet$Marker[]
   drop
   i64.const 0
   drop
@@ -327,7 +328,7 @@ fn 6 std_console$write (u8,string) -> void
       local.get 2   ; buf
       local.get 3   ; sent
       local.get 5   ; $len_9
-      array.slice 10   ; u8[]
+      array.slice 11   ; u8[]
       local.set 6   ; chunk
       local.get 0   ; arg 0
       local.get 6   ; chunk

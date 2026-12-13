@@ -17,7 +17,10 @@ type 14 array 13
 type 15 scalar bool
 type 16 scalar u64
 type 17 array 2
-type 18 array 17
+type 18 array[2] 2 17
+type 19 array 17
+type 20 array 18 19
+type 21 array* 6 5
 string 0 "\n"
 import 0 bytes std_core$Runtime$bytes service=bytes result_type=14 param_types=10 param_c_out= param_by_address= (string) -> ref
 import 1 extern :write system_posix$write$extern_import result_type=12 param_types=3,14,16 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
@@ -262,7 +265,7 @@ fn 5 snippet$main () -> i32
   local.set 2   ; __off_1
   local.get 0   ; $struct_1
   local.get 0   ; $struct_1
-  array.new 18 2   ; snippet$Circle[][]
+  array.new 19 2   ; snippet$Circle[][]
   call 4   ; snippet$rows_present
   i32.to_i64
   local.set 3   ; $cast_12

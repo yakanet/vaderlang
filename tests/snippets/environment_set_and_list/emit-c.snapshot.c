@@ -183,7 +183,7 @@ static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
 		{ 12u, 0u, { .obj = (void*) (struct vader_struct_std_core$Stop_t*) &vader_data_0_e0 } },
 	},
 };
-static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(28u, 1u, &vader_data_0_buf);
+static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(29u, 1u, &vader_data_0_buf);
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static vader_string_t concat_3(vader_string_t l0, vader_string_t l1, vader_string_t l2);
@@ -235,13 +235,13 @@ static vader_box_t vader_fn_tramp_std_env$by_name(void* env, vader_box_t a0, vad
 }
 
 static vader_fn_t vader_fn_static_std_env$by_name = {
-	VADER_STATIC_HEADER(22u), (void*) &vader_fn_tramp_std_env$by_name, NULL,
+	VADER_STATIC_HEADER(23u), (void*) &vader_fn_tramp_std_env$by_name, NULL,
 };
 
 static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[30] = {
+const vader_type_info_t vader_type_info_table[31] = {
 	[2] = { .slot_size = 4 },
 	[3] = { .slot_size = 4 },
 	[4] = { .slot_size = 16 },
@@ -275,47 +275,51 @@ const vader_type_info_t vader_type_info_table[30] = {
 	},
 	[14] = { .slot_size = 1 },
 	[15] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 8u,
+	},
+	[16] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
 		.slot_size = 8,
 	},
-	[16] = { .slot_size = 16 },
-	[17] = {
+	[17] = { .slot_size = 16 },
+	[18] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_io$IOError_t),
 		.slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct_std_io$IOError_t, f_msg) },
 		.string_count = 1,
 	},
-	[18] = { .slot_size = 16 },
 	[19] = { .slot_size = 16 },
 	[20] = { .slot_size = 16 },
-	[21] = { .slot_size = 8 },
-	[22] = {
-		.kind = VADER_TYPE_KIND_FN, .size = sizeof(vader_fn_t), .slot_size = 8,
-		.ref_offsets = vader_fn_ref_offsets, .ref_count = 1,
-	},
+	[21] = { .slot_size = 16 },
+	[22] = { .slot_size = 8 },
 	[23] = {
-		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 24u,
-	},
-	[24] = { .slot_size = 8 },
-	[25] = {
 		.kind = VADER_TYPE_KIND_FN, .size = sizeof(vader_fn_t), .slot_size = 8,
 		.ref_offsets = vader_fn_ref_offsets, .ref_count = 1,
 	},
-	[26] = { .slot_size = 8 },
-	[27] = {
+	[24] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 25u,
+	},
+	[25] = { .slot_size = 8 },
+	[26] = {
+		.kind = VADER_TYPE_KIND_FN, .size = sizeof(vader_fn_t), .slot_size = 8,
+		.ref_offsets = vader_fn_ref_offsets, .ref_count = 1,
+	},
+	[27] = { .slot_size = 8 },
+	[28] = {
 		.kind = VADER_TYPE_KIND_STRUCT,
 		.size = sizeof(vader_struct___Tuple_string_string_66940ed4_t), .slot_size = 8,
 		.string_offsets = (const uint16_t[]){ offsetof(vader_struct___Tuple_string_string_66940ed4_t, f__0), offsetof(vader_struct___Tuple_string_string_66940ed4_t, f__1) },
 		.string_count = 2,
 	},
-	[28] = {
+	[29] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 12u,
 	},
-	[29] = { .slot_size = 16 },
+	[30] = { .slot_size = 16 },
 };
-const size_t vader_type_info_count = 30;
+const size_t vader_type_info_count = 31;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <stdlib.h>
@@ -472,7 +476,7 @@ static int32_t snippet$main(void) {
 	t1 = concat_2(9u, l0);
 	std_console$println__string(t1);
 	l2 = std_env$set_env(10u, 11u);
-	if (l2.tag == 17u) {
+	if (l2.tag == 18u) {
 		t2 = l2.payload.obj;
 		l0 = std_io$IOErrorKind$std_core$Display$to_string(((vader_struct_std_io$IOError_t*) t2)->f_kind);
 		t1 = concat_2(12u, l0);
@@ -918,7 +922,7 @@ static void* std_env$invalid_variable(vader_string_t l0) {
 	vader_gc_top = &gc_frame;
 	t0 = concat_2(18u, l0);
 	vader_struct_std_io$IOError_t* _a0_obj = (vader_struct_std_io$IOError_t*) vader_gc_alloc(sizeof(vader_struct_std_io$IOError_t));
-	vader_obj_header_init(_a0_obj, 17u);
+	vader_obj_header_init(_a0_obj, 18u);
 	_a0_obj->f_msg = t0;
 	_a0_obj->f_kind = (uint8_t) 10;
 	_a0_obj->f_code = INT32_C(0);
@@ -1024,7 +1028,7 @@ static void* std_io$classified_error(vader_string_t l0, uint8_t l1, int32_t l2) 
 	vader_gc_top = &gc_frame;
 	t0 = std_io$describe_io_error_kind(l1, l0);
 	vader_struct_std_io$IOError_t* _a0_obj = (vader_struct_std_io$IOError_t*) vader_gc_alloc(sizeof(vader_struct_std_io$IOError_t));
-	vader_obj_header_init(_a0_obj, 17u);
+	vader_obj_header_init(_a0_obj, 18u);
 	_a0_obj->f_msg = t0;
 	_a0_obj->f_kind = l1;
 	_a0_obj->f_code = l2;
@@ -1223,7 +1227,7 @@ static void std_testing$assert_succeeds(vader_box_t l0) {
 		vader_gc_top, 1u, 0u, gc_roots, NULL, 0u, NULL, 2u, gc_atom_roots,
 	};
 	vader_gc_top = &gc_frame;
-	if (!((l0.tag == 20u) || (l0.tag == 17u))) {
+	if (!((l0.tag == 21u) || (l0.tag == 18u))) {
 		{ vader_gc_top = gc_frame.prev; return; }
 	}
 	l1 = std_core$Error$message$$dispatch(l0);
@@ -1454,7 +1458,7 @@ static void* std_string$cut_at(vader_string_t l0, vader_box_t l1, vader_string_t
 		l5 = (int64_t) vader_string_byte_len(l0);
 		l6 = vader_string_byte_slice(l0, l3, l5);
 		vader_struct___Tuple_string_string_66940ed4_t* _a0_obj = (vader_struct___Tuple_string_string_66940ed4_t*) vader_gc_alloc(sizeof(vader_struct___Tuple_string_string_66940ed4_t));
-		vader_obj_header_init(_a0_obj, 27u);
+		vader_obj_header_init(_a0_obj, 28u);
 		_a0_obj->f__0 = l4;
 		_a0_obj->f__1 = l6;
 		t0 = (void*) _a0_obj;
@@ -1498,7 +1502,7 @@ static void* std_core$Iterator$next$$dispatch(vader_box_t recv) {
 
 static vader_string_t std_core$Error$message$$dispatch(vader_box_t recv) {
 	switch (recv.tag) {
-		case 17u: return std_io$IOError$std_core$Error$message(recv.payload.obj);
+		case 18u: return std_io$IOError$std_core$Error$message(recv.payload.obj);
 		default: vader_unreachable("vtable miss in std_core$Error.message");
 	}
 	vader_unreachable("vtable miss in std_core$Error.message");

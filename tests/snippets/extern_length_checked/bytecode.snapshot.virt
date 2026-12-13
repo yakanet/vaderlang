@@ -9,8 +9,10 @@ type 6 scalar string
 type 7 struct std_core$Buffer {  }
 type 8 scalar u8
 type 9 array 8
-type 10 array 6
-type 11 scalar bool
+type 10 array* 6 11
+type 11 array 6
+type 12 scalar bool
+type 13 array* 3 2
 string 0 "sum of 4: "
 string 1 "sum of 2: "
 string 2 "sum of 0: "
@@ -432,7 +434,7 @@ fn 8 std_core$$array$Display$to_string__i32 (ref) -> string
   local $call_16 i64
   local.get 0   ; arg 0
   array.len
-  array.reserve 10   ; string[]
+  array.reserve 11   ; string[]
   local.set 1   ; parts
   i64.const 2
   local.set 2   ; size
@@ -516,7 +518,7 @@ fn 8 std_core$$array$Display$to_string__i32 (ref) -> string
       end $L5
       local.get 1   ; parts
       local.get 4   ; __for_len_1
-      array.get 10   ; string[]
+      array.get 10   ; string[*]
       ref.cast 6   ; string
       local.set 6   ; part
       local.get 3   ; __for_arr_0

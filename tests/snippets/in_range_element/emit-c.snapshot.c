@@ -110,7 +110,7 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[18] = {
+const vader_type_info_t vader_type_info_table[20] = {
 	[2] = { .slot_size = 8 },
 	[3] = { .slot_size = 1 },
 	[4] = { .slot_size = 1 },
@@ -132,25 +132,33 @@ const vader_type_info_t vader_type_info_table[18] = {
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2u,
 	},
 	[12] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2u,
+	},
+	[13] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Range__i64_t),
 		.slot_size = 8,
 	},
-	[13] = {
+	[14] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
 		.slot_size = 8,
 	},
-	[14] = {
+	[15] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 4u,
 	},
-	[15] = {
+	[16] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 8u,
 	},
-	[16] = { .slot_size = 16 },
-	[17] = { .slot_size = 8 },
+	[17] = { .slot_size = 16 },
+	[18] = { .slot_size = 8 },
+	[19] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 8u,
+	},
 };
-const size_t vader_type_info_count = 18;
+const size_t vader_type_info_count = 20;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>
@@ -165,7 +173,7 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 14u, 4u);
+	return (void*) vader_string_bytes_view(a0, 15u, 4u);
 }
 
 static int64_t vader_host_system_posix$write$extern_import(int32_t a0, void* a1, uint64_t a2) {
@@ -244,7 +252,7 @@ static bool snippet$blank(uint8_t l0) {
 	void** gc_raw_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(14u, 2u, 1u, 4u);
+	vader_array_t* _a0_arr = vader_array_new(15u, 2u, 1u, 4u);
 	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (uint8_t) INT32_C(9);
 	((uint8_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (uint8_t) INT32_C(32);
 	t0 = (void*) _a0_arr;
@@ -312,13 +320,13 @@ static bool snippet$listed(int64_t l0, int64_t l1) {
 	void** gc_raw_roots[1] = { &t0 };
 	vader_gc_frame_t gc_frame = { vader_gc_top, 0u, 1u, NULL, gc_raw_roots, 0u, NULL };
 	vader_gc_top = &gc_frame;
-	vader_array_t* _a0_arr = vader_array_new(11u, 2u, 8u, 2u);
+	vader_array_t* _a0_arr = vader_array_new(12u, 2u, 8u, 2u);
 	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (int64_t) INT64_C(2);
 	((int64_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int64_t) INT64_C(1);
 	t0 = (void*) _a0_arr;
 	t1 = std_core$$array$Contains$contains__i64(t0, l0);
 	if (t1) {
-		vader_array_t* _a1_arr = vader_array_new(11u, 2u, 8u, 2u);
+		vader_array_t* _a1_arr = vader_array_new(12u, 2u, 8u, 2u);
 		((int64_t*) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 1u] = (int64_t) INT64_C(4);
 		((int64_t*) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 0u] = (int64_t) INT64_C(3);
 		t0 = (void*) _a1_arr;
@@ -346,14 +354,14 @@ static int32_t snippet$main(void) {
 	};
 	vader_gc_top = &gc_frame;
 	vader_struct_std_core$Range__i64_t* _a0_obj = (vader_struct_std_core$Range__i64_t*) vader_gc_alloc(sizeof(vader_struct_std_core$Range__i64_t));
-	vader_obj_header_init(_a0_obj, 12u);
+	vader_obj_header_init(_a0_obj, 13u);
 	_a0_obj->f_start = INT64_C(0);
 	_a0_obj->f_end = INT64_C(5000000000);
 	_a0_obj->f_inclusive = false;
 	_a0_obj->f_done = false;
 	_a0_obj->f_cursor = INT64_C(0);
 	l0 = (void*) _a0_obj;
-	vader_array_t* _a1_arr = vader_array_new(11u, 2u, 8u, 2u);
+	vader_array_t* _a1_arr = vader_array_new(12u, 2u, 8u, 2u);
 	((int64_t*) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 1u] = (int64_t) INT64_C(7);
 	((int64_t*) _a1_arr->buf->slots)[vader_array_offset(_a1_arr) + 0u] = (int64_t) INT64_C(5000000000);
 	l1 = (void*) _a1_arr;
@@ -410,7 +418,7 @@ static int32_t snippet$main(void) {
 	l3 = std_core$write_bool(l2, l3, l4);
 	t0 = std_core$finish_buffer(l2, l3);
 	std_console$println__string(t0);
-	vader_array_t* _a2_arr = vader_array_new(11u, 2u, 8u, 2u);
+	vader_array_t* _a2_arr = vader_array_new(12u, 2u, 8u, 2u);
 	((int64_t*) _a2_arr->buf->slots)[vader_array_offset(_a2_arr) + 1u] = (int64_t) INT64_C(7);
 	((int64_t*) _a2_arr->buf->slots)[vader_array_offset(_a2_arr) + 0u] = (int64_t) INT64_C(4000000000);
 	t1 = (void*) _a2_arr;
@@ -474,7 +482,7 @@ static int32_t snippet$main(void) {
 	l3 = std_core$write_bool(l0, l3, l4);
 	t0 = std_core$finish_buffer(l0, l3);
 	std_console$println__string(t0);
-	vader_array_t* _a4_arr = vader_array_new(15u, 5u, 7u, 8u);
+	vader_array_t* _a4_arr = vader_array_new(16u, 5u, 7u, 8u);
 	((int32_t*) _a4_arr->buf->slots)[vader_array_offset(_a4_arr) + 4u] = (int32_t) INT32_C(11);
 	((int32_t*) _a4_arr->buf->slots)[vader_array_offset(_a4_arr) + 3u] = (int32_t) INT32_C(7);
 	((int32_t*) _a4_arr->buf->slots)[vader_array_offset(_a4_arr) + 2u] = (int32_t) INT32_C(5);
@@ -853,10 +861,10 @@ static bool std_core$Contains$contains$$dispatch(vader_box_t recv, vader_box_t a
 	switch (recv.tag) {
 		case 6u: return snippet$Bag$std_core$Contains$contains(recv.payload.obj, ((int64_t) a0.payload.i));
 		case 7u: return snippet$DigitSet$std_core$Contains$contains(recv.payload.obj, ((int32_t) a0.payload.i));
-		case 12u: return std_core$Range$Contains$contains__i64(recv.payload.obj, ((int64_t) a0.payload.i));
-		case 14u: return std_core$$array$Contains$contains__u8(recv.payload.obj, ((uint8_t) a0.payload.i));
-		case 11u: return std_core$$array$Contains$contains__i64(recv.payload.obj, ((int64_t) a0.payload.i));
-		case 15u: return std_core$$array$Contains$contains__i32(recv.payload.obj, ((int32_t) a0.payload.i));
+		case 13u: return std_core$Range$Contains$contains__i64(recv.payload.obj, ((int64_t) a0.payload.i));
+		case 15u: return std_core$$array$Contains$contains__u8(recv.payload.obj, ((uint8_t) a0.payload.i));
+		case 12u: return std_core$$array$Contains$contains__i64(recv.payload.obj, ((int64_t) a0.payload.i));
+		case 16u: return std_core$$array$Contains$contains__i32(recv.payload.obj, ((int32_t) a0.payload.i));
 		case 10u: return std_core$string$Contains$contains(recv.payload.s, a0.payload.s);
 		default: vader_unreachable("vtable miss in std_core$Contains.contains");
 	}

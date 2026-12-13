@@ -178,10 +178,44 @@ export mirror_at :: fn(types: BcType[], type_index: i32) -> BcStruct | null {
 /// from recursing forever rather than reporting.
 export NEST_CAP: i32: 16
 
+/// The C array member the mirrored field `f` holds, a `T[N]` of numbers laid
+/// out in place: its length and the `ValType` of each element. Null for any
+/// other field.
+///
+/// @param f      the field.
+/// @param types  the module type table.
+export c_array_member :: fn(f: BcField, types: BcType[]) -> CArrayMember | null {
+    if f.type_index < 0 || i64(f.type_index) >= types.len() {
+        return null
+    }
+    t :: types[f.type_index]
+    if t !is BcArray || t.kind != .Fixed {
+        return null
+    }
+    if t.element < 0 || i64(t.element) >= types.len() {
+        return null
+    }
+    element :: types[t.element]
+    if element !is BcScalar {
+        return null
+    }
+    return CArrayMember { .length = t.length, .element = element.val }
+}
+
+/// A C array member of a mirror, `c_array_member` finds it.
+export CArrayMember :: struct {
+    length:  i64
+    element: ValType
+}
+
 c_field_width_at :: fn(f: BcField, types: BcType[], depth: i32) -> i64 | null {
     v :: c_field_val_type(f, types)
     if v != null {
         return i64(size_of_val_type(v))
+    }
+    array :: c_array_member(f, types)
+    if array != null {
+        return array.length * i64(size_of_val_type(array.element))
     }
     if depth >= NEST_CAP {
         return null
@@ -194,12 +228,16 @@ c_field_width_at :: fn(f: BcField, types: BcType[], depth: i32) -> i64 | null {
     return inner.size
 }
 
-/// The alignment a mirrored field imposes: its own width for a scalar, the
-/// strictest of its members for a nested mirror.
+/// The alignment a mirrored field imposes: its own width for a scalar, the width
+/// of an element for an array, the strictest of its members for a nested mirror.
 c_field_align_at :: fn(f: BcField, types: BcType[], depth: i32) -> i64 | null {
     v :: c_field_val_type(f, types)
     if v != null {
         return i64(size_of_val_type(v))
+    }
+    array :: c_array_member(f, types)
+    if array != null {
+        return i64(size_of_val_type(array.element))
     }
     if depth >= NEST_CAP {
         return null
@@ -268,4 +306,39 @@ c_struct_layout_at :: fn(fields: BcField[], types: BcType[], depth: i32) -> CLay
     tail :: at % strictest
     total :: if tail == 0 { at } else { at + strictest - tail }
     return CLayout { .offsets, .size = total, .unknown_field = unknown }
+}
+
+// ---- tests ----------------------------------------------------------------
+
+import "std/testing"
+
+@test
+test_c_struct_layout_holds_an_array_member_in_place :: fn() -> void {
+    types: BcType[]: [
+        BcScalar { .val = .I32 },
+        BcScalar { .val = .U8 },
+        BcArray { .element = 1 },
+        BcArray {
+            .element = 1,
+            .kind    = .Fixed,
+            .length  = 8,
+            .held    = 2,
+        },
+        BcScalar { .val = .F64 },
+    ]
+    fields: BcField[]: [
+        BcField { .name = "id", .type_index = 0 },
+        BcField { .name = "tag", .type_index = 3 },
+        BcField { .name = "weight", .type_index = 4 },
+    ]
+    layout :: c_struct_layout(fields, types)
+    assert_eq(layout.offsets[1], 4)
+    assert_eq(layout.offsets[2], 16)
+    assert_eq(layout.size, 24)
+}
+
+@test
+test_c_array_member_needs_a_fixed_length :: fn() -> void {
+    types: BcType[]: [BcScalar { .val = .U8 }, BcArray { .element = 0 }]
+    assert(c_array_member(BcField { .name = "bytes", .type_index = 1 }, types) == null, "a slice holds no member in place")
 }

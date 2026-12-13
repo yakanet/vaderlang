@@ -11,7 +11,8 @@ type 8 scalar i64
 type 9 array 2
 type 10 scalar bool
 type 11 scalar u64
-type 12 array 6
+type 12 array* 2 9
+type 13 array 6
 string 0 "Mon"
 string 1 "Tue"
 string 2 "Wed"
@@ -80,7 +81,7 @@ fn 1 snippet$main () -> i32
     if $L1 void
       local.get 0   ; __for_arr_0
       local.get 2   ; __for_i_2
-      array.get 9   ; u8[]
+      array.get 12   ; u8[*]
       call 0   ; snippet$show_day
       call 9   ; std_console$println__string
       local.get 2   ; __for_i_2
@@ -129,9 +130,9 @@ fn 1 snippet$main () -> i32
     string.const 4   ; "nothing"
     call 9   ; std_console$println__string
   end $L2
-  data.const 0 12   ; pool[0] snippet$None[]
+  data.const 0 13   ; pool[0] snippet$None[]
   i64.const 0
-  array.get 12 safe   ; snippet$None[]
+  array.get 13 safe   ; snippet$None[]
   local.tee 0   ; __for_arr_0
   type_check 5   ; snippet$Some
   if $L4 void

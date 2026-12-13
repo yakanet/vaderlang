@@ -14,6 +14,7 @@ type 11 array 2
 type 12 struct $Cell_i64_2ae1af19 { value:6 }
 type 13 array 4
 type 14 array 3
+type 15 array[4] 3 14
 string 0 "hour"
 string 1 "byte"
 string 2 "midnight"
@@ -252,7 +253,7 @@ fn 9 snippet$main () -> i32
   local.set 1   ; h
   local.get 0   ; names
   local.get 1   ; h
-  array.get 14   ; string[]
+  array.get 15   ; string[4]
   ref.cast 3   ; string
   call 23   ; std_console$println__string
   i64.const 3
@@ -272,7 +273,7 @@ fn 9 snippet$main () -> i32
       local.set 3   ; $cast_15
       local.get 0   ; names
       local.get 3   ; $cast_15
-      array.get 14   ; string[]
+      array.get 15   ; string[4]
       ref.cast 3   ; string
       call 23   ; std_console$println__string
     end $L1

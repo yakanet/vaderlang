@@ -221,7 +221,8 @@ export intern_type :: fn(t: Type, ctx: EmitterCtx) -> i32 {
 }
 
 /// The tag a value of `t` carries once boxed: the `BcNominal` row of an enum or a
-/// scalar distinct (`has_nominal_tag`), the row `intern_type` gives any other type.
+/// scalar distinct (`has_nominal_tag`), the row `intern_type` gives any other type
+/// once its arrays are read as slices: every kind of an array holds its values alike.
 /// Such a type is still stored under its representation's row, so only what writes
 /// or tests a tag asks for this one.
 ///
@@ -229,7 +230,7 @@ export intern_type :: fn(t: Type, ctx: EmitterCtx) -> i32 {
 /// @param ctx  the emit context.
 /// @return     the type-table index of the tag.
 export intern_box_tag :: fn(t: Type, ctx: EmitterCtx) -> i32 {
-    name :: nominal_tag_name(t) else return intern_type(t, ctx)
+    name :: nominal_tag_name(t) else return intern_type(slices_within(t), ctx)
     new_index :: i32(ctx.types.len())
     existing :: ctx.type_key.get_or_put(box_tag_key(t), new_index)
     if existing != new_index {
@@ -248,7 +249,7 @@ export intern_box_tag :: fn(t: Type, ctx: EmitterCtx) -> i32 {
 ///
 /// @param t  the static type of a boxed value.
 export box_tag_key :: fn(t: Type) -> string {
-    name :: nominal_tag_name(t) else return type_intern_key(t)
+    name :: nominal_tag_name(t) else return type_intern_key(slices_within(t))
     return "nominal ${name}"
 }
 
@@ -259,6 +260,19 @@ nominal_tag_name :: fn(t: Type) -> string | null {
         return null
     }
     return declaration_mangle(symbol.module_name, symbol.name)
+}
+
+// An array keeps its kind and its length, and names the slice its values are
+// tagged with when it is not that slice itself.
+array_bc_type :: fn(t: ArrayType, ctx: EmitterCtx) -> BcArray {
+    slice :: slices_within(t)
+    held :: if same_intern_class(slice, t) { -1 } else { intern_type(slice, ctx) }
+    return BcArray {
+        .element = intern_type(t.element, ctx),
+        .kind    = t.kind,
+        .length  = t.length,
+        .held    = held,
+    }
 }
 
 /// Intern a string literal into the module-wide pool. Returns the
@@ -344,7 +358,7 @@ bc_type_of_with_ctx :: fn(t: Type, ctx: EmitterCtx) -> BcType {
         is DistinctType  -> return bc_type_of_with_ctx(t.backing, ctx)
         is StructType    -> return BcRef { .trait_name = t.symbol.name }
         is TraitType     -> return BcRef { .trait_name = trait_ref_name(t, ctx) }
-        is ArrayType     -> return BcArray { .element = intern_type(t.element, ctx) }
+        is ArrayType     -> return array_bc_type(t, ctx)
         is UnionType     -> {
             variant_indices: i32[*]: []
             // A union lists the tags its values carry, an enum's own among them.
@@ -367,17 +381,19 @@ bc_type_of_with_ctx :: fn(t: Type, ctx: EmitterCtx) -> BcType {
         // shifts when anything interned earlier differs, and a name that shifts
         // makes identical modules emit different C. `type_intern_key` is the
         // same key `intern_type` dedupes on, so two tuples share a name exactly
-        // when they share a slot.
+        // when they share a slot. The key reads each array as a slice, so the
+        // name and the fields do too.
         is TupleType -> {
+            elements :: slices_within_each(t.elements)
             fields: BcField[*]: []
-            for i in 0..<t.elements.len() {
+            for i in 0..<elements.len() {
                 fields.push(BcField {
                     .name       = "_${i}",
-                    .type_index = intern_type(t.elements[i], ctx),
+                    .type_index = intern_type(elements[i], ctx),
                 })
             }
             return BcStruct {
-                .name      = tuple_struct_name(tuple_shape_name(t.elements)),
+                .name      = tuple_struct_name(tuple_shape_name(elements)),
                 .fields,
                 .c_name    = "",
                 .symbol_id = -1,

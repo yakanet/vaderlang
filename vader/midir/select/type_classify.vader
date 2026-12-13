@@ -26,8 +26,10 @@ export type_intern_key :: fn(t: Type) -> string = match t {
     // of two modules share. `reserve_struct` keys identically, so a referenced
     // struct dedupes with its reserved definition instead of minting an orphan
     // `ref`.
-    is StructType -> "Struct#${t.symbol.symbol_key()}<${t.args.argument_keys()}>"
-    is TraitType  -> "Trait#${t.symbol.symbol_key()}<${t.args.argument_keys()}>"
+    // A type argument, a variant and a tuple element key by the slice of an array
+    // in them: they hold values, and a value of any kind of an array is held alike.
+    is StructType -> "Struct#${t.symbol.symbol_key()}<${t.args.slices_within_each().argument_keys()}>"
+    is TraitType  -> "Trait#${t.symbol.symbol_key()}<${t.args.slices_within_each().argument_keys()}>"
     // Enums lower to their `repr` primitive: share the bare primitive's slot.
     is EnumType      -> t.repr.name
     // Distinct (newtype) shares its backing's slot, exactly like an enum shares
@@ -37,11 +39,11 @@ export type_intern_key :: fn(t: Type) -> string = match t {
     is DistinctType   -> type_intern_key(t.backing)
     // A range rides its representation the same way.
     is RangeType      -> t.storage_integer().name
-    is ArrayType      -> "Array<${t.element.type_intern_key()}>"
+    is ArrayType      -> "Array${array_kind_marker(t.kind, t.length)}<${t.element.type_intern_key()}>"
     // A variant keys by the tag it is boxed under: an enum or a scalar distinct by
     // its declaration, so `Duration | null` and `i64 | null` are two rows.
-    is UnionType      -> "Union<${t.variants.argument_keys()}>"
-    is TupleType      -> "Tuple<${t.elements.type_key_join("|")}>"
+    is UnionType      -> "Union<${t.variants.slices_within_each().argument_keys()}>"
+    is TupleType      -> "Tuple<${t.elements.slices_within_each().type_key_join("|")}>"
     is FnType         -> "Fn(${t.params.type_key_join(",")})->${t.return_type.type_intern_key()}"
     is TypeParamType  -> t.display_type()
     is InferVar       -> leaked_infer_var(t)
@@ -289,15 +291,18 @@ export type_intern_hash :: fn(t: Type) -> u64 = match t {
     is RangeType      -> bare_hash(storage_integer(t).name)
     // The composite cases DO carry a distinct prefix (`Struct#`, `Array<`, ...),
     // so a tag mirrors what the string already separates.
-    is StructType     -> argument_hashes(mix64(mix64(FNV_OFFSET_64, 1), symbol_hash(t.symbol)), t.args)
-    is TraitType      -> argument_hashes(mix64(mix64(FNV_OFFSET_64, 2), symbol_hash(t.symbol)), t.args)
-    is ArrayType      -> mix64(mix64(FNV_OFFSET_64, 3), type_intern_hash(t.element))
-    is UnionType      -> argument_hashes(mix64(FNV_OFFSET_64, 4), t.variants)
-    is TupleType      -> type_args_hash(mix64(FNV_OFFSET_64, 5), t.elements)
+    is StructType     -> argument_hashes(mix64(mix64(FNV_OFFSET_64, 1), symbol_hash(t.symbol)), slices_within_each(t.args))
+    is TraitType      -> argument_hashes(mix64(mix64(FNV_OFFSET_64, 2), symbol_hash(t.symbol)), slices_within_each(t.args))
+    is ArrayType      -> mix64(array_kind_hash(t), type_intern_hash(t.element))
+    is UnionType      -> argument_hashes(mix64(FNV_OFFSET_64, 4), slices_within_each(t.variants))
+    is TupleType      -> type_args_hash(mix64(FNV_OFFSET_64, 5), slices_within_each(t.elements))
     is FnType         -> mix64(type_args_hash(mix64(FNV_OFFSET_64, 6), t.params), type_intern_hash(t.return_type))
 }
 
 bare_hash :: fn(name: string) -> u64 = mix64(FNV_OFFSET_64, name.hash())
+
+// The seed of an array's hash, which mixes in what `array_kind_marker` spells.
+array_kind_hash :: fn(t: ArrayType) -> u64 = mix64(mix64(mix64(FNV_OFFSET_64, 3), u64(t.kind)), u64(t.length))
 
 symbol_hash :: fn(sym: Symbol) -> u64 {
     if sym.module_name == "" {
@@ -366,11 +371,11 @@ export same_intern_class :: fn(a: Type, b: Type) -> bool {
         name :: bare_intern_name(a)
         return name != "" && name == bare_intern_name(b)
     }
-    if a is StructType { return b is StructType && same_symbol_class(a.symbol, b.symbol) && same_argument_list(a.args, b.args) }
-    if a is TraitType  { return b is TraitType  && same_symbol_class(a.symbol, b.symbol) && same_argument_list(a.args, b.args) }
-    if a is ArrayType  { return b is ArrayType  && same_intern_class(a.element, b.element) }
-    if a is UnionType  { return b is UnionType  && same_argument_list(a.variants, b.variants) }
-    if a is TupleType  { return b is TupleType  && same_class_list(a.elements, b.elements) }
+    if a is StructType { return b is StructType && same_symbol_class(a.symbol, b.symbol) && same_argument_list(slices_within_each(a.args), slices_within_each(b.args)) }
+    if a is TraitType  { return b is TraitType  && same_symbol_class(a.symbol, b.symbol) && same_argument_list(slices_within_each(a.args), slices_within_each(b.args)) }
+    if a is ArrayType  { return b is ArrayType  && a.kind == b.kind && a.length == b.length && same_intern_class(a.element, b.element) }
+    if a is UnionType  { return b is UnionType  && same_argument_list(slices_within_each(a.variants), slices_within_each(b.variants)) }
+    if a is TupleType  { return b is TupleType  && same_class_list(slices_within_each(a.elements), slices_within_each(b.elements)) }
     if a is FnType {
         return b is FnType && same_class_list(a.params, b.params) && same_intern_class(a.return_type, b.return_type)
     }

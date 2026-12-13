@@ -194,6 +194,8 @@ main :: fn() -> i32 {
 17 = 5 * 3 + 2
 ```
 
+A C array member, `char name[16]`, takes a field of fixed length, `u8[16]`: C holds its elements in place.
+
 A native build checks each field against the header: a member it does not name, another width, another offset fail the build. The rules: §13 *`@c_struct`*.
 
 ## What C hands out and takes back

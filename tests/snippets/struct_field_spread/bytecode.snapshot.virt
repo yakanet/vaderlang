@@ -6,16 +6,19 @@ type 3 scalar string
 type 4 scalar u8
 type 5 scalar i32
 type 6 struct snippet$Pair__i32 { first:5,items:7,label:3 }
-type 7 array 5
-type 8 struct snippet$Chain__string { first:9,items:10,label:3,depth:5 }
-type 9 array 3
-type 10 array 9
-type 11 struct std_core$Buffer {  }
-type 12 scalar i64
-type 13 array 4
-type 14 struct snippet_formats$Revealed { shown:5,hidden:5,extra:5 }
-type 15 scalar bool
-type 16 scalar u64
+type 7 array* 5 8
+type 8 array 5
+type 9 struct snippet$Chain__string { first:10,items:12,label:3,depth:5 }
+type 10 array* 3 11
+type 11 array 3
+type 12 array* 10 13
+type 13 array 11
+type 14 struct std_core$Buffer {  }
+type 15 scalar i64
+type 16 array 4
+type 17 struct snippet_formats$Revealed { shown:5,hidden:5,extra:5 }
+type 18 scalar bool
+type 19 scalar u64
 string 0 " ["
 string 1 "] "
 string 2 " "
@@ -27,11 +30,11 @@ string 7 "a"
 string 8 "b"
 string 9 "z"
 string 10 "\n"
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=13 param_types=3 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$write$extern_import result_type=12 param_types=5,13,16 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 0 bytes std_core$Runtime$bytes service=bytes result_type=16 param_types=3 param_c_out= param_by_address= (string) -> ref
+import 1 extern :write system_posix$write$extern_import result_type=15 param_types=5,16,19 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
 import 2 extern :vader_last_errno system_runtime$vader_last_errno result_type=5 result_c_type=int32_t library_headers=vader.h () -> i32
 import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
-impl 11 std_core$ByteAccess
+impl 14 std_core$ByteAccess
 export main 2
 
 fn 0 snippet$describe (ref) -> string
@@ -158,7 +161,7 @@ fn 2 snippet$main () -> i32
   struct.new 2   ; snippet$IntFormat
   call 0   ; snippet$describe
   call 12   ; std_console$println__string
-  array.new 7 0   ; i32[]
+  array.new 8 0   ; i32[]
   local.set 0   ; $arr_13
   i64.const 30
   buffer.new
@@ -242,9 +245,9 @@ fn 2 snippet$main () -> i32
   call 12   ; std_console$println__string
   string.const 7   ; "a"
   string.const 8   ; "b"
-  array.new 9 2   ; string[]
+  array.new 11 2   ; string[]
   local.set 0   ; $arr_13
-  array.new 10 0   ; string[][]
+  array.new 13 0   ; string[][]
   local.set 1   ; __buf_0
   i64.const 30
   buffer.new
@@ -269,30 +272,30 @@ fn 2 snippet$main () -> i32
   local.get 1   ; __buf_0
   local.get 3   ; $call_23
   i32.const 0
-  struct.new 8   ; snippet$Chain__string
+  struct.new 9   ; snippet$Chain__string
   local.tee 0   ; $arr_13
-  struct.get 8 1   ; snippet$Chain__string.items
+  struct.get 9 1   ; snippet$Chain__string.items
   local.set 1   ; __buf_0
   string.const 9   ; "z"
-  array.new 9 1   ; string[]
+  array.new 11 1   ; string[]
   local.set 7   ; __buf_5
   local.get 1   ; __buf_0
   local.get 7   ; __buf_5
-  array.push 9   ; string[]
+  array.push 10   ; string[*]
   local.get 0   ; $arr_13
-  struct.get 8 0   ; snippet$Chain__string.first
+  struct.get 9 0   ; snippet$Chain__string.first
   array.len
   local.set 2   ; __off_1
   local.get 0   ; $arr_13
-  struct.get 8 1   ; snippet$Chain__string.items
+  struct.get 9 1   ; snippet$Chain__string.items
   array.len
   local.set 5   ; $call_36
   local.get 0   ; $arr_13
-  struct.get 8 1   ; snippet$Chain__string.items
+  struct.get 9 1   ; snippet$Chain__string.items
   i32.const 0
-  array.get 10   ; string[][]
+  array.get 12   ; string[*][*]
   i32.const 0
-  array.get 9   ; string[]
+  array.get 10   ; string[*]
   ref.cast 3   ; string
   local.tee 3   ; $call_23
   string.byte_len
@@ -335,7 +338,7 @@ fn 2 snippet$main () -> i32
   call 5   ; std_core$write_string_at
   local.set 6   ; $cast_42
   local.get 0   ; $arr_13
-  struct.get 8 3   ; snippet$Chain__string.depth
+  struct.get 9 3   ; snippet$Chain__string.depth
   ref.cast 5   ; i32
   i32.to_i64
   local.set 2   ; __off_1
@@ -356,7 +359,7 @@ fn 2 snippet$main () -> i32
   i64.const 0
   local.set 2   ; __off_1
   local.get 0   ; $arr_13
-  struct.get 14 0   ; snippet_formats$Revealed.shown
+  struct.get 17 0   ; snippet_formats$Revealed.shown
   ref.cast 5   ; i32
   i32.to_i64
   local.set 5   ; $call_36
@@ -371,7 +374,7 @@ fn 2 snippet$main () -> i32
   call 5   ; std_core$write_string_at
   local.set 2   ; __off_1
   local.get 0   ; $arr_13
-  struct.get 14 2   ; snippet_formats$Revealed.extra
+  struct.get 17 2   ; snippet_formats$Revealed.extra
   ref.cast 5   ; i32
   i32.to_i64
   local.set 5   ; $call_36
@@ -571,13 +574,13 @@ fn 7 snippet_formats$make_revealed () -> ref
   i32.const 1
   i32.const 2
   i32.const 3
-  struct.new 14   ; snippet_formats$Revealed
+  struct.new 17   ; snippet_formats$Revealed
   return
 end
 
 fn 8 snippet_formats$hidden_of (ref) -> i32
   local.get 0   ; arg 0
-  struct.get 14 1   ; snippet_formats$Revealed.hidden
+  struct.get 17 1   ; snippet_formats$Revealed.hidden
   ref.cast 5   ; i32
   return
 end
@@ -616,7 +619,7 @@ fn 9 std_console$write (u8,string) -> void
       local.get 2   ; buf
       local.get 3   ; sent
       local.get 5   ; $len_9
-      array.slice 13   ; u8[]
+      array.slice 16   ; u8[]
       local.set 6   ; chunk
       local.get 0   ; arg 0
       local.get 6   ; chunk

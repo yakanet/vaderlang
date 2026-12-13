@@ -13,6 +13,7 @@ type 10 scalar u8
 type 11 array 10
 type 12 scalar u64
 type 13 array 2
+type 14 array* 2 13
 string 0 " is a flag, default "
 string 1 " takes a value, default "
 string 2 "release"
@@ -127,7 +128,7 @@ fn 1 snippet$main () -> i32
     if $L1 void
       local.get 0   ; $struct_2
       local.get 3   ; __for_i_2
-      array.get 13   ; union[]
+      array.get 14   ; union[*]
       local.tee 1   ; $struct_5
       type_check 3   ; snippet$Spec__bool
       if $L2 void

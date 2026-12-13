@@ -39,7 +39,8 @@ type 36 struct system_posix$LinuxX86Stat as "struct stat" headers=<dirent.h>,<fc
 type 37 scalar u64
 type 38 scalar u32
 type 39 fn () -> 1
-type 40 array 18
+type 40 array* 8 7
+type 41 array 18
 string 0 "/vader_io_roundtrip.txt"
 string 1 "hello from vader"
 string 2 "exists: "
@@ -1062,9 +1063,9 @@ fn 32 std_fs$refusal_of (string,ref) -> any
   local.get 0   ; arg 0
   call 36   ; std_fs$has_nul
   if $L0 void
-    data.const 0 40   ; pool[0] std_io$IOError[]
+    data.const 0 41   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 40 safe   ; std_io$IOError[]
+    array.get 41 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 1   ; arg 1
@@ -1403,9 +1404,9 @@ fn 42 std_fs$File$std_io$Writer$write (ref,any) -> any
   struct.get 21 1   ; std_fs$File.closed
   ref.cast 6   ; bool
   if $L0 void
-    data.const 1 40   ; pool[1] std_io$IOError[]
+    data.const 1 41   ; pool[1] std_io$IOError[]
     i64.const 0
-    array.get 40 safe   ; std_io$IOError[]
+    array.get 41 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 1   ; arg 1

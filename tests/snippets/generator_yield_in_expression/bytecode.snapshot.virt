@@ -18,23 +18,26 @@ type 15 struct snippet$$genstate_short_circuit { s0:2,s1:2,s2:18,s3:18,s4:18,s5:
 type 16 struct snippet$$genstate_counted_down { s0:2,s1:18,state:2 }
 type 17 struct snippet$$genstate_written { s0:19,s1:2,s2:19,s3:2,state:2 }
 type 18 scalar bool
-type 19 array 2
-type 20 struct std_core$Buffer {  }
-type 21 scalar i64
-type 22 scalar u8
-type 23 array 22
-type 24 scalar u64
-type 25 array 7
-type 26 ref $genstate_evens_marked
-type 27 ref $genstate_evens_filled
-type 28 ref $genstate_classified
-type 29 ref $genstate_by_match
-type 30 ref $genstate_operand_order
-type 31 ref $genstate_short_circuit
-type 32 ref $genstate_counted_down
-type 33 ref $genstate_written
-type 34 array 6
-type 35 array 10
+type 19 array* 2 20
+type 20 array 2
+type 21 struct std_core$Buffer {  }
+type 22 scalar i64
+type 23 scalar u8
+type 24 array 23
+type 25 scalar u64
+type 26 array 7
+type 27 ref $genstate_evens_marked
+type 28 ref $genstate_evens_filled
+type 29 ref $genstate_classified
+type 30 ref $genstate_by_match
+type 31 ref $genstate_operand_order
+type 32 ref $genstate_short_circuit
+type 33 ref $genstate_counted_down
+type 34 ref $genstate_written
+type 35 array 6
+type 36 array[8] 7 26
+type 37 array* 6 35
+type 38 array 10
 string 0 ""
 string 1 " "
 string 2 ":"
@@ -48,8 +51,8 @@ string 9 "countdown"
 string 10 "written"
 string 11 "\n"
 data 0 structs 10 0 1
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=23 param_types=7 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$write$extern_import result_type=21 param_types=2,23,24 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 0 bytes std_core$Runtime$bytes service=bytes result_type=24 param_types=7 param_c_out= param_by_address= (string) -> ref
+import 1 extern :write system_posix$write$extern_import result_type=22 param_types=2,24,25 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
 import 2 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
 import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 8 std_core$Iterator
@@ -61,7 +64,7 @@ impl 15 std_core$Iterator
 impl 16 std_core$Iterator
 impl 17 std_core$Iterator
 impl 5 std_core$Error
-impl 20 std_core$ByteAccess
+impl 21 std_core$ByteAccess
 vtable std_core$Iterator.next 8 13
 vtable std_core$Iterator.next 11 14
 vtable std_core$Iterator.next 12 15
@@ -301,7 +304,7 @@ fn 12 snippet$main () -> i32
   string.const 8   ; "short"
   string.const 9   ; "countdown"
   string.const 10   ; "written"
-  array.new 25 8   ; string[]
+  array.new 26 8   ; string[]
   local.set 0   ; labels
   i32.const 5
   call 3   ; snippet$evens_marked
@@ -332,7 +335,7 @@ fn 12 snippet$main () -> i32
   local.get 6   ; $call_20
   local.get 7   ; $call_21
   local.get 8   ; $call_22
-  array.new 34 8   ; ref std_core$Iterator[]
+  array.new 35 8   ; ref std_core$Iterator[]
   local.set 1   ; $call_11
   i64.const 0
   local.set 9   ; i
@@ -346,12 +349,12 @@ fn 12 snippet$main () -> i32
     if $L1 void
       local.get 0   ; labels
       local.get 9   ; i
-      array.get 25   ; string[]
+      array.get 36   ; string[8]
       ref.cast 7   ; string
       local.set 11   ; $idx_30
       local.get 1   ; $call_11
       local.get 9   ; i
-      array.get 34   ; ref std_core$Iterator[]
+      array.get 37   ; ref std_core$Iterator[*]
       local.set 12   ; $idx_31
       local.get 11   ; $idx_30
       local.get 12   ; $idx_31
@@ -578,9 +581,9 @@ fn 13 snippet$$genstate_evens_marked$Iterator$next (ref) -> any
                       i32.eq
                       if $L15 void
                       else
-                        data.const 0 35   ; pool[0] std_core$Stop[]
+                        data.const 0 38   ; pool[0] std_core$Stop[]
                         i64.const 0
-                        array.get 35 safe   ; std_core$Stop[]
+                        array.get 38 safe   ; std_core$Stop[]
                         return
                       end $L15
                       local.get 0   ; arg 0
@@ -798,9 +801,9 @@ fn 14 snippet$$genstate_evens_filled$Iterator$next (ref) -> any
                     i32.eq
                     if $L14 void
                     else
-                      data.const 0 35   ; pool[0] std_core$Stop[]
+                      data.const 0 38   ; pool[0] std_core$Stop[]
                       i64.const 0
-                      array.get 35 safe   ; std_core$Stop[]
+                      array.get 38 safe   ; std_core$Stop[]
                       return
                     end $L14
                     local.get 0   ; arg 0
@@ -1081,9 +1084,9 @@ fn 15 snippet$$genstate_classified$Iterator$next (ref) -> any
                           i32.eq
                           if $L19 void
                           else
-                            data.const 0 35   ; pool[0] std_core$Stop[]
+                            data.const 0 38   ; pool[0] std_core$Stop[]
                             i64.const 0
-                            array.get 35 safe   ; std_core$Stop[]
+                            array.get 38 safe   ; std_core$Stop[]
                             return
                           end $L19
                           local.get 0   ; arg 0
@@ -1351,9 +1354,9 @@ fn 16 snippet$$genstate_by_match$Iterator$next (ref) -> any
                           i32.eq
                           if $L18 void
                           else
-                            data.const 0 35   ; pool[0] std_core$Stop[]
+                            data.const 0 38   ; pool[0] std_core$Stop[]
                             i64.const 0
-                            array.get 35 safe   ; std_core$Stop[]
+                            array.get 38 safe   ; std_core$Stop[]
                             return
                           end $L18
                           local.get 0   ; arg 0
@@ -1454,9 +1457,9 @@ fn 17 snippet$$genstate_operand_order$Iterator$next (ref) -> any
       i32.eq
       if $L5 void
       else
-        data.const 0 35   ; pool[0] std_core$Stop[]
+        data.const 0 38   ; pool[0] std_core$Stop[]
         i64.const 0
-        array.get 35 safe   ; std_core$Stop[]
+        array.get 38 safe   ; std_core$Stop[]
         return
       end $L5
       local.get 0   ; arg 0
@@ -1770,9 +1773,9 @@ fn 18 snippet$$genstate_short_circuit$Iterator$next (ref) -> any
                           i32.eq
                           if $L21 void
                           else
-                            data.const 0 35   ; pool[0] std_core$Stop[]
+                            data.const 0 38   ; pool[0] std_core$Stop[]
                             i64.const 0
-                            array.get 35 safe   ; std_core$Stop[]
+                            array.get 38 safe   ; std_core$Stop[]
                             return
                           end $L21
                           local.get 0   ; arg 0
@@ -1977,9 +1980,9 @@ fn 19 snippet$$genstate_counted_down$Iterator$next (ref) -> any
                       i32.eq
                       if $L15 void
                       else
-                        data.const 0 35   ; pool[0] std_core$Stop[]
+                        data.const 0 38   ; pool[0] std_core$Stop[]
                         i64.const 0
-                        array.get 35 safe   ; std_core$Stop[]
+                        array.get 38 safe   ; std_core$Stop[]
                         return
                       end $L15
                       local.get 0   ; arg 0
@@ -2089,14 +2092,14 @@ fn 20 snippet$$genstate_written$Iterator$next (ref) -> any
       i32.eq
       if $L5 void
       else
-        data.const 0 35   ; pool[0] std_core$Stop[]
+        data.const 0 38   ; pool[0] std_core$Stop[]
         i64.const 0
-        array.get 35 safe   ; std_core$Stop[]
+        array.get 38 safe   ; std_core$Stop[]
         return
       end $L5
       i32.const 0
       i32.const 0
-      array.new 19 2   ; i32[]
+      array.new 20 2   ; i32[]
       local.set 5   ; $arr_35
       local.get 0   ; arg 0
       local.get 5   ; $arr_35
@@ -2368,7 +2371,7 @@ fn 26 std_console$write (u8,string) -> void
       local.get 2   ; buf
       local.get 3   ; sent
       local.get 5   ; $len_9
-      array.slice 23   ; u8[]
+      array.slice 24   ; u8[]
       local.set 6   ; chunk
       local.get 0   ; arg 0
       local.get 6   ; chunk

@@ -906,6 +906,11 @@ read_back_mirror :: fn(
             }
             continue
         }
+        array :: bc.c_array_member(fields[j], types)
+        if array != null {
+            target.fields[j] = written_array(frame, base + layout.offsets[j], array, bc.held_type(types, fields[j].type_index))
+            continue
+        }
         width :: bc.c_field_width(fields[j], types) else continue
         val :: field_val_type(types, fields[j])
         written :: written_scalar(frame, base + layout.offsets[j], width, val)
@@ -922,6 +927,17 @@ read_back_mirror :: fn(
         }
         target.fields[j] = written.or_null_pointer(bc.is_nullable_pointer_field(fields[j], types))
     }
+}
+
+// A fresh array of the `array.length` elements C holds in place at `at` of `buf`,
+// tagged `type_id`.
+written_array :: fn(buf: u8[], at: i64, array: bc.CArrayMember, type_id: i32) -> ArrayVal {
+    width :: i64(bc.size_of_val_type(array.element))
+    elements: Value[*]: [] * array.length
+    for k in 0..<array.length {
+        elements.push(written_scalar(buf, at + k * width, width, array.element))
+    }
+    return ArrayVal { .type_id, .elements }
 }
 
 // The scalar of class `val` C left in the `width` bytes at `at` of `buf`, a
@@ -961,8 +977,12 @@ zeroed_mirror :: fn(type_index: i32, mirror: bc.BcStruct, types: bc.BcType[], de
     fields: Value[*]: []
     for f in mirror.fields {
         nested :: bc.nested_mirror(f, types)
+        array :: bc.c_array_member(f, types)
         if nested != null && depth < bc.NEST_CAP {
             fields.push(zeroed_mirror(f.type_index, nested, types, depth + 1))
+        } else if array != null {
+            zeros :: [global_zero(array.element)] * array.length
+            fields.push(ArrayVal { .type_id = bc.held_type(types, f.type_index), .elements = zeros })
         } else {
             fields.push(global_zero(field_valtype(types, f.type_index)))
         }
@@ -1028,6 +1048,13 @@ serialise_mirror :: fn(
             ) else return t
             continue
         }
+        array :: bc.c_array_member(fields[j], types)
+        if array != null {
+            what :: "field `${fields[j].name}`"
+            written :: write_array_member(data, base + layout.offsets[j], sv.fields[j], array, at_pc, extern_name, what)
+                else return written
+            continue
+        }
         width :: bc.c_field_width(fields[j], types) else continue
         resource :: bc.resource_at(fields[j], types)
         if resource != null {
@@ -1052,6 +1079,30 @@ serialise_mirror :: fn(
         }
         if cell is Trap { return cell }
         write_little_endian(data, base + layout.offsets[j], i64(cell), width)
+    }
+}
+
+// The elements of `value`, the array of a `T[N]` field, written in place at `at`:
+// the elements past the length of a shorter array are zero, and those past the
+// length of the C member are not copied.
+write_array_member :: fn(
+    data: u8[], at: i64, value: Value, array: bc.CArrayMember, at_pc: i32, extern_name: string,
+    what: string,
+) -> void | Trap {
+    if value !is AnyArray {
+        return Trap { .message = "extern `${extern_name}` ${what} at pc=${at_pc}: holds no array" }
+    }
+    width :: i64(bc.size_of_val_type(array.element))
+    count :: min(element_count(value), array.length)
+    for k in 0..<array.length {
+        cell_at :: at + k * width
+        if k >= count {
+            write_little_endian(data, cell_at, 0, width)
+            continue
+        }
+        element :: representation_of(element_at(value, k))
+        word :: lent_word(element, width, at_pc, extern_name, what) else return word
+        write_little_endian(data, cell_at, i64(word), width)
     }
 }
 

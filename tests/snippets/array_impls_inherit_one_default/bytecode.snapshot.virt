@@ -11,6 +11,8 @@ type 8 array 9
 type 9 scalar u8
 type 10 scalar bool
 type 11 scalar u64
+type 12 array* 2 3
+type 13 array* 4 5
 string 0 "p"
 string 1 "q"
 string 2 "zz"

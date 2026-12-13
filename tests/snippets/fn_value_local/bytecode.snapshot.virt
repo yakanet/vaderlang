@@ -13,6 +13,7 @@ type 10 array 9
 type 11 scalar bool
 type 12 scalar u64
 type 13 array 3
+type 14 array[2] 3 13
 string 0 "local: "
 string 1 "argument: "
 string 2 "array: "
@@ -137,7 +138,7 @@ fn 5 snippet$main () -> i32
   local.set 1   ; __off_1
   local.get 0   ; __buf_0
   i32.const 0
-  array.get 13   ; fn[]
+  array.get 14   ; fn[2]
   local.set 4   ; $idx_40
   i32.const 7
   retag 2   ; i32
@@ -146,7 +147,7 @@ fn 5 snippet$main () -> i32
   local.set 5   ; $call_ind_42
   local.get 0   ; __buf_0
   i32.const 1
-  array.get 13   ; fn[]
+  array.get 14   ; fn[2]
   local.set 0   ; __buf_0
   i32.const 3
   retag 2   ; i32

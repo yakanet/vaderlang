@@ -1,0 +1,19 @@
+// A `@c_struct` field that is an array without a fixed length: T3050.
+//
+// C holds an array member in place, so the struct's size counts its elements:
+// only a `T[N]` gives that count. A `u8[*]` or a `u8[]` would hand C the address
+// of a Vader array where it expects the bytes themselves.
+module "snippet"
+
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
+@c_struct(PROCESS, "struct entry")
+Entry :: struct {
+    kind: u8
+    name: u8[*]
+    tags: string[4]
+}
+
+@extern(PROCESS) show :: fn(@c(.Reads) e: Entry) -> i32
+
+main :: fn() -> i32 { return 0 }

@@ -88,7 +88,7 @@ baked_value :: fn(ctx: EmitterCtx, el: LoweredExpr, boxed: bool) -> BcDataValue 
         for e in el.elements {
             elements.push(baked_value(ctx, e, boxes_elements))
         }
-        return BcValArray { .type_id = intern_type(el.type, ctx), .elements }
+        return BcValArray { .type_id = intern_box_tag(el.type, ctx), .elements }
     }
     name :: representation_name(el.type)
     bits :: data_item_bits(el, name)

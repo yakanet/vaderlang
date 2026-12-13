@@ -1,7 +1,7 @@
 module _main
 type 0 scalar null
 type 1 scalar void
-type 2 struct std_collections$Map__string__i32 { ekeys:13,evals:14,index:14,mask:3,grow_at:3,size:3,tombs:3 }
+type 2 struct std_collections$Map__string__i32 { ekeys:13,evals:15,index:15,mask:3,grow_at:3,size:3,tombs:3 }
 type 3 scalar i64
 type 4 struct snippet_shelf$Box__string { item:5 }
 type 5 scalar string
@@ -12,8 +12,10 @@ type 9 scalar u64
 type 10 scalar u8
 type 11 array 10
 type 12 scalar bool
-type 13 array 5
-type 14 array 6
+type 13 array* 5 14
+type 14 array 5
+type 15 array* 6 16
+type 16 array 6
 string 0 "a"
 string 1 "b"
 string 2 "book"
@@ -56,11 +58,11 @@ fn 2 snippet$main () -> i32
   local some any
   local __fallback_2 any
   local if_res i32
-  array.new 13 0   ; string[]
+  array.new 14 0   ; string[]
   local.set 0   ; $arr_0
-  array.new 14 0   ; i32[]
+  array.new 16 0   ; i32[]
   local.set 1   ; $arr_1
-  array.new 14 0   ; i32[]
+  array.new 16 0   ; i32[]
   local.set 2   ; $arr_2
   local.get 0   ; $arr_0
   local.get 1   ; $arr_1
@@ -463,7 +465,7 @@ fn 12 std_collections$rehash__string__i32 (ref,i64) -> void
     local.set 2   ; if_res
   end $L0
   local.get 2   ; if_res
-  array.reserve 14   ; i32[]
+  array.reserve 16   ; i32[]
   local.set 3   ; fresh
   i64.const 0
   local.set 2   ; if_res
@@ -500,7 +502,7 @@ fn 12 std_collections$rehash__string__i32 (ref,i64) -> void
       local.get 0   ; arg 0
       struct.get 2 0   ; std_collections$Map__string__i32.ekeys
       local.get 4   ; e
-      array.get 13   ; string[]
+      array.get 13   ; string[*]
       ref.cast 5   ; string
       string.hash
       local.tee 6   ; perturb
@@ -657,7 +659,7 @@ fn 14 std_collections$put__string__i32 (ref,string,i32) -> bool
           local.get 0   ; arg 0
           struct.get 2 0   ; std_collections$Map__string__i32.ekeys
           local.get 8   ; ei
-          array.get 13   ; string[]
+          array.get 13   ; string[*]
           ref.cast 5   ; string
           local.get 1   ; arg 1
           string.eq
@@ -706,7 +708,7 @@ fn 14 std_collections$put__string__i32 (ref,string,i32) -> bool
     struct.get 2 0   ; std_collections$Map__string__i32.ekeys
     local.get 6   ; $field_13
     local.get 1   ; arg 1
-    array.set 13   ; string[]
+    array.set 13   ; string[*]
     local.get 0   ; arg 0
     struct.get 2 1   ; std_collections$Map__string__i32.evals
     local.get 6   ; $field_13

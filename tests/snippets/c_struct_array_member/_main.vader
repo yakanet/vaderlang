@@ -1,0 +1,46 @@
+// A `@c_struct` field of fixed length mirrors a C array member, held in place.
+//
+// `helper.h` declares `Label`, whose `char tag[8]` and `unsigned short codes[3]`
+// sit between an `int` and a `double`: the shim asserts the width of each array
+// and the offset of every member after it. C reads the elements of a `u8[8]` the
+// Vader side holds, writes them back through a lent mirror, and hands a fresh
+// array of each length back in a struct it returns by value.
+
+module "snippet"
+
+import "std/console"
+
+PROCESS :: CLibrary { .headers = ["helper.h"] }
+
+@c_struct(PROCESS)
+Label :: struct {
+    id: i32
+    tag: u8[8]
+    codes: u16[3]
+    weight: f64
+}
+
+@extern(PROCESS)
+label_sum :: fn(l: Label) -> i32
+
+@extern(PROCESS)
+label_fill :: fn(@c(.Writes) l: Label, id: i32) -> void
+
+@extern(PROCESS)
+label_make :: fn(id: i32) -> Label
+
+main :: fn() -> i32 {
+    label :: Label {
+        .id = 1,
+        .tag = [104, 105, 0, 0, 0, 0, 0, 1],
+        .codes = [10, 20, 30],
+        .weight = 4.0,
+    }
+    println("sum: ${label_sum(label)}")
+    label_fill(label, 9)
+    println("filled: id=${label.id} tag=${label.tag} codes=${label.codes} weight=${label.weight}")
+    made :: label_make(3)
+    println("made: id=${made.id} tag=${made.tag} codes=${made.codes} weight=${made.weight}")
+    println("lengths: ${made.tag.len()} ${made.codes.len()}")
+    return 0
+}

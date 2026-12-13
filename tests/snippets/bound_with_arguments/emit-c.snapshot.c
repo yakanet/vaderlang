@@ -741,7 +741,7 @@ static const VADER_ARRAY_STATIC_BUF(uint64_t, 1334) vader_data_0_buf = {
 		(uint64_t) UINT64_C(11392378155556871081), (uint64_t) UINT64_C(7784369436827535057),
 	},
 };
-static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(22u, 1334u, &vader_data_0_buf);
+static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(23u, 1334u, &vader_data_0_buf);
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static int64_t snippet$$array$Count$count__snippet_Money(void* l0, void* l1);
@@ -808,7 +808,7 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[23] = {
+const vader_type_info_t vader_type_info_table[24] = {
 	[2] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Money_t),
 		.slot_size = 8,
@@ -833,28 +833,32 @@ const vader_type_info_t vader_type_info_table[23] = {
 	[9] = { .slot_size = 8 },
 	[10] = { .slot_size = 8 },
 	[11] = { .slot_size = 8 },
-	[12] = { .slot_size = 4 },
-	[13] = {
+	[12] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2u,
+	},
+	[13] = { .slot_size = 4 },
+	[14] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
 		.slot_size = 8,
 	},
-	[14] = { .slot_size = 1 },
-	[15] = { .slot_size = 2 },
-	[16] = { .slot_size = 1 },
-	[17] = { .slot_size = 2 },
-	[18] = { .slot_size = 4 },
+	[15] = { .slot_size = 1 },
+	[16] = { .slot_size = 2 },
+	[17] = { .slot_size = 1 },
+	[18] = { .slot_size = 2 },
 	[19] = { .slot_size = 4 },
-	[20] = { .slot_size = 1 },
-	[21] = {
-		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 16u,
-	},
+	[20] = { .slot_size = 4 },
+	[21] = { .slot_size = 1 },
 	[22] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 17u,
+	},
+	[23] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 11u,
 	},
 };
-const size_t vader_type_info_count = 23;
+const size_t vader_type_info_count = 24;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>
@@ -869,7 +873,7 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 21u, 16u);
+	return (void*) vader_string_bytes_view(a0, 22u, 17u);
 }
 
 static int64_t vader_host_system_posix$write$extern_import(int32_t a0, void* a1, uint64_t a2) {
@@ -2003,17 +2007,17 @@ static vader_box_t std_core$Add$add$$dispatch(vader_box_t recv, vader_box_t a0) 
 		case 2u: return vader_ref_box(snippet$Money$std_core$Add$add(recv.payload.obj, a0.payload.obj));
 		case 3u: return vader_ref_box(snippet$Points$std_core$Add$add(recv.payload.obj, a0.payload.obj));
 		case 4u: return vader_ref_box(snippet$Grams$std_core$Add$add(recv.payload.obj, a0.payload.obj));
-		case 14u: return vader_box_i32(14u, std_core$i8$Add$add(((int8_t) recv.payload.i), ((int8_t) a0.payload.i)));
-		case 15u: return vader_box_i32(15u, std_core$i16$Add$add(((int16_t) recv.payload.i), ((int16_t) a0.payload.i)));
+		case 15u: return vader_box_i32(15u, std_core$i8$Add$add(((int8_t) recv.payload.i), ((int8_t) a0.payload.i)));
+		case 16u: return vader_box_i32(16u, std_core$i16$Add$add(((int16_t) recv.payload.i), ((int16_t) a0.payload.i)));
 		case 6u: return vader_box_i32(6u, std_core$i32$Add$add(((int32_t) recv.payload.i), ((int32_t) a0.payload.i)));
 		case 8u: return vader_box_i64(8u, std_core$i64$Add$add(((int64_t) recv.payload.i), ((int64_t) a0.payload.i)));
-		case 16u: return vader_box_i32(16u, (int32_t)(uint32_t) std_core$u8$Add$add(((uint8_t) recv.payload.i), ((uint8_t) a0.payload.i)));
-		case 17u: return vader_box_i32(17u, (int32_t)(uint32_t) std_core$u16$Add$add(((uint16_t) recv.payload.i), ((uint16_t) a0.payload.i)));
-		case 18u: return vader_box_i32(18u, (int32_t)(uint32_t) std_core$u32$Add$add(((uint32_t) recv.payload.i), ((uint32_t) a0.payload.i)));
+		case 17u: return vader_box_i32(17u, (int32_t)(uint32_t) std_core$u8$Add$add(((uint8_t) recv.payload.i), ((uint8_t) a0.payload.i)));
+		case 18u: return vader_box_i32(18u, (int32_t)(uint32_t) std_core$u16$Add$add(((uint16_t) recv.payload.i), ((uint16_t) a0.payload.i)));
+		case 19u: return vader_box_i32(19u, (int32_t)(uint32_t) std_core$u32$Add$add(((uint32_t) recv.payload.i), ((uint32_t) a0.payload.i)));
 		case 11u: return vader_box_i64(11u, (int64_t)(uint64_t) std_core$u64$Add$add(((uint64_t) recv.payload.i), ((uint64_t) a0.payload.i)));
-		case 19u: return vader_box_f64(19u, (double) std_core$f32$Add$add(((float) recv.payload.f), ((float) a0.payload.f)));
+		case 20u: return vader_box_f64(20u, (double) std_core$f32$Add$add(((float) recv.payload.f), ((float) a0.payload.f)));
 		case 10u: return vader_box_f64(10u, std_core$f64$Add$add(((double) recv.payload.f), ((double) a0.payload.f)));
-		case 12u: return vader_box_string(12u, std_core$string$Add$add(recv.payload.s, a0.payload.s));
+		case 13u: return vader_box_string(13u, std_core$string$Add$add(recv.payload.s, a0.payload.s));
 		default: vader_unreachable("vtable miss in std_core$Add.add");
 	}
 	vader_unreachable("vtable miss in std_core$Add.add");

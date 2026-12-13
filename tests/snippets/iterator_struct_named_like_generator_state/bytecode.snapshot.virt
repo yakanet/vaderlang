@@ -16,8 +16,10 @@ type 13 array 12
 type 14 scalar bool
 type 15 scalar u64
 type 16 array 5
-type 17 ref $genstate_count
-type 18 array 8
+type 17 array* 4 11
+type 18 ref $genstate_count
+type 19 array 8
+type 20 array* 8 19
 string 0 " "
 string 1 ""
 string 2 "["
@@ -419,7 +421,7 @@ fn 9 std_core$$array$Display$to_string__i32 (ref) -> string
   local $call_16 i64
   local.get 0   ; arg 0
   array.len
-  array.reserve 18   ; string[]
+  array.reserve 19   ; string[]
   local.set 1   ; parts
   i64.const 2
   local.set 2   ; size
@@ -503,7 +505,7 @@ fn 9 std_core$$array$Display$to_string__i32 (ref) -> string
       end $L5
       local.get 1   ; parts
       local.get 4   ; __for_len_1
-      array.get 18   ; string[]
+      array.get 20   ; string[*]
       ref.cast 8   ; string
       local.set 6   ; part
       local.get 3   ; __for_arr_0

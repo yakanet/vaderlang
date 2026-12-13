@@ -18,10 +18,11 @@ type 15 ref std_core$Iterator
 type 16 struct std_iter$__gen_state_std_iter_0 { s0:5,s1:12,s2:12,s3:12,s4:12,state:2 }
 type 17 union ref 5,9
 type 18 scalar u64
-type 19 ref $genstate_pairs_until
-type 20 ref $genstate_squares
-type 21 ref $genstate_window
-type 22 array 9
+type 19 array* 2 5
+type 20 ref $genstate_pairs_until
+type 21 ref $genstate_squares
+type 22 ref $genstate_window
+type 23 array 9
 string 0 ":"
 string 1 " "
 string 2 "pairs fused"
@@ -882,9 +883,9 @@ fn 7 snippet$$genstate_pairs_until$Iterator$next (ref) -> any
                       local.get 0   ; arg 0
                       i32.const -1
                       struct.set 7 4   ; snippet$$genstate_pairs_until.state
-                      data.const 0 22   ; pool[0] std_core$Stop[]
+                      data.const 0 23   ; pool[0] std_core$Stop[]
                       i64.const 0
-                      array.get 22 safe   ; std_core$Stop[]
+                      array.get 23 safe   ; std_core$Stop[]
                       return
                     end $L14
                     local.get 0   ; arg 0
@@ -921,9 +922,9 @@ fn 7 snippet$$genstate_pairs_until$Iterator$next (ref) -> any
                       i32.eq
                       if $L17 void
                       else
-                        data.const 0 22   ; pool[0] std_core$Stop[]
+                        data.const 0 23   ; pool[0] std_core$Stop[]
                         i64.const 0
-                        array.get 22 safe   ; std_core$Stop[]
+                        array.get 23 safe   ; std_core$Stop[]
                         return
                       end $L17
                       local.get 0   ; arg 0
@@ -1060,9 +1061,9 @@ fn 8 snippet$$genstate_squares$Iterator$next (ref) -> any
           i32.eq
           if $L7 void
           else
-            data.const 0 22   ; pool[0] std_core$Stop[]
+            data.const 0 23   ; pool[0] std_core$Stop[]
             i64.const 0
-            array.get 22 safe   ; std_core$Stop[]
+            array.get 23 safe   ; std_core$Stop[]
             return
           end $L7
           local.get 0   ; arg 0
@@ -1527,9 +1528,9 @@ fn 19 std_iter$__gen_state_std_iter_0$Iterator$next (ref) -> ref
             i32.eq
             if $L8 void
             else
-              data.const 0 22   ; pool[0] std_core$Stop[]
+              data.const 0 23   ; pool[0] std_core$Stop[]
               i64.const 0
-              array.get 22 safe   ; std_core$Stop[]
+              array.get 23 safe   ; std_core$Stop[]
               return
             end $L8
             local.get 0   ; arg 0

@@ -10,6 +10,7 @@ type 7 scalar u8
 type 8 array 7
 type 9 array 2
 type 10 scalar u64
+type 11 array[3] 2 9
 string 0 "collect array: len "
 string 1 " [0]="
 string 2 " [1]="

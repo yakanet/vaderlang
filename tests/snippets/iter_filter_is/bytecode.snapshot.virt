@@ -15,9 +15,12 @@ type 12 scalar bool
 type 13 scalar u64
 type 14 scalar f64
 type 15 array 7
-type 16 array 17
-type 17 union any 14,6,7
-type 18 union any 14,6
+type 16 array* 3 2
+type 17 array 18
+type 18 union any 14,6,7
+type 19 array* 7 15
+type 20 array* 18 17
+type 21 union any 14,6
 string 0 "tom"
 string 1 "a"
 string 2 "tricks="
@@ -121,7 +124,7 @@ fn 1 snippet$main () -> i32
     if $L1 void
       local.get 2   ; $struct_5
       local.get 5   ; __fuse_i_1
-      array.get 2   ; union[]
+      array.get 16   ; union[*]
       local.tee 6   ; x
       type_check 4   ; snippet$Cat
       if $L2 void
@@ -149,7 +152,7 @@ fn 1 snippet$main () -> i32
   retag 14   ; f64
   i32.const 3
   retag 6   ; i32
-  array.new 16 4   ; union[]
+  array.new 17 4   ; union[]
   local.set 2   ; $struct_5
   local.get 0   ; $struct_1
   call 0   ; snippet$total_tricks
@@ -159,7 +162,7 @@ fn 1 snippet$main () -> i32
   local.set 4   ; __fuse_len_0
   local.get 1   ; $struct_3
   i32.const 0
-  array.get 15   ; string[]
+  array.get 19   ; string[*]
   ref.cast 7   ; string
   local.tee 7   ; x
   string.byte_len
@@ -222,7 +225,7 @@ fn 1 snippet$main () -> i32
     if $L4 void
       local.get 0   ; $struct_1
       local.get 10   ; __fuse_i_1
-      array.get 2   ; union[]
+      array.get 16   ; union[*]
       type_check 5   ; snippet$Dog
       if $L5 void
         local.get 5   ; __fuse_i_1
@@ -265,8 +268,8 @@ fn 1 snippet$main () -> i32
     if $L7 void
       local.get 1   ; $struct_3
       local.get 11   ; __fuse_i_1
-      array.get 16   ; union[]
-      type_check 18   ; union
+      array.get 20   ; union[*]
+      type_check 21   ; union
       if $L8 void
         local.get 9   ; $cast_50
         i64.const 1

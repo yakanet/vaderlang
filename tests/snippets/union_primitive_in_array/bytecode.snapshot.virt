@@ -13,7 +13,9 @@ type 10 array 9
 type 11 scalar bool
 type 12 scalar u64
 type 13 array 2
-type 14 array 4
+type 14 array* 2 13
+type 15 array 4
+type 16 array* 4 15
 string 0 "int "
 string 1 "text "
 string 2 "four"
@@ -99,7 +101,7 @@ fn 2 snippet$main () -> i32
   i32.const 1
   i32.const 6
   retag 3   ; i32
-  array.set 13   ; union[]
+  array.set 14   ; union[*]
   local.get 0   ; cells
   i32.const 5
   retag 3   ; i32
@@ -120,7 +122,7 @@ fn 2 snippet$main () -> i32
     if $L1 void
       local.get 0   ; cells
       local.get 2   ; __for_i_2
-      array.get 13   ; union[]
+      array.get 14   ; union[*]
       call 0   ; snippet$show
       local.set 3   ; $call_17
       string.const 4   ; "alias element: "
@@ -157,7 +159,7 @@ fn 2 snippet$main () -> i32
     if $L3 void
       local.get 0   ; cells
       local.get 2   ; __for_i_2
-      array.get 13   ; union[]
+      array.get 14   ; union[*]
       local.tee 4   ; x
       type_check 4   ; string
       if $L4 void
@@ -202,7 +204,7 @@ fn 2 snippet$main () -> i32
   end $L2
   string.const 8   ; "ten"
   string.const 9   ; "twenty"
-  array.new 14 2   ; string[]
+  array.new 15 2   ; string[]
   call 1   ; snippet$first_name
   local.tee 4   ; x
   type_check 4   ; string

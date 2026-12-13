@@ -17,7 +17,8 @@ type 14 scalar u64
 type 15 scalar bool
 type 16 array 17
 type 17 ref snippet$Shown
-type 18 array 14
+type 18 array* 17 16
+type 19 array 14
 string 0 " m"
 string 1 " "
 string 2 "box("
@@ -124,7 +125,7 @@ fn 1 snippet$main () -> i32
     if $L1 void
       local.get 0   ; metres
       local.get 9   ; __for_i_2
-      array.get 16   ; ref snippet$Shown[]
+      array.get 18   ; ref snippet$Shown[*]
       virtual.call 1 snippet$Shown.show -> string
       call 43   ; std_console$println__string
       local.get 9   ; __for_i_2
@@ -1230,11 +1231,11 @@ fn 25 std_core$power_of_ten (i32) -> (u64,u64)
   local.get 1   ; $cast_4
   i64.checked_mul
   local.set 1   ; $cast_4
-  data.const 0 18   ; pool[0] u64[]
+  data.const 0 19   ; pool[0] u64[]
   local.get 1   ; $cast_4
   load_slot_i64
   local.set 2   ; high
-  data.const 0 18   ; pool[0] u64[]
+  data.const 0 19   ; pool[0] u64[]
   local.set 3   ; $data_const_10
   local.get 1   ; $cast_4
   i64.const 1

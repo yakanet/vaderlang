@@ -12,6 +12,7 @@ type 9 array 8
 type 10 scalar bool
 type 11 scalar u64
 type 12 scalar pointer
+type 13 array* 2 5
 string 0 "early="
 string 1 " "
 string 2 "view="

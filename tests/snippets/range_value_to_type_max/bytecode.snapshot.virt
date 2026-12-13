@@ -19,17 +19,18 @@ type 16 union any 17,11
 type 17 scalar char
 type 18 struct std_core$Buffer {  }
 type 19 scalar i64
-type 20 array 8
-type 21 array 11
+type 20 array* 8 21
+type 21 array 8
+type 22 array 11
 string 0 ""
 string 1 " "
 string 2 "true"
 string 3 "false"
 string 4 "\n"
 data 0 structs 11 0 1
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=20 param_types=7 param_c_out= param_by_address= (string) -> ref
-import 1 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=7 param_types=20 param_c_out= param_by_address= (ref) -> string
-import 2 extern :write system_posix$write$extern_import result_type=19 param_types=3,20,15 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 0 bytes std_core$Runtime$bytes service=bytes result_type=21 param_types=7 param_c_out= param_by_address= (string) -> ref
+import 1 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=7 param_types=21 param_c_out= param_by_address= (ref) -> string
+import 2 extern :write system_posix$write$extern_import result_type=19 param_types=3,21,15 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
 import 3 extern :vader_last_errno system_runtime$vader_last_errno result_type=3 result_c_type=int32_t library_headers=vader.h () -> i32
 import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 2 std_core$Contains
@@ -415,9 +416,9 @@ fn 7 std_core$Range$Iterator$next__u8 (ref) -> any
   struct.get 2 3   ; std_core$Range__u8.done
   ref.cast 9   ; bool
   if $L0 void
-    data.const 0 21   ; pool[0] std_core$Stop[]
+    data.const 0 22   ; pool[0] std_core$Stop[]
     i64.const 0
-    array.get 21 safe   ; std_core$Stop[]
+    array.get 22 safe   ; std_core$Stop[]
     return
   end $L0
   local.get 0   ; arg 0
@@ -470,9 +471,9 @@ fn 7 std_core$Range$Iterator$next__u8 (ref) -> any
     retag 8   ; u8
     return
   end $L3
-  data.const 0 21   ; pool[0] std_core$Stop[]
+  data.const 0 22   ; pool[0] std_core$Stop[]
   i64.const 0
-  array.get 21 safe   ; std_core$Stop[]
+  array.get 22 safe   ; std_core$Stop[]
   return
 end
 
@@ -485,9 +486,9 @@ fn 8 std_core$Range$Iterator$next__i8 (ref) -> any
   struct.get 4 3   ; std_core$Range__i8.done
   ref.cast 9   ; bool
   if $L0 void
-    data.const 0 21   ; pool[0] std_core$Stop[]
+    data.const 0 22   ; pool[0] std_core$Stop[]
     i64.const 0
-    array.get 21 safe   ; std_core$Stop[]
+    array.get 22 safe   ; std_core$Stop[]
     return
   end $L0
   local.get 0   ; arg 0
@@ -540,9 +541,9 @@ fn 8 std_core$Range$Iterator$next__i8 (ref) -> any
     retag 13   ; i8
     return
   end $L3
-  data.const 0 21   ; pool[0] std_core$Stop[]
+  data.const 0 22   ; pool[0] std_core$Stop[]
   i64.const 0
-  array.get 21 safe   ; std_core$Stop[]
+  array.get 22 safe   ; std_core$Stop[]
   return
 end
 
@@ -555,9 +556,9 @@ fn 9 std_core$Range$Iterator$next__u64 (ref) -> any
   struct.get 5 3   ; std_core$Range__u64.done
   ref.cast 9   ; bool
   if $L0 void
-    data.const 0 21   ; pool[0] std_core$Stop[]
+    data.const 0 22   ; pool[0] std_core$Stop[]
     i64.const 0
-    array.get 21 safe   ; std_core$Stop[]
+    array.get 22 safe   ; std_core$Stop[]
     return
   end $L0
   local.get 0   ; arg 0
@@ -610,9 +611,9 @@ fn 9 std_core$Range$Iterator$next__u64 (ref) -> any
     retag 15   ; u64
     return
   end $L3
-  data.const 0 21   ; pool[0] std_core$Stop[]
+  data.const 0 22   ; pool[0] std_core$Stop[]
   i64.const 0
-  array.get 21 safe   ; std_core$Stop[]
+  array.get 22 safe   ; std_core$Stop[]
   return
 end
 
@@ -625,9 +626,9 @@ fn 10 std_core$Range$Iterator$next__char (ref) -> any
   struct.get 6 3   ; std_core$Range__char.done
   ref.cast 9   ; bool
   if $L0 void
-    data.const 0 21   ; pool[0] std_core$Stop[]
+    data.const 0 22   ; pool[0] std_core$Stop[]
     i64.const 0
-    array.get 21 safe   ; std_core$Stop[]
+    array.get 22 safe   ; std_core$Stop[]
     return
   end $L0
   local.get 0   ; arg 0
@@ -680,9 +681,9 @@ fn 10 std_core$Range$Iterator$next__char (ref) -> any
     retag 17   ; char
     return
   end $L3
-  data.const 0 21   ; pool[0] std_core$Stop[]
+  data.const 0 22   ; pool[0] std_core$Stop[]
   i64.const 0
-  array.get 21 safe   ; std_core$Stop[]
+  array.get 22 safe   ; std_core$Stop[]
   return
 end
 
@@ -888,10 +889,10 @@ fn 20 std_core$utf8_encode (char) -> ref
     u32.to_i32
     i32.const 255
     i32.bitand
-    array.new 20 1   ; u8[]
+    array.new 21 1   ; u8[]
     return
   end $L0
-  array.new 20 0   ; u8[]
+  array.new 21 0   ; u8[]
   local.set 2   ; out
   local.get 1   ; cp
   i32.const 2048
@@ -1121,7 +1122,7 @@ fn 22 std_console$write (u8,string) -> void
       local.get 2   ; buf
       local.get 3   ; sent
       local.get 5   ; $len_9
-      array.slice 20   ; u8[]
+      array.slice 21   ; u8[]
       local.set 6   ; chunk
       local.get 0   ; arg 0
       local.get 6   ; chunk

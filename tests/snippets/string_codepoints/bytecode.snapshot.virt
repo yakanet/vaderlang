@@ -10,12 +10,13 @@ type 7 scalar u8
 type 8 scalar u32
 type 9 scalar bool
 type 10 struct std_core$Range__i64 { start:5,end:5,inclusive:9,done:9,cursor:5 }
-type 11 array 7
-type 12 struct std_core$Stop {  }
-type 13 struct std_string$StringChars { s:3,cursor:5 }
-type 14 union any 6,12
-type 15 scalar u64
-type 16 array 12
+type 11 array* 7 12
+type 12 array 7
+type 13 struct std_core$Stop {  }
+type 14 struct std_string$StringChars { s:3,cursor:5 }
+type 15 union any 6,13
+type 16 scalar u64
+type 17 array 13
 string 0 "vader"
 string 1 "chars ascii: "
 string 2 "你好嗎？"
@@ -50,13 +51,13 @@ string 30 "slice [99..<99] = ["
 string 31 "hello"
 string 32 "slice ascii [1..<4] = ["
 string 33 "\n"
-data 0 structs 12 0 1
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=11 param_types=3 param_c_out= param_by_address= (string) -> ref
-import 1 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=3 param_types=11 param_c_out= param_by_address= (ref) -> string
-import 2 extern :write system_posix$write$extern_import result_type=5 param_types=2,11,15 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+data 0 structs 13 0 1
+import 0 bytes std_core$Runtime$bytes service=bytes result_type=12 param_types=3 param_c_out= param_by_address= (string) -> ref
+import 1 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=3 param_types=12 param_c_out= param_by_address= (ref) -> string
+import 2 extern :write system_posix$write$extern_import result_type=5 param_types=2,12,16 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
 import 3 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
 import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
-impl 13 std_core$Iterator
+impl 14 std_core$Iterator
 impl 4 std_core$ByteAccess
 impl 10 std_core$Contains
 impl 10 std_core$Iterator
@@ -82,7 +83,7 @@ fn 0 snippet$main () -> i32
     local.get 0   ; __iter_0
     call 22   ; std_string$StringChars$std_core$Iterator$next
     local.tee 1   ; __step_1
-    type_check 12   ; std_core$Stop
+    type_check 13   ; std_core$Stop
     if $L1 void
     else
       local.get 1   ; __step_1
@@ -103,7 +104,7 @@ fn 0 snippet$main () -> i32
     local.get 0   ; __iter_0
     call 22   ; std_string$StringChars$std_core$Iterator$next
     local.tee 1   ; __step_1
-    type_check 12   ; std_core$Stop
+    type_check 13   ; std_core$Stop
     if $L3 void
     else
       local.get 1   ; __step_1
@@ -125,7 +126,7 @@ fn 0 snippet$main () -> i32
   loop $L4 void
     local.get 0   ; __iter_0
     call 22   ; std_string$StringChars$std_core$Iterator$next
-    type_check 12   ; std_core$Stop
+    type_check 13   ; std_core$Stop
     if $L5 void
     else
       local.get 3   ; n
@@ -177,7 +178,7 @@ fn 0 snippet$main () -> i32
   loop $L6 void
     local.get 0   ; __iter_0
     call 22   ; std_string$StringChars$std_core$Iterator$next
-    type_check 12   ; std_core$Stop
+    type_check 13   ; std_core$Stop
     if $L7 void
     else
       string.const 8   ; "chars empty: never"
@@ -1405,10 +1406,10 @@ fn 13 std_core$utf8_encode (char) -> ref
     u32.to_i32
     i32.const 255
     i32.bitand
-    array.new 11 1   ; u8[]
+    array.new 12 1   ; u8[]
     return
   end $L0
-  array.new 11 0   ; u8[]
+  array.new 12 0   ; u8[]
   local.set 2   ; out
   local.get 1   ; cp
   i32.const 2048
@@ -1695,7 +1696,7 @@ fn 16 std_console$write (u8,string) -> void
       local.get 2   ; buf
       local.get 3   ; sent
       local.get 5   ; $len_9
-      array.slice 11   ; u8[]
+      array.slice 12   ; u8[]
       local.set 6   ; chunk
       local.get 0   ; arg 0
       local.get 6   ; chunk
@@ -1777,7 +1778,7 @@ end
 fn 20 std_string$chars (string) -> ref
   local.get 0   ; arg 0
   i64.const 0
-  struct.new 13   ; std_string$StringChars
+  struct.new 14   ; std_string$StringChars
   return
 end
 
@@ -1819,11 +1820,11 @@ fn 22 std_string$StringChars$std_core$Iterator$next (ref) -> any
   local or_res bool
   local $call_elem_35 i64
   local.get 0   ; arg 0
-  struct.get 13 1   ; std_string$StringChars.cursor
+  struct.get 14 1   ; std_string$StringChars.cursor
   ref.cast 5   ; i64
   local.set 1   ; i
   local.get 0   ; arg 0
-  struct.get 13 0   ; std_string$StringChars.s
+  struct.get 14 0   ; std_string$StringChars.s
   ref.cast 3   ; string
   string.byte_len
   local.set 2   ; $call_4
@@ -1831,13 +1832,13 @@ fn 22 std_string$StringChars$std_core$Iterator$next (ref) -> any
   local.get 2   ; $call_4
   i64.ge
   if $L0 void
-    data.const 0 16   ; pool[0] std_core$Stop[]
+    data.const 0 17   ; pool[0] std_core$Stop[]
     i64.const 0
-    array.get 16 safe   ; std_core$Stop[]
+    array.get 17 safe   ; std_core$Stop[]
     return
   end $L0
   local.get 0   ; arg 0
-  struct.get 13 0   ; std_string$StringChars.s
+  struct.get 14 0   ; std_string$StringChars.s
   ref.cast 3   ; string
   local.get 1   ; i
   string.byte_at
@@ -1851,14 +1852,14 @@ fn 22 std_string$StringChars$std_core$Iterator$next (ref) -> any
     local.set 2   ; $call_4
     local.get 0   ; arg 0
     local.get 2   ; $call_4
-    struct.set 13 1   ; std_string$StringChars.cursor
+    struct.set 14 1   ; std_string$StringChars.cursor
     local.get 3   ; b
     u8.to_char
     retag 6   ; char
     return
   end $L1
   local.get 0   ; arg 0
-  struct.get 13 0   ; std_string$StringChars.s
+  struct.get 14 0   ; std_string$StringChars.s
   ref.cast 3   ; string
   local.get 3   ; b
   local.get 1   ; i
@@ -1873,7 +1874,7 @@ fn 22 std_string$StringChars$std_core$Iterator$next (ref) -> any
   local.set 1   ; i
   local.get 0   ; arg 0
   local.get 1   ; i
-  struct.set 13 1   ; std_string$StringChars.cursor
+  struct.set 14 1   ; std_string$StringChars.cursor
   local.get 4   ; code
   i32.const 55295
   u32.gt

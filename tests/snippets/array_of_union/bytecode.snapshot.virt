@@ -12,6 +12,7 @@ type 9 array 8
 type 10 scalar bool
 type 11 scalar u64
 type 12 array 5
+type 13 array* 5 12
 string 0 "len = "
 string 1 "none"
 string 2 "got value"
@@ -63,7 +64,7 @@ fn 0 snippet$main () -> i32
   call 8   ; std_console$println__string
   local.get 0   ; arr
   i32.const 1
-  array.get 12   ; union[]
+  array.get 13   ; union[*]
   local.tee 0   ; arr
   type_check 0   ; null
   if $L0 void

@@ -11,8 +11,9 @@ type 8 scalar i64
 type 9 array 2
 type 10 scalar u64
 type 11 array 5
-type 12 array 13
-type 13 scalar u16
+type 12 array[3] 2 9
+type 13 array 14
+type 14 scalar u16
 string 0 "fine"
 string 1 "missing"
 string 2 "later"
@@ -207,17 +208,17 @@ fn 2 snippet$main () -> i32
     if $L1 void
       local.get 1   ; __for_arr_0
       local.get 3   ; __for_i_2
-      array.get 9   ; u8[]
+      array.get 12   ; u8[3]
       local.set 4   ; s
-      data.const 1 12   ; pool[1] u16[]
+      data.const 1 13   ; pool[1] u16[]
       local.set 5   ; $data_const_13
       local.get 4   ; s
       u8.to_i64
       local.set 6   ; $cast_14
       local.get 5   ; $data_const_13
       local.get 6   ; $cast_14
-      array.get 12   ; u16[]
-      ref.cast 13   ; u16
+      array.get 13   ; u16[]
+      ref.cast 14   ; u16
       u16.to_i32
       local.set 7   ; __p_3
       local.get 4   ; s
@@ -353,7 +354,7 @@ fn 2 snippet$main () -> i32
     if $L3 void
       local.get 1   ; __for_arr_0
       local.get 3   ; __for_i_2
-      array.get 9   ; u8[]
+      array.get 12   ; u8[3]
       local.tee 4   ; s
       u8.to_i64
       i64.const 1
@@ -440,7 +441,7 @@ fn 2 snippet$main () -> i32
   local.set 2   ; __for_len_1
   local.get 0   ; statuses
   i32.const 1
-  array.get 9   ; u8[]
+  array.get 12   ; u8[3]
   i32.const 1
   i32.eq
   local.set 24   ; $eq_117
@@ -479,7 +480,7 @@ fn 2 snippet$main () -> i32
     if $L5 void
       local.get 0   ; statuses
       local.get 3   ; __for_i_2
-      array.get 9   ; u8[]
+      array.get 12   ; u8[3]
       call 1   ; snippet$describe_reply
       local.set 8   ; __p_4
       string.const 9   ; "field code: "

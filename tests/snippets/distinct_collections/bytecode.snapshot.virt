@@ -6,6 +6,7 @@ type 3 scalar i64
 type 4 scalar i32
 type 5 union any 0,6
 type 6 nominal snippet$UserId i64
+type 7 array* 3 2
 impl 6 std_core$Display
 impl 6 std_core$Equals
 impl 6 std_core$Hash

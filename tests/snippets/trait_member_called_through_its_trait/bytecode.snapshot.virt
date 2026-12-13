@@ -12,7 +12,8 @@ type 9 scalar u64
 type 10 scalar bool
 type 11 scalar u8
 type 12 array 11
-type 13 array 9
+type 13 array* 5 6
+type 14 array 9
 string 0 "vec"
 string 1 "hello "
 string 2 " "
@@ -1208,11 +1209,11 @@ fn 23 std_core$power_of_ten (i32) -> (u64,u64)
   local.get 1   ; $cast_4
   i64.checked_mul
   local.set 1   ; $cast_4
-  data.const 0 13   ; pool[0] u64[]
+  data.const 0 14   ; pool[0] u64[]
   local.get 1   ; $cast_4
   load_slot_i64
   local.set 2   ; high
-  data.const 0 13   ; pool[0] u64[]
+  data.const 0 14   ; pool[0] u64[]
   local.set 3   ; $data_const_10
   local.get 1   ; $cast_4
   i64.const 1

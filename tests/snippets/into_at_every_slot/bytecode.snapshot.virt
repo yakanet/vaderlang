@@ -15,15 +15,19 @@ type 12 scalar i64
 type 13 scalar u8
 type 14 scalar u64
 type 15 array 13
-type 16 struct std_collections$Map__string__AnyObject { ekeys:21,evals:22,index:23,mask:12,grow_at:12,size:12,tombs:12 }
+type 16 struct std_collections$Map__string__AnyObject { ekeys:21,evals:23,index:25,mask:12,grow_at:12,size:12,tombs:12 }
 type 17 union ref 18,0
 type 18 ref obj
 type 19 scalar bool
-type 20 struct std_collections$Map__string__snippet_Label { ekeys:21,evals:22,index:23,mask:12,grow_at:12,size:12,tombs:12 }
-type 21 array 4
-type 22 array 18
-type 23 array 9
-type 24 array 3
+type 20 struct std_collections$Map__string__snippet_Label { ekeys:21,evals:23,index:25,mask:12,grow_at:12,size:12,tombs:12 }
+type 21 array* 4 22
+type 22 array 4
+type 23 array* 18 24
+type 24 array 18
+type 25 array* 9 26
+type 26 array 9
+type 27 array 3
+type 28 array* 3 27
 string 0 "C"
 string 1 " "
 string 2 "C "
@@ -220,11 +224,11 @@ fn 7 snippet$main () -> i32
   string.const 5   ; "]"
   call 11   ; concat_3
   call 27   ; std_console$println__string
-  array.new 21 0   ; string[]
+  array.new 22 0   ; string[]
   local.set 2   ; h
-  array.new 22 0   ; ref obj[]
+  array.new 24 0   ; ref obj[]
   local.set 3   ; $call_16
-  array.new 23 0   ; i32[]
+  array.new 26 0   ; i32[]
   local.set 4   ; $arr_24
   local.get 2   ; h
   local.get 3   ; $call_16
@@ -313,7 +317,7 @@ fn 7 snippet$main () -> i32
   local.get 6   ; $call_63
   call 13   ; std_core$finish_buffer
   call 27   ; std_console$println__string
-  array.new 24 0   ; snippet$Label[]
+  array.new 27 0   ; snippet$Label[]
   local.set 0   ; l
   i32.const 14
   struct.new 2   ; snippet$Celsius
@@ -324,7 +328,7 @@ fn 7 snippet$main () -> i32
   array.push 3   ; snippet$Label
   local.get 0   ; l
   i32.const 0
-  array.get 24   ; snippet$Label[]
+  array.get 28   ; snippet$Label[*]
   struct.get 3 0   ; snippet$Label.text
   ref.cast 4   ; string
   local.set 1   ; $field_7
@@ -731,7 +735,7 @@ fn 20 std_collections$rehash__string__AnyObject (ref,i64) -> void
     local.set 2   ; if_res
   end $L0
   local.get 2   ; if_res
-  array.reserve 23   ; i32[]
+  array.reserve 26   ; i32[]
   local.set 3   ; fresh
   i64.const 0
   local.set 2   ; if_res
@@ -768,7 +772,7 @@ fn 20 std_collections$rehash__string__AnyObject (ref,i64) -> void
       local.get 0   ; arg 0
       struct.get 16 0   ; std_collections$Map__string__AnyObject.ekeys
       local.get 4   ; e
-      array.get 21   ; string[]
+      array.get 21   ; string[*]
       ref.cast 4   ; string
       string.hash
       local.tee 6   ; perturb
@@ -925,7 +929,7 @@ fn 22 std_collections$put__string__AnyObject (ref,string,ref) -> bool
           local.get 0   ; arg 0
           struct.get 16 0   ; std_collections$Map__string__AnyObject.ekeys
           local.get 8   ; ei
-          array.get 21   ; string[]
+          array.get 21   ; string[*]
           ref.cast 4   ; string
           local.get 1   ; arg 1
           string.eq
@@ -934,7 +938,7 @@ fn 22 std_collections$put__string__AnyObject (ref,string,ref) -> bool
             struct.get 16 1   ; std_collections$Map__string__AnyObject.evals
             local.get 8   ; ei
             local.get 2   ; arg 2
-            array.set 22   ; ref obj[]
+            array.set 23   ; ref obj[*]
             bool.const false
             return
           end $L5
@@ -974,12 +978,12 @@ fn 22 std_collections$put__string__AnyObject (ref,string,ref) -> bool
     struct.get 16 0   ; std_collections$Map__string__AnyObject.ekeys
     local.get 6   ; $field_13
     local.get 1   ; arg 1
-    array.set 21   ; string[]
+    array.set 21   ; string[*]
     local.get 0   ; arg 0
     struct.get 16 1   ; std_collections$Map__string__AnyObject.evals
     local.get 6   ; $field_13
     local.get 2   ; arg 2
-    array.set 22   ; ref obj[]
+    array.set 23   ; ref obj[*]
   else
     local.get 0   ; arg 0
     struct.get 16 0   ; std_collections$Map__string__AnyObject.ekeys
@@ -1109,7 +1113,7 @@ fn 23 std_collections$get__string__AnyObject (ref,string) -> ref
         local.get 0   ; arg 0
         struct.get 16 0   ; std_collections$Map__string__AnyObject.ekeys
         local.get 5   ; ei
-        array.get 21   ; string[]
+        array.get 21   ; string[*]
         ref.cast 4   ; string
         local.get 1   ; arg 1
         string.eq
@@ -1117,7 +1121,7 @@ fn 23 std_collections$get__string__AnyObject (ref,string) -> ref
           local.get 0   ; arg 0
           struct.get 16 1   ; std_collections$Map__string__AnyObject.evals
           local.get 5   ; ei
-          array.get 22   ; ref obj[]
+          array.get 23   ; ref obj[*]
           return
         end $L4
       end $L3

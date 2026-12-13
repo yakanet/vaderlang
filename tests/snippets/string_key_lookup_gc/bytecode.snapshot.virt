@@ -9,13 +9,16 @@ type 6 scalar bool
 type 7 scalar u8
 type 8 scalar u64
 type 9 array 7
-type 10 struct std_collections$Map__string__bool { ekeys:14,evals:15,index:16,mask:5,grow_at:5,size:5,tombs:5 }
+type 10 struct std_collections$Map__string__bool { ekeys:14,evals:16,index:18,mask:5,grow_at:5,size:5,tombs:5 }
 type 11 struct std_collections$Set__string { inner:10 }
-type 12 struct std_collections$Map__string__i32 { ekeys:14,evals:16,index:16,mask:5,grow_at:5,size:5,tombs:5 }
+type 12 struct std_collections$Map__string__i32 { ekeys:14,evals:18,index:18,mask:5,grow_at:5,size:5,tombs:5 }
 type 13 union any 2,0
-type 14 array 3
-type 15 array 6
-type 16 array 2
+type 14 array* 3 15
+type 15 array 3
+type 16 array* 6 17
+type 17 array 6
+type 18 array* 2 19
+type 19 array 2
 string 0 "k"
 string 1 "total "
 string 2 " distinct "
@@ -62,11 +65,11 @@ fn 0 snippet$main () -> i32
   local if_res i32
   local $add_checked_86 i32
   local $gt_108 bool
-  array.new 14 0   ; string[]
+  array.new 15 0   ; string[]
   local.set 0   ; $arr_0
-  array.new 15 0   ; bool[]
+  array.new 17 0   ; bool[]
   local.set 1   ; $arr_1
-  array.new 16 0   ; i32[]
+  array.new 19 0   ; i32[]
   local.set 2   ; $arr_2
   local.get 0   ; $arr_0
   local.get 1   ; $arr_1
@@ -118,11 +121,11 @@ fn 0 snippet$main () -> i32
       br $L0
     end $L1
   end $L0
-  array.new 14 0   ; string[]
+  array.new 15 0   ; string[]
   local.set 1   ; $arr_1
-  array.new 16 0   ; i32[]
+  array.new 19 0   ; i32[]
   local.set 2   ; $arr_2
-  array.new 16 0   ; i32[]
+  array.new 19 0   ; i32[]
   local.set 7   ; $arr_29
   local.get 1   ; $arr_1
   local.get 2   ; $arr_2
@@ -143,7 +146,7 @@ fn 0 snippet$main () -> i32
     i32.lt
     if $L3 void
       i64.const 100
-      array.reserve 14   ; string[]
+      array.reserve 15   ; string[]
       local.set 2   ; $arr_2
       i32.const 0
       local.set 9   ; i
@@ -204,7 +207,7 @@ fn 0 snippet$main () -> i32
         if $L7 void
           local.get 10   ; __for_arr_4
           local.get 12   ; __for_i_6
-          array.get 14   ; string[]
+          array.get 14   ; string[*]
           ref.cast 3   ; string
           local.set 13   ; w
           local.get 0   ; $arr_0
@@ -569,7 +572,7 @@ fn 12 std_collections$rehash__string__bool (ref,i64) -> void
     local.set 2   ; if_res
   end $L0
   local.get 2   ; if_res
-  array.reserve 16   ; i32[]
+  array.reserve 19   ; i32[]
   local.set 3   ; fresh
   i64.const 0
   local.set 2   ; if_res
@@ -606,7 +609,7 @@ fn 12 std_collections$rehash__string__bool (ref,i64) -> void
       local.get 0   ; arg 0
       struct.get 10 0   ; std_collections$Map__string__bool.ekeys
       local.get 4   ; e
-      array.get 14   ; string[]
+      array.get 14   ; string[*]
       ref.cast 3   ; string
       string.hash
       local.tee 6   ; perturb
@@ -688,7 +691,7 @@ fn 13 std_collections$rehash__string__i32 (ref,i64) -> void
     local.set 2   ; if_res
   end $L0
   local.get 2   ; if_res
-  array.reserve 16   ; i32[]
+  array.reserve 19   ; i32[]
   local.set 3   ; fresh
   i64.const 0
   local.set 2   ; if_res
@@ -725,7 +728,7 @@ fn 13 std_collections$rehash__string__i32 (ref,i64) -> void
       local.get 0   ; arg 0
       struct.get 12 0   ; std_collections$Map__string__i32.ekeys
       local.get 4   ; e
-      array.get 14   ; string[]
+      array.get 14   ; string[*]
       ref.cast 3   ; string
       string.hash
       local.tee 6   ; perturb
@@ -916,7 +919,7 @@ fn 16 std_collections$put__string__bool (ref,string,bool) -> bool
           local.get 0   ; arg 0
           struct.get 10 0   ; std_collections$Map__string__bool.ekeys
           local.get 8   ; ei
-          array.get 14   ; string[]
+          array.get 14   ; string[*]
           ref.cast 3   ; string
           local.get 1   ; arg 1
           string.eq
@@ -925,7 +928,7 @@ fn 16 std_collections$put__string__bool (ref,string,bool) -> bool
             struct.get 10 1   ; std_collections$Map__string__bool.evals
             local.get 8   ; ei
             local.get 2   ; arg 2
-            array.set 15   ; bool[]
+            array.set 16   ; bool[*]
             bool.const false
             return
           end $L5
@@ -965,12 +968,12 @@ fn 16 std_collections$put__string__bool (ref,string,bool) -> bool
     struct.get 10 0   ; std_collections$Map__string__bool.ekeys
     local.get 6   ; $field_13
     local.get 1   ; arg 1
-    array.set 14   ; string[]
+    array.set 14   ; string[*]
     local.get 0   ; arg 0
     struct.get 10 1   ; std_collections$Map__string__bool.evals
     local.get 6   ; $field_13
     local.get 2   ; arg 2
-    array.set 15   ; bool[]
+    array.set 16   ; bool[*]
   else
     local.get 0   ; arg 0
     struct.get 10 0   ; std_collections$Map__string__bool.ekeys
@@ -1112,7 +1115,7 @@ fn 17 std_collections$put__string__i32 (ref,string,i32) -> bool
           local.get 0   ; arg 0
           struct.get 12 0   ; std_collections$Map__string__i32.ekeys
           local.get 8   ; ei
-          array.get 14   ; string[]
+          array.get 14   ; string[*]
           ref.cast 3   ; string
           local.get 1   ; arg 1
           string.eq
@@ -1161,7 +1164,7 @@ fn 17 std_collections$put__string__i32 (ref,string,i32) -> bool
     struct.get 12 0   ; std_collections$Map__string__i32.ekeys
     local.get 6   ; $field_13
     local.get 1   ; arg 1
-    array.set 14   ; string[]
+    array.set 14   ; string[*]
     local.get 0   ; arg 0
     struct.get 12 1   ; std_collections$Map__string__i32.evals
     local.get 6   ; $field_13
@@ -1296,7 +1299,7 @@ fn 18 std_collections$get__string__i32 (ref,string) -> any
         local.get 0   ; arg 0
         struct.get 12 0   ; std_collections$Map__string__i32.ekeys
         local.get 5   ; ei
-        array.get 14   ; string[]
+        array.get 14   ; string[*]
         ref.cast 3   ; string
         local.get 1   ; arg 1
         string.eq
@@ -1377,7 +1380,7 @@ fn 19 std_collections$contains_key__string__bool (ref,string) -> bool
         local.get 0   ; arg 0
         struct.get 10 0   ; std_collections$Map__string__bool.ekeys
         local.get 5   ; ei
-        array.get 14   ; string[]
+        array.get 14   ; string[*]
         ref.cast 3   ; string
         local.get 1   ; arg 1
         string.eq

@@ -17,6 +17,7 @@
 module "vader/core/bytecode"
 
 import "std/string"
+AST :: import "toolchain/ast"
 import "vader/core/types"
 
 /// Stack-machine value class: every operand the VM / C-emit can carry
@@ -407,15 +408,15 @@ export scalar_type_index :: fn(types: BcType[], val: ValType) -> i32 | null {
     return null
 }
 
-/// Index of the array whose element is the type `element` in `types`, or `null`
-/// when the table holds none.
+/// Index of the slice whose element is the type `element` in `types`, the type an
+/// array the runtime builds is held as, or `null` when the table holds none.
 ///
 /// @param types    a module's type table.
 /// @param element  the index of the element type.
 export array_type_index :: fn(types: BcType[], element: i32) -> i32 | null {
     for i in 0..<types.len() {
         t :: types[i]
-        if t is BcArray && t.element == element {
+        if t is BcArray && t.element == element && t.kind == .Slice {
             return i32(i)
         }
     }
@@ -580,6 +581,32 @@ export BcStruct :: struct {
 /// type-index into the parent module's type table.
 export BcArray :: struct {
     element: i32
+    /// What the source type says of its length: a view, an array that grows, or
+    /// `length` elements.
+    kind:    AST.ArrayTypeKind = .Slice
+    /// The element count of a `.Fixed` array, 0 for the other kinds.
+    length:  i64 = 0
+    /// The slot of the type a value of this one is held as, every array in it a
+    /// slice: what tags the value and what a type test names. -1 when it is this
+    /// slot itself.
+    held:    i32 = -1
+}
+
+/// The slot a value of the type at `type_index` is tagged with at run time: an
+/// array of any kind is held as its slice, so the three kinds of one array test
+/// alike.
+///
+/// @param types       the module type table.
+/// @param type_index  a slot of `types`.
+export held_type :: fn(types: BcType[], type_index: i32) -> i32 {
+    if type_index < 0 || i64(type_index) >= types.len() {
+        return type_index
+    }
+    t :: types[type_index]
+    if t is BcArray && t.held >= 0 {
+        return t.held
+    }
+    return type_index
 }
 
 /// Tagged union of variants. Each variant is a type-index ; a value
@@ -797,10 +824,21 @@ export bc_type_key :: fn(types: BcType[], idx: i32) -> string {
         // struct.
         is BcStruct    -> "s:${t.name}"
         is BcRef       -> if t.object { "r:obj" } else { "r:${t.trait_name}" }
-        is BcArray     -> "a:<${bc_type_key(types, t.element)}>"
+        is BcArray     -> "a${array_kind_marker(t.kind, t.length)}:<${bc_type_key(types, t.element)}>"
         is BcUnion     -> "u:<${key_join(types, t.variants, "|")}>"
         is BcFn        -> "f:(${key_join(types, t.params, "|")})->${bc_type_key(types, t.return_type)}"
     }
+}
+
+/// The kind of an array as a key and as the `.virt` text writes it after `array`:
+/// nothing for a slice, `*` for an array that grows, `[N]` for a fixed length.
+///
+/// @param kind    the kind of the array.
+/// @param length  the element count of a `Fixed` one, ignored otherwise.
+export array_kind_marker :: fn(kind: AST.ArrayTypeKind, length: i64) -> string = match kind {
+    .Slice   -> ""
+    .Dynamic -> "*"
+    .Fixed   -> "[${length}]"
 }
 
 /// Join the keys of `indices` with `sep`: the shared shape behind a union's
@@ -816,6 +854,45 @@ key_join :: fn(types: BcType[], indices: i32[], sep: string) -> string {
 // ---- tests ----------------------------------------------------------------
 
 import "std/testing"
+
+@test
+test_held_type_of_an_array_is_its_slice :: fn() -> void {
+    types: BcType[]: [
+        BcScalar { .val = .U8 },
+        BcArray { .element = 0 },
+        BcArray {
+            .element = 0,
+            .kind    = .Fixed,
+            .length  = 8,
+            .held    = 1,
+        },
+    ]
+    assert_eq(held_type(types, 2), 1)
+    assert_eq(held_type(types, 1), 1)
+    assert_eq(held_type(types, 0), 0)
+}
+
+@test
+test_bc_type_key_tells_the_kinds_apart :: fn() -> void {
+    types: BcType[]: [
+        BcScalar { .val = .U8 },
+        BcArray { .element = 0 },
+        BcArray {
+            .element = 0,
+            .kind    = .Dynamic,
+            .held    = 1,
+        },
+        BcArray {
+            .element = 0,
+            .kind    = .Fixed,
+            .length  = 8,
+            .held    = 1,
+        },
+    ]
+    assert_eq(bc_type_key(types, 1), "a:<p:${i32(ValType.U8)}>")
+    assert_eq(bc_type_key(types, 2), "a*:<p:${i32(ValType.U8)}>")
+    assert_eq(bc_type_key(types, 3), "a[8]:<p:${i32(ValType.U8)}>")
+}
 
 @test
 test_size_of_a_scalar_is_its_width :: fn() -> void {

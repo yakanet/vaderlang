@@ -23,13 +23,18 @@ type 20 scalar u32
 type 21 scalar char
 type 22 scalar f32
 type 23 array 18
-type 24 struct std_collections$Map__AnyObject__string { ekeys:28,evals:29,index:30,mask:10,grow_at:10,size:10,tombs:10 }
+type 24 struct std_collections$Map__AnyObject__string { ekeys:28,evals:30,index:32,mask:10,grow_at:10,size:10,tombs:10 }
 type 25 ref obj
 type 26 union any 0,7
-type 27 struct std_collections$Map__snippet_Label___snippet_Point__string { ekeys:28,evals:29,index:30,mask:10,grow_at:10,size:10,tombs:10 }
-type 28 array 25
-type 29 array 7
-type 30 array 6
+type 27 struct std_collections$Map__snippet_Label___snippet_Point__string { ekeys:28,evals:30,index:32,mask:10,grow_at:10,size:10,tombs:10 }
+type 28 array* 25 29
+type 29 array 25
+type 30 array* 7 31
+type 31 array 7
+type 32 array* 6 33
+type 33 array 6
+type 34 array* 12 11
+type 35 array* 14 13
 string 0 "point"
 string 1 "absent"
 string 2 " "
@@ -145,11 +150,11 @@ fn 4 snippet$main () -> i32
   local __off_3 i64
   local $call_42 bool
   local e2 any
-  array.new 28 0   ; ref obj[]
+  array.new 29 0   ; ref obj[]
   local.set 0   ; $arr_0
-  array.new 29 0   ; string[]
+  array.new 31 0   ; string[]
   local.set 1   ; $arr_1
-  array.new 30 0   ; i32[]
+  array.new 33 0   ; i32[]
   local.set 2   ; $arr_2
   local.get 0   ; $arr_0
   local.get 1   ; $arr_1
@@ -933,7 +938,7 @@ fn 41 std_collections$rehash__AnyObject__string (ref,i64) -> void
     local.set 2   ; if_res
   end $L0
   local.get 2   ; if_res
-  array.reserve 30   ; i32[]
+  array.reserve 33   ; i32[]
   local.set 3   ; fresh
   i64.const 0
   local.set 2   ; if_res
@@ -970,7 +975,7 @@ fn 41 std_collections$rehash__AnyObject__string (ref,i64) -> void
       local.get 0   ; arg 0
       struct.get 24 0   ; std_collections$Map__AnyObject__string.ekeys
       local.get 4   ; e
-      array.get 28   ; ref obj[]
+      array.get 28   ; ref obj[*]
       virtual.call 1 std_core$Hash.hash -> u64
       local.tee 6   ; perturb
       local.get 2   ; if_res
@@ -1126,7 +1131,7 @@ fn 43 std_collections$put__AnyObject__string (ref,ref,string) -> bool
           local.get 0   ; arg 0
           struct.get 24 0   ; std_collections$Map__AnyObject__string.ekeys
           local.get 8   ; ei
-          array.get 28   ; ref obj[]
+          array.get 28   ; ref obj[*]
           local.set 9   ; $idx_30
           local.get 1   ; arg 1
           local.get 9   ; $idx_30
@@ -1136,7 +1141,7 @@ fn 43 std_collections$put__AnyObject__string (ref,ref,string) -> bool
             struct.get 24 1   ; std_collections$Map__AnyObject__string.evals
             local.get 8   ; ei
             local.get 2   ; arg 2
-            array.set 29   ; string[]
+            array.set 30   ; string[*]
             bool.const false
             return
           end $L5
@@ -1176,12 +1181,12 @@ fn 43 std_collections$put__AnyObject__string (ref,ref,string) -> bool
     struct.get 24 0   ; std_collections$Map__AnyObject__string.ekeys
     local.get 6   ; $field_13
     local.get 1   ; arg 1
-    array.set 28   ; ref obj[]
+    array.set 28   ; ref obj[*]
     local.get 0   ; arg 0
     struct.get 24 1   ; std_collections$Map__AnyObject__string.evals
     local.get 6   ; $field_13
     local.get 2   ; arg 2
-    array.set 29   ; string[]
+    array.set 30   ; string[*]
   else
     local.get 0   ; arg 0
     struct.get 24 0   ; std_collections$Map__AnyObject__string.ekeys
@@ -1312,7 +1317,7 @@ fn 44 std_collections$get__AnyObject__string (ref,ref) -> any
         local.get 0   ; arg 0
         struct.get 24 0   ; std_collections$Map__AnyObject__string.ekeys
         local.get 5   ; ei
-        array.get 28   ; ref obj[]
+        array.get 28   ; ref obj[*]
         local.set 6   ; $idx_25
         local.get 1   ; arg 1
         local.get 6   ; $idx_25
@@ -1321,7 +1326,7 @@ fn 44 std_collections$get__AnyObject__string (ref,ref) -> any
           local.get 0   ; arg 0
           struct.get 24 1   ; std_collections$Map__AnyObject__string.evals
           local.get 5   ; ei
-          array.get 29   ; string[]
+          array.get 30   ; string[*]
           ref.cast 7   ; string
           retag 7   ; string
           return

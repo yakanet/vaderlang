@@ -22,7 +22,10 @@ type 19 scalar u8
 type 20 array 19
 type 21 scalar bool
 type 22 scalar u64
-type 23 array 14
+type 23 array* 5 9
+type 24 array* 4 10
+type 25 array* 6 11
+type 26 array 14
 string 0 " "
 string 1 "a"
 string 2 "x"
@@ -318,7 +321,7 @@ fn 2 snippet$main () -> i32
     if $L9 void
       local.get 7   ; __fuse_arr_4
       local.get 8   ; __fuse_len_0
-      array.get 11   ; string[]
+      array.get 25   ; string[*]
       ref.cast 6   ; string
       drop
       local.get 0   ; n
@@ -674,9 +677,9 @@ fn 12 std_core$__gen_state_std_core_0$Iterator$next (ref) -> any
           i32.eq
           if $L7 void
           else
-            data.const 0 23   ; pool[0] std_core$Stop[]
+            data.const 0 26   ; pool[0] std_core$Stop[]
             i64.const 0
-            array.get 23 safe   ; std_core$Stop[]
+            array.get 26 safe   ; std_core$Stop[]
             return
           end $L7
           local.get 0   ; arg 0
@@ -803,9 +806,9 @@ fn 13 std_core$__gen_state_std_core_1$Iterator$next (ref) -> any
           i32.eq
           if $L7 void
           else
-            data.const 0 23   ; pool[0] std_core$Stop[]
+            data.const 0 26   ; pool[0] std_core$Stop[]
             i64.const 0
-            array.get 23 safe   ; std_core$Stop[]
+            array.get 26 safe   ; std_core$Stop[]
             return
           end $L7
           local.get 0   ; arg 0
@@ -933,9 +936,9 @@ fn 14 std_core$__gen_state_std_core_2$Iterator$next (ref) -> any
           i32.eq
           if $L7 void
           else
-            data.const 0 23   ; pool[0] std_core$Stop[]
+            data.const 0 26   ; pool[0] std_core$Stop[]
             i64.const 0
-            array.get 23 safe   ; std_core$Stop[]
+            array.get 26 safe   ; std_core$Stop[]
             return
           end $L7
           local.get 0   ; arg 0

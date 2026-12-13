@@ -22,13 +22,16 @@ type 19 scalar f32
 type 20 scalar f64
 type 21 scalar char
 type 22 array 6
-type 23 struct std_collections$Map__snippet_Color__i32 { ekeys:22,evals:27,index:27,mask:12,grow_at:12,size:12,tombs:12 }
+type 23 struct std_collections$Map__snippet_Color__i32 { ekeys:27,evals:28,index:28,mask:12,grow_at:12,size:12,tombs:12 }
 type 24 union any 5,0
-type 25 struct std_collections$Map__snippet_HttpStatus__string { ekeys:22,evals:28,index:27,mask:12,grow_at:12,size:12,tombs:12 }
+type 25 struct std_collections$Map__snippet_HttpStatus__string { ekeys:27,evals:30,index:28,mask:12,grow_at:12,size:12,tombs:12 }
 type 26 union any 0,9
-type 27 array 5
-type 28 array 9
-type 29 nominal snippet$Color u8
+type 27 array* 6 22
+type 28 array* 5 29
+type 29 array 5
+type 30 array* 9 31
+type 31 array 9
+type 32 nominal snippet$Color u8
 string 0 " "
 string 1 "gone"
 string 2 "here"
@@ -41,7 +44,7 @@ import 0 bytes std_core$Runtime$bytes service=bytes result_type=22 param_types=9
 import 1 extern :write system_posix$write$extern_import result_type=12 param_types=5,22,13 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
 import 2 extern :vader_last_errno system_runtime$vader_last_errno result_type=5 result_c_type=int32_t library_headers=vader.h () -> i32
 import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
-impl 29 std_core$Equals
+impl 32 std_core$Equals
 impl 23 std_core$Index
 impl 23 std_core$IndexSet
 impl 23 std_core$Contains
@@ -51,8 +54,8 @@ impl 25 std_core$Contains
 impl 11 std_core$ByteAccess
 impl 23 std_core$Into
 impl 25 std_core$Into
-impl 29 std_core$Hash
-vtable std_core$Equals.equals 29 7
+impl 32 std_core$Hash
+vtable std_core$Equals.equals 32 7
 vtable std_core$Equals.equals 15 16
 vtable std_core$Equals.equals 16 17
 vtable std_core$Equals.equals 5 18
@@ -80,7 +83,7 @@ end
 
 fn 1 snippet$has_blue (any) -> bool
   i32.const 2
-  retag 29   ; snippet$Color
+  retag 32   ; snippet$Color
   local.get 0   ; arg 0
   virtual.call 2 std_core$Contains.contains -> bool
   return
@@ -222,9 +225,9 @@ fn 2 snippet$main () -> i32
   call 51   ; std_console$println__string
   array.new 22 0   ; u8[]
   local.set 1   ; __buf_0
-  array.new 27 0   ; i32[]
+  array.new 29 0   ; i32[]
   local.set 4   ; $arr_54
-  array.new 27 0   ; i32[]
+  array.new 29 0   ; i32[]
   local.set 5   ; $arr_55
   local.get 1   ; __buf_0
   local.get 4   ; $arr_54
@@ -326,9 +329,9 @@ fn 2 snippet$main () -> i32
   call 51   ; std_console$println__string
   array.new 22 0   ; u8[]
   local.set 4   ; $arr_54
-  array.new 28 0   ; string[]
+  array.new 31 0   ; string[]
   local.set 5   ; $arr_55
-  array.new 27 0   ; i32[]
+  array.new 29 0   ; i32[]
   local.set 9   ; $arr_105
   local.get 4   ; $arr_54
   local.get 5   ; $arr_55
@@ -431,9 +434,9 @@ fn 2 snippet$main () -> i32
   i64.const 0
   local.set 2   ; __off_1
   i32.const 0
-  retag 29   ; snippet$Color
+  retag 32   ; snippet$Color
   i32.const 0
-  retag 29   ; snippet$Color
+  retag 32   ; snippet$Color
   call 0   ; snippet$same_through_trait
   local.set 3   ; $eq_8
   local.get 4   ; $arr_54
@@ -447,9 +450,9 @@ fn 2 snippet$main () -> i32
   call 9   ; std_core$write_string_at
   local.set 2   ; __off_1
   i32.const 0
-  retag 29   ; snippet$Color
+  retag 32   ; snippet$Color
   i32.const 2
-  retag 29   ; snippet$Color
+  retag 32   ; snippet$Color
   call 0   ; snippet$same_through_trait
   local.set 3   ; $eq_8
   local.get 4   ; $arr_54
@@ -463,9 +466,9 @@ fn 2 snippet$main () -> i32
   call 51   ; std_console$println__string
   array.new 22 0   ; u8[]
   local.set 4   ; $arr_54
-  array.new 27 0   ; i32[]
+  array.new 29 0   ; i32[]
   local.set 5   ; $arr_55
-  array.new 27 0   ; i32[]
+  array.new 29 0   ; i32[]
   local.set 9   ; $arr_105
   local.get 4   ; $arr_54
   local.get 5   ; $arr_55
@@ -502,7 +505,7 @@ fn 2 snippet$main () -> i32
         i64.const 0
         local.set 2   ; __off_1
         i32.const 2
-        retag 29   ; snippet$Color
+        retag 32   ; snippet$Color
         local.get 5   ; $arr_55
         call.indirect 7   ; fn
         local.set 3   ; $eq_8
@@ -679,7 +682,7 @@ end
 fn 7 snippet$Color$Equals$equals$guard (u8,any) -> bool
   local $cast_4 u8
   local.get 1   ; arg 1
-  type_check 29   ; snippet$Color
+  type_check 32   ; snippet$Color
   if $L0 void
     local.get 1   ; arg 1
     ref.cast 6   ; u8
@@ -1312,7 +1315,7 @@ fn 37 std_collections$rehash__snippet_Color__i32 (ref,i64) -> void
     local.set 2   ; if_res
   end $L0
   local.get 2   ; if_res
-  array.reserve 27   ; i32[]
+  array.reserve 29   ; i32[]
   local.set 3   ; fresh
   i64.const 0
   local.set 2   ; if_res
@@ -1349,7 +1352,7 @@ fn 37 std_collections$rehash__snippet_Color__i32 (ref,i64) -> void
       local.get 0   ; arg 0
       struct.get 23 0   ; std_collections$Map__snippet_Color__i32.ekeys
       local.get 4   ; e
-      array.get 22   ; u8[]
+      array.get 27   ; u8[*]
       call 12   ; std_core$u8$Hash$hash
       local.tee 6   ; perturb
       local.get 2   ; if_res
@@ -1430,7 +1433,7 @@ fn 38 std_collections$rehash__snippet_HttpStatus__string (ref,i64) -> void
     local.set 2   ; if_res
   end $L0
   local.get 2   ; if_res
-  array.reserve 27   ; i32[]
+  array.reserve 29   ; i32[]
   local.set 3   ; fresh
   i64.const 0
   local.set 2   ; if_res
@@ -1467,7 +1470,7 @@ fn 38 std_collections$rehash__snippet_HttpStatus__string (ref,i64) -> void
       local.get 0   ; arg 0
       struct.get 25 0   ; std_collections$Map__snippet_HttpStatus__string.ekeys
       local.get 4   ; e
-      array.get 22   ; u8[]
+      array.get 27   ; u8[*]
       call 12   ; std_core$u8$Hash$hash
       local.tee 6   ; perturb
       local.get 2   ; if_res
@@ -1657,7 +1660,7 @@ fn 41 std_collections$put__snippet_Color__i32 (ref,u8,i32) -> bool
           local.get 0   ; arg 0
           struct.get 23 0   ; std_collections$Map__snippet_Color__i32.ekeys
           local.get 8   ; ei
-          array.get 22   ; u8[]
+          array.get 27   ; u8[*]
           local.get 1   ; arg 1
           i32.eq
           if $L5 void
@@ -1705,7 +1708,7 @@ fn 41 std_collections$put__snippet_Color__i32 (ref,u8,i32) -> bool
     struct.get 23 0   ; std_collections$Map__snippet_Color__i32.ekeys
     local.get 6   ; $field_13
     local.get 1   ; arg 1
-    array.set 22   ; u8[]
+    array.set 27   ; u8[*]
     local.get 0   ; arg 0
     struct.get 23 1   ; std_collections$Map__snippet_Color__i32.evals
     local.get 6   ; $field_13
@@ -1852,7 +1855,7 @@ fn 42 std_collections$put__snippet_HttpStatus__string (ref,u8,string) -> bool
           local.get 0   ; arg 0
           struct.get 25 0   ; std_collections$Map__snippet_HttpStatus__string.ekeys
           local.get 8   ; ei
-          array.get 22   ; u8[]
+          array.get 27   ; u8[*]
           local.get 1   ; arg 1
           i32.eq
           if $L5 void
@@ -1860,7 +1863,7 @@ fn 42 std_collections$put__snippet_HttpStatus__string (ref,u8,string) -> bool
             struct.get 25 1   ; std_collections$Map__snippet_HttpStatus__string.evals
             local.get 8   ; ei
             local.get 2   ; arg 2
-            array.set 28   ; string[]
+            array.set 30   ; string[*]
             bool.const false
             return
           end $L5
@@ -1900,12 +1903,12 @@ fn 42 std_collections$put__snippet_HttpStatus__string (ref,u8,string) -> bool
     struct.get 25 0   ; std_collections$Map__snippet_HttpStatus__string.ekeys
     local.get 6   ; $field_13
     local.get 1   ; arg 1
-    array.set 22   ; u8[]
+    array.set 27   ; u8[*]
     local.get 0   ; arg 0
     struct.get 25 1   ; std_collections$Map__snippet_HttpStatus__string.evals
     local.get 6   ; $field_13
     local.get 2   ; arg 2
-    array.set 28   ; string[]
+    array.set 30   ; string[*]
   else
     local.get 0   ; arg 0
     struct.get 25 0   ; std_collections$Map__snippet_HttpStatus__string.ekeys
@@ -2035,7 +2038,7 @@ fn 43 std_collections$get__snippet_Color__i32 (ref,u8) -> any
         local.get 0   ; arg 0
         struct.get 23 0   ; std_collections$Map__snippet_Color__i32.ekeys
         local.get 5   ; ei
-        array.get 22   ; u8[]
+        array.get 27   ; u8[*]
         local.get 1   ; arg 1
         i32.eq
         if $L4 void
@@ -2115,14 +2118,14 @@ fn 44 std_collections$get__snippet_HttpStatus__string (ref,u8) -> any
         local.get 0   ; arg 0
         struct.get 25 0   ; std_collections$Map__snippet_HttpStatus__string.ekeys
         local.get 5   ; ei
-        array.get 22   ; u8[]
+        array.get 27   ; u8[*]
         local.get 1   ; arg 1
         i32.eq
         if $L4 void
           local.get 0   ; arg 0
           struct.get 25 1   ; std_collections$Map__snippet_HttpStatus__string.evals
           local.get 5   ; ei
-          array.get 28   ; string[]
+          array.get 30   ; string[*]
           ref.cast 9   ; string
           retag 9   ; string
           return
@@ -2196,7 +2199,7 @@ fn 45 std_collections$contains_key__snippet_Color__i32 (ref,u8) -> bool
         local.get 0   ; arg 0
         struct.get 23 0   ; std_collections$Map__snippet_Color__i32.ekeys
         local.get 5   ; ei
-        array.get 22   ; u8[]
+        array.get 27   ; u8[*]
         local.get 1   ; arg 1
         i32.eq
         if $L4 void
@@ -2272,7 +2275,7 @@ fn 46 std_collections$contains_key__snippet_HttpStatus__string (ref,u8) -> bool
         local.get 0   ; arg 0
         struct.get 25 0   ; std_collections$Map__snippet_HttpStatus__string.ekeys
         local.get 5   ; ei
-        array.get 22   ; u8[]
+        array.get 27   ; u8[*]
         local.get 1   ; arg 1
         i32.eq
         if $L4 void

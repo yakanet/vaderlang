@@ -734,7 +734,7 @@ static const VADER_ARRAY_STATIC_BUF(uint64_t, 1334) vader_data_0_buf = {
 		(uint64_t) UINT64_C(11392378155556871081), (uint64_t) UINT64_C(7784369436827535057),
 	},
 };
-static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(19u, 1334u, &vader_data_0_buf);
+static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(20u, 1334u, &vader_data_0_buf);
 
 static vader_string_t __lambda_snippet_0(void* l0);
 static vader_string_t __lambda_snippet_2(void);
@@ -797,7 +797,7 @@ static vader_box_t vader_fn_lift___lambda_snippet_0(void* env) {
 static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[20] = {
+const vader_type_info_t vader_type_info_table[21] = {
 	[2] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Square_t),
 		.slot_size = 8,
@@ -837,13 +837,17 @@ const vader_type_info_t vader_type_info_table[20] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 4u,
 	},
-	[18] = { .slot_size = 16 },
-	[19] = {
+	[18] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 4u,
+	},
+	[19] = { .slot_size = 16 },
+	[20] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 12u,
 	},
 };
-const size_t vader_type_info_count = 20;
+const size_t vader_type_info_count = 21;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>
@@ -1034,7 +1038,7 @@ static int32_t snippet$main(void) {
 		t3 = ((vader_fn_erased_sig_0_t) _a4_fnobj->code)(_a4_fnobj->env);
 		t0 = t3.payload.s;
 		std_console$println__string(t0);
-		if ((l4.tag == 18u) || (l4.tag == 2u)) {
+		if ((l4.tag == 19u) || (l4.tag == 2u)) {
 			t0 = snippet$Named$name$$dispatch(l4);
 			std_console$println__string(t0);
 		}

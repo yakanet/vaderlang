@@ -15,6 +15,7 @@ type 12 scalar bool
 type 13 scalar u64
 type 14 array 2
 type 15 array 3
+type 16 array* 2 14
 string 0 " "
 string 1 "\n"
 data 0 structs 2 1 1 i32 03000000
@@ -87,7 +88,7 @@ fn 2 snippet$main () -> i32
     if $L1 void
       local.get 2   ; __fuse_arr_0
       local.get 5   ; __fuse_i_1
-      array.get 14   ; snippet$Point[]
+      array.get 16   ; snippet$Point[*]
       call 1   ; snippet$double
       local.set 6   ; x
       local.get 3   ; out

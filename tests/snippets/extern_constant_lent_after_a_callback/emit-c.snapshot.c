@@ -26,13 +26,13 @@ static const vader_atom_entry_t vader_atom_comptime_table[] = {
  * Out-of-arena pointers are immortal to the GC (it never copies /
  * relocates them), so `data.const` boxes a zero-copy view. */
 static const VADER_ARRAY_STATIC_BUF(int32_t, 6) vader_data_0_buf = {
-	VADER_STATIC_BUF_HEADER(3u, 7u, 6u),
+	VADER_STATIC_BUF_HEADER(4u, 7u, 6u),
 	.slots = {
 		(int32_t) UINT64_C(1), (int32_t) UINT64_C(2), (int32_t) UINT64_C(3), (int32_t) UINT64_C(4),
 		(int32_t) UINT64_C(5), (int32_t) UINT64_C(6),
 	},
 };
-static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(2u, 6u, &vader_data_0_buf);
+static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(3u, 6u, &vader_data_0_buf);
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static int32_t snippet$count_matching(void* l0, int64_t l1, void* l2);
@@ -58,32 +58,36 @@ static int32_t vader_fn_callback_snippet$is_even(int32_t l0) {
 static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[13] = {
+const vader_type_info_t vader_type_info_table[14] = {
 	[2] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 4u,
 	},
-	[3] = { .slot_size = 4 },
-	[4] = { .slot_size = 8 },
+	[3] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 4u,
+	},
+	[4] = { .slot_size = 4 },
 	[5] = { .slot_size = 8 },
-	[6] = { .slot_size = 4 },
-	[7] = {
+	[6] = { .slot_size = 8 },
+	[7] = { .slot_size = 4 },
+	[8] = {
 		.kind = VADER_TYPE_KIND_FN, .size = sizeof(vader_fn_t), .slot_size = 8,
 		.ref_offsets = vader_fn_ref_offsets, .ref_count = 1,
 	},
-	[8] = {
+	[9] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
 		.slot_size = 8,
 	},
-	[9] = { .slot_size = 1 },
-	[10] = {
+	[10] = { .slot_size = 1 },
+	[11] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 9u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 10u,
 	},
-	[11] = { .slot_size = 1 },
-	[12] = { .slot_size = 8 },
+	[12] = { .slot_size = 1 },
+	[13] = { .slot_size = 8 },
 };
-const size_t vader_type_info_count = 13;
+const size_t vader_type_info_count = 14;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include "helper.h"
@@ -107,7 +111,7 @@ static int32_t vader_host_snippet$count_matching$extern_import(void* a0, int64_t
 }
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 10u, 9u);
+	return (void*) vader_string_bytes_view(a0, 11u, 10u);
 }
 
 static int64_t vader_host_system_posix$write$extern_import(int32_t a0, void* a1, uint64_t a2) {

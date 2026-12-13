@@ -462,7 +462,10 @@ visit_type :: fn(idx: i32, ctx: EmitterCtx, reachable: Set<i32>) -> void {
     if t is BcUnion {
         for v in t.variants { visit_type(v, ctx, reachable) }
     }
-    if t is BcArray { visit_type(t.element, ctx, reachable) }
+    if t is BcArray {
+        visit_type(t.element, ctx, reachable)
+        visit_type(t.held, ctx, reachable)
+    }
     if t is BcFn {
         for p in t.params { visit_type(p, ctx, reachable) }
         visit_type(t.return_type, ctx, reachable)

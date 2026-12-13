@@ -19,8 +19,11 @@ type 16 scalar u32
 type 17 scalar char
 type 18 scalar f32
 type 19 scalar f64
-type 20 array 3
-type 21 array 12
+type 20 array* 2 9
+type 21 array[2] 2 9
+type 22 array 3
+type 23 array* 3 22
+type 24 array 12
 string 0 " kg"
 string 1 " "
 string 2 "narrowed "
@@ -762,7 +765,7 @@ fn 19 std_core$$array$Display$to_string__snippet_Direction (ref) -> string
   local $call_16 i64
   local.get 0   ; arg 0
   array.len
-  array.reserve 20   ; string[]
+  array.reserve 22   ; string[]
   local.set 1   ; parts
   i64.const 2
   local.set 2   ; size
@@ -846,7 +849,7 @@ fn 19 std_core$$array$Display$to_string__snippet_Direction (ref) -> string
       end $L5
       local.get 1   ; parts
       local.get 4   ; __for_len_1
-      array.get 20   ; string[]
+      array.get 23   ; string[*]
       ref.cast 3   ; string
       local.set 6   ; part
       local.get 3   ; __for_arr_0
@@ -2154,11 +2157,11 @@ fn 47 std_core$power_of_ten (i32) -> (u64,u64)
   local.get 1   ; $cast_4
   i64.checked_mul
   local.set 1   ; $cast_4
-  data.const 0 21   ; pool[0] u64[]
+  data.const 0 24   ; pool[0] u64[]
   local.get 1   ; $cast_4
   load_slot_i64
   local.set 2   ; high
-  data.const 0 21   ; pool[0] u64[]
+  data.const 0 24   ; pool[0] u64[]
   local.set 3   ; $data_const_10
   local.get 1   ; $cast_4
   i64.const 1

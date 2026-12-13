@@ -8,22 +8,23 @@ type 5 struct snippet$Bag__f64 { items:9 }
 type 6 scalar string
 type 7 scalar u8
 type 8 scalar bool
-type 9 array 10
-type 10 scalar f64
-type 11 struct std_core$Buffer {  }
-type 12 array 7
-type 13 scalar u64
+type 9 array* 11 10
+type 10 array 11
+type 11 scalar f64
+type 12 struct std_core$Buffer {  }
+type 13 array 7
+type 14 scalar u64
 string 0 "a"
 string 1 " "
 string 2 "i64 string"
 string 3 "u8 bool"
 string 4 "\n"
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=12 param_types=6 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$write$extern_import result_type=2 param_types=4,12,13 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 0 bytes std_core$Runtime$bytes service=bytes result_type=13 param_types=6 param_c_out= param_by_address= (string) -> ref
+import 1 extern :write system_posix$write$extern_import result_type=2 param_types=4,13,14 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
 import 2 extern :vader_last_errno system_runtime$vader_last_errno result_type=4 result_c_type=int32_t library_headers=vader.h () -> i32
 import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 5 snippet$Make
-impl 11 std_core$ByteAccess
+impl 12 std_core$ByteAccess
 export main 1
 
 fn 0 snippet$i64$std_core$Into$into (i64) -> ref
@@ -57,13 +58,13 @@ fn 1 snippet$main () -> i32
   local.tee 0   ; b
   struct.get 5 0   ; snippet$Bag__f64.items
   f64.const 2.5 4612811918334230528
-  array.push 10   ; f64
+  array.push 11   ; f64
   i64.const 1
   call 2   ; snippet$Bag$Make$make__f64__i64
   local.tee 1   ; inferred
   struct.get 5 0   ; snippet$Bag__f64.items
   f64.const 1.5 4609434218613702656
-  array.push 10   ; f64
+  array.push 11   ; f64
   i64.const 41
   buffer.new
   local.set 2   ; __buf_0
@@ -106,7 +107,7 @@ fn 1 snippet$main () -> i32
 end
 
 fn 2 snippet$Bag$Make$make__f64__i64 (i64) -> ref
-  array.new 9 0   ; f64[]
+  array.new 10 0   ; f64[]
   struct.new 5   ; snippet$Bag__f64
   return
 end
@@ -320,7 +321,7 @@ fn 9 std_console$write (u8,string) -> void
       local.get 2   ; buf
       local.get 3   ; sent
       local.get 5   ; $len_9
-      array.slice 12   ; u8[]
+      array.slice 13   ; u8[]
       local.set 6   ; chunk
       local.get 0   ; arg 0
       local.get 6   ; chunk

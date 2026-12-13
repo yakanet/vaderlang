@@ -14,6 +14,7 @@ type 11 array 2
 type 12 array 5
 type 13 array 10
 type 14 array 3
+type 15 array* 3 14
 string 0 "xs="
 string 1 ","
 string 2 "ls2="
@@ -247,16 +248,16 @@ fn 0 snippet$main () -> i32
   array.new 14 2   ; string[]
   local.tee 0   ; xs
   i32.const 1
-  array.get 14   ; string[]
+  array.get 15   ; string[*]
   ref.cast 3   ; string
   local.set 9   ; $idx_107
   local.get 0   ; xs
   i32.const 0
   local.get 9   ; $idx_107
-  array.set 14   ; string[]
+  array.set 15   ; string[*]
   local.get 0   ; xs
   i32.const 0
-  array.get 14   ; string[]
+  array.get 15   ; string[*]
   ref.cast 3   ; string
   local.set 9   ; $idx_107
   string.const 7   ; "ss0="

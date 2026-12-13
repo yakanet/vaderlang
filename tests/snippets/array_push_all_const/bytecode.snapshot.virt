@@ -3,16 +3,18 @@ type 0 scalar null
 type 1 scalar void
 type 2 scalar i32
 type 3 scalar string
-type 4 array 5
-type 5 struct snippet$Item { name:3,inner:7 }
-type 6 struct snippet$Inner { tag:3 }
-type 7 array 6
-type 8 struct std_core$Buffer {  }
-type 9 scalar i64
-type 10 scalar u8
-type 11 array 10
-type 12 scalar bool
-type 13 scalar u64
+type 4 array* 6 5
+type 5 array 6
+type 6 struct snippet$Item { name:3,inner:8 }
+type 7 struct snippet$Inner { tag:3 }
+type 8 array* 7 9
+type 9 array 7
+type 10 struct std_core$Buffer {  }
+type 11 scalar i64
+type 12 scalar u8
+type 13 array 12
+type 14 scalar bool
+type 15 scalar u64
 string 0 "len="
 string 1 " inner="
 string 2 "doubled="
@@ -21,13 +23,13 @@ string 4 "\n"
 string 5 "first"
 string 6 "a"
 string 7 "second"
-data 0 structs 5 2 2 strref 5 array 7 1 struct 6 1 strref 6 strref 7 array 7 0
+data 0 structs 6 2 2 strref 5 array 9 1 struct 7 1 strref 6 strref 7 array 9 0
 import 0 __copy__snippet_Item__ __copy__snippet_Item__ service=deep_copy result_type=4 param_types=4 param_c_out= param_by_address= (ref) -> ref
-import 1 bytes std_core$Runtime$bytes service=bytes result_type=11 param_types=3 param_c_out= param_by_address= (string) -> ref
-import 2 extern :write system_posix$write$extern_import result_type=9 param_types=2,11,13 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 1 bytes std_core$Runtime$bytes service=bytes result_type=13 param_types=3 param_c_out= param_by_address= (string) -> ref
+import 2 extern :write system_posix$write$extern_import result_type=11 param_types=2,13,15 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
 import 3 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
 import 4 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
-impl 8 std_core$ByteAccess
+impl 10 std_core$ByteAccess
 export main 0
 
 fn 0 snippet$main () -> i32
@@ -41,9 +43,9 @@ fn 0 snippet$main () -> i32
   local __buf_6 ref
   local __off_7 i64
   local $len_35 i64
-  array.new 4 0   ; snippet$Item[]
+  array.new 5 0   ; snippet$Item[]
   local.set 0   ; dst
-  data.const 0 4   ; pool[0] snippet$Item[]
+  data.const 0 5   ; pool[0] snippet$Item[]
   call.import 0   ; __copy__snippet_Item__
   local.set 1   ; $const_copy_3
   local.get 0   ; dst
@@ -84,9 +86,9 @@ fn 0 snippet$main () -> i32
     if $L1 void
       local.get 1   ; $const_copy_3
       local.get 3   ; $len_11
-      array.get 4   ; snippet$Item[]
+      array.get 4   ; snippet$Item[*]
       local.tee 4   ; it
-      struct.get 5 0   ; snippet$Item.name
+      struct.get 6 0   ; snippet$Item.name
       ref.cast 3   ; string
       local.tee 5   ; __p_5
       string.byte_len
@@ -109,7 +111,7 @@ fn 0 snippet$main () -> i32
       call 3   ; std_core$write_string_at
       local.set 8   ; __off_7
       local.get 4   ; it
-      struct.get 5 1   ; snippet$Item.inner
+      struct.get 6 1   ; snippet$Item.inner
       array.len
       local.set 9   ; $len_35
       local.get 7   ; __buf_6
@@ -128,7 +130,7 @@ fn 0 snippet$main () -> i32
       br $L0
     end $L1
   end $L0
-  data.const 0 4   ; pool[0] snippet$Item[]
+  data.const 0 5   ; pool[0] snippet$Item[]
   call.import 0   ; __copy__snippet_Item__
   local.set 1   ; $const_copy_3
   local.get 0   ; dst
@@ -158,8 +160,8 @@ fn 0 snippet$main () -> i32
   call 8   ; std_console$println__string
   local.get 0   ; dst
   i32.const 3
-  array.get 4   ; snippet$Item[]
-  struct.get 5 0   ; snippet$Item.name
+  array.get 4   ; snippet$Item[*]
+  struct.get 6 0   ; snippet$Item.name
   ref.cast 3   ; string
   local.set 5   ; __p_5
   string.const 3   ; "last="
@@ -369,7 +371,7 @@ fn 5 std_console$write (u8,string) -> void
       local.get 2   ; buf
       local.get 3   ; sent
       local.get 5   ; $len_9
-      array.slice 11   ; u8[]
+      array.slice 13   ; u8[]
       local.set 6   ; chunk
       local.get 0   ; arg 0
       local.get 6   ; chunk

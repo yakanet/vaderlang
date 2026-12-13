@@ -12,6 +12,7 @@ type 9 scalar u8
 type 10 array 9
 type 11 scalar bool
 type 12 scalar u64
+type 13 array* 3 2
 string 0 "filled: "
 string 1 "\n"
 string 2 ""
@@ -84,7 +85,7 @@ fn 1 snippet$main () -> i32
     if $L1 void
       local.get 0   ; names
       local.get 3   ; __for_i_2
-      array.get 2   ; union[]
+      array.get 13   ; union[*]
       type_check 0   ; null
       if $L2 void
       else

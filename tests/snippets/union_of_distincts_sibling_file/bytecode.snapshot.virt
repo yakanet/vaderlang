@@ -14,7 +14,8 @@ type 11 scalar i64
 type 12 array 13
 type 13 scalar u8
 type 14 array 2
-type 15 array 8
+type 15 array* 2 14
+type 16 array 8
 string 0 " C"
 string 1 "offline"
 string 2 "nan"
@@ -92,7 +93,7 @@ fn 1 snippet$main () -> i32
     if $L1 void
       local.get 0   ; __for_arr_0
       local.get 2   ; __for_i_2
-      array.get 14   ; union[]
+      array.get 15   ; union[*]
       call 0   ; snippet$describe
       call 30   ; std_console$println__string
       local.get 2   ; __for_i_2
@@ -715,11 +716,11 @@ fn 11 std_core$power_of_ten (i32) -> (u64,u64)
   local.get 1   ; $cast_4
   i64.checked_mul
   local.set 1   ; $cast_4
-  data.const 0 15   ; pool[0] u64[]
+  data.const 0 16   ; pool[0] u64[]
   local.get 1   ; $cast_4
   load_slot_i64
   local.set 2   ; high
-  data.const 0 15   ; pool[0] u64[]
+  data.const 0 16   ; pool[0] u64[]
   local.set 3   ; $data_const_10
   local.get 1   ; $cast_4
   i64.const 1

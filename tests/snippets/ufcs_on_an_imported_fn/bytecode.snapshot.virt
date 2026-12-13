@@ -50,6 +50,9 @@ type 47 struct system_posix$Timespec as "struct timespec" headers=<time.h> { tv_
 type 48 scalar u64
 type 49 array 19
 type 50 fn () -> 1
+type 51 array* 6 9
+type 52 array* 3 36
+type 53 array* 39 38
 string 0 "/vader_ufcs_import_probe"
 string 1 "0123456789"
 string 2 "setup failed: "
@@ -1828,7 +1831,7 @@ fn 38 std_fs$remove_directory (string,ref) -> any
       if $L3 void
         local.get 2   ; __fallback_0
         local.get 5   ; __for_i_3
-        array.get 36   ; string[]
+        array.get 52   ; string[*]
         ref.cast 3   ; string
         local.set 6   ; name
         local.get 0   ; arg 0
@@ -2089,7 +2092,7 @@ fn 44 std_fs$read_dir (string) -> ref
     if $L3 void
       local.get 1   ; listed
       local.get 4   ; __for_i_3
-      array.get 38   ; std_fs$ListedEntry[]
+      array.get 53   ; std_fs$ListedEntry[*]
       struct.get 39 0   ; std_fs$ListedEntry.name
       ref.cast 3   ; string
       local.set 5   ; $field_24

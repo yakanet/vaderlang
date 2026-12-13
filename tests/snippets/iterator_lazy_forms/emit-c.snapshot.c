@@ -184,7 +184,7 @@ static const VADER_ARRAY_STATIC_BUF(vader_box_t, 1) vader_data_0_buf = {
 		{ 11u, 0u, { .obj = (void*) (struct vader_struct_std_core$Stop_t*) &vader_data_0_e0 } },
 	},
 };
-static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(54u, 1u, &vader_data_0_buf);
+static const vader_array_t vader_data_0 = VADER_STATIC_ARRAY(58u, 1u, &vader_data_0_buf);
 
 static vader_string_t concat_2(vader_string_t l0, vader_string_t l1);
 static vader_box_t snippet$$genstate_after_yield$Iterator$next(void* l0);
@@ -268,7 +268,7 @@ static vader_box_t vader_fn_tramp_snippet$big(void* env, vader_box_t a0) {
 }
 
 static vader_fn_t vader_fn_static_snippet$big = {
-	VADER_STATIC_HEADER(44u), (void*) &vader_fn_tramp_snippet$big, NULL,
+	VADER_STATIC_HEADER(47u), (void*) &vader_fn_tramp_snippet$big, NULL,
 };
 
 static vader_box_t vader_fn_tramp_snippet$both_odd(void* env, vader_box_t a0) {
@@ -277,7 +277,7 @@ static vader_box_t vader_fn_tramp_snippet$both_odd(void* env, vader_box_t a0) {
 }
 
 static vader_fn_t vader_fn_static_snippet$both_odd = {
-	VADER_STATIC_HEADER(47u), (void*) &vader_fn_tramp_snippet$both_odd, NULL,
+	VADER_STATIC_HEADER(50u), (void*) &vader_fn_tramp_snippet$both_odd, NULL,
 };
 
 static vader_box_t vader_fn_tramp_snippet$total(void* env, vader_box_t a0) {
@@ -286,13 +286,13 @@ static vader_box_t vader_fn_tramp_snippet$total(void* env, vader_box_t a0) {
 }
 
 static vader_fn_t vader_fn_static_snippet$total = {
-	VADER_STATIC_HEADER(50u), (void*) &vader_fn_tramp_snippet$total, NULL,
+	VADER_STATIC_HEADER(54u), (void*) &vader_fn_tramp_snippet$total, NULL,
 };
 
 static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[55] = {
+const vader_type_info_t vader_type_info_table[59] = {
 	[2] = { .slot_size = 4 },
 	[3] = { .slot_size = 1 },
 	[4] = {
@@ -413,13 +413,19 @@ const vader_type_info_t vader_type_info_table[55] = {
 		.ref_count = 3,
 	},
 	[39] = { .slot_size = 8 },
-	[40] = { .slot_size = 16 },
+	[40] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2u,
+	},
 	[41] = { .slot_size = 16 },
 	[42] = { .slot_size = 16 },
-	[43] = { .slot_size = 16 },
+	[43] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2u,
+	},
 	[44] = {
-		.kind = VADER_TYPE_KIND_FN, .size = sizeof(vader_fn_t), .slot_size = 8,
-		.ref_offsets = vader_fn_ref_offsets, .ref_count = 1,
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2u,
 	},
 	[45] = { .slot_size = 16 },
 	[46] = { .slot_size = 16 },
@@ -434,14 +440,24 @@ const vader_type_info_t vader_type_info_table[55] = {
 		.ref_offsets = vader_fn_ref_offsets, .ref_count = 1,
 	},
 	[51] = { .slot_size = 16 },
-	[52] = { .slot_size = 16 },
+	[52] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 2u,
+	},
 	[53] = { .slot_size = 16 },
 	[54] = {
+		.kind = VADER_TYPE_KIND_FN, .size = sizeof(vader_fn_t), .slot_size = 8,
+		.ref_offsets = vader_fn_ref_offsets, .ref_count = 1,
+	},
+	[55] = { .slot_size = 16 },
+	[56] = { .slot_size = 16 },
+	[57] = { .slot_size = 16 },
+	[58] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 11u,
 	},
 };
-const size_t vader_type_info_count = 55;
+const size_t vader_type_info_count = 59;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>

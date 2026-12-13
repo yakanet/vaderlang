@@ -447,6 +447,18 @@ void vader_c_bytes(uint8_t* into, int64_t address, int64_t length) {
     }
 }
 
+void vader_c_array_fill(void* into, vader_array_t* a, size_t size) {
+    vader_slice_t elements = vader_array_bytes(a);
+    size_t copied = elements.len;
+    if (copied > size) {
+        copied = size;
+    }
+    if (copied > 0) {
+        memcpy(into, elements.ptr, copied);
+    }
+    memset((uint8_t*) into + copied, 0, size - copied);
+}
+
 #if defined(__GNUC__) || defined(__clang__)
 #  pragma GCC diagnostic pop
 #endif

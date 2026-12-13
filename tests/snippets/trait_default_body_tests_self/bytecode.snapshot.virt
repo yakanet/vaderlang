@@ -13,6 +13,7 @@ type 10 array 9
 type 11 scalar u64
 type 12 array 13
 type 13 ref snippet$Probe
+type 14 array* 13 12
 string 0 "square"
 string 1 "int"
 string 2 "other"
@@ -175,7 +176,7 @@ fn 18 snippet$main () -> i32
     if $L1 void
       local.get 0   ; __for_arr_0
       local.get 2   ; __for_i_2
-      array.get 12   ; ref snippet$Probe[]
+      array.get 14   ; ref snippet$Probe[*]
       local.tee 3   ; p
       virtual.call 1 snippet$Probe.describe -> i32
       local.set 4   ; __p_3

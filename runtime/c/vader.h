@@ -615,6 +615,10 @@ vader_array_t* vader_c_elements(uint32_t type_index, int64_t address, int64_t co
 /* Copy the `length` bytes C holds at `address` into `into`: how the VM reads
  * the elements of a C array (`vader/vm/c_memory.vader`). */
 void vader_c_bytes(uint8_t* into, int64_t address, int64_t length);
+/* Copy the elements of `a` into the `size` bytes of the C array member at
+ * `into`, the one a `T[N]` field of a mirror crosses as: zero past the elements
+ * of a shorter array, and the elements past `size` are not copied. */
+void vader_c_array_fill(void* into, vader_array_t* a, size_t size);
 
 /* Contiguous read view over an array's raw element bytes: what an `@extern`
  * parameter lends to a C callee. `ptr` is valid ONLY for the duration of the

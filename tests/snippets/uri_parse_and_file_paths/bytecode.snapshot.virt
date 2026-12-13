@@ -8,23 +8,25 @@ type 5 scalar bool
 type 6 scalar u8
 type 7 scalar u32
 type 8 scalar char
-type 9 array 6
-type 10 struct std_core$Buffer {  }
-type 11 union any 4,0
-type 12 union ref 13,14
-type 13 struct std_uri$Uri { scheme:3,authority:21,path:3,query:22,fragment:22 }
-type 14 struct std_uri$UriError { msg:3,offset:4 }
-type 15 union any 3,14
-type 16 union ref 17,14
-type 17 struct std_uri$Authority { userinfo:22,host:3,port:11 }
-type 18 fn (6) -> 5
-type 19 union any 0,6
-type 20 union any 4,0,14
-type 21 union ref 17,0
-type 22 union any 0,3
-type 23 scalar u64
-type 24 struct std_string__builder$StringBuilder { parts:25 }
-type 25 array 3
+type 9 array* 6 10
+type 10 array 6
+type 11 struct std_core$Buffer {  }
+type 12 union any 4,0
+type 13 union ref 14,15
+type 14 struct std_uri$Uri { scheme:3,authority:22,path:3,query:23,fragment:23 }
+type 15 struct std_uri$UriError { msg:3,offset:4 }
+type 16 union any 3,15
+type 17 union ref 18,15
+type 18 struct std_uri$Authority { userinfo:23,host:3,port:12 }
+type 19 fn (6) -> 5
+type 20 union any 0,6
+type 21 union any 4,0,15
+type 22 union ref 18,0
+type 23 union any 0,3
+type 24 scalar u64
+type 25 struct std_string__builder$StringBuilder { parts:26 }
+type 26 array* 3 27
+type 27 array 3
 string 0 "HTTPS://Example.com:8443/a%7eb/c%2fd?q=1#top"
 string 1 "path "
 string 2 " decoded "
@@ -58,17 +60,17 @@ string 29 "0123456789ABCDEF"
 string 30 ":"
 string 31 "?"
 string 32 "@"
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=9 param_types=3 param_c_out= param_by_address= (string) -> ref
-import 1 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=3 param_types=9 param_c_out= param_by_address= (ref) -> string
+import 0 bytes std_core$Runtime$bytes service=bytes result_type=10 param_types=3 param_c_out= param_by_address= (string) -> ref
+import 1 bytes_to_string std_core$Runtime$bytes_to_string service=bytes_to_string result_type=3 param_types=10 param_c_out= param_by_address= (ref) -> string
 import 2 current_os std_core$Runtime$current_os service=current_os result_type=6 () -> u8
-import 3 extern :write system_posix$write$extern_import result_type=4 param_types=2,9,23 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 3 extern :write system_posix$write$extern_import result_type=4 param_types=2,10,24 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
 import 4 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
 import 5 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
-impl 13 std_core$Display
-impl 17 std_core$Display
-impl 24 std_core$Display
-impl 10 std_core$ByteAccess
-impl 14 std_core$Error
+impl 14 std_core$Display
+impl 18 std_core$Display
+impl 25 std_core$Display
+impl 11 std_core$ByteAccess
+impl 15 std_core$Error
 export main 0
 
 fn 0 snippet$main () -> i32
@@ -79,13 +81,13 @@ fn 0 snippet$main () -> i32
   string.const 0   ; "HTTPS://Example.com:8443/a%7eb/c%2fd?q=1#top"
   call 16   ; std_uri$parse_uri
   local.tee 0   ; web
-  type_check 13   ; std_uri$Uri
+  type_check 14   ; std_uri$Uri
   if $L0 void
     local.get 0   ; web
     call 43   ; std_uri$Uri$std_core$Display$to_string
     call 15   ; std_console$println__string
     local.get 0   ; web
-    struct.get 13 2   ; std_uri$Uri.path
+    struct.get 14 2   ; std_uri$Uri.path
     ref.cast 3   ; string
     local.set 1   ; $field_8
     local.get 0   ; web
@@ -101,7 +103,7 @@ fn 0 snippet$main () -> i32
   string.const 3   ; "file:///tmp/100%25%20sure/%C3%A9t%C3%A9.txt"
   call 16   ; std_uri$parse_uri
   local.tee 0   ; web
-  type_check 13   ; std_uri$Uri
+  type_check 14   ; std_uri$Uri
   if $L1 void
     local.get 0   ; web
     call 43   ; std_uri$Uri$std_core$Display$to_string
@@ -123,16 +125,16 @@ fn 0 snippet$main () -> i32
   string.const 5   ; "https://example.com/x"
   call 16   ; std_uri$parse_uri
   local.tee 0   ; web
-  type_check 13   ; std_uri$Uri
+  type_check 14   ; std_uri$Uri
   if $L3 void
     local.get 0   ; web
     call 18   ; std_uri$to_path
     local.tee 3   ; back
-    type_check 14   ; std_uri$UriError
+    type_check 15   ; std_uri$UriError
     if $L4 void
       local.get 3   ; back
-      ref.cast 14   ; std_uri$UriError
-      struct.get 14 0   ; std_uri$UriError.msg
+      ref.cast 15   ; std_uri$UriError
+      struct.get 15 0   ; std_uri$UriError.msg
       ref.cast 3   ; string
       local.set 1   ; $field_8
       string.const 6   ; "refused: "
@@ -637,10 +639,10 @@ fn 6 std_core$utf8_encode (char) -> ref
     u32.to_i32
     i32.const 255
     i32.bitand
-    array.new 9 1   ; u8[]
+    array.new 10 1   ; u8[]
     return
   end $L0
-  array.new 9 0   ; u8[]
+  array.new 10 0   ; u8[]
   local.set 2   ; out
   local.get 1   ; cp
   i32.const 2048
@@ -951,7 +953,7 @@ fn 11 std_core$index_of__u8 (ref,u8) -> any
     if $L1 void
       local.get 0   ; arg 0
       local.get 2   ; i
-      array.get 9   ; u8[]
+      array.get 10   ; u8[]
       ref.cast 6   ; u8
       local.get 1   ; arg 1
       i32.eq
@@ -1005,7 +1007,7 @@ fn 12 std_console$write (u8,string) -> void
       local.get 2   ; buf
       local.get 3   ; sent
       local.get 5   ; $len_9
-      array.slice 9   ; u8[]
+      array.slice 10   ; u8[]
       local.set 6   ; chunk
       local.get 0   ; arg 0
       local.get 6   ; chunk
@@ -1101,7 +1103,7 @@ fn 16 std_uri$parse_uri (string) -> ref
   if $L0 void
     string.const 8   ; "no scheme"
     i64.const 0
-    struct.new 14   ; std_uri$UriError
+    struct.new 15   ; std_uri$UriError
     return
   end $L0
   local.get 1   ; scheme_end
@@ -1114,7 +1116,7 @@ fn 16 std_uri$parse_uri (string) -> ref
   local.tee 3   ; __fallback_0
   local.set 4   ; parts
   local.get 3   ; __fallback_0
-  type_check 14   ; std_uri$UriError
+  type_check 15   ; std_uri$UriError
   if $L1 void
     local.get 4   ; parts
     return
@@ -1126,30 +1128,30 @@ fn 16 std_uri$parse_uri (string) -> ref
   call 48   ; std_string$to_lower
   local.set 5   ; $call_20
   local.get 3   ; __fallback_0
-  struct.get 13 1   ; std_uri$Uri.authority
+  struct.get 14 1   ; std_uri$Uri.authority
   local.set 4   ; parts
   local.get 3   ; __fallback_0
-  struct.get 13 2   ; std_uri$Uri.path
+  struct.get 14 2   ; std_uri$Uri.path
   ref.cast 3   ; string
   local.set 6   ; $field_22
   local.get 3   ; __fallback_0
-  struct.get 13 3   ; std_uri$Uri.query
+  struct.get 14 3   ; std_uri$Uri.query
   local.set 7   ; $field_23
   local.get 3   ; __fallback_0
-  struct.get 13 4   ; std_uri$Uri.fragment
+  struct.get 14 4   ; std_uri$Uri.fragment
   local.set 8   ; $field_24
   local.get 5   ; $call_20
   local.get 4   ; parts
   local.get 6   ; $field_22
   local.get 7   ; $field_23
   local.get 8   ; $field_24
-  struct.new 13   ; std_uri$Uri
+  struct.new 14   ; std_uri$Uri
   return
 end
 
 fn 17 std_uri$decoded_path (ref) -> string
   local.get 0   ; arg 0
-  struct.get 13 2   ; std_uri$Uri.path
+  struct.get 14 2   ; std_uri$Uri.path
   ref.cast 3   ; string
   call 21   ; std_uri$percent_decode
   return
@@ -1282,7 +1284,7 @@ fn 20 std_uri$parse_parts (string,i64) -> ref
     local.tee 7   ; __fallback_0
     local.set 8   ; parsed
     local.get 7   ; __fallback_0
-    type_check 14   ; std_uri$UriError
+    type_check 15   ; std_uri$UriError
     if $L1 void
       local.get 8   ; parsed
       return
@@ -1297,7 +1299,7 @@ fn 20 std_uri$parse_parts (string,i64) -> ref
   string.const 11   ; "?#"
   call 24   ; std_uri$end_of
   local.set 5   ; $add_checked_10
-  fn.ref 26 18   ; std_uri$is_path_byte fn
+  fn.ref 26 19   ; std_uri$is_path_byte fn
   local.set 7   ; __fallback_0
   local.get 0   ; arg 0
   local.get 3   ; next
@@ -1307,10 +1309,10 @@ fn 20 std_uri$parse_parts (string,i64) -> ref
   local.tee 10   ; __fallback_1
   local.set 11   ; path
   local.get 10   ; __fallback_1
-  type_check 14   ; std_uri$UriError
+  type_check 15   ; std_uri$UriError
   if $L2 void
     local.get 11   ; path
-    ref.cast 14   ; std_uri$UriError
+    ref.cast 15   ; std_uri$UriError
     return
   end $L2
   local.get 10   ; __fallback_1
@@ -1343,7 +1345,7 @@ fn 20 std_uri$parse_parts (string,i64) -> ref
       i64.const 1
       i64.checked_add
       local.set 6   ; $add_checked_16
-      fn.ref 28 18   ; std_uri$is_query_byte fn
+      fn.ref 28 19   ; std_uri$is_query_byte fn
       local.set 7   ; __fallback_0
       local.get 0   ; arg 0
       local.get 6   ; $add_checked_16
@@ -1353,10 +1355,10 @@ fn 20 std_uri$parse_parts (string,i64) -> ref
       local.tee 11   ; path
       local.set 12   ; read
       local.get 11   ; path
-      type_check 14   ; std_uri$UriError
+      type_check 15   ; std_uri$UriError
       if $L5 void
         local.get 12   ; read
-        ref.cast 14   ; std_uri$UriError
+        ref.cast 15   ; std_uri$UriError
         return
       end $L5
       local.get 11   ; path
@@ -1377,7 +1379,7 @@ fn 20 std_uri$parse_parts (string,i64) -> ref
     i64.const 1
     i64.checked_add
     local.set 3   ; next
-    fn.ref 28 18   ; std_uri$is_query_byte fn
+    fn.ref 28 19   ; std_uri$is_query_byte fn
     local.set 7   ; __fallback_0
     local.get 0   ; arg 0
     local.get 3   ; next
@@ -1387,10 +1389,10 @@ fn 20 std_uri$parse_parts (string,i64) -> ref
     local.tee 12   ; read
     local.set 13   ; read
     local.get 12   ; read
-    type_check 14   ; std_uri$UriError
+    type_check 15   ; std_uri$UriError
     if $L7 void
       local.get 13   ; read
-      ref.cast 14   ; std_uri$UriError
+      ref.cast 15   ; std_uri$UriError
       return
     end $L7
     local.get 12   ; read
@@ -1402,7 +1404,7 @@ fn 20 std_uri$parse_parts (string,i64) -> ref
     local.get 9   ; path
     local.get 10   ; __fallback_1
     local.get 11   ; path
-    struct.new 13   ; std_uri$Uri
+    struct.new 14   ; std_uri$Uri
     return
   end $L6
   string.const 13   ; ""
@@ -1410,7 +1412,7 @@ fn 20 std_uri$parse_parts (string,i64) -> ref
   local.get 9   ; path
   local.get 10   ; __fallback_1
   local.get 11   ; path
-  struct.new 13   ; std_uri$Uri
+  struct.new 14   ; std_uri$Uri
   return
 end
 
@@ -1421,7 +1423,7 @@ fn 21 std_uri$percent_decode (string) -> string
   local value any
   local $cast_14 u8
   local $call_17 u8
-  array.new 9 0   ; u8[]
+  array.new 10 0   ; u8[]
   local.set 1   ; out
   local.get 0   ; arg 0
   string.byte_len
@@ -1487,13 +1489,13 @@ fn 22 std_uri$file_path (ref,u8) -> any
   local host string
   local $call_65 i64
   local.get 0   ; arg 0
-  struct.get 13 0   ; std_uri$Uri.scheme
+  struct.get 14 0   ; std_uri$Uri.scheme
   ref.cast 3   ; string
   string.const 14   ; "file"
   string.ne
   if $L0 void
     local.get 0   ; arg 0
-    struct.get 13 0   ; std_uri$Uri.scheme
+    struct.get 14 0   ; std_uri$Uri.scheme
     ref.cast 3   ; string
     local.set 2   ; $field_6
     string.const 15   ; "not a file URI: the scheme is `"
@@ -1501,11 +1503,11 @@ fn 22 std_uri$file_path (ref,u8) -> any
     string.const 16   ; "`"
     call 3   ; concat_3
     i64.const 0
-    struct.new 14   ; std_uri$UriError
+    struct.new 15   ; std_uri$UriError
     return
   end $L0
   local.get 0   ; arg 0
-  struct.get 13 3   ; std_uri$Uri.query
+  struct.get 14 3   ; std_uri$Uri.query
   type_check 0   ; null
   bool.not
   if $L1 void
@@ -1513,7 +1515,7 @@ fn 22 std_uri$file_path (ref,u8) -> any
     local.set 3   ; or_res
   else
     local.get 0   ; arg 0
-    struct.get 13 4   ; std_uri$Uri.fragment
+    struct.get 14 4   ; std_uri$Uri.fragment
     type_check 0   ; null
     bool.not
     local.set 3   ; or_res
@@ -1522,31 +1524,31 @@ fn 22 std_uri$file_path (ref,u8) -> any
   if $L2 void
     string.const 17   ; "a file URI holds no query and no fragment"
     i64.const 0
-    struct.new 14   ; std_uri$UriError
+    struct.new 15   ; std_uri$UriError
     return
   end $L2
   local.get 0   ; arg 0
-  struct.get 13 2   ; std_uri$Uri.path
+  struct.get 14 2   ; std_uri$Uri.path
   ref.cast 3   ; string
   local.get 1   ; arg 1
   call 30   ; std_uri$escapes_a_separator
   if $L3 void
     string.const 18   ; "an escaped separator or NUL in a file path"
     i64.const 0
-    struct.new 14   ; std_uri$UriError
+    struct.new 15   ; std_uri$UriError
     return
   end $L3
   local.get 0   ; arg 0
   call 17   ; std_uri$decoded_path
   local.set 2   ; $field_6
   local.get 0   ; arg 0
-  struct.get 13 1   ; std_uri$Uri.authority
+  struct.get 14 1   ; std_uri$Uri.authority
   local.tee 4   ; authority
   type_check 0   ; null
   if $L4 void
   else
     local.get 4   ; authority
-    struct.get 17 0   ; std_uri$Authority.userinfo
+    struct.get 18 0   ; std_uri$Authority.userinfo
     type_check 0   ; null
     bool.not
     if $L5 void
@@ -1554,7 +1556,7 @@ fn 22 std_uri$file_path (ref,u8) -> any
       local.set 3   ; or_res
     else
       local.get 4   ; authority
-      struct.get 17 2   ; std_uri$Authority.port
+      struct.get 18 2   ; std_uri$Authority.port
       type_check 0   ; null
       bool.not
       local.set 3   ; or_res
@@ -1563,11 +1565,11 @@ fn 22 std_uri$file_path (ref,u8) -> any
     if $L6 void
       string.const 19   ; "a file URI holds no user and no port"
       i64.const 0
-      struct.new 14   ; std_uri$UriError
+      struct.new 15   ; std_uri$UriError
       return
     end $L6
     local.get 4   ; authority
-    struct.get 17 1   ; std_uri$Authority.host
+    struct.get 18 1   ; std_uri$Authority.host
     ref.cast 3   ; string
     local.tee 5   ; host
     string.const 13   ; ""
@@ -1594,7 +1596,7 @@ fn 22 std_uri$file_path (ref,u8) -> any
         string.const 16   ; "`"
         call 3   ; concat_3
         i64.const 0
-        struct.new 14   ; std_uri$UriError
+        struct.new 15   ; std_uri$UriError
         return
       end $L8
     end $L7
@@ -1750,7 +1752,7 @@ fn 25 std_uri$parse_authority (string,i64,i64) -> ref
     local.get 3   ; at
     ref.cast 4   ; i64
     local.set 6   ; $cast_11
-    fn.ref 34 18   ; std_uri$is_userinfo_byte fn
+    fn.ref 34 19   ; std_uri$is_userinfo_byte fn
     local.set 7   ; $fn_ref_12
     local.get 0   ; arg 0
     local.get 1   ; arg 1
@@ -1760,10 +1762,10 @@ fn 25 std_uri$parse_authority (string,i64,i64) -> ref
     local.tee 8   ; __fallback_0
     local.set 9   ; read
     local.get 8   ; __fallback_0
-    type_check 14   ; std_uri$UriError
+    type_check 15   ; std_uri$UriError
     if $L1 void
       local.get 9   ; read
-      ref.cast 14   ; std_uri$UriError
+      ref.cast 15   ; std_uri$UriError
       return
     end $L1
     local.get 8   ; __fallback_0
@@ -1804,7 +1806,7 @@ fn 25 std_uri$parse_authority (string,i64,i64) -> ref
     if $L4 void
       string.const 23   ; "unclosed IP literal"
       local.get 5   ; host_from
-      struct.new 14   ; std_uri$UriError
+      struct.new 15   ; std_uri$UriError
       return
     end $L4
     local.get 3   ; at
@@ -1823,7 +1825,7 @@ fn 25 std_uri$parse_authority (string,i64,i64) -> ref
       if $L6 void
         string.const 24   ; "port expected after an IP literal"
         local.get 6   ; $cast_11
-        struct.new 14   ; std_uri$UriError
+        struct.new 15   ; std_uri$UriError
         return
       end $L6
     end $L5
@@ -1846,7 +1848,7 @@ fn 25 std_uri$parse_authority (string,i64,i64) -> ref
     local.get 11   ; if_res
     local.set 6   ; $cast_11
   end $L3
-  fn.ref 36 18   ; std_uri$is_host_byte fn
+  fn.ref 36 19   ; std_uri$is_host_byte fn
   local.set 7   ; $fn_ref_12
   local.get 0   ; arg 0
   local.get 5   ; host_from
@@ -1856,10 +1858,10 @@ fn 25 std_uri$parse_authority (string,i64,i64) -> ref
   local.tee 3   ; at
   local.set 8   ; __fallback_0
   local.get 3   ; at
-  type_check 14   ; std_uri$UriError
+  type_check 15   ; std_uri$UriError
   if $L8 void
     local.get 8   ; __fallback_0
-    ref.cast 14   ; std_uri$UriError
+    ref.cast 15   ; std_uri$UriError
     return
   end $L8
   local.get 3   ; at
@@ -1872,10 +1874,10 @@ fn 25 std_uri$parse_authority (string,i64,i64) -> ref
   local.tee 8   ; __fallback_0
   local.set 9   ; read
   local.get 8   ; __fallback_0
-  type_check 14   ; std_uri$UriError
+  type_check 15   ; std_uri$UriError
   if $L9 void
     local.get 9   ; read
-    ref.cast 14   ; std_uri$UriError
+    ref.cast 15   ; std_uri$UriError
     return
   end $L9
   local.get 8   ; __fallback_0
@@ -1886,7 +1888,7 @@ fn 25 std_uri$parse_authority (string,i64,i64) -> ref
   local.get 4   ; userinfo
   local.get 12   ; host
   local.get 3   ; at
-  struct.new 17   ; std_uri$Authority
+  struct.new 18   ; std_uri$Authority
   return
 end
 
@@ -1939,7 +1941,7 @@ fn 27 std_uri$normalized (string,i64,i64,ref) -> any
   local b u8
   local value u8
   local __fallback_0 any
-  array.new 9 0   ; u8[]
+  array.new 10 0   ; u8[]
   local.set 4   ; out
   local.get 1   ; arg 1
   local.set 5   ; i
@@ -1964,7 +1966,7 @@ fn 27 std_uri$normalized (string,i64,i64,ref) -> any
         if $L3 void
           string.const 25   ; "invalid percent escape"
           local.get 5   ; i
-          struct.new 14   ; std_uri$UriError
+          struct.new 15   ; std_uri$UriError
           return
         end $L3
         local.get 8   ; __fallback_0
@@ -1982,12 +1984,12 @@ fn 27 std_uri$normalized (string,i64,i64,ref) -> any
       local.get 6   ; b
       retag 6   ; u8
       local.get 3   ; arg 3
-      call.indirect 18   ; fn
+      call.indirect 19   ; fn
       if $L4 void
       else
         string.const 26   ; "character not allowed here"
         local.get 5   ; i
-        struct.new 14   ; std_uri$UriError
+        struct.new 15   ; std_uri$UriError
         return
       end $L4
       local.get 4   ; out
@@ -2358,7 +2360,7 @@ fn 37 std_uri$parse_port (string,i64,i64) -> any
       else
         string.const 27   ; "port is not a number"
         local.get 4   ; i
-        struct.new 14   ; std_uri$UriError
+        struct.new 15   ; std_uri$UriError
         return
       end $L3
       local.get 3   ; value
@@ -2383,7 +2385,7 @@ fn 37 std_uri$parse_port (string,i64,i64) -> any
         local.set 8   ; $add_checked_28
         string.const 28   ; "port past 65535"
         local.get 8   ; $add_checked_28
-        struct.new 14   ; std_uri$UriError
+        struct.new 15   ; std_uri$UriError
         return
       end $L4
       local.get 4   ; i
@@ -2408,7 +2410,7 @@ fn 38 std_uri$lower_outside_escapes (string) -> string
   local and_res bool
   local and_res bool
   local $add_checked_28 u8
-  array.new 9 0   ; u8[]
+  array.new 10 0   ; u8[]
   local.set 1   ; out
   i64.const 0
   local.set 2   ; escape
@@ -2426,7 +2428,7 @@ fn 38 std_uri$lower_outside_escapes (string) -> string
     if $L1 void
       local.get 3   ; __for_arr_0
       local.get 5   ; __for_i_2
-      array.get 9   ; u8[]
+      array.get 10   ; u8[]
       ref.cast 6   ; u8
       local.tee 6   ; b
       i32.const 37
@@ -2712,11 +2714,11 @@ fn 43 std_uri$Uri$std_core$Display$to_string (ref) -> string
   local $field_4 string
   local authority ref
   local query any
-  array.new 25 0   ; string[]
-  struct.new 24   ; std_string__builder$StringBuilder
+  array.new 27 0   ; string[]
+  struct.new 25   ; std_string__builder$StringBuilder
   local.set 1   ; sb
   local.get 0   ; arg 0
-  struct.get 13 0   ; std_uri$Uri.scheme
+  struct.get 14 0   ; std_uri$Uri.scheme
   ref.cast 3   ; string
   local.set 2   ; $field_4
   local.get 1   ; sb
@@ -2726,7 +2728,7 @@ fn 43 std_uri$Uri$std_core$Display$to_string (ref) -> string
   string.const 30   ; ":"
   call 55   ; std_string__builder$append
   local.get 0   ; arg 0
-  struct.get 13 1   ; std_uri$Uri.authority
+  struct.get 14 1   ; std_uri$Uri.authority
   local.tee 3   ; authority
   type_check 0   ; null
   if $L0 void
@@ -2742,14 +2744,14 @@ fn 43 std_uri$Uri$std_core$Display$to_string (ref) -> string
     call 55   ; std_string__builder$append
   end $L0
   local.get 0   ; arg 0
-  struct.get 13 2   ; std_uri$Uri.path
+  struct.get 14 2   ; std_uri$Uri.path
   ref.cast 3   ; string
   local.set 2   ; $field_4
   local.get 1   ; sb
   local.get 2   ; $field_4
   call 55   ; std_string__builder$append
   local.get 0   ; arg 0
-  struct.get 13 3   ; std_uri$Uri.query
+  struct.get 14 3   ; std_uri$Uri.query
   local.tee 4   ; query
   type_check 0   ; null
   if $L1 void
@@ -2765,7 +2767,7 @@ fn 43 std_uri$Uri$std_core$Display$to_string (ref) -> string
     call 55   ; std_string__builder$append
   end $L1
   local.get 0   ; arg 0
-  struct.get 13 4   ; std_uri$Uri.fragment
+  struct.get 14 4   ; std_uri$Uri.fragment
   local.tee 4   ; query
   type_check 0   ; null
   if $L2 void
@@ -2794,11 +2796,11 @@ fn 44 std_uri$Authority$std_core$Display$to_string (ref) -> string
   local __buf_0 ref
   local __off_1 i64
   local $cast_20 i64
-  array.new 25 0   ; string[]
-  struct.new 24   ; std_string__builder$StringBuilder
+  array.new 27 0   ; string[]
+  struct.new 25   ; std_string__builder$StringBuilder
   local.set 1   ; sb
   local.get 0   ; arg 0
-  struct.get 17 0   ; std_uri$Authority.userinfo
+  struct.get 18 0   ; std_uri$Authority.userinfo
   local.tee 2   ; userinfo
   type_check 0   ; null
   if $L0 void
@@ -2814,14 +2816,14 @@ fn 44 std_uri$Authority$std_core$Display$to_string (ref) -> string
     call 55   ; std_string__builder$append
   end $L0
   local.get 0   ; arg 0
-  struct.get 17 1   ; std_uri$Authority.host
+  struct.get 18 1   ; std_uri$Authority.host
   ref.cast 3   ; string
   local.set 3   ; $cast_7
   local.get 1   ; sb
   local.get 3   ; $cast_7
   call 55   ; std_string__builder$append
   local.get 0   ; arg 0
-  struct.get 17 2   ; std_uri$Authority.port
+  struct.get 18 2   ; std_uri$Authority.port
   local.tee 2   ; userinfo
   type_check 0   ; null
   if $L1 void
@@ -2978,8 +2980,8 @@ fn 48 std_string$to_lower (string) -> string
   local or_res bool
   local $cast_57 char
   local $call_elem_60 i64
-  array.new 25 0   ; string[]
-  struct.new 24   ; std_string__builder$StringBuilder
+  array.new 27 0   ; string[]
+  struct.new 25   ; std_string__builder$StringBuilder
   local.set 1   ; sb
   local.get 0   ; arg 0
   local.set 2   ; self
@@ -3222,8 +3224,8 @@ fn 51 std_string$to_upper (string) -> string
   local or_res bool
   local $cast_57 char
   local $call_elem_60 i64
-  array.new 25 0   ; string[]
-  struct.new 24   ; std_string__builder$StringBuilder
+  array.new 27 0   ; string[]
+  struct.new 25   ; std_string__builder$StringBuilder
   local.set 1   ; sb
   local.get 0   ; arg 0
   local.set 2   ; self
@@ -3446,7 +3448,7 @@ fn 53 std_string__builder$append_char (ref,char) -> void
   local $field_2 ref
   local $call_4 string
   local.get 0   ; arg 0
-  struct.get 24 0   ; std_string__builder$StringBuilder.parts
+  struct.get 25 0   ; std_string__builder$StringBuilder.parts
   local.set 2   ; $field_2
   local.get 1   ; arg 1
   call 6   ; std_core$utf8_encode
@@ -3468,7 +3470,7 @@ fn 54 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
   local p string
   local $call_27 i64
   local.get 0   ; arg 0
-  struct.get 24 0   ; std_string__builder$StringBuilder.parts
+  struct.get 25 0   ; std_string__builder$StringBuilder.parts
   array.len
   local.tee 1   ; n
   i64.const 0
@@ -3482,9 +3484,9 @@ fn 54 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
   i64.eq
   if $L1 void
     local.get 0   ; arg 0
-    struct.get 24 0   ; std_string__builder$StringBuilder.parts
+    struct.get 25 0   ; std_string__builder$StringBuilder.parts
     i32.const 0
-    array.get 25   ; string[]
+    array.get 26   ; string[*]
     ref.cast 3   ; string
     return
   end $L1
@@ -3496,7 +3498,7 @@ fn 54 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
   i64.const 0
   local.set 3   ; off
   local.get 0   ; arg 0
-  struct.get 24 0   ; std_string__builder$StringBuilder.parts
+  struct.get 25 0   ; std_string__builder$StringBuilder.parts
   local.tee 4   ; __for_arr_0
   array.len
   local.set 5   ; __for_len_1
@@ -3509,7 +3511,7 @@ fn 54 std_string__builder$StringBuilder$std_core$Display$to_string (ref) -> stri
     if $L3 void
       local.get 4   ; __for_arr_0
       local.get 6   ; __for_i_2
-      array.get 25   ; string[]
+      array.get 26   ; string[*]
       ref.cast 3   ; string
       local.set 7   ; p
       local.get 2   ; buf
@@ -3538,7 +3540,7 @@ end
 
 fn 55 std_string__builder$append (ref,string) -> void
   local.get 0   ; arg 0
-  struct.get 24 0   ; std_string__builder$StringBuilder.parts
+  struct.get 25 0   ; std_string__builder$StringBuilder.parts
   local.get 1   ; arg 1
   array.push 3   ; string
   return
@@ -3553,7 +3555,7 @@ fn 56 std_string__builder$byte_len (ref) -> i64
   i64.const 0
   local.set 1   ; total
   local.get 0   ; arg 0
-  struct.get 24 0   ; std_string__builder$StringBuilder.parts
+  struct.get 25 0   ; std_string__builder$StringBuilder.parts
   local.tee 2   ; __for_arr_0
   array.len
   local.set 3   ; __for_len_1
@@ -3566,7 +3568,7 @@ fn 56 std_string__builder$byte_len (ref) -> i64
     if $L1 void
       local.get 2   ; __for_arr_0
       local.get 4   ; __for_i_2
-      array.get 25   ; string[]
+      array.get 26   ; string[*]
       ref.cast 3   ; string
       string.byte_len
       local.set 5   ; $call_12

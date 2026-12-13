@@ -10,13 +10,15 @@ type 7 struct snippet$DigitSet { bits:8 }
 type 8 scalar i32
 type 9 ref std_core$Contains
 type 10 scalar string
-type 11 array 2
-type 12 struct std_core$Range__i64 { start:2,end:2,inclusive:3,done:3,cursor:2 }
-type 13 struct std_core$Buffer {  }
-type 14 array 4
-type 15 array 8
-type 16 union any 2,0
-type 17 scalar u64
+type 11 array* 2 12
+type 12 array 2
+type 13 struct std_core$Range__i64 { start:2,end:2,inclusive:3,done:3,cursor:2 }
+type 14 struct std_core$Buffer {  }
+type 15 array 4
+type 16 array 8
+type 17 union any 2,0
+type 18 scalar u64
+type 19 array[5] 8 16
 string 0 "i64 bounds: "
 string 1 " "
 string 2 "u8 bounds: "
@@ -37,24 +39,24 @@ string 16 "char alpha: "
 string 17 "true"
 string 18 "false"
 string 19 "\n"
-import 0 bytes std_core$Runtime$bytes service=bytes result_type=14 param_types=10 param_c_out= param_by_address= (string) -> ref
-import 1 extern :write system_posix$write$extern_import result_type=2 param_types=8,14,17 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 0 bytes std_core$Runtime$bytes service=bytes result_type=15 param_types=10 param_c_out= param_by_address= (string) -> ref
+import 1 extern :write system_posix$write$extern_import result_type=2 param_types=8,15,18 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
 import 2 extern :vader_last_errno system_runtime$vader_last_errno result_type=8 result_c_type=int32_t library_headers=vader.h () -> i32
 import 3 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 6 std_core$Contains
 impl 7 std_core$Contains
-impl 12 std_core$Contains
-impl 14 std_core$Contains
-impl 11 std_core$Contains
+impl 13 std_core$Contains
 impl 15 std_core$Contains
-impl 12 std_core$Iterator
-impl 13 std_core$ByteAccess
+impl 12 std_core$Contains
+impl 16 std_core$Contains
+impl 13 std_core$Iterator
+impl 14 std_core$ByteAccess
 vtable std_core$Contains.contains 6 6
 vtable std_core$Contains.contains 7 7
-vtable std_core$Contains.contains 12 13
-vtable std_core$Contains.contains 14 17
-vtable std_core$Contains.contains 11 18
-vtable std_core$Contains.contains 15 19
+vtable std_core$Contains.contains 13 13
+vtable std_core$Contains.contains 15 17
+vtable std_core$Contains.contains 12 18
+vtable std_core$Contains.contains 16 19
 vtable std_core$Contains.contains 10 20
 export main 10
 
@@ -146,7 +148,7 @@ end
 fn 3 snippet$blank (u8) -> bool
   i32.const 32
   i32.const 9
-  array.new 14 2   ; u8[]
+  array.new 15 2   ; u8[]
   local.get 0   ; arg 0
   call 17   ; std_core$$array$Contains$contains__u8
   return
@@ -251,13 +253,13 @@ end
 fn 9 snippet$listed (i64,i64) -> bool
   i64.const 1
   i64.const 2
-  array.new 11 2   ; i64[]
+  array.new 12 2   ; i64[]
   local.get 0   ; arg 0
   call 18   ; std_core$$array$Contains$contains__i64
   if $L0 void
     i64.const 3
     i64.const 4
-    array.new 11 2   ; i64[]
+    array.new 12 2   ; i64[]
     local.get 1   ; arg 1
     call 18   ; std_core$$array$Contains$contains__i64
     return
@@ -280,11 +282,11 @@ fn 10 snippet$main () -> i32
   bool.const false
   bool.const false
   i64.const 0
-  struct.new 12   ; std_core$Range__i64
+  struct.new 13   ; std_core$Range__i64
   local.set 0   ; r
   i64.const 5000000000
   i64.const 7
-  array.new 11 2   ; i64[]
+  array.new 12 2   ; i64[]
   local.set 1   ; xs
   i64.const 23
   buffer.new
@@ -478,7 +480,7 @@ fn 10 snippet$main () -> i32
   call 26   ; std_console$println__string
   i64.const 4000000000
   i64.const 7
-  array.new 11 2   ; i64[]
+  array.new 12 2   ; i64[]
   struct.new 6   ; snippet$Bag
   local.set 2   ; __buf_0
   i64.const 26
@@ -673,7 +675,7 @@ fn 10 snippet$main () -> i32
   i32.const 5
   i32.const 7
   i32.const 11
-  array.new 15 5   ; i32[]
+  array.new 16 5   ; i32[]
   local.set 0   ; r
   i64.const 22
   buffer.new
@@ -1002,7 +1004,7 @@ fn 13 std_core$Range$Contains$contains__i64 (ref,i64) -> bool
   local $field_2 i64
   local $field_8 i64
   local.get 0   ; arg 0
-  struct.get 12 0   ; std_core$Range__i64.start
+  struct.get 13 0   ; std_core$Range__i64.start
   ref.cast 2   ; i64
   local.set 2   ; $field_2
   local.get 1   ; arg 1
@@ -1013,12 +1015,12 @@ fn 13 std_core$Range$Contains$contains__i64 (ref,i64) -> bool
     return
   end $L0
   local.get 0   ; arg 0
-  struct.get 12 2   ; std_core$Range__i64.inclusive
+  struct.get 13 2   ; std_core$Range__i64.inclusive
   ref.cast 3   ; bool
   if $L1 void
   else
     local.get 0   ; arg 0
-    struct.get 12 1   ; std_core$Range__i64.end
+    struct.get 13 1   ; std_core$Range__i64.end
     ref.cast 2   ; i64
     local.set 3   ; $field_8
     local.get 1   ; arg 1
@@ -1027,7 +1029,7 @@ fn 13 std_core$Range$Contains$contains__i64 (ref,i64) -> bool
     return
   end $L1
   local.get 0   ; arg 0
-  struct.get 12 1   ; std_core$Range__i64.end
+  struct.get 13 1   ; std_core$Range__i64.end
   ref.cast 2   ; i64
   local.set 2   ; $field_2
   local.get 1   ; arg 1
@@ -1092,7 +1094,7 @@ fn 17 std_core$$array$Contains$contains__u8 (ref,u8) -> bool
     if $L1 void
       local.get 2   ; __for_arr_0
       local.get 4   ; __for_i_2
-      array.get 14   ; u8[]
+      array.get 15   ; u8[]
       ref.cast 4   ; u8
       local.get 1   ; arg 1
       i32.eq
@@ -1361,7 +1363,7 @@ fn 23 std_console$write (u8,string) -> void
       local.get 2   ; buf
       local.get 3   ; sent
       local.get 5   ; $len_9
-      array.slice 14   ; u8[]
+      array.slice 15   ; u8[]
       local.set 6   ; chunk
       local.get 0   ; arg 0
       local.get 6   ; chunk

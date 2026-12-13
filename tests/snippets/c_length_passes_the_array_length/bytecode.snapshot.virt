@@ -9,6 +9,7 @@ type 6 scalar string
 type 7 struct std_core$Buffer {  }
 type 8 scalar i64
 type 9 scalar bool
+type 10 array* 3 2
 string 0 " "
 string 1 "\n"
 string 2 ""

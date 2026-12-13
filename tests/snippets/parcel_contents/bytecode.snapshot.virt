@@ -12,6 +12,7 @@ type 9 array 8
 type 10 scalar bool
 type 11 scalar u64
 type 12 array 2
+type 13 array[1] 2 12
 string 0 "unwrapped: "
 string 1 " scratch: "
 string 2 " batch: "
@@ -36,7 +37,7 @@ fn 1 snippet$first_of_batch () -> ref
   struct.new 2   ; snippet$Gift
   array.new 12 1   ; snippet$Gift[]
   i32.const 0
-  array.get 12   ; snippet$Gift[]
+  array.get 13   ; snippet$Gift[1]
   return
 end
 

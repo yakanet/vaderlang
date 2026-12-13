@@ -72,7 +72,7 @@ typedef vader_box_t (*vader_fn_erased_sig_0_t)(void* env);
 
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[14] = {
+const vader_type_info_t vader_type_info_table[15] = {
 	[2] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$A_t), .slot_size = 8,
 	},
@@ -86,22 +86,26 @@ const vader_type_info_t vader_type_info_table[14] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3u,
 	},
-	[8] = { .slot_size = 1 },
-	[9] = {
+	[8] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3u,
+	},
+	[9] = { .slot_size = 1 },
+	[10] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$B_t), .slot_size = 8,
 	},
-	[10] = {
+	[11] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_std_core$Buffer_t),
 		.slot_size = 8,
 	},
-	[11] = { .slot_size = 1 },
-	[12] = {
+	[12] = { .slot_size = 1 },
+	[13] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 11u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 12u,
 	},
-	[13] = { .slot_size = 8 },
+	[14] = { .slot_size = 8 },
 };
-const size_t vader_type_info_count = 14;
+const size_t vader_type_info_count = 15;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>
@@ -116,7 +120,7 @@ _Static_assert(sizeof(int32_t) == sizeof(int32_t) && (int32_t) 0.5 == 0, "@c(typ
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 static void* vader_host_std_core$Runtime$bytes(vader_string_t a0) {
-	return (void*) vader_string_bytes_view(a0, 12u, 11u);
+	return (void*) vader_string_bytes_view(a0, 13u, 12u);
 }
 
 static int64_t vader_host_system_posix$write$extern_import(int32_t a0, void* a1, uint64_t a2) {
@@ -203,7 +207,7 @@ static void* snippet$A$Widget$pair(void* l0) {
 	l1 = snippet$A$Widget$base(l0);
 	t0 = snippet$A$Widget$base(l0);
 	l2 = vader_chk_add(i32, t0, INT32_C(1));
-	vader_array_t* _a0_arr = vader_array_new(7u, 2u, 7u, 3u);
+	vader_array_t* _a0_arr = vader_array_new(8u, 2u, 7u, 3u);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (int32_t) l2;
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) l1;
 	t1 = (void*) _a0_arr;
@@ -277,7 +281,7 @@ static void* snippet$B$Widget$pair(void* l0) {
 	l1 = snippet$B$Widget$base(l0);
 	t0 = snippet$B$Widget$base(l0);
 	l2 = vader_chk_add(i32, t0, INT32_C(1));
-	vader_array_t* _a0_arr = vader_array_new(7u, 2u, 7u, 3u);
+	vader_array_t* _a0_arr = vader_array_new(8u, 2u, 7u, 3u);
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 1u] = (int32_t) l2;
 	((int32_t*) _a0_arr->buf->slots)[vader_array_offset(_a0_arr) + 0u] = (int32_t) l1;
 	t1 = (void*) _a0_arr;
@@ -313,7 +317,7 @@ static int32_t snippet$main(void) {
 	_a0_obj->f_a = INT32_C(1);
 	l0 = (void*) _a0_obj;
 	vader_struct_snippet$B_t* _a1_obj = (vader_struct_snippet$B_t*) vader_gc_alloc(sizeof(vader_struct_snippet$B_t));
-	vader_obj_header_init(_a1_obj, 9u);
+	vader_obj_header_init(_a1_obj, 10u);
 	_a1_obj->f_b = INT32_C(2);
 	l1 = (void*) _a1_obj;
 	l2 = true;
@@ -378,7 +382,7 @@ static int32_t snippet$main(void) {
 	_a6_obj->f_a = INT32_C(0);
 	l3 = (void*) _a6_obj;
 	vader_struct_snippet$B_t* _a7_obj = (vader_struct_snippet$B_t*) vader_gc_alloc(sizeof(vader_struct_snippet$B_t));
-	vader_obj_header_init(_a7_obj, 9u);
+	vader_obj_header_init(_a7_obj, 10u);
 	_a7_obj->f_b = INT32_C(5);
 	l4 = (void*) _a7_obj;
 	t4 = snippet$A$Widget$above(l0, l3);

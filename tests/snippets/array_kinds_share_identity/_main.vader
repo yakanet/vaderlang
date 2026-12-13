@@ -1,0 +1,33 @@
+// A value of any kind of an array tests as the slice of its elements.
+//
+// A literal is a `u8[3]`, a pushed array a `u8[*]`, a range of it a `u8[]`: each
+// passes `is u8[]`, and a union lists one variant for all three, so a match
+// picks the same arm whatever kind the value was built as.
+
+module "snippet"
+
+import "std/console"
+
+describe :: fn(v: u8[] | string | i32[*]) -> string = match v {
+    is u8[]   -> "bytes ${v.len()}"
+    is string -> "string"
+    is i32[*] -> "ints ${v.len()}"
+}
+
+main :: fn() -> i32 {
+    fixed: u8[3]: [1, 2, 3]
+    grown: u8[*]: [4, 5]
+    grown.push(6)
+    window :: grown[0..<2]
+    println(describe(fixed))
+    println(describe(grown))
+    println(describe(window))
+    println(describe("x"))
+    ints: i32[*]: [7]
+    println(describe(ints))
+    held: u8[] | string: fixed
+    if held is u8[] {
+        println("held as a slice of ${held.len()}")
+    }
+    return 0
+}

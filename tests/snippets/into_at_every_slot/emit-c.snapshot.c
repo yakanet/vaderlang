@@ -151,7 +151,7 @@ static vader_fn_t vader_fn_static___lambda_snippet_0 = {
 static const uint16_t vader_fn_ref_offsets[] = { offsetof(vader_fn_t, env) };
 static const uint16_t vader_array_ref_offsets[] = { offsetof(vader_array_t, buf) };
 
-const vader_type_info_t vader_type_info_table[25] = {
+const vader_type_info_t vader_type_info_table[29] = {
 	[2] = {
 		.kind = VADER_TYPE_KIND_STRUCT, .size = sizeof(vader_struct_snippet$Celsius_t),
 		.slot_size = 8,
@@ -211,18 +211,34 @@ const vader_type_info_t vader_type_info_table[25] = {
 	},
 	[22] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 18u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 4u,
 	},
 	[23] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
-		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 9u,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 18u,
 	},
 	[24] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 18u,
+	},
+	[25] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 9u,
+	},
+	[26] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 9u,
+	},
+	[27] = {
+		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
+		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3u,
+	},
+	[28] = {
 		.kind = VADER_TYPE_KIND_ARRAY, .size = sizeof(vader_array_t), .slot_size = 8,
 		.ref_offsets = vader_array_ref_offsets, .ref_count = 1, .element_tag = 3u,
 	},
 };
-const size_t vader_type_info_count = 25;
+const size_t vader_type_info_count = 29;
 
 /* Headers named by a `CLibrary`: they own the prototypes below. */
 #include <unistd.h>
@@ -427,11 +443,11 @@ static int32_t snippet$main(void) {
 	l1 = ((vader_struct_snippet$Label_t*) ((vader_struct_snippet$Holder_t*) l2)->f_l)->f_text;
 	t1 = concat_3(7u, l1, 6u);
 	std_console$println__string(t1);
-	vader_array_t* _a8_arr = vader_array_new(21u, 0u, 0u, 4u);
+	vader_array_t* _a8_arr = vader_array_new(22u, 0u, 0u, 4u);
 	l2 = (void*) _a8_arr;
-	vader_array_t* _a9_arr = vader_array_new(22u, 0u, 13u, 18u);
+	vader_array_t* _a9_arr = vader_array_new(24u, 0u, 13u, 18u);
 	l3 = (void*) _a9_arr;
-	vader_array_t* _a10_arr = vader_array_new(23u, 0u, 7u, 9u);
+	vader_array_t* _a10_arr = vader_array_new(26u, 0u, 7u, 9u);
 	l4 = (void*) _a10_arr;
 	vader_struct_std_collections$Map__string__AnyObject_t* _a11_obj = (vader_struct_std_collections$Map__string__AnyObject_t*) vader_gc_alloc(sizeof(vader_struct_std_collections$Map__string__AnyObject_t));
 	vader_obj_header_init(_a11_obj, 16u);
@@ -479,7 +495,7 @@ static int32_t snippet$main(void) {
 	l6 = std_core$write_int(l0, l6, l7);
 	t1 = std_core$finish_buffer(l0, l6);
 	std_console$println__string(t1);
-	vader_array_t* _a16_arr = vader_array_new(24u, 0u, 13u, 3u);
+	vader_array_t* _a16_arr = vader_array_new(27u, 0u, 13u, 3u);
 	l0 = (void*) _a16_arr;
 	vader_struct_snippet$Celsius_t* _a17_obj = (vader_struct_snippet$Celsius_t*) vader_gc_alloc(sizeof(vader_struct_snippet$Celsius_t));
 	vader_obj_header_init(_a17_obj, 2u);
@@ -744,7 +760,7 @@ static void std_collections$rehash__string__AnyObject(void* l0, int64_t l1) {
 	} else {
 		l2 = INT64_C(0);
 	}
-	vader_array_t* _a0_arr = vader_array_reserve(23u, (int64_t) l2, 7u, 9u);
+	vader_array_t* _a0_arr = vader_array_reserve(26u, (int64_t) l2, 7u, 9u);
 	l3 = (void*) _a0_arr;
 	l2 = INT64_C(0);
 	vader_array_t* _pc15_hdr = (vader_array_t*) l3;

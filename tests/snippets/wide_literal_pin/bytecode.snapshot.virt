@@ -11,10 +11,12 @@ type 8 scalar u64
 type 9 scalar u8
 type 10 array 9
 type 11 scalar bool
-type 12 struct std_collections$Map__i64__i32 { ekeys:14,evals:15,index:15,mask:5,grow_at:5,size:5,tombs:5 }
-type 13 struct std_collections$Map__i32__i64 { ekeys:15,evals:14,index:15,mask:5,grow_at:5,size:5,tombs:5 }
-type 14 array 5
-type 15 array 3
+type 12 struct std_collections$Map__i64__i32 { ekeys:14,evals:16,index:16,mask:5,grow_at:5,size:5,tombs:5 }
+type 13 struct std_collections$Map__i32__i64 { ekeys:16,evals:14,index:16,mask:5,grow_at:5,size:5,tombs:5 }
+type 14 array* 5 15
+type 15 array 5
+type 16 array* 3 17
+type 17 array 3
 string 0 "face1 read-key:  "
 string 1 "face2 set-value: "
 string 2 "face2 set-key:   "
@@ -67,11 +69,11 @@ fn 2 snippet$main () -> i32
   local $arr_2 ref
   local __off_1 i64
   local $cast_22 i64
-  array.new 14 0   ; i64[]
+  array.new 15 0   ; i64[]
   local.set 0   ; $arr_0
-  array.new 15 0   ; i32[]
+  array.new 17 0   ; i32[]
   local.set 1   ; $arr_1
-  array.new 15 0   ; i32[]
+  array.new 17 0   ; i32[]
   local.set 2   ; $arr_2
   local.get 0   ; $arr_0
   local.get 1   ; $arr_1
@@ -110,11 +112,11 @@ fn 2 snippet$main () -> i32
   local.get 3   ; __off_1
   call 5   ; std_core$finish_buffer
   call 13   ; std_console$println__string
-  array.new 15 0   ; i32[]
+  array.new 17 0   ; i32[]
   local.set 0   ; $arr_0
-  array.new 14 0   ; i64[]
+  array.new 15 0   ; i64[]
   local.set 1   ; $arr_1
-  array.new 15 0   ; i32[]
+  array.new 17 0   ; i32[]
   local.set 2   ; $arr_2
   local.get 0   ; $arr_0
   local.get 1   ; $arr_1
@@ -152,11 +154,11 @@ fn 2 snippet$main () -> i32
   local.get 3   ; __off_1
   call 5   ; std_core$finish_buffer
   call 13   ; std_console$println__string
-  array.new 14 0   ; i64[]
+  array.new 15 0   ; i64[]
   local.set 0   ; $arr_0
-  array.new 15 0   ; i32[]
+  array.new 17 0   ; i32[]
   local.set 1   ; $arr_1
-  array.new 15 0   ; i32[]
+  array.new 17 0   ; i32[]
   local.set 2   ; $arr_2
   local.get 0   ; $arr_0
   local.get 1   ; $arr_1
@@ -595,7 +597,7 @@ fn 20 std_collections$rehash__i32__i64 (ref,i64) -> void
     local.set 2   ; if_res
   end $L0
   local.get 2   ; if_res
-  array.reserve 15   ; i32[]
+  array.reserve 17   ; i32[]
   local.set 3   ; fresh
   i64.const 0
   local.set 2   ; if_res
@@ -713,7 +715,7 @@ fn 21 std_collections$rehash__i64__i32 (ref,i64) -> void
     local.set 2   ; if_res
   end $L0
   local.get 2   ; if_res
-  array.reserve 15   ; i32[]
+  array.reserve 17   ; i32[]
   local.set 3   ; fresh
   i64.const 0
   local.set 2   ; if_res

@@ -18,7 +18,8 @@ type 15 scalar f64
 type 16 scalar bool
 type 17 array 11
 type 18 array 8
-type 19 array 14
+type 19 array* 8 18
+type 20 array 14
 string 0 "div: quot="
 string 1 " rem="
 string 2 "rgba: "
@@ -458,7 +459,7 @@ fn 0 snippet$main () -> i32
     if $L4 void
       local.get 0   ; d
       local.get 3   ; $cast_12
-      array.get 18   ; snippet$Box2[]
+      array.get 19   ; snippet$Box2[*]
       call.import 5   ; snippet$box2_area
       f32.to_f64
       local.set 14   ; $cast_175
@@ -1761,11 +1762,11 @@ fn 20 std_core$power_of_ten (i32) -> (u64,u64)
   local.get 1   ; $cast_4
   i64.checked_mul
   local.set 1   ; $cast_4
-  data.const 0 19   ; pool[0] u64[]
+  data.const 0 20   ; pool[0] u64[]
   local.get 1   ; $cast_4
   load_slot_i64
   local.set 2   ; high
-  data.const 0 19   ; pool[0] u64[]
+  data.const 0 20   ; pool[0] u64[]
   local.set 3   ; $data_const_10
   local.get 1   ; $cast_4
   i64.const 1

@@ -48,8 +48,11 @@ type 45 struct system_posix$Timespec as "struct timespec" headers=<time.h> { tv_
 type 46 scalar u64
 type 47 scalar u32
 type 48 ref std_core$Error
-type 49 array 18
-type 50 fn () -> 1
+type 49 array* 3 20
+type 50 array 18
+type 51 array* 28 27
+type 52 fn () -> 1
+type 53 array* 8 7
 string 0 "vader_rd_café_日本.txt"
 string 1 "/"
 string 2 "write failed: "
@@ -220,7 +223,7 @@ fn 0 snippet$main () -> i32
     if $L3 void
       local.get 2   ; $arr_9
       local.get 11   ; __for_i_4
-      array.get 20   ; string[]
+      array.get 49   ; string[*]
       ref.cast 3   ; string
       local.tee 5   ; $vcall_16
       local.get 0   ; name
@@ -716,9 +719,9 @@ fn 17 std_fs$read_dir (string) -> ref
   local.get 0   ; arg 0
   call 23   ; std_fs$has_nul
   if $L0 void
-    data.const 0 49   ; pool[0] std_io$IOError[]
+    data.const 0 50   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 49 safe   ; std_io$IOError[]
+    array.get 50 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 0   ; arg 0
@@ -748,7 +751,7 @@ fn 17 std_fs$read_dir (string) -> ref
     if $L3 void
       local.get 1   ; listed
       local.get 4   ; __for_i_3
-      array.get 27   ; std_fs$ListedEntry[]
+      array.get 51   ; std_fs$ListedEntry[*]
       struct.get 28 0   ; std_fs$ListedEntry.name
       ref.cast 3   ; string
       local.set 5   ; $field_24
@@ -798,7 +801,7 @@ fn 18 std_fs$read_file_bytes (string,i64) -> ref
   local.get 3   ; __fallback_0
   local.tee 2   ; f
   struct.new 22   ; __defer_env_std_fs_1
-  make_closure 19 50   ; __defer_std_fs_0 fn
+  make_closure 19 52   ; __defer_std_fs_0 fn
   defer.push
   array.new 7 0   ; u8[]
   local.set 3   ; __fallback_0
@@ -926,9 +929,9 @@ fn 20 std_fs$remove (string,ref) -> any
   local.get 0   ; arg 0
   call 23   ; std_fs$has_nul
   if $L0 void
-    data.const 0 49   ; pool[0] std_io$IOError[]
+    data.const 0 50   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 49 safe   ; std_io$IOError[]
+    array.get 50 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 0   ; arg 0
@@ -1032,7 +1035,7 @@ fn 25 std_fs$list_dir (string) -> ref
   end $L0
   local.get 1   ; d
   struct.new 29   ; __defer_env_std_fs_3
-  make_closure 26 50   ; __defer_std_fs_2 fn
+  make_closure 26 52   ; __defer_std_fs_2 fn
   defer.push
   array.new 27 0   ; std_fs$ListedEntry[]
   local.set 2   ; out
@@ -1395,9 +1398,9 @@ fn 36 std_fs$refusal_of (string,ref) -> any
   local.get 0   ; arg 0
   call 23   ; std_fs$has_nul
   if $L0 void
-    data.const 0 49   ; pool[0] std_io$IOError[]
+    data.const 0 50   ; pool[0] std_io$IOError[]
     i64.const 0
-    array.get 49 safe   ; std_io$IOError[]
+    array.get 50 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 1   ; arg 1
@@ -1667,7 +1670,7 @@ fn 41 std_fs$remove_directory (string,ref) -> any
       if $L3 void
         local.get 2   ; __fallback_0
         local.get 5   ; __for_i_3
-        array.get 20   ; string[]
+        array.get 49   ; string[*]
         ref.cast 3   ; string
         local.set 6   ; name
         local.get 0   ; arg 0
@@ -1885,9 +1888,9 @@ fn 49 std_fs$File$std_io$Writer$write (ref,any) -> any
   struct.get 25 1   ; std_fs$File.closed
   ref.cast 6   ; bool
   if $L0 void
-    data.const 1 49   ; pool[1] std_io$IOError[]
+    data.const 1 50   ; pool[1] std_io$IOError[]
     i64.const 0
-    array.get 49 safe   ; std_io$IOError[]
+    array.get 50 safe   ; std_io$IOError[]
     return
   end $L0
   local.get 1   ; arg 1

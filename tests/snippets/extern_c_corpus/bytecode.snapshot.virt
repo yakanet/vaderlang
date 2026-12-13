@@ -6,16 +6,18 @@ type 3 scalar u8
 type 4 scalar u64
 type 5 scalar i64
 type 6 scalar string
-type 7 scalar i32
-type 8 struct __Tuple_i32_string_d0b3dcb6 { _0:7,_1:6 }
-type 9 union any 0,6
-type 10 scalar pointer
-type 11 array 5
-type 12 union any 10,0
-type 13 array 12
-type 14 struct std_core$Buffer {  }
-type 15 array 6
-type 16 scalar bool
+type 7 array* 3 2
+type 8 scalar i32
+type 9 struct __Tuple_i32_string_d0b3dcb6 { _0:8,_1:6 }
+type 10 union any 0,6
+type 11 scalar pointer
+type 12 array 5
+type 13 union any 11,0
+type 14 array 13
+type 15 struct std_core$Buffer {  }
+type 16 array* 6 17
+type 17 array 6
+type 18 scalar bool
 string 0 "fill: "
 string 1 " "
 string 2 "load: "
@@ -37,24 +39,24 @@ string 17 "0"
 string 18 "\n"
 string 19 ""
 string 20 "helper.h"
-import 0 extern :release snippet$release result_type=1 param_types=10 param_c_out= param_by_address= library_headers=helper.h (pointer) -> void
-import 1 extern :released snippet$released result_type=7 library_headers=helper.h () -> i32
-import 2 extern :unload_data snippet$unload_data result_type=1 param_types=10 param_c_out= param_by_address= library_headers=helper.h (pointer) -> void
-import 3 extern :square_of snippet$square_of result_type=7 param_types=7 param_c_out= param_by_address=1 library_headers=helper.h (i32) -> i32
+import 0 extern :release snippet$release result_type=1 param_types=11 param_c_out= param_by_address= library_headers=helper.h (pointer) -> void
+import 1 extern :released snippet$released result_type=8 library_headers=helper.h () -> i32
+import 2 extern :unload_data snippet$unload_data result_type=1 param_types=11 param_c_out= param_by_address= library_headers=helper.h (pointer) -> void
+import 3 extern :square_of snippet$square_of result_type=8 param_types=8 param_c_out= param_by_address=1 library_headers=helper.h (i32) -> i32
 import 4 extern :fill snippet$fill$extern_import result_type=5 param_types=2,4 param_c_out=1,0 param_by_address= library_headers=helper.h (ref,u64) -> i64
-import 5 extern :load_data snippet$load_data$extern_import result_type=12 param_types=6,11 param_c_out=0,1 param_by_address= library_headers=helper.h (string,ref) -> any
-import 6 extern :duplicate snippet$duplicate$extern_import result_type=12 param_types=6 param_c_out= param_by_address= library_headers=helper.h (string) -> any
-import 7 extern :make_name snippet$make_name$extern_import result_type=7 param_types=7,13 param_c_out=0,1 param_by_address= library_headers=helper.h (i32,ref) -> i32
-import 8 extern :lookup_label snippet$lookup_label$extern_import result_type=1 param_types=7,13 param_c_out=0,1 param_by_address= library_headers=helper.h (i32,ref) -> void
-import 9 extern :bump snippet$bump$extern_import result_type=7 param_types=11 param_c_out=1 param_by_address= library_headers=helper.h (ref) -> i32
-import 10 __c_elements_at_u8__ __c_elements_at_u8__ service=c_elements_at result_type=2 param_types=5,5 param_c_out= param_by_address= (i64,i64) -> ref
+import 5 extern :load_data snippet$load_data$extern_import result_type=13 param_types=6,12 param_c_out=0,1 param_by_address= library_headers=helper.h (string,ref) -> any
+import 6 extern :duplicate snippet$duplicate$extern_import result_type=13 param_types=6 param_c_out= param_by_address= library_headers=helper.h (string) -> any
+import 7 extern :make_name snippet$make_name$extern_import result_type=8 param_types=8,14 param_c_out=0,1 param_by_address= library_headers=helper.h (i32,ref) -> i32
+import 8 extern :lookup_label snippet$lookup_label$extern_import result_type=1 param_types=8,14 param_c_out=0,1 param_by_address= library_headers=helper.h (i32,ref) -> void
+import 9 extern :bump snippet$bump$extern_import result_type=8 param_types=12 param_c_out=1 param_by_address= library_headers=helper.h (ref) -> i32
+import 10 __c_elements_at_u8__ __c_elements_at_u8__ service=c_elements_at result_type=7 param_types=5,5 param_c_out= param_by_address= (i64,i64) -> ref
 import 11 __c_string_at __c_string_at service=c_string_at result_type=6 param_types=5 param_c_out= param_by_address= (i64) -> string
 import 12 bytes std_core$Runtime$bytes service=bytes result_type=2 param_types=6 param_c_out= param_by_address= (string) -> ref
-import 13 extern :write system_posix$write$extern_import result_type=5 param_types=7,2,4 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
-import 14 extern :vader_last_errno system_runtime$vader_last_errno result_type=7 result_c_type=int32_t library_headers=vader.h () -> i32
+import 13 extern :write system_posix$write$extern_import result_type=5 param_types=8,2,4 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 14 extern :vader_last_errno system_runtime$vader_last_errno result_type=8 result_c_type=int32_t library_headers=vader.h () -> i32
 import 15 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
 impl 2 std_core$Display
-impl 14 std_core$ByteAccess
+impl 15 std_core$ByteAccess
 export main 6
 
 fn 0 snippet$fill (ref,u64) -> i64
@@ -97,7 +99,7 @@ fn 1 snippet$load_data (string) -> ref
   local count i64
   i32.const 0
   i32.to_i64
-  array.new 11 1   ; i64[]
+  array.new 12 1   ; i64[]
   local.set 1   ; out1
   local.get 0   ; arg 0
   local.get 1   ; out1
@@ -130,13 +132,13 @@ fn 1 snippet$load_data (string) -> ref
       unreachable "`load_data`: `size` is negative"
     else
       local.get 2   ; returned
-      ref.cast 10   ; pointer
+      ref.cast 11   ; pointer
       ref.cast 5   ; i64
       local.get 3   ; count
       call.import 10   ; __c_elements_at_u8__
       local.set 1   ; out1
       local.get 2   ; returned
-      ref.cast 10   ; pointer
+      ref.cast 11   ; pointer
       call.import 2   ; snippet$unload_data
       local.get 1   ; out1
       return
@@ -154,12 +156,12 @@ fn 2 snippet$duplicate (string) -> string
   if $L0 void
   else
     local.get 1   ; returned
-    ref.cast 10   ; pointer
+    ref.cast 11   ; pointer
     ref.cast 5   ; i64
     call.import 11   ; __c_string_at
     local.set 2   ; copied
     local.get 1   ; returned
-    ref.cast 10   ; pointer
+    ref.cast 11   ; pointer
     call.import 0   ; snippet$release
     local.get 2   ; copied
     return
@@ -173,7 +175,7 @@ fn 3 snippet$make_name (i32) -> ref
   local written any
   local copied string
   null.const
-  array.new 13 1   ; union[]
+  array.new 14 1   ; union[]
   local.set 1   ; out1
   local.get 0   ; arg 0
   local.get 1   ; out1
@@ -181,22 +183,22 @@ fn 3 snippet$make_name (i32) -> ref
   local.set 2   ; returned
   local.get 1   ; out1
   i64.const 0
-  array.get 13   ; union[]
+  array.get 14   ; union[]
   local.tee 3   ; written
   type_check 0   ; null
   if $L0 void
   else
     local.get 3   ; written
-    ref.cast 10   ; pointer
+    ref.cast 11   ; pointer
     ref.cast 5   ; i64
     call.import 11   ; __c_string_at
     local.set 4   ; copied
     local.get 3   ; written
-    ref.cast 10   ; pointer
+    ref.cast 11   ; pointer
     call.import 0   ; snippet$release
     local.get 2   ; returned
     local.get 4   ; copied
-    struct.new 8   ; __Tuple_i32_string_d0b3dcb6
+    struct.new 9   ; __Tuple_i32_string_d0b3dcb6
     return
   end $L0
   unreachable "`make_name` wrote NULL to `name`, which its declaration does not allow"
@@ -206,14 +208,14 @@ fn 4 snippet$lookup_label (i32) -> any
   local out1 ref
   local written any
   null.const
-  array.new 13 1   ; union[]
+  array.new 14 1   ; union[]
   local.set 1   ; out1
   local.get 0   ; arg 0
   local.get 1   ; out1
   call.import 8   ; snippet$lookup_label$extern_import
   local.get 1   ; out1
   i64.const 0
-  array.get 13   ; union[]
+  array.get 14   ; union[]
   local.tee 2   ; written
   type_check 0   ; null
   if $L0 void
@@ -221,7 +223,7 @@ fn 4 snippet$lookup_label (i32) -> any
     return
   end $L0
   local.get 2   ; written
-  ref.cast 10   ; pointer
+  ref.cast 11   ; pointer
   ref.cast 5   ; i64
   call.import 11   ; __c_string_at
   retag 6   ; string
@@ -234,7 +236,7 @@ fn 5 snippet$bump (i32) -> (i32,i32)
   local $cast_8 i32
   local.get 0   ; arg 0
   i32.to_i64
-  array.new 11 1   ; i64[]
+  array.new 12 1   ; i64[]
   local.tee 1   ; out0
   call.import 9   ; snippet$bump$extern_import
   local.set 2   ; returned
@@ -319,11 +321,11 @@ fn 6 snippet$main () -> i32
   i32.const 7
   call 3   ; snippet$make_name
   local.tee 4   ; __buf_2
-  struct.get 8 0   ; __Tuple_i32_string_d0b3dcb6._0
-  ref.cast 7   ; i32
+  struct.get 9 0   ; __Tuple_i32_string_d0b3dcb6._0
+  ref.cast 8   ; i32
   local.set 5   ; code
   local.get 4   ; __buf_2
-  struct.get 8 1   ; __Tuple_i32_string_d0b3dcb6._1
+  struct.get 9 1   ; __Tuple_i32_string_d0b3dcb6._1
   ref.cast 6   ; string
   local.tee 2   ; __p_1
   string.byte_len
@@ -677,7 +679,7 @@ fn 11 std_core$$array$Display$to_string__u8 (ref) -> string
   local $call_16 i64
   local.get 0   ; arg 0
   array.len
-  array.reserve 15   ; string[]
+  array.reserve 17   ; string[]
   local.set 1   ; parts
   i64.const 2
   local.set 2   ; size
@@ -762,7 +764,7 @@ fn 11 std_core$$array$Display$to_string__u8 (ref) -> string
       end $L5
       local.get 1   ; parts
       local.get 4   ; __for_len_1
-      array.get 15   ; string[]
+      array.get 16   ; string[*]
       ref.cast 6   ; string
       local.set 6   ; part
       local.get 3   ; __for_arr_0

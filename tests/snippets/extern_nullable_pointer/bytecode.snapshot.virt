@@ -17,6 +17,8 @@ type 14 struct std_core$Buffer {  }
 type 15 scalar u8
 type 16 array 15
 type 17 scalar u64
+type 18 array* 2 8
+type 19 array* 5 12
 string 0 "null"
 string 1 "anchor"
 string 2 "other"
@@ -209,13 +211,13 @@ fn 2 snippet$main () -> i32
   call.import 4   ; snippet$fill_pointers
   local.get 1   ; __buf_0
   i32.const 0
-  array.get 8   ; union[]
+  array.get 18   ; union[*]
   local.get 0   ; a
   call 0   ; snippet$describe
   local.set 8   ; $call_55
   local.get 1   ; __buf_0
   i32.const 1
-  array.get 8   ; union[]
+  array.get 18   ; union[*]
   local.get 0   ; a
   call 0   ; snippet$describe
   local.set 9   ; $call_59
@@ -233,13 +235,13 @@ fn 2 snippet$main () -> i32
   call.import 5   ; snippet$fill_handles
   local.get 1   ; __buf_0
   i32.const 0
-  array.get 12   ; union[]
+  array.get 19   ; union[*]
   local.get 0   ; a
   call 1   ; snippet$describe_handle
   local.set 8   ; $call_55
   local.get 1   ; __buf_0
   i32.const 1
-  array.get 12   ; union[]
+  array.get 19   ; union[*]
   local.get 0   ; a
   call 1   ; snippet$describe_handle
   local.set 9   ; $call_59

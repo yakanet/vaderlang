@@ -14,21 +14,22 @@ type 11 union ref 8,12
 type 12 struct std_core$Stop {  }
 type 13 array 14
 type 14 scalar u8
-type 15 struct std_core$Buffer {  }
-type 16 union any 17,1
-type 17 struct std_io$IOError { msg:3,kind:14,code:2 }
-type 18 union any 0,3
-type 19 union any 20,1
-type 20 ref std_core$Error
-type 21 scalar u64
-type 22 fn (8,8) -> 6
-type 23 array 24
-type 24 ref obj
-type 25 fn (24,24) -> 6
-type 26 union ref 27,0
-type 27 struct __Tuple_string_string_66940ed4 { _0:3,_1:3 }
-type 28 array 12
-type 29 ref std_core$Iterator
+type 15 array* 8 7
+type 16 struct std_core$Buffer {  }
+type 17 union any 18,1
+type 18 struct std_io$IOError { msg:3,kind:14,code:2 }
+type 19 union any 0,3
+type 20 union any 21,1
+type 21 ref std_core$Error
+type 22 scalar u64
+type 23 fn (8,8) -> 6
+type 24 array 25
+type 25 ref obj
+type 26 fn (25,25) -> 6
+type 27 union ref 28,0
+type 28 struct __Tuple_string_string_66940ed4 { _0:3,_1:3 }
+type 29 array 12
+type 30 ref std_core$Iterator
 string 0 "VADER_SNIPPET_ENV"
 string 1 "first"
 string 2 "été"
@@ -97,17 +98,17 @@ import 0 bytes std_core$Runtime$bytes service=bytes result_type=13 param_types=3
 import 1 panic std_core$Runtime$panic service=panic result_type=1 param_types=3 param_c_out= param_by_address= (string) -> void
 import 2 extern :setenv system_posix$setenv result_type=2 param_types=3,3,2 param_c_out= param_by_address= library_headers=<stdlib.h> (string,string,i32) -> i32
 import 3 extern :unsetenv system_posix$unsetenv result_type=2 param_types=3 param_c_out= param_by_address= library_headers=<stdlib.h> (string) -> i32
-import 4 extern :write system_posix$write$extern_import result_type=5 param_types=2,13,21 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
+import 4 extern :write system_posix$write$extern_import result_type=5 param_types=2,13,22 param_c_out= param_by_address= param_c_types=,,size_t result_c_type=ssize_t library_headers=<unistd.h> (i32,ref,u64) -> i64
 import 5 extern :vader_last_errno system_runtime$vader_last_errno result_type=2 result_c_type=int32_t library_headers=vader.h () -> i32
 import 6 extern :vader_end_on_broken_pipe system_runtime$vader_end_on_broken_pipe result_type=1 library_headers=vader.h () -> void
-import 7 extern :vader_environ_entry system_runtime$vader_environ_entry result_type=18 param_types=5 param_c_out= param_by_address= param_c_types=int64_t library_headers=vader.h (i64) -> any
-import 8 extern :getenv system_libc$getenv result_type=18 param_types=3 param_c_out= param_by_address= library_headers=<stdio.h>,<stdlib.h> (string) -> any
+import 7 extern :vader_environ_entry system_runtime$vader_environ_entry result_type=19 param_types=5 param_c_out= param_by_address= param_c_types=int64_t library_headers=vader.h (i64) -> any
+import 8 extern :getenv system_libc$getenv result_type=19 param_types=3 param_c_out= param_by_address= library_headers=<stdio.h>,<stdlib.h> (string) -> any
 impl 7 std_core$Into
 impl 10 std_core$Iterator
-impl 17 std_core$Error
-impl 15 std_core$ByteAccess
+impl 18 std_core$Error
+impl 16 std_core$ByteAccess
 vtable std_core$Iterator.next 10 6
-vtable std_core$Error.message 17 29
+vtable std_core$Error.message 18 29
 export main 0
 
 fn 0 snippet$main () -> i32
@@ -156,7 +157,7 @@ fn 0 snippet$main () -> i32
     if $L2 void
       local.get 3   ; __for_arr_1
       local.get 5   ; __for_i_3
-      array.get 7   ; std_env$EnvVar[]
+      array.get 15   ; std_env$EnvVar[*]
       local.tee 6   ; v
       struct.get 8 0   ; std_env$EnvVar.name
       ref.cast 3   ; string
@@ -223,11 +224,11 @@ fn 0 snippet$main () -> i32
   string.const 11   ; "x"
   call 13   ; std_env$set_env
   local.tee 2   ; __fallback_0
-  type_check 17   ; std_io$IOError
+  type_check 18   ; std_io$IOError
   if $L6 void
     local.get 2   ; __fallback_0
-    ref.cast 17   ; std_io$IOError
-    struct.get 17 1   ; std_io$IOError.kind
+    ref.cast 18   ; std_io$IOError
+    struct.get 18 1   ; std_io$IOError.kind
     call 30   ; std_io$IOErrorKind$std_core$Display$to_string
     local.set 0   ; name
     string.const 12   ; "refused: "
@@ -560,9 +561,9 @@ fn 6 std_core$__gen_state_std_core_0$Iterator$next (ref) -> ref
           i32.eq
           if $L7 void
           else
-            data.const 0 28   ; pool[0] std_core$Stop[]
+            data.const 0 29   ; pool[0] std_core$Stop[]
             i64.const 0
-            array.get 28 safe   ; std_core$Stop[]
+            array.get 29 safe   ; std_core$Stop[]
             return
           end $L7
           local.get 0   ; arg 0
@@ -818,7 +819,7 @@ fn 15 std_env$env_vars () -> ref
       end $L2
       local.get 5   ; __fallback_1
       local.tee 4   ; parts
-      struct.get 27 0   ; __Tuple_string_string_66940ed4._0
+      struct.get 28 0   ; __Tuple_string_string_66940ed4._0
       ref.cast 3   ; string
       string.const 6   ; ""
       string.ne
@@ -827,11 +828,11 @@ fn 15 std_env$env_vars () -> ref
         br $L0
       end $L3
       local.get 4   ; parts
-      struct.get 27 0   ; __Tuple_string_string_66940ed4._0
+      struct.get 28 0   ; __Tuple_string_string_66940ed4._0
       ref.cast 3   ; string
       local.set 6   ; $field_20
       local.get 4   ; parts
-      struct.get 27 1   ; __Tuple_string_string_66940ed4._1
+      struct.get 28 1   ; __Tuple_string_string_66940ed4._1
       ref.cast 3   ; string
       local.set 7   ; $field_21
       local.get 6   ; $field_20
@@ -847,7 +848,7 @@ fn 15 std_env$env_vars () -> ref
   local.get 0   ; vars
   call 5   ; std_core$$array$Into$into__std_env_EnvVar
   local.set 3   ; __fallback_0
-  fn.ref 21 22   ; std_env$by_name fn
+  fn.ref 21 23   ; std_env$by_name fn
   local.set 0   ; vars
   local.get 3   ; __fallback_0
   local.get 0   ; vars
@@ -907,7 +908,7 @@ fn 18 std_env$invalid_variable (string) -> ref
   call 1   ; concat_2
   i32.const 10
   i32.const 0
-  struct.new 17   ; std_io$IOError
+  struct.new 18   ; std_io$IOError
   return
 end
 
@@ -995,7 +996,7 @@ fn 26 std_io$classified_error (string,u8,i32) -> ref
   call 28   ; std_io$describe_io_error_kind
   local.get 1   ; arg 1
   local.get 2   ; arg 2
-  struct.new 17   ; std_io$IOError
+  struct.new 18   ; std_io$IOError
   return
 end
 
@@ -1336,7 +1337,7 @@ end
 
 fn 29 std_io$IOError$std_core$Error$message (ref) -> string
   local.get 0   ; arg 0
-  struct.get 17 0   ; std_io$IOError.msg
+  struct.get 18 0   ; std_io$IOError.msg
   ref.cast 3   ; string
   return
 end
@@ -1519,7 +1520,7 @@ end
 fn 31 std_testing$assert_succeeds (any) -> void
   local $vcall_4 string
   local.get 0   ; arg 0
-  type_check 20   ; ref std_core$Error
+  type_check 21   ; ref std_core$Error
   if $L0 void
   else
     return
@@ -1636,12 +1637,12 @@ fn 34 std_sort$merge_sort_range__AnyObject (ref,ref,i64,i64,ref) -> void
     if $L3 void
       local.get 0   ; arg 0
       local.get 6   ; i
-      array.get 23   ; ref obj[]
+      array.get 24   ; ref obj[]
       local.set 7   ; $idx_17
       local.get 1   ; arg 1
       local.get 6   ; i
       local.get 7   ; $idx_17
-      array.set 23   ; ref obj[]
+      array.set 24   ; ref obj[]
       local.get 6   ; i
       i64.const 1
       i64.add
@@ -1666,12 +1667,12 @@ fn 34 std_sort$merge_sort_range__AnyObject (ref,ref,i64,i64,ref) -> void
       if $L6 void
         local.get 1   ; arg 1
         local.get 8   ; b
-        array.get 23   ; ref obj[]
+        array.get 24   ; ref obj[]
         local.set 7   ; $idx_17
         local.get 0   ; arg 0
         local.get 9   ; k
         local.get 7   ; $idx_17
-        array.set 23   ; ref obj[]
+        array.set 24   ; ref obj[]
         local.get 8   ; b
         i64.const 1
         i64.checked_add
@@ -1683,12 +1684,12 @@ fn 34 std_sort$merge_sort_range__AnyObject (ref,ref,i64,i64,ref) -> void
         if $L7 void
           local.get 1   ; arg 1
           local.get 6   ; i
-          array.get 23   ; ref obj[]
+          array.get 24   ; ref obj[]
           local.set 10   ; $idx_29
           local.get 0   ; arg 0
           local.get 9   ; k
           local.get 10   ; $idx_29
-          array.set 23   ; ref obj[]
+          array.set 24   ; ref obj[]
           local.get 6   ; i
           i64.const 1
           i64.checked_add
@@ -1696,25 +1697,25 @@ fn 34 std_sort$merge_sort_range__AnyObject (ref,ref,i64,i64,ref) -> void
         else
           local.get 1   ; arg 1
           local.get 8   ; b
-          array.get 23   ; ref obj[]
+          array.get 24   ; ref obj[]
           local.set 11   ; $idx_32
           local.get 1   ; arg 1
           local.get 6   ; i
-          array.get 23   ; ref obj[]
+          array.get 24   ; ref obj[]
           local.set 12   ; $idx_33
           local.get 11   ; $idx_32
           local.get 12   ; $idx_33
           local.get 4   ; arg 4
-          call.indirect 25   ; fn
+          call.indirect 26   ; fn
           if $L8 void
             local.get 1   ; arg 1
             local.get 8   ; b
-            array.get 23   ; ref obj[]
+            array.get 24   ; ref obj[]
             local.set 13   ; $idx_35
             local.get 0   ; arg 0
             local.get 9   ; k
             local.get 13   ; $idx_35
-            array.set 23   ; ref obj[]
+            array.set 24   ; ref obj[]
             local.get 8   ; b
             i64.const 1
             i64.checked_add
@@ -1722,12 +1723,12 @@ fn 34 std_sort$merge_sort_range__AnyObject (ref,ref,i64,i64,ref) -> void
           else
             local.get 1   ; arg 1
             local.get 6   ; i
-            array.get 23   ; ref obj[]
+            array.get 24   ; ref obj[]
             local.set 14   ; $idx_38
             local.get 0   ; arg 0
             local.get 9   ; k
             local.get 14   ; $idx_38
-            array.set 23   ; ref obj[]
+            array.set 24   ; ref obj[]
             local.get 6   ; i
             i64.const 1
             i64.checked_add
@@ -1764,7 +1765,7 @@ fn 35 std_sort$insertion_sort_range__AnyObject (ref,i64,i64,ref) -> void
     if $L1 void
       local.get 0   ; arg 0
       local.get 4   ; i
-      array.get 23   ; ref obj[]
+      array.get 24   ; ref obj[]
       local.set 5   ; x
       local.get 4   ; i
       local.set 6   ; j
@@ -1780,12 +1781,12 @@ fn 35 std_sort$insertion_sort_range__AnyObject (ref,i64,i64,ref) -> void
             local.set 7   ; $sub_checked_13
             local.get 0   ; arg 0
             local.get 7   ; $sub_checked_13
-            array.get 23   ; ref obj[]
+            array.get 24   ; ref obj[]
             local.set 8   ; $idx_14
             local.get 5   ; x
             local.get 8   ; $idx_14
             local.get 3   ; arg 3
-            call.indirect 25   ; fn
+            call.indirect 26   ; fn
             if $L5 void
             else
               br $L2
@@ -1796,12 +1797,12 @@ fn 35 std_sort$insertion_sort_range__AnyObject (ref,i64,i64,ref) -> void
             local.set 9   ; $sub_checked_17
             local.get 0   ; arg 0
             local.get 9   ; $sub_checked_17
-            array.get 23   ; ref obj[]
+            array.get 24   ; ref obj[]
             local.set 10   ; $idx_18
             local.get 0   ; arg 0
             local.get 6   ; j
             local.get 10   ; $idx_18
-            array.set 23   ; ref obj[]
+            array.set 24   ; ref obj[]
             local.get 6   ; j
             i64.const 1
             i64.checked_sub
@@ -1813,7 +1814,7 @@ fn 35 std_sort$insertion_sort_range__AnyObject (ref,i64,i64,ref) -> void
       local.get 0   ; arg 0
       local.get 6   ; j
       local.get 5   ; x
-      array.set 23   ; ref obj[]
+      array.set 24   ; ref obj[]
       local.get 4   ; i
       i64.const 1
       i64.add
@@ -1874,7 +1875,7 @@ fn 37 std_string$cut_at (string,any,string) -> ref
     local.set 6   ; $call_12
     local.get 4   ; $call_7
     local.get 6   ; $call_12
-    struct.new 27   ; __Tuple_string_string_66940ed4
+    struct.new 28   ; __Tuple_string_string_66940ed4
     return
   end $L0
   null.const
