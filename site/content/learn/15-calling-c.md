@@ -173,7 +173,7 @@ A struct marked `@c_struct` mirrors a C struct, field by field, by name. It cros
 LIBC: CLibrary: CLibrary { .headers = ["<stdlib.h>"] }
 
 // typedef struct { int quot; int rem; } div_t;
-@c_struct(name = "div_t")
+@c_struct(LIBC, "div_t")
 Division :: struct {
     quot: i32
     rem:  i32

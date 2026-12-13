@@ -1,0 +1,2 @@
+[7:1] error[C4020] the library of an `@extern` or a `@c_struct` lists no header: `PROCESS`, which `c_abs` names: add the header declaring `abs` to its `headers`
+[8:1] error[C4020] the library of an `@extern` or a `@c_struct` lists no header: `TYPES`, which `Division` names: add the header declaring `div_t` to its `headers`

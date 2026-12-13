@@ -87,7 +87,15 @@
             "name": "c_struct",
             "args": [
               {
-                "name": "name",
+                "name": null,
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "PROCESS"
+                },
+                "spread": false
+              },
+              {
+                "name": null,
                 "value": {
                   "kind": "StringLitExpr",
                   "parts": [
@@ -149,7 +157,16 @@
         "decorators": [
           {
             "name": "c_struct",
-            "args": []
+            "args": [
+              {
+                "name": null,
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "PROCESS"
+                },
+                "spread": false
+              }
+            ]
           }
         ]
       },
@@ -181,7 +198,16 @@
         "decorators": [
           {
             "name": "c_struct",
-            "args": []
+            "args": [
+              {
+                "name": null,
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "PROCESS"
+                },
+                "spread": false
+              }
+            ]
           }
         ]
       },
@@ -213,7 +239,16 @@
         "decorators": [
           {
             "name": "c_struct",
-            "args": []
+            "args": [
+              {
+                "name": null,
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "PROCESS"
+                },
+                "spread": false
+              }
+            ]
           }
         ]
       },
@@ -272,7 +307,16 @@
         "decorators": [
           {
             "name": "c_struct",
-            "args": []
+            "args": [
+              {
+                "name": null,
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "PROCESS"
+                },
+                "spread": false
+              }
+            ]
           }
         ]
       },

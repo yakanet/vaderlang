@@ -21,13 +21,13 @@ import "std/console"
 
 PROCESS :: CLibrary { .headers = ["<stdlib.h>", "helper.h"] }
 
-@c_struct(name = "div_t")
+@c_struct(PROCESS, "div_t")
 Div :: struct {
     quot: i32
     rem: i32
 }
 
-@c_struct
+@c_struct(PROCESS)
 Rgba :: struct {
     r: u8
     g: u8
@@ -35,19 +35,19 @@ Rgba :: struct {
     a: u8
 }
 
-@c_struct
+@c_struct(PROCESS)
 Vec2 :: struct {
     x: f32
     y: f32
 }
 
-@c_struct
+@c_struct(PROCESS)
 Box2 :: struct {
     origin: Vec2
     extent: Vec2
 }
 
-@c_struct
+@c_struct(PROCESS)
 Texture :: struct {
     id: u32
     width: i32

@@ -38,8 +38,8 @@ type 35 struct images_ppm$PpmError { msg:3 }
 type 36 union ref 33,35
 type 37 scalar u32
 type 38 struct images_ppm$ScanInt { value:37,pos:5,found:7 }
-type 39 struct system_posix$Timespec as "struct timespec" { tv_sec:5,tv_nsec:5 }
-type 40 struct system_posix$LinuxX86Stat as "struct stat" { st_dev:6,st_ino:6,st_nlink:6,st_mode:37,st_uid:37,st_gid:37,st_rdev:6,st_size:5,st_blksize:5,st_blocks:5,st_atim:39,st_mtim:39 }
+type 39 struct system_posix$Timespec as "struct timespec" headers=<time.h> { tv_sec:5,tv_nsec:5 }
+type 40 struct system_posix$LinuxX86Stat as "struct stat" headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> { st_dev:6,st_ino:6,st_nlink:6,st_mode:37,st_uid:37,st_gid:37,st_rdev:6,st_size:5,st_blksize:5,st_blocks:5,st_atim:39,st_mtim:39 }
 type 41 ref std_core$Error
 type 42 fn () -> 1
 type 43 array 19

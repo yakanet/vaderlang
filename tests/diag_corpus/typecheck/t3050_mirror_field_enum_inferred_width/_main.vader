@@ -10,7 +10,7 @@ Mode :: enum {
     Loud,
 }
 
-@c_struct(name = "struct reply")
+@c_struct(PROCESS, "struct reply")
 Reply :: struct { mode: Mode, n: i32 }
 
 @extern(PROCESS) send :: fn(@c(.Reads) r: Reply) -> i32

@@ -15,7 +15,7 @@
   expr 11:12    StructLitExpr  :: CLibrary
   expr 11:34    SeqLitExpr     :: string[]
   expr 11:35    StringLitExpr  :: string
-  expr 15:18    StringLitExpr  :: string
+  expr 15:20    StringLitExpr  :: string
   expr 29:35    DotVariantExpr :: CAccess
   expr 32:20    DotVariantExpr :: CAccess
   expr 35:21    DotVariantExpr :: CAccess

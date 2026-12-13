@@ -798,7 +798,7 @@ written_as_pointer_at :: fn(f: CFunction, i: i64) -> bool =
 mirror_text :: fn(t: Translator, key: string) -> string {
     record :: t.header.records[key] else return ""
     sb :: StringBuilder {}
-    sb.append("@c_struct(name = \"${c_spelling(t, key)}\")\n")
+    sb.append("@c_struct(${t.library}, \"${c_spelling(t, key)}\")\n")
     sb.append("export ${type_name(t, key)} :: struct {\n")
     width :: record.fields.map(f -> f.name.byte_len()).fold(0, (a, b) -> if a > b { a } else { b })
     for f in record.fields {
@@ -1083,7 +1083,7 @@ test_translate_a_struct_left_unmirrored_notes_no_mirror_of_its_fields :: fn() ->
 @test
 test_translate_a_mirror_names_its_c_type :: fn() -> void {
     text :: mirror_text(sample_translator(), "struct point")
-    assert(text.starts_with("@c_struct(name = \"struct point\")\n"), text)
+    assert(text.starts_with("@c_struct(LIB, \"struct point\")\n"), text)
 }
 
 @test

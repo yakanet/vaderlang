@@ -505,7 +505,8 @@ too, which the bytecode emitter sets once every struct is reserved
 and calls the foreign symbol, declared by the headers of its `CLibrary`, which
 lists at least one (`vader/front/comptime/extern_headers.vader`). A
 `@c_struct` mirror is copied field by field, by name, into a real C struct, so `cc`
-takes every offset from the header.
+takes every offset from the header that its own `CLibrary` lists, checked the same
+way.
 
 `_Static_assert` lines in the generated C pin each mirrored field's width, offset
 and, for an integer, signedness to the C field of that name, and each `@c(type = ...)` to

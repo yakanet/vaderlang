@@ -31,7 +31,7 @@ type 28 union any 5,18
 type 29 union any 26,11,18,27
 type 30 union ref 18,31
 type 31 struct std_fs$StatRecord { kind:8,permissions:5,size:5,modification_time:5 }
-type 32 struct system_posix$LinuxX86Stat as "struct stat" { st_dev:46,st_ino:46,st_nlink:46,st_mode:47,st_uid:47,st_gid:47,st_rdev:46,st_size:5,st_blksize:5,st_blocks:5,st_atim:45,st_mtim:45 }
+type 32 struct system_posix$LinuxX86Stat as "struct stat" headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> { st_dev:46,st_ino:46,st_nlink:46,st_mode:47,st_uid:47,st_gid:47,st_rdev:46,st_size:5,st_blksize:5,st_blocks:5,st_atim:45,st_mtim:45 }
 type 33 union ref 18,34
 type 34 array 3
 type 35 union ref 18,36
@@ -44,7 +44,7 @@ type 41 struct std_fs$WasiRead { bytes:14,done:15 }
 type 42 union ref 11,0
 type 43 union any 44,0
 type 44 nominal system_posix$Dirent pointer
-type 45 struct system_posix$Timespec as "struct timespec" { tv_sec:5,tv_nsec:5 }
+type 45 struct system_posix$Timespec as "struct timespec" headers=<time.h> { tv_sec:5,tv_nsec:5 }
 type 46 scalar u64
 type 47 scalar u32
 type 48 ref std_core$Error

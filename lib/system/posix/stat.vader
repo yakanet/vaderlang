@@ -11,7 +11,7 @@
 module "system/posix"
 
 /// `struct stat` on Darwin, up to `st_size`.
-@c_struct(name = "struct stat")
+@c_struct(FILE_SYSTEM, "struct stat")
 export DarwinStat :: struct {
     st_dev: i32 = 0
     st_mode: u16 = 0
@@ -28,7 +28,7 @@ export DarwinStat :: struct {
 }
 
 /// `struct stat` on Linux x86_64, up to `st_mtim`.
-@c_struct(name = "struct stat")
+@c_struct(FILE_SYSTEM, "struct stat")
 export LinuxX86Stat :: struct {
     st_dev: u64 = 0
     st_ino: u64 = 0
@@ -47,7 +47,7 @@ export LinuxX86Stat :: struct {
 /// `struct stat` on Linux arm64, the generic layout, up to `st_mtim`. The padding
 /// after `st_rdev` is named, since a mirror field matches its member by name, and
 /// the name is glibc's: musl calls it `__pad`.
-@c_struct(name = "struct stat")
+@c_struct(FILE_SYSTEM, "struct stat")
 export LinuxArm64Stat :: struct {
     st_dev: u64 = 0
     st_ino: u64 = 0

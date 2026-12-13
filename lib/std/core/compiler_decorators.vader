@@ -193,7 +193,7 @@ export c_refused :: decorator(.Function) {
 export c_struct :: decorator(.Struct) {
     /// The library whose `headers` declare the C type: a call of another library
     /// may cross the mirror too, and the native build reads the type there.
-    from: CLibrary = CLibrary { .name = "" }
+    from: CLibrary
     /// The C type, the struct's own name when left out.
     name: string = ""
 }

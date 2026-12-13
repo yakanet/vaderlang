@@ -5,7 +5,7 @@ module "snippet"
 
 PROCESS :: CLibrary { .headers = ["helper.h"] }
 
-@c_struct(name = "struct pair")
+@c_struct(PROCESS, "struct pair")
 Pair :: struct { a: i32, b: i32 }
 
 @extern(PROCESS) fill :: fn(@c(.Writes, type = "struct other") p: Pair) -> void

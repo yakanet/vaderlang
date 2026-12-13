@@ -10,7 +10,7 @@
   expr 12:34    SeqLitExpr     :: string[]
   expr 12:35    StringLitExpr  :: string
   expr 12:49    StringLitExpr  :: string
-  expr 15:18    StringLitExpr  :: string
+  expr 15:20    StringLitExpr  :: string
   expr 21:18    StringLitExpr  :: string
   expr 23:36    DotVariantExpr :: CAccess
   expr 26:10    StructLitExpr  :: Div

@@ -91,7 +91,7 @@
   expr 22:34    SeqLitExpr     :: string[]
   expr 22:35    StringLitExpr  :: string
   expr 22:49    StringLitExpr  :: string
-  expr 24:18    StringLitExpr  :: string
+  expr 24:20    StringLitExpr  :: string
   expr 59:18    StringLitExpr  :: string
   expr 84:10    CallExpr       :: Div
   expr 84:10    IdentExpr      :: fn(i32, i32) -> Div

@@ -3,7 +3,7 @@ type 0 scalar null
 type 1 scalar void
 type 2 scalar i32
 type 3 struct std_core$CResource resource { address:7,freed:11,lent:11 }
-type 4 struct snippet$Order as "order" { number:2,given:5,made:5 }
+type 4 struct snippet$Order as "order" headers=helper.h { number:2,given:5,made:5 }
 type 5 union ref 0,3
 type 6 scalar string
 type 7 union any 8,0

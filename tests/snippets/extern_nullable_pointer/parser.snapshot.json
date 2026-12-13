@@ -95,7 +95,16 @@
         "decorators": [
           {
             "name": "c_struct",
-            "args": []
+            "args": [
+              {
+                "name": null,
+                "value": {
+                  "kind": "IdentExpr",
+                  "name": "PROCESS"
+                },
+                "spread": false
+              }
+            ]
           }
         ]
       },

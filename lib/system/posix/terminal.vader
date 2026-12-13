@@ -49,7 +49,7 @@ export tcsetattr :: fn(fd: i32, optional_actions: i32, termios_p: u8[]) -> i32
 export cfmakeraw :: fn(@c(.Writes) termios_p: u8[]) -> void
 
 /// `struct winsize`: the terminal size `TIOCGWINSZ` fills in.
-@c_struct(name = "struct winsize")
+@c_struct(TERMINAL, "struct winsize")
 export Winsize :: struct {
     ws_row:    u16 = 0
     ws_col:    u16 = 0

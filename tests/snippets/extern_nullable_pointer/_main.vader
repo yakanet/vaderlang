@@ -15,7 +15,7 @@ PROCESS :: CLibrary { .headers = ["helper.h"] }
 
 Handle :: CPointer
 
-@c_struct
+@c_struct(PROCESS)
 Slot :: struct {
     handle: Handle | null
     tag:    i32

@@ -1,0 +1,39 @@
+// C4020: `PROCESS` lists no header, so nothing would hold `c_abs` and `c_llabs`
+// to the prototypes C declares. It is reported once, on the constant. `TYPES`
+// lists none either, so nothing declares the C type `div_t` mirrors. `LIBC`
+// lists one, and its `@extern` and its mirror pass.
+module "snippet"
+
+PROCESS :: CLibrary {}
+TYPES   :: CLibrary {}
+LIBC    :: CLibrary { .headers = ["<stdlib.h>"] }
+
+@extern(PROCESS, "abs")
+c_abs :: fn(x: i32) -> i32
+
+@extern(PROCESS, "llabs")
+c_llabs :: fn(x: i64) -> i64
+
+@extern(LIBC, "labs")
+c_labs :: fn(x: i64) -> i64
+
+@c_struct(TYPES, "div_t")
+Division :: struct {
+    quot: i32
+    rem:  i32
+}
+
+@c_struct(LIBC, "ldiv_t")
+LongDivision :: struct {
+    quot: i64
+    rem:  i64
+}
+
+@extern(LIBC, "div")
+c_div :: fn(numerator: i32, denominator: i32) -> Division
+
+@extern(LIBC, "ldiv")
+c_ldiv :: fn(numerator: i64, denominator: i64) -> LongDivision
+
+main :: fn() -> i32 = c_abs(-1) + i32(c_llabs(-2)) + i32(c_labs(-3)) + c_div(7, 2).quot
+    + i32(c_ldiv(7, 2).rem)

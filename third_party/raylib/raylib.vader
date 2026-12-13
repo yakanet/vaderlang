@@ -46,7 +46,7 @@ export RAYLIB: CLibrary: CLibrary {
 // ---- types ----------------------------------------------------------------
 
 /// An RGBA colour, 8 bits per channel.
-@c_struct
+@c_struct(RAYLIB)
 export Color :: struct {
     r: u8 = 0
     g: u8 = 0
@@ -55,14 +55,14 @@ export Color :: struct {
 }
 
 /// A point or a vector on the screen, in pixels.
-@c_struct
+@c_struct(RAYLIB)
 export Vector2 :: struct {
     x: f32 = 0.0
     y: f32 = 0.0
 }
 
 /// A point or a vector in 3D space.
-@c_struct
+@c_struct(RAYLIB)
 export Vector3 :: struct {
     x: f32 = 0.0
     y: f32 = 0.0
@@ -70,7 +70,7 @@ export Vector3 :: struct {
 }
 
 /// A rectangle on the screen or in a texture, in pixels.
-@c_struct
+@c_struct(RAYLIB)
 export Rectangle :: struct {
     x: f32 = 0.0
     y: f32 = 0.0
@@ -79,7 +79,7 @@ export Rectangle :: struct {
 }
 
 /// A texture in GPU memory. Read `width` and `height`; the rest is raylib's.
-@c_struct
+@c_struct(RAYLIB)
 export Texture :: struct {
     /// OpenGL texture id, 0 when loading failed.
     id: u32 = 0
@@ -96,7 +96,7 @@ export Texture2D :: Texture
 
 /// An image in CPU memory, decoded and not yet on the GPU. raylib owns its
 /// pixels until `UnloadImage`.
-@c_struct
+@c_struct(RAYLIB)
 export Image :: struct {
     data: CPointer | null = null
     width: i32 = 0
@@ -107,7 +107,7 @@ export Image :: struct {
 
 /// Audio samples in CPU memory, decoded and not yet playable. raylib owns
 /// `data` until `UnloadWave`.
-@c_struct
+@c_struct(RAYLIB)
 export Wave :: struct {
     frameCount: u32 = 0
     sampleRate: u32 = 0
@@ -117,7 +117,7 @@ export Wave :: struct {
 }
 
 /// The stream a sound plays through. Every member is raylib's.
-@c_struct
+@c_struct(RAYLIB)
 export AudioStream :: struct {
     buffer: CPointer | null = null
     processor: CPointer | null = null
@@ -127,7 +127,7 @@ export AudioStream :: struct {
 }
 
 /// A sound held in memory, ready to play over and over.
-@c_struct
+@c_struct(RAYLIB)
 export Sound :: struct {
     stream: AudioStream = AudioStream {}
     frameCount: u32 = 0
@@ -739,7 +739,7 @@ export NPatchLayout :: enum(i32) {
     ThreePatchHorizontal = 2,
 }
 
-@c_struct(name = "Vector4")
+@c_struct(RAYLIB, "Vector4")
 export Vector4 :: struct {
     x: f32 = 0.0
     y: f32 = 0.0
@@ -747,7 +747,7 @@ export Vector4 :: struct {
     w: f32 = 0.0
 }
 
-@c_struct(name = "Matrix")
+@c_struct(RAYLIB, "Matrix")
 export Matrix :: struct {
     m0:  f32 = 0.0
     m4:  f32 = 0.0
@@ -767,14 +767,14 @@ export Matrix :: struct {
     m15: f32 = 0.0
 }
 
-@c_struct(name = "RenderTexture")
+@c_struct(RAYLIB, "RenderTexture")
 export RenderTexture :: struct {
     id:      u32 = 0
     texture: Texture = Texture {}
     depth:   Texture = Texture {}
 }
 
-@c_struct(name = "NPatchInfo")
+@c_struct(RAYLIB, "NPatchInfo")
 export NPatchInfo :: struct {
     source: Rectangle = Rectangle {}
     left:   i32 = 0
@@ -784,7 +784,7 @@ export NPatchInfo :: struct {
     layout: i32 = 0
 }
 
-@c_struct(name = "GlyphInfo")
+@c_struct(RAYLIB, "GlyphInfo")
 export GlyphInfo :: struct {
     value:    i32 = 0
     offsetX:  i32 = 0
@@ -793,7 +793,7 @@ export GlyphInfo :: struct {
     image:    Image = Image {}
 }
 
-@c_struct(name = "Font")
+@c_struct(RAYLIB, "Font")
 export Font :: struct {
     baseSize:     i32 = 0
     glyphCount:   i32 = 0
@@ -803,7 +803,7 @@ export Font :: struct {
     glyphs:       CPointer | null = null
 }
 
-@c_struct(name = "Camera3D")
+@c_struct(RAYLIB, "Camera3D")
 export Camera3D :: struct {
     position:   Vector3 = Vector3 {}
     target:     Vector3 = Vector3 {}
@@ -812,7 +812,7 @@ export Camera3D :: struct {
     projection: i32 = 0
 }
 
-@c_struct(name = "Camera2D")
+@c_struct(RAYLIB, "Camera2D")
 export Camera2D :: struct {
     offset:   Vector2 = Vector2 {}
     target:   Vector2 = Vector2 {}
@@ -820,7 +820,7 @@ export Camera2D :: struct {
     zoom:     f32 = 0.0
 }
 
-@c_struct(name = "Mesh")
+@c_struct(RAYLIB, "Mesh")
 export Mesh :: struct {
     vertexCount:   i32 = 0
     triangleCount: i32 = 0
@@ -840,34 +840,34 @@ export Mesh :: struct {
     vboId:         CPointer | null = null
 }
 
-@c_struct(name = "Shader")
+@c_struct(RAYLIB, "Shader")
 export Shader :: struct {
     id:   u32 = 0
     locs: CPointer | null = null
 }
 
-@c_struct(name = "MaterialMap")
+@c_struct(RAYLIB, "MaterialMap")
 export MaterialMap :: struct {
     texture: Texture = Texture {}
     color:   Color = Color {}
     value:   f32 = 0.0
 }
 
-@c_struct(name = "Transform")
+@c_struct(RAYLIB, "Transform")
 export Transform :: struct {
     translation: Vector3 = Vector3 {}
     rotation:    Vector4 = Vector4 {}
     scale:       Vector3 = Vector3 {}
 }
 
-@c_struct(name = "ModelSkeleton")
+@c_struct(RAYLIB, "ModelSkeleton")
 export ModelSkeleton :: struct {
     boneCount: u32 = 0
     bones:     CPointer | null = null
     bindPose:  CPointer | null = null
 }
 
-@c_struct(name = "Model")
+@c_struct(RAYLIB, "Model")
 export Model :: struct {
     transform:     Matrix = Matrix {}
     meshCount:     i32 = 0
@@ -880,13 +880,13 @@ export Model :: struct {
     boneMatrices:  CPointer | null = null
 }
 
-@c_struct(name = "Ray")
+@c_struct(RAYLIB, "Ray")
 export Ray :: struct {
     position:  Vector3 = Vector3 {}
     direction: Vector3 = Vector3 {}
 }
 
-@c_struct(name = "RayCollision")
+@c_struct(RAYLIB, "RayCollision")
 export RayCollision :: struct {
     hit:      bool = false
     distance: f32 = 0.0
@@ -894,13 +894,13 @@ export RayCollision :: struct {
     normal:   Vector3 = Vector3 {}
 }
 
-@c_struct(name = "BoundingBox")
+@c_struct(RAYLIB, "BoundingBox")
 export BoundingBox :: struct {
     min: Vector3 = Vector3 {}
     max: Vector3 = Vector3 {}
 }
 
-@c_struct(name = "Music")
+@c_struct(RAYLIB, "Music")
 export Music :: struct {
     stream:     AudioStream = AudioStream {}
     frameCount: u32 = 0
@@ -909,13 +909,13 @@ export Music :: struct {
     ctxData:    CPointer | null = null
 }
 
-@c_struct(name = "FilePathList")
+@c_struct(RAYLIB, "FilePathList")
 export FilePathList :: struct {
     count: u32 = 0
     paths: CPointer | null = null
 }
 
-@c_struct(name = "AutomationEventList")
+@c_struct(RAYLIB, "AutomationEventList")
 export AutomationEventList :: struct {
     capacity: u32 = 0
     count:    u32 = 0

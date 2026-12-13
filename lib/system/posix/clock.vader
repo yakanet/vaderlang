@@ -15,7 +15,7 @@ export CLOCK_REALTIME: i32: 0
 export CLOCK_MONOTONIC: i32: if VADER_OS == .Darwin { 6 } else { 1 }
 
 /// `struct timespec`: seconds and nanoseconds.
-@c_struct(name = "struct timespec")
+@c_struct(CLOCK, "struct timespec")
 export Timespec :: struct {
     tv_sec:  i64 = 0
     tv_nsec: i64 = 0

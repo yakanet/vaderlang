@@ -34,7 +34,7 @@ type 31 union any 17,32
 type 32 nominal std_path$Path string
 type 33 struct __defer_env_std_fs_1 { cap_0:24 }
 type 34 union any 27,11,17,28
-type 35 struct system_posix$LinuxX86Stat as "struct stat" { st_dev:54,st_ino:54,st_nlink:54,st_mode:52,st_uid:52,st_gid:52,st_rdev:54,st_size:5,st_blksize:5,st_blocks:5,st_atim:53,st_mtim:53 }
+type 35 struct system_posix$LinuxX86Stat as "struct stat" headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> { st_dev:54,st_ino:54,st_nlink:54,st_mode:52,st_uid:52,st_gid:52,st_rdev:54,st_size:5,st_blksize:5,st_blocks:5,st_atim:53,st_mtim:53 }
 type 36 union ref 17,37
 type 37 array 3
 type 38 union ref 17,39
@@ -52,7 +52,7 @@ type 49 union ref 11,0
 type 50 union any 51,0
 type 51 nominal system_posix$Dirent pointer
 type 52 scalar u32
-type 53 struct system_posix$Timespec as "struct timespec" { tv_sec:5,tv_nsec:5 }
+type 53 struct system_posix$Timespec as "struct timespec" headers=<time.h> { tv_sec:5,tv_nsec:5 }
 type 54 scalar u64
 type 55 array 17
 type 56 fn () -> 1

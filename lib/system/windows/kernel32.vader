@@ -357,7 +357,7 @@ export VOLUME_NAME_DOS: u32: 0
 export get_final_path_name_by_handle_w :: fn(h_file: Handle, @c(.Writes, type = "WCHAR") lpsz_file_path: u16[], @c(type = "DWORD") cch_file_path: u32 = @c_length(lpsz_file_path), @c(type = "DWORD") dw_flags: u32) -> @c(type = "DWORD") u32
 
 /// `FILETIME`: 100-ns ticks since 1601, as two halves.
-@c_struct(name = "struct _FILETIME")
+@c_struct(KERNEL32, "struct _FILETIME")
 export Filetime :: struct {
     dwLowDateTime:  u32 = 0
     dwHighDateTime: u32 = 0
@@ -365,7 +365,7 @@ export Filetime :: struct {
 
 /// `BY_HANDLE_FILE_INFORMATION`: what `get_file_information_by_handle` tells of
 /// an open file.
-@c_struct(name = "struct _BY_HANDLE_FILE_INFORMATION")
+@c_struct(KERNEL32, "struct _BY_HANDLE_FILE_INFORMATION")
 export ByHandleFileInformation :: struct {
     dwFileAttributes:     u32 = 0
     ftCreationTime:       Filetime = Filetime {}
@@ -391,7 +391,7 @@ export get_file_information_by_handle :: fn(h_file: Handle, @c(.Writes) lp_file_
 export FILE_ATTRIBUTE_TAG_INFO: i32: 9
 
 /// `FILE_ATTRIBUTE_TAG_INFO`: the attributes of an entry and its reparse tag.
-@c_struct(name = "struct _FILE_ATTRIBUTE_TAG_INFO")
+@c_struct(KERNEL32, "struct _FILE_ATTRIBUTE_TAG_INFO")
 export FileAttributeTagInfo :: struct {
     FileAttributes: u32 = 0
     ReparseTag:     u32 = 0
@@ -437,7 +437,7 @@ export get_file_attributes_w :: fn(@c(type = "WCHAR") lp_file_name: u16[]) -> @c
 export GET_FILE_EX_INFO_STANDARD: i32: 0
 
 /// `WIN32_FILE_ATTRIBUTE_DATA`: what `get_file_attributes_ex_w` tells of a path.
-@c_struct(name = "struct _WIN32_FILE_ATTRIBUTE_DATA")
+@c_struct(KERNEL32, "struct _WIN32_FILE_ATTRIBUTE_DATA")
 export Win32FileAttributeData :: struct {
     dwFileAttributes: u32 = 0
     ftCreationTime:   Filetime = Filetime {}
@@ -589,7 +589,7 @@ export CREATE_UNICODE_ENVIRONMENT: u32: 1024
 /// `STARTUPINFOW`: what a child starts with. `cb` must be `sizeof(STARTUPINFOW)`
 /// (104 on x86_64) and is the one member the callee validates; the others stay
 /// zero for a plain console child, but the standard handles.
-@c_struct(name = "struct _STARTUPINFOW")
+@c_struct(KERNEL32, "struct _STARTUPINFOW")
 export Startupinfow :: struct {
     cb:              u32 = 0
     lpReserved:      CPointer | null = null
@@ -614,7 +614,7 @@ export Startupinfow :: struct {
 /// `PROCESS_INFORMATION`: what `create_process_w` hands back. The handles are
 /// null until a call fills them, and the program owns those it fills:
 /// `close_handle` takes each back.
-@c_struct(name = "struct _PROCESS_INFORMATION")
+@c_struct(KERNEL32, "struct _PROCESS_INFORMATION")
 export ProcessInformation :: struct {
     hProcess:    Handle | null = null
     hThread:     Handle | null = null
@@ -734,14 +734,14 @@ export write_console_w :: fn(console_output: Handle, buffer: u16[], @c(type = "D
 export flush_console_input_buffer :: fn(console_input: Handle) -> bool
 
 /// `COORD`: a console cell position or size.
-@c_struct(name = "struct _COORD")
+@c_struct(KERNEL32, "struct _COORD")
 export Coord :: struct {
     X: i16 = 0
     Y: i16 = 0
 }
 
 /// `SMALL_RECT`: an inclusive rectangle of console cells.
-@c_struct(name = "struct _SMALL_RECT")
+@c_struct(KERNEL32, "struct _SMALL_RECT")
 export SmallRect :: struct {
     Left:   i16 = 0
     Top:    i16 = 0
@@ -752,7 +752,7 @@ export SmallRect :: struct {
 /// `CONSOLE_SCREEN_BUFFER_INFO`. `srWindow` is the VISIBLE window, which is what
 /// a width should be measured from: the buffer (`dwSize`) is often far wider, and
 /// wrapping follows what is on screen.
-@c_struct(name = "struct _CONSOLE_SCREEN_BUFFER_INFO")
+@c_struct(KERNEL32, "struct _CONSOLE_SCREEN_BUFFER_INFO")
 export ConsoleScreenBufferInfo :: struct {
     dwSize:              Coord = Coord {}
     dwCursorPosition:    Coord = Coord {}

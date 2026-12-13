@@ -7,7 +7,7 @@ module "snippet"
 
 PROCESS :: CLibrary { .headers = ["helper.h"] }
 
-@c_struct(name = "struct holder")
+@c_struct(PROCESS, "struct holder")
 Holder :: struct { name: string, n: i32 }
 
 @extern(PROCESS) show :: fn(@c(.Reads) h: Holder) -> i32

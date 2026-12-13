@@ -608,8 +608,8 @@ test_update_warns_of_a_default_the_module_type_lacks :: fn() -> void {
 
 @test
 test_update_warns_of_a_c_struct_mirrored_under_two_names :: fn() -> void {
-    mine :: module_of("@c_struct\nexport Texture2D :: struct { id: u32 = 0 }\n")
-    fresh :: module_of("@c_struct(name = \"Texture\")\nexport Texture :: struct { id: u32 = 0 }\n")
+    mine :: module_of("@c_struct(LIB)\nexport Texture2D :: struct { id: u32 = 0 }\n")
+    fresh :: module_of("@c_struct(LIB, \"Texture\")\nexport Texture :: struct { id: u32 = 0 }\n")
     typedefs :: Map<string, string> {}
     typedefs["Texture2D"] = "Texture"
     typedefs["Texture"] = "struct Texture"

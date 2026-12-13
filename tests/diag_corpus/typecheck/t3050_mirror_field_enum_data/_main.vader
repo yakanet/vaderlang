@@ -13,7 +13,7 @@ HttpStatus :: enum(StatusInfo) {
     NotFound { .reason = "Not Found" } = 404,
 }
 
-@c_struct(name = "struct reply")
+@c_struct(PROCESS, "struct reply")
 Reply :: struct { status: HttpStatus, n: i32 }
 
 @extern(PROCESS) send :: fn(@c(.Reads) r: Reply) -> i32

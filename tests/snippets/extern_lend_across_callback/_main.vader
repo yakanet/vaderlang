@@ -17,7 +17,7 @@ PROCESS :: CLibrary { .headers = ["<stdlib.h>", "helper.h"] }
 
 // `<stdlib.h>`, a header of `PROCESS`, makes `div_t` a complete type where the
 // shim needs it.
-@c_struct(name = "div_t")
+@c_struct(PROCESS, "div_t")
 Div :: struct { quot: i32, rem: i32 }
 
 churn :: fn(x: i32) -> void {

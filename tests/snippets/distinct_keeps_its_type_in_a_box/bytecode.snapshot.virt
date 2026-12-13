@@ -46,7 +46,7 @@ type 43 struct std_collections$Set__i32___snippet_Seat { inner:39 }
 type 44 array 25
 type 45 array 6
 type 46 array 7
-type 47 struct system_posix$Timespec as "struct timespec" { tv_sec:5,tv_nsec:5 }
+type 47 struct system_posix$Timespec as "struct timespec" headers=<time.h> { tv_sec:5,tv_nsec:5 }
 type 48 array 30
 type 49 array 42
 string 0 " m"

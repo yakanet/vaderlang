@@ -275,7 +275,7 @@ export ComptimeCode :: enum(CodeInfo) {
     IntegerOverflow       { .id = "C4017", .message = "integer overflow in a constant expression" },
     SingletonAtComptime   { .id = "C4018", .message = "a `@singleton` function cannot run at comptime" },
     LibrariesDisagree     { .id = "C4019", .message = "two `CLibrary` constants of one name describe different binaries" },
-    ExternWithoutHeader   { .id = "C4020", .message = "the library of an `@extern` lists no header" },
+    LibraryWithoutHeader  { .id = "C4020", .message = "the library of an `@extern` or a `@c_struct` lists no header" },
     LateBodyAtComptime    { .id = "C4022", .message = "a comptime evaluation cannot call a function whose body a stage gives after it" },
 }
 

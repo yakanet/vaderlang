@@ -3,13 +3,13 @@ type 0 scalar null
 type 1 scalar void
 type 2 scalar i32
 type 3 scalar string
-type 4 struct snippet$Div as "div_t" { quot:2,rem:2 }
-type 5 struct snippet$Rgba as "Rgba" { r:11,g:11,b:11,a:11 }
-type 6 struct snippet$Vec2 as "Vec2" { x:7,y:7 }
+type 4 struct snippet$Div as "div_t" headers=<stdlib.h>,helper.h { quot:2,rem:2 }
+type 5 struct snippet$Rgba as "Rgba" headers=<stdlib.h>,helper.h { r:11,g:11,b:11,a:11 }
+type 6 struct snippet$Vec2 as "Vec2" headers=<stdlib.h>,helper.h { x:7,y:7 }
 type 7 scalar f32
-type 8 struct snippet$Box2 as "Box2" { origin:6,extent:6 }
+type 8 struct snippet$Box2 as "Box2" headers=<stdlib.h>,helper.h { origin:6,extent:6 }
 type 9 scalar u32
-type 10 struct snippet$Texture as "Texture" { id:9,width:2,height:2,mipmaps:2,format:2 }
+type 10 struct snippet$Texture as "Texture" headers=<stdlib.h>,helper.h { id:9,width:2,height:2,mipmaps:2,format:2 }
 type 11 scalar u8
 type 12 struct std_core$Buffer {  }
 type 13 scalar i64

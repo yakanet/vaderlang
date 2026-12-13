@@ -299,7 +299,7 @@ export c_struct_spelling :: fn(decs: Decorator[], struct_name: string) -> string
 }
 
 /// The library a `@c_struct` names, whose headers declare the C type: the
-/// argument as written, null when the decorator names none.
+/// argument as written, null when the decorator leaves it out (an error).
 ///
 /// @param d  the `@c_struct` decorator.
 export c_struct_library :: fn(d: Decorator) -> Expr | null = argument_named(d, "from", 0)

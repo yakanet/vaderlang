@@ -1,25 +1,27 @@
-// vader/front/comptime/extern_headers: every C function an `@extern` declares has
-// a header, checked once the libraries are evaluated.
+// vader/front/comptime/extern_headers: every C function an `@extern` declares,
+// and every C type a `@c_struct` mirrors, has a header, checked once the
+// libraries are evaluated.
 //
 // The native build includes the headers of an `@extern`'s `CLibrary`, and `cc`
 // checks each call against the prototype they declare. That is the only check
 // that a declaration matches the function it binds: nothing else compares the
 // Vader signature with C. So a library that an `@extern` names lists at least one
 // header. Two declarations of one symbol may then differ, as `stat` does with the
-// mirror each system fills: `cc` checks each call.
+// mirror each system fills: `cc` checks each call. A mirror's library declares
+// its C type the same way, for the layout assertions and the copies.
 
 module "vader/front/comptime"
 
 import "std/collections"
-import "std/iter"
 import "toolchain/ast"
 import "toolchain/diagnostics"
+import "toolchain/span"
 import "vader/front/resolver"
 import "vader/front/typecheck"
 
-// Report each `CLibrary` constant that an `@extern` names and that lists no
-// header (C4020), once, on its declaration: the constant is what the fix edits.
-// Every module is read, not only what the program reaches.
+// Report each `CLibrary` constant that an `@extern` or a `@c_struct` names and
+// that lists no header (C4020), once, on its declaration: the constant is what
+// the fix edits. Every module is read, not only what the program reaches.
 check_extern_headers :: fn(
     loaded: LoadedProject,
     typed: TypedProject,
@@ -29,24 +31,57 @@ check_extern_headers :: fn(
     reported :: Set<i32> {}
     for [module_id, module] in loaded.modules {
         module_typed :: typed.modules[module_id] else continue
-        for decl in concat_file_decls(module.module.files).filter_is<FnDecl>() {
-            if decl.body != null {
-                continue
-            }
+        for decl in concat_file_decls(module.module.files) {
+            declared :: c_declaration(decl) else continue
             // A function of a component interface has no library: it is in no map.
-            library :: libraries[decl.id] else continue
+            library :: libraries[declared.id] else continue
             if library.headers.len() > 0 {
                 continue
             }
-            constant :: module_typed.extern_libraries[decl.id] else continue
+            constant :: module_typed.extern_libraries[declared.id] else continue
             if constant.id in reported {
                 continue
             }
             reported.add(constant.id)
-            span :: constant.defined_at else decl.name_span
-            detail :: "`${constant.name}`, which `${decl.name}` names: add the header declaring "
-                + "`${extern_symbol_of(decl)}` to its `headers`"
-            diags.push(comptime_error(.ExternWithoutHeader, span, detail))
+            span :: constant.defined_at else declared.name_span
+            detail :: "`${constant.name}`, which `${declared.name}` names: add the header "
+                + "declaring `${declared.c_name}` to its `headers`"
+            diags.push(comptime_error(.LibraryWithoutHeader, span, detail))
         }
+    }
+}
+
+// What C4020 reads of an `@extern` or a mirror: the C name its library's headers
+// declare.
+CDeclaration :: struct {
+    id:        i64
+    name:      string
+    name_span: Span
+    c_name:    string
+}
+
+// `decl` as a C declaration, null for a declaration that is neither a function
+// nor a mirror. A function with a body is in no library map, which skips it.
+c_declaration :: fn(decl: Decl) -> CDeclaration | null {
+    if decl is FnDecl {
+        return CDeclaration {
+            .id = decl.id,
+            .name = decl.name,
+            .name_span = decl.name_span,
+            .c_name = extern_symbol_of(decl),
+        }
+    }
+    if decl !is StructDecl {
+        return null
+    }
+    c_name :: c_struct_spelling(decl.decorators, decl.name)
+    if c_name == "" {
+        return null
+    }
+    return CDeclaration {
+        .id = decl.id,
+        .name = decl.name,
+        .name_span = decl.name_span,
+        .c_name,
     }
 }

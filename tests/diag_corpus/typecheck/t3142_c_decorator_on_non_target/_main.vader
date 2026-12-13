@@ -12,13 +12,13 @@ PROCESS :: CLibrary { .headers = ["helper.h"] }
 @extern(PROCESS, "abs")
 sys_abs :: fn(v: i32) -> i32
 
-@c_struct(name = "thing")
+@c_struct(PROCESS, "thing")
 noop :: fn() -> i32 = 1
 
 @c(.Writes)
 E :: enum(u8) { A, B }
 
-@c_struct(name = "other")
+@c_struct(PROCESS, "other")
 Tr :: trait { m :: fn(self) -> i32 }
 
 // What C does with a resource is written on each function, not above its type.

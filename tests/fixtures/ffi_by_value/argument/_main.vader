@@ -8,7 +8,7 @@ import "std/console"
 
 PROCESS :: CLibrary { .headers = ["helper.h"] }
 
-@c_struct(name = "div_t")
+@c_struct(PROCESS, "div_t")
 Div :: struct {
     quot: i32
     rem: i32

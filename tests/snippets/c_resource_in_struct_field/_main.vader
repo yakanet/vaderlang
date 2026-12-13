@@ -12,7 +12,7 @@ PROCESS :: CLibrary { .headers = ["helper.h"] }
 
 Slot :: CResource
 
-@c_struct(name = "order")
+@c_struct(PROCESS, "order")
 Order :: struct {
     number: i32
     given:  Slot | null = null

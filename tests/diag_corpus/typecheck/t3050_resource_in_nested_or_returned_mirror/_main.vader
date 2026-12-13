@@ -7,13 +7,13 @@ PROCESS :: CLibrary { .headers = ["helper.h"] }
 
 Slot :: CResource
 
-@c_struct(name = "struct order")
+@c_struct(PROCESS, "struct order")
 Order :: struct {
     number: i32
     made:   Slot | null
 }
 
-@c_struct(name = "struct batch")
+@c_struct(PROCESS, "struct batch")
 Batch :: struct {
     first: Order
 }

@@ -78,7 +78,7 @@ first_cell_program :: fn(parameter: string, element: string) -> string = """
 
     FIRST :: CLibrary { .headers = ["first.h"] }
 
-    @c_struct(name = "first_t")
+    @c_struct(FIRST, "first_t")
     First :: struct { value: i32 }
 
     @extern(FIRST, "first_cell")
@@ -161,7 +161,7 @@ RESOURCE_FIELD :: r"""
 
     Zone :: CResource
 
-    @c_struct(name = "struct tm")
+    @c_struct(LIBC, "struct tm")
     Tm :: struct {
         tm_sec:    i32 = 0
         tm_min:    i32 = 0

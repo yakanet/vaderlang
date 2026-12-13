@@ -16,7 +16,7 @@ export POLLIN: i16: 1
 export POLLOUT: i16: 4
 
 /// `struct pollfd`: one descriptor and what to watch it for.
-@c_struct(name = "struct pollfd")
+@c_struct(POLL, "struct pollfd")
 export Pollfd :: struct {
     fd:      i32 = 0
     events:  i16 = 0

@@ -12,7 +12,7 @@ type 9 scalar i64
 type 10 array 3
 type 11 scalar bool
 type 12 array 5
-type 13 struct snippet$Slot as "Slot" { handle:5,tag:7 }
+type 13 struct snippet$Slot as "Slot" headers=helper.h { handle:5,tag:7 }
 type 14 struct std_core$Buffer {  }
 type 15 scalar u8
 type 16 array 15

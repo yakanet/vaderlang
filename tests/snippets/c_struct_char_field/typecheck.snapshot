@@ -8,7 +8,7 @@
   expr 18:12    StructLitExpr  :: CLibrary
   expr 18:34    SeqLitExpr     :: string[]
   expr 18:35    StringLitExpr  :: string
-  expr 20:18    StringLitExpr  :: string
+  expr 20:20    StringLitExpr  :: string
   expr 26:18    StringLitExpr  :: string
   expr 27:20    DotVariantExpr :: CAccess
   expr 30:10    StructLitExpr  :: Pair

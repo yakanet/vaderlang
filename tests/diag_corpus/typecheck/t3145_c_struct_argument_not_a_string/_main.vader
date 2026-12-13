@@ -3,9 +3,11 @@
 // literal.
 module "snippet"
 
+PROCESS :: CLibrary { .headers = ["<stdlib.h>"] }
+
 SUFFIX :: "_t"
 
-@c_struct(name = "div${SUFFIX}")
+@c_struct(PROCESS, "div${SUFFIX}")
 Div :: struct {
     quot: i32
     rem: i32

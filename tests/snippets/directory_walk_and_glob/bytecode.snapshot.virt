@@ -48,7 +48,7 @@ type 45 struct std_fs$OpenOptions { read:4,write:4,append:4,create:4,truncate:4,
 type 46 union any 47,24,48
 type 47 nominal system_posix$Fd i32
 type 48 struct std_fs$WasiFile { descriptor:55,position:7,append:4,read:56,ended:4 }
-type 49 struct system_posix$LinuxX86Stat as "struct stat" { st_dev:64,st_ino:64,st_nlink:64,st_mode:21,st_uid:21,st_gid:21,st_rdev:64,st_size:7,st_blksize:7,st_blocks:7,st_atim:63,st_mtim:63 }
+type 49 struct system_posix$LinuxX86Stat as "struct stat" headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> { st_dev:64,st_ino:64,st_nlink:64,st_mode:21,st_uid:21,st_gid:21,st_rdev:64,st_size:7,st_blksize:7,st_blocks:7,st_atim:63,st_mtim:63 }
 type 50 union ref 31,14
 type 51 union any 47,24,31,48
 type 52 union any 7,31
@@ -62,7 +62,7 @@ type 59 ref std_core$Error
 type 60 union ref 24,0
 type 61 union any 62,0
 type 62 nominal system_posix$Dirent pointer
-type 63 struct system_posix$Timespec as "struct timespec" { tv_sec:7,tv_nsec:7 }
+type 63 struct system_posix$Timespec as "struct timespec" headers=<time.h> { tv_sec:7,tv_nsec:7 }
 type 64 scalar u64
 type 65 fn (12,12) -> 4
 type 66 fn (5,5) -> 4

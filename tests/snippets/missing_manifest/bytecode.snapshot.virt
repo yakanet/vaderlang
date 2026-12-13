@@ -31,8 +31,8 @@ type 28 union any 25,11,17,26
 type 29 struct wasi_0filesystem_types_10_23_20$Descriptor { handle:3 }
 type 30 union ref 0,31
 type 31 struct std_fs$WasiRead { bytes:14,done:15 }
-type 32 struct system_posix$Timespec as "struct timespec" { tv_sec:5,tv_nsec:5 }
-type 33 struct system_posix$LinuxX86Stat as "struct stat" { st_dev:34,st_ino:34,st_nlink:34,st_mode:35,st_uid:35,st_gid:35,st_rdev:34,st_size:5,st_blksize:5,st_blocks:5,st_atim:32,st_mtim:32 }
+type 32 struct system_posix$Timespec as "struct timespec" headers=<time.h> { tv_sec:5,tv_nsec:5 }
+type 33 struct system_posix$LinuxX86Stat as "struct stat" headers=<dirent.h>,<fcntl.h>,<stdlib.h>,<sys/stat.h> { st_dev:34,st_ino:34,st_nlink:34,st_mode:35,st_uid:35,st_gid:35,st_rdev:34,st_size:5,st_blksize:5,st_blocks:5,st_atim:32,st_mtim:32 }
 type 34 scalar u64
 type 35 scalar u32
 type 36 fn () -> 1

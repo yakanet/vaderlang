@@ -807,13 +807,13 @@ test_merge_a_mirror_that_differs_is_written_per_os_behind_an_alias :: fn() -> vo
     views :: darwin_and_linux(f, f)
     with_linux_record(views, "struct point", [CField { .name = "x", .type = "long" }])
     expected :: """
-        @c_struct(name = "struct point")
+        @c_struct(LIB, "struct point")
         export PointDarwin :: struct {
             x: i32 = 0
             y: i32 = 0
         }
 
-        @c_struct(name = "struct point")
+        @c_struct(LIB, "struct point")
         export PointLinux :: struct {
             x: i64 = 0
         }
@@ -879,7 +879,7 @@ test_merge_a_handle_on_one_target_and_a_mirror_on_another_are_renamed :: fn() ->
     expected :: """
         export DbDarwin :: CPointer
 
-        @c_struct(name = "struct db")
+        @c_struct(LIB, "struct db")
         export DbLinux :: struct {
             id: i32 = 0
         }

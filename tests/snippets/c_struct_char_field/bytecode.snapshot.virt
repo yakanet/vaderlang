@@ -3,7 +3,7 @@ type 0 scalar null
 type 1 scalar void
 type 2 scalar i32
 type 3 scalar string
-type 4 struct snippet$Pair as "div_t" { quot:7,rem:2 }
+type 4 struct snippet$Pair as "div_t" headers=<stdlib.h> { quot:7,rem:2 }
 type 5 scalar i64
 type 6 scalar pointer
 type 7 scalar char
