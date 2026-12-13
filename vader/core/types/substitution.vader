@@ -122,7 +122,7 @@ substitute_in :: fn(
 ) -> Type = @partial match t {
     is TypeParamType -> binding_of(t, bindings)
     is SelfType      -> self_type else t
-    is ArrayType     -> mk_array(substitute_in(t.element, bindings, self_type))
+    is ArrayType     -> ArrayType { ...t, .element = substitute_in(t.element, bindings, self_type) }
     is TupleType     -> mk_tuple(substitute_each_in(t.elements, bindings, self_type))
     is StructType    -> mk_struct(t.symbol, substitute_each_in(t.args, bindings, self_type))
     is TraitType     -> TraitType { ...t, .args = substitute_each_in(t.args, bindings, self_type) }
@@ -210,7 +210,7 @@ export erase_type_params :: fn(t: Type) -> Type =
 erase_params_in :: fn(t: Type) -> Type = @partial match t {
     is TypeParamType -> TY_UNRESOLVED
     is InferVar      -> TY_UNRESOLVED
-    is ArrayType     -> mk_array(erase_params_in(t.element))
+    is ArrayType     -> ArrayType { ...t, .element = erase_params_in(t.element) }
     is TupleType     -> mk_tuple(t.elements.map(erase_params_in).collect())
     is StructType    -> mk_struct(t.symbol, t.args.map(erase_params_in).collect())
     is TraitType     -> TraitType { ...t, .args = t.args.map(erase_params_in).collect() }

@@ -140,6 +140,8 @@ write_expr :: fn(w: DeclWriter, e: AST.Expr) -> void {
         is AST.ArrayTypeExpr     -> {
             w.write_form("array", e.span)
             w.write_expr(e.element)
+            w.out.write_field(array_kind_tag(e.kind))
+            w.out.write_integer(e.length)
         }
     }
 }
@@ -505,7 +507,27 @@ read_function_type :: fn(d: DeclReader, span: Span) -> AST.FnTypeExpr | Protocol
 
 read_array_type :: fn(d: DeclReader, span: Span) -> AST.ArrayTypeExpr | ProtocolError {
     element :: d.read_expr() else return element
-    return AST.ArrayTypeExpr { .span, .element }
+    tag :: d.fields.read_field() else return tag
+    length :: d.fields.read_integer() else return length
+    kind: AST.ArrayTypeKind: match tag {
+        "slice"   -> .Slice
+        "dynamic" -> .Dynamic
+        "fixed"   -> .Fixed
+        _         -> return ProtocolError { .msg = "an array is `slice`, `dynamic` or `fixed`, not `${tag}`" }
+    }
+    return AST.ArrayTypeExpr {
+        .span,
+        .element,
+        .kind,
+        .length,
+    }
+}
+
+// The tag that writes `kind` on the wire.
+array_kind_tag :: fn(kind: AST.ArrayTypeKind) -> string = match kind {
+    .Slice   -> "slice"
+    .Dynamic -> "dynamic"
+    .Fixed   -> "fixed"
 }
 
 // ---- tests ----------------------------------------------------------------

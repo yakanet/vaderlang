@@ -1024,7 +1024,7 @@ widen_empty_array_local :: fn(typed: TypedProgram, e: AST.Expr, got: Type, slot:
     if !is_empty_array_type(typed.local_types[binding_key] else TY_UNRESOLVED) {
         return false
     }
-    widened :: mk_array(default_free_members(slot.element))
+    widened :: ArrayType { ...slot, .element = default_free_members(slot.element) }
     typed.local_types[binding_key] = widened
     // This read was typed before the widening fired ; nothing downstream picks the
     // element kind from it, but the LSP reads it for hover.

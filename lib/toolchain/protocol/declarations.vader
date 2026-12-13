@@ -1131,6 +1131,18 @@ test_a_variant_keeps_its_data :: fn() -> void {
 }
 
 @test
+test_an_array_type_keeps_its_suffix :: fn() -> void {
+    decls :: crossed("module \"app\"\n\nexport Buffers :: struct { a: i32[], b: i32[*], c: u8[4] }\n")
+    buffers :: decls[0]
+    if buffers !is AST.StructDecl {
+        assert(false, "`Buffers` crosses")
+        return
+    }
+    suffixes :: buffers.fields.map(f -> if f.ty is AST.ArrayTypeExpr { AST.array_type_suffix(f.ty) } else { "?" })
+    assert_eq(suffixes.collect().join(" "), "[] [*] [4]")
+}
+
+@test
 test_a_struct_keeps_its_fields_and_their_types :: fn() -> void {
     point :: crossed_sample()[3]
     if point !is AST.StructDecl {

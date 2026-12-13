@@ -61,6 +61,9 @@ accepts_argument :: fn(from: Type, to: Type, typed: TypedProgram) -> bool =
 
 // `widening_depth` into the array `slot`.
 array_widening_depth :: fn(from: ArrayType, slot: ArrayType, typed: TypedProgram) -> i32 | null {
+    if !array_kind_fits(from, slot) {
+        return null
+    }
     narrow :: from.element
     wide :: slot.element
     if same_element(narrow, wide) {

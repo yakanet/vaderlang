@@ -90,7 +90,7 @@ any_leaves_of :: fn(t: Type) -> Type {
         return TraitType { ...t, .args = new_args }
     }
     if t is ArrayType {
-        return mk_array(any_leaves_of(t.element))
+        return ArrayType { ...t, .element = any_leaves_of(t.element) }
     }
     if t is UnionType {
         // Erase THEN build the union (`union_of` dedupes). Every variant that

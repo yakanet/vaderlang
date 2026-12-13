@@ -1850,7 +1850,7 @@ emit_expr :: fn(self: Printer, e: p.Expr | null) -> void {
             // BinaryExpr, wrap it so the round-trip stays semantically
             // identical : source `(A | B)[]` must round-trip verbatim.
             self.emit_array_or_union_element(e.element)
-            self.write("[]")
+            self.write(p.array_type_suffix(e))
         }
     }
 }

@@ -1,0 +1,30 @@
+// The three kinds of array. A dynamic `i32[*]` grows, a fixed `i32[3]` keeps
+// the length its type says, and both go where a slice `i32[]` is expected: the
+// function written once for every length reads them through it.
+
+module "snippet"
+
+import "std/console"
+
+total :: fn(xs: i32[]) -> i32 {
+    sum: i32 = 0
+    for x in xs {
+        sum += x
+    }
+    return sum
+}
+
+grow :: fn(xs: i32[*], x: i32) -> void = xs.push(x)
+
+main :: fn() -> i32 {
+    dynamic: i32[*]: [1, 2, 3]
+    grow(dynamic, 4)
+    fixed: i32[3]: [10, 20, 30]
+    fixed[1] = 21
+    println("dynamic ${total(dynamic)} len ${dynamic.len()}")
+    println("fixed ${total(fixed)} len ${fixed.len()} first ${fixed[0]}")
+    println("slice ${total(dynamic[1..<3])}")
+    pairs: i32[2][*]: [[1, 2], [3, 4]]
+    println("pairs ${pairs.len()} ${total(pairs[1])}")
+    return 0
+}

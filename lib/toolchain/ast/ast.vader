@@ -1802,13 +1802,41 @@ export FnTypeExpr :: struct {
     return_type: TypeExpr | null
 }
 
-/// An array type as written, `T[]`: type-only.
+/// The suffix an array type is written with: `[]`, `[*]` or `[N]`.
+export ArrayTypeKind :: enum {
+    /// `T[]`, a slice.
+    Slice,
+    /// `T[*]`, an array that grows.
+    Dynamic,
+    /// `T[N]`, an array of `length` elements.
+    Fixed,
+}
+
+/// An array type as written, `T[]`, `T[*]` or `T[N]`: type-only.
 ///
 /// The bracketed form `[T1, T2]` parses as a `SeqLitExpr` (tuple type) instead.
 export ArrayTypeExpr :: struct {
     span:    Span
     id:      i64 = UNASSIGNED_NODE_ID
     element: TypeExpr
+    kind:    ArrayTypeKind = .Slice
+    /// The element count written in `T[N]`, 0 for the other suffixes.
+    length:  i64 = 0
+}
+
+/// The suffix `e` is written with: `[]`, `[*]` or `[N]`.
+///
+/// @param e  an array type as written.
+export array_type_suffix :: fn(e: ArrayTypeExpr) -> string = array_suffix_text(e.kind, e.length)
+
+/// The suffix that writes an array of `kind`: `[]`, `[*]` or `[N]`.
+///
+/// @param kind    the kind of array.
+/// @param length  the element count of a `Fixed` one, ignored otherwise.
+export array_suffix_text :: fn(kind: ArrayTypeKind, length: i64) -> string = match kind {
+    .Slice   -> "[]"
+    .Dynamic -> "[*]"
+    .Fixed   -> "[${length}]"
 }
 
 // ---- Helpers --------------------------------------------------------------

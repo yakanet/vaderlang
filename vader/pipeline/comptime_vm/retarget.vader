@@ -59,7 +59,7 @@ retargeted_type :: fn(t: Type, into: TypedProject) -> Type = match t {
         .symbol = counterpart(t.symbol, into),
         .backing = retargeted_type(t.backing, into),
     }
-    is ArrayType    -> mk_array(retargeted_type(t.element, into))
+    is ArrayType    -> ArrayType { ...t, .element = retargeted_type(t.element, into) }
     is TupleType    -> mk_tuple(retargeted_types(t.elements, into))
     is UnionType    -> union_of(retargeted_types(t.variants, into))
     is FnType       -> FnType {

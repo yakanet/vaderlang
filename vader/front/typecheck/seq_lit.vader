@@ -140,6 +140,11 @@ infer_against_array :: fn(
     diags: Diagnostic[],
 ) -> Type {
     elem_types :: walk_elements(e, arr.element, typed, diags)
+    if arr.kind == .Fixed && e.elements.len() != arr.length {
+        detail :: "expected ${arr.length} elements for `${display_type(arr)}`, got ${e.elements.len()}"
+        diags.push(typecheck_error(.TypeMismatch, e.span, detail))
+        return arr
+    }
     if elem_types.len() == 0 {
         return arr
     }
@@ -159,7 +164,7 @@ infer_against_array :: fn(
     if !type_contains_type_param(arr.element) && fits_or_implements(actual, arr.element, typed) {
         return arr
     }
-    return mk_array(actual)
+    return ArrayType { ...arr, .element = actual }
 }
 
 // The element `E` of an `Iterator<E>` slot : an array literal reaches it as an

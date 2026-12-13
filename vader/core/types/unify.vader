@@ -376,7 +376,7 @@ export zonk :: fn(t: Type, solutions: Map<i32, Type>) -> Type {
 // @partial: only a variable resolves, and only the composite variants nest one.
 zonk_in :: fn(t: Type, solutions: Map<i32, Type>) -> Type = @partial match t {
     is InferVar   -> zonk_var(t, solutions)
-    is ArrayType  -> mk_array(zonk_in(t.element, solutions))
+    is ArrayType  -> ArrayType { ...t, .element = zonk_in(t.element, solutions) }
     is TupleType  -> mk_tuple(zonk_each(t.elements, solutions))
     is StructType -> mk_struct(t.symbol, zonk_each(t.args, solutions))
     is TraitType  -> TraitType { ...t, .args = zonk_each(t.args, solutions) }

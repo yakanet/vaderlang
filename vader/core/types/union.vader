@@ -190,7 +190,7 @@ erase_ranges :: fn(t: Type) -> Type {
         is DistinctType -> mk_distinct(t.symbol, erase_ranges(t.backing))
         is StructType   -> mk_struct(t.symbol, erase_ranges_each(t.args))
         is TraitType    -> TraitType { ...t, .args = erase_ranges_each(t.args) }
-        is ArrayType    -> mk_array(erase_ranges(t.element))
+        is ArrayType    -> ArrayType { ...t, .element = erase_ranges(t.element) }
         is TupleType    -> mk_tuple(erase_ranges_each(t.elements))
         is FnType       -> FnType {
             ...t,
@@ -238,7 +238,7 @@ export laid_out_unions :: fn(t: Type) -> Type {
         is DistinctType -> mk_distinct(t.symbol, laid_out_unions(t.backing))
         is StructType   -> mk_struct(t.symbol, laid_out_unions_each(t.args))
         is TraitType    -> TraitType { ...t, .args = laid_out_unions_each(t.args) }
-        is ArrayType    -> mk_array(laid_out_unions(t.element))
+        is ArrayType    -> ArrayType { ...t, .element = laid_out_unions(t.element) }
         is TupleType    -> mk_tuple(laid_out_unions_each(t.elements))
         is FnType       -> FnType {
             ...t,

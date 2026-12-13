@@ -2122,19 +2122,51 @@ parse_type_intersection :: fn(p: Parser) -> TypeExpr {
 
 parse_type_postfix :: fn(p: Parser) -> TypeExpr {
     head := p.parse_type_primary()
-    // `T[]` needs a two-token lookahead `[ ]` so we don't eat a `[` that belongs
-    // to something else. No newline is skipped: a `[` opening the next line
-    // starts the next statement.
-    for p.check(.LBracket) && p.check_at(.RBracket, 1) {
+    // `T[]`, `T[*]` and `T[N]` need a lookahead to the `]` so we don't eat a `[`
+    // that belongs to something else. No newline is skipped: a `[` opening the
+    // next line starts the next statement.
+    for p.check(.LBracket) && opens_array_suffix(p) {
         p.advance()              // [
+        inner :: p.peek()
+        if inner.kind != .RBracket {
+            p.advance()          // `*` or the length
+        }
         rb :: p.advance()        // ]
         head_span :: head.span
         head = ArrayTypeExpr {
             .span    = Span { .start = head_span.start, .end = rb.span.end },
             .element = head,
+            .kind    = suffix_kind(inner),
+            .length  = suffix_length(inner),
         }
     }
     return head
+}
+
+// Whether the `[` at the cursor opens `[]`, `[*]` or `[N]`.
+opens_array_suffix :: fn(p: Parser) -> bool {
+    if p.check_at(.RBracket, 1) {
+        return true
+    }
+    return (p.check_at(.Star, 1) || p.check_at(.IntLit, 1)) && p.check_at(.RBracket, 2)
+}
+
+// The kind of array the token after `[` writes.
+// @partial: `opens_array_suffix` admits only `]`, `*` and an integer literal there.
+suffix_kind :: fn(inner: Token) -> ArrayTypeKind = @partial match inner.kind {
+    .Star   -> .Dynamic
+    .IntLit -> .Fixed
+    _       -> .Slice
+}
+
+// The length an `IntLit` after `[` writes, 0 for any other token. The lexer
+// keeps an integer literal's magnitude as a `u64`.
+suffix_length :: fn(inner: Token) -> i64 {
+    value :: inner.value
+    if value is u64 {
+        return i64(value)
+    }
+    return 0
 }
 
 parse_type_primary :: fn(p: Parser) -> TypeExpr {
@@ -4476,6 +4508,19 @@ parse_error_count :: fn(src: string) -> i32 = i32(parse_source(src, "test.vader"
 test_parsed_tokens_keep_a_shift_that_closes_two_generics :: fn() -> void {
     tokens :: parse_source("m :: Box<Box<i32>> {}\n", "test.vader").tokens
     assert(tokens.any_match(t -> t.kind == .Shr), "the `>>` is still one token")
+}
+
+@test
+test_parse_array_type_suffixes :: fn() -> void {
+    parsed :: parse_source("module \"t\"\nS :: struct { a: i32[], b: i32[*], c: u8[256] }\n", "test.vader")
+    assert_eq(parsed.errors.len(), 0)
+    decl :: parsed.program.decls[0]
+    if decl !is StructDecl {
+        assert(false, "a struct")
+        return
+    }
+    suffixes :: decl.fields.map(f -> if f.ty is ArrayTypeExpr { array_type_suffix(f.ty) } else { "?" })
+    assert_eq(suffixes.collect().join(" "), "[] [*] [256]")
 }
 
 @test test_deep_block_nesting_is_guarded :: fn() -> void {

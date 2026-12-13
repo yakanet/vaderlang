@@ -83,7 +83,7 @@ export substitute_type_expr :: fn(expr: AST.TypeExpr, subst: Subst) -> AST.TypeE
         }
         is AST.ArrayTypeExpr -> {
             return AST.ArrayTypeExpr {
-                .span = expr.span,
+                ...expr,
                 .id = AST.UNASSIGNED_NODE_ID,
                 .element = substitute_type_expr(expr.element, subst),
             }

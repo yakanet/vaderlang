@@ -73,7 +73,11 @@ export type_from_expr :: fn(
             params :: written_type_args(expr.params, resolved, diags)
             return mk_fn(params, opt_or_void(expr.return_type, resolved, diags))
         }
-        is AST.ArrayTypeExpr -> return mk_array(type_from_expr(expr.element, resolved, diags))
+        is AST.ArrayTypeExpr -> return ArrayType {
+            .element = type_from_expr(expr.element, resolved, diags),
+            .kind = expr.kind,
+            .length = expr.length,
+        }
         is AST.NullLitExpr -> return TY_NULL
         is AST.SeqLitExpr -> {
             elements: Type[]: []

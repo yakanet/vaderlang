@@ -914,6 +914,9 @@ view[3]                   // still 40
 ```
 
 - `T[]` is an array whose length is known at run time; `i32[][]` is an array of `i32` arrays.
+- `T[*]` is an array that grows, and `T[N]`, for an integer literal `N`, an array of `N` elements: `u8[256]`. Each suffix applies to what stands on its left, so `i32[2][*]` is a growing array of `i32[2]`.
+- A `T[*]` or a `T[N]` goes where a `T[]` is expected, as a view on its elements: a function that takes an `i32[]` reads both. The other way is an error, as is a `T[N]` where another length is expected.
+- A literal takes the length of a `T[N]` it initialises, and it is an error when its element count differs: `a: i32[3]: [1, 2]` is rejected.
 - A push never changes an element another array reads. The first push to a slice, or to an array that was sliced and has since shrunk (`remove_last`, `clear`), gives it elements of its own: its writes stop reaching the other.
 - `arr[r]`, for a range `r` of any integer type, is a slice of `arr`; its bounds, read as `i64`, are clamped at 0 too, and `arr[r].clone()` gives an independent copy.
 
